@@ -1,0 +1,91 @@
+@themeColor: #1890ff;
+@warnColor: #ff4d4f;
+/* 溢出省略 */
+.overFlowEllipsis{
+  overflow: hidden;
+  text-overflow:ellipsis;
+  white-space: nowrap;
+}
+.antproTableSearch {
+  margin-bottom: 16px;
+  padding: 24px;
+  padding-bottom: 0;
+  background: #fff;
+}
+.tableWarp {
+ :global(.ant-table-thead > tr > th){
+   font-weight: bold;
+ }
+ :global(.ant-pro-card){
+   background-color:#fbfbfb ;
+ }
+}
+
+.flexBox{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+.sortBtn{
+  cursor: pointer
+}
+
+.editText {
+  cursor: pointer;
+  color: @themeColor;
+}
+
+.deleteText {
+  cursor: pointer;
+  color: @warnColor;
+}
+
+.textarea {
+  :global(textarea.ant-input) {
+    max-width: 626px;
+    width: 626px;
+
+  }
+}
+.checkBoxWarp{
+    max-width: 626px;
+    width: 626px;
+}
+.itemStyle {
+  border: 1px solid rgb(217, 217, 217);
+  width: 150px;
+  height: 32px;
+  line-height: 32px;
+  padding: 0 8px;
+}
+.offline_row{
+  background-color: #ccc;
+}
+.scrollWarp {
+  overflow-y: scroll;
+  position: relative;
+  overflow: hidden;
+  height: 45px;
+  line-height: 45px;
+
+  .sport_son {
+    position: absolute;
+    white-space: nowrap;
+    animation: sport 20s linear infinite;
+    cursor: pointer;
+  }
+  .sport_son:hover {
+    animation-play-state: paused;
+  }
+
+  @keyframes sport {
+    0% {}
+
+    100% {
+      /* 父盒子宽度减去100% */
+      transform: translateX(calc(50px - 100%));
+    }
+  }
+}

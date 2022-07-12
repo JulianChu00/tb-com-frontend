@@ -1,0 +1,114 @@
+import type { MenuDataItem, Settings as LayoutSettings } from '@ant-design/pro-layout';
+import { PageLoading } from '@ant-design/pro-layout';
+import type { RunTimeLayoutConfig } from 'umi';
+import { history } from 'umi';
+// import RightContent from '@/components/RightContent';
+import Footer from '@/components/Footer';
+import RightContent from '@/components/RightContent/index';
+// import { currentUser as queryCurrentUser } from './services/ant-design-pro/api';
+import defaultSettings from '../config/defaultSettings';
+import {IMAGE_PATH} from '@/utils/common'
+
+const loginPath = '/login'; // 登录页面路径
+/** 获取用户信息比较慢的时候会展示一个 loading */
+export const initialStateConfig = {
+  loading: <PageLoading />,
+};
+
+// 监听浏览器刷新动作,
+/**
+ * @see  https://umijs.org/zh-CN/plugins/plugin-initial-state
+* */
+export async function getInitialState(): Promise<{
+  settings?: Partial<LayoutSettings>;
+  currentUser?: {};
+  loading?: boolean;
+  menuData?: MenuDataItem[];
+  fetchUserInfo?: () => Promise<{} | undefined>;
+  fetchUserMenus?: () => Promise<MenuDataItem[] | undefined>;
+}> {
+
+  const fetchUserInfo = async () => {
+    console.log('getuser')
+    // try {
+    //   const msg: any = await loginUser({});
+    //   return msg;
+    // } catch (error) {
+    //   history.push(loginPath);
+    // }
+    return undefined;
+  };
+  // 如果是登录页面，不执行
+  if (history.location.pathname !== loginPath) {
+    const currentUser = await fetchUserInfo();
+    // const menuData = await queryCurrentUserMenus();
+    return {
+      fetchUserInfo,
+      // menuData,
+      currentUser,
+      settings: defaultSettings,
+    };
+  }
+
+  return {
+    fetchUserInfo,
+    menuData:[],
+    settings: defaultSettings,
+  };
+}
+
+// ProLayout 支持的api https://procomponents.ant.design/components/layout
+export const layout: RunTimeLayoutConfig = ({initialState}) => {
+  return {
+    rightContentRender: (props) => (
+      <>
+        <RightContent/>
+      </>
+    ),
+    disableContentMargin: false,
+    menu:{ defaultOpenAll: true },
+
+    // waterMarkProps: { //水印
+    //   // content: initialState?.currentUser?.name,
+    //   content: '系统用户',
+    // },
+    // pageTitleRender: false, //会根据菜单和路径来自动匹配浏览器的标题,默认为true
+    footerRender: () => <Footer />,
+    onPageChange: () => {
+      const { location } = history;
+   
+
+      // 如果访问页面不在menuData中，重定向至404.防止在地址栏输入路由名称进入页面
+      // if (initialState?.menuData?.length && location.pathname !== loginPath) {
+      //   let filterList = filterArrForKey(initialState?.menuData, location.pathname)
+      //   const isInMenu = filterList.find(item => {
+      //     if(item.path == location.pathname) {
+      //       return true
+      //     } else {
+      //       return false
+      //     }
+      //   })
+      //   if (!isInMenu) history.push('/404')
+      // }
+    },
+    links: [],
+    fixedHeader: true,
+    menuHeaderRender: undefined,
+    // menuDataRender: () =>{
+    //   return fixMenuItemIcon(initialState?.menuData)
+    // },
+    childrenRender: (children, props) => {
+
+      
+      return (
+        <>
+          {children}
+         
+        </>
+      );
+    },
+    ...initialState?.settings,
+    logo:<img src={`${IMAGE_PATH}/logo.png`} style={{height:48}}/>
+
+  };
+};

@@ -1,0 +1,121 @@
+@import (reference) '~antd/es/style/themes/index';
+@import url(../../pages/commonStyle.less);
+@pro-header-hover-bg: rgba(0, 0, 0, 0.025);
+
+.menu {
+  :global(.anticon) {
+    margin-right: 8px;
+  }
+ 
+  .account{
+    &:hover{
+      color:@themeColor
+    }
+  }
+  .logout{
+    &:hover{
+      color:@warnColor;
+    }
+  }
+}
+.name{
+  margin: 0 10px 0 4px;
+}
+
+.right {
+  display: flex;
+  float: right;
+  height: 48px;
+  margin-left: auto;
+  overflow: hidden;
+  .action {
+    display: flex;
+    align-items: center;
+    height: 48px;
+    padding: 0 12px;
+    cursor: pointer;
+    transition: all 0.3s;
+    > span {
+      vertical-align: middle;
+    }
+    &:hover {
+      background: @pro-header-hover-bg;
+    }
+    &:global(.opened) {
+      background: @pro-header-hover-bg;
+    }
+    .selectOrganization{
+      margin-right: 8px;
+    }
+  }
+  .search {
+    padding: 0 12px;
+    &:hover {
+      background: transparent;
+    }
+  }
+  .account {
+    .avatar {
+      margin-right: 8px;
+      color: @primary-color;
+      vertical-align: top;
+      background: rgba(255, 255, 255, 0.85);
+    }
+   
+  }
+}
+
+.dark {
+  .action {
+    &:hover {
+      background: #252a3d;
+    }
+    &:global(.opened) {
+      background: #252a3d;
+    }
+  }
+}
+
+@media only screen and (max-width: @screen-md) {
+  :global(.ant-divider-vertical) {
+    vertical-align: unset;
+  }
+  .name {
+    display: none;
+  }
+  .right {
+    position: absolute;
+    top: 0;
+    right: 12px;
+    .account {
+      .avatar {
+        margin-right: 0;
+      }
+    }
+    .search {
+      display: none;
+    }
+  }
+}
+.userInfoModal{
+  .basicTitle{
+    font-size: 16px;
+    font-weight: bold;
+  }
+  .basicContent{
+    height: 100px;
+    width: 100%;
+    margin-top: 10px;
+    .leftAvatar{
+      width: 100px;
+      float: left;
+      line-height: 100px;
+    }
+    .rightMsg{
+      width: calc(100% - 100px);
+      float: left;
+      line-height: 50px;
+    }
+  }
+ 
+}

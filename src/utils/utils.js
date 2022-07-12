@@ -1,0 +1,448 @@
+/*
+ * @fileTile:
+ * @Description:
+ * @Autor: zsf
+ * @Date: 2022-01-19 08:32:28
+ * @LastEditTime: 2022-07-07 09:48:19
+ */
+
+import { useEffect, useState, useRef } from "react";
+import { message } from "antd";
+import axios from 'axios';
+import { getToken } from '@/utils/session';
+
+import { exportExcel } from '@/services/SummaryDetailById'
+import moment from 'moment'
+// 系统token名
+const SYSTEM_TOKEN = 'breedToken';
+/**
+ * @description: 格式化日期
+ * @param 日期字符串：2022-02-23 
+ * @return {*}
+ * @author: zsf
+ */
+export function getMomentDate(dateString) {
+  if (!dateString) return "";
+  return moment(dateString);
+}
+/**
+ * @description:
+ * @param {*} state  对象 返回类似setState功能 回调函数中获取最新数据
+ * @return {*}
+ * @author: zsf
+ */
+export function useCallbackState(state) {
+  const cbRef = useRef();
+  const [data, setData] = useState(state);
+
+  useEffect(() => {
+    cbRef.current && cbRef.current(data);
+  }, [data]);
+
+  return [data, function (val, callback) {
+    cbRef.current = callback;
+    setData(val);
+  }];
+}
+
+
+/**
+ * @description: 将键值对象转换为FormData对象
+ * @param {*} params 键值对象
+ * @return {*}
+ * @author: zsf
+ */
+export function paramsToFormData(params) {
+  const formData = new FormData();
+  Object.keys(params).forEach((key) => {
+    formData.append(key, params[key]);
+  });
+  return formData
+
+}
+
+
+/**
+ * @description: antd表格排序处理
+ * @param sort 处理前数据
+ * @return 后端接口需要的数据形式
+ */
+export function sortItemFunction(sort, defalutItem) {
+  return {
+    Name: sort.field || defalutItem,
+    Direction: sort.order === 'ascend' ? 'asc' : 'desc'
+  }
+}
+
+
+// }
+/**
+ * @description: 查找树节点
+ * @param {string} value 模糊匹配搜索关键字
+ * @param {any} arr  树形数据
+ * @param {string} searchName  需匹配的字段
+ * @return {*} 树形数据----查找的节点带标记：isSelected：true
+ * @author: zsf
+ */
+export function searchmapTree(value, arr, searchName) {
+  let newarr = [];
+  arr.forEach((element) => {
+    if (element[searchName].indexOf(value) > -1) { // 判断条件
+      newarr.push({
+        ...element,
+        isSelected: true
+      });
+    } else if (element.Children && element.Children.length > 0) {
+      let redata = searchmapTree(value, element.Children, searchName);
+      if (redata && redata.length > 0) {
+        let obj = {
+          ...element,
+          isSelected: false,
+          Children: redata
+        };
+        newarr.push(obj);
+      }
+    } else {
+      newarr.push({
+        ...element,
+        isSelected: false
+      });
+    }
+
+  });
+  return newarr;
+};
+/**
+ * @description: 获取树形数据中isSelected为true的parentCode作为展开key
+ * @param {*} 树形数据
+ * @return {*} 返回选中状态数据的ParentCode
+ * @author: zsf
+ */
+export function getParentId(list) {
+  for (let i in list) {
+    if (list[i].isSelected) {
+      let newData = ['']
+      newData = [list[i].Key]
+      return newData
+    }
+    if (list[i].Children) {
+      let node = [];
+      node = getParentId(list[i].Children);
+      if (node !== undefined) {
+        return node.concat(list[i].Key)
+      }
+    }
+  }
+}
+
+/**
+ * @description: 递归遍历数据 组织成需要的类型 给每个Children数据添加一个ParentCode\默认全都是未选中isSelected:false
+ * @param {*} 数据对象 ：{...org}
+ * @return {*} 新数据对象：{...org,ParentCode,isSelected,(Children)}
+ * @author: zsf
+ */
+export function getMapTree(org, searchName) {
+  const haveChildren = Array.isArray(org.Children) && org.Children.length > 0;
+  const { Children, ...restOrg } = org;
+  let data = {
+    ...restOrg,
+    ParentCode: '0',
+    isSelected: false,
+  }
+  if (haveChildren) {
+    data.Children = org.Children.map((i) => {
+      return {
+        ...getMapTree(i),
+        ParentCode: org[searchName],
+        isSelected: false
+      }
+    })
+  }
+  return data
+};
+
+/**
+ * @description: 获取当前星期几
+ * @param {*} moment
+ * @return {*}
+ * @author: zsf
+ */
+export function getWeekDay(date) {
+  let week = moment(date).day()
+  switch (week) {
+    case 1:
+      return '星期一'
+    case 2:
+      return '星期二'
+    case 3:
+      return '星期三'
+    case 4:
+      return '星期四'
+    case 5:
+      return '星期五'
+    case 6:
+      return '星期六'
+    case 0:
+      return '星期日'
+  }
+}
+
+/**
+ * @description: 公司列表查找树节点
+ * @param {string} value 模糊匹配搜索关键字
+ * @param {any} arr  树形数据
+ * @param {string} searchName  需匹配的字段
+ * @return {*} 树形数据----查找的节点带标记：isSelected：true,获得其parentCode
+ * @author: yxr
+ */
+export function searchmapcompanyTree(value, gData, searchName) {
+  const dataList = [];
+  let searchArr = []
+  const generateList = (data) => { // tree树片扁平化
+    for (let i = 0; i < data.length; i++) {
+      const node = data[i];
+      dataList.push(node);
+      if (node.Children) {
+        generateList(node.Children);
+      }
+    }
+  };
+  generateList(gData) // tree树片扁平化
+
+  const getsearchParentKey = (key, tree) => { // 获取父元素key
+    let parentKey;
+    if (tree) {
+      for (let i = 0; i < tree.length; i++) {
+        const node = tree[i];
+        if (node.Children) {
+          if (node.Children.some((item) => item.Key === key)) {
+            // parentKey = node.Key;
+            if (node.Parent == 0) {
+              searchArr.push(node.Key)
+            } else {
+              searchArr.push(node.Key, node.Parent)
+              dataList.map(item => {
+                if (item.Key == node.Parent) {
+                  searchArr.push(item.Parent)
+                }
+              })
+            }
+          } else if (getsearchParentKey(key, node.Children)) {
+            searchArr = (getsearchParentKey(key, node.Children));
+          }
+        }
+      }
+    }
+    return searchArr;
+  };
+  const expandedKeysList = dataList
+    .map(item => {
+      if (item[searchName].indexOf(value) > -1) {
+
+        return getsearchParentKey(item.Key, gData);
+      }
+      return null;
+    })
+    .filter((item, index, self) => item && self.indexOf(item) === index);
+  return [...new Set(expandedKeysList[0])];
+};
+
+/**
+ * @description: 获取选择的公司
+ * @param {*}
+ * @return {*}
+ * @author: zsf
+ */
+export function getCompany() {
+  let currentCompany = localStorage.getItem('company');
+
+  return currentCompany ? JSON.parse(currentCompany) : []
+}
+
+
+// antd DatePicker只能选当前日期下个月第一天到最后一天
+export function disabledTodayAfter(current) {
+  const day1 = moment().add(1, 'months').startOf('month');
+  const day2 = moment().add(1, 'months').endOf('month');
+  return current < day1 || current > day2;
+  // return current && current < moment().endOf('day');
+}
+// 下载文件
+export function downloadUrl(url, name) {
+  const aLink = document.createElement('a');
+  document.body.appendChild(aLink);
+  aLink.href = url;
+  aLink.download = name;
+  aLink.click();
+  document.body.removeChild(aLink);
+}
+// get请求导出数据
+export function exportData(url, params, callback, name) {
+  axios({
+    method: 'get',
+    url: url,
+    responseType: 'blob',
+    timeout: 600 * 1000,
+    params: {
+      ...params
+    },
+    headers:{
+      Authorization: getToken(),
+    }
+  }).then((response) => {
+    if (response.data) {
+      let blob = new Blob([response.data], { type: 'application/vnd.ms-excel,charset=utf-8' })
+      let url = window.URL.createObjectURL(blob);
+      downloadUrl(url, `${name}.xls`)
+      callback(false)
+      message.success('导出成功')
+    } else {
+      message.error('下载失败')
+      callback(false)
+    }
+  }).catch(err => {
+    message.error('接口超时咯，下载失败')
+    callback(false)
+
+  });
+}
+/**
+ * @description: 获取url参数
+ * @param  url: http://localhost:8000/#/report/list?username=111&password=222
+ * @return {*} obj:{username:111,password:222}
+ * @author: zsf
+ */
+export const getQuery = (url) => {
+  // str为？之后的参数部分字符串
+  const str = url.substr(url.indexOf('?') + 1)
+  // arr每个元素都是完整的参数键值
+  const arr = str.split('&')
+  // result为存储参数键值的集合
+  const result = {}
+  for (let i = 0; i < arr.length; i++) {
+    // item的两个元素分别为参数名和参数值
+    const item = arr[i].split('=')
+    result[item[0]] = item[1]
+  }
+  return result
+}
+
+// 数组对象去重
+export const removeDuplicateObj = (arr, field) => {
+  let obj = {};
+  arr = arr.reduce((newArr, next) => {
+    obj[next[field]] ? "" : (obj[next[field]] = true && newArr.push(next));
+    return newArr;
+  }, []);
+  return arr;
+}
+
+// 只有这角色名包含这写的，才能进行填报的提交按钮
+export const isCanSumbitFn = (roleName) => {
+  let onOff = false
+  if (roleName.indexOf('技术员') > -1 || roleName.indexOf('内勤') > -1) {
+    onOff = true
+  }
+  return onOff;
+}
+export const randomString = (len) => {
+  len = len || 32;
+  let $chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  let maxPos = $chars.length;
+  let pwd = '';
+  for (let i = 0; i < len; i++) {
+    pwd += $chars.charAt(Math.floor(Math.random() * maxPos));
+  }
+  return pwd;
+}
+// 只有这角色名包含这写的，才能进行汇总的提交按钮，汇总的退回按钮和对应页面的写入权限
+export const isCanSumbitAllFn = (roleName) => {
+  let onOff = false
+  if (roleName.indexOf('内勤') > -1 && roleName.indexOf('省区内勤') === -1) {
+    onOff = true
+  }
+  return onOff;
+}
+// 按照field分类
+export function groupArr(list, field) {
+  if (!list.length) return []
+  let fieldList = [];
+  let groupList = [];
+  // 获取数组指定字段值，并去重
+  list.map((element) => {
+    if (fieldList.indexOf(element[field]) === -1) {
+      fieldList.push(element[field])
+    }
+  })
+  for (let i = 0; i < fieldList.length; i++) {
+    //过滤出匹配到的数据
+    let arr = list.filter((element) => {
+      return element[field] === fieldList[i];
+    })
+    groupList.push({
+
+      fodderName: arr[0][field],
+      list: arr
+    })
+  }
+  return groupList;
+}
+/**
+ * @description: 按照中文排序
+ * @param {*} param1 上一条数据字段
+ * @param {*} param2 下一条数据字段
+ * @return {*}
+ * @author: zsf
+ */
+export function compareFunc(param1, param2) {
+  //如果两个参数均为字符串类型
+  if (typeof param1 == "string" && typeof param2 == "string") {
+    return param1.localeCompare(param2);
+  }
+}
+/**
+ * @description: 获取标准日期展示
+ * @param {*} date moment日期
+ * @return {*}
+ * @author: zsf
+ */
+export function getFormatDate(date) {
+  if(!date) return ''
+  const dateFormat= 'YYYY-MM-DD HH:mm:ss'
+  const newDate=date?moment(date).format(dateFormat):''
+  return newDate
+}
+/**
+ * @description: 排序参数
+ * @param {*} sorter
+ * @return {*}
+ * @author: zsf
+ */
+export const pageSort = (sorter) => {
+  let sortList = {};
+  for (const key in sorter) {
+    if (sorter[key] && sorter[key] === 'descend') {
+      sortList = { sortBy: key, desc: true }
+    }
+    if (sorter[key] && sorter[key] === 'ascend') {
+      sortList = { sortBy: key, desc: false }
+    }
+  }
+  return sortList
+}
+/**
+ * @description: 将key value对象 转换成数组list
+ * @param {*} data {A:B}
+ * @return {*} [{value:A,label:B}]
+ * @author: zsf
+ */
+export function getSelectData(data) {
+  let res = []
+  for (let key in data) {
+      res.push({
+          value:key,
+          label: data[key]
+      })
+  }
+  return res
+}
