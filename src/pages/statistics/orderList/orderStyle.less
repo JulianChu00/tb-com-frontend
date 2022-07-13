@@ -1,0 +1,56 @@
+.totalCardWarp {
+    height: 100px;
+    display: flex;
+    justify-content: space-around;
+
+    .totalCardItem {
+        width: 24%;
+        background-color: #fff;
+        height: 100%;
+        border-radius: 4px;
+
+        .totalCardItemLeft {
+            width: 40%;
+            height: 100%;
+            float: left;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px 0 0 4px;
+
+        }
+
+        .totalCardItemRight {
+            width: 60%;
+            float: left;
+            text-align: center;
+
+            &>div {
+                height: 50px;
+            }
+
+            .totalCardItemRightNum {
+                font-size: 20px;
+                font-weight: bold;
+                line-height: 75px;
+            }
+        }
+    }
+}
+.statisticsCardWarp{
+    display: flex;
+    justify-content: space-around;
+    .statisticsCardItem {
+        width: 24%;
+        background-color: #fff;
+        height: 100%;
+        border-radius: 4px;
+        :global(.ant-descriptions-header){
+            margin-bottom: 0;
+            height: 45px;
+            line-height: 45px;
+            padding: 0 16px;
+        }
+    }
+}
