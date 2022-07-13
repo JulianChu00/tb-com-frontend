@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-19 08:32:28
- * @LastEditTime: 2022-07-07 09:48:19
+ * @LastEditTime: 2022-07-13 13:46:49
  */
 
 import { useEffect, useState, useRef } from "react";
@@ -11,7 +11,6 @@ import { message } from "antd";
 import axios from 'axios';
 import { getToken } from '@/utils/session';
 
-import { exportExcel } from '@/services/SummaryDetailById'
 import moment from 'moment'
 // 系统token名
 const SYSTEM_TOKEN = 'breedToken';
