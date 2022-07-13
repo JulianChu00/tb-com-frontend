@@ -2,7 +2,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-14 14:24:58
- * @LastEditTime: 2022-07-07 13:33:20
+ * @LastEditTime: 2022-07-12 09:09:13
  */
 import React, { useState } from 'react'
 import { Form, Input, Button, message } from 'antd';
@@ -27,7 +27,7 @@ const Login = (props: any) => {
     //   }
 
     // })
-    history.push('/systemManage');
+    history.push('/basic');
 
   };
 
@@ -72,10 +72,10 @@ const Login = (props: any) => {
         onFinish={onFinish}
         onFinishFailed={onFinishFailed}
         autoComplete="off"
-        // initialValues={{
-        //   'account': '02004985',
-        //   'password': 'tb19970118'
-        // }}
+        initialValues={{
+          'account': '02009990',
+          'password': 'tb19970118'
+        }}
       >
         <Form.Item
           label="账号"
