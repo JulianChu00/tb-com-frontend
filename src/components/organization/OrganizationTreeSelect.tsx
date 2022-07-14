@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-04-14 08:50:49
- * @LastEditTime: 2022-07-13 09:35:04
+ * @LastEditTime: 2022-07-14 08:48:46
  */
 import React, { useState, useEffect } from 'react'
 import { TreeSelect } from 'antd';
@@ -88,7 +88,7 @@ const OrganizationTreeSelect: React.FC<OrganizationTreeSelectProps> = (props) =>
             return FarmName.indexOf(inputValue) > -1
         },
         style: {
-            width: 250,
+            width: '100%',
             cursor: 'pointer',
             marginBottom: 8
         }

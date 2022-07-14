@@ -3,20 +3,26 @@
  * @Description: 文件上传
  * @Autor: zsf
  * @Date: 2022-07-12 10:22:35
- * @LastEditTime: 2022-07-13 15:50:17
+ * @LastEditTime: 2022-07-14 09:10:26
  */
 import { InboxOutlined } from '@ant-design/icons';
 import { message, Upload } from 'antd';
 import React ,{useState}from 'react';
 const { Dragger } = Upload;
 
-const App = () => {
-    const [file,setFile]=useState({})
-    const props = {
+interface uploadProps{
+    accept?:string,
+    action?:string
+}
+const UploadFile: React.FC<uploadProps> = (props) => {
+
+    const {accept,action}=props;
+    const [file,setFile]=useState(null)
+    const draggerProps = {
         name: 'file',
         multiple: true,
-        accept: '.doc,.docx,.zip,.rar,.pdf',
-        action: 'https://www.mocky.io/v2/5cc8019d300000980a055e76',
+        accept: accept || '.doc,.docx,.zip,.rar,.pdf',
+        action: action || 'https://www.mocky.io/v2/5cc8019d300000980a055e76',
         showUploadList:false,
         onChange(info:any) {
             const { status } = info.file;
@@ -46,7 +52,7 @@ const App = () => {
     };
     
     return (
-        <Dragger {...props}>
+        <Dragger {...draggerProps}>
         <p className="ant-upload-drag-icon">
             <InboxOutlined />
         </p>
@@ -63,4 +69,4 @@ const App = () => {
     )
 }
 
-export default App;
+export default UploadFile;
