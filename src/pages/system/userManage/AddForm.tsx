@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-12 15:10:50
- * @LastEditTime: 2022-07-13 09:31:24
+ * @LastEditTime: 2022-07-14 16:38:20
  */
 
 import React, { useState, useEffect } from 'react';
@@ -35,31 +35,11 @@ const AddForm: React.FC<addFromProps> = (props) => {
 
   };
   const onFinish = (values: any) => {
-    setLoading(true)
-    const {
-      CustomerCode,
-      CustomerName,
-      Relation,
-      Email,
-      OfficePhone,
-      Note,
-      Address,
-      ContactPerson,
-      ContactPhone,
-    } = values;
-    const { Id } = editItem;
-    let params = {
-      CustomerCode,
-      CustomerName,
-      Relation,
-      Email,
-      OfficePhone,
-      Note,
-      Address,
-      ContactPerson,
-      ContactPhone,
+    console.log(values, 'value')
 
-    };
+    setLoading(true)
+    const { Id } = editItem;
+
     if (Id) {
       // customerUpdate({ ...params, Id: Id }).then((res) => {
       //     message.success('编辑成功！');
@@ -103,7 +83,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
           <Col span={12}>
             <Form.Item
               label="用户昵称"
-              name="CustomerCode"
+              name="nickName"
               rules={[
                 {
                   required: true,
@@ -116,7 +96,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
           <Col span={12}>
             <Form.Item
               label="归属部门"
-              name="CustomerName"
+              name="deptId"
 
             >
               <OrganizationTreeSelect />
@@ -127,7 +107,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
           <Col span={12}>
             <Form.Item
               label="用户名称"
-              name="Relation"
+              name="userName"
               rules={[
                 {
                   required: true,
@@ -139,29 +119,36 @@ const AddForm: React.FC<addFromProps> = (props) => {
 
           </Col>
           <Col span={12}>
-            <Form.Item label="手机号" name="Area">
+            <Form.Item label="手机号" name="phonenumber"
+              rules={[
+                {
+                  pattern: /^1(3|4|5|6|7|8|9)\d{9}$/,
+                  message: '请输入正确格式手机号',
+                },
+              ]}
+            >
               <Input />
             </Form.Item>
           </Col>
         </Row>
         <Row>
           <Col span={12}>
-            <Form.Item label="状态" name="Address">
+            <Form.Item label="状态" name="status">
               <Radio.Group >
-                <Radio value={1}>启用</Radio>
-                <Radio value={2}>停用</Radio>
+                <Radio value='0'>正常</Radio>
+                <Radio value='1'>停用</Radio>
               </Radio.Group>
             </Form.Item>
           </Col>
           <Col span={12}>
             <Form.Item
               label="用户性别"
-              name="ContactPhone"
+              name="sex"
 
             >
               <Select>
-                <Option value="female">女</Option>
-                <Option value="male">男</Option>
+                <Option value="1">女</Option>
+                <Option value="0">男</Option>
               </Select>
             </Form.Item>
           </Col>
@@ -171,31 +158,28 @@ const AddForm: React.FC<addFromProps> = (props) => {
         <Row>
           <Col span={12}>
             <Form.Item
-              label="岗位"
-              name="OfficePhone"
+              label="用户密码"
+              name="password"
             >
-              <Select>
-                <Option value="female">女</Option>
-                <Option value="male">男</Option>
-              </Select>
+              <Input.Password />
             </Form.Item>
           </Col>
           <Col span={12}>
             <Form.Item
               label="角色"
-              name="Email"
+              name="roleIds"
 
             >
-              <Select>
-                <Option value="female">女</Option>
-                <Option value="male">男</Option>
+              <Select mode='multiple'>
+                <Option value="1">角色1</Option>
+                <Option value="2">角色2</Option>
               </Select>
             </Form.Item>
           </Col>
         </Row>
         <Row>
           <Col span={12}>
-            <Form.Item label="备注" name="Note" className={styles.textarea}>
+            <Form.Item label="备注" name="remark" className={styles.textarea}>
               <TextArea maxLength={1000} placeholder='备注（不超过1000字）' />
             </Form.Item>
           </Col>

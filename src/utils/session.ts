@@ -3,10 +3,10 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-05-09 09:16:38
- * @LastEditTime: 2022-05-25 11:46:18
+ * @LastEditTime: 2022-07-14 15:59:35
  */
 
-const SYSTEM_TOKEN = 'fodderToken';
+const SYSTEM_TOKEN = 'logisticsToken';
 /**
  * @description: 获取token
  * @param {*}

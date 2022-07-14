@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-12 08:50:18
- * @LastEditTime: 2022-07-13 09:49:54
+ * @LastEditTime: 2022-07-14 16:27:24
  */
 
 
@@ -12,6 +12,7 @@ import { Modal,Button,  message,Popconfirm } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
 import AddForm from './AddForm';
+import {systemUserList} from '@/services/System'
 import OrganizationTreeSelect from '@/components/organization/OrganizationTreeSelect'
 interface EditItem {
   CustomerCode: string;
@@ -30,59 +31,79 @@ interface EditItem {
 export default function UserManage(props: any) {
   const columns = [
     {
-      title:'序号',
+      title:'用户编号',
       ellipsis: true,
-      dataIndex: 'CustomerCode',
+      dataIndex: 'userId',
       width: 200,
       search:false
     },
     {
-      title:'账号',
+      title:'用户名称',
       width: 200,
       ellipsis: true,
-      dataIndex: 'CustomerName',
+      dataIndex: 'userName',
     },
     {
-      title:'姓名',
+      title:'用户昵称',
       width: 100,
       search: false,
       ellipsis: true,
-      dataIndex: 'ContactPerson',
+      dataIndex: 'nickName',
     },
     {
       title:'手机',
       width: 100,
-      search: false,
       ellipsis: true,
-
-      dataIndex: 'ContactPhone',
+      dataIndex: 'phonenumber',
     },
     {
       title:'性别',
       search: false,
       ellipsis: true,
       width: 150,
-      dataIndex: 'OfficePhone',
+      dataIndex: 'sex',
+      renderText:(text:string)=>{
+        return <span>{text==='1'?'女':'男'}</span>
+      }
     },
     {
       title:'部门',
-      search: true,
+      search: false,
       ellipsis: true,
       width: 200,
-      dataIndex: 'Email',
-      renderFormItem:()=>{
-        return <OrganizationTreeSelect 
-        onChange={(val: []) => {
-          console.log(val,'选择的组织')
-        }} />;
+      dataIndex: 'dept',
+      // renderFormItem:()=>{
+      //   return <OrganizationTreeSelect 
+      //   onChange={(val: []) => {
+      //     console.log(val,'选择的组织')
+      //   }} />;
+      // },
+      renderText:(text:any)=>{
+        return <span>{text?.deptName}</span>
       }
     },
     {
       title: '创建时间',
-      search: false,
       ellipsis: true,
       width: 100,
-      dataIndex: 'Province',
+      dataIndex: 'createTime',
+      valueType:'date',
+      
+    },
+    {
+      title: '状态',
+      ellipsis: true,
+      width: 100,
+      valueType:'select',
+      valueEnum:{
+        0: { text: '正常' },
+        1: { text: '停用' },
+      },
+      dataIndex: 'status',
+      renderText:(text:string)=>{
+        return <span>{text==='0'?'正常':'停用'}</span>
+      }
+      
     },
 
     {
@@ -183,7 +204,7 @@ export default function UserManage(props: any) {
         return item;
       }}
       scroll={{ y: document.documentElement.clientHeight - 380 }}
-
+      search={{defaultCollapsed:true}}
       toolBarRender={()=>[
           <Button
             key="create"
@@ -198,17 +219,9 @@ export default function UserManage(props: any) {
       ]}
       request={(params, sorter) => {
         setLoading(true);
-        if(params.CustomerCode){
-          params.Code=params.CustomerCode
-        }
-        if(params.CustomerName){
-          params.Name=params.CustomerName
-        }
-        params['PageNo'] = params.current ? params.current : 0;
+        params['pageNum'] = params.current ? params.current : 0;
         delete params.current;
-        delete params.CustomerCode;
-        delete params.CustomerName;
-        // return customer(params)
+        return systemUserList(params)
   
       }}
     >

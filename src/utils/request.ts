@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-19 08:28:32
- * @LastEditTime: 2022-07-07 13:29:03
+ * @LastEditTime: 2022-07-14 16:09:42
  */
 import axios from 'axios';
 import { message } from 'antd';
@@ -18,7 +18,7 @@ const createAxiosFn = (token: string | null, ) => {
 
   let service = axios.create({
     // 打包上线时 注释掉
-    timeout: 150*1000,
+    timeout: 15*1000,
     headers: {
       ...headerParams,
     },
