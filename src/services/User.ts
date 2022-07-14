@@ -1,22 +1,23 @@
 /*
- * @fileTile: 用户
+ * @fileTile: 用户信息
  * @Description: 
  * @Autor: zsf
- * @Date: 2022-05-09 09:16:38
- * @LastEditTime: 2022-07-07 13:02:55
+ * @Date: 2022-07-12 08:50:18
+ * @LastEditTime: 2022-07-14 15:45:07
  */
+
 
 import {apiPost ,apiGet} from '@/utils/axiosFn';
 
 // 登录
 export const login = async (data: any) => {
-  return await apiPost(`/user/login`, data);
+  return await apiPost(`/uncheck/login`, data);
 };
 // 获取用户信息
 export const getUserInfo = async (data: any) => {
-  return await apiPost(`/user/getUserInfo`, data);
+  return await apiGet(`/uncheck/getInfo`, data);
 };
-// 获取登录用户信息
-export const loginUser = async (data: any) => {
-  return await apiGet(`/api/auth/login-user`, data);
+// 获取路由信息
+export const getRouters = async (data: any) => {
+  return await apiGet(`/uncheck/getRouters`, data);
 };
