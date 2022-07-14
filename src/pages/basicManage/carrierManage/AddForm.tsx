@@ -3,12 +3,12 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-02-09 08:58:41
- * @LastEditTime: 2022-07-12 11:34:38
+ * @LastEditTime: 2022-07-14 08:58:25
  */
 import React, { useState, useEffect } from 'react';
 import { Switch ,DatePicker, Modal, Form, Row, Col, Input,  message, Button } from 'antd';
 import styles from '@/pages/commonStyle.less';
-import UploadFile from '@/components/UploadFile'
+import UploadFile from '@/components/Upload/UploadFile'
 const { RangePicker } = DatePicker;
 const { TextArea } = Input;
 interface addFromProps {

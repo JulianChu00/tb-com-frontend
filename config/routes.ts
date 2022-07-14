@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:52
- * @LastEditTime: 2022-07-13 15:12:25
+ * @LastEditTime: 2022-07-14 10:43:39
  */
 export default [
   {
@@ -53,6 +53,11 @@ export default [
         path: '/logistics/order',
         name: '订单管理',
         component: './logistics/orderListManage/Index',
+      },
+      {
+        path: '/logistics/dispatch',
+        hideInMenu: true,
+        component: './logistics/orderListManage/DispatchPage',
       },
    
     ],
