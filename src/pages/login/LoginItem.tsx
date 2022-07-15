@@ -2,32 +2,34 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-14 14:24:58
- * @LastEditTime: 2022-07-12 09:09:13
+ * @LastEditTime: 2022-07-15 17:07:15
  */
 import React, { useState } from 'react'
 import { Form, Input, Button, message } from 'antd';
 import styles from './loginStyle.less'
-import { login } from '@/services/User'
+import { login, getUserInfo } from '@/services/User'
 import { history, useModel } from 'umi';
 import { queryCurrentUserMenus } from '@/services/Common';
+import { setToken } from '@/utils/session';
 
 const Login = (props: any) => {
   const { initialState, setInitialState } = useModel('@@initialState');
   const [loading, setLoading] = useState(false);
   const onFinish = (values: any) => {
+    history.push('/basic');
+    
     // setLoading(true);
     // login(values).then((res: any) => {
-    //   if(res.Success){
+    //   if (res.code===200) {
     //     setLoading(false);
-    //     history.push('/systemManage');
+    //     history.push('/basic');
+    //     setToken(res.token)
     //     message.success('登录成功');
     //     fetchUserInfo();
-    //   }else{
+    //   } else {
     //     setLoading(false)
     //   }
-
     // })
-    history.push('/basic');
 
   };
 
@@ -37,25 +39,17 @@ const Login = (props: any) => {
 
   const fetchUserInfo = async () => {
     const userInfo = await initialState?.fetchUserInfo?.();
+    console.log(userInfo,'userInfo')
     // 有用户信息 设置菜单
-    // if (userInfo) {
-    //   const menus = await queryCurrentUserMenus();
-    //   setInitialState({
-    //     ...initialState,
-    //     currentUser: userInfo,
-    //     menuData : menus,
-    //   });
-    // }
-  };
-  // 校验手机号
-  const checkPhoneNumber = (rule, value, callback) => {
-    let regExp = /^1(3|4|5|6|7|8|9)\d{9}$/
-    if (regExp.test(value)) {
-      callback()
-    } else {
-      callback("请输入正确手机号！")
+    if (userInfo) {
+    // const menus = await queryCurrentUserMenus();
+    // setInitialState({
+    //   ...initialState,
+    //   currentUser: userInfo,
+    //   menuData: menus,
+    // });
     }
-  }
+  };
 
   return (
     <div className={styles.loginContent}>
@@ -73,13 +67,13 @@ const Login = (props: any) => {
         onFinishFailed={onFinishFailed}
         autoComplete="off"
         initialValues={{
-          'account': '02009990',
-          'password': 'tb19970118'
+          'username': 'admin',
+          'password': 'admin123'
         }}
       >
         <Form.Item
           label="账号"
-          name="account"
+          name="username"
           rules={[
             {
               required: true,
@@ -87,7 +81,7 @@ const Login = (props: any) => {
             },
           ]}
         >
-          <Input placeholder='请输入工号或手机号登录' />
+          <Input placeholder='请输入工号登录' />
         </Form.Item>
         {/* <Form.Item
         label="手机号"
@@ -113,7 +107,7 @@ const Login = (props: any) => {
           ]}
           className={styles.loginLastRow}
         >
-          <Input.Password />
+          <Input.Password placeholder='默认密码为手机号' />
         </Form.Item>
         {/* <Form.Item
           wrapperCol={{

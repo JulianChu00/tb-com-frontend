@@ -3,15 +3,16 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2022-07-14 08:15:28
+ * @LastEditTime: 2022-07-15 11:40:49
  */
 
 
 import React, { useState, useRef } from 'react';
-import { Modal, Button, message, Popconfirm } from 'antd';
+import {  Button} from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
 import { orderTypeList, orderStatusList } from '@/utils/common'
+import { getFormatDate } from '@/utils/utils'
 import AbnormalDataModal from './components/AbnormalDataModal'
 interface EditItem {
     CustomerCode: string;
@@ -26,13 +27,26 @@ interface EditItem {
     Id: string;
     Area: Array<string>;
 }
-
+const dataSource = [
+    {
+      key: '1',
+      fileName: '胡彦斌',
+      Province: 32,
+      address: '西湖区湖底公园1号',
+    },
+    {
+      key: '2',
+      fileName: '胡彦祖',
+      Province: 42,
+      address: '西湖区湖底公园1号',
+    },
+  ];
 export default function FileManage(props: any) {
     const columns = [
         {
             title: '文件名称',
             ellipsis: true,
-            dataIndex: 'CustomerCode',
+            dataIndex: 'fileName',
             width: 200,
         },
         {
@@ -55,8 +69,11 @@ export default function FileManage(props: any) {
             title: '创建时间',
             width: 100,
             ellipsis: true,
-            dataIndex: 'ContactPhone',
-            valueType: 'date',
+            dataIndex: 'cooperationStart',
+            valueType: 'dateRange',
+            render:(text:any,record:any)=>{
+                return <span>{getFormatDate(record.cooperationStart)}</span>
+            }
 
         },
         {
@@ -88,7 +105,7 @@ export default function FileManage(props: any) {
             ellipsis: true,
             width: 100,
             dataIndex: 'Province',
-            valueType: 'select',
+            valueType: 'radio',
             valueEnum: orderStatusList,
             initialValue: '0',
         },
@@ -98,6 +115,11 @@ export default function FileManage(props: any) {
             ellipsis: true,
             width: 100,
             dataIndex: 'Province',
+            renderText:(text:string)=>{
+                return <span style={{textDecorationLine:'underline',cursor:'pointer'}} onClick={()=>{
+                    setAbnormalModalVisible(true)
+                }}>查看异常数据</span>
+            }
         },
 
         {
@@ -114,6 +136,9 @@ export default function FileManage(props: any) {
                             type="link"
                         >
                             查看文件
+                        </Button>
+                        <Button  type="link">
+                            导出
                         </Button>
                         <Button  type="link">
                             下载
@@ -177,34 +202,18 @@ export default function FileManage(props: any) {
                     return item;
                 }}
                 scroll={{ y: document.documentElement.clientHeight - 380 }}
-                toolBarRender={() => [
-                    <Button
-                      key="create"
-                      type="primary"
-                      onClick={() => {
-                        setAbnormalModalVisible(true)
-                      }}
-                    >
-                      新增
-                    </Button>,
-                
-                ]}
+               
                 search={{
                     defaultCollapsed: false,//默认是否关闭 false:默认展开
                 }}
                 request={(params, sorter) => {
-                    setLoading(true);
-                    if (params.CustomerCode) {
-                        params.Code = params.CustomerCode
-                    }
-                    if (params.CustomerName) {
-                        params.Name = params.CustomerName
-                    }
-                    params['PageNo'] = params.current ? params.current : 0;
-                    delete params.current;
-                    delete params.CustomerCode;
-                    delete params.CustomerName;
+                    // setLoading(true);
+                  
                     // return customer(params)
+                    return {
+                        success:true,
+                        data:dataSource
+                    }
 
                 }}
             >
