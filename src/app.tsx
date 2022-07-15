@@ -8,6 +8,9 @@ import RightContent from '@/components/RightContent/index';
 // import { currentUser as queryCurrentUser } from './services/ant-design-pro/api';
 import defaultSettings from '../config/defaultSettings';
 import {IMAGE_PATH} from '@/utils/common'
+import {queryCurrentUserMenus} from '@/services/Common'
+import {getUserInfo} from '@/services/User'
+import {fixMenuItemIcon, filterArrForKey} from '@/utils/fixMenuItem'
 
 const loginPath = '/login'; // 登录页面路径
 /** 获取用户信息比较慢的时候会展示一个 loading */
@@ -29,13 +32,16 @@ export async function getInitialState(): Promise<{
 }> {
 
   const fetchUserInfo = async () => {
-    console.log('getuser')
-    // try {
-    //   const msg: any = await loginUser({});
-    //   return msg;
-    // } catch (error) {
-    //   history.push(loginPath);
-    // }
+    try {
+      // const msg: any = await getUserInfo({});
+      // if(msg.code!==200){
+      //   history.push(loginPath);
+      //   return null
+      // }
+      // return msg.user;
+    } catch (error) {
+      history.push(loginPath);
+    }
     return undefined;
   };
   // 如果是登录页面，不执行
@@ -76,11 +82,12 @@ export const layout: RunTimeLayoutConfig = ({initialState}) => {
     footerRender: () => <Footer />,
     onPageChange: () => {
       const { location } = history;
-   
-
       // 如果访问页面不在menuData中，重定向至404.防止在地址栏输入路由名称进入页面
       // if (initialState?.menuData?.length && location.pathname !== loginPath) {
       //   let filterList = filterArrForKey(initialState?.menuData, location.pathname)
+      //   filterList.push({
+      //     path: '/logistics/dispatch',component: './logistics/orderListManage/DispatchPage', hideInMenu: true,
+      //   })
       //   const isInMenu = filterList.find(item => {
       //     if(item.path == location.pathname) {
       //       return true
