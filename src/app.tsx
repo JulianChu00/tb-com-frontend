@@ -33,12 +33,12 @@ export async function getInitialState(): Promise<{
 
   const fetchUserInfo = async () => {
     try {
-      // const msg: any = await getUserInfo({});
-      // if(msg.code!==200){
-      //   history.push(loginPath);
-      //   return null
-      // }
-      // return msg.user;
+      const msg: any = await getUserInfo({});
+      if(msg.code!==200){
+        history.push(loginPath);
+        return null
+      }
+      return msg.user;
     } catch (error) {
       history.push(loginPath);
     }

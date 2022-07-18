@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2022-07-18 08:57:37
+ * @LastEditTime: 2022-07-18 10:12:25
  */
 
 
@@ -104,9 +104,9 @@ export default function FileManage(props: any) {
             ellipsis: true,
             width: 100,
             dataIndex: 'orderTotalNumber',
-            renderText:(text:string)=>{
+            renderText:(text:string,record:any)=>{
                 return <span style={{textDecorationLine:'underline',cursor:'pointer'}} onClick={()=>{
-                    setAbnormalModalVisible(true)
+                    handleCheckFile(record.fileId)
                 }}>查看异常数据</span>
             }
         },
@@ -123,7 +123,7 @@ export default function FileManage(props: any) {
                     <div>
                         <Button
                             type="link"
-                            onClick={()=>{handleCheckFile(record.fileId)}}
+                            
                         >
                             查看文件
                         </Button>
@@ -148,15 +148,18 @@ export default function FileManage(props: any) {
 
     // 查看单个文件
     const handleCheckFile=(id:string)=>{
-        getFileByParams({fileId:id}).then((res:any)=>{
-            if(res.code===200){
-                setSelectItem(res.data)
-            }else{
-                setSelectItem({})
+                setAbnormalModalVisible(true)
 
-                message.error(res.msg)
-            }
-        })
+        // getFileByParams({fileId:id}).then((res:any)=>{
+        //     if(res.code===200){
+        //         setSelectItem(res.data)
+        //         setAbnormalModalVisible(true)
+        //     }else{
+        //         setSelectItem({})
+
+        //         message.error(res.msg)
+        //     }
+        // })
     }
 
 
@@ -171,6 +174,7 @@ export default function FileManage(props: any) {
     // 新增/编辑弹窗参数
     const abnormalModalProps = {
         abnormalModalVisible,
+        selectItem,
         setAbnormalModalVisible,
     };
 
