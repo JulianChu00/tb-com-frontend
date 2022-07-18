@@ -59,7 +59,12 @@ export default [
         hideInMenu: true,
         component: './logistics/orderListManage/DispatchPage',
       },
-   
+      {
+        path: '/logistics/transportOrder',
+        name: '运输单管理',
+        hideInMenu: true,
+        component: './logistics/transportOrderManage/Index',
+      },
     ],
   },
   // {
