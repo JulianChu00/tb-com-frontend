@@ -15,13 +15,14 @@ import { orderTypeList, logisticsOrderStatusList, orderStatusList } from '@/util
 
 import OrganizationTreeSelect from '@/components/organization/OrganizationTreeSelect';
 import UploadFileModal from '@/components/Upload/UploadFileModal';
+import { randomString } from "@/utils/utils";
 interface EditItem {
   fileName: string;
   orderNo: string;
   Relation: string;
   dataStatus: string;
   orderStatus: string;
-  orderTypeCode: string;
+  orderType: string;
   deptNo: string;
   createTime: string;
   date: string[];
@@ -30,6 +31,9 @@ interface EditItem {
 }
 
 export default function orderListManage() {
+  const editAbnormal = () => {
+    console.log(111111);
+  }
   const columns = [
     {
       title: '文件名',
@@ -47,7 +51,7 @@ export default function orderListManage() {
       title: '订单类型',
       width: 150,
       ellipsis: true,
-      dataIndex: 'orderTypeCode',
+      dataIndex: 'orderType',
       valueType: 'select',
       valueEnum: orderTypeList,
       initialValue: '0',
@@ -56,11 +60,12 @@ export default function orderListManage() {
       title: '订单发起部门',
       width: 150,
       ellipsis: true,
-      dataIndex: 'deptNo',
+      dataIndex: 'deptName',
       formItemProps: { label: '组织&部门' },
       renderFormItem: () => {
         return (
           <OrganizationTreeSelect
+            showSearch={true}
             onChange={(val: []) => {
               console.log(val, '选择的组织');
             }}
@@ -97,7 +102,10 @@ export default function orderListManage() {
       ellipsis: true,
       width: 100,
       search: false,
-      dataIndex: 'urgentStatusDesc',
+      dataIndex: 'urgentStatus',
+      render: (text: string, record: any) => {
+        return <span>{record.urgentStatus == 1 ? '不加急' : '加急'}</span>;
+      },
     },
     {
       title: '创建时间',
@@ -129,17 +137,16 @@ export default function orderListManage() {
       title: '操作',
       width: 200,
       dataIndex: 'actionMan',
-      key: 'action',
+      key: randomString(),
       fixed: 'right',
       search: false,
       render: (text: string, record: any) => {
-        console.log('==============================>', text, record);
         return (
           <div>
             {record.dataStatus == 1 ? (
               <Button type="link">订单&调度信息</Button>
             ) : (
-              <Button type="link">修改异常</Button>
+              <Button type="link" onClick={editAbnormal}>修改异常</Button>
             )}
           </div>
         );
@@ -150,17 +157,17 @@ export default function orderListManage() {
   const ref = useRef<ActionType>();
   // 表格loading
   const [useLoading, setLoading] = useState(false);
-  const [useUploadModalVisible, setUploadModalVisible] = useState(false); //上传文件弹窗
-  const [useSetSelectItem, setSelectItem] = useState<any>({});
-  const [useSelectedRowKeys, setSelectedRowKeys] = useState<any[]>([]);
+  const [uploadModalVisible, setUploadModalVisible] = useState(false); //上传文件弹窗
+  const [selectItem, setSelectItem] = useState<any>({});
+  const [selectedRowKeys, setSelectedRowKeys] = useState<any[]>([]);
 
-  const [useEditItem, setEditItem] = useState<EditItem>({
+  const [editItem, setEditItem] = useState<EditItem>({
     fileName: '',
     orderNo: '',
     Relation: '',
     dataStatus: '',
     orderStatus: '',
-    orderTypeCode: '',
+    orderType: '',
     deptNo: '',
     date: [],
     createTime: '',
@@ -178,20 +185,20 @@ export default function orderListManage() {
   };
 
   const uploadProps = {
-    useUploadModalVisible,
+    uploadModalVisible,
     setUploadModalVisible,
   };
 
   return (
     <GridContent>
-      {useUploadModalVisible ? <UploadFileModal {...uploadProps} /> : ''}
+      {uploadModalVisible ? <UploadFileModal {...uploadProps} /> : ''}
       <ProTable
         columns={columns}
         loading={useLoading}
         actionRef={ref}
         options={false}
         tableAlertRender={false}
-        rowKey="Id"
+        rowKey="orderNo"
         postData={(item) => {
           setLoading(false);
           return item;
@@ -200,7 +207,7 @@ export default function orderListManage() {
         search={{ defaultCollapsed: false }}
         toolBarRender={() => [
           <Button
-            key="import"
+            key={randomString()}
             type="primary"
             onClick={() => {
               setUploadModalVisible(true);
@@ -208,10 +215,10 @@ export default function orderListManage() {
           >
             导入
           </Button>,
-          <Button key="export" type="primary">
+          <Button key={randomString()} type="primary">
             导出
           </Button>,
-          <Button key="download">下载模板文件</Button>,
+          <Button key={randomString()}>下载模板文件</Button>,
         ]}
         request={(params, sorter) => {
           console.log('params=================>', params);
@@ -223,7 +230,7 @@ export default function orderListManage() {
           // if (params.orderNo) {
           //   params.Name = params.orderNo;
           // }
-          params['pageNum'] = params.current ? params.current : 0;
+          params.pageNum = params.current ? params.current : 0;
           delete params.current;
           delete params.date;
           // delete params.orderNo;
@@ -239,17 +246,17 @@ export default function orderListManage() {
                 remark: null,
                 fileName: 'jsakdjlkasjdlkas',
                 orderNo: '43424324324234324322',
-                orderTypeCode: '业务类型编号',
-                orderType: '业务类型',
-                deptName: null,
-                deptNo: '南京',
+                orderTypeDesc: '业务类型编号',
+                orderType: '2',
+                deptName: '安徽',
+                deptNo: '101',
                 orderDate: null,
                 orderCreatePerson: 'gcy',
                 telephone: '17312781971',
                 dataStatus: 2,
                 urgentStatus: 1,
                 urgentStatusDesc: '紧急',
-                orderStatus: 1,
+                orderStatus: 4,
                 orderStatusDesc: '订单状态描述',
               },
               {
@@ -261,15 +268,15 @@ export default function orderListManage() {
                 remark: null,
                 fileName: 'jsakdjlkasjdlkashhgjgh',
                 orderNo: '434243243242343243227867',
-                orderTypeCode: '业务类型编号',
-                orderType: '业务类型',
-                deptName: null,
-                deptNo: '南京',
+                orderTypeDesc: '业务类型编号',
+                orderType: '3', 
+                deptName: '南京',
+                deptNo: '102',
                 orderDate: null,
                 orderCreatePerson: 'gcy',
                 telephone: '17312781971',
                 dataStatus: 1,
-                urgentStatus: 1,
+                urgentStatus: 2,
                 urgentStatusDesc: '紧急',
                 orderStatus: 2,
                 orderStatusDesc: '订单状态描述',
@@ -278,7 +285,7 @@ export default function orderListManage() {
             success: true,
           };
         }}
-      ></ProTable>
+       />
     </GridContent>
   );
 }
