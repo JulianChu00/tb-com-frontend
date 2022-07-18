@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-14 08:16:09
- * @LastEditTime: 2022-07-14 08:31:23
+ * @LastEditTime: 2022-07-18 08:52:17
  */
 import React from 'react'
 import { Table, Button } from 'antd'
@@ -26,33 +26,33 @@ export default function AbnormalDataTable() {
     const columns = [
         {
             title: '位置',
-            dataIndex: 'name',
-            key: 'name',
+            dataIndex: 'abnormalLocation',
+            key: 'abnormalLocation',
         },
         {
             title: '订单号重复',
-            dataIndex: 'age',
-            key: 'age',
+            dataIndex: 'orderNoRepeat',
+            key: 'orderNoRepeat',
         },
         {
             title: '订单数据不全',
-            dataIndex: 'address',
-            key: 'address',
+            dataIndex: 'orderDataPartial',
+            key: 'orderDataPartial',
         },
         {
             title: '调度数据不全',
-            dataIndex: '111',
-            key: '111',
+            dataIndex: 'dispatchDataPartial',
+            key: 'dispatchDataPartial',
         },
         {
             title: '数据格式错误',
-            dataIndex: '222',
-            key: '222',
+            dataIndex: 'dataFormatError',
+            key: 'dataFormatError',
         },
         {
             title: '其他错误',
-            dataIndex: '333',
-            key: '333',
+            dataIndex: 'otherError',
+            key: 'otherError',
         },
     ];
     return (

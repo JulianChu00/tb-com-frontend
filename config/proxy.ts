@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-05-09 09:16:35
- * @LastEditTime: 2022-07-15 17:05:31
+ * @LastEditTime: 2022-07-18 08:47:14
  */
 /*
  * @description:
@@ -37,6 +37,11 @@ export default {
       pathRewrite: { '^': '' },
     },
     '/system': {
+      target: 'http://10.35.2.61:8888',
+      changeOrigin: true,
+      pathRewrite: { '^': '' },
+    },
+    '/logistics': {
       target: 'http://10.35.2.61:8888',
       changeOrigin: true,
       pathRewrite: { '^': '' },
