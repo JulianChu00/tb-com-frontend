@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2022-07-14 08:43:14
+ * @LastEditTime: 2022-07-18 15:27:36
  */
 
 // 静态图片位置
@@ -14,8 +14,8 @@ export const MAX_LENGTH =100;
 // 订单类型
 export const orderTypeList = {
     0: '全部',
-    1: '冷链',
-    2: '转运',
+    1 :'转运订单文件',
+    2:'冷链订单文件'
 }
 // 订单状态
 export const orderStatusList = {
