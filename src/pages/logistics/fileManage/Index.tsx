@@ -3,30 +3,19 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2022-07-15 11:40:49
+ * @LastEditTime: 2022-07-18 08:57:37
  */
 
 
 import React, { useState, useRef } from 'react';
-import {  Button} from 'antd';
+import {  Button, message} from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
 import { orderTypeList, orderStatusList } from '@/utils/common'
 import { getFormatDate } from '@/utils/utils'
+import {getFileList,getFileByParams} from '@/services/Logistics'
 import AbnormalDataModal from './components/AbnormalDataModal'
-interface EditItem {
-    CustomerCode: string;
-    CustomerName: string;
-    Relation: string;
-    Email: string;
-    Note: string;
-    Address: string;
-    ContactPerson: string;
-    ContactPhone: string;
-    OfficePhone: string;
-    Id: string;
-    Area: Array<string>;
-}
+
 const dataSource = [
     {
       key: '1',
@@ -53,7 +42,7 @@ export default function FileManage(props: any) {
             title: '文件类型',
             width: 200,
             ellipsis: true,
-            dataIndex: 'CustomerName',
+            dataIndex: 'fileTypeTxt',
             valueType: 'select',
             valueEnum: orderTypeList,
             initialValue: '0',
@@ -63,13 +52,13 @@ export default function FileManage(props: any) {
             width: 100,
             search: false,
             ellipsis: true,
-            dataIndex: 'ContactPerson',
+            dataIndex: 'filePath',
         },
         {
             title: '创建时间',
             width: 100,
             ellipsis: true,
-            dataIndex: 'cooperationStart',
+            dataIndex: 'fileCreateTime',
             valueType: 'dateRange',
             render:(text:any,record:any)=>{
                 return <span>{getFormatDate(record.cooperationStart)}</span>
@@ -80,7 +69,7 @@ export default function FileManage(props: any) {
             title: '创建人',
             ellipsis: true,
             width: 150,
-            dataIndex: 'OfficePhone',
+            dataIndex: 'fileCreateName',
             valueType: 'select',
             valueEnum: orderTypeList,
             initialValue: '0',
@@ -90,7 +79,7 @@ export default function FileManage(props: any) {
             search: false,
             ellipsis: true,
             width: 200,
-            dataIndex: 'Email',
+            dataIndex: 'employeeNo',
 
         },
         {
@@ -98,13 +87,13 @@ export default function FileManage(props: any) {
             search: false,
             ellipsis: true,
             width: 100,
-            dataIndex: 'Province',
+            dataIndex: 'employeeOrg',
         },
         {
             title: '状态',
             ellipsis: true,
             width: 100,
-            dataIndex: 'Province',
+            dataIndex: 'fileStatusTxt',
             valueType: 'radio',
             valueEnum: orderStatusList,
             initialValue: '0',
@@ -114,7 +103,7 @@ export default function FileManage(props: any) {
             search: false,
             ellipsis: true,
             width: 100,
-            dataIndex: 'Province',
+            dataIndex: 'orderTotalNumber',
             renderText:(text:string)=>{
                 return <span style={{textDecorationLine:'underline',cursor:'pointer'}} onClick={()=>{
                     setAbnormalModalVisible(true)
@@ -134,6 +123,7 @@ export default function FileManage(props: any) {
                     <div>
                         <Button
                             type="link"
+                            onClick={()=>{handleCheckFile(record.fileId)}}
                         >
                             查看文件
                         </Button>
@@ -153,29 +143,26 @@ export default function FileManage(props: any) {
     // 表格loading
     const [loading, setLoading] = useState(false);
     const [abnormalModalVisible, setAbnormalModalVisible] = useState(false); //异常数据弹窗
-    const [selectItem, setSelectItem] = useState<any>({});
     const [selectedRowKeys, setSelectedRowKeys] = useState<any[]>([]);
+    const [selectItem, setSelectItem] = useState({});//查看单个数据
 
+    // 查看单个文件
+    const handleCheckFile=(id:string)=>{
+        getFileByParams({fileId:id}).then((res:any)=>{
+            if(res.code===200){
+                setSelectItem(res.data)
+            }else{
+                setSelectItem({})
 
-    const [editItem, setEditItem] = useState<EditItem>({
-        CustomerCode: '',
-        CustomerName: '',
-        Relation: '',
-        Email: '',
-        Note: '',
-        Address: '',
-        ContactPerson: '',
-        ContactPhone: '',
-        OfficePhone: '',
-        Id: '',
-        Area: [],
-    }); //编辑数据
+                message.error(res.msg)
+            }
+        })
+    }
 
 
     // 刷新列表
     const refreshData = () => {
         ref?.current?.reload(); // 刷新表格数据
-        setSelectItem({})
         setSelectedRowKeys([]);
     };
 
@@ -209,7 +196,7 @@ export default function FileManage(props: any) {
                 request={(params, sorter) => {
                     // setLoading(true);
                   
-                    // return customer(params)
+                    // return getFileList(params)
                     return {
                         success:true,
                         data:dataSource
