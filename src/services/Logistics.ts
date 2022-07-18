@@ -41,3 +41,52 @@ export const getAbnormalRecordList = async (params: any) => {
 export const getFileByParams = async (data: any) => {
     return await apiGet(`/logistics/fileUploadAbnormalRecord/getFileByParams`, data);
 };
+// 获取订单列表
+export const getOrderList = async (params: any) => {
+    const data: any = await apiGet(`/logistics/order/list`, params);
+    return {
+        success: true,
+        data: data.rows,
+        total: data.total,
+    };
+};
+// 获取订单类型
+export const getOrderType = async (data: any) => {
+    return await apiGet(`/system/dict/data/list`, data);
+};
+// 获取订单详情
+export const getOrderDetailInfo = async (data: any) => {
+    return await apiGet(`/logistics/order/getDetailInfo`, data);
+};
+// 订单&调度-修改异常
+export const editExceptionData = async (data: any) => {
+    return await apiPost(`/logistics/order/editExceptionData`, data);
+};
+// 订单&调度-修改订单
+export const editOrder = async (data: any) => {
+    return await apiPost(`/logistics/order/editOrder`, data);
+};
+// 订单&调度-调度安排
+export const orderSchedule = async (data: any) => {
+    return await apiPost(`/logistics/order/orderSchedule`, data);
+};
+// 订单&调度-取消订单
+export const cancelOrder = async (data: any) => {
+    return await apiPost(`/logistics/order/cancelOrder`, data);
+};
+// 运输单列表
+export const getTransportOrderList = async (data: any) => {
+    return await apiGet(`/logistics/transportOrder/list`, data);
+};
+// 运输单详情
+export const getTransportOrderDetailInfo = async (data: any) => {
+    return await apiGet(`/logistics/transportOrder/getDetailInfo`, data);
+};
+// 运输单状态修改
+export const updateTransportOrderStatus = async (data: any) => {
+    return await apiPost(`/logistics/transportOrder/updateStatus`, data);
+};
+// 组织&部门列表
+export const queryOwnDeptTree = async (data: any) => {
+    return await apiGet(`/system/dept/queryOwnDeptTree`, data);
+};

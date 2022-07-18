@@ -32,17 +32,17 @@ export default {
   },
   dev: {
     '/uncheck': {
-      target: 'http://10.35.2.61:8888',
+      target: 'http://172.25.7.193:8888',
       changeOrigin: true,
       pathRewrite: { '^': '' },
     },
     '/system': {
-      target: 'http://10.35.2.61:8888',
+      target: 'http://172.25.7.193:8888',
       changeOrigin: true,
       pathRewrite: { '^': '' },
     },
     '/logistics': {
-      target: 'http://10.35.2.61:8888',
+      target: 'http://172.25.7.193:8888',
       changeOrigin: true,
       pathRewrite: { '^': '' },
     },
