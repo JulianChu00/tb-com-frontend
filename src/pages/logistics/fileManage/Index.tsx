@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2022-07-18 10:12:25
+ * @LastEditTime: 2022-07-18 15:46:03
  */
 
 
@@ -42,10 +42,13 @@ export default function FileManage(props: any) {
             title: '文件类型',
             width: 200,
             ellipsis: true,
-            dataIndex: 'fileTypeTxt',
+            dataIndex: 'fileType',
             valueType: 'select',
             valueEnum: orderTypeList,
             initialValue: '0',
+            renderText:(text:string,record:any)=>{
+                return <span>{record.fileTypeTxt}</span>
+            }
         },
         {
             title: '文件路径',
@@ -70,9 +73,9 @@ export default function FileManage(props: any) {
             ellipsis: true,
             width: 150,
             dataIndex: 'fileCreateName',
-            valueType: 'select',
-            valueEnum: orderTypeList,
-            initialValue: '0',
+            // valueType: 'select',
+            // valueEnum: orderTypeList,
+            // initialValue: '0',
         },
         {
             title: '工号',
@@ -93,10 +96,13 @@ export default function FileManage(props: any) {
             title: '状态',
             ellipsis: true,
             width: 100,
-            dataIndex: 'fileStatusTxt',
+            dataIndex: 'fileStatus',
             valueType: 'radio',
             valueEnum: orderStatusList,
             initialValue: '0',
+            renderText:(text:string,record:any)=>{
+                return <span>{record.fileStatusTxt}</span>
+            }
         },
         {
             title: '订单数',
@@ -105,6 +111,10 @@ export default function FileManage(props: any) {
             width: 100,
             dataIndex: 'orderTotalNumber',
             renderText:(text:string,record:any)=>{
+                const {fileStatus}=record;
+                if(fileStatus===1){
+                    return <span>{record.orderTotalNumber}</span>
+                }
                 return <span style={{textDecorationLine:'underline',cursor:'pointer'}} onClick={()=>{
                     handleCheckFile(record.fileId)
                 }}>查看异常数据</span>
@@ -148,8 +158,8 @@ export default function FileManage(props: any) {
 
     // 查看单个文件
     const handleCheckFile=(id:string)=>{
-                setAbnormalModalVisible(true)
-
+        setSelectItem({fileId:id})
+        setAbnormalModalVisible(true)
         // getFileByParams({fileId:id}).then((res:any)=>{
         //     if(res.code===200){
         //         setSelectItem(res.data)
@@ -198,13 +208,17 @@ export default function FileManage(props: any) {
                     defaultCollapsed: false,//默认是否关闭 false:默认展开
                 }}
                 request={(params, sorter) => {
-                    // setLoading(true);
-                  
-                    // return getFileList(params)
-                    return {
-                        success:true,
-                        data:dataSource
+                    setLoading(true);
+                    const {current,pageSize,fileType,fileCreateName,fileStatus,}=params;
+                    const newParams={
+                        pageNum:current,
+                        pageSize,
+                        fileType:Number(fileType)?fileType:'',
+                        fileStatus:Number(fileStatus)?fileStatus:'',
+                        fileCreateName
                     }
+                    return getFileList(newParams)
+                  
 
                 }}
             >
