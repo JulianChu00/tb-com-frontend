@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-05-09 09:16:35
- * @LastEditTime: 2022-07-14 16:09:35
+ * @LastEditTime: 2022-07-18 08:47:14
  */
 /*
  * @description:
@@ -41,18 +41,33 @@ export default {
       changeOrigin: true,
       pathRewrite: { '^': '' },
     },
+    '/logistics': {
+      target: 'http://10.35.2.61:8888',
+      changeOrigin: true,
+      pathRewrite: { '^': '' },
+    },
   },
   test: {
-    '/fodder': {
-      target: 'http://10.35.2.61:8888', 
+    '/uncheck': {
+      target: 'http://10.35.2.61:8888',
+      changeOrigin: true,
+      pathRewrite: { '^': '' },
+    },
+    '/system': {
+      target: 'http://10.35.2.61:8888',
       changeOrigin: true,
       pathRewrite: { '^': '' },
     },
 
   },
   pre: {
-    '/fodder': {
-      target: 'http://10.35.2.61:8888', 
+    '/uncheck': {
+      target: 'http://10.35.2.61:8888',
+      changeOrigin: true,
+      pathRewrite: { '^': '' },
+    },
+    '/system': {
+      target: 'http://10.35.2.61:8888',
       changeOrigin: true,
       pathRewrite: { '^': '' },
     },

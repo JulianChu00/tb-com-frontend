@@ -1,7 +1,7 @@
 /*
  * @Author: yxr
  * @Date: 2022-03-25 17:03:14
- * @LastEditTime: 2022-05-12 09:00:51
+ * @LastEditTime: 2022-07-15 16:20:29
  * @LastEditors: Please set LastEditors
  */
 import React from 'react';
@@ -21,7 +21,12 @@ export const fixMenuItemIcon = (menus: MenuDataItem[]): MenuDataItem[] => {
   });
   return menus
 };
-
+// fix从接口获取的路由字段名及添加固定路由
+export const fixMenuItem = (data: MenuDataItem[]) => {
+  let tempMenus = JSON.parse(JSON.stringify(data).replace(/path/g, "path").replace(/title/g, "name").replace(/children/g, "routes").replace(/component/g,'component').replace(/icon/g,'icon'));
+  tempMenus.push({ path: '/', redirect: '/basic/carrier', },{ component: './404',})
+  return tempMenus
+};
 
 // 展平路由菜单结构
 let newArr: any[] = []

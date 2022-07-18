@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:52
- * @LastEditTime: 2022-07-14 10:43:39
+ * @LastEditTime: 2022-07-15 15:49:44
  */
 export default [
   {
@@ -114,7 +114,7 @@ export default [
  
   {
     path: '/',
-    redirect: '/login',
+    redirect: '/basic/carrier',
   },
   {
     component: './404',
