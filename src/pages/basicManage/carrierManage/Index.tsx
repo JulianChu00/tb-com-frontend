@@ -3,15 +3,22 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2022-07-12 16:45:05
+ * @LastEditTime: 2022-07-18 15:16:09
  */
 
 import React, { useState, useRef } from 'react'
+import moment from 'moment'
+
 import { ProList } from '@ant-design/pro-components';
-import { Button, Space,Modal } from 'antd';
+import { Button, Space, Modal, message } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
+import { getCarrierList, getCarrierById, deleteCarrier, updateCarrier } from '@/services/Basic'
 import styles from './carrierStyle.less'
 import AddForm from './AddForm';
+import { getMomentDate } from '@/utils/utils'
+import { IMAGE_PATH } from '@/utils/common'
+import UploadFileModal from '@/components/Upload/UploadFileModal'
+
 const { confirm } = Modal;
 export default function Index() {
   const ref = useRef<ActionType>();
@@ -19,7 +26,9 @@ export default function Index() {
   const [selectRowKey, setSelectRowKey] = useState([])//选中数据
   const [selectRowItem, setSelectRowItem] = useState(null)//选中数据
   const [addFormVisible, setAddFormVisible] = useState(false)//新增/编辑弹窗
-  const [editItem, setEditItem] = useState(null)//编辑数据
+  const [uploadModalVisible, setUploadModalVisible] = useState(false)//上传弹窗
+  const [editItem, setEditItem] = useState<any>({})//编辑数据
+  const [uploadType, setUploadType] = useState('')//上传文件字段  营业执照 Or 道路运输许可证
   const rowSelection = {
     onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
       setSelectRowKey(selectedRowKeys)
@@ -33,35 +42,141 @@ export default function Index() {
     setSelectRowKey([]);
   };
   // 编辑
-  const handleEdit=()=>{
-    setEditItem(selectRowItem)
-    setAddFormVisible(true)
+  const handleEdit = () => {
+    getCarrierById({ id: selectRowKey[0] }).then((res: any) => {
+      if (res.code === 200) {
+        const { registrationTime, contractStatus, contractStartTime, contractEndTime } = res.data
+        const newData = {
+          ...res.data,
+          registrationTime: getMomentDate(registrationTime),
+          contractTime: [getMomentDate(contractStartTime), getMomentDate(contractEndTime)],
+          contractStatus: contractStatus === '0' ? true : false
+        }
+        setEditItem(newData)
+        setAddFormVisible(true)
+
+      } else {
+        message.error(res.msg || '获取承运商信息失败')
+        setEditItem({})
+      }
+    })
+
+  }
+  // 点击上传
+  const handleUpload = (id: string, name: string) => {
+    setUploadType(name)
+    getCarrierById({ id: id }).then((res: any) => {
+      if (res.code === 200) {
+        const { registrationTime, contractStatus, contractStartTime, contractEndTime } = res.data
+        const newData = {
+          ...res.data,
+          registrationTime: getMomentDate(registrationTime),
+          contractTime: contractStartTime?[getMomentDate(contractStartTime), getMomentDate(contractEndTime)]:[],
+          contractStatus: contractStatus === '0' ? true : false
+        }
+        setEditItem(newData)
+        setUploadModalVisible(true)
+      } else {
+        setEditItem({})
+      }
+    })
+  }
+  /**
+   * @description: 
+   * @param {any} values 编辑保存对象
+   * @param {string} type  编辑：'edit'，仅上传文件：'upload'
+   * @return {*}
+   * @author: zsf
+   */
+  const handleEditConfirm = (values: any, type: string, callback?: (val: boolean) => void) => {
+    const { contractTime, registrationTime, contractStatus, ...restValues } = values;
+    const { id } = editItem;
+    const params = {
+      ...restValues,
+      id,
+      registrationTime: registrationTime?moment(registrationTime).format('YYYY-MM-DD'):'',
+      contractStartTime: contractTime?.length ? moment(contractTime[0]).format('YYYY-MM-DD') : '',
+      contractEndTime: contractTime?.length ? moment(contractTime[0]).format('YYYY-MM-DD') : '',
+      contractStatus: contractStatus ? '0' : '1'
+    }
+    updateCarrier({ ...params }).then((res: any) => {
+      if (res.code === 200) {
+        refreshData();
+        if (type === 'edit') {
+          message.success('编辑成功！');
+          setAddFormVisible(false);
+          setEditItem({});
+          callback ? callback(false) : ''
+        } else {
+          message.success('上传成功！');
+          setUploadModalVisible(false)
+        }
+      } else {
+        message.success(res.msg || '操作失败');
+      }
+
+    });
+  }
+  // 确定上传
+  const confirmUpload = () => {
+    handleEditConfirm(editItem, 'upload')
+   
   }
   // 删除
-  const showDeleteConfirm =()=>{
+  const showDeleteConfirm = () => {
     confirm({
       title: '提示',
       icon: <ExclamationCircleOutlined />,
       content: '确定删除这条数据吗？',
       onOk() {
-        console.log('OK');
+        handleDelete()
       },
       onCancel() {
         console.log('Cancel');
       },
     });
   }
+  // 删除
+  const handleDelete = () => {
+    deleteCarrier({ ids: selectRowKey }).then((res: any) => {
+      if (res.code === 200) {
+        message.success('删除成功')
+        refreshData();
+      } else {
+        message.error('删除失败')
+      }
+    })
+  }
+  // 上传后返回的对象
+  const handleUploadChange = (val: any) => {
+    setEditItem({
+      ...editItem,
+      [uploadType]: val
+    })
+  }
   const addFormProps = {
     addFormVisible,
     editItem,
     setEditItem,
     setAddFormVisible,
-    refreshData
+    refreshData,
+    handleEditConfirm
+  }
+  const uploadModalProps = {
+    uploadModalVisible,
+    setUploadModalVisible,
+    value: editItem[uploadType],
+    onChange: handleUploadChange,
+    onConfirmUpload: confirmUpload
   }
   return (
     <>
       {
         addFormVisible ? <AddForm {...addFormProps} /> : ''
+      }
+
+      {
+        uploadModalVisible ? <UploadFileModal {...uploadModalProps} /> : ''
       }
       <ProList
         actionRef={ref}
@@ -70,52 +185,34 @@ export default function Index() {
         tableAlertRender={false}
         toolBarRender={() => {
           return [
-            <Button key="1" type="primary" onClick={()=>{
+            <Button key="1" type="primary" onClick={() => {
               setAddFormVisible(true)
             }}>
               新建
             </Button>,
-            
+
             <Button key="2" disabled={!selectRowKey.length} onClick={handleEdit}>
-              修改
+              编辑
             </Button>,
-            <Button key="3"  disabled={!selectRowKey.length} danger onClick={showDeleteConfirm}>
+            <Button key="3" disabled={!selectRowKey.length} danger onClick={showDeleteConfirm}>
               删除
             </Button>,
           ];
         }}
         rowKey="id"
         request={async (params = {}) => {
-          console.log(params, 'params')
-          return {
-            data: [{
-              id: 'sss',
-              name: '汉世伟',
-              username: '张三',
-              time: '2021-02-03',
-              money: 2000,
-              address: '安徽省',
-
-              avatar: 'https://gw.alipayobjects.com/zos/rmsportal/KDpgvguMpGfqaHPjicRK.svg'
-            }, {
-              id: 'aaa',
-              name: '史记生物',
-              username: '张三',
-              time: '2021-02-03',
-              money: 2000,
-              address: '安徽省',
-
-              avatar: 'https://gw.alipayobjects.com/zos/rmsportal/KDpgvguMpGfqaHPjicRK.svg'
-            }],
-            success: true
+          const { current, pageSize, carrierName, contractStatus } = params;
+          let newParams = {
+            pageNum: current,
+            pageSize: pageSize,
+            carrierName,
+            contractStatus: contractStatus === 'all' ? '' : contractStatus
           }
+          return getCarrierList(newParams)
         }
-
         }
-        search={{}}
-        pagination={{
-          pageSize: 5,
-        }}
+        search={{ defaultCollapsed: false }}
+        pagination={{ pageSize: 10 }}
         rowSelection={{
           ...rowSelection,
           type: 'radio',
@@ -128,22 +225,22 @@ export default function Index() {
             search: false,
             render: (_, row) => {
               return (
-                <img src={row.avatar} style={{ width: 150, height: 100 }} />
+                <img src={row.avatar ? row.avatar : `${IMAGE_PATH}/car.webp`} style={{ width: 150, height: 100 }} />
               );
             },
 
           },
           title: {
             title: '公司名称',
-            dataIndex: 'name',
+            dataIndex: 'carrierName',
             render: (_, row) => {
-              const { name, username, time, money } = row;
+              const { carrierName, legalPerson, registrationTime, registrationMoney } = row;
               return (
                 <Space size={0}>
-                  <span>公司名称【{name}】</span>
-                  <span>法人代表【{username}】</span>
-                  <span>注册时间【{time}】</span>
-                  <span>注册资金【{money}】</span>
+                  <span>公司名称【{carrierName}】</span>
+                  <span>法人代表【{legalPerson}】</span>
+                  <span>注册时间【{registrationTime}】</span>
+                  <span>注册资金【{registrationMoney}】</span>
                 </Space>
               );
             },
@@ -152,24 +249,31 @@ export default function Index() {
             dataIndex: 'address',
             search: false,
             render: (_, row) => {
+              const { contractStartTime, contractEndTime, address, phone, qualification, businessLicenseFileId, transportPermitFileId } = row;
               return (
                 <div>
                   <div>
                     <Space size={0}>
-                      <span>公司地址【安徽省安庆市】</span>
-                      <span>联系方式【17878349432】</span>
-                      <span>公司资质【好公司好公司】</span>
+                      <span>公司地址【{address}】</span>
+                      <span>联系方式【{phone}】</span>
+                      <span>公司资质【{qualification}】</span>
                     </Space>
                   </div>
                   <div>
                     <Space size={0}>
-                      <span>营业执照【已上传（点击查看）】</span>
-                      <span>道路运输许可证【未上传（点击上传）】</span>
+                      {
+                        businessLicenseFileId ?
+                          <span >营业执照【<span className={styles.uploadedText}>已上传（点击查看）</span>】</span> : <span>营业执照【<span className={styles.no_uploadText} onClick={() => { handleUpload(row.id, 'businessLicense') }}>未上传（点击上传）</span>】</span>
+                      }
+                      {
+                        transportPermitFileId ?
+                          <span >道路运输许可证【<span className={styles.uploadedText}>已上传（点击查看）</span>】</span> : <span >道路运输许可证【<span className={styles.no_uploadText} onClick={() => { handleUpload(row.id, 'transportPermit') }}>未上传（点击上传）</span>】</span>
+                      }
                     </Space>
                   </div>
                   <div>
                     <Space size={0}>
-                      <span>合同有效期【2022-02-02】</span>
+                      <span>合同有效期【{contractStartTime}~~{contractEndTime}】</span>
                     </Space>
                   </div>
                 </div>
@@ -184,16 +288,16 @@ export default function Index() {
           //   ],
           //   search: false,
           // },
-          status: {
+          contractStatus: {
             // 自己扩展的字段，主要用于筛选，不在列表中显示
             title: '合作状态',
             valueType: 'select',
             valueEnum: {
               all: { text: '全部' },
-              open: {
+              '0': {
                 text: '合作中',
               },
-              closed: {
+              '1': {
                 text: '终止合作',
               },
 

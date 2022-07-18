@@ -2,7 +2,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-14 14:24:58
- * @LastEditTime: 2022-07-15 17:07:15
+ * @LastEditTime: 2022-07-18 14:50:06
  */
 import React, { useState } from 'react'
 import { Form, Input, Button, message } from 'antd';
@@ -16,21 +16,18 @@ const Login = (props: any) => {
   const { initialState, setInitialState } = useModel('@@initialState');
   const [loading, setLoading] = useState(false);
   const onFinish = (values: any) => {
-    history.push('/basic');
-    
-    // setLoading(true);
-    // login(values).then((res: any) => {
-    //   if (res.code===200) {
-    //     setLoading(false);
-    //     history.push('/basic');
-    //     setToken(res.token)
-    //     message.success('登录成功');
-    //     fetchUserInfo();
-    //   } else {
-    //     setLoading(false)
-    //   }
-    // })
-
+    setLoading(true);
+    login(values).then((res: any) => {
+      if (res.code===200) {
+        setLoading(false);
+        history.push('/basic');
+        setToken(res.token)
+        message.success('登录成功');
+        fetchUserInfo();
+      } else {
+        setLoading(false)
+      }
+    })
   };
 
   const onFinishFailed = (errorInfo: any) => {
@@ -39,15 +36,14 @@ const Login = (props: any) => {
 
   const fetchUserInfo = async () => {
     const userInfo = await initialState?.fetchUserInfo?.();
-    console.log(userInfo,'userInfo')
     // 有用户信息 设置菜单
     if (userInfo) {
     // const menus = await queryCurrentUserMenus();
-    // setInitialState({
-    //   ...initialState,
-    //   currentUser: userInfo,
-    //   menuData: menus,
-    // });
+    setInitialState({
+      ...initialState,
+      currentUser: userInfo,
+      // menuData: menus,
+    });
     }
   };
 
