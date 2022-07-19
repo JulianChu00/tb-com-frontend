@@ -39,7 +39,7 @@ const refreshData = () => {
     }else if(editItem.children){
       message.error('子节点不为空，不能删除！');
     }else{
-      delCatalogApi({ id }).then(() => {
+      delCatalogApi({ id }).then(() => {// id: parseInt(id) 
         message.success('删除成功！');
         refreshData();
       });
@@ -120,29 +120,6 @@ const handleEdit = () => {
       dataIndex: 'orderNum',
       search: false,
     },
-    // {
-    //   title: '操作',
-    //   ellipsis: true,
-    //   dataIndex: 'action',
-    //   search: false,
-    //   render: (text: string, record: any) => {
-    //     return (
-    //       <div>
-    //         <Button
-    //           type="link"
-    //           onClick={() => {
-    //             handleEdit();
-    //           }}
-    //         >
-    //           编辑
-    //         </Button>
-    //         <Button danger type="link" onClick={()=>{showDeleteConfirm()}}>
-    //           删除
-    //         </Button>
-    //       </div>
-    //     );
-    //   },
-    // },
   ]
 
   // 表格展开行
@@ -233,7 +210,7 @@ const handleEdit = () => {
         rowSelection={{
           ...rowSelection,
           checkStrictly: true,
-          type: 'checkbox',
+          type: 'radio',
           selectedRowKeys: selectedRowKeys,
           hideSelectAll: true,
         }}
