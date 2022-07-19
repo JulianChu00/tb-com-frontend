@@ -15,107 +15,80 @@ import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
 import { roleListApi, delRoleApi } from '@/services/System';
 import AddForm from './AddForm';
-import OrganizationTreeSelect from '@/components/organization/OrganizationTreeSelect';
 const { confirm } = Modal;
 
-const data=[{
-  CustomerCode: '124',//序号
-  CustomerName: '124',//账号
-  dept: '流程部',
-  createTime: '2011-2-3',
-  ContactPerson: '张三',//姓名
-  ContactPhone: '123436',//手机
-  sex: '0',
-  id: '1',
-},
-{
-  CustomerCode: '124',//序号
-  CustomerName: '124',//账号
-  dept: '流程部',
-  createTime: '2011-2-3',
-  ContactPerson: '张三',//姓名
-  ContactPhone: '123436',//手机
-  sex: '0',
-  id: '2',
-},
-{
-  CustomerCode: '124',//序号
-  CustomerName: '124',//账号
-  dept: '流程部',
-  createTime: '2011-2-3',
-  ContactPerson: '张三',//姓名
-  ContactPhone: '123436',//手机
-  sex: '0',
-  id: '3',
-}]
 interface EditItem {
-  CustomerCode: string;//序号
-  CustomerName: string;//账号
-  dept: string;
+  roleSort: string;
+  roleId: string;
   createTime: string;
-  ContactPerson: string;//姓名
-  ContactPhone: string;//手机
-  sex: string;
-  id: string;
-  // Area: Array<string>;
+  roleName: string;
+  status: string;
+  remark: string;
 }
-
 export default function RoleManage( ) {
   const columns = [
     {
       title:'序号',
       ellipsis: true,
-      dataIndex: 'CustomerCode',
-      width: 200,
-      search:false
+      dataIndex: 'roleSort',
+      align: 'center',
+      sorter:true,
+      width: 50,
     },
     {
       title:'账号',
-      width: 200,
+      width: 50,
       ellipsis: true,
-      dataIndex: 'CustomerName',
+      sorter:true,
+      dataIndex: 'roleId',
+      align: 'center',
     },
     {
       title:'姓名',
       width: 100,
-      search: false,
       ellipsis: true,
-      dataIndex: 'ContactPerson',
+      sorter:true,
+      dataIndex: 'roleName',
+      align: 'center',
     },
     {
-      title:'手机',
-      width: 100,
-      search: false,
-      ellipsis: true,
-      dataIndex: 'ContactPhone',
-    },
-    {
-      title:'性别',
-      search: false,
-      ellipsis: true,
+      title:'创建时间',
       width: 150,
-      dataIndex: 'sex',
-    },
-    {
-      title:'部门',
-      search: true,
       ellipsis: true,
-      width: 200,
-      dataIndex: 'dept',
-      // renderFormItem:()=>{
-      //   return <OrganizationTreeSelect 
-      //   onChange={(val: []) => {
-      //     console.log(val,'选择的组织')
-      //   }} />;
-      // }
+      sorter:true,
+      align: 'center',
+      dataIndex: 'createTime',
+      valueType:'dateTime',
     },
     {
-      title: '创建时间',
+      title:'状态',
+      ellipsis: true,
+      width: 50,
+      dataIndex: 'status',
+      align: 'center',
+      sorter:true,
+      valueEnum: {
+        0: { text: '正常' },
+        1: { text: '停用' },
+      },
+      renderText: (text: string,record: any) => {
+        if(record.status==0){
+          return <span >正常</span>;
+        }
+        else{
+          return <span>停用</span>;
+        }
+      }
+    },
+    {
+      title:'备注',
+      width: 100,
+      sorter:true,
       search: false,
       ellipsis: true,
-      width: 100,
-      dataIndex: 'createTime',
-    }
+      dataIndex: 'remark',
+      align: 'center',
+    },
   ];
 
   const ref = useRef<ActionType>();
@@ -125,31 +98,26 @@ export default function RoleManage( ) {
   const [selectItem, setSelectItem] = useState<any>({});
   const [selectedRowKeys, setSelectedRowKeys] = useState<any[]>([]);
   const [queryParams, setQueryParams] = useCallbackState({
-    PageNo: 1,
-    PageSize: 30,
-    SearchValue: '',
-    Sort: {
-      Name: 'createTime',
-      Direction: 'desc',
-    },
-    ContactPerson: 'desc',
+    roleSort: 'desc',
+    roleId:'desc',
+    createTime: 'desc',
+    roleName: 'desc',
+    status: 'desc',
+    remark:'desc',
   });
   const [editItem, setEditItem] = useState<EditItem>({
-    CustomerCode: '',
-    CustomerName: '',
-    dept: '',
+    roleSort: '',
+    roleId: '',
     createTime: '',
-    ContactPerson: '',
-    ContactPhone: '',
-    sex: '',
-    id: '',
-    // Area: [],
+    roleName: '',
+    status: '',
+    remark:'',
   }); //编辑数据
 
   const rowSelection = {
     onSelect: (record: any, selected: any, selectedRows: any) => {
       setSelectItem(record);
-      setSelectedRowKeys([record.id]);
+      setSelectedRowKeys([record.roleId]);
     },
     onChange: (selectedRowKeys: any, selectedRows: any) => {
       if (!selectedRowKeys.length) {
@@ -166,17 +134,17 @@ export default function RoleManage( ) {
   };
   // 删除数据
   const handleDelete = () => {
-    const id=selectItem.id
-    delRoleApi({ id:id }).then((res) => {
+    const roleId=selectItem.roleId
+    // console.log(selectedRowKeys,111)
+    delRoleApi({ roleId }).then((res) => {
       message.success('删除成功！');
       refreshData();
     });
   };
-
   // 删除数据确认
   const handleDeleteConfirm=()=>{
-    const id=selectItem.id;
-    if(!id){
+    const roleId=selectItem.roleId;
+    if(!roleId){
       message.error('请先选择一个角色!')
       return
     }
@@ -195,11 +163,11 @@ export default function RoleManage( ) {
   // 编辑函数的书写,并且监听userid的改变
   const handleEdit = () => {
     const record=selectItem;
-    if(!record.id){
+    if(!record.roleId){
       message.error('请先选择一个用户');
       return;
     }
-    const userId = record.id;
+    const userId = record.roleId;
     setQueryParams({
       ...queryParams,
       userId: userId,
@@ -222,12 +190,11 @@ export default function RoleManage( ) {
     {addFormVisible && <AddForm {...addformProps} />}
     <ProTable
       columns={columns}
-      dataSource={data}
       loading={loading}
       actionRef={ref}
       options={false}
       tableAlertRender={false}
-      rowKey="id"
+      rowKey="roleId"
       postData={(item) => {
         setLoading(false);
         return item;
@@ -236,7 +203,7 @@ export default function RoleManage( ) {
       rowSelection={{
         ...rowSelection,
         checkStrictly: true,
-        type: 'checkbox',
+        type: 'radio',
         selectedRowKeys: selectedRowKeys,
         hideSelectAll: true,
       }}
@@ -245,7 +212,7 @@ export default function RoleManage( ) {
         key="create"
         type="primary"
         onClick={() => {
-          // setEditItem({})
+          setEditItem({})
           setAddFormVisible(true)
         }}
       >
@@ -262,20 +229,10 @@ export default function RoleManage( ) {
           }}>编辑
       </Button>
       ]}
+      pagination={{pageSize: 10}}
       request={(params, sorter) => {
         setLoading(true);
-        if(params.CustomerCode){
-          params.Code=params.CustomerCode
-        }
-        if(params.CustomerName){
-          params.Name=params.CustomerName
-        }
-        params['PageNo'] = params.current ? params.current : 0;
-        delete params.current;
-        delete params.CustomerCode;
-        delete params.CustomerName;
         return roleListApi(params)
-  
       }}
     />
   </GridContent>

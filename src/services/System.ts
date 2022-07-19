@@ -43,13 +43,11 @@ export const delCatalogApi = async(params: any) => {
 
 //角色列表（分页）
 export const roleListApi = async (params: any) => {
-  const data: any = await apiPost(`/system/role/getRoleList`, params);
+  const data: any = await apiGet(`/system/role/getRoleList`, params);
   return {
-    data: data.Items,
-    total: data.TotalRows,
     success: true,
-    pageSize: data.PageSize,
-    current: parseInt(`${data.pageNum}`, 10) || 0,
+    data: data.rows,
+    total:data.total,
   };
 };
 // 新增角色信息
@@ -68,13 +66,12 @@ export const delRoleApi = async (data: any) => {
 //用户管理
 //用户列表（分页）
 export const Users = async (params: any) => {
-  const data: any = await apiPost(`/system/user/getUserList`, params);
+  // return await apiGet(`/system/user/getUserList`, params);
+  const data: any = await apiGet(`/system/user/getUserList`, params);
   return {
-    data: data.Items,
-    total: data.TotalRows,
     success: true,
-    pageSize: data.PageSize,
-    current: parseInt(`${data.pageNum}`, 10) || 0,
+    data: data.rows,
+    total:data.total,
   };
 };
 // 删除-用户信息

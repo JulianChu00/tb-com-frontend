@@ -10,9 +10,7 @@ import React, { useState, useEffect } from 'react';
 import { Radio, Select, DatePicker, Modal, Form, Row, Col, Input, message, Button } from 'antd';
 import styles from '@/pages/commonStyle.less';
 import { UsersUpdate, UsersAdd } from '@/services/System';
-import OrganizationTreeSelect from '@/components/organization/OrganizationTreeSelect'
 
-const { RangePicker } = DatePicker;
 const { TextArea } = Input;
 const { Option } = Select;
 interface addFromProps {
@@ -36,12 +34,27 @@ const AddForm: React.FC<addFromProps> = (props) => {
   };
   const onFinish = (values: any) => {
     console.log(values, 'value')
-
     setLoading(true)
+    const {
+      roleSort,
+      roleId,
+      createTime,
+      roleName,
+      status,
+      remark
+    } = values;
     const { id } = editItem;
-
-    if (id) {
-      UsersUpdate({ ...params, id: id }).then((res) => {
+    let params = {
+      roleSort,
+      roleId,
+      createTime,
+      roleName,
+      status,
+      remark
+    };
+    const { userId } = editItem;
+    if (userId) {
+      UsersUpdate({ ...params, userId: userId }).then((res) => {
           message.success('编辑成功！');
           refreshData();
           handleCancel();
@@ -58,7 +71,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
   return (
     <Modal
       width={800}
-      title={editItem && editItem.Id ? '编辑用户' : '新增用户'}
+      title={editItem.userId ? '编辑用户' : '新增用户'}
       footer={null}
       destroyOnClose={true}
       visible={addFormVisible}
@@ -80,6 +93,19 @@ const AddForm: React.FC<addFromProps> = (props) => {
         onFinish={onFinish}
       >
         <Row>
+        <Col span={12}>
+            <Form.Item
+              label="用户姓名"
+              name="userName"
+              rules={[
+                {
+                  required: true,
+                },
+              ]}
+            >
+              <Input />
+            </Form.Item>
+          </Col>
           <Col span={12}>
             <Form.Item
               label="用户昵称"
@@ -93,33 +119,10 @@ const AddForm: React.FC<addFromProps> = (props) => {
               <Input />
             </Form.Item>
           </Col>
+          </Row>
+          <Row>
           <Col span={12}>
-            <Form.Item
-              label="归属部门"
-              name="dept"
-            >
-              <Input />
-              {/* <OrganizationTreeSelect /> */}
-            </Form.Item>
-          </Col>
-        </Row>
-        <Row>
-          <Col span={12}>
-            <Form.Item
-              label="用户名称"
-              name="userName"
-              rules={[
-                {
-                  required: true,
-                },
-              ]}
-            >
-              <Input />
-            </Form.Item>
-
-          </Col>
-          <Col span={12}>
-            <Form.Item label="手机号" name="phoneNumber"
+            <Form.Item label="手机号" name="phonenumber"
               rules={[
                 {
                   pattern: /^1(3|4|5|6|7|8|9)\d{9}$/,
@@ -128,16 +131,6 @@ const AddForm: React.FC<addFromProps> = (props) => {
               ]}
             >
               <Input />
-            </Form.Item>
-          </Col>
-        </Row>
-        <Row>
-          <Col span={12}>
-            <Form.Item label="状态" name="status">
-              <Radio.Group >
-                <Radio value='0'>正常</Radio>
-                <Radio value='1'>停用</Radio>
-              </Radio.Group>
             </Form.Item>
           </Col>
           <Col span={12}>
@@ -152,30 +145,53 @@ const AddForm: React.FC<addFromProps> = (props) => {
               </Select>
             </Form.Item>
           </Col>
-        </Row>
-
-
-        <Row>
+          </Row>
+          <Row>
           <Col span={12}>
             <Form.Item
-              label="创建时间"
-              name="createTime"
+              label="邮箱"
+              name="email"
+
             >
               <Input />
             </Form.Item>
           </Col>
           <Col span={12}>
             <Form.Item
-              label="用户名称"
-              name="userName"
-
+              label="密码"
+              name="password"
             >
-              <Select mode='multiple'>
-                <Option value="1">角色1</Option>
-                <Option value="2">角色2</Option>
-              </Select>
+              <Input />
             </Form.Item>
           </Col>
+        </Row>
+        <Row>
+          <Col span={12}>
+            <Form.Item
+              label="创建时间"
+              name="createTime"
+              rules={[
+                {
+                  required: true,
+                },
+              ]}
+            >
+              <DatePicker style={{ width: '100%' }} />
+            </Form.Item>
+
+          </Col>
+          
+        </Row>
+        <Row>
+          <Col span={12}>
+            <Form.Item label="状态" name="status">
+              <Radio.Group >
+                <Radio value='0'>正常</Radio>
+                <Radio value='1'>停用</Radio>
+              </Radio.Group>
+            </Form.Item>
+          </Col>
+          
         </Row>
         <Row>
           <Col span={12}>
