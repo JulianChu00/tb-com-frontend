@@ -10,9 +10,7 @@ import React, { useState, useEffect } from 'react';
 import { Radio, Select, DatePicker, Modal, Form, Row, Col, Input, message, Button } from 'antd';
 import styles from '@/pages/commonStyle.less';
 import { addRoleApi, updateRoleApi } from '@/services/System';
-import OrganizationTreeSelect from '@/components/organization/OrganizationTreeSelect'
 
-const { RangePicker } = DatePicker;
 const { TextArea } = Input;
 const { Option } = Select;
 interface addFromProps {
@@ -37,27 +35,24 @@ const AddForm: React.FC<addFromProps> = (props) => {
   const onFinish = (values: any) => {
     setLoading(true)
     const {
-      CustomerCode,//序号
-      CustomerName,//账号
-      dept,
+      roleSort,
+      roleId,
       createTime,
-      ContactPerson,//姓名
-      ContactPhone,//手机
-      sex,
+      roleName,
+      status,
+      remark,
     } = values;
     const { id } = editItem;
     let params = {
-      CustomerCode,//序号
-      CustomerName,//账号
-      dept,
+      roleSort,
+      roleId,
       createTime,
-      ContactPerson,//姓名
-      ContactPhone,//手机
-      sex,
-      id,
+      roleName,
+      status,
+      remark,
     };
     if (id) {
-      updateRoleApi({ ...params, Id: Id }).then((res) => {
+      updateRoleApi({ ...params, roleId: roleId }).then((res) => {
           message.success('编辑成功！');
           refreshData();
           handleCancel();
@@ -74,7 +69,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
   return (
     <Modal
       width={800}
-      title={editItem && editItem.Id ? '编辑角色' : '新增角色'}
+      title={editItem.roleId ? '编辑角色' : '新增角色'}
       footer={null}
       destroyOnClose={true}
       visible={addFormVisible}
@@ -98,8 +93,8 @@ const AddForm: React.FC<addFromProps> = (props) => {
         <Row>
           <Col span={12}>
             <Form.Item
-              label="姓名"
-              name="ContactPerson"
+              label="账号"
+              name="roleId"
               rules={[
                 {
                   required: true,
@@ -111,8 +106,8 @@ const AddForm: React.FC<addFromProps> = (props) => {
           </Col>
           <Col span={12}>
             <Form.Item
-              label="账号"
-              name="CustomerName"
+              label="姓名"
+              name="roleName"
 
             >
                <Input />
@@ -122,18 +117,14 @@ const AddForm: React.FC<addFromProps> = (props) => {
        
         <Row>
           <Col span={12}>
-            <Form.Item label="部门" name="dept">
-              {/* <Radio.Group >
-                <Radio value={1}>启用</Radio>
-                <Radio value={2}>停用</Radio>
-              </Radio.Group> */}
-              <Input/>
+            <Form.Item label="创建时间" name="createTime">
+              <DatePicker style={{ width: '100%' }} />
             </Form.Item>
           </Col>
           <Col span={12}>
             <Form.Item
-              label="手机"
-              name="ContactPhone"
+              label="状态"
+              name="status"
 
             >
               <Input/>
@@ -143,7 +134,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
 
         <Row>
           <Col span={12}>
-            <Form.Item label="备注" name="Note" className={styles.textarea}>
+            <Form.Item label="备注" name="remark" className={styles.textarea}>
               <TextArea maxLength={1000} placeholder='备注（不超过1000字）' />
             </Form.Item>
           </Col>
@@ -152,7 +143,6 @@ const AddForm: React.FC<addFromProps> = (props) => {
           <Button loading={loading} type="primary" htmlType="submit" style={{ marginRight: 5 }}>
             保存
           </Button>
-          {/* <Button type="primary" htmlType="submit" style={{ marginRight: 5 }}>保存&继续</Button> */}
           <Button onClick={handleCancel}>关闭</Button>
         </div>
       </Form>

@@ -17,47 +17,17 @@ import ProTable, { ActionType } from '@ant-design/pro-table';
 import AddForm from './AddForm';
 const { confirm } = Modal;
 
-const data=[{
-  userId: '123',
-  userName: '123',
-  nickName: '12',
-  phoneNumber: '123',
-  sex: '124',
-  dept: '124',
-  createTime: '124',
-  status: '0',
-  id: '1',
-},{
-  userId: '123',
-  userName: '123',
-  nickName: '12',
-  phoneNumber: '123',
-  sex: '124',
-  dept: '124',
-  createTime: '124',
-  status: '0',
-  id: '2',
-},{
-  userId: '123',
-  userName: '123',
-  nickName: '12',
-  phoneNumber: '123',
-  sex: '124',
-  dept: '124',
-  createTime: '124',
-  status: '1',
-  id: '3',
-}]
 interface EditItem {
-  userId: string;
+  userId: number;
   userName: string;
   nickName: string;
-  phoneNumber: string;
+  phonenumber: string;
   sex: string;
-  dept: string;
   createTime: string;
   status: string;
-  id: string;
+  remark: string;
+  password: string;
+  email: string;
 }
 
 export default function UserManage( ) {
@@ -68,31 +38,34 @@ export default function UserManage( ) {
   // 显示loading加载
   const [loading, setLoading] = useState(false);
   const [queryParams, setQueryParams] = useCallbackState({
-    PageNo: 1,
-    PageSize: 30,
-    SearchValue: '',
-    Sort: {
-      Name: 'createTime',
-      Direction: 'desc',
-    },
+    userId: 'desc',
+    userName:'desc',
     nickName: 'desc',
+    phonenumber:'desc',
+    sex:'desc',
+    createTime: 'desc',
+    status: 'desc',
+    remark: 'desc',
+    password:'desc',
+    email:'desc',
   });
   const [editItem, setEditItem] = useState<EditItem>({
-    userId: '',
+    userId: 0,
     userName: '',
     nickName: '',
-    phoneNumber: '',
-    sex: '',
-    dept: '',
+    phonenumber: '',
+    sex:'',
     createTime: '',
     status: '',
-    id: '',
+    remark: '',
+    password: '',
+    email: '',
   }); //编辑数据
   // row
   const rowSelection = {
     onSelect: (record: any, selected: any, selectedRows: any) => {
       setSelectItem(record);
-      setSelectedRowKeys([record.id]);
+      setSelectedRowKeys([record.userId]);
     },
     onChange: (selectedRowKeys: any, selectedRows: any) => {
       if (!selectedRowKeys.length) {
@@ -101,14 +74,6 @@ export default function UserManage( ) {
       }
     },
   };
-  // 删除数据
-  const handleDelete = () => {
-    const Id=selectItem.id
-    UsersDelete({ Id:Id }).then((res) => {
-      message.success('删除成功！');
-      refreshData();
-    });
-  };
   // 刷新列表
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数
@@ -116,11 +81,20 @@ export default function UserManage( ) {
     setSelectedRowKeys([]);
   };
 
+  // 删除数据
+  const handleDelete = () => {
+    const Id=selectItem.userId
+    UsersDelete({ Id:Id }).then((res) => {
+      message.success('删除成功！');
+      refreshData();
+    });
+  };
+  
   // 删除数据确认
   const handleDeleteConfirm=()=>{
-    const id=selectItem.id;
-    if(!id){
-      message.error('请先选择一个角色!')
+    const userId=selectItem.userId;
+    if(!userId){
+      message.error('请先选择一个用户!')
       return
     }
     confirm({
@@ -138,16 +112,16 @@ export default function UserManage( ) {
   // 编辑函数的书写,并且监听userid的改变
   const handleEdit = () => {
     const record=selectItem;
-    if(!record.id){
+    if(!record.userId){
       message.error('请先选择一个用户');
       return;
     }
-    const userId = record.id;
+    const userId = record.userId;
     setQueryParams({
       ...queryParams,
       userId: userId,
     });
-    // const params = { userId };
+    const params = { userId };
     setAddFormVisible(true);
     setEditItem(record);
   };
@@ -156,67 +130,78 @@ export default function UserManage( ) {
       title:'用户编号',
       ellipsis: true,
       dataIndex: 'userId',
-      width: 200,
-      search:false
+      width: 50,
+      align: 'center',
+      sorter:true,
     },
     {
-      title:'用户名称',
-      width: 200,
+      title:'用户姓名',
+      align: 'center',
+      width: 80,
       ellipsis: true,
+      sorter:true,
       dataIndex: 'userName',
     },
     {
       title:'用户昵称',
-      width: 100,
-      search: false,
+      align: 'center',
+      width: 80,
       ellipsis: true,
+      sorter:true,
       dataIndex: 'nickName',
     },
     {
-      title:'手机',
+      title:'手机号',
       width: 100,
+      align: 'center',
       ellipsis: true,
-      dataIndex: 'phoneNumber',
+      sorter:true,
+      dataIndex: 'phonenumber',
     },
     {
       title:'性别',
-      search: false,
+      align: 'center',
       ellipsis: true,
-      width: 150,
+      sorter:true,
+      width: 50,
       dataIndex: 'sex',
       renderText:(text: string)=>{
         return <span>{text==='1'?'女':'男'}</span>
       }
     },
     {
-      title:'部门',
+      title:'邮箱',
+      ellipsis: true,
+      sorter:true,
+      align: 'center',
+      width: 100,
+      dataIndex: 'email',
+    },
+    {
+      title:'密码',
+      align: 'center',
       search: false,
       ellipsis: true,
-      width: 200,
-      dataIndex: 'dept',
-      // renderFormItem:()=>{
-      //   return <OrganizationTreeSelect 
-      //   onChange={(val: []) => {
-      //     console.log(val,'选择的组织')
-      //   }} />;
-      // },
-      // renderText:(text: any)=>{
-      //   return <span>{text?.deptName}</span>
-      // }
+      sorter:true,
+      width: 100,
+      dataIndex: 'password',
     },
     {
       title: '创建时间',
       ellipsis: true,
+      align: 'center',
+      sorter:true,
       width: 100,
       dataIndex: 'createTime',
-      valueType:'date',
-      
+      valueType:'dateTime',
     },
     {
       title: '状态',
       ellipsis: true,
-      width: 100,
+      sorter:true,
+      width: 50,
       valueType:'select',
+      align: 'center',
       valueEnum:{
         0: { text: '正常' },
         1: { text: '停用' },
@@ -225,6 +210,15 @@ export default function UserManage( ) {
       renderText:(text: string)=>{
         return <span>{text==='0'?'正常':'停用'}</span>
       }
+    },
+    {
+      title: '备注',
+      align: 'center',
+      ellipsis: true,
+      width: 100,
+      search: false,
+      sorter:true,
+      dataIndex: 'remark',
     },
   ];
 
@@ -245,12 +239,11 @@ export default function UserManage( ) {
       actionRef={ref}
       options={false}
       tableAlertRender={false}
-      rowKey="id"
+      rowKey="userId"
       postData={(item) => {
         setLoading(false);
         return item;
       }}
-      dataSource={data}
       scroll={{ y: document.documentElement.clientHeight - 380 }}
       search={{defaultCollapsed:true}}
       toolBarRender={()=>[
@@ -258,7 +251,7 @@ export default function UserManage( ) {
         key="create"
         type="primary"
         onClick={() => {
-          // setEditItem({})
+          setEditItem({})
           setAddFormVisible(true)
         }}
       >
@@ -277,19 +270,13 @@ export default function UserManage( ) {
       ]}
       request={(params, sorter) => {
         setLoading(true);
-        let sort = sorter?
-          {
-            "createTime": "descend"
-          }:sorter
-          setLoading(true);
-          params['PageNo'] = params.current ? params.current :0;
-          delete params.current;
-          return Users(params);
+        return Users(params);
       }}
+      pagination={{pageSize: 10}}
       rowSelection={{
         ...rowSelection,
         checkStrictly: true,
-        type: 'checkbox',
+        type: 'radio',
         selectedRowKeys: selectedRowKeys,
         hideSelectAll: true,
       }}

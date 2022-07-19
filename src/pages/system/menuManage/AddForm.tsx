@@ -39,9 +39,10 @@ const AddForm: React.FC<addFromProps> = (props) => {
     const { id} = editItem;
     let params = {
       ...values,
+      menuName: form.getFieldValue('title')
     }
     if (id) {
-      updateCatalogApi({ ...params, id }).then((res) => {
+      updateCatalogApi({ ...params, parentId: parentItem.id||0}).then((res) => {
         message.success('编辑成功！');
         refreshData();
         handleCancel();
@@ -59,10 +60,10 @@ const AddForm: React.FC<addFromProps> = (props) => {
     if (editItem.id) {
       form.setFieldsValue({
         ...editItem,
+        menuName: editItem.title,
       });
     }
   }, [editItem, form]);
- 
   //系统菜单类型
   const onChange = (e: RadioChangeEvent) => {
     menuType=e.target.value;//菜单1，目录0
@@ -72,7 +73,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
     <Modal
       width={800}
       forceRender //关联form
-      title={editItem?.id ? '编辑系统菜单' : '新增菜单'}
+      title={editItem.id ? '编辑系统菜单' : '新增菜单'}
       footer={null}
       destroyOnClose={true}
       visible={addFormVisible}
@@ -101,13 +102,13 @@ const AddForm: React.FC<addFromProps> = (props) => {
               name="orderNum"
               rules={[{ pattern: /^[0-9]\d*$/, message: '请输入数字' }]}
             >
-              <Input />
+              <Input style={{ width: '250px' }} />
             </Form.Item>
           </Col>
         </Row>
         <Row>
           <Col span={12}>
-            <Form.Item label="名称" name="title" rules={[{ required: true }]}>
+            <Form.Item label="菜单名称" name="title" rules={[{ required: true }]}>
               <Input style={{ width: '250px' }} />
             </Form.Item>
           </Col>
