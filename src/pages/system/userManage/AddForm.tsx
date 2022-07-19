@@ -9,6 +9,7 @@
 import React, { useState, useEffect } from 'react';
 import { Radio, Select, DatePicker, Modal, Form, Row, Col, Input, message, Button } from 'antd';
 import styles from '@/pages/commonStyle.less';
+import { UsersUpdate, UsersAdd } from '@/services/System';
 import OrganizationTreeSelect from '@/components/organization/OrganizationTreeSelect'
 
 const { RangePicker } = DatePicker;
@@ -25,8 +26,7 @@ interface addFromProps {
 const AddForm: React.FC<addFromProps> = (props) => {
   const { refreshData, addFormVisible, setAddFormVisible, editItem, setEditItem } = props;
   const [form] = Form.useForm();
-  const [loading, setLoading] = useState(false) //点击父/母系品种
-
+  const [loading, setLoading] = useState(false)
 
   const handleCancel = () => {
     setAddFormVisible(false);
@@ -38,20 +38,20 @@ const AddForm: React.FC<addFromProps> = (props) => {
     console.log(values, 'value')
 
     setLoading(true)
-    const { Id } = editItem;
+    const { id } = editItem;
 
-    if (Id) {
-      // customerUpdate({ ...params, Id: Id }).then((res) => {
-      //     message.success('编辑成功！');
-      //     refreshData();
-      //     handleCancel();
-      // });
+    if (id) {
+      UsersUpdate({ ...params, id: id }).then((res) => {
+          message.success('编辑成功！');
+          refreshData();
+          handleCancel();
+      });
     } else {
-      // customerAdd(params).then((res) => {
-      //     message.success('新增成功！');
-      //     refreshData();
-      //     handleCancel();
-      // });
+      UsersAdd(params).then((res) => {
+          message.success('新增成功！');
+          refreshData();
+          handleCancel();
+      });
     }
   };
 
@@ -96,10 +96,10 @@ const AddForm: React.FC<addFromProps> = (props) => {
           <Col span={12}>
             <Form.Item
               label="归属部门"
-              name="deptId"
-
+              name="dept"
             >
-              <OrganizationTreeSelect />
+              <Input />
+              {/* <OrganizationTreeSelect /> */}
             </Form.Item>
           </Col>
         </Row>
@@ -119,7 +119,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
 
           </Col>
           <Col span={12}>
-            <Form.Item label="手机号" name="phonenumber"
+            <Form.Item label="手机号" name="phoneNumber"
               rules={[
                 {
                   pattern: /^1(3|4|5|6|7|8|9)\d{9}$/,
@@ -158,16 +158,16 @@ const AddForm: React.FC<addFromProps> = (props) => {
         <Row>
           <Col span={12}>
             <Form.Item
-              label="用户密码"
-              name="password"
+              label="创建时间"
+              name="createTime"
             >
-              <Input.Password />
+              <Input />
             </Form.Item>
           </Col>
           <Col span={12}>
             <Form.Item
-              label="角色"
-              name="roleIds"
+              label="用户名称"
+              name="userName"
 
             >
               <Select mode='multiple'>

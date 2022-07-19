@@ -9,6 +9,7 @@
 import React, { useState, useEffect } from 'react';
 import { Radio, Select, DatePicker, Modal, Form, Row, Col, Input, message, Button } from 'antd';
 import styles from '@/pages/commonStyle.less';
+import { addRoleApi, updateRoleApi } from '@/services/System';
 import OrganizationTreeSelect from '@/components/organization/OrganizationTreeSelect'
 
 const { RangePicker } = DatePicker;
@@ -25,8 +26,7 @@ interface addFromProps {
 const AddForm: React.FC<addFromProps> = (props) => {
   const { refreshData, addFormVisible, setAddFormVisible, editItem, setEditItem } = props;
   const [form] = Form.useForm();
-  const [loading, setLoading] = useState(false) //点击父/母系品种
-
+  const [loading, setLoading] = useState(false) 
 
   const handleCancel = () => {
     setAddFormVisible(false);
@@ -37,41 +37,37 @@ const AddForm: React.FC<addFromProps> = (props) => {
   const onFinish = (values: any) => {
     setLoading(true)
     const {
-      CustomerCode,
-      CustomerName,
-      Relation,
-      Email,
-      OfficePhone,
-      Note,
-      Address,
-      ContactPerson,
-      ContactPhone,
+      CustomerCode,//序号
+      CustomerName,//账号
+      dept,
+      createTime,
+      ContactPerson,//姓名
+      ContactPhone,//手机
+      sex,
     } = values;
-    const { Id } = editItem;
+    const { id } = editItem;
     let params = {
-      CustomerCode,
-      CustomerName,
-      Relation,
-      Email,
-      OfficePhone,
-      Note,
-      Address,
-      ContactPerson,
-      ContactPhone,
-
+      CustomerCode,//序号
+      CustomerName,//账号
+      dept,
+      createTime,
+      ContactPerson,//姓名
+      ContactPhone,//手机
+      sex,
+      id,
     };
-    if (Id) {
-      // customerUpdate({ ...params, Id: Id }).then((res) => {
-      //     message.success('编辑成功！');
-      //     refreshData();
-      //     handleCancel();
-      // });
+    if (id) {
+      updateRoleApi({ ...params, Id: Id }).then((res) => {
+          message.success('编辑成功！');
+          refreshData();
+          handleCancel();
+      });
     } else {
-      // customerAdd(params).then((res) => {
-      //     message.success('新增成功！');
-      //     refreshData();
-      //     handleCancel();
-      // });
+      addRoleApi(params).then((res) => {
+          message.success('新增成功！');
+          refreshData();
+          handleCancel();
+      });
     }
   };
 
@@ -102,8 +98,8 @@ const AddForm: React.FC<addFromProps> = (props) => {
         <Row>
           <Col span={12}>
             <Form.Item
-              label="角色名称"
-              name="CustomerCode"
+              label="姓名"
+              name="ContactPerson"
               rules={[
                 {
                   required: true,
@@ -115,7 +111,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
           </Col>
           <Col span={12}>
             <Form.Item
-              label="角色编码"
+              label="账号"
               name="CustomerName"
 
             >
@@ -126,23 +122,21 @@ const AddForm: React.FC<addFromProps> = (props) => {
        
         <Row>
           <Col span={12}>
-            <Form.Item label="是否可用" name="Address">
-              <Radio.Group >
+            <Form.Item label="部门" name="dept">
+              {/* <Radio.Group >
                 <Radio value={1}>启用</Radio>
                 <Radio value={2}>停用</Radio>
-              </Radio.Group>
+              </Radio.Group> */}
+              <Input/>
             </Form.Item>
           </Col>
           <Col span={12}>
             <Form.Item
-              label="菜单权限"
+              label="手机"
               name="ContactPhone"
 
             >
-              <Select>
-                <Option value="female">女</Option>
-                <Option value="male">男</Option>
-              </Select>
+              <Input/>
             </Form.Item>
           </Col>
         </Row>
