@@ -7,13 +7,17 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { Modal, Form, Row, Col, Input, Select,Button, message } from 'antd';
+import { Modal, Form, Row, Col, Input, Select,Button, message, Radio  } from 'antd';
 import styles from '@/pages/commonStyle.less';
-import moment from 'moment';
-const { Option } = Select;
+import type { RadioChangeEvent } from 'antd';
+import { addCatalogApi, updateCatalogApi} from '@/services/System';
+// import moment from 'moment';
+// const { Option } = Select;
+
 interface addFromProps {
   addFormVisible: boolean;
   editItem: any;
+  setEditItem: (val: any) => void;
   setAddFormVisible: (val: boolean) => void;
   refreshData: () => void;
   parentItem: any;
@@ -21,46 +25,55 @@ interface addFromProps {
 
 const AddForm: React.FC<addFromProps> = (props) => {
   const [form] = Form.useForm();
-  const { addFormVisible, setAddFormVisible, editItem, refreshData, parentItem } = props;
-  const [selectCatalogType, setSelectCatalogType] = useState('');
+  const { addFormVisible, setAddFormVisible, editItem, setEditItem, refreshData, parentItem } = props;
   const [loading, setLoading] = useState(false);
-  // 系统菜单类型
-  const typeList = [
-    { key: 0, val: 'P', text: '页面' },
-    { key: 1, val: 'B', text: '按钮' },
-  ];
-
-  useEffect(() => {
-    // 编辑状态下表单赋值
-    if (editItem.Id) {
-      form.setFieldsValue({
-        ...editItem,
-      });
-    }
-  }, [editItem, form]);
+  let menuType=editItem.menuType == '目录'?0:1;
+  const [value, setValue] = useState(menuType);//菜单类型
   const handleCancel = () => {
     setLoading(false);
     form.resetFields(); // 清空表单
     setAddFormVisible(false);
   };
-  // 提交表单
-  const onFinish = (values: any) => {
-    setLoading(true);
-    const { Id } = editItem;
-    const params = {
-      ...values,
-    };
-    if (Id) {
-   
-    } else {
 
+  const onFinish = (values: any) => {
+    const { id} = editItem;
+    let params = {
+      ...values,
+      menuName: form.getFieldValue('title')
     }
+    if (id) {
+      updateCatalogApi({ ...params, parentId: parentItem.id||0}).then((res) => {
+        message.success('编辑成功！');
+        refreshData();
+        handleCancel();
+      });
+    } else {
+      addCatalogApi({...params, parentId: parentItem.id || 0}).then((res) => {
+        message.success('新增成功！');
+        refreshData();
+        handleCancel();
+      });
+    }
+  };
+  useEffect(() => {
+    // 编辑状态下表单赋值
+    if (editItem.id) {
+      form.setFieldsValue({
+        ...editItem,
+        menuName: editItem.title,
+      });
+    }
+  }, [editItem, form]);
+  //系统菜单类型
+  const onChange = (e: RadioChangeEvent) => {
+    menuType=e.target.value;//菜单1，目录0
+    setValue(e.target.value);
   };
   return (
     <Modal
       width={800}
       forceRender //关联form
-      title={editItem?.Id ? '编辑系统菜单' : '新增系统菜单'}
+      title={editItem.id ? '编辑系统菜单' : '新增菜单'}
       footer={null}
       destroyOnClose={true}
       visible={addFormVisible}
@@ -76,42 +89,33 @@ const AddForm: React.FC<addFromProps> = (props) => {
       >
         <Row>
           <Col span={12}>
-            <Form.Item label="系统菜单类型" name="CatalogType" rules={[{ required: true }]}>
-              <Select
-                onSelect={(e: string) => {
-                  setSelectCatalogType(e);
-                }}
-              >
-                {typeList?.map((item: any) => {
-                  return (
-                    <Option key={item.key} value={item.val}>
-                      {item.text}
-                    </Option>
-                  );
-                })}
-              </Select>
+            <Form.Item label="系统菜单类型" name="menuType" rules={[{ required: true }]}>
+              <Radio.Group onChange={onChange} value={value}>
+                <Radio value={'M'}>目录</Radio>
+                <Radio value={'C'}>菜单</Radio>
+            </Radio.Group>
             </Form.Item>
           </Col>
           <Col span={12}>
             <Form.Item
               label="排序编号"
-              name="Sort"
+              name="orderNum"
               rules={[{ pattern: /^[0-9]\d*$/, message: '请输入数字' }]}
             >
-              <Input />
+              <Input style={{ width: '250px' }} />
             </Form.Item>
           </Col>
         </Row>
         <Row>
           <Col span={12}>
-            <Form.Item label="名称" name="CatalogName" rules={[{ required: true }]}>
+            <Form.Item label="菜单名称" name="title" rules={[{ required: true }]}>
               <Input style={{ width: '250px' }} />
             </Form.Item>
           </Col>
           {/* 一级菜单添加Icon */}
-          {selectCatalogType == 'P' && !parentItem.Id ? (
+          {menuType == 1 && !parentItem.Id ? (
             <Col span={12}>
-              <Form.Item label="图标" name="Icon">
+              <Form.Item label="图标" name="icon">
                 <Input style={{ width: '250px' }} />
               </Form.Item>
             </Col>
@@ -119,15 +123,15 @@ const AddForm: React.FC<addFromProps> = (props) => {
         </Row>
         <Row>
           <Col span={12}>
-            <Form.Item label="路由" name="CatalogPath" rules={[{ required: true }]}>
+            <Form.Item label="路由" name="path" rules={[{ required: true }]}>
               <Input style={{ width: '626px' }} />
             </Form.Item>
           </Col>
         </Row>
-        {selectCatalogType == 'P' ? (
+        {menuType == 0 ? (
           <Row>
             <Col span={12}>
-              <Form.Item label="组件" name="Component" rules={[{ required: true }]}>
+              <Form.Item label="组件" name="component" rules={[{ required: true }]}>
                 <Input style={{ width: '626px' }} />
               </Form.Item>
             </Col>

@@ -8,197 +8,238 @@
 
 
 import React, { useState, useRef } from 'react';
-import { Modal,Button,  message,Popconfirm } from 'antd';
+import { Select, Button, Modal, message,Tag } from 'antd';
+import { ExclamationCircleOutlined } from '@ant-design/icons';
+import { Users, UsersDelete } from '@/services/System';
+import { useCallbackState} from '@/utils/utils';
 import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
 import AddForm from './AddForm';
-import {systemUserList} from '@/services/System'
-import OrganizationTreeSelect from '@/components/organization/OrganizationTreeSelect'
+const { confirm } = Modal;
+
 interface EditItem {
-  CustomerCode: string;
-  CustomerName: string;
-  Relation: string;
-  Email: string;
-  Note: string;
-  Address: string;
-  ContactPerson: string;
-  ContactPhone: string;
-  OfficePhone: string;
-  Id: string;
-  Area: Array<string>;
+  userId: number;
+  userName: string;
+  nickName: string;
+  phonenumber: string;
+  sex: string;
+  createTime: string;
+  status: string;
+  remark: string;
+  password: string;
+  email: string;
 }
 
-export default function UserManage(props: any) {
+export default function UserManage( ) {
+  const ref = useRef<ActionType>();
+  const [selectItem, setSelectItem] = useState<any>({});
+  const [selectedRowKeys, setSelectedRowKeys] = useState<any[]>([]);
+  const [addFormVisible, setAddFormVisible] = useState(false); //新增/编辑弹窗
+  // 显示loading加载
+  const [loading, setLoading] = useState(false);
+  const [queryParams, setQueryParams] = useCallbackState({
+    userId: 'desc',
+    userName:'desc',
+    nickName: 'desc',
+    phonenumber:'desc',
+    sex:'desc',
+    createTime: 'desc',
+    status: 'desc',
+    remark: 'desc',
+    password:'desc',
+    email:'desc',
+  });
+  const [editItem, setEditItem] = useState<EditItem>({
+    userId: 0,
+    userName: '',
+    nickName: '',
+    phonenumber: '',
+    sex:'',
+    createTime: '',
+    status: '',
+    remark: '',
+    password: '',
+    email: '',
+  }); //编辑数据
+  // row
+  const rowSelection = {
+    onSelect: (record: any, selected: any, selectedRows: any) => {
+      setSelectItem(record);
+      setSelectedRowKeys([record.userId]);
+    },
+    onChange: (selectedRowKeys: any, selectedRows: any) => {
+      if (!selectedRowKeys.length) {
+        setSelectItem({});
+        setSelectedRowKeys([]);
+      }
+    },
+  };
+  // 刷新列表
+  const refreshData = () => {
+    ref?.current?.reload(); // 刷新表格数
+    setSelectItem({})
+    setSelectedRowKeys([]);
+  };
+
+  // 删除数据
+  const handleDelete = () => {
+    const Id=selectItem.userId
+    UsersDelete({ Id:Id }).then((res) => {
+      message.success('删除成功！');
+      refreshData();
+    });
+  };
+  
+  // 删除数据确认
+  const handleDeleteConfirm=()=>{
+    const userId=selectItem.userId;
+    if(!userId){
+      message.error('请先选择一个用户!')
+      return
+    }
+    confirm({
+      title:'确认删除吗?',
+      icon: <ExclamationCircleOutlined />,
+      okText: '是',
+      okType: 'danger',
+      cancelText: '否',
+      onOk() {
+        handleDelete();
+      },
+    })
+
+  }
+  // 编辑函数的书写,并且监听userid的改变
+  const handleEdit = () => {
+    const record=selectItem;
+    if(!record.userId){
+      message.error('请先选择一个用户');
+      return;
+    }
+    const userId = record.userId;
+    setQueryParams({
+      ...queryParams,
+      userId: userId,
+    });
+    const params = { userId };
+    setAddFormVisible(true);
+    setEditItem(record);
+  };
   const columns = [
     {
       title:'用户编号',
       ellipsis: true,
       dataIndex: 'userId',
-      width: 200,
-      search:false
+      width: 50,
+      align: 'center',
+      sorter:true,
     },
     {
-      title:'用户名称',
-      width: 200,
+      title:'用户姓名',
+      align: 'center',
+      width: 80,
       ellipsis: true,
+      sorter:true,
       dataIndex: 'userName',
     },
     {
       title:'用户昵称',
-      width: 100,
-      search: false,
+      align: 'center',
+      width: 80,
       ellipsis: true,
+      sorter:true,
       dataIndex: 'nickName',
     },
     {
-      title:'手机',
+      title:'手机号',
       width: 100,
+      align: 'center',
       ellipsis: true,
+      sorter:true,
       dataIndex: 'phonenumber',
     },
     {
       title:'性别',
-      search: false,
+      align: 'center',
       ellipsis: true,
-      width: 150,
+      sorter:true,
+      width: 50,
       dataIndex: 'sex',
-      renderText:(text:string)=>{
+      renderText:(text: string)=>{
         return <span>{text==='1'?'女':'男'}</span>
       }
     },
     {
-      title:'部门',
+      title:'邮箱',
+      ellipsis: true,
+      sorter:true,
+      align: 'center',
+      width: 100,
+      dataIndex: 'email',
+    },
+    {
+      title:'密码',
+      align: 'center',
       search: false,
       ellipsis: true,
-      width: 200,
-      dataIndex: 'dept',
-      // renderFormItem:()=>{
-      //   return <OrganizationTreeSelect 
-      //   onChange={(val: []) => {
-      //     console.log(val,'选择的组织')
-      //   }} />;
-      // },
-      renderText:(text:any)=>{
-        return <span>{text?.deptName}</span>
-      }
+      sorter:true,
+      width: 100,
+      dataIndex: 'password',
     },
     {
       title: '创建时间',
       ellipsis: true,
+      align: 'center',
+      sorter:true,
       width: 100,
       dataIndex: 'createTime',
-      valueType:'date',
-      
+      valueType:'dateTime',
     },
     {
       title: '状态',
       ellipsis: true,
-      width: 100,
+      sorter:true,
+      width: 50,
       valueType:'select',
+      align: 'center',
       valueEnum:{
         0: { text: '正常' },
         1: { text: '停用' },
       },
       dataIndex: 'status',
-      renderText:(text:string)=>{
+      renderText:(text: string)=>{
         return <span>{text==='0'?'正常':'停用'}</span>
       }
-      
     },
-
     {
-      title: '操作',
-      width: 200,
-      dataIndex: 'actionMan',
-      key: 'action',
-      fixed: 'right',
-      search:false,
-      render: (text: string, record: any) => {
-        return (
-          <div>
-            <Button
-              type="link"
-              onClick={() => {
-                handleEdit(record.Id);
-              }}
-            >
-              编辑
-            </Button>
-            <Popconfirm
-              title="确定删除吗？"
-              okText="确定"
-              cancelText="取消"
-              onConfirm={() => {
-                handleDelete(record.Id);
-              }}
-            >
-              <Button danger type="link">
-                删除
-              </Button>
-            </Popconfirm>
-          </div>
-        );
-      },
+      title: '备注',
+      align: 'center',
+      ellipsis: true,
+      width: 100,
+      search: false,
+      sorter:true,
+      dataIndex: 'remark',
     },
   ];
 
-  const ref = useRef<ActionType>();
-  // 表格loading
-  const [loading, setLoading] = useState(false);
-  const [addFormVisible, setAddFormVisible] = useState(false); //新增/编辑弹窗
-  const [selectItem, setSelectItem] = useState<any>({});
-  const [selectedRowKeys, setSelectedRowKeys] = useState<any[]>([]);
-
-
-  const [editItem, setEditItem] = useState<EditItem>({
-    CustomerCode: '',
-    CustomerName: '',
-    Relation: '',
-    Email: '',
-    Note: '',
-    Address: '',
-    ContactPerson: '',
-    ContactPhone: '',
-    OfficePhone: '',
-    Id: '',
-    Area: [],
-  }); //编辑数据
-
-  // 点击编辑
-  const handleEdit = (Id:string) => {
-  
-  };
-  // 刷新列表
-  const refreshData = () => {
-    ref?.current?.reload(); // 刷新表格数据
-    setSelectItem({})
-    setSelectedRowKeys([]);
-  };
-
-
-  // 删除数据
-  const handleDelete = (Id:string) => {
-   
-  };
-  // 新增/编辑弹窗参数
+  // 新增/编辑用户弹窗参数
   const addformProps = {
-    addFormVisible,
     editItem,
     setEditItem,
+    addFormVisible,
     setAddFormVisible,
     refreshData,
   };
-
   return (
     <GridContent>
-    <AddForm {...addformProps} />
+    {addFormVisible && <AddForm {...addformProps} />}
     <ProTable
       columns={columns}
       loading={loading}
       actionRef={ref}
       options={false}
       tableAlertRender={false}
-      rowKey="Id"
+      rowKey="userId"
       postData={(item) => {
         setLoading(false);
         return item;
@@ -206,26 +247,41 @@ export default function UserManage(props: any) {
       scroll={{ y: document.documentElement.clientHeight - 380 }}
       search={{defaultCollapsed:true}}
       toolBarRender={()=>[
-          <Button
-            key="create"
-            type="primary"
-            onClick={() => {
-              setAddFormVisible(true);
-            }}
-          >
-            新增
-          </Button>
-        
+        <Button
+        key="create"
+        type="primary"
+        onClick={() => {
+          setEditItem({})
+          setAddFormVisible(true)
+        }}
+      >
+        新增
+      </Button>,
+      <Button danger 
+      onClick={()=>handleDeleteConfirm()}
+      >
+      删除
+      </Button>,
+      <Button
+      onClick={() => {
+        handleEdit();
+      }}>编辑
+    </Button>
       ]}
       request={(params, sorter) => {
         setLoading(true);
-        params['pageNum'] = params.current ? params.current : 0;
-        delete params.current;
-        return systemUserList(params)
-  
+        return Users(params);
       }}
-    >
-    </ProTable>
-  </GridContent>
+      pagination={{pageSize: 10}}
+      rowSelection={{
+        ...rowSelection,
+        checkStrictly: true,
+        type: 'radio',
+        selectedRowKeys: selectedRowKeys,
+        hideSelectAll: true,
+      }}
+    />
+    </GridContent>
+
   );
-}
+};

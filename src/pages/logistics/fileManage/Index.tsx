@@ -3,7 +3,11 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2022-07-19 18:46:19
+<<<<<<< HEAD
+ * @LastEditTime: 2022-07-20 11:08:55
+=======
+ * @LastEditTime: 2022-07-18 10:12:25
+>>>>>>> b160a4814a4b846f9668d409da1bfef8b9747954
  */
 
 
@@ -30,7 +34,7 @@ export default function FileManage(props: any) {
             title: '文件类型',
             width: 200,
             ellipsis: true,
-            dataIndex: 'fileType',
+            dataIndex: 'fileTypeTxt',
             valueType: 'select',
             valueEnum: fileTypeList,
             initialValue: '0',
@@ -84,7 +88,7 @@ export default function FileManage(props: any) {
             title: '状态',
             ellipsis: true,
             width: 100,
-            dataIndex: 'fileStatus',
+            dataIndex: 'fileStatusTxt',
             valueType: 'radio',
             valueEnum: orderStatusList,
             initialValue: '0',
