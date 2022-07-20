@@ -3,14 +3,14 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2022-07-18 15:16:09
+ * @LastEditTime: 2022-07-19 14:16:06
  */
 
 import React, { useState, useRef } from 'react'
 import moment from 'moment'
 
 import { ProList } from '@ant-design/pro-components';
-import { Button, Space, Modal, message } from 'antd';
+import { Button, Space, Modal, message, Badge } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import { getCarrierList, getCarrierById, deleteCarrier, updateCarrier } from '@/services/Basic'
 import styles from './carrierStyle.less'
@@ -24,7 +24,7 @@ export default function Index() {
   const ref = useRef<ActionType>();
 
   const [selectRowKey, setSelectRowKey] = useState([])//选中数据
-  const [selectRowItem, setSelectRowItem] = useState(null)//选中数据
+  const [selectRowItem, setSelectRowItem] = useState({})//选中数据
   const [addFormVisible, setAddFormVisible] = useState(false)//新增/编辑弹窗
   const [uploadModalVisible, setUploadModalVisible] = useState(false)//上传弹窗
   const [editItem, setEditItem] = useState<any>({})//编辑数据
@@ -32,7 +32,7 @@ export default function Index() {
   const rowSelection = {
     onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
       setSelectRowKey(selectedRowKeys)
-      setSelectRowItem(selectedRows)
+      setSelectRowItem(selectedRows[0])
     },
     selectedRowKeys: selectRowKey
   };
@@ -71,7 +71,7 @@ export default function Index() {
         const newData = {
           ...res.data,
           registrationTime: getMomentDate(registrationTime),
-          contractTime: contractStartTime?[getMomentDate(contractStartTime), getMomentDate(contractEndTime)]:[],
+          contractTime: contractStartTime ? [getMomentDate(contractStartTime), getMomentDate(contractEndTime)] : [],
           contractStatus: contractStatus === '0' ? true : false
         }
         setEditItem(newData)
@@ -94,7 +94,7 @@ export default function Index() {
     const params = {
       ...restValues,
       id,
-      registrationTime: registrationTime?moment(registrationTime).format('YYYY-MM-DD'):'',
+      registrationTime: registrationTime ? moment(registrationTime).format('YYYY-MM-DD') : '',
       contractStartTime: contractTime?.length ? moment(contractTime[0]).format('YYYY-MM-DD') : '',
       contractEndTime: contractTime?.length ? moment(contractTime[0]).format('YYYY-MM-DD') : '',
       contractStatus: contractStatus ? '0' : '1'
@@ -120,14 +120,15 @@ export default function Index() {
   // 确定上传
   const confirmUpload = () => {
     handleEditConfirm(editItem, 'upload')
-   
+
   }
   // 删除
   const showDeleteConfirm = () => {
+    const carrierName = selectRowItem?.carrierName || '这条数据'
     confirm({
       title: '提示',
       icon: <ExclamationCircleOutlined />,
-      content: '确定删除这条数据吗？',
+      content: `确定删除【${carrierName}】吗？`,
       onOk() {
         handleDelete()
       },
@@ -138,7 +139,7 @@ export default function Index() {
   }
   // 删除
   const handleDelete = () => {
-    deleteCarrier({ ids: selectRowKey }).then((res: any) => {
+    deleteCarrier(selectRowKey).then((res: any) => {
       if (res.code === 200) {
         message.success('删除成功')
         refreshData();
@@ -220,6 +221,7 @@ export default function Index() {
           hideSelectAll: true,
         }}
         metas={{
+
           avatar: {
             dataIndex: 'avatar',
             search: false,
@@ -229,6 +231,16 @@ export default function Index() {
               );
             },
 
+          },
+          subTitle: {
+            render: (_, row) => {
+              return (
+                <>
+                  {row.contractStatus ? <Badge status={row.contractStatus === '0' ? "processing" : "error"} />:''}
+                  <span>{row.contractStatus?(row.contractStatus === '0' ? '进行中' : '终止合作'):''}</span>
+                </>
+              );
+            },
           },
           title: {
             title: '公司名称',
