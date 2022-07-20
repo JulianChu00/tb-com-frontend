@@ -71,10 +71,10 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
           <Descriptions.Item label="卸货点联系人">
             <InputNumber
               disabled={!editable}
-              value={orderInfo.carNumber}
+              value={orderInfo.unloadingPointContact}
               placeholder="请输入"
               onChange={(e) => {
-                inputOnChange(e, 'carNumber');
+                inputOnChange(e, 'unloadingPointContact');
               }}
               className={styles.inputItem}
             />
@@ -82,10 +82,10 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
           <Descriptions.Item label="卸货点联系方式">
             <InputNumber
               disabled={!editable}
-              value={orderInfo.telephone}
+              value={orderInfo.unloadingPointTelephone}
               placeholder="请输入"
               onChange={(e) => {
-                inputOnChange(e, 'telephone');
+                inputOnChange(e, 'unloadingPointTelephone');
               }}
               className={styles.inputItem}
             />
