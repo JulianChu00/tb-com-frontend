@@ -78,6 +78,7 @@ export default function DispatchPage(props: object) {
       (['1', '2', '4'].includes(orderStatusObj.orderStatus) || orderStatusObj.dataStatus == '2'),
     from,
     validateCarrierData,
+    orderStatusObj,
   };
   // 修改订单
   const handleEditOrder = async () => {

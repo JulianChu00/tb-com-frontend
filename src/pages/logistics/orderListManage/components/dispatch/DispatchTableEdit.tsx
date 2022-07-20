@@ -10,7 +10,7 @@ import React from 'react';
 import { Table, Checkbox } from 'antd';
 import { MinusSquareOutlined } from '@ant-design/icons';
 export default function DispatchTableDetail(props: any) {
-  const { detailInfo, updateData, editable } = props;
+  const { detailInfo, updateData, editable, orderStatusObj } = props;
   const orderNode = detailInfo.orderNode || [];
   const dataSource = orderNode;
 
@@ -47,8 +47,13 @@ export default function DispatchTableDetail(props: any) {
         return (
           <Checkbox
             disabled={!editable}
-            checked={text == '1' ? true : false}
-            defaultChecked={record.nodeRequired == '1' ? true : false}
+            checked={
+              record.nodeRequired == '1' && orderStatusObj.orderStatus == '1'
+                ? true
+                : text == '1'
+                ? true
+                : false
+            }
             onChange={(e) => {
               console.log(e);
 
@@ -67,8 +72,13 @@ export default function DispatchTableDetail(props: any) {
         return (
           <Checkbox
             disabled={!editable}
-            checked={text == '1' ? true : false}
-            defaultChecked={record.nodeRequired == '1' ? true : false}
+            checked={
+              record.nodeRequired == '1' && orderStatusObj.orderStatus == '1'
+                ? true
+                : text == '1'
+                ? true
+                : false
+            }
             onChange={(e) => {
               checkboxOnChange(e.target.checked, record.id, 'addressRequired');
             }}
@@ -85,8 +95,13 @@ export default function DispatchTableDetail(props: any) {
         return (
           <Checkbox
             disabled={!editable}
-            checked={text == '1' ? true : false}
-            defaultChecked={record.nodeRequired == '1' ? true : false}
+            checked={
+              record.nodeRequired == '1' && orderStatusObj.orderStatus == '1'
+                ? true
+                : text == '1'
+                ? true
+                : false
+            }
             onChange={(e) => {
               checkboxOnChange(e.target.checked, record.id, 'mileageRequired');
             }}
@@ -103,9 +118,12 @@ export default function DispatchTableDetail(props: any) {
         return (
           <Checkbox
             disabled={!editable}
-            checked={text == '1' ? true : false}
-            defaultChecked={
-              record.nodeRequired == '1' && ['装货点', '卸货点'].includes(record.orderNodeCode)
+            checked={
+              record.nodeRequired == '1' &&
+              orderStatusObj.orderStatus == '1' &&
+              ['装货点', '卸货点'].includes(record.orderNodeName)
+                ? true
+                : text == '1'
                 ? true
                 : false
             }
@@ -125,8 +143,13 @@ export default function DispatchTableDetail(props: any) {
         return (
           <Checkbox
             disabled={!editable}
-            checked={text == '1' ? true : false}
-            defaultChecked={record.nodeRequired == '1' ? true : false}
+            checked={
+              record.nodeRequired == '1' && orderStatusObj.orderStatus == '1'
+                ? true
+                : text == '1'
+                ? true
+                : false
+            }
             onChange={(e) => {
               checkboxOnChange(e.target.checked, record.id, 'attachmentRequired');
             }}
