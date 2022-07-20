@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-05-09 09:16:37
- * @LastEditTime: 2022-07-07 13:24:13
+ * @LastEditTime: 2022-07-20 17:42:38
  */
 
 import { Menu, Button, Avatar, Select } from 'antd';
@@ -25,7 +25,8 @@ export type SiderTheme = 'light' | 'dark';
 const Name_Space = 'globalDva'
 const GlobalHeaderRight: React.FC = (props) => {
   const { initialState } = useModel('@@initialState');
-  const { currentUser = { username: '' } } = props[Name_Space]
+
+  const {currentUser={userName:'系统管理员'}}=initialState
 
   if (!initialState || !initialState.settings) {
     return null;
@@ -58,7 +59,7 @@ const GlobalHeaderRight: React.FC = (props) => {
     <HeaderDropdown overlay={menuHeaderDropdown}>
       <span style={{ cursor: 'pointer' }}>
         <img width={34} height={34} src={`${IMAGE_PATH}/header.png`}></img>
-        <span className={`${styles.name} anticon`}>{currentUser.username}</span>
+        <span className={`${styles.name} anticon`}>{currentUser?.userName}</span>
       </span>
     </HeaderDropdown>
   );

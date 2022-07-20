@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-18 10:19:45
- * @LastEditTime: 2022-07-18 11:28:25
+ * @LastEditTime: 2022-07-20 14:28:11
  */
 
 
@@ -43,4 +43,8 @@ export const getCarrierById = async (data: any) => {
 // 上传文件
 export const uploadPictures = async (data: any) => {
     return await apiPost(`/fileStorage/uploadFile`, data);
+};
+// 上传文件-物流订单导入
+export const uploadLogisticsFile = async (data: any) => {
+    return await apiPost(`/logistics/fileUpload/uploadFile`, data);
 };
