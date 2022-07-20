@@ -226,6 +226,7 @@ const CarrierMsg: React.FC = (props: any) => {
       render: (text: any, record: { id: React.Key }) => {
         return (
           <a
+            style={{ textDecoration: 'underline' }}
             onClick={() => {
               console.log('查看运输单');
             }}

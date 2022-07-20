@@ -4,10 +4,10 @@
  * @Date: 2022-01-14 14:24:58
  * @LastEditTime: 2022-07-20 18:08:39
  */
-import React, { useState } from 'react'
+import React, { useState } from 'react';
 import { Form, Input, Button, message } from 'antd';
-import styles from './loginStyle.less'
-import { login, getUserInfo } from '@/services/User'
+import styles from './loginStyle.less';
+import { login, getUserInfo } from '@/services/User';
 import { history, useModel } from 'umi';
 import { queryCurrentUserMenus } from '@/services/Common';
 import { setToken } from '@/utils/session';
@@ -18,16 +18,16 @@ const Login = (props: any) => {
   const onFinish = (values: any) => {
     setLoading(true);
     login(values).then((res: any) => {
-      if (res.code===200) {
+      if (res.code === 200) {
         setLoading(false);
-        history.push('/basic');
-        setToken(res.token)
+        history.push('/logistics/file');
+        setToken(res.token);
         message.success('登录成功');
         fetchUserInfo();
       } else {
-        setLoading(false)
+        setLoading(false);
       }
-    })
+    });
   };
 
   const onFinishFailed = (errorInfo: any) => {
@@ -38,12 +38,12 @@ const Login = (props: any) => {
     const userInfo = await initialState?.fetchUserInfo?.();
     // 有用户信息 设置菜单
     if (userInfo) {
-    // const menus = await queryCurrentUserMenus();
-    setInitialState({
-      ...initialState,
-      currentUser: userInfo,
-      // menuData: menus,
-    });
+      // const menus = await queryCurrentUserMenus();
+      setInitialState({
+        ...initialState,
+        currentUser: userInfo,
+        // menuData: menus,
+      });
     }
   };
 
@@ -58,7 +58,6 @@ const Login = (props: any) => {
           span: 16,
         }}
         className={styles.loginForm}
-
         onFinish={onFinish}
         onFinishFailed={onFinishFailed}
         autoComplete="off"
@@ -77,7 +76,7 @@ const Login = (props: any) => {
             },
           ]}
         >
-          <Input placeholder='请输入工号登录' />
+          <Input placeholder="请输入工号登录" />
         </Form.Item>
         {/* <Form.Item
         label="手机号"
@@ -103,7 +102,7 @@ const Login = (props: any) => {
           ]}
           className={styles.loginLastRow}
         >
-          <Input.Password placeholder='默认密码为手机号' />
+          <Input.Password placeholder="默认密码为手机号" />
         </Form.Item>
         {/* <Form.Item
           wrapperCol={{
@@ -121,7 +120,12 @@ const Login = (props: any) => {
             span: 16,
           }}
         >
-          <Button loading={loading} type="primary" htmlType="submit" className={styles.loginFormButton}>
+          <Button
+            loading={loading}
+            type="primary"
+            htmlType="submit"
+            className={styles.loginFormButton}
+          >
             登录
           </Button>
         </Form.Item>
@@ -129,4 +133,4 @@ const Login = (props: any) => {
     </div>
   );
 };
-export default Login
+export default Login;

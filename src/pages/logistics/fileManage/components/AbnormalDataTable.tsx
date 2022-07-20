@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-14 08:16:09
- * @LastEditTime: 2022-07-20 11:09:06
+ * @LastEditTime: 2022-07-20 20:57:03
  */
 import React, { useEffect, useState } from 'react'
 import { Table, Button } from 'antd'
@@ -73,13 +73,11 @@ export default function AbnormalDataTable(props:any) {
                 scroll={{ y:500 }}
                 search={{optionRender:false}}
                 request={(params, sorter) => {
-                    // setLoading(true);
-
-                    // return getAbnormalRecordList(params)
-                    return {
-                        success: true,
-                        data: []
-                    }
+                    setLoading(true);
+                    params.fileUploadId=data.id;
+                    params.pageNum=params.current;
+                    delete params.current
+                    return getAbnormalRecordList(params)
 
                 }}
             >
