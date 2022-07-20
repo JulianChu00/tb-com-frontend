@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-02-09 08:58:41
- * @LastEditTime: 2022-07-18 14:38:33
+ * @LastEditTime: 2022-07-19 16:25:47
  */
 import React, { useState, useEffect } from 'react';
 import moment from 'moment'
@@ -21,7 +21,13 @@ interface addFromProps {
     setAddFormVisible: (val: boolean) => void;
     refreshData: () => void;
 }
-
+const switchStyle={
+    position: 'absolute',
+    top: 8,
+    left: 180,
+    width: 600,
+    color:'red'
+}
 const AddForm: React.FC<addFromProps> = (props) => {
     const { handleEditConfirm,refreshData, addFormVisible, setAddFormVisible, editItem, setEditItem } = props;
     const [form] = Form.useForm();
@@ -45,7 +51,6 @@ const AddForm: React.FC<addFromProps> = (props) => {
             contractEndTime:contractTime?moment(contractTime[0]).format('YYYY-MM-DD'):'',
             contractStatus:contractStatus?'0':'1'
         }
-
         if (id) {
             handleEditConfirm(values,'edit',setLoading)
             // updateCarrier({ ...params, id}).then((res:any) => {
@@ -169,6 +174,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                             {/* 0 进行中  1 合作终止  */}
                             <Switch />  
                         </Form.Item>
+                        <div style={switchStyle}>*合同有效期内为正常，超过有效期自动改为终止合作</div>
                     </Col>
                 </Row>
 
