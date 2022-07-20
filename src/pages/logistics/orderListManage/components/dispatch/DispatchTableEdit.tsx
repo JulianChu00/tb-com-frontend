@@ -47,7 +47,8 @@ export default function DispatchTableDetail(props: any) {
         return (
           <Checkbox
             disabled={!editable}
-            defaultChecked={text === '1' ? true : false}
+            checked={text == '1' ? true : false}
+            defaultChecked={record.nodeRequired == '1' ? true : false}
             onChange={(e) => {
               console.log(e);
 
@@ -66,7 +67,8 @@ export default function DispatchTableDetail(props: any) {
         return (
           <Checkbox
             disabled={!editable}
-            defaultChecked={text === '1' ? true : false}
+            checked={text == '1' ? true : false}
+            defaultChecked={record.nodeRequired == '1' ? true : false}
             onChange={(e) => {
               checkboxOnChange(e.target.checked, record.id, 'addressRequired');
             }}
@@ -83,7 +85,8 @@ export default function DispatchTableDetail(props: any) {
         return (
           <Checkbox
             disabled={!editable}
-            defaultChecked={text === '1' ? true : false}
+            checked={text == '1' ? true : false}
+            defaultChecked={record.nodeRequired == '1' ? true : false}
             onChange={(e) => {
               checkboxOnChange(e.target.checked, record.id, 'mileageRequired');
             }}
@@ -100,7 +103,12 @@ export default function DispatchTableDetail(props: any) {
         return (
           <Checkbox
             disabled={!editable}
-            defaultChecked={text === '1' ? true : false}
+            checked={text == '1' ? true : false}
+            defaultChecked={
+              record.nodeRequired == '1' && ['装货点', '卸货点'].includes(record.orderNodeCode)
+                ? true
+                : false
+            }
             onChange={(e) => {
               checkboxOnChange(e.target.checked, record.id, 'orderGoodsRequired');
             }}
@@ -117,7 +125,8 @@ export default function DispatchTableDetail(props: any) {
         return (
           <Checkbox
             disabled={!editable}
-            defaultChecked={text === '1' ? true : false}
+            checked={text == '1' ? true : false}
+            defaultChecked={record.nodeRequired == '1' ? true : false}
             onChange={(e) => {
               checkboxOnChange(e.target.checked, record.id, 'attachmentRequired');
             }}

@@ -7,7 +7,7 @@
  */
 import React, { useState, useEffect } from 'react';
 import { ArrowLeftOutlined, CheckCircleFilled } from '@ant-design/icons';
-import { Space, Button, Modal } from 'antd';
+import { Space, Button, Modal, message } from 'antd';
 
 import BasicMag from './components/BasicMag';
 import MileageCost from './components/MileageCost';
@@ -17,86 +17,222 @@ import DispatchIndex from './components/dispatch/Index';
 import styles from './dispatchStyle.less';
 import { getOrderDetailInfo } from '@/services/Logistics';
 import { Loading } from '@/components/Loading';
-import { editOrder, cancelOrder, orderSchedule, editExceptionData } from '@/services/Logistics';
+import {
+  editOrder,
+  cancelOrder,
+  orderSchedule,
+  editExceptionData,
+  smsSend,
+} from '@/services/Logistics';
+import { logisticsOrderStatusList } from '@/utils/common';
 
 export default function DispatchPage(props: object) {
-  const { orderNo, from, orderStatus, dataStatus } = props.location.query;
+  const { orderNo, from } = props.location.query; // url传递的参数
   const [orderDetail, setOrderDetail] = useState({});
   const [loading, setLoading] = useState(false);
   const [carrierForm, setCarrierForm] = useState(null);
-  const [dispatchSuccessVisible, setDispatchSuccessVisible] = useState(false);
-  const [editSuccessVisible, setEditSuccessVisible] = useState(false);
+  const [orderStatusObj, setOrderStatusObj] = useState({});
+  const [dispatchSuccessVisible, setDispatchSuccessVisible] = useState(false); // 调度成功弹窗
+  const [editSuccessVisible, setEditSuccessVisible] = useState(false); // 订单修改/取消订单弹窗
+  const [messageLoading, setMessageLoading] = useState(false); // 发送短信loading
+  const [messageParams, setMessageParams] = useState({}); // 发送短信入参
+  const [DialogObj, setDialogObj] = useState({
+    msg: '',
+    transportOrderNo: '',
+    drivers: '',
+    smsFlag: '',
+  }); // 弹窗内容
 
-  const getOrderDetail = async (orderNo) => {
+  const getOrderDetail = async () => {
     setLoading(true);
     const result = await getOrderDetailInfo({ orderNo });
     setLoading(false);
-    console.log(result);
-    if (result.code == 200) {
-      setOrderDetail(result.data);
-    } else {
-      setOrderDetail({});
+    if (result.code !== 200) {
+      message.error(result.msg);
+      return;
     }
+    setOrderDetail(result.data);
+    setOrderStatusObj({
+      orderStatus: result.data.orderInfo.orderStatus,
+      dataStatus: result.data.orderInfo.dataStatus,
+    });
   };
 
-  const updateData = (value, key) => {
-    let obj = { ...orderDetail, [key]: value };
+  const updateData = (value: any, key: any) => {
+    const obj = { ...orderDetail, [key]: value };
     setOrderDetail(obj);
   };
-  const validateCarrierData = (form) => {
+  const validateCarrierData = (form: React.SetStateAction<null>) => {
     setCarrierForm(form);
   };
 
   useEffect(() => {
-    getOrderDetail(orderNo);
+    getOrderDetail();
   }, []);
 
   const orderDetailProps = {
     detailInfo: orderDetail || {},
     updateData,
-    editable: from == 'orderList' && (['1', '2', '4'].includes(orderStatus) || dataStatus == '2'),
+    editable:
+      from == 'orderList' &&
+      (['1', '2', '4'].includes(orderStatusObj.orderStatus) || orderStatusObj.dataStatus == '2'),
     from,
     validateCarrierData,
   };
+  // 修改订单
   const handleEditOrder = async () => {
     try {
+      setLoading(true);
       // eslint-disable-next-line @typescript-eslint/no-unused-expressions
       // carrierForm && (await carrierForm.validateFields());
-      const { data } = await editOrder(orderDetail);
+      const result: any = await editOrder(orderDetail);
       console.log(orderDetail, data);
-    } catch (errInfo) {
-      console.log('Edit failed:', errInfo);
+      setLoading(false);
+      if (result.code !== 200) {
+        message.error(result.msg);
+        return;
+      }
+      const smsDataList = result.data.smsParams;
+      setMessageParams(smsDataList);
+      const transportOrderNoStr = smsDataList
+        .map((item: { transportOrderNo: any }) => item.transportOrderNo)
+        .toString();
+      const driversStr = smsDataList
+        .map((item: any) => {
+          return item.driverName + `（${item.telephone}）`;
+        })
+        .toString();
+      setDialogObj({
+        msg: '订单修改成功',
+        transportOrderNo: transportOrderNoStr,
+        drivers: driversStr,
+        smsFlag: result.data.smsFlag,
+      });
+      setEditSuccessVisible(true);
+    } catch (err) {
+      setLoading(false);
+      message.error(err.msg);
     }
   };
+  // 修改异常
   const handleEditAbnomalOrder = async () => {
     try {
       // eslint-disable-next-line @typescript-eslint/no-unused-expressions
       // carrierForm && (await carrierForm.validateFields());
-      const { data } = await editExceptionData(orderDetail);
-      console.log(orderDetail, data);
-    } catch (errInfo) {
-      console.log('Edit failed:', errInfo);
+      setLoading(true);
+      const result = await editExceptionData(orderDetail);
+      setLoading(false);
+      if (result.code !== 200) {
+        message.error(result.msg);
+        return;
+      }
+      const smsDataList = result.data.smsParams;
+      setMessageParams(smsDataList);
+      const transportOrderNoStr = smsDataList
+        .map((item: { transportOrderNo: any }) => item.transportOrderNo)
+        .toString();
+      const driversStr = smsDataList
+        .map((item: any) => {
+          return item.driverName + `（${item.telephone}）`;
+        })
+        .toString();
+      setDialogObj({
+        msg: '订单修改成功',
+        transportOrderNo: transportOrderNoStr,
+        drivers: driversStr,
+        smsFlag: result.data.smsFlag,
+      });
+      setEditSuccessVisible(true);
+    } catch (err) {
+      setLoading(false);
+      message.error(err.msg);
     }
   };
+  // 取消订单
   const cancelEditOrder = async () => {
     try {
+      setLoading(true);
       // eslint-disable-next-line @typescript-eslint/no-unused-expressions
       // carrierForm && (await carrierForm.validateFields());
-      const { data } = await cancelOrder({ orderNo });
-      console.log(data);
-    } catch (errInfo) {
-      console.log('Edit failed:', errInfo);
+      const result = await cancelOrder({ orderNo });
+      setLoading(false);
+      if (result.code !== 200) {
+        message.error(result.msg);
+        return;
+      }
+      const smsDataList = result.data.smsParams;
+      setMessageParams(smsDataList);
+      const transportOrderNoStr = smsDataList
+        .map((item: { transportOrderNo: any }) => item.transportOrderNo)
+        .toString();
+      const driversStr = smsDataList
+        .map((item: any) => {
+          return item.driverName + `（${item.telephone}）`;
+        })
+        .toString();
+      setDialogObj({
+        msg: '订单取消成功',
+        transportOrderNo: transportOrderNoStr,
+        drivers: driversStr,
+        smsFlag: result.data.smsFlag,
+      });
+      setEditSuccessVisible(true);
+    } catch (err) {
+      setLoading(false);
+      message.error(err.msg);
     }
   };
+  // 调度安排
   const handleOrderSchedule = async () => {
     try {
+      setLoading(true);
       // eslint-disable-next-line @typescript-eslint/no-unused-expressions
       // carrierForm && (await carrierForm.validateFields());
-      const { data } = await orderSchedule({ orderNo });
-      console.log(data);
-    } catch (errInfo) {
-      console.log('Edit failed:', errInfo);
+      const result = await orderSchedule(orderDetail);
+      setLoading(false);
+      if (result.code !== 200) {
+        message.error(result.msg);
+        return;
+      }
+      const smsDataList = result.data.smsParams;
+      setMessageParams(smsDataList);
+      const transportOrderNoStr = smsDataList
+        .map((item: { transportOrderNo: any }) => item.transportOrderNo)
+        .toString();
+      const driversStr = smsDataList
+        .map((item: any) => {
+          return item.driverName + `（${item.telephone}）`;
+        })
+        .toString();
+      setDialogObj({
+        msg: '调度成功',
+        transportOrderNo: transportOrderNoStr,
+        drivers: driversStr,
+        smsFlag: result.data.smsFlag,
+      });
+      setDispatchSuccessVisible(true);
+    } catch (err) {
+      setLoading(false);
+      message.error(err.msg);
     }
+  };
+  // 发送短信
+  const sendMsg = () => {
+    setMessageLoading(true);
+    smsSend({})
+      .then((res) => {
+        setMessageLoading(false);
+        if (res.code == 200) {
+          message.success('短信发送成功');
+        } else {
+          message.error(res.msg);
+        }
+      })
+      .catch((err) => {
+        console.log(err);
+        message.error(err.msg);
+        setMessageLoading(false);
+      });
   };
   const toTransportOrder = () => {
     console.log('查看运输单');
@@ -105,8 +241,10 @@ export default function DispatchPage(props: object) {
     <div className={styles.dispatchWarp}>
       <Loading show={loading} tip="加载中" />
       <Space className={styles.pageHeader}>
-        <ArrowLeftOutlined />
-        <span>返回</span>
+        {/* <ArrowLeftOutlined /> */}
+        <span>
+          订单&调度详情：{orderNo}（{logisticsOrderStatusList[orderStatusObj.orderStatus]}）
+        </span>
       </Space>
 
       {/* 调度信息 */}
@@ -119,23 +257,24 @@ export default function DispatchPage(props: object) {
       {from == 'transportOrder' ? <MileageCost {...orderDetailProps} /> : null}
       {/* 其他信息 */}
       {from == 'transportOrder' ? <OtherMsg {...orderDetailProps} /> : null}
+      {/* 按钮组 */}
       {from == 'orderList' ? (
         <div className={styles.btnGroup}>
-          {['1', '4'].includes(orderStatus) ? (
+          {['1', '4'].includes(orderStatusObj.orderStatus) ? (
             <Button type="primary" className={styles.marginrgt} onClick={handleOrderSchedule}>
               订单调度
             </Button>
           ) : null}
-          {orderStatus == 2 ? (
+          {orderStatusObj.orderStatus == 2 ? (
             <Button
               type="primary"
               className={styles.marginrgt}
-              onClick={dataStatus == 1 ? handleEditOrder : handleEditAbnomalOrder}
+              onClick={orderStatusObj.dataStatus == 1 ? handleEditOrder : handleEditAbnomalOrder}
             >
               修改订单
             </Button>
           ) : null}
-          {['1', '2'].includes(orderStatus) ? (
+          {['1', '2'].includes(orderStatusObj.orderStatus) ? (
             <Button type="primary" onClick={cancelEditOrder}>
               取消订单
             </Button>
@@ -151,45 +290,58 @@ export default function DispatchPage(props: object) {
           </Button>
         </div>
       )}
+      {/* 调度成功弹窗 */}
       <Modal
         visible={dispatchSuccessVisible}
-        title="Title"
+        className={styles.modalStyle}
         closable={false}
         destroyOnClose={true}
         centered={true}
+        cancelText="关闭"
+        okText="查看运输单"
+        cancelButtonProps={{
+          size: 'large',
+          style: {
+            backgroundColor: 'rgb(153,153,153)',
+            color: '#fff',
+            marginRight: 42,
+            minWidth: 100,
+          },
+        }}
+        okButtonProps={{
+          size: 'large',
+          type: 'primary',
+        }}
+        onOk={toTransportOrder}
         onCancel={() => {
           setDispatchSuccessVisible(false);
+          getOrderDetail();
         }}
-        footer={[
-          <Button
-            key="back"
-            onClick={() => {
-              setDispatchSuccessVisible(false);
-            }}
-          >
-            关闭
-          </Button>,
-          <Button key="link" type="primary" onClick={toTransportOrder}>
-            查看运输单
-          </Button>,
-        ]}
       >
-        <div>
-          <CheckCircleFilled />
-          <span>调度成功</span>
+        <div className={styles.tipImg}>
+          <CheckCircleFilled style={{ fontSize: 60, color: 'rgb(58, 184, 76)' }} />
+          <div className={styles.text}>{DialogObj.msg}</div>
         </div>
-        <div>
-          <CheckCircleFilled />
-          <span>已完成调度，运输单号为：</span>
-          <a href="javascript:;">TB_ZY_20220719_000001_YSD_0001</a>
-        </div>
-        <div>
-          <CheckCircleFilled />
-          <span>已成功发送短信通知驾驶员：</span>
-          <a href="javascript:;">吴家园（17389889988）</a>
+        <div className={styles.mainContent}>
+          <div className={styles.lineInfo}>
+            <CheckCircleFilled className={styles.smallIcon} />
+            已完成调度，运输单号为：
+            <a>{DialogObj.transportOrderNo}</a>
+          </div>
+          {DialogObj.smsFlag == 'Y' ? (
+            <div className={styles.lineInfo}>
+              <CheckCircleFilled className={styles.smallIcon} />
+              已成功发送短信通知驾驶员：
+              <a>{DialogObj.drivers}</a>
+            </div>
+          ) : (
+            ''
+          )}
         </div>
       </Modal>
+      {/* 修改订单/取消订单弹窗 */}
       <Modal
+        className={styles.modalStyle}
         visible={editSuccessVisible}
         closable={false}
         destroyOnClose={true}
@@ -199,37 +351,64 @@ export default function DispatchPage(props: object) {
         }}
         footer={[
           <Button
-            key="back"
+            key="close"
+            size="large"
+            style={{
+              backgroundColor: 'rgb(153,153,153)',
+              color: '#fff',
+              marginRight: 42,
+              minWidth: 100,
+            }}
             onClick={() => {
               setEditSuccessVisible(false);
+              getOrderDetail();
             }}
           >
             关闭
           </Button>,
           <Button
             key="send"
-            onClick={() => {
-              setEditSuccessVisible(false);
+            size="large"
+            loading={messageLoading}
+            style={{
+              backgroundColor: 'rgb(58,185,119)',
+              color: '#fff',
+              marginRight: 42,
+              minWidth: 100,
+              display: DialogObj.smsFlag == 'Y' ? 'block' : 'none',
             }}
+            onClick={sendMsg}
           >
             发送并关闭
           </Button>,
-          <Button key="link" type="primary" onClick={toTransportOrder}>
+          <Button
+            key="link"
+            type="primary"
+            size="large"
+            style={{ minWidth: 100 }}
+            onClick={toTransportOrder}
+          >
             查看运输单
           </Button>,
         ]}
       >
         <div className={styles.tipImg}>
-          <CheckCircleFilled style={{ fontSize: 36, color: 'green' }} />
-          <div className={styles.text}>订单修改成功</div>
+          <CheckCircleFilled style={{ fontSize: 60, color: 'rgb(58, 184, 76)' }} />
+          <div className={styles.text}>{DialogObj.msg}</div>
         </div>
-        <div>
-          <CheckCircleFilled />
-          同步修改运输单号：<a href="#">TBZY20220719000001_YSD0001</a>
-        </div>
-        <div>
-          <CheckCircleFilled />
-          是否发送短信通知驾驶员：<a href="#">吴家园（17389889988）</a>
+        <div className={styles.mainContent}>
+          <div className={styles.lineInfo}>
+            <CheckCircleFilled className={styles.smallIcon} />
+            同步修改运输单号：<a>{DialogObj.transportOrderNo}</a>
+          </div>
+          {DialogObj.smsFlag == 'Y' ? (
+            <div className={styles.lineInfo}>
+              <CheckCircleFilled className={styles.smallIcon} />
+              是否发送短信通知驾驶员：<a>{DialogObj.drivers}</a>
+            </div>
+          ) : (
+            ''
+          )}
         </div>
       </Modal>
     </div>
