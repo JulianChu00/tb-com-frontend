@@ -252,7 +252,7 @@ export default function FileManage(props: any) {
         actionRef={ref}
         options={false}
         tableAlertRender={false}
-        rowKey="id"
+        rowKey="Id"
         postData={(item) => {
           setLoading(false);
           return item;
