@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2022-07-20 18:05:36
+ * @LastEditTime: 2022-07-20 18:54:45
  */
 
 
@@ -258,8 +258,8 @@ export default function FileManage(props: any) {
                         pageSize,
                         fileType: Number(fileType) ? fileType : '',
                         fileStatus: Number(fileStatus) ? fileStatus : '',
-                        fileCreateId: fileCreateId === '0' ?  userId : fileCreateId,
-                        deptID:fileCreateId === '0' ? deptId : selectUser?.deptId
+                        // fileCreateId: fileCreateId === '0' ?  userId : fileCreateId,
+                        deptId:fileCreateId === '0' ? deptId : selectUser?.deptId
                     }
                     return getFileList(newParams)
 
