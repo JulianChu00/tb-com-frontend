@@ -8,7 +8,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { Button } from 'antd';
-import { history } from "umi";
+import { history } from 'umi';
 import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
 import { orderTypeList, logisticsOrderStatusList, orderStatusList } from '@/utils/common';
@@ -16,7 +16,7 @@ import { getOrderList } from '@/services/Logistics';
 
 import OrganizationTreeSelect from '@/components/organization/OrganizationTreeSelect';
 import UploadFileModal from '@/components/Upload/UploadFileModal';
-import { randomString } from "@/utils/utils";
+import { randomString } from '@/utils/utils';
 interface EditItem {
   fileName: string;
   orderNo: string;
@@ -31,11 +31,13 @@ interface EditItem {
   orderCreatePerson: string;
 }
 export default function orderListManage() {
-  const toOrderDetail = (id: string) => {
-    history.push({ pathname: '/logistics/dispatch', query: { id } })
-  }
-  useEffect(() => {
-  }, []);
+  const toOrderDetail = ({ orderNo, orderStatus, dataStatus }) => {
+    history.push({
+      pathname: '/logistics/dispatch',
+      query: { orderNo, orderStatus, dataStatus, from: 'orderList' },
+    });
+  };
+  useEffect(() => {}, []);
 
   const columns = [
     {
@@ -56,7 +58,7 @@ export default function orderListManage() {
       ellipsis: true,
       dataIndex: 'orderType',
       valueType: 'select',
-      valueEnum: Object.assign({ 0: '全部' }, orderTypeList),
+      valueEnum: orderTypeList,
       initialValue: '0',
     },
     {
@@ -107,7 +109,7 @@ export default function orderListManage() {
       search: false,
       dataIndex: 'urgentStatus',
       render: (text: string, record: any) => {
-        return <span>{record.urgentStatus == 1 ? '不加急' : '加急'}</span>;
+        return <span>{record.urgentStatus == 1 ? '否' : '是'}</span>;
       },
     },
     {
@@ -124,7 +126,7 @@ export default function orderListManage() {
       width: 100,
       dataIndex: 'dataStatus',
       valueType: 'select',
-      valueEnum: Object.assign({ 0: '全部' }, orderStatusList),
+      valueEnum: orderStatusList,
       initialValue: '0',
     },
     {
@@ -133,7 +135,7 @@ export default function orderListManage() {
       width: 150,
       dataIndex: 'orderStatus',
       valueType: 'select',
-      valueEnum: Object.assign({ 0: '全部' }, logisticsOrderStatusList),
+      valueEnum: logisticsOrderStatusList,
       initialValue: '0',
     },
     {
@@ -147,9 +149,23 @@ export default function orderListManage() {
         return (
           <div>
             {record.dataStatus == 1 ? (
-              <Button type="link" onClick={() => { toOrderDetail(record.id) }}>订单&调度信息</Button>
+              <Button
+                type="link"
+                onClick={() => {
+                  toOrderDetail(record);
+                }}
+              >
+                订单&调度信息
+              </Button>
             ) : (
-              <Button type="link" onClick={() => { toOrderDetail(record.id) }}>修改异常</Button>
+              <Button
+                type="link"
+                onClick={() => {
+                  toOrderDetail(record);
+                }}
+              >
+                修改异常
+              </Button>
             )}
           </div>
         );
@@ -163,6 +179,7 @@ export default function orderListManage() {
   const [uploadModalVisible, setUploadModalVisible] = useState(false); //上传文件弹窗
   const [selectItem, setSelectItem] = useState<any>({});
   const [selectedRowKeys, setSelectedRowKeys] = useState<any[]>([]);
+  const [uploadFile, setUploadFile] = useState(null);
 
   const [editItem, setEditItem] = useState<EditItem>({
     fileName: '',
@@ -179,19 +196,25 @@ export default function orderListManage() {
   }); //编辑数据
 
   // 点击编辑
-  const handleEdit = (Id: string) => { };
+  const handleEdit = (Id: string) => {};
   // 刷新列表
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数据
     setSelectItem({});
     setSelectedRowKeys([]);
   };
+  const onChange = (file: any) => {
+    setUploadFile(file);
+  };
 
   const uploadProps = {
     uploadModalVisible,
     setUploadModalVisible,
+    onChange,
+    accept: '.xls, .xlsx',
+    value: uploadFile,
+    showFooter: true,
   };
-
   return (
     <GridContent>
       {uploadModalVisible ? <UploadFileModal {...uploadProps} /> : ''}
