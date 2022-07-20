@@ -223,6 +223,17 @@ const CarrierMsg: React.FC = (props: any) => {
       key: 'orderNo',
       editable: false,
       align: 'center',
+      render: (text: any, record: { id: React.Key }) => {
+        return (
+          <a
+            onClick={() => {
+              console.log('查看运输单');
+            }}
+          >
+            {text}
+          </a>
+        );
+      },
     },
     {
       title: '备注说明',
