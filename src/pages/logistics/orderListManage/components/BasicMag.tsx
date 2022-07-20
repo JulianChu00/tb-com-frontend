@@ -1,57 +1,154 @@
 /*
  * @fileTile: 调度信息-基础信息
- * @Description: 
+ * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 10:41:31
  * @LastEditTime: 2022-07-14 11:21:38
  */
-import React from 'react'
+import React, { Fragment } from 'react';
+import { getFormatDate } from '@/utils/utils';
 import { Divider, Descriptions, Input, DatePicker, InputNumber, Select } from 'antd';
-import styles from '../dispatchStyle.less'
+import styles from '../dispatchStyle.less';
+import type { Moment } from 'moment';
 const { Option } = Select;
-export default function BasicMag() {
-    return (
-        <>
-            <Divider dashed>订单信息</Divider>
-            <div className={styles.basicMsgWarp}>
-                <Descriptions title="" bordered column={4}>
-                    <Descriptions.Item label="订单编号">
-                        <Input disabled className={styles.inputItem}/>
-                    </Descriptions.Item>
-                    <Descriptions.Item label="装货时间">
-                        <DatePicker showTime className={styles.inputItem}/>
-                    </Descriptions.Item>
-                    <Descriptions.Item label="装货地点">
-                        <Input className={styles.inputItem}/>
-                    </Descriptions.Item>
-                    <Descriptions.Item label="卸货地点">
-                        <Input className={styles.inputItem}/>
-                    </Descriptions.Item>
-                    <Descriptions.Item label="用车数量">
-                        <InputNumber className={styles.inputItem}/>
-                    </Descriptions.Item>
-                    <Descriptions.Item label="运费归属">
-                        <Select defaultValue="lucy" className={styles.inputItem} allowClear>
-                            <Option value="lucy">Lucy</Option>
-                        </Select>
-                    </Descriptions.Item>
-                    <Descriptions.Item label="创建人">
-                        <Input disabled className={styles.inputItem}/>
-
-                    </Descriptions.Item>
-                    <Descriptions.Item label="创建时间">
-                        <DatePicker showTime disabled className={styles.inputItem}/>
-                    </Descriptions.Item>
-                    <Descriptions.Item label="是否加急">
-                        <Select defaultValue="lucy" className={styles.inputItem} allowClear>
-                            <Option value="lucy">Lucy</Option>
-                        </Select>
-                    </Descriptions.Item>
-                    <Descriptions.Item label="备注说明 " span={3}>
-                        <Input className={styles.inputItem}/>
-                    </Descriptions.Item>
-                </Descriptions>
-            </div>
-        </>
-    )
+interface BasicMagProps {
+  detailInfo: object;
+  updateData: (value: any, key: string) => void;
 }
+const BasicMag: React.FC<BasicMagProps> = (props: any) => {
+  const { detailInfo, updateData, editable } = props;
+  const orderInfo = detailInfo.orderInfo || {};
+  const inputOnChange = (value: string | Moment | null, key: string) => {
+    const obj = { ...orderInfo, [key]: value };
+    updateData(obj, 'orderInfo');
+  };
+  return (
+    <Fragment>
+      <Divider dashed>订单信息</Divider>
+      <div className={styles.basicMsgWarp}>
+        <Descriptions title="" bordered column={4}>
+          <Descriptions.Item label="订单编号">
+            <Input
+              disabled
+              value={orderInfo.orderNo}
+              placeholder="请输入"
+              className={styles.inputItem}
+            />
+          </Descriptions.Item>
+          <Descriptions.Item label="装货时间">
+            <DatePicker
+              showTime
+              disabled={!editable}
+              value={getFormatDate(orderInfo.loadingTime)}
+              onChange={(e) => {
+                inputOnChange(e, 'loadingTime');
+              }}
+              className={styles.inputItem}
+            />
+          </Descriptions.Item>
+          <Descriptions.Item label="装货地点">
+            <Input
+              disabled={!editable}
+              value={orderInfo.loadingPlace}
+              placeholder="请输入"
+              onChange={(e) => {
+                inputOnChange(e.target.value, 'loadingPlace');
+              }}
+              className={styles.inputItem}
+            />
+          </Descriptions.Item>
+          <Descriptions.Item label="卸货地点">
+            <Input
+              disabled={!editable}
+              value={orderInfo.unloadingPlace}
+              placeholder="请输入"
+              onChange={(e) => {
+                inputOnChange(e.target.value, 'unloadingPlace');
+              }}
+              className={styles.inputItem}
+            />
+          </Descriptions.Item>
+          <Descriptions.Item label="卸货点联系人">
+            <InputNumber
+              disabled={!editable}
+              value={orderInfo.carNumber}
+              placeholder="请输入"
+              onChange={(e) => {
+                inputOnChange(e, 'carNumber');
+              }}
+              className={styles.inputItem}
+            />
+          </Descriptions.Item>
+          <Descriptions.Item label="卸货点联系方式">
+            <InputNumber
+              disabled={!editable}
+              value={orderInfo.telephone}
+              placeholder="请输入"
+              onChange={(e) => {
+                inputOnChange(e, 'telephone');
+              }}
+              className={styles.inputItem}
+            />
+          </Descriptions.Item>
+          <Descriptions.Item label="运费归属">
+            <Input
+              disabled={!editable}
+              value={orderInfo.freightAttribution}
+              placeholder="请输入"
+              onChange={(e) => {
+                inputOnChange(e.target.value, 'freightAttribution');
+              }}
+              className={styles.inputItem}
+            />
+          </Descriptions.Item>
+          <Descriptions.Item label="创建人">
+            <Input
+              disabled
+              value={orderInfo.createBy}
+              placeholder="请输入"
+              className={styles.inputItem}
+            />
+          </Descriptions.Item>
+          <Descriptions.Item label="创建时间">
+            <DatePicker
+              showTime
+              disabled
+              value={getFormatDate(orderInfo.createTime)}
+              className={styles.inputItem}
+            />
+          </Descriptions.Item>
+          <Descriptions.Item label="是否加急">
+            <Select
+              disabled={!editable}
+              value={orderInfo.urgentStatus}
+              className={styles.inputItem}
+              onChange={(e) => {
+                inputOnChange(e, 'urgentStatus');
+              }}
+              allowClear
+            >
+              <Option value="0">加急</Option>
+              <Option value="1">不加急</Option>
+            </Select>
+          </Descriptions.Item>
+          <Descriptions.Item label="备注说明 " span={3}>
+            <Input
+              disabled={!editable}
+              value={orderInfo.remark}
+              placeholder="请输入"
+              onChange={(e) => {
+                inputOnChange(e.target.value, 'remark');
+              }}
+              className={styles.inputItem}
+            />
+          </Descriptions.Item>
+        </Descriptions>
+      </div>
+    </Fragment>
+  );
+};
+BasicMag.defaultProps = {
+  detailInfo: {},
+};
+
+export default BasicMag;

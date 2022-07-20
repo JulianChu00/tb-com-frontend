@@ -13,18 +13,21 @@ export const IMAGE_PATH = `./images`;
 export const MAX_LENGTH = 100;
 // 订单类型
 export const orderTypeList = {
-    1: ' 饲料运输订单',
+    0: '全部',
+    1: '饲料运输订单',
     2: '生猪运输订单',
     3: '肥猪送宰订单',
     4: '食品冷链订单'
 }
 // 数据状态
 export const orderStatusList = {
+    0: '全部',
     1: '正常',
     2: '异常',
 }
 // 物流订单状态
 export const logisticsOrderStatusList = {
+    0: '全部',
     1: '调度待处理',
     2: '进行中',
     3: '已完成',
