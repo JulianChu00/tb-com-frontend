@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-05-09 09:16:37
- * @LastEditTime: 2022-07-20 17:42:38
+ * @LastEditTime: 2022-07-20 18:45:52
  */
 
 import { Menu, Button, Avatar, Select } from 'antd';
@@ -16,6 +16,7 @@ import { useModel } from 'umi';
 import { IMAGE_PATH } from '@/utils/common'
 import { getUserDetail } from '@/utils/session'
 // import { logoutFn } from '../../utils/session';
+import {removeLocal} from '@/utils/utils'
 import HeaderDropdown from '@/components/HeaderDropdown';
 import styles from './index.less';
 import { history } from 'umi';
@@ -41,6 +42,8 @@ const GlobalHeaderRight: React.FC = (props) => {
   const onMenuClick = (event: MenuInfo) => {
     const { key } = event;
     if (key === 'logout') {
+      removeLocal()
+      history.push('/login')
       // logoutFn('退出登录')
       return
     }

@@ -2,7 +2,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-14 14:24:58
- * @LastEditTime: 2022-07-19 16:52:22
+ * @LastEditTime: 2022-07-20 18:08:39
  */
 import React, { useState } from 'react'
 import { Form, Input, Button, message } from 'antd';
@@ -62,10 +62,10 @@ const Login = (props: any) => {
         onFinish={onFinish}
         onFinishFailed={onFinishFailed}
         autoComplete="off"
-        initialValues={{
-          'username': 'admin',
-          'password': 'admin123'
-        }}
+        // initialValues={{
+        //   'username': 'admin',
+        //   'password': 'admin123'
+        // }}
       >
         <Form.Item
           label="账号"
