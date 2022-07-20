@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2022-07-20 18:54:45
+ * @LastEditTime: 2022-07-20 21:05:18
  */
 
 
@@ -81,7 +81,7 @@ export default function FileManage(props: any) {
         },
         {
             title: '文件路径',
-            width: 100,
+            width: 200,
             search: false,
             ellipsis: true,
             dataIndex: 'filePath',
@@ -118,7 +118,7 @@ export default function FileManage(props: any) {
             title: '工号',
             search: false,
             ellipsis: true,
-            width: 200,
+            width: 100,
             dataIndex: 'employeeNo',
 
         },
@@ -138,7 +138,7 @@ export default function FileManage(props: any) {
             valueEnum: orderStatusList,
             initialValue: '0',
             renderText: (text: number, record: any) => {
-                return <Tag color={text === 0 ? '#f50' : '#87d068'}>{record.fileStatusTxt}</Tag >
+                return <Tag color={text === 2 ? '#f50' : '#87d068'}>{record.fileStatusTxt}</Tag >
             }
         },
         {
@@ -202,7 +202,7 @@ export default function FileManage(props: any) {
             dataStatus: fileStatus,
             filename: fileName
         }
-        exportData('/logistics/fileUpload/exportFileByParams', params, setExportLoading, `${fileName}.xls`)
+        exportData('/logistics/fileUpload/exportFileByParams', params, setExportLoading, `${fileName}`)
 
     }
     // 查看单个文件
@@ -257,7 +257,7 @@ export default function FileManage(props: any) {
                         pageNum: current,
                         pageSize,
                         fileType: Number(fileType) ? fileType : '',
-                        fileStatus: Number(fileStatus) ? fileStatus : '',
+                        fileStatus: fileStatus==='0' ? '':fileStatus ,
                         // fileCreateId: fileCreateId === '0' ?  userId : fileCreateId,
                         deptId:fileCreateId === '0' ? deptId : selectUser?.deptId
                     }
