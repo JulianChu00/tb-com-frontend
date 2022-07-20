@@ -47,7 +47,7 @@ export default function DispatchTableDetail(props: any) {
         return (
           <Checkbox
             disabled={!editable}
-            defaultChecked={text === '1' ? true : false}
+            defaultChecked={text == '1' ? true : false}
             onChange={(e) => {
               console.log(e);
 
@@ -66,7 +66,7 @@ export default function DispatchTableDetail(props: any) {
         return (
           <Checkbox
             disabled={!editable}
-            defaultChecked={text === '1' ? true : false}
+            defaultChecked={text == '1' ? true : false}
             onChange={(e) => {
               checkboxOnChange(e.target.checked, record.id, 'addressRequired');
             }}
@@ -83,7 +83,7 @@ export default function DispatchTableDetail(props: any) {
         return (
           <Checkbox
             disabled={!editable}
-            defaultChecked={text === '1' ? true : false}
+            defaultChecked={text == '1' ? true : false}
             onChange={(e) => {
               checkboxOnChange(e.target.checked, record.id, 'mileageRequired');
             }}
@@ -100,7 +100,7 @@ export default function DispatchTableDetail(props: any) {
         return (
           <Checkbox
             disabled={!editable}
-            defaultChecked={text === '1' ? true : false}
+            defaultChecked={text == '1' ? true : false}
             onChange={(e) => {
               checkboxOnChange(e.target.checked, record.id, 'orderGoodsRequired');
             }}
@@ -117,7 +117,7 @@ export default function DispatchTableDetail(props: any) {
         return (
           <Checkbox
             disabled={!editable}
-            defaultChecked={text === '1' ? true : false}
+            defaultChecked={text == '1' ? true : false}
             onChange={(e) => {
               checkboxOnChange(e.target.checked, record.id, 'attachmentRequired');
             }}
