@@ -74,6 +74,10 @@ export const orderSchedule = async (data: any) => {
 export const cancelOrder = async (data: any) => {
     return await apiPost(`/logistics/order/cancelOrder`, data);
 };
+// 发送短信
+export const smsSend = async (data: any) => {
+    return await apiPost(`/logistics/order/smsSend`, data);
+};
 // 运输单列表
 export const getTransportOrderList = async (data: any) => {
     return await apiGet(`/logistics/transportOrder/list`, data);

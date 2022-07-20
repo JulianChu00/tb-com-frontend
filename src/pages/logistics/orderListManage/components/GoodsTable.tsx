@@ -93,7 +93,14 @@ const EditableCell: React.FC<EditableCellProps> = ({
           },
         ]}
       >
-        <Input ref={inputRef} style={{}} placeholder="请输入" onPressEnter={save} onBlur={save} />
+        <Input
+          ref={inputRef}
+          style={{}}
+          placeholder="请输入"
+          maxLength={dataIndex != 'remark' ? 50 : 1000}
+          onPressEnter={save}
+          onBlur={save}
+        />
       </Form.Item>
     ) : (
       <div
@@ -135,8 +142,21 @@ interface DataType {
 }
 
 type ColumnTypes = Exclude<EditableTableProps['columns'], undefined>;
-
-const GoodsTable: React.FC = (props: any) => {
+interface DetailInfo {
+  orderGoods: any[];
+  orderInfo: object;
+  orderNode?: any[];
+  transportOrderNode?: any[];
+  orderVehicle?: any[];
+  transportOrderVehicle?: any[];
+}
+interface GoodsTableProps {
+  detailInfo: DetailInfo;
+  editable: boolean;
+  from: string;
+  updateData: (arrayData: any[], key: string) => void;
+}
+const GoodsTable: React.FC<GoodsTableProps> = (props) => {
   const { detailInfo, updateData, editable, from } = props;
   // const orderGoods = detailInfo.orderGoods || [];
   // const [dataSource, setDataSource] = useState<DataType[]>(orderGoods);

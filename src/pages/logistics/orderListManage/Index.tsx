@@ -16,7 +16,7 @@ import { getOrderList } from '@/services/Logistics';
 
 import OrganizationTreeSelect from '@/components/organization/OrganizationTreeSelect';
 import UploadFileModal from '@/components/Upload/UploadFileModal';
-import { randomString ,downloadFile,exportData} from '@/utils/utils';
+import { randomString, downloadFile, exportData } from '@/utils/utils';
 
 interface EditItem {
   fileName: string;
@@ -39,7 +39,7 @@ export default function orderListManage() {
     });
   };
   useEffect(() => {}, []);
-  const [queryParams,setQueryParams]=useState({})//查询参数
+  const [queryParams, setQueryParams] = useState({}); //查询参数
 
   const columns = [
     {
@@ -210,11 +210,15 @@ export default function orderListManage() {
     setUploadFile(file);
   };
 
-  const downLoadData=()=>{
-
-    setExportLoading(true)
-    exportData('/logistics/order/exportList',{...queryParams},setExportLoading,'订单数据.xlsx')
-  }
+  const downLoadData = () => {
+    setExportLoading(true);
+    exportData(
+      '/logistics/order/exportList',
+      { ...queryParams },
+      setExportLoading,
+      '订单数据.xlsx',
+    );
+  };
   const uploadProps = {
     uploadModalVisible,
     setUploadModalVisible,
@@ -222,7 +226,7 @@ export default function orderListManage() {
     accept: '.xls, .xlsx',
     value: uploadFile,
     showFooter: true,
-    isOrder:true  //
+    isOrder: true, //
   };
   return (
     <GridContent>
@@ -233,7 +237,7 @@ export default function orderListManage() {
         actionRef={ref}
         options={false}
         tableAlertRender={false}
-        rowKey="orderNo"
+        rowKey="id"
         postData={(item) => {
           setLoading(false);
           return item;
@@ -250,10 +254,18 @@ export default function orderListManage() {
           >
             导入
           </Button>,
-          <Button key={randomString()} type="primary" onClick={()=>{downLoadData()}}>
+          <Button
+            key={randomString()}
+            type="primary"
+            onClick={() => {
+              downLoadData();
+            }}
+          >
             导出
           </Button>,
-          <Button key={randomString()} onClick={downloadFile}>下载模板文件</Button>,
+          <Button key={randomString()} onClick={downloadFile}>
+            下载模板文件
+          </Button>,
         ]}
         request={(params, sorter) => {
           setLoading(true);
@@ -270,7 +282,7 @@ export default function orderListManage() {
           params.pageNum = params.current ? params.current : 0;
           delete params.current;
           delete params.date;
-          setQueryParams(params)
+          setQueryParams(params);
 
           return getOrderList(params);
         }}
