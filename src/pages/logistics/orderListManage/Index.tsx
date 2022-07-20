@@ -17,6 +17,7 @@ import { getOrderList } from '@/services/Logistics';
 import OrganizationTreeSelect from '@/components/organization/OrganizationTreeSelect';
 import UploadFileModal from '@/components/Upload/UploadFileModal';
 import { randomString, downloadFile, exportData } from '@/utils/utils';
+import AbnormalDataModal from './components/AbnormalDataModal';
 
 interface EditItem {
   fileName: string;
@@ -40,6 +41,9 @@ export default function orderListManage() {
   };
   useEffect(() => {}, []);
   const [queryParams, setQueryParams] = useState({}); //查询参数
+  const [exportLoading, setExportLoading] = useState(false); //导出loading
+  const [abnormalModalVisible, setAbnormalModalVisible] = useState(false); //异常数据弹窗
+  const [selectItem, setSelectItem] = useState({}); //查看单个数据
 
   const columns = [
     {
@@ -142,6 +146,15 @@ export default function orderListManage() {
       valueType: 'select',
       valueEnum: orderStatusList,
       initialValue: '0',
+      renderText: (text: string, record: any) => {
+        return text == '2' ? (
+          <a style={{ color: 'rgb(236,27,19)', textDecoration: 'underline' }}>
+            {orderStatusList[text]}
+          </a>
+        ) : (
+          <span>{orderStatusList[text]}</span>
+        );
+      },
     },
     {
       title: '订单状态',
@@ -190,9 +203,9 @@ export default function orderListManage() {
   const ref = useRef<ActionType>();
   // 表格loading
   const [useLoading, setLoading] = useState(false);
-  const [exportLoading, setExportLoading] = useState(false);
+  // const [exportLoading, setExportLoading] = useState(false);
   const [uploadModalVisible, setUploadModalVisible] = useState(false); //上传文件弹窗
-  const [selectItem, setSelectItem] = useState<any>({});
+  // const [selectItem, setSelectItem] = useState<any>({});
   const [selectedRowKeys, setSelectedRowKeys] = useState<any[]>([]);
   const [uploadFile, setUploadFile] = useState(null);
 
@@ -240,8 +253,33 @@ export default function orderListManage() {
     showFooter: true,
     isOrder: true, //
   };
+  // 导出/下载
+  // const handleExport = (record: any) => {
+  //   setExportLoading(true);
+  //   const { id, fileStatus, fileName } = record;
+  //   const params = {
+  //     fileUploadId: id,
+  //     dataStatus: fileStatus,
+  //     filename: fileName,
+  //   };
+  //   exportData(
+  //     '/logistics/fileUpload/exportFileByParams',
+  //     params,
+  //     setExportLoading,
+  //     `${fileName}.xls`,
+  //   );
+  // };
+
+  // 新增/编辑弹窗参数
+  // const abnormalModalProps = {
+  //   abnormalModalVisible,
+  //   selectItem,
+  //   handleExport,
+  //   setAbnormalModalVisible,
+  // };
   return (
     <GridContent>
+      {/* {abnormalModalVisible ? <AbnormalDataModal {...abnormalModalProps} /> : ''} */}
       {uploadModalVisible ? <UploadFileModal {...uploadProps} /> : ''}
       <ProTable
         columns={columns}

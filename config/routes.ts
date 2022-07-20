@@ -9,7 +9,7 @@ export default [
   {
     path: '/authorizedPage',
     name: '无权限',
-    component:'./AuthorizedPage',
+    component: './AuthorizedPage',
     hideInMenu: true,
   },
 
@@ -18,23 +18,23 @@ export default [
     layout: false,
     component: './login',
   },
-  {
-    path: '/basic',
-    name: '基础信息管理',
-    icon: 'AuditOutlined',
-    routes: [
-      {
-        path: '/basic',
-        redirect: '/basic/carrier',
-      },
-      {
-        path: '/basic/carrier',
-        name: '承运商管理',
-        component: './basicManage/carrierManage/Index',
-      },
-   
-    ],
-  },
+  // {
+  //   path: '/basic',
+  //   name: '基础信息管理',
+  //   icon: 'AuditOutlined',
+  //   routes: [
+  //     {
+  //       path: '/basic',
+  //       redirect: '/basic/carrier',
+  //     },
+  //     {
+  //       path: '/basic/carrier',
+  //       name: '承运商管理',
+  //       component: './basicManage/carrierManage/Index',
+  //     },
+
+  //   ],
+  // },
   {
     path: '/logistics',
     name: '物流模块',
@@ -81,37 +81,37 @@ export default [
   //       name: '订单统计',
   //       component: './statistics/orderList/Index',
   //     },
-   
+
   //   ],
   // },
-  {
-    path: '/systemManage',
-    name: '系统管理',
-    icon: 'SettingOutlined',
-    routes: [
-      {
-        path: '/systemManage',
-        redirect: '/systemManage/user',
-      },
-      {
-        path: '/systemManage/user',
-        name: '用户管理',
-        component: './system/userManage/Index',
-      },
-      {
-        path: '/systemManage/role',
-        name: '角色管理',
-        component: './system/roleManage/Index',
-      },
-      {
-        path: '/systemManage/menu',
-        name: '菜单管理',
-        component: './system/menuManage/Index',
-      },
-   
-    ],
-  },
- 
+  // {
+  //   path: '/systemManage',
+  //   name: '系统管理',
+  //   icon: 'SettingOutlined',
+  //   routes: [
+  //     {
+  //       path: '/systemManage',
+  //       redirect: '/systemManage/user',
+  //     },
+  //     {
+  //       path: '/systemManage/user',
+  //       name: '用户管理',
+  //       component: './system/userManage/Index',
+  //     },
+  //     {
+  //       path: '/systemManage/role',
+  //       name: '角色管理',
+  //       component: './system/roleManage/Index',
+  //     },
+  //     {
+  //       path: '/systemManage/menu',
+  //       name: '菜单管理',
+  //       component: './system/menuManage/Index',
+  //     },
+
+  //   ],
+  // },
+
   {
     path: '/',
     redirect: '/basic/carrier',
@@ -119,5 +119,5 @@ export default [
   {
     component: './404',
   },
-  
+
 ];
