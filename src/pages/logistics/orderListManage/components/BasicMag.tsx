@@ -134,8 +134,8 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
               }}
               allowClear
             >
-              <Option value="0">加急</Option>
-              <Option value="1">不加急</Option>
+              <Option value="2">是</Option>
+              <Option value="1">否</Option>
             </Select>
           </Descriptions.Item>
           <Descriptions.Item label="备注说明 " span={3}>

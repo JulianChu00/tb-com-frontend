@@ -86,7 +86,6 @@ export default function DispatchPage(props: object) {
       // eslint-disable-next-line @typescript-eslint/no-unused-expressions
       // carrierForm && (await carrierForm.validateFields());
       const result: any = await editOrder(orderDetail);
-      console.log(orderDetail, data);
       setLoading(false);
       if (result.code !== 200) {
         message.error(result.msg);
@@ -243,7 +242,11 @@ export default function DispatchPage(props: object) {
       <Space className={styles.pageHeader}>
         {/* <ArrowLeftOutlined /> */}
         <span>
-          订单&调度详情：{orderNo}（{logisticsOrderStatusList[orderStatusObj.orderStatus]}）
+          订单&调度详情：{orderNo}（
+          <span style={{ color: '#1890ff' }}>
+            {logisticsOrderStatusList[orderStatusObj.orderStatus]}
+          </span>
+          ）
         </span>
       </Space>
 
@@ -325,14 +328,16 @@ export default function DispatchPage(props: object) {
         <div className={styles.mainContent}>
           <div className={styles.lineInfo}>
             <CheckCircleFilled className={styles.smallIcon} />
-            已完成调度，运输单号为：
-            <a>{DialogObj.transportOrderNo}</a>
+            <span>
+              已完成调度，运输单号为：<a>{DialogObj.transportOrderNo}</a>
+            </span>
           </div>
           {DialogObj.smsFlag == 'Y' ? (
             <div className={styles.lineInfo}>
               <CheckCircleFilled className={styles.smallIcon} />
-              已成功发送短信通知驾驶员：
-              <a>{DialogObj.drivers}</a>
+              <span>
+                已成功发送短信通知驾驶员：<a>{DialogObj.drivers}</a>
+              </span>
             </div>
           ) : (
             ''
@@ -399,12 +404,16 @@ export default function DispatchPage(props: object) {
         <div className={styles.mainContent}>
           <div className={styles.lineInfo}>
             <CheckCircleFilled className={styles.smallIcon} />
-            同步修改运输单号：<a>{DialogObj.transportOrderNo}</a>
+            <span>
+              同步修改运输单号：<a>{DialogObj.transportOrderNo}</a>
+            </span>
           </div>
           {DialogObj.smsFlag == 'Y' ? (
             <div className={styles.lineInfo}>
               <CheckCircleFilled className={styles.smallIcon} />
-              是否发送短信通知驾驶员：<a>{DialogObj.drivers}</a>
+              <span>
+                是否发送短信通知驾驶员：<a>{DialogObj.drivers}</a>
+              </span>
             </div>
           ) : (
             ''

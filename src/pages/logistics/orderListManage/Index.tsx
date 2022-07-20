@@ -32,10 +32,10 @@ interface EditItem {
   orderCreatePerson: string;
 }
 export default function orderListManage() {
-  const toOrderDetail = ({ orderNo, orderStatus, dataStatus }) => {
+  const toOrderDetail = ({ orderNo }) => {
     history.push({
       pathname: '/logistics/dispatch',
-      query: { orderNo, orderStatus, dataStatus, from: 'orderList' },
+      query: { orderNo, from: 'orderList' },
     });
   };
   useEffect(() => {}, []);
@@ -55,7 +55,7 @@ export default function orderListManage() {
       dataIndex: 'orderNo',
     },
     {
-      title: '订单类型',
+      title: '业务类型',
       width: 150,
       ellipsis: true,
       dataIndex: 'orderType',
@@ -64,38 +64,25 @@ export default function orderListManage() {
       initialValue: '0',
     },
     {
-      title: '订单发起部门',
+      title: '装货点地址',
       width: 150,
       ellipsis: true,
-      dataIndex: 'deptName',
-      formItemProps: { label: '组织&部门' },
-      renderFormItem: () => {
-        return (
-          <OrganizationTreeSelect
-            showSearch={true}
-            onChange={(val: []) => {
-              console.log(val, '选择的组织');
-            }}
-          />
-        );
-      },
+      search: false,
+      dataIndex: 'loadingPlace',
     },
     {
-      title: '下单时间',
-      ellipsis: true,
+      title: '装货时间',
       width: 150,
-      dataIndex: 'date',
-      valueType: 'dateRange',
-      formItemProps: { label: '时间' },
-      render: (text: string, record: any) => {
-        return <span>{record.orderDate}</span>;
-      },
+      ellipsis: true,
+      search: false,
+      dataIndex: 'loadingTime',
     },
     {
-      title: '下单人',
+      title: '装货点联系人',
+      width: 150,
       ellipsis: true,
-      width: 100,
-      dataIndex: 'orderCreatePerson',
+      search: false,
+      dataIndex: 'loadingPointContact',
     },
     {
       title: '联系方式',
@@ -115,11 +102,36 @@ export default function orderListManage() {
       },
     },
     {
+      title: '订单发起部门',
+      width: 150,
+      ellipsis: true,
+      hideInTable: true,
+      dataIndex: 'deptName',
+      formItemProps: { label: '组织&部门' },
+      renderFormItem: () => {
+        return (
+          <OrganizationTreeSelect
+            showSearch={true}
+            onChange={(val: []) => {
+              console.log(val, '选择的组织');
+            }}
+          />
+        );
+      },
+    },
+    {
+      title: '创建人',
+      ellipsis: true,
+      width: 100,
+      dataIndex: 'orderCreatePerson',
+    },
+
+    {
       title: '创建时间',
-      search: false,
+      search: true,
       ellipsis: true,
       width: 150,
-      dataIndex: 'createTime',
+      dataIndex: 'orderDate',
     },
 
     {
