@@ -3,14 +3,14 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-19 08:28:32
- * @LastEditTime: 2022-07-14 16:09:42
+ * @LastEditTime: 2022-07-20 14:39:46
  */
 import axios from 'axios';
 import { message } from 'antd';
 import { history } from 'umi';
-import { removeLocal} from '@/utils/session';
+import { removeLocal } from '@/utils/session';
 
-const createAxiosFn = (token: string | null, ) => {
+const createAxiosFn = (token: string | null,) => {
 
   let headerParams = {
     Authorization: `${token}`,
@@ -18,7 +18,7 @@ const createAxiosFn = (token: string | null, ) => {
 
   let service = axios.create({
     // 打包上线时 注释掉
-    timeout: 15*1000,
+    timeout: 15 * 1000,
     headers: {
       ...headerParams,
     },
@@ -46,6 +46,13 @@ const createAxiosFn = (token: string | null, ) => {
           case 401:
             // 返回 401 清除token信息并跳转到登录页面
             message.error('登录过期');
+            history.push('/login');
+
+            removeLocal();
+            return;
+          case 403:
+            // 返回 401 清除token信息并跳转到登录页面
+            message.error('没有权限');
             history.push('/login');
 
             removeLocal();

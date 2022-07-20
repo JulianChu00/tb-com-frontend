@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-14 15:46:27
- * @LastEditTime: 2022-07-14 16:10:40
+ * @LastEditTime: 2022-07-20 17:36:13
  */
 
 import {apiPost ,apiGet} from '@/utils/axiosFn';
@@ -85,5 +85,9 @@ export const UsersAdd = async (data: any) => {
 // 修改更新-用户信息
 export const UsersUpdate = async (data: any) => {
   return await apiPost(`/system/user/updateUser`, data);
+};
+// 文件管理-创建人列表
+export const selectAllUserUndownDept = async (data: any) => {
+  return await apiGet(`/system/user/selectAllUserUndownDept`, data);
 };
 
