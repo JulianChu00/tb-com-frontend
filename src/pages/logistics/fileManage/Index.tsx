@@ -3,26 +3,62 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
-<<<<<<< HEAD
- * @LastEditTime: 2022-07-20 11:08:55
-=======
- * @LastEditTime: 2022-07-18 10:12:25
->>>>>>> b160a4814a4b846f9668d409da1bfef8b9747954
+ * @LastEditTime: 2022-07-20 18:05:36
  */
 
 
-import React, { useState, useRef ,useEffect} from 'react';
-import { Button, message } from 'antd';
+import React, { useState, useRef, useEffect } from 'react';
+import { Button, message, Tag } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
 import { fileTypeList, orderStatusList } from '@/utils/common'
-import { getFormatDate, exportData } from '@/utils/utils'
+import { getFormatDate, exportData, downloadUrl } from '@/utils/utils'
 import { getFileList } from '@/services/Logistics'
-import { systemUserList } from '@/services/System'
+import { Users ,selectAllUserUndownDept} from '@/services/System';
+import { useModel } from 'umi';
+
 import AbnormalDataModal from './components/AbnormalDataModal'
 import { LoadingG } from '@/components/Loading'
-
+interface UserListType {
+    userId: string,
+    userName: string
+}
 export default function FileManage(props: any) {
+    const { initialState } = useModel('@@initialState');
+    const { currentUser = { userName: '系统管理员' } } = initialState
+
+    const ref = useRef<ActionType>();
+    // 表格loading
+    const [loading, setLoading] = useState(false);
+    const [exportLoading, setExportLoading] = useState(false);//导出loading
+    const [abnormalModalVisible, setAbnormalModalVisible] = useState(false); //异常数据弹窗
+    const [selectedRowKeys, setSelectedRowKeys] = useState<any[]>([]);
+    const [selectItem, setSelectItem] = useState({});//查看单个数据
+    const [userList, setUserList] = useState({});//查看用户列表
+
+    useEffect(() => {
+        queryUserList()
+    }, [])
+    // 查询用户信息
+    const queryUserList = () => {
+        selectAllUserUndownDept({}).then((res: any) => {
+            if (res.code===200) {
+                const defaultUser = {
+                    '0': '全部'
+                }
+                let newUser = {};
+                res.sysUserList.map((item: any) => {
+                    newUser[item.userId] = {
+                        ...item,
+                       text: item.userName,
+                    }
+                })
+                setUserList({ ...defaultUser, ...newUser })
+            } else {
+                setUserList([])
+            }
+        })
+    }
     const columns = [
         {
             title: '文件名称',
@@ -34,10 +70,11 @@ export default function FileManage(props: any) {
             title: '文件类型',
             width: 200,
             ellipsis: true,
-            dataIndex: 'fileTypeTxt',
+            dataIndex: 'fileType',
             valueType: 'select',
             valueEnum: fileTypeList,
             initialValue: '0',
+
             renderText: (text: string, record: any) => {
                 return <span>{record.fileTypeTxt}</span>
             }
@@ -65,9 +102,17 @@ export default function FileManage(props: any) {
             ellipsis: true,
             width: 150,
             dataIndex: 'fileCreateName',
-            // valueType: 'select',
-            // valueEnum: fileTypeList,
-            // initialValue: '0',
+            search:false
+        },
+        {
+            title: '创建人',
+            ellipsis: true,
+            width: 150,
+            dataIndex: 'fileCreateId',
+            valueType: 'select',
+            valueEnum: userList,
+            initialValue: '0',
+            hideInTable:true
         },
         {
             title: '工号',
@@ -88,12 +133,12 @@ export default function FileManage(props: any) {
             title: '状态',
             ellipsis: true,
             width: 100,
-            dataIndex: 'fileStatusTxt',
+            dataIndex: 'fileStatus',
             valueType: 'radio',
             valueEnum: orderStatusList,
             initialValue: '0',
-            renderText: (text: string, record: any) => {
-                return <span>{record.fileStatusTxt}</span>
+            renderText: (text: number, record: any) => {
+                return <Tag color={text === 0 ? '#f50' : '#87d068'}>{record.fileStatusTxt}</Tag >
             }
         },
         {
@@ -121,13 +166,14 @@ export default function FileManage(props: any) {
             fixed: 'right',
             search: false,
             render: (text: string, record: any) => {
-                const { fileStatus } = record;
+                const { fileStatus, filePath } = record;
                 return (
                     <div>
                         <Button
                             type="link"
+                            onClick={() => { downloadUrl(filePath, '') }}
                         >
-                            查看文件
+                            源文件
                         </Button>
                         {
                             fileStatus === 1 ? <Button type="link" onClick={() => { handleExport(record) }}>
@@ -145,24 +191,8 @@ export default function FileManage(props: any) {
         },
     ];
 
-    const ref = useRef<ActionType>();
-    // 表格loading
-    const [loading, setLoading] = useState(false);
-    const [exportLoading, setExportLoading] = useState(false);//导出loading
-    const [abnormalModalVisible, setAbnormalModalVisible] = useState(false); //异常数据弹窗
-    const [selectedRowKeys, setSelectedRowKeys] = useState<any[]>([]);
-    const [selectItem, setSelectItem] = useState({});//查看单个数据
-    const [userList, setUserList] = useState([]);//查看用户列表
 
-    useEffect(()=>{
-        // queryUserList()
-    },[])
-    // 查询用户信息
-    const queryUserList=()=>{
-        systemUserList({pageNum:1,pageSize:999999}).then((res:any)=>{
-            console.log(res,'res')
-        })
-    }
+
     // 导出/下载
     const handleExport = (record: any) => {
         setExportLoading(true)
@@ -220,13 +250,16 @@ export default function FileManage(props: any) {
                 }}
                 request={(params, sorter) => {
                     setLoading(true);
-                    const { current, pageSize, fileType, fileCreateName, fileStatus, } = params;
+                    const {deptId,userId}=currentUser
+                    const { current, pageSize, fileType, fileCreateId, fileStatus, } = params;
+                    const selectUser=userList[fileCreateId]
                     const newParams = {
                         pageNum: current,
                         pageSize,
                         fileType: Number(fileType) ? fileType : '',
                         fileStatus: Number(fileStatus) ? fileStatus : '',
-                        fileCreateName
+                        fileCreateId: fileCreateId === '0' ?  userId : fileCreateId,
+                        deptID:fileCreateId === '0' ? deptId : selectUser?.deptId
                     }
                     return getFileList(newParams)
 
