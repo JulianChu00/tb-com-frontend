@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-19 08:32:28
- * @LastEditTime: 2022-07-13 13:46:49
+ * @LastEditTime: 2022-07-19 16:53:51
  */
 
 import { useEffect, useState, useRef } from "react";
@@ -292,7 +292,7 @@ export function exportData(url, params, callback, name) {
     if (response.data) {
       let blob = new Blob([response.data], { type: 'application/vnd.ms-excel,charset=utf-8' })
       let url = window.URL.createObjectURL(blob);
-      downloadUrl(url, `${name}.xls`)
+      downloadUrl(url, `${name}`)
       callback(false)
       message.success('导出成功')
     } else {

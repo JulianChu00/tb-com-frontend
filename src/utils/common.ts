@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2022-07-18 19:15:44
+ * @LastEditTime: 2022-07-19 11:33:21
  */
 
 // 静态图片位置
@@ -30,4 +30,10 @@ export const logisticsOrderStatusList = {
     3: '已完成',
     4: '已取消',
     5: '已失效'
+}
+// 文件类型
+export const fileTypeList = {
+    0:'全部',
+    1: '转运订单文件',
+    2: '冷链订单文件'
 }
