@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-14 08:16:09
- * @LastEditTime: 2022-07-18 10:14:36
+ * @LastEditTime: 2022-07-20 11:09:06
  */
 import React, { useEffect, useState } from 'react'
 import { Table, Button } from 'antd'
@@ -49,11 +49,11 @@ const columns = [
 ];
 import { getAbnormalRecordList } from '@/services/Logistics'
 export default function AbnormalDataTable(props:any) {
-    const {data}=props;
+    const {data,handleExport}=props;
     const [loading,setLoading]=useState(false)
 
     const handleDownLoad=()=>{
-
+        handleExport(data)
     }
     return (
         <>

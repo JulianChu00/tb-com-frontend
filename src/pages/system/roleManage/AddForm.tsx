@@ -9,9 +9,8 @@
 import React, { useState, useEffect } from 'react';
 import { Radio, Select, DatePicker, Modal, Form, Row, Col, Input, message, Button } from 'antd';
 import styles from '@/pages/commonStyle.less';
-import OrganizationTreeSelect from '@/components/organization/OrganizationTreeSelect'
+import { addRoleApi, updateRoleApi } from '@/services/System';
 
-const { RangePicker } = DatePicker;
 const { TextArea } = Input;
 const { Option } = Select;
 interface addFromProps {
@@ -25,8 +24,7 @@ interface addFromProps {
 const AddForm: React.FC<addFromProps> = (props) => {
   const { refreshData, addFormVisible, setAddFormVisible, editItem, setEditItem } = props;
   const [form] = Form.useForm();
-  const [loading, setLoading] = useState(false) //点击父/母系品种
-
+  const [loading, setLoading] = useState(false) 
 
   const handleCancel = () => {
     setAddFormVisible(false);
@@ -37,48 +35,41 @@ const AddForm: React.FC<addFromProps> = (props) => {
   const onFinish = (values: any) => {
     setLoading(true)
     const {
-      CustomerCode,
-      CustomerName,
-      Relation,
-      Email,
-      OfficePhone,
-      Note,
-      Address,
-      ContactPerson,
-      ContactPhone,
+      roleSort,
+      roleId,
+      createTime,
+      roleName,
+      status,
+      remark,
     } = values;
-    const { Id } = editItem;
+    const { id } = editItem;
     let params = {
-      CustomerCode,
-      CustomerName,
-      Relation,
-      Email,
-      OfficePhone,
-      Note,
-      Address,
-      ContactPerson,
-      ContactPhone,
-
+      roleSort,
+      roleId,
+      createTime,
+      roleName,
+      status,
+      remark,
     };
-    if (Id) {
-      // customerUpdate({ ...params, Id: Id }).then((res) => {
-      //     message.success('编辑成功！');
-      //     refreshData();
-      //     handleCancel();
-      // });
+    if (id) {
+      updateRoleApi({ ...params, roleId: roleId }).then((res) => {
+          message.success('编辑成功！');
+          refreshData();
+          handleCancel();
+      });
     } else {
-      // customerAdd(params).then((res) => {
-      //     message.success('新增成功！');
-      //     refreshData();
-      //     handleCancel();
-      // });
+      addRoleApi(params).then((res) => {
+          message.success('新增成功！');
+          refreshData();
+          handleCancel();
+      });
     }
   };
 
   return (
     <Modal
       width={800}
-      title={editItem && editItem.Id ? '编辑角色' : '新增角色'}
+      title={editItem.roleId ? '编辑角色' : '新增角色'}
       footer={null}
       destroyOnClose={true}
       visible={addFormVisible}
@@ -102,8 +93,8 @@ const AddForm: React.FC<addFromProps> = (props) => {
         <Row>
           <Col span={12}>
             <Form.Item
-              label="角色名称"
-              name="CustomerCode"
+              label="账号"
+              name="roleId"
               rules={[
                 {
                   required: true,
@@ -115,8 +106,8 @@ const AddForm: React.FC<addFromProps> = (props) => {
           </Col>
           <Col span={12}>
             <Form.Item
-              label="角色编码"
-              name="CustomerName"
+              label="姓名"
+              name="roleName"
 
             >
                <Input />
@@ -126,30 +117,24 @@ const AddForm: React.FC<addFromProps> = (props) => {
        
         <Row>
           <Col span={12}>
-            <Form.Item label="是否可用" name="Address">
-              <Radio.Group >
-                <Radio value={1}>启用</Radio>
-                <Radio value={2}>停用</Radio>
-              </Radio.Group>
+            <Form.Item label="创建时间" name="createTime">
+              <DatePicker style={{ width: '100%' }} />
             </Form.Item>
           </Col>
           <Col span={12}>
             <Form.Item
-              label="菜单权限"
-              name="ContactPhone"
+              label="状态"
+              name="status"
 
             >
-              <Select>
-                <Option value="female">女</Option>
-                <Option value="male">男</Option>
-              </Select>
+              <Input/>
             </Form.Item>
           </Col>
         </Row>
 
         <Row>
           <Col span={12}>
-            <Form.Item label="备注" name="Note" className={styles.textarea}>
+            <Form.Item label="备注" name="remark" className={styles.textarea}>
               <TextArea maxLength={1000} placeholder='备注（不超过1000字）' />
             </Form.Item>
           </Col>
@@ -158,7 +143,6 @@ const AddForm: React.FC<addFromProps> = (props) => {
           <Button loading={loading} type="primary" htmlType="submit" style={{ marginRight: 5 }}>
             保存
           </Button>
-          {/* <Button type="primary" htmlType="submit" style={{ marginRight: 5 }}>保存&继续</Button> */}
           <Button onClick={handleCancel}>关闭</Button>
         </div>
       </Form>
