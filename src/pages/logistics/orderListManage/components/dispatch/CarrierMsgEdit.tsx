@@ -106,7 +106,13 @@ const EditableCell: React.FC<EditableCellProps> = ({
           },
         ]}
       >
-        <Input ref={inputRef} placeholder="请输入" onPressEnter={save} onBlur={save} />
+        <Input
+          ref={inputRef}
+          placeholder="请输入"
+          maxLength={dataIndex != 'remark' ? 50 : 1000}
+          onPressEnter={save}
+          onBlur={save}
+        />
       </Form.Item>
     ) : (
       <div

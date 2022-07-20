@@ -6,7 +6,7 @@
  * @LastEditTime: 2022-07-14 11:21:38
  */
 import React, { Fragment } from 'react';
-import { getFormatDate } from '@/utils/utils';
+import { getMomentDate } from '@/utils/utils';
 import { Divider, Descriptions, Input, DatePicker, InputNumber, Select } from 'antd';
 import styles from '../dispatchStyle.less';
 import type { Moment } from 'moment';
@@ -30,6 +30,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
           <Descriptions.Item label="订单编号">
             <Input
               disabled
+              maxLength={50}
               value={orderInfo.orderNo}
               placeholder="请输入"
               className={styles.inputItem}
@@ -39,7 +40,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
             <DatePicker
               showTime
               disabled={!editable}
-              value={getFormatDate(orderInfo.loadingTime)}
+              value={getMomentDate(orderInfo.loadingTime)}
               onChange={(e) => {
                 inputOnChange(e, 'loadingTime');
               }}
@@ -49,6 +50,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
           <Descriptions.Item label="装货地点">
             <Input
               disabled={!editable}
+              maxLength={50}
               value={orderInfo.loadingPlace}
               placeholder="请输入"
               onChange={(e) => {
@@ -60,6 +62,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
           <Descriptions.Item label="卸货地点">
             <Input
               disabled={!editable}
+              maxLength={50}
               value={orderInfo.unloadingPlace}
               placeholder="请输入"
               onChange={(e) => {
@@ -69,23 +72,25 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
             />
           </Descriptions.Item>
           <Descriptions.Item label="卸货点联系人">
-            <InputNumber
+            <Input
               disabled={!editable}
+              maxLength={50}
               value={orderInfo.unloadingPointContact}
               placeholder="请输入"
               onChange={(e) => {
-                inputOnChange(e, 'unloadingPointContact');
+                inputOnChange(e.target.value, 'unloadingPointContact');
               }}
               className={styles.inputItem}
             />
           </Descriptions.Item>
           <Descriptions.Item label="卸货点联系方式">
-            <InputNumber
+            <Input
               disabled={!editable}
+              maxLength={50}
               value={orderInfo.unloadingPointTelephone}
               placeholder="请输入"
               onChange={(e) => {
-                inputOnChange(e, 'unloadingPointTelephone');
+                inputOnChange(e.target.value, 'unloadingPointTelephone');
               }}
               className={styles.inputItem}
             />
@@ -93,6 +98,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
           <Descriptions.Item label="运费归属">
             <Input
               disabled={!editable}
+              maxLength={50}
               value={orderInfo.freightAttribution}
               placeholder="请输入"
               onChange={(e) => {
@@ -104,6 +110,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
           <Descriptions.Item label="创建人">
             <Input
               disabled
+              maxLength={50}
               value={orderInfo.createBy}
               placeholder="请输入"
               className={styles.inputItem}
@@ -113,7 +120,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
             <DatePicker
               showTime
               disabled
-              value={getFormatDate(orderInfo.createTime)}
+              value={getMomentDate(orderInfo.createTime)}
               className={styles.inputItem}
             />
           </Descriptions.Item>
@@ -134,6 +141,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
           <Descriptions.Item label="备注说明 " span={3}>
             <Input
               disabled={!editable}
+              maxLength={1000}
               value={orderInfo.remark}
               placeholder="请输入"
               onChange={(e) => {

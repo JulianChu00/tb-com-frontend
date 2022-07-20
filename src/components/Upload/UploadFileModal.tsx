@@ -17,7 +17,7 @@ interface uploadModalProps {
   setUploadModalVisible: (val: boolean) => void;
   accept?: string;
   showFooter?: boolean;
-  isOrder?: boolean;//是否是订单页导入
+  isOrder?: boolean; //是否是订单页导入
 }
 const UploadFileModal: React.FC<uploadModalProps> = (props) => {
   const {
@@ -28,49 +28,49 @@ const UploadFileModal: React.FC<uploadModalProps> = (props) => {
     setUploadModalVisible,
     accept,
     showFooter,
-    isOrder
+    isOrder,
   } = props;
-  const [importFile, setImportFile] = useState(null) //导入的文件
-  const [isError, setIsError] = useState(false) //是否上传失败
+  const [importFile, setImportFile] = useState(null); //导入的文件
+  const [isError, setIsError] = useState(false); //是否上传失败
 
   const handleCancel = () => {
     setUploadModalVisible(false);
-    onChange({});
+    onChange(null);
   };
   return (
     <Modal
       title="导入文件"
       footer={
         showFooter
-          ? (isError?'':[
-            <Button key="back" onClick={handleCancel}>
-              取消
-            </Button>,
-            <Button key="submit" type="primary" onClick={onConfirmUpload}>
-              确认
-            </Button>,
-          ])
+          ? isError
+            ? ''
+            : [
+                <Button key="back" onClick={handleCancel}>
+                  取消
+                </Button>,
+                <Button key="submit" type="primary" onClick={onConfirmUpload}>
+                  确认
+                </Button>,
+              ]
           : null
       }
       destroyOnClose={true}
       visible={uploadModalVisible}
       onCancel={handleCancel}
     >
-      {
-        isError ? <UploadError importFile={importFile} setIsError={setIsError} handleCancel={handleCancel}/> :
-          <UploadFile
-            accept={accept}
-            value={value}
-            setImportFile={setImportFile}
-            setIsError={setIsError}
-            onChange={onChange}
-            isOrder={isOrder}
-          />
-      }
-
-
+      {isError ? (
+        <UploadError importFile={importFile} setIsError={setIsError} handleCancel={handleCancel} />
+      ) : (
+        <UploadFile
+          accept={accept}
+          value={value}
+          setImportFile={setImportFile}
+          setIsError={setIsError}
+          onChange={onChange}
+          isOrder={isOrder}
+        />
+      )}
     </Modal>
   );
 };
 export default UploadFileModal;
-
