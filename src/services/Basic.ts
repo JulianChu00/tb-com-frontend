@@ -42,5 +42,5 @@ export const getCarrierById = async (data: any) => {
 };
 // 上传文件
 export const uploadPictures = async (data: any) => {
-    return await apiPost(`/fileStorage/uploadPictures`, data);
+    return await apiPost(`/fileStorage/uploadFile`, data);
 };

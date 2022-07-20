@@ -1,138 +1,302 @@
 /*
  * @fileTile: 承运商信息
- * @Description: 
+ * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 13:39:46
  * @LastEditTime: 2022-07-14 14:27:02
  */
 
-import React ,{useState}from 'react'
-import { Table, Button ,Input} from 'antd'
-import {MinusSquareOutlined} from '@ant-design/icons'
-const DATA = [
-    {
-        key: '1',
-        name: '胡彦斌',
-        age: 32,
-        address: '西湖区湖底公园1号',
-        isEdit:false
-    },
-    {
-        key: '2',
-        name: '胡彦祖',
-        age: 42,
-        address: '西湖区湖底公园1号',
-        isEdit:false
-    },
-];
-export default function CarrierMsg() {
-    const [dataSource,setDataSource]=useState(DATA)
-  
+// import React ,{useState}from 'react'
+// import { Table, Button ,Input} from 'antd'
+// import {MinusSquareOutlined} from '@ant-design/icons'
+import React, { useContext, useEffect, useRef, useState } from 'react';
+import type { InputRef } from 'antd';
+import type { FormInstance } from 'antd/es/form';
+import { Table, Button, Popconfirm, Input, Form, Space } from 'antd';
+import { MinusOutlined } from '@ant-design/icons';
 
-    const columns = [
-        {
-            title: '承运商',
-            dataIndex: 'name',
-            key: 'name',
-            width:'20%',
-            render:(text:string,record:any)=>{
-                return record.isEdit ? <Input style={{width:'100%'}} onChange={(e)=>{handleChangeItem(record.key,'name',e.target.value)}}/> : text
-            }
-        },
-        {
-            title: '车牌号',
-            dataIndex: 'age',
-            key: 'age',
-            width:'10%',
-            render:()=>{
-
-            }
-        },
-        {
-            title: '驾驶员',
-            dataIndex: 'address',
-            key: 'address',
-            width:'10%',
-            render:()=>{
-
-            }
-        },
-        {
-            title: '联系方式',
-            dataIndex: '111',
-            key: '111',
-            width:'20%',
-            render:()=>{
-
-            }
-        },
-        {
-            title: '运输单',
-            dataIndex: '222',
-            key: '222',
-            width:'20%',
-            render:()=>{
-
-            }
-        },
-        {
-            title: '备注说明',
-            dataIndex: '333',
-            key: '333',
-            width:'10%',
-            render:()=>{
-
-            }
-        },
-        {
-            title: '操作',
-            dataIndex: '333',
-            key: '333',
-            width:'10%',
-            align:'center',
-            render:()=>{
-                return <MinusSquareOutlined style={{color:'red'}}/>
-            }
-        },
-    ];
-    const handleChangeItem=(key:string,name:string,val:boolean | string)=>{
-        let new_data=dataSource.map((item)=>{
-            if(item.key===key){
-                return {
-                    ...item,
-                    [name]:val
-                }
-            }else{
-                return {
-                    ...item,
-                    [name]:val
-
-                }
-            }
-        })
-        setDataSource(new_data)
-    }
-    return (
-            <>
-            <Button type='primary' style={{margin:'8px 0 8px 0'}}>增加车辆</Button>
-            <Table
-                dataSource={dataSource}
-                columns={columns}
-                pagination={false}
-                size='small'
-                bordered
-                onRow={record => {
-                    return {
-                      onMouseEnter: event => {
-                        handleChangeItem(record.key,'isEdit',true)
-                      }, // 鼠标移入行
-                      onMouseLeave: event => {
-                        handleChangeItem(record.key,'isEdit',false)
-
-                      },
-                    };
-                  }}
-            />
-            </>
-    )
+const EditableContext = React.createContext<FormInstance<any> | null>(null);
+interface Item {
+  key: string;
+  name: string;
+  age: string;
+  address: string;
 }
+
+interface EditableRowProps {
+  index: number;
+}
+
+const EditableRow: React.FC<EditableRowProps> = ({ index, ...props }) => {
+  const [form] = Form.useForm();
+  return (
+    <Form form={form} component={false}>
+      <EditableContext.Provider value={form}>
+        <tr {...props} />
+      </EditableContext.Provider>
+    </Form>
+  );
+};
+
+interface EditableCellProps {
+  title: React.ReactNode;
+  editable: boolean;
+  children: React.ReactNode;
+  dataIndex: keyof Item;
+  record: Item;
+  handleSave: (record: Item) => void;
+  settingformdata: (obj: any) => void;
+}
+
+const EditableCell: React.FC<EditableCellProps> = ({
+  title,
+  editable,
+  children,
+  dataIndex,
+  record,
+  handleSave,
+  //   settingformdata,
+  ...restProps
+}) => {
+  const [editing, setEditing] = useState(false);
+  const inputRef = useRef<InputRef>(null);
+  const form = useContext(EditableContext)!;
+  // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+  //   settingformdata && settingformdata(form);
+
+  useEffect(() => {
+    if (editing) {
+      inputRef.current!.focus();
+    }
+  }, [editing]);
+
+  const toggleEdit = () => {
+    setEditing(!editing);
+    form.setFieldsValue({ [dataIndex]: record[dataIndex] });
+  };
+
+  const save = async () => {
+    try {
+      const values = await form.validateFields();
+
+      toggleEdit();
+      handleSave({ ...record, ...values });
+    } catch (errInfo) {
+      console.log('Save failed:', errInfo);
+    }
+  };
+  //   if (record) {
+  //     const copyRecord = JSON.parse(JSON.stringify(record));
+  //     delete copyRecord.id;
+  //     const isValid = Object.values(copyRecord).some((val: any) => val);
+  //     if (!isValid) save();
+  //   }
+
+  let childNode = children;
+
+  if (editable) {
+    childNode = editing ? (
+      <Form.Item
+        style={{ margin: 0 }}
+        name={dataIndex}
+        rules={[
+          {
+            required: !['orderNo', 'remark'].includes(dataIndex),
+            message: `${title}必填`,
+          },
+        ]}
+      >
+        <Input ref={inputRef} placeholder="请输入" onPressEnter={save} onBlur={save} />
+      </Form.Item>
+    ) : (
+      <div
+        className="editable-cell-value-wrap"
+        style={{ paddingRight: 24, minHeight: 24 }}
+        onClick={toggleEdit}
+      >
+        {children}
+      </div>
+    );
+  }
+
+  return (
+    <td {...restProps} className="editable-row">
+      {childNode}
+    </td>
+  );
+};
+
+type EditableTableProps = Parameters<typeof Table>[0];
+
+interface DataType {
+  id: number;
+  orderNo: string;
+  goodsType: string;
+  goodsNumber: string;
+  goodsAvgWeight: string;
+  customerName: string;
+  customerTelphone: string;
+  customerAddr: string;
+  deliveryTime: string;
+  goodsStatus: string;
+  remark: string;
+  createBy: string;
+  updateBy: string;
+  createTime: string;
+  updateTime: string;
+  mark: string;
+}
+
+type ColumnTypes = Exclude<EditableTableProps['columns'], undefined>;
+
+const CarrierMsg: React.FC = (props: any) => {
+  const { detailInfo, updateData, editable, from, validateCarrierData } = props;
+
+  const dataSource = detailInfo.orderVehicle || [];
+
+  const handleDelete = (id: React.Key) => {
+    const newData = dataSource.filter((item: { id: React.Key }) => item.id !== id);
+    // setDataSource(newData);
+    updateData(newData, 'orderVehicle');
+  };
+  const handleAdd = async () => {
+    const newData: DataType = {
+      id: Date.now(),
+      orderNo: '',
+      goodsType: '',
+      goodsNumber: '',
+      goodsAvgWeight: '',
+      customerName: '',
+      customerTelphone: '',
+      customerAddr: '',
+      deliveryTime: '',
+      goodsStatus: '',
+      remark: '',
+      createBy: '',
+      updateBy: '',
+      createTime: '',
+      updateTime: '',
+      mark: '',
+    };
+    // setDataSource([...dataSource, newData]);
+    updateData([...dataSource, newData], 'orderVehicle');
+  };
+
+  const defaultColumns: (ColumnTypes[number] & { editable?: boolean; dataIndex: string })[] = [
+    {
+      title: '承运商',
+      dataIndex: 'carrierName',
+      key: 'carrierName',
+      editable: editable,
+      align: 'center',
+    },
+    {
+      title: '车牌号',
+      dataIndex: 'carNo',
+      key: 'carNo',
+      editable: editable,
+      align: 'center',
+    },
+    {
+      title: '驾驶员',
+      dataIndex: 'driverName',
+      key: 'driverName',
+      editable: editable,
+      align: 'center',
+    },
+    {
+      title: '联系方式',
+      dataIndex: 'telephone',
+      key: 'telephone',
+      editable: editable,
+      align: 'center',
+    },
+    {
+      title: '运输单',
+      dataIndex: 'orderNo',
+      key: 'orderNo',
+      editable: false,
+      align: 'center',
+    },
+    {
+      title: '备注说明',
+      dataIndex: 'remark',
+      key: 'remark',
+      editable: editable,
+      align: 'center',
+    },
+    {
+      title: '操作',
+      dataIndex: 'operation',
+      align: 'center',
+      render: (_, record: { id: React.Key }) => {
+        return (
+          <Space>
+            {dataSource.length > 1 && editable ? (
+              <Popconfirm title="确认删除吗?" onConfirm={() => handleDelete(record.id)}>
+                <MinusOutlined />
+              </Popconfirm>
+            ) : null}
+          </Space>
+        );
+      },
+    },
+  ];
+  const handleSave = (row: DataType) => {
+    const newData = [...dataSource];
+    const index = newData.findIndex((item) => row.id === item.id);
+    const item = newData[index];
+    newData.splice(index, 1, {
+      ...item,
+      ...row,
+    });
+    // setDataSource(newData);
+    updateData(newData, 'orderVehicle');
+  };
+  const settingformdata = (obj: any) => {
+    validateCarrierData(obj);
+  };
+  const components = {
+    body: {
+      row: EditableRow,
+      cell: EditableCell,
+    },
+  };
+
+  const columns = defaultColumns.map((col) => {
+    if (!col.editable) {
+      return col;
+    }
+
+    return {
+      ...col,
+      onCell: (record: DataType) => ({
+        record,
+        editable: col.editable,
+        dataIndex: col.dataIndex,
+        title: col.title,
+        handleSave,
+        // settingformdata,
+      }),
+    };
+  });
+  return (
+    <>
+      {editable ? (
+        <Button type="primary" style={{ margin: '8px 0 8px 0' }} onClick={handleAdd}>
+          增加车辆
+        </Button>
+      ) : null}
+      <Table
+        components={components}
+        dataSource={dataSource}
+        rowKey="id"
+        columns={columns as ColumnTypes}
+        pagination={false}
+        size="small"
+        bordered
+      />
+    </>
+  );
+};
+export default CarrierMsg;
