@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2022-07-19 14:16:06
+ * @LastEditTime: 2022-07-20 18:40:23
  */
 
 import React, { useState, useRef } from 'react'
@@ -120,6 +120,7 @@ export default function Index() {
   // 确定上传
   const confirmUpload = () => {
     handleEditConfirm(editItem, 'upload')
+    setUploadModalVisible(false)
 
   }
   // 删除

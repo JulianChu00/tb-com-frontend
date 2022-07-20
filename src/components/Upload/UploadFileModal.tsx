@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 08:59:39
- * @LastEditTime: 2022-07-20 15:53:12
+ * @LastEditTime: 2022-07-20 18:11:08
  */
 import React, { useState } from 'react';
 import { Modal, Button } from 'antd';
@@ -40,6 +40,7 @@ const UploadFileModal: React.FC<uploadModalProps> = (props) => {
   return (
     <Modal
       title="导入文件"
+      width={600}
       footer={
         showFooter
           ? isError
