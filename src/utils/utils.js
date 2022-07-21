@@ -459,3 +459,16 @@ export function getSelectData(data) {
 export function downloadFile() {
   downloadUrl(DOWNLOAD_URL, '')
 }
+
+export function getIdListForTree (list, idList) {
+ Array.isArray(list) && list.forEach((item) => {
+   idList.push(item.key)
+   getIdListForTree(item.children, idList)
+ })
+}
+
+export function getKey(list){
+ let idList=[]
+ getIdListForTree(list,idList)
+ return idList
+}

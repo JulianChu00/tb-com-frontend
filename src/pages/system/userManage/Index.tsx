@@ -15,6 +15,7 @@ import { useCallbackState} from '@/utils/utils';
 import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
 import AddForm from './AddForm';
+import moment from 'moment';
 const { confirm } = Modal;
 
 interface EditItem {
@@ -32,8 +33,6 @@ interface EditItem {
 
 export default function UserManage( ) {
   const ref = useRef<ActionType>();
-  const [selectItem, setSelectItem] = useState<any>({});
-  const [selectedRowKeys, setSelectedRowKeys] = useState<any[]>([]);
   const [addFormVisible, setAddFormVisible] = useState(false); //新增/编辑弹窗
   // 显示loading加载
   const [loading, setLoading] = useState(false);
@@ -61,42 +60,21 @@ export default function UserManage( ) {
     password: '',
     email: '',
   }); //编辑数据
-  // row
-  const rowSelection = {
-    onSelect: (record: any, selected: any, selectedRows: any) => {
-      setSelectItem(record);
-      setSelectedRowKeys([record.userId]);
-    },
-    onChange: (selectedRowKeys: any, selectedRows: any) => {
-      if (!selectedRowKeys.length) {
-        setSelectItem({});
-        setSelectedRowKeys([]);
-      }
-    },
-  };
   // 刷新列表
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数
-    setSelectItem({})
-    setSelectedRowKeys([]);
   };
 
   // 删除数据
-  const handleDelete = () => {
-    const Id=selectItem.userId
-    UsersDelete({ Id:Id }).then((res) => {
+  const handleDelete = (record: any) => {
+    UsersDelete({ ids: [record.userId] }).then((res) => {
       message.success('删除成功！');
       refreshData();
     });
   };
   
   // 删除数据确认
-  const handleDeleteConfirm=()=>{
-    const userId=selectItem.userId;
-    if(!userId){
-      message.error('请先选择一个用户!')
-      return
-    }
+  const handleDeleteConfirm=(record: any)=>{
     confirm({
       title:'确认删除吗?',
       icon: <ExclamationCircleOutlined />,
@@ -104,18 +82,13 @@ export default function UserManage( ) {
       okType: 'danger',
       cancelText: '否',
       onOk() {
-        handleDelete();
+        handleDelete(record);
       },
     })
 
   }
   // 编辑函数的书写,并且监听userid的改变
-  const handleEdit = () => {
-    const record=selectItem;
-    if(!record.userId){
-      message.error('请先选择一个用户');
-      return;
-    }
+  const handleEdit = (record: any) => {
     const userId = record.userId;
     setQueryParams({
       ...queryParams,
@@ -135,7 +108,7 @@ export default function UserManage( ) {
       sorter:true,
     },
     {
-      title:'用户姓名',
+      title:'登录账号',
       align: 'center',
       width: 80,
       ellipsis: true,
@@ -143,7 +116,7 @@ export default function UserManage( ) {
       dataIndex: 'userName',
     },
     {
-      title:'用户昵称',
+      title:'用户名称',
       align: 'center',
       width: 80,
       ellipsis: true,
@@ -164,15 +137,21 @@ export default function UserManage( ) {
       ellipsis: true,
       sorter:true,
       width: 50,
+      search:false,
       dataIndex: 'sex',
+      valueEnum:{
+        0: { text: '男' },
+        1: { text: '女' },
+      },
       renderText:(text: string)=>{
-        return <span>{text==='1'?'女':'男'}</span>
+        return <span>{text=='1'?'女':'男'}</span>
       }
     },
     {
       title:'邮箱',
       ellipsis: true,
       sorter:true,
+      search:false,
       align: 'center',
       width: 100,
       dataIndex: 'email',
@@ -193,7 +172,22 @@ export default function UserManage( ) {
       sorter:true,
       width: 100,
       dataIndex: 'createTime',
-      valueType:'dateTime',
+      valueType:'dateTimeRange',
+      render: (text: any, record: any) => {
+        return <span>{record.createTime}</span>
+      }
+    },
+    {
+      title: '部门名称',
+      ellipsis: true,
+      align: 'center',
+      sorter:true,
+      width: 100,
+      dataIndex: 'deptName',
+      render: (text: any, record: any) => {
+        const deptName=record.dept==null?'':record.dept.deptName
+        return <span>{deptName}</span>
+      }
     },
     {
       title: '状态',
@@ -220,6 +214,30 @@ export default function UserManage( ) {
       sorter:true,
       dataIndex: 'remark',
     },
+    {
+      title: '操作',
+      width: 100,
+      dataIndex: 'action',
+      fixed: 'right',
+      align: 'center',
+      search: false,
+      render: (text: string, record: any) => {
+          return (
+              <div>
+                  <Button type="link" 
+                  onClick={()=>handleDeleteConfirm(record)}
+                >
+                删除
+                </Button>
+                <Button type="link"
+                  onClick={() => {
+                    handleEdit(record);
+                  }}>编辑
+              </Button>
+              </div>
+          );
+      },
+  },
   ];
 
   // 新增/编辑用户弹窗参数
@@ -257,29 +275,18 @@ export default function UserManage( ) {
       >
         新增
       </Button>,
-      <Button danger 
-      onClick={()=>handleDeleteConfirm()}
-      >
-      删除
-      </Button>,
-      <Button
-      onClick={() => {
-        handleEdit();
-      }}>编辑
-    </Button>
       ]}
       request={(params, sorter) => {
         setLoading(true);
-        return Users(params);
+        const {createTime}=params
+        const new_params={
+          ...params,
+          beginTime:createTime?createTime[0]:'',
+          endTime:createTime?createTime[1]:''
+        }
+        return Users(new_params);
       }}
       pagination={{pageSize: 10}}
-      rowSelection={{
-        ...rowSelection,
-        checkStrictly: true,
-        type: 'radio',
-        selectedRowKeys: selectedRowKeys,
-        hideSelectAll: true,
-      }}
     />
     </GridContent>
 
