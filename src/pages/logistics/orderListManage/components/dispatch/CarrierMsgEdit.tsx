@@ -168,21 +168,21 @@ const CarrierMsg: React.FC = (props: any) => {
   const handleAdd = async () => {
     const newData: DataType = {
       id: Date.now(),
+      carNo: '请输入信息',
+      carrierId: null,
+      carrierName: '请输入信息',
+      createBy: null,
+      createTime: null,
+      driverId: null,
+      driverName: '请输入信息',
       orderNo: '',
-      goodsType: '',
-      goodsNumber: '',
-      goodsAvgWeight: '',
-      customerName: '',
-      customerTelphone: '',
-      customerAddr: '',
-      deliveryTime: '',
-      goodsStatus: '',
+      params: {},
       remark: '',
-      createBy: '',
+      searchValue: null,
+      telephone: '请输入信息',
+      transportOrderNo: '',
       updateBy: '',
-      createTime: '',
       updateTime: '',
-      mark: '',
     };
     // setDataSource([...dataSource, newData]);
     updateData([...dataSource, newData], 'orderVehicle');
@@ -219,8 +219,8 @@ const CarrierMsg: React.FC = (props: any) => {
     },
     {
       title: '运输单',
-      dataIndex: 'orderNo',
-      key: 'orderNo',
+      dataIndex: 'transportOrderNo',
+      key: 'transportOrderNo',
       editable: false,
       align: 'center',
       render: (text: any, record: { id: React.Key }) => {
