@@ -234,7 +234,9 @@ export default function orderListManage() {
   const onChange = (file: any) => {
     setUploadFile(file);
   };
-
+  const onConfirmUpload = () => {
+    setUploadModalVisible(false);
+  };
   const downLoadData = () => {
     setExportLoading(true);
     exportData(
@@ -248,6 +250,7 @@ export default function orderListManage() {
     uploadModalVisible,
     setUploadModalVisible,
     onChange,
+    onConfirmUpload,
     accept: '.xls, .xlsx',
     value: uploadFile,
     showFooter: true,
