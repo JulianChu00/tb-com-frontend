@@ -86,12 +86,12 @@ const EditableCell: React.FC<EditableCellProps> = ({
       <Form.Item
         style={{ margin: 0 }}
         name={dataIndex}
-        rules={[
-          {
-            required: dataIndex != 'remark',
-            message: `${title}必填`,
-          },
-        ]}
+        // rules={[
+        //   {
+        //     required: dataIndex != 'remark',
+        //     message: `${title}必填`,
+        //   },
+        // ]}
       >
         <Input
           ref={inputRef}
@@ -103,13 +103,29 @@ const EditableCell: React.FC<EditableCellProps> = ({
         />
       </Form.Item>
     ) : (
-      <div
-        className="editable-cell-value-wrap"
-        style={{ paddingRight: 24, minHeight: 24 }}
-        onClick={toggleEdit}
-      >
-        {children}
-      </div>
+      <>
+        <div
+          className={`editable-cell-value-wrap ${
+            (children[1] && children[1].toString().trim()) || dataIndex == 'remark' ? '' : 'error'
+          }`}
+          style={{ paddingRight: 24, minHeight: 24 }}
+          onClick={toggleEdit}
+        >
+          {children}
+        </div>
+        <div
+          style={{
+            fontSize: 10,
+            color: '#ff4d4f',
+            display:
+              (children[1] && children[1].toString().trim()) || dataIndex == 'remark'
+                ? 'none'
+                : 'block',
+          }}
+        >
+          请输入信息
+        </div>
+      </>
     );
   }
 

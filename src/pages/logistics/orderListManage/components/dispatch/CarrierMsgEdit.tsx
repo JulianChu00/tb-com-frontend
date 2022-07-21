@@ -85,13 +85,6 @@ const EditableCell: React.FC<EditableCellProps> = ({
       console.log('Save failed:', errInfo);
     }
   };
-  //   if (record) {
-  //     const copyRecord = JSON.parse(JSON.stringify(record));
-  //     delete copyRecord.id;
-  //     const isValid = Object.values(copyRecord).some((val: any) => val);
-  //     if (!isValid) save();
-  //   }
-
   let childNode = children;
 
   if (editable) {
@@ -99,12 +92,12 @@ const EditableCell: React.FC<EditableCellProps> = ({
       <Form.Item
         style={{ margin: 0 }}
         name={dataIndex}
-        rules={[
-          {
-            required: !['orderNo', 'remark'].includes(dataIndex),
-            message: `${title}必填`,
-          },
-        ]}
+        // rules={[
+        //   {
+        //     required: !['orderNo', 'remark'].includes(dataIndex),
+        //     message: `${title}必填`,
+        //   },
+        // ]}
       >
         <Input
           ref={inputRef}
@@ -115,13 +108,27 @@ const EditableCell: React.FC<EditableCellProps> = ({
         />
       </Form.Item>
     ) : (
-      <div
-        className="editable-cell-value-wrap"
-        style={{ paddingRight: 24, minHeight: 24 }}
-        onClick={toggleEdit}
-      >
-        {children}
-      </div>
+      <>
+        <div
+          className={`editable-cell-value-wrap ${
+            (children[1] && children[1].trim()) || dataIndex == 'remark' ? '' : 'error'
+          }`}
+          style={{ paddingRight: 24, minHeight: 24 }}
+          onClick={toggleEdit}
+        >
+          {children}
+        </div>
+        <div
+          style={{
+            fontSize: 10,
+            color: '#ff4d4f',
+            display:
+              (children[1] && children[1].trim()) || dataIndex == 'remark' ? 'none' : 'block',
+          }}
+        >
+          请输入信息
+        </div>
+      </>
     );
   }
 
@@ -168,18 +175,18 @@ const CarrierMsg: React.FC = (props: any) => {
   const handleAdd = async () => {
     const newData: DataType = {
       id: Date.now(),
-      carNo: '请输入信息',
+      carNo: '',
       carrierId: null,
-      carrierName: '请输入信息',
+      carrierName: '',
       createBy: null,
       createTime: null,
       driverId: null,
-      driverName: '请输入信息',
+      driverName: '',
       orderNo: '',
       params: {},
       remark: '',
       searchValue: null,
-      telephone: '请输入信息',
+      telephone: '',
       transportOrderNo: '',
       updateBy: '',
       updateTime: '',
