@@ -160,9 +160,7 @@ export default function orderListManage() {
       initialValue: '0',
       renderText: (text: string, record: any) => {
         return text == '2' ? (
-          <a style={{ color: 'rgb(236,27,19)', textDecoration: 'underline' }}>
-            {orderStatusList[text]}
-          </a>
+          <a style={{ color: 'rgb(236,27,19)' }}>{orderStatusList[text]}</a>
         ) : (
           <span>{orderStatusList[text]}</span>
         );
