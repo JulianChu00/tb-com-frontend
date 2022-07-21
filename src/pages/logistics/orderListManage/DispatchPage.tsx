@@ -331,7 +331,6 @@ export default function DispatchPage(props: object) {
     try {
       const res = await validateData();
       console.log(res);
-      return;
       confirm(type);
     } catch (error) {
       console.log(error);
