@@ -7,7 +7,7 @@
  */
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Button } from 'antd';
+import { Button, Tag } from 'antd';
 import { history } from 'umi';
 import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
@@ -49,6 +49,7 @@ export default function orderListManage() {
     {
       title: '文件名',
       ellipsis: true,
+      align: 'center',
       dataIndex: 'fileName',
       width: 200,
     },
@@ -56,6 +57,7 @@ export default function orderListManage() {
       title: '订单编号',
       width: 200,
       ellipsis: true,
+      align: 'center',
       dataIndex: 'orderNo',
     },
     {
@@ -63,6 +65,7 @@ export default function orderListManage() {
       width: 150,
       ellipsis: true,
       dataIndex: 'orderType',
+      align: 'center',
       valueType: 'select',
       valueEnum: orderTypeList,
       initialValue: '0',
@@ -71,6 +74,7 @@ export default function orderListManage() {
       title: '装货点地址',
       width: 150,
       ellipsis: true,
+      align: 'center',
       search: false,
       dataIndex: 'loadingPlace',
     },
@@ -79,12 +83,14 @@ export default function orderListManage() {
       width: 150,
       ellipsis: true,
       search: false,
+      align: 'center',
       dataIndex: 'loadingTime',
     },
     {
       title: '装货点联系人',
       width: 150,
       ellipsis: true,
+      align: 'center',
       search: false,
       dataIndex: 'loadingPointContact',
     },
@@ -92,6 +98,7 @@ export default function orderListManage() {
       title: '联系方式',
       ellipsis: true,
       width: 200,
+      align: 'center',
       search: false,
       dataIndex: 'telephone',
     },
@@ -99,6 +106,7 @@ export default function orderListManage() {
       title: '是否加急',
       ellipsis: true,
       width: 100,
+      align: 'center',
       search: false,
       dataIndex: 'urgentStatus',
       render: (text: string, record: any) => {
@@ -109,8 +117,9 @@ export default function orderListManage() {
       title: '订单发起部门',
       width: 150,
       ellipsis: true,
+      align: 'center',
       hideInTable: true,
-      dataIndex: 'deptName',
+      dataIndex: 'deptNo',
       formItemProps: { label: '组织&部门' },
       renderFormItem: () => {
         return (
@@ -127,6 +136,7 @@ export default function orderListManage() {
       title: '创建人',
       ellipsis: true,
       width: 100,
+      align: 'center',
       dataIndex: 'orderCreatePerson',
     },
 
@@ -135,6 +145,7 @@ export default function orderListManage() {
       search: true,
       ellipsis: true,
       width: 150,
+      align: 'center',
       dataIndex: 'orderDate',
     },
 
@@ -142,6 +153,7 @@ export default function orderListManage() {
       title: '数据状态',
       ellipsis: true,
       width: 100,
+      align: 'center',
       dataIndex: 'dataStatus',
       valueType: 'select',
       valueEnum: orderStatusList,
@@ -160,14 +172,26 @@ export default function orderListManage() {
       title: '订单状态',
       ellipsis: true,
       width: 150,
+      align: 'center',
       dataIndex: 'orderStatus',
       valueType: 'select',
       valueEnum: logisticsOrderStatusList,
       initialValue: '0',
+      renderText: (text: string, record: any) => {
+        return text == '1' ? (
+          // <Tag color="rgb(58,184,76)">{logisticsOrderStatusList[text]}</Tag>
+          <div style={{ backgroundColor: 'rgb(58,184,76)', color: '#fff' }}>
+            {logisticsOrderStatusList[text]}
+          </div>
+        ) : (
+          <span>{logisticsOrderStatusList[text]}</span>
+        );
+      },
     },
     {
       title: '操作',
       width: 200,
+      align: 'center',
       dataIndex: 'actionMan',
       key: randomString(),
       fixed: 'right',
@@ -175,7 +199,7 @@ export default function orderListManage() {
       render: (text: string, record: any) => {
         return (
           <div>
-            {record.dataStatus == 1 ? (
+            {record.dataStatus == 1 || !record.dataStatus ? (
               <Button
                 type="link"
                 onClick={() => {
@@ -234,7 +258,9 @@ export default function orderListManage() {
   const onChange = (file: any) => {
     setUploadFile(file);
   };
-
+  const onConfirmUpload = () => {
+    setUploadModalVisible(false);
+  };
   const downLoadData = () => {
     setExportLoading(true);
     exportData(
@@ -248,6 +274,7 @@ export default function orderListManage() {
     uploadModalVisible,
     setUploadModalVisible,
     onChange,
+    onConfirmUpload,
     accept: '.xls, .xlsx',
     value: uploadFile,
     showFooter: true,
@@ -319,6 +346,8 @@ export default function orderListManage() {
         ]}
         request={(params, sorter) => {
           setLoading(true);
+          console.log(params);
+
           if (params.date) {
             params.startTime = params.date[0];
             params.endTime = params.date[1];
