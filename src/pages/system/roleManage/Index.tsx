@@ -58,7 +58,10 @@ export default function RoleManage( ) {
       sorter:true,
       align: 'center',
       dataIndex: 'createTime',
-      valueType:'dateTime',
+      valueType:'dateTimeRange',
+      render: (text: any, record: any) => {
+        return <span>{record.createTime}</span>
+      }
     },
     {
       title:'状态',
@@ -89,14 +92,36 @@ export default function RoleManage( ) {
       dataIndex: 'remark',
       align: 'center',
     },
+    {
+      title: '操作',
+      width: 100,
+      dataIndex: 'action',
+      fixed: 'right',
+      align: 'center',
+      search: false,
+      render: (text: string, record: any) => {
+          return (
+              <div>
+                  <Button type="link" 
+                  onClick={()=>handleDeleteConfirm(record)}
+                >
+                删除
+                </Button>
+                <Button type="link"
+                  onClick={() => {
+                    handleEdit(record);
+                  }}>编辑
+              </Button>
+              </div>
+          );
+      },
+  },
   ];
 
   const ref = useRef<ActionType>();
   // 表格loading
   const [loading, setLoading] = useState(false);
   const [addFormVisible, setAddFormVisible] = useState(false); //新增/编辑弹窗
-  const [selectItem, setSelectItem] = useState<any>({});
-  const [selectedRowKeys, setSelectedRowKeys] = useState<any[]>([]);
   const [queryParams, setQueryParams] = useCallbackState({
     roleSort: 'desc',
     roleId:'desc',
@@ -113,41 +138,22 @@ export default function RoleManage( ) {
     status: '',
     remark:'',
   }); //编辑数据
-
-  const rowSelection = {
-    onSelect: (record: any, selected: any, selectedRows: any) => {
-      setSelectItem(record);
-      setSelectedRowKeys([record.roleId]);
-    },
-    onChange: (selectedRowKeys: any, selectedRows: any) => {
-      if (!selectedRowKeys.length) {
-        setSelectItem({});
-        setSelectedRowKeys([]);
-      }
-    },
-  };
    // 刷新列表
    const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数
-    setSelectItem({})
-    setSelectedRowKeys([]);
   };
   // 删除数据
-  const handleDelete = () => {
-    const roleId=selectItem.roleId
-    // console.log(selectedRowKeys,111)
-    delRoleApi({ roleId }).then((res) => {
+  const handleDelete = (record: any) => {
+    if(record.remark=='超级管理员'){message.error('不允许操作超级管理员！');}
+    else{
+      delRoleApi({ ids: [record.roleId] }).then((res) => {
       message.success('删除成功！');
       refreshData();
     });
+    }
   };
   // 删除数据确认
-  const handleDeleteConfirm=()=>{
-    const roleId=selectItem.roleId;
-    if(!roleId){
-      message.error('请先选择一个角色!')
-      return
-    }
+  const handleDeleteConfirm=(record: any)=>{
     confirm({
       title:'确认删除吗?',
       icon: <ExclamationCircleOutlined />,
@@ -155,26 +161,24 @@ export default function RoleManage( ) {
       okType: 'danger',
       cancelText: '否',
       onOk() {
-        handleDelete();
+        handleDelete(record);
       },
     })
 
   }
   // 编辑函数的书写,并且监听userid的改变
-  const handleEdit = () => {
-    const record=selectItem;
-    if(!record.roleId){
-      message.error('请先选择一个用户');
-      return;
-    }
-    const userId = record.roleId;
-    setQueryParams({
-      ...queryParams,
-      userId: userId,
-    });
-    const params = { userId };
-    setAddFormVisible(true);
-    setEditItem(record);
+  const handleEdit = (record: any) => {
+    if(record.remark=='超级管理员'){message.error('不允许操作超级管理员！');}
+    else{
+      const userId = record.roleId;
+      setQueryParams({
+        ...queryParams,
+        userId: userId,
+      });
+      const params = { userId };
+      setAddFormVisible(true);
+      setEditItem(record);
+   }
   };
   // 新增/编辑弹窗参数
   const addformProps = {
@@ -200,13 +204,6 @@ export default function RoleManage( ) {
         return item;
       }}
       scroll={{ y: document.documentElement.clientHeight - 380 }}
-      rowSelection={{
-        ...rowSelection,
-        checkStrictly: true,
-        type: 'radio',
-        selectedRowKeys: selectedRowKeys,
-        hideSelectAll: true,
-      }}
       toolBarRender={()=>[
         <Button
         key="create"
@@ -217,22 +214,18 @@ export default function RoleManage( ) {
         }}
       >
         新增
-      </Button>,
-        <Button danger 
-          onClick={()=>handleDeleteConfirm()}
-        >
-        删除
-        </Button>,
-        <Button
-          onClick={() => {
-            handleEdit();
-          }}>编辑
       </Button>
       ]}
       pagination={{pageSize: 10}}
       request={(params, sorter) => {
         setLoading(true);
-        return roleListApi(params)
+        const {createTime}=params
+        const new_params={
+          ...params,
+          beginTime:createTime?createTime[0]:'',
+          endTime:createTime?createTime[1]:''
+        }
+        return roleListApi(new_params)
       }}
     />
   </GridContent>

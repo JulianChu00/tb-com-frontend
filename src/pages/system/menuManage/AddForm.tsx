@@ -42,13 +42,13 @@ const AddForm: React.FC<addFromProps> = (props) => {
       menuName: form.getFieldValue('title')
     }
     if (id) {
-      updateCatalogApi({ ...params, parentId: parentItem.id||0}).then((res) => {
+      updateCatalogApi({ ...params, parentId: parseInt(parentItem.id)||0}).then((res) => {
         message.success('编辑成功！');
         refreshData();
         handleCancel();
       });
     } else {
-      addCatalogApi({...params, parentId: parentItem.id || 0}).then((res) => {
+      addCatalogApi({...params, parentId: parseInt(parentItem.id) || 0}).then((res) => {
         message.success('新增成功！');
         refreshData();
         handleCancel();
@@ -100,7 +100,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
             <Form.Item
               label="排序编号"
               name="orderNum"
-              rules={[{ pattern: /^[0-9]\d*$/, message: '请输入数字' }]}
+              rules={[{ pattern: /^[0-9]\d*$/, message: '请输入数字',required: true }]}
             >
               <Input style={{ width: '250px' }} />
             </Form.Item>
@@ -112,14 +112,11 @@ const AddForm: React.FC<addFromProps> = (props) => {
               <Input style={{ width: '250px' }} />
             </Form.Item>
           </Col>
-          {/* 一级菜单添加Icon */}
-          {menuType == 1 && !parentItem.Id ? (
             <Col span={12}>
               <Form.Item label="图标" name="icon">
                 <Input style={{ width: '250px' }} />
               </Form.Item>
             </Col>
-          ) : null}
         </Row>
         <Row>
           <Col span={12}>
@@ -128,7 +125,6 @@ const AddForm: React.FC<addFromProps> = (props) => {
             </Form.Item>
           </Col>
         </Row>
-        {menuType == 0 ? (
           <Row>
             <Col span={12}>
               <Form.Item label="组件" name="component" rules={[{ required: true }]}>
@@ -136,7 +132,6 @@ const AddForm: React.FC<addFromProps> = (props) => {
               </Form.Item>
             </Col>
           </Row>
-        ) : null}
      
 
         <div className={styles.flexBox}>
