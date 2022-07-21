@@ -93,6 +93,16 @@ export default function DispatchPage(props: object) {
         return;
       }
       const smsDataList = result.data.smsParams;
+      if (!smsDataList || smsDataList.length == 0) {
+        setDialogObj({
+          msg: '订单修改成功',
+          transportOrderNo: '',
+          drivers: '',
+          smsFlag: 'N',
+        });
+        setEditSuccessVisible(true);
+        return;
+      }
       setMessageParams(smsDataList);
       const transportOrderNoStr = smsDataList
         .map((item: { transportOrderNo: any }) => item.transportOrderNo)
@@ -127,6 +137,16 @@ export default function DispatchPage(props: object) {
         return;
       }
       const smsDataList = result.data.smsParams;
+      if (!smsDataList || smsDataList.length == 0) {
+        setDialogObj({
+          msg: '订单修改成功',
+          transportOrderNo: '',
+          drivers: '',
+          smsFlag: 'N',
+        });
+        setEditSuccessVisible(true);
+        return;
+      }
       setMessageParams(smsDataList);
       const transportOrderNoStr = smsDataList
         .map((item: { transportOrderNo: any }) => item.transportOrderNo)
@@ -161,6 +181,16 @@ export default function DispatchPage(props: object) {
         return;
       }
       const smsDataList = result.data.smsParams;
+      if (!smsDataList || smsDataList.length == 0) {
+        setDialogObj({
+          msg: '订单取消成功',
+          transportOrderNo: '',
+          drivers: '',
+          smsFlag: 'N',
+        });
+        setEditSuccessVisible(true);
+        return;
+      }
       setMessageParams(smsDataList);
       const transportOrderNoStr = smsDataList
         .map((item: { transportOrderNo: any }) => item.transportOrderNo)
@@ -195,6 +225,16 @@ export default function DispatchPage(props: object) {
         return;
       }
       const smsDataList = result.data.smsParams;
+      if (!smsDataList || smsDataList.length == 0) {
+        setDialogObj({
+          msg: '调度成功',
+          transportOrderNo: '',
+          drivers: '',
+          smsFlag: 'N',
+        });
+        setDispatchSuccessVisible(true);
+        return;
+      }
       setMessageParams(smsDataList);
       const transportOrderNoStr = smsDataList
         .map((item: { transportOrderNo: any }) => item.transportOrderNo)
@@ -234,6 +274,28 @@ export default function DispatchPage(props: object) {
         setMessageLoading(false);
       });
   };
+  const confirm = (type: string) => {
+    const obj = {
+      schedule: '订单调度',
+      cancel: '取消订单',
+      edit: '修改订单',
+    };
+    Modal.confirm({
+      content: `确认${obj[type]}吗？`,
+      okText: '确认',
+      cancelText: '取消',
+      centered: true,
+      onOk: () => {
+        if (type == 'schedule') {
+          handleOrderSchedule();
+        } else if (type == 'cancel') {
+          cancelEditOrder();
+        } else if (type == 'edit') {
+          orderStatusObj.dataStatus == 1 ? handleEditOrder() : handleEditAbnomalOrder();
+        }
+      },
+    });
+  };
   const toTransportOrder = () => {
     console.log('查看运输单');
   };
@@ -265,7 +327,13 @@ export default function DispatchPage(props: object) {
       {from == 'orderList' ? (
         <div className={styles.btnGroup}>
           {['1', '4'].includes(orderStatusObj.orderStatus) ? (
-            <Button type="primary" className={styles.marginrgt} onClick={handleOrderSchedule}>
+            <Button
+              type="primary"
+              className={styles.marginrgt}
+              onClick={() => {
+                confirm('schedule');
+              }}
+            >
               订单调度
             </Button>
           ) : null}
@@ -273,13 +341,20 @@ export default function DispatchPage(props: object) {
             <Button
               type="primary"
               className={styles.marginrgt}
-              onClick={orderStatusObj.dataStatus == 1 ? handleEditOrder : handleEditAbnomalOrder}
+              onClick={() => {
+                confirm('edit');
+              }}
             >
               修改订单
             </Button>
           ) : null}
           {['1', '2'].includes(orderStatusObj.orderStatus) ? (
-            <Button type="primary" onClick={cancelEditOrder}>
+            <Button
+              type="primary"
+              onClick={() => {
+                confirm('cancel');
+              }}
+            >
               取消订单
             </Button>
           ) : null}
@@ -308,13 +383,13 @@ export default function DispatchPage(props: object) {
           style: {
             backgroundColor: 'rgb(153,153,153)',
             color: '#fff',
-            marginRight: 42,
             minWidth: 100,
           },
         }}
         okButtonProps={{
           size: 'large',
           type: 'primary',
+          style: { marginLeft: 42, display: DialogObj.transportOrderNo ? 'block' : 'none' },
         }}
         onOk={toTransportOrder}
         onCancel={() => {
@@ -326,23 +401,28 @@ export default function DispatchPage(props: object) {
           <CheckCircleFilled style={{ fontSize: 60, color: 'rgb(58, 184, 76)' }} />
           <div className={styles.text}>{DialogObj.msg}</div>
         </div>
-        <div className={styles.mainContent}>
-          <div className={styles.lineInfo}>
+        <div
+          className={styles.mainContent}
+          style={{ display: DialogObj.transportOrderNo || DialogObj.drivers ? 'block' : 'none' }}
+        >
+          <div
+            className={styles.lineInfo}
+            style={{ display: DialogObj.transportOrderNo ? 'block' : 'none' }}
+          >
             <CheckCircleFilled className={styles.smallIcon} />
             <span>
               已完成调度，运输单号为：<a>{DialogObj.transportOrderNo}</a>
             </span>
           </div>
-          {DialogObj.smsFlag == 'Y' ? (
-            <div className={styles.lineInfo}>
-              <CheckCircleFilled className={styles.smallIcon} />
-              <span>
-                已成功发送短信通知驾驶员：<a>{DialogObj.drivers}</a>
-              </span>
-            </div>
-          ) : (
-            ''
-          )}
+          <div
+            className={styles.lineInfo}
+            style={{ display: DialogObj.smsFlag == 'Y' ? 'block' : 'none' }}
+          >
+            <CheckCircleFilled className={styles.smallIcon} />
+            <span>
+              已成功发送短信通知驾驶员：<a>{DialogObj.drivers}</a>
+            </span>
+          </div>
         </div>
       </Modal>
       {/* 修改订单/取消订单弹窗 */}
@@ -362,7 +442,6 @@ export default function DispatchPage(props: object) {
             style={{
               backgroundColor: 'rgb(153,153,153)',
               color: '#fff',
-              marginRight: 42,
               minWidth: 100,
             }}
             onClick={() => {
@@ -379,7 +458,7 @@ export default function DispatchPage(props: object) {
             style={{
               backgroundColor: 'rgb(58,185,119)',
               color: '#fff',
-              marginRight: 42,
+              marginLeft: 42,
               minWidth: 100,
               display: DialogObj.smsFlag == 'Y' ? 'block' : 'none',
             }}
@@ -391,7 +470,11 @@ export default function DispatchPage(props: object) {
             key="link"
             type="primary"
             size="large"
-            style={{ minWidth: 100 }}
+            style={{
+              minWidth: 100,
+              marginLeft: 42,
+              display: DialogObj.transportOrderNo ? 'block' : 'none',
+            }}
             onClick={toTransportOrder}
           >
             查看运输单
@@ -402,24 +485,31 @@ export default function DispatchPage(props: object) {
           <CheckCircleFilled style={{ fontSize: 60, color: 'rgb(58, 184, 76)' }} />
           <div className={styles.text}>{DialogObj.msg}</div>
         </div>
-        <div className={styles.mainContent}>
-          <div className={styles.lineInfo}>
-            <CheckCircleFilled className={styles.smallIcon} />
-            <span>
-              同步修改运输单号：<a>{DialogObj.transportOrderNo}</a>
-            </span>
-          </div>
-          {DialogObj.smsFlag == 'Y' ? (
-            <div className={styles.lineInfo}>
+        {
+          <div
+            className={styles.mainContent}
+            style={{ display: DialogObj.transportOrderNo || DialogObj.drivers ? 'block' : 'none' }}
+          >
+            <div
+              className={styles.lineInfo}
+              style={{ display: DialogObj.transportOrderNo ? 'block' : 'none' }}
+            >
+              <CheckCircleFilled className={styles.smallIcon} />
+              <span>
+                同步修改运输单号：<a>{DialogObj.transportOrderNo}</a>
+              </span>
+            </div>
+            <div
+              className={styles.lineInfo}
+              style={{ display: DialogObj.smsFlag == 'Y' ? 'block' : 'none' }}
+            >
               <CheckCircleFilled className={styles.smallIcon} />
               <span>
                 是否发送短信通知驾驶员：<a>{DialogObj.drivers}</a>
               </span>
             </div>
-          ) : (
-            ''
-          )}
-        </div>
+          </div>
+        }
       </Modal>
     </div>
   );
