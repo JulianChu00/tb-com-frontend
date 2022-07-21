@@ -95,6 +95,8 @@ const EditableCell: React.FC<EditableCellProps> = ({
   let childNode = children;
 
   if (editable) {
+    // console.log('childrenchildrenchildrenchildren', children);
+
     childNode = editing ? (
       <Form.Item
         style={{ margin: 0 }}
@@ -115,13 +117,18 @@ const EditableCell: React.FC<EditableCellProps> = ({
         />
       </Form.Item>
     ) : (
-      <div
-        className="editable-cell-value-wrap"
-        style={{ paddingRight: 24, minHeight: 24 }}
-        onClick={toggleEdit}
-      >
-        {children}
-      </div>
+      <>
+        <div
+          className="editable-cell-value-wrap"
+          style={{ paddingRight: 24, minHeight: 24 }}
+          onClick={toggleEdit}
+        >
+          {children}
+        </div>
+        {/* <div style={{ fontSize: 10, color: '#ff4d4f', display: children[1] ? 'none' : 'block' }}>
+          请输入信息
+        </div> */}
+      </>
     );
   }
 
@@ -168,18 +175,18 @@ const CarrierMsg: React.FC = (props: any) => {
   const handleAdd = async () => {
     const newData: DataType = {
       id: Date.now(),
-      carNo: '请输入信息',
+      carNo: '',
       carrierId: null,
-      carrierName: '请输入信息',
+      carrierName: '',
       createBy: null,
       createTime: null,
       driverId: null,
-      driverName: '请输入信息',
+      driverName: '',
       orderNo: '',
       params: {},
       remark: '',
       searchValue: null,
-      telephone: '请输入信息',
+      telephone: '',
       transportOrderNo: '',
       updateBy: '',
       updateTime: '',

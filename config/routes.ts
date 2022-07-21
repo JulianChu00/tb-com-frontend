@@ -18,23 +18,23 @@ export default [
     layout: false,
     component: './login',
   },
-  // {
-  //   path: '/basic',
-  //   name: '基础信息管理',
-  //   icon: 'AuditOutlined',
-  //   routes: [
-  //     {
-  //       path: '/basic',
-  //       redirect: '/basic/carrier',
-  //     },
-  //     {
-  //       path: '/basic/carrier',
-  //       name: '承运商管理',
-  //       component: './basicManage/carrierManage/Index',
-  //     },
+  {
+    path: '/basic',
+    name: '基础信息管理',
+    icon: 'AuditOutlined',
+    routes: [
+      {
+        path: '/basic',
+        redirect: '/basic/carrier',
+      },
+      {
+        path: '/basic/carrier',
+        name: '承运商管理',
+        component: './basicManage/carrierManage/Index',
+      },
 
-  //   ],
-  // },
+    ],
+  },
   {
     path: '/logistics',
     name: '物流模块',
