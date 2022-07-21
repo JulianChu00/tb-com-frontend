@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-14 08:16:09
- * @LastEditTime: 2022-07-20 20:57:03
+ * @LastEditTime: 2022-07-21 18:18:47
  */
 import React, { useEffect, useState } from 'react'
 import { Table, Button } from 'antd'
@@ -16,12 +16,12 @@ const columns = [
         key: 'abnormalLocation',
         search:false
     },
-    {
-        title: '订单号重复',
-        dataIndex: 'orderNoRepeat',
-        key: 'orderNoRepeat',
-        search:false
-    },
+    // {
+    //     title: '订单号重复',
+    //     dataIndex: 'orderNoRepeat',
+    //     key: 'orderNoRepeat',
+    //     search:false
+    // },
     {
         title: '订单数据不全',
         dataIndex: 'orderDataPartial',
@@ -57,8 +57,8 @@ export default function AbnormalDataTable(props:any) {
     }
     return (
         <>
-            <div style={{ display: 'flex', marginBottom: 8, justifyContent: 'space-between' }}>
-                <span style={{ color: 'red' }}>【{data?.fileName}.xlsx】存在异常数据：表格数据{data?.orderTotalNumber ||0}条，正常{data?.orderNormalNumber || 0}，异常{data?.orderAbnormalNumber ||0}</span>
+            <div style={{ display: 'flex', marginBottom: 8, justifyContent: 'flex-end' }}>
+                {/* <span style={{ color: 'red' }}>【{data?.fileName}.xlsx】存在异常数据：表格数据{data?.orderTotalNumber ||0}条，正常{data?.orderNormalNumber || 0}，异常{data?.orderAbnormalNumber ||0}</span> */}
                 <Button type='primary' onClick={handleDownLoad}>下载</Button>
             </div>
             <ProTable
