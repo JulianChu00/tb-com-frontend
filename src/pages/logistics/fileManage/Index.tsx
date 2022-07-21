@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2022-07-20 18:54:45
+ * @LastEditTime: 2022-07-21 19:05:04
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -80,7 +80,7 @@ export default function FileManage(props: any) {
     },
     {
       title: '文件路径',
-      width: 100,
+      width: 200,
       search: false,
       ellipsis: true,
       dataIndex: 'filePath',
@@ -116,7 +116,7 @@ export default function FileManage(props: any) {
       title: '工号',
       search: false,
       ellipsis: true,
-      width: 200,
+      width: 100,
       dataIndex: 'employeeNo',
     },
     {
@@ -135,7 +135,11 @@ export default function FileManage(props: any) {
       valueEnum: orderStatusList,
       initialValue: '0',
       renderText: (text: number, record: any) => {
-        return <Tag color={text === 0 ? '#f50' : '#87d068'}>{record.fileStatusTxt}</Tag>;
+        const colorData={
+          1:'#87d068',
+          2:'#f50'
+        }
+        return <Tag color={colorData[text]}>{record.fileStatusTxt}</Tag>;
       },
     },
     {
@@ -213,7 +217,7 @@ export default function FileManage(props: any) {
     const params = {
       fileUploadId: id,
       dataStatus: fileStatus,
-      filename: fileName,
+      fileName: fileName,
     };
     exportData(
       '/logistics/fileUpload/exportFileByParams',
@@ -264,16 +268,21 @@ export default function FileManage(props: any) {
         request={(params, sorter) => {
           setLoading(true);
           const { deptId, userId } = currentUser;
-          const { current, pageSize, fileType, fileCreateId, fileStatus } = params;
+          const { fileName,current, pageSize,fileCreateTime, fileType, fileCreateId, fileStatus } = params;
           const selectUser = userList[fileCreateId];
           const newParams = {
             pageNum: current,
             pageSize,
+            fileName,
             fileType: Number(fileType) ? fileType : '',
             fileStatus: Number(fileStatus) ? fileStatus : '',
+            fileCreateDateStart:fileCreateTime&&fileCreateTime.length?fileCreateTime[0]:'',
+            fileCreateDateEnd:fileCreateTime&&fileCreateTime.length?fileCreateTime[1]:'',
+
             // fileCreateId: fileCreateId === '0' ?  userId : fileCreateId,
             deptId: fileCreateId === '0' ? deptId : selectUser?.deptId,
           };
+          delete params.current
           return getFileList(newParams);
         }}
       ></ProTable>
