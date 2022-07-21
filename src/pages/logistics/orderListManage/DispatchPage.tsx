@@ -274,6 +274,37 @@ export default function DispatchPage(props: object) {
         setMessageLoading(false);
       });
   };
+  const validateData = () => {
+    return new Promise<void>((resolve, reject) => {
+      const orderVehicle = orderDetail.orderVehicle;
+      const orderInfo = orderDetail.orderInfo;
+      const orderGoods = orderDetail.orderGoods;
+      if (
+        !(
+          orderInfo.loadingTime &&
+          orderInfo.loadingPlace &&
+          orderInfo.unloadingPlace &&
+          orderInfo.unloadingPointContact &&
+          orderInfo.unloadingPointTelephone &&
+          orderInfo.freightAttribution &&
+          orderInfo.urgentStatus
+        )
+      ) {
+        reject(false);
+      }
+      orderVehicle.forEach((ele) => {
+        if (!(ele.carNo && ele.carrierName && ele.driverName && ele.telephone)) {
+          reject(false);
+        }
+      });
+      orderGoods.forEach((ele) => {
+        if (!(ele.goodsType && ele.goodsNumber && ele.goodsAvgWeight)) {
+          reject(false);
+        }
+      });
+      resolve(true);
+    });
+  };
   const confirm = (type: string) => {
     const obj = {
       schedule: '订单调度',
@@ -295,6 +326,15 @@ export default function DispatchPage(props: object) {
         }
       },
     });
+  };
+  const preSubmit = async (type: string) => {
+    try {
+      const res = await validateData();
+      console.log(res);
+      confirm(type);
+    } catch (error) {
+      console.log(error);
+    }
   };
   const toTransportOrder = () => {
     console.log('查看运输单');
@@ -331,7 +371,7 @@ export default function DispatchPage(props: object) {
               type="primary"
               className={styles.marginrgt}
               onClick={() => {
-                confirm('schedule');
+                preSubmit('schedule');
               }}
             >
               订单调度
@@ -342,7 +382,7 @@ export default function DispatchPage(props: object) {
               type="primary"
               className={styles.marginrgt}
               onClick={() => {
-                confirm('edit');
+                preSubmit('edit');
               }}
             >
               修改订单
@@ -352,7 +392,7 @@ export default function DispatchPage(props: object) {
             <Button
               type="primary"
               onClick={() => {
-                confirm('cancel');
+                preSubmit('cancel');
               }}
             >
               取消订单

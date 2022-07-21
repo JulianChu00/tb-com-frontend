@@ -44,8 +44,20 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
               onChange={(e) => {
                 inputOnChange(e, 'loadingTime');
               }}
-              className={styles.inputItem}
+              className={`${styles.inputItem} ${
+                orderInfo.loadingTime && orderInfo.loadingTime.trim() ? '' : styles.error
+              }`}
             />
+            <div
+              style={{
+                fontSize: 10,
+                color: '#ff4d4f',
+                textAlign: 'center',
+                display: orderInfo.loadingTime && orderInfo.loadingTime.trim() ? 'none' : 'block',
+              }}
+            >
+              装货时间必填
+            </div>
           </Descriptions.Item>
           <Descriptions.Item label="装货地点">
             <Input
@@ -56,8 +68,20 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
               onChange={(e) => {
                 inputOnChange(e.target.value, 'loadingPlace');
               }}
-              className={styles.inputItem}
+              className={`${styles.inputItem} ${
+                orderInfo.loadingPlace && orderInfo.loadingPlace.trim() ? '' : styles.error
+              }`}
             />
+            <div
+              style={{
+                fontSize: 10,
+                color: '#ff4d4f',
+                textAlign: 'center',
+                display: orderInfo.loadingPlace && orderInfo.loadingPlace.trim() ? 'none' : 'block',
+              }}
+            >
+              装货地点必填
+            </div>
           </Descriptions.Item>
           <Descriptions.Item label="卸货地点">
             <Input
@@ -68,8 +92,21 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
               onChange={(e) => {
                 inputOnChange(e.target.value, 'unloadingPlace');
               }}
-              className={styles.inputItem}
+              className={`${styles.inputItem} ${
+                orderInfo.unloadingPlace && orderInfo.unloadingPlace.trim() ? '' : styles.error
+              }`}
             />
+            <div
+              style={{
+                fontSize: 10,
+                color: '#ff4d4f',
+                textAlign: 'center',
+                display:
+                  orderInfo.unloadingPlace && orderInfo.unloadingPlace.trim() ? 'none' : 'block',
+              }}
+            >
+              卸货地点必填
+            </div>
           </Descriptions.Item>
           <Descriptions.Item label="卸货点联系人">
             <Input
@@ -80,8 +117,25 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
               onChange={(e) => {
                 inputOnChange(e.target.value, 'unloadingPointContact');
               }}
-              className={styles.inputItem}
+              className={`${styles.inputItem} ${
+                orderInfo.unloadingPointContact && orderInfo.unloadingPointContact.trim()
+                  ? ''
+                  : styles.error
+              }`}
             />
+            <div
+              style={{
+                fontSize: 10,
+                color: '#ff4d4f',
+                textAlign: 'center',
+                display:
+                  orderInfo.unloadingPointContact && orderInfo.unloadingPointContact.trim()
+                    ? 'none'
+                    : 'block',
+              }}
+            >
+              卸货点联系人必填
+            </div>
           </Descriptions.Item>
           <Descriptions.Item label="卸货点联系方式">
             <Input
@@ -92,8 +146,25 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
               onChange={(e) => {
                 inputOnChange(e.target.value, 'unloadingPointTelephone');
               }}
-              className={styles.inputItem}
+              className={`${styles.inputItem} ${
+                orderInfo.unloadingPointTelephone && orderInfo.unloadingPointTelephone.trim()
+                  ? ''
+                  : styles.error
+              }`}
             />
+            <div
+              style={{
+                fontSize: 10,
+                color: '#ff4d4f',
+                textAlign: 'center',
+                display:
+                  orderInfo.unloadingPointTelephone && orderInfo.unloadingPointTelephone.trim()
+                    ? 'none'
+                    : 'block',
+              }}
+            >
+              卸货点联系方式必填
+            </div>
           </Descriptions.Item>
           <Descriptions.Item label="运费归属">
             <Input
@@ -104,8 +175,25 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
               onChange={(e) => {
                 inputOnChange(e.target.value, 'freightAttribution');
               }}
-              className={styles.inputItem}
+              className={`${styles.inputItem} ${
+                orderInfo.freightAttribution && orderInfo.freightAttribution.trim()
+                  ? ''
+                  : styles.error
+              }`}
             />
+            <div
+              style={{
+                fontSize: 10,
+                color: '#ff4d4f',
+                textAlign: 'center',
+                display:
+                  orderInfo.freightAttribution && orderInfo.freightAttribution.trim()
+                    ? 'none'
+                    : 'block',
+              }}
+            >
+              运费归属必填
+            </div>
           </Descriptions.Item>
           <Descriptions.Item label="创建人">
             <Input
@@ -128,7 +216,9 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
             <Select
               disabled={!editable}
               value={orderInfo.urgentStatus}
-              className={styles.inputItem}
+              className={`${styles.inputItem} ${
+                orderInfo.urgentStatus && orderInfo.urgentStatus.trim() ? '' : styles.error
+              }`}
               onChange={(e) => {
                 inputOnChange(e, 'urgentStatus');
               }}
@@ -137,6 +227,16 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
               <Option value="2">是</Option>
               <Option value="1">否</Option>
             </Select>
+            <div
+              style={{
+                fontSize: 10,
+                color: '#ff4d4f',
+                textAlign: 'center',
+                display: orderInfo.urgentStatus && orderInfo.urgentStatus.trim() ? 'none' : 'block',
+              }}
+            >
+              是否加急必填
+            </div>
           </Descriptions.Item>
           <Descriptions.Item label="备注说明 " span={3}>
             <Input

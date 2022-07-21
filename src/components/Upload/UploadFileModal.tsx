@@ -41,6 +41,7 @@ const UploadFileModal: React.FC<uploadModalProps> = (props) => {
     <Modal
       title="导入文件"
       width={600}
+      centered={true}
       footer={
         showFooter
           ? isError
