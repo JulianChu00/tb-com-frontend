@@ -106,16 +106,26 @@ const queryMenus = (params: any) => {
     };
     if (roleId) {
       updateRoleApi({ ...params, roleId: roleId, 
-      }).then((res) => {
+      }).then((res: any) => {
+        if(res.code==200){
           message.success('编辑成功！');
           refreshData();
           handleCancel();
+        }
+        else{
+          message.error(res.msg)
+        }
       });
     } else {
-      addRoleApi(params).then((res) => {
-        message.success('新增成功！');
-        refreshData();
-        handleCancel();
+      addRoleApi(params).then((res: any) => {
+        if(res.code==200){
+          message.success('新增成功！');
+          refreshData();
+          handleCancel();
+        }
+        else{
+          message.error(res.msg)
+        }
     });
     }
   };
@@ -178,9 +188,9 @@ const queryMenus = (params: any) => {
           </Col>
           <Col span={12}>
             <Form.Item
-              label="姓名"
+              label="角色名称"
               name="roleName"
-
+              rules={[{ required: true }]}
             >
                <Input />
             </Form.Item>
@@ -191,6 +201,7 @@ const queryMenus = (params: any) => {
             <Form.Item
               label="状态"
               name="status"
+              rules={[{ required: true }]}
             >
               <Radio.Group >
                 <Radio value='0'>正常</Radio>
@@ -202,7 +213,7 @@ const queryMenus = (params: any) => {
             <Form.Item
               label="角色key"
               name="roleKey"
-
+              rules={[{ required: true }]}
             >
                <Input />
             </Form.Item>
