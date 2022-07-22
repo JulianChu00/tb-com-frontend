@@ -17,6 +17,7 @@ interface orderUploadFileProps {
   setUploadSuccess: (val: boolean) => void;
   setUploadModalVisible: (val: boolean) => void;
   setImportFile: (val: any) => void;
+  onConfirmUpload: (val: any) => void;
 }
 const OrderUploadFile: React.FC<orderUploadFileProps> = ({
   accept,
@@ -30,6 +31,7 @@ const OrderUploadFile: React.FC<orderUploadFileProps> = ({
   setIsUploading,
   setUploadSuccess,
   setUploadModalVisible,
+  onConfirmUpload,
 }) => {
   const [fileList, setFileList] = useState<UploadFile[]>([]);
   const [checkResult, setCheckResult] = useState({});
@@ -160,9 +162,7 @@ const OrderUploadFile: React.FC<orderUploadFileProps> = ({
         type="text"
         size="large"
         danger
-        onClick={() => {
-          setUploadModalVisible(false);
-        }}
+        onClick={onConfirmUpload}
         style={{ margin: '24px auto 0px', textAlign: 'center', display: 'block' }}
       >
         确认
