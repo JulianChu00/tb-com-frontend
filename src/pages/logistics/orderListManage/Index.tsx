@@ -86,7 +86,7 @@ export default function OrderListManage() {
       width: 200,
       align: 'center',
       search: false,
-      dataIndex: 'telephone',
+      dataIndex: 'loadingPointTelephone',
     },
     {
       title: '是否加急',
@@ -126,7 +126,7 @@ export default function OrderListManage() {
       ellipsis: true,
       width: 100,
       align: 'center',
-      dataIndex: 'orderCreatePerson',
+      dataIndex: 'createBy',
     },
 
     {
@@ -226,6 +226,7 @@ export default function OrderListManage() {
   };
   const onConfirmUpload = () => {
     setUploadModalVisible(false);
+    getOrderList({ pageSize: 20, pageNum: 1 });
   };
   const downLoadData = () => {
     setExportLoading(true);
