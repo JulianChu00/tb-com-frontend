@@ -189,7 +189,7 @@ const handleEdit = () => {
               onClick={() => {
                 setEditItem({})
                 if (parentItem && parentItem.menuType == 'C') {
-                  message.error('按钮不可再做子级新增')
+                  message.error('页面不可再做子级新增')
                   return
                 }
                 setAddFormVisible(true)
