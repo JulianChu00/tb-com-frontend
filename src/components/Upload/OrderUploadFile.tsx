@@ -31,6 +31,7 @@ const OrderUploadFile: React.FC<orderUploadFileProps> = ({
   setUploadModalVisible,
 }) => {
   const [fileList, setFileList] = useState<UploadFile[]>([]);
+  const defaultExtention = '.doc,.docx,.zip,.rar,.pdf,.jpeg,.png';
 
   const handleUpload = () => {
     const form = new FormData();
@@ -85,7 +86,7 @@ const OrderUploadFile: React.FC<orderUploadFileProps> = ({
       return false;
     },
     fileList,
-    accept: accept || '.doc,.docx,.zip,.rar,.pdf',
+    accept: accept || defaultExtention,
   };
 
   return isUploading ? (
@@ -134,9 +135,7 @@ const OrderUploadFile: React.FC<orderUploadFileProps> = ({
         >
           上传文件
         </Button>
-        <p className="ant-upload-hint">
-          支持扩展名：{accept || '.doc,.docx,.zip,.rar,.pdf'} 表格文件
-        </p>
+        <p className="ant-upload-hint">支持扩展名：{accept || defaultExtention} 表格文件</p>
       </Upload>
       <Divider />
       <p className="ant-upload-hint" style={{ fontSize: 10, color: 'rgb(240, 7, 7)' }}>
