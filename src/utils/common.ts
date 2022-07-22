@@ -25,6 +25,12 @@ export const orderStatusList = {
     1: '正常',
     2: '异常',
 }
+// 是否加急
+export const urgentStatusList = {
+    '0': '全部',
+    2: '是',
+    1: '否',
+}
 // 物流订单状态
 export const logisticsOrderStatusList = {
     0: '全部',
