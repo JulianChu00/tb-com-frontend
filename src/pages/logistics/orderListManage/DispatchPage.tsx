@@ -274,6 +274,7 @@ export default function DispatchPage(props: object) {
       });
   };
   const validateData = () => {
+    const phoneReg = /^(13[0-9]|14[01456879]|15[0-35-9]|16[2567]|17[0-8]|18[0-9]|19[0-35-9])\d{8}$/;
     return new Promise<void>((resolve, reject) => {
       const orderVehicle = orderDetail.orderVehicle;
       const orderInfo = orderDetail.orderInfo;
@@ -291,8 +292,14 @@ export default function DispatchPage(props: object) {
       ) {
         reject(false);
       }
+      if (phoneReg.test(orderInfo.unloadingPointTelephone)) {
+        reject(false);
+      }
       orderVehicle.forEach((ele) => {
         if (!(ele.carNo && ele.carrierName && ele.driverName && ele.telephone)) {
+          reject(false);
+        }
+        if (phoneReg.test(ele.telephone)) {
           reject(false);
         }
       });
