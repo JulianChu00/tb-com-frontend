@@ -221,12 +221,20 @@ export default function OrderListManage() {
   const [uploadModalVisible, setUploadModalVisible] = useState(false); //上传文件弹窗
   const [uploadFile, setUploadFile] = useState(null);
 
+  // 刷新列表
+  const refreshData = () => {
+    console.log('refrefrefref', ref);
+
+    ref?.current?.reload(); // 刷新表格数据
+  };
   const onChange = (file: any) => {
     setUploadFile(file);
   };
   const onConfirmUpload = () => {
     setUploadModalVisible(false);
-    getOrderList({ pageSize: 20, pageNum: 1 });
+    console.log();
+
+    refreshData();
   };
   const downLoadData = () => {
     setExportLoading(true);
