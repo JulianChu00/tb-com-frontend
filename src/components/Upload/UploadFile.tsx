@@ -3,7 +3,7 @@
  * @Description: 文件上传
  * @Autor: zsf
  * @Date: 2022-07-12 10:22:35
- * @LastEditTime: 2022-07-20 16:11:28
+ * @LastEditTime: 2022-07-21 19:14:59
  */
 import { InboxOutlined, LoadingOutlined } from '@ant-design/icons';
 import { message, Upload, Space } from 'antd';
@@ -38,7 +38,9 @@ const UploadFile: React.FC<uploadProps> = (props) => {
       } else {
         onChange(null);
         setUploading(false);
-        message.error(res.msg);
+        if (!isOrder) {
+          message.error(res.msg);
+        }
         setIsError(true);
       }
     });
@@ -54,7 +56,10 @@ const UploadFile: React.FC<uploadProps> = (props) => {
       } else {
         onChange(null);
         setUploading(false);
-        message.error(res.msg);
+
+        if (!isOrder) {
+          message.error(res.msg);
+        }
       }
     });
   };
