@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-18 10:19:45
- * @LastEditTime: 2022-07-20 14:28:11
+ * @LastEditTime: 2022-07-22 16:27:25
  */
 
 
@@ -47,4 +47,8 @@ export const uploadPictures = async (data: any) => {
 // 上传文件-物流订单导入
 export const uploadLogisticsFile = async (data: any) => {
     return await apiPost(`/logistics/fileUpload/uploadFile`, data);
+};
+// 预览文件
+export const fileStoragePreviewFile = async (data: any) => {
+    return await apiGet(`/fileStorage/downloadFile`, data);
 };
