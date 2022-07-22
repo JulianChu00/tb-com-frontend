@@ -96,7 +96,9 @@ export default function OrderListManage() {
       search: false,
       dataIndex: 'urgentStatus',
       render: (text: string, record: any) => {
-        return <span>{record.urgentStatus == 1 ? '否' : '是'}</span>;
+        return (
+          <span style={{ color: 'rgb(236,27,19)' }}>{record.urgentStatus == 1 ? '否' : '是'}</span>
+        );
       },
     },
     {
