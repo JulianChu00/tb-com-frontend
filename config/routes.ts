@@ -65,52 +65,58 @@ export default [
         hideInMenu: true,
         component: './logistics/transportOrderManage/Index',
       },
+      {
+        path: '/logistics/coldChainOrder',
+        name: '冷链运输单管理',
+        hideInMenu: true,
+        component: './logistics/coldChainOrderManage/Index',
+      },
     ],
   },
-  // {
-  //   path: '/statistics',
-  //   name: '统计模块',
-  //   icon: 'DesktopOutlined',
-  //   routes: [
-  //     {
-  //       path: '/statistics',
-  //       redirect: '/statistics/order',
-  //     },
-  //     {
-  //       path: '/statistics/order',
-  //       name: '订单统计',
-  //       component: './statistics/orderList/Index',
-  //     },
+  {
+    path: '/statistics',
+    name: '统计模块',
+    icon: 'DesktopOutlined',
+    routes: [
+      {
+        path: '/statistics',
+        redirect: '/statistics/order',
+      },
+      {
+        path: '/statistics/order',
+        name: '订单统计',
+        component: './statistics/orderList/Index',
+      },
 
-  //   ],
-  // },
-  // {
-  //   path: '/systemManage',
-  //   name: '系统管理',
-  //   icon: 'SettingOutlined',
-  //   routes: [
-  //     {
-  //       path: '/systemManage',
-  //       redirect: '/systemManage/user',
-  //     },
-  //     {
-  //       path: '/systemManage/user',
-  //       name: '用户管理',
-  //       component: './system/userManage/Index',
-  //     },
-  //     {
-  //       path: '/systemManage/role',
-  //       name: '角色管理',
-  //       component: './system/roleManage/Index',
-  //     },
-  //     {
-  //       path: '/systemManage/menu',
-  //       name: '菜单管理',
-  //       component: './system/menuManage/Index',
-  //     },
+    ],
+  },
+  {
+    path: '/systemManage',
+    name: '系统管理',
+    icon: 'SettingOutlined',
+    routes: [
+      {
+        path: '/systemManage',
+        redirect: '/systemManage/user',
+      },
+      {
+        path: '/systemManage/user',
+        name: '用户管理',
+        component: './system/userManage/Index',
+      },
+      {
+        path: '/systemManage/role',
+        name: '角色管理',
+        component: './system/roleManage/Index',
+      },
+      {
+        path: '/systemManage/menu',
+        name: '菜单管理',
+        component: './system/menuManage/Index',
+      },
 
-  //   ],
-  // },
+    ],
+  },
 
   {
     path: '/',
