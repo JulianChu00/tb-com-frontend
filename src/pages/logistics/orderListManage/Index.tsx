@@ -17,7 +17,7 @@ import { getOrderList } from '@/services/Logistics';
 
 import OrganizationTreeSelect from '@/components/organization/OrganizationTreeSelect';
 import UploadFileModal from '@/components/Upload/UploadFileModal';
-import { randomString, downloadFile, exportData } from '@/utils/utils';
+import { randomString, downloadFile, exportData, getFormatDate } from '@/utils/utils';
 
 export default function OrderListManage() {
   const toOrderDetail = ({ orderNo }) => {
@@ -132,6 +132,10 @@ export default function OrderListManage() {
       width: 150,
       align: 'center',
       dataIndex: 'orderDate',
+      valueType: 'dateRange',
+      render: (text: any, record: any) => {
+        return <span>{getFormatDate(record.orderDate)}</span>;
+      },
     },
 
     {
@@ -281,9 +285,9 @@ export default function OrderListManage() {
           setLoading(true);
           console.log(params);
 
-          if (params.date) {
-            params.startTime = params.date[0];
-            params.endTime = params.date[1];
+          if (params.orderDate) {
+            params.startTime = params.orderDate[0];
+            params.endTime = params.orderDate[1];
           }
           if (params.orderType == 0) delete params.orderType;
 
@@ -293,7 +297,7 @@ export default function OrderListManage() {
 
           params.pageNum = params.current ? params.current : 0;
           delete params.current;
-          delete params.date;
+          delete params.orderDate;
           setQueryParams(params);
 
           return getOrderList(params);
