@@ -93,6 +93,8 @@ const EditableCell: React.FC<EditableCellProps> = ({
   let childNode = children;
 
   if (editable) {
+    console.log('childrenchildrenchildren', children);
+
     childNode = editing ? (
       <Form.Item
         style={{ margin: 0 }}
@@ -111,10 +113,10 @@ const EditableCell: React.FC<EditableCellProps> = ({
           onPressEnter={save}
           onBlur={save}
           onChange={(e) => {
-            if (dataIndex == 'telephone' && (!e.target.value || phoneReg.test(e.target.value))) {
+            if (!e.target.value || (dataIndex == 'telephone' && phoneReg.test(e.target.value))) {
               setPhoneTip('请输入信息');
               console.log('testtesttesttest', phoneReg.test(e.target.value));
-            } else {
+            } else if (dataIndex == 'telephone' && !phoneReg.test(e.target.value)) {
               setPhoneTip('只支持手机号码格式输入');
             }
           }}
@@ -124,7 +126,13 @@ const EditableCell: React.FC<EditableCellProps> = ({
       <>
         <div
           className={`editable-cell-value-wrap ${
-            (children[1] && phoneReg.test(children[1])) || dataIndex == 'remark' ? '' : 'error'
+            (dataIndex != 'telephone' && children[1] && children[1].toString().trim()) ||
+            (dataIndex == 'telephone' &&
+              children[1] &&
+              phoneReg.test(children[1].props.children)) ||
+            dataIndex == 'remark'
+              ? ''
+              : 'error'
           }`}
           style={{ paddingRight: 24, minHeight: 24 }}
           onClick={toggleEdit}
@@ -136,7 +144,11 @@ const EditableCell: React.FC<EditableCellProps> = ({
             fontSize: 10,
             color: '#ff4d4f',
             display:
-              (children[1] && phoneReg.test(children[1])) || dataIndex == 'remark'
+              (dataIndex !== 'telephone' && children[1] && children[1].toString().trim()) ||
+              (dataIndex == 'telephone' &&
+                children[1] &&
+                phoneReg.test(children[1].props.children)) ||
+              dataIndex == 'remark'
                 ? 'none'
                 : 'block',
           }}
@@ -241,9 +253,10 @@ const CarrierMsg: React.FC = (props: any) => {
       editable: editable,
       align: 'center',
       render: (text: any) => {
+        console.log(text);
+
         if (!text || phoneReg.test(text)) {
           setPhoneTip('请输入信息');
-          console.log('testtesttesttest', phoneReg.test(text));
         } else {
           setPhoneTip('只支持手机号码格式输入');
         }

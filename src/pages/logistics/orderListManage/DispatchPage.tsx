@@ -56,8 +56,8 @@ export default function DispatchPage(props: object) {
     }
     setOrderDetail(result.data);
     setOrderStatusObj({
-      orderStatus: result.data.orderInfo.orderStatus,
-      dataStatus: result.data.orderInfo.dataStatus,
+      orderStatus: result.data.orderInfo?.orderStatus,
+      dataStatus: result.data.orderInfo?.dataStatus,
     });
   };
 
