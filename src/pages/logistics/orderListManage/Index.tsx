@@ -298,7 +298,7 @@ export default function OrderListManage() {
           if (params.orderStatus == 0) delete params.orderStatus;
 
           params.pageNum = params.current ? params.current : 0;
-          params.deptNo = deptNo;
+          deptNo && (params.deptNo = deptNo);
           delete params.current;
           delete params.orderDate;
           setQueryParams(params);
