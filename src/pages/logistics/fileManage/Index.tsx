@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2022-07-21 19:05:04
+ * @LastEditTime: 2022-07-22 16:19:22
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -67,7 +67,7 @@ export default function FileManage(props: any) {
     },
     {
       title: '文件类型',
-      width: 200,
+      width: 100,
       ellipsis: true,
       dataIndex: 'fileType',
       valueType: 'select',
@@ -87,12 +87,12 @@ export default function FileManage(props: any) {
     },
     {
       title: '创建时间',
-      width: 100,
+      width: 200,
       ellipsis: true,
       dataIndex: 'fileCreateTime',
       valueType: 'dateRange',
       render: (text: any, record: any) => {
-        return <span>{getFormatDate(record.cooperationStart)}</span>;
+        return <span>{getFormatDate(record.fileCreateTime)}</span>;
       },
     },
     {
@@ -135,9 +135,9 @@ export default function FileManage(props: any) {
       valueEnum: orderStatusList,
       initialValue: '0',
       renderText: (text: number, record: any) => {
-        const colorData={
-          1:'#87d068',
-          2:'#f50'
+        const colorData = {
+          1: '#87d068',
+          2: '#f50'
         }
         return <Tag color={colorData[text]}>{record.fileStatusTxt}</Tag>;
       },
@@ -198,7 +198,13 @@ export default function FileManage(props: any) {
               <Button
                 type="link"
                 onClick={() => {
-                  handleExport(record);
+                  if (!record.fileAbnormalPath) {
+                    message.warning('暂无下载数据')
+                    return
+                  }
+                  downloadUrl(record.fileAbnormalPath, '');
+
+                  // handleExport(record);
                 }}
               >
                 下载
@@ -232,17 +238,12 @@ export default function FileManage(props: any) {
     setAbnormalModalVisible(true);
   };
 
-  // 刷新列表
-  const refreshData = () => {
-    ref?.current?.reload(); // 刷新表格数据
-    setSelectedRowKeys([]);
-  };
+
 
   // 新增/编辑弹窗参数
   const abnormalModalProps = {
     abnormalModalVisible,
     selectItem,
-    handleExport,
     setAbnormalModalVisible,
   };
 
@@ -268,7 +269,7 @@ export default function FileManage(props: any) {
         request={(params, sorter) => {
           setLoading(true);
           const { deptId, userId } = currentUser;
-          const { fileName,current, pageSize,fileCreateTime, fileType, fileCreateId, fileStatus } = params;
+          const { fileName, current, pageSize, fileCreateTime, fileType, fileCreateId, fileStatus } = params;
           const selectUser = userList[fileCreateId];
           const newParams = {
             pageNum: current,
@@ -276,8 +277,8 @@ export default function FileManage(props: any) {
             fileName,
             fileType: Number(fileType) ? fileType : '',
             fileStatus: Number(fileStatus) ? fileStatus : '',
-            fileCreateDateStart:fileCreateTime&&fileCreateTime.length?fileCreateTime[0]:'',
-            fileCreateDateEnd:fileCreateTime&&fileCreateTime.length?fileCreateTime[1]:'',
+            fileCreateDateStart: fileCreateTime && fileCreateTime.length ? fileCreateTime[0] : '',
+            fileCreateDateEnd: fileCreateTime && fileCreateTime.length ? fileCreateTime[1] : '',
 
             // fileCreateId: fileCreateId === '0' ?  userId : fileCreateId,
             deptId: fileCreateId === '0' ? deptId : selectUser?.deptId,
