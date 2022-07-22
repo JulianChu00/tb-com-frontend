@@ -258,7 +258,7 @@ export default function DispatchPage(props: object) {
   // 发送短信
   const sendMsg = () => {
     setMessageLoading(true);
-    smsSend({ messageParams })
+    smsSend(messageParams)
       .then((res) => {
         setMessageLoading(false);
         if (res.code == 200) {

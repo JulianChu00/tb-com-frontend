@@ -29,6 +29,7 @@ export default function OrderListManage() {
   useEffect(() => {}, []);
   const [queryParams, setQueryParams] = useState({}); //查询参数
   const [exportLoading, setExportLoading] = useState(false); //导出loading
+  const [deptNo, setDeptNo] = useState(''); //导出loading
 
   const columns = [
     {
@@ -112,6 +113,7 @@ export default function OrderListManage() {
             showSearch={true}
             onChange={(val: []) => {
               console.log(val, '选择的组织');
+              setDeptNo(val[0].id);
             }}
           />
         );
@@ -296,6 +298,7 @@ export default function OrderListManage() {
           if (params.orderStatus == 0) delete params.orderStatus;
 
           params.pageNum = params.current ? params.current : 0;
+          params.deptNo = deptNo;
           delete params.current;
           delete params.orderDate;
           setQueryParams(params);

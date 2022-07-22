@@ -3,6 +3,7 @@ import { Button, message, Upload, Divider, Spin, Space } from 'antd';
 import type { RcFile, UploadFile, UploadProps } from 'antd/es/upload/interface';
 import React, { useState } from 'react';
 import { uploadPictures, uploadLogisticsFile } from '@/services/Basic';
+import { checkAttachmentName } from '@/services/Logistics';
 
 interface orderUploadFileProps {
   accept?: string;
@@ -31,39 +32,68 @@ const OrderUploadFile: React.FC<orderUploadFileProps> = ({
   setUploadModalVisible,
 }) => {
   const [fileList, setFileList] = useState<UploadFile[]>([]);
+  const [checkResult, setCheckResult] = useState({});
+  const [isChecking, setIsChecking] = useState(false); //是否正在校验文件名
+  const [checkDialog, setCheckDialog] = useState(false); //校验后弹窗
+  const defaultExtention = '.doc,.docx,.zip,.rar,.pdf,.jpeg,.png';
 
-  const handleUpload = () => {
-    const form = new FormData();
-    fileList.forEach((file) => {
-      form.append('file', file);
-      form.append('fileType', 1);
-      setImportFile(file);
-    });
-    setIsUploading(true);
-    uploadLogisticsFile(form)
-      .then((res: any) => {
-        if (res.code === 200) {
-          onChange(res.data);
-          setIsUploading(false);
-          setFileList([]);
-          setIsError(false);
-          setUploadSuccess(true);
-        } else {
+  const checkAttachment = async () => {
+    try {
+      setIsChecking(true);
+      const result = await checkAttachmentName({ filName: fileList[0].name });
+      setIsChecking(false);
+      if (result.code !== 200) {
+        message.error(result.msg);
+        return;
+      }
+      setCheckResult(result.data);
+      setCheckDialog(true);
+    } catch (error) {
+      setIsChecking(false);
+      message.error(error);
+    }
+  };
+  const handleUpload = async () => {
+    if (checkResult.code == 500 && Object.keys(checkResult.data)[0] == '1') {
+      setUploadModalVisible(false);
+      setCheckDialog(false);
+    } else if (
+      checkResult.code == 200 ||
+      (checkResult.code == 500 && Object.keys(checkResult.data)[0] == '2')
+    ) {
+      setCheckDialog(false);
+      const form = new FormData();
+      fileList.forEach((file) => {
+        form.append('file', file);
+        form.append('fileType', 1);
+        setImportFile(file);
+      });
+      setIsUploading(true);
+      uploadLogisticsFile(form)
+        .then((res: any) => {
+          if (res.code === 200) {
+            onChange(res.data);
+            setIsUploading(false);
+            setFileList([]);
+            setIsError(false);
+            setUploadSuccess(true);
+          } else {
+            onChange(null);
+            setIsUploading(false);
+            setUploadSuccess(false);
+            setFileList([]);
+            // message.error(res.msg);
+            setIsError(true);
+          }
+        })
+        .catch(() => {
           onChange(null);
           setIsUploading(false);
           setUploadSuccess(false);
           setFileList([]);
-          // message.error(res.msg);
           setIsError(true);
-        }
-      })
-      .catch(() => {
-        onChange(null);
-        setIsUploading(false);
-        setUploadSuccess(false);
-        setFileList([]);
-        setIsError(true);
-      });
+        });
+    }
   };
 
   const props: UploadProps = {
@@ -85,10 +115,24 @@ const OrderUploadFile: React.FC<orderUploadFileProps> = ({
       return false;
     },
     fileList,
-    accept: accept || '.doc,.docx,.zip,.rar,.pdf',
+    accept: accept || defaultExtention,
   };
 
-  return isUploading ? (
+  return checkDialog ? (
+    <>
+      <p className="ant-upload-hint" style={{ fontSize: 18, textAlign: 'center' }}>
+        {Object.values(checkResult.data)[0]}
+      </p>
+      <Divider />
+      <Button
+        type="primary"
+        onClick={handleUpload}
+        style={{ margin: '60px auto 0px', textAlign: 'center', display: 'block' }}
+      >
+        确定
+      </Button>
+    </>
+  ) : isUploading ? (
     <>
       <p
         className="ant-upload-hint"
@@ -134,9 +178,7 @@ const OrderUploadFile: React.FC<orderUploadFileProps> = ({
         >
           上传文件
         </Button>
-        <p className="ant-upload-hint">
-          支持扩展名：{accept || '.doc,.docx,.zip,.rar,.pdf'} 表格文件
-        </p>
+        <p className="ant-upload-hint">支持扩展名：{accept || defaultExtention} 表格文件</p>
       </Upload>
       <Divider />
       <p className="ant-upload-hint" style={{ fontSize: 10, color: 'rgb(240, 7, 7)' }}>
@@ -144,7 +186,8 @@ const OrderUploadFile: React.FC<orderUploadFileProps> = ({
       </p>
       <Button
         type="primary"
-        onClick={handleUpload}
+        onClick={checkAttachment}
+        loading={isChecking}
         disabled={fileList.length === 0}
         style={{ margin: '60px auto 0px', textAlign: 'center', display: 'block' }}
       >

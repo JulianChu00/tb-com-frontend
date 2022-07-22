@@ -16,7 +16,7 @@ export default [
   {
     path: '/login',
     layout: false,
-    component: './login',
+    component: './login/Index',
   },
   // {
   //   path: '/basic',
