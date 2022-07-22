@@ -6,9 +6,9 @@
  * @LastEditTime: 2022-07-20 16:11:28
  */
 import { InboxOutlined, LoadingOutlined } from '@ant-design/icons';
-import { message, Upload,Space } from 'antd';
+import { message, Upload, Space } from 'antd';
 import React, { useState } from 'react';
-import { uploadPictures ,uploadLogisticsFile} from '@/services/Basic';
+import { uploadPictures, uploadLogisticsFile } from '@/services/Basic';
 const { Dragger } = Upload;
 
 interface uploadProps {
@@ -20,31 +20,30 @@ interface uploadProps {
   setImportFile: (val: any) => void;
 }
 const UploadFile: React.FC<uploadProps> = (props) => {
-  const { accept, onChange, value ,isOrder,setImportFile,setIsError} = props;
+  const { accept, onChange, value, isOrder, setImportFile, setIsError } = props;
   const [uploading, setUploading] = useState(false); //上传Loading
-
-//   物流订单上传
-  const uploadOrderExcel=(file:any)=>{
+  const defaultExtention = '.doc,.docx,.zip,.rar,.pdf,.jpeg,.png';
+  //   物流订单上传
+  const uploadOrderExcel = (file: any) => {
     setUploading(true);
     let form = new FormData();
     form.append('file', file.file);
     form.append('fileType', 1);
-    setImportFile(file.file)
+    setImportFile(file.file);
     uploadLogisticsFile(form).then((res: any) => {
       if (res.code === 200) {
         onChange(res.data);
         setUploading(false);
-        setIsError(false)
-
+        setIsError(false);
       } else {
         onChange(null);
         setUploading(false);
-        message.error(res.msg)
-        setIsError(true)
+        message.error(res.msg);
+        setIsError(true);
       }
     });
-  }
-  const uploadFile=(file:any)=>{
+  };
+  const uploadFile = (file: any) => {
     setUploading(true);
     let form = new FormData();
     form.append('file', file.file);
@@ -55,21 +54,20 @@ const UploadFile: React.FC<uploadProps> = (props) => {
       } else {
         onChange(null);
         setUploading(false);
-        message.error(res.msg)
-
+        message.error(res.msg);
       }
     });
-  }
+  };
   const draggerProps = {
     name: 'file',
     multiple: true,
-    accept: accept || '.doc,.docx,.zip,.rar,.pdf',
+    accept: accept || defaultExtention,
     showUploadList: false,
     customRequest(file: any) {
-      if(isOrder){
-        uploadOrderExcel(file)
-      }else{
-        uploadFile(file)
+      if (isOrder) {
+        uploadOrderExcel(file);
+      } else {
+        uploadFile(file);
       }
     },
 
@@ -81,16 +79,16 @@ const UploadFile: React.FC<uploadProps> = (props) => {
   return (
     <Dragger {...draggerProps}>
       <p className="ant-upload-drag-icon">{uploading ? <LoadingOutlined /> : <InboxOutlined />}</p>
-      {value? <p style={{fontSize:18}}>文件导入完成</p>:''}
+      {value ? <p style={{ fontSize: 18 }}>文件导入完成</p> : ''}
       {value ? (
         <Space>
-            <span>{value?.fileName}文件上传成功</span>
-            {value?.total?<span>共处理{value?.total ||0}条数据</span>:''}
+          <span>{value?.fileName}文件上传成功</span>
+          {value?.total ? <span>共处理{value?.total || 0}条数据</span> : ''}
         </Space>
       ) : (
         <div>
           <p className="ant-upload-text">点击或拖拽上传文件</p>
-          <p className="ant-upload-hint">支持扩展名：{accept || '.doc,.docx,.zip,.rar,.pdf'}</p>
+          <p className="ant-upload-hint">支持扩展名：{accept || defaultExtention}</p>
         </div>
       )}
     </Dragger>
