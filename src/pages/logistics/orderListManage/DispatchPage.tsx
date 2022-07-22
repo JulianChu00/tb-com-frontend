@@ -26,16 +26,19 @@ import {
 } from '@/services/Logistics';
 import { logisticsOrderStatusList } from '@/utils/common';
 
+interface OrderStatusObjProps {
+  orderStatus: any;
+  dataStatus: string | number;
+}
 export default function DispatchPage(props: object) {
   const { orderNo, from } = props.location.query; // url传递的参数
   const [orderDetail, setOrderDetail] = useState({});
   const [loading, setLoading] = useState(false);
-  const [carrierForm, setCarrierForm] = useState(null);
-  const [orderStatusObj, setOrderStatusObj] = useState({});
+  const [orderStatusObj, setOrderStatusObj] = useState<OrderStatusObjProps>({});
   const [dispatchSuccessVisible, setDispatchSuccessVisible] = useState(false); // 调度成功弹窗
   const [editSuccessVisible, setEditSuccessVisible] = useState(false); // 订单修改/取消订单弹窗
   const [messageLoading, setMessageLoading] = useState(false); // 发送短信loading
-  const [messageParams, setMessageParams] = useState({}); // 发送短信入参
+  const [messageParams, setMessageParams] = useState([]); // 发送短信入参
   const [DialogObj, setDialogObj] = useState({
     msg: '',
     transportOrderNo: '',
@@ -62,9 +65,6 @@ export default function DispatchPage(props: object) {
     const obj = { ...orderDetail, [key]: value };
     setOrderDetail(obj);
   };
-  const validateCarrierData = (form: React.SetStateAction<null>) => {
-    setCarrierForm(form);
-  };
 
   useEffect(() => {
     getOrderDetail();
@@ -77,7 +77,6 @@ export default function DispatchPage(props: object) {
       from == 'orderList' &&
       (['1', '2', '4'].includes(orderStatusObj.orderStatus) || orderStatusObj.dataStatus == '2'),
     from,
-    validateCarrierData,
     orderStatusObj,
   };
   // 修改订单
@@ -174,7 +173,7 @@ export default function DispatchPage(props: object) {
       setLoading(true);
       // eslint-disable-next-line @typescript-eslint/no-unused-expressions
       // carrierForm && (await carrierForm.validateFields());
-      const result = await cancelOrder({ orderNo });
+      const result: any = await cancelOrder({ orderNo });
       setLoading(false);
       if (result.code !== 200) {
         message.error(result.msg);
@@ -259,7 +258,7 @@ export default function DispatchPage(props: object) {
   // 发送短信
   const sendMsg = () => {
     setMessageLoading(true);
-    smsSend({})
+    smsSend({ messageParams })
       .then((res) => {
         setMessageLoading(false);
         if (res.code == 200) {
