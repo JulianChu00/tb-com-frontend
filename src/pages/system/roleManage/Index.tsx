@@ -33,14 +33,12 @@ export default function RoleManage( ) {
       dataIndex: 'roleSort',
       align: 'center',
       search: false,
-      sorter:true,
       width: 50,
     },
     {
       title:'账号',
       width: 50,
       ellipsis: true,
-      sorter:true,
       dataIndex: 'roleId',
       align: 'center',
     },
@@ -48,7 +46,6 @@ export default function RoleManage( ) {
       title:'角色名称',
       width: 100,
       ellipsis: true,
-      sorter:true,
       dataIndex: 'roleName',
       align: 'center',
     },
@@ -56,7 +53,6 @@ export default function RoleManage( ) {
       title:'创建时间',
       width: 150,
       ellipsis: true,
-      sorter:true,
       align: 'center',
       dataIndex: 'createTime',
       valueType:'dateTimeRange',
@@ -70,7 +66,6 @@ export default function RoleManage( ) {
       width: 50,
       dataIndex: 'status',
       align: 'center',
-      sorter:true,
       valueEnum: {
         0: { text: '正常' },
         1: { text: '停用' },
@@ -87,7 +82,6 @@ export default function RoleManage( ) {
     {
       title:'备注',
       width: 100,
-      sorter:true,
       search: false,
       ellipsis: true,
       dataIndex: 'remark',
@@ -123,14 +117,6 @@ export default function RoleManage( ) {
   // 表格loading
   const [loading, setLoading] = useState(false);
   const [addFormVisible, setAddFormVisible] = useState(false); //新增/编辑弹窗
-  const [queryParams, setQueryParams] = useCallbackState({
-    roleSort: 'desc',
-    roleId:'desc',
-    createTime: 'desc',
-    roleName: 'desc',
-    status: 'desc',
-    remark:'desc',
-  });
   const [editItem, setEditItem] = useState<EditItem>({
     roleSort: '',
     roleId: '',
@@ -174,10 +160,6 @@ export default function RoleManage( ) {
     if(record.remark=='超级管理员'){message.error('不允许操作超级管理员！');}
     else{
       const roleId = record.roleId;
-      setQueryParams({
-        ...queryParams,
-        roleId: roleId,
-      });
       const params = { roleId };
       setAddFormVisible(true);
       setEditItem(record);

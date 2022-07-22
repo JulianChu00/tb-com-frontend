@@ -36,18 +36,6 @@ export default function UserManage( ) {
   const [addFormVisible, setAddFormVisible] = useState(false); //新增/编辑弹窗
   // 显示loading加载
   const [loading, setLoading] = useState(false);
-  const [queryParams, setQueryParams] = useCallbackState({
-    userId: 'desc',
-    userName:'desc',
-    nickName: 'desc',
-    phonenumber:'desc',
-    sex:'desc',
-    createTime: 'desc',
-    status: 'desc',
-    remark: 'desc',
-    password:'desc',
-    email:'desc',
-  });
   const [editItem, setEditItem] = useState<EditItem>({
     userId: 0,
     userName: '',
@@ -95,10 +83,6 @@ export default function UserManage( ) {
   // 编辑函数的书写,并且监听userid的改变
   const handleEdit = (record: any) => {
     const userId = record.userId;
-    setQueryParams({
-      ...queryParams,
-      userId: userId,
-    });
     const params = { userId };
     setAddFormVisible(true);
     setEditItem(record);
@@ -110,14 +94,12 @@ export default function UserManage( ) {
       dataIndex: 'userId',
       width: 50,
       align: 'center',
-      sorter:true,
     },
     {
       title:'登录账号',
       align: 'center',
       width: 80,
       ellipsis: true,
-      sorter:true,
       dataIndex: 'userName',
     },
     {
@@ -125,7 +107,6 @@ export default function UserManage( ) {
       align: 'center',
       width: 80,
       ellipsis: true,
-      sorter:true,
       dataIndex: 'nickName',
     },
     {
@@ -133,14 +114,12 @@ export default function UserManage( ) {
       width: 100,
       align: 'center',
       ellipsis: true,
-      sorter:true,
       dataIndex: 'phonenumber',
     },
     {
       title:'性别',
       align: 'center',
       ellipsis: true,
-      sorter:true,
       width: 50,
       search:false,
       dataIndex: 'sex',
@@ -155,7 +134,6 @@ export default function UserManage( ) {
     {
       title:'邮箱',
       ellipsis: true,
-      sorter:true,
       search:false,
       align: 'center',
       width: 100,
@@ -166,7 +144,6 @@ export default function UserManage( ) {
       align: 'center',
       search: false,
       ellipsis: true,
-      sorter:true,
       width: 100,
       dataIndex: 'password',
     },
@@ -174,7 +151,6 @@ export default function UserManage( ) {
       title: '创建时间',
       ellipsis: true,
       align: 'center',
-      sorter:true,
       width: 100,
       dataIndex: 'createTime',
       valueType:'dateTimeRange',
@@ -186,7 +162,6 @@ export default function UserManage( ) {
       title: '部门名称',
       ellipsis: true,
       align: 'center',
-      sorter:true,
       width: 100,
       dataIndex: 'deptName',
       render: (text: any, record: any) => {
@@ -198,7 +173,6 @@ export default function UserManage( ) {
     {
       title: '状态',
       ellipsis: true,
-      sorter:true,
       width: 50,
       valueType:'select',
       align: 'center',
@@ -217,7 +191,6 @@ export default function UserManage( ) {
       ellipsis: true,
       width: 100,
       search: false,
-      sorter:true,
       dataIndex: 'remark',
     },
     {

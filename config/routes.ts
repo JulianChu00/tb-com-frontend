@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:52
- * @LastEditTime: 2022-07-22 16:33:23
+ * @LastEditTime: 2022-07-15 15:49:44
  */
 export default [
   {
@@ -76,6 +76,7 @@ export default [
   {
     path: '/statistics',
     name: '统计模块',
+    hideInMenu: true,
     icon: 'DesktopOutlined',
     routes: [
       {
@@ -120,7 +121,7 @@ export default [
 
   {
     path: '/',
-    redirect: '/login',
+    redirect: '/basic/carrier',
   },
   {
     component: './404',
