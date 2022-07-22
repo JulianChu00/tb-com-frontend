@@ -97,7 +97,9 @@ export default function OrderListManage() {
       dataIndex: 'urgentStatus',
       render: (text: string, record: any) => {
         return (
-          <span style={{ color: 'rgb(236,27,19)' }}>{record.urgentStatus == 1 ? '否' : '是'}</span>
+          <span style={{ color: record.urgentStatus == 2 ? 'rgb(236,27,19)' : '' }}>
+            {record.urgentStatus == 1 ? '否' : '是'}
+          </span>
         );
       },
     },
