@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-14 07:57:32
- * @LastEditTime: 2022-07-19 17:00:30
+ * @LastEditTime: 2022-07-22 16:18:04
  */
 import React from 'react'
 import { Button, Modal } from 'antd';
@@ -12,13 +12,12 @@ interface abnormalModalProps {
   abnormalModalVisible: boolean;
   selectItem:any,
   setAbnormalModalVisible: (val: boolean) => void;
-  handleExport: (val: any) => void;
 }
 
 
 const AbnormalDataModal: React.FC<abnormalModalProps> = (props) => {
 
-  const { abnormalModalVisible, setAbnormalModalVisible ,selectItem,handleExport} = props;
+  const { abnormalModalVisible, setAbnormalModalVisible ,selectItem,} = props;
 
   const handleCancel = () => {
     setAbnormalModalVisible(false)
@@ -29,7 +28,7 @@ const AbnormalDataModal: React.FC<abnormalModalProps> = (props) => {
       footer={null}
       width={1200}
       onCancel={handleCancel}>
-      <AbnormalDataTable data={selectItem} handleExport={handleExport}/>
+      <AbnormalDataTable data={selectItem} />
     </Modal>
   )
 }

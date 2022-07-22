@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2022-07-20 18:40:23
+ * @LastEditTime: 2022-07-22 16:30:46
  */
 
 import React, { useState, useRef } from 'react'
@@ -12,10 +12,10 @@ import moment from 'moment'
 import { ProList } from '@ant-design/pro-components';
 import { Button, Space, Modal, message, Badge } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
-import { getCarrierList, getCarrierById, deleteCarrier, updateCarrier } from '@/services/Basic'
+import { getCarrierList, getCarrierById, deleteCarrier, updateCarrier, fileStoragePreviewFile } from '@/services/Basic'
 import styles from './carrierStyle.less'
 import AddForm from './AddForm';
-import { getMomentDate } from '@/utils/utils'
+import { getMomentDate,downloadUrl } from '@/utils/utils'
 import { IMAGE_PATH } from '@/utils/common'
 import UploadFileModal from '@/components/Upload/UploadFileModal'
 
@@ -42,8 +42,8 @@ export default function Index() {
     setSelectRowKey([]);
   };
   // 编辑
-  const handleEdit = () => {
-    getCarrierById({ id: selectRowKey[0] }).then((res: any) => {
+  const handleEdit = (id?: string) => {
+    getCarrierById({ id: id || selectRowKey[0] }).then((res: any) => {
       if (res.code === 200) {
         const { registrationTime, contractStatus, contractStartTime, contractEndTime } = res.data
         const newData = {
@@ -63,23 +63,24 @@ export default function Index() {
 
   }
   // 点击上传
-  const handleUpload = (id: string, name: string) => {
-    setUploadType(name)
-    getCarrierById({ id: id }).then((res: any) => {
-      if (res.code === 200) {
-        const { registrationTime, contractStatus, contractStartTime, contractEndTime } = res.data
-        const newData = {
-          ...res.data,
-          registrationTime: getMomentDate(registrationTime),
-          contractTime: contractStartTime ? [getMomentDate(contractStartTime), getMomentDate(contractEndTime)] : [],
-          contractStatus: contractStatus === '0' ? true : false
-        }
-        setEditItem(newData)
-        setUploadModalVisible(true)
-      } else {
-        setEditItem({})
-      }
-    })
+  const handleUpload = (id: string) => {
+    handleEdit(id)
+    // setUploadType(name)
+    // getCarrierById({ id: id }).then((res: any) => {
+    //   if (res.code === 200) {
+    //     const { registrationTime, contractStatus, contractStartTime, contractEndTime } = res.data
+    //     const newData = {
+    //       ...res.data,
+    //       registrationTime: getMomentDate(registrationTime),
+    //       contractTime: contractStartTime ? [getMomentDate(contractStartTime), getMomentDate(contractEndTime)] : [],
+    //       contractStatus: contractStatus === '0' ? true : false
+    //     }
+    //     setEditItem(newData)
+    //     setUploadModalVisible(true)
+    //   } else {
+    //     setEditItem({})
+    //   }
+    // })
   }
   /**
    * @description: 
@@ -146,6 +147,14 @@ export default function Index() {
         refreshData();
       } else {
         message.error('删除失败')
+      }
+    })
+  }
+  // 预览文件
+  const previewFile = (fileId: string) => {
+    fileStoragePreviewFile({ fileId }).then((res: any) => {
+      if (res) {
+        downloadUrl(res,'')
       }
     })
   }
@@ -237,8 +246,8 @@ export default function Index() {
             render: (_, row) => {
               return (
                 <>
-                  {row.contractStatus ? <Badge status={row.contractStatus === '0' ? "processing" : "error"} />:''}
-                  <span>{row.contractStatus?(row.contractStatus === '0' ? '进行中' : '终止合作'):''}</span>
+                  {row.contractStatus ? <Badge status={row.contractStatus === '0' ? "processing" : "error"} /> : ''}
+                  <span>{row.contractStatus ? (row.contractStatus === '0' ? '进行中' : '终止合作') : ''}</span>
                 </>
               );
             },
@@ -276,11 +285,11 @@ export default function Index() {
                     <Space size={0}>
                       {
                         businessLicenseFileId ?
-                          <span >营业执照【<span className={styles.uploadedText}>已上传（点击查看）</span>】</span> : <span>营业执照【<span className={styles.no_uploadText} onClick={() => { handleUpload(row.id, 'businessLicense') }}>未上传（点击上传）</span>】</span>
+                          <span >营业执照【<span className={styles.uploadedText} onClick={() => { previewFile(row.businessLicenseFileId) }}>已上传（点击查看）</span>】</span> : <span>营业执照【<span className={styles.no_uploadText} onClick={() => { handleUpload(row.id, 'businessLicense') }}>未上传（点击上传）</span>】</span>
                       }
                       {
                         transportPermitFileId ?
-                          <span >道路运输许可证【<span className={styles.uploadedText}>已上传（点击查看）</span>】</span> : <span >道路运输许可证【<span className={styles.no_uploadText} onClick={() => { handleUpload(row.id, 'transportPermit') }}>未上传（点击上传）</span>】</span>
+                          <span >道路运输许可证【<span className={styles.uploadedText} onClick={() => { previewFile(row.transportPermitFileId) }}>已上传（点击查看）</span>】</span> : <span >道路运输许可证【<span className={styles.no_uploadText} onClick={() => { handleUpload(row.id, 'transportPermit') }}>未上传（点击上传）</span>】</span>
                       }
                     </Space>
                   </div>
