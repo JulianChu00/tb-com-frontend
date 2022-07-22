@@ -91,3 +91,8 @@ export const selectAllUserUndownDept = async (data: any) => {
   return await apiGet(`/system/user/selectAllUserUndownDept`, data);
 };
 
+// 用户新增页面部门下拉列表-用户信息
+
+export const treeSelectList = async (data: any) => {
+  return await apiGet(`/system/dept/treeSelectList`, data);
+ };

@@ -39,7 +39,7 @@ const refreshData = () => {
     }else if(editItem.children){
       message.error('子节点不为空，不能删除！');
     }else{
-      delCatalogApi({ id }).then(() => {// id: parseInt(id) 
+      delCatalogApi({ id:parseInt(id) }).then(() => {
         message.success('删除成功！');
         refreshData();
       });
@@ -200,6 +200,7 @@ const handleEdit = () => {
         ]}
         request={(params, sorter) => {
           setLoading(true);
+          console.log(params)
           return catalogListApi(params);
         }}
         expandable={{

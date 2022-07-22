@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-19 08:32:28
- * @LastEditTime: 2022-07-20 16:57:53
+ * @LastEditTime: 2022-07-21 16:12:39
  */
 
 import { useEffect, useState, useRef } from "react";
@@ -458,4 +458,17 @@ export function getSelectData(data) {
  */
 export function downloadFile() {
   downloadUrl(DOWNLOAD_URL, '')
+}
+
+export function getIdListForTree (list, idList) {
+ Array.isArray(list) && list.forEach((item) => {
+   idList.push(item.key)
+   getIdListForTree(item.children, idList)
+ })
+}
+
+export function getKey(list){
+ let idList=[]
+ getIdListForTree(list,idList)
+ return idList
 }
