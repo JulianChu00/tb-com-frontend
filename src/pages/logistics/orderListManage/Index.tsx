@@ -132,7 +132,7 @@ export default function OrderListManage() {
       width: 150,
       align: 'center',
       dataIndex: 'orderDate',
-      valueType: 'dateRange',
+      valueType: 'dateTimeRange',
       render: (text: any, record: any) => {
         return <span>{getFormatDate(record.orderDate)}</span>;
       },
