@@ -32,6 +32,7 @@ export default function RoleManage( ) {
       ellipsis: true,
       dataIndex: 'roleSort',
       align: 'center',
+      search: false,
       sorter:true,
       width: 50,
     },
@@ -44,7 +45,7 @@ export default function RoleManage( ) {
       align: 'center',
     },
     {
-      title:'姓名',
+      title:'角色名称',
       width: 100,
       ellipsis: true,
       sorter:true,
@@ -144,13 +145,15 @@ export default function RoleManage( ) {
   };
   // 删除数据
   const handleDelete = (record: any) => {
-    if(record.remark=='超级管理员'){message.error('不允许操作超级管理员！');}
-    else{
-      delRoleApi({ ids: [record.roleId] }).then((res) => {
-      message.success('删除成功！');
-      refreshData();
+      delRoleApi({ ids: [record.roleId] }).then((res: any) => {
+        if(res.code==200){
+          message.success('删除成功！');
+          refreshData();
+        }
+        else{
+          message.error(res.msg)
+        }
     });
-    }
   };
   // 删除数据确认
   const handleDeleteConfirm=(record: any)=>{
@@ -170,12 +173,12 @@ export default function RoleManage( ) {
   const handleEdit = (record: any) => {
     if(record.remark=='超级管理员'){message.error('不允许操作超级管理员！');}
     else{
-      const userId = record.roleId;
+      const roleId = record.roleId;
       setQueryParams({
         ...queryParams,
-        userId: userId,
+        roleId: roleId,
       });
-      const params = { userId };
+      const params = { roleId };
       setAddFormVisible(true);
       setEditItem(record);
    }
@@ -217,13 +220,21 @@ export default function RoleManage( ) {
       </Button>
       ]}
       pagination={{pageSize: 10}}
-      request={(params, sorter) => {
+      request={(params) => {
         setLoading(true);
-        const {createTime}=params
+        const {createTime,current}=params
+        delete params.createTime
+        delete params.current
         const new_params={
           ...params,
-          beginTime:createTime?createTime[0]:'',
-          endTime:createTime?createTime[1]:''
+          // beginTime: createTime?createTime[0]:'',
+          // endTime: createTime?createTime[1]:'',
+          pageNum: current,
+          roleSort: params.roleSort? params.roleSort.replace(/\s/g, ""): '',
+          roleId: params.roleId ? params.roleId.replace(/\s/g, ""): '',
+          roleName: params.roleName ? params.roleName.replace(/\s/g, ""): '',
+          'params%5BbeginTime%5D':createTime?createTime[0]:'',
+          'params%5BendTime%5D':createTime?createTime[1]:'',
         }
         return roleListApi(new_params)
       }}

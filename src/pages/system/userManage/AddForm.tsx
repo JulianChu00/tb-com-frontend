@@ -82,12 +82,14 @@ const onSelect = (selectedKeysValue: React.Key[], info: any) => {
       createTime,
       status,
       remark,
+      deptName,
       password,
       email,
     } = values;
     let params = {
       userName,
       nickName,
+      deptName,
       phonenumber,
       sex,
       createTime: changeTime?changeTime:oldTime,
@@ -101,19 +103,30 @@ const onSelect = (selectedKeysValue: React.Key[], info: any) => {
     const { userId} = editItem;
     if (userId) {
       UsersUpdate({ ...params,userId:userId, 
-      }).then((res) => {
+      }).then((res: any) => {
+        if(res.code==200){
           message.success('编辑成功！');
           refreshData();
           handleCancel();
+        }
+        else{
+          message.error(res.msg)
+        }
       });
     } else {
-      UsersAdd(params).then((res) => {
+      UsersAdd(params).then((res: any) => {
+        if(res.code==200){
           message.success('新增成功！');
           refreshData();
           handleCancel();
+        }
+        else{
+          message.error(res.msg)
+        }
       });
     }
   };
+  console.log(editItem.deptName)
   const onChange = (
     value: DatePickerProps['value'],
     dateString: string,
@@ -134,7 +147,6 @@ const queryRoles = (params: any) => {
   roleListApi(params).then((res: any) => {
       if (res.success == true) {
         setRoleApi(res.data)
-        console.log(roleApi,'ppppppppppppp')
       } else {
         setRoleApi([])
       }
@@ -184,9 +196,11 @@ const new_data=JSON.parse(JSON.stringify(datas).replaceAll(/roleName/g,'title'))
             <Form.Item
               label="选择部门"
               name="deptName"
+              rules={[{ required: true }]}
             >
               <UserTreeSelect
                 showSearch={true}
+                placeholder={editItem.dept==null?'请选择用户的部门':editItem.dept.deptName}
                 onChange={(val: []) => {
                   selectDeptId=val[val.length-1]['id'];
               }}
@@ -257,7 +271,7 @@ const new_data=JSON.parse(JSON.stringify(datas).replaceAll(/roleName/g,'title'))
             <Form.Item
               label="用户性别"
               name="sex"
-
+              rules={[{ required: true }]}
             >
               <Select>
                 <Option value="1">女</Option>
