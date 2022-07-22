@@ -292,14 +292,14 @@ export default function DispatchPage(props: object) {
       ) {
         reject(false);
       }
-      if (phoneReg.test(orderInfo.unloadingPointTelephone)) {
+      if (!phoneReg.test(orderInfo.unloadingPointTelephone)) {
         reject(false);
       }
       orderVehicle.forEach((ele) => {
         if (!(ele.carNo && ele.carrierName && ele.driverName && ele.telephone)) {
           reject(false);
         }
-        if (phoneReg.test(ele.telephone)) {
+        if (!phoneReg.test(ele.telephone)) {
           reject(false);
         }
       });
