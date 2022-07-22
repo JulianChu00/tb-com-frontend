@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:52
- * @LastEditTime: 2022-07-22 16:31:07
+ * @LastEditTime: 2022-07-15 15:49:44
  */
 export default [
   {
@@ -18,23 +18,23 @@ export default [
     layout: false,
     component: './login/Index',
   },
-  // {
-  //   path: '/basic',
-  //   name: '基础信息管理',
-  //   icon: 'AuditOutlined',
-  //   routes: [
-  //     {
-  //       path: '/basic',
-  //       redirect: '/basic/carrier',
-  //     },
-  //     {
-  //       path: '/basic/carrier',
-  //       name: '承运商管理',
-  //       component: './basicManage/carrierManage/Index',
-  //     },
+  {
+    path: '/basic',
+    name: '基础信息管理',
+    icon: 'AuditOutlined',
+    routes: [
+      {
+        path: '/basic',
+        redirect: '/basic/carrier',
+      },
+      {
+        path: '/basic/carrier',
+        name: '承运商管理',
+        component: './basicManage/carrierManage/Index',
+      },
 
-  //   ],
-  // },
+    ],
+  },
   {
     path: '/logistics',
     name: '物流模块',
@@ -76,6 +76,7 @@ export default [
   {
     path: '/statistics',
     name: '统计模块',
+    hideInMenu: true,
     icon: 'DesktopOutlined',
     routes: [
       {
@@ -120,7 +121,7 @@ export default [
 
   {
     path: '/',
-    redirect: '/login',
+    redirect: '/basic/carrier',
   },
   {
     component: './404',
