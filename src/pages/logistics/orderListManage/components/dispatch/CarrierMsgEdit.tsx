@@ -93,8 +93,6 @@ const EditableCell: React.FC<EditableCellProps> = ({
   let childNode = children;
 
   if (editable) {
-    console.log('childrenchildrenchildren', children);
-
     childNode = editing ? (
       <Form.Item
         style={{ margin: 0 }}
@@ -253,8 +251,6 @@ const CarrierMsg: React.FC = (props: any) => {
       editable: editable,
       align: 'center',
       render: (text: any) => {
-        console.log(text);
-
         if (!text || phoneReg.test(text)) {
           setPhoneTip('请输入信息');
         } else {
