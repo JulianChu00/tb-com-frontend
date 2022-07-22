@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2022-07-22 16:19:22
+ * @LastEditTime: 2022-07-22 16:56:02
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -31,7 +31,6 @@ export default function FileManage(props: any) {
   const [loading, setLoading] = useState(false);
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [abnormalModalVisible, setAbnormalModalVisible] = useState(false); //异常数据弹窗
-  const [selectedRowKeys, setSelectedRowKeys] = useState<any[]>([]);
   const [selectItem, setSelectItem] = useState({}); //查看单个数据
   const [userList, setUserList] = useState({}); //查看用户列表
 
@@ -40,7 +39,7 @@ export default function FileManage(props: any) {
   }, []);
   // 查询用户信息
   const queryUserList = () => {
-    selectAllUserUndownDept({}).then((res: any) => {
+    selectAllUserUndownDept({userId:''}).then((res: any) => {
       if (res.code === 200) {
         const defaultUser = {
           '0': '全部',
