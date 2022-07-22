@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-expressions */
 /*
  * @fileTile: 调度/运输单详情
  * @Description:
@@ -324,6 +325,24 @@ export default function DispatchPage(props: object) {
       centered: true,
       onOk: () => {
         if (type == 'schedule') {
+          if (orderStatusObj.orderStatus == '1') {
+            const newOrderNode = orderDetail.orderNode;
+            newOrderNode.forEach((item) => {
+              if (item.nodeRequired == '1') {
+                item.timeRequired === null && (item.timeRequired = 1);
+                item.addressRequired === null && (item.addressRequired = 1);
+                item.attachmentRequired === null && (item.attachmentRequired = 1);
+                item.mileageRequired === null && (item.mileageRequired = 1);
+              }
+              if (
+                (item.orderNodeCode == '4' || item.orderNodeCode == '5') &&
+                item.nodeRequired == '1'
+              ) {
+                item.orderGoodsRequired === null && (item.orderGoodsRequired = 1);
+              }
+            });
+            updateData(newOrderNode, 'orderNode');
+          }
           handleOrderSchedule();
         } else if (type == 'cancel') {
           cancelEditOrder();
