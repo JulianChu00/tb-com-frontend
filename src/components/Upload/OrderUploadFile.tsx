@@ -108,7 +108,7 @@ const OrderUploadFile: React.FC<orderUploadFileProps> = ({
     <>
       {value ? <p style={{ fontSize: 18, textAlign: 'center' }}>文件导入完成</p> : ''}
       <div style={{ textAlign: 'center' }}>
-        <span>{value?.fileName}文件上传成功</span>
+        <span>【{value?.fileName}】文件上传成功，</span>
         {value?.total ? <span>共处理{value?.total || 0}条数据</span> : ''}
       </div>
       <Divider />
