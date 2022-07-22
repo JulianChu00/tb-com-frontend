@@ -163,7 +163,7 @@ interface DataType {
 type ColumnTypes = Exclude<EditableTableProps['columns'], undefined>;
 
 const CarrierMsg: React.FC = (props: any) => {
-  const { detailInfo, updateData, editable, from, validateCarrierData } = props;
+  const { detailInfo, updateData, editable, from } = props;
 
   const dataSource = detailInfo.orderVehicle || [];
 
@@ -230,7 +230,7 @@ const CarrierMsg: React.FC = (props: any) => {
       key: 'transportOrderNo',
       editable: false,
       align: 'center',
-      render: (text: any, record: { id: React.Key }) => {
+      render: (text: any) => {
         return (
           <a
             style={{ textDecoration: 'underline' }}
@@ -254,7 +254,7 @@ const CarrierMsg: React.FC = (props: any) => {
       title: '操作',
       dataIndex: 'operation',
       align: 'center',
-      render: (_, record: { id: React.Key }) => {
+      render: (_: any, record: any) => {
         return (
           <Space>
             {dataSource.length > 1 && editable ? (
@@ -277,9 +277,6 @@ const CarrierMsg: React.FC = (props: any) => {
     });
     // setDataSource(newData);
     updateData(newData, 'orderVehicle');
-  };
-  const settingformdata = (obj: any) => {
-    validateCarrierData(obj);
   };
   const components = {
     body: {

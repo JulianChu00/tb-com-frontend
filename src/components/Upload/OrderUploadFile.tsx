@@ -1,0 +1,157 @@
+import { UploadOutlined } from '@ant-design/icons';
+import { Button, message, Upload, Divider, Spin, Space } from 'antd';
+import type { RcFile, UploadFile, UploadProps } from 'antd/es/upload/interface';
+import React, { useState } from 'react';
+import { uploadPictures, uploadLogisticsFile } from '@/services/Basic';
+
+interface orderUploadFileProps {
+  accept?: string;
+  isOrder?: boolean;
+  value: any;
+  isUploading: boolean;
+  uploadSuccess: boolean;
+  onChange: (val: any) => void;
+  setIsError: (val: boolean) => void;
+  setIsUploading: (val: boolean) => void;
+  setUploadSuccess: (val: boolean) => void;
+  setUploadModalVisible: (val: boolean) => void;
+  setImportFile: (val: any) => void;
+}
+const OrderUploadFile: React.FC<orderUploadFileProps> = ({
+  accept,
+  onChange,
+  isUploading,
+  uploadSuccess,
+  value,
+  isOrder,
+  setImportFile,
+  setIsError,
+  setIsUploading,
+  setUploadSuccess,
+  setUploadModalVisible,
+}) => {
+  const [fileList, setFileList] = useState<UploadFile[]>([]);
+
+  const handleUpload = () => {
+    const form = new FormData();
+    fileList.forEach((file) => {
+      form.append('file', file);
+      form.append('fileType', 1);
+      setImportFile(file);
+    });
+    setIsUploading(true);
+    uploadLogisticsFile(form)
+      .then((res: any) => {
+        if (res.code === 200) {
+          onChange(res.data);
+          setIsUploading(false);
+          setFileList([]);
+          setIsError(false);
+          setUploadSuccess(true);
+        } else {
+          onChange(null);
+          setIsUploading(false);
+          setUploadSuccess(false);
+          setFileList([]);
+          // message.error(res.msg);
+          setIsError(true);
+        }
+      })
+      .catch(() => {
+        onChange(null);
+        setIsUploading(false);
+        setUploadSuccess(false);
+        setFileList([]);
+        setIsError(true);
+      });
+  };
+
+  const props: UploadProps = {
+    onRemove: (file) => {
+      const index = fileList.indexOf(file);
+      const newFileList = fileList.slice();
+      newFileList.splice(index, 1);
+      setFileList(newFileList);
+      onChange(...newFileList);
+    },
+    beforeUpload: (file) => {
+      // if (fileList.some((val) => val.name == file.name)) {
+      //   message.error('请勿上传重复文件');
+      // } else {
+      setFileList([file]);
+      onChange(...fileList);
+      // }
+
+      return false;
+    },
+    fileList,
+    accept: accept || '.doc,.docx,.zip,.rar,.pdf',
+  };
+
+  return isUploading ? (
+    <>
+      <p
+        className="ant-upload-hint"
+        style={{ fontWeight: 400, fontSize: 14, color: 'rgb(16, 16, 16)' }}
+      >
+        正在导入文件：【{fileList.map((val) => val.name).join('/')}】,请稍等
+      </p>
+      <p
+        className="ant-upload-hint"
+        style={{ fontWeight: 400, fontSize: 14, color: 'rgb(16, 16, 16)' }}
+      >
+        系统会对文件中数据检查，包括订单编号是否重复、数据完整性、数据格式
+      </p>
+      <Spin size="large" style={{ textAlign: 'center', display: 'block', marginTop: 50 }} />
+    </>
+  ) : uploadSuccess ? (
+    <>
+      {value ? <p style={{ fontSize: 18, textAlign: 'center' }}>文件导入完成</p> : ''}
+      <div style={{ textAlign: 'center' }}>
+        <span>【{value?.fileName}】文件上传成功，</span>
+        {value?.total ? <span>共处理{value?.total || 0}条数据</span> : ''}
+      </div>
+      <Divider />
+      <Button
+        type="text"
+        size="large"
+        danger
+        onClick={() => {
+          setUploadModalVisible(false);
+        }}
+        style={{ margin: '24px auto 0px', textAlign: 'center', display: 'block' }}
+      >
+        确认
+      </Button>
+    </>
+  ) : (
+    <>
+      <Upload {...props}>
+        <Button
+          icon={<UploadOutlined />}
+          size="large"
+          style={{ marginBottom: 10, width: 200, borderRadius: 4 }}
+        >
+          上传文件
+        </Button>
+        <p className="ant-upload-hint">
+          支持扩展名：{accept || '.doc,.docx,.zip,.rar,.pdf'} 表格文件
+        </p>
+      </Upload>
+      <Divider />
+      <p className="ant-upload-hint" style={{ fontSize: 10, color: 'rgb(240, 7, 7)' }}>
+        *当前页面操作时，上传成功后，若重新上传则覆盖原文件
+      </p>
+      <Button
+        type="primary"
+        onClick={handleUpload}
+        disabled={fileList.length === 0}
+        style={{ margin: '60px auto 0px', textAlign: 'center', display: 'block' }}
+      >
+        确定
+      </Button>
+    </>
+  );
+};
+
+export default OrderUploadFile;

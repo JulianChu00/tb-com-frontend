@@ -10,29 +10,16 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Button, Tag } from 'antd';
 import { history } from 'umi';
 import { GridContent } from '@ant-design/pro-layout';
-import ProTable, { ActionType } from '@ant-design/pro-table';
+import type { ActionType } from '@ant-design/pro-table';
+import ProTable from '@ant-design/pro-table';
 import { orderTypeList, logisticsOrderStatusList, orderStatusList } from '@/utils/common';
 import { getOrderList } from '@/services/Logistics';
 
 import OrganizationTreeSelect from '@/components/organization/OrganizationTreeSelect';
 import UploadFileModal from '@/components/Upload/UploadFileModal';
-import { randomString, downloadFile, exportData } from '@/utils/utils';
-import AbnormalDataModal from './components/AbnormalDataModal';
+import { randomString, downloadFile, exportData, getFormatDate } from '@/utils/utils';
 
-interface EditItem {
-  fileName: string;
-  orderNo: string;
-  Relation: string;
-  dataStatus: string;
-  orderStatus: string;
-  orderType: string;
-  deptNo: string;
-  createTime: string;
-  date: string[];
-  Id: string;
-  orderCreatePerson: string;
-}
-export default function orderListManage() {
+export default function OrderListManage() {
   const toOrderDetail = ({ orderNo }) => {
     history.push({
       pathname: '/logistics/dispatch',
@@ -42,8 +29,6 @@ export default function orderListManage() {
   useEffect(() => {}, []);
   const [queryParams, setQueryParams] = useState({}); //查询参数
   const [exportLoading, setExportLoading] = useState(false); //导出loading
-  const [abnormalModalVisible, setAbnormalModalVisible] = useState(false); //异常数据弹窗
-  const [selectItem, setSelectItem] = useState({}); //查看单个数据
 
   const columns = [
     {
@@ -147,6 +132,10 @@ export default function orderListManage() {
       width: 150,
       align: 'center',
       dataIndex: 'orderDate',
+      valueType: 'dateTimeRange',
+      render: (text: any, record: any) => {
+        return <span>{getFormatDate(record.orderDate)}</span>;
+      },
     },
 
     {
@@ -158,7 +147,7 @@ export default function orderListManage() {
       valueType: 'select',
       valueEnum: orderStatusList,
       initialValue: '0',
-      renderText: (text: string, record: any) => {
+      renderText: (text: string) => {
         return text == '2' ? (
           <a style={{ color: 'rgb(236,27,19)' }}>{orderStatusList[text]}</a>
         ) : (
@@ -175,7 +164,7 @@ export default function orderListManage() {
       valueType: 'select',
       valueEnum: logisticsOrderStatusList,
       initialValue: '0',
-      renderText: (text: string, record: any) => {
+      renderText: (text: string) => {
         return text == '1' ? (
           // <Tag color="rgb(58,184,76)">{logisticsOrderStatusList[text]}</Tag>
           <div style={{ backgroundColor: 'rgb(58,184,76)', color: '#fff' }}>
@@ -225,34 +214,9 @@ export default function orderListManage() {
   const ref = useRef<ActionType>();
   // 表格loading
   const [useLoading, setLoading] = useState(false);
-  // const [exportLoading, setExportLoading] = useState(false);
   const [uploadModalVisible, setUploadModalVisible] = useState(false); //上传文件弹窗
-  // const [selectItem, setSelectItem] = useState<any>({});
-  const [selectedRowKeys, setSelectedRowKeys] = useState<any[]>([]);
   const [uploadFile, setUploadFile] = useState(null);
 
-  const [editItem, setEditItem] = useState<EditItem>({
-    fileName: '',
-    orderNo: '',
-    Relation: '',
-    dataStatus: '',
-    orderStatus: '',
-    orderType: '',
-    deptNo: '',
-    date: [],
-    createTime: '',
-    Id: '',
-    orderCreatePerson: '',
-  }); //编辑数据
-
-  // 点击编辑
-  const handleEdit = (Id: string) => {};
-  // 刷新列表
-  const refreshData = () => {
-    ref?.current?.reload(); // 刷新表格数据
-    setSelectItem({});
-    setSelectedRowKeys([]);
-  };
   const onChange = (file: any) => {
     setUploadFile(file);
   };
@@ -275,36 +239,11 @@ export default function orderListManage() {
     onConfirmUpload,
     accept: '.xls, .xlsx',
     value: uploadFile,
-    showFooter: true,
+    showFooter: false,
     isOrder: true, //
   };
-  // 导出/下载
-  // const handleExport = (record: any) => {
-  //   setExportLoading(true);
-  //   const { id, fileStatus, fileName } = record;
-  //   const params = {
-  //     fileUploadId: id,
-  //     dataStatus: fileStatus,
-  //     filename: fileName,
-  //   };
-  //   exportData(
-  //     '/logistics/fileUpload/exportFileByParams',
-  //     params,
-  //     setExportLoading,
-  //     `${fileName}.xls`,
-  //   );
-  // };
-
-  // 新增/编辑弹窗参数
-  // const abnormalModalProps = {
-  //   abnormalModalVisible,
-  //   selectItem,
-  //   handleExport,
-  //   setAbnormalModalVisible,
-  // };
   return (
     <GridContent>
-      {/* {abnormalModalVisible ? <AbnormalDataModal {...abnormalModalProps} /> : ''} */}
       {uploadModalVisible ? <UploadFileModal {...uploadProps} /> : ''}
       <ProTable
         columns={columns}
@@ -342,13 +281,13 @@ export default function orderListManage() {
             下载模板文件
           </Button>,
         ]}
-        request={(params, sorter) => {
+        request={(params) => {
           setLoading(true);
           console.log(params);
 
-          if (params.date) {
-            params.startTime = params.date[0];
-            params.endTime = params.date[1];
+          if (params.orderDate) {
+            params.startTime = params.orderDate[0];
+            params.endTime = params.orderDate[1];
           }
           if (params.orderType == 0) delete params.orderType;
 
@@ -358,7 +297,7 @@ export default function orderListManage() {
 
           params.pageNum = params.current ? params.current : 0;
           delete params.current;
-          delete params.date;
+          delete params.orderDate;
           setQueryParams(params);
 
           return getOrderList(params);
