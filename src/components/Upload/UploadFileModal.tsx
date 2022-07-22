@@ -77,6 +77,7 @@ const UploadFileModal: React.FC<uploadModalProps> = (props) => {
           setImportFile={setImportFile}
           setIsError={setIsError}
           setIsUploading={setIsUploading}
+          onConfirmUpload={onConfirmUpload}
           setUploadSuccess={setUploadSuccess}
           setUploadModalVisible={setUploadModalVisible}
           onChange={onChange}
