@@ -12,7 +12,12 @@ import { history } from 'umi';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
-import { orderTypeList, logisticsOrderStatusList, orderStatusList } from '@/utils/common';
+import {
+  orderTypeList,
+  logisticsOrderStatusList,
+  orderStatusList,
+  urgentStatusList,
+} from '@/utils/common';
 import { getOrderList } from '@/services/Logistics';
 
 import OrganizationTreeSelect from '@/components/organization/OrganizationTreeSelect';
@@ -93,8 +98,11 @@ export default function OrderListManage() {
       ellipsis: true,
       width: 100,
       align: 'center',
-      search: false,
+      search: true,
       dataIndex: 'urgentStatus',
+      valueType: 'select',
+      valueEnum: urgentStatusList,
+      initialValue: '0',
       render: (text: string, record: any) => {
         return (
           <span style={{ color: record.urgentStatus == 2 ? 'rgb(236,27,19)' : '' }}>

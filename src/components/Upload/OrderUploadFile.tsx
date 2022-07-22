@@ -42,7 +42,7 @@ const OrderUploadFile: React.FC<orderUploadFileProps> = ({
   const checkAttachment = async () => {
     try {
       setIsChecking(true);
-      const result = await checkAttachmentName({ filName: fileList[0].name });
+      const result = await checkAttachmentName({ filName: fileList[0].name.split('.')[0] });
       setIsChecking(false);
       if (result.code !== 200) {
         message.error(result.msg);
