@@ -67,9 +67,14 @@ export default function UserManage( ) {
 
   // 删除数据
   const handleDelete = (record: any) => {
-    UsersDelete({ ids: [record.userId] }).then((res) => {
-      message.success('删除成功！');
-      refreshData();
+    UsersDelete({ ids: [record.userId] }).then((res: any) => {
+      if(res.code==200){
+        message.success('删除成功！');
+        refreshData();
+      }
+      else{
+        message.error(res.msg)
+      }
     });
   };
   
@@ -186,6 +191,7 @@ export default function UserManage( ) {
       dataIndex: 'deptName',
       render: (text: any, record: any) => {
         const deptName=record.dept==null?'':record.dept.deptName
+        record.deptName=deptName
         return <span>{deptName}</span>
       }
     },
@@ -276,15 +282,24 @@ export default function UserManage( ) {
         新增
       </Button>,
       ]}
-      request={(params, sorter) => {
+      request={(params) => {
         setLoading(true);
-        const {createTime}=params
+        const {createTime,current}=params
+        delete params.createTime
+        delete params.current
         const new_params={
           ...params,
-          beginTime:createTime?createTime[0]:'',
-          endTime:createTime?createTime[1]:''
+          // beginTime: createTime?createTime[0]:'',
+          // endTime: createTime?createTime[1]:'',
+          pageNum: current,
+          userId: params.userId ? params.userId.replace(/\s/g, "") : 0,
+          userName: params.userName ? params.userName.replace(/\s/g, "") : '',
+          nickName: params.nickName ? params.nickName.replace(/\s/g, ""): '',
+          phonenumber: params.phonenumber ? params.phonenumber.replace(/\s/g, ""): '',
+          'params%5BbeginTime%5D':createTime?createTime[0]:'',
+          'params%5BendTime%5D':createTime?createTime[1]:'',
         }
-        return Users(new_params);
+        return Users(new_params)
       }}
       pagination={{pageSize: 10}}
     />
