@@ -44,10 +44,7 @@ interface EditableCellProps {
   children: React.ReactNode;
   dataIndex: keyof Item;
   record: Item;
-  phoneReg: RegExp;
-  phoneTip: string;
   handleSave: (record: Item) => void;
-  setPhoneTip: (obj: any) => void;
 }
 
 const EditableCell: React.FC<EditableCellProps> = ({
@@ -57,15 +54,13 @@ const EditableCell: React.FC<EditableCellProps> = ({
   dataIndex,
   record,
   handleSave,
-  phoneTip,
-  setPhoneTip,
-  phoneReg,
   //   settingformdata,
   ...restProps
 }) => {
   const [editing, setEditing] = useState(false);
   const inputRef = useRef<InputRef>(null);
   const form = useContext(EditableContext)!;
+  const phoneReg = /^(13[0-9]|14[01456879]|15[0-35-9]|16[2567]|17[0-8]|18[0-9]|19[0-35-9])\d{8}$/;
   // eslint-disable-next-line @typescript-eslint/no-unused-expressions
   //   settingformdata && settingformdata(form);
 
@@ -110,14 +105,6 @@ const EditableCell: React.FC<EditableCellProps> = ({
           maxLength={dataIndex != 'remark' ? 50 : 1000}
           onPressEnter={save}
           onBlur={save}
-          onChange={(e) => {
-            if (!e.target.value || (dataIndex == 'telephone' && phoneReg.test(e.target.value))) {
-              setPhoneTip('请输入信息');
-              console.log('testtesttesttest', phoneReg.test(e.target.value));
-            } else if (dataIndex == 'telephone' && !phoneReg.test(e.target.value)) {
-              setPhoneTip('只支持手机号码格式输入');
-            }
-          }}
         />
       </Form.Item>
     ) : (
@@ -125,9 +112,7 @@ const EditableCell: React.FC<EditableCellProps> = ({
         <div
           className={`editable-cell-value-wrap ${
             (dataIndex != 'telephone' && children[1] && children[1].toString().trim()) ||
-            (dataIndex == 'telephone' &&
-              children[1] &&
-              phoneReg.test(children[1].props.children)) ||
+            (dataIndex == 'telephone' && children[1] && phoneReg.test(children[1])) ||
             dataIndex == 'remark'
               ? ''
               : 'error'
@@ -143,15 +128,15 @@ const EditableCell: React.FC<EditableCellProps> = ({
             color: '#ff4d4f',
             display:
               (dataIndex !== 'telephone' && children[1] && children[1].toString().trim()) ||
-              (dataIndex == 'telephone' &&
-                children[1] &&
-                phoneReg.test(children[1].props.children)) ||
+              (dataIndex == 'telephone' && children[1] && phoneReg.test(children[1])) ||
               dataIndex == 'remark'
                 ? 'none'
                 : 'block',
           }}
         >
-          {dataIndex == 'telephone' ? phoneTip : '请输入信息'}
+          {dataIndex == 'telephone' && children[1] && !phoneReg.test(children[1])
+            ? '只支持手机号码格式输入'
+            : '请输入信息'}
         </div>
       </>
     );
@@ -189,8 +174,6 @@ type ColumnTypes = Exclude<EditableTableProps['columns'], undefined>;
 
 const CarrierMsg: React.FC = (props: any) => {
   const { detailInfo, updateData, editable, from } = props;
-  const phoneReg = /^(13[0-9]|14[01456879]|15[0-35-9]|16[2567]|17[0-8]|18[0-9]|19[0-35-9])\d{8}$/;
-  const [phoneTip, setPhoneTip] = useState('请输入信息');
 
   const dataSource = detailInfo.orderVehicle || [];
 
@@ -250,14 +233,6 @@ const CarrierMsg: React.FC = (props: any) => {
       key: 'telephone',
       editable: editable,
       align: 'center',
-      render: (text: any) => {
-        if (!text || phoneReg.test(text)) {
-          setPhoneTip('请输入信息');
-        } else {
-          setPhoneTip('只支持手机号码格式输入');
-        }
-        return <div>{text}</div>;
-      },
     },
     {
       title: '运输单',
@@ -333,9 +308,6 @@ const CarrierMsg: React.FC = (props: any) => {
         dataIndex: col.dataIndex,
         title: col.title,
         handleSave,
-        setPhoneTip,
-        phoneTip,
-        phoneReg,
         // settingformdata,
       }),
     };

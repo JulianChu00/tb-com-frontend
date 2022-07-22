@@ -133,10 +133,10 @@ export default function OrderListManage() {
       ellipsis: true,
       width: 150,
       align: 'center',
-      dataIndex: 'orderDate',
+      dataIndex: 'createTime',
       valueType: 'dateTimeRange',
       render: (text: any, record: any) => {
-        return <span>{getFormatDate(record.orderDate)}</span>;
+        return <span>{getFormatDate(record.createTime)}</span>;
       },
     },
 
@@ -287,9 +287,9 @@ export default function OrderListManage() {
           setLoading(true);
           console.log(params);
 
-          if (params.orderDate) {
-            params.startTime = params.orderDate[0];
-            params.endTime = params.orderDate[1];
+          if (params.createTime) {
+            params.startTime = params.createTime[0];
+            params.endTime = params.createTime[1];
           }
           if (params.orderType == 0) delete params.orderType;
 
@@ -300,7 +300,7 @@ export default function OrderListManage() {
           params.pageNum = params.current ? params.current : 0;
           deptNo && (params.deptNo = deptNo);
           delete params.current;
-          delete params.orderDate;
+          delete params.createTime;
           setQueryParams(params);
 
           return getOrderList(params);
