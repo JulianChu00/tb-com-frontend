@@ -8,10 +8,11 @@
 import React, { useState } from 'react';
 import { Modal, Button } from 'antd';
 import UploadFile from './UploadFile';
+import OrderUploadFile from './OrderUploadFile';
 import UploadError from './UploadError';
 interface uploadModalProps {
   uploadModalVisible: boolean;
-  value: string;
+  value: any;
   onChange: (val: any) => void;
   onConfirmUpload: () => void;
   setUploadModalVisible: (val: boolean) => void;
@@ -32,6 +33,8 @@ const UploadFileModal: React.FC<uploadModalProps> = (props) => {
   } = props;
   const [importFile, setImportFile] = useState(null); //导入的文件
   const [isError, setIsError] = useState(false); //是否上传失败
+  const [isUploading, setIsUploading] = useState(false); //是否正在上传
+  const [uploadSuccess, setUploadSuccess] = useState(false); //是否上传成功
 
   const handleCancel = () => {
     setUploadModalVisible(false);
@@ -39,8 +42,11 @@ const UploadFileModal: React.FC<uploadModalProps> = (props) => {
   };
   return (
     <Modal
-      title="导入文件"
+      title={isUploading || uploadSuccess ? '' : '导入文件'}
       width={600}
+      closable={!isUploading}
+      keyboard={!isUploading}
+      maskClosable={!isUploading}
       centered={true}
       footer={
         showFooter
@@ -62,6 +68,20 @@ const UploadFileModal: React.FC<uploadModalProps> = (props) => {
     >
       {isError ? (
         <UploadError importFile={importFile} setIsError={setIsError} handleCancel={handleCancel} />
+      ) : isOrder ? (
+        <OrderUploadFile
+          accept={accept}
+          value={value}
+          isUploading={isUploading}
+          uploadSuccess={uploadSuccess}
+          setImportFile={setImportFile}
+          setIsError={setIsError}
+          setIsUploading={setIsUploading}
+          setUploadSuccess={setUploadSuccess}
+          setUploadModalVisible={setUploadModalVisible}
+          onChange={onChange}
+          isOrder={isOrder}
+        />
       ) : (
         <UploadFile
           accept={accept}
