@@ -367,15 +367,24 @@ export default function DispatchPage(props: object) {
   return (
     <div className={styles.dispatchWarp}>
       <Loading show={loading} tip="加载中" />
-      <Space className={styles.pageHeader}>
-        {/* <ArrowLeftOutlined /> */}
-        <span>
+      <Button
+        type="primary"
+        icon={<ArrowLeftOutlined />}
+        className={styles.marginrgt}
+        onClick={() => {
+          history.go(-1);
+        }}
+      >
+        返回
+      </Button>
+      <Space align="baseline" className={styles.pageHeader}>
+        <div>
           订单&调度详情：{orderNo}（
           <span style={{ color: '#1890ff' }}>
             {logisticsOrderStatusList[orderStatusObj.orderStatus]}
           </span>
           ）
-        </span>
+        </div>
       </Space>
 
       {/* 调度信息 */}
