@@ -5,7 +5,7 @@
  * @Date: 2022-07-14 10:41:31
  * @LastEditTime: 2022-07-14 11:21:38
  */
-import React, { Fragment } from 'react';
+import React, { Fragment, useState } from 'react';
 import { getMomentDate } from '@/utils/utils';
 import { Divider, Descriptions, Input, DatePicker, InputNumber, Select } from 'antd';
 import styles from '../dispatchStyle.less';
@@ -18,10 +18,12 @@ interface BasicMagProps {
 const BasicMag: React.FC<BasicMagProps> = (props: any) => {
   const { detailInfo, updateData, editable } = props;
   const orderInfo = detailInfo.orderInfo || {};
+  const [phoneTip, setPhoneTip] = useState('卸货点联系方式必填');
   const inputOnChange = (value: string | Moment | null, key: string) => {
     const obj = { ...orderInfo, [key]: value };
     updateData(obj, 'orderInfo');
   };
+  const phoneReg = /^(13[0-9]|14[01456879]|15[0-35-9]|16[2567]|17[0-8]|18[0-9]|19[0-35-9])\d{8}$/;
   return (
     <Fragment>
       <Divider dashed>订单信息</Divider>
@@ -44,16 +46,14 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
               onChange={(e) => {
                 inputOnChange(e, 'loadingTime');
               }}
-              className={`${styles.inputItem} ${
-                orderInfo.loadingTime && orderInfo.loadingTime.trim() ? '' : styles.error
-              }`}
+              className={`${styles.inputItem} ${orderInfo.loadingTime ? '' : styles.error}`}
             />
             <div
               style={{
                 fontSize: 10,
                 color: '#ff4d4f',
                 textAlign: 'center',
-                display: orderInfo.loadingTime && orderInfo.loadingTime.trim() ? 'none' : 'block',
+                display: orderInfo.loadingTime ? 'none' : 'block',
               }}
             >
               装货时间必填
@@ -144,10 +144,16 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
               value={orderInfo.unloadingPointTelephone}
               placeholder="请输入"
               onChange={(e) => {
+                if (!e.target.value || phoneReg.test(e.target.value)) {
+                  setPhoneTip('卸货点联系方式必填');
+                } else {
+                  setPhoneTip('只支持手机号码格式输入');
+                }
                 inputOnChange(e.target.value, 'unloadingPointTelephone');
               }}
               className={`${styles.inputItem} ${
-                orderInfo.unloadingPointTelephone && orderInfo.unloadingPointTelephone.trim()
+                orderInfo.unloadingPointTelephone &&
+                phoneReg.test(orderInfo.unloadingPointTelephone)
                   ? ''
                   : styles.error
               }`}
@@ -158,12 +164,13 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
                 color: '#ff4d4f',
                 textAlign: 'center',
                 display:
-                  orderInfo.unloadingPointTelephone && orderInfo.unloadingPointTelephone.trim()
+                  orderInfo.unloadingPointTelephone &&
+                  phoneReg.test(orderInfo.unloadingPointTelephone)
                     ? 'none'
                     : 'block',
               }}
             >
-              卸货点联系方式必填
+              {phoneTip}
             </div>
           </Descriptions.Item>
           <Descriptions.Item label="运费归属">
