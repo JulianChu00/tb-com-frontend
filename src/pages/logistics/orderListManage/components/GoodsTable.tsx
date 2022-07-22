@@ -6,11 +6,12 @@
  * @LastEditTime: 2022-07-14 11:25:42
  */
 import React, { useContext, useEffect, useRef, useState } from 'react';
-import type { InputRef } from 'antd';
+import { InputNumber, InputRef } from 'antd';
 import type { FormInstance } from 'antd/es/form';
 import { Table, Button, Popconfirm, Input, Form, Space } from 'antd';
 import { PlusOutlined, MinusOutlined } from '@ant-design/icons';
 import './goodsTable.less';
+import { includes } from 'lodash';
 const EditableContext = React.createContext<FormInstance<any> | null>(null);
 
 interface Item {
@@ -93,14 +94,26 @@ const EditableCell: React.FC<EditableCellProps> = ({
         //   },
         // ]}
       >
-        <Input
-          ref={inputRef}
-          style={{}}
-          placeholder="请输入"
-          maxLength={dataIndex != 'remark' ? 50 : 1000}
-          onPressEnter={save}
-          onBlur={save}
-        />
+        {['goodsType', 'remark'].includes(dataIndex) ? (
+          <Input
+            ref={inputRef}
+            style={{}}
+            placeholder="请输入"
+            maxLength={dataIndex != 'remark' ? 50 : 1000}
+            onPressEnter={save}
+            onBlur={save}
+          />
+        ) : (
+          <InputNumber
+            ref={inputRef}
+            style={{}}
+            placeholder="请输入"
+            maxLength={50}
+            min={1}
+            onPressEnter={save}
+            onBlur={save}
+          />
+        )}
       </Form.Item>
     ) : (
       <>
