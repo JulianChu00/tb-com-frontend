@@ -36,9 +36,9 @@ export const logisticsOrderStatusList = {
 }
 // 文件类型
 export const fileTypeList = {
-    0:'全部',
+    0: '全部',
     1: '转运订单文件',
     2: '冷链订单文件'
 }
 // 下载模板文件
-export const DOWNLOAD_URL='http://10.35.2.32:8081/tb_filesystem/minio/download/file?fileId=89ab59e574fc46ea9b024d9cfdbde3bc&bucketName=test1&acsesstoken=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1aWQiOiJ5enh0IiwidHlwIjoiSldUIiwiYWxnIjoiSFMyNTYifQ.gS-msOQDww6cIN64odZBrpNcpriFZvgpMcbHW94EGm8'
+export const DOWNLOAD_URL = 'http://10.35.2.32:8081/tb_filesystem/minio/download/file?fileId=51958f5c110a4aed8fcbd02bc7af8a22&bucketName=test1&acsesstoken=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1aWQiOiJ5enh0IiwidHlwIjoiSldUIiwiYWxnIjoiSFMyNTYifQ.gS-msOQDww6cIN64odZBrpNcpriFZvgpMcbHW94EGm8'

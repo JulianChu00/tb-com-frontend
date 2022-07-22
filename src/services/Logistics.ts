@@ -94,3 +94,6 @@ export const updateTransportOrderStatus = async (data: any) => {
 export const queryOwnDeptTree = async (data: any) => {
     return await apiGet(`/system/dept/queryOwnDeptTree`, data);
 };
+export const checkAttachmentName = async (data: any) => {
+    return await apiGet(`/logistics/fileUpload/checkFileName`, data);
+}
