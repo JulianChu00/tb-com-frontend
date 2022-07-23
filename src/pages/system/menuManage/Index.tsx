@@ -39,9 +39,14 @@ const refreshData = () => {
     }else if(editItem.children){
       message.error('子节点不为空，不能删除！');
     }else{
-      delCatalogApi({ id:parseInt(id) }).then(() => {
-        message.success('删除成功！');
-        refreshData();
+      delCatalogApi({ id:parseInt(id) }).then((res: any) => {
+        if(res.code==200){
+          message.success('删除成功！');
+          refreshData();
+        }
+        else{
+          message.error(res.msg);
+        }
       });
     }
   }
@@ -78,6 +83,9 @@ const handleEdit = () => {
       title: '菜单编码',
       ellipsis: true,
       dataIndex: 'id',
+      render: (_: string, record: any) => {
+        return record.id;
+      },
     },
     {
       title: '菜单名称',
@@ -135,7 +143,8 @@ const handleEdit = () => {
   const rowSelection = {
     onSelect: (record: any, selected: any, selectedRows: any) => {
       if(selected) {
-      setParentItem(record);
+        setParentItem(record);
+        console.log(record,'record')
       }
       setEditItem(record)
       setSelectedRowKeys([record.id]);
@@ -181,7 +190,7 @@ const handleEdit = () => {
               onClick={() => {
                 setEditItem({})
                 if (parentItem && parentItem.menuType == 'C') {
-                  message.error('按钮不可再做子级新增')
+                  message.error('页面不可再做子级新增')
                   return
                 }
                 setAddFormVisible(true)

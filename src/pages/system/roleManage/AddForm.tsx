@@ -11,8 +11,6 @@ import { Radio, Select,Tree, Checkbox,DatePicker, Modal, Form, Row, Col, Input, 
 import styles from '@/pages/commonStyle.less';
 import type { CheckboxValueType } from 'antd/es/checkbox/Group';
 import { addRoleApi, updateRoleApi,catalogListApi } from '@/services/System';
-import {getMomentDate,getKey } from '@/utils/utils';
-import type { DatePickerProps } from 'antd/es/date-picker';
 
 const { TextArea } = Input;
 interface addFromProps {
@@ -21,6 +19,7 @@ interface addFromProps {
   setEditItem: (val: any) => void;
   setAddFormVisible: (val: boolean) => void;
   refreshData: () => void;
+  roleMenuApi: []
 }
 //菜单
 interface CatalogType {
@@ -29,9 +28,12 @@ interface CatalogType {
 }
 
 const AddForm: React.FC<addFromProps> = (props) => {
-  const { refreshData, addFormVisible, setAddFormVisible, editItem, setEditItem } = props;
+  const { refreshData, addFormVisible, setAddFormVisible, editItem, setEditItem,roleMenuApi } = props;
   const [catalogApi, setCatalogApi] = useState<CatalogType[]>([]) //点击按钮
+  const menuCheckStrictly=editItem.menuCheckStrictly
+  console.log(menuCheckStrictly,'menuCheckStrictly')
   const [form] = Form.useForm();
+  const new_roleMenuApi=editItem.roleId?roleMenuApi:[]
   //获取菜单数据
 const queryMenus = (params: any) => {
   catalogListApi(params).then((res: any) => {
@@ -50,11 +52,12 @@ const queryMenus = (params: any) => {
   
   
 //角色关联菜单
-  const roleMenuIds=editItem.menuIds==null?[]:editItem.menuIds.map(String)//每条数据关联的菜单，把数字转为字符串
+  const roleMenuIds=new_roleMenuApi.map(String)//每条数据关联的菜单，把数字转为字符串
   const [checkedKeys, setCheckedKeys] = useState<React.Key[]>(roleMenuIds);//（受控）选中复选框的树节点
   const [selectedKeys, setSelectedKeys] = useState<React.Key[]>();//(受控)设置选中的树节点
   const [autoExpandParent, setAutoExpandParent] = useState<boolean>(true);//是否自动展开父节点
-  
+    //角色关联菜单
+    const [checkedA, setCheckedA] = useState<React.Key[]>([1]);
   //展开/收起节点时触发
   const onExpand = (expandedKeysValue: React.Key[]) => {
     console.log('onExpand', expandedKeysValue);
@@ -76,8 +79,6 @@ const queryMenus = (params: any) => {
   };
 
 //其余信息
-  let changeTime=''
-  const oldTime=editItem.createTime
   const handleCancel = () => {
     setAddFormVisible(false);
     setEditItem({});
@@ -88,7 +89,6 @@ const queryMenus = (params: any) => {
     setLoading(true)
     const {
       roleSort,
-      createTime,
       roleName,
       status,
       roleKey,
@@ -102,45 +102,37 @@ const queryMenus = (params: any) => {
       status,
       remark,
       menuIds: resultChecked,
-      createTime: changeTime?changeTime:oldTime,
+      menuCheckStrictly: checkedA[0]==1?true:false,
     };
     if (roleId) {
       updateRoleApi({ ...params, roleId: roleId, 
-      }).then((res) => {
+      }).then((res: any) => {
+        if(res.code==200){
           message.success('编辑成功！');
           refreshData();
           handleCancel();
+        }
+        else{
+          message.error(res.msg)
+        }
       });
     } else {
-      addRoleApi(params).then((res) => {
-        message.success('新增成功！');
-        refreshData();
-        handleCancel();
+      addRoleApi(params).then((res: any) => {
+        if(res.code==200){
+          message.success('新增成功！');
+          refreshData();
+          handleCancel();
+        }
+        else{
+          message.error(res.msg)
+        }
     });
     }
   };
-  const onChange = (
-    value: DatePickerProps['value'],
-    dateString: string,
-  ) => {
-    changeTime=dateString;
-
-  };
-  
-  const onOk = (value: DatePickerProps['value']) => {
-    console.log('onOk: ', value);
-  };
-
-  //角色关联菜单
-  const [checkedA, setCheckedA] = useState<React.Key[]>([0,2,1]);
-  const plainOptions = [
-    // '展开/折叠', '全选/全不选',
-    '父子联动'];
+  const plainOptions = ['父子联动'];
   const onLinkMeanuChange = (checkedValues: CheckboxValueType[]) => {
     console.log('checked', checkedValues);
-    // checkedA[0]=checkedValues.includes('展开/折叠')? 1:0;
-    // checkedA[1]=checkedValues.includes('全选/全不选')? 1:0;
-    checkedA[2]=checkedValues.includes('父子联动')? 1:0;
+    checkedA[0]=checkedValues.includes('父子联动')? 1:0;
   };
   return (
     <Modal
@@ -178,9 +170,9 @@ const queryMenus = (params: any) => {
           </Col>
           <Col span={12}>
             <Form.Item
-              label="姓名"
+              label="角色名称"
               name="roleName"
-
+              rules={[{ required: true }]}
             >
                <Input />
             </Form.Item>
@@ -191,6 +183,7 @@ const queryMenus = (params: any) => {
             <Form.Item
               label="状态"
               name="status"
+              rules={[{ required: true }]}
             >
               <Radio.Group >
                 <Radio value='0'>正常</Radio>
@@ -202,29 +195,12 @@ const queryMenus = (params: any) => {
             <Form.Item
               label="角色key"
               name="roleKey"
-
+              rules={[{ required: true }]}
             >
                <Input />
             </Form.Item>
           </Col>
         </Row>
-        {editItem.roleId?
-        <Row>
-        <Col span={12}>
-            <Form.Item
-              label="创建时间"
-              name="changeTime"
-            >
-              <DatePicker 
-              defaultValue={getMomentDate(oldTime)}
-               style={{ width: '100%' }} 
-               showTime 
-               onChange={onChange}
-               onOk={onOk} />
-            </Form.Item>
-          </Col>
-          </Row>
-          :null}
         <Row>
           <Col span={24}>
             <Form.Item label="角色关联菜单" name="linkMenu" 
@@ -233,7 +209,7 @@ const queryMenus = (params: any) => {
             >
               <Checkbox.Group options={plainOptions}
               style={{marginBottom: '10px',marginTop:'5px'}}
-              defaultValue={['父子联动']} 
+              defaultValue={menuCheckStrictly==true?['父子联动']:['']} 
               onChange={onLinkMeanuChange} />
               {datas?.length>0?(
                  <Tree
@@ -242,14 +218,12 @@ const queryMenus = (params: any) => {
                     autoExpandParent={autoExpandParent}//是否自动展开父节点
                     onCheck={onCheck}//点击复选框触发
                     checkedKeys={
-                      // checkedA[1]==1?getKey(datas):checkedA[1]==0?[]:
                       checkedKeys}
                     onSelect={onSelect}//点击树节点触发
                     selectedKeys={selectedKeys}
-                    // expandedKeys={checkedA[0]==1?datas.map(item=>item.key):[]}//展开与否
                     treeData={datas}//数据，key唯一
                     showLine={true}//连接线
-                    checkStrictly={checkedA[2]==1?false:true}
+                    checkStrictly={checkedA[0]==1?false:true}
                     defaultExpandParent={false}
                   /> 
               ):null}

@@ -7,10 +7,10 @@
  */
 
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef,useEffect } from 'react';
 import { Select, Button, Modal, message,Tag } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
-import { Users, UsersDelete } from '@/services/System';
+import { Users, UsersDelete,getInfoByUserId } from '@/services/System';
 import { useCallbackState} from '@/utils/utils';
 import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
@@ -36,18 +36,7 @@ export default function UserManage( ) {
   const [addFormVisible, setAddFormVisible] = useState(false); //新增/编辑弹窗
   // 显示loading加载
   const [loading, setLoading] = useState(false);
-  const [queryParams, setQueryParams] = useCallbackState({
-    userId: 'desc',
-    userName:'desc',
-    nickName: 'desc',
-    phonenumber:'desc',
-    sex:'desc',
-    createTime: 'desc',
-    status: 'desc',
-    remark: 'desc',
-    password:'desc',
-    email:'desc',
-  });
+  const [userRoleApi,setUserRoleApi]=useState([])
   const [editItem, setEditItem] = useState<EditItem>({
     userId: 0,
     userName: '',
@@ -64,12 +53,17 @@ export default function UserManage( ) {
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数
   };
-
+  
   // 删除数据
   const handleDelete = (record: any) => {
-    UsersDelete({ ids: [record.userId] }).then((res) => {
-      message.success('删除成功！');
-      refreshData();
+    UsersDelete({ ids: [record.userId] }).then((res: any) => {
+      if(res.code==200){
+        message.success('删除成功！');
+        refreshData();
+      }
+      else{
+        message.error(res.msg)
+      }
     });
   };
   
@@ -87,17 +81,22 @@ export default function UserManage( ) {
     })
 
   }
-  // 编辑函数的书写,并且监听userid的改变
+  // 编辑函数的书写,并且监听userId的改变
   const handleEdit = (record: any) => {
     const userId = record.userId;
-    setQueryParams({
-      ...queryParams,
-      userId: userId,
-    });
     const params = { userId };
-    setAddFormVisible(true);
-    setEditItem(record);
+    getInfoByUserId({ userId: userId }).then((res: any) => {
+      if (res.code == 200) {
+        setUserRoleApi(res.data['roleIds'])
+        setAddFormVisible(true);
+      } else {
+        setUserRoleApi([])
+        setAddFormVisible(true);
+      }
+      })
+      setEditItem(record);
   };
+
   const columns = [
     {
       title:'用户编号',
@@ -105,14 +104,12 @@ export default function UserManage( ) {
       dataIndex: 'userId',
       width: 50,
       align: 'center',
-      sorter:true,
     },
     {
       title:'登录账号',
       align: 'center',
       width: 80,
       ellipsis: true,
-      sorter:true,
       dataIndex: 'userName',
     },
     {
@@ -120,7 +117,6 @@ export default function UserManage( ) {
       align: 'center',
       width: 80,
       ellipsis: true,
-      sorter:true,
       dataIndex: 'nickName',
     },
     {
@@ -128,14 +124,12 @@ export default function UserManage( ) {
       width: 100,
       align: 'center',
       ellipsis: true,
-      sorter:true,
       dataIndex: 'phonenumber',
     },
     {
       title:'性别',
       align: 'center',
       ellipsis: true,
-      sorter:true,
       width: 50,
       search:false,
       dataIndex: 'sex',
@@ -150,7 +144,6 @@ export default function UserManage( ) {
     {
       title:'邮箱',
       ellipsis: true,
-      sorter:true,
       search:false,
       align: 'center',
       width: 100,
@@ -161,7 +154,6 @@ export default function UserManage( ) {
       align: 'center',
       search: false,
       ellipsis: true,
-      sorter:true,
       width: 100,
       dataIndex: 'password',
     },
@@ -169,8 +161,8 @@ export default function UserManage( ) {
       title: '创建时间',
       ellipsis: true,
       align: 'center',
-      sorter:true,
       width: 100,
+      search: false,
       dataIndex: 'createTime',
       valueType:'dateTimeRange',
       render: (text: any, record: any) => {
@@ -181,18 +173,18 @@ export default function UserManage( ) {
       title: '部门名称',
       ellipsis: true,
       align: 'center',
-      sorter:true,
+      search: false,
       width: 100,
       dataIndex: 'deptName',
       render: (text: any, record: any) => {
         const deptName=record.dept==null?'':record.dept.deptName
+        record.deptName=deptName
         return <span>{deptName}</span>
       }
     },
     {
       title: '状态',
       ellipsis: true,
-      sorter:true,
       width: 50,
       valueType:'select',
       align: 'center',
@@ -211,7 +203,6 @@ export default function UserManage( ) {
       ellipsis: true,
       width: 100,
       search: false,
-      sorter:true,
       dataIndex: 'remark',
     },
     {
@@ -247,6 +238,7 @@ export default function UserManage( ) {
     addFormVisible,
     setAddFormVisible,
     refreshData,
+    userRoleApi
   };
   return (
     <GridContent>
@@ -263,7 +255,6 @@ export default function UserManage( ) {
         return item;
       }}
       scroll={{ y: document.documentElement.clientHeight - 380 }}
-      search={{defaultCollapsed:true}}
       toolBarRender={()=>[
         <Button
         key="create"
@@ -276,15 +267,25 @@ export default function UserManage( ) {
         新增
       </Button>,
       ]}
-      request={(params, sorter) => {
+      search={{
+        defaultCollapsed: false, //默认是否关闭 false:默认展开
+      }}
+      request={(params) => {
         setLoading(true);
-        const {createTime}=params
+        const {createTime,current}=params
+        delete params.createTime
+        delete params.current
         const new_params={
           ...params,
-          beginTime:createTime?createTime[0]:'',
-          endTime:createTime?createTime[1]:''
+          pageNum: current,
+          userId: params.userId ? params.userId.replace(/\s/g, "") : null,
+          userName: params.userName ? params.userName.replace(/\s/g, "") : null,
+          nickName: params.nickName ? params.nickName.replace(/\s/g, ""): null,
+          phonenumber: params.phonenumber ? params.phonenumber.replace(/\s/g, ""): null,
+          'params%5BbeginTime%5D':createTime?createTime[0]:null,
+          'params%5BendTime%5D':createTime?createTime[1]:null,
         }
-        return Users(new_params);
+        return Users(new_params)
       }}
       pagination={{pageSize: 10}}
     />

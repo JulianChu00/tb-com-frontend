@@ -18,23 +18,23 @@ export default [
     layout: false,
     component: './login/Index',
   },
-  // {
-  //   path: '/basic',
-  //   name: '基础信息管理',
-  //   icon: 'AuditOutlined',
-  //   routes: [
-  //     {
-  //       path: '/basic',
-  //       redirect: '/basic/carrier',
-  //     },
-  //     {
-  //       path: '/basic/carrier',
-  //       name: '承运商管理',
-  //       component: './basicManage/carrierManage/Index',
-  //     },
+  {
+    path: '/basic',
+    name: '基础信息管理',
+    icon: 'AuditOutlined',
+    routes: [
+      {
+        path: '/basic',
+        redirect: '/basic/carrier',
+      },
+      {
+        path: '/basic/carrier',
+        name: '承运商管理',
+        component: './basicManage/carrierManage/Index',
+      },
 
-  //   ],
-  // },
+    ],
+  },
   {
     path: '/logistics',
     name: '物流模块',
@@ -65,52 +65,59 @@ export default [
         hideInMenu: false,
         component: './logistics/transportOrderManage/Index',
       },
+      {
+        path: '/logistics/coldChainOrder',
+        name: '冷链运输单管理',
+        hideInMenu: true,
+        component: './logistics/coldChainOrderManage/Index',
+      },
     ],
   },
-  // {
-  //   path: '/statistics',
-  //   name: '统计模块',
-  //   icon: 'DesktopOutlined',
-  //   routes: [
-  //     {
-  //       path: '/statistics',
-  //       redirect: '/statistics/order',
-  //     },
-  //     {
-  //       path: '/statistics/order',
-  //       name: '订单统计',
-  //       component: './statistics/orderList/Index',
-  //     },
+  {
+    path: '/statistics',
+    name: '统计模块',
+    hideInMenu: true,
+    icon: 'DesktopOutlined',
+    routes: [
+      {
+        path: '/statistics',
+        redirect: '/statistics/order',
+      },
+      {
+        path: '/statistics/order',
+        name: '订单统计',
+        component: './statistics/orderList/Index',
+      },
 
-  //   ],
-  // },
-  // {
-  //   path: '/systemManage',
-  //   name: '系统管理',
-  //   icon: 'SettingOutlined',
-  //   routes: [
-  //     {
-  //       path: '/systemManage',
-  //       redirect: '/systemManage/user',
-  //     },
-  //     {
-  //       path: '/systemManage/user',
-  //       name: '用户管理',
-  //       component: './system/userManage/Index',
-  //     },
-  //     {
-  //       path: '/systemManage/role',
-  //       name: '角色管理',
-  //       component: './system/roleManage/Index',
-  //     },
-  //     {
-  //       path: '/systemManage/menu',
-  //       name: '菜单管理',
-  //       component: './system/menuManage/Index',
-  //     },
+    ],
+  },
+  {
+    path: '/systemManage',
+    name: '系统管理',
+    icon: 'SettingOutlined',
+    routes: [
+      {
+        path: '/systemManage',
+        redirect: '/systemManage/user',
+      },
+      {
+        path: '/systemManage/user',
+        name: '用户管理',
+        component: './system/userManage/Index',
+      },
+      {
+        path: '/systemManage/role',
+        name: '角色管理',
+        component: './system/roleManage/Index',
+      },
+      {
+        path: '/systemManage/menu',
+        name: '菜单管理',
+        component: './system/menuManage/Index',
+      },
 
-  //   ],
-  // },
+    ],
+  },
 
   {
     path: '/',

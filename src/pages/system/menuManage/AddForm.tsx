@@ -29,6 +29,8 @@ const AddForm: React.FC<addFromProps> = (props) => {
   const [loading, setLoading] = useState(false);
   let menuType=editItem.menuType == '目录'?0:1;
   const [value, setValue] = useState(menuType);//菜单类型
+  console.log('value',value)
+  console.log('menuType',menuType)
   const handleCancel = () => {
     setLoading(false);
     form.resetFields(); // 清空表单
@@ -39,19 +41,31 @@ const AddForm: React.FC<addFromProps> = (props) => {
     const { id} = editItem;
     let params = {
       ...values,
-      menuName: form.getFieldValue('title')
+      menuId:parseInt(form.getFieldValue('id')),
+      menuName: form.getFieldValue('title'),
+      orderNum:parseInt(form.getFieldValue('orderNum'))
     }
     if (id) {
-      updateCatalogApi({ ...params, parentId: parseInt(parentItem.id)||0}).then((res) => {
-        message.success('编辑成功！');
-        refreshData();
-        handleCancel();
+      updateCatalogApi({ ...params, parentId: parseInt(parentItem.pid)||0}).then((res: any) => {
+        if(res.code==200){
+          message.success('编辑成功！');
+          refreshData();
+          handleCancel();
+        }
+        else{
+          message.error(res.msg);
+        }
       });
     } else {
-      addCatalogApi({...params, parentId: parseInt(parentItem.id) || 0}).then((res) => {
-        message.success('新增成功！');
-        refreshData();
-        handleCancel();
+      addCatalogApi({...params, parentId: parseInt(parentItem.pid) || 0}).then((res: any) => {
+        if(res.code==200){
+          message.success('新增成功！');
+          refreshData();
+          handleCancel();
+        }
+        else{
+          message.error(res.msg);
+        }
       });
     }
   };
@@ -112,11 +126,14 @@ const AddForm: React.FC<addFromProps> = (props) => {
               <Input style={{ width: '250px' }} />
             </Form.Item>
           </Col>
+          {/* 菜单没有图标 菜单1 目录0*/}
+          { value== 'M'?
             <Col span={12}>
-              <Form.Item label="图标" name="icon">
+              <Form.Item label="图标" name="icon" rules={[{ required: true }]}>
                 <Input style={{ width: '250px' }} />
               </Form.Item>
             </Col>
+            :null}
         </Row>
         <Row>
           <Col span={12}>
@@ -125,6 +142,8 @@ const AddForm: React.FC<addFromProps> = (props) => {
             </Form.Item>
           </Col>
         </Row>
+        {/* 目录没有组件 */}
+        { value== 'C'?
           <Row>
             <Col span={12}>
               <Form.Item label="组件" name="component" rules={[{ required: true }]}>
@@ -132,6 +151,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
               </Form.Item>
             </Col>
           </Row>
+          :null}
      
 
         <div className={styles.flexBox}>

@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-02-09 08:58:41
- * @LastEditTime: 2022-07-19 16:25:47
+ * @LastEditTime: 2022-07-22 13:46:10
  */
 import React, { useState, useEffect } from 'react';
 import moment from 'moment'
@@ -119,6 +119,11 @@ const AddForm: React.FC<addFromProps> = (props) => {
                         <Form.Item
                             label="法人代表"
                             name="legalPerson"
+                            rules={[
+                                {
+                                    required: true,
+                                },
+                            ]}
 
                         >
                             <Input />
@@ -130,6 +135,11 @@ const AddForm: React.FC<addFromProps> = (props) => {
                         <Form.Item
                             label="注册时间"
                             name="registrationTime"
+                            rules={[
+                                {
+                                    required: true,
+                                },
+                            ]}
 
                         >
                             <DatePicker style={{ width: '100%' }} />
@@ -137,14 +147,25 @@ const AddForm: React.FC<addFromProps> = (props) => {
 
                     </Col>
                     <Col span={12}>
-                        <Form.Item label="注册资金" name="registrationMoney">
+                        <Form.Item label="注册资金" name="registrationMoney"
+                           rules={[
+                            {
+                                required: true,
+                            },
+                        ]}
+                        >
                             <Input />
                         </Form.Item>
                     </Col>
                 </Row>
                 <Row>
                     <Col span={12}>
-                        <Form.Item label="公司地址" name="address">
+                        <Form.Item label="公司地址" name="address"
+                           rules={[
+                            {
+                                required: true,
+                            },
+                        ]}>
                             <Input />
                         </Form.Item>
                     </Col>
@@ -156,6 +177,9 @@ const AddForm: React.FC<addFromProps> = (props) => {
                                 {
                                     pattern: /^1(3|4|5|6|7|8|9)\d{9}$/,
                                     message: '请输入正确格式手机号',
+                                },
+                                {
+                                    required: true,
                                 },
                             ]}
                         >
@@ -169,6 +193,11 @@ const AddForm: React.FC<addFromProps> = (props) => {
                             label="合作状态"
                             name="contractStatus"
                             valuePropName="checked"
+                            // rules={[
+                            //     {
+                            //         required: true,
+                            //     },
+                            // ]}
 
                         >
                             {/* 0 进行中  1 合作终止  */}
@@ -183,6 +212,11 @@ const AddForm: React.FC<addFromProps> = (props) => {
                         <Form.Item
                             label="公司资质"
                             name="qualification"
+                            rules={[
+                                {
+                                    required: true,
+                                },
+                            ]}
                         >
                             <Input />
                         </Form.Item>
@@ -191,6 +225,11 @@ const AddForm: React.FC<addFromProps> = (props) => {
                         <Form.Item
                             label="合同有效期"
                             name="contractTime"
+                            rules={[
+                                {
+                                    required: true,
+                                },
+                            ]}
 
                         >
                             <RangePicker />

@@ -13,7 +13,7 @@ import { ExclamationCircleOutlined } from '@ant-design/icons';
 import { Modal,Button,  message} from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
-import { roleListApi, delRoleApi } from '@/services/System';
+import { roleListApi, delRoleApi,getRoleMenuTreeSelectList } from '@/services/System';
 import AddForm from './AddForm';
 const { confirm } = Modal;
 
@@ -32,22 +32,20 @@ export default function RoleManage( ) {
       ellipsis: true,
       dataIndex: 'roleSort',
       align: 'center',
-      sorter:true,
+      search: false,
       width: 50,
     },
     {
-      title:'账号',
+      title:'角色编号',
       width: 50,
       ellipsis: true,
-      sorter:true,
       dataIndex: 'roleId',
       align: 'center',
     },
     {
-      title:'姓名',
+      title:'角色名称',
       width: 100,
       ellipsis: true,
-      sorter:true,
       dataIndex: 'roleName',
       align: 'center',
     },
@@ -55,7 +53,7 @@ export default function RoleManage( ) {
       title:'创建时间',
       width: 150,
       ellipsis: true,
-      sorter:true,
+      search: false,
       align: 'center',
       dataIndex: 'createTime',
       valueType:'dateTimeRange',
@@ -69,7 +67,6 @@ export default function RoleManage( ) {
       width: 50,
       dataIndex: 'status',
       align: 'center',
-      sorter:true,
       valueEnum: {
         0: { text: '正常' },
         1: { text: '停用' },
@@ -86,7 +83,6 @@ export default function RoleManage( ) {
     {
       title:'备注',
       width: 100,
-      sorter:true,
       search: false,
       ellipsis: true,
       dataIndex: 'remark',
@@ -122,14 +118,7 @@ export default function RoleManage( ) {
   // 表格loading
   const [loading, setLoading] = useState(false);
   const [addFormVisible, setAddFormVisible] = useState(false); //新增/编辑弹窗
-  const [queryParams, setQueryParams] = useCallbackState({
-    roleSort: 'desc',
-    roleId:'desc',
-    createTime: 'desc',
-    roleName: 'desc',
-    status: 'desc',
-    remark:'desc',
-  });
+  const [roleMenuApi,setRoleMenuApi]=useState([])
   const [editItem, setEditItem] = useState<EditItem>({
     roleSort: '',
     roleId: '',
@@ -144,13 +133,15 @@ export default function RoleManage( ) {
   };
   // 删除数据
   const handleDelete = (record: any) => {
-    if(record.remark=='超级管理员'){message.error('不允许操作超级管理员！');}
-    else{
-      delRoleApi({ ids: [record.roleId] }).then((res) => {
-      message.success('删除成功！');
-      refreshData();
+      delRoleApi({ ids: [record.roleId] }).then((res: any) => {
+        if(res.code==200){
+          message.success('删除成功！');
+          refreshData();
+        }
+        else{
+          message.error(res.msg)
+        }
     });
-    }
   };
   // 删除数据确认
   const handleDeleteConfirm=(record: any)=>{
@@ -170,15 +161,19 @@ export default function RoleManage( ) {
   const handleEdit = (record: any) => {
     if(record.remark=='超级管理员'){message.error('不允许操作超级管理员！');}
     else{
-      const userId = record.roleId;
-      setQueryParams({
-        ...queryParams,
-        userId: userId,
-      });
-      const params = { userId };
-      setAddFormVisible(true);
-      setEditItem(record);
-   }
+      const roleId = record.roleId;
+      const params = { roleId };
+      getRoleMenuTreeSelectList({ roleId: roleId }).then((res: any) => {
+        if (res.code == 200) {
+          setRoleMenuApi(res.checkedKeys)
+          setAddFormVisible(true);
+        } else {
+          setRoleMenuApi([])
+          setAddFormVisible(true);
+        }
+        })
+        setEditItem(record);
+    }
   };
   // 新增/编辑弹窗参数
   const addformProps = {
@@ -187,6 +182,7 @@ export default function RoleManage( ) {
     setEditItem,
     setAddFormVisible,
     refreshData,
+    roleMenuApi
   };
 
   return (
@@ -199,6 +195,9 @@ export default function RoleManage( ) {
       options={false}
       tableAlertRender={false}
       rowKey="roleId"
+      search={{
+        defaultCollapsed: false, //默认是否关闭 false:默认展开
+      }}
       postData={(item) => {
         setLoading(false);
         return item;
@@ -217,13 +216,19 @@ export default function RoleManage( ) {
       </Button>
       ]}
       pagination={{pageSize: 10}}
-      request={(params, sorter) => {
+      request={(params) => {
         setLoading(true);
-        const {createTime}=params
+        const {createTime,current}=params
+        delete params.createTime
+        delete params.current
         const new_params={
           ...params,
-          beginTime:createTime?createTime[0]:'',
-          endTime:createTime?createTime[1]:''
+          pageNum: current,
+          roleSort: params.roleSort? params.roleSort.replace(/\s/g, ""): null,
+          roleId: params.roleId ? params.roleId.replace(/\s/g, ""): null,
+          roleName: params.roleName ? params.roleName.replace(/\s/g, ""): null,
+          'params%5BbeginTime%5D':createTime?createTime[0]:null,
+          'params%5BendTime%5D':createTime?createTime[1]:null,
         }
         return roleListApi(new_params)
       }}
