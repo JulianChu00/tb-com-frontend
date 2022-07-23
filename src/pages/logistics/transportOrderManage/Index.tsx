@@ -135,7 +135,7 @@ export default function Index() {
         }}
         search={{ defaultCollapsed: false }}
         pagination={{
-          pageSize: 20,
+          pageSize: 10,
         }}
         rowSelection={{
           ...rowSelection,
