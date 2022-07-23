@@ -101,3 +101,7 @@ export const treeSelectList = async (data: any) => {
  export const getInfoByUserId = async (data: any) => {
   return await apiGet(`/system/user/getInfoByUserId`, data);
  };
+ //单个橘色关联菜单
+ export const getRoleMenuTreeSelectList = async (data: any) => {
+  return await apiGet(`/system/menu/getRoleMenuTreeSelectList`, data);
+ };

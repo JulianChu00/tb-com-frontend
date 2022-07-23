@@ -162,6 +162,7 @@ export default function UserManage( ) {
       ellipsis: true,
       align: 'center',
       width: 100,
+      search: false,
       dataIndex: 'createTime',
       valueType:'dateTimeRange',
       render: (text: any, record: any) => {
@@ -254,7 +255,6 @@ export default function UserManage( ) {
         return item;
       }}
       scroll={{ y: document.documentElement.clientHeight - 380 }}
-      search={{defaultCollapsed:true}}
       toolBarRender={()=>[
         <Button
         key="create"
@@ -267,6 +267,9 @@ export default function UserManage( ) {
         新增
       </Button>,
       ]}
+      search={{
+        defaultCollapsed: false, //默认是否关闭 false:默认展开
+      }}
       request={(params) => {
         setLoading(true);
         const {createTime,current}=params
@@ -274,8 +277,6 @@ export default function UserManage( ) {
         delete params.current
         const new_params={
           ...params,
-          // beginTime: createTime?createTime[0]:'',
-          // endTime: createTime?createTime[1]:'',
           pageNum: current,
           userId: params.userId ? params.userId.replace(/\s/g, "") : null,
           userName: params.userName ? params.userName.replace(/\s/g, "") : null,
