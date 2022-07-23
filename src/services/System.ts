@@ -96,3 +96,8 @@ export const selectAllUserUndownDept = async (data: any) => {
 export const treeSelectList = async (data: any) => {
   return await apiGet(`/system/dept/treeSelectList`, data);
  };
+
+ //单个用户关联角色---岗位
+ export const getInfoByUserId = async (data: any) => {
+  return await apiGet(`/system/user/getInfoByUserId`, data);
+ };
