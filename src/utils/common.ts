@@ -46,5 +46,13 @@ export const fileTypeList = {
     1: '转运订单文件',
     2: '冷链订单文件'
 }
+// 运输单状态颜色指示器
+export const transportStatusColor = {
+    1: 'rgb(25, 144, 255)',
+    2: 'rgb(25, 144, 255)',
+    3: 'rgb(81, 196, 27)',
+    4: 'rgb(191, 191, 191)',
+    5: 'rgb(191, 191, 191)'
+}
 // 下载模板文件
 export const DOWNLOAD_URL = 'http://10.35.2.32:8081/tb_filesystem/minio/download/file?fileId=51958f5c110a4aed8fcbd02bc7af8a22&bucketName=test1&acsesstoken=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1aWQiOiJ5enh0IiwidHlwIjoiSldUIiwiYWxnIjoiSFMyNTYifQ.gS-msOQDww6cIN64odZBrpNcpriFZvgpMcbHW94EGm8'

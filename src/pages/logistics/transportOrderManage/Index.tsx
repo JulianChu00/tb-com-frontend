@@ -1,5 +1,5 @@
 /*
- * @fileTile: 承运商管理-列表
+ * @fileTile: 运输单列表
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
@@ -8,19 +8,28 @@
 
 import React, { useState, useRef } from 'react';
 import { ActionType, ProList } from '@ant-design/pro-components';
-import { Button, Space, Modal } from 'antd';
+import { Button, Space, Modal, Select, message } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
-import styles from './carrierStyle.less';
+import styles from './transportOrderStyle.less';
+import { IMAGE_PATH, orderTypeList, transportStatusColor } from '@/utils/common';
+import { getTransportOrderList, getCarrierList, updateTransportStatus } from '@/services/Logistics';
+import { DefaultOptionType } from 'antd/lib/select';
+// import _ from 'lodash';
+
 // import AddForm from './AddForm';
 const { confirm } = Modal;
+const { Option } = Select;
 export default function Index() {
   const ref = useRef<ActionType>();
 
-  const [activeKey, setActiveKey] = useState<React.Key | undefined>('tab1');
+  const [activeStatus, setActiveStatus] = useState<React.Key | undefined>('0');
   const [selectRowKey, setSelectRowKey] = useState([]); //选中数据
   const [selectRowItem, setSelectRowItem] = useState(null); //选中数据
-  const [addFormVisible, setAddFormVisible] = useState(false); //新增/编辑弹窗
-  //   const [editItem, setEditItem] = useState(null); //编辑数据
+
+  const [data, setData] = useState<any[]>([]);
+  const [carrierValue, setCarrierValue] = useState<string>();
+  const [useLoading, setLoading] = useState(false);
+
   const rowSelection = {
     onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
       setSelectRowKey(selectedRowKeys);
@@ -31,85 +40,102 @@ export default function Index() {
   // 刷新列表
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数据
-    setSelectRowKey([]);
   };
-  // 编辑
-  const handleEdit = () => {
-    setEditItem(selectRowItem);
-    setAddFormVisible(true);
+
+  let timeout: ReturnType<typeof setTimeout> | null;
+  let currentValue: string;
+
+  // eslint-disable-next-line @typescript-eslint/no-shadow
+  const fetch = (value: string, callback: (data: { value: string; text: string }[]) => void) => {
+    if (timeout) {
+      clearTimeout(timeout);
+      timeout = null;
+    }
+    currentValue = value;
+    const fake = () => {
+      getCarrierList({ carrierName: currentValue, pageSize: 20, pageNum: 1 })
+        .then((res) => {
+          if (res.code != 200) {
+            message.error(res.msg);
+            setData([]);
+            return;
+          }
+          setData(res.rows);
+        })
+        .catch((err) => {
+          message.error(err.msg);
+          setData([]);
+        });
+    };
+    timeout = setTimeout(fake, 300);
   };
-  // 删除
-  const showDeleteConfirm = () => {
-    confirm({
-      title: '提示',
-      icon: <ExclamationCircleOutlined />,
-      content: '确定删除这条数据吗？',
-      onOk() {
-        console.log('OK');
-      },
-      onCancel() {
-        console.log('Cancel');
-      },
-    });
+
+  const handleSearch = async (newValue: string) => {
+    if (newValue) {
+      fetch(newValue, setData);
+    } else {
+      setData([]);
+    }
   };
+  // 更新运输单状态
+  const updateStatus = async (
+    val: any,
+    options: DefaultOptionType | DefaultOptionType[],
+    row: Record<string, any>,
+  ) => {
+    console.log(val, options);
+    try {
+      const res = await updateTransportStatus({
+        transportOrderNo: row.transportOrderNo,
+        currentStatus: row.status,
+        changeStatus: val,
+      });
+      if (res.code != 200) {
+        message.error(res.msg);
+        setData([]);
+        return;
+      }
+      refreshData();
+    } catch (error) {
+      message.error(res.msg);
+    }
+  };
+  const handleChange = (newValue: string) => {
+    setCarrierValue(newValue);
+  };
+  const options = data.map((d) => <Option key={d.id}>{d.carrierName}</Option>);
   return (
     <>
       <ProList
         actionRef={ref}
         className={styles.listWarp}
         tableAlertRender={false}
-        toolBarRender={() => {
-          return [
-            <Button
-              key="1"
-              type="primary"
-              onClick={() => {
-                setAddFormVisible(true);
-              }}
-            >
-              新建
-            </Button>,
-
-            <Button key="2" disabled={!selectRowKey.length} onClick={handleEdit}>
-              修改
-            </Button>,
-            <Button key="3" disabled={!selectRowKey.length} danger onClick={showDeleteConfirm}>
-              删除
-            </Button>,
-          ];
-        }}
         rowKey="id"
-        request={async (params = {}) => {
-          console.log(params, 'params');
-          return {
-            data: [
-              {
-                id: 'sss',
-                name: '汉世伟',
-                username: '张三',
-                time: '2021-02-03',
-                money: 2000,
-                address: '安徽省',
-
-                avatar: 'https://gw.alipayobjects.com/zos/rmsportal/KDpgvguMpGfqaHPjicRK.svg',
-              },
-              {
-                id: 'aaa',
-                name: '史记生物',
-                username: '张三',
-                time: '2021-02-03',
-                money: 2000,
-                address: '安徽省',
-
-                avatar: 'https://gw.alipayobjects.com/zos/rmsportal/KDpgvguMpGfqaHPjicRK.svg',
-              },
-            ],
-            success: true,
-          };
+        postData={(item) => {
+          setLoading(false);
+          return item;
         }}
-        search={{}}
+        request={(params) => {
+          setLoading(true);
+          console.log(params);
+          console.log(carrierValue);
+          if (params.createTime) {
+            params.startTime = params.createTime[0];
+            params.endTime = params.createTime[1];
+          }
+          if (params.orderType == '0') delete params.orderType;
+
+          params.pageNum = params.current ? params.current : 0;
+          if (activeStatus != '0') params.status = activeStatus;
+          if (carrierValue) params.carrierId = carrierValue;
+          delete params.current;
+          delete params.createTime;
+
+          return getTransportOrderList(params);
+        }}
+        search={{ defaultCollapsed: false }}
         pagination={{
-          pageSize: 5,
+          pageSize: 20,
         }}
         rowSelection={{
           ...rowSelection,
@@ -119,49 +145,72 @@ export default function Index() {
         }}
         metas={{
           avatar: {
-            dataIndex: 'avatar',
             search: false,
             render: (_, row) => {
-              return <img src={row.avatar} style={{ width: 150, height: 100 }} />;
+              return (
+                <img
+                  src={row.avatar ? row.avatar : `${IMAGE_PATH}/car.webp`}
+                  style={{ width: 150, height: 100 }}
+                />
+              );
             },
           },
           title: {
-            title: '公司名称',
-            dataIndex: 'name',
+            title: '订单编号',
+            dataIndex: 'transportOrderNo',
+            search: true,
             render: (_, row) => {
-              const { name, username, time, money } = row;
+              const { transportOrderNo, createTime } = row;
               return (
-                <Space size={0}>
-                  <span>公司名称【{name}】</span>
-                  <span>法人代表【{username}】</span>
-                  <span>注册时间【{time}】</span>
-                  <span>注册资金【{money}】</span>
+                <Space size={120} className={styles.title}>
+                  <span>运输单编号【{transportOrderNo}】</span>
+                  <span>时间【{createTime}】</span>
                 </Space>
               );
             },
           },
           description: {
-            dataIndex: 'address',
             search: false,
             render: (_, row) => {
+              const {
+                orderTypeDesc,
+                carrierName,
+                carNo,
+                driverName,
+                telephone,
+                loadingAddress,
+                loadingTime,
+                unLoadingAddress,
+                unLoadingTime,
+              } = row;
               return (
                 <div>
-                  <div>
-                    <Space size={0}>
-                      <span>公司地址【安徽省安庆市】</span>
-                      <span>联系方式【17878349432】</span>
-                      <span>公司资质【好公司好公司】</span>
+                  <div className={styles.lineInfo}>
+                    <Space size={60}>
+                      <span style={{ color: 'rgb(44, 101, 247)' }}>{orderTypeDesc}</span>
+                      <div>
+                        承运商：<span style={{ color: 'rgb(44, 101, 247)' }}>{carrierName}</span>
+                      </div>
+                      <div>
+                        车牌号：<span style={{ color: 'rgb(44, 101, 247)' }}>{carNo}</span>
+                      </div>
+                      <div>
+                        驾驶员：<span style={{ color: 'rgb(44, 101, 247)' }}>{driverName}</span>
+                      </div>
+                      <div>
+                        联系方式：<span style={{ color: 'rgb(44, 101, 247)' }}>{telephone}</span>
+                      </div>
                     </Space>
                   </div>
                   <div>
                     <Space size={0}>
-                      <span>营业执照【已上传（点击查看）】</span>
-                      <span>道路运输许可证【未上传（点击上传）】</span>
-                    </Space>
-                  </div>
-                  <div>
-                    <Space size={0}>
-                      <span>合同有效期【2022-02-02】</span>
+                      <span>【装货地点：{loadingAddress}】</span>
+                      <span>-</span>
+                      <span>【装货时间：{loadingTime}】</span>
+                      <span>-</span>
+                      <span>【卸货地点：{unLoadingAddress}】</span>
+                      <span>-</span>
+                      <span>【卸货时间：{unLoadingTime}】</span>
                     </Space>
                   </div>
                 </div>
@@ -169,55 +218,164 @@ export default function Index() {
             },
           },
 
-          // actions: {
-          //   render: (text, row) => [
-          //     <Button>自有车辆</Button>,
-          //     <Button>所属驾驶员</Button>
-          //   ],
-          //   search: false,
-          // },
-          status: {
+          actions: {
+            render: (text, row) => [
+              <div key="btnGroup">
+                <div className={styles.statusInfo}>
+                  <div
+                    className={styles.statusBox}
+                    style={{
+                      display: ['4', '5'].includes(row.status) ? 'none' : 'flex',
+                    }}
+                  >
+                    <div
+                      className={styles.statusCircle}
+                      style={{ backgroundColor: transportStatusColor[row.status], margin: 0 }}
+                    >
+                      &nbsp;
+                    </div>
+                    <Select
+                      defaultValue={row.status}
+                      className={styles.select}
+                      bordered={false}
+                      onChange={(val, option) => {
+                        updateStatus(val, option, row);
+                      }}
+                    >
+                      <Option value={row.status}>{row.statusDesc}</Option>
+                      <Option value={row.nextOrderType}>{row.nextOrderTypeDesc}</Option>
+                    </Select>
+                  </div>
+                  <Space size={10} className={styles.status}>
+                    <div className={styles.statusBox}>
+                      <div
+                        className={styles.statusCircle}
+                        style={{ backgroundColor: 'rgb(191, 191, 191)' }}
+                      >
+                        &nbsp;
+                      </div>
+                      <span>信息已确认</span>
+                    </div>
+                    <div
+                      className={styles.statusBox}
+                      style={{ display: ['4', '5'].includes(row.status) ? 'flex' : 'none' }}
+                    >
+                      <div
+                        className={styles.statusCircle}
+                        style={{ backgroundColor: transportStatusColor[row.status] }}
+                      >
+                        &nbsp;
+                      </div>
+                      <span>{row.statusDesc}</span>
+                    </div>
+                  </Space>
+                </div>
+                <Button key={row.id} type="primary">
+                  查看运输单
+                </Button>
+              </div>,
+            ],
+            search: false,
+            cardActionProps: 'extra',
+          },
+          orderType: {
             // 自己扩展的字段，主要用于筛选，不在列表中显示
-            title: '合作状态',
+            title: '业务类型',
             valueType: 'select',
-            valueEnum: {
-              all: { text: '全部' },
-              open: {
-                text: '合作中',
-              },
-              closed: {
-                text: '终止合作',
-              },
+            valueEnum: orderTypeList,
+            initialValue: '0',
+            width: 150,
+            ellipsis: true,
+          },
+          createTime: {
+            title: '创建时间',
+            ellipsis: true,
+            width: 150,
+            valueType: 'dateTimeRange',
+          },
+          dispatcher: {
+            // 自己扩展的字段，主要用于筛选，不在列表中显示
+            title: '调度员',
+            width: 150,
+            ellipsis: true,
+          },
+          carrierName: {
+            // 自己扩展的字段，主要用于筛选，不在列表中显示
+            title: '承运商',
+            width: 150,
+            ellipsis: true,
+            renderFormItem: () => {
+              return (
+                <Select
+                  showSearch
+                  value={carrierValue}
+                  placeholder="输入关键词搜索选择"
+                  defaultActiveFirstOption={false}
+                  showArrow={true}
+                  allowClear={true}
+                  filterOption={false}
+                  onSearch={handleSearch}
+                  onChange={handleChange}
+                  notFoundContent={null}
+                >
+                  {options}
+                </Select>
+              );
             },
+          },
+          carNo: {
+            // 自己扩展的字段，主要用于筛选，不在列表中显示
+            title: '车牌号码',
+            width: 150,
+            ellipsis: true,
+          },
+          telephone: {
+            // 自己扩展的字段，主要用于筛选，不在列表中显示
+            title: '手机号',
+            width: 150,
+            ellipsis: true,
           },
         }}
         toolbar={{
           menu: {
-            activeKey,
+            activeStatus,
+            type: 'tab',
             items: [
               {
-                key: 'tab1',
-                label: <span>全部实验室(99)</span>,
+                key: '0',
+                label: <span>所有运输单(99)</span>,
               },
               {
-                key: 'tab2',
-                label: <span>我创建的实验室(88)</span>,
+                key: '1',
+                label: <span>司机待接单(88)</span>,
+              },
+              {
+                key: '2',
+                label: <span>伺机待发车(88)</span>,
+              },
+              {
+                key: '3',
+                label: <span>运输进行中(88)</span>,
+              },
+              {
+                key: '4',
+                label: <span>运输已完成(88)</span>,
+              },
+              {
+                key: '6',
+                label: <span>订单已失效(88)</span>,
+              },
+              {
+                key: '5',
+                label: <span>订单已取消(88)</span>,
               },
             ],
             onChange(key) {
-              setActiveKey(key);
+              setActiveStatus(key);
+              refreshData();
             },
           },
-          search: {
-            onSearch: (value: string) => {
-              alert(value);
-            },
-          },
-          actions: [
-            <Button type="primary" key="primary">
-              新建实验
-            </Button>,
-          ],
+          actions: [],
         }}
       />
     </>
