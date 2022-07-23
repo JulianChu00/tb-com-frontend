@@ -144,6 +144,7 @@ const handleEdit = () => {
     onSelect: (record: any, selected: any, selectedRows: any) => {
       if(selected) {
         setParentItem(record);
+        console.log(record,'record')
       }
       setEditItem(record)
       setSelectedRowKeys([record.id]);

@@ -46,7 +46,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
       orderNum:parseInt(form.getFieldValue('orderNum'))
     }
     if (id) {
-      updateCatalogApi({ ...params, parentId: parseInt(parentItem.id)||0}).then((res: any) => {
+      updateCatalogApi({ ...params, parentId: parseInt(parentItem.pid)||0}).then((res: any) => {
         if(res.code==200){
           message.success('编辑成功！');
           refreshData();
@@ -57,7 +57,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
         }
       });
     } else {
-      addCatalogApi({...params, parentId: parseInt(parentItem.id) || 0}).then((res: any) => {
+      addCatalogApi({...params, parentId: parseInt(parentItem.pid) || 0}).then((res: any) => {
         if(res.code==200){
           message.success('新增成功！');
           refreshData();
