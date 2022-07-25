@@ -30,7 +30,8 @@ const AddForm: React.FC<addFromProps> = (props) => {
   let menuType=editItem.menuType == '目录'?0:1;
   const [value, setValue] = useState(menuType);//菜单类型
   console.log('value',value)
-  console.log('menuType',menuType)
+  const parentId=parentItem.id
+  console.log('parentId',parentId)
   const handleCancel = () => {
     setLoading(false);
     form.resetFields(); // 清空表单
@@ -57,7 +58,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
         }
       });
     } else {
-      addCatalogApi({...params, parentId: parseInt(parentItem.pid) || 0}).then((res: any) => {
+      addCatalogApi({...params, parentId: parentId || 0}).then((res: any) => {
         if(res.code==200){
           message.success('新增成功！');
           refreshData();
