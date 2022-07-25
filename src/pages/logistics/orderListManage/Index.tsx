@@ -319,6 +319,8 @@ export default function OrderListManage() {
 
           if (params.orderStatus == 0) delete params.orderStatus;
 
+          if (params.urgentStatus == 0) delete params.urgentStatus;
+
           params.pageNum = params.current ? params.current : 0;
           deptNo && (params.deptNo = deptNo);
           delete params.current;
