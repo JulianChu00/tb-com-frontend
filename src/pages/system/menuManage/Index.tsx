@@ -30,6 +30,7 @@ const refreshData = () => {
   ref?.current?.reload(); // 刷新表格数据
     setSelectedRowKeys([]);
     setEditItem({})
+    setParentItem(0)
     setExpandKeys([...expandKeys, ...selectedRowKeys]);
 };
   const handleDelete = ()=>{
@@ -189,6 +190,7 @@ const handleEdit = () => {
               type="primary"
               onClick={() => {
                 setEditItem({})
+                console.log(parentItem,'parentItem')
                 if (parentItem && parentItem.menuType == 'C') {
                   message.error('页面不可再做子级新增')
                   return
