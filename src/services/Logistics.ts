@@ -84,6 +84,7 @@ export const getTransportOrderList = async (params: any) => {
     return {
         success: true,
         data: data.rows,
+        groupTotal: data.groupTotal,
         total: data.total,
     };
 };
@@ -109,4 +110,8 @@ export const getCarrierList = async (params: any) => {
 // 更新运输单状态
 export const updateTransportStatus = async (params: any) => {
     return await apiPost(`/logistics/transportOrder/updateStatus`, params);
+}
+// 取消运输单
+export const cancelTransportOrder = async (params: any) => {
+    return await apiPost(`/logistics/transportOrder/cancelOrder`, params);
 }

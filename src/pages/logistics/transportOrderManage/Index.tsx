@@ -14,9 +14,7 @@ import styles from './transportOrderStyle.less';
 import { IMAGE_PATH, orderTypeList, transportStatusColor } from '@/utils/common';
 import { getTransportOrderList, getCarrierList, updateTransportStatus } from '@/services/Logistics';
 import { DefaultOptionType } from 'antd/lib/select';
-// import _ from 'lodash';
-
-// import AddForm from './AddForm';
+import { history } from 'umi';
 const { confirm } = Modal;
 const { Option } = Select;
 export default function Index() {
@@ -46,7 +44,10 @@ export default function Index() {
   let currentValue: string;
 
   // eslint-disable-next-line @typescript-eslint/no-shadow
-  const fetch = (value: string, callback: (data: { value: string; text: string }[]) => void) => {
+  const getTransportList = (
+    value: string,
+    callback: (data: { value: string; text: string }[]) => void,
+  ) => {
     if (timeout) {
       clearTimeout(timeout);
       timeout = null;
@@ -72,10 +73,16 @@ export default function Index() {
 
   const handleSearch = async (newValue: string) => {
     if (newValue) {
-      fetch(newValue, setData);
+      getTransportList(newValue, setData);
     } else {
       setData([]);
     }
+  };
+  const toTransportDetail = (transportOrderNo: any) => {
+    history.push({
+      pathname: '/logistics/transportOrderDetail',
+      query: { transportOrderNo, from: 'transportOrder' },
+    });
   };
   // 更新运输单状态
   const updateStatus = async (
@@ -270,7 +277,13 @@ export default function Index() {
                     </div>
                   </Space>
                 </div>
-                <Button key={row.id} type="primary">
+                <Button
+                  key={row.id}
+                  type="primary"
+                  onClick={() => {
+                    toTransportDetail(row.transportOrderNo);
+                  }}
+                >
                   查看运输单
                 </Button>
               </div>,
@@ -375,7 +388,11 @@ export default function Index() {
               refreshData();
             },
           },
-          actions: [],
+          actions: [
+            <Button type="primary" key="primary">
+              导出
+            </Button>,
+          ],
         }}
       />
     </>

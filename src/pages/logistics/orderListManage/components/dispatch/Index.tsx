@@ -27,8 +27,8 @@ export default function Index(props: any) {
         </>
       ) : (
         <>
-          <CarrierMsgDetail />
-          <DispatchTableDetail />
+          <CarrierMsgDetail {...props} />
+          <DispatchTableDetail {...props} />
         </>
       )}
     </>
