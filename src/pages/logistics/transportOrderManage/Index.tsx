@@ -27,6 +27,7 @@ export default function Index() {
   const [data, setData] = useState<any[]>([]);
   const [carrierValue, setCarrierValue] = useState<string>();
   const [useLoading, setLoading] = useState(false);
+  const [total, setTotal] = useState({});
 
   const rowSelection = {
     onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
@@ -122,7 +123,7 @@ export default function Index() {
           setLoading(false);
           return item;
         }}
-        request={(params) => {
+        request={async (params) => {
           setLoading(true);
           console.log(params);
           console.log(carrierValue);
@@ -137,8 +138,9 @@ export default function Index() {
           if (carrierValue) params.carrierId = carrierValue;
           delete params.current;
           delete params.createTime;
-
-          return getTransportOrderList(params);
+          const result = await getTransportOrderList(params);
+          setTotal(result.groupTotal);
+          return result;
         }}
         search={{ defaultCollapsed: false }}
         pagination={{
@@ -356,31 +358,31 @@ export default function Index() {
             items: [
               {
                 key: '0',
-                label: <span>所有运输单(99)</span>,
+                label: <span>所有运输单({total.all})</span>,
               },
               {
                 key: '1',
-                label: <span>司机待接单(88)</span>,
+                label: <span>司机待接单({total['1']})</span>,
               },
               {
                 key: '2',
-                label: <span>伺机待发车(88)</span>,
+                label: <span>伺机待发车({total['2']})</span>,
               },
               {
                 key: '3',
-                label: <span>运输进行中(88)</span>,
+                label: <span>运输进行中({total['3']})</span>,
               },
               {
                 key: '4',
-                label: <span>运输已完成(88)</span>,
+                label: <span>运输已完成({total['4']})</span>,
               },
               {
                 key: '6',
-                label: <span>订单已失效(88)</span>,
+                label: <span>订单已失效({total['6']})</span>,
               },
               {
                 key: '5',
-                label: <span>订单已取消(88)</span>,
+                label: <span>订单已取消({total['5']})</span>,
               },
             ],
             onChange(key) {
