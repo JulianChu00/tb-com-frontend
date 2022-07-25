@@ -73,12 +73,12 @@ export default function DispatchPage(props: object) {
   }, []);
 
   const orderDetailProps = {
+    orderStatusObj,
     detailInfo: orderDetail || {},
     updateData,
     editable:
       ['1', '2', '4'].includes(orderStatusObj.orderStatus) || orderStatusObj.dataStatus == '2',
     from,
-    orderStatusObj,
   };
   // 修改订单
   const handleEditOrder = async () => {
@@ -92,7 +92,7 @@ export default function DispatchPage(props: object) {
         message.error(result.msg);
         return;
       }
-      const smsDataList = result.data.smsParams;
+      const smsDataList = result.data?.smsParams;
       if (!smsDataList || smsDataList.length == 0) {
         setDialogObj({
           msg: '订单修改成功',
@@ -136,7 +136,7 @@ export default function DispatchPage(props: object) {
         message.error(result.msg);
         return;
       }
-      const smsDataList = result.data.smsParams;
+      const smsDataList = result.data?.smsParams;
       if (!smsDataList || smsDataList.length == 0) {
         setDialogObj({
           msg: '订单修改成功',
@@ -180,7 +180,7 @@ export default function DispatchPage(props: object) {
         message.error(result.msg);
         return;
       }
-      const smsDataList = result.data.smsParams;
+      const smsDataList = result.data?.smsParams;
       if (!smsDataList || smsDataList.length == 0) {
         setDialogObj({
           msg: '订单取消成功',
@@ -224,7 +224,7 @@ export default function DispatchPage(props: object) {
         message.error(result.msg);
         return;
       }
-      const smsDataList = result.data.smsParams;
+      const smsDataList = result.data?.smsParams;
       if (!smsDataList || smsDataList.length == 0) {
         setDialogObj({
           msg: '调度成功',
@@ -397,7 +397,11 @@ export default function DispatchPage(props: object) {
       </Space>
 
       {/* 调度信息 */}
-      <DispatchIndex {...orderDetailProps} />
+      {Object.keys(orderStatusObj || {}).length > 0 ? (
+        <DispatchIndex {...orderDetailProps} />
+      ) : (
+        <></>
+      )}
       {/* 基础信息 */}
       <BasicMag {...orderDetailProps} />
       {/* 货物信息 */}

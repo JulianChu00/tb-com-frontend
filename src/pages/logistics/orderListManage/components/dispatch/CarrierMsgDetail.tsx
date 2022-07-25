@@ -40,6 +40,13 @@ export default function CarrierMsg(props: any) {
     },
   ];
   return (
-    <Table dataSource={dataSource} columns={columns} pagination={false} size="small" bordered />
+    <Table
+      dataSource={dataSource}
+      rowKey="id"
+      columns={columns}
+      pagination={false}
+      size="small"
+      bordered
+    />
   );
 }
