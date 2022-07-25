@@ -6,7 +6,7 @@
  * @LastEditTime: 2022-07-14 11:21:38
  */
 import React, { Fragment, useState } from 'react';
-import { getMomentDate } from '@/utils/utils';
+import { getFormatDate, getMomentDate } from '@/utils/utils';
 import { Divider, Descriptions, Input, DatePicker, InputNumber, Select } from 'antd';
 import styles from '../dispatchStyle.less';
 import type { Moment } from 'moment';
@@ -44,7 +44,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
               disabled={!editable}
               value={getMomentDate(orderInfo.loadingTime)}
               onChange={(e) => {
-                inputOnChange(e, 'loadingTime');
+                inputOnChange(getFormatDate(e), 'loadingTime');
               }}
               className={`${styles.inputItem} ${orderInfo.loadingTime ? '' : styles.error}`}
             />

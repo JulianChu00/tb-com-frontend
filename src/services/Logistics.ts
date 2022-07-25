@@ -83,9 +83,9 @@ export const getTransportOrderList = async (params: any) => {
     const data: any = await apiGet(`/logistics/transportOrder/list`, params);
     return {
         success: true,
-        data: data.rows,
-        groupTotal: data.groupTotal,
-        total: data.total,
+        data: data.data?.rows || [],
+        groupTotal: data.data?.groupTotal || {},
+        total: data.data?.total || 0,
     };
 };
 // 运输单详情
