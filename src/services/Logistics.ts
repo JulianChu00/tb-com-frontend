@@ -79,8 +79,13 @@ export const smsSend = async (data: any) => {
     return await apiPost(`/logistics/order/smsSend`, data);
 };
 // 运输单列表
-export const getTransportOrderList = async (data: any) => {
-    return await apiGet(`/logistics/transportOrder/list`, data);
+export const getTransportOrderList = async (params: any) => {
+    const data: any = await apiGet(`/logistics/transportOrder/list`, params);
+    return {
+        success: true,
+        data: data.rows,
+        total: data.total,
+    };
 };
 // 运输单详情
 export const getTransportOrderDetailInfo = async (data: any) => {
@@ -96,4 +101,12 @@ export const queryOwnDeptTree = async (data: any) => {
 };
 export const checkAttachmentName = async (data: any) => {
     return await apiGet(`/logistics/fileUpload/checkFileName`, data);
+}
+// 获取承运商列表
+export const getCarrierList = async (params: any) => {
+    return await apiGet(`/logistics/carrier/getCarrierList`, params);
+}
+// 更新运输单状态
+export const updateTransportStatus = async (params: any) => {
+    return await apiPost(`/logistics/transportOrder/updateStatus`, params);
 }

@@ -62,7 +62,7 @@ export default [
       {
         path: '/logistics/transportOrder',
         name: '运输单管理',
-        hideInMenu: true,
+        hideInMenu: false,
         component: './logistics/transportOrderManage/Index',
       },
       {
@@ -77,7 +77,7 @@ export default [
     path: '/statistics',
     name: '统计模块',
     hideInMenu: true,
-    icon: 'DesktopOutlined',
+    // icon: 'DesktopOutlined',
     routes: [
       {
         path: '/statistics',
