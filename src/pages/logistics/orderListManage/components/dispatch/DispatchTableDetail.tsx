@@ -22,55 +22,41 @@ export default function DispatchTableDetail(props: any) {
     },
     {
       title: '信息',
-      name: 'key',
-      align: 'center',
-      render: (text, row) => {
-        return <span>{row.nodeSort}</span>;
-      },
-    },
-    {
-      title: '起点',
-      dataIndex: 'aa',
-      key: 'aa',
+      dataIndex: 'nodeName',
+      name: 'nodeName',
       align: 'center',
     },
     {
-      title: '采样点',
-      dataIndex: 'address',
-      key: 'address',
+      title: '地址',
+      dataIndex: 'addressValue',
+      key: 'addressValue',
       align: 'center',
     },
     {
-      title: '洗消点',
+      title: '时间',
+      dataIndex: 'timeValue',
+      key: 'timeValue',
+      align: 'center',
+    },
+    {
+      title: '里程',
       dataIndex: '111',
       key: '111',
       align: 'center',
     },
     {
-      title: '装货点',
-      dataIndex: '222',
-      key: '222',
+      title: '附件',
+      dataIndex: 'attachmentValue',
+      key: 'attachmentValue',
       align: 'center',
       render: () => {
         return <span style={{ color: '#1890ff', textDecorationLine: 'underline' }}>图片1.jpg</span>;
       },
     },
     {
-      title: '卸货点',
-      dataIndex: '333',
-      key: '333',
-      align: 'center',
-    },
-    {
-      title: '终点',
-      dataIndex: '333',
-      key: '333',
-      align: 'center',
-    },
-    {
-      title: '备注说明',
-      dataIndex: '333',
-      key: '333',
+      title: '其他',
+      dataIndex: 'otherValue',
+      key: 'otherValue',
       align: 'center',
     },
   ];
@@ -79,6 +65,7 @@ export default function DispatchTableDetail(props: any) {
       style={{ marginTop: 24 }}
       dataSource={dataSource}
       columns={columns}
+      rowKey="id"
       pagination={false}
       size="small"
       bordered
