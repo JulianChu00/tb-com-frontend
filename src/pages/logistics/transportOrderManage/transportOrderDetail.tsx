@@ -331,7 +331,7 @@ export default function DispatchPage(props: object) {
   const orderDetailProps = {
     detailInfo: orderDetail || {},
     updateData,
-    editable: orderStatusObj.orderStatus != '5',
+    editable: false,
     from,
   };
   return (

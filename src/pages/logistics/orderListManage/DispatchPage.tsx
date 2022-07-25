@@ -18,6 +18,7 @@ import DispatchIndex from './components/dispatch/Index';
 import styles from './dispatchStyle.less';
 import { getOrderDetailInfo } from '@/services/Logistics';
 import { Loading } from '@/components/Loading';
+import { history } from 'umi';
 import {
   editOrder,
   cancelOrder,
@@ -366,10 +367,10 @@ export default function DispatchPage(props: object) {
       query: { from: 'orderList' },
     });
   };
-  const toTransportOrderDetail = (transportNo: any) => {
+  const toTransportOrderDetail = (transportOrderNo: any) => {
     history.push({
       pathname: '/logistics/transportOrderDetail',
-      query: { transportNo, from: 'orderList' },
+      query: { transportOrderNo, from: 'orderList' },
     });
   };
   return (
@@ -479,16 +480,28 @@ export default function DispatchPage(props: object) {
             <CheckCircleFilled className={styles.smallIcon} />
             <span>
               已完成调度，运输单号为：
-              {DialogObj.transportOrderNo.split(',').map((val) => {
+              {DialogObj.transportOrderNo.split(',').map((val, idx) => {
                 return (
-                  <a
-                    key={val}
-                    onClick={() => {
-                      toTransportOrderDetail(val);
-                    }}
-                  >
-                    {val}
-                  </a>
+                  <>
+                    <a
+                      key={val}
+                      onClick={() => {
+                        toTransportOrderDetail(val);
+                      }}
+                    >
+                      {val}
+                    </a>
+                    <span
+                      style={{
+                        display:
+                          idx == DialogObj.transportOrderNo.split(',').length - 1
+                            ? 'none'
+                            : 'inline',
+                      }}
+                    >
+                      ,
+                    </span>
+                  </>
                 );
               })}
             </span>
@@ -576,16 +589,28 @@ export default function DispatchPage(props: object) {
               <CheckCircleFilled className={styles.smallIcon} />
               <span>
                 同步修改运输单号：
-                {DialogObj.transportOrderNo.split(',').map((val) => {
+                {DialogObj.transportOrderNo.split(',').map((val, idx) => {
                   return (
-                    <a
-                      key={val}
-                      onClick={() => {
-                        toTransportOrderDetail(val);
-                      }}
-                    >
-                      {val}
-                    </a>
+                    <>
+                      <a
+                        key={val}
+                        onClick={() => {
+                          toTransportOrderDetail(val);
+                        }}
+                      >
+                        {val}
+                      </a>
+                      <span
+                        style={{
+                          display:
+                            idx == DialogObj.transportOrderNo.split(',').length - 1
+                              ? 'none'
+                              : 'inline',
+                        }}
+                      >
+                        ,
+                      </span>
+                    </>
                   );
                 })}
               </span>
