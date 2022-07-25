@@ -39,6 +39,40 @@ const OrderUploadFile: React.FC<orderUploadFileProps> = ({
   const [checkDialog, setCheckDialog] = useState(false); //校验后弹窗
   const defaultExtention = '.doc,.docx,.zip,.rar,.pdf,.jpeg,.png';
 
+  const upload = () => {
+    const form = new FormData();
+    fileList.forEach((file) => {
+      form.append('file', file);
+      form.append('fileType', 1);
+      setImportFile(file);
+    });
+    setIsUploading(true);
+    uploadLogisticsFile(form)
+      .then((res: any) => {
+        if (res.code === 200) {
+          onChange(res.data);
+          setIsUploading(false);
+          setFileList([]);
+          setIsError(false);
+          setUploadSuccess(true);
+        } else {
+          onChange(null);
+          setIsUploading(false);
+          setUploadSuccess(false);
+          setFileList([]);
+          // message.error(res.msg);
+          setIsError(true);
+        }
+      })
+      .catch(() => {
+        onChange(null);
+        setIsUploading(false);
+        setUploadSuccess(false);
+        setFileList([]);
+        setIsError(true);
+      });
+  };
+
   const handleUpload = async () => {
     if (checkResult.code == 500 && Object.keys(checkResult.data)[0] == '1') {
       setUploadModalVisible(false);
@@ -48,43 +82,13 @@ const OrderUploadFile: React.FC<orderUploadFileProps> = ({
       (checkResult.code == 500 && Object.keys(checkResult.data)[0] == '2')
     ) {
       setCheckDialog(false);
-      const form = new FormData();
-      fileList.forEach((file) => {
-        form.append('file', file);
-        form.append('fileType', 1);
-        setImportFile(file);
-      });
-      setIsUploading(true);
-      uploadLogisticsFile(form)
-        .then((res: any) => {
-          if (res.code === 200) {
-            onChange(res.data);
-            setIsUploading(false);
-            setFileList([]);
-            setIsError(false);
-            setUploadSuccess(true);
-          } else {
-            onChange(null);
-            setIsUploading(false);
-            setUploadSuccess(false);
-            setFileList([]);
-            // message.error(res.msg);
-            setIsError(true);
-          }
-        })
-        .catch(() => {
-          onChange(null);
-          setIsUploading(false);
-          setUploadSuccess(false);
-          setFileList([]);
-          setIsError(true);
-        });
+      upload();
     }
   };
   const checkAttachment = async () => {
     try {
       setIsChecking(true);
-      const result = await checkAttachmentName({ filName: fileList[0].name.split('.')[0] });
+      const result = await checkAttachmentName({ fileName: fileList[0].name.split('.')[0] });
       setIsChecking(false);
       if (result.code !== 200) {
         message.error(result.msg);
@@ -95,7 +99,7 @@ const OrderUploadFile: React.FC<orderUploadFileProps> = ({
         setCheckDialog(true);
       } else {
         setCheckDialog(false);
-        handleUpload();
+        upload();
       }
     } catch (error) {
       setIsChecking(false);

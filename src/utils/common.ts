@@ -17,7 +17,7 @@ export const orderTypeList = {
     1: '饲料运输订单',
     2: '生猪运输订单',
     3: '肥猪送宰订单',
-    4: '食品冷链订单'
+    // 4: '食品冷链订单'
 }
 // 数据状态
 export const orderStatusList = {

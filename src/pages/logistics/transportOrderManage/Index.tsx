@@ -256,7 +256,7 @@ export default function Index() {
                     </Select>
                   </div>
                   <Space size={10} className={styles.status}>
-                    <div className={styles.statusBox}>
+                    <div className={styles.statusBox} style={{ display: 'none' }}>
                       <div
                         className={styles.statusCircle}
                         style={{ backgroundColor: 'rgb(191, 191, 191)' }}
