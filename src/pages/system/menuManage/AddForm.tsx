@@ -27,10 +27,8 @@ const AddForm: React.FC<addFromProps> = (props) => {
   const [form] = Form.useForm();
   const { addFormVisible, setAddFormVisible, editItem, setEditItem, refreshData, parentItem } = props;
   const [loading, setLoading] = useState(false);
-  let menuType=editItem.menuType == '目录'?0:1;
+  let menuType=editItem.menuType == 'M'?'M':'C';
   const [value, setValue] = useState(menuType);//菜单类型
-  console.log('value',value)
-  console.log('menuType',menuType)
   const handleCancel = () => {
     setLoading(false);
     form.resetFields(); // 清空表单
@@ -57,7 +55,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
         }
       });
     } else {
-      addCatalogApi({...params, parentId: parseInt(parentItem.pid) || 0}).then((res: any) => {
+      addCatalogApi({...params, parentId: parentItem.id || 0}).then((res: any) => {
         if(res.code==200){
           message.success('新增成功！');
           refreshData();
@@ -80,7 +78,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
   }, [editItem, form]);
   //系统菜单类型
   const onChange = (e: RadioChangeEvent) => {
-    menuType=e.target.value;//菜单1，目录0
+    menuType=e.target.value;
     setValue(e.target.value);
   };
   return (
@@ -127,7 +125,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
             </Form.Item>
           </Col>
           {/* 菜单没有图标 菜单1 目录0*/}
-          { value== 'M'?
+          { value== 'M' ?
             <Col span={12}>
               <Form.Item label="图标" name="icon" rules={[{ required: true }]}>
                 <Input style={{ width: '250px' }} />

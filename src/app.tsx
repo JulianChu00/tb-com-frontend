@@ -47,10 +47,10 @@ export async function getInitialState(): Promise<{
   // 如果是登录页面，不执行
   if (history.location.pathname !== loginPath) {
     const currentUser = await fetchUserInfo();
-    // const menuData = await queryCurrentUserMenus();
+    const menuData = await queryCurrentUserMenus();
     return {
       fetchUserInfo,
-      // menuData,
+      menuData,
       currentUser,
       settings: defaultSettings,
     };
@@ -83,27 +83,25 @@ export const layout: RunTimeLayoutConfig = ({initialState}) => {
     onPageChange: () => {
       const { location } = history;
       // 如果访问页面不在menuData中，重定向至404.防止在地址栏输入路由名称进入页面
-      // if (initialState?.menuData?.length && location.pathname !== loginPath) {
-      //   let filterList = filterArrForKey(initialState?.menuData, location.pathname)
-      //   filterList.push({
-      //     path: '/logistics/dispatch',component: './logistics/orderListManage/DispatchPage', hideInMenu: true,
-      //   })
-      //   const isInMenu = filterList.find(item => {
-      //     if(item.path == location.pathname) {
-      //       return true
-      //     } else {
-      //       return false
-      //     }
-      //   })
-      //   if (!isInMenu) history.push('/404')
-      // }
+      if (initialState?.menuData?.length && location.pathname !== loginPath) {
+        let filterList = filterArrForKey(initialState?.menuData, location.pathname)
+      
+        const isInMenu = filterList.find(item => {
+          if(item.path == location.pathname) {
+            return true
+          } else {
+            return false
+          }
+        })
+        if (!isInMenu) history.push('/404')
+      }
     },
     links: [],
     fixedHeader: true,
     menuHeaderRender: undefined,
-    // menuDataRender: () =>{
-    //   return fixMenuItemIcon(initialState?.menuData)
-    // },
+    menuDataRender: () =>{
+      return fixMenuItemIcon(initialState?.menuData)
+    },
     childrenRender: (children, props) => {
 
       
