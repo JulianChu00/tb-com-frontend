@@ -3,33 +3,35 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-02-09 08:58:41
- * @LastEditTime: 2022-07-22 13:46:10
+ * @LastEditTime: 2022-07-23 15:27:17
  */
 import React, { useState, useEffect } from 'react';
 import moment from 'moment'
 import { Switch, DatePicker, Modal, Form, Row, Col, Input, message, Button } from 'antd';
 import styles from '@/pages/commonStyle.less';
+import { ExclamationCircleOutlined } from '@ant-design/icons';
 import UploadFile from '@/components/Upload/UploadFile'
-import{updateCarrier,addCarrier} from '@/services/Basic'
+import { addCarrier } from '@/services/Basic'
 const { RangePicker } = DatePicker;
 const { TextArea } = Input;
+const currentDate = moment().format('YYYY-MM-DD')
 interface addFromProps {
     addFormVisible: boolean;
     editItem: any;
     setEditItem: (val: any) => void;
-    handleEditConfirm: (val: any,type:string,callback?:any) => void;
+    handleEditConfirm: (val: any, type: string, callback?: any) => void;
     setAddFormVisible: (val: boolean) => void;
     refreshData: () => void;
 }
-const switchStyle={
+const switchStyle = {
     position: 'absolute',
     top: 8,
     left: 180,
     width: 600,
-    color:'red'
+    color: 'red'
 }
 const AddForm: React.FC<addFromProps> = (props) => {
-    const { handleEditConfirm,refreshData, addFormVisible, setAddFormVisible, editItem, setEditItem } = props;
+    const { handleEditConfirm, refreshData, addFormVisible, setAddFormVisible, editItem, setEditItem } = props;
     const [form] = Form.useForm();
     const [loading, setLoading] = useState(false) //点击父/母系品种
 
@@ -40,42 +42,55 @@ const AddForm: React.FC<addFromProps> = (props) => {
         setLoading(false)
 
     };
+
     const onFinish = (values: any) => {
-        setLoading(true)
         const { contractTime, registrationTime, contractStatus, ...restValues } = values;
-        const { id } = editItem;
         const params = {
             ...restValues,
-            registrationTime:moment(registrationTime).format('YYYY-MM-DD'),
-            contractStartTime:contractTime?moment(contractTime[0]).format('YYYY-MM-DD'):'',
-            contractEndTime:contractTime?moment(contractTime[0]).format('YYYY-MM-DD'):'',
-            contractStatus:contractStatus?'0':'1'
+            registrationTime: moment(registrationTime).format('YYYY-MM-DD'),
+            contractStartTime: contractTime ? moment(contractTime[0]).format('YYYY-MM-DD') : '',
+            contractEndTime: contractTime ? moment(contractTime[0]).format('YYYY-MM-DD') : '',
+            contractStatus: contractStatus ? '0' : '1'
         }
-        if (id) {
-            handleEditConfirm(values,'edit',setLoading)
-            // updateCarrier({ ...params, id}).then((res:any) => {
-            //     if(res.code===200){
-            //         message.success('编辑成功！');
-            //         refreshData();
-            //         handleCancel();
-            //     }else{
-            //         message.success(res.msg||'编辑失败');
-            //     }
-              
-            // });
-        } else {
-            addCarrier(params).then((res:any) => {
-               if(res.code===200){
-                message.success('新增成功！');
-                refreshData();
-                handleCancel();
-               }else{
-                message.success(res.msg||'新增失败');
+        const { id } = editItem;
 
-               }
+        if (currentDate > params.contractEndTime) {
+            Modal.confirm({
+                title: '提示',
+                icon: <ExclamationCircleOutlined />,
+                content: '当前合同截止时间已失效，请检查',
+                okText: '确认',
+                cancelText: '取消',
+                okButtonProps:{
+                    loading:loading
+                },
+                onOk: () => {
+                    submitData(id?values:params)
+                }
             });
         }
+
     };
+    const submitData = (params: any) => {
+        const { id } = editItem;
+        setLoading(true)
+
+        if (id) {
+            handleEditConfirm(params, 'edit', setLoading)
+
+        } else {
+            addCarrier(params).then((res: any) => {
+                if (res.code === 200) {
+                    message.success('新增成功！');
+                    refreshData();
+                    handleCancel();
+                } else {
+                    message.error(res.msg || '新增失败');
+
+                }
+            });
+        }
+    }
 
     return (
         <Modal
@@ -148,11 +163,11 @@ const AddForm: React.FC<addFromProps> = (props) => {
                     </Col>
                     <Col span={12}>
                         <Form.Item label="注册资金" name="registrationMoney"
-                           rules={[
-                            {
-                                required: true,
-                            },
-                        ]}
+                            rules={[
+                                {
+                                    required: true,
+                                },
+                            ]}
                         >
                             <Input />
                         </Form.Item>
@@ -161,11 +176,11 @@ const AddForm: React.FC<addFromProps> = (props) => {
                 <Row>
                     <Col span={12}>
                         <Form.Item label="公司地址" name="address"
-                           rules={[
-                            {
-                                required: true,
-                            },
-                        ]}>
+                            rules={[
+                                {
+                                    required: true,
+                                },
+                            ]}>
                             <Input />
                         </Form.Item>
                     </Col>
@@ -193,15 +208,15 @@ const AddForm: React.FC<addFromProps> = (props) => {
                             label="合作状态"
                             name="contractStatus"
                             valuePropName="checked"
-                            // rules={[
-                            //     {
-                            //         required: true,
-                            //     },
-                            // ]}
+                        // rules={[
+                        //     {
+                        //         required: true,
+                        //     },
+                        // ]}
 
                         >
                             {/* 0 进行中  1 合作终止  */}
-                            <Switch />  
+                            <Switch />
                         </Form.Item>
                         <div style={switchStyle}>*合同有效期内为正常，超过有效期自动改为终止合作</div>
                     </Col>
@@ -263,7 +278,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                     </Col>
                 </Row>
                 <div style={{ display: 'flex', justifyContent: 'center' }}>
-                    <Button loading={loading} type="primary" htmlType="submit" style={{ marginRight: 5 }}>
+                    <Button  type="primary" htmlType="submit" style={{ marginRight: 5 }}>
                         保存
                     </Button>
                     {/* <Button type="primary" htmlType="submit" style={{ marginRight: 5 }}>保存&继续</Button> */}
