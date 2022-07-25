@@ -3,14 +3,14 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-23 13:56:48
- * @LastEditTime: 2022-07-25 14:24:41
+ * @LastEditTime: 2022-07-25 14:45:07
  */
 
 import React, { useEffect, useState } from 'react';
 import { Table, Space, Popover, Button, Form, InputNumber, DatePicker, Input } from 'antd'
 import { getMomentDate, getFormatDate } from '@/utils/utils'
 import { PlusOutlined, MinusOutlined } from '@ant-design/icons';
-
+import {upDataList} from './moveUtil'
 interface Item {
     key: string;
     time: string;
@@ -149,7 +149,7 @@ export default function Index() {
     const updateDataList = (record: any, type: string) => {
         switch (type) {
             case 'up':
-                upDataList(record)
+                upDataList(record,dataSource,setDataSource)
                 break;
             case 'down':
                 downDataList(record)
@@ -165,33 +165,33 @@ export default function Index() {
         }
     }
     // 上移
-    const upDataList = (record: any) => {
-        const currentIndex = record.index
-        let dataSourceCopy = dataSource;
-        let index = null;
-        dataSourceCopy.forEach((item: any, i) => {
-            if (item.index === currentIndex) index = i;
-        });
-        if (index != null) {
-            if (index === 0) {
-                console.log('数据已置顶！');
-            } else {
-                let newCustomerData = [...dataSourceCopy];
-                let downPoint = newCustomerData[index];
-                let nowIndex = downPoint.index;
-                // 索引调换
-                downPoint.index = newCustomerData[index - 1].index;
-                newCustomerData[index - 1].index = nowIndex;
-                // 位置调换
-                newCustomerData[index] = newCustomerData[index - 1];
-                newCustomerData[index - 1] = downPoint;
-                let new_data = newCustomerData.sort((a, b) => { return a.index - b.index })
-                setDataSource(new_data)
+    // const upDataList = (record: any) => {
+    //     const currentIndex = record.index
+    //     let dataSourceCopy = dataSource;
+    //     let index = null;
+    //     dataSourceCopy.forEach((item: any, i) => {
+    //         if (item.index === currentIndex) index = i;
+    //     });
+    //     if (index != null) {
+    //         if (index === 0) {
+    //             console.log('数据已置顶！');
+    //         } else {
+    //             let newCustomerData = [...dataSourceCopy];
+    //             let downPoint = newCustomerData[index];
+    //             let nowIndex = downPoint.index;
+    //             // 索引调换
+    //             downPoint.index = newCustomerData[index - 1].index;
+    //             newCustomerData[index - 1].index = nowIndex;
+    //             // 位置调换
+    //             newCustomerData[index] = newCustomerData[index - 1];
+    //             newCustomerData[index - 1] = downPoint;
+    //             let new_data = newCustomerData.sort((a, b) => { return a.index - b.index })
+    //             setDataSource(new_data)
 
-            }
-        }
+    //         }
+    //     }
 
-    }
+    // }
     // 下移
     const downDataList = (record: any) => {
         const currentIndex = record.index
@@ -328,6 +328,7 @@ export default function Index() {
                     <Popover
                         content={<ActionContent record={record} dataSource={dataSource} updateDataList={updateDataList} />}
                         title="操作"
+                       
                         trigger="hover">
                         <span style={{ color: '#1890ff', cursor: 'pointer' }}>移动</span>
                     </Popover>
