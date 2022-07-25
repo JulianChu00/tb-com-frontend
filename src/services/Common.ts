@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-03-09 07:59:49
- * @LastEditTime: 2022-07-15 16:08:32
+ * @LastEditTime: 2022-07-25 16:31:29
  */
 import menu from '@/locales/bn-BD/menu';
 import { apiPost, apiGet } from '@/utils/axiosFn';
@@ -26,7 +26,7 @@ export const queryCurrentUserMenus = async (params: any) => {
   if (data === 'error') {
     return []
   }
-  let menus = data.data.data;
+  let menus = data.data;
 
   return fixMenuItem(menus)
 };

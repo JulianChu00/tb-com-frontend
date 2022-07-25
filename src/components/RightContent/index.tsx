@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-05-09 09:16:37
- * @LastEditTime: 2022-07-20 18:45:52
+ * @LastEditTime: 2022-07-25 16:32:03
  */
 
 import { Menu, Button, Avatar, Select } from 'antd';
@@ -16,7 +16,7 @@ import { useModel } from 'umi';
 import { IMAGE_PATH } from '@/utils/common'
 import { getUserDetail } from '@/utils/session'
 // import { logoutFn } from '../../utils/session';
-import {removeLocal} from '@/utils/utils'
+import {removeLocal} from '@/utils/session'
 import HeaderDropdown from '@/components/HeaderDropdown';
 import styles from './index.less';
 import { history } from 'umi';
