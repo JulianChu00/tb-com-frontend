@@ -9,79 +9,45 @@
 import React from 'react';
 import { Table, Checkbox } from 'antd';
 import { MinusSquareOutlined } from '@ant-design/icons';
-export default function DispatchTableDetail() {
-  const dataSource = [
-    {
-      key: '1',
-      name: '起点',
-      age: 32,
-      address: '西湖区湖底公园1号',
-    },
-    {
-      key: '2',
-      name: '采样点',
-      age: 42,
-      address: '西湖区湖底公园1号',
-    },
-    {
-      key: '3',
-      name: '洗消点',
-      age: 42,
-      address: '西湖区湖底公园1号',
-    },
-    {
-      key: '4',
-      name: '装货点',
-      age: 42,
-      address: '西湖区湖底公园1号',
-    },
-    {
-      key: '5',
-      name: '卸货点',
-      age: 42,
-      address: '西湖区湖底公园1号',
-    },
-    {
-      key: '6',
-      name: '终点',
-      age: 42,
-      address: '西湖区湖底公园1号',
-    },
-  ];
+export default function DispatchTableDetail(props: any) {
+  const { detailInfo } = props;
+  const dataSource = detailInfo.transportOrderNode;
 
   const columns = [
     {
       title: '序号',
-      dataIndex: 'key',
-      key: 'key',
+      dataIndex: 'nodeSort',
+      key: 'nodeSort',
       align: 'center',
     },
     {
       title: '信息',
-      dataIndex: 'name',
       name: 'key',
       align: 'center',
+      render: (text, row) => {
+        return <span>{row.nodeSort}</span>;
+      },
     },
     {
-      title: '地址',
+      title: '起点',
       dataIndex: 'aa',
       key: 'aa',
       align: 'center',
     },
     {
-      title: '时间',
+      title: '采样点',
       dataIndex: 'address',
       key: 'address',
       align: 'center',
     },
     {
-      title: '里程',
+      title: '洗消点',
       dataIndex: '111',
       key: '111',
       align: 'center',
     },
     {
-      title: '附件',
+      title: '装货点',
       dataIndex: '222',
       key: '222',
       align: 'center',
@@ -90,7 +56,13 @@ export default function DispatchTableDetail() {
       },
     },
     {
-      title: '其他',
+      title: '卸货点',
+      dataIndex: '333',
+      key: '333',
+      align: 'center',
+    },
+    {
+      title: '终点',
       dataIndex: '333',
       key: '333',
       align: 'center',

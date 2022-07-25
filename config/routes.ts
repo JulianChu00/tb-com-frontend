@@ -66,6 +66,12 @@ export default [
         component: './logistics/transportOrderManage/Index',
       },
       {
+        path: '/logistics/transportOrderDetail',
+        name: '运输单详情',
+        hideInMenu: true,
+        component: './logistics/transportOrderManage/transportOrderDetail',
+      },
+      {
         path: '/logistics/coldChainOrder',
         name: '冷链运输单管理',
         hideInMenu: true,
