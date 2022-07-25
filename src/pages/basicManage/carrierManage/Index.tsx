@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2022-07-22 16:30:46
+ * @LastEditTime: 2022-07-23 15:30:44
  */
 
 import React, { useState, useRef } from 'react'
@@ -113,7 +113,9 @@ export default function Index() {
           setUploadModalVisible(false)
         }
       } else {
-        message.success(res.msg || '操作失败');
+        callback ? callback(false) : ''
+
+        message.error(res.msg || '操作失败');
       }
 
     });
@@ -202,7 +204,7 @@ export default function Index() {
               新建
             </Button>,
 
-            <Button key="2" disabled={!selectRowKey.length} onClick={handleEdit}>
+            <Button key="2" disabled={!selectRowKey.length} onClick={()=>{handleEdit()}}>
               编辑
             </Button>,
             <Button key="3" disabled={!selectRowKey.length} danger onClick={showDeleteConfirm}>
@@ -230,6 +232,14 @@ export default function Index() {
           selectedRowKeys: selectRowKey,
           hideSelectAll: true,
         }}
+        onRow={(record:any) => {
+          return {
+            onClick: event => {
+              setSelectRowKey([record.id])
+              setSelectRowItem(record)
+            }, // 点击行
+          };
+        }}
         metas={{
 
           avatar: {
@@ -243,6 +253,8 @@ export default function Index() {
 
           },
           subTitle: {
+            search: false,
+
             render: (_, row) => {
               return (
                 <>
