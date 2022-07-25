@@ -3,14 +3,15 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-23 13:56:48
- * @LastEditTime: 2022-07-25 14:45:07
+ * @LastEditTime: 2022-07-25 16:14:32
  */
 
 import React, { useEffect, useState } from 'react';
-import { Table, Space, Popover, Button, Form, InputNumber, DatePicker, Input } from 'antd'
+import { Table, Space, Popover, Button, Form, InputNumber, DatePicker, Input, Popconfirm } from 'antd'
 import { getMomentDate, getFormatDate } from '@/utils/utils'
 import { PlusOutlined, MinusOutlined } from '@ant-design/icons';
-import {upDataList} from './moveUtil'
+import styles from '../dispatch.less'
+import { upDataList, downDataList, topDataList, bottomDataList } from './moveUtil'
 interface Item {
     key: string;
     time: string;
@@ -25,7 +26,7 @@ const data: any = [
         key: '1',
         index: 0,
         title: '业务员1',
-        number: '8家门店，共8人',
+        number: '15656238475',
         time: '2022-09-23 23:22:12',
         isEdit: false,
         childData: [
@@ -45,7 +46,7 @@ const data: any = [
         key: '3',
         index: 2,
         title: '业务员3',
-        number: '无门店，共5人',
+        number: '15656238475',
         time: '2022-09-23 23:22:12',
         isEdit: false,
         childData: [
@@ -69,7 +70,7 @@ const data: any = [
         key: '2',
         index: 1,
         title: '业务员2',
-        number: '无门店，共5人',
+        number: '15656238475',
         time: '2022-09-23 23:22:12',
         isEdit: false,
         childData: [
@@ -145,115 +146,8 @@ export default function Index() {
         setDataSource(new_data)
 
     }, [])
-    // 移动数据位置
-    const updateDataList = (record: any, type: string) => {
-        switch (type) {
-            case 'up':
-                upDataList(record,dataSource,setDataSource)
-                break;
-            case 'down':
-                downDataList(record)
-                break;
-            default:
-                break;
-            case 'top':
-                topDataList(record)
-                break;
-            case 'bottom':
-                bottomDataList(record)
-                break;
-        }
-    }
-    // 上移
-    // const upDataList = (record: any) => {
-    //     const currentIndex = record.index
-    //     let dataSourceCopy = dataSource;
-    //     let index = null;
-    //     dataSourceCopy.forEach((item: any, i) => {
-    //         if (item.index === currentIndex) index = i;
-    //     });
-    //     if (index != null) {
-    //         if (index === 0) {
-    //             console.log('数据已置顶！');
-    //         } else {
-    //             let newCustomerData = [...dataSourceCopy];
-    //             let downPoint = newCustomerData[index];
-    //             let nowIndex = downPoint.index;
-    //             // 索引调换
-    //             downPoint.index = newCustomerData[index - 1].index;
-    //             newCustomerData[index - 1].index = nowIndex;
-    //             // 位置调换
-    //             newCustomerData[index] = newCustomerData[index - 1];
-    //             newCustomerData[index - 1] = downPoint;
-    //             let new_data = newCustomerData.sort((a, b) => { return a.index - b.index })
-    //             setDataSource(new_data)
 
-    //         }
-    //     }
 
-    // }
-    // 下移
-    const downDataList = (record: any) => {
-        const currentIndex = record.index
-        let dataSourceCopy = dataSource;
-        let index = null;
-        dataSourceCopy.forEach((item: any, i) => {
-            if (item.index === currentIndex) index = i;
-        });
-        if (index != null) {
-            if (index === dataSourceCopy.length - 1) {
-                console.log('数据置底')
-            } else {
-                let newCustomerData = [...dataSourceCopy];
-                let downPoint = newCustomerData[index];
-                let nowIndex = downPoint.index;
-                // 索引调换
-                downPoint.index = newCustomerData[index + 1].index;
-                newCustomerData[index + 1].index = nowIndex;
-                // 位置调换
-                newCustomerData[index] = newCustomerData[index + 1];
-                newCustomerData[index + 1] = downPoint;
-                let new_data = newCustomerData.sort((a, b) => { return a.index - b.index })
-                setDataSource(new_data)
-            }
-        }
-    }
-    // 置顶
-    const topDataList = (record: any) => {
-        let newData = dataSource.map((item: any) => {
-            if (record.index === item.index) {
-                return {
-                    ...item,
-                    index: 0
-                }
-            } else {
-                return {
-                    ...item,
-                    index: item.index + 1
-                }
-            }
-        })
-        let new_data = newData.sort((a, b) => { return a.index - b.index })
-        setDataSource(new_data)
-    }
-    // 置底
-    const bottomDataList = (record: any) => {
-        let newData = dataSource.map((item: any) => {
-            if (record.index === item.index) {
-                return {
-                    ...item,
-                    index: dataSource.length - 1
-                }
-            } else {
-                return {
-                    ...item,
-                    index: item.index - 1
-                }
-            }
-        })
-        let new_data = newData.sort((a, b) => { return a.index - b.index })
-        setDataSource(new_data)
-    }
     // 追加货物
     const appendGood = (record: any) => {
         let goodObj = {
@@ -276,59 +170,99 @@ export default function Index() {
         let new_data = newData.sort((a, b) => { return a.index - b.index })
         setDataSource(new_data)
     }
+    // 删除客户
+    const deleteCustomer = (record: any) => {
+        let filterData = dataSource.filter((it: any) => it.index !== record.index)
+        let new_data = filterData.map((item, index) => {
+            return {
+                ...item,
+                index
+            }
+        })
+        setDataSource(new_data)
+    }
     const parentColumns: any = [
+        {
+            title: '序号',
+            dataIndex: 'index',
+            key: 'index',
+            editable: true,
+            width: 100,
+            render:(text:number)=>{
+                return <span>{text+1}</span>
+            }
+        },
         {
             title: '业务员',
             dataIndex: 'title',
             key: 'title',
             editable: true,
+            width: 100,
         },
         {
             title: '业务员联系方式',
             dataIndex: 'number',
             key: 'number',
             editable: true,
+            width: 200,
         },
         {
             title: '业务员下单时间',
             dataIndex: 'time',
             key: 'time',
             editable: true,
+            width: 200,
         },
         {
             title: '客户姓名',
             dataIndex: 'time',
             key: 'time',
             editable: true,
+            width: 200,
         },
         {
             title: '客户联系方式',
             dataIndex: 'time',
             key: 'time',
             editable: true,
+            width: 200,
         },
         {
             title: '客户要求到货时间',
             dataIndex: 'time',
             key: 'time',
             editable: true,
+            width: 200,
         },
         {
             title: '卸货地点',
             dataIndex: 'time',
             key: 'time',
             editable: true,
+            width: 200,
         },
         {
             title: '操作',
             dataIndex: 'action',
             key: 'action',
             render: (text: string, record: any) => {
-                return <Space>
+                const editable = isEditing(record);
+                return <Space
+                >
+                    {
+                        editable?(
+                            <span style={{ color: '#1890ff', cursor: 'pointer' }} onClick={() => {
+                                save(record.index)
+                            }}>保存</span>
+                        ):
+                        <span style={{ color: '#1890ff', cursor: 'pointer' }} onClick={() => {
+                            edit(record)
+                        }}>编辑</span>
+                    }
                     <Popover
-                        content={<ActionContent record={record} dataSource={dataSource} updateDataList={updateDataList} />}
+                        content={<ActionContent record={record} dataSource={dataSource} setDataSource={setDataSource} />}
                         title="操作"
-                       
+
                         trigger="hover">
                         <span style={{ color: '#1890ff', cursor: 'pointer' }}>移动</span>
                     </Popover>
@@ -336,7 +270,15 @@ export default function Index() {
                     <span style={{ color: '#1890ff', cursor: 'pointer' }} onClick={() => {
                         appendGood(record)
                     }}>追加货物</span>
-                    <span style={{ color: 'red', cursor: 'pointer' }}>删除</span>
+                    <Popconfirm
+                        title="确定删除该客户吗？"
+                        onConfirm={()=>{deleteCustomer(record)}}
+                        okText="确定"
+                        cancelText="取消"
+                    >
+                        <span style={{ color: 'red', cursor: 'pointer' }}>删除</span>
+
+                    </Popconfirm>
                 </Space>
             }
         },
@@ -374,8 +316,8 @@ export default function Index() {
         })
         setDataSource(new_data)
     }
-    const expandedRowRender = (record: any) => {
-        const childData = record.childData
+    const expandedRowRender = (parent: any) => {
+        const childData = parent.childData
         const childColumns: any = [
             {
                 title: '货物类型',
@@ -418,6 +360,7 @@ export default function Index() {
                             value={text}
                             min={0}
                             precision={2}
+                            style={{ width: '100%' }}
                             onChange={(e) => {
                                 editChild(record, e, 'num')
                             }} />
@@ -437,6 +380,8 @@ export default function Index() {
                             value={text}
                             min={0}
                             precision={2}
+                            style={{ width: '100%' }}
+
                             onChange={(e) => {
                                 editChild(record, e, 'weight')
                             }} />
@@ -450,7 +395,7 @@ export default function Index() {
                 key: 'action',
                 width: 100,
                 render: (text: string, record: any) => {
-
+                    return <MinusOutlined style={{cursor:'pointer' }} onClick={()=>{deleteChild(record)}}/>
                 }
             },
         ]
@@ -468,7 +413,12 @@ export default function Index() {
                     }
                 }
             })
-            upDateDataSource(record, new_childData, 'childData')
+            upDateDataSource(parent, new_childData, 'childData')
+        }
+        const deleteChild=(child:any)=>{
+            let new_childData=childData.filter((it)=>it.key!==child.key)
+            upDateDataSource(parent, new_childData, 'childData')
+
         }
         return <Table
             style={{ width: '90%', marginLeft: '10%' }}
@@ -480,7 +430,8 @@ export default function Index() {
                         editChild(record, true, 'isEdit')
                     }, // 鼠标移入行
                     onMouseLeave: event => {
-                        // saveChild(record.index)
+                        editChild(record, false, 'isEdit')
+
                     },
                 };
             }}
@@ -522,21 +473,22 @@ export default function Index() {
             {
                 dataSource.length &&
                 <Table
+                className={styles.tableWarp}
                     components={{
                         body: {
                             cell: EditableCell,
                         },
                     }}
-                    onRow={record => {
-                        return {
-                            onMouseEnter: event => {
-                                edit(record)
-                            }, // 鼠标移入行
-                            onMouseLeave: event => {
-                                save(record.index)
-                            },
-                        };
-                    }}
+                    // onRow={record => {
+                    //     return {
+                    //         onMouseEnter: event => {
+                    //             edit(record)
+                    //         }, // 鼠标移入行
+                    //         onMouseLeave: event => {
+                    //             save(record.index)
+                    //         },
+                    //     };
+                    // }}
                     columns={mergedColumns}
                     rowKey='index'
                     defaultExpandAllRows
@@ -544,6 +496,7 @@ export default function Index() {
                     expandable={{
                         expandedRowRender
                     }}
+                    scroll={{ x: 1200 }}
                     pagination={false} />
             }
 
@@ -553,12 +506,29 @@ export default function Index() {
 
 
 const ActionContent = (props: any) => {
-    const { record, dataSource, updateDataList } = props;
+    const { record, dataSource, setDataSource } = props;
     const { index } = record;
     return <Space>
-        <Button size='small' type='primary' disabled={index === 0} onClick={() => { updateDataList(record, 'up') }}>上移</Button>
-        <Button size='small' type='primary' disabled={index === dataSource.length - 1} onClick={() => { updateDataList(record, 'down') }}>下移</Button>
-        <Button size='small' type='primary' disabled={index === 0} onClick={() => { updateDataList(record, 'top') }}>置顶</Button>
-        <Button size='small' type='primary' disabled={index === dataSource.length - 1} onClick={() => { updateDataList(record, 'bottom') }}>置底</Button>
+        <Button
+            size='small'
+            type='primary'
+            disabled={index === 0}
+            onClick={() => { upDataList(record, dataSource, setDataSource) }}
+        >上移</Button>
+        <Button
+            size='small'
+            type='primary'
+            disabled={index === dataSource.length - 1}
+            onClick={() => { downDataList(record, dataSource, setDataSource) }}>下移</Button>
+        <Button
+            size='small'
+            type='primary'
+            disabled={index === 0}
+            onClick={() => { topDataList(record, dataSource, setDataSource) }}>置顶</Button>
+        <Button
+            size='small'
+            type='primary'
+            disabled={index === dataSource.length - 1}
+            onClick={() => { bottomDataList(record, dataSource, setDataSource) }}>置底</Button>
     </Space>
 }
