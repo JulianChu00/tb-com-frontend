@@ -56,3 +56,19 @@ export const transportStatusColor = {
 }
 // 下载模板文件
 export const DOWNLOAD_URL = 'http://10.35.2.32:8081/tb_filesystem/minio/download/file?fileId=51958f5c110a4aed8fcbd02bc7af8a22&bucketName=test1&acsesstoken=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1aWQiOiJ5enh0IiwidHlwIjoiSldUIiwiYWxnIjoiSFMyNTYifQ.gS-msOQDww6cIN64odZBrpNcpriFZvgpMcbHW94EGm8'
+
+// 冷链--订单类型
+export const coldOrderTypeList = {
+    0: '全部',
+    1: '当天订单',
+    2: '24小时订单',
+    3: '48小时订单',
+    4: '其他'
+}
+// 运输单--冷链  状态颜色指示器
+export const coldTransportStatusColor = {
+    1: 'rgb(25, 144, 255)',
+    2: 'rgb(25, 144, 255)',
+    3: 'rgb(81, 196, 27)',
+    4: 'rgb(191, 191, 191)'
+}

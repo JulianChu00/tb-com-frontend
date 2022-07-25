@@ -77,6 +77,11 @@ export default [
         hideInMenu: true,
         component: './logistics/coldChainOrderManage/Index',
       },
+      {
+        path: '/logistics/coldtransport',
+        hideInMenu: true,
+        component: './logistics/coldChainOrderManage/ColdTransportPage',
+      },
     ],
   },
   {
