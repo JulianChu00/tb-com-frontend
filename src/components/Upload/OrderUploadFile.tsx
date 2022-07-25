@@ -39,22 +39,6 @@ const OrderUploadFile: React.FC<orderUploadFileProps> = ({
   const [checkDialog, setCheckDialog] = useState(false); //校验后弹窗
   const defaultExtention = '.doc,.docx,.zip,.rar,.pdf,.jpeg,.png';
 
-  const checkAttachment = async () => {
-    try {
-      setIsChecking(true);
-      const result = await checkAttachmentName({ filName: fileList[0].name.split('.')[0] });
-      setIsChecking(false);
-      if (result.code !== 200) {
-        message.error(result.msg);
-        return;
-      }
-      setCheckResult(result.data);
-      setCheckDialog(true);
-    } catch (error) {
-      setIsChecking(false);
-      message.error(error);
-    }
-  };
   const handleUpload = async () => {
     if (checkResult.code == 500 && Object.keys(checkResult.data)[0] == '1') {
       setUploadModalVisible(false);
@@ -97,7 +81,27 @@ const OrderUploadFile: React.FC<orderUploadFileProps> = ({
         });
     }
   };
-
+  const checkAttachment = async () => {
+    try {
+      setIsChecking(true);
+      const result = await checkAttachmentName({ filName: fileList[0].name.split('.')[0] });
+      setIsChecking(false);
+      if (result.code !== 200) {
+        message.error(result.msg);
+        return;
+      }
+      setCheckResult(result.data);
+      if (result.data.code != 200) {
+        setCheckDialog(true);
+      } else {
+        setCheckDialog(false);
+        handleUpload();
+      }
+    } catch (error) {
+      setIsChecking(false);
+      message.error(error);
+    }
+  };
   const props: UploadProps = {
     onRemove: (file) => {
       const index = fileList.indexOf(file);
