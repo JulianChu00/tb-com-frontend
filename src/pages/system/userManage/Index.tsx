@@ -7,10 +7,10 @@
  */
 
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef,useEffect } from 'react';
 import { Select, Button, Modal, message,Tag } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
-import { Users, UsersDelete } from '@/services/System';
+import { Users, UsersDelete,getInfoByUserId } from '@/services/System';
 import { useCallbackState} from '@/utils/utils';
 import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
@@ -36,6 +36,7 @@ export default function UserManage( ) {
   const [addFormVisible, setAddFormVisible] = useState(false); //新增/编辑弹窗
   // 显示loading加载
   const [loading, setLoading] = useState(false);
+  const [userRoleApi,setUserRoleApi]=useState([])
   const [editItem, setEditItem] = useState<EditItem>({
     userId: 0,
     userName: '',
@@ -52,7 +53,7 @@ export default function UserManage( ) {
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数
   };
-
+  
   // 删除数据
   const handleDelete = (record: any) => {
     UsersDelete({ ids: [record.userId] }).then((res: any) => {
@@ -80,13 +81,22 @@ export default function UserManage( ) {
     })
 
   }
-  // 编辑函数的书写,并且监听userid的改变
+  // 编辑函数的书写,并且监听userId的改变
   const handleEdit = (record: any) => {
     const userId = record.userId;
     const params = { userId };
-    setAddFormVisible(true);
-    setEditItem(record);
+    getInfoByUserId({ userId: userId }).then((res: any) => {
+      if (res.code == 200) {
+        setUserRoleApi(res.data['roleIds'])
+        setAddFormVisible(true);
+      } else {
+        setUserRoleApi([])
+        setAddFormVisible(true);
+      }
+      })
+      setEditItem(record);
   };
+
   const columns = [
     {
       title:'用户编号',
@@ -152,6 +162,7 @@ export default function UserManage( ) {
       ellipsis: true,
       align: 'center',
       width: 100,
+      search: false,
       dataIndex: 'createTime',
       valueType:'dateTimeRange',
       render: (text: any, record: any) => {
@@ -162,6 +173,7 @@ export default function UserManage( ) {
       title: '部门名称',
       ellipsis: true,
       align: 'center',
+      search: false,
       width: 100,
       dataIndex: 'deptName',
       render: (text: any, record: any) => {
@@ -226,6 +238,7 @@ export default function UserManage( ) {
     addFormVisible,
     setAddFormVisible,
     refreshData,
+    userRoleApi
   };
   return (
     <GridContent>
@@ -242,7 +255,6 @@ export default function UserManage( ) {
         return item;
       }}
       scroll={{ y: document.documentElement.clientHeight - 380 }}
-      search={{defaultCollapsed:true}}
       toolBarRender={()=>[
         <Button
         key="create"
@@ -255,6 +267,9 @@ export default function UserManage( ) {
         新增
       </Button>,
       ]}
+      search={{
+        defaultCollapsed: false, //默认是否关闭 false:默认展开
+      }}
       request={(params) => {
         setLoading(true);
         const {createTime,current}=params
@@ -262,15 +277,13 @@ export default function UserManage( ) {
         delete params.current
         const new_params={
           ...params,
-          // beginTime: createTime?createTime[0]:'',
-          // endTime: createTime?createTime[1]:'',
           pageNum: current,
-          userId: params.userId ? params.userId.replace(/\s/g, "") : 0,
-          userName: params.userName ? params.userName.replace(/\s/g, "") : '',
-          nickName: params.nickName ? params.nickName.replace(/\s/g, ""): '',
-          phonenumber: params.phonenumber ? params.phonenumber.replace(/\s/g, ""): '',
-          'params%5BbeginTime%5D':createTime?createTime[0]:'',
-          'params%5BendTime%5D':createTime?createTime[1]:'',
+          userId: params.userId ? params.userId.replace(/\s/g, "") : null,
+          userName: params.userName ? params.userName.replace(/\s/g, "") : null,
+          nickName: params.nickName ? params.nickName.replace(/\s/g, ""): null,
+          phonenumber: params.phonenumber ? params.phonenumber.replace(/\s/g, ""): null,
+          'params%5BbeginTime%5D':createTime?createTime[0]:null,
+          'params%5BendTime%5D':createTime?createTime[1]:null,
         }
         return Users(new_params)
       }}

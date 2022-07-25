@@ -204,7 +204,12 @@ const CarrierMsg: React.FC = (props: any) => {
     // setDataSource([...dataSource, newData]);
     updateData([...dataSource, newData], 'orderVehicle');
   };
-
+  const toTransportOrder = ({ transportOrderNo }) => {
+    history.push({
+      pathname: '/logistics/transportOrder',
+      query: { transportOrderNo, from: 'orderList' },
+    });
+  };
   const defaultColumns: (ColumnTypes[number] & { editable?: boolean; dataIndex: string })[] = [
     {
       title: '承运商',
@@ -246,6 +251,7 @@ const CarrierMsg: React.FC = (props: any) => {
             style={{ textDecoration: 'underline' }}
             onClick={() => {
               console.log('查看运输单');
+              toTransportOrder(text);
             }}
           >
             {text}

@@ -7,13 +7,10 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { Radio, Select, DatePicker,Tree,Checkbox, Modal, Form, Row, Col, Input, message, Button } from 'antd';
+import { Radio, Select,Tree,Modal, Form, Row, Col, Input, message, Button } from 'antd';
 import styles from '@/pages/commonStyle.less';
-import { UsersUpdate, UsersAdd,roleListApi } from '@/services/System';
-import type { CheckboxValueType } from 'antd/es/checkbox/Group';
+import { UsersUpdate, UsersAdd,roleListApi} from '@/services/System';
 import UserTreeSelect from './treeSelect';
-import type { DatePickerProps } from 'antd/es/date-picker';
-import {getMomentDate } from '@/utils/utils';
 
 const { TextArea } = Input;
 const { Option } = Select;
@@ -23,6 +20,7 @@ interface addFromProps {
   setEditItem: (val: any) => void;
   setAddFormVisible: (val: boolean) => void;
   refreshData: () => void;
+  userRoleApi: [];
 }
 //角色
 interface RoleType {
@@ -31,31 +29,25 @@ interface RoleType {
 }
 
 const AddForm: React.FC<addFromProps> = (props) => {
-  const { refreshData, addFormVisible, setAddFormVisible, editItem, setEditItem } = props;
+  const { refreshData, addFormVisible, setAddFormVisible, editItem, setEditItem,userRoleApi } = props;
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false)
   const [roleApi, setRoleApi] = useState<RoleType[]>([]) //点击按钮
-  const userRoles=editItem.roleIds==null?[]:editItem.roleIds.map(String)//每条数据关联的菜单，把数字转为字符串
-
-// const [expandedKeys, setExpandedKeys] = useState<React.Key[]>(['0-0-0', '0-0-1']);//(受控)展开指定的树节点
-const [checkedKeys, setCheckedKeys] = useState<React.Key[]>(userRoles);//（受控）选中复选框的树节点
+ const new_userRoleApi=editItem.userId?userRoleApi:[]
+const [checkedKeys, setCheckedKeys] = useState<React.Key[]>(new_userRoleApi);//（受控）选中复选框的树节点
 const [selectedKeys, setSelectedKeys] = useState<React.Key[]>([]);//(受控)设置选中的树节点
 const [autoExpandParent, setAutoExpandParent] = useState<boolean>(true);//是否自动展开父节点
  //展开/收起节点时触发
  const onExpand = (expandedKeysValue: React.Key[]) => {
   console.log('onExpand', expandedKeysValue);
-  // setExpandedKeys(expandedKeysValue);
   setAutoExpandParent(false);
 };
 //点击复选框触发
 const onCheck = (checkedKeysValue: React.Key[]) => {
   console.log('onCheck', checkedKeysValue);
   setCheckedKeys(checkedKeysValue);
-  //checkedKeysValue就是选的所有数据
 };
 const resultChecked=checkedKeys['checked']?checkedKeys['checked'].map(Number):checkedKeys.map(Number)
-  // console.log(checkedKeys.map(Number),'父子联动时的id')
-  // console.log(checkedKeys['checked'].map(Number),'不父子联动时的id')
 
 //点击树节点触发
 const onSelect = (selectedKeysValue: React.Key[], info: any) => {
@@ -64,8 +56,6 @@ const onSelect = (selectedKeysValue: React.Key[], info: any) => {
 };
   let selectDeptId=''
   const oldDeptId=editItem.deptId
-  let changeTime=''
-  const oldTime=editItem.createTime
   const handleCancel = () => {
     setAddFormVisible(false);
     setEditItem({});
@@ -79,7 +69,6 @@ const onSelect = (selectedKeysValue: React.Key[], info: any) => {
       nickName,
       phonenumber,
       sex,
-      createTime,
       status,
       remark,
       deptName,
@@ -92,7 +81,6 @@ const onSelect = (selectedKeysValue: React.Key[], info: any) => {
       deptName,
       phonenumber,
       sex,
-      createTime: changeTime?changeTime:oldTime,
       status,
       remark,
       password,
@@ -126,18 +114,6 @@ const onSelect = (selectedKeysValue: React.Key[], info: any) => {
       });
     }
   };
-  console.log(editItem.deptName)
-  const onChange = (
-    value: DatePickerProps['value'],
-    dateString: string,
-  ) => {
-    changeTime=dateString;
-
-  };
-  
-  const onOk = (value: DatePickerProps['value']) => {
-    console.log('onOk: ', value);
-  };
   useEffect(()=>{
     queryRoles({})
   },[])
@@ -152,19 +128,7 @@ const queryRoles = (params: any) => {
       }
   })
 }  
-
-//用户关联角色
-const [checkedA, setCheckedA] = useState<React.Key[]>([0,2,1]);
-  // const rootId='all'
-  const plainOptions = [
-    // '展开/折叠', '全选/全不选',
-  '父子联动'];
-  const onLinkMeanuChange = (checkedValues: CheckboxValueType[]) => {
-    console.log('checked', checkedValues);
-    // checkedA[0]=checkedValues.includes('展开/折叠')? 1:0;
-    // checkedA[1]=checkedValues.includes('全选/全不选')? 1:0;
-    checkedA[2]=checkedValues.includes('父子联动')? 1:0;
-  };
+ 
 const datas=JSON.parse(JSON.stringify(roleApi).replaceAll(/roleId/g,'key'))
 const new_data=JSON.parse(JSON.stringify(datas).replaceAll(/roleName/g,'title'))
   return (
@@ -202,7 +166,7 @@ const new_data=JSON.parse(JSON.stringify(datas).replaceAll(/roleName/g,'title'))
                 showSearch={true}
                 placeholder={editItem.dept==null?'请选择用户的部门':editItem.dept.deptName}
                 onChange={(val: []) => {
-                  selectDeptId=val[val.length-1]['id'];
+                  selectDeptId=val[val.length-1]==undefined?'':val[val.length-1]['id'];
               }}
           />
             </Form.Item>
@@ -281,6 +245,7 @@ const new_data=JSON.parse(JSON.stringify(datas).replaceAll(/roleName/g,'title'))
           </Col>
           </Row>
           <Row>
+            {editItem.userId?null:
           <Col span={12}>
             <Form.Item
               label="密码"
@@ -294,7 +259,7 @@ const new_data=JSON.parse(JSON.stringify(datas).replaceAll(/roleName/g,'title'))
             >
               <Input.Password />
             </Form.Item>
-          </Col>
+          </Col>}
           <Col span={12}>
             <Form.Item label="状态" name="status">
               <Radio.Group >
@@ -304,50 +269,24 @@ const new_data=JSON.parse(JSON.stringify(datas).replaceAll(/roleName/g,'title'))
             </Form.Item>
           </Col>
         </Row>
-          {editItem.userId?
-        <Row>
-          <Col span={12}>
-            <Form.Item
-              label="创建时间"
-              name="changeTime"
-            >
-              <DatePicker 
-              defaultValue={getMomentDate(oldTime)}
-               style={{ width: '100%' }} 
-               showTime 
-               onChange={onChange}
-               onOk={onOk} />
-            </Form.Item>
-          </Col>
-        </Row>
-          :null}
-          
           <Row>
           <Col span={24}>
             <Form.Item label="用户关联角色" name="linkRoles" 
             style={{marginLeft: '-190px'}}
             className={styles.textarea}
             >
-              <Checkbox.Group options={plainOptions}
-              style={{marginBottom: '10px',marginTop:'5px'}}
-              defaultValue={['父子联动']} 
-              onChange={onLinkMeanuChange} />
-                 <Tree
-                    checkable//节点前添加复选框
-                    onExpand={onExpand}//展开/收起节点时触发
-                    autoExpandParent={autoExpandParent}//是否自动展开父节点
-                    onCheck={onCheck}//点击复选框触发
-                    checkedKeys={checkedKeys}//（受控）选中复选框的树节点
-                    //（注意：父子节点有关联，如果传入父节点 key，则子节点自动选中；相应当子节点 key 都传入，父节点也自动选中。
-                    //当设置 checkable 和 checkStrictly，它是一个有checked和halfChecked属性的对象，并且父子节点的选中与否不再关联
-                    onSelect={onSelect}//点击树节点触发
-                    selectedKeys={selectedKeys}//(受控)设置选中的树节点
-                    treeData={new_data}//数据，key唯一
-                    // defaultSelectedKeys={checkedA[1]==1?[rootId]:checkedA[1]==0?[]:roleMenuIds}//默认选中的节点
-                    showLine={true}//连接线
-                    checkStrictly={checkedA[2]==1?false:true}
-                    defaultExpandParent={false}
-                  /> 
+            <Tree
+              checkable//节点前添加复选框
+              onExpand={onExpand}//展开/收起节点时触发
+              autoExpandParent={autoExpandParent}//是否自动展开父节点
+              onCheck={onCheck}//点击复选框触发
+              checkedKeys={checkedKeys}//（受控）选中复选框的树节点
+              onSelect={onSelect}//点击树节点触发
+              selectedKeys={selectedKeys}//(受控)设置选中的树节点
+              treeData={new_data}//数据，key唯一
+              showLine={true}//连接线
+              defaultExpandParent={false}
+            /> 
             </Form.Item>
           </Col>
         </Row>

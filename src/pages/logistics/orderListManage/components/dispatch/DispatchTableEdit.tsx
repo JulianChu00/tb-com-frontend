@@ -48,7 +48,8 @@ export default function DispatchTableDetail(props: any) {
           <Checkbox
             disabled={!editable}
             checked={
-              record.nodeRequired == '1' && orderStatusObj.orderStatus == '1'
+              record.nodeRequired == '1' &&
+              (!orderStatusObj.orderStatus || orderStatusObj.orderStatus == '1')
                 ? true
                 : text == '1'
                 ? true
@@ -73,7 +74,8 @@ export default function DispatchTableDetail(props: any) {
           <Checkbox
             disabled={!editable}
             checked={
-              record.nodeRequired == '1' && orderStatusObj.orderStatus == '1'
+              record.nodeRequired == '1' &&
+              (!orderStatusObj.orderStatus || orderStatusObj.orderStatus == '1')
                 ? true
                 : text == '1'
                 ? true
@@ -96,7 +98,8 @@ export default function DispatchTableDetail(props: any) {
           <Checkbox
             disabled={!editable}
             checked={
-              record.nodeRequired == '1' && orderStatusObj.orderStatus == '1'
+              record.nodeRequired == '1' &&
+              (!orderStatusObj.orderStatus || orderStatusObj.orderStatus == '1')
                 ? true
                 : text == '1'
                 ? true
@@ -120,7 +123,7 @@ export default function DispatchTableDetail(props: any) {
             disabled={!editable}
             checked={
               record.nodeRequired == '1' &&
-              orderStatusObj.orderStatus == '1' &&
+              (!orderStatusObj.orderStatus || orderStatusObj.orderStatus == '1') &&
               ['装货点', '卸货点'].includes(record.orderNodeName)
                 ? true
                 : text == '1'
@@ -144,7 +147,8 @@ export default function DispatchTableDetail(props: any) {
           <Checkbox
             disabled={!editable}
             checked={
-              record.nodeRequired == '1' && orderStatusObj.orderStatus == '1'
+              record.nodeRequired == '1' &&
+              (!orderStatusObj.orderStatus || orderStatusObj.orderStatus == '1')
                 ? true
                 : text == '1'
                 ? true

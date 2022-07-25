@@ -13,7 +13,7 @@ import { ExclamationCircleOutlined } from '@ant-design/icons';
 import { Modal,Button,  message} from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
-import { roleListApi, delRoleApi } from '@/services/System';
+import { roleListApi, delRoleApi,getRoleMenuTreeSelectList } from '@/services/System';
 import AddForm from './AddForm';
 const { confirm } = Modal;
 
@@ -36,7 +36,7 @@ export default function RoleManage( ) {
       width: 50,
     },
     {
-      title:'账号',
+      title:'角色编号',
       width: 50,
       ellipsis: true,
       dataIndex: 'roleId',
@@ -53,6 +53,7 @@ export default function RoleManage( ) {
       title:'创建时间',
       width: 150,
       ellipsis: true,
+      search: false,
       align: 'center',
       dataIndex: 'createTime',
       valueType:'dateTimeRange',
@@ -117,6 +118,7 @@ export default function RoleManage( ) {
   // 表格loading
   const [loading, setLoading] = useState(false);
   const [addFormVisible, setAddFormVisible] = useState(false); //新增/编辑弹窗
+  const [roleMenuApi,setRoleMenuApi]=useState([])
   const [editItem, setEditItem] = useState<EditItem>({
     roleSort: '',
     roleId: '',
@@ -161,9 +163,17 @@ export default function RoleManage( ) {
     else{
       const roleId = record.roleId;
       const params = { roleId };
-      setAddFormVisible(true);
-      setEditItem(record);
-   }
+      getRoleMenuTreeSelectList({ roleId: roleId }).then((res: any) => {
+        if (res.code == 200) {
+          setRoleMenuApi(res.checkedKeys)
+          setAddFormVisible(true);
+        } else {
+          setRoleMenuApi([])
+          setAddFormVisible(true);
+        }
+        })
+        setEditItem(record);
+    }
   };
   // 新增/编辑弹窗参数
   const addformProps = {
@@ -172,6 +182,7 @@ export default function RoleManage( ) {
     setEditItem,
     setAddFormVisible,
     refreshData,
+    roleMenuApi
   };
 
   return (
@@ -184,6 +195,9 @@ export default function RoleManage( ) {
       options={false}
       tableAlertRender={false}
       rowKey="roleId"
+      search={{
+        defaultCollapsed: false, //默认是否关闭 false:默认展开
+      }}
       postData={(item) => {
         setLoading(false);
         return item;
@@ -209,14 +223,12 @@ export default function RoleManage( ) {
         delete params.current
         const new_params={
           ...params,
-          // beginTime: createTime?createTime[0]:'',
-          // endTime: createTime?createTime[1]:'',
           pageNum: current,
-          roleSort: params.roleSort? params.roleSort.replace(/\s/g, ""): '',
-          roleId: params.roleId ? params.roleId.replace(/\s/g, ""): '',
-          roleName: params.roleName ? params.roleName.replace(/\s/g, ""): '',
-          'params%5BbeginTime%5D':createTime?createTime[0]:'',
-          'params%5BendTime%5D':createTime?createTime[1]:'',
+          roleSort: params.roleSort? params.roleSort.replace(/\s/g, ""): null,
+          roleId: params.roleId ? params.roleId.replace(/\s/g, ""): null,
+          roleName: params.roleName ? params.roleName.replace(/\s/g, ""): null,
+          'params%5BbeginTime%5D':createTime?createTime[0]:null,
+          'params%5BendTime%5D':createTime?createTime[1]:null,
         }
         return roleListApi(new_params)
       }}

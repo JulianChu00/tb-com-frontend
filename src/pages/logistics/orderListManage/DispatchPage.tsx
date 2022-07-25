@@ -18,6 +18,7 @@ import DispatchIndex from './components/dispatch/Index';
 import styles from './dispatchStyle.less';
 import { getOrderDetailInfo } from '@/services/Logistics';
 import { Loading } from '@/components/Loading';
+import { history } from 'umi';
 import {
   editOrder,
   cancelOrder,
@@ -75,8 +76,7 @@ export default function DispatchPage(props: object) {
     detailInfo: orderDetail || {},
     updateData,
     editable:
-      from == 'orderList' &&
-      (['1', '2', '4'].includes(orderStatusObj.orderStatus) || orderStatusObj.dataStatus == '2'),
+      ['1', '2', '4'].includes(orderStatusObj.orderStatus) || orderStatusObj.dataStatus == '2',
     from,
     orderStatusObj,
   };
@@ -361,8 +361,17 @@ export default function DispatchPage(props: object) {
       console.log(error);
     }
   };
-  const toTransportOrder = () => {
-    console.log('查看运输单');
+  const toTransportOrder = ({}) => {
+    history.push({
+      pathname: '/logistics/transportOrder',
+      query: { from: 'orderList' },
+    });
+  };
+  const toTransportOrderDetail = (transportOrderNo: any) => {
+    history.push({
+      pathname: '/logistics/transportOrderDetail',
+      query: { transportOrderNo, from: 'orderList' },
+    });
   };
   return (
     <div className={styles.dispatchWarp}>
@@ -393,56 +402,41 @@ export default function DispatchPage(props: object) {
       <BasicMag {...orderDetailProps} />
       {/* 货物信息 */}
       <GoodsTable {...orderDetailProps} />
-      {/* 里程&费用信息 */}
-      {from == 'transportOrder' ? <MileageCost {...orderDetailProps} /> : null}
-      {/* 其他信息 */}
-      {from == 'transportOrder' ? <OtherMsg {...orderDetailProps} /> : null}
       {/* 按钮组 */}
-      {from == 'orderList' ? (
-        <div className={styles.btnGroup}>
-          {['1', '4'].includes(orderStatusObj.orderStatus) ? (
-            <Button
-              type="primary"
-              className={styles.marginrgt}
-              onClick={() => {
-                preSubmit('schedule');
-              }}
-            >
-              订单调度
-            </Button>
-          ) : null}
-          {orderStatusObj.orderStatus == 2 ? (
-            <Button
-              type="primary"
-              className={styles.marginrgt}
-              onClick={() => {
-                preSubmit('edit');
-              }}
-            >
-              修改订单
-            </Button>
-          ) : null}
-          {['1', '2'].includes(orderStatusObj.orderStatus) ? (
-            <Button
-              type="primary"
-              onClick={() => {
-                preSubmit('cancel');
-              }}
-            >
-              取消订单
-            </Button>
-          ) : null}
-        </div>
-      ) : (
-        <div className={styles.btnGroup}>
-          <Button type="primary" className={styles.marginrgt} onClick={() => {}}>
-            确认信息
+      <div className={styles.btnGroup}>
+        {['1', '4'].includes(orderStatusObj.orderStatus) ? (
+          <Button
+            type="primary"
+            className={styles.marginrgt}
+            onClick={() => {
+              preSubmit('schedule');
+            }}
+          >
+            订单调度
           </Button>
-          <Button type="primary" onClick={() => {}}>
-            取消运输单
+        ) : null}
+        {!orderStatusObj.orderStatus || orderStatusObj.orderStatus == 2 ? (
+          <Button
+            type="primary"
+            className={styles.marginrgt}
+            onClick={() => {
+              preSubmit('edit');
+            }}
+          >
+            修改订单
           </Button>
-        </div>
-      )}
+        ) : null}
+        {['1', '2'].includes(orderStatusObj.orderStatus) ? (
+          <Button
+            type="primary"
+            onClick={() => {
+              preSubmit('cancel');
+            }}
+          >
+            取消订单
+          </Button>
+        ) : null}
+      </div>
       {/* 调度成功弹窗 */}
       <Modal
         visible={dispatchSuccessVisible}
@@ -485,7 +479,31 @@ export default function DispatchPage(props: object) {
           >
             <CheckCircleFilled className={styles.smallIcon} />
             <span>
-              已完成调度，运输单号为：<a>{DialogObj.transportOrderNo}</a>
+              已完成调度，运输单号为：
+              {DialogObj.transportOrderNo.split(',').map((val, idx) => {
+                return (
+                  <>
+                    <a
+                      key={val}
+                      onClick={() => {
+                        toTransportOrderDetail(val);
+                      }}
+                    >
+                      {val}
+                    </a>
+                    <span
+                      style={{
+                        display:
+                          idx == DialogObj.transportOrderNo.split(',').length - 1
+                            ? 'none'
+                            : 'inline',
+                      }}
+                    >
+                      ,
+                    </span>
+                  </>
+                );
+              })}
             </span>
           </div>
           <div
@@ -570,7 +588,31 @@ export default function DispatchPage(props: object) {
             >
               <CheckCircleFilled className={styles.smallIcon} />
               <span>
-                同步修改运输单号：<a>{DialogObj.transportOrderNo}</a>
+                同步修改运输单号：
+                {DialogObj.transportOrderNo.split(',').map((val, idx) => {
+                  return (
+                    <>
+                      <a
+                        key={val}
+                        onClick={() => {
+                          toTransportOrderDetail(val);
+                        }}
+                      >
+                        {val}
+                      </a>
+                      <span
+                        style={{
+                          display:
+                            idx == DialogObj.transportOrderNo.split(',').length - 1
+                              ? 'none'
+                              : 'inline',
+                        }}
+                      >
+                        ,
+                      </span>
+                    </>
+                  );
+                })}
               </span>
             </div>
             <div
