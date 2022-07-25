@@ -30,7 +30,7 @@ interface OrderStatusObjProps {
   statusDesc: string;
 }
 
-export default function DispatchPage(props: object) {
+export default function transportOrderDetail(props: object) {
   const { transportOrderNo, from } = props.location.query; // url传递的参数
   const [orderDetail, setOrderDetail] = useState({});
   const [loading, setLoading] = useState(false);
