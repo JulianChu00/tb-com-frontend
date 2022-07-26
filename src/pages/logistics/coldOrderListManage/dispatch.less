@@ -1,24 +1,40 @@
 .dispatchWarp {
+  width: 100%;
+  height: auto;
+  padding: 16px;
+  background-color: #fff;
+
+  .basicMsgWarp {
     width: 100%;
     height: auto;
-    padding: 16px;
-    background-color: #fff;
-    .basicMsgWarp {
-        width: 100%;
-        height: auto;
-        margin-bottom: 16px;
-    
-        .inputItem {
-          width: 100%;
-        }
-        .error {
-          border: 1px solid #ff4d4f;
-        }
-      }
-.tableWarp{
-    :global(.ant-form-item-with-help .ant-form-item-explain){
-        position: absolute;
-        bottom: -24px;
+    margin-bottom: 16px;
+
+    .inputItem {
+      width: 100%;
     }
-}
+
+    .error {
+      border: 1px solid #ff4d4f;
+    }
+  }
+
+  .tableWarp {
+    :global(.ant-form-item-with-help .ant-form-item-explain) {
+      position: absolute;
+      bottom: -24px;
+      z-index: 10;
+    }
+    :global(tr){
+      height: 80px;
+    }
+    .requireMsg{
+      color: red;
+      position: absolute;
+    }
+  }
+  .btnWarp{
+    display: flex;
+    justify-content: center;
+    margin-top: 8px;
+  }
 }

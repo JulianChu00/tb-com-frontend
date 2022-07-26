@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2022-07-26 08:44:17
+ * @LastEditTime: 2022-07-26 10:51:00
  */
 
 import React, { useState, useRef } from 'react'
@@ -101,7 +101,7 @@ export default function Index() {
       id,
       registrationTime: registrationTime ? moment(registrationTime).format('YYYY-MM-DD') : '',
       contractStartTime: contractTime?.length ? moment(contractTime[0]).format('YYYY-MM-DD') : '',
-      contractEndTime: contractTime?.length ? moment(contractTime[0]).format('YYYY-MM-DD') : '',
+      contractEndTime: contractTime?.length ? moment(contractTime[1]).format('YYYY-MM-DD') : '',
       contractStatus: contractStatus ? '0' : '1'
     }
     updateCarrier({ ...params }).then((res: any) => {
