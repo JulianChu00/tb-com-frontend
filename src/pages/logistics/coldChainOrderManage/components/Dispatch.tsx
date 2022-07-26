@@ -50,14 +50,14 @@ export default function CarrierMsg() {
     ];
     return (
       <>
-      <Divider dashed>调度信息</Divider>
-            <Table
-                dataSource={dataSource}
-                columns={columns}
-                pagination={false}
-                size='small'
-                bordered
-            />
+        <Divider dashed>调度信息</Divider>
+        <Table
+            dataSource={dataSource}
+            columns={columns}
+            pagination={false}
+            size='small'
+            bordered
+        />
       </>
     )
 }
