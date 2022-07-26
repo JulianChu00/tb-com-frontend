@@ -30,11 +30,12 @@ interface RoleType {
 }
 
 const AddForm: React.FC<addFromProps> = (props) => {
-  const { refreshData, addFormVisible, setAddFormVisible, editItem, setEditItem,userRoleApi } = props;
+  const { refreshData, addFormVisible, setAddFormVisible, editItem, setEditItem,userRoleApi,rolesApi } = props;
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false)
-  const [roleApi, setRoleApi] = useState<RoleType[]>([]) //点击按钮
+  const [roleApi, setRoleApi] = useState<RoleType[]>(rolesApi) //点击按钮
  const new_userRoleApi=editItem.userId?userRoleApi:[]
+console.log(roleApi,'roleApi')
 const [checkedKeys, setCheckedKeys] = useState<React.Key[]>(new_userRoleApi);//（受控）选中复选框的树节点
 const [selectedKeys, setSelectedKeys] = useState<React.Key[]>([]);//(受控)设置选中的树节点
 const [autoExpandParent, setAutoExpandParent] = useState<boolean>(true);//是否自动展开父节点
@@ -115,9 +116,9 @@ const onSelect = (selectedKeysValue: React.Key[], info: any) => {
       });
     }
   };
-  useEffect(()=>{
-    queryRoles({})
-  },[])
+  // useEffect(()=>{
+  //   queryRoles({})
+  // },[])
 
   //获取角色数据
 // const queryRoles = (params: any) => {

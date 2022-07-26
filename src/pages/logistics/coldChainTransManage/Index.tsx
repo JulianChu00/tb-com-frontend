@@ -11,7 +11,7 @@ import { getColdTransportOrderList, //运输单列表
  } from '@/services/Logistics';
  import { history } from 'umi';
 import type { DefaultOptionType } from 'antd/lib/select';
-import { exportData } from '@/utils/utils';
+import { randomString,exportData} from '@/utils/utils';
 
 //承运商列表
 const new_data=
@@ -61,14 +61,12 @@ export default function Index() {
   //carrierValue是承运商
   const [carrierValue, setCarrierValue] = useState<string>();
   const [useLoading, setLoading] = useState(false);
-  const [exportVisible, setExportVisible] = useState(false);
   const [queryParams, setQueryParams] = useState({}); //查询参数
   // 刷新列表
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数据
   };
   const [exportLoading, setExportLoading] = useState(false); //导出loading
-  const [orderType, setOrderType] = useState('pigs');
   let timeout: ReturnType<typeof setTimeout> | null;
   let currentValue: string;
 
@@ -141,20 +139,18 @@ export default function Index() {
       query: { transportPermitFileId, from: 'coldOrderList' },
   });
 }
-// const downLoadData = () => {
-//   setExportLoading(true);
-//   queryParams.pageSize = 99999999;
-//   exportData(
-//     '/logistics/order/exportList',
-//     { ...queryParams, exportOrderType: orderType },//orderType业务类型
-//     setExportLoading,
-//     '冷链运输单数据.xlsx',
-//   );
-// };
-const chooseOrderType = (e: any) => {
-  setOrderType(e.target.value);
+
+const downLoadData = () => {
+  setExportLoading(true);
+  queryParams.pageSize = 99999999;
+  exportData(
+    '/logistics/order/exportList',
+    { ...queryParams },
+    setExportLoading,
+    '订单数据.xlsx',
+  );
 };
- 
+
   return (
     <>
       <ProList
@@ -416,55 +412,17 @@ const chooseOrderType = (e: any) => {
           },
           actions: [
             <Button
-              type="primary"
-              key="primary"
-              onClick={() => {
-                setExportVisible(true);
-              }}
-            >
-              导出
-            </Button>,
+            key={randomString()}
+            type="primary"
+            onClick={() => {
+              downLoadData();
+            }}
+          >
+            导出
+          </Button>
           ],
         }}
       />
-      {/* 导出弹窗 */}
-      <Modal
-        title="文件导出"
-        closable={true}
-        className={styles.btn}
-        destroyOnClose={true}
-        centered={true}
-        visible={exportVisible}
-        cancelButtonProps={{
-          size: 'large',
-          style: {
-            backgroundColor: 'rgb(153,153,153)',
-            color: '#fff',
-            minWidth: 100,
-          },
-        }}
-        okButtonProps={{
-          size: 'large',
-          type: 'primary',
-          style: { marginLeft: 42, minWidth: 100 },
-        }}
-        // onOk={downLoadData}
-        onCancel={() => {
-          setExportVisible(false);
-        }}
-      >
-        <div>
-          <span>请选择业务类型：</span>
-          <RadioGroup onChange={chooseOrderType} value={orderType}>
-            <Radio key="a" value="pigs">
-              猪只运输
-            </Radio>
-            <Radio key="b" value="feed">
-              饲料运输
-            </Radio>
-          </RadioGroup>
-        </div>
-      </Modal>
     </>
   );
 }

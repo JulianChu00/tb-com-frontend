@@ -7,7 +7,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { Radio, Select,Tree, Checkbox,DatePicker, Modal, Form, Row, Col, Input, message, Button } from 'antd';
+import { Radio, Tree, Checkbox,Modal, Form, Row, Col, Input, message, Button } from 'antd';
 import styles from '@/pages/commonStyle.less';
 import type { CheckboxValueType } from 'antd/es/checkbox/Group';
 import { addRoleApi, updateRoleApi,catalogListApi } from '@/services/System';
@@ -49,7 +49,6 @@ const queryMenus = (params: any) => {
   },[])
   const [loading, setLoading] = useState(false) 
   const datas=JSON.parse(JSON.stringify(catalogApi).replaceAll(/id/g,'key'))
-  
   
 //角色关联菜单
   const roleMenuIds=new_roleMenuApi.map(String)//每条数据关联的菜单，把数字转为字符串
@@ -217,8 +216,7 @@ const queryMenus = (params: any) => {
                     onExpand={onExpand}//展开/收起节点时触发
                     autoExpandParent={autoExpandParent}//是否自动展开父节点
                     onCheck={onCheck}//点击复选框触发
-                    checkedKeys={
-                      checkedKeys}
+                    checkedKeys={checkedKeys}
                     onSelect={onSelect}//点击树节点触发
                     selectedKeys={selectedKeys}
                     treeData={datas}//数据，key唯一
