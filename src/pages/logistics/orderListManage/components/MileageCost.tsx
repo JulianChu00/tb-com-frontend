@@ -11,11 +11,14 @@ import styles from '../dispatchStyle.less';
 
 export default function MileageCost(props: any) {
   const { detailInfo, updateData, editable } = props;
-  const transportOrderMileageNode = detailInfo.transportOrderMileageNode || {};
-  const transportOrderFeeNode = detailInfo.transportOrderFeeNode || {};
-  const inputOnChange = (value: any, key: string) => {
-    const obj = { ...transportOrderMileageNode, [key]: value };
-    updateData(obj, 'orderInfo');
+  const transportOrderInfo = detailInfo.transportOrderInfo || {};
+  const mileageAndFeeInfo = detailInfo.mileageAndFeeInfo || {};
+  const journeyInfo = mileageAndFeeInfo.journeyInfo || {};
+  const freightInfo = mileageAndFeeInfo.freightInfo || {};
+  const inputOnChange = (value: any, target: object, key: string) => {
+    const subObj = { ...target, [key.split('.')[1]]: value };
+    const obj = { ...mileageAndFeeInfo, [key.split('.')[0]]: subObj };
+    updateData(obj, 'mileageAndFeeInfo');
   };
   return (
     <>
@@ -25,12 +28,13 @@ export default function MileageCost(props: any) {
           <Descriptions title="里程信息" bordered column={2}>
             <Descriptions.Item label="运输全程里程" className={styles.rowStyle}>
               <InputNumber
+                disabled={transportOrderInfo.status == '5'}
                 min={0}
                 maxLength={50}
                 width="100%"
-                value={transportOrderMileageNode.loadingPlace}
+                value={journeyInfo.fillInMileage}
                 onChange={(e) => {
-                  inputOnChange(e.target.value, 'remark');
+                  inputOnChange(e, journeyInfo, 'journeyInfo.fillInMileage');
                 }}
               />
             </Descriptions.Item>
@@ -38,10 +42,11 @@ export default function MileageCost(props: any) {
               <InputNumber
                 min={0}
                 maxLength={50}
+                disabled={transportOrderInfo.status == '5'}
                 width="100%"
-                value={transportOrderMileageNode.loadingPlace}
+                value={journeyInfo.loadedVehicleMileage}
                 onChange={(e) => {
-                  inputOnChange(e.target.value, 'remark');
+                  inputOnChange(e, journeyInfo, 'journeyInfo.loadedVehicleMileage');
                 }}
               />
             </Descriptions.Item>
@@ -49,10 +54,11 @@ export default function MileageCost(props: any) {
               <InputNumber
                 min={0}
                 maxLength={50}
+                disabled={transportOrderInfo.status == '5'}
                 width="100%"
-                value={transportOrderMileageNode.loadingPlace}
+                value={journeyInfo.starPointMileage}
                 onChange={(e) => {
-                  inputOnChange(e.target.value, 'remark');
+                  inputOnChange(e, journeyInfo, 'journeyInfo.starPointMileage');
                 }}
               />
             </Descriptions.Item>
@@ -60,10 +66,11 @@ export default function MileageCost(props: any) {
               <InputNumber
                 min={0}
                 maxLength={50}
+                disabled={transportOrderInfo.status == '5'}
                 width="100%"
-                value={transportOrderMileageNode.loadingPlace}
+                value={journeyInfo.loadingMileage}
                 onChange={(e) => {
-                  inputOnChange(e.target.value, 'remark');
+                  inputOnChange(e, journeyInfo, 'journeyInfo.loadingMileage');
                 }}
               />
             </Descriptions.Item>
@@ -71,19 +78,21 @@ export default function MileageCost(props: any) {
               <InputNumber
                 min={0}
                 maxLength={50}
+                disabled={transportOrderInfo.status == '5'}
                 width="100%"
-                value={transportOrderMileageNode.loadingPlace}
+                value={journeyInfo.unloadingMileage}
                 onChange={(e) => {
-                  inputOnChange(e.target.value, 'remark');
+                  inputOnChange(e, journeyInfo, 'journeyInfo.unloadingMileage');
                 }}
               />
             </Descriptions.Item>
             <Descriptions.Item label="备注信息">
               <Input
                 maxLength={1000}
-                value={transportOrderMileageNode.loadingPlace}
+                value={journeyInfo.nodeRemark}
+                disabled={transportOrderInfo.status == '5'}
                 onChange={(e) => {
-                  inputOnChange(e.target.value, 'remark');
+                  inputOnChange(e.target.value, journeyInfo, 'journeyInfo.nodeRemark');
                 }}
               />
             </Descriptions.Item>
@@ -95,10 +104,11 @@ export default function MileageCost(props: any) {
               <InputNumber
                 min={0}
                 maxLength={50}
+                disabled={transportOrderInfo.status == '5'}
                 width="100%"
-                value={transportOrderFeeNode.loadingPlace}
+                value={freightInfo.roadToll}
                 onChange={(e) => {
-                  inputOnChange(e.target.value, 'remark');
+                  inputOnChange(e, freightInfo, 'freightInfo.roadToll');
                 }}
               />
             </Descriptions.Item>
@@ -106,10 +116,11 @@ export default function MileageCost(props: any) {
               <InputNumber
                 min={0}
                 maxLength={50}
+                disabled={transportOrderInfo.status == '5'}
                 width="100%"
-                value={transportOrderFeeNode.loadingPlace}
+                value={freightInfo.washingConsumption}
                 onChange={(e) => {
-                  inputOnChange(e.target.value, 'remark');
+                  inputOnChange(e, freightInfo, 'freightInfo.washingConsumption');
                 }}
               />
             </Descriptions.Item>
@@ -117,10 +128,11 @@ export default function MileageCost(props: any) {
               <InputNumber
                 min={0}
                 maxLength={50}
+                disabled={transportOrderInfo.status == '5'}
                 width="100%"
-                value={transportOrderFeeNode.loadingPlace}
+                value={freightInfo.boardAndLodging}
                 onChange={(e) => {
-                  inputOnChange(e.target.value, 'remark');
+                  inputOnChange(e, freightInfo, 'freightInfo.boardAndLodging');
                 }}
               />
             </Descriptions.Item>
@@ -128,10 +140,11 @@ export default function MileageCost(props: any) {
               <InputNumber
                 min={0}
                 maxLength={50}
+                disabled={transportOrderInfo.status == '5'}
                 width="100%"
-                value={transportOrderFeeNode.loadingPlace}
+                value={freightInfo.nucleicAcidTestingFee}
                 onChange={(e) => {
-                  inputOnChange(e.target.value, 'remark');
+                  inputOnChange(e, freightInfo, 'freightInfo.nucleicAcidTestingFee');
                 }}
               />
             </Descriptions.Item>
@@ -139,19 +152,21 @@ export default function MileageCost(props: any) {
               <InputNumber
                 min={0}
                 maxLength={50}
+                disabled={transportOrderInfo.status == '5'}
                 width="100%"
-                value={transportOrderFeeNode.loadingPlace}
+                value={freightInfo.otherFee}
                 onChange={(e) => {
-                  inputOnChange(e.target.value, 'remark');
+                  inputOnChange(e, freightInfo, 'freightInfo.otherFee');
                 }}
               />
             </Descriptions.Item>
             <Descriptions.Item label="备注信息">
               <Input
                 maxLength={1000}
-                value={transportOrderFeeNode.loadingPlace}
+                disabled={transportOrderInfo.status == '5'}
+                value={freightInfo.nodeRemark}
                 onChange={(e) => {
-                  inputOnChange(e.target.value, 'remark');
+                  inputOnChange(e.target.value, freightInfo, 'freightInfo.nodeRemark');
                 }}
               />
             </Descriptions.Item>
