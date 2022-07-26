@@ -1,7 +1,7 @@
 /*
  * @fileTile: 运输单列表
  * @Description:
- * @Autor: gcy
+ * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
  * @LastEditTime: 2022-07-12 16:45:05
  */
@@ -11,7 +11,7 @@ import { ActionType, ProList } from '@ant-design/pro-components';
 import { Button, Space, Modal, Select, message, Radio } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import styles from './transportOrderStyle.less';
-import { IMAGE_PATH, infoType, orderTypeList, transportStatusColor } from '@/utils/common';
+import { IMAGE_PATH, orderTypeList, transportStatusColor } from '@/utils/common';
 import { getTransportOrderList, getCarrierList, updateTransportStatus } from '@/services/Logistics';
 import { DefaultOptionType } from 'antd/lib/select';
 import { history } from 'umi';
@@ -310,6 +310,29 @@ export default function Index() {
                       <Option value={row.nextOrderType}>{row.nextOrderTypeDesc}</Option>
                     </Select>
                   </div>
+                  <Space size={10} className={styles.status}>
+                    <div className={styles.statusBox} style={{ display: 'none' }}>
+                      <div
+                        className={styles.statusCircle}
+                        style={{ backgroundColor: 'rgb(191, 191, 191)' }}
+                      >
+                        &nbsp;
+                      </div>
+                      <span>信息已确认</span>
+                    </div>
+                    <div
+                      className={styles.statusBox}
+                      style={{ display: ['4', '5'].includes(row.status) ? 'flex' : 'none' }}
+                    >
+                      <div
+                        className={styles.statusCircle}
+                        style={{ backgroundColor: transportStatusColor[row.status] }}
+                      >
+                        &nbsp;
+                      </div>
+                      <span>{row.statusDesc}</span>
+                    </div>
+                  </Space>
                 </div>
                 <Button
                   key={row.id}

@@ -45,6 +45,12 @@ export const fixMenuItem = (data: MenuDataItem[]) => {
       component: './logistics/transportOrderManage/transportOrderDetail',
     },
     {
+      path: '/logistics/coldChainOrder',
+      name: '冷链运输单管理',
+      hideInMenu: true,
+      component: './logistics/coldChainTransManage/Index',
+    },
+    {
       path: '/logistics/coldtransport',
       hideInMenu: true,
       name: '冷链运输单详情',

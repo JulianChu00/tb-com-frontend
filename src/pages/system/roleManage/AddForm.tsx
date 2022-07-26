@@ -7,7 +7,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { Radio, Select,Tree, Checkbox,DatePicker, Modal, Form, Row, Col, Input, message, Button } from 'antd';
+import { Radio, Tree, Checkbox,Modal, Form, Row, Col, Input, message, Button } from 'antd';
 import styles from '@/pages/commonStyle.less';
 import type { CheckboxValueType } from 'antd/es/checkbox/Group';
 import { addRoleApi, updateRoleApi,catalogListApi } from '@/services/System';
@@ -30,8 +30,7 @@ interface CatalogType {
 const AddForm: React.FC<addFromProps> = (props) => {
   const { refreshData, addFormVisible, setAddFormVisible, editItem, setEditItem,roleMenuApi } = props;
   const [catalogApi, setCatalogApi] = useState<CatalogType[]>([]) //点击按钮
-  const menuCheckStrictly=editItem.menuCheckStrictly
-  console.log(menuCheckStrictly,'menuCheckStrictly')
+  const menuCheckStrictly=editItem.menuCheckStrictly!==undefined?editItem.menuCheckStrictly:1
   const [form] = Form.useForm();
   const new_roleMenuApi=editItem.roleId?roleMenuApi:[]
   //获取菜单数据
@@ -50,7 +49,6 @@ const queryMenus = (params: any) => {
   const [loading, setLoading] = useState(false) 
   const datas=JSON.parse(JSON.stringify(catalogApi).replaceAll(/id/g,'key'))
   
-  
 //角色关联菜单
   const roleMenuIds=new_roleMenuApi.map(String)//每条数据关联的菜单，把数字转为字符串
   const [checkedKeys, setCheckedKeys] = useState<React.Key[]>(roleMenuIds);//（受控）选中复选框的树节点
@@ -58,6 +56,7 @@ const queryMenus = (params: any) => {
   const [autoExpandParent, setAutoExpandParent] = useState<boolean>(true);//是否自动展开父节点
     //角色关联菜单
     const [checkedA, setCheckedA] = useState<React.Key[]>([1]);
+    console.log(checkedA,'checkedA')
   //展开/收起节点时触发
   const onExpand = (expandedKeysValue: React.Key[]) => {
     console.log('onExpand', expandedKeysValue);
@@ -185,7 +184,7 @@ const queryMenus = (params: any) => {
               name="status"
               rules={[{ required: true }]}
             >
-              <Radio.Group >
+              <Radio.Group defaultValue={'0'}>
                 <Radio value='0'>正常</Radio>
                 <Radio value='1'>停用</Radio>
               </Radio.Group>
@@ -207,7 +206,8 @@ const queryMenus = (params: any) => {
             style={{marginLeft: '-190px'}}
             className={styles.textarea}
             >
-              <Checkbox.Group options={plainOptions}
+              <Checkbox.Group 
+              options={plainOptions}
               style={{marginBottom: '10px',marginTop:'5px'}}
               defaultValue={menuCheckStrictly==true?['父子联动']:['']} 
               onChange={onLinkMeanuChange} />
@@ -217,13 +217,12 @@ const queryMenus = (params: any) => {
                     onExpand={onExpand}//展开/收起节点时触发
                     autoExpandParent={autoExpandParent}//是否自动展开父节点
                     onCheck={onCheck}//点击复选框触发
-                    checkedKeys={
-                      checkedKeys}
+                    checkedKeys={checkedKeys}
                     onSelect={onSelect}//点击树节点触发
                     selectedKeys={selectedKeys}
                     treeData={datas}//数据，key唯一
                     showLine={true}//连接线
-                    checkStrictly={checkedA[0]==1?false:true}
+                    checkStrictly={checkedA[0]==1?false:true}//true父子不联动
                     defaultExpandParent={false}
                   /> 
               ):null}
