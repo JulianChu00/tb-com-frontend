@@ -34,7 +34,6 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
             <span style={{ marginLeft: 8 }}>业务类型：</span>
             <span>
               <Select
-                disabled={!editable}
                 value={orderInfo.orderType}
                 style={{ width: 120 }}
                 className={`${styles.inputItem} ${

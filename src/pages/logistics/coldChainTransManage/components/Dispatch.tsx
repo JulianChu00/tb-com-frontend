@@ -1,7 +1,11 @@
 //调度信息
 import React from 'react'
-import { Table, Divider } from 'antd'
-export default function CarrierMsg() {
+import { Table, Divider } from 'antd';
+
+interface DispatchProps {
+    detailInfo: object;
+  }
+const CarrierMsg: React.FC<DispatchProps> = (props: any) => {
     const dataSource = [
         {
             key: '1',
@@ -20,7 +24,8 @@ export default function CarrierMsg() {
             remark:'备注2'
         },
     ];
-
+    const { detailInfo} = props;
+    const orderInfo = detailInfo.orderInfo || {};
     const columns = [
         {
             title: '承运商',
@@ -61,3 +66,8 @@ export default function CarrierMsg() {
       </>
     )
 }
+CarrierMsg.defaultProps = {
+    detailInfo: {},
+  };
+  
+  export default CarrierMsg;

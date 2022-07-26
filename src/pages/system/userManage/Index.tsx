@@ -37,6 +37,8 @@ export default function UserManage( ) {
   // 显示loading加载
   const [loading, setLoading] = useState(false);
   const [userRoleApi,setUserRoleApi]=useState([])
+  const [rolesApi,setRolesApi]=useState([])
+  
   const [editItem, setEditItem] = useState<EditItem>({
     userId: 0,
     userName: '',
@@ -88,9 +90,11 @@ export default function UserManage( ) {
     getInfoByUserId({ userId: userId }).then((res: any) => {
       if (res.code == 200) {
         setUserRoleApi(res.data['roleIds'])
+        setRolesApi(res.data['roles'])
         setAddFormVisible(true);
       } else {
         setUserRoleApi([])
+        setRolesApi([])
         setAddFormVisible(true);
       }
       })
@@ -213,6 +217,8 @@ export default function UserManage( ) {
       align: 'center',
       search: false,
       render: (text: string, record: any) => {
+        if(record.userName=='admin'){ return <div>不可操作</div>}
+        else{  
           return (
               <div>
                   <Button type="link" 
@@ -227,6 +233,7 @@ export default function UserManage( ) {
               </Button>
               </div>
           );
+        }
       },
   },
   ];
@@ -238,7 +245,8 @@ export default function UserManage( ) {
     addFormVisible,
     setAddFormVisible,
     refreshData,
-    userRoleApi
+    userRoleApi,
+    rolesApi
   };
   return (
     <GridContent>

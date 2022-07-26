@@ -1,8 +1,14 @@
+//其他信息
 import React from 'react'
 import { Input, Divider } from 'antd'
 import styles from '../coldTransportPageStyle.less'
 
-export default function OtherMsg() {
+interface OtherProps {
+    detailInfo: object;
+  }
+const OtherMsg: React.FC<OtherProps> = (props: any) => {
+    const { detailInfo} = props;
+    const orderInfo = detailInfo.orderInfo || {};
     return (
         <>
             <Divider dashed>其他记录</Divider>
@@ -12,3 +18,8 @@ export default function OtherMsg() {
         </>
     )
 }
+OtherMsg.defaultProps = {
+    detailInfo: {},
+  };
+  
+  export default OtherMsg;
