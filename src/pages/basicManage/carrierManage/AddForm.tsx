@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-02-09 08:58:41
- * @LastEditTime: 2022-07-26 08:45:33
+ * @LastEditTime: 2022-07-26 14:17:53
  */
 import React, { useState, useEffect } from 'react';
 import moment from 'moment'
@@ -129,7 +129,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                                 },
                             ]}
                         >
-                            <Input />
+                            <Input maxLength={50}/>
                         </Form.Item>
                     </Col>
                     <Col span={12}>
@@ -143,7 +143,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                             ]}
 
                         >
-                            <Input />
+                            <Input maxLength={50}/>
                         </Form.Item>
                     </Col>
                 </Row>
@@ -171,7 +171,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                                 },
                             ]}
                         >
-                            <Input />
+                            <Input maxLength={50}/>
                         </Form.Item>
                     </Col>
                 </Row>
@@ -183,7 +183,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                                     required: true,
                                 },
                             ]}>
-                            <Input />
+                            <Input maxLength={50}/>
                         </Form.Item>
                     </Col>
                     <Col span={12}>
@@ -235,7 +235,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                                 },
                             ]}
                         >
-                            <Input />
+                            <Input maxLength={50}/>
                         </Form.Item>
                     </Col>
                     <Col span={12}>

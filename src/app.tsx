@@ -65,7 +65,6 @@ export async function getInitialState(): Promise<{
 
 // ProLayout 支持的api https://procomponents.ant.design/components/layout
 export const layout: RunTimeLayoutConfig = ({initialState}) => {
-  console.log(initialState,'initialState')
   return {
     rightContentRender: (props) => (
       <>
@@ -80,7 +79,13 @@ export const layout: RunTimeLayoutConfig = ({initialState}) => {
     //   content: '系统用户',
     // },
     // pageTitleRender: false, //会根据菜单和路径来自动匹配浏览器的标题,默认为true
-    footerRender: () => <Footer />,
+    footerRender: () =>{
+      const { location } = history;
+      if(location.pathname==='/index'){
+        return null
+      }
+      return  <Footer />
+    },
     onPageChange: () => {
       const { location } = history;
       // 如果访问页面不在menuData中，重定向至404.防止在地址栏输入路由名称进入页面

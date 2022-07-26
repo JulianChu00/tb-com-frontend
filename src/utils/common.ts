@@ -46,12 +46,6 @@ export const fileTypeList = {
     1: '转运订单文件',
     2: '冷链订单文件'
 }
-// 运输单信息导入
-export const infoType = {
-    0: '信息待上传',
-    1: '信息已上传',
-    2: '信息已确认'
-}
 // 运输单状态颜色指示器
 export const transportStatusColor = {
     1: 'rgb(25, 144, 255)',

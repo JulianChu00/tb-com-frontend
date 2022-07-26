@@ -3,9 +3,15 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:52
- * @LastEditTime: 2022-07-26 10:12:15
+ * @LastEditTime: 2022-07-26 13:27:45
  */
 export default [
+  {
+    path: '/index',
+    name: '首页',
+    component: './PageIndex',
+    hideInMenu: true,
+  },
   {
     path: '/authorizedPage',
     name: '无权限',

@@ -2,7 +2,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-14 14:24:58
- * @LastEditTime: 2022-07-25 19:33:46
+ * @LastEditTime: 2022-07-26 13:28:11
  */
 import React, { useState } from 'react';
 import { Form, Input, Button, message } from 'antd';
@@ -20,7 +20,7 @@ const Login = (props: any) => {
     login(values).then((res: any) => {
       if (res.code === 200) {
         setLoading(false);
-        history.push('/logistics/file');
+        history.push('/index');
         setToken(res.token);
         message.success('登录成功');
         fetchUserInfo();

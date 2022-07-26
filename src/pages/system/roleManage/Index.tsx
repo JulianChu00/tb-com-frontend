@@ -96,6 +96,8 @@ export default function RoleManage( ) {
       align: 'center',
       search: false,
       render: (text: string, record: any) => {
+        if(record.roleId==1){ return <div>不可操作</div>}
+        else{
           return (
               <div>
                   <Button type="link" 
@@ -110,6 +112,7 @@ export default function RoleManage( ) {
               </Button>
               </div>
           );
+        }
       },
   },
   ];
