@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2022-07-22 16:56:02
+ * @LastEditTime: 2022-07-26 08:53:57
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -179,7 +179,7 @@ export default function FileManage(props: any) {
             <Button
               type="link"
               onClick={() => {
-                downloadUrl(filePath, '');
+                handleExportSourceFile(record);
               }}
             >
               源文件
@@ -215,6 +215,21 @@ export default function FileManage(props: any) {
     },
   ];
 
+    // 导出/下载
+    const handleExportSourceFile = (record: any) => {
+      setExportLoading(true);
+      const {fileName ,filePath} = record;
+      const params = {
+        url: filePath,
+        fileName: fileName,
+      };
+      exportData(
+        '/download/excel',
+        params,
+        setExportLoading,
+        `${fileName}.xls`,
+      );
+    };
   // 导出/下载
   const handleExport = (record: any) => {
     setExportLoading(true);
