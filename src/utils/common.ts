@@ -40,6 +40,12 @@ export const logisticsOrderStatusList = {
     4: '已取消',
     5: '已失效'
 }
+// 运输单信息导入
+export const infoType = {
+    0: '信息待上传',
+    1: '信息已上传',
+    2: '信息已确认'
+}
 // 文件类型
 export const fileTypeList = {
     0: '全部',
