@@ -3,11 +3,11 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-23 13:56:48
- * @LastEditTime: 2022-07-25 19:46:18
+ * @LastEditTime: 2022-07-26 14:13:07
  */
 
 import React, { useEffect, useState } from 'react';
-import { Table, Space, Popover, Button, Divider,Form, InputNumber, DatePicker, Input, Popconfirm } from 'antd'
+import { Table, Space, Popover, Button, Divider, Form, InputNumber, DatePicker, Input, Popconfirm } from 'antd'
 import { getMomentDate, getFormatDate } from '@/utils/utils'
 import { PlusOutlined, MinusOutlined } from '@ant-design/icons';
 import styles from '../dispatch.less'
@@ -152,8 +152,10 @@ export default function Index() {
     const appendGood = (record: any) => {
         let goodObj = {
             key: '212121',
-            jobTitle: '货物3',
-            num: '1人',
+            jobTitle: '',
+            num: '',
+            isEdit: true,
+
         }
         let newData = dataSource.map((item: any) => {
             if (record.index === item.index) {
@@ -188,8 +190,8 @@ export default function Index() {
             key: 'index',
             editable: true,
             width: 100,
-            render:(text:number)=>{
-                return <span>{text+1}</span>
+            render: (text: number) => {
+                return <span>{text + 1}</span>
             }
         },
         {
@@ -250,14 +252,14 @@ export default function Index() {
                 return <Space
                 >
                     {
-                        editable?(
+                        editable ? (
                             <span style={{ color: '#1890ff', cursor: 'pointer' }} onClick={() => {
                                 save(record.index)
                             }}>保存</span>
-                        ):
-                        <span style={{ color: '#1890ff', cursor: 'pointer' }} onClick={() => {
-                            edit(record)
-                        }}>编辑</span>
+                        ) :
+                            <span style={{ color: '#1890ff', cursor: 'pointer' }} onClick={() => {
+                                edit(record)
+                            }}>编辑</span>
                     }
                     <Popover
                         content={<ActionContent record={record} dataSource={dataSource} setDataSource={setDataSource} />}
@@ -272,7 +274,7 @@ export default function Index() {
                     }}>追加货物</span>
                     <Popconfirm
                         title="确定删除该客户吗？"
-                        onConfirm={()=>{deleteCustomer(record)}}
+                        onConfirm={() => { deleteCustomer(record) }}
                         okText="确定"
                         cancelText="取消"
                     >
@@ -326,9 +328,12 @@ export default function Index() {
                 width: 100,
                 render: (text: string, record: any) => {
                     if (record.isEdit) {
-                        return <Input value={text} onChange={(e) => {
-                            editChild(record, e.target.value, 'jobTitle')
-                        }} />
+                        return <>
+                            <Input value={text} onChange={(e) => {
+                                editChild(record, e.target.value, 'jobTitle')
+                            }} />
+                            {!text &&<div className={styles.requireMsg}>请输入货物类型</div>}
+                        </>
                     }
                     return <span>{text}</span>
                 }
@@ -341,9 +346,12 @@ export default function Index() {
                 width: 100,
                 render: (text: string, record: any) => {
                     if (record.isEdit) {
-                        return <Input value={text} onChange={(e) => {
-                            editChild(record, e.target.value, 'level')
-                        }} />
+                        return <>
+                            <Input value={text} onChange={(e) => {
+                                editChild(record, e.target.value, 'level')
+                            }} />
+                            {!text&&<div className={styles.requireMsg}>请输入产品级别</div>}
+                        </>
                     }
                     return <span>{text}</span>
                 }
@@ -356,14 +364,18 @@ export default function Index() {
                 width: 100,
                 render: (text: string, record: any) => {
                     if (record.isEdit) {
-                        return <InputNumber
-                            value={text}
-                            min={0}
-                            precision={2}
-                            style={{ width: '100%' }}
-                            onChange={(e) => {
-                                editChild(record, e, 'num')
-                            }} />
+                        return <>
+                            <InputNumber
+                                value={text}
+                                min={0}
+                                precision={2}
+                                style={{ width: '100%' }}
+                                onChange={(e) => {
+                                    editChild(record, e, 'num')
+                                }} />
+                           {!text&& <div className={styles.requireMsg}>请输入数量</div>}
+
+                        </>
                     }
                     return <span>{text}</span>
                 }
@@ -376,15 +388,19 @@ export default function Index() {
                 width: 100,
                 render: (text: string, record: any) => {
                     if (record.isEdit) {
-                        return <InputNumber
-                            value={text}
-                            min={0}
-                            precision={2}
-                            style={{ width: '100%' }}
+                        return <>
+                            <InputNumber
+                                value={text}
+                                min={0}
+                                precision={2}
+                                style={{ width: '100%' }}
 
-                            onChange={(e) => {
-                                editChild(record, e, 'weight')
-                            }} />
+                                onChange={(e) => {
+                                    editChild(record, e, 'weight')
+                                }} />
+                            {!text&&<div className={styles.requireMsg}>请输入重量</div>}
+
+                        </>
                     }
                     return <span>{text}</span>
                 }
@@ -395,7 +411,7 @@ export default function Index() {
                 key: 'action',
                 width: 100,
                 render: (text: string, record: any) => {
-                    return <MinusOutlined style={{cursor:'pointer' }} onClick={()=>{deleteChild(record)}}/>
+                    return <MinusOutlined style={{ cursor: 'pointer' }} onClick={() => { deleteChild(record) }} />
                 }
             },
         ]
@@ -415,13 +431,13 @@ export default function Index() {
             })
             upDateDataSource(parent, new_childData, 'childData')
         }
-        const deleteChild=(child:any)=>{
-            let new_childData=childData.filter((it)=>it.key!==child.key)
+        const deleteChild = (child: any) => {
+            let new_childData = childData.filter((it) => it.key !== child.key)
             upDateDataSource(parent, new_childData, 'childData')
 
         }
         return <Table
-            style={{ width: '90%', marginLeft: '10%' }}
+            style={{ width: '90%', margin: '8px 0 0 10%' }}
             columns={childColumns}
             dataSource={childData}
             onRow={record => {
@@ -469,42 +485,42 @@ export default function Index() {
         }
     };
     return (
-      <>
-      <Divider dashed>客户-货物信息</Divider>
+        <>
+            <Divider dashed>客户-货物信息</Divider>
 
-<Form form={form} component={false}>
-    {
-        dataSource.length &&
-        <Table
-        className={styles.tableWarp}
-            components={{
-                body: {
-                    cell: EditableCell,
-                },
-            }}
-            // onRow={record => {
-            //     return {
-            //         onMouseEnter: event => {
-            //             edit(record)
-            //         }, // 鼠标移入行
-            //         onMouseLeave: event => {
-            //             save(record.index)
-            //         },
-            //     };
-            // }}
-            columns={mergedColumns}
-            rowKey='index'
-            defaultExpandAllRows
-            dataSource={dataSource}
-            expandable={{
-                expandedRowRender
-            }}
-            scroll={{ x: 1200 }}
-            pagination={false} />
-    }
+            <Form form={form} component={false}>
+                {
+                    dataSource.length &&
+                    <Table
+                        className={styles.tableWarp}
+                        components={{
+                            body: {
+                                cell: EditableCell,
+                            },
+                        }}
+                        // onRow={record => {
+                        //     return {
+                        //         onMouseEnter: event => {
+                        //             edit(record)
+                        //         }, // 鼠标移入行
+                        //         onMouseLeave: event => {
+                        //             save(record.index)
+                        //         },
+                        //     };
+                        // }}
+                        columns={mergedColumns}
+                        rowKey='index'
+                        defaultExpandAllRows
+                        dataSource={dataSource}
+                        expandable={{
+                            expandedRowRender
+                        }}
+                        scroll={{ x: 1200 }}
+                        pagination={false} />
+                }
 
-</Form>
-      </>
+            </Form>
+        </>
     );
 }
 
