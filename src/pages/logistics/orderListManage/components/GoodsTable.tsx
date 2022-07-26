@@ -235,6 +235,9 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       key: 'goodsNumber',
       editable: editable,
       align: 'center',
+      render: (text) => {
+        return <span>{text.toFixed(0)}</span>;
+      },
     },
     {
       title: '货物均重',
@@ -242,6 +245,9 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       key: 'goodsAvgWeight',
       editable: editable,
       align: 'center',
+      render: (text) => {
+        return <span>{text.toFixed(2)}</span>;
+      },
     },
   ];
 
