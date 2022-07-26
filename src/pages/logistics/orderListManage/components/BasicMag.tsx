@@ -18,8 +18,8 @@ interface BasicMagProps {
 const BasicMag: React.FC<BasicMagProps> = (props: any) => {
   const { detailInfo, updateData, editable, from } = props;
   const orderInfo = detailInfo.orderInfo || {};
-  const [loadingPhoneTip, setloadingPhoneTip] = useState('装货点联系方式必填');
-  const [phoneTip, setPhoneTip] = useState('卸货点联系方式必填');
+  const [loadingPhoneTip, setloadingPhoneTip] = useState('联系方式必填且格式正确');
+  const [phoneTip, setPhoneTip] = useState('联系方式必填且格式正确');
   const inputOnChange = (value: string | Moment | null, key: string) => {
     const obj = { ...orderInfo, [key]: value };
     updateData(obj, 'orderInfo');
@@ -163,7 +163,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
               placeholder="请输入"
               onChange={(e) => {
                 if (!e.target.value || phoneReg.test(e.target.value)) {
-                  setloadingPhoneTip('装货点联系方式必填');
+                  setloadingPhoneTip('联系方式必填');
                 } else {
                   setloadingPhoneTip('只支持手机号码格式输入');
                 }
@@ -260,7 +260,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
               placeholder="请输入"
               onChange={(e) => {
                 if (!e.target.value || phoneReg.test(e.target.value)) {
-                  setPhoneTip('卸货点联系方式必填');
+                  setPhoneTip('联系方式必填');
                 } else {
                   setPhoneTip('只支持手机号码格式输入');
                 }

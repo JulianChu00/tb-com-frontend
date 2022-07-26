@@ -44,6 +44,12 @@ export const fixMenuItem = (data: MenuDataItem[]) => {
       hideInMenu: true,
       component: './logistics/transportOrderManage/transportOrderDetail',
     },
+    {
+      path: '/logistics/coldTransportDetails',
+      name: '冷链运输单详情',
+      hideInMenu: true,
+      component: './logistics/coldChainOrderManage/ColdTransportDetails',
+    },
     { path: '/', redirect: '/basic/carrier', },
     { component: './404', })
   return tempMenus
