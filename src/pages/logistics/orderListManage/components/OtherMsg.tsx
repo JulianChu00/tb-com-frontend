@@ -11,10 +11,10 @@ import styles from '../dispatchStyle.less';
 
 export default function OtherMsg(props: any) {
   const { detailInfo, updateData, editable } = props;
-  const othermsg = detailInfo.othermsg || {};
+  const transportOrderInfo = detailInfo.transportOrderInfo || {};
   const inputOnChange = (value: any, key: string) => {
-    const obj = { ...othermsg, [key]: value };
-    updateData(obj, 'otherInfo');
+    const obj = { ...transportOrderInfo, [key]: value };
+    updateData(obj, 'transportOrderInfo');
   };
   return (
     <>
@@ -22,7 +22,8 @@ export default function OtherMsg(props: any) {
       <div className={styles.otherMsgWarp}>
         <Input
           placeholder="驾驶员或调度员上传的运输记录信息，主要是一些异常或者需要报备的事情"
-          value={othermsg.remark}
+          disabled={transportOrderInfo.status == '5'}
+          value={transportOrderInfo.remark}
           onChange={(e) => {
             inputOnChange(e.target.value, 'remark');
           }}

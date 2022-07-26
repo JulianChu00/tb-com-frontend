@@ -51,7 +51,9 @@ export default function transportOrderDetail(props: object) {
   const getOrderDetail = async () => {
     setLoading(true);
     try {
-      const result = await getTransportOrderDetailInfo({ transportOrderNo });
+      const result = await getTransportOrderDetailInfo({
+        transportOrderNo: transportOrderNo || 'TBTZ20220719001004YSD0026',
+      });
       setLoading(false);
       if (result.code !== 200) {
         message.error(result.msg);
@@ -113,6 +115,7 @@ export default function transportOrderDetail(props: object) {
   };
   // 确认信息
   const confirmInfo = async () => {
+    setConfirmVisible(false);
     try {
       setLoading(true);
       const result = await confirmTransportOrder(orderDetail);
@@ -189,7 +192,6 @@ export default function transportOrderDetail(props: object) {
       {/* 确认信息弹窗 */}
       <Modal
         title="确认运输单数据"
-        closable={true}
         className={styles.btn}
         destroyOnClose={true}
         centered={true}
@@ -223,6 +225,9 @@ export default function transportOrderDetail(props: object) {
             退回修订
           </Button>,
         ]}
+        onCancel={() => {
+          setConfirmVisible(false);
+        }}
       >
         <p>
           运输单：【

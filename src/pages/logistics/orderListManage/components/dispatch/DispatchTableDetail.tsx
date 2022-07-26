@@ -7,7 +7,7 @@
  */
 
 import React from 'react';
-import { Table, Checkbox } from 'antd';
+import { Table, Checkbox, Image } from 'antd';
 import { MinusSquareOutlined } from '@ant-design/icons';
 export default function DispatchTableDetail(props: any) {
   const { detailInfo } = props;
@@ -27,21 +27,27 @@ export default function DispatchTableDetail(props: any) {
       align: 'center',
     },
     {
-      title: '地址',
-      dataIndex: 'addressValue',
-      key: 'addressValue',
-      align: 'center',
-    },
-    {
       title: '时间',
       dataIndex: 'timeValue',
       key: 'timeValue',
       align: 'center',
     },
     {
+      title: '地点',
+      dataIndex: 'addressValue',
+      key: 'addressValue',
+      align: 'center',
+    },
+    {
       title: '里程',
-      dataIndex: '111',
-      key: '111',
+      dataIndex: 'mileageValue',
+      key: 'mileageValue',
+      align: 'center',
+    },
+    {
+      title: '货物信息',
+      dataIndex: 'orderGoodsValue',
+      key: 'orderGoodsValue',
       align: 'center',
     },
     {
@@ -49,15 +55,20 @@ export default function DispatchTableDetail(props: any) {
       dataIndex: 'attachmentValue',
       key: 'attachmentValue',
       align: 'center',
-      render: () => {
-        return <span style={{ color: '#1890ff', textDecorationLine: 'underline' }}>图片1.jpg</span>;
+      render: (text, record) => {
+        return text ? (
+          <>
+            {/* <span onClick={() => {}}>show image preview</span> */}
+            <Image.PreviewGroup>
+              {text.split(';').map((val, idx) => {
+                return <Image width={50} key={idx} src={val} />;
+              })}
+            </Image.PreviewGroup>
+          </>
+        ) : (
+          <></>
+        );
       },
-    },
-    {
-      title: '其他',
-      dataIndex: 'otherValue',
-      key: 'otherValue',
-      align: 'center',
     },
   ];
   return (
