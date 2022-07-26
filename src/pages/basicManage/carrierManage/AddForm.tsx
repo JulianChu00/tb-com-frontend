@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-02-09 08:58:41
- * @LastEditTime: 2022-07-23 15:27:17
+ * @LastEditTime: 2022-07-26 08:45:33
  */
 import React, { useState, useEffect } from 'react';
 import moment from 'moment'
@@ -49,7 +49,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
             ...restValues,
             registrationTime: moment(registrationTime).format('YYYY-MM-DD'),
             contractStartTime: contractTime ? moment(contractTime[0]).format('YYYY-MM-DD') : '',
-            contractEndTime: contractTime ? moment(contractTime[0]).format('YYYY-MM-DD') : '',
+            contractEndTime: contractTime ? moment(contractTime[1]).format('YYYY-MM-DD') : '',
             contractStatus: contractStatus ? '0' : '1'
         }
         const { id } = editItem;
@@ -68,7 +68,9 @@ const AddForm: React.FC<addFromProps> = (props) => {
                     submitData(id?values:params)
                 }
             });
+            return
         }
+        submitData(id?values:params)
 
     };
     const submitData = (params: any) => {
