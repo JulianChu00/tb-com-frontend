@@ -1,7 +1,7 @@
 /*
  * @Author: yxr
  * @Date: 2022-03-25 17:03:14
- * @LastEditTime: 2022-07-26 10:12:37
+ * @LastEditTime: 2022-07-26 14:18:19
  * @LastEditors: Please set LastEditors
  */
 import React from 'react';
@@ -25,7 +25,12 @@ export const fixMenuItemIcon = (menus: MenuDataItem[]): MenuDataItem[] => {
 export const fixMenuItem = (data: MenuDataItem[]) => {
   let tempMenus = JSON.parse(JSON.stringify(data).replace(/path/g, "path").replace(/title/g, "name").replace(/children/g, "routes").replace(/component/g, 'component').replace(/icon/g, 'icon'));
   tempMenus.push(
-    { path: '/', redirect: '/basic/carrier', },
+    {
+      path: '/index',
+      name: '首页',
+      component: './PageIndex',
+      hideInMenu: true,
+    },
     {
       path: '/logistics/dispatch',
       hideInMenu: true,
@@ -56,7 +61,6 @@ export const fixMenuItem = (data: MenuDataItem[]) => {
       name: '冷链运输单详情',
       component: './logistics/coldChainTransManage/ColdTransportPage',
     },
-    { path: '/', redirect: '/basic/carrier', },
     { component: './404', })
   return tempMenus
 };
