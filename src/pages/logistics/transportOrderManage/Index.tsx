@@ -11,7 +11,7 @@ import { ActionType, ProList } from '@ant-design/pro-components';
 import { Button, Space, Modal, Select, message, Radio } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import styles from './transportOrderStyle.less';
-import { IMAGE_PATH, orderTypeList, transportStatusColor } from '@/utils/common';
+import { IMAGE_PATH, infoType, orderTypeList, transportStatusColor } from '@/utils/common';
 import { getTransportOrderList, getCarrierList, updateTransportStatus } from '@/services/Logistics';
 import { DefaultOptionType } from 'antd/lib/select';
 import { history } from 'umi';
@@ -32,7 +32,6 @@ export default function Index() {
   const [total, setTotal] = useState({});
   const [exportVisible, setExportVisible] = useState(false);
   const [orderType, setOrderType] = useState('pigs');
-  const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [queryParams, setQueryParams] = useState({}); //查询参数
 
   const rowSelection = {
@@ -114,8 +113,6 @@ export default function Index() {
     }
   };
   const downLoadData = () => {
-    setExportLoading(true);
-    // setExportVisible(false);
     queryParams.pageSize = 99999999;
     exportData(
       '/logistics/transportOrder/exportList',
@@ -253,7 +250,18 @@ export default function Index() {
             render: (text, row) => [
               <div key="btnGroup">
                 <div className={styles.statusInfo}>
-                  <Space size={10} className={styles.status}>
+                  <Space
+                    size={10}
+                    className={styles.status}
+                    style={{
+                      display:
+                        row.operationStatus === null ||
+                        row.operationStatus === undefined ||
+                        !['4', '5'].includes(row.status)
+                          ? 'none'
+                          : 'flex',
+                    }}
+                  >
                     <div
                       className={styles.statusBox}
                       style={{
@@ -311,29 +319,6 @@ export default function Index() {
                       <Option value={row.nextOrderType}>{row.nextOrderTypeDesc}</Option>
                     </Select>
                   </div>
-                  <Space size={10} className={styles.status}>
-                    <div className={styles.statusBox} style={{ display: 'none' }}>
-                      <div
-                        className={styles.statusCircle}
-                        style={{ backgroundColor: 'rgb(191, 191, 191)' }}
-                      >
-                        &nbsp;
-                      </div>
-                      <span>信息已确认</span>
-                    </div>
-                    <div
-                      className={styles.statusBox}
-                      style={{ display: ['4', '5'].includes(row.status) ? 'flex' : 'none' }}
-                    >
-                      <div
-                        className={styles.statusCircle}
-                        style={{ backgroundColor: transportStatusColor[row.status] }}
-                      >
-                        &nbsp;
-                      </div>
-                      <span>{row.statusDesc}</span>
-                    </div>
-                  </Space>
                 </div>
                 <Button
                   key={row.id}
@@ -479,7 +464,6 @@ export default function Index() {
           size: 'large',
           type: 'primary',
           style: { marginLeft: 42, minWidth: 100 },
-          loading: exportLoading,
         }}
         onOk={downLoadData}
         onCancel={() => {
