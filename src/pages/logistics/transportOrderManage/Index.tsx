@@ -252,6 +252,40 @@ export default function Index() {
             render: (text, row) => [
               <div key="btnGroup">
                 <div className={styles.statusInfo}>
+                  <Space size={10} className={styles.status}>
+                    <div
+                      className={styles.statusBox}
+                      style={{
+                        display:
+                          row.operationStatus === null || row.operationStatus === undefined
+                            ? 'none'
+                            : 'flex',
+                      }}
+                    >
+                      <div
+                        className={styles.statusCircle}
+                        style={{
+                          backgroundColor:
+                            row.operationStatus == '2' ? 'rgb(191, 191, 191)' : 'rgb(25, 144, 255)',
+                        }}
+                      >
+                        &nbsp;
+                      </div>
+                      <span>{infoType[row.operationStatus]}</span>
+                    </div>
+                    <div
+                      className={styles.statusBox}
+                      style={{ display: ['4', '5'].includes(row.status) ? 'flex' : 'none' }}
+                    >
+                      <div
+                        className={styles.statusCircle}
+                        style={{ backgroundColor: transportStatusColor[row.status] }}
+                      >
+                        &nbsp;
+                      </div>
+                      <span>{row.statusDesc}</span>
+                    </div>
+                  </Space>
                   <div
                     className={styles.statusBox}
                     style={{
