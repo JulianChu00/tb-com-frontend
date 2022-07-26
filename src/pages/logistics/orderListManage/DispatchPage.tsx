@@ -370,13 +370,13 @@ export default function DispatchPage(props: object) {
   const toTransportOrder = ({}) => {
     history.push({
       pathname: '/logistics/transportOrder',
-      query: { from: 'orderList' },
+      query: {},
     });
   };
   const toTransportOrderDetail = (transportOrderNo: any) => {
     history.push({
       pathname: '/logistics/transportOrderDetail',
-      query: { transportOrderNo, from: 'orderList' },
+      query: { transportOrderNo, from: 'transportOrder' },
     });
   };
   return (

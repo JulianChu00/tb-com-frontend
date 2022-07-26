@@ -14,6 +14,7 @@ import type { InputRef } from 'antd';
 import type { FormInstance } from 'antd/es/form';
 import { Table, Button, Popconfirm, Input, Form, Space } from 'antd';
 import { MinusOutlined } from '@ant-design/icons';
+import { history } from 'umi';
 
 const EditableContext = React.createContext<FormInstance<any> | null>(null);
 interface Item {
@@ -175,9 +176,10 @@ interface DataType {
 type ColumnTypes = Exclude<EditableTableProps['columns'], undefined>;
 
 const CarrierMsg: React.FC = (props: any) => {
-  const { detailInfo, updateData, editable, from } = props;
+  const { detailInfo, updateData, editable, from, orderStatusObj } = props;
 
   const dataSource = detailInfo.orderVehicle || [];
+  console.log(orderStatusObj);
 
   const handleDelete = (id: React.Key) => {
     const newData = dataSource.filter((item: { id: React.Key }) => item.id !== id);
@@ -206,10 +208,10 @@ const CarrierMsg: React.FC = (props: any) => {
     // setDataSource([...dataSource, newData]);
     updateData([...dataSource, newData], 'orderVehicle');
   };
-  const toTransportOrder = ({ transportOrderNo }) => {
+  const toTransportOrderDetail = (transportOrderNo) => {
     history.push({
-      pathname: '/logistics/transportOrder',
-      query: { transportOrderNo, from: 'orderList' },
+      pathname: '/logistics/transportOrderDetail',
+      query: { transportOrderNo, from: 'transportOrder' },
     });
   };
   const defaultColumns: (ColumnTypes[number] & { editable?: boolean; dataIndex: string })[] = [
@@ -217,28 +219,36 @@ const CarrierMsg: React.FC = (props: any) => {
       title: '承运商',
       dataIndex: 'carrierName',
       key: 'carrierName',
-      editable: editable,
+      editable:
+        editable &&
+        (!orderStatusObj.orderStatus || ['1', '4'].includes(orderStatusObj.orderStatus)),
       align: 'center',
     },
     {
       title: '车牌号',
       dataIndex: 'carNo',
       key: 'carNo',
-      editable: editable,
+      editable:
+        editable &&
+        (!orderStatusObj.orderStatus || ['1', '4'].includes(orderStatusObj.orderStatus)),
       align: 'center',
     },
     {
       title: '驾驶员',
       dataIndex: 'driverName',
       key: 'driverName',
-      editable: editable,
+      editable:
+        editable &&
+        (!orderStatusObj.orderStatus || ['1', '4'].includes(orderStatusObj.orderStatus)),
       align: 'center',
     },
     {
       title: '联系方式',
       dataIndex: 'telephone',
       key: 'telephone',
-      editable: editable,
+      editable:
+        editable &&
+        (!orderStatusObj.orderStatus || ['1', '4'].includes(orderStatusObj.orderStatus)),
       align: 'center',
     },
     {
@@ -253,7 +263,7 @@ const CarrierMsg: React.FC = (props: any) => {
             style={{ textDecoration: 'underline' }}
             onClick={() => {
               console.log('查看运输单');
-              toTransportOrder(text);
+              toTransportOrderDetail(text);
             }}
           >
             {text}
@@ -265,7 +275,9 @@ const CarrierMsg: React.FC = (props: any) => {
       title: '备注说明',
       dataIndex: 'remark',
       key: 'remark',
-      editable: editable,
+      editable:
+        editable &&
+        (!orderStatusObj.orderStatus || ['1', '4'].includes(orderStatusObj.orderStatus)),
       align: 'center',
     },
     {
@@ -275,7 +287,9 @@ const CarrierMsg: React.FC = (props: any) => {
       render: (_: any, record: any) => {
         return (
           <Space>
-            {dataSource.length > 1 && editable ? (
+            {dataSource.length > 1 &&
+            editable &&
+            (!orderStatusObj.orderStatus || ['1', '4'].includes(orderStatusObj.orderStatus)) ? (
               <Popconfirm title="确认删除吗?" onConfirm={() => handleDelete(record.id)}>
                 <MinusOutlined />
               </Popconfirm>
