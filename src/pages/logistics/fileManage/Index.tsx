@@ -39,7 +39,7 @@ export default function FileManage(props: any) {
   }, []);
   // 查询用户信息
   const queryUserList = () => {
-    selectAllUserUndownDept({userId:''}).then((res: any) => {
+    selectAllUserUndownDept({ userId: '' }).then((res: any) => {
       if (res.code === 200) {
         const defaultUser = {
           '0': '全部',
@@ -136,8 +136,8 @@ export default function FileManage(props: any) {
       renderText: (text: number, record: any) => {
         const colorData = {
           1: '#87d068',
-          2: '#f50'
-        }
+          2: '#f50',
+        };
         return <Tag color={colorData[text]}>{record.fileStatusTxt}</Tag>;
       },
     },
@@ -198,8 +198,8 @@ export default function FileManage(props: any) {
                 type="link"
                 onClick={() => {
                   if (!record.fileAbnormalPath) {
-                    message.warning('暂无下载数据')
-                    return
+                    message.warning('暂无下载数据');
+                    return;
                   }
                   downloadUrl(record.fileAbnormalPath, '');
 
@@ -237,8 +237,6 @@ export default function FileManage(props: any) {
     setAbnormalModalVisible(true);
   };
 
-
-
   // 新增/编辑弹窗参数
   const abnormalModalProps = {
     abnormalModalVisible,
@@ -268,7 +266,16 @@ export default function FileManage(props: any) {
         request={(params, sorter) => {
           setLoading(true);
           const { deptId, userId } = currentUser;
-          const { fileName, current, pageSize, fileCreateTime, fileType, fileCreateId, fileStatus } = params;
+          params.fileName && (params.fileName = params.fileName.trim());
+          const {
+            fileName,
+            current,
+            pageSize,
+            fileCreateTime,
+            fileType,
+            fileCreateId,
+            fileStatus,
+          } = params;
           const selectUser = userList[fileCreateId];
           const newParams = {
             pageNum: current,
@@ -282,7 +289,7 @@ export default function FileManage(props: any) {
             // fileCreateId: fileCreateId === '0' ?  userId : fileCreateId,
             deptId: fileCreateId === '0' ? deptId : selectUser?.deptId,
           };
-          delete params.current
+          delete params.current;
           return getFileList(newParams);
         }}
       ></ProTable>
