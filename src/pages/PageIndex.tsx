@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-26 13:24:47
- * @LastEditTime: 2022-07-26 13:56:36
+ * @LastEditTime: 2022-07-26 18:55:30
  */
 import React from 'react'
 import { Button, Result } from 'antd';
@@ -19,7 +19,10 @@ export default function PageIndex() {
         <div className={styles.indexNormal}>
             <Result
                 icon={<UserOutlined style={{ fontSize: 80 }} />}
-                title={<div style={{ fontSize: 20 }}>{currentUser?.userName}</div>}
+                title={<div style={{ fontSize: 20 }}>
+                    <div>{currentUser?.userName}</div>
+                    <div>{currentUser?.nickName}</div>
+                </div>}
                 subTitle={<div style={{ fontSize: 32, color: '#000' }}>欢迎进入物流系统！</div>}
             />
           <div className={styles.footerWarp}>
