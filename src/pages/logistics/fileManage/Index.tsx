@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2022-07-26 10:59:35
+ * @LastEditTime: 2022-07-26 18:49:06
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -149,9 +149,7 @@ export default function FileManage(props: any) {
       dataIndex: 'orderTotalNumber',
       renderText: (text: string, record: any) => {
         const { fileStatus } = record;
-        // if (fileStatus === 1) {
-        //   return <span>{record.orderTotalNumber}</span>;
-        // }
+        if (fileStatus !== 1) {
         return (
           <span
             style={{ textDecorationLine: 'underline', cursor: 'pointer' }}
@@ -162,6 +160,7 @@ export default function FileManage(props: any) {
             查看异常数据
           </span>
         );
+          }
       },
     },
 
