@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:52
- * @LastEditTime: 2022-07-23 11:40:20
+ * @LastEditTime: 2022-07-26 10:12:15
  */
 export default [
   {
@@ -87,12 +87,13 @@ export default [
         path: '/logistics/coldChainOrder',
         name: '冷链运输单管理',
         hideInMenu: true,
-        component: './logistics/coldChainOrderManage/Index',
+        component: './logistics/coldChainTransManage/Index',
       },
       {
         path: '/logistics/coldtransport',
         hideInMenu: true,
-        component: './logistics/coldChainOrderManage/ColdTransportPage',
+        name: '冷链运输单详情',
+        component: './logistics/coldChainTransManage/ColdTransportPage',
       },
     ],
   },

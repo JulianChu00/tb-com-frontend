@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2022-07-26 08:04:25
+ * @LastEditTime: 2022-07-26 08:44:17
  */
 
 import React, { useState, useRef } from 'react'
@@ -31,8 +31,12 @@ export default function Index() {
   const [uploadType, setUploadType] = useState('')//上传文件字段  营业执照 Or 道路运输许可证
   const rowSelection = {
     onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
-      setSelectRowKey(selectedRowKeys)
-      setSelectRowItem(selectedRows[0])
+      let currentKey=selectedRowKeys[selectedRowKeys.length-1]
+      let currentRow=selectedRows[selectedRows.length-1]
+
+
+      setSelectRowKey(currentKey?[currentKey]:[])
+      setSelectRowItem(selectRowItem===currentRow?[]:currentRow)
     },
     selectedRowKeys: selectRowKey
   };
@@ -182,6 +186,7 @@ export default function Index() {
     onChange: handleUploadChange,
     onConfirmUpload: confirmUpload
   }
+  console.log(selectRowKey,'selectRowKey')
   return (
     <>
       {
@@ -228,7 +233,7 @@ export default function Index() {
         pagination={{ pageSize: 10 }}
         rowSelection={{
           ...rowSelection,
-          type: 'radio',
+          type: 'checkbox',
           selectedRowKeys: selectRowKey,
           hideSelectAll: true,
         }}
