@@ -1,7 +1,8 @@
 //运输单管理---冷链
 import React, { useState, useRef } from 'react';
-import { ActionType, ProList } from '@ant-design/pro-components';
-import { Button, Space, Modal, Select, message } from 'antd';
+import { ProList } from '@ant-design/pro-components';
+import type { ActionType} from '@ant-design/pro-components';
+import { Button, Space, Modal, Select, message,Radio } from 'antd';
 import styles from './coldChainOrderStyle.less';
 import { IMAGE_PATH, coldOrderTypeList, coldTransportStatusColor } from '@/utils/common';
 import { getColdTransportOrderList, //运输单列表
@@ -9,11 +10,16 @@ import { getColdTransportOrderList, //运输单列表
   updateColdTransportStatus//更新运单状态
  } from '@/services/Logistics';
  import { history } from 'umi';
-import { DefaultOptionType } from 'antd/lib/select';
+import type { DefaultOptionType } from 'antd/lib/select';
+import { exportData } from '@/utils/utils';
 
 //承运商列表
-const new_data=[
-{
+const new_data=
+//{
+  // groupTotal:{1:26,2:2,3:0,4:2,5:9,6:0,all:39},
+  // total:39,
+  // rows:
+  [{
   transportPermitFileId: "4beaa8ed6d03411abcffce765b29e208",//运输单编号
   ywType: "食品冷链订单",//业务类型
   orderType: '24小时',//订单类型
@@ -39,9 +45,11 @@ const new_data=[
   address: "安徽省马鞍山市和县乌江工业园通江大道18号",//装货地址
   id:'2'
 }]
+//}
 
 const { confirm } = Modal;
 const { Option } = Select;
+const RadioGroup = Radio.Group;
 
 export default function Index() {
   const ref = useRef<ActionType>();
@@ -49,24 +57,31 @@ export default function Index() {
   const [activeStatus, setActiveStatus] = useState<React.Key | undefined>('0');
   // data是承运商列表
   const [data, setData] = useState<any[]>([]);
+  const [total, setTotal] = useState({});
   //carrierValue是承运商
   const [carrierValue, setCarrierValue] = useState<string>();
   const [useLoading, setLoading] = useState(false);
+  const [exportVisible, setExportVisible] = useState(false);
+  const [queryParams, setQueryParams] = useState({}); //查询参数
   // 刷新列表
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数据
   };
+  const [exportLoading, setExportLoading] = useState(false); //导出loading
+  const [orderType, setOrderType] = useState('pigs');
   let timeout: ReturnType<typeof setTimeout> | null;
   let currentValue: string;
 
-  const fetch = (value: string, callback: (data: { value: string; text: string }[]) => void) => {
+  const getTransportList = (
+    value: string,
+    callback: (data: { value: string; text: string }[]) => void,
+  ) => {
     if (timeout) {
       clearTimeout(timeout);
       timeout = null;
     }
     currentValue = value;
     const fake = () => {
-      //承运商接口
       getColdCarrierList({ carrierName: currentValue, pageSize: 20, pageNum: 1 })
         .then((res) => {
           if (res.code != 200) {
@@ -86,7 +101,7 @@ export default function Index() {
 
   const handleSearch = async (newValue: string) => {
     if (newValue) {
-      fetch(newValue, setData);
+      getTransportList(newValue, setData);
     } else {
       setData([]);
     }
@@ -126,6 +141,19 @@ export default function Index() {
       query: { transportPermitFileId, from: 'coldOrderList' },
   });
 }
+// const downLoadData = () => {
+//   setExportLoading(true);
+//   queryParams.pageSize = 99999999;
+//   exportData(
+//     '/logistics/order/exportList',
+//     { ...queryParams, exportOrderType: orderType },//orderType业务类型
+//     setExportLoading,
+//     '冷链运输单数据.xlsx',
+//   );
+// };
+const chooseOrderType = (e: any) => {
+  setOrderType(e.target.value);
+};
  
   return (
     <>
@@ -138,22 +166,26 @@ export default function Index() {
           setLoading(false);
           return item;
         }}
-        request={async (params = {}) => {
-          setLoading(true);
-          console.log(params);
-          console.log(carrierValue);
-          if (params.createTime) {
-            params.startTime = params.createTime[0];
-            params.endTime = params.createTime[1];
-          }
-          if (params.orderType == '0') delete params.orderType;
-          params.pageNum = params.current ? params.current : 0;
-          if (activeStatus != '0') params.status = activeStatus;
-          if (carrierValue) params.carrierId = carrierValue;
-          delete params.current;
-          delete params.createTime;
-          return getColdTransportOrderList(params);
-        }}
+        // request={async (params = {}) => {
+        //   setLoading(true);
+        //   console.log(params);
+        //   console.log(carrierValue);
+        //   if (params.createTime) {
+        //     params.startTime = params.createTime[0];
+        //     params.endTime = params.createTime[1];
+        //   }
+        //   if (params.orderType == '0') delete params.orderType;
+
+        //   params.pageNum = params.current ? params.current : 0;
+        //   if (activeStatus != '0') params.status = activeStatus;
+        //   if (carrierValue) params.carrierId = carrierValue;
+        //   delete params.current;
+        //   delete params.createTime;
+        //   setQueryParams(params);
+        //   const result = await getColdTransportOrderList(params);
+        //   setTotal(result.groupTotal);
+        //   return result;
+        // }}
 
         dataSource={new_data}
 
@@ -178,9 +210,9 @@ export default function Index() {
               const { transportPermitFileId, ywType,orderType } = row;
               return (
                 <Space size={120} className={styles.title}>
-                  <span>运输单编号【{transportPermitFileId}】</span>
-                  <span>业务类型【{ywType}】</span>
-                  <span>订单类型【{orderType}】</span>
+                  <span>运输单编号：<span style={{ color: 'rgb(44, 101, 247)' }}>{transportPermitFileId}</span></span>
+                  <span>业务类型：<span style={{ color: 'rgb(44, 101, 247)' }}>{ywType}</span></span>
+                  <span>订单类型：<span style={{ color: 'rgb(44, 101, 247)' }}>{orderType}</span></span>
                 </Space>
               );
             },
@@ -215,10 +247,9 @@ export default function Index() {
                     </Space>
                   </div>
                   <div>
-                    <Space size={0}>
-                      <span>【靠台时间：{ktTime}】</span>
-                      <span>-</span>
-                      <span>【装货地址：{address}】</span>
+                    <Space size={200}>
+                      <div>靠台时间：<span style={{ color: 'rgb(44, 101, 247)' }}>{ktTime}</span></div>
+                      <div>装货地址：<span style={{ color: 'rgb(44, 101, 247)' }}>{address}</span></div>
                     </Space>
                   </div>
                 </div>
@@ -351,31 +382,31 @@ export default function Index() {
             items: [
               {
                 key: '0',
-                label: <span>所有运输单(99)</span>,
+                label: <span>所有运输单({total.all})</span>,
               },
               {
                 key: '1',
-                label: <span>司机待接单(88)</span>,
+                label: <span>司机待接单({total['1']})</span>,
               },
               {
                 key: '2',
-                label: <span>伺机待发车(88)</span>,
+                label: <span>伺机待发车({total['2']})</span>,
               },
               {
                 key: '3',
-                label: <span>运输进行中(88)</span>,
+                label: <span>运输进行中({total['3']})</span>,
               },
               {
                 key: '4',
-                label: <span>运输已完成(88)</span>,
+                label: <span>运输已完成({total['4']})</span>,
               },
               {
                 key: '6',
-                label: <span>订单已失效(88)</span>,
+                label: <span>订单已失效({total['6']})</span>,
               },
               {
                 key: '5',
-                label: <span>订单已取消(88)</span>,
+                label: <span>订单已取消({total['5']})</span>,
               },
             ],
             onChange(key) {
@@ -383,9 +414,57 @@ export default function Index() {
               refreshData();
             },
           },
-          actions: [],
+          actions: [
+            <Button
+              type="primary"
+              key="primary"
+              onClick={() => {
+                setExportVisible(true);
+              }}
+            >
+              导出
+            </Button>,
+          ],
         }}
       />
+      {/* 导出弹窗 */}
+      <Modal
+        title="文件导出"
+        closable={true}
+        className={styles.btn}
+        destroyOnClose={true}
+        centered={true}
+        visible={exportVisible}
+        cancelButtonProps={{
+          size: 'large',
+          style: {
+            backgroundColor: 'rgb(153,153,153)',
+            color: '#fff',
+            minWidth: 100,
+          },
+        }}
+        okButtonProps={{
+          size: 'large',
+          type: 'primary',
+          style: { marginLeft: 42, minWidth: 100 },
+        }}
+        // onOk={downLoadData}
+        onCancel={() => {
+          setExportVisible(false);
+        }}
+      >
+        <div>
+          <span>请选择业务类型：</span>
+          <RadioGroup onChange={chooseOrderType} value={orderType}>
+            <Radio key="a" value="pigs">
+              猪只运输
+            </Radio>
+            <Radio key="b" value="feed">
+              饲料运输
+            </Radio>
+          </RadioGroup>
+        </div>
+      </Modal>
     </>
   );
 }

@@ -21,6 +21,7 @@ interface addFromProps {
   setAddFormVisible: (val: boolean) => void;
   refreshData: () => void;
   userRoleApi: [];
+  rolesApi: [];
 }
 //角色
 interface RoleType {
@@ -119,16 +120,17 @@ const onSelect = (selectedKeysValue: React.Key[], info: any) => {
   },[])
 
   //获取角色数据
-const queryRoles = (params: any) => {
-  roleListApi(params).then((res: any) => {
-      if (res.success == true) {
-        setRoleApi(res.data)
-      } else {
-        setRoleApi([])
-      }
-  })
-}  
- 
+// const queryRoles = (params: any) => {
+//   roleListApi(params).then((res: any) => {
+//       if (res.success == true) {
+//         setRoleApi(res.data)
+//       } else {
+//         setRoleApi([])
+//       }
+//   })
+// }  
+
+
 const datas=JSON.parse(JSON.stringify(roleApi).replaceAll(/roleId/g,'key'))
 const new_data=JSON.parse(JSON.stringify(datas).replaceAll(/roleName/g,'title'))
   return (

@@ -1,79 +1,116 @@
+//订单信息--下半部分
 import React from 'react';
 import { Table, Checkbox } from 'antd';
-import { MinusSquareOutlined } from '@ant-design/icons';
+
 export default function DispatchTableDetail() {
   const dataSource = [
     {
       key: '1',
-      name: '起点',
-      age: 32,
+      name: '丁曼荣',
+      goodsTime:'2022-01-18 04:13',
       address: '西湖区湖底公园1号',
+      goodsType:'小排',
+      num:1,
+      weight:20,
+      status:'进行中',
+      dropTime:'2022-02-01 14:44',
+      lu:368,
+      information:'图片1.jpg',
+      remark:'拒绝收货'
     },
     {
       key: '2',
-      name: '采样点',
-      age: 42,
-      address: '西湖区湖底公园1号',
+      name: '李淑一',
+      goodsTime:'2022-06-18 04:13',
+      address: '江苏省南京市',
+      goodsType:'小排',
+      num:1,
+      weight:20,
+      status:'异常',
+      dropTime:'2022-02-01 14:44',
+      lu:38,
+      information:'图片2.jpg',
+      remark:'拒绝收货'
     },
     {
       key: '3',
-      name: '洗消点',
-      age: 42,
-      address: '西湖区湖底公园1号',
-    },
-    {
-      key: '4',
-      name: '装货点',
-      age: 42,
-      address: '西湖区湖底公园1号',
-    },
-    {
-      key: '5',
-      name: '卸货点',
-      age: 42,
-      address: '西湖区湖底公园1号',
-    },
-    {
-      key: '6',
-      name: '终点',
-      age: 42,
-      address: '西湖区湖底公园1号',
+      name: '段文唯',
+      goodsTime:'2022-06-18 04:13',
+      address: '山西省',
+      goodsType:'小排',
+      num:1,
+      weight:20,
+      status:'已送达',
+      dropTime:'2022-02-01 14:44',
+      lu:368,
+      information:'图片3.jpg',
+      remark:'拒绝收货'
     },
   ];
-
+  
   const columns = [
     {
-      title: '序号',
-      dataIndex: 'key',
-      key: 'key',
-      align: 'center',
-    },
-    {
-      title: '信息',
+      title: '客户姓名',
       dataIndex: 'name',
-      name: 'key',
+      key: 'name',
+      align: 'center',
+      onCell: ((record: any)=>{
+        return { style:{backgroundColor:'rgba(252, 202, 0, 0.37)'}}}
+      ),
+    },
+    {
+      title: '客户要求到货时间',
+      dataIndex: 'goodsTime',
+      name: 'goodsTime',
       align: 'center',
     },
     {
-      title: '地址',
-      dataIndex: 'aa',
-      key: 'aa',
-      align: 'center',
-    },
-    {
-      title: '时间',
+      title: '卸货地点',
       dataIndex: 'address',
       key: 'address',
       align: 'center',
     },
     {
-      title: '里程',
-      dataIndex: '111',
-      key: '111',
+      title: '货物类型',
+      dataIndex: 'goodsType',
+      key: 'goodsType',
       align: 'center',
     },
     {
-      title: '附件',
+      title: '数量',
+      dataIndex: 'num',
+      key: 'num',
+      align: 'center',
+    },
+    {
+      title: '重量（KG）',
+      dataIndex: 'weight',
+      key: 'weight',
+      align: 'center',
+    },
+    {
+      title: '卸货状态',
+      dataIndex: 'status',
+      key: 'status',
+      align: 'center',
+      render: (text: string,record: any) => {
+        return <span style={{color: record.status=='异常'?'red':record.status=='进行中'?'blue':'none'}}>{text}</span>
+      }
+    },
+    {
+      title: '卸货时间',
+      dataIndex: 'dropTime',
+      key: 'dropTime',
+      align: 'center',
+    },
+    {
+      title: '里程（KM）',
+      dataIndex: 'lu',
+      key: 'lu',
+      align: 'center',
+    },
+    {
+      title: '客户确认信息',
       dataIndex: '222',
       key: '222',
       align: 'center',
@@ -82,15 +119,9 @@ export default function DispatchTableDetail() {
       },
     },
     {
-      title: '其他',
-      dataIndex: '333',
-      key: '333',
-      align: 'center',
-    },
-    {
-      title: '备注说明',
-      dataIndex: '333',
-      key: '333',
+      title: '备注',
+      dataIndex: 'remark',
+      key: 'remark',
       align: 'center',
     },
   ];

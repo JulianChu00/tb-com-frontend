@@ -1,15 +1,14 @@
-/*
- * @fileTile: 里程&费用信息
- * @Description: 
- * @Autor: zsf
- * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2022-07-14 15:08:59
- */
+//里程&费用信息
 import React from 'react'
 import { Descriptions, Divider, Row, Col, Input } from 'antd';
-import styles from '../coldTransportPageStyle.less'
+import styles from '../coldTransportPageStyle.less';
 
-export default function MileageCost() {
+interface MileageProps {
+    detailInfo: object;
+  }
+const MileageCost: React.FC<MileageProps> = (props: any) => {
+    const { detailInfo} = props;
+    const orderInfo = detailInfo.orderInfo || {};
     return (
         <>
             <Divider dashed>里程&费用信息</Divider>
@@ -17,15 +16,12 @@ export default function MileageCost() {
                 <Col span={12}>
                     <Descriptions title="里程信息" bordered column={2}>
                         <Descriptions.Item label="运输全程里程">
-                            <Input />
+                            <Input value='12'/>
                         </Descriptions.Item>
                         <Descriptions.Item label="重车车程">
                             <Input />
                         </Descriptions.Item>
-                        <Descriptions.Item label="起点里程">
-                            <Input />
-                        </Descriptions.Item>
-                        <Descriptions.Item label="装货结束里程">
+                        <Descriptions.Item label="靠台里程">
                             <Input />
                         </Descriptions.Item>
                         <Descriptions.Item label="卸货结束里程">
@@ -62,3 +58,8 @@ export default function MileageCost() {
         </>
     )
 }
+MileageCost.defaultProps = {
+    detailInfo: {},
+  };
+  
+  export default MileageCost;
