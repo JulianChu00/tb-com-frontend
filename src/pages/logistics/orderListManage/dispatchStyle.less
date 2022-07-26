@@ -91,9 +91,26 @@
 }
 .rowStyle,
 .ant-descriptions-item-content {
-  display: flex !important;
-  color: red;
   span {
     width: 100%;
+    :global(.ant-input-number) {
+      width: 100%;
+    }
+  }
+}
+.btn {
+  :global(.ant-modal-content) {
+    border-radius: 10px;
+  }
+  :global(.ant-modal-header) {
+    border-radius: 10px 10px 0 0;
+  }
+  :global(.ant-modal-footer) {
+    display: flex;
+    justify-content: center;
+    text-align: center;
+    .ant-btn-primary {
+      margin-left: 16px !important;
+    }
   }
 }

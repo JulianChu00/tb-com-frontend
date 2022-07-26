@@ -119,7 +119,9 @@ const EditableCell: React.FC<EditableCellProps> = ({
       <>
         <div
           className={`editable-cell-value-wrap ${
-            (children[1] && children[1].toString().trim()) || dataIndex == 'remark' ? '' : 'error'
+            !editable || (children[1] && children[1].toString().trim()) || dataIndex == 'remark'
+              ? ''
+              : 'error'
           }`}
           style={{ paddingRight: 24, minHeight: 24 }}
           onClick={toggleEdit}
@@ -131,7 +133,7 @@ const EditableCell: React.FC<EditableCellProps> = ({
             fontSize: 10,
             color: '#ff4d4f',
             display:
-              (children[1] && children[1].toString().trim()) || dataIndex == 'remark'
+              !editable || (children[1] && children[1].toString().trim()) || dataIndex == 'remark'
                 ? 'none'
                 : 'block',
           }}
