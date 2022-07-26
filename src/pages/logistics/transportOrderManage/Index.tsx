@@ -115,11 +115,12 @@ export default function Index() {
   };
   const downLoadData = () => {
     setExportLoading(true);
+    // setExportVisible(false);
     queryParams.pageSize = 99999999;
     exportData(
-      '/logistics/order/exportList',
+      '/logistics/transportOrder/exportList',
       { ...queryParams, exportOrderType: orderType },
-      setExportLoading,
+      setExportVisible,
       '运输单数据.xlsx',
     );
   };
@@ -478,6 +479,7 @@ export default function Index() {
           size: 'large',
           type: 'primary',
           style: { marginLeft: 42, minWidth: 100 },
+          loading: exportLoading,
         }}
         onOk={downLoadData}
         onCancel={() => {
