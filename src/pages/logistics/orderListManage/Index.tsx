@@ -308,7 +308,6 @@ export default function OrderListManage() {
         request={(params) => {
           setLoading(true);
           console.log(params);
-
           if (params.createTime) {
             params.startTime = params.createTime[0];
             params.endTime = params.createTime[1];
@@ -323,6 +322,9 @@ export default function OrderListManage() {
 
           params.pageNum = params.current ? params.current : 0;
           deptNo && (params.deptNo = deptNo);
+          params.createBy && (params.createBy = params.createBy.trim());
+          params.fileName && (params.fileName = params.fileName.trim());
+          params.orderNo && (params.orderNo = params.orderNo.trim());
           delete params.current;
           delete params.createTime;
           setQueryParams(params);

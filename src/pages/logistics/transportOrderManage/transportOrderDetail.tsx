@@ -18,6 +18,7 @@ import DispatchIndex from '../orderListManage/components/dispatch/Index';
 import styles from '../orderListManage/dispatchStyle.less';
 import {
   cancelTransportOrder,
+  confirmTransportOrder,
   getOrderDetailInfo,
   getTransportOrderDetailInfo,
 } from '@/services/Logistics';
@@ -35,6 +36,7 @@ export default function transportOrderDetail(props: object) {
   const [orderDetail, setOrderDetail] = useState({});
   const [loading, setLoading] = useState(false);
   const [orderStatusObj, setOrderStatusObj] = useState<OrderStatusObjProps>({});
+  const [confirmVisible, setConfirmVisible] = useState(false);
   const [dispatchSuccessVisible, setDispatchSuccessVisible] = useState(false); // 调度成功弹窗
   const [editSuccessVisible, setEditSuccessVisible] = useState(false); // 订单修改/取消订单弹窗
   const [messageLoading, setMessageLoading] = useState(false); // 发送短信loading
@@ -48,17 +50,22 @@ export default function transportOrderDetail(props: object) {
 
   const getOrderDetail = async () => {
     setLoading(true);
-    const result = await getTransportOrderDetailInfo({ transportOrderNo });
-    setLoading(false);
-    if (result.code !== 200) {
-      message.error(result.msg);
-      return;
+    try {
+      const result = await getTransportOrderDetailInfo({ transportOrderNo });
+      setLoading(false);
+      if (result.code !== 200) {
+        message.error(result.msg);
+        return;
+      }
+      setOrderDetail(result.data);
+      setOrderStatusObj({
+        orderStatus: result.data.transportOrderInfo?.status,
+        statusDesc: result.data.transportOrderInfo?.statusDesc,
+      });
+    } catch (error) {
+      setLoading(false);
+      setOrderDetail({});
     }
-    setOrderDetail(result.data);
-    setOrderStatusObj({
-      orderStatus: result.data.transportOrderInfo?.status,
-      statusDesc: result.data.transportOrderInfo?.statusDesc,
-    });
   };
 
   const updateData = (value: any, key: any) => {
@@ -67,97 +74,9 @@ export default function transportOrderDetail(props: object) {
   };
 
   useEffect(() => {
-    getOrderDetail();
+    // getOrderDetail();
+    setOrderDetail({});
   }, []);
-
-  // 修改订单
-  const handleEditOrder = async () => {
-    try {
-      setLoading(true);
-      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-      // carrierForm && (await carrierForm.validateFields());
-      const result: any = await editOrder(orderDetail);
-      setLoading(false);
-      if (result.code !== 200) {
-        message.error(result.msg);
-        return;
-      }
-      const smsDataList = result.data.smsParams;
-      if (!smsDataList || smsDataList.length == 0) {
-        setDialogObj({
-          msg: '订单修改成功',
-          transportOrderNo: '',
-          drivers: '',
-          smsFlag: 'N',
-        });
-        setEditSuccessVisible(true);
-        return;
-      }
-      setMessageParams(smsDataList);
-      const transportOrderNoStr = smsDataList
-        .map((item: { transportOrderNo: any }) => item.transportOrderNo)
-        .toString();
-      const driversStr = smsDataList
-        .map((item: any) => {
-          return item.driverName + `（${item.telephone}）`;
-        })
-        .toString();
-      setDialogObj({
-        msg: '订单修改成功',
-        transportOrderNo: transportOrderNoStr,
-        drivers: driversStr,
-        smsFlag: result.data.smsFlag,
-      });
-      setEditSuccessVisible(true);
-    } catch (err) {
-      setLoading(false);
-      message.error(err.msg);
-    }
-  };
-  // 修改异常
-  const handleEditAbnomalOrder = async () => {
-    try {
-      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-      // carrierForm && (await carrierForm.validateFields());
-      setLoading(true);
-      const result = await editExceptionData(orderDetail);
-      setLoading(false);
-      if (result.code !== 200) {
-        message.error(result.msg);
-        return;
-      }
-      const smsDataList = result.data.smsParams;
-      if (!smsDataList || smsDataList.length == 0) {
-        setDialogObj({
-          msg: '订单修改成功',
-          transportOrderNo: '',
-          drivers: '',
-          smsFlag: 'N',
-        });
-        setEditSuccessVisible(true);
-        return;
-      }
-      setMessageParams(smsDataList);
-      const transportOrderNoStr = smsDataList
-        .map((item: { transportOrderNo: any }) => item.transportOrderNo)
-        .toString();
-      const driversStr = smsDataList
-        .map((item: any) => {
-          return item.driverName + `（${item.telephone}）`;
-        })
-        .toString();
-      setDialogObj({
-        msg: '订单修改成功',
-        transportOrderNo: transportOrderNoStr,
-        drivers: driversStr,
-        smsFlag: result.data.smsFlag,
-      });
-      setEditSuccessVisible(true);
-    } catch (err) {
-      setLoading(false);
-      message.error(err.msg);
-    }
-  };
   // 取消运输单
   const cancelOrder = async () => {
     try {
@@ -170,137 +89,11 @@ export default function transportOrderDetail(props: object) {
         message.error(result.msg);
         return;
       }
-      const smsDataList = result.data.smsParams;
-      if (!smsDataList || smsDataList.length == 0) {
-        setDialogObj({
-          msg: '订单取消成功',
-          transportOrderNo: '',
-          drivers: '',
-          smsFlag: 'N',
-        });
-        setEditSuccessVisible(true);
-        return;
-      }
-      setMessageParams(smsDataList);
-      const transportOrderNoStr = smsDataList
-        .map((item: { transportOrderNo: any }) => item.transportOrderNo)
-        .toString();
-      const driversStr = smsDataList
-        .map((item: any) => {
-          return item.driverName + `（${item.telephone}）`;
-        })
-        .toString();
-      setDialogObj({
-        msg: '订单取消成功',
-        transportOrderNo: transportOrderNoStr,
-        drivers: driversStr,
-        smsFlag: result.data.smsFlag,
-      });
       setEditSuccessVisible(true);
     } catch (err) {
       setLoading(false);
       message.error(err.msg);
     }
-  };
-  // 调度安排
-  const handleOrderSchedule = async () => {
-    try {
-      setLoading(true);
-      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-      // carrierForm && (await carrierForm.validateFields());
-      const result = await orderSchedule(orderDetail);
-      setLoading(false);
-      if (result.code !== 200) {
-        message.error(result.msg);
-        return;
-      }
-      const smsDataList = result.data.smsParams;
-      if (!smsDataList || smsDataList.length == 0) {
-        setDialogObj({
-          msg: '调度成功',
-          transportOrderNo: '',
-          drivers: '',
-          smsFlag: 'N',
-        });
-        setDispatchSuccessVisible(true);
-        return;
-      }
-      setMessageParams(smsDataList);
-      const transportOrderNoStr = smsDataList
-        .map((item: { transportOrderNo: any }) => item.transportOrderNo)
-        .toString();
-      const driversStr = smsDataList
-        .map((item: any) => {
-          return item.driverName + `（${item.telephone}）`;
-        })
-        .toString();
-      setDialogObj({
-        msg: '调度成功',
-        transportOrderNo: transportOrderNoStr,
-        drivers: driversStr,
-        smsFlag: result.data.smsFlag,
-      });
-      setDispatchSuccessVisible(true);
-    } catch (err) {
-      setLoading(false);
-      message.error(err.msg);
-    }
-  };
-  // 发送短信
-  const sendMsg = () => {
-    setMessageLoading(true);
-    smsSend(messageParams)
-      .then((res) => {
-        setMessageLoading(false);
-        if (res.code == 200) {
-          message.success('短信发送成功');
-        } else {
-          message.error(res.msg);
-        }
-      })
-      .catch((err) => {
-        console.log(err);
-        message.error(err.msg);
-        setMessageLoading(false);
-      });
-  };
-  const validateData = () => {
-    const phoneReg = /^(13[0-9]|14[01456879]|15[0-35-9]|16[2567]|17[0-8]|18[0-9]|19[0-35-9])\d{8}$/;
-    return new Promise<void>((resolve, reject) => {
-      const orderVehicle = orderDetail.transportOrderVehicle;
-      const orderInfo = orderDetail.transportOrderInfo;
-      const orderGoods = orderDetail.orderGoods;
-      if (
-        !(
-          orderInfo.loadingTime &&
-          orderInfo.loadingPlace &&
-          orderInfo.unloadingPlace &&
-          orderInfo.unloadingPointContact &&
-          orderInfo.unloadingPointTelephone &&
-          orderInfo.freightAttribution &&
-          orderInfo.urgentStatus
-        )
-      ) {
-        reject(false);
-      }
-      if (!phoneReg.test(orderInfo.unloadingPointTelephone)) {
-        reject(false);
-      }
-      orderVehicle.forEach((ele) => {
-        if (!(ele.carNo && ele.carrierName && ele.driverName && ele.telephone)) {
-          reject(false);
-        }
-        if (!phoneReg.test(ele.telephone)) {
-          reject(false);
-        }
-      });
-      orderGoods.forEach((ele) => {
-        if (!(ele.goodsType && ele.goodsNumber && ele.goodsAvgWeight)) {
-          reject(false);
-        }
-      });
-      resolve(true);
-    });
   };
   const confirmCancel = () => {
     Modal.confirm({
@@ -313,20 +106,27 @@ export default function transportOrderDetail(props: object) {
       },
     });
   };
-  const preSubmit = async (type: string) => {
-    try {
-      const res = await validateData();
-      console.log(res);
-      confirm(type);
-    } catch (error) {
-      console.log(error);
-    }
-  };
   const toTransportOrder = ({}) => {
     history.push({
       pathname: '/logistics/transportOrder',
       query: { from: 'orderList' },
     });
+  };
+  // 确认信息
+  const confirmInfo = async () => {
+    try {
+      setLoading(true);
+      const result = await confirmTransportOrder(orderDetail);
+      setLoading(false);
+      if (result.code != 200) {
+        message.error(result.msg);
+        return;
+      }
+      setEditSuccessVisible(true);
+    } catch (error) {
+      setLoading(false);
+      message.error(error);
+    }
   };
   const orderDetailProps = {
     detailInfo: orderDetail || {},
@@ -365,70 +165,83 @@ export default function transportOrderDetail(props: object) {
       <OtherMsg {...orderDetailProps} />
       {/* 按钮组 */}
       <div className={styles.btnGroup}>
-        <Button type="primary" className={styles.marginrgt} onClick={() => {}}>
+        <Button
+          type="primary"
+          className={styles.marginrgt}
+          style={{
+            display: ['3', '4'].includes(orderStatusObj.orderStatus) ? 'block' : 'none',
+          }}
+          onClick={() => {
+            setConfirmVisible(true);
+          }}
+        >
           确认信息
         </Button>
-        <Button type="primary" onClick={confirmCancel}>
+        <Button
+          type="primary"
+          style={{
+            display: ['1', '2', '3'].includes(orderStatusObj.orderStatus) ? 'block' : 'none',
+          }}
+          onClick={confirmCancel}
+        >
           取消运输单
         </Button>
       </div>
-      {/* 调度成功弹窗 */}
+      {/* 确认信息弹窗 */}
       <Modal
-        visible={dispatchSuccessVisible}
-        className={styles.modalStyle}
-        closable={false}
+        title="确认运输单数据"
+        closable={true}
+        className={styles.btn}
         destroyOnClose={true}
         centered={true}
-        cancelText="关闭"
-        okText="查看运输单"
-        cancelButtonProps={{
-          size: 'large',
-          style: {
-            backgroundColor: 'rgb(153,153,153)',
-            color: '#fff',
-            minWidth: 100,
-          },
-        }}
-        okButtonProps={{
-          size: 'large',
-          type: 'primary',
-          style: { marginLeft: 42, display: DialogObj.transportOrderNo ? 'block' : 'none' },
-        }}
-        onOk={toTransportOrder}
-        onCancel={() => {
-          setDispatchSuccessVisible(false);
-          getOrderDetail();
-        }}
+        visible={confirmVisible}
+        footer={[
+          <Button
+            key="link"
+            type="primary"
+            size="large"
+            loading={loading}
+            style={{
+              minWidth: 100,
+            }}
+            onClick={confirmInfo}
+          >
+            确认
+          </Button>,
+          <Button
+            key="close"
+            size="large"
+            style={{
+              backgroundColor: 'rgb(153,153,153)',
+              color: '#fff',
+              minWidth: 100,
+              marginLeft: 42,
+            }}
+            onClick={() => {
+              setConfirmVisible(false);
+            }}
+          >
+            退回修订
+          </Button>,
+        ]}
       >
-        <div className={styles.tipImg}>
-          <CheckCircleFilled style={{ fontSize: 60, color: 'rgb(58, 184, 76)' }} />
-          <div className={styles.text}>{DialogObj.msg}</div>
-        </div>
-        <div
-          className={styles.mainContent}
-          style={{ display: DialogObj.transportOrderNo || DialogObj.drivers ? 'block' : 'none' }}
-        >
-          <div
-            className={styles.lineInfo}
-            style={{ display: DialogObj.transportOrderNo ? 'block' : 'none' }}
-          >
-            <CheckCircleFilled className={styles.smallIcon} />
-            <span>
-              已完成调度，运输单号为：<a>{DialogObj.transportOrderNo}</a>
-            </span>
-          </div>
-          <div
-            className={styles.lineInfo}
-            style={{ display: DialogObj.smsFlag == 'Y' ? 'block' : 'none' }}
-          >
-            <CheckCircleFilled className={styles.smallIcon} />
-            <span>
-              已成功发送短信通知驾驶员：<a>{DialogObj.drivers}</a>
-            </span>
-          </div>
-        </div>
+        <p>
+          运输单：【
+          <span style={{ color: 'rgb(44, 101, 247)', textDecoration: 'underline' }}>
+            {transportOrderNo}
+          </span>
+          】
+        </p>
+        <p>
+          驾驶员：【{orderDetail?.transportOrderVehicle?.map((val) => val.driverName).toString()}
+          】运输任务已完成，数据上报完成，详情可查看【
+          <span style={{ color: 'rgb(44, 101, 247)', textDecoration: 'underline' }}>
+            运输单详情
+          </span>
+          】，确认后不可修改，请知悉！！
+        </p>
       </Modal>
-      {/* 修改订单/取消订单弹窗 */}
+      {/* 确认信息/取消订单后弹窗 */}
       <Modal
         className={styles.modalStyle}
         visible={editSuccessVisible}
@@ -454,65 +267,12 @@ export default function transportOrderDetail(props: object) {
           >
             关闭
           </Button>,
-          <Button
-            key="send"
-            size="large"
-            loading={messageLoading}
-            style={{
-              backgroundColor: 'rgb(58,185,119)',
-              color: '#fff',
-              marginLeft: 42,
-              minWidth: 100,
-              display: DialogObj.smsFlag == 'Y' ? 'block' : 'none',
-            }}
-            onClick={sendMsg}
-          >
-            发送并关闭
-          </Button>,
-          <Button
-            key="link"
-            type="primary"
-            size="large"
-            style={{
-              minWidth: 100,
-              marginLeft: 42,
-              display: DialogObj.transportOrderNo ? 'block' : 'none',
-            }}
-            onClick={toTransportOrder}
-          >
-            查看运输单
-          </Button>,
         ]}
       >
         <div className={styles.tipImg}>
           <CheckCircleFilled style={{ fontSize: 60, color: 'rgb(58, 184, 76)' }} />
-          <div className={styles.text}>{DialogObj.msg}</div>
+          <div className={styles.text}>操作成功</div>
         </div>
-        {
-          <div
-            className={styles.mainContent}
-            style={{ display: DialogObj.transportOrderNo || DialogObj.drivers ? 'block' : 'none' }}
-          >
-            <div
-              className={styles.lineInfo}
-              style={{ display: DialogObj.transportOrderNo ? 'block' : 'none' }}
-            >
-              <CheckCircleFilled className={styles.smallIcon} />
-              <span>
-                同步修改运输单号：<a>{DialogObj.transportOrderNo}</a>
-              </span>
-            </div>
-            <div
-              className={styles.lineInfo}
-              style={{ display: DialogObj.smsFlag == 'Y' ? 'block' : 'none' }}
-            >
-              <CheckCircleFilled className={styles.smallIcon} />
-              <span>
-                是否发送短信通知驾驶员：<a>{DialogObj.drivers}</a>
-              </span>
-            </div>
-          </div>
-        }
       </Modal>
     </div>
   );
