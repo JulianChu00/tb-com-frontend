@@ -74,8 +74,7 @@ export default function transportOrderDetail(props: object) {
   };
 
   useEffect(() => {
-    // getOrderDetail();
-    setOrderDetail({});
+    getOrderDetail();
   }, []);
   // 取消运输单
   const cancelOrder = async () => {
