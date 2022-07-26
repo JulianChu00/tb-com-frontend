@@ -184,7 +184,7 @@ const queryMenus = (params: any) => {
               name="status"
               rules={[{ required: true }]}
             >
-              <Radio.Group defaultValue={'0'}>
+              <Radio.Group>
                 <Radio value='0'>正常</Radio>
                 <Radio value='1'>停用</Radio>
               </Radio.Group>
