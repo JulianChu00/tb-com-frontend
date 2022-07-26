@@ -15,10 +15,10 @@ import { randomString,exportData} from '@/utils/utils';
 
 //承运商列表
 const new_data=
-//{
-  // groupTotal:{1:26,2:2,3:0,4:2,5:9,6:0,all:39},
-  // total:39,
-  // rows:
+{
+  groupTotal:{1:26,2:2,3:0,4:2,5:9,6:0,all:39},
+  total:39,
+  rows:
   [{
   transportPermitFileId: "4beaa8ed6d03411abcffce765b29e208",//运输单编号
   ywType: "食品冷链订单",//业务类型
@@ -45,7 +45,7 @@ const new_data=
   address: "安徽省马鞍山市和县乌江工业园通江大道18号",//装货地址
   id:'2'
 }]
-//}
+}
 
 const { confirm } = Modal;
 const { Option } = Select;
@@ -57,7 +57,7 @@ export default function Index() {
   const [activeStatus, setActiveStatus] = useState<React.Key | undefined>('0');
   // data是承运商列表
   const [data, setData] = useState<any[]>([]);
-  const [total, setTotal] = useState({});
+  const [total, setTotal] = useState(new_data.groupTotal);
   //carrierValue是承运商
   const [carrierValue, setCarrierValue] = useState<string>();
   const [useLoading, setLoading] = useState(false);
@@ -68,7 +68,7 @@ export default function Index() {
   };
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   let timeout: ReturnType<typeof setTimeout> | null;
-  let currentValue: string;
+  let currentValue: string; 
 
   const getTransportList = (
     value: string,
@@ -104,6 +104,13 @@ export default function Index() {
       setData([]);
     }
   };
+  const toOrderDetail = ({transportPermitFileId}) => {
+    history.push({
+      pathname: '/logistics/coldtransport',
+      query: { transportPermitFileId, from: 'coldOrderList' },
+    });
+  };
+  
   // 更新运输单状态
   const updateStatus = async (
     val: any,
@@ -131,14 +138,6 @@ export default function Index() {
     setCarrierValue(newValue);
   };
   const options = data.map((d) => <Option key={d.id}>{d.carrierName}</Option>);
-  
-  
-  const toOrderDetail=({transportPermitFileId})=>{
-    history.push({
-      pathname: '/logistics/coldtransport',
-      query: { transportPermitFileId, from: 'coldOrderList' },
-  });
-}
 
 const downLoadData = () => {
   setExportLoading(true);
@@ -164,26 +163,28 @@ const downLoadData = () => {
         }}
         // request={async (params = {}) => {
         //   setLoading(true);
-        //   console.log(params);
-        //   console.log(carrierValue);
-        //   if (params.createTime) {
-        //     params.startTime = params.createTime[0];
-        //     params.endTime = params.createTime[1];
-        //   }
-        //   if (params.orderType == '0') delete params.orderType;
+        // if (params.createTime) {
+        //   params.startTime = params.createTime[0];
+        //   params.endTime = params.createTime[1];
+        // }
+        // if (params.orderType == '0') delete params.orderType;
 
-        //   params.pageNum = params.current ? params.current : 0;
-        //   if (activeStatus != '0') params.status = activeStatus;
-        //   if (carrierValue) params.carrierId = carrierValue;
-        //   delete params.current;
-        //   delete params.createTime;
-        //   setQueryParams(params);
-        //   const result = await getColdTransportOrderList(params);
-        //   setTotal(result.groupTotal);
-        //   return result;
+        // params.pageNum = params.current ? params.current : 0;
+        // if (activeStatus != '0') params.status = activeStatus;
+        // if (carrierValue) params.carrierId = carrierValue;
+        // delete params.current;
+        // delete params.createTime;
+        // params.transportPermitFileId && (params.transportPermitFileId = params.transportOrderNo.trim());
+        // params.dispatcher && (params.dispatcher = params.dispatcher.trim());
+        // params.telephone && (params.telephone = params.telephone.trim());
+        // params.carNo && (params.carNo = params.carNo.trim());
+        // setQueryParams(params);
+        // const result = await getColdTransportOrderList(params);
+        // setTotal(result.groupTotal);
+        // return result;
         // }}
 
-        dataSource={new_data}
+        dataSource={new_data.rows}
 
         search={{ defaultCollapsed: false }}
         pagination={{pageSize: 10,}}
@@ -282,7 +283,7 @@ const downLoadData = () => {
                     </Select>
                   </div>
                   <Space size={10} className={styles.status}>
-                    <div className={styles.statusBox}>
+                    <div className={styles.statusBox} style={{ display: 'none' }}>
                       <div
                         className={styles.statusCircle}
                         style={{ backgroundColor: 'rgb(191, 191, 191)' }}
@@ -305,7 +306,13 @@ const downLoadData = () => {
                     </div>
                   </Space>
                 </div>
-                <Button key={row.id} type="primary" onClick={() => {toOrderDetail(row)}}>
+                <Button
+                  key={row.id}
+                  type="primary"
+                  onClick={() => {
+                    toOrderDetail(row);
+                  }}
+                >
                   查看运输单
                 </Button>
               </div>,
