@@ -8,7 +8,7 @@
  */
 import React, { useState, useEffect } from 'react';
 import { ArrowLeftOutlined, CheckCircleFilled } from '@ant-design/icons';
-import { Space, Button, Modal, message } from 'antd';
+import { Space, Button, Modal, message, Checkbox } from 'antd';
 
 import BasicMag from './components/BasicMag';
 import MileageCost from './components/MileageCost';
@@ -47,7 +47,7 @@ export default function DispatchPage(props: object) {
     drivers: '',
     smsFlag: '',
   }); // 弹窗内容
-
+  const plainOptions = ['装货送货点信息', '客户或联系方式', '货物信息', '路线节点信息'];
   const getOrderDetail = async () => {
     setLoading(true);
     const result = await getOrderDetailInfo({ orderNo });
@@ -259,6 +259,7 @@ export default function DispatchPage(props: object) {
   // 发送短信
   const sendMsg = () => {
     setMessageLoading(true);
+    setEditSuccessVisible(false);
     smsSend(messageParams)
       .then((res) => {
         setMessageLoading(false);
@@ -378,6 +379,13 @@ export default function DispatchPage(props: object) {
       pathname: '/logistics/transportOrderDetail',
       query: { transportOrderNo, from: 'transportOrder' },
     });
+  };
+  const checkChange = (checkedValues: any) => {
+    const messageParamsCopy = [...messageParams];
+    messageParamsCopy.forEach((val) => {
+      val.changeInfo = checkedValues.join('-');
+    });
+    setMessageParams(messageParamsCopy);
   };
   return (
     <div className={styles.dispatchWarp}>
@@ -633,6 +641,15 @@ export default function DispatchPage(props: object) {
               <span>
                 是否发送短信通知驾驶员：<a>{DialogObj.drivers}</a>
               </span>
+              <p>
+                <CheckCircleFilled className={styles.smallIcon} />
+                务必选择变更类型
+              </p>
+              <Checkbox.Group
+                options={plainOptions}
+                defaultValue={['装货送货点信息']}
+                onChange={checkChange}
+              />
             </div>
           </div>
         }
