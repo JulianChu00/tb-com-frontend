@@ -255,8 +255,7 @@ export default function Index() {
                     className={styles.status}
                     style={{
                       display:
-                        row.operationStatus === null ||
-                        row.operationStatus === undefined ||
+                        (row.operationStatus === null || row.operationStatus === undefined) &&
                         !['4', '5'].includes(row.status)
                           ? 'none'
                           : 'flex',
