@@ -111,6 +111,7 @@ const EditableCell: React.FC<EditableCellProps> = ({
       <>
         <div
           className={`editable-cell-value-wrap ${
+            !editable ||
             (dataIndex != 'telephone' && children[1] && children[1].toString().trim()) ||
             (dataIndex == 'telephone' && children[1] && phoneReg.test(children[1])) ||
             dataIndex == 'remark'
@@ -127,6 +128,7 @@ const EditableCell: React.FC<EditableCellProps> = ({
             fontSize: 10,
             color: '#ff4d4f',
             display:
+              !editable ||
               (dataIndex !== 'telephone' && children[1] && children[1].toString().trim()) ||
               (dataIndex == 'telephone' && children[1] && phoneReg.test(children[1])) ||
               dataIndex == 'remark'

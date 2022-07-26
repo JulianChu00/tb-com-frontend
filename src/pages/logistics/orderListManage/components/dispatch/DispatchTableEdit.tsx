@@ -150,8 +150,6 @@ export default function DispatchTableDetail(props: any) {
       },
     },
   ];
-  console.log(Object.keys(orderStatusObj).length > 0);
-
   return (
     <Table
       style={{ marginTop: 24 }}

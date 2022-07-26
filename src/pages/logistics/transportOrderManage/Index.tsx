@@ -8,15 +8,17 @@
 
 import React, { useState, useRef } from 'react';
 import { ActionType, ProList } from '@ant-design/pro-components';
-import { Button, Space, Modal, Select, message } from 'antd';
+import { Button, Space, Modal, Select, message, Radio } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import styles from './transportOrderStyle.less';
 import { IMAGE_PATH, orderTypeList, transportStatusColor } from '@/utils/common';
 import { getTransportOrderList, getCarrierList, updateTransportStatus } from '@/services/Logistics';
 import { DefaultOptionType } from 'antd/lib/select';
 import { history } from 'umi';
+import { exportData } from '@/utils/utils';
 const { confirm } = Modal;
 const { Option } = Select;
+const RadioGroup = Radio.Group;
 export default function Index() {
   const ref = useRef<ActionType>();
 
@@ -28,6 +30,10 @@ export default function Index() {
   const [carrierValue, setCarrierValue] = useState<string>();
   const [useLoading, setLoading] = useState(false);
   const [total, setTotal] = useState({});
+  const [exportVisible, setExportVisible] = useState(false);
+  const [orderType, setOrderType] = useState('pigs');
+  const [exportLoading, setExportLoading] = useState(false); //导出loading
+  const [queryParams, setQueryParams] = useState({}); //查询参数
 
   const rowSelection = {
     onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
@@ -108,6 +114,19 @@ export default function Index() {
       message.error(res.msg);
     }
   };
+  const downLoadData = () => {
+    setExportLoading(true);
+    queryParams.pageSize = 99999999;
+    exportData(
+      '/logistics/order/exportList',
+      { ...queryParams, exportOrderType: orderType },
+      setExportLoading,
+      '运输单数据.xlsx',
+    );
+  };
+  const chooseOrderType = (e: any) => {
+    setOrderType(e.target.value);
+  };
   const handleChange = (newValue: string) => {
     setCarrierValue(newValue);
   };
@@ -138,6 +157,7 @@ export default function Index() {
           if (carrierValue) params.carrierId = carrierValue;
           delete params.current;
           delete params.createTime;
+          setQueryParams(params);
           const result = await getTransportOrderList(params);
           setTotal(result.groupTotal);
           return result;
@@ -391,12 +411,56 @@ export default function Index() {
             },
           },
           actions: [
-            <Button type="primary" key="primary">
+            <Button
+              type="primary"
+              key="primary"
+              onClick={() => {
+                setExportVisible(true);
+              }}
+            >
               导出
             </Button>,
           ],
         }}
       />
+      {/* 导出弹窗 */}
+      <Modal
+        title="文件导出"
+        closable={true}
+        className={styles.btn}
+        destroyOnClose={true}
+        centered={true}
+        visible={exportVisible}
+        cancelButtonProps={{
+          size: 'large',
+          style: {
+            backgroundColor: 'rgb(153,153,153)',
+            color: '#fff',
+            minWidth: 100,
+          },
+        }}
+        okButtonProps={{
+          size: 'large',
+          type: 'primary',
+          style: { marginLeft: 42, minWidth: 100 },
+        }}
+        onOk={downLoadData}
+        onCancel={() => {
+          setExportVisible(false);
+        }}
+      >
+        <div>
+          <span>请选择业务类型：</span>
+          <RadioGroup onChange={chooseOrderType} value={orderType}>
+            <Radio key="a" value="pigs">
+              猪只运输
+            </Radio>
+            <Radio key="b" value="feed">
+              饲料运输
+            </Radio>
+          </RadioGroup>
+        </div>
+      </Modal>
     </>
   );
 }
