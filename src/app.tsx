@@ -47,7 +47,7 @@ export async function getInitialState(): Promise<{
   // 如果是登录页面，不执行
   if (history.location.pathname !== loginPath) {
     const currentUser = await fetchUserInfo();
-    const menuData = await queryCurrentUserMenus();
+    const menuData = await queryCurrentUserMenus() || [];
     return {
       fetchUserInfo,
       menuData,
@@ -65,6 +65,7 @@ export async function getInitialState(): Promise<{
 
 // ProLayout 支持的api https://procomponents.ant.design/components/layout
 export const layout: RunTimeLayoutConfig = ({initialState}) => {
+  console.log(initialState,'initialState')
   return {
     rightContentRender: (props) => (
       <>

@@ -3,11 +3,11 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-23 13:56:48
- * @LastEditTime: 2022-07-25 16:14:32
+ * @LastEditTime: 2022-07-25 19:46:18
  */
 
 import React, { useEffect, useState } from 'react';
-import { Table, Space, Popover, Button, Form, InputNumber, DatePicker, Input, Popconfirm } from 'antd'
+import { Table, Space, Popover, Button, Divider,Form, InputNumber, DatePicker, Input, Popconfirm } from 'antd'
 import { getMomentDate, getFormatDate } from '@/utils/utils'
 import { PlusOutlined, MinusOutlined } from '@ant-design/icons';
 import styles from '../dispatch.less'
@@ -469,38 +469,42 @@ export default function Index() {
         }
     };
     return (
-        <Form form={form} component={false}>
-            {
-                dataSource.length &&
-                <Table
-                className={styles.tableWarp}
-                    components={{
-                        body: {
-                            cell: EditableCell,
-                        },
-                    }}
-                    // onRow={record => {
-                    //     return {
-                    //         onMouseEnter: event => {
-                    //             edit(record)
-                    //         }, // 鼠标移入行
-                    //         onMouseLeave: event => {
-                    //             save(record.index)
-                    //         },
-                    //     };
-                    // }}
-                    columns={mergedColumns}
-                    rowKey='index'
-                    defaultExpandAllRows
-                    dataSource={dataSource}
-                    expandable={{
-                        expandedRowRender
-                    }}
-                    scroll={{ x: 1200 }}
-                    pagination={false} />
-            }
+      <>
+      <Divider dashed>客户-货物信息</Divider>
 
-        </Form>
+<Form form={form} component={false}>
+    {
+        dataSource.length &&
+        <Table
+        className={styles.tableWarp}
+            components={{
+                body: {
+                    cell: EditableCell,
+                },
+            }}
+            // onRow={record => {
+            //     return {
+            //         onMouseEnter: event => {
+            //             edit(record)
+            //         }, // 鼠标移入行
+            //         onMouseLeave: event => {
+            //             save(record.index)
+            //         },
+            //     };
+            // }}
+            columns={mergedColumns}
+            rowKey='index'
+            defaultExpandAllRows
+            dataSource={dataSource}
+            expandable={{
+                expandedRowRender
+            }}
+            scroll={{ x: 1200 }}
+            pagination={false} />
+    }
+
+</Form>
+      </>
     );
 }
 
