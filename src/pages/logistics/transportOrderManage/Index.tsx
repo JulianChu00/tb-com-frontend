@@ -255,7 +255,12 @@ export default function Index() {
                   <Space size={10} className={styles.status}>
                     <div
                       className={styles.statusBox}
-                      style={{ display: row.operationStatus === null ? 'none' : 'flex' }}
+                      style={{
+                        display:
+                          row.operationStatus === null || row.operationStatus === undefined
+                            ? 'none'
+                            : 'flex',
+                      }}
                     >
                       <div
                         className={styles.statusCircle}
@@ -266,7 +271,7 @@ export default function Index() {
                       >
                         &nbsp;
                       </div>
-                      <span>{infoType[row.operationStatus || 0]}</span>
+                      <span>{infoType[row.operationStatus]}</span>
                     </div>
                     <div
                       className={styles.statusBox}
