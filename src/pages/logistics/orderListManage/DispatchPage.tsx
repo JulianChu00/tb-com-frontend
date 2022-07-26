@@ -284,16 +284,22 @@ export default function DispatchPage(props: object) {
         !(
           orderInfo.loadingTime &&
           orderInfo.loadingPlace &&
+          orderInfo.loadingPointContact &&
+          orderInfo.loadingPointTelephone &&
           orderInfo.unloadingPlace &&
           orderInfo.unloadingPointContact &&
           orderInfo.unloadingPointTelephone &&
           orderInfo.freightAttribution &&
-          orderInfo.urgentStatus
+          orderInfo.urgentStatus &&
+          orderInfo.orderType
         )
       ) {
         reject(false);
       }
-      if (!phoneReg.test(orderInfo.unloadingPointTelephone)) {
+      if (
+        !phoneReg.test(orderInfo.loadingPointTelephone) ||
+        !phoneReg.test(orderInfo.unloadingPointTelephone)
+      ) {
         reject(false);
       }
       orderVehicle.forEach((ele) => {
