@@ -97,7 +97,6 @@ export default function Index() {
     options: DefaultOptionType | DefaultOptionType[],
     row: Record<string, any>,
   ) => {
-    console.log(val, options);
     try {
       const res = await updateTransportStatus({
         transportOrderNo: row.transportOrderNo,
@@ -144,8 +143,6 @@ export default function Index() {
         }}
         request={async (params) => {
           setLoading(true);
-          console.log(params);
-          console.log(carrierValue);
           if (params.createTime) {
             params.startTime = params.createTime[0];
             params.endTime = params.createTime[1];
@@ -157,6 +154,10 @@ export default function Index() {
           if (carrierValue) params.carrierId = carrierValue;
           delete params.current;
           delete params.createTime;
+          params.transportOrderNo && (params.transportOrderNo = params.transportOrderNo.trim());
+          params.dispatcher && (params.dispatcher = params.dispatcher.trim());
+          params.telephone && (params.telephone = params.telephone.trim());
+          params.carNo && (params.carNo = params.carNo.trim());
           setQueryParams(params);
           const result = await getTransportOrderList(params);
           setTotal(result.groupTotal);
