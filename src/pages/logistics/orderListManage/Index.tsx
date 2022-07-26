@@ -124,7 +124,6 @@ export default function OrderListManage() {
           <OrganizationTreeSelect
             showSearch={true}
             onChange={(val: []) => {
-              console.log(val, '选择的组织');
               setDeptNo(val[0].id);
             }}
           />
@@ -233,8 +232,6 @@ export default function OrderListManage() {
 
   // 刷新列表
   const refreshData = () => {
-    console.log('refrefrefref', ref);
-
     ref?.current?.reload(); // 刷新表格数据
   };
   const onChange = (file: any) => {
@@ -242,8 +239,6 @@ export default function OrderListManage() {
   };
   const onConfirmUpload = () => {
     setUploadModalVisible(false);
-    console.log();
-
     refreshData();
   };
   const downLoadData = () => {

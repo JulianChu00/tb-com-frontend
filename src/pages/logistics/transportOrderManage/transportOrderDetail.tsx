@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /*
- * @fileTile: 调度/运输单详情
+ * @fileTile: 运输单详情
  * @Description:
- * @Autor: zsf
+ * @Autor: gcy
  * @Date: 2022-07-14 09:46:51
  * @LastEditTime: 2022-07-14 15:11:19
  */
@@ -19,12 +19,9 @@ import styles from '../orderListManage/dispatchStyle.less';
 import {
   cancelTransportOrder,
   confirmTransportOrder,
-  getOrderDetailInfo,
   getTransportOrderDetailInfo,
 } from '@/services/Logistics';
 import { Loading } from '@/components/Loading';
-import { editOrder, orderSchedule, editExceptionData, smsSend } from '@/services/Logistics';
-import { logisticsOrderStatusList } from '@/utils/common';
 
 interface OrderStatusObjProps {
   orderStatus: any;
@@ -37,16 +34,7 @@ export default function transportOrderDetail(props: object) {
   const [loading, setLoading] = useState(false);
   const [orderStatusObj, setOrderStatusObj] = useState<OrderStatusObjProps>({});
   const [confirmVisible, setConfirmVisible] = useState(false);
-  const [dispatchSuccessVisible, setDispatchSuccessVisible] = useState(false); // 调度成功弹窗
-  const [editSuccessVisible, setEditSuccessVisible] = useState(false); // 订单修改/取消订单弹窗
-  const [messageLoading, setMessageLoading] = useState(false); // 发送短信loading
-  const [messageParams, setMessageParams] = useState([]); // 发送短信入参
-  const [DialogObj, setDialogObj] = useState({
-    msg: '',
-    transportOrderNo: '',
-    drivers: '',
-    smsFlag: '',
-  }); // 弹窗内容
+  const [editSuccessVisible, setEditSuccessVisible] = useState(false); // 确认信息/取消订单后弹窗
 
   const getOrderDetail = async () => {
     setLoading(true);
