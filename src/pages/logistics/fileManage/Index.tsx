@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2022-07-26 09:00:15
+ * @LastEditTime: 2022-07-26 09:45:55
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -142,16 +142,16 @@ export default function FileManage(props: any) {
       },
     },
     {
-      title: '订单数',
+      title: '查看异常',
       search: false,
       ellipsis: true,
       width: 100,
       dataIndex: 'orderTotalNumber',
       renderText: (text: string, record: any) => {
         const { fileStatus } = record;
-        if (fileStatus === 1) {
-          return <span>{record.orderTotalNumber}</span>;
-        }
+        // if (fileStatus === 1) {
+        //   return <span>{record.orderTotalNumber}</span>;
+        // }
         return (
           <span
             style={{ textDecorationLine: 'underline', cursor: 'pointer' }}
@@ -222,7 +222,7 @@ export default function FileManage(props: any) {
       const params = {
         fileName: fileName,
 
-        url: filePath,
+        url: encodeURIComponent(filePath),
       };
       exportData(
         '/download/excel',
