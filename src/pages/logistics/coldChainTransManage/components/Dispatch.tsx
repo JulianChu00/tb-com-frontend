@@ -55,7 +55,7 @@ const CarrierMsg: React.FC<DispatchProps> = (props: any) => {
     ];
     return (
       <>
-      <Divider dashed>调度信息</Divider>
+        <Divider dashed>调度信息</Divider>
         <Table
             dataSource={dataSource}
             columns={columns}
