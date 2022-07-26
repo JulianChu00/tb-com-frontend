@@ -11,8 +11,6 @@ import { Table, Checkbox } from 'antd';
 import { MinusSquareOutlined } from '@ant-design/icons';
 export default function DispatchTableDetail(props: any) {
   const { detailInfo, updateData, editable, orderStatusObj } = props;
-  console.log(orderStatusObj, detailInfo);
-
   const orderNode = detailInfo.orderNode || [];
   if (Object.keys(orderStatusObj || {}).length > 0) {
     orderNode.forEach((ele: any) => {
@@ -68,13 +66,11 @@ export default function DispatchTableDetail(props: any) {
       key: 'timeRequired',
       align: 'center',
       render: (text: any, record: any) => {
-        console.log(orderStatusObj);
         return (
           <Checkbox
             disabled={!editable}
             defaultChecked={text}
             onChange={(e) => {
-              console.log(e.target.checked);
               checkboxOnChange(e.target.checked, record.id, 'timeRequired');
             }}
           />
