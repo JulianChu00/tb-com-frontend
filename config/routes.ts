@@ -94,6 +94,12 @@ export default [
         hideInMenu: true,
         component: './logistics/coldChainOrderManage/ColdTransportPage',
       },
+      {
+        path: '/logistics/coldTransportDetails',
+        name: '冷链运输单详情',
+        hideInMenu: true,
+        component: './logistics/coldChainOrderManage/ColdTransportDetails',
+      },
     ],
   },
   {
