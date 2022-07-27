@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-expressions */
 /*
  * @fileTile: 异常数据表格
  * @Description:
@@ -189,13 +190,17 @@ interface GoodsTableProps {
 }
 const GoodsTable: React.FC<GoodsTableProps> = (props) => {
   const { detailInfo, updateData, editable, from } = props;
-  // const orderGoods = detailInfo.orderGoods || [];
-  // const [dataSource, setDataSource] = useState<DataType[]>(orderGoods);
-  const dataSource = detailInfo.orderGoods || [];
+  const orderGoods = detailInfo.orderGoods || [];
+
+  orderGoods &&
+    orderGoods.forEach((val) => {
+      val.goodsNumber && (val.goodsNumber = parseInt(val.goodsNumber));
+      val.goodsAvgWeight && (val.goodsAvgWeight = Number(val.goodsAvgWeight.toFixed(2)));
+    });
+  const dataSource = orderGoods;
 
   const handleDelete = (id: React.Key) => {
     const newData = dataSource.filter((item: { id: React.Key }) => item.id !== id);
-    // setDataSource(newData);
     updateData(newData, 'orderGoods');
   };
   const handleAdd = async () => {
@@ -235,9 +240,6 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       key: 'goodsNumber',
       editable: editable,
       align: 'center',
-      render: (text) => {
-        return <span>{text ? text.toFixed(0) : ''}</span>;
-      },
     },
     {
       title: '货物均重',
@@ -245,9 +247,6 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       key: 'goodsAvgWeight',
       editable: editable,
       align: 'center',
-      render: (text) => {
-        return <span>{text ? text.toFixed(2) : ''}</span>;
-      },
     },
   ];
 
