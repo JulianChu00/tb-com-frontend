@@ -7,7 +7,7 @@
  * @LastEditTime: 2022-07-14 15:11:19
  */
 import React, { useState, useEffect } from 'react';
-import { ArrowLeftOutlined, CheckCircleFilled } from '@ant-design/icons';
+import { CheckCircleFilled, LeftOutlined } from '@ant-design/icons';
 import { Space, Button, Modal, message } from 'antd';
 
 import BasicMag from '../orderListManage/components/BasicMag';
@@ -19,13 +19,9 @@ import styles from '../orderListManage/dispatchStyle.less';
 import {
   cancelTransportOrder,
   confirmTransportOrder,
-  getOrderDetailInfo,
   getTransportOrderDetailInfo,
 } from '@/services/Logistics';
 import { Loading } from '@/components/Loading';
-import { editOrder, orderSchedule, editExceptionData, smsSend } from '@/services/Logistics';
-import { logisticsOrderStatusList } from '@/utils/common';
-
 interface OrderStatusObjProps {
   orderStatus: any;
   statusDesc: string;
@@ -128,18 +124,13 @@ export default function transportOrderDetail(props: object) {
   return (
     <div className={styles.dispatchWarp}>
       <Loading show={loading} tip="加载中" />
-      <Button
-        type="primary"
-        icon={<ArrowLeftOutlined />}
-        className={styles.marginrgt}
-        onClick={() => {
-          history.go(-1);
-        }}
-      >
-        返回
-      </Button>
       <Space align="baseline" className={styles.pageHeader}>
-        <div>
+        <div
+          onClick={() => {
+            history.go(-1);
+          }}
+        >
+          <LeftOutlined />
           运输单详情：{transportOrderNo}（
           <span style={{ color: '#1890ff' }}>{orderStatusObj.statusDesc}</span>）
         </div>
@@ -155,10 +146,9 @@ export default function transportOrderDetail(props: object) {
       {/* 其他信息 */}
       <OtherMsg {...orderDetailProps} />
       {/* 按钮组 */}
-      <div className={styles.btnGroup}>
+      <Space size={20} align="center" className={styles.btnGroup}>
         <Button
           type="primary"
-          className={styles.marginrgt}
           style={{
             display: ['3', '4'].includes(orderStatusObj.orderStatus) ? 'block' : 'none',
           }}
@@ -177,7 +167,15 @@ export default function transportOrderDetail(props: object) {
         >
           取消运输单
         </Button>
-      </div>
+        <Button
+          type="primary"
+          onClick={() => {
+            history.go(-1);
+          }}
+        >
+          返回
+        </Button>
+      </Space>
       {/* 确认信息弹窗 */}
       <Modal
         title="确认运输单数据"
