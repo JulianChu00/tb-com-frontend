@@ -25,6 +25,7 @@ import { Loading } from '@/components/Loading';
 interface OrderStatusObjProps {
   orderStatus: any;
   statusDesc: string;
+  operationStatus: string;
 }
 
 export default function transportOrderDetail(props: object) {
@@ -50,6 +51,7 @@ export default function transportOrderDetail(props: object) {
       setOrderStatusObj({
         orderStatus: result.data.transportOrderInfo?.status,
         statusDesc: result.data.transportOrderInfo?.statusDesc,
+        operationStatus: result.data.transportOrderInfo?.operationStatus,
       });
     } catch (error) {
       setLoading(false);
@@ -150,7 +152,11 @@ export default function transportOrderDetail(props: object) {
         <Button
           type="primary"
           style={{
-            display: ['3', '4'].includes(orderStatusObj.orderStatus) ? 'block' : 'none',
+            display:
+              ['3', '4'].includes(orderStatusObj.orderStatus) &&
+              orderStatusObj.operationStatus != '2'
+                ? 'block'
+                : 'none',
           }}
           onClick={() => {
             setConfirmVisible(true);
