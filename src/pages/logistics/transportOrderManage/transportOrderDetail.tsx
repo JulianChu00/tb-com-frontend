@@ -37,22 +37,13 @@ export default function transportOrderDetail(props: object) {
   const [loading, setLoading] = useState(false);
   const [orderStatusObj, setOrderStatusObj] = useState<OrderStatusObjProps>({});
   const [confirmVisible, setConfirmVisible] = useState(false);
-  const [dispatchSuccessVisible, setDispatchSuccessVisible] = useState(false); // 调度成功弹窗
   const [editSuccessVisible, setEditSuccessVisible] = useState(false); // 订单修改/取消订单弹窗
-  const [messageLoading, setMessageLoading] = useState(false); // 发送短信loading
-  const [messageParams, setMessageParams] = useState([]); // 发送短信入参
-  const [DialogObj, setDialogObj] = useState({
-    msg: '',
-    transportOrderNo: '',
-    drivers: '',
-    smsFlag: '',
-  }); // 弹窗内容
 
   const getOrderDetail = async () => {
     setLoading(true);
     try {
       const result = await getTransportOrderDetailInfo({
-        transportOrderNo: transportOrderNo || 'TBTZ20220719001004YSD0026',
+        transportOrderNo: transportOrderNo,
       });
       setLoading(false);
       if (result.code !== 200) {
@@ -82,8 +73,6 @@ export default function transportOrderDetail(props: object) {
   const cancelOrder = async () => {
     try {
       setLoading(true);
-      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-      // carrierForm && (await carrierForm.validateFields());
       const result: any = await cancelTransportOrder({ transportOrderNo });
       setLoading(false);
       if (result.code !== 200) {
