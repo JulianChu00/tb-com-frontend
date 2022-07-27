@@ -24,17 +24,70 @@
       bottom: -24px;
       z-index: 10;
     }
-    :global(tr){
+
+    :global(.ant-table-tbody>tr) {
       height: 80px;
     }
-    .requireMsg{
+
+    :global(.ant-table-thead > tr > th) {
+      color: #000;
+      font-weight: bold;
+    }
+
+    .requireMsg {
       color: red;
       position: absolute;
     }
   }
-  .btnWarp{
+
+  .btnWarp {
     display: flex;
     justify-content: center;
     margin-top: 8px;
+  }
+}
+
+.modalStyle {
+  :global(.ant-modal-content) {
+    min-width: 750px;
+    border-radius: 10px;
+  }
+
+  :global(.ant-modal-footer) {
+    display: flex;
+    justify-content: center;
+    text-align: center;
+  }
+
+  //   :global(.ant-btn) {
+  //     text-align: center;
+  //   }
+}
+
+.tipImg {
+  margin-bottom: 40px;
+  text-align: center;
+
+  .text {
+    margin-top: 10px;
+    font-weight: bold;
+    font-size: 20px;
+  }
+}
+
+.mainContent {
+  min-height: 150px;
+  padding: 16px;
+  background-color: rgb(247, 247, 247);
+
+  .lineInfo {
+    margin-bottom: 14px;
+    font-size: 15px;
+  }
+
+  .smallIcon {
+    margin-right: 6px;
+    color: rgb(58, 184, 76);
+    font-size: 16px;
   }
 }
