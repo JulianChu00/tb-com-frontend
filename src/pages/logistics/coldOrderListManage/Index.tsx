@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-23 10:39:38
- * @LastEditTime: 2022-07-23 13:43:34
+ * @LastEditTime: 2022-07-27 16:49:23
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -174,7 +174,7 @@ export default function ColdOrderListManage() {
       width: 200,
       align: 'center',
       dataIndex: 'actionMan',
-      key: randomString(),
+      key: 'actionMan',
       fixed: 'right',
       search: false,
       render: (text: string, record: any) => {
@@ -266,7 +266,7 @@ export default function ColdOrderListManage() {
         search={{ defaultCollapsed: false }}
         toolBarRender={() => [
           <Button
-            key={randomString()}
+            key='import'
             type="primary"
             onClick={() => {
               setUploadModalVisible(true);
@@ -275,7 +275,7 @@ export default function ColdOrderListManage() {
             导入
           </Button>,
           <Button
-            key={randomString()}
+            key='export'
             type="primary"
             onClick={() => {
               downLoadData();
@@ -283,7 +283,7 @@ export default function ColdOrderListManage() {
           >
             导出
           </Button>,
-          <Button key={randomString()} onClick={downloadFile}>
+          <Button key='download' onClick={downloadFile}>
             下载模板文件
           </Button>,
         ]}

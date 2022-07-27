@@ -3,47 +3,48 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-25 19:36:27
- * @LastEditTime: 2022-07-25 19:39:17
+ * @LastEditTime: 2022-07-27 08:41:50
  */
 import React from 'react'
-import {Table,Divider} from 'antd'
-export default function CarTable() {
-    const dataSource = [
-        {
-          key: '1',
-          name: '胡彦斌',
-          age: 32,
-          address: '西湖区湖底公园1号',
-        },
-        {
-          key: '2',
-          name: '胡彦祖',
-          age: 42,
-          address: '西湖区湖底公园1号',
-        },
-      ];
-      
-      const columns = [
-        {
-          title: '姓名',
-          dataIndex: 'name',
-          key: 'name',
-        },
-        {
-          title: '年龄',
-          dataIndex: 'age',
-          key: 'age',
-        },
-        {
-          title: '住址',
-          dataIndex: 'address',
-          key: 'address',
-        },
-      ];
-      
-     return <>
-      <Divider dashed>调度信息</Divider>
+import { Table, Divider } from 'antd'
+export default function CarTable(props: any) {
+  const { schedulingInfoList } = props;
 
-     <Table dataSource={dataSource} columns={columns} pagination={false}/>
-     </>
+  const columns = [
+    {
+      title: '承运商',
+      dataIndex: 'carrier',
+      key: 'carrier',
+    },
+    {
+      title: '车牌号',
+      dataIndex: 'plateNumber',
+      key: 'plateNumber',
+    },
+    {
+      title: '驾驶员',
+      dataIndex: 'driverName',
+      key: 'driverName',
+    },
+    {
+      title: '联系方式',
+      dataIndex: 'mobilePhone',
+      key: 'mobilePhone',
+    },
+    {
+      title: '运输单',
+      dataIndex: 'transportOrderNo',
+      key: 'transportOrderNo',
+    },
+    {
+      title: '备注说明',
+      dataIndex: 'remarks',
+      key: 'remarks',
+    },
+  ];
+
+  return <>
+    <Divider dashed>调度信息</Divider>
+    <Table dataSource={schedulingInfoList} columns={columns} pagination={false} />
+  </>
 }
