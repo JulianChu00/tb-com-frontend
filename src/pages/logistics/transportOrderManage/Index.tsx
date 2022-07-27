@@ -7,7 +7,7 @@
  */
 
 import React, { useState, useRef } from 'react';
-import { ActionType, ProList } from '@ant-design/pro-components';
+import { ActionType, GridContent, ProList } from '@ant-design/pro-components';
 import { Button, Space, Modal, Select, message, Radio } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import styles from './transportOrderStyle.less';
@@ -129,10 +129,11 @@ export default function Index() {
   };
   const options = data.map((d) => <Option key={d.id}>{d.carrierName}</Option>);
   return (
-    <>
+    <GridContent>
       <ProList
         actionRef={ref}
         className={styles.listWarp}
+        loading={useLoading}
         tableAlertRender={false}
         rowKey="id"
         postData={(item) => {
@@ -481,6 +482,6 @@ export default function Index() {
           </RadioGroup>
         </div>
       </Modal>
-    </>
+    </GridContent>
   );
 }
