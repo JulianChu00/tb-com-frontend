@@ -7,13 +7,11 @@
  * @LastEditTime: 2022-07-14 15:11:19
  */
 import React, { useState, useEffect } from 'react';
-import { ArrowLeftOutlined, CheckCircleFilled } from '@ant-design/icons';
+import { CheckCircleFilled, LeftOutlined } from '@ant-design/icons';
 import { Space, Button, Modal, message, Checkbox } from 'antd';
 
 import BasicMag from './components/BasicMag';
-import MileageCost from './components/MileageCost';
 import GoodsTable from './components/GoodsTable';
-import OtherMsg from './components/OtherMsg';
 import DispatchIndex from './components/dispatch/Index';
 import styles from './dispatchStyle.less';
 import { getOrderDetailInfo } from '@/services/Logistics';
@@ -390,18 +388,13 @@ export default function DispatchPage(props: object) {
   return (
     <div className={styles.dispatchWarp}>
       <Loading show={loading} tip="加载中" />
-      <Button
-        type="primary"
-        icon={<ArrowLeftOutlined />}
-        className={styles.marginrgt}
-        onClick={() => {
-          history.go(-1);
-        }}
-      >
-        返回
-      </Button>
       <Space align="baseline" className={styles.pageHeader}>
-        <div>
+        <div
+          onClick={() => {
+            history.go(-1);
+          }}
+        >
+          <LeftOutlined />
           订单&调度详情：{orderNo}（
           <span style={{ color: '#1890ff' }}>
             {logisticsOrderStatusList[orderStatusObj.orderStatus]}
@@ -421,11 +414,10 @@ export default function DispatchPage(props: object) {
       {/* 货物信息 */}
       <GoodsTable {...orderDetailProps} />
       {/* 按钮组 */}
-      <div className={styles.btnGroup}>
+      <Space size={20} className={styles.btnGroup}>
         {['1', '4'].includes(orderStatusObj.orderStatus) ? (
           <Button
             type="primary"
-            className={styles.marginrgt}
             onClick={() => {
               preSubmit('schedule');
             }}
@@ -436,7 +428,6 @@ export default function DispatchPage(props: object) {
         {!orderStatusObj.orderStatus || orderStatusObj.orderStatus == 2 ? (
           <Button
             type="primary"
-            className={styles.marginrgt}
             onClick={() => {
               preSubmit('edit');
             }}
@@ -454,7 +445,15 @@ export default function DispatchPage(props: object) {
             取消订单
           </Button>
         ) : null}
-      </div>
+        <Button
+          type="primary"
+          onClick={() => {
+            history.go(-1);
+          }}
+        >
+          返回
+        </Button>
+      </Space>
       {/* 调度成功弹窗 */}
       <Modal
         visible={dispatchSuccessVisible}
