@@ -61,7 +61,7 @@ export const transportStatusColor = {
     5: 'rgb(191, 191, 191)'
 }
 // 下载模板文件
-export const DOWNLOAD_URL = 'http://10.35.2.32:8081/tb_filesystem/minio/download/file?fileId=51958f5c110a4aed8fcbd02bc7af8a22&bucketName=test1&acsesstoken=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1aWQiOiJ5enh0IiwidHlwIjoiSldUIiwiYWxnIjoiSFMyNTYifQ.gS-msOQDww6cIN64odZBrpNcpriFZvgpMcbHW94EGm8'
+export const DOWNLOAD_URL = 'http://220.178.229.68:9000/test1/2022/07/27/d2427704ec8c49b7b89965e7a29bcfdf.xls?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=admin%2F20220727%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20220727T010057Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=d38df4bb609cee3b3358dd98a098ceb4167f0d778839d4667804a097bde95b5e'
 
 // 冷链--订单类型
 export const coldOrderTypeList = {
