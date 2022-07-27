@@ -336,7 +336,8 @@ const CarrierMsg: React.FC = (props: any) => {
   });
   return (
     <>
-      {editable ? (
+      {editable &&
+      (!orderStatusObj.orderStatus || ['1', '4'].includes(orderStatusObj.orderStatus)) ? (
         <Button type="primary" style={{ margin: '8px 0 8px 0' }} onClick={handleAdd}>
           增加车辆
         </Button>
