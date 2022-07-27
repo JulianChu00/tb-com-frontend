@@ -31,6 +31,7 @@ export default function MileageCost(props: any) {
                 disabled={transportOrderInfo.status == '5'}
                 min={0}
                 maxLength={50}
+                precision={2}
                 width="100%"
                 value={journeyInfo.fillInMileage}
                 onChange={(e) => {
@@ -44,6 +45,7 @@ export default function MileageCost(props: any) {
                 maxLength={50}
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
+                precision={2}
                 value={journeyInfo.loadedVehicleMileage}
                 onChange={(e) => {
                   inputOnChange(e, journeyInfo, 'journeyInfo.loadedVehicleMileage');
@@ -54,6 +56,7 @@ export default function MileageCost(props: any) {
               <InputNumber
                 min={0}
                 maxLength={50}
+                precision={2}
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
                 value={journeyInfo.starPointMileage}
@@ -66,6 +69,7 @@ export default function MileageCost(props: any) {
               <InputNumber
                 min={0}
                 maxLength={50}
+                precision={2}
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
                 value={journeyInfo.loadingMileage}
@@ -78,6 +82,7 @@ export default function MileageCost(props: any) {
               <InputNumber
                 min={0}
                 maxLength={50}
+                precision={2}
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
                 value={journeyInfo.unloadingMileage}
@@ -104,6 +109,7 @@ export default function MileageCost(props: any) {
               <InputNumber
                 min={0}
                 maxLength={50}
+                precision={2}
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
                 value={freightInfo.roadToll}
@@ -116,6 +122,7 @@ export default function MileageCost(props: any) {
               <InputNumber
                 min={0}
                 maxLength={50}
+                precision={2}
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
                 value={freightInfo.washingConsumption}
@@ -128,6 +135,7 @@ export default function MileageCost(props: any) {
               <InputNumber
                 min={0}
                 maxLength={50}
+                precision={2}
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
                 value={freightInfo.boardAndLodging}
@@ -140,6 +148,7 @@ export default function MileageCost(props: any) {
               <InputNumber
                 min={0}
                 maxLength={50}
+                precision={2}
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
                 value={freightInfo.nucleicAcidTestingFee}
@@ -152,6 +161,7 @@ export default function MileageCost(props: any) {
               <InputNumber
                 min={0}
                 maxLength={50}
+                precision={2}
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
                 value={freightInfo.otherFee}

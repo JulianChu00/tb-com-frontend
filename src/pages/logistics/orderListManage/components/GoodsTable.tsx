@@ -110,6 +110,7 @@ const EditableCell: React.FC<EditableCellProps> = ({
             style={{}}
             placeholder="请输入"
             maxLength={50}
+            precision={dataIndex == 'goodsNumber' ? 0 : 2}
             min={1}
             onPressEnter={save}
             onBlur={save}
