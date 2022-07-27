@@ -236,7 +236,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       editable: editable,
       align: 'center',
       render: (text) => {
-        return <span>{text.toFixed(0)}</span>;
+        return <span>{text ? text.toFixed(0) : ''}</span>;
       },
     },
     {
@@ -246,7 +246,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       editable: editable,
       align: 'center',
       render: (text) => {
-        return <span>{text.toFixed(2)}</span>;
+        return <span>{text ? text.toFixed(2) : ''}</span>;
       },
     },
   ];
