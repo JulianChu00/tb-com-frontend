@@ -439,6 +439,7 @@ export default function Index() {
                 type="primary"
                 key="primary"
                 disabled={!queryParams.orderType}
+                loading={exportLoading}
                 onClick={downLoadData}
               >
                 导出
