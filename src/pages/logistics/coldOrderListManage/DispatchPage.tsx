@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-23 11:38:46
- * @LastEditTime: 2022-07-27 16:37:41
+ * @LastEditTime: 2022-07-28 08:40:30
  */
 import React, { useState } from 'react'
 import CustomerTable from './components/CustomerTable'
@@ -11,6 +11,7 @@ import CarTable from './components/CarTable'
 import BasicMsg from './components/BasicMsg'
 import { Button, Space, notification } from 'antd'
 import { getMomentDate } from '@/utils/utils'
+import {LeftOutlined } from '@ant-design/icons';
 
 import styles from './dispatch.less'
 import DispatchResultModal from './components/DispatchResultModal'
@@ -72,7 +73,9 @@ const orderInfo = {
     }],
   }]//订单详情
 }
-export default function DispatchPage() {
+export default function DispatchPage(props:any) {
+  const { orderNo } = props.location.query; // url传递的参数
+
   const [basicForm, setBasicForm] = useState(null)
   const [orderDetail, setOrderDetail] = useState(orderInfo) //订单详情数据
   const [dispatchVisible, setDispatchVisible] = useState(false) //订单详情数据
@@ -160,6 +163,20 @@ export default function DispatchPage() {
   return (
     <div className={styles.dispatchWarp}>
       {dispatchVisible ? <DispatchResultModal {...dispatchProps} /> : ''}
+      <Space align="baseline" className={styles.pageHeader}>
+        <div
+          onClick={() => {
+            history.go(-1);
+          }}
+        >
+          <LeftOutlined />
+          订单&调度详情：{orderNo}（
+          <span style={{ color: '#1890ff' }}>
+            调度待处理
+          </span>
+          ）
+        </div>
+      </Space>
       <CarTable schedulingInfoList={orderDetail.schedulingInfoList} />
       <BasicMsg
         orderInfo={{

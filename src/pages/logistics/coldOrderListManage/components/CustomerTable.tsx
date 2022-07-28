@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-23 13:56:48
- * @LastEditTime: 2022-07-27 13:35:51
+ * @LastEditTime: 2022-07-28 08:48:58
  */
 
 import React, { useEffect, useState } from 'react';
@@ -34,7 +34,16 @@ interface EditableCellProps extends React.HTMLAttributes<HTMLElement> {
     index: number;
     children: React.ReactNode;
 }
-
+// 校验联系方式
+const checkContact = (rule:any, value:string, callback:any) => {
+    let regExp1 = /^1(3|4|5|6|7|8|9)\d{9}$/;
+    let regExp2 = /^\d{3}-\d{7,8}|\d{4}-\d{7,8}$/
+    if (!value || regExp1.test(value) || regExp2.test(value)) {
+        callback()
+    } else {
+        callback("请输入正确格式手机号或座机！")
+    }
+}
 const EditableCell: React.FC<EditableCellProps> = ({
     editing,
     dataIndex,
@@ -58,6 +67,14 @@ const EditableCell: React.FC<EditableCellProps> = ({
                                 required: true,
                                 message: `请输入 ${title}!`,
                             },
+                            (
+                                dataIndex === 'salesmanTelephone' || dataIndex === 'customerTelephone' ? {
+                                    validator: checkContact,
+                                    message: '请输入正确手机号或者座机'
+
+                                } : {}
+                            )
+
                         ]}
                     >
                         {inputNode}
@@ -73,7 +90,6 @@ export default function Index(props: any) {
     const { orderDetailList, updateOrderDetail, editingKey, setEditingKey } = props;
     const [expandedRowKeys, setExpandedRowKeys] = useState([])//展开行
     const [form] = Form.useForm();
-    // const [editingKey, setEditingKey] = useState('');
 
     const isEditing = (record: Item) => (record.index) === editingKey;
     useEffect(() => {
@@ -85,7 +101,6 @@ export default function Index(props: any) {
         })
         let expandedRowKeys = new_orderDetailList.map((it: Item) => it.index)
         let new_data = new_orderDetailList.sort((a, b) => { return a.index - b.index })
-        // setDataSource(new_data)
         setExpandedRowKeys(expandedRowKeys)
         updateOrderDetail(new_data, 'orderDetailList')
 
@@ -119,7 +134,6 @@ export default function Index(props: any) {
             }
         })
         let new_data = newData.sort((a, b) => { return a.index - b.index })
-        // setDataSource(new_data)
         updateOrderDetail(new_data, 'orderDetailList')
 
     }
@@ -132,7 +146,6 @@ export default function Index(props: any) {
                 index
             }
         })
-        // setDataSource(new_data)
         updateOrderDetail(new_data, 'orderDetailList')
 
     }
@@ -269,7 +282,6 @@ export default function Index(props: any) {
                 }
             }
         })
-        // setDataSource(new_data)
         updateOrderDetail(new_data, 'orderDetailList')
     }
     const expandedRowRender = (parent: any) => {
@@ -327,7 +339,7 @@ export default function Index(props: any) {
                                 onChange={(e) => {
                                     editChild(record, e, 'goodsNumber')
                                 }} />
-                            {text===0 || text ?'':  <div className={styles.requireMsg}>请输入数量</div>}
+                            {text === 0 || text ? '' : <div className={styles.requireMsg}>请输入数量</div>}
 
                         </>
                     }
@@ -352,7 +364,7 @@ export default function Index(props: any) {
                                 onChange={(e) => {
                                     editChild(record, e, 'goodsWeight')
                                 }} />
-                            {text===0 || text ?'': <div className={styles.requireMsg}>请输入重量</div>}
+                            {text === 0 || text ? '' : <div className={styles.requireMsg}>请输入重量</div>}
 
                         </>
                     }
@@ -388,7 +400,7 @@ export default function Index(props: any) {
                     })
                     upDateDataSource(parent, new_goods, 'goods')
 
-                }else{
+                } else {
                     let new_goods = goods.map((item: any) => {
                         if (item.goodsId === child.goodsId) {
                             return {

@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-05-09 09:16:37
- * @LastEditTime: 2022-07-25 16:32:03
+ * @LastEditTime: 2022-07-28 11:22:14
  */
 
 import { Menu, Button, Avatar, Select } from 'antd';
@@ -27,7 +27,7 @@ const Name_Space = 'globalDva'
 const GlobalHeaderRight: React.FC = (props) => {
   const { initialState } = useModel('@@initialState');
 
-  const {currentUser={userName:'系统管理员'}}=initialState
+  const currentUser=initialState?.currentUser
 
   if (!initialState || !initialState.settings) {
     return null;
