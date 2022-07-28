@@ -1,65 +1,185 @@
 //里程&费用信息
-import React from 'react'
-import { Descriptions, Divider, Row, Col, Input } from 'antd';
+import React from 'react';
+import { Descriptions, Divider, Row, Col, Input, InputNumber } from 'antd';
 import styles from '../coldTransportPageStyle.less';
 
 interface MileageProps {
     detailInfo: object;
   }
-const MileageCost: React.FC<MileageProps> = (props: any) => {
-    const { detailInfo} = props;
-    const orderInfo = detailInfo.orderInfo || {};
-    return (
-        <>
-            <Divider dashed>里程&费用信息</Divider>
-            <Row className={styles.mileWarp}>
-                <Col span={12}>
-                    <Descriptions title="里程信息" bordered column={2}>
-                        <Descriptions.Item label="运输全程里程">
-                            <Input value='12'/>
-                        </Descriptions.Item>
-                        <Descriptions.Item label="重车车程">
-                            <Input />
-                        </Descriptions.Item>
-                        <Descriptions.Item label="靠台里程">
-                            <Input />
-                        </Descriptions.Item>
-                        <Descriptions.Item label="卸货结束里程">
-                            <Input />
-                        </Descriptions.Item>
-                        <Descriptions.Item label="备注信息" >
-                            <Input />
-                        </Descriptions.Item>
-                    </Descriptions>
-                </Col>
-                <Col span={12}>
-                    <Descriptions title="费用信息" bordered column={2}>
-                        <Descriptions.Item label="过路费">
-                            <Input />
-                        </Descriptions.Item>
-                        <Descriptions.Item label="洗消费">
-                            <Input />
-                        </Descriptions.Item>
-                        <Descriptions.Item label="食宿费">
-                            <Input />
-                        </Descriptions.Item>
-                        <Descriptions.Item label="核酸检测费">
-                            <Input />
-                        </Descriptions.Item>
-                        <Descriptions.Item label="其他费用">
-                            <Input />
-                        </Descriptions.Item>
-                        <Descriptions.Item label="备注信息" >
-                            <Input />
-                        </Descriptions.Item>
-                    </Descriptions>
-                </Col>
-            </Row>
-        </>
-    )
-}
-MileageCost.defaultProps = {
-    detailInfo: {},
+  export default function MileageCost(props: any) {
+    const { detailInfo, updateData, editable } = props;
+  const transportOrderInfo = detailInfo.transportOrderInfo || {};
+  const mileageAndFeeInfo = detailInfo.mileageAndFeeInfo || {};
+  const journeyInfo = mileageAndFeeInfo.journeyInfo || {};
+  const freightInfo = mileageAndFeeInfo.freightInfo || {};
+  const inputOnChange = (value: any, target: object, key: string) => {
+    const subObj = { ...target, [key.split('.')[1]]: value };
+    const obj = { ...mileageAndFeeInfo, [key.split('.')[0]]: subObj };
+    updateData(obj, 'mileageAndFeeInfo');
   };
-  
-  export default MileageCost;
+  return (
+    <>
+      <Divider dashed>里程&费用信息</Divider>
+      <Row className={styles.mileWarp}>
+        <Col span={12}>
+          <Descriptions title="里程信息" bordered column={2}>
+            <Descriptions.Item label="运输全程里程" className={styles.rowStyle}>
+              <InputNumber
+                disabled={transportOrderInfo.status == '5'}
+                min={0}
+                maxLength={50}
+                precision={2}
+                width="100%"
+                value={journeyInfo.fillInMileage}
+                onChange={(e) => {
+                  inputOnChange(e, journeyInfo, 'journeyInfo.fillInMileage');
+                }}
+              />
+            </Descriptions.Item>
+            <Descriptions.Item label="重车车程" className={styles.rowStyle}>
+              <InputNumber
+                min={0}
+                maxLength={50}
+                disabled={transportOrderInfo.status == '5'}
+                width="100%"
+                precision={2}
+                value={journeyInfo.loadedVehicleMileage}
+                onChange={(e) => {
+                  inputOnChange(e, journeyInfo, 'journeyInfo.loadedVehicleMileage');
+                }}
+              />
+            </Descriptions.Item>
+            <Descriptions.Item label="起点里程" className={styles.rowStyle}>
+              <InputNumber
+                min={0}
+                maxLength={50}
+                precision={2}
+                disabled={transportOrderInfo.status == '5'}
+                width="100%"
+                value={journeyInfo.starPointMileage}
+                onChange={(e) => {
+                  inputOnChange(e, journeyInfo, 'journeyInfo.starPointMileage');
+                }}
+              />
+            </Descriptions.Item>
+            <Descriptions.Item label="装货结束里程" className={styles.rowStyle}>
+              <InputNumber
+                min={0}
+                maxLength={50}
+                precision={2}
+                disabled={transportOrderInfo.status == '5'}
+                width="100%"
+                value={journeyInfo.loadingMileage}
+                onChange={(e) => {
+                  inputOnChange(e, journeyInfo, 'journeyInfo.loadingMileage');
+                }}
+              />
+            </Descriptions.Item>
+            <Descriptions.Item label="卸货结束里程" className={styles.rowStyle}>
+              <InputNumber
+                min={0}
+                maxLength={50}
+                precision={2}
+                disabled={transportOrderInfo.status == '5'}
+                width="100%"
+                value={journeyInfo.unloadingMileage}
+                onChange={(e) => {
+                  inputOnChange(e, journeyInfo, 'journeyInfo.unloadingMileage');
+                }}
+              />
+            </Descriptions.Item>
+            <Descriptions.Item label="备注信息">
+              <Input
+                maxLength={1000}
+                value={journeyInfo.nodeRemark}
+                disabled={transportOrderInfo.status == '5'}
+                onChange={(e) => {
+                  inputOnChange(e.target.value, journeyInfo, 'journeyInfo.nodeRemark');
+                }}
+              />
+            </Descriptions.Item>
+          </Descriptions>
+        </Col>
+        <Col span={12}>
+          <Descriptions title="费用信息" bordered column={2} className={styles.rowStyle}>
+            <Descriptions.Item label="过路费" className={styles.rowStyle}>
+              <InputNumber
+                min={0}
+                maxLength={50}
+                precision={2}
+                disabled={transportOrderInfo.status == '5'}
+                width="100%"
+                value={freightInfo.roadToll}
+                onChange={(e) => {
+                  inputOnChange(e, freightInfo, 'freightInfo.roadToll');
+                }}
+              />
+            </Descriptions.Item>
+            <Descriptions.Item label="洗消费" className={styles.rowStyle}>
+              <InputNumber
+                min={0}
+                maxLength={50}
+                precision={2}
+                disabled={transportOrderInfo.status == '5'}
+                width="100%"
+                value={freightInfo.washingConsumption}
+                onChange={(e) => {
+                  inputOnChange(e, freightInfo, 'freightInfo.washingConsumption');
+                }}
+              />
+            </Descriptions.Item>
+            <Descriptions.Item label="食宿费" className={styles.rowStyle}>
+              <InputNumber
+                min={0}
+                maxLength={50}
+                precision={2}
+                disabled={transportOrderInfo.status == '5'}
+                width="100%"
+                value={freightInfo.boardAndLodging}
+                onChange={(e) => {
+                  inputOnChange(e, freightInfo, 'freightInfo.boardAndLodging');
+                }}
+              />
+            </Descriptions.Item>
+            <Descriptions.Item label="核酸检测费" className={styles.rowStyle}>
+              <InputNumber
+                min={0}
+                maxLength={50}
+                precision={2}
+                disabled={transportOrderInfo.status == '5'}
+                width="100%"
+                value={freightInfo.nucleicAcidTestingFee}
+                onChange={(e) => {
+                  inputOnChange(e, freightInfo, 'freightInfo.nucleicAcidTestingFee');
+                }}
+              />
+            </Descriptions.Item>
+            <Descriptions.Item label="其他费用" className={styles.rowStyle}>
+              <InputNumber
+                min={0}
+                maxLength={50}
+                precision={2}
+                disabled={transportOrderInfo.status == '5'}
+                width="100%"
+                value={freightInfo.otherFee}
+                onChange={(e) => {
+                  inputOnChange(e, freightInfo, 'freightInfo.otherFee');
+                }}
+              />
+            </Descriptions.Item>
+            <Descriptions.Item label="备注信息">
+              <Input
+                maxLength={1000}
+                disabled={transportOrderInfo.status == '5'}
+                value={freightInfo.nodeRemark}
+                onChange={(e) => {
+                  inputOnChange(e.target.value, freightInfo, 'freightInfo.nodeRemark');
+                }}
+              />
+            </Descriptions.Item>
+          </Descriptions>
+        </Col>
+      </Row>
+    </>
+  );
+}

@@ -4,16 +4,27 @@ import { Divider } from 'antd';
 
 import ReadInfo from './ReadInfo';
 import ReadTableInfo from './ReadTableInfo';
-export default function Index(props: any) {
-  const { from } = props;
+interface OrderProps {
+  detailInfo: object;
+  updateData: (value: any, key: string) => void;
+}
+const Index: React.FC<OrderProps> = (props: any) => {
+  const { detailInfo} = props;
+  const orderInfo = detailInfo.orderInfo || {};
+  const orderDetailList = detailInfo.orderDetailList || [];
   return (
     <>
       <Divider dashed>订单信息</Divider>
       {/* 调度信息查看 */}
         <>
-            <ReadInfo {...props} />
-            <ReadTableInfo {...props} />
+            <ReadInfo orderInfo={orderInfo}/>
+            <ReadTableInfo orderDetailList={orderDetailList} />
         </>
     </>
   );
 }
+Index.defaultProps = {
+  detailInfo: {},
+};
+
+export default Index;
