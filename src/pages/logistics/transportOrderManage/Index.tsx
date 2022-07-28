@@ -439,12 +439,14 @@ export default function Index() {
                 type="primary"
                 key="primary"
                 disabled={!queryParams.orderType}
+                loading={exportLoading}
                 onClick={downLoadData}
               >
                 导出
               </Button>
               <div key="tip" style={{ marginTop: 10 }}>
-                <span style={{ color: 'red' }}>*</span> 请先选择业务类型后导出
+                <span style={{ color: 'red' }}>*</span>{' '}
+                <span style={{ color: 'rgba(153,153,153,1)' }}>请先选择业务类型筛选后导出</span>
               </div>
             </div>,
           ],
