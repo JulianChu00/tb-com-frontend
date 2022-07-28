@@ -31,8 +31,9 @@ export default function Index() {
   const [useLoading, setLoading] = useState(false);
   const [total, setTotal] = useState({});
   const [exportVisible, setExportVisible] = useState(false);
-  const [orderType, setOrderType] = useState('pigs');
-  const [queryParams, setQueryParams] = useState({}); //查询参数
+  const [orderType, setOrderType] = useState('0');
+  // const [queryParams, setQueryParams] = useState({}); //查询参数
+  const [exportLoading, setExportLoading] = useState(false); //导出loading
 
   const rowSelection = {
     onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
@@ -112,12 +113,14 @@ export default function Index() {
       message.error(res.msg);
     }
   };
-  const downLoadData = () => {
+  const downLoadData = (queryParams: any) => {
     queryParams.pageSize = 99999999;
+    queryParams.pageNum = 1;
+    setExportLoading(true);
     exportData(
       '/logistics/transportOrder/exportList',
-      { ...queryParams, exportOrderType: orderType },
-      setExportVisible,
+      { ...queryParams },
+      setExportLoading,
       '运输单数据.xlsx',
     );
   };
@@ -157,12 +160,47 @@ export default function Index() {
           params.dispatcher && (params.dispatcher = params.dispatcher.trim());
           params.telephone && (params.telephone = params.telephone.trim());
           params.carNo && (params.carNo = params.carNo.trim());
-          setQueryParams(params);
+          // setQueryParams(params);
           const result = await getTransportOrderList(params);
           setTotal(result.groupTotal);
           return result;
         }}
-        search={{ defaultCollapsed: false }}
+        search={{
+          defaultCollapsed: false,
+          labelWidth: 'auto',
+          optionRender: (searchConfig, formProps, dom) => {
+            const params = formProps.form?.getFieldsValue();
+            if (params.createTime) {
+              params.startTime = params.createTime[0];
+              params.endTime = params.createTime[1];
+            }
+            delete params.createTime;
+            const orderTypeValue = formProps.form?.getFieldValue('orderType');
+            return [
+              ...dom,
+              <span key="export" style={{ position: 'relative' }}>
+                <Button
+                  type="primary"
+                  key="primary"
+                  disabled={!orderTypeValue || orderTypeValue == '0'}
+                  loading={exportLoading}
+                  onClick={() => {
+                    downLoadData(params);
+                  }}
+                >
+                  导出
+                </Button>
+              </span>,
+              <div
+                key="tip"
+                style={{ marginTop: 10, position: 'absolute', width: 200, right: 70, top: 22 }}
+              >
+                <span style={{ color: 'red' }}>*</span>
+                <span style={{ color: 'rgba(153,153,153,1)' }}>请先选择业务类型筛选后导出</span>
+              </div>,
+            ];
+          },
+        }}
         pagination={{
           pageSize: 10,
         }}
@@ -355,30 +393,30 @@ export default function Index() {
             width: 150,
             ellipsis: true,
           },
-          carrierName: {
-            // 自己扩展的字段，主要用于筛选，不在列表中显示
-            title: '承运商',
-            width: 150,
-            ellipsis: true,
-            renderFormItem: () => {
-              return (
-                <Select
-                  showSearch
-                  value={carrierValue}
-                  placeholder="输入关键词搜索选择"
-                  defaultActiveFirstOption={false}
-                  showArrow={true}
-                  allowClear={true}
-                  filterOption={false}
-                  onSearch={handleSearch}
-                  onChange={handleChange}
-                  notFoundContent={null}
-                >
-                  {options}
-                </Select>
-              );
-            },
-          },
+          // carrierName: {
+          //   // 自己扩展的字段，主要用于筛选，不在列表中显示
+          //   title: '承运商',
+          //   width: 150,
+          //   ellipsis: true,
+          //   renderFormItem: () => {
+          //     return (
+          //       <Select
+          //         showSearch
+          //         value={carrierValue}
+          //         placeholder="输入关键词搜索选择"
+          //         defaultActiveFirstOption={false}
+          //         showArrow={true}
+          //         allowClear={true}
+          //         filterOption={false}
+          //         onSearch={handleSearch}
+          //         onChange={handleChange}
+          //         notFoundContent={null}
+          //       >
+          //         {options}
+          //       </Select>
+          //     );
+          //   },
+          // },
           carNo: {
             // 自己扩展的字段，主要用于筛选，不在列表中显示
             title: '车牌号码',
@@ -432,15 +470,21 @@ export default function Index() {
             },
           },
           actions: [
-            <Button
-              type="primary"
-              key="primary"
-              onClick={() => {
-                setExportVisible(true);
-              }}
-            >
-              导出
-            </Button>,
+            // <div key="export" style={{ textAlign: 'end' }}>
+            //   <Button
+            //     type="primary"
+            //     key="primary"
+            //     disabled={!orderType || orderType == '0'}
+            //     loading={exportLoading}
+            //     onClick={downLoadData}
+            //   >
+            //     导出
+            //   </Button>
+            //   <div key="tip" style={{ marginTop: 10 }}>
+            //     <span style={{ color: 'red' }}>*</span>
+            //     <span style={{ color: 'rgba(153,153,153,1)' }}>请先选择业务类型筛选后导出</span>
+            //   </div>
+            // </div>,
           ],
         }}
       />

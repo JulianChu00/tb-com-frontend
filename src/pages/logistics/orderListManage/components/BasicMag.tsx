@@ -371,7 +371,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
               disabled={!editable}
               maxLength={1000}
               value={orderInfo.remark}
-              placeholder="请输入"
+              placeholder={editable ? '请输入' : ''}
               onChange={(e) => {
                 inputOnChange(e.target.value, 'remark');
               }}

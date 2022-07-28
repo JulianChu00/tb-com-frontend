@@ -243,15 +243,12 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       align: 'center',
     },
     {
-      title: '货物均重',
+      title: '货物均重(KG)',
       dataIndex: 'goodsAvgWeight',
       key: 'goodsAvgWeight',
       editable: editable,
       align: 'center',
     },
-  ];
-
-  const editColumns: (ColumnTypes[number] & { editable?: boolean; dataIndex: string })[] = [
     {
       title: '备注说明',
       dataIndex: 'remark',
@@ -259,6 +256,8 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       editable: editable,
       align: 'center',
     },
+  ];
+  const editColumns: (ColumnTypes[number] & { editable?: boolean; dataIndex: string })[] = [
     {
       title: '操作',
       dataIndex: 'operation',
