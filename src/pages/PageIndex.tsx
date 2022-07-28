@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-26 13:24:47
- * @LastEditTime: 2022-07-26 18:55:30
+ * @LastEditTime: 2022-07-28 13:41:25
  */
 import React from 'react'
 import { Button, Result } from 'antd';
@@ -14,7 +14,7 @@ import {IMAGE_PATH} from '@/utils/common'
 import styles from './index.less'
 export default function PageIndex() {
     const { initialState } = useModel('@@initialState');
-    const { currentUser = { userName: '系统管理员' } } = initialState
+    const currentUser= initialState?.currentUser
     return (
         <div className={styles.indexNormal}>
             <Result

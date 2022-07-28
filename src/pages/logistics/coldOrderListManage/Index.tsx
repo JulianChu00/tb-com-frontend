@@ -3,33 +3,58 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-23 10:39:38
- * @LastEditTime: 2022-07-27 16:49:23
+ * @LastEditTime: 2022-07-28 14:32:37
  */
 
 import React, { useState, useRef, useEffect } from 'react';
 import { Button, Tag } from 'antd';
 import { history } from 'umi';
+import type { ProColumns, ProFormInstance } from '@ant-design/pro-components';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
 import {
-  orderTypeList,
+  coldOrderTypeList,
   logisticsOrderStatusList,
   orderStatusList,
   urgentStatusList,
 } from '@/utils/common';
 import { getOrderList } from '@/services/Logistics';
+import { getDictDataList } from '@/services/Common';
 
 import OrganizationTreeSelect from '@/components/organization/OrganizationTreeSelect';
 import UploadFileModal from '@/components/Upload/UploadFileModal';
-import { randomString, downloadFile, exportData, getFormatDate } from '@/utils/utils';
+import { downloadFile, exportData, getFormatDate } from '@/utils/utils';
 
 export default function ColdOrderListManage() {
-
+  const formRef = useRef<ProFormInstance>();//表格表单
   const [queryParams, setQueryParams] = useState({}); //查询参数
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [deptNo, setDeptNo] = useState(''); //导出loading
+  const [dictData, setDictData] = useState({}); //订单类型
 
+  // 获取冷链订单类型
+  const queryDictData=()=>{
+    getDictDataList({dictType:'sales_order_type'}).then((res:any)=>{
+      if(res.code===200){
+        let newUser={}
+        const defaultUser = {
+          '0': '全部',
+        };
+        res.rows.map((item: any) => {
+          newUser[item.dictValue] = {
+            text: `${item.dictLabel}`,
+          };
+        });
+        setDictData({...defaultUser,...newUser})
+      }else{
+        setDictData({})
+      }
+    })
+  }
+  useEffect(()=>{
+    queryDictData()
+  },[])
   const columns = [
     {
       title: '文件名',
@@ -50,10 +75,10 @@ export default function ColdOrderListManage() {
       title: '订单类型',
       width: 150,
       ellipsis: true,
-      dataIndex: 'orderType',
+      dataIndex: 'salesOrderType',
       align: 'center',
       valueType: 'select',
-      valueEnum: orderTypeList,
+      valueEnum: dictData,
       initialValue: '0',
     },
     {
@@ -97,7 +122,7 @@ export default function ColdOrderListManage() {
       ellipsis: true,
       width: 100,
       align: 'center',
-      search: true,
+      search: false,
       dataIndex: 'urgentStatus',
       valueType: 'select',
       valueEnum: urgentStatusList,
@@ -214,7 +239,7 @@ export default function ColdOrderListManage() {
   const toOrderDetail = ({ orderNo }) => {
     history.push({
       pathname: '/logistics/coldDispatch',
-      query: { orderNo, from: 'orderList' },
+      query: { orderNo},
     });
   };
   // 刷新列表 
@@ -230,13 +255,32 @@ export default function ColdOrderListManage() {
   };
   const downLoadData = () => {
     setExportLoading(true);
-    queryParams.pageSize = 99999999;
-    exportData(
-      '/logistics/order/exportList',
-      { ...queryParams },
-      setExportLoading,
-      '订单数据.xlsx',
-    );
+    if (formRef.current) {
+      let params=formRef.current.getFieldsValue();
+      if (params.createTime) {
+        params.startTime = params.createTime[0];
+        params.endTime = params.createTime[1];
+      }
+      params.orderType=4
+      if (params.salesOrderType == 0) delete params.salesOrderType;
+      if (params.dataStatus == 0) delete params.dataStatus;
+      if (params.orderStatus == 0) delete params.orderStatus;
+      params.pageNum = 1;
+      params.pageSize = 99999999;
+      deptNo && (params.deptNo = deptNo);
+      params.createBy && (params.createBy = params.createBy.trim());
+      params.fileName && (params.fileName = params.fileName.trim());
+      params.orderNo && (params.orderNo = params.orderNo.trim());
+      delete params.current;
+      delete params.createTime;
+      exportData(
+        '/logistics/order/exportList',
+        { ...params },
+        setExportLoading,
+        '冷链订单数据.xlsx',
+      );
+    }
+  
   };
   const uploadProps = {
     uploadModalVisible,
@@ -252,6 +296,7 @@ export default function ColdOrderListManage() {
     <GridContent>
       {uploadModalVisible ? <UploadFileModal {...uploadProps} /> : ''}
       <ProTable
+        formRef={formRef}
         columns={columns}
         loading={useLoading}
         actionRef={ref}
@@ -289,23 +334,29 @@ export default function ColdOrderListManage() {
         ]}
         request={(params) => {
           setLoading(true);
-
           if (params.createTime) {
             params.startTime = params.createTime[0];
             params.endTime = params.createTime[1];
           }
-          if (params.orderType == 0) delete params.orderType;
+          params.orderType=4
+       
+          if (params.salesOrderType == 0) delete params.salesOrderType;
+
 
           if (params.dataStatus == 0) delete params.dataStatus;
 
           if (params.orderStatus == 0) delete params.orderStatus;
 
+          // if (params.urgentStatus == 0) delete params.urgentStatus;
+
           params.pageNum = params.current ? params.current : 0;
           deptNo && (params.deptNo = deptNo);
+          params.createBy && (params.createBy = params.createBy.trim());
+          params.fileName && (params.fileName = params.fileName.trim());
+          params.orderNo && (params.orderNo = params.orderNo.trim());
           delete params.current;
           delete params.createTime;
           setQueryParams(params);
-
           return getOrderList(params);
         }}
       />

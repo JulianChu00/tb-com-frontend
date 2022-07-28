@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2022-07-26 18:49:06
+ * @LastEditTime: 2022-07-28 09:20:41
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -48,7 +48,8 @@ export default function FileManage(props: any) {
         res.sysUserList.map((item: any) => {
           newUser[item.userId] = {
             ...item,
-            text: item.userName,
+            text: `${item.nickName}-${item.userName}`,
+
           };
         });
         setUserList({ ...defaultUser, ...newUser });

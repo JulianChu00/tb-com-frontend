@@ -1,7 +1,7 @@
 /*
  * @Author: yxr
  * @Date: 2022-03-25 17:03:14
- * @LastEditTime: 2022-07-26 14:18:19
+ * @LastEditTime: 2022-07-28 08:15:43
  * @LastEditors: Please set LastEditors
  */
 import React from 'react';
@@ -10,6 +10,7 @@ import * as allIcons from '@ant-design/icons';
 
 // FIX从接口获取菜单时icon为string类型
 export const fixMenuItemIcon = (menus: MenuDataItem[]): MenuDataItem[] => {
+  if(!menus) return []
   menus.forEach((item) => {
     const { icon, children } = item
     if (typeof icon === 'string') {
