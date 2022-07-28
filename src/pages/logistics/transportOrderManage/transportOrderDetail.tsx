@@ -20,6 +20,7 @@ import {
   cancelTransportOrder,
   confirmTransportOrder,
   getTransportOrderDetailInfo,
+  saveTransportOrder,
 } from '@/services/Logistics';
 import { Loading } from '@/components/Loading';
 interface OrderStatusObjProps {
@@ -83,22 +84,67 @@ export default function transportOrderDetail(props: object) {
       message.error(err.msg);
     }
   };
-  const confirmCancel = () => {
-    Modal.confirm({
-      content: '确认取消运输单吗？',
-      okText: '确认',
-      cancelText: '取消',
-      centered: true,
-      onOk: () => {
-        cancelOrder();
-      },
+  const validateData = () => {
+    return new Promise<void>((resolve, reject) => {
+      const transportOrderNode = orderDetail.transportOrderNode;
+      const mileageAndFeeInfo = orderDetail.mileageAndFeeInfo;
+      const { freightInfo, journeyInfo } = mileageAndFeeInfo;
+      const validateKey = [
+        'fillInMileage',
+        'loadedVehicleMileage',
+        'starPointMileage',
+        'loadingMileage',
+        'unloadingMileage',
+        'roadToll',
+        'washingConsumption',
+        'boardAndLodging',
+        'nucleicAcidTestingFee',
+      ];
+      transportOrderNode.forEach((ele) => {
+        if (
+          !(
+            ele.timeValue &&
+            ele.addressValue &&
+            ele.mileageValue &&
+            ele.otherValue &&
+            ele.attachmentValue
+          )
+        ) {
+          reject([false, '请通知司机完善节点信息后再操作']);
+        }
+      });
+      for (const key in journeyInfo) {
+        if (Object.prototype.hasOwnProperty.call(journeyInfo, key) && validateKey.includes(key)) {
+          if (journeyInfo[key] === null) {
+            reject([false, null]);
+          }
+        }
+      }
+      for (const key in freightInfo) {
+        if (Object.prototype.hasOwnProperty.call(freightInfo, key) && validateKey.includes(key)) {
+          if (freightInfo[key] === null) {
+            reject([false, null]);
+          }
+        }
+      }
+      resolve(true);
     });
   };
-  const toTransportOrder = ({}) => {
-    history.push({
-      pathname: '/logistics/transportOrder',
-      query: { from: 'orderList' },
-    });
+  // 保存
+  const save = async () => {
+    try {
+      setLoading(true);
+      const result = await saveTransportOrder(orderDetail);
+      setLoading(false);
+      if (result.code != 200) {
+        message.error(result.msg);
+        return;
+      }
+      setEditSuccessVisible(true);
+    } catch (error) {
+      setLoading(false);
+      message.error(error);
+    }
   };
   // 确认信息
   const confirmInfo = async () => {
@@ -116,6 +162,32 @@ export default function transportOrderDetail(props: object) {
       setLoading(false);
       message.error(error);
     }
+  };
+  const validateFn = async () => {
+    try {
+      const result = await validateData();
+      console.log(result);
+      setConfirmVisible(true);
+    } catch (error) {
+      if (error && !error[0]) message.error(error[1]);
+    }
+  };
+  const confirmCancel = () => {
+    Modal.confirm({
+      content: '确认取消运输单吗？',
+      okText: '确认',
+      cancelText: '取消',
+      centered: true,
+      onOk: () => {
+        cancelOrder();
+      },
+    });
+  };
+  const toTransportOrder = ({}) => {
+    history.push({
+      pathname: '/logistics/transportOrder',
+      query: { from: 'orderList' },
+    });
   };
   const orderDetailProps = {
     detailInfo: orderDetail || {},
@@ -158,11 +230,22 @@ export default function transportOrderDetail(props: object) {
                 ? 'block'
                 : 'none',
           }}
-          onClick={() => {
-            setConfirmVisible(true);
-          }}
+          onClick={validateFn}
         >
           确认信息
+        </Button>
+        <Button
+          type="primary"
+          style={{
+            display:
+              ['3', '4'].includes(orderStatusObj.orderStatus) &&
+              orderStatusObj.operationStatus != '2'
+                ? 'block'
+                : 'none',
+          }}
+          onClick={save}
+        >
+          保存信息
         </Button>
         <Button
           type="primary"

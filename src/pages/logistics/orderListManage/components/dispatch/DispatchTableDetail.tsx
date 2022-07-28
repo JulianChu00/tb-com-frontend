@@ -46,8 +46,8 @@ export default function DispatchTableDetail(props: any) {
     },
     {
       title: '货物信息',
-      dataIndex: 'orderGoodsValue',
-      key: 'orderGoodsValue',
+      dataIndex: 'otherValue',
+      key: 'otherValue',
       align: 'center',
     },
     {
