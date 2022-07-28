@@ -105,7 +105,7 @@ export default function transportOrderDetail(props: object) {
           (ele.timeRequired == 1 && !ele.timeValue) ||
           (ele.addressRequired == 1 && !ele.addressValue) ||
           (ele.mileageRequired == 1 && !ele.mileageValue) ||
-          (ele.orderGoodsRequired == 1 && !ele.otherValue) ||
+          (ele.orderGoodsRequired == 1 && !ele.orderGoodsValue) ||
           (ele.attachmentRequired == 1 && !ele.attachmentValue)
         ) {
           reject([false, '请通知司机完善节点信息后再操作']);
