@@ -640,7 +640,7 @@ export default function DispatchPage(props: object) {
               <span>
                 是否发送短信通知驾驶员：<a>{DialogObj.drivers}</a>
               </span>
-              <p>
+              <p style={{ marginTop: 14 }}>
                 <CheckCircleFilled className={styles.smallIcon} />
                 务必选择变更类型
               </p>
