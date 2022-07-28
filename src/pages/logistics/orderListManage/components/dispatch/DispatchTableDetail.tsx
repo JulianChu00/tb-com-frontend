@@ -11,7 +11,7 @@ import { Table, Checkbox, Image } from 'antd';
 import { MinusSquareOutlined } from '@ant-design/icons';
 export default function DispatchTableDetail(props: any) {
   const { detailInfo } = props;
-  const dataSource = detailInfo.transportOrderNode;
+  const dataSource = detailInfo.nodeRequiredList;
 
   const columns = [
     {
