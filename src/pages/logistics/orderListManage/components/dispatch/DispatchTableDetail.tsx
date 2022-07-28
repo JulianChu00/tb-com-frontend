@@ -39,7 +39,7 @@ export default function DispatchTableDetail(props: any) {
       align: 'center',
     },
     {
-      title: '里程',
+      title: '里程(KM)',
       dataIndex: 'mileageValue',
       key: 'mileageValue',
       align: 'center',
