@@ -324,7 +324,11 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
             <Input
               disabled
               maxLength={50}
-              value={orderInfo.dispatcherName + '/' + orderInfo.dispatcher}
+              value={
+                (orderInfo.dispatcherName || '') +
+                (orderInfo.dispatcherName && orderInfo.dispatcher ? '/' : '') +
+                (orderInfo.dispatcher || '')
+              }
               placeholder="请输入"
               className={styles.inputItem}
             />
