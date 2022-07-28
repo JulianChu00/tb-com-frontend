@@ -31,24 +31,36 @@ export default function DispatchTableDetail(props: any) {
       dataIndex: 'timeValue',
       key: 'timeValue',
       align: 'center',
+      render: (text, record) => {
+        return <span>{record.timeRequired == 1 ? text : ''}</span>;
+      },
     },
     {
       title: '地点',
       dataIndex: 'addressValue',
       key: 'addressValue',
       align: 'center',
+      render: (text, record) => {
+        return <span>{record.addressRequired == 1 ? text : ''}</span>;
+      },
     },
     {
       title: '里程(KM)',
       dataIndex: 'mileageValue',
       key: 'mileageValue',
       align: 'center',
+      render: (text, record) => {
+        return <span>{record.mileageRequired == 1 ? text : ''}</span>;
+      },
     },
     {
       title: '货物信息',
       dataIndex: 'orderGoodsValue',
       key: 'orderGoodsValue',
       align: 'center',
+      render: (text, record) => {
+        return <span>{record.orderGoodsRequired == 1 ? text : ''}</span>;
+      },
     },
     {
       title: '附件',
@@ -56,7 +68,7 @@ export default function DispatchTableDetail(props: any) {
       key: 'attachmentValue',
       align: 'center',
       render: (text, record) => {
-        return text ? (
+        return text && record.attachmentRequired == 1 ? (
           <>
             {/* <span onClick={() => {}}>show image preview</span> */}
             <Image.PreviewGroup>
