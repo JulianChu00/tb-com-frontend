@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-05-09 09:16:35
- * @LastEditTime: 2022-07-07 10:48:31
+ * @LastEditTime: 2022-07-19 18:40:33
  */
 /*
  * @description:
@@ -31,24 +31,57 @@ export default {
     },
   },
   dev: {
-    '/fodder': {
-      target: 'http://10.35.2.7:8081',
+    '/uncheck': {
+      target: 'http://10.35.2.59:8888/web',
+      // target: 'http://172.25.5.38:8888',
+      // target: 'http://172.25.7.193:8888',
+      changeOrigin: true,
+      pathRewrite: { '^': '' },
+    },
+    '/system': {
+      target: 'http://10.35.2.59:8888/web',
+      // target: 'http://172.25.5.38:8888',
+      // target: 'http://172.25.7.193:8888',
+
+      changeOrigin: true,
+      pathRewrite: { '^': '' },
+    },
+    '/logistics': {
+      target: 'http://10.35.2.59:8888/web',
+      // target: 'http://172.25.5.38:8888',
+      // target: 'http://172.25.7.193:8888',
+      changeOrigin: true,
+      pathRewrite: { '^': '' },
+    },
+    '/fileStorage': {
+      target: 'http://10.35.2.59:8888/web',
+      // target: 'http://172.25.4.203:8888',
+      // target: 'http://172.25.7.193:8888',
       changeOrigin: true,
       pathRewrite: { '^': '' },
     },
   },
   test: {
-    '/fodder': {
-      target: 'http://172.25.6.243:9301', //gxd
-      // target: 'http://172.25.6.149:9301',//cz
+    '/uncheck': {
+      target: 'http://10.35.2.61:8888',
+      changeOrigin: true,
+      pathRewrite: { '^': '' },
+    },
+    '/system': {
+      target: 'http://10.35.2.61:8888',
       changeOrigin: true,
       pathRewrite: { '^': '' },
     },
 
   },
   pre: {
-    '/fodder': {
-      target: 'http://172.25.6.243:9301', //gxd
+    '/uncheck': {
+      target: 'http://10.35.2.61:8888',
+      changeOrigin: true,
+      pathRewrite: { '^': '' },
+    },
+    '/system': {
+      target: 'http://10.35.2.61:8888',
       changeOrigin: true,
       pathRewrite: { '^': '' },
     },

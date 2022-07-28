@@ -1,0 +1,119 @@
+.dispatchWarp {
+  width: 100%;
+  height: auto;
+  padding: 16px;
+  background-color: #fff;
+  //   border-radius: 10px;
+
+  .pageHeader {
+    height: 48px;
+    font-size: 24px;
+    line-height: 48px;
+    cursor: pointer;
+
+    &:hover {
+      color: #1890ff;
+    }
+  }
+
+  .basicMsgWarp {
+    width: 100%;
+    height: auto;
+    margin-bottom: 16px;
+
+    .inputItem {
+      width: 100%;
+    }
+    .error {
+      border: 1px solid #ff4d4f;
+    }
+  }
+  .mileWarp {
+    :global(.ant-descriptions-header) {
+      display: flex;
+      align-items: center;
+      height: 48px;
+      margin-bottom: 0;
+      text-align: center;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      border-bottom: none;
+    }
+  }
+  .otherMsgWarp {
+    height: 60px;
+    line-height: 60px;
+  }
+  .btnGroup {
+    display: flex;
+    justify-content: center;
+    padding: 34px 0;
+  }
+  .marginrgt {
+    margin-right: 20px;
+  }
+}
+.error {
+  border: 1px solid #ff4d4f !important;
+}
+.modalStyle {
+  :global(.ant-modal-content) {
+    min-width: 750px;
+    border-radius: 10px;
+  }
+  :global(.ant-modal-footer) {
+    display: flex;
+    justify-content: center;
+    text-align: center;
+  }
+  //   :global(.ant-btn) {
+  //     text-align: center;
+  //   }
+}
+.tipImg {
+  margin-bottom: 40px;
+  text-align: center;
+  .text {
+    margin-top: 10px;
+    font-weight: bold;
+    font-size: 20px;
+  }
+}
+.mainContent {
+  min-height: 150px;
+  padding: 16px;
+  background-color: rgb(247, 247, 247);
+  .lineInfo {
+    margin-bottom: 14px;
+    font-size: 15px;
+  }
+  .smallIcon {
+    margin-right: 6px;
+    color: rgb(58, 184, 76);
+    font-size: 16px;
+  }
+}
+.rowStyle,
+.ant-descriptions-item-content {
+  span {
+    width: 100%;
+    :global(.ant-input-number) {
+      width: 100%;
+    }
+  }
+}
+.btn {
+  :global(.ant-modal-content) {
+    border-radius: 10px;
+  }
+  :global(.ant-modal-header) {
+    border-radius: 10px 10px 0 0;
+  }
+  :global(.ant-modal-footer) {
+    display: flex;
+    justify-content: center;
+    text-align: center;
+    .ant-btn-primary {
+      margin-left: 16px !important;
+    }
+  }
+}

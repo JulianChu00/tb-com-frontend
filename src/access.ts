@@ -1,3 +1,10 @@
+/*
+ * @fileTile: 
+ * @Description: 
+ * @Autor: zsf
+ * @Date: 2022-07-12 08:50:17
+ * @LastEditTime: 2022-07-27 08:42:38
+ */
 /**
  * @see https://umijs.org/zh-CN/plugins/plugin-access
  *权限定义文件
@@ -13,7 +20,7 @@ const gethasRoutes = (menus:any) => {
 }
 
 export default function access(initialState: { currentUser?: API.CurrentUser | undefined }) {
-  const { menuData = [] } = initialState;
+  // const { menuData = [] } = initialState;
   const { currentUser } = initialState || {};
   // const menuList = menuData
   // const hasRoutes = gethasRoutes(menuList) || [];

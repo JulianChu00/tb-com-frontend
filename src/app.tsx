@@ -8,6 +8,9 @@ import RightContent from '@/components/RightContent/index';
 // import { currentUser as queryCurrentUser } from './services/ant-design-pro/api';
 import defaultSettings from '../config/defaultSettings';
 import {IMAGE_PATH} from '@/utils/common'
+import {queryCurrentUserMenus} from '@/services/Common'
+import {getUserInfo} from '@/services/User'
+import {fixMenuItemIcon, filterArrForKey} from '@/utils/fixMenuItem'
 
 const loginPath = '/login'; // 登录页面路径
 /** 获取用户信息比较慢的时候会展示一个 loading */
@@ -29,22 +32,25 @@ export async function getInitialState(): Promise<{
 }> {
 
   const fetchUserInfo = async () => {
-    console.log('getuser')
-    // try {
-    //   const msg: any = await loginUser({});
-    //   return msg;
-    // } catch (error) {
-    //   history.push(loginPath);
-    // }
+    try {
+      const msg: any = await getUserInfo({});
+      if(msg.code!==200){
+        history.push(loginPath);
+        return null
+      }
+      return msg.user;
+    } catch (error) {
+      history.push(loginPath);
+    }
     return undefined;
   };
   // 如果是登录页面，不执行
   if (history.location.pathname !== loginPath) {
     const currentUser = await fetchUserInfo();
-    // const menuData = await queryCurrentUserMenus();
+    const menuData = await queryCurrentUserMenus() || [];
     return {
       fetchUserInfo,
-      // menuData,
+      menuData,
       currentUser,
       settings: defaultSettings,
     };
@@ -73,30 +79,35 @@ export const layout: RunTimeLayoutConfig = ({initialState}) => {
     //   content: '系统用户',
     // },
     // pageTitleRender: false, //会根据菜单和路径来自动匹配浏览器的标题,默认为true
-    footerRender: () => <Footer />,
+    footerRender: () =>{
+      const { location } = history;
+      if(location.pathname==='/index'){
+        return null
+      }
+      return  <Footer />
+    },
     onPageChange: () => {
       const { location } = history;
-   
-
       // 如果访问页面不在menuData中，重定向至404.防止在地址栏输入路由名称进入页面
-      // if (initialState?.menuData?.length && location.pathname !== loginPath) {
-      //   let filterList = filterArrForKey(initialState?.menuData, location.pathname)
-      //   const isInMenu = filterList.find(item => {
-      //     if(item.path == location.pathname) {
-      //       return true
-      //     } else {
-      //       return false
-      //     }
-      //   })
-      //   if (!isInMenu) history.push('/404')
-      // }
+      if (initialState?.menuData?.length && location.pathname !== loginPath) {
+        let filterList = filterArrForKey(initialState?.menuData, location.pathname)
+      
+        const isInMenu = filterList.find(item => {
+          if(item.path == location.pathname) {
+            return true
+          } else {
+            return false
+          }
+        })
+        if (!isInMenu) history.push('/404')
+      }
     },
     links: [],
     fixedHeader: true,
     menuHeaderRender: undefined,
-    // menuDataRender: () =>{
-    //   return fixMenuItemIcon(initialState?.menuData)
-    // },
+    menuDataRender: () =>{
+      return fixMenuItemIcon(initialState?.menuData)
+    },
     childrenRender: (children, props) => {
 
       

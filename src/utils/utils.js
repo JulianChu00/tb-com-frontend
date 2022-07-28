@@ -3,15 +3,14 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-19 08:32:28
- * @LastEditTime: 2022-07-07 09:48:19
+ * @LastEditTime: 2022-07-21 16:12:39
  */
 
 import { useEffect, useState, useRef } from "react";
 import { message } from "antd";
 import axios from 'axios';
 import { getToken } from '@/utils/session';
-
-import { exportExcel } from '@/services/SummaryDetailById'
+import { DOWNLOAD_URL } from './common'
 import moment from 'moment'
 // 系统token名
 const SYSTEM_TOKEN = 'breedToken';
@@ -286,19 +285,25 @@ export function exportData(url, params, callback, name) {
     params: {
       ...params
     },
-    headers:{
+    headers: {
       Authorization: getToken(),
     }
   }).then((response) => {
     if (response.data) {
       let blob = new Blob([response.data], { type: 'application/vnd.ms-excel,charset=utf-8' })
       let url = window.URL.createObjectURL(blob);
-      downloadUrl(url, `${name}.xls`)
-      callback(false)
+      downloadUrl(url, `${name}`)
+      if (callback) {
+        callback(false)
+
+      }
       message.success('导出成功')
     } else {
       message.error('下载失败')
-      callback(false)
+      if (callback) {
+        callback(false)
+
+      }
     }
   }).catch(err => {
     message.error('接口超时咯，下载失败')
@@ -345,6 +350,12 @@ export const isCanSumbitFn = (roleName) => {
   }
   return onOff;
 }
+/**
+ * @description: 生成随机字符串
+ * @param {*} len 想要生成的字符串长度
+ * @return {*}
+ * @author: zsf
+ */
 export const randomString = (len) => {
   len = len || 32;
   let $chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
@@ -407,9 +418,9 @@ export function compareFunc(param1, param2) {
  * @author: zsf
  */
 export function getFormatDate(date) {
-  if(!date) return ''
-  const dateFormat= 'YYYY-MM-DD HH:mm:ss'
-  const newDate=date?moment(date).format(dateFormat):''
+  if (!date) return ''
+  const dateFormat = 'YYYY-MM-DD HH:mm:ss'
+  const newDate = date ? moment(date).format(dateFormat) : ''
   return newDate
 }
 /**
@@ -439,10 +450,31 @@ export const pageSort = (sorter) => {
 export function getSelectData(data) {
   let res = []
   for (let key in data) {
-      res.push({
-          value:key,
-          label: data[key]
-      })
+    res.push({
+      value: key,
+      label: data[key]
+    })
   }
   return res
+}
+/**
+ * @description: 下载物流订单模板
+ * @return {*}
+ * @author: zsf
+ */
+export function downloadFile() {
+  downloadUrl(DOWNLOAD_URL, '')
+}
+
+export function getIdListForTree (list, idList) {
+ Array.isArray(list) && list.forEach((item) => {
+   idList.push(item.key)
+   getIdListForTree(item.children, idList)
+ })
+}
+
+export function getKey(list){
+ let idList=[]
+ getIdListForTree(list,idList)
+ return idList
 }

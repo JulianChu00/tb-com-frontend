@@ -1,0 +1,531 @@
+/*
+ * @fileTile: 运输单列表
+ * @Description:
+ * @Autor: zsf
+ * @Date: 2022-07-12 08:59:08
+ * @LastEditTime: 2022-07-12 16:45:05
+ */
+
+import React, { useState, useRef } from 'react';
+import { ActionType, GridContent, ProList } from '@ant-design/pro-components';
+import { Button, Space, Modal, Select, message, Radio } from 'antd';
+import { ExclamationCircleOutlined } from '@ant-design/icons';
+import styles from './transportOrderStyle.less';
+import { IMAGE_PATH, infoType, orderTypeList, transportStatusColor } from '@/utils/common';
+import { getTransportOrderList, getCarrierList, updateTransportStatus } from '@/services/Logistics';
+import { DefaultOptionType } from 'antd/lib/select';
+import { history } from 'umi';
+import { exportData } from '@/utils/utils';
+const { confirm } = Modal;
+const { Option } = Select;
+const RadioGroup = Radio.Group;
+export default function Index() {
+  const ref = useRef<ActionType>();
+
+  const [activeStatus, setActiveStatus] = useState<React.Key | undefined>('0');
+  const [selectRowKey, setSelectRowKey] = useState([]); //选中数据
+  const [selectRowItem, setSelectRowItem] = useState(null); //选中数据
+
+  const [data, setData] = useState<any[]>([]);
+  const [carrierValue, setCarrierValue] = useState<string>();
+  const [useLoading, setLoading] = useState(false);
+  const [total, setTotal] = useState({});
+  const [exportVisible, setExportVisible] = useState(false);
+  const [orderType, setOrderType] = useState('0');
+  // const [queryParams, setQueryParams] = useState({}); //查询参数
+  const [exportLoading, setExportLoading] = useState(false); //导出loading
+
+  const rowSelection = {
+    onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
+      setSelectRowKey(selectedRowKeys);
+      setSelectRowItem(selectedRows);
+    },
+    selectedRowKeys: selectRowKey,
+  };
+  // 刷新列表
+  const refreshData = () => {
+    ref?.current?.reload(); // 刷新表格数据
+  };
+
+  let timeout: ReturnType<typeof setTimeout> | null;
+  let currentValue: string;
+
+  // eslint-disable-next-line @typescript-eslint/no-shadow
+  const getTransportList = (
+    value: string,
+    callback: (data: { value: string; text: string }[]) => void,
+  ) => {
+    if (timeout) {
+      clearTimeout(timeout);
+      timeout = null;
+    }
+    currentValue = value;
+    const fake = () => {
+      getCarrierList({ carrierName: currentValue, pageSize: 20, pageNum: 1 })
+        .then((res) => {
+          if (res.code != 200) {
+            message.error(res.msg);
+            setData([]);
+            return;
+          }
+          setData(res.rows);
+        })
+        .catch((err) => {
+          message.error(err.msg);
+          setData([]);
+        });
+    };
+    timeout = setTimeout(fake, 300);
+  };
+
+  const handleSearch = async (newValue: string) => {
+    if (newValue) {
+      getTransportList(newValue, setData);
+    } else {
+      setData([]);
+    }
+  };
+  const toTransportDetail = (transportOrderNo: any) => {
+    history.push({
+      pathname: '/logistics/transportOrderDetail',
+      query: { transportOrderNo, from: 'transportOrder' },
+    });
+  };
+  // 更新运输单状态
+  const updateStatus = async (
+    val: any,
+    options: DefaultOptionType | DefaultOptionType[],
+    row: Record<string, any>,
+  ) => {
+    try {
+      const res = await updateTransportStatus({
+        transportOrderNo: row.transportOrderNo,
+        currentStatus: row.status,
+        changeStatus: val,
+      });
+      if (res.code != 200) {
+        message.error(res.msg);
+        setData([]);
+        return;
+      }
+      refreshData();
+    } catch (error) {
+      message.error(res.msg);
+    }
+  };
+  const downLoadData = (queryParams: any) => {
+    queryParams.pageSize = 99999999;
+    queryParams.pageNum = 1;
+    setExportLoading(true);
+    exportData(
+      '/logistics/transportOrder/exportList',
+      { ...queryParams },
+      setExportLoading,
+      '运输单数据.xlsx',
+    );
+  };
+  const chooseOrderType = (e: any) => {
+    setOrderType(e.target.value);
+  };
+  const handleChange = (newValue: string) => {
+    setCarrierValue(newValue);
+  };
+  const options = data.map((d) => <Option key={d.id}>{d.carrierName}</Option>);
+  return (
+    <GridContent>
+      <ProList
+        actionRef={ref}
+        className={styles.listWarp}
+        loading={useLoading}
+        tableAlertRender={false}
+        rowKey="id"
+        postData={(item) => {
+          setLoading(false);
+          return item;
+        }}
+        request={async (params) => {
+          setLoading(true);
+          if (params.createTime) {
+            params.startTime = params.createTime[0];
+            params.endTime = params.createTime[1];
+          }
+          if (params.orderType == '0') delete params.orderType;
+
+          params.pageNum = params.current ? params.current : 0;
+          if (activeStatus != '0') params.status = activeStatus;
+          if (carrierValue) params.carrierId = carrierValue;
+          delete params.current;
+          delete params.createTime;
+          params.transportOrderNo && (params.transportOrderNo = params.transportOrderNo.trim());
+          params.dispatcher && (params.dispatcher = params.dispatcher.trim());
+          params.telephone && (params.telephone = params.telephone.trim());
+          params.carNo && (params.carNo = params.carNo.trim());
+          // setQueryParams(params);
+          const result = await getTransportOrderList(params);
+          setTotal(result.groupTotal);
+          return result;
+        }}
+        search={{
+          defaultCollapsed: false,
+          labelWidth: 'auto',
+          optionRender: (searchConfig, formProps, dom) => {
+            const params = formProps.form?.getFieldsValue();
+            if (params.createTime) {
+              params.startTime = params.createTime[0];
+              params.endTime = params.createTime[1];
+            }
+            delete params.createTime;
+            const orderTypeValue = formProps.form?.getFieldValue('orderType');
+            return [
+              ...dom,
+              <span key="export" style={{ position: 'relative' }}>
+                <Button
+                  type="primary"
+                  key="primary"
+                  disabled={!orderTypeValue || orderTypeValue == '0'}
+                  loading={exportLoading}
+                  onClick={() => {
+                    downLoadData(params);
+                  }}
+                >
+                  导出
+                </Button>
+              </span>,
+              <div
+                key="tip"
+                style={{ marginTop: 10, position: 'absolute', width: 200, right: 70, top: 22 }}
+              >
+                <span style={{ color: 'red' }}>*</span>
+                <span style={{ color: 'rgba(153,153,153,1)' }}>请先选择业务类型筛选后导出</span>
+              </div>,
+            ];
+          },
+        }}
+        pagination={{
+          pageSize: 10,
+        }}
+        rowSelection={{
+          ...rowSelection,
+          type: 'radio',
+          selectedRowKeys: selectRowKey,
+          hideSelectAll: true,
+        }}
+        metas={{
+          avatar: {
+            search: false,
+            render: (_, row) => {
+              return (
+                <img
+                  src={row.avatar ? row.avatar : `${IMAGE_PATH}/car.webp`}
+                  style={{ width: 150, height: 100 }}
+                />
+              );
+            },
+          },
+          title: {
+            title: '订单编号',
+            dataIndex: 'transportOrderNo',
+            search: true,
+            render: (_, row) => {
+              const { transportOrderNo, createTime } = row;
+              return (
+                <Space size={120} className={styles.title}>
+                  <span>运输单编号【{transportOrderNo}】</span>
+                  <span>时间【{createTime}】</span>
+                </Space>
+              );
+            },
+          },
+          description: {
+            search: false,
+            render: (_, row) => {
+              const {
+                orderTypeDesc,
+                carrierName,
+                carNo,
+                driverName,
+                telephone,
+                loadingAddress,
+                loadingTime,
+                unLoadingAddress,
+                unLoadingTime,
+              } = row;
+              return (
+                <div>
+                  <div className={styles.lineInfo}>
+                    <Space size={60}>
+                      <span style={{ color: 'rgb(44, 101, 247)' }}>{orderTypeDesc}</span>
+                      <div>
+                        承运商：<span style={{ color: 'rgb(44, 101, 247)' }}>{carrierName}</span>
+                      </div>
+                      <div>
+                        车牌号：<span style={{ color: 'rgb(44, 101, 247)' }}>{carNo}</span>
+                      </div>
+                      <div>
+                        驾驶员：<span style={{ color: 'rgb(44, 101, 247)' }}>{driverName}</span>
+                      </div>
+                      <div>
+                        联系方式：<span style={{ color: 'rgb(44, 101, 247)' }}>{telephone}</span>
+                      </div>
+                    </Space>
+                  </div>
+                  <div>
+                    <Space size={0}>
+                      <span>【装货地点：{loadingAddress}】</span>
+                      <span>-</span>
+                      <span>【装货时间：{loadingTime}】</span>
+                      <span>-</span>
+                      <span>【卸货地点：{unLoadingAddress}】</span>
+                      <span>-</span>
+                      <span>【卸货时间：{unLoadingTime}】</span>
+                    </Space>
+                  </div>
+                </div>
+              );
+            },
+          },
+
+          actions: {
+            render: (text, row) => [
+              <div key="btnGroup">
+                <div className={styles.statusInfo}>
+                  <Space
+                    size={10}
+                    className={styles.status}
+                    style={{
+                      display:
+                        (row.operationStatus === null || row.operationStatus === undefined) &&
+                        !['4', '5'].includes(row.status)
+                          ? 'none'
+                          : 'flex',
+                    }}
+                  >
+                    <div
+                      className={styles.statusBox}
+                      style={{
+                        display:
+                          row.operationStatus === null || row.operationStatus === undefined
+                            ? 'none'
+                            : 'flex',
+                      }}
+                    >
+                      <div
+                        className={styles.statusCircle}
+                        style={{
+                          backgroundColor:
+                            row.operationStatus == '2' ? 'rgb(191, 191, 191)' : 'rgb(25, 144, 255)',
+                        }}
+                      >
+                        &nbsp;
+                      </div>
+                      <span>{infoType[row.operationStatus]}</span>
+                    </div>
+                    <div
+                      className={styles.statusBox}
+                      style={{ display: ['4', '5'].includes(row.status) ? 'flex' : 'none' }}
+                    >
+                      <div
+                        className={styles.statusCircle}
+                        style={{ backgroundColor: transportStatusColor[row.status] }}
+                      >
+                        &nbsp;
+                      </div>
+                      <span>{row.statusDesc}</span>
+                    </div>
+                  </Space>
+                  <div
+                    className={styles.statusBox}
+                    style={{
+                      display: ['4', '5'].includes(row.status) ? 'none' : 'flex',
+                    }}
+                  >
+                    <div
+                      className={styles.statusCircle}
+                      style={{ backgroundColor: transportStatusColor[row.status], margin: 0 }}
+                    >
+                      &nbsp;
+                    </div>
+                    <Select
+                      defaultValue={row.status}
+                      className={styles.select}
+                      bordered={false}
+                      onChange={(val, option) => {
+                        updateStatus(val, option, row);
+                      }}
+                    >
+                      <Option value={row.status}>{row.statusDesc}</Option>
+                      <Option value={row.nextOrderType}>{row.nextOrderTypeDesc}</Option>
+                    </Select>
+                  </div>
+                </div>
+                <Button
+                  key={row.id}
+                  type="primary"
+                  onClick={() => {
+                    toTransportDetail(row.transportOrderNo);
+                  }}
+                >
+                  查看运输单
+                </Button>
+              </div>,
+            ],
+            search: false,
+            cardActionProps: 'extra',
+          },
+          orderType: {
+            // 自己扩展的字段，主要用于筛选，不在列表中显示
+            title: '业务类型',
+            valueType: 'select',
+            valueEnum: orderTypeList,
+            initialValue: '0',
+            width: 150,
+            ellipsis: true,
+          },
+          createTime: {
+            title: '创建时间',
+            ellipsis: true,
+            width: 150,
+            valueType: 'dateTimeRange',
+          },
+          dispatcher: {
+            // 自己扩展的字段，主要用于筛选，不在列表中显示
+            title: '调度员',
+            width: 150,
+            ellipsis: true,
+          },
+          // carrierName: {
+          //   // 自己扩展的字段，主要用于筛选，不在列表中显示
+          //   title: '承运商',
+          //   width: 150,
+          //   ellipsis: true,
+          //   renderFormItem: () => {
+          //     return (
+          //       <Select
+          //         showSearch
+          //         value={carrierValue}
+          //         placeholder="输入关键词搜索选择"
+          //         defaultActiveFirstOption={false}
+          //         showArrow={true}
+          //         allowClear={true}
+          //         filterOption={false}
+          //         onSearch={handleSearch}
+          //         onChange={handleChange}
+          //         notFoundContent={null}
+          //       >
+          //         {options}
+          //       </Select>
+          //     );
+          //   },
+          // },
+          carNo: {
+            // 自己扩展的字段，主要用于筛选，不在列表中显示
+            title: '车牌号码',
+            width: 150,
+            ellipsis: true,
+          },
+          telephone: {
+            // 自己扩展的字段，主要用于筛选，不在列表中显示
+            title: '手机号',
+            width: 150,
+            ellipsis: true,
+          },
+        }}
+        toolbar={{
+          menu: {
+            activeStatus,
+            type: 'tab',
+            items: [
+              {
+                key: '0',
+                label: <span>所有运输单({total.all})</span>,
+              },
+              {
+                key: '1',
+                label: <span>司机待接单({total['1']})</span>,
+              },
+              {
+                key: '2',
+                label: <span>伺机待发车({total['2']})</span>,
+              },
+              {
+                key: '3',
+                label: <span>运输进行中({total['3']})</span>,
+              },
+              {
+                key: '4',
+                label: <span>运输已完成({total['4']})</span>,
+              },
+              {
+                key: '6',
+                label: <span>订单已失效({total['6']})</span>,
+              },
+              {
+                key: '5',
+                label: <span>订单已取消({total['5']})</span>,
+              },
+            ],
+            onChange(key) {
+              setActiveStatus(key);
+              refreshData();
+            },
+          },
+          actions: [
+            // <div key="export" style={{ textAlign: 'end' }}>
+            //   <Button
+            //     type="primary"
+            //     key="primary"
+            //     disabled={!orderType || orderType == '0'}
+            //     loading={exportLoading}
+            //     onClick={downLoadData}
+            //   >
+            //     导出
+            //   </Button>
+            //   <div key="tip" style={{ marginTop: 10 }}>
+            //     <span style={{ color: 'red' }}>*</span>
+            //     <span style={{ color: 'rgba(153,153,153,1)' }}>请先选择业务类型筛选后导出</span>
+            //   </div>
+            // </div>,
+          ],
+        }}
+      />
+      {/* 导出弹窗 */}
+      <Modal
+        title="文件导出"
+        closable={true}
+        className={styles.btn}
+        destroyOnClose={true}
+        centered={true}
+        visible={exportVisible}
+        cancelButtonProps={{
+          size: 'large',
+          style: {
+            backgroundColor: 'rgb(153,153,153)',
+            color: '#fff',
+            minWidth: 100,
+          },
+        }}
+        okButtonProps={{
+          size: 'large',
+          type: 'primary',
+          style: { marginLeft: 42, minWidth: 100 },
+        }}
+        onOk={downLoadData}
+        onCancel={() => {
+          setExportVisible(false);
+        }}
+      >
+        <div>
+          <span>请选择业务类型：</span>
+          <RadioGroup onChange={chooseOrderType} value={orderType}>
+            <Radio key="a" value="pigs">
+              猪只运输
+            </Radio>
+            <Radio key="b" value="feed">
+              饲料运输
+            </Radio>
+          </RadioGroup>
+        </div>
+      </Modal>
+    </GridContent>
+  );
+}

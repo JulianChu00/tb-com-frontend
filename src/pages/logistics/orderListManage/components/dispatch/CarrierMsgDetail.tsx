@@ -1,0 +1,52 @@
+/*
+ * @fileTile: 承运商信息
+ * @Description:
+ * @Autor: zsf
+ * @Date: 2022-07-14 13:39:46
+ * @LastEditTime: 2022-07-14 13:43:43
+ */
+
+import React from 'react';
+import { Table, Button } from 'antd';
+export default function CarrierMsg(props: any) {
+  const { detailInfo } = props;
+  const dataSource = detailInfo.transportOrderVehicle;
+
+  const columns = [
+    {
+      title: '承运商',
+      dataIndex: 'carrierName',
+      key: 'carrierName',
+    },
+    {
+      title: '车牌号',
+      dataIndex: 'carNo',
+      key: 'carNo',
+    },
+    {
+      title: '驾驶员',
+      dataIndex: 'driverName',
+      key: 'driverName',
+    },
+    {
+      title: '联系方式',
+      dataIndex: 'telephone',
+      key: 'telephone',
+    },
+    {
+      title: '备注说明',
+      dataIndex: 'remark',
+      key: 'remark',
+    },
+  ];
+  return (
+    <Table
+      dataSource={dataSource}
+      rowKey="id"
+      columns={columns}
+      pagination={false}
+      size="small"
+      bordered
+    />
+  );
+}

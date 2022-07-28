@@ -1,0 +1,108 @@
+.listWarp {
+  :global(.ant-spin-container) {
+    max-height: calc(100vh - 420px);
+    overflow-y: scroll;
+  }
+  :global(.ant-list .ant-list-item) {
+    margin-bottom: 8px;
+    border: 1px solid #cfcfcf;
+    border-radius: 5px;
+  }
+  :global(.ant-list .ant-list-item):hover {
+    box-shadow: 2px 2px 5px #d9d9d9;
+    transition: all 0.3s;
+  }
+  :global(.ant-pro-list-row.ant-pro-list-row-selected) {
+    border: 1px solid #89d0f1;
+  }
+  .title {
+    color: rgb(96, 98, 102);
+    font-weight: 400;
+    font-size: 16px;
+    font-family: Helvetica;
+    font-style: normal;
+    line-height: 16px;
+    letter-spacing: 0px;
+    text-decoration: none;
+  }
+  .label {
+    color: rgb(144, 147, 153);
+    font-weight: 400;
+    font-size: 14px;
+    font-family: Helvetica;
+    font-style: normal;
+    line-height: 24px;
+    letter-spacing: 0px;
+    text-decoration: none;
+  }
+  .lineInfo {
+    margin-top: 16px;
+    margin-bottom: 6px;
+  }
+  :global(.ant-list-item) {
+    position: relative;
+  }
+  :global(.ant-list-item-action > li) {
+    position: unset;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .statusInfo {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: flex;
+  }
+  .select {
+    width: 120;
+    text-align: end;
+  }
+  .status {
+    margin-right: 8px;
+    padding: 12px;
+    color: rgb(90, 90, 90);
+    font-weight: 400;
+    font-size: 14px;
+    font-family: SourceHanSansSC;
+    font-style: normal;
+    line-height: 20px;
+    letter-spacing: 0px;
+    text-decoration: none;
+  }
+  .statusBox {
+    display: flex;
+    align-items: center;
+  }
+  .statusCircle {
+    width: 8px;
+    height: 8px;
+    margin-right: 6px;
+    padding: 0px;
+    font-weight: normal;
+    font-size: 14px;
+    font-style: normal;
+    line-height: 20px;
+    text-align: center;
+    border-color: unset;
+    border-style: none;
+    border-width: 0px;
+    border-radius: 100%;
+  }
+}
+.btn {
+  :global(.ant-modal-content) {
+    border-radius: 10px;
+  }
+  :global(.ant-modal-header) {
+    border-radius: 10px 10px 0 0;
+  }
+  :global(.ant-modal-footer) {
+    display: flex;
+    justify-content: center;
+    text-align: center;
+    .ant-btn-primary {
+      margin-left: 16px !important;
+    }
+  }
+}

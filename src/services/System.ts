@@ -1,0 +1,107 @@
+/*
+ * @fileTile: 系统管理
+ * @Description: 
+ * @Autor: zsf
+ * @Date: 2022-07-14 15:46:27
+ * @LastEditTime: 2022-07-20 17:36:13
+ */
+
+import {apiPost ,apiGet} from '@/utils/axiosFn';
+
+// 添加用户
+export const systemAddUser = async (data: any) => {
+  return await apiPost(`/system/user/add`, data);
+};
+// 获取用户列表
+export const systemUserList = async (params: any) => {
+  const data: any = await apiGet(`/system/user/list`, params);
+  return {
+    success: true,
+    data: data.rows,
+    total:data.total,
+  };
+};
+
+
+//菜单管理模块
+//目录信息
+export const catalogListApi = async (params: any) => {
+  return await apiGet(`/system/menu/getRouters`, params);
+};
+// 创建系统菜单
+export const addCatalogApi = async(params: any) => {
+  return await apiPost(`/system/menu/addMenu`, params);
+}
+// 修改系统菜单
+export const updateCatalogApi = async(params: any) => {
+  return await apiPost(`/system/menu/updateMenu`, params);
+}
+// 删除系统菜单
+export const delCatalogApi = async(params: any) => {
+  return await apiPost(`/system/menu/delMenuById`, params);
+}
+
+//角色列表（分页）
+export const roleListApi = async (params: any) => {
+  const data: any = await apiGet(`/system/role/getRoleList`, params);
+  return {
+    success: true,
+    data: data.rows,
+    total:data.total,
+  };
+};
+// 新增角色信息
+export const addRoleApi = async (data: any) => {
+  return await apiPost(`/system/role/addRole`, data);
+};
+// 修改角色信息
+export const updateRoleApi = async (data: any) => {
+  return await apiPost(`/system/role/updateRole`, data);
+};
+// 删除角色
+export const delRoleApi = async (data: any) => {
+  return await apiPost(`/system/role/deleteRole`, data);
+};
+
+//用户管理
+//用户列表（分页）
+export const Users = async (params: any) => {
+  // return await apiGet(`/system/user/getUserList`, params);
+  const data: any = await apiGet(`/system/user/getUserList`, params);
+  return {
+    success: true,
+    data: data.rows,
+    total:data.total,
+  };
+};
+// 删除-用户信息
+export const UsersDelete = async (data: any) => {
+  return await apiPost(`/system/user/delUser`, data);
+};
+// 新增-用户信息
+export const UsersAdd = async (data: any) => {
+  return await apiPost(`/system/user/addUser`, data);
+};
+// 修改更新-用户信息
+export const UsersUpdate = async (data: any) => {
+  return await apiPost(`/system/user/updateUser`, data);
+};
+// 文件管理-创建人列表
+export const selectAllUserUndownDept = async (data: any) => {
+  return await apiGet(`/system/user/selectAllUserUndownDept`, data);
+};
+
+// 用户新增页面部门下拉列表-用户信息
+
+export const treeSelectList = async (data: any) => {
+  return await apiGet(`/system/dept/treeSelectList`, data);
+ };
+
+ //单个用户关联角色---岗位
+ export const getInfoByUserId = async (data: any) => {
+  return await apiGet(`/system/user/getInfoByUserId`, data);
+ };
+ //单个橘色关联菜单
+ export const getRoleMenuTreeSelectList = async (data: any) => {
+  return await apiGet(`/system/menu/getRoleMenuTreeSelectList`, data);
+ };
