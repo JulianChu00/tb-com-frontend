@@ -257,10 +257,11 @@ export default function DispatchPage(props: object) {
   // 发送短信
   const sendMsg = () => {
     setMessageLoading(true);
-    setEditSuccessVisible(false);
     smsSend(messageParams)
       .then((res) => {
         setMessageLoading(false);
+        setEditSuccessVisible(false);
+        getOrderDetail();
         if (res.code == 200) {
           message.success('短信发送成功');
         } else {
@@ -271,6 +272,7 @@ export default function DispatchPage(props: object) {
         console.log(err);
         message.error(err.msg);
         setMessageLoading(false);
+        setEditSuccessVisible(false);
       });
   };
   const validateData = () => {
@@ -548,6 +550,7 @@ export default function DispatchPage(props: object) {
           <Button
             key="close"
             size="large"
+            disabled={messageLoading}
             style={{
               backgroundColor: 'rgb(153,153,153)',
               color: '#fff',
@@ -579,6 +582,7 @@ export default function DispatchPage(props: object) {
             key="link"
             type="primary"
             size="large"
+            disabled={messageLoading}
             style={{
               minWidth: 100,
               marginLeft: 42,

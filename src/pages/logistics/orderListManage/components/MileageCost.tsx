@@ -31,6 +31,11 @@ export default function MileageCost(props: any) {
                 disabled={transportOrderInfo.status == '5'}
                 min={0}
                 maxLength={50}
+                className={`${
+                  transportOrderInfo.status == '5' || journeyInfo.fillInMileage !== null
+                    ? ''
+                    : styles.error
+                }`}
                 precision={2}
                 width="100%"
                 value={journeyInfo.fillInMileage}
@@ -38,6 +43,19 @@ export default function MileageCost(props: any) {
                   inputOnChange(e, journeyInfo, 'journeyInfo.fillInMileage');
                 }}
               />
+              <div
+                style={{
+                  fontSize: 10,
+                  color: '#ff4d4f',
+                  textAlign: 'center',
+                  display:
+                    transportOrderInfo.status == '5' || journeyInfo.fillInMileage !== null
+                      ? 'none'
+                      : 'block',
+                }}
+              >
+                全程里程必填
+              </div>
             </Descriptions.Item>
             <Descriptions.Item label="重车车程" className={styles.rowStyle}>
               <InputNumber
@@ -45,12 +63,30 @@ export default function MileageCost(props: any) {
                 maxLength={50}
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
+                className={`${
+                  transportOrderInfo.status == '5' || journeyInfo.loadedVehicleMileage !== null
+                    ? ''
+                    : styles.error
+                }`}
                 precision={2}
                 value={journeyInfo.loadedVehicleMileage}
                 onChange={(e) => {
                   inputOnChange(e, journeyInfo, 'journeyInfo.loadedVehicleMileage');
                 }}
               />
+              <div
+                style={{
+                  fontSize: 10,
+                  color: '#ff4d4f',
+                  textAlign: 'center',
+                  display:
+                    transportOrderInfo.status == '5' || journeyInfo.loadedVehicleMileage !== null
+                      ? 'none'
+                      : 'block',
+                }}
+              >
+                重车车程必填
+              </div>
             </Descriptions.Item>
             <Descriptions.Item label="起点里程" className={styles.rowStyle}>
               <InputNumber
@@ -59,11 +95,29 @@ export default function MileageCost(props: any) {
                 precision={2}
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
+                className={`${
+                  transportOrderInfo.status == '5' || journeyInfo.starPointMileage !== null
+                    ? ''
+                    : styles.error
+                }`}
                 value={journeyInfo.starPointMileage}
                 onChange={(e) => {
                   inputOnChange(e, journeyInfo, 'journeyInfo.starPointMileage');
                 }}
               />
+              <div
+                style={{
+                  fontSize: 10,
+                  color: '#ff4d4f',
+                  textAlign: 'center',
+                  display:
+                    transportOrderInfo.status == '5' || journeyInfo.starPointMileage !== null
+                      ? 'none'
+                      : 'block',
+                }}
+              >
+                起点里程必填
+              </div>
             </Descriptions.Item>
             <Descriptions.Item label="装货结束里程" className={styles.rowStyle}>
               <InputNumber
@@ -72,11 +126,29 @@ export default function MileageCost(props: any) {
                 precision={2}
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
+                className={`${
+                  transportOrderInfo.status == '5' || journeyInfo.loadingMileage !== null
+                    ? ''
+                    : styles.error
+                }`}
                 value={journeyInfo.loadingMileage}
                 onChange={(e) => {
                   inputOnChange(e, journeyInfo, 'journeyInfo.loadingMileage');
                 }}
               />
+              <div
+                style={{
+                  fontSize: 10,
+                  color: '#ff4d4f',
+                  textAlign: 'center',
+                  display:
+                    transportOrderInfo.status == '5' || journeyInfo.loadingMileage !== null
+                      ? 'none'
+                      : 'block',
+                }}
+              >
+                装货结束里程必填
+              </div>
             </Descriptions.Item>
             <Descriptions.Item label="卸货结束里程" className={styles.rowStyle}>
               <InputNumber
@@ -85,11 +157,29 @@ export default function MileageCost(props: any) {
                 precision={2}
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
+                className={`${
+                  transportOrderInfo.status == '5' || journeyInfo.unloadingMileage !== null
+                    ? ''
+                    : styles.error
+                }`}
                 value={journeyInfo.unloadingMileage}
                 onChange={(e) => {
                   inputOnChange(e, journeyInfo, 'journeyInfo.unloadingMileage');
                 }}
               />
+              <div
+                style={{
+                  fontSize: 10,
+                  color: '#ff4d4f',
+                  textAlign: 'center',
+                  display:
+                    transportOrderInfo.status == '5' || journeyInfo.unloadingMileage !== null
+                      ? 'none'
+                      : 'block',
+                }}
+              >
+                卸货结束里程必填
+              </div>
             </Descriptions.Item>
             <Descriptions.Item label="备注信息">
               <Input
@@ -112,11 +202,29 @@ export default function MileageCost(props: any) {
                 precision={2}
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
+                className={`${
+                  transportOrderInfo.status == '5' || freightInfo.roadToll !== null
+                    ? ''
+                    : styles.error
+                }`}
                 value={freightInfo.roadToll}
                 onChange={(e) => {
                   inputOnChange(e, freightInfo, 'freightInfo.roadToll');
                 }}
               />
+              <div
+                style={{
+                  fontSize: 10,
+                  color: '#ff4d4f',
+                  textAlign: 'center',
+                  display:
+                    transportOrderInfo.status == '5' || freightInfo.roadToll !== null
+                      ? 'none'
+                      : 'block',
+                }}
+              >
+                过路费必填
+              </div>
             </Descriptions.Item>
             <Descriptions.Item label="洗消费" className={styles.rowStyle}>
               <InputNumber
@@ -125,11 +233,29 @@ export default function MileageCost(props: any) {
                 precision={2}
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
+                className={`${
+                  transportOrderInfo.status == '5' || freightInfo.washingConsumption !== null
+                    ? ''
+                    : styles.error
+                }`}
                 value={freightInfo.washingConsumption}
                 onChange={(e) => {
                   inputOnChange(e, freightInfo, 'freightInfo.washingConsumption');
                 }}
               />
+              <div
+                style={{
+                  fontSize: 10,
+                  color: '#ff4d4f',
+                  textAlign: 'center',
+                  display:
+                    transportOrderInfo.status == '5' || freightInfo.washingConsumption !== null
+                      ? 'none'
+                      : 'block',
+                }}
+              >
+                洗消费必填
+              </div>
             </Descriptions.Item>
             <Descriptions.Item label="食宿费" className={styles.rowStyle}>
               <InputNumber
@@ -138,11 +264,29 @@ export default function MileageCost(props: any) {
                 precision={2}
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
+                className={`${
+                  transportOrderInfo.status == '5' || freightInfo.boardAndLodging !== null
+                    ? ''
+                    : styles.error
+                }`}
                 value={freightInfo.boardAndLodging}
                 onChange={(e) => {
                   inputOnChange(e, freightInfo, 'freightInfo.boardAndLodging');
                 }}
               />
+              <div
+                style={{
+                  fontSize: 10,
+                  color: '#ff4d4f',
+                  textAlign: 'center',
+                  display:
+                    transportOrderInfo.status == '5' || freightInfo.boardAndLodging !== null
+                      ? 'none'
+                      : 'block',
+                }}
+              >
+                食宿费必填
+              </div>
             </Descriptions.Item>
             <Descriptions.Item label="核酸检测费" className={styles.rowStyle}>
               <InputNumber
@@ -151,11 +295,29 @@ export default function MileageCost(props: any) {
                 precision={2}
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
+                className={`${
+                  transportOrderInfo.status == '5' || freightInfo.nucleicAcidTestingFee !== null
+                    ? ''
+                    : styles.error
+                }`}
                 value={freightInfo.nucleicAcidTestingFee}
                 onChange={(e) => {
                   inputOnChange(e, freightInfo, 'freightInfo.nucleicAcidTestingFee');
                 }}
               />
+              <div
+                style={{
+                  fontSize: 10,
+                  color: '#ff4d4f',
+                  textAlign: 'center',
+                  display:
+                    transportOrderInfo.status == '5' || freightInfo.nucleicAcidTestingFee !== null
+                      ? 'none'
+                      : 'block',
+                }}
+              >
+                核酸检测费必填
+              </div>
             </Descriptions.Item>
             <Descriptions.Item label="其他费用" className={styles.rowStyle}>
               <InputNumber

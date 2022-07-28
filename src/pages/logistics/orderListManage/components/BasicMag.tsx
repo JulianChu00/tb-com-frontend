@@ -324,7 +324,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
             <Input
               disabled
               maxLength={50}
-              value={orderInfo.createBy}
+              value={orderInfo.dispatcherName + '/' + orderInfo.dispatcher}
               placeholder="请输入"
               className={styles.inputItem}
             />

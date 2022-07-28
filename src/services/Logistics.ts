@@ -119,7 +119,10 @@ export const cancelTransportOrder = async (params: any) => {
 export const confirmTransportOrder = async (params: any) => {
     return await apiPost(`/logistics/transportOrder/confirmOrder`, params);
 }
-
+// 运输单保存
+export const saveTransportOrder = async (params: any) => {
+    return await apiPost(`/logistics/transportOrder/updateMileageAndFee`, params);
+}
 // 运输单列表--冷链
 export const getColdTransportOrderList = async (params: any) => {
     const data: any = await apiGet(`/logistics/getColdTransportOrderList/list`, params);
