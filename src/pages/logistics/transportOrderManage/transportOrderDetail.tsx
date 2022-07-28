@@ -102,13 +102,11 @@ export default function transportOrderDetail(props: object) {
       ];
       transportOrderNode.forEach((ele) => {
         if (
-          !(
-            ele.timeValue &&
-            ele.addressValue &&
-            ele.mileageValue &&
-            ele.otherValue &&
-            ele.attachmentValue
-          )
+          (ele.timeRequired == 1 && !ele.timeValue) ||
+          (ele.addressRequired == 1 && !ele.addressValue) ||
+          (ele.mileageRequired == 1 && !ele.mileageValue) ||
+          (ele.orderGoodsRequired == 1 && !ele.otherValue) ||
+          (ele.attachmentRequired == 1 && !ele.attachmentValue)
         ) {
           reject([false, '请通知司机完善节点信息后再操作']);
         }
@@ -134,7 +132,8 @@ export default function transportOrderDetail(props: object) {
   const save = async () => {
     try {
       setLoading(true);
-      const result = await saveTransportOrder(orderDetail);
+      const { mileageAndFeeInfo, transportOrderInfo } = orderDetail;
+      const result = await saveTransportOrder({ mileageAndFeeInfo, transportOrderInfo });
       setLoading(false);
       if (result.code != 200) {
         message.error(result.msg);
@@ -150,8 +149,9 @@ export default function transportOrderDetail(props: object) {
   const confirmInfo = async () => {
     setConfirmVisible(false);
     try {
+      const { mileageAndFeeInfo, transportOrderInfo } = orderDetail;
       setLoading(true);
-      const result = await confirmTransportOrder(orderDetail);
+      const result = await confirmTransportOrder({ mileageAndFeeInfo, transportOrderInfo });
       setLoading(false);
       if (result.code != 200) {
         message.error(result.msg);

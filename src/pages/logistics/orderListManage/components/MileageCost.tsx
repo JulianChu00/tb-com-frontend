@@ -32,7 +32,8 @@ export default function MileageCost(props: any) {
                 min={0}
                 maxLength={50}
                 className={`${
-                  transportOrderInfo.status == '5' || journeyInfo.fillInMileage !== null
+                  transportOrderInfo.status == '5' ||
+                  (journeyInfo.fillInMileage !== null && journeyInfo.fillInMileage >= 0)
                     ? ''
                     : styles.error
                 }`}
@@ -49,12 +50,13 @@ export default function MileageCost(props: any) {
                   color: '#ff4d4f',
                   textAlign: 'center',
                   display:
-                    transportOrderInfo.status == '5' || journeyInfo.fillInMileage !== null
+                    transportOrderInfo.status == '5' ||
+                    (journeyInfo.fillInMileage !== null && journeyInfo.fillInMileage >= 0)
                       ? 'none'
                       : 'block',
                 }}
               >
-                全程里程必填
+                全程里程必填且不小于零
               </div>
             </Descriptions.Item>
             <Descriptions.Item label="重车车程" className={styles.rowStyle}>
@@ -64,7 +66,9 @@ export default function MileageCost(props: any) {
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
                 className={`${
-                  transportOrderInfo.status == '5' || journeyInfo.loadedVehicleMileage !== null
+                  transportOrderInfo.status == '5' ||
+                  (journeyInfo.loadedVehicleMileage !== null &&
+                    journeyInfo.loadedVehicleMileage >= 0)
                     ? ''
                     : styles.error
                 }`}
@@ -80,12 +84,14 @@ export default function MileageCost(props: any) {
                   color: '#ff4d4f',
                   textAlign: 'center',
                   display:
-                    transportOrderInfo.status == '5' || journeyInfo.loadedVehicleMileage !== null
+                    transportOrderInfo.status == '5' ||
+                    (journeyInfo.loadedVehicleMileage !== null &&
+                      journeyInfo.loadedVehicleMileage >= 0)
                       ? 'none'
                       : 'block',
                 }}
               >
-                重车车程必填
+                重车车程必填且不小于零
               </div>
             </Descriptions.Item>
             <Descriptions.Item label="起点里程" className={styles.rowStyle}>
@@ -96,7 +102,8 @@ export default function MileageCost(props: any) {
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
                 className={`${
-                  transportOrderInfo.status == '5' || journeyInfo.starPointMileage !== null
+                  transportOrderInfo.status == '5' ||
+                  (journeyInfo.starPointMileage !== null && journeyInfo.starPointMileage >= 0)
                     ? ''
                     : styles.error
                 }`}
@@ -111,12 +118,13 @@ export default function MileageCost(props: any) {
                   color: '#ff4d4f',
                   textAlign: 'center',
                   display:
-                    transportOrderInfo.status == '5' || journeyInfo.starPointMileage !== null
+                    transportOrderInfo.status == '5' ||
+                    (journeyInfo.starPointMileage !== null && journeyInfo.starPointMileage >= 0)
                       ? 'none'
                       : 'block',
                 }}
               >
-                起点里程必填
+                起点里程必填且不小于零
               </div>
             </Descriptions.Item>
             <Descriptions.Item label="装货结束里程" className={styles.rowStyle}>
@@ -127,7 +135,8 @@ export default function MileageCost(props: any) {
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
                 className={`${
-                  transportOrderInfo.status == '5' || journeyInfo.loadingMileage !== null
+                  transportOrderInfo.status == '5' ||
+                  (journeyInfo.loadingMileage !== null && journeyInfo.loadingMileage >= 0)
                     ? ''
                     : styles.error
                 }`}
@@ -142,12 +151,13 @@ export default function MileageCost(props: any) {
                   color: '#ff4d4f',
                   textAlign: 'center',
                   display:
-                    transportOrderInfo.status == '5' || journeyInfo.loadingMileage !== null
+                    transportOrderInfo.status == '5' ||
+                    (journeyInfo.loadingMileage !== null && journeyInfo.loadingMileage >= 0)
                       ? 'none'
                       : 'block',
                 }}
               >
-                装货结束里程必填
+                装货结束里程必填且不小于零
               </div>
             </Descriptions.Item>
             <Descriptions.Item label="卸货结束里程" className={styles.rowStyle}>
@@ -158,7 +168,8 @@ export default function MileageCost(props: any) {
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
                 className={`${
-                  transportOrderInfo.status == '5' || journeyInfo.unloadingMileage !== null
+                  transportOrderInfo.status == '5' ||
+                  (journeyInfo.unloadingMileage !== null && journeyInfo.unloadingMileage >= 0)
                     ? ''
                     : styles.error
                 }`}
@@ -173,12 +184,13 @@ export default function MileageCost(props: any) {
                   color: '#ff4d4f',
                   textAlign: 'center',
                   display:
-                    transportOrderInfo.status == '5' || journeyInfo.unloadingMileage !== null
+                    transportOrderInfo.status == '5' ||
+                    (journeyInfo.unloadingMileage !== null && journeyInfo.unloadingMileage >= 0)
                       ? 'none'
                       : 'block',
                 }}
               >
-                卸货结束里程必填
+                卸货结束里程必填且不小于零
               </div>
             </Descriptions.Item>
             <Descriptions.Item label="备注信息">
@@ -203,7 +215,8 @@ export default function MileageCost(props: any) {
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
                 className={`${
-                  transportOrderInfo.status == '5' || freightInfo.roadToll !== null
+                  transportOrderInfo.status == '5' ||
+                  (freightInfo.roadToll !== null && freightInfo.roadToll >= 0)
                     ? ''
                     : styles.error
                 }`}
@@ -218,12 +231,13 @@ export default function MileageCost(props: any) {
                   color: '#ff4d4f',
                   textAlign: 'center',
                   display:
-                    transportOrderInfo.status == '5' || freightInfo.roadToll !== null
+                    transportOrderInfo.status == '5' ||
+                    (freightInfo.roadToll !== null && freightInfo.roadToll >= 0)
                       ? 'none'
                       : 'block',
                 }}
               >
-                过路费必填
+                过路费必填且不小于零
               </div>
             </Descriptions.Item>
             <Descriptions.Item label="洗消费" className={styles.rowStyle}>
@@ -234,7 +248,8 @@ export default function MileageCost(props: any) {
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
                 className={`${
-                  transportOrderInfo.status == '5' || freightInfo.washingConsumption !== null
+                  transportOrderInfo.status == '5' ||
+                  (freightInfo.washingConsumption !== null && freightInfo.washingConsumption >= 0)
                     ? ''
                     : styles.error
                 }`}
@@ -249,12 +264,13 @@ export default function MileageCost(props: any) {
                   color: '#ff4d4f',
                   textAlign: 'center',
                   display:
-                    transportOrderInfo.status == '5' || freightInfo.washingConsumption !== null
+                    transportOrderInfo.status == '5' ||
+                    (freightInfo.washingConsumption !== null && freightInfo.washingConsumption >= 0)
                       ? 'none'
                       : 'block',
                 }}
               >
-                洗消费必填
+                洗消费必填且不小于零
               </div>
             </Descriptions.Item>
             <Descriptions.Item label="食宿费" className={styles.rowStyle}>
@@ -265,7 +281,8 @@ export default function MileageCost(props: any) {
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
                 className={`${
-                  transportOrderInfo.status == '5' || freightInfo.boardAndLodging !== null
+                  transportOrderInfo.status == '5' ||
+                  (freightInfo.boardAndLodging !== null && freightInfo.boardAndLodging >= 0)
                     ? ''
                     : styles.error
                 }`}
@@ -280,12 +297,13 @@ export default function MileageCost(props: any) {
                   color: '#ff4d4f',
                   textAlign: 'center',
                   display:
-                    transportOrderInfo.status == '5' || freightInfo.boardAndLodging !== null
+                    transportOrderInfo.status == '5' ||
+                    (freightInfo.boardAndLodging !== null && freightInfo.boardAndLodging >= 0)
                       ? 'none'
                       : 'block',
                 }}
               >
-                食宿费必填
+                食宿费必填且不小于零
               </div>
             </Descriptions.Item>
             <Descriptions.Item label="核酸检测费" className={styles.rowStyle}>
@@ -296,7 +314,9 @@ export default function MileageCost(props: any) {
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
                 className={`${
-                  transportOrderInfo.status == '5' || freightInfo.nucleicAcidTestingFee !== null
+                  transportOrderInfo.status == '5' ||
+                  (freightInfo.nucleicAcidTestingFee !== null &&
+                    freightInfo.nucleicAcidTestingFee >= 0)
                     ? ''
                     : styles.error
                 }`}
@@ -311,12 +331,14 @@ export default function MileageCost(props: any) {
                   color: '#ff4d4f',
                   textAlign: 'center',
                   display:
-                    transportOrderInfo.status == '5' || freightInfo.nucleicAcidTestingFee !== null
+                    transportOrderInfo.status == '5' ||
+                    (freightInfo.nucleicAcidTestingFee !== null &&
+                      freightInfo.nucleicAcidTestingFee >= 0)
                       ? 'none'
                       : 'block',
                 }}
               >
-                核酸检测费必填
+                核酸检测费必填且不小于零
               </div>
             </Descriptions.Item>
             <Descriptions.Item label="其他费用" className={styles.rowStyle}>
