@@ -1,9 +1,9 @@
 /*
- * @fileTile: 
+ * @fileTile: 冷链订单调度-基础信息
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-25 19:40:46
- * @LastEditTime: 2022-07-27 14:58:52
+ * @LastEditTime: 2022-07-28 13:11:46
  */
 import React from 'react'
 import { Button, Divider, Col, Form, Input, Row, Select, DatePicker } from 'antd';
@@ -65,12 +65,12 @@ export default function BasicMsg(props: any) {
                                 required: true,
                             },
                         ]}
-
                     >
                         <DatePicker style={{ width: '100%' }} />
                     </Form.Item>
                 </Col>
-                <Col span={6}>
+
+                <Col span={12}>
                     <Form.Item
                         label="装货地点"
                         name="loadingPlace"
@@ -79,6 +79,15 @@ export default function BasicMsg(props: any) {
                                 required: true,
                             },
                         ]}
+                        labelCol={
+                            {
+                                span: 4,
+                                offset: 0
+                            }
+                        }
+                        wrapperCol={{
+                            span:20
+                        }}
 
                     >
                         <Input />
@@ -113,21 +122,13 @@ export default function BasicMsg(props: any) {
                         ]}
 
                     >
-                        <Select>
-                            <Option>1111</Option>
-                            <Option>22</Option>
-                        </Select>
+                        <Input maxLength={50} />
                     </Form.Item>
                 </Col>
                 <Col span={6}>
                     <Form.Item
                         label="创建人"
                         name="createBy"
-                    // rules={[
-                    //     {
-                    //         required: true,
-                    //     },
-                    // ]}
 
                     >
                         <Input disabled />
@@ -137,11 +138,6 @@ export default function BasicMsg(props: any) {
                     <Form.Item
                         label="创建时间"
                         name="createTime"
-                    // rules={[
-                    //     {
-                    //         required: true,
-                    //     },
-                    // ]}
 
                     >
                         <DatePicker style={{ width: '100%' }} disabled />
@@ -165,10 +161,19 @@ export default function BasicMsg(props: any) {
                         </Select>
                     </Form.Item>
                 </Col>
-                <Col span={6} >
+                <Col span={12} >
                     <Form.Item
                         label="备注说明"
                         name="remark"
+                        labelCol={
+                            {
+                                span: 4,
+                                offset: 0
+                            }
+                        }
+                        wrapperCol={{
+                            span:20
+                        }}
                     >
                         <Input style={{ width: '100%' }} />
                     </Form.Item>
