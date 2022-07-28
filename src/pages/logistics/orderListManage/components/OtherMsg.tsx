@@ -23,9 +23,9 @@ export default function OtherMsg(props: any) {
         <Input
           placeholder="驾驶员或调度员上传的运输记录信息，主要是一些异常或者需要报备的事情"
           disabled={transportOrderInfo.status == '5'}
-          value={transportOrderInfo.remark}
+          value={transportOrderInfo.transportInfo}
           onChange={(e) => {
-            inputOnChange(e.target.value, 'remark');
+            inputOnChange(e.target.value, 'transportInfo');
           }}
         />
       </div>

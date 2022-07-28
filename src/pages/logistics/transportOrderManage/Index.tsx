@@ -33,6 +33,7 @@ export default function Index() {
   const [exportVisible, setExportVisible] = useState(false);
   const [orderType, setOrderType] = useState('pigs');
   const [queryParams, setQueryParams] = useState({}); //查询参数
+  const [exportLoading, setExportLoading] = useState(false); //导出loading
 
   const rowSelection = {
     onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
@@ -114,10 +115,11 @@ export default function Index() {
   };
   const downLoadData = () => {
     queryParams.pageSize = 99999999;
+    setExportLoading(true);
     exportData(
       '/logistics/transportOrder/exportList',
-      { ...queryParams, exportOrderType: orderType },
-      setExportVisible,
+      { ...queryParams },
+      setExportLoading,
       '运输单数据.xlsx',
     );
   };
@@ -432,15 +434,19 @@ export default function Index() {
             },
           },
           actions: [
-            <Button
-              type="primary"
-              key="primary"
-              onClick={() => {
-                setExportVisible(true);
-              }}
-            >
-              导出
-            </Button>,
+            <div key="export" style={{ textAlign: 'end' }}>
+              <Button
+                type="primary"
+                key="primary"
+                disabled={!queryParams.orderType}
+                onClick={downLoadData}
+              >
+                导出
+              </Button>
+              <div key="tip" style={{ marginTop: 10 }}>
+                <span style={{ color: 'red' }}>*</span> 请先选择业务类型后导出
+              </div>
+            </div>,
           ],
         }}
       />
