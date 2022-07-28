@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2022-07-20 20:59:38
+ * @LastEditTime: 2022-07-28 17:18:12
  */
 
 // 静态图片位置
@@ -61,7 +61,7 @@ export const transportStatusColor = {
     5: 'rgb(191, 191, 191)'
 }
 // 下载模板文件
-export const DOWNLOAD_URL = 'http://220.178.229.68:9000/test1/2022/07/27/d2427704ec8c49b7b89965e7a29bcfdf.xls?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=admin%2F20220727%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20220727T010057Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=d38df4bb609cee3b3358dd98a098ceb4167f0d778839d4667804a097bde95b5e'
+export const DOWNLOAD_URL = 'http://bms.tianbang.com:9000/logisticssys/2022/07/28/e76c937a55cc4f8081a1633a4e80300e.xls?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=admin%2F20220728%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20220728T091436Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=fdcef4dd6c147e16bfa0c9d3bf9b1add0dfbceddf5061fa0d71b503f600fd386'
 
 // 冷链--订单类型
 export const coldOrderTypeList = {

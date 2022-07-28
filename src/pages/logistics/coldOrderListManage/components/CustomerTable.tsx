@@ -3,11 +3,11 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-23 13:56:48
- * @LastEditTime: 2022-07-28 08:48:58
+ * @LastEditTime: 2022-07-28 16:59:02
  */
 
 import React, { useEffect, useState } from 'react';
-import { Table, Space, Popover, Button, Divider, Form, InputNumber, DatePicker, Input, Popconfirm } from 'antd'
+import { Table, Space, Popover, Button, Divider,Modal, Form, InputNumber, DatePicker, Input, Popconfirm } from 'antd'
 import { getMomentDate, getFormatDate, randomString } from '@/utils/utils'
 import { PlusOutlined, MinusOutlined } from '@ant-design/icons';
 import styles from '../dispatch.less'
@@ -35,7 +35,7 @@ interface EditableCellProps extends React.HTMLAttributes<HTMLElement> {
     children: React.ReactNode;
 }
 // 校验联系方式
-const checkContact = (rule:any, value:string, callback:any) => {
+const checkContact = (rule: any, value: string, callback: any) => {
     let regExp1 = /^1(3|4|5|6|7|8|9)\d{9}$/;
     let regExp2 = /^\d{3}-\d{7,8}|\d{4}-\d{7,8}$/
     if (!value || regExp1.test(value) || regExp2.test(value)) {
@@ -108,7 +108,19 @@ export default function Index(props: any) {
 
     }, [])
 
-
+    // 备注
+    const showRemark=(record:any)=>{
+        Modal.info({
+            title: '备注',
+            content: (
+              <div>
+                <p>some messages...some messages...</p>
+                <p>some messages...some messages...</p>
+              </div>
+            ),
+            onOk() {},
+          });
+    }
 
     // 追加货物
     const appendGood = (record: any) => {
@@ -172,7 +184,7 @@ export default function Index(props: any) {
             dataIndex: 'salesmanTelephone',
             key: 'salesmanTelephone',
             editable: true,
-            width: 200,
+            width: 150,
         },
         {
             title: '业务员下单时间',
@@ -186,14 +198,14 @@ export default function Index(props: any) {
             dataIndex: 'customeName',
             key: 'customeName',
             editable: true,
-            width: 200,
+            width: 150,
         },
         {
             title: '客户联系方式',
             dataIndex: 'customerTelephone',
             key: 'customerTelephone',
             editable: true,
-            width: 200,
+            width: 150,
         },
         {
             title: '客户要求到货时间',
@@ -238,6 +250,11 @@ export default function Index(props: any) {
                     <span style={{ color: '#1890ff', cursor: 'pointer' }} onClick={() => {
                         appendGood(record)
                     }}>追加货物</span>
+
+                    <span style={{ color: '#1890ff', cursor: 'pointer' }} onClick={() => {
+                        showRemark(record)
+                    }}>备注</span>
+
                     <Popconfirm
                         title="确定删除该客户吗？"
                         onConfirm={() => { deleteCustomer(record) }}
