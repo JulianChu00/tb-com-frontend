@@ -86,7 +86,7 @@ export default function transportOrderDetail(props: object) {
   };
   const validateData = () => {
     return new Promise<void>((resolve, reject) => {
-      const transportOrderNode = orderDetail.transportOrderNode;
+      const nodeRequiredList = orderDetail.nodeRequiredList;
       const mileageAndFeeInfo = orderDetail.mileageAndFeeInfo;
       const { freightInfo, journeyInfo } = mileageAndFeeInfo;
       const validateKey = [
@@ -100,7 +100,7 @@ export default function transportOrderDetail(props: object) {
         'boardAndLodging',
         'nucleicAcidTestingFee',
       ];
-      transportOrderNode.forEach((ele) => {
+      nodeRequiredList.forEach((ele) => {
         if (
           (ele.timeRequired == 1 && !ele.timeValue) ||
           (ele.addressRequired == 1 && !ele.addressValue) ||
@@ -169,7 +169,9 @@ export default function transportOrderDetail(props: object) {
       console.log(result);
       setConfirmVisible(true);
     } catch (error) {
-      if (error && !error[0]) message.error(error[1]);
+      console.log(error);
+
+      if (error && !error[0] && error[1]) message.error(error[1]);
     }
   };
   const confirmCancel = () => {
