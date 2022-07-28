@@ -350,6 +350,12 @@ export const isCanSumbitFn = (roleName) => {
   }
   return onOff;
 }
+/**
+ * @description: 生成随机字符串
+ * @param {*} len 想要生成的字符串长度
+ * @return {*}
+ * @author: zsf
+ */
 export const randomString = (len) => {
   len = len || 32;
   let $chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';

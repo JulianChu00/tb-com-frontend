@@ -3,20 +3,30 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-25 19:40:46
- * @LastEditTime: 2022-07-26 11:43:23
+ * @LastEditTime: 2022-07-27 14:58:52
  */
 import React from 'react'
 import { Button, Divider, Col, Form, Input, Row, Select, DatePicker } from 'antd';
-import styles from '../dispatch.less'
-import type { FormInstance } from 'antd/es/form';
-const {Option}=Select
+import { getFormatDate } from '@/utils/utils'
+const { Option } = Select
 export default function BasicMsg(props: any) {
-    const {setBasicForm}=props;
+    const { setBasicForm, orderInfo, updateOrderDetail } = props;
     const [form] = Form.useForm();
     setBasicForm(form)
+
     const onFinish = (values: any) => {
-        console.log('Received values of form: ', values);
+        // updateOrderDetail(values,'orderInfo')
     };
+    const onValuesChange = (changedValues: any, allValues: any) => {
+        const { abutmentTime, createTime, ...restValues } = allValues
+        let newParams = {
+            ...restValues,
+            abutmentTime: getFormatDate(abutmentTime),
+            createTime: getFormatDate(createTime),
+        }
+        updateOrderDetail(newParams, 'orderInfo')
+
+    }
     return <>
         <Divider dashed>基础信息</Divider>
         <Form
@@ -28,25 +38,28 @@ export default function BasicMsg(props: any) {
             }}
             labelAlign="right"
             labelWrap
-
+            initialValues={{
+                ...orderInfo,
+            }}
             form={form}
             onFinish={onFinish}
+            onValuesChange={onValuesChange}
             style={{ margin: '8px' }}
         >
             <Row>
                 <Col span={6}>
                     <Form.Item
                         label="销售订单号"
-                        name="carrierName"
-                        
+                        name="salesOrderNo"
+
                     >
-                        <Input disabled/>
+                        <Input disabled />
                     </Form.Item>
                 </Col>
                 <Col span={6}>
                     <Form.Item
                         label="靠台时间"
-                        name="legalPerson"
+                        name="abutmentTime"
                         rules={[
                             {
                                 required: true,
@@ -60,7 +73,7 @@ export default function BasicMsg(props: any) {
                 <Col span={6}>
                     <Form.Item
                         label="装货地点"
-                        name="legalPerson"
+                        name="loadingPlace"
                         rules={[
                             {
                                 required: true,
@@ -76,23 +89,23 @@ export default function BasicMsg(props: any) {
                 <Col span={6}>
                     <Form.Item
                         label="订单类型"
-                        name="carrierName"
+                        name="orderType"
                         rules={[
                             {
                                 required: true,
                             },
                         ]}
                     >
-                        <Select style={{width:'100%'}}>
-                            <Option>24小时</Option>
-                            <Option>48小时</Option>
+                        <Select style={{ width: '100%' }}>
+                            <Option value='24'>24小时</Option>
+                            <Option value='48'>48小时</Option>
                         </Select>
                     </Form.Item>
                 </Col>
                 <Col span={6}>
                     <Form.Item
                         label="运费归属"
-                        name="legalPerson"
+                        name="freightAttribution"
                         rules={[
                             {
                                 required: true,
@@ -100,7 +113,7 @@ export default function BasicMsg(props: any) {
                         ]}
 
                     >
-                         <Select>
+                        <Select>
                             <Option>1111</Option>
                             <Option>22</Option>
                         </Select>
@@ -109,29 +122,29 @@ export default function BasicMsg(props: any) {
                 <Col span={6}>
                     <Form.Item
                         label="创建人"
-                        name="legalPerson"
-                        // rules={[
-                        //     {
-                        //         required: true,
-                        //     },
-                        // ]}
+                        name="createBy"
+                    // rules={[
+                    //     {
+                    //         required: true,
+                    //     },
+                    // ]}
 
                     >
-                        <Input disabled/>
+                        <Input disabled />
                     </Form.Item>
                 </Col>
                 <Col span={6}>
                     <Form.Item
                         label="创建时间"
-                        name="legalPerson"
-                        // rules={[
-                        //     {
-                        //         required: true,
-                        //     },
-                        // ]}
+                        name="createTime"
+                    // rules={[
+                    //     {
+                    //         required: true,
+                    //     },
+                    // ]}
 
                     >
-                        <DatePicker  style={{ width: '100%' }} disabled/>
+                        <DatePicker style={{ width: '100%' }} disabled />
                     </Form.Item>
                 </Col>
             </Row>
@@ -139,38 +152,28 @@ export default function BasicMsg(props: any) {
                 <Col span={6}>
                     <Form.Item
                         label="是否加急"
-                        name="carrierName"
+                        name="urgentStatus"
                         rules={[
                             {
                                 required: true,
                             },
                         ]}
                     >
-                    <Select>
-                            <Option>是</Option>
-                            <Option>否</Option>
+                        <Select>
+                            <Option value='是'>是</Option>
+                            <Option value='否'>否</Option>
                         </Select>
                     </Form.Item>
                 </Col>
                 <Col span={6} >
                     <Form.Item
                         label="备注说明"
-                        name="legalPerson"
-                        rules={[
-                            {
-                                required: true,
-                            },
-                        ]}
-
+                        name="remark"
                     >
                         <Input style={{ width: '100%' }} />
                     </Form.Item>
                 </Col>
-             
             </Row>
-
         </Form>
-
     </>
-
 }

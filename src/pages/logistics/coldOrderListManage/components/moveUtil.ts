@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-25 14:33:23
- * @LastEditTime: 2022-07-25 15:15:16
+ * @LastEditTime: 2022-07-27 09:51:01
  */
 /**
  * @description: 
@@ -34,7 +34,7 @@ export const upDataList = (record: any, dataSource: any, callBack: any) => {
             newCustomerData[index] = newCustomerData[index - 1];
             newCustomerData[index - 1] = downPoint;
             let new_data = newCustomerData.sort((a, b) => { return a.index - b.index })
-            callBack(new_data)
+            callBack(new_data,'orderDetailList')
 
         }
     }
@@ -62,7 +62,7 @@ export const downDataList = (record: any, dataSource: any, callBack: any) => {
             newCustomerData[index] = newCustomerData[index + 1];
             newCustomerData[index + 1] = downPoint;
             let new_data = newCustomerData.sort((a, b) => { return a.index - b.index })
-            callBack(new_data)
+            callBack(new_data,'orderDetailList')
         }
     }
 }
@@ -84,7 +84,7 @@ export const topDataList = (record: any, dataSource: any, callBack: any) => {
         }
     })
     let new_data = newData.sort((a, b) => { return a.index - b.index })
-    callBack(new_data)
+    callBack(new_data,'orderDetailList')
 }
 // 置底
 export const bottomDataList = (record: any, dataSource: any, callBack: any) => {
@@ -102,5 +102,5 @@ export const bottomDataList = (record: any, dataSource: any, callBack: any) => {
         }
     })
     let new_data = newData.sort((a, b) => { return a.index - b.index })
-    callBack(new_data)
+    callBack(new_data,'orderDetailList')
 }
