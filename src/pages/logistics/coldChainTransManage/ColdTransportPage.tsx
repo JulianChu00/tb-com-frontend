@@ -1,11 +1,10 @@
 //查看运输单信息--冷链
 import React, { useState, useEffect } from 'react';
-import { ArrowLeftOutlined, CheckCircleFilled } from '@ant-design/icons';
+import { CheckCircleFilled, LeftOutlined } from '@ant-design/icons';
 import { Space, Button, Modal, message } from 'antd';
 import styles from './coldTransportPageStyle.less';
 import { Loading } from '@/components/Loading';
-import { logisticsOrderStatusList } from '@/utils/common';//物流订单的状态
-import { getColdOrderDetailInfo } from '@/services/Logistics';//订单详情
+import { getColdOrderDetailInfo,cancelColdTransportOrder,confirmColdTransportOrder } from '@/services/Logistics';//订单详情
 
 import Dispatch from './components/Dispatch';//调度信息
 import OrderInfoIndex from './components/OrderInfo/Index';//订单信息
@@ -13,202 +12,138 @@ import MileageCostMsg from './components/MileageCostMsg';//里程&费用信息
 import OtherMsg from './components/OtherMsg';//其他信息
 //运输单列表
 const new_list={
-  orderGoods:[{
-    createBy: "admin",
-    createTime: "2022-07-25 12:52:27",
-    customerAddr: null,
-    customerName: null,
-    customerTelphone: null,
-    deliveryTime: null,
-    goodsAvgWeight: 44,
-    goodsName: null,
-    goodsNumber: 44,
-    goodsStatus: null,
-    goodsType: "生猪",
-    id: 242,
-    mark: 0,
-    orderNo: "TBSL20220725001018",
-    params: {},
-    remark: null,
-    searchValue: null,
-    updateBy: null,
-    updateTime: null,
-  }],
+  orderNo: '订单号111',
+  schedulingInfoList: [{
+    carrier: '承运商-凯高物流',
+    transportOrderNo: '运输单号',
+    plateNumber: '苏A88888',
+    driverName: '驾驶员11',
+    mobilePhone: '15626337465',
+    remarks: '备注111',
+  }],//调度信息列表
   orderInfo:{
-    carNumber: null,
-    carRequire: null,
-    createBy: "admin",
-    createTime: "2022-07-25 09:23:55",
-    dataStatus: "1",
-    deadline: null,
-    deptName: "东营大区",
-    deptNo: "103",
-    dispatcher: null,
-    dispatcherTelephone: null,
-    fileId: null,
-    fileName: "TBWL20220725001018",
-    fileUploadId: "48",
-    freightAttribution: "定远汉世伟",
-    id: 210,
-    loadingPlace: "藕塘育肥场（安徽省滁州市定远县大栾村）",
-    loadingPlaceLatitude: null,
-    loadingPlaceLongitude: null,
-    loadingPointContact: "殷敏",
-    loadingPointTelephone: "13585195861",
-    loadingTime: "2022-07-22 16:00",
-    orderCreatePerson: null,
-    orderDate: "2022-07-25 09:23:55",
-    orderName: null,
-    orderNo: "TBSL20220725001018",
-    orderOriginator: null,
-    orderOriginatorTelephone: null,
-    orderSource: null,
-    orderStatus: "2",
-    orderStatusDesc: "进行中",
-    orderType: "3",
-    orderTypeDesc: "肥猪送宰订单",
-    params: {},
-    remark: null,
-    searchValue: null,
-    telephone: null,
-    unloadingPlace: "天邦股份临泉屠宰场（安徽省阜阳市临泉县杨桥镇创业路与新安中路交叉口东南260米）",
-    unloadingPlaceLatitude: null,
-    unloadingPlaceLongitude: null,
-    unloadingPointContact: "王霸",
-    unloadingPointTelephone: "13585195862",
-    updateBy: "admin",
-    updateTime: "2022-07-25 12:52:27",
-    urgentStatus: "1",
+    salesOrderNo: '销售订单号',
+    abutmentTime: '2022-09-22',//靠台时间
+    loadingPlace: '装货地点',
+    orderType: '24',//订单类型
+    freightAttribution: '运费归属',
+    createBy: '创建人',
+    createTime: '2022-04-23',
+    urgentStatus: '是',//是否加急
+    remark: '备注说明',
+  },//订单信息
+  orderDetailList: [{
+    name: '张三',
+    goodsTime: '2022-1-2',
+    address: '江苏省南京市',
+    ywy:'张三',
+    ywylxfs:'16744366743',
+    ywyxdsj: '2022-6-4',
+    index:1,
+    khlxfs:'13465334561',
+    goods: [{
+      goodsId: '货物Id1',
+      typeOfGoods: '腊肉',
+      productLevel: '良好',
+      goodsNumber: '87',
+      goodsWeight: '95',
+    },{
+      goodsId: '货物Id2',
+      typeOfGoods: '肉脯',
+      productLevel: '优良',
+      goodsNumber: '99',
+      goodsWeight: '34',
+    }
+    ],
   },
-  orderNode:[{
-    addressRequired: null,
-    attachmentRequired: null,
-    createBy: "admin",
-    createTime: "2022-07-25 09:23:55",
-    id: 1302,
-    mark: 0,
-    mileageRequired: null,
-    nodeRequired: 0,
-    orderGoodsRequired: null,
-    orderNo: "TBSL20220725001018",
-    orderNodeCode: "1",
-    orderNodeName: "起点",
-    orderNodeSort: "1",
-    otherRequired: null,
-    params: {},
-    remark: null,
-    searchValue: null,
-    timeRequired: null,
-    updateBy: "admin",
-    updateTime: "2022-07-25 12:52:27"
-  },{
-    addressRequired: null,
-    attachmentRequired: null,
-    createBy: "admin",
-    createTime: "2022-07-25 09:23:55",
-    id: 1303,
-    mark: 0,
-    mileageRequired: null,
-    nodeRequired: 1,
-    orderGoodsRequired: null,
-    orderNo: "TBSL20220725001018",
-    orderNodeCode: "2",
-    orderNodeName: "采样点",
-    orderNodeSort: "2",
-    otherRequired: null,
-    params: {},
-    remark: null,
-    searchValue: null,
-    timeRequired: null,
-    updateBy: "admin",
-    updateTime: "2022-07-25 12:52:27",
-  },{
-    addressRequired: null,
-    attachmentRequired: null,
-    createBy: "admin",
-    createTime: "2022-07-25 09:23:55",
-    id: 1304,
-    mark: 0,
-    mileageRequired: null,
-    nodeRequired: 1,
-    orderGoodsRequired: null,
-    orderNo: "TBSL20220725001018",
-    orderNodeCode: "3",
-    orderNodeName: "洗消点",
-    orderNodeSort: "3",
-    otherRequired: null,
-    params: {},
-    remark: null,
-    searchValue: null,
-    timeRequired: null,
-    updateBy: "admin",
-    updateTime: "2022-07-25 12:52:27",
-  }],
-  orderVehicle:[{
-    carNo: "开物物流",
-    carrierId: null,
-    carrierName: "开物物流",
-    createBy: "admin",
-    createTime: "2022-07-25 12:52:27",
-    driverId: null,
-    driverName: "开物物流",
-    id: 728,
-    mark: 0,
-    orderNo: "TBSL20220725001018",
-    params: {},
-    remark: null,
-    searchValue: null,
-    telephone: "15650865856",
-    transportOrderNo: "TBSL20220725001018YSD0004",
-    updateBy: "admin",
-    updateTime: "2022-07-25 12:45:26",
-  },{
-    carNo: "开物物流",
-    carrierId: null,
-    carrierName: "开物物流",
-    createBy: "admin",
-    createTime: "2022-07-25 12:52:27",
-    driverId: null,
-    driverName: "开物物流",
-    id: 729,
-    mark: 0,
-    orderNo: "TBSL20220725001018",
-    params: {},
-    remark: null,
-    searchValue: null,
-    telephone: "15650865856",
-    transportOrderNo: "TBSL20220725001018YSD0005",
-    updateBy: "admin",
-    updateTime: "2022-07-25 12:45:26",
-  }]
+  {
+    name: '李四',
+    goodsTime: '2022-10-2',
+    address: '安徽省',
+    khlxfs:'13465334561',
+    index:1,
+    ywy:'张三',
+    ywylxfs:'16744366743',
+    ywyxdsj: '2022-6-4',
+    goods: [{
+      goodsId: '猪肉Id3',
+      typeOfGoods: '排骨',
+      productLevel: '优良',
+      goodsNumber: '87',
+      goodsWeight: '56',
+    }],
+  }],//订单详情
+  mileageAndFeeInfo:{
+    yunshuquanchenlichen: 180,
+    chongchelichen:200,
+    kaotailichen:50,
+    xiehuojieshulichen:54,
+    beizhuxinxi:'天邦股份',
+    guolufei:99,
+    xixiaofei:100,
+    shisufei:150,
+    hesuanjiancefei:88,
+    qitafeiyong:50,
+    beizhuxinxiy:'红楼梦',
+    journeyInfo:{
+      fillInMileage: "0.00",
+      fillInMileageId: null,
+      loadedVehicleMileage: "0.00",
+      loadedVehicleMileageId: null,
+      loadingMileage: null,
+      loadingMileageId: null,
+      navigationMileage: null,
+      navigationMileageId: null,
+      nodeRemark: null,
+      settlementMileage: null,
+      settlementMileageId: null,
+      starPointMileage: null,
+      starPointMileageId: null,
+      unloadingMileage: null,
+      unloadingMileageId: null
+    }
+  },
+  transportOrderInfo:{
+    status:'5',
+  },
+  remark:'其他信息'
 }
 
 interface OrderStatusObjProps {
   orderStatus: any;
-  dataStatus: string | number;
+  statusDesc: string;
+  operationStatus: string;
 }
 
 export default function DispatchPage(props: object) {
   const [loading, setLoading] = useState(false);
-  const { transportPermitFileId, from } = props.location.query; // url传递的参数
+  const { transportOrderNo, from } = props.location.query; // url传递的参数
   const [orderStatusObj, setOrderStatusObj] = useState<OrderStatusObjProps>({}); 
-  const [orderDetail, setOrderDetail] = useState({});
-
+  const [orderDetail, setOrderDetail] = useState(new_list);
+  const [editSuccessVisible, setEditSuccessVisible] = useState(false); // 订单修改/取消订单弹窗
+  const [confirmVisible, setConfirmVisible] = useState(false);
 
   //订单详情接口
   const getOrderDetail = async () => {
-    // setLoading(true);
-    // const result = await getColdOrderDetailInfo({ transportPermitFileId });
-    // setLoading(false);
-    // if (result.code !== 200) {
-    //   message.error(result.msg);
-    //   return;
+    // try {
+    //   const result = await getColdOrderDetailInfo({
+    //     transportOrderNo: transportOrderNo,
+    //   });
+    //   setLoading(false);
+    //   if (result.code !== 200) {
+    //     message.error(result.msg);
+    //     return;
+    //   }
+    //   setOrderDetail(result.data);
+    //   setOrderStatusObj({
+    //     orderStatus: result.data.transportOrderInfo?.status,
+    //     statusDesc: result.data.transportOrderInfo?.statusDesc,
+    //     operationStatus: result.data.transportOrderInfo?.operationStatus,
+    //   });
+    // } catch (error) {
+    //   setLoading(false);
+    //   setOrderDetail({});
     // }
-    // setOrderDetail(result.data);
-    // setOrderStatusObj({
-    //   orderStatus: result.data.orderInfo?.orderStatus,
-    //   dataStatus: result.data.orderInfo?.dataStatus,
-    // });
     setOrderDetail(new_list);
     setOrderStatusObj({
       orderStatus: new_list.orderInfo?.orderStatus,
@@ -226,34 +161,66 @@ export default function DispatchPage(props: object) {
   const orderDetailProps = {
     detailInfo: orderDetail || {},
     updateData,
-    editable:
-      from == 'coldOrderList' &&
-      (['1', '2', '4'].includes(orderStatusObj.orderStatus) || orderStatusObj.dataStatus == '2'),
+    editable: false,
     from,
-    orderStatusObj,
+  };
+  // 确认信息
+  const confirmInfo = async () => {
+    setConfirmVisible(false);
+    try {
+      // setLoading(true);
+      // const result = await confirmColdTransportOrder(orderDetail);
+      // setLoading(false);
+      // if (result.code != 200) {
+      //   message.error(result.msg);
+      //   return;
+      // }
+      // setEditSuccessVisible(true);
+    } catch (error) {
+      // setLoading(false);
+      // message.error(error);
+    }
+  };
+  // 取消运输单
+  const cancelOrder = async () => {
+    try {
+      // setLoading(true);
+      // const result: any = await cancelColdTransportOrder({ transportOrderNo });
+      // setLoading(false);
+      // if (result.code !== 200) {
+      //   message.error(result.msg);
+      //   return;
+      // }
+      // setEditSuccessVisible(true);
+    } catch (err) {
+      // setLoading(false);
+      // message.error(err.msg);
+    }
   };
 
-
+  const confirmCancel = () => {
+    Modal.confirm({
+      content: '确认取消运输单吗？',
+      okText: '确认',
+      cancelText: '取消',
+      centered: true,
+      onOk: () => {
+        cancelOrder();
+      },
+    });
+  };
   return (
     <div className={styles.dispatchWarp}>
        {/* <Loading show={loading} tip="加载中" /> */}
-       <Button
-        type="primary"
-        icon={<ArrowLeftOutlined />}
-        className={styles.marginrgt}
-        onClick={() => {
-          history.go(-1);
-        }}
-      >
-        返回
-      </Button>
       <Space align="baseline" className={styles.pageHeader}>
-        <div>
-          订单&调度详情：{transportPermitFileId}（
-          <span style={{ color: '#1890ff' }}>
-            {logisticsOrderStatusList[orderStatusObj.orderStatus]}
-          </span>
-          ）
+        <div
+          onClick={() => {
+            history.go(-1);
+          }}
+        >
+          <LeftOutlined />
+          运输单详情：{transportOrderNo}（
+          <span style={{ color: '#1890ff' }}>{orderStatusObj.statusDesc}</span>）
         </div>
       </Space>
       {/* 调度信息 */}
@@ -264,14 +231,119 @@ export default function DispatchPage(props: object) {
       <MileageCostMsg {...orderDetailProps} />
       {/* 其他信息 */}
       <OtherMsg {...orderDetailProps} />
+      {/* 按钮组 */}
       <div className={styles.btnGroup}>
-          <Button type="primary" className={styles.marginrgt} onClick={() => {}}>
-            确认信息
-          </Button>
-          <Button type="primary" onClick={() => {}}>
-            取消运输单
-          </Button>
+        <Button
+          type="primary"
+          className={styles.marginrgt}
+          // style={{
+          //   display: ['3', '4'].includes(orderStatusObj.orderStatus) ? 'block' : 'none',
+          // }}
+          // onClick={() => {
+          //   setConfirmVisible(true);
+          // }}
+        >
+          确认信息
+        </Button>
+        <Button
+          type="primary"
+          // style={{
+          //   display: ['1', '2', '3'].includes(orderStatusObj.orderStatus) ? 'block' : 'none',
+          // }}
+          // onClick={confirmCancel}
+        >
+          取消运输单
+        </Button>
+      </div>
+      {/* 确认信息弹窗
+      <Modal
+        title="确认运输单数据"
+        className={styles.btn}
+        destroyOnClose={true}
+        centered={true}
+        visible={confirmVisible}
+        footer={[
+          <Button
+            key="link"
+            type="primary"
+            size="large"
+            loading={loading}
+            style={{
+              minWidth: 100,
+            }}
+            onClick={confirmInfo}
+          >
+            确认
+          </Button>,
+          <Button
+            key="close"
+            size="large"
+            style={{
+              backgroundColor: 'rgb(153,153,153)',
+              color: '#fff',
+              minWidth: 100,
+              marginLeft: 42,
+            }}
+            onClick={() => {
+              setConfirmVisible(false);
+            }}
+          >
+            退回修订
+          </Button>,
+        ]}
+        onCancel={() => {
+          setConfirmVisible(false);
+        }}
+      >
+        <p>
+          运输单：【
+          <span style={{ color: 'rgb(44, 101, 247)', textDecoration: 'underline' }}>
+            {transportOrderNo}
+          </span>
+          】
+        </p>
+        <p>
+          驾驶员：【{orderDetail?.transportOrderVehicle?.map((val) => val.driverName).toString()}
+          】运输任务已完成，数据上报完成，详情可查看【
+          <span style={{ color: 'rgb(44, 101, 247)', textDecoration: 'underline' }}>
+            运输单详情
+          </span>
+          】，确认后不可修改，请知悉！！
+        </p>
+      </Modal>
+      {/* 确认信息/取消订单后弹窗 */}
+      {/* <Modal
+        className={styles.modalStyle}
+        visible={editSuccessVisible}
+        closable={false}
+        destroyOnClose={true}
+        centered={true}
+        onCancel={() => {
+          setEditSuccessVisible(false);
+        }}
+        footer={[
+          <Button
+            key="close"
+            size="large"
+            style={{
+              backgroundColor: 'rgb(153,153,153)',
+              color: '#fff',
+              minWidth: 100,
+            }}
+            onClick={() => {
+              setEditSuccessVisible(false);
+              getOrderDetail();
+            }}
+          >
+            关闭
+          </Button>,
+        ]}
+      >
+        <div className={styles.tipImg}>
+          <CheckCircleFilled style={{ fontSize: 60, color: 'rgb(58, 184, 76)' }} />
+          <div className={styles.text}>操作成功</div>
         </div>
+      </Modal> */} 
     </div>
   );
 }

@@ -1,51 +1,15 @@
 //运输单管理---冷链
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { ProList } from '@ant-design/pro-components';
 import type { ActionType} from '@ant-design/pro-components';
 import { Button, Space, Modal, Select, message,Radio } from 'antd';
 import styles from './coldChainOrderStyle.less';
-import { IMAGE_PATH, coldOrderTypeList, coldTransportStatusColor } from '@/utils/common';
-import { getColdTransportOrderList, //运输单列表
-  getColdCarrierList, //承运商列表
-  updateColdTransportStatus//更新运单状态
- } from '@/services/Logistics';
- import { history } from 'umi';
+import { IMAGE_PATH, infoType,coldTransportStatusColor } from '@/utils/common';
+import { getTransportOrderList, getCarrierList, updateTransportStatus} from '@/services/Logistics';
+import { history } from 'umi';
 import type { DefaultOptionType } from 'antd/lib/select';
 import { randomString,exportData} from '@/utils/utils';
-
-//承运商列表
-const new_data=
-{
-  groupTotal:{1:26,2:2,3:0,4:2,5:9,6:0,all:39},
-  total:39,
-  rows:
-  [{
-  transportPermitFileId: "4beaa8ed6d03411abcffce765b29e208",//运输单编号
-  ywType: "食品冷链订单",//业务类型
-  orderType: '24小时',//订单类型
-  carrierName: "南京邦尼物流有限公司",//承运商
-  carId:'苏A889991',//车配号
-  legalPerson: "张志祥",//驾驶员
-  phone: "15905150891",//联系方式
-  ktTime: "2022-07-21",//靠台时间
-  status: '0',
-  address: "江苏自贸区南京片区浦滨路320号科创一号大厦B812",//装货地址
-  id:'1'
-},
-{
-  transportPermitFileId: "707f3b6452db47ffb08775a2b5eb7c1c",//运输单编号
-  ywType: "食品冷链订单",//业务类型
-  orderType: '48小时',//订单类型
-  carrierName: "马鞍山开物物流有限公司",//承运商
-  carId:'苏A889981',//车配号
-  legalPerson: "王振坤",//驾驶员
-  phone: "15905150891",//联系方式
-  ktTime: "2022-01-01",//靠台时间
-  status: '1',
-  address: "安徽省马鞍山市和县乌江工业园通江大道18号",//装货地址
-  id:'2'
-}]
-}
+import { getDictDataList } from '@/services/Common';
 
 const { confirm } = Modal;
 const { Option } = Select;
@@ -57,11 +21,36 @@ export default function Index() {
   const [activeStatus, setActiveStatus] = useState<React.Key | undefined>('0');
   // data是承运商列表
   const [data, setData] = useState<any[]>([]);
-  const [total, setTotal] = useState(new_data.groupTotal);
+  const [total, setTotal] = useState({});
   //carrierValue是承运商
   const [carrierValue, setCarrierValue] = useState<string>();
   const [useLoading, setLoading] = useState(false);
   const [queryParams, setQueryParams] = useState({}); //查询参数
+  const [dictData, setDictData] = useState({}); //订单类型
+
+  // 获取冷链订单类型
+  const queryDictData=()=>{
+    getDictDataList({dictType:'sales_order_type'}).then((res:any)=>{
+      if(res.code===200){
+        let newUser={}
+        const defaultUser = {
+          '0': '全部',
+        };
+        res.rows.map((item: any) => {
+          newUser[item.dictValue] = {
+            text: `${item.dictLabel}`,
+          };
+        });
+        setDictData({...defaultUser,...newUser})
+      }else{
+        setDictData({})
+      }
+    })
+  }
+  useEffect(()=>{
+    queryDictData()
+  },[])
+  
   // 刷新列表
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数据
@@ -80,7 +69,7 @@ export default function Index() {
     }
     currentValue = value;
     const fake = () => {
-      getColdCarrierList({ carrierName: currentValue, pageSize: 20, pageNum: 1 })
+      getCarrierList({ carrierName: currentValue, pageSize: 20, pageNum: 1 })
         .then((res) => {
           if (res.code != 200) {
             message.error(res.msg);
@@ -96,7 +85,6 @@ export default function Index() {
     };
     timeout = setTimeout(fake, 300);
   };
-
   const handleSearch = async (newValue: string) => {
     if (newValue) {
       getTransportList(newValue, setData);
@@ -104,36 +92,36 @@ export default function Index() {
       setData([]);
     }
   };
-  const toOrderDetail = ({transportPermitFileId}) => {
+  const toOrderDetail = (transportOrderNo: any) => {
     history.push({
       pathname: '/logistics/coldtransport',
-      query: { transportPermitFileId, from: 'coldOrderList' },
+      query: { transportOrderNo, from: 'coldOrderList' },
     });
   };
   
-  // 更新运输单状态
-  const updateStatus = async (
-    val: any,
-    options: DefaultOptionType | DefaultOptionType[],
-    row: Record<string, any>,
-  ) => {
-    console.log(val, options);
-    try {
-      const res = await updateColdTransportStatus({
-        transportPermitFileId: row.transportPermitFileId,
-        currentStatus: row.status,
-        changeStatus: val,
-      });
-      if (res.code != 200) {
+    // 更新运输单状态
+    const updateStatus = async (
+      val: any,
+      options: DefaultOptionType | DefaultOptionType[],
+      row: Record<string, any>,
+    ) => {
+      try {
+        const res = await updateTransportStatus({
+          transportOrderNo: row.transportOrderNo,
+          currentStatus: row.status,
+          changeStatus: val,
+        });
+        if (res.code != 200) {
+          message.error(res.msg);
+          setData([]);
+          return;
+        }
+        refreshData();
+      } catch (error) {
         message.error(res.msg);
-        setData([]);
-        return;
       }
-      refreshData();
-    } catch (error) {
-      message.error(res.msg);
-    }
-  };
+    };
+
   const handleChange = (newValue: string) => {
     setCarrierValue(newValue);
   };
@@ -156,38 +144,75 @@ const downLoadData = () => {
         actionRef={ref}
         className={styles.listWarp}
         tableAlertRender={false}
+        loading={useLoading}
         rowKey="id"
         postData={(item) => {
           setLoading(false);
           return item;
         }}
-        // request={async (params = {}) => {
-        //   setLoading(true);
-        // if (params.createTime) {
-        //   params.startTime = params.createTime[0];
-        //   params.endTime = params.createTime[1];
-        // }
-        // if (params.orderType == '0') delete params.orderType;
+        request={async (params = {}) => {
+          setLoading(true);
+        if (params.abutmentTime) {
+          params.startTime = params.abutmentTime[0];
+          params.endTime = params.abutmentTime[1];
+        }
+        if (params.salesOrderType == '0') delete params.salesOrderType;
 
-        // params.pageNum = params.current ? params.current : 0;
-        // if (activeStatus != '0') params.status = activeStatus;
-        // if (carrierValue) params.carrierId = carrierValue;
-        // delete params.current;
-        // delete params.createTime;
-        // params.transportPermitFileId && (params.transportPermitFileId = params.transportOrderNo.trim());
-        // params.dispatcher && (params.dispatcher = params.dispatcher.trim());
-        // params.telephone && (params.telephone = params.telephone.trim());
-        // params.carNo && (params.carNo = params.carNo.trim());
-        // setQueryParams(params);
-        // const result = await getColdTransportOrderList(params);
-        // setTotal(result.groupTotal);
-        // return result;
-        // }}
+        params.pageNum = params.current ? params.current : 0;
+        if (activeStatus != '0') params.status = activeStatus;
+        if (carrierValue) params.carrierId = carrierValue;
+        delete params.current;
+        delete params.abutmentTime;
+        // params.orderType=4;
+        params.transportOrderNo && (params.transportOrderNo = params.transportOrderNo.trim());
+        params.dispatcher && (params.dispatcher = params.dispatcher.trim());
+        params.dispatcherTelephone && (params.dispatcherTelephone = params.dispatcherTelephone.trim());
+        params.carNo && (params.carNo = params.carNo.trim());
+        setQueryParams(params);
+        const result = await getTransportOrderList(params);
+        setTotal(result.groupTotal);
+        return result;
+        }}
 
-        dataSource={new_data.rows}
-
-        search={{ defaultCollapsed: false }}
-        pagination={{pageSize: 10,}}
+        search={{ 
+          defaultCollapsed: false,
+          labelWidth: 'auto',
+          optionRender: (searchConfig, formProps, dom) => {
+            const params = formProps.form?.getFieldsValue();
+            if (params.createTime) {
+              params.startTime = params.createTime[0];
+              params.endTime = params.createTime[1];
+            }
+            delete params.createTime;
+            const orderTypeValue = formProps.form?.getFieldValue('orderType');
+            return [
+              ...dom,
+              <span key="export" style={{ position: 'relative' }}>
+                {/* <Button
+                  type="primary"
+                  key="primary"
+                  disabled={!orderTypeValue || orderTypeValue == '0'}
+                  loading={exportLoading}
+                  onClick={() => {
+                    downLoadData(params);
+                  }}
+                >
+                  导出
+                </Button> */}
+                <Button
+                  key={randomString()}
+                  type="primary"
+                  onClick={() => {
+                    downLoadData();
+                  }}
+                >
+                  导出
+                </Button>
+              </span>,
+            ];
+          },
+         }}
+        pagination={{pageSize: 10}}
         metas={{
           avatar: {
             search: false,
@@ -202,14 +227,14 @@ const downLoadData = () => {
           },
           title: {
             title: '订单编号',
-            dataIndex: 'transportPermitFileId',
+            dataIndex: 'transportOrderNo',
             render: (_, row) => {
-              const { transportPermitFileId, ywType,orderType } = row;
+              const { transportOrderNo, orderTypeDesc,salesOrderType } = row;
               return (
                 <Space size={120} className={styles.title}>
-                  <span>运输单编号：<span style={{ color: 'rgb(44, 101, 247)' }}>{transportPermitFileId}</span></span>
-                  <span>业务类型：<span style={{ color: 'rgb(44, 101, 247)' }}>{ywType}</span></span>
-                  <span>订单类型：<span style={{ color: 'rgb(44, 101, 247)' }}>{orderType}</span></span>
+                  <span>运输单编号：<span style={{ color: 'rgb(44, 101, 247)' }}>{transportOrderNo}</span></span>
+                  <span>业务类型：<span style={{ color: 'rgb(44, 101, 247)' }}>{orderTypeDesc}</span></span>
+                  <span>订单类型：<span style={{ color: 'rgb(44, 101, 247)' }}>{salesOrderType}</span></span>
                 </Space>
               );
             },
@@ -219,11 +244,11 @@ const downLoadData = () => {
             render: (_, row) => {
               const {
                 carrierName,
-                carId,
-                legalPerson,
-                phone,
-                ktTime,
-                address,
+                carNo,
+                driverName,
+                dispatcherTelephone,
+                abutmentTime,
+                loadingAddress,
               } = row;
               return (
                 <div>
@@ -233,20 +258,20 @@ const downLoadData = () => {
                         承运商：<span style={{ color: 'rgb(44, 101, 247)' }}>{carrierName}</span>
                       </div>
                       <div>
-                        车牌号：<span style={{ color: 'rgb(44, 101, 247)' }}>{carId}</span>
+                        车牌号：<span style={{ color: 'rgb(44, 101, 247)' }}>{carNo}</span>
                       </div>
                       <div>
-                        驾驶员：<span style={{ color: 'rgb(44, 101, 247)' }}>{legalPerson}</span>
+                        驾驶员：<span style={{ color: 'rgb(44, 101, 247)' }}>{driverName}</span>
                       </div>
                       <div>
-                        联系方式：<span style={{ color: 'rgb(44, 101, 247)' }}>{phone}</span>
+                        联系方式：<span style={{ color: 'rgb(44, 101, 247)' }}>{dispatcherTelephone}</span>
                       </div>
                     </Space>
                   </div>
                   <div>
                     <Space size={200}>
-                      <div>靠台时间：<span style={{ color: 'rgb(44, 101, 247)' }}>{ktTime}</span></div>
-                      <div>装货地址：<span style={{ color: 'rgb(44, 101, 247)' }}>{address}</span></div>
+                      <div>靠台时间：<span style={{ color: 'rgb(44, 101, 247)' }}>{abutmentTime}</span></div>
+                      <div>装货地址：<span style={{ color: 'rgb(44, 101, 247)' }}>{loadingAddress}</span></div>
                     </Space>
                   </div>
                 </div>
@@ -258,6 +283,50 @@ const downLoadData = () => {
             render: (text, row) => [
               <div key="btnGroup">
                 <div className={styles.statusInfo}>
+                  <Space
+                    size={10}
+                    className={styles.status}
+                    style={{
+                      display:
+                        (row.operationStatus === null || row.operationStatus === undefined) &&
+                        !['4', '5'].includes(row.status)
+                          ? 'none'
+                          : 'flex',
+                    }}
+                  >
+                    <div
+                      className={styles.statusBox}
+                      style={{
+                        display:
+                          row.operationStatus === null || row.operationStatus === undefined
+                            ? 'none'
+                            : 'flex',
+                      }}
+                    >
+                      <div
+                        className={styles.statusCircle}
+                        style={{
+                          backgroundColor:
+                            row.operationStatus == '2' ? 'rgb(191, 191, 191)' : 'rgb(25, 144, 255)',
+                        }}
+                      >
+                        &nbsp;
+                      </div>
+                      <span>{infoType[row.operationStatus]}</span>
+                    </div>
+                    <div
+                      className={styles.statusBox}
+                      style={{ display: ['4', '5'].includes(row.status) ? 'flex' : 'none' }}
+                    >
+                      <div
+                        className={styles.statusCircle}
+                        style={{ backgroundColor: coldTransportStatusColor[row.status] }}
+                      >
+                        &nbsp;
+                      </div>
+                      <span>{row.statusDesc}</span>
+                    </div>
+                  </Space>
                   <div
                     className={styles.statusBox}
                     style={{
@@ -282,35 +351,12 @@ const downLoadData = () => {
                       <Option value={row.nextOrderType}>{row.nextOrderTypeDesc}</Option>
                     </Select>
                   </div>
-                  <Space size={10} className={styles.status}>
-                    <div className={styles.statusBox} style={{ display: 'none' }}>
-                      <div
-                        className={styles.statusCircle}
-                        style={{ backgroundColor: 'rgb(191, 191, 191)' }}
-                      >
-                        &nbsp;
-                      </div>
-                      <span>信息已确认</span>
-                    </div>
-                    <div
-                      className={styles.statusBox}
-                      style={{ display: ['4', '5'].includes(row.status) ? 'flex' : 'none' }}
-                    >
-                      <div
-                        className={styles.statusCircle}
-                        style={{ backgroundColor: coldTransportStatusColor[row.status] }}
-                      >
-                        &nbsp;
-                      </div>
-                      <span>{row.statusDesc}</span>
-                    </div>
-                  </Space>
                 </div>
                 <Button
                   key={row.id}
                   type="primary"
                   onClick={() => {
-                    toOrderDetail(row);
+                    toOrderDetail(row.transportOrderNo);
                   }}
                 >
                   查看运输单
@@ -320,59 +366,54 @@ const downLoadData = () => {
             search: false,
             cardActionProps: 'extra',
           },
-          orderType: {
-            // 自己扩展的字段，主要用于筛选，不在列表中显示
+          salesOrderType: {
             title: '订单类型',
             valueType: 'select',
-            valueEnum: coldOrderTypeList,
+            valueEnum: dictData,
             initialValue: '0',
             width: 150,
             ellipsis: true,
           },
-          createTime: {
+          abutmentTime: {
             title: '时间',
             ellipsis: true,
             width: 150,
             valueType: 'dateTimeRange',
           },
           dispatcher: {
-            // 自己扩展的字段，主要用于筛选，不在列表中显示
             title: '调度员',
             width: 150,
             ellipsis: true,
           },
-          carrierName: {
-            // 自己扩展的字段，主要用于筛选，不在列表中显示
-            title: '承运商',
-            width: 150,
-            ellipsis: true,
-            renderFormItem: () => {
-              return (
-                <Select
-                  showSearch
-                  value={carrierValue}
-                  placeholder="输入关键词搜索选择"
-                  defaultActiveFirstOption={false}
-                  showArrow={true}
-                  allowClear={true}
-                  filterOption={false}
-                  onSearch={handleSearch}
-                  onChange={handleChange}
-                  notFoundContent={null}
-                >
-                  {options}
-                </Select>
-              );
-            },
-          },
+          // carrierName: {
+          //   title: '承运商',
+          //   width: 150,
+          //   ellipsis: true,
+          //   renderFormItem: () => {
+          //     return (
+          //       <Select
+          //         showSearch
+          //         value={carrierValue}
+          //         placeholder="输入关键词搜索选择"
+          //         defaultActiveFirstOption={false}
+          //         showArrow={true}
+          //         allowClear={true}
+          //         filterOption={false}
+          //         onSearch={handleSearch}
+          //         onChange={handleChange}
+          //         notFoundContent={null}
+          //       >
+          //         {options}
+          //       </Select>
+          //     );
+          //   },
+          // },
           carNo: {
-            // 自己扩展的字段，主要用于筛选，不在列表中显示
             title: '车牌号码',
             width: 150,
             ellipsis: true,
           },
-          telephone: {
-            // 自己扩展的字段，主要用于筛选，不在列表中显示
+          dispatcherTelephone: {
             title: '手机号',
             width: 150,
             ellipsis: true,
@@ -417,17 +458,6 @@ const downLoadData = () => {
               refreshData();
             },
           },
-          actions: [
-            <Button
-            key={randomString()}
-            type="primary"
-            onClick={() => {
-              downLoadData();
-            }}
-          >
-            导出
-          </Button>
-          ],
         }}
       />
     </>
