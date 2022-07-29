@@ -129,3 +129,7 @@ export const saveTransportOrder = async (params: any) => {
 export const getColdOrderDetailInfo = async (data: any) => {
     return await apiGet(`/logistics/order/getColdOrderDetailInfo`, data);
 };
+// 下载模板
+export const getModelFile = async (data: any) => {
+    return await apiGet(`/system/config/getConfigByKey`, data);
+};
