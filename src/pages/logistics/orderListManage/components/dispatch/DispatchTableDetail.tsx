@@ -28,9 +28,7 @@ export default function DispatchTableDetail(props: any) {
       url: '/logistics/fileUploadBase/download',
       responseType: 'blob',
       timeout: 600 * 1000,
-      params: {
-        id: '137',
-      },
+      params: { id },
       headers: {
         Authorization: getToken(),
       },
