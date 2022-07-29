@@ -1,7 +1,7 @@
 //订单信息-下半部分
 import React, { useEffect, useState } from 'react';
 import { Table,  Form, DatePicker, Input} from 'antd'
-import styles from './orderInfo.less';
+import styles from './orderInfo.less'
 
 interface Item {
     name: string,
@@ -68,42 +68,47 @@ export default function Index(props: any) {
         //     dataIndex: 'index',
         //     key: 'index',
         //     editable: true,
-        //     width: 150,
+        //     width: 80,
         // },
         {
             title: '客户姓名',
             dataIndex: 'name',
             key: 'name',
-            editable: true,
-            width: 150,
+            render: (text: any)=>{
+                return <span style={{fontSize: '15px'}}>{text} </span>
+            }
         },
         {
             title: '客户要求到货时间',
             dataIndex: 'goodsTime',
             key: 'goodsTime',
-            editable: true,
-            width: 150,
+            render: (text: any)=>{
+                return <span style={{fontSize: '15px'}}>{text} </span>
+            }
         },
         {
             title: '卸货地点',
             dataIndex: 'address',
             key: 'address',
-            editable: true,
-            width: 150,
+            render: (text: any)=>{
+                return <span style={{fontSize: '15px'}}>{text} </span>
+            }
         },
         {
             title: '里程',
             dataIndex: 'lu',
             key: 'lu',
-            editable: true,
-            width: 150,
+            render: (text: any)=>{
+                return <span style={{fontSize: '15px'}}>{text} </span>
+            }
         },
         {
             title: '备注',
             dataIndex: 'remark',
             key: 'remark',
-            editable: true,
-            width: 150,
+            render: (text: any)=>{
+                return <span style={{fontSize: '15px'}}>{text} </span>
+            }
         }
     ]
     const mergedColumns = parentColumns.map(col => {
@@ -127,25 +132,21 @@ export default function Index(props: any) {
                 title: '货物类型',
                 dataIndex: 'typeOfGoods',
                 key: 'typeOfGoods',
-                width: 100,
             },
             {
                 title: '产品级别',
                 dataIndex: 'productLevel',
                 key: 'productLevel',
-                width: 100,
             },
             {
                 title: '数量',
                 dataIndex: 'goodsNumber',
                 key: 'goodsNumber',
-                width: 100,
             },
             {
                 title: '重量(KG)',
                 dataIndex: 'goodsWeight',
                 key: 'goodsWeight',
-                width: 100,
             }
         ]
         
@@ -174,8 +175,8 @@ export default function Index(props: any) {
                         expandedRowRender,
                         expandedRowKeys
                     }}
-                    scroll={{ x: 1200 }}
-                    pagination={false} />
+                    pagination={false} 
+                />
 
             </Form>
         </>

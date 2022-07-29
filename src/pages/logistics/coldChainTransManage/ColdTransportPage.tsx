@@ -40,12 +40,19 @@ const new_list={
     lu: 87,
     index:1,
     goods: [{
-      goodsId: '货物Id',
-      typeOfGoods: '货物类型',
-      productLevel: '产品级别',
-      goodsNumber: '数量',
-      goodsWeight: '重量',
-    }],
+      goodsId: '货物Id1',
+      typeOfGoods: '腊肉',
+      productLevel: '良好',
+      goodsNumber: '87',
+      goodsWeight: '95',
+    },{
+      goodsId: '货物Id2',
+      typeOfGoods: '肉脯',
+      productLevel: '优良',
+      goodsNumber: '99',
+      goodsWeight: '34',
+    }
+    ],
   },
   {
     name: '李四',
@@ -55,13 +62,47 @@ const new_list={
     lu: 97,
     index:1,
     goods: [{
-      goodsId: '猪肉Id',
-      typeOfGoods: '货物类型',
-      productLevel: '产品级别',
-      goodsNumber: '数量',
-      goodsWeight: '重量',
+      goodsId: '猪肉Id3',
+      typeOfGoods: '排骨',
+      productLevel: '优良',
+      goodsNumber: '87',
+      goodsWeight: '56',
     }],
-  }]//订单详情
+  }],//订单详情
+  mileageAndFeeInfo:{
+    yunshuquanchenlichen: 180,
+    chongchelichen:200,
+    kaotailichen:50,
+    xiehuojieshulichen:54,
+    beizhuxinxi:'天邦股份',
+    guolufei:99,
+    xixiaofei:100,
+    shisufei:150,
+    hesuanjiancefei:88,
+    qitafeiyong:50,
+    beizhuxinxiy:'红楼梦',
+    journeyInfo:{
+      fillInMileage: "0.00",
+      fillInMileageId: null,
+      loadedVehicleMileage: "0.00",
+      loadedVehicleMileageId: null,
+      loadingMileage: null,
+      loadingMileageId: null,
+      navigationMileage: null,
+      navigationMileageId: null,
+      nodeRemark: null,
+      settlementMileage: null,
+      settlementMileageId: null,
+      starPointMileage: null,
+      starPointMileageId: null,
+      unloadingMileage: null,
+      unloadingMileageId: null
+    }
+  },
+  transportOrderInfo:{
+    status:'5',
+  },
+  remark:'其他信息'
 }
 
 interface OrderStatusObjProps {

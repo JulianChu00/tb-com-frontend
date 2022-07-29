@@ -14,7 +14,7 @@ const Index: React.FC<OrderProps> = (props: any) => {
   const orderDetailList = detailInfo.orderDetailList || [];
   return (
     <>
-      <Divider dashed>订单信息</Divider>
+      <Divider dashed style={{fontSize: '20px',fontWeight: 'bold'}}>订单信息</Divider>
       {/* 调度信息查看 */}
         <>
             <ReadInfo orderInfo={orderInfo}/>

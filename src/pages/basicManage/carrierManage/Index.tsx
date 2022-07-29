@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2022-07-26 10:51:00
+ * @LastEditTime: 2022-07-28 19:40:03
  */
 
 import React, { useState, useRef } from 'react'
@@ -334,7 +334,7 @@ export default function Index() {
             valueEnum: {
               all: { text: '全部' },
               '0': {
-                text: '合作中',
+                text: '进行中',
               },
               '1': {
                 text: '终止合作',

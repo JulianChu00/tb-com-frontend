@@ -38,7 +38,7 @@ const CarrierMsg: React.FC<DispatchProps> = (props: any) => {
     ];
     return (
       <>
-        <Divider dashed>调度信息</Divider>
+        <Divider dashed style={{fontSize: '20px',fontWeight: 'bold'}}>调度信息</Divider>
         <Table
             dataSource={schedulingInfoList}
             columns={columns}

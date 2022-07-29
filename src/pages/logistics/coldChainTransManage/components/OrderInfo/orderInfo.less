@@ -27,28 +27,6 @@
     }
   }
 
-  .tableWarp {
-    :global(.ant-form-item-with-help .ant-form-item-explain) {
-      position: absolute;
-      bottom: -24px;
-      z-index: 10;
-    }
-
-    :global(.ant-table-tbody>tr) {
-      height: 80px;
-    }
-
-    :global(.ant-table-thead > tr > th) {
-      color: #000;
-      font-weight: bold;
-    }
-
-    .requireMsg {
-      color: red;
-      position: absolute;
-    }
-  }
-
   .btnWarp {
     display: flex;
     justify-content: center;
@@ -98,5 +76,27 @@
     margin-right: 6px;
     color: rgb(58, 184, 76);
     font-size: 16px;
+  }
+}
+.tableWarp {
+  :global(.ant-form-item-with-help .ant-form-item-explain) {
+    position: absolute;
+    bottom: -24px;
+    z-index: 10;
+  }
+
+  :global(.ant-table-tbody>tr) {
+    height: 80px;
+  }
+
+  :global(.ant-table-thead > tr > th) {
+    color: #000;
+    font-weight: bold;
+    font-size: 15px;
+  }
+
+  .requireMsg {
+    color: red;
+    position: absolute;
   }
 }
