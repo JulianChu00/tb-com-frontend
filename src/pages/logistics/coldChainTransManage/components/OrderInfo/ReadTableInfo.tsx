@@ -7,9 +7,11 @@ interface Item {
     name: string,
     goodsTime: string,
     address: string,
-    remark: string,
-    lu: number,
+    ywy: string,
+    ywylxfs: string,
+    ywyxdsj: string,
     index: number,
+    khlxfs: string,
     goods: [];
 }
 interface ChildrenCellProps extends React.HTMLAttributes<HTMLElement> {
@@ -71,9 +73,41 @@ export default function Index(props: any) {
         //     width: 80,
         // },
         {
+            title: '业务员',
+            dataIndex: 'ywy',
+            key: 'ywy',
+            render: (text: any)=>{
+                return <span style={{fontSize: '15px'}}>{text} </span>
+            }
+        },
+        {
+            title: '业务员联系方式',
+            dataIndex: 'ywylxfs',
+            key: 'ywylxfs',
+            render: (text: any)=>{
+                return <span style={{fontSize: '15px'}}>{text} </span>
+            }
+        },
+        {
+            title: '业务员下单时间',
+            dataIndex: 'ywyxdsj',
+            key: 'ywyxdsj',
+            render: (text: any)=>{
+                return <span style={{fontSize: '15px'}}>{text} </span>
+            }
+        },
+        {
             title: '客户姓名',
             dataIndex: 'name',
             key: 'name',
+            render: (text: any)=>{
+                return <span style={{fontSize: '15px'}}>{text} </span>
+            }
+        },
+        {
+            title: '客户联系方式',
+            dataIndex: 'khlxfs',
+            key: 'khlxfs',
             render: (text: any)=>{
                 return <span style={{fontSize: '15px'}}>{text} </span>
             }
@@ -94,22 +128,6 @@ export default function Index(props: any) {
                 return <span style={{fontSize: '15px'}}>{text} </span>
             }
         },
-        {
-            title: '里程',
-            dataIndex: 'lu',
-            key: 'lu',
-            render: (text: any)=>{
-                return <span style={{fontSize: '15px'}}>{text} </span>
-            }
-        },
-        {
-            title: '备注',
-            dataIndex: 'remark',
-            key: 'remark',
-            render: (text: any)=>{
-                return <span style={{fontSize: '15px'}}>{text} </span>
-            }
-        }
     ]
     const mergedColumns = parentColumns.map(col => {
         return {
