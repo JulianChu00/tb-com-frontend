@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2022-07-28 09:20:41
+ * @LastEditTime: 2022-07-29 15:11:54
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -179,7 +179,7 @@ export default function FileManage(props: any) {
             <Button
               type="link"
               onClick={() => {
-                handleExportSourceFile(record);
+                handleExportSourceFile(record.filePath,record.fileName);
               }}
             >
               源文件
@@ -201,7 +201,8 @@ export default function FileManage(props: any) {
                     message.warning('暂无下载数据');
                     return;
                   }
-                  downloadUrl(record.fileAbnormalPath, '');
+                handleExportSourceFile(record.fileAbnormalPath,`${record.fileName}_error`);
+
 
                   // handleExport(record);
                 }}
@@ -216,12 +217,10 @@ export default function FileManage(props: any) {
   ];
 
     // 导出/下载
-    const handleExportSourceFile = (record: any) => {
+    const handleExportSourceFile = (filePath:string,fileName:string ) => {
       setExportLoading(true);
-      const {fileName ,filePath} = record;
       const params = {
         fileName: fileName,
-
         url: encodeURI(filePath),
       };
       exportData(
