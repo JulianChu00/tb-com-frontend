@@ -8,12 +8,13 @@ interface OtherProps {
   }
 const OtherMsg: React.FC<OtherProps> = (props: any) => {
     const { detailInfo} = props;
-    const orderInfo = detailInfo.orderInfo || {};
+    const orderInfo = detailInfo.remark || '';
     return (
         <>
-            <Divider dashed>其他记录</Divider>
+            <Divider dashed style={{fontSize: '20px',fontWeight: 'bold'}}>其他记录</Divider>
             <div className={styles.otherMsgWarp}>
-                <Input placeholder='驾驶员或调度员上传的运输记录信息，主要是一些异常或者需要报备的事情'/>
+                <Input value={orderInfo}
+                    placeholder='驾驶员或调度员上传的运输记录信息，主要是一些异常或者需要报备的事情'/>
             </div>
         </>
     )

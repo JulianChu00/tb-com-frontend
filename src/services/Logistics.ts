@@ -123,25 +123,13 @@ export const confirmTransportOrder = async (params: any) => {
 export const saveTransportOrder = async (params: any) => {
     return await apiPost(`/logistics/transportOrder/updateMileageAndFee`, params);
 }
-// 运输单列表--冷链
-export const getColdTransportOrderList = async (params: any) => {
-    const data: any = await apiGet(`/logistics/getColdTransportOrderList/list`, params);
-    return {
-        success: true,
-        data: data.rows,
-        total: data.total,
-    };
-};
-// 获取冷链承运商列表
-export const getColdCarrierList = async (params: any) => {
-    return await apiGet(`/logistics/carrier/getColdCarrierList`, params);
-}
-// 更新冷链的运输单状态
-export const updateColdTransportStatus = async (params: any) => {
-    return await apiPost(`/logistics/transportOrder/updateColdTransportStatus`, params);
-}
+
 
 // 获取订单详情
 export const getColdOrderDetailInfo = async (data: any) => {
     return await apiGet(`/logistics/order/getColdOrderDetailInfo`, data);
+};
+// 下载模板
+export const getModelFile = async (data: any) => {
+    return await apiGet(`/system/config/getConfigByKey`, data);
 };

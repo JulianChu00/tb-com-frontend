@@ -7,7 +7,7 @@
  */
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Button, Tag } from 'antd';
+import { Button, message, Tag } from 'antd';
 import { history } from 'umi';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType } from '@ant-design/pro-table';
@@ -18,11 +18,11 @@ import {
   orderStatusList,
   urgentStatusList,
 } from '@/utils/common';
-import { getOrderList } from '@/services/Logistics';
+import { getModelFile, getOrderList } from '@/services/Logistics';
 
 import OrganizationTreeSelect from '@/components/organization/OrganizationTreeSelect';
 import UploadFileModal from '@/components/Upload/UploadFileModal';
-import { randomString, downloadFile, exportData, getFormatDate } from '@/utils/utils';
+import { randomString, downloadUrl, exportData, getFormatDate } from '@/utils/utils';
 
 export default function OrderListManage() {
   const toOrderDetail = ({ orderNo }) => {
@@ -34,6 +34,7 @@ export default function OrderListManage() {
   useEffect(() => {}, []);
   const [queryParams, setQueryParams] = useState({}); //查询参数
   const [exportLoading, setExportLoading] = useState(false); //导出loading
+  const [downLoading, setDownLoading] = useState(false); //下载模板loading
   const [deptNo, setDeptNo] = useState(''); //导出loading
 
   const columns = [
@@ -256,6 +257,22 @@ export default function OrderListManage() {
       '订单数据.xlsx',
     );
   };
+  const downloadModelFile = () => {
+    setDownLoading(true);
+    getModelFile({ configKey: 'sys.schedule.excel' })
+      .then((res: any) => {
+        setDownLoading(false);
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        downloadUrl(res.msg, '');
+      })
+      .catch((err) => {
+        setDownLoading(false);
+        message.error(err);
+      });
+  };
   const uploadProps = {
     uploadModalVisible,
     setUploadModalVisible,
@@ -284,7 +301,7 @@ export default function OrderListManage() {
         search={{ defaultCollapsed: false }}
         toolBarRender={() => [
           <Button
-            key={randomString()}
+            key="import"
             type="primary"
             onClick={() => {
               setUploadModalVisible(true);
@@ -293,7 +310,7 @@ export default function OrderListManage() {
             导入
           </Button>,
           <Button
-            key={randomString()}
+            key="export"
             type="primary"
             onClick={() => {
               downLoadData();
@@ -301,7 +318,7 @@ export default function OrderListManage() {
           >
             导出
           </Button>,
-          <Button key={randomString()} onClick={downloadFile}>
+          <Button key="downLoad" loading={downLoading} onClick={downloadModelFile}>
             下载模板文件
           </Button>,
         ]}
