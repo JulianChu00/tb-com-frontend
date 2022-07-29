@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-03-09 07:59:49
- * @LastEditTime: 2022-07-28 13:45:14
+ * @LastEditTime: 2022-07-29 14:50:44
  */
 import menu from '@/locales/bn-BD/menu';
 import { apiPost, apiGet } from '@/utils/axiosFn';
@@ -28,4 +28,8 @@ export const queryCurrentUserMenus = async (params: any) => {
   let menus = data.data;
 
   return fixMenuItem(menus)
+};
+// 获取文件信息
+export const getFilePath = async (id: string) => {
+  return await apiGet(`/logistics/fileUploadBase/${id}`, {});
 };
