@@ -1,14 +1,19 @@
 //运输单管理---冷链
 import React, { useState, useRef, useEffect } from 'react';
 import { ProList } from '@ant-design/pro-components';
-import type { ActionType} from '@ant-design/pro-components';
-import { Button, Space, Modal, Select, message,Radio } from 'antd';
+import type { ActionType } from '@ant-design/pro-components';
+import { Button, Space, Modal, Select, message, Radio } from 'antd';
 import styles from './coldChainOrderStyle.less';
-import { IMAGE_PATH, infoType,coldTransportStatusColor } from '@/utils/common';
-import { getTransportOrderList, getCarrierList, updateTransportStatus} from '@/services/Logistics';
+import { IMAGE_PATH, infoType, coldTransportStatusColor } from '@/utils/common';
+import {
+  getTransportOrderList,
+  getCarrierList,
+  updateTransportStatus,
+  getColdTransportOrderList,
+} from '@/services/Logistics';
 import { history } from 'umi';
 import type { DefaultOptionType } from 'antd/lib/select';
-import { randomString,exportData} from '@/utils/utils';
+import { randomString, exportData } from '@/utils/utils';
 import { getDictDataList } from '@/services/Common';
 
 const { confirm } = Modal;
@@ -17,7 +22,7 @@ const RadioGroup = Radio.Group;
 
 export default function Index() {
   const ref = useRef<ActionType>();
-// 状态默认值
+  // 状态默认值
   const [activeStatus, setActiveStatus] = useState<React.Key | undefined>('0');
   // data是承运商列表
   const [data, setData] = useState<any[]>([]);
@@ -25,14 +30,13 @@ export default function Index() {
   //carrierValue是承运商
   const [carrierValue, setCarrierValue] = useState<string>();
   const [useLoading, setLoading] = useState(false);
-  const [queryParams, setQueryParams] = useState({}); //查询参数
   const [dictData, setDictData] = useState({}); //订单类型
 
   // 获取冷链订单类型
-  const queryDictData=()=>{
-    getDictDataList({dictType:'sales_order_type'}).then((res:any)=>{
-      if(res.code===200){
-        let newUser={}
+  const queryDictData = () => {
+    getDictDataList({ dictType: 'sales_order_type' }).then((res: any) => {
+      if (res.code === 200) {
+        let newUser = {};
         const defaultUser = {
           '0': '全部',
         };
@@ -41,23 +45,23 @@ export default function Index() {
             text: `${item.dictLabel}`,
           };
         });
-        setDictData({...defaultUser,...newUser})
-      }else{
-        setDictData({})
+        setDictData({ ...defaultUser, ...newUser });
+      } else {
+        setDictData({});
       }
-    })
-  }
-  useEffect(()=>{
-    queryDictData()
-  },[])
-  
+    });
+  };
+  useEffect(() => {
+    queryDictData();
+  }, []);
+
   // 刷新列表
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数据
   };
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   let timeout: ReturnType<typeof setTimeout> | null;
-  let currentValue: string; 
+  let currentValue: string;
 
   const getTransportList = (
     value: string,
@@ -98,45 +102,46 @@ export default function Index() {
       query: { transportOrderNo, from: 'coldOrderList' },
     });
   };
-  
-    // 更新运输单状态
-    const updateStatus = async (
-      val: any,
-      options: DefaultOptionType | DefaultOptionType[],
-      row: Record<string, any>,
-    ) => {
-      try {
-        const res = await updateTransportStatus({
-          transportOrderNo: row.transportOrderNo,
-          currentStatus: row.status,
-          changeStatus: val,
-        });
-        if (res.code != 200) {
-          message.error(res.msg);
-          setData([]);
-          return;
-        }
-        refreshData();
-      } catch (error) {
+
+  // 更新运输单状态
+  const updateStatus = async (
+    val: any,
+    options: DefaultOptionType | DefaultOptionType[],
+    row: Record<string, any>,
+  ) => {
+    try {
+      const res = await updateTransportStatus({
+        transportOrderNo: row.transportOrderNo,
+        currentStatus: row.status,
+        changeStatus: val,
+      });
+      if (res.code != 200) {
         message.error(res.msg);
+        setData([]);
+        return;
       }
-    };
+      refreshData();
+    } catch (error) {
+      message.error(res.msg);
+    }
+  };
 
   const handleChange = (newValue: string) => {
     setCarrierValue(newValue);
   };
   const options = data.map((d) => <Option key={d.id}>{d.carrierName}</Option>);
 
-const downLoadData = () => {
-  setExportLoading(true);
-  queryParams.pageSize = 99999999;
-  exportData(
-    '/logistics/order/exportList',
-    { ...queryParams },
-    setExportLoading,
-    '订单数据.xlsx',
-  );
-};
+  const downLoadData = (queryParams: any) => {
+    queryParams.pageSize = 99999999;
+    queryParams.pageNum = 1;
+    setExportLoading(true);
+    exportData(
+      '/logistics/transportOrder/exportList',
+      { ...queryParams },
+      setExportLoading,
+      '运输单数据.xlsx',
+    );
+  };
 
   return (
     <>
@@ -152,29 +157,27 @@ const downLoadData = () => {
         }}
         request={async (params = {}) => {
           setLoading(true);
-        if (params.abutmentTime) {
-          params.startTime = params.abutmentTime[0];
-          params.endTime = params.abutmentTime[1];
-        }
-        if (params.salesOrderType == '0') delete params.salesOrderType;
+          if (params.createTime) {
+            params.startTime = params.createTime[0];
+            params.endTime = params.createTime[1];
+          }
+          if (params.salesOrderType == '0') delete params.salesOrderType;
 
-        params.pageNum = params.current ? params.current : 0;
-        if (activeStatus != '0') params.status = activeStatus;
-        if (carrierValue) params.carrierId = carrierValue;
-        delete params.current;
-        delete params.abutmentTime;
-        // params.orderType=4;
-        params.transportOrderNo && (params.transportOrderNo = params.transportOrderNo.trim());
-        params.dispatcher && (params.dispatcher = params.dispatcher.trim());
-        params.dispatcherTelephone && (params.dispatcherTelephone = params.dispatcherTelephone.trim());
-        params.carNo && (params.carNo = params.carNo.trim());
-        setQueryParams(params);
-        const result = await getTransportOrderList(params);
-        setTotal(result.groupTotal);
-        return result;
+          params.pageNum = params.current ? params.current : 0;
+          if (activeStatus != '0') params.status = activeStatus;
+          if (carrierValue) params.carrierId = carrierValue;
+          delete params.current;
+          delete params.createTime;
+          params.orderType = 4;
+          params.transportOrderNo && (params.transportOrderNo = params.transportOrderNo.trim());
+          params.dispatcher && (params.dispatcher = params.dispatcher.trim());
+          params.telephone && (params.telephone = params.telephone.trim());
+          params.carNo && (params.carNo = params.carNo.trim());
+          const result = await getTransportOrderList(params);
+          setTotal(result.groupTotal);
+          return result;
         }}
-
-        search={{ 
+        search={{
           defaultCollapsed: false,
           labelWidth: 'auto',
           optionRender: (searchConfig, formProps, dom) => {
@@ -184,11 +187,11 @@ const downLoadData = () => {
               params.endTime = params.createTime[1];
             }
             delete params.createTime;
-            const orderTypeValue = formProps.form?.getFieldValue('orderType');
+            const orderTypeValue = formProps.form?.getFieldValue('salesOrderType');
             return [
               ...dom,
               <span key="export" style={{ position: 'relative' }}>
-                {/* <Button
+                <Button
                   type="primary"
                   key="primary"
                   disabled={!orderTypeValue || orderTypeValue == '0'}
@@ -198,21 +201,12 @@ const downLoadData = () => {
                   }}
                 >
                   导出
-                </Button> */}
-                <Button
-                  key={randomString()}
-                  type="primary"
-                  onClick={() => {
-                    downLoadData();
-                  }}
-                >
-                  导出
                 </Button>
               </span>,
             ];
           },
-         }}
-        pagination={{pageSize: 10}}
+        }}
+        pagination={{ pageSize: 10 }}
         metas={{
           avatar: {
             search: false,
@@ -229,12 +223,19 @@ const downLoadData = () => {
             title: '订单编号',
             dataIndex: 'transportOrderNo',
             render: (_, row) => {
-              const { transportOrderNo, orderTypeDesc,salesOrderType } = row;
+              const { transportOrderNo, orderTypeDesc, salesOrderType } = row;
               return (
                 <Space size={120} className={styles.title}>
-                  <span>运输单编号：<span style={{ color: 'rgb(44, 101, 247)' }}>{transportOrderNo}</span></span>
-                  <span>业务类型：<span style={{ color: 'rgb(44, 101, 247)' }}>{orderTypeDesc}</span></span>
-                  <span>订单类型：<span style={{ color: 'rgb(44, 101, 247)' }}>{salesOrderType}</span></span>
+                  <span>
+                    运输单编号：
+                    <span style={{ color: 'rgb(44, 101, 247)' }}>{transportOrderNo}</span>
+                  </span>
+                  <span>
+                    业务类型：<span style={{ color: 'rgb(44, 101, 247)' }}>{orderTypeDesc}</span>
+                  </span>
+                  <span>
+                    订单类型：<span style={{ color: 'rgb(44, 101, 247)' }}>{salesOrderType}</span>
+                  </span>
                 </Space>
               );
             },
@@ -242,14 +243,8 @@ const downLoadData = () => {
           description: {
             search: false,
             render: (_, row) => {
-              const {
-                carrierName,
-                carNo,
-                driverName,
-                dispatcherTelephone,
-                abutmentTime,
-                loadingAddress,
-              } = row;
+              const { carrierName, carNo, driverName, telephone, abutmentTime, loadingAddress } =
+                row;
               return (
                 <div>
                   <div className={styles.lineInfo}>
@@ -264,14 +259,22 @@ const downLoadData = () => {
                         驾驶员：<span style={{ color: 'rgb(44, 101, 247)' }}>{driverName}</span>
                       </div>
                       <div>
-                        联系方式：<span style={{ color: 'rgb(44, 101, 247)' }}>{dispatcherTelephone}</span>
+                        联系方式：
+                        <span style={{ color: 'rgb(44, 101, 247)' }}>{telephone}</span>
                       </div>
                     </Space>
                   </div>
                   <div>
-                    <Space size={200}>
-                      <div>靠台时间：<span style={{ color: 'rgb(44, 101, 247)' }}>{abutmentTime}</span></div>
-                      <div>装货地址：<span style={{ color: 'rgb(44, 101, 247)' }}>{loadingAddress}</span></div>
+                    <Space size={200} className={styles.title}>
+                      <div>
+                        靠台时间：<span style={{ color: 'rgb(44, 101, 247)' }}>{abutmentTime}</span>
+                      </div>
+                      <div style={{ color: 'rgb(0, 0, 0)' }}>
+                        装货地址：
+                        <span style={{ color: 'rgb(44, 101, 247)' }}>
+                          {loadingAddress || '运输单运输单'}
+                        </span>
+                      </div>
                     </Space>
                   </div>
                 </div>
@@ -374,7 +377,7 @@ const downLoadData = () => {
             width: 150,
             ellipsis: true,
           },
-          abutmentTime: {
+          createTime: {
             title: '时间',
             ellipsis: true,
             width: 150,
@@ -413,7 +416,7 @@ const downLoadData = () => {
             width: 150,
             ellipsis: true,
           },
-          dispatcherTelephone: {
+          telephone: {
             title: '手机号',
             width: 150,
             ellipsis: true,
