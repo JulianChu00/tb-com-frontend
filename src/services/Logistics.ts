@@ -78,6 +78,12 @@ export const cancelOrder = async (data: any) => {
 export const smsSend = async (data: any) => {
     return await apiPost(`/logistics/order/smsSend`, data);
 };
+// 下载模板
+export const getModelFile = async (data: any) => {
+    return await apiGet(`/system/config/getConfigByKey`, data);
+};
+
+// ---------------非冷链运输单开始--------------------
 // 运输单列表
 export const getTransportOrderList = async (params: any) => {
     const data: any = await apiGet(`/logistics/transportOrder/list`, params);
@@ -123,13 +129,21 @@ export const confirmTransportOrder = async (params: any) => {
 export const saveTransportOrder = async (params: any) => {
     return await apiPost(`/logistics/transportOrder/updateMileageAndFee`, params);
 }
+// ---------------非冷链运输单结束--------------------
 
-
+// ------------------冷链部分开始--------------------
 // 获取订单详情
 export const getColdOrderDetailInfo = async (data: any) => {
     return await apiGet(`/logistics/order/getColdOrderDetailInfo`, data);
 };
-// 下载模板
-export const getModelFile = async (data: any) => {
-    return await apiGet(`/system/config/getConfigByKey`, data);
+// 冷链运输单列表
+export const getColdTransportOrderList = async (params: any) => {
+    const data: any = await apiGet(`/logistics/transportOrderCold/list`, params);
+    return {
+        success: true,
+        data: data.data?.rows || [],
+        groupTotal: data.data?.groupTotal || {},
+        total: data.data?.total || 0,
+    };
 };
+// ------------------冷链部分结束--------------------

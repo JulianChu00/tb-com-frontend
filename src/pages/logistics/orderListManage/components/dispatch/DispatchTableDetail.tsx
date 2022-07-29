@@ -6,13 +6,49 @@
  * @LastEditTime: 2022-07-14 11:49:47
  */
 
-import React from 'react';
-import { Table, Checkbox, Image } from 'antd';
+import React, { useState } from 'react';
+import { Table, Checkbox, Image, message } from 'antd';
 import { MinusSquareOutlined } from '@ant-design/icons';
+import axios from 'axios';
+import { getToken } from '@/utils/session';
+import { Loading } from '@/components/Loading';
 export default function DispatchTableDetail(props: any) {
   const { detailInfo } = props;
   const dataSource = detailInfo.nodeRequiredList;
+  const [imgUrl, setImgUrl] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [imgVisible, setImgVisible] = useState(false);
+  const [visible, setVisible] = useState(false);
 
+  // get请求预览图片
+  const preViewImg = async (id: any) => {
+    setLoading(true);
+    axios({
+      method: 'get',
+      url: '/logistics/fileUploadBase/download',
+      responseType: 'blob',
+      timeout: 600 * 1000,
+      params: { id },
+      headers: {
+        Authorization: getToken(),
+      },
+    })
+      .then((response) => {
+        setLoading(false);
+        if (response.data) {
+          let blob = new Blob([response.data]);
+          let url = window.URL.createObjectURL(blob);
+          setImgUrl(url);
+          setVisible(true);
+        } else {
+          message.error('预览失败');
+        }
+      })
+      .catch(() => {
+        setLoading(false);
+        message.error('接口超时');
+      });
+  };
   const columns = [
     {
       title: '序号',
@@ -70,12 +106,43 @@ export default function DispatchTableDetail(props: any) {
       render: (text, record) => {
         return text && record.attachmentRequired == 1 ? (
           <>
-            {/* <span onClick={() => {}}>show image preview</span> */}
-            <Image.PreviewGroup>
+            {text.split(';').map((val, idx) => {
+              return (
+                <>
+                  <span
+                    key={idx}
+                    style={{
+                      color: 'rgb(44, 101, 247)',
+                      textDecoration: 'underline',
+                      cursor: 'pointer',
+                      marginRight: 10,
+                    }}
+                    onClick={() => {
+                      preViewImg(val);
+                    }}
+                  >
+                    附件{idx + 1};
+                  </span>
+                  <Image
+                    // width={200}
+                    style={{ display: 'none' }}
+                    src={imgUrl}
+                    preview={{
+                      visible,
+                      src: imgUrl,
+                      onVisibleChange: (value) => {
+                        setVisible(value);
+                      },
+                    }}
+                  />
+                </>
+              );
+            })}
+            {/* <Image.PreviewGroup>
               {text.split(';').map((val, idx) => {
-                return <Image width={50} key={idx} src={val} />;
+                return <Image width={50} key={idx} src={preViewImg(val)} />;
               })}
-            </Image.PreviewGroup>
+            </Image.PreviewGroup> */}
           </>
         ) : (
           <></>
@@ -84,14 +151,17 @@ export default function DispatchTableDetail(props: any) {
     },
   ];
   return (
-    <Table
-      style={{ marginTop: 24 }}
-      dataSource={dataSource}
-      columns={columns}
-      rowKey="id"
-      pagination={false}
-      size="small"
-      bordered
-    />
+    <>
+      <Loading show={loading} tip="加载中" />
+      <Table
+        style={{ marginTop: 24 }}
+        dataSource={dataSource}
+        columns={columns}
+        rowKey="id"
+        pagination={false}
+        size="small"
+        bordered
+      />
+    </>
   );
 }

@@ -7,10 +7,10 @@ import Footer from '@/components/Footer';
 import RightContent from '@/components/RightContent/index';
 // import { currentUser as queryCurrentUser } from './services/ant-design-pro/api';
 import defaultSettings from '../config/defaultSettings';
-import {IMAGE_PATH} from '@/utils/common'
-import {queryCurrentUserMenus} from '@/services/Common'
-import {getUserInfo} from '@/services/User'
-import {fixMenuItemIcon, filterArrForKey} from '@/utils/fixMenuItem'
+import { IMAGE_PATH } from '@/utils/common';
+import { queryCurrentUserMenus } from '@/services/Common';
+import { getUserInfo } from '@/services/User';
+import { fixMenuItemIcon, filterArrForKey } from '@/utils/fixMenuItem';
 
 const loginPath = '/login'; // 登录页面路径
 /** 获取用户信息比较慢的时候会展示一个 loading */
@@ -21,7 +21,7 @@ export const initialStateConfig = {
 // 监听浏览器刷新动作,
 /**
  * @see  https://umijs.org/zh-CN/plugins/plugin-initial-state
-* */
+ * */
 export async function getInitialState(): Promise<{
   settings?: Partial<LayoutSettings>;
   currentUser?: {};
@@ -30,13 +30,12 @@ export async function getInitialState(): Promise<{
   fetchUserInfo?: () => Promise<{} | undefined>;
   fetchUserMenus?: () => Promise<MenuDataItem[] | undefined>;
 }> {
-
   const fetchUserInfo = async () => {
     try {
       const msg: any = await getUserInfo({});
-      if(msg.code!==200){
+      if (msg.code !== 200) {
         history.push(loginPath);
-        return null
+        return null;
       }
       return msg.user;
     } catch (error) {
@@ -47,7 +46,7 @@ export async function getInitialState(): Promise<{
   // 如果是登录页面，不执行
   if (history.location.pathname !== loginPath) {
     const currentUser = await fetchUserInfo();
-    const menuData = await queryCurrentUserMenus() || [];
+    const menuData = (await queryCurrentUserMenus()) || [];
     return {
       fetchUserInfo,
       menuData,
@@ -58,68 +57,60 @@ export async function getInitialState(): Promise<{
 
   return {
     fetchUserInfo,
-    menuData:[],
+    menuData: [],
     settings: defaultSettings,
   };
 }
 
 // ProLayout 支持的api https://procomponents.ant.design/components/layout
-export const layout: RunTimeLayoutConfig = ({initialState}) => {
+export const layout: RunTimeLayoutConfig = ({ initialState }) => {
   return {
     rightContentRender: (props) => (
       <>
-        <RightContent/>
+        <RightContent />
       </>
     ),
     disableContentMargin: false,
-    menu:{ defaultOpenAll: true },
+    menu: { defaultOpenAll: true },
 
     // waterMarkProps: { //水印
     //   // content: initialState?.currentUser?.name,
     //   content: '系统用户',
     // },
     // pageTitleRender: false, //会根据菜单和路径来自动匹配浏览器的标题,默认为true
-    footerRender: () =>{
-      const { location } = history;
-      if(location.pathname==='/index'){
-        return null
-      }
-      return  <Footer />
-    },
+    // footerRender: () =>{
+    //   const { location } = history;
+    //   if(location.pathname==='/index'){
+    //     return null
+    //   }
+    //   return  <Footer />
+    // },
     onPageChange: () => {
       const { location } = history;
       // 如果访问页面不在menuData中，重定向至404.防止在地址栏输入路由名称进入页面
       if (initialState?.menuData?.length && location.pathname !== loginPath) {
-        let filterList = filterArrForKey(initialState?.menuData, location.pathname)
-      
-        const isInMenu = filterList.find(item => {
-          if(item.path == location.pathname) {
-            return true
+        let filterList = filterArrForKey(initialState?.menuData, location.pathname);
+
+        const isInMenu = filterList.find((item) => {
+          if (item.path == location.pathname) {
+            return true;
           } else {
-            return false
+            return false;
           }
-        })
-        if (!isInMenu) history.push('/404')
+        });
+        if (!isInMenu) history.push('/404');
       }
     },
     links: [],
     fixedHeader: true,
     menuHeaderRender: undefined,
-    menuDataRender: () =>{
-      return fixMenuItemIcon(initialState?.menuData)
+    menuDataRender: () => {
+      return fixMenuItemIcon(initialState?.menuData);
     },
     childrenRender: (children, props) => {
-
-      
-      return (
-        <>
-          {children}
-         
-        </>
-      );
+      return <>{children}</>;
     },
     ...initialState?.settings,
-    logo:<img src={`${IMAGE_PATH}/logo.png`} style={{height:48}}/>
-
+    logo: <img src={`${IMAGE_PATH}/logo.png`} style={{ height: 48 }} />,
   };
 };
