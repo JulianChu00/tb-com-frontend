@@ -110,7 +110,7 @@ export default function DispatchTableDetail(props: any) {
               return (
                 <>
                   <span
-                    key={idx}
+                    key={idx + 'text'}
                     style={{
                       color: 'rgb(44, 101, 247)',
                       textDecoration: 'underline',
@@ -125,8 +125,9 @@ export default function DispatchTableDetail(props: any) {
                   </span>
                   <Image
                     // width={200}
+                    key={idx + 'img'}
                     style={{ display: 'none' }}
-                    src={imgUrl}
+                    // src={imgUrl}
                     preview={{
                       visible,
                       src: imgUrl,
