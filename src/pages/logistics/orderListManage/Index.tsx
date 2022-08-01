@@ -12,6 +12,7 @@ import { history } from 'umi';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
+import styles from './index.less';
 import {
   orderTypeList,
   logisticsOrderStatusList,
@@ -299,12 +300,22 @@ export default function OrderListManage() {
         options={false}
         tableAlertRender={false}
         rowKey="id"
+        className={styles.tableWrap}
         postData={(item) => {
           setLoading(false);
           return item;
         }}
-        scroll={{ y: document.documentElement.clientHeight - 450 }}
-        search={{ defaultCollapsed: false, span: 4 }}
+        search={{
+          defaultCollapsed: false,
+          span: {
+            xs: 24,
+            sm: 24,
+            md: 12,
+            lg: 8,
+            xl: 6,
+            xxl: 4,
+          },
+        }}
         toolBarRender={() => [
           <Button
             key="import"
