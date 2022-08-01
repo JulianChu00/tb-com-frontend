@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2022-08-01 08:33:54
+ * @LastEditTime: 2022-08-01 15:17:33
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -280,12 +280,12 @@ export default function FileManage(props: any) {
         actionRef={ref}
         options={false}
         tableAlertRender={false}
-        rowKey="Id"
+        rowKey="id"
         postData={(item) => {
           setLoading(false);
           return item;
         }}
-        scroll={{ y: document.documentElement.clientHeight - 380 }}
+        scroll={{ x:1200 }}
         search={{
           defaultCollapsed: false, //默认是否关闭 false:默认展开
         }}

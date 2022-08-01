@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-25 19:36:27
- * @LastEditTime: 2022-07-27 08:41:50
+ * @LastEditTime: 2022-08-01 14:13:06
  */
 import React from 'react'
 import { Table, Divider } from 'antd'
@@ -44,7 +44,7 @@ export default function CarTable(props: any) {
   ];
 
   return <>
-    <Divider dashed>调度信息</Divider>
+    <Divider dashed style={{fontSize: '20px',fontWeight: 'bold'}}>调度信息</Divider>
     <Table dataSource={schedulingInfoList} columns={columns} pagination={false} />
   </>
 }
