@@ -3,21 +3,27 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-19 08:31:58
- * @LastEditTime: 2022-07-20 21:10:18
+ * @LastEditTime: 2022-08-01 13:19:37
  */
 import createAxiosFn from '@/utils/request';
 // getToken ()是用来获取当前项目中的token的
 import { getToken } from '@/utils/session';
 import { message } from 'antd';
-
+import {history} from 'umi'
 export function apiGet(url: string, data: Object) {
   return new Promise((resolve, reject) => {
     return createAxiosFn(getToken())
       .get(url, { params: data })
-      .then((res) => {
+      .then((res:any) => {
         if (!res) {
           resolve('error');
           return;
+        }
+        if(res.code===401){
+          history.push('/login')
+          resolve('error');
+          message.error(res.msg)
+          return
         }
         resolve(res)
       })

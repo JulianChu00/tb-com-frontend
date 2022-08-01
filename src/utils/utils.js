@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-19 08:32:28
- * @LastEditTime: 2022-07-29 14:31:14
+ * @LastEditTime: 2022-07-29 18:29:58
  */
 
 import { useEffect, useState, useRef } from "react";
@@ -326,8 +326,12 @@ export function exportFile(url, params, name,callback) {
     }
   }).then((response) => {
     if (response.data) {
-      let blob = new Blob([response.data],)
+      // let url = window.URL.createObjectURL(response.data);
+
+      let blob = new Blob([response.data], {type: 'text/plain'})
       let url = window.URL.createObjectURL(blob);
+      console.log(url,'url')
+      return
       downloadUrl(url, `${name}`)
       if (callback) {
         callback(false)
