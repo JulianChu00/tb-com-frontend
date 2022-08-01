@@ -3,15 +3,15 @@ import React from 'react';
 import { Descriptions, Divider, Row, Col, Input, InputNumber } from 'antd';
 import styles from '../coldTransportPageStyle.less';
 
-
 interface MileageProps {
   detailInfo: object;
   updateData: (value: any, key: string) => void;
 }
 const MileageCost: React.FC<MileageProps> = (props: any) => {
-  const { detailInfo,updateData} = props;
+  const { detailInfo, updateData } = props;
+  console.log('detailInfodetailInfodetailInfo', detailInfo);
   const mileageAndFeeInfo = detailInfo.mileageAndFeeInfo || {};
-  const transportOrderInfo= detailInfo.transportOrderInfo||{};
+  const transportOrderInfo = detailInfo.transportOrderInfo || {};
   const journeyInfo = mileageAndFeeInfo.journeyInfo || {};
   const freightInfo = mileageAndFeeInfo.freightInfo || {};
   const inputOnChange = (value: any, target: object, key: string) => {
@@ -21,20 +21,20 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
   };
   return (
     <>
-      <Divider dashed style={{fontSize: '20px',fontWeight: 'bold'}}>里程&费用信息</Divider>
+      <Divider>里程&费用信息</Divider>
       <Row className={styles.mileWarp}>
         <Col span={12}>
           <Descriptions title="里程信息" bordered column={2}>
             <Descriptions.Item label="运输全程里程" className={styles.rowStyle}>
               <InputNumber
-                // disabled={transportOrderInfo.status == '5'}
+                disabled={transportOrderInfo.status == '5'}
                 min={0}
                 maxLength={50}
                 precision={2}
                 width="100%"
-                value={mileageAndFeeInfo.yunshuquanchenlichen}
+                value={journeyInfo.fillInMileage}
                 onChange={(e) => {
-                  inputOnChange(e, mileageAndFeeInfo, 'mileageAndFeeInfo.fillInMileage');
+                  inputOnChange(e, journeyInfo, 'journeyInfo.fillInMileage');
                 }}
                 className={`${
                   transportOrderInfo.status == '5' ||
@@ -43,7 +43,7 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                     : styles.error
                 }`}
               />
-               <div
+              <div
                 style={{
                   fontSize: 10,
                   color: '#ff4d4f',
@@ -62,10 +62,10 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
               <InputNumber
                 min={0}
                 maxLength={50}
-                // disabled={transportOrderInfo.status == '5'}
+                disabled={transportOrderInfo.status == '5'}
                 width="100%"
                 precision={2}
-                value={mileageAndFeeInfo.chongchelichen}
+                value={journeyInfo.loadedVehicleMileage}
                 className={`${
                   transportOrderInfo.status == '5' ||
                   (journeyInfo.loadedVehicleMileage !== null &&
@@ -74,7 +74,7 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                     : styles.error
                 }`}
                 onChange={(e) => {
-                  inputOnChange(e, mileageAndFeeInfo, 'mileageAndFeeInfo.loadedVehicleMileage');
+                  inputOnChange(e, journeyInfo, 'journeyInfo.loadedVehicleMileage');
                 }}
               />
               <div
@@ -98,7 +98,7 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                 min={0}
                 maxLength={50}
                 precision={2}
-                // disabled={transportOrderInfo.status == '5'}
+                disabled={transportOrderInfo.status == '5'}
                 width="100%"
                 className={`${
                   transportOrderInfo.status == '5' ||
@@ -106,9 +106,9 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                     ? ''
                     : styles.error
                 }`}
-                value={mileageAndFeeInfo.kaotailichen}
+                value={journeyInfo.starPointMileage}
                 onChange={(e) => {
-                  inputOnChange(e, mileageAndFeeInfo, 'mileageAndFeeInfo.starPointMileage');
+                  inputOnChange(e, journeyInfo, 'journeyInfo.starPointMileage');
                 }}
               />
               <div
@@ -131,11 +131,11 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                 min={0}
                 maxLength={50}
                 precision={2}
-                // disabled={transportOrderInfo.status == '5'}
+                disabled={transportOrderInfo.status == '5'}
                 width="100%"
-                value={mileageAndFeeInfo.xiehuojieshulichen}
+                value={journeyInfo.unloadingMileage}
                 onChange={(e) => {
-                  inputOnChange(e, mileageAndFeeInfo, 'mileageAndFeeInfo.loadingMileage');
+                  inputOnChange(e, journeyInfo, 'journeyInfo.unloadingMileage');
                 }}
                 className={`${
                   transportOrderInfo.status == '5' ||
@@ -159,14 +159,14 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                 卸货结束里程必填且不小于零
               </div>
             </Descriptions.Item>
-           
+
             <Descriptions.Item label="备注信息">
               <Input
                 maxLength={1000}
-                value={mileageAndFeeInfo.beizhuxinxi}
-                // disabled={transportOrderInfo.status == '5'}
+                value={journeyInfo.nodeRemark}
+                disabled={transportOrderInfo.status == '5'}
                 onChange={(e) => {
-                  inputOnChange(e.target.value, mileageAndFeeInfo, 'mileageAndFeeInfo.nodeRemark');
+                  inputOnChange(e.target.value, journeyInfo, 'journeyInfo.nodeRemark');
                 }}
               />
             </Descriptions.Item>
@@ -179,11 +179,11 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                 min={0}
                 maxLength={50}
                 precision={2}
-                // disabled={transportOrderInfo.status == '5'}
+                disabled={transportOrderInfo.status == '5'}
                 width="100%"
-                value={mileageAndFeeInfo.guolufei}
+                value={freightInfo.roadToll}
                 onChange={(e) => {
-                  inputOnChange(e, mileageAndFeeInfo, 'mileageAndFeeInfo.roadToll');
+                  inputOnChange(e, freightInfo, 'freightInfo.roadToll');
                 }}
                 className={`${
                   transportOrderInfo.status == '5' ||
@@ -212,11 +212,11 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                 min={0}
                 maxLength={50}
                 precision={2}
-                // disabled={transportOrderInfo.status == '5'}
+                disabled={transportOrderInfo.status == '5'}
                 width="100%"
-                value={mileageAndFeeInfo.xixiaofei}
+                value={freightInfo.washingConsumption}
                 onChange={(e) => {
-                  inputOnChange(e, mileageAndFeeInfo, 'mileageAndFeeInfo.washingConsumption');
+                  inputOnChange(e, freightInfo, 'freightInfo.washingConsumption');
                 }}
                 className={`${
                   transportOrderInfo.status == '5' ||
@@ -245,11 +245,11 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                 min={0}
                 maxLength={50}
                 precision={2}
-                // disabled={transportOrderInfo.status == '5'}
+                disabled={transportOrderInfo.status == '5'}
                 width="100%"
-                value={mileageAndFeeInfo.shisufei}
+                value={freightInfo.boardAndLodging}
                 onChange={(e) => {
-                  inputOnChange(e, mileageAndFeeInfo, 'mileageAndFeeInfo.boardAndLodging');
+                  inputOnChange(e, freightInfo, 'freightInfo.boardAndLodging');
                 }}
                 className={`${
                   transportOrderInfo.status == '5' ||
@@ -278,11 +278,11 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                 min={0}
                 maxLength={50}
                 precision={2}
-                // disabled={transportOrderInfo.status == '5'}
+                disabled={transportOrderInfo.status == '5'}
                 width="100%"
-                value={mileageAndFeeInfo.hesuanjiancefei}
+                value={freightInfo.nucleicAcidTestingFee}
                 onChange={(e) => {
-                  inputOnChange(e, mileageAndFeeInfo, 'mileageAndFeeInfo.nucleicAcidTestingFee');
+                  inputOnChange(e, freightInfo, 'freightInfo.nucleicAcidTestingFee');
                 }}
                 className={`${
                   transportOrderInfo.status == '5' ||
@@ -313,21 +313,21 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                 min={0}
                 maxLength={50}
                 precision={2}
-                // disabled={transportOrderInfo.status == '5'}
+                disabled={transportOrderInfo.status == '5'}
                 width="100%"
-                value={mileageAndFeeInfo.qitafeiyong}
+                value={freightInfo.otherFee}
                 onChange={(e) => {
-                  inputOnChange(e, mileageAndFeeInfo, 'mileageAndFeeInfo.otherFee');
+                  inputOnChange(e, freightInfo, 'freightInfo.otherFee');
                 }}
               />
             </Descriptions.Item>
             <Descriptions.Item label="备注信息">
               <Input
                 maxLength={1000}
-                // disabled={transportOrderInfo.status == '5'}
-                value={mileageAndFeeInfo.beizhuxinxiy}
+                disabled={transportOrderInfo.status == '5'}
+                value={freightInfo.nodeRemark}
                 onChange={(e) => {
-                  inputOnChange(e.target.value, mileageAndFeeInfo, 'mileageAndFeeInfo.nodeRemark');
+                  inputOnChange(e.target.value, freightInfo, 'freightInfo.nodeRemark');
                 }}
               />
             </Descriptions.Item>
@@ -336,7 +336,7 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
       </Row>
     </>
   );
-}
+};
 MileageCost.defaultProps = {
   detailInfo: {},
 };

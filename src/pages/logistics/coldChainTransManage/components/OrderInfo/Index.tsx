@@ -9,20 +9,20 @@ interface OrderProps {
   updateData: (value: any, key: string) => void;
 }
 const Index: React.FC<OrderProps> = (props: any) => {
-  const { detailInfo} = props;
+  const { detailInfo } = props;
   const orderInfo = detailInfo.orderInfo || {};
   const orderDetailList = detailInfo.orderDetailList || [];
   return (
     <>
-      <Divider dashed style={{fontSize: '20px',fontWeight: 'bold'}}>订单信息</Divider>
+      <Divider>订单信息</Divider>
       {/* 调度信息查看 */}
-        <>
-            <ReadInfo orderInfo={orderInfo}/>
-            <ReadTableInfo orderDetailList={orderDetailList} />
-        </>
+      <>
+        <ReadInfo orderInfo={orderInfo} />
+        <ReadTableInfo orderDetailList={orderDetailList} />
+      </>
     </>
   );
-}
+};
 Index.defaultProps = {
   detailInfo: {},
 };
