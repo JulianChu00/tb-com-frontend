@@ -22,7 +22,7 @@ export default function MileageCost(props: any) {
   };
   return (
     <>
-      <Divider dashed>里程&费用信息</Divider>
+      <Divider>里程&费用信息</Divider>
       <Row className={styles.mileWarp}>
         <Col span={12}>
           <Descriptions title="里程信息" bordered column={2}>
