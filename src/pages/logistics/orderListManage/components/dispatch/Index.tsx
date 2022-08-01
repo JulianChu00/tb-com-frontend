@@ -16,7 +16,7 @@ export default function Index(props: any) {
   const { from } = props;
   return (
     <>
-      <Divider dashed>调度信息</Divider>
+      <Divider>调度信息</Divider>
       {/* 调度信息查看 */}
       {from == 'orderList' ? (
         <>

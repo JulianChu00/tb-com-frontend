@@ -6,22 +6,22 @@
  * @LastEditTime: 2022-07-29 14:31:14
  */
 
-import { useEffect, useState, useRef } from "react";
-import { message } from "antd";
+import { useEffect, useState, useRef } from 'react';
+import { message } from 'antd';
 import axios from 'axios';
 import { getToken } from '@/utils/session';
-import { DOWNLOAD_URL } from './common'
-import moment from 'moment'
+import { DOWNLOAD_URL } from './common';
+import moment from 'moment';
 // 系统token名
 const SYSTEM_TOKEN = 'breedToken';
 /**
  * @description: 格式化日期
- * @param 日期字符串：2022-02-23 
+ * @param 日期字符串：2022-02-23
  * @return {*}
  * @author: zsf
  */
 export function getMomentDate(dateString) {
-  if (!dateString) return "";
+  if (!dateString) return '';
   return moment(dateString);
 }
 /**
@@ -38,12 +38,14 @@ export function useCallbackState(state) {
     cbRef.current && cbRef.current(data);
   }, [data]);
 
-  return [data, function (val, callback) {
-    cbRef.current = callback;
-    setData(val);
-  }];
+  return [
+    data,
+    function (val, callback) {
+      cbRef.current = callback;
+      setData(val);
+    },
+  ];
 }
-
 
 /**
  * @description: 将键值对象转换为FormData对象
@@ -56,10 +58,8 @@ export function paramsToFormData(params) {
   Object.keys(params).forEach((key) => {
     formData.append(key, params[key]);
   });
-  return formData
-
+  return formData;
 }
-
 
 /**
  * @description: antd表格排序处理
@@ -69,10 +69,9 @@ export function paramsToFormData(params) {
 export function sortItemFunction(sort, defalutItem) {
   return {
     Name: sort.field || defalutItem,
-    Direction: sort.order === 'ascend' ? 'asc' : 'desc'
-  }
+    Direction: sort.order === 'ascend' ? 'asc' : 'desc',
+  };
 }
-
 
 // }
 /**
@@ -86,10 +85,11 @@ export function sortItemFunction(sort, defalutItem) {
 export function searchmapTree(value, arr, searchName) {
   let newarr = [];
   arr.forEach((element) => {
-    if (element[searchName].indexOf(value) > -1) { // 判断条件
+    if (element[searchName].indexOf(value) > -1) {
+      // 判断条件
       newarr.push({
         ...element,
-        isSelected: true
+        isSelected: true,
       });
     } else if (element.Children && element.Children.length > 0) {
       let redata = searchmapTree(value, element.Children, searchName);
@@ -97,20 +97,19 @@ export function searchmapTree(value, arr, searchName) {
         let obj = {
           ...element,
           isSelected: false,
-          Children: redata
+          Children: redata,
         };
         newarr.push(obj);
       }
     } else {
       newarr.push({
         ...element,
-        isSelected: false
+        isSelected: false,
       });
     }
-
   });
   return newarr;
-};
+}
 /**
  * @description: 获取树形数据中isSelected为true的parentCode作为展开key
  * @param {*} 树形数据
@@ -120,15 +119,15 @@ export function searchmapTree(value, arr, searchName) {
 export function getParentId(list) {
   for (let i in list) {
     if (list[i].isSelected) {
-      let newData = ['']
-      newData = [list[i].Key]
-      return newData
+      let newData = [''];
+      newData = [list[i].Key];
+      return newData;
     }
     if (list[i].Children) {
       let node = [];
       node = getParentId(list[i].Children);
       if (node !== undefined) {
-        return node.concat(list[i].Key)
+        return node.concat(list[i].Key);
       }
     }
   }
@@ -147,18 +146,18 @@ export function getMapTree(org, searchName) {
     ...restOrg,
     ParentCode: '0',
     isSelected: false,
-  }
+  };
   if (haveChildren) {
     data.Children = org.Children.map((i) => {
       return {
         ...getMapTree(i),
         ParentCode: org[searchName],
-        isSelected: false
-      }
-    })
+        isSelected: false,
+      };
+    });
   }
-  return data
-};
+  return data;
+}
 
 /**
  * @description: 获取当前星期几
@@ -167,22 +166,22 @@ export function getMapTree(org, searchName) {
  * @author: zsf
  */
 export function getWeekDay(date) {
-  let week = moment(date).day()
+  let week = moment(date).day();
   switch (week) {
     case 1:
-      return '星期一'
+      return '星期一';
     case 2:
-      return '星期二'
+      return '星期二';
     case 3:
-      return '星期三'
+      return '星期三';
     case 4:
-      return '星期四'
+      return '星期四';
     case 5:
-      return '星期五'
+      return '星期五';
     case 6:
-      return '星期六'
+      return '星期六';
     case 0:
-      return '星期日'
+      return '星期日';
   }
 }
 
@@ -196,8 +195,9 @@ export function getWeekDay(date) {
  */
 export function searchmapcompanyTree(value, gData, searchName) {
   const dataList = [];
-  let searchArr = []
-  const generateList = (data) => { // tree树片扁平化
+  let searchArr = [];
+  const generateList = (data) => {
+    // tree树片扁平化
     for (let i = 0; i < data.length; i++) {
       const node = data[i];
       dataList.push(node);
@@ -206,9 +206,10 @@ export function searchmapcompanyTree(value, gData, searchName) {
       }
     }
   };
-  generateList(gData) // tree树片扁平化
+  generateList(gData); // tree树片扁平化
 
-  const getsearchParentKey = (key, tree) => { // 获取父元素key
+  const getsearchParentKey = (key, tree) => {
+    // 获取父元素key
     let parentKey;
     if (tree) {
       for (let i = 0; i < tree.length; i++) {
@@ -217,17 +218,17 @@ export function searchmapcompanyTree(value, gData, searchName) {
           if (node.Children.some((item) => item.Key === key)) {
             // parentKey = node.Key;
             if (node.Parent == 0) {
-              searchArr.push(node.Key)
+              searchArr.push(node.Key);
             } else {
-              searchArr.push(node.Key, node.Parent)
-              dataList.map(item => {
+              searchArr.push(node.Key, node.Parent);
+              dataList.map((item) => {
                 if (item.Key == node.Parent) {
-                  searchArr.push(item.Parent)
+                  searchArr.push(item.Parent);
                 }
-              })
+              });
             }
           } else if (getsearchParentKey(key, node.Children)) {
-            searchArr = (getsearchParentKey(key, node.Children));
+            searchArr = getsearchParentKey(key, node.Children);
           }
         }
       }
@@ -235,16 +236,15 @@ export function searchmapcompanyTree(value, gData, searchName) {
     return searchArr;
   };
   const expandedKeysList = dataList
-    .map(item => {
+    .map((item) => {
       if (item[searchName].indexOf(value) > -1) {
-
         return getsearchParentKey(item.Key, gData);
       }
       return null;
     })
     .filter((item, index, self) => item && self.indexOf(item) === index);
   return [...new Set(expandedKeysList[0])];
-};
+}
 
 /**
  * @description: 获取选择的公司
@@ -255,9 +255,8 @@ export function searchmapcompanyTree(value, gData, searchName) {
 export function getCompany() {
   let currentCompany = localStorage.getItem('company');
 
-  return currentCompany ? JSON.parse(currentCompany) : []
+  return currentCompany ? JSON.parse(currentCompany) : [];
 }
-
 
 // antd DatePicker只能选当前日期下个月第一天到最后一天
 export function disabledTodayAfter(current) {
@@ -283,69 +282,67 @@ export function exportData(url, params, callback, name) {
     responseType: 'blob',
     timeout: 600 * 1000,
     params: {
-      ...params
+      ...params,
     },
     headers: {
       Authorization: getToken(),
-    }
-  }).then((response) => {
-    if (response.data) {
-      let blob = new Blob([response.data], { type: 'application/vnd.ms-excel,charset=utf-8' })
-      let url = window.URL.createObjectURL(blob);
-      downloadUrl(url, `${name}`)
-      if (callback) {
-        callback(false)
-
+    },
+  })
+    .then((response) => {
+      if (response.data) {
+        let blob = new Blob([response.data], { type: 'application/vnd.ms-excel,charset=utf-8' });
+        let url = window.URL.createObjectURL(blob);
+        downloadUrl(url, `${name}`);
+        if (callback) {
+          callback(false);
+        }
+        message.success('导出成功');
+      } else {
+        message.error('下载失败');
+        if (callback) {
+          callback(false);
+        }
       }
-      message.success('导出成功')
-    } else {
-      message.error('下载失败')
-      if (callback) {
-        callback(false)
-
-      }
-    }
-  }).catch(err => {
-    message.error('接口超时咯，下载失败')
-    callback(false)
-
-  });
+    })
+    .catch((err) => {
+      message.error('接口超时咯，下载失败');
+      callback(false);
+    });
 }
 // get请求导出数据
-export function exportFile(url, params, name,callback) {
+export function exportFile(url, params, name, callback) {
   axios({
     method: 'get',
     url: url,
     responseType: 'blob',
     timeout: 600 * 1000,
     params: {
-      ...params
+      ...params,
     },
     headers: {
       Authorization: getToken(),
-    }
-  }).then((response) => {
-    if (response.data) {
-      let blob = new Blob([response.data],)
-      let url = window.URL.createObjectURL(blob);
-      downloadUrl(url, `${name}`)
-      if (callback) {
-        callback(false)
-
+    },
+  })
+    .then((response) => {
+      if (response.data) {
+        let blob = new Blob([response.data]);
+        let url = window.URL.createObjectURL(blob);
+        downloadUrl(url, `${name}`);
+        if (callback) {
+          callback(false);
+        }
+        message.success('导出成功');
+      } else {
+        message.error('下载失败');
+        if (callback) {
+          callback(false);
+        }
       }
-      message.success('导出成功')
-    } else {
-      message.error('下载失败')
-      if (callback) {
-        callback(false)
-
-      }
-    }
-  }).catch(err => {
-    message.error('接口超时咯，下载失败')
-    callback(false)
-
-  });
+    })
+    .catch((err) => {
+      message.error('接口超时咯，下载失败');
+      callback(false);
+    });
 }
 /**
  * @description: 获取url参数
@@ -355,37 +352,37 @@ export function exportFile(url, params, name,callback) {
  */
 export const getQuery = (url) => {
   // str为？之后的参数部分字符串
-  const str = url.substr(url.indexOf('?') + 1)
+  const str = url.substr(url.indexOf('?') + 1);
   // arr每个元素都是完整的参数键值
-  const arr = str.split('&')
+  const arr = str.split('&');
   // result为存储参数键值的集合
-  const result = {}
+  const result = {};
   for (let i = 0; i < arr.length; i++) {
     // item的两个元素分别为参数名和参数值
-    const item = arr[i].split('=')
-    result[item[0]] = item[1]
+    const item = arr[i].split('=');
+    result[item[0]] = item[1];
   }
-  return result
-}
+  return result;
+};
 
 // 数组对象去重
 export const removeDuplicateObj = (arr, field) => {
   let obj = {};
   arr = arr.reduce((newArr, next) => {
-    obj[next[field]] ? "" : (obj[next[field]] = true && newArr.push(next));
+    obj[next[field]] ? '' : (obj[next[field]] = true && newArr.push(next));
     return newArr;
   }, []);
   return arr;
-}
+};
 
 // 只有这角色名包含这写的，才能进行填报的提交按钮
 export const isCanSumbitFn = (roleName) => {
-  let onOff = false
+  let onOff = false;
   if (roleName.indexOf('技术员') > -1 || roleName.indexOf('内勤') > -1) {
-    onOff = true
+    onOff = true;
   }
   return onOff;
-}
+};
 /**
  * @description: 生成随机字符串
  * @param {*} len 想要生成的字符串长度
@@ -401,36 +398,35 @@ export const randomString = (len) => {
     pwd += $chars.charAt(Math.floor(Math.random() * maxPos));
   }
   return pwd;
-}
+};
 // 只有这角色名包含这写的，才能进行汇总的提交按钮，汇总的退回按钮和对应页面的写入权限
 export const isCanSumbitAllFn = (roleName) => {
-  let onOff = false
+  let onOff = false;
   if (roleName.indexOf('内勤') > -1 && roleName.indexOf('省区内勤') === -1) {
-    onOff = true
+    onOff = true;
   }
   return onOff;
-}
+};
 // 按照field分类
 export function groupArr(list, field) {
-  if (!list.length) return []
+  if (!list.length) return [];
   let fieldList = [];
   let groupList = [];
   // 获取数组指定字段值，并去重
   list.map((element) => {
     if (fieldList.indexOf(element[field]) === -1) {
-      fieldList.push(element[field])
+      fieldList.push(element[field]);
     }
-  })
+  });
   for (let i = 0; i < fieldList.length; i++) {
     //过滤出匹配到的数据
     let arr = list.filter((element) => {
       return element[field] === fieldList[i];
-    })
+    });
     groupList.push({
-
       fodderName: arr[0][field],
-      list: arr
-    })
+      list: arr,
+    });
   }
   return groupList;
 }
@@ -443,7 +439,7 @@ export function groupArr(list, field) {
  */
 export function compareFunc(param1, param2) {
   //如果两个参数均为字符串类型
-  if (typeof param1 == "string" && typeof param2 == "string") {
+  if (typeof param1 == 'string' && typeof param2 == 'string') {
     return param1.localeCompare(param2);
   }
 }
@@ -454,10 +450,10 @@ export function compareFunc(param1, param2) {
  * @author: zsf
  */
 export function getFormatDate(date) {
-  if (!date) return ''
-  const dateFormat = 'YYYY-MM-DD HH:mm:ss'
-  const newDate = date ? moment(date).format(dateFormat) : ''
-  return newDate
+  if (!date) return '';
+  const dateFormat = 'YYYY-MM-DD HH:mm:ss';
+  const newDate = date ? moment(date).format(dateFormat) : '';
+  return newDate;
 }
 /**
  * @description: 排序参数
@@ -469,14 +465,14 @@ export const pageSort = (sorter) => {
   let sortList = {};
   for (const key in sorter) {
     if (sorter[key] && sorter[key] === 'descend') {
-      sortList = { sortBy: key, desc: true }
+      sortList = { sortBy: key, desc: true };
     }
     if (sorter[key] && sorter[key] === 'ascend') {
-      sortList = { sortBy: key, desc: false }
+      sortList = { sortBy: key, desc: false };
     }
   }
-  return sortList
-}
+  return sortList;
+};
 /**
  * @description: 将key value对象 转换成数组list
  * @param {*} data {A:B}
@@ -484,14 +480,14 @@ export const pageSort = (sorter) => {
  * @author: zsf
  */
 export function getSelectData(data) {
-  let res = []
+  let res = [];
   for (let key in data) {
     res.push({
       value: key,
-      label: data[key]
-    })
+      label: data[key],
+    });
   }
-  return res
+  return res;
 }
 /**
  * @description: 下载物流订单模板
@@ -499,18 +495,56 @@ export function getSelectData(data) {
  * @author: zsf
  */
 export function downloadFile() {
-  downloadUrl(DOWNLOAD_URL, '')
+  downloadUrl(DOWNLOAD_URL, '');
 }
 
-export function getIdListForTree (list, idList) {
- Array.isArray(list) && list.forEach((item) => {
-   idList.push(item.key)
-   getIdListForTree(item.children, idList)
- })
+export function getIdListForTree(list, idList) {
+  Array.isArray(list) &&
+    list.forEach((item) => {
+      idList.push(item.key);
+      getIdListForTree(item.children, idList);
+    });
 }
 
-export function getKey(list){
- let idList=[]
- getIdListForTree(list,idList)
- return idList
+export function getKey(list) {
+  let idList = [];
+  getIdListForTree(list, idList);
+  return idList;
+}
+/**
+ * @description: 获取当前日期
+ * @return {*}
+ * @author: zsf
+ */
+export function getCurrentDate(formate) {
+  const date = new Date();
+  const year = date.getFullYear();
+  let month = date.getMonth() + 1;
+  let day = date.getDay();
+  month = month > 9 ? month : '0' + month;
+  day = day < 10 ? '0' + day : day;
+
+  // date.getYear(); // 获取当前年份(2 位)
+  // date.getFullYear(); // 获取完整的年份(4 位, 1970-????)
+  // date.getMonth(); // 获取当前月份(0-11,0 代表 1 月)
+  // date.getDate(); // 获取当前日(1-31)
+  // date.getDay(); // 获取当前星期 X(0-6,0 代表星期天)
+  // date.getTime(); // 获取当前时间(从 1970.1.1 开始的毫秒数)
+  // date.getHours(); // 获取当前小时数(0-23)
+  // date.getMinutes(); // 获取当前分钟数(0-59)
+  // date.getSeconds(); // 获取当前秒数(0-59)
+  // date.getMilliseconds(); // 获取当前毫秒数(0-999)
+  // date.toLocaleDateString(); // 获取当前日期
+  // date.toLocaleTimeString(); // 获取当前时间
+  // date.toLocaleString(); // 获取日期与时间
+
+  if (formate == 'YY-MM-DD') {
+    return year + '-' + month + '-' + day;
+  } else if (formate == 'MM-DD') {
+    return month + '-' + day;
+  } else if (formate == 'YYMMDD') {
+    return year + month + day;
+  } else if (formate == 'MMDD') {
+    return month + day;
+  }
 }
