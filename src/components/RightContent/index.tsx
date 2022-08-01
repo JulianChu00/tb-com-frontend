@@ -3,10 +3,10 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-05-09 09:16:37
- * @LastEditTime: 2022-07-28 11:22:14
+ * @LastEditTime: 2022-08-01 10:41:25
  */
 
-import { Menu, Button, Avatar, Select } from 'antd';
+import { Menu, Space, Avatar, Select } from 'antd';
 import { LogoutOutlined, } from '@ant-design/icons';
 import type { MenuInfo } from 'rc-menu/lib/interface';
 import React, { useState } from 'react';
@@ -60,10 +60,10 @@ const GlobalHeaderRight: React.FC = (props) => {
 
   return (
     <HeaderDropdown overlay={menuHeaderDropdown}>
-      <span style={{ cursor: 'pointer' }}>
+      <Space style={{ cursor: 'pointer' }}>
         <img width={34} height={34} src={`${IMAGE_PATH}/header.png`}></img>
-        <span className={`${styles.name} anticon`}>{currentUser?.userName}</span>
-      </span>
+        <span style={{color:'#fff'}}>{currentUser?.userName}</span>
+      </Space>
     </HeaderDropdown>
   );
 };
