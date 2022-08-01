@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-25 19:40:46
- * @LastEditTime: 2022-07-28 13:11:46
+ * @LastEditTime: 2022-08-01 14:13:00
  */
 import React from 'react'
 import { Button, Divider, Col, Form, Input, Row, Select, DatePicker } from 'antd';
@@ -28,7 +28,7 @@ export default function BasicMsg(props: any) {
 
     }
     return <>
-        <Divider dashed>基础信息</Divider>
+        <Divider dashed style={{fontSize: '20px',fontWeight: 'bold'}}>基础信息</Divider>
         <Form
             labelCol={{
                 span: 8,
