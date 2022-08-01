@@ -22,7 +22,13 @@ import { getModelFile, getOrderList } from '@/services/Logistics';
 
 import OrganizationTreeSelect from '@/components/organization/OrganizationTreeSelect';
 import UploadFileModal from '@/components/Upload/UploadFileModal';
-import { randomString, downloadUrl, exportData, getFormatDate } from '@/utils/utils';
+import {
+  randomString,
+  downloadUrl,
+  exportData,
+  getFormatDate,
+  getCurrentDate,
+} from '@/utils/utils';
 
 export default function OrderListManage() {
   const toOrderDetail = ({ orderNo }) => {
@@ -254,7 +260,7 @@ export default function OrderListManage() {
       '/logistics/order/exportList',
       { ...queryParams },
       setExportLoading,
-      '订单数据.xlsx',
+      `订单数据-${getCurrentDate('MMDD')}.xlsx`,
     );
   };
   const downloadModelFile = () => {
@@ -297,8 +303,8 @@ export default function OrderListManage() {
           setLoading(false);
           return item;
         }}
-        scroll={{ y: document.documentElement.clientHeight - 510 }}
-        search={{ defaultCollapsed: false }}
+        scroll={{ y: document.documentElement.clientHeight - 450 }}
+        search={{ defaultCollapsed: false, span: 4 }}
         toolBarRender={() => [
           <Button
             key="import"
