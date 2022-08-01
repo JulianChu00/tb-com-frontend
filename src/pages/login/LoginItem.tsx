@@ -2,7 +2,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-14 14:24:58
- * @LastEditTime: 2022-07-26 13:28:11
+ * @LastEditTime: 2022-08-01 11:36:41
  */
 import React, { useState } from 'react';
 import { Form, Input, Button, message } from 'antd';
@@ -35,16 +35,18 @@ const Login = (props: any) => {
   };
 
   const fetchUserInfo = async () => {
+    console.log(initialState,'sddssd')
     const userInfo = await initialState?.fetchUserInfo?.();
+    console.log(userInfo,'userInfo')
     // 有用户信息 设置菜单
-    if (userInfo) {
+    // if (userInfo) {
       const menus = await queryCurrentUserMenus();
       setInitialState({
         ...initialState,
         currentUser: userInfo,
         menuData: menus,
       });
-    }
+    // }
   };
 
   return (

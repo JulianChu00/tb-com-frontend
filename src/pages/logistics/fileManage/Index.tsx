@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2022-07-29 15:11:54
+ * @LastEditTime: 2022-08-01 08:33:54
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -64,6 +64,7 @@ export default function FileManage(props: any) {
       ellipsis: true,
       dataIndex: 'fileName',
       width: 200,
+      align:'center'
     },
     {
       title: '文件类型',
@@ -73,6 +74,7 @@ export default function FileManage(props: any) {
       valueType: 'select',
       valueEnum: fileTypeList,
       initialValue: '0',
+      align:'center',
 
       renderText: (text: string, record: any) => {
         return <span>{record.fileTypeTxt}</span>;
@@ -83,6 +85,7 @@ export default function FileManage(props: any) {
       width: 200,
       search: false,
       ellipsis: true,
+      align:'center',
       dataIndex: 'filePath',
     },
     {
@@ -90,6 +93,7 @@ export default function FileManage(props: any) {
       width: 200,
       ellipsis: true,
       dataIndex: 'fileCreateTime',
+      align:'center',
       valueType: 'dateRange',
       render: (text: any, record: any) => {
         return <span>{getFormatDate(record.fileCreateTime)}</span>;
@@ -100,6 +104,7 @@ export default function FileManage(props: any) {
       ellipsis: true,
       width: 150,
       dataIndex: 'fileCreateName',
+      align:'center',
       search: false,
     },
     {
@@ -110,6 +115,7 @@ export default function FileManage(props: any) {
       valueType: 'select',
       valueEnum: userList,
       initialValue: '0',
+      align:'center',
       hideInTable: true,
     },
     {
@@ -117,6 +123,7 @@ export default function FileManage(props: any) {
       search: false,
       ellipsis: true,
       width: 100,
+      align:'center',
       dataIndex: 'employeeNo',
     },
     {
@@ -124,6 +131,7 @@ export default function FileManage(props: any) {
       search: false,
       ellipsis: true,
       width: 100,
+      align:'center',
       dataIndex: 'employeeOrg',
     },
     {
@@ -133,6 +141,7 @@ export default function FileManage(props: any) {
       dataIndex: 'fileStatus',
       valueType: 'radio',
       valueEnum: orderStatusList,
+      align:'center',
       initialValue: '0',
       renderText: (text: number, record: any) => {
         const colorData = {
@@ -146,6 +155,7 @@ export default function FileManage(props: any) {
       title: '查看异常',
       search: false,
       ellipsis: true,
+      align:'center',
       width: 100,
       dataIndex: 'orderTotalNumber',
       renderText: (text: string, record: any) => {
@@ -171,6 +181,7 @@ export default function FileManage(props: any) {
       dataIndex: 'actionMan',
       key: 'action',
       fixed: 'right',
+      align:'center',
       search: false,
       render: (text: string, record: any) => {
         const { fileStatus, filePath } = record;

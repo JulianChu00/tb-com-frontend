@@ -1,7 +1,7 @@
 /*
  * @Author: yxr
  * @Date: 2022-03-25 17:03:14
- * @LastEditTime: 2022-07-29 09:38:43
+ * @LastEditTime: 2022-08-01 10:26:57
  * @LastEditors: Please set LastEditors
  */
 import React from 'react';
@@ -65,7 +65,7 @@ export const fixMenuItem = (data: MenuDataItem[]) => {
     },
     {
       path: '/',
-      redirect: '/login',
+      redirect: '/index',
     },
     { component: './404', })
   return tempMenus

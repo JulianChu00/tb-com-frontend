@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2022-07-29 14:58:20
+ * @LastEditTime: 2022-08-01 09:42:50
  */
 
 import React, { useState, useRef } from 'react'
@@ -18,7 +18,7 @@ import styles from './carrierStyle.less'
 import AddForm from './AddForm';
 import { getMomentDate, downloadUrl, exportFile } from '@/utils/utils'
 import { IMAGE_PATH } from '@/utils/common'
-import {LoadingG} from '@/components/Loading'
+import { LoadingG } from '@/components/Loading'
 import UploadFileModal from '@/components/Upload/UploadFileModal'
 
 const { confirm } = Modal;
@@ -170,8 +170,8 @@ export default function Index() {
         exportFile('/logistics/fileUploadBase/download', { id: fileId }, fileName)
         setExportLoading(false)
 
-      }else{
-        message.error(res.msg||'获取文件信息失败')
+      } else {
+        message.error(res.msg || '获取文件信息失败')
         setExportLoading(false)
 
       }
@@ -208,7 +208,7 @@ export default function Index() {
       {
         uploadModalVisible ? <UploadFileModal {...uploadModalProps} /> : ''
       }
-      <LoadingG show={exportLoading} tip='文件下载中，请稍后'/>
+      <LoadingG show={exportLoading} tip='文件下载中，请稍后' />
       <ProList
         actionRef={ref}
 
@@ -270,30 +270,35 @@ export default function Index() {
             },
 
           },
-          subTitle: {
-            search: false,
-
-            render: (_, row) => {
-              return (
-                <>
-                  {row.contractStatus ? <Badge status={row.contractStatus === '0' ? "processing" : "error"} /> : ''}
-                  <span>{row.contractStatus ? (row.contractStatus === '0' ? '进行中' : '终止合作') : ''}</span>
-                </>
-              );
-            },
-          },
+          // subTitle: {
+          //   search: false,
+          //   render: (_, row) => {
+          //     return (
+          //       <>
+          //         {row.contractStatus ? <Badge status={row.contractStatus === '0' ? "processing" : "error"} /> : ''}
+          //         <span>{row.contractStatus ? (row.contractStatus === '0' ? '进行中' : '终止合作') : ''}</span>
+          //       </>
+          //     );
+          //   },
+          // },
           title: {
             title: '公司名称',
             dataIndex: 'carrierName',
             render: (_, row) => {
               const { carrierName, legalPerson, registrationTime, registrationMoney } = row;
               return (
-                <Space size={0}>
-                  <span>公司名称【{carrierName}】</span>
-                  <span>法人代表【{legalPerson}】</span>
-                  <span>注册时间【{registrationTime}】</span>
-                  <span>注册资金【{registrationMoney}】</span>
-                </Space>
+                <div className={styles.listTitleWarp}>
+                  <Space size='large' className={styles.leftContent}>
+                    <span>公司名称【{carrierName || '-'}】</span>
+                    <span>法人代表【{legalPerson || '-'}】</span>
+                    <span>注册时间【{registrationTime || '-'}】</span>
+                    <span>注册资金【{registrationMoney || '-'}】</span>
+                  </Space>
+                  <div className={styles.rightContent}>
+                  {row.contractStatus ? <Badge status={row.contractStatus === '0' ? "processing" : "error"} /> : ''}
+                  <span>{row.contractStatus ? (row.contractStatus === '0' ? '进行中' : '终止合作') : ''}</span>
+                </div>
+                </div>
               );
             },
           },
@@ -305,27 +310,31 @@ export default function Index() {
               return (
                 <div>
                   <div>
-                    <Space size={0}>
-                      <span>公司地址【{address}】</span>
-                      <span>联系方式【{phone}】</span>
-                      <span>公司资质【{qualification}】</span>
+                    <Space size='large'>
+                      <span>公司地址【{address || '-'}】</span>
+                      {
+                        phone?<span>联系方式【{phone}】</span>:
+                        <span>联系方式<span className={styles.no_uploadText} onClick={() => { handleUpload(row.id) }}>【请完善联系方式】</span></span>
+                      }
+                      
+                      <span>公司资质【{qualification || '-'}】</span>
                     </Space>
                   </div>
                   <div>
-                    <Space size={0}>
+                    <Space size='large'>
                       {
                         businessLicenseFileId ?
-                          <span >营业执照【<span className={styles.uploadedText} onClick={(e) => { previewFile(e, row.businessLicenseFileId) }}>已上传（点击查看）</span>】</span> : <span>营业执照【<span className={styles.no_uploadText} onClick={() => { handleUpload(row.id, 'businessLicense') }}>未上传（点击上传）</span>】</span>
+                          <span >营业执照【<span className={styles.uploadedText} onClick={(e) => { previewFile(e, row.businessLicenseFileId) }}>已上传（点击查看）</span>】</span> : <span>营业执照【<span className={styles.no_uploadText} onClick={() => { handleUpload(row.id) }}>未上传（点击上传）</span>】</span>
                       }
                       {
                         transportPermitFileId ?
-                          <span >道路运输许可证【<span className={styles.uploadedText} onClick={(e) => { previewFile(e, row.transportPermitFileId) }}>已上传（点击查看）</span>】</span> : <span >道路运输许可证【<span className={styles.no_uploadText} onClick={() => { handleUpload(row.id, 'transportPermit') }}>未上传（点击上传）</span>】</span>
+                          <span >道路运输许可证【<span className={styles.uploadedText} onClick={(e) => { previewFile(e, row.transportPermitFileId) }}>已上传（点击查看）</span>】</span> : <span >道路运输许可证【<span className={styles.no_uploadText} onClick={() => { handleUpload(row.id) }}>未上传（点击上传）</span>】</span>
                       }
                     </Space>
                   </div>
                   <div>
-                    <Space size={0}>
-                      <span>合同有效期【{contractStartTime}~~{contractEndTime}】</span>
+                    <Space size='large'>
+                      <span>合同有效期【{contractStartTime || '-'}~~{contractEndTime || '-'}】</span>
                     </Space>
                   </div>
                 </div>
