@@ -4,91 +4,103 @@ import { CheckCircleFilled, LeftOutlined } from '@ant-design/icons';
 import { Space, Button, Modal, message } from 'antd';
 import styles from './coldTransportPageStyle.less';
 import { Loading } from '@/components/Loading';
-import { getColdOrderDetailInfo,cancelColdTransportOrder,confirmColdTransportOrder } from '@/services/Logistics';//订单详情
+import {
+  getColdOrderDetailInfo,
+  cancelColdTransportOrder,
+  confirmColdTransportOrder,
+} from '@/services/Logistics'; //订单详情
 
-import Dispatch from './components/Dispatch';//调度信息
-import OrderInfoIndex from './components/OrderInfo/Index';//订单信息
-import MileageCostMsg from './components/MileageCostMsg';//里程&费用信息
-import OtherMsg from './components/OtherMsg';//其他信息
+import Dispatch from './components/Dispatch'; //调度信息
+import OrderInfoIndex from './components/OrderInfo/Index'; //订单信息
+import MileageCostMsg from './components/MileageCostMsg'; //里程&费用信息
+import OtherMsg from './components/OtherMsg'; //其他信息
 //运输单列表
-const new_list={
+const new_list = {
   orderNo: '订单号111',
-  schedulingInfoList: [{
-    carrier: '承运商-凯高物流',
-    transportOrderNo: '运输单号',
-    plateNumber: '苏A88888',
-    driverName: '驾驶员11',
-    mobilePhone: '15626337465',
-    remarks: '备注111',
-  }],//调度信息列表
-  orderInfo:{
+  schedulingInfoList: [
+    {
+      carrier: '承运商-凯高物流',
+      transportOrderNo: '运输单号',
+      plateNumber: '苏A88888',
+      driverName: '驾驶员11',
+      mobilePhone: '15626337465',
+      remarks: '备注111',
+    },
+  ], //调度信息列表
+  orderInfo: {
     salesOrderNo: '销售订单号',
-    abutmentTime: '2022-09-22',//靠台时间
+    abutmentTime: '2022-09-22', //靠台时间
     loadingPlace: '装货地点',
-    orderType: '24',//订单类型
+    orderType: '24', //订单类型
     freightAttribution: '运费归属',
     createBy: '创建人',
     createTime: '2022-04-23',
-    urgentStatus: '是',//是否加急
+    urgentStatus: '是', //是否加急
     remark: '备注说明',
-  },//订单信息
-  orderDetailList: [{
-    name: '张三',
-    goodsTime: '2022-1-2',
-    address: '江苏省南京市',
-    ywy:'张三',
-    ywylxfs:'16744366743',
-    ywyxdsj: '2022-6-4',
-    index:1,
-    khlxfs:'13465334561',
-    goods: [{
-      goodsId: '货物Id1',
-      typeOfGoods: '腊肉',
-      productLevel: '良好',
-      goodsNumber: '87',
-      goodsWeight: '95',
-    },{
-      goodsId: '货物Id2',
-      typeOfGoods: '肉脯',
-      productLevel: '优良',
-      goodsNumber: '99',
-      goodsWeight: '34',
-    }
-    ],
-  },
-  {
-    name: '李四',
-    goodsTime: '2022-10-2',
-    address: '安徽省',
-    khlxfs:'13465334561',
-    index:1,
-    ywy:'张三',
-    ywylxfs:'16744366743',
-    ywyxdsj: '2022-6-4',
-    goods: [{
-      goodsId: '猪肉Id3',
-      typeOfGoods: '排骨',
-      productLevel: '优良',
-      goodsNumber: '87',
-      goodsWeight: '56',
-    }],
-  }],//订单详情
-  mileageAndFeeInfo:{
+  }, //订单信息
+  orderDetailList: [
+    {
+      name: '张三',
+      goodsTime: '2022-1-2',
+      address: '江苏省南京市',
+      ywy: '张三',
+      ywylxfs: '16744366743',
+      ywyxdsj: '2022-6-4',
+      index: 1,
+      khlxfs: '13465334561',
+      goods: [
+        {
+          goodsId: '货物Id1',
+          typeOfGoods: '腊肉',
+          productLevel: '良好',
+          goodsNumber: '87',
+          goodsWeight: '95',
+        },
+        {
+          goodsId: '货物Id2',
+          typeOfGoods: '肉脯',
+          productLevel: '优良',
+          goodsNumber: '99',
+          goodsWeight: '34',
+        },
+      ],
+    },
+    {
+      name: '李四',
+      goodsTime: '2022-10-2',
+      address: '安徽省',
+      khlxfs: '13465334561',
+      index: 2,
+      ywy: '张三',
+      ywylxfs: '16744366743',
+      ywyxdsj: '2022-6-4',
+      goods: [
+        {
+          goodsId: '猪肉Id3',
+          typeOfGoods: '排骨',
+          productLevel: '优良',
+          goodsNumber: '87',
+          goodsWeight: '56',
+        },
+      ],
+    },
+  ], //订单详情
+  mileageAndFeeInfo: {
     yunshuquanchenlichen: 180,
-    chongchelichen:200,
-    kaotailichen:50,
-    xiehuojieshulichen:54,
-    beizhuxinxi:'天邦股份',
-    guolufei:99,
-    xixiaofei:100,
-    shisufei:150,
-    hesuanjiancefei:88,
-    qitafeiyong:50,
-    beizhuxinxiy:'红楼梦',
-    journeyInfo:{
-      fillInMileage: "0.00",
+    chongchelichen: 200,
+    kaotailichen: 50,
+    xiehuojieshulichen: 54,
+    beizhuxinxi: '天邦股份',
+    guolufei: 99,
+    xixiaofei: 100,
+    shisufei: 150,
+    hesuanjiancefei: 88,
+    qitafeiyong: 50,
+    beizhuxinxiy: '红楼梦',
+    journeyInfo: {
+      fillInMileage: '0.00',
       fillInMileageId: null,
-      loadedVehicleMileage: "0.00",
+      loadedVehicleMileage: '0.00',
       loadedVehicleMileageId: null,
       loadingMileage: null,
       loadingMileageId: null,
@@ -100,14 +112,14 @@ const new_list={
       starPointMileage: null,
       starPointMileageId: null,
       unloadingMileage: null,
-      unloadingMileageId: null
-    }
+      unloadingMileageId: null,
+    },
   },
-  transportOrderInfo:{
-    status:'5',
+  transportOrderInfo: {
+    status: '4',
   },
-  remark:'其他信息'
-}
+  remark: '其他信息',
+};
 
 interface OrderStatusObjProps {
   orderStatus: any;
@@ -118,37 +130,37 @@ interface OrderStatusObjProps {
 export default function DispatchPage(props: object) {
   const [loading, setLoading] = useState(false);
   const { transportOrderNo, from } = props.location.query; // url传递的参数
-  const [orderStatusObj, setOrderStatusObj] = useState<OrderStatusObjProps>({}); 
+  const [orderStatusObj, setOrderStatusObj] = useState<OrderStatusObjProps>({});
   const [orderDetail, setOrderDetail] = useState(new_list);
   const [editSuccessVisible, setEditSuccessVisible] = useState(false); // 订单修改/取消订单弹窗
   const [confirmVisible, setConfirmVisible] = useState(false);
 
   //订单详情接口
   const getOrderDetail = async () => {
-    // try {
-    //   const result = await getColdOrderDetailInfo({
-    //     transportOrderNo: transportOrderNo,
-    //   });
-    //   setLoading(false);
-    //   if (result.code !== 200) {
-    //     message.error(result.msg);
-    //     return;
-    //   }
-    //   setOrderDetail(result.data);
-    //   setOrderStatusObj({
-    //     orderStatus: result.data.transportOrderInfo?.status,
-    //     statusDesc: result.data.transportOrderInfo?.statusDesc,
-    //     operationStatus: result.data.transportOrderInfo?.operationStatus,
-    //   });
-    // } catch (error) {
-    //   setLoading(false);
-    //   setOrderDetail({});
-    // }
-    setOrderDetail(new_list);
-    setOrderStatusObj({
-      orderStatus: new_list.orderInfo?.orderStatus,
-      dataStatus: new_list.orderInfo?.dataStatus,
-    });
+    try {
+      const result = await getColdOrderDetailInfo({
+        transportOrderNo: transportOrderNo,
+      });
+      setLoading(false);
+      if (result.code !== 200) {
+        message.error(result.msg);
+        return;
+      }
+      setOrderDetail(result.data);
+      setOrderStatusObj({
+        orderStatus: result.data.transportOrderInfo?.status,
+        statusDesc: result.data.transportOrderInfo?.statusDesc,
+        operationStatus: result.data.transportOrderInfo?.operationStatus,
+      });
+    } catch (error) {
+      setLoading(false);
+      setOrderDetail({});
+    }
+    // setOrderDetail(new_list);
+    // setOrderStatusObj({
+    //   orderStatus: new_list.orderInfo?.orderStatus,
+    //   dataStatus: new_list.orderInfo?.dataStatus,
+    // });
   };
   const updateData = (value: any, key: any) => {
     const obj = { ...orderDetail, [key]: value };
@@ -197,7 +209,23 @@ export default function DispatchPage(props: object) {
       // message.error(err.msg);
     }
   };
-
+  // 保存
+  const save = async () => {
+    // try {
+    //   setLoading(true);
+    //   const { mileageAndFeeInfo, transportOrderInfo } = orderDetail;
+    //   const result = await saveTransportOrder({ mileageAndFeeInfo, transportOrderInfo });
+    //   setLoading(false);
+    //   if (result.code != 200) {
+    //     message.error(result.msg);
+    //     return;
+    //   }
+    //   setEditSuccessVisible(true);
+    // } catch (error) {
+    //   setLoading(false);
+    //   message.error(error);
+    // }
+  };
   const confirmCancel = () => {
     Modal.confirm({
       content: '确认取消运输单吗？',
@@ -211,7 +239,7 @@ export default function DispatchPage(props: object) {
   };
   return (
     <div className={styles.dispatchWarp}>
-       {/* <Loading show={loading} tip="加载中" /> */}
+      <Loading show={loading} tip="加载中" />
       <Space align="baseline" className={styles.pageHeader}>
         <div
           onClick={() => {
@@ -232,10 +260,9 @@ export default function DispatchPage(props: object) {
       {/* 其他信息 */}
       <OtherMsg {...orderDetailProps} />
       {/* 按钮组 */}
-      <div className={styles.btnGroup}>
+      <Space size={20} className={styles.btnGroup}>
         <Button
           type="primary"
-          className={styles.marginrgt}
           // style={{
           //   display: ['3', '4'].includes(orderStatusObj.orderStatus) ? 'block' : 'none',
           // }}
@@ -248,14 +275,35 @@ export default function DispatchPage(props: object) {
         <Button
           type="primary"
           // style={{
+          //   display:
+          //     ['3', '4'].includes(orderStatusObj.orderStatus) &&
+          //     orderStatusObj.operationStatus != '2'
+          //       ? 'block'
+          //       : 'none',
+          // }}
+          onClick={save}
+        >
+          保存信息
+        </Button>
+        <Button
+          type="primary"
+          // style={{
           //   display: ['1', '2', '3'].includes(orderStatusObj.orderStatus) ? 'block' : 'none',
           // }}
           // onClick={confirmCancel}
         >
           取消运输单
         </Button>
-      </div>
-      {/* 确认信息弹窗
+        <Button
+          type="primary"
+          onClick={() => {
+            history.go(-1);
+          }}
+        >
+          返回
+        </Button>
+      </Space>
+      {/* 确认信息弹窗 */}
       <Modal
         title="确认运输单数据"
         className={styles.btn}
@@ -312,7 +360,7 @@ export default function DispatchPage(props: object) {
         </p>
       </Modal>
       {/* 确认信息/取消订单后弹窗 */}
-      {/* <Modal
+      <Modal
         className={styles.modalStyle}
         visible={editSuccessVisible}
         closable={false}
@@ -343,7 +391,7 @@ export default function DispatchPage(props: object) {
           <CheckCircleFilled style={{ fontSize: 60, color: 'rgb(58, 184, 76)' }} />
           <div className={styles.text}>操作成功</div>
         </div>
-      </Modal> */} 
+      </Modal>
     </div>
   );
 }
