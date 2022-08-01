@@ -167,7 +167,6 @@ export default function Index() {
         }}
         search={{
           defaultCollapsed: false,
-          labelWidth: 'auto',
           optionRender: (searchConfig, formProps, dom) => {
             const params = formProps.form?.getFieldsValue();
             if (params.createTime) {
@@ -229,7 +228,7 @@ export default function Index() {
             render: (_, row) => {
               const { transportOrderNo, createTime } = row;
               return (
-                <Space size={120} className={styles.title}>
+                <Space size={20} className={styles.title}>
                   <span>运输单编号【{transportOrderNo}】</span>
                   <span>时间【{createTime}】</span>
                 </Space>
@@ -253,7 +252,7 @@ export default function Index() {
               return (
                 <div>
                   <div className={styles.lineInfo}>
-                    <Space size={60}>
+                    <Space size={20}>
                       <span style={{ color: 'rgb(44, 101, 247)' }}>{orderTypeDesc}</span>
                       <div>
                         承运商：<span style={{ color: 'rgb(44, 101, 247)' }}>{carrierName}</span>
