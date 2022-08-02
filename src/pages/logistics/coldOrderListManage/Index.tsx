@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-23 10:39:38
- * @LastEditTime: 2022-08-02 14:07:27
+ * @LastEditTime: 2022-08-02 17:20:19
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -247,7 +247,7 @@ export default function ColdOrderListManage() {
 
   const toOrderDetail = ({ orderNo }) => {
     history.push({
-      pathname: '/logistics/coldDispatch',
+      pathname: '/logistics/coldOrder/coldDispatch',
       query: { orderNo},
     });
   };
@@ -336,7 +336,7 @@ export default function ColdOrderListManage() {
           setLoading(false);
           return item;
         }}
-        scroll={{ y: document.documentElement.clientHeight - 480 }}
+        scroll={{ x:1200 }}
         search={{ defaultCollapsed: false }}
         toolBarRender={() => [
           <Button

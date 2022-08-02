@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2022-07-14 15:11:19
+ * @LastEditTime: 2022-08-02 18:16:17
  */
 import React, { useState, useEffect } from 'react';
 import { LeftOutlined } from '@ant-design/icons';
@@ -379,7 +379,7 @@ export default function DispatchPage(props: object) {
   };
   const toTransportOrderDetail = (transportOrderNo: any) => {
     history.push({
-      pathname: '/logistics/transportOrderDetail',
+      pathname: '/logistics/transportOrder/transportOrderDetail',
       query: { transportOrderNo, from: 'transportOrder' },
     });
   };

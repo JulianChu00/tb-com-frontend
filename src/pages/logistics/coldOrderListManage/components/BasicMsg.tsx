@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-25 19:40:46
- * @LastEditTime: 2022-08-02 10:06:14
+ * @LastEditTime: 2022-08-02 16:54:40
  */
 import React, { useState, useEffect } from 'react'
 import { Button, Divider, Col, Form, Input, Row, Select, DatePicker } from 'antd';
@@ -12,7 +12,7 @@ import { getDictDataList } from '@/services/Common';
 
 const { Option } = Select
 export default function BasicMsg(props: any) {
-    const { setBasicForm, orderInfo, updateOrderDetail } = props;
+    const { setBasicForm, orderInfo, updateOrderDetail ,editable} = props;
     const [form] = Form.useForm();
     setBasicForm(form)
     const [dictData, setDictData] = useState([]); //订单类型
@@ -44,6 +44,7 @@ export default function BasicMsg(props: any) {
         let newParams = {
             ...orderInfo,
             ...restValues,
+            dispatcher:orderInfo.dispatcher,
             abutmentTime: getFormatDate(abutmentTime),
             createTime: getFormatDate(createTime),
         }
@@ -63,6 +64,11 @@ export default function BasicMsg(props: any) {
             labelWrap
             initialValues={{
                 ...orderInfo,
+                dispatcher:
+                    (orderInfo.dispatcherName || '') +
+                    (orderInfo.dispatcherName && orderInfo.dispatcher ? '/' : '') +
+                    (orderInfo.dispatcher || '')
+                  
             }}
             form={form}
             onFinish={onFinish}
@@ -80,7 +86,7 @@ export default function BasicMsg(props: any) {
                             },
                         ]}
                     >
-                        <DatePicker style={{ width: '100%' }} />
+                        <DatePicker style={{ width: '100%' }} disabled={!editable} />
                     </Form.Item>
                 </Col>
 
@@ -104,7 +110,7 @@ export default function BasicMsg(props: any) {
                         }}
 
                     >
-                        <Input />
+                        <Input disabled={!editable}/>
                     </Form.Item>
                 </Col>
             </Row>
@@ -119,7 +125,7 @@ export default function BasicMsg(props: any) {
                             },
                         ]}
                     >
-                        <Select style={{ width: '100%' }}>
+                        <Select style={{ width: '100%' }} disabled={!editable}>
                             {
                                 dictData.map(({value,label})=>{
                                     return <Option value={value} key={value}>{label}</Option>
@@ -140,15 +146,16 @@ export default function BasicMsg(props: any) {
                         ]}
 
                     >
-                        <Input maxLength={50} />
+                        <Input maxLength={50} disabled={!editable}/>
                     </Form.Item>
                 </Col>
                 <Col span={6}>
                     <Form.Item
                         label="创建人"
-                        name="createBy"
+                        name="dispatcher"
 
                     >
+                        
                         <Input disabled />
                     </Form.Item>
                 </Col>
@@ -173,7 +180,7 @@ export default function BasicMsg(props: any) {
                             },
                         ]}
                     >
-                        <Select>
+                        <Select disabled={!editable}>
                             <Option value='2'>是</Option>
                             <Option value='1'>否</Option>
                         </Select>
@@ -193,7 +200,7 @@ export default function BasicMsg(props: any) {
                             span: 20
                         }}
                     >
-                        <Input style={{ width: '100%' }} />
+                        <Input style={{ width: '100%' }} disabled={!editable}/>
                     </Form.Item>
                 </Col>
             </Row>

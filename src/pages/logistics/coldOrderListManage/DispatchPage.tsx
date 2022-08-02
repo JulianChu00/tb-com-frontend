@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-23 11:38:46
- * @LastEditTime: 2022-08-02 15:02:16
+ * @LastEditTime: 2022-08-02 18:21:05
  */
 import React, { useState, useEffect } from 'react'
 import _ from 'lodash'
@@ -133,24 +133,24 @@ export default function DispatchPage(props: any) {
         let orderGoodsListObj = orderGoodsList[j];
         const { goodsType, productLevel, goodsNumber, goodsAvgWeight } = orderGoodsListObj;
         if (!goodsType || !productLevel || !goodsNumber || !goodsAvgWeight) {
-          editGood.push(i+1)
+          editGood.push(i + 1)
 
         }
       }
     }
-    let newGoods=[...new Set(editGood)]
+    let newGoods = [...new Set(editGood)]
     if (newGoods.length) {
       notification.warning({
         message: '提示',
         description: <>
-        第
-        {
-          newGoods.map((it) => {
-            return <span>【{it}】</span>
-          })
-        }
-        条数据未保存货物信息
-      </>
+          第
+          {
+            newGoods.map((it) => {
+              return <span>【{it}】</span>
+            })
+          }
+          条数据未保存货物信息
+        </>
 
 
       })
@@ -376,7 +376,7 @@ export default function DispatchPage(props: any) {
   };
   const toTransportOrderDetail = (transportOrderNo: any) => {
     history.push({
-      pathname: '/logistics/coldtransport',
+      pathname: '/logistics/coldChainOrder/transportOrderDetail',
       query: { transportOrderNo, from: 'transportOrder' },
     });
   };
@@ -411,6 +411,8 @@ export default function DispatchPage(props: any) {
     sendMsg,
     checkChange,
   };
+  const editable= ['1', '2', '4'].includes(orderStatusObj.orderStatus) || orderStatusObj.dataStatus == '2'//是否可编辑
+
   return (
     <div className={styles.dispatchWarp}>
       {dispatchVisible ? <DispatchResultModal {...dispatchProps} /> : ''}
@@ -444,6 +446,7 @@ export default function DispatchPage(props: any) {
               abutmentTime: getMomentDate(_.get(orderDetail, 'orderInfo.abutmentTime', '')),
               createTime: getMomentDate(_.get(orderDetail, 'orderInfo.createTime', '')),
             }}
+            editable={editable}
             setBasicForm={setBasicForm}
             updateOrderDetail={updateOrderDetail} />
           <CustomerTable
@@ -451,6 +454,8 @@ export default function DispatchPage(props: any) {
             editingKey={editingKey}
             updateOrderDetail={updateOrderDetail}
             setEditingKey={setEditingKey}
+            editable={editable}
+
           />
           <div className={styles.btnWarp}>
             <Space>
@@ -479,7 +484,6 @@ export default function DispatchPage(props: any) {
                   修改订单
                 </Button>
               ) : null}
-              {/* <Button type='primary' htmlType="submit" onClick={submitData}>修改订单</Button> */}
               {['1', '2'].includes(orderStatusObj.orderStatus) ? (
                 <Button
                   type="primary"
@@ -492,6 +496,14 @@ export default function DispatchPage(props: any) {
                   取消订单
                 </Button>
               ) : null}
+              <Button
+                type="primary"
+                onClick={() => {
+                  history.go(-1);
+                }}
+              >
+                返回
+              </Button>
             </Space>
           </div>
         </>

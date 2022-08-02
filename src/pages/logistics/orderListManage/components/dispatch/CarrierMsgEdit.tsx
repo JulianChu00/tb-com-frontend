@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 13:39:46
- * @LastEditTime: 2022-07-14 14:27:02
+ * @LastEditTime: 2022-08-02 18:16:56
  */
 
 // import React ,{useState}from 'react'
@@ -210,7 +210,7 @@ const CarrierMsg: React.FC = (props: any) => {
   };
   const toTransportOrderDetail = (transportOrderNo) => {
     history.push({
-      pathname: '/logistics/transportOrderDetail',
+      pathname: '/logistics/transportOrder/transportOrderDetail',
       query: { transportOrderNo, from: 'transportOrder' },
     });
   };

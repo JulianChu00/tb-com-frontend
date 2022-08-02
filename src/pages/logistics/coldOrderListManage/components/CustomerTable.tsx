@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-23 13:56:48
- * @LastEditTime: 2022-08-02 14:52:51
+ * @LastEditTime: 2022-08-02 17:16:00
  */
 
 import React, { useEffect, useState } from 'react';
@@ -87,7 +87,7 @@ const EditableCell: React.FC<EditableCellProps> = ({
 };
 
 export default function Index(props: any) {
-    const { salesOrderList, updateOrderDetail, editingKey, setEditingKey } = props;
+    const { salesOrderList, updateOrderDetail, editingKey, setEditingKey,editable } = props;
     const [expandedRowKeys, setExpandedRowKeys] = useState([])//展开行
     const [form] = Form.useForm();
 
@@ -199,8 +199,8 @@ export default function Index(props: any) {
         },
         {
             title: '业务员下单时间',
-            dataIndex: 'salesmanOrderTime',
-            key: 'salesmanOrderTime',
+            dataIndex: 'orderTime',
+            key: 'orderTime',
             editable: false,
             width: 200,
         },
@@ -237,11 +237,13 @@ export default function Index(props: any) {
             dataIndex: 'action',
             key: 'action',
             render: (text: string, record: any) => {
-                const editable = isEditing(record);
+                const isEditable = isEditing(record);
                 return <Space
                 >
+                   {editable?
+                    <>
                     {
-                        editable ? (
+                        isEditable ? (
                             <span style={{ color: '#1890ff', cursor: 'pointer' }} onClick={() => {
                                 save(record.id)
                             }}>保存</span>
@@ -261,12 +263,14 @@ export default function Index(props: any) {
                     <span style={{ color: '#1890ff', cursor: 'pointer' }} onClick={() => {
                         appendGood(record)
                     }}>追加货物</span>
+                    </>:''
+                   }
 
                     <span style={{ color: '#1890ff', cursor: 'pointer' }} onClick={() => {
                         showRemark(record)
                     }}>备注</span>
 
-                    <Popconfirm
+                    {editable?<Popconfirm
                         title="确定删除该客户吗？"
                         onConfirm={() => { deleteCustomer(record) }}
                         okText="确定"
@@ -274,7 +278,7 @@ export default function Index(props: any) {
                     >
                         <span style={{ color: 'red', cursor: 'pointer' }}>删除</span>
 
-                    </Popconfirm>
+                    </Popconfirm>:''}
                 </Space>
             }
         },
@@ -361,13 +365,13 @@ export default function Index(props: any) {
                     if (record.isEdit) {
                         return <>
                             <InputNumber
-                                value={text}
+                                value={Number(text)}
                                 min={0}
                                 style={{ width: '100%' }}
                                 onChange={(e) => {
                                     editChild(record, e, 'goodsNumber')
                                 }} />
-                            {text === 0 || text ? '' : <div className={styles.requireMsg}>数量</div>}
+                            {Number(text) === 0 || text ? '' : <div className={styles.requireMsg}>数量</div>}
 
                         </>
                     }
@@ -392,7 +396,7 @@ export default function Index(props: any) {
                                 onChange={(e) => {
                                     editChild(record, e, 'goodsAvgWeight')
                                 }} />
-                            {text === 0 || text ? '' : <div className={styles.requireMsg}>重量</div>}
+                            {Number(text) === 0 || text ? '' : <div className={styles.requireMsg}>重量</div>}
 
                         </>
                     }
@@ -405,6 +409,7 @@ export default function Index(props: any) {
                 key: 'action',
                 width: 100,
                 render: (text: string, record: any) => {
+                    if(!editable) return '-'
                     return <Popconfirm
                         title={orderGoodsList.length === 1 ? "只有一个货物啦，确定删除吗？" : '确定删除该货物吗？'}
                         onConfirm={() => { deleteChild(record) }}
@@ -482,9 +487,12 @@ export default function Index(props: any) {
             onRow={record => {
                 return {
                     onMouseEnter: event => {
+                        if(!editable) return
                         editChild(record, true, 'isEdit')
                     }, // 鼠标移入行
                     onMouseLeave: event => {
+                        if(!editable) return
+
                         editChild(record, false, 'isEdit')
 
                     },
@@ -543,7 +551,17 @@ export default function Index(props: any) {
                     dataSource={salesOrderList}
                     expandable={{
                         expandedRowRender,
-                        expandedRowKeys
+                        expandedRowKeys,
+                        onExpand:(expanded:boolean,record:any)=>{
+                            if(expanded){
+                                let new_expandedRowKeys=[...expandedRowKeys,record.id]
+                                setExpandedRowKeys(new_expandedRowKeys)
+                            }else{
+                                let new_expandedRowKeys=expandedRowKeys.filter((it)=>it!==record.id)
+                                setExpandedRowKeys(new_expandedRowKeys)
+                            
+                            }
+                        }
                     }}
                     scroll={{ x: 1200 }}
                     pagination={false} />
