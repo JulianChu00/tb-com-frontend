@@ -144,7 +144,16 @@ export default function OrderListManage() {
       ellipsis: true,
       width: 100,
       align: 'center',
-      dataIndex: 'createBy',
+      dataIndex: 'dispatcher',
+      render: (text: any, record: any) => {
+        return (
+          <span>
+            {(record.dispatcherName || '') +
+              (record.dispatcherName && record.dispatcher ? '/' : '') +
+              (record.dispatcher || '')}
+          </span>
+        );
+      },
     },
 
     {
@@ -289,7 +298,7 @@ export default function OrderListManage() {
     value: uploadFile,
     showFooter: false,
     isOrder: true, //
-    downloadModelFile
+    downloadModelFile,
   };
   return (
     <GridContent>
