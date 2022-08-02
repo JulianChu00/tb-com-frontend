@@ -9,6 +9,7 @@
 import React, { useState, useEffect } from 'react';
 import { CheckCircleFilled, LeftOutlined } from '@ant-design/icons';
 import { Space, Button, Modal, message } from 'antd';
+import { history } from 'umi';
 
 import BasicMag from '../orderListManage/components/BasicMag';
 import MileageCost from '../orderListManage/components/MileageCost';
@@ -23,24 +24,19 @@ import {
   saveTransportOrder,
 } from '@/services/Logistics';
 import { Loading } from '@/components/Loading';
-interface OrderStatusObjProps {
-  orderStatus: any;
-  statusDesc: string;
-  operationStatus: string;
-}
 
-export default function transportOrderDetail(props: object) {
+export default function TransportOrderDetail(props: object) {
   const { transportOrderNo, from } = props.location.query; // url传递的参数
-  const [orderDetail, setOrderDetail] = useState({});
+  const [orderDetail, setOrderDetail] = useState<any>({});
   const [loading, setLoading] = useState(false);
-  const [orderStatusObj, setOrderStatusObj] = useState<OrderStatusObjProps>({});
+  const [orderStatusObj, setOrderStatusObj] = useState<any>({});
   const [confirmVisible, setConfirmVisible] = useState(false);
   const [editSuccessVisible, setEditSuccessVisible] = useState(false); // 订单修改/取消订单弹窗
 
   const getOrderDetail = async () => {
     setLoading(true);
     try {
-      const result = await getTransportOrderDetailInfo({
+      const result: any = await getTransportOrderDetailInfo({
         transportOrderNo: transportOrderNo,
       });
       setLoading(false);
@@ -79,7 +75,7 @@ export default function transportOrderDetail(props: object) {
         return;
       }
       setEditSuccessVisible(true);
-    } catch (err) {
+    } catch (err: any) {
       setLoading(false);
       message.error(err.msg);
     }
@@ -100,7 +96,7 @@ export default function transportOrderDetail(props: object) {
         'boardAndLodging',
         'nucleicAcidTestingFee',
       ];
-      nodeRequiredList.forEach((ele) => {
+      nodeRequiredList.forEach((ele: any) => {
         if (
           (ele.timeRequired == 1 && !ele.timeValue) ||
           (ele.addressRequired == 1 && !ele.addressValue) ||
@@ -133,14 +129,14 @@ export default function transportOrderDetail(props: object) {
     try {
       setLoading(true);
       const { mileageAndFeeInfo, transportOrderInfo } = orderDetail;
-      const result = await saveTransportOrder({ mileageAndFeeInfo, transportOrderInfo });
+      const result: any = await saveTransportOrder({ mileageAndFeeInfo, transportOrderInfo });
       setLoading(false);
       if (result.code != 200) {
         message.error(result.msg);
         return;
       }
       setEditSuccessVisible(true);
-    } catch (error) {
+    } catch (error: any) {
       setLoading(false);
       message.error(error);
     }
@@ -151,14 +147,14 @@ export default function transportOrderDetail(props: object) {
     try {
       const { mileageAndFeeInfo, transportOrderInfo } = orderDetail;
       setLoading(true);
-      const result = await confirmTransportOrder({ mileageAndFeeInfo, transportOrderInfo });
+      const result: any = await confirmTransportOrder({ mileageAndFeeInfo, transportOrderInfo });
       setLoading(false);
       if (result.code != 200) {
         message.error(result.msg);
         return;
       }
       setEditSuccessVisible(true);
-    } catch (error) {
+    } catch (error: any) {
       setLoading(false);
       message.error(error);
     }
@@ -168,7 +164,7 @@ export default function transportOrderDetail(props: object) {
       const result = await validateData();
       console.log(result);
       setConfirmVisible(true);
-    } catch (error) {
+    } catch (error: any) {
       console.log(error);
 
       if (error && !error[0] && error[1]) message.error(error[1]);
@@ -183,12 +179,6 @@ export default function transportOrderDetail(props: object) {
       onOk: () => {
         cancelOrder();
       },
-    });
-  };
-  const toTransportOrder = ({}) => {
-    history.push({
-      pathname: '/logistics/transportOrder',
-      query: { from: 'orderList' },
     });
   };
   const orderDetailProps = {
@@ -315,7 +305,8 @@ export default function transportOrderDetail(props: object) {
           】
         </p>
         <p>
-          驾驶员：【{orderDetail?.transportOrderVehicle?.map((val) => val.driverName).toString()}
+          驾驶员：【
+          {orderDetail?.transportOrderVehicle?.map((val: any) => val.driverName).toString()}
           】运输任务已完成，数据上报完成，详情可查看【
           <span style={{ color: 'rgb(44, 101, 247)', textDecoration: 'underline' }}>
             运输单详情
