@@ -6,14 +6,13 @@ import { Button, Space, Modal, Select, message, Radio } from 'antd';
 import styles from './coldChainOrderStyle.less';
 import { IMAGE_PATH, infoType, coldTransportStatusColor } from '@/utils/common';
 import {
-  getTransportOrderList,
   getCarrierList,
-  updateTransportStatus,
   getColdTransportOrderList,
+  updateColdTransportStatus,
 } from '@/services/Logistics';
 import { history } from 'umi';
 import type { DefaultOptionType } from 'antd/lib/select';
-import { randomString, exportData } from '@/utils/utils';
+import { randomString, exportData, getCurrentDate } from '@/utils/utils';
 import { getDictDataList } from '@/services/Common';
 
 const { confirm } = Modal;
@@ -27,11 +26,20 @@ export default function Index() {
   // data是承运商列表
   const [data, setData] = useState<any[]>([]);
   const [total, setTotal] = useState({});
+  const [selectRowKey, setSelectRowKey] = useState([]); //选中数据
+  const [selectRowItem, setSelectRowItem] = useState(null); //选中数据
+
   //carrierValue是承运商
   const [carrierValue, setCarrierValue] = useState<string>();
   const [useLoading, setLoading] = useState(false);
   const [dictData, setDictData] = useState({}); //订单类型
-
+  const rowSelection = {
+    onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
+      setSelectRowKey(selectedRowKeys);
+      setSelectRowItem(selectedRows);
+    },
+    selectedRowKeys: selectRowKey,
+  };
   // 获取冷链订单类型
   const queryDictData = () => {
     getDictDataList({ dictType: 'sales_order_type' }).then((res: any) => {
@@ -110,7 +118,7 @@ export default function Index() {
     row: Record<string, any>,
   ) => {
     try {
-      const res = await updateTransportStatus({
+      const res = await updateColdTransportStatus({
         transportOrderNo: row.transportOrderNo,
         currentStatus: row.status,
         changeStatus: val,
@@ -136,10 +144,10 @@ export default function Index() {
     queryParams.pageNum = 1;
     setExportLoading(true);
     exportData(
-      '/logistics/transportOrder/exportList',
+      '/logistics/transportOrderCold/exportList',
       { ...queryParams },
       setExportLoading,
-      '运输单数据.xlsx',
+      `运输单数据-${getCurrentDate('MMDD')}.xlsx`,
     );
   };
 
@@ -154,6 +162,12 @@ export default function Index() {
         postData={(item) => {
           setLoading(false);
           return item;
+        }}
+        rowSelection={{
+          ...rowSelection,
+          type: 'radio',
+          selectedRowKeys: selectRowKey,
+          hideSelectAll: true,
         }}
         request={async (params = {}) => {
           setLoading(true);
@@ -179,7 +193,6 @@ export default function Index() {
         }}
         search={{
           defaultCollapsed: false,
-          labelWidth: 'auto',
           optionRender: (searchConfig, formProps, dom) => {
             const params = formProps.form?.getFieldsValue();
             if (params.createTime) {
@@ -187,14 +200,13 @@ export default function Index() {
               params.endTime = params.createTime[1];
             }
             delete params.createTime;
-            const orderTypeValue = formProps.form?.getFieldValue('salesOrderType');
+            if (params.salesOrderType == '0') delete params.salesOrderType;
             return [
               ...dom,
               <span key="export" style={{ position: 'relative' }}>
                 <Button
                   type="primary"
                   key="primary"
-                  disabled={!orderTypeValue || orderTypeValue == '0'}
                   loading={exportLoading}
                   onClick={() => {
                     downLoadData(params);
