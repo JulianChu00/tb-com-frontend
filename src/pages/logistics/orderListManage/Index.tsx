@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2022-07-20 17:51:28
+ * @LastEditTime: 2022-08-01 16:27:31
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -289,6 +289,7 @@ export default function OrderListManage() {
     value: uploadFile,
     showFooter: false,
     isOrder: true, //
+    downloadModelFile
   };
   return (
     <GridContent>

@@ -3,11 +3,11 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-23 10:39:38
- * @LastEditTime: 2022-07-28 14:32:37
+ * @LastEditTime: 2022-08-01 16:25:55
  */
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Button, Tag } from 'antd';
+import { Button, message } from 'antd';
 import { history } from 'umi';
 import type { ProColumns, ProFormInstance } from '@ant-design/pro-components';
 import { GridContent } from '@ant-design/pro-layout';
@@ -19,12 +19,12 @@ import {
   orderStatusList,
   urgentStatusList,
 } from '@/utils/common';
-import { getOrderList } from '@/services/Logistics';
+import { getOrderList,getModelFile } from '@/services/Logistics';
 import { getDictDataList } from '@/services/Common';
 
 import OrganizationTreeSelect from '@/components/organization/OrganizationTreeSelect';
 import UploadFileModal from '@/components/Upload/UploadFileModal';
-import { downloadFile, exportData, getFormatDate } from '@/utils/utils';
+import { downloadUrl, exportData, getFormatDate } from '@/utils/utils';
 
 export default function ColdOrderListManage() {
   const formRef = useRef<ProFormInstance>();//表格表单
@@ -235,6 +235,7 @@ export default function ColdOrderListManage() {
   const [useLoading, setLoading] = useState(false);
   const [uploadModalVisible, setUploadModalVisible] = useState(false); //上传文件弹窗
   const [uploadFile, setUploadFile] = useState(null);
+  const [downLoading, setDownLoading] = useState(false); //下载模板loading
 
   const toOrderDetail = ({ orderNo }) => {
     history.push({
@@ -252,6 +253,23 @@ export default function ColdOrderListManage() {
   const onConfirmUpload = () => {
     setUploadModalVisible(false);
     refreshData();
+  };
+  // 下载模板文件
+  const downloadModelFile = () => {
+    setDownLoading(true);
+    getModelFile({ configKey: 'sys.schedule.excelcold' })
+      .then((res: any) => {
+        setDownLoading(false);
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        downloadUrl(res.msg, '');
+      })
+      .catch((err) => {
+        setDownLoading(false);
+        message.error(err);
+      });
   };
   const downLoadData = () => {
     setExportLoading(true);
@@ -287,10 +305,13 @@ export default function ColdOrderListManage() {
     setUploadModalVisible,
     onChange,
     onConfirmUpload,
+    downloadModelFile,
     accept: '.xls, .xlsx',
     value: uploadFile,
     showFooter: false,
     isOrder: true, //
+    isColdOrder:true//是否冷链订单
+    
   };
   return (
     <GridContent>
@@ -328,7 +349,7 @@ export default function ColdOrderListManage() {
           >
             导出
           </Button>,
-          <Button key='download' onClick={downloadFile}>
+          <Button key='download' onClick={downloadModelFile}>
             下载模板文件
           </Button>,
         ]}
