@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 08:59:39
- * @LastEditTime: 2022-07-20 18:11:08
+ * @LastEditTime: 2022-08-01 16:26:11
  */
 import React, { useState } from 'react';
 import { Modal, Button } from 'antd';
@@ -16,9 +16,11 @@ interface uploadModalProps {
   onChange: (val: any) => void;
   onConfirmUpload: () => void;
   setUploadModalVisible: (val: boolean) => void;
+  downloadModelFile: () => void;
   accept?: string;
   showFooter?: boolean;
   isOrder?: boolean; //是否是订单页导入
+  isColdOrder?: boolean; //是否是冷链订单页导入
 }
 const UploadFileModal: React.FC<uploadModalProps> = (props) => {
   const {
@@ -30,6 +32,8 @@ const UploadFileModal: React.FC<uploadModalProps> = (props) => {
     accept,
     showFooter,
     isOrder,
+    isColdOrder,
+    downloadModelFile
   } = props;
   const [importFile, setImportFile] = useState(null); //导入的文件
   const [isError, setIsError] = useState(false); //是否上传失败
@@ -67,7 +71,7 @@ const UploadFileModal: React.FC<uploadModalProps> = (props) => {
       onCancel={handleCancel}
     >
       {isError ? (
-        <UploadError importFile={importFile} setIsError={setIsError} handleCancel={handleCancel} />
+        <UploadError downloadModelFile={downloadModelFile} importFile={importFile} setIsError={setIsError} handleCancel={handleCancel} />
       ) : isOrder ? (
         <OrderUploadFile
           accept={accept}
@@ -82,6 +86,7 @@ const UploadFileModal: React.FC<uploadModalProps> = (props) => {
           setUploadModalVisible={setUploadModalVisible}
           onChange={onChange}
           isOrder={isOrder}
+          isColdOrder={isColdOrder}
         />
       ) : (
         <UploadFile

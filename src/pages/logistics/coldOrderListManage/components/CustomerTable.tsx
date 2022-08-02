@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-23 13:56:48
- * @LastEditTime: 2022-07-28 16:59:02
+ * @LastEditTime: 2022-08-01 14:13:15
  */
 
 import React, { useEffect, useState } from 'react';
@@ -506,7 +506,7 @@ export default function Index(props: any) {
     };
     return (
         <>
-            <Divider dashed>客户-货物信息</Divider>
+            <Divider dashed style={{fontSize: '20px',fontWeight: 'bold'}}>客户-货物信息</Divider>
 
             <Form form={form} component={false}>
                 <Table
