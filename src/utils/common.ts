@@ -71,3 +71,10 @@ export const coldTransportStatusColor = {
     4: 'rgb(191, 191, 191)',
     5: 'rgb(191, 191, 191)'
 }
+// 物流订单状态
+export const unloadingStatusList = {
+    1: '未开始',
+    2: '进行中',
+    3: '已完成',
+    4: '卸货异常'
+}
