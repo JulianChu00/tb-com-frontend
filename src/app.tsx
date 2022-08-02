@@ -9,6 +9,7 @@ import RightContent from '@/components/RightContent/index';
 import defaultSettings from '../config/defaultSettings';
 import { IMAGE_PATH } from '@/utils/common';
 import { queryCurrentUserMenus } from '@/services/Common';
+import { setRole } from '@/utils/session';
 import { getUserInfo } from '@/services/User';
 import { fixMenuItemIcon, filterArrForKey } from '@/utils/fixMenuItem';
 
@@ -37,7 +38,9 @@ export async function getInitialState(): Promise<{
       //   history.push(loginPath);
       //   return null;
       // }
+      setRole(msg?msg.roles[0]:'')
       return msg?.user;
+      
     } catch (error) {
       history.push(loginPath);
     }
