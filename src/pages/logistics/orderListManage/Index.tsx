@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2022-08-01 16:27:31
+ * @LastEditTime: 2022-08-02 18:12:38
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -34,7 +34,7 @@ import {
 export default function OrderListManage() {
   const toOrderDetail = ({ orderNo }) => {
     history.push({
-      pathname: '/logistics/dispatch',
+      pathname: '/logistics/order/dispatch',
       query: { orderNo, from: 'orderList' },
     });
   };

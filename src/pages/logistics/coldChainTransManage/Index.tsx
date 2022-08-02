@@ -106,7 +106,7 @@ export default function Index() {
   };
   const toOrderDetail = (transportOrderNo: any) => {
     history.push({
-      pathname: '/logistics/coldtransport',
+      pathname: '/logistics/coldChainOrder/transportOrderDetail',
       query: { transportOrderNo, from: 'coldOrderList' },
     });
   };

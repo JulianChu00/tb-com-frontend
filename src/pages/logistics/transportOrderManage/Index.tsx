@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2022-07-12 16:45:05
+ * @LastEditTime: 2022-08-02 18:16:47
  */
 
 import React, { useState, useRef } from 'react';
@@ -87,7 +87,7 @@ export default function Index() {
   };
   const toTransportDetail = (transportOrderNo: any) => {
     history.push({
-      pathname: '/logistics/transportOrderDetail',
+      pathname: '/logistics/transportOrder/transportOrderDetail',
       query: { transportOrderNo, from: 'transportOrder' },
     });
   };
