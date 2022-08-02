@@ -15,7 +15,7 @@ import { IMAGE_PATH, infoType, orderTypeList, transportStatusColor } from '@/uti
 import { getTransportOrderList, getCarrierList, updateTransportStatus } from '@/services/Logistics';
 import { DefaultOptionType } from 'antd/lib/select';
 import { history } from 'umi';
-import { exportData } from '@/utils/utils';
+import { exportData, getCurrentDate } from '@/utils/utils';
 const { confirm } = Modal;
 const { Option } = Select;
 const RadioGroup = Radio.Group;
@@ -121,7 +121,7 @@ export default function Index() {
       '/logistics/transportOrder/exportList',
       { ...queryParams },
       setExportLoading,
-      '运输单数据.xlsx',
+      `运输单数据-${getCurrentDate('MMDD')}.xlsx`,
     );
   };
   const chooseOrderType = (e: any) => {
