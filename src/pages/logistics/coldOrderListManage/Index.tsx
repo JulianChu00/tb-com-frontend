@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-23 10:39:38
- * @LastEditTime: 2022-08-01 16:25:55
+ * @LastEditTime: 2022-08-02 17:20:19
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -14,17 +14,16 @@ import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
 import {
-  coldOrderTypeList,
   logisticsOrderStatusList,
   orderStatusList,
   urgentStatusList,
 } from '@/utils/common';
-import { getOrderList,getModelFile } from '@/services/Logistics';
+import { getOrderColdList,getModelFile } from '@/services/Logistics';
 import { getDictDataList } from '@/services/Common';
 
 import OrganizationTreeSelect from '@/components/organization/OrganizationTreeSelect';
 import UploadFileModal from '@/components/Upload/UploadFileModal';
-import { downloadUrl, exportData, getFormatDate } from '@/utils/utils';
+import { downloadUrl, exportData, getFormatDate,getCurrentDate } from '@/utils/utils';
 
 export default function ColdOrderListManage() {
   const formRef = useRef<ProFormInstance>();//表格表单
@@ -139,9 +138,18 @@ export default function ColdOrderListManage() {
     {
       title: '创建人',
       ellipsis: true,
-      width: 100,
+      width: 200,
       align: 'center',
-      dataIndex: 'createBy',
+      dataIndex: 'dispatcherName',
+      renderText: (text: any, record: any) => {
+        return (
+          <span>
+            {(record.dispatcherName || '') +
+              (record.dispatcherName && record.dispatcher ? '/' : '') +
+              (record.dispatcher || '')}
+          </span>
+        );
+      },
     },
 
     {
@@ -239,7 +247,7 @@ export default function ColdOrderListManage() {
 
   const toOrderDetail = ({ orderNo }) => {
     history.push({
-      pathname: '/logistics/coldDispatch',
+      pathname: '/logistics/coldOrder/coldDispatch',
       query: { orderNo},
     });
   };
@@ -286,16 +294,16 @@ export default function ColdOrderListManage() {
       params.pageNum = 1;
       params.pageSize = 99999999;
       deptNo && (params.deptNo = deptNo);
-      params.createBy && (params.createBy = params.createBy.trim());
+      params.dispatcher && (params.dispatcher = params.dispatcher.trim());
       params.fileName && (params.fileName = params.fileName.trim());
       params.orderNo && (params.orderNo = params.orderNo.trim());
       delete params.current;
       delete params.createTime;
       exportData(
-        '/logistics/order/exportList',
+        '/logistics/orderCold/exportList',
         { ...params },
         setExportLoading,
-        '冷链订单数据.xlsx',
+        `冷链订单数据-${getCurrentDate('MMDD')}.xlsx`,
       );
     }
   
@@ -328,7 +336,7 @@ export default function ColdOrderListManage() {
           setLoading(false);
           return item;
         }}
-        scroll={{ y: document.documentElement.clientHeight - 480 }}
+        scroll={{ x:1200 }}
         search={{ defaultCollapsed: false }}
         toolBarRender={() => [
           <Button
@@ -372,13 +380,13 @@ export default function ColdOrderListManage() {
 
           params.pageNum = params.current ? params.current : 0;
           deptNo && (params.deptNo = deptNo);
-          params.createBy && (params.createBy = params.createBy.trim());
+          params.dispatcher && (params.dispatcher = params.dispatcher.trim());
           params.fileName && (params.fileName = params.fileName.trim());
           params.orderNo && (params.orderNo = params.orderNo.trim());
           delete params.current;
           delete params.createTime;
           setQueryParams(params);
-          return getOrderList(params);
+          return getOrderColdList(params);
         }}
       />
     </GridContent>

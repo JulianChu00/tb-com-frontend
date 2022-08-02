@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-05-09 09:16:38
- * @LastEditTime: 2022-07-14 15:59:35
+ * @LastEditTime: 2022-08-02 13:38:25
  */
 
 const SYSTEM_TOKEN = 'logisticsToken';
@@ -15,6 +15,10 @@ const SYSTEM_TOKEN = 'logisticsToken';
  */
 export function getToken() {
   return localStorage.getItem(SYSTEM_TOKEN) || ''
+}
+// 获取用户角色
+export function getRole() {
+  return localStorage.getItem('role') || ''
 }
 // 获取填报信息
 export function getTaskDetail() {
@@ -45,6 +49,10 @@ export function getUserId() {
  */
 export function setToken(token: string) {
   localStorage.setItem(SYSTEM_TOKEN, token)
+}
+// 存储用户角色
+export function setRole(role: string) {
+  localStorage.setItem('role', role)
 }
 // 存储orgid
 export function setOrgId(orgId: string) {

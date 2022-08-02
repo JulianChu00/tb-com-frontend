@@ -3,23 +3,22 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-25 19:36:27
- * @LastEditTime: 2022-08-01 14:13:06
+ * @LastEditTime: 2022-08-02 09:59:03
  */
 import React from 'react'
 import { Table, Divider } from 'antd'
 export default function CarTable(props: any) {
-  const { schedulingInfoList } = props;
-
+  const { orderVehicleList } = props;
   const columns = [
     {
       title: '承运商',
-      dataIndex: 'carrier',
-      key: 'carrier',
+      dataIndex: 'carrierName',
+      key: 'carrierName',
     },
     {
       title: '车牌号',
-      dataIndex: 'plateNumber',
-      key: 'plateNumber',
+      dataIndex: 'carNo',
+      key: 'carNo',
     },
     {
       title: '驾驶员',
@@ -28,8 +27,8 @@ export default function CarTable(props: any) {
     },
     {
       title: '联系方式',
-      dataIndex: 'mobilePhone',
-      key: 'mobilePhone',
+      dataIndex: 'telephone',
+      key: 'telephone',
     },
     {
       title: '运输单',
@@ -38,13 +37,13 @@ export default function CarTable(props: any) {
     },
     {
       title: '备注说明',
-      dataIndex: 'remarks',
-      key: 'remarks',
+      dataIndex: 'remark',
+      key: 'remark',
     },
   ];
 
   return <>
     <Divider dashed style={{fontSize: '20px',fontWeight: 'bold'}}>调度信息</Divider>
-    <Table dataSource={schedulingInfoList} columns={columns} pagination={false} />
+    <Table dataSource={orderVehicleList} rowKey='id' columns={columns} pagination={false} />
   </>
 }

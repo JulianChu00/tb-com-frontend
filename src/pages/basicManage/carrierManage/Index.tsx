@@ -3,10 +3,10 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2022-08-01 09:42:50
+ * @LastEditTime: 2022-08-02 13:41:45
  */
 
-import React, { useState, useRef } from 'react'
+import React, { useState, useRef ,} from 'react'
 import moment from 'moment'
 
 import { ProList } from '@ant-design/pro-components';
@@ -18,11 +18,13 @@ import styles from './carrierStyle.less'
 import AddForm from './AddForm';
 import { getMomentDate, downloadUrl, exportFile } from '@/utils/utils'
 import { IMAGE_PATH } from '@/utils/common'
+import { getRole } from '@/utils/session'
 import { LoadingG } from '@/components/Loading'
 import UploadFileModal from '@/components/Upload/UploadFileModal'
 
 const { confirm } = Modal;
 export default function Index() {
+
   const ref = useRef<ActionType>();
 
   const [selectRowKey, setSelectRowKey] = useState([])//选中数据
@@ -43,6 +45,7 @@ export default function Index() {
     },
     selectedRowKeys: selectRowKey
   };
+
   // 刷新列表
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数据
@@ -222,10 +225,10 @@ export default function Index() {
               新建
             </Button>,
 
-            <Button key="2" disabled={!selectRowKey.length} onClick={() => { handleEdit() }}>
+            <Button key="2" style={{display:getRole()==='wlzxdd'?'none':'block'}} disabled={!selectRowKey.length} onClick={() => { handleEdit() }}>
               编辑
             </Button>,
-            <Button key="3" disabled={!selectRowKey.length} danger onClick={showDeleteConfirm}>
+            <Button key="3" style={{display:getRole()==='wlzxdd'?'none':'block'}} disabled={!selectRowKey.length} danger onClick={showDeleteConfirm}>
               删除
             </Button>,
           ];
