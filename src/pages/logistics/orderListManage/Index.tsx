@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2022-07-20 17:51:28
+ * @LastEditTime: 2022-08-01 16:27:31
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -12,6 +12,7 @@ import { history } from 'umi';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
+import styles from './index.less';
 import {
   orderTypeList,
   logisticsOrderStatusList,
@@ -288,6 +289,7 @@ export default function OrderListManage() {
     value: uploadFile,
     showFooter: false,
     isOrder: true, //
+    downloadModelFile
   };
   return (
     <GridContent>
@@ -299,12 +301,22 @@ export default function OrderListManage() {
         options={false}
         tableAlertRender={false}
         rowKey="id"
+        className={styles.tableWrap}
         postData={(item) => {
           setLoading(false);
           return item;
         }}
-        scroll={{ y: document.documentElement.clientHeight - 450 }}
-        search={{ defaultCollapsed: false, span: 4 }}
+        search={{
+          defaultCollapsed: false,
+          span: {
+            xs: 24,
+            sm: 24,
+            md: 12,
+            lg: 8,
+            xl: 6,
+            xxl: 4,
+          },
+        }}
         toolBarRender={() => [
           <Button
             key="import"

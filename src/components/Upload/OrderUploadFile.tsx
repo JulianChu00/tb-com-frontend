@@ -2,12 +2,13 @@ import { UploadOutlined } from '@ant-design/icons';
 import { Button, message, Upload, Divider, Spin, Space } from 'antd';
 import type { RcFile, UploadFile, UploadProps } from 'antd/es/upload/interface';
 import React, { useState } from 'react';
-import { uploadPictures, uploadLogisticsFile } from '@/services/Basic';
+import { uploadColdChainFile, uploadLogisticsFile } from '@/services/Basic';
 import { checkAttachmentName } from '@/services/Logistics';
 
 interface orderUploadFileProps {
   accept?: string;
   isOrder?: boolean;
+  isColdOrder?: boolean;
   value: any;
   isUploading: boolean;
   uploadSuccess: boolean;
@@ -26,6 +27,7 @@ const OrderUploadFile: React.FC<orderUploadFileProps> = ({
   uploadSuccess,
   value,
   isOrder,
+  isColdOrder,
   setImportFile,
   setIsError,
   setIsUploading,
@@ -43,36 +45,73 @@ const OrderUploadFile: React.FC<orderUploadFileProps> = ({
     const form = new FormData();
     fileList.forEach((file) => {
       form.append('file', file);
-      form.append('fileType', 1);
+      if(!isColdOrder){
+        form.append('fileType', 1);
+
+      }
       setImportFile(file);
     });
     setIsUploading(true);
+    if(isColdOrder){
+      handleUploadColdChainFile(form)
+    }else{
+      handleUploadLogisticsFile(form)
+
+    }
+  };
+  // 导入订单
+  const handleUploadLogisticsFile=(form:any)=>{
     uploadLogisticsFile(form)
-      .then((res: any) => {
-        if (res.code === 200) {
-          onChange(res.data);
-          setIsUploading(false);
-          setFileList([]);
-          setIsError(false);
-          setUploadSuccess(true);
-        } else {
-          onChange(null);
-          setIsUploading(false);
-          setUploadSuccess(false);
-          setFileList([]);
-          // message.error(res.msg);
-          setIsError(true);
-        }
-      })
-      .catch(() => {
+    .then((res: any) => {
+      if (res.code === 200) {
+        onChange(res.data);
+        setIsUploading(false);
+        setFileList([]);
+        setIsError(false);
+        setUploadSuccess(true);
+      } else {
+        onChange(null);
+        setIsUploading(false);
+        setUploadSuccess(false);
+        setFileList([]);
+        // message.error(res.msg);
+        setIsError(true);
+      }
+    })
+    .catch(() => {
+      onChange(null);
+      setIsUploading(false);
+      setUploadSuccess(false);
+      setFileList([]);
+      setIsError(true);
+    });
+  }
+  // 导入冷链订单
+  const handleUploadColdChainFile=(form:any)=>{
+    uploadColdChainFile(form)
+    .then((res: any) => {
+      if (res.code === 200) {
+        onChange(res.data);
+        setIsUploading(false);
+        setFileList([]);
+        setIsError(false);
+        setUploadSuccess(true);
+      } else {
         onChange(null);
         setIsUploading(false);
         setUploadSuccess(false);
         setFileList([]);
         setIsError(true);
-      });
-  };
-
+      }
+    })
+    .catch(() => {
+      onChange(null);
+      setIsUploading(false);
+      setUploadSuccess(false);
+      setFileList([]);
+      setIsError(true);
+    });
+  }
   const handleUpload = async () => {
     if (checkResult.code == 500 && Object.keys(checkResult.data)[0] == '1') {
       setUploadModalVisible(false);

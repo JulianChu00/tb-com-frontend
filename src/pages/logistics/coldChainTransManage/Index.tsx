@@ -173,7 +173,7 @@ export default function Index() {
           params.dispatcher && (params.dispatcher = params.dispatcher.trim());
           params.telephone && (params.telephone = params.telephone.trim());
           params.carNo && (params.carNo = params.carNo.trim());
-          const result = await getTransportOrderList(params);
+          const result = await getColdTransportOrderList(params);
           setTotal(result.groupTotal);
           return result;
         }}
@@ -225,7 +225,7 @@ export default function Index() {
             render: (_, row) => {
               const { transportOrderNo, orderTypeDesc, salesOrderType } = row;
               return (
-                <Space size={120} className={styles.title}>
+                <Space size={20} className={styles.title}>
                   <span>
                     运输单编号：
                     <span style={{ color: 'rgb(44, 101, 247)' }}>{transportOrderNo}</span>
@@ -248,7 +248,7 @@ export default function Index() {
               return (
                 <div>
                   <div className={styles.lineInfo}>
-                    <Space size={60}>
+                    <Space size={20}>
                       <div>
                         承运商：<span style={{ color: 'rgb(44, 101, 247)' }}>{carrierName}</span>
                       </div>
@@ -265,15 +265,14 @@ export default function Index() {
                     </Space>
                   </div>
                   <div>
-                    <Space size={200} className={styles.title}>
+                    <Space size={30} className={styles.title}>
                       <div>
-                        靠台时间：<span style={{ color: 'rgb(44, 101, 247)' }}>{abutmentTime}</span>
+                        靠台时间：
+                        <span style={{ color: 'rgb(44, 101, 247)' }}>{abutmentTime}</span>
                       </div>
                       <div style={{ color: 'rgb(0, 0, 0)' }}>
                         装货地址：
-                        <span style={{ color: 'rgb(44, 101, 247)' }}>
-                          {loadingAddress || '运输单运输单'}
-                        </span>
+                        <span style={{ color: 'rgb(44, 101, 247)' }}>{loadingAddress}</span>
                       </div>
                     </Space>
                   </div>

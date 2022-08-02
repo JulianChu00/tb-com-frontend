@@ -1,6 +1,6 @@
 .listWarp {
   :global(.ant-spin-container) {
-    max-height: calc(100vh - 420px);
+    // max-height: calc(100vh - 420px);
     overflow-y: scroll;
   }
   :global(.ant-list .ant-list-item) {
@@ -38,6 +38,13 @@
   .lineInfo {
     margin-top: 16px;
     margin-bottom: 6px;
+  }
+  .subItemBox {
+    display: flex;
+    justify-content: space-between;
+  }
+  .keyName {
+    white-space: nowrap;
   }
   :global(.ant-list-item) {
     position: relative;

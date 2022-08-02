@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-19 08:31:58
- * @LastEditTime: 2022-08-01 13:19:37
+ * @LastEditTime: 2022-08-01 15:26:39
  */
 import createAxiosFn from '@/utils/request';
 // getToken ()是用来获取当前项目中的token的
@@ -22,7 +22,6 @@ export function apiGet(url: string, data: Object) {
         if(res.code===401){
           history.push('/login')
           resolve('error');
-          message.error(res.msg)
           return
         }
         resolve(res)
