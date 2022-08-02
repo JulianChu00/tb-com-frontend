@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-23 10:39:38
- * @LastEditTime: 2022-08-02 13:28:48
+ * @LastEditTime: 2022-08-02 14:07:27
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -140,10 +140,16 @@ export default function ColdOrderListManage() {
       ellipsis: true,
       width: 200,
       align: 'center',
-      dataIndex: 'dispatcher',
-      renderText:(text:string,record:any)=>{
-        return <span>{`${text}-${record.dispatcherName}`}</span>
-      }
+      dataIndex: 'dispatcherName',
+      renderText: (text: any, record: any) => {
+        return (
+          <span>
+            {(record.dispatcherName || '') +
+              (record.dispatcherName && record.dispatcher ? '/' : '') +
+              (record.dispatcher || '')}
+          </span>
+        );
+      },
     },
 
     {

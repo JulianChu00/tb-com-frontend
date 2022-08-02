@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-23 13:56:48
- * @LastEditTime: 2022-08-02 13:31:35
+ * @LastEditTime: 2022-08-02 14:52:51
  */
 
 import React, { useEffect, useState } from 'react';
@@ -99,8 +99,8 @@ export default function Index(props: any) {
                 ...it,
                 index,
                 orderGoodsList:orderGoodsList.map((child:any)=>{
-                    const { goodsType, productLevel, goodsNumber, goodsWeight } = child;
-                    if (!goodsType || !productLevel || !goodsNumber || !goodsWeight) {
+                    const { goodsType, productLevel, goodsNumber, goodsAvgWeight } = child;
+                    if (!goodsType || !productLevel || !goodsNumber || !goodsAvgWeight) {
                         return {
                             ...child,
                            isEdit: true
@@ -140,7 +140,7 @@ export default function Index(props: any) {
             goodsType: '',
             productLevel: '',
             goodsNumber: '',
-            goodsWeight: '',
+            goodsAvgWeight: '',
             isEdit: true,
 
         }
@@ -363,7 +363,6 @@ export default function Index(props: any) {
                             <InputNumber
                                 value={text}
                                 min={0}
-                                precision={2}
                                 style={{ width: '100%' }}
                                 onChange={(e) => {
                                     editChild(record, e, 'goodsNumber')
@@ -378,8 +377,8 @@ export default function Index(props: any) {
             },
             {
                 title: '重量(KG)',
-                dataIndex: 'goodsWeight',
-                key: 'goodsWeight',
+                dataIndex: 'goodsAvgWeight',
+                key: 'goodsAvgWeight',
                 width: 100,
                 render: (text: string, record: any) => {
                     if (record.isEdit) {
@@ -391,7 +390,7 @@ export default function Index(props: any) {
                                 style={{ width: '100%' }}
 
                                 onChange={(e) => {
-                                    editChild(record, e, 'goodsWeight')
+                                    editChild(record, e, 'goodsAvgWeight')
                                 }} />
                             {text === 0 || text ? '' : <div className={styles.requireMsg}>重量</div>}
 
@@ -422,8 +421,8 @@ export default function Index(props: any) {
         // 编辑货物信息
         const editChild = (child: any, val: string | boolean | number, name: string) => {
             if (name === 'isEdit' && !val) {
-                const { goodsType, productLevel, goodsNumber, goodsWeight } = child;
-                if (!goodsType || !productLevel || !goodsNumber || !goodsWeight) {
+                const { goodsType, productLevel, goodsNumber, goodsAvgWeight } = child;
+                if (!goodsType || !productLevel || !goodsNumber || !goodsAvgWeight) {
                     let new_ordergoodslist = orderGoodsList.map((item: any) => {
                         if (item.id === child.id) {
                             return {
