@@ -21,7 +21,6 @@ interface Item {
 
 export default function Index(props: any) {
   const { salesOrderList } = props;
-  console.log(salesOrderList, 'salesOrderList');
   const [expandedRowKeys, setExpandedRowKeys] = useState([]); //展开行
   const [imgUrl, setImgUrl] = useState('');
   const [loading, setLoading] = useState(false);
@@ -64,9 +63,9 @@ export default function Index(props: any) {
         index,
       };
     });
-    const expandedRowKeys = new_orderDetailList.map((it: Item) => it.index);
+    const expandedRowKeys = new_orderDetailList.map((it: Item) => it.id);
     setExpandedRowKeys(expandedRowKeys);
-  }, []);
+  }, [salesOrderList]);
 
   const parentColumns: any = [
     {
@@ -231,13 +230,6 @@ export default function Index(props: any) {
       />
     );
   };
-  console.log(salesOrderList.map((val: any) => val.id));
-  const expandableProps = {
-    expandedRowRender,
-    defaultExpandedRowKeys: salesOrderList ? salesOrderList.map((val: any) => val.id) : [],
-    rowExpandable: (record: { transportGoodsColdList: string | any[] }) =>
-      record.transportGoodsColdList && record.transportGoodsColdList.length,
-  };
   return (
     <>
       <Loading show={loading} tip="加载中" />
@@ -247,7 +239,21 @@ export default function Index(props: any) {
         bordered
         rowKey="id"
         dataSource={salesOrderList}
-        expandable={expandableProps}
+        expandable={{
+          expandedRowRender,
+          expandedRowKeys,
+          onExpand: (expanded: boolean, record: any) => {
+            if (expanded) {
+              const new_expandedRowKeys = [...expandedRowKeys, record.id];
+              setExpandedRowKeys(new_expandedRowKeys);
+            } else {
+              const new_expandedRowKeys = expandedRowKeys.filter((val) => val !== record.id);
+              setExpandedRowKeys(new_expandedRowKeys);
+            }
+          },
+          rowExpandable: (record: any) =>
+            record.transportGoodsColdList && record.transportGoodsColdList.length,
+        }}
         pagination={false}
       />
     </>
