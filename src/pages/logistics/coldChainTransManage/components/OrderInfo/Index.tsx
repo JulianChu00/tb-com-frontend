@@ -11,14 +11,14 @@ interface OrderProps {
 const Index: React.FC<OrderProps> = (props: any) => {
   const { detailInfo } = props;
   const orderInfo = detailInfo.orderInfo || {};
-  const orderDetailList = detailInfo.orderDetailList || [];
+  const salesOrderList = detailInfo.salesOrderList || [];
   return (
     <>
       <Divider>订单信息</Divider>
       {/* 调度信息查看 */}
       <>
         <ReadInfo orderInfo={orderInfo} />
-        <ReadTableInfo orderDetailList={orderDetailList} />
+        <ReadTableInfo salesOrderList={salesOrderList} />
       </>
     </>
   );

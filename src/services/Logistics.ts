@@ -134,7 +134,7 @@ export const saveTransportOrder = async (params: any) => {
 // ------------------冷链部分开始--------------------
 // 获取冷链运输单详情
 export const getColdOrderDetailInfo = async (data: any) => {
-    return await apiGet(`/logistics/order/getColdOrderDetailInfo`, data);
+    return await apiGet(`/logistics/transportOrderCold/getDetailInfo`, data);
 };
 // 冷链运输单列表
 export const getColdTransportOrderList = async (params: any) => {

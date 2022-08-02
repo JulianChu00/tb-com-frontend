@@ -84,7 +84,6 @@ export default function DispatchPage(props: object) {
   };
   const validateData = () => {
     return new Promise<void>((resolve, reject) => {
-      const nodeRequiredList = orderDetail.nodeRequiredList;
       const mileageAndFeeInfo = orderDetail.mileageAndFeeInfo;
       const { freightInfo, journeyInfo } = mileageAndFeeInfo;
       const validateKey = [
@@ -98,17 +97,6 @@ export default function DispatchPage(props: object) {
         'boardAndLodging',
         'nucleicAcidTestingFee',
       ];
-      nodeRequiredList.forEach((ele: any) => {
-        if (
-          (ele.timeRequired == 1 && !ele.timeValue) ||
-          (ele.addressRequired == 1 && !ele.addressValue) ||
-          (ele.mileageRequired == 1 && !ele.mileageValue) ||
-          (ele.orderGoodsRequired == 1 && !ele.orderGoodsValue) ||
-          (ele.attachmentRequired == 1 && !ele.attachmentValue)
-        ) {
-          reject([false, '请通知司机完善节点信息后再操作']);
-        }
-      });
       for (const key in journeyInfo) {
         if (Object.prototype.hasOwnProperty.call(journeyInfo, key) && validateKey.includes(key)) {
           if (journeyInfo[key] === null) {
