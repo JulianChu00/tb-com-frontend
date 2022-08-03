@@ -213,7 +213,8 @@ export default function TransportOrderDetail(props: object) {
       <OtherMsg {...orderDetailProps} />
       {/* 按钮组 */}
       <Space size={20} align="center" className={styles.btnGroup}>
-        {['3', '4'].includes(orderStatusObj.orderStatus) ? (
+        {['3', '4'].includes(orderStatusObj.orderStatus) &&
+        orderStatusObj.operationStatus != '2' ? (
           <Button type="primary" onClick={validateFn}>
             确认信息
           </Button>
