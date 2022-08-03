@@ -240,13 +240,15 @@ export default function Index() {
                 <Space size={20} className={styles.title}>
                   <span>
                     运输单编号：
-                    <span style={{ color: 'rgb(44, 101, 247)' }}>{transportOrderNo}</span>
+                    <span style={{ color: 'rgb(44, 101, 247)' }}>{transportOrderNo || '--'}</span>
                   </span>
                   <span>
-                    业务类型：<span style={{ color: 'rgb(44, 101, 247)' }}>{orderTypeDesc}</span>
+                    业务类型：
+                    <span style={{ color: 'rgb(44, 101, 247)' }}>{orderTypeDesc || '--'}</span>
                   </span>
                   <span>
-                    订单类型：<span style={{ color: 'rgb(44, 101, 247)' }}>{salesOrderType}</span>
+                    订单类型：
+                    <span style={{ color: 'rgb(44, 101, 247)' }}>{salesOrderType || '--'}</span>
                   </span>
                 </Space>
               );
@@ -262,17 +264,19 @@ export default function Index() {
                   <div className={styles.lineInfo}>
                     <Space size={20}>
                       <div>
-                        承运商：<span style={{ color: 'rgb(44, 101, 247)' }}>{carrierName}</span>
+                        承运商：
+                        <span style={{ color: 'rgb(44, 101, 247)' }}>{carrierName || '--'}</span>
                       </div>
                       <div>
-                        车牌号：<span style={{ color: 'rgb(44, 101, 247)' }}>{carNo}</span>
+                        车牌号：<span style={{ color: 'rgb(44, 101, 247)' }}>{carNo || '--'}</span>
                       </div>
                       <div>
-                        驾驶员：<span style={{ color: 'rgb(44, 101, 247)' }}>{driverName}</span>
+                        驾驶员：
+                        <span style={{ color: 'rgb(44, 101, 247)' }}>{driverName || '--'}</span>
                       </div>
                       <div>
                         联系方式：
-                        <span style={{ color: 'rgb(44, 101, 247)' }}>{telephone}</span>
+                        <span style={{ color: 'rgb(44, 101, 247)' }}>{telephone || '--'}</span>
                       </div>
                     </Space>
                   </div>
@@ -280,11 +284,11 @@ export default function Index() {
                     <Space size={30} className={styles.title}>
                       <div>
                         靠台时间：
-                        <span style={{ color: 'rgb(44, 101, 247)' }}>{abutmentTime}</span>
+                        <span style={{ color: 'rgb(44, 101, 247)' }}>{abutmentTime || '--'}</span>
                       </div>
                       <div style={{ color: 'rgb(0, 0, 0)' }}>
                         装货地址：
-                        <span style={{ color: 'rgb(44, 101, 247)' }}>{loadingAddress}</span>
+                        <span style={{ color: 'rgb(44, 101, 247)' }}>{loadingAddress || '--'}</span>
                       </div>
                     </Space>
                   </div>
