@@ -70,7 +70,11 @@ export default function DispatchPage(props: object) {
     setConfirmVisible(false);
     try {
       setLoading(true);
-      const result: any = await confirmColdTransportOrder(orderDetail);
+      const { mileageAndFeeInfo, transportOrderInfo } = orderDetail;
+      const result: any = await confirmColdTransportOrder({
+        mileageAndFeeInfo,
+        transportOrderInfo,
+      });
       setLoading(false);
       if (result.code != 200) {
         message.error(result.msg);
