@@ -31,11 +31,14 @@ export default function MileageCost(props: any) {
           <Descriptions title="里程信息" bordered column={2}>
             <Descriptions.Item label="运输全程里程" className={styles.rowStyle}>
               <InputNumber
-                disabled={transportOrderInfo.status == '5'}
+                disabled={
+                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                }
                 min={0}
                 maxLength={50}
                 className={`${
                   transportOrderInfo.status == '5' ||
+                  transportOrderInfo.operationStatus == '2' ||
                   (journeyInfo.fillInMileage !== null && journeyInfo.fillInMileage >= 0)
                     ? ''
                     : styles.error
@@ -56,6 +59,7 @@ export default function MileageCost(props: any) {
                   textAlign: 'center',
                   display:
                     transportOrderInfo.status == '5' ||
+                    transportOrderInfo.operationStatus == '2' ||
                     (journeyInfo.fillInMileage !== null && journeyInfo.fillInMileage >= 0)
                       ? 'none'
                       : 'block',
@@ -68,10 +72,13 @@ export default function MileageCost(props: any) {
               <InputNumber
                 min={0}
                 maxLength={50}
-                disabled={transportOrderInfo.status == '5'}
+                disabled={
+                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                }
                 width="100%"
                 className={`${
                   transportOrderInfo.status == '5' ||
+                  transportOrderInfo.operationStatus == '2' ||
                   (journeyInfo.loadedVehicleMileage !== null &&
                     journeyInfo.loadedVehicleMileage >= 0)
                     ? ''
@@ -92,6 +99,7 @@ export default function MileageCost(props: any) {
                   textAlign: 'center',
                   display:
                     transportOrderInfo.status == '5' ||
+                    transportOrderInfo.operationStatus == '2' ||
                     (journeyInfo.loadedVehicleMileage !== null &&
                       journeyInfo.loadedVehicleMileage >= 0)
                       ? 'none'
@@ -108,10 +116,13 @@ export default function MileageCost(props: any) {
                 precision={2}
                 formatter={limitDecimalPoint}
                 parser={priceFilterNoNum}
-                disabled={transportOrderInfo.status == '5'}
+                disabled={
+                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                }
                 width="100%"
                 className={`${
                   transportOrderInfo.status == '5' ||
+                  transportOrderInfo.operationStatus == '2' ||
                   (journeyInfo.starPointMileage !== null && journeyInfo.starPointMileage >= 0)
                     ? ''
                     : styles.error
@@ -128,6 +139,7 @@ export default function MileageCost(props: any) {
                   textAlign: 'center',
                   display:
                     transportOrderInfo.status == '5' ||
+                    transportOrderInfo.operationStatus == '2' ||
                     (journeyInfo.starPointMileage !== null && journeyInfo.starPointMileage >= 0)
                       ? 'none'
                       : 'block',
@@ -143,10 +155,13 @@ export default function MileageCost(props: any) {
                 precision={2}
                 formatter={limitDecimalPoint}
                 parser={priceFilterNoNum}
-                disabled={transportOrderInfo.status == '5'}
+                disabled={
+                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                }
                 width="100%"
                 className={`${
                   transportOrderInfo.status == '5' ||
+                  transportOrderInfo.operationStatus == '2' ||
                   (journeyInfo.loadingMileage !== null && journeyInfo.loadingMileage >= 0)
                     ? ''
                     : styles.error
@@ -163,6 +178,7 @@ export default function MileageCost(props: any) {
                   textAlign: 'center',
                   display:
                     transportOrderInfo.status == '5' ||
+                    transportOrderInfo.operationStatus == '2' ||
                     (journeyInfo.loadingMileage !== null && journeyInfo.loadingMileage >= 0)
                       ? 'none'
                       : 'block',
@@ -178,10 +194,13 @@ export default function MileageCost(props: any) {
                 precision={2}
                 formatter={limitDecimalPoint}
                 parser={priceFilterNoNum}
-                disabled={transportOrderInfo.status == '5'}
+                disabled={
+                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                }
                 width="100%"
                 className={`${
                   transportOrderInfo.status == '5' ||
+                  transportOrderInfo.operationStatus == '2' ||
                   (journeyInfo.unloadingMileage !== null && journeyInfo.unloadingMileage >= 0)
                     ? ''
                     : styles.error
@@ -198,6 +217,7 @@ export default function MileageCost(props: any) {
                   textAlign: 'center',
                   display:
                     transportOrderInfo.status == '5' ||
+                    transportOrderInfo.operationStatus == '2' ||
                     (journeyInfo.unloadingMileage !== null && journeyInfo.unloadingMileage >= 0)
                       ? 'none'
                       : 'block',
@@ -210,7 +230,9 @@ export default function MileageCost(props: any) {
               <Input
                 maxLength={1000}
                 value={journeyInfo.nodeRemark}
-                disabled={transportOrderInfo.status == '5'}
+                disabled={
+                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                }
                 onChange={(e) => {
                   inputOnChange(e.target.value, journeyInfo, 'journeyInfo.nodeRemark');
                 }}
@@ -227,10 +249,13 @@ export default function MileageCost(props: any) {
                 // precision={2}
                 formatter={limitDecimalPoint}
                 parser={priceFilterNoNum}
-                disabled={transportOrderInfo.status == '5'}
+                disabled={
+                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                }
                 width="100%"
                 className={`${
                   transportOrderInfo.status == '5' ||
+                  transportOrderInfo.operationStatus == '2' ||
                   (freightInfo.roadToll !== null && freightInfo.roadToll >= 0)
                     ? ''
                     : styles.error
@@ -247,6 +272,7 @@ export default function MileageCost(props: any) {
                   textAlign: 'center',
                   display:
                     transportOrderInfo.status == '5' ||
+                    transportOrderInfo.operationStatus == '2' ||
                     (freightInfo.roadToll !== null && freightInfo.roadToll >= 0)
                       ? 'none'
                       : 'block',
@@ -262,10 +288,13 @@ export default function MileageCost(props: any) {
                 precision={2}
                 formatter={limitDecimalPoint}
                 parser={priceFilterNoNum}
-                disabled={transportOrderInfo.status == '5'}
+                disabled={
+                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                }
                 width="100%"
                 className={`${
                   transportOrderInfo.status == '5' ||
+                  transportOrderInfo.operationStatus == '2' ||
                   (freightInfo.washingConsumption !== null && freightInfo.washingConsumption >= 0)
                     ? ''
                     : styles.error
@@ -282,6 +311,7 @@ export default function MileageCost(props: any) {
                   textAlign: 'center',
                   display:
                     transportOrderInfo.status == '5' ||
+                    transportOrderInfo.operationStatus == '2' ||
                     (freightInfo.washingConsumption !== null && freightInfo.washingConsumption >= 0)
                       ? 'none'
                       : 'block',
@@ -297,10 +327,13 @@ export default function MileageCost(props: any) {
                 precision={2}
                 formatter={limitDecimalPoint}
                 parser={priceFilterNoNum}
-                disabled={transportOrderInfo.status == '5'}
+                disabled={
+                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                }
                 width="100%"
                 className={`${
                   transportOrderInfo.status == '5' ||
+                  transportOrderInfo.operationStatus == '2' ||
                   (freightInfo.boardAndLodging !== null && freightInfo.boardAndLodging >= 0)
                     ? ''
                     : styles.error
@@ -317,6 +350,7 @@ export default function MileageCost(props: any) {
                   textAlign: 'center',
                   display:
                     transportOrderInfo.status == '5' ||
+                    transportOrderInfo.operationStatus == '2' ||
                     (freightInfo.boardAndLodging !== null && freightInfo.boardAndLodging >= 0)
                       ? 'none'
                       : 'block',
@@ -332,10 +366,13 @@ export default function MileageCost(props: any) {
                 precision={2}
                 formatter={limitDecimalPoint}
                 parser={priceFilterNoNum}
-                disabled={transportOrderInfo.status == '5'}
+                disabled={
+                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                }
                 width="100%"
                 className={`${
                   transportOrderInfo.status == '5' ||
+                  transportOrderInfo.operationStatus == '2' ||
                   (freightInfo.nucleicAcidTestingFee !== null &&
                     freightInfo.nucleicAcidTestingFee >= 0)
                     ? ''
@@ -353,6 +390,7 @@ export default function MileageCost(props: any) {
                   textAlign: 'center',
                   display:
                     transportOrderInfo.status == '5' ||
+                    transportOrderInfo.operationStatus == '2' ||
                     (freightInfo.nucleicAcidTestingFee !== null &&
                       freightInfo.nucleicAcidTestingFee >= 0)
                       ? 'none'
@@ -369,7 +407,9 @@ export default function MileageCost(props: any) {
                 precision={2}
                 formatter={limitDecimalPoint}
                 parser={priceFilterNoNum}
-                disabled={transportOrderInfo.status == '5'}
+                disabled={
+                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                }
                 width="100%"
                 value={freightInfo.otherFee}
                 onChange={(e) => {
@@ -380,7 +420,9 @@ export default function MileageCost(props: any) {
             <Descriptions.Item label="备注信息">
               <Input
                 maxLength={1000}
-                disabled={transportOrderInfo.status == '5'}
+                disabled={
+                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                }
                 value={freightInfo.nodeRemark}
                 onChange={(e) => {
                   inputOnChange(e.target.value, freightInfo, 'freightInfo.nodeRemark');
