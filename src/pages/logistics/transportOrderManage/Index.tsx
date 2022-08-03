@@ -116,6 +116,7 @@ export default function Index() {
   const downLoadData = (queryParams: any) => {
     queryParams.pageSize = 99999999;
     queryParams.pageNum = 1;
+    if (activeStatus != '0') queryParams.status = activeStatus;
     setExportLoading(true);
     exportData(
       '/logistics/transportOrder/exportList',
