@@ -43,7 +43,6 @@ export default function MileageCost(props: any) {
                     ? ''
                     : styles.error
                 }`}
-                precision={2}
                 formatter={limitDecimalPoint}
                 parser={priceFilterNoNum}
                 width="100%"
@@ -84,7 +83,6 @@ export default function MileageCost(props: any) {
                     ? ''
                     : styles.error
                 }`}
-                precision={2}
                 formatter={limitDecimalPoint}
                 parser={priceFilterNoNum}
                 value={journeyInfo.loadedVehicleMileage}
@@ -113,7 +111,6 @@ export default function MileageCost(props: any) {
               <InputNumber
                 min={0}
                 maxLength={50}
-                precision={2}
                 formatter={limitDecimalPoint}
                 parser={priceFilterNoNum}
                 disabled={
@@ -152,7 +149,6 @@ export default function MileageCost(props: any) {
               <InputNumber
                 min={0}
                 maxLength={50}
-                precision={2}
                 formatter={limitDecimalPoint}
                 parser={priceFilterNoNum}
                 disabled={
@@ -191,7 +187,6 @@ export default function MileageCost(props: any) {
               <InputNumber
                 min={0}
                 maxLength={50}
-                precision={2}
                 formatter={limitDecimalPoint}
                 parser={priceFilterNoNum}
                 disabled={
@@ -246,7 +241,6 @@ export default function MileageCost(props: any) {
               <InputNumber
                 min={0}
                 maxLength={50}
-                // precision={2}
                 formatter={limitDecimalPoint}
                 parser={priceFilterNoNum}
                 disabled={
@@ -285,7 +279,6 @@ export default function MileageCost(props: any) {
               <InputNumber
                 min={0}
                 maxLength={50}
-                precision={2}
                 formatter={limitDecimalPoint}
                 parser={priceFilterNoNum}
                 disabled={
@@ -324,7 +317,6 @@ export default function MileageCost(props: any) {
               <InputNumber
                 min={0}
                 maxLength={50}
-                precision={2}
                 formatter={limitDecimalPoint}
                 parser={priceFilterNoNum}
                 disabled={
@@ -363,7 +355,6 @@ export default function MileageCost(props: any) {
               <InputNumber
                 min={0}
                 maxLength={50}
-                precision={2}
                 formatter={limitDecimalPoint}
                 parser={priceFilterNoNum}
                 disabled={
@@ -404,7 +395,6 @@ export default function MileageCost(props: any) {
               <InputNumber
                 min={0}
                 maxLength={50}
-                precision={2}
                 formatter={limitDecimalPoint}
                 parser={priceFilterNoNum}
                 disabled={

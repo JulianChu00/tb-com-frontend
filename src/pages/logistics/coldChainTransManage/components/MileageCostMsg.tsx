@@ -32,7 +32,6 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                 }
                 min={0}
                 maxLength={50}
-                precision={2}
                 formatter={limitDecimalPoint}
                 parser={priceFilterNoNum}
                 width="100%"
@@ -72,7 +71,6 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                   transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
                 }
                 width="100%"
-                precision={2}
                 formatter={limitDecimalPoint}
                 parser={priceFilterNoNum}
                 value={journeyInfo.loadedVehicleMileage}
@@ -109,7 +107,6 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
               <InputNumber
                 min={0}
                 maxLength={50}
-                precision={2}
                 formatter={limitDecimalPoint}
                 parser={priceFilterNoNum}
                 disabled={
@@ -148,7 +145,6 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
               <InputNumber
                 min={0}
                 maxLength={50}
-                precision={2}
                 formatter={limitDecimalPoint}
                 parser={priceFilterNoNum}
                 disabled={
@@ -204,7 +200,6 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
               <InputNumber
                 min={0}
                 maxLength={50}
-                precision={2}
                 formatter={limitDecimalPoint}
                 parser={priceFilterNoNum}
                 disabled={
@@ -244,7 +239,6 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
               <InputNumber
                 min={0}
                 maxLength={50}
-                precision={2}
                 formatter={limitDecimalPoint}
                 parser={priceFilterNoNum}
                 disabled={
@@ -283,7 +277,6 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
               <InputNumber
                 min={0}
                 maxLength={50}
-                precision={2}
                 formatter={limitDecimalPoint}
                 parser={priceFilterNoNum}
                 disabled={
@@ -322,7 +315,6 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
               <InputNumber
                 min={0}
                 maxLength={50}
-                precision={2}
                 formatter={limitDecimalPoint}
                 parser={priceFilterNoNum}
                 disabled={
@@ -363,7 +355,6 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
               <InputNumber
                 min={0}
                 maxLength={50}
-                precision={2}
                 formatter={limitDecimalPoint}
                 parser={priceFilterNoNum}
                 disabled={
