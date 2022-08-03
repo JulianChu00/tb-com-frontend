@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-23 13:56:48
- * @LastEditTime: 2022-08-02 19:01:36
+ * @LastEditTime: 2022-08-03 15:40:00
  */
 
 import React, { useEffect, useState } from 'react';
@@ -343,6 +343,16 @@ export default function Index(props: any) {
         updateOrderDetail(new_data, 'salesOrderList')
     }
 
+    const limitDecimals = (value: string | number): string => {
+        const reg = /^(\-)*(\d+)\.(\d\d).*$/;
+        if(typeof value === 'string') {
+            return !isNaN(Number(value)) ? value.replace(reg, '$1$2.$3') : ''
+        } else if (typeof value === 'number') {
+            return !isNaN(value) ? String(value).replace(reg, '$1$2.$3') : ''
+        } else {
+            return ''
+        }
+    };
     const expandedRowRender = (parent: any) => {
         const orderGoodsList = parent.orderGoodsList
         const childColumns: any = [
@@ -400,8 +410,10 @@ export default function Index(props: any) {
                                 value={Number(text)}
                                 min={0}
                                 style={{ width: '100%' }}
+                                precision={0}
                                 onChange={(e) => {
-                                    editChild(record, e, 'goodsNumber')
+                                    console.log(e,'eeee')
+                                    editChild(record, Math.floor(e), 'goodsNumber')
                                 }} />
                             {Number(text) === 0 || text ? '' : <div className={styles.requireMsg}>数量</div>}
 
@@ -424,9 +436,9 @@ export default function Index(props: any) {
                             <InputNumber
                                 value={Number(text)}
                                 min={0}
-                                precision={2}
                                 style={{ width: '100%' }}
-
+                                formatter={limitDecimals}
+                                parser={limitDecimals}
                                 onChange={(e) => {
                                     editChild(record, e, 'goodsAvgWeight')
                                 }} />
