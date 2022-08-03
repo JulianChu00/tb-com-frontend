@@ -73,20 +73,21 @@ export default function Index(props: any) {
       dataIndex: 'salesOrderNo',
       key: 'salesOrderNo',
       align: 'center',
-      width: 160,
+      width: 200,
     },
     {
       title: '客户姓名',
       dataIndex: 'customerName',
       key: 'customerName',
       align: 'center',
-      width: 90,
+      width: 140,
     },
     {
       title: '客户要求到货时间',
       dataIndex: 'deliveryTime',
       key: 'deliveryTime',
       align: 'center',
+      width: 200,
     },
     {
       title: '卸货地点',
@@ -100,7 +101,7 @@ export default function Index(props: any) {
       dataIndex: 'unloadingStatus',
       key: 'unloadingStatus',
       align: 'center',
-      width: 100,
+      width: 160,
       render: (text: any) => {
         return (
           <span style={{ color: text == '4' ? 'rgb(240, 7, 7)' : 'rgb(16, 16, 16)' }}>
@@ -114,19 +115,21 @@ export default function Index(props: any) {
       dataIndex: 'unloadingTime',
       key: 'unloadingTime',
       align: 'center',
+      width: 160,
     },
     {
       title: '里程(KM)',
       dataIndex: 'mileage',
       key: 'mileage',
       align: 'center',
-      width: 100,
+      width: 160,
     },
     {
       title: '客户确认信息',
       dataIndex: 'attachment',
       key: 'attachment',
       align: 'center',
+      width: 200,
       render: (text: string) => {
         return text ? (
           <>
@@ -180,7 +183,7 @@ export default function Index(props: any) {
       dataIndex: 'remark',
       key: 'remark',
       align: 'center',
-      width: 150,
+      width: 160,
       // render: (text: any) => {
       //   return <span style={{ fontSize: '15px' }}>{text} </span>;
       // },
@@ -237,6 +240,7 @@ export default function Index(props: any) {
         className={styles.tableWarp}
         columns={parentColumns}
         bordered
+        scroll={{ x: 1100 }}
         rowKey="id"
         dataSource={salesOrderList}
         expandable={{

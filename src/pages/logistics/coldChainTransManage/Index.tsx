@@ -306,11 +306,7 @@ export default function Index() {
                     size={10}
                     className={styles.status}
                     style={{
-                      display:
-                        (row.operationStatus === null || row.operationStatus === undefined) &&
-                        !['4', '5'].includes(row.status)
-                          ? 'none'
-                          : 'flex',
+                      display: !['3', '4', '5'].includes(row.status) ? 'none' : 'flex',
                     }}
                   >
                     <div
