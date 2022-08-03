@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2022-07-12 16:45:05
+ * @LastEditTime: 2022-08-02 18:16:47
  */
 
 import React, { useState, useRef } from 'react';
@@ -15,7 +15,7 @@ import { IMAGE_PATH, infoType, orderTypeList, transportStatusColor } from '@/uti
 import { getTransportOrderList, getCarrierList, updateTransportStatus } from '@/services/Logistics';
 import { DefaultOptionType } from 'antd/lib/select';
 import { history } from 'umi';
-import { exportData } from '@/utils/utils';
+import { exportData, getCurrentDate } from '@/utils/utils';
 const { confirm } = Modal;
 const { Option } = Select;
 const RadioGroup = Radio.Group;
@@ -87,7 +87,7 @@ export default function Index() {
   };
   const toTransportDetail = (transportOrderNo: any) => {
     history.push({
-      pathname: '/logistics/transportOrderDetail',
+      pathname: '/logistics/transportOrder/transportOrderDetail',
       query: { transportOrderNo, from: 'transportOrder' },
     });
   };
@@ -121,7 +121,7 @@ export default function Index() {
       '/logistics/transportOrder/exportList',
       { ...queryParams },
       setExportLoading,
-      '运输单数据.xlsx',
+      `运输单数据-${getCurrentDate('MMDD')}.xlsx`,
     );
   };
   const chooseOrderType = (e: any) => {
@@ -303,7 +303,8 @@ export default function Index() {
                       className={styles.statusBox}
                       style={{
                         display:
-                          row.operationStatus === null || row.operationStatus === undefined
+                          (row.operationStatus === null || row.operationStatus === undefined) &&
+                          row.status == '5'
                             ? 'none'
                             : 'flex',
                       }}
@@ -317,7 +318,7 @@ export default function Index() {
                       >
                         &nbsp;
                       </div>
-                      <span>{infoType[row.operationStatus]}</span>
+                      <span>{infoType[row.operationStatus || '0']}</span>
                     </div>
                     <div
                       className={styles.statusBox}

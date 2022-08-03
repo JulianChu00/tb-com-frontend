@@ -8,119 +8,13 @@ import {
   getColdOrderDetailInfo,
   cancelColdTransportOrder,
   confirmColdTransportOrder,
-} from '@/services/Logistics'; //订单详情
+  saveColdTransportOrder,
+} from '@/services/Logistics';
 
 import Dispatch from './components/Dispatch'; //调度信息
 import OrderInfoIndex from './components/OrderInfo/Index'; //订单信息
 import MileageCostMsg from './components/MileageCostMsg'; //里程&费用信息
 import OtherMsg from './components/OtherMsg'; //其他信息
-//运输单列表
-const new_list = {
-  orderNo: '订单号111',
-  schedulingInfoList: [
-    {
-      carrier: '承运商-凯高物流',
-      transportOrderNo: '运输单号',
-      plateNumber: '苏A88888',
-      driverName: '驾驶员11',
-      mobilePhone: '15626337465',
-      remarks: '备注111',
-    },
-  ], //调度信息列表
-  orderInfo: {
-    salesOrderNo: '销售订单号',
-    abutmentTime: '2022-09-22', //靠台时间
-    loadingPlace: '装货地点',
-    orderType: '24', //订单类型
-    freightAttribution: '运费归属',
-    createBy: '创建人',
-    createTime: '2022-04-23',
-    urgentStatus: '是', //是否加急
-    remark: '备注说明',
-  }, //订单信息
-  orderDetailList: [
-    {
-      name: '张三',
-      goodsTime: '2022-1-2',
-      address: '江苏省南京市',
-      ywy: '张三',
-      ywylxfs: '16744366743',
-      ywyxdsj: '2022-6-4',
-      index: 1,
-      khlxfs: '13465334561',
-      goods: [
-        {
-          goodsId: '货物Id1',
-          typeOfGoods: '腊肉',
-          productLevel: '良好',
-          goodsNumber: '87',
-          goodsWeight: '95',
-        },
-        {
-          goodsId: '货物Id2',
-          typeOfGoods: '肉脯',
-          productLevel: '优良',
-          goodsNumber: '99',
-          goodsWeight: '34',
-        },
-      ],
-    },
-    {
-      name: '李四',
-      goodsTime: '2022-10-2',
-      address: '安徽省',
-      khlxfs: '13465334561',
-      index: 2,
-      ywy: '张三',
-      ywylxfs: '16744366743',
-      ywyxdsj: '2022-6-4',
-      goods: [
-        {
-          goodsId: '猪肉Id3',
-          typeOfGoods: '排骨',
-          productLevel: '优良',
-          goodsNumber: '87',
-          goodsWeight: '56',
-        },
-      ],
-    },
-  ], //订单详情
-  mileageAndFeeInfo: {
-    yunshuquanchenlichen: 180,
-    chongchelichen: 200,
-    kaotailichen: 50,
-    xiehuojieshulichen: 54,
-    beizhuxinxi: '天邦股份',
-    guolufei: 99,
-    xixiaofei: 100,
-    shisufei: 150,
-    hesuanjiancefei: 88,
-    qitafeiyong: 50,
-    beizhuxinxiy: '红楼梦',
-    journeyInfo: {
-      fillInMileage: '0.00',
-      fillInMileageId: null,
-      loadedVehicleMileage: '0.00',
-      loadedVehicleMileageId: null,
-      loadingMileage: null,
-      loadingMileageId: null,
-      navigationMileage: null,
-      navigationMileageId: null,
-      nodeRemark: null,
-      settlementMileage: null,
-      settlementMileageId: null,
-      starPointMileage: null,
-      starPointMileageId: null,
-      unloadingMileage: null,
-      unloadingMileageId: null,
-    },
-  },
-  transportOrderInfo: {
-    status: '4',
-  },
-  remark: '其他信息',
-};
-
 interface OrderStatusObjProps {
   orderStatus: any;
   statusDesc: string;
@@ -131,14 +25,14 @@ export default function DispatchPage(props: object) {
   const [loading, setLoading] = useState(false);
   const { transportOrderNo, from } = props.location.query; // url传递的参数
   const [orderStatusObj, setOrderStatusObj] = useState<OrderStatusObjProps>({});
-  const [orderDetail, setOrderDetail] = useState(new_list);
+  const [orderDetail, setOrderDetail] = useState<any>({});
   const [editSuccessVisible, setEditSuccessVisible] = useState(false); // 订单修改/取消订单弹窗
   const [confirmVisible, setConfirmVisible] = useState(false);
 
   //订单详情接口
   const getOrderDetail = async () => {
     try {
-      const result = await getColdOrderDetailInfo({
+      const result: any = await getColdOrderDetailInfo({
         transportOrderNo: transportOrderNo,
       });
       setLoading(false);
@@ -156,11 +50,6 @@ export default function DispatchPage(props: object) {
       setLoading(false);
       setOrderDetail({});
     }
-    // setOrderDetail(new_list);
-    // setOrderStatusObj({
-    //   orderStatus: new_list.orderInfo?.orderStatus,
-    //   dataStatus: new_list.orderInfo?.dataStatus,
-    // });
   };
   const updateData = (value: any, key: any) => {
     const obj = { ...orderDetail, [key]: value };
@@ -180,51 +69,95 @@ export default function DispatchPage(props: object) {
   const confirmInfo = async () => {
     setConfirmVisible(false);
     try {
-      // setLoading(true);
-      // const result = await confirmColdTransportOrder(orderDetail);
-      // setLoading(false);
-      // if (result.code != 200) {
-      //   message.error(result.msg);
-      //   return;
-      // }
-      // setEditSuccessVisible(true);
-    } catch (error) {
-      // setLoading(false);
-      // message.error(error);
+      setLoading(true);
+      const result: any = await confirmColdTransportOrder(orderDetail);
+      setLoading(false);
+      if (result.code != 200) {
+        message.error(result.msg);
+        return;
+      }
+      setEditSuccessVisible(true);
+    } catch (error: any) {
+      setLoading(false);
+      message.error(error);
     }
   };
+  const validateData = () => {
+    return new Promise<void>((resolve, reject) => {
+      const mileageAndFeeInfo = orderDetail.mileageAndFeeInfo;
+      const { freightInfo, journeyInfo } = mileageAndFeeInfo;
+      const validateKey = [
+        'fillInMileage',
+        'loadedVehicleMileage',
+        'starPointMileage',
+        'loadingMileage',
+        'unloadingMileage',
+        'roadToll',
+        'washingConsumption',
+        'boardAndLodging',
+        'nucleicAcidTestingFee',
+      ];
+      for (const key in journeyInfo) {
+        if (Object.prototype.hasOwnProperty.call(journeyInfo, key) && validateKey.includes(key)) {
+          if (journeyInfo[key] === null) {
+            reject([false, null]);
+          }
+        }
+      }
+      for (const key in freightInfo) {
+        if (Object.prototype.hasOwnProperty.call(freightInfo, key) && validateKey.includes(key)) {
+          if (freightInfo[key] === null) {
+            reject([false, null]);
+          }
+        }
+      }
+      resolve(true);
+    });
+  };
+  const validateFn = async () => {
+    try {
+      const result = await validateData();
+      console.log(result);
+      setConfirmVisible(true);
+    } catch (error: any) {
+      console.log(error);
+
+      if (error && !error[0] && error[1]) message.error(error[1]);
+    }
+  };
+
   // 取消运输单
   const cancelOrder = async () => {
     try {
-      // setLoading(true);
-      // const result: any = await cancelColdTransportOrder({ transportOrderNo });
-      // setLoading(false);
-      // if (result.code !== 200) {
-      //   message.error(result.msg);
-      //   return;
-      // }
-      // setEditSuccessVisible(true);
-    } catch (err) {
-      // setLoading(false);
-      // message.error(err.msg);
+      setLoading(true);
+      const result: any = await cancelColdTransportOrder({ transportOrderNo });
+      setLoading(false);
+      if (result.code !== 200) {
+        message.error(result.msg);
+        return;
+      }
+      setEditSuccessVisible(true);
+    } catch (err: any) {
+      setLoading(false);
+      message.error(err.msg);
     }
   };
   // 保存
   const save = async () => {
-    // try {
-    //   setLoading(true);
-    //   const { mileageAndFeeInfo, transportOrderInfo } = orderDetail;
-    //   const result = await saveTransportOrder({ mileageAndFeeInfo, transportOrderInfo });
-    //   setLoading(false);
-    //   if (result.code != 200) {
-    //     message.error(result.msg);
-    //     return;
-    //   }
-    //   setEditSuccessVisible(true);
-    // } catch (error) {
-    //   setLoading(false);
-    //   message.error(error);
-    // }
+    try {
+      setLoading(true);
+      const { mileageAndFeeInfo, transportOrderInfo } = orderDetail;
+      const result: any = await saveColdTransportOrder({ mileageAndFeeInfo, transportOrderInfo });
+      setLoading(false);
+      if (result.code != 200) {
+        message.error(result.msg);
+        return;
+      }
+      setEditSuccessVisible(true);
+    } catch (error: any) {
+      setLoading(false);
+      message.error(error);
+    }
   };
   const confirmCancel = () => {
     Modal.confirm({
@@ -263,34 +196,32 @@ export default function DispatchPage(props: object) {
       <Space size={20} className={styles.btnGroup}>
         <Button
           type="primary"
-          // style={{
-          //   display: ['3', '4'].includes(orderStatusObj.orderStatus) ? 'block' : 'none',
-          // }}
-          // onClick={() => {
-          //   setConfirmVisible(true);
-          // }}
+          style={{
+            display: ['3', '4'].includes(orderStatusObj.orderStatus) ? 'block' : 'none',
+          }}
+          onClick={validateFn}
         >
           确认信息
         </Button>
         <Button
           type="primary"
-          // style={{
-          //   display:
-          //     ['3', '4'].includes(orderStatusObj.orderStatus) &&
-          //     orderStatusObj.operationStatus != '2'
-          //       ? 'block'
-          //       : 'none',
-          // }}
+          style={{
+            display:
+              ['3', '4'].includes(orderStatusObj.orderStatus) &&
+              orderStatusObj.operationStatus != '2'
+                ? 'block'
+                : 'none',
+          }}
           onClick={save}
         >
           保存信息
         </Button>
         <Button
           type="primary"
-          // style={{
-          //   display: ['1', '2', '3'].includes(orderStatusObj.orderStatus) ? 'block' : 'none',
-          // }}
-          // onClick={confirmCancel}
+          style={{
+            display: ['1', '2', '3'].includes(orderStatusObj.orderStatus) ? 'block' : 'none',
+          }}
+          onClick={confirmCancel}
         >
           取消运输单
         </Button>
@@ -351,7 +282,8 @@ export default function DispatchPage(props: object) {
           】
         </p>
         <p>
-          驾驶员：【{orderDetail?.transportOrderVehicle?.map((val) => val.driverName).toString()}
+          驾驶员：【
+          {orderDetail?.transportOrderVehicle?.map((val: any) => val.driverName).toString()}
           】运输任务已完成，数据上报完成，详情可查看【
           <span style={{ color: 'rgb(44, 101, 247)', textDecoration: 'underline' }}>
             运输单详情

@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2022-08-01 16:27:31
+ * @LastEditTime: 2022-08-02 18:12:38
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -34,7 +34,7 @@ import {
 export default function OrderListManage() {
   const toOrderDetail = ({ orderNo }) => {
     history.push({
-      pathname: '/logistics/dispatch',
+      pathname: '/logistics/order/dispatch',
       query: { orderNo, from: 'orderList' },
     });
   };
@@ -144,7 +144,16 @@ export default function OrderListManage() {
       ellipsis: true,
       width: 100,
       align: 'center',
-      dataIndex: 'createBy',
+      dataIndex: 'dispatcher',
+      render: (text: any, record: any) => {
+        return (
+          <span>
+            {(record.dispatcherName || '') +
+              (record.dispatcherName && record.dispatcher ? '/' : '') +
+              (record.dispatcher || '')}
+          </span>
+        );
+      },
     },
 
     {
@@ -289,7 +298,7 @@ export default function OrderListManage() {
     value: uploadFile,
     showFooter: false,
     isOrder: true, //
-    downloadModelFile
+    downloadModelFile,
   };
   return (
     <GridContent>
