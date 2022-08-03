@@ -70,7 +70,11 @@ export default function DispatchPage(props: object) {
     setConfirmVisible(false);
     try {
       setLoading(true);
-      const result: any = await confirmColdTransportOrder(orderDetail);
+      const { mileageAndFeeInfo, transportOrderInfo } = orderDetail;
+      const result: any = await confirmColdTransportOrder({
+        mileageAndFeeInfo,
+        transportOrderInfo,
+      });
       setLoading(false);
       if (result.code != 200) {
         message.error(result.msg);
@@ -84,31 +88,18 @@ export default function DispatchPage(props: object) {
   };
   const validateData = () => {
     return new Promise<void>((resolve, reject) => {
-      const nodeRequiredList = orderDetail.nodeRequiredList;
       const mileageAndFeeInfo = orderDetail.mileageAndFeeInfo;
       const { freightInfo, journeyInfo } = mileageAndFeeInfo;
       const validateKey = [
         'fillInMileage',
         'loadedVehicleMileage',
-        'starPointMileage',
-        'loadingMileage',
+        'abutmentMileage',
         'unloadingMileage',
         'roadToll',
         'washingConsumption',
         'boardAndLodging',
         'nucleicAcidTestingFee',
       ];
-      nodeRequiredList.forEach((ele: any) => {
-        if (
-          (ele.timeRequired == 1 && !ele.timeValue) ||
-          (ele.addressRequired == 1 && !ele.addressValue) ||
-          (ele.mileageRequired == 1 && !ele.mileageValue) ||
-          (ele.orderGoodsRequired == 1 && !ele.orderGoodsValue) ||
-          (ele.attachmentRequired == 1 && !ele.attachmentValue)
-        ) {
-          reject([false, '请通知司机完善节点信息后再操作']);
-        }
-      });
       for (const key in journeyInfo) {
         if (Object.prototype.hasOwnProperty.call(journeyInfo, key) && validateKey.includes(key)) {
           if (journeyInfo[key] === null) {
@@ -206,37 +197,29 @@ export default function DispatchPage(props: object) {
       <OtherMsg {...orderDetailProps} />
       {/* 按钮组 */}
       <Space size={20} className={styles.btnGroup}>
-        <Button
-          type="primary"
-          style={{
-            display: ['3', '4'].includes(orderStatusObj.orderStatus) ? 'block' : 'none',
-          }}
-          onClick={validateFn}
-        >
-          确认信息
-        </Button>
-        <Button
-          type="primary"
-          style={{
-            display:
-              ['3', '4'].includes(orderStatusObj.orderStatus) &&
-              orderStatusObj.operationStatus != '2'
-                ? 'block'
-                : 'none',
-          }}
-          onClick={save}
-        >
-          保存信息
-        </Button>
-        <Button
-          type="primary"
-          style={{
-            display: ['1', '2', '3'].includes(orderStatusObj.orderStatus) ? 'block' : 'none',
-          }}
-          onClick={confirmCancel}
-        >
-          取消运输单
-        </Button>
+        {['3', '4'].includes(orderStatusObj.orderStatus) &&
+        orderStatusObj.operationStatus !== '2' ? (
+          <Button type="primary" onClick={validateFn}>
+            确认信息
+          </Button>
+        ) : (
+          <></>
+        )}
+        {['3', '4'].includes(orderStatusObj.orderStatus) &&
+        orderStatusObj.operationStatus != '2' ? (
+          <Button type="primary" onClick={save}>
+            保存信息
+          </Button>
+        ) : (
+          <></>
+        )}
+        {['1', '2', '3'].includes(orderStatusObj.orderStatus) ? (
+          <Button type="primary" onClick={confirmCancel}>
+            取消运输单
+          </Button>
+        ) : (
+          <></>
+        )}
         <Button
           type="primary"
           onClick={() => {

@@ -106,7 +106,7 @@ export default function Index() {
   };
   const toOrderDetail = (transportOrderNo: any) => {
     history.push({
-      pathname: '/logistics/coldtransport',
+      pathname: '/logistics/coldChainOrder/transportOrderDetail',
       query: { transportOrderNo, from: 'coldOrderList' },
     });
   };
@@ -142,6 +142,7 @@ export default function Index() {
   const downLoadData = (queryParams: any) => {
     queryParams.pageSize = 99999999;
     queryParams.pageNum = 1;
+    if (activeStatus != '0') queryParams.status = activeStatus;
     setExportLoading(true);
     exportData(
       '/logistics/transportOrderCold/exportList',
@@ -240,13 +241,15 @@ export default function Index() {
                 <Space size={20} className={styles.title}>
                   <span>
                     运输单编号：
-                    <span style={{ color: 'rgb(44, 101, 247)' }}>{transportOrderNo}</span>
+                    <span style={{ color: 'rgb(44, 101, 247)' }}>{transportOrderNo || '--'}</span>
                   </span>
                   <span>
-                    业务类型：<span style={{ color: 'rgb(44, 101, 247)' }}>{orderTypeDesc}</span>
+                    业务类型：
+                    <span style={{ color: 'rgb(44, 101, 247)' }}>{orderTypeDesc || '--'}</span>
                   </span>
                   <span>
-                    订单类型：<span style={{ color: 'rgb(44, 101, 247)' }}>{salesOrderType}</span>
+                    订单类型：
+                    <span style={{ color: 'rgb(44, 101, 247)' }}>{salesOrderType || '--'}</span>
                   </span>
                 </Space>
               );
@@ -262,17 +265,19 @@ export default function Index() {
                   <div className={styles.lineInfo}>
                     <Space size={20}>
                       <div>
-                        承运商：<span style={{ color: 'rgb(44, 101, 247)' }}>{carrierName}</span>
+                        承运商：
+                        <span style={{ color: 'rgb(44, 101, 247)' }}>{carrierName || '--'}</span>
                       </div>
                       <div>
-                        车牌号：<span style={{ color: 'rgb(44, 101, 247)' }}>{carNo}</span>
+                        车牌号：<span style={{ color: 'rgb(44, 101, 247)' }}>{carNo || '--'}</span>
                       </div>
                       <div>
-                        驾驶员：<span style={{ color: 'rgb(44, 101, 247)' }}>{driverName}</span>
+                        驾驶员：
+                        <span style={{ color: 'rgb(44, 101, 247)' }}>{driverName || '--'}</span>
                       </div>
                       <div>
                         联系方式：
-                        <span style={{ color: 'rgb(44, 101, 247)' }}>{telephone}</span>
+                        <span style={{ color: 'rgb(44, 101, 247)' }}>{telephone || '--'}</span>
                       </div>
                     </Space>
                   </div>
@@ -280,11 +285,11 @@ export default function Index() {
                     <Space size={30} className={styles.title}>
                       <div>
                         靠台时间：
-                        <span style={{ color: 'rgb(44, 101, 247)' }}>{abutmentTime}</span>
+                        <span style={{ color: 'rgb(44, 101, 247)' }}>{abutmentTime || '--'}</span>
                       </div>
                       <div style={{ color: 'rgb(0, 0, 0)' }}>
                         装货地址：
-                        <span style={{ color: 'rgb(44, 101, 247)' }}>{loadingAddress}</span>
+                        <span style={{ color: 'rgb(44, 101, 247)' }}>{loadingAddress || '--'}</span>
                       </div>
                     </Space>
                   </div>
@@ -301,18 +306,15 @@ export default function Index() {
                     size={10}
                     className={styles.status}
                     style={{
-                      display:
-                        (row.operationStatus === null || row.operationStatus === undefined) &&
-                        !['4', '5'].includes(row.status)
-                          ? 'none'
-                          : 'flex',
+                      display: !['3', '4', '5'].includes(row.status) ? 'none' : 'flex',
                     }}
                   >
                     <div
                       className={styles.statusBox}
                       style={{
                         display:
-                          row.operationStatus === null || row.operationStatus === undefined
+                          (row.operationStatus === null || row.operationStatus === undefined) &&
+                          row.status == '5'
                             ? 'none'
                             : 'flex',
                       }}
@@ -326,7 +328,7 @@ export default function Index() {
                       >
                         &nbsp;
                       </div>
-                      <span>{infoType[row.operationStatus]}</span>
+                      <span>{infoType[row.operationStatus || '0']}</span>
                     </div>
                     <div
                       className={styles.statusBox}

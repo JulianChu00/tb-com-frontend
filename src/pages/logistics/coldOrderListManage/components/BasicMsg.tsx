@@ -3,24 +3,48 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-25 19:40:46
- * @LastEditTime: 2022-08-01 14:13:00
+ * @LastEditTime: 2022-08-03 13:59:31
  */
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 import { Button, Divider, Col, Form, Input, Row, Select, DatePicker } from 'antd';
 import { getFormatDate } from '@/utils/utils'
+import { getDictDataList } from '@/services/Common';
+
 const { Option } = Select
 export default function BasicMsg(props: any) {
-    const { setBasicForm, orderInfo, updateOrderDetail } = props;
+    const { setBasicForm, orderInfo, updateOrderDetail ,editable} = props;
     const [form] = Form.useForm();
     setBasicForm(form)
-
+    const [dictData, setDictData] = useState([]); //订单类型
+    // 获取冷链订单类型
+    const queryDictData = () => {
+        getDictDataList({ dictType: 'sales_order_type' }).then((res: any) => {
+            if (res.code === 200) {
+                let newData=res.rows.map((it:any)=>{
+                    return {
+                        value:it.dictValue,
+                        label:it.dictLabel
+                    }
+                })
+             
+                setDictData(newData)
+            } else {
+                setDictData([])
+            }
+        })
+    }
+    useEffect(() => {
+        queryDictData()
+    }, [])
     const onFinish = (values: any) => {
-        // updateOrderDetail(values,'orderInfo')
+        console.log(values,'value')
     };
     const onValuesChange = (changedValues: any, allValues: any) => {
         const { abutmentTime, createTime, ...restValues } = allValues
         let newParams = {
+            ...orderInfo,
             ...restValues,
+            dispatcher:orderInfo.dispatcher,
             abutmentTime: getFormatDate(abutmentTime),
             createTime: getFormatDate(createTime),
         }
@@ -28,7 +52,7 @@ export default function BasicMsg(props: any) {
 
     }
     return <>
-        <Divider dashed style={{fontSize: '20px',fontWeight: 'bold'}}>基础信息</Divider>
+        <Divider dashed style={{ fontSize: '20px', fontWeight: 'bold' }}>基础信息</Divider>
         <Form
             labelCol={{
                 span: 8,
@@ -40,6 +64,11 @@ export default function BasicMsg(props: any) {
             labelWrap
             initialValues={{
                 ...orderInfo,
+                dispatcher:
+                    (orderInfo.dispatcherName || '') +
+                    (orderInfo.dispatcherName && orderInfo.dispatcher ? '/' : '') +
+                    (orderInfo.dispatcher || '')
+                  
             }}
             form={form}
             onFinish={onFinish}
@@ -47,15 +76,6 @@ export default function BasicMsg(props: any) {
             style={{ margin: '8px' }}
         >
             <Row>
-                <Col span={6}>
-                    <Form.Item
-                        label="销售订单号"
-                        name="salesOrderNo"
-
-                    >
-                        <Input disabled />
-                    </Form.Item>
-                </Col>
                 <Col span={6}>
                     <Form.Item
                         label="靠台时间"
@@ -66,7 +86,7 @@ export default function BasicMsg(props: any) {
                             },
                         ]}
                     >
-                        <DatePicker style={{ width: '100%' }} />
+                        <DatePicker style={{ width: '100%' }} disabled={!editable} />
                     </Form.Item>
                 </Col>
 
@@ -86,11 +106,11 @@ export default function BasicMsg(props: any) {
                             }
                         }
                         wrapperCol={{
-                            span:20
+                            span: 20
                         }}
 
                     >
-                        <Input />
+                        <Input disabled={!editable}/>
                     </Form.Item>
                 </Col>
             </Row>
@@ -98,16 +118,20 @@ export default function BasicMsg(props: any) {
                 <Col span={6}>
                     <Form.Item
                         label="订单类型"
-                        name="orderType"
+                        name="salesOrderType"
                         rules={[
                             {
                                 required: true,
                             },
                         ]}
                     >
-                        <Select style={{ width: '100%' }}>
-                            <Option value='24'>24小时</Option>
-                            <Option value='48'>48小时</Option>
+                        <Select style={{ width: '100%' }} disabled={!editable}>
+                            {
+                                dictData.map(({value,label})=>{
+                                    return <Option value={value} key={value}>{label}</Option>
+                                })
+                            }
+                           
                         </Select>
                     </Form.Item>
                 </Col>
@@ -122,15 +146,16 @@ export default function BasicMsg(props: any) {
                         ]}
 
                     >
-                        <Input maxLength={50} />
+                        <Input maxLength={50} disabled={!editable}/>
                     </Form.Item>
                 </Col>
                 <Col span={6}>
                     <Form.Item
                         label="创建人"
-                        name="createBy"
+                        name="dispatcher"
 
                     >
+                        
                         <Input disabled />
                     </Form.Item>
                 </Col>
@@ -155,9 +180,9 @@ export default function BasicMsg(props: any) {
                             },
                         ]}
                     >
-                        <Select>
-                            <Option value='是'>是</Option>
-                            <Option value='否'>否</Option>
+                        <Select disabled={!editable}>
+                            <Option value='2'>是</Option>
+                            <Option value='1'>否</Option>
                         </Select>
                     </Form.Item>
                 </Col>
@@ -172,10 +197,10 @@ export default function BasicMsg(props: any) {
                             }
                         }
                         wrapperCol={{
-                            span:20
+                            span: 20
                         }}
                     >
-                        <Input style={{ width: '100%' }} />
+                        <Input style={{ width: '100%' }} disabled={!editable}/>
                     </Form.Item>
                 </Col>
             </Row>

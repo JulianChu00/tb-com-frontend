@@ -548,3 +548,48 @@ export function getCurrentDate(formate) {
     return month + day;
   }
 }
+
+/**
+ * @description: 四舍五入保留两位小数，不够位补0
+ * @return {*}
+ * @author: zsf
+ */
+export function limitTwoDecimal(num) {
+  let result = parseFloat(num);
+  if (isNaN(result)) {
+    return '';
+  }
+  result = Math.round(num * 100) / 100;
+  let s_x = result.toString();
+  let pos_decimal = s_x.indexOf('.'); // 小数点索引
+  // 当整数时，pos_decimal = -1, 小数位自动补0
+  if (pos_decimal < 0) {
+    pos_decimal = s_x.length;
+    s_x += '.';
+  }
+  // 当整数长度 < 小数点索引 + 2时，补0
+  while (s_x.length <= pos_decimal + 2) {
+    s_x += '0';
+  }
+  return s_x;
+}
+
+/**
+ * @description: 设置价格限制小数位数(小数点后面两位数)
+ * @return {*}
+ * @author: zsf
+ */
+export function limitDecimalPoint(value) {
+  let reg = /^(-)*(\d+)\.(\d\d).*$/;
+  return `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, '').replace(reg, '$1$2.$3');
+}
+
+/**
+ * @description: 设置价格过滤掉非数字的输入
+ * @return {*}
+ * @author: zsf
+ */
+export function priceFilterNoNum(value) {
+  let reg = /^(-)*(\d+)\.(\d\d).*$/;
+  return value.replace(/[^\.\d]/g, '').replace(reg, '$1$2.$3');
+}

@@ -8,17 +8,17 @@ interface DispatchProps {
 }
 const CarrierMsg: React.FC<DispatchProps> = (props: any) => {
   const { detailInfo } = props;
-  const schedulingInfoList = detailInfo.schedulingInfoList || [];
+  const orderVehicleList = detailInfo.orderVehicleList || [];
   const columns = [
     {
       title: '承运商',
-      dataIndex: 'carrier',
-      key: 'carrier',
+      dataIndex: 'carrierName',
+      key: 'carrierName',
     },
     {
       title: '车牌号',
-      dataIndex: 'plateNumber',
-      key: 'plateNumber',
+      dataIndex: 'carNo',
+      key: 'carNo',
     },
     {
       title: '驾驶员',
@@ -27,8 +27,8 @@ const CarrierMsg: React.FC<DispatchProps> = (props: any) => {
     },
     {
       title: '联系方式',
-      dataIndex: 'mobilePhone',
-      key: 'mobilePhone',
+      dataIndex: 'telephone',
+      key: 'telephone',
     },
     {
       title: '备注说明',
@@ -40,7 +40,7 @@ const CarrierMsg: React.FC<DispatchProps> = (props: any) => {
     <>
       <Divider>调度信息</Divider>
       <Table
-        dataSource={schedulingInfoList}
+        dataSource={orderVehicleList}
         columns={columns}
         pagination={false}
         size="small"
