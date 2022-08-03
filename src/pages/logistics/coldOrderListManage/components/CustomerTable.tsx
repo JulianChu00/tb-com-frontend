@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-23 13:56:48
- * @LastEditTime: 2022-08-02 17:16:00
+ * @LastEditTime: 2022-08-03 15:40:00
  */
 
 import React, { useEffect, useState } from 'react';
@@ -87,25 +87,25 @@ const EditableCell: React.FC<EditableCellProps> = ({
 };
 
 export default function Index(props: any) {
-    const { salesOrderList, updateOrderDetail, editingKey, setEditingKey,editable } = props;
+    const { salesOrderList, updateOrderDetail, editingKey, setEditingKey, editable } = props;
     const [expandedRowKeys, setExpandedRowKeys] = useState([])//展开行
     const [form] = Form.useForm();
 
     const isEditing = (record: Item) => (record.index) === editingKey;
     useEffect(() => {
         let new_salesOrderList = salesOrderList.map((it: any, index: number) => {
-            const orderGoodsList=it.orderGoodsList
+            const orderGoodsList = it.orderGoodsList
             return {
                 ...it,
                 index,
-                orderGoodsList:orderGoodsList.map((child:any)=>{
+                orderGoodsList: orderGoodsList.map((child: any) => {
                     const { goodsType, productLevel, goodsNumber, goodsAvgWeight } = child;
                     if (!goodsType || !productLevel || !goodsNumber || !goodsAvgWeight) {
                         return {
                             ...child,
-                           isEdit: true
+                            isEdit: true
                         }
-                    } else{
+                    } else {
                         return {
                             ...child,
                         }
@@ -179,9 +179,19 @@ export default function Index(props: any) {
             key: 'index',
             editable: false,
             width: 100,
+            align: 'center',
             render: (text: number) => {
                 return <span>{text + 1}</span>
             }
+        },
+        {
+            title: '销售单号',
+            dataIndex: 'salesOrderNo',
+            key: 'salesOrderNo',
+            editable: false,
+            width: 200,
+            align: 'center',
+
         },
         {
             title: '业务员',
@@ -189,6 +199,8 @@ export default function Index(props: any) {
             key: 'salesman',
             editable: false,
             width: 100,
+            align: 'center',
+
         },
         {
             title: '业务员联系方式',
@@ -196,6 +208,8 @@ export default function Index(props: any) {
             key: 'salesmanContact',
             editable: false,
             width: 150,
+            align: 'center',
+
         },
         {
             title: '业务员下单时间',
@@ -203,6 +217,8 @@ export default function Index(props: any) {
             key: 'orderTime',
             editable: false,
             width: 200,
+            align: 'center',
+
         },
         {
             title: '客户姓名',
@@ -210,6 +226,8 @@ export default function Index(props: any) {
             key: 'customerName',
             editable: false,
             width: 100,
+            align: 'center',
+
         },
         {
             title: '客户联系方式',
@@ -217,6 +235,8 @@ export default function Index(props: any) {
             key: 'customerTelephone',
             editable: true,
             width: 200,
+            align: 'center',
+
         },
         {
             title: '客户要求到货时间',
@@ -224,6 +244,8 @@ export default function Index(props: any) {
             key: 'deliveryTime',
             editable: false,
             width: 200,
+            align: 'center',
+
         },
         {
             title: '卸货地点',
@@ -231,46 +253,50 @@ export default function Index(props: any) {
             key: 'customerAddr',
             editable: true,
             width: 200,
+            align: 'center',
+
         },
         {
             title: '操作',
             dataIndex: 'action',
             key: 'action',
+            align: 'center',
+
             render: (text: string, record: any) => {
                 const isEditable = isEditing(record);
                 return <Space
                 >
-                   {editable?
-                    <>
-                    {
-                        isEditable ? (
+                    {editable ?
+                        <>
+                            {
+                                isEditable ? (
+                                    <span style={{ color: '#1890ff', cursor: 'pointer' }} onClick={() => {
+                                        save(record.id)
+                                    }}>保存</span>
+                                ) :
+                                    <span style={{ color: '#1890ff', cursor: 'pointer' }} onClick={() => {
+                                        edit(record)
+                                    }}>编辑</span>
+                            }
+                            <Popover
+                                content={<ActionContent record={record} salesOrderList={salesOrderList} setDataSource={updateOrderDetail} />}
+                                title="操作"
+
+                                trigger="hover">
+                                <span style={{ color: '#1890ff', cursor: 'pointer' }}>移动</span>
+                            </Popover>
+
                             <span style={{ color: '#1890ff', cursor: 'pointer' }} onClick={() => {
-                                save(record.id)
-                            }}>保存</span>
-                        ) :
-                            <span style={{ color: '#1890ff', cursor: 'pointer' }} onClick={() => {
-                                edit(record)
-                            }}>编辑</span>
+                                appendGood(record)
+                            }}>追加货物</span>
+                        </> : ''
                     }
-                    <Popover
-                        content={<ActionContent record={record} salesOrderList={salesOrderList} setDataSource={updateOrderDetail} />}
-                        title="操作"
-
-                        trigger="hover">
-                        <span style={{ color: '#1890ff', cursor: 'pointer' }}>移动</span>
-                    </Popover>
-
-                    <span style={{ color: '#1890ff', cursor: 'pointer' }} onClick={() => {
-                        appendGood(record)
-                    }}>追加货物</span>
-                    </>:''
-                   }
 
                     <span style={{ color: '#1890ff', cursor: 'pointer' }} onClick={() => {
                         showRemark(record)
                     }}>备注</span>
 
-                    {editable?<Popconfirm
+                    {editable ? <Popconfirm
                         title="确定删除该客户吗？"
                         onConfirm={() => { deleteCustomer(record) }}
                         okText="确定"
@@ -278,7 +304,7 @@ export default function Index(props: any) {
                     >
                         <span style={{ color: 'red', cursor: 'pointer' }}>删除</span>
 
-                    </Popconfirm>:''}
+                    </Popconfirm> : ''}
                 </Space>
             }
         },
@@ -316,7 +342,17 @@ export default function Index(props: any) {
         })
         updateOrderDetail(new_data, 'salesOrderList')
     }
- 
+
+    const limitDecimals = (value: string | number): string => {
+        const reg = /^(\-)*(\d+)\.(\d\d).*$/;
+        if(typeof value === 'string') {
+            return !isNaN(Number(value)) ? value.replace(reg, '$1$2.$3') : ''
+        } else if (typeof value === 'number') {
+            return !isNaN(value) ? String(value).replace(reg, '$1$2.$3') : ''
+        } else {
+            return ''
+        }
+    };
     const expandedRowRender = (parent: any) => {
         const orderGoodsList = parent.orderGoodsList
         const childColumns: any = [
@@ -325,6 +361,8 @@ export default function Index(props: any) {
                 dataIndex: 'goodsType',
                 key: 'goodsType',
                 width: 100,
+                align: 'center',
+
                 render: (text: string, record: any) => {
                     if (record.isEdit) {
                         return <>
@@ -343,6 +381,8 @@ export default function Index(props: any) {
                 dataIndex: 'productLevel',
                 key: 'productLevel',
                 width: 100,
+                align: 'center',
+
                 render: (text: string, record: any) => {
                     if (record.isEdit) {
                         return <>
@@ -361,6 +401,8 @@ export default function Index(props: any) {
                 dataIndex: 'goodsNumber',
                 key: 'goodsNumber',
                 width: 100,
+                align: 'center',
+
                 render: (text: string, record: any) => {
                     if (record.isEdit) {
                         return <>
@@ -368,8 +410,10 @@ export default function Index(props: any) {
                                 value={Number(text)}
                                 min={0}
                                 style={{ width: '100%' }}
+                                precision={0}
                                 onChange={(e) => {
-                                    editChild(record, e, 'goodsNumber')
+                                    console.log(e,'eeee')
+                                    editChild(record, Math.floor(e), 'goodsNumber')
                                 }} />
                             {Number(text) === 0 || text ? '' : <div className={styles.requireMsg}>数量</div>}
 
@@ -384,15 +428,17 @@ export default function Index(props: any) {
                 dataIndex: 'goodsAvgWeight',
                 key: 'goodsAvgWeight',
                 width: 100,
+                align: 'center',
+
                 render: (text: string, record: any) => {
                     if (record.isEdit) {
                         return <>
                             <InputNumber
                                 value={Number(text)}
                                 min={0}
-                                precision={2}
                                 style={{ width: '100%' }}
-
+                                formatter={limitDecimals}
+                                parser={limitDecimals}
                                 onChange={(e) => {
                                     editChild(record, e, 'goodsAvgWeight')
                                 }} />
@@ -408,8 +454,10 @@ export default function Index(props: any) {
                 dataIndex: 'action',
                 key: 'action',
                 width: 100,
+                align: 'center',
+
                 render: (text: string, record: any) => {
-                    if(!editable) return '-'
+                    if (!editable) return '-'
                     return <Popconfirm
                         title={orderGoodsList.length === 1 ? "只有一个货物啦，确定删除吗？" : '确定删除该货物吗？'}
                         onConfirm={() => { deleteChild(record) }}
@@ -487,11 +535,11 @@ export default function Index(props: any) {
             onRow={record => {
                 return {
                     onMouseEnter: event => {
-                        if(!editable) return
+                        if (!editable) return
                         editChild(record, true, 'isEdit')
                     }, // 鼠标移入行
                     onMouseLeave: event => {
-                        if(!editable) return
+                        if (!editable) return
 
                         editChild(record, false, 'isEdit')
 
@@ -552,14 +600,14 @@ export default function Index(props: any) {
                     expandable={{
                         expandedRowRender,
                         expandedRowKeys,
-                        onExpand:(expanded:boolean,record:any)=>{
-                            if(expanded){
-                                let new_expandedRowKeys=[...expandedRowKeys,record.id]
+                        onExpand: (expanded: boolean, record: any) => {
+                            if (expanded) {
+                                let new_expandedRowKeys = [...expandedRowKeys, record.id]
                                 setExpandedRowKeys(new_expandedRowKeys)
-                            }else{
-                                let new_expandedRowKeys=expandedRowKeys.filter((it)=>it!==record.id)
+                            } else {
+                                let new_expandedRowKeys = expandedRowKeys.filter((it) => it !== record.id)
                                 setExpandedRowKeys(new_expandedRowKeys)
-                            
+
                             }
                         }
                     }}

@@ -2,6 +2,7 @@
 import React from 'react';
 import { Descriptions, Divider, Row, Col, Input, InputNumber } from 'antd';
 import styles from '../coldTransportPageStyle.less';
+import { limitDecimalPoint, priceFilterNoNum } from '@/utils/utils';
 
 interface MileageProps {
   detailInfo: object;
@@ -9,7 +10,6 @@ interface MileageProps {
 }
 const MileageCost: React.FC<MileageProps> = (props: any) => {
   const { detailInfo, updateData } = props;
-  console.log('detailInfodetailInfodetailInfo', detailInfo);
   const mileageAndFeeInfo = detailInfo.mileageAndFeeInfo || {};
   const transportOrderInfo = detailInfo.transportOrderInfo || {};
   const journeyInfo = mileageAndFeeInfo.journeyInfo || {};
@@ -31,6 +31,8 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                 min={0}
                 maxLength={50}
                 precision={2}
+                formatter={limitDecimalPoint}
+                parser={priceFilterNoNum}
                 width="100%"
                 value={journeyInfo.fillInMileage}
                 onChange={(e) => {
@@ -55,7 +57,7 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                       : 'block',
                 }}
               >
-                全程里程必填且不小于零
+                必填且不小于零
               </div>
             </Descriptions.Item>
             <Descriptions.Item label="重车车程" className={styles.rowStyle}>
@@ -65,6 +67,8 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
                 precision={2}
+                formatter={limitDecimalPoint}
+                parser={priceFilterNoNum}
                 value={journeyInfo.loadedVehicleMileage}
                 className={`${
                   transportOrderInfo.status == '5' ||
@@ -90,7 +94,7 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                       : 'block',
                 }}
               >
-                重车车程必填且不小于零
+                必填且不小于零
               </div>
             </Descriptions.Item>
             <Descriptions.Item label="靠台里程" className={styles.rowStyle}>
@@ -98,17 +102,19 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                 min={0}
                 maxLength={50}
                 precision={2}
+                formatter={limitDecimalPoint}
+                parser={priceFilterNoNum}
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
                 className={`${
                   transportOrderInfo.status == '5' ||
-                  (journeyInfo.starPointMileage !== null && journeyInfo.starPointMileage >= 0)
+                  (journeyInfo.abutmentMileage !== null && journeyInfo.abutmentMileage >= 0)
                     ? ''
                     : styles.error
                 }`}
-                value={journeyInfo.starPointMileage}
+                value={journeyInfo.abutmentMileage}
                 onChange={(e) => {
-                  inputOnChange(e, journeyInfo, 'journeyInfo.starPointMileage');
+                  inputOnChange(e, journeyInfo, 'journeyInfo.abutmentMileage');
                 }}
               />
               <div
@@ -118,12 +124,12 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                   textAlign: 'center',
                   display:
                     transportOrderInfo.status == '5' ||
-                    (journeyInfo.starPointMileage !== null && journeyInfo.starPointMileage >= 0)
+                    (journeyInfo.abutmentMileage !== null && journeyInfo.abutmentMileage >= 0)
                       ? 'none'
                       : 'block',
                 }}
               >
-                靠台里程必填且不小于零
+                必填且不小于零
               </div>
             </Descriptions.Item>
             <Descriptions.Item label="卸货结束里程" className={styles.rowStyle}>
@@ -131,6 +137,8 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                 min={0}
                 maxLength={50}
                 precision={2}
+                formatter={limitDecimalPoint}
+                parser={priceFilterNoNum}
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
                 value={journeyInfo.unloadingMileage}
@@ -156,7 +164,7 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                       : 'block',
                 }}
               >
-                卸货结束里程必填且不小于零
+                必填且不小于零
               </div>
             </Descriptions.Item>
 
@@ -179,6 +187,8 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                 min={0}
                 maxLength={50}
                 precision={2}
+                formatter={limitDecimalPoint}
+                parser={priceFilterNoNum}
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
                 value={freightInfo.roadToll}
@@ -204,7 +214,7 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                       : 'block',
                 }}
               >
-                过路费必填且不小于零
+                必填且不小于零
               </div>
             </Descriptions.Item>
             <Descriptions.Item label="洗消费" className={styles.rowStyle}>
@@ -212,6 +222,8 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                 min={0}
                 maxLength={50}
                 precision={2}
+                formatter={limitDecimalPoint}
+                parser={priceFilterNoNum}
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
                 value={freightInfo.washingConsumption}
@@ -237,7 +249,7 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                       : 'block',
                 }}
               >
-                洗消费必填且不小于零
+                必填且不小于零
               </div>
             </Descriptions.Item>
             <Descriptions.Item label="食宿费" className={styles.rowStyle}>
@@ -245,6 +257,8 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                 min={0}
                 maxLength={50}
                 precision={2}
+                formatter={limitDecimalPoint}
+                parser={priceFilterNoNum}
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
                 value={freightInfo.boardAndLodging}
@@ -270,7 +284,7 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                       : 'block',
                 }}
               >
-                食宿费必填且不小于零
+                必填且不小于零
               </div>
             </Descriptions.Item>
             <Descriptions.Item label="核酸检测费" className={styles.rowStyle}>
@@ -278,6 +292,8 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                 min={0}
                 maxLength={50}
                 precision={2}
+                formatter={limitDecimalPoint}
+                parser={priceFilterNoNum}
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
                 value={freightInfo.nucleicAcidTestingFee}
@@ -305,7 +321,7 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                       : 'block',
                 }}
               >
-                核酸检测费必填且不小于零
+                必填且不小于零
               </div>
             </Descriptions.Item>
             <Descriptions.Item label="其他费用" className={styles.rowStyle}>
@@ -313,6 +329,8 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                 min={0}
                 maxLength={50}
                 precision={2}
+                formatter={limitDecimalPoint}
+                parser={priceFilterNoNum}
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
                 value={freightInfo.otherFee}

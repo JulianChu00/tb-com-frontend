@@ -70,7 +70,11 @@ export default function DispatchPage(props: object) {
     setConfirmVisible(false);
     try {
       setLoading(true);
-      const result: any = await confirmColdTransportOrder(orderDetail);
+      const { mileageAndFeeInfo, transportOrderInfo } = orderDetail;
+      const result: any = await confirmColdTransportOrder({
+        mileageAndFeeInfo,
+        transportOrderInfo,
+      });
       setLoading(false);
       if (result.code != 200) {
         message.error(result.msg);
@@ -89,8 +93,7 @@ export default function DispatchPage(props: object) {
       const validateKey = [
         'fillInMileage',
         'loadedVehicleMileage',
-        'starPointMileage',
-        'loadingMileage',
+        'abutmentMileage',
         'unloadingMileage',
         'roadToll',
         'washingConsumption',
@@ -194,37 +197,29 @@ export default function DispatchPage(props: object) {
       <OtherMsg {...orderDetailProps} />
       {/* 按钮组 */}
       <Space size={20} className={styles.btnGroup}>
-        <Button
-          type="primary"
-          style={{
-            display: ['3', '4'].includes(orderStatusObj.orderStatus) ? 'block' : 'none',
-          }}
-          onClick={validateFn}
-        >
-          确认信息
-        </Button>
-        <Button
-          type="primary"
-          style={{
-            display:
-              ['3', '4'].includes(orderStatusObj.orderStatus) &&
-              orderStatusObj.operationStatus != '2'
-                ? 'block'
-                : 'none',
-          }}
-          onClick={save}
-        >
-          保存信息
-        </Button>
-        <Button
-          type="primary"
-          style={{
-            display: ['1', '2', '3'].includes(orderStatusObj.orderStatus) ? 'block' : 'none',
-          }}
-          onClick={confirmCancel}
-        >
-          取消运输单
-        </Button>
+        {['3', '4'].includes(orderStatusObj.orderStatus) &&
+        orderStatusObj.operationStatus !== '2' ? (
+          <Button type="primary" onClick={validateFn}>
+            确认信息
+          </Button>
+        ) : (
+          <></>
+        )}
+        {['3', '4'].includes(orderStatusObj.orderStatus) &&
+        orderStatusObj.operationStatus != '2' ? (
+          <Button type="primary" onClick={save}>
+            保存信息
+          </Button>
+        ) : (
+          <></>
+        )}
+        {['1', '2', '3'].includes(orderStatusObj.orderStatus) ? (
+          <Button type="primary" onClick={confirmCancel}>
+            取消运输单
+          </Button>
+        ) : (
+          <></>
+        )}
         <Button
           type="primary"
           onClick={() => {

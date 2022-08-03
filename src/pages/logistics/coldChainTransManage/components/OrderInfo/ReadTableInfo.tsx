@@ -124,11 +124,11 @@ export default function Index(props: any) {
     },
     {
       title: '客户确认信息',
-      dataIndex: 'attachmentValue',
-      key: 'attachmentValue',
+      dataIndex: 'attachment',
+      key: 'attachment',
       align: 'center',
-      render: (text: string, record: { attachmentRequired: number }) => {
-        return text && record.attachmentRequired == 1 ? (
+      render: (text: string) => {
+        return text ? (
           <>
             {text.split(';').map((val: any, idx: string | number) => {
               return (

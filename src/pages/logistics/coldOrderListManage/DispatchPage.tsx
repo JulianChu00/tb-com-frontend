@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-23 11:38:46
- * @LastEditTime: 2022-08-02 18:21:05
+ * @LastEditTime: 2022-08-03 14:47:20
  */
 import React, { useState, useEffect } from 'react'
 import _ from 'lodash'
@@ -173,6 +173,7 @@ export default function DispatchPage(props: any) {
       console.log(error);
     }
   };
+
   const handleConfirm = (type: string) => {
     const obj = {
       schedule: '订单调度',
@@ -412,7 +413,7 @@ export default function DispatchPage(props: any) {
     checkChange,
   };
   const editable= ['1', '2', '4'].includes(orderStatusObj.orderStatus) || orderStatusObj.dataStatus == '2'//是否可编辑
-
+  const orderStatusDesc=_.get(orderDetail, 'orderInfo.orderStatusDesc', '')//状态
   return (
     <div className={styles.dispatchWarp}>
       {dispatchVisible ? <DispatchResultModal {...dispatchProps} /> : ''}
@@ -430,11 +431,8 @@ export default function DispatchPage(props: any) {
           }}
         >
           <LeftOutlined />
-          订单&调度详情：{orderNo}（
-          <span style={{ color: '#1890ff' }}>
-            {_.get(orderDetail, 'orderInfo.orderStatusDesc', '')}
-          </span>
-          ）
+          <span>订单&调度详情：{orderNo}</span>
+          <span style={{color:'#1890ff'}}>{orderStatusDesc?`(${orderStatusDesc})`:''}</span>
         </div>
       </Space>
       {loading ? '' :
