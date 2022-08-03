@@ -8,6 +8,7 @@
 import React from 'react';
 import { Descriptions, Divider, Row, Col, Input, InputNumber } from 'antd';
 import styles from '../dispatchStyle.less';
+import { limitTwoDecimal, priceFilterNoNum } from '@/utils/utils';
 
 export default function MileageCost(props: any) {
   const { detailInfo, updateData, editable } = props;
@@ -212,7 +213,8 @@ export default function MileageCost(props: any) {
               <InputNumber
                 min={0}
                 maxLength={50}
-                // precision={2}
+                formatter={limitTwoDecimal}
+                parser={priceFilterNoNum}
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
                 className={`${
