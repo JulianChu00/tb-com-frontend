@@ -229,8 +229,8 @@ export default function Index() {
               const { transportOrderNo, createTime } = row;
               return (
                 <Space size={20} className={styles.title}>
-                  <span>运输单编号【{transportOrderNo}】</span>
-                  <span>时间【{createTime}】</span>
+                  <span>运输单编号【{transportOrderNo || '--'}】</span>
+                  <span>时间【{createTime || '--'}】</span>
                 </Space>
               );
             },
@@ -255,28 +255,31 @@ export default function Index() {
                     <Space size={20}>
                       <span style={{ color: 'rgb(44, 101, 247)' }}>{orderTypeDesc}</span>
                       <div>
-                        承运商：<span style={{ color: 'rgb(44, 101, 247)' }}>{carrierName}</span>
+                        承运商：
+                        <span style={{ color: 'rgb(44, 101, 247)' }}>{carrierName || '--'}</span>
                       </div>
                       <div>
-                        车牌号：<span style={{ color: 'rgb(44, 101, 247)' }}>{carNo}</span>
+                        车牌号：<span style={{ color: 'rgb(44, 101, 247)' }}>{carNo || '--'}</span>
                       </div>
                       <div>
-                        驾驶员：<span style={{ color: 'rgb(44, 101, 247)' }}>{driverName}</span>
+                        驾驶员：
+                        <span style={{ color: 'rgb(44, 101, 247)' }}>{driverName || '--'}</span>
                       </div>
                       <div>
-                        联系方式：<span style={{ color: 'rgb(44, 101, 247)' }}>{telephone}</span>
+                        联系方式：
+                        <span style={{ color: 'rgb(44, 101, 247)' }}>{telephone || '--'}</span>
                       </div>
                     </Space>
                   </div>
                   <div>
                     <Space size={0}>
-                      <span>【装货地点：{loadingAddress}】</span>
+                      <span>【装货地点：{loadingAddress || '--'}】</span>
                       <span>-</span>
-                      <span>【装货时间：{loadingTime}】</span>
+                      <span>【装货时间：{loadingTime || '--'}】</span>
                       <span>-</span>
-                      <span>【卸货地点：{unLoadingAddress}】</span>
+                      <span>【卸货地点：{unLoadingAddress || '--'}】</span>
                       <span>-</span>
-                      <span>【卸货时间：{unLoadingTime}】</span>
+                      <span>【卸货时间：{unLoadingTime || '--'}】</span>
                     </Space>
                   </div>
                 </div>

@@ -212,7 +212,7 @@ export default function MileageCost(props: any) {
               <InputNumber
                 min={0}
                 maxLength={50}
-                precision={2}
+                // precision={2}
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
                 className={`${
