@@ -316,7 +316,8 @@ export default function Index() {
                       className={styles.statusBox}
                       style={{
                         display:
-                          row.operationStatus === null || row.operationStatus === undefined
+                          (row.operationStatus === null || row.operationStatus === undefined) &&
+                          row.status == '5'
                             ? 'none'
                             : 'flex',
                       }}
@@ -330,7 +331,7 @@ export default function Index() {
                       >
                         &nbsp;
                       </div>
-                      <span>{infoType[row.operationStatus]}</span>
+                      <span>{infoType[row.operationStatus || '0']}</span>
                     </div>
                     <div
                       className={styles.statusBox}
