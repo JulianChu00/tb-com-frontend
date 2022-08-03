@@ -557,7 +557,7 @@ export function getCurrentDate(formate) {
 export function limitTwoDecimal(num) {
   let result = parseFloat(num);
   if (isNaN(result)) {
-    return false;
+    return '';
   }
   result = Math.round(num * 100) / 100;
   let s_x = result.toString();
@@ -571,7 +571,17 @@ export function limitTwoDecimal(num) {
   while (s_x.length <= pos_decimal + 2) {
     s_x += '0';
   }
-  return Number(num);
+  return s_x;
+}
+
+/**
+ * @description: 设置价格限制小数位数(小数点后面两位数)
+ * @return {*}
+ * @author: zsf
+ */
+export function limitDecimalPoint(value) {
+  let reg = /^(-)*(\d+)\.(\d\d).*$/;
+  return `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, '').replace(reg, '$1$2.$3');
 }
 
 /**

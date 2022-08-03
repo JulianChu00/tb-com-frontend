@@ -31,7 +31,7 @@ const BasicMag = (props: any) => {
             <Input
               disabled
               maxLength={50}
-              value={orderInfo.loadingAddress}
+              value={orderInfo.loadingPlace}
               className={styles.inputItem}
             />
           </Descriptions.Item>

@@ -8,7 +8,7 @@
 import React from 'react';
 import { Descriptions, Divider, Row, Col, Input, InputNumber } from 'antd';
 import styles from '../dispatchStyle.less';
-import { limitTwoDecimal, priceFilterNoNum } from '@/utils/utils';
+import { limitDecimalPoint, priceFilterNoNum } from '@/utils/utils';
 
 export default function MileageCost(props: any) {
   const { detailInfo, updateData, editable } = props;
@@ -22,6 +22,7 @@ export default function MileageCost(props: any) {
     const obj = { ...mileageAndFeeInfo, [key.split('.')[0]]: subObj };
     updateData(obj, 'mileageAndFeeInfo');
   };
+
   return (
     <>
       <Divider>里程&费用信息</Divider>
@@ -40,6 +41,8 @@ export default function MileageCost(props: any) {
                     : styles.error
                 }`}
                 precision={2}
+                formatter={limitDecimalPoint}
+                parser={priceFilterNoNum}
                 width="100%"
                 value={journeyInfo.fillInMileage}
                 onChange={(e) => {
@@ -58,7 +61,7 @@ export default function MileageCost(props: any) {
                       : 'block',
                 }}
               >
-                全程里程必填且不小于零
+                必填且不小于零
               </div>
             </Descriptions.Item>
             <Descriptions.Item label="重车车程" className={styles.rowStyle}>
@@ -75,6 +78,8 @@ export default function MileageCost(props: any) {
                     : styles.error
                 }`}
                 precision={2}
+                formatter={limitDecimalPoint}
+                parser={priceFilterNoNum}
                 value={journeyInfo.loadedVehicleMileage}
                 onChange={(e) => {
                   inputOnChange(e, journeyInfo, 'journeyInfo.loadedVehicleMileage');
@@ -93,7 +98,7 @@ export default function MileageCost(props: any) {
                       : 'block',
                 }}
               >
-                重车车程必填且不小于零
+                必填且不小于零
               </div>
             </Descriptions.Item>
             <Descriptions.Item label="起点里程" className={styles.rowStyle}>
@@ -101,6 +106,8 @@ export default function MileageCost(props: any) {
                 min={0}
                 maxLength={50}
                 precision={2}
+                formatter={limitDecimalPoint}
+                parser={priceFilterNoNum}
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
                 className={`${
@@ -126,7 +133,7 @@ export default function MileageCost(props: any) {
                       : 'block',
                 }}
               >
-                起点里程必填且不小于零
+                必填且不小于零
               </div>
             </Descriptions.Item>
             <Descriptions.Item label="装货结束里程" className={styles.rowStyle}>
@@ -134,6 +141,8 @@ export default function MileageCost(props: any) {
                 min={0}
                 maxLength={50}
                 precision={2}
+                formatter={limitDecimalPoint}
+                parser={priceFilterNoNum}
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
                 className={`${
@@ -159,7 +168,7 @@ export default function MileageCost(props: any) {
                       : 'block',
                 }}
               >
-                装货结束里程必填且不小于零
+                必填且不小于零
               </div>
             </Descriptions.Item>
             <Descriptions.Item label="卸货结束里程" className={styles.rowStyle}>
@@ -167,6 +176,8 @@ export default function MileageCost(props: any) {
                 min={0}
                 maxLength={50}
                 precision={2}
+                formatter={limitDecimalPoint}
+                parser={priceFilterNoNum}
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
                 className={`${
@@ -192,7 +203,7 @@ export default function MileageCost(props: any) {
                       : 'block',
                 }}
               >
-                卸货结束里程必填且不小于零
+                必填且不小于零
               </div>
             </Descriptions.Item>
             <Descriptions.Item label="备注信息">
@@ -213,7 +224,8 @@ export default function MileageCost(props: any) {
               <InputNumber
                 min={0}
                 maxLength={50}
-                formatter={limitTwoDecimal}
+                // precision={2}
+                formatter={limitDecimalPoint}
                 parser={priceFilterNoNum}
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
@@ -240,7 +252,7 @@ export default function MileageCost(props: any) {
                       : 'block',
                 }}
               >
-                过路费必填且不小于零
+                必填且不小于零
               </div>
             </Descriptions.Item>
             <Descriptions.Item label="洗消费" className={styles.rowStyle}>
@@ -248,6 +260,8 @@ export default function MileageCost(props: any) {
                 min={0}
                 maxLength={50}
                 precision={2}
+                formatter={limitDecimalPoint}
+                parser={priceFilterNoNum}
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
                 className={`${
@@ -273,7 +287,7 @@ export default function MileageCost(props: any) {
                       : 'block',
                 }}
               >
-                洗消费必填且不小于零
+                必填且不小于零
               </div>
             </Descriptions.Item>
             <Descriptions.Item label="食宿费" className={styles.rowStyle}>
@@ -281,6 +295,8 @@ export default function MileageCost(props: any) {
                 min={0}
                 maxLength={50}
                 precision={2}
+                formatter={limitDecimalPoint}
+                parser={priceFilterNoNum}
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
                 className={`${
@@ -306,7 +322,7 @@ export default function MileageCost(props: any) {
                       : 'block',
                 }}
               >
-                食宿费必填且不小于零
+                必填且不小于零
               </div>
             </Descriptions.Item>
             <Descriptions.Item label="核酸检测费" className={styles.rowStyle}>
@@ -314,6 +330,8 @@ export default function MileageCost(props: any) {
                 min={0}
                 maxLength={50}
                 precision={2}
+                formatter={limitDecimalPoint}
+                parser={priceFilterNoNum}
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
                 className={`${
@@ -341,7 +359,7 @@ export default function MileageCost(props: any) {
                       : 'block',
                 }}
               >
-                核酸检测费必填且不小于零
+                必填且不小于零
               </div>
             </Descriptions.Item>
             <Descriptions.Item label="其他费用" className={styles.rowStyle}>
@@ -349,6 +367,8 @@ export default function MileageCost(props: any) {
                 min={0}
                 maxLength={50}
                 precision={2}
+                formatter={limitDecimalPoint}
+                parser={priceFilterNoNum}
                 disabled={transportOrderInfo.status == '5'}
                 width="100%"
                 value={freightInfo.otherFee}
