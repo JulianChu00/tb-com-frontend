@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-25 19:40:46
- * @LastEditTime: 2022-08-04 17:29:07
+ * @LastEditTime: 2022-08-04 18:12:28
  */
 import React, { useState, useEffect } from 'react'
 import { Button, Divider, Col, Form, Input, Row, Select, DatePicker } from 'antd';
@@ -55,10 +55,10 @@ export default function BasicMsg(props: any) {
         <Divider dashed style={{ fontSize: '20px', fontWeight: 'bold' }}>订单编号：{orderInfo?.orderNo}</Divider>
         <Form
             labelCol={{
-                span: 8,
+                span: 10,
             }}
             wrapperCol={{
-                span: 16,
+                span: 14,
             }}
             labelAlign="right"
             labelWrap
@@ -175,12 +175,12 @@ export default function BasicMsg(props: any) {
                         ]}
                         labelCol={
                             {
-                                span: 4,
+                                span: 6,
                                 offset: 0
                             }
                         }
                         wrapperCol={{
-                            span: 20
+                            span: 18
                         }}
 
                     >
@@ -232,12 +232,12 @@ export default function BasicMsg(props: any) {
                         name="remark"
                         labelCol={
                             {
-                                span: 4,
+                                span: 6,
                                 offset: 0
                             }
                         }
                         wrapperCol={{
-                            span: 20
+                            span: 18
                         }}
                     >
                         <Input style={{ width: '100%' }} disabled={!editable} />
