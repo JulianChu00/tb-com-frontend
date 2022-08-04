@@ -8,10 +8,9 @@
 import React from 'react';
 import { Descriptions, Divider, Row, Col, Input, InputNumber } from 'antd';
 import styles from '../dispatchStyle.less';
-import { limitDecimalPoint, priceFilterNoNum } from '@/utils/utils';
 
 export default function MileageCost(props: any) {
-  const { detailInfo, updateData, editable } = props;
+  const { detailInfo, updateData } = props;
   const transportOrderInfo = detailInfo.transportOrderInfo || {};
   const mileageAndFeeInfo = detailInfo.mileageAndFeeInfo || {};
   const journeyInfo = mileageAndFeeInfo.journeyInfo || {};
@@ -43,8 +42,7 @@ export default function MileageCost(props: any) {
                     ? ''
                     : styles.error
                 }`}
-                formatter={limitDecimalPoint}
-                parser={priceFilterNoNum}
+                precision={2}
                 width="100%"
                 value={journeyInfo.fillInMileage}
                 onChange={(e) => {
@@ -83,8 +81,7 @@ export default function MileageCost(props: any) {
                     ? ''
                     : styles.error
                 }`}
-                formatter={limitDecimalPoint}
-                parser={priceFilterNoNum}
+                precision={2}
                 value={journeyInfo.loadedVehicleMileage}
                 onChange={(e) => {
                   inputOnChange(e, journeyInfo, 'journeyInfo.loadedVehicleMileage');
@@ -111,8 +108,7 @@ export default function MileageCost(props: any) {
               <InputNumber
                 min={0}
                 maxLength={50}
-                formatter={limitDecimalPoint}
-                parser={priceFilterNoNum}
+                precision={2}
                 disabled={
                   transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
                 }
@@ -149,8 +145,7 @@ export default function MileageCost(props: any) {
               <InputNumber
                 min={0}
                 maxLength={50}
-                formatter={limitDecimalPoint}
-                parser={priceFilterNoNum}
+                precision={2}
                 disabled={
                   transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
                 }
@@ -187,8 +182,7 @@ export default function MileageCost(props: any) {
               <InputNumber
                 min={0}
                 maxLength={50}
-                formatter={limitDecimalPoint}
-                parser={priceFilterNoNum}
+                precision={2}
                 disabled={
                   transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
                 }
@@ -241,8 +235,7 @@ export default function MileageCost(props: any) {
               <InputNumber
                 min={0}
                 maxLength={50}
-                formatter={limitDecimalPoint}
-                parser={priceFilterNoNum}
+                precision={2}
                 disabled={
                   transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
                 }
@@ -279,8 +272,7 @@ export default function MileageCost(props: any) {
               <InputNumber
                 min={0}
                 maxLength={50}
-                formatter={limitDecimalPoint}
-                parser={priceFilterNoNum}
+                precision={2}
                 disabled={
                   transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
                 }
@@ -317,8 +309,7 @@ export default function MileageCost(props: any) {
               <InputNumber
                 min={0}
                 maxLength={50}
-                formatter={limitDecimalPoint}
-                parser={priceFilterNoNum}
+                precision={2}
                 disabled={
                   transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
                 }
@@ -355,8 +346,7 @@ export default function MileageCost(props: any) {
               <InputNumber
                 min={0}
                 maxLength={50}
-                formatter={limitDecimalPoint}
-                parser={priceFilterNoNum}
+                precision={2}
                 disabled={
                   transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
                 }
@@ -395,8 +385,7 @@ export default function MileageCost(props: any) {
               <InputNumber
                 min={0}
                 maxLength={50}
-                formatter={limitDecimalPoint}
-                parser={priceFilterNoNum}
+                precision={2}
                 disabled={
                   transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
                 }
