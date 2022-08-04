@@ -498,7 +498,7 @@ const App = (props: any) => {
                                 // formatter={limitDecimals}
                                 // parser={limitDecimals}
                                 onChange={(e) => {
-                                    editChild(record, e, 'goodsAvgWeight')
+                                    editChild(record, Number(e.toFixed(2)), 'goodsAvgWeight')
                                 }} />
                             {Number(text) === 0 || text ? '' : <div className={styles.requireMsg}>重量</div>}
 
@@ -560,57 +560,57 @@ const App = (props: any) => {
 
             },
         ]
-        // 编辑货物信息
-        const editChild = (child: any, val: string | boolean | number, name: string) => {
-            if (name === 'isEdit' && !val) {
-                const { goodsType, productLevel, goodsNumber, goodsAvgWeight } = child;
-                if (!goodsType || !productLevel || !goodsNumber || !goodsAvgWeight) {
-                    let new_ordergoodslist = orderGoodsList.map((item: any) => {
-                        if (item.id === child.id) {
-                            return {
-                                ...item,
-                                [name]: true
-                            }
-                        } else {
-                            return {
-                                ...item,
-                            }
-                        }
-                    })
-                    upDateDataSource(parent, new_ordergoodslist, 'orderGoodsList')
+        // // 编辑货物信息
+        // const editChild = (child: any, val: string | boolean | number, name: string) => {
+        //     if (name === 'isEdit' && !val) {
+        //         const { goodsType, productLevel, goodsNumber, goodsAvgWeight } = child;
+        //         if (!goodsType || !productLevel || !goodsNumber || !goodsAvgWeight) {
+        //             let new_ordergoodslist = orderGoodsList.map((item: any) => {
+        //                 if (item.id === child.id) {
+        //                     return {
+        //                         ...item,
+        //                         [name]: true
+        //                     }
+        //                 } else {
+        //                     return {
+        //                         ...item,
+        //                     }
+        //                 }
+        //             })
+        //             upDateDataSource(parent, new_ordergoodslist, 'orderGoodsList')
 
-                } else {
-                    let new_ordergoodslist = orderGoodsList.map((item: any) => {
-                        if (item.id === child.id) {
-                            return {
-                                ...item,
-                                [name]: false
-                            }
-                        } else {
-                            return {
-                                ...item,
-                            }
-                        }
-                    })
-                    upDateDataSource(parent, new_ordergoodslist, 'orderGoodsList')
-                }
-            } else {
-                let new_ordergoodslist = orderGoodsList.map((item: any) => {
-                    if (item.id === child.id) {
-                        return {
-                            ...item,
-                            [name]: val
-                        }
-                    } else {
-                        return {
-                            ...item,
-                        }
-                    }
-                })
-                upDateDataSource(parent, new_ordergoodslist, 'orderGoodsList')
-            }
+        //         } else {
+        //             let new_ordergoodslist = orderGoodsList.map((item: any) => {
+        //                 if (item.id === child.id) {
+        //                     return {
+        //                         ...item,
+        //                         [name]: false
+        //                     }
+        //                 } else {
+        //                     return {
+        //                         ...item,
+        //                     }
+        //                 }
+        //             })
+        //             upDateDataSource(parent, new_ordergoodslist, 'orderGoodsList')
+        //         }
+        //     } else {
+        //         let new_ordergoodslist = orderGoodsList.map((item: any) => {
+        //             if (item.id === child.id) {
+        //                 return {
+        //                     ...item,
+        //                     [name]: val
+        //                 }
+        //             } else {
+        //                 return {
+        //                     ...item,
+        //                 }
+        //             }
+        //         })
+        //         upDateDataSource(parent, new_ordergoodslist, 'orderGoodsList')
+        //     }
 
-        }
+        // }
         const deleteChild = (child: any) => {
             let new_ordergoodslist = orderGoodsList.filter((it) => it.id !== child.id)
             upDateDataSource(parent, new_ordergoodslist, 'orderGoodsList')
@@ -626,6 +626,51 @@ const App = (props: any) => {
                 return ''
             }
         };
+            // 鼠标移入/移出
+    const mouseEvent = (row: any, type: string) => {
+        const new_ordergoodslist = orderGoodsList.map((item: any) => {
+          const editFlag = !!(
+            !item.goodsType ||
+            !item.productLevel ||
+            !item.goodsNumber ||
+            !item.goodsAvgWeight
+          );
+          return {
+            ...item,
+            isEdit: type == 'mouseLeave' ? editFlag : !!(item.id === row.id || editFlag),
+          };
+        });
+        upDateDataSource(parent, new_ordergoodslist, 'orderGoodsList');
+      };
+      // 编辑货物信息
+      const editChild = (child: any, val: string | boolean | number, name: string) => {
+        let new_ordergoodslist = orderGoodsList.map((item: any) => {
+          if (item.id === child.id) {
+            return {
+              ...item,
+              [name]: val,
+              isEdit: true,
+            };
+          } else if (
+            !item.goodsType ||
+            !item.productLevel ||
+            !item.goodsNumber ||
+            !item.goodsAvgWeight
+          ) {
+            return {
+              ...item,
+              isEdit: true,
+            };
+          } else {
+            return {
+              ...item,
+              isEdit: false,
+            };
+          }
+        });
+        upDateDataSource(parent, new_ordergoodslist, 'orderGoodsList');
+      };
+  
         // 更新列表整体数据
         const upDateDataSource = (record: any, value: any, name: string) => {
             let new_data = salesOrderList.map((item: any) => {
@@ -651,16 +696,14 @@ const App = (props: any) => {
             tableLayout='fixed'
             onRow={record => {
                 return {
-                    onMouseEnter: event => {
-                        if (!editable) return
-                        editChild(record, true, 'isEdit')
-                    }, // 鼠标移入行
-                    onMouseLeave: event => {
-                        if (!editable) return
-
-                        editChild(record, false, 'isEdit')
-
-                    },
+                    onMouseEnter: (event) => {
+                        if (!editable) return;
+                        mouseEvent(record, 'mouseEnter');
+                      }, // 鼠标移入行
+                      onMouseLeave: (event) => {
+                        if (!editable) return;
+                        mouseEvent(record, 'mouseLeave');
+                      },
                 };
             }}
             pagination={false} />

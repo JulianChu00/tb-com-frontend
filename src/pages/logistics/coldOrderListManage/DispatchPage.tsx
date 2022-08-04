@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-23 11:38:46
- * @LastEditTime: 2022-08-04 17:36:26
+ * @LastEditTime: 2022-08-04 18:18:17
  */
 import React, { useState, useEffect } from 'react'
 import _ from 'lodash'
@@ -127,6 +127,7 @@ export default function DispatchPage(props: any) {
     }
     // 校验货物信息是否没保存
     let editGood = []
+    let editGoodNull = []
     for (let i = 0; i < salesOrderList.length; i++) {
       let orderGoodsList = salesOrderList[i].orderGoodsList;
       for (let j = 0; j < orderGoodsList.length; j++) {
@@ -137,6 +138,24 @@ export default function DispatchPage(props: any) {
 
         }
       }
+      if(!orderGoodsList || !orderGoodsList.length){
+        editGoodNull.push(i+1)
+      }
+    }
+    if (editGoodNull.length) {
+      notification.warning({
+        message: '提示',
+        description: <>
+          第
+          {
+            editGoodNull.map((it) => {
+              return <span>【{it}】</span>
+            })
+          }
+          条销售单存在货物为空，请追加货物或确认删除销售单
+        </>
+      })
+      return false
     }
     let newGoods = [...new Set(editGood)]
     if (newGoods.length) {
@@ -190,7 +209,7 @@ export default function DispatchPage(props: any) {
       cancelText: '取消',
       centered: true,
       onOk: () => {
-
+return
         if (type == 'schedule') {
           handleOrderSchedule();
         } else if (type == 'cancel') {
