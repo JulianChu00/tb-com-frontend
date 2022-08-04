@@ -252,6 +252,7 @@ export default function Index(props: any) {
         className={styles.subTable}
         columns={childColumns}
         bordered
+        size="small"
         tableLayout="fixed"
         dataSource={goods}
         pagination={false}
@@ -267,6 +268,7 @@ export default function Index(props: any) {
             className={styles.tableWarp}
             columns={parentColumns}
             bordered
+            size="small"
             tableLayout="fixed"
             rowKey="id"
             key={item.id}
