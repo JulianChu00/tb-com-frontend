@@ -73,34 +73,40 @@ export default function Index(props: any) {
       dataIndex: 'salesOrderNo',
       key: 'salesOrderNo',
       align: 'center',
-      width: 160,
+      width: '16%',
+      className: 'deepGray',
     },
     {
       title: '客户姓名',
       dataIndex: 'customerName',
       key: 'customerName',
       align: 'center',
-      width: 90,
+      width: '8%',
+      className: 'deepGray',
     },
     {
       title: '客户要求到货时间',
       dataIndex: 'deliveryTime',
       key: 'deliveryTime',
       align: 'center',
+      width: '12%',
+      className: 'deepGray',
     },
     {
       title: '卸货地点',
       dataIndex: 'customerAddr',
       key: 'customerAddr',
       align: 'center',
-      width: 200,
+      width: '14%',
+      className: 'deepGray',
     },
     {
       title: '卸货状态',
       dataIndex: 'unloadingStatus',
       key: 'unloadingStatus',
       align: 'center',
-      width: 100,
+      width: '10%',
+      className: 'deepGray',
       render: (text: any) => {
         return (
           <span style={{ color: text == '4' ? 'rgb(240, 7, 7)' : 'rgb(16, 16, 16)' }}>
@@ -114,19 +120,24 @@ export default function Index(props: any) {
       dataIndex: 'unloadingTime',
       key: 'unloadingTime',
       align: 'center',
+      width: '12%',
+      className: 'deepGray',
     },
     {
       title: '里程(KM)',
       dataIndex: 'mileage',
       key: 'mileage',
       align: 'center',
-      width: 100,
+      width: '6%',
+      className: 'deepGray',
     },
     {
       title: '客户确认信息',
       dataIndex: 'attachment',
       key: 'attachment',
       align: 'center',
+      width: '12%',
+      className: 'deepGray',
       render: (text: string) => {
         return text ? (
           <>
@@ -148,10 +159,8 @@ export default function Index(props: any) {
                     附件{idx + 1};
                   </span>
                   <Image
-                    // width={200}
                     key={idx + 'img'}
                     style={{ display: 'none' }}
-                    // src={imgUrl}
                     preview={{
                       visible,
                       src: imgUrl,
@@ -163,11 +172,6 @@ export default function Index(props: any) {
                 </>
               );
             })}
-            {/* <Image.PreviewGroup>
-              {text.split(';').map((val, idx) => {
-                return <Image width={50} key={idx} src={preViewImg(val)} />;
-              })}
-            </Image.PreviewGroup> */}
           </>
         ) : (
           <></>
@@ -180,10 +184,8 @@ export default function Index(props: any) {
       dataIndex: 'remark',
       key: 'remark',
       align: 'center',
-      width: 150,
-      // render: (text: any) => {
-      //   return <span style={{ fontSize: '15px' }}>{text} </span>;
-      // },
+      width: '10%',
+      className: 'deepGray',
     },
   ];
 
@@ -191,40 +193,67 @@ export default function Index(props: any) {
     const goods = parent.transportGoodsColdList;
     const childColumns: any = [
       {
+        key: 'goodsType',
+        align: 'center',
+        width: '16%',
+      },
+      {
         title: '货物类型',
         dataIndex: 'goodsType',
         key: 'goodsType',
         align: 'center',
-        width: 160,
+        width: '8%',
       },
       {
         title: '产品级别',
         dataIndex: 'productLevel',
         key: 'productLevel',
         align: 'center',
-        width: 160,
+        width: '12%',
       },
       {
         title: '数量',
         dataIndex: 'goodsNumber',
         key: 'goodsNumber',
         align: 'center',
-        width: 90,
+        width: '14%',
       },
       {
         title: '重量(KG)',
         dataIndex: 'goodsAvgWeight',
         key: 'goodsAvgWeight',
         align: 'center',
-        width: 90,
+        width: '10%',
+      },
+      {
+        key: 'goodsAvgWeight',
+        align: 'center',
+        width: '12%',
+      },
+      {
+        key: 'goodsAvgWeight',
+        align: 'center',
+        width: '6%',
+      },
+      {
+        key: 'goodsAvgWeight',
+        align: 'center',
+        width: '12%',
+      },
+      {
+        key: 'goodsAvgWeight',
+        align: 'center',
+        width: '10%',
       },
     ];
 
     return (
       <Table
-        style={{ width: '90%', margin: '8px 0 0 10%' }}
+        className={styles.subTable}
         columns={childColumns}
         bordered
+        size="small"
+        tableLayout="fixed"
         dataSource={goods}
         pagination={false}
       />
@@ -233,29 +262,38 @@ export default function Index(props: any) {
   return (
     <>
       <Loading show={loading} tip="加载中" />
-      <Table
-        className={styles.tableWarp}
-        columns={parentColumns}
-        bordered
-        rowKey="id"
-        dataSource={salesOrderList}
-        expandable={{
-          expandedRowRender,
-          expandedRowKeys,
-          onExpand: (expanded: boolean, record: any) => {
-            if (expanded) {
-              const new_expandedRowKeys = [...expandedRowKeys, record.id];
-              setExpandedRowKeys(new_expandedRowKeys);
-            } else {
-              const new_expandedRowKeys = expandedRowKeys.filter((val) => val !== record.id);
-              setExpandedRowKeys(new_expandedRowKeys);
-            }
-          },
-          rowExpandable: (record: any) =>
-            record.transportGoodsColdList && record.transportGoodsColdList.length,
-        }}
-        pagination={false}
-      />
+      {salesOrderList.map((item: any) => {
+        return (
+          <Table
+            className={styles.tableWarp}
+            columns={parentColumns}
+            bordered
+            size="small"
+            tableLayout="fixed"
+            rowKey="id"
+            key={item.id}
+            dataSource={[item]}
+            expandable={{
+              expandedRowRender,
+              expandedRowKeys,
+              onExpand: (expanded: boolean, record: any) => {
+                if (expanded) {
+                  const new_expandedRowKeys = [...expandedRowKeys, record.id];
+                  setExpandedRowKeys(new_expandedRowKeys);
+                } else {
+                  const new_expandedRowKeys = expandedRowKeys.filter(
+                    (val: any) => val !== record.id,
+                  );
+                  setExpandedRowKeys(new_expandedRowKeys);
+                }
+              },
+              rowExpandable: (record: any) =>
+                record.transportGoodsColdList && record.transportGoodsColdList.length,
+            }}
+            pagination={false}
+          />
+        );
+      })}
     </>
   );
 }

@@ -2,7 +2,6 @@
 import React from 'react';
 import { Descriptions, Divider, Row, Col, Input, InputNumber } from 'antd';
 import styles from '../coldTransportPageStyle.less';
-import { limitDecimalPoint, priceFilterNoNum } from '@/utils/utils';
 
 interface MileageProps {
   detailInfo: object;
@@ -27,12 +26,12 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
           <Descriptions title="里程信息" bordered column={2}>
             <Descriptions.Item label="运输全程里程" className={styles.rowStyle}>
               <InputNumber
-                disabled={transportOrderInfo.status == '5'}
+                disabled={
+                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                }
                 min={0}
                 maxLength={50}
                 precision={2}
-                formatter={limitDecimalPoint}
-                parser={priceFilterNoNum}
                 width="100%"
                 value={journeyInfo.fillInMileage}
                 onChange={(e) => {
@@ -40,6 +39,7 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                 }}
                 className={`${
                   transportOrderInfo.status == '5' ||
+                  transportOrderInfo.operationStatus == '2' ||
                   (journeyInfo.fillInMileage !== null && journeyInfo.fillInMileage >= 0)
                     ? ''
                     : styles.error
@@ -52,6 +52,7 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                   textAlign: 'center',
                   display:
                     transportOrderInfo.status == '5' ||
+                    transportOrderInfo.operationStatus == '2' ||
                     (journeyInfo.fillInMileage !== null && journeyInfo.fillInMileage >= 0)
                       ? 'none'
                       : 'block',
@@ -64,14 +65,15 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
               <InputNumber
                 min={0}
                 maxLength={50}
-                disabled={transportOrderInfo.status == '5'}
+                disabled={
+                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                }
                 width="100%"
                 precision={2}
-                formatter={limitDecimalPoint}
-                parser={priceFilterNoNum}
                 value={journeyInfo.loadedVehicleMileage}
                 className={`${
                   transportOrderInfo.status == '5' ||
+                  transportOrderInfo.operationStatus == '2' ||
                   (journeyInfo.loadedVehicleMileage !== null &&
                     journeyInfo.loadedVehicleMileage >= 0)
                     ? ''
@@ -88,6 +90,7 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                   textAlign: 'center',
                   display:
                     transportOrderInfo.status == '5' ||
+                    transportOrderInfo.operationStatus == '2' ||
                     (journeyInfo.loadedVehicleMileage !== null &&
                       journeyInfo.loadedVehicleMileage >= 0)
                       ? 'none'
@@ -102,12 +105,13 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                 min={0}
                 maxLength={50}
                 precision={2}
-                formatter={limitDecimalPoint}
-                parser={priceFilterNoNum}
-                disabled={transportOrderInfo.status == '5'}
+                disabled={
+                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                }
                 width="100%"
                 className={`${
                   transportOrderInfo.status == '5' ||
+                  transportOrderInfo.operationStatus == '2' ||
                   (journeyInfo.abutmentMileage !== null && journeyInfo.abutmentMileage >= 0)
                     ? ''
                     : styles.error
@@ -124,6 +128,7 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                   textAlign: 'center',
                   display:
                     transportOrderInfo.status == '5' ||
+                    transportOrderInfo.operationStatus == '2' ||
                     (journeyInfo.abutmentMileage !== null && journeyInfo.abutmentMileage >= 0)
                       ? 'none'
                       : 'block',
@@ -137,9 +142,9 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                 min={0}
                 maxLength={50}
                 precision={2}
-                formatter={limitDecimalPoint}
-                parser={priceFilterNoNum}
-                disabled={transportOrderInfo.status == '5'}
+                disabled={
+                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                }
                 width="100%"
                 value={journeyInfo.unloadingMileage}
                 onChange={(e) => {
@@ -147,6 +152,7 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                 }}
                 className={`${
                   transportOrderInfo.status == '5' ||
+                  transportOrderInfo.operationStatus == '2' ||
                   (journeyInfo.unloadingMileage !== null && journeyInfo.unloadingMileage >= 0)
                     ? ''
                     : styles.error
@@ -159,6 +165,7 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                   textAlign: 'center',
                   display:
                     transportOrderInfo.status == '5' ||
+                    transportOrderInfo.operationStatus == '2' ||
                     (journeyInfo.unloadingMileage !== null && journeyInfo.unloadingMileage >= 0)
                       ? 'none'
                       : 'block',
@@ -172,7 +179,9 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
               <Input
                 maxLength={1000}
                 value={journeyInfo.nodeRemark}
-                disabled={transportOrderInfo.status == '5'}
+                disabled={
+                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                }
                 onChange={(e) => {
                   inputOnChange(e.target.value, journeyInfo, 'journeyInfo.nodeRemark');
                 }}
@@ -187,9 +196,11 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                 min={0}
                 maxLength={50}
                 precision={2}
-                formatter={limitDecimalPoint}
-                parser={priceFilterNoNum}
-                disabled={transportOrderInfo.status == '5'}
+                disabled={
+                  transportOrderInfo.status == '5' ||
+                  transportOrderInfo.operationStatus == '2' ||
+                  transportOrderInfo.operationStatus == '2'
+                }
                 width="100%"
                 value={freightInfo.roadToll}
                 onChange={(e) => {
@@ -197,6 +208,7 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                 }}
                 className={`${
                   transportOrderInfo.status == '5' ||
+                  transportOrderInfo.operationStatus == '2' ||
                   (freightInfo.roadToll !== null && freightInfo.roadToll >= 0)
                     ? ''
                     : styles.error
@@ -222,9 +234,9 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                 min={0}
                 maxLength={50}
                 precision={2}
-                formatter={limitDecimalPoint}
-                parser={priceFilterNoNum}
-                disabled={transportOrderInfo.status == '5'}
+                disabled={
+                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                }
                 width="100%"
                 value={freightInfo.washingConsumption}
                 onChange={(e) => {
@@ -232,6 +244,7 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                 }}
                 className={`${
                   transportOrderInfo.status == '5' ||
+                  transportOrderInfo.operationStatus == '2' ||
                   (freightInfo.washingConsumption !== null && freightInfo.washingConsumption >= 0)
                     ? ''
                     : styles.error
@@ -244,6 +257,7 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                   textAlign: 'center',
                   display:
                     transportOrderInfo.status == '5' ||
+                    transportOrderInfo.operationStatus == '2' ||
                     (freightInfo.washingConsumption !== null && freightInfo.washingConsumption >= 0)
                       ? 'none'
                       : 'block',
@@ -257,9 +271,9 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                 min={0}
                 maxLength={50}
                 precision={2}
-                formatter={limitDecimalPoint}
-                parser={priceFilterNoNum}
-                disabled={transportOrderInfo.status == '5'}
+                disabled={
+                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                }
                 width="100%"
                 value={freightInfo.boardAndLodging}
                 onChange={(e) => {
@@ -267,6 +281,7 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                 }}
                 className={`${
                   transportOrderInfo.status == '5' ||
+                  transportOrderInfo.operationStatus == '2' ||
                   (freightInfo.boardAndLodging !== null && freightInfo.boardAndLodging >= 0)
                     ? ''
                     : styles.error
@@ -279,6 +294,7 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                   textAlign: 'center',
                   display:
                     transportOrderInfo.status == '5' ||
+                    transportOrderInfo.operationStatus == '2' ||
                     (freightInfo.boardAndLodging !== null && freightInfo.boardAndLodging >= 0)
                       ? 'none'
                       : 'block',
@@ -292,9 +308,9 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                 min={0}
                 maxLength={50}
                 precision={2}
-                formatter={limitDecimalPoint}
-                parser={priceFilterNoNum}
-                disabled={transportOrderInfo.status == '5'}
+                disabled={
+                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                }
                 width="100%"
                 value={freightInfo.nucleicAcidTestingFee}
                 onChange={(e) => {
@@ -302,6 +318,7 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                 }}
                 className={`${
                   transportOrderInfo.status == '5' ||
+                  transportOrderInfo.operationStatus == '2' ||
                   (freightInfo.nucleicAcidTestingFee !== null &&
                     freightInfo.nucleicAcidTestingFee >= 0)
                     ? ''
@@ -315,6 +332,7 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                   textAlign: 'center',
                   display:
                     transportOrderInfo.status == '5' ||
+                    transportOrderInfo.operationStatus == '2' ||
                     (freightInfo.nucleicAcidTestingFee !== null &&
                       freightInfo.nucleicAcidTestingFee >= 0)
                       ? 'none'
@@ -329,9 +347,9 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                 min={0}
                 maxLength={50}
                 precision={2}
-                formatter={limitDecimalPoint}
-                parser={priceFilterNoNum}
-                disabled={transportOrderInfo.status == '5'}
+                disabled={
+                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                }
                 width="100%"
                 value={freightInfo.otherFee}
                 onChange={(e) => {
@@ -342,7 +360,9 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
             <Descriptions.Item label="备注信息">
               <Input
                 maxLength={1000}
-                disabled={transportOrderInfo.status == '5'}
+                disabled={
+                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                }
                 value={freightInfo.nodeRemark}
                 onChange={(e) => {
                   inputOnChange(e.target.value, freightInfo, 'freightInfo.nodeRemark');
