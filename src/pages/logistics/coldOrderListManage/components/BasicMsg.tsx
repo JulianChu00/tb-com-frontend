@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-25 19:40:46
- * @LastEditTime: 2022-08-03 13:59:31
+ * @LastEditTime: 2022-08-04 12:32:45
  */
 import React, { useState, useEffect } from 'react'
 import { Button, Divider, Col, Form, Input, Row, Select, DatePicker } from 'antd';
@@ -52,7 +52,7 @@ export default function BasicMsg(props: any) {
 
     }
     return <>
-        <Divider dashed style={{ fontSize: '20px', fontWeight: 'bold' }}>基础信息</Divider>
+        <Divider dashed style={{ fontSize: '20px', fontWeight: 'bold' }}>订单编号：{orderInfo?.orderNo}</Divider>
         <Form
             labelCol={{
                 span: 8,
@@ -76,7 +76,7 @@ export default function BasicMsg(props: any) {
             style={{ margin: '8px' }}
         >
             <Row>
-                <Col span={6}>
+                <Col span={5}>
                     <Form.Item
                         label="靠台时间"
                         name="abutmentTime"
@@ -86,11 +86,44 @@ export default function BasicMsg(props: any) {
                             },
                         ]}
                     >
-                        <DatePicker style={{ width: '100%' }} disabled={!editable} />
+                        <DatePicker style={{ width: '100%' }} allowClear={false} showTime format='YYYY-MM-DD HH:mm' disabled={!editable} />
                     </Form.Item>
                 </Col>
+                <Col span={5}>
+                    <Form.Item
+                        label="订单类型"
+                        name="salesOrderType"
+                        rules={[
+                            {
+                                required: true,
+                            },
+                        ]}
+                    >
+                        <Select style={{ width: '100%' }} disabled={!editable}>
+                            {
+                                dictData.map(({value,label})=>{
+                                    return <Option value={value} key={value}>{label}</Option>
+                                })
+                            }
+                           
+                        </Select>
+                    </Form.Item>
+                </Col>
+                <Col span={5}>
+                    <Form.Item
+                        label="运费归属"
+                        name="freightAttribution"
+                        rules={[
+                            {
+                                required: true,
+                            },
+                        ]}
 
-                <Col span={12}>
+                    >
+                        <Input maxLength={50} disabled={!editable}/>
+                    </Form.Item>
+                </Col>
+                <Col span={9}>
                     <Form.Item
                         label="装货地点"
                         name="loadingPlace"
@@ -115,62 +148,8 @@ export default function BasicMsg(props: any) {
                 </Col>
             </Row>
             <Row>
-                <Col span={6}>
-                    <Form.Item
-                        label="订单类型"
-                        name="salesOrderType"
-                        rules={[
-                            {
-                                required: true,
-                            },
-                        ]}
-                    >
-                        <Select style={{ width: '100%' }} disabled={!editable}>
-                            {
-                                dictData.map(({value,label})=>{
-                                    return <Option value={value} key={value}>{label}</Option>
-                                })
-                            }
-                           
-                        </Select>
-                    </Form.Item>
-                </Col>
-                <Col span={6}>
-                    <Form.Item
-                        label="运费归属"
-                        name="freightAttribution"
-                        rules={[
-                            {
-                                required: true,
-                            },
-                        ]}
-
-                    >
-                        <Input maxLength={50} disabled={!editable}/>
-                    </Form.Item>
-                </Col>
-                <Col span={6}>
-                    <Form.Item
-                        label="创建人"
-                        name="dispatcher"
-
-                    >
-                        
-                        <Input disabled />
-                    </Form.Item>
-                </Col>
-                <Col span={6}>
-                    <Form.Item
-                        label="创建时间"
-                        name="createTime"
-
-                    >
-                        <DatePicker style={{ width: '100%' }} disabled />
-                    </Form.Item>
-                </Col>
-            </Row>
-            <Row>
-                <Col span={6}>
+                
+            <Col span={5}>
                     <Form.Item
                         label="是否加急"
                         name="urgentStatus"
@@ -186,7 +165,27 @@ export default function BasicMsg(props: any) {
                         </Select>
                     </Form.Item>
                 </Col>
-                <Col span={12} >
+                <Col span={5}>
+                    <Form.Item
+                        label="创建人"
+                        name="dispatcher"
+
+                    >
+                        
+                        <Input disabled />
+                    </Form.Item>
+                </Col>
+                <Col span={5}>
+                    <Form.Item
+                        label="创建时间"
+                        name="createTime"
+
+                    >
+                        <DatePicker style={{ width: '100%' }} format='YYYY-MM-DD HH:mm:ss' disabled />
+                    </Form.Item>
+                </Col>
+              
+                <Col span={9} >
                     <Form.Item
                         label="备注说明"
                         name="remark"
@@ -204,6 +203,7 @@ export default function BasicMsg(props: any) {
                     </Form.Item>
                 </Col>
             </Row>
+       
         </Form>
     </>
 }
