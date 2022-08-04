@@ -2,7 +2,6 @@
 import React from 'react';
 import { Descriptions, Divider, Row, Col, Input, InputNumber } from 'antd';
 import styles from '../coldTransportPageStyle.less';
-import { limitDecimalPoint, priceFilterNoNum } from '@/utils/utils';
 
 interface MileageProps {
   detailInfo: object;
@@ -32,8 +31,7 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                 }
                 min={0}
                 maxLength={50}
-                formatter={limitDecimalPoint}
-                parser={priceFilterNoNum}
+                precision={2}
                 width="100%"
                 value={journeyInfo.fillInMileage}
                 onChange={(e) => {
@@ -71,8 +69,7 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
                   transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
                 }
                 width="100%"
-                formatter={limitDecimalPoint}
-                parser={priceFilterNoNum}
+                precision={2}
                 value={journeyInfo.loadedVehicleMileage}
                 className={`${
                   transportOrderInfo.status == '5' ||
@@ -107,8 +104,7 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
               <InputNumber
                 min={0}
                 maxLength={50}
-                formatter={limitDecimalPoint}
-                parser={priceFilterNoNum}
+                precision={2}
                 disabled={
                   transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
                 }
@@ -145,8 +141,7 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
               <InputNumber
                 min={0}
                 maxLength={50}
-                formatter={limitDecimalPoint}
-                parser={priceFilterNoNum}
+                precision={2}
                 disabled={
                   transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
                 }
@@ -200,8 +195,7 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
               <InputNumber
                 min={0}
                 maxLength={50}
-                formatter={limitDecimalPoint}
-                parser={priceFilterNoNum}
+                precision={2}
                 disabled={
                   transportOrderInfo.status == '5' ||
                   transportOrderInfo.operationStatus == '2' ||
@@ -239,8 +233,7 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
               <InputNumber
                 min={0}
                 maxLength={50}
-                formatter={limitDecimalPoint}
-                parser={priceFilterNoNum}
+                precision={2}
                 disabled={
                   transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
                 }
@@ -277,8 +270,7 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
               <InputNumber
                 min={0}
                 maxLength={50}
-                formatter={limitDecimalPoint}
-                parser={priceFilterNoNum}
+                precision={2}
                 disabled={
                   transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
                 }
@@ -315,8 +307,7 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
               <InputNumber
                 min={0}
                 maxLength={50}
-                formatter={limitDecimalPoint}
-                parser={priceFilterNoNum}
+                precision={2}
                 disabled={
                   transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
                 }
@@ -355,8 +346,7 @@ const MileageCost: React.FC<MileageProps> = (props: any) => {
               <InputNumber
                 min={0}
                 maxLength={50}
-                formatter={limitDecimalPoint}
-                parser={priceFilterNoNum}
+                precision={2}
                 disabled={
                   transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
                 }
