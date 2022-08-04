@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-25 19:40:46
- * @LastEditTime: 2022-08-04 12:32:45
+ * @LastEditTime: 2022-08-04 17:29:07
  */
 import React, { useState, useEffect } from 'react'
 import { Button, Divider, Col, Form, Input, Row, Select, DatePicker } from 'antd';
@@ -12,7 +12,7 @@ import { getDictDataList } from '@/services/Common';
 
 const { Option } = Select
 export default function BasicMsg(props: any) {
-    const { setBasicForm, orderInfo, updateOrderDetail ,editable} = props;
+    const { setBasicForm, orderInfo, updateOrderDetail, editable } = props;
     const [form] = Form.useForm();
     setBasicForm(form)
     const [dictData, setDictData] = useState([]); //订单类型
@@ -20,13 +20,13 @@ export default function BasicMsg(props: any) {
     const queryDictData = () => {
         getDictDataList({ dictType: 'sales_order_type' }).then((res: any) => {
             if (res.code === 200) {
-                let newData=res.rows.map((it:any)=>{
+                let newData = res.rows.map((it: any) => {
                     return {
-                        value:it.dictValue,
-                        label:it.dictLabel
+                        value: it.dictValue,
+                        label: it.dictLabel
                     }
                 })
-             
+
                 setDictData(newData)
             } else {
                 setDictData([])
@@ -37,14 +37,14 @@ export default function BasicMsg(props: any) {
         queryDictData()
     }, [])
     const onFinish = (values: any) => {
-        console.log(values,'value')
+        console.log(values, 'value')
     };
     const onValuesChange = (changedValues: any, allValues: any) => {
         const { abutmentTime, createTime, ...restValues } = allValues
         let newParams = {
             ...orderInfo,
             ...restValues,
-            dispatcher:orderInfo.dispatcher,
+            dispatcher: orderInfo.dispatcher,
             abutmentTime: getFormatDate(abutmentTime),
             createTime: getFormatDate(createTime),
         }
@@ -68,13 +68,54 @@ export default function BasicMsg(props: any) {
                     (orderInfo.dispatcherName || '') +
                     (orderInfo.dispatcherName && orderInfo.dispatcher ? '/' : '') +
                     (orderInfo.dispatcher || '')
-                  
+
             }}
             form={form}
             onFinish={onFinish}
             onValuesChange={onValuesChange}
             style={{ margin: '8px' }}
         >
+            {/* <Row>
+                <Col span={5}>
+                    <Form.Item
+                        label="计划出厂时间"
+                        name="abutmentTime"
+                        rules={[
+                            {
+                                required: true,
+                            },
+                        ]}
+                    >
+                        <DatePicker style={{ width: '100%' }} allowClear={false} showTime format='YYYY-MM-DD HH:mm' disabled={!editable} />
+                    </Form.Item>
+                </Col>
+                <Col span={5}>
+                    <Form.Item
+                        label="实际出厂时间"
+                        name="abutmentTime"
+                        rules={[
+                            {
+                                required: true,
+                            },
+                        ]}
+                    >
+                        <DatePicker style={{ width: '100%' }} allowClear={false} showTime format='YYYY-MM-DD HH:mm' disabled={!editable} />
+                    </Form.Item>
+                </Col>
+                <Col span={5}>
+                    <Form.Item
+                        label="车型"
+                        name="abutmentTime"
+                        rules={[
+                            {
+                                required: true,
+                            },
+                        ]}
+                    >
+                        <DatePicker style={{ width: '100%' }} allowClear={false} showTime format='YYYY-MM-DD HH:mm' disabled={!editable} />
+                    </Form.Item>
+                </Col>
+            </Row> */}
             <Row>
                 <Col span={5}>
                     <Form.Item
@@ -101,11 +142,11 @@ export default function BasicMsg(props: any) {
                     >
                         <Select style={{ width: '100%' }} disabled={!editable}>
                             {
-                                dictData.map(({value,label})=>{
+                                dictData.map(({ value, label }) => {
                                     return <Option value={value} key={value}>{label}</Option>
                                 })
                             }
-                           
+
                         </Select>
                     </Form.Item>
                 </Col>
@@ -120,7 +161,7 @@ export default function BasicMsg(props: any) {
                         ]}
 
                     >
-                        <Input maxLength={50} disabled={!editable}/>
+                        <Input maxLength={50} disabled={!editable} />
                     </Form.Item>
                 </Col>
                 <Col span={9}>
@@ -143,13 +184,13 @@ export default function BasicMsg(props: any) {
                         }}
 
                     >
-                        <Input disabled={!editable}/>
+                        <Input disabled={!editable} />
                     </Form.Item>
                 </Col>
             </Row>
             <Row>
-                
-            <Col span={5}>
+
+                <Col span={5}>
                     <Form.Item
                         label="是否加急"
                         name="urgentStatus"
@@ -171,7 +212,7 @@ export default function BasicMsg(props: any) {
                         name="dispatcher"
 
                     >
-                        
+
                         <Input disabled />
                     </Form.Item>
                 </Col>
@@ -184,7 +225,7 @@ export default function BasicMsg(props: any) {
                         <DatePicker style={{ width: '100%' }} format='YYYY-MM-DD HH:mm:ss' disabled />
                     </Form.Item>
                 </Col>
-              
+
                 <Col span={9} >
                     <Form.Item
                         label="备注说明"
@@ -199,11 +240,11 @@ export default function BasicMsg(props: any) {
                             span: 20
                         }}
                     >
-                        <Input style={{ width: '100%' }} disabled={!editable}/>
+                        <Input style={{ width: '100%' }} disabled={!editable} />
                     </Form.Item>
                 </Col>
             </Row>
-       
+
         </Form>
     </>
 }

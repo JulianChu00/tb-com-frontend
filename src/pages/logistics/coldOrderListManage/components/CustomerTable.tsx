@@ -199,7 +199,7 @@ const App = (props: any) => {
     // 追加货物
     const appendGood = (record: any) => {
         let goodObj = {
-            id: randomString(32),
+            id: moment().endOf('day').valueOf(),
             goodsType: '',
             productLevel: '',
             goodsNumber: '',
@@ -665,7 +665,6 @@ const App = (props: any) => {
             }}
             pagination={false} />
     }
-
     return (
         <>
             <Divider dashed style={{ fontSize: '20px', fontWeight: 'bold' }}>客户-货物信息</Divider>
