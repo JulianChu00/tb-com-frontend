@@ -243,7 +243,8 @@ const App = (props: any) => {
             dataIndex: 'index',
             key: 'index',
             editable: false,
-            width: '5%',
+            width:'5%',
+            className: 'deepGray',
             align: 'center',
             render: (text: number) => {
                 return <span>{text + 1}</span>
@@ -254,7 +255,8 @@ const App = (props: any) => {
             dataIndex: 'salesOrderNo',
             key: 'salesOrderNo',
             editable: false,
-            width:'12%',
+            className: 'deepGray',
+            width:'16%',
             align: 'center',
 
         },
@@ -263,7 +265,8 @@ const App = (props: any) => {
             dataIndex: 'salesman',
             key: 'salesman',
             editable: true,
-            width: '10%',
+            className: 'deepGray',
+            width: '7%',
             align: 'center',
 
         },
@@ -272,7 +275,8 @@ const App = (props: any) => {
             dataIndex: 'salesmanContact',
             key: 'salesmanContact',
             editable: true,
-            width:'10%',
+            className: 'deepGray',
+            width: '8%',
             align: 'center',
 
         },
@@ -281,7 +285,8 @@ const App = (props: any) => {
             dataIndex: 'orderTime',
             key: 'orderTime',
             editable: true,
-            width:'10%',
+            className: 'deepGray',
+            width: '12%',
             align: 'center',
 
         },
@@ -290,7 +295,8 @@ const App = (props: any) => {
             dataIndex: 'customerName',
             key: 'customerName',
             editable: true,
-            width:'8%',
+            className: 'deepGray',
+            width: '8%',
             align: 'center',
 
         },
@@ -299,7 +305,8 @@ const App = (props: any) => {
             dataIndex: 'customerTelephone',
             key: 'customerTelephone',
             editable: true,
-            width: '10%',
+            className: 'deepGray',
+            width: '8%',
             align: 'center',
 
         },
@@ -308,6 +315,7 @@ const App = (props: any) => {
             dataIndex: 'deliveryTime',
             key: 'deliveryTime',
             editable: true,
+            className: 'deepGray',
             width: '10%',
             align: 'center',
 
@@ -317,7 +325,8 @@ const App = (props: any) => {
             dataIndex: 'customerAddr',
             key: 'customerAddr',
             editable: true,
-            width:'10%',
+            className: 'deepGray',
+            width: '12%',
             align: 'center',
 
         },
@@ -326,7 +335,8 @@ const App = (props: any) => {
             dataIndex: 'action',
             key: 'action',
             align: 'center',
-            width:'15%',
+            className: 'deepGray',
+            width: '16%',
 
             render: (text: string, record: any) => {
                 const isEditable = isEditing(record);
@@ -403,12 +413,12 @@ const App = (props: any) => {
                 align: 'center',
 
             },
-         
+
             {
                 title: '货物类型',
                 dataIndex: 'goodsType',
                 key: 'goodsType',
-                width: '12%',
+                width: '16%',
                 align: 'center',
 
                 render: (text: string, record: any) => {
@@ -428,7 +438,7 @@ const App = (props: any) => {
                 title: '产品级别',
                 dataIndex: 'productLevel',
                 key: 'productLevel',
-                width: '10%',
+                width: '7%',
                 align: 'center',
 
                 render: (text: string, record: any) => {
@@ -448,7 +458,7 @@ const App = (props: any) => {
                 title: '数量',
                 dataIndex: 'goodsNumber',
                 key: 'goodsNumber',
-                width: '10%',
+                width: '8%',
                 align: 'center',
 
                 render: (text: string, record: any) => {
@@ -460,7 +470,6 @@ const App = (props: any) => {
                                 style={{ width: '100%' }}
                                 precision={0}
                                 onChange={(e) => {
-                                    console.log(e, 'eeee')
                                     editChild(record, Math.floor(e), 'goodsNumber')
                                 }} />
                             {Number(text) === 0 || text ? '' : <div className={styles.requireMsg}>数量</div>}
@@ -475,7 +484,7 @@ const App = (props: any) => {
                 title: '重量(KG)',
                 dataIndex: 'goodsAvgWeight',
                 key: 'goodsAvgWeight',
-                width: '10%',
+                width: '12%',
                 align: 'center',
 
                 render: (text: string, record: any) => {
@@ -485,8 +494,9 @@ const App = (props: any) => {
                                 value={Number(text)}
                                 min={0}
                                 style={{ width: '100%' }}
-                                formatter={limitDecimals}
-                                parser={limitDecimals}
+                                precision={2}
+                                // formatter={limitDecimals}
+                                // parser={limitDecimals}
                                 onChange={(e) => {
                                     editChild(record, e, 'goodsAvgWeight')
                                 }} />
@@ -522,30 +532,30 @@ const App = (props: any) => {
                 title: '',
                 dataIndex: 'c',
                 key: 'c',
-                width:'10%',
+                width: '8%',
                 align: 'center',
 
-            },  
+            },
             {
                 title: '',
                 dataIndex: 'd',
                 key: 'd',
-                width:'10%',
+                width: '10%',
                 align: 'center',
 
-            },  {
+            }, {
                 title: '',
                 dataIndex: 'e',
                 key: 'e',
-                width:'10%',
+                width: '12%',
                 align: 'center',
 
-            },  
+            },
             {
                 title: '',
                 dataIndex: 'f',
                 key: 'f',
-                width:'15%',
+                width: '16%',
                 align: 'center',
 
             },
