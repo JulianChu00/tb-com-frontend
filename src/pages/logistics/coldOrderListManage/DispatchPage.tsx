@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-23 11:38:46
- * @LastEditTime: 2022-08-04 10:29:29
+ * @LastEditTime: 2022-08-04 14:39:13
  */
 import React, { useState, useEffect } from 'react'
 import _ from 'lodash'
@@ -190,8 +190,6 @@ export default function DispatchPage(props: any) {
       cancelText: '取消',
       centered: true,
       onOk: () => {
-        console.log(orderDetail,'orderDetail')
-        return
         if (type == 'schedule') {
           handleOrderSchedule();
         } else if (type == 'cancel') {
@@ -414,6 +412,7 @@ export default function DispatchPage(props: any) {
     sendMsg,
     checkChange,
   };
+  console.log(orderDetail,'orderDetail')
   const editable= ['1', '2', '4'].includes(orderStatusObj.orderStatus) || orderStatusObj.dataStatus == '2'//是否可编辑
   const orderStatusDesc=_.get(orderDetail, 'orderInfo.orderStatusDesc', '')//状态
   return (
@@ -439,7 +438,7 @@ export default function DispatchPage(props: any) {
       </Space>
       {loading ? '' :
         <>
-          <CarTable orderVehicleList={_.get(orderDetail, 'orderVehicleList', [])} />
+          <CarTable updateOrderDetail={updateOrderDetail} orderVehicleList={_.get(orderDetail, 'orderVehicleList', [])} />
           <BasicMsg
             orderInfo={{
               ...orderDetail?.orderInfo,
