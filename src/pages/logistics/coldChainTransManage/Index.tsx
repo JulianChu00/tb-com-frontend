@@ -288,7 +288,7 @@ export default function Index() {
                         <span style={{ color: 'rgb(44, 101, 247)' }}>{abutmentTime || '--'}</span>
                       </div>
                       <div style={{ color: 'rgb(0, 0, 0)' }}>
-                        装货地址：
+                        靠台地址：
                         <span style={{ color: 'rgb(44, 101, 247)' }}>{abutmentAddress || '--'}</span>
                       </div>
                     </Space>
