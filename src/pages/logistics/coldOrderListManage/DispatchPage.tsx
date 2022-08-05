@@ -55,7 +55,7 @@ export default function DispatchPage(props: any) {
     smsFlag: '',
   }) //订单详情数据
 
-  const [editingKey, setEditingKey] = useState('');//当前编辑的客户
+  const [editingKeyArr, setEditingKeyArr] = useState<number[]>([]);//当前编辑的客户
 
   useEffect(() => {
     getOrderDetail()
@@ -63,17 +63,29 @@ export default function DispatchPage(props: any) {
   // 获取订单信息
   const getOrderDetail = () => {
     setLoading(true);
+    const validateData = (data) => {
+      const tempEditingKeyArr = [];
+      let regExp1 = /^1(3|4|5|6|7|8|9)\d{9}$/;
+      for (let i = 0; i < data.salesOrderList.length; i++) {
+        console.log(i);
 
+        const item = data.salesOrderList[i];
+        if (!(item.salesman && item.salesmanContact && regExp1.test(item.salesmanContact) && item.orderTime && item.customerName && item.customerTelephone && regExp1.test(item.customerTelephone) && item.deliveryTime && item.customerAddr)) {
+          tempEditingKeyArr.push(i);
+        }
+      }
+      setEditingKeyArr(tempEditingKeyArr);
+    }
     getColdDetailInfo({ orderNo }).then((res: any) => {
       if (res.code === 200) {
 
         setOrderDetail(res.data)
+        validateData(res.data);
         setOrderStatusObj({
           orderStatus: res.data.orderInfo?.orderStatus,
           dataStatus: res.data.orderInfo?.dataStatus,
         });
         setLoading(false);
-
       } else {
         setOrderDetail({})
 
@@ -118,10 +130,10 @@ export default function DispatchPage(props: any) {
 
     const { salesOrderList } = orderDetail
     // 校验客户信息是否没保存
-    if (editingKey.toString()) {
+    if (editingKeyArr.toString()) {
       notification.warning({
         message: '提示',
-        description: `第${editingKey + 1}条数据没保存哦`
+        description: `第${editingKeyArr[0] + 1}条数据没保存哦`
       })
       return false
     }
@@ -138,8 +150,8 @@ export default function DispatchPage(props: any) {
 
         }
       }
-      if(!orderGoodsList || !orderGoodsList.length){
-        editGoodNull.push(i+1)
+      if (!orderGoodsList || !orderGoodsList.length) {
+        editGoodNull.push(i + 1)
       }
     }
     if (editGoodNull.length) {
@@ -209,14 +221,7 @@ export default function DispatchPage(props: any) {
       cancelText: '取消',
       centered: true,
       onOk: () => {
-return
-        if (type == 'schedule') {
-          handleOrderSchedule();
-        } else if (type == 'cancel') {
-          cancelEditOrder();
-        } else if (type == 'edit') {
-          orderStatusObj.dataStatus == 1 ? handleEditOrder() : handleEditAbnomalOrder();
-        }
+        return
       },
     });
   };  // 修改订单
@@ -432,8 +437,8 @@ return
     sendMsg,
     checkChange,
   };
-  const editable= ['1', '2', '4'].includes(orderStatusObj.orderStatus) || orderStatusObj.dataStatus == '2'//是否可编辑
-  const orderStatusDesc=_.get(orderDetail, 'orderInfo.orderStatusDesc', '')//状态
+  const editable = ['1', '2', '4'].includes(orderStatusObj.orderStatus) || orderStatusObj.dataStatus == '2'//是否可编辑
+  const orderStatusDesc = _.get(orderDetail, 'orderInfo.orderStatusDesc', '')//状态
   return (
     <div className={styles.dispatchWarp}>
       {dispatchVisible ? <DispatchResultModal {...dispatchProps} /> : ''}
@@ -452,16 +457,16 @@ return
         >
           <LeftOutlined />
           <span>订单&调度详情：{orderNo}</span>
-          <span style={{color:'#1890ff'}}>{orderStatusDesc?`(${orderStatusDesc})`:''}</span>
+          <span style={{ color: '#1890ff' }}>{orderStatusDesc ? `(${orderStatusDesc})` : ''}</span>
         </div>
       </Space>
       {loading ? '' :
         <>
-          <CarTable 
-          updateOrderDetail={updateOrderDetail} 
-          editable={editable}
-          orderStatusObj={orderStatusObj}
-          orderVehicleList={_.get(orderDetail, 'orderVehicleList', [])} />
+          <CarTable
+            updateOrderDetail={updateOrderDetail}
+            editable={editable}
+            orderStatusObj={orderStatusObj}
+            orderVehicleList={_.get(orderDetail, 'orderVehicleList', [])} />
           <BasicMsg
             orderInfo={{
               ...orderDetail?.orderInfo,
@@ -473,9 +478,9 @@ return
             updateOrderDetail={updateOrderDetail} />
           <CustomerTable
             salesOrderList={orderDetail.salesOrderList}
-            editingKey={editingKey}
+            editingKeyArr={editingKeyArr}
             updateOrderDetail={updateOrderDetail}
-            setEditingKey={setEditingKey}
+            setEditingKeyArr={setEditingKeyArr}
             editable={editable}
 
           />
