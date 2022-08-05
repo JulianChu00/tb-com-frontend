@@ -1,144 +1,15 @@
-// /*
-//  * @fileTile: 冷链调度-车辆表格
-//  * @Description: 
-//  * @Autor: zsf
-//  * @Date: 2022-07-25 19:36:27
-//  * @LastEditTime: 2022-08-04 14:48:17
-//  */
-// import React, { useEffect,useState } from 'react'
-// import { Table, Divider, Input } from 'antd'
-// import {history} from 'umi'
-// export default function CarTable(props: any) {
-//   const { orderVehicleList, updateOrderDetail } = props;
-//   const [dataSourse,setDataSource]=useState(orderVehicleList)
-
-
-//   useEffect(() => {
-//     let new_orderVehicleList = dataSourse.map((it: any) => {
-//       return {
-//         ...it,
-//         isEdit: true
-//       }
-//     })
-//     setDataSource(new_orderVehicleList)
-//     // updateOrderDetail(new_orderVehicleList, 'orderVehicleList')
-//   }, [])
-//   const columns = [
-//     {
-//       title: '承运商',
-//       dataIndex: 'carrierName',
-//       key: 'carrierName',
-//       width:"20%",
-//       align:'center',
-//       render: (text: string, record: any) => {
-//         const { isEdit } = record;
-//         if (isEdit) {
-//           return <Input value={record.carrierName} />
-//         }
-//         return <span>{text}</span>
-//       }
-//     },
-//     {
-//       title: '车牌号',
-//       dataIndex: 'carNo',
-//       width:"15%",
-//       align:'center',
-//       key: 'carNo',
-//       render: (text: string, record: any) => {
-//         const { isEdit } = record;
-//         if (isEdit) {
-//           return <Input value={record.carrierName} />
-//         }
-//         return <span>{text}</span>
-//       }
-//     },
-//     {
-//       title: '驾驶员',
-//       dataIndex: 'driverName',
-//       width:"10%",
-//       align:'center',
-//       key: 'driverName',
-//       render: (text: string, record: any) => {
-//         const { isEdit } = record;
-//         if (isEdit) {
-//           return <Input value={record.carrierName} />
-//         }
-//         return <span>{text}</span>
-//       }
-//     },
-//     {
-//       title: '联系方式',
-//       dataIndex: 'telephone',
-//       width:"15%",
-//       align:'center',
-//       key: 'telephone',
-//       render: (text: string, record: any) => {
-//         const { isEdit } = record;
-//         if (isEdit) {
-//           return <Input value={record.carrierName} />
-//         }
-//         return <span>{text}</span>
-//       }
-//     },
-//     {
-//       title: '运输单',
-//       dataIndex: 'transportOrderNo',
-//       align:'center',
-//       width:"20%",
-//       key: 'transportOrderNo',
-//       render: (text: any) => {
-//         return (
-//           <a
-//             style={{ textDecoration: 'underline' }}
-//             onClick={() => {
-//               history.push({
-//                 pathname: '/logistics/coldChainOrder/transportOrderDetail',
-//                 query: { text, from: 'transportOrder' },
-//               });
-//             }}
-//           >
-//             {text}
-//           </a>
-//         );
-//       },
-//     },
-//     {
-//       title: '备注说明',
-//       dataIndex: 'remark',
-//       align:'center',
-//       width:"20%",
-//       key: 'remark',
-//       render: (text: string, record: any) => {
-//         const { isEdit } = record;
-//         if (isEdit) {
-//           return <Input value={record.carrierName} />
-//         }
-//         return <span>{text}</span>
-//       }
-//     },
-//   ];
-
-//   return <>
-//     <Divider dashed style={{ fontSize: '20px', fontWeight: 'bold' }}>调度信息</Divider>
-//     <Table dataSource={dataSourse} rowKey='id' columns={columns} pagination={false} />
-//   </>
-// }
 /*
- * @fileTile: 承运商信息
- * @Description:
+ * @fileTile: 调度信息表格
+ * @Description: 
  * @Autor: zsf
- * @Date: 2022-07-14 13:39:46
- * @LastEditTime: 2022-08-02 18:16:56
+ * @Date: 2022-07-29 08:46:19
+ * @LastEditTime: 2022-08-05 13:21:55
  */
 
-// import React ,{useState}from 'react'
-// import { Table, Button ,Input} from 'antd'
-// import {MinusSquareOutlined} from '@ant-design/icons'
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import type { InputRef } from 'antd';
 import type { FormInstance } from 'antd/es/form';
-import { Table, Button, Popconfirm, Input, Form, Space } from 'antd';
-import { MinusOutlined } from '@ant-design/icons';
+import { Table,Input, Form } from 'antd';
 import { history } from 'umi';
 import '../dispatch.less'
 const EditableContext = React.createContext<FormInstance<any> | null>(null);

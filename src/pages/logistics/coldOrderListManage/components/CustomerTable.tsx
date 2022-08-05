@@ -5,6 +5,13 @@ import { MinusSquareOutlined } from '@ant-design/icons';
 import styles from '../dispatch.less'
 import { upDataList, downDataList, topDataList, bottomDataList } from './moveUtil'
 import moment from 'moment';
+//是否为正整数
+function isPositiveInteger(s){
+    if (s==0) return false;
+    var re = /^[0-9]+$/ ;
+    return re.test(s)
+}   
+
 
 
 const originData = [];
@@ -162,6 +169,7 @@ const App = (props: any) => {
         setExpandedRowKeys(expandedRowKeys)
         updateOrderDetail(new_data, 'salesOrderList')
     }, [])
+
 
 
     const edit = (record) => {
@@ -358,7 +366,7 @@ const App = (props: any) => {
             key: 'action',
             align: 'center',
             className: 'deepGray',
-            width: 200,
+            width: 250,
             render: (text: string, record: any) => {
                 const isEditable = isEditing(record);
                 return <Space
@@ -449,7 +457,7 @@ const App = (props: any) => {
                             <Input value={text} onChange={(e) => {
                                 editChild(record, e.target.value, 'goodsType')
                             }} />
-                            {!text && <div className={styles.requireMsg}>必填</div>}
+                            {!text && <div className={styles.requireMsg}>必填！</div>}
                         </>
                     }
                     return <span>{text}</span>
@@ -469,7 +477,7 @@ const App = (props: any) => {
                             <Input value={text} onChange={(e) => {
                                 editChild(record, e.target.value, 'productLevel')
                             }} />
-                            {!text && <div className={styles.requireMsg}>必填</div>}
+                            {!text && <div className={styles.requireMsg}>必填！</div>}
                         </>
                     }
                     return <span>{text}</span>
@@ -494,7 +502,9 @@ const App = (props: any) => {
                                 onChange={(e) => {
                                     editChild(record, Math.floor(e), 'goodsNumber')
                                 }} />
-                            {Number(text) === 0 || text ? '' : <div className={styles.requireMsg}>必填</div>}
+                                {
+                                    isPositiveInteger( Number(text) )?'':<div className={styles.requireMsg}>正整数</div>
+                                }
 
                         </>
                     }
@@ -517,12 +527,10 @@ const App = (props: any) => {
                                 min={0}
                                 style={{ width: '100%' }}
                                 precision={2}
-                                // formatter={limitDecimals}
-                                // parser={limitDecimals}
                                 onChange={(e) => {
                                     editChild(record, Number(e.toFixed(2)), 'goodsAvgWeight')
                                 }} />
-                            {Number(text) === 0 || text ? '' : <div className={styles.requireMsg}>必填</div>}
+                            {Number(text)>0 ? '' : <div className={styles.requireMsg}>必填且不小于零</div>}
 
                         </>
                     }
@@ -577,7 +585,7 @@ const App = (props: any) => {
                 title: '',
                 dataIndex: 'f',
                 key: 'f',
-                width: 200,
+                width: 250,
                 align: 'center',
 
             },
