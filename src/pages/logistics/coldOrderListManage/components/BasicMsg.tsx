@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-25 19:40:46
- * @LastEditTime: 2022-08-05 09:39:29
+ * @LastEditTime: 2022-08-05 10:33:37
  */
 import React, { useState, useEffect } from 'react'
 import { Button, Divider, Col, Form, Input, Row, Select, DatePicker } from 'antd';
@@ -98,7 +98,7 @@ export default function BasicMsg(props: any) {
             <Row>
                 <Col span={5}>
                     <Form.Item
-                        label="计划出厂时间"
+                        label="计划出厂"
                         name="planDeliveryTime"
                         rules={[
                             {
@@ -111,7 +111,7 @@ export default function BasicMsg(props: any) {
                 </Col>
                 <Col span={5}>
                     <Form.Item
-                        label="实际出厂时间"
+                        label="实际出厂"
                         name="actualDeliveryTime"
                         rules={[
                             {
