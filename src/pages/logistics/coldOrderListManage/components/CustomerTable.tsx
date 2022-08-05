@@ -199,7 +199,7 @@ const App = (props: any) => {
     // 追加货物
     const appendGood = (record: any) => {
         let goodObj = {
-            id: moment().endOf('day').valueOf(),
+            id: moment().valueOf(),
             goodsType: '',
             productLevel: '',
             goodsNumber: '',
