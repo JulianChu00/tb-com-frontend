@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-25 19:40:46
- * @LastEditTime: 2022-08-05 10:33:37
+ * @LastEditTime: 2022-08-05 11:36:58
  */
 import React, { useState, useEffect } from 'react'
 import { Button, Divider, Col, Form, Input, Row, Select, DatePicker } from 'antd';
@@ -256,6 +256,7 @@ export default function BasicMsg(props: any) {
                     <Form.Item
                         label="备注说明"
                         name="remark"
+                        
                         labelCol={
                             {
                                 span: 6,
@@ -266,7 +267,7 @@ export default function BasicMsg(props: any) {
                             span: 18
                         }}
                     >
-                        <Input style={{ width: '100%' }} disabled={!editable} />
+                        <Input style={{ width: '100%' }} disabled={!editable} maxLength={1000} showCount/>
                     </Form.Item>
                 </Col>
             </Row>
