@@ -1,10 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { Table, Space, Popover, Button, Divider, Modal, Form, InputNumber, DatePicker, Input, Popconfirm } from 'antd'
-import { getMomentDate, getFormatDate, randomString } from '@/utils/utils'
+import { getMomentDate, getFormatDate, randomString, objectValueAllEmpty } from '@/utils/utils'
 import { MinusSquareOutlined } from '@ant-design/icons';
 import styles from '../dispatch.less'
 import { upDataList, downDataList, topDataList, bottomDataList } from './moveUtil'
 import moment from 'moment';
+//是否为正整数
+function isPositiveInteger(s){
+    if (s==0) return false;
+    var re = /^[0-9]+$/ ;
+    return re.test(s)
+}   
+
 
 
 const originData = [];
@@ -30,15 +37,15 @@ interface Item {
 }
 
 // 校验联系方式
-const checkContact = (rule: any, value: string, callback: any) => {
-    let regExp1 = /^1(3|4|5|6|7|8|9)\d{9}$/;
-    let regExp2 = /^\d{3}-\d{7,8}|\d{4}-\d{7,8}$/
-    if (!value || regExp1.test(value) || regExp2.test(value)) {
-        callback()
-    } else {
-        callback("手机号或座机")
-    }
-}
+// const checkContact = (rule: any, value: string, callback: any) => {
+//     let regExp1 = /^1(3|4|5|6|7|8|9)\d{9}$/;
+//     let regExp2 = /^\d{3}-\d{7,8}|\d{4}-\d{7,8}$/
+//     if (!value || regExp1.test(value) || regExp2.test(value)) {
+//         callback()
+//     } else {
+//         callback("手机号或座机")
+//     }
+// }
 
 interface EditableCellProps extends React.HTMLAttributes<HTMLElement> {
     editing: boolean;
@@ -48,6 +55,7 @@ interface EditableCellProps extends React.HTMLAttributes<HTMLElement> {
     record: Item;
     index: number;
     children: React.ReactNode;
+    handleChange: (record: any, name: string, value: string) => void;
 }
 
 const EditableCell: React.FC<EditableCellProps> = ({
@@ -58,31 +66,34 @@ const EditableCell: React.FC<EditableCellProps> = ({
     record,
     index,
     children,
+    handleChange,
     ...restProps
 }) => {
-    const inputNode = inputType === 'date' ? <DatePicker format='YYYY-MM-DD HH:mm' showTime allowClear={false} /> : <Input />;
-
+    const inputNode = inputType === 'date' ? <DatePicker format='YYYY-MM-DD HH:mm' showTime allowClear={false} onChange={(date, dateString) => { handleChange(record, dataIndex, dateString) }} /> : <Input onChange={(e) => { handleChange(record, dataIndex, e.target.value) }} />;
+    const telReg = /^1(3|4|5|6|7|8|9)\d{9}$/;
     return (
         <td {...restProps}>
             {editing ? (
                 dataIndex === 'salesmanContact' || dataIndex === 'customerTelephone' ?
                     <Form.Item
                         name={dataIndex}
+                        validateStatus={!record[dataIndex] || !telReg.test(record[dataIndex]) ? "error" : ''}
+                        help={!record[dataIndex] || !telReg.test(record[dataIndex]) ? "必填且格式正确" : ''}
                         style={{
                             margin: 0,
                         }}
-                        rules={[
-                            {
-                                required: true,
-                                message: `${title}!`,
-                            },
-                            {
-                                validator: checkContact,
-                                message: '手机号或者座机'
+                    // rules={[
+                    //     {
+                    //         required: true,
+                    //         message: `必填!`,
+                    //     },
+                    //     {
+                    //         validator: checkContact,
+                    //         message: '手机号或者座机'
 
-                            }
+                    //     }
 
-                        ]}
+                    // ]}
 
                     >
                         {inputNode}
@@ -92,12 +103,14 @@ const EditableCell: React.FC<EditableCellProps> = ({
                         style={{
                             margin: 0,
                         }}
-                        rules={[
-                            {
-                                required: true,
-                                message: `${title}!`,
-                            },
-                        ]}
+                        validateStatus={!record[dataIndex] ? "error" : ''}
+                        help={!record[dataIndex] ? "必填" : ''}
+                    // rules={[
+                    //     {
+                    //         required: true,
+                    //         message: `必填!`,
+                    //     },
+                    // ]}
 
                     >
                         {inputNode}
@@ -110,12 +123,26 @@ const EditableCell: React.FC<EditableCellProps> = ({
 };
 
 const App = (props: any) => {
-    const { salesOrderList, updateOrderDetail, editingKey, setEditingKey, editable } = props;
+    const { salesOrderList, updateOrderDetail, editingKeyArr, setEditingKeyArr, editable } = props;
     const [expandedRowKeys, setExpandedRowKeys] = useState([])//展开行
-    const [form] = Form.useForm();
+    const map = new Map();
 
-    const isEditing = (record: Item) => (record.index) === editingKey;
-
+    const handleChange = (record: any, name: string, value: string) => {
+        const new_data = salesOrderList.map((it) => {
+            if (it.id === record.id) {
+                return {
+                    ...it,
+                    [name]: value
+                }
+            } else {
+                return {
+                    ...it
+                }
+            }
+        })
+        updateOrderDetail(new_data, 'salesOrderList')
+    }
+    const isEditing = (record: Item) => editingKeyArr.includes(record.index);
     useEffect(() => {
         let new_salesOrderList = salesOrderList.map((it: any, index: number) => {
             const orderGoodsList = it.orderGoodsList
@@ -141,12 +168,12 @@ const App = (props: any) => {
         let new_data = new_salesOrderList.sort((a, b) => { return a.index - b.index })
         setExpandedRowKeys(expandedRowKeys)
         updateOrderDetail(new_data, 'salesOrderList')
-
     }, [])
 
 
+
     const edit = (record) => {
-        form.setFieldsValue({
+        map.get(`form_${record.id}`).setFieldsValue({
             name: '',
             age: '',
             address: '',
@@ -155,13 +182,16 @@ const App = (props: any) => {
             deliveryTime: getMomentDate(record.deliveryTime),
 
         });
-        setEditingKey(record.index);
+        setEditingKeyArr(Array.from(new Set([...editingKeyArr, record.index])));
     };
-
+    salesOrderList.forEach(async (itemNode) => {
+        const [form] = Form.useForm();
+        map.set(`form_${itemNode.id}`, form);
+    });
     const save = async (key: React.Key) => {
+        const row = (map.get(`form_${key}`).getFieldsValue());
+        if (!objectValueAllEmpty(row)) return;
         try {
-            const row = (await form.validateFields()) as Item;
-
             const newData = [...salesOrderList];
             const index = newData.findIndex(item => key === item.id);
             if (index > -1) {
@@ -173,11 +203,11 @@ const App = (props: any) => {
                     deliveryTime: moment(row.deliveryTime).format('YYYY-MM-DD HH:mm')
                 });
                 updateOrderDetail(newData, 'salesOrderList')
-                setEditingKey('');
+                setEditingKeyArr(editingKeyArr.filter((val: any) => val !== index));
             } else {
                 newData.push(row);
                 updateOrderDetail(newData, 'salesOrderList')
-                setEditingKey('');
+                setEditingKeyArr(editingKeyArr.filter((val: any) => val !== index));
             }
         } catch (errInfo) {
             console.log('Validate Failed:', errInfo);
@@ -256,7 +286,7 @@ const App = (props: any) => {
             key: 'salesOrderNo',
             editable: false,
             className: 'deepGray',
-            width:200,
+            width: 200,
             align: 'center',
 
         },
@@ -296,7 +326,7 @@ const App = (props: any) => {
             key: 'customerName',
             editable: true,
             className: 'deepGray',
-            width:100,
+            width: 100,
             align: 'center',
 
         },
@@ -306,7 +336,7 @@ const App = (props: any) => {
             key: 'customerTelephone',
             editable: true,
             className: 'deepGray',
-            width:150,
+            width: 150,
             align: 'center',
 
         },
@@ -326,7 +356,7 @@ const App = (props: any) => {
             key: 'customerAddr',
             editable: true,
             className: 'deepGray',
-            width:150,
+            width: 150,
             align: 'center',
 
         },
@@ -336,7 +366,7 @@ const App = (props: any) => {
             key: 'action',
             align: 'center',
             className: 'deepGray',
-            width: 200,
+            width: 250,
             render: (text: string, record: any) => {
                 const isEditable = isEditing(record);
                 return <Space
@@ -398,6 +428,7 @@ const App = (props: any) => {
                 dataIndex: col.dataIndex,
                 title: col.title,
                 editing: isEditing(record),
+                handleChange: handleChange
             }),
         };
     });
@@ -408,7 +439,7 @@ const App = (props: any) => {
                 title: '',
                 dataIndex: 'a',
                 key: 'a',
-                width:80,
+                width: 80,
                 align: 'center',
 
             },
@@ -426,7 +457,7 @@ const App = (props: any) => {
                             <Input value={text} onChange={(e) => {
                                 editChild(record, e.target.value, 'goodsType')
                             }} />
-                            {!text && <div className={styles.requireMsg}>货物类型</div>}
+                            {!text && <div className={styles.requireMsg}>必填！</div>}
                         </>
                     }
                     return <span>{text}</span>
@@ -437,7 +468,7 @@ const App = (props: any) => {
                 title: '产品级别',
                 dataIndex: 'productLevel',
                 key: 'productLevel',
-                width:100,
+                width: 100,
                 align: 'center',
 
                 render: (text: string, record: any) => {
@@ -446,7 +477,7 @@ const App = (props: any) => {
                             <Input value={text} onChange={(e) => {
                                 editChild(record, e.target.value, 'productLevel')
                             }} />
-                            {!text && <div className={styles.requireMsg}>产品级别</div>}
+                            {!text && <div className={styles.requireMsg}>必填！</div>}
                         </>
                     }
                     return <span>{text}</span>
@@ -471,7 +502,9 @@ const App = (props: any) => {
                                 onChange={(e) => {
                                     editChild(record, Math.floor(e), 'goodsNumber')
                                 }} />
-                            {Number(text) === 0 || text ? '' : <div className={styles.requireMsg}>数量</div>}
+                                {
+                                    isPositiveInteger( Number(text) )?'':<div className={styles.requireMsg}>正整数</div>
+                                }
 
                         </>
                     }
@@ -494,12 +527,10 @@ const App = (props: any) => {
                                 min={0}
                                 style={{ width: '100%' }}
                                 precision={2}
-                                // formatter={limitDecimals}
-                                // parser={limitDecimals}
                                 onChange={(e) => {
                                     editChild(record, Number(e.toFixed(2)), 'goodsAvgWeight')
                                 }} />
-                            {Number(text) === 0 || text ? '' : <div className={styles.requireMsg}>重量</div>}
+                            {Number(text)>0 ? '' : <div className={styles.requireMsg}>必填且不小于零</div>}
 
                         </>
                     }
@@ -539,14 +570,14 @@ const App = (props: any) => {
                 title: '',
                 dataIndex: 'd',
                 key: 'd',
-                width:200,
+                width: 200,
                 align: 'center',
 
             }, {
                 title: '',
                 dataIndex: 'e',
                 key: 'e',
-                width:150,
+                width: 150,
                 align: 'center',
 
             },
@@ -554,7 +585,7 @@ const App = (props: any) => {
                 title: '',
                 dataIndex: 'f',
                 key: 'f',
-                width: 200,
+                width: 250,
                 align: 'center',
 
             },
@@ -653,8 +684,15 @@ const App = (props: any) => {
             <Divider dashed style={{ fontSize: '20px', fontWeight: 'bold' }}>客户-货物信息</Divider>
             {
                 salesOrderList.map((list: any) => {
+                    return <Form form={map.get(`form_${list.id}`)} component={false} key={list.id} initialValues={{
+                        name: '',
+                        age: '',
+                        address: '',
+                        ...list,
+                        orderTime: getMomentDate(list.orderTime),
+                        deliveryTime: getMomentDate(list.deliveryTime),
 
-                    return <Form form={form} component={false}>
+                    }}>
                         <Table
                             className={styles.tableWarp}
                             components={{

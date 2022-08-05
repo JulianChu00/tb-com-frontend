@@ -593,3 +593,17 @@ export function priceFilterNoNum(value) {
   let reg = /^(-)*(\d+)\.(\d\d).*$/;
   return value.replace(/[^\.\d]/g, '').replace(reg, '$1$2.$3');
 }
+// 判断对象中是否每一项都有值
+export function objectValueAllEmpty(object) {
+  let isEmpty = true;
+  Object.keys(object).forEach(function (x) {
+    if (object[x] === null || !object[x]) {
+      isEmpty = false;
+    }
+  });
+  if (isEmpty) {
+    //全有值
+    return true;
+  }
+  return false;
+}
