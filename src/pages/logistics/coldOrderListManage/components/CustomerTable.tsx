@@ -221,7 +221,7 @@ const App = (props: any) => {
     // 追加货物
     const appendGood = (record: any) => {
         let goodObj = {
-            id: moment().endOf('day').valueOf(),
+            id: moment().valueOf(),
             goodsType: '',
             productLevel: '',
             goodsNumber: '',
@@ -265,7 +265,7 @@ const App = (props: any) => {
             dataIndex: 'index',
             key: 'index',
             editable: false,
-            width: '5%',
+            width: 80,
             className: 'deepGray',
             align: 'center',
             render: (text: number) => {
@@ -278,7 +278,7 @@ const App = (props: any) => {
             key: 'salesOrderNo',
             editable: false,
             className: 'deepGray',
-            width: '16%',
+            width: 200,
             align: 'center',
 
         },
@@ -288,7 +288,7 @@ const App = (props: any) => {
             key: 'salesman',
             editable: true,
             className: 'deepGray',
-            width: '7%',
+            width: 100,
             align: 'center',
 
         },
@@ -298,7 +298,7 @@ const App = (props: any) => {
             key: 'salesmanContact',
             editable: true,
             className: 'deepGray',
-            width: '8%',
+            width: 150,
             align: 'center',
 
         },
@@ -308,7 +308,7 @@ const App = (props: any) => {
             key: 'orderTime',
             editable: true,
             className: 'deepGray',
-            width: '12%',
+            width: 200,
             align: 'center',
 
         },
@@ -318,7 +318,7 @@ const App = (props: any) => {
             key: 'customerName',
             editable: true,
             className: 'deepGray',
-            width: '8%',
+            width: 100,
             align: 'center',
 
         },
@@ -328,7 +328,7 @@ const App = (props: any) => {
             key: 'customerTelephone',
             editable: true,
             className: 'deepGray',
-            width: '8%',
+            width: 150,
             align: 'center',
 
         },
@@ -338,7 +338,7 @@ const App = (props: any) => {
             key: 'deliveryTime',
             editable: true,
             className: 'deepGray',
-            width: '10%',
+            width: 200,
             align: 'center',
 
         },
@@ -348,7 +348,7 @@ const App = (props: any) => {
             key: 'customerAddr',
             editable: true,
             className: 'deepGray',
-            width: '12%',
+            width: 150,
             align: 'center',
 
         },
@@ -358,8 +358,7 @@ const App = (props: any) => {
             key: 'action',
             align: 'center',
             className: 'deepGray',
-            width: '16%',
-
+            width: 200,
             render: (text: string, record: any) => {
                 const isEditable = isEditing(record);
                 return <Space
@@ -432,7 +431,7 @@ const App = (props: any) => {
                 title: '',
                 dataIndex: 'a',
                 key: 'a',
-                width: '5%',
+                width: 80,
                 align: 'center',
 
             },
@@ -441,7 +440,7 @@ const App = (props: any) => {
                 title: '货物类型',
                 dataIndex: 'goodsType',
                 key: 'goodsType',
-                width: '16%',
+                width: 200,
                 align: 'center',
 
                 render: (text: string, record: any) => {
@@ -461,7 +460,7 @@ const App = (props: any) => {
                 title: '产品级别',
                 dataIndex: 'productLevel',
                 key: 'productLevel',
-                width: '7%',
+                width: 100,
                 align: 'center',
 
                 render: (text: string, record: any) => {
@@ -481,7 +480,7 @@ const App = (props: any) => {
                 title: '数量',
                 dataIndex: 'goodsNumber',
                 key: 'goodsNumber',
-                width: '8%',
+                width: 150,
                 align: 'center',
 
                 render: (text: string, record: any) => {
@@ -507,7 +506,7 @@ const App = (props: any) => {
                 title: '重量(KG)',
                 dataIndex: 'goodsAvgWeight',
                 key: 'goodsAvgWeight',
-                width: '12%',
+                width: 200,
                 align: 'center',
 
                 render: (text: string, record: any) => {
@@ -534,7 +533,7 @@ const App = (props: any) => {
                 title: '操作',
                 dataIndex: 'action',
                 key: 'action',
-                width: '8%',
+                width: 100,
                 align: 'center',
 
                 render: (text: string, record: any) => {
@@ -555,7 +554,7 @@ const App = (props: any) => {
                 title: '',
                 dataIndex: 'c',
                 key: 'c',
-                width: '8%',
+                width: 150,
                 align: 'center',
 
             },
@@ -563,14 +562,14 @@ const App = (props: any) => {
                 title: '',
                 dataIndex: 'd',
                 key: 'd',
-                width: '10%',
+                width: 200,
                 align: 'center',
 
             }, {
                 title: '',
                 dataIndex: 'e',
                 key: 'e',
-                width: '12%',
+                width: 150,
                 align: 'center',
 
             },
@@ -578,77 +577,17 @@ const App = (props: any) => {
                 title: '',
                 dataIndex: 'f',
                 key: 'f',
-                width: '16%',
+                width: 200,
                 align: 'center',
 
             },
         ]
-        // // 编辑货物信息
-        // const editChild = (child: any, val: string | boolean | number, name: string) => {
-        //     if (name === 'isEdit' && !val) {
-        //         const { goodsType, productLevel, goodsNumber, goodsAvgWeight } = child;
-        //         if (!goodsType || !productLevel || !goodsNumber || !goodsAvgWeight) {
-        //             let new_ordergoodslist = orderGoodsList.map((item: any) => {
-        //                 if (item.id === child.id) {
-        //                     return {
-        //                         ...item,
-        //                         [name]: true
-        //                     }
-        //                 } else {
-        //                     return {
-        //                         ...item,
-        //                     }
-        //                 }
-        //             })
-        //             upDateDataSource(parent, new_ordergoodslist, 'orderGoodsList')
 
-        //         } else {
-        //             let new_ordergoodslist = orderGoodsList.map((item: any) => {
-        //                 if (item.id === child.id) {
-        //                     return {
-        //                         ...item,
-        //                         [name]: false
-        //                     }
-        //                 } else {
-        //                     return {
-        //                         ...item,
-        //                     }
-        //                 }
-        //             })
-        //             upDateDataSource(parent, new_ordergoodslist, 'orderGoodsList')
-        //         }
-        //     } else {
-        //         let new_ordergoodslist = orderGoodsList.map((item: any) => {
-        //             if (item.id === child.id) {
-        //                 return {
-        //                     ...item,
-        //                     [name]: val
-        //                 }
-        //             } else {
-        //                 return {
-        //                     ...item,
-        //                 }
-        //             }
-        //         })
-        //         upDateDataSource(parent, new_ordergoodslist, 'orderGoodsList')
-        //     }
-
-        // }
         const deleteChild = (child: any) => {
             let new_ordergoodslist = orderGoodsList.filter((it) => it.id !== child.id)
             upDateDataSource(parent, new_ordergoodslist, 'orderGoodsList')
-
         }
-        const limitDecimals = (value: string | number): string => {
-            const reg = /^(\-)*(\d+)\.(\d\d).*$/;
-            if (typeof value === 'string') {
-                return !isNaN(Number(value)) ? value.replace(reg, '$1$2.$3') : ''
-            } else if (typeof value === 'number') {
-                return !isNaN(value) ? String(value).replace(reg, '$1$2.$3') : ''
-            } else {
-                return ''
-            }
-        };
+
         // 鼠标移入/移出
         const mouseEvent = (row: any, type: string) => {
             const new_ordergoodslist = orderGoodsList.map((item: any) => {
@@ -716,6 +655,7 @@ const App = (props: any) => {
             dataSource={orderGoodsList}
             rowKey='id'
             bordered
+
             tableLayout='fixed'
             onRow={record => {
                 return {
@@ -772,7 +712,7 @@ const App = (props: any) => {
                                     }
                                 }
                             }}
-                            // scroll={{ x: 1200 }}
+                            scroll={{ x: 1200 }}
                             pagination={false} />
 
                     </Form>

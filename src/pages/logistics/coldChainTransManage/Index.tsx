@@ -258,7 +258,7 @@ export default function Index() {
           description: {
             search: false,
             render: (_, row) => {
-              const { carrierName, carNo, driverName, telephone, abutmentTime, loadingAddress } =
+              const { carrierName, carNo, driverName, telephone, abutmentTime, abutmentAddress } =
                 row;
               return (
                 <div>
@@ -289,7 +289,7 @@ export default function Index() {
                       </div>
                       <div style={{ color: 'rgb(0, 0, 0)' }}>
                         装货地址：
-                        <span style={{ color: 'rgb(44, 101, 247)' }}>{loadingAddress || '--'}</span>
+                        <span style={{ color: 'rgb(44, 101, 247)' }}>{abutmentAddress || '--'}</span>
                       </div>
                     </Space>
                   </div>
