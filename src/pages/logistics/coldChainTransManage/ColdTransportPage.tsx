@@ -278,7 +278,7 @@ export default function DispatchPage(props: object) {
         </p>
         <p>
           驾驶员：【
-          {orderDetail?.transportOrderVehicle?.map((val: any) => val.driverName).toString()}
+          {orderDetail?.orderVehicleList?.map((val: any) => val.driverName).toString()}
           】运输任务已完成，数据上报完成，详情可查看【
           <span style={{ color: 'rgb(44, 101, 247)', textDecoration: 'underline' }}>
             运输单详情
