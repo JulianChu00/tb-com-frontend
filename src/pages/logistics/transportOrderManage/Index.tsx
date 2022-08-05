@@ -445,7 +445,7 @@ export default function Index() {
               },
               {
                 key: '2',
-                label: <span>伺机待发车({total['2']})</span>,
+                label: <span>司机待发车({total['2']})</span>,
               },
               {
                 key: '3',
