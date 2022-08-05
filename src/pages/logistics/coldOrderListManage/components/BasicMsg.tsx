@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-25 19:40:46
- * @LastEditTime: 2022-08-05 11:36:58
+ * @LastEditTime: 2022-08-05 17:21:37
  */
 import React, { useState, useEffect } from 'react'
 import { Button, Divider, Col, Form, Input, Row, Select, DatePicker } from 'antd';
@@ -53,6 +53,8 @@ export default function BasicMsg(props: any) {
     useEffect(() => {
         queryOrderType()
         queryCarModel()
+
+        form.validateFields()
     }, [])
     const onFinish = (values: any) => {
         console.log(values, 'value')
