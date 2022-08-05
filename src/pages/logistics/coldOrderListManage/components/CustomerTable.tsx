@@ -3,14 +3,15 @@ import { Table, Space, Popover, Button, Divider, Modal, Form, InputNumber, DateP
 import { getMomentDate, getFormatDate, randomString, objectValueAllEmpty } from '@/utils/utils'
 import { MinusSquareOutlined } from '@ant-design/icons';
 import styles from '../dispatch.less'
+import _ from 'lodash'
 import { upDataList, downDataList, topDataList, bottomDataList } from './moveUtil'
 import moment from 'moment';
 //是否为正整数
-function isPositiveInteger(s){
-    if (s==0) return false;
-    var re = /^[0-9]+$/ ;
+function isPositiveInteger(s) {
+    if (s == 0) return false;
+    var re = /^[0-9]+$/;
     return re.test(s)
-}   
+}
 
 
 
@@ -69,7 +70,16 @@ const EditableCell: React.FC<EditableCellProps> = ({
     handleChange,
     ...restProps
 }) => {
-    const inputNode = inputType === 'date' ? <DatePicker format='YYYY-MM-DD HH:mm' showTime allowClear={false} onChange={(date, dateString) => { handleChange(record, dataIndex, dateString) }} /> : <Input onChange={(e) => { handleChange(record, dataIndex, e.target.value) }} />;
+    const inputNode = inputType === 'date' ? <DatePicker
+        format='YYYY-MM-DD HH:mm'
+        showTime
+        allowClear={false}
+        onChange={(date, dateString) => { handleChange(record, dataIndex, dateString) }} 
+        /> :
+        <Input
+            onChange={(e) => { handleChange(record, dataIndex, e.target.value) }} 
+            // onChange={(e) => { debounceFun(record, dataIndex, e.target.value) }} 
+            />;
     const telReg = /^1(3|4|5|6|7|8|9)\d{9}$/;
     return (
         <td {...restProps}>
@@ -151,14 +161,15 @@ const App = (props: any) => {
                 index,
                 orderGoodsList: orderGoodsList.map((child: any) => {
                     const { goodsType, productLevel, goodsNumber, goodsAvgWeight } = child;
-                    if (!goodsType || !productLevel || !goodsNumber || !goodsAvgWeight) {
+                    if (!goodsType || !productLevel || !goodsNumber || !goodsAvgWeight||!isPositiveInteger(goodsNumber)) {
                         return {
                             ...child,
-                            isEdit: true
+                            isEdit: true,
                         }
                     } else {
                         return {
                             ...child,
+
                         }
                     }
                 })
@@ -492,19 +503,20 @@ const App = (props: any) => {
                 align: 'center',
 
                 render: (text: string, record: any) => {
+                    
                     if (record.isEdit) {
                         return <>
                             <InputNumber
                                 value={Number(text)}
                                 min={0}
                                 style={{ width: '100%' }}
-                                precision={0}
+                                // precision={0}
                                 onChange={(e) => {
                                     editChild(record, Math.floor(e), 'goodsNumber')
                                 }} />
-                                {
-                                    isPositiveInteger( Number(text) )?'':<div className={styles.requireMsg}>正整数</div>
-                                }
+                            {
+                                isPositiveInteger(Number(text)) ? '' : <div className={styles.requireMsg}>正整数</div>
+                            }
 
                         </>
                     }
@@ -528,9 +540,9 @@ const App = (props: any) => {
                                 style={{ width: '100%' }}
                                 precision={2}
                                 onChange={(e) => {
-                                    editChild(record, Number(e.toFixed(2)), 'goodsAvgWeight')
+                                    editChild(record, e?Number(e.toFixed(2)):0, 'goodsAvgWeight')
                                 }} />
-                            {Number(text)>0 ? '' : <div className={styles.requireMsg}>必填且不小于零</div>}
+                            {Number(text) > 0 ? '' : <div className={styles.requireMsg}>必填且大于零</div>}
 
                         </>
                     }
@@ -603,7 +615,8 @@ const App = (props: any) => {
                     !item.goodsType ||
                     !item.productLevel ||
                     !item.goodsNumber ||
-                    !item.goodsAvgWeight
+                    !item.goodsAvgWeight||
+                    !isPositiveInteger(item.goodsNumber)
                 );
                 return {
                     ...item,
@@ -625,7 +638,9 @@ const App = (props: any) => {
                     !item.goodsType ||
                     !item.productLevel ||
                     !item.goodsNumber ||
-                    !item.goodsAvgWeight
+                    !item.goodsAvgWeight||
+                    !isPositiveInteger(item.goodsNumber)
+                    
                 ) {
                     return {
                         ...item,
