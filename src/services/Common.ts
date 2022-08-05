@@ -3,14 +3,14 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-03-09 07:59:49
- * @LastEditTime: 2022-07-29 14:50:44
+ * @LastEditTime: 2022-08-05 09:29:24
  */
 import menu from '@/locales/bn-BD/menu';
 import { apiPost, apiGet } from '@/utils/axiosFn';
 import routesList from '../../config/routes';
 
 import {fixMenuItem} from '@/utils/fixMenuItem'
-// 获取冷链订单类型
+// 获取枚举数据类型
 export const getDictDataList = async (data: any) => {
   return await apiGet(`/system/dict/data/list`, data);
 };

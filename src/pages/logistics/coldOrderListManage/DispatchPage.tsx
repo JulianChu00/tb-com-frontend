@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-23 11:38:46
- * @LastEditTime: 2022-08-05 08:51:40
+ * @LastEditTime: 2022-08-05 10:11:41
  */
 import React, { useState, useEffect } from 'react'
 import _ from 'lodash'
@@ -466,6 +466,8 @@ export default function DispatchPage(props: any) {
               ...orderDetail?.orderInfo,
               abutmentTime: getMomentDate(_.get(orderDetail, 'orderInfo.abutmentTime', '')),
               createTime: getMomentDate(_.get(orderDetail, 'orderInfo.createTime', '')),
+              planDeliveryTime: getMomentDate(_.get(orderDetail, 'orderInfo.planDeliveryTime', '')),
+              actualDeliveryTime: getMomentDate(_.get(orderDetail, 'orderInfo.actualDeliveryTime', '')),
             }}
             editable={editable}
             setBasicForm={setBasicForm}

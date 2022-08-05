@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-25 19:40:46
- * @LastEditTime: 2022-08-04 18:12:28
+ * @LastEditTime: 2022-08-05 09:39:29
  */
 import React, { useState, useEffect } from 'react'
 import { Button, Divider, Col, Form, Input, Row, Select, DatePicker } from 'antd';
@@ -16,8 +16,9 @@ export default function BasicMsg(props: any) {
     const [form] = Form.useForm();
     setBasicForm(form)
     const [dictData, setDictData] = useState([]); //订单类型
+    const [carModelList, setCarModelList] = useState([]); //车型类型
     // 获取冷链订单类型
-    const queryDictData = () => {
+    const queryOrderType = () => {
         getDictDataList({ dictType: 'sales_order_type' }).then((res: any) => {
             if (res.code === 200) {
                 let newData = res.rows.map((it: any) => {
@@ -33,20 +34,39 @@ export default function BasicMsg(props: any) {
             }
         })
     }
+    const queryCarModel=()=>{
+        getDictDataList({ dictType: 'car_model' }).then((res: any) => {
+            if (res.code === 200) {
+                let newData = res.rows.map((it: any) => {
+                    return {
+                        value: it.dictValue,
+                        label: it.dictLabel
+                    }
+                })
+
+                setCarModelList(newData)
+            } else {
+                setCarModelList([])
+            }
+        })
+    }
     useEffect(() => {
-        queryDictData()
+        queryOrderType()
+        queryCarModel()
     }, [])
     const onFinish = (values: any) => {
         console.log(values, 'value')
     };
     const onValuesChange = (changedValues: any, allValues: any) => {
-        const { abutmentTime, createTime, ...restValues } = allValues
+        const { abutmentTime, createTime,planDeliveryTime,actualDeliveryTime, ...restValues } = allValues
         let newParams = {
             ...orderInfo,
             ...restValues,
             dispatcher: orderInfo.dispatcher,
             abutmentTime: getFormatDate(abutmentTime),
             createTime: getFormatDate(createTime),
+            actualDeliveryTime: getFormatDate(actualDeliveryTime),
+            planDeliveryTime: getFormatDate(planDeliveryTime),
         }
         updateOrderDetail(newParams, 'orderInfo')
 
@@ -75,11 +95,11 @@ export default function BasicMsg(props: any) {
             onValuesChange={onValuesChange}
             style={{ margin: '8px' }}
         >
-            {/* <Row>
+            <Row>
                 <Col span={5}>
                     <Form.Item
                         label="计划出厂时间"
-                        name="abutmentTime"
+                        name="planDeliveryTime"
                         rules={[
                             {
                                 required: true,
@@ -92,7 +112,7 @@ export default function BasicMsg(props: any) {
                 <Col span={5}>
                     <Form.Item
                         label="实际出厂时间"
-                        name="abutmentTime"
+                        name="actualDeliveryTime"
                         rules={[
                             {
                                 required: true,
@@ -105,17 +125,23 @@ export default function BasicMsg(props: any) {
                 <Col span={5}>
                     <Form.Item
                         label="车型"
-                        name="abutmentTime"
+                        name="carModel"
                         rules={[
                             {
                                 required: true,
                             },
                         ]}
                     >
-                        <DatePicker style={{ width: '100%' }} allowClear={false} showTime format='YYYY-MM-DD HH:mm' disabled={!editable} />
+                        <Select>
+                            {
+                                carModelList.map((it:any)=>{
+                                    return <Option value={it.value} key={it.value}>{it.label}</Option>
+                                })
+                            }
+                        </Select>
                     </Form.Item>
                 </Col>
-            </Row> */}
+            </Row>
             <Row>
                 <Col span={5}>
                     <Form.Item
