@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-23 11:38:46
- * @LastEditTime: 2022-08-05 10:11:41
+ * @LastEditTime: 2022-08-05 17:22:33
  */
 import React, { useState, useEffect } from 'react'
 import _ from 'lodash'
@@ -67,7 +67,6 @@ export default function DispatchPage(props: any) {
       const tempEditingKeyArr = [];
       let regExp1 = /^1(3|4|5|6|7|8|9)\d{9}$/;
       for (let i = 0; i < data.salesOrderList.length; i++) {
-        console.log(i);
 
         const item = data.salesOrderList[i];
         if (!(item.salesman && item.salesmanContact && regExp1.test(item.salesmanContact) && item.orderTime && item.customerName && item.customerTelephone && regExp1.test(item.customerTelephone) && item.deliveryTime && item.customerAddr)) {
@@ -125,6 +124,7 @@ export default function DispatchPage(props: any) {
   // 校验数据
   const handleValidateData = () => {
     // 基础信息中是否有未填
+
     const errorFields = basicForm.getFieldsError().filter((it: any) => it.errors.length).length
     if (errorFields) return false
 
@@ -214,7 +214,6 @@ export default function DispatchPage(props: any) {
     // 没校验通过 不能提交
     const isValidate = handleValidateData()
     if (!isValidate) return
-
     Modal.confirm({
       content: `确认${obj[type]}吗？`,
       okText: '确认',
