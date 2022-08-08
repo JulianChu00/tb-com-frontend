@@ -3,43 +3,49 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2022-07-28 19:40:03
+ * @LastEditTime: 2022-08-02 13:41:45
  */
 
-import React, { useState, useRef } from 'react'
+import React, { useState, useRef ,} from 'react'
 import moment from 'moment'
 
 import { ProList } from '@ant-design/pro-components';
 import { Button, Space, Modal, message, Badge } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
+import { getFilePath } from '@/services/Common'
 import { getCarrierList, getCarrierById, deleteCarrier, updateCarrier, fileStoragePreviewFile } from '@/services/Basic'
 import styles from './carrierStyle.less'
 import AddForm from './AddForm';
-import { getMomentDate,downloadUrl } from '@/utils/utils'
+import { getMomentDate, downloadUrl, exportFile } from '@/utils/utils'
 import { IMAGE_PATH } from '@/utils/common'
+import { getRole } from '@/utils/session'
+import { LoadingG } from '@/components/Loading'
 import UploadFileModal from '@/components/Upload/UploadFileModal'
 
 const { confirm } = Modal;
 export default function Index() {
+
   const ref = useRef<ActionType>();
 
   const [selectRowKey, setSelectRowKey] = useState([])//选中数据
   const [selectRowItem, setSelectRowItem] = useState({})//选中数据
+  const [exportLoading, setExportLoading] = useState(false)//下载loading
   const [addFormVisible, setAddFormVisible] = useState(false)//新增/编辑弹窗
   const [uploadModalVisible, setUploadModalVisible] = useState(false)//上传弹窗
   const [editItem, setEditItem] = useState<any>({})//编辑数据
   const [uploadType, setUploadType] = useState('')//上传文件字段  营业执照 Or 道路运输许可证
   const rowSelection = {
     onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
-      let currentKey=selectedRowKeys[selectedRowKeys.length-1]
-      let currentRow=selectedRows[selectedRows.length-1]
+      let currentKey = selectedRowKeys[selectedRowKeys.length - 1]
+      let currentRow = selectedRows[selectedRows.length - 1]
 
 
-      setSelectRowKey(currentKey?[currentKey]:[])
-      setSelectRowItem(selectRowItem===currentRow?[]:currentRow)
+      setSelectRowKey(currentKey ? [currentKey] : [])
+      setSelectRowItem(selectRowItem === currentRow ? [] : currentRow)
     },
     selectedRowKeys: selectRowKey
   };
+
   // 刷新列表
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数据
@@ -157,10 +163,20 @@ export default function Index() {
     })
   }
   // 预览文件
-  const previewFile = (fileId: string) => {
-    fileStoragePreviewFile({ fileId }).then((res: any) => {
-      if (res) {
-        downloadUrl(res,'')
+  const previewFile = (e: any, fileId: string) => {
+    e.preventDefault()
+    e.stopPropagation();
+    setExportLoading(true)
+    getFilePath(fileId).then((res: any) => {
+      if (res.code === 200) {
+        let fileName = res.data.fileName;
+        exportFile('/logistics/fileUploadBase/download', { id: fileId }, fileName)
+        setExportLoading(false)
+
+      } else {
+        message.error(res.msg || '获取文件信息失败')
+        setExportLoading(false)
+
       }
     })
   }
@@ -186,7 +202,6 @@ export default function Index() {
     onChange: handleUploadChange,
     onConfirmUpload: confirmUpload
   }
-  console.log(selectRowKey,'selectRowKey')
   return (
     <>
       {
@@ -196,6 +211,7 @@ export default function Index() {
       {
         uploadModalVisible ? <UploadFileModal {...uploadModalProps} /> : ''
       }
+      <LoadingG show={exportLoading} tip='文件下载中，请稍后' />
       <ProList
         actionRef={ref}
 
@@ -209,10 +225,10 @@ export default function Index() {
               新建
             </Button>,
 
-            <Button key="2" disabled={!selectRowKey.length} onClick={()=>{handleEdit()}}>
+            <Button key="2" style={{display:getRole()==='wlzxdd'?'none':'block'}} disabled={!selectRowKey.length} onClick={() => { handleEdit() }}>
               编辑
             </Button>,
-            <Button key="3" disabled={!selectRowKey.length} danger onClick={showDeleteConfirm}>
+            <Button key="3" style={{display:getRole()==='wlzxdd'?'none':'block'}} disabled={!selectRowKey.length} danger onClick={showDeleteConfirm}>
               删除
             </Button>,
           ];
@@ -237,7 +253,7 @@ export default function Index() {
           selectedRowKeys: selectRowKey,
           hideSelectAll: true,
         }}
-        onRow={(record:any) => {
+        onRow={(record: any) => {
           return {
             onClick: event => {
               setSelectRowKey([record.id])
@@ -257,30 +273,35 @@ export default function Index() {
             },
 
           },
-          subTitle: {
-            search: false,
-
-            render: (_, row) => {
-              return (
-                <>
-                  {row.contractStatus ? <Badge status={row.contractStatus === '0' ? "processing" : "error"} /> : ''}
-                  <span>{row.contractStatus ? (row.contractStatus === '0' ? '进行中' : '终止合作') : ''}</span>
-                </>
-              );
-            },
-          },
+          // subTitle: {
+          //   search: false,
+          //   render: (_, row) => {
+          //     return (
+          //       <>
+          //         {row.contractStatus ? <Badge status={row.contractStatus === '0' ? "processing" : "error"} /> : ''}
+          //         <span>{row.contractStatus ? (row.contractStatus === '0' ? '进行中' : '终止合作') : ''}</span>
+          //       </>
+          //     );
+          //   },
+          // },
           title: {
             title: '公司名称',
             dataIndex: 'carrierName',
             render: (_, row) => {
               const { carrierName, legalPerson, registrationTime, registrationMoney } = row;
               return (
-                <Space size={0}>
-                  <span>公司名称【{carrierName}】</span>
-                  <span>法人代表【{legalPerson}】</span>
-                  <span>注册时间【{registrationTime}】</span>
-                  <span>注册资金【{registrationMoney}】</span>
-                </Space>
+                <div className={styles.listTitleWarp}>
+                  <Space size='large' className={styles.leftContent}>
+                    <span>公司名称【{carrierName || '-'}】</span>
+                    <span>法人代表【{legalPerson || '-'}】</span>
+                    <span>注册时间【{registrationTime || '-'}】</span>
+                    <span>注册资金【{registrationMoney || '-'}】</span>
+                  </Space>
+                  <div className={styles.rightContent}>
+                  {row.contractStatus ? <Badge status={row.contractStatus === '0' ? "processing" : "error"} /> : ''}
+                  <span>{row.contractStatus ? (row.contractStatus === '0' ? '进行中' : '终止合作') : ''}</span>
+                </div>
+                </div>
               );
             },
           },
@@ -292,27 +313,31 @@ export default function Index() {
               return (
                 <div>
                   <div>
-                    <Space size={0}>
-                      <span>公司地址【{address}】</span>
-                      <span>联系方式【{phone}】</span>
-                      <span>公司资质【{qualification}】</span>
+                    <Space size='large'>
+                      <span>公司地址【{address || '-'}】</span>
+                      {
+                        phone?<span>联系方式【{phone}】</span>:
+                        <span>联系方式<span className={styles.no_uploadText} onClick={() => { handleUpload(row.id) }}>【请完善联系方式】</span></span>
+                      }
+                      
+                      <span>公司资质【{qualification || '-'}】</span>
                     </Space>
                   </div>
                   <div>
-                    <Space size={0}>
+                    <Space size='large'>
                       {
                         businessLicenseFileId ?
-                          <span >营业执照【<span className={styles.uploadedText} onClick={() => { previewFile(row.businessLicenseFileId) }}>已上传（点击查看）</span>】</span> : <span>营业执照【<span className={styles.no_uploadText} onClick={() => { handleUpload(row.id, 'businessLicense') }}>未上传（点击上传）</span>】</span>
+                          <span >营业执照【<span className={styles.uploadedText} onClick={(e) => { previewFile(e, row.businessLicenseFileId) }}>已上传（点击查看）</span>】</span> : <span>营业执照【<span className={styles.no_uploadText} onClick={() => { handleUpload(row.id) }}>未上传（点击上传）</span>】</span>
                       }
                       {
                         transportPermitFileId ?
-                          <span >道路运输许可证【<span className={styles.uploadedText} onClick={() => { previewFile(row.transportPermitFileId) }}>已上传（点击查看）</span>】</span> : <span >道路运输许可证【<span className={styles.no_uploadText} onClick={() => { handleUpload(row.id, 'transportPermit') }}>未上传（点击上传）</span>】</span>
+                          <span >道路运输许可证【<span className={styles.uploadedText} onClick={(e) => { previewFile(e, row.transportPermitFileId) }}>已上传（点击查看）</span>】</span> : <span >道路运输许可证【<span className={styles.no_uploadText} onClick={() => { handleUpload(row.id) }}>未上传（点击上传）</span>】</span>
                       }
                     </Space>
                   </div>
                   <div>
-                    <Space size={0}>
-                      <span>合同有效期【{contractStartTime}~~{contractEndTime}】</span>
+                    <Space size='large'>
+                      <span>合同有效期【{contractStartTime || '-'}~~{contractEndTime || '-'}】</span>
                     </Space>
                   </div>
                 </div>

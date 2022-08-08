@@ -1,7 +1,7 @@
 /*
  * @Author: yxr
  * @Date: 2022-03-25 17:03:14
- * @LastEditTime: 2022-07-28 08:15:43
+ * @LastEditTime: 2022-08-02 18:20:11
  * @LastEditors: Please set LastEditors
  */
 import React from 'react';
@@ -32,35 +32,101 @@ export const fixMenuItem = (data: MenuDataItem[]) => {
       component: './PageIndex',
       hideInMenu: true,
     },
+    // {
+    //   path: '/logistics/dispatch',
+    //   hideInMenu: true,
+    //   name: '订单调度',
+    //   component: './logistics/orderListManage/DispatchPage',
+    // },
     {
-      path: '/logistics/dispatch',
+      path: '/logistics/order',
+      redirect: '/logistics/order/list',
+    },
+    {
+      path: '/logistics/order/list',
+      name: '订单管理',
+      component: './logistics/orderListManage/Index',
+      hideInMenu: true,
+    },
+    {
+      path: '/logistics/order/dispatch',
       hideInMenu: true,
       name: '订单调度',
       component: './logistics/orderListManage/DispatchPage',
     },
+
     {
-      path: '/logistics/coldDispatch',
+      path: '/logistics/coldOrder',
+      redirect: '/logistics/coldOrder/list',
+    },
+    {
+      path: '/logistics/coldOrder/list',
+      name: '冷链订单管理',
+      component: './logistics/coldOrderListManage/Index',
+      hideInMenu: true,
+    },
+    {
+      path: '/logistics/coldOrder/coldDispatch',
       hideInMenu: true,
       name: '冷链订单调度',
       component: './logistics/coldOrderListManage/DispatchPage',
     },
+    
     {
-      path: '/logistics/transportOrderDetail',
-      name: '运输单详情',
+      path: '/logistics/transportOrder',
+      redirect: '/logistics/transportOrder/list',
+    },
+    {
+      path: '/logistics/transportOrder/list',
+      name: '运输单管理列表',
+      component: './logistics/transportOrderManage/Index',
       hideInMenu: true,
+    },
+    {
+      path: '/logistics/transportOrder/transportOrderDetail',
+      hideInMenu: true,
+      name: '运输单详情',
       component: './logistics/transportOrderManage/transportOrderDetail',
+
     },
     {
       path: '/logistics/coldChainOrder',
-      name: '冷链运输单管理',
-      hideInMenu: true,
-      component: './logistics/coldChainTransManage/Index',
+      redirect: '/logistics/coldChainOrder/list',
     },
     {
-      path: '/logistics/coldtransport',
+      path: '/logistics/coldChainOrder/list',
+      name: '运输单管理（冷链）',
+      component: './logistics/coldChainTransManage/Index',
       hideInMenu: true,
-      name: '冷链运输单详情',
+    },
+    {
+      path: '/logistics/coldChainOrder/transportOrderDetail',
+      hideInMenu: true,
+      name: '运输单详情（冷链）',
       component: './logistics/coldChainTransManage/ColdTransportPage',
+
+    },
+    // {
+    //   path: '/logistics/transportOrderDetail',
+    //   name: '运输单详情',
+    //   hideInMenu: true,
+    //   component: './logistics/transportOrderManage/transportOrderDetail',
+    // },
+    // {
+    //   path: '/logistics/coldChainOrder',
+    //   name: '冷链运输单管理',
+    //   hideInMenu: true,
+    //   component: './logistics/coldChainTransManage/Index',
+    // },
+    // {
+    //   path: '/logistics/coldtransport',
+    //   hideInMenu: true,
+    //   name: '冷链运输单详情',
+    //   component: './logistics/coldChainTransManage/ColdTransportPage',
+    // },
+    {
+      path: '/',
+      redirect: '/index',
     },
     { component: './404', })
   return tempMenus

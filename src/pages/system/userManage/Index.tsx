@@ -268,8 +268,7 @@ export default function UserManage( ) {
         key="create"
         type="primary"
         onClick={() => {
-          setEditItem({})
-          setAddFormVisible(true)
+          handleEdit({userId: 0})
         }}
       >
         新增

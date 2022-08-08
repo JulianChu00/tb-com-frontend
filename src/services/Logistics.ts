@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-18 08:42:03
- * @LastEditTime: 2022-07-18 08:52:53
+ * @LastEditTime: 2022-08-02 13:51:49
  */
 
 
@@ -78,6 +78,12 @@ export const cancelOrder = async (data: any) => {
 export const smsSend = async (data: any) => {
     return await apiPost(`/logistics/order/smsSend`, data);
 };
+// 下载模板
+export const getModelFile = async (data: any) => {
+    return await apiGet(`/system/config/getConfigByKey`, data);
+};
+
+// ---------------非冷链运输单开始--------------------
 // 运输单列表
 export const getTransportOrderList = async (params: any) => {
     const data: any = await apiGet(`/logistics/transportOrder/list`, params);
@@ -123,25 +129,66 @@ export const confirmTransportOrder = async (params: any) => {
 export const saveTransportOrder = async (params: any) => {
     return await apiPost(`/logistics/transportOrder/updateMileageAndFee`, params);
 }
-// 运输单列表--冷链
-export const getColdTransportOrderList = async (params: any) => {
-    const data: any = await apiGet(`/logistics/getColdTransportOrderList/list`, params);
+// ---------------非冷链运输单结束--------------------
+
+// ------------------冷链部分开始--------------------
+// 获取冷链运输单详情
+export const getColdOrderDetailInfo = async (data: any) => {
+    return await apiGet(`/logistics/transportOrderCold/getDetailInfo`, data);
+};
+// 获取冷链订单列表
+export const getOrderColdList = async (params: any) => {
+    const data: any = await apiGet(`/logistics/orderCold/list`, params);
     return {
         success: true,
         data: data.rows,
         total: data.total,
     };
 };
-// 获取冷链承运商列表
-export const getColdCarrierList = async (params: any) => {
-    return await apiGet(`/logistics/carrier/getColdCarrierList`, params);
-}
-// 更新冷链的运输单状态
-export const updateColdTransportStatus = async (params: any) => {
-    return await apiPost(`/logistics/transportOrder/updateColdTransportStatus`, params);
-}
-
-// 获取订单详情
-export const getColdOrderDetailInfo = async (data: any) => {
-    return await apiGet(`/logistics/order/getColdOrderDetailInfo`, data);
+// 冷链订单详情
+export const getColdDetailInfo = async (data: any) => {
+    return await apiGet(`/logistics/orderCold/getDetailInfo`, data);
 };
+// 取消冷链订单
+export const cancelColdOrder = async (data: any) => {
+    return await apiPost(`/logistics/orderCold/cancelOrder`, data);
+};
+// 冷链订单&调度-调度安排
+export const orderColdSchedule = async (data: any) => {
+    return await apiPost(`/logistics/orderCold/orderSchedule`, data);
+};
+// 冷链订单&调度-修改订单
+export const editOrderCold = async (data: any) => {
+    return await apiPost(`/logistics/orderCold/editOrder`, data);
+};
+// 冷链订单&调度-修改异常
+export const editExceptionDataCold = async (data: any) => {
+    return await apiPost(`/logistics/orderCold/editExceptionData`, data);
+};
+// 冷链运输单列表
+export const getColdTransportOrderList = async (params: any) => {
+    const data: any = await apiGet(`/logistics/transportOrderCold/list`, params);
+    return {
+        success: true,
+        data: data.data?.rows || [],
+        groupTotal: data.data?.groupTotal || {},
+        total: data.data?.total || 0,
+    };
+};
+// 更新冷链运输单状态
+export const updateColdTransportStatus = async (params: any) => {
+    return await apiPost(`/logistics/transportOrderCold/updateStatus`, params);
+}
+// 取消冷链运输单
+export const cancelColdTransportOrder = async (params: any) => {
+    return await apiPost(`/logistics/transportOrderCold/cancelOrder`, params);
+}
+// 冷链确认信息
+export const confirmColdTransportOrder = async (params: any) => {
+    return await apiPost(`/logistics/transportOrderCold/confirmOrder`, params);
+}
+// 冷链运输单保存
+export const saveColdTransportOrder = async (params: any) => {
+    return await apiPost(`/logistics/transportOrderCold/updateMileageAndFee`, params);
+}
+// ------------------冷链部分结束--------------------

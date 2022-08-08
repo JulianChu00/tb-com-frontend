@@ -10,6 +10,7 @@ import { getFormatDate, getMomentDate } from '@/utils/utils';
 import { Divider, Descriptions, Input, DatePicker, InputNumber, Select } from 'antd';
 import styles from '../dispatchStyle.less';
 import type { Moment } from 'moment';
+import { history } from 'umi';
 const { Option } = Select;
 interface BasicMagProps {
   detailInfo: object;
@@ -24,12 +25,34 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     const obj = { ...orderInfo, [key]: value };
     updateData(obj, 'orderInfo');
   };
+  const toOrderDetail = () => {
+    history.push({
+      pathname: '/logistics/order/dispatch',
+      query: { orderNo: orderInfo.orderNo, from: 'orderList' },
+    });
+  };
   const phoneReg = /^(13[0-9]|14[01456879]|15[0-35-9]|16[2567]|17[0-8]|18[0-9]|19[0-35-9])\d{8}$/;
   return (
     <Fragment>
-      <Divider dashed>
+      <Divider>
         <div style={{ display: 'flex', alignItems: 'center' }}>
-          <div>订单编号：{orderInfo.orderNo || '23131231231231312'}</div>
+          {from == 'orderList' ? (
+            <div>订单编号：{orderInfo.orderNo}</div>
+          ) : (
+            <div>
+              订单编号：
+              <span
+                style={{
+                  color: 'rgb(44, 101, 247)',
+                  textDecoration: 'underline',
+                  cursor: 'pointer',
+                }}
+                onClick={toOrderDetail}
+              >
+                {orderInfo.orderNo}
+              </span>
+            </div>
+          )}
           <div style={{ display: from == 'orderList' ? 'block' : 'none' }}>
             <span style={{ marginLeft: 8 }}>业务类型：</span>
             <span>

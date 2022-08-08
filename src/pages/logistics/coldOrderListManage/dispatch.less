@@ -33,9 +33,14 @@
       bottom: -24px;
       z-index: 10;
     }
-
+    :global(.ant-table-thead > tr > th.deepGray) {
+      background-color: #eee;
+    }
     :global(.ant-table-tbody>tr) {
-      height: 80px;
+      height: 70px;
+    }
+    :global(.ant-table-thead > tr > th, .ant-table-tbody > tr > td, .ant-table tfoot > tr > th, .ant-table tfoot > tr > td){
+      padding: 4px;
     }
 
     :global(.ant-table-thead > tr > th) {
@@ -99,4 +104,42 @@
     color: rgb(58, 184, 76);
     font-size: 16px;
   }
+}
+.editable-cell {
+  position: relative;
+}
+
+.editable-cell-value-wrap {
+  box-sizing: border-box;
+  padding: 5px 12px;
+  cursor: pointer;
+}
+
+.error {
+  box-sizing: border-box;
+  min-height: 30px;
+  padding: 4px 11px;
+  border: 1px solid #ff4d4f;
+  border-radius: 2px;
+}
+
+.editable-row:hover .editable-cell-value-wrap {
+  box-sizing: border-box;
+  min-height: 30px;
+  padding: 4px 11px;
+  border: 1px solid #d9d9d9;
+  border-radius: 2px;
+}
+
+[data-theme='dark'] .editable-row:hover .editable-cell-value-wrap {
+  border: 1px solid #434343;
+}
+:global(.ant-notification){
+  left: calc(50% - 200px);
+  top: 50% !important;
+  width: 380px;
+  height: 80px;
+  margin-left: 190px;
+  margin-top: -40px;
+  z-index: 100;
 }

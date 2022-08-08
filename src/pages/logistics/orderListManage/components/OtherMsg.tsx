@@ -18,11 +18,11 @@ export default function OtherMsg(props: any) {
   };
   return (
     <>
-      <Divider dashed>其他记录</Divider>
+      <Divider>其他记录</Divider>
       <div className={styles.otherMsgWarp}>
         <Input
           placeholder="驾驶员或调度员上传的运输记录信息，主要是一些异常或者需要报备的事情"
-          disabled={transportOrderInfo.status == '5'}
+          disabled={transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'}
           value={transportOrderInfo.transportInfo}
           onChange={(e) => {
             inputOnChange(e.target.value, 'transportInfo');

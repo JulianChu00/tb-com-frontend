@@ -1,9 +1,9 @@
-﻿/*
+/*
  * @fileTile: 
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:52
- * @LastEditTime: 2022-07-26 13:27:45
+ * @LastEditTime: 2022-08-02 18:22:43
  */
 export default [
   {
@@ -58,48 +58,95 @@ export default [
       {
         path: '/logistics/order',
         name: '订单管理',
-        component: './logistics/orderListManage/Index',
+        routes: [
+          {
+            path: '/logistics/order',
+            redirect: '/logistics/order/list',
+          },
+          {
+            path: '/logistics/order/list',
+            name: '订单管理',
+            component: './logistics/orderListManage/Index',
+            hideInMenu: true,
+          },
+          {
+            path: '/logistics/order/dispatch',
+            hideInMenu: true,
+            name: '订单调度',
+            component: './logistics/orderListManage/DispatchPage',
+          },
+        ]
       },
       {
         path: '/logistics/coldOrder',
         name: '冷链订单管理',
-        component: './logistics/coldOrderListManage/Index',
+        routes: [
+          {
+            path: '/logistics/coldOrder',
+            redirect: '/logistics/coldOrder/list',
+          },
+          {
+            path: 'list',
+            name: '冷链订单管理',
+            component: './logistics/coldOrderListManage/Index',
+            hideInMenu: true,
+          },
+          {
+            path: 'coldDispatch',
+            hideInMenu: true,
+            name: '冷链订单调度',
+            component: './logistics/coldOrderListManage/DispatchPage',
+          },
+        ]
       },
-      {
-        path: '/logistics/coldDispatch',
-        hideInMenu: true,
-        name:'冷链订单调度',
-        component: './logistics/coldOrderListManage/DispatchPage',
-      },
-      {
-        path: '/logistics/dispatch',
-        hideInMenu: true,
-        name:'订单调度',
-        component: './logistics/orderListManage/DispatchPage',
-      },
+
       {
         path: '/logistics/transportOrder',
         name: '运输单管理',
-        hideInMenu: false,
-        component: './logistics/transportOrderManage/Index',
+        routes: [
+          {
+            path: '/logistics/transportOrder',
+            redirect: '/logistics/transportOrder/list',
+          },
+          {
+            path: '/logistics/transportOrder/list',
+            name: '运输单管理列表',
+            component: './logistics/transportOrderManage/Index',
+            hideInMenu: true,
+          },
+          {
+            path: '/logistics/transportOrder/transportOrderDetail',
+            hideInMenu: true,
+            name: '运输单详情',
+            component: './logistics/transportOrderManage/transportOrderDetail',
+
+          },
+        ]
       },
-      {
-        path: '/logistics/transportOrderDetail',
-        name: '运输单详情',
-        hideInMenu: true,
-        component: './logistics/transportOrderManage/transportOrderDetail',
-      },
+
       {
         path: '/logistics/coldChainOrder',
         name: '冷链运输单管理',
         hideInMenu: true,
-        component: './logistics/coldChainTransManage/Index',
-      },
-      {
-        path: '/logistics/coldtransport',
-        hideInMenu: true,
-        name: '冷链运输单详情',
-        component: './logistics/coldChainTransManage/ColdTransportPage',
+        routes: [
+          {
+            path: '/logistics/coldChainOrder',
+            redirect: '/logistics/coldChainOrder/list',
+          },
+          {
+            path: '/logistics/coldChainOrder/list',
+            name: '运输单管理列表',
+            component: './logistics/coldChainTransManage/Index',
+            hideInMenu: true,
+          },
+          {
+            path: '/logistics/coldChainOrder/transportOrderDetail',
+            hideInMenu: true,
+            name: '运输单详情',
+            component: './logistics/coldChainTransManage/ColdTransportPage',
+
+          },
+        ]
       },
     ],
   },
@@ -151,7 +198,7 @@ export default [
 
   {
     path: '/',
-    redirect: '/basic/carrier',
+    redirect: '/index',
   },
   {
     component: './404',

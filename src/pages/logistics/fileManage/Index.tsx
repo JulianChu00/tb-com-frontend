@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2022-07-28 09:20:41
+ * @LastEditTime: 2022-08-02 15:54:28
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -64,6 +64,7 @@ export default function FileManage(props: any) {
       ellipsis: true,
       dataIndex: 'fileName',
       width: 200,
+      align: 'center'
     },
     {
       title: '文件类型',
@@ -73,6 +74,7 @@ export default function FileManage(props: any) {
       valueType: 'select',
       valueEnum: fileTypeList,
       initialValue: '0',
+      align: 'center',
 
       renderText: (text: string, record: any) => {
         return <span>{record.fileTypeTxt}</span>;
@@ -83,6 +85,7 @@ export default function FileManage(props: any) {
       width: 200,
       search: false,
       ellipsis: true,
+      align: 'center',
       dataIndex: 'filePath',
     },
     {
@@ -90,6 +93,7 @@ export default function FileManage(props: any) {
       width: 200,
       ellipsis: true,
       dataIndex: 'fileCreateTime',
+      align: 'center',
       valueType: 'dateRange',
       render: (text: any, record: any) => {
         return <span>{getFormatDate(record.fileCreateTime)}</span>;
@@ -100,6 +104,7 @@ export default function FileManage(props: any) {
       ellipsis: true,
       width: 150,
       dataIndex: 'fileCreateName',
+      align: 'center',
       search: false,
     },
     {
@@ -110,6 +115,7 @@ export default function FileManage(props: any) {
       valueType: 'select',
       valueEnum: userList,
       initialValue: '0',
+      align: 'center',
       hideInTable: true,
     },
     {
@@ -117,6 +123,7 @@ export default function FileManage(props: any) {
       search: false,
       ellipsis: true,
       width: 100,
+      align: 'center',
       dataIndex: 'employeeNo',
     },
     {
@@ -124,6 +131,7 @@ export default function FileManage(props: any) {
       search: false,
       ellipsis: true,
       width: 100,
+      align: 'center',
       dataIndex: 'employeeOrg',
     },
     {
@@ -133,6 +141,7 @@ export default function FileManage(props: any) {
       dataIndex: 'fileStatus',
       valueType: 'radio',
       valueEnum: orderStatusList,
+      align: 'center',
       initialValue: '0',
       renderText: (text: number, record: any) => {
         const colorData = {
@@ -146,22 +155,23 @@ export default function FileManage(props: any) {
       title: '查看异常',
       search: false,
       ellipsis: true,
+      align: 'center',
       width: 100,
       dataIndex: 'orderTotalNumber',
       renderText: (text: string, record: any) => {
         const { fileStatus } = record;
         if (fileStatus !== 1) {
-        return (
-          <span
-            style={{ textDecorationLine: 'underline', cursor: 'pointer' }}
-            onClick={() => {
-              handleCheckFile(record);
-            }}
-          >
-            查看异常数据
-          </span>
-        );
-          }
+          return (
+            <span
+              style={{ textDecorationLine: 'underline', cursor: 'pointer' }}
+              onClick={() => {
+                handleCheckFile(record);
+              }}
+            >
+              查看异常数据
+            </span>
+          );
+        }
       },
     },
 
@@ -171,6 +181,7 @@ export default function FileManage(props: any) {
       dataIndex: 'actionMan',
       key: 'action',
       fixed: 'right',
+      align: 'center',
       search: false,
       render: (text: string, record: any) => {
         const { fileStatus, filePath } = record;
@@ -179,7 +190,7 @@ export default function FileManage(props: any) {
             <Button
               type="link"
               onClick={() => {
-                handleExportSourceFile(record);
+                handleExportSourceFile(record.filePath, record.fileName);
               }}
             >
               源文件
@@ -201,7 +212,8 @@ export default function FileManage(props: any) {
                     message.warning('暂无下载数据');
                     return;
                   }
-                  downloadUrl(record.fileAbnormalPath, '');
+                  handleExportSourceFile(record.fileAbnormalPath, `${record.fileName}_error`);
+
 
                   // handleExport(record);
                 }}
@@ -215,37 +227,50 @@ export default function FileManage(props: any) {
     },
   ];
 
-    // 导出/下载
-    const handleExportSourceFile = (record: any) => {
-      setExportLoading(true);
-      const {fileName ,filePath} = record;
-      const params = {
-        fileName: fileName,
-
-        url: encodeURI(filePath),
-      };
-      exportData(
-        '/logistics/download/excel',
-        params,
-        setExportLoading,
-        `${fileName}.xls`,
-      );
+  // 源文件/下载
+  const handleExportSourceFile = (filePath: string, fileName: string) => {
+    setExportLoading(true);
+    const params = {
+      fileName: fileName,
+      url: encodeURI(filePath),
     };
-  // 导出/下载
+    exportData(
+      '/logistics/download/excel',
+      params,
+      setExportLoading,
+      `${fileName}.xls`,
+    );
+  };
+  // 导出
   const handleExport = (record: any) => {
     setExportLoading(true);
-    const { id, fileStatus, fileName } = record;
+    const { id, fileStatus, fileName, fileType } = record;
     const params = {
       fileUploadId: id,
       dataStatus: fileStatus,
       fileName: fileName,
     };
-    exportData(
-      '/logistics/fileUpload/exportFileByParams',
-      params,
-      setExportLoading,
-      `${fileName}.xls`,
-    );
+    if (fileType === 1) {
+      exportData(
+        '/logistics/fileUpload/exportFileByParams',
+        params,
+        setExportLoading,
+        `${fileName}.xls`,
+      );
+    } else {
+      // fileType 2:冷链订单
+
+      exportData(
+        '/logistics/coldChain/download',
+        {
+          fileId: id,
+          fileName: fileName,
+        },
+        setExportLoading,
+        `${fileName}.xls`,
+      );
+    }
+
   };
   // 查看单个文件
   const handleCheckFile = (record: any) => {
@@ -270,12 +295,12 @@ export default function FileManage(props: any) {
         actionRef={ref}
         options={false}
         tableAlertRender={false}
-        rowKey="Id"
+        rowKey="id"
         postData={(item) => {
           setLoading(false);
           return item;
         }}
-        scroll={{ y: document.documentElement.clientHeight - 380 }}
+        scroll={{ x: 1200 }}
         search={{
           defaultCollapsed: false, //默认是否关闭 false:默认展开
         }}

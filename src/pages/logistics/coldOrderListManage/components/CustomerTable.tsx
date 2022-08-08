@@ -1,29 +1,52 @@
-/*
- * @fileTile: 客户-货物表格
- * @Description: 
- * @Autor: zsf
- * @Date: 2022-07-23 13:56:48
- * @LastEditTime: 2022-07-28 16:59:02
- */
-
 import React, { useEffect, useState } from 'react';
-import { Table, Space, Popover, Button, Divider,Modal, Form, InputNumber, DatePicker, Input, Popconfirm } from 'antd'
-import { getMomentDate, getFormatDate, randomString } from '@/utils/utils'
-import { PlusOutlined, MinusOutlined } from '@ant-design/icons';
+import { Table, Space, Popover, Button, Divider, Modal, Form, InputNumber, DatePicker, Input, Popconfirm } from 'antd'
+import { getMomentDate, objectValueAllEmpty } from '@/utils/utils'
+import { MinusSquareOutlined } from '@ant-design/icons';
 import styles from '../dispatch.less'
+import _ from 'lodash'
 import { upDataList, downDataList, topDataList, bottomDataList } from './moveUtil'
+import moment from 'moment';
+//是否为正整数
+function isPositiveInteger(s) {
+    if (s == 0) return false;
+    var re = /^[0-9]+$/;
+    return re.test(s)
+}
+
+
+
+const originData = [];
+
+for (let i = 0; i < 100; i++) {
+    originData.push({
+        key: i.toString(),
+        name: `Edrward ${i}`,
+        age: 32,
+        address: `London Park no. ${i}`,
+    });
+}
 interface Item {
     salesman: string,
     salesmanTelephone: string,
-    salesmanOrderTime: string,
+    orderTime: string,
     customeName: string,
     customerTelephone: string,
     deliveryTime: string,
     customerAddr: string,
     index: number
-    goods: [];
+    orderGoodsList: [];
 }
 
+// 校验联系方式
+// const checkContact = (rule: any, value: string, callback: any) => {
+//     let regExp1 = /^1(3|4|5|6|7|8|9)\d{9}$/;
+//     let regExp2 = /^\d{3}-\d{7,8}|\d{4}-\d{7,8}$/
+//     if (!value || regExp1.test(value) || regExp2.test(value)) {
+//         callback()
+//     } else {
+//         callback("手机号或座机")
+//     }
+// }
 
 interface EditableCellProps extends React.HTMLAttributes<HTMLElement> {
     editing: boolean;
@@ -33,17 +56,9 @@ interface EditableCellProps extends React.HTMLAttributes<HTMLElement> {
     record: Item;
     index: number;
     children: React.ReactNode;
+    handleChange: (record: any, name: string, value: string) => void;
 }
-// 校验联系方式
-const checkContact = (rule: any, value: string, callback: any) => {
-    let regExp1 = /^1(3|4|5|6|7|8|9)\d{9}$/;
-    let regExp2 = /^\d{3}-\d{7,8}|\d{4}-\d{7,8}$/
-    if (!value || regExp1.test(value) || regExp2.test(value)) {
-        callback()
-    } else {
-        callback("请输入正确格式手机号或座机！")
-    }
-}
+
 const EditableCell: React.FC<EditableCellProps> = ({
     editing,
     dataIndex,
@@ -52,30 +67,61 @@ const EditableCell: React.FC<EditableCellProps> = ({
     record,
     index,
     children,
+    handleChange,
     ...restProps
 }) => {
-    const inputNode = inputType === 'date' ? <DatePicker /> : <Input />;
+    const inputNode = inputType === 'date' ? <DatePicker
+        format='YYYY-MM-DD HH:mm'
+        showTime
+        allowClear={false}
+        onChange={(date, dateString) => { handleChange(record, dataIndex, dateString) }}
+    /> :
+        <Input
+            onChange={(e) => { handleChange(record, dataIndex, e.target.value) }}
+        // onChange={(e) => { debounceFun(record, dataIndex, e.target.value) }} 
+        />;
+    const telReg = /^1(3|4|5|6|7|8|9)\d{9}$/;
     return (
         <td {...restProps}>
             {editing ? (
-                dataIndex === 'index' ? children :
+                dataIndex === 'salesmanContact' || dataIndex === 'customerTelephone' ?
                     <Form.Item
                         name={dataIndex}
-                        style={{ margin: 0 }}
-                        rules={[
-                            {
-                                required: true,
-                                message: `请输入 ${title}!`,
-                            },
-                            (
-                                dataIndex === 'salesmanTelephone' || dataIndex === 'customerTelephone' ? {
-                                    validator: checkContact,
-                                    message: '请输入正确手机号或者座机'
+                        validateStatus={!record[dataIndex] || !telReg.test(record[dataIndex]) ? "error" : ''}
+                        help={!record[dataIndex] || !telReg.test(record[dataIndex]) ? "必填且格式正确" : ''}
+                        style={{
+                            margin: 0,
+                        }}
+                    // rules={[
+                    //     {
+                    //         required: true,
+                    //         message: `必填!`,
+                    //     },
+                    //     {
+                    //         validator: checkContact,
+                    //         message: '手机号或者座机'
 
-                                } : {}
-                            )
+                    //     }
 
-                        ]}
+                    // ]}
+
+                    >
+                        {inputNode}
+                    </Form.Item> :
+                    <Form.Item
+                        name={dataIndex}
+                        style={{
+                            margin: 0,
+                        }}
+                        validateStatus={!record[dataIndex] ? "error" : ''}
+                        help={!record[dataIndex] ? "必填" : ''}
+                    // rules={[
+                    //     {
+                    //         required: true,
+                    //         message: `必填!`,
+                    //     },
+                    // ]}
+
                     >
                         {inputNode}
                     </Form.Item>
@@ -86,58 +132,139 @@ const EditableCell: React.FC<EditableCellProps> = ({
     );
 };
 
-export default function Index(props: any) {
-    const { orderDetailList, updateOrderDetail, editingKey, setEditingKey } = props;
+const App = (props: any) => {
+    const { salesOrderList, updateOrderDetail, editingKeyArr, setEditingKeyArr, editable } = props;
     const [expandedRowKeys, setExpandedRowKeys] = useState([])//展开行
+    const map = new Map();
     const [form] = Form.useForm();
-
-    const isEditing = (record: Item) => (record.index) === editingKey;
-    useEffect(() => {
-        let new_orderDetailList = orderDetailList.map((it: any, index: number) => {
-            return {
-                ...it,
-                index
+    const handleChange = (record: any, name: string, value: string) => {
+        const new_data = salesOrderList.map((it) => {
+            if (it.id === record.id) {
+                return {
+                    ...it,
+                    [name]: value
+                }
+            } else {
+                return {
+                    ...it
+                }
             }
         })
-        let expandedRowKeys = new_orderDetailList.map((it: Item) => it.index)
-        let new_data = new_orderDetailList.sort((a, b) => { return a.index - b.index })
-        setExpandedRowKeys(expandedRowKeys)
-        updateOrderDetail(new_data, 'orderDetailList')
+        updateOrderDetail(new_data, 'salesOrderList')
+    }
+    const isEditing = (record: Item) => editingKeyArr.includes(record.index);
+    useEffect(() => {
+        let new_salesOrderList = salesOrderList.map((it: any, index: number) => {
+            const orderGoodsList = it.orderGoodsList
+            return {
+                ...it,
+                index,
+                orderGoodsList: orderGoodsList.map((child: any) => {
+                    const { goodsType, productLevel, goodsNumber, goodsAvgWeight } = child;
+                    if (!goodsType || !productLevel || !goodsNumber || !goodsAvgWeight || !isPositiveInteger(goodsNumber)) {
+                        return {
+                            ...child,
+                            isEdit: true,
+                        }
+                    } else {
+                        return {
+                            ...child,
 
+                        }
+                    }
+                })
+            }
+        })
+        let expandedRowKeys = new_salesOrderList.map((it: Item) => it.id)
+        let new_data = new_salesOrderList.sort((a, b) => { return a.index - b.index })
+        setExpandedRowKeys(expandedRowKeys)
+        updateOrderDetail(new_data, 'salesOrderList')
 
 
     }, [])
 
+
+    salesOrderList.forEach((itemNode) => {
+        // const [form] = Form.useForm();
+
+        map.set(`form_${itemNode.id}`, form);
+    });
+
+    const edit = (record) => {
+        map.get(`form_${record.id}`).setFieldsValue({
+            name: '',
+            age: '',
+            address: '',
+            ...record,
+            orderTime: getMomentDate(record.orderTime),
+            deliveryTime: getMomentDate(record.deliveryTime),
+
+        });
+        setEditingKeyArr(Array.from(new Set([...editingKeyArr, record.index])));
+    };
+
+
+
+
+
+
+
+
+
+    const save = async (key: React.Key) => {
+        const row = (map.get(`form_${key}`).getFieldsValue());
+        if (!objectValueAllEmpty(row)) return;
+        try {
+            const newData = [...salesOrderList];
+            const index = newData.findIndex(item => key === item.id);
+            if (index > -1) {
+                const item = newData[index];
+                newData.splice(index, 1, {
+                    ...item,
+                    ...row,
+                    orderTime: moment(row.orderTime).format('YYYY-MM-DD HH:mm'),
+                    deliveryTime: moment(row.deliveryTime).format('YYYY-MM-DD HH:mm')
+                });
+                updateOrderDetail(newData, 'salesOrderList')
+                setEditingKeyArr(editingKeyArr.filter((val: any) => val !== index));
+            } else {
+                newData.push(row);
+                updateOrderDetail(newData, 'salesOrderList')
+                setEditingKeyArr(editingKeyArr.filter((val: any) => val !== index));
+            }
+        } catch (errInfo) {
+            console.log('Validate Failed:', errInfo);
+        }
+    };
     // 备注
-    const showRemark=(record:any)=>{
+    const showRemark = (record: any) => {
         Modal.info({
             title: '备注',
             content: (
-              <div>
-                <p>some messages...some messages...</p>
-                <p>some messages...some messages...</p>
-              </div>
+                <div>
+                    {record.remark}
+                </div>
             ),
-            onOk() {},
-          });
+            onOk() { },
+        });
     }
 
     // 追加货物
     const appendGood = (record: any) => {
         let goodObj = {
-            goodsId: randomString(32),
-            typeOfGoods: '',
+            id: moment().valueOf(),
+            goodsType: '',
             productLevel: '',
             goodsNumber: '',
-            goodsWeight: '',
+            goodsAvgWeight: '',
             isEdit: true,
 
         }
-        let newData = orderDetailList.map((item: any) => {
-            if (record.index === item.index) {
+        let newData = salesOrderList.map((item: any) => {
+            if (record.id === item.id) {
                 return {
                     ...item,
-                    goods: [...item.goods, goodObj]
+                    orderGoodsList: [...item.orderGoodsList, goodObj]
                 }
             } else {
                 return {
@@ -146,116 +273,158 @@ export default function Index(props: any) {
             }
         })
         let new_data = newData.sort((a, b) => { return a.index - b.index })
-        updateOrderDetail(new_data, 'orderDetailList')
+        updateOrderDetail(new_data, 'salesOrderList')
 
     }
     // 删除客户
     const deleteCustomer = (record: any) => {
-        let filterData = orderDetailList.filter((it: any) => it.index !== record.index)
+        let filterData = salesOrderList.filter((it: any) => it.id !== record.id)
         let new_data = filterData.map((item, index) => {
             return {
                 ...item,
                 index
             }
         })
-        updateOrderDetail(new_data, 'orderDetailList')
+        updateOrderDetail(new_data, 'salesOrderList')
 
     }
+
+
     const parentColumns: any = [
         {
             title: '序号',
             dataIndex: 'index',
             key: 'index',
-            editable: true,
-            width: 100,
+            editable: false,
+            width: 80,
+            className: 'deepGray',
+            align: 'center',
             render: (text: number) => {
                 return <span>{text + 1}</span>
             }
+        },
+        {
+            title: '销售单号',
+            dataIndex: 'salesOrderNo',
+            key: 'salesOrderNo',
+            editable: false,
+            className: 'deepGray',
+            width: 200,
+            align: 'center',
+
         },
         {
             title: '业务员',
             dataIndex: 'salesman',
             key: 'salesman',
             editable: true,
+            className: 'deepGray',
             width: 100,
+            align: 'center',
+
         },
         {
             title: '业务员联系方式',
-            dataIndex: 'salesmanTelephone',
-            key: 'salesmanTelephone',
+            dataIndex: 'salesmanContact',
+            key: 'salesmanContact',
             editable: true,
+            className: 'deepGray',
             width: 150,
+            align: 'center',
+
         },
         {
             title: '业务员下单时间',
-            dataIndex: 'salesmanOrderTime',
-            key: 'salesmanOrderTime',
+            dataIndex: 'orderTime',
+            key: 'orderTime',
             editable: true,
+            className: 'deepGray',
             width: 200,
+            align: 'center',
+
         },
         {
             title: '客户姓名',
-            dataIndex: 'customeName',
-            key: 'customeName',
+            dataIndex: 'customerName',
+            key: 'customerName',
             editable: true,
-            width: 150,
+            className: 'deepGray',
+            width: 100,
+            align: 'center',
+
         },
         {
             title: '客户联系方式',
             dataIndex: 'customerTelephone',
             key: 'customerTelephone',
             editable: true,
+            className: 'deepGray',
             width: 150,
+            align: 'center',
+
         },
         {
             title: '客户要求到货时间',
             dataIndex: 'deliveryTime',
             key: 'deliveryTime',
             editable: true,
+            className: 'deepGray',
             width: 200,
+            align: 'center',
+
         },
         {
             title: '卸货地点',
             dataIndex: 'customerAddr',
             key: 'customerAddr',
             editable: true,
-            width: 200,
+            className: 'deepGray',
+            width: 150,
+            align: 'center',
+
         },
         {
             title: '操作',
             dataIndex: 'action',
             key: 'action',
+            align: 'center',
+            className: 'deepGray',
+            width: 250,
             render: (text: string, record: any) => {
-                const editable = isEditing(record);
+                const isEditable = isEditing(record);
                 return <Space
                 >
-                    {
-                        editable ? (
+                    {editable ?
+                        <>
+                            {
+                                isEditable ? (
+                                    <span style={{ color: '#1890ff', cursor: 'pointer' }} onClick={() => {
+                                        save(record.id)
+                                    }}>保存</span>
+                                ) :
+                                    <span style={{ color: '#1890ff', cursor: 'pointer' }} onClick={() => {
+                                        edit(record)
+                                    }}>编辑</span>
+                            }
+                            <Popover
+                                content={<ActionContent record={record} salesOrderList={salesOrderList} setDataSource={updateOrderDetail} />}
+                                title="操作"
+
+                                trigger="hover">
+                                <span style={{ color: '#1890ff', cursor: 'pointer' }}>移动</span>
+                            </Popover>
+
                             <span style={{ color: '#1890ff', cursor: 'pointer' }} onClick={() => {
-                                save(record.index)
-                            }}>保存</span>
-                        ) :
-                            <span style={{ color: '#1890ff', cursor: 'pointer' }} onClick={() => {
-                                edit(record)
-                            }}>编辑</span>
+                                appendGood(record)
+                            }}>追加货物</span>
+                        </> : ''
                     }
-                    <Popover
-                        content={<ActionContent record={record} orderDetailList={orderDetailList} setDataSource={updateOrderDetail} />}
-                        title="操作"
-
-                        trigger="hover">
-                        <span style={{ color: '#1890ff', cursor: 'pointer' }}>移动</span>
-                    </Popover>
-
-                    <span style={{ color: '#1890ff', cursor: 'pointer' }} onClick={() => {
-                        appendGood(record)
-                    }}>追加货物</span>
 
                     <span style={{ color: '#1890ff', cursor: 'pointer' }} onClick={() => {
                         showRemark(record)
                     }}>备注</span>
 
-                    <Popconfirm
+                    {editable ? <Popconfirm
                         title="确定删除该客户吗？"
                         onConfirm={() => { deleteCustomer(record) }}
                         okText="确定"
@@ -263,59 +432,55 @@ export default function Index(props: any) {
                     >
                         <span style={{ color: 'red', cursor: 'pointer' }}>删除</span>
 
-                    </Popconfirm>
+                    </Popconfirm> : ''}
                 </Space>
             }
         },
     ]
-    const mergedColumns = parentColumns.map(col => {
+
+    const mergedColumns = parentColumns.map((col) => {
         if (!col.editable) {
             return col;
         }
+
         return {
             ...col,
-            onCell: (record: any) => {
-                return {
-                    record,
-                    inputType: col.dataIndex.indexOf('Time') > -1 ? 'date' : 'text',
-                    dataIndex: col.dataIndex,
-                    title: col.title,
-                    editing: isEditing(record),
-                }
-            }
+            onCell: (record: Item) => ({
+                record,
+                inputType: col.dataIndex.indexOf('Time') > -1 ? 'date' : 'text',
+                dataIndex: col.dataIndex,
+                title: col.title,
+                editing: isEditing(record),
+                handleChange: handleChange
+            }),
         };
     });
-    // 更新列表整体数据
-    const upDateDataSource = (record: any, value: any, name: string) => {
-        let new_data = orderDetailList.map((item: any) => {
-            if (item.index === record.index) {
-                return {
-                    ...item,
-                    [name]: value
-                }
-            } else {
-                return {
-                    ...item,
-                }
-            }
-        })
-        updateOrderDetail(new_data, 'orderDetailList')
-    }
     const expandedRowRender = (parent: any) => {
-        const goods = parent.goods
+        const orderGoodsList = parent.orderGoodsList
         const childColumns: any = [
             {
+                title: '',
+                dataIndex: 'a',
+                key: 'a',
+                width: 80,
+                align: 'center',
+
+            },
+
+            {
                 title: '货物类型',
-                dataIndex: 'typeOfGoods',
-                key: 'typeOfGoods',
-                width: 100,
+                dataIndex: 'goodsType',
+                key: 'goodsType',
+                width: 200,
+                align: 'center',
+
                 render: (text: string, record: any) => {
                     if (record.isEdit) {
                         return <>
                             <Input value={text} onChange={(e) => {
-                                editChild(record, e.target.value, 'typeOfGoods')
+                                editChild(record, e.target.value, 'goodsType')
                             }} />
-                            {!text && <div className={styles.requireMsg}>请输入货物类型</div>}
+                            {!text && <div className={styles.requireMsg}>必填！</div>}
                         </>
                     }
                     return <span>{text}</span>
@@ -327,13 +492,15 @@ export default function Index(props: any) {
                 dataIndex: 'productLevel',
                 key: 'productLevel',
                 width: 100,
+                align: 'center',
+
                 render: (text: string, record: any) => {
                     if (record.isEdit) {
                         return <>
                             <Input value={text} onChange={(e) => {
                                 editChild(record, e.target.value, 'productLevel')
                             }} />
-                            {!text && <div className={styles.requireMsg}>请输入产品级别</div>}
+                            {!text && <div className={styles.requireMsg}>必填！</div>}
                         </>
                     }
                     return <span>{text}</span>
@@ -344,19 +511,24 @@ export default function Index(props: any) {
                 title: '数量',
                 dataIndex: 'goodsNumber',
                 key: 'goodsNumber',
-                width: 100,
+                width: 150,
+                align: 'center',
+
                 render: (text: string, record: any) => {
+
                     if (record.isEdit) {
                         return <>
                             <InputNumber
-                                value={text}
+                                value={Number(text)}
                                 min={0}
-                                precision={2}
                                 style={{ width: '100%' }}
+                                // precision={0}
                                 onChange={(e) => {
-                                    editChild(record, e, 'goodsNumber')
+                                    editChild(record, Math.floor(e), 'goodsNumber')
                                 }} />
-                            {text === 0 || text ? '' : <div className={styles.requireMsg}>请输入数量</div>}
+                            {
+                                isPositiveInteger(Number(text)) ? '' : <div className={styles.requireMsg}>正整数</div>
+                            }
 
                         </>
                     }
@@ -366,22 +538,23 @@ export default function Index(props: any) {
             },
             {
                 title: '重量(KG)',
-                dataIndex: 'goodsWeight',
-                key: 'goodsWeight',
-                width: 100,
+                dataIndex: 'goodsAvgWeight',
+                key: 'goodsAvgWeight',
+                width: 200,
+                align: 'center',
+
                 render: (text: string, record: any) => {
                     if (record.isEdit) {
                         return <>
                             <InputNumber
                                 value={Number(text)}
                                 min={0}
-                                precision={2}
                                 style={{ width: '100%' }}
-
+                                precision={2}
                                 onChange={(e) => {
-                                    editChild(record, e, 'goodsWeight')
+                                    editChild(record, e ? Number(e.toFixed(2)) : 0, 'goodsAvgWeight')
                                 }} />
-                            {text === 0 || text ? '' : <div className={styles.requireMsg}>请输入重量</div>}
+                            {Number(text) > 0 ? '' : <div className={styles.requireMsg}>必填且大于零</div>}
 
                         </>
                     }
@@ -393,170 +566,224 @@ export default function Index(props: any) {
                 dataIndex: 'action',
                 key: 'action',
                 width: 100,
+                align: 'center',
+
                 render: (text: string, record: any) => {
-                    return <MinusOutlined style={{ cursor: 'pointer' }} onClick={() => { deleteChild(record) }} />
+                    if (!editable) return '-'
+                    return <Popconfirm
+                        title={orderGoodsList.length === 1 ? "只有一个货物啦，确定删除吗？" : '确定删除该货物吗？'}
+                        onConfirm={() => { deleteChild(record) }}
+                        okText="确定"
+                        cancelText="取消"
+                    >
+                        <MinusSquareOutlined
+                            style={{ cursor: 'pointer', color: 'red' }}
+                        />
+                    </Popconfirm>
                 }
             },
+            {
+                title: '',
+                dataIndex: 'c',
+                key: 'c',
+                width: 150,
+                align: 'center',
+
+            },
+            {
+                title: '',
+                dataIndex: 'd',
+                key: 'd',
+                width: 200,
+                align: 'center',
+
+            }, {
+                title: '',
+                dataIndex: 'e',
+                key: 'e',
+                width: 150,
+                align: 'center',
+
+            },
+            {
+                title: '',
+                dataIndex: 'f',
+                key: 'f',
+                width: 250,
+                align: 'center',
+
+            },
         ]
+
+        const deleteChild = (child: any) => {
+            let new_ordergoodslist = orderGoodsList.filter((it) => it.id !== child.id)
+            upDateDataSource(parent, new_ordergoodslist, 'orderGoodsList')
+        }
+
+        // 鼠标移入/移出
+        const mouseEvent = (row: any, type: string) => {
+            const new_ordergoodslist = orderGoodsList.map((item: any) => {
+                const editFlag = !!(
+                    !item.goodsType ||
+                    !item.productLevel ||
+                    !item.goodsNumber ||
+                    !item.goodsAvgWeight ||
+                    !isPositiveInteger(item.goodsNumber)
+                );
+                return {
+                    ...item,
+                    isEdit: type == 'mouseLeave' ? editFlag : !!(item.id === row.id || editFlag),
+                };
+            });
+            upDateDataSource(parent, new_ordergoodslist, 'orderGoodsList');
+        };
         // 编辑货物信息
         const editChild = (child: any, val: string | boolean | number, name: string) => {
-            if (name === 'isEdit' && !val) {
-                const { typeOfGoods, productLevel, goodsNumber, goodsWeight } = child;
-                if (!typeOfGoods || !productLevel || !goodsNumber || !goodsWeight) {
-                    let new_goods = goods.map((item: any) => {
-                        if (item.goodsId === child.goodsId) {
-                            return {
-                                ...item,
-                                [name]: true
-                            }
-                        } else {
-                            return {
-                                ...item,
-                            }
-                        }
-                    })
-                    upDateDataSource(parent, new_goods, 'goods')
+            let new_ordergoodslist = orderGoodsList.map((item: any) => {
+                if (item.id === child.id) {
+                    return {
+                        ...item,
+                        [name]: val,
+                        isEdit: true,
+                    };
+                } else if (
+                    !item.goodsType ||
+                    !item.productLevel ||
+                    !item.goodsNumber ||
+                    !item.goodsAvgWeight ||
+                    !isPositiveInteger(item.goodsNumber)
 
+                ) {
+                    return {
+                        ...item,
+                        isEdit: true,
+                    };
                 } else {
-                    let new_goods = goods.map((item: any) => {
-                        if (item.goodsId === child.goodsId) {
-                            return {
-                                ...item,
-                                [name]: false
-                            }
-                        } else {
-                            return {
-                                ...item,
-                            }
-                        }
-                    })
-                    upDateDataSource(parent, new_goods, 'goods')
+                    return {
+                        ...item,
+                        isEdit: false,
+                    };
                 }
-            } else {
-                let new_goods = goods.map((item: any) => {
-                    if (item.goodsId === child.goodsId) {
-                        return {
-                            ...item,
-                            [name]: val
-                        }
-                    } else {
-                        return {
-                            ...item,
-                        }
+            });
+            upDateDataSource(parent, new_ordergoodslist, 'orderGoodsList');
+        };
+
+        // 更新列表整体数据
+        const upDateDataSource = (record: any, value: any, name: string) => {
+            let new_data = salesOrderList.map((item: any) => {
+                if (item.id === record.id) {
+                    return {
+                        ...item,
+                        [name]: value
                     }
-                })
-                upDateDataSource(parent, new_goods, 'goods')
-            }
-
+                } else {
+                    return {
+                        ...item,
+                    }
+                }
+            })
+            updateOrderDetail(new_data, 'salesOrderList')
         }
-        const deleteChild = (child: any) => {
-            let new_goods = goods.filter((it) => it.goodsId !== child.goodsId)
-            upDateDataSource(parent, new_goods, 'goods')
 
-        }
         return <Table
-            style={{ width: '90%', margin: '8px 0 0 10%' }}
             columns={childColumns}
-            dataSource={goods}
+            dataSource={orderGoodsList}
+            rowKey='id'
+            bordered
+
+            tableLayout='fixed'
             onRow={record => {
                 return {
-                    onMouseEnter: event => {
-                        editChild(record, true, 'isEdit')
+                    onMouseEnter: (event) => {
+                        if (!editable) return;
+                        mouseEvent(record, 'mouseEnter');
                     }, // 鼠标移入行
-                    onMouseLeave: event => {
-                        editChild(record, false, 'isEdit')
-
+                    onMouseLeave: (event) => {
+                        if (!editable) return;
+                        mouseEvent(record, 'mouseLeave');
                     },
                 };
             }}
             pagination={false} />
     }
-    const edit = (record: Partial<Item> & { key: React.Key }) => {
-        form.setFieldsValue({
-            ...record,
-            salesmanOrderTime: getMomentDate(record.salesmanOrderTime),
-            deliveryTime: getMomentDate(record.deliveryTime),
-        });
-        setEditingKey(record.index);
-    };
-    const save = async (key: React.Key) => {
-        try {
-            const row = (await form.validateFields()) as Item;
-
-            const newData = [...orderDetailList];
-            const index = newData.findIndex(item => key === item.index);
-            if (index > -1) {
-                const item = newData[index];
-                newData.splice(index, 1, {
-                    ...item,
-                    ...row,
-                    salesmanOrderTime: getFormatDate(row.salesmanOrderTime),
-                    deliveryTime: getFormatDate(row.deliveryTime)
-                });
-                updateOrderDetail(newData, 'orderDetailList')
-                setEditingKey('');
-            } else {
-                newData.push(row);
-                updateOrderDetail(newData, 'orderDetailList')
-                setEditingKey('');
-            }
-        } catch (errInfo) {
-            console.log('Validate Failed:', errInfo);
-        }
-    };
     return (
         <>
-            <Divider dashed>客户-货物信息</Divider>
+            <Divider dashed style={{ fontSize: '20px', fontWeight: 'bold' }}>客户-货物信息</Divider>
+            {
+                salesOrderList.map((list: any) => {
+                    return <Form form={map.get(`form_${list.id}`)} component={false} key={list.id} initialValues={{
+                        name: '',
+                        age: '',
+                        address: '',
+                        ...list,
+                        orderTime: getMomentDate(list.orderTime),
+                        deliveryTime: getMomentDate(list.deliveryTime),
 
-            <Form form={form} component={false}>
-                <Table
-                    className={styles.tableWarp}
-                    components={{
-                        body: {
-                            cell: EditableCell,
-                        },
-                    }}
-                    columns={mergedColumns}
-                    rowKey='index'
-                    defaultExpandAllRows
-                    dataSource={orderDetailList}
-                    expandable={{
-                        expandedRowRender,
-                        expandedRowKeys
-                    }}
-                    scroll={{ x: 1200 }}
-                    pagination={false} />
+                    }}>
+                        <Table
+                            className={styles.tableWarp}
+                            components={{
+                                body: {
+                                    cell: EditableCell,
+                                },
+                            }}
+                            tableLayout='fixed'
+                            columns={mergedColumns}
+                            rowKey='id'
+                            bordered
+                            defaultExpandAllRows
+                            dataSource={[list]}
+                            expandable={{
+                                expandedRowRender,
+                                expandedRowKeys,
+                                onExpand: (expanded: boolean, record: any) => {
+                                    if (expanded) {
+                                        let new_expandedRowKeys = [...expandedRowKeys, record.id]
+                                        setExpandedRowKeys(new_expandedRowKeys)
+                                    } else {
+                                        let new_expandedRowKeys = expandedRowKeys.filter((it) => it !== record.id)
+                                        setExpandedRowKeys(new_expandedRowKeys)
 
-            </Form>
+                                    }
+                                }
+                            }}
+                            scroll={{ x: 1200 }}
+                            pagination={false} />
+
+                    </Form>
+                })
+            }
+
         </>
+
     );
-}
+};
 
-
+export default App;
 const ActionContent = (props: any) => {
-    const { record, orderDetailList, setDataSource } = props;
+    const { record, salesOrderList, setDataSource } = props;
     const { index } = record;
     return <Space>
         <Button
             size='small'
             type='primary'
             disabled={index === 0}
-            onClick={() => { upDataList(record, orderDetailList, setDataSource) }}
+            onClick={() => { upDataList(record, salesOrderList, setDataSource) }}
         >上移</Button>
         <Button
             size='small'
             type='primary'
-            disabled={index === orderDetailList.length - 1}
-            onClick={() => { downDataList(record, orderDetailList, setDataSource) }}>下移</Button>
+            disabled={index === salesOrderList.length - 1}
+            onClick={() => { downDataList(record, salesOrderList, setDataSource) }}>下移</Button>
         <Button
             size='small'
             type='primary'
             disabled={index === 0}
-            onClick={() => { topDataList(record, orderDetailList, setDataSource) }}>置顶</Button>
+            onClick={() => { topDataList(record, salesOrderList, setDataSource) }}>置顶</Button>
         <Button
             size='small'
             type='primary'
-            disabled={index === orderDetailList.length - 1}
-            onClick={() => { bottomDataList(record, orderDetailList, setDataSource) }}>置底</Button>
+            disabled={index === salesOrderList.length - 1}
+            onClick={() => { bottomDataList(record, salesOrderList, setDataSource) }}>置底</Button>
     </Space>
 }

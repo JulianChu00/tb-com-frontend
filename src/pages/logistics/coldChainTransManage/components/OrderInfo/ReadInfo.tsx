@@ -1,33 +1,30 @@
 //订单信息--上半部分
-import React, { Fragment} from 'react';
+import React, { Fragment } from 'react';
 import { getMomentDate } from '@/utils/utils';
-import { Descriptions, Input, DatePicker,Select } from 'antd';
+import { Descriptions, Input, DatePicker, Select } from 'antd';
 import styles from '../../coldTransportPageStyle.less';
 const { Option } = Select;
-interface ReadInfoProps {
-  detailInfo: object;
-}
-const BasicMag: React.FC<ReadInfoProps> = (props: any) => {
-  const { detailInfo} = props;
-  const orderInfo = detailInfo.orderInfo || {};
+
+const BasicMag = (props: any) => {
+  const { orderInfo } = props;
   return (
     <Fragment>
       <div className={styles.basicMsgWarp}>
         <Descriptions title="" bordered column={4}>
-          <Descriptions.Item label="销售订单号">
+          {/* <Descriptions.Item label="销售订单号">
             <Input
               disabled
               maxLength={50}
-              value={orderInfo.orderNo}
+              value={orderInfo.salesOrderNo}
               className={styles.inputItem}
             />
-          </Descriptions.Item>
+          </Descriptions.Item> */}
           <Descriptions.Item label="靠台时间">
             <DatePicker
               showTime
               disabled
-              value={getMomentDate(orderInfo.loadingTime)}
-              className={`${styles.inputItem} ${orderInfo.loadingTime ? '' : styles.error}`}
+              value={getMomentDate(orderInfo.abutmentTime)}
+              className={styles.inputItem}
             />
           </Descriptions.Item>
           <Descriptions.Item label="装货地点">
@@ -35,19 +32,15 @@ const BasicMag: React.FC<ReadInfoProps> = (props: any) => {
               disabled
               maxLength={50}
               value={orderInfo.loadingPlace}
-              className={`${styles.inputItem} ${
-                orderInfo.loadingPlace && orderInfo.loadingPlace.trim() ? '' : styles.error
-              }`}
+              className={styles.inputItem}
             />
           </Descriptions.Item>
           <Descriptions.Item label="订单类型">
             <Input
               disabled
               maxLength={50}
-              value={orderInfo.orderType}
-              className={`${styles.inputItem} ${
-                orderInfo.orderType && orderInfo.orderType.trim() ? '' : styles.error
-              }`}
+              value={orderInfo.salesOrderType}
+              className={styles.inputItem}
             />
           </Descriptions.Item>
           <Descriptions.Item label="运费归属">
@@ -55,20 +48,19 @@ const BasicMag: React.FC<ReadInfoProps> = (props: any) => {
               disabled
               maxLength={50}
               value={orderInfo.freightAttribution}
-              className={`${styles.inputItem} ${
-                orderInfo.freightAttribution && orderInfo.freightAttribution.trim()
-                  ? ''
-                  : styles.error
-              }`}
+              className={styles.inputItem}
             />
           </Descriptions.Item>
           <Descriptions.Item label="创建人">
             <Input
               disabled
               maxLength={50}
-              value={orderInfo.createBy}
-              className={`${styles.inputItem} ${orderInfo.createBy ? '' : styles.error}`}
-              
+              value={
+                (orderInfo.dispatcherName || '') +
+                (orderInfo.dispatcherName && orderInfo.dispatcher ? '/' : '') +
+                (orderInfo.dispatcher || '')
+              }
+              className={styles.inputItem}
             />
           </Descriptions.Item>
           <Descriptions.Item label="创建时间">
@@ -80,14 +72,7 @@ const BasicMag: React.FC<ReadInfoProps> = (props: any) => {
             />
           </Descriptions.Item>
           <Descriptions.Item label="是否加急">
-            <Select
-              disabled
-              value={orderInfo.urgentStatus}
-              className={`${styles.inputItem} ${
-                orderInfo.urgentStatus && orderInfo.urgentStatus.trim() ? '' : styles.error
-              }`}
-              allowClear
-            >
+            <Select disabled value={orderInfo.urgentStatus} className={styles.inputItem} allowClear>
               <Option value="2">是</Option>
               <Option value="1">否</Option>
             </Select>

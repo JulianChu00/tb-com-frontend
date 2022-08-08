@@ -1,0 +1,100 @@
+.dispatchWarp {
+  width: 100%;
+  height: auto;
+  padding: 16px;
+  background-color: #fff;
+  .pageHeader {
+    height: 48px;
+    font-size: 24px;
+    line-height: 48px;
+    cursor: pointer;
+
+    &:hover {
+      color: #1890ff;
+    }
+  }
+  .basicMsgWarp {
+    width: 100%;
+    height: auto;
+    margin-bottom: 16px;
+
+    .inputItem {
+      width: 100%;
+    }
+
+    .error {
+      border: 1px solid #ff4d4f;
+    }
+  }
+
+  .btnWarp {
+    display: flex;
+    justify-content: center;
+    margin-top: 8px;
+  }
+}
+
+.modalStyle {
+  :global(.ant-modal-content) {
+    min-width: 750px;
+    border-radius: 10px;
+  }
+
+  :global(.ant-modal-footer) {
+    display: flex;
+    justify-content: center;
+    text-align: center;
+  }
+
+  //   :global(.ant-btn) {
+  //     text-align: center;
+  //   }
+}
+
+.tipImg {
+  margin-bottom: 40px;
+  text-align: center;
+
+  .text {
+    margin-top: 10px;
+    font-weight: bold;
+    font-size: 20px;
+  }
+}
+
+.mainContent {
+  min-height: 150px;
+  padding: 16px;
+  background-color: rgb(247, 247, 247);
+
+  .lineInfo {
+    margin-bottom: 14px;
+    font-size: 15px;
+  }
+
+  .smallIcon {
+    margin-right: 6px;
+    color: rgb(58, 184, 76);
+    font-size: 16px;
+  }
+}
+.tableWarp {
+  :global(.ant-form-item-with-help .ant-form-item-explain) {
+    position: absolute;
+    bottom: -24px;
+    z-index: 10;
+  }
+
+  :global(.ant-table-thead > tr > th) {
+    color: #000;
+    font-weight: bold;
+    font-size: 14px;
+  }
+  :global(.ant-table-thead > tr > th.deepGray) {
+    background-color: #eee;
+  }
+  .requireMsg {
+    position: absolute;
+    color: red;
+  }
+}

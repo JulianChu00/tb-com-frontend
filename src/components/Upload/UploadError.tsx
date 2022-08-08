@@ -3,15 +3,15 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-20 14:43:47
- * @LastEditTime: 2022-07-20 15:53:26
+ * @LastEditTime: 2022-08-01 16:26:26
  */
 import React, { useState } from 'react';
 import { CloseCircleOutlined } from '@ant-design/icons';
 import { Button, Space } from 'antd';
 import styles from './upload.less';
-import { downloadFile } from '@/utils/utils';
+
 export default function UploadError(props: any) {
-  const { importFile, setIsError, handleCancel } = props;
+  const { importFile, setIsError, handleCancel,downloadModelFile } = props;
   return (
     <div className={styles.uploadWarp}>
       <div className={styles.uploadTitle}>
@@ -25,7 +25,7 @@ export default function UploadError(props: any) {
         <p>
           <CloseCircleOutlined className={styles.closeIcon} />
           你的表格不符合规范，
-          <span className={`${styles.downLoad} ${styles.downLoadColor}`} onClick={downloadFile}>
+          <span className={`${styles.downLoad} ${styles.downLoadColor}`} onClick={downloadModelFile}>
             立即下载模板
           </span>
         </p>

@@ -3,82 +3,52 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-23 11:38:46
- * @LastEditTime: 2022-07-28 08:40:30
+ * @LastEditTime: 2022-08-08 11:36:24
  */
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
+import _ from 'lodash'
+import { history } from 'umi'
+import { InfoCircleOutlined } from '@ant-design/icons'
 import CustomerTable from './components/CustomerTable'
 import CarTable from './components/CarTable'
 import BasicMsg from './components/BasicMsg'
-import { Button, Space, notification } from 'antd'
+import { Button, Space, notification, message, Modal } from 'antd'
 import { getMomentDate } from '@/utils/utils'
-import {LeftOutlined } from '@ant-design/icons';
-
+import { LeftOutlined } from '@ant-design/icons';
+import { getColdDetailInfo, smsSend, editExceptionDataCold, cancelColdOrder, editOrderCold, orderColdSchedule } from '@/services/Logistics'
 import styles from './dispatch.less'
-import DispatchResultModal from './components/DispatchResultModal'
-const orderInfo = {
-  orderNo: '订单号111',
-  schedulingInfoList: [{
-    carrier: '承运商111',
-    transportOrderNo: '运输单号',
+import { Loading } from '@/components/Loading';
+import ScheduleSuccess from '@/components/OrderDialog/ScheduleSuccess';
+import EditOrder from '@/components/OrderDialog/EditOrder';
 
-    plateNumber: '苏A88888',
-    driverName: '驾驶员11',
-    mobilePhone: '15626337465',
-    remarks: '备注111',
-  }],//调度信息列表
-  orderInfo: {
-    orderId: '订单id',
-    salesOrderNo: '销售订单号',
-    abutmentTime: '2022-09-22',
-    loadingPlace: '装货地点',
-    orderType: '24',
-    freightAttribution: '运费归属',
-    createBy: '创建人',
-    createTime: '2022-04-23',
-    updateBy: '更新人',
-    updateTime: '200-03-04',
-    urgentStatus: '是',
-    remark: '备注说明',
-  },//订单信息
-  orderDetailList: [{
-    salesman: '业务员11',
-    salesmanTelephone: '业务员联系方式',
-    salesmanOrderTime: '2022-04-23',
-    customeName: '客户名称',
-    customerTelephone: '客户联系方式',
-    deliveryTime: '2022-05-02',
-    customerAddr: '卸货地点',
-    goods: [{
-      goodsId: '货物Id',
-      typeOfGoods: '货物类型',
-      productLevel: '产品级别',
-      goodsNumber: '数量',
-      goodsWeight: '重量',
-    }],
-  },
-  {
-    salesman: '业务员22',
-    salesmanTelephone: '业务员联系方式',
-    salesmanOrderTime: '2022-04-23',
-    customeName: '客户名称',
-    customerTelephone: '客户联系方式',
-    deliveryTime: '2022-05-02',
-    customerAddr: '卸货地点',
-    goods: [{
-      goodsId: '货物Id',
-      typeOfGoods: '货物类型',
-      productLevel: '产品级别',
-      goodsNumber: '',
-      goodsWeight: '',
-    }],
-  }]//订单详情
+import DispatchResultModal from './components/DispatchResultModal'
+interface OrderDetailType {
+  orderVehicleList: any,//调度信息列表
+  orderInfo: Object,//订单信息
+  salesOrderList: any//订单详情
 }
-export default function DispatchPage(props:any) {
+
+interface OrderStatusObjProps {
+  orderStatus: any;
+  dataStatus: string | number;
+}
+export default function DispatchPage(props: any) {
   const { orderNo } = props.location.query; // url传递的参数
 
-  const [basicForm, setBasicForm] = useState(null)
-  const [orderDetail, setOrderDetail] = useState(orderInfo) //订单详情数据
+  const [basicForm, setBasicForm] = useState({})
+  const [orderDetail, setOrderDetail] = useState<OrderDetailType>({
+    orderVehicleList: [],
+    orderInfo: {},
+    salesOrderList: []
+  }) //订单详情数据
   const [dispatchVisible, setDispatchVisible] = useState(false) //订单详情数据
+  const [orderStatusObj, setOrderStatusObj] = useState<OrderStatusObjProps>({});
+  const [loading, setLoading] = useState(false);
+  const [editSuccessVisible, setEditSuccessVisible] = useState(false); // 订单修改/取消订单弹窗
+  const [messageParams, setMessageParams] = useState([]); // 发送短信入参
+  const [dispatchSuccessVisible, setDispatchSuccessVisible] = useState(false); // 调度成功弹窗
+  const [messageLoading, setMessageLoading] = useState(false); // 发送短信loading
+
   const [dialogObj, setDialogObj] = useState({
     msg: '',
     transportOrderNo: '',
@@ -86,83 +56,413 @@ export default function DispatchPage(props:any) {
     smsFlag: '',
   }) //订单详情数据
 
-  const [editingKey, setEditingKey] = useState('');//当前编辑的客户
+  const [editingKeyArr, setEditingKeyArr] = useState<number[]>([]);//当前编辑的客户
 
-  // 修改订单
-  const submitData = () => {
-    // basicForm.submit()
-    const { orderDetailList } = orderDetail
-    if (editingKey.toString()) {
+  useEffect(() => {
+    getOrderDetail()
+  }, [])
+  // 获取订单信息
+  const getOrderDetail = () => {
+    setLoading(true);
+    const validateData = (data) => {
+      const tempEditingKeyArr = [];
+      let regExp1 = /^1(3|4|5|6|7|8|9)\d{9}$/;
+      for (let i = 0; i < data.salesOrderList.length; i++) {
+
+        const item = data.salesOrderList[i];
+        if (!(item.salesman && item.salesmanContact && regExp1.test(item.salesmanContact) && item.orderTime && item.customerName && item.customerTelephone && regExp1.test(item.customerTelephone) && item.deliveryTime && item.customerAddr)) {
+          tempEditingKeyArr.push(i);
+        }
+      }
+      setEditingKeyArr(tempEditingKeyArr);
+    }
+    getColdDetailInfo({ orderNo }).then((res: any) => {
+      if (res.code === 200) {
+
+        setOrderDetail(res.data)
+        validateData(res.data);
+        setOrderStatusObj({
+          orderStatus: res.data.orderInfo?.orderStatus,
+          dataStatus: res.data.orderInfo?.dataStatus,
+        });
+        setLoading(false);
+      } else {
+        setOrderDetail({})
+
+        setLoading(false);
+        message.error(res.msg || '获取订单详情失败')
+      }
+    })
+  }
+  // 发送短信
+  const sendMsg = () => {
+    setMessageLoading(true);
+    smsSend(messageParams)
+      .then((res: any) => {
+        setMessageLoading(false);
+        setEditSuccessVisible(false);
+        getOrderDetail();
+        if (res.code == 200) {
+          message.success('短信发送成功');
+        } else {
+          message.error(res.msg);
+        }
+      })
+      .catch((err) => {
+        console.log(err);
+        message.error(err.msg);
+        setMessageLoading(false);
+        setEditSuccessVisible(false);
+      });
+  };
+  const checkChange = (checkedValues: any) => {
+    const messageParamsCopy = [...messageParams];
+    messageParamsCopy.forEach((val) => {
+      val.changeInfo = checkedValues.join('-');
+    });
+    setMessageParams(messageParamsCopy);
+  };
+  // 校验数据
+  const handleValidateData = () => {
+    // 基础信息中是否有未填
+
+    const errorFields = basicForm.getFieldsError().filter((it: any) => it.errors.length).length
+    if (errorFields) return false
+
+    const { salesOrderList } = orderDetail
+    // 校验客户信息是否没保存
+    if (editingKeyArr.toString()) {
       notification.warning({
-        message: '提示',
-        description: `第${editingKey + 1}条数据没保存哦`
+        icon: <InfoCircleOutlined style={{ color: 'red' }} />,
+        message: <span style={{ color: 'red' }}>提示</span>,
+        description: `第${editingKeyArr[0] + 1}条数据没保存哦`,
+
 
       })
+      return false
     }
+    // 校验货物信息是否没保存
     let editGood = []
-    for (let i = 0; i < orderDetailList.length; i++) {
-      let goods = orderDetailList[i].goods;
-      for (let j = 0; j < goods.length; j++) {
-        let goodsObj = goods[j];
-        const { typeOfGoods, productLevel, goodsNumber, goodsWeight } = goodsObj;
-        if (!typeOfGoods || !productLevel || !goodsNumber || !goodsWeight) {
-          editGood.push({
-            ...goodsObj,
-            index: orderDetailList[i].index
-          })
-        }
+    let editGoodNull = []
+    for (let i = 0; i < salesOrderList.length; i++) {
+      let orderGoodsList = salesOrderList[i].orderGoodsList;
+      for (let j = 0; j < orderGoodsList.length; j++) {
+        let orderGoodsListObj = orderGoodsList[j];
+        const { goodsType, productLevel, goodsNumber, goodsAvgWeight } = orderGoodsListObj;
+        if (!goodsType || !productLevel || !goodsNumber || !goodsAvgWeight) {
+          editGood.push(i + 1)
 
+        }
+      }
+      if (!orderGoodsList || !orderGoodsList.length) {
+        editGoodNull.push(i + 1)
       }
     }
-    if (editGood.length) {
+    if (editGoodNull.length) {
       notification.warning({
-        message: '提示',
+        icon: <InfoCircleOutlined style={{ color: 'red' }} />,
+        message: <span style={{ color: 'red' }}>提示</span>,
         description: <>
           第
           {
-            editGood.map((it) => {
-              return <span>【{it.index + 1}】</span>
+            editGoodNull.map((it) => {
+              return <span>【{it}】</span>
             })
           }
-          条数据未保存哦
+          条销售单存在货物为空，请追加货物或确认删除销售单
+        </>
+      })
+      return false
+    }
+    let newGoods = [...new Set(editGood)]
+    if (newGoods.length) {
+      notification.warning({
+        icon: <InfoCircleOutlined style={{ color: 'red' }} />,
+        message: <span style={{ color: 'red' }}>提示</span>,
+        description: <>
+          第
+          {
+            newGoods.map((it) => {
+              return <span>【{it}】</span>
+            })
+          }
+          条数据未保存货物信息
         </>
 
+
       })
+      return false
     }
-    setDialogObj({
-      msg: '订单修改成功',
-      transportOrderNo: 'ssssss',
-      drivers: '司机',
-      smsFlag: 'N',
-    });
-    setDispatchVisible(true)
-
+    return true
   }
-  // 调度安排
-  const handleOrderSchedule = () => {
-    setDialogObj({
-      msg: '订单修改成功',
-      transportOrderNo: 'ssssss',
-      drivers: '司机',
-      smsFlag: 'Y',
-    });
-    setDispatchVisible(true)
 
-  }
   const updateOrderDetail = (val: any, name: string) => {
     setOrderDetail({
       ...orderDetail,
       [name]: val
     })
   }
+  // 点击按钮事件
+  const preSubmit = async (type: string) => {
+    try {
+      handleConfirm(type);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const handleConfirm = (type: string) => {
+    const obj = {
+      schedule: '订单调度',
+      cancel: '取消订单',
+      edit: '修改订单',
+    };
+    // 没校验通过 不能提交
+    const isValidate = handleValidateData()
+    if (!isValidate) return
+    Modal.confirm({
+      content: `确认${obj[type]}吗？`,
+      okText: '确认',
+      cancelText: '取消',
+      centered: true,
+      style: {
+        zIndex: 9999
+      },
+      onOk: () => {
+        if (type == 'schedule') {
+          handleOrderSchedule();
+        } else if (type == 'cancel') {
+          cancelEditOrder();
+        } else if (type == 'edit') {
+          orderStatusObj.dataStatus == 1 ? handleEditOrder() : handleEditAbnomalOrder();
+        }
+      },
+    });
+  };  // 修改订单
+  const handleEditOrder = async () => {
+    try {
+      setLoading(true);
+      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      // carrierForm && (await carrierForm.validateFields());
+      const result: any = await editOrderCold(orderDetail);
+      setLoading(false);
+      if (result.code !== 200) {
+        message.error(result.msg);
+        return;
+      }
+      const smsDataList = result.data?.smsParams;
+      if (!smsDataList || smsDataList.length == 0) {
+        setDialogObj({
+          msg: '订单修改成功',
+          transportOrderNo: '',
+          drivers: '',
+          smsFlag: 'N',
+        });
+        setEditSuccessVisible(true);
+        return;
+      }
+      setMessageParams(smsDataList);
+      const transportOrderNoStr = smsDataList
+        .map((item: { transportOrderNo: any }) => item.transportOrderNo)
+        .toString();
+      const driversStr = smsDataList
+        .map((item: any) => {
+          return item.driverName + `（${item.telephone}）`;
+        })
+        .toString();
+      setDialogObj({
+        msg: '订单修改成功',
+        transportOrderNo: transportOrderNoStr,
+        drivers: driversStr,
+        smsFlag: result.data.smsFlag,
+      });
+      setEditSuccessVisible(true);
+    } catch (err) {
+      setLoading(false);
+      message.error(err.msg);
+    }
+  };
+  // 修改异常
+  const handleEditAbnomalOrder = async () => {
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      // carrierForm && (await carrierForm.validateFields());
+      setLoading(true);
+      const result: any = await editExceptionDataCold(orderDetail);
+      setLoading(false);
+      if (result.code !== 200) {
+        message.error(result.msg);
+        return;
+      }
+      const smsDataList = result.data?.smsParams;
+      if (!smsDataList || smsDataList.length == 0) {
+        setDialogObj({
+          msg: '订单修改成功',
+          transportOrderNo: '',
+          drivers: '',
+          smsFlag: 'N',
+        });
+        setEditSuccessVisible(true);
+        return;
+      }
+      setMessageParams(smsDataList);
+      const transportOrderNoStr = smsDataList
+        .map((item: { transportOrderNo: any }) => item.transportOrderNo)
+        .toString();
+      const driversStr = smsDataList
+        .map((item: any) => {
+          return item.driverName + `（${item.telephone}）`;
+        })
+        .toString();
+      setDialogObj({
+        msg: '订单修改成功',
+        transportOrderNo: transportOrderNoStr,
+        drivers: driversStr,
+        smsFlag: result.data.smsFlag,
+      });
+      setEditSuccessVisible(true);
+    } catch (err) {
+      setLoading(false);
+      message.error(err.msg);
+    }
+  };
+  // 调度安排
+  const handleOrderSchedule = async () => {
+    try {
+      setLoading(true);
+      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      // carrierForm && (await carrierForm.validateFields());
+      const result: any = await orderColdSchedule(orderDetail);
+      setLoading(false);
+      if (result.code !== 200) {
+        message.error(result.msg);
+        return;
+      }
+      const smsDataList = result.data?.smsParams;
+      if (!smsDataList || smsDataList.length == 0) {
+        setDialogObj({
+          msg: '调度成功',
+          transportOrderNo: '',
+          drivers: '',
+          smsFlag: 'N',
+        });
+        setDispatchSuccessVisible(true);
+        return;
+      }
+      setMessageParams(smsDataList);
+      const transportOrderNoStr = smsDataList
+        .map((item: { transportOrderNo: any }) => item.transportOrderNo)
+        .toString();
+      const driversStr = smsDataList
+        .map((item: any) => {
+          return item.driverName + `（${item.telephone}）`;
+        })
+        .toString();
+      setDialogObj({
+        msg: '调度成功',
+        transportOrderNo: transportOrderNoStr,
+        drivers: driversStr,
+        smsFlag: result.data.smsFlag,
+      });
+      setDispatchSuccessVisible(true);
+    } catch (err) {
+      setLoading(false);
+      message.error(err.msg);
+    }
+  };
+  // 取消订单
+  const cancelEditOrder = async () => {
+    try {
+      setLoading(true);
+      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      // carrierForm && (await carrierForm.validateFields());
+      const result: any = await cancelColdOrder({ orderNo });
+      setLoading(false);
+      if (result.code !== 200) {
+        message.error(result.msg);
+        return;
+      }
+      const smsDataList = result.data?.smsParams;
+      if (!smsDataList || smsDataList.length == 0) {
+        setDialogObj({
+          msg: '订单取消成功',
+          transportOrderNo: '',
+          drivers: '',
+          smsFlag: 'N',
+        });
+        setEditSuccessVisible(true);
+        return;
+      }
+      setMessageParams(smsDataList);
+      const transportOrderNoStr = smsDataList
+        .map((item: { transportOrderNo: any }) => item.transportOrderNo)
+        .toString();
+      const driversStr = smsDataList
+        .map((item: any) => {
+          return item.driverName + `（${item.telephone}）`;
+        })
+        .toString();
+      setDialogObj({
+        msg: '订单取消成功',
+        transportOrderNo: transportOrderNoStr,
+        drivers: driversStr,
+        smsFlag: result.data.smsFlag,
+      });
+      setEditSuccessVisible(true);
+    } catch (err) {
+      setLoading(false);
+      message.error(err.msg);
+    }
+  };
+  const toTransportOrderDetail = (transportOrderNo: any) => {
+    history.push({
+      pathname: '/logistics/coldChainOrder/transportOrderDetail',
+      query: { transportOrderNo, from: 'transportOrder' },
+    });
+  };
+  const toTransportOrder = () => {
+    history.push({
+      pathname: '/logistics/coldChainOrder',
+      query: {},
+    });
+  };
   const dispatchProps = {
     dispatchVisible,
     dialogObj,
     setDispatchVisible
   }
+  const scheduleSuccessParams = {
+    dispatchSuccessVisible,
+    DialogObj: dialogObj,
+    setDispatchSuccessVisible,
+    toTransportOrderDetail,
+    getOrderDetail,
+    toTransportOrder,
+  };
+  const editOrderParams = {
+    editSuccessVisible,
+    messageLoading,
+    DialogObj: dialogObj,
+    plainOptions: ['装货送货点信息', '客户或联系方式', '货物信息'],
+    setEditSuccessVisible,
+    toTransportOrderDetail,
+    getOrderDetail,
+    toTransportOrder,
+    sendMsg,
+    checkChange,
+  };
+  const editable = ['1', '2', '4'].includes(orderStatusObj.orderStatus) || orderStatusObj.dataStatus == '2'//是否可编辑
+  const orderStatusDesc = _.get(orderDetail, 'orderInfo.orderStatusDesc', '')//状态
   return (
     <div className={styles.dispatchWarp}>
       {dispatchVisible ? <DispatchResultModal {...dispatchProps} /> : ''}
+      {/* 调度成功弹窗 */}
+      <ScheduleSuccess {...scheduleSuccessParams} />
+      {/* 修改订单/取消订单弹窗 */}
+      <EditOrder {...editOrderParams} />
+
+      <Loading show={loading} tip="加载中" />
+
       <Space align="baseline" className={styles.pageHeader}>
         <div
           onClick={() => {
@@ -170,36 +470,87 @@ export default function DispatchPage(props:any) {
           }}
         >
           <LeftOutlined />
-          订单&调度详情：{orderNo}（
-          <span style={{ color: '#1890ff' }}>
-            调度待处理
-          </span>
-          ）
+          <span>订单&调度详情：{orderNo}</span>
+          <span style={{ color: '#1890ff' }}>{orderStatusDesc ? `(${orderStatusDesc})` : ''}</span>
         </div>
       </Space>
-      <CarTable schedulingInfoList={orderDetail.schedulingInfoList} />
-      <BasicMsg
-        orderInfo={{
-          ...orderDetail.orderInfo,
-          abutmentTime: getMomentDate(orderDetail.orderInfo.abutmentTime),
-          createTime: getMomentDate(orderDetail.orderInfo.createTime),
-        }}
-        setBasicForm={setBasicForm}
-        updateOrderDetail={updateOrderDetail} />
-      <CustomerTable
-        orderDetailList={orderDetail.orderDetailList}
-        editingKey={editingKey}
-        updateOrderDetail={updateOrderDetail}
-        setEditingKey={setEditingKey}
-      />
-      <div className={styles.btnWarp}>
-        <Space>
-          <Button type='primary' htmlType="submit" onClick={submitData}>修改订单</Button>
-          <Button type='primary' htmlType="submit" onClick={handleOrderSchedule}>调度安排</Button>
-          <Button type='primary' htmlType="submit" onClick={() => { basicForm.submit() }}>取消订单</Button>
+      {loading ? '' :
+        <>
+          <CarTable
+            updateOrderDetail={updateOrderDetail}
+            editable={editable}
+            orderStatusObj={orderStatusObj}
+            orderVehicleList={_.get(orderDetail, 'orderVehicleList', [])} />
+          <BasicMsg
+            orderInfo={{
+              ...orderDetail?.orderInfo,
+              abutmentTime: getMomentDate(_.get(orderDetail, 'orderInfo.abutmentTime', '')),
+              createTime: getMomentDate(_.get(orderDetail, 'orderInfo.createTime', '')),
+              planDeliveryTime: getMomentDate(_.get(orderDetail, 'orderInfo.planDeliveryTime', '')),
+              actualDeliveryTime: getMomentDate(_.get(orderDetail, 'orderInfo.actualDeliveryTime', '')),
+            }}
+            editable={editable}
+            setBasicForm={setBasicForm}
+            updateOrderDetail={updateOrderDetail} />
+          <CustomerTable
+            salesOrderList={orderDetail.salesOrderList}
+            editingKeyArr={editingKeyArr}
+            updateOrderDetail={updateOrderDetail}
+            setEditingKeyArr={setEditingKeyArr}
+            editable={editable}
 
-        </Space>
-      </div>
+          />
+          <div className={styles.btnWarp}>
+            <Space>
+              {['1', '4'].includes(orderStatusObj.orderStatus) ? (
+                <Button
+                  type="primary"
+                  onClick={() => {
+                    preSubmit('schedule');
+                  }}
+                  htmlType="submit"
+                  key='dispatch'
+                >
+                  调度安排
+                </Button>
+              ) : null}
+              {!orderStatusObj.orderStatus || orderStatusObj.orderStatus == 2 ? (
+                <Button
+                  type="primary"
+                  onClick={() => {
+                    preSubmit('edit');
+                  }}
+                  htmlType="submit"
+                  key='edit'
+
+                >
+                  修改订单
+                </Button>
+              ) : null}
+              {['1', '2'].includes(orderStatusObj.orderStatus) ? (
+                <Button
+                  type="primary"
+                  onClick={() => {
+                    preSubmit('cancel');
+                  }}
+                  key='cancle'
+
+                >
+                  取消订单
+                </Button>
+              ) : null}
+              <Button
+                type="primary"
+                onClick={() => {
+                  history.go(-1);
+                }}
+              >
+                返回
+              </Button>
+            </Space>
+          </div>
+        </>
+      }
 
     </div>
   )

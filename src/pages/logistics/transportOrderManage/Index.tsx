@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2022-07-12 16:45:05
+ * @LastEditTime: 2022-08-02 18:16:47
  */
 
 import React, { useState, useRef } from 'react';
@@ -15,7 +15,7 @@ import { IMAGE_PATH, infoType, orderTypeList, transportStatusColor } from '@/uti
 import { getTransportOrderList, getCarrierList, updateTransportStatus } from '@/services/Logistics';
 import { DefaultOptionType } from 'antd/lib/select';
 import { history } from 'umi';
-import { exportData } from '@/utils/utils';
+import { exportData, getCurrentDate } from '@/utils/utils';
 const { confirm } = Modal;
 const { Option } = Select;
 const RadioGroup = Radio.Group;
@@ -87,7 +87,7 @@ export default function Index() {
   };
   const toTransportDetail = (transportOrderNo: any) => {
     history.push({
-      pathname: '/logistics/transportOrderDetail',
+      pathname: '/logistics/transportOrder/transportOrderDetail',
       query: { transportOrderNo, from: 'transportOrder' },
     });
   };
@@ -116,12 +116,13 @@ export default function Index() {
   const downLoadData = (queryParams: any) => {
     queryParams.pageSize = 99999999;
     queryParams.pageNum = 1;
+    if (activeStatus != '0') queryParams.status = activeStatus;
     setExportLoading(true);
     exportData(
       '/logistics/transportOrder/exportList',
       { ...queryParams },
       setExportLoading,
-      '运输单数据.xlsx',
+      `运输单数据-${getCurrentDate('MMDD')}.xlsx`,
     );
   };
   const chooseOrderType = (e: any) => {
@@ -167,7 +168,6 @@ export default function Index() {
         }}
         search={{
           defaultCollapsed: false,
-          labelWidth: 'auto',
           optionRender: (searchConfig, formProps, dom) => {
             const params = formProps.form?.getFieldsValue();
             if (params.createTime) {
@@ -229,9 +229,9 @@ export default function Index() {
             render: (_, row) => {
               const { transportOrderNo, createTime } = row;
               return (
-                <Space size={120} className={styles.title}>
-                  <span>运输单编号【{transportOrderNo}】</span>
-                  <span>时间【{createTime}】</span>
+                <Space size={20} className={styles.title}>
+                  <span>运输单编号【{transportOrderNo || '--'}】</span>
+                  <span>时间【{createTime || '--'}】</span>
                 </Space>
               );
             },
@@ -253,31 +253,34 @@ export default function Index() {
               return (
                 <div>
                   <div className={styles.lineInfo}>
-                    <Space size={60}>
+                    <Space size={20}>
                       <span style={{ color: 'rgb(44, 101, 247)' }}>{orderTypeDesc}</span>
                       <div>
-                        承运商：<span style={{ color: 'rgb(44, 101, 247)' }}>{carrierName}</span>
+                        承运商：
+                        <span style={{ color: 'rgb(44, 101, 247)' }}>{carrierName || '--'}</span>
                       </div>
                       <div>
-                        车牌号：<span style={{ color: 'rgb(44, 101, 247)' }}>{carNo}</span>
+                        车牌号：<span style={{ color: 'rgb(44, 101, 247)' }}>{carNo || '--'}</span>
                       </div>
                       <div>
-                        驾驶员：<span style={{ color: 'rgb(44, 101, 247)' }}>{driverName}</span>
+                        驾驶员：
+                        <span style={{ color: 'rgb(44, 101, 247)' }}>{driverName || '--'}</span>
                       </div>
                       <div>
-                        联系方式：<span style={{ color: 'rgb(44, 101, 247)' }}>{telephone}</span>
+                        联系方式：
+                        <span style={{ color: 'rgb(44, 101, 247)' }}>{telephone || '--'}</span>
                       </div>
                     </Space>
                   </div>
                   <div>
                     <Space size={0}>
-                      <span>【装货地点：{loadingAddress}】</span>
+                      <span>【装货地点：{loadingAddress || '--'}】</span>
                       <span>-</span>
-                      <span>【装货时间：{loadingTime}】</span>
+                      <span>【装货时间：{loadingTime || '--'}】</span>
                       <span>-</span>
-                      <span>【卸货地点：{unLoadingAddress}】</span>
+                      <span>【卸货地点：{unLoadingAddress || '--'}】</span>
                       <span>-</span>
-                      <span>【卸货时间：{unLoadingTime}】</span>
+                      <span>【卸货时间：{unLoadingTime || '--'}】</span>
                     </Space>
                   </div>
                 </div>
@@ -293,18 +296,15 @@ export default function Index() {
                     size={10}
                     className={styles.status}
                     style={{
-                      display:
-                        (row.operationStatus === null || row.operationStatus === undefined) &&
-                        !['4', '5'].includes(row.status)
-                          ? 'none'
-                          : 'flex',
+                      display: !['3', '4', '5'].includes(row.status) ? 'none' : 'flex',
                     }}
                   >
                     <div
                       className={styles.statusBox}
                       style={{
                         display:
-                          row.operationStatus === null || row.operationStatus === undefined
+                          (row.operationStatus === null || row.operationStatus === undefined) &&
+                          row.status == '5'
                             ? 'none'
                             : 'flex',
                       }}
@@ -318,7 +318,7 @@ export default function Index() {
                       >
                         &nbsp;
                       </div>
-                      <span>{infoType[row.operationStatus]}</span>
+                      <span>{infoType[row.operationStatus || '0']}</span>
                     </div>
                     <div
                       className={styles.statusBox}
@@ -445,7 +445,7 @@ export default function Index() {
               },
               {
                 key: '2',
-                label: <span>伺机待发车({total['2']})</span>,
+                label: <span>司机待发车({total['2']})</span>,
               },
               {
                 key: '3',

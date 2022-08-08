@@ -63,18 +63,18 @@ export const transportStatusColor = {
 // 下载模板文件
 export const DOWNLOAD_URL = 'http://bms.tianbang.com:9000/logisticssys/2022/07/28/e76c937a55cc4f8081a1633a4e80300e.xls?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=admin%2F20220728%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20220728T091436Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=fdcef4dd6c147e16bfa0c9d3bf9b1add0dfbceddf5061fa0d71b503f600fd386'
 
-// 冷链--订单类型
-export const coldOrderTypeList = {
-    0: '全部',
-    1: '当天订单',
-    2: '24小时订单',
-    3: '48小时订单',
-    4: '其他'
-}
 // 运输单--冷链  状态颜色指示器
 export const coldTransportStatusColor = {
     1: 'rgb(25, 144, 255)',
     2: 'rgb(25, 144, 255)',
     3: 'rgb(81, 196, 27)',
-    4: 'rgb(191, 191, 191)'
+    4: 'rgb(191, 191, 191)',
+    5: 'rgb(191, 191, 191)'
+}
+// 物流订单状态
+export const unloadingStatusList = {
+    1: '未开始',
+    2: '进行中',
+    3: '已完成',
+    4: '卸货异常'
 }
