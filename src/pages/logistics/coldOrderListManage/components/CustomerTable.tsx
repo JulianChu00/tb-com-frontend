@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Table, Space, Popover, Button, Divider, Modal, Form, InputNumber, DatePicker, Input, Popconfirm } from 'antd'
-import { getMomentDate, getFormatDate, randomString, objectValueAllEmpty } from '@/utils/utils'
+import { getMomentDate, objectValueAllEmpty } from '@/utils/utils'
 import { MinusSquareOutlined } from '@ant-design/icons';
 import styles from '../dispatch.less'
 import _ from 'lodash'
@@ -180,13 +180,15 @@ const App = (props: any) => {
         setExpandedRowKeys(expandedRowKeys)
         updateOrderDetail(new_data, 'salesOrderList')
 
-        salesOrderList.forEach((itemNode) => {
-            return map.set(`form_${itemNode.id}`, form);
-        });
 
     }, [])
 
 
+    salesOrderList.forEach((itemNode) => {
+        // const [form] = Form.useForm();
+
+        map.set(`form_${itemNode.id}`, form);
+    });
 
     const edit = (record) => {
         map.get(`form_${record.id}`).setFieldsValue({
