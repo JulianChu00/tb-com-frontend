@@ -3,12 +3,12 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-23 11:38:46
- * @LastEditTime: 2022-08-08 09:40:54
+ * @LastEditTime: 2022-08-08 11:36:24
  */
 import React, { useState, useEffect } from 'react'
 import _ from 'lodash'
 import { history } from 'umi'
-import {InfoCircleOutlined} from '@ant-design/icons'
+import { InfoCircleOutlined } from '@ant-design/icons'
 import CustomerTable from './components/CustomerTable'
 import CarTable from './components/CarTable'
 import BasicMsg from './components/BasicMsg'
@@ -133,11 +133,11 @@ export default function DispatchPage(props: any) {
     // 校验客户信息是否没保存
     if (editingKeyArr.toString()) {
       notification.warning({
-        icon:<InfoCircleOutlined style={{color:'red'}}/>,
-        message: <span style={{color:'red'}}>提示</span>,
+        icon: <InfoCircleOutlined style={{ color: 'red' }} />,
+        message: <span style={{ color: 'red' }}>提示</span>,
         description: `第${editingKeyArr[0] + 1}条数据没保存哦`,
- 
-       
+
+
       })
       return false
     }
@@ -160,8 +160,8 @@ export default function DispatchPage(props: any) {
     }
     if (editGoodNull.length) {
       notification.warning({
-        icon:<InfoCircleOutlined style={{color:'red'}}/>,
-        message: <span style={{color:'red'}}>提示</span>,
+        icon: <InfoCircleOutlined style={{ color: 'red' }} />,
+        message: <span style={{ color: 'red' }}>提示</span>,
         description: <>
           第
           {
@@ -177,8 +177,8 @@ export default function DispatchPage(props: any) {
     let newGoods = [...new Set(editGood)]
     if (newGoods.length) {
       notification.warning({
-        icon:<InfoCircleOutlined style={{color:'red'}}/>,
-        message: <span style={{color:'red'}}>提示</span>,
+        icon: <InfoCircleOutlined style={{ color: 'red' }} />,
+        message: <span style={{ color: 'red' }}>提示</span>,
         description: <>
           第
           {
@@ -225,6 +225,9 @@ export default function DispatchPage(props: any) {
       okText: '确认',
       cancelText: '取消',
       centered: true,
+      style: {
+        zIndex: 9999
+      },
       onOk: () => {
         if (type == 'schedule') {
           handleOrderSchedule();
