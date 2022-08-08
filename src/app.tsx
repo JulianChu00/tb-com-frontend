@@ -38,9 +38,10 @@ export async function getInitialState(): Promise<{
       //   history.push(loginPath);
       //   return null;
       // }
+
       setRole(msg?msg.roles[0]:'')
       return msg?.user;
-      
+
     } catch (error) {
       history.push(loginPath);
     }
