@@ -520,10 +520,9 @@ export function getCurrentDate(formate) {
   const date = new Date();
   const year = date.getFullYear();
   let month = date.getMonth() + 1;
-  let day = date.getDay();
+  let day = date.getDate();
   month = month > 9 ? month : '0' + month;
   day = day < 10 ? '0' + day : day;
-
   // date.getYear(); // 获取当前年份(2 位)
   // date.getFullYear(); // 获取完整的年份(4 位, 1970-????)
   // date.getMonth(); // 获取当前月份(0-11,0 代表 1 月)

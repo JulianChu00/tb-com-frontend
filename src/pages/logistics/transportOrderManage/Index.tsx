@@ -114,6 +114,8 @@ export default function Index() {
     }
   };
   const downLoadData = (queryParams: any) => {
+    console.log(getCurrentDate('MMDD'));
+
     queryParams.pageSize = 99999999;
     queryParams.pageNum = 1;
     if (activeStatus != '0') queryParams.status = activeStatus;
