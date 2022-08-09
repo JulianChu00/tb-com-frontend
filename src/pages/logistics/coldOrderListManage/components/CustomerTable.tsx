@@ -186,12 +186,13 @@ const App = (props: any) => {
 
     salesOrderList.forEach((itemNode) => {
         // const [form] = Form.useForm();
-
-        map.set(`form_${itemNode.id}`, form);
+        // map.set(`form_${itemNode.id}`, form);
+        map.set(`form_${itemNode.id}`, React.createRef());
     });
 
     const edit = (record) => {
-        map.get(`form_${record.id}`).setFieldsValue({
+ 
+        map.get(`form_${record.id}`).current.setFieldsValue({
             name: '',
             age: '',
             address: '',
@@ -205,14 +206,8 @@ const App = (props: any) => {
 
 
 
-
-
-
-
-
-
     const save = async (key: React.Key) => {
-        const row = (map.get(`form_${key}`).getFieldsValue());
+        const row = (map.get(`form_${key}`).current.getFieldsValue());
         if (!objectValueAllEmpty(row)) return;
         try {
             const newData = [...salesOrderList];
@@ -711,15 +706,18 @@ const App = (props: any) => {
             <Divider dashed style={{ fontSize: '20px', fontWeight: 'bold' }}>客户-货物信息</Divider>
             {
                 salesOrderList.map((list: any) => {
-                    return <Form form={map.get(`form_${list.id}`)} component={false} key={list.id} initialValues={{
-                        name: '',
-                        age: '',
-                        address: '',
-                        ...list,
-                        orderTime: getMomentDate(list.orderTime),
-                        deliveryTime: getMomentDate(list.deliveryTime),
+                    return <Form
+                        // form={map.get(`form_${list.id}`)}
+                        ref={map.get(`form_${list.id}`)}
+                        component={false} key={list.id} initialValues={{
+                            name: '',
+                            age: '',
+                            address: '',
+                            ...list,
+                            orderTime: getMomentDate(list.orderTime),
+                            deliveryTime: getMomentDate(list.deliveryTime),
 
-                    }}>
+                        }}>
                         <Table
                             className={styles.tableWarp}
                             components={{
