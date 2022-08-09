@@ -520,7 +520,7 @@ export function getCurrentDate(formate) {
   const date = new Date();
   const year = date.getFullYear();
   let month = date.getMonth() + 1;
-  let day = date.getDay();
+  let day = date.getDate();
   month = month > 9 ? month : '0' + month;
   day = day < 10 ? '0' + day : day;
 
