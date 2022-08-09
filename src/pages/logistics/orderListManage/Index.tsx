@@ -351,7 +351,6 @@ export default function OrderListManage() {
         ]}
         request={(params) => {
           setLoading(true);
-          console.log(params);
           if (params.createTime) {
             params.startTime = params.createTime[0];
             params.endTime = params.createTime[1];
