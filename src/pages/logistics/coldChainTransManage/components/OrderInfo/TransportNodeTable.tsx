@@ -7,8 +7,6 @@ import { Loading } from '@/components/Loading';
 
 export default function TransportNodeTable(props: any) {
   const { transportColdChainNodeList } = props;
-  console.log(transportColdChainNodeList);
-
   const [imgUrl, setImgUrl] = useState('');
   const [loading, setLoading] = useState(false);
   const [visible, setVisible] = useState(false);
