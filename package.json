@@ -64,6 +64,7 @@
     "babel": "^6.23.0",
     "btoa": "^1.2.1",
     "classnames": "^2.3.0",
+    "events": "^3.3.0",
     "lodash": "^4.17.0",
     "moment": "^2.29.2",
     "omit.js": "^2.0.2",
@@ -78,7 +79,8 @@
     "react-dom": "^17.0.0",
     "react-helmet-async": "^1.2.0",
     "serve": "^14.0.1",
-    "umi": "^3.5.23"
+    "umi": "^3.5.23",
+    "umi-plugin-keep-alive": "^0.0.1-beta.34"
   },
   "devDependencies": {
     "@ant-design/pro-cli": "^2.1.0",

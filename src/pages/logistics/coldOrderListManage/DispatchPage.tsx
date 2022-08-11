@@ -1,31 +1,38 @@
 /*
  * @fileTile: 冷链-调度界面
- * @Description: 
+ * @Description:
  * @Autor: zsf
  * @Date: 2022-07-23 11:38:46
  * @LastEditTime: 2022-08-08 11:36:24
  */
-import React, { useState, useEffect } from 'react'
-import _ from 'lodash'
-import { history } from 'umi'
-import { InfoCircleOutlined } from '@ant-design/icons'
-import CustomerTable from './components/CustomerTable'
-import CarTable from './components/CarTable'
-import BasicMsg from './components/BasicMsg'
-import { Button, Space, notification, message, Modal } from 'antd'
-import { getMomentDate } from '@/utils/utils'
+import React, { useState, useEffect } from 'react';
+import _ from 'lodash';
+import { history } from 'umi';
+import { InfoCircleOutlined } from '@ant-design/icons';
+import CustomerTable from './components/CustomerTable';
+import CarTable from './components/CarTable';
+import BasicMsg from './components/BasicMsg';
+import { Button, Space, notification, message, Modal } from 'antd';
+import { getMomentDate } from '@/utils/utils';
 import { LeftOutlined } from '@ant-design/icons';
-import { getColdDetailInfo, smsSend, editExceptionDataCold, cancelColdOrder, editOrderCold, orderColdSchedule } from '@/services/Logistics'
-import styles from './dispatch.less'
+import {
+  getColdDetailInfo,
+  smsSend,
+  editExceptionDataCold,
+  cancelColdOrder,
+  editOrderCold,
+  orderColdSchedule,
+} from '@/services/Logistics';
+import styles from './dispatch.less';
 import { Loading } from '@/components/Loading';
 import ScheduleSuccess from '@/components/OrderDialog/ScheduleSuccess';
 import EditOrder from '@/components/OrderDialog/EditOrder';
 
-import DispatchResultModal from './components/DispatchResultModal'
+import DispatchResultModal from './components/DispatchResultModal';
 interface OrderDetailType {
-  orderVehicleList: any,//调度信息列表
-  orderInfo: Object,//订单信息
-  salesOrderList: any//订单详情
+  orderVehicleList: any; //调度信息列表
+  orderInfo: Object; //订单信息
+  salesOrderList: any; //订单详情
 }
 
 interface OrderStatusObjProps {
@@ -35,13 +42,13 @@ interface OrderStatusObjProps {
 export default function DispatchPage(props: any) {
   const { orderNo } = props.location.query; // url传递的参数
 
-  const [basicForm, setBasicForm] = useState({})
+  const [basicForm, setBasicForm] = useState({});
   const [orderDetail, setOrderDetail] = useState<OrderDetailType>({
     orderVehicleList: [],
     orderInfo: {},
-    salesOrderList: []
-  }) //订单详情数据
-  const [dispatchVisible, setDispatchVisible] = useState(false) //订单详情数据
+    salesOrderList: [],
+  }); //订单详情数据
+  const [dispatchVisible, setDispatchVisible] = useState(false); //订单详情数据
   const [orderStatusObj, setOrderStatusObj] = useState<OrderStatusObjProps>({});
   const [loading, setLoading] = useState(false);
   const [editSuccessVisible, setEditSuccessVisible] = useState(false); // 订单修改/取消订单弹窗
@@ -54,13 +61,13 @@ export default function DispatchPage(props: any) {
     transportOrderNo: '',
     drivers: '',
     smsFlag: '',
-  }) //订单详情数据
+  }); //订单详情数据
 
-  const [editingKeyArr, setEditingKeyArr] = useState<number[]>([]);//当前编辑的客户
+  const [editingKeyArr, setEditingKeyArr] = useState<number[]>([]); //当前编辑的客户
 
   useEffect(() => {
-    getOrderDetail()
-  }, [])
+    getOrderDetail();
+  }, []);
   // 获取订单信息
   const getOrderDetail = () => {
     setLoading(true);
@@ -68,18 +75,28 @@ export default function DispatchPage(props: any) {
       const tempEditingKeyArr = [];
       let regExp1 = /^1(3|4|5|6|7|8|9)\d{9}$/;
       for (let i = 0; i < data.salesOrderList.length; i++) {
-
         const item = data.salesOrderList[i];
-        if (!(item.salesman && item.salesmanContact && regExp1.test(item.salesmanContact) && item.orderTime && item.customerName && item.customerTelephone && regExp1.test(item.customerTelephone) && item.deliveryTime && item.customerAddr)) {
+        if (
+          !(
+            item.salesman &&
+            item.salesmanContact &&
+            regExp1.test(item.salesmanContact) &&
+            item.orderTime &&
+            item.customerName &&
+            item.customerTelephone &&
+            regExp1.test(item.customerTelephone) &&
+            item.deliveryTime &&
+            item.customerAddr
+          )
+        ) {
           tempEditingKeyArr.push(i);
         }
       }
       setEditingKeyArr(tempEditingKeyArr);
-    }
+    };
     getColdDetailInfo({ orderNo }).then((res: any) => {
       if (res.code === 200) {
-
-        setOrderDetail(res.data)
+        setOrderDetail(res.data);
         validateData(res.data);
         setOrderStatusObj({
           orderStatus: res.data.orderInfo?.orderStatus,
@@ -87,13 +104,13 @@ export default function DispatchPage(props: any) {
         });
         setLoading(false);
       } else {
-        setOrderDetail({})
+        setOrderDetail({});
 
         setLoading(false);
-        message.error(res.msg || '获取订单详情失败')
+        message.error(res.msg || '获取订单详情失败');
       }
-    })
-  }
+    });
+  };
   // 发送短信
   const sendMsg = () => {
     setMessageLoading(true);
@@ -126,82 +143,77 @@ export default function DispatchPage(props: any) {
   const handleValidateData = () => {
     // 基础信息中是否有未填
 
-    const errorFields = basicForm.getFieldsError().filter((it: any) => it.errors.length).length
-    if (errorFields) return false
+    const errorFields = basicForm.getFieldsError().filter((it: any) => it.errors.length).length;
+    if (errorFields) return false;
 
-    const { salesOrderList } = orderDetail
+    const { salesOrderList } = orderDetail;
     // 校验客户信息是否没保存
     if (editingKeyArr.toString()) {
       notification.warning({
         icon: <InfoCircleOutlined style={{ color: 'red' }} />,
         message: <span style={{ color: 'red' }}>提示</span>,
         description: `第${editingKeyArr[0] + 1}条数据没保存哦`,
-
-
-      })
-      return false
+      });
+      return false;
     }
     // 校验货物信息是否没保存
-    let editGood = []
-    let editGoodNull = []
+    let editGood = [];
+    let editGoodNull = [];
     for (let i = 0; i < salesOrderList.length; i++) {
       let orderGoodsList = salesOrderList[i].orderGoodsList;
       for (let j = 0; j < orderGoodsList.length; j++) {
         let orderGoodsListObj = orderGoodsList[j];
         const { goodsType, productLevel, goodsNumber, goodsAvgWeight } = orderGoodsListObj;
         if (!goodsType || !productLevel || !goodsNumber || !goodsAvgWeight) {
-          editGood.push(i + 1)
-
+          editGood.push(i + 1);
         }
       }
       if (!orderGoodsList || !orderGoodsList.length) {
-        editGoodNull.push(i + 1)
+        editGoodNull.push(i + 1);
       }
     }
     if (editGoodNull.length) {
       notification.warning({
         icon: <InfoCircleOutlined style={{ color: 'red' }} />,
         message: <span style={{ color: 'red' }}>提示</span>,
-        description: <>
-          第
-          {
-            editGoodNull.map((it) => {
-              return <span>【{it}】</span>
-            })
-          }
-          条销售单存在货物为空，请追加货物或确认删除销售单
-        </>
-      })
-      return false
+        description: (
+          <>
+            第
+            {editGoodNull.map((it) => {
+              return <span>【{it}】</span>;
+            })}
+            条销售单存在货物为空，请追加货物或确认删除销售单
+          </>
+        ),
+      });
+      return false;
     }
-    let newGoods = [...new Set(editGood)]
+    let newGoods = [...new Set(editGood)];
     if (newGoods.length) {
       notification.warning({
         icon: <InfoCircleOutlined style={{ color: 'red' }} />,
         message: <span style={{ color: 'red' }}>提示</span>,
-        description: <>
-          第
-          {
-            newGoods.map((it) => {
-              return <span>【{it}】</span>
-            })
-          }
-          条数据未保存货物信息
-        </>
-
-
-      })
-      return false
+        description: (
+          <>
+            第
+            {newGoods.map((it) => {
+              return <span>【{it}】</span>;
+            })}
+            条数据未保存货物信息
+          </>
+        ),
+      });
+      return false;
     }
-    return true
-  }
+    return true;
+  };
 
   const updateOrderDetail = (val: any, name: string) => {
     setOrderDetail({
       ...orderDetail,
-      [name]: val
-    })
-  }
+      [name]: val,
+    });
+  };
   // 点击按钮事件
   const preSubmit = async (type: string) => {
     try {
@@ -218,15 +230,15 @@ export default function DispatchPage(props: any) {
       edit: '修改订单',
     };
     // 没校验通过 不能提交
-    const isValidate = handleValidateData()
-    if (!isValidate) return
+    const isValidate = handleValidateData();
+    if (!isValidate) return;
     Modal.confirm({
       content: `确认${obj[type]}吗？`,
       okText: '确认',
       cancelText: '取消',
       centered: true,
       style: {
-        zIndex: 9999
+        zIndex: 9999,
       },
       onOk: () => {
         if (type == 'schedule') {
@@ -238,7 +250,7 @@ export default function DispatchPage(props: any) {
         }
       },
     });
-  };  // 修改订单
+  }; // 修改订单
   const handleEditOrder = async () => {
     try {
       setLoading(true);
@@ -429,8 +441,8 @@ export default function DispatchPage(props: any) {
   const dispatchProps = {
     dispatchVisible,
     dialogObj,
-    setDispatchVisible
-  }
+    setDispatchVisible,
+  };
   const scheduleSuccessParams = {
     dispatchSuccessVisible,
     DialogObj: dialogObj,
@@ -451,8 +463,9 @@ export default function DispatchPage(props: any) {
     sendMsg,
     checkChange,
   };
-  const editable = ['1', '2', '4'].includes(orderStatusObj.orderStatus) || orderStatusObj.dataStatus == '2'//是否可编辑
-  const orderStatusDesc = _.get(orderDetail, 'orderInfo.orderStatusDesc', '')//状态
+  const editable =
+    ['1', '2', '4'].includes(orderStatusObj.orderStatus) || orderStatusObj.dataStatus == '2'; //是否可编辑
+  const orderStatusDesc = _.get(orderDetail, 'orderInfo.orderStatusDesc', ''); //状态
   return (
     <div className={styles.dispatchWarp}>
       {dispatchVisible ? <DispatchResultModal {...dispatchProps} /> : ''}
@@ -466,7 +479,7 @@ export default function DispatchPage(props: any) {
       <Space align="baseline" className={styles.pageHeader}>
         <div
           onClick={() => {
-            history.go(-1);
+            history.push({ pathname: '/logistics/coldOrder/list' });
           }}
         >
           <LeftOutlined />
@@ -474,31 +487,36 @@ export default function DispatchPage(props: any) {
           <span style={{ color: '#1890ff' }}>{orderStatusDesc ? `(${orderStatusDesc})` : ''}</span>
         </div>
       </Space>
-      {loading ? '' :
+      {loading ? (
+        ''
+      ) : (
         <>
           <CarTable
             updateOrderDetail={updateOrderDetail}
             editable={editable}
             orderStatusObj={orderStatusObj}
-            orderVehicleList={_.get(orderDetail, 'orderVehicleList', [])} />
+            orderVehicleList={_.get(orderDetail, 'orderVehicleList', [])}
+          />
           <BasicMsg
             orderInfo={{
               ...orderDetail?.orderInfo,
               abutmentTime: getMomentDate(_.get(orderDetail, 'orderInfo.abutmentTime', '')),
               createTime: getMomentDate(_.get(orderDetail, 'orderInfo.createTime', '')),
               planDeliveryTime: getMomentDate(_.get(orderDetail, 'orderInfo.planDeliveryTime', '')),
-              actualDeliveryTime: getMomentDate(_.get(orderDetail, 'orderInfo.actualDeliveryTime', '')),
+              actualDeliveryTime: getMomentDate(
+                _.get(orderDetail, 'orderInfo.actualDeliveryTime', ''),
+              ),
             }}
             editable={editable}
             setBasicForm={setBasicForm}
-            updateOrderDetail={updateOrderDetail} />
+            updateOrderDetail={updateOrderDetail}
+          />
           <CustomerTable
             salesOrderList={orderDetail.salesOrderList}
             editingKeyArr={editingKeyArr}
             updateOrderDetail={updateOrderDetail}
             setEditingKeyArr={setEditingKeyArr}
             editable={editable}
-
           />
           <div className={styles.btnWarp}>
             <Space>
@@ -509,7 +527,7 @@ export default function DispatchPage(props: any) {
                     preSubmit('schedule');
                   }}
                   htmlType="submit"
-                  key='dispatch'
+                  key="dispatch"
                 >
                   调度安排
                 </Button>
@@ -521,8 +539,7 @@ export default function DispatchPage(props: any) {
                     preSubmit('edit');
                   }}
                   htmlType="submit"
-                  key='edit'
-
+                  key="edit"
                 >
                   修改订单
                 </Button>
@@ -533,8 +550,7 @@ export default function DispatchPage(props: any) {
                   onClick={() => {
                     preSubmit('cancel');
                   }}
-                  key='cancle'
-
+                  key="cancle"
                 >
                   取消订单
                 </Button>
@@ -542,7 +558,9 @@ export default function DispatchPage(props: any) {
               <Button
                 type="primary"
                 onClick={() => {
-                  history.go(-1);
+                  history.push({
+                    pathname: '/logistics/coldOrder/list',
+                  });
                 }}
               >
                 返回
@@ -550,8 +568,7 @@ export default function DispatchPage(props: any) {
             </Space>
           </div>
         </>
-      }
-
+      )}
     </div>
-  )
+  );
 }
