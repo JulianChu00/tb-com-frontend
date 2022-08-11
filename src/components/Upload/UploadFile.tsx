@@ -3,25 +3,27 @@
  * @Description: 文件上传
  * @Autor: zsf
  * @Date: 2022-07-12 10:22:35
- * @LastEditTime: 2022-08-08 15:10:38
+ * @LastEditTime: 2022-08-11 09:41:27
  */
 import { InboxOutlined, LoadingOutlined, UploadOutlined } from '@ant-design/icons';
 import { message, Upload, Space, Button } from 'antd';
-import React, { useState } from 'react';
+import React, { useState, } from 'react';
 import { uploadPictures, uploadLogisticsFile } from '@/services/Basic';
 import "@/pages/commonStyle.less"
+
 const { Dragger } = Upload;
 
 interface uploadProps {
   accept?: string;
   isOrder?: boolean;
   value: any;
+  imgPath?:string,
   onChange: (val: any) => void;
   setIsError: (val: boolean) => void;
   setImportFile: (val: any) => void;
 }
 const UploadFile: React.FC<uploadProps> = (props) => {
-  const { accept, onChange, value, isOrder, setImportFile, setIsError } = props;
+  const { imgPath,accept, onChange, value, isOrder, setImportFile, setIsError } = props;
   const [uploading, setUploading] = useState(false); //上传Loading
   const defaultExtention = '.doc,.docx,.zip,.rar,.pdf,.jpeg,.png';
   let listType = 'text'
@@ -43,6 +45,7 @@ const UploadFile: React.FC<uploadProps> = (props) => {
     }
 
   }
+
   //   物流订单上传
   const uploadOrderExcel = (file: any) => {
     setUploading(true);
@@ -139,7 +142,7 @@ const UploadFile: React.FC<uploadProps> = (props) => {
           <Upload
             {...uploadProps}
           >
-            {value ? <img src={value.filePath} alt="avatar" style={{ maxWidth: '100%' ,width:'auto'}} /> : <Button icon={<UploadOutlined />}>Upload</Button>}
+            {value ? <img src={`${imgPath}logistics/fileUploadBase/preview?id=${value.id}`} alt="avatar" style={{ maxWidth: '100%' ,width:'auto'}} /> : <Button icon={<UploadOutlined />}>Upload</Button>}
           </Upload>
       }
     </>
