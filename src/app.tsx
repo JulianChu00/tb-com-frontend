@@ -1,7 +1,7 @@
 import type { MenuDataItem, Settings as LayoutSettings } from '@ant-design/pro-layout';
 import { PageLoading } from '@ant-design/pro-layout';
 import type { RunTimeLayoutConfig } from 'umi';
-import { history } from 'umi';
+import { history, KeepAlive } from 'umi';
 // import RightContent from '@/components/RightContent';
 import Footer from '@/components/Footer';
 import RightContent from '@/components/RightContent/index';
@@ -38,9 +38,8 @@ export async function getInitialState(): Promise<{
       //   history.push(loginPath);
       //   return null;
       // }
-      setRole(msg?msg.roles[0]:'')
+      setRole(msg ? msg.roles[0] : '');
       return msg?.user;
-      
     } catch (error) {
       history.push(loginPath);
     }
@@ -67,6 +66,8 @@ export async function getInitialState(): Promise<{
 
 // ProLayout 支持的api https://procomponents.ant.design/components/layout
 export const layout: RunTimeLayoutConfig = ({ initialState }) => {
+  const keepAliveRouteArr = ['/logistics/order/list', '/logistics/coldOrder/list'];
+  const detailArr = ['/logistics/order/dispatch', '/logistics/coldOrder/coldDispatch'];
   return {
     rightContentRender: (props) => (
       <>
@@ -90,6 +91,9 @@ export const layout: RunTimeLayoutConfig = ({ initialState }) => {
     // },
     onPageChange: () => {
       const { location } = history;
+      if (!detailArr.concat(keepAliveRouteArr).includes(location.pathname))
+        sessionStorage.removeItem('alive');
+
       // 如果访问页面不在menuData中，重定向至404.防止在地址栏输入路由名称进入页面
       if (initialState?.menuData?.length && location.pathname !== loginPath) {
         let filterList = filterArrForKey(initialState?.menuData, location.pathname);
@@ -111,7 +115,17 @@ export const layout: RunTimeLayoutConfig = ({ initialState }) => {
       return fixMenuItemIcon(initialState?.menuData);
     },
     childrenRender: (children, props) => {
-      return <>{children}</>;
+      return (
+        <>
+          {keepAliveRouteArr.includes(children.props.location.pathname) ? (
+            <KeepAlive when={true} saveScrollPosition="screen">
+              {children}
+            </KeepAlive>
+          ) : (
+            <div>{children}</div>
+          )}
+        </>
+      );
     },
     ...initialState?.settings,
     logo: <img src={`${IMAGE_PATH}/logo.png`} style={{ height: 48 }} />,

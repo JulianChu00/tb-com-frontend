@@ -1,6 +1,6 @@
 /*
  * @fileTile: 冷链-订单列表
- * @Description: 
+ * @Description:
  * @Autor: zsf
  * @Date: 2022-07-23 10:39:38
  * @LastEditTime: 2022-08-03 11:07:35
@@ -8,16 +8,12 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { Button, message } from 'antd';
-import { history } from 'umi';
+import { history, useActivate } from 'umi';
 import type { ProColumns, ProFormInstance } from '@ant-design/pro-components';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
-import {
-  logisticsOrderStatusList,
-  orderStatusList,
-  urgentStatusList,
-} from '@/utils/common';
+import { logisticsOrderStatusList, orderStatusList, urgentStatusList } from '@/utils/common';
 import { getOrderColdList, getModelFile } from '@/services/Logistics';
 import { getDictDataList } from '@/services/Common';
 
@@ -27,17 +23,21 @@ import { downloadUrl, exportData, getFormatDate, getCurrentDate } from '@/utils/
 import moment from 'moment';
 
 export default function ColdOrderListManage() {
-  const formRef = useRef<ProFormInstance>();//表格表单
+  const formRef = useRef<ProFormInstance>(); //表格表单
   const [queryParams, setQueryParams] = useState({}); //查询参数
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [deptNo, setDeptNo] = useState(''); //导出loading
   const [dictData, setDictData] = useState({}); //订单类型
 
+  // 缓存组件激活时触发
+  useActivate(() => {
+    if (!sessionStorage.getItem('alive')) reset();
+  });
   // 获取冷链订单类型
   const queryDictData = () => {
     getDictDataList({ dictType: 'sales_order_type' }).then((res: any) => {
       if (res.code === 200) {
-        let newUser = {}
+        let newUser = {};
         const defaultUser = {
           '0': '全部',
         };
@@ -46,15 +46,15 @@ export default function ColdOrderListManage() {
             text: `${item.dictLabel}`,
           };
         });
-        setDictData({ ...defaultUser, ...newUser })
+        setDictData({ ...defaultUser, ...newUser });
       } else {
-        setDictData({})
+        setDictData({});
       }
-    })
-  }
+    });
+  };
   useEffect(() => {
-    queryDictData()
-  }, [])
+    queryDictData();
+  }, []);
   const columns = [
     {
       title: '文件名',
@@ -249,16 +249,20 @@ export default function ColdOrderListManage() {
   const [uploadModalVisible, setUploadModalVisible] = useState(false); //上传文件弹窗
   const [uploadFile, setUploadFile] = useState(null);
   const [downLoading, setDownLoading] = useState(false); //下载模板loading
-
   const toOrderDetail = ({ orderNo }) => {
+    sessionStorage.setItem('alive', '1');
     history.push({
       pathname: '/logistics/coldOrder/coldDispatch',
       query: { orderNo },
     });
   };
-  // 刷新列表 
+  // 刷新列表
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数据
+  };
+  // 重置列表
+  const reset = () => {
+    ref?.current?.reset();
   };
   const onChange = (file: any) => {
     setUploadFile(file);
@@ -288,10 +292,14 @@ export default function ColdOrderListManage() {
   const getQueryParams = (params: any) => {
     let new_params = { ...params };
     if (new_params.abutmentTime) {
-      new_params.startTime = new_params.abutmentTime[0]?moment(new_params.abutmentTime[0]).format('YYYY-MM-DD'):'';
-      new_params.endTime = new_params.abutmentTime[1]?moment(new_params.abutmentTime[1]).format('YYYY-MM-DD'):'';
+      new_params.startTime = new_params.abutmentTime[0]
+        ? moment(new_params.abutmentTime[0]).format('YYYY-MM-DD')
+        : '';
+      new_params.endTime = new_params.abutmentTime[1]
+        ? moment(new_params.abutmentTime[1]).format('YYYY-MM-DD')
+        : '';
     }
-    new_params.orderType = 4
+    new_params.orderType = 4;
     if (new_params.salesOrderType == 0) delete new_params.salesOrderType;
     if (new_params.dataStatus == 0) delete new_params.dataStatus;
     if (new_params.orderStatus == 0) delete new_params.orderStatus;
@@ -302,16 +310,16 @@ export default function ColdOrderListManage() {
     new_params.orderNo && (new_params.orderNo = new_params.orderNo.trim());
     delete new_params.current;
     delete new_params.abutmentTime;
-    return new_params
-  }
+    return new_params;
+  };
   const downLoadData = () => {
     setExportLoading(true);
     if (formRef.current) {
       let params = formRef.current.getFieldsValue();
-      let new_params = getQueryParams(params)
+      let new_params = getQueryParams(params);
       new_params.pageNum = 1;
       new_params.pageSize = 99999999;
- 
+
       exportData(
         '/logistics/orderCold/exportList',
         { ...new_params },
@@ -319,7 +327,6 @@ export default function ColdOrderListManage() {
         `冷链订单数据-${getCurrentDate('MMDD')}.xlsx`,
       );
     }
-
   };
   const uploadProps = {
     uploadModalVisible,
@@ -331,8 +338,7 @@ export default function ColdOrderListManage() {
     value: uploadFile,
     showFooter: false,
     isOrder: true, //
-    isColdOrder: true//是否冷链订单
-
+    isColdOrder: true, //是否冷链订单
   };
   return (
     <GridContent>
@@ -363,7 +369,7 @@ export default function ColdOrderListManage() {
         }}
         toolBarRender={() => [
           <Button
-            key='import'
+            key="import"
             type="primary"
             onClick={() => {
               setUploadModalVisible(true);
@@ -372,7 +378,7 @@ export default function ColdOrderListManage() {
             导入
           </Button>,
           <Button
-            key='export'
+            key="export"
             type="primary"
             onClick={() => {
               downLoadData();
@@ -380,14 +386,14 @@ export default function ColdOrderListManage() {
           >
             导出
           </Button>,
-          <Button key='download' loading={downLoading} onClick={downloadModelFile}>
+          <Button key="download" loading={downLoading} onClick={downloadModelFile}>
             下载模板文件
           </Button>,
         ]}
         request={(params) => {
           setLoading(true);
-          
-          let new_params = getQueryParams(params)
+
+          let new_params = getQueryParams(params);
           new_params.pageNum = params.current ? params.current : 0;
 
           return getOrderColdList(new_params);
