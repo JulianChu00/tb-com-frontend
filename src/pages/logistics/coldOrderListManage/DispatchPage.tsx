@@ -67,6 +67,7 @@ export default function DispatchPage(props: any) {
 
   useEffect(() => {
     getOrderDetail();
+    window.scrollTo({ top: 0 }); // 勿删
   }, []);
   // 获取订单信息
   const getOrderDetail = () => {
