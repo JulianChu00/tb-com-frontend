@@ -2,7 +2,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-14 14:24:58
- * @LastEditTime: 2022-08-02 13:34:35
+ * @LastEditTime: 2022-08-16 09:41:13
  */
 import React, { useState } from 'react';
 import { Form, Input, Button, message } from 'antd';
@@ -25,6 +25,7 @@ const Login = (props: any) => {
         message.success('登录成功');
         fetchUserInfo();
       } else {
+        message.error(res.msg||'登录失败')
         setLoading(false);
       }
     });
