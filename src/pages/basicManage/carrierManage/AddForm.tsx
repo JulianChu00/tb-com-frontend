@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-02-09 08:58:41
- * @LastEditTime: 2022-07-26 14:17:53
+ * @LastEditTime: 2022-08-11 09:40:16
  */
 import React, { useState, useEffect } from 'react';
 import moment from 'moment'
@@ -12,6 +12,8 @@ import styles from '@/pages/commonStyle.less';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import UploadFile from '@/components/Upload/UploadFile'
 import { addCarrier } from '@/services/Basic'
+import { getModelFile } from '@/services/Logistics'
+
 const { RangePicker } = DatePicker;
 const { TextArea } = Input;
 const currentDate = moment().format('YYYY-MM-DD')
@@ -34,8 +36,18 @@ const AddForm: React.FC<addFromProps> = (props) => {
     const { handleEditConfirm, refreshData, addFormVisible, setAddFormVisible, editItem, setEditItem } = props;
     const [form] = Form.useForm();
     const [loading, setLoading] = useState(false) //点击父/母系品种
+    const [imgPath, setImgPath] = useState(''); //图片预览地址
 
-
+    const queryModelFile=()=>{
+        getModelFile({configKey:'sys.app.url'}).then((res:any)=>{
+          if(res.code===200){
+            setImgPath(res.msg)
+          }
+        })
+      }
+      useEffect(()=>{
+        queryModelFile()
+      },[])
     const handleCancel = () => {
         setAddFormVisible(false);
         setEditItem({});
@@ -259,7 +271,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                             label="营业执照"
                             name="businessLicense"
                         >
-                            <UploadFile />
+                            <UploadFile imgPath={imgPath}/>
                         </Form.Item>
                     </Col>
                     <Col span={12}>
@@ -267,7 +279,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                             label="道路运输许可证"
                             name="transportPermit"
                         >
-                            <UploadFile />
+                            <UploadFile imgPath={imgPath}/>
                         </Form.Item>
                     </Col>
                 </Row>

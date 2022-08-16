@@ -12,7 +12,7 @@ import {
 } from '@/services/Logistics';
 import { history } from 'umi';
 import type { DefaultOptionType } from 'antd/lib/select';
-import { randomString, exportData, getCurrentDate } from '@/utils/utils';
+import { randomString, exportData, getCurrentDate, getFormatDate } from '@/utils/utils';
 import { getDictDataList } from '@/services/Common';
 
 const { confirm } = Modal;
@@ -197,8 +197,8 @@ export default function Index() {
           optionRender: (searchConfig, formProps, dom) => {
             const params = formProps.form?.getFieldsValue();
             if (params.createTime) {
-              params.startTime = params.createTime[0];
-              params.endTime = params.createTime[1];
+              params.startTime = getFormatDate(params.createTime[0]);
+              params.endTime = getFormatDate(params.createTime[1]);
             }
             delete params.createTime;
             if (params.salesOrderType == '0') delete params.salesOrderType;

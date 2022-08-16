@@ -15,7 +15,7 @@ import { IMAGE_PATH, infoType, orderTypeList, transportStatusColor } from '@/uti
 import { getTransportOrderList, getCarrierList, updateTransportStatus } from '@/services/Logistics';
 import { DefaultOptionType } from 'antd/lib/select';
 import { history } from 'umi';
-import { exportData, getCurrentDate } from '@/utils/utils';
+import { exportData, getCurrentDate, getFormatDate } from '@/utils/utils';
 const { confirm } = Modal;
 const { Option } = Select;
 const RadioGroup = Radio.Group;
@@ -171,8 +171,8 @@ export default function Index() {
           optionRender: (searchConfig, formProps, dom) => {
             const params = formProps.form?.getFieldsValue();
             if (params.createTime) {
-              params.startTime = params.createTime[0];
-              params.endTime = params.createTime[1];
+              params.startTime = getFormatDate(params.createTime[0]);
+              params.endTime = getFormatDate(params.createTime[1]);
             }
             delete params.createTime;
             const orderTypeValue = formProps.form?.getFieldValue('orderType');

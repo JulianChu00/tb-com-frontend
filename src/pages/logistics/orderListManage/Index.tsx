@@ -7,8 +7,8 @@
  */
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Button, message, Tag } from 'antd';
-import { history } from 'umi';
+import { Button, message } from 'antd';
+import { history, useActivate } from 'umi';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
@@ -32,12 +32,22 @@ import {
 } from '@/utils/utils';
 
 export default function OrderListManage() {
+  const ref = useRef<ActionType>();
   const toOrderDetail = ({ orderNo }) => {
+    sessionStorage.setItem('alive', '1');
     history.push({
       pathname: '/logistics/order/dispatch',
       query: { orderNo, from: 'orderList' },
     });
   };
+  // 重置列表
+  const reset = () => {
+    ref?.current?.reset();
+  };
+  // 缓存组件激活时触发
+  useActivate(() => {
+    if (!sessionStorage.getItem('alive')) reset();
+  });
   useEffect(() => {}, []);
   const [queryParams, setQueryParams] = useState({}); //查询参数
   const [exportLoading, setExportLoading] = useState(false); //导出loading
@@ -242,7 +252,6 @@ export default function OrderListManage() {
     },
   ];
 
-  const ref = useRef<ActionType>();
   // 表格loading
   const [useLoading, setLoading] = useState(false);
   const [uploadModalVisible, setUploadModalVisible] = useState(false); //上传文件弹窗
