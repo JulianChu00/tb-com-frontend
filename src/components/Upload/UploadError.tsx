@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-20 14:43:47
- * @LastEditTime: 2022-08-01 16:26:26
+ * @LastEditTime: 2022-08-22 13:25:56
  */
 import React, { useState } from 'react';
 import { CloseCircleOutlined } from '@ant-design/icons';
@@ -11,7 +11,7 @@ import { Button, Space } from 'antd';
 import styles from './upload.less';
 
 export default function UploadError(props: any) {
-  const { importFile, setIsError, handleCancel,downloadModelFile } = props;
+  const { importFile, setIsError, handleCancel, downloadModelFile, isColdOrder } = props;
   return (
     <div className={styles.uploadWarp}>
       <div className={styles.uploadTitle}>
@@ -36,9 +36,15 @@ export default function UploadError(props: any) {
           <CloseCircleOutlined className={styles.closeIcon} /> 网络传输失败，请检查您的网络
         </p>
         <p>
-          <CloseCircleOutlined className={styles.closeIcon} /> 数据合法性校验未通过，请检查是否存在
-          <span className={styles.downLoadColor}>重复订单编号、订单编号为空或订单命名不规范</span>
-        </p>
+            <CloseCircleOutlined className={styles.closeIcon} /> 数据合法性校验未通过，请检查是否存在
+            <span className={styles.downLoadColor}>重复订单编号、订单编号为空或订单命名不规范</span>
+          </p>
+        {
+          isColdOrder ? <p>
+            <CloseCircleOutlined className={styles.closeIcon} /> 数据合法性校验未通过，请检查是否存在
+            <span className={styles.downLoadColor}>运单号、销售单号、业务员、货物类型不能为空；销售单、业务员、客户要一一对应，并且货物名称不能重复</span>
+          </p> : ''
+        }
       </div>
       <Space className={styles.btnWarp}>
         <Button
