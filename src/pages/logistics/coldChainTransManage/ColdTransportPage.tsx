@@ -57,6 +57,7 @@ export default function DispatchPage(props: object) {
   };
   useEffect(() => {
     getOrderDetail();
+    window.scrollTo({ top: 0 }); // 勿删
   }, []);
 
   const orderDetailProps = {
