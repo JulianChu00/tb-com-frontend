@@ -25,7 +25,10 @@ export default function UploadError(props: any) {
         <p>
           <CloseCircleOutlined className={styles.closeIcon} />
           你的表格不符合规范，
-          <span className={`${styles.downLoad} ${styles.downLoadColor}`} onClick={downloadModelFile}>
+          <span
+            className={`${styles.downLoad} ${styles.downLoadColor}`}
+            onClick={downloadModelFile}
+          >
             立即下载模板
           </span>
         </p>
@@ -36,15 +39,20 @@ export default function UploadError(props: any) {
           <CloseCircleOutlined className={styles.closeIcon} /> 网络传输失败，请检查您的网络
         </p>
         <p>
-            <CloseCircleOutlined className={styles.closeIcon} /> 数据合法性校验未通过，请检查是否存在
-            <span className={styles.downLoadColor}>重复订单编号、订单编号为空或订单命名不规范</span>
+          <CloseCircleOutlined className={styles.closeIcon} /> 数据合法性校验未通过，请检查是否存在
+          <span className={styles.downLoadColor}>重复订单编号、订单编号为空或订单命名不规范</span>
+        </p>
+        {isColdOrder ? (
+          <p>
+            <CloseCircleOutlined className={styles.closeIcon} />{' '}
+            数据合法性校验未通过，请检查是否存在
+            <span className={styles.downLoadColor}>
+              运单号、销售单号、业务员、货物类型不能为空；销售单、业务员、客户要一一对应，并且货物名称不能重复
+            </span>
           </p>
-        {
-          isColdOrder ? <p>
-            <CloseCircleOutlined className={styles.closeIcon} /> 数据合法性校验未通过，请检查是否存在
-            <span className={styles.downLoadColor}>运单号、销售单号、业务员、货物类型不能为空；销售单、业务员、客户要一一对应，并且货物名称不能重复</span>
-          </p> : ''
-        }
+        ) : (
+          ''
+        )}
       </div>
       <Space className={styles.btnWarp}>
         <Button
