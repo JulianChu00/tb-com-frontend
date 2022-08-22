@@ -63,6 +63,7 @@ export default function TransportOrderDetail(props: object) {
 
   useEffect(() => {
     getOrderDetail();
+    window.scrollTo({ top: 0 }); // 勿删
   }, []);
   // 取消运输单
   const cancelOrder = async () => {
