@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2022-09-08 10:05:49
+ * @LastEditTime: 2022-09-08 13:25:52
  */
 
 import React, { useState, useRef } from 'react';
@@ -42,7 +42,7 @@ export default function Index() {
   const ref = useRef<ActionType>();
 
   const { initialState } = useModel('@@initialState');
-  const deptList = initialState?.deptList;
+  const deptList = initialState?.currentUser?.deptList;
 
   const [selectRowKey, setSelectRowKey] = useState([]); //选中数据
   const [selectRowItem, setSelectRowItem] = useState({}); //选中数据
