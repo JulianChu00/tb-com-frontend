@@ -46,15 +46,13 @@ export async function getInitialState(): Promise<{
 
   // 如果是登录页面，不执行
   if (history.location.pathname !== loginPath) {
-    const userMsg = await fetchUserInfo();
-    const currentUser = userMsg.user;
-    const deptList = userMsg.depts;
+    const currentUser = await fetchUserInfo();
     const menuData = (await queryCurrentUserMenus()) || [];
     console.log(menuData);
     return {
       fetchUserInfo,
       menuData,
-      deptList,
+      // deptList,
       currentUser,
       settings: defaultSettings,
     };
@@ -83,11 +81,9 @@ export const layout: RunTimeLayoutConfig = ({ initialState }) => {
     '/logistics/transportOrder/transportOrderDetail',
   ];
   return {
-    rightContentRender: (props) => (
-      <>
-        <RightContent />
-      </>
-    ),
+    rightContentRender: (props) => {
+      return <RightContent />;
+    },
     disableContentMargin: false,
     menu: { defaultOpenAll: true },
 

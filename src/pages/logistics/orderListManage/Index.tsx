@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2022-09-06 11:03:01
+ * @LastEditTime: 2022-09-08 10:44:07
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -103,23 +103,23 @@ export default function OrderListManage() {
       search: false,
       dataIndex: 'loadingPointContact',
     },
-    // {
-    //   title: '卸货点',
-    //   width: 150,
-    //   ellipsis: true,
-    //   align: 'center',
-    //   search: false,
-    //   dataIndex: 'loadingPointContact',
-    // },
-    
-    // {
-    //   title: '司机姓名-车牌号',
-    //   width: 150,
-    //   ellipsis: true,
-    //   align: 'center',
-    //   search: false,
-    //   dataIndex: 'loadingPointContact',
-    // },
+    {
+      title: '卸货点',
+      width: 150,
+      ellipsis: true,
+      align: 'center',
+      search: false,
+      dataIndex: 'unloadingPlace',
+    },
+
+    {
+      title: '司机姓名-车牌号',
+      width: 150,
+      ellipsis: true,
+      align: 'center',
+      search: false,
+      dataIndex: 'driverAndCarNo',
+    },
     {
       title: '联系方式',
       ellipsis: true,
