@@ -63,8 +63,7 @@ export const addDriver = async (data: any) => {
 // 查询字典数据
 export const getDictData = async (data: any) => {
     const res = await apiGet(`/system/dict/data/getDictByType`, data);
-    console.log(res)
-    return (res.data || []).map((val: any) => {
+    return (res?.data || []).map((val: any) => {
         return {
             ...val,
             label: val.dictLabel,
@@ -83,6 +82,20 @@ export const getCompany = async (data?: any) => {
             value: val.companyId,
         }
     })
+};
+// 司机列表查询
+export const getDriverList = async (params: any) => {
+    const data: any = await apiGet(`/logistics/driver/list`, params);
+    return {
+        success: true,
+        data: data.rows,
+        total: data.total,
+    };
+
+};
+// 批量删除司机
+export const delDriverList = async (params: any) => {
+    return await apiPost(`/logistics/driver/delete`, params);
 };
 // 查询关联司机
 export const queryDriverListByCarrierId = async (params: any) => {

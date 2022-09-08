@@ -4,6 +4,7 @@ import { ProFormUploadButton } from '@ant-design/pro-components';
 import { message, Modal, Upload } from 'antd';
 import type { RcFile, UploadFile, UploadProps } from 'antd/es/upload/interface';
 import React, { useState } from 'react';
+import '@/pages/commonStyle.less';
 
 const getBase64 = (file) =>
   new Promise((resolve, reject) => {
@@ -31,7 +32,6 @@ const App = (props) => {
       if (res.code === 200) {
         onChange(res.data);
         console.log(file);
-
         fileListCopy[0].status = 'done';
         setFileList(fileListCopy);
       } else {

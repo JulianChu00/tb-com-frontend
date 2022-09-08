@@ -1,76 +1,28 @@
 import { AffiliationList, orderTypeList } from '@/utils/common';
-import {
-  ProForm,
-  ProFormDateRangePicker,
-  ProFormSelect,
-  ProFormText,
-  ProFormUploadButton,
-  ProFormDigit,
-} from '@ant-design/pro-components';
-import { Modal, Form, Input, Col, Row, Button } from 'antd';
+import { ProFormSelect, ProFormText, ProFormDigit } from '@ant-design/pro-components';
+import { Modal, Form, Input, Col, Row, Button, message } from 'antd';
 import { useEffect, useState } from 'react';
+import { useModel } from 'umi';
 import UploadImg from '@/components/Upload/UploadImg';
 import type { RcFile, UploadProps } from 'antd/es/upload';
 import type { UploadFile } from 'antd/es/upload/interface';
 import { addDriver, getCompany, getDictData, uploadPictures } from '@/services/Basic';
+import styles from './transportOrderStyle.less';
 interface modalFormProps {
   modalVisit: boolean;
+  editItem: object;
+  drivertypes: any[];
   setModalVisit: (val: boolean) => void;
   refreshData: () => void;
 }
 const ModalForm: React.FC<modalFormProps> = (props) => {
-  const { refreshData, modalVisit, setModalVisit } = props;
+  const { refreshData, modalVisit, setModalVisit, editItem, drivertypes } = props;
   const [loading, setLoading] = useState(false); //点击父/母系品种
   const [companyName, setCompanyName] = useState(''); // 所属公司名称
   const [countName, setcountName] = useState(''); // 账号类型名称
   const [pictureInfo, setPictureInfo] = useState({}); // 照片
+  const { initialState } = useModel('@@initialState');
 
-  const drivertypes = [
-    {
-      createBy: 'admin',
-      createTime: '2022-09-06 08:06:18',
-      cssClass: null,
-      default: false,
-      dictCode: 148,
-      dictLabel: '驾驶员',
-      dictSort: 1,
-      dictType: 'sys_user_type',
-      dictValue: '12',
-      isDefault: 'N',
-      listClass: 'default',
-      params: {},
-      remark: '102',
-      searchValue: null,
-      status: '0',
-      updateBy: null,
-      updateTime: null,
-    },
-    {
-      createBy: 'admin',
-      createTime: '2022-09-06 08:06:41',
-      cssClass: null,
-      default: false,
-      dictCode: 149,
-      dictLabel: '驾驶员(冷链)',
-      dictSort: 2,
-      dictType: 'sys_user_type',
-      dictValue: '13',
-      isDefault: 'N',
-      listClass: 'default',
-      params: {},
-      remark: '354',
-      searchValue: null,
-      status: '0',
-      updateBy: null,
-      updateTime: null,
-    },
-  ].map((item) => {
-    return {
-      ...item,
-      label: item.dictLabel,
-      value: item.dictValue,
-    };
-  });
   const handleCancel = () => {
     setModalVisit(false);
     setLoading(false);
@@ -84,12 +36,14 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
     values.userTypeValue = countName;
     values.pictureInfo = pictureInfo;
     console.log('Success:', values);
-    addDriver(values);
+    addDriver(values).then((res) => {
+      if (res.code == 200) {
+        message.success('操作成功');
+        setModalVisit(false);
+      }
+    });
   };
 
-  const onFinishFailed = (errorInfo: any) => {
-    console.log('Failed:', errorInfo);
-  };
   useEffect(() => {}, []);
 
   return (
@@ -104,6 +58,7 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
         width="60%"
         visible={modalVisit}
         footer={null}
+        onCancel={handleCancel}
       >
         <Form
           labelCol={{ span: 6 }}
@@ -111,8 +66,10 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
           size="middle"
           labelAlign="right"
           labelWrap={true}
+          initialValues={{
+            ...editItem,
+          }}
           onFinish={onFinish}
-          onFinishFailed={onFinishFailed}
         >
           <Row>
             <Col span={12}>
@@ -198,6 +155,7 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
             <Col span={12}>
               <ProFormSelect
                 options={drivertypes}
+                className={styles.userType}
                 fieldProps={{
                   onChange(val, option: any) {
                     setcountName(option.label);
@@ -206,9 +164,6 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
                 name="userType"
                 label="账号类型"
               />
-              <span style={{ fontSize: 12, marginLeft: 30, color: 'red' }}>
-                *管理角色需要进行选择新增司机：冷链/非冷链
-              </span>
             </Col>
           </Row>
           <div style={{ display: 'flex', justifyContent: 'center' }}>

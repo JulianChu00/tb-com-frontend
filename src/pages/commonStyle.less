@@ -1,10 +1,10 @@
 @themeColor: #1890ff;
 @warnColor: #ff4d4f;
 /* 溢出省略 */
-.overFlowEllipsis{
+.overFlowEllipsis {
   overflow: hidden;
-  text-overflow:ellipsis;
   white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .antproTableSearch {
   margin-bottom: 16px;
@@ -13,75 +13,75 @@
   background: #fff;
 }
 .tableWarp {
- :global(.ant-table-thead > tr > th){
-   font-weight: bold;
- }
- :global(.ant-pro-card){
-   background-color:#fbfbfb ;
- }
+  :global(.ant-table-thead > tr > th) {
+    font-weight: bold;
+  }
+  :global(.ant-pro-card) {
+    background-color: #fbfbfb;
+  }
 }
 
-.flexBox{
-  display: flex;
-  justify-content: center;
-  align-items: center;
+.flexBox {
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.sortBtn{
-  cursor: pointer
+.sortBtn {
+  cursor: pointer;
 }
 
 .editText {
-  cursor: pointer;
   color: @themeColor;
+  cursor: pointer;
 }
 
 .deleteText {
-  cursor: pointer;
   color: @warnColor;
+  cursor: pointer;
 }
 
 .textarea {
   :global(textarea.ant-input) {
-    max-width: 626px;
     width: 626px;
-
+    max-width: 626px;
   }
 }
-.checkBoxWarp{
-    max-width: 626px;
-    width: 626px;
+.checkBoxWarp {
+  width: 626px;
+  max-width: 626px;
 }
 .itemStyle {
-  border: 1px solid rgb(217, 217, 217);
   width: 150px;
   height: 32px;
-  line-height: 32px;
   padding: 0 8px;
+  line-height: 32px;
+  border: 1px solid rgb(217, 217, 217);
 }
-.offline_row{
+.offline_row {
   background-color: #ccc;
 }
 .scrollWarp {
-  overflow-y: scroll;
   position: relative;
-  overflow: hidden;
   height: 45px;
+  overflow: hidden;
+  overflow-y: scroll;
   line-height: 45px;
 
   .sport_son {
     position: absolute;
     white-space: nowrap;
-    animation: sport 20s linear infinite;
     cursor: pointer;
+    animation: sport 20s linear infinite;
   }
   .sport_son:hover {
     animation-play-state: paused;
   }
 
   @keyframes sport {
-    0% {}
+    0% {
+    }
 
     100% {
       /* 父盒子宽度减去100% */
@@ -89,7 +89,11 @@
     }
   }
 }
-:global(.ant-upload.ant-upload-select-picture-card){
+:global(.ant-upload.ant-upload-select-picture-card) {
   width: 250px;
   height: 175px;
+}
+:global(.ant-form-item-extra) {
+  color: red !important;
+  font-size: 12px !important;
 }

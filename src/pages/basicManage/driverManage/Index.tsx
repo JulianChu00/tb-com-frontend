@@ -6,8 +6,21 @@
  * @LastEditTime: 2022-08-02 18:16:47
  */
 
-import React, { useState, useRef } from 'react';
-import { Button, Space, Modal, Select, message, Checkbox, Tag, Form, Input, Col, Row } from 'antd';
+import React, { useState, useRef, useEffect } from 'react';
+import {
+  Button,
+  Space,
+  Modal,
+  Select,
+  message,
+  Checkbox,
+  Tag,
+  Form,
+  Input,
+  Col,
+  Row,
+  Popconfirm,
+} from 'antd';
 import type { CheckboxChangeEvent } from 'antd/es/checkbox';
 import type { CheckboxValueType } from 'antd/es/checkbox/Group';
 import { ActionType, GridContent, ProList } from '@ant-design/pro-components';
@@ -17,37 +30,14 @@ import ModalForm from './Form';
 import styles from './transportOrderStyle.less';
 
 import { exportData, getCurrentDate, getFormatDate } from '@/utils/utils';
+import { delDriverList, getCompany, getDictData, getDriverList } from '@/services/Basic';
+import { useModel } from 'umi';
 const { confirm } = Modal;
 const CheckboxGroup = Checkbox.Group;
 export default function Index() {
   const ref = useRef<ActionType>();
 
-  const [driverList, setDriverList] = useState([
-    {
-      id: 1,
-      name: '张三',
-      carrierName: '天邦食品股份有限公司',
-      lishu: '公司内部员工',
-      tel: '17312781971',
-      birthday: '1994-10-10',
-      jiguan: '江苏-无锡',
-      driverAge: 3,
-      idCardNo: '413026199410107850',
-      joinDate: '2022-07-15',
-    },
-    {
-      id: 2,
-      name: '张三',
-      carrierName: '天邦食品股份有限公司',
-      lishu: '公司内部员工',
-      tel: '17312781971',
-      birthday: '1994-10-10',
-      jiguan: '江苏-无锡',
-      driverAge: 3,
-      idCardNo: '413026199410107850',
-      joinDate: '2022-07-15',
-    },
-  ]); //司机列表
+  const [driverList, setDriverList] = useState([]); //司机列表
   const [selectRowKey, setSelectRowKey] = useState([]); //选中数据
   const [selectRowItem, setSelectRowItem] = useState(null); //选中项
   const [queryParams, setQueryParams] = useState({}); //查询参数
@@ -55,13 +45,21 @@ export default function Index() {
   const [indeterminate, setIndeterminate] = useState(false);
   const [checkAll, setCheckAll] = useState(false);
 
-  const [data, setData] = useState<any[]>([]);
-  const [carrierValue, setCarrierValue] = useState<string>();
+  const [companyName, setCompanyName] = useState(''); // 所属公司名称
   const [useLoading, setLoading] = useState(false);
-  const [modalVisible, setModalVisible] = useState(false);
   const [modalVisit, setModalVisit] = useState(false);
   const [exportLoading, setExportLoading] = useState(false); //导出loading
-
+  const [editItem, setEditItem] = useState({}); //编辑
+  const { initialState } = useModel('@@initialState');
+  // 账户类型列表
+  const drivertypesSource = initialState?.drivertypes || [];
+  const drivertypes = drivertypesSource.map((item) => {
+    return {
+      ...item,
+      label: item.dictLabel,
+      value: item.dictValue,
+    };
+  });
   const rowSelection = {
     onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
       setSelectRowKey(selectedRowKeys);
@@ -87,16 +85,19 @@ export default function Index() {
     );
   };
   const onCheckAllChange = (e: CheckboxChangeEvent) => {
-    setSelectRowKey(e.target.checked ? driverList.map((val) => val.id) : []);
+    console.log(e, driverList);
+    setSelectRowKey(e.target.checked ? driverList.map((val) => val.driverId) : []);
     setSelectRowItem(e.target.checked ? driverList : []);
     setIndeterminate(false);
     setCheckAll(e.target.checked);
   };
-
+  useEffect(() => {}, []);
   const addFormProps = {
     modalVisit,
     setModalVisit,
     refreshData,
+    editItem,
+    drivertypes,
   };
   return (
     <GridContent>
@@ -105,7 +106,7 @@ export default function Index() {
         className={styles.listWarp}
         loading={useLoading}
         tableAlertRender={false}
-        rowKey="id"
+        rowKey="driverId"
         postData={(item) => {
           setLoading(false);
           return item;
@@ -115,11 +116,21 @@ export default function Index() {
         }}
         request={async (params) => {
           setQueryParams(params);
-          return {
-            success: true,
-            data: driverList,
-            total: driverList.length,
-          };
+          if (params.relations == '0') delete params.relations;
+          if (params.approvalStatus == '0') delete params.approvalStatus;
+          if (params.companyId == '0') delete params.companyId;
+          params.pageNum = params.current ? params.current : 0;
+          params.company = params.companyId ? companyName : null;
+          if (params.joinTime) {
+            params.timeStart = params.joinTime[0];
+            params.timeEnd = params.joinTime[1];
+          }
+          delete params.joinTime;
+          delete params.current;
+          console.log(params);
+          const res = await getDriverList(params);
+          setDriverList(res.data);
+          return res;
         }}
         pagination={{
           pageSize: 10,
@@ -144,20 +155,31 @@ export default function Index() {
           },
           title: {
             title: '所属承运商',
-            dataIndex: 'carrierNo',
+            dataIndex: 'companyId',
+            valueType: 'select',
+            request: async () => {
+              const data: any = await getCompany();
+              return [{ label: '全部', value: '0' }].concat(data);
+            },
+            fieldProps: {
+              onChange(val, option: any) {
+                setCompanyName(option.label);
+              },
+            },
+            initialValue: '0',
             search: true,
             render: (_, row) => {
-              const { name, carrierName, lishu, tel } = row;
+              const { name, company, relations, phone, approvalStatus } = row;
               return (
                 <Space size={20} className={styles.title}>
                   <span>姓名【{name || '--'}】</span>
                   <span>|</span>
-                  <span>所属承运商【{carrierName || '--'}】</span>
+                  <span>所属承运商【{company || '--'}】</span>
                   <span>|</span>
-                  <span>隶属关系【{lishu || '--'}】</span>
+                  <span>隶属关系【{relations || '--'}】</span>
                   <span>|</span>
-                  <span>手机【{tel || '--'}】</span>
-                  <Tag color="#87d068">待审核</Tag>
+                  <span>手机【{phone || '--'}】</span>
+                  <Tag color="#87d068">{approvalStatus || '待审核'}</Tag>
                 </Space>
               );
             },
@@ -165,19 +187,19 @@ export default function Index() {
           description: {
             search: false,
             render: (_, row) => {
-              const { birthday, jiguan, driverAge, idCardNo, joinDate } = row;
+              const { birth, place, driverTime, idCard, timeStart, timeEnd } = row;
               return (
                 <div className={styles.lineInfo}>
                   <Space size={10}>
-                    <span>出生日期【{birthday || '--'}】</span>
+                    <span>出生日期【{birth || '--'}】</span>
                     <span>|</span>
-                    <span>籍贯【{jiguan || '--'}】</span>
+                    <span>籍贯【{place || '--'}】</span>
                     <span>|</span>
-                    <span>驾龄【{driverAge || '--'}】</span>
+                    <span>驾龄【{driverTime || '--'}】</span>
                     <span>|</span>
-                    <span>身份证号【{idCardNo || '--'}】</span>
+                    <span>身份证号【{idCard || '--'}】</span>
                     <span>|</span>
-                    <span>加入日期【{joinDate || '--'}】</span>
+                    <span>加入日期【{timeStart + timeEnd || '--'}】</span>
                   </Space>
                 </div>
               );
@@ -187,7 +209,15 @@ export default function Index() {
           actions: {
             render: (text, row) => [
               <div key={row.id + 'edit'} className={styles.action}>
-                <Button key={row.id + 'edit'} size="small" type="primary" onClick={() => {}}>
+                <Button
+                  key={row.id + 'edit'}
+                  size="small"
+                  type="primary"
+                  onClick={() => {
+                    setEditItem(row);
+                    setModalVisit(true);
+                  }}
+                >
                   查看编辑
                 </Button>
                 <Button
@@ -204,45 +234,54 @@ export default function Index() {
             search: false,
             cardActionProps: 'extra',
           },
-          dispatcher: {
+          name: {
             title: '司机姓名',
             width: 150,
             ellipsis: true,
           },
-          telephone: {
+          phone: {
             title: '司机手机号',
             width: 150,
             ellipsis: true,
+            valueType: 'text',
           },
-          lishu: {
+          relations: {
             title: '隶属关系',
             valueType: 'select',
-            valueEnum: AffiliationList,
+            request: async () => {
+              const data: any = await getDictData({ dictType: 'driver_relations' });
+              return [{ label: '全部', value: '0' }].concat(data);
+            },
             initialValue: '0',
             ellipsis: true,
             width: 150,
           },
-          orderType: {
+          businessTypeList: {
             title: '业务类型',
             valueType: 'select',
-            valueEnum: orderTypeList,
-            initialValue: '0',
+            fieldProps: {
+              mode: 'multiple',
+            },
+            request: async () => getDictData({ dictType: 'business_type' }),
             width: 150,
             ellipsis: true,
           },
-          carNo: {
+          approvalStatus: {
             title: '状态',
             valueType: 'select',
-            valueEnum: statusList,
+            request: async () => {
+              const data: any = await getDictData({ dictType: 'approval_status' });
+              return [{ label: '全部', value: '0' }].concat(data);
+            },
             initialValue: '0',
             width: 150,
             ellipsis: true,
           },
-          createTime: {
+          joinTime: {
             title: '加入时间',
             ellipsis: true,
             width: 150,
-            valueType: 'dateTimeRange',
+            valueType: 'dateRange',
           },
         }}
         headerTitle={
@@ -250,22 +289,38 @@ export default function Index() {
             <Checkbox indeterminate={indeterminate} onChange={onCheckAllChange} checked={checkAll}>
               全选
             </Checkbox>
-            <Button
-              key="examine"
-              onClick={() => {
-                alert('add');
-              }}
-            >
-              审核
-            </Button>
-            <Button
-              key="delete"
-              onClick={() => {
-                alert('add');
-              }}
-            >
-              删除
-            </Button>
+            {initialState?.isAdmin ? (
+              <>
+                <Popconfirm
+                  key="examine"
+                  disabled={!selectRowItem || !selectRowItem.length}
+                  title="确定删除吗?"
+                  onConfirm={() => {
+                    console.log(selectRowItem);
+                    // delDriverList(selectRowItem)
+                  }}
+                  okText="确定"
+                  cancelText="取消"
+                >
+                  <Button disabled={!selectRowItem || !selectRowItem.length}>审核</Button>
+                </Popconfirm>
+                <Popconfirm
+                  key="delete"
+                  disabled={!selectRowItem || !selectRowItem.length}
+                  title="确定删除吗?"
+                  onConfirm={() => {
+                    console.log(selectRowItem);
+                    delDriverList(selectRowItem);
+                  }}
+                  okText="确定"
+                  cancelText="取消"
+                >
+                  <Button disabled={!selectRowItem || !selectRowItem.length}>删除</Button>
+                </Popconfirm>
+              </>
+            ) : (
+              <></>
+            )}
           </Space>
         }
         toolbar={{
@@ -274,6 +329,7 @@ export default function Index() {
               key="add"
               onClick={() => {
                 setModalVisit(true);
+                setEditItem({ userType: drivertypes.length == 1 ? [drivertypes[0].value] : [] });
               }}
             >
               新增

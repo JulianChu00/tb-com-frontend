@@ -106,6 +106,20 @@
     border-radius: 100%;
   }
 }
+.userType {
+  position: relative;
+  &::after {
+    position: absolute;
+    top: 52px;
+    left: 0;
+    width: 100%;
+    color: red !important;
+    font-size: 12px;
+    text-align: left;
+    content: '*管理角色需要进行选择新增司机：冷链/非冷链';
+  }
+}
+
 .btn {
   :global(.ant-modal-header) {
     border-radius: 10px 10px 0 0;

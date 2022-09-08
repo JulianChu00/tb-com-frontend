@@ -78,6 +78,13 @@ export const unloadingStatusList = {
     3: '已完成',
     4: '卸货异常'
 }
+// 隶属关系
+export const AffiliationList = {
+    0: '全部',
+    1: '公司内部员工',
+    2: '合作物流公司',
+    3: '外聘工作',
+}
 // 司机管理列表-状态下拉
 export const statusList = {
     0: '全部',
