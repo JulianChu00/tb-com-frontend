@@ -3,6 +3,7 @@
         margin-bottom: 8px;
         border: 1px solid #cfcfcf;
         border-radius: 5px;
+        position: relative;
     }
 
     :global(.ant-list .ant-list-item):hover {
@@ -21,7 +22,10 @@
         right: 16px;
     }
     :global(.ant-pro-list-row-header-title){
-        display: block;
+        display: block !important;
+    }
+    :global(.ant-pro-list .ant-pro-list-row-header-title){
+        display: block !important;
     }
     .listTitleWarp{
         display: flex;
@@ -49,4 +53,15 @@
 
     }
 
+}
+.driverBtn{
+    position: absolute;
+    right: 28px;
+    top: 50px;
+}
+.relationModal{
+    margin: 16px 0;
+    :global(.ant-checkbox-group-item){
+        margin-bottom: 16px;
+    }
 }

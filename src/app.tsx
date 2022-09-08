@@ -26,6 +26,7 @@ export const initialStateConfig = {
 export async function getInitialState(): Promise<{
   settings?: Partial<LayoutSettings>;
   currentUser?: {};
+  deptList?: [];
   loading?: boolean;
   menuData?: MenuDataItem[];
   fetchUserInfo?: () => Promise<{} | undefined>;
@@ -34,24 +35,25 @@ export async function getInitialState(): Promise<{
   const fetchUserInfo = async () => {
     try {
       const msg: any = await getUserInfo({});
-      // if (msg.code !== 200) {
-      //   history.push(loginPath);
-      //   return null;
-      // }
+
       setRole(msg ? msg.roles[0] : '');
-      return msg?.user;
+      return msg;
     } catch (error) {
       history.push(loginPath);
     }
     return undefined;
   };
+
   // 如果是登录页面，不执行
   if (history.location.pathname !== loginPath) {
-    const currentUser = await fetchUserInfo();
+    const userMsg = await fetchUserInfo();
+    const currentUser = userMsg.user;
+    const deptList = userMsg.depts;
     const menuData = (await queryCurrentUserMenus()) || [];
     return {
       fetchUserInfo,
       menuData,
+      deptList,
       currentUser,
       settings: defaultSettings,
     };
@@ -60,14 +62,25 @@ export async function getInitialState(): Promise<{
   return {
     fetchUserInfo,
     menuData: [],
+    deptList: [],
     settings: defaultSettings,
   };
 }
 
 // ProLayout 支持的api https://procomponents.ant.design/components/layout
 export const layout: RunTimeLayoutConfig = ({ initialState }) => {
-  const keepAliveRouteArr = ['/logistics/order/list', '/logistics/coldOrder/list'];
-  const detailArr = ['/logistics/order/dispatch', '/logistics/coldOrder/coldDispatch'];
+  const keepAliveRouteArr = [
+    '/logistics/order/list',
+    '/logistics/coldOrder/list',
+    '/logistics/transportOrder/list',
+    '/logistics/coldChainOrder/list',
+  ];
+  const detailArr = [
+    '/logistics/order/dispatch',
+    '/logistics/coldOrder/coldDispatch',
+    '/logistics/coldChainOrder/transportOrderDetail',
+    '/logistics/transportOrder/transportOrderDetail',
+  ];
   return {
     rightContentRender: (props) => (
       <>
