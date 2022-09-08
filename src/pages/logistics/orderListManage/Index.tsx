@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2022-09-08 10:44:07
+ * @LastEditTime: 2022-09-08 14:46:10
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -146,26 +146,7 @@ export default function OrderListManage() {
         );
       },
     },
-    {
-      title: '订单发起部门',
-      width: 150,
-      ellipsis: true,
-      align: 'center',
-      hideInTable: true,
-      dataIndex: 'deptNo',
-      formItemProps: { label: '组织&部门' },
-      renderFormItem: () => {
-        return (
-          <OrganizationTreeSelect
-            showSearch={true}
-            onChange={(val: []) => {
-              console.log(val, '选择的组织');
-              setDeptNo(val[0].id);
-            }}
-          />
-        );
-      },
-    },
+
     {
       title: '创建人',
       ellipsis: true,
@@ -230,6 +211,27 @@ export default function OrderListManage() {
           </div>
         ) : (
           <span>{logisticsOrderStatusList[text]}</span>
+        );
+      },
+    },
+    {
+      title: '订单发起部门',
+      width: 150,
+      ellipsis: true,
+      align: 'center',
+      hideInTable: true,
+      dataIndex: 'deptNo',
+      formItemProps: { label: '组织&部门' },
+      renderFormItem: () => {
+        return (
+          <div style={{ width: 300 }}>
+            <OrganizationTreeSelect
+              showSearch={true}
+              onChange={(val: []) => {
+                setDeptNo(val[0].id);
+              }}
+            />
+          </div>
         );
       },
     },
