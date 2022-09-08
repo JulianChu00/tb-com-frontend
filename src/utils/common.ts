@@ -78,3 +78,10 @@ export const unloadingStatusList = {
     3: '已完成',
     4: '卸货异常'
 }
+// 司机管理列表-状态下拉
+export const statusList = {
+    0: '全部',
+    1: '待审核',
+    2: '已审核',
+    3: '已删除',
+}

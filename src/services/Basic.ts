@@ -56,3 +56,31 @@ export const fileStoragePreviewFile = async (data: any) => {
 export const uploadColdChainFile = async (data: any) => {
     return await apiPost(`/logistics/coldChain/upload`, data);
 };
+// 新增司机
+export const addDriver = async (data: any) => {
+    return await apiPost(`/logistics/driver/add`, data);
+};
+// 查询字典数据
+export const getDictData = async (data: any) => {
+    const res = await apiGet(`/system/dict/data/getDictByType`, data);
+    console.log(res)
+    return (res.data || []).map((val: any) => {
+        return {
+            ...val,
+            label: val.dictLabel,
+            value: val.dictValue,
+        }
+    })
+};
+// 所属公司查询
+export const getCompany = async (data?: any) => {
+    const res = await apiGet(`/logistics/driver/getCompany`, data);
+    console.log(res)
+    return (res.data || []).map((val: any) => {
+        return {
+            ...val,
+            label: val.company,
+            value: val.companyId,
+        }
+    })
+};
