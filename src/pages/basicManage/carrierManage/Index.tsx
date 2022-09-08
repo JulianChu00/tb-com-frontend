@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2022-09-07 16:21:35
+ * @LastEditTime: 2022-09-08 10:05:49
  */
 
 import React, { useState, useRef } from 'react';
@@ -22,7 +22,7 @@ import {
   fileStoragePreviewFile,
 } from '@/services/Basic';
 import styles from './carrierStyle.less';
-import AddForm from './AddForm';
+import AddForm from './add/AddForm';
 import { getMomentDate, exportFile } from '@/utils/utils';
 import { IMAGE_PATH } from '@/utils/common';
 import { getRole } from '@/utils/session';
@@ -213,6 +213,7 @@ export default function Index() {
   const addFormProps = {
     addFormVisible,
     editItem,
+    deptList,
     setEditItem,
     setAddFormVisible,
     refreshData,
@@ -389,6 +390,7 @@ export default function Index() {
                 businessLicenseFileId,
                 transportPermitFileId,
                 createTime,
+                relRegionalNames,
               } = row;
               return (
                 <div>
@@ -478,6 +480,7 @@ export default function Index() {
                         合同有效期【{contractStartTime || '-'}~~{contractEndTime || '-'}】
                       </span>
                       <span>创建时间【{createTime}】</span>
+                      {relRegionalNames ? <span>关联大区【{relRegionalNames}】</span> : ''}
                     </Space>
                   </div>
                   <Button
