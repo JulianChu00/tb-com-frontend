@@ -110,11 +110,11 @@ export const fixMenuItem = (data: MenuDataItem[]) => {
       path: '/basic',
       redirect: '/basic/carrier',
     },
-    {
-      path: '/basic/driver',
-      name: '司机管理',
-      component: './basicManage/driverManage/Index',
-    },
+    // {
+    //   path: '/basic/driver',
+    //   name: '司机管理',
+    //   component: './basicManage/driverManage/Index',
+    // },
     // {
     //   path: '/logistics/transportOrderDetail',
     //   name: '运输单详情',

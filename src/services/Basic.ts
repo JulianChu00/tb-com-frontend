@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-18 10:19:45
- * @LastEditTime: 2022-08-01 15:53:11
+ * @LastEditTime: 2022-09-07 14:22:40
  */
 
 
@@ -83,4 +83,38 @@ export const getCompany = async (data?: any) => {
             value: val.companyId,
         }
     })
+};
+// 查询关联司机
+export const queryDriverListByCarrierId = async (params: any) => {
+    const data: any = await apiGet(`/logistics/carrier/queryDriverListByCarrierId`, params);
+    return {
+        success: true,
+        data: data.rows,
+        total: data.total,
+    };
+};
+// 按搜索条件查询关联司机
+export const queryDriverList = async (params: any) => {
+    const data: any = await apiGet(`/logistics/carrier/queryDriverList`, params);
+    return {
+        success: true,
+        data: data.rows,
+        total: data.total,
+    };
+};
+// 解绑承运商-司机
+export const unboundDriver = async (data: any) => {
+    return await apiPost(`/logistics/driver/unboundDriver`, data);
+};
+// 绑定承运商-司机
+export const bindDriver = async (data: any) => {
+    return await apiPost(`/logistics/driver/bindDriver`, data);
+};
+// 查询承运商-关联大区
+export const carrierRegionalRelation = async (data: any) => {
+    return await apiGet(`/logistics/carrierRegionalRelation/list`, data);
+};
+// 承运商-关联大区
+export const relationRegional = async (data: any) => {
+    return await apiPost(`/logistics/carrierRegionalRelation/relationRegional`, data);
 };
