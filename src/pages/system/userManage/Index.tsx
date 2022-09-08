@@ -1,21 +1,24 @@
 /*
  * @fileTile: 用户管理
- * @Description: 
+ * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:50:18
- * @LastEditTime: 2022-07-14 16:27:24
+ * @LastEditTime: 2022-09-08 14:54:21
  */
 
-
-import React, { useState, useRef,useEffect } from 'react';
-import { Select, Button, Modal, message,Tag } from 'antd';
+import React, { useState, useRef, useEffect } from 'react';
+import { Select, Button, Modal, message, Tag } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
-import { Users, UsersDelete,getInfoByUserId } from '@/services/System';
-import { useCallbackState} from '@/utils/utils';
+import {
+  Users,
+  UsersDelete,
+  getInfoByUserId,
+  getDictByType,
+  getOwnDeptTree,
+} from '@/services/System';
 import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
 import AddForm from './AddForm';
-import moment from 'moment';
 const { confirm } = Modal;
 
 interface EditItem {
@@ -31,48 +34,66 @@ interface EditItem {
   email: string;
 }
 
-export default function UserManage( ) {
+export default function UserManage() {
   const ref = useRef<ActionType>();
   const [addFormVisible, setAddFormVisible] = useState(false); //新增/编辑弹窗
   // 显示loading加载
   const [loading, setLoading] = useState(false);
-  const [userRoleApi,setUserRoleApi]=useState([])
-  const [rolesApi,setRolesApi]=useState([])
-  
+  const [userRoleApi, setUserRoleApi] = useState([]);
+  const [rolesApi, setRolesApi] = useState([]);
+  const [userTypeList, setUserTypeList] = useState({});
+
   const [editItem, setEditItem] = useState<EditItem>({
     userId: 0,
     userName: '',
     nickName: '',
     phonenumber: '',
-    sex:'',
+    sex: '',
     createTime: '',
     status: '',
     remark: '',
     password: '',
     email: '',
   }); //编辑数据
+
+  useEffect(() => {
+    queryDictByType();
+  }, []);
+  const queryDictByType = () => {
+    getDictByType({ dictType: 'sys_user_type' }).then((res: any) => {
+      if (res.code === 200) {
+        const data = {};
+        for (let i = 0; i < res.data.length; i++) {
+          const it = res.data[i];
+          data[it.dictValue] = it.dictLabel;
+        }
+        setUserTypeList(data);
+      } else {
+        setUserTypeList([]);
+      }
+    });
+  };
   // 刷新列表
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数
   };
-  
+
   // 删除数据
   const handleDelete = (record: any) => {
     UsersDelete({ ids: [record.userId] }).then((res: any) => {
-      if(res.code==200){
+      if (res.code == 200) {
         message.success('删除成功！');
         refreshData();
-      }
-      else{
-        message.error(res.msg)
+      } else {
+        message.error(res.msg);
       }
     });
   };
-  
+
   // 删除数据确认
-  const handleDeleteConfirm=(record: any)=>{
+  const handleDeleteConfirm = (record: any) => {
     confirm({
-      title:'确认删除吗?',
+      title: '确认删除吗?',
       icon: <ExclamationCircleOutlined />,
       okText: '是',
       okType: 'danger',
@@ -80,81 +101,73 @@ export default function UserManage( ) {
       onOk() {
         handleDelete(record);
       },
-    })
-
-  }
+    });
+  };
   // 编辑函数的书写,并且监听userId的改变
   const handleEdit = (record: any) => {
     const userId = record.userId;
     const params = { userId };
     getInfoByUserId({ userId: userId }).then((res: any) => {
       if (res.code == 200) {
-        setUserRoleApi(res.data['roleIds'])
-        setRolesApi(res.data['roles'])
+        setUserRoleApi(res.data['roleIds']);
+        setRolesApi(res.data['roles']);
         setAddFormVisible(true);
       } else {
-        setUserRoleApi([])
-        setRolesApi([])
+        setUserRoleApi([]);
+        setRolesApi([]);
         setAddFormVisible(true);
       }
-      })
-      setEditItem(record);
+    });
+    setEditItem(record);
   };
 
   const columns = [
     {
-      title:'用户编号',
-      ellipsis: true,
-      dataIndex: 'userId',
-      width: 50,
-      align: 'center',
-    },
-    {
-      title:'登录账号',
+      title: '登录账号',
       align: 'center',
       width: 80,
       ellipsis: true,
       dataIndex: 'userName',
     },
     {
-      title:'用户名称',
+      title: '用户名称',
       align: 'center',
       width: 80,
       ellipsis: true,
       dataIndex: 'nickName',
     },
     {
-      title:'手机号',
+      title: '手机号',
       width: 100,
       align: 'center',
       ellipsis: true,
       dataIndex: 'phonenumber',
     },
     {
-      title:'性别',
+      title: '性别',
       align: 'center',
       ellipsis: true,
       width: 50,
-      search:false,
+      search: false,
       dataIndex: 'sex',
-      valueEnum:{
+      valueEnum: {
         0: { text: '男' },
         1: { text: '女' },
       },
-      renderText:(text: string)=>{
-        return <span>{text=='1'?'女':'男'}</span>
-      }
+      renderText: (text: string) => {
+        return <span>{text == '1' ? '女' : '男'}</span>;
+      },
     },
     {
-      title:'邮箱',
+      title: '邮箱',
       ellipsis: true,
-      search:false,
+      search: false,
       align: 'center',
       width: 100,
       dataIndex: 'email',
     },
     {
-      title:'密码',
+      title: '密码',
       align: 'center',
       search: false,
       ellipsis: true,
@@ -168,38 +181,57 @@ export default function UserManage( ) {
       width: 100,
       search: false,
       dataIndex: 'createTime',
-      valueType:'dateTimeRange',
+      valueType: 'dateTimeRange',
       render: (text: any, record: any) => {
-        return <span>{record.createTime}</span>
-      }
+        return <span>{record.createTime}</span>;
+      },
     },
     {
       title: '部门名称',
       ellipsis: true,
       align: 'center',
-      search: false,
       width: 100,
+      valueType: 'treeSelect',
+      request: async () => {
+        let res: any = await getOwnDeptTree();
+        if (res?.code === 200) {
+          return res.data;
+        }
+      },
+      fieldProps: {
+        filterTreeNode: true,
+        showSearch: true,
+        dropdownMatchSelectWidth: false,
+        autoClearSearchValue: true,
+        treeNodeFilterProp: 'label',
+        fieldNames: {
+          label: 'label',
+          value: 'label',
+          children: 'children',
+        },
+      },
+
       dataIndex: 'deptName',
       render: (text: any, record: any) => {
-        const deptName=record.dept==null?'':record.dept.deptName
-        record.deptName=deptName
-        return <span>{deptName}</span>
-      }
+        const deptName = record.dept == null ? '' : record.dept.deptName;
+        record.deptName = deptName;
+        return <span>{deptName}</span>;
+      },
     },
     {
       title: '状态',
       ellipsis: true,
       width: 50,
-      valueType:'select',
+      valueType: 'select',
       align: 'center',
-      valueEnum:{
+      valueEnum: {
         0: { text: '正常' },
         1: { text: '停用' },
       },
       dataIndex: 'status',
-      renderText:(text: string)=>{
-        return <span>{text==='0'?'正常':'停用'}</span>
-      }
+      renderText: (text: string) => {
+        return <span>{text === '0' ? '正常' : '停用'}</span>;
+      },
     },
     {
       title: '备注',
@@ -210,6 +242,25 @@ export default function UserManage( ) {
       dataIndex: 'remark',
     },
     {
+      title: '用户类型',
+      align: 'center',
+      ellipsis: true,
+      hideIntable: true,
+      width: 100,
+      dataIndex: 'userType',
+      valueType: 'select',
+      valueEnum: userTypeList,
+
+      fieldProps: {
+        showArrow: false,
+        filterTreeNode: true,
+        showSearch: true,
+        dropdownMatchSelectWidth: false,
+        autoClearSearchValue: true,
+        mode: 'multiple',
+      },
+    },
+    {
       title: '操作',
       width: 100,
       dataIndex: 'action',
@@ -217,25 +268,27 @@ export default function UserManage( ) {
       align: 'center',
       search: false,
       render: (text: string, record: any) => {
-        if(record.userName=='admin'){ return <div>不可操作</div>}
-        else{  
+        if (record.userName == 'admin') {
+          return <div>不可操作</div>;
+        } else {
           return (
-              <div>
-                  <Button type="link" 
-                  onClick={()=>handleDeleteConfirm(record)}
-                >
+            <div>
+              <Button type="link" onClick={() => handleDeleteConfirm(record)}>
                 删除
-                </Button>
-                <Button type="link"
-                  onClick={() => {
-                    handleEdit(record);
-                  }}>编辑
               </Button>
-              </div>
+              <Button
+                type="link"
+                onClick={() => {
+                  handleEdit(record);
+                }}
+              >
+                编辑
+              </Button>
+            </div>
           );
         }
       },
-  },
+    },
   ];
 
   // 新增/编辑用户弹窗参数
@@ -246,57 +299,58 @@ export default function UserManage( ) {
     setAddFormVisible,
     refreshData,
     userRoleApi,
-    rolesApi
+    rolesApi,
   };
   return (
     <GridContent>
-    {addFormVisible && <AddForm {...addformProps} />}
-    <ProTable
-      columns={columns}
-      loading={loading}
-      actionRef={ref}
-      options={false}
-      tableAlertRender={false}
-      rowKey="userId"
-      postData={(item) => {
-        setLoading(false);
-        return item;
-      }}
-      scroll={{ y: document.documentElement.clientHeight - 380 }}
-      toolBarRender={()=>[
-        <Button
-        key="create"
-        type="primary"
-        onClick={() => {
-          handleEdit({userId: 0})
+      {addFormVisible && <AddForm {...addformProps} />}
+      <ProTable
+        columns={columns}
+        loading={loading}
+        actionRef={ref}
+        options={false}
+        tableAlertRender={false}
+        rowKey="userId"
+        postData={(item) => {
+          setLoading(false);
+          return item;
         }}
-      >
-        新增
-      </Button>,
-      ]}
-      search={{
-        defaultCollapsed: false, //默认是否关闭 false:默认展开
-      }}
-      request={(params) => {
-        setLoading(true);
-        const {createTime,current}=params
-        delete params.createTime
-        delete params.current
-        const new_params={
-          ...params,
-          pageNum: current,
-          userId: params.userId ? params.userId.replace(/\s/g, "") : null,
-          userName: params.userName ? params.userName.replace(/\s/g, "") : null,
-          nickName: params.nickName ? params.nickName.replace(/\s/g, ""): null,
-          phonenumber: params.phonenumber ? params.phonenumber.replace(/\s/g, ""): null,
-          'params%5BbeginTime%5D':createTime?createTime[0]:null,
-          'params%5BendTime%5D':createTime?createTime[1]:null,
-        }
-        return Users(new_params)
-      }}
-      pagination={{pageSize: 10}}
-    />
-    </GridContent>
+        scroll={{ y: document.documentElement.clientHeight - 380 }}
+        toolBarRender={() => [
+          <Button
+            key="create"
+            type="primary"
+            onClick={() => {
+              handleEdit({ userId: 0 });
+            }}
+          >
+            新增
+          </Button>,
+        ]}
+        search={{
+          defaultCollapsed: false, //默认是否关闭 false:默认展开
+        }}
+        request={(params) => {
+          setLoading(true);
+          const { createTime, current, userType } = params;
 
+          delete params.createTime;
+          delete params.current;
+          const new_params = {
+            ...params,
+            pageNum: current,
+            userId: params.userId ? params.userId.replace(/\s/g, '') : null,
+            userName: params.userName ? params.userName.replace(/\s/g, '') : null,
+            nickName: params.nickName ? params.nickName.replace(/\s/g, '') : null,
+            phonenumber: params.phonenumber ? params.phonenumber.replace(/\s/g, '') : null,
+            'params%5BbeginTime%5D': createTime ? createTime[0] : null,
+            'params%5BendTime%5D': createTime ? createTime[1] : null,
+            userTypes: Array.isArray(userType) ? userType + '' : '',
+          };
+          return Users(new_params);
+        }}
+        pagination={{ pageSize: 10 }}
+      />
+    </GridContent>
   );
-};
+}
