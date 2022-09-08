@@ -1,0 +1,130 @@
+/*
+ * @fileTile:
+ * @Description:
+ * @Autor: zsf
+ * @Date: 2022-09-08 09:00:15
+ * @LastEditTime: 2022-09-08 09:49:40
+ */
+import React, { useEffect, useState } from 'react';
+import { Modal, Form, message, Button, Select, Input } from 'antd';
+import { carrierRegionalRelation, relationRegional } from '@/services/Basic';
+
+const { Option } = Select;
+interface relationProps {
+  relationVisible: boolean;
+  setRelationVisible: (val: boolean) => void;
+  refreshData: () => void;
+  onCancel: () => void;
+
+  selectItem: any;
+  deptList: any;
+}
+const RelationModal: React.FC<relationProps> = (props) => {
+  const { deptList, relationVisible, onCancel, refreshData, setRelationVisible, selectItem } =
+    props;
+  const [form] = Form.useForm();
+
+  useEffect(() => {
+    initData();
+  }, []);
+  const initData = () => {
+    const params = {
+      pageNum: 1,
+      pageSize: 999,
+      delFlag: 0,
+      carrierId: selectItem.id,
+    };
+    carrierRegionalRelation(params).then((res: any) => {
+      if (res.code === 200) {
+        const checkArr = res.rows.map((item: any) => Number(item.deptNo));
+
+        form.setFieldsValue({
+          carrierName: selectItem.carrierName,
+          deptList: checkArr,
+        });
+      }
+    });
+  };
+  const handleCancel = () => {
+    setRelationVisible(false);
+  };
+  const onFinish = (values: any) => {
+    let arr = deptList.filter((item: any) => {
+      return values.deptList.find((prop) => {
+        return prop == item.deptId;
+      });
+    });
+
+    const params = {
+      carrierIdList: [selectItem.id],
+      deptList: arr.map((it: any) => {
+        return {
+          id: it.deptId,
+          label: it.deptName,
+        };
+      }),
+    };
+    relationRegional(params).then((res: any) => {
+      if (res.code === 200) {
+        message.success('关联成功！');
+        handleCancel();
+        refreshData();
+        onCancel();
+      } else {
+        message.error(res.mag || '关联失败');
+      }
+    });
+  };
+  return (
+    <Modal
+      title="关联大区"
+      destroyOnClose={true}
+      visible={relationVisible}
+      onCancel={handleCancel}
+      footer={null}
+    >
+      <Form labelAlign="right" labelWrap form={form} onFinish={onFinish}>
+        <Form.Item
+          label="公司名称"
+          name="carrierName"
+          rules={[
+            {
+              required: true,
+            },
+          ]}
+        >
+          <Input disabled />
+        </Form.Item>
+        <div style={{ color: 'red', margin: '8px 0' }}>
+          *承运商已存在，无需新增，仅需补充关联服务的大区即可
+        </div>
+        <Form.Item
+          label="关联大区"
+          name="deptList"
+          rules={[
+            {
+              required: true,
+            },
+          ]}
+        >
+          <Select mode="multiple">
+            {deptList.map((it: any) => {
+              return (
+                <Option value={it.deptId} key={it.deptId}>
+                  {it.deptName}
+                </Option>
+              );
+            })}
+          </Select>
+        </Form.Item>
+        <div style={{ display: 'flex', justifyContent: 'center' }}>
+          <Button type="primary" htmlType="submit" style={{ marginRight: 5 }}>
+            确认
+          </Button>
+          <Button onClick={handleCancel}>取消</Button>
+        </div>
+      </Form>
+    </Modal>
+  );
+};
+export default RelationModal;
