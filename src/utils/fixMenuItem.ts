@@ -10,7 +10,7 @@ import * as allIcons from '@ant-design/icons';
 
 // FIX从接口获取菜单时icon为string类型
 export const fixMenuItemIcon = (menus: MenuDataItem[]): MenuDataItem[] => {
-  if(!menus) return []
+  if (!menus) return []
   menus.forEach((item) => {
     const { icon, children } = item
     if (typeof icon === 'string') {
@@ -71,7 +71,7 @@ export const fixMenuItem = (data: MenuDataItem[]) => {
       name: '冷链订单调度',
       component: './logistics/coldOrderListManage/DispatchPage',
     },
-    
+
     {
       path: '/logistics/transportOrder',
       redirect: '/logistics/transportOrder/list',
@@ -106,6 +106,15 @@ export const fixMenuItem = (data: MenuDataItem[]) => {
       component: './logistics/coldChainTransManage/ColdTransportPage',
 
     },
+    {
+      path: '/basic',
+      redirect: '/basic/carrier',
+    },
+    // {
+    //   path: '/basic/driver',
+    //   name: '司机管理',
+    //   component: './basicManage/driverManage/Index',
+    // },
     // {
     //   path: '/logistics/transportOrderDetail',
     //   name: '运输单详情',

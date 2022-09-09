@@ -48,6 +48,7 @@ export async function getInitialState(): Promise<{
   if (history.location.pathname !== loginPath) {
     const currentUser = await fetchUserInfo();
     const menuData = (await queryCurrentUserMenus()) || [];
+    console.log(menuData);
     return {
       fetchUserInfo,
       menuData,

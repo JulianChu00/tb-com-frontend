@@ -56,6 +56,59 @@ export const fileStoragePreviewFile = async (data: any) => {
 export const uploadColdChainFile = async (data: any) => {
     return await apiPost(`/logistics/coldChain/upload`, data);
 };
+// 新增司机
+export const addDriver = async (data: any) => {
+    return await apiPost(`/logistics/driver/add`, data);
+};
+// 修改司机
+export const updateDriver = async (data: any) => {
+    return await apiPost(`/logistics/driver/update`, data);
+};
+// 审核司机
+export const examineDriver = async (data: any) => {
+    return await apiPost(`/logistics/driver/approval`, data);
+};
+// 重置密码
+export const resetPassword = async (data: any) => {
+    return await apiPost(`/logistics/driver/resetPassword`, data);
+};
+// 查询字典数据
+export const getDictData = async (data: any) => {
+    const res = await apiGet(`/system/dict/data/getDictByType`, data);
+    return (res?.data || []).map((val: any) => {
+        return {
+            ...val,
+            label: val.dictLabel,
+            value: val.dictValue,
+        }
+    })
+};
+// 所属公司查询
+export const getCompany = async (data?: any) => {
+    const res = await apiGet(`/logistics/driver/getCompany`, data);
+    console.log(res)
+    return (res.data || []).map((val: any) => {
+        return {
+            ...val,
+            label: val.company,
+            value: val.companyId,
+        }
+    })
+};
+// 司机列表查询
+export const getDriverList = async (params: any) => {
+    const data: any = await apiGet(`/logistics/driver/list`, params);
+    return {
+        success: true,
+        data: data.rows,
+        total: data.total,
+    };
+
+};
+// 批量删除司机
+export const delDriverList = async (params: any) => {
+    return await apiPost(`/logistics/driver/delete`, params);
+};
 // 查询关联司机
 export const queryDriverListByCarrierId = async (params: any) => {
     const data: any = await apiGet(`/logistics/carrier/queryDriverListByCarrierId`, params);
