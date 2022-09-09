@@ -60,6 +60,18 @@ export const uploadColdChainFile = async (data: any) => {
 export const addDriver = async (data: any) => {
     return await apiPost(`/logistics/driver/add`, data);
 };
+// 修改司机
+export const updateDriver = async (data: any) => {
+    return await apiPost(`/logistics/driver/update`, data);
+};
+// 审核司机
+export const examineDriver = async (data: any) => {
+    return await apiPost(`/logistics/driver/approval`, data);
+};
+// 重置密码
+export const resetPassword = async (data: any) => {
+    return await apiPost(`/logistics/driver/resetPassword`, data);
+};
 // 查询字典数据
 export const getDictData = async (data: any) => {
     const res = await apiGet(`/system/dict/data/getDictByType`, data);

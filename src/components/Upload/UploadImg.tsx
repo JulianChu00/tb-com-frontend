@@ -5,8 +5,12 @@ import { message, Modal, Upload } from 'antd';
 import type { RcFile, UploadFile, UploadProps } from 'antd/es/upload/interface';
 import React, { useState } from 'react';
 import '@/pages/commonStyle.less';
-
-const getBase64 = (file) =>
+interface uploadProps {
+  fileList: any[];
+  onChange: (val: boolean) => void;
+  setFileList: (val: any) => void;
+}
+const getBase64 = (file: any) =>
   new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.readAsDataURL(file);
@@ -16,12 +20,11 @@ const getBase64 = (file) =>
     reader.onerror = (error) => reject(error);
   });
 
-const App = (props) => {
-  const { onChange } = props;
+const App: React.FC<uploadProps> = (props) => {
+  const { onChange, setFileList, fileList } = props;
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewImage, setPreviewImage] = useState('');
   const [previewTitle, setPreviewTitle] = useState('');
-  const [fileList, setFileList] = useState([]);
 
   const handleCancel = () => setPreviewOpen(false);
   const uploadFile = (file: any) => {
@@ -43,7 +46,6 @@ const App = (props) => {
     });
   };
   const handlePreview = async (file) => {
-    console.log(file);
     if (!file.url && !file.preview) {
       file.preview = await getBase64(file.originFileObj);
     }
