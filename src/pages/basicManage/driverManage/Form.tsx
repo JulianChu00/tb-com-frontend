@@ -39,8 +39,8 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
     pictureData,
   } = props;
   const [loading, setLoading] = useState(false); //点击父/母系品种
-  const [companyName, setCompanyName] = useState(''); // 所属公司名称
-  const [countName, setcountName] = useState(''); // 账号类型名称
+  const [companyName, setCompanyName] = useState(editItem.company); // 所属公司名称
+  const [countName, setcountName] = useState(editItem.userTypeValue); // 账号类型名称
   const [pictureInfo, setPictureInfo] = useState(null); // 上传后的文件信息
   const [fileList, setFileList] = useState([]); // 已上传文件列表
   const [value, setValue] = useState(editItem.birth);
@@ -98,7 +98,7 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
   return (
     <>
       <Modal
-        title={type == 'add' ? '新增司机' : '编辑司机'}
+        title={type == 'add' ? '新增司机' : '查看编辑司机'}
         closable={true}
         className="btn"
         destroyOnClose={true}
@@ -128,6 +128,7 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
                 <ProFormText
                   name="name"
                   label="姓名"
+                  disabled={editItem.approvalStatus == '已删除'}
                   placeholder="请输入"
                   rules={[{ required: true }]}
                 />
@@ -136,7 +137,7 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
                 <ProFormText
                   name="phone"
                   label="手机号"
-                  disabled={type == 'update'}
+                  disabled={type !== 'add'}
                   placeholder="请输入"
                   rules={[
                     {
@@ -151,6 +152,7 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
                 <ProFormText
                   name="idCard"
                   label="身份证号"
+                  disabled={editItem.approvalStatus == '已删除'}
                   placeholder="请输入"
                   rules={[
                     {
@@ -186,6 +188,7 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
                   request={() => getCompany()}
                   name="companyId"
                   label="所属公司"
+                  disabled={editItem.approvalStatus == '已删除'}
                   rules={[{ required: true }]}
                   fieldProps={{
                     onChange(val, option: any) {
@@ -202,6 +205,7 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
                   name="businessTypeList"
                   mode="multiple"
                   label="服务业务类型"
+                  disabled={editItem.approvalStatus == '已删除'}
                 />
               </Col>
               <Col span={12}>
@@ -209,6 +213,7 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
                   request={() => getDictData({ dictType: 'driver_relations' })}
                   name="relations"
                   label="隶属关系"
+                  disabled={editItem.approvalStatus == '已删除'}
                 />
               </Col>
               <Col span={12}>
@@ -217,18 +222,30 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
                   name="driverTime"
                   label="驾龄"
                   placeholder="请输入"
+                  disabled={editItem.approvalStatus == '已删除'}
                 />
               </Col>
               <Col span={12}>
-                <ProFormText name="place" label="籍贯" placeholder="请输入" />
+                <ProFormText
+                  name="place"
+                  label="籍贯"
+                  disabled={editItem.approvalStatus == '已删除'}
+                  placeholder="请输入"
+                />
               </Col>
               <Col span={12}>
-                <UploadImg onChange={onChange} fileList={fileList} setFileList={setFileList} />
+                <UploadImg
+                  onChange={onChange}
+                  fileList={fileList}
+                  disabled={editItem.approvalStatus == '已删除'}
+                  setFileList={setFileList}
+                />
               </Col>
               <Col span={12}>
                 <ProFormSelect
                   options={drivertypes}
                   className={styles.userType}
+                  disabled={editItem.approvalStatus == '已删除'}
                   fieldProps={{
                     onChange(val, option: any) {
                       setcountName(option?.label);
@@ -240,10 +257,16 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
               </Col>
             </Row>
             <div style={{ display: 'flex', justifyContent: 'center' }}>
-              <Button type="primary" htmlType="submit" loading={loading} style={{ marginRight: 5 }}>
+              <Button
+                type="primary"
+                htmlType="submit"
+                loading={loading}
+                disabled={editItem.approvalStatus == '已删除'}
+                style={{ marginRight: 5 }}
+              >
                 确定
               </Button>
-              <Button style={{ marginLeft: 10 }} onClick={handleCancel}>
+              <Button style={{ marginLeft: 10 }} disabled={false} onClick={handleCancel}>
                 取消
               </Button>
             </div>

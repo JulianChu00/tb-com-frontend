@@ -43,6 +43,8 @@ import {
 } from '@/services/Basic';
 import { useModel } from 'umi';
 import { ExclamationCircleOutlined, PhoneFilled } from '@ant-design/icons';
+import moment from 'moment';
+import { query } from 'express';
 const { confirm } = Modal;
 export default function Index() {
   const ref = useRef<ActionType>();
@@ -79,6 +81,7 @@ export default function Index() {
   });
   const rowSelection = {
     onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
+      if (queryParams.approvalStatus == '已删除') return;
       setSelectRowKey(selectedRowKeys);
       setSelectRowItem(selectedRows);
       setIndeterminate(!!selectedRowKeys.length && selectedRowKeys.length < driverList.length);
@@ -294,7 +297,6 @@ export default function Index() {
           request={async (params) => {
             setUseLoading(true);
             if (params.relations == '0') delete params.relations;
-            if (params.approvalStatus == '0') delete params.approvalStatus;
             if (params.companyId == '0') delete params.companyId;
             params.pageNum = params.current ? params.current : 0;
             if (params.companyId) params.company = companyName;
@@ -384,7 +386,7 @@ export default function Index() {
             description: {
               search: false,
               render: (_, row) => {
-                const { birth, place, driverTime, idCard, timeStart, timeEnd } = row;
+                const { birth, place, driverTime, idCard, createTime } = row;
                 return (
                   <div className={styles.lineInfo}>
                     <Space size={10}>
@@ -396,7 +398,7 @@ export default function Index() {
                       <span>|</span>
                       <span>身份证号【{idCard || '--'}】</span>
                       <span>|</span>
-                      <span>加入日期【{timeStart + timeEnd || '--'}】</span>
+                      <span>加入日期【{moment(createTime).format('YYYY-MM-DD') || '--'}】</span>
                     </Space>
                   </div>
                 );
@@ -421,6 +423,7 @@ export default function Index() {
                     style={{ marginTop: '10px' }}
                     type="primary"
                     size="small"
+                    disabled={row.approvalStatus == '已删除'}
                     onClick={() => {
                       resetPsw(row);
                     }}
@@ -467,11 +470,7 @@ export default function Index() {
             approvalStatus: {
               title: '状态',
               valueType: 'select',
-              request: async () => {
-                const data: any = await getDictData({ dictType: 'approval_status' });
-                return [{ label: '全部', value: '0' }].concat(data);
-              },
-              initialValue: '0',
+              request: async () => getDictData({ dictType: 'approval_status' }),
               width: 150,
               ellipsis: true,
             },
@@ -490,6 +489,7 @@ export default function Index() {
                     indeterminate={indeterminate}
                     onChange={onCheckAllChange}
                     checked={checkAll}
+                    disabled={queryParams.approvalStatus == '已删除'}
                   >
                     全选
                   </Checkbox>

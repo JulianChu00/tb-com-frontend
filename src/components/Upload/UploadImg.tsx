@@ -7,6 +7,7 @@ import React, { useState } from 'react';
 import '@/pages/commonStyle.less';
 interface uploadProps {
   fileList: any[];
+  disabled: boolean;
   onChange: (val: boolean) => void;
   setFileList: (val: any) => void;
 }
@@ -21,7 +22,7 @@ const getBase64 = (file: any) =>
   });
 
 const App: React.FC<uploadProps> = (props) => {
-  const { onChange, setFileList, fileList } = props;
+  const { onChange, setFileList, fileList, disabled } = props;
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewImage, setPreviewImage] = useState('');
   const [previewTitle, setPreviewTitle] = useState('');
@@ -80,6 +81,7 @@ const App: React.FC<uploadProps> = (props) => {
         max={1}
         fieldProps={{
           name: 'file',
+          disabled: disabled,
           listType: 'picture-card',
           showUploadList: true,
           customRequest(file: any) {
