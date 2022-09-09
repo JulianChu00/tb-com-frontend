@@ -206,12 +206,12 @@ export default function UserManage() {
         treeNodeFilterProp: 'label',
         fieldNames: {
           label: 'label',
-          value: 'label',
+          value: 'id',
           children: 'children',
         },
       },
 
-      dataIndex: 'deptName',
+      dataIndex: 'deptId',
       render: (text: any, record: any) => {
         const deptName = record.dept == null ? '' : record.dept.deptName;
         record.deptName = deptName;
@@ -333,9 +333,10 @@ export default function UserManage() {
         request={(params) => {
           setLoading(true);
           const { createTime, current, userType } = params;
-
+          console.log(params);
           delete params.createTime;
           delete params.current;
+          delete params.userType;
           const new_params = {
             ...params,
             pageNum: current,
@@ -345,7 +346,7 @@ export default function UserManage() {
             phonenumber: params.phonenumber ? params.phonenumber.replace(/\s/g, '') : null,
             'params%5BbeginTime%5D': createTime ? createTime[0] : null,
             'params%5BendTime%5D': createTime ? createTime[1] : null,
-            userTypes: Array.isArray(userType) ? userType + '' : '',
+            userTypes: Array.isArray(userType) ? userType.toString() : null,
           };
           return Users(new_params);
         }}
