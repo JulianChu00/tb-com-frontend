@@ -1,5 +1,5 @@
 import { ProFormSelect, ProFormText, ProFormDigit } from '@ant-design/pro-components';
-import { Modal, Form, Input, Col, Row, Button, message, Spin } from 'antd';
+import { Modal, Form, Input, Col, Row, Button, message, Spin, Select } from 'antd';
 import React, { useEffect, useState } from 'react';
 import _ from 'lodash';
 import UploadImg from '@/components/Upload/UploadImg';
@@ -44,6 +44,9 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
   const [pictureInfo, setPictureInfo] = useState(null); // 上传后的文件信息
   const [fileList, setFileList] = useState([]); // 已上传文件列表
   const [value, setValue] = useState(editItem.birth);
+  const [errStatus, setErrStatus] = useState('');
+  const [useTypeErrText, setUseTypeErrText] = useState('');
+  const { Option } = Select;
 
   const handleCancel = () => {
     form.resetFields();
@@ -54,6 +57,11 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
     setPictureInfo({ fileId, fileName, filePath, id: editItem?.pictureInfo?.id });
   };
   const onFinish = (values: any) => {
+    if (values.userType == '14') {
+      setErrStatus('error');
+      setUseTypeErrText('请选择非其他账号类型');
+      return;
+    }
     setLoading(true);
     values.company = companyName;
     values.userTypeValue = countName;
@@ -242,18 +250,29 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
                 />
               </Col>
               <Col span={12}>
-                <ProFormSelect
-                  options={drivertypes}
-                  className={styles.userType}
-                  disabled={editItem.approvalStatus == '已删除'}
-                  fieldProps={{
-                    onChange(val, option: any) {
-                      setcountName(option?.label);
-                    },
-                  }}
+                <Form.Item
                   name="userType"
                   label="账号类型"
-                />
+                  validateStatus={errStatus}
+                  help={useTypeErrText}
+                  rules={[{ required: type == 'update' }]}
+                >
+                  <Select
+                    className={styles.userType}
+                    onChange={(val, option: any) => {
+                      console.log(option);
+                      setcountName(option?.children);
+                    }}
+                  >
+                    {drivertypes.map((val) => {
+                      return (
+                        <Option key={val.value} value={val.value} disabled={val.value == '14'}>
+                          {val.label}
+                        </Option>
+                      );
+                    })}
+                  </Select>
+                </Form.Item>
               </Col>
             </Row>
             <div style={{ display: 'flex', justifyContent: 'center' }}>
