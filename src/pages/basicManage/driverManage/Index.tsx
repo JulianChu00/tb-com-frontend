@@ -29,6 +29,7 @@ import { ActionType, GridContent, ProList } from '@ant-design/pro-components';
 import { IMAGE_PATH } from '@/utils/common';
 import { getModelFile } from '@/services/Logistics';
 import ModalForm from './Form';
+import UploadFile from './UploadFile';
 import styles from './transportOrderStyle.less';
 
 import { downloadUrl, exportData, getCurrentDate, getFormatDate } from '@/utils/utils';
@@ -41,7 +42,7 @@ import {
   resetPassword,
 } from '@/services/Basic';
 import { useModel } from 'umi';
-import { PhoneFilled } from '@ant-design/icons';
+import { ExclamationCircleOutlined, PhoneFilled } from '@ant-design/icons';
 const { confirm } = Modal;
 export default function Index() {
   const ref = useRef<ActionType>();
@@ -62,6 +63,8 @@ export default function Index() {
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [editItem, setEditItem] = useState({}); //编辑
   const [imgPath, setImgPath] = useState(''); //图片预览地址
+  const [uploadModalVisible, setUploadModalVisible] = useState(false); //上传文件弹窗
+  const [uploadFile, setUploadFile] = useState(null);
 
   const { initialState } = useModel('@@initialState');
   const { currentUser } = initialState;
@@ -128,7 +131,6 @@ export default function Index() {
 
   // 全选
   const onCheckAllChange = (e: CheckboxChangeEvent) => {
-    console.log(e, driverList);
     setSelectRowKey(e.target.checked ? driverList.map((val) => val.driverId) : []);
     setSelectRowItem(e.target.checked ? driverList : []);
     setIndeterminate(false);
@@ -136,7 +138,7 @@ export default function Index() {
   };
   // 新增司机
   const addDriver = () => {
-    setEditItem({ userType: drivertypes.length == 1 ? [drivertypes[0].value] : [] });
+    setEditItem({ userType: drivertypes.length == 1 ? drivertypes[0].value : null });
     setType('add');
     setModalVisit(true);
   };
@@ -207,6 +209,50 @@ export default function Index() {
         setLoading(false);
       });
   };
+  const onConfirmUpload = () => {
+    setUploadModalVisible(false);
+    refreshData();
+  };
+  const showDeleteConfirm = () => {
+    confirm({
+      title: '确认删除?',
+      icon: <ExclamationCircleOutlined />,
+      content: (
+        <>
+          <span>
+            是否删除【{selectRowItem?.map((item) => item.name).toString() || ''}】，请确认！
+          </span>
+        </>
+      ),
+      okText: '确定',
+      okType: 'danger',
+      cancelText: '取消',
+      centered: true,
+      onOk() {
+        delDriver();
+      },
+    });
+  };
+  const showApprovalConfirm = () => {
+    confirm({
+      title: '确认审核?',
+      icon: <ExclamationCircleOutlined />,
+      content: (
+        <>
+          <span>
+            是否审核【{selectRowItem?.map((item) => item.name).toString() || ''}】，请确认！
+          </span>
+        </>
+      ),
+      okText: '确定',
+      okType: 'danger',
+      cancelText: '取消',
+      centered: true,
+      onOk() {
+        approveDriver();
+      },
+    });
+  };
   useEffect(() => {
     queryModelFile();
   }, []);
@@ -215,13 +261,23 @@ export default function Index() {
     setModalVisit,
     refreshData,
     editItem,
+    pictureData: editItem?.pictureInfo,
     drivertypes,
     type,
     imgPath,
   };
+  const uploadProps = {
+    uploadModalVisible,
+    setUploadModalVisible,
+    onConfirmUpload,
+    accept: '.xls, .xlsx',
+    downloadModelFile,
+  };
+
   return (
     <GridContent>
       <Spin spinning={loading} tip="加载中">
+        {uploadModalVisible ? <UploadFile {...uploadProps} /> : ''}
         <ProList
           actionRef={ref}
           className={styles.listWarp}
@@ -437,26 +493,19 @@ export default function Index() {
                   >
                     全选
                   </Checkbox>
-                  <Popconfirm
-                    key="examine"
+
+                  <Button
                     disabled={!selectRowItem || !selectRowItem.length}
-                    title="确定审核吗?"
-                    onConfirm={approveDriver}
-                    okText="确定"
-                    cancelText="取消"
+                    onClick={showApprovalConfirm}
                   >
-                    <Button disabled={!selectRowItem || !selectRowItem.length}>审核</Button>
-                  </Popconfirm>
-                  <Popconfirm
-                    key="delete"
+                    审核
+                  </Button>
+                  <Button
                     disabled={!selectRowItem || !selectRowItem.length}
-                    title="确定删除吗?"
-                    onConfirm={delDriver}
-                    okText="确定"
-                    cancelText="取消"
+                    onClick={showDeleteConfirm}
                   >
-                    <Button disabled={!selectRowItem || !selectRowItem.length}>删除</Button>
-                  </Popconfirm>
+                    删除
+                  </Button>
                 </>
               ) : (
                 <></>
@@ -474,7 +523,7 @@ export default function Index() {
               <Button
                 key="import"
                 onClick={() => {
-                  alert('add');
+                  setUploadModalVisible(true);
                 }}
               >
                 导入
@@ -487,7 +536,8 @@ export default function Index() {
         />
       </Spin>
       {/* 新增，查看，编辑弹窗 */}
-      <ModalForm {...addFormProps} />
+      {modalVisit ? <ModalForm {...addFormProps} /> : null}
+      {/* 删除司机弹窗 */}
     </GridContent>
   );
 }
