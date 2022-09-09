@@ -1,11 +1,11 @@
 import { ProFormSelect, ProFormText, ProFormDigit } from '@ant-design/pro-components';
 import { Modal, Form, Input, Col, Row, Button, message, Spin } from 'antd';
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import _ from 'lodash';
 import UploadImg from '@/components/Upload/UploadImg';
-import type { RcFile, UploadProps } from 'antd/es/upload';
-import type { UploadFile } from 'antd/es/upload/interface';
 import { addDriver, getCompany, getDictData, updateDriver, uploadPictures } from '@/services/Basic';
 import styles from './transportOrderStyle.less';
+import { getBirth } from '@/utils/utils';
 interface pictureInfoOptions {
   id?: number;
   fileName?: string;
@@ -19,6 +19,7 @@ interface editItemOptions {
 interface modalFormProps {
   modalVisit: boolean;
   editItem: editItemOptions;
+  pictureData: pictureInfoOptions;
   drivertypes: any[];
   type: string;
   imgPath: string;
@@ -26,18 +27,29 @@ interface modalFormProps {
   refreshData: () => void;
 }
 const ModalForm: React.FC<modalFormProps> = (props) => {
-  const { refreshData, modalVisit, setModalVisit, editItem, drivertypes, type, imgPath } = props;
+  const [form] = Form.useForm();
+  const {
+    refreshData,
+    modalVisit,
+    setModalVisit,
+    editItem,
+    drivertypes,
+    type,
+    imgPath,
+    pictureData,
+  } = props;
   const [loading, setLoading] = useState(false); //点击父/母系品种
   const [companyName, setCompanyName] = useState(''); // 所属公司名称
   const [countName, setcountName] = useState(''); // 账号类型名称
-  const [pictureInfo, setPictureInfo] = useState({}); // 上传后的文件信息
+  const [pictureInfo, setPictureInfo] = useState(null); // 上传后的文件信息
   const [fileList, setFileList] = useState([]); // 已上传文件列表
+  const [value, setValue] = useState(editItem.birth);
 
   const handleCancel = () => {
+    form.resetFields();
     setModalVisit(false);
   };
   const onChange = (val: any = {}) => {
-    console.log(val);
     const { fileId, fileName, filePath } = val;
     setPictureInfo({ fileId, fileName, filePath, id: editItem?.pictureInfo?.id });
   };
@@ -45,7 +57,8 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
     setLoading(true);
     values.company = companyName;
     values.userTypeValue = countName;
-    values.pictureInfo = pictureInfo;
+    values.pictureInfo = _.isEmpty(pictureInfo) ? null : pictureInfo;
+    values.birth = value;
     console.log(values);
     if (type == 'update') {
       values.driverId = editItem.driverId;
@@ -61,33 +74,31 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
         setModalVisit(false);
         refreshData();
       } else {
-        message.error(res.msg);
+        message.error(res.data);
       }
     });
   };
-
   useEffect(() => {
-    console.log(editItem);
-    if (editItem.pictureInfo) {
+    if (pictureData) {
       const fileObj: any = {
-        id: editItem.pictureInfo.id,
-        name: editItem.pictureInfo.fileName,
+        id: pictureData.id,
+        name: pictureData.fileName,
         status: 'done',
-        url: `${imgPath}logistics/fileUploadBase/preview?id=${editItem.pictureInfo.id}`,
+        url: `${imgPath}logistics/fileUploadBase/preview?id=${pictureData.id}`,
       };
       setFileList([fileObj]);
-      const { fileId, fileName, filePath, id } = editItem.pictureInfo;
+      const { fileId, fileName, filePath, id } = pictureData;
       setPictureInfo({ fileId, fileName, filePath, id });
     } else {
       setFileList([]);
-      setPictureInfo({});
+      setPictureInfo(null);
     }
-  }, [editItem, editItem.driverId, imgPath]);
+  }, [pictureData, imgPath]);
 
   return (
     <>
       <Modal
-        title="新增司机"
+        title={type == 'add' ? '新增司机' : '编辑司机'}
         closable={true}
         className="btn"
         destroyOnClose={true}
@@ -100,10 +111,12 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
       >
         <Spin spinning={loading} tip="加载中">
           <Form
+            form={form}
             labelCol={{ span: 6 }}
             wrapperCol={{ span: 16 }}
             size="middle"
             labelAlign="right"
+            preserve={false}
             labelWrap={true}
             initialValues={{
               ...editItem,
@@ -123,6 +136,7 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
                 <ProFormText
                   name="phone"
                   label="手机号"
+                  disabled={type == 'update'}
                   placeholder="请输入"
                   rules={[
                     {
@@ -138,11 +152,32 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
                   name="idCard"
                   label="身份证号"
                   placeholder="请输入"
-                  rules={[{ required: true }]}
+                  rules={[
+                    {
+                      pattern: /(^\d{15}$)|(^\d{18}$)|(^\d{17}(\d|X|x)$)/,
+                      message: '请输入正确格式身份证号',
+                    },
+                    { required: true },
+                  ]}
+                  fieldProps={{
+                    onChange(e) {
+                      if (/(^\d{15}$)|(^\d{18}$)|(^\d{17}(\d|X|x)$)/.test(e.target.value)) {
+                        setValue(getBirth(e.target.value));
+                      } else {
+                        setValue('');
+                      }
+                    },
+                  }}
                 />
               </Col>
               <Col span={12}>
-                <ProFormText name="birth" disabled label="出生日期" placeholder="请输入" />
+                <ProFormText
+                  name="birth"
+                  disabled
+                  label="出生日期"
+                  fieldProps={{ value: value }}
+                  placeholder="根据身份证号自动带出"
+                />
               </Col>
             </Row>
             <Row>

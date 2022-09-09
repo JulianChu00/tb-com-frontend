@@ -72,6 +72,10 @@ export const examineDriver = async (data: any) => {
 export const resetPassword = async (data: any) => {
     return await apiPost(`/logistics/driver/resetPassword`, data);
 };
+// 批量导入
+export const batchImport = async (data: any) => {
+    return await apiPost(`/logistics/driver/batchImport`, data);
+};
 // 查询字典数据
 export const getDictData = async (data: any) => {
     const res = await apiGet(`/system/dict/data/getDictByType`, data);

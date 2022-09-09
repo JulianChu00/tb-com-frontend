@@ -133,3 +133,20 @@
     }
   }
 }
+.box {
+  display: flex;
+  flex-wrap: nowrap;
+}
+.content {
+  display: -webkit-box;
+  height: 56px;
+  overflow: hidden; //首先固定宽高，然后让溢出的文字隐藏
+  line-height: 28px;
+  text-overflow: ellipsis;
+  -webkit-line-clamp: 2; //表示显示的行数
+  -webkit-box-orient: vertical;
+}
+.ellipsis::after {
+  display: inline;
+  content: '...';
+}

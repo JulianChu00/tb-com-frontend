@@ -34,7 +34,6 @@ const App: React.FC<uploadProps> = (props) => {
       const fileListCopy = fileList;
       if (res.code === 200) {
         onChange(res.data);
-        console.log(file);
         fileListCopy[0].status = 'done';
         setFileList(fileListCopy);
       } else {
@@ -59,11 +58,9 @@ const App: React.FC<uploadProps> = (props) => {
     if (newFileList.length) {
       newFileList[0].status = 'done';
     }
-    console.log(newFileList);
     setFileList(newFileList);
   };
   const beforeUpload = (file: RcFile) => {
-    console.log(file);
     const isJpgOrPng = file.type === 'image/jpeg' || file.type === 'image/png';
     if (!isJpgOrPng) {
       message.error(' JPG/PNG file!');

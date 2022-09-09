@@ -287,8 +287,6 @@ export default function OrderListManage() {
   };
   const onConfirmUpload = () => {
     setUploadModalVisible(false);
-    console.log();
-
     refreshData();
   };
   const downLoadData = () => {
