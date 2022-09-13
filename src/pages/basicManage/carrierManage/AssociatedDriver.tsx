@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-09-06 11:10:00
- * @LastEditTime: 2022-09-13 08:18:41
+ * @LastEditTime: 2022-09-13 13:31:55
  */
 
 import React, { useState, useRef } from 'react';
@@ -131,18 +131,18 @@ const AssociatedDriver: React.FC<driverProps> = (props) => {
           }
           return null;
         }
-        // return (
-        //   <Popconfirm
-        //     title="确定绑定吗?"
-        //     onConfirm={() => {
-        //       handleBoundDriver(record);
-        //     }}
-        //     okText="确定"
-        //     cancelText="取消"
-        //   >
-        //     <Button type="link">绑定</Button>
-        //   </Popconfirm>
-        // );
+        return (
+          <Popconfirm
+            title="确定绑定吗?"
+            onConfirm={() => {
+              handleBoundDriver(record);
+            }}
+            okText="确定"
+            cancelText="取消"
+          >
+            <Button type="link">绑定</Button>
+          </Popconfirm>
+        );
       },
     },
   ];
@@ -230,6 +230,7 @@ const AssociatedDriver: React.FC<driverProps> = (props) => {
             params.phone && (params.phone = phone.trim());
             delete params.current;
             if (name || idCard || phone) {
+              delete params.carrierId;
               return queryDriverList(params);
             }
             return queryDriverListByCarrierId(params);
