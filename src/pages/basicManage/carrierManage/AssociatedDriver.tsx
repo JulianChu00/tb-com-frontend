@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-09-06 11:10:00
- * @LastEditTime: 2022-09-13 15:38:19
+ * @LastEditTime: 2022-09-13 16:34:43
  */
 
 import React, { useState, useRef } from 'react';
@@ -112,23 +112,20 @@ const AssociatedDriver: React.FC<driverProps> = (props) => {
       search: false,
       fixed: 'right',
       render: (text: string, record: any) => {
-        const { companyId } = record;
+        const { regionalFlag } = record;
         // companyId有值 1、等于传过来的  解绑  2、不等于，不能解绑
 
-        if (companyId) {
-          if (companyId === editItem.id) {
-            return (
-              <Button
-                type="link"
-                onClick={() => {
-                  showUnboundConfirm(record);
-                }}
-              >
-                解绑
-              </Button>
-            );
-          }
-          return null;
+        if (regionalFlag === 'Y') {
+          return (
+            <Button
+              type="link"
+              onClick={() => {
+                showUnboundConfirm(record);
+              }}
+            >
+              解绑
+            </Button>
+          );
         }
         return (
           <Popconfirm

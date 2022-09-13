@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 15:46:27
- * @LastEditTime: 2022-09-13 14:22:29
+ * @LastEditTime: 2022-09-13 17:26:17
  */
 
 import { apiPost, apiGet } from '@/utils/axiosFn';
@@ -116,4 +116,8 @@ export const getOwnDeptTree = async () => {
 // 强制退线
 export const forceLogout = async (data:any) => {
   return await apiPost(`/system/user/forceLogout`, data);
+};
+// 查询所有三级部门（大区
+export const getAllL3DeptList = async () => {
+  return await apiGet(`/system/dept/getAllL3DeptList`, {});
 };
