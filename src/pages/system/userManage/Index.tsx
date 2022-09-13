@@ -3,11 +3,11 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:50:18
- * @LastEditTime: 2022-09-08 14:54:21
+ * @LastEditTime: 2022-09-13 14:28:33
  */
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Select, Button, Modal, message, Tag } from 'antd';
+import { Select, Button, Modal, message, Popconfirm } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import {
   Users,
@@ -15,6 +15,7 @@ import {
   getInfoByUserId,
   getDictByType,
   getOwnDeptTree,
+  forceLogout,
 } from '@/services/System';
 import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
@@ -120,6 +121,18 @@ export default function UserManage() {
     });
     setEditItem(record);
   };
+  // 强制下线
+  const handelForceLogout = (record: any) => {
+    const { online } = record;
+    forceLogout({ tokenIds: online }).then((res: any) => {
+      if (res.code === 200) {
+        message.success('强制下线成功');
+        refreshData();
+      } else {
+        message.error(res.msg || '强制下线成功');
+      }
+    });
+  };
 
   const columns = [
     {
@@ -158,22 +171,22 @@ export default function UserManage() {
         return <span>{text == '1' ? '女' : '男'}</span>;
       },
     },
-    {
-      title: '邮箱',
-      ellipsis: true,
-      search: false,
-      align: 'center',
-      width: 100,
-      dataIndex: 'email',
-    },
-    {
-      title: '密码',
-      align: 'center',
-      search: false,
-      ellipsis: true,
-      width: 100,
-      dataIndex: 'password',
-    },
+    // {
+    //   title: '邮箱',
+    //   ellipsis: true,
+    //   search: false,
+    //   align: 'center',
+    //   width: 100,
+    //   dataIndex: 'email',
+    // },
+    // {
+    //   title: '密码',
+    //   align: 'center',
+    //   search: false,
+    //   ellipsis: true,
+    //   width: 100,
+    //   dataIndex: 'password',
+    // },
     {
       title: '创建时间',
       ellipsis: true,
@@ -268,6 +281,7 @@ export default function UserManage() {
       align: 'center',
       search: false,
       render: (text: string, record: any) => {
+        const { online } = record;
         if (record.userName == 'admin') {
           return <div>不可操作</div>;
         } else {
@@ -284,6 +298,21 @@ export default function UserManage() {
               >
                 编辑
               </Button>
+              {online ? (
+                <Popconfirm
+                  placement="top"
+                  title="确定强制下线该账号吗"
+                  onConfirm={() => {
+                    handelForceLogout(record);
+                  }}
+                  okText="确定"
+                  cancelText="取消"
+                >
+                  <Button type="link">强制下线</Button>
+                </Popconfirm>
+              ) : (
+                ''
+              )}
             </div>
           );
         }

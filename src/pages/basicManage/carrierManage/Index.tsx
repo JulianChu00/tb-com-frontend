@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2022-09-13 14:07:20
+ * @LastEditTime: 2022-09-13 14:41:03
  */
 
 import React, { useState, useRef } from 'react';
@@ -311,7 +311,7 @@ export default function Index() {
             </Button>,
             <Button
               key="4"
-              style={{ display: getRole() === 'admin' ? 'block' : 'none' }}
+              style={{ display: getRole() === 'zbgl' ? 'block' : 'none' }}
               disabled={!selectRowKey.length}
               onClick={showRelation}
             >
