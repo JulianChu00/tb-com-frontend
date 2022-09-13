@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-02-09 08:58:41
- * @LastEditTime: 2022-09-08 09:50:33
+ * @LastEditTime: 2022-09-13 13:59:25
  */
 import React, { useState, useEffect } from 'react';
 import moment from 'moment';
@@ -194,6 +194,10 @@ const AddForm: React.FC<addFromProps> = (props) => {
                   {
                     required: true,
                   },
+                  {
+                    pattern: /^[\s\S]{0,50}$/g,
+                    message: '请输入50字以内',
+                  },
                 ]}
               >
                 {/* <Input maxLength={50} /> */}
@@ -201,7 +205,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                   options={options}
                   onSearch={onSearch}
                   onSelect={onSelect}
-                  placeholder="control mode"
+                  placeholder="请输入公司名称"
                 />
               </Form.Item>
             </Col>
