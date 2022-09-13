@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-02-09 08:58:41
- * @LastEditTime: 2022-09-13 13:59:25
+ * @LastEditTime: 2022-09-13 17:40:21
  */
 import React, { useState, useEffect } from 'react';
 import moment from 'moment';
@@ -32,6 +32,8 @@ const currentDate = moment().format('YYYY-MM-DD');
 interface addFromProps {
   addFormVisible: boolean;
   editItem: any;
+  deptList: any;
+  currentDeptList: any;
   setEditItem: (val: any) => void;
   handleEditConfirm: (val: any, type: string, callback?: any) => void;
   setAddFormVisible: (val: boolean) => void;
@@ -52,6 +54,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
     setAddFormVisible,
     editItem,
     deptList,
+    currentDeptList,
     setEditItem,
   } = props;
   const [form] = Form.useForm();
@@ -155,6 +158,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
     relationVisible,
     selectItem,
     deptList,
+    currentDeptList,
     refreshData,
     setRelationVisible,
     onCancel: handleCancel,

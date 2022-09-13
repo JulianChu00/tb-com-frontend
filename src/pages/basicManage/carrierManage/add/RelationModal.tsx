@@ -3,10 +3,10 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-09-08 09:00:15
- * @LastEditTime: 2022-09-08 09:49:40
+ * @LastEditTime: 2022-09-13 18:00:43
  */
 import React, { useEffect, useState } from 'react';
-import { Modal, Form, message, Button, Select, Input } from 'antd';
+import { Modal, Form, message, Button, Select, Input, Tag } from 'antd';
 import { carrierRegionalRelation, relationRegional } from '@/services/Basic';
 
 const { Option } = Select;
@@ -18,11 +18,20 @@ interface relationProps {
 
   selectItem: any;
   deptList: any;
+  currentDeptList: any;
 }
 const RelationModal: React.FC<relationProps> = (props) => {
-  const { deptList, relationVisible, onCancel, refreshData, setRelationVisible, selectItem } =
-    props;
+  const {
+    deptList,
+    relationVisible,
+    onCancel,
+    currentDeptList,
+    refreshData,
+    setRelationVisible,
+    selectItem,
+  } = props;
   const [form] = Form.useForm();
+  const currentDeptData = currentDeptList.map((it) => it.deptId);
 
   useEffect(() => {
     initData();
@@ -75,6 +84,14 @@ const RelationModal: React.FC<relationProps> = (props) => {
       }
     });
   };
+  const handleClose = (value) => {
+    const dept = form.getFieldValue('deptList');
+    const new_dept = dept.filter((it) => it !== value);
+    form.setFieldsValue({
+      deptList: new_dept,
+    });
+  };
+
   return (
     <Modal
       title="关联大区"
@@ -107,10 +124,28 @@ const RelationModal: React.FC<relationProps> = (props) => {
             },
           ]}
         >
-          <Select mode="multiple">
+          <Select
+            mode="multiple"
+            tagRender={(props) => {
+              return (
+                <Tag
+                  onClose={() => {
+                    handleClose(props.value);
+                  }}
+                  closable={currentDeptData.includes(props.value)}
+                >
+                  {props.label}
+                </Tag>
+              );
+            }}
+          >
             {deptList.map((it: any) => {
               return (
-                <Option value={it.deptId} key={it.deptId}>
+                <Option
+                  value={it.deptId}
+                  key={it.deptId}
+                  disabled={!currentDeptData.includes(it.deptId)}
+                >
                   {it.deptName}
                 </Option>
               );
