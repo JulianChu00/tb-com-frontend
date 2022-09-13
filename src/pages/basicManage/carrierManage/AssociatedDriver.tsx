@@ -3,13 +3,14 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-09-06 11:10:00
- * @LastEditTime: 2022-09-13 14:10:30
+ * @LastEditTime: 2022-09-13 15:38:19
  */
 
 import React, { useState, useRef } from 'react';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
+import { ExclamationCircleOutlined } from '@ant-design/icons';
 import { Button, Modal, message, Popconfirm } from 'antd';
 import moment from 'moment';
 import {
@@ -22,7 +23,7 @@ function geTel(tel) {
   var reg = /^(\d{3})\d{4}(\d{4})$/;
   return tel.replace(reg, '$1$2****');
 }
-
+const { confirm } = Modal;
 interface driverProps {
   driverVisible: boolean;
   editItem: any;
@@ -117,16 +118,14 @@ const AssociatedDriver: React.FC<driverProps> = (props) => {
         if (companyId) {
           if (companyId === editItem.id) {
             return (
-              <Popconfirm
-                title="确定解绑吗?"
-                onConfirm={() => {
-                  handleUnboundDriver(record);
+              <Button
+                type="link"
+                onClick={() => {
+                  showUnboundConfirm(record);
                 }}
-                okText="确定"
-                cancelText="取消"
               >
-                <Button type="link">解绑</Button>
-              </Popconfirm>
+                解绑
+              </Button>
             );
           }
           return null;
@@ -149,6 +148,20 @@ const AssociatedDriver: React.FC<driverProps> = (props) => {
   // 刷新列表
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数据
+  };
+  const showUnboundConfirm = (record) => {
+    confirm({
+      title: '提示',
+      icon: <ExclamationCircleOutlined />,
+      content: '接触绑定，数据将不可见，或重新查询绑定',
+      okText: '确定解除',
+      onOk() {
+        handleUnboundDriver(record);
+      },
+      onCancel() {
+        console.log('Cancel');
+      },
+    });
   };
   //   解绑
   const handleUnboundDriver = (record: any) => {

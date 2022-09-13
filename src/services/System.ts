@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 15:46:27
- * @LastEditTime: 2022-09-08 13:37:30
+ * @LastEditTime: 2022-09-13 14:22:29
  */
 
 import { apiPost, apiGet } from '@/utils/axiosFn';
@@ -111,4 +111,9 @@ export const getDictByType = async (data: any) => {
 // 获取登录人部门树
 export const getOwnDeptTree = async () => {
   return await apiGet(`/system/dept/queryOwnDeptTree`, {});
+};
+
+// 强制退线
+export const forceLogout = async (data:any) => {
+  return await apiPost(`/system/user/forceLogout`, data);
 };
