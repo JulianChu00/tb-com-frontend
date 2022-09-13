@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2022-09-08 14:33:35
+ * @LastEditTime: 2022-09-13 09:11:11
  */
 
 import React, { useState, useRef } from 'react';
@@ -45,7 +45,7 @@ export default function Index() {
   const deptList = initialState?.currentUser?.depts;
 
   const [selectRowKey, setSelectRowKey] = useState([]); //选中数据
-  const [selectRowItem, setSelectRowItem] = useState({}); //选中数据
+  const [selectRowItem, setSelectRowItem] = useState([]); //选中数据
   const [exportLoading, setExportLoading] = useState(false); //下载loading
   const [addFormVisible, setAddFormVisible] = useState(false); //新增/编辑弹窗
   const [driverVisible, setDriverVisible] = useState(false); //关联驾驶员弹窗
@@ -154,18 +154,38 @@ export default function Index() {
   };
   // 删除
   const showDeleteConfirm = () => {
-    const carrierName = selectRowItem?.carrierName || '这条数据';
-    confirm({
-      title: '提示',
-      icon: <ExclamationCircleOutlined />,
-      content: `确定删除【${carrierName}】吗？`,
-      onOk() {
-        handleDelete();
-      },
-      onCancel() {
-        console.log('Cancel');
-      },
-    });
+    const relDriverIdArr = selectRowItem.filter((it: any) => it.relDriverId);
+    const relRegionalNamesArr = selectRowItem.filter((it: any) => it.relRegionalNames);
+
+    if (relDriverIdArr.length || relRegionalNamesArr.length) {
+      const name =
+        selectRowItem.length === 1
+          ? `【${selectRowItem[0].carrierName}】`
+          : `这【${selectRowItem.length}】家公司`;
+      confirm({
+        title: '确认删除？',
+        icon: <ExclamationCircleOutlined />,
+        content: `当前承运商存在已经关联的司机或大区数据，删除后会自动解除绑定关系，是否删除${name}，请确认`,
+        onOk() {
+          handleDelete();
+        },
+        onCancel() {
+          console.log('Cancel');
+        },
+      });
+    } else {
+      confirm({
+        title: '确认删除？',
+        icon: <ExclamationCircleOutlined />,
+        content: `确定删除这${selectRowItem.length}家公司吗？`,
+        onOk() {
+          handleDelete();
+        },
+        onCancel() {
+          console.log('Cancel');
+        },
+      });
+    }
   };
   // 关联大区
   const showRelation = () => {
