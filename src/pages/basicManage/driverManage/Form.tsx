@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import _ from 'lodash';
 import UploadImg from '@/components/Upload/UploadImg';
 import { addDriver, getCompany, getDictData, updateDriver, uploadPictures } from '@/services/Basic';
-import styles from './transportOrderStyle.less';
+import styles from './driverManageStyle.less';
 import { getBirth } from '@/utils/utils';
 interface pictureInfoOptions {
   id?: number;
@@ -138,6 +138,7 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
                   label="姓名"
                   disabled={editItem.approvalStatus == '已删除'}
                   placeholder="请输入"
+                  fieldProps={{ maxLength: 20 }}
                   rules={[{ required: true }]}
                 />
               </Col>
@@ -226,7 +227,7 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
               </Col>
               <Col span={12}>
                 <ProFormDigit
-                  fieldProps={{ precision: 2 }}
+                  fieldProps={{ precision: 1, max: 99 }}
                   name="driverTime"
                   label="驾龄"
                   placeholder="请输入"
@@ -237,6 +238,7 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
                 <ProFormText
                   name="place"
                   label="籍贯"
+                  fieldProps={{ maxLength: 20 }}
                   disabled={editItem.approvalStatus == '已删除'}
                   placeholder="请输入"
                 />

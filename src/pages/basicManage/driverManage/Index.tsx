@@ -26,11 +26,11 @@ import {
 import type { CheckboxChangeEvent } from 'antd/es/checkbox';
 import type { CheckboxValueType } from 'antd/es/checkbox/Group';
 import { ActionType, GridContent, ProList } from '@ant-design/pro-components';
-import { IMAGE_PATH } from '@/utils/common';
+import { busiTypeColor, IMAGE_PATH } from '@/utils/common';
 import { getModelFile } from '@/services/Logistics';
 import ModalForm from './Form';
 import UploadFile from './UploadFile';
-import styles from './transportOrderStyle.less';
+import styles from './driverManageStyle.less';
 
 import { downloadUrl, exportData, getCurrentDate, getFormatDate } from '@/utils/utils';
 import {
@@ -160,7 +160,7 @@ export default function Index() {
         if (res.code == 200) {
           message.success('重置成功');
         } else {
-          message.error(res.msg);
+          message.error(res.data);
         }
       })
       .catch((err) => {
@@ -182,7 +182,7 @@ export default function Index() {
           setIndeterminate(false);
           refreshData();
         } else {
-          message.error(res.msg);
+          message.error(res.data);
         }
       })
       .catch((err) => {
@@ -204,7 +204,7 @@ export default function Index() {
           setIndeterminate(false);
           refreshData();
         } else {
-          message.error(res.msg);
+          message.error(res.data);
         }
       })
       .catch((err) => {
@@ -355,12 +355,28 @@ export default function Index() {
               initialValue: '0',
               search: true,
               render: (_, row) => {
-                const { name, company, relations, phone, approvalStatus, regionalList } = row;
+                const {
+                  name,
+                  company,
+                  relations,
+                  phone,
+                  approvalStatus,
+                  regionalList,
+                  businessTypeList,
+                } = row;
                 return (
                   <Space size={20} className={styles.title}>
+                    <div className={styles.tag}>
+                      {businessTypeList.map((val: string) => {
+                        return (
+                          <Tag key={val} color={busiTypeColor[val]}>
+                            {val}
+                          </Tag>
+                        );
+                      })}
+                    </div>
                     <span>姓名【{name || '--'}】</span>
                     <span>|</span>
-
                     <span>
                       所属承运商【
                       <Tooltip
