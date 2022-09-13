@@ -331,23 +331,11 @@ export default function Index() {
             avatar: {
               search: false,
               render: (_, row) => {
-                // const { businessTypeList } = row;
                 return (
-                  <>
-                    <div>
-                      {/* {businessTypeList.map((val: string) => {
-                        return (
-                          <Tag key={val} color={busiTypeColor[val]}>
-                            {val}
-                          </Tag>
-                        );
-                      })} */}
-                    </div>
-                    <img
-                      src={row.avatar ? row.avatar : `${IMAGE_PATH}/avatar.jpg`}
-                      style={{ height: 100, borderRadius: '50%' }}
-                    />
-                  </>
+                  <img
+                    src={row.avatar ? row.avatar : `${IMAGE_PATH}/avatar.jpg`}
+                    style={{ height: 100, borderRadius: '50%' }}
+                  />
                 );
               },
             },
