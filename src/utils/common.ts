@@ -78,3 +78,10 @@ export const unloadingStatusList = {
     3: '已完成',
     4: '卸货异常'
 }
+// 业务类型颜色指示器
+export const busiTypeColor = {
+    '饲料运输': 'rgb(51, 136, 255)',
+    '肥猪送宰': 'rgb(244, 68, 68)',
+    '生猪运输': 'rgb(201, 201, 201)',
+    '食品冷链': 'rgb(59, 191, 3)',
+}
