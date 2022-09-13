@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2022-08-02 18:12:38
+ * @LastEditTime: 2022-09-08 14:46:10
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -104,6 +104,23 @@ export default function OrderListManage() {
       dataIndex: 'loadingPointContact',
     },
     {
+      title: '卸货点',
+      width: 150,
+      ellipsis: true,
+      align: 'center',
+      search: false,
+      dataIndex: 'unloadingPlace',
+    },
+
+    {
+      title: '司机姓名-车牌号',
+      width: 150,
+      ellipsis: true,
+      align: 'center',
+      search: false,
+      dataIndex: 'driverAndCarNo',
+    },
+    {
       title: '联系方式',
       ellipsis: true,
       width: 200,
@@ -129,26 +146,7 @@ export default function OrderListManage() {
         );
       },
     },
-    {
-      title: '订单发起部门',
-      width: 150,
-      ellipsis: true,
-      align: 'center',
-      hideInTable: true,
-      dataIndex: 'deptNo',
-      formItemProps: { label: '组织&部门' },
-      renderFormItem: () => {
-        return (
-          <OrganizationTreeSelect
-            showSearch={true}
-            onChange={(val: []) => {
-              console.log(val, '选择的组织');
-              setDeptNo(val[0].id);
-            }}
-          />
-        );
-      },
-    },
+
     {
       title: '创建人',
       ellipsis: true,
@@ -217,6 +215,27 @@ export default function OrderListManage() {
       },
     },
     {
+      title: '订单发起部门',
+      width: 150,
+      ellipsis: true,
+      align: 'center',
+      hideInTable: true,
+      dataIndex: 'deptNo',
+      formItemProps: { label: '组织&部门' },
+      renderFormItem: () => {
+        return (
+          <div style={{ width: 300 }}>
+            <OrganizationTreeSelect
+              showSearch={true}
+              onChange={(val: []) => {
+                setDeptNo(val[0].id);
+              }}
+            />
+          </div>
+        );
+      },
+    },
+    {
       title: '操作',
       width: 200,
       align: 'center',
@@ -268,8 +287,6 @@ export default function OrderListManage() {
   };
   const onConfirmUpload = () => {
     setUploadModalVisible(false);
-    console.log();
-
     refreshData();
   };
   const downLoadData = () => {

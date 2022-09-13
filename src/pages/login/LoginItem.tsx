@@ -2,7 +2,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-14 14:24:58
- * @LastEditTime: 2022-08-16 09:41:13
+ * @LastEditTime: 2022-09-08 13:23:13
  */
 import React, { useState } from 'react';
 import { Form, Input, Button, message } from 'antd';
@@ -25,7 +25,7 @@ const Login = (props: any) => {
         message.success('登录成功');
         fetchUserInfo();
       } else {
-        message.error(res.msg||'登录失败')
+        message.error(res.msg || '登录失败');
         setLoading(false);
       }
     });
@@ -36,13 +36,15 @@ const Login = (props: any) => {
   };
 
   const fetchUserInfo = async () => {
-    const userInfo = await initialState?.fetchUserInfo?.();
+    const currentUser = await initialState?.fetchUserInfo?.();
+
+    // const currentUser = userInfo?.currentUser;
     // 有用户信息 设置菜单
-    if (userInfo) {
+    if (currentUser) {
       const menus = await queryCurrentUserMenus();
       setInitialState({
         ...initialState,
-        currentUser: userInfo,
+        currentUser: currentUser,
         menuData: menus,
       });
     }

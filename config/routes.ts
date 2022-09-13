@@ -38,6 +38,11 @@ export default [
         name: '承运商管理',
         component: './basicManage/carrierManage/Index',
       },
+      {
+        path: '/basic/driver',
+        name: '司机管理',
+        component: './basicManage/driverManage/Index',
+      },
 
     ],
   },
