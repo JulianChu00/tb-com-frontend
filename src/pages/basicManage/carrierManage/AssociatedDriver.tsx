@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-09-06 11:10:00
- * @LastEditTime: 2022-09-13 13:31:55
+ * @LastEditTime: 2022-09-13 14:10:30
  */
 
 import React, { useState, useRef } from 'react';
@@ -31,7 +31,7 @@ interface driverProps {
 }
 const AssociatedDriver: React.FC<driverProps> = (props) => {
   const ref = useRef<ActionType>();
-
+  const [type, setType] = useState('reset');
   const { driverVisible, setDriverVisible, editItem, setEditItem } = props;
   const [useLoading, setLoading] = useState(false);
   const columns = [
@@ -220,6 +220,14 @@ const AssociatedDriver: React.FC<driverProps> = (props) => {
             span: 6,
             resetText: '刷新',
           }}
+          onSubmit={(params) => {
+            setType('submit');
+            // delete params.carrierId;
+            // return queryDriverList(params);
+          }}
+          onReset={() => {
+            setType('reset');
+          }}
           request={(params) => {
             setLoading(true);
             const { name, idCard, phone } = params;
@@ -229,7 +237,7 @@ const AssociatedDriver: React.FC<driverProps> = (props) => {
             params.idCard && (params.idCard = idCard.trim());
             params.phone && (params.phone = phone.trim());
             delete params.current;
-            if (name || idCard || phone) {
+            if (type === 'submit') {
               delete params.carrierId;
               return queryDriverList(params);
             }

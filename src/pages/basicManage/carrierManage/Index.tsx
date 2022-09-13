@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2022-09-13 13:15:26
+ * @LastEditTime: 2022-09-13 14:07:20
  */
 
 import React, { useState, useRef } from 'react';
@@ -289,7 +289,6 @@ export default function Index() {
 
             <Button
               key="2"
-              style={{ display: getRole() === 'wlzxdd' ? 'none' : 'block' }}
               disabled={!selectRowKey.length}
               onClick={() => {
                 if (selectRowKey.length > 1) {
@@ -303,7 +302,7 @@ export default function Index() {
             </Button>,
             <Button
               key="3"
-              style={{ display: getRole() === 'wlzxdd' ? 'none' : 'block' }}
+              style={{ display: getRole() === 'admin' ? 'block' : 'none' }}
               disabled={!selectRowKey.length}
               danger
               onClick={showDeleteConfirm}
