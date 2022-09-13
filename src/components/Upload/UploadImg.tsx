@@ -8,7 +8,8 @@ import '@/pages/commonStyle.less';
 interface uploadProps {
   fileList: any[];
   disabled: boolean;
-  onChange: (val: boolean) => void;
+  accept?: string;
+  onChange: (val: any) => void;
   setFileList: (val: any) => void;
 }
 const getBase64 = (file: any) =>
@@ -22,7 +23,8 @@ const getBase64 = (file: any) =>
   });
 
 const App: React.FC<uploadProps> = (props) => {
-  const { onChange, setFileList, fileList, disabled } = props;
+  const defaultExtention = '.jpeg,.png,.jpg,.gif,.webp';
+  const { onChange, setFileList, fileList, disabled, accept } = props;
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewImage, setPreviewImage] = useState('');
   const [previewTitle, setPreviewTitle] = useState('');
@@ -40,7 +42,7 @@ const App: React.FC<uploadProps> = (props) => {
       } else {
         fileListCopy[0].status = 'error';
         message.error(res.msg);
-        onChange(null);
+        onChange({});
         setFileList([]);
       }
     });
@@ -59,18 +61,19 @@ const App: React.FC<uploadProps> = (props) => {
     if (newFileList.length) {
       newFileList[0].status = 'done';
     }
-    setFileList(newFileList);
+    const isLt2M = newFileList[0].size / 1024 < 500;
+    if (!isLt2M) {
+      setFileList([]);
+    } else {
+      setFileList(newFileList);
+    }
   };
   const beforeUpload = (file: RcFile) => {
-    const isJpgOrPng = file.type === 'image/jpeg' || file.type === 'image/png';
-    if (!isJpgOrPng) {
-      message.error(' JPG/PNG file!');
-    }
     const isLt2M = file.size / 1024 < 500;
     if (!isLt2M) {
-      message.error('Image must smaller than 500KB!');
+      message.error('图片大小不超过500KB!');
     }
-    return isJpgOrPng && isLt2M;
+    return isLt2M;
   };
   return (
     <>
@@ -83,6 +86,7 @@ const App: React.FC<uploadProps> = (props) => {
           name: 'file',
           disabled: disabled,
           listType: 'picture-card',
+          accept: accept || defaultExtention,
           showUploadList: true,
           customRequest(file: any) {
             uploadFile(file);
