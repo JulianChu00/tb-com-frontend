@@ -60,12 +60,12 @@ const App: React.FC<uploadProps> = (props) => {
   const handleChange = ({ fileList: newFileList }) => {
     if (newFileList.length) {
       newFileList[0].status = 'done';
-    }
-    const isLt2M = newFileList[0].size / 1024 < 500;
-    if (!isLt2M) {
-      setFileList([]);
-    } else {
-      setFileList(newFileList);
+      const isLt2M = newFileList[0].size / 1024 < 500;
+      if (!isLt2M) {
+        setFileList([]);
+      } else {
+        setFileList(newFileList);
+      }
     }
   };
   const beforeUpload = (file: RcFile) => {
