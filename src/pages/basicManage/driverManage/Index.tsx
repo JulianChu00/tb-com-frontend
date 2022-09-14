@@ -158,7 +158,14 @@ export default function Index() {
       .then((res: any) => {
         setLoading(false);
         if (res.code == 200) {
-          message.success('重置成功');
+          message.success({
+            content: (
+              <>
+                <div>密码重置成功！</div>
+                <div>新密码：{res.data}</div>
+              </>
+            ),
+          });
         } else {
           message.error(res.msg);
         }
@@ -223,7 +230,7 @@ export default function Index() {
       content: (
         <>
           <span>
-            是否删除【{selectRowItem?.map((item) => item.name).toString() || ''}】，请确认！
+            是否删除【{selectRowItem?.map((item: any) => item.name).toString() || ''}】，请确认！
           </span>
         </>
       ),
@@ -253,6 +260,25 @@ export default function Index() {
       centered: true,
       onOk() {
         approveDriver();
+      },
+    });
+  };
+  const showResetConfirm = (row: any) => {
+    confirm({
+      title: '密码重置',
+      icon: <ExclamationCircleOutlined />,
+      content: (
+        <>
+          <div>请确认是否重置用户【{row.name}】的密码，系统随机生成？</div>
+          <div>重置成功会告知新密码，请记录，系统同时发送短信告知司机！</div>
+        </>
+      ),
+      okText: '确定',
+      okType: 'danger',
+      cancelText: '取消',
+      centered: true,
+      onOk() {
+        resetPsw(row);
       },
     });
   };
@@ -445,7 +471,8 @@ export default function Index() {
                     size="small"
                     disabled={row.approvalStatus == '已删除'}
                     onClick={() => {
-                      resetPsw(row);
+                      showResetConfirm(row);
+                      // resetPsw(row);
                     }}
                   >
                     重置密码
