@@ -160,7 +160,7 @@ export default function Index() {
         if (res.code == 200) {
           message.success('重置成功');
         } else {
-          message.error(res.data);
+          message.error(res.msg);
         }
       })
       .catch((err) => {
@@ -182,7 +182,7 @@ export default function Index() {
           setIndeterminate(false);
           refreshData();
         } else {
-          message.error(res.data);
+          message.error(res.msg);
         }
       })
       .catch((err) => {
@@ -204,7 +204,7 @@ export default function Index() {
           setIndeterminate(false);
           refreshData();
         } else {
-          message.error(res.data);
+          message.error(res.msg);
         }
       })
       .catch((err) => {

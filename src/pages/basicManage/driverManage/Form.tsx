@@ -82,7 +82,7 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
         setModalVisit(false);
         refreshData();
       } else {
-        message.error(res.data);
+        message.error(res.msg);
       }
     });
   };
