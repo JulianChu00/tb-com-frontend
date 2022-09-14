@@ -261,6 +261,7 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
                 >
                   <Select
                     className={styles.userType}
+                    placeholder="请选择"
                     onChange={(val, option: any) => {
                       console.log(option);
                       setcountName(option?.children);

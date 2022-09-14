@@ -333,8 +333,12 @@ export default function Index() {
               render: (_, row) => {
                 return (
                   <img
-                    src={row.avatar ? row.avatar : `${IMAGE_PATH}/avatar.jpg`}
-                    style={{ height: 100, borderRadius: '50%' }}
+                    src={
+                      row.pictureInfo
+                        ? `${imgPath}logistics/fileUploadBase/preview?id=${row.pictureInfo?.id}`
+                        : `${IMAGE_PATH}/avatar.jpg`
+                    }
+                    style={{ height: 100, width: 100, borderRadius: '50%' }}
                   />
                 );
               },
