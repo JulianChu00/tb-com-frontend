@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-09-06 11:10:00
- * @LastEditTime: 2022-09-14 08:37:02
+ * @LastEditTime: 2022-09-14 11:02:37
  */
 
 import React, { useState, useRef } from 'react';
@@ -112,9 +112,9 @@ const AssociatedDriver: React.FC<driverProps> = (props) => {
       search: false,
       fixed: 'right',
       render: (text: string, record: any) => {
-        const { regionalFlag, companyId } = record;
+        const { regionalFlag, companyId, approvalStatus } = record;
         // regionalFlag只用来判断是否解绑
-        if (regionalFlag === 'Y') {
+        if (regionalFlag === 'Y' && approvalStatus === '已审核') {
           return (
             <Button
               type="link"
@@ -126,7 +126,7 @@ const AssociatedDriver: React.FC<driverProps> = (props) => {
             </Button>
           );
         }
-        if (!companyId) {
+        if (!companyId && approvalStatus === '已审核') {
           return (
             <Popconfirm
               title="确定绑定吗?"
