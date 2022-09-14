@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2022-09-13 09:11:11
+ * @LastEditTime: 2022-09-13 13:15:26
  */
 
 import React, { useState, useRef } from 'react';
@@ -541,7 +541,9 @@ export default function Index() {
               showSearch: true,
               dropdownMatchSelectWidth: false,
               autoClearSearchValue: true,
+              allowClear: false,
             },
+            initialValue: deptList.length === 1 ? deptList[0].deptId.toString() : '',
           },
           address: {
             title: '公司地址',
