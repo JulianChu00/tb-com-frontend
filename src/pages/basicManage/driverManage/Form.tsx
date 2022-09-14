@@ -268,6 +268,7 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
                   <Select
                     className={styles.userType}
                     placeholder="请选择"
+                    disabled={editItem.approvalStatus == '已删除'}
                     onChange={(val, option: any) => {
                       console.log(val, option);
                       setcountName(option?.children);
