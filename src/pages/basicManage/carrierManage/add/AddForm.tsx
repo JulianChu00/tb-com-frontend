@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-02-09 08:58:41
- * @LastEditTime: 2022-09-13 17:40:21
+ * @LastEditTime: 2022-09-14 14:28:16
  */
 import React, { useState, useEffect } from 'react';
 import moment from 'moment';
@@ -19,6 +19,7 @@ import {
   message,
   Button,
 } from 'antd';
+
 import { getCarrierList } from '@/services/Basic';
 import styles from '@/pages/commonStyle.less';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
@@ -33,11 +34,14 @@ interface addFromProps {
   addFormVisible: boolean;
   editItem: any;
   deptList: any;
+  isAdmin: boolean;
+  isDispatcher: boolean;
   currentDeptList: any;
   setEditItem: (val: any) => void;
   handleEditConfirm: (val: any, type: string, callback?: any) => void;
   setAddFormVisible: (val: boolean) => void;
   refreshData: () => void;
+  handleAddRelate: (val: string) => void;
 }
 const switchStyle = {
   position: 'absolute',
@@ -56,6 +60,9 @@ const AddForm: React.FC<addFromProps> = (props) => {
     deptList,
     currentDeptList,
     setEditItem,
+    handleAddRelate,
+    isAdmin,
+    isDispatcher,
   } = props;
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false); //点击父/母系品种
@@ -107,6 +114,15 @@ const AddForm: React.FC<addFromProps> = (props) => {
       contractEndTime: contractTime ? moment(contractTime[1]).format('YYYY-MM-DD') : '',
       contractStatus: contractStatus ? '0' : '1',
     };
+    // 调度员角色  自动关联当前大区
+    if (isDispatcher) {
+      params.deptList = currentDeptList.map((it: any) => {
+        return {
+          id: it.deptId,
+          label: it.deptName,
+        };
+      });
+    }
     const { id } = editItem;
 
     if (currentDate > params.contractEndTime) {
@@ -127,6 +143,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
     }
     submitData(id ? values : params);
   };
+
   const submitData = (params: any) => {
     const { id } = editItem;
     setLoading(true);
@@ -139,12 +156,16 @@ const AddForm: React.FC<addFromProps> = (props) => {
           message.success('新增成功！');
           refreshData();
           handleCancel();
+          if (isAdmin) {
+            handleAddRelate(res.data);
+          }
         } else {
           message.error(res.msg || '新增失败');
         }
       });
     }
   };
+
   const onSearch = (text: string) => {
     const filterList = carrierList.filter((it: any) => it.carrierName.indexOf(text) > -1);
     setOptions(filterList);
@@ -161,6 +182,8 @@ const AddForm: React.FC<addFromProps> = (props) => {
     currentDeptList,
     refreshData,
     setRelationVisible,
+    isAdmin,
+    isDispatcher,
     onCancel: handleCancel,
   };
   return (
