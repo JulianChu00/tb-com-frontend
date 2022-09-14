@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-09-07 13:42:52
- * @LastEditTime: 2022-09-14 09:25:51
+ * @LastEditTime: 2022-09-14 13:23:02
  */
 import React, { useEffect, useState } from 'react';
 import { Modal, Checkbox, message } from 'antd';
@@ -59,7 +59,6 @@ export default function RelationRegionModal(props: any) {
       };
     });
     setOptions(optionsData);
-
     if (selectRowKey.length === 1) {
       const params = {
         pageNum: 1,
@@ -70,7 +69,7 @@ export default function RelationRegionModal(props: any) {
       carrierRegionalRelation(params).then((res: any) => {
         if (res.code === 200) {
           const checkArr = res.rows.map((item) => Number(item.deptNo));
-
+          console.log(checkArr, 'checkArr');
           setCheckValue(checkArr);
         }
       });
