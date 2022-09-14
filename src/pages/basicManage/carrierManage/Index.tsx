@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2022-09-14 08:11:59
+ * @LastEditTime: 2022-09-14 10:56:10
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -318,7 +318,7 @@ export default function Index() {
             </Button>,
             <Button
               key="3"
-              style={{ display: getRole() === 'admin' ? 'block' : 'none' }}
+              style={{ display: getRole() === 'zbgl' ? 'block' : 'none' }}
               disabled={!selectRowKey.length}
               danger
               onClick={showDeleteConfirm}
@@ -362,8 +362,8 @@ export default function Index() {
         onRow={(record: any) => {
           return {
             onClick: (event) => {
-              setSelectRowKey([record.id]);
-              setSelectRowItem(record);
+              setSelectRowKey([...selectRowKey, record.id]);
+              setSelectRowItem([...selectRowItem, record]);
             }, // 点击行
           };
         }}
