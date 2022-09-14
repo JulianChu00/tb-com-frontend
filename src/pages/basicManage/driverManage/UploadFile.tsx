@@ -8,7 +8,7 @@
 import React, { useState } from 'react';
 import { Modal, Button, Upload, Divider, message } from 'antd';
 import { UploadOutlined } from '@ant-design/icons';
-import type { RcFile, UploadFile, UploadProps } from 'antd/es/upload/interface';
+import type { UploadFile, UploadProps } from 'antd/es/upload/interface';
 import { batchImport } from '@/services/Basic';
 import { randomString } from '@/utils/utils';
 interface uploadModalProps {

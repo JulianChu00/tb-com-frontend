@@ -301,7 +301,6 @@ export default function Index() {
     setUploadModalVisible,
     onConfirmUpload,
     accept: '.xls, .xlsx',
-    downloadModelFile,
   };
 
   return (
