@@ -3,14 +3,21 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-09-07 13:42:52
- * @LastEditTime: 2022-09-07 16:08:12
+ * @LastEditTime: 2022-09-14 09:25:51
  */
 import React, { useEffect, useState } from 'react';
 import { Modal, Checkbox, message } from 'antd';
 import styles from './carrierStyle.less';
 import { carrierRegionalRelation, relationRegional } from '@/services/Basic';
 export default function RelationRegionModal(props: any) {
-  const { relationVisible, refreshData, deptList, selectRowKey, setRelationVisible } = props;
+  const {
+    relationVisible,
+    refreshData,
+    currentDeptList,
+    deptList,
+    selectRowKey,
+    setRelationVisible,
+  } = props;
   const handleCancel = () => {
     setRelationVisible(false);
   };

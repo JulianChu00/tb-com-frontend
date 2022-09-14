@@ -3,13 +3,13 @@
  * @Description: 文件上传
  * @Autor: zsf
  * @Date: 2022-07-12 10:22:35
- * @LastEditTime: 2022-08-11 09:41:27
+ * @LastEditTime: 2022-09-14 11:04:12
  */
 import { InboxOutlined, LoadingOutlined, UploadOutlined } from '@ant-design/icons';
 import { message, Upload, Space, Button } from 'antd';
-import React, { useState, } from 'react';
+import React, { useState } from 'react';
 import { uploadPictures, uploadLogisticsFile } from '@/services/Basic';
-import "@/pages/commonStyle.less"
+import '@/pages/commonStyle.less';
 
 const { Dragger } = Upload;
 
@@ -17,33 +17,34 @@ interface uploadProps {
   accept?: string;
   isOrder?: boolean;
   value: any;
-  imgPath?:string,
+  imgPath?: string;
   onChange: (val: any) => void;
   setIsError: (val: boolean) => void;
   setImportFile: (val: any) => void;
 }
 const UploadFile: React.FC<uploadProps> = (props) => {
-  const { imgPath,accept, onChange, value, isOrder, setImportFile, setIsError } = props;
+  const { imgPath, accept, onChange, value, isOrder, setImportFile, setIsError } = props;
   const [uploading, setUploading] = useState(false); //上传Loading
   const defaultExtention = '.doc,.docx,.zip,.rar,.pdf,.jpeg,.png';
-  let listType = 'text'
+  let listType = 'text';
 
-  let fileList :any= []
+  let fileList: any = [];
 
   if (value) {
-    fileList = [{
-      uid: value.id,
-      url: value.filePath,
-      thumbUrl: value.filePath,
-      status: 'done',
-      name: value.fileName
-    }]
+    fileList = [
+      {
+        uid: value.id,
+        url: value.filePath,
+        thumbUrl: value.filePath,
+        status: 'done',
+        name: value.fileName,
+      },
+    ];
     const { fileName } = value;
 
     if (fileName.indexOf('.jpeg') > -1 || fileName.indexOf('.png') > -1) {
-      listType = 'picture-card'
+      listType = 'picture-card';
     }
-
   }
 
   //   物流订单上传
@@ -97,16 +98,15 @@ const UploadFile: React.FC<uploadProps> = (props) => {
         uploadFile(file);
       }
     },
-    onDrop(e) {
-    },
+    onDrop(e) {},
   };
   const uploadProps = {
     name: 'file',
     listType: listType,
     accept: accept || defaultExtention,
     // fileList: fileList,
-    showUploadList:false,
-  
+    showUploadList: false,
+
     customRequest(file: any) {
       if (isOrder) {
         uploadOrderExcel(file);
@@ -117,38 +117,45 @@ const UploadFile: React.FC<uploadProps> = (props) => {
     onRemove: (file: any) => {
       onChange(null);
     },
-    onDrop(e) {
-    },
+    onDrop(e) {},
   };
   return (
     <>
-      {
-        listType === 'text' ?
-          <Dragger {...draggerProps}>
-            <p className="ant-upload-drag-icon">{uploading ? <LoadingOutlined /> : <InboxOutlined />}</p>
-            {value ? <p style={{ fontSize: 18 }}>文件导入完成</p> : ''}
-            {value ? (
-              <Space>
-                <span>{value?.fileName}文件上传成功</span>
-                {value?.total ? <span>共处理{value?.total || 0}条数据</span> : ''}
-              </Space>
-            ) : (
-              <div>
-                <p className="ant-upload-text">点击或拖拽上传文件</p>
-                <p className="ant-upload-hint">支持扩展名：{accept || defaultExtention}</p>
-              </div>
-            )}
-          </Dragger> :
-          <Upload
-            {...uploadProps}
-          >
-            {value ? <img src={`${imgPath}logistics/fileUploadBase/preview?id=${value.id}`} alt="avatar" style={{ maxWidth: '100%' ,width:'auto'}} /> : <Button icon={<UploadOutlined />}>Upload</Button>}
-          </Upload>
-      }
+      {listType === 'text' ? (
+        <Dragger {...draggerProps}>
+          <p className="ant-upload-drag-icon">
+            {uploading ? <LoadingOutlined /> : <InboxOutlined />}
+          </p>
+          {value ? <p style={{ fontSize: 18 }}>文件导入完成</p> : ''}
+          {value ? (
+            <Space>
+              <span>{value?.fileName}文件上传成功</span>
+              {value?.total ? <span>共处理{value?.total || 0}条数据</span> : ''}
+            </Space>
+          ) : (
+            <div>
+              <p className="ant-upload-text">点击或拖拽上传文件</p>
+              <p className="ant-upload-hint">支持扩展名：{accept || defaultExtention}</p>
+            </div>
+          )}
+        </Dragger>
+      ) : (
+        <Upload {...uploadProps}>
+          {value ? (
+            <img
+              // src={`${imgPath}logistics/fileUploadBase/preview?id=${value.id}`}
+              src={`${imgPath}logistics/fileUploadBase/frontPreview?fileName=${
+                value.fileName
+              }&filePath=${encodeURIComponent(value.filePath)}`}
+              alt="avatar"
+              style={{ maxWidth: '100%', width: 'auto' }}
+            />
+          ) : (
+            <Button icon={<UploadOutlined />}>Upload</Button>
+          )}
+        </Upload>
+      )}
     </>
-
-
-
   );
 };
 

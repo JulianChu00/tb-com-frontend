@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-09-06 11:10:00
- * @LastEditTime: 2022-09-13 16:34:43
+ * @LastEditTime: 2022-09-14 11:02:37
  */
 
 import React, { useState, useRef } from 'react';
@@ -112,10 +112,9 @@ const AssociatedDriver: React.FC<driverProps> = (props) => {
       search: false,
       fixed: 'right',
       render: (text: string, record: any) => {
-        const { regionalFlag } = record;
-        // companyId有值 1、等于传过来的  解绑  2、不等于，不能解绑
-
-        if (regionalFlag === 'Y') {
+        const { regionalFlag, companyId, approvalStatus } = record;
+        // regionalFlag只用来判断是否解绑
+        if (regionalFlag === 'Y' && approvalStatus === '已审核') {
           return (
             <Button
               type="link"
@@ -127,18 +126,21 @@ const AssociatedDriver: React.FC<driverProps> = (props) => {
             </Button>
           );
         }
-        return (
-          <Popconfirm
-            title="确定绑定吗?"
-            onConfirm={() => {
-              handleBoundDriver(record);
-            }}
-            okText="确定"
-            cancelText="取消"
-          >
-            <Button type="link">绑定</Button>
-          </Popconfirm>
-        );
+        if (!companyId && approvalStatus === '已审核') {
+          return (
+            <Popconfirm
+              title="确定绑定吗?"
+              onConfirm={() => {
+                handleBoundDriver(record);
+              }}
+              okText="确定"
+              cancelText="取消"
+            >
+              <Button type="link">绑定</Button>
+            </Popconfirm>
+          );
+        }
+        return null;
       },
     },
   ];
