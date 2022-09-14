@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2022-09-13 17:39:49
+ * @LastEditTime: 2022-09-14 08:11:59
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -273,6 +273,7 @@ export default function Index() {
     relationVisible,
     selectRowKey,
     deptList,
+    currentDeptList,
     setRelationVisible,
     refreshData,
   };
@@ -550,14 +551,14 @@ export default function Index() {
           regionalIds: {
             title: '大区',
             valueType: 'select',
-            valueEnum: getDeptsList(deptList),
+            valueEnum: getDeptsList(currentDeptList),
             fieldProps: {
               showSearch: true,
               dropdownMatchSelectWidth: false,
               autoClearSearchValue: true,
               allowClear: false,
             },
-            initialValue: deptList.length === 1 ? deptList[0].deptId.toString() : '',
+            initialValue: currentDeptList.length === 1 ? currentDeptList[0].deptId.toString() : '',
           },
           address: {
             title: '公司地址',
