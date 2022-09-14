@@ -37,7 +37,7 @@ const UploadFileModal: React.FC<uploadModalProps> = (props) => {
           onConfirmUpload();
         } else if (res.code === 500) {
           Modal.error({
-            content: res.data.split('\n').map((val: any, idx: number) => {
+            content: res.msg.split('\n').map((val: any, idx: number) => {
               return (
                 <>
                   <p key={randomString(8)}>{val}</p>
