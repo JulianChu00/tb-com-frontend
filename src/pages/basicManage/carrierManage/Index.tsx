@@ -3,10 +3,10 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2022-09-13 13:15:26
+ * @LastEditTime: 2022-09-14 08:11:59
  */
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import moment from 'moment';
 import { useModel } from 'umi';
 
@@ -14,6 +14,7 @@ import { ProList } from '@ant-design/pro-components';
 import { Button, Space, Modal, message, Badge } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import { getFilePath } from '@/services/Common';
+import { getAllL3DeptList } from '@/services/System';
 import {
   getCarrierList,
   getCarrierById,
@@ -42,8 +43,9 @@ export default function Index() {
   const ref = useRef<ActionType>();
 
   const { initialState } = useModel('@@initialState');
-  const deptList = initialState?.currentUser?.depts;
+  const currentDeptList = initialState?.currentUser?.depts;
 
+  const [deptList, setDeptList] = useState([]); //大区列表
   const [selectRowKey, setSelectRowKey] = useState([]); //选中数据
   const [selectRowItem, setSelectRowItem] = useState([]); //选中数据
   const [exportLoading, setExportLoading] = useState(false); //下载loading
@@ -65,7 +67,19 @@ export default function Index() {
     },
     selectedRowKeys: selectRowKey,
   };
+  useEffect(() => {
+    queryAllL3DeptList();
+  }, []);
 
+  const queryAllL3DeptList = () => {
+    getAllL3DeptList().then((res: any) => {
+      if (res.code === 200) {
+        setDeptList(res.data);
+      } else {
+        setDeptList([]);
+      }
+    });
+  };
   // 刷新列表
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数据
@@ -234,6 +248,7 @@ export default function Index() {
     addFormVisible,
     editItem,
     deptList,
+    currentDeptList,
     setEditItem,
     setAddFormVisible,
     refreshData,
@@ -258,6 +273,7 @@ export default function Index() {
     relationVisible,
     selectRowKey,
     deptList,
+    currentDeptList,
     setRelationVisible,
     refreshData,
   };
@@ -289,7 +305,6 @@ export default function Index() {
 
             <Button
               key="2"
-              style={{ display: getRole() === 'wlzxdd' ? 'none' : 'block' }}
               disabled={!selectRowKey.length}
               onClick={() => {
                 if (selectRowKey.length > 1) {
@@ -303,7 +318,7 @@ export default function Index() {
             </Button>,
             <Button
               key="3"
-              style={{ display: getRole() === 'wlzxdd' ? 'none' : 'block' }}
+              style={{ display: getRole() === 'admin' ? 'block' : 'none' }}
               disabled={!selectRowKey.length}
               danger
               onClick={showDeleteConfirm}
@@ -312,7 +327,7 @@ export default function Index() {
             </Button>,
             <Button
               key="4"
-              style={{ display: getRole() === 'admin' ? 'block' : 'none' }}
+              style={{ display: getRole() === 'zbgl' ? 'block' : 'none' }}
               disabled={!selectRowKey.length}
               onClick={showRelation}
             >
@@ -536,14 +551,14 @@ export default function Index() {
           regionalIds: {
             title: '大区',
             valueType: 'select',
-            valueEnum: getDeptsList(deptList),
+            valueEnum: getDeptsList(currentDeptList),
             fieldProps: {
               showSearch: true,
               dropdownMatchSelectWidth: false,
               autoClearSearchValue: true,
               allowClear: false,
             },
-            initialValue: deptList.length === 1 ? deptList[0].deptId.toString() : '',
+            initialValue: currentDeptList.length === 1 ? currentDeptList[0].deptId.toString() : '',
           },
           address: {
             title: '公司地址',

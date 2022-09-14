@@ -3,13 +3,14 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-09-06 11:10:00
- * @LastEditTime: 2022-09-13 13:31:55
+ * @LastEditTime: 2022-09-13 16:34:43
  */
 
 import React, { useState, useRef } from 'react';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
+import { ExclamationCircleOutlined } from '@ant-design/icons';
 import { Button, Modal, message, Popconfirm } from 'antd';
 import moment from 'moment';
 import {
@@ -22,7 +23,7 @@ function geTel(tel) {
   var reg = /^(\d{3})\d{4}(\d{4})$/;
   return tel.replace(reg, '$1$2****');
 }
-
+const { confirm } = Modal;
 interface driverProps {
   driverVisible: boolean;
   editItem: any;
@@ -31,7 +32,7 @@ interface driverProps {
 }
 const AssociatedDriver: React.FC<driverProps> = (props) => {
   const ref = useRef<ActionType>();
-
+  const [type, setType] = useState('reset');
   const { driverVisible, setDriverVisible, editItem, setEditItem } = props;
   const [useLoading, setLoading] = useState(false);
   const columns = [
@@ -111,25 +112,20 @@ const AssociatedDriver: React.FC<driverProps> = (props) => {
       search: false,
       fixed: 'right',
       render: (text: string, record: any) => {
-        const { companyId } = record;
+        const { regionalFlag } = record;
         // companyId有值 1、等于传过来的  解绑  2、不等于，不能解绑
 
-        if (companyId) {
-          if (companyId === editItem.id) {
-            return (
-              <Popconfirm
-                title="确定解绑吗?"
-                onConfirm={() => {
-                  handleUnboundDriver(record);
-                }}
-                okText="确定"
-                cancelText="取消"
-              >
-                <Button type="link">解绑</Button>
-              </Popconfirm>
-            );
-          }
-          return null;
+        if (regionalFlag === 'Y') {
+          return (
+            <Button
+              type="link"
+              onClick={() => {
+                showUnboundConfirm(record);
+              }}
+            >
+              解绑
+            </Button>
+          );
         }
         return (
           <Popconfirm
@@ -149,6 +145,20 @@ const AssociatedDriver: React.FC<driverProps> = (props) => {
   // 刷新列表
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数据
+  };
+  const showUnboundConfirm = (record) => {
+    confirm({
+      title: '提示',
+      icon: <ExclamationCircleOutlined />,
+      content: '接触绑定，数据将不可见，或重新查询绑定',
+      okText: '确定解除',
+      onOk() {
+        handleUnboundDriver(record);
+      },
+      onCancel() {
+        console.log('Cancel');
+      },
+    });
   };
   //   解绑
   const handleUnboundDriver = (record: any) => {
@@ -220,6 +230,14 @@ const AssociatedDriver: React.FC<driverProps> = (props) => {
             span: 6,
             resetText: '刷新',
           }}
+          onSubmit={(params) => {
+            setType('submit');
+            // delete params.carrierId;
+            // return queryDriverList(params);
+          }}
+          onReset={() => {
+            setType('reset');
+          }}
           request={(params) => {
             setLoading(true);
             const { name, idCard, phone } = params;
@@ -229,7 +247,7 @@ const AssociatedDriver: React.FC<driverProps> = (props) => {
             params.idCard && (params.idCard = idCard.trim());
             params.phone && (params.phone = phone.trim());
             delete params.current;
-            if (name || idCard || phone) {
+            if (type === 'submit') {
               delete params.carrierId;
               return queryDriverList(params);
             }
