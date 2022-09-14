@@ -66,6 +66,8 @@ const App: React.FC<uploadProps> = (props) => {
       } else {
         setFileList(newFileList);
       }
+    } else {
+      setFileList(newFileList);
     }
   };
   const beforeUpload = (file: RcFile) => {
