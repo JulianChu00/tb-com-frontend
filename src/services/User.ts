@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-12 08:50:18
- * @LastEditTime: 2022-07-14 15:45:07
+ * @LastEditTime: 2022-09-14 10:33:18
  */
 
 
@@ -12,6 +12,10 @@ import {apiPost ,apiGet} from '@/utils/axiosFn';
 // 登录
 export const login = async (data: any) => {
   return await apiPost(`/uncheck/login`, data);
+};
+// 登出
+export const logout = async () => {
+  return await apiPost(`/uncheck/logout`, {});
 };
 // 获取用户信息
 export const getUserInfo = async (data: any) => {

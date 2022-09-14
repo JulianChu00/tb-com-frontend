@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2022-09-14 08:11:59
+ * @LastEditTime: 2022-09-14 14:28:29
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -44,6 +44,8 @@ export default function Index() {
 
   const { initialState } = useModel('@@initialState');
   const currentDeptList = initialState?.currentUser?.depts;
+  const isAdmin = getRole() === 'zbgl'; //是否是管理员
+  const isDispatcher = getRole() === 'wlzxdd'; //是否是调度员
 
   const [deptList, setDeptList] = useState([]); //大区列表
   const [selectRowKey, setSelectRowKey] = useState([]); //选中数据
@@ -244,6 +246,11 @@ export default function Index() {
     setEditItem(row);
     setDriverVisible(true);
   };
+  // 管理员新增承运商后 自动弹出关联大区弹窗
+  const handleAddRelate = (id) => {
+    setSelectRowKey([id]);
+    setRelationVisible(true);
+  };
   const addFormProps = {
     addFormVisible,
     editItem,
@@ -253,6 +260,9 @@ export default function Index() {
     setAddFormVisible,
     refreshData,
     handleEditConfirm,
+    handleAddRelate,
+    isAdmin,
+    isDispatcher,
   };
   const uploadModalProps = {
     uploadModalVisible,
@@ -318,7 +328,7 @@ export default function Index() {
             </Button>,
             <Button
               key="3"
-              style={{ display: getRole() === 'admin' ? 'block' : 'none' }}
+              style={{ display: isAdmin ? 'block' : 'none' }}
               disabled={!selectRowKey.length}
               danger
               onClick={showDeleteConfirm}
@@ -327,7 +337,7 @@ export default function Index() {
             </Button>,
             <Button
               key="4"
-              style={{ display: getRole() === 'zbgl' ? 'block' : 'none' }}
+              style={{ display: isAdmin ? 'block' : 'none' }}
               disabled={!selectRowKey.length}
               onClick={showRelation}
             >
@@ -362,8 +372,8 @@ export default function Index() {
         onRow={(record: any) => {
           return {
             onClick: (event) => {
-              setSelectRowKey([record.id]);
-              setSelectRowItem(record);
+              setSelectRowKey([...selectRowKey, record.id]);
+              setSelectRowItem([...selectRowItem, record]);
             }, // 点击行
           };
         }}

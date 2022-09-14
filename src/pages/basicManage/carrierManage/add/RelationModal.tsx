@@ -3,9 +3,9 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-09-08 09:00:15
- * @LastEditTime: 2022-09-13 18:00:43
+ * @LastEditTime: 2022-09-14 14:29:09
  */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { Modal, Form, message, Button, Select, Input, Tag } from 'antd';
 import { carrierRegionalRelation, relationRegional } from '@/services/Basic';
 
@@ -15,7 +15,8 @@ interface relationProps {
   setRelationVisible: (val: boolean) => void;
   refreshData: () => void;
   onCancel: () => void;
-
+  isAdmin: boolean;
+  isDispatcher: boolean;
   selectItem: any;
   deptList: any;
   currentDeptList: any;
@@ -29,6 +30,8 @@ const RelationModal: React.FC<relationProps> = (props) => {
     refreshData,
     setRelationVisible,
     selectItem,
+    isAdmin,
+    isDispatcher,
   } = props;
   const [form] = Form.useForm();
   const currentDeptData = currentDeptList.map((it) => it.deptId);
@@ -45,8 +48,17 @@ const RelationModal: React.FC<relationProps> = (props) => {
     };
     carrierRegionalRelation(params).then((res: any) => {
       if (res.code === 200) {
-        const checkArr = res.rows.map((item: any) => Number(item.deptNo));
+        let checkArr = [];
 
+        // 管理员
+        if (isAdmin) {
+          checkArr = res.rows.length ? res.rows.map((item: any) => Number(item.deptNo)) : [];
+        } else if (isDispatcher) {
+          // 调度员
+          checkArr = res.rows.length
+            ? res.rows.map((item: any) => Number(item.deptNo))
+            : currentDeptData;
+        }
         form.setFieldsValue({
           carrierName: selectItem.carrierName,
           deptList: checkArr,

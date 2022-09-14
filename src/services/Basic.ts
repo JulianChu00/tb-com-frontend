@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-18 10:19:45
- * @LastEditTime: 2022-09-07 14:22:40
+ * @LastEditTime: 2022-09-14 11:35:55
  */
 
 
@@ -17,7 +17,7 @@ import { apiPost, apiGet } from '@/utils/axiosFn';
  */
 //删除承运商
 export const deleteCarrier = async (data: any) => {
-    return await apiPost(`/logistics/carrier/deleteCarrier`, data);
+    return await apiPost(`/logistics/carrier/deleteCarrierRel`, data);
 };
 // 获取承运商列表
 export const getCarrierList = async (params: any) => {

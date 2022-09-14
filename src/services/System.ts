@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 15:46:27
- * @LastEditTime: 2022-09-13 17:26:17
+ * @LastEditTime: 2022-09-14 10:35:06
  */
 
 import { apiPost, apiGet } from '@/utils/axiosFn';
@@ -121,3 +121,4 @@ export const forceLogout = async (data:any) => {
 export const getAllL3DeptList = async () => {
   return await apiGet(`/system/dept/getAllL3DeptList`, {});
 };
+
