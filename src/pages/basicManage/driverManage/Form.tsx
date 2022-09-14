@@ -57,7 +57,8 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
     setPictureInfo({ fileId, fileName, filePath, id: editItem?.pictureInfo?.id });
   };
   const onFinish = (values: any) => {
-    if (values.userType == '14') {
+    console.log(values);
+    if ((type == 'update' && !values.userType) || values.userType == '14') {
       setErrStatus('error');
       setUseTypeErrText('请选择非其他账号类型');
       return;
@@ -85,6 +86,12 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
         message.error(res.msg);
       }
     });
+  };
+  const onFinishFailed = (values: any) => {
+    if (values.errorFields.some((val: any) => val.name[0] == 'userType')) {
+      setErrStatus('error');
+      setUseTypeErrText('请选择账号类型');
+    }
   };
   useEffect(() => {
     if (pictureData) {
@@ -130,6 +137,7 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
               ...editItem,
             }}
             onFinish={onFinish}
+            onFinishFailed={onFinishFailed}
           >
             <Row>
               <Col span={12}>
@@ -198,10 +206,10 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
                   name="companyId"
                   label="所属公司"
                   disabled={editItem.approvalStatus == '已删除'}
-                  rules={[{ required: true }]}
+                  rules={[{ required: true, message: '请选择所属公司' }]}
                   fieldProps={{
                     onChange(val, option: any) {
-                      setCompanyName(option.label);
+                      setCompanyName(option?.label);
                     },
                   }}
                 />
@@ -257,14 +265,16 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
                   label="账号类型"
                   validateStatus={errStatus}
                   help={useTypeErrText}
-                  rules={[{ required: type == 'update' }]}
+                  rules={[{ required: type == 'update', message: '请选择账号类型' }]}
                 >
                   <Select
                     className={styles.userType}
                     placeholder="请选择"
                     onChange={(val, option: any) => {
-                      console.log(option);
+                      console.log(val, option);
                       setcountName(option?.children);
+                      val && setErrStatus('');
+                      val && setUseTypeErrText('');
                     }}
                   >
                     {drivertypes.map((val) => {
