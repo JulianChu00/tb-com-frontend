@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-09-07 13:42:52
- * @LastEditTime: 2022-09-14 13:23:02
+ * @LastEditTime: 2022-09-14 15:39:32
  */
 import React, { useEffect, useState } from 'react';
 import { Modal, Checkbox, message } from 'antd';
@@ -23,6 +23,7 @@ export default function RelationRegionModal(props: any) {
   };
   const [options, setOptions] = useState([]);
   const [checkValue, setCheckValue] = useState([]);
+  const currentDeptData = currentDeptList.map((it) => it.deptId);
 
   const handleOk = () => {
     let arr = options.filter((item: any) => {
@@ -56,6 +57,7 @@ export default function RelationRegionModal(props: any) {
       return {
         label: item.deptName,
         value: item.deptId,
+        disabled: !currentDeptData.includes(item.deptId),
       };
     });
     setOptions(optionsData);
@@ -69,7 +71,6 @@ export default function RelationRegionModal(props: any) {
       carrierRegionalRelation(params).then((res: any) => {
         if (res.code === 200) {
           const checkArr = res.rows.map((item) => Number(item.deptNo));
-          console.log(checkArr, 'checkArr');
           setCheckValue(checkArr);
         }
       });
