@@ -57,8 +57,7 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
     setPictureInfo({ fileId, fileName, filePath, id: editItem?.pictureInfo?.id });
   };
   const onFinish = (values: any) => {
-    console.log(values);
-    if ((type == 'update' && !values.userType) || values.userType == '14') {
+    if (!values.userType || values.userType == '14') {
       setErrStatus('error');
       setUseTypeErrText('请选择非其他账号类型');
       return;
@@ -68,7 +67,6 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
     values.userTypeValue = countName;
     values.pictureInfo = _.isEmpty(pictureInfo) ? null : pictureInfo;
     values.birth = value;
-    console.log(values);
     if (type == 'update') {
       values.driverId = editItem.driverId;
     }
@@ -265,7 +263,7 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
                   label="账号类型"
                   validateStatus={errStatus}
                   help={useTypeErrText}
-                  rules={[{ required: type == 'update', message: '请选择账号类型' }]}
+                  rules={[{ required: true, message: '请选择账号类型' }]}
                 >
                   <Select
                     className={styles.userType}

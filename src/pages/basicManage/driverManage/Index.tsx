@@ -141,7 +141,8 @@ export default function Index() {
   };
   // 新增司机
   const addDriver = () => {
-    setEditItem({ userType: drivertypes.length == 1 ? drivertypes[0].value : null });
+    const filtArr = drivertypes.filter((e: any) => e.value !== '14');
+    setEditItem({ userType: filtArr.length == 1 ? filtArr[0].value : null });
     setType('add');
     setModalVisit(true);
   };
@@ -472,7 +473,6 @@ export default function Index() {
                     disabled={row.approvalStatus == '已删除'}
                     onClick={() => {
                       showResetConfirm(row);
-                      // resetPsw(row);
                     }}
                   >
                     重置密码
