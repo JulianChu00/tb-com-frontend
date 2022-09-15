@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-09-08 09:00:15
- * @LastEditTime: 2022-09-15 11:16:20
+ * @LastEditTime: 2022-09-15 14:00:54
  */
 import React, { useEffect } from 'react';
 import { Modal, Form, message, Button, Select, Input, Tag } from 'antd';
@@ -67,7 +67,7 @@ const RelationModal: React.FC<relationProps> = (props) => {
         }
         form.setFieldsValue({
           carrierName: selectItem.carrierName,
-          deptList: checkArr,
+          deptList: [...new Set(checkArr)],
         });
       }
     });
