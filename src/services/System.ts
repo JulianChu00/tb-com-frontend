@@ -1,12 +1,12 @@
 /*
  * @fileTile: 系统管理
- * @Description: 
+ * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 15:46:27
- * @LastEditTime: 2022-07-20 17:36:13
+ * @LastEditTime: 2022-09-14 10:35:06
  */
 
-import {apiPost ,apiGet} from '@/utils/axiosFn';
+import { apiPost, apiGet } from '@/utils/axiosFn';
 
 // 添加用户
 export const systemAddUser = async (data: any) => {
@@ -18,10 +18,9 @@ export const systemUserList = async (params: any) => {
   return {
     success: true,
     data: data.rows,
-    total:data.total,
+    total: data.total,
   };
 };
-
 
 //菜单管理模块
 //目录信息
@@ -29,17 +28,17 @@ export const catalogListApi = async (params: any) => {
   return await apiGet(`/system/menu/getRouters`, params);
 };
 // 创建系统菜单
-export const addCatalogApi = async(params: any) => {
+export const addCatalogApi = async (params: any) => {
   return await apiPost(`/system/menu/addMenu`, params);
-}
+};
 // 修改系统菜单
-export const updateCatalogApi = async(params: any) => {
+export const updateCatalogApi = async (params: any) => {
   return await apiPost(`/system/menu/updateMenu`, params);
-}
+};
 // 删除系统菜单
-export const delCatalogApi = async(params: any) => {
+export const delCatalogApi = async (params: any) => {
   return await apiPost(`/system/menu/delMenuById`, params);
-}
+};
 
 //角色列表（分页）
 export const roleListApi = async (params: any) => {
@@ -47,7 +46,7 @@ export const roleListApi = async (params: any) => {
   return {
     success: true,
     data: data.rows,
-    total:data.total,
+    total: data.total,
   };
 };
 // 新增角色信息
@@ -71,7 +70,7 @@ export const Users = async (params: any) => {
   return {
     success: true,
     data: data.rows,
-    total:data.total,
+    total: data.total,
   };
 };
 // 删除-用户信息
@@ -95,13 +94,31 @@ export const selectAllUserUndownDept = async (data: any) => {
 
 export const treeSelectList = async (data: any) => {
   return await apiGet(`/system/dept/treeSelectList`, data);
- };
+};
 
- //单个用户关联角色---岗位
- export const getInfoByUserId = async (data: any) => {
+//单个用户关联角色---岗位
+export const getInfoByUserId = async (data: any) => {
   return await apiGet(`/system/user/getInfoByUserId`, data);
- };
- //单个橘色关联菜单
- export const getRoleMenuTreeSelectList = async (data: any) => {
+};
+//单个橘色关联菜单
+export const getRoleMenuTreeSelectList = async (data: any) => {
   return await apiGet(`/system/menu/getRoleMenuTreeSelectList`, data);
- };
+};
+//获取用户类型
+export const getDictByType = async (data: any) => {
+  return await apiGet(`/system/dict/data/getDictByType`, data);
+};
+// 获取登录人部门树
+export const getOwnDeptTree = async () => {
+  return await apiGet(`/system/dept/queryOwnDeptTree`, {});
+};
+
+// 强制退线
+export const forceLogout = async (data:any) => {
+  return await apiPost(`/system/user/forceLogout`, data);
+};
+// 查询所有三级部门（大区
+export const getAllL3DeptList = async () => {
+  return await apiGet(`/system/dept/getAllL3DeptList`, {});
+};
+

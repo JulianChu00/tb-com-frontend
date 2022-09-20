@@ -12,7 +12,7 @@ import {
 } from '@/services/Logistics';
 import { history } from 'umi';
 import type { DefaultOptionType } from 'antd/lib/select';
-import { randomString, exportData, getCurrentDate } from '@/utils/utils';
+import { randomString, exportData, getCurrentDate, getFormatDate } from '@/utils/utils';
 import { getDictDataList } from '@/services/Common';
 
 const { confirm } = Modal;
@@ -148,7 +148,7 @@ export default function Index() {
       '/logistics/transportOrderCold/exportList',
       { ...queryParams },
       setExportLoading,
-      `运输单数据-${getCurrentDate('MMDD')}.xlsx`,
+      `冷链运输单数据-${getCurrentDate('MMDD')}.xlsx`,
     );
   };
 
@@ -197,8 +197,8 @@ export default function Index() {
           optionRender: (searchConfig, formProps, dom) => {
             const params = formProps.form?.getFieldsValue();
             if (params.createTime) {
-              params.startTime = params.createTime[0];
-              params.endTime = params.createTime[1];
+              params.startTime = getFormatDate(params.createTime[0]);
+              params.endTime = getFormatDate(params.createTime[1]);
             }
             delete params.createTime;
             if (params.salesOrderType == '0') delete params.salesOrderType;
@@ -289,7 +289,9 @@ export default function Index() {
                       </div>
                       <div style={{ color: 'rgb(0, 0, 0)' }}>
                         靠台地址：
-                        <span style={{ color: 'rgb(44, 101, 247)' }}>{abutmentAddress || '--'}</span>
+                        <span style={{ color: 'rgb(44, 101, 247)' }}>
+                          {abutmentAddress || '--'}
+                        </span>
                       </div>
                     </Space>
                   </div>

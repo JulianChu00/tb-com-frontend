@@ -1,0 +1,126 @@
+/*
+ * @fileTile: 上传组件弹窗
+ * @Description:
+ * @Autor: zsf
+ * @Date: 2022-07-14 08:59:39
+ * @LastEditTime: 2022-08-22 13:41:50
+ */
+import React, { useState } from 'react';
+import { Modal, Button, Upload, Divider, message } from 'antd';
+import { UploadOutlined } from '@ant-design/icons';
+import type { UploadFile, UploadProps } from 'antd/es/upload/interface';
+import { batchImport } from '@/services/Basic';
+import { randomString } from '@/utils/utils';
+interface uploadModalProps {
+  uploadModalVisible: boolean;
+  onConfirmUpload: () => void;
+  setUploadModalVisible: (val: boolean) => void;
+  accept?: string;
+}
+const UploadFileModal: React.FC<uploadModalProps> = (props) => {
+  const { onConfirmUpload, uploadModalVisible, setUploadModalVisible, accept } = props;
+  const [fileList, setFileList] = useState<UploadFile[]>([]);
+  const [isUploading, setIsUploading] = useState(false); //是否正在上传
+  const defaultExtention = '.doc,.docx,.zip,.rar,.pdf,.jpeg,.png';
+
+  const handleCancel = () => {
+    setUploadModalVisible(false);
+  };
+  // 导入订单
+  const handleUploadFile = (form: any) => {
+    batchImport(form)
+      .then((res: any) => {
+        if (res.code === 200) {
+          setIsUploading(false);
+          setFileList([]);
+          message.success('操作成功，司机批量导入成功');
+          onConfirmUpload();
+        } else if (res.code === 500) {
+          Modal.error({
+            content: res.msg.split('\n').map((val: any, idx: number) => {
+              return (
+                <>
+                  <p key={randomString(8)}>{val}</p>
+                  <br key={randomString(8)} style={{ display: idx > 0 ? 'block' : 'none' }} />
+                </>
+              );
+            }),
+            centered: true,
+            okText: '确认',
+          });
+          setIsUploading(false);
+          setFileList([]);
+          setUploadModalVisible(false);
+        }
+      })
+      .catch((err) => {
+        console.log(err);
+        setIsUploading(false);
+        setFileList([]);
+      });
+  };
+  const upload = () => {
+    const form = new FormData();
+    fileList.forEach((file) => {
+      form.append('file', file);
+    });
+    setIsUploading(true);
+    handleUploadFile(form);
+  };
+  const options: UploadProps = {
+    onRemove: (file) => {
+      const index = fileList.indexOf(file);
+      const newFileList = fileList.slice();
+      newFileList.splice(index, 1);
+      setFileList(newFileList);
+    },
+    beforeUpload: (file) => {
+      setFileList([file]);
+
+      return false;
+    },
+    fileList,
+    accept: accept || defaultExtention,
+  };
+  return (
+    <Modal
+      title="导入文件"
+      width={600}
+      closable={!isUploading}
+      keyboard={!isUploading}
+      maskClosable={!isUploading}
+      centered={true}
+      footer={null}
+      destroyOnClose={true}
+      visible={uploadModalVisible}
+      onCancel={handleCancel}
+    >
+      <>
+        <Upload {...options}>
+          <Button
+            icon={<UploadOutlined />}
+            size="large"
+            style={{ marginBottom: 10, width: 200, borderRadius: 4 }}
+          >
+            上传文件
+          </Button>
+          <p className="ant-upload-hint">支持扩展名：{accept || defaultExtention} 表格文件</p>
+        </Upload>
+        <Divider />
+        <p className="ant-upload-hint" style={{ fontSize: 10, color: 'rgb(240, 7, 7)' }}>
+          *当前页面操作时，上传成功后，若重新上传则覆盖原文件
+        </p>
+        <Button
+          type="primary"
+          onClick={upload}
+          loading={isUploading}
+          disabled={fileList.length === 0}
+          style={{ margin: '60px auto 0px', textAlign: 'center', display: 'block' }}
+        >
+          确定
+        </Button>
+      </>
+    </Modal>
+  );
+};
+export default UploadFileModal;

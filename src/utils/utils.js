@@ -520,7 +520,7 @@ export function getCurrentDate(formate) {
   const date = new Date();
   const year = date.getFullYear();
   let month = date.getMonth() + 1;
-  let day = date.getDay();
+  let day = date.getDate();
   month = month > 9 ? month : '0' + month;
   day = day < 10 ? '0' + day : day;
 
@@ -607,3 +607,20 @@ export function objectValueAllEmpty(object) {
   }
   return false;
 }
+// 根据身份证号获取出生日期
+export function getBirth(idCard) {
+  let birthday = '';
+  if (idCard != null && idCard != '') {
+    if (idCard.length == 15) {
+      birthday = '19' + idCard.slice(6, 12);
+    } else if (idCard.length == 18) {
+      birthday = idCard.slice(6, 14);
+    }
+    // $1,$2表示匹配中之后相应的分组
+    // console.log(birthday.match(/(.{4})(.{2})(.{2})/))
+    birthday = birthday.replace(/(.{4})(.{2})/, '$1-$2-');
+    //通过正则表达式来指定输出格式为:1990-01-01
+  }
+  return birthday;
+};
+

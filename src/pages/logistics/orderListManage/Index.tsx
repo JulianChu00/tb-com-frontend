@@ -3,12 +3,12 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2022-08-02 18:12:38
+ * @LastEditTime: 2022-09-08 14:46:10
  */
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Button, message, Tag } from 'antd';
-import { history } from 'umi';
+import { Button, message } from 'antd';
+import { history, useActivate } from 'umi';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
@@ -32,12 +32,22 @@ import {
 } from '@/utils/utils';
 
 export default function OrderListManage() {
+  const ref = useRef<ActionType>();
   const toOrderDetail = ({ orderNo }) => {
+    sessionStorage.setItem('alive', '1');
     history.push({
       pathname: '/logistics/order/dispatch',
       query: { orderNo, from: 'orderList' },
     });
   };
+  // 重置列表
+  const reset = () => {
+    ref?.current?.reset();
+  };
+  // 缓存组件激活时触发
+  useActivate(() => {
+    if (!sessionStorage.getItem('alive')) reset();
+  });
   useEffect(() => {}, []);
   const [queryParams, setQueryParams] = useState({}); //查询参数
   const [exportLoading, setExportLoading] = useState(false); //导出loading
@@ -94,6 +104,23 @@ export default function OrderListManage() {
       dataIndex: 'loadingPointContact',
     },
     {
+      title: '卸货点',
+      width: 150,
+      ellipsis: true,
+      align: 'center',
+      search: false,
+      dataIndex: 'unloadingPlace',
+    },
+
+    {
+      title: '司机姓名-车牌号',
+      width: 150,
+      ellipsis: true,
+      align: 'center',
+      search: false,
+      dataIndex: 'driverAndCarNo',
+    },
+    {
       title: '联系方式',
       ellipsis: true,
       width: 200,
@@ -119,26 +146,7 @@ export default function OrderListManage() {
         );
       },
     },
-    {
-      title: '订单发起部门',
-      width: 150,
-      ellipsis: true,
-      align: 'center',
-      hideInTable: true,
-      dataIndex: 'deptNo',
-      formItemProps: { label: '组织&部门' },
-      renderFormItem: () => {
-        return (
-          <OrganizationTreeSelect
-            showSearch={true}
-            onChange={(val: []) => {
-              console.log(val, '选择的组织');
-              setDeptNo(val[0].id);
-            }}
-          />
-        );
-      },
-    },
+
     {
       title: '创建人',
       ellipsis: true,
@@ -207,6 +215,27 @@ export default function OrderListManage() {
       },
     },
     {
+      title: '订单发起部门',
+      width: 150,
+      ellipsis: true,
+      align: 'center',
+      hideInTable: true,
+      dataIndex: 'deptNo',
+      formItemProps: { label: '组织&部门' },
+      renderFormItem: () => {
+        return (
+          <div style={{ width: 300 }}>
+            <OrganizationTreeSelect
+              showSearch={true}
+              onChange={(val: []) => {
+                setDeptNo(val[0].id);
+              }}
+            />
+          </div>
+        );
+      },
+    },
+    {
       title: '操作',
       width: 200,
       align: 'center',
@@ -242,7 +271,6 @@ export default function OrderListManage() {
     },
   ];
 
-  const ref = useRef<ActionType>();
   // 表格loading
   const [useLoading, setLoading] = useState(false);
   const [uploadModalVisible, setUploadModalVisible] = useState(false); //上传文件弹窗
@@ -259,8 +287,6 @@ export default function OrderListManage() {
   };
   const onConfirmUpload = () => {
     setUploadModalVisible(false);
-    console.log();
-
     refreshData();
   };
   const downLoadData = () => {
@@ -351,7 +377,6 @@ export default function OrderListManage() {
         ]}
         request={(params) => {
           setLoading(true);
-          console.log(params);
           if (params.createTime) {
             params.startTime = params.createTime[0];
             params.endTime = params.createTime[1];

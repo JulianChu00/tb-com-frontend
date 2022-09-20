@@ -1,7 +1,7 @@
 import type { MenuDataItem, Settings as LayoutSettings } from '@ant-design/pro-layout';
 import { PageLoading } from '@ant-design/pro-layout';
 import type { RunTimeLayoutConfig } from 'umi';
-import { history } from 'umi';
+import { history, KeepAlive } from 'umi';
 // import RightContent from '@/components/RightContent';
 import Footer from '@/components/Footer';
 import RightContent from '@/components/RightContent/index';
@@ -26,6 +26,7 @@ export const initialStateConfig = {
 export async function getInitialState(): Promise<{
   settings?: Partial<LayoutSettings>;
   currentUser?: {};
+  deptList?: [];
   loading?: boolean;
   menuData?: MenuDataItem[];
   fetchUserInfo?: () => Promise<{} | undefined>;
@@ -34,26 +35,24 @@ export async function getInitialState(): Promise<{
   const fetchUserInfo = async () => {
     try {
       const msg: any = await getUserInfo({});
-      // if (msg.code !== 200) {
-      //   history.push(loginPath);
-      //   return null;
-      // }
 
-      setRole(msg?msg.roles[0]:'')
-      return msg?.user;
-
+      setRole(msg ? msg.roles[0] : '');
+      return msg;
     } catch (error) {
       history.push(loginPath);
     }
     return undefined;
   };
+
   // 如果是登录页面，不执行
   if (history.location.pathname !== loginPath) {
     const currentUser = await fetchUserInfo();
     const menuData = (await queryCurrentUserMenus()) || [];
+    console.log(menuData);
     return {
       fetchUserInfo,
       menuData,
+      // deptList,
       currentUser,
       settings: defaultSettings,
     };
@@ -62,18 +61,29 @@ export async function getInitialState(): Promise<{
   return {
     fetchUserInfo,
     menuData: [],
+    deptList: [],
     settings: defaultSettings,
   };
 }
 
 // ProLayout 支持的api https://procomponents.ant.design/components/layout
 export const layout: RunTimeLayoutConfig = ({ initialState }) => {
+  const keepAliveRouteArr = [
+    '/logistics/order/list',
+    '/logistics/coldOrder/list',
+    '/logistics/transportOrder/list',
+    '/logistics/coldChainOrder/list',
+  ];
+  const detailArr = [
+    '/logistics/order/dispatch',
+    '/logistics/coldOrder/coldDispatch',
+    '/logistics/coldChainOrder/transportOrderDetail',
+    '/logistics/transportOrder/transportOrderDetail',
+  ];
   return {
-    rightContentRender: (props) => (
-      <>
-        <RightContent />
-      </>
-    ),
+    rightContentRender: (props) => {
+      return <RightContent />;
+    },
     disableContentMargin: false,
     menu: { defaultOpenAll: true },
 
@@ -91,6 +101,9 @@ export const layout: RunTimeLayoutConfig = ({ initialState }) => {
     // },
     onPageChange: () => {
       const { location } = history;
+      if (!detailArr.concat(keepAliveRouteArr).includes(location.pathname))
+        sessionStorage.removeItem('alive');
+
       // 如果访问页面不在menuData中，重定向至404.防止在地址栏输入路由名称进入页面
       if (initialState?.menuData?.length && location.pathname !== loginPath) {
         let filterList = filterArrForKey(initialState?.menuData, location.pathname);
@@ -112,7 +125,17 @@ export const layout: RunTimeLayoutConfig = ({ initialState }) => {
       return fixMenuItemIcon(initialState?.menuData);
     },
     childrenRender: (children, props) => {
-      return <>{children}</>;
+      return (
+        <>
+          {keepAliveRouteArr.includes(children.props.location.pathname) ? (
+            <KeepAlive when={true} saveScrollPosition="screen">
+              {children}
+            </KeepAlive>
+          ) : (
+            <div>{children}</div>
+          )}
+        </>
+      );
     },
     ...initialState?.settings,
     logo: <img src={`${IMAGE_PATH}/logo.png`} style={{ height: 48 }} />,

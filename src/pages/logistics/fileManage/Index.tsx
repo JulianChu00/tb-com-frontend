@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2022-08-02 15:54:28
+ * @LastEditTime: 2022-09-08 13:26:40
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -24,7 +24,7 @@ interface UserListType {
 }
 export default function FileManage(props: any) {
   const { initialState } = useModel('@@initialState');
-  const { currentUser = { userName: '系统管理员' } } = initialState;
+  const currentUser = initialState?.currentUser?.user;
 
   const ref = useRef<ActionType>();
   // 表格loading
@@ -49,7 +49,6 @@ export default function FileManage(props: any) {
           newUser[item.userId] = {
             ...item,
             text: `${item.nickName}-${item.userName}`,
-
           };
         });
         setUserList({ ...defaultUser, ...newUser });
@@ -64,7 +63,7 @@ export default function FileManage(props: any) {
       ellipsis: true,
       dataIndex: 'fileName',
       width: 200,
-      align: 'center'
+      align: 'center',
     },
     {
       title: '文件类型',
@@ -214,7 +213,6 @@ export default function FileManage(props: any) {
                   }
                   handleExportSourceFile(record.fileAbnormalPath, `${record.fileName}_error`);
 
-
                   // handleExport(record);
                 }}
               >
@@ -234,12 +232,7 @@ export default function FileManage(props: any) {
       fileName: fileName,
       url: encodeURI(filePath),
     };
-    exportData(
-      '/logistics/download/excel',
-      params,
-      setExportLoading,
-      `${fileName}.xls`,
-    );
+    exportData('/logistics/download/excel', params, setExportLoading, `${fileName}.xls`);
   };
   // 导出
   const handleExport = (record: any) => {
@@ -270,7 +263,6 @@ export default function FileManage(props: any) {
         `${fileName}.xls`,
       );
     }
-
   };
   // 查看单个文件
   const handleCheckFile = (record: any) => {

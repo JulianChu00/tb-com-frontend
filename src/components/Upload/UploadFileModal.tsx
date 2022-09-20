@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 08:59:39
- * @LastEditTime: 2022-08-01 16:26:11
+ * @LastEditTime: 2022-08-22 13:41:50
  */
 import React, { useState } from 'react';
 import { Modal, Button } from 'antd';
@@ -35,6 +35,7 @@ const UploadFileModal: React.FC<uploadModalProps> = (props) => {
     isColdOrder,
     downloadModelFile
   } = props;
+
   const [importFile, setImportFile] = useState(null); //导入的文件
   const [isError, setIsError] = useState(false); //是否上传失败
   const [isUploading, setIsUploading] = useState(false); //是否正在上传
@@ -71,7 +72,7 @@ const UploadFileModal: React.FC<uploadModalProps> = (props) => {
       onCancel={handleCancel}
     >
       {isError ? (
-        <UploadError downloadModelFile={downloadModelFile} importFile={importFile} setIsError={setIsError} handleCancel={handleCancel} />
+        <UploadError isColdOrder={isColdOrder} downloadModelFile={downloadModelFile} importFile={importFile} setIsError={setIsError} handleCancel={handleCancel} />
       ) : isOrder ? (
         <OrderUploadFile
           accept={accept}
