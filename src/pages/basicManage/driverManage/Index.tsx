@@ -1,11 +1,3 @@
-/*
- * @fileTile: 运输单列表
- * @Description:
- * @Autor: zsf
- * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2022-08-02 18:16:47
- */
-
 import React, { useState, useRef, useEffect } from 'react';
 import {
   Button,
@@ -22,6 +14,7 @@ import {
   Popconfirm,
   Tooltip,
   Spin,
+  notification,
 } from 'antd';
 import type { CheckboxChangeEvent } from 'antd/es/checkbox';
 import type { CheckboxValueType } from 'antd/es/checkbox/Group';
@@ -168,7 +161,24 @@ export default function Index() {
             ),
           });
         } else {
-          message.error(res.msg);
+          // const model = Modal.error({
+          //   title: res.msg,
+          //   centered: true,
+          //   mask: false,
+          //   wrapClassName: 'my-message',
+          // });
+          // setTimeout(() => {
+          //   model.destroy();
+          // }, 5000);
+          message.error({
+            content: res.msg,
+            style: {
+              top: '50%',
+              position: 'fixed',
+              left: 0,
+              right: 0,
+            },
+          });
         }
       })
       .catch((err) => {
