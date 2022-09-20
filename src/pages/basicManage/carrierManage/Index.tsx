@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2022-09-20 09:23:01
+ * @LastEditTime: 2022-09-20 09:47:56
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -44,8 +44,7 @@ export default function Index() {
 
   const { initialState } = useModel('@@initialState');
   const currentDeptList = initialState?.currentUser?.depts;
-  const isAdmin = getRole(); //是否是管理员
-
+  const isAdmin = JSON.parse(getRole()); //是否是管理员
   const [deptList, setDeptList] = useState([]); //大区列表
   const [selectRowKey, setSelectRowKey] = useState([]); //选中数据
   const [selectRowItem, setSelectRowItem] = useState([]); //选中数据
