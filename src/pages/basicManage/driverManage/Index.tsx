@@ -135,7 +135,10 @@ export default function Index() {
   // 新增司机
   const addDriver = () => {
     const filtArr = drivertypes.filter((e: any) => e.value !== '14');
-    setEditItem({ userType: filtArr.length == 1 ? filtArr[0].value : null });
+    setEditItem({
+      userType: filtArr.length == 1 ? filtArr[0].value : null,
+      userTypeValue: filtArr.length == 1 ? filtArr[0].label : null,
+    });
     setType('add');
     setModalVisit(true);
   };
