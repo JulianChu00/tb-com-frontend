@@ -43,6 +43,7 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
   const [countName, setcountName] = useState(editItem.userTypeValue); // 账号类型名称
   const [pictureInfo, setPictureInfo] = useState(null); // 上传后的文件信息
   const [fileList, setFileList] = useState([]); // 已上传文件列表
+  const [companyList, setCompanyList] = useState([]); // 所属公司列表
   const [value, setValue] = useState(editItem.birth);
   const [errStatus, setErrStatus] = useState('');
   const [useTypeErrText, setUseTypeErrText] = useState('');
@@ -107,6 +108,12 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
       setPictureInfo(null);
     }
   }, [pictureData, imgPath]);
+
+  useEffect(() => {
+    getCompany().then((res) => {
+      setCompanyList(res || []);
+    });
+  }, []);
 
   return (
     <>
@@ -200,12 +207,14 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
             <Row>
               <Col span={12}>
                 <ProFormSelect
-                  request={() => getCompany()}
+                  // request={() => getCompany()}
+                  options={companyList}
                   name="companyId"
                   label="所属公司"
                   disabled={editItem.approvalStatus == '已删除'}
                   rules={[{ required: true, message: '请选择所属公司' }]}
                   fieldProps={{
+                    showSearch: true,
                     onChange(val, option: any) {
                       setCompanyName(option?.label);
                     },
@@ -270,7 +279,6 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
                     placeholder="请选择"
                     disabled={editItem.approvalStatus == '已删除'}
                     onChange={(val, option: any) => {
-                      console.log(val, option);
                       setcountName(option?.children);
                       val && setErrStatus('');
                       val && setUseTypeErrText('');
