@@ -36,7 +36,7 @@ export async function getInitialState(): Promise<{
     try {
       const msg: any = await getUserInfo({});
 
-      setRole(msg ? msg.roles[0] : '');
+      setRole(msg.iswladmin);
       return msg;
     } catch (error) {
       history.push(loginPath);

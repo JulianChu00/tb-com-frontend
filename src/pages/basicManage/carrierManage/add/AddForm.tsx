@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-02-09 08:58:41
- * @LastEditTime: 2022-09-15 11:12:55
+ * @LastEditTime: 2022-09-20 09:23:34
  */
 import React, { useState, useEffect } from 'react';
 import moment from 'moment';
@@ -35,8 +35,7 @@ interface addFromProps {
   editItem: any;
   deptList: any;
   isAdmin: boolean;
-  isDispatcher: boolean;
-  isLLDispatcher: boolean;
+
   currentDeptList: any;
   setEditItem: (val: any) => void;
   handleEditConfirm: (val: any, type: string, callback?: any) => void;
@@ -63,8 +62,6 @@ const AddForm: React.FC<addFromProps> = (props) => {
     setEditItem,
     handleAddRelate,
     isAdmin,
-    isDispatcher,
-    isLLDispatcher,
   } = props;
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false); //点击父/母系品种
@@ -117,7 +114,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
       contractStatus: contractStatus ? '0' : '1',
     };
     // 调度员角色  自动关联当前大区
-    if (isDispatcher || isLLDispatcher) {
+    if (!isAdmin) {
       params.deptList = currentDeptList.map((it: any) => {
         return {
           id: it.deptId,
@@ -185,8 +182,6 @@ const AddForm: React.FC<addFromProps> = (props) => {
     refreshData,
     setRelationVisible,
     isAdmin,
-    isDispatcher,
-    isLLDispatcher,
     onCancel: handleCancel,
   };
   return (

@@ -63,6 +63,7 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
       setUseTypeErrText('请选择非其他账号类型');
       return;
     }
+    const userTypeValue = drivertypes;
     setLoading(true);
     values.company = companyName;
     values.userTypeValue = countName;
@@ -114,7 +115,6 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
       setCompanyList(res || []);
     });
   }, []);
-
   return (
     <>
       <Modal
