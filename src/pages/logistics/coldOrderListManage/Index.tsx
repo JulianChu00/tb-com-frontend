@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-23 10:39:38
- * @LastEditTime: 2022-08-03 11:07:35
+ * @LastEditTime: 2022-09-29 09:51:18
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -383,6 +383,8 @@ export default function ColdOrderListManage() {
             onClick={() => {
               downLoadData();
             }}
+            loading={exportLoading}
+            disabled={exportLoading}
           >
             导出
           </Button>,
