@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2022-08-02 18:16:47
+ * @LastEditTime: 2022-09-29 09:45:35
  */
 
 import React, { useState, useRef } from 'react';
@@ -182,7 +182,7 @@ export default function Index() {
                 <Button
                   type="primary"
                   key="primary"
-                  disabled={!orderTypeValue || orderTypeValue == '0'}
+                  disabled={!orderTypeValue || orderTypeValue == '0' || exportLoading}
                   loading={exportLoading}
                   onClick={() => {
                     downLoadData(params);

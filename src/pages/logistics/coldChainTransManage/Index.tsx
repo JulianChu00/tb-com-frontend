@@ -209,6 +209,7 @@ export default function Index() {
                   type="primary"
                   key="primary"
                   loading={exportLoading}
+                  disabled={exportLoading}
                   onClick={() => {
                     downLoadData(params);
                   }}
