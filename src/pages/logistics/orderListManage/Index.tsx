@@ -277,18 +277,9 @@ export default function OrderListManage() {
   const [useLoading, setLoading] = useState(false);
   const [uploadModalVisible, setUploadModalVisible] = useState(false); //上传文件弹窗
   const [uploadFile, setUploadFile] = useState(null);
-  console.log(moment().calendar());
-  console.log(moment().format('YY-MM') + '-01');
-  console.log(moment().locale());
-  console.log(moment().add(10, 'days').calendar());
-  console.log(moment().subtract(10, 'days').calendar());
-  console.log(moment().startOf('hour').fromNow());
-  console.log(moment().endOf('day').fromNow());
 
   // 刷新列表
   const refreshData = () => {
-    console.log('refrefrefref', ref);
-
     ref?.current?.reload(); // 刷新表格数据
   };
   const onChange = (file: any) => {
