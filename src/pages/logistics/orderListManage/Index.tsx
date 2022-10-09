@@ -30,6 +30,7 @@ import {
   getFormatDate,
   getCurrentDate,
 } from '@/utils/utils';
+import moment from 'moment';
 
 export default function OrderListManage() {
   const ref = useRef<ActionType>();
@@ -171,7 +172,8 @@ export default function OrderListManage() {
       width: 150,
       align: 'center',
       dataIndex: 'createTime',
-      valueType: 'dateTimeRange',
+      valueType: 'dateRange',
+      initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
       render: (text: any, record: any) => {
         return <span>{getFormatDate(record.createTime)}</span>;
       },
@@ -275,6 +277,13 @@ export default function OrderListManage() {
   const [useLoading, setLoading] = useState(false);
   const [uploadModalVisible, setUploadModalVisible] = useState(false); //上传文件弹窗
   const [uploadFile, setUploadFile] = useState(null);
+  console.log(moment().calendar());
+  console.log(moment().format('YY-MM') + '-01');
+  console.log(moment().locale());
+  console.log(moment().add(10, 'days').calendar());
+  console.log(moment().subtract(10, 'days').calendar());
+  console.log(moment().startOf('hour').fromNow());
+  console.log(moment().endOf('day').fromNow());
 
   // 刷新列表
   const refreshData = () => {
@@ -296,7 +305,7 @@ export default function OrderListManage() {
       '/logistics/order/exportList',
       { ...queryParams },
       setExportLoading,
-      `订单数据-${getCurrentDate('MMDD')}.xlsx`,
+      `订单数据-${getCurrentDate('MMDD')}-${orderTypeList[queryParams.orderType ?? '0']}.xlsx`,
     );
   };
   const downloadModelFile = () => {
@@ -378,8 +387,8 @@ export default function OrderListManage() {
         request={(params) => {
           setLoading(true);
           if (params.createTime) {
-            params.startTime = params.createTime[0];
-            params.endTime = params.createTime[1];
+            params.startTime = params.createTime[0] + ' 00:00:00';
+            params.endTime = params.createTime[1] + ' 23:59:59';
           }
           if (params.orderType == 0) delete params.orderType;
 

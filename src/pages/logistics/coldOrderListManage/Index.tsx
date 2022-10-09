@@ -108,6 +108,7 @@ export default function ColdOrderListManage() {
       align: 'center',
       dataIndex: 'abutmentTime',
       valueType: 'dateRange',
+      initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
       render: (text: any, record: any) => {
         return <span>{record.abutmentTime}</span>;
       },
@@ -293,10 +294,10 @@ export default function ColdOrderListManage() {
     let new_params = { ...params };
     if (new_params.abutmentTime) {
       new_params.startTime = new_params.abutmentTime[0]
-        ? moment(new_params.abutmentTime[0]).format('YYYY-MM-DD')
+        ? moment(new_params.abutmentTime[0]).format('YYYY-MM-DD') + ' 00:00:00'
         : '';
       new_params.endTime = new_params.abutmentTime[1]
-        ? moment(new_params.abutmentTime[1]).format('YYYY-MM-DD')
+        ? moment(new_params.abutmentTime[1]).format('YYYY-MM-DD') + ' 23:59:59'
         : '';
     }
     new_params.orderType = 4;
@@ -324,7 +325,7 @@ export default function ColdOrderListManage() {
         '/logistics/orderCold/exportList',
         { ...new_params },
         setExportLoading,
-        `冷链订单数据-${getCurrentDate('MMDD')}.xlsx`,
+        `冷链订单数据-${getCurrentDate('MMDD')}-${new_params.salesOrderType ?? '全部'}.xlsx`,
       );
     }
   };

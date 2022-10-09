@@ -16,6 +16,7 @@ import { getTransportOrderList, getCarrierList, updateTransportStatus } from '@/
 import { DefaultOptionType } from 'antd/lib/select';
 import { history } from 'umi';
 import { exportData, getCurrentDate, getFormatDate } from '@/utils/utils';
+import moment from 'moment';
 const { confirm } = Modal;
 const { Option } = Select;
 const RadioGroup = Radio.Group;
@@ -117,12 +118,13 @@ export default function Index() {
     queryParams.pageSize = 99999999;
     queryParams.pageNum = 1;
     if (activeStatus != '0') queryParams.status = activeStatus;
+    console.log(queryParams);
     setExportLoading(true);
     exportData(
       '/logistics/transportOrder/exportList',
       { ...queryParams },
       setExportLoading,
-      `运输单数据-${getCurrentDate('MMDD')}.xlsx`,
+      `运输单数据-${getCurrentDate('MMDD')}-${orderTypeList[queryParams.orderType]}.xlsx`,
     );
   };
   const chooseOrderType = (e: any) => {
@@ -147,8 +149,8 @@ export default function Index() {
         request={async (params) => {
           setLoading(true);
           if (params.createTime) {
-            params.startTime = params.createTime[0];
-            params.endTime = params.createTime[1];
+            params.startTime = params.createTime[0] + ' 00:00:00';
+            params.endTime = params.createTime[1] + ' 23:59:59';
           }
           if (params.orderType == '0') delete params.orderType;
 
@@ -385,7 +387,8 @@ export default function Index() {
             title: '创建时间',
             ellipsis: true,
             width: 150,
-            valueType: 'dateTimeRange',
+            valueType: 'dateRange',
+            initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
           },
           dispatcher: {
             // 自己扩展的字段，主要用于筛选，不在列表中显示

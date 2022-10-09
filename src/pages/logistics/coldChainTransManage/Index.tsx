@@ -14,6 +14,7 @@ import { history } from 'umi';
 import type { DefaultOptionType } from 'antd/lib/select';
 import { randomString, exportData, getCurrentDate, getFormatDate } from '@/utils/utils';
 import { getDictDataList } from '@/services/Common';
+import moment from 'moment';
 
 const { confirm } = Modal;
 const { Option } = Select;
@@ -148,7 +149,7 @@ export default function Index() {
       '/logistics/transportOrderCold/exportList',
       { ...queryParams },
       setExportLoading,
-      `冷链运输单数据-${getCurrentDate('MMDD')}.xlsx`,
+      `冷链运输单数据-${getCurrentDate('MMDD')}-${queryParams.salesOrderType ?? '全部'}.xlsx`,
     );
   };
 
@@ -173,8 +174,8 @@ export default function Index() {
         request={async (params = {}) => {
           setLoading(true);
           if (params.createTime) {
-            params.startTime = params.createTime[0];
-            params.endTime = params.createTime[1];
+            params.startTime = params.createTime[0] + ' 00:00:00';
+            params.endTime = params.createTime[1] + ' 23:59:59';
           }
           if (params.salesOrderType == '0') delete params.salesOrderType;
 
@@ -396,7 +397,8 @@ export default function Index() {
             title: '时间',
             ellipsis: true,
             width: 150,
-            valueType: 'dateTimeRange',
+            valueType: 'dateRange',
+            initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
           },
           dispatcher: {
             title: '调度员',
