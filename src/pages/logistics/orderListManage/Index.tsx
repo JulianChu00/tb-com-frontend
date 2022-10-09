@@ -30,6 +30,7 @@ import {
   getFormatDate,
   getCurrentDate,
 } from '@/utils/utils';
+import moment from 'moment';
 
 export default function OrderListManage() {
   const ref = useRef<ActionType>();
@@ -171,7 +172,8 @@ export default function OrderListManage() {
       width: 150,
       align: 'center',
       dataIndex: 'createTime',
-      valueType: 'dateTimeRange',
+      valueType: 'dateRange',
+      initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
       render: (text: any, record: any) => {
         return <span>{getFormatDate(record.createTime)}</span>;
       },
@@ -278,8 +280,6 @@ export default function OrderListManage() {
 
   // 刷新列表
   const refreshData = () => {
-    console.log('refrefrefref', ref);
-
     ref?.current?.reload(); // 刷新表格数据
   };
   const onChange = (file: any) => {
@@ -296,7 +296,7 @@ export default function OrderListManage() {
       '/logistics/order/exportList',
       { ...queryParams },
       setExportLoading,
-      `订单数据-${getCurrentDate('MMDD')}.xlsx`,
+      `订单数据-${getCurrentDate('MMDD')}-${orderTypeList[queryParams.orderType ?? '0']}.xlsx`,
     );
   };
   const downloadModelFile = () => {
@@ -380,8 +380,8 @@ export default function OrderListManage() {
         request={(params) => {
           setLoading(true);
           if (params.createTime) {
-            params.startTime = params.createTime[0];
-            params.endTime = params.createTime[1];
+            params.startTime = params.createTime[0] + ' 00:00:00';
+            params.endTime = params.createTime[1] + ' 23:59:59';
           }
           if (params.orderType == 0) delete params.orderType;
 
