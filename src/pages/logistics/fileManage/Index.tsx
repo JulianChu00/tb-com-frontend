@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2022-09-08 13:26:40
+ * @LastEditTime: 2022-09-29 09:48:01
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -319,7 +319,7 @@ export default function FileManage(props: any) {
             fileCreateDateStart: fileCreateTime && fileCreateTime.length ? fileCreateTime[0] : '',
             fileCreateDateEnd: fileCreateTime && fileCreateTime.length ? fileCreateTime[1] : '',
 
-            // fileCreateId: fileCreateId === '0' ?  userId : fileCreateId,
+            fileCreateId: fileCreateId === '0' ? '' : fileCreateId,
             deptId: fileCreateId === '0' ? deptId : selectUser?.deptId,
           };
           delete params.current;

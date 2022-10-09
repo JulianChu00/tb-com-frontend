@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2022-09-15 11:12:28
+ * @LastEditTime: 2022-09-20 09:47:56
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -44,10 +44,7 @@ export default function Index() {
 
   const { initialState } = useModel('@@initialState');
   const currentDeptList = initialState?.currentUser?.depts;
-  const isAdmin = getRole() === 'zbgl'; //是否是管理员
-  const isDispatcher = getRole() === 'wlzxdd'; //是否是调度员
-  const isLLDispatcher = getRole() === 'llwldd'; //是否是冷链调度员
-
+  const isAdmin = JSON.parse(getRole()); //是否是管理员
   const [deptList, setDeptList] = useState([]); //大区列表
   const [selectRowKey, setSelectRowKey] = useState([]); //选中数据
   const [selectRowItem, setSelectRowItem] = useState([]); //选中数据
@@ -263,8 +260,6 @@ export default function Index() {
     handleEditConfirm,
     handleAddRelate,
     isAdmin,
-    isDispatcher,
-    isLLDispatcher,
   };
   const uploadModalProps = {
     uploadModalVisible,

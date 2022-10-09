@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2022-09-08 14:46:10
+ * @LastEditTime: 2022-09-29 09:51:36
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -374,6 +374,8 @@ export default function OrderListManage() {
           <Button
             key="export"
             type="primary"
+            disabled={exportLoading}
+            loading={exportLoading}
             onClick={() => {
               downLoadData();
             }}
