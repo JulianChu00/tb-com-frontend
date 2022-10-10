@@ -25,3 +25,7 @@ export const getUserInfo = async (data: any) => {
 export const getRouters = async (data: any) => {
   return await apiGet(`/uncheck/getRouters`, data);
 };
+// 修改密码
+export const modifyPwd = async (data: any) => {
+  return await apiPost(`/uncheck/modifyPwd`, data);
+};
