@@ -158,7 +158,7 @@ export default [
   {
     path: '/statistics',
     name: '统计模块',
-    hideInMenu: true,
+    hideInMenu: false,
     // icon: 'DesktopOutlined',
     routes: [
       {
@@ -170,7 +170,16 @@ export default [
         name: '订单统计',
         component: './statistics/orderList/Index',
       },
-
+      {
+        path: '/statistics/transportOrder',
+        name: '运输单统计',
+        component: './statistics/transportOrder/Index',
+      },
+      {
+        path: '/statistics/business',
+        name: '业务统计',
+        component: './statistics/business/Index',
+      },
     ],
   },
   {
