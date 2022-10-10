@@ -47,7 +47,8 @@ export default function OrderListManage() {
   };
   // 缓存组件激活时触发
   useActivate(() => {
-    if (!sessionStorage.getItem('alive')) reset();
+    console.log('active');
+    if (!sessionStorage.getItem('alive')) refreshData();
   });
   useEffect(() => {}, []);
   const [queryParams, setQueryParams] = useState({}); //查询参数
