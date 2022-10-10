@@ -31,7 +31,7 @@ export default function ColdOrderListManage() {
 
   // 缓存组件激活时触发
   useActivate(() => {
-    if (!sessionStorage.getItem('alive')) reset();
+    if (!sessionStorage.getItem('alive')) refreshData();
   });
   // 获取冷链订单类型
   const queryDictData = () => {
@@ -119,7 +119,7 @@ export default function ColdOrderListManage() {
       align: 'center',
       dataIndex: 'abutmentTime',
       valueType: 'dateRange',
-      initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
+      // initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
       render: (text: any, record: any) => {
         return <span>{record.abutmentTime}</span>;
       },
@@ -169,7 +169,7 @@ export default function ColdOrderListManage() {
       },
     },
 
-/*     {
+    /*     {
       title: '创建时间',
       search: false,
       ellipsis: true,
@@ -319,7 +319,6 @@ export default function ColdOrderListManage() {
         ? moment(new_params.abutmentTime[1]).format('YYYY-MM-DD') + ' 23:59:59'
         : '';
     }
-    new_params.orderType = 4;
     if (new_params.salesOrderType == 0) delete new_params.salesOrderType;
     if (new_params.dataStatus == 0) delete new_params.dataStatus;
     if (new_params.orderStatus == 0) delete new_params.orderStatus;
@@ -413,6 +412,7 @@ export default function ColdOrderListManage() {
             下载模板文件
           </Button>,
         ]}
+        params={{ orderType: 4 }}
         request={(params) => {
           setLoading(true);
 
