@@ -33,7 +33,7 @@ const Login = (props: any) => {
         history.push('/index');
         setToken(res.token);
         message.success('登录成功');
-        sessionStorage.setItem('isDefPwd',res.isDefPwd)
+        sessionStorage.setItem('isDefPwd', res.isDefPwd);
         fetchUserInfo();
       } else {
         message.error(res.msg || '登录失败');
@@ -82,7 +82,6 @@ const Login = (props: any) => {
 
   // mousemove事件
   const mouseMoveFn = (e) => {
-    console.log(mouseMoveStata);
     if (mouseMoveStata) {
       let width = e.clientX - beginClientX;
       if (width > 0 && width <= maxwidth) {
@@ -95,8 +94,6 @@ const Login = (props: any) => {
   const mouseUpFn = (e) => {
     setMouseMoveStata(false);
     const width = e.clientX - beginClientX;
-    console.log(width, maxwidth, beginClientX);
-
     if (width < maxwidth) {
       moveRef.current.style.left = 0 + 'px';
       dragBgRef.current.style.width = 0 + 'px';

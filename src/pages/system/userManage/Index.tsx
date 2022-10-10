@@ -344,7 +344,6 @@ export default function UserManage() {
           setLoading(false);
           return item;
         }}
-        scroll={{ y: document.documentElement.clientHeight - 380 }}
         toolBarRender={() => [
           <Button
             key="create"
