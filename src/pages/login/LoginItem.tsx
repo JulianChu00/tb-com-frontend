@@ -23,6 +23,7 @@ const Login = (props: any) => {
         history.push('/index');
         setToken(res.token);
         message.success('登录成功');
+        sessionStorage.setItem('isDefPwd',res.isDefPwd)
         fetchUserInfo();
       } else {
         message.error(res.msg || '登录失败');
