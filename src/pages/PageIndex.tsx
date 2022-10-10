@@ -63,9 +63,12 @@ export default function PageIndex() {
           visible={open}
           // footer={null}
           onOk={submitModal}
-          onCancel={hideModal}
+          // onCancel={hideModal}
           okText="确认"
-          cancelText="取消"
+          // cancelText="取消"
+          closable={false}
+          maskClosable={false}
+          cancelButtonProps={{ style: { display: 'none' } }}
         >
           <Form
             form={form}
