@@ -230,7 +230,7 @@ export default function OrderListManage() {
             <OrganizationTreeSelect
               showSearch={true}
               onChange={(val: []) => {
-                setDeptNo(val[0].id);
+                setDeptNo(val?.[0]?.id);
               }}
             />
           </div>
@@ -349,7 +349,7 @@ export default function OrderListManage() {
             md: 12,
             lg: 8,
             xl: 6,
-            xxl: 4,
+            xxl: 6,
           },
         }}
         toolBarRender={() => [

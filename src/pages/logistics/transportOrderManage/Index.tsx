@@ -13,6 +13,7 @@ import { ExclamationCircleOutlined } from '@ant-design/icons';
 import styles from './transportOrderStyle.less';
 import { IMAGE_PATH, infoType, orderTypeList, transportStatusColor } from '@/utils/common';
 import { getTransportOrderList, getCarrierList, updateTransportStatus } from '@/services/Logistics';
+import OrganizationTreeSelect from '@/components/organization/OrganizationTreeSelect';
 import { DefaultOptionType } from 'antd/lib/select';
 import { history } from 'umi';
 import { exportData, getCurrentDate, getFormatDate } from '@/utils/utils';
@@ -35,6 +36,7 @@ export default function Index() {
   const [orderType, setOrderType] = useState('0');
   // const [queryParams, setQueryParams] = useState({}); //查询参数
   const [exportLoading, setExportLoading] = useState(false); //导出loading
+  const [deptNo, setDeptNo] = useState('');
 
   const rowSelection = {
     onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
@@ -162,6 +164,7 @@ export default function Index() {
           params.dispatcher && (params.dispatcher = params.dispatcher.trim());
           params.telephone && (params.telephone = params.telephone.trim());
           params.carNo && (params.carNo = params.carNo.trim());
+          deptNo && (params.deptNo = deptNo);
           // setQueryParams(params);
           const result = await getTransportOrderList(params);
           setTotal(result.groupTotal);
@@ -278,7 +281,10 @@ export default function Index() {
                       <span>【装货地点：{loadingAddress || '--'}】</span>
                       <span>-</span>
                       <span>【装货时间：{loadingTime || '--'}】</span>
-                      <span>-</span>
+                    </Space>
+                  </div>
+                  <div>
+                    <Space size={0}>
                       <span>【卸货地点：{unLoadingAddress || '--'}】</span>
                       <span>-</span>
                       <span>【卸货时间：{unLoadingTime || '--'}】</span>
@@ -430,6 +436,27 @@ export default function Index() {
             title: '手机号',
             width: 150,
             ellipsis: true,
+          },
+          deptNo: {
+            title: '订单发起部门',
+            width: 150,
+            ellipsis: true,
+            align: 'center',
+            hideInTable: true,
+            dataIndex: 'deptNo',
+            formItemProps: { label: '组织&部门' },
+            renderFormItem: () => {
+              return (
+                <div style={{ width: 300 }}>
+                  <OrganizationTreeSelect
+                    showSearch={true}
+                    onChange={(val: []) => {
+                      setDeptNo(val?.[0]?.id);
+                    }}
+                  />
+                </div>
+              );
+            },
           },
         }}
         toolbar={{
