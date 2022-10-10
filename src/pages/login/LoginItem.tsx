@@ -4,7 +4,7 @@
  * @Date: 2022-01-14 14:24:58
  * @LastEditTime: 2022-09-08 13:23:13
  */
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Form, Input, Button, message } from 'antd';
 import styles from './loginStyle.less';
 import { login, getUserInfo } from '@/services/User';
@@ -15,7 +15,17 @@ import { setToken } from '@/utils/session';
 const Login = (props: any) => {
   const { initialState, setInitialState } = useModel('@@initialState');
   const [loading, setLoading] = useState(false);
+  const [beginClientX, setBeginClientX] = useState(0);
+  const [maxwidth, setMaxwidth] = useState('');
+  const [mouseMoveStata, setMouseMoveStata] = useState(false);
+  const [confirmSuccess, setConfirmSuccess] = useState(false);
+  const [confirmWords, setConfirmWords] = useState('拖动滑块验证');
+  const dragRef = useRef();
+  const moveRef = useRef();
+  const dragTextRef = useRef();
+  const dragBgRef = useRef();
   const onFinish = (values: any) => {
+    if (!confirmSuccess) return;
     setLoading(true);
     login(values).then((res: any) => {
       if (res.code === 200) {
@@ -49,6 +59,65 @@ const Login = (props: any) => {
       });
     }
   };
+  // mousedown事件
+  const mousedownFn = (e) => {
+    if (!confirmSuccess) {
+      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      e.preventDefault && e.preventDefault(); //阻止文字选中等 浏览器默认事件
+      setMouseMoveStata(true);
+      setBeginClientX(e.clientX);
+    }
+  };
+  //验证成功函数
+  const successFunction = () => {
+    setConfirmSuccess(true);
+    setConfirmWords('验证通过');
+    document.getElementsByTagName('html')[0].removeEventListener('mousemove', mouseMoveFn);
+    document.getElementsByTagName('html')[0].removeEventListener('mouseup', mouseUpFn);
+    dragTextRef.current.style.color = '#fff';
+    moveRef.current.style.left = maxwidth + 'px';
+    dragBgRef.current.style.width = maxwidth + 'px';
+  };
+
+  // mousemove事件
+  const mouseMoveFn = (e) => {
+    console.log(mouseMoveStata);
+    if (mouseMoveStata) {
+      let width = e.clientX - beginClientX;
+      if (width > 0 && width <= maxwidth) {
+        moveRef.current.style.left = width + 'px';
+        dragBgRef.current.style.width = width + 'px';
+      } else if (width > maxwidth) successFunction();
+    }
+  };
+  //mouseup事件
+  const mouseUpFn = (e) => {
+    setMouseMoveStata(false);
+    const width = e.clientX - beginClientX;
+    console.log(width, maxwidth, beginClientX);
+
+    if (width < maxwidth) {
+      moveRef.current.style.left = 0 + 'px';
+      dragBgRef.current.style.width = 0 + 'px';
+    }
+    document.getElementsByTagName('html')[0].removeEventListener('mousemove', mouseMoveFn);
+    document.getElementsByTagName('html')[0].removeEventListener('mouseup', mouseUpFn);
+  };
+
+  useEffect(() => {
+    document.getElementsByTagName('html')[0].removeEventListener('mousemove', mouseMoveFn);
+    document.getElementsByTagName('html')[0].removeEventListener('mouseup', mouseUpFn);
+    if (mouseMoveStata) {
+      // 监听手指的触摸事件
+      document.getElementsByTagName('html')[0].addEventListener('mousemove', mouseMoveFn);
+      // 监听手指离开事件
+      document.getElementsByTagName('html')[0].addEventListener('mouseup', mouseUpFn);
+    }
+  }, [mouseMoveStata]);
+  useEffect(() => {
+    // 根据滑块宽度计算可拖动最大宽度
+    setMaxwidth(dragRef.current.clientWidth - moveRef.current.clientWidth);
+  }, []);
 
   return (
     <div className={styles.loginContent}>
@@ -106,6 +175,21 @@ const Login = (props: any) => {
           className={styles.loginLastRow}
         >
           <Input.Password placeholder="默认密码为手机号" />
+        </Form.Item>
+        <Form.Item className={styles.loginLastRow} label=" " colon={false}>
+          <div ref={dragRef} className={styles.drag_wrapper}>
+            <div ref={dragBgRef} className={styles.drag_bg} />
+            <div ref={dragTextRef} className={styles.drag_text}>
+              {confirmWords}
+            </div>
+            <div
+              ref={moveRef}
+              onMouseDown={mousedownFn}
+              className={`${styles.handler} ${styles.handler_bg} ${
+                confirmSuccess ? styles.handler_ok_bg : ''
+              }`}
+            />
+          </div>
         </Form.Item>
         {/* <Form.Item
           wrapperCol={{
