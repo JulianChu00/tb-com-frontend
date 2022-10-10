@@ -395,7 +395,7 @@ export default function Index() {
             ellipsis: true,
           },
           createTime: {
-            title: '时间',
+            title: '创建时间',
             ellipsis: true,
             width: 150,
             valueType: 'dateRange',
