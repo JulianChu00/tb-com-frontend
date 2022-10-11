@@ -68,7 +68,7 @@ const OrderUploadFile: React.FC<orderUploadFileProps> = ({
           setIsError(false);
           setUploadSuccess(true);
         } else {
-          onChange(res.msg);
+          onChange(res);
           setIsUploading(false);
           setUploadSuccess(false);
           setFileList([]);
@@ -94,7 +94,7 @@ const OrderUploadFile: React.FC<orderUploadFileProps> = ({
           setIsError(false);
           setUploadSuccess(true);
         } else {
-          onChange(res.msg);
+          onChange(res);
           setIsUploading(false);
           setUploadSuccess(false);
           setFileList([]);
