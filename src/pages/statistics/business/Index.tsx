@@ -28,7 +28,7 @@ export default function Index() {
   return (
     <div className={styles.bussiness}>
       <div className={styles.header}>
-        <div>
+        <div className={styles.left}>
           <span style={{ fontWeight: 'bolder', marginRight: 10 }}>
             物流业务统计分析（{radioValue}）
           </span>
@@ -40,7 +40,7 @@ export default function Index() {
             ))}
           </Radio.Group>
         </div>
-        <div>
+        <div className={styles.right}>
           <Radio.Group
             buttonStyle="solid"
             value={btnValue}
