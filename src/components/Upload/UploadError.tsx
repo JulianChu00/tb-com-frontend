@@ -11,12 +11,12 @@ import { Button, Space } from 'antd';
 import styles from './upload.less';
 
 export default function UploadError(props: any) {
-  const { importFile, setIsError, handleCancel, downloadModelFile, isColdOrder } = props;
+  const { importFile, setIsError, handleCancel, downloadModelFile, isColdOrder, value } = props;
   return (
     <div className={styles.uploadWarp}>
       <div className={styles.uploadTitle}>
         <CloseCircleOutlined className={styles.closeIcon} />
-        <span>导入失败</span>
+        <span>导入失败：{value}</span>
       </div>
       <div className={styles.uploadSubTitle}>
         【{importFile?.name}】导入失败,请核对并修改以下信息后，重新操作：

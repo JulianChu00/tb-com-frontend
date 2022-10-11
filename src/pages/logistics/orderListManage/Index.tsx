@@ -47,7 +47,8 @@ export default function OrderListManage() {
   };
   // 缓存组件激活时触发
   useActivate(() => {
-    if (!sessionStorage.getItem('alive')) reset();
+    console.log('active');
+    if (!sessionStorage.getItem('alive')) refreshData();
   });
   useEffect(() => {}, []);
   const [queryParams, setQueryParams] = useState({}); //查询参数
@@ -230,7 +231,7 @@ export default function OrderListManage() {
             <OrganizationTreeSelect
               showSearch={true}
               onChange={(val: []) => {
-                setDeptNo(val[0].id);
+                setDeptNo(val?.[0]?.id);
               }}
             />
           </div>
@@ -349,7 +350,7 @@ export default function OrderListManage() {
             md: 12,
             lg: 8,
             xl: 6,
-            xxl: 4,
+            xxl: 6,
           },
         }}
         toolBarRender={() => [

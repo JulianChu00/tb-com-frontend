@@ -33,7 +33,7 @@ const UploadFileModal: React.FC<uploadModalProps> = (props) => {
     showFooter,
     isOrder,
     isColdOrder,
-    downloadModelFile
+    downloadModelFile,
   } = props;
 
   const [importFile, setImportFile] = useState(null); //导入的文件
@@ -72,7 +72,14 @@ const UploadFileModal: React.FC<uploadModalProps> = (props) => {
       onCancel={handleCancel}
     >
       {isError ? (
-        <UploadError isColdOrder={isColdOrder} downloadModelFile={downloadModelFile} importFile={importFile} setIsError={setIsError} handleCancel={handleCancel} />
+        <UploadError
+          isColdOrder={isColdOrder}
+          value={value}
+          downloadModelFile={downloadModelFile}
+          importFile={importFile}
+          setIsError={setIsError}
+          handleCancel={handleCancel}
+        />
       ) : isOrder ? (
         <OrderUploadFile
           accept={accept}

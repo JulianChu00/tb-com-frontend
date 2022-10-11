@@ -5,18 +5,127 @@
  * @Date: 2022-07-26 13:24:47
  * @LastEditTime: 2022-09-08 13:25:36
  */
-import React from 'react';
-import { Button, Result } from 'antd';
-import { useModel } from 'umi';
-
+import React, { useState } from 'react';
+import { Result, Modal, Form, Input, message } from 'antd';
+import { useModel, history } from 'umi';
 import { UserOutlined } from '@ant-design/icons';
 import { IMAGE_PATH } from '@/utils/common';
 import styles from './index.less';
+import { modifyPwd, logout } from '@/services/User';
+import { removeLocal } from '@/utils/session';
+
 export default function PageIndex() {
+  const [form] = Form.useForm();
+  const isDefPwd = sessionStorage.isDefPwd;
   const { initialState } = useModel('@@initialState');
   const currentUser = initialState?.currentUser?.user;
+  const [open, setOpen] = useState(isDefPwd === 'true');
+  const submitModal = async () => {
+    try {
+      const { password } = await form.validateFields();
+      const params = {
+        username: currentUser.userName,
+        password,
+      };
+      modifyPwd(params).then((res: any) => {
+        if (res.code == 200) {
+          message.success('修改密码成功，请重新登录！')
+          setOpen(false)
+          logout().then((res: any) => {
+            if (res.code === 200) {
+              history.push('/login');
+              removeLocal();
+            }
+          });
+        }else{
+          message.error(res.msg)
+        }
+      }).catch(()=>{
+        message.error('修改密码失败，请稍后重试')
+      })
+    } catch {}
+  };
+  const hideModal = () => {
+    setOpen(false);
+  };
+  const onFinish = (values: any) => {
+    console.log('Success:', values);
+  };
+
+  const onFinishFailed = (errorInfo: any) => {
+    console.log('Failed:', errorInfo);
+  };
   return (
     <div className={styles.indexNormal}>
+      {isDefPwd === 'true' ? (
+        <Modal
+          title="当前账号使用默认密码，请修改！"
+          visible={open}
+          // footer={null}
+          onOk={submitModal}
+          // onCancel={hideModal}
+          okText="确认"
+          // cancelText="取消"
+          closable={false}
+          maskClosable={false}
+          cancelButtonProps={{ style: { display: 'none' } }}
+        >
+          <Form
+            form={form}
+            name="basic"
+            labelCol={{ span: 6 }}
+            wrapperCol={{ span: 18 }}
+            initialValues={{ remember: false }}
+            onFinish={onFinish}
+            onFinishFailed={onFinishFailed}
+            autoComplete="off"
+          >
+            <Form.Item
+              label="新密码"
+              name="password"
+              rules={[
+                { required: true, message: '请输入新密码（8~12位）' },
+                () => ({
+                  validator(_, value) {
+                    if (!value || (7 < value.length && value.length < 13)) {
+                      return Promise.resolve();
+                    }
+                    return Promise.reject(new Error('新密码长度要求8~12位！'));
+                  },
+                }),
+              ]}
+              hasFeedback
+            >
+              <Input.Password allowClear placeholder="请输入新密码（8~12位）" />
+            </Form.Item>
+
+            <Form.Item
+              label="再次输入"
+              name="confirm"
+              dependencies={['password']}
+              hasFeedback
+              rules={[
+                {
+                  required: true,
+                  message: '请再次输入密码',
+                },
+                ({ getFieldValue }) => ({
+                  validator(_, value) {
+                    if (!value || getFieldValue('password') === value) {
+                      return Promise.resolve();
+                    }
+                    return Promise.reject(new Error('两次输入的密码不一致！'));
+                  },
+                }),
+              ]}
+            >
+              <Input.Password allowClear placeholder="请再次输入密码" />
+            </Form.Item>
+          </Form>
+        </Modal>
+      ) : (
+        ''
+      )}
       <div className={styles.resultWarp}>
         <Result
           icon={<UserOutlined style={{ fontSize: 80 }} />}
