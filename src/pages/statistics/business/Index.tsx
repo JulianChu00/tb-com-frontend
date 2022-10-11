@@ -3,6 +3,7 @@ import type { DatePickerProps } from 'antd';
 import { DatePicker, Radio } from 'antd';
 import Iframe from '@/components/Iframe/index';
 import styles from './index.less';
+import moment from 'moment';
 
 const mapList = [
   { key: '生猪运输（转运+送宰）', value: '生猪运输' },
@@ -11,16 +12,18 @@ const mapList = [
 ];
 export default function Index() {
   const [radioValue, setRadioValue] = useState('生猪运输');
+  const [dateValue, setDateValue] = useState(moment().subtract(1, 'days'));
+  const [btnValue, setBtnValue] = useState(moment().subtract(1, 'days').format('YYYY-MM-DD'));
   const handleChange = (e: any) => {
-    console.log(e);
     setRadioValue(e.target?.value);
   };
   const handleDateChange = (e: any) => {
-    console.log(e);
-    // setRadioValue(e.target?.value);
+    setDateValue(moment(e.target?.value));
+    setBtnValue(e.target?.value);
   };
   const onChange: DatePickerProps['onChange'] = (date, dateString) => {
-    console.log(date, dateString);
+    setDateValue(date);
+    setBtnValue(dateString);
   };
   return (
     <div className={styles.bussiness}>
@@ -38,11 +41,18 @@ export default function Index() {
           </Radio.Group>
         </div>
         <div>
-          <Radio.Group buttonStyle="solid" style={{ marginRight: 10 }} onChange={handleDateChange}>
-            <Radio.Button value="yesterday">昨日</Radio.Button>
-            <Radio.Button value="today">今日</Radio.Button>
+          <Radio.Group
+            buttonStyle="solid"
+            value={btnValue}
+            style={{ marginRight: 10 }}
+            onChange={handleDateChange}
+          >
+            <Radio.Button value={moment().subtract(1, 'days').format('YYYY-MM-DD')}>
+              昨日
+            </Radio.Button>
+            <Radio.Button value={moment().format('YYYY-MM-DD')}>今日</Radio.Button>
           </Radio.Group>
-          <DatePicker onChange={onChange} />
+          <DatePicker value={dateValue} showToday={false} onChange={onChange} />
         </div>
       </div>
       <Iframe src={'http://10.35.2.70:8081/#/login'} />
