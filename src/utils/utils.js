@@ -326,8 +326,17 @@ export function exportFile(url, params, name, callback) {
     .then((response) => {
       if (response.data) {
         let blob = new Blob([response.data]);
+        console.log(response, blob, blob.type);
         let url = window.URL.createObjectURL(blob);
-        downloadUrl(url, `${name}`);
+        //文件扩展名的正则表达式
+        const patternFileExtension = /\.([0-9a-z]+)(?:[\?#]|$)/i;
+        //获得文件扩展名
+        const fileExtension = name.match(patternFileExtension);
+        if (fileExtension) {
+          downloadUrl(url, `${name}`);
+        } else {
+          downloadUrl(url, `${name}.${response.headers['content-disposition'].split('.').pop()}`);
+        }
         if (callback) {
           callback(false);
         }
@@ -543,9 +552,9 @@ export function getCurrentDate(formate) {
   } else if (formate == 'MM-DD') {
     return month + '-' + day;
   } else if (formate == 'YYMMDD') {
-    return year + month + day;
+    return '' + year + month + day;
   } else if (formate == 'MMDD') {
-    return month + day;
+    return '' + month + day;
   }
 }
 
@@ -622,5 +631,4 @@ export function getBirth(idCard) {
     //通过正则表达式来指定输出格式为:1990-01-01
   }
   return birthday;
-};
-
+}

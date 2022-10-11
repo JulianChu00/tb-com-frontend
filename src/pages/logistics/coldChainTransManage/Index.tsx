@@ -12,7 +12,7 @@ import {
 } from '@/services/Logistics';
 import { history } from 'umi';
 import type { DefaultOptionType } from 'antd/lib/select';
-import { randomString, exportData, getCurrentDate, getFormatDate } from '@/utils/utils';
+import { randomString, exportData, getCurrentDate, getFormatDate, exportFile } from '@/utils/utils';
 import { getDictDataList } from '@/services/Common';
 import moment from 'moment';
 
@@ -145,11 +145,11 @@ export default function Index() {
     queryParams.pageNum = 1;
     if (activeStatus != '0') queryParams.status = activeStatus;
     setExportLoading(true);
-    exportData(
+    exportFile(
       '/logistics/transportOrderCold/exportList',
       { ...queryParams },
+      `冷链运输单数据-${getCurrentDate('MMDD')}-${queryParams.salesOrderType ?? '全部'}`,
       setExportLoading,
-      `冷链运输单数据-${getCurrentDate('MMDD')}-${queryParams.salesOrderType ?? '全部'}.xlsx`,
     );
   };
 
