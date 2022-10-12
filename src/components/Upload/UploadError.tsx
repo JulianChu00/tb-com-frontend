@@ -16,35 +16,47 @@ export default function UploadError(props: any) {
     <div className={styles.uploadWarp}>
       <div className={styles.uploadTitle}>
         <CloseCircleOutlined className={styles.closeIcon} />
-        <span>导入失败：{value}</span>
+        <span>导入失败</span>
       </div>
       <div className={styles.uploadSubTitle}>
         【{importFile?.name}】导入失败,请核对并修改以下信息后，重新操作：
       </div>
       <div className={styles.uploadContent}>
-        <p>
-          <CloseCircleOutlined className={styles.closeIcon} />
-          你的表格不符合规范，
-          <span
-            className={`${styles.downLoad} ${styles.downLoadColor}`}
-            onClick={downloadModelFile}
-          >
-            立即下载模板
-          </span>
-        </p>
-        <p>
-          <CloseCircleOutlined className={styles.closeIcon} /> 你导入的文档不是EXCEL表格，请重新选择
-        </p>
-        <p>
-          <CloseCircleOutlined className={styles.closeIcon} /> 网络传输失败，请检查您的网络
-        </p>
-        <p>
-          <CloseCircleOutlined className={styles.closeIcon} /> 数据合法性校验未通过，请检查是否存在
-          <span className={styles.downLoadColor}>重复订单编号、订单编号为空或订单命名不规范</span>
-        </p>
+        {value.code == '5000' ? (
+          <p>
+            <CloseCircleOutlined className={styles.closeIcon} /> {value.msg}
+          </p>
+        ) : (
+          <>
+            <p>
+              <CloseCircleOutlined className={styles.closeIcon} />
+              你的表格不符合规范，
+              <span
+                className={`${styles.downLoad} ${styles.downLoadColor}`}
+                onClick={downloadModelFile}
+              >
+                立即下载模板
+              </span>
+            </p>
+            <p>
+              <CloseCircleOutlined className={styles.closeIcon} />
+              你导入的文档不是EXCEL表格，请重新选择
+            </p>
+            <p>
+              <CloseCircleOutlined className={styles.closeIcon} /> 网络传输失败，请检查您的网络
+            </p>
+            <p>
+              <CloseCircleOutlined className={styles.closeIcon} />
+              数据合法性校验未通过，请检查是否存在
+              <span className={styles.downLoadColor}>
+                重复订单编号、订单编号为空或订单命名不规范
+              </span>
+            </p>
+          </>
+        )}
         {isColdOrder ? (
           <p>
-            <CloseCircleOutlined className={styles.closeIcon} />{' '}
+            <CloseCircleOutlined className={styles.closeIcon} />
             数据合法性校验未通过，请检查是否存在
             <span className={styles.downLoadColor}>
               运单号、销售单号、业务员、货物类型不能为空；销售单、业务员、客户要一一对应，并且货物名称不能重复

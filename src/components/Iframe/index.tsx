@@ -2,11 +2,12 @@ import React, { useEffect, useState } from 'react';
 
 interface iframeProps {
   src: string;
+  extraHeight: number;
 }
 export default function Index(props: iframeProps) {
   const [height, setHeight] = useState(''); //导出loading
   useEffect(() => {
-    setHeight(document.documentElement.clientHeight - 94.5 + 'px');
+    setHeight(document.documentElement.clientHeight - (props.extraHeight || 0) - 94.5 + 'px');
   }, []);
   return (
     <div style={{ height: height }}>

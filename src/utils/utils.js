@@ -326,7 +326,6 @@ export function exportFile(url, params, name, callback) {
     .then((response) => {
       if (response.data) {
         let blob = new Blob([response.data]);
-        console.log(response, blob, blob.type);
         let url = window.URL.createObjectURL(blob);
         //文件扩展名的正则表达式
         const patternFileExtension = /\.([0-9a-z]+)(?:[\?#]|$)/i;
