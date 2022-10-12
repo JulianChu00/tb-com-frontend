@@ -345,9 +345,6 @@ export default function OrderListManage() {
           setLoading(false);
           return item;
         }}
-        pagination={{
-          pageSize: 10,
-        }}
         search={{
           defaultCollapsed: false,
           span: {
@@ -359,6 +356,7 @@ export default function OrderListManage() {
             xxl: 6,
           },
         }}
+        pagination={{ defaultPageSize: 10 }}
         toolBarRender={() => [
           <Button
             key="import"

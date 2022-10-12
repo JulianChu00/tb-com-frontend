@@ -158,6 +158,7 @@ export default function Index() {
         }}
         request={async (params) => {
           setLoading(true);
+          console.log(params);
           const formParams = formRef.current?.getFieldsValue();
           if (formParams.createTime) {
             formParams.startTime = formParams.createTime[0] + ' 00:00:00';
@@ -218,7 +219,7 @@ export default function Index() {
           },
         }}
         pagination={{
-          pageSize: 10,
+          defaultPageSize: 10,
         }}
         rowSelection={{
           ...rowSelection,
