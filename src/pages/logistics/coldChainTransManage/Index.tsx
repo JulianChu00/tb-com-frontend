@@ -185,6 +185,8 @@ export default function Index() {
         }}
         request={async (params = {}) => {
           setLoading(true);
+          console.log(params);
+
           const newParams = formRef.current?.getFieldsValue();
           if (newParams.createTime) {
             newParams.startTime = newParams.createTime[0] + ' 00:00:00';
@@ -236,7 +238,7 @@ export default function Index() {
             ];
           },
         }}
-        pagination={{ pageSize: 10 }}
+        pagination={{ defaultPageSize: 10 }}
         metas={{
           avatar: {
             search: false,
