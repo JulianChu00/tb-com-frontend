@@ -9,7 +9,7 @@ import menu from '@/locales/bn-BD/menu';
 import { apiPost, apiGet } from '@/utils/axiosFn';
 import routesList from '../../config/routes';
 
-import {fixMenuItem} from '@/utils/fixMenuItem'
+import { fixMenuItem } from '@/utils/fixMenuItem'
 // 获取枚举数据类型
 export const getDictDataList = async (data: any) => {
   return await apiGet(`/system/dict/data/list`, data);
@@ -33,3 +33,7 @@ export const queryCurrentUserMenus = async (params: any) => {
 export const getFilePath = async (id: string) => {
   return await apiGet(`/logistics/fileUploadBase/${id}`, {});
 };
+// 根据参数键名查询参数值
+export const getConfigKey = async (configKey: any) => {
+  return await apiGet(`/system/config/getConfigByKey`, configKey)
+}
