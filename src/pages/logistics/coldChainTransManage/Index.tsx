@@ -1,6 +1,6 @@
 //运输单管理---冷链
 import React, { useState, useRef, useEffect } from 'react';
-import { ProList } from '@ant-design/pro-components';
+import { ProFormInstance, ProList } from '@ant-design/pro-components';
 import type { ActionType } from '@ant-design/pro-components';
 import { Button, Space, Modal, Select, message, Radio } from 'antd';
 import styles from './coldChainOrderStyle.less';
@@ -10,7 +10,7 @@ import {
   getColdTransportOrderList,
   updateColdTransportStatus,
 } from '@/services/Logistics';
-import { history } from 'umi';
+import { history, useActivate } from 'umi';
 import type { DefaultOptionType } from 'antd/lib/select';
 import { randomString, exportData, getCurrentDate, getFormatDate, exportFile } from '@/utils/utils';
 import { getDictDataList } from '@/services/Common';
@@ -22,6 +22,7 @@ const RadioGroup = Radio.Group;
 
 export default function Index() {
   const ref = useRef<ActionType>();
+  const formRef = useRef<ProFormInstance>(); //表格表单
   // 状态默认值
   const [activeStatus, setActiveStatus] = useState<React.Key | undefined>('0');
   // data是承运商列表
@@ -41,6 +42,15 @@ export default function Index() {
     },
     selectedRowKeys: selectRowKey,
   };
+  // 重置列表
+  const reset = () => {
+    ref?.current?.reset();
+  };
+  // 缓存组件激活时触发
+  useActivate(() => {
+    console.log('active');
+    if (!sessionStorage.getItem('alive')) reset();
+  });
   // 获取冷链订单类型
   const queryDictData = () => {
     getDictDataList({ dictType: 'sales_order_type' }).then((res: any) => {
@@ -106,6 +116,7 @@ export default function Index() {
     }
   };
   const toOrderDetail = (transportOrderNo: any) => {
+    sessionStorage.setItem('alive', '1');
     history.push({
       pathname: '/logistics/coldChainOrder/transportOrderDetail',
       query: { transportOrderNo, from: 'coldOrderList' },
@@ -157,6 +168,7 @@ export default function Index() {
     <>
       <ProList
         actionRef={ref}
+        formRef={formRef}
         className={styles.listWarp}
         tableAlertRender={false}
         loading={useLoading}
@@ -173,23 +185,28 @@ export default function Index() {
         }}
         request={async (params = {}) => {
           setLoading(true);
-          if (params.createTime) {
-            params.startTime = params.createTime[0] + ' 00:00:00';
-            params.endTime = params.createTime[1] + ' 23:59:59';
-          }
-          if (params.salesOrderType == '0') delete params.salesOrderType;
+          console.log(params);
 
-          params.pageNum = params.current ? params.current : 0;
-          if (activeStatus != '0') params.status = activeStatus;
-          if (carrierValue) params.carrierId = carrierValue;
-          delete params.current;
-          delete params.createTime;
-          params.orderType = 4;
-          params.transportOrderNo && (params.transportOrderNo = params.transportOrderNo.trim());
-          params.dispatcher && (params.dispatcher = params.dispatcher.trim());
-          params.telephone && (params.telephone = params.telephone.trim());
-          params.carNo && (params.carNo = params.carNo.trim());
-          const result = await getColdTransportOrderList(params);
+          const newParams = formRef.current?.getFieldsValue();
+          if (newParams.createTime) {
+            newParams.startTime = newParams.createTime[0] + ' 00:00:00';
+            newParams.endTime = newParams.createTime[1] + ' 23:59:59';
+          }
+          if (newParams.salesOrderType == '0') delete newParams.salesOrderType;
+
+          newParams.pageNum = params.current;
+          newParams.pageSize = params.pageSize;
+          if (activeStatus != '0') newParams.status = activeStatus;
+          if (carrierValue) newParams.carrierId = carrierValue;
+          // delete params.current;
+          delete newParams.createTime;
+          newParams.orderType = 4;
+          newParams.transportOrderNo &&
+            (newParams.transportOrderNo = newParams.transportOrderNo.trim());
+          newParams.dispatcher && (newParams.dispatcher = newParams.dispatcher.trim());
+          newParams.telephone && (newParams.telephone = newParams.telephone.trim());
+          newParams.carNo && (newParams.carNo = newParams.carNo.trim());
+          const result = await getColdTransportOrderList(newParams);
           setTotal(result.groupTotal);
           return result;
         }}
@@ -221,7 +238,7 @@ export default function Index() {
             ];
           },
         }}
-        pagination={{ pageSize: 10 }}
+        pagination={{ defaultPageSize: 10 }}
         metas={{
           avatar: {
             search: false,

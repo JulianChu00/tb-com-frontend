@@ -7,7 +7,7 @@
  */
 
 import React, { useState, useRef } from 'react';
-import { ActionType, GridContent, ProList } from '@ant-design/pro-components';
+import { ActionType, GridContent, ProFormInstance, ProList } from '@ant-design/pro-components';
 import { Button, Space, Modal, Select, message, Radio } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import styles from './transportOrderStyle.less';
@@ -15,7 +15,7 @@ import { IMAGE_PATH, infoType, orderTypeList, transportStatusColor } from '@/uti
 import { getTransportOrderList, getCarrierList, updateTransportStatus } from '@/services/Logistics';
 import OrganizationTreeSelect from '@/components/organization/OrganizationTreeSelect';
 import { DefaultOptionType } from 'antd/lib/select';
-import { history } from 'umi';
+import { history, useActivate } from 'umi';
 import { exportData, getCurrentDate, getFormatDate } from '@/utils/utils';
 import moment from 'moment';
 const { confirm } = Modal;
@@ -23,6 +23,7 @@ const { Option } = Select;
 const RadioGroup = Radio.Group;
 export default function Index() {
   const ref = useRef<ActionType>();
+  const formRef = useRef<ProFormInstance>(); //表格表单
 
   const [activeStatus, setActiveStatus] = useState<React.Key | undefined>('0');
   const [selectRowKey, setSelectRowKey] = useState([]); //选中数据
@@ -49,15 +50,21 @@ export default function Index() {
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数据
   };
+  // 重置列表
+  const reset = () => {
+    ref?.current?.reset();
+  };
+  // 缓存组件激活时触发
+  useActivate(() => {
+    console.log('active');
+    if (!sessionStorage.getItem('alive')) reset();
+  });
 
   let timeout: ReturnType<typeof setTimeout> | null;
   let currentValue: string;
 
   // eslint-disable-next-line @typescript-eslint/no-shadow
-  const getTransportList = (
-    value: string,
-    callback: (data: { value: string; text: string }[]) => void,
-  ) => {
+  const getTransportList = (value: string) => {
     if (timeout) {
       clearTimeout(timeout);
       timeout = null;
@@ -89,6 +96,7 @@ export default function Index() {
     }
   };
   const toTransportDetail = (transportOrderNo: any) => {
+    sessionStorage.setItem('alive', '1');
     history.push({
       pathname: '/logistics/transportOrder/transportOrderDetail',
       query: { transportOrderNo, from: 'transportOrder' },
@@ -139,6 +147,7 @@ export default function Index() {
     <GridContent>
       <ProList
         actionRef={ref}
+        formRef={formRef}
         className={styles.listWarp}
         loading={useLoading}
         tableAlertRender={false}
@@ -149,24 +158,28 @@ export default function Index() {
         }}
         request={async (params) => {
           setLoading(true);
-          if (params.createTime) {
-            params.startTime = params.createTime[0] + ' 00:00:00';
-            params.endTime = params.createTime[1] + ' 23:59:59';
+          console.log(params);
+          const formParams = formRef.current?.getFieldsValue();
+          if (formParams.createTime) {
+            formParams.startTime = formParams.createTime[0] + ' 00:00:00';
+            formParams.endTime = formParams.createTime[1] + ' 23:59:59';
           }
-          if (params.orderType == '0') delete params.orderType;
+          if (formParams.orderType == '0') delete formParams.orderType;
 
-          params.pageNum = params.current ? params.current : 0;
-          if (activeStatus != '0') params.status = activeStatus;
-          if (carrierValue) params.carrierId = carrierValue;
-          delete params.current;
-          delete params.createTime;
-          params.transportOrderNo && (params.transportOrderNo = params.transportOrderNo.trim());
-          params.dispatcher && (params.dispatcher = params.dispatcher.trim());
-          params.telephone && (params.telephone = params.telephone.trim());
-          params.carNo && (params.carNo = params.carNo.trim());
-          deptNo && (params.deptNo = deptNo);
+          formParams.pageNum = params.current ? params.current : 0;
+          formParams.pageSize = params.pageSize ? params.pageSize : 10;
+          if (activeStatus != '0') formParams.status = activeStatus;
+          if (carrierValue) formParams.carrierId = carrierValue;
+          // delete params.current;
+          delete formParams.createTime;
+          formParams.transportOrderNo &&
+            (formParams.transportOrderNo = formParams.transportOrderNo.trim());
+          formParams.dispatcher && (formParams.dispatcher = formParams.dispatcher.trim());
+          formParams.telephone && (formParams.telephone = formParams.telephone.trim());
+          formParams.carNo && (formParams.carNo = formParams.carNo.trim());
+          deptNo && (formParams.deptNo = deptNo);
           // setQueryParams(params);
-          const result = await getTransportOrderList(params);
+          const result = await getTransportOrderList(formParams);
           setTotal(result.groupTotal);
           return result;
         }}
@@ -206,7 +219,7 @@ export default function Index() {
           },
         }}
         pagination={{
-          pageSize: 10,
+          defaultPageSize: 10,
         }}
         rowSelection={{
           ...rowSelection,

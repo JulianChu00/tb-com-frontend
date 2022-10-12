@@ -31,9 +31,11 @@ import {
   getCurrentDate,
 } from '@/utils/utils';
 import moment from 'moment';
+import { ProFormInstance } from '@ant-design/pro-components';
 
 export default function OrderListManage() {
   const ref = useRef<ActionType>();
+  const formRef = useRef<ProFormInstance>(); //表格表单
   const toOrderDetail = ({ orderNo }) => {
     sessionStorage.setItem('alive', '1');
     history.push({
@@ -48,7 +50,7 @@ export default function OrderListManage() {
   // 缓存组件激活时触发
   useActivate(() => {
     console.log('active');
-    if (!sessionStorage.getItem('alive')) refreshData();
+    if (!sessionStorage.getItem('alive')) reset();
   });
   useEffect(() => {}, []);
   const [queryParams, setQueryParams] = useState({}); //查询参数
@@ -334,6 +336,7 @@ export default function OrderListManage() {
         columns={columns}
         loading={useLoading}
         actionRef={ref}
+        formRef={formRef}
         options={false}
         tableAlertRender={false}
         rowKey="id"
@@ -353,6 +356,7 @@ export default function OrderListManage() {
             xxl: 6,
           },
         }}
+        pagination={{ defaultPageSize: 10 }}
         toolBarRender={() => [
           <Button
             key="import"
@@ -380,28 +384,30 @@ export default function OrderListManage() {
         ]}
         request={(params) => {
           setLoading(true);
-          if (params.createTime) {
-            params.startTime = params.createTime[0] + ' 00:00:00';
-            params.endTime = params.createTime[1] + ' 23:59:59';
+          const formParams = formRef.current.getFieldsValue();
+          if (formParams.createTime) {
+            formParams.startTime = formParams.createTime[0] + ' 00:00:00';
+            formParams.endTime = formParams.createTime[1] + ' 23:59:59';
           }
-          if (params.orderType == 0) delete params.orderType;
+          if (formParams.orderType == 0) delete formParams.orderType;
 
-          if (params.dataStatus == 0) delete params.dataStatus;
+          if (formParams.dataStatus == 0) delete formParams.dataStatus;
 
-          if (params.orderStatus == 0) delete params.orderStatus;
+          if (formParams.orderStatus == 0) delete formParams.orderStatus;
 
-          if (params.urgentStatus == 0) delete params.urgentStatus;
+          if (formParams.urgentStatus == 0) delete formParams.urgentStatus;
 
-          params.pageNum = params.current ? params.current : 0;
-          deptNo && (params.deptNo = deptNo);
-          params.createBy && (params.createBy = params.createBy.trim());
-          params.fileName && (params.fileName = params.fileName.trim());
-          params.orderNo && (params.orderNo = params.orderNo.trim());
-          delete params.current;
-          delete params.createTime;
-          setQueryParams(params);
+          formParams.pageNum = params.current ? params.current : 0;
+          formParams.pageSize = params.pageSize ? params.pageSize : 10;
+          deptNo && (formParams.deptNo = deptNo);
+          formParams.createBy && (formParams.createBy = formParams.createBy.trim());
+          formParams.fileName && (formParams.fileName = formParams.fileName.trim());
+          formParams.orderNo && (formParams.orderNo = formParams.orderNo.trim());
+          // delete params.current;
+          delete formParams.createTime;
+          setQueryParams(formParams);
 
-          return getOrderList(params);
+          return getOrderList(formParams);
         }}
       />
     </GridContent>

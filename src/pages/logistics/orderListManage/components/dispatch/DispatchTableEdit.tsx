@@ -17,7 +17,7 @@ export default function DispatchTableDetail(props: any) {
       if (
         ele.nodeRequired == '1' &&
         (orderStatusObj.dataStatus == '2' ||
-          (orderStatusObj.orderStatus == '1' &&
+          (['1', '4'].includes(orderStatusObj.orderStatus) &&
             ele.addressRequired === null &&
             ele.attachmentRequired === null &&
             ele.mileageRequired === null &&
