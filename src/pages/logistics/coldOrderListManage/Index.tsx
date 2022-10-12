@@ -31,7 +31,7 @@ export default function ColdOrderListManage() {
 
   // 缓存组件激活时触发
   useActivate(() => {
-    if (!sessionStorage.getItem('alive')) refreshData();
+    if (!sessionStorage.getItem('alive')) reset();
   });
   // 获取冷链订单类型
   const queryDictData = () => {
@@ -375,6 +375,9 @@ export default function ColdOrderListManage() {
           setLoading(false);
           return item;
         }}
+        pagination={{
+          pageSize: 10,
+        }}
         scroll={{ x: 1200 }}
         search={{
           defaultCollapsed: false,
@@ -415,9 +418,10 @@ export default function ColdOrderListManage() {
         params={{ orderType: 4 }}
         request={(params) => {
           setLoading(true);
-
-          let new_params = getQueryParams(params);
+          const formParams = formRef.current?.getFieldsValue();
+          const new_params = getQueryParams(formParams);
           new_params.pageNum = params.current ? params.current : 0;
+          new_params.pageSize = params.pageSize ? params.pageSize : 10;
 
           return getOrderColdList(new_params);
         }}
