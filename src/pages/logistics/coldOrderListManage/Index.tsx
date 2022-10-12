@@ -319,6 +319,7 @@ export default function ColdOrderListManage() {
         ? moment(new_params.abutmentTime[1]).format('YYYY-MM-DD') + ' 23:59:59'
         : '';
     }
+    new_params.orderType = 4;
     if (new_params.salesOrderType == 0) delete new_params.salesOrderType;
     if (new_params.dataStatus == 0) delete new_params.dataStatus;
     if (new_params.orderStatus == 0) delete new_params.orderStatus;
