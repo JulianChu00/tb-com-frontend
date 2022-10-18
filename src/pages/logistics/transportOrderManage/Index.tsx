@@ -159,10 +159,12 @@ export default function Index() {
         request={async (params) => {
           setLoading(true);
           console.log(params);
-          const formParams = formRef.current?.getFieldsValue();
+          const formParams = { ...formRef.current?.getFieldsValue() };
           if (formParams.createTime) {
-            formParams.startTime = formParams.createTime[0] + ' 00:00:00';
-            formParams.endTime = formParams.createTime[1] + ' 23:59:59';
+            formParams.startTime =
+              getFormatDate(formParams.createTime[0], 'YYYY-MM-DD') + ' 00:00:00';
+            formParams.endTime =
+              getFormatDate(formParams.createTime[1], 'YYYY-MM-DD') + ' 23:59:59';
           }
           if (formParams.orderType == '0') delete formParams.orderType;
 
@@ -188,8 +190,8 @@ export default function Index() {
           optionRender: (searchConfig, formProps, dom) => {
             const params = formProps.form?.getFieldsValue();
             if (params.createTime) {
-              params.startTime = getFormatDate(params.createTime[0]);
-              params.endTime = getFormatDate(params.createTime[1]);
+              params.startTime = getFormatDate(params.createTime[0], 'YYYY-MM-DD') + ' 00:00:00';
+              params.endTime = getFormatDate(params.createTime[1], 'YYYY-MM-DD') + ' 23:59:59';
             }
             delete params.createTime;
             const orderTypeValue = formProps.form?.getFieldValue('orderType');

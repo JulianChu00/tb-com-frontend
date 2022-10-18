@@ -457,9 +457,9 @@ export function compareFunc(param1, param2) {
  * @return {*}
  * @author: zsf
  */
-export function getFormatDate(date) {
+export function getFormatDate(date, formate = 'YYYY-MM-DD HH:mm:ss') {
   if (!date) return '';
-  const dateFormat = 'YYYY-MM-DD HH:mm:ss';
+  const dateFormat = formate;
   const newDate = date ? moment(date).format(dateFormat) : '';
   return newDate;
 }
