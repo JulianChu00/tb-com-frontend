@@ -55,7 +55,8 @@ export default function Index() {
           <DatePicker value={dateValue} showToday={false} onChange={onChange} />
         </div>
       </div>
-      <Iframe extraHeight={40} src={'http://10.35.2.70:8081/#/login'} />
+      <div>业务统计</div>
+      {/* <Iframe extraHeight={40} src={'http://10.35.2.70:8081/#/login'} /> */}
     </div>
   );
 }
