@@ -384,10 +384,12 @@ export default function OrderListManage() {
         ]}
         request={(params) => {
           setLoading(true);
-          const formParams = formRef.current.getFieldsValue();
+          const formParams = { ...formRef.current.getFieldsValue() };
           if (formParams.createTime) {
-            formParams.startTime = formParams.createTime[0] + ' 00:00:00';
-            formParams.endTime = formParams.createTime[1] + ' 23:59:59';
+            formParams.startTime =
+              getFormatDate(formParams.createTime[0], 'YYYY-MM-DD') + ' 00:00:00';
+            formParams.endTime =
+              getFormatDate(formParams.createTime[1], 'YYYY-MM-DD') + ' 23:59:59';
           }
           if (formParams.orderType == 0) delete formParams.orderType;
 
