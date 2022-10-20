@@ -56,9 +56,9 @@ export default function Index() {
             onChange={handleDateChange}
           >
             <Radio.Button value={moment().subtract(1, 'days').format('YYYY-MM-DD')}>
-              昨日
+              昨日（上线至昨天）
             </Radio.Button>
-            <Radio.Button value={moment().format('YYYY-MM-DD')}>今日</Radio.Button>
+            <Radio.Button value={moment().format('YYYY-MM-DD')}>今日（零点至今）</Radio.Button>
           </Radio.Group>
           <DatePicker value={dateValue} showToday={false} allowClear={false} onChange={onChange} />
         </div>
