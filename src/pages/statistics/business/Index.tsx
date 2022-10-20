@@ -4,6 +4,7 @@ import { DatePicker, Radio } from 'antd';
 import Iframe from '@/components/Iframe/index';
 import styles from './index.less';
 import moment from 'moment';
+import { iframeSrcObj } from '@/utils/common';
 
 const mapList = [
   { key: '生猪运输（转运+送宰）', value: '生猪运输' },
@@ -14,10 +15,12 @@ export default function Index() {
   const [radioValue, setRadioValue] = useState('生猪运输');
   const [dateValue, setDateValue] = useState(moment().subtract(1, 'days'));
   const [btnValue, setBtnValue] = useState(moment().subtract(1, 'days').format('YYYY-MM-DD'));
+  const [src, setSrc] = useState('');
   const handleChange = (e: any) => {
     setRadioValue(e.target?.value);
   };
   const handleDateChange = (e: any) => {
+    console.log(moment().subtract(1, 'days').format('YYYY-MM-DD'));
     setDateValue(moment(e.target?.value));
     setBtnValue(e.target?.value);
   };
@@ -25,6 +28,11 @@ export default function Index() {
     setDateValue(date);
     setBtnValue(dateString);
   };
+  useEffect(() => {
+    const type = moment().subtract(1, 'days').format('YYYY-MM-DD') == btnValue ? '2' : '1';
+    setSrc(iframeSrcObj[radioValue] + '&start_time=' + btnValue + '&type=' + type);
+  }, [btnValue, radioValue]);
+
   return (
     <div className={styles.bussiness}>
       <div className={styles.header}>
@@ -52,11 +60,10 @@ export default function Index() {
             </Radio.Button>
             <Radio.Button value={moment().format('YYYY-MM-DD')}>今日</Radio.Button>
           </Radio.Group>
-          <DatePicker value={dateValue} showToday={false} onChange={onChange} />
+          <DatePicker value={dateValue} showToday={false} allowClear={false} onChange={onChange} />
         </div>
       </div>
-      <div>业务统计</div>
-      {/* <Iframe extraHeight={40} src={'http://10.35.2.70:8081/#/login'} /> */}
+      <Iframe extraHeight={40} src={src} />
     </div>
   );
 }
