@@ -9,7 +9,7 @@ import { iframeSrcObj } from '@/utils/common';
 const mapList = [
   { key: '生猪运输（转运+送宰）', value: '生猪运输' },
   { key: '饲料运输', value: '饲料运输' },
-  { key: '食品冷链运输', value: '食品冷链运输' },
+  { key: '食品冷链运输', value: '冷链运输' },
 ];
 export default function Index() {
   const [radioValue, setRadioValue] = useState('生猪运输');
