@@ -87,7 +87,7 @@ export const busiTypeColor = {
   食品冷链: 'rgb(59, 191, 3)',
 };
 // 报表iframe 链接
-const baseUrl = 'https://testreport.tianbang.com'; // 测试环境域名 https://testreport.tianbang.com，生产环境域名 https://bireport.tianbang.com:8066，合入master要改成生产域名
+const baseUrl = 'https://bireport.tianbang.com:8066'; // 测试环境域名 https://testreport.tianbang.com，生产环境域名 https://bireport.tianbang.com:8066，合入master要改成生产域名
 export const iframeSrcObj = {
   order:
     `${baseUrl}/webroot/decision/view/form?ref_c=5ce5a5b7-cfc7-47e5-8484-164303dc924e&viewlet=2022_TB%252FPC%252Fwuliu%252F%25E7%2589%25A9%25E6%25B5%2581%25E8%25AE%25A2%25E5%258D%2595%25E7%25BB%259F%25E8%25AE%25A1.frm&fine_username=02014875`,
