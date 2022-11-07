@@ -12,26 +12,37 @@ const mapList = [
   { key: '食品冷链运输', value: '冷链运输' },
 ];
 export default function Index() {
+  const [checkType, setCheckType] = useState('yesterday');
   const [radioValue, setRadioValue] = useState('生猪运输');
-  const [dateValue, setDateValue] = useState(moment().subtract(1, 'days'));
+  const [dateValue, setDateValue] = useState<any>();
   const [btnValue, setBtnValue] = useState(moment().subtract(1, 'days').format('YYYY-MM-DD'));
   const [src, setSrc] = useState('');
   const handleChange = (e: any) => {
     setRadioValue(e.target?.value);
   };
   const handleDateChange = (e: any) => {
-    console.log(moment().subtract(1, 'days').format('YYYY-MM-DD'));
-    setDateValue(moment(e.target?.value));
-    setBtnValue(e.target?.value);
+    setCheckType(e.target?.value);
+    if (e.target?.value == 'today') {
+      setDateValue(moment());
+      setBtnValue(moment().format('YYYY-MM-DD'));
+    } else {
+      setDateValue(null);
+      setBtnValue(moment().subtract(1, 'days').format('YYYY-MM-DD'));
+    }
   };
   const onChange: DatePickerProps['onChange'] = (date, dateString) => {
+    if (dateString == moment().format('YYYY-MM-DD')) {
+      setCheckType('today');
+    } else {
+      setCheckType('datePick');
+    }
     setDateValue(date);
     setBtnValue(dateString);
   };
   useEffect(() => {
-    const type = moment().subtract(1, 'days').format('YYYY-MM-DD') == btnValue ? '2' : '1';
+    const type = checkType == 'yesterday' ? '2' : '1';
     setSrc(iframeSrcObj[radioValue] + '&start_time=' + btnValue + '&type=' + type);
-  }, [btnValue, radioValue]);
+  }, [btnValue, checkType, radioValue]);
 
   return (
     <div className={styles.bussiness}>
@@ -51,14 +62,12 @@ export default function Index() {
         <div className={styles.right}>
           <Radio.Group
             buttonStyle="solid"
-            value={btnValue}
+            value={checkType}
             style={{ marginRight: 10 }}
             onChange={handleDateChange}
           >
-            <Radio.Button value={moment().subtract(1, 'days').format('YYYY-MM-DD')}>
-              昨日（上线至昨天）
-            </Radio.Button>
-            <Radio.Button value={moment().format('YYYY-MM-DD')}>今日（零点至今）</Radio.Button>
+            <Radio.Button value="yesterday">昨日（上线至昨天）</Radio.Button>
+            <Radio.Button value="today">今日（零点至今）</Radio.Button>
           </Radio.Group>
           <DatePicker value={dateValue} showToday={false} allowClear={false} onChange={onChange} />
         </div>
