@@ -4,7 +4,7 @@ import { DatePicker, Radio } from 'antd';
 import Iframe from '@/components/Iframe/index';
 import styles from './index.less';
 import moment from 'moment';
-import { iframeSrcObj } from '@/utils/common';
+import { iframeSrcObj } from '@/utils/iframeUrl';
 
 const mapList = [
   { key: '生猪运输（转运+送宰）', value: '生猪运输' },
