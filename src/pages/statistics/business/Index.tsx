@@ -75,6 +75,7 @@ export default function Index() {
             <Radio.Button value="today">今日（零点至今）</Radio.Button>
           </Radio.Group>
           <RangePicker
+            allowClear={false}
             disabledDate={disabledDate}
             value={dateRangeValue}
             ranges={{
