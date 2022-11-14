@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import type { DatePickerProps } from 'antd';
+import type { RangePickerProps } from 'antd/es/date-picker';
 import { DatePicker, Radio } from 'antd';
 import Iframe from '@/components/Iframe/index';
 import styles from './index.less';
 import moment from 'moment';
 import { iframeSrcObj } from '@/utils/iframeUrl';
-
+const { RangePicker } = DatePicker;
 const mapList = [
   { key: '生猪运输（转运+送宰）', value: '生猪运输' },
   { key: '饲料运输', value: '饲料运输' },
@@ -14,8 +14,11 @@ const mapList = [
 export default function Index() {
   const [checkType, setCheckType] = useState('yesterday');
   const [radioValue, setRadioValue] = useState('生猪运输');
-  const [dateValue, setDateValue] = useState<any>();
-  const [btnValue, setBtnValue] = useState(moment().subtract(1, 'days').format('YYYY-MM-DD'));
+  const [dateRangeValue, setDateRangeValue] = useState<any>([]);
+  const [btnValue, setBtnValue] = useState([
+    '1997-01-18',
+    moment().subtract(1, 'days').format('YYYY-MM-DD'),
+  ]);
   const [src, setSrc] = useState('');
   const handleChange = (e: any) => {
     setRadioValue(e.target?.value);
@@ -23,25 +26,27 @@ export default function Index() {
   const handleDateChange = (e: any) => {
     setCheckType(e.target?.value);
     if (e.target?.value == 'today') {
-      setDateValue(moment());
-      setBtnValue(moment().format('YYYY-MM-DD'));
+      setDateRangeValue([moment(), moment()]);
+      setBtnValue([moment().format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')]);
     } else {
-      setDateValue(null);
-      setBtnValue(moment().subtract(1, 'days').format('YYYY-MM-DD'));
+      setDateRangeValue([]);
+      setBtnValue(['1997-01-18', moment().subtract(1, 'days').format('YYYY-MM-DD')]);
     }
   };
-  const onChange: DatePickerProps['onChange'] = (date, dateString) => {
-    if (dateString == moment().format('YYYY-MM-DD')) {
+  const onChange: RangePickerProps['onChange'] = (dates: any, dateStrings: [string, string]) => {
+    if (dateStrings[0] == moment().format('YYYY-MM-DD')) {
       setCheckType('today');
     } else {
       setCheckType('datePick');
     }
-    setDateValue(date);
-    setBtnValue(dateString);
+    setDateRangeValue(dates);
+    setBtnValue(dateStrings);
+  };
+  const disabledDate: RangePickerProps['disabledDate'] = (current) => {
+    return current && current > moment().endOf('day');
   };
   useEffect(() => {
-    const type = checkType == 'yesterday' ? '2' : '1';
-    setSrc(iframeSrcObj[radioValue] + '&start_time=' + btnValue + '&type=' + type);
+    setSrc(iframeSrcObj[radioValue] + '&start_time=' + btnValue[0] + '&end_time=' + btnValue[1]);
   }, [btnValue, checkType, radioValue]);
 
   return (
@@ -69,7 +74,18 @@ export default function Index() {
             <Radio.Button value="yesterday">昨日（上线至昨天）</Radio.Button>
             <Radio.Button value="today">今日（零点至今）</Radio.Button>
           </Radio.Group>
-          <DatePicker value={dateValue} showToday={false} allowClear={false} onChange={onChange} />
+          <RangePicker
+            allowClear={false}
+            disabledDate={disabledDate}
+            value={dateRangeValue}
+            ranges={{
+              本月: [moment().startOf('month'), moment()],
+              最近三个月: [moment().subtract(3, 'months'), moment()],
+              最近半年: [moment().subtract(6, 'months'), moment()],
+              今年: [moment().startOf('years'), moment()],
+            }}
+            onChange={onChange}
+          />
         </div>
       </div>
       <Iframe extraHeight={40} src={src} />
