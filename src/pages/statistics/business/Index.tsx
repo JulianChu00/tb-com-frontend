@@ -34,7 +34,6 @@ export default function Index() {
     }
   };
   const onChange: RangePickerProps['onChange'] = (dates: any, dateStrings: [string, string]) => {
-    console.log(dates, dateStrings);
     if (dateStrings[0] == moment().format('YYYY-MM-DD')) {
       setCheckType('today');
     } else {
