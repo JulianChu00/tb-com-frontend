@@ -359,7 +359,7 @@ export default function Index() {
           return getCarrierList(newParams);
         }}
         search={{ defaultCollapsed: false }}
-        pagination={{ pageSize: 10 }}
+        pagination={{ pageSize: 20 }}
         rowSelection={{
           ...rowSelection,
           type: 'checkbox',
