@@ -238,7 +238,7 @@ export default function Index() {
             ];
           },
         }}
-        pagination={{ defaultPageSize: 10 }}
+        pagination={{ defaultPageSize: 20 }}
         metas={{
           avatar: {
             search: false,

@@ -378,7 +378,7 @@ export default function UserManage() {
           };
           return Users(new_params);
         }}
-        pagination={{ pageSize: 10 }}
+        pagination={{ pageSize: 20 }}
       />
     </GridContent>
   );
