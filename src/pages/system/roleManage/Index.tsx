@@ -218,7 +218,7 @@ export default function RoleManage( ) {
         新增
       </Button>
       ]}
-      pagination={{pageSize: 10}}
+      pagination={{pageSize: 20}}
       request={(params) => {
         setLoading(true);
         const {createTime,current}=params

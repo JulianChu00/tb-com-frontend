@@ -358,7 +358,7 @@ export default function Index() {
             }
           }}
           pagination={{
-            pageSize: 10,
+            pageSize: 20,
           }}
           rowSelection={{
             ...rowSelection,
