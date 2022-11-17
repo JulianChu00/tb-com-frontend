@@ -184,7 +184,25 @@ export function getWeekDay(date) {
       return '星期日';
   }
 }
-
+/**
+ * @description: 平铺树形数组
+ * @param {Array} tree 原树数据
+ * @return {Array} array 新数组
+ */
+export function flatTree(tree){
+  const dataList = [];
+  const generateList = (data) => {
+    for (let i = 0; i < data.length; i++) {
+      const node = data[i];
+      dataList.push(node);
+      if (node.children) {
+        generateList(node.children);
+      }
+    }
+  };
+  generateList(tree)
+  return dataList
+}
 /**
  * @description: 公司列表查找树节点
  * @param {string} value 模糊匹配搜索关键字

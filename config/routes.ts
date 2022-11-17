@@ -43,6 +43,11 @@ export default [
         name: '司机管理',
         component: './basicManage/driverManage/Index',
       },
+      {
+        path: '/basic/car',
+        name: '车辆管理',
+        component: './basicManage/carManage/Index',
+      }
     ],
   },
   {
@@ -192,6 +197,23 @@ export default [
         path: '/statistics/business',
         name: '业务统计',
         component: './statistics/business/Index',
+      },
+    ],
+  },
+  {
+    path: '/accountingStrategy',
+    name: '计费策略',
+    icon: 'AuditOutlined',
+    routes: [
+      {
+        path: 'rule',
+        name: '计费规则管理',
+        component: './accountingStrategy/rule/Index',
+      },
+      {
+        path: 'freight',
+        name: '运费归属管理',
+        component: './accountingStrategy/freight/Index',
       },
     ],
   },
