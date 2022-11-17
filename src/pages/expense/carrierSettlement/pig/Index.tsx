@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-11-16 17:07:32
+ * @LastEditTime: 2022-11-17 10:36:30
  */
 import React, { useEffect, useState, useRef } from 'react';
 import { Space, Button, Select, Tooltip, message } from 'antd';
@@ -12,12 +12,14 @@ import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
 import styles from '../indexStyle.less';
 import moment from 'moment';
+import { exportData, getCurrentDate } from '@/utils/utils';
+
+import UploadFile from '../../../basicManage/driverManage/UploadFile';
 import { getDictDataList } from '@/services/Common';
 import { getCarrierList } from '@/services/Basic';
 import {
   carrierPigList,
   carrierPigCompositeSubmit,
-  carrierPigFallback,
   carrierPigFinanceSubmit,
   carrierPigSapSubmit,
   carrierPigSapSave,
@@ -34,6 +36,8 @@ export default function PigList(props: any) {
   const [carSubAttributeList, setCarSubAttributeList] = useState([]); //车辆副属性类型下拉
   const [loading, setLoading] = useState(false); //表格Loading
   const [tableData, setTableData] = useState([]); //表格数据
+  const [uploadModalVisible, setUploadModalVisible] = useState(false); //上传文件弹窗
+  const [exportLoading, setExportLoading] = useState(false); //导出loading
 
   const ref = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
@@ -120,9 +124,7 @@ export default function PigList(props: any) {
       }
     });
   };
-  // 查询列表
-  const queryCarrierPigList = () => {
-    setLoading(true);
+  const getQueryParams = () => {
     const { current, pageSize } = ref.current?.pageInfo;
     const { carrierName, settleTime, stateOperateTime, ...restParams } =
       formRef.current?.getFieldsValue();
@@ -136,6 +138,12 @@ export default function PigList(props: any) {
       stateOperateTimeEnd: stateOperateTime && stateOperateTime[1],
       stateOperateTimeStart: stateOperateTime && stateOperateTime[1],
     };
+    return queryParams;
+  };
+  // 查询列表
+  const queryCarrierPigList = () => {
+    setLoading(true);
+    const queryParams = getQueryParams();
     carrierPigList({ ...queryParams }).then((res: any) => {
       if (res.success) {
         setTableData(res.data || []);
@@ -145,7 +153,11 @@ export default function PigList(props: any) {
   };
   // 重置列表
   const handleReset = () => {
-    ref.current?.reset();
+    ref?.current?.reset();
+  };
+  // 刷新列表
+  const refreshData = () => {
+    ref?.current?.reload(); // 刷新表格数据
   };
   useEffect(() => {
     queryCarrierPigList();
@@ -156,7 +168,24 @@ export default function PigList(props: any) {
     queryCarAttributeData();
     queryCarSubAttributeData();
   }, []);
-
+  // 确认导入文件
+  const onConfirmUpload = () => {
+    setUploadModalVisible(false);
+    refreshData();
+  };
+  // 导出
+  const handleDownLoadData = () => {
+    const queryParams = getQueryParams();
+    queryParams.pageSize = 99999999;
+    queryParams.pageNum = 1;
+    setExportLoading(true);
+    exportData(
+      '/logistics/settle/carrier/pig/batchExport',
+      { ...queryParams },
+      setExportLoading,
+      `承运商结算单-${getCurrentDate('MMDD')}.xlsx`,
+    );
+  };
   // 综合部核对完成
   const handleCompositeSubmit = (record: any) => {
     let data: any[] = tableData;
@@ -205,11 +234,22 @@ export default function PigList(props: any) {
     if (record && record.id) {
       data = [record];
     }
-    carrierPigSapSave(data).then((res: any) => {
+    carrierPigSapSave({ settleModifyInfoList: data }).then((res: any) => {
       if (res.code === 200) {
         message.success('保存数据成功');
       } else {
         message.error(res.mag || '保存数据失败');
+      }
+    });
+  };
+  // 分摊包月费用
+  const handlecPigSapShare = () => {
+    let data: any[] = tableData;
+    carrierPigSapShare(data).then((res: any) => {
+      if (res.code === 200) {
+        message.success('分摊包月费用成功');
+      } else {
+        message.error(res.mag || '分摊包月费用失败');
       }
     });
   };
@@ -547,8 +587,17 @@ export default function PigList(props: any) {
       },
     },
   ];
+  const uploadProps = {
+    uploadModalVisible,
+    setUploadModalVisible,
+    onConfirmUpload,
+    accept: '.xls, .xlsx',
+    fromType: 'pigCarrier',
+  };
   return (
     <GridContent>
+      {uploadModalVisible ? <UploadFile {...uploadProps} /> : ''}
+
       <ProTable
         className={styles.proTable}
         columns={columns}
@@ -580,14 +629,29 @@ export default function PigList(props: any) {
           </div>,
           <div>
             <Button className={styles.tableActionBtn}>初始化当前结算单费用</Button>
-            <Button className={styles.tableActionBtn}>包月车费用分摊</Button>
+            <Button className={styles.tableActionBtn} onClick={handlecPigSapShare}>
+              包月车费用分摊
+            </Button>
             <Button className={styles.tableActionBtn}>结算规则表查看</Button>
           </div>,
           <div>
-            <Button className={styles.tableActionBtn} key="button" type="primary">
+            <Button
+              className={styles.tableActionBtn}
+              loading={exportLoading}
+              key="button"
+              type="primary"
+              onClick={handleDownLoadData}
+            >
               导出
             </Button>
-            <Button className={styles.tableActionBtn} key="button" type="primary">
+            <Button
+              className={styles.tableActionBtn}
+              key="button"
+              type="primary"
+              onClick={() => {
+                setUploadModalVisible(true);
+              }}
+            >
               导入
             </Button>
           </div>,

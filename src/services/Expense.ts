@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-16 13:13:03
- * @LastEditTime: 2022-11-16 13:31:05
+ * @LastEditTime: 2022-11-17 10:14:59
  */
 import { apiPost, apiGet } from '@/utils/axiosFn';
 /**
@@ -43,6 +43,10 @@ export const carrierPigSapSave = async (data: any) => {
 //包月费用分摊
 export const carrierPigSapShare = async (data: any) => {
   return await apiPost(`/logistics/settle/carrier/pig/share`, data);
+};
+// 批量导入
+export const batchPigImport = async (data: any) => {
+  return await apiPost(`/logistics/settle/carrier/pig/batchImport`, data);
 };
 
 /**
