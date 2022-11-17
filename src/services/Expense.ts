@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-16 13:13:03
- * @LastEditTime: 2022-11-17 10:14:59
+ * @LastEditTime: 2022-11-17 17:33:54
  */
 import { apiPost, apiGet } from '@/utils/axiosFn';
 /**
@@ -47,6 +47,15 @@ export const carrierPigSapShare = async (data: any) => {
 // 批量导入
 export const batchPigImport = async (data: any) => {
   return await apiPost(`/logistics/settle/carrier/pig/batchImport`, data);
+};
+// 查询单个结算单的审批历史
+export const getPigHistoryById = async (params: any) => {
+  const data: any = await apiGet(`/logistics/settle/customer/pig/getHistoryById`, params);
+  return {
+    success: true,
+    data: data.rows,
+    total: data.total,
+  };
 };
 
 /**
