@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-02-09 08:58:41
- * @LastEditTime: 2022-09-20 09:23:34
+ * @LastEditTime: 2022-11-18 09:34:24
  */
 import React, { useState, useEffect } from 'react';
 import moment from 'moment';
@@ -18,9 +18,12 @@ import {
   Input,
   message,
   Button,
+  Select,
 } from 'antd';
 
 import { getCarrierList } from '@/services/Basic';
+import { carrierType } from '@/utils/common';
+
 import styles from '@/pages/commonStyle.less';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import UploadFile from '@/components/Upload/UploadFile';
@@ -29,6 +32,7 @@ import { getModelFile } from '@/services/Logistics';
 import RelationModal from './RelationModal';
 const { RangePicker } = DatePicker;
 const { TextArea } = Input;
+const { Option } = Select;
 const currentDate = moment().format('YYYY-MM-DD');
 interface addFromProps {
   addFormVisible: boolean;
@@ -46,9 +50,20 @@ interface addFromProps {
 const switchStyle = {
   position: 'absolute',
   top: 8,
-  left: 180,
-  width: 600,
+  left: 170,
   color: 'red',
+  fontSize: 12,
+};
+// 获取承运商下拉
+const getCarrierType = () => {
+  let arr = [];
+  for (let key in carrierType) {
+    arr.push({
+      label: carrierType[key],
+      value: key,
+    });
+  }
+  return arr;
 };
 const AddForm: React.FC<addFromProps> = (props) => {
   const {
@@ -188,7 +203,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
     <div>
       {relationVisible ? <RelationModal {...relationProps} /> : ''}
       <Modal
-        width={800}
+        width={1000}
         title={editItem && editItem.id ? '编辑承运商' : '新增承运商'}
         footer={null}
         destroyOnClose={true}
@@ -197,7 +212,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
       >
         <Form
           labelCol={{
-            span: 8,
+            span: 6,
           }}
           wrapperCol={{
             span: 16,
@@ -251,6 +266,27 @@ const AddForm: React.FC<addFromProps> = (props) => {
           <Row>
             <Col span={12}>
               <Form.Item
+                label="承运商属性"
+                name="carrierType"
+                rules={[
+                  {
+                    required: true,
+                  },
+                ]}
+              >
+                <Select>
+                  {getCarrierType().map((it) => {
+                    return (
+                      <Option key={it.value} value={it.value}>
+                        {it.label}
+                      </Option>
+                    );
+                  })}
+                </Select>
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
                 label="注册时间"
                 name="registrationTime"
                 rules={[
@@ -262,6 +298,8 @@ const AddForm: React.FC<addFromProps> = (props) => {
                 <DatePicker style={{ width: '100%' }} />
               </Form.Item>
             </Col>
+          </Row>
+          <Row>
             <Col span={12}>
               <Form.Item
                 label="注册资金"
@@ -275,8 +313,6 @@ const AddForm: React.FC<addFromProps> = (props) => {
                 <Input maxLength={50} />
               </Form.Item>
             </Col>
-          </Row>
-          <Row>
             <Col span={12}>
               <Form.Item
                 label="公司地址"
@@ -290,6 +326,8 @@ const AddForm: React.FC<addFromProps> = (props) => {
                 <Input maxLength={50} />
               </Form.Item>
             </Col>
+          </Row>
+          <Row>
             <Col span={12}>
               <Form.Item
                 label="联系电话"
@@ -307,8 +345,6 @@ const AddForm: React.FC<addFromProps> = (props) => {
                 <Input />
               </Form.Item>
             </Col>
-          </Row>
-          <Row>
             <Col span={12}>
               <Form.Item
                 label="合作状态"
@@ -351,7 +387,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                   },
                 ]}
               >
-                <RangePicker />
+                <RangePicker style={{ width: '100%' }} />
               </Form.Item>
             </Col>
           </Row>
