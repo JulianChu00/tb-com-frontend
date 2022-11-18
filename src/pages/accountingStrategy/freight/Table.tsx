@@ -5,7 +5,8 @@ import React, { useRef, useState, useEffect } from 'react';
 import Bus from '@/utils/event'; // eventBus
 import { getChildList, addCompany, deleteCompany, updateCompany } from '@/services/Logistics';
 import { history } from 'umi'; // 路由跳转
-import { useCallbackState } from '@/utils/utils';
+import { ExclamationCircleOutlined } from '@ant-design/icons';
+// import { useCallbackState } from '@/utils/utils';
 
 type GithubIssueItem = {
   depName: string;
@@ -17,6 +18,7 @@ type GithubIssueItem = {
 };
 
 const { TextArea } = Input;
+const { confirm } = Modal;
 
 const columns: ProColumns<GithubIssueItem>[] = [
   {
@@ -117,7 +119,7 @@ export default () => {
   const [selectedRows, setSelectedRows] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [operateType, setOperateType] = useState('新增');
-  const [originValues, setOriginValues] = useCallbackState({});
+  const [originValues, setOriginValues] = useState({});
   const onSelectChange = (newSelectedRowKeys: React.Key[], selectedRows: []) => {
     setSelectedRowKeys(newSelectedRowKeys);
     setSelectedRows(selectedRows);
@@ -130,6 +132,9 @@ export default () => {
   const add = () => {
     setOperateType('新增');
     setOriginValues({ fatherDepName: companyName });
+    form.setFieldsValue({
+      fatherDepName: companyName,
+    });
     showModal();
   };
   const edit = () => {
@@ -138,10 +143,31 @@ export default () => {
       return;
     }
     setOperateType('修改');
-    setOriginValues(selectedRows[0], (data: any) => {
-      showModal();
+    setOriginValues(selectedRows[0]);
+    form.setFieldsValue({
+      ...selectedRows[0],
     });
-    console.log('select-row:', selectedRows[0]);
+    showModal();
+  };
+  const batchDelete = () => {
+    if (selectedRowKeys.length === 0) {
+      message.warning('请至少选择一条数据进行删除');
+      return;
+    } else {
+      confirm({
+        title: '确认删除吗?',
+        icon: <ExclamationCircleOutlined />,
+        // okType: 'danger',
+        onOk() {
+          deleteCompany({ depList: selectedRowKeys }).then((res: any) => {
+            if (res.code == 200) {
+              message.success('删除成功');
+              initPage();
+            }
+          });
+        },
+      });
+    }
   };
   const showModal = () => {
     setIsModalOpen(true);
@@ -153,6 +179,16 @@ export default () => {
     setIsModalOpen(false);
     // 清除校验
     form.resetFields();
+    form.setFieldsValue({
+      depId: '',
+      depName: '',
+      addr: '',
+      code: '',
+      status: '',
+      superiorId: '',
+      fatherDepName: '',
+      type: '',
+    });
   };
   const initPage = () => {
     actionRef.current.reload();
@@ -246,7 +282,7 @@ export default () => {
           <Button key="button" type="primary" onClick={edit}>
             修改
           </Button>,
-          <Button key="button" type="primary">
+          <Button key="button" type="primary" onClick={batchDelete}>
             删除
           </Button>,
         ]}
@@ -275,7 +311,7 @@ export default () => {
             }}
             labelAlign="right"
             labelWrap
-            initialValues={selectedRows[0]}
+            initialValues={originValues}
             validateMessages={validateMessages}
           >
             <Row>

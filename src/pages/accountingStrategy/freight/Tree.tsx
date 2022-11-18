@@ -51,16 +51,13 @@ const App: React.FC = () => {
   const [flatData, setFlatData] = useState<DataNode[]>([]);
   const [expandedKeys, setExpandedKeys] = useState<React.Key[]>([]);
   const [selectedKeys, setSelectedKeys] = useState<React.Key[]>([]);
-  const [autoExpandParent, setAutoExpandParent] = useState(true);
 
   const handleChange = (value: string[]) => {
     const selected: any = [];
     flatData.forEach((item) => {
-      value.forEach((v) => {
-        if (item.label.indexOf(v.label) > -1) {
-          selected.push(item);
-        }
-      });
+      if (item.label.indexOf(value.label) > -1) {
+        selected.push(item);
+      }
     });
     const allKeys = selected.map((item: { id: any }) => {
       return item.id;
@@ -78,7 +75,6 @@ const App: React.FC = () => {
 
   const onExpand = (newExpandedKeys: React.Key[]) => {
     setExpandedKeys(newExpandedKeys);
-    setAutoExpandParent(false);
   };
 
   const queryTree = () => {
@@ -96,7 +92,7 @@ const App: React.FC = () => {
     // 通过eventBus向兄弟组件Table传值
     Bus.emit('sendCompanyId', {
       companyId: selectedKeys[0],
-      companyName: info.node?.label
+      companyName: info.node?.label,
     });
   };
 
@@ -106,17 +102,18 @@ const App: React.FC = () => {
   // };
 
   useEffect(() => {
-    Bus.on('refreshTree',()=>{
+    Bus.on('refreshTree', () => {
       queryTree();
-    })
+    });
     queryTree();
   }, []);
 
   return (
     <div>
       <DebounceSelect
+        showSearch
         allowClear
-        mode="multiple"
+        // mode="multiple"
         placeholder=""
         fetchOptions={fetchCompanyList}
         style={{ width: '100%' }}
@@ -130,7 +127,8 @@ const App: React.FC = () => {
         onSelect={onSelect} // 点击节点
         onExpand={onExpand}
         expandedKeys={expandedKeys}
-        autoExpandParent={autoExpandParent}
+        autoExpandParent={true}
+        // autoExpandParent={autoExpandParent}
         treeData={treeData}
         fieldNames={{ title: 'label', key: 'id' }}
       />
