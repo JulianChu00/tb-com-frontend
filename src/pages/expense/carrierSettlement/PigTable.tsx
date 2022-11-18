@@ -3,33 +3,32 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-11-18 10:30:39
+ * @LastEditTime: 2022-11-18 17:06:41
  */
 import React, { useEffect, useState, useRef } from 'react';
-import { Row, Col, Button, Select, Tooltip, message, InputNumber, Input } from 'antd';
+import { Popconfirm, Row, Col, Select, Tooltip, message, InputNumber, Input } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
-import styles from '../indexStyle.less';
+import styles from './indexStyle.less';
 import styles1 from '@/pages/commonStyle.less';
-
 import moment from 'moment';
 import { exportData, getCurrentDate } from '@/utils/utils';
-
-import UploadFile from '../../../basicManage/driverManage/UploadFile';
-import NodeMsgModal from '../components/NodeMsgModal';
-import { LeftStatusAction, RightNormalAction } from '../components/TableAction';
-
 import { getDictDataList } from '@/services/Common';
 import { getCarrierList } from '@/services/Basic';
 import {
-  carrierFeedList,
-  carrierFeedCompositeSubmit,
-  carrierFeedFinanceSubmit,
-  carrierFeedSapSubmit,
-  carrierFeedSapSave,
-  carrierFeedSapShare,
+  carrierPigList,
+  carrierPigCompositeSubmit,
+  carrierPigFinanceSubmit,
+  carrierPigSapSubmit,
+  carrierPigSapSave,
+  carrierPigSapShare,
+  pigRollback,
 } from '@/services/Expense';
+import UploadFile from '../../basicManage/driverManage/UploadFile';
+import NodeMsgModal from './components/NodeMsgModal';
+import { LeftStatusAction, RightNormalAction } from './components/TableAction';
+
 const { Option } = Select;
 const align = 'center';
 
@@ -99,24 +98,27 @@ interface DataType {
   ureaFee: number;
   ventingFee: number;
 }
-export default function PigList(props: any) {
+
+export default function PigTable(props: any) {
+  const { currentUser } = props;
+  const currentUserRole = currentUser.roles || [];
   const [carrierList, setCarrierList] = useState({}); //承运商下拉
   const [stateDescList, setStateDescList] = useState({}); //节点下拉
   const [carTypeList, setCarTypeList] = useState({}); //车辆类型下拉
   const [orderTypeList, setOrderTypeList] = useState({}); //业务类型下拉
-  const [carAttributeList, setCarAttributeList] = useState([]); //车辆属性类型下拉
-  const [carSubAttributeList, setCarSubAttributeList] = useState([]); //车辆副属性类型下拉
+  const [carAttributeList, setCarAttributeList] = useState({}); //车辆属性类型下拉
+  const [carSubAttributeList, setCarSubAttributeList] = useState({}); //车辆副属性类型下拉
   const [loading, setLoading] = useState(false); //表格Loading
   const [tableData, setTableData] = useState<DataType[]>([]); //表格数据
   const [uploadModalVisible, setUploadModalVisible] = useState(false); //上传文件弹窗
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [editRowkey, setEditRowkey] = useState<React.Key>(''); //移入行标记
 
-  const ref = useRef<ActionType>();
-  const formRef = useRef<ProFormInstance>(); //表格表单
-
   const [nodeModalVisible, setNodeModalVisible] = useState(false); //节点信息弹窗
   const [selectRowKey, setSlectRowKey] = useState<string | number>(''); //当前点击数据Id
+
+  const ref = useRef<ActionType>();
+  const formRef = useRef<ProFormInstance>(); //表格表单
 
   // 获取承运商下拉
   const queryCarrierList = () => {
@@ -184,7 +186,13 @@ export default function PigList(props: any) {
   const queryCarAttributeData = () => {
     getDictDataList({ dictType: 'car_attribute' }).then((res: any) => {
       if (res.code === 200) {
-        setCarAttributeList(res.rows);
+        let newObj = {};
+        res.rows.map((item: any) => {
+          newObj[item.dictValue] = {
+            text: `${item.dictLabel}`,
+          };
+        });
+        setCarAttributeList(newObj);
       } else {
         setCarAttributeList([]);
       }
@@ -194,30 +202,36 @@ export default function PigList(props: any) {
   const queryCarSubAttributeData = () => {
     getDictDataList({ dictType: 'car_sub_attribute' }).then((res: any) => {
       if (res.code === 200) {
-        setCarSubAttributeList(res.rows);
+        let newObj = {};
+        res.rows.map((item: any) => {
+          newObj[item.dictValue] = {
+            text: `${item.dictLabel}`,
+          };
+        });
+        setCarSubAttributeList(newObj);
       } else {
         setCarSubAttributeList([]);
       }
     });
   };
+  // 组织查询、导出参数
   const getQueryParams = (params: any) => {
-    const { carrierName, settleTime, stateOperateTime, current, ...restParams } = params;
+    const { carrierName, settleTime, stateOperateTime, current, pageSize, ...restParams } = params;
     const queryParams = {
       ...restParams,
       pageNum: current,
+      pageSize,
       carrierIdList: carrierName && carrierName.length && carrierName.toString(),
-      settleTimeEnd: settleTime && settleTime[0],
-      settleTimeStart: settleTime && settleTime[1],
-      stateOperateTimeEnd: stateOperateTime && stateOperateTime[1],
-      stateOperateTimeStart: stateOperateTime && stateOperateTime[1],
+      settleTimeEnd: settleTime && moment(settleTime[0]).format('YYYY-MM-DD HH:mm:ss'),
+      settleTimeStart: settleTime && moment(settleTime[1]).format('YYYY-MM-DD HH:mm:ss'),
+      stateOperateTimeEnd:
+        stateOperateTime && moment(stateOperateTime[0]).format('YYYY-MM-DD HH:mm:ss'),
+      stateOperateTimeStart:
+        stateOperateTime && moment(stateOperateTime[1]).format('YYYY-MM-DD HH:mm:ss'),
     };
     return queryParams;
   };
 
-  // 重置列表
-  const handleReset = () => {
-    ref?.current?.reset();
-  };
   // 刷新列表
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数据
@@ -230,6 +244,7 @@ export default function PigList(props: any) {
     queryCarAttributeData();
     queryCarSubAttributeData();
   }, []);
+
   // 确认导入文件
   const onConfirmUpload = () => {
     setUploadModalVisible(false);
@@ -243,10 +258,10 @@ export default function PigList(props: any) {
     queryParams.pageNum = 1;
     setExportLoading(true);
     exportData(
-      '/logistics/settle/carrier/feed/batchExport',
+      '/logistics/settle/carrier/pig/batchExport',
       { ...queryParams },
       setExportLoading,
-      `承运商-饲料结算单-${getCurrentDate('MMDD')}.xlsx`,
+      `承运商-生猪结算单-${getCurrentDate('MMDD')}.xlsx`,
     );
   };
   // 综合部核对完成
@@ -255,7 +270,7 @@ export default function PigList(props: any) {
     if (record && record.id) {
       data = [record];
     }
-    carrierFeedCompositeSubmit(data).then((res: any) => {
+    carrierPigCompositeSubmit(data).then((res: any) => {
       if (res.code === 200) {
         message.success('综合部核对成功');
       } else {
@@ -269,7 +284,7 @@ export default function PigList(props: any) {
     if (record && record.id) {
       data = [record];
     }
-    carrierFeedFinanceSubmit(data).then((res: any) => {
+    carrierPigFinanceSubmit(data).then((res: any) => {
       if (res.code === 200) {
         message.success('财务核对成功');
       } else {
@@ -283,7 +298,7 @@ export default function PigList(props: any) {
     if (record && record.id) {
       data = [record];
     }
-    carrierFeedSapSubmit(data).then((res: any) => {
+    carrierPigSapSubmit(data).then((res: any) => {
       if (res.code === 200) {
         message.success('上传sap核对成功');
       } else {
@@ -297,9 +312,11 @@ export default function PigList(props: any) {
     if (record && record.id) {
       data = [record];
     }
-    carrierFeedSapSave({ settleModifyInfoList: data }).then((res: any) => {
+
+    carrierPigSapSave({ settleModifyInfoList: data }).then((res: any) => {
       if (res.code === 200) {
         message.success('保存数据成功');
+        refreshData();
       } else {
         message.error(res.mag || '保存数据失败');
       }
@@ -308,11 +325,21 @@ export default function PigList(props: any) {
   // 分摊包月费用
   const handlecSapShare = () => {
     let data: any[] = tableData;
-    carrierFeedSapShare(data).then((res: any) => {
+    carrierPigSapShare(data).then((res: any) => {
       if (res.code === 200) {
         message.success('分摊包月费用成功');
       } else {
         message.error(res.mag || '分摊包月费用失败');
+      }
+    });
+  };
+  // 再次修订
+  const handlePigRollback = (record: DataType) => {
+    pigRollback({ ...record }).then((res: any) => {
+      if (res.code === 200) {
+        message.success('再次修订成功');
+      } else {
+        message.error(res.mag || '再次修订失败');
       }
     });
   };
@@ -332,11 +359,56 @@ export default function PigList(props: any) {
     });
     setTableData(new_tableData);
   };
+  // 鼠标离开行
+  const handleMouseLeave = (record: DataType) => {
+    setEditRowkey('');
+    // 取出当前修改的数据
+    let currentRow: DataType | undefined = tableData.find((it) => it.id === record.id);
+    let new_currentRow = {
+      ...currentRow,
+      carWashingFee: Number(currentRow?.carWashingFee.toFixed(2)),
+      settlementMileage: Number(currentRow?.settlementMileage.toFixed(2)),
+      cateringFee: Number(currentRow?.cateringFee.toFixed(2)),
+      hotelExpense: Number(currentRow?.hotelExpense.toFixed(2)),
+      ureaFee: Number(currentRow?.ureaFee.toFixed(2)),
+      otherExpenses: Number(currentRow?.otherExpenses.toFixed(2)),
+      tollInAdvance: Number(currentRow?.tollInAdvance.toFixed(2)),
+      fuelInAdvance: Number(currentRow?.fuelInAdvance.toFixed(2)),
+      lossPenalty: Number(currentRow?.lossPenalty.toFixed(2)),
+      rentalFee: Number(currentRow?.rentalFee.toFixed(2)),
+    };
+
+    // 调用接口计算合计 塞到数据中
+    let new_tableData = tableData.map((item: DataType) => {
+      if (item.id === record.id) {
+        return {
+          ...item,
+          carWashingFee: Number(item.carWashingFee.toFixed(2)),
+          settlementMileage: Number(item.settlementMileage.toFixed(2)),
+          cateringFee: Number(item.cateringFee.toFixed(2)),
+          hotelExpense: Number(item.hotelExpense.toFixed(2)),
+          ureaFee: Number(item.ureaFee.toFixed(2)),
+          otherExpenses: Number(item.otherExpenses.toFixed(2)),
+          tollInAdvance: Number(item.tollInAdvance.toFixed(2)),
+          fuelInAdvance: Number(item.fuelInAdvance.toFixed(2)),
+          lossPenalty: Number(item.lossPenalty.toFixed(2)),
+          rentalFee: Number(item.rentalFee.toFixed(2)),
+        };
+      } else {
+        return {
+          ...item,
+        };
+      }
+    });
+    setTableData(new_tableData);
+  };
+
   // 查看当前节点信息
   const handlePreviewNode = (record: DataType) => {
     setSlectRowKey(record.id);
     setNodeModalVisible(true);
   };
+
   const columns = [
     {
       title: '承运商名称',
@@ -409,28 +481,11 @@ export default function PigList(props: any) {
       },
     },
     {
-      title: '货物数据',
+      title: '车牌号',
+      dataIndex: 'plateNumber',
+      key: 'plateNumber',
+      width: 100,
       align: align,
-      search: false,
-
-      children: [
-        {
-          title: '产品代号',
-          dataIndex: 'goodsName',
-          key: 'goodsName',
-          width: 200,
-          align: align,
-          search: false,
-        },
-        {
-          title: '吨位',
-          dataIndex: 'goodsQuantity',
-          key: 'goodsQuantity',
-          width: 200,
-          align: align,
-          search: false,
-        },
-      ],
     },
     {
       title: '运费归属',
@@ -441,23 +496,62 @@ export default function PigList(props: any) {
       search: false,
     },
     {
-      title: '运费单价',
-      dataIndex: 'freightUnitPrice',
-      key: 'freightUnitPrice',
-      width: 200,
-      align: align,
-      search: false,
-    },
-    {
-      title: '里程数据',
+      title: '货物数据',
       align: align,
       search: false,
 
       children: [
         {
-          title: '全程里程',
-          dataIndex: 'totalMileage',
-          key: 'totalMileage',
+          title: '货物名称/类型',
+          dataIndex: 'goodsName',
+          key: 'goodsName',
+          width: 200,
+          align: align,
+          search: false,
+        },
+        {
+          title: '货物重量(吨)/数量',
+          dataIndex: 'goodsName',
+          key: 'goodsName',
+          width: 200,
+          align: align,
+          search: false,
+        },
+      ],
+    },
+    {
+      title: '结算里程（KM）',
+      dataIndex: 'settlementMileage',
+      key: 'settlementMileage',
+      width: 200,
+      align: align,
+      search: false,
+      render: (text: string, record: any) => {
+        if (record.id === editRowkey) {
+          return (
+            <InputNumber
+              style={{ width: '100%' }}
+              value={text}
+              precision={2}
+              onChange={(value) => {
+                handleInputChange(value, 'settlementMileage', record.id);
+              }}
+            />
+          );
+        }
+        return <span>{text}</span>;
+      },
+    },
+    {
+      title: '结算数据',
+      align: align,
+      search: false,
+
+      children: [
+        {
+          title: '洗车费',
+          dataIndex: 'carWashingFee',
+          key: 'carWashingFee',
           width: 100,
           align: align,
           search: false,
@@ -469,7 +563,7 @@ export default function PigList(props: any) {
                   style={{ width: '100%' }}
                   precision={2}
                   onChange={(value) => {
-                    handleInputChange(value, 'totalMileage', record.id);
+                    handleInputChange(value, 'carWashingFee', record.id);
                   }}
                 />
               );
@@ -478,9 +572,9 @@ export default function PigList(props: any) {
           },
         },
         {
-          title: '导航里程',
-          dataIndex: 'navigationMileage',
-          key: 'navigationMileage',
+          title: '餐饮费',
+          dataIndex: 'cateringFee',
+          key: 'cateringFee',
           width: 100,
           align: align,
           search: false,
@@ -492,7 +586,7 @@ export default function PigList(props: any) {
                   style={{ width: '100%' }}
                   precision={2}
                   onChange={(value) => {
-                    handleInputChange(value, 'navigationMileage', record.id);
+                    handleInputChange(value, 'cateringFee', record.id);
                   }}
                 />
               );
@@ -501,9 +595,9 @@ export default function PigList(props: any) {
           },
         },
         {
-          title: '结算里程',
-          dataIndex: 'settlementMileage',
-          key: 'settlementMileage',
+          title: '住宿费',
+          dataIndex: 'hotelExpense',
+          key: 'hotelExpense',
           width: 100,
           align: align,
           search: false,
@@ -515,7 +609,7 @@ export default function PigList(props: any) {
                   style={{ width: '100%' }}
                   precision={2}
                   onChange={(value) => {
-                    handleInputChange(value, 'settlementMileage', record.id);
+                    handleInputChange(value, 'hotelExpense', record.id);
                   }}
                 />
               );
@@ -524,9 +618,9 @@ export default function PigList(props: any) {
           },
         },
         {
-          title: '油费',
-          dataIndex: 'fuelInAdvance',
-          key: 'fuelInAdvance',
+          title: '尿素费',
+          dataIndex: 'ureaFee',
+          key: 'ureaFee',
           width: 100,
           align: align,
           search: false,
@@ -538,7 +632,7 @@ export default function PigList(props: any) {
                   value={text}
                   precision={2}
                   onChange={(value) => {
-                    handleInputChange(value, 'fuelInAdvance', record.id);
+                    handleInputChange(value, 'ureaFee', record.id);
                   }}
                 />
               );
@@ -547,18 +641,41 @@ export default function PigList(props: any) {
           },
         },
         {
-          title: '过路费',
+          title: '其他费用',
+          dataIndex: 'otherExpenses',
+          key: 'otherExpenses',
+          width: 100,
+          align: align,
+          search: false,
+          render: (text: string, record: any) => {
+            if (record.id === editRowkey) {
+              return (
+                <InputNumber
+                  style={{ width: '100%' }}
+                  value={text}
+                  precision={2}
+                  onChange={(value) => {
+                    handleInputChange(value, 'otherExpenses', record.id);
+                  }}
+                />
+              );
+            }
+            return <span>{text}</span>;
+          },
+        },
+        {
+          title: '垫付过路费',
           dataIndex: 'tollInAdvance',
           key: 'tollInAdvance',
-          width: 100,
+          width: 150,
           align: align,
           search: false,
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
                 <InputNumber
-                  style={{ width: '100%' }}
                   value={text}
+                  style={{ width: '100%' }}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'tollInAdvance', record.id);
@@ -570,10 +687,33 @@ export default function PigList(props: any) {
           },
         },
         {
-          title: '损耗罚款',
+          title: '垫付油费',
+          dataIndex: 'fuelInAdvance',
+          key: 'fuelInAdvance',
+          width: 100,
+          align: align,
+          search: false,
+          render: (text: string, record: any) => {
+            if (record.id === editRowkey) {
+              return (
+                <InputNumber
+                  value={text}
+                  style={{ width: '100%' }}
+                  precision={2}
+                  onChange={(value) => {
+                    handleInputChange(value, 'fuelInAdvance', record.id);
+                  }}
+                />
+              );
+            }
+            return <span>{text}</span>;
+          },
+        },
+        {
+          title: '扣款',
           dataIndex: 'lossPenalty',
           key: 'lossPenalty',
-          width: 150,
+          width: 100,
           align: align,
           search: false,
           render: (text: string, record: any) => {
@@ -593,12 +733,35 @@ export default function PigList(props: any) {
           },
         },
         {
-          title: '吨位运费',
-          dataIndex: 'tonnageFreight',
-          key: 'tonnageFreight',
+          title: '公里数补贴',
+          dataIndex: 'subsidyFee',
+          key: 'subsidyFee',
+          width: 150,
+          align: align,
+          search: false,
+        },
+        {
+          title: '包车费',
+          dataIndex: 'rentalFee',
+          key: 'rentalFee',
           width: 100,
           align: align,
           search: false,
+          render: (text: string, record: any) => {
+            if (record.id === editRowkey) {
+              return (
+                <InputNumber
+                  style={{ width: '100%' }}
+                  value={text}
+                  precision={2}
+                  onChange={(value) => {
+                    handleInputChange(value, 'rentalFee', record.id);
+                  }}
+                />
+              );
+            }
+            return <span>{text}</span>;
+          },
         },
       ],
     },
@@ -628,6 +791,9 @@ export default function PigList(props: any) {
       width: 100,
       align: align,
       valueType: 'select',
+      fieldProps: {
+        mode: 'multiple',
+      },
       formItemProps: { label: '选择节点' },
       valueEnum: stateDescList,
       renderText: (text: string, record: DataType) => {
@@ -653,60 +819,81 @@ export default function PigList(props: any) {
       hideInTable: true, //不出现在表格列中
     },
     {
-      title: '车牌号',
-      dataIndex: 'plateNumber',
-      key: 'plateNumber',
-      width: 100,
-      align: align,
-      hideInTable: true, //不出现在表格列中
-    },
-    {
       title: '车辆类型',
       dataIndex: 'carTypeDesc',
       key: 'carTypeDesc',
       width: 100,
       align: align,
       valueType: 'select',
+      fieldProps: {
+        mode: 'multiple',
+      },
       valueEnum: carTypeList,
       hideInTable: true, //不出现在表格列中
     },
     {
       title: '车辆属性',
-      dataIndex: 'carChildPropertyDesc',
-      key: 'carChildPropertyDesc',
+      dataIndex: 'carTypeDesc',
+      key: 'carTypeDesc',
       width: 100,
       align: align,
-      hideInTable: true, //不出现在表格列中
-      renderFormItem: (item, options, form) => {
-        //自定义查询表单
-        return (
-          <Row>
-            <Col span={14}>
-              <Select placeholder="请选择" allowClear>
-                {carAttributeList.map((item: any) => {
-                  return (
-                    <Option value={item.dictValue} key={item.dictValue}>
-                      {item.dictLabel}
-                    </Option>
-                  );
-                })}
-              </Select>
-            </Col>
-            <Col span={10}>
-              <Select placeholder="请选择" allowClear>
-                {carSubAttributeList.map((item: any) => {
-                  return (
-                    <Option value={item.dictValue} key={item.dictValue}>
-                      {item.dictLabel}
-                    </Option>
-                  );
-                })}
-              </Select>
-            </Col>
-          </Row>
-        );
+      valueType: 'select',
+      fieldProps: {
+        mode: 'multiple',
       },
+      valueEnum: carAttributeList,
+      hideInTable: true, //不出现在表格列中
     },
+    {
+      title: '车辆性质',
+      dataIndex: 'carTypeDesc',
+      key: 'carTypeDesc',
+      width: 100,
+      align: align,
+      valueType: 'select',
+      fieldProps: {
+        mode: 'multiple',
+      },
+      valueEnum: carSubAttributeList,
+      hideInTable: true, //不出现在表格列中
+    },
+    // {
+    //   title: '车辆属性',
+    //   dataIndex: 'carChildPropertyDesc',
+    //   key: 'carChildPropertyDesc',
+    //   width: 100,
+    //   align: align,
+    //   hideInTable: true, //不出现在表格列中
+    //   renderFormItem: (item, options, form) => {
+    //     //自定义查询表单
+    //     return (
+    //       <Row>
+    //         <Col span={14}>
+    //           <Select placeholder="请选择" allowClear>
+    //             {carAttributeList.map((item: any) => {
+    //               return (
+    //                 <Option value={item.dictValue} key={item.dictValue}>
+    //                   {item.dictLabel}
+    //                 </Option>
+    //               );
+    //             })}
+    //           </Select>
+    //         </Col>
+    //         <Col span={10}>
+    //           <Select placeholder="请选择" allowClear>
+    //             {carSubAttributeList.map((item: any) => {
+    //               return (
+    //                 <Option value={item.dictValue} key={item.dictValue}>
+    //                   {item.dictLabel}
+    //                 </Option>
+    //               );
+    //             })}
+    //           </Select>
+    //         </Col>
+    //       </Row>
+    //     );
+    //   },
+    // },
     {
       title: '业务类型',
       dataIndex: 'bizTypeDesc',
@@ -714,6 +901,9 @@ export default function PigList(props: any) {
       width: 100,
       align: align,
       valueType: 'select',
+      fieldProps: {
+        mode: 'multiple',
+      },
       valueEnum: orderTypeList,
       hideInTable: true, //不出现在表格列中
     },
@@ -725,37 +915,65 @@ export default function PigList(props: any) {
       align: align,
       search: false,
       render: (text: string, record: any) => {
+        const { stateDesc } = record;
         return (
-          <span
-            style={{ color: '#1890ff' }}
-            onClick={() => {
-              handleCompositeSubmit(record);
-            }}
-          >
-            综合部核对
-          </span>
-          //    <span
-          // style={{ color: '#1890ff' }}
-
-          //    onClick={() => {
-          //      handleFinanceSubmit(record);
-          //    }}
-          //  >
-          //    财务核对
-          //  </span>
-          //   <span
-          // style={{ color: '#1890ff' }}
-
-          //   onClick={() => {
-          //     handleSapSubmit(record);
-          //   }}
-          // >
-          //   上传sap
-          // </span>
+          <div>
+            {/* 综合部物流专员 */}
+            {stateDesc == 1 && currentUserRole.includes('zhbwlzy') && (
+              <Popconfirm
+                title="确定核对吗?"
+                onConfirm={() => {
+                  handleCompositeSubmit(record);
+                }}
+                okText="确定"
+                cancelText="取消"
+              >
+                <span style={{ color: '#1890ff', cursor: 'pointer' }}>物流核对</span>
+              </Popconfirm>
+            )}
+            {/*  财务部会计*/}
+            {stateDesc == 3 && currentUserRole.includes('cwbkj') && (
+              <Popconfirm
+                title="确定核对吗?"
+                onConfirm={() => {
+                  handleFinanceSubmit(record);
+                }}
+                okText="确定"
+                cancelText="取消"
+              >
+                <span style={{ color: '#1890ff', cursor: 'pointer' }}>财务复核</span>
+              </Popconfirm>
+            )}
+            {stateDesc == 5 && currentUserRole.includes('cwbkj') && (
+              <Popconfirm
+                title="确定上传SAP吗?"
+                onConfirm={() => {
+                  handleSapSubmit(record);
+                }}
+                okText="确定"
+                cancelText="取消"
+              >
+                <span style={{ color: '#1890ff', cursor: 'pointer' }}>上传SAP</span>
+              </Popconfirm>
+            )}
+            {stateDesc == 7 && currentUserRole.includes('cwbkj') && (
+              <Popconfirm
+                title="确定再次修订吗?"
+                onConfirm={() => {
+                  handlePigRollback(record);
+                }}
+                okText="确定"
+                cancelText="取消"
+              >
+                <span style={{ color: '#ccc', cursor: 'pointer' }}>再次修订</span>
+              </Popconfirm>
+            )}
+          </div>
         );
       },
     },
   ];
+  console.log(stateDescList, 'stateDescList');
   const uploadProps = {
     uploadModalVisible,
     setUploadModalVisible,
@@ -781,7 +999,6 @@ export default function PigList(props: any) {
         formRef={formRef}
         options={false}
         bordered
-        dataSource={tableData}
         tableAlertRender={false}
         scroll={{ x: 1200 }}
         postData={(item) => {
@@ -818,26 +1035,13 @@ export default function PigList(props: any) {
             },
             // 鼠标移出行
             onMouseLeave: (event) => {
-              setEditRowkey('');
-              let new_tableData = tableData.map((item: DataType) => {
-                if (item.id === record.id) {
-                  return {
-                    ...item,
-                    carWashingFee: Number(item.carWashingFee.toFixed(2)),
-                  };
-                } else {
-                  return {
-                    ...item,
-                  };
-                }
-              });
-              setTableData(new_tableData);
+              handleMouseLeave(record);
             },
           };
         }}
         request={(params) => {
           const queryParams = getQueryParams(params);
-          return carrierFeedList(queryParams);
+          return carrierPigList(queryParams);
         }}
       />
     </GridContent>
