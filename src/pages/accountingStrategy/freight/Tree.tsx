@@ -6,6 +6,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import style from './style.less';
 import { getTree, fuzzyQueryCompany } from '@/services/Logistics';
 import { flatTree } from '@/utils/utils';
+import Bus from '@/utils/event'; // eventBus
 
 function DebounceSelect({ fetchOptions, debounceTimeout = 800, ...props }) {
   const [fetching, setFetching] = useState(false);
@@ -64,27 +65,21 @@ const App: React.FC = () => {
     const allKeys = selected.map((item: { id: any }) => {
       return item.id;
     });
-    
+
     setExpandedKeys(allKeys);
     setSelectedKeys(allKeys);
   };
 
   async function fetchCompanyList(value: string): Promise<UserValue[]> {
-    return fuzzyQueryCompany({ depName: value }).then(
-      (res: any) => {
-        return res.data;
-      }
-    );
+    return fuzzyQueryCompany({ depName: value }).then((res: any) => {
+      return res.data;
+    });
   }
 
   const onExpand = (newExpandedKeys: React.Key[]) => {
     setExpandedKeys(newExpandedKeys);
     setAutoExpandParent(false);
   };
-
-  useEffect(() => {
-    queryTree();
-  }, []);
 
   const queryTree = () => {
     getTree('').then((res: any) => {
@@ -96,14 +91,26 @@ const App: React.FC = () => {
   };
 
   const onSelect: TreeProps['onSelect'] = (selectedKeys, info) => {
-    console.log('selected', selectedKeys, info);
-    setSelectedKeys(selectedKeys)
+    // console.log('selected', selectedKeys, info);
+    setSelectedKeys(selectedKeys);
+    // 通过eventBus向兄弟组件Table传值
+    Bus.emit('sendCompanyId', {
+      companyId: selectedKeys[0],
+      companyName: info.node?.label
+    });
   };
 
   // const onCheck: TreeProps['onCheck'] = (checkedKeys, info) => {
   //   console.log('onCheck', checkedKeys, info);
   //   setSelectedKeys(checkedKeys)
   // };
+
+  useEffect(() => {
+    Bus.on('refreshTree',()=>{
+      queryTree();
+    })
+    queryTree();
+  }, []);
 
   return (
     <div>
@@ -112,7 +119,7 @@ const App: React.FC = () => {
         mode="multiple"
         placeholder=""
         fetchOptions={fetchCompanyList}
-        style={{width: '100%'}}
+        style={{ width: '100%' }}
         onChange={handleChange}
       />
       <Tree

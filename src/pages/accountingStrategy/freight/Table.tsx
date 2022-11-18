@@ -1,24 +1,19 @@
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { ProTable } from '@ant-design/pro-components';
-import { Button, Modal, Form, Input, Select, Row, Col } from 'antd';
-import Operation from 'antd/lib/transfer/operation';
-import React, { useRef, useState } from 'react';
-import request from 'umi-request';
+import { Button, Modal, Form, Input, Select, Row, Col, message } from 'antd';
+import React, { useRef, useState, useEffect } from 'react';
+import Bus from '@/utils/event'; // eventBus
+import { getChildList, addCompany, deleteCompany, updateCompany } from '@/services/Logistics';
+import { history } from 'umi'; // 路由跳转
+import { useCallbackState } from '@/utils/utils';
 
 type GithubIssueItem = {
-  url: string;
-  id: number;
-  number: number;
-  title: string;
-  labels: {
-    name: string;
-    color: string;
-  }[];
+  depName: string;
+  depId: string;
+  type: string;
   state: string;
-  comments: number;
-  created_at: string;
-  updated_at: string;
-  closed_at?: string;
+  addr: string;
+  createTime: string;
 };
 
 const { TextArea } = Input;
@@ -31,7 +26,7 @@ const columns: ProColumns<GithubIssueItem>[] = [
   },
   {
     title: '公司编码',
-    dataIndex: 'depId',
+    dataIndex: 'code',
     ellipsis: true,
     search: false,
   },
@@ -40,29 +35,37 @@ const columns: ProColumns<GithubIssueItem>[] = [
     dataIndex: 'type',
     valueType: 'select',
     valueEnum: {
-      open: {
+      '0': {
         text: '天邦体系之内',
       },
-      closed: {
+      '1': {
         text: '天邦体系之外',
       },
+    },
+    renderText: (text: any, record) => {
+      const mp = {
+        '0': '体系内',
+        '1': '体系外',
+      };
+      return <span>{mp[text]}</span>;
     },
   },
   {
     title: '地址',
-    dataIndex: 'address',
+    dataIndex: 'addr',
     search: false,
+    ellipsis: true,
   },
   {
     title: '状态',
     dataIndex: 'status',
     valueType: 'select',
     valueEnum: {
-      open: {
+      '-1': {
         text: '关闭',
         status: 'Error',
       },
-      closed: {
+      '0': {
         text: '正常',
         status: 'Success',
       },
@@ -70,34 +73,54 @@ const columns: ProColumns<GithubIssueItem>[] = [
   },
   {
     title: '创建时间',
-    dataIndex: 'created_at',
-    valueType: 'dateRange',
+    dataIndex: 'createTime',
+    valueType: 'dateTimeRange',
+    colSize: 2,
     search: {
       transform: (value) => {
         return {
-          startTime: value[0],
-          endTime: value[1],
+          createTimeBegin: value[0],
+          createTimeEnd: value[1],
         };
       },
+    },
+    render: (text: any, record) => {
+      return <span>{record.createTime}</span>;
     },
   },
   {
     title: '操作',
     valueType: 'option',
     key: 'option',
-    render: (text, record, _, action) => [<Button type="link">查看结算</Button>],
+    render: (text, record, _, action) => [
+      <Button type="link" onClick={() => viewRecord(record)}>
+        查看结算
+      </Button>,
+    ],
   },
 ];
 
+const viewRecord = (record: any) => {
+  history.push({
+    // TODO:修改
+    pathname: '',
+    query: { depId: record.depId },
+  });
+};
+
 export default () => {
   const actionRef = useRef<ActionType>();
+  const [companyId, setCompanyId] = useState(''); // tree传过来的
+  const [companyName, setCompanyName] = useState(''); // tree传过来的
   const [form] = Form.useForm();
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
+  const [selectedRows, setSelectedRows] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [operateType, setOperateType] = useState('新增');
-  const onSelectChange = (newSelectedRowKeys: React.Key[]) => {
-    console.log('selectedRowKeys changed: ', newSelectedRowKeys);
+  const [originValues, setOriginValues] = useCallbackState({});
+  const onSelectChange = (newSelectedRowKeys: React.Key[], selectedRows: []) => {
     setSelectedRowKeys(newSelectedRowKeys);
+    setSelectedRows(selectedRows);
   };
   const rowSelection = {
     selectedRowKeys,
@@ -106,11 +129,19 @@ export default () => {
   // 弹窗操作
   const add = () => {
     setOperateType('新增');
+    setOriginValues({ fatherDepName: companyName });
     showModal();
   };
   const edit = () => {
+    if (selectedRowKeys.length != 1) {
+      message.warning('请选择一条数据进行修改');
+      return;
+    }
     setOperateType('修改');
-    showModal();
+    setOriginValues(selectedRows[0], (data: any) => {
+      showModal();
+    });
+    console.log('select-row:', selectedRows[0]);
   };
   const showModal = () => {
     setIsModalOpen(true);
@@ -120,14 +151,54 @@ export default () => {
   };
   const handleCancel = () => {
     setIsModalOpen(false);
+    // 清除校验
+    form.resetFields();
+  };
+  const initPage = () => {
+    actionRef.current.reload();
+    setSelectedRows([]);
+    setSelectedRowKeys([]);
+    Bus.emit('refreshTree');
   };
   // 表单操作
   const onSubmit = (values: any) => {
-    console.log('Success:', values);
+    if (operateType === '新增') {
+      const params = {
+        superiorId: companyId,
+        ...values,
+      };
+      addCompany(params).then((res: any) => {
+        if (res.code == 200) {
+          handleCancel();
+          initPage();
+        }
+      });
+    } else {
+      const params = {
+        depId: originValues.depId,
+        ...values,
+      };
+      updateCompany(params).then((res: any) => {
+        if (res.code == 200) {
+          handleCancel();
+          initPage();
+        }
+      });
+    }
   };
   const onSubmitFailed = (errorInfo: any) => {
     console.log('Failed:', errorInfo);
   };
+  const validateMessages = {
+    required: '${label}必填',
+  };
+  useEffect(() => {
+    Bus.on('sendCompanyId', (data) => {
+      setCompanyId(data.companyId);
+      setCompanyName(data.companyName);
+    });
+  }, []);
+
   return (
     <>
       <ProTable<GithubIssueItem>
@@ -135,24 +206,25 @@ export default () => {
         actionRef={actionRef}
         cardBordered
         rowSelection={rowSelection}
-        request={async (params = {}, sort, filter) => {
-          return request<{
-            data: GithubIssueItem[];
-          }>('https://proapi.azurewebsites.net/github/issues', {
-            params,
-          });
+        request={async (params) => {
+          const { current } = params;
+          delete params.current;
+          const new_params = {
+            ...params,
+            depId: companyId,
+            pageNum: current,
+          };
+          const result: any = await getChildList(new_params);
+          return {
+            data: result.rows,
+            success: true,
+            total: result.total,
+          };
         }}
         editable={{
           type: 'multiple',
         }}
-        columnsState={{
-          persistenceKey: 'pro-table-singe-demos',
-          persistenceType: 'localStorage',
-          onChange(value) {
-            console.log('value: ', value);
-          },
-        }}
-        rowKey="id"
+        rowKey="depId"
         search={{
           labelWidth: 'auto',
         }}
@@ -161,23 +233,10 @@ export default () => {
             listsHeight: 400,
           },
         }}
-        form={{
-          // 由于配置了 transform，提交的参与与定义的不同这里需要转化一下
-          syncToUrl: (values, type) => {
-            if (type === 'get') {
-              return {
-                ...values,
-                created_at: [values.startTime, values.endTime],
-              };
-            }
-            return values;
-          },
-        }}
         pagination={{
           pageSize: 10,
           showSizeChanger: true,
           showQuickJumper: true,
-          onChange: (page) => console.log(page),
         }}
         dateFormatter="string"
         toolBarRender={() => [
@@ -192,123 +251,137 @@ export default () => {
           </Button>,
         ]}
       />
-      <Modal
-        title={`${operateType}运费归属`}
-        visible={isModalOpen}
-        onOk={handleOk}
-        onCancel={handleCancel}
-        width={800}
-      >
-        <Form
-          name="basic"
-          form={form}
-          onFinish={onSubmit}
-          onFinishFailed={onSubmitFailed}
-          autoComplete="off"
-          labelCol={{
-            span: 8,
-          }}
-          wrapperCol={{
-            span: 16,
-          }}
-          labelAlign="right"
-          labelWrap
+      {isModalOpen && (
+        <Modal
+          title={`${operateType}运费归属`}
+          visible={isModalOpen}
+          // onOk={handleOk}
+          onCancel={handleCancel}
+          width={800}
+          footer={null}
+          destroyOnClose={true}
         >
-          <Row>
-            <Col span={24}>
-              <Form.Item
-                label="所属节点"
-                name="node"
-                rules={[{ required: true, message: '所属节点必填' }]}
-                style={{marginLeft: '-190px'}}
-              >
-                <Input disabled={true} />
-              </Form.Item>
-            </Col>
-          </Row>
-          <Row>
-            <Col span={24}>
-              <Form.Item
-                label="公司名称"
-                name="name"
-                rules={[{ required: true, message: '公司名称必填' }]}
-                style={{marginLeft: '-190px'}}
-              >
-                <Input />
-              </Form.Item>
-            </Col>
-          </Row>
-          <Row>
-            <Col span={12}>
-              <Form.Item
-                label="状态"
-                name="status"
-                rules={[{ required: true, message: '状态必填' }]}
-              >
-                <Select
-                  options={[
-                    {
-                      value: '正常',
-                      label: '正常',
-                    },
-                    {
-                      value: '关闭',
-                      label: '关闭',
-                    },
-                  ]}
-                />
-              </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item label="类型" name="type" rules={[{ required: true, message: '类型必填' }]}>
-                <Select
-                  options={[
-                    {
-                      value: '体系内',
-                      label: '体系内',
-                    },
-                    {
-                      value: '体系外',
-                      label: '体系外',
-                    },
-                  ]}
-                />
-              </Form.Item>
-            </Col>
-          </Row>
-          <Row>
-            <Col span={24}>
-              <Form.Item
-                label="公司编码"
-                name="code"
-                rules={[{ required: true, message: '公司编码必填' }]}
-                style={{marginLeft: '-190px'}}
-              >
-                <Input maxLength={50} showCount={true} />
-              </Form.Item>
-            </Col>
-          </Row>
-          <Row>
-            <Col span={24}>
-              <Form.Item label="地址" name="address" style={{marginLeft: '-190px'}}>
-                <Input maxLength={500} showCount={true} />
-              </Form.Item>
-            </Col>
-          </Row>
-          <Row>
-            <Col span={24}>
-              <Form.Item label="备注信息" name="remark" style={{marginLeft: '-190px'}}> 
-                <TextArea />
-              </Form.Item>
-            </Col>
-            {/* <Form.Item wrapperCol={{ offset: 8, span: 16 }}>
-            <Button type="primary" htmlType="submit">
-              Submit
-            </Button>
-          </Form.Item> */}
-          </Row>
-        </Form>
-      </Modal>
+          <Form
+            name="basic"
+            form={form}
+            onFinish={onSubmit}
+            onFinishFailed={onSubmitFailed}
+            autoComplete="off"
+            labelCol={{
+              span: 8,
+            }}
+            wrapperCol={{
+              span: 16,
+            }}
+            labelAlign="right"
+            labelWrap
+            initialValues={selectedRows[0]}
+            validateMessages={validateMessages}
+          >
+            <Row>
+              <Col span={24}>
+                <Form.Item
+                  label="所属节点"
+                  name="fatherDepName"
+                  rules={[{ required: true }]}
+                  style={{ marginLeft: '-190px' }}
+                >
+                  <Input disabled={true} />
+                </Form.Item>
+              </Col>
+            </Row>
+            <Row>
+              <Col span={24}>
+                <Form.Item
+                  label="公司名称"
+                  name="depName"
+                  rules={[{ required: true }]}
+                  style={{ marginLeft: '-190px' }}
+                >
+                  <Input />
+                </Form.Item>
+              </Col>
+            </Row>
+            <Row>
+              <Col span={12}>
+                <Form.Item label="状态" name="status" rules={[{ required: true }]}>
+                  <Select
+                    options={[
+                      {
+                        value: '0',
+                        label: '正常',
+                      },
+                      {
+                        value: '-1',
+                        label: '关闭',
+                      },
+                    ]}
+                  />
+                </Form.Item>
+              </Col>
+              <Col span={12}>
+                <Form.Item label="类型" name="type" rules={[{ required: true }]}>
+                  <Select
+                    options={[
+                      {
+                        value: '0',
+                        label: '体系内',
+                      },
+                      {
+                        value: '1',
+                        label: '体系外',
+                      },
+                    ]}
+                  />
+                </Form.Item>
+              </Col>
+            </Row>
+            <Row>
+              <Col span={24}>
+                <Form.Item
+                  label="公司编码"
+                  name="code"
+                  rules={[{ required: true }]}
+                  style={{ marginLeft: '-190px' }}
+                >
+                  <Input maxLength={50} showCount={true} />
+                </Form.Item>
+              </Col>
+            </Row>
+            <Row>
+              <Col span={24}>
+                <Form.Item label="地址" name="addr" style={{ marginLeft: '-190px' }}>
+                  <Input maxLength={500} showCount={true} />
+                </Form.Item>
+              </Col>
+            </Row>
+            <Row>
+              <Col span={24}>
+                <Form.Item label="备注信息" name="remark" style={{ marginLeft: '-190px' }}>
+                  <TextArea />
+                </Form.Item>
+              </Col>
+            </Row>
+            <Row>
+              <Col span={24}>
+                <Form.Item wrapperCol={{ offset: 10, span: 16 }}>
+                  <Button type="primary" htmlType="submit" key="submit">
+                    保存
+                  </Button>
+                  <Button
+                    style={{ marginLeft: '40px' }}
+                    htmlType="button"
+                    key="cancel"
+                    onClick={handleCancel}
+                  >
+                    关闭
+                  </Button>
+                </Form.Item>
+              </Col>
+            </Row>
+          </Form>
+        </Modal>
+      )}
     </>
   );
 };
