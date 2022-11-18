@@ -3,15 +3,21 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 08:10:14
- * @LastEditTime: 2022-11-15 11:24:08
+ * @LastEditTime: 2022-11-18 16:15:56
  */
 
 import React from 'react';
 import { Tabs } from 'antd';
+import { useModel } from 'umi';
+
 import { CreditCardOutlined, FileProtectOutlined } from '@ant-design/icons';
-import PigIndex from './pig/Index';
-import FeedIndex from './feed/Index';
+import PigTable from './PigTable';
+import FeedTable from './FeedTable';
+
 export default function Index() {
+  const { initialState } = useModel('@@initialState');
+  const currentUser = initialState?.currentUser;
+
   return (
     <Tabs defaultActiveKey="1">
       <Tabs.TabPane
@@ -23,7 +29,7 @@ export default function Index() {
         }
         key="1"
       >
-        <PigIndex />
+        <PigTable currentUser={currentUser} />
       </Tabs.TabPane>
       <Tabs.TabPane
         tab={
@@ -34,7 +40,7 @@ export default function Index() {
         }
         key="2"
       >
-        <FeedIndex />
+        <FeedTable currentUser={currentUser} />
       </Tabs.TabPane>
     </Tabs>
   );
