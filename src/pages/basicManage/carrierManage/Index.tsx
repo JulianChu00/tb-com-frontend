@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2022-09-20 09:47:56
+ * @LastEditTime: 2022-11-18 11:13:45
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -25,7 +25,7 @@ import {
 import styles from './carrierStyle.less';
 import AddForm from './add/AddForm';
 import { getMomentDate, exportFile } from '@/utils/utils';
-import { IMAGE_PATH } from '@/utils/common';
+import { IMAGE_PATH, carrierType } from '@/utils/common';
 import { getRole } from '@/utils/session';
 import { LoadingG } from '@/components/Loading';
 import UploadFileModal from '@/components/Upload/UploadFileModal';
@@ -344,11 +344,20 @@ export default function Index() {
         }}
         rowKey="id"
         request={async (params = {}) => {
-          const { current, pageSize, date, carrierName, contractStatus, regionalIds, address } =
-            params;
+          const {
+            current,
+            pageSize,
+            date,
+            carrierName,
+            contractStatus,
+            regionalIds,
+            address,
+            carrierType,
+          } = params;
           let newParams = {
             pageNum: current,
             pageSize: pageSize,
+            carrierType,
             carrierName,
             regionalIds,
             address,
@@ -400,6 +409,9 @@ export default function Index() {
                     <span>法人代表【{legalPerson || '-'}】</span>
                     <span>注册时间【{registrationTime || '-'}】</span>
                     <span>注册资金【{registrationMoney || '-'}】</span>
+                    <span style={{ fontSize: 16, color: row.carrierType == '0' ? '' : '' }}>
+                      {carrierType[row.carrierType]}
+                    </span>
                   </Space>
                   <div className={styles.rightContent}>
                     {row.contractStatus ? (
@@ -574,6 +586,11 @@ export default function Index() {
           date: {
             title: '创建时间',
             valueType: 'dateRange',
+          },
+          carrierType: {
+            title: '承运商属性',
+            valueType: 'select',
+            valueEnum: carrierType,
           },
         }}
       />

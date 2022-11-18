@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-11-17 17:42:39
+ * @LastEditTime: 2022-11-18 10:24:58
  */
 import React, { useEffect, useState, useRef } from 'react';
 import { Row, Col, Button, Select, Tooltip, message, InputNumber, Input } from 'antd';
@@ -14,7 +14,6 @@ import styles from '../indexStyle.less';
 import styles1 from '@/pages/commonStyle.less';
 import moment from 'moment';
 import { exportData, getCurrentDate } from '@/utils/utils';
-
 import { getDictDataList } from '@/services/Common';
 import { getCarrierList } from '@/services/Basic';
 import {
@@ -27,6 +26,8 @@ import {
 } from '@/services/Expense';
 import UploadFile from '../../../basicManage/driverManage/UploadFile';
 import NodeMsgModal from '../components/NodeMsgModal';
+import { LeftStatusAction, RightNormalAction } from '../components/TableAction';
+
 const { Option } = Select;
 const align = 'center';
 
@@ -107,12 +108,7 @@ export default function PigList(props: any) {
   const [tableData, setTableData] = useState<DataType[]>([]); //表格数据
   const [uploadModalVisible, setUploadModalVisible] = useState(false); //上传文件弹窗
   const [exportLoading, setExportLoading] = useState(false); //导出loading
-  const [editRowkey, setEditRowkey] = useState<null | Number>(null); //移入行标记
-  const [totalData, setTotalData] = useState(0); //表格总数
-  // 分页 当前页
-  const [pageNum, setPageNum] = useState(1);
-  // 每页个数
-  const [pageSize, setPageSize] = useState(1);
+  const [editRowkey, setEditRowkey] = useState<React.Key>(''); //移入行标记
 
   const [nodeModalVisible, setNodeModalVisible] = useState(false); //节点信息弹窗
   const [selectRowKey, setSlectRowKey] = useState<string | number>(''); //当前点击数据Id
@@ -202,12 +198,12 @@ export default function PigList(props: any) {
       }
     });
   };
-  const getQueryParams = () => {
-    const { carrierName, settleTime, stateOperateTime, ...restParams } =
-      formRef.current?.getFieldsValue();
+  // 组织查询、导出参数
+  const getQueryParams = (params: any) => {
+    const { carrierName, settleTime, stateOperateTime, current, pageSize, ...restParams } = params;
     const queryParams = {
       ...restParams,
-      pageNum,
+      pageNum: current,
       pageSize,
       carrierIdList: carrierName && carrierName.length && carrierName.toString(),
       settleTimeEnd: settleTime && moment(settleTime[0]).format('YYYY-MM-DD HH:mm:ss'),
@@ -219,28 +215,11 @@ export default function PigList(props: any) {
     };
     return queryParams;
   };
-  // 查询列表
-  const queryCarrierPigList = () => {
-    setLoading(true);
-    const queryParams = getQueryParams();
-    carrierPigList({ ...queryParams }).then((res: any) => {
-      if (res.success) {
-        setTableData(res.data || []);
-        setTotalData(res.total);
-        setLoading(false);
-      }
-    });
-  };
-  // 重置列表
-  const handleReset = () => {
-    ref?.current?.reset();
-  };
   // 刷新列表
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数据
   };
   useEffect(() => {
-    queryCarrierPigList();
     queryCarrierList();
     queryStateData();
     queryCarTypeData();
@@ -248,10 +227,7 @@ export default function PigList(props: any) {
     queryCarAttributeData();
     queryCarSubAttributeData();
   }, []);
-  // 分页参数改变就渲染
-  useEffect(() => {
-    queryCarrierPigList();
-  }, [pageNum, pageSize]);
+
   // 确认导入文件
   const onConfirmUpload = () => {
     setUploadModalVisible(false);
@@ -259,7 +235,8 @@ export default function PigList(props: any) {
   };
   // 导出
   const handleDownLoadData = () => {
-    const queryParams = getQueryParams();
+    const params = formRef.current?.getFieldsValue();
+    const queryParams = getQueryParams(params);
     queryParams.pageSize = 99999999;
     queryParams.pageNum = 1;
     setExportLoading(true);
@@ -318,6 +295,8 @@ export default function PigList(props: any) {
     if (record && record.id) {
       data = [record];
     }
+    refreshData();
+    return;
     carrierPigSapSave({ settleModifyInfoList: data }).then((res: any) => {
       if (res.code === 200) {
         message.success('保存数据成功');
@@ -327,7 +306,7 @@ export default function PigList(props: any) {
     });
   };
   // 分摊包月费用
-  const handlecPigSapShare = () => {
+  const handlecSapShare = () => {
     let data: any[] = tableData;
     carrierPigSapShare(data).then((res: any) => {
       if (res.code === 200) {
@@ -882,85 +861,29 @@ export default function PigList(props: any) {
         loading={loading}
         actionRef={ref}
         formRef={formRef}
-        pagination={{
-          total: totalData,
-          showSizeChanger: true,
-          pageSize: pageSize,
-          current: pageNum,
-          onChange: (page: number, pageSize: number) => {
-            setPageNum(page);
-            setPageSize(pageSize);
-          },
-        }}
         options={false}
         bordered
-        dataSource={tableData}
         tableAlertRender={false}
         scroll={{ x: 1200 }}
+        postData={(item) => {
+          setLoading(false);
+          return item;
+        }}
+        headerTitle={
+          <LeftStatusAction
+            onCompositeSubmit={handleCompositeSubmit}
+            onFinanceSubmit={handleFinanceSubmit}
+            onSapSave={handleSapSave}
+            onSapSubmit={handleSapSubmit}
+          />
+        }
         toolBarRender={() => [
-          <div>
-            <Button
-              className={styles.tableActionBtn}
-              key="compositeSubmit"
-              onClick={handleCompositeSubmit}
-            >
-              综合部核对完成
-            </Button>
-            <Button
-              className={styles.tableActionBtn}
-              key="financeSubmit"
-              onClick={handleFinanceSubmit}
-            >
-              财务核对完成
-            </Button>
-            <Button className={styles.tableActionBtn} key="sapSubmit" onClick={handleSapSubmit}>
-              上传SAP
-            </Button>
-            <Button
-              className={styles.tableActionBtn}
-              key="sapSave"
-              type="primary"
-              onClick={handleSapSave}
-            >
-              保存数据
-            </Button>
-            <span className={styles.remark}>
-              *注意：核对完成后信息即流转到下一个环节，不可回退，请注意！
-            </span>
-          </div>,
-          <div>
-            <Button
-              className={styles.tableActionBtn}
-              key="pigSapShare"
-              onClick={handlecPigSapShare}
-            >
-              包月车费用分摊
-            </Button>
-            <Button className={styles.tableActionBtn} key="preview">
-              结算规则表查看
-            </Button>
-          </div>,
-          <div>
-            <Button
-              className={styles.tableActionBtn}
-              loading={exportLoading}
-              key="export"
-              type="primary"
-              onClick={handleDownLoadData}
-            >
-              导出
-            </Button>
-            <Button
-              className={styles.tableActionBtn}
-              key="import"
-              type="primary"
-              onClick={() => {
-                setUploadModalVisible(true);
-              }}
-            >
-              导入
-            </Button>
-          </div>,
+          <RightNormalAction
+            oncSapShare={handlecSapShare}
+            onDownLoadData={handleDownLoadData}
+            setUploadModalVisible={setUploadModalVisible}
+            exportLoading={exportLoading}
+          />,
         ]}
         rowKey="id"
         search={{
@@ -968,8 +891,6 @@ export default function PigList(props: any) {
           span: 6,
           labelWidth: 110,
         }}
-        onSubmit={queryCarrierPigList}
-        onReset={handleReset}
         onRow={(record) => {
           return {
             // 鼠标移入行
@@ -978,7 +899,7 @@ export default function PigList(props: any) {
             },
             // 鼠标移出行
             onMouseLeave: (event) => {
-              setEditRowkey(null);
+              setEditRowkey('');
               let new_tableData = tableData.map((item: DataType) => {
                 if (item.id === record.id) {
                   return {
@@ -994,6 +915,10 @@ export default function PigList(props: any) {
               setTableData(new_tableData);
             },
           };
+        }}
+        request={(params) => {
+          const queryParams = getQueryParams(params);
+          return carrierPigList(queryParams);
         }}
       />
     </GridContent>
