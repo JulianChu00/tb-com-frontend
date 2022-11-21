@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-17 16:49:00
- * @LastEditTime: 2022-11-17 17:06:24
+ * @LastEditTime: 2022-11-21 17:05:44
  */
 
 import React, { useState } from 'react';
@@ -17,12 +17,13 @@ import { carrierPigList } from '@/services/Expense';
 const align = 'center';
 
 interface PigHistoryProp {
+  histroyData: any;
   historyModalVisible: boolean;
   setHistoryModalVisible: (val: boolean) => void;
 }
 const PigHistoryModal: React.FC<PigHistoryProp> = (props) => {
   const [loading, setLoading] = useState(false); //表格Loading
-  const { historyModalVisible, setHistoryModalVisible } = props;
+  const { histroyData, historyModalVisible, setHistoryModalVisible } = props;
 
   const handleCancel = () => {
     setHistoryModalVisible(false);
@@ -242,7 +243,11 @@ const PigHistoryModal: React.FC<PigHistoryProp> = (props) => {
       search: false,
 
       render: (text: string, record: any) => {
-        return <span>{record ? moment(record.settleTime).format('YYYY-MM-DD HH:mm:ss') : ''}</span>;
+        return (
+          <span>
+            {record.settleTime ? moment(record.settleTime).format('YYYY-MM-DD HH:mm:ss') : ''}
+          </span>
+        );
       },
     },
     {
@@ -257,7 +262,7 @@ const PigHistoryModal: React.FC<PigHistoryProp> = (props) => {
 
   return (
     <Modal
-      width={700}
+      width={1200}
       title="历史数据"
       visible={historyModalVisible}
       onCancel={handleCancel}
@@ -267,19 +272,14 @@ const PigHistoryModal: React.FC<PigHistoryProp> = (props) => {
         className={styles.proTable}
         columns={columns}
         loading={loading}
+        search={false}
         options={false}
         bordered
         tableAlertRender={false}
         scroll={{ x: 1200 }}
         rowKey="id"
-        request={(params) => {
-          const { current, pageSize } = params;
-          const queryParams = {
-            pageNum: current,
-            pageSize,
-          };
-          return carrierPigList(queryParams);
-        }}
+        dataSource={histroyData}
+        pagination={false}
       />
     </Modal>
   );

@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-16 13:13:03
- * @LastEditTime: 2022-11-18 16:39:26
+ * @LastEditTime: 2022-11-21 10:11:11
  */
 import { apiPost, apiGet } from '@/utils/axiosFn';
 /**
@@ -104,4 +104,8 @@ export const carrierFeedSapShare = async (data: any) => {
 // 再次修订
 export const feedRollback = async (data: any) => {
   return await apiPost(`/logistics/settle/carrier/feed/rollback`, data);
+};
+// 批量导入
+export const batchFeedImport = async (data: any) => {
+  return await apiPost(`/logistics/settle/carrier/feed/batchImport`, data);
 };

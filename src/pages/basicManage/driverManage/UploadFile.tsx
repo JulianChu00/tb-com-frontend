@@ -3,14 +3,14 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 08:59:39
- * @LastEditTime: 2022-11-17 10:16:52
+ * @LastEditTime: 2022-11-21 10:11:54
  */
 import React, { useState } from 'react';
 import { Modal, Button, Upload, Divider, message } from 'antd';
 import { UploadOutlined } from '@ant-design/icons';
 import type { UploadFile, UploadProps } from 'antd/es/upload/interface';
 import { batchImport } from '@/services/Basic';
-import { batchPigImport } from '@/services/Expense';
+import { batchPigImport, batchFeedImport } from '@/services/Expense';
 import { randomString } from '@/utils/utils';
 interface uploadModalProps {
   uploadModalVisible: boolean;
@@ -61,14 +61,14 @@ const UploadFileModal: React.FC<uploadModalProps> = (props) => {
         setFileList([]);
       });
   };
-  // 导入承运商结算表单
-  const handleUploadCarrierFile = (form: any) => {
+  // 导入承运商(生猪)结算表单
+  const handleUploadPigCarrierFile = (form: any) => {
     batchPigImport(form)
       .then((res: any) => {
         if (res.code === 200) {
           setIsUploading(false);
           setFileList([]);
-          message.success('操作成功，承运商结算单批量导入成功');
+          message.success('操作成功，承运商-生猪结算单批量导入成功');
           onConfirmUpload();
         } else if (res.code === 500) {
           Modal.error({
@@ -94,7 +94,39 @@ const UploadFileModal: React.FC<uploadModalProps> = (props) => {
         setFileList([]);
       });
   };
-
+  // 导入承运商(饲料)结算表单
+  const handleUploadFeedCarrierFile = (form: any) => {
+    batchFeedImport(form)
+      .then((res: any) => {
+        if (res.code === 200) {
+          setIsUploading(false);
+          setFileList([]);
+          message.success('操作成功，承运商-饲料结算单批量导入成功');
+          onConfirmUpload();
+        } else if (res.code === 500) {
+          Modal.error({
+            content: res.msg.split('\n').map((val: any, idx: number) => {
+              return (
+                <>
+                  <p key={randomString(8)}>{val}</p>
+                  <br key={randomString(8)} style={{ display: idx > 0 ? 'block' : 'none' }} />
+                </>
+              );
+            }),
+            centered: true,
+            okText: '确认',
+          });
+          setIsUploading(false);
+          setFileList([]);
+          setUploadModalVisible(false);
+        }
+      })
+      .catch((err) => {
+        console.log(err);
+        setIsUploading(false);
+        setFileList([]);
+      });
+  };
   const upload = () => {
     const form = new FormData();
     fileList.forEach((file) => {
@@ -102,7 +134,11 @@ const UploadFileModal: React.FC<uploadModalProps> = (props) => {
     });
     setIsUploading(true);
     if (fromType === 'pigCarrier') {
-      handleUploadCarrierFile(form);
+      handleUploadPigCarrierFile(form);
+      return;
+    }
+    if (fromType === 'feedCarrier') {
+      handleUploadFeedCarrierFile(form);
       return;
     }
     handleUploadFile(form);

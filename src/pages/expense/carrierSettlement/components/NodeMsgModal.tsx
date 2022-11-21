@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-17 16:12:58
- * @LastEditTime: 2022-11-17 17:41:13
+ * @LastEditTime: 2022-11-21 17:04:32
  */
 import React, { useState, useEffect } from 'react';
 import { Modal, Table } from 'antd';
@@ -30,9 +30,9 @@ const NodeMsgModal: React.FC<modalProps> = (props) => {
     },
     {
       title: '节点项',
-      dataIndex: 'age',
+      dataIndex: 'stateDesc',
       search: false,
-      key: 'age',
+      key: 'stateDesc',
     },
     {
       title: '原始数据',
@@ -54,18 +54,19 @@ const NodeMsgModal: React.FC<modalProps> = (props) => {
     },
     {
       title: '操作人',
-      dataIndex: 'aa',
+      dataIndex: 'updateBy',
       search: false,
-      key: 'aa',
+      key: 'updateBy',
     },
     {
       title: '操作时间',
-      dataIndex: 'bb',
+      dataIndex: 'updateTime',
       search: false,
-      key: 'bb',
+      key: 'updateTime',
     },
   ];
   const [historyModalVisible, setHistoryModalVisible] = useState(false);
+  const [histroyData, setHistroyData] = useState([]); //历史数据
   const [loading, setLoading] = useState(false);
   const { nodeModalVisible, setNodeModalVisible, selectRowKey } = props;
   const handleCancel = () => {
@@ -74,11 +75,13 @@ const NodeMsgModal: React.FC<modalProps> = (props) => {
   // 查看原始数据
   const handlePreviewHistory = (record: any) => {
     setHistoryModalVisible(true);
+    setHistroyData([record]);
   };
   return (
     <>
       {historyModalVisible ? (
         <HistoryModal
+          histroyData={histroyData}
           historyModalVisible={historyModalVisible}
           setHistoryModalVisible={setHistoryModalVisible}
         />
@@ -101,9 +104,9 @@ const NodeMsgModal: React.FC<modalProps> = (props) => {
             setLoading(false);
             return item;
           }}
+          search={false}
           bordered
           tableAlertRender={false}
-          scroll={{ x: 1200 }}
           rowKey="id"
           request={async (params) => {
             setLoading(true);

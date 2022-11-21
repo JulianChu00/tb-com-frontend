@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2022-11-18 11:13:45
+ * @LastEditTime: 2022-11-21 14:11:37
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -46,7 +46,7 @@ export default function Index() {
   const currentDeptList = initialState?.currentUser?.depts;
   const isAdmin = JSON.parse(getRole()); //是否是管理员
   const [deptList, setDeptList] = useState([]); //大区列表
-  const [selectRowKey, setSelectRowKey] = useState([]); //选中数据
+  const [selectRowKey, setSelectRowKey] = useState<React.Key[]>([]); //选中数据
   const [selectRowItem, setSelectRowItem] = useState([]); //选中数据
   const [exportLoading, setExportLoading] = useState(false); //下载loading
   const [addFormVisible, setAddFormVisible] = useState(false); //新增/编辑弹窗
@@ -378,6 +378,13 @@ export default function Index() {
         onRow={(record: any) => {
           return {
             onClick: (event) => {
+              if (selectRowKey.includes(record.id)) {
+                let newKeyArr = selectRowKey.filter((it: any) => it !== record.id);
+                let newRowArr = selectRowItem.filter((it: any) => it.id !== record.id);
+                setSelectRowKey(newKeyArr);
+                setSelectRowItem(newRowArr);
+                return;
+              }
               setSelectRowKey([...selectRowKey, record.id]);
               setSelectRowItem([...selectRowItem, record]);
             }, // 点击行
@@ -409,7 +416,12 @@ export default function Index() {
                     <span>法人代表【{legalPerson || '-'}】</span>
                     <span>注册时间【{registrationTime || '-'}】</span>
                     <span>注册资金【{registrationMoney || '-'}】</span>
-                    <span style={{ fontSize: 16, color: row.carrierType == '0' ? '' : '' }}>
+                    <span
+                      style={{
+                        fontSize: 16,
+                        color: row.carrierType == '0' ? '#1890ff' : '#ffc53d',
+                      }}
+                    >
                       {carrierType[row.carrierType]}
                     </span>
                   </Space>
