@@ -3,10 +3,10 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-11-18 17:02:51
+ * @LastEditTime: 2022-11-21 17:07:03
  */
 import React, { useEffect, useState, useRef } from 'react';
-import { Popconfirm, Row, Col, Button, Select, Tooltip, message, InputNumber, Input } from 'antd';
+import { Popconfirm, Pagination, Select, Tooltip, message, InputNumber, Input } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
@@ -14,11 +14,12 @@ import styles from './indexStyle.less';
 import styles1 from '@/pages/commonStyle.less';
 
 import moment from 'moment';
-import { exportData, getCurrentDate } from '@/utils/utils';
+import { useCallbackState, exportData, getCurrentDate } from '@/utils/utils';
 
 import UploadFile from '../../basicManage/driverManage/UploadFile';
 import NodeMsgModal from './components/NodeMsgModal';
-
+import { LeftStatusAction, RightNormalAction } from './components/TableAction';
+import PaginationIndex from './components/PaginationIndex';
 import { getDictDataList } from '@/services/Common';
 import { getCarrierList } from '@/services/Basic';
 import {
@@ -106,8 +107,8 @@ export default function FeedTable(props: any) {
   const [stateDescList, setStateDescList] = useState({}); //节点下拉
   const [carTypeList, setCarTypeList] = useState({}); //车辆类型下拉
   const [orderTypeList, setOrderTypeList] = useState({}); //业务类型下拉
-  const [carAttributeList, setCarAttributeList] = useState([]); //车辆属性类型下拉
-  const [carSubAttributeList, setCarSubAttributeList] = useState([]); //车辆副属性类型下拉
+  const [carAttributeList, setCarAttributeList] = useState({}); //车辆属性类型下拉
+  const [carSubAttributeList, setCarSubAttributeList] = useState({}); //车辆副属性类型下拉
   const [loading, setLoading] = useState(false); //表格Loading
   const [tableData, setTableData] = useState<DataType[]>([]); //表格数据
   const [uploadModalVisible, setUploadModalVisible] = useState(false); //上传文件弹窗
@@ -119,9 +120,10 @@ export default function FeedTable(props: any) {
   const formRef = useRef<ProFormInstance>(); //表格表单
 
   // 分页 当前页
-  const [pageNum, setPageNum] = useState(1);
-  // 每页个数
-  const [pageSize, setPageSize] = useState(1);
+  const [pageParams, setPageParams] = useCallbackState({
+    pageNum: 1,
+    pageSize: 1,
+  });
 
   const [nodeModalVisible, setNodeModalVisible] = useState(false); //节点信息弹窗
   const [selectRowKey, setSlectRowKey] = useState<string | number>(''); //当前点击数据Id
@@ -192,7 +194,13 @@ export default function FeedTable(props: any) {
   const queryCarAttributeData = () => {
     getDictDataList({ dictType: 'car_attribute' }).then((res: any) => {
       if (res.code === 200) {
-        setCarAttributeList(res.rows);
+        let newObj = {};
+        res.rows.map((item: any) => {
+          newObj[item.dictValue] = {
+            text: `${item.dictLabel}`,
+          };
+        });
+        setCarAttributeList(newObj);
       } else {
         setCarAttributeList([]);
       }
@@ -202,20 +210,47 @@ export default function FeedTable(props: any) {
   const queryCarSubAttributeData = () => {
     getDictDataList({ dictType: 'car_sub_attribute' }).then((res: any) => {
       if (res.code === 200) {
-        setCarSubAttributeList(res.rows);
+        let newObj = {};
+        res.rows.map((item: any) => {
+          newObj[item.dictValue] = {
+            text: `${item.dictLabel}`,
+          };
+        });
+        setCarSubAttributeList(newObj);
       } else {
         setCarSubAttributeList([]);
       }
     });
   };
-  const getQueryParams = () => {
-    const { carrierName, settleTime, stateOperateTime, ...restParams } =
-      formRef.current?.getFieldsValue();
+  const getQueryParams = (pageProps?: any) => {
+    const {
+      carrierName,
+      settleTime,
+      stateOperateTime,
+      bizTypeCodeList,
+      carChildPropertyCodeList,
+      carParentPropertyCodeList,
+      carTypeCodeList,
+      ...restParams
+    } = formRef.current?.getFieldsValue();
+    const { pageNum, pageSize } = pageParams;
+    const newPageNum = pageProps?.pageNum;
+    const newPageSize = pageProps?.pageSize;
     const queryParams = {
       ...restParams,
-      pageNum,
-      pageSize,
+      pageNum: newPageNum || pageNum,
+      pageSize: newPageSize || pageSize,
       carrierIdList: carrierName && carrierName.length && carrierName.toString(),
+      bizTypeCodeList: bizTypeCodeList && bizTypeCodeList.length && bizTypeCodeList.toString(),
+      carChildPropertyCodeList:
+        carChildPropertyCodeList &&
+        carChildPropertyCodeList.length &&
+        carChildPropertyCodeList.toString(),
+      carParentPropertyCodeList:
+        carParentPropertyCodeList &&
+        carParentPropertyCodeList.length &&
+        carParentPropertyCodeList.toString(),
+      carTypeCodeList: carTypeCodeList && carTypeCodeList.length && carTypeCodeList.toString(),
       settleTimeEnd: settleTime && settleTime[0],
       settleTimeStart: settleTime && settleTime[1],
       stateOperateTimeEnd: stateOperateTime && stateOperateTime[1],
@@ -224,9 +259,9 @@ export default function FeedTable(props: any) {
     return queryParams;
   };
   // 查询列表
-  const queryCarrierFeedList = () => {
+  const queryCarrierFeedList = (pageProps?: any) => {
     setLoading(true);
-    const queryParams = getQueryParams();
+    const queryParams = getQueryParams(pageProps);
     carrierFeedList({ ...queryParams }).then((res: any) => {
       if (res.success) {
         setTableData(res.data || []);
@@ -239,6 +274,10 @@ export default function FeedTable(props: any) {
   // 重置列表
   const handleReset = () => {
     ref?.current?.reset();
+    handlePageParams({
+      pageNum: 1,
+      pageSize: 1,
+    });
   };
   // 刷新列表
   const refreshData = () => {
@@ -253,6 +292,12 @@ export default function FeedTable(props: any) {
     queryCarAttributeData();
     queryCarSubAttributeData();
   }, []);
+  // 分页查询
+  const handlePageParams = (obj: any) => {
+    setPageParams(obj, (data: any) => {
+      queryCarrierFeedList(data);
+    });
+  };
   // 确认导入文件
   const onConfirmUpload = () => {
     setUploadModalVisible(false);
@@ -328,7 +373,7 @@ export default function FeedTable(props: any) {
     });
   };
   // 分摊包月费用
-  const handlecPigSapShare = () => {
+  const handlecSapShare = () => {
     let data: any[] = tableData;
     carrierFeedSapShare(data).then((res: any) => {
       if (res.code === 200) {
@@ -411,6 +456,13 @@ export default function FeedTable(props: any) {
       key: 'debitCreditInvoiceCode',
       align: align,
       width: 200,
+    },
+    {
+      title: '车牌号',
+      dataIndex: 'plateNumber',
+      key: 'plateNumber',
+      width: 100,
+      align: align,
     },
     {
       title: '运输单号',
@@ -602,7 +654,7 @@ export default function FeedTable(props: any) {
           },
         },
         {
-          title: '损耗罚款',
+          title: '罚款',
           dataIndex: 'lossPenalty',
           key: 'lossPenalty',
           width: 150,
@@ -686,55 +738,47 @@ export default function FeedTable(props: any) {
     },
     {
       title: '车辆类型',
-      dataIndex: 'carTypeDesc',
-      key: 'carTypeDesc',
+      dataIndex: 'carTypeCodeList',
+      key: 'carTypeCodeList',
       width: 100,
       align: align,
       valueType: 'select',
       valueEnum: carTypeList,
+      fieldProps: {
+        mode: 'multiple',
+      },
       hideInTable: true, //不出现在表格列中
     },
     {
       title: '车辆属性',
-      dataIndex: 'carChildPropertyDesc',
-      key: 'carChildPropertyDesc',
+      dataIndex: 'carParentPropertyCodeList',
+      key: 'carParentPropertyCodeList',
       width: 100,
       align: align,
-      hideInTable: true, //不出现在表格列中
-      renderFormItem: (item, options, form) => {
-        //自定义查询表单
-        return (
-          <Row>
-            <Col span={14}>
-              <Select placeholder="请选择" allowClear>
-                {carAttributeList.map((item: any) => {
-                  return (
-                    <Option value={item.dictValue} key={item.dictValue}>
-                      {item.dictLabel}
-                    </Option>
-                  );
-                })}
-              </Select>
-            </Col>
-            <Col span={10}>
-              <Select placeholder="请选择" allowClear>
-                {carSubAttributeList.map((item: any) => {
-                  return (
-                    <Option value={item.dictValue} key={item.dictValue}>
-                      {item.dictLabel}
-                    </Option>
-                  );
-                })}
-              </Select>
-            </Col>
-          </Row>
-        );
+      valueType: 'select',
+      fieldProps: {
+        mode: 'multiple',
       },
+      valueEnum: carAttributeList,
+      hideInTable: true, //不出现在表格列中
+    },
+    {
+      title: '车辆性质',
+      dataIndex: 'carChildPropertyCodeList',
+      key: 'carChildPropertyCodeList',
+      width: 100,
+      align: align,
+      valueType: 'select',
+      fieldProps: {
+        mode: 'multiple',
+      },
+      valueEnum: carSubAttributeList,
+      hideInTable: true, //不出现在表格列中
     },
     {
       title: '业务类型',
-      dataIndex: 'bizTypeDesc',
-      key: 'bizTypeDesc',
+      dataIndex: 'bizTypeCodeList',
+      key: 'bizTypeCodeList',
       width: 100,
       align: align,
       valueType: 'select',
@@ -810,7 +854,7 @@ export default function FeedTable(props: any) {
     setUploadModalVisible,
     onConfirmUpload,
     accept: '.xls, .xlsx',
-    fromType: 'pigCarrier',
+    fromType: 'feedCarrier',
   };
   const nodeMsgModalProps = {
     nodeModalVisible,
@@ -828,66 +872,41 @@ export default function FeedTable(props: any) {
         loading={loading}
         actionRef={ref}
         formRef={formRef}
-        pagination={{
-          total: totalData,
-          showSizeChanger: true,
-          pageSize: pageSize,
-          current: pageNum,
-          onChange: (page: number, pageSize: number) => {
-            setPageNum(page);
-            setPageSize(pageSize);
-          },
-        }}
+        pagination={false}
+        // pagination={{
+        //   total: totalData,
+        //   showSizeChanger: true,
+        //   pageSize: pageParams.pageSize,
+        //   current: pageParams.pageNum,
+        //   onChange: (page: number, pageSize: number) => {
+        //     let obj = {
+        //       pageNum: page,
+        //       pageSize: pageSize,
+        //     };
+        //     handlePageParams(obj);
+        //   },
+        //   onShowSizeChange: () => {},
+        // }}
         options={false}
         bordered
         dataSource={tableData}
         tableAlertRender={false}
         scroll={{ x: 1200 }}
+        headerTitle={
+          <LeftStatusAction
+            onCompositeSubmit={handleCompositeSubmit}
+            onFinanceSubmit={handleFinanceSubmit}
+            onSapSave={handleSapSave}
+            onSapSubmit={handleSapSubmit}
+          />
+        }
         toolBarRender={() => [
-          <div>
-            <Button className={styles.tableActionBtn} onClick={handleCompositeSubmit}>
-              综合部核对完成
-            </Button>
-            <Button className={styles.tableActionBtn} onClick={handleFinanceSubmit}>
-              财务核对完成
-            </Button>
-            <Button className={styles.tableActionBtn} onClick={handleSapSubmit}>
-              上传SAP
-            </Button>
-            <Button className={styles.tableActionBtn} type="primary" onClick={handleSapSave}>
-              保存数据
-            </Button>
-            <span className={styles.remark}>
-              *注意：核对完成后信息即流转到下一个环节，不可回退，请注意！
-            </span>
-          </div>,
-          <div>
-            <Button className={styles.tableActionBtn} onClick={handlecPigSapShare}>
-              包月车费用分摊
-            </Button>
-            <Button className={styles.tableActionBtn}>结算规则表查看</Button>
-          </div>,
-          <div>
-            <Button
-              className={styles.tableActionBtn}
-              loading={exportLoading}
-              key="button"
-              type="primary"
-              onClick={handleDownLoadData}
-            >
-              导出
-            </Button>
-            <Button
-              className={styles.tableActionBtn}
-              key="button"
-              type="primary"
-              onClick={() => {
-                setUploadModalVisible(true);
-              }}
-            >
-              导入
-            </Button>
-          </div>,
+          <RightNormalAction
+            oncSapShare={handlecSapShare}
+            onDownLoadData={handleDownLoadData}
+            setUploadModalVisible={setUploadModalVisible}
+            exportLoading={exportLoading}
+          />,
         ]}
         rowKey="id"
         search={{
@@ -910,7 +929,7 @@ export default function FeedTable(props: any) {
                 if (item.id === record.id) {
                   return {
                     ...item,
-                    carWashingFee: Number(item.carWashingFee.toFixed(2)),
+                    carWashingFee: Number(item.carWashingFee.toFixed(2)) || 0,
                   };
                 } else {
                   return {
@@ -921,6 +940,18 @@ export default function FeedTable(props: any) {
               setTableData(new_tableData);
             },
           };
+        }}
+      />
+      <PaginationIndex
+        total={totalData}
+        pageSize={pageParams.pageSize}
+        current={pageParams.pageNum}
+        onChangePage={(page: number, pageSize: number) => {
+          let obj = {
+            pageNum: page,
+            pageSize: pageSize,
+          };
+          handlePageParams(obj);
         }}
       />
     </GridContent>
