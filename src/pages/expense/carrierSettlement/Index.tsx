@@ -3,10 +3,10 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 08:10:14
- * @LastEditTime: 2022-11-22 16:52:04
+ * @LastEditTime: 2022-11-22 18:59:11
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Tabs, Modal } from 'antd';
 import { useModel, Prompt, history } from 'umi';
 
@@ -17,12 +17,22 @@ import FeedTable from './FeedTable';
 export default function Index() {
   const { initialState } = useModel('@@initialState');
   const currentUser = initialState?.currentUser;
-  const [isSaved, setIsSaved] = useState(false);
+  const pigRef = useRef(null);
+  const feedRef = useRef(null);
+  const [saved, setSaved] = useState(false);
+  const [currentKey, setCurrentKey] = useState('1');
 
+  const [location, setLocation] = useState({ pathname: '' });
+  useEffect(() => {
+    if (location.pathname) {
+      history.push(location.pathname);
+    }
+  }, [location]);
   return (
     <>
+      {/* 离开承运商结算页面提示是否保存 */}
       {/* <Prompt
-        // when={!isSaved}
+        when={!saved}
         message={(location) => {
           Modal.confirm({
             title: '提示',
@@ -30,16 +40,26 @@ export default function Index() {
             okText: '确认',
             cancelText: '取消',
             onOk: () => {
-              // setIsSaved(true);
-              console.log(location.pathname, 'pathname');
-              history.push(location.pathname);
+              if (currentKey == '1') {
+                pigRef?.current?.handleSapSave();
+              } else {
+                feedRef?.current?.handleSapSave();
+              }
+
+              setSaved(true);
+              setLocation(location);
             },
             onCancel: () => {},
           });
           return false;
         }}
       /> */}
-      <Tabs defaultActiveKey="1">
+      <Tabs
+        activeKey={currentKey}
+        onChange={(key) => {
+          setCurrentKey(key);
+        }}
+      >
         <Tabs.TabPane
           tab={
             <span>
@@ -49,7 +69,7 @@ export default function Index() {
           }
           key="1"
         >
-          <PigTable currentUser={currentUser} />
+          <PigTable currentUser={currentUser} ref={pigRef} />
         </Tabs.TabPane>
         <Tabs.TabPane
           tab={

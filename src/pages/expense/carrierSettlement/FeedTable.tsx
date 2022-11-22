@@ -3,9 +3,10 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-11-22 16:29:00
+ * @LastEditTime: 2022-11-22 18:22:56
  */
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
+
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Input } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
@@ -110,7 +111,11 @@ function formatDictData(data: any) {
   }
   return obj;
 }
-export default function FeedTable(props: any) {
+function FeedTable(props: any, ref: any) {
+  useImperativeHandle(ref, () => ({
+    handleSapSave,
+  }));
+
   const { currentUser } = props;
   const currentUserRole = currentUser.roles || [];
   const [carrierList, setCarrierList] = useState({}); //承运商下拉
@@ -130,7 +135,7 @@ export default function FeedTable(props: any) {
   const [editRowkey, setEditRowkey] = useState<null | Number>(null); //移入行标记
   const [totalData, setTotalData] = useState(0); //表格总数
 
-  const ref = useRef<ActionType>();
+  const tableRef = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
 
   // 分页 当前页
@@ -222,7 +227,7 @@ export default function FeedTable(props: any) {
   };
   // 重置列表
   const handleReset = () => {
-    ref?.current?.reset();
+    tableRef?.current?.reset();
     handlePageParams({
       pageNum: 1,
       pageSize: 1,
@@ -230,7 +235,7 @@ export default function FeedTable(props: any) {
   };
   // 刷新列表
   const refreshData = () => {
-    ref?.current?.reload(); // 刷新表格数据
+    tableRef?.current?.reload(); // 刷新表格数据
   };
   useEffect(() => {
     queryCarrierFeedList();
@@ -891,7 +896,7 @@ export default function FeedTable(props: any) {
         className={styles.proTable}
         columns={columns}
         loading={loading}
-        actionRef={ref}
+        actionRef={tableRef}
         formRef={formRef}
         pagination={false}
         // pagination={{
@@ -978,3 +983,4 @@ export default function FeedTable(props: any) {
     </GridContent>
   );
 }
+export default forwardRef(FeedTable);
