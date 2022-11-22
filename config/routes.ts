@@ -47,7 +47,13 @@ export default [
         path: '/basic/car',
         name: '车辆管理',
         component: './basicManage/carManage/Index',
-      }
+      },
+      {
+        path: '/basic/car/add',
+        name: '新增车辆管理',
+        component: './basicManage/carManage/add/Index',
+        hideInMenu: true,
+      },
     ],
   },
   {

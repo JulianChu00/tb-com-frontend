@@ -95,7 +95,6 @@ export const getDictData = async (data: any) => {
 // 所属公司查询
 export const getCompany = async (data?: any) => {
   const res = await apiGet(`/logistics/driver/getCompany`, data);
-  console.log(res);
   return (res.data || []).map((val: any) => {
     return {
       ...val,

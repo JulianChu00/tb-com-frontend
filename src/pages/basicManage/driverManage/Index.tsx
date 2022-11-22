@@ -392,7 +392,7 @@ export default function Index() {
               },
               fieldProps: {
                 onChange(val, option: any) {
-                  setCompanyName(option.label);
+                  setCompanyName(option?.label);
                 },
               },
               initialValue: '0',

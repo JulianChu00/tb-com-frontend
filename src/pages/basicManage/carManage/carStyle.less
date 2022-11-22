@@ -1,13 +1,43 @@
-.listWarp{
-  .listTitleWarp{
+.listWarp {
+  :global(.ant-pro-list-row-title) {
+    width: 100%;
+  }
+  .listTitleWarp {
     display: flex;
     align-items: center;
-    .leftContent{
-        width: calc(100% - 100px);
+    justify-content: space-between;
+    width: 100%;
+    .samllSelect {
+      float: right;
     }
-    .rightContent{
-        width: 100px;
-        text-align: right;
+    .statusBox {
+      display: flex;
+      align-items: center;
     }
+  }
+  :global(.ant-pro-table-list-toolbar-container) {
+    justify-content: left;
+  }
 }
+._blue {
+  color: #1890ff;
+}
+._orange {
+  color: orange;
+}
+._red {
+  color: red;
+}
+.driverModal {
+  .operation {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    .text {
+      margin-right: 10px;
+    }
+  }
+  .notice {
+    color: red;
+  }
 }
