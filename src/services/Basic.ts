@@ -150,3 +150,43 @@ export const carrierRegionalRelation = async (data: any) => {
 export const relationRegional = async (data: any) => {
   return await apiPost(`/logistics/carrierRegionalRelation/relationRegional`, data);
 };
+
+// ------------------车辆管理------------------
+
+// 查询车辆列表
+export const getCarList = async (params: any) => {
+  const data: any = await apiGet(`/logistics/car/list`, params);
+  return {
+      success: true,
+      data: data.rows,
+      total: data.total,
+  };
+};
+// 新增车辆
+export const addCar = async (params: any) => {
+  return await apiPost(`/logistics/car/add`, params);
+}
+// 删除车辆
+export const deleteCar = async (params: any) => {
+  return await apiPost(`/logistics/car/delete`, params);
+}
+// 修改车辆
+export const editCar = async (params: any) => {
+  return await apiPost(`/logistics/car/edit`, params);
+}
+// 司机&车辆 绑定
+export const carBindDriver = async (params: any) => {
+  return await apiPost(`/logistics/car/bindDriver`, params);
+}
+// 司机&车辆 解绑
+export const carUnboundDriver = async (params: any) => {
+  return await apiPost(`/logistics/car/unboundDriver`, params);
+}
+// 获取车辆详细信息
+export const getCarDetail = async (id: any) => {
+  return await apiGet(`/logistics/car/${id}`, '');
+};
+// 获取司机列表
+export const getDriverBindInfo = async (data: any) => {
+  return await apiGet(`/logistics/car/getDriverBindInfo`, data);
+};

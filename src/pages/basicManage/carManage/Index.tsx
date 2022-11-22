@@ -11,10 +11,10 @@ import { getCompany } from '@/services/Basic';
 import {
   getCarList,
   deleteCar,
-  bindDriver,
-  unboundDriver,
+  carBindDriver,
+  carUnboundDriver,
   getDriverBindInfo,
-} from '@/services/Logistics';
+} from '@/services/Basic';
 import { IMAGE_PATH } from '@/utils/common';
 import { getRole } from '@/utils/session';
 import styles from './carStyle.less';
@@ -136,15 +136,9 @@ export default function Index() {
   };
 
   const showModal = (driverId: any) => {
-    debugger
     const driver = allDriver.filter((item:any)=>{return item.driverId == driverId})
     setCurrentDriverId(driverId)
-    setCurrentDriver(driver[0])
-    console.log('driver:', driver);
-    setTimeout(()=>{
-      console.log(currentDriver);
-      
-    },100)
+    setCurrentDriver(driver?.[0] || {})
     setIsModalOpen(true);
   };
 
