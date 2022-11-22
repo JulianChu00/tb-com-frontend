@@ -1,12 +1,17 @@
 /*
+ * @fileTile:
+ * @Description:
+ * @Autor: zsf
+ * @Date: 2022-07-18 10:19:45
+ * @LastEditTime: 2022-11-16 13:16:17
+ */
+/*
  * @fileTile: 基础信息
- * @Description: 
+ * @Description:
  * @Autor: zsf
  * @Date: 2022-07-18 10:19:45
  * @LastEditTime: 2022-09-14 11:35:55
  */
-
-
 
 import { apiPost, apiGet } from '@/utils/axiosFn';
 
@@ -17,133 +22,131 @@ import { apiPost, apiGet } from '@/utils/axiosFn';
  */
 //删除承运商
 export const deleteCarrier = async (data: any) => {
-    return await apiPost(`/logistics/carrier/deleteCarrierRel`, data);
+  return await apiPost(`/logistics/carrier/deleteCarrierRel`, data);
 };
 // 获取承运商列表
 export const getCarrierList = async (params: any) => {
-    const data: any = await apiGet(`/logistics/carrier/getCarrierList`, params);
-    return {
-        success: true,
-        data: data.rows,
-        total: data.total,
-    };
+  const data: any = await apiGet(`/logistics/carrier/getCarrierList`, params);
+  return {
+    success: true,
+    data: data.rows,
+    total: data.total,
+  };
 };
 // 修改承运商
 export const updateCarrier = async (data: any) => {
-    return await apiPost(`/logistics/carrier/updateCarrier`, data);
+  return await apiPost(`/logistics/carrier/updateCarrier`, data);
 };
 // 新增承运商
 export const addCarrier = async (data: any) => {
-    return await apiPost(`/logistics/carrier/addCarrier`, data);
+  return await apiPost(`/logistics/carrier/addCarrier`, data);
 };
 // 查询承运商信息
 export const getCarrierById = async (data: any) => {
-    return await apiGet(`/logistics/carrier/getCarrierById`, data);
+  return await apiGet(`/logistics/carrier/getCarrierById`, data);
 };
 // 上传文件
 export const uploadPictures = async (data: any) => {
-    return await apiPost(`/fileStorage/uploadFile`, data);
+  return await apiPost(`/fileStorage/uploadFile`, data);
 };
 // 上传文件-物流订单导入
 export const uploadLogisticsFile = async (data: any) => {
-    return await apiPost(`/logistics/fileUpload/uploadFile`, data);
+  return await apiPost(`/logistics/fileUpload/uploadFile`, data);
 };
 // 预览文件
 export const fileStoragePreviewFile = async (data: any) => {
-    return await apiGet(`/fileStorage/downloadFile`, data);
+  return await apiGet(`/fileStorage/downloadFile`, data);
 };
 // 上传文件-物流订单导入(冷链)
 export const uploadColdChainFile = async (data: any) => {
-    return await apiPost(`/logistics/coldChain/upload`, data);
+  return await apiPost(`/logistics/coldChain/upload`, data);
 };
 // 新增司机
 export const addDriver = async (data: any) => {
-    return await apiPost(`/logistics/driver/add`, data);
+  return await apiPost(`/logistics/driver/add`, data);
 };
 // 修改司机
 export const updateDriver = async (data: any) => {
-    return await apiPost(`/logistics/driver/update`, data);
+  return await apiPost(`/logistics/driver/update`, data);
 };
 // 审核司机
 export const examineDriver = async (data: any) => {
-    return await apiPost(`/logistics/driver/approval`, data);
+  return await apiPost(`/logistics/driver/approval`, data);
 };
 // 重置密码
 export const resetPassword = async (data: any) => {
-    return await apiPost(`/logistics/driver/resetPassword`, data);
+  return await apiPost(`/logistics/driver/resetPassword`, data);
 };
 // 批量导入
 export const batchImport = async (data: any) => {
-    return await apiPost(`/logistics/driver/batchImport`, data);
+  return await apiPost(`/logistics/driver/batchImport`, data);
 };
 // 查询字典数据
 export const getDictData = async (data: any) => {
-    const res = await apiGet(`/system/dict/data/getDictByType`, data);
-    return (res?.data || []).map((val: any) => {
-        return {
-            ...val,
-            label: val.dictLabel,
-            value: val.dictValue,
-        }
-    })
+  const res = await apiGet(`/system/dict/data/getDictByType`, data);
+  return (res?.data || []).map((val: any) => {
+    return {
+      ...val,
+      label: val.dictLabel,
+      value: val.dictValue,
+    };
+  });
 };
 // 所属公司查询
 export const getCompany = async (data?: any) => {
-    const res = await apiGet(`/logistics/driver/getCompany`, data);
-    console.log(res)
-    return (res.data || []).map((val: any) => {
-        return {
-            ...val,
-            label: val.company,
-            value: val.companyId,
-        }
-    })
+  const res = await apiGet(`/logistics/driver/getCompany`, data);
+  return (res.data || []).map((val: any) => {
+    return {
+      ...val,
+      label: val.company,
+      value: val.companyId,
+    };
+  });
 };
 // 司机列表查询
 export const getDriverList = async (params: any) => {
-    const data: any = await apiGet(`/logistics/driver/list`, params);
-    return {
-        success: true,
-        data: data.rows,
-        total: data.total,
-    };
-
+  const data: any = await apiGet(`/logistics/driver/list`, params);
+  return {
+    success: true,
+    data: data.rows,
+    total: data.total,
+  };
 };
 // 批量删除司机
 export const delDriverList = async (params: any) => {
-    return await apiPost(`/logistics/driver/delete`, params);
+  return await apiPost(`/logistics/driver/delete`, params);
 };
 // 查询关联司机
 export const queryDriverListByCarrierId = async (params: any) => {
-    const data: any = await apiGet(`/logistics/carrier/queryDriverListByCarrierId`, params);
-    return {
-        success: true,
-        data: data.rows,
-        total: data.total,
-    };
+  const data: any = await apiGet(`/logistics/carrier/queryDriverListByCarrierId`, params);
+  return {
+    success: true,
+    data: data.rows,
+    total: data.total,
+  };
 };
 // 按搜索条件查询关联司机
 export const queryDriverList = async (params: any) => {
-    const data: any = await apiGet(`/logistics/carrier/queryDriverList`, params);
-    return {
-        success: true,
-        data: data.rows,
-        total: data.total,
-    };
+  const data: any = await apiGet(`/logistics/carrier/queryDriverList`, params);
+  return {
+    success: true,
+    data: data.rows,
+    total: data.total,
+  };
 };
 // 解绑承运商-司机
 export const unboundDriver = async (data: any) => {
-    return await apiPost(`/logistics/driver/unboundDriver`, data);
+  return await apiPost(`/logistics/driver/unboundDriver`, data);
 };
 // 绑定承运商-司机
 export const bindDriver = async (data: any) => {
-    return await apiPost(`/logistics/driver/bindDriver`, data);
+  return await apiPost(`/logistics/driver/bindDriver`, data);
 };
 // 查询承运商-关联大区
 export const carrierRegionalRelation = async (data: any) => {
-    return await apiGet(`/logistics/carrierRegionalRelation/list`, data);
+  return await apiGet(`/logistics/carrierRegionalRelation/list`, data);
 };
 // 承运商-关联大区
 export const relationRegional = async (data: any) => {
-    return await apiPost(`/logistics/carrierRegionalRelation/relationRegional`, data);
+  return await apiPost(`/logistics/carrierRegionalRelation/relationRegional`, data);
 };

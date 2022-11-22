@@ -192,3 +192,69 @@ export const saveColdTransportOrder = async (params: any) => {
     return await apiPost(`/logistics/transportOrderCold/updateMileageAndFee`, params);
 }
 // ------------------冷链部分结束--------------------
+
+// ------------------运费归属管理------------------
+// 获取公司树
+export const getTree = async (data: any) => {
+    return await apiGet(`/logistics/freightAttribution/getTree`, data);
+};
+// 模糊查询公司
+export const fuzzyQueryCompany = async (data: any) => {
+    return await apiGet(`/logistics/freightAttribution/queryCompany`, data);
+};
+// 新增公司
+export const addCompany = async (params: any) => {
+    return await apiPost(`/logistics/freightAttribution/addCompany`, params);
+}
+// 删除公司
+export const deleteCompany = async (params: any) => {
+    return await apiPost(`/logistics/freightAttribution/deleteCompany`, params);
+}
+// 修改公司
+export const updateCompany = async (params: any) => {
+    return await apiPost(`/logistics/freightAttribution/updateCompany`, params);
+}
+// 根据组织节点查询公司
+export const getChildList = async (data: any) => {
+    return await apiGet(`/logistics/freightAttribution/getChildList`, data);
+};
+
+// ------------------车辆管理------------------
+
+// 查询车辆列表
+export const getCarList = async (params: any) => {
+    const data: any = await apiGet(`/logistics/car/list`, params);
+    return {
+        success: true,
+        data: data.rows,
+        total: data.total,
+    };
+};
+// 新增车辆
+export const addCar = async (params: any) => {
+    return await apiPost(`/logistics/car/add`, params);
+}
+// 删除车辆
+export const deleteCar = async (params: any) => {
+    return await apiPost(`/logistics/car/delete`, params);
+}
+// 修改车辆
+export const editCar = async (params: any) => {
+    return await apiPost(`/logistics/car/edit`, params);
+}
+// 司机&车辆 绑定
+export const bindDriver = async (params: any) => {
+    return await apiPost(`/logistics/car/bindDriver`, params);
+}
+// 司机&车辆 解绑
+export const unboundDriver = async (params: any) => {
+    return await apiPost(`/logistics/car/unboundDriver`, params);
+}
+// 获取车辆详细信息
+export const getCarDetail = async (id: any) => {
+    return await apiGet(`/logistics/car/${id}`, '');
+};
+// 获取司机列表
+export const getDriverBindInfo = async (data: any) => {
+    return await apiGet(`/logistics/car/getDriverBindInfo`, data);
+};

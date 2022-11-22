@@ -3,9 +3,9 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2022-07-28 17:18:12
+ * @LastEditTime: 2022-11-18 10:31:55
  */
-import env from "./env";
+import env from './env';
 // 静态图片位置
 export const IMAGE_PATH = `./images`;
 
@@ -85,4 +85,9 @@ export const busiTypeColor = {
   肥猪送宰: 'rgb(244, 68, 68)',
   生猪运输: 'rgb(201, 201, 201)',
   食品冷链: 'rgb(59, 191, 3)',
+};
+// 承运商属性
+export const carrierType = {
+  '0': '天邦自营',
+  '1': '第三方公司',
 };

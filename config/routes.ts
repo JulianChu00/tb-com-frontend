@@ -1,9 +1,9 @@
 /*
- * @fileTile: 
- * @Description: 
+ * @fileTile:
+ * @Description:
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:52
- * @LastEditTime: 2022-08-02 18:22:43
+ * @LastEditTime: 2022-11-15 08:22:02
  */
 export default [
   {
@@ -43,7 +43,33 @@ export default [
         name: '司机管理',
         component: './basicManage/driverManage/Index',
       },
-
+      {
+        path: '/basic/car',
+        name: '车辆管理',
+        component: './basicManage/carManage/Index',
+      },
+      {
+        path: '/basic/car/add',
+        name: '新增车辆管理',
+        component: './basicManage/carManage/add/Index',
+        hideInMenu: true,
+      },
+    ],
+  },
+  {
+    path: '/expense',
+    name: '费用清单',
+    icon: 'AuditOutlined',
+    routes: [
+      {
+        path: '/expense',
+        redirect: '/expense/carrierSettlement',
+      },
+      {
+        path: '/expense/carrier',
+        name: '承运商结算',
+        component: './expense/carrierSettlement/Index',
+      },
     ],
   },
   {
@@ -80,7 +106,7 @@ export default [
             name: '订单调度',
             component: './logistics/orderListManage/DispatchPage',
           },
-        ]
+        ],
       },
       {
         path: '/logistics/coldOrder',
@@ -102,7 +128,7 @@ export default [
             name: '冷链订单调度',
             component: './logistics/coldOrderListManage/DispatchPage',
           },
-        ]
+        ],
       },
 
       {
@@ -124,9 +150,8 @@ export default [
             hideInMenu: true,
             name: '运输单详情',
             component: './logistics/transportOrderManage/transportOrderDetail',
-
           },
-        ]
+        ],
       },
 
       {
@@ -149,9 +174,8 @@ export default [
             hideInMenu: true,
             name: '运输单详情',
             component: './logistics/coldChainTransManage/ColdTransportPage',
-
           },
-        ]
+        ],
       },
     ],
   },
@@ -183,6 +207,23 @@ export default [
     ],
   },
   {
+    path: '/accountingStrategy',
+    name: '计费策略',
+    icon: 'AuditOutlined',
+    routes: [
+      {
+        path: 'rule',
+        name: '计费规则管理',
+        component: './accountingStrategy/rule/Index',
+      },
+      {
+        path: 'freight',
+        name: '运费归属管理',
+        component: './accountingStrategy/freight/Index',
+      },
+    ],
+  },
+  {
     path: '/systemManage',
     name: '系统管理',
     icon: 'SettingOutlined',
@@ -206,7 +247,6 @@ export default [
         name: '菜单管理',
         component: './system/menuManage/Index',
       },
-
     ],
   },
 
@@ -217,5 +257,4 @@ export default [
   {
     component: './404',
   },
-
 ];
