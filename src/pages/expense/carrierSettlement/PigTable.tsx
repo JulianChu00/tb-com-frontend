@@ -3,10 +3,10 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-11-21 17:07:08
+ * @LastEditTime: 2022-11-22 16:56:28
  */
 import React, { useEffect, useState, useRef } from 'react';
-import { Popconfirm, Row, Col, Select, Tooltip, message, InputNumber, Input } from 'antd';
+import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Input } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
@@ -25,6 +25,7 @@ import {
   carrierPigSapShare,
   pigRollback,
 } from '@/services/Expense';
+import { getCarList } from '@/services/Basic';
 import UploadFile from '../../basicManage/driverManage/UploadFile';
 import NodeMsgModal from './components/NodeMsgModal';
 import { LeftStatusAction, RightNormalAction } from './components/TableAction';
@@ -99,19 +100,29 @@ interface DataType {
   ureaFee: number;
   ventingFee: number;
 }
+// 格式化字典接口数据成valueEnum格式（对象格式）
+function formatDictData(data: any) {
+  let obj = {};
+  for (let i = 0; i < data.length; i++) {
+    obj[data[i].dictValue] = data[i].dictLabel;
+  }
+  return obj;
+}
 
 export default function PigTable(props: any) {
   const { currentUser } = props;
   const currentUserRole = currentUser.roles || [];
   const [carrierList, setCarrierList] = useState({}); //承运商下拉
-  const [stateDescList, setStateDescList] = useState({}); //节点下拉
-  const [carTypeList, setCarTypeList] = useState({}); //车辆类型下拉
-  const [orderTypeList, setOrderTypeList] = useState({}); //业务类型下拉
-  const [carAttributeList, setCarAttributeList] = useState({}); //车辆属性类型下拉
-  const [carSubAttributeList, setCarSubAttributeList] = useState({}); //车辆副属性类型下拉
+  const [stateDescList, setStateDescList] = useState([]); //节点下拉
+  const [carTypeList, setCarTypeList] = useState([]); //车辆类型下拉
+  const [orderTypeList, setOrderTypeList] = useState([]); //业务类型下拉
+  const [carAttributeList, setCarAttributeList] = useState([]); //车辆属性类型下拉
+  const [carSubAttributeList, setCarSubAttributeList] = useState([]); //车辆副属性类型下拉
+  const [carCodeList, setCarCodeList] = useState({}); //车牌号下拉
   const [loading, setLoading] = useState(false); //表格Loading
   const [tableData, setTableData] = useState<DataType[]>([]); //表格数据
   const [totalData, setTotalData] = useState(0); //表格总数
+  const [companyList, setCompanyList] = useState([]); // 所属公司下拉
 
   const [uploadModalVisible, setUploadModalVisible] = useState(false); //上传文件弹窗
   const [exportLoading, setExportLoading] = useState(false); //导出loading
@@ -144,7 +155,7 @@ export default function PigTable(props: any) {
   };
   // 获取承运商下拉
   const queryCarrierList = () => {
-    getCarrierList({ pageNum: 1, pageSize: 999999 }).then((res: any) => {
+    getCarrierList({ pageNum: 1, pageSize: 999999, contractStatus: 0 }).then((res: any) => {
       if (res.success) {
         let newObj = {};
         res.data.map((item: any) => {
@@ -156,83 +167,39 @@ export default function PigTable(props: any) {
       }
     });
   };
-  // 节点下拉数据
-  const queryStateData = () => {
-    getDictDataList({ dictType: 'state_enum' }).then((res: any) => {
-      if (res.code === 200) {
+  // 获取车牌号下拉
+  const queryCarCodeList = () => {
+    getCarList({ pageNum: 1, pageSize: 999999 }).then((res: any) => {
+      if (res.success) {
         let newObj = {};
-        res.rows.map((item: any) => {
-          newObj[item.dictValue] = {
-            text: `${item.dictLabel}`,
+        res.data.map((item: any) => {
+          newObj[item.id] = {
+            text: `${item.plateNumber}`,
           };
         });
-        setStateDescList({ ...newObj });
-      } else {
-        setStateDescList({});
+        setCarCodeList(newObj);
       }
     });
   };
-  // 车辆类型数据
-  const queryCarTypeData = () => {
-    getDictDataList({ dictType: 'car_type' }).then((res: any) => {
-      if (res.code === 200) {
-        let newObj = {};
-        res.rows.map((item: any) => {
-          newObj[item.dictValue] = {
-            text: `${item.dictLabel}`,
-          };
-        });
-        setCarTypeList({ ...newObj });
-      } else {
-        setCarTypeList({});
-      }
-    });
-  };
-  // 业务类型数据
-  const queryOrderTypeData = () => {
-    getDictDataList({ dictType: 'order_type' }).then((res: any) => {
-      if (res.code === 200) {
-        let newObj = {};
-        res.rows.map((item: any) => {
-          newObj[item.dictValue] = {
-            text: `${item.dictLabel}`,
-          };
-        });
-        setOrderTypeList({ ...newObj });
-      } else {
-        setOrderTypeList({});
-      }
-    });
-  };
-  // 车辆属性数据
-  const queryCarAttributeData = () => {
-    getDictDataList({ dictType: 'car_attribute' }).then((res: any) => {
-      if (res.code === 200) {
-        let newObj = {};
-        res.rows.map((item: any) => {
-          newObj[item.dictValue] = {
-            text: `${item.dictLabel}`,
-          };
-        });
-        setCarAttributeList(newObj);
-      } else {
-        setCarAttributeList([]);
-      }
-    });
-  };
-  // 车辆副属性数据
-  const queryCarSubAttributeData = () => {
-    getDictDataList({ dictType: 'car_sub_attribute' }).then((res: any) => {
-      if (res.code === 200) {
-        let newObj = {};
-        res.rows.map((item: any) => {
-          newObj[item.dictValue] = {
-            text: `${item.dictLabel}`,
-          };
-        });
-        setCarSubAttributeList(newObj);
-      } else {
-        setCarSubAttributeList([]);
+
+  // 获取字典
+  const getListByDict = (type: any) => {
+    getDictDataList({ dictType: type }).then((res: any) => {
+      if (res.code == 200) {
+        const data = res.rows;
+        if (type === 'state_enum') {
+          setStateDescList(data);
+        } else if (type === 'car_attribute') {
+          setCarAttributeList(data);
+        } else if (type === 'car_sub_attribute') {
+          setCarSubAttributeList(data);
+        } else if (type === 'car_type') {
+          setCarTypeList(data);
+        } else if (type === 'order_type') {
+          setOrderTypeList(data);
+        } else if (type === 'mange_company') {
+          setCompanyList(data);
+        }
       }
     });
   };
@@ -295,11 +262,13 @@ export default function PigTable(props: any) {
     queryCarrierPigList();
 
     queryCarrierList();
-    queryStateData();
-    queryCarTypeData();
-    queryOrderTypeData();
-    queryCarAttributeData();
-    queryCarSubAttributeData();
+    queryCarCodeList();
+    getListByDict('state_enum'); // 节点下拉数据
+    getListByDict('car_type'); // 车辆类型
+    getListByDict('order_type'); // 业务类型
+    getListByDict('car_attribute'); // 车辆类型
+    getListByDict('car_sub_attribute'); // 车辆类型
+    getListByDict('mange_company'); // 车辆类型
   }, []);
 
   // 分页查询
@@ -386,10 +355,28 @@ export default function PigTable(props: any) {
   };
   // 分摊包月费用
   const handlecSapShare = () => {
-    let data: any[] = tableData;
+    let data = getQueryParams();
     carrierPigSapShare(data).then((res: any) => {
       if (res.code === 200) {
-        message.success('分摊包月费用成功');
+        let data = res.data || [];
+        Modal.confirm({
+          title: '包月车分摊提醒',
+          content: (
+            <div>
+              <div>租赁费（包车）分摊</div>
+              {data.map((item: any) => {
+                return (
+                  <div>
+                    {item.plateNumber}:当前查询结算单总数【{item.totalSettleCount || 0}
+                    】笔，当前参与分摊【{item.shareSettleCount || 0}】笔
+                  </div>
+                );
+              })}
+            </div>
+          ),
+          okText: '确认',
+          cancelText: '取消',
+        });
       } else {
         message.error(res.mag || '分摊包月费用失败');
       }
@@ -439,30 +426,40 @@ export default function PigTable(props: any) {
       lossPenalty: Number(currentRow?.lossPenalty?.toFixed(2)) || 0,
       rentalFee: Number(currentRow?.rentalFee?.toFixed(2)) || 0,
     };
+    // 计算 且数据入库
+    handleSapSave(new_currentRow);
 
-    // 调用接口计算合计 塞到数据中
-    let new_tableData = tableData.map((item: DataType) => {
-      if (item.id === record.id) {
-        return {
-          ...item,
-          carWashingFee: Number(item.carWashingFee?.toFixed(2)) || 0,
-          settlementMileage: Number(item.settlementMileage?.toFixed(2)) || 0,
-          cateringFee: Number(item.cateringFee?.toFixed(2)) || 0,
-          hotelExpense: Number(item.hotelExpense?.toFixed(2)) || 0,
-          ureaFee: Number(item.ureaFee?.toFixed(2)) || 0,
-          otherExpenses: Number(item.otherExpenses?.toFixed(2)) || 0,
-          tollInAdvance: Number(item.tollInAdvance?.toFixed(2)) || 0,
-          fuelInAdvance: Number(item.fuelInAdvance?.toFixed(2)) || 0,
-          lossPenalty: Number(item.lossPenalty?.toFixed(2)) || 0,
-          rentalFee: Number(item.rentalFee?.toFixed(2)) || 0,
-        };
-      } else {
-        return {
-          ...item,
-        };
-      }
-    });
-    setTableData(new_tableData);
+    // 只计算 不入库做法
+    // carrierPigSapSave({ settleModifyInfoList: [new_currentRow] }).then((res: any) => {
+    //   if (res.code === 200) {
+    //     // 调用接口计算合计 塞到数据中
+    //     let new_tableData = tableData.map((item: DataType) => {
+    //       if (item.id === new_currentRow.id) {
+    //         return {
+    //           ...item,
+    //           total: res.data, //保存后的合计数据
+    //           carWashingFee: Number(item.carWashingFee?.toFixed(2)) || 0,
+    //           settlementMileage: Number(item.settlementMileage?.toFixed(2)) || 0,
+    //           cateringFee: Number(item.cateringFee?.toFixed(2)) || 0,
+    //           hotelExpense: Number(item.hotelExpense?.toFixed(2)) || 0,
+    //           ureaFee: Number(item.ureaFee?.toFixed(2)) || 0,
+    //           otherExpenses: Number(item.otherExpenses?.toFixed(2)) || 0,
+    //           tollInAdvance: Number(item.tollInAdvance?.toFixed(2)) || 0,
+    //           fuelInAdvance: Number(item.fuelInAdvance?.toFixed(2)) || 0,
+    //           lossPenalty: Number(item.lossPenalty?.toFixed(2)) || 0,
+    //           rentalFee: Number(item.rentalFee?.toFixed(2)) || 0,
+    //         };
+    //       } else {
+    //         return {
+    //           ...item,
+    //         };
+    //       }
+    //     });
+    //     setTableData(new_tableData);
+    //   } else {
+    //     message.error(res.mag || '保存数据失败');
+    //   }
+    // });
   };
 
   // 查看当前节点信息
@@ -548,6 +545,15 @@ export default function PigTable(props: any) {
       key: 'plateNumber',
       width: 100,
       align: align,
+      valueType: 'select',
+      fieldProps: {
+        mode: 'multiple',
+        showSearch: true,
+        optionFilterProp: 'children',
+        filterOption: (input, option) =>
+          (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
+      },
+      valueEnum: carCodeList,
     },
     {
       title: '运费归属',
@@ -887,7 +893,7 @@ export default function PigTable(props: any) {
         mode: 'multiple',
       },
       formItemProps: { label: '选择节点' },
-      valueEnum: stateDescList,
+      valueEnum: formatDictData(stateDescList),
       renderText: (text: string, record: DataType) => {
         return (
           <span
@@ -920,7 +926,7 @@ export default function PigTable(props: any) {
       fieldProps: {
         mode: 'multiple',
       },
-      valueEnum: carTypeList,
+      valueEnum: formatDictData(carTypeList),
       hideInTable: true, //不出现在表格列中
     },
     {
@@ -933,7 +939,7 @@ export default function PigTable(props: any) {
       fieldProps: {
         mode: 'multiple',
       },
-      valueEnum: carAttributeList,
+      valueEnum: formatDictData(carAttributeList),
       hideInTable: true, //不出现在表格列中
     },
     {
@@ -946,7 +952,7 @@ export default function PigTable(props: any) {
       fieldProps: {
         mode: 'multiple',
       },
-      valueEnum: carSubAttributeList,
+      valueEnum: formatDictData(carSubAttributeList),
       hideInTable: true, //不出现在表格列中
     },
     {
@@ -959,7 +965,20 @@ export default function PigTable(props: any) {
       fieldProps: {
         mode: 'multiple',
       },
-      valueEnum: orderTypeList,
+      valueEnum: formatDictData(orderTypeList),
+      hideInTable: true, //不出现在表格列中
+    },
+    {
+      title: '管理公司',
+      dataIndex: 'carTypeCodeList',
+      key: 'carTypeCodeList',
+      width: 100,
+      align: align,
+      valueType: 'select',
+      fieldProps: {
+        mode: 'multiple',
+      },
+      valueEnum: formatDictData(companyList),
       hideInTable: true, //不出现在表格列中
     },
     {
