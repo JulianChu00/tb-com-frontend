@@ -3,10 +3,10 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-11-21 17:07:03
+ * @LastEditTime: 2022-11-22 16:29:00
  */
 import React, { useEffect, useState, useRef } from 'react';
-import { Popconfirm, Pagination, Select, Tooltip, message, InputNumber, Input } from 'antd';
+import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Input } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
@@ -31,6 +31,8 @@ import {
   carrierFeedSapShare,
   feedRollback,
 } from '@/services/Expense';
+import { getCarList } from '@/services/Basic';
+
 const { Option } = Select;
 const align = 'center';
 
@@ -100,15 +102,27 @@ interface DataType {
   ureaFee: number;
   ventingFee: number;
 }
+// 格式化字典接口数据成valueEnum格式（对象格式）
+function formatDictData(data: any) {
+  let obj = {};
+  for (let i = 0; i < data.length; i++) {
+    obj[data[i].dictValue] = data[i].dictLabel;
+  }
+  return obj;
+}
 export default function FeedTable(props: any) {
   const { currentUser } = props;
   const currentUserRole = currentUser.roles || [];
   const [carrierList, setCarrierList] = useState({}); //承运商下拉
-  const [stateDescList, setStateDescList] = useState({}); //节点下拉
-  const [carTypeList, setCarTypeList] = useState({}); //车辆类型下拉
-  const [orderTypeList, setOrderTypeList] = useState({}); //业务类型下拉
-  const [carAttributeList, setCarAttributeList] = useState({}); //车辆属性类型下拉
-  const [carSubAttributeList, setCarSubAttributeList] = useState({}); //车辆副属性类型下拉
+  const [stateDescList, setStateDescList] = useState([]); //节点下拉
+  const [carTypeList, setCarTypeList] = useState([]); //车辆类型下拉
+  const [orderTypeList, setOrderTypeList] = useState([]); //业务类型下拉
+  const [carAttributeList, setCarAttributeList] = useState([]); //车辆属性类型下拉
+  const [carSubAttributeList, setCarSubAttributeList] = useState([]); //车辆副属性类型下拉
+  const [companyList, setCompanyList] = useState([]); // 所属公司下拉
+
+  const [carCodeList, setCarCodeList] = useState({}); //车牌号下拉
+
   const [loading, setLoading] = useState(false); //表格Loading
   const [tableData, setTableData] = useState<DataType[]>([]); //表格数据
   const [uploadModalVisible, setUploadModalVisible] = useState(false); //上传文件弹窗
@@ -142,86 +156,7 @@ export default function FeedTable(props: any) {
       }
     });
   };
-  // 节点下拉数据
-  const queryStateData = () => {
-    getDictDataList({ dictType: 'state_enum' }).then((res: any) => {
-      if (res.code === 200) {
-        let newObj = {};
-        res.rows.map((item: any) => {
-          newObj[item.dictValue] = {
-            text: `${item.dictLabel}`,
-          };
-        });
-        setStateDescList({ ...newObj });
-      } else {
-        setStateDescList({});
-      }
-    });
-  };
-  // 车辆类型数据
-  const queryCarTypeData = () => {
-    getDictDataList({ dictType: 'car_type' }).then((res: any) => {
-      if (res.code === 200) {
-        let newObj = {};
-        res.rows.map((item: any) => {
-          newObj[item.dictValue] = {
-            text: `${item.dictLabel}`,
-          };
-        });
-        setCarTypeList({ ...newObj });
-      } else {
-        setCarTypeList({});
-      }
-    });
-  };
-  // 业务类型数据
-  const queryOrderTypeData = () => {
-    getDictDataList({ dictType: 'order_type' }).then((res: any) => {
-      if (res.code === 200) {
-        let newObj = {};
-        res.rows.map((item: any) => {
-          newObj[item.dictValue] = {
-            text: `${item.dictLabel}`,
-          };
-        });
-        setOrderTypeList({ ...newObj });
-      } else {
-        setOrderTypeList({});
-      }
-    });
-  };
-  // 车辆属性数据
-  const queryCarAttributeData = () => {
-    getDictDataList({ dictType: 'car_attribute' }).then((res: any) => {
-      if (res.code === 200) {
-        let newObj = {};
-        res.rows.map((item: any) => {
-          newObj[item.dictValue] = {
-            text: `${item.dictLabel}`,
-          };
-        });
-        setCarAttributeList(newObj);
-      } else {
-        setCarAttributeList([]);
-      }
-    });
-  };
-  // 车辆副属性数据
-  const queryCarSubAttributeData = () => {
-    getDictDataList({ dictType: 'car_sub_attribute' }).then((res: any) => {
-      if (res.code === 200) {
-        let newObj = {};
-        res.rows.map((item: any) => {
-          newObj[item.dictValue] = {
-            text: `${item.dictLabel}`,
-          };
-        });
-        setCarSubAttributeList(newObj);
-      } else {
-        setCarSubAttributeList([]);
-      }
-    });
-  };
+
   const getQueryParams = (pageProps?: any) => {
     const {
       carrierName,
@@ -271,6 +206,20 @@ export default function FeedTable(props: any) {
       }
     });
   };
+  // 获取车牌号下拉
+  const queryCarCodeList = () => {
+    getCarList({ pageNum: 1, pageSize: 999999 }).then((res: any) => {
+      if (res.success) {
+        let newObj = {};
+        res.data.map((item: any) => {
+          newObj[item.id] = {
+            text: `${item.plateNumber}`,
+          };
+        });
+        setCarCodeList(newObj);
+      }
+    });
+  };
   // 重置列表
   const handleReset = () => {
     ref?.current?.reset();
@@ -286,12 +235,36 @@ export default function FeedTable(props: any) {
   useEffect(() => {
     queryCarrierFeedList();
     queryCarrierList();
-    queryStateData();
-    queryCarTypeData();
-    queryOrderTypeData();
-    queryCarAttributeData();
-    queryCarSubAttributeData();
+    queryCarCodeList();
+
+    getListByDict('state_enum'); // 节点下拉数据
+    getListByDict('car_type'); // 车辆类型
+    getListByDict('order_type'); // 业务类型
+    getListByDict('car_attribute'); // 车辆类型
+    getListByDict('car_sub_attribute'); // 车辆类型
+    getListByDict('mange_company'); // 车辆类型
   }, []);
+  // 获取字典
+  const getListByDict = (type: any) => {
+    getDictDataList({ dictType: type }).then((res: any) => {
+      if (res.code == 200) {
+        const data = res.rows;
+        if (type === 'state_enum') {
+          setStateDescList(data);
+        } else if (type === 'car_attribute') {
+          setCarAttributeList(data);
+        } else if (type === 'car_sub_attribute') {
+          setCarSubAttributeList(data);
+        } else if (type === 'car_type') {
+          setCarTypeList(data);
+        } else if (type === 'order_type') {
+          setOrderTypeList(data);
+        } else if (type === 'mange_company') {
+          setCompanyList(data);
+        }
+      }
+    });
+  };
   // 分页查询
   const handlePageParams = (obj: any) => {
     setPageParams(obj, (data: any) => {
@@ -374,10 +347,29 @@ export default function FeedTable(props: any) {
   };
   // 分摊包月费用
   const handlecSapShare = () => {
-    let data: any[] = tableData;
+    let data = getQueryParams();
+
     carrierFeedSapShare(data).then((res: any) => {
       if (res.code === 200) {
-        message.success('分摊包月费用成功');
+        let data = res.data || [];
+        Modal.confirm({
+          title: '包月车分摊提醒',
+          content: (
+            <div>
+              <div>租赁费（包车）分摊</div>
+              {data.map((item: any) => {
+                return (
+                  <div>
+                    {item.plateNumber}:当前查询结算单总数【{item.totalSettleCount || 0}
+                    】笔，当前参与分摊【{item.shareSettleCount || 0}】笔
+                  </div>
+                );
+              })}
+            </div>
+          ),
+          okText: '确认',
+          cancelText: '取消',
+        });
       } else {
         message.error(res.mag || '分摊包月费用失败');
       }
@@ -463,6 +455,15 @@ export default function FeedTable(props: any) {
       key: 'plateNumber',
       width: 100,
       align: align,
+      valueType: 'select',
+      fieldProps: {
+        mode: 'multiple',
+        showSearch: true,
+        optionFilterProp: 'children',
+        filterOption: (input, option) =>
+          (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
+      },
+      valueEnum: carCodeList,
     },
     {
       title: '运输单号',
@@ -712,8 +713,12 @@ export default function FeedTable(props: any) {
       width: 100,
       align: align,
       valueType: 'select',
+      fieldProps: {
+        mode: 'multiple',
+      },
       formItemProps: { label: '选择节点' },
-      valueEnum: stateDescList,
+      valueEnum: formatDictData(stateDescList),
+
       renderText: (text: string, record: DataType) => {
         return (
           <span
@@ -743,7 +748,7 @@ export default function FeedTable(props: any) {
       width: 100,
       align: align,
       valueType: 'select',
-      valueEnum: carTypeList,
+      valueEnum: formatDictData(carTypeList),
       fieldProps: {
         mode: 'multiple',
       },
@@ -759,7 +764,7 @@ export default function FeedTable(props: any) {
       fieldProps: {
         mode: 'multiple',
       },
-      valueEnum: carAttributeList,
+      valueEnum: formatDictData(carAttributeList),
       hideInTable: true, //不出现在表格列中
     },
     {
@@ -772,7 +777,7 @@ export default function FeedTable(props: any) {
       fieldProps: {
         mode: 'multiple',
       },
-      valueEnum: carSubAttributeList,
+      valueEnum: formatDictData(carSubAttributeList),
       hideInTable: true, //不出现在表格列中
     },
     {
@@ -782,7 +787,23 @@ export default function FeedTable(props: any) {
       width: 100,
       align: align,
       valueType: 'select',
-      valueEnum: orderTypeList,
+      valueEnum: formatDictData(orderTypeList),
+      fieldProps: {
+        mode: 'multiple',
+      },
+      hideInTable: true, //不出现在表格列中
+    },
+    {
+      title: '管理公司',
+      dataIndex: 'carTypeCodeList',
+      key: 'carTypeCodeList',
+      width: 100,
+      align: align,
+      valueType: 'select',
+      fieldProps: {
+        mode: 'multiple',
+      },
+      valueEnum: formatDictData(companyList),
       hideInTable: true, //不出现在表格列中
     },
     {
