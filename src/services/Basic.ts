@@ -190,3 +190,7 @@ export const getCarDetail = async (id: any) => {
 export const getDriverBindInfo = async (data: any) => {
   return await apiGet(`/logistics/car/getDriverBindInfo`, data);
 };
+// 修改车辆状态
+export const updateCarStatus = async (data: any) => {
+  return await apiGet(`/logistics/car/updateStatus`, data);
+};

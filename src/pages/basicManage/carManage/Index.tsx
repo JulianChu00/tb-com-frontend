@@ -14,6 +14,7 @@ import {
   carBindDriver,
   carUnboundDriver,
   getDriverBindInfo,
+  updateCarStatus,
 } from '@/services/Basic';
 import { IMAGE_PATH } from '@/utils/common';
 import { getRole } from '@/utils/session';
@@ -41,12 +42,16 @@ export default function Index() {
   const [carAttributeList, setCarAttributeList] = useState([]); // 车辆属性下拉
   const [carSubAttributeList, setCarSubAttributeList] = useState([]); // 车辆性质下拉（子属性）
 
+  const [tableData, setTableData] = useState([]) // list数据
   const [selectRowKey, setSelectRowKey] = useState([]); //选中数据key
   const [selectRowItem, setSelectRowItem] = useState([]); //选中数据
   const [isModalOpen, setIsModalOpen] = useState(false); // 选择司机弹窗
   const [allDriver, setAllDriver] = useState([]); // 所有司机列表-包含车辆
-  const [currentDriver, setCurrentDriver] = useState({}) // 司机弹窗里当前司机信息
-  const [currentDriverId, setCurrentDriverId] = useState('') // 当前司机id(点第几司机时带的参数)
+  const [oldDriver, setOldDriver] = useState({}); // 原来的司机信息
+  const [newDriver, setNewDriver] = useState({}); // 改后的司机信息
+  const [oldDriverId, setOldDriverId] = useState(''); // 原来的司机id(点第几司机时带的参数)
+  const [newDriverId, setNewDriverId] = useState(''); // 新的司机id(弹窗里的id)
+  const [driverOrder, setDriverOrder] = useState(1) // 第几司机
   const rowSelection = {
     onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
       setSelectRowKey(selectedRowKeys);
@@ -72,7 +77,7 @@ export default function Index() {
         const { data } = res;
         data &&
           data.forEach((item: any) => {
-            item['name&idCard'] = item.driverName +' '+ item.idCard;
+            item['name&idCard'] = item.driverName + ' ' + item.idCard;
           });
         setAllDriver(data);
       }
@@ -135,27 +140,77 @@ export default function Index() {
     3: '_red',
   };
 
-  const showModal = (driverId: any) => {
-    const driver = allDriver.filter((item:any)=>{return item.driverId == driverId})
-    setCurrentDriverId(driverId)
-    setCurrentDriver(driver?.[0] || {})
+  const showModal = (index:number,driverId: any) => {
+    setDriverOrder(index)
+    const driver = allDriver.filter((item: any) => {
+      return item.driverId == driverId;
+    });
+    const info = driver?.[0] || {}
+    // console.log('原来driver:', info);    
+    setNewDriverId(driverId);// 下拉框里的数据
+    setOldDriverId(driverId) // 记录的数据
+    setNewDriver(info);
+    setOldDriver(info);
     setIsModalOpen(true);
   };
 
   const handleOk = () => {
-    setIsModalOpen(false);
-  };
+    if (newDriverId) {
+      // 绑定
+      const params: object = {
+        carId: newDriver.carId,
+        driverId: newDriverId,
+        index: driverOrder,
+      };
+      carBindDriver(params).then((res: any) => {
 
+      });
+    } else {
+      // 解绑
+      const params: object = {
+        carId: oldDriver.carId,
+        driverId: oldDriverId,
+        index: driverOrder,
+      };
+      carUnboundDriver(params).then((res: any) => {});
+    }
+    setIsModalOpen(false);
+    ref.current.reload();
+  };
   const handleCancel = () => {
     setIsModalOpen(false);
   };
+  // 关闭弹出后清除弹窗数据
+  const modalAfterClose = () => {
+    setNewDriverId('');
+    setOldDriverId('')
+    setNewDriver({});
+    setOldDriver({});
+  };
   // 弹窗里切换司机
-  const changeDriver = (value:any, option:any) => {
-    console.log(value,option);
-    setCurrentDriver(option)
+  const changeDriver = (value: any, option: any) => {
+    // console.log('新：', option);
+    setNewDriverId(value);
+    setNewDriver(option);
   };
   // 置空
-  const cleanDriver = () => {};
+  const cleanDriver = () => {
+    setNewDriverId('');
+    setNewDriver({});
+  };
+  // 修改车辆状态
+  const editCarStatus=(value:any)=>{
+    console.log('--------',value,tableData);
+    
+    /* const params = {
+      id: ,
+      carStateCode: 
+      carStateDesc:
+    }
+    updateCarStatus(params).then((res:any)=>{
+
+    }) */
+  }
 
   return (
     <>
@@ -212,6 +267,7 @@ export default function Index() {
           delete newParams.current;
           return getCarList(newParams);
         }}
+        // dataSource={tableData}
         search={{ defaultCollapsed: false, labelWidth: 100 }}
         pagination={{ pageSize: 20 }}
         rowSelection={{
@@ -295,11 +351,12 @@ export default function Index() {
                     <Badge status={carStateMap[row.carStateCode] || 'default'} />
                     <Select
                       className={styles.samllSelect}
-                      defaultValue={`${row.carStateCode}`}
+                      value={`${row.carStateCode}`}
                       style={{ width: 100 }}
                       bordered={false}
                       options={carStatusList}
                       fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
+                      onChange={editCarStatus}
                     />
                   </div>
                 </div>
@@ -349,7 +406,7 @@ export default function Index() {
                     size="small"
                     onClick={(e) => {
                       e.stopPropagation();
-                      showModal(driverId);
+                      showModal(1,driverId);
                     }}
                   >
                     第一司机（{driverName || '待绑定'}）
@@ -359,7 +416,7 @@ export default function Index() {
                     size="small"
                     onClick={(e) => {
                       e.stopPropagation();
-                      showModal(secondDriverId);
+                      showModal(2,secondDriverId);
                     }}
                     style={{ marginLeft: '20px' }}
                   >
@@ -427,22 +484,43 @@ export default function Index() {
         onOk={handleOk}
         onCancel={handleCancel}
         className={styles.driverModal}
+        afterClose={modalAfterClose}
       >
         <div className={styles.operation}>
           <div>
             <span className={styles.text}>司机</span>
             <Select
-              defaultValue={currentDriverId}
+              showSearch
+              value={newDriverId}
               style={{ width: 280 }}
               onChange={changeDriver}
               options={allDriver}
               fieldNames={{ label: 'name&idCard', value: 'driverId' }}
+              filterOption={(input, option) => {
+                return option?.['name&idCard'].toLowerCase().includes(input.toLowerCase());
+              }}
             />
           </div>
           <Button onClick={cleanDriver}>置 空</Button>
         </div>
-        <p>信息确认：{currentDriver.name ? <span>{currentDriver.name}，{}，{currentDriver.phone}</span> : '-'}</p>
-        <p>当前已绑车辆：{currentDriver.carId ? <span>{currentDriver.plateNumber}，请确认是否绑定新车辆</span> : '-'}</p>
+        <p>
+          信息确认：
+          {newDriver.driverName ? (
+            <span>
+              {newDriver.driverName}，{newDriver.phone}
+            </span>
+          ) : (
+            '-'
+          )}
+        </p>
+        <p>
+          当前已绑车辆：
+          {newDriver.carId ? (
+            <span>{newDriver.plateNumber}，请确认是否绑定新车辆</span>
+          ) : (
+            '-'
+          )}
+        </p>
         <p className={styles.notice}>*注意：若存在已绑定车辆，则会自动解除关系</p>
       </Modal>
     </>
