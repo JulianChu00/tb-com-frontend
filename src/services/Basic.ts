@@ -179,8 +179,8 @@ export const carBindDriver = async (params: any) => {
   return await apiPost(`/logistics/car/bindDriver`, params);
 }
 // 司机&车辆 解绑
-export const carUnboundDriver = async (params: any) => {
-  return await apiPost(`/logistics/car/unboundDriver`, params);
+export const carUnbindDriver = async (params: any) => {
+  return await apiPost(`/logistics/car/unbindDriver`, params);
 }
 // 获取车辆详细信息
 export const getCarDetail = async (id: any) => {

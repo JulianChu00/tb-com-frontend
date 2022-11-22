@@ -12,7 +12,7 @@ import {
   getCarList,
   deleteCar,
   carBindDriver,
-  carUnboundDriver,
+  carUnbindDriver,
   getDriverBindInfo,
   updateCarStatus,
 } from '@/services/Basic';
@@ -42,7 +42,7 @@ export default function Index() {
   const [carAttributeList, setCarAttributeList] = useState([]); // 车辆属性下拉
   const [carSubAttributeList, setCarSubAttributeList] = useState([]); // 车辆性质下拉（子属性）
 
-  const [tableData, setTableData] = useState([]) // list数据
+  // const [tableData, setTableData] = useState([]) // list数据
   const [selectRowKey, setSelectRowKey] = useState([]); //选中数据key
   const [selectRowItem, setSelectRowItem] = useState([]); //选中数据
   const [isModalOpen, setIsModalOpen] = useState(false); // 选择司机弹窗
@@ -51,7 +51,7 @@ export default function Index() {
   const [newDriver, setNewDriver] = useState({}); // 改后的司机信息
   const [oldDriverId, setOldDriverId] = useState(''); // 原来的司机id(点第几司机时带的参数)
   const [newDriverId, setNewDriverId] = useState(''); // 新的司机id(弹窗里的id)
-  const [driverOrder, setDriverOrder] = useState(1) // 第几司机
+  const [driverOrder, setDriverOrder] = useState(1); // 第几司机
   const rowSelection = {
     onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
       setSelectRowKey(selectedRowKeys);
@@ -111,18 +111,32 @@ export default function Index() {
 
   // 删除
   const showDeleteConfirm = () => {
-    confirm({
-      title: '确认删除？',
-      icon: <ExclamationCircleOutlined />,
-      content: ``,
-      onOk() {
-        handleDelete();
-      },
-    });
+    if (selectRowKey.length > 0) {
+      confirm({
+        title: '确认删除？',
+        icon: <ExclamationCircleOutlined />,
+        content: ``,
+        onOk() {
+          handleDelete();
+        },
+      });
+    }
   };
 
   // 删除
-  const handleDelete = () => {};
+  const handleDelete = () => {
+    const params = {
+      id: selectRowKey
+    }
+    deleteCar(params).then((res:any)=>{
+      if(res.code==200){
+        message.success('删除成功');
+        ref.current.reload();
+      }else{
+        message.error('删除失败');
+      }
+    })
+  };
   const carStateMap = {
     '1': 'success', // '可用',
     '2': 'warning', // '维护中',
@@ -140,15 +154,15 @@ export default function Index() {
     3: '_red',
   };
 
-  const showModal = (index:number,driverId: any) => {
-    setDriverOrder(index)
+  const showModal = (index: number, driverId: any) => {
+    setDriverOrder(index);
     const driver = allDriver.filter((item: any) => {
       return item.driverId == driverId;
     });
-    const info = driver?.[0] || {}
-    // console.log('原来driver:', info);    
-    setNewDriverId(driverId);// 下拉框里的数据
-    setOldDriverId(driverId) // 记录的数据
+    const info = driver?.[0] || {};
+    // console.log('原来driver:', info);
+    setNewDriverId(driverId); // 下拉框里的数据
+    setOldDriverId(driverId); // 记录的数据
     setNewDriver(info);
     setOldDriver(info);
     setIsModalOpen(true);
@@ -158,24 +172,38 @@ export default function Index() {
     if (newDriverId) {
       // 绑定
       const params: object = {
-        carId: newDriver.carId,
+        carId: newDriver.cars?.[0]?.carId,
         driverId: newDriverId,
+        driverName: newDriver.driverName,
         index: driverOrder,
       };
       carBindDriver(params).then((res: any) => {
-
+        if (res.code == 200) {
+          message.success('修改成功');
+          setIsModalOpen(false);
+          ref.current.reload();
+        } else {
+          message.error('修改失败');
+        }
       });
     } else {
       // 解绑
       const params: object = {
-        carId: oldDriver.carId,
+        carId: oldDriver.cars?.[0]?.carId,
         driverId: oldDriverId,
+        driverName: oldDriver.driverName,
         index: driverOrder,
       };
-      carUnboundDriver(params).then((res: any) => {});
+      carUnbindDriver(params).then((res: any) => {
+        if (res.code == 200) {
+          message.success('解绑成功');
+          setIsModalOpen(false);
+          ref.current.reload();
+        } else {
+          message.error('解绑失败');
+        }
+      });
     }
-    setIsModalOpen(false);
-    ref.current.reload();
   };
   const handleCancel = () => {
     setIsModalOpen(false);
@@ -183,7 +211,7 @@ export default function Index() {
   // 关闭弹出后清除弹窗数据
   const modalAfterClose = () => {
     setNewDriverId('');
-    setOldDriverId('')
+    setOldDriverId('');
     setNewDriver({});
     setOldDriver({});
   };
@@ -199,18 +227,29 @@ export default function Index() {
     setNewDriver({});
   };
   // 修改车辆状态
-  const editCarStatus=(value:any)=>{
-    console.log('--------',value,tableData);
-    
-    /* const params = {
-      id: ,
-      carStateCode: 
-      carStateDesc:
-    }
-    updateCarStatus(params).then((res:any)=>{
-
-    }) */
-  }
+  const editCarStatus = (value: any, row: any) => {
+    const carStateDesc = carStatusList.filter((item) => {
+      return item.dictValue == value[0];
+    })?.[0]?.dictLabel;
+    const { id } = row;
+    const params = {
+      id,
+      carStateCode: value[0],
+      carStateDesc,
+    };
+    updateCarStatus(params)
+      .then((res: any) => {
+        if (res.code == 200) {
+          message.success('修改成功');
+          ref.current.reload();
+        } else {
+          message.success('修改失败');
+        }
+      })
+      .catch(() => {
+        message.success('修改失败');
+      });
+  };
 
   return (
     <>
@@ -356,7 +395,7 @@ export default function Index() {
                       bordered={false}
                       options={carStatusList}
                       fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
-                      onChange={editCarStatus}
+                      onChange={(...args) => editCarStatus(args, row)}
                     />
                   </div>
                 </div>
@@ -406,7 +445,7 @@ export default function Index() {
                     size="small"
                     onClick={(e) => {
                       e.stopPropagation();
-                      showModal(1,driverId);
+                      showModal(1, driverId);
                     }}
                   >
                     第一司机（{driverName || '待绑定'}）
@@ -416,7 +455,7 @@ export default function Index() {
                     size="small"
                     onClick={(e) => {
                       e.stopPropagation();
-                      showModal(2,secondDriverId);
+                      showModal(2, secondDriverId);
                     }}
                     style={{ marginLeft: '20px' }}
                   >
@@ -515,8 +554,8 @@ export default function Index() {
         </p>
         <p>
           当前已绑车辆：
-          {newDriver.carId ? (
-            <span>{newDriver.plateNumber}，请确认是否绑定新车辆</span>
+          {newDriver.cars?.[0]?.carId ? (
+            <span>{newDriver.cars?.[0]?.plateNumber}，请确认是否绑定新车辆</span>
           ) : (
             '-'
           )}
