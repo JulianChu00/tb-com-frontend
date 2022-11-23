@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-11-23 11:31:57
+ * @LastEditTime: 2022-11-23 18:47:29
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Input } from 'antd';
@@ -14,7 +14,6 @@ import styles from './indexStyle.less';
 import styles1 from '@/pages/commonStyle.less';
 import moment from 'moment';
 import { useCallbackState, exportData, getCurrentDate } from '@/utils/utils';
-import { getDictDataList } from '@/services/Common';
 import { getCarrierList } from '@/services/Basic';
 import {
   carrierPigList,
@@ -24,10 +23,12 @@ import {
   carrierPigSapSave,
   carrierPigSapShare,
   pigRollback,
+  pigManuallyModify,
 } from '@/services/Expense';
 import { getCarList } from '@/services/Basic';
 import UploadFile from '../../basicManage/driverManage/UploadFile';
 import NodeMsgModal from './components/NodeMsgModal';
+import ManualCalculationModal from './components/ManualCalculationModal';
 import { LeftStatusAction, RightNormalAction } from './components/TableAction';
 import PaginationIndex from './components/PaginationIndex';
 
@@ -132,8 +133,9 @@ function PigTable(props: any, ref: any) {
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [editRowkey, setEditRowkey] = useState<React.Key>(''); //移入行标记
 
+  const [manualCalculationVisible, setManualCalculationVisible] = useState(false); //人工计算弹窗
   const [nodeModalVisible, setNodeModalVisible] = useState(false); //节点信息弹窗
-  const [selectRowKey, setSlectRowKey] = useState<string | number>(''); //当前点击数据Id
+  const [selectRowItem, setSelectRowItem] = useState({}); //当前点击数据Id
 
   const tableRef = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
@@ -146,23 +148,16 @@ function PigTable(props: any, ref: any) {
 
   // 查询列表
   const queryCarrierPigList = (pageProps?: any) => {
-    // setLoading(true);
+    setLoading(true);
     const queryParams = getQueryParams(pageProps);
-    setTableData([
-      {
-        id: 111,
-        stateCode: 1,
-        stateDesc: 'sjsjsj',
-      },
-    ]);
-    // carrierPigList({ ...queryParams }).then((res: any) => {
-    //   if (res.success) {
-    //     setTableData(res.data || []);
-    //     setTotalData(res.total);
 
-    //     setLoading(false);
-    //   }
-    // });
+    carrierPigList({ ...queryParams }).then((res: any) => {
+      if (res.success) {
+        setTableData(res.data || []);
+        setTotalData(res.total);
+        setLoading(false);
+      }
+    });
   };
   // 获取承运商下拉
   const queryCarrierList = () => {
@@ -184,7 +179,7 @@ function PigTable(props: any, ref: any) {
       if (res.success) {
         let newObj = {};
         res.data.map((item: any) => {
-          newObj[item.id] = {
+          newObj[item.plateNumber] = {
             text: `${item.plateNumber}`,
           };
         });
@@ -193,27 +188,6 @@ function PigTable(props: any, ref: any) {
     });
   };
 
-  // 获取字典
-  const getListByDict = (type: any) => {
-    getDictDataList({ dictType: type }).then((res: any) => {
-      if (res.code == 200) {
-        const data = res.rows;
-        if (type === 'state_enum') {
-          setStateDescList(data);
-        } else if (type === 'car_attribute') {
-          setCarAttributeList(data);
-        } else if (type === 'car_sub_attribute') {
-          setCarSubAttributeList(data);
-        } else if (type === 'car_type') {
-          setCarTypeList(data);
-        } else if (type === 'order_type') {
-          setOrderTypeList(data);
-        } else if (type === 'mange_company') {
-          setCompanyList(data);
-        }
-      }
-    });
-  };
   // 组织查询、导出参数
   const getQueryParams = (pageProps?: any) => {
     const {
@@ -225,6 +199,8 @@ function PigTable(props: any, ref: any) {
       carParentPropertyCodeList,
       carTypeCodeList,
       manageCompanyCodeList,
+      stateDesc,
+      plateNumber,
       ...restParams
     } = formRef.current?.getFieldsValue();
     const { pageNum, pageSize } = pageParams;
@@ -235,19 +211,28 @@ function PigTable(props: any, ref: any) {
       ...restParams,
       pageNum: newPageNum || pageNum,
       pageSize: newPageSize || pageSize,
-      carrierIdList: carrierName && carrierName.length && carrierName.toString(),
-      bizTypeCodeList: bizTypeCodeList && bizTypeCodeList.length && bizTypeCodeList.toString(),
+      carrierIdList: (carrierName && carrierName.length && carrierName.toString()) || [], //承运商
+      stateCodeList: (stateDesc && stateDesc.length && stateDesc.toString()) || [], //当前节点
+      plateNumberList: (plateNumber && plateNumber.length && plateNumber.toString()) || [], //当前节点
+      bizTypeCodeList:
+        (bizTypeCodeList && bizTypeCodeList.length && bizTypeCodeList.toString()) || [],
       carChildPropertyCodeList:
-        carChildPropertyCodeList &&
-        carChildPropertyCodeList.length &&
-        carChildPropertyCodeList.toString(),
+        (carChildPropertyCodeList &&
+          carChildPropertyCodeList.length &&
+          carChildPropertyCodeList.toString()) ||
+        [],
       carParentPropertyCodeList:
-        carParentPropertyCodeList &&
-        carParentPropertyCodeList.length &&
-        carParentPropertyCodeList.toString(),
-      carTypeCodeList: carTypeCodeList && carTypeCodeList.length && carTypeCodeList.toString(),
+        (carParentPropertyCodeList &&
+          carParentPropertyCodeList.length &&
+          carParentPropertyCodeList.toString()) ||
+        [],
+      carTypeCodeList:
+        (carTypeCodeList && carTypeCodeList.length && carTypeCodeList.toString()) || [],
       manageCompanyCodeList:
-        manageCompanyCodeList && manageCompanyCodeList.length && manageCompanyCodeList.toString(),
+        (manageCompanyCodeList &&
+          manageCompanyCodeList.length &&
+          manageCompanyCodeList.toString()) ||
+        [],
       settleTimeEnd: settleTime && moment(settleTime[0]).format('YYYY-MM-DD HH:mm:ss'),
       settleTimeStart: settleTime && moment(settleTime[1]).format('YYYY-MM-DD HH:mm:ss'),
       stateOperateTimeEnd:
@@ -256,6 +241,49 @@ function PigTable(props: any, ref: any) {
         stateOperateTime && moment(stateOperateTime[1]).format('YYYY-MM-DD HH:mm:ss'),
     };
     return queryParams;
+  };
+
+  // 综合部、财务部、上传sap参数组织
+  const getSubmitParams = (record?: DataType) => {
+    const {
+      carrierName,
+      settleTime,
+      stateOperateTime,
+      bizTypeCodeList,
+      carChildPropertyCodeList,
+      carParentPropertyCodeList,
+      carTypeCodeList,
+      manageCompanyCodeList,
+      stateDesc,
+      debitCreditInvoiceCode,
+      orderNo,
+      settleNo,
+      plateNumber,
+    } = formRef.current?.getFieldsValue();
+
+    const queryParams = {
+      debitCreditInvoiceCode: debitCreditInvoiceCode || '', //借贷项发票编码
+      orderNo: orderNo || '', //	订单编号
+      settleNo: settleNo || '', //	结算单号
+      bizTypeCodeList: bizTypeCodeList || [], //业务类型编码
+      plateNumberList: plateNumber || [], //当前节点
+      carChildPropertyCodeList: carChildPropertyCodeList || [], //车辆子属性编码
+      carParentPropertyCodeList: carParentPropertyCodeList || [], //车辆父属性编码
+      carTypeCodeList: carTypeCodeList || [], //	车辆类型编码
+      carrierIdList: carrierName || [], //承运商
+      stateCodeList: stateDesc || [], //当前节点
+      manageCompanyCodeList: manageCompanyCodeList || [], //管理公司Id列表
+      settleTimeEnd: (settleTime && moment(settleTime[0]).format('YYYY-MM-DD HH:mm:ss')) || '',
+      settleTimeStart: (settleTime && moment(settleTime[1]).format('YYYY-MM-DD HH:mm:ss')) || '',
+      stateOperateTimeEnd:
+        (stateOperateTime && moment(stateOperateTime[0]).format('YYYY-MM-DD HH:mm:ss')) || '',
+      stateOperateTimeStart:
+        (stateOperateTime && moment(stateOperateTime[1]).format('YYYY-MM-DD HH:mm:ss')) || '',
+    };
+    // 如果是点击当前行操作
+    let params = record?.id ? { settleIdList: [record.id] } : queryParams;
+
+    return params;
   };
 
   // 刷新列表
@@ -268,21 +296,34 @@ function PigTable(props: any, ref: any) {
     tableRef?.current?.reset();
     handlePageParams({
       pageNum: 1,
-      pageSize: 1,
+      pageSize: 20,
     });
   };
 
+  // 获取所需字典
+  const getListByDict = () => {
+    const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
+    const {
+      state_enum = [],
+      car_attribute = [],
+      car_sub_attribute = [],
+      car_type = [],
+      mange_company = [],
+      order_type = [],
+    } = allDicts;
+    setStateDescList(state_enum);
+    setCarAttributeList(car_attribute);
+    setCarSubAttributeList(car_sub_attribute);
+    setCarTypeList(car_type);
+    setCompanyList(mange_company);
+    setOrderTypeList(order_type);
+  };
   useEffect(() => {
     queryCarrierPigList();
 
     queryCarrierList();
     queryCarCodeList();
-    getListByDict('state_enum'); // 节点下拉数据
-    getListByDict('car_type'); // 车辆类型
-    getListByDict('order_type'); // 业务类型
-    getListByDict('car_attribute'); // 车辆类型
-    getListByDict('car_sub_attribute'); // 车辆类型
-    getListByDict('mange_company'); // 车辆类型
+    getListByDict();
   }, []);
 
   // 分页查询
@@ -311,13 +352,11 @@ function PigTable(props: any, ref: any) {
   };
   // 综合部核对完成
   const handleCompositeSubmit = (record: any) => {
-    let data: any[] = tableData;
-    if (record && record.id) {
-      data = [record];
-    }
-    carrierPigCompositeSubmit(data).then((res: any) => {
+    let params = getSubmitParams(record);
+    carrierPigCompositeSubmit({ ...params }).then((res: any) => {
       if (res.code === 200) {
         message.success('综合部核对成功');
+        refreshData();
       } else {
         message.error(res.msg || '综合部核对失败');
       }
@@ -325,13 +364,12 @@ function PigTable(props: any, ref: any) {
   };
   // 财务核对完成
   const handleFinanceSubmit = (record: any) => {
-    let data: any[] = tableData;
-    if (record && record.id) {
-      data = [record];
-    }
-    carrierPigFinanceSubmit(data).then((res: any) => {
+    let params = getSubmitParams(record);
+
+    carrierPigFinanceSubmit({ ...params }).then((res: any) => {
       if (res.code === 200) {
         message.success('财务核对成功');
+        refreshData();
       } else {
         message.error(res.msg || '财务核对失败');
       }
@@ -339,15 +377,26 @@ function PigTable(props: any, ref: any) {
   };
   // 上传sap核对完成
   const handleSapSubmit = (record: any) => {
-    let data: any[] = tableData;
-    if (record && record.id) {
-      data = [record];
-    }
-    carrierPigSapSubmit(data).then((res: any) => {
+    let params = getSubmitParams(record);
+    carrierPigSapSubmit({ ...params }).then((res: any) => {
       if (res.code === 200) {
         message.success('上传sap核对成功');
+        refreshData();
       } else {
         message.error(res.msg || '上传sap核对失败');
+      }
+    });
+  };
+
+  // 再次修订
+  const handlePigRollback = (record: DataType) => {
+    let params = getSubmitParams(record);
+    pigRollback({ ...params }).then((res: any) => {
+      if (res.code === 200) {
+        message.success('再次修订成功');
+        refreshData();
+      } else {
+        message.error(res.msg || '再次修订失败');
       }
     });
   };
@@ -357,9 +406,6 @@ function PigTable(props: any, ref: any) {
     if (record && record.id) {
       data = [record];
     }
-
-    console.log('保存数据了');
-    return;
     carrierPigSapSave({ settleModifyInfoList: data }).then((res: any) => {
       if (res.code === 200) {
         message.success('保存数据成功');
@@ -390,6 +436,9 @@ function PigTable(props: any, ref: any) {
               })}
             </div>
           ),
+          onOk() {
+            refreshData();
+          },
           okText: '确认',
           cancelText: '取消',
         });
@@ -398,13 +447,26 @@ function PigTable(props: any, ref: any) {
       }
     });
   };
-  // 再次修订
-  const handlePigRollback = (record: DataType) => {
-    pigRollback({ ...record }).then((res: any) => {
+
+  // 人工计算
+  const handlesetManualCalculation = (record: DataType) => {
+    setSelectRowItem(record);
+    setManualCalculationVisible(true);
+  };
+  // 手动修改保存
+  const handleManuallyModify = (values: any) => {
+    let params = {
+      ...values,
+      id: selectRowItem.id,
+    };
+    pigManuallyModify({ ...params }).then((res: any) => {
       if (res.code === 200) {
-        message.success('再次修订成功');
+        message.success('保存成功');
+        refreshData();
+        setSelectRowItem({});
+        setManualCalculationVisible(false);
       } else {
-        message.error(res.msg || '再次修订失败');
+        message.error(res.msg || '保存失败');
       }
     });
   };
@@ -480,7 +542,7 @@ function PigTable(props: any, ref: any) {
 
   // 查看当前节点信息
   const handlePreviewNode = (record: DataType) => {
-    setSlectRowKey(record.id);
+    setSelectRowItem(record);
     setNodeModalVisible(true);
   };
   const columns = [
@@ -495,6 +557,8 @@ function PigTable(props: any, ref: any) {
       valueEnum: carrierList,
       fieldProps: {
         mode: 'multiple',
+        maxTagCount: 1,
+
         showSearch: true,
         optionFilterProp: 'children',
         filterOption: (input: any, option: any) => (option?.label ?? '').includes(input),
@@ -565,6 +629,8 @@ function PigTable(props: any, ref: any) {
       fieldProps: {
         mode: 'multiple',
         showSearch: true,
+        maxTagCount: 1,
+
         optionFilterProp: 'children',
         filterOption: (input, option) =>
           (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
@@ -915,6 +981,7 @@ function PigTable(props: any, ref: any) {
       valueType: 'select',
       fieldProps: {
         mode: 'multiple',
+        maxTagCount: 1,
       },
       formItemProps: { label: '选择节点' },
       valueEnum: formatDictData(stateDescList),
@@ -953,6 +1020,7 @@ function PigTable(props: any, ref: any) {
       valueType: 'select',
       fieldProps: {
         mode: 'multiple',
+        maxTagCount: 1,
       },
       valueEnum: formatDictData(carTypeList),
       hideInTable: true, //不出现在表格列中
@@ -966,6 +1034,7 @@ function PigTable(props: any, ref: any) {
       valueType: 'select',
       fieldProps: {
         mode: 'multiple',
+        maxTagCount: 1,
       },
       valueEnum: formatDictData(carAttributeList),
       hideInTable: true, //不出现在表格列中
@@ -979,6 +1048,7 @@ function PigTable(props: any, ref: any) {
       valueType: 'select',
       fieldProps: {
         mode: 'multiple',
+        maxTagCount: 1,
       },
       valueEnum: formatDictData(carSubAttributeList),
       hideInTable: true, //不出现在表格列中
@@ -992,6 +1062,7 @@ function PigTable(props: any, ref: any) {
       valueType: 'select',
       fieldProps: {
         mode: 'multiple',
+        maxTagCount: 1,
       },
       valueEnum: formatDictData(orderTypeList),
       hideInTable: true, //不出现在表格列中
@@ -1005,6 +1076,7 @@ function PigTable(props: any, ref: any) {
       valueType: 'select',
       fieldProps: {
         mode: 'multiple',
+        maxTagCount: 1,
       },
       valueEnum: formatDictData(companyList),
       hideInTable: true, //不出现在表格列中
@@ -1033,6 +1105,12 @@ function PigTable(props: any, ref: any) {
                     e.stopPropagation();
                   },
                 }}
+                cancelButtonProps={{
+                  onMouseLeave: (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  },
+                }}
                 okText="确定"
                 cancelText="取消"
               >
@@ -1047,6 +1125,12 @@ function PigTable(props: any, ref: any) {
                   handleFinanceSubmit(record);
                 }}
                 okButtonProps={{
+                  onMouseLeave: (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  },
+                }}
+                cancelButtonProps={{
                   onMouseLeave: (e) => {
                     e.preventDefault();
                     e.stopPropagation();
@@ -1070,6 +1154,12 @@ function PigTable(props: any, ref: any) {
                     e.stopPropagation();
                   },
                 }}
+                cancelButtonProps={{
+                  onMouseLeave: (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  },
+                }}
                 okText="确定"
                 cancelText="取消"
               >
@@ -1088,13 +1178,30 @@ function PigTable(props: any, ref: any) {
                     e.stopPropagation();
                   },
                 }}
+                cancelButtonProps={{
+                  onMouseLeave: (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  },
+                }}
                 okText="确定"
                 cancelText="取消"
               >
                 <span style={{ color: '#ccc', cursor: 'pointer' }}>再次修订</span>
               </Popconfirm>
             )}
-            <div style={{ color: '#1890ff', cursor: 'pointer' }}>人工计算</div>
+            <div
+              style={{ color: '#1890ff', cursor: 'pointer' }}
+              onMouseLeave={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+              }}
+              onClick={() => {
+                handlesetManualCalculation(record);
+              }}
+            >
+              人工计算
+            </div>
           </div>
         );
       },
@@ -1110,12 +1217,22 @@ function PigTable(props: any, ref: any) {
   const nodeMsgModalProps = {
     nodeModalVisible,
     setNodeModalVisible,
-    selectRowKey,
+    setSelectRowItem,
+    selectRowItem,
+  };
+  const manualCalculationProps = {
+    manualCalculationVisible,
+    setManualCalculationVisible,
+    setSelectRowItem,
+    handleManuallyModify,
+    formLabel: '公里数补贴',
+    formName: 'subsidyFee',
   };
   return (
     <GridContent>
       {uploadModalVisible ? <UploadFile {...uploadProps} /> : ''}
       {nodeModalVisible ? <NodeMsgModal {...nodeMsgModalProps} /> : ''}
+      {manualCalculationVisible ? <ManualCalculationModal {...manualCalculationProps} /> : ''}
 
       <ProTable
         className={styles.proTable}

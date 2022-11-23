@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-16 13:13:03
- * @LastEditTime: 2022-11-23 09:14:50
+ * @LastEditTime: 2022-11-23 18:20:53
  */
 import { apiPost, apiGet } from '@/utils/axiosFn';
 import { message } from 'antd';
@@ -60,6 +60,10 @@ export const batchPigImport = async (data: any) => {
 // 再次修订
 export const pigRollback = async (data: any) => {
   return await apiPost(`/logistics/settle/carrier/pig/rollback`, data);
+};
+// 手动修改
+export const pigManuallyModify = async (data: any) => {
+  return await apiPost(`/logistics/settle/carrier/pig/manuallyModify`, data);
 };
 // 查询单个结算单的审批历史
 export const getPigHistoryById = async (params: any) => {
@@ -133,4 +137,8 @@ export const feedRollback = async (data: any) => {
 // 批量导入
 export const batchFeedImport = async (data: any) => {
   return await apiPost(`/logistics/settle/carrier/feed/batchImport`, data);
+};
+// 手动修改
+export const feedManuallyModify = async (data: any) => {
+  return await apiPost(`/logistics/settle/carrier/feed/manuallyModify`, data);
 };
