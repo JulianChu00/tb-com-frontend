@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-17 16:12:58
- * @LastEditTime: 2022-11-21 17:04:32
+ * @LastEditTime: 2022-11-23 13:46:08
  */
 import React, { useState, useEffect } from 'react';
 import { Modal, Table } from 'antd';
@@ -15,7 +15,8 @@ import { getPigHistoryById } from '@/services/Expense';
 interface modalProps {
   nodeModalVisible: boolean;
   setNodeModalVisible: (val: boolean) => void;
-  selectRowKey: string | number;
+  setSelectRowItem: (val: any) => void;
+  selectRowItem: any;
 }
 const NodeMsgModal: React.FC<modalProps> = (props) => {
   const columns = [
@@ -68,9 +69,10 @@ const NodeMsgModal: React.FC<modalProps> = (props) => {
   const [historyModalVisible, setHistoryModalVisible] = useState(false);
   const [histroyData, setHistroyData] = useState([]); //历史数据
   const [loading, setLoading] = useState(false);
-  const { nodeModalVisible, setNodeModalVisible, selectRowKey } = props;
+  const { nodeModalVisible, setSelectRowItem, setNodeModalVisible, selectRowItem } = props;
   const handleCancel = () => {
     setNodeModalVisible(false);
+    setSelectRowItem({});
   };
   // 查看原始数据
   const handlePreviewHistory = (record: any) => {
@@ -114,7 +116,7 @@ const NodeMsgModal: React.FC<modalProps> = (props) => {
             const queryParams = {
               pageNum: current,
               pageSize,
-              id: selectRowKey,
+              id: selectRowItem.id,
             };
             return getPigHistoryById(queryParams);
           }}

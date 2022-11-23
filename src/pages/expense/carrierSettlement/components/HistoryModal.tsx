@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-17 16:49:00
- * @LastEditTime: 2022-11-23 10:59:02
+ * @LastEditTime: 2022-11-23 15:59:03
  */
 
 import React, { useState } from 'react';
@@ -46,12 +46,12 @@ const PigHistoryModal: React.FC<PigHistoryProp> = (props) => {
       width: 200,
       fixed: 'left',
       search: false,
-
       align: align,
-      // render: () => {
-      //   //包月车是蓝色字体
-      //   return <span style={{ color: '#1890ff' }}>ssssss</span>;
-      // },
+      render: (text: string, record: any) => {
+        const { rentalFee } = record;
+        //包月车是蓝色字体(包车费大于0)
+        return <span style={{ color: rentalFee > 0 ? '#1890ff' : '' }}>{text}</span>;
+      },
     },
     {
       title: '借贷项发票编码',
@@ -109,23 +109,31 @@ const PigHistoryModal: React.FC<PigHistoryProp> = (props) => {
       title: '货物数据',
       align: align,
       search: false,
-
       children: [
         {
-          title: '货物名称/类型',
+          title: '货物名称/类型 (货物重量(吨)/头数)',
           dataIndex: 'goodsName',
           key: 'goodsName',
           width: 200,
           align: align,
           search: false,
-        },
-        {
-          title: '货物重量(吨)/数量',
-          dataIndex: 'goodsName',
-          key: 'goodsName',
-          width: 200,
-          align: align,
-          search: false,
+          render: (text: string, record: any) => {
+            // 考虑多个货物情况 （换行展示）
+            return (
+              <Tooltip
+                placement="top"
+                title={
+                  <div>
+                    <span>死亡数：【1头】</span>
+                    <span>缺少数：【1头】</span>
+                    <div>备注说明:xxxxxx</div>
+                  </div>
+                }
+              >
+                <span>{text}</span>
+              </Tooltip>
+            );
+          },
         },
       ],
     },

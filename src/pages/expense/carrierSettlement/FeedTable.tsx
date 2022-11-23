@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-11-23 09:47:32
+ * @LastEditTime: 2022-11-23 19:20:56
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 
@@ -19,9 +19,10 @@ import { useCallbackState, exportData, getCurrentDate } from '@/utils/utils';
 
 import UploadFile from '../../basicManage/driverManage/UploadFile';
 import NodeMsgModal from './components/NodeMsgModal';
+import ManualCalculationModal from './components/ManualCalculationModal';
+
 import { LeftStatusAction, RightNormalAction } from './components/TableAction';
 import PaginationIndex from './components/PaginationIndex';
-import { getDictDataList } from '@/services/Common';
 import { getCarrierList } from '@/services/Basic';
 import {
   carrierFeedList,
@@ -31,10 +32,10 @@ import {
   carrierFeedSapSave,
   carrierFeedSapShare,
   feedRollback,
+  feedManuallyModify,
 } from '@/services/Expense';
 import { getCarList } from '@/services/Basic';
 
-const { Option } = Select;
 const align = 'center';
 
 interface DataType {
@@ -144,8 +145,9 @@ function FeedTable(props: any, ref: any) {
     pageSize: 20,
   });
 
+  const [manualCalculationVisible, setManualCalculationVisible] = useState(false); //人工计算弹窗
   const [nodeModalVisible, setNodeModalVisible] = useState(false); //节点信息弹窗
-  const [selectRowKey, setSlectRowKey] = useState<string | number>(''); //当前点击数据Id
+  const [selectRowItem, setSelectRowItem] = useState({}); //当前点击数据Id
 
   // 获取承运商下拉
   const queryCarrierList = () => {
@@ -230,7 +232,7 @@ function FeedTable(props: any, ref: any) {
     tableRef?.current?.reset();
     handlePageParams({
       pageNum: 1,
-      pageSize: 1,
+      pageSize: 20,
     });
   };
   // 刷新列表
@@ -241,34 +243,25 @@ function FeedTable(props: any, ref: any) {
     queryCarrierFeedList();
     queryCarrierList();
     queryCarCodeList();
-
-    getListByDict('state_enum'); // 节点下拉数据
-    getListByDict('car_type'); // 车辆类型
-    getListByDict('order_type'); // 业务类型
-    getListByDict('car_attribute'); // 车辆类型
-    getListByDict('car_sub_attribute'); // 车辆类型
-    getListByDict('mange_company'); // 车辆类型
+    getListByDict();
   }, []);
   // 获取字典
-  const getListByDict = (type: any) => {
-    getDictDataList({ dictType: type }).then((res: any) => {
-      if (res.code == 200) {
-        const data = res.rows;
-        if (type === 'state_enum') {
-          setStateDescList(data);
-        } else if (type === 'car_attribute') {
-          setCarAttributeList(data);
-        } else if (type === 'car_sub_attribute') {
-          setCarSubAttributeList(data);
-        } else if (type === 'car_type') {
-          setCarTypeList(data);
-        } else if (type === 'order_type') {
-          setOrderTypeList(data);
-        } else if (type === 'mange_company') {
-          setCompanyList(data);
-        }
-      }
-    });
+  const getListByDict = () => {
+    const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
+    const {
+      state_enum = [],
+      car_attribute = [],
+      car_sub_attribute = [],
+      car_type = [],
+      mange_company = [],
+      order_type = [],
+    } = allDicts;
+    setStateDescList(state_enum);
+    setCarAttributeList(car_attribute);
+    setCarSubAttributeList(car_sub_attribute);
+    setCarTypeList(car_type);
+    setCompanyList(mange_company);
+    setOrderTypeList(order_type);
   };
   // 分页查询
   const handlePageParams = (obj: any) => {
@@ -294,15 +287,55 @@ function FeedTable(props: any, ref: any) {
       `承运商-饲料结算单-${getCurrentDate('MMDD')}.xlsx`,
     );
   };
+
+  // 综合部、财务部、上传sap参数组织
+  const getSubmitParams = (record?: DataType) => {
+    const {
+      carrierName,
+      settleTime,
+      stateOperateTime,
+      bizTypeCodeList,
+      carChildPropertyCodeList,
+      carParentPropertyCodeList,
+      carTypeCodeList,
+      manageCompanyCodeList,
+      stateDesc,
+      debitCreditInvoiceCode,
+      orderNo,
+      settleNo,
+    } = formRef.current?.getFieldsValue();
+
+    const queryParams = {
+      debitCreditInvoiceCode: debitCreditInvoiceCode || '', //借贷项发票编码
+      orderNo: orderNo || '', //	订单编号
+      settleNo: settleNo || '', //	结算单号
+      bizTypeCodeList: bizTypeCodeList || [], //业务类型编码
+      carChildPropertyCodeList: carChildPropertyCodeList || [], //车辆子属性编码
+      carParentPropertyCodeList: carParentPropertyCodeList || [], //车辆父属性编码
+      carTypeCodeList: carTypeCodeList || [], //	车辆类型编码
+      carrierIdList: carrierName || [], //承运商
+      stateCodeList: stateDesc || [], //当前节点
+      manageCompanyCodeList: manageCompanyCodeList || [], //管理公司Id列表
+      settleTimeEnd: (settleTime && moment(settleTime[0]).format('YYYY-MM-DD HH:mm:ss')) || '',
+      settleTimeStart: (settleTime && moment(settleTime[1]).format('YYYY-MM-DD HH:mm:ss')) || '',
+      stateOperateTimeEnd:
+        (stateOperateTime && moment(stateOperateTime[0]).format('YYYY-MM-DD HH:mm:ss')) || '',
+      stateOperateTimeStart:
+        (stateOperateTime && moment(stateOperateTime[1]).format('YYYY-MM-DD HH:mm:ss')) || '',
+    };
+    // 如果是点击当前行操作
+    let params = record?.id ? { settleIdList: [record.id] } : queryParams;
+
+    return params;
+  };
   // 综合部核对完成
   const handleCompositeSubmit = (record: any) => {
-    let data: any[] = tableData;
-    if (record && record.id) {
-      data = [record];
-    }
-    carrierFeedCompositeSubmit(data).then((res: any) => {
+    let params = getSubmitParams(record);
+
+    carrierFeedCompositeSubmit({ ...params }).then((res: any) => {
       if (res.code === 200) {
         message.success('综合部核对成功');
+        refreshData();
       } else {
         message.error(res.mag || '综合部核对失败');
       }
@@ -310,13 +343,11 @@ function FeedTable(props: any, ref: any) {
   };
   // 财务核对完成
   const handleFinanceSubmit = (record: any) => {
-    let data: any[] = tableData;
-    if (record && record.id) {
-      data = [record];
-    }
-    carrierFeedFinanceSubmit(data).then((res: any) => {
+    let params = getSubmitParams(record);
+    carrierFeedFinanceSubmit({ ...params }).then((res: any) => {
       if (res.code === 200) {
         message.success('财务核对成功');
+        refreshData();
       } else {
         message.error(res.mag || '财务核对失败');
       }
@@ -324,15 +355,27 @@ function FeedTable(props: any, ref: any) {
   };
   // 上传sap核对完成
   const handleSapSubmit = (record: any) => {
-    let data: any[] = tableData;
-    if (record && record.id) {
-      data = [record];
-    }
-    carrierFeedSapSubmit(data).then((res: any) => {
+    let params = getSubmitParams(record);
+
+    carrierFeedSapSubmit({ ...params }).then((res: any) => {
       if (res.code === 200) {
         message.success('上传sap核对成功');
+        refreshData();
       } else {
         message.error(res.mag || '上传sap核对失败');
+      }
+    });
+  };
+  // 再次修订
+  const handlePigRollback = (record: DataType) => {
+    let params = getSubmitParams(record);
+
+    feedRollback({ ...params }).then((res: any) => {
+      if (res.code === 200) {
+        message.success('再次修订成功');
+        refreshData();
+      } else {
+        message.error(res.mag || '再次修订失败');
       }
     });
   };
@@ -345,6 +388,7 @@ function FeedTable(props: any, ref: any) {
     carrierFeedSapSave({ settleModifyInfoList: data }).then((res: any) => {
       if (res.code === 200) {
         message.success('保存数据成功');
+        refreshData();
       } else {
         message.error(res.mag || '保存数据失败');
       }
@@ -380,16 +424,29 @@ function FeedTable(props: any, ref: any) {
       }
     });
   };
-  // 再次修订
-  const handlePigRollback = (record: DataType) => {
-    feedRollback({ ...record }).then((res: any) => {
+  // 人工计算
+  const handlesetManualCalculation = (record: DataType) => {
+    setSelectRowItem(record);
+    setManualCalculationVisible(true);
+  };
+  // 手动修改保存
+  const handleManuallyModify = (values: any) => {
+    let params = {
+      ...values,
+      id: selectRowItem.id,
+    };
+    feedManuallyModify({ ...params }).then((res: any) => {
       if (res.code === 200) {
-        message.success('再次修订成功');
+        message.success('保存成功');
+        refreshData();
+        setSelectRowItem({});
+        setManualCalculationVisible(false);
       } else {
-        message.error(res.mag || '再次修订失败');
+        message.error(res.msg || '保存失败');
       }
     });
   };
+
   // 输入表格数据
   const handleInputChange = (val: number | string, name: string, id: React.Key) => {
     let new_tableData = tableData.map((item: DataType) => {
@@ -406,9 +463,59 @@ function FeedTable(props: any, ref: any) {
     });
     setTableData(new_tableData);
   };
+  // 鼠标离开行
+  const handleMouseLeave = (record: DataType) => {
+    setEditRowkey('');
+    // 取出当前修改的数据 提交给后台接口
+    let currentRow: DataType | undefined = tableData.find((it) => it.id === record.id);
+    let new_currentRow = {
+      ...currentRow,
+      totalMileage: Number(currentRow?.totalMileage?.toFixed(2)) || 0,
+      navigationMileage: Number(currentRow?.navigationMileage?.toFixed(2)) || 0,
+      settlementMileage: Number(currentRow?.settlementMileage?.toFixed(2)) || 0,
+      fuelInAdvance: Number(currentRow?.fuelInAdvance?.toFixed(2)) || 0,
+      tollInAdvance: Number(currentRow?.tollInAdvance?.toFixed(2)) || 0,
+      lossPenalty: Number(currentRow?.lossPenalty?.toFixed(2)) || 0,
+    };
+    // 计算 且数据入库
+    handleSapSave(new_currentRow);
+
+    // 只计算 不入库做法
+    // carrierPigSapSave({ settleModifyInfoList: [new_currentRow] }).then((res: any) => {
+    //   if (res.code === 200) {
+    //     // 调用接口计算合计 塞到数据中
+    //     let new_tableData = tableData.map((item: DataType) => {
+    //       if (item.id === new_currentRow.id) {
+    //         return {
+    //           ...item,
+    //           total: res.data, //保存后的合计数据
+    //           carWashingFee: Number(item.carWashingFee?.toFixed(2)) || 0,
+    //           settlementMileage: Number(item.settlementMileage?.toFixed(2)) || 0,
+    //           cateringFee: Number(item.cateringFee?.toFixed(2)) || 0,
+    //           hotelExpense: Number(item.hotelExpense?.toFixed(2)) || 0,
+    //           ureaFee: Number(item.ureaFee?.toFixed(2)) || 0,
+    //           otherExpenses: Number(item.otherExpenses?.toFixed(2)) || 0,
+    //           tollInAdvance: Number(item.tollInAdvance?.toFixed(2)) || 0,
+    //           fuelInAdvance: Number(item.fuelInAdvance?.toFixed(2)) || 0,
+    //           lossPenalty: Number(item.lossPenalty?.toFixed(2)) || 0,
+    //           rentalFee: Number(item.rentalFee?.toFixed(2)) || 0,
+    //         };
+    //       } else {
+    //         return {
+    //           ...item,
+    //         };
+    //       }
+    //     });
+    //     setTableData(new_tableData);
+    //   } else {
+    //     message.error(res.msg || '保存数据失败');
+    //   }
+    // });
+  };
+
   // 查看当前节点信息
   const handlePreviewNode = (record: DataType) => {
-    setSlectRowKey(record.id);
+    setSelectRowItem(record);
     setNodeModalVisible(true);
   };
   const columns = [
@@ -442,6 +549,11 @@ function FeedTable(props: any, ref: any) {
       fixed: 'left',
 
       align: align,
+      render: (text: string, record: DataType) => {
+        const { rentalFee } = record;
+        //包月车是蓝色字体(包车费大于0)
+        return <span style={{ color: rentalFee > 0 ? '#1890ff' : '' }}>{text}</span>;
+      },
       // render: () => {
       //   //包月车是蓝色字体
       //   return <span style={{ color: '#1890ff' }}>ssssss</span>;
@@ -822,11 +934,23 @@ function FeedTable(props: any, ref: any) {
         const { stateDesc } = record;
         return (
           <div>
-            {stateDesc == 1 && currentUserRole.includes('zhbwlzy') && (
+            {stateDesc == 1 && currentUserRole.includes('ysywbddzy-sl') && (
               <Popconfirm
                 title="确定核对吗?"
                 onConfirm={() => {
                   handleCompositeSubmit(record);
+                }}
+                okButtonProps={{
+                  onMouseLeave: (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  },
+                }}
+                cancelButtonProps={{
+                  onMouseLeave: (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  },
                 }}
                 okText="确定"
                 cancelText="取消"
@@ -840,6 +964,18 @@ function FeedTable(props: any, ref: any) {
                 onConfirm={() => {
                   handleFinanceSubmit(record);
                 }}
+                okButtonProps={{
+                  onMouseLeave: (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  },
+                }}
+                cancelButtonProps={{
+                  onMouseLeave: (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  },
+                }}
                 okText="确定"
                 cancelText="取消"
               >
@@ -851,6 +987,18 @@ function FeedTable(props: any, ref: any) {
                 title="确定上传SAP吗?"
                 onConfirm={() => {
                   handleSapSubmit(record);
+                }}
+                okButtonProps={{
+                  onMouseLeave: (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  },
+                }}
+                cancelButtonProps={{
+                  onMouseLeave: (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  },
                 }}
                 okText="确定"
                 cancelText="取消"
@@ -864,12 +1012,36 @@ function FeedTable(props: any, ref: any) {
                 onConfirm={() => {
                   handlePigRollback(record);
                 }}
+                okButtonProps={{
+                  onMouseLeave: (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  },
+                }}
+                cancelButtonProps={{
+                  onMouseLeave: (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  },
+                }}
                 okText="确定"
                 cancelText="取消"
               >
                 <span style={{ color: '#ccc', cursor: 'pointer' }}>再次修订</span>
               </Popconfirm>
             )}
+            <div
+              style={{ color: '#1890ff', cursor: 'pointer' }}
+              onMouseLeave={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+              }}
+              onClick={() => {
+                handlesetManualCalculation(record);
+              }}
+            >
+              人工计算
+            </div>
           </div>
         );
       },
@@ -885,12 +1057,22 @@ function FeedTable(props: any, ref: any) {
   const nodeMsgModalProps = {
     nodeModalVisible,
     setNodeModalVisible,
-    selectRowKey,
+    setSelectRowItem,
+    selectRowItem,
+  };
+  const manualCalculationProps = {
+    manualCalculationVisible,
+    setManualCalculationVisible,
+    setSelectRowItem,
+    handleManuallyModify,
+    formLabel: '吨位运费',
+    formName: 'tonnageFreight',
   };
   return (
     <GridContent>
       {uploadModalVisible ? <UploadFile {...uploadProps} /> : ''}
       {nodeModalVisible ? <NodeMsgModal {...nodeMsgModalProps} /> : ''}
+      {manualCalculationVisible ? <ManualCalculationModal {...manualCalculationProps} /> : ''}
 
       <ProTable
         className={styles.proTable}
@@ -899,20 +1081,6 @@ function FeedTable(props: any, ref: any) {
         actionRef={tableRef}
         formRef={formRef}
         pagination={false}
-        // pagination={{
-        //   total: totalData,
-        //   showSizeChanger: true,
-        //   pageSize: pageParams.pageSize,
-        //   current: pageParams.pageNum,
-        //   onChange: (page: number, pageSize: number) => {
-        //     let obj = {
-        //       pageNum: page,
-        //       pageSize: pageSize,
-        //     };
-        //     handlePageParams(obj);
-        //   },
-        //   onShowSizeChange: () => {},
-        // }}
         options={false}
         bordered
         dataSource={tableData}
@@ -952,20 +1120,7 @@ function FeedTable(props: any, ref: any) {
             },
             // 鼠标移出行
             onMouseLeave: (event) => {
-              setEditRowkey(null);
-              let new_tableData = tableData.map((item: DataType) => {
-                if (item.id === record.id) {
-                  return {
-                    ...item,
-                    carWashingFee: Number(item.carWashingFee.toFixed(2)) || 0,
-                  };
-                } else {
-                  return {
-                    ...item,
-                  };
-                }
-              });
-              setTableData(new_tableData);
+              handleMouseLeave(record);
             },
           };
         }}
