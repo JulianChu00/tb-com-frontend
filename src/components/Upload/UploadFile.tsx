@@ -30,7 +30,7 @@ const UploadFile: React.FC<uploadProps> = (props) => {
 
   let fileList: any = [];
 
-  if (value) {
+  if (value && typeof value === 'object') {
     fileList = [
       {
         uid: value.id,

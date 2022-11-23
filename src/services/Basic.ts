@@ -184,7 +184,7 @@ export const carUnbindDriver = async (params: any) => {
 }
 // 获取车辆详细信息
 export const getCarDetail = async (id: any) => {
-  return await apiGet(`/logistics/car/${id}`, '');
+  return await apiGet(`/logistics/car/getInfo/${id}`, '');
 };
 // 获取司机列表
 export const getDriverBindInfo = async (data: any) => {
