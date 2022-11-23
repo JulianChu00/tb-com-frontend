@@ -81,7 +81,8 @@ const App: React.FC = () => {
           phoneNumber,
           carTypeCode,
           plateNumber,
-          contractTime,
+          contractStartTime,
+          contractEndTime,
           tareWeight,
           fuel,
           grossWeight,
@@ -98,35 +99,39 @@ const App: React.FC = () => {
           licenseNo,
           remark,
         } = res.data;
+
         form.setFieldsValue({
           carrierId,
-          manageCompanyCode,
-          // carAttributeCode,
-          // carSubAttributeCode,
-          // carStateCode,
-          // orderType,
-          // driverId,
-          // secondDriverId,
-          // phoneNumber,
-          // carTypeCode,
-          // plateNumber,
-          // contractTime,
-          // tareWeight,
-          // fuel,
-          // grossWeight,
-          // licensePlateColorCode,
-          // carBrandCode,
-          // frameNumber,
-          // fuelTypeCode,
-          // carDimensions,
-          // // carPicture,
-          // insuranceAmount,
-          // productionDate,
-          // registerDate,
-          // validityDrivingLicense,
-          // licenseNo,
-          // remark,
-        })        
+          manageCompanyCode: `${manageCompanyCode}`,
+          carAttributeCode: `${carAttributeCode}`,
+          carSubAttributeCode: `${carSubAttributeCode}`,
+          carStateCode: `${carStateCode}`,
+          orderType: `${orderType}`,
+          driverId: `${driverId}`,
+          secondDriverId,
+          phoneNumber,
+          carTypeCode: `${carTypeCode}`,
+          plateNumber,
+          contractTime: [
+            moment(contractStartTime, 'YYYY-MM-DD'),
+            moment(contractEndTime, 'YYYY-MM-DD'),
+          ],
+          tareWeight,
+          fuel,
+          grossWeight,
+          licensePlateColorCode: `${licensePlateColorCode}`,
+          carBrandCode: `${carBrandCode}`,
+          frameNumber,
+          fuelTypeCode: `${fuelTypeCode}`,
+          carDimensions,
+          // carPicture,
+          insuranceAmount,
+          productionDate: moment(productionDate, 'YYYY-MM-DD'),
+          registerDate: moment(registerDate, 'YYYY-MM-DD'),
+          validityDrivingLicense: moment(validityDrivingLicense, 'YYYY-MM-DD'),
+          licenseNo,
+          remark,
+        });
       }
     });
   };
@@ -188,29 +193,30 @@ const App: React.FC = () => {
     setContractTime(v2);
   };
   const onFinish = (values: any) => {
-    if (operateType === '新增') {
-      const params = {
-        ...values,
-        contractStartTime: contractTime[0],
-        contractEndTime: contractTime[1],
-        manageCompanyDesc: currentManageCompany.dictLabel,
-        carAttributeDesc: currentCarAttribute.dictLabel,
-        carSubAttributeDesc: currentCarSubAttribute.dictLabel,
-        carStateDesc: currentCarState.dictLabel,
-        orderTypeDesc: currentOrderType.dictLabel,
-        driverName: currentDriver.driverName, //
-        carTypeDesc: currentCarType.dictLabel,
-        secondDriverName: currentSecondDriver.driverName || null, //
-        carBrandDesc: currentCarBrand.dictLabel || null,
-        licensePlateColorDesc: currentPlateColor.dictLabel || null,
-        fuelTypeDesc: currentFuelType.dictLabel || null, // 燃油种类
-      };
-      for (let key in params) {
-        if (!params[key]) {
-          delete params.key;
-        }
+    const params = {
+      ...values,
+      carrierName: currentCarrier.company,
+      contractStartTime: contractTime[0],
+      contractEndTime: contractTime[1],
+      manageCompanyDesc: currentManageCompany.dictLabel,
+      carAttributeDesc: currentCarAttribute.dictLabel,
+      carSubAttributeDesc: currentCarSubAttribute.dictLabel,
+      carStateDesc: currentCarState.dictLabel,
+      orderTypeDesc: currentOrderType.dictLabel,
+      driverName: currentDriver.driverName, //
+      carTypeDesc: currentCarType.dictLabel,
+      secondDriverName: currentSecondDriver.driverName || null, //
+      carBrandDesc: currentCarBrand.dictLabel || null,
+      licensePlateColorDesc: currentPlateColor.dictLabel || null,
+      fuelTypeDesc: currentFuelType.dictLabel || null, // 燃油种类
+    };
+    for (let key in params) {
+      if (!params[key]) {
+        delete params.key;
       }
-      delete params.contractTime;
+    }
+    delete params.contractTime;
+    if (operateType === '新增') {
       addCar(params).then((res: any) => {
         if (res.code == 200) {
           message.success(res.msg);
@@ -218,11 +224,13 @@ const App: React.FC = () => {
         }
       });
     } else {
-      const params = {
-        id: carId,
-        ...values,
+      const _params = {
+        ...params,
+        ...{
+          id: carId,
+        },
       };
-      editCar(params).then((res: any) => {
+      editCar(_params).then((res: any) => {
         if (res.code == 200) {
           message.success(res.msg);
           history.goBack();
@@ -231,9 +239,7 @@ const App: React.FC = () => {
     }
   };
 
-  const onFinishFailed = (errorInfo: any) => {
-    console.log('Failed:', errorInfo);
-  };
+  const onFinishFailed = (errorInfo: any) => {};
   const validateMessages = {
     required: '${label}必填',
   };
@@ -257,8 +263,6 @@ const App: React.FC = () => {
     },
   };
   const beforeUpload = (file: RcFile) => {
-    console.log(file.type);
-
     const isImage = file.type.includes('image');
     if (!isImage) {
       message.error('只能上传图片格式!');
@@ -268,6 +272,9 @@ const App: React.FC = () => {
       message.error('图片不能超过10MB!');
     }
     return isImage && isLt10M;
+  };
+  const changeCarrier = (value, option) => {
+    setCurrentCarrier(option);
   };
   const changeManageCompany = (value, option) => {
     setCurrentManageCompany(option);
@@ -330,13 +337,14 @@ const App: React.FC = () => {
             <Form.Item label="所属公司" name="carrierId" rules={[{ required: true }]}>
               <Select
                 showSearch
-                value={currentCarrier}
+                // value={currentCarrier.companyId}
                 style={{ width: 280 }}
                 options={allCarrier}
                 fieldNames={{ label: 'company', value: 'companyId' }}
                 filterOption={(input, option) => {
                   return option?.['company'].toLowerCase().includes(input.toLowerCase());
                 }}
+                onChange={changeCarrier}
               />
             </Form.Item>
           </Col>
@@ -344,7 +352,7 @@ const App: React.FC = () => {
             <Form.Item label="管理公司" name="manageCompanyCode" rules={[{ required: true }]}>
               <Select
                 showSearch
-                value={currentManageCompany}
+                // value={currentManageCompany.dictValue}
                 style={{ width: 280 }}
                 options={allManageCompany}
                 fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
@@ -360,7 +368,7 @@ const App: React.FC = () => {
           <Col span={12}>
             <Form.Item label="车辆属性" name="carAttributeCode" rules={[{ required: true }]}>
               <Select
-                value={currentCarAttribute.dictValue}
+                // value={currentCarAttribute.dictValue}
                 style={{ width: 280 }}
                 options={carAttributeOptions}
                 fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
@@ -371,7 +379,7 @@ const App: React.FC = () => {
           <Col span={12}>
             <Form.Item label="车辆性质" name="carSubAttributeCode" rules={[{ required: true }]}>
               <Select
-                value={currentCarSubAttribute.dictValue}
+                // value={currentCarSubAttribute.dictValue}
                 style={{ width: 280 }}
                 options={carSubAttributeOptions}
                 fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
@@ -384,7 +392,7 @@ const App: React.FC = () => {
           <Col span={12}>
             <Form.Item label="车辆状态" name="carStateCode" rules={[{ required: true }]}>
               <Select
-                value={currentCarState.dictValue}
+                // value={currentCarState.dictValue}
                 style={{ width: 280 }}
                 options={carStateOptions}
                 fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
@@ -395,7 +403,7 @@ const App: React.FC = () => {
           <Col span={12}>
             <Form.Item label="货运类型" name="orderType" rules={[{ required: true }]}>
               <Select
-                value={currentOrderType.dictValue}
+                // value={currentOrderType.dictValue}
                 style={{ width: 280 }}
                 options={orderTypeOptions}
                 fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
@@ -408,7 +416,7 @@ const App: React.FC = () => {
           <Col span={12}>
             <Form.Item label="第一司机" name="driverId" rules={[{ required: true }]}>
               <Select
-                value={currentDriver.driverId}
+                // value={currentDriver.driverId}
                 style={{ width: 280 }}
                 options={driverOptions}
                 fieldNames={{ label: 'driverName', value: 'driverId' }}
@@ -419,7 +427,7 @@ const App: React.FC = () => {
           <Col span={12}>
             <Form.Item label="第二司机" name="secondDriverId" rules={[{ required: false }]}>
               <Select
-                value={currentSecondDriver.driverId}
+                // value={currentSecondDriver.driverId}
                 style={{ width: 280 }}
                 options={driverOptions}
                 fieldNames={{ label: 'driverName', value: 'driverId' }}
@@ -441,7 +449,7 @@ const App: React.FC = () => {
           <Col span={12}>
             <Form.Item label="车辆类型" name="carTypeCode" rules={[{ required: true }]}>
               <Select
-                value={currentCarType.dictValue}
+                // value={currentCarType.dictValue}
                 style={{ width: 280 }}
                 options={carTypeOptions}
                 fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
@@ -483,7 +491,7 @@ const App: React.FC = () => {
           <Col span={12}>
             <Form.Item label="车牌颜色" name="licensePlateColorCode" rules={[{ required: false }]}>
               <Select
-                value={currentPlateColor.dictValue}
+                // value={currentPlateColor.dictValue}
                 style={{ width: 280 }}
                 options={plateColorOptions}
                 fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
@@ -494,7 +502,7 @@ const App: React.FC = () => {
           <Col span={12}>
             <Form.Item label="车辆品牌" name="carBrandCode" rules={[{ required: false }]}>
               <Select
-                value={currentCarBrand.dictValue}
+                // value={currentCarBrand.dictValue}
                 style={{ width: 280 }}
                 options={carBrandOptions}
                 fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
@@ -512,7 +520,7 @@ const App: React.FC = () => {
           <Col span={12}>
             <Form.Item label="燃油种类" name="fuelTypeCode" rules={[{ required: false }]}>
               <Select
-                value={currentFuelType.dictValue}
+                // value={currentFuelType.dictValue}
                 style={{ width: 280 }}
                 options={fuelTypeOptions}
                 fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
