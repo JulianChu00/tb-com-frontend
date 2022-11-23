@@ -3,14 +3,19 @@ import { Button, Form, Input, Select, Row, Col, DatePicker, Upload, message } fr
 import React, { useState, useRef, useEffect } from 'react';
 import { InboxOutlined } from '@ant-design/icons';
 // import type { UploadProps } from 'antd';
-import type { RcFile, UploadFile, UploadProps } from 'antd/es/upload/interface';
+import moment from 'moment';
+import type { RcFile, UploadProps } from 'antd/es/upload/interface';
 import {
-  uploadLogisticsFile,
+  // uploadLogisticsFile,
   addCar,
   editCar,
   getCarDetail,
   getDriverBindInfo,
+  getCompany,
 } from '@/services/Basic';
+import { getModelFile } from '@/services/Logistics';
+import { history } from 'umi'; // 路由跳转
+import UploadFile from '@/components/Upload/UploadFile';
 
 const { RangePicker } = DatePicker;
 const { Dragger } = Upload;
@@ -18,6 +23,9 @@ const { TextArea } = Input;
 
 const App: React.FC = () => {
   const [form] = Form.useForm();
+  const [imgPath, setImgPath] = useState(''); //图片预览地址
+  const [operateType, setOperateType] = useState('新增');
+  const [carId, setCarId] = useState(''); // 待修改的车辆信息的id
   const [allCarrier, setAllCarrier] = useState([]); // 所有承运商，下拉
   const [currentCarrier, setCurrentCarrier] = useState({}); // 当前选择承运商
   // const [currentCarrierId, setCurrentCarrierId] = useState({}); // 当前选择承运商
@@ -42,9 +50,185 @@ const App: React.FC = () => {
   const [carBrandOptions, setCarBrandOptions] = useState([]); // 所有车辆品牌，下拉
   const [currentFuelType, setCurrentFuelType] = useState({}); // 当前燃油种类
   const [fuelTypeOptions, setFuelTypeOptions] = useState([]); // 所有燃油种类，下拉
+  const [contractTime, setContractTime] = useState([]); // 合同有效期
 
+  useEffect(() => {
+    const { id } = history.location.query;
+    setCarId(id);
+    setOperateType(id ? '编辑' : '新增');
+    if (id) {
+      getCarInfo(id);
+    }
+    // 获取字典数据
+    getListByDict();
+    getAllCarrier();
+    getAllDriver();
+    queryModelFile();
+  }, []);
+  // （编辑时候）获取车辆详情
+  const getCarInfo = (id: any) => {
+    getCarDetail(id).then((res: any) => {
+      if (res.code == 200) {
+        const {
+          carrierId,
+          manageCompanyCode,
+          carAttributeCode,
+          carSubAttributeCode,
+          carStateCode,
+          orderType,
+          driverId,
+          secondDriverId,
+          phoneNumber,
+          carTypeCode,
+          plateNumber,
+          contractTime,
+          tareWeight,
+          fuel,
+          grossWeight,
+          licensePlateColorCode,
+          carBrandCode,
+          frameNumber,
+          fuelTypeCode,
+          carDimensions,
+          carPicture,
+          insuranceAmount,
+          productionDate,
+          registerDate,
+          validityDrivingLicense,
+          licenseNo,
+          remark,
+        } = res.data;
+        form.setFieldsValue({
+          carrierId,
+          manageCompanyCode,
+          // carAttributeCode,
+          // carSubAttributeCode,
+          // carStateCode,
+          // orderType,
+          // driverId,
+          // secondDriverId,
+          // phoneNumber,
+          // carTypeCode,
+          // plateNumber,
+          // contractTime,
+          // tareWeight,
+          // fuel,
+          // grossWeight,
+          // licensePlateColorCode,
+          // carBrandCode,
+          // frameNumber,
+          // fuelTypeCode,
+          // carDimensions,
+          // // carPicture,
+          // insuranceAmount,
+          // productionDate,
+          // registerDate,
+          // validityDrivingLicense,
+          // licenseNo,
+          // remark,
+        })        
+      }
+    });
+  };
+  // 获取ip地址
+  const queryModelFile = () => {
+    getModelFile({ configKey: 'sys.app.url' }).then((res: any) => {
+      if (res.code === 200) {
+        setImgPath(res.msg);
+      }
+    });
+  };
+  // 获取承运商
+  const getAllCarrier = () => {
+    getCompany().then((res: any) => {
+      // const list: any = [{ company: '全部', companyId: '0' }].concat(res);
+      setAllCarrier(res);
+    });
+  };
+
+  // 获取司机列表
+  const getAllDriver = () => {
+    getDriverBindInfo('').then((res: any) => {
+      if (res.code == 200) {
+        const { data } = res;
+        data &&
+          data.forEach((item: any) => {
+            item['name&idCard'] = item.driverName + ' ' + item.idCard;
+          });
+        setDriverOptions(data);
+      }
+    });
+  };
+
+  // 获取所需字典
+  function getListByDict() {
+    const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
+    const {
+      car_state = [],
+      car_attribute = [],
+      car_sub_attribute = [],
+      car_type = [],
+      mange_company = [],
+      license_plate_color = [],
+      fuel_type = [],
+      car_brand = [],
+      order_type = [],
+    } = allDicts;
+    setCarStateOptions(car_state);
+    setCarAttributeOptions(car_attribute);
+    setCarSubAttributeOptions(car_sub_attribute);
+    setCarTypeOptions(car_type);
+    setAllManageCompany(mange_company);
+    setOrderTypeOptions(order_type);
+    setPlateColorOptions(license_plate_color);
+    setCarBrandOptions(car_brand);
+    setFuelTypeOptions(fuel_type);
+  }
+  const changeRange = (v1, v2) => {
+    setContractTime(v2);
+  };
   const onFinish = (values: any) => {
-    console.log('Success:', values);
+    if (operateType === '新增') {
+      const params = {
+        ...values,
+        contractStartTime: contractTime[0],
+        contractEndTime: contractTime[1],
+        manageCompanyDesc: currentManageCompany.dictLabel,
+        carAttributeDesc: currentCarAttribute.dictLabel,
+        carSubAttributeDesc: currentCarSubAttribute.dictLabel,
+        carStateDesc: currentCarState.dictLabel,
+        orderTypeDesc: currentOrderType.dictLabel,
+        driverName: currentDriver.driverName, //
+        carTypeDesc: currentCarType.dictLabel,
+        secondDriverName: currentSecondDriver.driverName || null, //
+        carBrandDesc: currentCarBrand.dictLabel || null,
+        licensePlateColorDesc: currentPlateColor.dictLabel || null,
+        fuelTypeDesc: currentFuelType.dictLabel || null, // 燃油种类
+      };
+      for (let key in params) {
+        if (!params[key]) {
+          delete params.key;
+        }
+      }
+      delete params.contractTime;
+      addCar(params).then((res: any) => {
+        if (res.code == 200) {
+          message.success(res.msg);
+          history.goBack();
+        }
+      });
+    } else {
+      const params = {
+        id: carId,
+        ...values,
+      };
+      editCar(params).then((res: any) => {
+        if (res.code == 200) {
+          message.success(res.msg);
+          history.goBack();
+        }
+      });
+    }
   };
 
   const onFinishFailed = (errorInfo: any) => {
@@ -56,7 +240,7 @@ const App: React.FC = () => {
   const props: UploadProps = {
     name: 'file',
     multiple: false,
-    action: '/logistics/fileUpload/uploadFile',
+    action: '/fileStorage/uploadFile',
     onChange(info) {
       const { status } = info.file;
       if (status !== 'uploading') {
@@ -73,15 +257,53 @@ const App: React.FC = () => {
     },
   };
   const beforeUpload = (file: RcFile) => {
-    const isJpgOrPng = file.type === 'image/*';
-    if (!isJpgOrPng) {
+    console.log(file.type);
+
+    const isImage = file.type.includes('image');
+    if (!isImage) {
       message.error('只能上传图片格式!');
     }
     const isLt10M = file.size / 1024 / 1024 < 1;
     if (!isLt10M) {
       message.error('图片不能超过10MB!');
     }
-    return isJpgOrPng && isLt10M;
+    return isImage && isLt10M;
+  };
+  const changeManageCompany = (value, option) => {
+    setCurrentManageCompany(option);
+  };
+  const changeCarAttribute = (value, option) => {
+    setCurrentCarAttribute(option);
+  };
+  const changeCarSubAttribute = (value, option) => {
+    setCurrentCarSubAttribute(option);
+  };
+  const changeCarState = (value, option) => {
+    setCurrentCarState(option);
+  };
+  const changeOrderType = (value, option) => {
+    setCurrentOrderType(option);
+  };
+  const changeDriver = (value, option) => {
+    setCurrentDriver(option);
+  };
+  const changeSecondDriver = (value, option) => {
+    setCurrentSecondDriver(option);
+  };
+  const changeCarType = (value, option) => {
+    setCurrentCarType(option);
+  };
+  const changePlateColor = (value, option) => {
+    setCurrentPlateColor(option);
+  };
+  const changeCarBrand = (value, option) => {
+    setCurrentCarBrand(option);
+  };
+  const changeFuelType = (value, option) => {
+    setCurrentFuelType(option);
+  };
+  const cancelSubmit = () => {
+    history.goBack();
   };
 
   return (
@@ -108,7 +330,7 @@ const App: React.FC = () => {
             <Form.Item label="所属公司" name="carrierId" rules={[{ required: true }]}>
               <Select
                 showSearch
-                value={currentCarrier.companyId}
+                value={currentCarrier}
                 style={{ width: 280 }}
                 options={allCarrier}
                 fieldNames={{ label: 'company', value: 'companyId' }}
@@ -122,13 +344,14 @@ const App: React.FC = () => {
             <Form.Item label="管理公司" name="manageCompanyCode" rules={[{ required: true }]}>
               <Select
                 showSearch
-                value={currentManageCompany.dictValue}
+                value={currentManageCompany}
                 style={{ width: 280 }}
                 options={allManageCompany}
                 fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
                 filterOption={(input, option) => {
                   return option?.['dictLabel'].toLowerCase().includes(input.toLowerCase());
                 }}
+                onChange={changeManageCompany}
               />
             </Form.Item>
           </Col>
@@ -141,16 +364,18 @@ const App: React.FC = () => {
                 style={{ width: 280 }}
                 options={carAttributeOptions}
                 fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
+                onChange={changeCarAttribute}
               />
             </Form.Item>
           </Col>
           <Col span={12}>
-            <Form.Item label="车辆性质" name="carSubAttributeCode	" rules={[{ required: true }]}>
+            <Form.Item label="车辆性质" name="carSubAttributeCode" rules={[{ required: true }]}>
               <Select
                 value={currentCarSubAttribute.dictValue}
                 style={{ width: 280 }}
                 options={carSubAttributeOptions}
                 fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
+                onChange={changeCarSubAttribute}
               />
             </Form.Item>
           </Col>
@@ -163,6 +388,7 @@ const App: React.FC = () => {
                 style={{ width: 280 }}
                 options={carStateOptions}
                 fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
+                onChange={changeCarState}
               />
             </Form.Item>
           </Col>
@@ -173,6 +399,7 @@ const App: React.FC = () => {
                 style={{ width: 280 }}
                 options={orderTypeOptions}
                 fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
+                onChange={changeOrderType}
               />
             </Form.Item>
           </Col>
@@ -185,6 +412,7 @@ const App: React.FC = () => {
                 style={{ width: 280 }}
                 options={driverOptions}
                 fieldNames={{ label: 'driverName', value: 'driverId' }}
+                onChange={changeDriver}
               />
             </Form.Item>
           </Col>
@@ -195,6 +423,7 @@ const App: React.FC = () => {
                 style={{ width: 280 }}
                 options={driverOptions}
                 fieldNames={{ label: 'driverName', value: 'driverId' }}
+                onChange={changeSecondDriver}
               />
             </Form.Item>
           </Col>
@@ -216,6 +445,7 @@ const App: React.FC = () => {
                 style={{ width: 280 }}
                 options={carTypeOptions}
                 fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
+                onChange={changeCarType}
               />
             </Form.Item>
           </Col>
@@ -228,7 +458,7 @@ const App: React.FC = () => {
         <Row>
           <Col span={12}>
             <Form.Item label="合同有效期" name="contractTime" rules={[{ required: true }]}>
-              <RangePicker style={{ width: 280 }} />
+              <RangePicker style={{ width: 280 }} onChange={changeRange} />
             </Form.Item>
           </Col>
           <Col span={12}>
@@ -257,6 +487,7 @@ const App: React.FC = () => {
                 style={{ width: 280 }}
                 options={plateColorOptions}
                 fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
+                onChange={changePlateColor}
               />
             </Form.Item>
           </Col>
@@ -267,6 +498,7 @@ const App: React.FC = () => {
                 style={{ width: 280 }}
                 options={carBrandOptions}
                 fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
+                onChange={changeCarBrand}
               />
             </Form.Item>
           </Col>
@@ -284,6 +516,7 @@ const App: React.FC = () => {
                 style={{ width: 280 }}
                 options={fuelTypeOptions}
                 fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
+                onChange={changeFuelType}
               />
             </Form.Item>
           </Col>
@@ -300,14 +533,15 @@ const App: React.FC = () => {
               name="carPicture"
               rules={[{ required: false }]}
               style={{ width: '100%' }}
-            > 
-              <Dragger {...props}  beforeUpload={beforeUpload}>
+            >
+              {/* <Dragger {...props} beforeUpload={beforeUpload} accept="image/*">
                 <p className="ant-upload-drag-icon">
                   <InboxOutlined />
                 </p>
                 <p className="ant-upload-text">点击或拖拽到此上传</p>
                 <p className="ant-upload-hint">支持 .png .jpg等常规图片格式，单张，10M以内</p>
-              </Dragger>
+              </Dragger> */}
+              <UploadFile imgPath={imgPath} />
             </Form.Item>
           </Col>
         </Row>
@@ -358,7 +592,7 @@ const App: React.FC = () => {
           <Button type="primary" htmlType="submit">
             确定
           </Button>
-          <Button type="" htmlType="button" style={{marginLeft:'40px'}}>
+          <Button htmlType="button" onClick={cancelSubmit} style={{ marginLeft: '40px' }}>
             取消
           </Button>
         </Form.Item>

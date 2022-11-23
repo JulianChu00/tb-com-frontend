@@ -62,11 +62,6 @@ export default function Index() {
   useEffect(() => {
     // 获取字典数据
     getListByDict();
-    // getListByDict('mange_company'); // 所属公司
-    // getListByDict('car_attribute'); // 车辆属性
-    // getListByDict('car_sub_attribute'); // 车辆子属性(车辆性质)
-    // getListByDict('car_state'); // 车辆状态
-    // getListByDict('car_type'); // 车辆类型
     // 获取司机列表
     getAllDriver();
   }, []);
@@ -105,7 +100,9 @@ export default function Index() {
     history.push('/basic/car/add');
   };
   // 编辑
-  const handleEdit = (id?: string) => {};
+  const handleEdit = () => {
+    history.push({ pathname: '/basic/car/add', query: { id: selectRowKey[0] } });
+  };
 
   // 删除
   const showDeleteConfirm = () => {
@@ -342,7 +339,11 @@ export default function Index() {
             render: (_, row) => {
               return (
                 <img
-                  src={row.carPicture ? row.carPicture : `${IMAGE_PATH}/car.webp`}
+                  src={
+                    row.carPicture
+                      ? `/logistics/fileUploadBase/preview?id=${row.carPicture}`
+                      : `${IMAGE_PATH}/car.webp`
+                  }
                   style={{ width: 150, height: 100 }}
                 />
               );
