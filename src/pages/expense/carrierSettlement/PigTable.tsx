@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-11-22 17:56:43
+ * @LastEditTime: 2022-11-23 11:31:57
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Input } from 'antd';
@@ -146,16 +146,23 @@ function PigTable(props: any, ref: any) {
 
   // 查询列表
   const queryCarrierPigList = (pageProps?: any) => {
-    setLoading(true);
+    // setLoading(true);
     const queryParams = getQueryParams(pageProps);
-    carrierPigList({ ...queryParams }).then((res: any) => {
-      if (res.success) {
-        setTableData(res.data || []);
-        setTotalData(res.total);
+    setTableData([
+      {
+        id: 111,
+        stateCode: 1,
+        stateDesc: 'sjsjsj',
+      },
+    ]);
+    // carrierPigList({ ...queryParams }).then((res: any) => {
+    //   if (res.success) {
+    //     setTableData(res.data || []);
+    //     setTotalData(res.total);
 
-        setLoading(false);
-      }
-    });
+    //     setLoading(false);
+    //   }
+    // });
   };
   // 获取承运商下拉
   const queryCarrierList = () => {
@@ -217,6 +224,7 @@ function PigTable(props: any, ref: any) {
       carChildPropertyCodeList,
       carParentPropertyCodeList,
       carTypeCodeList,
+      manageCompanyCodeList,
       ...restParams
     } = formRef.current?.getFieldsValue();
     const { pageNum, pageSize } = pageParams;
@@ -238,6 +246,8 @@ function PigTable(props: any, ref: any) {
         carParentPropertyCodeList.length &&
         carParentPropertyCodeList.toString(),
       carTypeCodeList: carTypeCodeList && carTypeCodeList.length && carTypeCodeList.toString(),
+      manageCompanyCodeList:
+        manageCompanyCodeList && manageCompanyCodeList.length && manageCompanyCodeList.toString(),
       settleTimeEnd: settleTime && moment(settleTime[0]).format('YYYY-MM-DD HH:mm:ss'),
       settleTimeStart: settleTime && moment(settleTime[1]).format('YYYY-MM-DD HH:mm:ss'),
       stateOperateTimeEnd:
@@ -309,7 +319,7 @@ function PigTable(props: any, ref: any) {
       if (res.code === 200) {
         message.success('综合部核对成功');
       } else {
-        message.error(res.mag || '综合部核对失败');
+        message.error(res.msg || '综合部核对失败');
       }
     });
   };
@@ -323,7 +333,7 @@ function PigTable(props: any, ref: any) {
       if (res.code === 200) {
         message.success('财务核对成功');
       } else {
-        message.error(res.mag || '财务核对失败');
+        message.error(res.msg || '财务核对失败');
       }
     });
   };
@@ -337,7 +347,7 @@ function PigTable(props: any, ref: any) {
       if (res.code === 200) {
         message.success('上传sap核对成功');
       } else {
-        message.error(res.mag || '上传sap核对失败');
+        message.error(res.msg || '上传sap核对失败');
       }
     });
   };
@@ -348,12 +358,14 @@ function PigTable(props: any, ref: any) {
       data = [record];
     }
 
+    console.log('保存数据了');
+    return;
     carrierPigSapSave({ settleModifyInfoList: data }).then((res: any) => {
       if (res.code === 200) {
         message.success('保存数据成功');
         refreshData();
       } else {
-        message.error(res.mag || '保存数据失败');
+        message.error(res.msg || '保存数据失败');
       }
     });
   };
@@ -382,7 +394,7 @@ function PigTable(props: any, ref: any) {
           cancelText: '取消',
         });
       } else {
-        message.error(res.mag || '分摊包月费用失败');
+        message.error(res.msg || '分摊包月费用失败');
       }
     });
   };
@@ -392,7 +404,7 @@ function PigTable(props: any, ref: any) {
       if (res.code === 200) {
         message.success('再次修订成功');
       } else {
-        message.error(res.mag || '再次修订失败');
+        message.error(res.msg || '再次修订失败');
       }
     });
   };
@@ -461,7 +473,7 @@ function PigTable(props: any, ref: any) {
     //     });
     //     setTableData(new_tableData);
     //   } else {
-    //     message.error(res.mag || '保存数据失败');
+    //     message.error(res.msg || '保存数据失败');
     //   }
     // });
   };
@@ -471,7 +483,6 @@ function PigTable(props: any, ref: any) {
     setSlectRowKey(record.id);
     setNodeModalVisible(true);
   };
-
   const columns = [
     {
       title: '承运商名称',
@@ -503,10 +514,11 @@ function PigTable(props: any, ref: any) {
       fixed: 'left',
 
       align: align,
-      // render: () => {
-      //   //包月车是蓝色字体
-      //   return <span style={{ color: '#1890ff' }}>ssssss</span>;
-      // },
+      render: (text: string, record: DataType) => {
+        const { rentalFee } = record;
+        //包月车是蓝色字体(包车费大于0)
+        return <span style={{ color: rentalFee > 0 ? '#1890ff' : '' }}>{text}</span>;
+      },
     },
     {
       title: '借贷项发票编码',
@@ -596,23 +608,31 @@ function PigTable(props: any, ref: any) {
       title: '货物数据',
       align: align,
       search: false,
-
       children: [
         {
-          title: '货物名称/类型',
+          title: '货物名称/类型 (货物重量(吨)/头数)',
           dataIndex: 'goodsName',
           key: 'goodsName',
           width: 200,
           align: align,
           search: false,
-        },
-        {
-          title: '货物重量(吨)/数量',
-          dataIndex: 'goodsName',
-          key: 'goodsName',
-          width: 200,
-          align: align,
-          search: false,
+          render: (text: string, record: DataType) => {
+            // 考虑多个货物情况 （换行展示）
+            return (
+              <Tooltip
+                placement="top"
+                title={
+                  <div>
+                    <span>死亡数：【1头】</span>
+                    <span>缺少数：【1头】</span>
+                    <div>备注说明:xxxxxx</div>
+                  </div>
+                }
+              >
+                <span>{text}</span>
+              </Tooltip>
+            );
+          },
         },
       ],
     },
@@ -864,8 +884,8 @@ function PigTable(props: any, ref: any) {
     },
     {
       title: '合计',
-      dataIndex: 'total	',
-      key: 'total	',
+      dataIndex: 'total',
+      key: 'total',
       width: 100,
       align: align,
       search: false,
@@ -902,6 +922,10 @@ function PigTable(props: any, ref: any) {
         return (
           <span
             className={styles1.operateText}
+            onMouseLeave={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+            }}
             onClick={() => {
               handlePreviewNode(record);
             }}
@@ -974,8 +998,8 @@ function PigTable(props: any, ref: any) {
     },
     {
       title: '管理公司',
-      dataIndex: 'carTypeCodeList',
-      key: 'carTypeCodeList',
+      dataIndex: 'manageCompanyCodeList',
+      key: 'manageCompanyCodeList',
       width: 100,
       align: align,
       valueType: 'select',
@@ -993,15 +1017,21 @@ function PigTable(props: any, ref: any) {
       align: align,
       search: false,
       render: (text: string, record: any) => {
-        const { stateDesc } = record;
+        const { stateCode } = record;
         return (
           <div>
             {/* 综合部物流专员 */}
-            {stateDesc == 1 && currentUserRole.includes('zhbwlzy') && (
+            {stateCode == 1 && currentUserRole.includes('zhbwlzy') && (
               <Popconfirm
                 title="确定核对吗?"
                 onConfirm={() => {
                   handleCompositeSubmit(record);
+                }}
+                okButtonProps={{
+                  onMouseLeave: (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  },
                 }}
                 okText="确定"
                 cancelText="取消"
@@ -1010,11 +1040,17 @@ function PigTable(props: any, ref: any) {
               </Popconfirm>
             )}
             {/*  财务部会计*/}
-            {stateDesc == 3 && currentUserRole.includes('cwbkj') && (
+            {stateCode == 3 && currentUserRole.includes('cwbkj') && (
               <Popconfirm
                 title="确定核对吗?"
                 onConfirm={() => {
                   handleFinanceSubmit(record);
+                }}
+                okButtonProps={{
+                  onMouseLeave: (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  },
                 }}
                 okText="确定"
                 cancelText="取消"
@@ -1022,11 +1058,17 @@ function PigTable(props: any, ref: any) {
                 <span style={{ color: '#1890ff', cursor: 'pointer' }}>财务复核</span>
               </Popconfirm>
             )}
-            {stateDesc == 5 && currentUserRole.includes('cwbkj') && (
+            {stateCode == 5 && currentUserRole.includes('cwbkj') && (
               <Popconfirm
                 title="确定上传SAP吗?"
                 onConfirm={() => {
                   handleSapSubmit(record);
+                }}
+                okButtonProps={{
+                  onMouseLeave: (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  },
                 }}
                 okText="确定"
                 cancelText="取消"
@@ -1034,11 +1076,17 @@ function PigTable(props: any, ref: any) {
                 <span style={{ color: '#1890ff', cursor: 'pointer' }}>上传SAP</span>
               </Popconfirm>
             )}
-            {stateDesc == 7 && currentUserRole.includes('cwbkj') && (
+            {stateCode == 7 && currentUserRole.includes('cwbkj') && (
               <Popconfirm
                 title="确定再次修订吗?"
                 onConfirm={() => {
                   handlePigRollback(record);
+                }}
+                okButtonProps={{
+                  onMouseLeave: (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  },
                 }}
                 okText="确定"
                 cancelText="取消"
@@ -1046,6 +1094,7 @@ function PigTable(props: any, ref: any) {
                 <span style={{ color: '#ccc', cursor: 'pointer' }}>再次修订</span>
               </Popconfirm>
             )}
+            <div style={{ color: '#1890ff', cursor: 'pointer' }}>人工计算</div>
           </div>
         );
       },
@@ -1083,13 +1132,14 @@ function PigTable(props: any, ref: any) {
           setLoading(false);
           return item;
         }}
-        dataSource={tableData}
         headerTitle={
           <LeftStatusAction
             onCompositeSubmit={handleCompositeSubmit}
             onFinanceSubmit={handleFinanceSubmit}
             onSapSave={handleSapSave}
             onSapSubmit={handleSapSubmit}
+            currentUser={currentUser}
+            isCompositeSubmit="zhbwlzy" //承运商生猪-综合核对
           />
         }
         toolBarRender={() => [
@@ -1106,6 +1156,7 @@ function PigTable(props: any, ref: any) {
           span: 6,
           labelWidth: 110,
         }}
+        dataSource={tableData}
         onSubmit={queryCarrierPigList}
         onReset={handleReset}
         onRow={(record) => {

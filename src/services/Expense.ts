@@ -3,9 +3,10 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-16 13:13:03
- * @LastEditTime: 2022-11-21 10:11:11
+ * @LastEditTime: 2022-11-23 09:14:50
  */
 import { apiPost, apiGet } from '@/utils/axiosFn';
+import { message } from 'antd';
 /**
  * @description: 承运商结算-生猪
  * @return {*}
@@ -14,10 +15,18 @@ import { apiPost, apiGet } from '@/utils/axiosFn';
 // 查询列表
 export const carrierPigList = async (params: any) => {
   const data: any = await apiGet(`/logistics/settle/carrier/pig/list`, params);
+  if (data.code === 200) {
+    return {
+      success: true,
+      data: data.rows,
+      total: data.total,
+    };
+  }
+  message.error(data.msg || '查询失败');
   return {
     success: true,
-    data: data.rows,
-    total: data.total,
+    data: [],
+    total: 0,
   };
 };
 //综合部核对完成
@@ -55,10 +64,18 @@ export const pigRollback = async (data: any) => {
 // 查询单个结算单的审批历史
 export const getPigHistoryById = async (params: any) => {
   const data: any = await apiGet(`/logistics/settle/customer/pig/getHistoryById`, params);
+  if (data.code === 200) {
+    return {
+      success: true,
+      data: data.rows,
+      total: data.total,
+    };
+  }
+  message.error(data.msg || '查询失败');
   return {
     success: true,
-    data: data.rows,
-    total: data.total,
+    data: [],
+    total: 0,
   };
 };
 
@@ -71,10 +88,18 @@ export const getPigHistoryById = async (params: any) => {
 // 查询列表
 export const carrierFeedList = async (params: any) => {
   const data: any = await apiGet(`/logistics/settle/carrier/feed/list`, params);
+  if (data.code === 200) {
+    return {
+      success: true,
+      data: data.rows,
+      total: data.total,
+    };
+  }
+  message.error(data.msg || '查询失败');
   return {
     success: true,
-    data: data.rows,
-    total: data.total,
+    data: [],
+    total: 0,
   };
 };
 //综合部核对完成

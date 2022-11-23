@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-17 16:49:00
- * @LastEditTime: 2022-11-21 17:05:44
+ * @LastEditTime: 2022-11-23 10:59:02
  */
 
 import React, { useState } from 'react';
@@ -227,8 +227,8 @@ const PigHistoryModal: React.FC<PigHistoryProp> = (props) => {
     },
     {
       title: '合计',
-      dataIndex: 'total	',
-      key: 'total	',
+      dataIndex: 'total',
+      key: 'total',
       width: 100,
       align: align,
       search: false,

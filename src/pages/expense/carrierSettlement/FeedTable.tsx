@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-11-22 18:22:56
+ * @LastEditTime: 2022-11-23 09:47:32
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 
@@ -141,7 +141,7 @@ function FeedTable(props: any, ref: any) {
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
     pageNum: 1,
-    pageSize: 1,
+    pageSize: 20,
   });
 
   const [nodeModalVisible, setNodeModalVisible] = useState(false); //节点信息弹窗
@@ -505,7 +505,7 @@ function FeedTable(props: any, ref: any) {
 
       children: [
         {
-          title: '产品代号',
+          title: '货物',
           dataIndex: 'goodsName',
           key: 'goodsName',
           width: 200,
@@ -924,6 +924,8 @@ function FeedTable(props: any, ref: any) {
             onFinanceSubmit={handleFinanceSubmit}
             onSapSave={handleSapSave}
             onSapSubmit={handleSapSubmit}
+            currentUser={currentUser}
+            isCompositeSubmit="ysywbddzy-sl" //承运商饲料-综合核对
           />
         }
         toolBarRender={() => [
