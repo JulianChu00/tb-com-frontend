@@ -121,4 +121,8 @@ export const forceLogout = async (data:any) => {
 export const getAllL3DeptList = async () => {
   return await apiGet(`/system/dept/getAllL3DeptList`, {});
 };
+// 获取所有字典，存在localStorage里，页面根据需要取自己的数据
+export const getAllDicts = async () => {
+  return await apiGet(`/system/dict/data/getAllDicts`,'');
+};
 
