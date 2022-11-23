@@ -61,11 +61,12 @@ export default function Index() {
   };
   useEffect(() => {
     // 获取字典数据
-    getListByDict('mange_company'); // 所属公司
-    getListByDict('car_attribute'); // 车辆属性
-    getListByDict('car_sub_attribute'); // 车辆子属性(车辆性质)
-    getListByDict('car_state'); // 车辆状态
-    getListByDict('car_type'); // 车辆类型
+    getListByDict();
+    // getListByDict('mange_company'); // 所属公司
+    // getListByDict('car_attribute'); // 车辆属性
+    // getListByDict('car_sub_attribute'); // 车辆子属性(车辆性质)
+    // getListByDict('car_state'); // 车辆状态
+    // getListByDict('car_type'); // 车辆类型
     // 获取司机列表
     getAllDriver();
   }, []);
@@ -83,24 +84,21 @@ export default function Index() {
       }
     });
   }
-  // 获取字典
-  function getListByDict(type: any) {
-    getDictByType({ dictType: type }).then((res: any) => {
-      if (res.code == 200) {
-        const data = res.data;
-        if (type === 'car_state') {
-          setCarStatusList(data);
-        } else if (type === 'car_attribute') {
-          setCarAttributeList(data);
-        } else if (type === 'car_sub_attribute') {
-          setCarSubAttributeList(data);
-        } else if (type === 'car_type') {
-          setCarTypeList(data);
-        } else if (type === 'mange_company') {
-          setCompanyList(data);
-        }
-      }
-    });
+  // 获取所需字典
+  function getListByDict() {
+    const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
+    const {
+      car_state = [],
+      car_attribute = [],
+      car_sub_attribute = [],
+      car_type = [],
+      mange_company = [],
+    } = allDicts;
+    setCarStatusList(car_state);
+    setCarAttributeList(car_attribute);
+    setCarSubAttributeList(car_sub_attribute);
+    setCarTypeList(car_type);
+    setCompanyList(mange_company);
   }
   // 新增车辆
   const addCar = () => {
@@ -126,16 +124,16 @@ export default function Index() {
   // 删除
   const handleDelete = () => {
     const params = {
-      id: selectRowKey
-    }
-    deleteCar(params).then((res:any)=>{
-      if(res.code==200){
+      id: selectRowKey,
+    };
+    deleteCar(params).then((res: any) => {
+      if (res.code == 200) {
         message.success('删除成功');
         ref.current.reload();
-      }else{
+      } else {
         message.error('删除失败');
       }
-    })
+    });
   };
   const carStateMap = {
     '1': 'success', // '可用',
