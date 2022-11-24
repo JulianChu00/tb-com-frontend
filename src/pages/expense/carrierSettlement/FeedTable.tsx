@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-11-24 13:44:35
+ * @LastEditTime: 2022-11-24 15:03:21
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 
@@ -547,6 +547,7 @@ function FeedTable(props: any, ref: any) {
       key: 'carrierName',
       width: 150,
       ellipsis: true,
+      hideInTable: true, //不出现在表格列中
 
       align: align,
       valueType: 'select',
@@ -596,6 +597,7 @@ function FeedTable(props: any, ref: any) {
       key: 'plateNumber',
       width: 100,
       ellipsis: true,
+      hideInTable: true, //不出现在表格列中
 
       align: align,
       valueType: 'select',
@@ -657,6 +659,25 @@ function FeedTable(props: any, ref: any) {
         );
       },
     },
+    {
+      title: '承运商-所属公司',
+      dataIndex: 'freightAttributionName',
+      key: 'freightAttributionName',
+      width: 150,
+      align: align,
+      ellipsis: true,
+      hideInTable: true, //不出现在表格列中
+    },
+    {
+      title: '承运商-管理公司',
+      dataIndex: 'manageCompanyDesc',
+      key: 'manageCompanyDesc',
+      width: 150,
+      align: align,
+      ellipsis: true,
+      hideInTable: true, //不出现在表格列中
+    },
+
     {
       title: '货物数据',
       align: align,
@@ -817,7 +838,30 @@ function FeedTable(props: any, ref: any) {
           },
         },
         {
-          title: '油费',
+          title: '垫付过路费',
+          dataIndex: 'tollInAdvance',
+          key: 'tollInAdvance',
+          width: 100,
+          align: align,
+          search: false,
+          render: (text: string, record: any) => {
+            if (record.id === editRowkey) {
+              return (
+                <InputNumber
+                  value={text}
+                  style={{ width: '100%' }}
+                  precision={2}
+                  onChange={(value) => {
+                    handleInputChange(value, 'tollInAdvance', record.id);
+                  }}
+                />
+              );
+            }
+            return <span>{text}</span>;
+          },
+        },
+        {
+          title: '垫付油费',
           dataIndex: 'fuelInAdvance',
           key: 'fuelInAdvance',
           width: 100,
@@ -827,8 +871,8 @@ function FeedTable(props: any, ref: any) {
             if (record.id === editRowkey) {
               return (
                 <InputNumber
-                  style={{ width: '100%' }}
                   value={text}
+                  style={{ width: '100%' }}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'fuelInAdvance', record.id);
@@ -841,8 +885,8 @@ function FeedTable(props: any, ref: any) {
         },
         {
           title: '过路费',
-          dataIndex: 'tollInAdvance',
-          key: 'tollInAdvance',
+          dataIndex: 'tollFee',
+          key: 'tollFee',
           width: 100,
           align: align,
           search: false,
@@ -854,7 +898,7 @@ function FeedTable(props: any, ref: any) {
                   value={text}
                   precision={2}
                   onChange={(value) => {
-                    handleInputChange(value, 'tollInAdvance', record.id);
+                    handleInputChange(value, 'tollFee', record.id);
                   }}
                 />
               );
@@ -862,6 +906,30 @@ function FeedTable(props: any, ref: any) {
             return <span>{text}</span>;
           },
         },
+        {
+          title: '油费',
+          dataIndex: 'fuelFee',
+          key: 'fuelFee',
+          width: 100,
+          align: align,
+          search: false,
+          render: (text: string, record: any) => {
+            if (record.id === editRowkey) {
+              return (
+                <InputNumber
+                  style={{ width: '100%' }}
+                  value={text}
+                  precision={2}
+                  onChange={(value) => {
+                    handleInputChange(value, 'fuelFee', record.id);
+                  }}
+                />
+              );
+            }
+            return <span>{text}</span>;
+          },
+        },
+
         {
           title: '罚款',
           dataIndex: 'lossPenalty',
