@@ -66,6 +66,9 @@ export default function DispatchPage(props: object) {
 
   const updateData = (value: any, key: any) => {
     const obj = { ...orderDetail, [key]: value };
+    const { departmentCode,departmentName } = orderDetail.orderInfo?.loadingFarmInfo || {}
+    obj.orderInfo.loadingFarm = departmentName
+    obj.orderInfo.loadingFarmId = departmentCode
     setOrderDetail(obj);
   };
 

@@ -5,22 +5,27 @@
  * @Date: 2022-07-14 10:41:31
  * @LastEditTime: 2022-07-14 11:21:38
  */
-import React, { Fragment, useState } from 'react';
+import React, { Fragment, useState, useEffect } from 'react';
 import { getFormatDate, getMomentDate } from '@/utils/utils';
-import { Divider, Descriptions, Input, DatePicker, InputNumber, Select } from 'antd';
+import { Divider, Descriptions, Input, DatePicker, InputNumber, Select, message } from 'antd';
 import styles from '../dispatchStyle.less';
 import type { Moment } from 'moment';
 import { history } from 'umi';
+import { getAllFeedUnit } from '@/services/Logistics';
 const { Option } = Select;
 interface BasicMagProps {
   detailInfo: object;
   updateData: (value: any, key: string) => void;
 }
 const BasicMag: React.FC<BasicMagProps> = (props: any) => {
-  const { detailInfo, updateData, editable, from } = props;
+  const { detailInfo, updateData, editable, from } = props;  
   const orderInfo = detailInfo.orderInfo || {};
   const [loadingPhoneTip, setloadingPhoneTip] = useState('联系方式必填且格式正确');
   const [phoneTip, setPhoneTip] = useState('联系方式必填且格式正确');
+  const [allLoadingFarm, setAllLoadingFarm] = useState([]); // 所有装货场
+  // const [allUnLoadingFarm, setAllUnLoadingFarm] = useState([]); // 所有卸货场
+  const [currentLoadingFarm, setCurrentLoadingFarm] = useState({});
+  const [currentUnLoadingFarm, setCurrentUnLoadingFarm] = useState({});
   const inputOnChange = (value: string | Moment | null, key: string) => {
     const obj = { ...orderInfo, [key]: value };
     updateData(obj, 'orderInfo');
@@ -32,6 +37,44 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     });
   };
   const phoneReg = /^(13[0-9]|14[01456879]|15[0-35-9]|16[2567]|17[0-8]|18[0-9]|19[0-35-9])\d{8}$/;
+  // 选择装货场
+  const changeLoadingFarm = (v, key) => {
+    const currentFarm: any = allLoadingFarm.find((item) => {
+      return item.departmentCode === v;
+    });
+    setCurrentLoadingFarm(currentFarm);    
+    if (v === currentUnLoadingFarm.departmentCode) {
+      message.error('装货场与卸货场不能一致');
+      return;
+    }
+    inputOnChange(currentFarm, 'loadingFarmInfo');
+  };
+  // 选择卸货场
+  const changeUnLoadingFarm = (v, key) => {
+    const currentFarm: any = allLoadingFarm.find((item) => {
+      return item.departmentCode === v;
+    });
+    setCurrentUnLoadingFarm(currentFarm);
+    if (v === currentLoadingFarm.departmentCode) {
+      message.error('卸货场与装货场不能一致');
+      return;
+    }
+    inputOnChange(currentFarm, 'unloadingFarmInfo');
+  };
+
+  // 获取所有养殖单元
+  const getAllFarm = () => {
+    getAllFeedUnit({
+      feedUnitName: '', // 可选
+    }).then((res: any) => {
+      if (res.code == 200) {
+        setAllLoadingFarm(res.data);
+      }
+    });
+  };
+  useEffect(() => {
+    getAllFarm();
+  }, []);
   return (
     <Fragment>
       <Divider>
@@ -97,6 +140,56 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
               className={styles.inputItem}
             />
           </Descriptions.Item> */}
+          <Descriptions.Item label="装货场">
+            <Select
+              showSearch
+              value={orderInfo.loadingFarmInfo?.departmentCode || orderInfo.loadingFarmId}
+              style={{ width: 180 }}
+              allowClear
+              options={allLoadingFarm}
+              fieldNames={{ label: 'departmentName', value: 'departmentCode' }}
+              onChange={(e) => {
+                changeLoadingFarm(e, 'loadingFarmInfo');
+              }}
+              filterOption={(input, option) =>
+                (option?.departmentName ?? '').toLowerCase().includes(input.toLowerCase())
+              }
+            />
+            <div
+              style={{
+                fontSize: 10,
+                color: '#ff4d4f',
+                textAlign: 'center',
+                display: !editable || orderInfo.loadingTime ? 'none' : 'block',
+              }}
+            >
+              装货厂必填
+            </div>
+          </Descriptions.Item>
+          <Descriptions.Item label="卸货场">
+            <Select
+              showSearch
+              value={orderInfo.unloadingFarmInfo?.departmentCode || orderInfo.unloadingFarmId}
+              style={{ width: 180 }}
+              allowClear
+              options={allLoadingFarm}
+              onChange={(e)=>changeUnLoadingFarm(e,'unloadingFarmInfo')}
+              fieldNames={{ label: 'departmentName', value: 'departmentCode' }}
+              filterOption={(input, option) =>
+                (option?.departmentName ?? '').toLowerCase().includes(input.toLowerCase())
+              }
+            />
+            <div
+              style={{
+                fontSize: 10,
+                color: '#ff4d4f',
+                textAlign: 'center',
+                display: !editable || orderInfo.loadingTime ? 'none' : 'block',
+              }}
+            >
+              卸货厂必填
+            </div>
+          </Descriptions.Item>
           <Descriptions.Item label="装货时间">
             <DatePicker
               showTime
@@ -314,7 +407,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
               {phoneTip}
             </div>
           </Descriptions.Item>
-          <Descriptions.Item label="运费归属">
+          <Descriptions.Item label="订单运费归属">
             <Input
               disabled={!editable}
               maxLength={50}

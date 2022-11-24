@@ -101,7 +101,7 @@ const App: React.FC = () => {
           frameNumber,
           fuelTypeCode,
           carDimensions,
-          carPicture,
+          carPictureFile,
           insuranceAmount,
           productionDate,
           registerDate,
@@ -134,7 +134,7 @@ const App: React.FC = () => {
           frameNumber,
           fuelTypeCode: `${fuelTypeCode}`,
           carDimensions,
-          // carPicture,
+          carPictureFile, // TODO:
           insuranceAmount,
           productionDate: moment(productionDate, 'YYYY-MM-DD'),
           registerDate: moment(registerDate, 'YYYY-MM-DD'),
@@ -249,7 +249,8 @@ const App: React.FC = () => {
     }
   };
 
-  const onFinishFailed = (errorInfo: any) => {};
+  const onFinishFailed = (errorInfo: any) => {
+  };
   const validateMessages = {
     required: '${label}必填',
   };
@@ -282,6 +283,10 @@ const App: React.FC = () => {
       message.error('图片不能超过10MB!');
     }
     return isImage && isLt10M;
+  };
+  // 拿到UploadFile组件的回调
+  const resolveCarPicture = (res) => {
+    
   };
   const changeCarrier = (value, option) => {
     setCurrentCarrier(option);
@@ -333,7 +338,6 @@ const App: React.FC = () => {
         labelCol={{ span: 8 }}
         // labelCol={{ style: { width: 100 } }}
         wrapperCol={{ span: 16 }}
-        initialValues={{ remember: true }}
         onFinish={onFinish}
         onFinishFailed={onFinishFailed}
         autoComplete="off"
@@ -463,6 +467,7 @@ const App: React.FC = () => {
                         return Promise.reject(new Error('手机号必须符合规范'));
                       }
                     }
+                    return Promise.resolve();
                   },
                 }),
               ]}
@@ -494,7 +499,7 @@ const App: React.FC = () => {
                 () => ({
                   validator(_, value) {
                     const reg =
-                      /^[京津沪渝冀豫云辽黑湘皖鲁新苏浙赣鄂桂甘晋蒙陕吉闽贵粤青藏川宁琼使领]{1}[A-Z]{1}[A-Z0-9]{4}[A-Z0-9挂学警港澳]{1}$/;
+                      /^[京津沪渝冀豫云辽黑湘皖鲁新苏浙赣鄂桂甘晋蒙陕吉闽贵粤青藏川宁琼使领]{1}[A-Z]{1}[A-Z0-9]{5}[A-Z0-9挂学警港澳]{1}$/;
                     if (value) {
                       if (reg.test(value)) {
                         return Promise.resolve();
@@ -502,6 +507,7 @@ const App: React.FC = () => {
                         return Promise.reject(new Error('车牌号必须符合规范'));
                       }
                     }
+                    return Promise.resolve();
                   },
                 }),
               ]}
@@ -531,6 +537,7 @@ const App: React.FC = () => {
                         return Promise.reject(new Error('车辆皮重必须是正数'));
                       }
                     }
+                    return Promise.resolve();
                   },
                 }),
               ]}
@@ -554,6 +561,7 @@ const App: React.FC = () => {
                         return Promise.reject(new Error('百公里油耗必须是正数'));
                       }
                     }
+                    return Promise.resolve();
                   },
                 }),
               ]}
@@ -575,6 +583,7 @@ const App: React.FC = () => {
                         return Promise.reject(new Error('最大装载量必须是正数'));
                       }
                     }
+                    return Promise.resolve();
                   },
                 }),
               ]}
@@ -634,7 +643,7 @@ const App: React.FC = () => {
           <Col span={12}>
             <Form.Item
               label="车辆图片"
-              name="carPicture"
+              name="carPictureFile"
               rules={[{ required: false }]}
               style={{ width: '100%' }}
             >
@@ -645,7 +654,12 @@ const App: React.FC = () => {
                 <p className="ant-upload-text">点击或拖拽到此上传</p>
                 <p className="ant-upload-hint">支持 .png .jpg等常规图片格式，单张，10M以内</p>
               </Dragger> */}
-              <UploadFile imgPath={imgPath} accept=".png,.jpg,.jpeg,.gif,.webp,.bmp,.svg" beforeUpload={beforeUpload} />
+              <UploadFile
+                imgPath={imgPath}
+                accept=".png,.jpg,.jpeg,.gif,.webp,.bmp,.svg"
+                beforeUpload={beforeUpload}
+                onChange={resolveCarPicture}
+              />
             </Form.Item>
           </Col>
         </Row>
@@ -667,6 +681,7 @@ const App: React.FC = () => {
                         return Promise.reject(new Error('保险金额必须是正数'));
                       }
                     }
+                    return Promise.resolve();
                   },
                 }),
               ]}

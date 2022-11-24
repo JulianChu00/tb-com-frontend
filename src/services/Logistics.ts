@@ -82,6 +82,10 @@ export const smsSend = async (data: any) => {
 export const getModelFile = async (data: any) => {
     return await apiGet(`/system/config/getConfigByKey`, data);
 };
+// 获取所有养殖单元-全量
+export const getAllFeedUnit = async (data: any) => {
+    return await apiGet(`/logistics/Region/getFeedUnit`, data);
+};
 
 // ---------------非冷链运输单开始--------------------
 // 运输单列表
