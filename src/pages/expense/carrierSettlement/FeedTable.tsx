@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-11-24 13:33:05
+ * @LastEditTime: 2022-11-24 13:44:35
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 
@@ -34,7 +34,7 @@ import {
   feedRollback,
   feedManuallyModify,
 } from '@/services/Expense';
-import { getCarList } from '@/services/Basic';
+import { getCarList, getCompany } from '@/services/Basic';
 
 const align = 'center';
 
@@ -131,6 +131,7 @@ function FeedTable(props: any, ref: any) {
   const [carAttributeList, setCarAttributeList] = useState([]); //车辆属性类型下拉
   const [carSubAttributeList, setCarSubAttributeList] = useState([]); //车辆副属性类型下拉
   const [companyList, setCompanyList] = useState([]); // 所属公司下拉
+  const [allCarrier, setAllCarrier] = useState([]); // 运费所属公司，下拉
 
   const [carCodeList, setCarCodeList] = useState({}); //车牌号下拉
 
@@ -244,11 +245,19 @@ function FeedTable(props: any, ref: any) {
   const refreshData = () => {
     tableRef?.current?.reload(); // 刷新表格数据
   };
+  // 获取运费所属公司
+  const getAllCarrier = () => {
+    getCompany().then((res: any) => {
+      // const list: any = [{ company: '全部', companyId: '0' }].concat(res);
+      setAllCarrier(res);
+    });
+  };
   useEffect(() => {
     queryCarrierFeedList();
     queryCarrierList();
     queryCarCodeList();
     getListByDict();
+    getAllCarrier();
   }, []);
   // 获取字典
   const getListByDict = () => {
