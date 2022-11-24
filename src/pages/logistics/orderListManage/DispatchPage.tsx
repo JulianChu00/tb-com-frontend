@@ -67,12 +67,16 @@ export default function DispatchPage(props: object) {
   const updateData = (value: any, key: any) => {
     const obj = { ...orderDetail, [key]: value };
     const { departmentCode,departmentName } = orderDetail.orderInfo?.loadingFarmInfo || {}
+    const { departmentCode2,departmentName2 } = orderDetail.orderInfo?.unloadingFarmInfo || {}
     obj.orderInfo.loadingFarm = departmentName
+    obj.orderInfo.unloadingFarm = departmentName2
     obj.orderInfo.loadingFarmId = departmentCode
+    obj.orderInfo.unloadingFarmId = departmentCode2
     setOrderDetail(obj);
   };
 
   useEffect(() => {
+    info()
     getOrderDetail();
     window.scrollTo({ top: 0 }); // 勿删
   }, []);
@@ -414,7 +418,19 @@ export default function DispatchPage(props: object) {
     sendMsg,
     checkChange,
   };
+  const info = () => {
+    Modal.info({
+      title: '货物信息提醒',
+      content: (
+        <div>
+          <p>请每一类货物单独一行进行维护，避免后续结算单显示异常</p>
+        </div>
+      ),
+      onOk() {},
+    });
+  };
   return (
+    <>
     <div className={styles.dispatchWarp}>
       <Loading show={loading} tip="加载中" />
       <Space align="baseline" className={styles.pageHeader}>
@@ -488,5 +504,6 @@ export default function DispatchPage(props: object) {
       {/* 修改订单/取消订单弹窗 */}
       <EditOrder {...editOrderParams} />
     </div>
+    </>
   );
 }
