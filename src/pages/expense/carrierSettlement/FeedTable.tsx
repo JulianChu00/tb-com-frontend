@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-11-23 19:20:56
+ * @LastEditTime: 2022-11-24 13:33:05
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 
@@ -103,6 +103,11 @@ interface DataType {
   updateTime: string;
   ureaFee: number;
   ventingFee: number;
+  deathQuantity: number;
+  deathRemark: number;
+  lackQuantity: number;
+  goodsInfoJson: string | null;
+  calcProcess: string;
 }
 // 格式化字典接口数据成valueEnum格式（对象格式）
 function formatDictData(data: any) {
@@ -448,9 +453,17 @@ function FeedTable(props: any, ref: any) {
   };
 
   // 输入表格数据
-  const handleInputChange = (val: number | string, name: string, id: React.Key) => {
+  const handleInputChange = (val: any, name: string, id: React.Key) => {
     let new_tableData = tableData.map((item: DataType) => {
       if (item.id === id) {
+        if (name === 'freightAttributionId') {
+          // 修改运费归属 需要传Id和名称
+          return {
+            ...item,
+            [name]: val.value,
+            freightAttributionName: val.label,
+          };
+        }
         return {
           ...item,
           [name]: val,
@@ -523,8 +536,9 @@ function FeedTable(props: any, ref: any) {
       title: '承运商名称',
       dataIndex: 'carrierName',
       key: 'carrierName',
-      width: 200,
-      fixed: 'left',
+      width: 150,
+      ellipsis: true,
+
       align: align,
       valueType: 'select',
       valueEnum: carrierList,
@@ -545,14 +559,14 @@ function FeedTable(props: any, ref: any) {
       title: '结算单号',
       dataIndex: 'settleNo',
       key: 'settleNo',
-      width: 200,
-      fixed: 'left',
+      width: 150,
+      ellipsis: true,
 
       align: align,
       render: (text: string, record: DataType) => {
-        const { rentalFee } = record;
+        const { carChildPropertyCode } = record;
         //包月车是蓝色字体(包车费大于0)
-        return <span style={{ color: rentalFee > 0 ? '#1890ff' : '' }}>{text}</span>;
+        return <span style={{ color: carChildPropertyCode === 2 ? '#1890ff' : '' }}>{text}</span>;
       },
       // render: () => {
       //   //包月车是蓝色字体
@@ -564,13 +578,16 @@ function FeedTable(props: any, ref: any) {
       dataIndex: 'debitCreditInvoiceCode',
       key: 'debitCreditInvoiceCode',
       align: align,
-      width: 200,
+      width: 150,
+      ellipsis: true,
     },
     {
       title: '车牌号',
       dataIndex: 'plateNumber',
       key: 'plateNumber',
       width: 100,
+      ellipsis: true,
+
       align: align,
       valueType: 'select',
       fieldProps: {
@@ -587,25 +604,46 @@ function FeedTable(props: any, ref: any) {
       dataIndex: 'transportOrderNo',
       key: 'transportOrderNo',
       align: align,
-      width: 200,
+      width: 150,
       search: false,
       render: (text: string, record: any) => {
-        const { createTime } = record;
+        const {
+          transportOrderTime,
+          startPoint,
+          loadingPoint,
+          freightAttributionName,
+          plateNumber,
+          driverName,
+          unloadingPoint,
+          endPoint,
+          manageCompanyDesc,
+        } = record;
         return (
           <Tooltip
             placement="top"
             title={
               <div>
+                <div>运输单时间：{transportOrderTime}</div>
+                <div>承运商-所属公司：{freightAttributionName}</div>
+                <div>承运商-管理公司：{manageCompanyDesc}</div>
                 <div>
-                  订单时间：{createTime ? moment(createTime).format('YYYY-MM-DD HH:mm:ss') : ''}
+                  司机：{driverName} 车牌：{plateNumber}
                 </div>
-                <div>司机：</div>
-                <div>装猪场：</div>
-                <div>到达地：</div>
+                <div>起点：{startPoint}</div>
+                <div>装货点：{loadingPoint}</div>
+                <div>卸货点：{unloadingPoint}</div>
+                <div>终点：{endPoint}</div>
               </div>
             }
           >
-            <span>{text}</span>
+            <span
+              onMouseLeave={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+              }}
+            >
+              {text}
+            </span>
           </Tooltip>
         );
       },
@@ -614,23 +652,41 @@ function FeedTable(props: any, ref: any) {
       title: '货物数据',
       align: align,
       search: false,
-
       children: [
         {
-          title: '货物',
-          dataIndex: 'goodsName',
-          key: 'goodsName',
+          title: '货物名称/类型 (货物重量(吨)/头数)',
+          dataIndex: 'goodsInfoJson',
+          key: 'goodsInfoJson',
           width: 200,
           align: align,
           search: false,
-        },
-        {
-          title: '吨位',
-          dataIndex: 'goodsQuantity',
-          key: 'goodsQuantity',
-          width: 200,
-          align: align,
-          search: false,
+          render: (text: string, record: DataType) => {
+            // 考虑多个货物情况 （换行展示）
+            const { deathQuantity, deathRemark, lackQuantity, goodsInfoJson } = record;
+            const goodsList = goodsInfoJson ? JSON.parse(goodsInfoJson) : [];
+            return (
+              <>
+                {goodsList.map((item: any) => {
+                  return (
+                    <Tooltip
+                      placement="top"
+                      title={
+                        <div>
+                          <span>死亡数：【{deathQuantity}头】</span>
+                          <span>缺少数：【{lackQuantity}头】</span>
+                          <div>备注说明:{deathRemark}</div>
+                        </div>
+                      }
+                    >
+                      <span>
+                        {item.goodsName}({item.goodsQuantity})
+                      </span>
+                    </Tooltip>
+                  );
+                })}
+              </>
+            );
+          },
         },
       ],
     },
@@ -641,6 +697,32 @@ function FeedTable(props: any, ref: any) {
       width: 200,
       align: align,
       search: false,
+      render: (text: string, record: any) => {
+        const { stateDesc } = record;
+        // 综合部和财务部能修改
+        const isZHBChange = currentUserRole.includes('zhbwlzy') && record.id === editRowkey; //综合部
+        const isCWBChange = currentUserRole.includes('cwbkj') && record.id === editRowkey; //综合部
+
+        if (isZHBChange || isCWBChange) {
+          return (
+            <Select
+              showSearch
+              style={{ width: '100%' }}
+              options={allCarrier}
+              value={text}
+              labelInValue={true}
+              fieldNames={{ label: 'company', value: 'companyId' }}
+              filterOption={(input, option) => {
+                return option?.['company'].toLowerCase().includes(input.toLowerCase());
+              }}
+              onChange={(value) => {
+                handleInputChange(value, 'freightAttributionId', record.id);
+              }}
+            />
+          );
+        }
+        return <span>{record.freightAttributionName}</span>;
+      },
     },
     {
       title: '运费单价',
@@ -816,7 +898,9 @@ function FeedTable(props: any, ref: any) {
       title: '结算时间',
       dataIndex: 'settleTime',
       key: 'settleTime',
-      width: 200,
+      width: 150,
+      ellipsis: true,
+
       align: align,
       valueType: 'dateTimeRange',
       render: (text: string, record: any) => {
@@ -827,7 +911,9 @@ function FeedTable(props: any, ref: any) {
       title: '当前节点',
       dataIndex: 'stateDesc',
       key: 'stateDesc',
-      width: 100,
+      width: 150,
+      ellipsis: true,
+
       align: align,
       valueType: 'select',
       fieldProps: {
@@ -929,11 +1015,29 @@ function FeedTable(props: any, ref: any) {
       key: 'action',
       width: 100,
       align: align,
+      fixed: 'right',
+
       search: false,
       render: (text: string, record: any) => {
         const { stateDesc } = record;
         return (
           <div>
+            {editRowkey === record.id ? (
+              <div
+                style={{ color: '#1890ff', cursor: 'pointer' }}
+                onMouseLeave={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
+                onClick={() => {
+                  handleMouseLeave(record);
+                }}
+              >
+                保存
+              </div>
+            ) : (
+              ''
+            )}
             {stateDesc == 1 && currentUserRole.includes('ysywbddzy-sl') && (
               <Popconfirm
                 title="确定核对吗?"
@@ -1053,6 +1157,7 @@ function FeedTable(props: any, ref: any) {
     onConfirmUpload,
     accept: '.xls, .xlsx',
     fromType: 'feedCarrier',
+    onDownloadModelFile: handleDownLoadData,
   };
   const nodeMsgModalProps = {
     nodeModalVisible,
@@ -1120,7 +1225,7 @@ function FeedTable(props: any, ref: any) {
             },
             // 鼠标移出行
             onMouseLeave: (event) => {
-              handleMouseLeave(record);
+              setEditRowkey('');
             },
           };
         }}

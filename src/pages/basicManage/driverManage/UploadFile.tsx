@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 08:59:39
- * @LastEditTime: 2022-11-21 10:11:54
+ * @LastEditTime: 2022-11-24 10:04:09
  */
 import React, { useState } from 'react';
 import { Modal, Button, Upload, Divider, message } from 'antd';
@@ -12,21 +12,33 @@ import type { UploadFile, UploadProps } from 'antd/es/upload/interface';
 import { batchImport } from '@/services/Basic';
 import { batchPigImport, batchFeedImport } from '@/services/Expense';
 import { randomString } from '@/utils/utils';
+import UploadError from './UploadError';
 interface uploadModalProps {
   uploadModalVisible: boolean;
   onConfirmUpload: () => void;
   setUploadModalVisible: (val: boolean) => void;
+  onDownloadModelFile?: () => void; //导出数据
   accept?: string;
   fromType?: string; //来源文件
 }
 const UploadFileModal: React.FC<uploadModalProps> = (props) => {
-  const { onConfirmUpload, uploadModalVisible, setUploadModalVisible, accept, fromType } = props;
+  const {
+    onConfirmUpload,
+    uploadModalVisible,
+    setUploadModalVisible,
+    onDownloadModelFile,
+    accept,
+    fromType,
+  } = props;
   const [fileList, setFileList] = useState<UploadFile[]>([]);
   const [isUploading, setIsUploading] = useState(false); //是否正在上传
   const defaultExtention = '.doc,.docx,.zip,.rar,.pdf,.jpeg,.png';
+  const [isError, setIsError] = useState(false); //是否上传失败
 
   const handleCancel = () => {
     setUploadModalVisible(false);
+    setFileList([]);
+    setIsError(false);
   };
   // 导入司机
   const handleUploadFile = (form: any) => {
@@ -71,21 +83,10 @@ const UploadFileModal: React.FC<uploadModalProps> = (props) => {
           message.success('操作成功，承运商-生猪结算单批量导入成功');
           onConfirmUpload();
         } else if (res.code === 500) {
-          Modal.error({
-            content: res.msg.split('\n').map((val: any, idx: number) => {
-              return (
-                <>
-                  <p key={randomString(8)}>{val}</p>
-                  <br key={randomString(8)} style={{ display: idx > 0 ? 'block' : 'none' }} />
-                </>
-              );
-            }),
-            centered: true,
-            okText: '确认',
-          });
+          setIsError(true);
           setIsUploading(false);
-          setFileList([]);
-          setUploadModalVisible(false);
+          // setFileList([]);
+          // setUploadModalVisible(false);
         }
       })
       .catch((err) => {
@@ -104,21 +105,10 @@ const UploadFileModal: React.FC<uploadModalProps> = (props) => {
           message.success('操作成功，承运商-饲料结算单批量导入成功');
           onConfirmUpload();
         } else if (res.code === 500) {
-          Modal.error({
-            content: res.msg.split('\n').map((val: any, idx: number) => {
-              return (
-                <>
-                  <p key={randomString(8)}>{val}</p>
-                  <br key={randomString(8)} style={{ display: idx > 0 ? 'block' : 'none' }} />
-                </>
-              );
-            }),
-            centered: true,
-            okText: '确认',
-          });
+          setIsError(true);
           setIsUploading(false);
-          setFileList([]);
-          setUploadModalVisible(false);
+          // setFileList([]);
+          // setUploadModalVisible(false);
         }
       })
       .catch((err) => {
@@ -171,31 +161,41 @@ const UploadFileModal: React.FC<uploadModalProps> = (props) => {
       visible={uploadModalVisible}
       onCancel={handleCancel}
     >
-      <>
-        <Upload {...options}>
+      {isError ? (
+        <UploadError
+          value={''}
+          onDownloadModelFile={onDownloadModelFile}
+          importFile={fileList[0]}
+          setIsError={setIsError}
+          handleCancel={handleCancel}
+        />
+      ) : (
+        <>
+          <Upload {...options}>
+            <Button
+              icon={<UploadOutlined />}
+              size="large"
+              style={{ marginBottom: 10, width: 200, borderRadius: 4 }}
+            >
+              上传文件
+            </Button>
+            <p className="ant-upload-hint">支持扩展名：{accept || defaultExtention} 表格文件</p>
+          </Upload>
+          <Divider />
+          <p className="ant-upload-hint" style={{ fontSize: 10, color: 'rgb(240, 7, 7)' }}>
+            *当前页面操作时，上传成功后，若重新上传则覆盖原文件
+          </p>
           <Button
-            icon={<UploadOutlined />}
-            size="large"
-            style={{ marginBottom: 10, width: 200, borderRadius: 4 }}
+            type="primary"
+            onClick={upload}
+            loading={isUploading}
+            disabled={fileList.length === 0}
+            style={{ margin: '60px auto 0px', textAlign: 'center', display: 'block' }}
           >
-            上传文件
+            确定
           </Button>
-          <p className="ant-upload-hint">支持扩展名：{accept || defaultExtention} 表格文件</p>
-        </Upload>
-        <Divider />
-        <p className="ant-upload-hint" style={{ fontSize: 10, color: 'rgb(240, 7, 7)' }}>
-          *当前页面操作时，上传成功后，若重新上传则覆盖原文件
-        </p>
-        <Button
-          type="primary"
-          onClick={upload}
-          loading={isUploading}
-          disabled={fileList.length === 0}
-          style={{ margin: '60px auto 0px', textAlign: 'center', display: 'block' }}
-        >
-          确定
-        </Button>
-      </>
+        </>
+      )}
     </Modal>
   );
 };
