@@ -7,11 +7,11 @@ import {
   Row,
   Col,
   DatePicker,
-  Upload,
+  // Upload,
   message,
 } from 'antd';
 import React, { useState, useRef, useEffect } from 'react';
-import { InboxOutlined } from '@ant-design/icons';
+// import { InboxOutlined } from '@ant-design/icons';
 // import type { UploadProps } from 'antd';
 import moment from 'moment';
 import type { RcFile, UploadProps } from 'antd/es/upload/interface';
@@ -28,7 +28,7 @@ import { history } from 'umi'; // 路由跳转
 import UploadFile from '@/components/Upload/UploadFile';
 
 const { RangePicker } = DatePicker;
-const { Dragger } = Upload;
+// const { Dragger } = Upload;
 const { TextArea } = Input;
 
 const App: React.FC = () => {
@@ -645,7 +645,7 @@ const App: React.FC = () => {
                 <p className="ant-upload-text">点击或拖拽到此上传</p>
                 <p className="ant-upload-hint">支持 .png .jpg等常规图片格式，单张，10M以内</p>
               </Dragger> */}
-              <UploadFile imgPath={imgPath} accept=".png,.jpg,.jpeg,.gif,.webp,.bmp,.svg" />
+              <UploadFile imgPath={imgPath} accept=".png,.jpg,.jpeg,.gif,.webp,.bmp,.svg" beforeUpload={beforeUpload} />
             </Form.Item>
           </Col>
         </Row>
