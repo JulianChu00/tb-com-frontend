@@ -1,5 +1,15 @@
 import styles from './../carStyle.less';
-import { Button, Form, Input, Select, Row, Col, DatePicker, Upload, message } from 'antd';
+import {
+  Button,
+  Form,
+  Input,
+  Select,
+  Row,
+  Col,
+  DatePicker,
+  Upload,
+  message,
+} from 'antd';
 import React, { useState, useRef, useEffect } from 'react';
 import { InboxOutlined } from '@ant-design/icons';
 // import type { UploadProps } from 'antd';
@@ -438,7 +448,25 @@ const App: React.FC = () => {
         </Row>
         <Row>
           <Col span={12}>
-            <Form.Item label="车主联系方式" name="phoneNumber" rules={[{ required: false }]}>
+            <Form.Item
+              label="车主联系方式"
+              name="phoneNumber"
+              rules={[
+                { required: false },
+                () => ({
+                  validator(_, value) {
+                    const reg = /^1[3-9]{1}[0-9]{9}$/;
+                    if (value) {
+                      if (reg.test(value)) {
+                        return Promise.resolve();
+                      } else {
+                        return Promise.reject(new Error('手机号必须符合规范'));
+                      }
+                    }
+                  },
+                }),
+              ]}
+            >
               <Input style={{ width: 280 }} />
             </Form.Item>
           </Col>
@@ -458,7 +486,26 @@ const App: React.FC = () => {
             </Form.Item>
           </Col>
           <Col span={12}>
-            <Form.Item label="车牌号" name="plateNumber" rules={[{ required: true }]}>
+            <Form.Item
+              label="车牌号"
+              name="plateNumber"
+              rules={[
+                { required: true },
+                () => ({
+                  validator(_, value) {
+                    const reg =
+                      /^[京津沪渝冀豫云辽黑湘皖鲁新苏浙赣鄂桂甘晋蒙陕吉闽贵粤青藏川宁琼使领]{1}[A-Z]{1}[A-Z0-9]{4}[A-Z0-9挂学警港澳]{1}$/;
+                    if (value) {
+                      if (reg.test(value)) {
+                        return Promise.resolve();
+                      } else {
+                        return Promise.reject(new Error('车牌号必须符合规范'));
+                      }
+                    }
+                  },
+                }),
+              ]}
+            >
               <Input style={{ width: 280 }} />
             </Form.Item>
           </Col>
@@ -470,19 +517,68 @@ const App: React.FC = () => {
             </Form.Item>
           </Col>
           <Col span={12}>
-            <Form.Item label="车辆皮重" name="tareWeight" rules={[{ required: true }]}>
+            <Form.Item
+              label="车辆皮重"
+              name="tareWeight"
+              rules={[
+                { required: true },
+                () => ({
+                  validator(_, value) {
+                    if (value) {
+                      if (!isNaN(value) && value > 0) {
+                        return Promise.resolve();
+                      } else {
+                        return Promise.reject(new Error('车辆皮重必须是正数'));
+                      }
+                    }
+                  },
+                }),
+              ]}
+            >
               <Input style={{ width: 280 }} suffix="千克" />
             </Form.Item>
           </Col>
         </Row>
         <Row>
           <Col span={12}>
-            <Form.Item label="百公里油耗" name="fuel" rules={[{ required: false }]}>
+            <Form.Item
+              label="百公里油耗"
+              name="fuel"
+              rules={[
+                () => ({
+                  validator(_, value) {
+                    if (value) {
+                      if (!isNaN(value) && value > 0) {
+                        return Promise.resolve();
+                      } else {
+                        return Promise.reject(new Error('百公里油耗必须是正数'));
+                      }
+                    }
+                  },
+                }),
+              ]}
+            >
               <Input style={{ width: 280 }} suffix="升" />
             </Form.Item>
           </Col>
           <Col span={12}>
-            <Form.Item label="最大装载量" name="grossWeight" rules={[{ required: false }]}>
+            <Form.Item
+              label="最大装载量"
+              name="grossWeight"
+              rules={[
+                () => ({
+                  validator(_, value) {
+                    if (value) {
+                      if (!isNaN(value) && value > 0) {
+                        return Promise.resolve();
+                      } else {
+                        return Promise.reject(new Error('最大装载量必须是正数'));
+                      }
+                    }
+                  },
+                }),
+              ]}
+            >
               <Input style={{ width: 280 }} suffix="千克" />
             </Form.Item>
           </Col>
@@ -549,7 +645,7 @@ const App: React.FC = () => {
                 <p className="ant-upload-text">点击或拖拽到此上传</p>
                 <p className="ant-upload-hint">支持 .png .jpg等常规图片格式，单张，10M以内</p>
               </Dragger> */}
-              <UploadFile imgPath={imgPath} />
+              <UploadFile imgPath={imgPath} accept=".png,.jpg,.jpeg,.gif,.webp,.bmp,.svg" />
             </Form.Item>
           </Col>
         </Row>
@@ -558,7 +654,23 @@ const App: React.FC = () => {
 
         <Row>
           <Col span={12}>
-            <Form.Item label="保险金额" name="insuranceAmount" rules={[{ required: false }]}>
+            <Form.Item
+              label="保险金额"
+              name="insuranceAmount"
+              rules={[
+                () => ({
+                  validator(_, value) {
+                    if (value) {
+                      if (!isNaN(value) && value > 0) {
+                        return Promise.resolve();
+                      } else {
+                        return Promise.reject(new Error('保险金额必须是正数'));
+                      }
+                    }
+                  },
+                }),
+              ]}
+            >
               <Input style={{ width: 280 }} suffix="元" />
             </Form.Item>
           </Col>
