@@ -340,8 +340,8 @@ export default function Index() {
               return (
                 <img
                   src={
-                    row.carPicture
-                      ? `/logistics/fileUploadBase/preview?id=${row.carPicture}`
+                    row.carPictureFile?.id
+                      ? `/logistics/fileUploadBase/preview?id=${row.carPictureFile?.id}`
                       : `${IMAGE_PATH}/car.webp`
                   }
                   style={{ width: 150, height: 100 }}
