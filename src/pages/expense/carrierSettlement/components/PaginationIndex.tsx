@@ -3,10 +3,10 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-21 09:23:47
- * @LastEditTime: 2022-11-22 16:10:23
+ * @LastEditTime: 2022-11-24 10:28:44
  */
 import React from 'react';
-import { Pagination } from 'antd';
+import { Pagination, Modal } from 'antd';
 import styles from '../indexStyle.less';
 
 interface pageProps {
@@ -17,6 +17,7 @@ interface pageProps {
 }
 const PaginationIndex: React.FC<pageProps> = (props) => {
   const { total, current, pageSize, onChangePage } = props;
+
   return (
     <div className={styles.pageWarp} style={{ display: total ? 'block' : 'none' }}>
       <Pagination
@@ -27,7 +28,16 @@ const PaginationIndex: React.FC<pageProps> = (props) => {
         current={current}
         showTotal={(total) => `合计 ${total} 条`}
         onChange={(page: number, pageSize: number) => {
-          onChangePage(page, pageSize);
+          Modal.confirm({
+            title: '提示',
+            content: '请确认当前页数据已保存',
+            onOk() {
+              onChangePage(page, pageSize);
+            },
+            onCancel() {
+              return;
+            },
+          });
         }}
       />
     </div>
