@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-11-24 11:47:36
+ * @LastEditTime: 2022-11-24 15:03:07
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Input } from 'antd';
@@ -576,6 +576,8 @@ function PigTable(props: any, ref: any) {
       ellipsis: true,
       valueType: 'select',
       valueEnum: carrierList,
+      hideInTable: true, //不出现在表格列中
+
       fieldProps: {
         mode: 'multiple',
         maxTagCount: 1,
@@ -682,6 +684,24 @@ function PigTable(props: any, ref: any) {
           (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
       },
       valueEnum: carCodeList,
+    },
+    {
+      title: '承运商-所属公司',
+      dataIndex: 'freightAttributionName',
+      key: 'freightAttributionName',
+      width: 150,
+      align: align,
+      ellipsis: true,
+      hideInTable: true, //不出现在表格列中
+    },
+    {
+      title: '承运商-管理公司',
+      dataIndex: 'manageCompanyDesc',
+      key: 'manageCompanyDesc',
+      width: 150,
+      align: align,
+      ellipsis: true,
+      hideInTable: true, //不出现在表格列中
     },
     {
       title: '运费归属',
@@ -794,7 +814,7 @@ function PigTable(props: any, ref: any) {
 
       children: [
         {
-          title: '洗车费',
+          title: '洗消费',
           dataIndex: 'carWashingFee',
           key: 'carWashingFee',
           width: 100,
@@ -955,9 +975,9 @@ function PigTable(props: any, ref: any) {
           },
         },
         {
-          title: '罚款',
-          dataIndex: 'lossPenalty',
-          key: 'lossPenalty',
+          title: '租赁费(包月)',
+          dataIndex: 'rentalFee',
+          key: 'rentalFee',
           width: 100,
           align: align,
           search: false,
@@ -965,11 +985,11 @@ function PigTable(props: any, ref: any) {
             if (record.id === editRowkey) {
               return (
                 <InputNumber
-                  value={text}
                   style={{ width: '100%' }}
+                  value={text}
                   precision={2}
                   onChange={(value) => {
-                    handleInputChange(value, 'lossPenalty', record.id);
+                    handleInputChange(value, 'rentalFee', record.id);
                   }}
                 />
               );
@@ -986,9 +1006,9 @@ function PigTable(props: any, ref: any) {
           search: false,
         },
         {
-          title: '包车费',
-          dataIndex: 'rentalFee',
-          key: 'rentalFee',
+          title: '罚款',
+          dataIndex: 'lossPenalty',
+          key: 'lossPenalty',
           width: 100,
           align: align,
           search: false,
@@ -996,11 +1016,11 @@ function PigTable(props: any, ref: any) {
             if (record.id === editRowkey) {
               return (
                 <InputNumber
-                  style={{ width: '100%' }}
                   value={text}
+                  style={{ width: '100%' }}
                   precision={2}
                   onChange={(value) => {
-                    handleInputChange(value, 'rentalFee', record.id);
+                    handleInputChange(value, 'lossPenalty', record.id);
                   }}
                 />
               );
