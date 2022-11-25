@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 08:10:14
- * @LastEditTime: 2022-11-24 10:25:11
+ * @LastEditTime: 2022-11-25 11:34:47
  */
 
 import React, { useState, useEffect, useRef } from 'react';
@@ -29,22 +29,22 @@ export default function Index() {
     }
   }, [location]);
 
-  // useEffect(() => {
-  //   const timer = setInterval(() => {
-  //     // 5分钟保存一次页面
-  //     if (currentKey === '1') {
-  //       pigRef?.current?.handleSapSave();
-  //       return;
-  //     }
-  //     if (currentKey === '2') {
-  //       feedRef?.current?.handleSapSave();
-  //       return;
-  //     }
-  //   }, 1000 * 60 * 5);
-  //   return () => {
-  //     clearTimeout(timer);
-  //   };
-  // }, []);
+  useEffect(() => {
+    const timer = setInterval(() => {
+      // 5分钟保存一次页面
+      if (currentKey === '1') {
+        pigRef?.current?.handleSapSave();
+        return;
+      }
+      if (currentKey === '2') {
+        feedRef?.current?.handleSapSave();
+        return;
+      }
+    }, 1000 * 60 * 5);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, []);
 
   return (
     <>
@@ -59,9 +59,9 @@ export default function Index() {
             cancelText: '取消',
             onOk: () => {
               if (currentKey == '1') {
-                pigRef?.current?.handleSapSave();
+                pigRef?.current?.handleSapSave({ isRefresh: false });
               } else {
-                feedRef?.current?.handleSapSave();
+                feedRef?.current?.handleSapSave({ isRefresh: false });
               }
 
               setSaved(true);

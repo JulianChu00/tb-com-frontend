@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-11-24 15:03:21
+ * @LastEditTime: 2022-11-25 15:29:07
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 
@@ -199,10 +199,12 @@ function FeedTable(props: any, ref: any) {
         carParentPropertyCodeList.length &&
         carParentPropertyCodeList.toString(),
       carTypeCodeList: carTypeCodeList && carTypeCodeList.length && carTypeCodeList.toString(),
-      settleTimeEnd: settleTime && settleTime[0],
-      settleTimeStart: settleTime && settleTime[1],
-      stateOperateTimeEnd: stateOperateTime && stateOperateTime[1],
-      stateOperateTimeStart: stateOperateTime && stateOperateTime[1],
+      settleTimeEnd: (settleTime && moment(settleTime[1]).format('YYYY-MM-DD HH:mm:ss')) || '',
+      settleTimeStart: (settleTime && moment(settleTime[0]).format('YYYY-MM-DD HH:mm:ss')) || '',
+      stateOperateTimeEnd:
+        (stateOperateTime && moment(stateOperateTime[1]).format('YYYY-MM-DD HH:mm:ss')) || '',
+      stateOperateTimeStart:
+        (stateOperateTime && moment(stateOperateTime[0]).format('YYYY-MM-DD HH:mm:ss')) || '',
     };
     return queryParams;
   };
@@ -330,12 +332,12 @@ function FeedTable(props: any, ref: any) {
       carrierIdList: carrierName || [], //承运商
       stateCodeList: stateDesc || [], //当前节点
       manageCompanyCodeList: manageCompanyCodeList || [], //管理公司Id列表
-      settleTimeEnd: (settleTime && moment(settleTime[0]).format('YYYY-MM-DD HH:mm:ss')) || '',
-      settleTimeStart: (settleTime && moment(settleTime[1]).format('YYYY-MM-DD HH:mm:ss')) || '',
+      settleTimeEnd: (settleTime && moment(settleTime[1]).format('YYYY-MM-DD HH:mm:ss')) || '',
+      settleTimeStart: (settleTime && moment(settleTime[0]).format('YYYY-MM-DD HH:mm:ss')) || '',
       stateOperateTimeEnd:
-        (stateOperateTime && moment(stateOperateTime[0]).format('YYYY-MM-DD HH:mm:ss')) || '',
-      stateOperateTimeStart:
         (stateOperateTime && moment(stateOperateTime[1]).format('YYYY-MM-DD HH:mm:ss')) || '',
+      stateOperateTimeStart:
+        (stateOperateTime && moment(stateOperateTime[0]).format('YYYY-MM-DD HH:mm:ss')) || '',
     };
     // 如果是点击当前行操作
     let params = record?.id ? { settleIdList: [record.id] } : queryParams;
@@ -395,6 +397,8 @@ function FeedTable(props: any, ref: any) {
   };
   // 保存数据完成
   const handleSapSave = (record: any) => {
+    let isRefresh = record?.isRefresh;
+
     let data: any[] = tableData;
     if (record && record.id) {
       data = [record];
@@ -402,6 +406,30 @@ function FeedTable(props: any, ref: any) {
     carrierFeedSapSave({ settleModifyInfoList: data }).then((res: any) => {
       if (res.code === 200) {
         message.success('保存数据成功');
+
+        if (record && record.id) {
+          // 操作标记
+          const { buttonType, ...restRecord } = record;
+          if (buttonType === 'composite') {
+            handleCompositeSubmit(restRecord);
+            return;
+          }
+          if (buttonType === 'finance') {
+            handleFinanceSubmit(restRecord);
+            return;
+          }
+          if (buttonType === 'sap') {
+            handleSapSubmit(restRecord);
+            return;
+          }
+          if (buttonType === 'rollback') {
+            handlePigRollback(restRecord);
+            return;
+          }
+        }
+
+        if (!isRefresh) return;
+
         refreshData();
       } else {
         message.error(res.mag || '保存数据失败');
@@ -666,7 +694,7 @@ function FeedTable(props: any, ref: any) {
       width: 150,
       align: align,
       ellipsis: true,
-      hideInTable: true, //不出现在表格列中
+      search: false,
     },
     {
       title: '承运商-管理公司',
@@ -675,7 +703,7 @@ function FeedTable(props: any, ref: any) {
       width: 150,
       align: align,
       ellipsis: true,
-      hideInTable: true, //不出现在表格列中
+      search: false,
     },
 
     {
@@ -728,10 +756,14 @@ function FeedTable(props: any, ref: any) {
       align: align,
       search: false,
       render: (text: string, record: any) => {
-        const { stateDesc } = record;
+        const { stateCode } = record;
         // 综合部和财务部能修改
-        const isZHBChange = currentUserRole.includes('zhbwlzy') && record.id === editRowkey; //综合部
-        const isCWBChange = currentUserRole.includes('cwbkj') && record.id === editRowkey; //综合部
+        const isZHBChange =
+          stateCode === 1 && currentUserRole.includes('zhbwlzy') && record.id === editRowkey; //综合部
+        const isCWBChange =
+          (stateCode === 3 || stateCode === 5) &&
+          currentUserRole.includes('cwbkj') &&
+          record.id === editRowkey; //综合部
 
         if (isZHBChange || isCWBChange) {
           return (
@@ -980,6 +1012,10 @@ function FeedTable(props: any, ref: any) {
 
       align: align,
       valueType: 'dateTimeRange',
+      initialValue: [
+        moment().startOf('month').format('YYYY-MM-DD 00:00:00'),
+        moment().format('YYYY-MM-DD HH:mm:ss'),
+      ],
       render: (text: string, record: any) => {
         return <span>{record ? moment(record.settleTime).format('YYYY-MM-DD HH:mm:ss') : ''}</span>;
       },
@@ -1096,7 +1132,7 @@ function FeedTable(props: any, ref: any) {
 
       search: false,
       render: (text: string, record: any) => {
-        const { stateDesc } = record;
+        const { stateCode } = record;
         return (
           <div>
             {editRowkey === record.id ? (
@@ -1115,102 +1151,106 @@ function FeedTable(props: any, ref: any) {
             ) : (
               ''
             )}
-            {stateDesc == 1 && currentUserRole.includes('ysywbddzy-sl') && (
-              <Popconfirm
-                title="确定核对吗?"
-                onConfirm={() => {
-                  handleCompositeSubmit(record);
-                }}
-                okButtonProps={{
-                  onMouseLeave: (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                  },
-                }}
-                cancelButtonProps={{
-                  onMouseLeave: (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                  },
-                }}
-                okText="确定"
-                cancelText="取消"
-              >
-                <span style={{ color: '#1890ff', cursor: 'pointer' }}>物流核对</span>
-              </Popconfirm>
-            )}
-            {stateDesc == 3 && currentUserRole.includes('cwbkj') && (
-              <Popconfirm
-                title="确定核对吗?"
-                onConfirm={() => {
-                  handleFinanceSubmit(record);
-                }}
-                okButtonProps={{
-                  onMouseLeave: (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                  },
-                }}
-                cancelButtonProps={{
-                  onMouseLeave: (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                  },
-                }}
-                okText="确定"
-                cancelText="取消"
-              >
-                <span style={{ color: '#1890ff', cursor: 'pointer' }}>财务复核</span>
-              </Popconfirm>
-            )}
-            {stateDesc == 5 && currentUserRole.includes('cwbkj') && (
-              <Popconfirm
-                title="确定上传SAP吗?"
-                onConfirm={() => {
-                  handleSapSubmit(record);
-                }}
-                okButtonProps={{
-                  onMouseLeave: (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                  },
-                }}
-                cancelButtonProps={{
-                  onMouseLeave: (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                  },
-                }}
-                okText="确定"
-                cancelText="取消"
-              >
-                <span style={{ color: '#1890ff', cursor: 'pointer' }}>上传SAP</span>
-              </Popconfirm>
-            )}
-            {stateDesc == 7 && currentUserRole.includes('cwbkj') && (
-              <Popconfirm
-                title="确定再次修订吗?"
-                onConfirm={() => {
-                  handlePigRollback(record);
-                }}
-                okButtonProps={{
-                  onMouseLeave: (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                  },
-                }}
-                cancelButtonProps={{
-                  onMouseLeave: (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                  },
-                }}
-                okText="确定"
-                cancelText="取消"
-              >
-                <span style={{ color: '#ccc', cursor: 'pointer' }}>再次修订</span>
-              </Popconfirm>
-            )}
+            {stateCode == 1 &&
+              (currentUserRole.includes('ysywbddzy-sl') || currentUserRole.includes('admin')) && (
+                <Popconfirm
+                  title="确定保存数据并核对吗?"
+                  onConfirm={() => {
+                    handleSapSave({ ...record, buttonType: 'composite' });
+                  }}
+                  okButtonProps={{
+                    onMouseLeave: (e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                    },
+                  }}
+                  cancelButtonProps={{
+                    onMouseLeave: (e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                    },
+                  }}
+                  okText="确定"
+                  cancelText="取消"
+                >
+                  <span style={{ color: '#1890ff', cursor: 'pointer' }}>物流核对</span>
+                </Popconfirm>
+              )}
+            {stateCode == 3 &&
+              (currentUserRole.includes('cwbkj') || currentUserRole.includes('admin')) && (
+                <Popconfirm
+                  title="确定保存数据并核对吗?"
+                  onConfirm={() => {
+                    handleSapSave({ ...record, buttonType: 'finance' });
+                  }}
+                  okButtonProps={{
+                    onMouseLeave: (e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                    },
+                  }}
+                  cancelButtonProps={{
+                    onMouseLeave: (e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                    },
+                  }}
+                  okText="确定"
+                  cancelText="取消"
+                >
+                  <span style={{ color: '#1890ff', cursor: 'pointer' }}>财务复核</span>
+                </Popconfirm>
+              )}
+            {stateCode == 5 &&
+              (currentUserRole.includes('cwbkj') || currentUserRole.includes('admin')) && (
+                <Popconfirm
+                  title="确定保存数据并上传SAP吗?"
+                  onConfirm={() => {
+                    handleSapSave({ ...record, buttonType: 'sap' });
+                  }}
+                  okButtonProps={{
+                    onMouseLeave: (e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                    },
+                  }}
+                  cancelButtonProps={{
+                    onMouseLeave: (e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                    },
+                  }}
+                  okText="确定"
+                  cancelText="取消"
+                >
+                  <span style={{ color: '#1890ff', cursor: 'pointer' }}>上传SAP</span>
+                </Popconfirm>
+              )}
+            {stateCode == 7 &&
+              (currentUserRole.includes('cwbkj') || currentUserRole.includes('admin')) && (
+                <Popconfirm
+                  title="确定保存数据并再次修订吗?"
+                  onConfirm={() => {
+                    handleSapSave({ ...record, buttonType: 'rollback' });
+                  }}
+                  okButtonProps={{
+                    onMouseLeave: (e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                    },
+                  }}
+                  cancelButtonProps={{
+                    onMouseLeave: (e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                    },
+                  }}
+                  okText="确定"
+                  cancelText="取消"
+                >
+                  <span style={{ color: '#ccc', cursor: 'pointer' }}>再次修订</span>
+                </Popconfirm>
+              )}
             <div
               style={{ color: '#1890ff', cursor: 'pointer' }}
               onMouseLeave={(e) => {
@@ -1270,10 +1310,7 @@ function FeedTable(props: any, ref: any) {
         scroll={{ x: 1200 }}
         headerTitle={
           <LeftStatusAction
-            onCompositeSubmit={handleCompositeSubmit}
-            onFinanceSubmit={handleFinanceSubmit}
             onSapSave={handleSapSave}
-            onSapSubmit={handleSapSubmit}
             currentUser={currentUser}
             isCompositeSubmit="ysywbddzy-sl" //承运商饲料-综合核对
           />
