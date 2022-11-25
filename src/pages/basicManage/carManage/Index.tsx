@@ -46,6 +46,7 @@ export default function Index() {
   const [selectRowKey, setSelectRowKey] = useState([]); //选中数据key
   const [selectRowItem, setSelectRowItem] = useState([]); //选中数据
   const [isModalOpen, setIsModalOpen] = useState(false); // 选择司机弹窗
+  const [currentCarId, setCurrentCarId] = useState(''); // 当前所选车辆id
   const [allDriver, setAllDriver] = useState([]); // 所有司机列表-包含车辆
   const [oldDriver, setOldDriver] = useState({}); // 原来的司机信息
   const [newDriver, setNewDriver] = useState({}); // 改后的司机信息
@@ -149,8 +150,9 @@ export default function Index() {
     3: '_red',
   };
 
-  const showModal = (index: number, driverId: any) => {
+  const showModal = (index: number, driverId: any, id: any) => {
     setDriverOrder(index);
+    setCurrentCarId(id);
     const driver = allDriver.filter((item: any) => {
       return item.driverId == driverId;
     });
@@ -167,7 +169,7 @@ export default function Index() {
     if (newDriverId) {
       // 绑定
       const params: object = {
-        carId: newDriver.cars?.[0]?.carId,
+        carId: currentCarId,
         driverId: newDriverId,
         driverName: newDriver.driverName,
         index: driverOrder,
@@ -184,7 +186,7 @@ export default function Index() {
     } else {
       // 解绑
       const params: object = {
-        carId: oldDriver.cars?.[0]?.carId,
+        carId: currentCarId,
         driverId: oldDriverId,
         driverName: oldDriver.driverName,
         index: driverOrder,
@@ -406,6 +408,7 @@ export default function Index() {
             search: false,
             render: (_, row) => {
               const {
+                id,
                 carCode,
                 manageCompanyDesc,
                 grossWeight,
@@ -444,7 +447,7 @@ export default function Index() {
                     size="small"
                     onClick={(e) => {
                       e.stopPropagation();
-                      showModal(1, driverId);
+                      showModal(1, driverId, id);
                     }}
                   >
                     第一司机（{driverName || '待绑定'}）
@@ -454,7 +457,7 @@ export default function Index() {
                     size="small"
                     onClick={(e) => {
                       e.stopPropagation();
-                      showModal(2, secondDriverId);
+                      showModal(2, secondDriverId, id);
                     }}
                     style={{ marginLeft: '20px' }}
                   >
