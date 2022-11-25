@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-18 09:48:50
- * @LastEditTime: 2022-11-23 10:44:27
+ * @LastEditTime: 2022-11-25 11:11:24
  */
 import React from 'react';
 import { Button, Space, Modal } from 'antd';
@@ -12,14 +12,7 @@ import styles1 from '@/pages/commonStyle.less';
 const { confirm } = Modal;
 // 表格左侧节点操作
 export const LeftStatusAction = (props: any) => {
-  const {
-    onCompositeSubmit,
-    onFinanceSubmit,
-    onSapSave,
-    onSapSubmit,
-    currentUser,
-    isCompositeSubmit,
-  } = props;
+  const { onSapSave, currentUser, isCompositeSubmit } = props;
   const currentUserRole = currentUser.roles || [];
   // 确认框
   const handleShowConfirm = (key: string) => {
@@ -54,17 +47,19 @@ export const LeftStatusAction = (props: any) => {
       onOk() {
         // 综合部核对
         if (key === 'compositeSubmit') {
-          onCompositeSubmit();
+          onSapSave({ buttonType: 'composite' });
           return;
         }
         // 财务部核对
         if (key === 'financeSubmit') {
-          onFinanceSubmit();
+          onSapSave({ buttonType: 'finance' });
+
           return;
         }
         // 上传sap
         if (key === 'sapSubmit') {
-          onSapSubmit();
+          onSapSave({ buttonType: 'sap' });
+
           return;
         }
       },
