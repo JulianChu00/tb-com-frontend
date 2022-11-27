@@ -315,6 +315,8 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     };
   });
   return (
+    <>
+    <span className="tips">提示：如果存在多种货物，请每一个单独一行进行维护，务必不要混在一行！</span>
     <Table
       components={components}
       dataSource={dataSource}
@@ -324,6 +326,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       size="small"
       bordered
     />
+    </>
   );
 };
 export default GoodsTable;

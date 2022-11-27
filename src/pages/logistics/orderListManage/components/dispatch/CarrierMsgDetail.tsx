@@ -24,6 +24,11 @@ export default function CarrierMsg(props: any) {
       key: 'carNo',
     },
     {
+      title: '车辆类型',
+      dataIndex: 'carTypeDesc',
+      key: 'carTypeDesc',
+    },
+    {
       title: '驾驶员',
       dataIndex: 'driverName',
       key: 'driverName',

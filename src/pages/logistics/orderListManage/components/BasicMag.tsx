@@ -143,6 +143,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
           <Descriptions.Item label="装货场">
             <Select
               showSearch
+              disabled={!editable}
               value={orderInfo.loadingFarmInfo?.departmentCode || orderInfo.loadingFarmId}
               style={{ width: 180 }}
               allowClear
@@ -169,6 +170,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
           <Descriptions.Item label="卸货场">
             <Select
               showSearch
+              disabled={!editable}
               value={orderInfo.unloadingFarmInfo?.departmentCode || orderInfo.unloadingFarmId}
               style={{ width: 180 }}
               allowClear

@@ -28,3 +28,7 @@ export const updateCompany = async (params: any) => {
 export const getChildList = async (data: any) => {
   return await apiGet(`/logistics/freightAttribution/getChildList`, data);
 };
+// 查询全量公司
+export const queryAllCompany = async () => {
+  return await apiGet(`/logistics/freightAttribution/queryAllCompany`, '');
+};

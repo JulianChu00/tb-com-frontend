@@ -9,7 +9,9 @@ import {
   DatePicker,
   // Upload,
   message,
+  Modal
 } from 'antd';
+import { ExclamationCircleFilled } from '@ant-design/icons';
 import React, { useState, useRef, useEffect } from 'react';
 // import { InboxOutlined } from '@ant-design/icons';
 // import type { UploadProps } from 'antd';
@@ -30,6 +32,7 @@ import UploadFile from '@/components/Upload/UploadFile';
 const { RangePicker } = DatePicker;
 // const { Dragger } = Upload;
 const { TextArea } = Input;
+const { confirm } = Modal;
 
 const App: React.FC = () => {
   const [form] = Form.useForm();
@@ -307,7 +310,23 @@ const App: React.FC = () => {
     setCurrentOrderType(option);
   };
   const changeDriver = (value, option) => {
-    setCurrentDriver(option);
+    const {cars=[]} = option
+    if(cars[0]?.carId){
+      confirm({
+        title: `该司机已绑定车辆【${cars[0]?.plateNumber}】，是否强制解绑？`,
+        icon: <ExclamationCircleFilled />,
+        content: '',
+        onOk() {
+          setCurrentDriver(option);
+        },
+        onCancel() {
+          setCurrentDriver({});
+          form.setFieldsValue({driverId:''})
+        },
+      });
+    }else{
+      setCurrentDriver(option);
+    }    
   };
   const changeSecondDriver = (value, option) => {
     setCurrentSecondDriver(option);
@@ -407,6 +426,7 @@ const App: React.FC = () => {
             <Form.Item label="车辆状态" name="carStateCode" rules={[{ required: true }]}>
               <Select
                 // value={currentCarState.dictValue}
+                defaultValue={'1'}
                 style={{ width: 280 }}
                 options={carStateOptions}
                 fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
@@ -499,7 +519,7 @@ const App: React.FC = () => {
                 () => ({
                   validator(_, value) {
                     const reg =
-                      /^[京津沪渝冀豫云辽黑湘皖鲁新苏浙赣鄂桂甘晋蒙陕吉闽贵粤青藏川宁琼使领]{1}[A-Z]{1}[A-Z0-9]{5}[A-Z0-9挂学警港澳]{1}$/;
+                      /^[京津沪渝冀豫云辽黑湘皖鲁新苏浙赣鄂桂甘晋蒙陕吉闽贵粤青藏川宁琼使领]{1}[A-Z]{1}[A-Z0-9]{4,5}[A-Z0-9挂学警港澳]{1}$/;
                     if (value) {
                       if (reg.test(value)) {
                         return Promise.resolve();
