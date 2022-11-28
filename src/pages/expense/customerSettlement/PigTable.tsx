@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2022-11-28 15:05:35
+ * @LastEditTime: 2022-11-28 15:46:22
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -1544,7 +1544,7 @@ function PigTable(props: any, ref: any) {
     setUploadModalVisible,
     onConfirmUpload,
     accept: '.xls, .xlsx',
-    fromType: 'pigCarrier',
+    fromType: 'pigCustomer',
     onDownloadModelFile: handleDownLoadData,
   };
   const nodeMsgModalProps = {
@@ -1552,7 +1552,7 @@ function PigTable(props: any, ref: any) {
     setNodeModalVisible,
     setSelectRowItem,
     selectRowItem,
-    fromType: 'pigCarrier',
+    fromType: 'pigCustomer',
   };
   const manualCalculationProps = {
     manualCalculationVisible,

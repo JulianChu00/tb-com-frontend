@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-16 13:13:03
- * @LastEditTime: 2022-11-28 15:07:46
+ * @LastEditTime: 2022-11-28 15:55:00
  */
 import { apiPost, apiGet } from '@/utils/axiosFn';
 import { message } from 'antd';
@@ -212,7 +212,7 @@ export const customerPigRollback = async (data: any) => {
   return await apiPost(`/logistics/settle/customer/pig/rollback`, data);
 };
 // 批量导入
-export const customerBatchCarrierPigImport = async (data: any) => {
+export const customerBatchPigImport = async (data: any) => {
   return await apiPost(`/logistics/settle/customer/pig/batchImport`, data);
 };
 // 手动修改
@@ -289,7 +289,7 @@ export const customerFeedRollback = async (data: any) => {
   return await apiPost(`/logistics/settle/customer/feed/rollback`, data);
 };
 // 批量导入
-export const customerBatchCarrierFeedImport = async (data: any) => {
+export const customerBatchFeedImport = async (data: any) => {
   return await apiPost(`/logistics/settle/customer/feed/batchImport`, data);
 };
 // 手动修改

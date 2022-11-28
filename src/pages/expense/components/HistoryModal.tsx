@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-17 16:49:00
- * @LastEditTime: 2022-11-28 15:17:43
+ * @LastEditTime: 2022-11-28 15:34:25
  */
 
 import React, { useState } from 'react';
@@ -859,11 +859,273 @@ const PigHistoryModal: React.FC<PigHistoryProp> = (props) => {
       search: false,
     },
   ];
+  const customerFeedColumns = [
+    {
+      title: '结算单号',
+      dataIndex: 'settleNo',
+      key: 'settleNo',
+      width: 150,
+      ellipsis: true,
+      search: false,
+      align: align,
+      render: (text: string, record: any) => {
+        const { carChildPropertyCode, calcStatus } = record;
+        if (calcStatus !== '正常') {
+          // (calcStatus：'正常', '异常:原因')
+          return (
+            <Tooltip placement="top" title={calcStatus}>
+              <span style={{ color: 'red' }}>{text}</span>
+            </Tooltip>
+          );
+        }
+        //包月车是蓝色字体
+        return (
+          <span
+            style={{
+              color: carChildPropertyCode === 2 ? '#1890ff' : '',
+            }}
+          >
+            {text}
+          </span>
+        );
+      },
+    },
+    {
+      title: '借贷项发票编码',
+      dataIndex: 'debitCreditInvoiceCode',
+      key: 'debitCreditInvoiceCode',
+      align: align,
+      width: 150,
+      search: false,
+      ellipsis: true,
+    },
+    {
+      title: '运输单号',
+      dataIndex: 'transportOrderNo',
+      key: 'transportOrderNo',
+      align: align,
+      width: 150,
+      search: false,
+      render: (text: string, record: any) => {
+        const {
+          transportOrderTime,
+          startPoint,
+          loadingPoint,
+          freightAttributionName,
+          plateNumber,
+          driverName,
+          unloadingPoint,
+          endPoint,
+          manageCompanyDesc,
+        } = record;
+        return (
+          <Tooltip
+            placement="top"
+            title={
+              <div>
+                <div>运输单时间：{transportOrderTime}</div>
+                <div>承运商-所属公司：{freightAttributionName}</div>
+                <div>承运商-管理公司：{manageCompanyDesc}</div>
+                <div>
+                  司机：{driverName} 车牌：{plateNumber}
+                </div>
+                <div>起点：{startPoint}</div>
+                <div>装货点：{loadingPoint}</div>
+                <div>卸货点：{unloadingPoint}</div>
+                <div>终点：{endPoint}</div>
+              </div>
+            }
+          >
+            <span
+              onMouseLeave={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+              }}
+            >
+              {text}
+            </span>
+          </Tooltip>
+        );
+      },
+    },
+    {
+      title: '车牌号',
+      dataIndex: 'plateNumber',
+      key: 'plateNumber',
+      width: 100,
+      align: align,
+      ellipsis: true,
+      search: false,
+    },
+
+    {
+      title: '货物信息',
+      align: align,
+      search: false,
+      ellipsis: true,
+
+      children: [
+        {
+          title: '产品代号 (吨位)',
+          dataIndex: 'goodsInfoJson',
+          key: 'goodsInfoJson',
+          width: 220,
+          align: align,
+          search: false,
+
+          render: (text: string, record: any) => {
+            // 考虑多个货物情况 （换行展示）
+            const { deathQuantity, deathRemark, lackQuantity, goodsInfoJson } = record;
+            const goodsList = goodsInfoJson ? JSON.parse(goodsInfoJson) : [];
+            return (
+              <>
+                {goodsList.map((item: any) => {
+                  return (
+                    <Tooltip
+                      placement="top"
+                      title={
+                        <div>
+                          <span>死亡数：【{deathQuantity}头】</span>
+                          <span>缺少数：【{lackQuantity}头】</span>
+                          <div>备注说明:{deathRemark}</div>
+                        </div>
+                      }
+                    >
+                      <span>
+                        {item.goodsName}({item.goodsQuantity})
+                      </span>
+                    </Tooltip>
+                  );
+                })}
+              </>
+            );
+          },
+        },
+      ],
+    },
+    {
+      title: '运费归属',
+      dataIndex: 'freightAttributionName',
+      key: 'freightAttributionName',
+      width: 150,
+      ellipsis: true,
+      align: align,
+      search: false,
+    },
+    {
+      title: '运费单价(元)',
+      dataIndex: 'freightUnitPrice',
+      key: 'freightUnitPrice',
+      width: 100,
+      align: align,
+      ellipsis: true,
+      search: false,
+    },
+    {
+      title: '结算数据(单位：元)',
+      align: align,
+      search: false,
+      children: [
+        {
+          title: '全程里程',
+          dataIndex: 'totalMileage',
+          key: 'totalMileage',
+          width: 100,
+          align: align,
+          search: false,
+        },
+        {
+          title: '导航里程',
+          dataIndex: 'navigationMileage',
+          key: 'navigationMileage',
+          width: 100,
+          align: align,
+          search: false,
+        },
+        {
+          title: '结算里程',
+          dataIndex: 'settlementMileage',
+          key: 'settlementMileage',
+          width: 100,
+          align: align,
+          search: false,
+        },
+        {
+          title: '重车过桥过路费',
+          dataIndex: 'heavyVehicleToll',
+          key: 'heavyVehicleToll',
+          width: 100,
+          align: align,
+          search: false,
+        },
+        {
+          title: '吨位运费',
+          dataIndex: 'tonnageFreight',
+          key: 'tonnageFreight',
+          width: 100,
+          align: align,
+          search: false,
+        },
+        {
+          title: '租赁费(包月)',
+          dataIndex: 'rentalFee',
+          key: 'rentalFee',
+          width: 100,
+          align: align,
+          search: false,
+        },
+        {
+          title: '罚款',
+          dataIndex: 'lossPenalty',
+          key: 'lossPenalty',
+          width: 100,
+          align: align,
+          search: false,
+        },
+      ],
+    },
+    {
+      title: '合计(元)',
+      dataIndex: 'total',
+      key: 'total',
+      width: 100,
+      align: align,
+      search: false,
+      render: (text: number, record: any) => {
+        const { calcProcess } = record;
+        return (
+          <Tooltip placement="top" title={calcProcess}>
+            <span>{text}</span>
+          </Tooltip>
+        );
+      },
+    },
+
+    {
+      title: '结算时间',
+      dataIndex: 'settleTime',
+      key: 'settleTime',
+      width: 150,
+      ellipsis: true,
+      align: align,
+      search: false,
+    },
+    {
+      title: '当前节点',
+      dataIndex: 'stateDesc',
+      key: 'stateDesc',
+      width: 150,
+      ellipsis: true,
+      align: align,
+      search: false,
+    },
+  ];
   // 根据页面来源选择表头
   const showColumns = {
     pigCarrier: carrierPigColumns,
     feedCarrier: carrierFeedColumns,
     pigCustomer: customerPigColumns,
+    feedCustomer: customerFeedColumns,
   };
   return (
     <Modal
@@ -878,6 +1140,10 @@ const PigHistoryModal: React.FC<PigHistoryProp> = (props) => {
         columns={showColumns[fromType]}
         loading={loading}
         search={false}
+        postData={(item) => {
+          setLoading(false);
+          return item;
+        }}
         options={false}
         bordered
         tableAlertRender={false}
