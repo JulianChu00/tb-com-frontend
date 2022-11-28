@@ -75,39 +75,55 @@ export default function MileageCost(props: any) {
             }}
           />
         </Descriptions.Item>
-        <Descriptions.Item label="死亡数" className={styles.rowStyle}>
-          <InputNumber
-            disabled={transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'}
-            value={transportOrderInfo.deathQuantity}
-            min={0}
-            maxLength={50}
-            onChange={(e) => {
-              emitTransportOrderInfo(e, transportOrderInfo, 'deathQuantity');
-            }}
-          />
-        </Descriptions.Item>
-        <Descriptions.Item label="缺少数" className={styles.rowStyle}>
-          <InputNumber
-            disabled={transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'}
-            value={transportOrderInfo.lackQuantity}
-            min={0}
-            maxLength={50}
-            onChange={(e) => {
-              emitTransportOrderInfo(e, transportOrderInfo, 'lackQuantity');
-            }}
-          />
-        </Descriptions.Item>
-        <Descriptions.Item label="损耗数" className={styles.rowStyle}>
-          <InputNumber
-            disabled={transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'}
-            value={transportOrderInfo.lossQuantity}
-            min={0}
-            maxLength={50}
-            onChange={(e) => {
-              emitTransportOrderInfo(e, transportOrderInfo, 'lossQuantity');
-            }}
-          />
-        </Descriptions.Item>
+        {['2', '3', '5'].includes(transportOrderInfo.orderType) ? (
+          <>
+            <Descriptions.Item label="死亡数" className={styles.rowStyle}>
+              <InputNumber
+                disabled={
+                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                }
+                value={transportOrderInfo.deathQuantity}
+                min={0}
+                maxLength={50}
+                onChange={(e) => {
+                  emitTransportOrderInfo(e, transportOrderInfo, 'deathQuantity');
+                }}
+              />
+            </Descriptions.Item>
+            <Descriptions.Item label="缺少数" className={styles.rowStyle}>
+              <InputNumber
+                disabled={
+                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                }
+                value={transportOrderInfo.lackQuantity}
+                min={0}
+                maxLength={50}
+                onChange={(e) => {
+                  emitTransportOrderInfo(e, transportOrderInfo, 'lackQuantity');
+                }}
+              />
+            </Descriptions.Item>
+          </>
+        ) : (
+          ''
+        )}
+        {transportOrderInfo.orderType == '1' ? (
+          <Descriptions.Item label="损耗数" className={styles.rowStyle}>
+            <InputNumber
+              disabled={
+                transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+              }
+              value={transportOrderInfo.lossQuantity}
+              min={0}
+              maxLength={50}
+              onChange={(e) => {
+                emitTransportOrderInfo(e, transportOrderInfo, 'lossQuantity');
+              }}
+            />
+          </Descriptions.Item>
+        ) : (
+          ''
+        )}
       </Descriptions>
       <Row className={styles.mileWarp}>
         <Col span={12}>

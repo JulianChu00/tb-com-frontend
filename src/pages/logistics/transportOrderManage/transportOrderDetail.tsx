@@ -33,8 +33,7 @@ export default function TransportOrderDetail(props: object) {
   const [confirmVisible, setConfirmVisible] = useState(false);
   const [editSuccessVisible, setEditSuccessVisible] = useState(false); // 订单修改/取消订单弹窗
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [emptyMileage, setEmptyMileage] = useState(''); // 最终提交的放空里程，需绑定到orderDetail.transportOrderInfo里
-  const [defaultEmptyMileage, setDefaultEmptyMileage] = useState(0); // 前端计算起点终点得到放空里程
+  const [emptyMileage, setEmptyMileage] = useState(0); // 最终提交的放空里程，需绑定到orderDetail.transportOrderInfo里
 
   const getOrderDetail = async () => {
     setLoading(true);
@@ -53,10 +52,25 @@ export default function TransportOrderDetail(props: object) {
         statusDesc: result.data.transportOrderInfo?.statusDesc,
         operationStatus: result.data.transportOrderInfo?.operationStatus,
       });
+
+      // 计算起点终点-放空距离
+      calEmptyMileage(result.data);
     } catch (error) {
       setLoading(false);
       setOrderDetail({});
     }
+  };
+
+  const calEmptyMileage = (data:any) => {
+    const { nodeRequiredList } = data;
+    let beginNode:any, endNode:any;
+    nodeRequiredList.forEach((node:any) => {
+      if (node.nodeCode == '1') beginNode = node;
+      if (node.nodeCode == '4') endNode = node;
+    });
+    let totalMileage = endNode.mileageValue - beginNode.mileageValue;
+    totalMileage = totalMileage > 0 ? totalMileage : 0;
+    setEmptyMileage(totalMileage);
   };
 
   const updateData = (value: any, key: any) => {
@@ -77,8 +91,6 @@ export default function TransportOrderDetail(props: object) {
   useEffect(() => {
     getOrderDetail();
     window.scrollTo({ top: 0 }); // 勿删
-    // 计算起点终点距离 TODO:
-    setDefaultEmptyMileage(100)
   }, []);
   // 取消运输单
   const cancelOrder = async () => {
@@ -176,21 +188,29 @@ export default function TransportOrderDetail(props: object) {
     }
   };
 
-  const changeEmptyMileage=(e)=>{
-    setEmptyMileage(e.target.value);
-  }
+  const changeEmptyMileage = (e) => {
+    const { value } = e.target;
+    if(isNaN(value) || +value < 0){
+      message.warning('请输入正数')
+      return
+    }
+    const {
+      transportOrderInfo,
+      transportOrderInfo: { emptyMileage: _emptyMileage },
+    } = orderDetail;
+    const _transportOrderInfo = { ...transportOrderInfo, emptyMileage: value };
+    const _orderDetail = { ...orderDetail, transportOrderInfo: _transportOrderInfo };
+    setOrderDetail(_orderDetail);
+    setEmptyMileage(value);
+  };
   // 放空处理
   const emptyFn = () => {
-    const {transportOrderInfo,transportOrderInfo:{emptyMileage:_emptyMileage}} = orderDetail
-    const _transportOrderInfo = {...transportOrderInfo,emptyMileage}
-    const _orderDetail = {...orderDetail,transportOrderInfo:_transportOrderInfo}
-    setOrderDetail(_orderDetail)
+    validateFn();
     setIsModalOpen(false);
   };
   // 取消放空处理
   const handleCancel = () => {
     setIsModalOpen(false);
-    setEmptyMileage('');
   };
   const validateFn = async () => {
     try {
@@ -252,7 +272,11 @@ export default function TransportOrderDetail(props: object) {
         onOk={emptyFn}
         onCancel={handleCancel}
       >
-        <Input suffix="KM" value={emptyMileage || defaultEmptyMileage} onChange={changeEmptyMileage} />
+        <Input
+          suffix="KM"
+          value={emptyMileage}
+          onChange={changeEmptyMileage}
+        />
       </Modal>
       <Space size={20} align="center" className={styles.btnGroup}>
         {/* 只有司机已接单并点发车的才可已进行放空处理 */}
