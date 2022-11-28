@@ -26,7 +26,7 @@ import {
   getCompany,
 } from '@/services/Basic';
 import { getModelFile } from '@/services/Logistics';
-import { history } from 'umi'; // 路由跳转
+import { history, useModel } from 'umi'; // 路由跳转
 import UploadFile from '@/components/Upload/UploadFile';
 
 const { RangePicker } = DatePicker;
@@ -35,6 +35,10 @@ const { TextArea } = Input;
 const { confirm } = Modal;
 
 const App: React.FC = () => {
+  const { initialState } = useModel('@@initialState');
+  const currentUser = initialState?.currentUser?.user; // 当前角色信息
+  // console.log('currentUser:', currentUser);
+
   const [form] = Form.useForm();
   const [imgPath, setImgPath] = useState(''); //图片预览地址
   const [operateType, setOperateType] = useState('新增');
@@ -137,7 +141,7 @@ const App: React.FC = () => {
           frameNumber,
           fuelTypeCode: `${fuelTypeCode}`,
           carDimensions,
-          carPictureFile, // TODO:
+          carPictureFile,
           insuranceAmount,
           productionDate: moment(productionDate, 'YYYY-MM-DD'),
           registerDate: moment(registerDate, 'YYYY-MM-DD'),
