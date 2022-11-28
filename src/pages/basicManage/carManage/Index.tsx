@@ -247,6 +247,12 @@ export default function Index() {
         message.success('修改失败');
       });
   };
+  // 获取主数据
+  const listenRequest = ()=>{
+    setSelectRowKey([])
+    setSelectRowItem([])
+  }
+
 
   return (
     <>
@@ -303,6 +309,8 @@ export default function Index() {
           delete newParams.current;
           return getCarList(newParams);
         }}
+        onSubmit={listenRequest}
+        onReset={listenRequest}
         // dataSource={tableData}
         search={{ defaultCollapsed: false, labelWidth: 100 }}
         pagination={{ pageSize: 20 }}
@@ -429,7 +437,7 @@ export default function Index() {
                     <Space size="small">
                       <span>内部编码【{carCode || '-'}】</span>|
                       <span>管理公司【{manageCompanyDesc || '-'}】</span>|
-                      <span>荷载量【{grossWeight || '-'}吨】</span>|
+                      <span>荷载量【{grossWeight || '-'}KG】</span>|
                       <span>百公里油耗【{fuel || '-'}升】</span>|
                       <span>车辆总重量【{tareWeight || '-'}KG】</span>
                     </Space>

@@ -9,7 +9,7 @@ import {
   DatePicker,
   // Upload,
   message,
-  Modal
+  Modal,
 } from 'antd';
 import { ExclamationCircleFilled } from '@ant-design/icons';
 import React, { useState, useRef, useEffect } from 'react';
@@ -75,6 +75,8 @@ const App: React.FC = () => {
     setOperateType(id ? '编辑' : '新增');
     if (id) {
       getCarInfo(id);
+    } else {
+      form.setFieldsValue({ carStateCode: '1' });
     }
     // 获取字典数据
     getListByDict();
@@ -119,15 +121,15 @@ const App: React.FC = () => {
 
         form.setFieldsValue({
           carrierId,
-          manageCompanyCode: `${manageCompanyCode}`,
-          carAttributeCode: `${carAttributeCode}`,
-          carSubAttributeCode: `${carSubAttributeCode}`,
-          carStateCode: `${carStateCode}`,
+          manageCompanyCode: manageCompanyCode && `${manageCompanyCode}`,
+          carAttributeCode: carAttributeCode && `${carAttributeCode}`,
+          carSubAttributeCode: carSubAttributeCode && `${carSubAttributeCode}`,
+          carStateCode: carStateCode && `${carStateCode}`,
           orderType: `${orderType}`,
-          driverId: `${driverId}`,
+          driverId: driverId,
           secondDriverId,
           phoneNumber,
-          carTypeCode: `${carTypeCode}`,
+          carTypeCode: carTypeCode && `${carTypeCode}`,
           plateNumber,
           contractTime: [
             moment(contractStartTime, 'YYYY-MM-DD'),
@@ -136,16 +138,17 @@ const App: React.FC = () => {
           tareWeight,
           fuel,
           grossWeight,
-          licensePlateColorCode: `${licensePlateColorCode}`,
-          carBrandCode: `${carBrandCode}`,
+          licensePlateColorCode: licensePlateColorCode && `${licensePlateColorCode}`,
+          carBrandCode: carBrandCode && `${carBrandCode}`,
           frameNumber,
-          fuelTypeCode: `${fuelTypeCode}`,
+          fuelTypeCode: fuelTypeCode && `${fuelTypeCode}`,
           carDimensions,
           carPictureFile,
           insuranceAmount,
-          productionDate: moment(productionDate, 'YYYY-MM-DD'),
-          registerDate: moment(registerDate, 'YYYY-MM-DD'),
-          validityDrivingLicense: moment(validityDrivingLicense, 'YYYY-MM-DD'),
+          productionDate: productionDate && moment(productionDate, 'YYYY-MM-DD'),
+          registerDate: registerDate && moment(registerDate, 'YYYY-MM-DD'),
+          validityDrivingLicense:
+            validityDrivingLicense && moment(validityDrivingLicense, 'YYYY-MM-DD'),
           licenseNo,
           remark,
         });
@@ -256,8 +259,7 @@ const App: React.FC = () => {
     }
   };
 
-  const onFinishFailed = (errorInfo: any) => {
-  };
+  const onFinishFailed = (errorInfo: any) => {};
   const validateMessages = {
     required: '${label}必填',
   };
@@ -292,9 +294,7 @@ const App: React.FC = () => {
     return isImage && isLt10M;
   };
   // 拿到UploadFile组件的回调
-  const resolveCarPicture = (res) => {
-    
-  };
+  const resolveCarPicture = (res) => {};
   const changeCarrier = (value, option) => {
     setCurrentCarrier(option);
   };
@@ -314,8 +314,8 @@ const App: React.FC = () => {
     setCurrentOrderType(option);
   };
   const changeDriver = (value, option) => {
-    const {cars=[]} = option
-    if(cars[0]?.carId){
+    const { cars = [] } = option;
+    if (cars[0]?.carId) {
       confirm({
         title: `该司机已绑定车辆【${cars[0]?.plateNumber}】，是否强制解绑？`,
         icon: <ExclamationCircleFilled />,
@@ -325,12 +325,12 @@ const App: React.FC = () => {
         },
         onCancel() {
           setCurrentDriver({});
-          form.setFieldsValue({driverId:''})
+          form.setFieldsValue({ driverId: '' });
         },
       });
-    }else{
+    } else {
       setCurrentDriver(option);
-    }    
+    }
   };
   const changeSecondDriver = (value, option) => {
     setCurrentSecondDriver(option);
@@ -349,6 +349,11 @@ const App: React.FC = () => {
   };
   const cancelSubmit = () => {
     history.goBack();
+  };
+  // 校验最多两位小数
+  const lessThan2Decimal = (v) => {
+    const value = `${v}`;
+    return (value.split('.')[1]?.length || 0) < 3;
   };
 
   return (
@@ -555,10 +560,10 @@ const App: React.FC = () => {
                 () => ({
                   validator(_, value) {
                     if (value) {
-                      if (!isNaN(value) && value > 0) {
+                      if (!isNaN(value) && value > 0 && Number.isInteger(+value)) {
                         return Promise.resolve();
                       } else {
-                        return Promise.reject(new Error('车辆皮重必须是正数'));
+                        return Promise.reject(new Error('车辆皮重必须是正整数'));
                       }
                     }
                     return Promise.resolve();
@@ -579,10 +584,10 @@ const App: React.FC = () => {
                 () => ({
                   validator(_, value) {
                     if (value) {
-                      if (!isNaN(value) && value > 0) {
+                      if (!isNaN(value) && value > 0 && lessThan2Decimal(value)) {
                         return Promise.resolve();
                       } else {
-                        return Promise.reject(new Error('百公里油耗必须是正数'));
+                        return Promise.reject(new Error('百公里油耗必须是正数且最多两位小数'));
                       }
                     }
                     return Promise.resolve();
@@ -601,10 +606,10 @@ const App: React.FC = () => {
                 () => ({
                   validator(_, value) {
                     if (value) {
-                      if (!isNaN(value) && value > 0) {
+                      if (!isNaN(value) && value > 0 && Number.isInteger(+value)) {
                         return Promise.resolve();
                       } else {
-                        return Promise.reject(new Error('最大装载量必须是正数'));
+                        return Promise.reject(new Error('最大装载量必须是正整数'));
                       }
                     }
                     return Promise.resolve();
@@ -661,7 +666,7 @@ const App: React.FC = () => {
         <Row>
           <Col span={12}>
             <Form.Item label="车辆内部长宽高" name="carDimensions" rules={[{ required: false }]}>
-              <Input style={{ width: 280 }} suffix="米" />
+              <Input style={{ width: 280 }} suffix="长*宽*高 （米）" />
             </Form.Item>
           </Col>
           <Col span={12}>
@@ -699,10 +704,10 @@ const App: React.FC = () => {
                 () => ({
                   validator(_, value) {
                     if (value) {
-                      if (!isNaN(value) && value > 0) {
+                      if (!isNaN(value) && value > 0 && lessThan2Decimal(value)) {
                         return Promise.resolve();
                       } else {
-                        return Promise.reject(new Error('保险金额必须是正数'));
+                        return Promise.reject(new Error('保险金额必须是正数且最多两位小数'));
                       }
                     }
                     return Promise.resolve();
