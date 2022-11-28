@@ -4,7 +4,7 @@ import debounce from 'lodash/debounce';
 import type { DataNode, TreeProps } from 'antd/es/tree';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import style from './style.less';
-import { getTree, fuzzyQueryCompany } from '@/services/Logistics';
+import { getTree, fuzzyQueryCompany } from '@/services/Freight';
 import { flatTree } from '@/utils/utils';
 import Bus from '@/utils/event'; // eventBus
 

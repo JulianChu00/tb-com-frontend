@@ -272,6 +272,12 @@ const CarrierMsg: React.FC = (props: any) => {
       },
     },
     {
+      title: '车辆类型',
+      dataIndex: 'carTypeDesc',
+      key: 'carTypeDesc',
+      align: 'center',
+    },
+    {
       title: '备注说明',
       dataIndex: 'remark',
       key: 'remark',

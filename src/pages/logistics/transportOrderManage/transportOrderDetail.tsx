@@ -8,7 +8,7 @@
  */
 import React, { useState, useEffect } from 'react';
 import { CheckCircleFilled, LeftOutlined } from '@ant-design/icons';
-import { Space, Button, Modal, message } from 'antd';
+import { Space, Button, Modal, message, Input, InputNumber } from 'antd';
 import { history } from 'umi';
 
 import BasicMag from '../orderListManage/components/BasicMag';
@@ -32,6 +32,8 @@ export default function TransportOrderDetail(props: object) {
   const [orderStatusObj, setOrderStatusObj] = useState<any>({});
   const [confirmVisible, setConfirmVisible] = useState(false);
   const [editSuccessVisible, setEditSuccessVisible] = useState(false); // 订单修改/取消订单弹窗
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [emptyMileage, setEmptyMileage] = useState(0); // 最终提交的放空里程，需绑定到orderDetail.transportOrderInfo里
 
   const getOrderDetail = async () => {
     setLoading(true);
@@ -50,14 +52,39 @@ export default function TransportOrderDetail(props: object) {
         statusDesc: result.data.transportOrderInfo?.statusDesc,
         operationStatus: result.data.transportOrderInfo?.operationStatus,
       });
+
+      // 计算起点终点-放空距离
+      calEmptyMileage(result.data);
     } catch (error) {
       setLoading(false);
       setOrderDetail({});
     }
   };
 
+  const calEmptyMileage = (data:any) => {
+    const { nodeRequiredList } = data;
+    let beginNode:any, endNode:any;
+    nodeRequiredList.forEach((node:any) => {
+      if (node.nodeCode == '1') beginNode = node;
+      if (node.nodeCode == '4') endNode = node;
+    });
+    let totalMileage = endNode.mileageValue - beginNode.mileageValue;
+    totalMileage = totalMileage > 0 ? totalMileage : 0;
+    setEmptyMileage(totalMileage);
+  };
+
   const updateData = (value: any, key: any) => {
     const obj = { ...orderDetail, [key]: value };
+    // 处理子组件下拉框的值，需要带value+desc
+    let {
+      freightAttribution,
+      freightAttributionId,
+      freightAttributionObj = {},
+    } = obj.transportOrderInfo;
+    obj.transportOrderInfo.freightAttribution =
+      freightAttributionObj.freightAttribution || freightAttribution;
+    obj.transportOrderInfo.freightAttributionId =
+      freightAttributionObj.freightAttributionId || freightAttributionId;
     setOrderDetail(obj);
   };
 
@@ -160,6 +187,31 @@ export default function TransportOrderDetail(props: object) {
       message.error(error);
     }
   };
+
+  const changeEmptyMileage = (e) => {
+    const { value } = e.target;
+    if(isNaN(value) || +value < 0){
+      message.warning('请输入正数')
+      return
+    }
+    const {
+      transportOrderInfo,
+      transportOrderInfo: { emptyMileage: _emptyMileage },
+    } = orderDetail;
+    const _transportOrderInfo = { ...transportOrderInfo, emptyMileage: value };
+    const _orderDetail = { ...orderDetail, transportOrderInfo: _transportOrderInfo };
+    setOrderDetail(_orderDetail);
+    setEmptyMileage(value);
+  };
+  // 放空处理
+  const emptyFn = () => {
+    validateFn();
+    setIsModalOpen(false);
+  };
+  // 取消放空处理
+  const handleCancel = () => {
+    setIsModalOpen(false);
+  };
   const validateFn = async () => {
     try {
       const result = await validateData();
@@ -167,7 +219,6 @@ export default function TransportOrderDetail(props: object) {
       setConfirmVisible(true);
     } catch (error: any) {
       console.log(error);
-
       if (error && !error[0] && error[1]) message.error(error[1]);
     }
   };
@@ -213,7 +264,34 @@ export default function TransportOrderDetail(props: object) {
       {/* 其他信息 */}
       <OtherMsg {...orderDetailProps} />
       {/* 按钮组 */}
+      {/* 放空对话框 */}
+      <Modal
+        title="请确认放空的补贴里程，用于计算放空费"
+        width="300px"
+        visible={isModalOpen}
+        onOk={emptyFn}
+        onCancel={handleCancel}
+      >
+        <Input
+          suffix="KM"
+          value={emptyMileage}
+          onChange={changeEmptyMileage}
+        />
+      </Modal>
       <Space size={20} align="center" className={styles.btnGroup}>
+        {/* 只有司机已接单并点发车的才可已进行放空处理 */}
+        {['3'].includes(orderStatusObj.orderStatus) && orderStatusObj.operationStatus != '2' ? (
+          <Button
+            type="primary"
+            onClick={() => {
+              setIsModalOpen(true);
+            }}
+          >
+            放空处理
+          </Button>
+        ) : (
+          <></>
+        )}
         {['3', '4'].includes(orderStatusObj.orderStatus) &&
         orderStatusObj.operationStatus != '2' ? (
           <Button type="primary" onClick={validateFn}>

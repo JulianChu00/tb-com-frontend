@@ -3,7 +3,7 @@ import { ProTable } from '@ant-design/pro-components';
 import { Button, Modal, Form, Input, Select, Row, Col, message } from 'antd';
 import React, { useRef, useState, useEffect } from 'react';
 import Bus from '@/utils/event'; // eventBus
-import { getChildList, addCompany, deleteCompany, updateCompany } from '@/services/Logistics';
+import { getChildList, addCompany, deleteCompany, updateCompany } from '@/services/Freight';
 import { history } from 'umi'; // 路由跳转
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 // import { useCallbackState } from '@/utils/utils';

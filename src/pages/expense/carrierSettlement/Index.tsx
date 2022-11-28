@@ -3,12 +3,12 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 08:10:14
- * @LastEditTime: 2022-11-18 16:15:56
+ * @LastEditTime: 2022-11-25 11:34:47
  */
 
-import React from 'react';
-import { Tabs } from 'antd';
-import { useModel } from 'umi';
+import React, { useState, useEffect, useRef } from 'react';
+import { Tabs, Modal } from 'antd';
+import { useModel, Prompt, history } from 'umi';
 
 import { CreditCardOutlined, FileProtectOutlined } from '@ant-design/icons';
 import PigTable from './PigTable';
@@ -17,31 +17,90 @@ import FeedTable from './FeedTable';
 export default function Index() {
   const { initialState } = useModel('@@initialState');
   const currentUser = initialState?.currentUser;
+  const pigRef = useRef(null);
+  const feedRef = useRef(null);
+  const [saved, setSaved] = useState(false);
+  const [currentKey, setCurrentKey] = useState('1');
+
+  const [location, setLocation] = useState({ pathname: '' });
+  useEffect(() => {
+    if (location.pathname) {
+      history.push(location.pathname);
+    }
+  }, [location]);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      // 5分钟保存一次页面
+      if (currentKey === '1') {
+        pigRef?.current?.handleSapSave();
+        return;
+      }
+      if (currentKey === '2') {
+        feedRef?.current?.handleSapSave();
+        return;
+      }
+    }, 1000 * 60 * 5);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, []);
 
   return (
-    <Tabs defaultActiveKey="1">
-      <Tabs.TabPane
-        tab={
-          <span>
-            <CreditCardOutlined />
-            生猪结算
-          </span>
-        }
-        key="1"
+    <>
+      {/* 离开承运商结算页面提示是否保存 */}
+      <Prompt
+        when={!saved}
+        message={(location) => {
+          Modal.confirm({
+            title: '提示',
+            content: '当前未保存草稿，是否保存后离开该页面?',
+            okText: '确认',
+            cancelText: '取消',
+            onOk: () => {
+              if (currentKey == '1') {
+                pigRef?.current?.handleSapSave({ isRefresh: false });
+              } else {
+                feedRef?.current?.handleSapSave({ isRefresh: false });
+              }
+
+              setSaved(true);
+              setLocation(location);
+            },
+            onCancel: () => {},
+          });
+          return false;
+        }}
+      />
+      <Tabs
+        activeKey={currentKey}
+        onChange={(key) => {
+          setCurrentKey(key);
+        }}
       >
-        <PigTable currentUser={currentUser} />
-      </Tabs.TabPane>
-      <Tabs.TabPane
-        tab={
-          <span>
-            <FileProtectOutlined />
-            饲料结算
-          </span>
-        }
-        key="2"
-      >
-        <FeedTable currentUser={currentUser} />
-      </Tabs.TabPane>
-    </Tabs>
+        <Tabs.TabPane
+          tab={
+            <span>
+              <CreditCardOutlined />
+              生猪结算
+            </span>
+          }
+          key="1"
+        >
+          <PigTable currentUser={currentUser} ref={pigRef} />
+        </Tabs.TabPane>
+        <Tabs.TabPane
+          tab={
+            <span>
+              <FileProtectOutlined />
+              饲料结算
+            </span>
+          }
+          key="2"
+        >
+          <FeedTable currentUser={currentUser} />
+        </Tabs.TabPane>
+      </Tabs>
+    </>
   );
 }

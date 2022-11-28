@@ -3,9 +3,10 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-16 13:13:03
- * @LastEditTime: 2022-11-21 10:11:11
+ * @LastEditTime: 2022-11-28 15:07:46
  */
 import { apiPost, apiGet } from '@/utils/axiosFn';
+import { message } from 'antd';
 /**
  * @description: 承运商结算-生猪
  * @return {*}
@@ -14,10 +15,18 @@ import { apiPost, apiGet } from '@/utils/axiosFn';
 // 查询列表
 export const carrierPigList = async (params: any) => {
   const data: any = await apiGet(`/logistics/settle/carrier/pig/list`, params);
+  if (data.code === 200) {
+    return {
+      success: true,
+      data: data.rows,
+      total: data.total,
+    };
+  }
+  message.error(data.msg || '查询失败');
   return {
     success: true,
-    data: data.rows,
-    total: data.total,
+    data: [],
+    total: 0,
   };
 };
 //综合部核对完成
@@ -45,20 +54,32 @@ export const carrierPigSapShare = async (data: any) => {
   return await apiPost(`/logistics/settle/carrier/pig/share`, data);
 };
 // 批量导入
-export const batchPigImport = async (data: any) => {
+export const carrierBatchPigImport = async (data: any) => {
   return await apiPost(`/logistics/settle/carrier/pig/batchImport`, data);
 };
 // 再次修订
-export const pigRollback = async (data: any) => {
+export const carrierPigRollback = async (data: any) => {
   return await apiPost(`/logistics/settle/carrier/pig/rollback`, data);
 };
+// 手动修改
+export const carrierPigManuallyModify = async (data: any) => {
+  return await apiPost(`/logistics/settle/carrier/pig/manuallyModify`, data);
+};
 // 查询单个结算单的审批历史
-export const getPigHistoryById = async (params: any) => {
-  const data: any = await apiGet(`/logistics/settle/customer/pig/getHistoryById`, params);
+export const getCarrierPigHistoryById = async (params: any) => {
+  const data: any = await apiGet(`/logistics/settle/carrier/pig/getHistoryById`, params);
+  if (data.code === 200) {
+    return {
+      success: true,
+      data: data.rows,
+      total: data.total,
+    };
+  }
+  message.error(data.msg || '查询失败');
   return {
     success: true,
-    data: data.rows,
-    total: data.total,
+    data: [],
+    total: 0,
   };
 };
 
@@ -71,10 +92,18 @@ export const getPigHistoryById = async (params: any) => {
 // 查询列表
 export const carrierFeedList = async (params: any) => {
   const data: any = await apiGet(`/logistics/settle/carrier/feed/list`, params);
+  if (data.code === 200) {
+    return {
+      success: true,
+      data: data.rows,
+      total: data.total,
+    };
+  }
+  message.error(data.msg || '查询失败');
   return {
     success: true,
-    data: data.rows,
-    total: data.total,
+    data: [],
+    total: 0,
   };
 };
 //综合部核对完成
@@ -102,10 +131,185 @@ export const carrierFeedSapShare = async (data: any) => {
   return await apiPost(`/logistics/settle/carrier/feed/share`, data);
 };
 // 再次修订
-export const feedRollback = async (data: any) => {
+export const carrierFeedRollback = async (data: any) => {
   return await apiPost(`/logistics/settle/carrier/feed/rollback`, data);
 };
 // 批量导入
-export const batchFeedImport = async (data: any) => {
+export const carrierBatchFeedImport = async (data: any) => {
   return await apiPost(`/logistics/settle/carrier/feed/batchImport`, data);
+};
+// 手动修改
+export const carrierFeedManuallyModify = async (data: any) => {
+  return await apiPost(`/logistics/settle/carrier/feed/manuallyModify`, data);
+};
+// 查询单个结算单的审批历史
+export const getCarrierFeedHistoryById = async (params: any) => {
+  const data: any = await apiGet(`/logistics/settle/carrier/feed/getHistoryById`, params);
+  if (data.code === 200) {
+    return {
+      success: true,
+      data: data.rows,
+      total: data.total,
+    };
+  }
+  message.error(data.msg || '查询失败');
+  return {
+    success: true,
+    data: [],
+    total: 0,
+  };
+};
+
+/**
+ * @description: // 客户结算单-生猪
+ * @param {any} params
+ * @return {*}
+ * @author: zsf
+ */
+// 查询列表
+export const customerPigList = async (params: any) => {
+  const data: any = await apiGet(`/logistics/settle/customer/pig/list`, params);
+  if (data.code === 200) {
+    return {
+      success: true,
+      data: data.rows,
+      total: data.total,
+    };
+  }
+  message.error(data.msg || '查询失败');
+  return {
+    success: true,
+    data: [],
+    total: 0,
+  };
+};
+//综合部核对完成
+export const customerPigCompositeSubmit = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/pig/compositeSubmit`, data);
+};
+//回退当前费用
+export const customerPigFallback = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/pig/fallback`, data);
+};
+//财务核对完成
+export const customerPigFinanceSubmit = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/pig/financeSubmit`, data);
+};
+//上传SAP
+export const customerPigSapSubmit = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/pig/sapSubmit`, data);
+};
+//临时保存
+export const customerPigSapSave = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/pig/save`, data);
+};
+//包月费用分摊
+export const customerPigSapShare = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/pig/share`, data);
+};
+// 再次修订
+export const customerPigRollback = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/pig/rollback`, data);
+};
+// 批量导入
+export const customerBatchCarrierPigImport = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/pig/batchImport`, data);
+};
+// 手动修改
+export const customerPigManuallyModify = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/pig/manuallyModify`, data);
+};
+// 查询单个结算单的审批历史
+export const getCustomerPigHistoryById = async (params: any) => {
+  const data: any = await apiGet(`/logistics/settle/customer/pig/getHistoryById`, params);
+  if (data.code === 200) {
+    return {
+      success: true,
+      data: data.rows,
+      total: data.total,
+    };
+  }
+  message.error(data.msg || '查询失败');
+  return {
+    success: true,
+    data: [],
+    total: 0,
+  };
+};
+
+/**
+ * @description: // 客户结算单-饲料
+ * @param {any} params
+ * @return {*}
+ * @author: zsf
+ */
+// 查询列表
+export const customerFeedList = async (params: any) => {
+  const data: any = await apiGet(`/logistics/settle/customer/feed/list`, params);
+  if (data.code === 200) {
+    return {
+      success: true,
+      data: data.rows,
+      total: data.total,
+    };
+  }
+  message.error(data.msg || '查询失败');
+  return {
+    success: true,
+    data: [],
+    total: 0,
+  };
+};
+//综合部核对完成
+export const customerFeedCompositeSubmit = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/feed/compositeSubmit`, data);
+};
+//回退当前费用
+export const customerFeedFallback = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/feed/fallback`, data);
+};
+//财务核对完成
+export const customerFeedFinanceSubmit = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/feed/financeSubmit`, data);
+};
+//上传SAP
+export const customerFeedSapSubmit = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/feed/sapSubmit`, data);
+};
+//临时保存
+export const customerFeedSapSave = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/feed/save`, data);
+};
+//包月费用分摊
+export const customerFeedSapShare = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/feed/share`, data);
+};
+// 再次修订
+export const customerFeedRollback = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/feed/rollback`, data);
+};
+// 批量导入
+export const customerBatchCarrierFeedImport = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/feed/batchImport`, data);
+};
+// 手动修改
+export const customerFeedManuallyModify = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/feed/manuallyModify`, data);
+};
+// 查询单个结算单的审批历史
+export const getCustomerFeedHistoryById = async (params: any) => {
+  const data: any = await apiGet(`/logistics/settle/customer/feed/getHistoryById`, params);
+  if (data.code === 200) {
+    return {
+      success: true,
+      data: data.rows,
+      total: data.total,
+    };
+  }
+  message.error(data.msg || '查询失败');
+  return {
+    success: true,
+    data: [],
+    total: 0,
+  };
 };
