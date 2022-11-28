@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-11-28 14:22:53
+ * @LastEditTime: 2022-11-28 17:13:33
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 
@@ -396,42 +396,20 @@ function FeedTable(props: any, ref: any) {
       }
     });
   };
-  // 保存数据完成
-  const handleSapSave = (record: any) => {
-    let isRefresh = record?.isRefresh;
-
-    let data: any[] = tableData;
-    if (record && record.id) {
-      data = [record];
-    }
+  // 保存数据接口
+  const handleSaveData = (data: DataType[], callback?: any) => {
     carrierFeedSapSave({ settleModifyInfoList: data }).then((res: any) => {
       if (res.code === 200) {
         message.success('保存数据成功');
+        // callback不是布尔类型 并且存在------函数
+        if (typeof callback !== 'boolean' && callback) {
+          callback();
+          refreshData();
 
-        if (record && record.id) {
-          // 操作标记
-          const { buttonType, ...restRecord } = record;
-          if (buttonType === 'composite') {
-            handleCompositeSubmit(restRecord);
-            return;
-          }
-          if (buttonType === 'finance') {
-            handleFinanceSubmit(restRecord);
-            return;
-          }
-          if (buttonType === 'sap') {
-            handleSapSubmit(restRecord);
-            return;
-          }
-          if (buttonType === 'rollback') {
-            handlePigRollback(restRecord);
-            return;
-          }
+          // callback是布尔类型 并且为true
+        } else if (typeof callback === 'boolean' && callback) {
+          refreshData();
         }
-
-        if (!isRefresh) return;
-
-        refreshData();
       } else {
         Modal.error({
           title: '异常提示',
@@ -439,6 +417,89 @@ function FeedTable(props: any, ref: any) {
         });
       }
     });
+  };
+  // 保存数据完成
+  const handleSapSave = (record: any) => {
+    // 数据是否被修改过
+    let isEdited = false;
+
+    const { buttonType, ...restRecord } = record;
+
+    // 提交参数
+    let dataParams: DataType[] = [];
+    // 保存操作当前行
+    if (record && record.id) {
+      // 找出当前行数据的初始数据
+      const currentRowInitData = initTableData.find((it) => it.id === record.id);
+      // 当前行 是否修改过
+      isEdited = JSON.stringify(record) !== JSON.stringify(currentRowInitData);
+
+      if (isEdited) {
+        dataParams = [record];
+      }
+    } else {
+      // 整体数据是否被修改过
+      isEdited = JSON.stringify(tableData) !== JSON.stringify(initTableData);
+      // 找出修改过的数据
+      if (isEdited) {
+        const isEditData = tableData.filter((it) => it.isEdit);
+        dataParams = isEditData;
+      }
+    }
+
+    // 点击【保存数据】按钮或【自动保存】 并且有改动数据
+    if (buttonType === 'saveData') {
+      // 离开页面时保存 不刷新数据
+      const isRefresh = record?.isRefresh || true;
+      if (dataParams.length) {
+        handleSaveData(dataParams, isRefresh);
+        return;
+      }
+
+      return;
+    }
+    if (buttonType === 'composite') {
+      if (dataParams.length) {
+        // 有改动数据---先保存 再操作
+        handleSaveData(dataParams, () => {
+          handleCompositeSubmit(restRecord);
+        });
+      } else {
+        handleCompositeSubmit(restRecord);
+      }
+      return;
+    }
+    if (buttonType === 'finance') {
+      if (dataParams.length) {
+        handleSaveData(dataParams, () => {
+          handleFinanceSubmit(restRecord);
+        });
+      } else {
+        handleFinanceSubmit(restRecord);
+      }
+      return;
+    }
+    if (buttonType === 'sap') {
+      if (dataParams.length) {
+        handleSaveData(dataParams, () => {
+          handleSapSubmit(restRecord);
+        });
+      } else {
+        handleSapSubmit(restRecord);
+      }
+      return;
+    }
+    if (buttonType === 'rollback') {
+      if (dataParams.length) {
+        handleSaveData(dataParams, () => {
+          handlePigRollback(restRecord);
+        });
+      } else {
+        handlePigRollback(restRecord);
+      }
+      return;
+    }
+    return;
   };
   // 分摊包月费用
   const handlecSapShare = () => {
