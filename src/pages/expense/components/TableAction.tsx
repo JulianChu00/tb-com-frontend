@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-18 09:48:50
- * @LastEditTime: 2022-11-28 13:42:42
+ * @LastEditTime: 2022-11-28 16:39:50
  */
 import React from 'react';
 import { Button, Space, Modal } from 'antd';
@@ -114,7 +114,14 @@ export const LeftStatusAction = (props: any) => {
       ) : (
         ''
       )}
-      <Button className={styles.tableActionBtn} key="sapSave" type="primary" onClick={onSapSave}>
+      <Button
+        className={styles.tableActionBtn}
+        key="sapSave"
+        type="primary"
+        onClick={() => {
+          onSapSave({ buttonType: 'saveData' });
+        }}
+      >
         保存数据
       </Button>
       <span className={styles.remark}>

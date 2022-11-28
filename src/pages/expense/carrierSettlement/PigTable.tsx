@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-11-28 15:37:21
+ * @LastEditTime: 2022-11-28 17:13:44
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -131,6 +131,7 @@ function PigTable(props: any, ref: any) {
   const [carCodeList, setCarCodeList] = useState({}); //车牌号下拉
   const [loading, setLoading] = useState(false); //表格Loading
   const [tableData, setTableData] = useState<DataType[]>([]); //表格数据
+  const [initTableData, setInitTableData] = useState<DataType[]>([]); //初始化获取的表格数据
   const [totalData, setTotalData] = useState(0); //表格总数
   const [companyList, setCompanyList] = useState([]); // 所属公司下拉
   const [allCarrier, setAllCarrier] = useState([]); // 运费所属公司，下拉
@@ -160,6 +161,7 @@ function PigTable(props: any, ref: any) {
     carrierPigList({ ...queryParams }).then((res: any) => {
       if (res.success) {
         setTableData(res.data || []);
+        setInitTableData(res.data || []);
         setTotalData(res.total);
         setLoading(false);
       }
@@ -413,43 +415,20 @@ function PigTable(props: any, ref: any) {
       }
     });
   };
-  // 保存数据完成
-  const handleSapSave = (record: any) => {
-    // 保存后是否刷新页面
-    let isRefresh = record?.isRefresh;
-
-    let data: any[] = tableData;
-    if (record && record.id) {
-      data = [record];
-    }
+  // 保存数据接口
+  const handleSaveData = (data: DataType[], callback?: any) => {
     carrierPigSapSave({ settleModifyInfoList: data }).then((res: any) => {
       if (res.code === 200) {
         message.success('保存数据成功');
+        // callback不是布尔类型 并且存在------函数
+        if (typeof callback !== 'boolean' && callback) {
+          callback();
+          refreshData();
 
-        if (record && record.id) {
-          // 操作标记
-          const { buttonType, ...restRecord } = record;
-          if (buttonType === 'composite') {
-            handleCompositeSubmit(restRecord);
-            return;
-          }
-          if (buttonType === 'finance') {
-            handleFinanceSubmit(restRecord);
-            return;
-          }
-          if (buttonType === 'sap') {
-            handleSapSubmit(restRecord);
-            return;
-          }
-          if (buttonType === 'rollback') {
-            handlePigRollback(restRecord);
-            return;
-          }
+          // callback是布尔类型 并且为true
+        } else if (typeof callback === 'boolean' && callback) {
+          refreshData();
         }
-
-        if (!isRefresh) return;
-
-        refreshData();
       } else {
         Modal.error({
           title: '异常提示',
@@ -457,6 +436,89 @@ function PigTable(props: any, ref: any) {
         });
       }
     });
+  };
+  // 保存数据完成
+  const handleSapSave = (record: any) => {
+    // 数据是否被修改过
+    let isEdited = false;
+
+    const { buttonType, ...restRecord } = record;
+
+    // 提交参数
+    let dataParams: DataType[] = [];
+    // 保存操作当前行
+    if (record && record.id) {
+      // 找出当前行数据的初始数据
+      const currentRowInitData = initTableData.find((it) => it.id === record.id);
+      // 当前行 是否修改过
+      isEdited = JSON.stringify(record) !== JSON.stringify(currentRowInitData);
+
+      if (isEdited) {
+        dataParams = [record];
+      }
+    } else {
+      // 整体数据是否被修改过
+      isEdited = JSON.stringify(tableData) !== JSON.stringify(initTableData);
+      // 找出修改过的数据
+      if (isEdited) {
+        const isEditData = tableData.filter((it) => it.isEdit);
+        dataParams = isEditData;
+      }
+    }
+
+    // 点击【保存数据】按钮或【自动保存】 并且有改动数据
+    if (buttonType === 'saveData') {
+      // 离开页面时保存 不刷新数据
+      const isRefresh = record?.isRefresh || true;
+      if (dataParams.length) {
+        handleSaveData(dataParams, isRefresh);
+        return;
+      }
+
+      return;
+    }
+    if (buttonType === 'composite') {
+      if (dataParams.length) {
+        // 有改动数据---先保存 再操作
+        handleSaveData(dataParams, () => {
+          handleCompositeSubmit(restRecord);
+        });
+      } else {
+        handleCompositeSubmit(restRecord);
+      }
+      return;
+    }
+    if (buttonType === 'finance') {
+      if (dataParams.length) {
+        handleSaveData(dataParams, () => {
+          handleFinanceSubmit(restRecord);
+        });
+      } else {
+        handleFinanceSubmit(restRecord);
+      }
+      return;
+    }
+    if (buttonType === 'sap') {
+      if (dataParams.length) {
+        handleSaveData(dataParams, () => {
+          handleSapSubmit(restRecord);
+        });
+      } else {
+        handleSapSubmit(restRecord);
+      }
+      return;
+    }
+    if (buttonType === 'rollback') {
+      if (dataParams.length) {
+        handleSaveData(dataParams, () => {
+          handlePigRollback(restRecord);
+        });
+      } else {
+        handlePigRollback(restRecord);
+      }
+      return;
+    }
+    return;
   };
   // 分摊包月费用
   const handlecSapShare = () => {
@@ -515,6 +577,9 @@ function PigTable(props: any, ref: any) {
   };
   // 输入表格数据
   const handleInputChange = (val: any, name: string, id: React.Key) => {
+    // 找出修改的这一行数据的初始值
+    const currentRowInit: DataType | undefined = initTableData.find((it) => it.id === id);
+
     let new_tableData = tableData.map((item: DataType) => {
       if (item.id === id) {
         if (name === 'freightAttributionId') {
@@ -523,11 +588,13 @@ function PigTable(props: any, ref: any) {
             ...item,
             [name]: val.value,
             freightAttributionName: val.label,
+            isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
           };
         }
         return {
           ...item,
           [name]: val,
+          isEdit: currentRowInit && currentRowInit[name] !== val ? true : false,
         };
       } else {
         return {

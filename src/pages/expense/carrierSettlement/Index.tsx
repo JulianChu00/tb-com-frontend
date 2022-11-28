@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 08:10:14
- * @LastEditTime: 2022-11-25 11:34:47
+ * @LastEditTime: 2022-11-28 17:00:32
  */
 
 import React, { useState, useEffect, useRef } from 'react';
@@ -33,11 +33,11 @@ export default function Index() {
     const timer = setInterval(() => {
       // 5分钟保存一次页面
       if (currentKey === '1') {
-        pigRef?.current?.handleSapSave();
+        pigRef?.current?.handleSapSave({ buttonType: 'saveData' });
         return;
       }
       if (currentKey === '2') {
-        feedRef?.current?.handleSapSave();
+        feedRef?.current?.handleSapSave({ buttonType: 'saveData' });
         return;
       }
     }, 1000 * 60 * 5);
@@ -59,9 +59,9 @@ export default function Index() {
             cancelText: '取消',
             onOk: () => {
               if (currentKey == '1') {
-                pigRef?.current?.handleSapSave({ isRefresh: false });
+                pigRef?.current?.handleSapSave({ isRefresh: false, buttonType: 'saveData' });
               } else {
-                feedRef?.current?.handleSapSave({ isRefresh: false });
+                feedRef?.current?.handleSapSave({ isRefresh: false, buttonType: 'saveData' });
               }
 
               setSaved(true);
