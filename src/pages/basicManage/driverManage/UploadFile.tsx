@@ -3,14 +3,19 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 08:59:39
- * @LastEditTime: 2022-11-24 10:04:09
+ * @LastEditTime: 2022-11-28 15:47:00
  */
 import React, { useState } from 'react';
 import { Modal, Button, Upload, Divider, message } from 'antd';
 import { UploadOutlined } from '@ant-design/icons';
 import type { UploadFile, UploadProps } from 'antd/es/upload/interface';
 import { batchImport } from '@/services/Basic';
-import { carrierBatchPigImport, carrierBatchFeedImport } from '@/services/Expense';
+import {
+  carrierBatchPigImport,
+  carrierBatchFeedImport,
+  customerBatchPigImport,
+  customerBatchFeedImport,
+} from '@/services/Expense';
 import { randomString } from '@/utils/utils';
 import UploadError from './UploadError';
 interface uploadModalProps {
@@ -117,6 +122,46 @@ const UploadFileModal: React.FC<uploadModalProps> = (props) => {
         setFileList([]);
       });
   };
+  // 导入客户(生猪)结算表单
+  const handleUploadPigCustomerFile = (form: any) => {
+    customerBatchPigImport(form)
+      .then((res: any) => {
+        if (res.code === 200) {
+          setIsUploading(false);
+          setFileList([]);
+          message.success('操作成功，客户-生猪结算单批量导入成功');
+          onConfirmUpload();
+        } else if (res.code === 500) {
+          setIsError(true);
+          setIsUploading(false);
+        }
+      })
+      .catch((err) => {
+        console.log(err);
+        setIsUploading(false);
+        setFileList([]);
+      });
+  };
+  // 导入客户(饲料)结算表单
+  const handleUploadFeedCustomerFile = (form: any) => {
+    customerBatchFeedImport(form)
+      .then((res: any) => {
+        if (res.code === 200) {
+          setIsUploading(false);
+          setFileList([]);
+          message.success('操作成功，客户-生猪结算单批量导入成功');
+          onConfirmUpload();
+        } else if (res.code === 500) {
+          setIsError(true);
+          setIsUploading(false);
+        }
+      })
+      .catch((err) => {
+        console.log(err);
+        setIsUploading(false);
+        setFileList([]);
+      });
+  };
   const upload = () => {
     const form = new FormData();
     fileList.forEach((file) => {
@@ -129,6 +174,14 @@ const UploadFileModal: React.FC<uploadModalProps> = (props) => {
     }
     if (fromType === 'feedCarrier') {
       handleUploadFeedCarrierFile(form);
+      return;
+    }
+    if (fromType === 'pigCustomer') {
+      handleUploadPigCustomerFile(form);
+      return;
+    }
+    if (fromType === 'feedCustomer') {
+      handleUploadFeedCustomerFile(form);
       return;
     }
     handleUploadFile(form);

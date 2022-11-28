@@ -3,7 +3,7 @@
  * @Description:客户结算单-饲料
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2022-11-28 15:07:45
+ * @LastEditTime: 2022-11-28 15:46:27
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -1288,7 +1288,7 @@ function FeedTable(props: any, ref: any) {
     setUploadModalVisible,
     onConfirmUpload,
     accept: '.xls, .xlsx',
-    fromType: 'pigCarrier',
+    fromType: 'feedCustomer',
     onDownloadModelFile: handleDownLoadData,
   };
   const nodeMsgModalProps = {
@@ -1296,7 +1296,7 @@ function FeedTable(props: any, ref: any) {
     setNodeModalVisible,
     setSelectRowItem,
     selectRowItem,
-    fromType: 'pigCarrier',
+    fromType: 'feedCustomer',
   };
   const manualCalculationProps = {
     manualCalculationVisible,
