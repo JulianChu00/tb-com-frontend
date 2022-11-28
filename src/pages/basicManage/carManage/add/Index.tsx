@@ -118,6 +118,12 @@ const App: React.FC = () => {
           licenseNo,
           remark,
         } = res.data;
+        if (contractStartTime && contractEndTime) {
+          setContractTime([
+            moment(contractStartTime, 'YYYY-MM-DD'),
+            moment(contractEndTime, 'YYYY-MM-DD'),
+          ]);
+        }
 
         form.setFieldsValue({
           carrierId,
@@ -241,6 +247,8 @@ const App: React.FC = () => {
         if (res.code == 200) {
           message.success(res.msg);
           history.goBack();
+        } else {
+          message.error(res.msg);
         }
       });
     } else {
@@ -254,6 +262,8 @@ const App: React.FC = () => {
         if (res.code == 200) {
           message.success(res.msg);
           history.goBack();
+        } else {
+          message.error(res.msg);
         }
       });
     }
