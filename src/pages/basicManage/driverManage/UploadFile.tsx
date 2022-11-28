@@ -10,7 +10,7 @@ import { Modal, Button, Upload, Divider, message } from 'antd';
 import { UploadOutlined } from '@ant-design/icons';
 import type { UploadFile, UploadProps } from 'antd/es/upload/interface';
 import { batchImport } from '@/services/Basic';
-import { batchPigImport, batchFeedImport } from '@/services/Expense';
+import { carrierBatchPigImport, carrierBatchFeedImport } from '@/services/Expense';
 import { randomString } from '@/utils/utils';
 import UploadError from './UploadError';
 interface uploadModalProps {
@@ -75,7 +75,7 @@ const UploadFileModal: React.FC<uploadModalProps> = (props) => {
   };
   // 导入承运商(生猪)结算表单
   const handleUploadPigCarrierFile = (form: any) => {
-    batchPigImport(form)
+    carrierBatchPigImport(form)
       .then((res: any) => {
         if (res.code === 200) {
           setIsUploading(false);
@@ -97,7 +97,7 @@ const UploadFileModal: React.FC<uploadModalProps> = (props) => {
   };
   // 导入承运商(饲料)结算表单
   const handleUploadFeedCarrierFile = (form: any) => {
-    batchFeedImport(form)
+    carrierBatchFeedImport(form)
       .then((res: any) => {
         if (res.code === 200) {
           setIsUploading(false);

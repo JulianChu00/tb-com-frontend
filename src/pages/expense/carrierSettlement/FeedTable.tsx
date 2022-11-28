@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-11-25 15:29:07
+ * @LastEditTime: 2022-11-28 14:22:53
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 
@@ -11,18 +11,18 @@ import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Input } from 
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
-import styles from './indexStyle.less';
 import styles1 from '@/pages/commonStyle.less';
+import styles from '../expenseStyle.less';
 
 import moment from 'moment';
 import { useCallbackState, exportData, getCurrentDate } from '@/utils/utils';
 
 import UploadFile from '../../basicManage/driverManage/UploadFile';
-import NodeMsgModal from './components/NodeMsgModal';
-import ManualCalculationModal from './components/ManualCalculationModal';
+import NodeMsgModal from '../components/NodeMsgModal';
+import ManualCalculationModal from '../components/ManualCalculationModal';
 
-import { LeftStatusAction, RightNormalAction } from './components/TableAction';
-import PaginationIndex from './components/PaginationIndex';
+import { LeftStatusAction, RightNormalAction } from '../components/TableAction';
+import PaginationIndex from '../components/PaginationIndex';
 import { getCarrierList } from '@/services/Basic';
 import {
   carrierFeedList,
@@ -31,8 +31,8 @@ import {
   carrierFeedSapSubmit,
   carrierFeedSapSave,
   carrierFeedSapShare,
-  feedRollback,
-  feedManuallyModify,
+  carrierFeedRollback,
+  carrierFeedManuallyModify,
 } from '@/services/Expense';
 import { getCarList, getCompany } from '@/services/Basic';
 
@@ -108,6 +108,7 @@ interface DataType {
   lackQuantity: number;
   goodsInfoJson: string | null;
   calcProcess: string;
+  calcStatus: string;
 }
 // 格式化字典接口数据成valueEnum格式（对象格式）
 function formatDictData(data: any) {
@@ -386,7 +387,7 @@ function FeedTable(props: any, ref: any) {
   const handlePigRollback = (record: DataType) => {
     let params = getSubmitParams(record);
 
-    feedRollback({ ...params }).then((res: any) => {
+    carrierFeedRollback({ ...params }).then((res: any) => {
       if (res.code === 200) {
         message.success('再次修订成功');
         refreshData();
@@ -432,7 +433,10 @@ function FeedTable(props: any, ref: any) {
 
         refreshData();
       } else {
-        message.error(res.mag || '保存数据失败');
+        Modal.error({
+          title: '异常提示',
+          content: res.msg || '保存数据失败',
+        });
       }
     });
   };
@@ -477,7 +481,7 @@ function FeedTable(props: any, ref: any) {
       ...values,
       id: selectRowItem.id,
     };
-    feedManuallyModify({ ...params }).then((res: any) => {
+    carrierFeedManuallyModify({ ...params }).then((res: any) => {
       if (res.code === 200) {
         message.success('保存成功');
         refreshData();
@@ -520,47 +524,23 @@ function FeedTable(props: any, ref: any) {
     let currentRow: DataType | undefined = tableData.find((it) => it.id === record.id);
     let new_currentRow = {
       ...currentRow,
-      totalMileage: Number(currentRow?.totalMileage?.toFixed(2)) || 0,
-      navigationMileage: Number(currentRow?.navigationMileage?.toFixed(2)) || 0,
-      settlementMileage: Number(currentRow?.settlementMileage?.toFixed(2)) || 0,
-      fuelInAdvance: Number(currentRow?.fuelInAdvance?.toFixed(2)) || 0,
-      tollInAdvance: Number(currentRow?.tollInAdvance?.toFixed(2)) || 0,
-      lossPenalty: Number(currentRow?.lossPenalty?.toFixed(2)) || 0,
     };
+    const inputArr = [
+      'settlementMileage',
+      'tollInAdvance',
+      'fuelInAdvance',
+      'lossPenalty',
+      'totalMileage',
+      'navigationMileage',
+    ];
+    for (let key in inputArr) {
+      let item = inputArr[key];
+      new_currentRow[item] = Number(
+        currentRow && currentRow[item] ? currentRow[item].toFixed(2) : 0,
+      );
+    }
     // 计算 且数据入库
     handleSapSave(new_currentRow);
-
-    // 只计算 不入库做法
-    // carrierPigSapSave({ settleModifyInfoList: [new_currentRow] }).then((res: any) => {
-    //   if (res.code === 200) {
-    //     // 调用接口计算合计 塞到数据中
-    //     let new_tableData = tableData.map((item: DataType) => {
-    //       if (item.id === new_currentRow.id) {
-    //         return {
-    //           ...item,
-    //           total: res.data, //保存后的合计数据
-    //           carWashingFee: Number(item.carWashingFee?.toFixed(2)) || 0,
-    //           settlementMileage: Number(item.settlementMileage?.toFixed(2)) || 0,
-    //           cateringFee: Number(item.cateringFee?.toFixed(2)) || 0,
-    //           hotelExpense: Number(item.hotelExpense?.toFixed(2)) || 0,
-    //           ureaFee: Number(item.ureaFee?.toFixed(2)) || 0,
-    //           otherExpenses: Number(item.otherExpenses?.toFixed(2)) || 0,
-    //           tollInAdvance: Number(item.tollInAdvance?.toFixed(2)) || 0,
-    //           fuelInAdvance: Number(item.fuelInAdvance?.toFixed(2)) || 0,
-    //           lossPenalty: Number(item.lossPenalty?.toFixed(2)) || 0,
-    //           rentalFee: Number(item.rentalFee?.toFixed(2)) || 0,
-    //         };
-    //       } else {
-    //         return {
-    //           ...item,
-    //         };
-    //       }
-    //     });
-    //     setTableData(new_tableData);
-    //   } else {
-    //     message.error(res.msg || '保存数据失败');
-    //   }
-    // });
   };
 
   // 查看当前节点信息
@@ -602,7 +582,15 @@ function FeedTable(props: any, ref: any) {
 
       align: align,
       render: (text: string, record: DataType) => {
-        const { carChildPropertyCode } = record;
+        const { carChildPropertyCode, calcStatus } = record;
+        if (calcStatus !== '正常') {
+          // (calcStatus：'正常', '异常:原因')
+          return (
+            <Tooltip placement="top" title={calcStatus}>
+              <span style={{ color: 'red' }}>{text}</span>
+            </Tooltip>
+          );
+        }
         //包月车是蓝色字体(包车费大于0)
         return <span style={{ color: carChildPropertyCode === 2 ? '#1890ff' : '' }}>{text}</span>;
       },
@@ -1137,7 +1125,7 @@ function FeedTable(props: any, ref: any) {
           <div>
             {editRowkey === record.id ? (
               <div
-                style={{ color: '#1890ff', cursor: 'pointer' }}
+                style={{ color: 'red', cursor: 'pointer' }}
                 onMouseLeave={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
@@ -1281,6 +1269,7 @@ function FeedTable(props: any, ref: any) {
     setNodeModalVisible,
     setSelectRowItem,
     selectRowItem,
+    fromType: 'feedCarrier',
   };
   const manualCalculationProps = {
     manualCalculationVisible,

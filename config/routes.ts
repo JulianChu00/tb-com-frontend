@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:52
- * @LastEditTime: 2022-11-15 08:22:02
+ * @LastEditTime: 2022-11-28 13:47:49
  */
 export default [
   {
@@ -69,6 +69,11 @@ export default [
         path: '/expense/carrier',
         name: '承运商结算',
         component: './expense/carrierSettlement/Index',
+      },
+      {
+        path: '/expense/customer',
+        name: '客户(汉世伟)结算',
+        component: './expense/customerSettlement/Index',
       },
     ],
   },

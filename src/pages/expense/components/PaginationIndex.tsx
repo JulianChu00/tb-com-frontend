@@ -3,11 +3,11 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-21 09:23:47
- * @LastEditTime: 2022-11-24 10:28:44
+ * @LastEditTime: 2022-11-28 13:42:37
  */
 import React from 'react';
 import { Pagination, Modal } from 'antd';
-import styles from '../indexStyle.less';
+import styles from '../expenseStyle.less';
 
 interface pageProps {
   total: number;

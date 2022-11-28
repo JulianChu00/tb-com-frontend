@@ -3,11 +3,12 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-18 09:48:50
- * @LastEditTime: 2022-11-25 11:11:24
+ * @LastEditTime: 2022-11-28 13:42:42
  */
 import React from 'react';
 import { Button, Space, Modal } from 'antd';
-import styles from '../indexStyle.less';
+import styles from '../expenseStyle.less';
+
 import styles1 from '@/pages/commonStyle.less';
 const { confirm } = Modal;
 // 表格左侧节点操作
