@@ -18,6 +18,7 @@ export const orderTypeList = {
   2: '生猪运输订单',
   3: '肥猪送宰订单',
   // 4: '食品冷链订单'
+  5: '肥猪二次育肥订单'
 };
 // 数据状态
 export const orderStatusList = {
