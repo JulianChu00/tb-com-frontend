@@ -7,7 +7,7 @@ import { ProList } from '@ant-design/pro-components';
 import { Button, Space, Modal, message, Select, Badge } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import { getDictByType } from '@/services/System';
-import { getCompany } from '@/services/Basic';
+import { getCompanyOrigin} from '@/services/Basic';
 import {
   getCarList,
   deleteCar,
@@ -30,13 +30,20 @@ function formatDictData(data: any) {
   }
   return obj;
 }
+function formatCompanyData(data: any) {
+  let obj = {'0':'全部'};
+  for (let i = 0; i < data.length; i++) {
+    obj[data[i].companyId] = data[i].company;
+  }
+  return obj;
+}
 
 export default function Index() {
   const ref = useRef<ActionType>();
   // const { initialState } = useModel('@@initialState');
   // const currentDeptList = initialState?.currentUser?.depts;
   const isAdmin = JSON.parse(getRole()); //是否是管理员
-  const [companyList, setCompanyList] = useState(''); // 所属公司下拉
+  const [companyList, setCompanyList] = useState(''); // 所属公司==管理公司下拉
   const [carTypeList, setCarTypeList] = useState([]); // 车辆类型下拉
   const [carStatusList, setCarStatusList] = useState([]); // 车辆状态下拉
   const [carAttributeList, setCarAttributeList] = useState([]); // 车辆属性下拉
@@ -65,7 +72,15 @@ export default function Index() {
     getListByDict();
     // 获取司机列表
     getAllDriver();
+    // 获取所属公司
+    getCompanyList()
   }, []);
+
+  const getCompanyList = async ()=>{
+    const res:any = await getCompanyOrigin() || {}
+    const data = res.data
+    setCompanyList(data)
+  }
 
   // 获取司机列表
   function getAllDriver() {
@@ -88,13 +103,13 @@ export default function Index() {
       car_attribute = [],
       car_sub_attribute = [],
       car_type = [],
-      mange_company = [],
+      // mange_company = [],
     } = allDicts;
     setCarStatusList(car_state);
     setCarAttributeList(car_attribute);
     setCarSubAttributeList(car_sub_attribute);
     setCarTypeList(car_type);
-    setCompanyList(mange_company);
+    // setCompanyList(mange_company);
   }
   // 新增车辆
   const addCar = () => {
@@ -363,10 +378,11 @@ export default function Index() {
             title: '所属公司',
             dataIndex: 'carrierId',
             valueType: 'select',
-            request: async () => {
+            /* request: async () => {
               const data: any = await getCompany();
               return [{ label: '全部', value: '0' }].concat(data);
-            },
+            }, */
+            valueEnum: formatCompanyData(companyList),
             initialValue: '0',
             render: (_, row) => {
               const {
@@ -479,7 +495,8 @@ export default function Index() {
             dataIndex: 'manageCompanyCode',
             title: '管理公司',
             valueType: 'select',
-            valueEnum: formatDictData(companyList),
+            valueEnum: formatCompanyData(companyList),
+            initialValue: '0',
           },
           driverName: {
             dataIndex: 'driverName',
