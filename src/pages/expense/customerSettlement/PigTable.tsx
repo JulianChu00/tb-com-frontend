@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2022-11-28 15:46:22
+ * @LastEditTime: 2022-11-29 15:17:24
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -23,7 +23,6 @@ import {
   customerPigFinanceSubmit,
   customerPigSapSubmit,
   customerPigSapSave,
-  customerPigSapShare,
   customerPigRollback,
   customerPigManuallyModify,
 } from '@/services/Expense';
@@ -457,38 +456,6 @@ function PigTable(props: any, ref: any) {
           title: '异常提示',
           content: res.msg || '保存数据失败',
         });
-      }
-    });
-  };
-  // 分摊包月费用
-  const handlecSapShare = () => {
-    let data = getQueryParams();
-    customerPigSapShare(data).then((res: any) => {
-      if (res.code === 200) {
-        let data = res.data || [];
-        Modal.confirm({
-          title: '包月车分摊提醒',
-          content: (
-            <div>
-              <div>租赁费（包车）分摊</div>
-              {data.map((item: any) => {
-                return (
-                  <div>
-                    {item.plateNumber}:当前查询结算单总数【{item.totalSettleCount || 0}
-                    】笔，当前参与分摊【{item.shareSettleCount || 0}】笔
-                  </div>
-                );
-              })}
-            </div>
-          ),
-          onOk() {
-            refreshData();
-          },
-          okText: '确认',
-          cancelText: '取消',
-        });
-      } else {
-        message.error(res.msg || '分摊包月费用失败');
       }
     });
   };
@@ -1559,8 +1526,8 @@ function PigTable(props: any, ref: any) {
     setManualCalculationVisible,
     setSelectRowItem,
     handleManuallyModify,
-    formLabel: '公里数补贴',
-    formName: 'subsidyFee',
+    formLabel: '里程运费',
+    formName: 'mileageFee',
   };
   return (
     <GridContent>
@@ -1587,15 +1554,16 @@ function PigTable(props: any, ref: any) {
           <LeftStatusAction
             onSapSave={handleSapSave}
             currentUser={currentUser}
-            isCompositeSubmit="zhbwlzy" //承运商生猪-综合核对
+            isCompositeSubmit={['zhbwlzy', 'ysywbddzy-sz']} //承运商生猪-综合核对
           />
         }
         toolBarRender={() => [
           <RightNormalAction
-            oncSapShare={handlecSapShare}
+            getQueryParams={getQueryParams}
             onDownLoadData={handleDownLoadData}
             setUploadModalVisible={setUploadModalVisible}
             exportLoading={exportLoading}
+            fromType="pigCustomer"
           />,
         ]}
         rowKey="id"
@@ -1619,10 +1587,6 @@ function PigTable(props: any, ref: any) {
             },
           };
         }}
-        // request={(params) => {
-        //   const queryParams = getQueryParams(params);
-        //   return customerPigList(queryParams);
-        // }}
       />
       <PaginationIndex
         total={totalData}
