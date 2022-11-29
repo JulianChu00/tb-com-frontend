@@ -3,7 +3,7 @@
  * @Description:客户结算单-饲料
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2022-11-28 15:46:27
+ * @LastEditTime: 2022-11-29 14:15:49
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -23,7 +23,6 @@ import {
   customerFeedFinanceSubmit,
   customerFeedSapSubmit,
   customerFeedSapSave,
-  customerFeedSapShare,
   customerFeedRollback,
   customerFeedManuallyModify,
 } from '@/services/Expense';
@@ -457,38 +456,6 @@ function FeedTable(props: any, ref: any) {
           title: '异常提示',
           content: res.msg || '保存数据失败',
         });
-      }
-    });
-  };
-  // 分摊包月费用
-  const handlecSapShare = () => {
-    let data = getQueryParams();
-    customerFeedSapShare(data).then((res: any) => {
-      if (res.code === 200) {
-        let data = res.data || [];
-        Modal.confirm({
-          title: '包月车分摊提醒',
-          content: (
-            <div>
-              <div>租赁费（包车）分摊</div>
-              {data.map((item: any) => {
-                return (
-                  <div>
-                    {item.plateNumber}:当前查询结算单总数【{item.totalSettleCount || 0}
-                    】笔，当前参与分摊【{item.shareSettleCount || 0}】笔
-                  </div>
-                );
-              })}
-            </div>
-          ),
-          onOk() {
-            refreshData();
-          },
-          okText: '确认',
-          cancelText: '取消',
-        });
-      } else {
-        message.error(res.msg || '分摊包月费用失败');
       }
     });
   };
@@ -1303,8 +1270,8 @@ function FeedTable(props: any, ref: any) {
     setManualCalculationVisible,
     setSelectRowItem,
     handleManuallyModify,
-    formLabel: '公里数补贴',
-    formName: 'subsidyFee',
+    formLabel: '吨位运费',
+    formName: 'tonnageFreight',
   };
   return (
     <GridContent>
@@ -1336,10 +1303,11 @@ function FeedTable(props: any, ref: any) {
         }
         toolBarRender={() => [
           <RightNormalAction
-            oncSapShare={handlecSapShare}
+            getQueryParams={getQueryParams}
             onDownLoadData={handleDownLoadData}
             setUploadModalVisible={setUploadModalVisible}
             exportLoading={exportLoading}
+            fromType="feedCustomer"
           />,
         ]}
         rowKey="id"
