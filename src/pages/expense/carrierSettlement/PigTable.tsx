@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-11-28 17:13:44
+ * @LastEditTime: 2022-11-29 08:39:38
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -465,7 +465,6 @@ function PigTable(props: any, ref: any) {
         dataParams = isEditData;
       }
     }
-
     // 点击【保存数据】按钮或【自动保存】 并且有改动数据
     if (buttonType === 'saveData') {
       // 离开页面时保存 不刷新数据
@@ -632,7 +631,7 @@ function PigTable(props: any, ref: any) {
     }
 
     // 计算 且数据入库
-    handleSapSave(new_currentRow);
+    handleSapSave({ ...new_currentRow, buttonType: 'saveData' });
   };
 
   // 查看当前节点信息
