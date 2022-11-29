@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-11-28 17:13:33
+ * @LastEditTime: 2022-11-29 08:38:58
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 
@@ -133,6 +133,7 @@ function FeedTable(props: any, ref: any) {
   const [carSubAttributeList, setCarSubAttributeList] = useState([]); //车辆副属性类型下拉
   const [companyList, setCompanyList] = useState([]); // 所属公司下拉
   const [allCarrier, setAllCarrier] = useState([]); // 运费所属公司，下拉
+  const [initTableData, setInitTableData] = useState<DataType[]>([]); //初始化获取的表格数据
 
   const [carCodeList, setCarCodeList] = useState({}); //车牌号下拉
 
@@ -216,6 +217,7 @@ function FeedTable(props: any, ref: any) {
     carrierFeedList({ ...queryParams }).then((res: any) => {
       if (res.success) {
         setTableData(res.data || []);
+        setInitTableData(res.data || []);
         setTotalData(res.total);
 
         setLoading(false);
@@ -447,6 +449,7 @@ function FeedTable(props: any, ref: any) {
       }
     }
 
+    console.log(buttonType, dataParams);
     // 点击【保存数据】按钮或【自动保存】 并且有改动数据
     if (buttonType === 'saveData') {
       // 离开页面时保存 不刷新数据
@@ -601,7 +604,7 @@ function FeedTable(props: any, ref: any) {
       );
     }
     // 计算 且数据入库
-    handleSapSave(new_currentRow);
+    handleSapSave({ ...new_currentRow, buttonType: 'saveData' });
   };
 
   // 查看当前节点信息
