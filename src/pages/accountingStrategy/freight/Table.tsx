@@ -334,7 +334,7 @@ export default () => {
                   rules={[{ required: true }]}
                   style={{ marginLeft: '-190px' }}
                 >
-                  <Input />
+                  <Input maxLength={50} showCount={true} />
                 </Form.Item>
               </Col>
             </Row>
@@ -394,7 +394,7 @@ export default () => {
             <Row>
               <Col span={24}>
                 <Form.Item label="备注信息" name="remark" style={{ marginLeft: '-190px' }}>
-                  <TextArea />
+                  <TextArea maxLength={2000} showCount={true} />
                 </Form.Item>
               </Col>
             </Row>
