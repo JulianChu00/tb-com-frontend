@@ -103,6 +103,11 @@ export const getCompany = async (data?: any) => {
     };
   });
 };
+// 所属公司查询
+export const getCompanyOrigin = async (data?: any) => {
+  return await apiGet(`/logistics/driver/getCompany`, data);
+};
+
 // 司机列表查询
 export const getDriverList = async (params: any) => {
   const data: any = await apiGet(`/logistics/driver/list`, params);

@@ -224,7 +224,7 @@ const App: React.FC = () => {
       carrierName: currentCarrier.company,
       contractStartTime: contractTime[0],
       contractEndTime: contractTime[1],
-      manageCompanyDesc: currentManageCompany.dictLabel,
+      manageCompanyDesc: currentManageCompany.company,
       carAttributeDesc: currentCarAttribute.dictLabel,
       carSubAttributeDesc: currentCarSubAttribute.dictLabel,
       carStateDesc: currentCarState.dictLabel,
@@ -305,11 +305,21 @@ const App: React.FC = () => {
   };
   // 拿到UploadFile组件的回调
   const resolveCarPicture = (res) => {};
-  const changeCarrier = (value, option) => {
+  const changeCarrier = (value, option) => {    
     setCurrentCarrier(option);
+    form.setFieldsValue({ manageCompanyCode: value });
+    changeManageCompany(value, option)
   };
   const changeManageCompany = (value, option) => {
     setCurrentManageCompany(option);
+    if(option.label.indexOf('开物')>-1 || option.label.indexOf('邦尼')>-1){
+      // 如果选择了开物或者邦尼，则车辆属性默认赋值【天邦物流公司车辆】，其它的默认付给第三方公司车辆。
+      form.setFieldsValue({ carAttributeCode: '2' });
+      setCurrentCarAttribute({dictValue:'2',dictLabel:'天邦物流公司车辆'})
+    }else{
+      form.setFieldsValue({ carAttributeCode: '1' });
+      setCurrentCarAttribute({dictValue:'1',dictLabel:'第三方公司车辆'})
+    }
   };
   const changeCarAttribute = (value, option) => {
     setCurrentCarAttribute(option);
@@ -424,10 +434,10 @@ const App: React.FC = () => {
                 showSearch
                 // value={currentManageCompany.dictValue}
                 style={{ width: 280 }}
-                options={allManageCompany}
-                fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
+                options={allCarrier}
+                fieldNames={{ label: 'company', value: 'companyId' }}
                 filterOption={(input, option) => {
-                  return option?.['dictLabel'].toLowerCase().includes(input.toLowerCase());
+                  return option?.['company'].toLowerCase().includes(input.toLowerCase());
                 }}
                 onChange={changeManageCompany}
               />
