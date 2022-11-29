@@ -179,7 +179,6 @@ const CarrierMsg: React.FC = (props: any) => {
   const { detailInfo, updateData, editable, from, orderStatusObj } = props;
 
   const dataSource = detailInfo.orderVehicle || [];
-  console.log(orderStatusObj);
 
   const handleDelete = (id: React.Key) => {
     const newData = dataSource.filter((item: { id: React.Key }) => item.id !== id);

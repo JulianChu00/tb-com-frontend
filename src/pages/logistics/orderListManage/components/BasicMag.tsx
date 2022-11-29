@@ -18,7 +18,7 @@ interface BasicMagProps {
   updateData: (value: any, key: string) => void;
 }
 const BasicMag: React.FC<BasicMagProps> = (props: any) => {
-  const { detailInfo, updateData, editable, from } = props;  
+  const { detailInfo, updateData, editable, from } = props;
   const orderInfo = detailInfo.orderInfo || {};
   const [loadingPhoneTip, setloadingPhoneTip] = useState('联系方式必填且格式正确');
   const [phoneTip, setPhoneTip] = useState('联系方式必填且格式正确');
@@ -26,7 +26,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
   // const [allUnLoadingFarm, setAllUnLoadingFarm] = useState([]); // 所有卸货场
   const [currentLoadingFarm, setCurrentLoadingFarm] = useState({});
   const [currentUnLoadingFarm, setCurrentUnLoadingFarm] = useState({});
-  const inputOnChange = (value: string | Moment | null, key: string) => {
+  const inputOnChange = (value: string | Moment | null | object, key: string) => {
     const obj = { ...orderInfo, [key]: value };
     updateData(obj, 'orderInfo');
   };
@@ -39,27 +39,37 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
   const phoneReg = /^(13[0-9]|14[01456879]|15[0-35-9]|16[2567]|17[0-8]|18[0-9]|19[0-35-9])\d{8}$/;
   // 选择装货场
   const changeLoadingFarm = (v, key) => {
-    const currentFarm: any = allLoadingFarm.find((item) => {
-      return item.departmentCode === v;
-    });
-    setCurrentLoadingFarm(currentFarm);    
-    if (v === currentUnLoadingFarm.departmentCode) {
-      message.error('装货场与卸货场不能一致');
-      return;
+    if (v) {
+      const currentFarm: any = allLoadingFarm.find((item) => {
+        return item.departmentCode === v;
+      });
+      setCurrentLoadingFarm(currentFarm || {});
+      if (v === currentUnLoadingFarm.departmentCode) {
+        message.error('装货场与卸货场不能一致');
+        return;
+      }
+      inputOnChange(currentFarm, 'loadingFarmInfo');
+    } else {
+      setCurrentLoadingFarm({});
+      inputOnChange({ loadingFarm: '' }, 'loadingFarmInfo');
     }
-    inputOnChange(currentFarm, 'loadingFarmInfo');
   };
   // 选择卸货场
   const changeUnLoadingFarm = (v, key) => {
-    const currentFarm: any = allLoadingFarm.find((item) => {
-      return item.departmentCode === v;
-    });
-    setCurrentUnLoadingFarm(currentFarm);
-    if (v === currentLoadingFarm.departmentCode) {
-      message.error('卸货场与装货场不能一致');
-      return;
+    if (v) {
+      const currentFarm: any = allLoadingFarm.find((item) => {
+        return item.departmentCode === v;
+      });
+      setCurrentUnLoadingFarm(currentFarm || {});
+      if (v === currentLoadingFarm.departmentCode) {
+        message.error('卸货场与装货场不能一致');
+        return;
+      }
+      inputOnChange(currentFarm, 'unloadingFarmInfo');
+    } else {
+      setCurrentUnLoadingFarm({});
+      inputOnChange({ unloadingFarm: '' }, 'unloadingFarmInfo');
     }
-    inputOnChange(currentFarm, 'unloadingFarmInfo');
   };
 
   // 获取所有养殖单元
@@ -175,7 +185,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
               style={{ width: 180 }}
               allowClear
               options={allLoadingFarm}
-              onChange={(e)=>changeUnLoadingFarm(e,'unloadingFarmInfo')}
+              onChange={(e) => changeUnLoadingFarm(e, 'unloadingFarmInfo')}
               fieldNames={{ label: 'departmentName', value: 'departmentCode' }}
               filterOption={(input, option) =>
                 (option?.departmentName ?? '').toLowerCase().includes(input.toLowerCase())

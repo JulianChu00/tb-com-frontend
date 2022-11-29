@@ -65,13 +65,18 @@ export default function DispatchPage(props: object) {
   };
 
   const updateData = (value: any, key: any) => {
-    const obj = { ...orderDetail, [key]: value };
-    const { departmentCode,departmentName } = orderDetail.orderInfo?.loadingFarmInfo || {}
-    const { departmentCode2,departmentName2 } = orderDetail.orderInfo?.unloadingFarmInfo || {}
-    obj.orderInfo.loadingFarm = departmentName
-    obj.orderInfo.unloadingFarm = departmentName2
-    obj.orderInfo.loadingFarmId = departmentCode
-    obj.orderInfo.unloadingFarmId = departmentCode2
+    const {loadingFarmInfo,unloadingFarmInfo} = value
+    if(loadingFarmInfo){
+      value.loadingFarm = loadingFarmInfo.departmentName
+      value.loadingFarmId = loadingFarmInfo.departmentCode
+    }
+    if(unloadingFarmInfo){
+      value.unloadingFarm = unloadingFarmInfo.departmentName
+      value.unloadingFarmId = unloadingFarmInfo.departmentCode
+    }    
+    delete value.loadingFarmInfo
+    delete value.unloadingFarmInfo
+    const obj = { ...orderDetail, [key]: value };    
     setOrderDetail(obj);
   };
 
@@ -372,8 +377,7 @@ export default function DispatchPage(props: object) {
   };
   const preSubmit = async (type: string) => {
     try {
-      const res = await validateData();
-      console.log(res);
+      await validateData();
       confirm(type);
     } catch (error) {
       console.log(error);
