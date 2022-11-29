@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-11-29 16:18:44
+ * @LastEditTime: 2022-11-29 18:44:23
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 
@@ -186,6 +186,9 @@ function FeedTable(props: any, ref: any) {
       carChildPropertyCodeList,
       carParentPropertyCodeList,
       carTypeCodeList,
+      manageCompanyCodeList,
+      stateDesc,
+      plateNumber,
       ...restParams
     } = formRef?.current?.getFieldsValue();
     const { pageNum, pageSize } = pageParams;
@@ -195,23 +198,34 @@ function FeedTable(props: any, ref: any) {
       ...restParams,
       pageNum: newPageNum || pageNum,
       pageSize: newPageSize || pageSize,
-      carrierIdList: carrierName && carrierName.length && carrierName.toString(),
-      bizTypeCodeList: bizTypeCodeList && bizTypeCodeList.length && bizTypeCodeList.toString(),
+      carrierIdList: (carrierName && carrierName.length && carrierName.toString()) || [], //承运商
+      stateCodeList: (stateDesc && stateDesc.length && stateDesc.toString()) || [], //当前节点
+      plateNumberList: (plateNumber && plateNumber.length && plateNumber.toString()) || [], //当前节点
+      bizTypeCodeList:
+        (bizTypeCodeList && bizTypeCodeList.length && bizTypeCodeList.toString()) || [],
       carChildPropertyCodeList:
-        carChildPropertyCodeList &&
-        carChildPropertyCodeList.length &&
-        carChildPropertyCodeList.toString(),
+        (carChildPropertyCodeList &&
+          carChildPropertyCodeList.length &&
+          carChildPropertyCodeList.toString()) ||
+        [],
       carParentPropertyCodeList:
-        carParentPropertyCodeList &&
-        carParentPropertyCodeList.length &&
-        carParentPropertyCodeList.toString(),
-      carTypeCodeList: carTypeCodeList && carTypeCodeList.length && carTypeCodeList.toString(),
-      settleTimeEnd: (settleTime && moment(settleTime[1]).format('YYYY-MM-DD HH:mm:ss')) || '',
-      settleTimeStart: (settleTime && moment(settleTime[0]).format('YYYY-MM-DD HH:mm:ss')) || '',
-      stateOperateTimeEnd:
-        (stateOperateTime && moment(stateOperateTime[1]).format('YYYY-MM-DD HH:mm:ss')) || '',
+        (carParentPropertyCodeList &&
+          carParentPropertyCodeList.length &&
+          carParentPropertyCodeList.toString()) ||
+        [],
+      carTypeCodeList:
+        (carTypeCodeList && carTypeCodeList.length && carTypeCodeList.toString()) || [],
+      manageCompanyCodeList:
+        (manageCompanyCodeList &&
+          manageCompanyCodeList.length &&
+          manageCompanyCodeList.toString()) ||
+        [],
+      settleTimeStart: settleTime && moment(settleTime[0]).format('YYYY-MM-DD HH:mm:ss'),
+      settleTimeEnd: settleTime && moment(settleTime[1]).format('YYYY-MM-DD HH:mm:ss'),
       stateOperateTimeStart:
-        (stateOperateTime && moment(stateOperateTime[0]).format('YYYY-MM-DD HH:mm:ss')) || '',
+        stateOperateTime && moment(stateOperateTime[0]).format('YYYY-MM-DD HH:mm:ss'),
+      stateOperateTimeEnd:
+        stateOperateTime && moment(stateOperateTime[1]).format('YYYY-MM-DD HH:mm:ss'),
     };
     return queryParams;
   };
@@ -327,6 +341,7 @@ function FeedTable(props: any, ref: any) {
       debitCreditInvoiceCode,
       orderNo,
       settleNo,
+      plateNumber,
     } = formRef.current?.getFieldsValue();
 
     const queryParams = {
@@ -334,6 +349,8 @@ function FeedTable(props: any, ref: any) {
       orderNo: orderNo || '', //	订单编号
       settleNo: settleNo || '', //	结算单号
       bizTypeCodeList: bizTypeCodeList || [], //业务类型编码
+      plateNumberList: plateNumber || [], //当前节点
+
       carChildPropertyCodeList: carChildPropertyCodeList || [], //车辆子属性编码
       carParentPropertyCodeList: carParentPropertyCodeList || [], //车辆父属性编码
       carTypeCodeList: carTypeCodeList || [], //	车辆类型编码
