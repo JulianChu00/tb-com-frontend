@@ -325,9 +325,10 @@ const App: React.FC = () => {
   };
   const changeDriver = (value, option) => {
     const { cars = [] } = option;
-    if (cars[0]?.carId) {
+    const firstDriver:any = cars.find(item=>{return item.orderNum == 1})
+    if (firstDriver) {
       confirm({
-        title: `该司机已绑定车辆【${cars[0]?.plateNumber}】，是否强制解绑？`,
+        title: `该司机已绑定车辆【${firstDriver?.plateNumber}】第一司机，是否强制解绑？`,
         icon: <ExclamationCircleFilled />,
         content: '',
         onOk() {
@@ -343,7 +344,24 @@ const App: React.FC = () => {
     }
   };
   const changeSecondDriver = (value, option) => {
-    setCurrentSecondDriver(option);
+    const { cars = [] } = option;
+    const secondDriver:any = cars.find(item=>{return item.orderNum == 2})
+    if (secondDriver) {
+      confirm({
+        title: `该司机已绑定车辆【${secondDriver?.plateNumber}】第二司机，是否强制解绑？`,
+        icon: <ExclamationCircleFilled />,
+        content: '',
+        onOk() {
+          setCurrentSecondDriver(option);
+        },
+        onCancel() {
+          setCurrentSecondDriver({});
+          form.setFieldsValue({ secondDriverId: '' });
+        },
+      });
+    } else {
+      setCurrentSecondDriver(option);
+    }
   };
   const changeCarType = (value, option) => {
     setCurrentCarType(option);
@@ -469,22 +487,30 @@ const App: React.FC = () => {
           <Col span={12}>
             <Form.Item label="第一司机" name="driverId" rules={[{ required: true }]}>
               <Select
+                showSearch
                 // value={currentDriver.driverId}
                 style={{ width: 280 }}
                 options={driverOptions}
                 fieldNames={{ label: 'driverName', value: 'driverId' }}
                 onChange={changeDriver}
+                filterOption={(input, option) => {
+                  return option?.['driverName'].toLowerCase().includes(input.toLowerCase());
+                }}
               />
             </Form.Item>
           </Col>
           <Col span={12}>
             <Form.Item label="第二司机" name="secondDriverId" rules={[{ required: false }]}>
               <Select
+                showSearch
                 // value={currentSecondDriver.driverId}
                 style={{ width: 280 }}
                 options={driverOptions}
                 fieldNames={{ label: 'driverName', value: 'driverId' }}
                 onChange={changeSecondDriver}
+                filterOption={(input, option) => {
+                  return option?.['driverName'].toLowerCase().includes(input.toLowerCase());
+                }}
               />
             </Form.Item>
           </Col>
