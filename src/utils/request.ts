@@ -3,22 +3,20 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-19 08:28:32
- * @LastEditTime: 2022-08-01 10:27:02
+ * @LastEditTime: 2022-11-30 15:40:11
  */
 import axios from 'axios';
 import { message } from 'antd';
 import { history } from 'umi';
 import { removeLocal } from '@/utils/session';
 
-const createAxiosFn = (token: string | null,) => {
-
+const createAxiosFn = (token: string | null) => {
   let headerParams = {
     Authorization: `${token}`,
   };
 
   let service = axios.create({
-
-    timeout: 15 * 1000,
+    timeout: 60 * 1000,
     headers: {
       ...headerParams,
     },
