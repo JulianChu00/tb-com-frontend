@@ -460,7 +460,7 @@ export default function Index() {
                       {grossWeight ? <span>荷载量【{grossWeight}KG】|</span> : ''}
                       {fuel ? <span>百公里油耗【{fuel}升】|</span> : ''}
                       {tareWeight ? <span>车辆总重量【{tareWeight}KG】|</span> : ''}
-                      {phoneNumber ? <span>车主电话【{phoneNumber}KG】|</span> : ''}
+                      {phoneNumber ? <span>车主电话【{phoneNumber}】|</span> : ''}
                     </Space>
                   </div>
                   <div>
