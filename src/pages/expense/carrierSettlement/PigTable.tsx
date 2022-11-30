@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-11-30 13:35:23
+ * @LastEditTime: 2022-11-30 13:55:58
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -457,10 +457,10 @@ function PigTable(props: any, ref: any) {
       // 找出当前行数据的初始数据
       const currentRowInitData = initTableData.find((it) => it.id === record.id);
       // 当前行 是否修改过
-      isEdited = JSON.stringify(record) !== JSON.stringify(currentRowInitData);
+      isEdited = JSON.stringify(restRecord) !== JSON.stringify(currentRowInitData);
 
       if (isEdited) {
-        dataParams = [record];
+        dataParams = [restRecord];
       }
     } else {
       // 整体数据是否被修改过
@@ -471,6 +471,7 @@ function PigTable(props: any, ref: any) {
         dataParams = isEditData;
       }
     }
+
     // 点击【保存数据】按钮或【自动保存】 并且有改动数据
     if (buttonType === 'saveData') {
       // 离开页面时保存 不刷新数据
