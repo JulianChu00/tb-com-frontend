@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-11-30 14:57:49
+ * @LastEditTime: 2022-11-30 15:32:04
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -715,10 +715,6 @@ function PigTable(props: any, ref: any) {
             }
           >
             <span
-              onMouseLeave={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-              }}
               onClick={() => {
                 goToTransportOrderDetail(text);
               }}
