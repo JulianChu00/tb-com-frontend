@@ -31,7 +31,7 @@ function formatDictData(data: any) {
   return obj;
 }
 function formatCompanyData(data: any) {
-  let obj = {'0':'全部'};
+  let obj = {'':'全部'};
   for (let i = 0; i < data.length; i++) {
     obj[data[i].companyId] = data[i].company;
   }
@@ -383,7 +383,7 @@ export default function Index() {
               return [{ label: '全部', value: '0' }].concat(data);
             }, */
             valueEnum: formatCompanyData(companyList),
-            initialValue: '0',
+            initialValue: '',
             render: (_, row) => {
               const {
                 carrierName,
@@ -496,7 +496,7 @@ export default function Index() {
             title: '管理公司',
             valueType: 'select',
             valueEnum: formatCompanyData(companyList),
-            initialValue: '0',
+            initialValue: '',
           },
           driverName: {
             dataIndex: 'driverName',
