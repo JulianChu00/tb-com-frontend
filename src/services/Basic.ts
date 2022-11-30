@@ -199,3 +199,7 @@ export const getDriverBindInfo = async (data: any) => {
 export const updateCarStatus = async (data: any) => {
   return await apiGet(`/logistics/car/updateStatus`, data);
 };
+// 校验车牌是否存在
+export const checkCarExists = async (data: any) => {
+  return await apiGet(`/logistics/car/checkCarExists`, data);
+};

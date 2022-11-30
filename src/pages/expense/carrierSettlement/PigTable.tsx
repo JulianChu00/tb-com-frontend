@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-11-30 13:55:58
+ * @LastEditTime: 2022-11-30 14:57:49
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -1298,7 +1298,7 @@ function PigTable(props: any, ref: any) {
                 okText="确定"
                 cancelText="取消"
               >
-                <span style={{ color: '#1890ff', cursor: 'pointer' }}>物流核对</span>
+                <span style={{ color: '#1890ff', cursor: 'pointer' }}>综合部核对</span>
               </Popconfirm>
             ) : (
               ''

@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2022-11-29 15:17:24
+ * @LastEditTime: 2022-11-30 14:58:04
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -1404,7 +1404,7 @@ function PigTable(props: any, ref: any) {
                   okText="确定"
                   cancelText="取消"
                 >
-                  <span style={{ color: '#1890ff', cursor: 'pointer' }}>物流核对</span>
+                  <span style={{ color: '#1890ff', cursor: 'pointer' }}>综合部核对</span>
                 </Popconfirm>
               )}
             {/*  财务部会计*/}

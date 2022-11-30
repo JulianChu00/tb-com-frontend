@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-18 09:48:50
- * @LastEditTime: 2022-11-30 10:41:53
+ * @LastEditTime: 2022-11-30 14:53:12
  */
 import React from 'react';
 import { Button, Space, Modal, message } from 'antd';
@@ -198,9 +198,7 @@ export const RightNormalAction = (props: any) => {
               <ShareTableModal dataSource={data} />
             </div>
           ),
-          onOk() {
-            handleShowShareTable();
-          },
+          onOk() {},
           width: 700,
 
           okText: '确认',
