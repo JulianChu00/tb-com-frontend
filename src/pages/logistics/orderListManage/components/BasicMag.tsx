@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 10:41:31
- * @LastEditTime: 2022-07-14 11:21:38
+ * @LastEditTime: 2022-11-30 15:29:04
  */
 import React, { Fragment, useState, useEffect } from 'react';
 import { getFormatDate, getMomentDate } from '@/utils/utils';
@@ -20,24 +20,11 @@ interface BasicMagProps {
 const BasicMag: React.FC<BasicMagProps> = (props: any) => {
   const { detailInfo, updateData, editable, from } = props;
   const orderInfo = detailInfo.orderInfo || {};
-  console.log('orderInfo:', orderInfo);
-  
+
   const [loadingPhoneTip, setloadingPhoneTip] = useState('联系方式必填且格式正确');
   const [phoneTip, setPhoneTip] = useState('联系方式必填且格式正确');
   const [allLoadingFarm, setAllLoadingFarm] = useState([]); // 所有装货场
-  // const [allUnLoadingFarm, setAllUnLoadingFarm] = useState([]); // 所有卸货场
-  const [currentLoadingFarm, setCurrentLoadingFarm] = useState({});
-  const [currentUnLoadingFarm, setCurrentUnLoadingFarm] = useState({});
-  /* if(orderInfo.id){
-    setCurrentLoadingFarm({
-      departmentCode: orderInfo.loadingFarmId,
-      departmentName: orderInfo.loadingFarm,
-    });
-    setCurrentUnLoadingFarm({
-      departmentCode: orderInfo.unloadingFarmId,
-      departmentName: orderInfo.unloadingFarm,
-    })
-  } */
+
   const inputOnChange = (value: string | Moment | null | object, key: string) => {
     const obj = { ...orderInfo, [key]: value };
     updateData(obj, 'orderInfo');
@@ -55,15 +42,27 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
       const currentFarm: any = allLoadingFarm.find((item) => {
         return item.departmentCode === v;
       });
-      setCurrentLoadingFarm(currentFarm || {});
-      if (v === currentUnLoadingFarm.departmentCode) {
+      if (v === orderInfo.unloadingFarmId) {
         message.error('装货场与卸货场不能一致');
         return;
       }
-      inputOnChange(currentFarm, 'loadingFarmInfo');
+      updateData(
+        {
+          ...orderInfo,
+          loadingFarmId: v,
+          loadingFarm: currentFarm.departmentName,
+        },
+        'orderInfo',
+      );
     } else {
-      setCurrentLoadingFarm({});
-      inputOnChange({ loadingFarm: '' }, 'loadingFarmInfo');
+      updateData(
+        {
+          ...orderInfo,
+          loadingFarmId: '',
+          loadingFarm: '',
+        },
+        'orderInfo',
+      );
     }
   };
   // 选择卸货场
@@ -72,15 +71,27 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
       const currentFarm: any = allLoadingFarm.find((item) => {
         return item.departmentCode === v;
       });
-      setCurrentUnLoadingFarm(currentFarm || {});
-      if (v === currentLoadingFarm.departmentCode) {
+      if (v === orderInfo.loadingFarmId) {
         message.error('卸货场与装货场不能一致');
         return;
       }
-      inputOnChange(currentFarm, 'unloadingFarmInfo');
+      updateData(
+        {
+          ...orderInfo,
+          unloadingFarmId: v,
+          unloadingFarm: currentFarm.departmentName,
+        },
+        'orderInfo',
+      );
     } else {
-      setCurrentUnLoadingFarm({});
-      inputOnChange({ unloadingFarm: '' }, 'unloadingFarmInfo');
+      updateData(
+        {
+          ...orderInfo,
+          unloadingFarmId: '',
+          unloadingFarm: '',
+        },
+        'orderInfo',
+      );
     }
   };
 
@@ -166,7 +177,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
             <Select
               showSearch
               disabled={!editable}
-              value={orderInfo.loadingFarmInfo?.departmentCode || orderInfo.loadingFarmId}
+              value={orderInfo.loadingFarmId}
               style={{ width: 180 }}
               allowClear
               options={allLoadingFarm}
@@ -193,7 +204,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
             <Select
               showSearch
               disabled={!editable}
-              value={orderInfo.unloadingFarmInfo?.departmentCode || orderInfo.unloadingFarmId}
+              value={orderInfo.unloadingFarmId}
               style={{ width: 180 }}
               allowClear
               options={allLoadingFarm}
