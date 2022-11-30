@@ -299,6 +299,8 @@ export default function DispatchPage(props: object) {
       const orderGoods = orderDetail.orderGoods;
       if (
         !(
+          orderInfo.loadingFarmId &&
+          orderInfo.unloadingFarmId &&
           orderInfo.loadingTime &&
           orderInfo.loadingPlace &&
           orderInfo.loadingPointContact &&
