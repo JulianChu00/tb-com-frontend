@@ -73,6 +73,8 @@ export const layout: RunTimeLayoutConfig = ({ initialState }) => {
     '/logistics/coldOrder/list',
     '/logistics/transportOrder/list',
     '/logistics/coldChainOrder/list',
+    '/expense/carrier',
+    '/expense/customer',
   ];
   const detailArr = [
     '/logistics/order/dispatch',

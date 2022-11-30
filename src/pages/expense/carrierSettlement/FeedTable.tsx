@@ -3,13 +3,14 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-11-29 18:44:23
+ * @LastEditTime: 2022-11-30 13:34:59
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Input } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
+import { history } from 'umi';
 import ProTable from '@ant-design/pro-table';
 import styles1 from '@/pages/commonStyle.less';
 import styles from '../expenseStyle.less';
@@ -514,18 +515,17 @@ function FeedTable(props: any, ref: any) {
       return;
     }
     if (buttonType === 'rollback') {
-      if (dataParams.length) {
-        handleSaveData(dataParams, () => {
-          handlePigRollback(restRecord);
-        });
-      } else {
-        handlePigRollback(restRecord);
-      }
+      handlePigRollback(restRecord);
+
       return;
     }
     return;
   };
 
+  // 点击运输单号 跳转运输单详情页
+  const goToTransportOrderDetail = (orderNo: string) => {
+    history.push(`/logistics/transportOrder/transportOrderDetail?transportOrderNo=${orderNo}`);
+  };
   // 人工计算
   const handlesetManualCalculation = (record: DataType) => {
     setSelectRowItem(record);
@@ -719,6 +719,9 @@ function FeedTable(props: any, ref: any) {
                 e.preventDefault();
                 e.stopPropagation();
               }}
+              onClick={() => {
+                goToTransportOrderDetail(text);
+              }}
             >
               {text}
             </span>
@@ -795,11 +798,9 @@ function FeedTable(props: any, ref: any) {
       align: align,
       search: false,
       render: (text: string, record: any) => {
-        const { stateCode } = record;
         // 综合部和财务部能修改
-        const isZHBChange = stateCode === 1 && isZHBCheck && record.id === editRowkey; //综合部
-        const isCWBChange =
-          (stateCode === 3 || stateCode === 5) && isCWBCheck && record.id === editRowkey; //综合部
+        const isZHBChange = isZHBCheck && record.id === editRowkey; //综合部
+        const isCWBChange = isCWBCheck && record.id === editRowkey; //综合部
 
         if (isZHBChange || isCWBChange) {
           return (
@@ -1187,7 +1188,7 @@ function FeedTable(props: any, ref: any) {
             ) : (
               ''
             )}
-            {stateCode == 1 && isZHBCheck ? (
+            {[1, 2].includes(stateCode) && isZHBCheck ? (
               <Popconfirm
                 title="确定保存数据并核对吗?"
                 onConfirm={() => {
@@ -1213,7 +1214,7 @@ function FeedTable(props: any, ref: any) {
             ) : (
               ''
             )}
-            {stateCode == 3 && isCWBCheck ? (
+            {[3, 4].includes(stateCode) && isCWBCheck ? (
               <Popconfirm
                 title="确定保存数据并核对吗?"
                 onConfirm={() => {
@@ -1239,7 +1240,7 @@ function FeedTable(props: any, ref: any) {
             ) : (
               ''
             )}
-            {stateCode == 5 && isCWBCheck ? (
+            {[5, 6].includes(stateCode) && isCWBCheck ? (
               <Popconfirm
                 title="确定保存数据并上传SAP吗?"
                 onConfirm={() => {

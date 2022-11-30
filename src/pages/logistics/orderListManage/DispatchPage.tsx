@@ -81,7 +81,7 @@ export default function DispatchPage(props: object) {
   };
 
   useEffect(() => {
-    info()
+    // info()
     getOrderDetail();
     window.scrollTo({ top: 0 }); // 勿删
   }, []);
