@@ -20,12 +20,24 @@ interface BasicMagProps {
 const BasicMag: React.FC<BasicMagProps> = (props: any) => {
   const { detailInfo, updateData, editable, from } = props;
   const orderInfo = detailInfo.orderInfo || {};
+  console.log('orderInfo:', orderInfo);
+  
   const [loadingPhoneTip, setloadingPhoneTip] = useState('联系方式必填且格式正确');
   const [phoneTip, setPhoneTip] = useState('联系方式必填且格式正确');
   const [allLoadingFarm, setAllLoadingFarm] = useState([]); // 所有装货场
   // const [allUnLoadingFarm, setAllUnLoadingFarm] = useState([]); // 所有卸货场
   const [currentLoadingFarm, setCurrentLoadingFarm] = useState({});
   const [currentUnLoadingFarm, setCurrentUnLoadingFarm] = useState({});
+  /* if(orderInfo.id){
+    setCurrentLoadingFarm({
+      departmentCode: orderInfo.loadingFarmId,
+      departmentName: orderInfo.loadingFarm,
+    });
+    setCurrentUnLoadingFarm({
+      departmentCode: orderInfo.unloadingFarmId,
+      departmentName: orderInfo.unloadingFarm,
+    })
+  } */
   const inputOnChange = (value: string | Moment | null | object, key: string) => {
     const obj = { ...orderInfo, [key]: value };
     updateData(obj, 'orderInfo');

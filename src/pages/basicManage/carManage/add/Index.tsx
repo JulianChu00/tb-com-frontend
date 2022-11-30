@@ -24,6 +24,7 @@ import {
   getCarDetail,
   getDriverBindInfo,
   getCompany,
+  checkCarExists,
 } from '@/services/Basic';
 import { getModelFile } from '@/services/Logistics';
 import { history, useModel } from 'umi'; // 路由跳转
@@ -190,7 +191,20 @@ const App: React.FC = () => {
       }
     });
   };
-
+  // 校验车牌号是否可录入，0不存在则可录入，返回true
+  const checkPlateNumber = (plateNumber:string)=>{
+    let result = true
+    checkCarExists({plateNumber}).then((res:any)=>{
+      if(res.code==200){
+        result = Boolean(res.data)
+        // 0：不存在 1：已存在
+        if(result){          
+          message.error('车牌号已存在，请修改车牌号后再提交');
+        }
+      }
+    })
+    return result
+  }
   // 获取所需字典
   function getListByDict() {
     const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
@@ -242,6 +256,9 @@ const App: React.FC = () => {
       }
     }
     delete params.contractTime;
+    // 校验车牌
+    const checkResult = checkPlateNumber(values.plateNumber)
+    if(!checkResult) return
     if (operateType === '新增') {
       addCar(params).then((res: any) => {
         if (res.code == 200) {
