@@ -7,7 +7,7 @@ import { ProList } from '@ant-design/pro-components';
 import { Button, Space, Modal, message, Select, Badge } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import { getDictByType } from '@/services/System';
-import { getCompanyOrigin} from '@/services/Basic';
+import { getCompanyOrigin } from '@/services/Basic';
 import {
   getCarList,
   deleteCar,
@@ -31,7 +31,7 @@ function formatDictData(data: any) {
   return obj;
 }
 function formatCompanyData(data: any) {
-  let obj = {'':'全部'};
+  let obj = { '': '全部' };
   for (let i = 0; i < data.length; i++) {
     obj[data[i].companyId] = data[i].company;
   }
@@ -73,14 +73,14 @@ export default function Index() {
     // 获取司机列表
     getAllDriver();
     // 获取所属公司
-    getCompanyList()
+    getCompanyList();
   }, []);
 
-  const getCompanyList = async ()=>{
-    const res:any = await getCompanyOrigin() || {}
-    const data = res.data
-    setCompanyList(data)
-  }
+  const getCompanyList = async () => {
+    const res: any = (await getCompanyOrigin()) || {};
+    const data = res.data;
+    setCompanyList(data);
+  };
 
   // 获取司机列表
   function getAllDriver() {
@@ -263,11 +263,10 @@ export default function Index() {
       });
   };
   // 获取主数据
-  const listenRequest = ()=>{
-    setSelectRowKey([])
-    setSelectRowItem([])
-  }
-
+  const listenRequest = () => {
+    setSelectRowKey([]);
+    setSelectRowItem([]);
+  };
 
   return (
     <>
@@ -398,18 +397,22 @@ export default function Index() {
                 <div className={styles.listTitleWarp}>
                   <Space size="small">
                     <span className={styles[carAttributeMap[carAttributeCode]]}>
-                      {carAttributeDesc || '-'}
+                      {carAttributeDesc}
                     </span>
                     {/* 车辆属性1 */}
-                    <span>（所属公司【{carrierName || '-'}】）</span>
+                    {carrierName ? <span>（所属公司【{carrierName}】）</span> : ''}
                     <span>-</span>
-                    <span className={styles[carSubAttrMap[carSubAttributeCode]]}>
-                      {carSubAttributeDesc}{' '}
-                    </span>
+                    {carSubAttributeDesc ? (
+                      <span className={styles[carSubAttrMap[carSubAttributeCode]]}>
+                        {carSubAttributeDesc}{' '}
+                      </span>
+                    ) : (
+                      ''
+                    )}
                     {/* 车辆属性2 */}
                     <span>|</span>
-                    <span>车牌号码【{plateNumber || '-'}】</span>
-                    <span>车辆类型【{carTypeDesc || '-'}】</span>
+                    {plateNumber ? <span>车牌号码【{plateNumber}】</span> : ''}
+                    {carTypeDesc ? <span>车辆类型【{carTypeDesc}】</span> : ''}
                   </Space>
                   <div className={styles.statusBox}>
                     <Badge status={carStateMap[row.carStateCode] || 'default'} />
@@ -446,24 +449,26 @@ export default function Index() {
                 driverId,
                 secondDriverName,
                 secondDriverId,
+                phoneNumber,
               } = row;
               return (
                 <div>
                   <div>
                     <Space size="small">
-                      <span>内部编码【{carCode || '-'}】</span>|
-                      <span>管理公司【{manageCompanyDesc || '-'}】</span>|
-                      <span>荷载量【{grossWeight || '-'}KG】</span>|
-                      <span>百公里油耗【{fuel || '-'}升】</span>|
-                      <span>车辆总重量【{tareWeight || '-'}KG】</span>
+                      {carCode ? <span>内部编码【{carCode}】|</span> : ''}
+                      {manageCompanyDesc ? <span>管理公司【{manageCompanyDesc}】|</span> : ''}
+                      {grossWeight ? <span>荷载量【{grossWeight}KG】|</span> : ''}
+                      {fuel ? <span>百公里油耗【{fuel}升】|</span> : ''}
+                      {tareWeight ? <span>车辆总重量【{tareWeight}KG】|</span> : ''}
+                      {phoneNumber ? <span>车主电话【{phoneNumber}KG】|</span> : ''}
                     </Space>
                   </div>
                   <div>
                     <Space size="small">
-                      <span>车架号【{frameNumber || '-'}】</span>|
-                      <span>燃油种类【{fuelTypeDesc || '-'}】</span>|
-                      <span>车辆内部长*宽*高【{carDimensions || '-'}】</span>|
-                      <span>加入时间【{createTime || '-'}】</span>
+                      {frameNumber ? <span>车架号【{frameNumber}】|</span> : ''}
+                      {fuelTypeDesc ? <span>燃油种类【{fuelTypeDesc}】|</span> : ''}
+                      {carDimensions ? <span>车辆内部长*宽*高【{carDimensions}】|</span> : ''}
+                      {createTime ? <span>加入时间【{createTime}】</span> : ''}
                     </Space>
                   </div>
                   <Button

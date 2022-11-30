@@ -10,6 +10,7 @@ import {
   // Upload,
   message,
   Modal,
+  InputNumber,
 } from 'antd';
 import { ExclamationCircleFilled } from '@ant-design/icons';
 import React, { useState, useRef, useEffect } from 'react';
@@ -192,19 +193,19 @@ const App: React.FC = () => {
     });
   };
   // 校验车牌号是否可录入，0不存在则可录入，返回true
-  const checkPlateNumber = (plateNumber:string)=>{
-    let result = true
-    checkCarExists({plateNumber}).then((res:any)=>{
-      if(res.code==200){
-        result = Boolean(res.data)
+  const checkPlateNumber = (plateNumber: string) => {
+    let result = true;
+    checkCarExists({ plateNumber }).then((res: any) => {
+      if (res.code == 200) {
+        result = Boolean(res.data);
         // 0：不存在 1：已存在
-        if(result){          
+        /* if(result){          
           message.error('车牌号已存在，请修改车牌号后再提交');
-        }
+        } */
       }
-    })
-    return result
-  }
+    });
+    return result;
+  };
   // 获取所需字典
   function getListByDict() {
     const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
@@ -257,8 +258,8 @@ const App: React.FC = () => {
     }
     delete params.contractTime;
     // 校验车牌
-    const checkResult = checkPlateNumber(values.plateNumber)
-    if(!checkResult) return
+    const checkResult = checkPlateNumber(values.plateNumber);
+    if (!checkResult) return;
     if (operateType === '新增') {
       addCar(params).then((res: any) => {
         if (res.code == 200) {
@@ -322,20 +323,20 @@ const App: React.FC = () => {
   };
   // 拿到UploadFile组件的回调
   const resolveCarPicture = (res) => {};
-  const changeCarrier = (value, option) => {    
+  const changeCarrier = (value, option) => {
     setCurrentCarrier(option);
     form.setFieldsValue({ manageCompanyCode: value });
-    changeManageCompany(value, option)
+    changeManageCompany(value, option);
   };
   const changeManageCompany = (value, option) => {
     setCurrentManageCompany(option);
-    if(option.label.indexOf('开物')>-1 || option.label.indexOf('邦尼')>-1){
+    if (option.label.indexOf('开物') > -1 || option.label.indexOf('邦尼') > -1) {
       // 如果选择了开物或者邦尼，则车辆属性默认赋值【天邦物流公司车辆】，其它的默认付给第三方公司车辆。
       form.setFieldsValue({ carAttributeCode: '2' });
-      setCurrentCarAttribute({dictValue:'2',dictLabel:'天邦物流公司车辆'})
-    }else{
+      setCurrentCarAttribute({ dictValue: '2', dictLabel: '天邦物流公司车辆' });
+    } else {
       form.setFieldsValue({ carAttributeCode: '1' });
-      setCurrentCarAttribute({dictValue:'1',dictLabel:'第三方公司车辆'})
+      setCurrentCarAttribute({ dictValue: '1', dictLabel: '第三方公司车辆' });
     }
   };
   const changeCarAttribute = (value, option) => {
@@ -352,7 +353,9 @@ const App: React.FC = () => {
   };
   const changeDriver = (value, option) => {
     const { cars = [] } = option;
-    const firstDriver:any = cars.find(item=>{return item.orderNum == 1})
+    const firstDriver: any = cars.find((item) => {
+      return item.orderNum == 1;
+    });
     if (firstDriver) {
       confirm({
         title: `该司机已绑定车辆【${firstDriver?.plateNumber}】第一司机，是否强制解绑？`,
@@ -372,7 +375,9 @@ const App: React.FC = () => {
   };
   const changeSecondDriver = (value, option) => {
     const { cars = [] } = option;
-    const secondDriver:any = cars.find(item=>{return item.orderNum == 2})
+    const secondDriver: any = cars.find((item) => {
+      return item.orderNum == 2;
+    });
     if (secondDriver) {
       confirm({
         title: `该司机已绑定车辆【${secondDriver?.plateNumber}】第二司机，是否强制解绑？`,
@@ -604,7 +609,7 @@ const App: React.FC = () => {
                 }),
               ]}
             >
-              <Input style={{ width: 280 }} />
+              <Input style={{ width: 280 }} disabled={operateType === '编辑'} />
             </Form.Item>
           </Col>
         </Row>
@@ -711,7 +716,7 @@ const App: React.FC = () => {
         <Row>
           <Col span={12}>
             <Form.Item label="车架号" name="frameNumber" rules={[{ required: false }]}>
-              <Input style={{ width: 280 }} />
+              <Input style={{ width: 280 }} maxLength={17} />
             </Form.Item>
           </Col>
           <Col span={12}>
@@ -729,7 +734,12 @@ const App: React.FC = () => {
         <Row>
           <Col span={12}>
             <Form.Item label="车辆内部长宽高" name="carDimensions" rules={[{ required: false }]}>
-              <Input style={{ width: 280 }} suffix="长*宽*高 （米）" />
+              <Input
+                style={{ width: 280 }}
+                suffix="mm"
+                placeholder="示例：4668*1775*1500，限制50字以内"
+                maxLength={50}
+              />
             </Form.Item>
           </Col>
           <Col span={12}>
@@ -806,12 +816,12 @@ const App: React.FC = () => {
         <Row>
           <Col span={12}>
             <Form.Item label="行驶证号" name="licenseNo" rules={[{ required: false }]}>
-              <Input style={{ width: 280 }} />
+              <InputNumber style={{ width: 280 }} maxLength={12} />
             </Form.Item>
           </Col>
           <Col span={12}>
             <Form.Item label="备注" name="remark" rules={[{ required: false }]}>
-              <TextArea rows={2} style={{ width: 280 }} />
+              <TextArea rows={2} style={{ width: 280 }} maxLength={1000} showCount />
             </Form.Item>
           </Col>
         </Row>

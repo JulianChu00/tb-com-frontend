@@ -188,13 +188,16 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
               filterOption={(input, option) =>
                 (option?.departmentName ?? '').toLowerCase().includes(input.toLowerCase())
               }
+              className={`${styles.inputItem} ${
+                !editable || orderInfo.loadingFarmId ? '' : styles.error
+              }`}
             />
             <div
               style={{
                 fontSize: 10,
                 color: '#ff4d4f',
                 textAlign: 'center',
-                display: !editable || orderInfo.loadingTime ? 'none' : 'block',
+                display: !editable || orderInfo.loadingFarmId ? 'none' : 'block',
               }}
             >
               装货厂必填
@@ -213,13 +216,16 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
               filterOption={(input, option) =>
                 (option?.departmentName ?? '').toLowerCase().includes(input.toLowerCase())
               }
+              className={`${styles.inputItem} ${
+                !editable || orderInfo.unloadingFarmId ? '' : styles.error
+              }`}
             />
             <div
               style={{
                 fontSize: 10,
                 color: '#ff4d4f',
                 textAlign: 'center',
-                display: !editable || orderInfo.loadingTime ? 'none' : 'block',
+                display: !editable || orderInfo.unloadingFarmId ? 'none' : 'block',
               }}
             >
               卸货厂必填
