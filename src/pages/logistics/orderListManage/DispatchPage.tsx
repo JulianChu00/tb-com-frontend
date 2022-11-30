@@ -65,17 +65,6 @@ export default function DispatchPage(props: object) {
   };
 
   const updateData = (value: any, key: any) => {
-    const {loadingFarmInfo,unloadingFarmInfo} = value
-    if(loadingFarmInfo){
-      value.loadingFarm = loadingFarmInfo.departmentName
-      value.loadingFarmId = loadingFarmInfo.departmentCode
-    }
-    if(unloadingFarmInfo){
-      value.unloadingFarm = unloadingFarmInfo.departmentName
-      value.unloadingFarmId = unloadingFarmInfo.departmentCode
-    }    
-    delete value.loadingFarmInfo
-    delete value.unloadingFarmInfo
     const obj = { ...orderDetail, [key]: value };    
     setOrderDetail(obj);
   };

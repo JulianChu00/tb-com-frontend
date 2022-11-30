@@ -12,12 +12,14 @@ import styles from '../dispatchStyle.less';
 import type { Moment } from 'moment';
 import { history } from 'umi';
 import { getAllFeedUnit } from '@/services/Logistics';
+import { queryAllCompany } from '@/services/Freight';
 const { Option } = Select;
 interface BasicMagProps {
   detailInfo: object;
   updateData: (value: any, key: string) => void;
 }
 const BasicMag: React.FC<BasicMagProps> = (props: any) => {
+  const [allCompany, setAllCompany] = useState([]);
   const { detailInfo, updateData, editable, from } = props;
   const orderInfo = detailInfo.orderInfo || {};
 
@@ -105,8 +107,31 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
       }
     });
   };
+  // 获取运费归属下拉
+  const getCompanyOptions = () => {
+    queryAllCompany().then((res: any) => {
+      if (res.code == 200) {
+        setAllCompany(res.data);
+      }
+    });
+  };
+  // select【运输单运费归属】获取freightAttribution
+  const changeCompany = (value: any) => {
+    const currentOption = allCompany.find((item) => {
+      return item.depId === value;
+    });
+    updateData(
+      {
+        ...orderInfo,
+        freightAttributionId: value,
+        freightAttribution: currentOption?.depName,
+      },
+      'orderInfo',
+    );
+  };
   useEffect(() => {
     getAllFarm();
+    getCompanyOptions();
   }, []);
   return (
     <Fragment>
@@ -449,7 +474,21 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
             </div>
           </Descriptions.Item>
           <Descriptions.Item label="订单运费归属">
-            <Input
+            <Select
+              showSearch
+              disabled={!editable}
+              value={orderInfo.freightAttributionId}
+              style={{ width: 180 }}
+              options={allCompany}
+              fieldNames={{ label: 'depName', value: 'depId' }}
+              filterOption={(input, option) => {
+                return option?.['depName'].toLowerCase().includes(input.toLowerCase());
+              }}
+              onChange={(e) => {
+                changeCompany(e);
+              }}
+            />
+            {/* <Input
               disabled={!editable}
               maxLength={50}
               value={orderInfo.freightAttribution}
@@ -462,7 +501,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
                   ? ''
                   : styles.error
               }`}
-            />
+            /> */}
             <div
               style={{
                 fontSize: 10,
