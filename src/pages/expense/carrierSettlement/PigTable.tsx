@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-11-30 15:32:04
+ * @LastEditTime: 2022-11-30 16:09:54
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -577,6 +577,7 @@ function PigTable(props: any, ref: any) {
     });
     setTableData(new_tableData);
   };
+
   // 鼠标离开行
   const handleMouseLeave = (record: DataType) => {
     setEditRowkey('');
@@ -746,8 +747,8 @@ function PigTable(props: any, ref: any) {
     },
     {
       title: '承运商-所属公司',
-      dataIndex: 'freightAttributionName',
-      key: 'freightAttributionName',
+      dataIndex: 'carrierName',
+      key: 'carrierName',
       width: 150,
       align: align,
       ellipsis: true,
@@ -771,7 +772,7 @@ function PigTable(props: any, ref: any) {
 
       align: align,
       search: false,
-      render: (text: string, record: any) => {
+      render: (text: number | string, record: any) => {
         // 综合部和财务部能修改
         const isZHBChange = isZHBCheck && record.id === editRowkey; //综合部
         const isCWBChange = isCWBCheck && record.id === editRowkey; //综合部
@@ -782,7 +783,7 @@ function PigTable(props: any, ref: any) {
               showSearch
               style={{ width: '100%' }}
               options={allCarrier}
-              value={text}
+              value={record.freightAttributionId}
               labelInValue={true}
               fieldNames={{ label: 'company', value: 'companyId' }}
               filterOption={(input, option) => {
