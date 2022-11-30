@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-11-30 14:57:53
+ * @LastEditTime: 2022-11-30 16:11:05
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 
@@ -809,7 +809,7 @@ function FeedTable(props: any, ref: any) {
               showSearch
               style={{ width: '100%' }}
               options={allCarrier}
-              value={text}
+              value={record.freightAttributionId}
               labelInValue={true}
               fieldNames={{ label: 'company', value: 'companyId' }}
               filterOption={(input, option) => {
