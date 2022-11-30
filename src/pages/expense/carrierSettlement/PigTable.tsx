@@ -3,10 +3,11 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-11-29 16:19:47
+ * @LastEditTime: 2022-11-30 13:35:23
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber } from 'antd';
+import { history } from 'umi';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
@@ -24,7 +25,7 @@ import {
   carrierPigRollback,
   carrierPigManuallyModify,
 } from '@/services/Expense';
-import { getZHBCheck, getCWBCheck } from '../util';
+import { getZHBCheck, getCWBCheck, getGLYCheck } from '../util';
 import { getCarList, getCompany } from '@/services/Basic';
 import UploadFile from '../../basicManage/driverManage/UploadFile';
 import NodeMsgModal from '../components/NodeMsgModal';
@@ -123,8 +124,8 @@ function PigTable(props: any, ref: any) {
   const { currentUser } = props;
   const currentUserRole = currentUser.roles || [];
 
-  const isCWBCheck = getCWBCheck(currentUserRole); //是否财务部+管理角色
-  const isZHBCheck = getZHBCheck(currentUserRole); //是否综合部+管理角色
+  const isCWBCheck = getCWBCheck(currentUserRole); //是否财务部
+  const isZHBCheck = getZHBCheck(currentUserRole); //是否综合部
 
   const [carrierList, setCarrierList] = useState({}); //承运商下拉
   const [stateDescList, setStateDescList] = useState([]); //节点下拉
@@ -434,9 +435,10 @@ function PigTable(props: any, ref: any) {
           refreshData();
         }
       } else {
+        const data = res.data || [];
         Modal.error({
           title: '异常提示',
-          content: res.msg || '保存数据失败',
+          content: data.length ? data[0].calcStatus : '保存数据失败',
         });
       }
     });
@@ -511,19 +513,18 @@ function PigTable(props: any, ref: any) {
       }
       return;
     }
+    // 再次修订
     if (buttonType === 'rollback') {
-      if (dataParams.length) {
-        handleSaveData(dataParams, () => {
-          handlePigRollback(restRecord);
-        });
-      } else {
-        handlePigRollback(restRecord);
-      }
+      handlePigRollback(restRecord);
       return;
     }
     return;
   };
 
+  // 点击运输单号 跳转运输单详情页
+  const goToTransportOrderDetail = (orderNo: string) => {
+    history.push(`/logistics/transportOrder/transportOrderDetail?transportOrderNo=${orderNo}`);
+  };
   // 人工计算
   const handlesetManualCalculation = (record: DataType) => {
     setSelectRowItem(record);
@@ -717,6 +718,9 @@ function PigTable(props: any, ref: any) {
                 e.preventDefault();
                 e.stopPropagation();
               }}
+              onClick={() => {
+                goToTransportOrderDetail(text);
+              }}
             >
               {text}
             </span>
@@ -771,11 +775,9 @@ function PigTable(props: any, ref: any) {
       align: align,
       search: false,
       render: (text: string, record: any) => {
-        const { stateCode } = record;
         // 综合部和财务部能修改
-        const isZHBChange = stateCode === 1 && isZHBCheck && record.id === editRowkey; //综合部
-        const isCWBChange =
-          (stateCode === 3 || stateCode === 5) && isCWBCheck && record.id === editRowkey; //综合部
+        const isZHBChange = isZHBCheck && record.id === editRowkey; //综合部
+        const isCWBChange = isCWBCheck && record.id === editRowkey; //综合部
 
         if (isZHBChange || isCWBChange) {
           return (
@@ -1274,7 +1276,7 @@ function PigTable(props: any, ref: any) {
               ''
             )}
             {/* 综合部物流专员 */}
-            {stateCode == 1 && isZHBCheck ? (
+            {[1, 2].includes(stateCode) && isZHBCheck ? (
               <Popconfirm
                 title="确定保存数据并核对吗?"
                 onConfirm={() => {
@@ -1301,7 +1303,7 @@ function PigTable(props: any, ref: any) {
               ''
             )}
             {/*  财务部会计*/}
-            {stateCode == 3 && isCWBCheck ? (
+            {[3, 4].includes(stateCode) && isCWBCheck ? (
               <Popconfirm
                 title="确定保存数据并核对吗?"
                 onConfirm={() => {
@@ -1327,7 +1329,7 @@ function PigTable(props: any, ref: any) {
             ) : (
               ''
             )}
-            {stateCode == 5 && isCWBCheck ? (
+            {[5, 6].includes(stateCode) && isCWBCheck ? (
               <Popconfirm
                 title="确定保存数据并上传SAP吗?"
                 onConfirm={() => {

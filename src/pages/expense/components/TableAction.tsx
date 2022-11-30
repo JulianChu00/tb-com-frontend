@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-18 09:48:50
- * @LastEditTime: 2022-11-29 16:01:22
+ * @LastEditTime: 2022-11-30 10:41:53
  */
 import React from 'react';
 import { Button, Space, Modal, message } from 'antd';
@@ -32,7 +32,7 @@ export const LeftStatusAction = (props: any) => {
         <div>
           <p>请确认是否数据已经核对完成，操作后无法回退，请知悉！！！</p>
           {/* 存在包月分摊费用 才出现以下提示 */}
-          <p style={{ color: 'red' }}>*Tis:当前存在包月结算，请确认是否已分摊</p>
+          <p style={{ color: 'red' }}>*Tips:当前存在包月结算，请确认是否已分摊</p>
         </div>
       ),
       onOk() {
@@ -51,7 +51,7 @@ export const LeftStatusAction = (props: any) => {
         <div>
           <p style={{ color: 'red' }}>请确认是否数据已经核对完成，操作后无法回退，请知悉！！！</p>
           {/* 存在包月分摊费用 才出现以下提示 */}
-          <p style={{ color: 'red' }}>*Tis:当前存在包月结算，请确认是否已分摊</p>
+          <p style={{ color: 'red' }}>*Tips:当前存在包月结算，请确认是否已分摊</p>
         </div>
       ),
       onOk() {

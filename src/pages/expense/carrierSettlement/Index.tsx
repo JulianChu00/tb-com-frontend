@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 08:10:14
- * @LastEditTime: 2022-11-28 17:00:32
+ * @LastEditTime: 2022-11-30 10:53:01
  */
 
 import React, { useState, useEffect, useRef } from 'react';
@@ -22,10 +22,13 @@ export default function Index() {
   const [saved, setSaved] = useState(false);
   const [currentKey, setCurrentKey] = useState('1');
 
-  const [location, setLocation] = useState({ pathname: '' });
+  const [location, setLocation] = useState({ pathname: '', query: {} });
   useEffect(() => {
     if (location.pathname) {
-      history.push(location.pathname);
+      history.push({
+        pathname: location.pathname,
+        query: location.query,
+      });
     }
   }, [location]);
 
@@ -51,7 +54,7 @@ export default function Index() {
       {/* 离开承运商结算页面提示是否保存 */}
       <Prompt
         when={!saved}
-        message={(location) => {
+        message={(location: any) => {
           Modal.confirm({
             title: '提示',
             content: '当前未保存草稿，是否保存后离开该页面?',
