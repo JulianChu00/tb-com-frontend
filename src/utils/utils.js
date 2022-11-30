@@ -649,3 +649,16 @@ export function getBirth(idCard) {
   }
   return birthday;
 }
+
+/**
+ * 格式化字典接口数据成valueEnum格式（对象格式）
+ * @param {*} data {dictValue: "1",dictLabel: "第三方公司车辆"}
+ * @returns obj {"1":"第三方公司车辆"}
+ */
+export function formatDictData(data) {
+  let obj = {};
+  for (let i = 0; i < data.length; i++) {
+    obj[data[i].dictValue] = data[i].dictLabel;
+  }
+  return obj;
+}
