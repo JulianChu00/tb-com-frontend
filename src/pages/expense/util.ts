@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-29 15:36:07
- * @LastEditTime: 2022-11-30 13:21:31
+ * @LastEditTime: 2022-12-01 16:41:49
  */
 
 // 结算单状态：stateCode & stateDesc
@@ -12,12 +12,25 @@
 // 	财务部已复核：5、6		--- [操作：上传SAP]		--- 财务部会计
 // 	已同步SAP：7			--- [操作：再次修订]	--- 财务部会计
 /**
- * @description: 获取综合部核对按钮权限
+ * @description: 获取综合部(生猪)核对按钮权限
  * @return {*}
  * @author: zsf
  */
-export const getZHBCheck = (currentUserRole: any) => {
-  const role = ['zhbwlzy', 'ysywbddzy-sz', 'ysywbddzy-sl', 'zbgl'];
+export const getSZCheck = (currentUserRole: any) => {
+  const role = ['zhbwlzy', 'ysywbddzy-sz', 'zbgl'];
+  let result =
+    currentUserRole.filter((i) => {
+      return role.includes(i);
+    }) || [];
+  return result.length;
+};
+/**
+ * @description: 获取综合部（饲料）核对按钮权限
+ * @return {*}
+ * @author: zsf
+ */
+export const getSLCheck = (currentUserRole: any) => {
+  const role = ['zhbwlzy', 'ysywbddzy-sl', 'zbgl'];
   let result =
     currentUserRole.filter((i) => {
       return role.includes(i);
