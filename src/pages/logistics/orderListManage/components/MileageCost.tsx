@@ -77,7 +77,7 @@ export default function MileageCost(props: any) {
         </Descriptions.Item>
         {['2', '3', '5'].includes(transportOrderInfo.orderType) ? (
           <>
-            <Descriptions.Item label="死亡数" className={styles.rowStyle}>
+            <Descriptions.Item label="死亡数（头）" className={styles.rowStyle}>
               <InputNumber
                 disabled={
                   transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
@@ -85,12 +85,18 @@ export default function MileageCost(props: any) {
                 value={transportOrderInfo.deathQuantity}
                 min={0}
                 maxLength={50}
+                precision={0}
+                placeholder={
+                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                    ? ''
+                    : '正整数'
+                }
                 onChange={(e) => {
                   emitTransportOrderInfo(e, transportOrderInfo, 'deathQuantity');
                 }}
               />
             </Descriptions.Item>
-            <Descriptions.Item label="缺少数" className={styles.rowStyle}>
+            <Descriptions.Item label="缺少数（头）" className={styles.rowStyle}>
               <InputNumber
                 disabled={
                   transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
@@ -98,6 +104,12 @@ export default function MileageCost(props: any) {
                 value={transportOrderInfo.lackQuantity}
                 min={0}
                 maxLength={50}
+                precision={0}
+                placeholder={
+                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                    ? ''
+                    : '正整数'
+                }
                 onChange={(e) => {
                   emitTransportOrderInfo(e, transportOrderInfo, 'lackQuantity');
                 }}
@@ -108,7 +120,7 @@ export default function MileageCost(props: any) {
           ''
         )}
         {transportOrderInfo.orderType == '1' ? (
-          <Descriptions.Item label="损耗数" className={styles.rowStyle}>
+          <Descriptions.Item label="损耗数（KG）" className={styles.rowStyle}>
             <InputNumber
               disabled={
                 transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
@@ -116,6 +128,12 @@ export default function MileageCost(props: any) {
               value={transportOrderInfo.lossQuantity}
               min={0}
               maxLength={50}
+              precision={2}
+              placeholder={
+                transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                  ? ''
+                  : '两位小数'
+              }
               onChange={(e) => {
                 emitTransportOrderInfo(e, transportOrderInfo, 'lossQuantity');
               }}
