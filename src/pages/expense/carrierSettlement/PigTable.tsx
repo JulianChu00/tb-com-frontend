@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-11-30 16:09:54
+ * @LastEditTime: 2022-12-01 08:30:18
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -1460,6 +1460,7 @@ function PigTable(props: any, ref: any) {
             fromType="pigCarrier"
             isCWBCheck={isCWBCheck}
             isZHBCheck={isZHBCheck}
+            refreshData={refreshData}
           />,
         ]}
         rowKey="id"
