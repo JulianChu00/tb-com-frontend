@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-18 09:48:50
- * @LastEditTime: 2022-12-01 08:33:24
+ * @LastEditTime: 2022-12-01 15:19:26
  */
 import React from 'react';
 import { Button, Space, Modal, message } from 'antd';
@@ -166,8 +166,12 @@ export const RightNormalAction = (props: any) => {
   };
   // 结算规则表下载参数
   const ruleFileFun = {
+    // 承运商结算规则表下载key
     pigCarrier: 'settle.rule.fileId',
     feedCarrier: 'settle.rule.fileId',
+    // 客户结算规则表下载key
+    pigCustomer: '',
+    feedCustomer: '',
   };
   // 分摊包月费用
   const handleSapShare = () => {

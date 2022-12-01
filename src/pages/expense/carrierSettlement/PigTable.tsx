@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-12-01 14:51:49
+ * @LastEditTime: 2022-12-01 17:28:28
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -25,7 +25,7 @@ import {
   carrierPigRollback,
   carrierPigManuallyModify,
 } from '@/services/Expense';
-import { getZHBCheck, getCWBCheck } from '../util';
+import { getSZCheck, getCWBCheck } from '../util';
 import { getCarList, getCompany } from '@/services/Basic';
 import UploadFile from '../../basicManage/driverManage/UploadFile';
 import NodeMsgModal from '../components/NodeMsgModal';
@@ -125,7 +125,7 @@ function PigTable(props: any, ref: any) {
   const currentUserRole = currentUser.roles || [];
 
   const isCWBCheck = getCWBCheck(currentUserRole); //是否财务部
-  const isZHBCheck = getZHBCheck(currentUserRole); //是否综合部
+  const isZHBCheck = getSZCheck(currentUserRole); //是否综合部
 
   const [carrierList, setCarrierList] = useState({}); //承运商下拉
   const [stateDescList, setStateDescList] = useState([]); //节点下拉
@@ -564,6 +564,7 @@ function PigTable(props: any, ref: any) {
             isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
           };
         }
+
         return {
           ...item,
           [name]: val,
@@ -579,7 +580,7 @@ function PigTable(props: any, ref: any) {
   };
 
   // 鼠标离开行
-  const handleMouseLeave = (record: DataType) => {
+  const handleSaveRow = (record: DataType) => {
     setEditRowkey('');
     // 取出当前修改的数据 提交给后台接口
     let currentRow: DataType | undefined = tableData.find((it) => it.id === record.id);
@@ -601,19 +602,53 @@ function PigTable(props: any, ref: any) {
     for (let key in inputArr) {
       let item = inputArr[key];
       new_currentRow[item] = Number(
-        currentRow && currentRow[item] ? currentRow[item].toFixed(2) : 0,
+        currentRow && currentRow[item] ? Number(currentRow[item]).toFixed(2) : 0,
       );
     }
 
     // 计算 且数据入库
     handleSapSave({ ...new_currentRow, buttonType: 'saveData' });
   };
-
+  // 鼠标离开事件
+  const handleMouseLeave = (record: DataType) => {
+    let new_currentRow = {
+      ...record,
+    };
+    const inputArr = [
+      'carWashingFee',
+      'settlementMileage',
+      'cateringFee',
+      'hotelExpense',
+      'ureaFee',
+      'otherExpenses',
+      'tollInAdvance',
+      'fuelInAdvance',
+      'lossPenalty',
+      'rentalFee',
+    ];
+    for (let key in inputArr) {
+      let item = inputArr[key];
+      new_currentRow[item] = Number(record && record[item] ? Number(record[item]).toFixed(2) : 0);
+    }
+    let new_tableData = tableData.map((item: DataType) => {
+      if (item.id === record.id) {
+        return {
+          ...new_currentRow,
+        };
+      } else {
+        return {
+          ...item,
+        };
+      }
+    });
+    setTableData(new_tableData);
+  };
   // 查看当前节点信息
   const handlePreviewNode = (record: DataType) => {
     setSelectRowItem(record);
     setNodeModalVisible(true);
   };
+
   const columns = [
     {
       title: '承运商名称',
@@ -856,8 +891,9 @@ function PigTable(props: any, ref: any) {
             <InputNumber
               style={{ width: '100%' }}
               value={text}
+              step={0.01}
               precision={2}
-              onChange={(value) => {
+              onInput={(value) => {
                 handleInputChange(value, 'settlementMileage', record.id);
               }}
             />
@@ -1265,7 +1301,7 @@ function PigTable(props: any, ref: any) {
                   e.stopPropagation();
                 }}
                 onClick={() => {
-                  handleMouseLeave(record);
+                  handleSaveRow(record);
                 }}
               >
                 保存
@@ -1483,6 +1519,7 @@ function PigTable(props: any, ref: any) {
             // 鼠标移出行即保存  效果不好 暂时去掉
             onMouseLeave: (event) => {
               setEditRowkey('');
+              handleMouseLeave(record);
             },
           };
         }}

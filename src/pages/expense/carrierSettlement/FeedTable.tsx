@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-12-01 15:00:34
+ * @LastEditTime: 2022-12-01 16:59:55
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 
@@ -34,7 +34,7 @@ import {
   carrierFeedRollback,
   carrierFeedManuallyModify,
 } from '@/services/Expense';
-import { getZHBCheck, getCWBCheck } from '../util';
+import { getSLCheck, getCWBCheck } from '../util';
 
 import { getCarList, getCompany } from '@/services/Basic';
 
@@ -129,7 +129,7 @@ function FeedTable(props: any, ref: any) {
   const currentUserRole = currentUser.roles || [];
 
   const isCWBCheck = getCWBCheck(currentUserRole); //是否财务部+管理角色
-  const isZHBCheck = getZHBCheck(currentUserRole); //是否综合部+管理角色
+  const isZHBCheck = getSLCheck(currentUserRole); //是否综合部+管理角色
 
   const [carrierList, setCarrierList] = useState({}); //承运商下拉
   const [stateDescList, setStateDescList] = useState([]); //节点下拉
@@ -550,6 +550,9 @@ function FeedTable(props: any, ref: any) {
 
   // 输入表格数据
   const handleInputChange = (val: any, name: string, id: React.Key) => {
+    // 找出修改的这一行数据的初始值
+    const currentRowInit: DataType | undefined = initTableData.find((it) => it.id === id);
+
     let new_tableData = tableData.map((item: DataType) => {
       if (item.id === id) {
         if (name === 'freightAttributionId') {
@@ -558,11 +561,13 @@ function FeedTable(props: any, ref: any) {
             ...item,
             [name]: val.value,
             freightAttributionName: val.label,
+            isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
           };
         }
         return {
           ...item,
           [name]: val,
+          isEdit: currentRowInit && currentRowInit[name] !== val ? true : false,
         };
       } else {
         return {
@@ -572,8 +577,9 @@ function FeedTable(props: any, ref: any) {
     });
     setTableData(new_tableData);
   };
+
   // 鼠标离开行
-  const handleMouseLeave = (record: DataType) => {
+  const handleSaveRow = (record: DataType) => {
     setEditRowkey('');
     // 取出当前修改的数据 提交给后台接口
     let currentRow: DataType | undefined = tableData.find((it) => it.id === record.id);
@@ -596,6 +602,41 @@ function FeedTable(props: any, ref: any) {
     }
     // 计算 且数据入库
     handleSapSave({ ...new_currentRow, buttonType: 'saveData' });
+  };
+
+  // 鼠标离开事件
+  const handleMouseLeave = (record: DataType) => {
+    let new_currentRow = {
+      ...record,
+    };
+    const inputArr = [
+      'carWashingFee',
+      'settlementMileage',
+      'cateringFee',
+      'hotelExpense',
+      'ureaFee',
+      'otherExpenses',
+      'tollInAdvance',
+      'fuelInAdvance',
+      'lossPenalty',
+      'rentalFee',
+    ];
+    for (let key in inputArr) {
+      let item = inputArr[key];
+      new_currentRow[item] = Number(record && record[item] ? Number(record[item]).toFixed(2) : 0);
+    }
+    let new_tableData = tableData.map((item: DataType) => {
+      if (item.id === record.id) {
+        return {
+          ...new_currentRow,
+        };
+      } else {
+        return {
+          ...item,
+        };
+      }
+    });
+    setTableData(new_tableData);
   };
 
   // 查看当前节点信息
@@ -1179,7 +1220,7 @@ function FeedTable(props: any, ref: any) {
                   e.stopPropagation();
                 }}
                 onClick={() => {
-                  handleMouseLeave(record);
+                  handleSaveRow(record);
                 }}
               >
                 保存
@@ -1391,6 +1432,7 @@ function FeedTable(props: any, ref: any) {
             // 鼠标移出行
             onMouseLeave: (event) => {
               setEditRowkey('');
+              handleMouseLeave(record);
             },
           };
         }}

@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2022-12-01 14:58:29
+ * @LastEditTime: 2022-12-01 15:14:54
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -137,6 +137,8 @@ function PigTable(props: any, ref: any) {
   const [carCodeList, setCarCodeList] = useState({}); //车牌号下拉
   const [loading, setLoading] = useState(false); //表格Loading
   const [tableData, setTableData] = useState<DataType[]>([]); //表格数据
+  const [initTableData, setInitTableData] = useState<DataType[]>([]); //初始化获取的表格数据
+
   const [totalData, setTotalData] = useState(0); //表格总数
   const [companyList, setCompanyList] = useState([]); // 所属公司下拉
   const [allCarrier, setAllCarrier] = useState([]); // 运费所属公司，下拉
@@ -166,6 +168,8 @@ function PigTable(props: any, ref: any) {
     customerPigList({ ...queryParams }).then((res: any) => {
       if (res.success) {
         setTableData(res.data || []);
+        setInitTableData(res.data || []);
+
         setTotalData(res.total);
         setLoading(false);
       }
@@ -419,50 +423,106 @@ function PigTable(props: any, ref: any) {
       }
     });
   };
-  // 保存数据完成
-  const handleSapSave = (record: any) => {
-    // 保存后是否刷新页面
-    let isRefresh = record?.isRefresh;
-
-    let data: any[] = tableData;
-    if (record && record.id) {
-      data = [record];
-    }
+  // 保存数据接口
+  const handleSaveData = (data: DataType[], callback?: any) => {
     customerPigSapSave({ settleModifyInfoList: data }).then((res: any) => {
       if (res.code === 200) {
         message.success('保存数据成功');
+        // callback不是布尔类型 并且存在------函数
+        if (typeof callback !== 'boolean' && callback) {
+          callback();
+          refreshData();
 
-        if (record && record.id) {
-          // 操作标记
-          const { buttonType, ...restRecord } = record;
-          if (buttonType === 'composite') {
-            handleCompositeSubmit(restRecord);
-            return;
-          }
-          if (buttonType === 'finance') {
-            handleFinanceSubmit(restRecord);
-            return;
-          }
-          if (buttonType === 'sap') {
-            handleSapSubmit(restRecord);
-            return;
-          }
-          if (buttonType === 'rollback') {
-            handlePigRollback(restRecord);
-            return;
-          }
+          // callback是布尔类型 并且为true
+        } else if (typeof callback === 'boolean' && callback) {
+          refreshData();
         }
-
-        if (!isRefresh) return;
-
-        refreshData();
       } else {
+        const data = res.data || [];
         Modal.error({
           title: '异常提示',
-          content: res.msg || '保存数据失败',
+          content: data.length ? data[0].calcStatus : '保存数据失败',
         });
       }
     });
+  };
+  // 保存数据完成
+  const handleSapSave = (record: any) => {
+    // 数据是否被修改过
+    let isEdited = false;
+
+    const { buttonType, ...restRecord } = record;
+
+    // 提交参数
+    let dataParams: DataType[] = [];
+    // 保存操作当前行
+    if (record && record.id) {
+      // 找出当前行数据的初始数据
+      const currentRowInitData = initTableData.find((it) => it.id === record.id);
+      // 当前行 是否修改过
+      isEdited = JSON.stringify(restRecord) !== JSON.stringify(currentRowInitData);
+
+      if (isEdited) {
+        dataParams = [restRecord];
+      }
+    } else {
+      // 整体数据是否被修改过
+      isEdited = JSON.stringify(tableData) !== JSON.stringify(initTableData);
+      // 找出修改过的数据
+      if (isEdited) {
+        const isEditData = tableData.filter((it) => it.isEdit);
+        dataParams = isEditData;
+      }
+    }
+
+    // 点击【保存数据】按钮或【自动保存】 并且有改动数据
+    if (buttonType === 'saveData') {
+      // 离开页面时保存 不刷新数据
+      const isRefresh = record?.isRefresh || true;
+      if (dataParams.length) {
+        handleSaveData(dataParams, isRefresh);
+        return;
+      }
+
+      return;
+    }
+    if (buttonType === 'composite') {
+      if (dataParams.length) {
+        // 有改动数据---先保存 再操作
+        handleSaveData(dataParams, () => {
+          handleCompositeSubmit(restRecord);
+        });
+      } else {
+        handleCompositeSubmit(restRecord);
+      }
+      return;
+    }
+    if (buttonType === 'finance') {
+      if (dataParams.length) {
+        handleSaveData(dataParams, () => {
+          handleFinanceSubmit(restRecord);
+        });
+      } else {
+        handleFinanceSubmit(restRecord);
+      }
+      return;
+    }
+    if (buttonType === 'sap') {
+      if (dataParams.length) {
+        handleSaveData(dataParams, () => {
+          handleSapSubmit(restRecord);
+        });
+      } else {
+        handleSapSubmit(restRecord);
+      }
+      return;
+    }
+    // 再次修订
+    if (buttonType === 'rollback') {
+      handlePigRollback(restRecord);
+      return;
+    }
+    return;
   };
 
   // 人工计算
@@ -489,6 +549,9 @@ function PigTable(props: any, ref: any) {
   };
   // 输入表格数据
   const handleInputChange = (val: any, name: string, id: React.Key) => {
+    // 找出修改的这一行数据的初始值
+    const currentRowInit: DataType | undefined = initTableData.find((it) => it.id === id);
+
     let new_tableData = tableData.map((item: DataType) => {
       if (item.id === id) {
         if (name === 'freightAttributionId') {
@@ -497,11 +560,13 @@ function PigTable(props: any, ref: any) {
             ...item,
             [name]: val.value,
             freightAttributionName: val.label,
+            isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
           };
         }
         return {
           ...item,
           [name]: val,
+          isEdit: currentRowInit && currentRowInit[name] !== val ? true : false,
         };
       } else {
         return {
@@ -733,7 +798,6 @@ function PigTable(props: any, ref: any) {
         filterOption: (input: any, option: any) => (option?.label ?? '').includes(input),
       },
       render: (text: string, record: any) => {
-        const { stateCode } = record;
         // 综合部和财务部能修改
         const isZHBChange = isZHBCheck && record.id === editRowkey; //综合部
         const isCWBChange = isCWBCheck && record.id === editRowkey; //综合部
@@ -1382,118 +1446,112 @@ function PigTable(props: any, ref: any) {
               ''
             )}
             {/* 综合部物流专员 */}
-            {[1, 2].includes(stateCode) &&
-              isZHBCheck &&
-              (currentUserRole.includes('zhbwlzy') || currentUserRole.includes('admin')) && (
-                <Popconfirm
-                  title="确定保存数据并核对吗?"
-                  onConfirm={() => {
-                    handleSapSave({ ...record, buttonType: 'composite' });
-                    // handleCompositeSubmit(record);
-                  }}
-                  okButtonProps={{
-                    onMouseLeave: (e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                    },
-                  }}
-                  cancelButtonProps={{
-                    onMouseLeave: (e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                    },
-                  }}
-                  okText="确定"
-                  cancelText="取消"
-                >
-                  <span style={{ color: '#1890ff', cursor: 'pointer' }}>综合部核对</span>
-                </Popconfirm>
-              )}
+            {[1, 2].includes(stateCode) && isZHBCheck && (
+              <Popconfirm
+                title="确定保存数据并核对吗?"
+                onConfirm={() => {
+                  handleSapSave({ ...record, buttonType: 'composite' });
+                  // handleCompositeSubmit(record);
+                }}
+                okButtonProps={{
+                  onMouseLeave: (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  },
+                }}
+                cancelButtonProps={{
+                  onMouseLeave: (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  },
+                }}
+                okText="确定"
+                cancelText="取消"
+              >
+                <span style={{ color: '#1890ff', cursor: 'pointer' }}>综合部核对</span>
+              </Popconfirm>
+            )}
             {/*  财务部会计*/}
-            {[3, 4].includes(stateCode) &&
-              isCWBCheck &&
-              (currentUserRole.includes('cwbkj') || currentUserRole.includes('admin')) && (
-                <Popconfirm
-                  title="确定保存数据并核对吗?"
-                  onConfirm={() => {
-                    handleSapSave({ ...record, buttonType: 'finance' });
+            {[3, 4].includes(stateCode) && isCWBCheck && (
+              <Popconfirm
+                title="确定保存数据并核对吗?"
+                onConfirm={() => {
+                  handleSapSave({ ...record, buttonType: 'finance' });
 
-                    // handleFinanceSubmit(record);
-                  }}
-                  okButtonProps={{
-                    onMouseLeave: (e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                    },
-                  }}
-                  cancelButtonProps={{
-                    onMouseLeave: (e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                    },
-                  }}
-                  okText="确定"
-                  cancelText="取消"
-                >
-                  <span style={{ color: '#1890ff', cursor: 'pointer' }}>财务复核</span>
-                </Popconfirm>
-              )}
-            {[5, 6].includes(stateCode) &&
-              isCWBCheck &&
-              (currentUserRole.includes('cwbkj') || currentUserRole.includes('admin')) && (
-                <Popconfirm
-                  title="确定保存数据并上传SAP吗?"
-                  onConfirm={() => {
-                    handleSapSave({ ...record, buttonType: 'sap' });
+                  // handleFinanceSubmit(record);
+                }}
+                okButtonProps={{
+                  onMouseLeave: (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  },
+                }}
+                cancelButtonProps={{
+                  onMouseLeave: (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  },
+                }}
+                okText="确定"
+                cancelText="取消"
+              >
+                <span style={{ color: '#1890ff', cursor: 'pointer' }}>财务复核</span>
+              </Popconfirm>
+            )}
+            {[5, 6].includes(stateCode) && isCWBCheck && (
+              <Popconfirm
+                title="确定保存数据并上传SAP吗?"
+                onConfirm={() => {
+                  handleSapSave({ ...record, buttonType: 'sap' });
 
-                    // handleSapSubmit(record);
-                  }}
-                  okButtonProps={{
-                    onMouseLeave: (e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                    },
-                  }}
-                  cancelButtonProps={{
-                    onMouseLeave: (e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                    },
-                  }}
-                  okText="确定"
-                  cancelText="取消"
-                >
-                  <span style={{ color: '#1890ff', cursor: 'pointer' }}>上传SAP</span>
-                </Popconfirm>
-              )}
-            {stateCode == 7 && isCWBCheck
-              ? (currentUserRole.includes('cwbkj') || currentUserRole.includes('admin')) && (
-                  <Popconfirm
-                    title="确定保存数据并再次修订吗?"
-                    onConfirm={() => {
-                      handleSapSave({ ...record, buttonType: 'rollback' });
+                  // handleSapSubmit(record);
+                }}
+                okButtonProps={{
+                  onMouseLeave: (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  },
+                }}
+                cancelButtonProps={{
+                  onMouseLeave: (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  },
+                }}
+                okText="确定"
+                cancelText="取消"
+              >
+                <span style={{ color: '#1890ff', cursor: 'pointer' }}>上传SAP</span>
+              </Popconfirm>
+            )}
+            {stateCode == 7 && isCWBCheck ? (
+              <Popconfirm
+                title="确定保存数据并再次修订吗?"
+                onConfirm={() => {
+                  handleSapSave({ ...record, buttonType: 'rollback' });
 
-                      // handlePigRollback(record);
-                    }}
-                    okButtonProps={{
-                      onMouseLeave: (e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                      },
-                    }}
-                    cancelButtonProps={{
-                      onMouseLeave: (e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                      },
-                    }}
-                    okText="确定"
-                    cancelText="取消"
-                  >
-                    <span style={{ color: '#ccc', cursor: 'pointer' }}>再次修订</span>
-                  </Popconfirm>
-                )
-              : ''}
+                  // handlePigRollback(record);
+                }}
+                okButtonProps={{
+                  onMouseLeave: (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  },
+                }}
+                cancelButtonProps={{
+                  onMouseLeave: (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  },
+                }}
+                okText="确定"
+                cancelText="取消"
+              >
+                <span style={{ color: '#ccc', cursor: 'pointer' }}>再次修订</span>
+              </Popconfirm>
+            ) : (
+              ''
+            )}
             <div
               style={{ color: '#1890ff', cursor: 'pointer' }}
               onMouseLeave={(e) => {
@@ -1558,8 +1616,8 @@ function PigTable(props: any, ref: any) {
         headerTitle={
           <LeftStatusAction
             onSapSave={handleSapSave}
-            currentUser={currentUser}
-            isCompositeSubmit={['zhbwlzy', 'ysywbddzy-sz']} //承运商生猪-综合核对
+            isCWBCheck={isCWBCheck}
+            isZHBCheck={isZHBCheck}
           />
         }
         toolBarRender={() => [
@@ -1569,6 +1627,9 @@ function PigTable(props: any, ref: any) {
             setUploadModalVisible={setUploadModalVisible}
             exportLoading={exportLoading}
             fromType="pigCustomer"
+            isCWBCheck={isCWBCheck}
+            isZHBCheck={isZHBCheck}
+            refreshData={refreshData}
           />,
         ]}
         rowKey="id"
@@ -1584,7 +1645,9 @@ function PigTable(props: any, ref: any) {
           return {
             // 鼠标移入行
             onMouseEnter: (event) => {
-              setEditRowkey(record.id);
+              if (isCWBCheck || isZHBCheck) {
+                setEditRowkey(record.id);
+              }
             },
             // 鼠标移出行即保存  效果不好 暂时去掉
             onMouseLeave: (event) => {
