@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-12-01 08:33:35
+ * @LastEditTime: 2022-12-01 15:00:34
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 
@@ -471,8 +471,6 @@ function FeedTable(props: any, ref: any) {
         dataParams = isEditData;
       }
     }
-
-    return;
     // 点击【保存数据】按钮或【自动保存】 并且有改动数据
     if (buttonType === 'saveData') {
       // 离开页面时保存 不刷新数据
