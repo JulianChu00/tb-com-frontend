@@ -158,7 +158,6 @@ export default function Index() {
         }}
         request={async (params) => {
           setLoading(true);
-          console.log(params);
           const formParams = { ...formRef.current?.getFieldsValue() };
           if (formParams.createTime) {
             formParams.startTime =

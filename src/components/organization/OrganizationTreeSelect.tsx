@@ -28,7 +28,6 @@ const OrganizationTreeSelect: React.FC<OrganizationTreeSelectProps> = (props) =>
     setTreeData(data);
   };
   const handleSearch = (val: string) => {
-    // console.log(val, 'search')
   };
   const handleChange = (value: any, label: string, extra: any) => {
     const { allCheckedNodes } = extra;

@@ -172,6 +172,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
                 <Option value="1">饲料运输订单</Option>
                 <Option value="2">生猪运输订单</Option>
                 <Option value="3">肥猪送宰订单</Option>
+                <Option value="5">肥猪二次育肥订单</Option>
               </Select>
               <div
                 style={{

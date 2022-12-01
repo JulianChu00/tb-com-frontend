@@ -24,11 +24,9 @@ export default function access(initialState: { currentUser?: API.CurrentUser | u
   const { currentUser } = initialState || {};
   // const menuList = menuData
   // const hasRoutes = gethasRoutes(menuList) || [];
-  // console.log(hasRoutes,'hasRoute======')
   return {
     canAdmin: currentUser && currentUser.AdminType == '1',
     // normalRouteFilter: (route: any) => {
-    //   console.log(hasRoutes.includes(route.path),'hasRoutes.includes(route.path)',route.path)
     //   hasRoutes.includes(route.path)
     // }
   };

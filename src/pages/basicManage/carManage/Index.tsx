@@ -172,7 +172,6 @@ export default function Index() {
       return item.driverId == driverId;
     });
     const info = driver?.[0] || {};
-    // console.log('原来driver:', info);
     setNewDriverId(driverId); // 下拉框里的数据
     setOldDriverId(driverId); // 记录的数据
     setNewDriver(info);
@@ -229,7 +228,6 @@ export default function Index() {
   };
   // 弹窗里切换司机
   const changeDriver = (value: any, option: any) => {
-    // console.log('新：', option);
     setNewDriverId(value);
     setNewDriver(option);
   };
