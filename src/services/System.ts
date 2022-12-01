@@ -89,6 +89,10 @@ export const UsersUpdate = async (data: any) => {
 export const selectAllUserUndownDept = async (data: any) => {
   return await apiGet(`/system/user/selectAllUserUndownDept`, data);
 };
+// 重置密码
+export const resetPwd = async (data: any) => {
+  return await apiPost(`/system/user/resetPwd`, data);
+};
 
 // 用户新增页面部门下拉列表-用户信息
 
