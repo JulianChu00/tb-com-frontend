@@ -128,7 +128,7 @@ const App: React.FC = () => {
 
         form.setFieldsValue({
           carrierId,
-          manageCompanyCode: manageCompanyCode && `${manageCompanyCode}`,
+          manageCompanyCode: manageCompanyCode,
           carAttributeCode: carAttributeCode && `${carAttributeCode}`,
           carSubAttributeCode: carSubAttributeCode && `${carSubAttributeCode}`,
           carStateCode: carStateCode && `${carStateCode}`,
