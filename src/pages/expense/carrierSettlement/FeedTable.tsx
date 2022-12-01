@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-11-30 16:11:05
+ * @LastEditTime: 2022-12-01 08:33:35
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 
@@ -1371,6 +1371,7 @@ function FeedTable(props: any, ref: any) {
             fromType="feedCarrier"
             isCWBCheck={isCWBCheck}
             isZHBCheck={isZHBCheck}
+            refreshData={refreshData}
           />,
         ]}
         rowKey="id"
