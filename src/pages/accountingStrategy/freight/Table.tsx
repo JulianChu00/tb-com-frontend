@@ -112,6 +112,8 @@ const viewRecord = (record: any) => {
 
 export default () => {
   const actionRef = useRef<ActionType>();
+  const [tableData, setTableData] = useState([]);
+  const [loading, setLoading] = useState(false); //表格Loading
   const [companyId, setCompanyId] = useState(''); // tree传过来的
   const [companyName, setCompanyName] = useState(''); // tree传过来的
   const [form] = Form.useForm();
@@ -128,14 +130,38 @@ export default () => {
     selectedRowKeys,
     onChange: onSelectChange,
   };
+  // 获取主数据
+  const getTableData = (_companyId?: string, pageProps?: any) => {
+    const prop = pageProps?.[0];
+    setLoading(true);
+    const params = {
+      ...prop,
+      depId: companyId || _companyId,
+    };
+    getChildList(params)
+      .then((res: any) => {
+        if (res.code == 200) {
+          setTableData(res.rows);
+        }
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  };
+  // 重置
+  const handleReset = () => {};
   // 弹窗操作
   const add = () => {
-    setOperateType('新增');
-    setOriginValues({ fatherDepName: companyName });
-    form.setFieldsValue({
-      fatherDepName: companyName,
-    });
-    showModal();
+    if (companyId) {
+      setOperateType('新增');
+      setOriginValues({ fatherDepName: companyName });
+      form.setFieldsValue({
+        fatherDepName: companyName,
+      });
+      showModal();
+    } else {
+      message.warning('请选择左侧节点再进行新增操作，即为选择的节点新增关联数据');
+    }
   };
   const edit = () => {
     if (selectedRowKeys.length != 1) {
@@ -232,6 +258,8 @@ export default () => {
     Bus.on('sendCompanyId', (data) => {
       setCompanyId(data.companyId);
       setCompanyName(data.companyName);
+      actionRef.current.reset();
+      getTableData(data.companyId);
     });
   }, []);
 
@@ -241,8 +269,12 @@ export default () => {
         columns={columns}
         actionRef={actionRef}
         cardBordered
+        loading={loading}
         rowSelection={rowSelection}
-        request={async (params) => {
+        dataSource={tableData}
+        onSubmit={(...args) => getTableData('', args)}
+        onReset={handleReset}
+        /* request={async (params) => {
           const { current } = params;
           delete params.current;
           const new_params = {
@@ -256,7 +288,7 @@ export default () => {
             success: true,
             total: result.total,
           };
-        }}
+        }} */
         editable={{
           type: 'multiple',
         }}

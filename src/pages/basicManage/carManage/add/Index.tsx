@@ -39,7 +39,6 @@ const { confirm } = Modal;
 const App: React.FC = () => {
   const { initialState } = useModel('@@initialState');
   const currentUser = initialState?.currentUser?.user; // 当前角色信息
-  // console.log('currentUser:', currentUser);
 
   const [form] = Form.useForm();
   const [imgPath, setImgPath] = useState(''); //图片预览地址
@@ -129,7 +128,7 @@ const App: React.FC = () => {
 
         form.setFieldsValue({
           carrierId,
-          manageCompanyCode: manageCompanyCode && `${manageCompanyCode}`,
+          manageCompanyCode: manageCompanyCode,
           carAttributeCode: carAttributeCode && `${carAttributeCode}`,
           carSubAttributeCode: carSubAttributeCode && `${carSubAttributeCode}`,
           carStateCode: carStateCode && `${carStateCode}`,

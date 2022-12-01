@@ -361,7 +361,6 @@ export default function UserManage() {
         request={(params) => {
           setLoading(true);
           const { createTime, current, userType } = params;
-          console.log(params);
           delete params.createTime;
           delete params.current;
           delete params.userType;
