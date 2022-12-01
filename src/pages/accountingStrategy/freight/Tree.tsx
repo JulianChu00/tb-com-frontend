@@ -87,7 +87,6 @@ const App: React.FC = () => {
   };
 
   const onSelect: TreeProps['onSelect'] = (selectedKeys, info) => {
-    // console.log('selected', selectedKeys, info);
     setSelectedKeys(selectedKeys);
     // 通过eventBus向兄弟组件Table传值
     Bus.emit('sendCompanyId', {
@@ -97,7 +96,6 @@ const App: React.FC = () => {
   };
 
   // const onCheck: TreeProps['onCheck'] = (checkedKeys, info) => {
-  //   console.log('onCheck', checkedKeys, info);
   //   setSelectedKeys(checkedKeys)
   // };
 

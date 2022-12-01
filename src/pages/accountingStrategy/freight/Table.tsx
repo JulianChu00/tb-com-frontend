@@ -132,7 +132,6 @@ export default () => {
   };
   // 获取主数据
   const getTableData = (_companyId?: string, pageProps?: any) => {
-    console.log('_companyId:', _companyId, 'pageProps:', pageProps);
     const prop = pageProps?.[0];
     setLoading(true);
     const params = {
