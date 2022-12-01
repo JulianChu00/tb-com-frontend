@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-18 09:48:50
- * @LastEditTime: 2022-11-30 14:53:12
+ * @LastEditTime: 2022-12-01 08:33:24
  */
 import React from 'react';
 import { Button, Space, Modal, message } from 'antd';
@@ -154,6 +154,7 @@ export const RightNormalAction = (props: any) => {
     exportLoading,
     onDownLoadData,
     setUploadModalVisible,
+    refreshData,
   } = props;
 
   // 包月分摊接口
@@ -204,6 +205,7 @@ export const RightNormalAction = (props: any) => {
           okText: '确认',
           cancelText: '取消',
         });
+        refreshData();
       } else {
         message.error(res.msg || '分摊包月费用失败');
       }
