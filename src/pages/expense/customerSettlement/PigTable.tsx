@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2022-11-30 14:58:04
+ * @LastEditTime: 2022-12-01 14:58:29
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -32,6 +32,7 @@ import NodeMsgModal from '../components/NodeMsgModal';
 import ManualCalculationModal from '../components/ManualCalculationModal';
 import { LeftStatusAction, RightNormalAction } from '../components/TableAction';
 import PaginationIndex from '../components/PaginationIndex';
+import { getZHBCheck, getCWBCheck } from '../util';
 
 const align = 'center';
 
@@ -123,6 +124,10 @@ function PigTable(props: any, ref: any) {
 
   const { currentUser } = props;
   const currentUserRole = currentUser.roles || [];
+
+  const isCWBCheck = getCWBCheck(currentUserRole); //是否财务部
+  const isZHBCheck = getZHBCheck(currentUserRole); //是否综合部
+
   const [carrierList, setCarrierList] = useState({}); //承运商下拉
   const [stateDescList, setStateDescList] = useState([]); //节点下拉
   const [carTypeList, setCarTypeList] = useState([]); //车辆类型下拉
@@ -730,12 +735,8 @@ function PigTable(props: any, ref: any) {
       render: (text: string, record: any) => {
         const { stateCode } = record;
         // 综合部和财务部能修改
-        const isZHBChange =
-          stateCode === 1 && currentUserRole.includes('zhbwlzy') && record.id === editRowkey; //综合部
-        const isCWBChange =
-          (stateCode === 3 || stateCode === 5) &&
-          currentUserRole.includes('cwbkj') &&
-          record.id === editRowkey; //综合部
+        const isZHBChange = isZHBCheck && record.id === editRowkey; //综合部
+        const isCWBChange = isCWBCheck && record.id === editRowkey; //综合部
 
         if (isZHBChange || isCWBChange) {
           return (
@@ -1364,7 +1365,7 @@ function PigTable(props: any, ref: any) {
         const { stateCode } = record;
         return (
           <div>
-            {editRowkey === record.id ? (
+            {editRowkey === record.id && (isZHBCheck || isCWBCheck) ? (
               <div
                 style={{ color: 'red', cursor: 'pointer' }}
                 onMouseLeave={(e) => {
@@ -1381,7 +1382,8 @@ function PigTable(props: any, ref: any) {
               ''
             )}
             {/* 综合部物流专员 */}
-            {stateCode == 1 &&
+            {[1, 2].includes(stateCode) &&
+              isZHBCheck &&
               (currentUserRole.includes('zhbwlzy') || currentUserRole.includes('admin')) && (
                 <Popconfirm
                   title="确定保存数据并核对吗?"
@@ -1408,7 +1410,8 @@ function PigTable(props: any, ref: any) {
                 </Popconfirm>
               )}
             {/*  财务部会计*/}
-            {stateCode == 3 &&
+            {[3, 4].includes(stateCode) &&
+              isCWBCheck &&
               (currentUserRole.includes('cwbkj') || currentUserRole.includes('admin')) && (
                 <Popconfirm
                   title="确定保存数据并核对吗?"
@@ -1435,7 +1438,8 @@ function PigTable(props: any, ref: any) {
                   <span style={{ color: '#1890ff', cursor: 'pointer' }}>财务复核</span>
                 </Popconfirm>
               )}
-            {stateCode == 5 &&
+            {[5, 6].includes(stateCode) &&
+              isCWBCheck &&
               (currentUserRole.includes('cwbkj') || currentUserRole.includes('admin')) && (
                 <Popconfirm
                   title="确定保存数据并上传SAP吗?"
@@ -1462,33 +1466,34 @@ function PigTable(props: any, ref: any) {
                   <span style={{ color: '#1890ff', cursor: 'pointer' }}>上传SAP</span>
                 </Popconfirm>
               )}
-            {stateCode == 7 &&
-              (currentUserRole.includes('cwbkj') || currentUserRole.includes('admin')) && (
-                <Popconfirm
-                  title="确定保存数据并再次修订吗?"
-                  onConfirm={() => {
-                    handleSapSave({ ...record, buttonType: 'rollback' });
+            {stateCode == 7 && isCWBCheck
+              ? (currentUserRole.includes('cwbkj') || currentUserRole.includes('admin')) && (
+                  <Popconfirm
+                    title="确定保存数据并再次修订吗?"
+                    onConfirm={() => {
+                      handleSapSave({ ...record, buttonType: 'rollback' });
 
-                    // handlePigRollback(record);
-                  }}
-                  okButtonProps={{
-                    onMouseLeave: (e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                    },
-                  }}
-                  cancelButtonProps={{
-                    onMouseLeave: (e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                    },
-                  }}
-                  okText="确定"
-                  cancelText="取消"
-                >
-                  <span style={{ color: '#ccc', cursor: 'pointer' }}>再次修订</span>
-                </Popconfirm>
-              )}
+                      // handlePigRollback(record);
+                    }}
+                    okButtonProps={{
+                      onMouseLeave: (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                      },
+                    }}
+                    cancelButtonProps={{
+                      onMouseLeave: (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                      },
+                    }}
+                    okText="确定"
+                    cancelText="取消"
+                  >
+                    <span style={{ color: '#ccc', cursor: 'pointer' }}>再次修订</span>
+                  </Popconfirm>
+                )
+              : ''}
             <div
               style={{ color: '#1890ff', cursor: 'pointer' }}
               onMouseLeave={(e) => {
