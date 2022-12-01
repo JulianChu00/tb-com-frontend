@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2022-11-21 14:11:37
+ * @LastEditTime: 2022-12-01 14:37:16
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -365,6 +365,9 @@ export default function Index() {
             endTime: date ? date[1] : '',
             contractStatus: contractStatus === 'all' ? '' : contractStatus,
           };
+          // 点击查询时 去掉勾选数据
+          setSelectRowKey([]);
+          setSelectRowItem([]);
           return getCarrierList(newParams);
         }}
         search={{ defaultCollapsed: false }}
