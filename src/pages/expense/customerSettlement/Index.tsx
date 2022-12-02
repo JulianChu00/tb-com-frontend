@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2022-11-28 13:51:38
+ * @LastEditTime: 2022-12-02 11:14:46
  */
 
 import React, { useState, useEffect, useRef } from 'react';
@@ -25,7 +25,10 @@ export default function Index() {
   const [location, setLocation] = useState({ pathname: '' });
   useEffect(() => {
     if (location.pathname) {
-      history.push(location.pathname);
+      history.push({
+        pathname: location.pathname,
+        query: location.query,
+      });
     }
   }, [location]);
 
@@ -98,7 +101,7 @@ export default function Index() {
           }
           key="2"
         >
-          <FeedTable currentUser={currentUser} />
+          <FeedTable currentUser={currentUser} ref={feedRef} />
         </Tabs.TabPane>
       </Tabs>
     </>
