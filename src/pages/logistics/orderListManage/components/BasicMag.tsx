@@ -478,6 +478,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
               disabled={!editable}
               value={orderInfo.freightAttributionId}
               options={allCompany}
+              allowClear
               fieldNames={{ label: 'depName', value: 'depId' }}
               filterOption={(input, option) => {
                 return option?.['depName'].toLowerCase().includes(input.toLowerCase());
@@ -485,6 +486,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
               onChange={(e) => {
                 changeCompany(e);
               }}
+              className={`${styles.inputItem}`}
             />
             {/* <Input
               disabled={!editable}
