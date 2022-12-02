@@ -4,7 +4,7 @@ import { GridContent } from '@ant-design/pro-layout';
 import PaginationIndex from '@/pages/expense/components/PaginationIndex';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
 import { useCallbackState, formatDictData } from '@/utils/utils';
-import { Space } from 'antd';
+import { Space, Switch, Tooltip } from 'antd';
 import {
   SearchOutlined,
   EditOutlined,
@@ -12,7 +12,8 @@ import {
   MessageOutlined,
 } from '@ant-design/icons';
 import styles from './ruleStyle.less';
-import {getAllSettleRule} from '@/services/Rules'
+import { getAllSettleRule } from '@/services/Rules';
+import KMSubsidyRulesModal from './components/KMSubsidyRulesModal';
 
 export default function CarrierTab() {
   const tableRef = useRef<ActionType>();
@@ -24,6 +25,8 @@ export default function CarrierTab() {
   const [carTypeList, setCarTypeList] = useState([]); // 车辆类型下拉
   const [chargingList, setChargingList] = useState([]); // 计费项下拉
   const [carSubAttributeList, setCarSubAttributeList] = useState([]); // 车辆性质下拉（子属性）
+  const [KMSubsidyRulesModalVisible, setKMSubsidyRulesModalVisible] = useState(false)
+  const [currentRowId, setCurrentRowId] = useState('')
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
     pageNum: 1,
@@ -33,6 +36,17 @@ export default function CarrierTab() {
     queryCarrierRuleList();
     getListByDict();
   }, []);
+
+  // 计费开关切换
+  const billingSwitch = (record: any, args: any) => {
+    console.log('record:', record);
+    console.log('args:', args);
+  };
+  // 查看公里补贴费详细规则
+  const viewRules = (id: string) => {
+    setCurrentRowId(id)
+    setKMSubsidyRulesModalVisible(true)
+  };
 
   const columns = [
     {
@@ -99,6 +113,13 @@ export default function CarrierTab() {
           key: 'ureaFeeValue',
           width: 100,
           search: false,
+          render: (text: string, record: any) => {
+            return (
+              <Tooltip placement="top" title={record.ureaFeeDesc}>
+                <span>{text}</span>
+              </Tooltip>
+            );
+          },
         },
         {
           title: '公里补贴费',
@@ -108,7 +129,18 @@ export default function CarrierTab() {
           width: 100,
           search: false,
           render: (text: string, record: any) => {
-            return <span>查看规则</span>;
+            return record.subsidyFeeEnableFlag == 1 ? (
+              <span
+                onClick={() => {
+                  viewRules(record.subsidyFeeRuleId);
+                }}
+                className={styles.underline}
+              >
+                查看规则
+              </span>
+            ) : (
+              '--'
+            );
           },
         },
         {
@@ -131,8 +163,10 @@ export default function CarrierTab() {
           search: false,
           render: (text: string, record: any) => {
             return (
-              <span>{record.rentalFeeValue}，</span>
-            )
+              <Tooltip placement="top" title={record.rentalFeeDesc}>
+                <span>{text}</span>
+              </Tooltip>
+            );
           },
         },
       ],
@@ -153,28 +187,42 @@ export default function CarrierTab() {
         {
           title: '里程单价',
           align: 'center',
-          dataIndex: '',
-          key: '',
+          dataIndex: 'mileageFeeValue',
+          key: 'mileageFeeValue',
           width: 100,
           search: false,
+          render: (text: string, record: any) => {
+            return record.orderType != 1 ? <span>{text}</span> : '';
+          },
         },
         {
           title: '吨位单价',
           align: 'center',
-          dataIndex: '',
-          key: '',
+          dataIndex: 'mileageFeeValue',
+          key: 'mileageFeeValue',
           width: 100,
           search: false,
+          render: (text: string, record: any) => {
+            return record.orderType == 1 ? <span>{text}</span> : '';
+          },
         },
       ],
     },
     {
       title: '计费开关',
-      dataIndex: '',
-      key: '',
+      dataIndex: 'billingSwitch',
+      key: 'billingSwitch',
       width: 100,
       align: 'center',
       search: false,
+      render: (text: string, record: any) => {
+        return (
+          <Switch
+            defaultChecked={Boolean(record.billingSwitch)}
+            onChange={(...args) => billingSwitch(record, args)}
+          />
+        );
+      },
     },
     {
       title: '操作',
@@ -187,13 +235,13 @@ export default function CarrierTab() {
       render: (text: string, record: any) => {
         return (
           <Space size="middle" className={styles.action}>
-          <SearchOutlined />
-          <EditOutlined />
-          <MessageOutlined />
-          <InfoCircleOutlined />
+            <SearchOutlined />
+            <EditOutlined />
+            <MessageOutlined />
+            <InfoCircleOutlined />
           </Space>
-        )
-      }
+        );
+      },
     },
   ];
   // 获取字典
@@ -204,19 +252,26 @@ export default function CarrierTab() {
     setCarTypeList(car_type);
     setOrderTypeList(order_type);
   };
-  // 查询列表
+  // 手动查询
+  const handleSubmit = (pageProps?: any) => {
+    setPageParams({ pageNum: 1, pageSize: 20 }, (data: any) => {
+      queryCarrierRuleList(data);
+    });
+  };
+  // 查询方法
   const queryCarrierRuleList = (pageProps?: any) => {
     setLoading(true);
-    // const params = getQueryParams(pageProps);
-    const params = {category: 2}
-    getAllSettleRule(params).then((res:any)=>{
-      if(res.code==200){
-        setTableData(res.rows)
-        setTotalData(res.total)
-      }
-    }).finally(()=>{
-      setLoading(false);
-    })
+    const params = getQueryParams(pageProps);
+    getAllSettleRule(params)
+      .then((res: any) => {
+        if (res.code == 200) {
+          setTableData(res.rows);
+          setTotalData(res.total);
+        }
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
   // 重置列表
   const handleReset = () => {
@@ -236,18 +291,26 @@ export default function CarrierTab() {
   const refreshData = () => {
     tableRef?.current?.reload(); // 刷新表格数据
   };
+  // 拼接主参数
   const getQueryParams = (pageProps?: any) => {
-    // const {} = formRef.current?.getFieldsValue();
-    // const { pageNum, pageSize } = pageParams;
-    // const newPageNum = pageProps?.pageNum;
-    // const newPageSize = pageProps?.pageSize;
-    const queryParams = {};
+    const { pageNum, pageSize } = pageParams;
+    const queryParams = {
+      ...pageProps,
+      pageNum: pageProps?.pageNum || pageNum,
+      pageSize: pageProps?.pageSize || pageSize,
+      category: 2,
+    };
     return queryParams;
   };
-  // 查询列
+  const KMSubsidyRulesModalProps = {
+    currentRowId,
+    KMSubsidyRulesModalVisible,
+    setKMSubsidyRulesModalVisible,
+  };
 
   return (
     <GridContent>
+      {KMSubsidyRulesModalVisible ? <KMSubsidyRulesModal {...KMSubsidyRulesModalProps} /> : ''}
       <ProTable
         // className={styles.proTable}
         columns={columns}
@@ -266,7 +329,8 @@ export default function CarrierTab() {
           span: 6,
           labelWidth: 110,
         }}
-        onSubmit={queryCarrierRuleList}
+        // onSubmit={queryCarrierRuleList}
+        onSubmit={handleSubmit}
         onReset={handleReset}
         toolBarRender={() => [
           <Space size="large" className={styles.explain}>
