@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2022-12-02 10:14:02
+ * @LastEditTime: 2022-12-02 15:22:17
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -12,7 +12,7 @@ import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
 import styles from '../expenseStyle.less';
-import { history } from 'umi';
+import { history, useActivate } from 'umi';
 
 import styles1 from '@/pages/commonStyle.less';
 import moment from 'moment';
@@ -122,6 +122,10 @@ function PigTable(props: any, ref: any) {
   useImperativeHandle(ref, () => ({
     handleSapSave,
   }));
+  // 缓存组件激活时触发
+  useActivate(() => {
+    if (!sessionStorage.getItem('alive')) handleReset();
+  });
 
   const { currentUser } = props;
   const currentUserRole = currentUser.roles || [];
@@ -162,7 +166,7 @@ function PigTable(props: any, ref: any) {
   });
 
   // 查询列表
-  const queryCarrierPigList = (pageProps?: any) => {
+  const queryCustomerPigList = (pageProps?: any) => {
     setLoading(true);
     const queryParams = getQueryParams(pageProps);
 
@@ -265,11 +269,18 @@ function PigTable(props: any, ref: any) {
   // 刷新列表
   const refreshData = () => {
     // ref?.current?.reload(); // 刷新表格数据
-    queryCarrierPigList();
+    queryCustomerPigList();
   };
 
   const handleReset = () => {
     tableRef?.current?.reset();
+    handlePageParams({
+      pageNum: 1,
+      pageSize: 20,
+    });
+  };
+  // 查询
+  const handleSubmit = () => {
     handlePageParams({
       pageNum: 1,
       pageSize: 20,
@@ -295,7 +306,7 @@ function PigTable(props: any, ref: any) {
     setOrderTypeList(order_type);
   };
   useEffect(() => {
-    queryCarrierPigList();
+    queryCustomerPigList();
     getAllCarrier();
     queryCarrierList();
     queryCarCodeList();
@@ -305,7 +316,7 @@ function PigTable(props: any, ref: any) {
   // 分页查询
   const handlePageParams = (obj: any) => {
     setPageParams(obj, (data: any) => {
-      queryCarrierPigList(data);
+      queryCustomerPigList(data);
     });
   };
   // 确认导入文件
@@ -805,7 +816,7 @@ function PigTable(props: any, ref: any) {
               showSearch
               style={{ width: '100%' }}
               options={allCarrier}
-              value={text}
+              value={Number(record.freightAttributionId)}
               labelInValue={true}
               fieldNames={{ label: 'company', value: 'companyId' }}
               filterOption={(input, option) => {
@@ -1637,7 +1648,7 @@ function PigTable(props: any, ref: any) {
           labelWidth: 110,
         }}
         dataSource={tableData}
-        onSubmit={queryCarrierPigList}
+        onSubmit={handleSubmit}
         onReset={handleReset}
         onRow={(record) => {
           return {

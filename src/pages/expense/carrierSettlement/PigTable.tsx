@@ -3,11 +3,11 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-12-02 10:09:25
+ * @LastEditTime: 2022-12-02 15:18:36
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber } from 'antd';
-import { history } from 'umi';
+import { history, useActivate } from 'umi';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
@@ -120,6 +120,11 @@ function PigTable(props: any, ref: any) {
   useImperativeHandle(ref, () => ({
     handleSapSave,
   }));
+
+  // 缓存组件激活时触发
+  useActivate(() => {
+    if (!sessionStorage.getItem('alive')) handleReset();
+  });
 
   const { currentUser } = props;
   const currentUserRole = currentUser.roles || [];
@@ -266,6 +271,13 @@ function PigTable(props: any, ref: any) {
 
   const handleReset = () => {
     tableRef?.current?.reset();
+    handlePageParams({
+      pageNum: 1,
+      pageSize: 20,
+    });
+  };
+  // 查询
+  const handleSubmit = () => {
     handlePageParams({
       pageNum: 1,
       pageSize: 20,
@@ -770,7 +782,7 @@ function PigTable(props: any, ref: any) {
               showSearch
               style={{ width: '100%' }}
               options={allCarrier}
-              value={record.freightAttributionId}
+              value={Number(record.freightAttributionId)}
               labelInValue={true}
               fieldNames={{ label: 'company', value: 'companyId' }}
               filterOption={(input, option) => {
@@ -1459,7 +1471,7 @@ function PigTable(props: any, ref: any) {
           labelWidth: 110,
         }}
         dataSource={tableData}
-        onSubmit={queryCarrierPigList}
+        onSubmit={handleSubmit}
         onReset={handleReset}
         onRow={(record) => {
           return {
