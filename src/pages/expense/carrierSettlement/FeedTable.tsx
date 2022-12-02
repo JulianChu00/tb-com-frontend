@@ -3,14 +3,14 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-12-02 11:37:16
+ * @LastEditTime: 2022-12-02 15:19:29
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Input } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
-import { history } from 'umi';
+import { history, useActivate } from 'umi';
 import ProTable from '@ant-design/pro-table';
 import styles1 from '@/pages/commonStyle.less';
 import styles from '../expenseStyle.less';
@@ -125,6 +125,10 @@ function FeedTable(props: any, ref: any) {
     handleSapSave,
   }));
 
+  // 缓存组件激活时触发
+  useActivate(() => {
+    if (!sessionStorage.getItem('alive')) handleReset();
+  });
   const { currentUser } = props;
   const currentUserRole = currentUser.roles || [];
 
@@ -232,6 +236,13 @@ function FeedTable(props: any, ref: any) {
   // 重置列表
   const handleReset = () => {
     tableRef?.current?.reset();
+    handlePageParams({
+      pageNum: 1,
+      pageSize: 20,
+    });
+  };
+  // 查询
+  const handleSubmit = () => {
     handlePageParams({
       pageNum: 1,
       pageSize: 20,
@@ -799,7 +810,7 @@ function FeedTable(props: any, ref: any) {
               showSearch
               style={{ width: '100%' }}
               options={allCarrier}
-              value={record.freightAttributionId}
+              value={Number(record.freightAttributionId)}
               labelInValue={true}
               fieldNames={{ label: 'company', value: 'companyId' }}
               filterOption={(input, option) => {
@@ -1388,7 +1399,7 @@ function FeedTable(props: any, ref: any) {
           span: 6,
           labelWidth: 110,
         }}
-        onSubmit={queryCarrierFeedList}
+        onSubmit={handleSubmit}
         onReset={handleReset}
         onRow={(record) => {
           return {

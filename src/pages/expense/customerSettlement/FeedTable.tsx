@@ -3,7 +3,7 @@
  * @Description:客户结算单-饲料
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2022-12-02 13:23:26
+ * @LastEditTime: 2022-12-02 15:20:58
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -11,6 +11,8 @@ import { Popconfirm, Modal, Select, Tooltip, message, InputNumber } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
+import { history, useActivate } from 'umi';
+
 import styles from '../expenseStyle.less';
 
 import styles1 from '@/pages/commonStyle.less';
@@ -122,6 +124,10 @@ function FeedTable(props: any, ref: any) {
   useImperativeHandle(ref, () => ({
     handleSapSave,
   }));
+  // 缓存组件激活时触发
+  useActivate(() => {
+    if (!sessionStorage.getItem('alive')) handleReset();
+  });
 
   const { currentUser } = props;
   const currentUserRole = currentUser.roles || [];
@@ -270,6 +276,13 @@ function FeedTable(props: any, ref: any) {
 
   const handleReset = () => {
     tableRef?.current?.reset();
+    handlePageParams({
+      pageNum: 1,
+      pageSize: 20,
+    });
+  };
+  // 查询
+  const handleSubmit = () => {
     handlePageParams({
       pageNum: 1,
       pageSize: 20,
@@ -476,6 +489,10 @@ function FeedTable(props: any, ref: any) {
     return;
   };
 
+  // 点击运输单号 跳转运输单详情页
+  const goToTransportOrderDetail = (orderNo: string) => {
+    history.push(`/logistics/transportOrder/transportOrderDetail?transportOrderNo=${orderNo}`);
+  };
   // 人工计算
   const handlesetManualCalculation = (record: DataType) => {
     setSelectRowItem(record);
@@ -646,9 +663,8 @@ function FeedTable(props: any, ref: any) {
             }
           >
             <span
-              onMouseLeave={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
+              onClick={() => {
+                goToTransportOrderDetail(text);
               }}
             >
               {text}
@@ -750,7 +766,7 @@ function FeedTable(props: any, ref: any) {
               showSearch
               style={{ width: '100%' }}
               options={allCarrier}
-              value={text}
+              value={Number(record.freightAttributionId)}
               labelInValue={true}
               fieldNames={{ label: 'company', value: 'companyId' }}
               filterOption={(input, option) => {
@@ -1343,7 +1359,7 @@ function FeedTable(props: any, ref: any) {
           labelWidth: 110,
         }}
         dataSource={tableData}
-        onSubmit={queryCustomerFeedList}
+        onSubmit={handleSubmit}
         onReset={handleReset}
         onRow={(record) => {
           return {
