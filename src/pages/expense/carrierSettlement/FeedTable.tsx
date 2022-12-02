@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-12-02 10:20:47
+ * @LastEditTime: 2022-12-02 11:37:16
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 
@@ -239,7 +239,7 @@ function FeedTable(props: any, ref: any) {
   };
   // 刷新列表
   const refreshData = () => {
-    tableRef?.current?.reload(); // 刷新表格数据
+    queryCarrierFeedList();
   };
   // 获取运费所属公司
   const getAllCarrier = () => {
