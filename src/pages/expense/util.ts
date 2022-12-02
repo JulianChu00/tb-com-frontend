@@ -1,10 +1,25 @@
 /*
- * @fileTile:
+ * @fileTile:结算单相关工具
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-29 15:36:07
- * @LastEditTime: 2022-12-01 16:41:49
+ * @LastEditTime: 2022-12-02 09:48:12
  */
+import moment from 'moment';
+// 日期格式
+export const DEFAULT_FORMAT = 'YYYY-MM-DD HH:mm:ss';
+// 需要重新组织的查询参数
+export const combinationParams = {
+  carrierIdList: 'carrierName',
+  stateCodeList: 'stateDesc',
+  plateNumberList: 'plateNumber',
+  bizTypeCodeList: 'bizTypeCodeList',
+  freightAttributionId: 'freightAttributionId',
+  carTypeCodeList: 'carTypeCodeList',
+  manageCompanyCodeList: 'manageCompanyCodeList',
+  carChildPropertyCodeList: 'carChildPropertyCodeList',
+  carParentPropertyCodeList: 'carParentPropertyCodeList',
+};
 
 // 结算单状态：stateCode & stateDesc
 // >>> 调度已提交：1、2		--- [操作：综合部核对]  --- 综合部物流专员、运输业务部调度专员(生猪&饲料)
@@ -49,4 +64,12 @@ export const getCWBCheck = (currentUserRole: any) => {
       return role.includes(i);
     }) || [];
   return result.length;
+};
+/**
+ * @description: 组织日期参数
+ * @return {*}
+ * @author: zsf
+ */
+export const getTime = (time: string) => {
+  return time ? moment(time).format(DEFAULT_FORMAT) : '';
 };

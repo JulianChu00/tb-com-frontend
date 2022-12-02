@@ -3,7 +3,7 @@
  * @Description:客户结算单-饲料
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2022-12-01 15:25:51
+ * @LastEditTime: 2022-12-02 10:14:40
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -27,7 +27,7 @@ import {
   customerFeedManuallyModify,
 } from '@/services/Expense';
 import { getCarList, getCompany } from '@/services/Basic';
-import { getZHBCheck, getCWBCheck } from '../util';
+import { getSZCheck, getCWBCheck, DEFAULT_FORMAT, getTime, combinationParams } from '../util';
 
 import UploadFile from '../../basicManage/driverManage/UploadFile';
 import NodeMsgModal from '../components/NodeMsgModal';
@@ -127,7 +127,7 @@ function FeedTable(props: any, ref: any) {
   const currentUserRole = currentUser.roles || [];
 
   const isCWBCheck = getCWBCheck(currentUserRole); //是否财务部+管理角色
-  const isZHBCheck = getZHBCheck(currentUserRole); //是否综合部+管理角色
+  const isZHBCheck = getSZCheck(currentUserRole); //是否综合部+管理角色
 
   const [carrierList, setCarrierList] = useState({}); //承运商下拉
   const [stateDescList, setStateDescList] = useState([]); //节点下拉
@@ -213,19 +213,9 @@ function FeedTable(props: any, ref: any) {
 
   // 组织查询、导出参数
   const getQueryParams = (pageProps?: any) => {
-    const {
-      carrierName,
-      settleTime,
-      stateOperateTime,
-      bizTypeCodeList,
-      carChildPropertyCodeList,
-      carParentPropertyCodeList,
-      carTypeCodeList,
-      manageCompanyCodeList,
-      stateDesc,
-      plateNumber,
-      ...restParams
-    } = formRef?.current?.getFieldsValue();
+    const formParams = formRef?.current?.getFieldsValue();
+    const { settleTime, stateOperateTime, carrierName, stateDesc, plateNumber, ...restParams } =
+      formParams;
     const { pageNum, pageSize } = pageParams;
     const newPageNum = pageProps?.pageNum;
     const newPageSize = pageProps?.pageSize;
@@ -234,75 +224,38 @@ function FeedTable(props: any, ref: any) {
       ...restParams,
       pageNum: newPageNum || pageNum,
       pageSize: newPageSize || pageSize,
-      carrierIdList: (carrierName && carrierName.length && carrierName.toString()) || [], //承运商
-      stateCodeList: (stateDesc && stateDesc.length && stateDesc.toString()) || [], //当前节点
-      plateNumberList: (plateNumber && plateNumber.length && plateNumber.toString()) || [], //当前节点
-      bizTypeCodeList:
-        (bizTypeCodeList && bizTypeCodeList.length && bizTypeCodeList.toString()) || [],
-      carChildPropertyCodeList:
-        (carChildPropertyCodeList &&
-          carChildPropertyCodeList.length &&
-          carChildPropertyCodeList.toString()) ||
-        [],
-      carParentPropertyCodeList:
-        (carParentPropertyCodeList &&
-          carParentPropertyCodeList.length &&
-          carParentPropertyCodeList.toString()) ||
-        [],
-      carTypeCodeList:
-        (carTypeCodeList && carTypeCodeList.length && carTypeCodeList.toString()) || [],
-      manageCompanyCodeList:
-        (manageCompanyCodeList &&
-          manageCompanyCodeList.length &&
-          manageCompanyCodeList.toString()) ||
-        [],
-      settleTimeStart: settleTime && moment(settleTime[0]).format('YYYY-MM-DD HH:mm:ss'),
-      settleTimeEnd: settleTime && moment(settleTime[1]).format('YYYY-MM-DD HH:mm:ss'),
-      stateOperateTimeStart:
-        stateOperateTime && moment(stateOperateTime[0]).format('YYYY-MM-DD HH:mm:ss'),
-      stateOperateTimeEnd:
-        stateOperateTime && moment(stateOperateTime[1]).format('YYYY-MM-DD HH:mm:ss'),
+      settleTimeStart: settleTime && getTime(settleTime[0]),
+      settleTimeEnd: settleTime && getTime(settleTime[1]),
+      stateOperateTimeStart: stateOperateTime && getTime(stateOperateTime[0]),
+      stateOperateTimeEnd: stateOperateTime && getTime(stateOperateTime[1]),
     };
+    for (let key in combinationParams) {
+      const paramsItem = formParams[combinationParams[key]];
+      queryParams[key] = paramsItem && Array.isArray(paramsItem) ? paramsItem.toString() : [];
+    }
     return queryParams;
   };
 
   // 综合部、财务部、上传sap参数组织
   const getSubmitParams = (record?: DataType) => {
-    const {
-      carrierName,
-      settleTime,
-      stateOperateTime,
-      bizTypeCodeList,
-      carChildPropertyCodeList,
-      carParentPropertyCodeList,
-      carTypeCodeList,
-      manageCompanyCodeList,
-      stateDesc,
-      debitCreditInvoiceCode,
-      orderNo,
-      settleNo,
-      plateNumber,
-    } = formRef.current?.getFieldsValue();
+    const formParams = formRef?.current?.getFieldsValue();
+
+    const { settleTime, stateOperateTime, carrierName, stateDesc, plateNumber, ...restParams } =
+      formParams;
 
     const queryParams = {
-      debitCreditInvoiceCode: debitCreditInvoiceCode || '', //借贷项发票编码
-      orderNo: orderNo || '', //	订单编号
-      settleNo: settleNo || '', //	结算单号
-      bizTypeCodeList: bizTypeCodeList || [], //业务类型编码
-      plateNumberList: plateNumber || [], //当前节点
-      carChildPropertyCodeList: carChildPropertyCodeList || [], //车辆子属性编码
-      carParentPropertyCodeList: carParentPropertyCodeList || [], //车辆父属性编码
-      carTypeCodeList: carTypeCodeList || [], //	车辆类型编码
-      carrierIdList: carrierName || [], //承运商
-      stateCodeList: stateDesc || [], //当前节点
-      manageCompanyCodeList: manageCompanyCodeList || [], //管理公司Id列表
-      settleTimeEnd: (settleTime && moment(settleTime[1]).format('YYYY-MM-DD HH:mm:ss')) || '',
-      settleTimeStart: (settleTime && moment(settleTime[0]).format('YYYY-MM-DD HH:mm:ss')) || '',
-      stateOperateTimeEnd:
-        (stateOperateTime && moment(stateOperateTime[1]).format('YYYY-MM-DD HH:mm:ss')) || '',
-      stateOperateTimeStart:
-        (stateOperateTime && moment(stateOperateTime[0]).format('YYYY-MM-DD HH:mm:ss')) || '',
+      ...restParams,
+
+      settleTimeStart: settleTime ? getTime(settleTime[0]) : '',
+      settleTimeEnd: settleTime ? getTime(settleTime[1]) : '',
+      stateOperateTimeStart: stateOperateTime ? getTime(stateOperateTime[0]) : '',
+      stateOperateTimeEnd: stateOperateTime ? getTime(stateOperateTime[1]) : '',
     };
+
+    for (let key in combinationParams) {
+      const paramsItem = formParams[combinationParams[key]];
+      queryParams[key] = paramsItem || [];
+    }
     // 如果是点击当前行操作
     let params = record?.id ? { settleIdList: [record.id] } : queryParams;
 
@@ -1039,13 +992,11 @@ function FeedTable(props: any, ref: any) {
       // 默认当月1号到今天
       initialValue: [
         moment().startOf('month').format('YYYY-MM-DD 00:00:00'),
-        moment().format('YYYY-MM-DD HH:mm:ss'),
+        moment().format(DEFAULT_FORMAT),
       ],
       render: (text: string, record: any) => {
         return (
-          <span>
-            {record.settleTime ? moment(record.settleTime).format('YYYY-MM-DD HH:mm:ss') : ''}
-          </span>
+          <span>{record.settleTime ? moment(record.settleTime).format(DEFAULT_FORMAT) : ''}</span>
         );
       },
     },
