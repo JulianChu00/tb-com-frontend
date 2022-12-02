@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 08:10:14
- * @LastEditTime: 2022-11-30 10:53:01
+ * @LastEditTime: 2022-12-02 11:15:17
  */
 
 import React, { useState, useEffect, useRef } from 'react';
@@ -101,7 +101,7 @@ export default function Index() {
           }
           key="2"
         >
-          <FeedTable currentUser={currentUser} />
+          <FeedTable currentUser={currentUser} ref={feedRef} />
         </Tabs.TabPane>
       </Tabs>
     </>
