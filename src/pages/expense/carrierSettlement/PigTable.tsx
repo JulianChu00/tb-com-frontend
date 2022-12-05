@@ -189,7 +189,7 @@ function PigTable(props: any, ref: any) {
     getCarrierList({ pageNum: 1, pageSize: 999999, contractStatus: 0 }).then((res: any) => {
       if (res.success) {
         let newObj = {};
-        res.data.map((item: any) => {
+        res.data?.map((item: any) => {
           newObj[item.id] = {
             text: `${item.carrierName}`,
           };

@@ -14,6 +14,8 @@ import {
 import styles from './ruleStyle.less';
 import { getAllSettleRule } from '@/services/Rules';
 import KMSubsidyRulesModal from './components/KMSubsidyRulesModal';
+import FixedFeeModal from './components/FixedFeeModal'
+import FeeDescriptionModal from './components/FeeDescriptionModal'
 
 export default function CarrierTab() {
   const tableRef = useRef<ActionType>();
@@ -25,8 +27,10 @@ export default function CarrierTab() {
   const [carTypeList, setCarTypeList] = useState([]); // 车辆类型下拉
   const [chargingList, setChargingList] = useState([]); // 计费项下拉
   const [carSubAttributeList, setCarSubAttributeList] = useState([]); // 车辆性质下拉（子属性）
-  const [KMSubsidyRulesModalVisible, setKMSubsidyRulesModalVisible] = useState(false)
-  const [currentRowId, setCurrentRowId] = useState('')
+  const [KMSubsidyRulesModalVisible, setKMSubsidyRulesModalVisible] = useState(false) // 公里补贴结算规则详情弹窗
+  const [fixedFeeModalVisible, setFixedFeeModalVisible] = useState(false) // 固定费用计费项弹窗
+  const [feeDescriptionModalVisible, setFeeDescriptionModalVisible] = useState(false) // 固定费用计费项弹窗
+  const [currentRow, setCurrentRow] = useState({})
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
     pageNum: 1,
@@ -43,10 +47,28 @@ export default function CarrierTab() {
     console.log('args:', args);
   };
   // 查看公里补贴费详细规则
-  const viewRules = (id: string) => {
-    setCurrentRowId(id)
+  const viewRules = (row: string) => {
+    setCurrentRow(row)
     setKMSubsidyRulesModalVisible(true)
   };
+  // 查看单个固定费用
+  const viewDetail = (row:any)=>{
+    setCurrentRow(row)
+    setFixedFeeModalVisible(true)
+  }
+  // 编辑行
+  const editRecord = (row:any)=>{
+
+  }
+  // 查看说明
+  const explainRecord = (row:any)=>{
+    setCurrentRow(row)
+    setFeeDescriptionModalVisible(true)
+  }
+  // 查看备注
+  const remarkRecord = (row:any)=>{
+
+  }
 
   const columns = [
     {
@@ -132,7 +154,7 @@ export default function CarrierTab() {
             return record.subsidyFeeEnableFlag == 1 ? (
               <span
                 onClick={() => {
-                  viewRules(record.subsidyFeeRuleId);
+                  viewRules(record);
                 }}
                 className={styles.underline}
               >
@@ -235,10 +257,10 @@ export default function CarrierTab() {
       render: (text: string, record: any) => {
         return (
           <Space size="middle" className={styles.action}>
-            <SearchOutlined />
-            <EditOutlined />
-            <MessageOutlined />
-            <InfoCircleOutlined />
+            <SearchOutlined onClick={()=>viewDetail(record)} />
+            <EditOutlined onClick={()=>editRecord(record)} />
+            <MessageOutlined onClick={()=>explainRecord(record)} />
+            <InfoCircleOutlined onClick={()=>remarkRecord(record)} />
           </Space>
         );
       },
@@ -303,14 +325,26 @@ export default function CarrierTab() {
     return queryParams;
   };
   const KMSubsidyRulesModalProps = {
-    currentRowId,
+    currentRow,
     KMSubsidyRulesModalVisible,
     setKMSubsidyRulesModalVisible,
   };
-
+  const FixedFeeModalProps = {
+    currentRow,
+    fixedFeeModalVisible,
+    setFixedFeeModalVisible,
+  };
+  const FeeDescriptionModalProps = {
+    currentRow,
+    feeDescriptionModalVisible,
+    setFeeDescriptionModalVisible,
+  };
+  
   return (
     <GridContent>
       {KMSubsidyRulesModalVisible ? <KMSubsidyRulesModal {...KMSubsidyRulesModalProps} /> : ''}
+      {fixedFeeModalVisible ? <FixedFeeModal {...FixedFeeModalProps} /> : ''}
+      {feeDescriptionModalVisible ? <FeeDescriptionModal {...FeeDescriptionModalProps} /> : ''}
       <ProTable
         // className={styles.proTable}
         columns={columns}

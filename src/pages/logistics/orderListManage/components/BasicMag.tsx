@@ -486,7 +486,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
               onChange={(e) => {
                 changeCompany(e);
               }}
-              className={`${styles.inputItem}`}
+              className={styles.inputItem}
             />
             {/* <Input
               disabled={!editable}
