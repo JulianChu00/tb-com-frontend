@@ -1,10 +1,22 @@
 /**
  * 计费规则
  */
- import { apiPost, apiGet } from '@/utils/axiosFn';
+import { apiPost, apiGet } from '@/utils/axiosFn';
 
- // ------------------计费规则管理------------------
- // 主规则条件查询
- export const getAllSettleRule = async (data: any) => {
-   return await apiGet(`/logistics/settleRule/getAllSettleRule`, data);
- };
+// ------------------计费规则管理------------------
+// 主规则条件查询
+export const getAllSettleRule = async (data: any) => {
+  return await apiGet(`/logistics/settleRule/getAllSettleRule`, data);
+};
+// 通过主规则和费用code查询计费规则明细
+export const queryItemListByFeeCode = async (data: any) => {
+  return await apiGet(`/logistics/settleRuleItem/queryItemListByFeeCode`, data);
+};
+// 通过主规则编号查询计算类计费项配置
+export const queryCalcListByRuleCode = async (data: any) => {
+  return await apiGet(`/logistics/settleRuleFixedFee/queryCalcListByRuleCode`, data);
+};
+// 通过主规则编号查询固定费用计费项配置
+export const queryListByRuleCode = async (data: any) => {
+  return await apiGet(`/logistics/settleRuleFixedFee/queryListByRuleCode`, data);
+};
