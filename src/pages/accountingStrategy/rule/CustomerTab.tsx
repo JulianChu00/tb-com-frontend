@@ -17,11 +17,20 @@ import {
   MessageOutlined,
   InfoCircleOutlined,
 } from '@ant-design/icons';
-import { Tooltip, Space } from 'antd';
+import { Tooltip, Space, Switch, message } from 'antd';
 import { useCallbackState, formatDictData } from '@/utils/utils';
 import styles from './ruleStyle.less';
 
 import PaginationIndex from '@/pages/expense/components/PaginationIndex';
+import { getAllSettleRule } from '@/services/Rules';
+import { getAllL3DeptList } from '@/services/System';
+import FixedFeeModal from './components/FixedFeeModal';
+import FeeDescriptionModal from './components/FeeDescriptionModal';
+import PigTransferRulesModal from './components/PigTransferRulesModal';
+import FeedTransModalRulesModal from './components/FeedTransModal';
+import SecondPigSlaughterRulesTransModal from './components/SecondPigSlaughterTransModal';
+import PigSlaughterTransModalRulesModal from './components/PigSlaughterTransModal';
+
 export default function CustomerTab() {
   const tableRef = useRef<ActionType>();
 
@@ -29,9 +38,16 @@ export default function CustomerTab() {
   const [totalData, setTotalData] = useState(0); //表格总数
 
   const [loading, setLoading] = useState(false);
+  const [deptList, setDeptList] = useState([]); //大区列表
   const [carSubAttributeList, setCarSubAttributeList] = useState([]); // 车辆性质下拉（子属性）
   const [carTypeList, setCarTypeList] = useState([]); // 车辆类型下拉
-  const [orderTypeList, setOrderTypeList] = useState([]); // 业务类型下拉
+  const [currentRow, setCurrentRow] = useState({});
+  const [fixedFeeModalVisible, setFixedFeeModalVisible] = useState(false); // 固定费用计费项弹窗
+  const [feeDescriptionModalVisible, setFeeDescriptionModalVisible] = useState(false); // 费用说明弹窗
+  const [pigTransferModal, setPigTransferTransModal] = useState(false); // 生猪运输规则详情弹窗
+  const [feedTransModal, setFeedTransModal] = useState(false); // 饲料运输规则详情弹窗
+  const [pigSlaughterTransModal, setPigSlaughterTransModal] = useState(false); // 肥猪送宰规则详情弹窗
+  const [secondPigSlaughterTransModal, setSecondPigSlaughterTransModal] = useState(false); // 肥猪送宰（二次育肥）规则详情弹窗
 
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
@@ -44,13 +60,47 @@ export default function CustomerTab() {
     const { car_sub_attribute = [], car_type = [], order_type = [] } = allDicts;
     setCarSubAttributeList(car_sub_attribute);
     setCarTypeList(car_type);
-    setOrderTypeList(order_type);
+  };
+  const formatData = (data) => {
+    let obj = {};
+    for (let i = 0; i < data.length; i++) {
+      obj[data[i].deptId] = data[i].deptName;
+    }
+    return obj;
+  };
+  const queryAllL3DeptList = () => {
+    getAllL3DeptList().then((res: any) => {
+      if (res.code === 200) {
+        const filterArr = res.data?.filter((val: any) => val.email == '3');
+        setDeptList(filterArr);
+      } else {
+        setDeptList([]);
+      }
+    });
   };
   //   初始化列表
-  const queryDataList = (params?: any) => {};
+  const queryDataList = (params?: any = { pageNum: 1, pageSize: 20 }) => {
+    Object.assign(params, { category: 1 });
+    setLoading(true);
+    getAllSettleRule(params)
+      .then((res) => {
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        setLoading(false);
+        setTableData(res.rows);
+        setTotalData(res.total);
+      })
+      .catch((err) => {
+        setLoading(false);
+        message.error(err);
+      });
+  };
   useEffect(() => {
     queryDataList();
     getListByDict();
+    queryAllL3DeptList();
   }, []);
   //   重置
   const handleReset = () => {
@@ -66,14 +116,59 @@ export default function CustomerTab() {
       queryDataList(data);
     });
   };
+  // 查看单个固定费用
+  const viewDetail = (row: any) => {
+    setCurrentRow(row);
+    setFixedFeeModalVisible(true);
+  };
+  // 编辑行
+  const editRecord = (row: any) => {};
+  // 查看说明
+  const explainRecord = (row: any) => {
+    setCurrentRow(row);
+    setFeeDescriptionModalVisible(true);
+  };
+  // 查看备注
+  const remarkRecord = (row: any) => {};
+
+  // 查看单个规则详情
+  const viewRulesDetail = (row: any) => {
+    setCurrentRow(row);
+    switch (row.orderType) {
+      case 1:
+        setFeedTransModal(true);
+        break;
+      case 2:
+        setPigTransferTransModal(true);
+        break;
+      case 3:
+        setPigSlaughterTransModal(true);
+        break;
+      case 5:
+        setSecondPigSlaughterTransModal(true);
+        break;
+      default:
+        break;
+    }
+  };
   const columns = [
     {
       title: '大区',
-      dataIndex: 'orderTypeDesc',
-      key: 'orderTypeDesc',
+      dataIndex: 'deptName',
+      key: 'deptIdList',
       width: 100,
       align: 'center',
       hideInTable: true,
+      valueType: 'select',
+      valueEnum: formatData(deptList),
+      fieldProps: {
+        showSearch: true,
+        dropdownMatchSelectWidth: false,
+        autoClearSearchValue: true,
+        allowClear: false,
+        mode: 'multiple',
+        maxTagCount: 1,
+      },
     },
     {
       title: '业务类型',
@@ -81,31 +176,42 @@ export default function CustomerTab() {
       key: 'orderTypeDesc',
       width: 100,
       align: 'center',
-      valueType: 'select',
-      valueEnum: formatDictData(orderTypeList),
       hideInTable: true,
     },
     {
       title: '车辆属性',
-      dataIndex: 'orderTypeDesc',
-      key: 'orderTypeDesc',
+      dataIndex: 'carSubAttributeDesc',
+      key: 'carSubAttributeCodeList',
       width: 100,
       align: 'center',
       valueType: 'select',
       valueEnum: formatDictData(carSubAttributeList),
       hideInTable: true,
+      fieldProps: {
+        mode: 'multiple',
+        maxTagCount: 1,
+      },
     },
     {
       title: '车辆类型',
-      dataIndex: 'orderTypeDesc',
-      key: 'orderTypeDesc',
+      dataIndex: 'carTypeDesc',
+      key: 'carTypeCodeList',
       width: 100,
       align: 'center',
       valueType: 'select',
       fieldProps: {
         mode: 'multiple',
+        maxTagCount: 1,
       },
       valueEnum: formatDictData(carTypeList),
+      hideInTable: true,
+    },
+    {
+      title: '养殖单元',
+      dataIndex: 'breedingUnit',
+      key: 'breedingUnit',
+      width: 100,
+      align: 'center',
       hideInTable: true,
     },
     {
@@ -117,8 +223,8 @@ export default function CustomerTab() {
       children: [
         {
           title: '大区',
-          dataIndex: 'orderTypeDesc',
-          key: 'orderTypeDesc',
+          dataIndex: 'deptName',
+          key: 'deptName',
           width: 100,
           align: 'center',
         },
@@ -131,15 +237,15 @@ export default function CustomerTab() {
         },
         {
           title: '车辆属性',
-          dataIndex: 'orderTypeDesc',
-          key: 'orderTypeDesc',
+          dataIndex: 'carSubAttributeDesc',
+          key: 'carSubAttributeDesc',
           width: 100,
           align: 'center',
         },
         {
           title: '车辆类型',
-          dataIndex: 'orderTypeDesc',
-          key: 'orderTypeDesc',
+          dataIndex: 'carTypeDesc',
+          key: 'carTypeDesc',
           width: 100,
           align: 'center',
         },
@@ -163,10 +269,19 @@ export default function CustomerTab() {
               </>
             );
           },
-          dataIndex: 'orderTypeDesc',
-          key: 'orderTypeDesc',
+          dataIndex: 'shuntingFeeValue',
+          key: 'shuntingFeeValue',
           width: 100,
           align: 'center',
+          render: (text, record) => {
+            return record.shuntingFeeValue ? (
+              <Tooltip title={`${text}元/KM ${record.shuntingFeeDesc}`}>
+                <span>{text}</span>
+              </Tooltip>
+            ) : (
+              <span>{text}</span>
+            );
+          },
         },
         {
           title: () => {
@@ -178,10 +293,19 @@ export default function CustomerTab() {
               </>
             );
           },
-          dataIndex: 'orderTypeDesc',
-          key: 'orderTypeDesc',
+          dataIndex: 'ventingFeeValue',
+          key: 'ventingFeeValue',
           width: 100,
           align: 'center',
+          render: (text, record) => {
+            return record.ventingFeeValue ? (
+              <Tooltip title={`${text}元/KM ${record.ventingFeeDesc}`}>
+                <span>{text}</span>
+              </Tooltip>
+            ) : (
+              <span>{text}</span>
+            );
+          },
         },
         {
           title: () => {
@@ -193,10 +317,19 @@ export default function CustomerTab() {
               </>
             );
           },
-          dataIndex: 'orderTypeDesc',
-          key: 'orderTypeDesc',
+          dataIndex: 'emptyFeeValue',
+          key: 'emptyFeeValue',
           width: 100,
           align: 'center',
+          render: (text, record) => {
+            return record.emptyFeeValue ? (
+              <Tooltip title={`${text}元/KM ${record.emptyFeeDesc}`}>
+                <span>{text}</span>
+              </Tooltip>
+            ) : (
+              <span>{text}</span>
+            );
+          },
         },
         {
           title: () => {
@@ -208,24 +341,43 @@ export default function CustomerTab() {
               </>
             );
           },
-          dataIndex: 'orderTypeDesc',
-          key: 'orderTypeDesc',
+          dataIndex: 'ureaFeeValue',
+          key: 'ureaFeeValue',
           width: 100,
           align: 'center',
+          render: (text, record) => {
+            return record.ureaFeeValue ? (
+              <Tooltip title={`${text}元/KM ${record.ureaFeeDesc}`}>
+                <span>{text}</span>
+              </Tooltip>
+            ) : (
+              <span>{text}</span>
+            );
+          },
         },
         {
-          title: '里程运费',
-          dataIndex: 'orderTypeDesc',
-          key: 'orderTypeDesc',
+          title: '里程/吨位运费',
+          dataIndex: 'mileageFeeDesc',
+          key: 'mileageFeeDesc',
           width: 100,
           align: 'center',
+          render: (text, record) => {
+            return record.carSubAttributeCode == 2 && record.mileageFeeRuleId ? (
+              <span>{text}</span>
+            ) : (
+              <a onClick={() => viewRulesDetail(record)}>查看规则</a>
+            );
+          },
         },
         {
           title: '固定费用计费项',
-          dataIndex: 'orderTypeDesc',
-          key: 'orderTypeDesc',
+          dataIndex: 'fixedChargeFlag',
+          key: 'fixedChargeFlag',
           width: 100,
           align: 'center',
+          render: (text, record) => {
+            return <span>{text == '1' ? '√' : '-'}</span>;
+          },
         },
         {
           title: () => {
@@ -237,71 +389,130 @@ export default function CustomerTab() {
               </>
             );
           },
-          dataIndex: 'orderTypeDesc',
-          key: 'orderTypeDesc',
+          dataIndex: 'rentalFeeValue',
+          key: 'rentalFeeValue',
           width: 100,
           align: 'center',
+          render: (text, record) => {
+            return record.rentalFeeValue ? (
+              <Tooltip title={record.rentalFeeDesc}>
+                <span>{text}</span>
+              </Tooltip>
+            ) : (
+              <span>{text}</span>
+            );
+          },
         },
       ],
     },
     {
       title: '费率',
-      dataIndex: 'orderTypeDesc',
-      key: 'orderTypeDesc',
+      // dataIndex: 'rate',
+      // key: 'rate',
       width: 100,
       align: 'center',
       search: false,
       children: [
         {
           title: '里程单价',
-          dataIndex: 'orderTypeDesc',
-          key: 'orderTypeDesc',
+          dataIndex: 'mileageFeeValue',
+          key: 'mileageFeeValue',
           width: 100,
           align: 'center',
         },
-        {
-          title: '吨位单价',
-          dataIndex: 'orderTypeDesc',
-          key: 'orderTypeDesc',
-          width: 100,
-          align: 'center',
-        },
+        // {
+        //   title: '吨位单价',
+        //   dataIndex: 'orderTypeDesc',
+        //   key: 'orderTypeDesc',
+        //   width: 100,
+        //   align: 'center',
+        // },
       ],
     },
     {
       title: '计费开关',
-      dataIndex: 'orderTypeDesc',
-      key: 'orderTypeDesc',
+      dataIndex: 'billingSwitch',
+      key: 'billingSwitch',
       width: 100,
       align: 'center',
       search: false,
-      onCell: () => {
-        return { rowSpan: 2 };
+      // onCell: () => {
+      //   return { rowSpan: 2 };
+      // },
+      render: (text, record) => {
+        return (
+          <Switch
+            checkedChildren="开启"
+            unCheckedChildren="关闭"
+            defaultChecked={record.billingSwitch == 1}
+          />
+        );
       },
     },
     {
       title: '操作',
-      dataIndex: 'orderTypeDesc',
-      key: 'orderTypeDesc',
       width: 100,
       align: 'center',
       search: false,
 
-      render: () => {
+      render: (text, record) => {
         return (
           <Space size="middle" className={styles.action}>
-            <SearchOutlined />
-            <EditOutlined />
-            <MessageOutlined />
-            <InfoCircleOutlined />
+            <SearchOutlined onClick={() => viewDetail(record)} />
+            <EditOutlined onClick={() => editRecord(record)} />
+            <MessageOutlined onClick={() => explainRecord(record)} />
+            <InfoCircleOutlined onClick={() => remarkRecord(record)} />
           </Space>
         );
       },
     },
   ];
-
+  const FixedFeeModalProps = {
+    currentRow,
+    fixedFeeModalVisible,
+    setFixedFeeModalVisible,
+  };
+  const FeeDescriptionModalProps = {
+    currentRow,
+    feeDescriptionModalVisible,
+    setFeeDescriptionModalVisible,
+  };
+  const PigTransferRulesModalProps = {
+    currentRow,
+    pigTransferModal,
+    setPigTransferTransModal,
+  };
+  const feedTransModalRulesModalProps = {
+    currentRow,
+    feedTransModal,
+    setFeedTransModal,
+  };
+  const secondPigSlaughterModalRulesModalProps = {
+    currentRow,
+    secondPigSlaughterTransModal,
+    setSecondPigSlaughterTransModal,
+  };
+  const PigSlaughterTransModalRulesModalProps = {
+    currentRow,
+    pigSlaughterTransModal,
+    setPigSlaughterTransModal,
+  };
   return (
     <GridContent>
+      {fixedFeeModalVisible ? <FixedFeeModal {...FixedFeeModalProps} /> : ''}
+      {feeDescriptionModalVisible ? <FeeDescriptionModal {...FeeDescriptionModalProps} /> : ''}
+      {pigTransferModal ? <PigTransferRulesModal {...PigTransferRulesModalProps} /> : ''}
+      {feedTransModal ? <FeedTransModalRulesModal {...feedTransModalRulesModalProps} /> : ''}
+      {secondPigSlaughterTransModal ? (
+        <SecondPigSlaughterRulesTransModal {...secondPigSlaughterModalRulesModalProps} />
+      ) : (
+        ''
+      )}
+      {pigSlaughterTransModal ? (
+        <PigSlaughterTransModalRulesModal {...PigSlaughterTransModalRulesModalProps} />
+      ) : (
+        ''
+      )}
       <ProTable
         columns={columns}
         loading={loading}
