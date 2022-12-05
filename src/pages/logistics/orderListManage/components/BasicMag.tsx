@@ -204,7 +204,6 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
               showSearch
               disabled={!editable}
               value={orderInfo.loadingFarmId}
-              style={{ width: 180 }}
               allowClear
               options={allLoadingFarm}
               fieldNames={{ label: 'departmentName', value: 'departmentCode' }}
@@ -234,7 +233,6 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
               showSearch
               disabled={!editable}
               value={orderInfo.unloadingFarmId}
-              style={{ width: 180 }}
               allowClear
               options={allLoadingFarm}
               onChange={(e) => changeUnLoadingFarm(e, 'unloadingFarmInfo')}
@@ -479,8 +477,8 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
               showSearch
               disabled={!editable}
               value={orderInfo.freightAttributionId}
-              style={{ width: 180 }}
               options={allCompany}
+              allowClear
               fieldNames={{ label: 'depName', value: 'depId' }}
               filterOption={(input, option) => {
                 return option?.['depName'].toLowerCase().includes(input.toLowerCase());
@@ -488,6 +486,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
               onChange={(e) => {
                 changeCompany(e);
               }}
+              className={`${styles.inputItem}`}
             />
             {/* <Input
               disabled={!editable}
