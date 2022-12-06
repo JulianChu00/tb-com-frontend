@@ -28,3 +28,11 @@ export const updateFeeSwitch = async (data: any) => {
 export const updateMainRules = async (data: any) => {
   return await apiPost(`/logistics/settleRule/updateSettleRule`, data);
 };
+// 修改主规则每行固定规则计费项开关
+export const updateMainRowSwitchRules = async (data: any) => {
+  return await apiPost(`/logistics/settleRuleFixedFee/enableOperate`, data);
+};
+// 修改主规则每行费用说明
+export const updateMainRowDescRules = async (data: any) => {
+  return await apiPost(`/logistics/settleRuleFixedFee/updateFixedFee`, data);
+};

@@ -156,8 +156,7 @@ export default function CustomerTab() {
     }
   };
   // 计费开关操作
-  const switchChange = (row: any) => {
-    console.log(row);
+  const switchChange = () => {
     updateFeeSwitch(feeSwitchparams)
       .then((res: any) => {
         if (res.code !== 200) {
@@ -180,7 +179,9 @@ export default function CustomerTab() {
           message.error(res.msg);
           return;
         }
-        queryDataList(pageParams);
+        const newTableData = cloneDeep(tableData);
+        newTableData.splice(rowData.index, 1, rowData);
+        setTableData(newTableData);
       })
       .catch((err: any) => {
         message.error(err);
@@ -436,7 +437,6 @@ export default function CustomerTab() {
           key: 'mileageFeeDesc',
           width: 100,
           align: 'center',
-          readonly: '里程/吨位运费',
           renderFormItem: (_, { record }) => {
             return record.carSubAttributeCode == 2 && record.mileageFeeRuleId ? (
               <span>{record.mileageFeeDesc}</span>
@@ -458,7 +458,6 @@ export default function CustomerTab() {
           key: 'fixedChargeFlag',
           width: 100,
           align: 'center',
-          readonly: '固定费用计费项',
           renderFormItem: (text, { record }) => {
             return <span>{record.fixedChargeFlag == '1' ? '√' : '-'}</span>;
           },
@@ -535,13 +534,13 @@ export default function CustomerTab() {
       width: 100,
       align: 'center',
       search: false,
-      readonly: '计费开关',
-      renderFormItem: (text, record) => {
+      renderFormItem: (text, { record }) => {
         return (
           <Switch
             checkedChildren="开启"
             unCheckedChildren="关闭"
-            defaultChecked={record.billingSwitch == 1}
+            disabled
+            checked={record.billingSwitch == 1}
           />
         );
       },
