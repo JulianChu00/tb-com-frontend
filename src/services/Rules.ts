@@ -20,3 +20,11 @@ export const queryCalcListByRuleCode = async (data: any) => {
 export const queryListByRuleCode = async (data: any) => {
   return await apiGet(`/logistics/settleRuleFixedFee/queryListByRuleCode`, data);
 };
+// 修改主规则计费开关
+export const updateFeeSwitch = async (data: any) => {
+  return await apiPost(`/logistics/settleRule/billingSwitchOperate`, data);
+};
+// 修改结算主规则
+export const updateMainRules = async (data: any) => {
+  return await apiPost(`/logistics/settleRule/updateSettleRule`, data);
+};
