@@ -108,7 +108,7 @@ export default function TransportOrderDetail(props: object) {
       message.error(err.msg);
     }
   };
-  const validateData = () => {
+  const validateData = (isEmptyFn:boolean=false) => {
     return new Promise<void>((resolve, reject) => {
       const nodeRequiredList = orderDetail.nodeRequiredList;
       const mileageAndFeeInfo = orderDetail.mileageAndFeeInfo;
@@ -132,7 +132,7 @@ export default function TransportOrderDetail(props: object) {
           (ele.orderGoodsRequired == 1 && !ele.orderGoodsValue) ||
           (ele.attachmentRequired == 1 && !ele.attachmentValue)
         ) {
-          reject([false, '请通知司机完善节点信息后再操作']);
+          !isEmptyFn && reject([false, '请通知司机完善节点信息后再操作']);
         }
       });
       for (const key in journeyInfo) {
@@ -157,6 +157,7 @@ export default function TransportOrderDetail(props: object) {
     try {
       setLoading(true);
       const { mileageAndFeeInfo, transportOrderInfo } = orderDetail;
+      transportOrderInfo.emptyMileage = emptyMileage
       const result: any = await saveTransportOrder({ mileageAndFeeInfo, transportOrderInfo });
       setLoading(false);
       if (result.code != 200) {
@@ -174,6 +175,7 @@ export default function TransportOrderDetail(props: object) {
     setConfirmVisible(false);
     try {
       const { mileageAndFeeInfo, transportOrderInfo } = orderDetail;
+      transportOrderInfo.emptyMileage = emptyMileage
       setLoading(true);
       const result: any = await confirmTransportOrder({ mileageAndFeeInfo, transportOrderInfo });
       setLoading(false);
@@ -205,16 +207,16 @@ export default function TransportOrderDetail(props: object) {
   };
   // 放空处理
   const emptyFn = () => {
-    validateFn();
+    validateFn(true);
     setIsModalOpen(false);
   };
   // 取消放空处理
   const handleCancel = () => {
     setIsModalOpen(false);
   };
-  const validateFn = async () => {
+  const validateFn = async (isEmptyFn:boolean = false) => {
     try {
-      const result = await validateData();
+      const result = await validateData(isEmptyFn);
       console.log(result);
       setConfirmVisible(true);
     } catch (error: any) {
