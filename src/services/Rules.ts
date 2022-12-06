@@ -36,3 +36,7 @@ export const updateMainRowSwitchRules = async (data: any) => {
 export const updateMainRowDescRules = async (data: any) => {
   return await apiPost(`/logistics/settleRuleFixedFee/updateFixedFee`, data);
 };
+// 明细项修改
+export const updateItemRule = async (data: any) => {
+  return await apiPost(`/logistics/settleRuleItem/updateRuleItem`, data);
+};

@@ -3,21 +3,25 @@ import ProTable from '@ant-design/pro-table';
 import { GridContent } from '@ant-design/pro-layout';
 import PaginationIndex from '@/pages/expense/components/PaginationIndex';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
+// import { EditableProTable } from '@ant-design/pro-components';
 import { useCallbackState, formatDictData } from '@/utils/utils';
-import { Space, Switch, Tooltip } from 'antd';
+import { message, Space, Switch, Tooltip, Popconfirm, InputNumber } from 'antd';
 import {
   SearchOutlined,
   EditOutlined,
+  SaveOutlined,
   InfoCircleOutlined,
   MessageOutlined,
 } from '@ant-design/icons';
 import styles from './ruleStyle.less';
-import { getAllSettleRule } from '@/services/Rules';
+import { getAllSettleRule, updateFeeSwitch, updateMainRules } from '@/services/Rules';
 import KMSubsidyRulesModal from './components/KMSubsidyRulesModal';
 import FixedFeeModal from './components/FixedFeeModal';
 import FeeDescriptionModal from './components/FeeDescriptionModal';
 import FeedModal from './components/FeedModal';
 import CarModal from './components/CarModal';
+import lodash from 'lodash';
+const { cloneDeep } = lodash;
 
 export default function CarrierTab() {
   const tableRef = useRef<ActionType>();
@@ -35,6 +39,8 @@ export default function CarrierTab() {
   const [feedModalVisible, setFeedModalVisible] = useState(false); // 饲料规则弹窗
   const [carModalVisible, setCarModalVisible] = useState(false); // 车辆规则弹窗
   const [currentRow, setCurrentRow] = useState({});
+  // const [editableKeys, setEditableRowKeys] = useState<React.Key[]>(() => []);
+  const [feeSwitchparams, setFeeSwitchparams] = useState({});
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
     pageNum: 1,
@@ -45,10 +51,70 @@ export default function CarrierTab() {
     getListByDict();
   }, []);
 
-  // 计费开关切换
-  const billingSwitch = (record: any, args: any) => {
-    console.log('record:', record);
-    console.log('args:', args);
+  // 更新行-通用方法
+  const handleUpdateRow = (row: any, key: any, value: any) => {
+    const newData = { ...row };
+    const copyTable = [...tableData];
+    newData[key] = value;
+    let index: number = 0;
+    for (let i = 0; i < tableData.length; i++) {
+      if (row.id === tableData[i].id) {
+        index = i;
+        break;
+      }
+    }
+    copyTable.splice(index, 1, newData);
+    setTableData(copyTable);
+  };
+  // 修改价格
+  const changeUreaFeeValue = (row: any, value: any) => {
+    handleUpdateRow(row, 'ureaFeeValue', value);
+  };
+  // 修改租赁费
+  const changeRentalFeeValue = (row: any, value: any) => {
+    handleUpdateRow(row, 'rentalFeeValue', value);
+  };
+  // 修改费率
+  const changeMileageFeeValue = (row: any, value: any) => {
+    handleUpdateRow(row, 'mileageFeeValue', value);
+  };
+  // 编辑行
+  const editRecord = (row: any) => {
+    handleUpdateRow(row, 'isEditing', true);
+  };
+  // 保存行
+  const saveRecord = (row: any) => {
+    handleUpdateRow(row, 'isEditing', false);
+  };
+  // 计费开关操作
+  const switchChange = (row: any) => {
+    updateFeeSwitch(feeSwitchparams)
+      .then((res: any) => {
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        const index = tableData.findIndex((val) => val.ruleCode == feeSwitchparams.ruleCode);
+        const newTableData = cloneDeep(tableData);
+        newTableData[index].billingSwitch = feeSwitchparams.billingSwitch;
+        setTableData(newTableData);
+      })
+      .catch((err: any) => {
+        message.error(err);
+      });
+  };
+  const UpdateMainRules = (rowData: any) => {
+    updateMainRules(rowData)
+      .then((res: any) => {
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        queryDataList(pageParams);
+      })
+      .catch((err: any) => {
+        message.error(err);
+      });
   };
   // 查看公里补贴费详细规则
   const viewRules = (row: string, type: string) => {
@@ -58,7 +124,7 @@ export default function CarrierTab() {
       setKMSubsidyRulesModalVisible(true);
     } else if (type === 'rentalFee') {
       // 租赁费
-      setCarModalVisible(true)
+      setCarModalVisible(true);
     } else if (type === 'mileageFee') {
       // 运费
       setFeedModalVisible(true);
@@ -69,8 +135,6 @@ export default function CarrierTab() {
     setCurrentRow(row);
     setFixedFeeModalVisible(true);
   };
-  // 编辑行
-  const editRecord = (row: any) => {};
   // 查看说明
   const explainRecord = (row: any) => {
     setCurrentRow(row);
@@ -145,7 +209,15 @@ export default function CarrierTab() {
           width: 100,
           search: false,
           render: (text: string, record: any) => {
-            return (
+            return record.isEditing && record.ureaFeeDesc ? (
+              <InputNumber
+                defaultValue={text}
+                onChange={(value) => changeUreaFeeValue(record, value)}
+                controls={false}
+                min={0}
+                precision={2}
+              />
+            ) : (
               <Tooltip placement="top" title={record.ureaFeeDesc}>
                 <span>{text}</span>
               </Tooltip>
@@ -193,12 +265,22 @@ export default function CarrierTab() {
           width: 100,
           search: false,
           render: (text: string, record: any) => {
-            const { rentalFeeEnableFlag, rentalFeeRuleId } = record;
+            const { rentalFeeEnableFlag, rentalFeeRuleId, isEditing } = record;
             return rentalFeeEnableFlag == '1' ? (
               rentalFeeRuleId ? (
-                <Tooltip placement="top" title={record.rentalFeeDesc}>
-                  <span>{text}</span>
-                </Tooltip>
+                !isEditing ? (
+                  <Tooltip placement="top" title={record.rentalFeeDesc}>
+                    <span>{text}</span>
+                  </Tooltip>
+                ) : (
+                  <InputNumber
+                    defaultValue={text}
+                    onChange={(value) => changeRentalFeeValue(record, value)}
+                    controls={false}
+                    min={0}
+                    precision={2}
+                  />
+                )
               ) : (
                 <span
                   onClick={() => {
@@ -237,11 +319,21 @@ export default function CarrierTab() {
           width: 100,
           search: false,
           render: (text: string, record: any) => {
-            const { orderType, mileageFeeEnableFlag, mileageFeeRuleId } = record;
+            const { orderType, mileageFeeEnableFlag, mileageFeeRuleId, isEditing } = record;
             return orderType != 1 ? (
               mileageFeeEnableFlag == '1' ? (
                 mileageFeeRuleId ? (
-                  <span>{text}</span>
+                  !isEditing ? (
+                    <span>{text}</span>
+                  ) : (
+                    <InputNumber
+                      defaultValue={text}
+                      onChange={(value) => changeMileageFeeValue(record, value)}
+                      controls={false}
+                      min={0}
+                      precision={2}
+                    />
+                  )
                 ) : (
                   <span
                     onClick={() => {
@@ -268,11 +360,21 @@ export default function CarrierTab() {
           width: 100,
           search: false,
           render: (text: string, record: any) => {
-            const { orderType, mileageFeeEnableFlag, mileageFeeRuleId } = record;
+            const { orderType, mileageFeeEnableFlag, mileageFeeRuleId, isEditing } = record;
             return orderType == 1 ? (
               mileageFeeEnableFlag == '1' ? (
                 mileageFeeRuleId ? (
-                  <span>{text}</span>
+                  !isEditing ? (
+                    <span>{text}</span>
+                  ) : (
+                    <InputNumber
+                      defaultValue={text}
+                      onChange={(value) => changeMileageFeeValue(record, value)}
+                      controls={false}
+                      min={0}
+                      precision={2}
+                    />
+                  )
                 ) : (
                   <span
                     onClick={() => {
@@ -300,21 +402,43 @@ export default function CarrierTab() {
       width: 100,
       align: 'center',
       search: false,
-      render: (text: string, record: any) => {
+      readonly: '计费开关',
+      renderFormItem: (text, record) => {
         return (
           <Switch
             checkedChildren="开启"
             unCheckedChildren="关闭"
-            defaultChecked={Boolean(record.billingSwitch)}
-            onChange={(...args) => billingSwitch(record, args)}
+            defaultChecked={record.billingSwitch == 1}
           />
+        );
+      },
+      render: (text: string, record: any) => {
+        return (
+          <Popconfirm
+            title={`确定${record.billingSwitch == 1 ? '关闭' : '开启'}计费开关吗?`}
+            onConfirm={() => {
+              switchChange(record);
+            }}
+            okText="确定"
+            cancelText="取消"
+          >
+            <Switch
+              checkedChildren="开启"
+              unCheckedChildren="关闭"
+              checked={record.billingSwitch == 1}
+              onClick={(checked) => {
+                setFeeSwitchparams({
+                  billingSwitch: checked ? 1 : 0,
+                  ruleCode: record.ruleCode,
+                });
+              }}
+            />
+          </Popconfirm>
         );
       },
     },
     {
       title: '操作',
-      dataIndex: 'action',
-      key: 'action',
       width: 100,
       align: 'center',
       search: false,
@@ -323,7 +447,11 @@ export default function CarrierTab() {
         return (
           <Space size="middle" className={styles.action}>
             <SearchOutlined onClick={() => viewDetail(record)} />
-            <EditOutlined onClick={() => editRecord(record)} />
+            {record.isEditing ? (
+              <SaveOutlined onClick={() => saveRecord(record)} />
+            ) : (
+              <EditOutlined onClick={() => editRecord(record)} />
+            )}
             <MessageOutlined onClick={() => explainRecord(record)} />
             <InfoCircleOutlined onClick={() => remarkRecord(record)} />
           </Space>
@@ -341,9 +469,11 @@ export default function CarrierTab() {
   };
   // 手动查询
   const handleSubmit = (pageProps?: any) => {
-    pageProps.carTypeCodeList = pageProps.carTypeCode
-    pageProps.carSubAttributeCode = pageProps.carSubAttributeCode ? +pageProps.carSubAttributeCode : null
-    delete pageProps.carTypeCode
+    pageProps.carTypeCodeListStr = pageProps.carTypeCode?.join(',');
+    pageProps.carSubAttributeCode = pageProps.carSubAttributeCode
+      ? +pageProps.carSubAttributeCode
+      : null;
+    delete pageProps.carTypeCode;
     setPageParams({ pageNum: 1, pageSize: 20 }, (data: any) => {
       queryCarrierRuleList(pageProps);
     });
@@ -426,7 +556,6 @@ export default function CarrierTab() {
       {feedModalVisible ? <FeedModal {...FeedModalProps} /> : ''}
       {carModalVisible ? <CarModal {...CarModalProps} /> : ''}
       <ProTable
-        // className={styles.proTable}
         columns={columns}
         loading={loading}
         actionRef={tableRef}
@@ -443,7 +572,6 @@ export default function CarrierTab() {
           span: 6,
           labelWidth: 110,
         }}
-        // onSubmit={queryCarrierRuleList}
         onSubmit={handleSubmit}
         onReset={handleReset}
         toolBarRender={() => [
@@ -453,6 +581,9 @@ export default function CarrierTab() {
             </span>
             <span>
               <EditOutlined /> 修改
+            </span>
+            <span>
+              <SaveOutlined /> 保存
             </span>
             <span>
               <MessageOutlined /> 说明
