@@ -157,7 +157,7 @@ export default function TransportOrderDetail(props: object) {
     try {
       setLoading(true);
       const { mileageAndFeeInfo, transportOrderInfo } = orderDetail;
-      transportOrderInfo.emptyMileage = emptyMileage
+      transportOrderInfo.emptyMileage = null
       const result: any = await saveTransportOrder({ mileageAndFeeInfo, transportOrderInfo });
       setLoading(false);
       if (result.code != 200) {
@@ -175,7 +175,7 @@ export default function TransportOrderDetail(props: object) {
     setConfirmVisible(false);
     try {
       const { mileageAndFeeInfo, transportOrderInfo } = orderDetail;
-      transportOrderInfo.emptyMileage = emptyMileage
+      transportOrderInfo.emptyMileage = null
       setLoading(true);
       const result: any = await confirmTransportOrder({ mileageAndFeeInfo, transportOrderInfo });
       setLoading(false);
@@ -206,8 +206,13 @@ export default function TransportOrderDetail(props: object) {
     setEmptyMileage(value);
   };
   // 放空处理
-  const emptyFn = () => {
-    validateFn(true);
+  const emptyFn = async () => {
+    const { mileageAndFeeInfo, transportOrderInfo } = orderDetail;
+    transportOrderInfo.emptyMileage = emptyMileage
+    const result: any = await saveTransportOrder({ mileageAndFeeInfo, transportOrderInfo });
+    if (result.code != 200) {
+      message.error(result.msg);
+    }
     setIsModalOpen(false);
   };
   // 取消放空处理
