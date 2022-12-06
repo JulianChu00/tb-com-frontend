@@ -82,11 +82,22 @@ export default function CustomerTab() {
       }
     });
   };
+  const handleParams = (params: any) => {
+    const { deptIdListStr, carSubAttributeCodeListStr, carTypeCodeListStr } = params;
+    const newParams = {
+      ...params,
+      deptIdListStr: deptIdListStr?.toString(),
+      carSubAttributeCodeListStr: carSubAttributeCodeListStr?.toString(),
+      carTypeCodeListStr: carTypeCodeListStr?.toString(),
+      category: 1,
+    };
+    return newParams;
+  };
   //   初始化列表
   const queryDataList = (params: any = { pageNum: 1, pageSize: 20 }) => {
-    Object.assign(params, { category: 1 });
+    const newParams = handleParams(params);
     setLoading(true);
-    getAllSettleRule(params)
+    getAllSettleRule(newParams)
       .then((res: any) => {
         if (res.code !== 200) {
           message.error(res.msg);
@@ -156,8 +167,7 @@ export default function CustomerTab() {
     }
   };
   // 计费开关操作
-  const switchChange = (row: any) => {
-    console.log(row);
+  const switchChange = () => {
     updateFeeSwitch(feeSwitchparams)
       .then((res: any) => {
         if (res.code !== 200) {
@@ -180,7 +190,9 @@ export default function CustomerTab() {
           message.error(res.msg);
           return;
         }
-        queryDataList(pageParams);
+        const newTableData = cloneDeep(tableData);
+        newTableData.splice(rowData.index, 1, rowData);
+        setTableData(newTableData);
       })
       .catch((err: any) => {
         message.error(err);
@@ -190,7 +202,7 @@ export default function CustomerTab() {
     {
       title: '大区',
       dataIndex: 'deptName',
-      key: 'deptIdList',
+      key: 'deptIdListStr',
       width: 100,
       align: 'center',
       hideInTable: true,
@@ -216,7 +228,7 @@ export default function CustomerTab() {
     {
       title: '车辆属性',
       dataIndex: 'carSubAttributeDesc',
-      key: 'carSubAttributeCodeList',
+      key: 'carSubAttributeCodeListStr',
       width: 100,
       align: 'center',
       valueType: 'select',
@@ -230,7 +242,7 @@ export default function CustomerTab() {
     {
       title: '车辆类型',
       dataIndex: 'carTypeDesc',
-      key: 'carTypeCodeList',
+      key: 'carTypeCodeListStr',
       width: 100,
       align: 'center',
       valueType: 'select',
@@ -436,7 +448,6 @@ export default function CustomerTab() {
           key: 'mileageFeeDesc',
           width: 100,
           align: 'center',
-          readonly: '里程/吨位运费',
           renderFormItem: (_, { record }) => {
             return record.carSubAttributeCode == 2 && record.mileageFeeRuleId ? (
               <span>{record.mileageFeeDesc}</span>
@@ -458,7 +469,6 @@ export default function CustomerTab() {
           key: 'fixedChargeFlag',
           width: 100,
           align: 'center',
-          readonly: '固定费用计费项',
           renderFormItem: (text, { record }) => {
             return <span>{record.fixedChargeFlag == '1' ? '√' : '-'}</span>;
           },
@@ -535,13 +545,13 @@ export default function CustomerTab() {
       width: 100,
       align: 'center',
       search: false,
-      readonly: '计费开关',
-      renderFormItem: (text, record) => {
+      renderFormItem: (text, { record }) => {
         return (
           <Switch
             checkedChildren="开启"
             unCheckedChildren="关闭"
-            defaultChecked={record.billingSwitch == 1}
+            disabled
+            checked={record.billingSwitch == 1}
           />
         );
       },
@@ -682,7 +692,6 @@ export default function CustomerTab() {
           editableKeys,
           actionRender: (row, config, defaultDom) => [defaultDom.save, defaultDom.cancel],
           onSave: async (rowKey, data, row) => {
-            console.log(rowKey, data, row);
             UpdateMainRules(data);
           },
           onChange: setEditableRowKeys,

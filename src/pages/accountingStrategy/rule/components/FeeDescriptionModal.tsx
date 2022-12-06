@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from 'react';
+import lodash from 'lodash';
+const { cloneDeep } = lodash;
 import { Modal, Button, message, Table, Input } from 'antd';
+import { EditableProTable } from '@ant-design/pro-components';
 import styles from '@/pages/commonStyle.less';
-import { queryCalcListByRuleCode } from '@/services/Rules';
-import { EditOutlined, DeleteOutlined, SaveOutlined } from '@ant-design/icons';
+import { queryCalcListByRuleCode, updateMainRowDescRules } from '@/services/Rules';
+import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
 interface modalProps {
   currentRow: object;
   feeDescriptionModalVisible: boolean;
@@ -15,6 +18,10 @@ const FeeDescriptionModal: React.FC<modalProps> = (props) => {
       dataIndex: '',
       key: '',
       width: 80,
+      align: 'center',
+      renderFormItem: ({ index }) => {
+        return <span>{index + 1}</span>;
+      },
       render: (text: string, record: any, index: number) => {
         return <span>{index + 1}</span>;
       },
@@ -24,17 +31,20 @@ const FeeDescriptionModal: React.FC<modalProps> = (props) => {
       dataIndex: 'feeName',
       key: 'feeName',
       width: 160,
+      align: 'center',
+      readonly: '费用计费项',
     },
     {
       title: '解释说明',
       dataIndex: 'explainDesc',
       key: 'explainDesc',
-      render: (text: any, record: any) => {
-        return !record.isEditing ? (
-          <span>{text}</span>
-        ) : (
-          <Input defaultValue={text} onChange={(e) => changeCalcDesc(record, e)} />
-        );
+      // width: 120,
+      align: 'center',
+      renderFormItem: () => {
+        return <Input />;
+      },
+      render: (text) => {
+        return <span>{text}</span>;
       },
     },
     {
@@ -42,6 +52,10 @@ const FeeDescriptionModal: React.FC<modalProps> = (props) => {
       dataIndex: '',
       key: '',
       width: 120,
+      align: 'center',
+      renderFormItem: (_: any, { record }) => {
+        return <span>{record.updateBy || record.createBy}</span>;
+      },
       render: (_, record: any) => {
         return <span>{record.updateBy || record.createBy}</span>;
       },
@@ -51,6 +65,10 @@ const FeeDescriptionModal: React.FC<modalProps> = (props) => {
       dataIndex: '',
       key: '',
       width: 160,
+      align: 'center',
+      renderFormItem: (_: any, { record }) => {
+        return <span>{record.updateTime || record.createTime}</span>;
+      },
       render: (_, record: any) => {
         return <span>{record.updateTime || record.createTime}</span>;
       },
@@ -60,14 +78,17 @@ const FeeDescriptionModal: React.FC<modalProps> = (props) => {
       dataIndex: 'action',
       key: 'action',
       width: 100,
-      render: (text: string, record: any) => {
+      align: 'center',
+      valueType: 'option',
+      render: (text: string, record: any, _: any, action: any) => {
         return (
           <div style={{ color: '#1890ff', fontSize: '16px' }}>
-            {record.isEditing ? (
-              <SaveOutlined onClick={() => saveRow(record)} style={{ cursor: 'pointer' }} />
-            ) : (
-              <EditOutlined onClick={() => editRow(record)} style={{ cursor: 'pointer' }} />
-            )}
+            <EditOutlined
+              style={{ cursor: 'pointer' }}
+              onClick={() => {
+                action?.startEditable?.(record.id);
+              }}
+            />
             <DeleteOutlined disabled style={{ marginLeft: '20px', cursor: 'no-drop' }} />
           </div>
         );
@@ -76,6 +97,7 @@ const FeeDescriptionModal: React.FC<modalProps> = (props) => {
   ];
   const [loading, setLoading] = useState(false);
   const [tableData, setTableData] = useState([]);
+  const [editableKeys, setEditableRowKeys] = useState<React.Key[]>(() => []);
   const { feeDescriptionModalVisible, setFeeDescriptionModalVisible, currentRow } = props;
 
   const handleCancel = () => {
@@ -99,34 +121,21 @@ const FeeDescriptionModal: React.FC<modalProps> = (props) => {
         setLoading(false);
       });
   };
-  // 修改备注
-  const changeCalcDesc = (row: any, e: any) => {
-    handleUpdateRow(row, 'explainDesc', e?.target?.value);
+  const UpdateMainRowDescRules = (rowData: any) => {
+    updateMainRowDescRules(rowData)
+      .then((res: any) => {
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        const newTableData = cloneDeep(tableData);
+        newTableData.splice(rowData.index, 1, rowData);
+        setTableData(newTableData);
+      })
+      .catch((err: any) => {
+        message.error(err);
+      });
   };
-  // 编辑行
-  const editRow = (row: any) => {
-    handleUpdateRow(row, 'isEditing', true);
-  };
-  // 保存行
-  const saveRow = (row: any) => {
-    handleUpdateRow(row, 'isEditing', false);
-  };
-  // 更新行-通用方法
-  const handleUpdateRow = (row: any, key: any, value: any) => {
-    const newData = { ...row };
-    const copyTable = [...tableData];
-    newData[key] = value;
-    let index: number = 0;
-    for (let i = 0; i < tableData.length; i++) {
-      if (row.id === tableData[i].id) {
-        index = i;
-        break;
-      }
-    }
-    copyTable.splice(index, 1, newData);
-    setTableData(copyTable);
-  };
-
   useEffect(() => {
     queryDetail();
   }, []);
@@ -142,14 +151,26 @@ const FeeDescriptionModal: React.FC<modalProps> = (props) => {
         <Button disabled style={{ marginBottom: '10px' }}>
           新增一行
         </Button>
-        <Table
+        <EditableProTable
           className={styles.proTable}
           columns={columns}
           loading={loading}
           bordered
           rowKey="id"
-          dataSource={tableData}
+          value={tableData}
           pagination={false}
+          // 关闭默认的新建按钮
+          recordCreatorProps={false}
+          editable={{
+            type: 'multiple',
+            editableKeys,
+            actionRender: (row, config, defaultDom) => [defaultDom.save, defaultDom.cancel],
+            onSave: async (rowKey, data, row) => {
+              console.log(rowKey, data, row);
+              UpdateMainRowDescRules(data);
+            },
+            onChange: setEditableRowKeys,
+          }}
         />
       </Modal>
     </>
