@@ -225,7 +225,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
                 display: !editable || orderInfo.loadingFarmId ? 'none' : 'block',
               }}
             >
-              装货厂必填
+              装货场必填
             </div>
           </Descriptions.Item>
           <Descriptions.Item label="卸货场">
@@ -252,7 +252,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
                 display: !editable || orderInfo.unloadingFarmId ? 'none' : 'block',
               }}
             >
-              卸货厂必填
+              卸货场必填
             </div>
           </Descriptions.Item>
           <Descriptions.Item label="装货时间">

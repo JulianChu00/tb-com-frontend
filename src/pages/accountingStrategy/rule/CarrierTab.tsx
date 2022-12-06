@@ -14,8 +14,10 @@ import {
 import styles from './ruleStyle.less';
 import { getAllSettleRule } from '@/services/Rules';
 import KMSubsidyRulesModal from './components/KMSubsidyRulesModal';
-import FixedFeeModal from './components/FixedFeeModal'
-import FeeDescriptionModal from './components/FeeDescriptionModal'
+import FixedFeeModal from './components/FixedFeeModal';
+import FeeDescriptionModal from './components/FeeDescriptionModal';
+import FeedModal from './components/FeedModal';
+import CarModal from './components/CarModal';
 
 export default function CarrierTab() {
   const tableRef = useRef<ActionType>();
@@ -27,10 +29,12 @@ export default function CarrierTab() {
   const [carTypeList, setCarTypeList] = useState([]); // 车辆类型下拉
   const [chargingList, setChargingList] = useState([]); // 计费项下拉
   const [carSubAttributeList, setCarSubAttributeList] = useState([]); // 车辆性质下拉（子属性）
-  const [KMSubsidyRulesModalVisible, setKMSubsidyRulesModalVisible] = useState(false) // 公里补贴结算规则详情弹窗
-  const [fixedFeeModalVisible, setFixedFeeModalVisible] = useState(false) // 固定费用计费项弹窗
-  const [feeDescriptionModalVisible, setFeeDescriptionModalVisible] = useState(false) // 固定费用计费项弹窗
-  const [currentRow, setCurrentRow] = useState({})
+  const [KMSubsidyRulesModalVisible, setKMSubsidyRulesModalVisible] = useState(false); // 公里补贴结算规则详情弹窗
+  const [fixedFeeModalVisible, setFixedFeeModalVisible] = useState(false); // 固定费用计费项弹窗
+  const [feeDescriptionModalVisible, setFeeDescriptionModalVisible] = useState(false); // 说明弹窗
+  const [feedModalVisible, setFeedModalVisible] = useState(false); // 饲料规则弹窗
+  const [carModalVisible, setCarModalVisible] = useState(false); // 车辆规则弹窗
+  const [currentRow, setCurrentRow] = useState({});
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
     pageNum: 1,
@@ -47,28 +51,33 @@ export default function CarrierTab() {
     console.log('args:', args);
   };
   // 查看公里补贴费详细规则
-  const viewRules = (row: string) => {
-    setCurrentRow(row)
-    setKMSubsidyRulesModalVisible(true)
+  const viewRules = (row: string, type: string) => {
+    setCurrentRow(row);
+    if (type === 'subsidyFee') {
+      // 公里补贴费
+      setKMSubsidyRulesModalVisible(true);
+    } else if (type === 'rentalFee') {
+      // 租赁费
+      setCarModalVisible(true)
+    } else if (type === 'mileageFee') {
+      // 运费
+      setFeedModalVisible(true);
+    }
   };
   // 查看单个固定费用
-  const viewDetail = (row:any)=>{
-    setCurrentRow(row)
-    setFixedFeeModalVisible(true)
-  }
+  const viewDetail = (row: any) => {
+    setCurrentRow(row);
+    setFixedFeeModalVisible(true);
+  };
   // 编辑行
-  const editRecord = (row:any)=>{
-
-  }
+  const editRecord = (row: any) => {};
   // 查看说明
-  const explainRecord = (row:any)=>{
-    setCurrentRow(row)
-    setFeeDescriptionModalVisible(true)
-  }
+  const explainRecord = (row: any) => {
+    setCurrentRow(row);
+    setFeeDescriptionModalVisible(true);
+  };
   // 查看备注
-  const remarkRecord = (row:any)=>{
-
-  }
+  const remarkRecord = (row: any) => {};
 
   const columns = [
     {
@@ -82,8 +91,8 @@ export default function CarrierTab() {
     },
     {
       title: '车辆类型',
-      dataIndex: 'carTypeDesc',
-      key: 'carTypeDesc',
+      dataIndex: 'carTypeCode',
+      key: 'carTypeCode',
       width: 100,
       align: 'center',
       valueType: 'select',
@@ -107,8 +116,8 @@ export default function CarrierTab() {
     }, */
     {
       title: '车辆性质',
-      dataIndex: 'carSubAttributeDesc',
-      key: 'carSubAttributeDesc',
+      dataIndex: 'carSubAttributeCode',
+      key: 'carSubAttributeCode',
       width: 100,
       align: 'center',
       valueType: 'select',
@@ -154,7 +163,7 @@ export default function CarrierTab() {
             return record.subsidyFeeEnableFlag == 1 ? (
               <span
                 onClick={() => {
-                  viewRules(record);
+                  viewRules(record, 'subsidyFee');
                 }}
                 className={styles.underline}
               >
@@ -184,10 +193,24 @@ export default function CarrierTab() {
           width: 100,
           search: false,
           render: (text: string, record: any) => {
-            return (
-              <Tooltip placement="top" title={record.rentalFeeDesc}>
-                <span>{text}</span>
-              </Tooltip>
+            const { rentalFeeEnableFlag, rentalFeeRuleId } = record;
+            return rentalFeeEnableFlag == '1' ? (
+              rentalFeeRuleId ? (
+                <Tooltip placement="top" title={record.rentalFeeDesc}>
+                  <span>{text}</span>
+                </Tooltip>
+              ) : (
+                <span
+                  onClick={() => {
+                    viewRules(record, 'rentalFee');
+                  }}
+                  className={styles.underline}
+                >
+                  查看规则
+                </span>
+              )
+            ) : (
+              '--'
             );
           },
         },
@@ -214,7 +237,27 @@ export default function CarrierTab() {
           width: 100,
           search: false,
           render: (text: string, record: any) => {
-            return record.orderType != 1 ? <span>{text}</span> : '';
+            const { orderType, mileageFeeEnableFlag, mileageFeeRuleId } = record;
+            return orderType != 1 ? (
+              mileageFeeEnableFlag == '1' ? (
+                mileageFeeRuleId ? (
+                  <span>{text}</span>
+                ) : (
+                  <span
+                    onClick={() => {
+                      viewRules(record, 'mileageFee');
+                    }}
+                    className={styles.underline}
+                  >
+                    查看规则
+                  </span>
+                )
+              ) : (
+                '--'
+              )
+            ) : (
+              ''
+            );
           },
         },
         {
@@ -225,7 +268,27 @@ export default function CarrierTab() {
           width: 100,
           search: false,
           render: (text: string, record: any) => {
-            return record.orderType == 1 ? <span>{text}</span> : '';
+            const { orderType, mileageFeeEnableFlag, mileageFeeRuleId } = record;
+            return orderType == 1 ? (
+              mileageFeeEnableFlag == '1' ? (
+                mileageFeeRuleId ? (
+                  <span>{text}</span>
+                ) : (
+                  <span
+                    onClick={() => {
+                      viewRules(record, 'mileageFee');
+                    }}
+                    className={styles.underline}
+                  >
+                    查看规则
+                  </span>
+                )
+              ) : (
+                '--'
+              )
+            ) : (
+              ''
+            );
           },
         },
       ],
@@ -240,6 +303,8 @@ export default function CarrierTab() {
       render: (text: string, record: any) => {
         return (
           <Switch
+            checkedChildren="开启"
+            unCheckedChildren="关闭"
             defaultChecked={Boolean(record.billingSwitch)}
             onChange={(...args) => billingSwitch(record, args)}
           />
@@ -257,10 +322,10 @@ export default function CarrierTab() {
       render: (text: string, record: any) => {
         return (
           <Space size="middle" className={styles.action}>
-            <SearchOutlined onClick={()=>viewDetail(record)} />
-            <EditOutlined onClick={()=>editRecord(record)} />
-            <MessageOutlined onClick={()=>explainRecord(record)} />
-            <InfoCircleOutlined onClick={()=>remarkRecord(record)} />
+            <SearchOutlined onClick={() => viewDetail(record)} />
+            <EditOutlined onClick={() => editRecord(record)} />
+            <MessageOutlined onClick={() => explainRecord(record)} />
+            <InfoCircleOutlined onClick={() => remarkRecord(record)} />
           </Space>
         );
       },
@@ -276,8 +341,11 @@ export default function CarrierTab() {
   };
   // 手动查询
   const handleSubmit = (pageProps?: any) => {
+    pageProps.carTypeCodeList = pageProps.carTypeCode
+    pageProps.carSubAttributeCode = pageProps.carSubAttributeCode ? +pageProps.carSubAttributeCode : null
+    delete pageProps.carTypeCode
     setPageParams({ pageNum: 1, pageSize: 20 }, (data: any) => {
-      queryCarrierRuleList(data);
+      queryCarrierRuleList(pageProps);
     });
   };
   // 查询方法
@@ -339,12 +407,24 @@ export default function CarrierTab() {
     feeDescriptionModalVisible,
     setFeeDescriptionModalVisible,
   };
-  
+  const FeedModalProps = {
+    currentRow,
+    feedModalVisible,
+    setFeedModalVisible,
+  };
+  const CarModalProps = {
+    currentRow,
+    carModalVisible,
+    setCarModalVisible,
+  };
+
   return (
     <GridContent>
       {KMSubsidyRulesModalVisible ? <KMSubsidyRulesModal {...KMSubsidyRulesModalProps} /> : ''}
       {fixedFeeModalVisible ? <FixedFeeModal {...FixedFeeModalProps} /> : ''}
       {feeDescriptionModalVisible ? <FeeDescriptionModal {...FeeDescriptionModalProps} /> : ''}
+      {feedModalVisible ? <FeedModal {...FeedModalProps} /> : ''}
+      {carModalVisible ? <CarModal {...CarModalProps} /> : ''}
       <ProTable
         // className={styles.proTable}
         columns={columns}
