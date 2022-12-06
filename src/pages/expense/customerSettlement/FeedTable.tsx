@@ -204,7 +204,7 @@ function FeedTable(props: any, ref: any) {
   };
   // 获取车牌号下拉
   const queryCarCodeList = () => {
-    getCarList({ pageNum: 1, pageSize: 999999 }).then((res: any) => {
+    getCarList({ pageNum: 1, pageSize: 999999,carStateCode:1 }).then((res: any) => {
       if (res.success) {
         let newObj = {};
         res.data.map((item: any) => {
