@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Modal, Button, message, Table, Switch } from 'antd';
+import { Modal, Button, message, Table } from 'antd';
 import styles from '@/pages/commonStyle.less';
 import { queryCalcListByRuleCode } from '@/services/Rules';
 import { EditOutlined, DeleteOutlined } from '@ant-design/icons';

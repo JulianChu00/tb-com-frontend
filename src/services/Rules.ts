@@ -6,7 +6,7 @@ import { apiPost, apiGet } from '@/utils/axiosFn';
 // ------------------计费规则管理------------------
 // 主规则条件查询
 export const getAllSettleRule = async (data: any) => {
-  return await apiGet(`/logistics/settleRule/getAllSettleRule`, data);
+  return await apiPost(`/logistics/settleRule/queryAllSettleRule`, data);
 };
 // 通过主规则和费用code查询计费规则明细
 export const queryItemListByFeeCode = async (data: any) => {
@@ -19,4 +19,12 @@ export const queryCalcListByRuleCode = async (data: any) => {
 // 通过主规则编号查询固定费用计费项配置
 export const queryListByRuleCode = async (data: any) => {
   return await apiGet(`/logistics/settleRuleFixedFee/queryListByRuleCode`, data);
+};
+// 修改主规则计费开关
+export const updateFeeSwitch = async (data: any) => {
+  return await apiPost(`/logistics/settleRule/billingSwitchOperate`, data);
+};
+// 修改结算主规则
+export const updateMainRules = async (data: any) => {
+  return await apiPost(`/logistics/settleRule/updateSettleRule`, data);
 };
