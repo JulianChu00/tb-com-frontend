@@ -209,10 +209,11 @@ export default function TransportOrderDetail(props: object) {
   const emptyFn = async () => {
     const { mileageAndFeeInfo, transportOrderInfo } = orderDetail;
     transportOrderInfo.emptyMileage = emptyMileage
-    const result: any = await saveTransportOrder({ mileageAndFeeInfo, transportOrderInfo });
+    const result: any = await confirmTransportOrder({ mileageAndFeeInfo, transportOrderInfo });
     if (result.code != 200) {
       message.error(result.msg);
     }
+    getOrderDetail()
     setIsModalOpen(false);
   };
   // 取消放空处理
