@@ -82,11 +82,22 @@ export default function CustomerTab() {
       }
     });
   };
+  const handleParams = (params: any) => {
+    const { deptIdListStr, carSubAttributeCodeListStr, carTypeCodeListStr } = params;
+    const newParams = {
+      ...params,
+      deptIdListStr: deptIdListStr?.toString(),
+      carSubAttributeCodeListStr: carSubAttributeCodeListStr?.toString(),
+      carTypeCodeListStr: carTypeCodeListStr?.toString(),
+      category: 1,
+    };
+    return newParams;
+  };
   //   初始化列表
   const queryDataList = (params: any = { pageNum: 1, pageSize: 20 }) => {
-    Object.assign(params, { category: 1 });
+    const newParams = handleParams(params);
     setLoading(true);
-    getAllSettleRule(params)
+    getAllSettleRule(newParams)
       .then((res: any) => {
         if (res.code !== 200) {
           message.error(res.msg);
@@ -191,7 +202,7 @@ export default function CustomerTab() {
     {
       title: '大区',
       dataIndex: 'deptName',
-      key: 'deptIdList',
+      key: 'deptIdListStr',
       width: 100,
       align: 'center',
       hideInTable: true,
@@ -217,7 +228,7 @@ export default function CustomerTab() {
     {
       title: '车辆属性',
       dataIndex: 'carSubAttributeDesc',
-      key: 'carSubAttributeCodeList',
+      key: 'carSubAttributeCodeListStr',
       width: 100,
       align: 'center',
       valueType: 'select',
@@ -231,7 +242,7 @@ export default function CustomerTab() {
     {
       title: '车辆类型',
       dataIndex: 'carTypeDesc',
-      key: 'carTypeCodeList',
+      key: 'carTypeCodeListStr',
       width: 100,
       align: 'center',
       valueType: 'select',
@@ -681,7 +692,6 @@ export default function CustomerTab() {
           editableKeys,
           actionRender: (row, config, defaultDom) => [defaultDom.save, defaultDom.cancel],
           onSave: async (rowKey, data, row) => {
-            console.log(rowKey, data, row);
             UpdateMainRules(data);
           },
           onChange: setEditableRowKeys,
