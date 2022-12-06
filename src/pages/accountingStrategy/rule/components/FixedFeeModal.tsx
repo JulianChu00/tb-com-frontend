@@ -28,7 +28,7 @@ const FixedFeeModal: React.FC<modalProps> = (props) => {
       title: '固定费用计费项',
       dataIndex: 'feeName',
       key: 'feeName',
-      width: 160,      
+      width: 160,
     },
     {
       title: '解释说明',
@@ -68,6 +68,8 @@ const FixedFeeModal: React.FC<modalProps> = (props) => {
       render: (text: string, record: any) => {
         return (
           <Switch
+            checkedChildren="开启"
+            unCheckedChildren="关闭"
             defaultChecked={Boolean(record.enableFlag)}
             onChange={(...args) => billingSwitch(record, args)}
           />
@@ -84,18 +86,20 @@ const FixedFeeModal: React.FC<modalProps> = (props) => {
   };
   // 查询详情
   const queryDetail = () => {
-    setLoading(true)
+    setLoading(true);
     const { ruleCode } = currentRow;
     const params = {
-      ruleCode
+      ruleCode,
     };
-    queryListByRuleCode(params).then((res: any) => {
-      if (res.code == 200) {
-        setTableData(res.data);
-      }
-    }).finally(()=>{
-      setLoading(false)
-    })
+    queryListByRuleCode(params)
+      .then((res: any) => {
+        if (res.code == 200) {
+          setTableData(res.data);
+        }
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
 
   useEffect(() => {
@@ -121,7 +125,7 @@ const FixedFeeModal: React.FC<modalProps> = (props) => {
           rowKey="id"
           dataSource={tableData}
           pagination={false}
-        />        
+        />
       </Modal>
     </>
   );
