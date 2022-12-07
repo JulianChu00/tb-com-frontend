@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-12-02 15:18:36
+ * @LastEditTime: 2022-12-07 09:56:02
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -200,7 +200,7 @@ function PigTable(props: any, ref: any) {
   };
   // 获取车牌号下拉
   const queryCarCodeList = () => {
-    getCarList({ pageNum: 1, pageSize: 999999,carStateCode:1 }).then((res: any) => {
+    getCarList({ pageNum: 1, pageSize: 999999, carStateCode: 1 }).then((res: any) => {
       if (res.success) {
         let newObj = {};
         res.data.map((item: any) => {
@@ -782,7 +782,7 @@ function PigTable(props: any, ref: any) {
               showSearch
               style={{ width: '100%' }}
               options={allCarrier}
-              value={Number(record.freightAttributionId)}
+              value={record.freightAttributionId}
               labelInValue={true}
               fieldNames={{ label: 'company', value: 'companyId' }}
               filterOption={(input, option) => {
