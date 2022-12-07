@@ -30,6 +30,7 @@ const FeedModal: React.FC<modalProps> = (props) => {
             filterOption={(input, option) =>
               (option?.departmentName ?? '').toLowerCase().includes(input.toLowerCase())
             }
+            status={!record.loadingFactoryName ? 'error' : ''}
           />
         );
       },
@@ -53,6 +54,7 @@ const FeedModal: React.FC<modalProps> = (props) => {
             filterOption={(input, option) =>
               (option?.departmentName ?? '').toLowerCase().includes(input.toLowerCase())
             }
+            status={!record.unloadingFactoryName ? 'error' : ''}
           />
         );
       },
@@ -66,7 +68,11 @@ const FeedModal: React.FC<modalProps> = (props) => {
         return !record.isEditing ? (
           <span>{text}</span>
         ) : (
-          <Input defaultValue={text} onChange={(e) => changeUnitPrice(record, e)} />
+          <Input
+            defaultValue={text}
+            status={(!record.unitPrice && record.unitPrice !== 0) ? 'error' : ''}
+            onChange={(e) => changeUnitPrice(record, e)}
+          />
         );
       },
     },
@@ -125,6 +131,7 @@ const FeedModal: React.FC<modalProps> = (props) => {
   const [total, setTotal] = useState(0);
   const [allLoadingFarm, setAllLoadingFarm] = useState([]); // 所有装货场
   const { feedModalVisible, setFeedModalVisible, currentRow } = props;
+  const { ruleCode, mileageFeeCode: feeCode } = currentRow;
 
   // 选择装货场
   const changeLoadingFarm = (row: any, value: any, option: any) => {
@@ -143,7 +150,6 @@ const FeedModal: React.FC<modalProps> = (props) => {
   // 查询详情
   const queryDetail = () => {
     setLoading(true);
-    const { ruleCode, mileageFeeCode: feeCode } = currentRow;
     const params = {
       ruleCode,
       feeCode,
@@ -172,15 +178,17 @@ const FeedModal: React.FC<modalProps> = (props) => {
   // 新增一行
   const addRow = () => {
     const newLine = {
-      id: Date.now(),
+      id: 'add' + Date.now(),
       loadingFactoryName: '',
       unloadingFactoryName: '',
       unitPrice: '',
       calcDesc: '',
       isEditing: true,
+      ruleCode,
+      feeCode,
     };
     const copy = [...tableData];
-    copy.push(newLine);
+    copy.unshift(newLine);
     setTableData(copy);
     setTotal(copy.length);
   };
@@ -209,11 +217,25 @@ const FeedModal: React.FC<modalProps> = (props) => {
   };
   // 保存行
   const saveRow = (row: any) => {
-    updateItemRule(row).then((res: any) => {
-      if (res.code == 200) {
-        handleUpdateRow(row, 'isEditing', false);
-      }
-    });
+    if (!row.loadingFactoryName || !row.unloadingFactoryName || !row.unitPrice) {
+      message.warning('装货场、卸货场、结算价格不能为空！');
+      return;
+    }
+    if (typeof row.id === 'string' && row.id.includes('add')) {
+      delete row.id;
+    }
+    updateItemRule(row)
+      .then((res: any) => {
+        if (res.code == 200) {
+          handleUpdateRow(row, 'isEditing', false);
+          queryDetail();
+        } else {
+          message.error(res.msg || '系统错误，请稍后重试');
+        }
+      })
+      .catch(() => {
+        message.error('系统错误，请稍后重试');
+      });
   };
 
   useEffect(() => {

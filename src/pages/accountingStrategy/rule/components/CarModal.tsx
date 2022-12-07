@@ -30,6 +30,7 @@ const CarModal: React.FC<modalProps> = (props) => {
             filterOption={(input, option) =>
               (option?.plateNumber ?? '').toLowerCase().includes(input.toLowerCase())
             }
+            status={!record.plateNumber ? 'error' : ''}
           />
         );
       },
@@ -49,6 +50,7 @@ const CarModal: React.FC<modalProps> = (props) => {
             controls={false}
             min={0}
             precision={2}
+            status={!record.unitPrice && record.unitPrice != 0 ? 'error' : ''}
           />
         );
       },
@@ -108,6 +110,7 @@ const CarModal: React.FC<modalProps> = (props) => {
   const [total, setTotal] = useState(0);
   const [allPlateNumber, setAllPlateNumber] = useState([]); // 所有车牌号
   const { carModalVisible, setCarModalVisible, currentRow } = props;
+  const { ruleCode, rentalFeeCode: feeCode } = currentRow;
 
   // 选择车牌
   const changePlateNumber = (row: any, value: any, option: any) => {
@@ -124,7 +127,6 @@ const CarModal: React.FC<modalProps> = (props) => {
   // 查询详情
   const queryDetail = () => {
     setLoading(true);
-    const { ruleCode, rentalFeeCode: feeCode } = currentRow;
     const params = {
       ruleCode,
       feeCode,
@@ -151,15 +153,17 @@ const CarModal: React.FC<modalProps> = (props) => {
   // 新增一行
   const addRow = () => {
     const newLine = {
-      id: Date.now(),
+      id: 'add' + Date.now(),
       loadingFactoryName: '',
       unloadingFactoryName: '',
       unitPrice: '',
       calcDesc: '',
       isEditing: true,
+      ruleCode,
+      feeCode,
     };
     const copy = [...tableData];
-    copy.push(newLine);
+    copy.unshift(newLine);
     setTableData(copy);
     setTotal(copy.length);
   };
@@ -179,7 +183,6 @@ const CarModal: React.FC<modalProps> = (props) => {
       }
     }
     copyTable.splice(index, 1, newData);
-    // console.log('copyTable:', copyTable);
     setTableData(copyTable);
   };
   // 编辑行
@@ -188,11 +191,25 @@ const CarModal: React.FC<modalProps> = (props) => {
   };
   // 保存行
   const saveRow = (row: any) => {
-    updateItemRule(row).then((res:any)=>{
-      if(res.code==200){
-        handleUpdateRow(row, 'isEditing', false);
-      }
-    })
+    if (!row.plateNumber || (!row.unitPrice && row.unitPrice != 0)) {
+      message.warning('车牌号与价格不能为空！');
+      return;
+    }
+    if (typeof row.id === 'string' && row.id.includes('add')) {
+      delete row.id;
+    }
+    updateItemRule(row)
+      .then((res: any) => {
+        if (res.code == 200) {
+          handleUpdateRow(row, 'isEditing', false);
+          queryDetail();
+        } else {
+          message.error(res.msg || '系统错误，请稍后重试');
+        }
+      })
+      .catch(() => {
+        message.error('系统错误，请稍后重试');
+      });
   };
 
   useEffect(() => {
