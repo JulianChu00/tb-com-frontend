@@ -27,7 +27,8 @@ import {
   customerPigRollback,
   customerPigManuallyModify,
 } from '@/services/Expense';
-import { getCarList, getCompany } from '@/services/Basic';
+import { getCarList } from '@/services/Basic';
+import { queryAllCompany } from '@/services/Freight';
 import UploadFile from '../../basicManage/driverManage/UploadFile';
 import NodeMsgModal from '../components/NodeMsgModal';
 import ManualCalculationModal from '../components/ManualCalculationModal';
@@ -182,9 +183,10 @@ function PigTable(props: any, ref: any) {
   };
   // 获取运费所属公司
   const getAllCarrier = () => {
-    getCompany().then((res: any) => {
-      // const list: any = [{ company: '全部', companyId: '0' }].concat(res);
-      setAllCarrier(res);
+    queryAllCompany().then((res: any) => {
+      if (res.code == 200) {
+        setAllCarrier(res.data);
+      }
     });
   };
   // 获取承运商下拉
@@ -203,7 +205,7 @@ function PigTable(props: any, ref: any) {
   };
   // 获取车牌号下拉
   const queryCarCodeList = () => {
-    getCarList({ pageNum: 1, pageSize: 999999,carStateCode:1 }).then((res: any) => {
+    getCarList({ pageNum: 1, pageSize: 999999, carStateCode: 1 }).then((res: any) => {
       if (res.success) {
         let newObj = {};
         res.data.map((item: any) => {
@@ -580,7 +582,7 @@ function PigTable(props: any, ref: any) {
       );
     }
     // 计算 且数据入库
-    handleSapSave(new_currentRow);
+    handleSapSave({ ...new_currentRow, buttonType: 'saveData' });
   };
   // 鼠标离开事件
   const handleMouseLeave = (record: DataType) => {
@@ -816,11 +818,11 @@ function PigTable(props: any, ref: any) {
               showSearch
               style={{ width: '100%' }}
               options={allCarrier}
-              value={Number(record.freightAttributionId)}
+              value={record.freightAttributionId}
               labelInValue={true}
-              fieldNames={{ label: 'company', value: 'companyId' }}
+              fieldNames={{ label: 'depName', value: 'depId' }}
               filterOption={(input, option) => {
-                return option?.['company'].toLowerCase().includes(input.toLowerCase());
+                return option?.['depName'].toLowerCase().includes(input.toLowerCase());
               }}
               onChange={(value) => {
                 handleInputChange(value, 'freightAttributionId', record.id);

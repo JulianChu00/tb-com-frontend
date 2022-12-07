@@ -36,7 +36,8 @@ import {
 } from '@/services/Expense';
 import { getSLCheck, getCWBCheck, DEFAULT_FORMAT, getTime, combinationParams } from '../util';
 
-import { getCarList, getCompany } from '@/services/Basic';
+import { getCarList } from '@/services/Basic';
+import { queryAllCompany } from '@/services/Freight';
 
 const align = 'center';
 
@@ -254,9 +255,10 @@ function FeedTable(props: any, ref: any) {
   };
   // 获取运费所属公司
   const getAllCarrier = () => {
-    getCompany().then((res: any) => {
-      // const list: any = [{ company: '全部', companyId: '0' }].concat(res);
-      setAllCarrier(res);
+    queryAllCompany().then((res: any) => {
+      if (res.code == 200) {
+        setAllCarrier(res.data);
+      }
     });
   };
   useEffect(() => {
@@ -812,9 +814,9 @@ function FeedTable(props: any, ref: any) {
               options={allCarrier}
               value={record.freightAttributionId}
               labelInValue={true}
-              fieldNames={{ label: 'company', value: 'companyId' }}
+              fieldNames={{ label: 'depName', value: 'depId' }}
               filterOption={(input, option) => {
-                return option?.['company'].toLowerCase().includes(input.toLowerCase());
+                return option?.['depName'].toLowerCase().includes(input.toLowerCase());
               }}
               onChange={(value) => {
                 handleInputChange(value, 'freightAttributionId', record.id);
