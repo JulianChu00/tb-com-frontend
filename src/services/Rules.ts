@@ -1,10 +1,42 @@
 /**
  * 计费规则
  */
- import { apiPost, apiGet } from '@/utils/axiosFn';
+import { apiPost, apiGet } from '@/utils/axiosFn';
 
- // ------------------计费规则管理------------------
- // 主规则条件查询
- export const getAllSettleRule = async (data: any) => {
-   return await apiGet(`/logistics/settleRule/getAllSettleRule`, data);
- };
+// ------------------计费规则管理------------------
+// 主规则条件查询
+export const getAllSettleRule = async (data: any) => {
+  return await apiGet(`/logistics/settleRule/queryAllSettleRule`, data);
+};
+// 通过主规则和费用code查询计费规则明细
+export const queryItemListByFeeCode = async (data: any) => {
+  return await apiGet(`/logistics/settleRuleItem/queryItemListByFeeCode`, data);
+};
+// 通过主规则编号查询计算类计费项配置
+export const queryCalcListByRuleCode = async (data: any) => {
+  return await apiGet(`/logistics/settleRuleFixedFee/queryCalcListByRuleCode`, data);
+};
+// 通过主规则编号查询固定费用计费项配置
+export const queryListByRuleCode = async (data: any) => {
+  return await apiGet(`/logistics/settleRuleFixedFee/queryListByRuleCode`, data);
+};
+// 修改主规则计费开关
+export const updateFeeSwitch = async (data: any) => {
+  return await apiPost(`/logistics/settleRule/billingSwitchOperate`, data);
+};
+// 修改结算主规则
+export const updateMainRules = async (data: any) => {
+  return await apiPost(`/logistics/settleRule/updateSettleRule`, data);
+};
+// 修改主规则每行固定规则计费项开关
+export const updateMainRowSwitchRules = async (data: any) => {
+  return await apiPost(`/logistics/settleRuleFixedFee/enableOperate`, data);
+};
+// 修改主规则每行费用说明
+export const updateMainRowDescRules = async (data: any) => {
+  return await apiPost(`/logistics/settleRuleFixedFee/updateFixedFee`, data);
+};
+// 明细项修改
+export const updateItemRule = async (data: any) => {
+  return await apiPost(`/logistics/settleRuleItem/updateRuleItem`, data);
+};
