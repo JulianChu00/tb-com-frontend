@@ -1,22 +1,57 @@
 import React, { useState, useEffect } from 'react';
-import { Modal, Button, message, Table } from 'antd';
+import { Modal, Button, message, Table, Input, InputNumber } from 'antd';
 // import ProTable from '@ant-design/pro-table';
 import styles from '@/pages/commonStyle.less';
 import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
-import { queryItemListByFeeCode } from '@/services/Rules';
+import { queryItemListByFeeCode, updateItemRule } from '@/services/Rules';
+import { EditableProTable } from '@ant-design/pro-components';
+import lodash from 'lodash';
+const { merge } = lodash;
 interface modalProps {
   currentRow: object;
   pigTransferModal: boolean;
   setPigTransferTransModal: (val: boolean) => void;
 }
 const PigTransferRulesModal: React.FC<modalProps> = (props) => {
+  const [loading, setLoading] = useState(false);
+  const [tableData, setTableData] = useState([]);
+  const [editableKeys, setEditableRowKeys] = useState<React.Key[]>(() => []);
+  const [range, setRange] = useState({ minValue: undefined, maxValue: undefined });
+  const { pigTransferModal, setPigTransferTransModal, currentRow } = props;
+
   const columns = [
     {
       title: '重车运输区间（KM）',
-      dataIndex: '',
+      dataIndex: ['minValue', 'maxValue'],
       key: '',
       // width: 160,
       align: 'center',
+      ellipsis: true,
+      renderFormItem: (_, { record }) => {
+        return (
+          <div style={{ display: 'flex', justifyContent: 'space-around' }}>
+            <InputNumber
+              controls={false}
+              precision={2}
+              min={0}
+              defaultValue={record.minValue}
+              onChange={(value: any) => {
+                setRange({ ...range, minValue: value });
+              }}
+            />
+            <span>-</span>
+            <InputNumber
+              controls={false}
+              precision={2}
+              min={0}
+              defaultValue={record.maxValue}
+              onChange={(value: any) => {
+                setRange({ ...range, maxValue: value });
+              }}
+            />
+          </div>
+        );
+      },
       render: (text: any, record: any) => {
         return (
           <span>
@@ -31,8 +66,14 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
       key: 'unitPrice',
       // width: 120,
       align: 'center',
-      render: (text: any) => {
-        return <span>{text ?? '-'}</span>;
+      ellipsis: true,
+      renderFormItem: ({ index }, { record }) => {
+        const unitPrice = tableData[index]?.unitPrice ?? 'readonly';
+        return unitPrice !== 'readonly' && unitPrice !== '按趟结算' ? (
+          <InputNumber controls={false} precision={2} min={0} />
+        ) : (
+          <span>{record.unitPrice ?? '-'}</span>
+        );
       },
     },
     {
@@ -41,8 +82,14 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
       key: 'price24h1',
       // width: 120,
       align: 'center',
-      render: (text: any) => {
-        return <span>{text ?? '-'}</span>;
+      ellipsis: true,
+      renderFormItem: ({ index }, { record }) => {
+        const price24h1 = tableData[index]?.price24h1 ?? 'readonly';
+        return price24h1 !== 'readonly' ? (
+          <InputNumber controls={false} precision={2} min={0} />
+        ) : (
+          <span>{record.price24h1 ?? '-'}</span>
+        );
       },
     },
     {
@@ -50,8 +97,14 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
       dataIndex: 'price24h2',
       key: 'price24h2',
       align: 'center',
-      render: (text: any) => {
-        return <span>{text ?? '-'}</span>;
+      ellipsis: true,
+      renderFormItem: ({ index }, { record }) => {
+        const price24h2 = tableData[index]?.price24h2 ?? 'readonly';
+        return price24h2 !== 'readonly' ? (
+          <InputNumber controls={false} precision={2} min={0} />
+        ) : (
+          <span>{record.price24h2 ?? '-'}</span>
+        );
       },
     },
     {
@@ -59,8 +112,14 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
       dataIndex: 'price24h3',
       key: 'price24h3',
       align: 'center',
-      render: (text: any) => {
-        return <span>{text ?? '-'}</span>;
+      ellipsis: true,
+      renderFormItem: ({ index }, { record }) => {
+        const price24h3 = tableData[index]?.price24h3 ?? 'readonly';
+        return price24h3 !== 'readonly' ? (
+          <InputNumber controls={false} precision={2} min={0} />
+        ) : (
+          <span>{record.price24h3 ?? '-'}</span>
+        );
       },
     },
     {
@@ -68,26 +127,28 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
       dataIndex: 'remark',
       key: 'remark',
       align: 'center',
-      render: (text: any) => {
-        return <span>{text ?? '-'}</span>;
-      },
+      ellipsis: true,
     },
     {
       title: '操作人',
-      dataIndex: '',
-      key: '',
+      dataIndex: 'updateBy',
+      key: 'updateBy',
       width: 120,
       align: 'center',
+      readonly: '操作人',
+      ellipsis: true,
       render: (text: any, record: any) => {
         return <span>{(record.updateBy || record.createBy) ?? '-'}</span>;
       },
     },
     {
       title: '修改时间',
-      dataIndex: '',
-      key: '',
+      dataIndex: 'updateTime',
+      key: 'updateTime',
       width: 160,
       align: 'center',
+      readonly: '修改时间',
+      ellipsis: true,
       render: (text: any, record: any) => {
         return <span>{(record.updateTime || record.createTime) ?? '-'}</span>;
       },
@@ -98,19 +159,22 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
       key: 'action',
       width: 100,
       align: 'center',
-      render: () => {
+      valueType: 'option',
+      render: (text, record, _, action) => {
         return (
           <div style={{ color: '#1890ff', fontSize: '16px' }}>
-            <EditOutlined style={{ cursor: 'pointer' }} />
+            <EditOutlined
+              style={{ cursor: 'pointer' }}
+              onClick={() => {
+                action?.startEditable?.(record.id);
+              }}
+            />
             <DeleteOutlined disabled style={{ marginLeft: '20px', cursor: 'no-drop' }} />
           </div>
         );
       },
     },
   ];
-  const [loading, setLoading] = useState(false);
-  const [tableData, setTableData] = useState([]);
-  const { pigTransferModal, setPigTransferTransModal, currentRow } = props;
 
   const handleCancel = () => {
     setPigTransferTransModal(false);
@@ -121,14 +185,15 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
   };
   // 查询详情
   const queryDetail = () => {
+    setLoading(true);
     const { ruleCode, mileageFeeCode: feeCode } = currentRow;
-    console.log('currentRow==================>', currentRow);
     const params = {
       ruleCode,
       feeCode,
     };
     queryItemListByFeeCode(params)
       .then((res: any) => {
+        setLoading(false);
         if (res.code !== 200) {
           message.error(res.msg);
           return;
@@ -136,10 +201,24 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
         setTableData(res.data);
       })
       .catch((err) => {
+        setLoading(false);
         message.error(err);
       });
   };
-
+  // 修改每行规则明细
+  const UpdateItemRule = (rowData: any) => {
+    updateItemRule(rowData)
+      .then((res: any) => {
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        queryDetail();
+      })
+      .catch((err: any) => {
+        message.error(err);
+      });
+  };
   useEffect(() => {
     queryDetail();
   }, []);
@@ -158,14 +237,26 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
             *注意：此处新增或删除后，会对里程运费结算有影响，请注意！！！按趟结算每次累加，例如：第一次2600，第二次400，第三次400
           </span>
         </div>
-        <Table
+        <EditableProTable
           className={styles.proTable}
           columns={columns}
           loading={loading}
           bordered
           rowKey="id"
-          dataSource={tableData}
+          value={tableData}
           pagination={false}
+          // 关闭默认的新建按钮
+          recordCreatorProps={false}
+          editable={{
+            type: 'multiple',
+            editableKeys,
+            actionRender: (row, config, defaultDom) => [defaultDom.save, defaultDom.cancel],
+            onSave: async (rowKey, data, row) => {
+              merge(data, range);
+              UpdateItemRule(data);
+            },
+            onChange: setEditableRowKeys,
+          }}
         />
       </Modal>
     </>

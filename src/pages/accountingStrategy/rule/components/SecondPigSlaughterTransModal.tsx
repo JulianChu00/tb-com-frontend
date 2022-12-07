@@ -1,22 +1,56 @@
 import React, { useState, useEffect } from 'react';
-import { Modal, Button, message, Table } from 'antd';
+import { Modal, Button, message, Table, InputNumber } from 'antd';
 // import ProTable from '@ant-design/pro-table';
 import styles from '@/pages/commonStyle.less';
 import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
-import { queryItemListByFeeCode } from '@/services/Rules';
+import { queryItemListByFeeCode, updateItemRule } from '@/services/Rules';
+import { EditableProTable } from '@ant-design/pro-components';
+import { merge } from 'lodash';
 interface modalProps {
   currentRow: object;
   secondPigSlaughterTransModal: boolean;
   setSecondPigSlaughterTransModal: (val: boolean) => void;
 }
 const SecondPigSlaughterRulesTransModal: React.FC<modalProps> = (props) => {
+  const [loading, setLoading] = useState(false);
+  const [tableData, setTableData] = useState([]);
+  const [editableKeys, setEditableRowKeys] = useState<React.Key[]>(() => []);
+  const [range, setRange] = useState({ minValue: undefined, maxValue: undefined });
+  const { secondPigSlaughterTransModal, setSecondPigSlaughterTransModal, currentRow } = props;
+
   const columns = [
     {
       title: '运输区间（KM）',
-      dataIndex: '',
+      dataIndex: ['minValue', 'maxValue'],
       key: '',
       // width: 160,
       align: 'center',
+      ellipsis: true,
+      renderFormItem: (_, { record }) => {
+        return (
+          <div style={{ display: 'flex', justifyContent: 'space-around' }}>
+            <InputNumber
+              controls={false}
+              precision={2}
+              min={0}
+              defaultValue={record.minValue}
+              onChange={(value: any) => {
+                setRange({ ...range, minValue: value });
+              }}
+            />
+            <span>-</span>
+            <InputNumber
+              controls={false}
+              precision={2}
+              min={0}
+              defaultValue={record.maxValue}
+              onChange={(value: any) => {
+                setRange({ ...range, maxValue: value });
+              }}
+            />
+          </div>
+        );
+      },
       render: (text: any, record: any) => {
         return (
           <span>
@@ -31,8 +65,14 @@ const SecondPigSlaughterRulesTransModal: React.FC<modalProps> = (props) => {
       key: 'unitPrice',
       // width: 120,
       align: 'center',
-      render: (text: any) => {
-        return <span>{text ?? '-'}</span>;
+      ellipsis: true,
+      renderFormItem: ({ index }, { record }) => {
+        const unitPrice = tableData[index]?.unitPrice ?? 'readonly';
+        return unitPrice !== 'readonly' ? (
+          <InputNumber controls={false} precision={2} min={0} />
+        ) : (
+          <span>{record.unitPrice ?? '-'}</span>
+        );
       },
     },
     {
@@ -41,8 +81,14 @@ const SecondPigSlaughterRulesTransModal: React.FC<modalProps> = (props) => {
       key: 'heavyFreightUnitPrice',
       // width: 120,
       align: 'center',
-      render: (text: any) => {
-        return <span>{text ?? '-'}</span>;
+      ellipsis: true,
+      renderFormItem: ({ index }, { record }) => {
+        const heavyFreightUnitPrice = tableData[index]?.heavyFreightUnitPrice ?? 'readonly';
+        return heavyFreightUnitPrice !== 'readonly' ? (
+          <InputNumber controls={false} precision={2} min={0} />
+        ) : (
+          <span>{record.heavyFreightUnitPrice ?? '-'}</span>
+        );
       },
     },
     {
@@ -50,8 +96,14 @@ const SecondPigSlaughterRulesTransModal: React.FC<modalProps> = (props) => {
       dataIndex: 'fixedFee',
       key: 'fixedFee',
       align: 'center',
-      render: (text: any) => {
-        return <span>{text ?? '-'}</span>;
+      ellipsis: true,
+      renderFormItem: ({ index }, { record }) => {
+        const fixedFee = tableData[index]?.fixedFee ?? 'readonly';
+        return fixedFee !== 'readonly' ? (
+          <InputNumber controls={false} precision={2} min={0} />
+        ) : (
+          <span>{record.fixedFee ?? '-'}</span>
+        );
       },
     },
     {
@@ -59,26 +111,28 @@ const SecondPigSlaughterRulesTransModal: React.FC<modalProps> = (props) => {
       dataIndex: 'remark',
       key: 'remark',
       align: 'center',
-      render: (text: any) => {
-        return <span>{text ?? '-'}</span>;
-      },
+      ellipsis: true,
     },
     {
       title: '操作人',
-      dataIndex: '',
-      key: '',
+      dataIndex: 'updateBy',
+      key: 'updateBy',
       width: 120,
       align: 'center',
+      readonly: '操作人',
+      ellipsis: true,
       render: (text: any, record: any) => {
         return <span>{(record.updateBy || record.createBy) ?? '-'}</span>;
       },
     },
     {
       title: '修改时间',
-      dataIndex: '',
-      key: '',
+      dataIndex: 'updateTime',
+      key: 'updateTime',
       width: 160,
       align: 'center',
+      readonly: '修改时间',
+      ellipsis: true,
       render: (text: any, record: any) => {
         return <span>{(record.updateTime || record.createTime) ?? '-'}</span>;
       },
@@ -89,19 +143,22 @@ const SecondPigSlaughterRulesTransModal: React.FC<modalProps> = (props) => {
       key: 'action',
       width: 100,
       align: 'center',
-      render: () => {
+      valueType: 'option',
+      render: (text, record, _, action) => {
         return (
           <div style={{ color: '#1890ff', fontSize: '16px' }}>
-            <EditOutlined style={{ cursor: 'pointer' }} />
+            <EditOutlined
+              style={{ cursor: 'pointer' }}
+              onClick={() => {
+                action?.startEditable?.(record.id);
+              }}
+            />
             <DeleteOutlined disabled style={{ marginLeft: '20px', cursor: 'no-drop' }} />
           </div>
         );
       },
     },
   ];
-  const [loading, setLoading] = useState(false);
-  const [tableData, setTableData] = useState([]);
-  const { secondPigSlaughterTransModal, setSecondPigSlaughterTransModal, currentRow } = props;
 
   const handleCancel = () => {
     setSecondPigSlaughterTransModal(false);
@@ -112,14 +169,15 @@ const SecondPigSlaughterRulesTransModal: React.FC<modalProps> = (props) => {
   };
   // 查询详情
   const queryDetail = () => {
+    setLoading(true);
     const { ruleCode, mileageFeeCode: feeCode } = currentRow;
-    console.log('currentRow==================>', currentRow);
     const params = {
       ruleCode,
       feeCode,
     };
     queryItemListByFeeCode(params)
       .then((res: any) => {
+        setLoading(false);
         if (res.code !== 200) {
           message.error(res.msg);
           return;
@@ -127,10 +185,27 @@ const SecondPigSlaughterRulesTransModal: React.FC<modalProps> = (props) => {
         setTableData(res.data);
       })
       .catch((err) => {
+        setLoading(false);
         message.error(err);
       });
   };
-
+  // 修改每行规则明细
+  const UpdateItemRule = (rowData: any) => {
+    setLoading(true);
+    updateItemRule(rowData)
+      .then((res: any) => {
+        setLoading(false);
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        queryDetail();
+      })
+      .catch((err: any) => {
+        setLoading(false);
+        message.error(err);
+      });
+  };
   useEffect(() => {
     queryDetail();
   }, []);
@@ -149,14 +224,26 @@ const SecondPigSlaughterRulesTransModal: React.FC<modalProps> = (props) => {
             *注意：此处新增或删除后，会对里程运费结算有影响，请注意！！！
           </span>
         </div>
-        <Table
+        <EditableProTable
           className={styles.proTable}
           columns={columns}
           loading={loading}
           bordered
           rowKey="id"
-          dataSource={tableData}
+          value={tableData}
           pagination={false}
+          // 关闭默认的新建按钮
+          recordCreatorProps={false}
+          editable={{
+            type: 'multiple',
+            editableKeys,
+            actionRender: (row, config, defaultDom) => [defaultDom.save, defaultDom.cancel],
+            onSave: async (rowKey, data, row) => {
+              merge(data, range);
+              UpdateItemRule(data);
+            },
+            onChange: setEditableRowKeys,
+          }}
         />
       </Modal>
     </>
