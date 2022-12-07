@@ -26,6 +26,7 @@ import {
   getDriverBindInfo,
   getCompany,
   checkCarExists,
+  getCarrierById,
 } from '@/services/Basic';
 import { getModelFile } from '@/services/Logistics';
 import { history, useModel } from 'umi'; // 路由跳转
@@ -186,6 +187,7 @@ const App: React.FC = () => {
         data &&
           data.forEach((item: any) => {
             item['name&idCard'] = item.driverName + ' ' + item.idCard;
+            item['name&phone'] = item.driverName + ' ' + item.phone;
           });
         setDriverOptions(data);
       }
@@ -326,6 +328,18 @@ const App: React.FC = () => {
     setCurrentCarrier(option);
     form.setFieldsValue({ manageCompanyCode: value });
     changeManageCompany(value, option);
+    // 带出合同有效期
+    getCarrierById({ id: value }).then((res: any) => {
+      if (res.code == 200) {
+        const { contractStartTime, contractEndTime } = res.data;
+        form.setFieldsValue({
+          contractTime: [
+            moment(contractStartTime, 'YYYY-MM-DD'),
+            moment(contractEndTime, 'YYYY-MM-DD'),
+          ],
+        });
+      }
+    });
   };
   const changeManageCompany = (value, option) => {
     setCurrentManageCompany(option);
@@ -522,10 +536,10 @@ const App: React.FC = () => {
                 // value={currentDriver.driverId}
                 style={{ width: 280 }}
                 options={driverOptions}
-                fieldNames={{ label: 'driverName', value: 'driverId' }}
+                fieldNames={{ label: 'name&phone', value: 'driverId' }}
                 onChange={changeDriver}
                 filterOption={(input, option) => {
-                  return option?.['driverName'].toLowerCase().includes(input.toLowerCase());
+                  return option?.['name&phone'].toLowerCase().includes(input.toLowerCase());
                 }}
               />
             </Form.Item>
@@ -537,10 +551,10 @@ const App: React.FC = () => {
                 // value={currentSecondDriver.driverId}
                 style={{ width: 280 }}
                 options={driverOptions}
-                fieldNames={{ label: 'driverName', value: 'driverId' }}
+                fieldNames={{ label: 'name&phone', value: 'driverId' }}
                 onChange={changeSecondDriver}
                 filterOption={(input, option) => {
-                  return option?.['driverName'].toLowerCase().includes(input.toLowerCase());
+                  return option?.['name&phone'].toLowerCase().includes(input.toLowerCase());
                 }}
               />
             </Form.Item>

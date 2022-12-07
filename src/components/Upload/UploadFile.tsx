@@ -43,8 +43,8 @@ const UploadFile: React.FC<uploadProps> = (props) => {
       },
     ];
     const { fileName } = value;
-    
-    if(['.jpg','.jpeg','.png','.gif','.bmp','.webp','.svg'].includes(fileName)){
+    const [name,filetype] = fileName.split('.')    
+    if(['jpg','jpeg','png','gif','bmp','webp','svg'].includes(filetype)){
       listType = 'picture-card';
     }
   }
