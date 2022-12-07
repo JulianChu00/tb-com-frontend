@@ -7,7 +7,7 @@ import { queryItemListByFeeCode, updateItemRule } from '@/services/Rules';
 import { getAllFeedUnit } from '@/services/Logistics';
 import type { ActionType } from '@ant-design/pro-components';
 import { EditableProTable } from '@ant-design/pro-components';
-import { cloneDeep } from 'lodash';
+import { cloneDeep, merge } from 'lodash';
 interface modalProps {
   currentRow: object;
   feedTransModal: boolean;
@@ -17,6 +17,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
   const actionRef = useRef<ActionType>();
   const [loading, setLoading] = useState(false);
   const [tableData, setTableData] = useState([]);
+  const [extraParams, setExtraParams] = useState({});
   const [editableKeys, setEditableRowKeys] = useState<React.Key[]>(() => []);
   const [allLoadingFarm, setAllLoadingFarm] = useState([]); // 所有装货场
   const { feedTransModal, setFeedTransModal, currentRow } = props;
@@ -36,6 +37,14 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
         showSearch: true,
         filterOption: (input: any, option: any) =>
           (option?.departmentName ?? '').toLowerCase().includes(input.toLowerCase()),
+        onChange: (value, option) => {
+          const { departmentCode, departmentName } = option;
+          setExtraParams({
+            ...extraParams,
+            loadingFactoryCode: departmentCode,
+            loadingFactoryName: departmentName,
+          });
+        },
       },
     },
     {
@@ -52,6 +61,14 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
         showSearch: true,
         filterOption: (input: any, option: any) =>
           (option?.departmentName ?? '').toLowerCase().includes(input.toLowerCase()),
+        onChange: (value, option) => {
+          const { departmentCode, departmentName } = option;
+          setExtraParams({
+            ...extraParams,
+            unloadingFactoryCode: departmentCode,
+            unloadingFactoryName: departmentName,
+          });
+        },
       },
     },
     {
@@ -63,8 +80,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       align: 'center',
       renderFormItem: ({ index }, { record }) => {
         const unitPrice = tableData[index]?.unitPrice ?? 'readonly';
-        console.log('unitPrice===========>', unitPrice, record, index, tableData[index]);
-        return unitPrice !== 'readonly' || index == tableData.length ? (
+        return unitPrice !== 'readonly' || record.id.toString().indexOf('add') > -1 ? (
           <InputNumber controls={false} precision={2} min={0} />
         ) : (
           <span>{record.unitPrice ?? '-'}</span>
@@ -146,6 +162,10 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
   // 修改每行规则明细
   const UpdateItemRule = (rowData: any) => {
     setLoading(true);
+    if (rowData.id.toString().indexOf('add') > -1) {
+      rowData.id = null;
+      merge(rowData, extraParams);
+    }
     updateItemRule(rowData)
       .then((res: any) => {
         setLoading(false);
@@ -153,7 +173,6 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
           message.error(res.msg);
           return;
         }
-        // queryDetail();
         const newTableData = cloneDeep(tableData);
         newTableData.splice(rowData.index, 1, rowData);
         setTableData(newTableData);
@@ -168,8 +187,8 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
     setLoading(true);
     const { ruleCode, mileageFeeCode: feeCode } = currentRow;
     const params = {
-      ruleCode: 'sr_w_012',
-      feeCode: '3008',
+      ruleCode,
+      feeCode,
     };
     queryItemListByFeeCode(params)
       .then((res: any) => {
@@ -205,7 +224,9 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
             onClick={() => {
               actionRef.current?.addEditRecord?.(
                 {
-                  id: Date.now(),
+                  id: Date.now() + 'add',
+                  ruleCode: currentRow.ruleCode,
+                  feeCode: currentRow.mileageFeeCode,
                 },
                 { position: 'top' },
               );
@@ -232,7 +253,6 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
             editableKeys,
             actionRender: (row, config, defaultDom) => [defaultDom.save, defaultDom.cancel],
             onSave: async (rowKey, data, row) => {
-              console.log(rowKey, data, row);
               UpdateItemRule(data);
             },
             onChange: setEditableRowKeys,
