@@ -94,7 +94,7 @@ export default function CustomerTab() {
     return newParams;
   };
   //   初始化列表
-  const queryDataList = (params: any = { pageNum: 1, pageSize: 20 }) => {
+  const queryDataList = (params: any = { pageNum: 1, pageSize: 20 }) => {    
     const newParams = handleParams(params);
     setLoading(true);
     getAllSettleRule(newParams)
@@ -226,7 +226,7 @@ export default function CustomerTab() {
       hideInTable: true,
     },
     {
-      title: '车辆属性',
+      title: '车辆性质',
       dataIndex: 'carSubAttributeDesc',
       key: 'carSubAttributeCodeListStr',
       width: 100,
