@@ -206,7 +206,7 @@ function FeedTable(props: any, ref: any) {
   };
   // 获取车牌号下拉
   const queryCarCodeList = () => {
-    getCarList({ pageNum: 1, pageSize: 999999,carStateCode:1 }).then((res: any) => {
+    getCarList({ pageNum: 1, pageSize: 999999, carStateCode: 1 }).then((res: any) => {
       if (res.success) {
         let newObj = {};
         res.data.map((item: any) => {
@@ -716,10 +716,11 @@ function FeedTable(props: any, ref: any) {
             const goodsList = goodsInfoJson ? JSON.parse(goodsInfoJson) : [];
             return (
               <>
-                {goodsList.map((item: any) => {
+                {goodsList.map((item: any, index: number) => {
                   return (
                     <Tooltip
                       placement="top"
+                      key={index}
                       title={
                         <div>
                           <span>死亡数：【{deathQuantity}头】</span>

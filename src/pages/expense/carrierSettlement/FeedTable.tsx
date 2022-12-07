@@ -770,10 +770,11 @@ function FeedTable(props: any, ref: any) {
             const goodsList = goodsInfoJson ? JSON.parse(goodsInfoJson) : [];
             return (
               <>
-                {goodsList.map((item: any) => {
+                {goodsList.map((item: any, index: number) => {
                   return (
                     <Tooltip
                       placement="top"
+                      key={index}
                       title={
                         <div>
                           <span>死亡数：【{deathQuantity}头】</span>
@@ -1167,8 +1168,8 @@ function FeedTable(props: any, ref: any) {
     },
     {
       title: '管理公司',
-      dataIndex: 'carTypeCodeList',
-      key: 'carTypeCodeList',
+      dataIndex: 'manageCompanyCodeList',
+      key: 'manageCompanyCodeList',
       width: 100,
       align: align,
       valueType: 'select',

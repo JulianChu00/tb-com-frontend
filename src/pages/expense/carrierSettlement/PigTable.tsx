@@ -820,10 +820,11 @@ function PigTable(props: any, ref: any) {
             const goodsList = goodsInfoJson ? JSON.parse(goodsInfoJson) : [];
             return (
               <>
-                {goodsList.map((item: any) => {
+                {goodsList.map((item: any, index: number) => {
                   return (
                     <Tooltip
                       placement="top"
+                      key={index}
                       title={
                         <div>
                           <span>死亡数：【{deathQuantity}头】</span>
