@@ -39,6 +39,7 @@ export default function CarrierTab() {
   const [feedModalVisible, setFeedModalVisible] = useState(false); // 饲料规则弹窗
   const [carModalVisible, setCarModalVisible] = useState(false); // 车辆规则弹窗
   const [currentRow, setCurrentRow] = useState({});
+  const [pageProps, setPageProps] = useState({}); // 主表查询参数
   // const [editableKeys, setEditableRowKeys] = useState<React.Key[]>(() => []);
   const [feeSwitchparams, setFeeSwitchparams] = useState({});
   // 分页 当前页
@@ -84,7 +85,18 @@ export default function CarrierTab() {
   };
   // 保存行
   const saveRecord = (row: any) => {
-    handleUpdateRow(row, 'isEditing', false);
+    updateMainRules(row)
+      .then((res: any) => {
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        queryCarrierRuleList(pageParams);
+      })
+      .catch((err: any) => {
+        message.error(err);
+      });
+    // handleUpdateRow(row, 'isEditing', false);
   };
   // 计费开关操作
   const switchChange = (row: any) => {
@@ -98,19 +110,6 @@ export default function CarrierTab() {
         const newTableData = cloneDeep(tableData);
         newTableData[index].billingSwitch = feeSwitchparams.billingSwitch;
         setTableData(newTableData);
-      })
-      .catch((err: any) => {
-        message.error(err);
-      });
-  };
-  const UpdateMainRules = (rowData: any) => {
-    updateMainRules(rowData)
-      .then((res: any) => {
-        if (res.code !== 200) {
-          message.error(res.msg);
-          return;
-        }
-        queryDataList(pageParams);
       })
       .catch((err: any) => {
         message.error(err);
@@ -156,12 +155,13 @@ export default function CarrierTab() {
     {
       title: '车辆类型',
       dataIndex: 'carTypeCode',
-      key: 'carTypeCode',
+      key: 'carTypeCodeListStr',
       width: 100,
       align: 'center',
       valueType: 'select',
       fieldProps: {
         mode: 'multiple',
+        maxTagCount: 1,
       },
       valueEnum: formatDictData(carTypeList),
     },
@@ -180,13 +180,17 @@ export default function CarrierTab() {
     }, */
     {
       title: '车辆性质',
-      dataIndex: 'carSubAttributeCode',
-      key: 'carSubAttributeCode',
+      dataIndex: 'carSubAttributeDesc',
+      key: 'carSubAttributeCodeListStr',
       width: 100,
       align: 'center',
       valueType: 'select',
       valueEnum: formatDictData(carSubAttributeList),
       hideInTable: true, //不出现在表格列中
+      fieldProps: {
+        mode: 'multiple',
+        maxTagCount: 1,
+      },
     },
     {
       title: '车牌号',
@@ -468,20 +472,22 @@ export default function CarrierTab() {
     setOrderTypeList(order_type);
   };
   // 手动查询
-  const handleSubmit = (pageProps?: any) => {
-    pageProps.carTypeCodeListStr = pageProps.carTypeCode?.join(',');
-    pageProps.carSubAttributeCode = pageProps.carSubAttributeCode
-      ? +pageProps.carSubAttributeCode
-      : null;
-    delete pageProps.carTypeCode;
+  const handleSubmit = (pageProps: any) => {
+    pageProps.carTypeCodeListStr = pageProps.carTypeCodeListStr?.join(',');
+    pageProps.carSubAttributeCodeListStr = pageProps.carSubAttributeCodeListStr?.join(',');
+    setPageProps(pageProps);
     setPageParams({ pageNum: 1, pageSize: 20 }, (data: any) => {
-      queryCarrierRuleList(pageProps);
+      queryCarrierRuleList(pageProps, data);
     });
   };
   // 查询方法
-  const queryCarrierRuleList = (pageProps?: any) => {
+  const queryCarrierRuleList = (_pageProps?: any, pagination?: any) => {
     setLoading(true);
-    const params = getQueryParams(pageProps);
+    const params = {
+      ...(_pageProps || pageProps),
+      ...(pagination || pageParams),
+      category: 2,
+    };
     getAllSettleRule(params)
       .then((res: any) => {
         if (res.code == 200) {
@@ -495,16 +501,15 @@ export default function CarrierTab() {
   };
   // 重置列表
   const handleReset = () => {
-    tableRef?.current?.reset();
-    handlePageParams({
-      pageNum: 1,
-      pageSize: 20,
-    });
+    // tableRef?.current?.reset();
+    queryCarrierRuleList({},{pageSize:20,pageNum:1})
+    setPageParams({pageSize:20,pageNum:1})
+    setPageProps({})
   };
   // 分页查询
   const handlePageParams = (obj: any) => {
     setPageParams(obj, (data: any) => {
-      queryCarrierRuleList(data);
+      queryCarrierRuleList(pageProps, obj);
     });
   };
   // 刷新列表

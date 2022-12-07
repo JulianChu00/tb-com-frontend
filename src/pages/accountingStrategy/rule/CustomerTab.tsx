@@ -9,7 +9,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 
 import { GridContent } from '@ant-design/pro-layout';
-import type { ActionType } from '@ant-design/pro-table';
+import { ActionType, ProTable } from '@ant-design/pro-table';
 import { EditableProTable } from '@ant-design/pro-components';
 import {
   SearchOutlined,
@@ -52,6 +52,7 @@ export default function CustomerTab() {
   const [secondPigSlaughterTransModal, setSecondPigSlaughterTransModal] = useState(false); // 肥猪送宰（二次育肥）规则详情弹窗
   const [editableKeys, setEditableRowKeys] = useState<React.Key[]>(() => []);
   const [feeSwitchparams, setFeeSwitchparams] = useState({});
+  const [queryParams, setQueryParams] = useState({});
 
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
@@ -82,9 +83,11 @@ export default function CustomerTab() {
       }
     });
   };
-  const handleParams = (params: any) => {
+  // 处理查询参数
+  const handleParams = (params: any, pages: any) => {
     const { deptIdListStr, carSubAttributeCodeListStr, carTypeCodeListStr } = params;
     const newParams = {
+      ...pages,
       ...params,
       deptIdListStr: deptIdListStr?.toString(),
       carSubAttributeCodeListStr: carSubAttributeCodeListStr?.toString(),
@@ -94,8 +97,8 @@ export default function CustomerTab() {
     return newParams;
   };
   //   初始化列表
-  const queryDataList = (params: any = { pageNum: 1, pageSize: 20 }) => {
-    const newParams = handleParams(params);
+  const queryDataList = (params: any = {}, pages: any = { pageNum: 1, pageSize: 20 }) => {
+    const newParams = handleParams(params, pages);
     setLoading(true);
     getAllSettleRule(newParams)
       .then((res: any) => {
@@ -106,6 +109,7 @@ export default function CustomerTab() {
         setLoading(false);
         setTableData(res.rows);
         setTotalData(res.total);
+        editableKeys.forEach((val) => tableRef?.current?.cancelEditable(val));
       })
       .catch((err) => {
         setLoading(false);
@@ -119,25 +123,29 @@ export default function CustomerTab() {
   }, []);
   // 分页查询
   const handlePageParams = (obj: any) => {
-    setPageParams(obj, (data: any) => {
-      queryDataList(data);
+    setPageParams(obj, (pages: any) => {
+      queryDataList(queryParams, pages);
     });
   };
   //   重置
   const handleReset = () => {
     tableRef?.current?.reset();
-    handlePageParams({
-      pageNum: 1,
-      pageSize: 20,
-    });
+    setQueryParams({});
+    setPageParams(
+      {
+        pageNum: 1,
+        pageSize: 20,
+      },
+      (pages: any) => {
+        queryDataList(pages);
+      },
+    );
   };
   // 查看单个固定费用
   const viewDetail = (row: any) => {
     setCurrentRow(row);
     setFixedFeeModalVisible(true);
   };
-  // 编辑行
-  const editRecord = (row: any) => {};
   // 查看说明
   const explainRecord = (row: any) => {
     setCurrentRow(row);
@@ -168,8 +176,10 @@ export default function CustomerTab() {
   };
   // 计费开关操作
   const switchChange = () => {
+    setLoading(true);
     updateFeeSwitch(feeSwitchparams)
       .then((res: any) => {
+        setLoading(false);
         if (res.code !== 200) {
           message.error(res.msg);
           return;
@@ -180,12 +190,15 @@ export default function CustomerTab() {
         setTableData(newTableData);
       })
       .catch((err: any) => {
+        setLoading(false);
         message.error(err);
       });
   };
   const UpdateMainRules = (rowData: any) => {
+    setLoading(true);
     updateMainRules(rowData)
       .then((res: any) => {
+        setLoading(false);
         if (res.code !== 200) {
           message.error(res.msg);
           return;
@@ -195,6 +208,7 @@ export default function CustomerTab() {
         setTableData(newTableData);
       })
       .catch((err: any) => {
+        setLoading(false);
         message.error(err);
       });
   };
@@ -226,7 +240,7 @@ export default function CustomerTab() {
       hideInTable: true,
     },
     {
-      title: '车辆属性',
+      title: '车辆性质',
       dataIndex: 'carSubAttributeDesc',
       key: 'carSubAttributeCodeListStr',
       width: 100,
@@ -275,14 +289,16 @@ export default function CustomerTab() {
           width: 100,
           align: 'center',
           readonly: '大区',
+          ellipsis: true,
         },
         {
           title: '业务类型',
           dataIndex: 'orderTypeDesc',
           key: 'orderTypeDesc',
-          width: 100,
+          width: 120,
           align: 'center',
           readonly: '业务类型',
+          ellipsis: true,
         },
         {
           title: '车辆属性',
@@ -293,6 +309,7 @@ export default function CustomerTab() {
           valueType: 'select',
           valueEnum: formatDictData(carSubAttributeList),
           readonly: '车辆属性',
+          ellipsis: true,
         },
         {
           title: '车辆类型',
@@ -303,6 +320,7 @@ export default function CustomerTab() {
           valueType: 'select',
           valueEnum: formatDictData(carTypeList),
           readonly: '车辆类型',
+          ellipsis: true,
         },
       ],
     },
@@ -328,17 +346,24 @@ export default function CustomerTab() {
           key: 'shuntingFeeValue',
           width: 100,
           align: 'center',
-          renderFormItem: ({ index }, { record, isEditable }) => {
-            const shuntingFeeValue = tableData[index]?.shuntingFeeValue || '';
-            return isEditable && shuntingFeeValue ? (
+          ellipsis: true,
+          formItemProps: () => {
+            return {
+              rules: [{ required: true, message: '此项为必填项' }],
+            };
+          },
+          renderFormItem: ({ index }, { record }) => {
+            const shuntingFeeValue = tableData[index]?.shuntingFeeValue ?? 'readonly';
+            return shuntingFeeValue !== 'readonly' ? (
               <InputNumber controls={false} precision={2} min={0} />
             ) : (
-              <span>{record.shuntingFeeValue || '-'}</span>
+              <span>{record.shuntingFeeValue ?? '-'}</span>
             );
           },
           render: (text, record) => {
-            return record.shuntingFeeValue ? (
-              <Tooltip title={`${text}元/KM ${record.shuntingFeeDesc}`}>
+            const trueValue = record.shuntingFeeValue ?? 'false';
+            return trueValue !== 'false' ? (
+              <Tooltip title={`${record.shuntingFeeValue}元/KM ${record.shuntingFeeDesc}`}>
                 <span>{text}</span>
               </Tooltip>
             ) : (
@@ -360,17 +385,24 @@ export default function CustomerTab() {
           key: 'ventingFeeValue',
           width: 100,
           align: 'center',
-          renderFormItem: ({ index }, { record, isEditable }) => {
-            const ventingFeeValue = tableData[index]?.ventingFeeValue || '';
-            return isEditable && ventingFeeValue ? (
+          ellipsis: true,
+          formItemProps: () => {
+            return {
+              rules: [{ required: true, message: '此项为必填项' }],
+            };
+          },
+          renderFormItem: ({ index }, { record }) => {
+            const ventingFeeValue = tableData[index]?.ventingFeeValue ?? 'readonly';
+            return ventingFeeValue !== 'readonly' ? (
               <InputNumber controls={false} precision={2} min={0} />
             ) : (
-              <span>{record.ventingFeeValue || '-'}</span>
+              <span>{record.ventingFeeValue ?? '-'}</span>
             );
           },
           render: (text, record) => {
-            return record.ventingFeeValue ? (
-              <Tooltip title={`${text}元/KM ${record.ventingFeeDesc}`}>
+            const trueValue = record.ventingFeeValue ?? 'false';
+            return trueValue !== 'false' ? (
+              <Tooltip title={`${record.ventingFeeValue}元/KM ${record.ventingFeeDesc}`}>
                 <span>{text}</span>
               </Tooltip>
             ) : (
@@ -392,17 +424,26 @@ export default function CustomerTab() {
           key: 'emptyFeeValue',
           width: 100,
           align: 'center',
+          ellipsis: true,
+          formItemProps: () => {
+            return {
+              rules: [{ required: true, message: '此项为必填项' }],
+            };
+          },
           renderFormItem: ({ index }, { record, isEditable }) => {
-            const emptyFeeValue = tableData[index]?.emptyFeeValue || '';
-            return isEditable && emptyFeeValue ? (
-              <InputNumber controls={false} precision={2} min={0} />
-            ) : (
-              <span>{record.emptyFeeValue || '-'}</span>
-            );
+            const emptyFeeValue = tableData[index]?.emptyFeeValue ?? 'readonly';
+            let nodes;
+            if (emptyFeeValue == 'readonly') {
+              nodes = <span>{record.emptyFeeValue ?? '-'}</span>;
+            } else if (isEditable) {
+              nodes = <InputNumber controls={false} precision={2} min={0} />;
+            }
+            return nodes;
           },
           render: (text, record) => {
+            const trueValue = record.emptyFeeValue ?? 'false';
             return record.emptyFeeValue ? (
-              <Tooltip title={`${text}元/KM ${record.emptyFeeDesc}`}>
+              <Tooltip title={`${record.emptyFeeValue}元/KM ${record.emptyFeeDesc}`}>
                 <span>{text}</span>
               </Tooltip>
             ) : (
@@ -424,17 +465,24 @@ export default function CustomerTab() {
           key: 'ureaFeeValue',
           width: 100,
           align: 'center',
-          renderFormItem: ({ index }, { record, isEditable }) => {
-            const ureaFeeValue = tableData[index]?.ureaFeeValue || '';
-            return isEditable && ureaFeeValue ? (
+          ellipsis: true,
+          formItemProps: () => {
+            return {
+              rules: [{ required: true, message: '此项为必填项' }],
+            };
+          },
+          renderFormItem: ({ index }, { record }) => {
+            const ureaFeeValue = tableData[index]?.ureaFeeValue ?? 'readonly';
+            return ureaFeeValue !== 'readonly' ? (
               <InputNumber controls={false} precision={2} min={0} />
             ) : (
-              <span>{record.ureaFeeValue || '-'}</span>
+              <span>{record.ureaFeeValue ?? '-'}</span>
             );
           },
           render: (text, record) => {
-            return record.ureaFeeValue ? (
-              <Tooltip title={`${text}元/KM ${record.ureaFeeDesc}`}>
+            const trueValue = record.ureaFeeValue ?? 'false';
+            return trueValue !== 'false' ? (
+              <Tooltip title={`${record.ureaFeeValue}元/KM ${record.ureaFeeDesc}`}>
                 <span>{text}</span>
               </Tooltip>
             ) : (
@@ -448,6 +496,7 @@ export default function CustomerTab() {
           key: 'mileageFeeDesc',
           width: 100,
           align: 'center',
+          ellipsis: true,
           renderFormItem: (_, { record }) => {
             return record.carSubAttributeCode == 2 && record.mileageFeeRuleId ? (
               <span>{record.mileageFeeDesc}</span>
@@ -469,11 +518,13 @@ export default function CustomerTab() {
           key: 'fixedChargeFlag',
           width: 100,
           align: 'center',
+          readonly: '固定费用计费项',
+          ellipsis: true,
           renderFormItem: (text, { record }) => {
             return <span>{record.fixedChargeFlag == '1' ? '√' : '-'}</span>;
           },
           render: (text, record) => {
-            return <span>{text == '1' ? '√' : '-'}</span>;
+            return <span>{record.fixedChargeFlag == '1' ? '√' : '-'}</span>;
           },
         },
         {
@@ -490,16 +541,23 @@ export default function CustomerTab() {
           key: 'rentalFeeValue',
           width: 100,
           align: 'center',
-          renderFormItem: ({ index }, { record, isEditable }) => {
-            const rentalFeeValue = tableData[index]?.rentalFeeValue || '';
-            return isEditable && rentalFeeValue ? (
+          ellipsis: true,
+          formItemProps: () => {
+            return {
+              rules: [{ required: true, message: '此项为必填项' }],
+            };
+          },
+          renderFormItem: ({ index }, { record }) => {
+            const rentalFeeValue = tableData[index]?.rentalFeeValue ?? 'readonly';
+            return rentalFeeValue !== 'readonly' ? (
               <InputNumber controls={false} precision={2} min={0} />
             ) : (
-              <span>{record.rentalFeeValue || '-'}</span>
+              <span>{record.rentalFeeValue ?? '-'}</span>
             );
           },
           render: (text, record) => {
-            return record.rentalFeeValue ? (
+            const trueValue = record.rentalFeeValue ?? 'false';
+            return trueValue !== 'false' ? (
               <Tooltip title={record.rentalFeeDesc}>
                 <span>{text}</span>
               </Tooltip>
@@ -524,16 +582,29 @@ export default function CustomerTab() {
           key: 'mileageFeeValue',
           width: 100,
           align: 'center',
-          renderFormItem: ({ index }, { record, isEditable }) => {
-            const mileageFeeValue = tableData[index]?.mileageFeeValue || '';
-            return isEditable && mileageFeeValue ? (
+          ellipsis: true,
+          formItemProps: () => {
+            return {
+              rules: [{ required: true, message: '此项为必填项' }],
+            };
+          },
+          renderFormItem: ({ index }, { record }) => {
+            const mileageFeeValue = tableData[index]?.mileageFeeValue ?? 'readonly';
+            return mileageFeeValue !== 'readonly' ? (
               <InputNumber controls={false} precision={2} min={0} />
             ) : (
-              <span>{record.mileageFeeValue || '-'}</span>
+              <span>{record.mileageFeeValue ?? '-'}</span>
             );
           },
-          render: (text) => {
-            return <span>{text}</span>;
+          render: (text, record) => {
+            const trueValue = record.mileageFeeValue ?? 'false';
+            return trueValue !== 'false' ? (
+              <Tooltip title={record.mileageFeeDesc}>
+                <span>{text}</span>
+              </Tooltip>
+            ) : (
+              <span>{text}</span>
+            );
           },
         },
       ],
@@ -545,13 +616,14 @@ export default function CustomerTab() {
       width: 100,
       align: 'center',
       search: false,
+      ellipsis: true,
       renderFormItem: (text, { record }) => {
         return (
           <Switch
             checkedChildren="开启"
             unCheckedChildren="关闭"
             disabled
-            checked={record.billingSwitch == 1}
+            defaultChecked={record.billingSwitch == 1}
           />
         );
       },
@@ -648,7 +720,7 @@ export default function CustomerTab() {
       ) : (
         ''
       )}
-      <EditableProTable
+      <ProTable
         columns={columns}
         loading={loading}
         actionRef={tableRef}
@@ -657,8 +729,6 @@ export default function CustomerTab() {
         bordered
         tableAlertRender={false}
         scroll={{ x: 1200 }}
-        // 关闭默认的新建按钮
-        recordCreatorProps={false}
         postData={(item) => {
           setLoading(false);
           return item;
@@ -668,8 +738,11 @@ export default function CustomerTab() {
           defaultCollapsed: false,
           span: 6,
         }}
-        value={tableData}
-        onSubmit={queryDataList}
+        dataSource={tableData}
+        onSubmit={(params: any) => {
+          setQueryParams(params);
+          queryDataList(params);
+        }}
         onReset={handleReset}
         toolBarRender={() => [
           <Space size="large" className={styles.explain}>
@@ -702,11 +775,11 @@ export default function CustomerTab() {
         pageSize={pageParams.pageSize}
         current={pageParams.pageNum}
         onChangePage={(page: number, pageSize: number) => {
-          const obj = {
+          const pages = {
             pageNum: page,
             pageSize: pageSize,
           };
-          handlePageParams(obj);
+          handlePageParams(pages);
         }}
       />
     </GridContent>
