@@ -167,11 +167,11 @@ export const RightNormalAction = (props: any) => {
   // 结算规则表下载参数
   const ruleFileFun = {
     // 承运商结算规则表下载key
-    pigCarrier: 'settle.rule.fileId',
-    feedCarrier: 'settle.rule.fileId',
+    pigCarrier: 'settle.rule.carrier.fileId', //'settle.rule.fileId',
+    feedCarrier: 'settle.rule.carrier.fileId',
     // 客户结算规则表下载key
-    pigCustomer: '',
-    feedCustomer: '',
+    pigCustomer: 'settle.rule.customer.fileId',
+    feedCustomer: 'settle.rule.customer.fileId',
   };
   // 分摊包月费用
   const handleSapShare = () => {
