@@ -26,6 +26,11 @@ const PigSlaughterTransModalRulesModal: React.FC<modalProps> = (props) => {
       width: 180,
       ellipsis: true,
       align: 'center',
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        };
+      },
       renderFormItem: (_, { record }) => {
         return (
           <div style={{ display: 'flex', justifyContent: 'space-around' }}>
@@ -66,6 +71,11 @@ const PigSlaughterTransModalRulesModal: React.FC<modalProps> = (props) => {
       width: 120,
       align: 'center',
       ellipsis: true,
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        };
+      },
       renderFormItem: ({ index }, { record }) => {
         const heavyFreightUnitPrice = tableData[index]?.heavyFreightUnitPrice ?? 'readonly';
         return heavyFreightUnitPrice !== 'readonly' ? (
@@ -82,6 +92,11 @@ const PigSlaughterTransModalRulesModal: React.FC<modalProps> = (props) => {
       width: 120,
       align: 'center',
       ellipsis: true,
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        };
+      },
       renderFormItem: ({ index }, { record }) => {
         const fixedFee = tableData[index]?.fixedFee ?? 'readonly';
         return fixedFee !== 'readonly' ? (

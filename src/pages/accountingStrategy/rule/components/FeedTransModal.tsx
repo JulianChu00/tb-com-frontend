@@ -8,6 +8,7 @@ import { getAllFeedUnit } from '@/services/Logistics';
 import type { ActionType } from '@ant-design/pro-components';
 import { EditableProTable } from '@ant-design/pro-components';
 import { cloneDeep, merge } from 'lodash';
+import PaginationIndex from '@/pages/expense/components/PaginationIndex';
 interface modalProps {
   currentRow: object;
   feedTransModal: boolean;
@@ -17,6 +18,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
   const actionRef = useRef<ActionType>();
   const [loading, setLoading] = useState(false);
   const [tableData, setTableData] = useState([]);
+  const [totalData, setTotalData] = useState(0); //表格总数
   const [extraParams, setExtraParams] = useState({});
   const [editableKeys, setEditableRowKeys] = useState<React.Key[]>(() => []);
   const [allLoadingFarm, setAllLoadingFarm] = useState([]); // 所有装货场
@@ -31,6 +33,11 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       align: 'center',
       ellipsis: true,
       valueType: 'select',
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        };
+      },
       fieldProps: {
         options: allLoadingFarm,
         fieldNames: { label: 'departmentName', value: 'departmentCode' },
@@ -38,7 +45,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
         filterOption: (input: any, option: any) =>
           (option?.departmentName ?? '').toLowerCase().includes(input.toLowerCase()),
         onChange: (value, option) => {
-          const { departmentCode, departmentName } = option;
+          const { departmentCode, departmentName } = option || {};
           setExtraParams({
             ...extraParams,
             loadingFactoryCode: departmentCode,
@@ -55,6 +62,11 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       ellipsis: true,
       align: 'center',
       valueType: 'select',
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        };
+      },
       fieldProps: {
         options: allLoadingFarm,
         fieldNames: { label: 'departmentName', value: 'departmentCode' },
@@ -62,7 +74,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
         filterOption: (input: any, option: any) =>
           (option?.departmentName ?? '').toLowerCase().includes(input.toLowerCase()),
         onChange: (value, option) => {
-          const { departmentCode, departmentName } = option;
+          const { departmentCode, departmentName } = option || {};
           setExtraParams({
             ...extraParams,
             unloadingFactoryCode: departmentCode,
@@ -78,6 +90,11 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       width: 140,
       ellipsis: true,
       align: 'center',
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        };
+      },
       renderFormItem: ({ index }, { record }) => {
         const unitPrice = tableData[index]?.unitPrice ?? 'readonly';
         return unitPrice !== 'readonly' || record.id.toString().indexOf('add') > -1 ? (
@@ -162,11 +179,15 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
   // 修改每行规则明细
   const UpdateItemRule = (rowData: any) => {
     setLoading(true);
-    if (rowData.id.toString().indexOf('add') > -1) {
-      rowData.id = null;
+    const isAdd = rowData.id.toString().indexOf('add') > -1;
+    let params = {};
+    if (isAdd) {
       merge(rowData, extraParams);
+      params = { ...rowData, id: null };
+    } else {
+      params = rowData;
     }
-    updateItemRule(rowData)
+    updateItemRule(params)
       .then((res: any) => {
         setLoading(false);
         if (res.code !== 200) {
@@ -174,7 +195,13 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
           return;
         }
         const newTableData = cloneDeep(tableData);
-        newTableData.splice(rowData.index, 1, rowData);
+        const isExist = newTableData.some((val) => val.id == rowData.id);
+        // 如果是首次新增
+        if (isAdd && !isExist) {
+          newTableData.unshift(rowData);
+        } else {
+          newTableData.splice(rowData.index, 1, rowData);
+        }
         setTableData(newTableData);
       })
       .catch((err: any) => {
@@ -198,6 +225,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
           return;
         }
         setTableData(res.data);
+        setTotalData(res.data.length);
       })
       .catch((err) => {
         setLoading(false);
@@ -246,7 +274,12 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
           bordered
           rowKey="id"
           value={tableData}
-          pagination={false}
+          pagination={{
+            pageSize: 10,
+            showSizeChanger: true,
+            showQuickJumper: true,
+            onChange: (page) => console.log(page),
+          }}
           recordCreatorProps={false}
           editable={{
             type: 'multiple',
@@ -258,6 +291,18 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
             onChange: setEditableRowKeys,
           }}
         />
+        {/* <PaginationIndex
+          total={totalData}
+          pageSize={pageParams.pageSize}
+          current={pageParams.pageNum}
+          onChangePage={(page: number, pageSize: number) => {
+            const pages = {
+              pageNum: page,
+              pageSize: pageSize,
+            };
+            handlePageParams(pages);
+          }}
+        /> */}
       </Modal>
     </>
   );

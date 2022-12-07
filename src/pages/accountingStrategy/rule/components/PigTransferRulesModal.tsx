@@ -27,6 +27,11 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
       width: 180,
       align: 'center',
       ellipsis: true,
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        };
+      },
       renderFormItem: (_, { record }) => {
         return (
           <div style={{ display: 'flex', justifyContent: 'space-around' }}>
@@ -67,6 +72,11 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
       width: 120,
       align: 'center',
       ellipsis: true,
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        };
+      },
       renderFormItem: ({ index }, { record }) => {
         const unitPrice = tableData[index]?.unitPrice ?? 'readonly';
         return unitPrice !== 'readonly' && unitPrice !== '按趟结算' ? (
@@ -83,6 +93,11 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
       width: 120,
       align: 'center',
       ellipsis: true,
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        };
+      },
       renderFormItem: ({ index }, { record }) => {
         const price24h1 = tableData[index]?.price24h1 ?? 'readonly';
         return price24h1 !== 'readonly' ? (
@@ -99,6 +114,11 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
       width: 120,
       align: 'center',
       ellipsis: true,
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        };
+      },
       renderFormItem: ({ index }, { record }) => {
         const price24h2 = tableData[index]?.price24h2 ?? 'readonly';
         return price24h2 !== 'readonly' ? (
@@ -115,6 +135,11 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
       width: 120,
       align: 'center',
       ellipsis: true,
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        };
+      },
       renderFormItem: ({ index }, { record }) => {
         const price24h3 = tableData[index]?.price24h3 ?? 'readonly';
         return price24h3 !== 'readonly' ? (
