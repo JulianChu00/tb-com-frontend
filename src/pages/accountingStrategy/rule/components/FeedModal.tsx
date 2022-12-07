@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Modal, Button, message, Table, Select, Input } from 'antd';
 import styles from '@/pages/commonStyle.less';
-import { queryItemListByFeeCode } from '@/services/Rules';
+import { queryItemListByFeeCode, updateItemRule } from '@/services/Rules';
 import { getAllFeedUnit } from '@/services/Logistics';
 import { EditOutlined, DeleteOutlined, SaveOutlined } from '@ant-design/icons';
 interface modalProps {
@@ -134,7 +134,7 @@ const FeedModal: React.FC<modalProps> = (props) => {
   const changeUnLoadingFarm = (row: any, value: any, option: any) => {
     handleUpdateRow(row, 'unloadingFactoryName', option.departmentName);
   };
-  const changeUnitPrice = (row: any, e:any) => {
+  const changeUnitPrice = (row: any, e: any) => {
     handleUpdateRow(row, 'unitPrice', e?.target?.value);
   };
   const changeCalcDesc = (row: any, e: any) => {
@@ -209,7 +209,11 @@ const FeedModal: React.FC<modalProps> = (props) => {
   };
   // 保存行
   const saveRow = (row: any) => {
-    handleUpdateRow(row, 'isEditing', false);
+    updateItemRule(row).then((res: any) => {
+      if (res.code == 200) {
+        handleUpdateRow(row, 'isEditing', false);
+      }
+    });
   };
 
   useEffect(() => {

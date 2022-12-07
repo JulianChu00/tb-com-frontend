@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Modal, Button, message, Table, Select, Input,InputNumber } from 'antd';
+import { Modal, Button, message, Table, Select, Input, InputNumber } from 'antd';
 import styles from '@/pages/commonStyle.less';
-import { queryItemListByFeeCode } from '@/services/Rules';
-import { getAllFeedUnit } from '@/services/Logistics';
+import { queryItemListByFeeCode, updateItemRule } from '@/services/Rules';
 import { getCarList } from '@/services/Basic';
 import { EditOutlined, DeleteOutlined, SaveOutlined } from '@ant-design/icons';
 interface modalProps {
@@ -44,8 +43,13 @@ const CarModal: React.FC<modalProps> = (props) => {
         return !record.isEditing ? (
           <span>{text}</span>
         ) : (
-          <InputNumber defaultValue={text} onChange={(value) => changeUnitPrice(record, value)} controls={false}
-          min={0} precision={2} />
+          <InputNumber
+            defaultValue={text}
+            onChange={(value) => changeUnitPrice(record, value)}
+            controls={false}
+            min={0}
+            precision={2}
+          />
         );
       },
     },
@@ -110,7 +114,7 @@ const CarModal: React.FC<modalProps> = (props) => {
     handleUpdateRow(row, 'plateNumber', option.plateNumber);
   };
   // 修改价格
-  const changeUnitPrice = (row: any, value:any) => {
+  const changeUnitPrice = (row: any, value: any) => {
     handleUpdateRow(row, 'unitPrice', value);
   };
   // 修改备注
@@ -138,9 +142,9 @@ const CarModal: React.FC<modalProps> = (props) => {
   };
   // 获取所有可用车辆（车牌）
   const getAllPlateNumber = () => {
-    getCarList({ pageNum: 1, pageSize: 999999,carStateCode:1 }).then((res: any) => {
+    getCarList({ pageNum: 1, pageSize: 999999, carStateCode: 1 }).then((res: any) => {
       if (res.success) {
-        setAllPlateNumber(res.data)
+        setAllPlateNumber(res.data);
       }
     });
   };
@@ -184,7 +188,11 @@ const CarModal: React.FC<modalProps> = (props) => {
   };
   // 保存行
   const saveRow = (row: any) => {
-    handleUpdateRow(row, 'isEditing', false);
+    updateItemRule(row).then((res:any)=>{
+      if(res.code==200){
+        handleUpdateRow(row, 'isEditing', false);
+      }
+    })
   };
 
   useEffect(() => {
