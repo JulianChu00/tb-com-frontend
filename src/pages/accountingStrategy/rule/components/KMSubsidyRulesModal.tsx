@@ -30,6 +30,7 @@ const KMSubsidyRulesModal: React.FC<modalProps> = (props) => {
               controls={true}
               min={0}
               precision={0}
+              status={!minValue && minValue != 0 ? 'error' : ''}
             />
             <div>-</div>
             <InputNumber
@@ -38,6 +39,7 @@ const KMSubsidyRulesModal: React.FC<modalProps> = (props) => {
               controls={true}
               min={0}
               precision={0}
+              status={!maxValue && maxValue != 0 ? 'error' : ''}
             />
           </span>
         );
@@ -58,6 +60,7 @@ const KMSubsidyRulesModal: React.FC<modalProps> = (props) => {
             controls={false}
             min={0}
             precision={2}
+            status={!record.unitPrice && record.unitPrice != 0 ? 'error' : ''}
           />
         );
       },
@@ -77,6 +80,7 @@ const KMSubsidyRulesModal: React.FC<modalProps> = (props) => {
             controls={false}
             min={0}
             precision={2}
+            status={!record.fixedFee && record.fixedFee != 0 ? 'error' : ''}
           />
         );
       },
@@ -133,6 +137,7 @@ const KMSubsidyRulesModal: React.FC<modalProps> = (props) => {
   const [loading, setLoading] = useState(false);
   const [tableData, setTableData] = useState([]);
   const { KMSubsidyRulesModalVisible, setKMSubsidyRulesModalVisible, currentRow } = props;
+  const { ruleCode, subsidyFeeCode: feeCode } = currentRow;
 
   const handleCancel = () => {
     setKMSubsidyRulesModalVisible(false);
@@ -158,11 +163,27 @@ const KMSubsidyRulesModal: React.FC<modalProps> = (props) => {
   };
   // 保存行
   const saveRow = (row: any) => {
-    updateItemRule(row).then((res:any)=>{
-      if(res.code==200){
-        handleUpdateRow(row, 'isEditing', false);
-      }
-    })
+    if (
+      (!row.minValue && row.minValue != 0) ||
+      (!row.maxValue && row.maxValue != 0) ||
+      (!row.unitPrice && row.unitPrice != 0) ||
+      (!row.fixedFee && row.fixedFee != 0)
+    ) {
+      message.warning('运输区间、公里补贴费、固定费不能为空！');
+      return;
+    }
+    updateItemRule(row)
+      .then((res: any) => {
+        if (res.code == 200) {
+          handleUpdateRow(row, 'isEditing', false);
+          queryDetail();
+        } else {
+          message.error(res.msg || '系统错误，请稍后重试');
+        }
+      })
+      .catch(() => {
+        message.error('系统错误，请稍后重试');
+      });
   };
   // 修改最小值
   const changeMinValue = (row: any, value: any) => {
@@ -186,7 +207,6 @@ const KMSubsidyRulesModal: React.FC<modalProps> = (props) => {
   };
   // 查询详情
   const queryDetail = () => {
-    const { ruleCode, subsidyFeeCode: feeCode } = currentRow;
     const params = {
       ruleCode,
       feeCode,

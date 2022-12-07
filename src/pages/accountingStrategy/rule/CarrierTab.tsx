@@ -502,7 +502,7 @@ export default function CarrierTab() {
   // 重置列表
   const handleReset = () => {
     // tableRef?.current?.reset();
-    queryCarrierRuleList({},{})
+    queryCarrierRuleList({},{pageSize:20,pageNum:1})
     setPageParams({pageSize:20,pageNum:1})
     setPageProps({})
   };
