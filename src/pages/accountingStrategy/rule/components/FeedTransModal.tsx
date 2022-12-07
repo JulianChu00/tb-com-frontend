@@ -1,71 +1,137 @@
-import React, { useState, useEffect } from 'react';
-import { Modal, Button, message, Table } from 'antd';
+import React, { useState, useEffect, useRef } from 'react';
+import { Modal, Button, message, Table, InputNumber } from 'antd';
 // import ProTable from '@ant-design/pro-table';
 import styles from '@/pages/commonStyle.less';
 import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
-import { queryItemListByFeeCode } from '@/services/Rules';
+import { queryItemListByFeeCode, updateItemRule } from '@/services/Rules';
+import { getAllFeedUnit } from '@/services/Logistics';
+import type { ActionType } from '@ant-design/pro-components';
+import { EditableProTable } from '@ant-design/pro-components';
+import { cloneDeep, merge } from 'lodash';
+import PaginationIndex from '@/pages/expense/components/PaginationIndex';
 interface modalProps {
   currentRow: object;
   feedTransModal: boolean;
   setFeedTransModal: (val: boolean) => void;
 }
 const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
+  const actionRef = useRef<ActionType>();
+  const [loading, setLoading] = useState(false);
+  const [tableData, setTableData] = useState([]);
+  const [totalData, setTotalData] = useState(0); //表格总数
+  const [extraParams, setExtraParams] = useState({});
+  const [editableKeys, setEditableRowKeys] = useState<React.Key[]>(() => []);
+  const [allLoadingFarm, setAllLoadingFarm] = useState([]); // 所有装货场
+  const { feedTransModal, setFeedTransModal, currentRow } = props;
+
   const columns = [
     {
       title: '装货场名称',
       dataIndex: 'loadingFactoryName',
       key: 'loadingFactoryName',
-      // width: 160,
+      width: 160,
       align: 'center',
-      render: (text: any) => {
-        return <span>{text ?? '-'}</span>;
+      ellipsis: true,
+      valueType: 'select',
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        };
+      },
+      fieldProps: {
+        options: allLoadingFarm,
+        fieldNames: { label: 'departmentName', value: 'departmentCode' },
+        showSearch: true,
+        filterOption: (input: any, option: any) =>
+          (option?.departmentName ?? '').toLowerCase().includes(input.toLowerCase()),
+        onChange: (value, option) => {
+          const { departmentCode, departmentName } = option || {};
+          setExtraParams({
+            ...extraParams,
+            loadingFactoryCode: departmentCode,
+            loadingFactoryName: departmentName,
+          });
+        },
       },
     },
     {
       title: '卸货场名称',
       dataIndex: 'unloadingFactoryName',
       key: 'unloadingFactoryName',
-      // width: 160,
+      width: 160,
+      ellipsis: true,
       align: 'center',
-      render: (text: any) => {
-        return <span>{text ?? '-'}</span>;
+      valueType: 'select',
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        };
+      },
+      fieldProps: {
+        options: allLoadingFarm,
+        fieldNames: { label: 'departmentName', value: 'departmentCode' },
+        showSearch: true,
+        filterOption: (input: any, option: any) =>
+          (option?.departmentName ?? '').toLowerCase().includes(input.toLowerCase()),
+        onChange: (value, option) => {
+          const { departmentCode, departmentName } = option || {};
+          setExtraParams({
+            ...extraParams,
+            unloadingFactoryCode: departmentCode,
+            unloadingFactoryName: departmentName,
+          });
+        },
       },
     },
     {
       title: '结算价格（元/KM）',
       dataIndex: 'unitPrice',
       key: 'unitPrice',
-      // width: 120,
+      width: 140,
+      ellipsis: true,
       align: 'center',
-      render: (text: any) => {
-        return <span>{text ?? '-'}</span>;
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        };
+      },
+      renderFormItem: ({ index }, { record }) => {
+        const unitPrice = tableData[index]?.unitPrice ?? 'readonly';
+        return unitPrice !== 'readonly' || record.id.toString().indexOf('add') > -1 ? (
+          <InputNumber controls={false} precision={2} min={0} />
+        ) : (
+          <span>{record.unitPrice ?? '-'}</span>
+        );
       },
     },
     {
       title: '备注说明',
-      dataIndex: 'remark',
-      key: 'remark',
+      dataIndex: 'calcDesc',
+      key: 'calcDesc',
       align: 'center',
-      render: (text: any) => {
-        return <span>{text ?? '-'}</span>;
-      },
+      ellipsis: true,
+      // width: 160,
     },
     {
       title: '操作人',
-      dataIndex: '',
-      key: '',
+      dataIndex: 'updateBy',
+      key: 'updateBy',
       width: 120,
       align: 'center',
+      ellipsis: true,
+      readonly: '操作人',
       render: (text: any, record: any) => {
         return <span>{(record.updateBy || record.createBy) ?? '-'}</span>;
       },
     },
     {
       title: '修改时间',
-      dataIndex: '',
-      key: '',
+      dataIndex: 'updateTime',
+      key: 'updateTime',
       width: 160,
       align: 'center',
+      ellipsis: true,
+      readonly: '修改时间',
       render: (text: any, record: any) => {
         return <span>{(record.updateTime || record.createTime) ?? '-'}</span>;
       },
@@ -76,20 +142,33 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       key: 'action',
       width: 100,
       align: 'center',
-      render: () => {
+      valueType: 'option',
+      render: (text, record, _, action) => {
         return (
           <div style={{ color: '#1890ff', fontSize: '16px' }}>
-            <EditOutlined style={{ cursor: 'pointer' }} />
+            <EditOutlined
+              style={{ cursor: 'pointer' }}
+              onClick={() => {
+                action?.startEditable?.(record.id);
+              }}
+            />
             <DeleteOutlined disabled style={{ marginLeft: '20px', cursor: 'no-drop' }} />
           </div>
         );
       },
     },
   ];
-  const [loading, setLoading] = useState(false);
-  const [tableData, setTableData] = useState([]);
-  const { feedTransModal, setFeedTransModal, currentRow } = props;
 
+  // 获取所有养殖单元
+  const getAllFarm = () => {
+    getAllFeedUnit({
+      feedUnitName: '', // 可选
+    }).then((res: any) => {
+      if (res.code == 200) {
+        setAllLoadingFarm(res.data);
+      }
+    });
+  };
   const handleCancel = () => {
     setFeedTransModal(false);
   };
@@ -97,29 +176,66 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
   const uncultivated = () => {
     message.warning('功能尚未开放');
   };
+  // 修改每行规则明细
+  const UpdateItemRule = (rowData: any) => {
+    setLoading(true);
+    const isAdd = rowData.id.toString().indexOf('add') > -1;
+    let params = {};
+    if (isAdd) {
+      merge(rowData, extraParams);
+      params = { ...rowData, id: null };
+    } else {
+      params = rowData;
+    }
+    updateItemRule(params)
+      .then((res: any) => {
+        setLoading(false);
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        const newTableData = cloneDeep(tableData);
+        const isExist = newTableData.some((val) => val.id == rowData.id);
+        // 如果是首次新增
+        if (isAdd && !isExist) {
+          newTableData.unshift(rowData);
+        } else {
+          newTableData.splice(rowData.index, 1, rowData);
+        }
+        setTableData(newTableData);
+      })
+      .catch((err: any) => {
+        setLoading(false);
+        message.error(err);
+      });
+  };
   // 查询详情
   const queryDetail = () => {
+    setLoading(true);
     const { ruleCode, mileageFeeCode: feeCode } = currentRow;
-    console.log('currentRow==================>', currentRow);
     const params = {
       ruleCode,
       feeCode,
     };
     queryItemListByFeeCode(params)
       .then((res: any) => {
+        setLoading(false);
         if (res.code !== 200) {
           message.error(res.msg);
           return;
         }
         setTableData(res.data);
+        setTotalData(res.data.length);
       })
       .catch((err) => {
+        setLoading(false);
         message.error(err);
       });
   };
 
   useEffect(() => {
     queryDetail();
+    getAllFarm();
   }, []);
   return (
     <>
@@ -131,20 +247,62 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
         footer={null}
       >
         <div style={{ marginBottom: '10px' }}>
-          <Button disabled>新增一行</Button>
+          <Button
+            type="primary"
+            onClick={() => {
+              actionRef.current?.addEditRecord?.(
+                {
+                  id: Date.now() + 'add',
+                  ruleCode: currentRow.ruleCode,
+                  feeCode: currentRow.mileageFeeCode,
+                },
+                { position: 'top' },
+              );
+            }}
+          >
+            新增一行
+          </Button>
           <span style={{ color: 'red', fontSize: '12px', marginLeft: '20px' }}>
             *注意：此处新增或删除后，会对里程运费结算有影响，请注意！！！
           </span>
         </div>
-        <Table
+        <EditableProTable
           className={styles.proTable}
+          actionRef={actionRef}
           columns={columns}
           loading={loading}
           bordered
           rowKey="id"
-          dataSource={tableData}
-          pagination={false}
+          value={tableData}
+          pagination={{
+            pageSize: 10,
+            showSizeChanger: true,
+            showQuickJumper: true,
+            onChange: (page) => console.log(page),
+          }}
+          recordCreatorProps={false}
+          editable={{
+            type: 'multiple',
+            editableKeys,
+            actionRender: (row, config, defaultDom) => [defaultDom.save, defaultDom.cancel],
+            onSave: async (rowKey, data, row) => {
+              UpdateItemRule(data);
+            },
+            onChange: setEditableRowKeys,
+          }}
         />
+        {/* <PaginationIndex
+          total={totalData}
+          pageSize={pageParams.pageSize}
+          current={pageParams.pageNum}
+          onChangePage={(page: number, pageSize: number) => {
+            const pages = {
+              pageNum: page,
+              pageSize: pageSize,
+            };
+            handlePageParams(pages);
+          }}
+        /> */}
       </Modal>
     </>
   );
