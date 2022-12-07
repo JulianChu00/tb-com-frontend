@@ -5,7 +5,7 @@ import styles from '@/pages/commonStyle.less';
 import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { queryItemListByFeeCode, updateItemRule } from '@/services/Rules';
 import { EditableProTable } from '@ant-design/pro-components';
-import lodash from 'lodash';
+import lodash, { cloneDeep } from 'lodash';
 const { merge } = lodash;
 interface modalProps {
   currentRow: object;
@@ -24,7 +24,7 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
       title: '重车运输区间（KM）',
       dataIndex: ['minValue', 'maxValue'],
       key: '',
-      // width: 160,
+      width: 180,
       align: 'center',
       ellipsis: true,
       renderFormItem: (_, { record }) => {
@@ -64,7 +64,7 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
       title: '结算价格（元/KM）',
       dataIndex: 'unitPrice',
       key: 'unitPrice',
-      // width: 120,
+      width: 120,
       align: 'center',
       ellipsis: true,
       renderFormItem: ({ index }, { record }) => {
@@ -80,7 +80,7 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
       title: '24小时1次',
       dataIndex: 'price24h1',
       key: 'price24h1',
-      // width: 120,
+      width: 120,
       align: 'center',
       ellipsis: true,
       renderFormItem: ({ index }, { record }) => {
@@ -96,6 +96,7 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
       title: '24小时2次',
       dataIndex: 'price24h2',
       key: 'price24h2',
+      width: 120,
       align: 'center',
       ellipsis: true,
       renderFormItem: ({ index }, { record }) => {
@@ -111,6 +112,7 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
       title: '24小时>=3次',
       dataIndex: 'price24h3',
       key: 'price24h3',
+      width: 120,
       align: 'center',
       ellipsis: true,
       renderFormItem: ({ index }, { record }) => {
@@ -124,8 +126,8 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
     },
     {
       title: '备注说明',
-      dataIndex: 'remark',
-      key: 'remark',
+      dataIndex: 'calcDesc',
+      key: 'calcDesc',
       align: 'center',
       ellipsis: true,
     },
@@ -213,7 +215,10 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
           message.error(res.msg);
           return;
         }
-        queryDetail();
+        // queryDetail();
+        const newTableData = cloneDeep(tableData);
+        newTableData.splice(rowData.index, 1, rowData);
+        setTableData(newTableData);
       })
       .catch((err: any) => {
         message.error(err);

@@ -5,7 +5,7 @@ import styles from '@/pages/commonStyle.less';
 import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { queryItemListByFeeCode, updateItemRule } from '@/services/Rules';
 import { EditableProTable } from '@ant-design/pro-components';
-import { merge } from 'lodash';
+import { cloneDeep, merge } from 'lodash';
 interface modalProps {
   currentRow: object;
   pigSlaughterTransModal: boolean;
@@ -23,7 +23,7 @@ const PigSlaughterTransModalRulesModal: React.FC<modalProps> = (props) => {
       title: '运输区间（KM）',
       dataIndex: ['minValue', 'maxValue'],
       key: '',
-      // width: 160,
+      width: 180,
       ellipsis: true,
       align: 'center',
       renderFormItem: (_, { record }) => {
@@ -63,7 +63,7 @@ const PigSlaughterTransModalRulesModal: React.FC<modalProps> = (props) => {
       title: '重车运费单价',
       dataIndex: 'heavyFreightUnitPrice',
       key: 'heavyFreightUnitPrice',
-      // width: 120,
+      width: 120,
       align: 'center',
       ellipsis: true,
       renderFormItem: ({ index }, { record }) => {
@@ -79,6 +79,7 @@ const PigSlaughterTransModalRulesModal: React.FC<modalProps> = (props) => {
       title: '固定费',
       dataIndex: 'fixedFee',
       key: 'fixedFee',
+      width: 120,
       align: 'center',
       ellipsis: true,
       renderFormItem: ({ index }, { record }) => {
@@ -92,8 +93,8 @@ const PigSlaughterTransModalRulesModal: React.FC<modalProps> = (props) => {
     },
     {
       title: '备注说明',
-      dataIndex: 'remark',
-      key: 'remark',
+      dataIndex: 'calcDesc',
+      key: 'calcDesc',
       align: 'center',
       ellipsis: true,
     },
@@ -183,7 +184,10 @@ const PigSlaughterTransModalRulesModal: React.FC<modalProps> = (props) => {
           message.error(res.msg);
           return;
         }
-        queryDetail();
+        // queryDetail();
+        const newTableData = cloneDeep(tableData);
+        newTableData.splice(rowData.index, 1, rowData);
+        setTableData(newTableData);
       })
       .catch((err: any) => {
         setLoading(false);

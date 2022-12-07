@@ -9,7 +9,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 
 import { GridContent } from '@ant-design/pro-layout';
-import type { ActionType } from '@ant-design/pro-table';
+import { ActionType, ProTable } from '@ant-design/pro-table';
 import { EditableProTable } from '@ant-design/pro-components';
 import {
   SearchOutlined,
@@ -52,6 +52,7 @@ export default function CustomerTab() {
   const [secondPigSlaughterTransModal, setSecondPigSlaughterTransModal] = useState(false); // 肥猪送宰（二次育肥）规则详情弹窗
   const [editableKeys, setEditableRowKeys] = useState<React.Key[]>(() => []);
   const [feeSwitchparams, setFeeSwitchparams] = useState({});
+  const [queryParams, setQueryParams] = useState({});
 
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
@@ -82,11 +83,12 @@ export default function CustomerTab() {
       }
     });
   };
-  const handleParams = (params: any) => {
+  // 处理查询参数
+  const handleParams = (params: any, pages: any) => {
     const { deptIdListStr, carSubAttributeCodeListStr, carTypeCodeListStr } = params;
     const newParams = {
+      ...pages,
       ...params,
-      ...pageParams,
       deptIdListStr: deptIdListStr?.toString(),
       carSubAttributeCodeListStr: carSubAttributeCodeListStr?.toString(),
       carTypeCodeListStr: carTypeCodeListStr?.toString(),
@@ -95,8 +97,8 @@ export default function CustomerTab() {
     return newParams;
   };
   //   初始化列表
-  const queryDataList = (params: any = { pageNum: 1, pageSize: 20 }) => {    
-    const newParams = handleParams(params);
+  const queryDataList = (params: any = {}, pages: any = { pageNum: 1, pageSize: 20 }) => {
+    const newParams = handleParams(params, pages);
     setLoading(true);
     getAllSettleRule(newParams)
       .then((res: any) => {
@@ -107,6 +109,7 @@ export default function CustomerTab() {
         setLoading(false);
         setTableData(res.rows);
         setTotalData(res.total);
+        tableRef?.current?.cancelEditable(editableKeys);
       })
       .catch((err) => {
         setLoading(false);
@@ -120,17 +123,23 @@ export default function CustomerTab() {
   }, []);
   // 分页查询
   const handlePageParams = (obj: any) => {
-    setPageParams(obj, (data: any) => {
-      queryDataList(data);
+    setPageParams(obj, (pages: any) => {
+      queryDataList(queryParams, pages);
     });
   };
   //   重置
   const handleReset = () => {
     tableRef?.current?.reset();
-    handlePageParams({
-      pageNum: 1,
-      pageSize: 20,
-    });
+    setQueryParams({});
+    setPageParams(
+      {
+        pageNum: 1,
+        pageSize: 20,
+      },
+      (pages: any) => {
+        queryDataList(pages);
+      },
+    );
   };
   // 查看单个固定费用
   const viewDetail = (row: any) => {
@@ -194,7 +203,6 @@ export default function CustomerTab() {
           message.error(res.msg);
           return;
         }
-        // queryDataList(feeSwitchparams);
         const newTableData = cloneDeep(tableData);
         newTableData.splice(rowData.index, 1, rowData);
         setTableData(newTableData);
@@ -575,7 +583,7 @@ export default function CustomerTab() {
             checkedChildren="开启"
             unCheckedChildren="关闭"
             disabled
-            checked={record.billingSwitch == 1}
+            defaultChecked={record.billingSwitch == 1}
           />
         );
       },
@@ -672,7 +680,7 @@ export default function CustomerTab() {
       ) : (
         ''
       )}
-      <EditableProTable
+      <ProTable
         columns={columns}
         loading={loading}
         actionRef={tableRef}
@@ -681,8 +689,6 @@ export default function CustomerTab() {
         bordered
         tableAlertRender={false}
         scroll={{ x: 1200 }}
-        // 关闭默认的新建按钮
-        recordCreatorProps={false}
         postData={(item) => {
           setLoading(false);
           return item;
@@ -692,8 +698,11 @@ export default function CustomerTab() {
           defaultCollapsed: false,
           span: 6,
         }}
-        value={tableData}
-        onSubmit={queryDataList}
+        dataSource={tableData}
+        onSubmit={(params: any) => {
+          setQueryParams(params);
+          queryDataList(params);
+        }}
         onReset={handleReset}
         toolBarRender={() => [
           <Space size="large" className={styles.explain}>
@@ -726,11 +735,11 @@ export default function CustomerTab() {
         pageSize={pageParams.pageSize}
         current={pageParams.pageNum}
         onChangePage={(page: number, pageSize: number) => {
-          const obj = {
+          const pages = {
             pageNum: page,
             pageSize: pageSize,
           };
-          handlePageParams(obj);
+          handlePageParams(pages);
         }}
       />
     </GridContent>
