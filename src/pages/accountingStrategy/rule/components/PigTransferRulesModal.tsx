@@ -30,7 +30,6 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
       formItemProps: (text, { rowIndex }) => {
         const requireMin = tableData[rowIndex].minValue ?? 'required';
         const requireMax = tableData[rowIndex].maxValue ?? 'required';
-        console.log(requireMin, requireMax);
         return {
           rules: [
             {

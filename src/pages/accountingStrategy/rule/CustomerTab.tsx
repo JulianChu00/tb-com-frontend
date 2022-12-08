@@ -349,7 +349,6 @@ export default function CustomerTab() {
           ellipsis: true,
           formItemProps: (text, { rowIndex }) => {
             const require = tableData[rowIndex].shuntingFeeValue ?? 'required';
-            console.log(require);
             return {
               rules: [{ required: require !== 'required', message: '此项为必填项' }],
             };

@@ -275,7 +275,6 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
             pageSize: 10,
             showSizeChanger: true,
             showQuickJumper: true,
-            onChange: (page) => console.log(page),
           }}
           recordCreatorProps={false}
           editable={{
