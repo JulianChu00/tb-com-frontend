@@ -1343,6 +1343,7 @@ function FeedTable(props: any, ref: any) {
         }
         toolBarRender={() => [
           <RightNormalAction
+            getSubmitParams={getSubmitParams}
             getQueryParams={getQueryParams}
             onDownLoadData={handleDownLoadData}
             setUploadModalVisible={setUploadModalVisible}
