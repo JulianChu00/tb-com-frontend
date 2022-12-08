@@ -21,14 +21,22 @@ const SecondPigSlaughterRulesTransModal: React.FC<modalProps> = (props) => {
   const columns = [
     {
       title: '运输区间（KM）',
-      dataIndex: ['minValue', 'maxValue'],
+      dataIndex: 'minValue',
       key: '',
       width: 180,
       align: 'center',
       ellipsis: true,
-      formItemProps: () => {
+      formItemProps: (text, { rowIndex }) => {
+        const requireMin = tableData[rowIndex].minValue ?? 'required';
+        const requireMax = tableData[rowIndex].maxValue ?? 'required';
+        console.log(require);
         return {
-          rules: [{ required: true, message: '此项为必填项' }],
+          rules: [
+            {
+              required: requireMin !== 'required' || requireMax !== 'required',
+              message: '此项为必填项',
+            },
+          ],
         };
       },
       renderFormItem: (_, { record }) => {
@@ -71,9 +79,10 @@ const SecondPigSlaughterRulesTransModal: React.FC<modalProps> = (props) => {
       width: 120,
       align: 'center',
       ellipsis: true,
-      formItemProps: () => {
+      formItemProps: (text, { rowIndex }) => {
+        const require = tableData[rowIndex].unitPrice ?? 'required';
         return {
-          rules: [{ required: true, message: '此项为必填项' }],
+          rules: [{ required: require !== 'required', message: '此项为必填项' }],
         };
       },
       renderFormItem: ({ index }, { record }) => {
@@ -92,9 +101,10 @@ const SecondPigSlaughterRulesTransModal: React.FC<modalProps> = (props) => {
       width: 120,
       align: 'center',
       ellipsis: true,
-      formItemProps: () => {
+      formItemProps: (text, { rowIndex }) => {
+        const require = tableData[rowIndex].heavyFreightUnitPrice ?? 'required';
         return {
-          rules: [{ required: true, message: '此项为必填项' }],
+          rules: [{ required: require !== 'required', message: '此项为必填项' }],
         };
       },
       renderFormItem: ({ index }, { record }) => {
@@ -113,9 +123,10 @@ const SecondPigSlaughterRulesTransModal: React.FC<modalProps> = (props) => {
       width: 120,
       align: 'center',
       ellipsis: true,
-      formItemProps: () => {
+      formItemProps: (text, { rowIndex }) => {
+        const require = tableData[rowIndex].fixedFee ?? 'required';
         return {
-          rules: [{ required: true, message: '此项为必填项' }],
+          rules: [{ required: require !== 'required', message: '此项为必填项' }],
         };
       },
       renderFormItem: ({ index }, { record }) => {
