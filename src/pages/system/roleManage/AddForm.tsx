@@ -56,15 +56,12 @@ const queryMenus = (params: any) => {
   const [autoExpandParent, setAutoExpandParent] = useState<boolean>(true);//是否自动展开父节点
     //角色关联菜单
     const [checkedA, setCheckedA] = useState<React.Key[]>([1]);
-    console.log(checkedA,'checkedA')
   //展开/收起节点时触发
   const onExpand = (expandedKeysValue: React.Key[]) => {
-    console.log('onExpand', expandedKeysValue);
     setAutoExpandParent(false);
   };
 //点击复选框触发
   const onCheck = (checkedKeysValue: React.Key[]) => {
-    console.log('onCheck', checkedKeysValue);
     setCheckedKeys(checkedKeysValue);
     //checkedKeysValue就是选的所有数据
   };
@@ -73,7 +70,6 @@ const queryMenus = (params: any) => {
   // console.log(checkedKeys['checked'].map(Number),'不父子联动时的id')
 //点击树节点触发
   const onSelect = (selectedKeysValue: React.Key[], info: any) => {
-    console.log('onSelect', info);
     setSelectedKeys(selectedKeysValue);
   };
 
@@ -82,7 +78,6 @@ const queryMenus = (params: any) => {
     setAddFormVisible(false);
     setEditItem({});
     setLoading(false)
-
   };
   const onFinish = (values: any) => {
     setLoading(true)
@@ -130,7 +125,6 @@ const queryMenus = (params: any) => {
   };
   const plainOptions = ['父子联动'];
   const onLinkMeanuChange = (checkedValues: CheckboxValueType[]) => {
-    console.log('checked', checkedValues);
     checkedA[0]=checkedValues.includes('父子联动')? 1:0;
   };
   return (
