@@ -3,7 +3,7 @@ import { Modal, Button, message, Table, InputNumber } from 'antd';
 // import ProTable from '@ant-design/pro-table';
 import styles from '@/pages/commonStyle.less';
 import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
-import { queryItemListByFeeCode, updateItemRule } from '@/services/Rules';
+import { queryItemListForFarmByFeeCode, updateItemRule } from '@/services/Rules';
 import { getAllFeedUnit } from '@/services/Logistics';
 import type { ActionType } from '@ant-design/pro-components';
 import { EditableProTable } from '@ant-design/pro-components';
@@ -28,7 +28,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
     {
       title: '装货场名称',
       dataIndex: 'loadingFactoryName',
-      key: 'loadingFactoryName',
+      key: 'loadingFactoryCode',
       width: 160,
       align: 'center',
       ellipsis: true,
@@ -57,7 +57,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
     {
       title: '卸货场名称',
       dataIndex: 'unloadingFactoryName',
-      key: 'unloadingFactoryName',
+      key: 'unloadingFactoryCode',
       width: 160,
       ellipsis: true,
       align: 'center',
@@ -110,6 +110,9 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       key: 'calcDesc',
       align: 'center',
       ellipsis: true,
+      fieldProps: {
+        maxLength: 1000,
+      },
       // width: 160,
     },
     {
@@ -176,13 +179,37 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
   const uncultivated = () => {
     message.warning('功能尚未开放');
   };
+  // 查询详情
+  const queryDetail = () => {
+    setLoading(true);
+    const { ruleCode, mileageFeeCode: feeCode } = currentRow;
+    const params = {
+      ruleCode,
+      feeCode,
+    };
+    queryItemListForFarmByFeeCode(params)
+      .then((res: any) => {
+        setLoading(false);
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        setTableData(res.data);
+        setTotalData(res.data.length);
+      })
+      .catch((err) => {
+        setLoading(false);
+        message.error(err);
+      });
+  };
+
   // 修改每行规则明细
   const UpdateItemRule = (rowData: any) => {
     setLoading(true);
     const isAdd = rowData.id.toString().indexOf('add') > -1;
     let params = {};
+    merge(rowData, extraParams);
     if (isAdd) {
-      merge(rowData, extraParams);
       params = { ...rowData, id: null };
     } else {
       params = rowData;
@@ -194,40 +221,9 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
           message.error(res.msg);
           return;
         }
-        const newTableData = cloneDeep(tableData);
-        const isExist = newTableData.some((val) => val.id == rowData.id);
-        // 如果是首次新增
-        if (isAdd && !isExist) {
-          newTableData.unshift(rowData);
-        } else {
-          newTableData.splice(rowData.index, 1, rowData);
-        }
-        setTableData(newTableData);
+        queryDetail();
       })
       .catch((err: any) => {
-        setLoading(false);
-        message.error(err);
-      });
-  };
-  // 查询详情
-  const queryDetail = () => {
-    setLoading(true);
-    const { ruleCode, mileageFeeCode: feeCode } = currentRow;
-    const params = {
-      ruleCode,
-      feeCode,
-    };
-    queryItemListByFeeCode(params)
-      .then((res: any) => {
-        setLoading(false);
-        if (res.code !== 200) {
-          message.error(res.msg);
-          return;
-        }
-        setTableData(res.data);
-        setTotalData(res.data.length);
-      })
-      .catch((err) => {
         setLoading(false);
         message.error(err);
       });
@@ -255,6 +251,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
                   id: Date.now() + 'add',
                   ruleCode: currentRow.ruleCode,
                   feeCode: currentRow.mileageFeeCode,
+                  itemCategory: 4,
                 },
                 { position: 'top' },
               );
