@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Modal, Button, message, Table, Select, Input, InputNumber } from 'antd';
 import styles from '@/pages/commonStyle.less';
-import { queryItemListByFeeCode, updateItemRule } from '@/services/Rules';
+import { queryItemListForFarmByFeeCode, updateItemRule } from '@/services/Rules';
 import { getCarList } from '@/services/Basic';
 import { EditOutlined, DeleteOutlined, SaveOutlined } from '@ant-design/icons';
 interface modalProps {
@@ -131,7 +131,7 @@ const CarModal: React.FC<modalProps> = (props) => {
       ruleCode,
       feeCode,
     };
-    queryItemListByFeeCode(params)
+    queryItemListForFarmByFeeCode(params)
       .then((res: any) => {
         if (res.code == 200) {
           setTableData(res.data);
@@ -161,6 +161,7 @@ const CarModal: React.FC<modalProps> = (props) => {
       isEditing: true,
       ruleCode,
       feeCode,
+      itemCategory: 5,
     };
     const copy = [...tableData];
     copy.unshift(newLine);

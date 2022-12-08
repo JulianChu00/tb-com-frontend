@@ -1,10 +1,7 @@
-import React, { useMemo, useState } from 'react';
-import style from './style.less'
+import React from 'react';
 import { ProCard } from '@ant-design/pro-components';
 import Tree from './Tree'
 import Table from './Table'
-
-
 
 export default function Index() {
   return (

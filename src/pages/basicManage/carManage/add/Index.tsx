@@ -332,12 +332,14 @@ const App: React.FC = () => {
     getCarrierById({ id: value }).then((res: any) => {
       if (res.code == 200) {
         const { contractStartTime, contractEndTime } = res.data;
+        const _contractTime = [
+          moment(contractStartTime, 'YYYY-MM-DD'),
+          moment(contractEndTime, 'YYYY-MM-DD'),
+        ]
         form.setFieldsValue({
-          contractTime: [
-            moment(contractStartTime, 'YYYY-MM-DD'),
-            moment(contractEndTime, 'YYYY-MM-DD'),
-          ],
-        });
+          contractTime: _contractTime,
+        });     
+        setContractTime(_contractTime);
       }
     });
   };
