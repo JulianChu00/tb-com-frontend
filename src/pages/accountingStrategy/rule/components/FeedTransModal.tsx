@@ -3,7 +3,7 @@ import { Modal, Button, message, Table, InputNumber } from 'antd';
 // import ProTable from '@ant-design/pro-table';
 import styles from '@/pages/commonStyle.less';
 import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
-import { queryItemListByFeeCode, updateItemRule } from '@/services/Rules';
+import { queryItemListForFarmByFeeCode, updateItemRule } from '@/services/Rules';
 import { getAllFeedUnit } from '@/services/Logistics';
 import type { ActionType } from '@ant-design/pro-components';
 import { EditableProTable } from '@ant-design/pro-components';
@@ -110,6 +110,9 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       key: 'calcDesc',
       align: 'center',
       ellipsis: true,
+      fieldProps: {
+        maxLength: 1000,
+      },
       // width: 160,
     },
     {
@@ -184,7 +187,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       ruleCode,
       feeCode,
     };
-    queryItemListByFeeCode(params)
+    queryItemListForFarmByFeeCode(params)
       .then((res: any) => {
         setLoading(false);
         if (res.code !== 200) {
@@ -205,8 +208,9 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
     setLoading(true);
     const isAdd = rowData.id.toString().indexOf('add') > -1;
     let params = {};
+    console.log(extraParams, rowData);
+    merge(rowData, extraParams);
     if (isAdd) {
-      merge(rowData, extraParams);
       params = { ...rowData, id: null };
     } else {
       params = rowData;
@@ -219,15 +223,6 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
           return;
         }
         queryDetail();
-        // const newTableData = cloneDeep(tableData);
-        // const isExist = newTableData.some((val) => val.id == rowData.id);
-        // // 如果是首次新增
-        // if (isAdd && !isExist) {
-        //   newTableData.unshift(rowData);
-        // } else {
-        //   newTableData.splice(rowData.index, 1, rowData);
-        // }
-        // setTableData(newTableData);
       })
       .catch((err: any) => {
         setLoading(false);
@@ -257,6 +252,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
                   id: Date.now() + 'add',
                   ruleCode: currentRow.ruleCode,
                   feeCode: currentRow.mileageFeeCode,
+                  itemCategory: 4,
                 },
                 { position: 'top' },
               );
@@ -288,6 +284,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
             editableKeys,
             actionRender: (row, config, defaultDom) => [defaultDom.save, defaultDom.cancel],
             onSave: async (rowKey, data, row) => {
+              console.log(rowKey, data, row);
               UpdateItemRule(data);
             },
             onChange: setEditableRowKeys,
