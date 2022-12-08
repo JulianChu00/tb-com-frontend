@@ -133,6 +133,9 @@ const SecondPigSlaughterRulesTransModal: React.FC<modalProps> = (props) => {
       key: 'calcDesc',
       align: 'center',
       ellipsis: true,
+      fieldProps: {
+        maxLength: 1000,
+      },
     },
     {
       title: '操作人',

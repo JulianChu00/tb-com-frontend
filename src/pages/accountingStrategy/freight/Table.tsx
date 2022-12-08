@@ -258,7 +258,7 @@ export default () => {
     Bus.on('sendCompanyId', (data) => {
       setCompanyId(data.companyId);
       setCompanyName(data.companyName);
-      actionRef.current.reset();
+      actionRef.current?.reset();
       getTableData(data.companyId);
     });
   }, []);
