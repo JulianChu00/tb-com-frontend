@@ -18,9 +18,9 @@ import {
   InfoCircleOutlined,
 } from '@ant-design/icons';
 import { Tooltip, Space, Switch, message, InputNumber, Popconfirm } from 'antd';
-import { useCallbackState, formatDictData } from '@/utils/utils';
+import { useCallbackState, formatDictData, getRowSpanData } from '@/utils/utils';
 import styles from './ruleStyle.less';
-import lodash from 'lodash';
+import lodash, { get } from 'lodash';
 const { cloneDeep } = lodash;
 
 import PaginationIndex from '@/pages/expense/components/PaginationIndex';
@@ -107,7 +107,9 @@ export default function CustomerTab() {
           return;
         }
         setLoading(false);
-        setTableData(res.rows);
+        const list = get(res, 'rows', []);
+        const data = getRowSpanData(list, 'deptName', 'orderTypeDesc');
+        setTableData(data);
         setTotalData(res.total);
         editableKeys.forEach((val) => tableRef?.current?.cancelEditable(val));
       })
@@ -290,6 +292,11 @@ export default function CustomerTab() {
           align: 'center',
           readonly: '大区',
           ellipsis: true,
+          onCell: (record) => {
+            if (record.rowSpan || record.rowSpan == 0) {
+              return { rowSpan: record.rowSpan };
+            }
+          },
         },
         {
           title: '业务类型',
@@ -299,6 +306,11 @@ export default function CustomerTab() {
           align: 'center',
           readonly: '业务类型',
           ellipsis: true,
+          onCell: (record) => {
+            if (record.rowSpan2 || record.rowSpan2 == 0) {
+              return { rowSpan: record.rowSpan2 };
+            }
+          },
         },
         {
           title: '车辆属性',

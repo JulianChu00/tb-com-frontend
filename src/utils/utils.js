@@ -189,7 +189,7 @@ export function getWeekDay(date) {
  * @param {Array} tree 原树数据
  * @return {Array} array 新数组
  */
-export function flatTree(tree){
+export function flatTree(tree) {
   const dataList = [];
   const generateList = (data) => {
     for (let i = 0; i < data.length; i++) {
@@ -661,4 +661,58 @@ export function formatDictData(data) {
     obj[data[i].dictValue] = data[i].dictLabel;
   }
   return obj;
+}
+
+// 表格多行合并
+export function getRowSpanData(dataSource, field1, filed2) {
+  // 先按照大区排序 以免合并行数据时发生错乱
+  let data = dataSource.sort((a, b) => {
+    return compareFunc(a[field1], b[field1])
+  });
+
+  const new_list = data.map((item, index) => {
+    return {
+      ...item,
+      index
+    }
+  })
+  let zones = new_list.map((item) => item[field1]);
+  let zones3 = new_list.map((item) => `${item[field1]}-${item[filed2]}`);
+  let obj = {}
+  zones.forEach((item) => {
+    obj[item] = (obj[item] + 1) || 1;
+  })
+  let obj3 = {}
+  zones3.forEach((item) => {
+    obj3[item] = (obj3[item] + 1) || 1;
+  })
+  // 按照大区名称合并行
+  let dataList = new_list.map((item, index) => {
+    let weizhi = zones.findIndex((cur) => {
+      return cur == item[field1]
+    })
+
+    let weizhi3 = zones3.findIndex((cur) => {
+      return cur == `${item[field1]}-${item[filed2]}`
+    })
+
+    if (weizhi == index) {
+      if (obj[item[field1]] > 1) {
+        item.rowSpan = obj[item[field1]]
+      }
+    } else {
+      item.rowSpan = 0
+    }
+
+    if (weizhi3 == index) {
+      if (obj3[`${item[field1]}-${item[filed2]}`] > 1) {
+        item.rowSpan2 = obj3[`${item[field1]}-${item[filed2]}`]
+      }
+    } else {
+      item.rowSpan2 = 0
+    }
+
+    return item
+  })
+  return dataList
 }
