@@ -176,39 +176,6 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
   const uncultivated = () => {
     message.warning('功能尚未开放');
   };
-  // 修改每行规则明细
-  const UpdateItemRule = (rowData: any) => {
-    setLoading(true);
-    const isAdd = rowData.id.toString().indexOf('add') > -1;
-    let params = {};
-    if (isAdd) {
-      merge(rowData, extraParams);
-      params = { ...rowData, id: null };
-    } else {
-      params = rowData;
-    }
-    updateItemRule(params)
-      .then((res: any) => {
-        setLoading(false);
-        if (res.code !== 200) {
-          message.error(res.msg);
-          return;
-        }
-        const newTableData = cloneDeep(tableData);
-        const isExist = newTableData.some((val) => val.id == rowData.id);
-        // 如果是首次新增
-        if (isAdd && !isExist) {
-          newTableData.unshift(rowData);
-        } else {
-          newTableData.splice(rowData.index, 1, rowData);
-        }
-        setTableData(newTableData);
-      })
-      .catch((err: any) => {
-        setLoading(false);
-        message.error(err);
-      });
-  };
   // 查询详情
   const queryDetail = () => {
     setLoading(true);
@@ -228,6 +195,41 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
         setTotalData(res.data.length);
       })
       .catch((err) => {
+        setLoading(false);
+        message.error(err);
+      });
+  };
+
+  // 修改每行规则明细
+  const UpdateItemRule = (rowData: any) => {
+    setLoading(true);
+    const isAdd = rowData.id.toString().indexOf('add') > -1;
+    let params = {};
+    if (isAdd) {
+      merge(rowData, extraParams);
+      params = { ...rowData, id: null };
+    } else {
+      params = rowData;
+    }
+    updateItemRule(params)
+      .then((res: any) => {
+        setLoading(false);
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        queryDetail();
+        // const newTableData = cloneDeep(tableData);
+        // const isExist = newTableData.some((val) => val.id == rowData.id);
+        // // 如果是首次新增
+        // if (isAdd && !isExist) {
+        //   newTableData.unshift(rowData);
+        // } else {
+        //   newTableData.splice(rowData.index, 1, rowData);
+        // }
+        // setTableData(newTableData);
+      })
+      .catch((err: any) => {
         setLoading(false);
         message.error(err);
       });
