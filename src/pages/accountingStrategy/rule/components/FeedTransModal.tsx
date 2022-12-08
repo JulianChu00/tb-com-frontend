@@ -28,7 +28,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
     {
       title: '装货场名称',
       dataIndex: 'loadingFactoryName',
-      key: 'loadingFactoryName',
+      key: 'loadingFactoryCode',
       width: 160,
       align: 'center',
       ellipsis: true,
@@ -57,7 +57,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
     {
       title: '卸货场名称',
       dataIndex: 'unloadingFactoryName',
-      key: 'unloadingFactoryName',
+      key: 'unloadingFactoryCode',
       width: 160,
       ellipsis: true,
       align: 'center',
@@ -208,7 +208,6 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
     setLoading(true);
     const isAdd = rowData.id.toString().indexOf('add') > -1;
     let params = {};
-    console.log(extraParams, rowData);
     merge(rowData, extraParams);
     if (isAdd) {
       params = { ...rowData, id: null };
@@ -284,7 +283,6 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
             editableKeys,
             actionRender: (row, config, defaultDom) => [defaultDom.save, defaultDom.cancel],
             onSave: async (rowKey, data, row) => {
-              console.log(rowKey, data, row);
               UpdateItemRule(data);
             },
             onChange: setEditableRowKeys,
