@@ -274,7 +274,6 @@ const PigHistoryModal: React.FC<PigHistoryProp> = (props) => {
       dataIndex: 'settleNo',
       key: 'settleNo',
       width: 150,
-      ellipsis: true,
       align: align,
       render: (text: string, record: any) => {
         const { carChildPropertyCode, calcStatus } = record;
@@ -514,9 +513,7 @@ const PigHistoryModal: React.FC<PigHistoryProp> = (props) => {
       dataIndex: 'settleNo',
       key: 'settleNo',
       width: 150,
-      ellipsis: true,
       search: false,
-
       align: align,
       render: (text: string, record: any) => {
         const { carChildPropertyCode, calcStatus } = record;
@@ -865,7 +862,6 @@ const PigHistoryModal: React.FC<PigHistoryProp> = (props) => {
       dataIndex: 'settleNo',
       key: 'settleNo',
       width: 150,
-      ellipsis: true,
       search: false,
       align: align,
       render: (text: string, record: any) => {
