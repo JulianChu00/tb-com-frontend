@@ -22,14 +22,21 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
   const columns = [
     {
       title: '重车运输区间（KM）',
-      dataIndex: ['minValue', 'maxValue'],
+      dataIndex: 'minValue',
       key: '',
       width: 180,
       align: 'center',
       ellipsis: true,
-      formItemProps: () => {
+      formItemProps: (text, { rowIndex }) => {
+        const requireMin = tableData[rowIndex].minValue ?? 'required';
+        const requireMax = tableData[rowIndex].maxValue ?? 'required';
         return {
-          rules: [{ required: true, message: '此项为必填项' }],
+          rules: [
+            {
+              required: requireMin !== 'required' || requireMax !== 'required',
+              message: '此项为必填项',
+            },
+          ],
         };
       },
       renderFormItem: (_, { record }) => {
@@ -72,9 +79,10 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
       width: 120,
       align: 'center',
       ellipsis: true,
-      formItemProps: () => {
+      formItemProps: (text, { rowIndex }) => {
+        const require = tableData[rowIndex].unitPrice ?? 'required';
         return {
-          rules: [{ required: true, message: '此项为必填项' }],
+          rules: [{ required: require !== 'required', message: '此项为必填项' }],
         };
       },
       renderFormItem: ({ index }, { record }) => {
@@ -93,9 +101,10 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
       width: 120,
       align: 'center',
       ellipsis: true,
-      formItemProps: () => {
+      formItemProps: (text, { rowIndex }) => {
+        const require = tableData[rowIndex].price24h1 ?? 'required';
         return {
-          rules: [{ required: true, message: '此项为必填项' }],
+          rules: [{ required: require !== 'required', message: '此项为必填项' }],
         };
       },
       renderFormItem: ({ index }, { record }) => {
@@ -114,9 +123,10 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
       width: 120,
       align: 'center',
       ellipsis: true,
-      formItemProps: () => {
+      formItemProps: (text, { rowIndex }) => {
+        const require = tableData[rowIndex].price24h2 ?? 'required';
         return {
-          rules: [{ required: true, message: '此项为必填项' }],
+          rules: [{ required: require !== 'required', message: '此项为必填项' }],
         };
       },
       renderFormItem: ({ index }, { record }) => {
@@ -135,9 +145,10 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
       width: 120,
       align: 'center',
       ellipsis: true,
-      formItemProps: () => {
+      formItemProps: (text, { rowIndex }) => {
+        const require = tableData[rowIndex].price24h3 ?? 'required';
         return {
-          rules: [{ required: true, message: '此项为必填项' }],
+          rules: [{ required: require !== 'required', message: '此项为必填项' }],
         };
       },
       renderFormItem: ({ index }, { record }) => {

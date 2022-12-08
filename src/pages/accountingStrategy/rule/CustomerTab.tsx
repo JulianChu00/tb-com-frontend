@@ -347,9 +347,10 @@ export default function CustomerTab() {
           width: 100,
           align: 'center',
           ellipsis: true,
-          formItemProps: () => {
+          formItemProps: (text, { rowIndex }) => {
+            const require = tableData[rowIndex].shuntingFeeValue ?? 'required';
             return {
-              rules: [{ required: true, message: '此项为必填项' }],
+              rules: [{ required: require !== 'required', message: '此项为必填项' }],
             };
           },
           renderFormItem: ({ index }, { record }) => {
@@ -386,9 +387,10 @@ export default function CustomerTab() {
           width: 100,
           align: 'center',
           ellipsis: true,
-          formItemProps: () => {
+          formItemProps: (text, { rowIndex }) => {
+            const require = tableData[rowIndex].ventingFeeValue ?? 'required';
             return {
-              rules: [{ required: true, message: '此项为必填项' }],
+              rules: [{ required: require !== 'required', message: '此项为必填项' }],
             };
           },
           renderFormItem: ({ index }, { record }) => {
@@ -425,9 +427,10 @@ export default function CustomerTab() {
           width: 100,
           align: 'center',
           ellipsis: true,
-          formItemProps: () => {
+          formItemProps: (text, { rowIndex }) => {
+            const require = tableData[rowIndex].emptyFeeValue ?? 'required';
             return {
-              rules: [{ required: true, message: '此项为必填项' }],
+              rules: [{ required: require !== 'required', message: '此项为必填项' }],
             };
           },
           renderFormItem: ({ index }, { record, isEditable }) => {
@@ -466,9 +469,10 @@ export default function CustomerTab() {
           width: 100,
           align: 'center',
           ellipsis: true,
-          formItemProps: () => {
+          formItemProps: (text, { rowIndex }) => {
+            const require = tableData[rowIndex].ureaFeeValue ?? 'required';
             return {
-              rules: [{ required: true, message: '此项为必填项' }],
+              rules: [{ required: require !== 'required', message: '此项为必填项' }],
             };
           },
           renderFormItem: ({ index }, { record }) => {
@@ -494,7 +498,7 @@ export default function CustomerTab() {
           title: '里程/吨位运费',
           dataIndex: 'mileageFeeDesc',
           key: 'mileageFeeDesc',
-          width: 100,
+          width: 140,
           align: 'center',
           ellipsis: true,
           renderFormItem: (_, { record }) => {
@@ -542,9 +546,10 @@ export default function CustomerTab() {
           width: 100,
           align: 'center',
           ellipsis: true,
-          formItemProps: () => {
+          formItemProps: (text, { rowIndex }) => {
+            const require = tableData[rowIndex].rentalFeeValue ?? 'required';
             return {
-              rules: [{ required: true, message: '此项为必填项' }],
+              rules: [{ required: require !== 'required', message: '此项为必填项' }],
             };
           },
           renderFormItem: ({ index }, { record }) => {
@@ -583,9 +588,10 @@ export default function CustomerTab() {
           width: 100,
           align: 'center',
           ellipsis: true,
-          formItemProps: () => {
+          formItemProps: (text, { rowIndex }) => {
+            const require = tableData[rowIndex].mileageFeeValue ?? 'required';
             return {
-              rules: [{ required: true, message: '此项为必填项' }],
+              rules: [{ required: require !== 'required', message: '此项为必填项' }],
             };
           },
           renderFormItem: ({ index }, { record }) => {
@@ -617,14 +623,30 @@ export default function CustomerTab() {
       align: 'center',
       search: false,
       ellipsis: true,
-      renderFormItem: (text, { record }) => {
+      readonly: '计费开关',
+      valueType: 'switch',
+      renderFormItem: ({ index }, { record }) => {
         return (
-          <Switch
-            checkedChildren="开启"
-            unCheckedChildren="关闭"
-            disabled
-            defaultChecked={record.billingSwitch == 1}
-          />
+          <Popconfirm
+            title={`确定${tableData[index].billingSwitch == 1 ? '关闭' : '开启'}计费开关吗?`}
+            onConfirm={() => {
+              switchChange(record);
+            }}
+            okText="确定"
+            cancelText="取消"
+          >
+            <Switch
+              checkedChildren="开启"
+              unCheckedChildren="关闭"
+              checked={tableData[index].billingSwitch == 1}
+              onClick={(checked) => {
+                setFeeSwitchparams({
+                  billingSwitch: checked ? 1 : 0,
+                  ruleCode: record.ruleCode,
+                });
+              }}
+            />
+          </Popconfirm>
         );
       },
       render: (text, record) => {
@@ -765,7 +787,7 @@ export default function CustomerTab() {
           editableKeys,
           actionRender: (row, config, defaultDom) => [defaultDom.save, defaultDom.cancel],
           onSave: async (rowKey, data, row) => {
-            UpdateMainRules(data);
+            UpdateMainRules({ ...data, billingSwitch: row.billingSwitch });
           },
           onChange: setEditableRowKeys,
         }}
