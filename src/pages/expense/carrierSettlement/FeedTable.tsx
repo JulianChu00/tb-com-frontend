@@ -638,7 +638,6 @@ function FeedTable(props: any, ref: any) {
       dataIndex: 'settleNo',
       key: 'settleNo',
       width: 150,
-
       align: align,
       render: (text: string, record: DataType) => {
         const { carChildPropertyCode, calcStatus } = record;
