@@ -691,6 +691,7 @@ export default function CustomerTab() {
       width: 140,
       align: 'center',
       search: false,
+      fixed: 'right',
       valueType: 'option',
       render: (text, record, _, action) => {
         return (
