@@ -333,7 +333,7 @@ function PigTable(props: any, ref: any) {
     queryParams.pageNum = 1;
     setExportLoading(true);
     exportData(
-      '/logistics/settle/carrier/pig/batchExport',
+      '/logistics/settle/customer/pig/batchExport',
       { ...queryParams },
       setExportLoading,
       `客户-生猪结算单-${getCurrentDate('MMDD')}.xlsx`,
