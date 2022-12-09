@@ -1453,7 +1453,7 @@ function PigTable(props: any, ref: any) {
               ''
             )}
             {/* 综合部物流专员 */}
-            {[1, 2].includes(stateCode) && isZHBCheck && (
+            {[1, 2].includes(stateCode) && isZHBCheck ? (
               <Popconfirm
                 title="确定保存数据并核对吗?"
                 onConfirm={() => {
@@ -1477,9 +1477,11 @@ function PigTable(props: any, ref: any) {
               >
                 <span style={{ color: '#1890ff', cursor: 'pointer' }}>综合部核对</span>
               </Popconfirm>
+            ) : (
+              ''
             )}
             {/*  财务部会计*/}
-            {[3, 4].includes(stateCode) && isCWBCheck && (
+            {[3, 4].includes(stateCode) && isCWBCheck ? (
               <Popconfirm
                 title="确定保存数据并核对吗?"
                 onConfirm={() => {
@@ -1504,8 +1506,10 @@ function PigTable(props: any, ref: any) {
               >
                 <span style={{ color: '#1890ff', cursor: 'pointer' }}>财务复核</span>
               </Popconfirm>
+            ) : (
+              ''
             )}
-            {[5, 6].includes(stateCode) && isCWBCheck && (
+            {[5, 6].includes(stateCode) && isCWBCheck ? (
               <Popconfirm
                 title="确定保存数据并上传SAP吗?"
                 onConfirm={() => {
@@ -1530,6 +1534,8 @@ function PigTable(props: any, ref: any) {
               >
                 <span style={{ color: '#1890ff', cursor: 'pointer' }}>上传SAP</span>
               </Popconfirm>
+            ) : (
+              ''
             )}
             {stateCode == 7 && isCWBCheck ? (
               <Popconfirm
@@ -1559,18 +1565,22 @@ function PigTable(props: any, ref: any) {
             ) : (
               ''
             )}
-            <div
-              style={{ color: '#1890ff', cursor: 'pointer' }}
-              onMouseLeave={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-              }}
-              onClick={() => {
-                handlesetManualCalculation(record);
-              }}
-            >
-              人工计算
-            </div>
+            {isZHBCheck || isCWBCheck ? (
+              <div
+                style={{ color: '#1890ff', cursor: 'pointer' }}
+                onMouseLeave={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
+                onClick={() => {
+                  handlesetManualCalculation(record);
+                }}
+              >
+                人工计算
+              </div>
+            ) : (
+              ''
+            )}
           </div>
         );
       },

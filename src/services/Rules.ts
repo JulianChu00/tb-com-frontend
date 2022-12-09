@@ -44,3 +44,7 @@ export const updateItemRule = async (data: any) => {
 export const queryItemListForFarmByFeeCode = async (data: any) => {
   return await apiGet(` /logistics/settleRuleItem/queryItemListForFarmByFeeCode`, data);
 };
+// 删除单行规则明细--饲料运输规则明细
+export const deleteRowById = async (data: any) => {
+  return await apiPost(` /logistics/settleRuleItem/deleteById?id=${data.id}`, {});
+};
