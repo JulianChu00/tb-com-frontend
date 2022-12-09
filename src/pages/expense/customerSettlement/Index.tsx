@@ -33,26 +33,26 @@ export default function Index() {
   }, [location]);
 
   useEffect(() => {
-    // const timer = setInterval(() => {
-    //   // 5分钟保存一次页面
-    //   if (currentKey === '1') {
-    //     pigRef?.current?.handleSapSave();
-    //     return;
-    //   }
-    //   if (currentKey === '2') {
-    //     feedRef?.current?.handleSapSave();
-    //     return;
-    //   }
-    // }, 1000 * 60 * 5);
-    // return () => {
-    //   clearTimeout(timer);
-    // };
+    const timer = setInterval(() => {
+      // 5分钟保存一次页面
+      if (currentKey === '1') {
+        pigRef?.current?.handleSapSave();
+        return;
+      }
+      if (currentKey === '2') {
+        feedRef?.current?.handleSapSave();
+        return;
+      }
+    }, 1000 * 60 * 5);
+    return () => {
+      clearTimeout(timer);
+    };
   }, []);
 
   return (
     <>
       {/* 离开承运商结算页面提示是否保存 */}
-      {/* <Prompt
+      <Prompt
         when={!saved}
         message={(location) => {
           Modal.confirm({
@@ -74,7 +74,7 @@ export default function Index() {
           });
           return false;
         }}
-      /> */}
+      />
       <Tabs
         activeKey={currentKey}
         onChange={(key) => {

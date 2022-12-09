@@ -12,9 +12,7 @@ import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
 import { history, useActivate } from 'umi';
-
 import styles from '../expenseStyle.less';
-
 import styles1 from '@/pages/commonStyle.less';
 import moment from 'moment';
 import { useCallbackState, exportData, getCurrentDate } from '@/utils/utils';
@@ -30,7 +28,7 @@ import {
 } from '@/services/Expense';
 import { getCarList } from '@/services/Basic';
 import { queryAllCompany } from '@/services/Freight';
-import { getSZCheck, getCWBCheck, DEFAULT_FORMAT, getTime, combinationParams } from '../util';
+import { getSLCheck, getCWBCheck, DEFAULT_FORMAT, getTime, combinationParams } from '../util';
 
 import UploadFile from '../../basicManage/driverManage/UploadFile';
 import NodeMsgModal from '../components/NodeMsgModal';
@@ -134,7 +132,7 @@ function FeedTable(props: any, ref: any) {
   const currentUserRole = currentUser.roles || [];
 
   const isCWBCheck = getCWBCheck(currentUserRole); //是否财务部+管理角色
-  const isZHBCheck = getSZCheck(currentUserRole); //是否综合部+管理角色
+  const isZHBCheck = getSLCheck(currentUserRole); //是否综合部+管理角色
 
   const [carrierList, setCarrierList] = useState({}); //承运商下拉
   const [stateDescList, setStateDescList] = useState([]); //节点下拉
@@ -204,6 +202,7 @@ function FeedTable(props: any, ref: any) {
       }
     });
   };
+  
   // 获取车牌号下拉
   const queryCarCodeList = () => {
     getCarList({ pageNum: 1, pageSize: 999999, carStateCode: 1 }).then((res: any) => {
@@ -335,10 +334,10 @@ function FeedTable(props: any, ref: any) {
     queryParams.pageNum = 1;
     setExportLoading(true);
     exportData(
-      '/logistics/settle/carrier/pig/batchExport',
+      '/logistics/settle/customer/feed/batchExport',
       { ...queryParams },
       setExportLoading,
-      `承运商-生猪结算单-${getCurrentDate('MMDD')}.xlsx`,
+      `客户-饲料结算单-${getCurrentDate('MMDD')}.xlsx`,
     );
   };
   // 综合部核对完成
