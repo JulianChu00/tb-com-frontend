@@ -58,6 +58,8 @@ export default function Index() {
   useActivate(() => {
     console.log('active');
     if (!sessionStorage.getItem('alive')) reset();
+    // 刷新列表，更新运输单状态，并非重置
+    refreshData();
   });
 
   let timeout: ReturnType<typeof setTimeout> | null;
