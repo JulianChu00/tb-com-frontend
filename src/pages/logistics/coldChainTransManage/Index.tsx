@@ -50,6 +50,8 @@ export default function Index() {
   useActivate(() => {
     console.log('active');
     if (!sessionStorage.getItem('alive')) reset();
+    // 刷新列表，更新运输单状态，并非重置
+    refreshData();
   });
   // 获取冷链订单类型
   const queryDictData = () => {
