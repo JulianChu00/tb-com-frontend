@@ -36,11 +36,11 @@ export default function Index() {
     const timer = setInterval(() => {
       // 5分钟保存一次页面
       if (currentKey === '1') {
-        pigRef?.current?.handleSapSave();
+        pigRef?.current?.handleSapSave({ buttonType: 'saveData' });
         return;
       }
       if (currentKey === '2') {
-        feedRef?.current?.handleSapSave();
+        feedRef?.current?.handleSapSave({ buttonType: 'saveData' });
         return;
       }
     }, 1000 * 60 * 5);
