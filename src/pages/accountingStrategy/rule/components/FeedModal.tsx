@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Modal, Button, message, Table, Select, Input } from 'antd';
+import { Modal, Button, message, Table, Select, Input, Popconfirm } from 'antd';
 import styles from '@/pages/commonStyle.less';
-import { queryItemListByFeeCode, updateItemRule } from '@/services/Rules';
+import { queryItemListByFeeCode, updateItemRule, deleteRowById } from '@/services/Rules';
 import { getAllFeedUnit } from '@/services/Logistics';
 import { EditOutlined, DeleteOutlined, SaveOutlined } from '@ant-design/icons';
 interface modalProps {
@@ -120,7 +120,14 @@ const FeedModal: React.FC<modalProps> = (props) => {
             ) : (
               <EditOutlined onClick={() => editRow(record)} style={{ cursor: 'pointer' }} />
             )}
-            <DeleteOutlined disabled style={{ marginLeft: '20px', cursor: 'no-drop' }} />
+            <Popconfirm
+              title="删除此行?"
+              onConfirm={() => deleteRow(record.id)}
+              okText="确定"
+              cancelText="取消"
+            >
+              <DeleteOutlined style={{ marginLeft: '20px', cursor: 'pointer' }} />
+            </Popconfirm>
           </div>
         );
       },
@@ -237,6 +244,23 @@ const FeedModal: React.FC<modalProps> = (props) => {
         message.error('系统错误，请稍后重试');
       });
   };
+    // 删除行
+    const deleteRow = (id: any) => {
+      setLoading(true);
+      deleteRowById({ id })
+        .then((res: any) => {
+          setLoading(false);
+          if (res.code !== 200) {
+            message.error(res.msg);
+            return;
+          }
+          queryDetail();
+        })
+        .catch((err) => {
+          setLoading(false);
+          message.error(err);
+        });
+    };
 
   useEffect(() => {
     queryDetail();
