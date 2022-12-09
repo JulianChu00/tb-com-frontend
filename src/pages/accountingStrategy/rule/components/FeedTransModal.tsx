@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Modal, Button, message, Table, InputNumber } from 'antd';
+import { Modal, Button, message, Table, InputNumber, Popconfirm } from 'antd';
 // import ProTable from '@ant-design/pro-table';
 import styles from '@/pages/commonStyle.less';
 import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
-import { queryItemListForFarmByFeeCode, updateItemRule } from '@/services/Rules';
+import { deleteRowById, queryItemListForFarmByFeeCode, updateItemRule } from '@/services/Rules';
 import { getAllFeedUnit } from '@/services/Logistics';
 import type { ActionType } from '@ant-design/pro-components';
 import { EditableProTable } from '@ant-design/pro-components';
@@ -155,7 +155,14 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
                 action?.startEditable?.(record.id);
               }}
             />
-            <DeleteOutlined disabled style={{ marginLeft: '20px', cursor: 'no-drop' }} />
+            <Popconfirm
+              title="删除此行?"
+              onConfirm={() => delRow(record.id)}
+              okText="确定"
+              cancelText="取消"
+            >
+              <DeleteOutlined style={{ marginLeft: '20px', cursor: 'pointer' }} />
+            </Popconfirm>
           </div>
         );
       },
@@ -228,7 +235,22 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
         message.error(err);
       });
   };
-
+  const delRow = (rowId: any) => {
+    setLoading(true);
+    deleteRowById({ id: rowId })
+      .then((res: any) => {
+        setLoading(false);
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        queryDetail();
+      })
+      .catch((err) => {
+        setLoading(false);
+        message.error(err);
+      });
+  };
   useEffect(() => {
     queryDetail();
     getAllFarm();
