@@ -334,10 +334,10 @@ function FeedTable(props: any, ref: any) {
     queryParams.pageNum = 1;
     setExportLoading(true);
     exportData(
-      '/logistics/settle/carrier/pig/batchExport',
+      '/logistics/settle/customer/feed/batchExport',
       { ...queryParams },
       setExportLoading,
-      `承运商-生猪结算单-${getCurrentDate('MMDD')}.xlsx`,
+      `客户-饲料结算单-${getCurrentDate('MMDD')}.xlsx`,
     );
   };
   // 综合部核对完成
