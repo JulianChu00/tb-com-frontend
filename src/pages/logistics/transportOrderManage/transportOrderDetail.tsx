@@ -69,7 +69,7 @@ export default function TransportOrderDetail(props: object) {
       if (node.nodeCode == '4') endNode = node;
     });
     let totalMileage = endNode.mileageValue - beginNode.mileageValue;
-    totalMileage = totalMileage > 0 ? totalMileage : 0;
+    totalMileage = totalMileage > 0 ? +(totalMileage.toFixed(2)) : 0;
     setEmptyMileage(totalMileage);
   };
 

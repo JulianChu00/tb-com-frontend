@@ -7,8 +7,7 @@
  */
 
 import React, { useState } from 'react';
-import { Table, Checkbox, Image, message } from 'antd';
-import { MinusSquareOutlined } from '@ant-design/icons';
+import { Table, Image, message } from 'antd';
 import axios from 'axios';
 import { getToken } from '@/utils/session';
 import { Loading } from '@/components/Loading';
@@ -17,7 +16,7 @@ export default function DispatchTableDetail(props: any) {
   const dataSource = detailInfo.nodeRequiredList;
   const [imgUrl, setImgUrl] = useState('');
   const [loading, setLoading] = useState(false);
-  const [imgVisible, setImgVisible] = useState(false);
+  // const [imgVisible, setImgVisible] = useState(false);
   const [visible, setVisible] = useState(false);
 
   // get请求预览图片
@@ -106,11 +105,10 @@ export default function DispatchTableDetail(props: any) {
       render: (text, record) => {
         return text && record.attachmentRequired == 1 ? (
           <>
-            {text.split(';').map((val, idx) => {
+            {text.split(';')?.map((val, idx) => {
               return (
-                <>
+                <div key={idx}>
                   <span
-                    key={idx + 'text'}
                     style={{
                       color: 'rgb(44, 101, 247)',
                       textDecoration: 'underline',
@@ -125,7 +123,6 @@ export default function DispatchTableDetail(props: any) {
                   </span>
                   <Image
                     // width={200}
-                    key={idx + 'img'}
                     style={{ display: 'none' }}
                     // src={imgUrl}
                     preview={{
@@ -136,7 +133,7 @@ export default function DispatchTableDetail(props: any) {
                       },
                     }}
                   />
-                </>
+                </div>
               );
             })}
             {/* <Image.PreviewGroup>

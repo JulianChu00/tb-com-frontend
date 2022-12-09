@@ -126,14 +126,14 @@ const App: React.FC = () => {
             moment(contractEndTime, 'YYYY-MM-DD'),
           ]);
         }
-
+        const _orderType = typeof orderType === 'string' ? orderType.split(',') : orderType
         form.setFieldsValue({
           carrierId,
           manageCompanyCode: manageCompanyCode,
           carAttributeCode: carAttributeCode && `${carAttributeCode}`,
           carSubAttributeCode: carSubAttributeCode && `${carSubAttributeCode}`,
           carStateCode: carStateCode && `${carStateCode}`,
-          orderType: `${orderType}`,
+          orderType: _orderType,
           driverId: driverId,
           secondDriverId,
           phoneNumber,
@@ -237,6 +237,7 @@ const App: React.FC = () => {
   const onFinish = (values: any) => {
     const params = {
       ...values,
+      orderType: values.orderType.join(','),
       carrierName: currentCarrier.company,
       contractStartTime: contractTime[0],
       contractEndTime: contractTime[1],
@@ -522,6 +523,7 @@ const App: React.FC = () => {
             <Form.Item label="货运类型" name="orderType" rules={[{ required: true }]}>
               <Select
                 // value={currentOrderType.dictValue}
+                mode="multiple"
                 style={{ width: 280 }}
                 options={orderTypeOptions}
                 fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
