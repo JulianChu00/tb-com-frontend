@@ -5,8 +5,10 @@
  * @Date: 2022-11-16 13:13:03
  * @LastEditTime: 2022-11-28 15:55:00
  */
+// import axios from 'axios';
 import { apiPost, apiGet } from '@/utils/axiosFn';
 import { message } from 'antd';
+// import { getToken } from '@/utils/session';
 /**
  * @description: 承运商结算-生猪
  * @return {*}
@@ -215,6 +217,18 @@ export const customerPigRollback = async (data: any) => {
 export const customerBatchPigImport = async (data: any) => {
   return await apiPost(`/logistics/settle/customer/pig/batchImport`, data);
 };
+// export const customerBatchPigImport = async (data: any) => {
+//   return axios({
+//     headers:{
+//       Authorization: getToken(),
+//     },
+//     method: 'post',
+//     url: '/logistics/settle/customer/pig/batchImport',
+//     data,
+//     timeout: 180 * 1000
+//   });
+// }
+
 // 手动修改
 export const customerPigManuallyModify = async (data: any) => {
   return await apiPost(`/logistics/settle/customer/pig/manuallyModify`, data);
