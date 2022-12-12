@@ -181,6 +181,10 @@ function FeedTable(props: any, ref: any) {
 
   const getQueryParams = (pageProps?: any) => {
     const formParams = formRef?.current?.getFieldsValue();
+    // 查询条件删除前后多余空格
+    for(let key in formParams){
+      formParams[key] = typeof formParams[key] === 'string' ? formParams[key].trim() : formParams[key]
+    } 
     const { carrierName, settleTime, stateOperateTime, stateDesc, plateNumber, ...restParams } =
       formParams;
     const { pageNum, pageSize } = pageParams;

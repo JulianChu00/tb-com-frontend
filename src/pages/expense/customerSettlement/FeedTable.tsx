@@ -227,12 +227,15 @@ function FeedTable(props: any, ref: any) {
   // 组织查询、导出参数
   const getQueryParams = (pageProps?: any) => {
     const formParams = formRef?.current?.getFieldsValue();
+    // 查询条件删除前后多余空格
+    for(let key in formParams){
+      formParams[key] = typeof formParams[key] === 'string' ? formParams[key].trim() : formParams[key]
+    } 
     const { settleTime, stateOperateTime, carrierName, stateDesc, plateNumber, ...restParams } =
       formParams;
     const { pageNum, pageSize } = pageParams;
     const newPageNum = pageProps?.pageNum;
     const newPageSize = pageProps?.pageSize;
-
     const queryParams = {
       ...restParams,
       pageNum: newPageNum || pageNum,

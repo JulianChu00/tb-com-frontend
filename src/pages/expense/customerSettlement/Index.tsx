@@ -9,7 +9,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Tabs, Modal } from 'antd';
 import { useModel, Prompt, history } from 'umi';
-
 import { CreditCardOutlined, FileProtectOutlined } from '@ant-design/icons';
 import PigTable from './PigTable';
 import FeedTable from './FeedTable';
@@ -21,7 +20,6 @@ export default function Index() {
   const feedRef = useRef(null);
   const [saved, setSaved] = useState(false);
   const [currentKey, setCurrentKey] = useState('1');
-
   const [location, setLocation] = useState({ pathname: '' });
   useEffect(() => {
     if (location.pathname) {

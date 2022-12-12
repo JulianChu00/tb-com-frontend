@@ -48,7 +48,6 @@ export default function Index() {
   const [carStatusList, setCarStatusList] = useState([]); // 车辆状态下拉
   const [carAttributeList, setCarAttributeList] = useState([]); // 车辆属性下拉
   const [carSubAttributeList, setCarSubAttributeList] = useState([]); // 车辆性质下拉（子属性）
-
   // const [tableData, setTableData] = useState([]) // list数据
   const [selectRowKey, setSelectRowKey] = useState([]); //选中数据key
   const [selectRowItem, setSelectRowItem] = useState([]); //选中数据
@@ -309,6 +308,10 @@ export default function Index() {
         }}
         rowKey="id"
         request={async (params = {}) => {
+          // 查询条件删除前后多余空格
+          for(let key in params){
+            params[key] = typeof params[key] === 'string' ? params[key].trim() : params[key]
+          }
           const { current, joinTime = [] } = params;
           const [timeStart, timeEnd] = joinTime;
           let newParams = {
