@@ -309,8 +309,8 @@ export default function Index() {
         rowKey="id"
         request={async (params = {}) => {
           // 查询条件删除前后多余空格
-          for(let key in params){
-            params[key] = typeof params[key] === 'string' ? params[key].trim() : params[key]
+          for (let key in params) {
+            params[key] = typeof params[key] === 'string' ? params[key].trim() : params[key];
           }
           const { current, joinTime = [] } = params;
           const [timeStart, timeEnd] = joinTime;
@@ -328,7 +328,7 @@ export default function Index() {
         onReset={listenRequest}
         // dataSource={tableData}
         search={{ defaultCollapsed: false, labelWidth: 100 }}
-        pagination={{ pageSize: 20 }}
+        pagination={{ pageSize: 20, size: 'small', showSizeChanger: true }}
         rowSelection={{
           ...rowSelection,
           type: 'checkbox',
@@ -472,27 +472,29 @@ export default function Index() {
                       {createTime ? <span>加入时间【{createTime}】</span> : ''}
                     </Space>
                   </div>
-                  <Button
-                    type="primary"
-                    size="small"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      showModal(1, driverId, id);
-                    }}
-                  >
-                    第一司机（{driverName || '待绑定'}）
-                  </Button>
-                  <Button
-                    type="primary"
-                    size="small"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      showModal(2, secondDriverId, id);
-                    }}
-                    style={{ marginLeft: '20px' }}
-                  >
-                    第二司机（{secondDriverName || '待绑定'}）
-                  </Button>
+                  <div style={{ textAlign: 'right' }}>
+                    <Button
+                      type="primary"
+                      size="small"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        showModal(1, driverId, id);
+                      }}
+                    >
+                      第一司机（{driverName || '待绑定'}）
+                    </Button>
+                    <Button
+                      type="primary"
+                      size="small"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        showModal(2, secondDriverId, id);
+                      }}
+                      style={{ marginLeft: '20px' }}
+                    >
+                      第二司机（{secondDriverName || '待绑定'}）
+                    </Button>
+                  </div>
                 </div>
               );
             },

@@ -376,7 +376,7 @@ export default function ColdOrderListManage() {
           setLoading(false);
           return item;
         }}
-        pagination={{ defaultPageSize: 20 }}
+        pagination={{ defaultPageSize: 20, size: 'small' }}
         scroll={{ x: 1200 }}
         search={{
           defaultCollapsed: false,
