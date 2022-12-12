@@ -143,6 +143,7 @@ const SecondPigSlaughterRulesTransModal: React.FC<modalProps> = (props) => {
       key: 'calcDesc',
       align: 'center',
       ellipsis: true,
+      width: 220,
       fieldProps: {
         maxLength: 1000,
       },
@@ -177,6 +178,7 @@ const SecondPigSlaughterRulesTransModal: React.FC<modalProps> = (props) => {
       key: 'action',
       width: 100,
       align: 'center',
+      fixed: 'right',
       valueType: 'option',
       render: (text, record, _, action) => {
         return (
@@ -262,7 +264,7 @@ const SecondPigSlaughterRulesTransModal: React.FC<modalProps> = (props) => {
           </span>
         </div>
         <EditableProTable
-          className={styles.proTable}
+          style={{ width: '100%', overflow: 'auto' }}
           columns={columns}
           loading={loading}
           bordered
