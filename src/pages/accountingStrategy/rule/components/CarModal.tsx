@@ -221,6 +221,16 @@ const CarModal: React.FC<modalProps> = (props) => {
   };
   // 删除行
   const deleteRow = (id: any) => {
+    if (typeof id === 'string' && id.includes('add')) {
+      const copy = [...tableData];
+      const index = copy.findIndex((item) => {
+        return item.id === id;
+      });
+      copy.splice(index, 1);
+      setTableData(copy);
+      setTotal(copy.length);
+      return
+    }
     setLoading(true);
     deleteRowById({ id })
       .then((res: any) => {
