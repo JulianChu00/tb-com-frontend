@@ -113,7 +113,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       fieldProps: {
         maxLength: 1000,
       },
-      // width: 160,
+      width: 220,
     },
     {
       title: '操作人',
@@ -145,6 +145,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       key: 'action',
       width: 100,
       align: 'center',
+      fixed: 'right',
       valueType: 'option',
       render: (text, record, _, action) => {
         return (
@@ -286,7 +287,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
           </span>
         </div>
         <EditableProTable
-          className={styles.proTable}
+          style={{ width: '100%', overflow: 'auto' }}
           actionRef={actionRef}
           columns={columns}
           loading={loading}
