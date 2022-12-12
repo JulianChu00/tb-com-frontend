@@ -473,6 +473,10 @@ export default function CarrierTab() {
   };
   // 手动查询
   const handleSubmit = (pageProps: any) => {
+    // 查询条件删除前后多余空格
+    for(let key in pageProps){
+      pageProps[key] = typeof pageProps[key] === 'string' ? pageProps[key].trim() : pageProps[key]
+    }
     pageProps.carTypeCodeListStr = pageProps.carTypeCodeListStr?.join(',');
     pageProps.carSubAttributeCodeListStr = pageProps.carSubAttributeCodeListStr?.join(',');
     setPageProps(pageProps);
@@ -610,6 +614,7 @@ export default function CarrierTab() {
           };
           handlePageParams(obj);
         }}
+        needConfirm={false}
       />
     </GridContent>
   );

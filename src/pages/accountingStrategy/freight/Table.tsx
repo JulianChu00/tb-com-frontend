@@ -103,10 +103,10 @@ const columns: ProColumns<GithubIssueItem>[] = [
 ];
 
 const viewRecord = (record: any) => {
+  const { depId, depName } = record;
   history.push({
-    // TODO:修改
-    pathname: '',
-    query: { depId: record.depId },
+    pathname: '/expense/customer',
+    query: { depId, depName },
   });
 };
 
@@ -133,6 +133,10 @@ export default () => {
   // 获取主数据
   const getTableData = (_companyId?: string, pageProps?: any) => {
     const prop = pageProps?.[0];
+    // 查询条件删除前后多余空格
+    for(let key in prop){
+      prop[key] = typeof prop[key] === 'string' ? prop[key].trim() : prop[key]
+    }
     setLoading(true);
     const params = {
       ...prop,

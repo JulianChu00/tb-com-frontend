@@ -13,7 +13,6 @@ import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
 import styles from '../expenseStyle.less';
 import { history, useActivate } from 'umi';
-
 import styles1 from '@/pages/commonStyle.less';
 import moment from 'moment';
 import { useCallbackState, exportData, getCurrentDate } from '@/utils/utils';
@@ -127,6 +126,7 @@ function formatCompanyData(data: any) {
 }
 
 function PigTable(props: any, ref: any) {
+  // const { depId, depName } = history.location?.query
   useImperativeHandle(ref, () => ({
     handleSapSave,
   }));
@@ -137,10 +137,8 @@ function PigTable(props: any, ref: any) {
 
   const { currentUser } = props;
   const currentUserRole = currentUser.roles || [];
-
   const isCWBCheck = getCWBCheck(currentUserRole); //是否财务部
   const isZHBCheck = getSZCheck(currentUserRole); //是否综合部
-
   const [carrierList, setCarrierList] = useState({}); //承运商下拉
   const [stateDescList, setStateDescList] = useState([]); //节点下拉
   const [carTypeList, setCarTypeList] = useState([]); //车辆类型下拉
@@ -151,19 +149,15 @@ function PigTable(props: any, ref: any) {
   const [loading, setLoading] = useState(false); //表格Loading
   const [tableData, setTableData] = useState<DataType[]>([]); //表格数据
   const [initTableData, setInitTableData] = useState<DataType[]>([]); //初始化获取的表格数据
-
   const [totalData, setTotalData] = useState(0); //表格总数
   const [companyList, setCompanyList] = useState([]); // 所属公司下拉
   const [allCarrier, setAllCarrier] = useState([]); // 运费所属公司，下拉
-
   const [uploadModalVisible, setUploadModalVisible] = useState(false); //上传文件弹窗
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [editRowkey, setEditRowkey] = useState<React.Key>(''); //移入行标记
-
   const [manualCalculationVisible, setManualCalculationVisible] = useState(false); //人工计算弹窗
   const [nodeModalVisible, setNodeModalVisible] = useState(false); //节点信息弹窗
   const [selectRowItem, setSelectRowItem] = useState({}); //当前点击数据Id
-
   const tableRef = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
 
@@ -177,12 +171,10 @@ function PigTable(props: any, ref: any) {
   const queryCustomerPigList = (pageProps?: any) => {
     setLoading(true);
     const queryParams = getQueryParams(pageProps);
-
     customerPigList({ ...queryParams }).then((res: any) => {
       if (res.success) {
         setTableData(res.data || []);
         setInitTableData(res.data || []);
-
         setTotalData(res.total);
         setLoading(false);
       }
@@ -228,13 +220,15 @@ function PigTable(props: any, ref: any) {
   // 组织查询、导出参数
   const getQueryParams = (pageProps?: any) => {
     const formParams = formRef?.current?.getFieldsValue();
-
+    // 查询条件删除前后多余空格
+    for(let key in formParams){
+      formParams[key] = typeof formParams[key] === 'string' ? formParams[key].trim() : formParams[key]
+    }    
     const { settleTime, stateOperateTime, carrierName, stateDesc, plateNumber, ...restParams } =
       formParams;
     const { pageNum, pageSize } = pageParams;
     const newPageNum = pageProps?.pageNum;
     const newPageSize = pageProps?.pageSize;
-
     const queryParams = {
       ...restParams,
       pageNum: newPageNum || pageNum,
@@ -815,7 +809,6 @@ function PigTable(props: any, ref: any) {
       fieldProps: {
         mode: 'multiple',
         maxTagCount: 1,
-
         showSearch: true,
         optionFilterProp: 'children',
         filterOption: (input: any, option: any) => (option?.label ?? '').includes(input),
@@ -824,7 +817,6 @@ function PigTable(props: any, ref: any) {
         // 综合部和财务部能修改
         const isZHBChange = isZHBCheck && record.id === editRowkey; //综合部
         const isCWBChange = isCWBCheck && record.id === editRowkey; //综合部
-
         if (isZHBChange || isCWBChange) {
           return (
             <Select

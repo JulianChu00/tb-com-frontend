@@ -244,7 +244,7 @@ const CarModal: React.FC<modalProps> = (props) => {
   return (
     <>
       <Modal
-        width={'80%'}
+        width={950}
         title="指定车辆结算规则详情（饲料运输）"
         visible={carModalVisible}
         onCancel={handleCancel}
