@@ -6,7 +6,6 @@
  * @LastEditTime: 2022-12-07 09:59:02
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
-
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Input } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
@@ -14,14 +13,11 @@ import { history, useActivate } from 'umi';
 import ProTable from '@ant-design/pro-table';
 import styles1 from '@/pages/commonStyle.less';
 import styles from '../expenseStyle.less';
-
 import moment from 'moment';
 import { useCallbackState, exportData, getCurrentDate } from '@/utils/utils';
-
 import UploadFile from '../../basicManage/driverManage/UploadFile';
 import NodeMsgModal from '../components/NodeMsgModal';
 import ManualCalculationModal from '../components/ManualCalculationModal';
-
 import { LeftStatusAction, RightNormalAction } from '../components/TableAction';
 import PaginationIndex from '../components/PaginationIndex';
 import { getCarrierList } from '@/services/Basic';
@@ -35,8 +31,7 @@ import {
   carrierFeedManuallyModify,
 } from '@/services/Expense';
 import { getSLCheck, getCWBCheck, DEFAULT_FORMAT, getTime, combinationParams } from '../util';
-
-import { getCarList } from '@/services/Basic';
+import { getCarList, getCompanyOrigin } from '@/services/Basic';
 import { queryAllCompany } from '@/services/Freight';
 
 const align = 'center';
@@ -121,6 +116,13 @@ function formatDictData(data: any) {
   }
   return obj;
 }
+function formatCompanyData(data: any) {
+  let obj = {};
+  for (let i = 0; i < data.length; i++) {
+    obj[data[i].companyId] = data[i].company;
+  }
+  return obj;
+}
 function FeedTable(props: any, ref: any) {
   useImperativeHandle(ref, () => ({
     handleSapSave,
@@ -132,10 +134,8 @@ function FeedTable(props: any, ref: any) {
   });
   const { currentUser } = props;
   const currentUserRole = currentUser.roles || [];
-
   const isCWBCheck = getCWBCheck(currentUserRole); //是否财务部+管理角色
   const isZHBCheck = getSLCheck(currentUserRole); //是否综合部+管理角色
-
   const [carrierList, setCarrierList] = useState({}); //承运商下拉
   const [stateDescList, setStateDescList] = useState([]); //节点下拉
   const [carTypeList, setCarTypeList] = useState([]); //车辆类型下拉
@@ -145,19 +145,15 @@ function FeedTable(props: any, ref: any) {
   const [companyList, setCompanyList] = useState([]); // 所属公司下拉
   const [allCarrier, setAllCarrier] = useState([]); // 运费所属公司，下拉
   const [initTableData, setInitTableData] = useState<DataType[]>([]); //初始化获取的表格数据
-
   const [carCodeList, setCarCodeList] = useState({}); //车牌号下拉
-
   const [loading, setLoading] = useState(false); //表格Loading
   const [tableData, setTableData] = useState<DataType[]>([]); //表格数据
   const [uploadModalVisible, setUploadModalVisible] = useState(false); //上传文件弹窗
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [editRowkey, setEditRowkey] = useState<React.Key>(''); //移入行标记
   const [totalData, setTotalData] = useState(0); //表格总数
-
   const tableRef = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
-
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
     pageNum: 1,
@@ -185,7 +181,6 @@ function FeedTable(props: any, ref: any) {
 
   const getQueryParams = (pageProps?: any) => {
     const formParams = formRef?.current?.getFieldsValue();
-
     const { carrierName, settleTime, stateOperateTime, stateDesc, plateNumber, ...restParams } =
       formParams;
     const { pageNum, pageSize } = pageParams;
@@ -215,7 +210,6 @@ function FeedTable(props: any, ref: any) {
         setTableData(res.data || []);
         setInitTableData(res.data || []);
         setTotalData(res.total);
-
         setLoading(false);
       }
     });
@@ -267,7 +261,14 @@ function FeedTable(props: any, ref: any) {
     queryCarCodeList();
     getListByDict();
     getAllCarrier();
+    getCompanyList();
   }, []);
+  // 获取所属公司
+  const getCompanyList = async () => {
+    const res: any = (await getCompanyOrigin()) || {};
+    const data = res.data;
+    setCompanyList(data);
+  };
   // 获取字典
   const getListByDict = () => {
     const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
@@ -276,14 +277,13 @@ function FeedTable(props: any, ref: any) {
       car_attribute = [],
       car_sub_attribute = [],
       car_type = [],
-      mange_company = [],
+      // mange_company = [],
       order_type = [],
     } = allDicts;
     setStateDescList(state_enum);
     setCarAttributeList(car_attribute);
     setCarSubAttributeList(car_sub_attribute);
     setCarTypeList(car_type);
-    setCompanyList(mange_company);
     setOrderTypeList(order_type);
   };
   // 分页查询
@@ -314,10 +314,8 @@ function FeedTable(props: any, ref: any) {
   // 综合部、财务部、上传sap参数组织
   const getSubmitParams = (record?: DataType) => {
     const formParams = formRef?.current?.getFieldsValue();
-
     const { settleTime, stateOperateTime, carrierName, stateDesc, plateNumber, ...restParams } =
       formParams;
-
     const queryParams = {
       ...restParams,
       settleTimeStart: settleTime ? getTime(settleTime[0]) : '',
@@ -331,7 +329,6 @@ function FeedTable(props: any, ref: any) {
     }
     // 如果是点击当前行操作
     let params = record?.id ? { settleIdList: [record.id] } : queryParams;
-
     return params;
   };
   // 综合部核对完成
@@ -362,7 +359,6 @@ function FeedTable(props: any, ref: any) {
   // 上传sap核对完成
   const handleSapSubmit = (record: any) => {
     let params = getSubmitParams(record);
-
     carrierFeedSapSubmit({ ...params }).then((res: any) => {
       if (res.code === 200) {
         message.success('上传sap核对成功');
@@ -375,7 +371,6 @@ function FeedTable(props: any, ref: any) {
   // 再次修订
   const handlePigRollback = (record: DataType) => {
     let params = getSubmitParams(record);
-
     carrierFeedRollback({ ...params }).then((res: any) => {
       if (res.code === 200) {
         message.success('再次修订成功');
@@ -394,7 +389,6 @@ function FeedTable(props: any, ref: any) {
         if (typeof callback !== 'boolean' && callback) {
           callback();
           refreshData();
-
           // callback是布尔类型 并且为true
         } else if (typeof callback === 'boolean' && callback) {
           refreshData();
@@ -411,9 +405,7 @@ function FeedTable(props: any, ref: any) {
   const handleSapSave = (record: any) => {
     // 数据是否被修改过
     let isEdited = false;
-
     const { buttonType, ...restRecord } = record;
-
     // 提交参数
     let dataParams: DataType[] = [];
     // 保存操作当前行
@@ -422,7 +414,6 @@ function FeedTable(props: any, ref: any) {
       const currentRowInitData = initTableData.find((it) => it.id === record.id);
       // 当前行 是否修改过
       isEdited = JSON.stringify(restRecord) !== JSON.stringify(currentRowInitData);
-
       if (isEdited) {
         dataParams = [restRecord];
       }
@@ -443,7 +434,6 @@ function FeedTable(props: any, ref: any) {
         handleSaveData(dataParams, isRefresh);
         return;
       }
-
       return;
     }
     if (buttonType === 'composite') {
@@ -479,7 +469,6 @@ function FeedTable(props: any, ref: any) {
     }
     if (buttonType === 'rollback') {
       handlePigRollback(restRecord);
-
       return;
     }
     return;
@@ -516,7 +505,6 @@ function FeedTable(props: any, ref: any) {
   const handleInputChange = (val: any, name: string, id: React.Key) => {
     // 找出修改的这一行数据的初始值
     const currentRowInit: DataType | undefined = initTableData.find((it) => it.id === id);
-
     let new_tableData = tableData.map((item: DataType) => {
       if (item.id === id) {
         if (name === 'freightAttributionId') {
@@ -616,7 +604,6 @@ function FeedTable(props: any, ref: any) {
       width: 150,
       ellipsis: true,
       hideInTable: true, //不出现在表格列中
-
       align: align,
       valueType: 'select',
       valueEnum: carrierList,
@@ -668,7 +655,6 @@ function FeedTable(props: any, ref: any) {
       width: 100,
       ellipsis: true,
       hideInTable: true, //不出现在表格列中
-
       align: align,
       valueType: 'select',
       fieldProps: {
@@ -750,7 +736,6 @@ function FeedTable(props: any, ref: any) {
       ellipsis: true,
       search: false,
     },
-
     {
       title: '货物数据',
       align: align,
@@ -805,7 +790,6 @@ function FeedTable(props: any, ref: any) {
         // 综合部和财务部能修改
         const isZHBChange = isZHBCheck && record.id === editRowkey; //综合部
         const isCWBChange = isCWBCheck && record.id === editRowkey; //综合部
-
         if (isZHBChange || isCWBChange) {
           return (
             <Select
@@ -839,7 +823,6 @@ function FeedTable(props: any, ref: any) {
       title: '里程数据',
       align: align,
       search: false,
-
       children: [
         {
           title: '全程里程',
@@ -1002,7 +985,6 @@ function FeedTable(props: any, ref: any) {
             return <span>{text}</span>;
           },
         },
-
         {
           title: '罚款',
           dataIndex: 'lossPenalty',
@@ -1065,7 +1047,6 @@ function FeedTable(props: any, ref: any) {
       key: 'settleTime',
       width: 150,
       ellipsis: true,
-
       align: align,
       valueType: 'dateTimeRange',
       initialValue: [
@@ -1082,7 +1063,6 @@ function FeedTable(props: any, ref: any) {
       key: 'stateDesc',
       width: 150,
       ellipsis: true,
-
       align: align,
       valueType: 'select',
       fieldProps: {
@@ -1090,7 +1070,6 @@ function FeedTable(props: any, ref: any) {
       },
       formItemProps: { label: '选择节点' },
       valueEnum: formatDictData(stateDescList),
-
       renderText: (text: string, record: DataType) => {
         return (
           <span
@@ -1174,8 +1153,9 @@ function FeedTable(props: any, ref: any) {
       valueType: 'select',
       fieldProps: {
         mode: 'multiple',
+        maxTagCount: 1,
       },
-      valueEnum: formatDictData(companyList),
+      valueEnum: formatCompanyData(companyList),
       hideInTable: true, //不出现在表格列中
     },
     {
@@ -1185,7 +1165,6 @@ function FeedTable(props: any, ref: any) {
       width: 100,
       align: align,
       fixed: 'right',
-
       search: false,
       render: (text: string, record: any) => {
         const { stateCode } = record;

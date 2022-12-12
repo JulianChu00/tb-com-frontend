@@ -127,19 +127,19 @@ const UploadFileModal: React.FC<uploadModalProps> = (props) => {
     customerBatchPigImport(form)
       .then((res: any) => {
         if (res.code === 200) {
-          setIsUploading(false);
           setFileList([]);
           message.success('操作成功，客户-生猪结算单批量导入成功');
           onConfirmUpload();
         } else if (res.code === 500) {
           setIsError(true);
-          setIsUploading(false);
         }
       })
       .catch((err) => {
         console.log(err);
-        setIsUploading(false);
         setFileList([]);
+      })
+      .finally(() => {
+        setIsUploading(false);
       });
   };
   // 导入客户(饲料)结算表单
@@ -247,6 +247,16 @@ const UploadFileModal: React.FC<uploadModalProps> = (props) => {
           >
             确定
           </Button>
+          {fromType && isUploading ? (
+            <p
+              className="ant-upload-hint"
+              style={{ fontSize: 10, color: '#aaa', marginTop: '20px', textAlign: 'center' }}
+            >
+              系统正在为您处理，请耐心等待，或者稍后再查看结果
+            </p>
+          ) : (
+            ''
+          )}
         </>
       )}
     </Modal>

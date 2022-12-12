@@ -26,10 +26,9 @@ import {
   customerFeedRollback,
   customerFeedManuallyModify,
 } from '@/services/Expense';
-import { getCarList } from '@/services/Basic';
+import { getCarList, getCompanyOrigin } from '@/services/Basic';
 import { queryAllCompany } from '@/services/Freight';
 import { getSLCheck, getCWBCheck, DEFAULT_FORMAT, getTime, combinationParams } from '../util';
-
 import UploadFile from '../../basicManage/driverManage/UploadFile';
 import NodeMsgModal from '../components/NodeMsgModal';
 import ManualCalculationModal from '../components/ManualCalculationModal';
@@ -115,6 +114,13 @@ function formatDictData(data: any) {
   let obj = {};
   for (let i = 0; i < data.length; i++) {
     obj[data[i].dictValue] = data[i].dictLabel;
+  }
+  return obj;
+}
+function formatCompanyData(data: any) {
+  let obj = {};
+  for (let i = 0; i < data.length; i++) {
+    obj[data[i].companyId] = data[i].company;
   }
   return obj;
 }
@@ -314,7 +320,15 @@ function FeedTable(props: any, ref: any) {
     queryCarrierList();
     queryCarCodeList();
     getListByDict();
+    getCompanyList()
   }, []);
+
+  // 获取所属公司
+  const getCompanyList = async () => {
+    const res: any = (await getCompanyOrigin()) || {};
+    const data = res.data;
+    setCompanyList(data);
+  };
 
   // 分页查询
   const handlePageParams = (obj: any) => {
@@ -1124,7 +1138,7 @@ function FeedTable(props: any, ref: any) {
         mode: 'multiple',
         maxTagCount: 1,
       },
-      valueEnum: formatDictData(companyList),
+      valueEnum: formatCompanyData(companyList),
       hideInTable: true, //不出现在表格列中
     },
     {

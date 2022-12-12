@@ -26,7 +26,7 @@ import {
   carrierPigManuallyModify,
 } from '@/services/Expense';
 import { getSZCheck, getCWBCheck, DEFAULT_FORMAT, combinationParams, getTime } from '../util';
-import { getCarList } from '@/services/Basic';
+import { getCarList, getCompanyOrigin } from '@/services/Basic';
 import { queryAllCompany } from '@/services/Freight';
 import UploadFile from '../../basicManage/driverManage/UploadFile';
 import NodeMsgModal from '../components/NodeMsgModal';
@@ -116,6 +116,13 @@ function formatDictData(data: any) {
   }
   return obj;
 }
+function formatCompanyData(data: any) {
+  let obj = {};
+  for (let i = 0; i < data.length; i++) {
+    obj[data[i].companyId] = data[i].company;
+  }
+  return obj;
+}
 
 function PigTable(props: any, ref: any) {
   useImperativeHandle(ref, () => ({
@@ -129,10 +136,8 @@ function PigTable(props: any, ref: any) {
 
   const { currentUser } = props;
   const currentUserRole = currentUser.roles || [];
-
   const isCWBCheck = getCWBCheck(currentUserRole); //是否财务部
   const isZHBCheck = getSZCheck(currentUserRole); //是否综合部
-
   const [carrierList, setCarrierList] = useState({}); //承运商下拉
   const [stateDescList, setStateDescList] = useState([]); //节点下拉
   const [carTypeList, setCarTypeList] = useState([]); //车辆类型下拉
@@ -146,15 +151,12 @@ function PigTable(props: any, ref: any) {
   const [totalData, setTotalData] = useState(0); //表格总数
   const [companyList, setCompanyList] = useState([]); // 所属公司下拉
   const [allCarrier, setAllCarrier] = useState([]); // 运费所属公司，下拉
-
   const [uploadModalVisible, setUploadModalVisible] = useState(false); //上传文件弹窗
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [editRowkey, setEditRowkey] = useState<React.Key>(''); //移入行标记
-
   const [manualCalculationVisible, setManualCalculationVisible] = useState(false); //人工计算弹窗
   const [nodeModalVisible, setNodeModalVisible] = useState(false); //节点信息弹窗
   const [selectRowItem, setSelectRowItem] = useState({}); //当前点击数据Id
-
   const tableRef = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
 
@@ -168,7 +170,6 @@ function PigTable(props: any, ref: any) {
   const queryCarrierPigList = (pageProps?: any) => {
     setLoading(true);
     const queryParams = getQueryParams(pageProps);
-
     carrierPigList({ ...queryParams }).then((res: any) => {
       if (res.success) {
         setTableData(res.data || []);
@@ -218,18 +219,15 @@ function PigTable(props: any, ref: any) {
   // 组织查询、导出参数
   const getQueryParams = (pageProps?: any) => {
     const formParams = formRef?.current?.getFieldsValue();
-
     const { settleTime, stateOperateTime, carrierName, stateDesc, plateNumber, ...restParams } =
       formParams;
     const { pageNum, pageSize } = pageParams;
     const newPageNum = pageProps?.pageNum;
     const newPageSize = pageProps?.pageSize;
-
     const queryParams = {
       ...restParams,
       pageNum: newPageNum || pageNum,
       pageSize: newPageSize || pageSize,
-
       settleTimeStart: settleTime && getTime(settleTime[0]),
       settleTimeEnd: settleTime && getTime(settleTime[1]),
       stateOperateTimeStart: stateOperateTime && getTime(stateOperateTime[0]),
@@ -247,7 +245,6 @@ function PigTable(props: any, ref: any) {
     const formParams = formRef?.current?.getFieldsValue();
     const { settleTime, stateOperateTime, carrierName, stateDesc, plateNumber, ...restParams } =
       formParams;
-
     const queryParams = {
       ...restParams,
       settleTimeStart: settleTime ? getTime(settleTime[0]) : '',
@@ -261,7 +258,6 @@ function PigTable(props: any, ref: any) {
     }
     // 如果是点击当前行操作
     let params = record?.id ? { settleIdList: [record.id] } : queryParams;
-
     return params;
   };
 
@@ -294,14 +290,13 @@ function PigTable(props: any, ref: any) {
       car_attribute = [],
       car_sub_attribute = [],
       car_type = [],
-      mange_company = [],
+      // mange_company = [],
       order_type = [],
     } = allDicts;
     setStateDescList(state_enum);
     setCarAttributeList(car_attribute);
     setCarSubAttributeList(car_sub_attribute);
     setCarTypeList(car_type);
-    setCompanyList(mange_company);
     setOrderTypeList(order_type);
   };
   useEffect(() => {
@@ -310,7 +305,15 @@ function PigTable(props: any, ref: any) {
     queryCarrierList();
     queryCarCodeList();
     getListByDict();
+    getCompanyList();
   }, []);
+
+  // 获取所属公司
+  const getCompanyList = async () => {
+    const res: any = (await getCompanyOrigin()) || {};
+    const data = res.data;
+    setCompanyList(data);
+  };
 
   // 分页查询
   const handlePageParams = (obj: any) => {
@@ -351,7 +354,6 @@ function PigTable(props: any, ref: any) {
   // 财务核对完成
   const handleFinanceSubmit = (record: any) => {
     let params = getSubmitParams(record);
-
     carrierPigFinanceSubmit({ ...params }).then((res: any) => {
       if (res.code === 200) {
         message.success('财务核对成功');
@@ -395,7 +397,6 @@ function PigTable(props: any, ref: any) {
         if (typeof callback !== 'boolean' && callback) {
           callback();
           refreshData();
-
           // callback是布尔类型 并且为true
         } else if (typeof callback === 'boolean' && callback) {
           refreshData();
@@ -413,9 +414,7 @@ function PigTable(props: any, ref: any) {
   const handleSapSave = (record: any) => {
     // 数据是否被修改过
     let isEdited = false;
-
     const { buttonType, ...restRecord } = record;
-
     // 提交参数
     let dataParams: DataType[] = [];
     // 保存操作当前行
@@ -424,7 +423,6 @@ function PigTable(props: any, ref: any) {
       const currentRowInitData = initTableData.find((it) => it.id === record.id);
       // 当前行 是否修改过
       isEdited = JSON.stringify(restRecord) !== JSON.stringify(currentRowInitData);
-
       if (isEdited) {
         dataParams = [restRecord];
       }
@@ -446,7 +444,6 @@ function PigTable(props: any, ref: any) {
         handleSaveData(dataParams, isRefresh);
         return;
       }
-
       return;
     }
     if (buttonType === 'composite') {
@@ -518,7 +515,6 @@ function PigTable(props: any, ref: any) {
   const handleInputChange = (val: any, name: string, id: React.Key) => {
     // 找出修改的这一行数据的初始值
     const currentRowInit: DataType | undefined = initTableData.find((it) => it.id === id);
-
     let new_tableData = tableData.map((item: DataType) => {
       if (item.id === id) {
         if (name === 'freightAttributionId') {
@@ -530,7 +526,6 @@ function PigTable(props: any, ref: any) {
             isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
           };
         }
-
         return {
           ...item,
           [name]: val,
@@ -626,11 +621,9 @@ function PigTable(props: any, ref: any) {
       valueType: 'select',
       valueEnum: carrierList,
       hideInTable: true, //不出现在表格列中
-
       fieldProps: {
         mode: 'multiple',
         maxTagCount: 1,
-
         showSearch: true,
         optionFilterProp: 'children',
         filterOption: (input: any, option: any) => (option?.label ?? '').includes(input),
@@ -684,7 +677,6 @@ function PigTable(props: any, ref: any) {
       key: 'transportOrderNo',
       align: align,
       width: 150,
-
       search: false,
       render: (text: string, record: any) => {
         const {
@@ -739,7 +731,6 @@ function PigTable(props: any, ref: any) {
         mode: 'multiple',
         showSearch: true,
         maxTagCount: 1,
-
         optionFilterProp: 'children',
         filterOption: (input, option) =>
           (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
@@ -777,7 +768,6 @@ function PigTable(props: any, ref: any) {
         // 综合部和财务部能修改
         const isZHBChange = isZHBCheck && record.id === editRowkey; //综合部
         const isCWBChange = isCWBCheck && record.id === editRowkey; //综合部
-
         if (isZHBChange || isCWBChange) {
           return (
             <Select
@@ -804,7 +794,6 @@ function PigTable(props: any, ref: any) {
       align: align,
       search: false,
       ellipsis: true,
-
       children: [
         {
           title: '货物名称/类型 (货物重量(吨)/头数)',
@@ -813,7 +802,6 @@ function PigTable(props: any, ref: any) {
           width: 220,
           align: align,
           search: false,
-
           render: (text: string, record: DataType) => {
             // 考虑多个货物情况 （换行展示）
             const { deathQuantity, deathRemark, lackQuantity, goodsInfoJson } = record;
@@ -873,7 +861,6 @@ function PigTable(props: any, ref: any) {
       title: '结算数据(单位：元)',
       align: align,
       search: false,
-
       children: [
         {
           title: '洗消费',
@@ -1172,7 +1159,6 @@ function PigTable(props: any, ref: any) {
       key: 'stateOperateTime',
       width: 100,
       align: align,
-
       valueType: 'dateTimeRange',
       hideInTable: true, //不出现在表格列中
     },
@@ -1243,7 +1229,7 @@ function PigTable(props: any, ref: any) {
         mode: 'multiple',
         maxTagCount: 1,
       },
-      valueEnum: formatDictData(companyList),
+      valueEnum: formatCompanyData(companyList),
       hideInTable: true, //不出现在表格列中
     },
     {
