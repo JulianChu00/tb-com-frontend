@@ -45,12 +45,14 @@ const UploadFileModal: React.FC<uploadModalProps> = (props) => {
     setFileList([]);
     setIsError(false);
   };
+
+  let uploadTimer: any;
+  let modalInfo: any;
   // 导入司机
   const handleUploadFile = (form: any) => {
     batchImport(form)
       .then((res: any) => {
         if (res.code === 200) {
-          setIsUploading(false);
           setFileList([]);
           message.success('操作成功，司机批量导入成功');
           onConfirmUpload();
@@ -67,15 +69,18 @@ const UploadFileModal: React.FC<uploadModalProps> = (props) => {
             centered: true,
             okText: '确认',
           });
-          setIsUploading(false);
           setFileList([]);
           setUploadModalVisible(false);
         }
       })
       .catch((err) => {
         console.log(err);
-        setIsUploading(false);
         setFileList([]);
+      })
+      .finally(() => {
+        setIsUploading(false);
+        uploadTimer && clearTimeout(uploadTimer);
+        modalInfo && modalInfo.destroy();
       });
   };
   // 导入承运商(生猪)结算表单
@@ -83,21 +88,23 @@ const UploadFileModal: React.FC<uploadModalProps> = (props) => {
     carrierBatchPigImport(form)
       .then((res: any) => {
         if (res.code === 200) {
-          setIsUploading(false);
           setFileList([]);
           message.success('操作成功，承运商-生猪结算单批量导入成功');
           onConfirmUpload();
         } else if (res.code === 500) {
           setIsError(true);
-          setIsUploading(false);
           // setFileList([]);
           // setUploadModalVisible(false);
         }
       })
       .catch((err) => {
         console.log(err);
-        setIsUploading(false);
         setFileList([]);
+      })
+      .finally(() => {
+        setIsUploading(false);
+        uploadTimer && clearTimeout(uploadTimer);
+        modalInfo && modalInfo.destroy();
       });
   };
   // 导入承运商(饲料)结算表单
@@ -105,21 +112,23 @@ const UploadFileModal: React.FC<uploadModalProps> = (props) => {
     carrierBatchFeedImport(form)
       .then((res: any) => {
         if (res.code === 200) {
-          setIsUploading(false);
           setFileList([]);
           message.success('操作成功，承运商-饲料结算单批量导入成功');
           onConfirmUpload();
         } else if (res.code === 500) {
           setIsError(true);
-          setIsUploading(false);
           // setFileList([]);
           // setUploadModalVisible(false);
         }
       })
       .catch((err) => {
         console.log(err);
-        setIsUploading(false);
         setFileList([]);
+      })
+      .finally(() => {
+        setIsUploading(false);
+        uploadTimer && clearTimeout(uploadTimer);
+        modalInfo && modalInfo.destroy();
       });
   };
   // 导入客户(生猪)结算表单
@@ -140,6 +149,8 @@ const UploadFileModal: React.FC<uploadModalProps> = (props) => {
       })
       .finally(() => {
         setIsUploading(false);
+        uploadTimer && clearTimeout(uploadTimer);
+        modalInfo && modalInfo.destroy();
       });
   };
   // 导入客户(饲料)结算表单
@@ -147,19 +158,21 @@ const UploadFileModal: React.FC<uploadModalProps> = (props) => {
     customerBatchFeedImport(form)
       .then((res: any) => {
         if (res.code === 200) {
-          setIsUploading(false);
           setFileList([]);
           message.success('操作成功，客户-生猪结算单批量导入成功');
           onConfirmUpload();
         } else if (res.code === 500) {
           setIsError(true);
-          setIsUploading(false);
         }
       })
       .catch((err) => {
         console.log(err);
-        setIsUploading(false);
         setFileList([]);
+      })
+      .finally(() => {
+        setIsUploading(false);
+        uploadTimer && clearTimeout(uploadTimer);
+        modalInfo && modalInfo.destroy();
       });
   };
   const upload = () => {
@@ -168,6 +181,22 @@ const UploadFileModal: React.FC<uploadModalProps> = (props) => {
       form.append('file', file);
     });
     setIsUploading(true);
+    uploadTimer = setTimeout(() => {
+      clearTimeout(uploadTimer);
+      modalInfo = Modal.info({
+        title: '导入提示',
+        content: (
+          <div>
+            <p>
+              当前结算单系统已执行超过2分钟，因为数据量过大，系统会在后台继续执行，您可关闭弹出框，做其他工作，5~10分钟后查询数据确认是否全部完成，谢谢！
+            </p>
+          </div>
+        ),
+        onOk() {
+          setUploadModalVisible(false);
+        },
+      });
+    }, 120 * 1000);
     if (fromType === 'pigCarrier') {
       handleUploadPigCarrierFile(form);
       return;
@@ -252,7 +281,7 @@ const UploadFileModal: React.FC<uploadModalProps> = (props) => {
               className="ant-upload-hint"
               style={{ fontSize: 10, color: '#aaa', marginTop: '20px', textAlign: 'center' }}
             >
-              系统正在为您处理，请耐心等待，或者稍后再查看结果
+              导入操作较为耗时，请耐心等待，或者稍后再查看结果
             </p>
           ) : (
             ''

@@ -223,6 +223,7 @@ export default function Index() {
         }}
         pagination={{
           defaultPageSize: 20,
+          size: 'small'
         }}
         rowSelection={{
           ...rowSelection,

@@ -306,9 +306,9 @@ export default () => {
           },
         }}
         pagination={{
-          pageSize: 10,
+          pageSize: 20,
           showSizeChanger: true,
-          showQuickJumper: true,
+          showQuickJumper: false,
         }}
         dateFormatter="string"
         toolBarRender={() => [

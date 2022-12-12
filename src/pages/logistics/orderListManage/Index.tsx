@@ -356,7 +356,7 @@ export default function OrderListManage() {
             xxl: 6,
           },
         }}
-        pagination={{ defaultPageSize: 20 }}
+        pagination={{ defaultPageSize: 20, size: 'small' }}
         toolBarRender={() => [
           <Button
             key="import"
