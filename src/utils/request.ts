@@ -16,7 +16,7 @@ const createAxiosFn = (token: string | null) => {
   };
 
   let service = axios.create({
-    timeout: 60 * 1000,
+    timeout: 180 * 1000,
     headers: {
       ...headerParams,
     },
