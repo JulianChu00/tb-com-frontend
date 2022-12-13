@@ -15,6 +15,7 @@ export const combinationParams = {
   plateNumberList: 'plateNumber',
   bizTypeCodeList: 'bizTypeCodeList',
   freightAttributionId: 'freightAttributionId',
+  freightAttributionIdList: 'freightAttributionIdList',
   carTypeCodeList: 'carTypeCodeList',
   manageCompanyCodeList: 'manageCompanyCodeList',
   carChildPropertyCodeList: 'carChildPropertyCodeList',
