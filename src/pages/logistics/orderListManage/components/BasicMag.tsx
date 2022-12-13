@@ -11,7 +11,7 @@ import { Divider, Descriptions, Input, DatePicker, InputNumber, Select, message 
 import styles from '../dispatchStyle.less';
 import type { Moment } from 'moment';
 import { history } from 'umi';
-import { getAllFeedUnit } from '@/services/Logistics';
+import { getAllFeedUnit, getAllFeedFarm } from '@/services/Logistics';
 import { queryAllCompany } from '@/services/Freight';
 const { Option } = Select;
 interface BasicMagProps {
@@ -26,6 +26,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
   const [loadingPhoneTip, setloadingPhoneTip] = useState('联系方式必填且格式正确');
   const [phoneTip, setPhoneTip] = useState('联系方式必填且格式正确');
   const [allLoadingFarm, setAllLoadingFarm] = useState([]); // 所有装货场
+  const [allUnloadingFarm, setAllUnloadingFarm] = useState([]); // 所有卸货场
 
   const inputOnChange = (value: string | Moment | null | object, key: string) => {
     const obj = { ...orderInfo, [key]: value };
@@ -42,7 +43,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
   const changeLoadingFarm = (v, key) => {
     if (v) {
       const currentFarm: any = allLoadingFarm.find((item) => {
-        return item.departmentCode === v;
+        return item.factoryCode === v;
       });
       if (v === orderInfo.unloadingFarmId) {
         message.error('装货场与卸货场不能一致');
@@ -52,7 +53,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
         {
           ...orderInfo,
           loadingFarmId: v,
-          loadingFarm: currentFarm.departmentName,
+          loadingFarm: currentFarm.factoryName,
         },
         'orderInfo',
       );
@@ -70,7 +71,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
   // 选择卸货场
   const changeUnLoadingFarm = (v, key) => {
     if (v) {
-      const currentFarm: any = allLoadingFarm.find((item) => {
+      const currentFarm: any = allUnloadingFarm.find((item) => {
         return item.departmentCode === v;
       });
       if (v === orderInfo.loadingFarmId) {
@@ -96,14 +97,21 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
       );
     }
   };
-
-  // 获取所有养殖单元
-  const getAllFarm = () => {
+  // 获取所有装货场
+  const getAllLoadingFarm = ()=>{
+    getAllFeedFarm('').then((res:any)=>{
+      if(res.code==200){
+        setAllLoadingFarm(res.data);
+      }
+    })
+  }
+  // 获取所有卸货场
+  const getAllUnloadingFarm = () => {
     getAllFeedUnit({
       feedUnitName: '', // 可选
     }).then((res: any) => {
       if (res.code == 200) {
-        setAllLoadingFarm(res.data);
+        setAllUnloadingFarm(res.data);
       }
     });
   };
@@ -130,7 +138,8 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     );
   };
   useEffect(() => {
-    getAllFarm();
+    getAllLoadingFarm()
+    getAllUnloadingFarm();
     getCompanyOptions();
   }, []);
   return (
@@ -206,16 +215,15 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
               value={orderInfo.loadingFarmId}
               allowClear
               options={allLoadingFarm}
-              fieldNames={{ label: 'departmentName', value: 'departmentCode' }}
+              fieldNames={{ label: 'factoryName', value: 'factoryCode' }}
               onChange={(e) => {
                 changeLoadingFarm(e, 'loadingFarmInfo');
               }}
               filterOption={(input, option) =>
-                (option?.departmentName ?? '').toLowerCase().includes(input.toLowerCase())
+                (option?.factoryName ?? '').toLowerCase().includes(input.toLowerCase())
               }
-              className={`${styles.inputItem} ${
-                !editable || orderInfo.loadingFarmId ? '' : styles.error
-              }`}
+              className={styles.inputItem}
+              status={!editable || orderInfo.loadingFarmId ? '' : 'error'}
             />
             <div
               style={{
@@ -234,7 +242,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
               disabled={!editable}
               value={orderInfo.unloadingFarmId}
               allowClear
-              options={allLoadingFarm}
+              options={allUnloadingFarm}
               onChange={(e) => changeUnLoadingFarm(e, 'unloadingFarmInfo')}
               fieldNames={{ label: 'departmentName', value: 'departmentCode' }}
               filterOption={(input, option) =>

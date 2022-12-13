@@ -222,6 +222,11 @@ export default [
         component: './accountingStrategy/rule/Index',
       },
       {
+        path: 'feedCarRule',
+        name: '大区维护饲料车计费规则',
+        component: './accountingStrategy/feedCarRule/Index',
+      },
+      {
         path: 'freight',
         name: '运费归属管理',
         component: './accountingStrategy/freight/Index',
