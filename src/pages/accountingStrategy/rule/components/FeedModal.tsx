@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Modal, Button, message, Table, Select, Input, Popconfirm } from 'antd';
 import styles from '@/pages/commonStyle.less';
 import { queryItemListByFeeCode, updateItemRule, deleteRowById } from '@/services/Rules';
-import { getAllFeedUnit } from '@/services/Logistics';
+import { getAllFeedUnit, getAllFeedFarm } from '@/services/Logistics';
 import { EditOutlined, DeleteOutlined, SaveOutlined } from '@ant-design/icons';
 interface modalProps {
   currentRow: object;
@@ -24,11 +24,11 @@ const FeedModal: React.FC<modalProps> = (props) => {
             showSearch
             value={text}
             options={allLoadingFarm}
-            fieldNames={{ label: 'departmentName', value: 'departmentCode' }}
+            fieldNames={{ label: 'factoryName', value: 'factoryCode' }}
             onChange={(value: any, option: any) => changeLoadingFarm(record, value, option)}
             style={{ width: '100%' }}
             filterOption={(input, option) =>
-              (option?.departmentName ?? '').toLowerCase().includes(input.toLowerCase())
+              (option?.factoryName ?? '').toLowerCase().includes(input.toLowerCase())
             }
             status={!record.loadingFactoryName ? 'error' : ''}
           />
@@ -47,7 +47,7 @@ const FeedModal: React.FC<modalProps> = (props) => {
           <Select
             showSearch
             value={text}
-            options={allLoadingFarm}
+            options={allUnloadingFarm}
             fieldNames={{ label: 'departmentName', value: 'departmentCode' }}
             onChange={(value, option) => changeUnLoadingFarm(record, value, option)}
             style={{ width: '100%' }}
@@ -70,7 +70,7 @@ const FeedModal: React.FC<modalProps> = (props) => {
         ) : (
           <Input
             defaultValue={text}
-            status={(!record.unitPrice && record.unitPrice !== 0) ? 'error' : ''}
+            status={!record.unitPrice && record.unitPrice !== 0 ? 'error' : ''}
             onChange={(e) => changeUnitPrice(record, e)}
           />
         );
@@ -137,12 +137,13 @@ const FeedModal: React.FC<modalProps> = (props) => {
   const [tableData, setTableData] = useState([]);
   const [total, setTotal] = useState(0);
   const [allLoadingFarm, setAllLoadingFarm] = useState([]); // 所有装货场
+  const [allUnloadingFarm, setAllUnloadingFarm] = useState([]); // 所有卸货场
   const { feedModalVisible, setFeedModalVisible, currentRow } = props;
   const { ruleCode, mileageFeeCode: feeCode } = currentRow;
 
   // 选择装货场
   const changeLoadingFarm = (row: any, value: any, option: any) => {
-    handleUpdateRow(row, 'loadingFactoryName', option.departmentName);
+    handleUpdateRow(row, 'loadingFactoryName', option.factoryName);
   };
   // 选择卸货场
   const changeUnLoadingFarm = (row: any, value: any, option: any) => {
@@ -172,13 +173,21 @@ const FeedModal: React.FC<modalProps> = (props) => {
         setLoading(false);
       });
   };
-  // 获取所有养殖单元
-  const getAllFarm = () => {
+  // 获取所有装货场
+  const getAllLoadingFarm = () => {
+    getAllFeedFarm('').then((res: any) => {
+      if (res.code == 200) {
+        setAllLoadingFarm(res.data);
+      }
+    });
+  };
+  // 获取所有卸货场
+  const getAllUnloadingFarm = () => {
     getAllFeedUnit({
       feedUnitName: '', // 可选
     }).then((res: any) => {
       if (res.code == 200) {
-        setAllLoadingFarm(res.data);
+        setAllUnloadingFarm(res.data);
       }
     });
   };
@@ -244,37 +253,38 @@ const FeedModal: React.FC<modalProps> = (props) => {
         message.error('系统错误，请稍后重试');
       });
   };
-    // 删除行
-    const deleteRow = (id: any) => {
-      if (typeof id === 'string' && id.includes('add')) {
-        const copy = [...tableData];
-        const index = copy.findIndex((item) => {
-          return item.id === id;
-        });
-        copy.splice(index, 1);
-        setTableData(copy);
-        setTotal(copy.length);
-        return
-      }
-      setLoading(true);
-      deleteRowById({ id })
-        .then((res: any) => {
-          setLoading(false);
-          if (res.code !== 200) {
-            message.error(res.msg);
-            return;
-          }
-          queryDetail();
-        })
-        .catch((err) => {
-          setLoading(false);
-          message.error(err);
-        });
-    };
+  // 删除行
+  const deleteRow = (id: any) => {
+    if (typeof id === 'string' && id.includes('add')) {
+      const copy = [...tableData];
+      const index = copy.findIndex((item) => {
+        return item.id === id;
+      });
+      copy.splice(index, 1);
+      setTableData(copy);
+      setTotal(copy.length);
+      return;
+    }
+    setLoading(true);
+    deleteRowById({ id })
+      .then((res: any) => {
+        setLoading(false);
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        queryDetail();
+      })
+      .catch((err) => {
+        setLoading(false);
+        message.error(err);
+      });
+  };
 
   useEffect(() => {
     queryDetail();
-    getAllFarm();
+    getAllLoadingFarm()
+    getAllUnloadingFarm();
   }, []);
   return (
     <>

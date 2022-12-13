@@ -16,7 +16,6 @@ import { history, useActivate } from 'umi';
 import styles1 from '@/pages/commonStyle.less';
 import moment from 'moment';
 import { useCallbackState, exportData, getCurrentDate } from '@/utils/utils';
-import { getCarrierList } from '@/services/Basic';
 import {
   customerPigList,
   customerPigCompositeSubmit,
@@ -126,7 +125,8 @@ function formatCompanyData(data: any) {
 }
 
 function PigTable(props: any, ref: any) {
-  // const { depId, depName } = history.location?.query
+  const { depId, depName } = history.location?.query;
+  
   useImperativeHandle(ref, () => ({
     handleSapSave,
   }));
@@ -139,7 +139,6 @@ function PigTable(props: any, ref: any) {
   const currentUserRole = currentUser.roles || [];
   const isCWBCheck = getCWBCheck(currentUserRole); //是否财务部
   const isZHBCheck = getSZCheck(currentUserRole); //是否综合部
-  const [carrierList, setCarrierList] = useState({}); //承运商下拉
   const [stateDescList, setStateDescList] = useState([]); //节点下拉
   const [carTypeList, setCarTypeList] = useState([]); //车辆类型下拉
   const [orderTypeList, setOrderTypeList] = useState([]); //业务类型下拉
@@ -188,20 +187,6 @@ function PigTable(props: any, ref: any) {
       }
     });
   };
-  // 获取承运商下拉
-  const queryCarrierList = () => {
-    getCarrierList({ pageNum: 1, pageSize: 999999, contractStatus: 0 }).then((res: any) => {
-      if (res.success) {
-        let newObj = {};
-        res.data?.map((item: any) => {
-          newObj[item.id] = {
-            text: `${item.carrierName}`,
-          };
-        });
-        setCarrierList(newObj);
-      }
-    });
-  };
   // 获取车牌号下拉
   const queryCarCodeList = () => {
     getCarList({ pageNum: 1, pageSize: 999999, carStateCode: 1 }).then((res: any) => {
@@ -221,9 +206,10 @@ function PigTable(props: any, ref: any) {
   const getQueryParams = (pageProps?: any) => {
     const formParams = formRef?.current?.getFieldsValue();
     // 查询条件删除前后多余空格
-    for(let key in formParams){
-      formParams[key] = typeof formParams[key] === 'string' ? formParams[key].trim() : formParams[key]
-    }    
+    for (let key in formParams) {
+      formParams[key] =
+        typeof formParams[key] === 'string' ? formParams[key].trim() : formParams[key];
+    }
     const { settleTime, stateOperateTime, carrierName, stateDesc, plateNumber, ...restParams } =
       formParams;
     const { pageNum, pageSize } = pageParams;
@@ -248,12 +234,10 @@ function PigTable(props: any, ref: any) {
   // 综合部、财务部、上传sap参数组织
   const getSubmitParams = (record?: DataType) => {
     const formParams = formRef?.current?.getFieldsValue();
-
     const { settleTime, stateOperateTime, carrierName, stateDesc, plateNumber, ...restParams } =
       formParams;
     const queryParams = {
       ...restParams,
-
       settleTimeStart: settleTime ? getTime(settleTime[0]) : '',
       settleTimeEnd: settleTime ? getTime(settleTime[1]) : '',
       stateOperateTimeStart: stateOperateTime ? getTime(stateOperateTime[0]) : '',
@@ -265,8 +249,18 @@ function PigTable(props: any, ref: any) {
     }
     // 如果是点击当前行操作
     let params = record?.id ? { settleIdList: [record.id] } : queryParams;
-
     return params;
+  };
+
+  // 格式化运费归属下拉成ValueEnum格式
+  const formatCarrier2ValueEnum = (data: any) => {
+    let newObj = {};
+    data.map((item: any) => {
+      newObj[item.depId] = {
+        text: `${item.depName}`,
+      };
+    });
+    return newObj;
   };
 
   // 刷新列表
@@ -310,10 +304,9 @@ function PigTable(props: any, ref: any) {
   useEffect(() => {
     queryCustomerPigList();
     getAllCarrier();
-    queryCarrierList();
     queryCarCodeList();
     getListByDict();
-    getCompanyList()
+    getCompanyList();
   }, []);
 
   // 获取所属公司
@@ -756,7 +749,6 @@ function PigTable(props: any, ref: any) {
       align: align,
       search: false,
       ellipsis: true,
-
       children: [
         {
           title: '货物名称/类型 (货物重量(吨)/头数)',
@@ -805,7 +797,8 @@ function PigTable(props: any, ref: any) {
       ellipsis: true,
       align: align,
       valueType: 'select',
-      valueEnum: carrierList,
+      valueEnum: formatCarrier2ValueEnum(allCarrier),
+      initialValue: depId ? [depId] : [],
       fieldProps: {
         mode: 'multiple',
         maxTagCount: 1,

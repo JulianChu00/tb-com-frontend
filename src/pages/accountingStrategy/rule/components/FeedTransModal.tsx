@@ -84,7 +84,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       },
     },
     {
-      title: '结算价格（元/KM）',
+      title: '结算价格（元/吨）',
       dataIndex: 'unitPrice',
       key: 'unitPrice',
       width: 140,
