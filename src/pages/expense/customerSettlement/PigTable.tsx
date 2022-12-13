@@ -126,7 +126,7 @@ function formatCompanyData(data: any) {
 
 function PigTable(props: any, ref: any) {
   const { depId, depName } = history.location?.query;
-  
+
   useImperativeHandle(ref, () => ({
     handleSapSave,
   }));
@@ -226,7 +226,8 @@ function PigTable(props: any, ref: any) {
     };
     for (let key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
-      queryParams[key] = paramsItem && Array.isArray(paramsItem) ? paramsItem.toString() : [];
+      queryParams[key] =
+        paramsItem && Array.isArray(paramsItem) && paramsItem.length ? paramsItem.toString() : [];
     }
     return queryParams;
   };
@@ -355,7 +356,6 @@ function PigTable(props: any, ref: any) {
   // 财务核对完成
   const handleFinanceSubmit = (record: any) => {
     let params = getSubmitParams(record);
-
     customerPigFinanceSubmit({ ...params }).then((res: any) => {
       if (res.code === 200) {
         message.success('财务核对成功');
@@ -399,7 +399,6 @@ function PigTable(props: any, ref: any) {
         if (typeof callback !== 'boolean' && callback) {
           callback();
           refreshData();
-
           // callback是布尔类型 并且为true
         } else if (typeof callback === 'boolean' && callback) {
           refreshData();
@@ -417,9 +416,7 @@ function PigTable(props: any, ref: any) {
   const handleSapSave = (record: any) => {
     // 数据是否被修改过
     let isEdited = false;
-
     const { buttonType, ...restRecord } = record;
-
     // 提交参数
     let dataParams: DataType[] = [];
     // 保存操作当前行
@@ -428,7 +425,6 @@ function PigTable(props: any, ref: any) {
       const currentRowInitData = initTableData.find((it) => it.id === record.id);
       // 当前行 是否修改过
       isEdited = JSON.stringify(restRecord) !== JSON.stringify(currentRowInitData);
-
       if (isEdited) {
         dataParams = [restRecord];
       }
@@ -450,7 +446,6 @@ function PigTable(props: any, ref: any) {
         handleSaveData(dataParams, isRefresh);
         return;
       }
-
       return;
     }
     if (buttonType === 'composite') {
@@ -791,8 +786,8 @@ function PigTable(props: any, ref: any) {
     },
     {
       title: '运费归属',
-      dataIndex: 'freightAttributionId',
-      key: 'freightAttributionId',
+      dataIndex: 'freightAttributionIdList',
+      key: 'freightAttributionIdList',
       width: 150,
       ellipsis: true,
       align: align,

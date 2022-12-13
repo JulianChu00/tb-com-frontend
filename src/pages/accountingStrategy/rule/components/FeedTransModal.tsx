@@ -4,7 +4,7 @@ import { Modal, Button, message, Table, InputNumber, Popconfirm } from 'antd';
 import styles from '@/pages/commonStyle.less';
 import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { deleteRowById, queryItemListForFarmByFeeCode, updateItemRule } from '@/services/Rules';
-import { getAllFeedUnit } from '@/services/Logistics';
+import { getAllFeedUnit, getAllFeedFarm } from '@/services/Logistics';
 import type { ActionType } from '@ant-design/pro-components';
 import { EditableProTable } from '@ant-design/pro-components';
 import { cloneDeep, merge } from 'lodash';
@@ -22,6 +22,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
   const [extraParams, setExtraParams] = useState({});
   const [editableKeys, setEditableRowKeys] = useState<React.Key[]>(() => []);
   const [allLoadingFarm, setAllLoadingFarm] = useState([]); // 所有装货场
+  const [allUnloadingFarm, setAllUnloadingFarm] = useState([]); // 所有卸货场
   const { feedTransModal, setFeedTransModal, currentRow } = props;
 
   const columns = [
@@ -40,16 +41,16 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       },
       fieldProps: {
         options: allLoadingFarm,
-        fieldNames: { label: 'departmentName', value: 'departmentCode' },
+        fieldNames: { label: 'factoryName', value: 'factoryCode' },
         showSearch: true,
         filterOption: (input: any, option: any) =>
-          (option?.departmentName ?? '').toLowerCase().includes(input.toLowerCase()),
+          (option?.factoryName ?? '').toLowerCase().includes(input.toLowerCase()),
         onChange: (value, option) => {
-          const { departmentCode, departmentName } = option || {};
+          const { factoryCode, factoryName } = option || {};
           setExtraParams({
             ...extraParams,
-            loadingFactoryCode: departmentCode,
-            loadingFactoryName: departmentName,
+            loadingFactoryCode: factoryCode,
+            loadingFactoryName: factoryName,
           });
         },
       },
@@ -68,7 +69,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
         };
       },
       fieldProps: {
-        options: allLoadingFarm,
+        options: allUnloadingFarm,
         fieldNames: { label: 'departmentName', value: 'departmentCode' },
         showSearch: true,
         filterOption: (input: any, option: any) =>
@@ -170,13 +171,21 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
     },
   ];
 
-  // 获取所有养殖单元
-  const getAllFarm = () => {
+  // 获取所有装货场
+  const getAllLoadingFarm = () => {
+    getAllFeedFarm('').then((res: any) => {
+      if (res.code == 200) {
+        setAllLoadingFarm(res.data);
+      }
+    });
+  };
+  // 获取所有卸货场
+  const getAllUnloadingFarm = () => {
     getAllFeedUnit({
       feedUnitName: '', // 可选
     }).then((res: any) => {
       if (res.code == 200) {
-        setAllLoadingFarm(res.data);
+        setAllUnloadingFarm(res.data);
       }
     });
   };
@@ -254,7 +263,8 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
   };
   useEffect(() => {
     queryDetail();
-    getAllFarm();
+    getAllLoadingFarm()
+    getAllUnloadingFarm();
   }, []);
   return (
     <>

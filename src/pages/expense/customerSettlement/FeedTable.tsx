@@ -16,7 +16,6 @@ import styles from '../expenseStyle.less';
 import styles1 from '@/pages/commonStyle.less';
 import moment from 'moment';
 import { useCallbackState, exportData, getCurrentDate } from '@/utils/utils';
-import { getCarrierList } from '@/services/Basic';
 import {
   customerFeedList,
   customerFeedCompositeSubmit,
@@ -126,6 +125,7 @@ function formatCompanyData(data: any) {
 }
 
 function FeedTable(props: any, ref: any) {
+  const { depId, depName } = history.location?.query;
   useImperativeHandle(ref, () => ({
     handleSapSave,
   }));
@@ -136,11 +136,8 @@ function FeedTable(props: any, ref: any) {
 
   const { currentUser } = props;
   const currentUserRole = currentUser.roles || [];
-
   const isCWBCheck = getCWBCheck(currentUserRole); //是否财务部+管理角色
   const isZHBCheck = getSLCheck(currentUserRole); //是否综合部+管理角色
-
-  const [carrierList, setCarrierList] = useState({}); //承运商下拉
   const [stateDescList, setStateDescList] = useState([]); //节点下拉
   const [carTypeList, setCarTypeList] = useState([]); //车辆类型下拉
   const [orderTypeList, setOrderTypeList] = useState([]); //业务类型下拉
@@ -151,18 +148,14 @@ function FeedTable(props: any, ref: any) {
   const [tableData, setTableData] = useState<DataType[]>([]); //表格数据
   const [totalData, setTotalData] = useState(0); //表格总数
   const [initTableData, setInitTableData] = useState<DataType[]>([]); //初始化获取的表格数据
-
   const [companyList, setCompanyList] = useState([]); // 所属公司下拉
   const [allCarrier, setAllCarrier] = useState([]); // 运费所属公司，下拉
-
   const [uploadModalVisible, setUploadModalVisible] = useState(false); //上传文件弹窗
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [editRowkey, setEditRowkey] = useState<React.Key>(''); //移入行标记
-
   const [manualCalculationVisible, setManualCalculationVisible] = useState(false); //人工计算弹窗
   const [nodeModalVisible, setNodeModalVisible] = useState(false); //节点信息弹窗
   const [selectRowItem, setSelectRowItem] = useState({}); //当前点击数据Id
-
   const tableRef = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
 
@@ -176,7 +169,6 @@ function FeedTable(props: any, ref: any) {
   const queryCustomerFeedList = (pageProps?: any) => {
     setLoading(true);
     const queryParams = getQueryParams(pageProps);
-
     customerFeedList({ ...queryParams }).then((res: any) => {
       if (res.success) {
         setTableData(res.data || []);
@@ -194,21 +186,7 @@ function FeedTable(props: any, ref: any) {
       }
     });
   };
-  // 获取承运商下拉
-  const queryCarrierList = () => {
-    getCarrierList({ pageNum: 1, pageSize: 999999, contractStatus: 0 }).then((res: any) => {
-      if (res.success) {
-        let newObj = {};
-        res.data.map((item: any) => {
-          newObj[item.id] = {
-            text: `${item.carrierName}`,
-          };
-        });
-        setCarrierList(newObj);
-      }
-    });
-  };
-  
+
   // 获取车牌号下拉
   const queryCarCodeList = () => {
     getCarList({ pageNum: 1, pageSize: 999999, carStateCode: 1 }).then((res: any) => {
@@ -228,9 +206,10 @@ function FeedTable(props: any, ref: any) {
   const getQueryParams = (pageProps?: any) => {
     const formParams = formRef?.current?.getFieldsValue();
     // 查询条件删除前后多余空格
-    for(let key in formParams){
-      formParams[key] = typeof formParams[key] === 'string' ? formParams[key].trim() : formParams[key]
-    } 
+    for (let key in formParams) {
+      formParams[key] =
+        typeof formParams[key] === 'string' ? formParams[key].trim() : formParams[key];
+    }
     const { settleTime, stateOperateTime, carrierName, stateDesc, plateNumber, ...restParams } =
       formParams;
     const { pageNum, pageSize } = pageParams;
@@ -247,7 +226,8 @@ function FeedTable(props: any, ref: any) {
     };
     for (let key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
-      queryParams[key] = paramsItem && Array.isArray(paramsItem) ? paramsItem.toString() : [];
+      queryParams[key] =
+        paramsItem && Array.isArray(paramsItem) && paramsItem.length ? paramsItem.toString() : [];
     }
     return queryParams;
   };
@@ -255,27 +235,33 @@ function FeedTable(props: any, ref: any) {
   // 综合部、财务部、上传sap参数组织
   const getSubmitParams = (record?: DataType) => {
     const formParams = formRef?.current?.getFieldsValue();
-
     const { settleTime, stateOperateTime, carrierName, stateDesc, plateNumber, ...restParams } =
       formParams;
-
     const queryParams = {
       ...restParams,
-
       settleTimeStart: settleTime ? getTime(settleTime[0]) : '',
       settleTimeEnd: settleTime ? getTime(settleTime[1]) : '',
       stateOperateTimeStart: stateOperateTime ? getTime(stateOperateTime[0]) : '',
       stateOperateTimeEnd: stateOperateTime ? getTime(stateOperateTime[1]) : '',
     };
-
     for (let key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
       queryParams[key] = paramsItem || [];
     }
     // 如果是点击当前行操作
     let params = record?.id ? { settleIdList: [record.id] } : queryParams;
-
     return params;
+  };
+
+  // 格式化运费归属下拉成ValueEnum格式
+  const formatCarrier2ValueEnum = (data: any) => {
+    let newObj = {};
+    data.map((item: any) => {
+      newObj[item.depId] = {
+        text: `${item.depName}`,
+      };
+    });
+    return newObj;
   };
 
   // 刷新列表
@@ -320,10 +306,9 @@ function FeedTable(props: any, ref: any) {
   useEffect(() => {
     queryCustomerFeedList();
     getAllCarrier();
-    queryCarrierList();
     queryCarCodeList();
     getListByDict();
-    getCompanyList()
+    getCompanyList();
   }, []);
 
   // 获取所属公司
@@ -372,7 +357,6 @@ function FeedTable(props: any, ref: any) {
   // 财务核对完成
   const handleFinanceSubmit = (record: any) => {
     let params = getSubmitParams(record);
-
     customerFeedFinanceSubmit({ ...params }).then((res: any) => {
       if (res.code === 200) {
         message.success('财务核对成功');
@@ -416,7 +400,6 @@ function FeedTable(props: any, ref: any) {
         if (typeof callback !== 'boolean' && callback) {
           callback();
           refreshData();
-
           // callback是布尔类型 并且为true
         } else if (typeof callback === 'boolean' && callback) {
           refreshData();
@@ -433,9 +416,7 @@ function FeedTable(props: any, ref: any) {
   const handleSapSave = (record: any) => {
     // 数据是否被修改过
     let isEdited = false;
-
     const { buttonType, ...restRecord } = record;
-
     // 提交参数
     let dataParams: DataType[] = [];
     // 保存操作当前行
@@ -444,7 +425,6 @@ function FeedTable(props: any, ref: any) {
       const currentRowInitData = initTableData.find((it) => it.id === record.id);
       // 当前行 是否修改过
       isEdited = JSON.stringify(restRecord) !== JSON.stringify(currentRowInitData);
-
       if (isEdited) {
         dataParams = [restRecord];
       }
@@ -465,7 +445,6 @@ function FeedTable(props: any, ref: any) {
         handleSaveData(dataParams, isRefresh);
         return;
       }
-
       return;
     }
     if (buttonType === 'composite') {
@@ -501,7 +480,6 @@ function FeedTable(props: any, ref: any) {
     }
     if (buttonType === 'rollback') {
       handlePigRollback(restRecord);
-
       return;
     }
     return;
@@ -537,7 +515,6 @@ function FeedTable(props: any, ref: any) {
   const handleInputChange = (val: any, name: string, id: React.Key) => {
     // 找出修改的这一行数据的初始值
     const currentRowInit: DataType | undefined = initTableData.find((it) => it.id === id);
-
     let new_tableData = tableData.map((item: DataType) => {
       if (item.id === id) {
         if (name === 'freightAttributionId') {
@@ -568,11 +545,9 @@ function FeedTable(props: any, ref: any) {
     setEditRowkey('');
     // 取出当前修改的数据 提交给后台接口
     let currentRow: DataType | undefined = tableData.find((it) => it.id === record.id);
-
     let new_currentRow = {
       ...currentRow,
     };
-
     const inputArr = [
       'freightUnitPrice',
       'totalMileage',
@@ -757,13 +732,14 @@ function FeedTable(props: any, ref: any) {
     },
     {
       title: '运费归属',
-      dataIndex: 'freightAttributionId',
-      key: 'freightAttributionId',
+      dataIndex: 'freightAttributionIdList',
+      key: 'freightAttributionIdList',
       width: 150,
       ellipsis: true,
       align: align,
       valueType: 'select',
-      valueEnum: carrierList,
+      valueEnum: formatCarrier2ValueEnum(allCarrier),
+      initialValue: depId ? [depId] : [],
       fieldProps: {
         mode: 'multiple',
         maxTagCount: 1,
