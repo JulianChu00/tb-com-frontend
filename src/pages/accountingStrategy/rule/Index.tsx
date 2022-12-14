@@ -18,10 +18,10 @@ export default function Index() {
         // setCurrentKey(key);
       }}
     >
-      <Tabs.TabPane tab={<span>客户（汉世伟）- 结算规则</span>} key="1">
+      <Tabs.TabPane tab={<span>结算规则一（物流公司对大区结算规则、大区结算规则）</span>} key="1">
         <CustomerTab />
       </Tabs.TabPane>
-      <Tabs.TabPane tab={<span>物流公司对承运商-结算规则</span>} key="2">
+      <Tabs.TabPane tab={<span>结算规则二（物流公司对承运商结算规则、承运商包月车结算规则）</span>} key="2">
         <CarrierTab />
       </Tabs.TabPane>
     </Tabs>
