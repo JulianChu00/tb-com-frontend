@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 10:41:31
- * @LastEditTime: 2022-11-30 15:29:04
+ * @LastEditTime: 2022-12-14 14:00:39
  */
 import React, { Fragment, useState, useEffect } from 'react';
 import { getFormatDate, getMomentDate } from '@/utils/utils';
@@ -42,8 +42,9 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
   // 选择装货场
   const changeLoadingFarm = (v, key) => {
     if (v) {
-      const currentFarm: any = allLoadingFarm.find((item) => {
-        return item.factoryCode === v;
+      const dataList = orderInfo.orderType == '1' ? allLoadingFarm : allUnloadingFarm;
+      const currentFarm: any = dataList.find((item) => {
+        return item.value === v;
       });
       if (v === orderInfo.unloadingFarmId) {
         message.error('装货场与卸货场不能一致');
@@ -53,7 +54,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
         {
           ...orderInfo,
           loadingFarmId: v,
-          loadingFarm: currentFarm.factoryName,
+          loadingFarm: currentFarm.label,
         },
         'orderInfo',
       );
@@ -72,7 +73,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
   const changeUnLoadingFarm = (v, key) => {
     if (v) {
       const currentFarm: any = allUnloadingFarm.find((item) => {
-        return item.departmentCode === v;
+        return item.value === v;
       });
       if (v === orderInfo.loadingFarmId) {
         message.error('卸货场与装货场不能一致');
@@ -82,7 +83,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
         {
           ...orderInfo,
           unloadingFarmId: v,
-          unloadingFarm: currentFarm.departmentName,
+          unloadingFarm: currentFarm.label,
         },
         'orderInfo',
       );
@@ -98,20 +99,34 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     }
   };
   // 获取所有装货场
-  const getAllLoadingFarm = ()=>{
-    getAllFeedFarm('').then((res:any)=>{
-      if(res.code==200){
-        setAllLoadingFarm(res.data);
+  const getAllLoadingFarm = () => {
+    getAllFeedFarm('').then((res: any) => {
+      if (res.code == 200) {
+        const newData = res.data.map((item: any) => {
+          return {
+            ...item,
+            value: item.factoryCode,
+            label: item.factoryName,
+          };
+        });
+        setAllLoadingFarm(newData);
       }
-    })
-  }
+    });
+  };
   // 获取所有卸货场
   const getAllUnloadingFarm = () => {
     getAllFeedUnit({
       feedUnitName: '', // 可选
     }).then((res: any) => {
       if (res.code == 200) {
-        setAllUnloadingFarm(res.data);
+        const newData = res.data.map((item: any) => {
+          return {
+            ...item,
+            value: item.departmentCode,
+            label: item.departmentName,
+          };
+        });
+        setAllUnloadingFarm(newData);
       }
     });
   };
@@ -138,10 +153,11 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     );
   };
   useEffect(() => {
-    getAllLoadingFarm()
+    getAllLoadingFarm();
     getAllUnloadingFarm();
     getCompanyOptions();
   }, []);
+
   return (
     <Fragment>
       <Divider>
@@ -214,8 +230,8 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
               disabled={!editable}
               value={orderInfo.loadingFarmId}
               allowClear
-              options={allLoadingFarm}
-              fieldNames={{ label: 'factoryName', value: 'factoryCode' }}
+              options={orderInfo.orderType == '1' ? allLoadingFarm : allUnloadingFarm} //生猪订单下来和卸货场的保持一致
+              // fieldNames={{ label: 'factoryName', value: 'factoryCode' }}
               onChange={(e) => {
                 changeLoadingFarm(e, 'loadingFarmInfo');
               }}
@@ -244,7 +260,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
               allowClear
               options={allUnloadingFarm}
               onChange={(e) => changeUnLoadingFarm(e, 'unloadingFarmInfo')}
-              fieldNames={{ label: 'departmentName', value: 'departmentCode' }}
+              // fieldNames={{ label: 'departmentName', value: 'departmentCode' }}
               filterOption={(input, option) =>
                 (option?.departmentName ?? '').toLowerCase().includes(input.toLowerCase())
               }
