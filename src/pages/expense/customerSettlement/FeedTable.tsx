@@ -3,7 +3,7 @@
  * @Description:客户结算单-饲料
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2022-12-02 15:20:58
+ * @LastEditTime: 2022-12-14 13:35:13
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -235,6 +235,11 @@ function FeedTable(props: any, ref: any) {
   // 综合部、财务部、上传sap参数组织
   const getSubmitParams = (record?: DataType) => {
     const formParams = formRef?.current?.getFieldsValue();
+    // 查询条件删除前后多余空格
+    for (let key in formParams) {
+      formParams[key] =
+        typeof formParams[key] === 'string' ? formParams[key].trim() : formParams[key];
+    }
     const { settleTime, stateOperateTime, carrierName, stateDesc, plateNumber, ...restParams } =
       formParams;
     const queryParams = {

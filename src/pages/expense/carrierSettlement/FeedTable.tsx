@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-12-07 09:59:02
+ * @LastEditTime: 2022-12-14 13:35:03
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Input } from 'antd';
@@ -182,9 +182,10 @@ function FeedTable(props: any, ref: any) {
   const getQueryParams = (pageProps?: any) => {
     const formParams = formRef?.current?.getFieldsValue();
     // 查询条件删除前后多余空格
-    for(let key in formParams){
-      formParams[key] = typeof formParams[key] === 'string' ? formParams[key].trim() : formParams[key]
-    } 
+    for (let key in formParams) {
+      formParams[key] =
+        typeof formParams[key] === 'string' ? formParams[key].trim() : formParams[key];
+    }
     const { carrierName, settleTime, stateOperateTime, stateDesc, plateNumber, ...restParams } =
       formParams;
     const { pageNum, pageSize } = pageParams;
@@ -318,6 +319,11 @@ function FeedTable(props: any, ref: any) {
   // 综合部、财务部、上传sap参数组织
   const getSubmitParams = (record?: DataType) => {
     const formParams = formRef?.current?.getFieldsValue();
+    // 查询条件删除前后多余空格
+    for (let key in formParams) {
+      formParams[key] =
+        typeof formParams[key] === 'string' ? formParams[key].trim() : formParams[key];
+    }
     const { settleTime, stateOperateTime, carrierName, stateDesc, plateNumber, ...restParams } =
       formParams;
     const queryParams = {
