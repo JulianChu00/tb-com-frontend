@@ -30,7 +30,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       title: '装货场名称',
       dataIndex: 'loadingFactoryName',
       key: 'loadingFactoryCode',
-      width: 160,
+      width: 220,
       align: 'center',
       ellipsis: true,
       valueType: 'select',
