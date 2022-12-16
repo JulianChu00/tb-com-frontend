@@ -251,7 +251,7 @@ const FeedCarRule = () => {
   };
     // 删除行
     const deleteRow = (id: any) => {
-      if (typeof id === 'string' && id.includes('add')) {
+    if (id === undefined || (typeof id === 'string' && id.includes('add'))) {
         const copy = [...tableData];
         const index = copy.findIndex((item) => {
           return item.id === id;
