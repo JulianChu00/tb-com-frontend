@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Button, message, Table, Select, Input, Popconfirm } from 'antd';
 import styles from './styles.less'
-import { queryItemListByFeeCode, updateRuleItemAndSms, deleteAndSmsById } from '@/services/Rules';
+import { queryItemListForFarmByFeeCode, updateRuleItemAndSms, deleteAndSmsById } from '@/services/Rules';
 import { getAllFeedUnit,getAllFeedFarm } from '@/services/Logistics';
 import { EditOutlined, DeleteOutlined, SaveOutlined } from '@ant-design/icons';
 
@@ -159,7 +159,7 @@ const FeedCarRule = () => {
       ruleCode,
       feeCode
     };
-    queryItemListByFeeCode(params)
+    queryItemListForFarmByFeeCode(params)
       .then((res: any) => {
         if (res.code == 200) {
           setTableData(res.data);
