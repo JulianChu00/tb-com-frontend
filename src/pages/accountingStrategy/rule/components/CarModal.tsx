@@ -168,7 +168,8 @@ const CarModal: React.FC<modalProps> = (props) => {
       isEditing: true,
       ruleCode,
       feeCode,
-      itemCategory: 5,
+      category: 2,
+      itemCategory: 5, // 车辆
     };
     const copy = [...tableData];
     copy.unshift(newLine);

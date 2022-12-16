@@ -202,6 +202,8 @@ const FeedModal: React.FC<modalProps> = (props) => {
       isEditing: true,
       ruleCode,
       feeCode,
+      category: 2,
+      itemCategory: 4, // 饲料
     };
     const copy = [...tableData];
     copy.unshift(newLine);

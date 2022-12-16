@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Button, message, Table, Select, Input, Popconfirm } from 'antd';
 import styles from './styles.less'
-import { queryItemListByFeeCode, updateItemRule, deleteRowById } from '@/services/Rules';
+import { queryItemListByFeeCode, updateRuleItemAndSms, deleteAndSmsById } from '@/services/Rules';
 import { getAllFeedUnit,getAllFeedFarm } from '@/services/Logistics';
 import { EditOutlined, DeleteOutlined, SaveOutlined } from '@ant-design/icons';
 
@@ -199,6 +199,8 @@ const FeedCarRule = () => {
       isEditing: true,
       ruleCode,
       feeCode,
+      category: 2,
+      itemCategory: 4, // 饲料
     };
     const copy = [...tableData];
     copy.unshift(newLine);
@@ -234,7 +236,7 @@ const FeedCarRule = () => {
     if (typeof row.id === 'string' && row.id.includes('add')) {
       delete row.id;
     }
-    updateItemRule(row)
+    updateRuleItemAndSms(row)
       .then((res: any) => {
         if (res.code == 200) {
           handleUpdateRow(row, 'isEditing', false);
@@ -260,7 +262,7 @@ const FeedCarRule = () => {
         return
       }
       setLoading(true);
-      deleteRowById({ id })
+      deleteAndSmsById({ id })
         .then((res: any) => {
           setLoading(false);
           if (res.code !== 200) {
