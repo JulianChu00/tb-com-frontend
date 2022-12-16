@@ -40,6 +40,10 @@ export const updateMainRowDescRules = async (data: any) => {
 export const updateItemRule = async (data: any) => {
   return await apiPost(`/logistics/settleRuleItem/updateRuleItem`, data);
 };
+// 明细项修改-触发短信
+export const updateRuleItemAndSms = async (data: any) => {
+  return await apiPost(`/logistics/settleRuleItem/updateRuleItemAndSms`, data);
+};
 // 通过主规则和费用code查询计费规则明细--饲料运输规则明细
 export const queryItemListForFarmByFeeCode = async (data: any) => {
   return await apiGet(` /logistics/settleRuleItem/queryItemListForFarmByFeeCode`, data);
@@ -47,4 +51,8 @@ export const queryItemListForFarmByFeeCode = async (data: any) => {
 // 删除单行规则明细--饲料运输规则明细
 export const deleteRowById = async (data: any) => {
   return await apiPost(` /logistics/settleRuleItem/deleteById?id=${data.id}`, {});
+};
+// 结算规则明细项删除，发送短信（最后一条，需要重置主规则值为空）
+export const deleteAndSmsById = async (data: any) => {
+  return await apiPost(` /logistics/settleRuleItem/deleteAndSmsById?id=${data.id}`, {});
 };

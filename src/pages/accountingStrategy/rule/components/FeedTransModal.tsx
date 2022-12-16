@@ -285,6 +285,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
                   ruleCode: currentRow.ruleCode,
                   feeCode: currentRow.mileageFeeCode,
                   itemCategory: 4,
+                  category: 1,
                 },
                 { position: 'top' },
               );
