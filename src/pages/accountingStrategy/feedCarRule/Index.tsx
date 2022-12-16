@@ -1,11 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import { Button, message, Table, Select, Input, Popconfirm } from 'antd';
-import styles from './styles.less'
-import { queryItemListForFarmByFeeCode, updateRuleItemAndSms, deleteAndSmsById } from '@/services/Rules';
-import { getAllFeedUnit,getAllFeedFarm } from '@/services/Logistics';
+import styles from './styles.less';
+import {
+  queryItemListForFarmByFeeCode,
+  updateRuleItemAndSms,
+  deleteAndSmsById,
+} from '@/services/Rules';
+import { getAllFeedUnit, getAllFeedFarm } from '@/services/Logistics';
 import { EditOutlined, DeleteOutlined, SaveOutlined } from '@ant-design/icons';
+import { useModel } from 'umi';
 
 const FeedCarRule = () => {
+  const { initialState } = useModel('@@initialState');
+  const currentUser = initialState?.currentUser?.user;
+  const { dept: { deptName } = {} } = currentUser;
+
   const columns = [
     {
       title: '装货场名称',
@@ -66,7 +75,7 @@ const FeedCarRule = () => {
         ) : (
           <Input
             defaultValue={text}
-            status={(!record.unitPrice && record.unitPrice !== 0) ? 'error' : ''}
+            status={!record.unitPrice && record.unitPrice !== 0 ? 'error' : ''}
             onChange={(e) => changeUnitPrice(record, e)}
           />
         );
@@ -135,8 +144,8 @@ const FeedCarRule = () => {
   const [total, setTotal] = useState(0);
   const [allLoadingFarm, setAllLoadingFarm] = useState([]); // 所有装货场
   const [allUnloadingFarm, setAllUnloadingFarm] = useState([]); // 所有卸货场
-  const ruleCode = 'sr_w_012'
-  const feeCode = '3008'
+  const ruleCode = 'sr_w_012';
+  const feeCode = '3008';
 
   // 选择装货场
   const changeLoadingFarm = (row: any, value: any, option: any) => {
@@ -157,7 +166,7 @@ const FeedCarRule = () => {
     setLoading(true);
     const params = {
       ruleCode,
-      feeCode
+      feeCode,
     };
     queryItemListForFarmByFeeCode(params)
       .then((res: any) => {
@@ -171,13 +180,13 @@ const FeedCarRule = () => {
       });
   };
   // 获取所有装货场
-  const getAllLoadingFarm = ()=>{
-    getAllFeedFarm('').then((res:any)=>{
-      if(res.code==200){
+  const getAllLoadingFarm = () => {
+    getAllFeedFarm('').then((res: any) => {
+      if (res.code == 200) {
         setAllLoadingFarm(res.data);
       }
-    })
-  }
+    });
+  };
   // 获取所有卸货场
   const getAllUnloadingFarm = () => {
     getAllFeedUnit({
@@ -195,7 +204,7 @@ const FeedCarRule = () => {
       loadingFactoryName: '',
       unloadingFactoryName: '',
       unitPrice: '',
-      calcDesc: '',
+      calcDesc: deptName,
       isEditing: true,
       ruleCode,
       feeCode,
@@ -249,64 +258,64 @@ const FeedCarRule = () => {
         message.error('系统错误，请稍后重试');
       });
   };
-    // 删除行
-    const deleteRow = (id: any) => {
+  // 删除行
+  const deleteRow = (id: any) => {
     if (id === undefined || (typeof id === 'string' && id.includes('add'))) {
-        const copy = [...tableData];
-        const index = copy.findIndex((item) => {
-          return item.id === id;
-        });
-        copy.splice(index, 1);
-        setTableData(copy);
-        setTotal(copy.length);
-        return
-      }
-      setLoading(true);
-      deleteAndSmsById({ id })
-        .then((res: any) => {
-          setLoading(false);
-          if (res.code !== 200) {
-            message.error(res.msg);
-            return;
-          }
-          queryDetail();
-        })
-        .catch((err) => {
-          setLoading(false);
-          message.error(err);
-        });
-    };
+      const copy = [...tableData];
+      const index = copy.findIndex((item) => {
+        return item.id === id;
+      });
+      copy.splice(index, 1);
+      setTableData(copy);
+      setTotal(copy.length);
+      return;
+    }
+    setLoading(true);
+    deleteAndSmsById({ id })
+      .then((res: any) => {
+        setLoading(false);
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        queryDetail();
+      })
+      .catch((err) => {
+        setLoading(false);
+        message.error(err);
+      });
+  };
 
   useEffect(() => {
     queryDetail();
-    getAllLoadingFarm()
+    getAllLoadingFarm();
     getAllUnloadingFarm();
   }, []);
   return (
     <>
-        <div style={{ marginBottom: '10px' }}>
-          <Button type="primary" onClick={addRow}>
-            新增一行
-          </Button>
-          <span style={{ color: 'red', fontSize: '12px', marginLeft: '20px' }}>
-            *注意：此处新增或删除后，会对结算有影响，请注意！！！
-          </span>
-        </div>
-        <Table
-          columns={columns}
-          loading={loading}
-          bordered
-          rowKey="id"
-          dataSource={tableData}
-          pagination={{
-            total: total,
-            showSizeChanger: true,
-            showQuickJumper: true,
-            showTotal: (total) => {
-              return `共 ${total} 条`;
-            },
-          }}
-        />
+      <div style={{ marginBottom: '10px' }}>
+        <Button type="primary" onClick={addRow}>
+          新增一行
+        </Button>
+        <span style={{ color: 'red', fontSize: '12px', marginLeft: '20px' }}>
+          *注意：此处新增或删除后，会对结算有影响，请注意！！！
+        </span>
+      </div>
+      <Table
+        columns={columns}
+        loading={loading}
+        bordered
+        rowKey="id"
+        dataSource={tableData}
+        pagination={{
+          total: total,
+          showSizeChanger: true,
+          showQuickJumper: true,
+          showTotal: (total) => {
+            return `共 ${total} 条`;
+          },
+        }}
+      />
     </>
   );
 };

@@ -9,12 +9,16 @@ import type { ActionType } from '@ant-design/pro-components';
 import { EditableProTable } from '@ant-design/pro-components';
 import { cloneDeep, merge } from 'lodash';
 import PaginationIndex from '@/pages/expense/components/PaginationIndex';
+import { useModel } from 'umi';
 interface modalProps {
   currentRow: object;
   feedTransModal: boolean;
   setFeedTransModal: (val: boolean) => void;
 }
 const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
+  const { initialState } = useModel('@@initialState');
+  const currentUser = initialState?.currentUser?.user;
+  const { dept: { deptName } = {} } = currentUser;
   const actionRef = useRef<ActionType>();
   const [loading, setLoading] = useState(false);
   const [tableData, setTableData] = useState([]);
@@ -286,6 +290,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
                   feeCode: currentRow.mileageFeeCode,
                   itemCategory: 4,
                   category: 1,
+                  calcDesc: deptName,
                 },
                 { position: 'top' },
               );

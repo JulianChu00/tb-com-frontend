@@ -4,12 +4,16 @@ import styles from '@/pages/commonStyle.less';
 import { queryItemListForFarmByFeeCode, updateItemRule, deleteRowById } from '@/services/Rules';
 import { getAllFeedUnit, getAllFeedFarm } from '@/services/Logistics';
 import { EditOutlined, DeleteOutlined, SaveOutlined } from '@ant-design/icons';
+import { useModel } from 'umi';
 interface modalProps {
   currentRow: object;
   feedModalVisible: boolean;
   setFeedModalVisible: (val: boolean) => void;
 }
 const FeedModal: React.FC<modalProps> = (props) => {
+  const { initialState } = useModel('@@initialState');
+  const currentUser = initialState?.currentUser?.user;
+  const { dept: { deptName } = {} } = currentUser;
   const columns = [
     {
       title: '装货场名称',
@@ -198,7 +202,7 @@ const FeedModal: React.FC<modalProps> = (props) => {
       loadingFactoryName: '',
       unloadingFactoryName: '',
       unitPrice: '',
-      calcDesc: '',
+      calcDesc: deptName,
       isEditing: true,
       ruleCode,
       feeCode,
