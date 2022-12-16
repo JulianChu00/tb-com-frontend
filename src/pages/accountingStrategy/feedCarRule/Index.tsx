@@ -11,7 +11,7 @@ const FeedCarRule = () => {
       title: '装货场名称',
       dataIndex: 'loadingFactoryName',
       key: 'loadingFactoryName',
-      width: 160,
+      width: 220,
       render: (text: any, record: any) => {
         return !record.isEditing ? (
           <span>{text}</span>
