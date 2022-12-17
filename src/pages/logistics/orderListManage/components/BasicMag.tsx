@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 10:41:31
- * @LastEditTime: 2022-12-14 14:00:39
+ * @LastEditTime: 2022-12-17 12:59:22
  */
 import React, { Fragment, useState, useEffect } from 'react';
 import { getFormatDate, getMomentDate } from '@/utils/utils';
@@ -157,7 +157,6 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     getAllUnloadingFarm();
     getCompanyOptions();
   }, []);
-
   return (
     <Fragment>
       <Divider>
@@ -236,7 +235,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
                 changeLoadingFarm(e, 'loadingFarmInfo');
               }}
               filterOption={(input, option) =>
-                (option?.factoryName ?? '').toLowerCase().includes(input.toLowerCase())
+                (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
               }
               className={styles.inputItem}
               status={!editable || orderInfo.loadingFarmId ? '' : 'error'}
@@ -262,7 +261,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
               onChange={(e) => changeUnLoadingFarm(e, 'unloadingFarmInfo')}
               // fieldNames={{ label: 'departmentName', value: 'departmentCode' }}
               filterOption={(input, option) =>
-                (option?.departmentName ?? '').toLowerCase().includes(input.toLowerCase())
+                (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
               }
               className={`${styles.inputItem} ${
                 !editable || orderInfo.unloadingFarmId ? '' : styles.error
