@@ -683,7 +683,7 @@ function PigTable(props: any, ref: any) {
           transportOrderTime,
           startPoint,
           loadingPoint,
-          freightAttributionName,
+          carrierName,
           plateNumber,
           driverName,
           unloadingPoint,
@@ -696,7 +696,7 @@ function PigTable(props: any, ref: any) {
             title={
               <div>
                 <div>运输单时间：{transportOrderTime}</div>
-                <div>承运商-所属公司：{freightAttributionName}</div>
+                <div>承运商-所属公司：{carrierName}</div>
                 <div>承运商-管理公司：{manageCompanyDesc}</div>
                 <div>
                   司机：{driverName} 车牌：{plateNumber}

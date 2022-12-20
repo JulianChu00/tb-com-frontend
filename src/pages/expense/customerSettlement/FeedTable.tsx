@@ -633,7 +633,7 @@ function FeedTable(props: any, ref: any) {
           transportOrderTime,
           startPoint,
           loadingPoint,
-          freightAttributionName,
+          carrierName,
           plateNumber,
           driverName,
           unloadingPoint,
@@ -646,7 +646,7 @@ function FeedTable(props: any, ref: any) {
             title={
               <div>
                 <div>运输单时间：{transportOrderTime}</div>
-                <div>承运商-所属公司：{freightAttributionName}</div>
+                <div>承运商-所属公司：{carrierName}</div>
                 <div>承运商-管理公司：{manageCompanyDesc}</div>
                 <div>
                   司机：{driverName} 车牌：{plateNumber}
@@ -681,7 +681,6 @@ function FeedTable(props: any, ref: any) {
         mode: 'multiple',
         showSearch: true,
         maxTagCount: 1,
-
         optionFilterProp: 'children',
         filterOption: (input, option) =>
           (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
@@ -694,7 +693,6 @@ function FeedTable(props: any, ref: any) {
       align: align,
       search: false,
       ellipsis: true,
-
       children: [
         {
           title: '产品代号 (吨位)',
@@ -703,7 +701,6 @@ function FeedTable(props: any, ref: any) {
           width: 220,
           align: align,
           search: false,
-
           render: (text: string, record: DataType) => {
             // 考虑多个货物情况 （换行展示）
             const { deathQuantity, deathRemark, lackQuantity, goodsInfoJson } = record;
@@ -748,7 +745,6 @@ function FeedTable(props: any, ref: any) {
       fieldProps: {
         mode: 'multiple',
         maxTagCount: 1,
-
         showSearch: true,
         optionFilterProp: 'children',
         filterOption: (input: any, option: any) => (option?.label ?? '').includes(input),
@@ -757,7 +753,6 @@ function FeedTable(props: any, ref: any) {
         // 综合部和财务部能修改
         const isZHBChange = isZHBCheck && record.id === editRowkey; //综合部
         const isCWBChange = isCWBCheck && record.id === editRowkey; //综合部
-
         if (isZHBChange || isCWBChange) {
           return (
             <Select
