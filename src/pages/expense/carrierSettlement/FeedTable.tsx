@@ -730,8 +730,8 @@ function FeedTable(props: any, ref: any) {
     },
     {
       title: '承运商-所属公司',
-      dataIndex: 'freightAttributionName',
-      key: 'freightAttributionName',
+      dataIndex: 'carrierName',
+      key: 'carrierName',
       width: 150,
       align: align,
       ellipsis: true,

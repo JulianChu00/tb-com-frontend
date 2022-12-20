@@ -749,8 +749,8 @@ function PigTable(props: any, ref: any) {
     },
     {
       title: '承运商-所属公司',
-      dataIndex: 'freightAttributionName',
-      key: 'freightAttributionName',
+      dataIndex: 'carrierName',
+      key: 'carrierName',
       width: 150,
       align: align,
       ellipsis: true,
@@ -771,7 +771,6 @@ function PigTable(props: any, ref: any) {
       key: 'freightAttributionId',
       width: 150,
       ellipsis: true,
-
       align: align,
       search: false,
       render: (text: number | string, record: any) => {
