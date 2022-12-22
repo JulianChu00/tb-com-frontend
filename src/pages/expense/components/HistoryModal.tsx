@@ -160,7 +160,7 @@ const PigHistoryModal: React.FC<PigHistoryProp> = (props) => {
           search: false,
         },
         {
-          title: '餐饮费',
+          title: '餐补费',
           dataIndex: 'cateringFee',
           key: 'cateringFee',
           width: 100,
@@ -706,7 +706,7 @@ const PigHistoryModal: React.FC<PigHistoryProp> = (props) => {
           search: false,
         },
         {
-          title: '餐饮费',
+          title: '餐补费',
           dataIndex: 'cateringFee',
           key: 'cateringFee',
           width: 100,

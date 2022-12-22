@@ -955,7 +955,7 @@ function PigTable(props: any, ref: any) {
           },
         },
         {
-          title: '餐饮费',
+          title: '餐补费',
           dataIndex: 'cateringFee',
           key: 'cateringFee',
           width: 100,
