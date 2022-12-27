@@ -41,7 +41,7 @@ export default function CustomerTab() {
 
   const [loading, setLoading] = useState(false);
   const [deptList, setDeptList] = useState([]); //大区列表
-  const [carSubAttributeList, setCarSubAttributeList] = useState([]); // 车辆性质下拉（子属性）
+  const [carSubAttributeList, setCarSubAttributeList] = useState([]); // 车辆用途下拉（子属性）
   const [carTypeList, setCarTypeList] = useState([]); // 车辆类型下拉
   const [currentRow, setCurrentRow] = useState({});
   const [fixedFeeModalVisible, setFixedFeeModalVisible] = useState(false); // 固定费用计费项弹窗
@@ -246,7 +246,7 @@ export default function CustomerTab() {
       hideInTable: true,
     },
     {
-      title: '车辆性质',
+      title: '车辆用途',
       dataIndex: 'carSubAttributeDesc',
       key: 'carSubAttributeCodeListStr',
       width: 100,

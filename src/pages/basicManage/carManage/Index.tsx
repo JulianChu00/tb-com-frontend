@@ -47,7 +47,7 @@ export default function Index() {
   const [carTypeList, setCarTypeList] = useState([]); // 车辆类型下拉
   const [carStatusList, setCarStatusList] = useState([]); // 车辆状态下拉
   const [carAttributeList, setCarAttributeList] = useState([]); // 车辆属性下拉
-  const [carSubAttributeList, setCarSubAttributeList] = useState([]); // 车辆性质下拉（子属性）
+  const [carSubAttributeList, setCarSubAttributeList] = useState([]); // 车辆用途下拉（子属性）
   // const [tableData, setTableData] = useState([]) // list数据
   const [selectRowKey, setSelectRowKey] = useState([]); //选中数据key
   const [selectRowItem, setSelectRowItem] = useState([]); //选中数据
@@ -546,7 +546,7 @@ export default function Index() {
           carSubAttributeCode: {
             dataIndex: 'carSubAttributeCode',
             // 自己扩展的字段，主要用于筛选，不在列表中显示
-            title: '车辆性质',
+            title: '车辆用途',
             valueType: 'select',
             valueEnum: formatDictData(carSubAttributeList),
           },
