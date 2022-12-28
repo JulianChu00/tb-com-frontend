@@ -1085,7 +1085,7 @@ function FeedTable(props: any, ref: any) {
       hideInTable: true, //不出现在表格列中
     },
     {
-      title: '车辆性质',
+      title: '车辆用途',
       dataIndex: 'carChildPropertyCodeList',
       key: 'carChildPropertyCodeList',
       width: 100,

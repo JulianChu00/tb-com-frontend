@@ -251,13 +251,14 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
               装货场必填
             </div>
           </Descriptions.Item>
-          <Descriptions.Item label="卸货场">
+          <Descriptions.Item label="卸货场（或中转场）">
             <Select
               showSearch
               disabled={!editable}
               value={orderInfo.unloadingFarmId}
               allowClear
               options={allUnloadingFarm}
+              placeholder="中转地点限50字"
               onChange={(e) => changeUnLoadingFarm(e, 'unloadingFarmInfo')}
               // fieldNames={{ label: 'departmentName', value: 'departmentCode' }}
               filterOption={(input, option) =>

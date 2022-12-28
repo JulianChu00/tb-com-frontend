@@ -10,7 +10,8 @@ import { Divider } from 'antd';
 
 import DispatchTableDetail from './DispatchTableDetail';
 import DispatchTableEdit from './DispatchTableEdit';
-import CarrierMsgEdit from './CarrierMsgEdit';
+// import CarrierMsgEdit from './CarrierMsgEdit'; // 2.1.1之前版本表单
+import CarTable from './CarTable'; // 2.1.1版本之后
 import CarrierMsgDetail from './CarrierMsgDetail';
 export default function Index(props: any) {
   const { from } = props;
@@ -21,7 +22,7 @@ export default function Index(props: any) {
       {from == 'orderList' ? (
         <>
           {/* 车辆编辑 */}
-          <CarrierMsgEdit {...props} />
+          <CarTable {...props} />
           {/* 调度编辑 */}
           <DispatchTableEdit {...props} />
         </>
