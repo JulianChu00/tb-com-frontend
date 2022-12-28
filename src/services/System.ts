@@ -108,7 +108,7 @@ export const getInfoByUserId = async (data: any) => {
 export const getRoleMenuTreeSelectList = async (data: any) => {
   return await apiGet(`/system/menu/getRoleMenuTreeSelectList`, data);
 };
-//获取用户类型
+//获取数据字典
 export const getDictByType = async (data: any) => {
   return await apiGet(`/system/dict/data/getDictByType`, data);
 };

@@ -6,7 +6,6 @@ import lodash from 'lodash';
 import { ProList } from '@ant-design/pro-components';
 import { Button, Space, Modal, message, Select, Badge } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
-import { getDictByType } from '@/services/System';
 import { getCompanyOrigin } from '@/services/Basic';
 import {
   getCarList,

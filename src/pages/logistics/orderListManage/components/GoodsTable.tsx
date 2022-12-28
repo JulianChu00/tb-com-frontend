@@ -13,6 +13,7 @@ import { Table, Button, Popconfirm, Input, Form, Space } from 'antd';
 import { PlusOutlined, MinusOutlined } from '@ant-design/icons';
 import './goodsTable.less';
 import { includes } from 'lodash';
+import { getDictByType } from '@/services/System';
 const EditableContext = React.createContext<FormInstance<any> | null>(null);
 
 interface Item {
@@ -192,6 +193,9 @@ interface GoodsTableProps {
 const GoodsTable: React.FC<GoodsTableProps> = (props) => {
   const { detailInfo, updateData, editable, from } = props;
   const orderGoods = detailInfo.orderGoods || [];
+  const { orderInfo: { orderType } = {} } = detailInfo;
+  const isPigOrder = ['2', '3', '5'].includes(orderType); // 猪订单
+  const isFeedOrder = orderType == '1'; // 饲料订单
 
   orderGoods &&
     orderGoods.forEach((val) => {
@@ -223,10 +227,14 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       updateTime: '',
       mark: '',
     };
+    if(isFeedOrder){
+      newData.goodsNumber = '1'
+    }
     // setDataSource([...dataSource, newData]);
     updateData([...dataSource, newData], 'orderGoods');
   };
-
+  let goodsNumberTitle = isPigOrder ? '猪只数量（头数）' : '饲料数量';
+  let goodsAvgWeightTitle = isPigOrder ? '猪只均重（KG）' : '饲料重量（KG）';
   let defaultColumns: (ColumnTypes[number] & { editable?: boolean; dataIndex: string })[] = [
     {
       title: '货物名称/类型',
@@ -236,14 +244,14 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       align: 'center',
     },
     {
-      title: '货物数量',
+      title: goodsNumberTitle,
       dataIndex: 'goodsNumber',
       key: 'goodsNumber',
       editable: editable,
       align: 'center',
     },
     {
-      title: '货物均重(KG)',
+      title: goodsAvgWeightTitle,
       dataIndex: 'goodsAvgWeight',
       key: 'goodsAvgWeight',
       editable: editable,
@@ -316,16 +324,18 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
   });
   return (
     <>
-    <span className="tips">提示：如果存在多种货物，请每一个单独一行进行维护（每一个料号也需要区分），务必不要混在一行！</span>
-    <Table
-      components={components}
-      dataSource={dataSource}
-      rowKey="id"
-      columns={columns as ColumnTypes}
-      pagination={false}
-      size="small"
-      bordered
-    />
+      <span className="tips">
+        提示：如果存在多种货物，请每一个单独一行进行维护（每一个料号也需要区分），务必不要混在一行！
+      </span>
+      <Table
+        components={components}
+        dataSource={dataSource}
+        rowKey="id"
+        columns={columns as ColumnTypes}
+        pagination={false}
+        size="small"
+        bordered
+      />
     </>
   );
 };
