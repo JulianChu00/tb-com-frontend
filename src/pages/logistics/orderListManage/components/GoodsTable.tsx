@@ -7,9 +7,8 @@
  * @LastEditTime: 2022-07-14 11:25:42
  */
 import React, { useContext, useEffect, useRef, useState } from 'react';
-import { InputNumber, InputRef } from 'antd';
 import type { FormInstance } from 'antd/es/form';
-import { Table, Button, Popconfirm, Input, Form, Space } from 'antd';
+import { Table, Select, Popconfirm, Input, Form, Space, InputNumber, InputRef } from 'antd';
 import { PlusOutlined, MinusOutlined } from '@ant-design/icons';
 import './goodsTable.less';
 import { includes } from 'lodash';
@@ -74,7 +73,6 @@ const EditableCell: React.FC<EditableCellProps> = ({
   const save = async () => {
     try {
       const values = await form.validateFields();
-
       toggleEdit();
       handleSave({ ...record, ...values });
     } catch (errInfo) {
@@ -96,7 +94,33 @@ const EditableCell: React.FC<EditableCellProps> = ({
         //   },
         // ]}
       >
-        {['goodsType', 'remark'].includes(dataIndex) ? (
+        {['goodsNumber', 'goodsAvgWeight'].includes(dataIndex) ? (
+          <InputNumber
+            ref={inputRef}
+            style={{}}
+            placeholder="请输入"
+            maxLength={50}
+            precision={dataIndex == 'goodsNumber' ? 0 : 2}
+            min={1}
+            onPressEnter={save}
+            onBlur={save}
+          />
+        ) : (
+          ''
+        )}
+        {'remark' === dataIndex ? (
+          <Input
+            ref={inputRef}
+            style={{}}
+            placeholder="请输入"
+            maxLength={dataIndex != 'remark' ? 50 : 1000}
+            onPressEnter={save}
+            onBlur={save}
+          />
+        ) : (
+          ''
+        )}
+        {/* {['goodsType', 'remark'].includes(dataIndex) ? (
           <Input
             ref={inputRef}
             style={{}}
@@ -116,7 +140,7 @@ const EditableCell: React.FC<EditableCellProps> = ({
             onPressEnter={save}
             onBlur={save}
           />
-        )}
+        )} */}
       </Form.Item>
     ) : (
       <>
@@ -141,7 +165,7 @@ const EditableCell: React.FC<EditableCellProps> = ({
                 : 'block',
           }}
         >
-          请输入信息
+          {/* 请输入信息 */}
         </div>
       </>
     );
@@ -193,19 +217,33 @@ interface GoodsTableProps {
 const GoodsTable: React.FC<GoodsTableProps> = (props) => {
   const { detailInfo, updateData, editable, from } = props;
   const orderGoods = detailInfo.orderGoods || [];
-  const { orderInfo: { orderType } = {} } = detailInfo;
-  const isPigOrder = ['2', '3', '5'].includes(orderType); // 猪订单
-  const isFeedOrder = orderType == '1'; // 饲料订单
-
   orderGoods &&
     orderGoods.forEach((val) => {
       val.goodsNumber && (val.goodsNumber = parseInt(val.goodsNumber));
       val.goodsAvgWeight && (val.goodsAvgWeight = Number(val.goodsAvgWeight.toFixed(2)));
     });
-  const dataSource = orderGoods;
+  const { orderInfo: { orderType } = {} } = detailInfo;
+  const isPigOrder = ['2', '3', '5'].includes(orderType); // 猪订单
+  const isFeedOrder = orderType == '1'; // 饲料订单
+  const [allGoodsType, setAllGoodsType] = useState([]); // 猪只类型// 饲料品类
+  const [tableData, setTableData] = useState([]);
 
+  useEffect(() => {
+    getDicts(); // 获取数据字典
+    setTableData(orderGoods);
+  }, [detailInfo, orderGoods]);
+
+  const getDicts = () => {
+    const dictType = isPigOrder ? 'goods_type_pig' : isFeedOrder ? 'goods_type_feed' : '';
+    dictType &&
+      getDictByType({ dictType }).then((res: any) => {
+        if (res.code == 200) {
+          setAllGoodsType(res.data);
+        }
+      });
+  };
   const handleDelete = (id: React.Key) => {
-    const newData = dataSource.filter((item: { id: React.Key }) => item.id !== id);
+    const newData = tableData.filter((item: { id: React.Key }) => item.id !== id);
     updateData(newData, 'orderGoods');
   };
   const handleAdd = async () => {
@@ -227,12 +265,28 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       updateTime: '',
       mark: '',
     };
-    if(isFeedOrder){
-      newData.goodsNumber = '1'
+    if (isFeedOrder) {
+      newData.goodsNumber = '1';
     }
-    // setDataSource([...dataSource, newData]);
-    updateData([...dataSource, newData], 'orderGoods');
+    updateData([...tableData, newData], 'orderGoods');
   };
+  // 更新行-通用方法
+  const handleUpdateRow = (row: any, key: any, value: any) => {
+    const newData = { ...row };
+    const copyTable = [...tableData];
+    newData[key] = value;
+    let index: number = 0;
+    for (let i = 0; i < tableData.length; i++) {
+      if (row.id === tableData[i].id) {
+        index = i;
+        break;
+      }
+    }
+    copyTable.splice(index, 1, newData);
+    setTableData(copyTable);
+    updateData([...copyTable], 'orderGoods');
+  };
+
   let goodsNumberTitle = isPigOrder ? '猪只数量（头数）' : '饲料数量';
   let goodsAvgWeightTitle = isPigOrder ? '猪只均重（KG）' : '饲料重量（KG）';
   let defaultColumns: (ColumnTypes[number] & { editable?: boolean; dataIndex: string })[] = [
@@ -240,29 +294,62 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       title: '货物名称/类型',
       dataIndex: 'goodsType',
       key: 'goodsType',
-      editable: editable,
       align: 'center',
+      render: (text: any, record: any) => {
+        return (
+          <Select
+            showSearch
+            value={text}
+            options={allGoodsType}
+            fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
+            onChange={(value, option) => handleUpdateRow(record, 'goodsType', value)}
+            style={{ width: '100%' }}
+            status={!record.goodsType ? 'error' : ''}
+          />
+        );
+      },
     },
     {
       title: goodsNumberTitle,
       dataIndex: 'goodsNumber',
       key: 'goodsNumber',
-      editable: editable,
       align: 'center',
+      render: (text: any, record: any) => {
+        return (
+          <InputNumber
+            defaultValue={text}
+            onChange={(e) => handleUpdateRow(record, 'goodsNumber', e)}
+          />
+        );
+      },
     },
     {
       title: goodsAvgWeightTitle,
       dataIndex: 'goodsAvgWeight',
       key: 'goodsAvgWeight',
-      editable: editable,
       align: 'center',
+      render: (text: any, record: any) => {
+        return (
+          <InputNumber
+            defaultValue={text}
+            onChange={(e) => handleUpdateRow(record, 'goodsAvgWeight', e)}
+          />
+        );
+      },
     },
     {
       title: '备注说明',
       dataIndex: 'remark',
       key: 'remark',
-      editable: editable,
       align: 'center',
+      render: (text: any, record: any) => {
+        return (
+          <Input
+            defaultValue={text}
+            onChange={(e) => handleUpdateRow(record, 'remark', e.target?.value)}
+          />
+        );
+      },
     },
   ];
   const editColumns: (ColumnTypes[number] & { editable?: boolean; dataIndex: string })[] = [
@@ -274,7 +361,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
         return (
           <Space>
             {editable ? <PlusOutlined onClick={handleAdd} /> : null}
-            {dataSource.length > 1 && editable ? (
+            {tableData.length > 1 && editable ? (
               <Popconfirm title="确认删除吗?" onConfirm={() => handleDelete(record.id)}>
                 <MinusOutlined />
               </Popconfirm>
@@ -289,14 +376,13 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     defaultColumns = defaultColumns.concat(editColumns);
   }
   const handleSave = (row: DataType) => {
-    const newData = [...dataSource];
+    const newData = [...tableData];
     const index = newData.findIndex((item) => row.id === item.id);
     const item = newData[index];
     newData.splice(index, 1, {
       ...item,
       ...row,
     });
-    // setDataSource(newData);
     updateData(newData, 'orderGoods');
   };
 
@@ -328,8 +414,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
         提示：如果存在多种货物，请每一个单独一行进行维护（每一个料号也需要区分），务必不要混在一行！
       </span>
       <Table
-        components={components}
-        dataSource={dataSource}
+        dataSource={tableData}
         rowKey="id"
         columns={columns as ColumnTypes}
         pagination={false}
