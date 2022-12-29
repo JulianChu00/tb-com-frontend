@@ -156,13 +156,6 @@ export default function CarTable(props: any) {
     ];
     batchUpdateRow(row, keyVals);
   };
-  // 标记开关操作
-  const switchChange = () => {
-    const index = tableData.findIndex((val: any) => val.id == feeSwitchparams.id);
-    const newTableData = cloneDeep(tableData);
-    newTableData[index].specialSwitch = feeSwitchparams.specialSwitch;
-    setTableData(newTableData);
-  };
   const dataColumns = [
     {
       title: '车牌号',
@@ -304,7 +297,7 @@ export default function CarTable(props: any) {
             placement="bottomRight"
             title={desc}
             onConfirm={() => {
-              switchChange();
+              handleUpdateRow(record, 'specialSwitch', feeSwitchparams.specialSwitch);
             }}
             okText="确定"
             cancelText="取消"
