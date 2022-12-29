@@ -110,14 +110,14 @@ interface DataType {
 }
 // 格式化字典接口数据成valueEnum格式（对象格式）
 function formatDictData(data: any) {
-  let obj = {};
+  const obj = {};
   for (let i = 0; i < data.length; i++) {
     obj[data[i].dictValue] = data[i].dictLabel;
   }
   return obj;
 }
 function formatCompanyData(data: any) {
-  let obj = {};
+  const obj = {};
   for (let i = 0; i < data.length; i++) {
     obj[data[i].companyId] = data[i].company;
   }
@@ -168,7 +168,7 @@ function FeedTable(props: any, ref: any) {
   const queryCarrierList = () => {
     getCarrierList({ pageNum: 1, pageSize: 999999 }).then((res: any) => {
       if (res.success) {
-        let newObj = {};
+        const newObj = {};
         res.data.map((item: any) => {
           newObj[item.id] = {
             text: `${item.carrierName}`,
@@ -182,12 +182,19 @@ function FeedTable(props: any, ref: any) {
   const getQueryParams = (pageProps?: any) => {
     const formParams = formRef?.current?.getFieldsValue();
     // 查询条件删除前后多余空格
-    for (let key in formParams) {
+    for (const key in formParams) {
       formParams[key] =
         typeof formParams[key] === 'string' ? formParams[key].trim() : formParams[key];
     }
-    const { carrierName, settleTime, stateOperateTime, stateDesc, plateNumber, ...restParams } =
-      formParams;
+    const {
+      carrierName,
+      settleTime,
+      stateOperateTime,
+      stateDesc,
+      plateNumber,
+      specialSwitch,
+      ...restParams
+    } = formParams;
     const { pageNum, pageSize } = pageParams;
     const newPageNum = pageProps?.pageNum;
     const newPageSize = pageProps?.pageSize;
@@ -199,8 +206,10 @@ function FeedTable(props: any, ref: any) {
       settleTimeEnd: settleTime && getTime(settleTime[1]),
       stateOperateTimeStart: stateOperateTime && getTime(stateOperateTime[0]),
       stateOperateTimeEnd: stateOperateTime && getTime(stateOperateTime[1]),
+      specialSwitch:
+        Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
     };
-    for (let key in combinationParams) {
+    for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
       queryParams[key] = paramsItem && Array.isArray(paramsItem) ? paramsItem.toString() : [];
     }
@@ -223,7 +232,7 @@ function FeedTable(props: any, ref: any) {
   const queryCarCodeList = () => {
     getCarList({ pageNum: 1, pageSize: 999999, carStateCode: 1 }).then((res: any) => {
       if (res.success) {
-        let newObj = {};
+        const newObj = {};
         res.data.map((item: any) => {
           newObj[item.plateNumber] = {
             text: `${item.plateNumber}`,
@@ -320,7 +329,7 @@ function FeedTable(props: any, ref: any) {
   const getSubmitParams = (record?: DataType) => {
     const formParams = formRef?.current?.getFieldsValue();
     // 查询条件删除前后多余空格
-    for (let key in formParams) {
+    for (const key in formParams) {
       formParams[key] =
         typeof formParams[key] === 'string' ? formParams[key].trim() : formParams[key];
     }
@@ -333,17 +342,17 @@ function FeedTable(props: any, ref: any) {
       stateOperateTimeStart: stateOperateTime ? getTime(stateOperateTime[0]) : '',
       stateOperateTimeEnd: stateOperateTime ? getTime(stateOperateTime[1]) : '',
     };
-    for (let key in combinationParams) {
+    for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
       queryParams[key] = paramsItem || [];
     }
     // 如果是点击当前行操作
-    let params = record?.id ? { settleIdList: [record.id] } : queryParams;
+    const params = record?.id ? { settleIdList: [record.id] } : queryParams;
     return params;
   };
   // 综合部核对完成
   const handleCompositeSubmit = (record: any) => {
-    let params = getSubmitParams(record);
+    const params = getSubmitParams(record);
 
     carrierFeedCompositeSubmit({ ...params }).then((res: any) => {
       if (res.code === 200) {
@@ -356,7 +365,7 @@ function FeedTable(props: any, ref: any) {
   };
   // 财务核对完成
   const handleFinanceSubmit = (record: any) => {
-    let params = getSubmitParams(record);
+    const params = getSubmitParams(record);
     carrierFeedFinanceSubmit({ ...params }).then((res: any) => {
       if (res.code === 200) {
         message.success('财务核对成功');
@@ -368,7 +377,7 @@ function FeedTable(props: any, ref: any) {
   };
   // 上传sap核对完成
   const handleSapSubmit = (record: any) => {
-    let params = getSubmitParams(record);
+    const params = getSubmitParams(record);
     carrierFeedSapSubmit({ ...params }).then((res: any) => {
       if (res.code === 200) {
         message.success('上传sap核对成功');
@@ -380,7 +389,7 @@ function FeedTable(props: any, ref: any) {
   };
   // 再次修订
   const handlePigRollback = (record: DataType) => {
-    let params = getSubmitParams(record);
+    const params = getSubmitParams(record);
     carrierFeedRollback({ ...params }).then((res: any) => {
       if (res.code === 200) {
         message.success('再次修订成功');
@@ -495,7 +504,7 @@ function FeedTable(props: any, ref: any) {
   };
   // 手动修改保存
   const handleManuallyModify = (values: any) => {
-    let params = {
+    const params = {
       ...values,
       id: selectRowItem.id,
     };
@@ -515,7 +524,7 @@ function FeedTable(props: any, ref: any) {
   const handleInputChange = (val: any, name: string, id: React.Key) => {
     // 找出修改的这一行数据的初始值
     const currentRowInit: DataType | undefined = initTableData.find((it) => it.id === id);
-    let new_tableData = tableData.map((item: DataType) => {
+    const new_tableData = tableData.map((item: DataType) => {
       if (item.id === id) {
         if (name === 'freightAttributionId') {
           // 修改运费归属 需要传Id和名称
@@ -544,8 +553,8 @@ function FeedTable(props: any, ref: any) {
   const handleSaveRow = (record: DataType) => {
     setEditRowkey('');
     // 取出当前修改的数据 提交给后台接口
-    let currentRow: DataType | undefined = tableData.find((it) => it.id === record.id);
-    let new_currentRow = {
+    const currentRow: DataType | undefined = tableData.find((it) => it.id === record.id);
+    const new_currentRow = {
       ...currentRow,
     };
     const inputArr = [
@@ -556,11 +565,8 @@ function FeedTable(props: any, ref: any) {
       'totalMileage',
       'navigationMileage',
     ];
-    for (let key in inputArr) {
-      let item = inputArr[key];
-      new_currentRow[item] = Number(
-        currentRow && currentRow[item] ? currentRow[item].toFixed(2) : 0,
-      );
+    for (const key of inputArr) {
+      new_currentRow[key] = Number(currentRow && currentRow[key] ? currentRow[key].toFixed(2) : 0);
     }
     // 计算 且数据入库
     handleSapSave({ ...new_currentRow, buttonType: 'saveData' });
@@ -568,7 +574,7 @@ function FeedTable(props: any, ref: any) {
 
   // 鼠标离开事件
   const handleMouseLeave = (record: DataType) => {
-    let new_currentRow = {
+    const new_currentRow = {
       ...record,
     };
     const inputArr = [
@@ -583,11 +589,10 @@ function FeedTable(props: any, ref: any) {
       'lossPenalty',
       'rentalFee',
     ];
-    for (let key in inputArr) {
-      let item = inputArr[key];
-      new_currentRow[item] = Number(record && record[item] ? Number(record[item]).toFixed(2) : 0);
+    for (const key of inputArr) {
+      new_currentRow[key] = Number(record && record[key] ? Number(record[key]).toFixed(2) : 0);
     }
-    let new_tableData = tableData.map((item: DataType) => {
+    const new_tableData = tableData.map((item: DataType) => {
       if (item.id === record.id) {
         return {
           ...new_currentRow,
@@ -810,7 +815,7 @@ function FeedTable(props: any, ref: any) {
               labelInValue={true}
               fieldNames={{ label: 'depName', value: 'depId' }}
               filterOption={(input, option) => {
-                return option?.['depName'].toLowerCase().includes(input.toLowerCase());
+                return option?.depName.toLowerCase().includes(input.toLowerCase());
               }}
               onChange={(value) => {
                 handleInputChange(value, 'freightAttributionId', record.id);
@@ -1169,6 +1174,20 @@ function FeedTable(props: any, ref: any) {
       hideInTable: true, //不出现在表格列中
     },
     {
+      title: '标记',
+      dataIndex: 'specialSwitch',
+      key: 'specialSwitch',
+      width: 100,
+      align: align,
+      valueType: 'checkbox',
+      valueEnum: {
+        1: {
+          text: '开物-邦尼',
+        },
+      },
+      hideInTable: true, //不出现在表格列中
+    },
+    {
       title: '操作',
       dataIndex: 'action',
       key: 'action',
@@ -1413,7 +1432,7 @@ function FeedTable(props: any, ref: any) {
         pageSize={pageParams.pageSize}
         current={pageParams.pageNum}
         onChangePage={(page: number, pageSize: number) => {
-          let obj = {
+          const obj = {
             pageNum: page,
             pageSize: pageSize,
           };

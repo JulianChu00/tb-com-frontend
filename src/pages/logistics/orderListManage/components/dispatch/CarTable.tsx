@@ -1,15 +1,22 @@
 import React, { useState, useEffect } from 'react';
-import { Button, message, Table, Select, Input, InputNumber, Popconfirm } from 'antd';
+import { Button, message, Table, Select, Input, InputNumber, Popconfirm, Switch } from 'antd';
 import { getCarList, getDriverBindInfo } from '@/services/Basic';
 import { EditOutlined, DeleteOutlined, SaveOutlined } from '@ant-design/icons';
 import { history } from 'umi';
+import ProTable from '@ant-design/pro-table';
+import { cloneDeep } from 'lodash';
 
+interface FeeSwitchparams {
+  id?: number;
+  specialSwitch?: number | string;
+}
 export default function CarTable(props: any) {
   const { detailInfo, updateData, editable, from, orderStatusObj } = props;
   const dataSource = detailInfo.orderVehicle || [];
   const [allPlateNumber, setAllPlateNumber] = useState([]); // 所有车牌号
   const [tableData, setTableData] = useState(dataSource);
   const [driverOptions, setDriverOptions] = useState([]); // 所有司机，下拉
+  const [feeSwitchparams, setFeeSwitchparams] = useState<FeeSwitchparams>({});
   const actionAble =
     editable && (!orderStatusObj.orderStatus || ['1', '4'].includes(orderStatusObj.orderStatus));
   useEffect(() => {
@@ -101,6 +108,7 @@ export default function CarTable(props: any) {
       remark: '',
       telephone: '',
       transportOrderNo: '',
+      specialSwitch: '',
     };
     const copy = [...tableData];
     copy.push(newLine);
@@ -147,6 +155,13 @@ export default function CarTable(props: any) {
       { telephone: option.phone },
     ];
     batchUpdateRow(row, keyVals);
+  };
+  // 标记开关操作
+  const switchChange = () => {
+    const index = tableData.findIndex((val: any) => val.id == feeSwitchparams.id);
+    const newTableData = cloneDeep(tableData);
+    newTableData[index].specialSwitch = feeSwitchparams.specialSwitch;
+    setTableData(newTableData);
   };
   const dataColumns = [
     {
@@ -269,6 +284,43 @@ export default function CarTable(props: any) {
             defaultValue={text}
             onChange={(e) => handleUpdateRow(record, 'remark', e.target?.value)}
           />
+        );
+      },
+    },
+    {
+      title: '标记开关',
+      dataIndex: 'specialSwitch',
+      key: 'specialSwitch',
+      align: 'center',
+      ellipsis: true,
+      width: 120,
+      render: (text: any, record: any) => {
+        const isOpen = record.specialSwitch == 1;
+        const desc = isOpen
+          ? '确定关闭标记开关吗?'
+          : '点击开启，即表示该车辆属于开物公司车辆给邦尼公司执行运输任务,确认开启吗?';
+        return (
+          <Popconfirm
+            placement="bottomRight"
+            title={desc}
+            onConfirm={() => {
+              switchChange();
+            }}
+            okText="确定"
+            cancelText="取消"
+          >
+            <Switch
+              checkedChildren="开启"
+              unCheckedChildren="关闭"
+              checked={record.specialSwitch == 1}
+              onClick={(checked) => {
+                setFeeSwitchparams({
+                  specialSwitch: checked ? 1 : 0,
+                  id: record.id,
+                });
+              }}
+            />
+          </Popconfirm>
         );
       },
     },
