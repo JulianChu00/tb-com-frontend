@@ -9,7 +9,7 @@
 import React, { useState, useRef } from 'react';
 import { ActionType, GridContent, ProFormInstance, ProList } from '@ant-design/pro-components';
 import { Button, Space, Modal, Select, message, Radio } from 'antd';
-import { ExclamationCircleOutlined } from '@ant-design/icons';
+import { ExclamationCircleOutlined, SwapOutlined } from '@ant-design/icons';
 import styles from './transportOrderStyle.less';
 import { IMAGE_PATH, infoType, orderTypeList, transportStatusColor } from '@/utils/common';
 import { getTransportOrderList, getCarrierList, updateTransportStatus } from '@/services/Logistics';
@@ -223,7 +223,7 @@ export default function Index() {
         }}
         pagination={{
           defaultPageSize: 20,
-          size: 'small'
+          size: 'small',
         }}
         rowSelection={{
           ...rowSelection,
@@ -248,11 +248,16 @@ export default function Index() {
             dataIndex: 'transportOrderNo',
             search: true,
             render: (_, row) => {
-              const { transportOrderNo, createTime } = row;
+              const { transportOrderNo, createTime, specialSwitch } = row;
               return (
                 <Space size={20} className={styles.title}>
                   <span>运输单编号【{transportOrderNo || '--'}】</span>
                   <span>时间【{createTime || '--'}】</span>
+                  {specialSwitch == 1 ? (
+                    <SwapOutlined style={{ fontSize: '20px', color: 'rgb(48, 148, 252)' }} />
+                  ) : (
+                    <></>
+                  )}
                 </Space>
               );
             },
