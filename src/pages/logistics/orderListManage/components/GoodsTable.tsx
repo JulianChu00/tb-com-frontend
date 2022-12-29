@@ -12,7 +12,6 @@ import { Table, Select, Popconfirm, Input, Form, Space, InputNumber, InputRef } 
 import { PlusOutlined, MinusOutlined } from '@ant-design/icons';
 import './goodsTable.less';
 import { includes } from 'lodash';
-import { getDictByType } from '@/services/System';
 const EditableContext = React.createContext<FormInstance<any> | null>(null);
 
 interface Item {
@@ -213,9 +212,11 @@ interface GoodsTableProps {
   editable: boolean;
   from: string;
   updateData: (arrayData: any[], key: string) => void;
+  allPigType: [];
+  allFeedType: [];
 }
 const GoodsTable: React.FC<GoodsTableProps> = (props) => {
-  const { detailInfo, updateData, editable, from } = props;
+  const { detailInfo, updateData, editable, from, allPigType, allFeedType } = props;
   const orderGoods = detailInfo.orderGoods || [];
   orderGoods &&
     orderGoods.forEach((val) => {
@@ -224,24 +225,15 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     });
   const { orderInfo: { orderType } = {} } = detailInfo;
   const isPigOrder = ['2', '3', '5'].includes(orderType); // 猪订单
+  const isSZOrder = orderType === '3' // 送宰订单
   const isFeedOrder = orderType == '1'; // 饲料订单
-  const [allGoodsType, setAllGoodsType] = useState([]); // 猪只类型// 饲料品类
   const [tableData, setTableData] = useState([]);
+  let allGoodsType = isPigOrder ? allPigType : isFeedOrder ? allFeedType : [];
 
   useEffect(() => {
-    getDicts(); // 获取数据字典
     setTableData(orderGoods);
   }, [detailInfo, orderGoods]);
 
-  const getDicts = () => {
-    const dictType = isPigOrder ? 'goods_type_pig' : isFeedOrder ? 'goods_type_feed' : '';
-    dictType &&
-      getDictByType({ dictType }).then((res: any) => {
-        if (res.code == 200) {
-          setAllGoodsType(res.data);
-        }
-      });
-  };
   const handleDelete = (id: React.Key) => {
     const newData = tableData.filter((item: { id: React.Key }) => item.id !== id);
     updateData(newData, 'orderGoods');

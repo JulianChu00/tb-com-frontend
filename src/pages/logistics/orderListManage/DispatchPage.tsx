@@ -27,6 +27,7 @@ import {
 import { logisticsOrderStatusList } from '@/utils/common';
 import ScheduleSuccess from '@/components/OrderDialog/ScheduleSuccess';
 import EditOrder from '@/components/OrderDialog/EditOrder';
+import { getDictByType } from '@/services/System';
 
 interface OrderStatusObjProps {
   orderStatus: any;
@@ -42,6 +43,9 @@ export default function DispatchPage(props: object) {
   const [editSuccessVisible, setEditSuccessVisible] = useState(false); // 订单修改/取消订单弹窗
   const [messageLoading, setMessageLoading] = useState(false); // 发送短信loading
   const [messageParams, setMessageParams] = useState([]); // 发送短信入参
+  const [allPigType, setAllPigType] = useState([]) // 所有生猪类型下拉
+  const [allFeedType, setAllFeedType] = useState([]) // 所有饲料类型下拉
+  const [allTZType, setAllTZType] = useState([]) // 所有屠宰类型下拉
   const [DialogObj, setDialogObj] = useState({
     msg: '',
     transportOrderNo: '',
@@ -65,7 +69,7 @@ export default function DispatchPage(props: object) {
   };
 
   const updateData = (value: any, key: any) => {
-    const obj = { ...orderDetail, [key]: value };    
+    const obj = { ...orderDetail, [key]: value };
     setOrderDetail(obj);
   };
 
@@ -73,7 +77,29 @@ export default function DispatchPage(props: object) {
     // info()
     getOrderDetail();
     window.scrollTo({ top: 0 }); // 勿删
+    getDicts(); // 获取数据字典
   }, []);
+
+  const getDicts = () => {
+    const dictArr = ['goods_type_pig', 'goods_type_feed', 'unloading_tz'];
+    for (let key of dictArr) {
+      getDictByType({ dictType: key }).then((res: any) => {
+        if (res.code == 200) {
+          key === 'goods_type_pig' && setAllPigType(res.data);
+          key === 'goods_type_feed' && setAllFeedType(res.data);
+          if(key === 'unloading_tz'){
+            if(res.data){
+              const arr = res.data.map((item:any)=>{
+                return {unloadingFarmId:'-2', unloadingFarm:item.dictValue}
+              })
+              console.log('--------------',arr);              
+              setAllTZType(arr);
+            }
+          }
+        }
+      });
+    }
+  };
 
   const orderDetailProps = {
     orderStatusObj,
@@ -83,6 +109,15 @@ export default function DispatchPage(props: object) {
       ['1', '2', '4'].includes(orderStatusObj.orderStatus) || orderStatusObj.dataStatus == '2',
     from,
   };
+  const basicProps = {
+    ...orderDetailProps,
+    allTZType
+  }
+  const goodsProps = {
+    ...orderDetailProps,
+    allPigType,
+    allFeedType
+  }
   // 修改订单
   const handleEditOrder = async () => {
     try {
@@ -426,79 +461,79 @@ export default function DispatchPage(props: object) {
   };
   return (
     <>
-    <div className={styles.dispatchWarp}>
-      <Loading show={loading} tip="加载中" />
-      <Space align="baseline" className={styles.pageHeader}>
-        <div
-          onClick={() => {
-            history.go(-1);
-          }}
-        >
-          <LeftOutlined />
-          订单&调度详情：{orderNo}（
-          <span style={{ color: '#1890ff' }}>
-            {logisticsOrderStatusList[orderStatusObj.orderStatus]}
-          </span>
-          ）
-        </div>
-      </Space>
+      <div className={styles.dispatchWarp}>
+        <Loading show={loading} tip="加载中" />
+        <Space align="baseline" className={styles.pageHeader}>
+          <div
+            onClick={() => {
+              history.go(-1);
+            }}
+          >
+            <LeftOutlined />
+            订单&调度详情：{orderNo}（
+            <span style={{ color: '#1890ff' }}>
+              {logisticsOrderStatusList[orderStatusObj.orderStatus]}
+            </span>
+            ）
+          </div>
+        </Space>
 
-      {/* 调度信息 */}
-      {Object.keys(orderStatusObj || {}).length > 0 ? (
-        <DispatchIndex {...orderDetailProps} />
-      ) : (
-        <></>
-      )}
-      {/* 基础信息 */}
-      <BasicMag {...orderDetailProps} />
-      {/* 货物信息 */}
-      <GoodsTable {...orderDetailProps} />
-      {/* 按钮组 */}
-      <Space size={20} className={styles.btnGroup}>
-        {['1', '4'].includes(orderStatusObj.orderStatus) ? (
+        {/* 调度信息 */}
+        {Object.keys(orderStatusObj || {}).length > 0 ? (
+          <DispatchIndex {...orderDetailProps} />
+        ) : (
+          <></>
+        )}
+        {/* 基础信息 */}
+        <BasicMag {...basicProps} />
+        {/* 货物信息 */}
+        <GoodsTable {...goodsProps} />
+        {/* 按钮组 */}
+        <Space size={20} className={styles.btnGroup}>
+          {['1', '4'].includes(orderStatusObj.orderStatus) ? (
+            <Button
+              type="primary"
+              onClick={() => {
+                preSubmit('schedule');
+              }}
+            >
+              订单调度
+            </Button>
+          ) : null}
+          {!orderStatusObj.orderStatus || orderStatusObj.orderStatus == 2 ? (
+            <Button
+              type="primary"
+              onClick={() => {
+                preSubmit('edit');
+              }}
+            >
+              修改订单
+            </Button>
+          ) : null}
+          {['1', '2'].includes(orderStatusObj.orderStatus) ? (
+            <Button
+              type="primary"
+              onClick={() => {
+                preSubmit('cancel');
+              }}
+            >
+              取消订单
+            </Button>
+          ) : null}
           <Button
             type="primary"
             onClick={() => {
-              preSubmit('schedule');
+              history.go(-1);
             }}
           >
-            订单调度
+            返回
           </Button>
-        ) : null}
-        {!orderStatusObj.orderStatus || orderStatusObj.orderStatus == 2 ? (
-          <Button
-            type="primary"
-            onClick={() => {
-              preSubmit('edit');
-            }}
-          >
-            修改订单
-          </Button>
-        ) : null}
-        {['1', '2'].includes(orderStatusObj.orderStatus) ? (
-          <Button
-            type="primary"
-            onClick={() => {
-              preSubmit('cancel');
-            }}
-          >
-            取消订单
-          </Button>
-        ) : null}
-        <Button
-          type="primary"
-          onClick={() => {
-            history.go(-1);
-          }}
-        >
-          返回
-        </Button>
-      </Space>
-      {/* 调度成功弹窗 */}
-      <ScheduleSuccess {...scheduleSuccessParams} />
-      {/* 修改订单/取消订单弹窗 */}
-      <EditOrder {...editOrderParams} />
-    </div>
+        </Space>
+        {/* 调度成功弹窗 */}
+        <ScheduleSuccess {...scheduleSuccessParams} />
+        {/* 修改订单/取消订单弹窗 */}
+        <EditOrder {...editOrderParams} />
+      </div>
     </>
   );
 }
