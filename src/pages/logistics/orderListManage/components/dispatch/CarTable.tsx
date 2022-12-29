@@ -296,6 +296,7 @@ export default function CarTable(props: any) {
           <Popconfirm
             placement="bottomRight"
             title={desc}
+            disabled={!actionAble}
             onConfirm={() => {
               handleUpdateRow(record, 'specialSwitch', feeSwitchparams.specialSwitch);
             }}
