@@ -1,0 +1,372 @@
+import React, { useState, useEffect } from 'react';
+import { Button, message, Table, Select, Input, InputNumber, Popconfirm, Switch } from 'antd';
+import { getCarList, getDriverBindInfo } from '@/services/Basic';
+import { EditOutlined, DeleteOutlined, SaveOutlined } from '@ant-design/icons';
+import { history } from 'umi';
+import ProTable from '@ant-design/pro-table';
+import { cloneDeep } from 'lodash';
+
+interface FeeSwitchparams {
+  id?: number;
+  specialSwitch?: number | string;
+}
+export default function CarTable(props: any) {
+  const { detailInfo, updateData, editable, from, orderStatusObj } = props;
+  const dataSource = detailInfo.orderVehicle || [];
+  const [allPlateNumber, setAllPlateNumber] = useState([]); // 所有车牌号
+  const [tableData, setTableData] = useState(dataSource);
+  const [driverOptions, setDriverOptions] = useState([]); // 所有司机，下拉
+  const [feeSwitchparams, setFeeSwitchparams] = useState<FeeSwitchparams>({});
+  const actionAble =
+    editable && (!orderStatusObj.orderStatus || ['1', '4'].includes(orderStatusObj.orderStatus));
+  useEffect(() => {
+    getAllCar();
+    getAllDriver();
+  }, []);
+
+  const getAllCar = () => {
+    getCarList({ pageNum: 1, pageSize: 999999, carStateCode: 1 }).then((res: any) => {
+      if (res.success) {
+        setAllPlateNumber(res.data);
+      }
+    });
+  };
+  // 获取司机列表
+  const getAllDriver = () => {
+    getDriverBindInfo('').then((res: any) => {
+      if (res.code == 200) {
+        const { data } = res;
+        data &&
+          data.forEach((item: any) => {
+            item['name&phone'] = item.driverName + '-' + item.phone;
+          });
+        setDriverOptions(data);
+      }
+    });
+  };
+
+  // 更新行-通用方法
+  const handleUpdateRow = (row: any, key: any, value: any) => {
+    const newData = { ...row };
+    const copyTable = [...tableData];
+    newData[key] = value;
+    let index: number = 0;
+    for (let i = 0; i < tableData.length; i++) {
+      if (row.id === tableData[i].id) {
+        index = i;
+        break;
+      }
+    }
+    copyTable.splice(index, 1, newData);
+    setTableData(copyTable);
+  };
+  // 单行数据批量修改
+  const batchUpdateRow = (row: any, keyVals: any) => {
+    const newData = { ...row };
+    const copyTable = [...tableData];
+    for (let keyVal of keyVals) {
+      for (let key in keyVal) {
+        newData[key] = keyVal[key];
+      }
+    }
+    let index: number = 0;
+    for (let i = 0; i < tableData.length; i++) {
+      if (row.id === tableData[i].id) {
+        index = i;
+        break;
+      }
+    }
+    copyTable.splice(index, 1, newData);
+    setTableData(copyTable);
+  };
+  // 选择车牌
+  const changePlateNumber = (row: any, value: any, option: any) => {
+    const telephone = driverOptions.find((item) => {
+      return item.driverId === option.driverId;
+    }).phone;
+    const keyVals = [
+      { carNo: option.plateNumber },
+      { carrierName: option.carrierName },
+      { manageCompanyDesc: option.manageCompanyDesc },
+      { driverId: option.driverId },
+      { driverName: option.driverName },
+      { telephone },
+      { carSubAttributeDesc: option.carSubAttributeDesc },
+    ];
+    batchUpdateRow(row, keyVals);
+  };
+  // 新增一行
+  const addRow = () => {
+    const newLine = {
+      id: Date.now(),
+      isEditing: true,
+      carNo: '',
+      carrierId: null,
+      carrierName: '',
+      driverId: null,
+      driverName: '',
+      remark: '',
+      telephone: '',
+      transportOrderNo: '',
+      specialSwitch: '',
+    };
+    const copy = [...tableData];
+    copy.push(newLine);
+    setTableData(copy);
+  };
+  // 编辑行
+  const editRow = (row: any) => {
+    handleUpdateRow(row, 'isEditing', true);
+  };
+  // 保存行
+  const saveRow = (row: any) => {
+    if (!row.carNo) {
+      message.warning('车牌号不能为空！');
+      return;
+    }
+    /* if (typeof row.id === 'string' && row.id.includes('add')) {
+      delete row.id;
+    } */
+    handleUpdateRow(row, 'isEditing', false);
+    updateData(tableData, 'orderVehicle');
+  };
+  // 删除行
+  const deleteRow = (id: any) => {
+    const copy = [...tableData];
+    const index = copy.findIndex((item) => {
+      return item.id === id;
+    });
+    copy.splice(index, 1);
+    setTableData(copy);
+    return;
+  };
+  // 跳转
+  const toTransportOrderDetail = (transportOrderNo) => {
+    history.push({
+      pathname: '/logistics/transportOrder/transportOrderDetail',
+      query: { transportOrderNo, from: 'transportOrder' },
+    });
+  };
+  // 切换司机
+  const changeDriver = (row: any, [value, option]) => {
+    const keyVals = [
+      { driverId: option.driverId },
+      { driverName: option.driverName },
+      { telephone: option.phone },
+    ];
+    batchUpdateRow(row, keyVals);
+  };
+  const dataColumns = [
+    {
+      title: '车牌号',
+      dataIndex: 'carNo',
+      key: 'carNo',
+      width: 150,
+      fixed: 'left',
+      render: (text: any, record: any) => {
+        return !record.isEditing ? (
+          <span>{text}</span>
+        ) : (
+          <Select
+            showSearch
+            value={text}
+            options={allPlateNumber}
+            fieldNames={{ label: 'plateNumber', value: 'plateNumber' }}
+            onChange={(value, option) => changePlateNumber(record, value, option)}
+            style={{ width: '100%' }}
+            filterOption={(input, option) =>
+              (option?.plateNumber ?? '').toLowerCase().includes(input.toLowerCase())
+            }
+            status={!record.carNo ? 'error' : ''}
+          />
+        );
+      },
+    },
+    {
+      title: '承运商',
+      dataIndex: 'carrierName',
+      key: 'carrierName',
+      align: 'center',
+      width: 180,
+    },
+    {
+      title: '管理公司',
+      dataIndex: 'manageCompanyDesc',
+      key: 'manageCompanyDesc',
+      align: 'center',
+      width: 180,
+    },
+    {
+      title: '驾驶员 - 联系方式',
+      dataIndex: 'driverName',
+      key: 'driverName',
+      align: 'center',
+      width: 210,
+      render: (text: any, record: any) => {
+        return !record.isEditing ? (
+          <span>
+            {text}-{record.telephone}
+          </span>
+        ) : (
+          <Select
+            showSearch
+            style={{ width: 180 }}
+            options={driverOptions}
+            fieldNames={{ label: 'name&phone', value: 'driverId' }}
+            value={record.driverId}
+            onChange={(...arg) => changeDriver(record, arg)}
+            filterOption={(input, option) => {
+              return option?.['name&phone'].toLowerCase().includes(input.toLowerCase());
+            }}
+          />
+        );
+      },
+    },
+    /* {
+      title: '联系方式',
+      dataIndex: 'telephone',
+      key: 'telephone',
+      align: 'center',
+      hideInTable: true,
+    }, */
+    {
+      title: '车辆用途',
+      dataIndex: 'carSubAttributeDesc',
+      key: 'carSubAttributeDesc',
+      align: 'center',
+      width: 120,
+    },
+    {
+      title: '运输单',
+      dataIndex: 'transportOrderNo',
+      key: 'transportOrderNo',
+      editable: false,
+      align: 'center',
+      width: 200,
+      render: (text: any) => {
+        return (
+          <a
+            style={{ textDecoration: 'underline' }}
+            onClick={() => {
+              toTransportOrderDetail(text);
+            }}
+          >
+            {text}
+          </a>
+        );
+      },
+    },
+    /* {
+      title: '车辆类型',
+      dataIndex: 'carTypeDesc',
+      key: 'carTypeDesc',
+      align: 'center',
+    }, */
+    {
+      title: '备注说明',
+      dataIndex: 'remark',
+      key: 'remark',
+      align: 'center',
+      ellipsis: true,
+      width: 120,
+      render: (text: any, record: any) => {
+        return !record.isEditing ? (
+          <span>{text}</span>
+        ) : (
+          <Input
+            defaultValue={text}
+            onChange={(e) => handleUpdateRow(record, 'remark', e.target?.value)}
+          />
+        );
+      },
+    },
+    {
+      title: '标记开关',
+      dataIndex: 'specialSwitch',
+      key: 'specialSwitch',
+      align: 'center',
+      ellipsis: true,
+      width: 120,
+      render: (text: any, record: any) => {
+        const isOpen = record.specialSwitch == 1;
+        const desc = isOpen
+          ? '确定关闭标记开关吗?'
+          : '点击开启，即表示该车辆属于开物公司车辆给邦尼公司执行运输任务,确认开启吗?';
+        return (
+          <Popconfirm
+            placement="bottomRight"
+            title={desc}
+            disabled={!actionAble}
+            onConfirm={() => {
+              handleUpdateRow(record, 'specialSwitch', feeSwitchparams.specialSwitch);
+            }}
+            okText="确定"
+            cancelText="取消"
+          >
+            <Switch
+              checkedChildren="开启"
+              unCheckedChildren="关闭"
+              disabled={!actionAble}
+              checked={record.specialSwitch == 1}
+              onClick={(checked) => {
+                setFeeSwitchparams({
+                  specialSwitch: checked ? 1 : 0,
+                  id: record.id,
+                });
+              }}
+            />
+          </Popconfirm>
+        );
+      },
+    },
+  ];
+  const actionColumn = [
+    {
+      title: '操作',
+      dataIndex: 'action',
+      key: 'action',
+      width: 100,
+      fixed: 'right',
+      render: (text: string, record: any) => {
+        return (
+          <div style={{ color: '#1890ff', fontSize: '16px' }}>
+            {record.isEditing ? (
+              <SaveOutlined onClick={() => saveRow(record)} style={{ cursor: 'pointer' }} />
+            ) : (
+              <EditOutlined onClick={() => editRow(record)} style={{ cursor: 'pointer' }} />
+            )}
+            {tableData.length > 1 && editable && (
+              <Popconfirm
+                title="删除此行?"
+                onConfirm={() => deleteRow(record.id)}
+                okText="确定"
+                cancelText="取消"
+              >
+                <DeleteOutlined style={{ marginLeft: '20px', cursor: 'pointer' }} />
+              </Popconfirm>
+            )}
+          </div>
+        );
+      },
+    },
+  ];
+  const columns = actionAble ? [...dataColumns, ...actionColumn] : dataColumns;
+
+  return (
+    <div>
+      {actionAble ? (
+        <Button type="primary" onClick={addRow} style={{ marginBottom: '10px' }}>
+          新增一行
+        </Button>
+      ) : null}
+      <Table
+        columns={columns}
+        bordered
+        rowKey="id"
+        dataSource={tableData}
+        pagination={false}
+        scroll={{ x: 1200 }}
+      />
+    </div>
+  );
+}

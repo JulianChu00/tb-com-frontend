@@ -110,14 +110,14 @@ interface DataType {
 }
 // 格式化字典接口数据成valueEnum格式（对象格式）
 function formatDictData(data: any) {
-  let obj = {};
+  const obj = {};
   for (let i = 0; i < data.length; i++) {
     obj[data[i].dictValue] = data[i].dictLabel;
   }
   return obj;
 }
 function formatCompanyData(data: any) {
-  let obj = {};
+  const obj = {};
   for (let i = 0; i < data.length; i++) {
     obj[data[i].companyId] = data[i].company;
   }
@@ -191,7 +191,7 @@ function FeedTable(props: any, ref: any) {
   const queryCarCodeList = () => {
     getCarList({ pageNum: 1, pageSize: 999999, carStateCode: 1 }).then((res: any) => {
       if (res.success) {
-        let newObj = {};
+        const newObj = {};
         res.data.map((item: any) => {
           newObj[item.plateNumber] = {
             text: `${item.plateNumber}`,
@@ -206,7 +206,7 @@ function FeedTable(props: any, ref: any) {
   const getQueryParams = (pageProps?: any) => {
     const formParams = formRef?.current?.getFieldsValue();
     // 查询条件删除前后多余空格
-    for (let key in formParams) {
+    for (const key in formParams) {
       formParams[key] =
         typeof formParams[key] === 'string' ? formParams[key].trim() : formParams[key];
     }
@@ -224,7 +224,7 @@ function FeedTable(props: any, ref: any) {
       stateOperateTimeStart: stateOperateTime && getTime(stateOperateTime[0]),
       stateOperateTimeEnd: stateOperateTime && getTime(stateOperateTime[1]),
     };
-    for (let key in combinationParams) {
+    for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
       queryParams[key] =
         paramsItem && Array.isArray(paramsItem) && paramsItem.length ? paramsItem.toString() : [];
@@ -236,7 +236,7 @@ function FeedTable(props: any, ref: any) {
   const getSubmitParams = (record?: DataType) => {
     const formParams = formRef?.current?.getFieldsValue();
     // 查询条件删除前后多余空格
-    for (let key in formParams) {
+    for (const key in formParams) {
       formParams[key] =
         typeof formParams[key] === 'string' ? formParams[key].trim() : formParams[key];
     }
@@ -249,18 +249,18 @@ function FeedTable(props: any, ref: any) {
       stateOperateTimeStart: stateOperateTime ? getTime(stateOperateTime[0]) : '',
       stateOperateTimeEnd: stateOperateTime ? getTime(stateOperateTime[1]) : '',
     };
-    for (let key in combinationParams) {
+    for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
       queryParams[key] = paramsItem || [];
     }
     // 如果是点击当前行操作
-    let params = record?.id ? { settleIdList: [record.id] } : queryParams;
+    const params = record?.id ? { settleIdList: [record.id] } : queryParams;
     return params;
   };
 
   // 格式化运费归属下拉成ValueEnum格式
   const formatCarrier2ValueEnum = (data: any) => {
-    let newObj = {};
+    const newObj = {};
     data.map((item: any) => {
       newObj[item.depId] = {
         text: `${item.depName}`,
@@ -349,7 +349,7 @@ function FeedTable(props: any, ref: any) {
   };
   // 综合部核对完成
   const handleCompositeSubmit = (record: any) => {
-    let params = getSubmitParams(record);
+    const params = getSubmitParams(record);
     customerFeedCompositeSubmit({ ...params }).then((res: any) => {
       if (res.code === 200) {
         message.success('综合部核对成功');
@@ -361,7 +361,7 @@ function FeedTable(props: any, ref: any) {
   };
   // 财务核对完成
   const handleFinanceSubmit = (record: any) => {
-    let params = getSubmitParams(record);
+    const params = getSubmitParams(record);
     customerFeedFinanceSubmit({ ...params }).then((res: any) => {
       if (res.code === 200) {
         message.success('财务核对成功');
@@ -373,7 +373,7 @@ function FeedTable(props: any, ref: any) {
   };
   // 上传sap核对完成
   const handleSapSubmit = (record: any) => {
-    let params = getSubmitParams(record);
+    const params = getSubmitParams(record);
     customerFeedSapSubmit({ ...params }).then((res: any) => {
       if (res.code === 200) {
         message.success('上传sap核对成功');
@@ -386,7 +386,7 @@ function FeedTable(props: any, ref: any) {
 
   // 再次修订
   const handlePigRollback = (record: DataType) => {
-    let params = getSubmitParams(record);
+    const params = getSubmitParams(record);
     customerFeedRollback({ ...params }).then((res: any) => {
       if (res.code === 200) {
         message.success('再次修订成功');
@@ -500,27 +500,36 @@ function FeedTable(props: any, ref: any) {
     setManualCalculationVisible(true);
   };
   // 手动修改保存
-  const handleManuallyModify = (values: any) => {
-    let params = {
-      ...values,
-      id: selectRowItem.id,
-    };
-    customerFeedManuallyModify({ ...params }).then((res: any) => {
-      if (res.code === 200) {
-        message.success('保存成功');
-        refreshData();
-        setSelectRowItem({});
-        setManualCalculationVisible(false);
-      } else {
-        message.error(res.msg || '保存失败');
-      }
-    });
+  const handleManuallyModify = async (values: any) => {
+    const { tonnageFreight, total, rentalFee } = values;
+    try {
+      await customerFeedSapSave({
+        settleModifyInfoList: [{ ...selectRowItem, rentalFee }] as any,
+      });
+      const params = {
+        tonnageFreight,
+        total,
+        id: selectRowItem.id,
+      };
+      customerFeedManuallyModify({ ...params }).then((res: any) => {
+        if (res.code === 200) {
+          message.success('保存成功');
+          refreshData();
+          setSelectRowItem({});
+          setManualCalculationVisible(false);
+        } else {
+          message.error(res.msg || '保存失败');
+        }
+      });
+    } catch (error) {
+      message.error('保存失败');
+    }
   };
   // 输入表格数据
   const handleInputChange = (val: any, name: string, id: React.Key) => {
     // 找出修改的这一行数据的初始值
     const currentRowInit: DataType | undefined = initTableData.find((it) => it.id === id);
-    let new_tableData = tableData.map((item: DataType) => {
+    const new_tableData = tableData.map((item: DataType) => {
       if (item.id === id) {
         if (name === 'freightAttributionId') {
           // 修改运费归属 需要传Id和名称
@@ -549,8 +558,8 @@ function FeedTable(props: any, ref: any) {
   const handleMouseLeave = (record: DataType) => {
     setEditRowkey('');
     // 取出当前修改的数据 提交给后台接口
-    let currentRow: DataType | undefined = tableData.find((it) => it.id === record.id);
-    let new_currentRow = {
+    const currentRow: DataType | undefined = tableData.find((it) => it.id === record.id);
+    const new_currentRow = {
       ...currentRow,
     };
     const inputArr = [
@@ -563,11 +572,8 @@ function FeedTable(props: any, ref: any) {
       'rentalFee',
       'lossPenalty',
     ];
-    for (let key in inputArr) {
-      let item = inputArr[key];
-      new_currentRow[item] = Number(
-        currentRow && currentRow[item] ? currentRow[item].toFixed(2) : 0,
-      );
+    for (const key of inputArr) {
+      new_currentRow[key] = Number(currentRow && currentRow[key] ? currentRow[key].toFixed(2) : 0);
     }
     // 计算 且数据入库
     handleSapSave(new_currentRow);
@@ -763,7 +769,7 @@ function FeedTable(props: any, ref: any) {
               labelInValue={true}
               fieldNames={{ label: 'depName', value: 'depId' }}
               filterOption={(input, option) => {
-                return option?.['depName'].toLowerCase().includes(input.toLowerCase());
+                return option?.depName.toLowerCase().includes(input.toLowerCase());
               }}
               onChange={(value) => {
                 handleInputChange(value, 'freightAttributionId', record.id);
@@ -925,21 +931,21 @@ function FeedTable(props: any, ref: any) {
           width: 100,
           align: align,
           search: false,
-          render: (text: string, record: any) => {
-            if (record.id === editRowkey) {
-              return (
-                <InputNumber
-                  style={{ width: '100%' }}
-                  value={text}
-                  precision={2}
-                  onChange={(value) => {
-                    handleInputChange(value, 'rentalFee', record.id);
-                  }}
-                />
-              );
-            }
-            return <span>{text}</span>;
-          },
+          // render: (text: string, record: any) => {
+          //   if (record.id === editRowkey) {
+          //     return (
+          //       <InputNumber
+          //         style={{ width: '100%' }}
+          //         value={text}
+          //         precision={2}
+          //         onChange={(value) => {
+          //           handleInputChange(value, 'rentalFee', record.id);
+          //         }}
+          //       />
+          //     );
+          //   }
+          //   return <span>{text}</span>;
+          // },
         },
         {
           title: '罚款',
@@ -1079,7 +1085,7 @@ function FeedTable(props: any, ref: any) {
       hideInTable: true, //不出现在表格列中
     },
     {
-      title: '车辆性质',
+      title: '车辆用途',
       dataIndex: 'carChildPropertyCodeList',
       key: 'carChildPropertyCodeList',
       width: 100,
@@ -1375,7 +1381,7 @@ function FeedTable(props: any, ref: any) {
         pageSize={pageParams.pageSize}
         current={pageParams.pageNum}
         onChangePage={(page: number, pageSize: number) => {
-          let obj = {
+          const obj = {
             pageNum: page,
             pageSize: pageSize,
           };

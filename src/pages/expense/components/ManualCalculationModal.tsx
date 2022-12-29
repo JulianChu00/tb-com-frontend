@@ -12,6 +12,7 @@ interface ManualCalculationProp {
   manualCalculationVisible: boolean;
   formLabel: string;
   formName: string;
+  type?: string;
   setManualCalculationVisible: (val: boolean) => void;
   setSelectRowItem: (val: any) => void;
   handleManuallyModify: (val: any) => void;
@@ -24,6 +25,7 @@ const ManualCalculationModal: React.FC<ManualCalculationProp> = (props) => {
     setManualCalculationVisible,
     setSelectRowItem,
     handleManuallyModify,
+    type,
   } = props;
   const [form] = Form.useForm();
   const handleCancel = () => {
@@ -46,6 +48,40 @@ const ManualCalculationModal: React.FC<ManualCalculationProp> = (props) => {
         {/* 承运商饲料-吨位运费---tonnageFreight */}
         {/* 客户饲料-吨位运费---tonnageFreight */}
         {/* 客户生猪-里程运费---mileageFee */}
+        {type === 'pigSettlement' ? (
+          <>
+            <Form.Item
+              label="调车费"
+              name="shuntingFee"
+              rules={[{ required: true, message: '请输入' }]}
+            >
+              <InputNumber style={{ width: '100%' }} precision={2} addonAfter="元" />
+            </Form.Item>
+            <Form.Item
+              label="放空费"
+              name="ventingFee"
+              rules={[{ required: true, message: '请输入' }]}
+            >
+              <InputNumber style={{ width: '100%' }} precision={2} addonAfter="元" />
+            </Form.Item>
+            <Form.Item
+              label="空车费"
+              name="emptyFee"
+              rules={[{ required: true, message: '请输入' }]}
+            >
+              <InputNumber style={{ width: '100%' }} precision={2} addonAfter="元" />
+            </Form.Item>
+          </>
+        ) : (
+          <></>
+        )}
+        <Form.Item
+          label="租赁费（包月）"
+          name="rentalFee"
+          rules={[{ required: true, message: '请输入' }]}
+        >
+          <InputNumber style={{ width: '100%' }} precision={2} addonAfter="元" />
+        </Form.Item>
         <Form.Item
           label={formLabel}
           name={formName}
