@@ -305,6 +305,7 @@ export default function CarTable(props: any) {
             <Switch
               checkedChildren="开启"
               unCheckedChildren="关闭"
+              disabled={!actionAble}
               checked={record.specialSwitch == 1}
               onClick={(checked) => {
                 setFeeSwitchparams({
