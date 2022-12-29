@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 10:41:31
- * @LastEditTime: 2022-12-17 12:59:22
+ * @LastEditTime: 2022-12-29 14:58:43
  */
 import React, { Fragment, useState, useEffect } from 'react';
 import { getFormatDate, getMomentDate } from '@/utils/utils';
@@ -17,14 +17,13 @@ const { Option } = Select;
 interface BasicMagProps {
   detailInfo: object;
   updateData: (value: any, key: string) => void;
-  allTZType: []
+  allTZType: [];
 }
 const BasicMag: React.FC<BasicMagProps> = (props: any) => {
   const [allCompany, setAllCompany] = useState([]);
   const { detailInfo, updateData, editable, from, allTZType } = props;
-  console.log('allTZType:', allTZType);  
   const orderInfo = detailInfo.orderInfo || {};
-  const { orderType } = orderInfo;  
+  const { orderType } = orderInfo;
   const [loadingPhoneTip, setloadingPhoneTip] = useState('联系方式必填且格式正确');
   const [phoneTip, setPhoneTip] = useState('联系方式必填且格式正确');
   const [allLoadingFarm, setAllLoadingFarm] = useState([]); // 所有装货场
@@ -182,7 +181,11 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     getAllLoadingFarm();
     getAllUnloadingFarm();
     getCompanyOptions();
-  }, []);
+
+    if (orderType === '3') {
+      setAllUnloadingFarm(allTZType);
+    }
+  }, [orderType]);
   return (
     <Fragment>
       <Divider>
@@ -211,9 +214,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
                 disabled={true}
                 value={orderType}
                 style={{ width: 140 }}
-                className={`${styles.inputItem} ${
-                  !editable || orderType ? '' : styles.error
-                }`}
+                className={`${styles.inputItem} ${!editable || orderType ? '' : styles.error}`}
                 allowClear
                 onChange={(e) => {
                   inputOnChange(e, 'orderType');
