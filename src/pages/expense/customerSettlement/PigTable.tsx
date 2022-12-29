@@ -15,7 +15,12 @@ import styles from '../expenseStyle.less';
 import { history, useActivate } from 'umi';
 import styles1 from '@/pages/commonStyle.less';
 import moment from 'moment';
-import { useCallbackState, exportData, getCurrentDate } from '@/utils/utils';
+import {
+  useCallbackState,
+  exportData,
+  getCurrentDate,
+  getResidueHeightByDOMRect,
+} from '@/utils/utils';
 import {
   customerPigList,
   customerPigCompositeSubmit,
@@ -135,7 +140,7 @@ function PigTable(props: any, ref: any) {
     if (!sessionStorage.getItem('alive')) handleReset();
   });
 
-  const { currentUser } = props;
+  const { currentUser, activeKey } = props;
   const currentUserRole = currentUser.roles || [];
   const isCWBCheck = getCWBCheck(currentUserRole); //是否财务部
   const isZHBCheck = getSZCheck(currentUserRole); //是否综合部
@@ -157,6 +162,7 @@ function PigTable(props: any, ref: any) {
   const [manualCalculationVisible, setManualCalculationVisible] = useState(false); //人工计算弹窗
   const [nodeModalVisible, setNodeModalVisible] = useState(false); //节点信息弹窗
   const [selectRowItem, setSelectRowItem] = useState({}); //当前点击数据Id
+  const [yData, setYData] = useState(300); //table 纵向滚动距离
   const tableRef = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
 
@@ -308,6 +314,9 @@ function PigTable(props: any, ref: any) {
     queryCarCodeList();
     getListByDict();
     getCompanyList();
+    setTimeout(() => {
+      setYData(getResidueHeightByDOMRect(activeKey));
+    }, 0);
   }, []);
 
   // 获取所属公司
@@ -733,6 +742,7 @@ function PigTable(props: any, ref: any) {
       width: 100,
       align: align,
       ellipsis: true,
+      fixed: 'left',
       valueType: 'select',
       fieldProps: {
         mode: 'multiple',
@@ -942,7 +952,7 @@ function PigTable(props: any, ref: any) {
           title: '洗消费',
           dataIndex: 'carWashingFee',
           key: 'carWashingFee',
-          width: 100,
+          width: 80,
           align: align,
           search: false,
           render: (text: string, record: any) => {
@@ -965,7 +975,7 @@ function PigTable(props: any, ref: any) {
           title: '餐补费',
           dataIndex: 'cateringFee',
           key: 'cateringFee',
-          width: 100,
+          width: 80,
           align: align,
           search: false,
           render: (text: string, record: any) => {
@@ -988,7 +998,7 @@ function PigTable(props: any, ref: any) {
           title: '住宿费',
           dataIndex: 'hotelExpense',
           key: 'hotelExpense',
-          width: 100,
+          width: 80,
           align: align,
           search: false,
           render: (text: string, record: any) => {
@@ -1011,7 +1021,7 @@ function PigTable(props: any, ref: any) {
           title: '尿素费',
           dataIndex: 'ureaFee',
           key: 'ureaFee',
-          width: 100,
+          width: 80,
           align: align,
           search: false,
           render: (text: string, record: any) => {
@@ -1035,7 +1045,7 @@ function PigTable(props: any, ref: any) {
           title: '垫付过路费',
           dataIndex: 'tollInAdvance',
           key: 'tollInAdvance',
-          width: 150,
+          width: 100,
           align: align,
           search: false,
           render: (text: string, record: any) => {
@@ -1058,7 +1068,7 @@ function PigTable(props: any, ref: any) {
           title: '垫付油费',
           dataIndex: 'fuelInAdvance',
           key: 'fuelInAdvance',
-          width: 100,
+          width: 80,
           align: align,
           search: false,
           render: (text: string, record: any) => {
@@ -1081,7 +1091,7 @@ function PigTable(props: any, ref: any) {
           title: '重车过桥过路费',
           dataIndex: 'heavyVehicleToll',
           key: 'heavyVehicleToll',
-          width: 100,
+          width: 80,
           align: align,
           search: false,
           render: (text: string, record: any) => {
@@ -1104,7 +1114,7 @@ function PigTable(props: any, ref: any) {
           title: '闲置(隔离)费用',
           dataIndex: 'idleExpenses',
           key: 'idleExpenses',
-          width: 100,
+          width: 80,
           align: align,
           search: false,
           render: (text: string, record: any) => {
@@ -1127,7 +1137,7 @@ function PigTable(props: any, ref: any) {
           title: '其他费用',
           dataIndex: 'otherExpenses',
           key: 'otherExpenses',
-          width: 100,
+          width: 80,
           align: align,
           search: false,
           render: (text: string, record: any) => {
@@ -1150,7 +1160,7 @@ function PigTable(props: any, ref: any) {
           title: '调车费',
           dataIndex: 'shuntingFee',
           key: 'shuntingFee',
-          width: 100,
+          width: 80,
           align: align,
           search: false,
           // render: (text: string, record: any) => {
@@ -1173,7 +1183,7 @@ function PigTable(props: any, ref: any) {
           title: '放空费',
           dataIndex: 'ventingFee',
           key: 'ventingFee',
-          width: 100,
+          width: 80,
           align: align,
           search: false,
           // render: (text: string, record: any) => {
@@ -1196,7 +1206,7 @@ function PigTable(props: any, ref: any) {
           title: '空车费',
           dataIndex: 'emptyFee',
           key: 'emptyFee',
-          width: 100,
+          width: 80,
           align: align,
           search: false,
           // render: (text: string, record: any) => {
@@ -1242,7 +1252,7 @@ function PigTable(props: any, ref: any) {
           title: '里程运费',
           dataIndex: 'mileageFee',
           key: 'mileageFee',
-          width: 150,
+          width: 80,
           align: align,
           search: false,
         },
@@ -1250,7 +1260,7 @@ function PigTable(props: any, ref: any) {
           title: '罚款',
           dataIndex: 'lossPenalty',
           key: 'lossPenalty',
-          width: 100,
+          width: 80,
           align: align,
           search: false,
           render: (text: string, record: any) => {
@@ -1630,7 +1640,7 @@ function PigTable(props: any, ref: any) {
         options={false}
         bordered
         tableAlertRender={false}
-        scroll={{ x: 1200, y: 1000 }}
+        scroll={{ x: 1200, y: yData }}
         postData={(item) => {
           setLoading(false);
           return item;
