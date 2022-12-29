@@ -716,3 +716,16 @@ export function getRowSpanData(dataSource, field1, filed2) {
   })
   return dataList
 }
+export const getResidueHeightByDOMRect = (idx = 0) => {
+  const bodyHeight = document.body.offsetHeight; // 网页可见区域高 (包括边线的高)
+  const tableBodyTop = document
+    .getElementsByClassName('ant-table-body')[idx]
+    .getBoundingClientRect().top; // tableBody距离顶部距离
+  const paginationHeight = 44; // 分页器高度(包括间距);
+  const tabContentBottomPadding = 24; // tab子元素区域下padding
+  const contentBottomPadding = 24; // content区域的底部padding
+  const residueHeight =
+    bodyHeight - tableBodyTop - paginationHeight - contentBottomPadding - tabContentBottomPadding;
+  window.console.log('DOMRect-residueHeight', bodyHeight, tableBodyTop, residueHeight);
+  return residueHeight;
+};
