@@ -392,6 +392,7 @@ export default function Index() {
                 return [{ label: '全部', value: '0' }].concat(data);
               },
               fieldProps: {
+                showSearch: true,
                 onChange(val, option: any) {
                   setCompanyName(option?.label);
                 },

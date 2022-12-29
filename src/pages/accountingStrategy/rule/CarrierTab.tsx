@@ -163,7 +163,7 @@ export default function CarrierTab() {
         mode: 'multiple',
         maxTagCount: 1,
       },
-      valueEnum: formatDictData(carTypeList),
+      valueEnum: {...formatDictData(carTypeList),...{'-1':'所有车型'}}
     },
     /* {
       title: '计费项',

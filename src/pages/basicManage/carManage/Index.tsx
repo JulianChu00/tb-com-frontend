@@ -383,6 +383,9 @@ export default function Index() {
             }, */
             valueEnum: formatCompanyData(companyList),
             initialValue: '',
+            fieldProps: {
+              showSearch: true,
+            },
             render: (_, row) => {
               const {
                 carrierName,
@@ -504,6 +507,9 @@ export default function Index() {
             valueType: 'select',
             valueEnum: formatCompanyData(companyList),
             initialValue: '',
+            fieldProps: {
+              showSearch: true,
+            },
           },
           driverName: {
             dataIndex: 'driverName',
