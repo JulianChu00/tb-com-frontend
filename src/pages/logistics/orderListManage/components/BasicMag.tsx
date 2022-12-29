@@ -28,8 +28,8 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
   const [phoneTip, setPhoneTip] = useState('联系方式必填且格式正确');
   const [allLoadingFarm, setAllLoadingFarm] = useState([]); // 所有装货场
   const [allUnloadingFarm, setAllUnloadingFarm] = useState([]); // 所有卸货场
+  const [allTZFarm, setAllTZFarm] = useState([]); // 所有屠宰场  
   const [unloadingLabel, setUnloadingLabel] = useState('1');
-  // orderType === '3' && setAllUnloadingFarm(allTZType) // TODO:这句导致死循环
 
   const inputOnChange = (value: string | Moment | null | object, key: string) => {
     const obj = { ...orderInfo, [key]: value };
@@ -75,6 +75,17 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
   // 选择卸货场
   const changeUnLoadingFarm = (v, key) => {
     if (v) {
+      if(v.includes('TZ')){ // 屠宰场
+        updateData(
+          {
+            ...orderInfo,
+            unloadingFarmId: v,
+            unloadingFarm: v,
+          },
+          'orderInfo',
+        );
+        return
+      }
       const currentFarm: any = allUnloadingFarm.find((item) => {
         return item.value === v;
       });
@@ -179,13 +190,10 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
   };
   useEffect(() => {
     getAllLoadingFarm();
-    getAllUnloadingFarm();
     getCompanyOptions();
-
-    if (orderType === '3') {
-      setAllUnloadingFarm(allTZType);
-    }
-  }, [orderType]);
+    getAllUnloadingFarm();
+    setAllTZFarm(allTZType)
+  }, [allTZType]);
   return (
     <Fragment>
       <Divider>
@@ -284,7 +292,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
                 disabled={!editable}
                 value={orderInfo.unloadingFarmId}
                 allowClear
-                options={allUnloadingFarm}
+                options={orderType === '3' ? allTZFarm : allUnloadingFarm}
                 onChange={(e) => changeUnLoadingFarm(e, 'unloadingFarmInfo')}
                 filterOption={(input, option) =>
                   (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
