@@ -1553,7 +1553,7 @@ function PigTable(props: any, ref: any) {
         ]}
         rowKey="id"
         search={{
-          defaultCollapsed: false,
+          defaultCollapsed: true,
           span: 6,
           labelWidth: 110,
         }}
