@@ -832,7 +832,7 @@ function PigTable(props: any, ref: any) {
       width: 220,
       children: [
         {
-          title: '货物名称/类型 (货物重量(吨)/头数)',
+          title: '货物类型 (头数/均重KG)',
           dataIndex: 'goodsInfoJson',
           key: 'goodsInfoJson',
           width: 220,
@@ -858,7 +858,8 @@ function PigTable(props: any, ref: any) {
                       }
                     >
                       <span>
-                        {item.goodsName}({item.goodsQuantity})
+                        {item.goodsName}({parseInt(item.goodsQuantity)}/
+                        {item.avgWeight ? (+item.avgWeight).toFixed(2) : ''})
                       </span>
                     </Tooltip>
                   );

@@ -711,7 +711,7 @@ function FeedTable(props: any, ref: any) {
       ellipsis: true,
       children: [
         {
-          title: '产品代号 (吨位)',
+          title: '货物类型(均重KG)',
           dataIndex: 'goodsInfoJson',
           key: 'goodsInfoJson',
           width: 140,
@@ -737,7 +737,7 @@ function FeedTable(props: any, ref: any) {
                       }
                     >
                       <span>
-                        {item.goodsName}({item.goodsQuantity})
+                      {item.goodsName}({item.avgWeight?(+item.avgWeight).toFixed(2):''})
                       </span>
                     </Tooltip>
                   );
