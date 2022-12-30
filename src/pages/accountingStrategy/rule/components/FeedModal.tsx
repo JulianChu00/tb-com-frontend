@@ -14,7 +14,16 @@ const FeedModal: React.FC<modalProps> = (props) => {
   const { initialState } = useModel('@@initialState');
   const currentUser = initialState?.currentUser?.user;
   const { dept: { deptName } = {} } = currentUser;
-  const columns = [
+  
+  const [loading, setLoading] = useState(false);
+  const [tableData, setTableData] = useState([]);
+  const [total, setTotal] = useState(0);
+  const [allLoadingFarm, setAllLoadingFarm] = useState([]); // 所有装货场
+  const [allUnloadingFarm, setAllUnloadingFarm] = useState([]); // 所有卸货场
+  const { feedModalVisible, setFeedModalVisible, currentRow } = props;
+  const { ruleCode, mileageFeeCode: feeCode } = currentRow;
+
+  const ableColumns = [
     {
       title: '装货场名称',
       dataIndex: 'loadingFactoryName',
@@ -63,6 +72,8 @@ const FeedModal: React.FC<modalProps> = (props) => {
         );
       },
     },
+  ]
+  let columns = [
     {
       title: '结算价格（元/吨）',
       dataIndex: 'unitPrice',
@@ -137,14 +148,9 @@ const FeedModal: React.FC<modalProps> = (props) => {
       },
     },
   ];
-  const [loading, setLoading] = useState(false);
-  const [tableData, setTableData] = useState([]);
-  const [total, setTotal] = useState(0);
-  const [allLoadingFarm, setAllLoadingFarm] = useState([]); // 所有装货场
-  const [allUnloadingFarm, setAllUnloadingFarm] = useState([]); // 所有卸货场
-  const { feedModalVisible, setFeedModalVisible, currentRow } = props;
-  const { ruleCode, mileageFeeCode: feeCode } = currentRow;
-
+  if(currentRow.carTypeCode !== -1){
+    columns = ableColumns.concat(columns)
+  }
   // 选择装货场
   const changeLoadingFarm = (row: any, value: any, option: any) => {
     handleUpdateRow(row, 'loadingFactoryName', option.factoryName);
@@ -302,7 +308,7 @@ const FeedModal: React.FC<modalProps> = (props) => {
         footer={null}
       >
         <div style={{ marginBottom: '10px' }}>
-          <Button type="primary" onClick={addRow}>
+          <Button type="primary" onClick={addRow} disabled={currentRow.carTypeDesc === '所有车型'}>
             新增一行
           </Button>
           <span style={{ color: 'red', fontSize: '12px', marginLeft: '20px' }}>
