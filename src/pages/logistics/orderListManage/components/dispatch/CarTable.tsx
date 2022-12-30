@@ -109,11 +109,14 @@ export default function CarTable(props: any) {
         secondDriver = driverOptions[i];
       }
     }
-    const arr: any = [firstDriver];
+    let arr:any,telephone:any
+    if(firstDriver){
+      arr = [firstDriver];
+      telephone = firstDriver.phone;
+    }
     if (secondDriver) arr.push(secondDriver);
     setCurrentCarDriverOptions(arr);
     // 同步数据
-    const telephone = firstDriver.phone;
     const keyVals = [
       { carNo: option.plateNumber },
       { carrierName: option.carrierName },
