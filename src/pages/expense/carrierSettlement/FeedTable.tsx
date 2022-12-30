@@ -14,7 +14,12 @@ import ProTable from '@ant-design/pro-table';
 import styles1 from '@/pages/commonStyle.less';
 import styles from '../expenseStyle.less';
 import moment from 'moment';
-import { useCallbackState, exportData, getCurrentDate } from '@/utils/utils';
+import {
+  useCallbackState,
+  exportData,
+  getCurrentDate,
+  getResidueHeightByDOMRect,
+} from '@/utils/utils';
 import UploadFile from '../../basicManage/driverManage/UploadFile';
 import NodeMsgModal from '../components/NodeMsgModal';
 import ManualCalculationModal from '../components/ManualCalculationModal';
@@ -132,7 +137,7 @@ function FeedTable(props: any, ref: any) {
   useActivate(() => {
     if (!sessionStorage.getItem('alive')) handleReset();
   });
-  const { currentUser } = props;
+  const { currentUser, activeKey } = props;
   const currentUserRole = currentUser.roles || [];
   const isCWBCheck = getCWBCheck(currentUserRole); //是否财务部+管理角色
   const isZHBCheck = getSLCheck(currentUserRole); //是否综合部+管理角色
@@ -152,6 +157,7 @@ function FeedTable(props: any, ref: any) {
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [editRowkey, setEditRowkey] = useState<React.Key>(''); //移入行标记
   const [totalData, setTotalData] = useState(0); //表格总数
+  const [yData, setYData] = useState(300); //table 纵向滚动距离
   const tableRef = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
   // 分页 当前页
@@ -276,6 +282,9 @@ function FeedTable(props: any, ref: any) {
     getListByDict();
     getAllCarrier();
     getCompanyList();
+    setTimeout(() => {
+      setYData(getResidueHeightByDOMRect(activeKey));
+    }, 0);
   }, []);
   // 获取所属公司
   const getCompanyList = async () => {
@@ -672,6 +681,7 @@ function FeedTable(props: any, ref: any) {
       hideInTable: true, //不出现在表格列中
       align: align,
       valueType: 'select',
+      // fixed: 'left',
       fieldProps: {
         mode: 'multiple',
         showSearch: true,
@@ -752,12 +762,12 @@ function FeedTable(props: any, ref: any) {
       search: false,
     },
     {
-      title: '货物数据',
+      title: '货物信息',
       align: align,
       search: false,
       children: [
         {
-          title: '货物名称/类型 (货物重量(吨)/头数)',
+          title: '货物类型(均重KG)',
           dataIndex: 'goodsInfoJson',
           key: 'goodsInfoJson',
           width: 200,
@@ -783,7 +793,7 @@ function FeedTable(props: any, ref: any) {
                       }
                     >
                       <span>
-                        {item.goodsName}({item.goodsQuantity})
+                        {item.goodsName}({(+item.avgWeight).toFixed(2)})
                       </span>
                     </Tooltip>
                   );
@@ -830,7 +840,7 @@ function FeedTable(props: any, ref: any) {
       title: '运费单价',
       dataIndex: 'freightUnitPrice',
       key: 'freightUnitPrice',
-      width: 200,
+      width: 100,
       align: align,
       search: false,
     },
@@ -935,7 +945,7 @@ function FeedTable(props: any, ref: any) {
           title: '垫付油费',
           dataIndex: 'fuelInAdvance',
           key: 'fuelInAdvance',
-          width: 100,
+          width: 80,
           align: align,
           search: false,
           render: (text: string, record: any) => {
@@ -958,7 +968,7 @@ function FeedTable(props: any, ref: any) {
           title: '过路费',
           dataIndex: 'tollFee',
           key: 'tollFee',
-          width: 100,
+          width: 80,
           align: align,
           search: false,
           render: (text: string, record: any) => {
@@ -981,7 +991,7 @@ function FeedTable(props: any, ref: any) {
           title: '油费',
           dataIndex: 'fuelFee',
           key: 'fuelFee',
-          width: 100,
+          width: 80,
           align: align,
           search: false,
           render: (text: string, record: any) => {
@@ -1004,7 +1014,7 @@ function FeedTable(props: any, ref: any) {
           title: '罚款',
           dataIndex: 'lossPenalty',
           key: 'lossPenalty',
-          width: 150,
+          width: 80,
           align: align,
           search: false,
           render: (text: string, record: any) => {
@@ -1027,7 +1037,7 @@ function FeedTable(props: any, ref: any) {
           title: '吨位运费',
           dataIndex: 'tonnageFreight',
           key: 'tonnageFreight',
-          width: 100,
+          width: 80,
           align: align,
           search: false,
         },
@@ -1383,7 +1393,7 @@ function FeedTable(props: any, ref: any) {
         bordered
         dataSource={tableData}
         tableAlertRender={false}
-        scroll={{ x: 1200 }}
+        scroll={{ x: 1200, y: yData }}
         headerTitle={
           <LeftStatusAction
             onSapSave={handleSapSave}

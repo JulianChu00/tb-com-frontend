@@ -14,7 +14,12 @@ import ProTable from '@ant-design/pro-table';
 import styles from '../expenseStyle.less';
 import styles1 from '@/pages/commonStyle.less';
 import moment from 'moment';
-import { useCallbackState, exportData, getCurrentDate } from '@/utils/utils';
+import {
+  useCallbackState,
+  exportData,
+  getCurrentDate,
+  getResidueHeightByDOMRect,
+} from '@/utils/utils';
 import { getCarrierList } from '@/services/Basic';
 import {
   carrierPigList,
@@ -134,7 +139,7 @@ function PigTable(props: any, ref: any) {
     if (!sessionStorage.getItem('alive')) handleReset();
   });
 
-  const { currentUser } = props;
+  const { currentUser, activeKey } = props;
   const currentUserRole = currentUser.roles || [];
   const isCWBCheck = getCWBCheck(currentUserRole); //是否财务部
   const isZHBCheck = getSZCheck(currentUserRole); //是否综合部
@@ -157,6 +162,7 @@ function PigTable(props: any, ref: any) {
   const [manualCalculationVisible, setManualCalculationVisible] = useState(false); //人工计算弹窗
   const [nodeModalVisible, setNodeModalVisible] = useState(false); //节点信息弹窗
   const [selectRowItem, setSelectRowItem] = useState({}); //当前点击数据Id
+  const [yData, setYData] = useState(300); //table 纵向滚动距离
   const tableRef = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
 
@@ -325,6 +331,9 @@ function PigTable(props: any, ref: any) {
     queryCarCodeList();
     getListByDict();
     getCompanyList();
+    setTimeout(() => {
+      setYData(getResidueHeightByDOMRect(activeKey));
+    }, 0);
   }, []);
 
   // 获取所属公司
@@ -752,6 +761,7 @@ function PigTable(props: any, ref: any) {
       width: 100,
       align: align,
       ellipsis: true,
+      fixed: 'left',
       valueType: 'select',
       fieldProps: {
         mode: 'multiple',
@@ -819,9 +829,10 @@ function PigTable(props: any, ref: any) {
       align: align,
       search: false,
       ellipsis: true,
+      width: 220,
       children: [
         {
-          title: '货物名称/类型 (货物重量(吨)/头数)',
+          title: '货物类型 (头数/均重KG)',
           dataIndex: 'goodsInfoJson',
           key: 'goodsInfoJson',
           width: 220,
@@ -847,7 +858,8 @@ function PigTable(props: any, ref: any) {
                       }
                     >
                       <span>
-                        {item.goodsName}({item.goodsQuantity})
+                        {item.goodsName}({parseInt(item.goodsQuantity)}/
+                        {item.avgWeight ? (+item.avgWeight).toFixed(2) : ''})
                       </span>
                     </Tooltip>
                   );
@@ -859,10 +871,58 @@ function PigTable(props: any, ref: any) {
       ],
     },
     {
+      title: '全程里程（KM）',
+      dataIndex: 'totalMileage',
+      key: 'totalMileage',
+      width: 120,
+      align: align,
+      search: false,
+      render: (text: number, record: any) => {
+        if (record.id === editRowkey) {
+          return (
+            <InputNumber
+              style={{ width: '100%' }}
+              value={text}
+              step={0.01}
+              precision={2}
+              onInput={(value) => {
+                handleInputChange(value, 'totalMileage', record.id);
+              }}
+            />
+          );
+        }
+        return <span>{text}</span>;
+      },
+    },
+    {
+      title: '重车里程（KM）',
+      dataIndex: 'heavyVehicleMileage',
+      key: 'heavyVehicleMileage',
+      width: 120,
+      align: align,
+      search: false,
+      render: (text: number, record: any) => {
+        if (record.id === editRowkey) {
+          return (
+            <InputNumber
+              style={{ width: '100%' }}
+              value={text}
+              step={0.01}
+              precision={2}
+              onInput={(value) => {
+                handleInputChange(value, 'heavyVehicleMileage', record.id);
+              }}
+            />
+          );
+        }
+        return <span>{text}</span>;
+      },
+    },
+    {
       title: '结算里程（KM）',
       dataIndex: 'settlementMileage',
       key: 'settlementMileage',
-      width: 150,
+      width: 120,
       align: align,
       search: false,
       render: (text: number, record: any) => {
@@ -891,7 +951,7 @@ function PigTable(props: any, ref: any) {
           title: '洗消费',
           dataIndex: 'carWashingFee',
           key: 'carWashingFee',
-          width: 100,
+          width: 80,
           align: align,
           search: false,
           render: (text: string, record: any) => {
@@ -914,7 +974,7 @@ function PigTable(props: any, ref: any) {
           title: '餐补费',
           dataIndex: 'cateringFee',
           key: 'cateringFee',
-          width: 100,
+          width: 80,
           align: align,
           search: false,
           render: (text: string, record: any) => {
@@ -937,7 +997,7 @@ function PigTable(props: any, ref: any) {
           title: '住宿费',
           dataIndex: 'hotelExpense',
           key: 'hotelExpense',
-          width: 100,
+          width: 80,
           align: align,
           search: false,
           render: (text: string, record: any) => {
@@ -960,7 +1020,7 @@ function PigTable(props: any, ref: any) {
           title: '尿素费',
           dataIndex: 'ureaFee',
           key: 'ureaFee',
-          width: 100,
+          width: 80,
           align: align,
           search: false,
           render: (text: string, record: any) => {
@@ -983,7 +1043,7 @@ function PigTable(props: any, ref: any) {
           title: '其他费用',
           dataIndex: 'otherExpenses',
           key: 'otherExpenses',
-          width: 100,
+          width: 80,
           align: align,
           search: false,
           render: (text: string, record: any) => {
@@ -1006,7 +1066,7 @@ function PigTable(props: any, ref: any) {
           title: '垫付过路费',
           dataIndex: 'tollInAdvance',
           key: 'tollInAdvance',
-          width: 150,
+          width: 100,
           align: align,
           search: false,
           render: (text: string, record: any) => {
@@ -1029,7 +1089,7 @@ function PigTable(props: any, ref: any) {
           title: '垫付油费',
           dataIndex: 'fuelInAdvance',
           key: 'fuelInAdvance',
-          width: 100,
+          width: 80,
           align: align,
           search: false,
           render: (text: string, record: any) => {
@@ -1075,7 +1135,7 @@ function PigTable(props: any, ref: any) {
           title: '公里数补贴',
           dataIndex: 'subsidyFee',
           key: 'subsidyFee',
-          width: 150,
+          width: 100,
           align: align,
           search: false,
         },
@@ -1083,7 +1143,7 @@ function PigTable(props: any, ref: any) {
           title: '罚款',
           dataIndex: 'lossPenalty',
           key: 'lossPenalty',
-          width: 100,
+          width: 80,
           align: align,
           search: false,
           render: (text: string, record: any) => {
@@ -1468,7 +1528,7 @@ function PigTable(props: any, ref: any) {
         options={false}
         bordered
         tableAlertRender={false}
-        scroll={{ x: 1200 }}
+        scroll={{ x: 1200, y: yData }}
         postData={(item) => {
           setLoading(false);
           return item;

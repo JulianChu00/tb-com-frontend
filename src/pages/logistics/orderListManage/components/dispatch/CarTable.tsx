@@ -16,6 +16,7 @@ export default function CarTable(props: any) {
   const [allPlateNumber, setAllPlateNumber] = useState([]); // 所有车牌号
   const [tableData, setTableData] = useState(dataSource);
   const [driverOptions, setDriverOptions] = useState([]); // 所有司机，下拉
+  const [currentCarDriverOptions, setCurrentCarDriverOptions] = useState([]); // 当前车辆司机，下拉，最多2个司机
   const [feeSwitchparams, setFeeSwitchparams] = useState<FeeSwitchparams>({});
   const actionAble =
     editable && (!orderStatusObj.orderStatus || ['1', '4'].includes(orderStatusObj.orderStatus));
@@ -81,9 +82,19 @@ export default function CarTable(props: any) {
   };
   // 选择车牌
   const changePlateNumber = (row: any, value: any, option: any) => {
-    const telephone = driverOptions.find((item) => {
-      return item.driverId === option.driverId;
-    }).phone;
+    let firstDriver:any,secondDriver:any
+    for(let i=0;i<driverOptions.length;i++){
+      if(option.driverId === driverOptions[i].driverId){
+        firstDriver = driverOptions[i]
+      }
+      if(option.secondDriverId === driverOptions[i].driverId){
+        secondDriver = driverOptions[i]
+      }
+    }
+    const arr:any = [firstDriver]
+    if(secondDriver) arr.push(secondDriver)
+    setCurrentCarDriverOptions(arr)
+    const telephone = firstDriver.phone;
     const keyVals = [
       { carNo: option.plateNumber },
       { carrierName: option.carrierName },
@@ -211,7 +222,7 @@ export default function CarTable(props: any) {
           <Select
             showSearch
             style={{ width: 180 }}
-            options={driverOptions}
+            options={currentCarDriverOptions}
             fieldNames={{ label: 'name&phone', value: 'driverId' }}
             value={record.driverId}
             onChange={(...arg) => changeDriver(record, arg)}
