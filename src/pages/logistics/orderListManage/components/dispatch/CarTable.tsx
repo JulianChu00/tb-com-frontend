@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Button, message, Table, Select, Input, InputNumber, Popconfirm, Switch } from 'antd';
 import { getCarList, getDriverBindInfo } from '@/services/Basic';
+import { getConfigKey } from '@/services/Common';
 import { EditOutlined, DeleteOutlined, SaveOutlined } from '@ant-design/icons';
 import { history } from 'umi';
 import ProTable from '@ant-design/pro-table';
@@ -18,12 +19,28 @@ export default function CarTable(props: any) {
   const [driverOptions, setDriverOptions] = useState([]); // 所有司机，下拉
   const [currentCarDriverOptions, setCurrentCarDriverOptions] = useState([]); // 当前车辆司机，下拉，最多2个司机
   const [feeSwitchparams, setFeeSwitchparams] = useState<FeeSwitchparams>({});
+  const [specialswitchCarrierId, setSpecialswitchCarrierId] = useState(''); // 特殊开关承运商编码
+  const [kaiwuCarrierId, setKaiwuCarrierId] = useState(''); // 开物物流有限公司编码
   const actionAble =
     editable && (!orderStatusObj.orderStatus || ['1', '4'].includes(orderStatusObj.orderStatus));
   useEffect(() => {
     getAllCar();
     getAllDriver();
+    getConfigKeys();
   }, []);
+
+  const getConfigKeys = () => {
+    getConfigKey({ configKey: 'special_switch.carrier_id' }).then((res: any) => {
+      if (res.code == 200) {
+        setSpecialswitchCarrierId(res.msg);
+      }
+    });
+    getConfigKey({ configKey: 'kaiwu.carrier_id' }).then((res: any) => {
+      if (res.code == 200) {
+        setKaiwuCarrierId(res.msg);
+      }
+    });
+  };
 
   const getAllCar = () => {
     getCarList({ pageNum: 1, pageSize: 999999, carStateCode: 1 }).then((res: any) => {
@@ -82,19 +99,24 @@ export default function CarTable(props: any) {
   };
   // 选择车牌
   const changePlateNumber = (row: any, value: any, option: any) => {
-    let firstDriver:any,secondDriver:any
-    for(let i=0;i<driverOptions.length;i++){
-      if(option.driverId === driverOptions[i].driverId){
-        firstDriver = driverOptions[i]
+    // 获取司机
+    let firstDriver: any, secondDriver: any;
+    for (let i = 0; i < driverOptions.length; i++) {
+      if (option.driverId === driverOptions[i].driverId) {
+        firstDriver = driverOptions[i];
       }
-      if(option.secondDriverId === driverOptions[i].driverId){
-        secondDriver = driverOptions[i]
+      if (option.secondDriverId === driverOptions[i].driverId) {
+        secondDriver = driverOptions[i];
       }
     }
-    const arr:any = [firstDriver]
-    if(secondDriver) arr.push(secondDriver)
-    setCurrentCarDriverOptions(arr)
-    const telephone = firstDriver.phone;
+    let arr:any,telephone:any
+    if(firstDriver){
+      arr = [firstDriver];
+      telephone = firstDriver.phone;
+    }
+    if (secondDriver) arr.push(secondDriver);
+    setCurrentCarDriverOptions(arr);
+    // 同步数据
     const keyVals = [
       { carNo: option.plateNumber },
       { carrierName: option.carrierName },
@@ -104,6 +126,14 @@ export default function CarTable(props: any) {
       { telephone },
       { carSubAttributeDesc: option.carSubAttributeDesc },
     ];
+    // 判断是否打开开关
+    let specialSwitch = 0;
+    if (option.carrierId == kaiwuCarrierId&& option.manageCompanyCode == specialswitchCarrierId) {
+      specialSwitch = 1;
+    }
+    keyVals.push({
+      specialSwitch
+    });
     batchUpdateRow(row, keyVals);
   };
   // 新增一行
