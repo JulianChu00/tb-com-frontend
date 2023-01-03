@@ -216,8 +216,15 @@ function PigTable(props: any, ref: any) {
       formParams[key] =
         typeof formParams[key] === 'string' ? formParams[key].trim() : formParams[key];
     }
-    const { settleTime, stateOperateTime, carrierName, stateDesc, plateNumber, ...restParams } =
-      formParams;
+    const {
+      settleTime,
+      stateOperateTime,
+      carrierName,
+      stateDesc,
+      plateNumber,
+      specialSwitch,
+      ...restParams
+    } = formParams;
     const { pageNum, pageSize } = pageParams;
     const newPageNum = pageProps?.pageNum;
     const newPageSize = pageProps?.pageSize;
@@ -229,6 +236,8 @@ function PigTable(props: any, ref: any) {
       settleTimeEnd: settleTime && getTime(settleTime[1]),
       stateOperateTimeStart: stateOperateTime && getTime(stateOperateTime[0]),
       stateOperateTimeEnd: stateOperateTime && getTime(stateOperateTime[1]),
+      specialSwitch:
+        Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
     };
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
@@ -1434,6 +1443,20 @@ function PigTable(props: any, ref: any) {
         maxTagCount: 1,
       },
       valueEnum: formatCompanyData(companyList),
+      hideInTable: true, //不出现在表格列中
+    },
+    {
+      title: '标记',
+      dataIndex: 'specialSwitch',
+      key: 'specialSwitch',
+      width: 100,
+      align: align,
+      valueType: 'checkbox',
+      valueEnum: {
+        2: {
+          text: '开物-邦尼',
+        },
+      },
       hideInTable: true, //不出现在表格列中
     },
     {
