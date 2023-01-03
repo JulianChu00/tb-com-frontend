@@ -410,7 +410,7 @@ export default function DispatchPage(props: object) {
   };
   const preSubmit = async (type: string) => {
     try {
-      await validateData();
+      type !== 'cancel' && await validateData();
       confirm(type);
     } catch (error) {
       console.log(error);
