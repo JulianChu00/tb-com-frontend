@@ -20,7 +20,7 @@ export default function Index() {
   const pigRef = useRef(null);
   const feedRef = useRef(null);
   const [saved, setSaved] = useState(false);
-  const [currentKey, setCurrentKey] = useState('1');
+  const [currentKey, setCurrentKey] = useState('0');
 
   const [location, setLocation] = useState({ pathname: '', query: {} });
   useEffect(() => {
@@ -88,9 +88,9 @@ export default function Index() {
               生猪结算
             </span>
           }
-          key="1"
+          key="0"
         >
-          <PigTable currentUser={currentUser} ref={pigRef} />
+          <PigTable currentUser={currentUser} ref={pigRef} activeKey={currentKey} />
         </Tabs.TabPane>
         <Tabs.TabPane
           tab={
@@ -99,9 +99,9 @@ export default function Index() {
               饲料结算
             </span>
           }
-          key="2"
+          key="1"
         >
-          <FeedTable currentUser={currentUser} ref={feedRef} />
+          <FeedTable currentUser={currentUser} ref={feedRef} activeKey={currentKey} />
         </Tabs.TabPane>
       </Tabs>
     </>
