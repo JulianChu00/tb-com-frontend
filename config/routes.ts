@@ -54,6 +54,11 @@ export default [
         component: './basicManage/carManage/add/Index',
         hideInMenu: true,
       },
+      {
+        path: '/basic/audit',
+        name: '审核管理',
+        component: './basicManage/auditManage/Index',
+      },
     ],
   },
   {
