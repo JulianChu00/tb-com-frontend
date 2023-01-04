@@ -72,7 +72,7 @@ const SecondPigSlaughterRulesTransModal: React.FC<modalProps> = (props) => {
       },
     },
     {
-      title: '重车运费单价',
+      title: '全程运费单价',
       dataIndex: 'unitPrice',
       key: 'unitPrice',
       width: 120,
@@ -93,7 +93,7 @@ const SecondPigSlaughterRulesTransModal: React.FC<modalProps> = (props) => {
         );
       },
     },
-    /* {
+    {
       title: '重车运费单价',
       dataIndex: 'heavyFreightUnitPrice',
       key: 'heavyFreightUnitPrice',
@@ -114,7 +114,7 @@ const SecondPigSlaughterRulesTransModal: React.FC<modalProps> = (props) => {
           <span>{record.heavyFreightUnitPrice ?? '-'}</span>
         );
       },
-    }, */
+    },
     {
       title: '固定费',
       dataIndex: 'fixedFee',
