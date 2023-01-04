@@ -1330,7 +1330,7 @@ function PigTable(props: any, ref: any) {
       ],
       render: (text: string, record: any) => {
         return (
-          <span>{record.settleTime ? moment(record.settleTime).format(DEFAULT_FORMAT) : ''}</span>
+          <span>{record.createTime ? moment(record.createTime).format(DEFAULT_FORMAT) : ''}</span>
         );
       },
     },
