@@ -878,19 +878,19 @@ function PigTable(props: any, ref: any) {
       align: align,
       search: false,
       render: (text: number, record: any) => {
-        if (record.id === editRowkey) {
-          return (
-            <InputNumber
-              style={{ width: '100%' }}
-              value={text}
-              step={0.01}
-              precision={2}
-              onInput={(value) => {
-                handleInputChange(value, 'totalMileage', record.id);
-              }}
-            />
-          );
-        }
+        //   if (record.id === editRowkey) {
+        //     return (
+        //       <InputNumber
+        //         style={{ width: '100%' }}
+        //         value={text}
+        //         step={0.01}
+        //         precision={2}
+        //         onInput={(value) => {
+        //           handleInputChange(value, 'totalMileage', record.id);
+        //         }}
+        //       />
+        //     );
+        //   }
         return <span>{text}</span>;
       },
     },
@@ -902,19 +902,19 @@ function PigTable(props: any, ref: any) {
       align: align,
       search: false,
       render: (text: number, record: any) => {
-        if (record.id === editRowkey) {
-          return (
-            <InputNumber
-              style={{ width: '100%' }}
-              value={text}
-              step={0.01}
-              precision={2}
-              onInput={(value) => {
-                handleInputChange(value, 'heavyVehicleMileage', record.id);
-              }}
-            />
-          );
-        }
+        // if (record.id === editRowkey) {
+        //   return (
+        //     <InputNumber
+        //       style={{ width: '100%' }}
+        //       value={text}
+        //       step={0.01}
+        //       precision={2}
+        //       onInput={(value) => {
+        //         handleInputChange(value, 'heavyVehicleMileage', record.id);
+        //       }}
+        //     />
+        //   );
+        // }
         return <span>{text}</span>;
       },
     },
