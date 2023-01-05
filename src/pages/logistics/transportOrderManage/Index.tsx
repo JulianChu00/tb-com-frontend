@@ -8,7 +8,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { ActionType, GridContent, ProFormInstance, ProList } from '@ant-design/pro-components';
-import { Button, Space, Modal, Select, message, Radio } from 'antd';
+import { Button, Space, Modal, Select, message, Radio, AutoComplete } from 'antd';
 import { ExclamationCircleOutlined, SwapOutlined } from '@ant-design/icons';
 import styles from './transportOrderStyle.less';
 import { IMAGE_PATH, infoType, orderTypeList, transportStatusColor } from '@/utils/common';
@@ -145,6 +145,9 @@ export default function Index() {
         getFormatDate(formParams.unLoadingTime[1], 'YYYY-MM-DD') + ' 23:59:59';
     }
     if (formParams.orderType == '0') delete formParams.orderType;
+    if (formParams.unLoadingPlace) {
+      formParams.unloadingFarmIdsStr = formParams.unLoadingPlace.toString();
+    }
 
     formParams.pageNum = params.current ? params.current : 0;
     formParams.pageSize = params.pageSize ? params.pageSize : 10;
@@ -153,6 +156,7 @@ export default function Index() {
     if (deptNo) formParams.deptNo = deptNo;
     delete formParams.createTime;
     delete formParams.unLoadingTime;
+    delete formParams.unLoadingPlace;
     for (const key in formParams) {
       if (
         Object.prototype.hasOwnProperty.call(formParams, key) &&
@@ -198,6 +202,12 @@ export default function Index() {
   const handleChange = (newValue: string) => {
     setCarrierValue(newValue);
   };
+
+  const onSearch = (text: string) => {
+    const filterList = allUnloadingFarm.filter((it: any) => it.departmentName.indexOf(text) > -1);
+    setOptions(filterList);
+  };
+
   useEffect(() => {
     getAllUnloadingFarm();
   }, []);
@@ -496,27 +506,6 @@ export default function Index() {
             width: 150,
             ellipsis: true,
           },
-          deptNo: {
-            title: '订单发起部门',
-            width: 150,
-            ellipsis: true,
-            align: 'center',
-            hideInTable: true,
-            dataIndex: 'deptNo',
-            formItemProps: { label: '组织&部门' },
-            renderFormItem: () => {
-              return (
-                <div style={{ width: 300 }}>
-                  <OrganizationTreeSelect
-                    showSearch={true}
-                    onChange={(val: []) => {
-                      setDeptNo(val?.[0]?.id);
-                    }}
-                  />
-                </div>
-              );
-            },
-          },
           unLoadingTime: {
             title: '卸货时间',
             ellipsis: true,
@@ -535,6 +524,39 @@ export default function Index() {
               showSearch: true,
               mode: 'multiple',
               maxTagCount: 'responsive',
+            },
+            // renderFormItem: () => {
+            //   return (
+            //     <div style={{ width: '100%' }}>
+            //       <AutoComplete
+            //         options={allUnloadingFarm}
+            //         // onSearch={onSearch}
+            //         // onSelect={onSelect}
+            //         placeholder="请输入公司名称"
+            //       />
+            //     </div>
+            //   );
+            // },
+          },
+          deptNo: {
+            title: '订单发起部门',
+            width: 150,
+            ellipsis: true,
+            align: 'center',
+            hideInTable: true,
+            dataIndex: 'deptNo',
+            formItemProps: { label: '组织&部门' },
+            renderFormItem: () => {
+              return (
+                <div style={{ width: '100%' }}>
+                  <OrganizationTreeSelect
+                    showSearch={true}
+                    onChange={(val: []) => {
+                      setDeptNo(val?.[0]?.id);
+                    }}
+                  />
+                </div>
+              );
             },
           },
         }}
