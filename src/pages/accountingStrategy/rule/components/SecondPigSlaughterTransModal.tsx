@@ -17,6 +17,7 @@ const SecondPigSlaughterRulesTransModal: React.FC<modalProps> = (props) => {
   const [editableKeys, setEditableRowKeys] = useState<React.Key[]>(() => []);
   const [range, setRange] = useState({ minValue: undefined, maxValue: undefined });
   const [hideInTable, setHideInTable] = useState(false);
+  const [isSpecialRule, setIsSpecialRule] = useState(false);
   const { secondPigSlaughterTransModal, setSecondPigSlaughterTransModal, currentRow } = props;
 
   const columns = [
@@ -140,6 +141,75 @@ const SecondPigSlaughterRulesTransModal: React.FC<modalProps> = (props) => {
       },
     },
     {
+      title: '24小时1次',
+      dataIndex: 'price24h1',
+      key: 'price24h1',
+      width: 120,
+      align: 'center',
+      ellipsis: true,
+      hideInTable: isSpecialRule,
+      formItemProps: (text, { rowIndex }) => {
+        const require = tableData[rowIndex].price24h1 ?? 'required';
+        return {
+          rules: [{ required: require !== 'required', message: '此项为必填项' }],
+        };
+      },
+      renderFormItem: ({ index }, { record }) => {
+        const price24h1 = tableData[index]?.price24h1 ?? 'readonly';
+        return price24h1 !== 'readonly' ? (
+          <InputNumber controls={false} precision={2} min={0} />
+        ) : (
+          <span>{record.price24h1 ?? '-'}</span>
+        );
+      },
+    },
+    {
+      title: '24小时2次',
+      dataIndex: 'price24h2',
+      key: 'price24h2',
+      width: 120,
+      align: 'center',
+      ellipsis: true,
+      hideInTable: isSpecialRule,
+      formItemProps: (text, { rowIndex }) => {
+        const require = tableData[rowIndex].price24h2 ?? 'required';
+        return {
+          rules: [{ required: require !== 'required', message: '此项为必填项' }],
+        };
+      },
+      renderFormItem: ({ index }, { record }) => {
+        const price24h2 = tableData[index]?.price24h2 ?? 'readonly';
+        return price24h2 !== 'readonly' ? (
+          <InputNumber controls={false} precision={2} min={0} />
+        ) : (
+          <span>{record.price24h2 ?? '-'}</span>
+        );
+      },
+    },
+    {
+      title: '24小时>=3次',
+      dataIndex: 'price24h3',
+      key: 'price24h3',
+      width: 120,
+      align: 'center',
+      ellipsis: true,
+      hideInTable: isSpecialRule,
+      formItemProps: (text, { rowIndex }) => {
+        const require = tableData[rowIndex].price24h3 ?? 'required';
+        return {
+          rules: [{ required: require !== 'required', message: '此项为必填项' }],
+        };
+      },
+      renderFormItem: ({ index }, { record }) => {
+        const price24h3 = tableData[index]?.price24h3 ?? 'readonly';
+        return price24h3 !== 'readonly' ? (
+          <InputNumber controls={false} precision={2} min={0} />
+        ) : (
+          <span>{record.price24h3 ?? '-'}</span>
+        );
+      },
+    },
+    {
       title: '备注说明',
       dataIndex: 'calcDesc',
       key: 'calcDesc',
@@ -226,6 +296,9 @@ const SecondPigSlaughterRulesTransModal: React.FC<modalProps> = (props) => {
           (val: any) => (val.heavyFreightUnitPrice ?? 'none') != 'none',
         );
         setHideInTable(!isHideHeavy);
+        // 如果是特殊结算规则，就展示24小时列
+        const hideSpecialRule = (res.data || [])[0]?.calcImpl === 'ItemCalc3005LCYF5ServiceImpl';
+        setIsSpecialRule(!hideSpecialRule);
       })
       .catch((err) => {
         setLoading(false);
