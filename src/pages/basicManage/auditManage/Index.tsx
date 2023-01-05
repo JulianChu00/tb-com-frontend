@@ -1,17 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import {
-  Button,
-  message,
-  Space,
-  Modal,
-  Form,
-  Row,
-  Col,
-  Input,
-  Select,
-  DatePicker,
-  Switch,
-} from 'antd';
+import { Button, message, Space, Form } from 'antd';
 import moment from 'moment';
 import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
@@ -19,11 +7,11 @@ import type { ProColumns } from '@ant-design/pro-components';
 import { getFormatDate, getMomentDate } from '@/utils/utils';
 import API from '@/services/Audit';
 import styles from './styles.less';
+import CarrierModal from './CarrierModal';
+import DriverModal from './DriverModal';
+import CarModal from './CarModal';
 // import lodash from 'lodash';
 // const { cloneDeep } = lodash;
-const { RangePicker } = DatePicker;
-const { TextArea } = Input;
-const { Option } = Select;
 
 export default function Index() {
   const ref = useRef<ActionType>();
@@ -35,7 +23,9 @@ export default function Index() {
   const [auditStatusOptions, setAuditStatusOptions] = useState([]); // 审核状态
   const [selectedRowKeys, setSelectedRowKeys] = useState([]); // 被选中的keys
   const [selectedRows, setSelectedRows] = useState([]); // 被选中的rows
-  const [modalVisible, setModalVisible] = useState(false);
+  const [carrierModalVisible, setCarrierModalVisible] = useState(false);
+  const [carModalVisible, setCarModalVisible] = useState(false);
+  const [driverModalVisible, setDriverModalVisible] = useState(false);
   const [editItem, setEditItem] = useState({}); // 当前详情项
 
   useEffect(() => {
@@ -71,11 +61,19 @@ export default function Index() {
     });
     return mp;
   };
-  const viewDetail = (record: any) => {
-    if (record) {
-      setModalVisible(true);
-      const content = JSON.parse(record) || {};
-      const { jsonObject } = content;
+  const viewDetail = (record: any, type: any) => {
+    let content;
+    const { auditTargetType, auditContentDesc = '{}', auditContentDescOld = '{}' } = record;
+    if (type === 'old') {
+      content = JSON.parse(auditContentDescOld);
+    } else {
+      content = JSON.parse(auditContentDesc);
+    }
+    const { jsonObject } = content;
+    console.log(jsonObject);
+    // form.setFieldsValue(jsonObject)
+    if (auditTargetType === 1) {
+      setCarrierModalVisible(true);
       setEditItem({
         ...jsonObject,
         registrationTime: getMomentDate(moment(jsonObject.registrationTime).format('YYYY-MM-DD')),
@@ -84,7 +82,32 @@ export default function Index() {
           getMomentDate(moment(jsonObject.contractEndTime).format('YYYY-MM-DD')),
         ],
       });
-      // form.setFieldsValue(jsonObject)
+    } else if (auditTargetType === 2) {
+      setDriverModalVisible(true);
+      setEditItem({
+        ...jsonObject,
+      });
+    } else if (auditTargetType === 3) {
+      setCarModalVisible(true);
+      const {
+        productionDate,
+        registerDate,
+        validityDrivingLicense,
+        contractStartTime,
+        contractEndTime,
+      } = jsonObject;
+      setEditItem({
+        ...jsonObject,
+        productionDate: productionDate ? moment(productionDate).format('YYYY-MM-DD') : '',
+        registerDate: registerDate ? moment(registerDate).format('YYYY-MM-DD') : '',
+        validityDrivingLicense: validityDrivingLicense
+          ? moment(validityDrivingLicense).format('YYYY-MM-DD')
+          : '',
+        contractTime: [
+          contractStartTime ? getMomentDate(moment(contractStartTime).format('YYYY-MM-DD')) : '',
+          contractEndTime ? getMomentDate(moment(contractEndTime).format('YYYY-MM-DD')) : '',
+        ],
+      });
     }
   };
   const columns: ProColumns[] = [
@@ -105,7 +128,7 @@ export default function Index() {
       search: false,
       renderText: (text: string, record: any) => {
         return (
-          <span className={styles.viewDetail} onClick={() => viewDetail(record.auditContentDesc)}>
+          <span className={styles.viewDetail} onClick={() => viewDetail(record, '')}>
             {record.auditContent}
           </span>
         );
@@ -121,10 +144,7 @@ export default function Index() {
       align: 'center',
       renderText: (text: string, record: any) => {
         return (
-          <span
-            className={styles.viewDetail}
-            onClick={() => viewDetail(record.auditContentDescOld)}
-          >
+          <span className={styles.viewDetail} onClick={() => viewDetail(record, 'old')}>
             查看
           </span>
         );
@@ -254,110 +274,33 @@ export default function Index() {
     onChange: onSelectChange,
   };
   const handleCancel = () => {
-    setModalVisible(false);
+    setCarrierModalVisible(false);
+    setDriverModalVisible(false);
+    setCarModalVisible(false);
     setEditItem({});
     form.setFieldsValue({});
   };
+  const commonProps = {
+    handleCancel,
+    editItem,
+  };
+  const carrierModalProps = {
+    ...commonProps,
+    carrierModalVisible,
+  };
+  const driverModalProps = {
+    ...commonProps,
+    driverModalVisible,
+  };
+  const carModalProps = {
+    ...commonProps,
+    carModalVisible,
+  };
   return (
     <GridContent>
-      <Modal
-        title="审核内容详情"
-        visible={modalVisible}
-        footer={null}
-        width={1000}
-        onCancel={handleCancel}
-      >
-        <Form
-          labelCol={{
-            span: 6,
-          }}
-          wrapperCol={{
-            span: 16,
-          }}
-          labelAlign="right"
-          labelWrap
-          initialValues={{
-            ...editItem,
-          }}
-          form={form}
-          disabled={true}
-        >
-          <Row>
-            <Col span={12}>
-              <Form.Item label="公司名称" name="carrierName">
-                <Input maxLength={50} />
-              </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item label="法人代表" name="legalPerson">
-                <Input maxLength={50} />
-              </Form.Item>
-            </Col>
-          </Row>
-          <Row>
-            <Col span={12}>
-              <Form.Item label="注册时间" name="registrationTime">
-                <DatePicker style={{ width: '100%' }} placeholder="" />
-              </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item label="注册资金" name="registrationMoney">
-                <Input maxLength={50} />
-              </Form.Item>
-            </Col>
-          </Row>
-          <Row>
-            <Col span={12}>
-              <Form.Item label="公司地址" name="address">
-                <Input maxLength={50} />
-              </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item label="联系电话" name="phone">
-                <Input />
-              </Form.Item>
-            </Col>
-          </Row>
-          <Row>
-            <Col span={12}>
-              <Form.Item label="合作状态" name="contractStatus" valuePropName="checked">
-                {/* 0 进行中  1 合作终止  */}
-                <Switch />
-              </Form.Item>
-              <div className={styles.switchStyle}>
-                *合同有效期内为正常，超过有效期自动改为终止合作
-              </div>
-            </Col>
-          </Row>
-          <Row>
-            <Col span={12}>
-              <Form.Item label="公司资质" name="qualification">
-                <Input maxLength={50} />
-              </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item label="合同有效期" name="contractTime">
-                <RangePicker style={{ width: '100%' }} placeholder="" />
-              </Form.Item>
-            </Col>
-          </Row>
-          <Row>
-            <Col span={12}>
-              <Form.Item label="营业执照" name="businessLicense"></Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item label="道路运输许可证" name="transportPermit"></Form.Item>
-            </Col>
-          </Row>
-          <Row>
-            <Col span={12}>
-              <Form.Item label="备注" name="remark" className={styles.textarea}>
-                <TextArea maxLength={1000} placeholder="备注（不超过1000字）" />
-              </Form.Item>
-            </Col>
-          </Row>
-        </Form>
-      </Modal>
+      {carrierModalVisible ? <CarrierModal {...carrierModalProps} /> : ''}
+      {driverModalVisible ? <DriverModal {...driverModalProps} /> : ''}
+      {carModalVisible ? <CarModal {...carModalProps} /> : ''}
       <ProTable
         className={styles.tableWarp}
         columns={columns}
@@ -416,6 +359,11 @@ export default function Index() {
           delete params.current;
           return API.queryAuditList(newParams);
         }}
+        /* pagination={{
+          pageSize: 20,
+          showSizeChanger: true,
+          showQuickJumper: false,
+        }} */
       ></ProTable>
     </GridContent>
   );
