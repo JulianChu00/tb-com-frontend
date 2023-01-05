@@ -16,6 +16,7 @@ const SecondPigSlaughterRulesTransModal: React.FC<modalProps> = (props) => {
   const [tableData, setTableData] = useState([]);
   const [editableKeys, setEditableRowKeys] = useState<React.Key[]>(() => []);
   const [range, setRange] = useState({ minValue: undefined, maxValue: undefined });
+  const [hideInTable, setHideInTable] = useState(false);
   const { secondPigSlaughterTransModal, setSecondPigSlaughterTransModal, currentRow } = props;
 
   const columns = [
@@ -72,7 +73,7 @@ const SecondPigSlaughterRulesTransModal: React.FC<modalProps> = (props) => {
       },
     },
     {
-      title: '全程运费单价',
+      title: hideInTable ? '运费单价' : '全程运费单价',
       dataIndex: 'unitPrice',
       key: 'unitPrice',
       width: 120,
@@ -100,6 +101,7 @@ const SecondPigSlaughterRulesTransModal: React.FC<modalProps> = (props) => {
       width: 120,
       align: 'center',
       ellipsis: true,
+      hideInTable: hideInTable,
       formItemProps: (text, { rowIndex }) => {
         const require = tableData[rowIndex].heavyFreightUnitPrice ?? 'required';
         return {
@@ -219,6 +221,11 @@ const SecondPigSlaughterRulesTransModal: React.FC<modalProps> = (props) => {
           return;
         }
         setTableData(res.data);
+        // 如果列表数据中重车单价全部无值(null或undefined)，则不展示重车单价列，以全程单价为准
+        const isHideHeavy = res.data.some(
+          (val: any) => (val.heavyFreightUnitPrice ?? 'none') != 'none',
+        );
+        setHideInTable(!isHideHeavy);
       })
       .catch((err) => {
         setLoading(false);
