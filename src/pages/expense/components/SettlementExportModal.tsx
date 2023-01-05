@@ -1,0 +1,111 @@
+import commonStyles from '@/pages/commonStyle.less';
+import { Modal, Select, DatePicker, Space, Form, Button } from 'antd';
+import React, { useState } from 'react';
+import type { Moment } from 'moment';
+import moment from 'moment';
+
+const { RangePicker } = DatePicker;
+type RangeValue = [Moment | null, Moment | null] | null;
+
+export const ExportDataModal: React.FC = (props: any) => {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [dates, setDates] = useState<RangeValue>(null);
+  const [value, setValue] = useState<RangeValue>(null);
+  const [form] = Form.useForm();
+
+  const disabledDate = (current: Moment, type) => {
+    if (!dates) {
+      return false;
+    }
+
+    const tooLate = dates[0]
+      ? current.diff(dates[0], 'months') > 1
+      : current && current > moment().endOf('day');
+    const tooEarly = dates[1]
+      ? dates[1].diff(current, 'months') > 1
+      : current && current > moment().endOf('day');
+    return !!tooEarly || !!tooLate;
+  };
+
+  const onOpenChange = (open: boolean) => {
+    if (open) {
+      form.setFieldsValue({ date: [null, null] });
+      setDates([null, null]);
+    } else {
+      form.setFieldsValue({ date: value });
+      setDates(null);
+    }
+  };
+  const handleClick = () => {
+    setValue([moment(), moment()]);
+    setIsModalOpen(true);
+  };
+  const handleOk = () => {
+    form.submit();
+  };
+
+  const handleCancel = () => {
+    setIsModalOpen(false);
+    form.resetFields();
+  };
+
+  const onFinish = (values: any) => {
+    console.log(values);
+  };
+  return (
+    <>
+      <Modal
+        title="结算数据导出"
+        width={480}
+        visible={isModalOpen}
+        maskClosable={false}
+        destroyOnClose={true}
+        onOk={handleOk}
+        onCancel={handleCancel}
+      >
+        <p>根据维度不同，导出结算数据表，请选择维度以及选择对应的月份</p>
+        <Form
+          layout="inline"
+          form={form}
+          initialValues={{ date: [moment(), moment()] }}
+          name="control-hooks"
+          onFinish={onFinish}
+        >
+          <Form.Item name="type" label="" rules={[{ required: true, message: '请选择' }]}>
+            <Select
+              placeholder="请选择"
+              style={{ width: 180 }}
+              options={[
+                {
+                  value: '1',
+                  label: '导出月对账数据',
+                },
+                {
+                  value: '2',
+                  label: '导出月最新对账数据',
+                },
+                {
+                  value: '3',
+                  label: '导出月变动数据',
+                },
+              ]}
+            />
+          </Form.Item>
+          <Form.Item name="date" label="" rules={[{ required: true, message: '请选择' }]}>
+            <RangePicker
+              picker="month"
+              style={{ width: 200 }}
+              disabledDate={disabledDate}
+              onCalendarChange={(val) => setDates(val)}
+              onChange={(val) => setValue(val)}
+              onOpenChange={onOpenChange}
+            />
+          </Form.Item>
+        </Form>
+      </Modal>
+      <span className={commonStyles.operateText} onClick={handleClick}>
+        结算数据导出
+      </span>
+    </>
+  );
+};
