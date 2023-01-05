@@ -1079,7 +1079,7 @@ function FeedTable(props: any, ref: any) {
         moment().format(DEFAULT_FORMAT),
       ],
       render: (text: string, record: any) => {
-        return <span>{record ? moment(record.settleTime).format(DEFAULT_FORMAT) : ''}</span>;
+        return <span>{record.createTime ? moment(record.createTime).format(DEFAULT_FORMAT) : ''}</span>;
       },
     },
     {
