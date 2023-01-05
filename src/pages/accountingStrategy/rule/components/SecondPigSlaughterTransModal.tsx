@@ -16,8 +16,8 @@ const SecondPigSlaughterRulesTransModal: React.FC<modalProps> = (props) => {
   const [tableData, setTableData] = useState([]);
   const [editableKeys, setEditableRowKeys] = useState<React.Key[]>(() => []);
   const [range, setRange] = useState({ minValue: undefined, maxValue: undefined });
-  const [hideInTable, setHideInTable] = useState(false);
-  const [isSpecialRule, setIsSpecialRule] = useState(false);
+  const [hideInTable, setHideInTable] = useState(true);
+  const [isSpecialRule, setIsSpecialRule] = useState(true);
   const { secondPigSlaughterTransModal, setSecondPigSlaughterTransModal, currentRow } = props;
 
   const columns = [
