@@ -683,6 +683,7 @@ function FeedTable(props: any, ref: any) {
             }
           >
             <span
+              className={styles1.operateText}
               onClick={() => {
                 goToTransportOrderDetail(text);
               }}
