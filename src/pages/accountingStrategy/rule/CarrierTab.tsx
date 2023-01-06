@@ -32,7 +32,7 @@ export default function CarrierTab() {
   const [orderTypeList, setOrderTypeList] = useState([]); // 业务类型下拉
   const [carTypeList, setCarTypeList] = useState([]); // 车辆类型下拉
   const [chargingList, setChargingList] = useState([]); // 计费项下拉
-  const [carSubAttributeList, setCarSubAttributeList] = useState([]); // 车辆性质下拉（子属性）
+  const [carSubAttributeList, setCarSubAttributeList] = useState([]); // 车辆用途下拉（子属性）
   const [KMSubsidyRulesModalVisible, setKMSubsidyRulesModalVisible] = useState(false); // 公里补贴结算规则详情弹窗
   const [fixedFeeModalVisible, setFixedFeeModalVisible] = useState(false); // 固定费用计费项弹窗
   const [feeDescriptionModalVisible, setFeeDescriptionModalVisible] = useState(false); // 说明弹窗
@@ -163,7 +163,7 @@ export default function CarrierTab() {
         mode: 'multiple',
         maxTagCount: 1,
       },
-      valueEnum: formatDictData(carTypeList),
+      valueEnum: {...formatDictData(carTypeList),...{'-1':'所有车型'}}
     },
     /* {
       title: '计费项',
@@ -179,7 +179,7 @@ export default function CarrierTab() {
       hideInTable: true,
     }, */
     {
-      title: '车辆性质',
+      title: '车辆用途',
       dataIndex: 'carSubAttributeDesc',
       key: 'carSubAttributeCodeListStr',
       width: 100,

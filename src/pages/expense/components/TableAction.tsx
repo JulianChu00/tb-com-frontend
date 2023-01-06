@@ -19,6 +19,7 @@ import { getModelFile } from '@/services/Logistics';
 import styles1 from '@/pages/commonStyle.less';
 import ShareTableModal from './ShareTableModal';
 import { downloadUrl } from '@/utils/utils';
+import { ExportDataModal } from './SettlementExportModal';
 
 const { confirm } = Modal;
 // 表格左侧节点操作
@@ -192,7 +193,8 @@ export const RightNormalAction = (props: any) => {
   // 展示包月分摊列表
   const handleShowShareTable = () => {
     let data = getSubmitParams();
-
+    // 承运商特殊规则标记
+    if (['pigCarrier', 'feedCarrier'].includes(fromType)) data.specialSwitch = 0;
     sapShareFun[fromType](data).then((res: any) => {
       if (res.code === 200) {
         let data = res.data || [];
@@ -228,6 +230,8 @@ export const RightNormalAction = (props: any) => {
   };
   return (
     <Space>
+      {/* 结算数据导出 */}
+      {/* {isZHBCheck ? <ExportDataModal /> : null} */}
       <span className={styles1.operateText} onClick={downloadFile}>
         结算规则表查看
       </span>
