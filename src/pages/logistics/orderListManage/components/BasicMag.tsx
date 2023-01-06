@@ -23,12 +23,12 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
   const [allCompany, setAllCompany] = useState([]);
   const { detailInfo, updateData, editable, from, allTZType } = props;
   const orderInfo = detailInfo.orderInfo || {};
-  const { orderType } = orderInfo;
+  const { orderType, unloadingFarmId } = orderInfo;
   const [loadingPhoneTip, setloadingPhoneTip] = useState('联系方式必填且格式正确');
   const [phoneTip, setPhoneTip] = useState('联系方式必填且格式正确');
   const [allLoadingFarm, setAllLoadingFarm] = useState([]); // 所有装货场
   const [allUnloadingFarm, setAllUnloadingFarm] = useState([]); // 所有卸货场
-  const [allTZFarm, setAllTZFarm] = useState([]); // 所有屠宰场  
+  const [allTZFarm, setAllTZFarm] = useState([]); // 所有屠宰场
   const [unloadingLabel, setUnloadingLabel] = useState('1');
 
   const inputOnChange = (value: string | Moment | null | object, key: string) => {
@@ -75,16 +75,20 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
   // 选择卸货场
   const changeUnLoadingFarm = (v, key) => {
     if (v) {
-      if(v.includes('TZ')){ // 屠宰场
+      if (v < -1) {
+        // 屠宰场
+        const currentFarm: any = allTZFarm.find((item) => {
+          return item.value === v;
+        });
         updateData(
           {
             ...orderInfo,
             unloadingFarmId: v,
-            unloadingFarm: v,
+            unloadingFarm: currentFarm.label,
           },
           'orderInfo',
         );
-        return
+        return;
       }
       const currentFarm: any = allUnloadingFarm.find((item) => {
         return item.value === v;
@@ -192,8 +196,11 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     getAllLoadingFarm();
     getCompanyOptions();
     getAllUnloadingFarm();
-    setAllTZFarm(allTZType)
-  }, [allTZType]);
+    setAllTZFarm(allTZType);
+    if (unloadingFarmId === '-1') {
+      setUnloadingLabel('2');
+    }
+  }, [allTZType, unloadingFarmId]);
   return (
     <Fragment>
       <Divider>
@@ -270,10 +277,11 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
             </td>
             <td>
               <Select
-                defaultValue={unloadingLabel}
+                value={unloadingLabel}
                 style={{ width: 120 }}
                 onChange={handleChangeLabel}
                 bordered={false}
+                disabled={!editable || orderType === '3'}
                 options={[
                   {
                     value: '1',
