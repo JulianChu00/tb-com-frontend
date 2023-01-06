@@ -281,7 +281,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
                 style={{ width: 120 }}
                 onChange={handleChangeLabel}
                 bordered={false}
-                disabled={!editable || orderType === '3'}
+                disabled={!editable}
                 options={[
                   {
                     value: '1',
@@ -311,6 +311,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
               />
               <Input
                 maxLength={50}
+                disabled={!editable}
                 value={orderInfo.unloadingFarm}
                 placeholder="限50字"
                 onChange={(e) => {
