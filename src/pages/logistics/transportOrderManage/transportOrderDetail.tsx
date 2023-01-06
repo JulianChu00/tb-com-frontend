@@ -24,6 +24,7 @@ import {
   saveTransportOrder,
 } from '@/services/Logistics';
 import { Loading } from '@/components/Loading';
+import { getDictByType } from '@/services/System';
 
 export default function TransportOrderDetail(props: object) {
   const { transportOrderNo, from } = props.location.query; // url传递的参数
@@ -34,6 +35,9 @@ export default function TransportOrderDetail(props: object) {
   const [editSuccessVisible, setEditSuccessVisible] = useState(false); // 订单修改/取消订单弹窗
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [emptyMileage, setEmptyMileage] = useState(0); // 最终提交的放空里程，需绑定到orderDetail.transportOrderInfo里
+  const [allTZType, setAllTZType] = useState([]) // 所有屠宰类型下拉
+  const [allPigType, setAllPigType] = useState([]) // 所有生猪类型下拉
+  const [allFeedType, setAllFeedType] = useState([]) // 所有饲料类型下拉
 
   const getOrderDetail = async () => {
     setLoading(true);
@@ -91,7 +95,33 @@ export default function TransportOrderDetail(props: object) {
   useEffect(() => {
     getOrderDetail();
     window.scrollTo({ top: 0 }); // 勿删
+    getDicts(); // 获取数据字典
   }, []);
+
+  const getDicts = () => {
+    const dictArr = ['goods_type_pig', 'goods_type_feed', 'unloading_tz'];
+    for (let key of dictArr) {
+      getDictByType({ dictType: key }).then((res: any) => {
+        if (res.code == 200) {
+          key === 'goods_type_pig' && setAllPigType(res.data);
+          key === 'goods_type_feed' && setAllFeedType(res.data);
+          if(key === 'unloading_tz'){
+            if(res.data){
+              const arr = res.data.map((item:any)=>{
+                return {
+                  unloadingFarmId:item.dictValue, 
+                  unloadingFarm:item.dictLabel,
+                  value: item.dictValue,
+                  label: item.dictLabel,
+                }
+              })
+              setAllTZType(arr);
+            }
+          }
+        }
+      });
+    }
+  };
   // 取消运输单
   const cancelOrder = async () => {
     try {
@@ -247,6 +277,15 @@ export default function TransportOrderDetail(props: object) {
     editable: false,
     from,
   };
+  const basicProps = {
+    ...orderDetailProps,
+    allTZType
+  }
+  const goodsProps = {
+    ...orderDetailProps,
+    allPigType,
+    allFeedType
+  }
   return (
     <div className={styles.dispatchWarp}>
       <Loading show={loading} tip="加载中" />
@@ -264,9 +303,9 @@ export default function TransportOrderDetail(props: object) {
       {/* 调度信息 */}
       <DispatchIndex {...orderDetailProps} />
       {/* 基础信息 */}
-      <BasicMag {...orderDetailProps} />
+      <BasicMag {...basicProps} />
       {/* 货物信息 */}
-      <GoodsTable {...orderDetailProps} />
+      <GoodsTable {...goodsProps} />
       {/* 里程&费用信息 */}
       <MileageCost {...orderDetailProps} />
       {/* 其他信息 */}
