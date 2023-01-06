@@ -812,7 +812,7 @@ function FeedTable(props: any, ref: any) {
           return (
             <InputNumber
               value={text}
-              style={{ width: '100%' }}
+              style={{ width: '100px' }}
               precision={2}
               onChange={(value) => {
                 handleInputChange(value, 'freightUnitPrice', record.id);
@@ -840,7 +840,7 @@ function FeedTable(props: any, ref: any) {
               return (
                 <InputNumber
                   value={text}
-                  style={{ width: '100%' }}
+                  style={{ width: '100px' }}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'totalMileage', record.id);
@@ -863,7 +863,7 @@ function FeedTable(props: any, ref: any) {
               return (
                 <InputNumber
                   value={text}
-                  style={{ width: '100%' }}
+                  style={{ width: '100px' }}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'navigationMileage', record.id);
@@ -886,7 +886,7 @@ function FeedTable(props: any, ref: any) {
               return (
                 <InputNumber
                   value={text}
-                  style={{ width: '100%' }}
+                  style={{ width: '100px' }}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'settlementMileage', record.id);
@@ -908,7 +908,7 @@ function FeedTable(props: any, ref: any) {
             if (record.id === editRowkey) {
               return (
                 <InputNumber
-                  style={{ width: '100%' }}
+                  style={{ width: '80px' }}
                   value={text}
                   precision={2}
                   onChange={(value) => {
@@ -931,7 +931,7 @@ function FeedTable(props: any, ref: any) {
             if (record.id === editRowkey) {
               return (
                 <InputNumber
-                  style={{ width: '100%' }}
+                  style={{ width: '80px' }}
                   value={text}
                   precision={2}
                   onChange={(value) => {
@@ -978,7 +978,7 @@ function FeedTable(props: any, ref: any) {
               return (
                 <InputNumber
                   value={text}
-                  style={{ width: '100%' }}
+                  style={{ width: '80px' }}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'lossPenalty', record.id);
