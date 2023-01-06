@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Button, message, Space, Form } from 'antd';
+import { Button, message, Space, Form, Popconfirm, Modal } from 'antd';
 import moment from 'moment';
 import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
@@ -18,9 +18,9 @@ export default function Index() {
   const [form] = Form.useForm();
   // 表格loading
   const [loading, setLoading] = useState(false);
-  const [auditTypeOptions, setAuditTypeOptions] = useState([]); // 审核类型
-  const [optTypeOptions, setOptTypeOptions] = useState([]); // 操作类型
-  const [auditStatusOptions, setAuditStatusOptions] = useState([]); // 审核状态
+  const [auditTypeOptions, setAuditTypeOptions] = useState([]); // 审核类型 1承运商 2司机 3车辆
+  const [optTypeOptions, setOptTypeOptions] = useState([]); // 操作类型  1新增 2修改 3删除
+  const [auditStatusOptions, setAuditStatusOptions] = useState([]); // 审核状态 1待审批 2通过 3驳回 4删除
   const [selectedRowKeys, setSelectedRowKeys] = useState([]); // 被选中的keys
   const [selectedRows, setSelectedRows] = useState([]); // 被选中的rows
   const [carrierModalVisible, setCarrierModalVisible] = useState(false);
@@ -254,6 +254,17 @@ export default function Index() {
       reject: 'auditReject',
       delete: 'auditDel',
     };
+    if(type==='delete'){
+      const approvalPending = selectedRows.find((item:any)=>{
+        return item.auditStatus === 1
+      })
+      if(approvalPending){
+        Modal.warning({
+          title: '您无法删除【待审批】的数据！',
+        });
+        return
+      }
+    }
     API[map[type]](selectedRowKeys).then((res: any) => {
       if (res.code == 200) {
         message.success(res.msg);
@@ -317,9 +328,17 @@ export default function Index() {
               <Button key="reject" type="primary" onClick={() => batchhandle('reject')}>
                 驳回
               </Button>
-              <Button key="batchDel" type="primary" onClick={() => batchhandle('delete')}>
-                删除
-              </Button>
+              <Popconfirm
+                title="删除所选数据?"
+                onConfirm={() => batchhandle('delete')}
+                okText="确定"
+                cancelText="取消"
+                className={styles.__popconfirm}
+              >
+                <Button key="batchDel" type="primary">
+                  删除
+                </Button>
+              </Popconfirm>
             </Space>
           );
         }}
