@@ -734,6 +734,7 @@ function PigTable(props: any, ref: any) {
             }
           >
             <span
+              className={styles1.operateText}
               onClick={() => {
                 goToTransportOrderDetail(text);
               }}
@@ -870,7 +871,7 @@ function PigTable(props: any, ref: any) {
               return (
                 <InputNumber
                   value={text}
-                  style={{ width: '100px' }}
+                  style={{ width: '100%' }}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'totalMileage', record.id);
@@ -893,7 +894,7 @@ function PigTable(props: any, ref: any) {
               return (
                 <InputNumber
                   value={text}
-                  style={{ width: '100px' }}
+                  style={{ width: '100%' }}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'navigationMileage', record.id);
@@ -916,7 +917,7 @@ function PigTable(props: any, ref: any) {
               return (
                 <InputNumber
                   value={text}
-                  style={{ width: '100px' }}
+                  style={{ width: '100%' }}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'heavyVehicleMileage', record.id);
@@ -939,7 +940,7 @@ function PigTable(props: any, ref: any) {
               return (
                 <InputNumber
                   value={text}
-                  style={{ width: '100px' }}
+                  style={{ width: '100%' }}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'settlementMileage', record.id);
@@ -970,7 +971,7 @@ function PigTable(props: any, ref: any) {
               return (
                 <InputNumber
                   value={text}
-                  style={{ width: '80px' }}
+                  style={{ width: '100%' }}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'carWashingFee', record.id);
@@ -993,7 +994,7 @@ function PigTable(props: any, ref: any) {
               return (
                 <InputNumber
                   value={text}
-                  style={{ width: '80px' }}
+                  style={{ width: '100%' }}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'cateringFee', record.id);
@@ -1016,7 +1017,7 @@ function PigTable(props: any, ref: any) {
               return (
                 <InputNumber
                   value={text}
-                  style={{ width: '80px' }}
+                  style={{ width: '100%' }}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'hotelExpense', record.id);
@@ -1038,7 +1039,7 @@ function PigTable(props: any, ref: any) {
             if (record.id === editRowkey) {
               return (
                 <InputNumber
-                  style={{ width: '80px' }}
+                  style={{ width: '100%' }}
                   value={text}
                   precision={2}
                   onChange={(value) => {
@@ -1063,7 +1064,7 @@ function PigTable(props: any, ref: any) {
               return (
                 <InputNumber
                   value={text}
-                  style={{ width: '100px' }}
+                  style={{ width: '100%' }}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'tollInAdvance', record.id);
@@ -1086,7 +1087,7 @@ function PigTable(props: any, ref: any) {
               return (
                 <InputNumber
                   value={text}
-                  style={{ width: '80px' }}
+                  style={{ width: '100%' }}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'fuelInAdvance', record.id);
@@ -1108,7 +1109,7 @@ function PigTable(props: any, ref: any) {
             if (record.id === editRowkey) {
               return (
                 <InputNumber
-                  style={{ width: '80px' }}
+                  style={{ width: '100%' }}
                   value={text}
                   precision={2}
                   onChange={(value) => {
@@ -1131,7 +1132,7 @@ function PigTable(props: any, ref: any) {
             if (record.id === editRowkey) {
               return (
                 <InputNumber
-                  style={{ width: '80px' }}
+                  style={{ width: '100%' }}
                   value={text}
                   precision={2}
                   onChange={(value) => {
@@ -1154,7 +1155,7 @@ function PigTable(props: any, ref: any) {
             if (record.id === editRowkey) {
               return (
                 <InputNumber
-                  style={{ width: '80px' }}
+                  style={{ width: '100%' }}
                   value={text}
                   precision={2}
                   onChange={(value) => {
@@ -1278,7 +1279,7 @@ function PigTable(props: any, ref: any) {
               return (
                 <InputNumber
                   value={text}
-                  style={{ width: '80px' }}
+                  style={{ width: '100%' }}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'lossPenalty', record.id);
