@@ -194,7 +194,11 @@ export const RightNormalAction = (props: any) => {
   const handleShowShareTable = () => {
     let data = getSubmitParams();
     // 承运商特殊规则标记
-    if (['pigCarrier', 'feedCarrier'].includes(fromType)) data.specialSwitch = 0;
+    if (['pigCarrier', 'feedCarrier'].includes(fromType)) {
+      data.specialSwitch = 0;
+    } else {
+      delete data.specialSwitch;
+    }
     sapShareFun[fromType](data).then((res: any) => {
       if (res.code === 200) {
         let data = res.data || [];
