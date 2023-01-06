@@ -1,6 +1,8 @@
-import React from 'react';
-import { Modal, Form, Row, Col, Input, Select, DatePicker, Switch, Image } from 'antd';
+import React, { useState } from 'react';
+import { Modal, Form, Row, Col, Input, Select, DatePicker, Switch, Image, message } from 'antd';
 import styles from './styles.less';
+import { getFilePath } from '@/services/Common';
+import { exportFile } from '@/utils/utils';
 const { RangePicker } = DatePicker;
 const { TextArea } = Input;
 const { Option } = Select;
@@ -8,6 +10,19 @@ const { Option } = Select;
 export default function CarrierModal(props: any) {
   const { handleCancel, carrierModalVisible, editItem } = props;
   const [form] = Form.useForm();
+  const [businessLicenseError, setBusinessLicenseError] = useState(false);
+  const [transportPermitError, setTransportPermitError] = useState(false);
+  // 下载文件
+  const previewFile = (fileId: string) => {
+    getFilePath(fileId).then((res: any) => {
+      if (res.code === 200) {
+        let fileName = res.data.fileName;
+        exportFile('/logistics/fileUploadBase/download', { id: fileId }, fileName);
+      } else {
+        message.error(res.msg || '获取文件信息失败');
+      }
+    });
+  };
   return (
     <Modal
       title="审核内容详情"
@@ -92,21 +107,39 @@ export default function CarrierModal(props: any) {
         </Row>
         <Row>
           <Col span={12}>
-            {/* <Form.Item label="营业执照" name="businessLicense">TODO:</Form.Item> */}
             <Form.Item label="营业执照" name="businessLicenseFileId">
-              <Image
-                width={150}
-                src={`/logistics/fileUploadBase/preview?id=${editItem.businessLicenseFileId}`}
-              />
+              {businessLicenseError ? (
+                <span
+                  onClick={() => previewFile(editItem.businessLicenseFileId)}
+                  className={styles.viewDetail}
+                >
+                  下载查看
+                </span>
+              ) : (
+                <Image
+                  width={150}
+                  src={`/logistics/fileUploadBase/preview?id=${editItem.businessLicenseFileId}`}
+                  onError={() => setBusinessLicenseError(true)}
+                />
+              )}
             </Form.Item>
           </Col>
           <Col span={12}>
-            {/* <Form.Item label="道路运输许可证" name="transportPermit"></Form.Item> */}
             <Form.Item label="道路运输许可证" name="transportPermitFileId">
-              <Image
-                width={150}
-                src={`/logistics/fileUploadBase/preview?id=${editItem.transportPermitFileId}`}
-              />
+              {transportPermitError ? (
+                <span
+                  onClick={() => previewFile(editItem.transportPermitFileId)}
+                  className={styles.viewDetail}
+                >
+                  下载查看
+                </span>
+              ) : (
+                <Image
+                  width={150}
+                  src={`/logistics/fileUploadBase/preview?id=${editItem.transportPermitFileId}`}
+                  onError={() => setTransportPermitError(true)}
+                />
+              )}
             </Form.Item>
           </Col>
         </Row>
