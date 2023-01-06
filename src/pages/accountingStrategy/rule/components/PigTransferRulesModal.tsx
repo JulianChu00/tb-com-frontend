@@ -256,10 +256,7 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
           message.error(res.msg);
           return;
         }
-        // queryDetail();
-        const newTableData = cloneDeep(tableData);
-        newTableData.splice(rowData.index, 1, rowData);
-        setTableData(newTableData);
+        queryDetail();
       })
       .catch((err: any) => {
         message.error(err);

@@ -91,10 +91,10 @@ export default function DispatchPage(props: object) {
             if(res.data){
               const arr = res.data.map((item:any)=>{
                 return {
-                  unloadingFarmId:'-2', 
-                  unloadingFarm:item.dictValue,
-                  value: 'TZ'+item.dictValue,
-                  label: item.dictValue,
+                  unloadingFarmId:item.dictValue, 
+                  unloadingFarm:item.dictLabel,
+                  value: item.dictValue,
+                  label: item.dictLabel,
                 }
               })
               setAllTZType(arr);
@@ -325,9 +325,9 @@ export default function DispatchPage(props: object) {
       const orderVehicle = orderDetail.orderVehicle;
       const orderInfo = orderDetail.orderInfo;
       const orderGoods = orderDetail.orderGoods;
-      if(orderDetail.orderInfo.unloadingFarmId && orderDetail.orderInfo.unloadingFarmId.includes('TZ')){
+      /* if(orderDetail.orderInfo.unloadingFarmId && orderDetail.orderInfo.unloadingFarmId.includes('TZ')){
         orderDetail.orderInfo.unloadingFarmId = '-2'
-      }
+      } */
       if (
         !(
           orderInfo.loadingFarmId &&
