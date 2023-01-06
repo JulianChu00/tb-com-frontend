@@ -109,7 +109,7 @@ export default function CarTable(props: any) {
         secondDriver = driverOptions[i];
       }
     }
-    let arr:any,telephone:any
+    let arr:any=[],telephone:any
     if(firstDriver){
       arr = [firstDriver];
       telephone = firstDriver.phone;
