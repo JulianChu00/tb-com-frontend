@@ -572,6 +572,8 @@ export function getCurrentDate(formate) {
     return '' + year + month + day;
   } else if (formate == 'MMDD') {
     return '' + month + day;
+  } else if (formate == 'YY-MM') {
+    return year +'-'+ month;
   }
 }
 

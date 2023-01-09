@@ -295,7 +295,6 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
             editableKeys,
             actionRender: (row, config, defaultDom) => [defaultDom.save, defaultDom.cancel],
             onSave: async (rowKey, data, row) => {
-              console.log('data===========>', data, range);
               merge(data, range);
               UpdateItemRule(data);
             },

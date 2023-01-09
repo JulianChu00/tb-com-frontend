@@ -3,15 +3,18 @@ import { Modal, Select, DatePicker, Space, Form, Button } from 'antd';
 import React, { useState } from 'react';
 import type { Moment } from 'moment';
 import moment from 'moment';
-import { monDataLastExport, monDataAllExport, monDataDiffExport } from '@/services/Expense';
+import { getFormatDate, exportData, getCurrentDate } from '@/utils/utils';
 
 const { RangePicker } = DatePicker;
 type RangeValue = [Moment | null, Moment | null] | null;
 
 export const ExportDataModal: React.FC = (props: any) => {
+  const {settleType,getQueryParams} = props  
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [dates, setDates] = useState<RangeValue>(null);
   const [value, setValue] = useState<RangeValue>(null);
+  // const [exportFn, setExportFn] = useState(Function);
+  const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [form] = Form.useForm();
 
   const disabledDate = (current: Moment, type) => {
@@ -51,8 +54,54 @@ export const ExportDataModal: React.FC = (props: any) => {
   };
 
   const onFinish = (values: any) => {
-    console.log(values);
+    let {
+      type,
+      date: [dataTimeStart, dataTimeEnd],
+    } = values;
+    dataTimeStart = getFormatDate(dataTimeStart);
+    dataTimeEnd = getFormatDate(dataTimeEnd);
+    const queryParams = getQueryParams()
+    const params = {
+      dataTimeStart,
+      dataTimeEnd,
+      settleType: settleType,
+      ...queryParams
+    }
+    
+    const exportUrLMap = {
+      1: 'monDataAllExport',
+      2: 'monDataLastExport',
+      3: 'monDataDiffExport'
+    }
+    const nameMap = {
+      1: '承运商-生猪结算单',
+      2: '承运商-饲料结算单',
+      3: '客户-生猪结算单',
+      4: '客户-饲料结算单',
+    }
+    const exportNameMap = {
+      1: '月对账数据',
+      2: '月最新对账数据',
+      3: '月变动数据',
+    }
+    setExportLoading(true);
+    exportData(
+      `/logistics/settle/mon/export/${exportUrLMap[type]}`,
+      { ...params },
+      setExportLoading,
+      `${nameMap[settleType]}-${exportNameMap[type]}-${getCurrentDate('YY-MM')}.xlsx`,
+    );
   };
+
+  /* const changeExportType = (v: any, option: any) => {
+    if (v === '1') {
+      setExportFn(()=>monDataAllExport);
+    } else if (v === '2') {
+      setExportFn(()=>monDataLastExport);
+    } else if (v === '3') {
+      setExportFn(()=>monDataDiffExport);
+    }
+  }; */
   return (
     <>
       <Modal
@@ -76,6 +125,7 @@ export const ExportDataModal: React.FC = (props: any) => {
             <Select
               placeholder="请选择"
               style={{ width: 180 }}
+              // onChange={changeExportType}
               options={[
                 {
                   value: '1',

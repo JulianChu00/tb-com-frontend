@@ -152,10 +152,12 @@ export const RightNormalAction = (props: any) => {
     isZHBCheck,
     fromType,
     getSubmitParams,
+    getQueryParams,
     exportLoading,
     onDownLoadData,
     setUploadModalVisible,
     refreshData,
+    settleType
   } = props;
 
   // 包月分摊接口
@@ -235,7 +237,7 @@ export const RightNormalAction = (props: any) => {
   return (
     <Space>
       {/* 结算数据导出 */}
-      {isCWBCheck ? <ExportDataModal /> : null}
+      {isCWBCheck ? <ExportDataModal settleType={settleType} getQueryParams={getQueryParams} /> : null}
       <span className={styles1.operateText} onClick={downloadFile}>
         结算规则表查看
       </span>
