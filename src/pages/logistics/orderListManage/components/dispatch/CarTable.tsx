@@ -62,6 +62,14 @@ export default function CarTable(props: any) {
       }
     });
   };
+  // 标记开关切换
+  const billingSwitch = () => {
+    const index = tableData.findIndex((val: any) => val.id == feeSwitchparams.id);
+    const newTableData = cloneDeep(tableData);
+    newTableData[index].specialSwitch = feeSwitchparams.specialSwitch;
+    setTableData(newTableData);
+    updateData(newTableData, 'orderVehicle');
+  };
 
   // 更新行-通用方法
   const handleUpdateRow = (row: any, key: any, value: any) => {
@@ -109,8 +117,9 @@ export default function CarTable(props: any) {
         secondDriver = driverOptions[i];
       }
     }
-    let arr:any=[],telephone:any
-    if(firstDriver){
+    let arr: any = [],
+      telephone: any;
+    if (firstDriver) {
       arr = [firstDriver];
       telephone = firstDriver.phone;
     }
@@ -128,11 +137,11 @@ export default function CarTable(props: any) {
     ];
     // 判断是否打开开关
     let specialSwitch = 0;
-    if (option.carrierId == kaiwuCarrierId&& option.manageCompanyCode == specialswitchCarrierId) {
+    if (option.carrierId == kaiwuCarrierId && option.manageCompanyCode == specialswitchCarrierId) {
       specialSwitch = 1;
     }
     keyVals.push({
-      specialSwitch
+      specialSwitch,
     });
     batchUpdateRow(row, keyVals);
   };
@@ -339,7 +348,7 @@ export default function CarTable(props: any) {
             title={desc}
             disabled={!actionAble}
             onConfirm={() => {
-              handleUpdateRow(record, 'specialSwitch', feeSwitchparams.specialSwitch);
+              billingSwitch();
             }}
             okText="确定"
             cancelText="取消"
