@@ -235,7 +235,7 @@ export const RightNormalAction = (props: any) => {
   return (
     <Space>
       {/* 结算数据导出 */}
-      {isZHBCheck ? <ExportDataModal /> : null}
+      {isCWBCheck ? <ExportDataModal /> : null}
       <span className={styles1.operateText} onClick={downloadFile}>
         结算规则表查看
       </span>
