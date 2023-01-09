@@ -1505,6 +1505,7 @@ function PigTable(props: any, ref: any) {
   const manualCalculationProps = {
     manualCalculationVisible,
     setManualCalculationVisible,
+    selectRowItem,
     setSelectRowItem,
     handleManuallyModify,
     formLabel: '公里数补贴',

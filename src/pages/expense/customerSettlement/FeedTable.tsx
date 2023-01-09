@@ -1338,6 +1338,7 @@ function FeedTable(props: any, ref: any) {
     fromType: 'feedCustomer',
   };
   const manualCalculationProps = {
+    selectRowItem,
     manualCalculationVisible,
     setManualCalculationVisible,
     setSelectRowItem,
