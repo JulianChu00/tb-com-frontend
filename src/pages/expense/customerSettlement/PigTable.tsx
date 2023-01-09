@@ -1640,6 +1640,7 @@ function PigTable(props: any, ref: any) {
   const manualCalculationProps = {
     manualCalculationVisible,
     setManualCalculationVisible,
+    selectRowItem,
     setSelectRowItem,
     handleManuallyModify,
     formLabel: '里程运费',
