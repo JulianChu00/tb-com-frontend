@@ -12,6 +12,7 @@ interface ManualCalculationProp {
   manualCalculationVisible: boolean;
   formLabel: string;
   formName: string;
+  selectRowItem: object;
   type?: string;
   setManualCalculationVisible: (val: boolean) => void;
   setSelectRowItem: (val: any) => void;
@@ -22,6 +23,7 @@ const ManualCalculationModal: React.FC<ManualCalculationProp> = (props) => {
     manualCalculationVisible,
     formName,
     formLabel,
+    selectRowItem,
     setManualCalculationVisible,
     setSelectRowItem,
     handleManuallyModify,
@@ -43,7 +45,21 @@ const ManualCalculationModal: React.FC<ManualCalculationProp> = (props) => {
       onCancel={handleCancel}
       footer={null}
     >
-      <Form form={form} onFinish={handleFinish} labelCol={{ flex: '110px' }}>
+      <Form
+        form={form}
+        initialValues={{
+          shuntingFee: selectRowItem.shuntingFee,
+          ventingFee: selectRowItem.ventingFee,
+          emptyFee: selectRowItem.emptyFee,
+          rentalFee: selectRowItem.rentalFee,
+          mileageFee: selectRowItem.mileageFee,
+          tonnageFreight: selectRowItem.tonnageFreight,
+          subsidyFee: selectRowItem.subsidyFee,
+          total: selectRowItem.total,
+        }}
+        onFinish={handleFinish}
+        labelCol={{ flex: '110px' }}
+      >
         {/* 承运商生猪-公里数补贴---subsidyFee */}
         {/* 承运商饲料-吨位运费---tonnageFreight */}
         {/* 客户饲料-吨位运费---tonnageFreight */}

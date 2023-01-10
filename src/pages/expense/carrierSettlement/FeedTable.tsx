@@ -1371,6 +1371,7 @@ function FeedTable(props: any, ref: any) {
   const manualCalculationProps = {
     manualCalculationVisible,
     setManualCalculationVisible,
+    selectRowItem,
     setSelectRowItem,
     handleManuallyModify,
     formLabel: '吨位运费',
