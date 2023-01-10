@@ -523,6 +523,10 @@ function PigTable(props: any, ref: any) {
         ] as any,
       });
       const params = {
+        emptyFee,
+        rentalFee,
+        shuntingFee,
+        ventingFee,
         mileageFee,
         total,
         id: selectRowItem.id,

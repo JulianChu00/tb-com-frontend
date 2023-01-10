@@ -525,6 +525,7 @@ function FeedTable(props: any, ref: any) {
         settleModifyInfoList: [{ ...selectRowItem, rentalFee }] as any,
       });
       const params = {
+        rentalFee,
         tonnageFreight,
         total,
         id: selectRowItem.id,
