@@ -1077,7 +1077,7 @@ function FeedTable(props: any, ref: any) {
       valueType: 'dateRange',
       initialValue: [
         moment().startOf('month').format('YYYY-MM-DD'),
-        moment().format(DEFAULT_FORMAT),
+        moment().format('YYYY-MM-DD'),
       ],
       render: (text: string, record: any) => {
         return (

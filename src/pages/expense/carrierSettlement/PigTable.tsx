@@ -1200,7 +1200,7 @@ function PigTable(props: any, ref: any) {
       // 默认当月1号到今天
       initialValue: [
         moment().startOf('month').format('YYYY-MM-DD'),
-        moment().format(DEFAULT_FORMAT),
+        moment().format('YYYY-MM-DD'),
       ],
       render: (text: string, record: any) => {
         return (
