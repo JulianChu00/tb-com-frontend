@@ -279,7 +279,8 @@ export default function TransportOrderDetail(props: object) {
   };
   const basicProps = {
     ...orderDetailProps,
-    allTZType
+    allTZType,
+    component: 'transport'
   }
   const goodsProps = {
     ...orderDetailProps,
