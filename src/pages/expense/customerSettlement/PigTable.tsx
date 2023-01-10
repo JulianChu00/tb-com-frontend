@@ -232,10 +232,10 @@ function PigTable(props: any, ref: any) {
       ...restParams,
       pageNum: newPageNum || pageNum,
       pageSize: newPageSize || pageSize,
-      settleTimeStart: settleTime && getTime(settleTime[0]),
-      settleTimeEnd: settleTime && getTime(settleTime[1]),
-      stateOperateTimeStart: stateOperateTime && getTime(stateOperateTime[0]),
-      stateOperateTimeEnd: stateOperateTime && getTime(stateOperateTime[1]),
+      settleTimeStart: settleTime && moment(settleTime[0]).format('YYYY-MM-DD'),
+      settleTimeEnd: settleTime && moment(settleTime[1]).format('YYYY-MM-DD'),
+      stateOperateTimeStart: stateOperateTime && moment(stateOperateTime[0]).format('YYYY-MM-DD'),
+      stateOperateTimeEnd: stateOperateTime && moment(stateOperateTime[1]).format('YYYY-MM-DD'),
       specialSwitch:
         Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
     };
@@ -254,10 +254,10 @@ function PigTable(props: any, ref: any) {
       formParams;
     const queryParams = {
       ...restParams,
-      settleTimeStart: settleTime ? getTime(settleTime[0]) : '',
-      settleTimeEnd: settleTime ? getTime(settleTime[1]) : '',
-      stateOperateTimeStart: stateOperateTime ? getTime(stateOperateTime[0]) : '',
-      stateOperateTimeEnd: stateOperateTime ? getTime(stateOperateTime[1]) : '',
+      settleTimeStart: settleTime ? moment(settleTime[0]).format('YYYY-MM-DD') : '',
+      settleTimeEnd: settleTime ? moment(settleTime[1]).format('YYYY-MM-DD') : '',
+      stateOperateTimeStart: stateOperateTime ? moment(stateOperateTime[0]).format('YYYY-MM-DD') : '',
+      stateOperateTimeEnd: stateOperateTime ? moment(stateOperateTime[1]).format('YYYY-MM-DD') : '',
     };
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
@@ -1323,11 +1323,11 @@ function PigTable(props: any, ref: any) {
       width: 150,
       ellipsis: true,
       align: align,
-      valueType: 'dateTimeRange',
+      valueType: 'dateRange',
       // 默认当月1号到今天
       initialValue: [
-        moment().startOf('month').format('YYYY-MM-DD 00:00:00'),
-        moment().format(DEFAULT_FORMAT),
+        moment().startOf('month').format('YYYY-MM-DD'),
+        moment().format('YYYY-MM-DD'),
       ],
       render: (text: string, record: any) => {
         return (
@@ -1372,8 +1372,7 @@ function PigTable(props: any, ref: any) {
       key: 'stateOperateTime',
       width: 100,
       align: align,
-
-      valueType: 'dateTimeRange',
+      valueType: 'dateRange',
       hideInTable: true, //不出现在表格列中
     },
     {
