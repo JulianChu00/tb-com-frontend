@@ -9,7 +9,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { ActionType, GridContent, ProFormInstance, ProList } from '@ant-design/pro-components';
 import { Button, Space, Modal, Select, message, Radio, AutoComplete } from 'antd';
-import { ExclamationCircleOutlined, SwapOutlined } from '@ant-design/icons';
+import { SwapOutlined } from '@ant-design/icons';
 import styles from './transportOrderStyle.less';
 import { IMAGE_PATH, infoType, orderTypeList, transportStatusColor } from '@/utils/common';
 import {
@@ -33,7 +33,6 @@ export default function Index() {
   const [activeStatus, setActiveStatus] = useState<React.Key | undefined>('0');
   const [selectRowKey, setSelectRowKey] = useState([]); //选中数据
   const [selectRowItem, setSelectRowItem] = useState(null); //选中数据
-
   const [data, setData] = useState<any[]>([]);
   const [carrierValue, setCarrierValue] = useState<string>();
   const [useLoading, setLoading] = useState(false);
@@ -146,7 +145,7 @@ export default function Index() {
     }
     if (formParams.orderType == '0') delete formParams.orderType;
     if (formParams.unLoadingPlace) {
-      formParams.unloadingFarmIdsStr = formParams.unLoadingPlace.toString();
+      formParams.unloadingFarm = formParams.unLoadingPlace.toString();
     }
 
     formParams.pageNum = params.current ? params.current : 0;
@@ -295,7 +294,7 @@ export default function Index() {
             dataIndex: 'transportOrderNo',
             search: true,
             render: (_, row) => {
-              const { transportOrderNo, createTime, specialSwitch } = row;
+              const { transportOrderNo, createTime, specialSwitch, emptyMileage } = row;
               return (
                 <Space size={20} className={styles.title}>
                   <span>运输单编号【{transportOrderNo || '--'}】</span>
@@ -305,6 +304,7 @@ export default function Index() {
                   ) : (
                     <></>
                   )}
+                  {emptyMileage ? <img style={{width:'16px'}} src={`${IMAGE_PATH}/balloon.png`}></img>: ''}
                 </Space>
               );
             },
@@ -517,14 +517,14 @@ export default function Index() {
             title: '卸货场',
             width: 150,
             ellipsis: true,
-            valueType: 'select',
+            // valueType: 'select',
             // valueEnum: orderTypeList,
-            fieldProps: {
-              options: allUnloadingFarm,
-              showSearch: true,
-              mode: 'multiple',
-              maxTagCount: 'responsive',
-            },
+            // fieldProps: {
+            //   options: allUnloadingFarm,
+            //   showSearch: true,
+            //   mode: 'multiple',
+            //   maxTagCount: 'responsive',
+            // },
             // renderFormItem: () => {
             //   return (
             //     <div style={{ width: '100%' }}>

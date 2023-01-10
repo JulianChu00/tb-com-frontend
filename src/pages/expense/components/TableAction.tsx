@@ -188,7 +188,7 @@ export const RightNormalAction = (props: any) => {
       onOk() {
         handleShowShareTable();
       },
-      okText: '确认',
+      okText: '确认分摊',
       cancelText: '取消',
     });
   };
@@ -204,7 +204,7 @@ export const RightNormalAction = (props: any) => {
     sapShareFun[fromType](data).then((res: any) => {
       if (res.code === 200) {
         let data = res.data || [];
-        Modal.confirm({
+        Modal.info({
           title: '分摊信息提醒',
           content: (
             <div>
@@ -213,9 +213,6 @@ export const RightNormalAction = (props: any) => {
           ),
           onOk() {},
           width: 700,
-
-          okText: '确认',
-          cancelText: '取消',
         });
         refreshData();
       } else {
@@ -236,7 +233,7 @@ export const RightNormalAction = (props: any) => {
   };
   return (
     <Space>
-      {/* 结算数据导出 */}
+      {/* 财务数据导出 */}
       {isCWBCheck ? <ExportDataModal settleType={settleType} getQueryParams={getQueryParams} /> : null}
       <span className={styles1.operateText} onClick={downloadFile}>
         结算规则表查看

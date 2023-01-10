@@ -542,8 +542,8 @@ export function getKey(list) {
  * @return {*}
  * @author: zsf
  */
-export function getCurrentDate(formate) {
-  const date = new Date();
+export function getCurrentDate(formate, _date) {
+  const date = _date ? new Date(_date) : new Date();
   const year = date.getFullYear();
   let month = date.getMonth() + 1;
   let day = date.getDate();
@@ -563,7 +563,6 @@ export function getCurrentDate(formate) {
   // date.toLocaleDateString(); // 获取当前日期
   // date.toLocaleTimeString(); // 获取当前时间
   // date.toLocaleString(); // 获取日期与时间
-
   if (formate == 'YY-MM-DD') {
     return year + '-' + month + '-' + day;
   } else if (formate == 'MM-DD') {
@@ -572,8 +571,8 @@ export function getCurrentDate(formate) {
     return '' + year + month + day;
   } else if (formate == 'MMDD') {
     return '' + month + day;
-  } else if (formate == 'YY-MM') {
-    return year +'-'+ month;
+  } else if (formate == 'YYMM') {
+    return '' + year + month;
   }
 }
 

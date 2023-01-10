@@ -9,7 +9,7 @@ const { RangePicker } = DatePicker;
 type RangeValue = [Moment | null, Moment | null] | null;
 
 export const ExportDataModal: React.FC = (props: any) => {
-  const {settleType,getQueryParams} = props  
+  const { settleType, getQueryParams } = props;
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [dates, setDates] = useState<RangeValue>(null);
   const [value, setValue] = useState<RangeValue>(null);
@@ -21,7 +21,6 @@ export const ExportDataModal: React.FC = (props: any) => {
     if (!dates) {
       return false;
     }
-
     const tooLate = dates[0]
       ? current.diff(dates[0], 'months') > 1
       : current && current > moment().endOf('day');
@@ -58,38 +57,42 @@ export const ExportDataModal: React.FC = (props: any) => {
       type,
       date: [dataTimeStart, dataTimeEnd],
     } = values;
-    dataTimeStart = getFormatDate(dataTimeStart);
-    dataTimeEnd = getFormatDate(dataTimeEnd);
-    const queryParams = getQueryParams()
+    dataTimeStart = moment(dataTimeStart).startOf('month').format('YYYY-MM-DD')
+    dataTimeEnd = moment(dataTimeEnd).endOf('month').format('YYYY-MM-DD')
+    const queryParams = getQueryParams();
     const params = {
       dataTimeStart,
       dataTimeEnd,
       settleType: settleType,
-      ...queryParams
-    }
-    
+      // ...queryParams, 东齐说不需要
+      pageSize: 99999,
+    };
+
     const exportUrLMap = {
       1: 'monDataAllExport',
       2: 'monDataLastExport',
-      3: 'monDataDiffExport'
-    }
+      3: 'monDataDiffExport',
+    };
     const nameMap = {
       1: '承运商-生猪结算单',
       2: '承运商-饲料结算单',
       3: '客户-生猪结算单',
       4: '客户-饲料结算单',
-    }
+    };
     const exportNameMap = {
       1: '月对账数据',
       2: '月最新对账数据',
       3: '月变动数据',
-    }
+    };
     setExportLoading(true);
     exportData(
       `/logistics/settle/mon/export/${exportUrLMap[type]}`,
       { ...params },
       setExportLoading,
-      `${nameMap[settleType]}-${exportNameMap[type]}-${getCurrentDate('YY-MM')}.xlsx`,
+      `${nameMap[settleType]}-${exportNameMap[type]}-${getCurrentDate(
+        'YYMM',
+        dataTimeStart,
+      )}-${getCurrentDate('YYMM', dataTimeEnd)}.xlsx`,
     );
   };
 
@@ -105,13 +108,14 @@ export const ExportDataModal: React.FC = (props: any) => {
   return (
     <>
       <Modal
-        title="结算数据导出"
+        title="财务数据导出"
         width={480}
         visible={isModalOpen}
         maskClosable={false}
         destroyOnClose={true}
         onOk={handleOk}
         onCancel={handleCancel}
+        confirmLoading={exportLoading}
       >
         <p>根据维度不同，导出结算数据表，请选择维度以及选择对应的月份</p>
         <Form
@@ -155,7 +159,7 @@ export const ExportDataModal: React.FC = (props: any) => {
         </Form>
       </Modal>
       <span className={commonStyles.operateText} onClick={handleClick}>
-        结算数据导出
+        财务数据导出
       </span>
     </>
   );
