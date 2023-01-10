@@ -52,6 +52,10 @@ const ManualCalculationModal: React.FC<ManualCalculationProp> = (props) => {
           ventingFee: selectRowItem.ventingFee,
           emptyFee: selectRowItem.emptyFee,
           rentalFee: selectRowItem.rentalFee,
+          mileageFee: selectRowItem.mileageFee,
+          tonnageFreight: selectRowItem.tonnageFreight,
+          subsidyFee: selectRowItem.subsidyFee,
+          total: selectRowItem.total,
         }}
         onFinish={handleFinish}
         labelCol={{ flex: '110px' }}
