@@ -1545,6 +1545,7 @@ function PigTable(props: any, ref: any) {
         toolBarRender={() => [
           <RightNormalAction
             getSubmitParams={getSubmitParams}
+            getQueryParams={getQueryParams}
             onDownLoadData={handleDownLoadData}
             setUploadModalVisible={setUploadModalVisible}
             exportLoading={exportLoading}
@@ -1552,6 +1553,7 @@ function PigTable(props: any, ref: any) {
             isCWBCheck={isCWBCheck}
             isZHBCheck={isZHBCheck}
             refreshData={refreshData}
+            settleType={1}
           />,
         ]}
         rowKey="id"
