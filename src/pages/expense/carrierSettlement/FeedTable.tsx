@@ -558,7 +558,7 @@ function FeedTable(props: any, ref: any) {
     setTableData(new_tableData);
   };
 
-  // 鼠标离开行
+  // 保存
   const handleSaveRow = (record: DataType) => {
     setEditRowkey('');
     // 取出当前修改的数据 提交给后台接口
