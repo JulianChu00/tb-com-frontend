@@ -131,13 +131,6 @@ export default function DispatchPage(props: object) {
       const result: any = await editOrder(orderDetail);
       setLoading(false);
       if (result.code !== 200) {
-        if(result.msg.includes('合作有效期')){
-          Modal.warning({
-            title: '操作提示',
-            content: result.msg,
-          });
-          return
-        }
         message.error(result.msg);
         return;
       }
@@ -179,16 +172,9 @@ export default function DispatchPage(props: object) {
       // eslint-disable-next-line @typescript-eslint/no-unused-expressions
       // carrierForm && (await carrierForm.validateFields());
       setLoading(true);
-      const result: any = await editExceptionData(orderDetail);
+      const result = await editExceptionData(orderDetail);
       setLoading(false);
       if (result.code !== 200) {
-        if(result.msg.includes('合作有效期')){
-          Modal.warning({
-            title: '操作提示',
-            content: result.msg,
-          });
-          return
-        }
         message.error(result.msg);
         return;
       }
@@ -263,7 +249,7 @@ export default function DispatchPage(props: object) {
         smsFlag: result.data.smsFlag,
       });
       setEditSuccessVisible(true);
-    } catch (err:any) {
+    } catch (err) {
       setLoading(false);
       message.error(err.msg);
     }
@@ -274,16 +260,9 @@ export default function DispatchPage(props: object) {
       setLoading(true);
       // eslint-disable-next-line @typescript-eslint/no-unused-expressions
       // carrierForm && (await carrierForm.validateFields());
-      const result: any = await orderSchedule(orderDetail);
+      const result = await orderSchedule(orderDetail);
       setLoading(false);
       if (result.code !== 200) {
-        if(result.msg.includes('合作有效期')){
-          Modal.warning({
-            title: '操作提示',
-            content: result.msg,
-          });
-          return
-        }
         message.error(result.msg);
         return;
       }
@@ -314,7 +293,7 @@ export default function DispatchPage(props: object) {
         smsFlag: result.data.smsFlag,
       });
       setDispatchSuccessVisible(true);
-    } catch (err:any) {
+    } catch (err) {
       setLoading(false);
       message.error(err.msg);
     }
@@ -323,7 +302,7 @@ export default function DispatchPage(props: object) {
   const sendMsg = () => {
     setMessageLoading(true);
     smsSend(messageParams)
-      .then((res:any) => {
+      .then((res) => {
         setMessageLoading(false);
         setEditSuccessVisible(false);
         getOrderDetail();

@@ -6,18 +6,13 @@
  * @LastEditTime: 2022-09-29 09:45:35
  */
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import { ActionType, GridContent, ProFormInstance, ProList } from '@ant-design/pro-components';
-import { Button, Space, Modal, Select, message, Radio, AutoComplete } from 'antd';
-import { SwapOutlined } from '@ant-design/icons';
+import { Button, Space, Modal, Select, message, Radio } from 'antd';
+import { ExclamationCircleOutlined, SwapOutlined } from '@ant-design/icons';
 import styles from './transportOrderStyle.less';
 import { IMAGE_PATH, infoType, orderTypeList, transportStatusColor } from '@/utils/common';
-import {
-  getTransportOrderList,
-  getCarrierList,
-  updateTransportStatus,
-  getAllFeedUnit,
-} from '@/services/Logistics';
+import { getTransportOrderList, getCarrierList, updateTransportStatus } from '@/services/Logistics';
 import OrganizationTreeSelect from '@/components/organization/OrganizationTreeSelect';
 import { DefaultOptionType } from 'antd/lib/select';
 import { history, useActivate } from 'umi';
@@ -33,6 +28,7 @@ export default function Index() {
   const [activeStatus, setActiveStatus] = useState<React.Key | undefined>('0');
   const [selectRowKey, setSelectRowKey] = useState([]); //选中数据
   const [selectRowItem, setSelectRowItem] = useState(null); //选中数据
+
   const [data, setData] = useState<any[]>([]);
   const [carrierValue, setCarrierValue] = useState<string>();
   const [useLoading, setLoading] = useState(false);
@@ -42,7 +38,6 @@ export default function Index() {
   // const [queryParams, setQueryParams] = useState({}); //查询参数
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [deptNo, setDeptNo] = useState('');
-  const [allUnloadingFarm, setAllUnloadingFarm] = useState([]); // 所有卸货场
 
   const rowSelection = {
     onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
@@ -131,41 +126,6 @@ export default function Index() {
       message.error(res.msg);
     }
   };
-  const handleParams = (params: object) => {
-    const formParams = { ...formRef.current?.getFieldsValue() };
-    if (formParams.createTime) {
-      formParams.startTime = getFormatDate(formParams.createTime[0], 'YYYY-MM-DD') + ' 00:00:00';
-      formParams.endTime = getFormatDate(formParams.createTime[1], 'YYYY-MM-DD') + ' 23:59:59';
-    }
-    if (formParams.unLoadingTime) {
-      formParams.unLoadingStartTime =
-        getFormatDate(formParams.unLoadingTime[0], 'YYYY-MM-DD') + ' 00:00:00';
-      formParams.unLoadingEndTime =
-        getFormatDate(formParams.unLoadingTime[1], 'YYYY-MM-DD') + ' 23:59:59';
-    }
-    if (formParams.orderType == '0') delete formParams.orderType;
-    if (formParams.unLoadingPlace) {
-      formParams.unloadingFarm = formParams.unLoadingPlace.toString();
-    }
-
-    formParams.pageNum = params.current ? params.current : 0;
-    formParams.pageSize = params.pageSize ? params.pageSize : 10;
-    if (activeStatus != '0') formParams.status = activeStatus;
-    if (carrierValue) formParams.carrierId = carrierValue;
-    if (deptNo) formParams.deptNo = deptNo;
-    delete formParams.createTime;
-    delete formParams.unLoadingTime;
-    delete formParams.unLoadingPlace;
-    for (const key in formParams) {
-      if (
-        Object.prototype.hasOwnProperty.call(formParams, key) &&
-        typeof formParams[key] == 'string'
-      ) {
-        formParams[key] = formParams[key].trim();
-      }
-    }
-    return formParams;
-  };
   const downLoadData = (queryParams: any) => {
     queryParams.pageSize = 99999999;
     queryParams.pageNum = 1;
@@ -181,36 +141,9 @@ export default function Index() {
   const chooseOrderType = (e: any) => {
     setOrderType(e.target.value);
   };
-  // 获取所有卸货场
-  const getAllUnloadingFarm = () => {
-    getAllFeedUnit({
-      feedUnitName: '', // 可选
-    }).then((res: any) => {
-      if (res.code == 200) {
-        const newData = res.data.map((item: any) => {
-          return {
-            ...item,
-            value: item.departmentCode,
-            label: item.departmentName,
-          };
-        });
-        setAllUnloadingFarm(newData);
-      }
-    });
-  };
   const handleChange = (newValue: string) => {
     setCarrierValue(newValue);
   };
-
-  const onSearch = (text: string) => {
-    const filterList = allUnloadingFarm.filter((it: any) => it.departmentName.indexOf(text) > -1);
-    setOptions(filterList);
-  };
-
-  useEffect(() => {
-    getAllUnloadingFarm();
-  }, []);
-
   const options = data.map((d) => <Option key={d.id}>{d.carrierName}</Option>);
   return (
     <GridContent>
@@ -227,7 +160,28 @@ export default function Index() {
         }}
         request={async (params) => {
           setLoading(true);
-          const formParams = handleParams(params);
+          const formParams = { ...formRef.current?.getFieldsValue() };
+          if (formParams.createTime) {
+            formParams.startTime =
+              getFormatDate(formParams.createTime[0], 'YYYY-MM-DD') + ' 00:00:00';
+            formParams.endTime =
+              getFormatDate(formParams.createTime[1], 'YYYY-MM-DD') + ' 23:59:59';
+          }
+          if (formParams.orderType == '0') delete formParams.orderType;
+
+          formParams.pageNum = params.current ? params.current : 0;
+          formParams.pageSize = params.pageSize ? params.pageSize : 10;
+          if (activeStatus != '0') formParams.status = activeStatus;
+          if (carrierValue) formParams.carrierId = carrierValue;
+          // delete params.current;
+          delete formParams.createTime;
+          formParams.transportOrderNo &&
+            (formParams.transportOrderNo = formParams.transportOrderNo.trim());
+          formParams.dispatcher && (formParams.dispatcher = formParams.dispatcher.trim());
+          formParams.telephone && (formParams.telephone = formParams.telephone.trim());
+          formParams.carNo && (formParams.carNo = formParams.carNo.trim());
+          deptNo && (formParams.deptNo = deptNo);
+          // setQueryParams(params);
           const result = await getTransportOrderList(formParams);
           setTotal(result.groupTotal);
           return result;
@@ -294,7 +248,7 @@ export default function Index() {
             dataIndex: 'transportOrderNo',
             search: true,
             render: (_, row) => {
-              const { transportOrderNo, createTime, specialSwitch, emptyMileage } = row;
+              const { transportOrderNo, createTime, specialSwitch } = row;
               return (
                 <Space size={20} className={styles.title}>
                   <span>运输单编号【{transportOrderNo || '--'}】</span>
@@ -304,7 +258,6 @@ export default function Index() {
                   ) : (
                     <></>
                   )}
-                  {emptyMileage ? <img style={{width:'16px'}} src={`${IMAGE_PATH}/balloon.png`}></img>: ''}
                 </Space>
               );
             },
@@ -506,38 +459,6 @@ export default function Index() {
             width: 150,
             ellipsis: true,
           },
-          unLoadingTime: {
-            title: '卸货时间',
-            ellipsis: true,
-            width: 150,
-            valueType: 'dateRange',
-            // initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
-          },
-          unLoadingPlace: {
-            title: '卸货场',
-            width: 150,
-            ellipsis: true,
-            // valueType: 'select',
-            // valueEnum: orderTypeList,
-            // fieldProps: {
-            //   options: allUnloadingFarm,
-            //   showSearch: true,
-            //   mode: 'multiple',
-            //   maxTagCount: 'responsive',
-            // },
-            // renderFormItem: () => {
-            //   return (
-            //     <div style={{ width: '100%' }}>
-            //       <AutoComplete
-            //         options={allUnloadingFarm}
-            //         // onSearch={onSearch}
-            //         // onSelect={onSelect}
-            //         placeholder="请输入公司名称"
-            //       />
-            //     </div>
-            //   );
-            // },
-          },
           deptNo: {
             title: '订单发起部门',
             width: 150,
@@ -548,7 +469,7 @@ export default function Index() {
             formItemProps: { label: '组织&部门' },
             renderFormItem: () => {
               return (
-                <div style={{ width: '100%' }}>
+                <div style={{ width: 300 }}>
                   <OrganizationTreeSelect
                     showSearch={true}
                     onChange={(val: []) => {
