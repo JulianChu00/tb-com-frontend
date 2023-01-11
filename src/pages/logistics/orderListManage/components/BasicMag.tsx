@@ -10,7 +10,7 @@ import { getFormatDate, getMomentDate } from '@/utils/utils';
 import { Divider, Descriptions, Input, DatePicker, InputNumber, Select, message } from 'antd';
 import styles from '../dispatchStyle.less';
 import type { Moment } from 'moment';
-import { history } from 'umi';
+import { history, useModel } from 'umi';
 import { getAllFeedUnit, getAllFeedFarm } from '@/services/Logistics';
 import { queryAllCompany } from '@/services/Freight';
 import { getAllL3DeptList } from '@/services/System';
@@ -20,12 +20,12 @@ interface BasicMagProps {
   updateData: (value: any, key: string) => void;
   allTZType: [];
 }
-// 获取当前用户角色
-const userRoles = sessionStorage.getItem('userRoles')
-// 是否特殊角色-运输业务部调度专员 ysywbddzy-sz，ysywbddzy-sl
-const specialRoles = userRoles && (userRoles.includes('ysywbddzy') || userRoles.includes('zbgl'))
 
 const BasicMag: React.FC<BasicMagProps> = (props: any) => {
+  // 获取当前用户角色
+  const userRoles = sessionStorage.getItem('userRoles');
+  // 是否特殊角色-运输业务部调度专员 ysywbddzy-sz，ysywbddzy-sl
+  const specialRoles = userRoles && (userRoles.includes('ysywbddzy') || userRoles.includes('zbgl'));
   const [allCompany, setAllCompany] = useState([]);
   const { detailInfo, updateData, editable, from, allTZType, component } = props;
   const { orderInfo = {}, transportOrderInfo = {} } = detailInfo;
@@ -181,7 +181,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
       if (res.code === 200) {
         const data: any = res.data;
         data.forEach((item: any) => {
-          item.value = item.deptId;
+          item.value = `${item.deptId}`;
           item.label = item.deptName;
         });
         setAllRegions(data);
@@ -218,7 +218,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
   // 切换归属大区
   const changeBelongRegionId = (v, key) => {
     const currentRegion: any = allRegions.find((item) => {
-      return item.deptId === v;
+      return item.deptId == v;
     });
     updateData(
       {
