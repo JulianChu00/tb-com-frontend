@@ -35,8 +35,7 @@ export async function getInitialState(): Promise<{
   const fetchUserInfo = async () => {
     try {
       const msg: any = await getUserInfo({});
-      const { roles = [] } = msg;
-      sessionStorage.setItem('userRoles', roles);
+
       setRole(msg.iswladmin);
       return msg;
     } catch (error) {

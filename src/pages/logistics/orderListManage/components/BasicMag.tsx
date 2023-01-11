@@ -10,34 +10,26 @@ import { getFormatDate, getMomentDate } from '@/utils/utils';
 import { Divider, Descriptions, Input, DatePicker, InputNumber, Select, message } from 'antd';
 import styles from '../dispatchStyle.less';
 import type { Moment } from 'moment';
-import { history, useModel } from 'umi';
+import { history } from 'umi';
 import { getAllFeedUnit, getAllFeedFarm } from '@/services/Logistics';
 import { queryAllCompany } from '@/services/Freight';
-import { getAllL3DeptList } from '@/services/System';
 const { Option } = Select;
 interface BasicMagProps {
   detailInfo: object;
   updateData: (value: any, key: string) => void;
   allTZType: [];
 }
-
 const BasicMag: React.FC<BasicMagProps> = (props: any) => {
-  // 获取当前用户角色
-  const userRoles = sessionStorage.getItem('userRoles');
-  // 是否特殊角色-运输业务部调度专员 ysywbddzy-sz，ysywbddzy-sl
-  const specialRoles = userRoles && (userRoles.includes('ysywbddzy') || userRoles.includes('zbgl'));
   const [allCompany, setAllCompany] = useState([]);
-  const { detailInfo, updateData, editable, from, allTZType, component } = props;
-  const { orderInfo = {}, transportOrderInfo = {} } = detailInfo;
+  const { detailInfo, updateData, editable, from, allTZType } = props;
+  const orderInfo = detailInfo.orderInfo || {};
   const { orderType, unloadingFarmId } = orderInfo;
-  const { belongRegion, belongRegionId } = transportOrderInfo;
   const [loadingPhoneTip, setloadingPhoneTip] = useState('联系方式必填且格式正确');
   const [phoneTip, setPhoneTip] = useState('联系方式必填且格式正确');
   const [allLoadingFarm, setAllLoadingFarm] = useState([]); // 所有装货场
   const [allUnloadingFarm, setAllUnloadingFarm] = useState([]); // 所有卸货场
   const [allTZFarm, setAllTZFarm] = useState([]); // 所有屠宰场
   const [unloadingLabel, setUnloadingLabel] = useState('1');
-  const [allRegions, setAllRegions] = useState([]); // 所有归属大区
 
   const inputOnChange = (value: string | Moment | null | object, key: string) => {
     const obj = { ...orderInfo, [key]: value };
@@ -175,21 +167,6 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
       }
     });
   };
-  // 获取所有归属大区
-  const getAllRegions = () => {
-    getAllL3DeptList().then((res: any) => {
-      if (res.code === 200) {
-        const data: any = res.data;
-        data.forEach((item: any) => {
-          item.value = `${item.deptId}`;
-          item.label = item.deptName;
-        });
-        setAllRegions(data);
-      } else {
-        setAllRegions([]);
-      }
-    });
-  };
   // select【运输单运费归属】获取freightAttribution
   const changeCompany = (value: any) => {
     const currentOption = allCompany.find((item) => {
@@ -215,20 +192,6 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
       'orderInfo',
     );
   };
-  // 切换归属大区
-  const changeBelongRegionId = (v, key) => {
-    const currentRegion: any = allRegions.find((item) => {
-      return item.deptId == v;
-    });
-    updateData(
-      {
-        ...transportOrderInfo,
-        belongRegionId: v,
-        belongRegion: currentRegion?.deptName,
-      },
-      'transportOrderInfo',
-    );
-  };
   useEffect(() => {
     getAllLoadingFarm();
     getCompanyOptions();
@@ -237,7 +200,6 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     if (unloadingFarmId === '-1') {
       setUnloadingLabel('2');
     }
-    getAllRegions();
   }, [allTZType, unloadingFarmId]);
   return (
     <Fragment>
@@ -544,25 +506,8 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
                 <Option value="1">否</Option>
               </Select>
             </td>
-            <td style={{ display: component && specialRoles ? 'table-cell' : 'none' }}>归属大区</td>
-            <td style={{ display: component && specialRoles ? 'table-cell' : 'none' }}>
-              <Select
-                showSearch
-                value={belongRegionId}
-                allowClear
-                options={allRegions}
-                onChange={(e) => {
-                  changeBelongRegionId(e, 'belongRegionId');
-                }}
-                filterOption={(input, option) =>
-                  (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
-                }
-                className={styles.inputItem}
-                status={!belongRegionId && specialRoles ? 'error' : ''}
-              />
-            </td>
             <td>备注说明</td>
-            <td colSpan={3}>
+            <td colSpan={5}>
               <Input
                 disabled={!editable}
                 maxLength={1000}
