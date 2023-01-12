@@ -525,7 +525,6 @@ function FeedTable(props: any, ref: any) {
         settleModifyInfoList: [{ ...selectRowItem, rentalFee }] as any,
       });
       const params = {
-        rentalFee,
         tonnageFreight,
         total,
         id: selectRowItem.id,
@@ -1410,6 +1409,7 @@ function FeedTable(props: any, ref: any) {
             isCWBCheck={isCWBCheck}
             isZHBCheck={isZHBCheck}
             refreshData={refreshData}
+            settleType={4}
           />,
         ]}
         rowKey="id"

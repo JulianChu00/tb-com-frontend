@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-01-12 11:39:44
+ * @LastEditTime: 2022-07-14 15:11:19
  */
 import React, { useState, useEffect } from 'react';
 import { CheckCircleFilled, LeftOutlined } from '@ant-design/icons';
@@ -16,7 +16,6 @@ import MileageCost from '../orderListManage/components/MileageCost';
 import GoodsTable from '../orderListManage/components/GoodsTable';
 import OtherMsg from '../orderListManage/components/OtherMsg';
 import DispatchIndex from '../orderListManage/components/dispatch/Index';
-import CancelModel from './CancelModel';
 import styles from '../orderListManage/dispatchStyle.less';
 import {
   cancelTransportOrder,
@@ -28,9 +27,6 @@ import { Loading } from '@/components/Loading';
 import { getDictByType } from '@/services/System';
 
 export default function TransportOrderDetail(props: object) {
-  const userInfo = JSON.parse(sessionStorage.getItem('userInfo') || '{}');
-  const { userName } = userInfo;
-
   const { transportOrderNo, from } = props.location.query; // url传递的参数
   const [orderDetail, setOrderDetail] = useState<any>({});
   const [loading, setLoading] = useState(false);
@@ -39,11 +35,9 @@ export default function TransportOrderDetail(props: object) {
   const [editSuccessVisible, setEditSuccessVisible] = useState(false); // 订单修改/取消订单弹窗
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [emptyMileage, setEmptyMileage] = useState(0); // 最终提交的放空里程，需绑定到orderDetail.transportOrderInfo里
-  const [allTZType, setAllTZType] = useState([]); // 所有屠宰类型下拉
-  const [allPigType, setAllPigType] = useState([]); // 所有生猪类型下拉
-  const [allFeedType, setAllFeedType] = useState([]); // 所有饲料类型下拉
-  const [cancelModalVisible, setCancelModalVisible] = useState(false); //取消运输单确认弹窗
-  const [differentUser, setDifferentUser] = useState(false);
+  const [allTZType, setAllTZType] = useState([]) // 所有屠宰类型下拉
+  const [allPigType, setAllPigType] = useState([]) // 所有生猪类型下拉
+  const [allFeedType, setAllFeedType] = useState([]) // 所有饲料类型下拉
 
   const getOrderDetail = async () => {
     setLoading(true);
@@ -71,15 +65,15 @@ export default function TransportOrderDetail(props: object) {
     }
   };
 
-  const calEmptyMileage = (data: any) => {
+  const calEmptyMileage = (data:any) => {
     const { nodeRequiredList } = data;
-    let beginNode: any, endNode: any;
-    nodeRequiredList.forEach((node: any) => {
+    let beginNode:any, endNode:any;
+    nodeRequiredList.forEach((node:any) => {
       if (node.nodeCode == '1') beginNode = node;
       if (node.nodeCode == '4') endNode = node;
     });
     let totalMileage = endNode.mileageValue - beginNode.mileageValue;
-    totalMileage = totalMileage > 0 ? +totalMileage.toFixed(2) : 0;
+    totalMileage = totalMileage > 0 ? +(totalMileage.toFixed(2)) : 0;
     setEmptyMileage(totalMileage);
   };
 
@@ -111,30 +105,22 @@ export default function TransportOrderDetail(props: object) {
         if (res.code == 200) {
           key === 'goods_type_pig' && setAllPigType(res.data);
           key === 'goods_type_feed' && setAllFeedType(res.data);
-          if (key === 'unloading_tz') {
-            if (res.data) {
-              const arr = res.data.map((item: any) => {
+          if(key === 'unloading_tz'){
+            if(res.data){
+              const arr = res.data.map((item:any)=>{
                 return {
-                  unloadingFarmId: item.dictValue,
-                  unloadingFarm: item.dictLabel,
+                  unloadingFarmId:item.dictValue, 
+                  unloadingFarm:item.dictLabel,
                   value: item.dictValue,
                   label: item.dictLabel,
-                };
-              });
+                }
+              })
               setAllTZType(arr);
             }
           }
         }
       });
     }
-  };
-  // 再次校验创建人
-  const validateConfirm = () => {
-    const { transportOrderInfo } = orderDetail;
-    if (userName !== transportOrderInfo.dispatcher) {
-      setDifferentUser(true);
-    }
-    setCancelModalVisible(true);
   };
   // 取消运输单
   const cancelOrder = async () => {
@@ -147,14 +133,12 @@ export default function TransportOrderDetail(props: object) {
         return;
       }
       setEditSuccessVisible(true);
-      setCancelModalVisible(false);
-      setDifferentUser(false);
     } catch (err: any) {
       setLoading(false);
       message.error(err.msg);
     }
   };
-  const validateData = (isEmptyFn: boolean = false) => {
+  const validateData = (isEmptyFn:boolean=false) => {
     return new Promise<void>((resolve, reject) => {
       const nodeRequiredList = orderDetail.nodeRequiredList;
       const mileageAndFeeInfo = orderDetail.mileageAndFeeInfo;
@@ -203,7 +187,7 @@ export default function TransportOrderDetail(props: object) {
     try {
       setLoading(true);
       const { mileageAndFeeInfo, transportOrderInfo } = orderDetail;
-      transportOrderInfo.emptyMileage = null;
+      transportOrderInfo.emptyMileage = null
       const result: any = await saveTransportOrder({ mileageAndFeeInfo, transportOrderInfo });
       setLoading(false);
       if (result.code != 200) {
@@ -221,7 +205,7 @@ export default function TransportOrderDetail(props: object) {
     setConfirmVisible(false);
     try {
       const { mileageAndFeeInfo, transportOrderInfo } = orderDetail;
-      transportOrderInfo.emptyMileage = null;
+      transportOrderInfo.emptyMileage = null
       setLoading(true);
       const result: any = await confirmTransportOrder({ mileageAndFeeInfo, transportOrderInfo });
       setLoading(false);
@@ -238,9 +222,9 @@ export default function TransportOrderDetail(props: object) {
 
   const changeEmptyMileage = (e) => {
     const { value } = e.target;
-    if (isNaN(value) || +value < 0) {
-      message.warning('请输入正数');
-      return;
+    if(isNaN(value) || +value < 0){
+      message.warning('请输入正数')
+      return
     }
     const {
       transportOrderInfo,
@@ -254,19 +238,19 @@ export default function TransportOrderDetail(props: object) {
   // 放空处理
   const emptyFn = async () => {
     const { mileageAndFeeInfo, transportOrderInfo } = orderDetail;
-    transportOrderInfo.emptyMileage = emptyMileage;
+    transportOrderInfo.emptyMileage = emptyMileage
     const result: any = await confirmTransportOrder({ mileageAndFeeInfo, transportOrderInfo });
     if (result.code != 200) {
       message.error(result.msg);
     }
-    getOrderDetail();
+    getOrderDetail()
     setIsModalOpen(false);
   };
   // 取消放空处理
   const handleCancel = () => {
     setIsModalOpen(false);
   };
-  const validateFn = async (isEmptyFn: boolean = false) => {
+  const validateFn = async (isEmptyFn:boolean = false) => {
     try {
       const result = await validateData(isEmptyFn);
       console.log(result);
@@ -277,7 +261,15 @@ export default function TransportOrderDetail(props: object) {
     }
   };
   const confirmCancel = () => {
-    validateConfirm();
+    Modal.confirm({
+      content: '确认取消运输单吗？',
+      okText: '确认',
+      cancelText: '取消',
+      centered: true,
+      onOk: () => {
+        cancelOrder();
+      },
+    });
   };
   const orderDetailProps = {
     detailInfo: orderDetail || {},
@@ -288,24 +280,15 @@ export default function TransportOrderDetail(props: object) {
   const basicProps = {
     ...orderDetailProps,
     allTZType,
-    component: 'transport',
-  };
+    component: 'transport'
+  }
   const goodsProps = {
     ...orderDetailProps,
     allPigType,
-    allFeedType,
-  };
-  const cancelModalProps = {
-    cancelModalVisible,
-    differentUser,
-    transportOrderNo,
-    orderDetail,
-    setCancelModalVisible,
-    cancelOk: cancelOrder,
-  };
+    allFeedType
+  }
   return (
     <div className={styles.dispatchWarp}>
-      {cancelModalVisible ? <CancelModel {...cancelModalProps} /> : ''}
       <Loading show={loading} tip="加载中" />
       <Space align="baseline" className={styles.pageHeader}>
         <div
@@ -337,7 +320,11 @@ export default function TransportOrderDetail(props: object) {
         onOk={emptyFn}
         onCancel={handleCancel}
       >
-        <Input suffix="KM" value={emptyMileage} onChange={changeEmptyMileage} />
+        <Input
+          suffix="KM"
+          value={emptyMileage}
+          onChange={changeEmptyMileage}
+        />
       </Modal>
       <Space size={20} align="center" className={styles.btnGroup}>
         {/* 只有司机已接单并点发车的才可已进行放空处理 */}

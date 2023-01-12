@@ -359,7 +359,7 @@ export default function Index() {
           }}
           pagination={{
             pageSize: 20,
-            size: 'small'
+            size: 'small',
           }}
           rowSelection={{
             ...rowSelection,
@@ -439,7 +439,17 @@ export default function Index() {
                       &nbsp;
                       {phone || '--'}
                     </a>
-                    <Tag color="#87d068">{approvalStatus || '待审核'}</Tag>
+                    <Tag
+                      color={
+                        approvalStatus === '已审核'
+                          ? '#87d068'
+                          : approvalStatus === '已删除'
+                          ? 'red'
+                          : 'orange'
+                      }
+                    >
+                      {approvalStatus || '待审核'}
+                    </Tag>
                   </Space>
                 );
               },
@@ -476,6 +486,7 @@ export default function Index() {
                     onClick={() => {
                       editDriver(row);
                     }}
+                    disabled={row.approvalStatus==='待审核'}
                   >
                     查看编辑
                   </Button>
@@ -542,7 +553,7 @@ export default function Index() {
               valueType: 'dateRange',
             },
           }}
-          headerTitle={
+          /* headerTitle={
             <Space size={10}>
               {currentUser.iswladmin ? (
                 <>
@@ -572,10 +583,10 @@ export default function Index() {
                 <></>
               )}
             </Space>
-          }
+          } */
           toolbar={{
             actions: [
-              <Button key="add" onClick={addDriver}>
+              <Button key="add" type="primary" onClick={addDriver}>
                 新增
               </Button>,
               <Button key="export" loading={exportLoading} onClick={downLoadData}>

@@ -3,7 +3,7 @@
  * @Description: 文件上传
  * @Autor: zsf
  * @Date: 2022-07-12 10:22:35
- * @LastEditTime: 2023-01-12 16:02:41
+ * @LastEditTime: 2022-09-14 11:04:12
  */
 import { InboxOutlined, LoadingOutlined, UploadOutlined } from '@ant-design/icons';
 import { message, Upload, Space, Button } from 'antd';
@@ -22,19 +22,10 @@ interface uploadProps {
   onChange: (val: any) => void;
   setIsError: (val: boolean) => void;
   setImportFile: (val: any) => void;
-  beforeUpload: (file: RcFile) => boolean;
+  beforeUpload: (file: RcFile)=> boolean;
 }
 const UploadFile: React.FC<uploadProps> = (props) => {
-  const {
-    imgPath,
-    accept,
-    onChange,
-    value,
-    isOrder,
-    setImportFile,
-    setIsError,
-    beforeUpload = null,
-  } = props;
+  const { imgPath, accept, onChange, value, isOrder, setImportFile, setIsError, beforeUpload=null } = props;
   const [uploading, setUploading] = useState(false); //上传Loading
   const defaultExtention = '.doc,.docx,.zip,.rar,.pdf,.jpeg,.png';
   let listType = 'text';
@@ -52,8 +43,8 @@ const UploadFile: React.FC<uploadProps> = (props) => {
       },
     ];
     const { fileName } = value;
-    const [name, filetype] = fileName.split('.');
-    if (['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'svg'].includes(filetype)) {
+    const [name,filetype] = fileName.split('.')    
+    if(['jpg','jpeg','png','gif','bmp','webp','svg'].includes(filetype)){
       listType = 'picture-card';
     }
   }
@@ -110,7 +101,7 @@ const UploadFile: React.FC<uploadProps> = (props) => {
       }
     },
     onDrop(e) {},
-    beforeUpload,
+    beforeUpload
   };
   const uploadProps = {
     name: 'file',
@@ -159,7 +150,7 @@ const UploadFile: React.FC<uploadProps> = (props) => {
                 value.fileName
               }&filePath=${encodeURIComponent(value.filePath)}`}
               alt="avatar"
-              style={{ maxWidth: '100%', width: 'auto', height: '100%' }}
+              style={{ maxWidth: '100%', width: 'auto' }}
             />
           ) : (
             <Button icon={<UploadOutlined />}>Upload</Button>
