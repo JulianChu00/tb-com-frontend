@@ -218,6 +218,8 @@ export default function CarTable(props: any) {
     });
     copy.splice(index, 1);
     setTableData(copy);
+    updateData(copy, 'orderVehicle');
+
     return;
   };
   // 跳转
