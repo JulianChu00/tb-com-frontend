@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2022-12-01 14:37:16
+ * @LastEditTime: 2023-01-12 09:01:02
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -487,6 +487,7 @@ export default function Index() {
                 transportPermitFileId,
                 createTime,
                 relRegionalNames,
+                carrierSapCode,
               } = row;
               return (
                 <div>
@@ -510,6 +511,7 @@ export default function Index() {
                       )}
 
                       <span>公司资质【{qualification || '-'}】</span>
+                      <span>sap编码【{carrierSapCode || '-'}】</span>
                     </Space>
                   </div>
                   <div>
