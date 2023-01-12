@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-01-12 09:27:18
+ * @LastEditTime: 2023-01-12 11:34:56
  */
 import React, { useState, useEffect } from 'react';
 import { CheckCircleFilled, LeftOutlined } from '@ant-design/icons';
@@ -275,16 +275,7 @@ export default function TransportOrderDetail(props: object) {
     }
   };
   const confirmCancel = () => {
-    Modal.confirm({
-      content: '确认取消运输单吗？',
-      okText: '确认',
-      cancelText: '取消',
-      centered: true,
-      onOk: () => {
-        // cancelOrder();
-        validateConfirm();
-      },
-    });
+    validateConfirm();
   };
   const orderDetailProps = {
     detailInfo: orderDetail || {},

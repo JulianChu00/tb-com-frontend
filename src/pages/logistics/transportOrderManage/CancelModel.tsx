@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-01-12 09:13:22
- * @LastEditTime: 2023-01-12 09:26:05
+ * @LastEditTime: 2023-01-12 11:33:48
  */
 import React from 'react';
 import { Modal } from 'antd';
@@ -21,7 +21,7 @@ export default function CancelModel(props: any) {
   };
   return (
     <Modal
-      title="确认取消订单"
+      title="确认取消运输单"
       visible={cancelModalVisible}
       onOk={cancelOk}
       onCancel={cancelCancel}
