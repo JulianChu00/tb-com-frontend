@@ -151,11 +151,11 @@ export default function CarTable(props: any) {
 
     if (secondDriver) arr.push(secondDriver);
     setCurrentCarDriverOptions(arr);
-
     // 同步数据
     const keyVals = [
       { carNo: option.plateNumber },
       { carrierId: option.carrierId },
+      { carTypeDesc: option.carTypeDesc },
       { carrierName: option.carrierName },
       { manageCompanyDesc: option.manageCompanyDesc },
       { driverId: option.driverId },
