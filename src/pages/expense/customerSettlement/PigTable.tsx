@@ -523,6 +523,10 @@ function PigTable(props: any, ref: any) {
         ] as any,
       });
       const params = {
+        emptyFee,
+        rentalFee,
+        shuntingFee,
+        ventingFee,
         mileageFee,
         total,
         id: selectRowItem.id,
@@ -1688,7 +1692,6 @@ function PigTable(props: any, ref: any) {
             isCWBCheck={isCWBCheck}
             isZHBCheck={isZHBCheck}
             refreshData={refreshData}
-            settleType={3}
           />,
         ]}
         rowKey="id"

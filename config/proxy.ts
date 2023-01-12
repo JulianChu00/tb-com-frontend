@@ -1,9 +1,9 @@
 /*
- * @fileTile: 
- * @Description: 
+ * @fileTile:
+ * @Description:
  * @Autor: zsf
  * @Date: 2022-05-09 09:16:35
- * @LastEditTime: 2022-07-19 18:40:33
+ * @LastEditTime: 2023-01-12 11:31:45
  */
 /*
  * @description:
@@ -32,30 +32,30 @@ export default {
   },
   dev: {
     '/uncheck': {
-      target: 'http://10.35.2.59:8888/web',
-      // target: 'http://10.35.2.61:8888/web',
+      target: 'http://10.35.2.61:8888/web',
+      // target: 'http://172.25.5.38:8888',
       // target: 'http://172.25.7.193:8888',
       changeOrigin: true,
       pathRewrite: { '^': '' },
     },
     '/system': {
-      target: 'http://10.35.2.59:8888/web',
-      // target: 'http://10.35.2.61:8888/web',
+      target: 'http://10.35.2.61:8888/web',
+      // target: 'http://172.25.5.38:8888',
       // target: 'http://172.25.7.193:8888',
 
       changeOrigin: true,
       pathRewrite: { '^': '' },
     },
     '/logistics': {
-      target: 'http://10.35.2.59:8888/web',
-      // target: 'http://10.35.2.61:8888/web',
+      target: 'http://10.35.2.61:8888/web',
+      // target: 'http://172.25.5.38:8888',
       // target: 'http://172.25.7.193:8888',
       changeOrigin: true,
       pathRewrite: { '^': '' },
     },
     '/fileStorage': {
-      target: 'http://10.35.2.59:8888/web',
-      // target: 'http://10.35.2.61:8888/web',
+      target: 'http://10.35.2.61:8888/web',
+      // target: 'http://172.25.4.203:8888',
       // target: 'http://172.25.7.193:8888',
       changeOrigin: true,
       pathRewrite: { '^': '' },
@@ -72,7 +72,6 @@ export default {
       changeOrigin: true,
       pathRewrite: { '^': '' },
     },
-
   },
   pre: {
     '/uncheck': {
@@ -85,6 +84,5 @@ export default {
       changeOrigin: true,
       pathRewrite: { '^': '' },
     },
-
   },
 };

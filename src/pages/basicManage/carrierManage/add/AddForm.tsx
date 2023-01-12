@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-02-09 08:58:41
- * @LastEditTime: 2022-11-18 09:34:24
+ * @LastEditTime: 2023-01-12 14:29:41
  */
 import React, { useState, useEffect } from 'react';
 import moment from 'moment';
@@ -168,6 +168,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
       addCarrier(params).then((res: any) => {
         if (res.code === 200) {
           message.success('新增成功！');
+          refreshData();
           handleCancel();
           if (isAdmin) {
             handleAddRelate(res.data);
@@ -387,6 +388,22 @@ const AddForm: React.FC<addFromProps> = (props) => {
                 ]}
               >
                 <RangePicker style={{ width: '100%' }} />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row>
+            <Col span={12}>
+              <Form.Item
+                label="承运商SAP编码"
+                name="carrierSapCode"
+                rules={[
+                  {
+                    pattern: /^[0-9]{10}$/,
+                    message: '请输入10位数字',
+                  },
+                ]}
+              >
+                <Input />
               </Form.Item>
             </Col>
           </Row>
