@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2022-08-02 18:16:17
+ * @LastEditTime: 2023-01-12 15:49:28
  */
 import React, { useState, useEffect } from 'react';
 import { LeftOutlined } from '@ant-design/icons';
@@ -351,25 +351,25 @@ export default function DispatchPage(props: object) {
           orderInfo.orderType
         )
       ) {
-        reject(false);
+        reject('基础信息不全');
       }
       if (
         !phoneReg.test(orderInfo.loadingPointTelephone) ||
         !phoneReg.test(orderInfo.unloadingPointTelephone)
       ) {
-        reject(false);
+        reject('装货点或卸货点联系方式格式不对');
       }
       orderVehicle.forEach((ele) => {
         if (!(ele.carNo && ele.carrierName && ele.driverName && ele.telephone)) {
-          reject(false);
+          reject('车辆重新选择或者更新数据');
         }
         if (!phoneReg.test(ele.telephone)) {
-          reject(false);
+          reject('车辆信息中联系方式格式不对');
         }
       });
       orderGoods.forEach((ele) => {
         if (!(ele.goodsType && ele.goodsNumber && ele.goodsAvgWeight)) {
-          reject(false);
+          reject('货物信息不全');
         }
       });
       resolve(true);
@@ -433,6 +433,7 @@ export default function DispatchPage(props: object) {
       confirm(type);
     } catch (error) {
       console.log(error);
+      message.error(error);
     }
   };
   const toTransportOrder = () => {
