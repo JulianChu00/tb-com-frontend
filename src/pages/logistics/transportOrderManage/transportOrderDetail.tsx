@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-01-12 11:34:56
+ * @LastEditTime: 2023-01-12 11:39:44
  */
 import React, { useState, useEffect } from 'react';
 import { CheckCircleFilled, LeftOutlined } from '@ant-design/icons';
@@ -147,6 +147,8 @@ export default function TransportOrderDetail(props: object) {
         return;
       }
       setEditSuccessVisible(true);
+      setCancelModalVisible(false);
+      setDifferentUser(false);
     } catch (err: any) {
       setLoading(false);
       message.error(err.msg);
