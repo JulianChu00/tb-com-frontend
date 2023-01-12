@@ -530,6 +530,7 @@ function PigTable(props: any, ref: any) {
         settleModifyInfoList: [{ ...selectRowItem, rentalFee }] as any,
       });
       const params = {
+        rentalFee,
         subsidyFee,
         total,
         id: selectRowItem.id,

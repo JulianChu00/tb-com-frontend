@@ -59,7 +59,32 @@ export default function CarTable(props: any) {
             item['name&phone'] = item.driverName + '-' + item.phone;
           });
         setDriverOptions(data);
+        getDriverList(data);
       }
+    });
+  };
+  const getDriverList = (data: any) => {
+    dataSource.forEach((item: any) => {
+      // 获取司机
+      let firstDriver: any, secondDriver: any;
+      for (let i = 0; i < data.length; i++) {
+        // console.log(item.driverId, data[i].driverId);
+        if (item.driverId == data[i].driverId) {
+          firstDriver = data[i];
+        }
+
+        if (item.secondDriverId == data[i].driverId) {
+          secondDriver = data[i];
+        }
+      }
+      let arr: any = [],
+        telephone: any;
+      if (firstDriver) {
+        arr = [firstDriver];
+        telephone = firstDriver.phone;
+      }
+      if (secondDriver) arr.push(secondDriver);
+      item.currentCarDriverOptions = arr;
     });
   };
   // 标记开关切换
@@ -128,12 +153,15 @@ export default function CarTable(props: any) {
     // 同步数据
     const keyVals = [
       { carNo: option.plateNumber },
+      { carrierId: option.carrierId },
+      { carTypeDesc: option.carTypeDesc },
       { carrierName: option.carrierName },
       { manageCompanyDesc: option.manageCompanyDesc },
       { driverId: option.driverId },
       { driverName: option.driverName },
       { telephone },
       { carSubAttributeDesc: option.carSubAttributeDesc },
+      { currentCarDriverOptions: arr },
     ];
     // 判断是否打开开关
     let specialSwitch = 0;
@@ -163,6 +191,7 @@ export default function CarTable(props: any) {
     const copy = [...tableData];
     copy.push(newLine);
     setTableData(copy);
+    // updateData([...copy], 'orderVehicle');
   };
   // 编辑行
   const editRow = (row: any) => {
@@ -188,6 +217,8 @@ export default function CarTable(props: any) {
     });
     copy.splice(index, 1);
     setTableData(copy);
+    updateData(copy, 'orderVehicle');
+
     return;
   };
   // 跳转
@@ -261,9 +292,9 @@ export default function CarTable(props: any) {
           <Select
             showSearch
             style={{ width: 180 }}
-            options={currentCarDriverOptions}
+            options={record.currentCarDriverOptions}
             fieldNames={{ label: 'name&phone', value: 'driverId' }}
-            value={record.driverId}
+            value={record.driverId ? Number(record.driverId) : ''}
             onChange={(...arg) => changeDriver(record, arg)}
             filterOption={(input, option) => {
               return option?.['name&phone'].toLowerCase().includes(input.toLowerCase());
