@@ -60,8 +60,15 @@ export default function Index() {
   const [driverOrder, setDriverOrder] = useState(1); // 第几司机
   const rowSelection = {
     onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
-      setSelectRowKey(selectedRowKeys);
-      setSelectRowItem(selectedRows);
+      const approvalPending = selectedRows.find((item: any) => {
+        return item.carStateCode === 4;
+      });
+      if (approvalPending) {
+        message.warning('无法操作审核中的数据');
+      } else {
+        setSelectRowKey(selectedRowKeys);
+        setSelectRowItem(selectedRows);
+      }
     },
     selectedRowKeys: selectRowKey,
   };
@@ -338,20 +345,24 @@ export default function Index() {
         onRow={(record: any) => {
           return {
             onClick: (event) => {
-              const { id } = record;
-              if (selectRowKey.includes(id)) {
-                const index = selectRowKey.indexOf(id);
-                const copyKeys = [...selectRowKey];
-                const copyItems = cloneDeep(selectRowItem);
-                const filterItems = copyItems.filter((item) => {
-                  return item.id !== id;
-                });
-                copyKeys.splice(index, 1);
-                setSelectRowKey(copyKeys);
-                setSelectRowItem(filterItems);
+              const { id, carStateCode } = record;
+              if (carStateCode === 4) {
+                message.warning('无法操作审核中的数据');
               } else {
-                setSelectRowKey([...selectRowKey, record.id]);
-                setSelectRowItem([...selectRowItem, record]);
+                if (selectRowKey.includes(id)) {
+                  const index = selectRowKey.indexOf(id);
+                  const copyKeys = [...selectRowKey];
+                  const copyItems = cloneDeep(selectRowItem);
+                  const filterItems = copyItems.filter((item) => {
+                    return item.id !== id;
+                  });
+                  copyKeys.splice(index, 1);
+                  setSelectRowKey(copyKeys);
+                  setSelectRowItem(filterItems);
+                } else {
+                  setSelectRowKey([...selectRowKey, record.id]);
+                  setSelectRowItem([...selectRowItem, record]);
+                }
               }
             },
           };

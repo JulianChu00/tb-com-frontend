@@ -94,16 +94,16 @@ export default function DispatchPage(props: object) {
         if (res.code == 200) {
           key === 'goods_type_pig' && setAllPigType(res.data);
           key === 'goods_type_feed' && setAllFeedType(res.data);
-          if (key === 'unloading_tz') {
-            if (res.data) {
-              const arr = res.data.map((item: any) => {
+          if(key === 'unloading_tz'){
+            if(res.data){
+              const arr = res.data.map((item:any)=>{
                 return {
-                  unloadingFarmId: item.dictValue,
-                  unloadingFarm: item.dictLabel,
+                  unloadingFarmId:item.dictValue, 
+                  unloadingFarm:item.dictLabel,
                   value: item.dictValue,
                   label: item.dictLabel,
-                };
-              });
+                }
+              })
               setAllTZType(arr);
             }
           }
@@ -122,13 +122,13 @@ export default function DispatchPage(props: object) {
   };
   const basicProps = {
     ...orderDetailProps,
-    allTZType,
-  };
+    allTZType
+  }
   const goodsProps = {
     ...orderDetailProps,
     allPigType,
-    allFeedType,
-  };
+    allFeedType
+  }
   // 修改订单
   const handleEditOrder = async () => {
     try {
@@ -138,6 +138,13 @@ export default function DispatchPage(props: object) {
       const result: any = await editOrder(orderDetail);
       setLoading(false);
       if (result.code !== 200) {
+        if(result.msg.includes('合作有效期')){
+          Modal.warning({
+            title: '操作提示',
+            content: result.msg,
+          });
+          return
+        }
         message.error(result.msg);
         return;
       }
@@ -179,9 +186,16 @@ export default function DispatchPage(props: object) {
       // eslint-disable-next-line @typescript-eslint/no-unused-expressions
       // carrierForm && (await carrierForm.validateFields());
       setLoading(true);
-      const result = await editExceptionData(orderDetail);
+      const result: any = await editExceptionData(orderDetail);
       setLoading(false);
       if (result.code !== 200) {
+        if(result.msg.includes('合作有效期')){
+          Modal.warning({
+            title: '操作提示',
+            content: result.msg,
+          });
+          return
+        }
         message.error(result.msg);
         return;
       }
@@ -256,7 +270,7 @@ export default function DispatchPage(props: object) {
         smsFlag: result.data.smsFlag,
       });
       setEditSuccessVisible(true);
-    } catch (err) {
+    } catch (err:any) {
       setLoading(false);
       message.error(err.msg);
     }
@@ -267,9 +281,16 @@ export default function DispatchPage(props: object) {
       setLoading(true);
       // eslint-disable-next-line @typescript-eslint/no-unused-expressions
       // carrierForm && (await carrierForm.validateFields());
-      const result = await orderSchedule(orderDetail);
+      const result: any = await orderSchedule(orderDetail);
       setLoading(false);
       if (result.code !== 200) {
+        if(result.msg.includes('合作有效期')){
+          Modal.warning({
+            title: '操作提示',
+            content: result.msg,
+          });
+          return
+        }
         message.error(result.msg);
         return;
       }
@@ -300,7 +321,7 @@ export default function DispatchPage(props: object) {
         smsFlag: result.data.smsFlag,
       });
       setDispatchSuccessVisible(true);
-    } catch (err) {
+    } catch (err:any) {
       setLoading(false);
       message.error(err.msg);
     }
@@ -309,7 +330,7 @@ export default function DispatchPage(props: object) {
   const sendMsg = () => {
     setMessageLoading(true);
     smsSend(messageParams)
-      .then((res) => {
+      .then((res:any) => {
         setMessageLoading(false);
         setEditSuccessVisible(false);
         getOrderDetail();

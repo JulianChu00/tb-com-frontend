@@ -148,7 +148,6 @@ export default function CarTable(props: any) {
       arr = [firstDriver];
       telephone = firstDriver.phone;
     }
-
     if (secondDriver) arr.push(secondDriver);
     setCurrentCarDriverOptions(arr);
     // 同步数据
@@ -433,6 +432,7 @@ export default function CarTable(props: any) {
     },
   ];
   const columns = actionAble ? [...dataColumns, ...actionColumn] : dataColumns;
+
   return (
     <div>
       {actionAble ? (
