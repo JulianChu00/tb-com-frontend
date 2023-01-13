@@ -20,7 +20,7 @@ import { getRole } from '@/utils/session';
 import styles from './carStyle.less';
 const { confirm } = Modal;
 const { cloneDeep } = lodash;
-
+const { Option } = Select;
 // 格式化字典接口数据成valueEnum格式（对象格式）
 function formatDictData(data: any) {
   let obj = {};
@@ -276,6 +276,7 @@ export default function Index() {
     setSelectRowKey([]);
     setSelectRowItem([]);
   };
+  console.log(carStatusList, 'carStatusList');
 
   return (
     <>
@@ -441,10 +442,21 @@ export default function Index() {
                       value={`${row.carStateCode}`}
                       style={{ width: 100 }}
                       bordered={false}
-                      options={carStatusList}
-                      fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
+                      disabled={row.carStateCode === 4}
                       onChange={(...args) => editCarStatus(args, row)}
-                    />
+                    >
+                      {carStatusList.map((val: any) => {
+                        return (
+                          <Option
+                            key={val.dictValue}
+                            dictValue={val.dictValue}
+                            disabled={val.dictLabel == '审核中'}
+                          >
+                            {val.dictLabel}
+                          </Option>
+                        );
+                      })}
+                    </Select>
                   </div>
                 </div>
               );
