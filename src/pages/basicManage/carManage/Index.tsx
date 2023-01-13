@@ -243,6 +243,12 @@ export default function Index() {
   };
   // 修改车辆状态
   const editCarStatus = (value: any, row: any) => {
+    const { carStateCode } = row;
+    if (carStateCode === 4) {
+      message.warning('无法操作审核中的数据');
+      return;
+    }
+
     const carStateDesc = carStatusList.filter((item) => {
       return item.dictValue == value[0];
     })?.[0]?.dictLabel;

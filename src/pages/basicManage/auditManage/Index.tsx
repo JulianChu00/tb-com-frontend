@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Button, message, Space, Form, Popconfirm, Modal } from 'antd';
 import moment from 'moment';
+import { useModel } from 'umi';
+
 import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
 import type { ProColumns } from '@ant-design/pro-components';
@@ -13,7 +15,21 @@ import CarModal from './CarModal';
 // import lodash from 'lodash';
 // const { cloneDeep } = lodash;
 
+// 获取按钮权限
+const getBtnAuthority = (currentUserRole: any) => {
+  const role = ['dqwljl', 'zbgl'];
+  let result =
+    currentUserRole.filter((i) => {
+      return role.includes(i);
+    }) || [];
+  return result.length;
+};
+
 export default function Index() {
+  const { initialState } = useModel('@@initialState');
+  const currentUser = initialState?.currentUser;
+  const currentUserRole = currentUser.roles || [];
+
   const ref = useRef<ActionType>();
   const [form] = Form.useForm();
   // 表格loading
@@ -254,15 +270,15 @@ export default function Index() {
       reject: 'auditReject',
       delete: 'auditDel',
     };
-    if(type==='delete'){
-      const approvalPending = selectedRows.find((item:any)=>{
-        return item.auditStatus === 1
-      })
-      if(approvalPending){
+    if (type === 'delete') {
+      const approvalPending = selectedRows.find((item: any) => {
+        return item.auditStatus === 1;
+      });
+      if (approvalPending) {
         Modal.warning({
           title: '您无法删除【待审批】的数据！',
         });
-        return
+        return;
       }
     }
     API[map[type]](selectedRowKeys).then((res: any) => {
@@ -313,35 +329,33 @@ export default function Index() {
       {driverModalVisible ? <DriverModal {...driverModalProps} /> : ''}
       {carModalVisible ? <CarModal {...carModalProps} /> : ''}
       <ProTable
-        className={styles.tableWarp}
         columns={columns}
         loading={loading}
         actionRef={ref}
         options={false}
         rowSelection={rowSelection}
-        tableAlertOptionRender={() => {
-          return (
-            <Space size={16}>
-              <Button key="approved" type="primary" onClick={() => batchhandle('approved')}>
-                通过
+        tableAlertRender={false}
+        toolBarRender={() => [
+          <Space size={8} style={{ display: getBtnAuthority(currentUserRole) ? 'flex' : 'none' }}>
+            <Button key="approved" type="primary" onClick={() => batchhandle('approved')}>
+              通过
+            </Button>
+            <Button key="reject" type="primary" onClick={() => batchhandle('reject')}>
+              驳回
+            </Button>
+            <Popconfirm
+              title="删除所选数据?"
+              onConfirm={() => batchhandle('delete')}
+              okText="确定"
+              cancelText="取消"
+              className={styles.__popconfirm}
+            >
+              <Button key="batchDel" danger>
+                删除
               </Button>
-              <Button key="reject" type="primary" onClick={() => batchhandle('reject')}>
-                驳回
-              </Button>
-              <Popconfirm
-                title="删除所选数据?"
-                onConfirm={() => batchhandle('delete')}
-                okText="确定"
-                cancelText="取消"
-                className={styles.__popconfirm}
-              >
-                <Button key="batchDel" type="primary">
-                  删除
-                </Button>
-              </Popconfirm>
-            </Space>
-          );
-        }}
+            </Popconfirm>
+          </Space>,
+        ]}
         rowKey="auditId"
         postData={(item) => {
           setLoading(false);
