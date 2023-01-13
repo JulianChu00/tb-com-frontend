@@ -10,7 +10,7 @@ import { getFormatDate, getMomentDate } from '@/utils/utils';
 import { Divider, Descriptions, Input, DatePicker, InputNumber, Select, message } from 'antd';
 import styles from '../dispatchStyle.less';
 import type { Moment } from 'moment';
-import { history } from 'umi';
+import { history, useModel } from 'umi';
 import { getAllFeedUnit, getAllFeedFarm } from '@/services/Logistics';
 import { queryAllCompany } from '@/services/Freight';
 import { getAllL3DeptList } from '@/services/System';
@@ -20,6 +20,7 @@ interface BasicMagProps {
   updateData: (value: any, key: string) => void;
   allTZType: [];
 }
+
 const BasicMag: React.FC<BasicMagProps> = (props: any) => {
   // 获取当前用户角色
   const userRoles = sessionStorage.getItem('userRoles');
@@ -189,7 +190,6 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
       }
     });
   };
-
   // select【运输单运费归属】获取freightAttribution
   const changeCompany = (value: any) => {
     const currentOption = allCompany.find((item) => {
@@ -229,7 +229,6 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
       'transportOrderInfo',
     );
   };
-
   useEffect(() => {
     getAllLoadingFarm();
     getCompanyOptions();
@@ -562,7 +561,6 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
                 status={!belongRegionId && specialRoles ? 'error' : ''}
               />
             </td>
-
             <td>备注说明</td>
             <td colSpan={3}>
               <Input

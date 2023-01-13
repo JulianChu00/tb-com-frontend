@@ -3,7 +3,7 @@
  * @Description:客户结算单-饲料
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2022-12-14 13:35:13
+ * @LastEditTime: 2023-01-13 15:34:45
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -261,7 +261,9 @@ function FeedTable(props: any, ref: any) {
       ...restParams,
       settleTimeStart: settleTime ? moment(settleTime[0]).format('YYYY-MM-DD') : '',
       settleTimeEnd: settleTime ? moment(settleTime[1]).format('YYYY-MM-DD') : '',
-      stateOperateTimeStart: stateOperateTime ? moment(stateOperateTime[0]).format('YYYY-MM-DD') : '',
+      stateOperateTimeStart: stateOperateTime
+        ? moment(stateOperateTime[0]).format('YYYY-MM-DD')
+        : '',
       stateOperateTimeEnd: stateOperateTime ? moment(stateOperateTime[1]).format('YYYY-MM-DD') : '',
     };
     for (const key in combinationParams) {
@@ -573,8 +575,8 @@ function FeedTable(props: any, ref: any) {
     setTableData(new_tableData);
   };
 
-   // 保存
-   const handleSaveRow = (record: DataType) => {
+  // 保存
+  const handleSaveRow = (record: DataType) => {
     setEditRowkey('');
     // 取出当前修改的数据 提交给后台接口
     const currentRow: DataType | undefined = tableData.find((it) => it.id === record.id);
@@ -1051,10 +1053,7 @@ function FeedTable(props: any, ref: any) {
       align: align,
       valueType: 'dateRange',
       // 默认当月1号到今天
-      initialValue: [
-        moment().startOf('month').format('YYYY-MM-DD'),
-        moment().format('YYYY-MM-DD'),
-      ],
+      initialValue: [moment().startOf('month').format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
       render: (text: string, record: any) => {
         return (
           <span>{record.createTime ? moment(record.createTime).format(DEFAULT_FORMAT) : ''}</span>
@@ -1214,33 +1213,33 @@ function FeedTable(props: any, ref: any) {
               ''
             )}
             {/* 综合部物流专员 */}
-            {[1, 2].includes(stateCode) && isZHBCheck
-              ? (currentUserRole.includes('zhbwlzy') || currentUserRole.includes('admin')) && (
-                  <Popconfirm
-                    title="确定保存数据并核对吗?"
-                    onConfirm={() => {
-                      handleSapSave({ ...record, buttonType: 'composite' });
-                      // handleCompositeSubmit(record);
-                    }}
-                    okButtonProps={{
-                      onMouseLeave: (e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                      },
-                    }}
-                    cancelButtonProps={{
-                      onMouseLeave: (e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                      },
-                    }}
-                    okText="确定"
-                    cancelText="取消"
-                  >
-                    <span style={{ color: '#1890ff', cursor: 'pointer' }}>综合部核对</span>
-                  </Popconfirm>
-                )
-              : ''}
+            {[1, 2].includes(stateCode) && isZHBCheck ? (
+              <Popconfirm
+                title="确定保存数据并核对吗?"
+                onConfirm={() => {
+                  handleSapSave({ ...record, buttonType: 'composite' });
+                  // handleCompositeSubmit(record);
+                }}
+                okButtonProps={{
+                  onMouseLeave: (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  },
+                }}
+                cancelButtonProps={{
+                  onMouseLeave: (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  },
+                }}
+                okText="确定"
+                cancelText="取消"
+              >
+                <span style={{ color: '#1890ff', cursor: 'pointer' }}>综合部核对</span>
+              </Popconfirm>
+            ) : (
+              ''
+            )}
             {/*  财务部会计*/}
             {[3, 4].includes(stateCode) && isCWBCheck
               ? (currentUserRole.includes('cwbkj') || currentUserRole.includes('admin')) && (
@@ -1410,6 +1409,7 @@ function FeedTable(props: any, ref: any) {
             isCWBCheck={isCWBCheck}
             isZHBCheck={isZHBCheck}
             refreshData={refreshData}
+            settleType={4}
           />,
         ]}
         rowKey="id"

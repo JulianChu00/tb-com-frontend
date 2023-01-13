@@ -229,7 +229,6 @@ const FeedCarRule = () => {
       }
     }
     copyTable.splice(index, 1, newData);
-    // console.log('copyTable:', copyTable);
     setTableData(copyTable);
   };
   // 编辑行

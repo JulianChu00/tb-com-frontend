@@ -54,6 +54,16 @@ export default [
         component: './basicManage/carManage/add/Index',
         hideInMenu: true,
       },
+      {
+        path: '/basic/freight',
+        name: '运费归属管理',
+        component: './accountingStrategy/freight/Index',
+      },
+      {
+        path: '/basic/audit',
+        name: '审核管理',
+        component: './basicManage/auditManage/Index',
+      },
     ],
   },
   {
@@ -225,11 +235,6 @@ export default [
         path: 'feedCarRule',
         name: '大区维护饲料车计费规则',
         component: './accountingStrategy/feedCarRule/Index',
-      },
-      {
-        path: 'freight',
-        name: '运费归属管理',
-        component: './accountingStrategy/freight/Index',
       },
     ],
   },

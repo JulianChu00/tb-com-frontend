@@ -1189,6 +1189,7 @@ function PigTable(props: any, ref: any) {
         );
       },
     },
+
     {
       title: '结算时间',
       dataIndex: 'settleTime',
@@ -1545,6 +1546,7 @@ function PigTable(props: any, ref: any) {
         toolBarRender={() => [
           <RightNormalAction
             getSubmitParams={getSubmitParams}
+            getQueryParams={getQueryParams}
             onDownLoadData={handleDownLoadData}
             setUploadModalVisible={setUploadModalVisible}
             exportLoading={exportLoading}
@@ -1552,6 +1554,7 @@ function PigTable(props: any, ref: any) {
             isCWBCheck={isCWBCheck}
             isZHBCheck={isZHBCheck}
             refreshData={refreshData}
+            settleType={1}
           />,
         ]}
         rowKey="id"
