@@ -276,7 +276,6 @@ export default function Index() {
     setSelectRowKey([]);
     setSelectRowItem([]);
   };
-  console.log(carStatusList, 'carStatusList');
 
   return (
     <>
