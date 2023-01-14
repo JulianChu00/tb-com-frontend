@@ -1,5 +1,5 @@
 import React from 'react';
-import { Modal, Form, Row, Col, Input,Image } from 'antd';
+import { Modal, Form, Row, Col, Input, Image } from 'antd';
 
 export default function CarrierModal(props: any) {
   const { handleCancel, driverModalVisible, editItem } = props;
@@ -90,10 +90,14 @@ export default function CarrierModal(props: any) {
         <Row>
           <Col span={12}>
             <Form.Item label="照片" name="pictureFileId">
-              <Image
+              {editItem.pictureFileId ? (
+                <Image
                   width={150}
                   src={`/logistics/fileUploadBase/preview?id=${editItem.pictureFileId}`}
                 />
+              ) : (
+                ''
+              )}
             </Form.Item>
           </Col>
         </Row>

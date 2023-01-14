@@ -150,10 +150,14 @@ export default function CarrierModal(props: any) {
           </Col>
           <Col span={12}>
             <Form.Item label="车辆图片" name="carPicture">
-              <Image
-                width={150}
-                src={`/logistics/fileUploadBase/preview?id=${editItem.carPicture}`}
-              />
+              {editItem.carPicture ? (
+                <Image
+                  width={150}
+                  src={`/logistics/fileUploadBase/preview?id=${editItem.carPicture}`}
+                />
+              ) : (
+                ''
+              )}
             </Form.Item>
           </Col>
         </Row>

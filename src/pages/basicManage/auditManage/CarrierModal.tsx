@@ -108,37 +108,45 @@ export default function CarrierModal(props: any) {
         <Row>
           <Col span={12}>
             <Form.Item label="营业执照" name="businessLicenseFileId">
-              {businessLicenseError ? (
-                <span
-                  onClick={() => previewFile(editItem.businessLicenseFileId)}
-                  className={styles.viewDetail}
-                >
-                  下载查看
-                </span>
+              {editItem.businessLicenseFileId ? (
+                businessLicenseError ? (
+                  <span
+                    onClick={() => previewFile(editItem.businessLicenseFileId)}
+                    className={styles.viewDetail}
+                  >
+                    下载查看
+                  </span>
+                ) : (
+                  <Image
+                    width={150}
+                    src={`/logistics/fileUploadBase/preview?id=${editItem.businessLicenseFileId}`}
+                    onError={() => setBusinessLicenseError(true)}
+                  />
+                )
               ) : (
-                <Image
-                  width={150}
-                  src={`/logistics/fileUploadBase/preview?id=${editItem.businessLicenseFileId}`}
-                  onError={() => setBusinessLicenseError(true)}
-                />
+                '--'
               )}
             </Form.Item>
           </Col>
           <Col span={12}>
             <Form.Item label="道路运输许可证" name="transportPermitFileId">
-              {transportPermitError ? (
-                <span
-                  onClick={() => previewFile(editItem.transportPermitFileId)}
-                  className={styles.viewDetail}
-                >
-                  下载查看
-                </span>
+              {editItem.transportPermitFileId ? (
+                transportPermitError ? (
+                  <span
+                    onClick={() => previewFile(editItem.transportPermitFileId)}
+                    className={styles.viewDetail}
+                  >
+                    下载查看
+                  </span>
+                ) : (
+                  <Image
+                    width={150}
+                    src={`/logistics/fileUploadBase/preview?id=${editItem.transportPermitFileId}`}
+                    onError={() => setTransportPermitError(true)}
+                  />
+                )
               ) : (
-                <Image
-                  width={150}
-                  src={`/logistics/fileUploadBase/preview?id=${editItem.transportPermitFileId}`}
-                  onError={() => setTransportPermitError(true)}
-                />
+                '--'
               )}
             </Form.Item>
           </Col>
