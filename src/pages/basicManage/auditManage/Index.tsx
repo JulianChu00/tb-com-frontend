@@ -66,7 +66,9 @@ export default function Index() {
   const getAuditStatusOptions = () => {
     API.getAuditStatusList('').then((res: any) => {
       if (res.code == 200) {
-        setAuditStatusOptions(res.data);
+        const data = res.data
+        // if(data.length===4) data.pop()
+        setAuditStatusOptions(data);
       }
     });
   };
@@ -265,6 +267,10 @@ export default function Index() {
   ];
   // 批处理
   const batchhandle = (type: string) => {
+    if(!selectedRowKeys.length){
+      message.warning('请先选择数据！');
+      return
+    }
     const map = {
       approved: 'auditPass',
       reject: 'auditReject',
@@ -343,7 +349,7 @@ export default function Index() {
             <Button key="reject" type="primary" onClick={() => batchhandle('reject')}>
               驳回
             </Button>
-            <Popconfirm
+            {/* <Popconfirm
               title="删除所选数据?"
               onConfirm={() => batchhandle('delete')}
               okText="确定"
@@ -353,7 +359,7 @@ export default function Index() {
               <Button key="batchDel" danger>
                 删除
               </Button>
-            </Popconfirm>
+            </Popconfirm> */}
           </Space>,
         ]}
         rowKey="auditId"
