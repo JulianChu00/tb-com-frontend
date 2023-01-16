@@ -23,6 +23,7 @@ import {
   confirmTransportOrder,
   getTransportOrderDetailInfo,
   saveTransportOrder,
+  checkCarCarrierDriver,
 } from '@/services/Logistics';
 import { Loading } from '@/components/Loading';
 import { getDictByType } from '@/services/System';
@@ -71,10 +72,10 @@ export default function TransportOrderDetail(props: object) {
     }
   };
 
-  const calEmptyMileage = (data:any) => {
+  const calEmptyMileage = (data: any) => {
     const { nodeRequiredList } = data;
-    let beginNode:any, endNode:any;
-    nodeRequiredList.forEach((node:any) => {
+    let beginNode: any, endNode: any;
+    nodeRequiredList.forEach((node: any) => {
       if (node.nodeCode == '1') beginNode = node;
       if (node.nodeCode == '4') endNode = node;
     });
@@ -111,16 +112,16 @@ export default function TransportOrderDetail(props: object) {
         if (res.code == 200) {
           key === 'goods_type_pig' && setAllPigType(res.data);
           key === 'goods_type_feed' && setAllFeedType(res.data);
-          if(key === 'unloading_tz'){
-            if(res.data){
-              const arr = res.data.map((item:any)=>{
+          if (key === 'unloading_tz') {
+            if (res.data) {
+              const arr = res.data.map((item: any) => {
                 return {
-                  unloadingFarmId:item.dictValue, 
-                  unloadingFarm:item.dictLabel,
+                  unloadingFarmId: item.dictValue,
+                  unloadingFarm: item.dictLabel,
                   value: item.dictValue,
                   label: item.dictLabel,
-                }
-              })
+                };
+              });
               setAllTZType(arr);
             }
           }
@@ -154,7 +155,7 @@ export default function TransportOrderDetail(props: object) {
       message.error(err.msg);
     }
   };
-  const validateData = (isEmptyFn:boolean=false) => {
+  const validateData = (isEmptyFn: boolean = false) => {
     return new Promise<void>((resolve, reject) => {
       const nodeRequiredList = orderDetail.nodeRequiredList;
       const mileageAndFeeInfo = orderDetail.mileageAndFeeInfo;
@@ -254,22 +255,38 @@ export default function TransportOrderDetail(props: object) {
   // 放空处理
   const emptyFn = async () => {
     const { mileageAndFeeInfo, transportOrderInfo } = orderDetail;
-    transportOrderInfo.emptyMileage = emptyMileage
+    transportOrderInfo.emptyMileage = emptyMileage;
     const result: any = await confirmTransportOrder({ mileageAndFeeInfo, transportOrderInfo });
     if (result.code != 200) {
       message.error(result.msg);
     }
-    getOrderDetail()
+    getOrderDetail();
     setIsModalOpen(false);
   };
   // 取消放空处理
   const handleCancel = () => {
     setIsModalOpen(false);
   };
-  const validateFn = async (isEmptyFn:boolean = false) => {
+  const validateFn = async (isEmptyFn: boolean = false) => {
     try {
       const result = await validateData(isEmptyFn);
       console.log(result);
+      const { carNo, telephone } = orderDetail.transportOrderVehicle[0];
+      const checkResult: any = await checkCarCarrierDriver({ carNo, phoneNumber: telephone });
+      if (checkResult.code == 500) {
+        Modal.warning({
+          title: '信息变更提醒',
+          content: (
+            <>
+              <span>当前运输单中车辆及其关联信息发生变更，或未通过审核，</span>
+              <span style={{ color: 'red' }}>请再次核对信息，这些会影响结算。</span>
+              <br />
+              <span style={{ color: 'red' }}>当前不可提交，请知悉！</span>
+            </>
+          ),
+        });
+        return;
+      }
       setConfirmVisible(true);
     } catch (error: any) {
       console.log(error);
@@ -288,8 +305,8 @@ export default function TransportOrderDetail(props: object) {
   const basicProps = {
     ...orderDetailProps,
     allTZType,
-    component: 'transport'
-  }
+    component: 'transport',
+  };
   const goodsProps = {
     ...orderDetailProps,
     allPigType,
@@ -337,11 +354,7 @@ export default function TransportOrderDetail(props: object) {
         onOk={emptyFn}
         onCancel={handleCancel}
       >
-        <Input
-          suffix="KM"
-          value={emptyMileage}
-          onChange={changeEmptyMileage}
-        />
+        <Input suffix="KM" value={emptyMileage} onChange={changeEmptyMileage} />
       </Modal>
       <Space size={20} align="center" className={styles.btnGroup}>
         {/* 只有司机已接单并点发车的才可已进行放空处理 */}
