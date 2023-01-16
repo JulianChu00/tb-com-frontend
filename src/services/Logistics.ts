@@ -137,6 +137,10 @@ export const confirmTransportOrder = async (params: any) => {
 export const saveTransportOrder = async (params: any) => {
     return await apiPost(`/logistics/transportOrder/updateMileageAndFee`, params);
 }
+// 前置确认该运输单的车辆、承运商、司机是否在待审核状态
+export const checkCarCarrierDriver = async (data: any) => {
+    return await apiGet(`/logistics/transportOrder/checkCarCarrierDriver`, data);
+};
 // ---------------非冷链运输单结束--------------------
 
 // ------------------冷链部分开始--------------------
