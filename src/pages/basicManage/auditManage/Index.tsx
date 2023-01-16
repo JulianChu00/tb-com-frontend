@@ -249,8 +249,8 @@ export default function Index() {
       title: '审批人',
       width: 100,
       ellipsis: true,
-      dataIndex: 'approver',
-      key: 'approver',
+      dataIndex: 'approverName',
+      key: 'approverName',
       search: false,
     },
     {
@@ -286,6 +286,15 @@ export default function Index() {
         });
         return;
       }
+    }
+    const approvalNotPending = selectedRows.find((item: any) => {
+      return item.auditStatus === 2 || item.auditStatus === 3;
+    });
+    if (approvalNotPending) {
+      Modal.warning({
+        title: '您只能操作【待审批】的数据！',
+      });
+      return;
     }
     API[map[type]](selectedRowKeys).then((res: any) => {
       if (res.code == 200) {

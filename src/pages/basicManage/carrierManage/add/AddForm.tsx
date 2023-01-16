@@ -171,6 +171,8 @@ const AddForm: React.FC<addFromProps> = (props) => {
           handleCancel();
           if (isAdmin) {
             handleAddRelate(res.data);
+          }else{
+            refreshData();
           }
         } else {
           message.error(res.msg || '新增失败');
