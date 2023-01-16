@@ -20,6 +20,7 @@ export default function RelationRegionModal(props: any) {
   } = props;
   const handleCancel = () => {
     setRelationVisible(false);
+    refreshData();
   };
   const [options, setOptions] = useState([]);
   const [checkValue, setCheckValue] = useState([]);
@@ -46,7 +47,6 @@ export default function RelationRegionModal(props: any) {
       if (res.code === 200) {
         message.success('关联成功！');
         handleCancel();
-        refreshData();
       } else {
         message.error(res.mag || '关联失败');
       }
