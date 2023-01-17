@@ -10,7 +10,7 @@ import React, { useState, useEffect } from 'react';
 import { CheckCircleFilled, LeftOutlined } from '@ant-design/icons';
 import { Space, Button, Modal, message, Input, InputNumber } from 'antd';
 import { history } from 'umi';
-
+import { ExclamationCircleOutlined } from '@ant-design/icons';
 import BasicMag from '../orderListManage/components/BasicMag';
 import MileageCost from '../orderListManage/components/MileageCost';
 import GoodsTable from '../orderListManage/components/GoodsTable';
@@ -23,7 +23,7 @@ import {
   confirmTransportOrder,
   getTransportOrderDetailInfo,
   saveTransportOrder,
-  checkCarCarrierDriver,
+  checkCarCarrierDriverBatch,
 } from '@/services/Logistics';
 import { Loading } from '@/components/Loading';
 import { getDictByType } from '@/services/System';
@@ -271,23 +271,42 @@ export default function TransportOrderDetail(props: object) {
     try {
       const result = await validateData(isEmptyFn);
       console.log(result);
-      const { carNo, telephone } = orderDetail.transportOrderVehicle[0];
-      const checkResult: any = await checkCarCarrierDriver({ carNo, phoneNumber: telephone });
+      const params = orderDetail.transportOrderVehicle;
+      const checkResult: any = await checkCarCarrierDriverBatch(params);
       if (checkResult.code == 500) {
-        Modal.warning({
-          title: '信息变更提醒',
-          content: (
-            <>
-              <span>当前运输单中车辆及其关联信息发生变更，或未通过审核，</span>
-              <span style={{ color: 'red' }}>请再次核对信息，这些会影响结算。</span>
-              <br />
-              <span style={{ color: 'red' }}>当前不可提交，请知悉！</span>
-            </>
-          ),
-        });
-        return;
+        if (checkResult.msg === '001') {
+          Modal.warning({
+            title: '操作提示',
+            content: (
+              <>
+                <span>当前运输单中车辆及其关联信息发生变更，或未通过审核，</span>
+                <span style={{ color: 'red' }}>请再次核对信息，这些会影响结算结果。</span>
+                <br />
+                <span style={{ color: 'red' }}>当前不可提交，请知悉！</span>
+              </>
+            ),
+          });
+          return;
+        }
+        if (checkResult.msg === '002') {
+          Modal.confirm({
+            title: '操作提示',
+            icon: <ExclamationCircleOutlined />,
+            content:
+              '当前调度选择车辆合作有效期已过，请确认是否继续使用。如已续约，请及时更新承运商或车辆合作有效期！！！',
+            okText: '知道了',
+            cancelText: '继续操作',
+            onOk: () => {
+              return;
+            },
+            onCancel: () => {
+              setConfirmVisible(true);
+            },
+          });
+        }
+      }else{
+        setConfirmVisible(true);
       }
-      setConfirmVisible(true);
     } catch (error: any) {
       console.log(error);
       if (error && !error[0] && error[1]) message.error(error[1]);
