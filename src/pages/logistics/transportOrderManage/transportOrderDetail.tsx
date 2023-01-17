@@ -292,8 +292,14 @@ export default function TransportOrderDetail(props: object) {
           Modal.confirm({
             title: '操作提示',
             icon: <ExclamationCircleOutlined />,
-            content:
-              '当前调度选择车辆合作有效期已过，请确认是否继续使用。如已续约，请及时更新承运商或车辆合作有效期！！！',
+            content: (
+              <>
+                <span>
+                  当前调度选择<b style={{ color: 'red' }}>车辆合作有效期已过</b>
+                  ，请确认是否继续使用。如已续约，请及时更新承运商或车辆合作有效期！！！
+                </span>
+              </>
+            ),
             okText: '知道了',
             cancelText: '继续操作',
             onOk: () => {
