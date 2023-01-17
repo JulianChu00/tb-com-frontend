@@ -403,16 +403,22 @@ export default function DispatchPage(props: object) {
         Modal.confirm({
           title: '操作提示',
           icon: <ExclamationCircleOutlined />,
-          content:
-            '当前调度选择车辆合作有效期已过，请确认是否继续使用。如已续约，请及时更新承运商或车辆合作有效期！！！',
+          content: (
+            <>
+              <span>
+                当前调度选择<b style={{ color: 'red' }}>车辆合作有效期已过</b>
+                ，请确认是否继续使用。如已续约，请及时更新承运商或车辆合作有效期！！！
+              </span>
+            </>
+          ),
           okText: '知道了',
           cancelText: '继续操作',
           onOk: () => {
-            isOk = false
+            isOk = false;
             return;
           },
           onCancel: () => {
-            handleGoOn(type)
+            handleGoOn(type);
           },
         });
       }
@@ -420,25 +426,25 @@ export default function DispatchPage(props: object) {
       isOk = true;
     }
     if (isOk) {
-      handleGoOn(type)
+      handleGoOn(type);
     }
   };
   // 接上一步继续操作
-  const handleGoOn = (type: string) =>{
+  const handleGoOn = (type: string) => {
     if (type === 'schedule') {
-        setScheduleConfirm(true);
-        return;
-      }
-      Modal.confirm({
-        content: `确认修改订单吗？`,
-        okText: '确认',
-        cancelText: '取消',
-        centered: true,
-        onOk: () => {
-          orderStatusObj.dataStatus == 1 ? handleEditOrder() : handleEditAbnomalOrder();
-        },
-      });
-  }
+      setScheduleConfirm(true);
+      return;
+    }
+    Modal.confirm({
+      content: `确认修改订单吗？`,
+      okText: '确认',
+      cancelText: '取消',
+      centered: true,
+      onOk: () => {
+        orderStatusObj.dataStatus == 1 ? handleEditOrder() : handleEditAbnomalOrder();
+      },
+    });
+  };
   // 确认订单调度
   const scheduleOk = () => {
     if (orderStatusObj.orderStatus == '1') {
