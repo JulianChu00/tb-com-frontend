@@ -66,7 +66,7 @@ export default function Index() {
   const getAuditStatusOptions = () => {
     API.getAuditStatusList('').then((res: any) => {
       if (res.code == 200) {
-        const data = res.data
+        const data = res.data;
         // if(data.length===4) data.pop()
         setAuditStatusOptions(data);
       }
@@ -267,9 +267,9 @@ export default function Index() {
   ];
   // 批处理
   const batchhandle = (type: string) => {
-    if(!selectedRowKeys.length){
+    if (!selectedRowKeys.length) {
       message.warning('请先选择数据！');
-      return
+      return;
     }
     const map = {
       approved: 'auditPass',
@@ -352,12 +352,30 @@ export default function Index() {
         tableAlertRender={false}
         toolBarRender={() => [
           <Space size={8} style={{ display: getBtnAuthority(currentUserRole) ? 'flex' : 'none' }}>
-            <Button key="approved" type="primary" onClick={() => batchhandle('approved')}>
-              通过
-            </Button>
-            <Button key="reject" type="primary" onClick={() => batchhandle('reject')}>
-              驳回
-            </Button>
+            <Popconfirm
+              title="请确认对当前选择的数据进行批量审核通过，操作后不可回退，请确认！"
+              onConfirm={() => batchhandle('approved')}
+              okText="确定"
+              cancelText="取消"
+              placement="topRight"
+              className={styles.__popconfirm}
+            >
+              <Button key="approved" type="primary">
+                通过
+              </Button>
+            </Popconfirm>
+            <Popconfirm
+              title="请确认对当前选择的数据进行批量审核驳回，操作后不可回退，请确认！"
+              onConfirm={() => batchhandle('reject')}
+              okText="确定"
+              cancelText="取消"
+              placement="topRight"
+              className={styles.__popconfirm}
+            >
+              <Button key="reject" type="primary">
+                驳回
+              </Button>
+            </Popconfirm>
             {/* <Popconfirm
               title="删除所选数据?"
               onConfirm={() => batchhandle('delete')}
