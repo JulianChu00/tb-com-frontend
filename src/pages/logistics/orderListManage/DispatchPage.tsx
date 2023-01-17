@@ -9,7 +9,7 @@
 import React, { useState, useEffect } from 'react';
 import { LeftOutlined } from '@ant-design/icons';
 import { Space, Button, Modal, message } from 'antd';
-
+import { ExclamationCircleOutlined } from '@ant-design/icons';
 import BasicMag from './components/BasicMag';
 import GoodsTable from './components/GoodsTable';
 import DispatchIndex from './components/dispatch/Index';
@@ -23,6 +23,7 @@ import {
   orderSchedule,
   editExceptionData,
   smsSend,
+  checkCarCarrierDriverBatch,
 } from '@/services/Logistics';
 import { logisticsOrderStatusList } from '@/utils/common';
 import ScheduleSuccess from '@/components/OrderDialog/ScheduleSuccess';
@@ -94,16 +95,16 @@ export default function DispatchPage(props: object) {
         if (res.code == 200) {
           key === 'goods_type_pig' && setAllPigType(res.data);
           key === 'goods_type_feed' && setAllFeedType(res.data);
-          if(key === 'unloading_tz'){
-            if(res.data){
-              const arr = res.data.map((item:any)=>{
+          if (key === 'unloading_tz') {
+            if (res.data) {
+              const arr = res.data.map((item: any) => {
                 return {
-                  unloadingFarmId:item.dictValue, 
-                  unloadingFarm:item.dictLabel,
+                  unloadingFarmId: item.dictValue,
+                  unloadingFarm: item.dictLabel,
                   value: item.dictValue,
                   label: item.dictLabel,
-                }
-              })
+                };
+              });
               setAllTZType(arr);
             }
           }
@@ -122,13 +123,13 @@ export default function DispatchPage(props: object) {
   };
   const basicProps = {
     ...orderDetailProps,
-    allTZType
-  }
+    allTZType,
+  };
   const goodsProps = {
     ...orderDetailProps,
     allPigType,
-    allFeedType
-  }
+    allFeedType,
+  };
   // 修改订单
   const handleEditOrder = async () => {
     try {
@@ -138,13 +139,6 @@ export default function DispatchPage(props: object) {
       const result: any = await editOrder(orderDetail);
       setLoading(false);
       if (result.code !== 200) {
-        if(result.msg.includes('合作有效期')){
-          Modal.warning({
-            title: '操作提示',
-            content: result.msg,
-          });
-          return
-        }
         message.error(result.msg);
         return;
       }
@@ -189,13 +183,6 @@ export default function DispatchPage(props: object) {
       const result: any = await editExceptionData(orderDetail);
       setLoading(false);
       if (result.code !== 200) {
-        if(result.msg.includes('合作有效期')){
-          Modal.warning({
-            title: '操作提示',
-            content: result.msg,
-          });
-          return
-        }
         message.error(result.msg);
         return;
       }
@@ -270,7 +257,7 @@ export default function DispatchPage(props: object) {
         smsFlag: result.data.smsFlag,
       });
       setEditSuccessVisible(true);
-    } catch (err:any) {
+    } catch (err: any) {
       setLoading(false);
       message.error(err.msg);
     }
@@ -284,13 +271,6 @@ export default function DispatchPage(props: object) {
       const result: any = await orderSchedule(orderDetail);
       setLoading(false);
       if (result.code !== 200) {
-        if(result.msg.includes('合作有效期')){
-          Modal.warning({
-            title: '操作提示',
-            content: result.msg,
-          });
-          return
-        }
         message.error(result.msg);
         return;
       }
@@ -321,7 +301,7 @@ export default function DispatchPage(props: object) {
         smsFlag: result.data.smsFlag,
       });
       setDispatchSuccessVisible(true);
-    } catch (err:any) {
+    } catch (err: any) {
       setLoading(false);
       message.error(err.msg);
     }
@@ -330,7 +310,7 @@ export default function DispatchPage(props: object) {
   const sendMsg = () => {
     setMessageLoading(true);
     smsSend(messageParams)
-      .then((res:any) => {
+      .then((res: any) => {
         setMessageLoading(false);
         setEditSuccessVisible(false);
         getOrderDetail();
@@ -396,13 +376,63 @@ export default function DispatchPage(props: object) {
       resolve(true);
     });
   };
-  const confirm = (type: string) => {
-    if (type === 'schedule') {
-      setScheduleConfirm(true);
-      return;
-    }
+  const confirm = async (type: string) => {
     if (type === 'cancel') {
       setCancelConfirm(true);
+      return;
+    }
+    const params = orderDetail.orderVehicle;
+    const checkResult: any = await checkCarCarrierDriverBatch(params);
+    let isOk = false;
+    if (checkResult.code == 500) {
+      if (checkResult.msg === '001') {
+        Modal.warning({
+          title: '操作提示',
+          content: (
+            <>
+              <span>当前运输单中车辆及其关联信息发生变更，或未通过审核，</span>
+              <span style={{ color: 'red' }}>请再次核对信息，这些会影响结算结果。</span>
+              <br />
+              <span style={{ color: 'red' }}>当前不可提交，请知悉！</span>
+            </>
+          ),
+        });
+        return;
+      }
+      if (checkResult.msg === '002') {
+        Modal.confirm({
+          title: '操作提示',
+          icon: <ExclamationCircleOutlined />,
+          content: (
+            <>
+              <span>
+                当前调度选择<b style={{ color: 'red' }}>车辆合作有效期已过</b>
+                ，请确认是否继续使用。如已续约，请及时更新承运商或车辆合作有效期！！！
+              </span>
+            </>
+          ),
+          okText: '知道了',
+          cancelText: '继续操作',
+          onOk: () => {
+            isOk = false;
+            return;
+          },
+          onCancel: () => {
+            handleGoOn(type);
+          },
+        });
+      }
+    } else {
+      isOk = true;
+    }
+    if (isOk) {
+      handleGoOn(type);
+    }
+  };
+  // 接上一步继续操作
+  const handleGoOn = (type: string) => {
+    if (type === 'schedule') {
+      setScheduleConfirm(true);
       return;
     }
     Modal.confirm({

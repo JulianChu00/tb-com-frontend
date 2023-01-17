@@ -168,10 +168,11 @@ const AddForm: React.FC<addFromProps> = (props) => {
       addCarrier(params).then((res: any) => {
         if (res.code === 200) {
           message.success('新增成功！');
-          refreshData();
           handleCancel();
           if (isAdmin) {
             handleAddRelate(res.data);
+          }else{
+            refreshData();
           }
         } else {
           message.error(res.msg || '新增失败');
