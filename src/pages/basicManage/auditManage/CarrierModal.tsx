@@ -84,9 +84,9 @@ export default function CarrierModal(props: any) {
         </Row>
         <Row>
           <Col span={12}>
-            <Form.Item label="合作状态" name="contractStatus" valuePropName="checked">
-              {/* 0 进行中  1 合作终止  */}
-              <Switch />
+            <Form.Item label="合作状态" name="contractStatus">
+              {/* 0 进行中  1 合作终止  2 审核中*/}
+              <Switch defaultChecked={editItem.contractStatus == '0'} />
             </Form.Item>
             <div className={styles.switchStyle}>
               *合同有效期内为正常，超过有效期自动改为终止合作
