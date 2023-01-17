@@ -141,6 +141,10 @@ export const saveTransportOrder = async (params: any) => {
 export const checkCarCarrierDriver = async (data: any) => {
     return await apiGet(`/logistics/transportOrder/checkCarCarrierDriver`, data);
 };
+// 批量验证订单/运输单车辆、承运商、司机是否在待审核状态
+export const checkCarCarrierDriverBatch = async (params: any) => {
+    return await apiPost(`/logistics/transportOrder/checkCarCarrierDriverBatch`, params);
+}
 // ---------------非冷链运输单结束--------------------
 
 // ------------------冷链部分开始--------------------
