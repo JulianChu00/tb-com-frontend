@@ -256,7 +256,9 @@ function PigTable(props: any, ref: any) {
       ...restParams,
       settleTimeStart: settleTime ? moment(settleTime[0]).format('YYYY-MM-DD') : '',
       settleTimeEnd: settleTime ? moment(settleTime[1]).format('YYYY-MM-DD') : '',
-      stateOperateTimeStart: stateOperateTime ? moment(stateOperateTime[0]).format('YYYY-MM-DD') : '',
+      stateOperateTimeStart: stateOperateTime
+        ? moment(stateOperateTime[0]).format('YYYY-MM-DD')
+        : '',
       stateOperateTimeEnd: stateOperateTime ? moment(stateOperateTime[1]).format('YYYY-MM-DD') : '',
     };
     for (const key in combinationParams) {
@@ -876,6 +878,7 @@ function PigTable(props: any, ref: any) {
                 <InputNumber
                   value={text}
                   style={{ width: '100%' }}
+                  controls={false}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'totalMileage', record.id);
@@ -899,6 +902,7 @@ function PigTable(props: any, ref: any) {
                 <InputNumber
                   value={text}
                   style={{ width: '100%' }}
+                  controls={false}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'navigationMileage', record.id);
@@ -922,6 +926,7 @@ function PigTable(props: any, ref: any) {
                 <InputNumber
                   value={text}
                   style={{ width: '100%' }}
+                  controls={false}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'heavyVehicleMileage', record.id);
@@ -945,6 +950,7 @@ function PigTable(props: any, ref: any) {
                 <InputNumber
                   value={text}
                   style={{ width: '100%' }}
+                  controls={false}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'settlementMileage', record.id);
@@ -976,6 +982,7 @@ function PigTable(props: any, ref: any) {
                 <InputNumber
                   value={text}
                   style={{ width: '100%' }}
+                  controls={false}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'carWashingFee', record.id);
@@ -999,6 +1006,7 @@ function PigTable(props: any, ref: any) {
                 <InputNumber
                   value={text}
                   style={{ width: '100%' }}
+                  controls={false}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'cateringFee', record.id);
@@ -1022,6 +1030,7 @@ function PigTable(props: any, ref: any) {
                 <InputNumber
                   value={text}
                   style={{ width: '100%' }}
+                  controls={false}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'hotelExpense', record.id);
@@ -1044,6 +1053,7 @@ function PigTable(props: any, ref: any) {
               return (
                 <InputNumber
                   style={{ width: '100%' }}
+                  controls={false}
                   value={text}
                   precision={2}
                   onChange={(value) => {
@@ -1069,6 +1079,7 @@ function PigTable(props: any, ref: any) {
                 <InputNumber
                   value={text}
                   style={{ width: '100%' }}
+                  controls={false}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'tollInAdvance', record.id);
@@ -1092,6 +1103,7 @@ function PigTable(props: any, ref: any) {
                 <InputNumber
                   value={text}
                   style={{ width: '100%' }}
+                  controls={false}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'fuelInAdvance', record.id);
@@ -1114,6 +1126,7 @@ function PigTable(props: any, ref: any) {
               return (
                 <InputNumber
                   style={{ width: '100%' }}
+                  controls={false}
                   value={text}
                   precision={2}
                   onChange={(value) => {
@@ -1137,6 +1150,7 @@ function PigTable(props: any, ref: any) {
               return (
                 <InputNumber
                   style={{ width: '100%' }}
+                  controls={false}
                   value={text}
                   precision={2}
                   onChange={(value) => {
@@ -1160,6 +1174,7 @@ function PigTable(props: any, ref: any) {
               return (
                 <InputNumber
                   style={{ width: '100%' }}
+                  controls={false}
                   value={text}
                   precision={2}
                   onChange={(value) => {
@@ -1183,6 +1198,7 @@ function PigTable(props: any, ref: any) {
           //     return (
           //       <InputNumber
           //         style={{ width: '100%' }}
+          //         controls={false}
           //         value={text}
           //         precision={2}
           //         onChange={(value) => {
@@ -1206,6 +1222,7 @@ function PigTable(props: any, ref: any) {
           //     return (
           //       <InputNumber
           //         style={{ width: '100%' }}
+          //         controls={false}
           //         value={text}
           //         precision={2}
           //         onChange={(value) => {
@@ -1229,6 +1246,7 @@ function PigTable(props: any, ref: any) {
           //     return (
           //       <InputNumber
           //         style={{ width: '100%' }}
+          //         controls={false}
           //         value={text}
           //         precision={2}
           //         onChange={(value) => {
@@ -1252,6 +1270,7 @@ function PigTable(props: any, ref: any) {
           //     return (
           //       <InputNumber
           //         style={{ width: '100%' }}
+          //         controls={false}
           //         value={text}
           //         precision={2}
           //         onChange={(value) => {
@@ -1284,6 +1303,7 @@ function PigTable(props: any, ref: any) {
                 <InputNumber
                   value={text}
                   style={{ width: '100%' }}
+                  controls={false}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'lossPenalty', record.id);
@@ -1329,10 +1349,7 @@ function PigTable(props: any, ref: any) {
       align: align,
       valueType: 'dateRange',
       // 默认当月1号到今天
-      initialValue: [
-        moment().startOf('month').format('YYYY-MM-DD'),
-        moment().format('YYYY-MM-DD'),
-      ],
+      initialValue: [moment().startOf('month').format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
       render: (text: string, record: any) => {
         return (
           <span>{record.createTime ? moment(record.createTime).format(DEFAULT_FORMAT) : ''}</span>
