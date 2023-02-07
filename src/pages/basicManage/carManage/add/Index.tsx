@@ -92,13 +92,17 @@ const App: React.FC = () => {
       if (res.code == 200) {
         const {
           carrierId,
+          carrierName,
           manageCompanyCode,
+          manageCompanyDesc,
           carAttributeCode,
           carSubAttributeCode,
           carStateCode,
           orderType,
           driverId,
+          driverName,
           secondDriverId,
+          secondDriverName,
           phoneNumber,
           carTypeCode,
           plateNumber,
@@ -120,6 +124,10 @@ const App: React.FC = () => {
           licenseNo,
           remark,
         } = res.data;
+        carrierName && setCurrentCarrier({company:carrierName})
+        manageCompanyDesc && setCurrentManageCompany({company:manageCompanyDesc})
+        driverId && setCurrentDriver({driverId,driverName})
+        secondDriverId && setCurrentSecondDriver({driverId:secondDriverId,driverName:secondDriverName})        
         if (contractStartTime && contractEndTime) {
           setContractTime([
             moment(contractStartTime, 'YYYY-MM-DD'),
@@ -134,7 +142,7 @@ const App: React.FC = () => {
           carSubAttributeCode: carSubAttributeCode && `${carSubAttributeCode}`,
           carStateCode: carStateCode && `${carStateCode}`,
           orderType: _orderType,
-          driverId: driverId,
+          driverId,
           secondDriverId,
           phoneNumber,
           carTypeCode: carTypeCode && `${carTypeCode}`,
@@ -234,7 +242,7 @@ const App: React.FC = () => {
   const changeRange = (v1, v2) => {
     setContractTime(v2);
   };
-  const onFinish = (values: any) => {
+  const onFinish = (values: any) => {    
     const params = {
       ...values,
       orderType: values.orderType.join(','),

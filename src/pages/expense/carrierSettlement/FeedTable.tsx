@@ -560,7 +560,7 @@ function FeedTable(props: any, ref: any) {
     setTableData(new_tableData);
   };
 
-  // 鼠标离开行
+  // 保存
   const handleSaveRow = (record: DataType) => {
     setEditRowkey('');
     // 取出当前修改的数据 提交给后台接口
@@ -1415,6 +1415,7 @@ function FeedTable(props: any, ref: any) {
         toolBarRender={() => [
           <RightNormalAction
             getSubmitParams={getSubmitParams}
+            getQueryParams={getQueryParams}
             onDownLoadData={handleDownLoadData}
             setUploadModalVisible={setUploadModalVisible}
             exportLoading={exportLoading}
@@ -1422,6 +1423,7 @@ function FeedTable(props: any, ref: any) {
             isCWBCheck={isCWBCheck}
             isZHBCheck={isZHBCheck}
             refreshData={refreshData}
+            settleType={2}
           />,
         ]}
         rowKey="id"

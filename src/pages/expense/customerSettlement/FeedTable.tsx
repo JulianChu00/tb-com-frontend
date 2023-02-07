@@ -575,6 +575,31 @@ function FeedTable(props: any, ref: any) {
     setTableData(new_tableData);
   };
 
+   // 保存
+   const handleSaveRow = (record: DataType) => {
+    setEditRowkey('');
+    // 取出当前修改的数据 提交给后台接口
+    const currentRow: DataType | undefined = tableData.find((it) => it.id === record.id);
+    const new_currentRow = {
+      ...currentRow,
+    };
+    const inputArr = [
+      'freightUnitPrice',
+      'totalMileage',
+      'navigationMileage',
+      'settlementMileage',
+      'heavyVehicleToll',
+      'tonnageFreight',
+      'rentalFee',
+      'lossPenalty',
+    ];
+    for (const key of inputArr) {
+      new_currentRow[key] = Number(currentRow && currentRow[key] ? currentRow[key].toFixed(2) : 0);
+    }
+    // 计算 且数据入库
+    handleSapSave({ ...new_currentRow, buttonType: 'saveData' });
+  };
+
   // 鼠标离开行
   const handleMouseLeave = (record: DataType) => {
     setEditRowkey('');
@@ -811,11 +836,11 @@ function FeedTable(props: any, ref: any) {
       align: align,
       ellipsis: true,
       search: false,
-      render: (text: string, record: any) => {
+      render: (text: number, record: any) => {
         if (record.id === editRowkey) {
           return (
             <InputNumber
-              value={text}
+              value={record.freightUnitPrice}
               style={{ width: '100%' }}
               controls={false}
               precision={2}
@@ -1187,7 +1212,7 @@ function FeedTable(props: any, ref: any) {
                   e.stopPropagation();
                 }}
                 onClick={() => {
-                  handleMouseLeave(record);
+                  handleSaveRow(record);
                 }}
               >
                 保存
@@ -1392,6 +1417,7 @@ function FeedTable(props: any, ref: any) {
             isCWBCheck={isCWBCheck}
             isZHBCheck={isZHBCheck}
             refreshData={refreshData}
+            settleType={4}
           />,
         ]}
         rowKey="id"
@@ -1414,6 +1440,7 @@ function FeedTable(props: any, ref: any) {
             // 鼠标移出行即保存  效果不好 暂时去掉
             onMouseLeave: (event) => {
               setEditRowkey('');
+              handleMouseLeave(record);
             },
           };
         }}

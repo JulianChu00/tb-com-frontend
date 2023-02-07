@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2022-12-01 14:37:16
+ * @LastEditTime: 2023-01-12 09:01:02
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -62,8 +62,15 @@ export default function Index() {
 
       // setSelectRowKey(currentKey ? [currentKey] : []);
       // setSelectRowItem(selectRowItem === currentRow ? [] : currentRow);
-      setSelectRowKey(selectedRowKeys);
-      setSelectRowItem(selectedRows);
+      const approvalPending = selectedRows.find((item: any) => {
+        return item.contractStatus === '2';
+      });
+      if (approvalPending) {
+        message.warning('无法操作审核中的数据');
+      }else{
+        setSelectRowKey(selectedRowKeys);
+        setSelectRowItem(selectedRows);
+      }
     },
     selectedRowKeys: selectRowKey,
   };
@@ -379,18 +386,24 @@ export default function Index() {
           hideSelectAll: true,
         }}
         onRow={(record: any) => {
+          // 点击行
           return {
             onClick: (event) => {
-              if (selectRowKey.includes(record.id)) {
-                let newKeyArr = selectRowKey.filter((it: any) => it !== record.id);
-                let newRowArr = selectRowItem.filter((it: any) => it.id !== record.id);
-                setSelectRowKey(newKeyArr);
-                setSelectRowItem(newRowArr);
-                return;
+              if (record.contractStatus !== '2') {
+                // 审核中的数据不算
+                if (selectRowKey.includes(record.id)) {
+                  let newKeyArr = selectRowKey.filter((it: any) => it !== record.id);
+                  let newRowArr = selectRowItem.filter((it: any) => it.id !== record.id);
+                  setSelectRowKey(newKeyArr);
+                  setSelectRowItem(newRowArr);
+                  return;
+                }
+                setSelectRowKey([...selectRowKey, record.id]);
+                setSelectRowItem([...selectRowItem, record]);
+              }else{
+                message.warning('无法操作审核中的数据');
               }
-              setSelectRowKey([...selectRowKey, record.id]);
-              setSelectRowItem([...selectRowItem, record]);
-            }, // 点击行
+            },
           };
         }}
         metas={{
@@ -430,7 +443,17 @@ export default function Index() {
                   </Space>
                   <div className={styles.rightContent}>
                     {row.contractStatus ? (
-                      <Badge status={row.contractStatus === '0' ? 'processing' : 'error'} />
+                      <Badge
+                        status={
+                          row.contractStatus === '0'
+                            ? 'processing'
+                            : row.contractStatus === '1'
+                            ? 'error'
+                            : row.contractStatus === '2'
+                            ? 'warning'
+                            : ''
+                        }
+                      />
                     ) : (
                       ''
                     )}
@@ -438,7 +461,11 @@ export default function Index() {
                       {row.contractStatus
                         ? row.contractStatus === '0'
                           ? '进行中'
-                          : '终止合作'
+                          : row.contractStatus === '1'
+                          ? '终止合作'
+                          : row.contractStatus === '2'
+                          ? '审核中'
+                          : ''
                         : ''}
                     </span>
                   </div>
@@ -460,6 +487,7 @@ export default function Index() {
                 transportPermitFileId,
                 createTime,
                 relRegionalNames,
+                carrierSapCode,
               } = row;
               return (
                 <div>
@@ -483,6 +511,7 @@ export default function Index() {
                       )}
 
                       <span>公司资质【{qualification || '-'}】</span>
+                      <span>sap编码【{carrierSapCode || '-'}】</span>
                     </Space>
                   </div>
                   <div>
@@ -567,7 +596,6 @@ export default function Index() {
               );
             },
           },
-
           contractStatus: {
             // 自己扩展的字段，主要用于筛选，不在列表中显示
             title: '合作状态',
@@ -579,6 +607,9 @@ export default function Index() {
               },
               '1': {
                 text: '终止合作',
+              },
+              '2': {
+                text: '审核中',
               },
             },
           },

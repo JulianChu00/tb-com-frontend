@@ -1709,6 +1709,7 @@ function PigTable(props: any, ref: any) {
             isCWBCheck={isCWBCheck}
             isZHBCheck={isZHBCheck}
             refreshData={refreshData}
+            settleType={3}
           />,
         ]}
         rowKey="id"
