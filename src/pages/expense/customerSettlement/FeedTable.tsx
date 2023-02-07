@@ -261,7 +261,9 @@ function FeedTable(props: any, ref: any) {
       ...restParams,
       settleTimeStart: settleTime ? moment(settleTime[0]).format('YYYY-MM-DD') : '',
       settleTimeEnd: settleTime ? moment(settleTime[1]).format('YYYY-MM-DD') : '',
-      stateOperateTimeStart: stateOperateTime ? moment(stateOperateTime[0]).format('YYYY-MM-DD') : '',
+      stateOperateTimeStart: stateOperateTime
+        ? moment(stateOperateTime[0]).format('YYYY-MM-DD')
+        : '',
       stateOperateTimeEnd: stateOperateTime ? moment(stateOperateTime[1]).format('YYYY-MM-DD') : '',
     };
     for (const key in combinationParams) {
@@ -815,6 +817,7 @@ function FeedTable(props: any, ref: any) {
             <InputNumber
               value={text}
               style={{ width: '100%' }}
+              controls={false}
               precision={2}
               onChange={(value) => {
                 handleInputChange(value, 'freightUnitPrice', record.id);
@@ -843,6 +846,7 @@ function FeedTable(props: any, ref: any) {
                 <InputNumber
                   value={text}
                   style={{ width: '100%' }}
+                  controls={false}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'totalMileage', record.id);
@@ -866,6 +870,7 @@ function FeedTable(props: any, ref: any) {
                 <InputNumber
                   value={text}
                   style={{ width: '100%' }}
+                  controls={false}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'navigationMileage', record.id);
@@ -889,6 +894,7 @@ function FeedTable(props: any, ref: any) {
                 <InputNumber
                   value={text}
                   style={{ width: '100%' }}
+                  controls={false}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'settlementMileage', record.id);
@@ -911,6 +917,7 @@ function FeedTable(props: any, ref: any) {
               return (
                 <InputNumber
                   style={{ width: '100%' }}
+                  controls={false}
                   value={text}
                   precision={2}
                   onChange={(value) => {
@@ -934,6 +941,7 @@ function FeedTable(props: any, ref: any) {
               return (
                 <InputNumber
                   style={{ width: '100%' }}
+                  controls={false}
                   value={text}
                   precision={2}
                   onChange={(value) => {
@@ -958,6 +966,7 @@ function FeedTable(props: any, ref: any) {
           //       <InputNumber
           //         style={{ width: '100%' }}
           //         value={text}
+          //         controls={false}
           //         precision={2}
           //         onChange={(value) => {
           //           handleInputChange(value, 'rentalFee', record.id);
@@ -981,6 +990,7 @@ function FeedTable(props: any, ref: any) {
                 <InputNumber
                   value={text}
                   style={{ width: '100%' }}
+                  controls={false}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'lossPenalty', record.id);
@@ -1026,10 +1036,7 @@ function FeedTable(props: any, ref: any) {
       align: align,
       valueType: 'dateRange',
       // 默认当月1号到今天
-      initialValue: [
-        moment().startOf('month').format('YYYY-MM-DD'),
-        moment().format('YYYY-MM-DD'),
-      ],
+      initialValue: [moment().startOf('month').format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
       render: (text: string, record: any) => {
         return (
           <span>{record.createTime ? moment(record.createTime).format(DEFAULT_FORMAT) : ''}</span>
