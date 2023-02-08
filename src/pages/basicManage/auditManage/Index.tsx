@@ -217,6 +217,7 @@ export default function Index() {
       dataIndex: 'submitTime',
       align: 'center',
       valueType: 'dateRange',
+      initialValue: [moment().startOf('month'),moment().endOf('month')],
       render: (text: any, record: any) => {
         return <span>{getFormatDate(record.submitTime)}</span>;
       },
