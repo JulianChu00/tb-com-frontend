@@ -701,48 +701,48 @@ function FeedTable(props: any, ref: any) {
       width: 150,
       search: false,
       render: (text: string, record: any) => {
-        // const {
-        //   transportOrderTime,
-        //   startPoint,
-        //   loadingPoint,
-        //   carrierName,
-        //   plateNumber,
-        //   driverName,
-        //   unloadingPoint,
-        //   endPoint,
-        //   manageCompanyDesc,
-        // } = record;
+        const {
+          transportOrderTime,
+          startPoint,
+          loadingPoint,
+          carrierName,
+          plateNumber,
+          driverName,
+          unloadingPoint,
+          endPoint,
+          manageCompanyDesc,
+        } = record;
         return (
-          // <Tooltip
-          //   placement="top"
-          //   title={
-          //     <div>
-          //       <div>运输单时间：{transportOrderTime}</div>
-          //       <div>承运商-所属公司：{carrierName}</div>
-          //       <div>承运商-管理公司：{manageCompanyDesc}</div>
-          //       <div>
-          //         司机：{driverName} 车牌：{plateNumber}
-          //       </div>
-          //       <div>起点：{startPoint}</div>
-          //       <div>装货点：{loadingPoint}</div>
-          //       <div>卸货点：{unloadingPoint}</div>
-          //       <div>终点：{endPoint}</div>
-          //     </div>
-          //   }
-          // >
-          <span
-            className={styles1.operateText}
-            onMouseLeave={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-            }}
-            onClick={() => {
-              goToTransportOrderDetail(text);
-            }}
+          <Tooltip
+            placement="top"
+            title={
+              <div>
+                <div>运输单时间：{transportOrderTime}</div>
+                <div>承运商-所属公司：{carrierName}</div>
+                <div>承运商-管理公司：{manageCompanyDesc}</div>
+                <div>
+                  司机：{driverName} 车牌：{plateNumber}
+                </div>
+                <div>起点：{startPoint}</div>
+                <div>装货点：{loadingPoint}</div>
+                <div>卸货点：{unloadingPoint}</div>
+                <div>终点：{endPoint}</div>
+              </div>
+            }
           >
-            {text}
-          </span>
-          // </Tooltip>
+            <span
+              className={styles1.operateText}
+              onMouseLeave={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+              }}
+              onClick={() => {
+                goToTransportOrderDetail(text);
+              }}
+            >
+              {text}
+            </span>
+          </Tooltip>
         );
       },
     },
@@ -1356,7 +1356,14 @@ function FeedTable(props: any, ref: any) {
               ''
             )}
             {/* TODO: */}
-            <div style={{ color: '#1890ff', cursor: 'pointer' }} onClick={()=>{alert(1)}}>重新结算</div>
+            <div
+              style={{ color: '#1890ff', cursor: 'pointer' }}
+              onClick={() => {
+                alert(1);
+              }}
+            >
+              重新结算
+            </div>
           </div>
         );
       },
