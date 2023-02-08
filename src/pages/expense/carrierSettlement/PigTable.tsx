@@ -237,6 +237,7 @@ function PigTable(props: any, ref: any) {
       stateDesc,
       plateNumber,
       specialSwitch,
+      transportCreateTime,
       ...restParams
     } = formParams;
     const { pageNum, pageSize } = pageParams;
@@ -250,6 +251,8 @@ function PigTable(props: any, ref: any) {
       settleTimeEnd: settleTime && moment(settleTime[1]).format('YYYY-MM-DD'),
       stateOperateTimeStart: stateOperateTime && moment(stateOperateTime[0]).format('YYYY-MM-DD'),
       stateOperateTimeEnd: stateOperateTime && moment(stateOperateTime[1]).format('YYYY-MM-DD'),
+      transportCreateTimeStart: transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
+      transportCreateTimeEnd: transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
       specialSwitch:
         Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
     };
@@ -268,7 +271,7 @@ function PigTable(props: any, ref: any) {
       formParams[key] =
         typeof formParams[key] === 'string' ? formParams[key].trim() : formParams[key];
     }
-    const { settleTime, stateOperateTime, carrierName, stateDesc, plateNumber, ...restParams } =
+    const { settleTime, stateOperateTime, transportCreateTime, carrierName, stateDesc, plateNumber, ...restParams } =
       formParams;
     const queryParams = {
       ...restParams,
@@ -276,6 +279,8 @@ function PigTable(props: any, ref: any) {
       settleTimeEnd: settleTime ? moment(settleTime[1]).format('YYYY-MM-DD') : '',
       stateOperateTimeStart: stateOperateTime ? moment(stateOperateTime[0]).format('YYYY-MM-DD') : '',
       stateOperateTimeEnd: stateOperateTime ? moment(stateOperateTime[1]).format('YYYY-MM-DD') : '',
+      transportCreateTimeStart: transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
+      transportCreateTimeEnd: transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
     };
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
@@ -1317,6 +1322,15 @@ function PigTable(props: any, ref: any) {
         maxTagCount: 1,
       },
       valueEnum: formatCompanyData(companyList),
+      hideInTable: true, //不出现在表格列中
+    },
+    {
+      title: '运输单时间',
+      dataIndex: 'transportCreateTime',
+      key: 'transportCreateTime',
+      width: 100,
+      align: align,
+      valueType: 'dateRange',
       hideInTable: true, //不出现在表格列中
     },
     {
