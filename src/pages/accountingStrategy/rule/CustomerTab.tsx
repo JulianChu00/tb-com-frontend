@@ -18,7 +18,12 @@ import {
   InfoCircleOutlined,
 } from '@ant-design/icons';
 import { Tooltip, Space, Switch, message, InputNumber, Popconfirm } from 'antd';
-import { useCallbackState, formatDictData, getRowSpanData } from '@/utils/utils';
+import {
+  useCallbackState,
+  formatDictData,
+  getRowSpanData,
+  getResidueHeightByDOMRect,
+} from '@/utils/utils';
 import styles from './ruleStyle.less';
 import lodash, { get } from 'lodash';
 const { cloneDeep } = lodash;
@@ -38,7 +43,7 @@ export default function CustomerTab() {
 
   const [tableData, setTableData] = useState([]); //表格数据
   const [totalData, setTotalData] = useState(0); //表格总数
-
+  const [yData, setYData] = useState(300); //table 纵向滚动距离
   const [loading, setLoading] = useState(false);
   const [deptList, setDeptList] = useState([]); //大区列表
   const [carSubAttributeList, setCarSubAttributeList] = useState([]); // 车辆用途下拉（子属性）
@@ -126,6 +131,9 @@ export default function CustomerTab() {
     queryDataList();
     getListByDict();
     queryAllL3DeptList();
+    setTimeout(() => {
+      setYData(getResidueHeightByDOMRect(0));
+    }, 0);
   }, []);
   // 分页查询
   const handlePageParams = (obj: any) => {
@@ -287,6 +295,7 @@ export default function CustomerTab() {
       key: 'orderTypeDesc',
       align: 'center',
       search: false,
+      fixed: 'left',
       children: [
         {
           title: '大区',
@@ -301,6 +310,7 @@ export default function CustomerTab() {
               return { rowSpan: record.rowSpan };
             }
           },
+          fixed: 'left',
         },
         {
           title: '业务类型',
@@ -315,6 +325,7 @@ export default function CustomerTab() {
               return { rowSpan: record.rowSpan2 };
             }
           },
+          fixed: 'left',
         },
         {
           title: '车辆属性',
@@ -326,6 +337,7 @@ export default function CustomerTab() {
           valueEnum: formatDictData(carSubAttributeList),
           readonly: '车辆属性',
           ellipsis: true,
+          fixed: 'left',
         },
         {
           title: '车辆类型',
@@ -337,16 +349,16 @@ export default function CustomerTab() {
           valueEnum: formatDictData(carTypeList),
           readonly: '车辆类型',
           ellipsis: true,
+          fixed: 'left',
         },
       ],
     },
     {
       title: '计费项（【√】表示该计费项为手动输入，【--】代表该计费项无需结算）',
-      dataIndex: 'orderTypeDesc',
-      key: 'orderTypeDesc',
+      dataIndex: 'calcRuleDesc',
+      key: 'calcRuleDesc',
       align: 'center',
       search: false,
-
       children: [
         {
           title: () => {
@@ -767,7 +779,7 @@ export default function CustomerTab() {
         options={false}
         bordered
         tableAlertRender={false}
-        scroll={{ x: 1200 }}
+        scroll={{ x: 1200, y: yData }}
         postData={(item) => {
           setLoading(false);
           return item;

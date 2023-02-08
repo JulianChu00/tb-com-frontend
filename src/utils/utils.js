@@ -727,6 +727,6 @@ export const getResidueHeightByDOMRect = (idx = 0) => {
   const contentBottomPadding = 24; // content区域的底部padding
   const residueHeight =
     bodyHeight - tableBodyTop - paginationHeight - contentBottomPadding - tabContentBottomPadding;
-  window.console.log('DOMRect-residueHeight', bodyHeight, tableBodyTop, residueHeight);
+  // window.console.log('DOMRect-residueHeight', bodyHeight, tableBodyTop, residueHeight);
   return residueHeight;
 };

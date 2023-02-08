@@ -399,8 +399,8 @@ const AddForm: React.FC<addFromProps> = (props) => {
                 name="carrierSapCode"
                 rules={[
                   {
-                    pattern: /^[0-9]{10}$/,
-                    message: '请输入10位数字',
+                    pattern: /^[0-9]{4,10}$/,
+                    message: '请输入4~10位数字',
                   },
                 ]}
               >

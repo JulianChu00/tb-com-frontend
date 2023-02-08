@@ -1355,6 +1355,8 @@ function FeedTable(props: any, ref: any) {
             ) : (
               ''
             )}
+            {/* TODO: */}
+            <div style={{ color: '#1890ff', cursor: 'pointer' }} onClick={()=>{alert(1)}}>重新结算</div>
           </div>
         );
       },
