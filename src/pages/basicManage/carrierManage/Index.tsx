@@ -13,8 +13,8 @@ import { useModel } from 'umi';
 import { ProList } from '@ant-design/pro-components';
 import { Button, Space, Modal, message, Badge } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
-import { getFilePath } from '@/services/Common';
-import { getAllL3DeptList } from '@/services/System';
+import { getFilePath, getOwnRoleRegionList } from '@/services/Common';
+// import { getAllL3DeptList } from '@/services/System';
 import {
   getCarrierList,
   getCarrierById,
@@ -42,10 +42,11 @@ function getDeptsList(data) {
 export default function Index() {
   const ref = useRef<ActionType>();
 
-  const { initialState } = useModel('@@initialState');
-  const currentDeptList = initialState?.currentUser?.depts;
+  // const { initialState } = useModel('@@initialState');
+  // const currentDeptList = initialState?.currentUser?.depts;
   const isAdmin = JSON.parse(getRole()); //是否是管理员
-  const [deptList, setDeptList] = useState([]); //大区列表
+  const [currentDeptList, setCurrentDeptList] = useState([]) //大区列表
+  const [deptList, setDeptList] = useState([]); // 同上，为了最小改动，保留原来的数据定义
   const [selectRowKey, setSelectRowKey] = useState<React.Key[]>([]); //选中数据
   const [selectRowItem, setSelectRowItem] = useState([]); //选中数据
   const [exportLoading, setExportLoading] = useState(false); //下载loading
@@ -67,7 +68,7 @@ export default function Index() {
       });
       if (approvalPending) {
         message.warning('无法操作审核中的数据');
-      }else{
+      } else {
         setSelectRowKey(selectedRowKeys);
         setSelectRowItem(selectedRows);
       }
@@ -75,18 +76,29 @@ export default function Index() {
     selectedRowKeys: selectRowKey,
   };
   useEffect(() => {
-    queryAllL3DeptList();
+    // queryAllL3DeptList(); 用下面的接口替换
+    getUserRegionList();
   }, []);
 
-  const queryAllL3DeptList = () => {
-    getAllL3DeptList().then((res: any) => {
-      if (res.code === 200) {
-        setDeptList(res.data);
-      } else {
-        setDeptList([]);
+  // 获取当前登录人对应角色大区列表
+  const getUserRegionList = () => {
+    getOwnRoleRegionList().then((res:any)=>{
+      if(res.code==200){
+        setCurrentDeptList(res.data)
+        setDeptList(res.data)
       }
-    });
+    })
   };
+
+  // const queryAllL3DeptList = () => {
+  //   getAllL3DeptList().then((res: any) => {
+  //     if (res.code === 200) {
+  //       setDeptList(res.data);
+  //     } else {
+  //       setDeptList([]);
+  //     }
+  //   });
+  // };
   // 刷新列表
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数据
@@ -400,7 +412,7 @@ export default function Index() {
                 }
                 setSelectRowKey([...selectRowKey, record.id]);
                 setSelectRowItem([...selectRowItem, record]);
-              }else{
+              } else {
                 message.warning('无法操作审核中的数据');
               }
             },
