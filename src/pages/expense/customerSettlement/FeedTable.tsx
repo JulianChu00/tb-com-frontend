@@ -1368,7 +1368,7 @@ function FeedTable(props: any, ref: any) {
               <div style={{ color: '#1890ff', cursor: 'pointer' }}>
                 <Popconfirm
                   placement="topRight"
-                  title="确认重新结算吗？"
+                  title="是否确认删除结算单及相关联的其他结算单？"
                   okText="确认"
                   cancelText="取消"
                   onConfirm={() => handleResetSettlement(record.transportOrderNo)}
