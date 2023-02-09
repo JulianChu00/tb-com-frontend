@@ -22,6 +22,7 @@ import {
 } from '@/utils/utils';
 import { getCarrierList } from '@/services/Basic';
 import {
+  resetSettlement,
   carrierPigList,
   carrierPigCompositeSubmit,
   carrierPigFinanceSubmit,
@@ -646,6 +647,18 @@ function PigTable(props: any, ref: any) {
   const handlePreviewNode = (record: DataType) => {
     setSelectRowItem(record);
     setNodeModalVisible(true);
+  };
+
+  // 重新结算
+  const handleResetSettlement = (transportOrderNo: string) => {
+    resetSettlement(transportOrderNo).then((res: any) => {
+      if (res.code == 200) {
+        message.success('重新结算成功');
+        refreshData()
+      } else {
+        message.error(res.msg || '重新结算失败！');
+      }
+    });
   };
 
   const columns = [
@@ -1487,6 +1500,22 @@ function PigTable(props: any, ref: any) {
                 }}
               >
                 人工计算
+              </div>
+            ) : (
+              ''
+            )}
+            {/* TODO:可能还要补充角色权限控制 */}
+            {stateCode != 7 ? (
+              <div style={{ color: '#1890ff', cursor: 'pointer' }}>
+                <Popconfirm
+                  placement="topRight"
+                  title="确认重新结算吗？"
+                  okText="确认"
+                  cancelText="取消"
+                  onConfirm={() => handleResetSettlement(record.transportOrderNo)}
+                >
+                  重新结算
+                </Popconfirm>
               </div>
             ) : (
               ''
