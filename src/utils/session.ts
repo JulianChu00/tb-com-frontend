@@ -52,7 +52,7 @@ export function setToken(token: string) {
 }
 // 存储用户角色
 export function setRole(role: string) {
-  localStorage.setItem('role', role)
+  role && localStorage.setItem('role', role)
 }
 // 存储orgid
 export function setOrgId(orgId: string) {

@@ -44,7 +44,7 @@ export default function Index() {
 
   // const { initialState } = useModel('@@initialState');
   // const currentDeptList = initialState?.currentUser?.depts;
-  const isAdmin = JSON.parse(getRole()); //是否是管理员
+  const isAdmin = (getRole() && JSON.parse(getRole())) || false; //是否是管理员
   const [currentDeptList, setCurrentDeptList] = useState([]) //大区列表
   const [deptList, setDeptList] = useState([]); // 同上，为了最小改动，保留原来的数据定义
   const [selectRowKey, setSelectRowKey] = useState<React.Key[]>([]); //选中数据

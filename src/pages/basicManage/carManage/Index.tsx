@@ -41,7 +41,7 @@ export default function Index() {
   const ref = useRef<ActionType>();
   // const { initialState } = useModel('@@initialState');
   // const currentDeptList = initialState?.currentUser?.depts;
-  const isAdmin = JSON.parse(getRole()); //是否是管理员
+  const isAdmin = (getRole() && JSON.parse(getRole())) || false; //是否是管理员
   const [companyList, setCompanyList] = useState(''); // 所属公司==管理公司下拉
   const [carTypeList, setCarTypeList] = useState([]); // 车辆类型下拉
   const [carStatusList, setCarStatusList] = useState([]); // 车辆状态下拉
