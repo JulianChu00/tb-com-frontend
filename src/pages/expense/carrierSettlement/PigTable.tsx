@@ -1504,8 +1504,7 @@ function PigTable(props: any, ref: any) {
             ) : (
               ''
             )}
-            {/* TODO:可能还要补充角色权限控制 */}
-            {stateCode != 7 ? (
+            {(stateCode == 1 && isZHBCheck) || ([3,5].includes(stateCode) && isCWBCheck) ? (
               <div style={{ color: '#1890ff', cursor: 'pointer' }}>
                 <Popconfirm
                   placement="topRight"

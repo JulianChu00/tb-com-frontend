@@ -576,8 +576,8 @@ function FeedTable(props: any, ref: any) {
     setTableData(new_tableData);
   };
 
-   // 保存
-   const handleSaveRow = (record: DataType) => {
+  // 保存
+  const handleSaveRow = (record: DataType) => {
     setEditRowkey('');
     // 取出当前修改的数据 提交给后台接口
     const currentRow: DataType | undefined = tableData.find((it) => it.id === record.id);
@@ -637,7 +637,7 @@ function FeedTable(props: any, ref: any) {
     resetSettlement(transportOrderNo).then((res: any) => {
       if (res.code == 200) {
         message.success('重新结算成功');
-        refreshData()
+        refreshData();
       } else {
         message.error(res.msg || '重新结算失败！');
       }
@@ -1363,8 +1363,7 @@ function FeedTable(props: any, ref: any) {
             ) : (
               ''
             )}
-            {/* TODO:可能还要补充角色权限控制 */}
-            {stateCode != 7 ? (
+            {(stateCode == 1 && isZHBCheck) || ([3, 5].includes(stateCode) && isCWBCheck) ? (
               <div style={{ color: '#1890ff', cursor: 'pointer' }}>
                 <Popconfirm
                   placement="topRight"

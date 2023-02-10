@@ -666,7 +666,7 @@ function PigTable(props: any, ref: any) {
     resetSettlement(transportOrderNo).then((res: any) => {
       if (res.code == 200) {
         message.success('重新结算成功');
-        refreshData()
+        refreshData();
       } else {
         message.error(res.msg || '重新结算失败！');
       }
@@ -1651,8 +1651,7 @@ function PigTable(props: any, ref: any) {
             ) : (
               ''
             )}
-            {/* TODO:可能还要补充角色权限控制 */}
-            {stateCode != 7 ? (
+            {(stateCode == 1 && isZHBCheck) || ([3, 5].includes(stateCode) && isCWBCheck) ? (
               <div style={{ color: '#1890ff', cursor: 'pointer' }}>
                 <Popconfirm
                   placement="topRight"
