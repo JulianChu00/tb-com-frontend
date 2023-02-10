@@ -31,6 +31,7 @@ const { cloneDeep } = lodash;
 import PaginationIndex from '@/pages/expense/components/PaginationIndex';
 import { getAllSettleRule, updateFeeSwitch, updateMainRules } from '@/services/Rules';
 import { getAllL3DeptList } from '@/services/System';
+import { getOwnRoleRegionList } from '@/services/Common';
 import FixedFeeModal from './components/FixedFeeModal';
 import FeeDescriptionModal from './components/FeeDescriptionModal';
 import PigTransferRulesModal from './components/PigTransferRulesModal';
@@ -78,7 +79,15 @@ export default function CustomerTab() {
     }
     return obj;
   };
-  const queryAllL3DeptList = () => {
+  // 获取当前登录人对应角色大区列表
+  const getUserRegionList = () => {
+    getOwnRoleRegionList().then((res:any)=>{
+      if(res.code==200){
+        setDeptList(res.data)
+      }
+    })
+  };
+  /* const queryAllL3DeptList = () => {
     getAllL3DeptList().then((res: any) => {
       if (res.code === 200) {
         const filterArr = res.data?.filter((val: any) => val.email == '3');
@@ -87,7 +96,7 @@ export default function CustomerTab() {
         setDeptList([]);
       }
     });
-  };
+  }; */
   // 处理查询参数
   const handleParams = (params: any, pages: any) => {
     // 查询条件删除前后多余空格
@@ -130,7 +139,7 @@ export default function CustomerTab() {
   useEffect(() => {
     queryDataList();
     getListByDict();
-    queryAllL3DeptList();
+    getUserRegionList()
     setTimeout(() => {
       setYData(getResidueHeightByDOMRect(0));
     }, 0);
