@@ -24,7 +24,7 @@ import {
 } from '@/services/Basic';
 import styles from './carrierStyle.less';
 import AddForm from './add/AddForm';
-import { getMomentDate, exportFile } from '@/utils/utils';
+import { getMomentDate, exportFile, isWlzxddDqwljlRole } from '@/utils/utils';
 import { IMAGE_PATH, carrierType } from '@/utils/common';
 import { getRole } from '@/utils/session';
 import { LoadingG } from '@/components/Loading';
@@ -42,10 +42,13 @@ function getDeptsList(data) {
 export default function Index() {
   const ref = useRef<ActionType>();
 
-  // const { initialState } = useModel('@@initialState');
+  const { initialState } = useModel('@@initialState');
+  const currentUser: any = initialState?.currentUser;
+  const currentUserRole = currentUser.roles || [];
+  const needCheckRole = isWlzxddDqwljlRole(currentUserRole); // 需要做判断的角色(物流调度角色、大区物流经理且承运商是第三方时方可操作)
   // const currentDeptList = initialState?.currentUser?.depts;
   const isAdmin = (getRole() && JSON.parse(getRole())) || false; //是否是管理员
-  const [currentDeptList, setCurrentDeptList] = useState([]) //大区列表
+  const [currentDeptList, setCurrentDeptList] = useState([]); //大区列表
   const [deptList, setDeptList] = useState([]); // 同上，为了最小改动，保留原来的数据定义
   const [selectRowKey, setSelectRowKey] = useState<React.Key[]>([]); //选中数据
   const [selectRowItem, setSelectRowItem] = useState([]); //选中数据
@@ -82,12 +85,12 @@ export default function Index() {
 
   // 获取当前登录人对应角色大区列表
   const getUserRegionList = () => {
-    getOwnRoleRegionList().then((res:any)=>{
-      if(res.code==200){
-        setCurrentDeptList(res.data)
-        setDeptList(res.data)
+    getOwnRoleRegionList().then((res: any) => {
+      if (res.code == 200) {
+        setCurrentDeptList(res.data);
+        setDeptList(res.data);
       }
-    })
+    });
   };
 
   // const queryAllL3DeptList = () => {
@@ -402,6 +405,10 @@ export default function Index() {
           return {
             onClick: (event) => {
               if (record.contractStatus !== '2') {
+                if(needCheckRole && record.carrierType === '0'){
+                  message.warning('当前用户角色无法操作自营数据');
+                  return
+                }
                 // 审核中的数据不算
                 if (selectRowKey.includes(record.id)) {
                   let newKeyArr = selectRowKey.filter((it: any) => it !== record.id);

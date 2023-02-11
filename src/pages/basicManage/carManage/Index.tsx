@@ -15,6 +15,7 @@ import {
   getDriverBindInfo,
   updateCarStatus,
 } from '@/services/Basic';
+import { isWlzxddDqwljlRole } from '@/utils/utils';
 import { IMAGE_PATH } from '@/utils/common';
 import { getRole } from '@/utils/session';
 import styles from './carStyle.less';
@@ -39,8 +40,9 @@ function formatCompanyData(data: any) {
 
 export default function Index() {
   const ref = useRef<ActionType>();
-  // const { initialState } = useModel('@@initialState');
-  // const currentDeptList = initialState?.currentUser?.depts;
+  const { initialState } = useModel('@@initialState');
+  const currentUserRole = initialState?.currentUser?.roles || [];
+  const needCheckRole = isWlzxddDqwljlRole(currentUserRole); // 需要做判断的角色(物流调度角色、大区物流经理且承运商是第三方时方可操作)
   const isAdmin = (getRole() && JSON.parse(getRole())) || false; //是否是管理员
   const [companyList, setCompanyList] = useState(''); // 所属公司==管理公司下拉
   const [carTypeList, setCarTypeList] = useState([]); // 车辆类型下拉
@@ -66,8 +68,19 @@ export default function Index() {
       if (approvalPending) {
         message.warning('无法操作审核中的数据');
       } else {
-        setSelectRowKey(selectedRowKeys);
-        setSelectRowItem(selectedRows);
+        let result = true;
+        if (needCheckRole) {
+          selectedRows.forEach((item: any) => {
+            if (item.carAttributeCode === 2) {
+              message.warning('当前用户角色无法操作天邦物流公司车辆');
+              result = false;
+            }
+          });
+        }
+        if (result) {
+          setSelectRowKey(selectedRowKeys);
+          setSelectRowItem(selectedRows);
+        }
       }
     },
     selectedRowKeys: selectRowKey,
@@ -170,7 +183,12 @@ export default function Index() {
     3: '_red',
   };
 
-  const showModal = (index: number, driverId: any, id: any) => {
+  const showModal = (row: any, index: number, driverId: any, id: any) => {
+    if (needCheckRole && row.carAttributeCode === 2) {
+      message.warning('当前用户角色无法操作天邦物流公司车辆');
+      return;
+    }
+
     setDriverOrder(index);
     setCurrentCarId(id);
     const driver = allDriver.filter((item: any) => {
@@ -246,6 +264,10 @@ export default function Index() {
     const { carStateCode } = row;
     if (carStateCode === 4) {
       message.warning('无法操作审核中的数据');
+      return;
+    }
+    if (needCheckRole && row.carAttributeCode === 2) {
+      message.warning('当前用户角色无法操作天邦物流公司车辆');
       return;
     }
 
@@ -355,6 +377,10 @@ export default function Index() {
               if (carStateCode === 4) {
                 message.warning('无法操作审核中的数据');
               } else {
+                if (needCheckRole && record.carAttributeCode === 2) {
+                  message.warning('当前用户角色无法操作天邦物流公司车辆');
+                  return;
+                }
                 if (selectRowKey.includes(id)) {
                   const index = selectRowKey.indexOf(id);
                   const copyKeys = [...selectRowKey];
@@ -508,7 +534,7 @@ export default function Index() {
                       size="small"
                       onClick={(e) => {
                         e.stopPropagation();
-                        showModal(1, driverId, id);
+                        showModal(row, 1, driverId, id);
                       }}
                     >
                       第一司机（{driverName || '待绑定'}）
@@ -518,7 +544,7 @@ export default function Index() {
                       size="small"
                       onClick={(e) => {
                         e.stopPropagation();
-                        showModal(2, secondDriverId, id);
+                        showModal(row, 2, secondDriverId, id);
                       }}
                       style={{ marginLeft: '20px' }}
                     >
