@@ -730,3 +730,16 @@ export const getResidueHeightByDOMRect = (idx = 0) => {
   // window.console.log('DOMRect-residueHeight', bodyHeight, tableBodyTop, residueHeight);
   return residueHeight;
 };
+// 判断是否是物流调度角色||大区物流经理，且不是总部管理角色、运输业务部调度专员生猪、运输业务部调度专员饲料、财务部会计、综合部物流专员
+export const isWlzxddDqwljlRole = (currentUserRole) => {
+  const weakRoles = ['wlzxdd', 'dqwljl'];
+  const strongRoles = ['admin', 'zbgl', 'ysywbddzy-sz', 'ysywbddzy-sl', 'cwbkj', 'zhbwlzy'];
+  for (let i = 0; i < currentUserRole.length; i++) {
+    if (strongRoles.includes(currentUserRole[i])) return false
+    if (weakRoles.includes(currentUserRole[i])){
+      if(i===currentUserRole.length-1) return true
+      continue
+    }
+  }
+  return false
+};
