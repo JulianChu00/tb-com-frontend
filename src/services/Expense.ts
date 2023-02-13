@@ -327,3 +327,19 @@ export const getCustomerFeedHistoryById = async (params: any) => {
     total: 0,
   };
 };
+// 导出最新月对账数据
+export const monDataLastExport = async (data: any) => {
+  return await apiGet(`/logistics/settle/mon/export/monDataLastExport`, data);
+};
+// 导出全部月对账数据
+export const monDataAllExport = async (data: any) => {
+  return await apiGet(`/logistics/settle/mon/export/monDataAllExport`, data);
+};
+// 导出月变动对账数据
+export const monDataDiffExport = async (data: any) => {
+  return await apiGet(`/logistics/settle/mon/export/monDataDiffExport`, data);
+};
+// 重新结算
+export const resetSettlement = async (data: any) => {
+  return await apiPost(`/logistics/transportOrder/resetSettlement?transportOrderNo=${data}`,'');
+};

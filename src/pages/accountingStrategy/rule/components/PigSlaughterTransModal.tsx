@@ -16,6 +16,7 @@ const PigSlaughterTransModalRulesModal: React.FC<modalProps> = (props) => {
   const [tableData, setTableData] = useState([]);
   const [editableKeys, setEditableRowKeys] = useState<React.Key[]>(() => []);
   const [range, setRange] = useState({ minValue: undefined, maxValue: undefined });
+  const [hideInTable, setHideInTable] = useState(false);
   const { pigSlaughterTransModal, setPigSlaughterTransModal, currentRow } = props;
 
   const columns = [
@@ -72,12 +73,35 @@ const PigSlaughterTransModalRulesModal: React.FC<modalProps> = (props) => {
       },
     },
     {
+      title: hideInTable ? '运费单价' : '全程运费单价',
+      dataIndex: 'unitPrice',
+      key: 'unitPrice',
+      width: 120,
+      align: 'center',
+      ellipsis: true,
+      formItemProps: (text, { rowIndex }) => {
+        const require = tableData[rowIndex].unitPrice ?? 'required';
+        return {
+          rules: [{ required: require !== 'required', message: '此项为必填项' }],
+        };
+      },
+      renderFormItem: ({ index }, { record }) => {
+        const unitPrice = tableData[index]?.unitPrice ?? 'readonly';
+        return unitPrice !== 'readonly' ? (
+          <InputNumber controls={false} precision={2} min={0} />
+        ) : (
+          <span>{record.unitPrice ?? '-'}</span>
+        );
+      },
+    },
+    {
       title: '重车运费单价',
       dataIndex: 'heavyFreightUnitPrice',
       key: 'heavyFreightUnitPrice',
       width: 120,
       align: 'center',
       ellipsis: true,
+      hideInTable: hideInTable,
       formItemProps: (text, { rowIndex }) => {
         const require = tableData[rowIndex].heavyFreightUnitPrice ?? 'required';
         return {
@@ -197,6 +221,11 @@ const PigSlaughterTransModalRulesModal: React.FC<modalProps> = (props) => {
           return;
         }
         setTableData(res.data);
+        // 如果列表数据中重车单价全部无值(null或undefined)，则不展示重车单价列，以全程单价为准
+        const isHideHeavy = res.data.some(
+          (val: any) => (val.heavyFreightUnitPrice ?? 'none') != 'none',
+        );
+        setHideInTable(!isHideHeavy);
       })
       .catch((err) => {
         setLoading(false);
@@ -213,10 +242,7 @@ const PigSlaughterTransModalRulesModal: React.FC<modalProps> = (props) => {
           message.error(res.msg);
           return;
         }
-        // queryDetail();
-        const newTableData = cloneDeep(tableData);
-        newTableData.splice(rowData.index, 1, rowData);
-        setTableData(newTableData);
+        queryDetail();
       })
       .catch((err: any) => {
         setLoading(false);

@@ -15,8 +15,14 @@ import { history, useActivate } from 'umi';
 import styles from '../expenseStyle.less';
 import styles1 from '@/pages/commonStyle.less';
 import moment from 'moment';
-import { useCallbackState, exportData, getCurrentDate } from '@/utils/utils';
 import {
+  useCallbackState,
+  exportData,
+  getCurrentDate,
+  getResidueHeightByDOMRect,
+} from '@/utils/utils';
+import {
+  resetSettlement,
   customerFeedList,
   customerFeedCompositeSubmit,
   customerFeedFinanceSubmit,
@@ -134,7 +140,7 @@ function FeedTable(props: any, ref: any) {
     if (!sessionStorage.getItem('alive')) handleReset();
   });
 
-  const { currentUser } = props;
+  const { currentUser, activeKey } = props;
   const currentUserRole = currentUser.roles || [];
   const isCWBCheck = getCWBCheck(currentUserRole); //是否财务部+管理角色
   const isZHBCheck = getSLCheck(currentUserRole); //是否综合部+管理角色
@@ -156,6 +162,7 @@ function FeedTable(props: any, ref: any) {
   const [manualCalculationVisible, setManualCalculationVisible] = useState(false); //人工计算弹窗
   const [nodeModalVisible, setNodeModalVisible] = useState(false); //节点信息弹窗
   const [selectRowItem, setSelectRowItem] = useState({}); //当前点击数据Id
+  const [yData, setYData] = useState(300); //table 纵向滚动距离
   const tableRef = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
 
@@ -210,8 +217,15 @@ function FeedTable(props: any, ref: any) {
       formParams[key] =
         typeof formParams[key] === 'string' ? formParams[key].trim() : formParams[key];
     }
-    const { settleTime, stateOperateTime, carrierName, stateDesc, plateNumber, ...restParams } =
-      formParams;
+    const {
+      settleTime,
+      stateOperateTime,
+      carrierName,
+      stateDesc,
+      plateNumber,
+      specialSwitch,
+      ...restParams
+    } = formParams;
     const { pageNum, pageSize } = pageParams;
     const newPageNum = pageProps?.pageNum;
     const newPageSize = pageProps?.pageSize;
@@ -219,10 +233,12 @@ function FeedTable(props: any, ref: any) {
       ...restParams,
       pageNum: newPageNum || pageNum,
       pageSize: newPageSize || pageSize,
-      settleTimeStart: settleTime && getTime(settleTime[0]),
-      settleTimeEnd: settleTime && getTime(settleTime[1]),
-      stateOperateTimeStart: stateOperateTime && getTime(stateOperateTime[0]),
-      stateOperateTimeEnd: stateOperateTime && getTime(stateOperateTime[1]),
+      settleTimeStart: settleTime && moment(settleTime[0]).format('YYYY-MM-DD'),
+      settleTimeEnd: settleTime && moment(settleTime[1]).format('YYYY-MM-DD'),
+      stateOperateTimeStart: stateOperateTime && moment(stateOperateTime[0]).format('YYYY-MM-DD'),
+      stateOperateTimeEnd: stateOperateTime && moment(stateOperateTime[1]).format('YYYY-MM-DD'),
+      specialSwitch:
+        Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
     };
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
@@ -244,10 +260,12 @@ function FeedTable(props: any, ref: any) {
       formParams;
     const queryParams = {
       ...restParams,
-      settleTimeStart: settleTime ? getTime(settleTime[0]) : '',
-      settleTimeEnd: settleTime ? getTime(settleTime[1]) : '',
-      stateOperateTimeStart: stateOperateTime ? getTime(stateOperateTime[0]) : '',
-      stateOperateTimeEnd: stateOperateTime ? getTime(stateOperateTime[1]) : '',
+      settleTimeStart: settleTime ? moment(settleTime[0]).format('YYYY-MM-DD') : '',
+      settleTimeEnd: settleTime ? moment(settleTime[1]).format('YYYY-MM-DD') : '',
+      stateOperateTimeStart: stateOperateTime
+        ? moment(stateOperateTime[0]).format('YYYY-MM-DD')
+        : '',
+      stateOperateTimeEnd: stateOperateTime ? moment(stateOperateTime[1]).format('YYYY-MM-DD') : '',
     };
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
@@ -314,6 +332,9 @@ function FeedTable(props: any, ref: any) {
     queryCarCodeList();
     getListByDict();
     getCompanyList();
+    setTimeout(() => {
+      setYData(getResidueHeightByDOMRect(activeKey));
+    }, 0);
   }, []);
 
   // 获取所属公司
@@ -507,6 +528,7 @@ function FeedTable(props: any, ref: any) {
         settleModifyInfoList: [{ ...selectRowItem, rentalFee }] as any,
       });
       const params = {
+        rentalFee,
         tonnageFreight,
         total,
         id: selectRowItem.id,
@@ -554,6 +576,31 @@ function FeedTable(props: any, ref: any) {
     setTableData(new_tableData);
   };
 
+  // 保存
+  const handleSaveRow = (record: DataType) => {
+    setEditRowkey('');
+    // 取出当前修改的数据 提交给后台接口
+    const currentRow: DataType | undefined = tableData.find((it) => it.id === record.id);
+    const new_currentRow = {
+      ...currentRow,
+    };
+    const inputArr = [
+      'freightUnitPrice',
+      'totalMileage',
+      'navigationMileage',
+      'settlementMileage',
+      'heavyVehicleToll',
+      'tonnageFreight',
+      'rentalFee',
+      'lossPenalty',
+    ];
+    for (const key of inputArr) {
+      new_currentRow[key] = Number(currentRow && currentRow[key] ? currentRow[key].toFixed(2) : 0);
+    }
+    // 计算 且数据入库
+    handleSapSave({ ...new_currentRow, buttonType: 'saveData' });
+  };
+
   // 鼠标离开行
   const handleMouseLeave = (record: DataType) => {
     setEditRowkey('');
@@ -584,6 +631,19 @@ function FeedTable(props: any, ref: any) {
     setSelectRowItem(record);
     setNodeModalVisible(true);
   };
+
+  // 重新结算
+  const handleResetSettlement = (transportOrderNo: string) => {
+    resetSettlement(transportOrderNo).then((res: any) => {
+      if (res.code == 200) {
+        message.success('重新结算成功');
+        refreshData();
+      } else {
+        message.error(res.msg || '重新结算失败！');
+      }
+    });
+  };
+
   const columns = [
     {
       title: '订单号',
@@ -665,6 +725,7 @@ function FeedTable(props: any, ref: any) {
             }
           >
             <span
+              className={styles1.operateText}
               onClick={() => {
                 goToTransportOrderDetail(text);
               }}
@@ -682,6 +743,7 @@ function FeedTable(props: any, ref: any) {
       width: 100,
       align: align,
       ellipsis: true,
+      fixed: 'left',
       valueType: 'select',
       fieldProps: {
         mode: 'multiple',
@@ -701,10 +763,10 @@ function FeedTable(props: any, ref: any) {
       ellipsis: true,
       children: [
         {
-          title: '产品代号 (吨位)',
+          title: '货物类型(均重KG)',
           dataIndex: 'goodsInfoJson',
           key: 'goodsInfoJson',
-          width: 220,
+          width: 140,
           align: align,
           search: false,
           render: (text: string, record: DataType) => {
@@ -727,7 +789,7 @@ function FeedTable(props: any, ref: any) {
                       }
                     >
                       <span>
-                        {item.goodsName}({item.goodsQuantity})
+                        {item.goodsName}({item.avgWeight ? (+item.avgWeight).toFixed(2) : ''})
                       </span>
                     </Tooltip>
                   );
@@ -788,12 +850,13 @@ function FeedTable(props: any, ref: any) {
       align: align,
       ellipsis: true,
       search: false,
-      render: (text: string, record: any) => {
+      render: (text: number, record: any) => {
         if (record.id === editRowkey) {
           return (
             <InputNumber
-              value={text}
+              value={record.freightUnitPrice}
               style={{ width: '100%' }}
+              controls={false}
               precision={2}
               onChange={(value) => {
                 handleInputChange(value, 'freightUnitPrice', record.id);
@@ -822,6 +885,7 @@ function FeedTable(props: any, ref: any) {
                 <InputNumber
                   value={text}
                   style={{ width: '100%' }}
+                  controls={false}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'totalMileage', record.id);
@@ -845,6 +909,7 @@ function FeedTable(props: any, ref: any) {
                 <InputNumber
                   value={text}
                   style={{ width: '100%' }}
+                  controls={false}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'navigationMileage', record.id);
@@ -868,6 +933,7 @@ function FeedTable(props: any, ref: any) {
                 <InputNumber
                   value={text}
                   style={{ width: '100%' }}
+                  controls={false}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'settlementMileage', record.id);
@@ -882,7 +948,7 @@ function FeedTable(props: any, ref: any) {
           title: '重车过桥过路费',
           dataIndex: 'heavyVehicleToll',
           key: 'heavyVehicleToll',
-          width: 100,
+          width: 80,
           align: align,
           search: false,
           render: (text: string, record: any) => {
@@ -890,6 +956,7 @@ function FeedTable(props: any, ref: any) {
               return (
                 <InputNumber
                   style={{ width: '100%' }}
+                  controls={false}
                   value={text}
                   precision={2}
                   onChange={(value) => {
@@ -905,7 +972,7 @@ function FeedTable(props: any, ref: any) {
           title: '吨位运费',
           dataIndex: 'tonnageFreight',
           key: 'tonnageFreight',
-          width: 100,
+          width: 80,
           align: align,
           search: false,
           render: (text: string, record: any) => {
@@ -913,6 +980,7 @@ function FeedTable(props: any, ref: any) {
               return (
                 <InputNumber
                   style={{ width: '100%' }}
+                  controls={false}
                   value={text}
                   precision={2}
                   onChange={(value) => {
@@ -937,6 +1005,7 @@ function FeedTable(props: any, ref: any) {
           //       <InputNumber
           //         style={{ width: '100%' }}
           //         value={text}
+          //         controls={false}
           //         precision={2}
           //         onChange={(value) => {
           //           handleInputChange(value, 'rentalFee', record.id);
@@ -951,7 +1020,7 @@ function FeedTable(props: any, ref: any) {
           title: '罚款',
           dataIndex: 'lossPenalty',
           key: 'lossPenalty',
-          width: 100,
+          width: 80,
           align: align,
           search: false,
           render: (text: string, record: any) => {
@@ -960,6 +1029,7 @@ function FeedTable(props: any, ref: any) {
                 <InputNumber
                   value={text}
                   style={{ width: '100%' }}
+                  controls={false}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'lossPenalty', record.id);
@@ -1003,15 +1073,12 @@ function FeedTable(props: any, ref: any) {
       width: 150,
       ellipsis: true,
       align: align,
-      valueType: 'dateTimeRange',
+      valueType: 'dateRange',
       // 默认当月1号到今天
-      initialValue: [
-        moment().startOf('month').format('YYYY-MM-DD 00:00:00'),
-        moment().format(DEFAULT_FORMAT),
-      ],
+      initialValue: [moment().startOf('month').format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
       render: (text: string, record: any) => {
         return (
-          <span>{record.settleTime ? moment(record.settleTime).format(DEFAULT_FORMAT) : ''}</span>
+          <span>{record.createTime ? moment(record.createTime).format(DEFAULT_FORMAT) : ''}</span>
         );
       },
     },
@@ -1052,8 +1119,7 @@ function FeedTable(props: any, ref: any) {
       key: 'stateOperateTime',
       width: 100,
       align: align,
-
-      valueType: 'dateTimeRange',
+      valueType: 'dateRange',
       hideInTable: true, //不出现在表格列中
     },
     {
@@ -1127,6 +1193,20 @@ function FeedTable(props: any, ref: any) {
       hideInTable: true, //不出现在表格列中
     },
     {
+      title: '标记',
+      dataIndex: 'specialSwitch',
+      key: 'specialSwitch',
+      width: 100,
+      align: align,
+      valueType: 'checkbox',
+      valueEnum: {
+        2: {
+          text: '开物-邦尼',
+        },
+      },
+      hideInTable: true, //不出现在表格列中
+    },
+    {
       title: '操作',
       dataIndex: 'action',
       key: 'action',
@@ -1146,7 +1226,7 @@ function FeedTable(props: any, ref: any) {
                   e.stopPropagation();
                 }}
                 onClick={() => {
-                  handleMouseLeave(record);
+                  handleSaveRow(record);
                 }}
               >
                 保存
@@ -1283,6 +1363,21 @@ function FeedTable(props: any, ref: any) {
             ) : (
               ''
             )}
+            {(stateCode == 1 && isZHBCheck) || ([3, 5].includes(stateCode) && isCWBCheck) ? (
+              <div style={{ color: '#1890ff', cursor: 'pointer' }}>
+                <Popconfirm
+                  placement="topRight"
+                  title="是否确认删除结算单及相关联的其他结算单？"
+                  okText="确认"
+                  cancelText="取消"
+                  onConfirm={() => handleResetSettlement(record.transportOrderNo)}
+                >
+                  重新结算
+                </Popconfirm>
+              </div>
+            ) : (
+              ''
+            )}
           </div>
         );
       },
@@ -1304,6 +1399,7 @@ function FeedTable(props: any, ref: any) {
     fromType: 'feedCustomer',
   };
   const manualCalculationProps = {
+    selectRowItem,
     manualCalculationVisible,
     setManualCalculationVisible,
     setSelectRowItem,
@@ -1327,7 +1423,7 @@ function FeedTable(props: any, ref: any) {
         options={false}
         bordered
         tableAlertRender={false}
-        scroll={{ x: 1200 }}
+        scroll={{ x: 1200, y: yData }}
         postData={(item) => {
           setLoading(false);
           return item;
@@ -1350,11 +1446,12 @@ function FeedTable(props: any, ref: any) {
             isCWBCheck={isCWBCheck}
             isZHBCheck={isZHBCheck}
             refreshData={refreshData}
+            settleType={4}
           />,
         ]}
         rowKey="id"
         search={{
-          defaultCollapsed: false,
+          defaultCollapsed: true,
           span: 6,
           labelWidth: 110,
         }}
@@ -1372,6 +1469,7 @@ function FeedTable(props: any, ref: any) {
             // 鼠标移出行即保存  效果不好 暂时去掉
             onMouseLeave: (event) => {
               setEditRowkey('');
+              handleMouseLeave(record);
             },
           };
         }}

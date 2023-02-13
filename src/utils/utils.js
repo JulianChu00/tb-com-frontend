@@ -542,8 +542,8 @@ export function getKey(list) {
  * @return {*}
  * @author: zsf
  */
-export function getCurrentDate(formate) {
-  const date = new Date();
+export function getCurrentDate(formate, _date) {
+  const date = _date ? new Date(_date) : new Date();
   const year = date.getFullYear();
   let month = date.getMonth() + 1;
   let day = date.getDate();
@@ -563,7 +563,6 @@ export function getCurrentDate(formate) {
   // date.toLocaleDateString(); // 获取当前日期
   // date.toLocaleTimeString(); // 获取当前时间
   // date.toLocaleString(); // 获取日期与时间
-
   if (formate == 'YY-MM-DD') {
     return year + '-' + month + '-' + day;
   } else if (formate == 'MM-DD') {
@@ -572,6 +571,8 @@ export function getCurrentDate(formate) {
     return '' + year + month + day;
   } else if (formate == 'MMDD') {
     return '' + month + day;
+  } else if (formate == 'YYMM') {
+    return '' + year + month;
   }
 }
 
@@ -716,3 +717,29 @@ export function getRowSpanData(dataSource, field1, filed2) {
   })
   return dataList
 }
+export const getResidueHeightByDOMRect = (idx = 0) => {
+  const bodyHeight = document.body.offsetHeight; // 网页可见区域高 (包括边线的高)
+  const tableBodyTop = document
+    .getElementsByClassName('ant-table-body')[idx]
+    .getBoundingClientRect().top; // tableBody距离顶部距离
+  const paginationHeight = 44; // 分页器高度(包括间距);
+  const tabContentBottomPadding = 24; // tab子元素区域下padding
+  const contentBottomPadding = 24; // content区域的底部padding
+  const residueHeight =
+    bodyHeight - tableBodyTop - paginationHeight - contentBottomPadding - tabContentBottomPadding;
+  // window.console.log('DOMRect-residueHeight', bodyHeight, tableBodyTop, residueHeight);
+  return residueHeight;
+};
+// 判断是否是物流调度角色||大区物流经理，且不是总部管理角色、运输业务部调度专员生猪、运输业务部调度专员饲料、财务部会计、综合部物流专员
+export const isWlzxddDqwljlRole = (currentUserRole) => {
+  const weakRoles = ['wlzxdd', 'dqwljl'];
+  const strongRoles = ['admin', 'zbgl', 'ysywbddzy-sz', 'ysywbddzy-sl', 'cwbkj', 'zhbwlzy'];
+  for (let i = 0; i < currentUserRole.length; i++) {
+    if (strongRoles.includes(currentUserRole[i])) return false
+    if (weakRoles.includes(currentUserRole[i])){
+      if(i===currentUserRole.length-1) return true
+      continue
+    }
+  }
+  return false
+};

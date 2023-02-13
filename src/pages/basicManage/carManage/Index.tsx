@@ -15,12 +15,13 @@ import {
   getDriverBindInfo,
   updateCarStatus,
 } from '@/services/Basic';
+import { isWlzxddDqwljlRole } from '@/utils/utils';
 import { IMAGE_PATH } from '@/utils/common';
 import { getRole } from '@/utils/session';
 import styles from './carStyle.less';
 const { confirm } = Modal;
 const { cloneDeep } = lodash;
-
+const { Option } = Select;
 // 格式化字典接口数据成valueEnum格式（对象格式）
 function formatDictData(data: any) {
   let obj = {};
@@ -39,9 +40,10 @@ function formatCompanyData(data: any) {
 
 export default function Index() {
   const ref = useRef<ActionType>();
-  // const { initialState } = useModel('@@initialState');
-  // const currentDeptList = initialState?.currentUser?.depts;
-  const isAdmin = JSON.parse(getRole()); //是否是管理员
+  const { initialState } = useModel('@@initialState');
+  const currentUserRole = initialState?.currentUser?.roles || [];
+  const needCheckRole = isWlzxddDqwljlRole(currentUserRole); // 需要做判断的角色(物流调度角色、大区物流经理且承运商是第三方时方可操作)
+  const isAdmin = (getRole() && JSON.parse(getRole())) || false; //是否是管理员
   const [companyList, setCompanyList] = useState(''); // 所属公司==管理公司下拉
   const [carTypeList, setCarTypeList] = useState([]); // 车辆类型下拉
   const [carStatusList, setCarStatusList] = useState([]); // 车辆状态下拉
@@ -60,8 +62,26 @@ export default function Index() {
   const [driverOrder, setDriverOrder] = useState(1); // 第几司机
   const rowSelection = {
     onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
-      setSelectRowKey(selectedRowKeys);
-      setSelectRowItem(selectedRows);
+      const approvalPending = selectedRows.find((item: any) => {
+        return item.carStateCode === 4;
+      });
+      if (approvalPending) {
+        message.warning('无法操作审核中的数据');
+      } else {
+        let result = true;
+        if (needCheckRole) {
+          selectedRows.forEach((item: any) => {
+            if (item.carAttributeCode === 2) {
+              message.warning('当前用户角色无法操作天邦物流公司车辆');
+              result = false;
+            }
+          });
+        }
+        if (result) {
+          setSelectRowKey(selectedRowKeys);
+          setSelectRowItem(selectedRows);
+        }
+      }
     },
     selectedRowKeys: selectRowKey,
   };
@@ -163,7 +183,12 @@ export default function Index() {
     3: '_red',
   };
 
-  const showModal = (index: number, driverId: any, id: any) => {
+  const showModal = (row: any, index: number, driverId: any, id: any) => {
+    if (needCheckRole && row.carAttributeCode === 2) {
+      message.warning('当前用户角色无法操作天邦物流公司车辆');
+      return;
+    }
+
     setDriverOrder(index);
     setCurrentCarId(id);
     const driver = allDriver.filter((item: any) => {
@@ -236,6 +261,16 @@ export default function Index() {
   };
   // 修改车辆状态
   const editCarStatus = (value: any, row: any) => {
+    const { carStateCode } = row;
+    if (carStateCode === 4) {
+      message.warning('无法操作审核中的数据');
+      return;
+    }
+    if (needCheckRole && row.carAttributeCode === 2) {
+      message.warning('当前用户角色无法操作天邦物流公司车辆');
+      return;
+    }
+
     const carStateDesc = carStatusList.filter((item) => {
       return item.dictValue == value[0];
     })?.[0]?.dictLabel;
@@ -338,20 +373,28 @@ export default function Index() {
         onRow={(record: any) => {
           return {
             onClick: (event) => {
-              const { id } = record;
-              if (selectRowKey.includes(id)) {
-                const index = selectRowKey.indexOf(id);
-                const copyKeys = [...selectRowKey];
-                const copyItems = cloneDeep(selectRowItem);
-                const filterItems = copyItems.filter((item) => {
-                  return item.id !== id;
-                });
-                copyKeys.splice(index, 1);
-                setSelectRowKey(copyKeys);
-                setSelectRowItem(filterItems);
+              const { id, carStateCode } = record;
+              if (carStateCode === 4) {
+                message.warning('无法操作审核中的数据');
               } else {
-                setSelectRowKey([...selectRowKey, record.id]);
-                setSelectRowItem([...selectRowItem, record]);
+                if (needCheckRole && record.carAttributeCode === 2) {
+                  message.warning('当前用户角色无法操作天邦物流公司车辆');
+                  return;
+                }
+                if (selectRowKey.includes(id)) {
+                  const index = selectRowKey.indexOf(id);
+                  const copyKeys = [...selectRowKey];
+                  const copyItems = cloneDeep(selectRowItem);
+                  const filterItems = copyItems.filter((item) => {
+                    return item.id !== id;
+                  });
+                  copyKeys.splice(index, 1);
+                  setSelectRowKey(copyKeys);
+                  setSelectRowItem(filterItems);
+                } else {
+                  setSelectRowKey([...selectRowKey, record.id]);
+                  setSelectRowItem([...selectRowItem, record]);
+                }
               }
             },
           };
@@ -383,6 +426,9 @@ export default function Index() {
             }, */
             valueEnum: formatCompanyData(companyList),
             initialValue: '',
+            fieldProps: {
+              showSearch: true,
+            },
             render: (_, row) => {
               const {
                 carrierName,
@@ -421,10 +467,21 @@ export default function Index() {
                       value={`${row.carStateCode}`}
                       style={{ width: 100 }}
                       bordered={false}
-                      options={carStatusList}
-                      fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
+                      disabled={row.carStateCode === 4}
                       onChange={(...args) => editCarStatus(args, row)}
-                    />
+                    >
+                      {carStatusList.map((val: any) => {
+                        return (
+                          <Option
+                            key={val.dictValue}
+                            dictValue={val.dictValue}
+                            disabled={val.dictLabel == '审核中'}
+                          >
+                            {val.dictLabel}
+                          </Option>
+                        );
+                      })}
+                    </Select>
                   </div>
                 </div>
               );
@@ -477,7 +534,7 @@ export default function Index() {
                       size="small"
                       onClick={(e) => {
                         e.stopPropagation();
-                        showModal(1, driverId, id);
+                        showModal(row, 1, driverId, id);
                       }}
                     >
                       第一司机（{driverName || '待绑定'}）
@@ -487,7 +544,7 @@ export default function Index() {
                       size="small"
                       onClick={(e) => {
                         e.stopPropagation();
-                        showModal(2, secondDriverId, id);
+                        showModal(row, 2, secondDriverId, id);
                       }}
                       style={{ marginLeft: '20px' }}
                     >
@@ -504,6 +561,9 @@ export default function Index() {
             valueType: 'select',
             valueEnum: formatCompanyData(companyList),
             initialValue: '',
+            fieldProps: {
+              showSearch: true,
+            },
           },
           driverName: {
             dataIndex: 'driverName',

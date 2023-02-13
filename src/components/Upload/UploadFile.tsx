@@ -150,7 +150,7 @@ const UploadFile: React.FC<uploadProps> = (props) => {
                 value.fileName
               }&filePath=${encodeURIComponent(value.filePath)}`}
               alt="avatar"
-              style={{ maxWidth: '100%', width: 'auto' }}
+              style={{ maxWidth: '100%', width: 'auto', height: '100%' }}
             />
           ) : (
             <Button icon={<UploadOutlined />}>Upload</Button>

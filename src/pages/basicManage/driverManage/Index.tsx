@@ -25,7 +25,7 @@ import ModalForm from './Form';
 import UploadFile from './UploadFile';
 import styles from './driverManageStyle.less';
 
-import { downloadUrl, exportData, getCurrentDate, getFormatDate } from '@/utils/utils';
+import { downloadUrl, exportData, getCurrentDate, isWlzxddDqwljlRole } from '@/utils/utils';
 import {
   delDriverList,
   examineDriver,
@@ -63,6 +63,8 @@ export default function Index() {
 
   const { initialState } = useModel('@@initialState');
   const { currentUser } = initialState;
+  const currentUserRole = currentUser.roles || [];
+  const needCheckRole = isWlzxddDqwljlRole(currentUserRole); // 需要做判断的角色(物流调度角色、大区物流经理且承运商是第三方时方可操作)
   // 账户类型列表
   const drivertypesSource = currentUser?.drivertypes || [];
   const drivertypes = drivertypesSource.map((item) => {
@@ -359,7 +361,7 @@ export default function Index() {
           }}
           pagination={{
             pageSize: 20,
-            size: 'small'
+            size: 'small',
           }}
           rowSelection={{
             ...rowSelection,
@@ -392,6 +394,7 @@ export default function Index() {
                 return [{ label: '全部', value: '0' }].concat(data);
               },
               fieldProps: {
+                showSearch: true,
                 onChange(val, option: any) {
                   setCompanyName(option?.label);
                 },
@@ -438,7 +441,17 @@ export default function Index() {
                       &nbsp;
                       {phone || '--'}
                     </a>
-                    <Tag color="#87d068">{approvalStatus || '待审核'}</Tag>
+                    <Tag
+                      color={
+                        approvalStatus == '已审核'
+                          ? '#87d068'
+                          : approvalStatus == '已删除'
+                          ? 'red'
+                          : 'orange'
+                      }
+                    >
+                      {approvalStatus || '待审核'}
+                    </Tag>
                   </Space>
                 );
               },
@@ -475,6 +488,9 @@ export default function Index() {
                     onClick={() => {
                       editDriver(row);
                     }}
+                    disabled={
+                      row.approvalStatus === '待审核' || (needCheckRole && row.carrierType === '0')
+                    }
                   >
                     查看编辑
                   </Button>
@@ -541,40 +557,40 @@ export default function Index() {
               valueType: 'dateRange',
             },
           }}
-          headerTitle={
-            <Space size={10}>
-              {currentUser.iswladmin ? (
-                <>
-                  <Checkbox
-                    indeterminate={indeterminate}
-                    onChange={onCheckAllChange}
-                    checked={checkAll}
-                    disabled={queryParams.approvalStatus == '已删除'}
-                  >
-                    全选
-                  </Checkbox>
+          // headerTitle={
+          //   <Space size={10}>
+          //     {currentUser.iswladmin ? (
+          //       <>
+          //         <Checkbox
+          //           indeterminate={indeterminate}
+          //           onChange={onCheckAllChange}
+          //           checked={checkAll}
+          //           disabled={queryParams.approvalStatus == '已删除'}
+          //         >
+          //           全选
+          //         </Checkbox>
 
-                  <Button
-                    disabled={!selectRowItem || !selectRowItem.length}
-                    onClick={showApprovalConfirm}
-                  >
-                    审核
-                  </Button>
-                  <Button
-                    disabled={!selectRowItem || !selectRowItem.length}
-                    onClick={showDeleteConfirm}
-                  >
-                    删除
-                  </Button>
-                </>
-              ) : (
-                <></>
-              )}
-            </Space>
-          }
+          //         <Button
+          //           disabled={!selectRowItem || !selectRowItem.length}
+          //           onClick={showApprovalConfirm}
+          //         >
+          //           审核
+          //         </Button>
+          //         <Button
+          //           disabled={!selectRowItem || !selectRowItem.length}
+          //           onClick={showDeleteConfirm}
+          //         >
+          //           删除
+          //         </Button>
+          //       </>
+          //     ) : (
+          //       <></>
+          //     )}
+          //   </Space>
+          // }
           toolbar={{
             actions: [
-              <Button key="add" onClick={addDriver}>
+              <Button type="primary" key="add" onClick={addDriver}>
                 新增
               </Button>,
               <Button key="export" loading={exportLoading} onClick={downLoadData}>

@@ -14,7 +14,12 @@ import ProTable from '@ant-design/pro-table';
 import styles1 from '@/pages/commonStyle.less';
 import styles from '../expenseStyle.less';
 import moment from 'moment';
-import { useCallbackState, exportData, getCurrentDate } from '@/utils/utils';
+import {
+  useCallbackState,
+  exportData,
+  getCurrentDate,
+  getResidueHeightByDOMRect,
+} from '@/utils/utils';
 import UploadFile from '../../basicManage/driverManage/UploadFile';
 import NodeMsgModal from '../components/NodeMsgModal';
 import ManualCalculationModal from '../components/ManualCalculationModal';
@@ -22,6 +27,7 @@ import { LeftStatusAction, RightNormalAction } from '../components/TableAction';
 import PaginationIndex from '../components/PaginationIndex';
 import { getCarrierList } from '@/services/Basic';
 import {
+  resetSettlement,
   carrierFeedList,
   carrierFeedCompositeSubmit,
   carrierFeedFinanceSubmit,
@@ -132,7 +138,7 @@ function FeedTable(props: any, ref: any) {
   useActivate(() => {
     if (!sessionStorage.getItem('alive')) handleReset();
   });
-  const { currentUser } = props;
+  const { currentUser, activeKey } = props;
   const currentUserRole = currentUser.roles || [];
   const isCWBCheck = getCWBCheck(currentUserRole); //是否财务部+管理角色
   const isZHBCheck = getSLCheck(currentUserRole); //是否综合部+管理角色
@@ -152,6 +158,7 @@ function FeedTable(props: any, ref: any) {
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [editRowkey, setEditRowkey] = useState<React.Key>(''); //移入行标记
   const [totalData, setTotalData] = useState(0); //表格总数
+  const [yData, setYData] = useState(300); //table 纵向滚动距离
   const tableRef = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
   // 分页 当前页
@@ -202,10 +209,10 @@ function FeedTable(props: any, ref: any) {
       ...restParams,
       pageNum: newPageNum || pageNum,
       pageSize: newPageSize || pageSize,
-      settleTimeStart: settleTime && getTime(settleTime[0]),
-      settleTimeEnd: settleTime && getTime(settleTime[1]),
-      stateOperateTimeStart: stateOperateTime && getTime(stateOperateTime[0]),
-      stateOperateTimeEnd: stateOperateTime && getTime(stateOperateTime[1]),
+      settleTimeStart: settleTime && moment(settleTime[0]).format('YYYY-MM-DD'),
+      settleTimeEnd: settleTime && moment(settleTime[1]).format('YYYY-MM-DD'),
+      stateOperateTimeStart: stateOperateTime && moment(stateOperateTime[0]).format('YYYY-MM-DD'),
+      stateOperateTimeEnd: stateOperateTime && moment(stateOperateTime[1]).format('YYYY-MM-DD'),
       specialSwitch:
         Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
     };
@@ -276,6 +283,9 @@ function FeedTable(props: any, ref: any) {
     getListByDict();
     getAllCarrier();
     getCompanyList();
+    setTimeout(() => {
+      setYData(getResidueHeightByDOMRect(activeKey));
+    }, 0);
   }, []);
   // 获取所属公司
   const getCompanyList = async () => {
@@ -337,10 +347,12 @@ function FeedTable(props: any, ref: any) {
       formParams;
     const queryParams = {
       ...restParams,
-      settleTimeStart: settleTime ? getTime(settleTime[0]) : '',
-      settleTimeEnd: settleTime ? getTime(settleTime[1]) : '',
-      stateOperateTimeStart: stateOperateTime ? getTime(stateOperateTime[0]) : '',
-      stateOperateTimeEnd: stateOperateTime ? getTime(stateOperateTime[1]) : '',
+      settleTimeStart: settleTime ? moment(settleTime[0]).format('YYYY-MM-DD') : '',
+      settleTimeEnd: settleTime ? moment(settleTime[1]).format('YYYY-MM-DD') : '',
+      stateOperateTimeStart: stateOperateTime
+        ? moment(stateOperateTime[0]).format('YYYY-MM-DD')
+        : '',
+      stateOperateTimeEnd: stateOperateTime ? moment(stateOperateTime[1]).format('YYYY-MM-DD') : '',
     };
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
@@ -549,7 +561,7 @@ function FeedTable(props: any, ref: any) {
     setTableData(new_tableData);
   };
 
-  // 鼠标离开行
+  // 保存
   const handleSaveRow = (record: DataType) => {
     setEditRowkey('');
     // 取出当前修改的数据 提交给后台接口
@@ -610,6 +622,18 @@ function FeedTable(props: any, ref: any) {
   const handlePreviewNode = (record: DataType) => {
     setSelectRowItem(record);
     setNodeModalVisible(true);
+  };
+
+  // 重新结算
+  const handleResetSettlement = (transportOrderNo: string) => {
+    resetSettlement(transportOrderNo).then((res: any) => {
+      if (res.code == 200) {
+        message.success('重新结算成功');
+        refreshData();
+      } else {
+        message.error(res.msg || '重新结算失败！');
+      }
+    });
   };
   const columns = [
     {
@@ -672,6 +696,7 @@ function FeedTable(props: any, ref: any) {
       hideInTable: true, //不出现在表格列中
       align: align,
       valueType: 'select',
+      // fixed: 'left',
       fieldProps: {
         mode: 'multiple',
         showSearch: true,
@@ -719,6 +744,7 @@ function FeedTable(props: any, ref: any) {
             }
           >
             <span
+              className={styles1.operateText}
               onMouseLeave={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
@@ -752,12 +778,12 @@ function FeedTable(props: any, ref: any) {
       search: false,
     },
     {
-      title: '货物数据',
+      title: '货物信息',
       align: align,
       search: false,
       children: [
         {
-          title: '货物名称/类型 (货物重量(吨)/头数)',
+          title: '货物类型(均重KG)',
           dataIndex: 'goodsInfoJson',
           key: 'goodsInfoJson',
           width: 200,
@@ -783,7 +809,7 @@ function FeedTable(props: any, ref: any) {
                       }
                     >
                       <span>
-                        {item.goodsName}({item.goodsQuantity})
+                        {item.goodsName}({(+item.avgWeight).toFixed(2)})
                       </span>
                     </Tooltip>
                   );
@@ -830,7 +856,7 @@ function FeedTable(props: any, ref: any) {
       title: '运费单价',
       dataIndex: 'freightUnitPrice',
       key: 'freightUnitPrice',
-      width: 200,
+      width: 100,
       align: align,
       search: false,
     },
@@ -852,6 +878,7 @@ function FeedTable(props: any, ref: any) {
                 <InputNumber
                   value={text}
                   style={{ width: '100%' }}
+                  controls={false}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'totalMileage', record.id);
@@ -875,6 +902,7 @@ function FeedTable(props: any, ref: any) {
                 <InputNumber
                   value={text}
                   style={{ width: '100%' }}
+                  controls={false}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'navigationMileage', record.id);
@@ -898,6 +926,7 @@ function FeedTable(props: any, ref: any) {
                 <InputNumber
                   value={text}
                   style={{ width: '100%' }}
+                  controls={false}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'settlementMileage', record.id);
@@ -921,6 +950,7 @@ function FeedTable(props: any, ref: any) {
                 <InputNumber
                   value={text}
                   style={{ width: '100%' }}
+                  controls={false}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'tollInAdvance', record.id);
@@ -935,7 +965,7 @@ function FeedTable(props: any, ref: any) {
           title: '垫付油费',
           dataIndex: 'fuelInAdvance',
           key: 'fuelInAdvance',
-          width: 100,
+          width: 80,
           align: align,
           search: false,
           render: (text: string, record: any) => {
@@ -944,6 +974,7 @@ function FeedTable(props: any, ref: any) {
                 <InputNumber
                   value={text}
                   style={{ width: '100%' }}
+                  controls={false}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'fuelInAdvance', record.id);
@@ -958,7 +989,7 @@ function FeedTable(props: any, ref: any) {
           title: '过路费',
           dataIndex: 'tollFee',
           key: 'tollFee',
-          width: 100,
+          width: 80,
           align: align,
           search: false,
           render: (text: string, record: any) => {
@@ -966,6 +997,7 @@ function FeedTable(props: any, ref: any) {
               return (
                 <InputNumber
                   style={{ width: '100%' }}
+                  controls={false}
                   value={text}
                   precision={2}
                   onChange={(value) => {
@@ -981,7 +1013,7 @@ function FeedTable(props: any, ref: any) {
           title: '油费',
           dataIndex: 'fuelFee',
           key: 'fuelFee',
-          width: 100,
+          width: 80,
           align: align,
           search: false,
           render: (text: string, record: any) => {
@@ -989,6 +1021,7 @@ function FeedTable(props: any, ref: any) {
               return (
                 <InputNumber
                   style={{ width: '100%' }}
+                  controls={false}
                   value={text}
                   precision={2}
                   onChange={(value) => {
@@ -1004,7 +1037,7 @@ function FeedTable(props: any, ref: any) {
           title: '罚款',
           dataIndex: 'lossPenalty',
           key: 'lossPenalty',
-          width: 150,
+          width: 80,
           align: align,
           search: false,
           render: (text: string, record: any) => {
@@ -1013,6 +1046,7 @@ function FeedTable(props: any, ref: any) {
                 <InputNumber
                   value={text}
                   style={{ width: '100%' }}
+                  controls={false}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'lossPenalty', record.id);
@@ -1027,7 +1061,7 @@ function FeedTable(props: any, ref: any) {
           title: '吨位运费',
           dataIndex: 'tonnageFreight',
           key: 'tonnageFreight',
-          width: 100,
+          width: 80,
           align: align,
           search: false,
         },
@@ -1063,13 +1097,12 @@ function FeedTable(props: any, ref: any) {
       width: 150,
       ellipsis: true,
       align: align,
-      valueType: 'dateTimeRange',
-      initialValue: [
-        moment().startOf('month').format('YYYY-MM-DD 00:00:00'),
-        moment().format(DEFAULT_FORMAT),
-      ],
+      valueType: 'dateRange',
+      initialValue: [moment().startOf('month').format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
       render: (text: string, record: any) => {
-        return <span>{record ? moment(record.settleTime).format(DEFAULT_FORMAT) : ''}</span>;
+        return (
+          <span>{record.createTime ? moment(record.createTime).format(DEFAULT_FORMAT) : ''}</span>
+        );
       },
     },
     {
@@ -1104,7 +1137,7 @@ function FeedTable(props: any, ref: any) {
       key: 'stateOperateTime',
       width: 100,
       align: align,
-      valueType: 'dateTimeRange',
+      valueType: 'dateRange',
       hideInTable: true, //不出现在表格列中
     },
     {
@@ -1335,6 +1368,21 @@ function FeedTable(props: any, ref: any) {
             ) : (
               ''
             )}
+            {(stateCode == 1 && isZHBCheck) || ([3,5].includes(stateCode) && isCWBCheck) ? (
+              <div style={{ color: '#1890ff', cursor: 'pointer' }}>
+                <Popconfirm
+                  placement="topRight"
+                  title="是否确认删除结算单及相关联的其他结算单？"
+                  okText="确认"
+                  cancelText="取消"
+                  onConfirm={() => handleResetSettlement(record.transportOrderNo)}
+                >
+                  重新结算
+                </Popconfirm>
+              </div>
+            ) : (
+              ''
+            )}
           </div>
         );
       },
@@ -1358,6 +1406,7 @@ function FeedTable(props: any, ref: any) {
   const manualCalculationProps = {
     manualCalculationVisible,
     setManualCalculationVisible,
+    selectRowItem,
     setSelectRowItem,
     handleManuallyModify,
     formLabel: '吨位运费',
@@ -1383,7 +1432,7 @@ function FeedTable(props: any, ref: any) {
         bordered
         dataSource={tableData}
         tableAlertRender={false}
-        scroll={{ x: 1200 }}
+        scroll={{ x: 1200, y: yData }}
         headerTitle={
           <LeftStatusAction
             onSapSave={handleSapSave}
@@ -1394,6 +1443,7 @@ function FeedTable(props: any, ref: any) {
         toolBarRender={() => [
           <RightNormalAction
             getSubmitParams={getSubmitParams}
+            getQueryParams={getQueryParams}
             onDownLoadData={handleDownLoadData}
             setUploadModalVisible={setUploadModalVisible}
             exportLoading={exportLoading}
@@ -1401,11 +1451,12 @@ function FeedTable(props: any, ref: any) {
             isCWBCheck={isCWBCheck}
             isZHBCheck={isZHBCheck}
             refreshData={refreshData}
+            settleType={2}
           />,
         ]}
         rowKey="id"
         search={{
-          defaultCollapsed: false,
+          defaultCollapsed: true,
           span: 6,
           labelWidth: 110,
         }}

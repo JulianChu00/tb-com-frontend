@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Button, message, Table, Select, Input, InputNumber, Popconfirm, Switch } from 'antd';
 import { getCarList, getDriverBindInfo } from '@/services/Basic';
+import { getConfigKey } from '@/services/Common';
 import { EditOutlined, DeleteOutlined, SaveOutlined } from '@ant-design/icons';
 import { history } from 'umi';
 import ProTable from '@ant-design/pro-table';
@@ -16,13 +17,30 @@ export default function CarTable(props: any) {
   const [allPlateNumber, setAllPlateNumber] = useState([]); // 所有车牌号
   const [tableData, setTableData] = useState(dataSource);
   const [driverOptions, setDriverOptions] = useState([]); // 所有司机，下拉
+  const [currentCarDriverOptions, setCurrentCarDriverOptions] = useState([]); // 当前车辆司机，下拉，最多2个司机
   const [feeSwitchparams, setFeeSwitchparams] = useState<FeeSwitchparams>({});
+  const [specialswitchCarrierId, setSpecialswitchCarrierId] = useState(''); // 特殊开关承运商编码
+  const [kaiwuCarrierId, setKaiwuCarrierId] = useState(''); // 开物物流有限公司编码
   const actionAble =
     editable && (!orderStatusObj.orderStatus || ['1', '4'].includes(orderStatusObj.orderStatus));
   useEffect(() => {
     getAllCar();
     getAllDriver();
+    getConfigKeys();
   }, []);
+
+  const getConfigKeys = () => {
+    getConfigKey({ configKey: 'special_switch.carrier_id' }).then((res: any) => {
+      if (res.code == 200) {
+        setSpecialswitchCarrierId(res.msg);
+      }
+    });
+    getConfigKey({ configKey: 'kaiwu.carrier_id' }).then((res: any) => {
+      if (res.code == 200) {
+        setKaiwuCarrierId(res.msg);
+      }
+    });
+  };
 
   const getAllCar = () => {
     getCarList({ pageNum: 1, pageSize: 999999, carStateCode: 1 }).then((res: any) => {
@@ -41,8 +59,41 @@ export default function CarTable(props: any) {
             item['name&phone'] = item.driverName + '-' + item.phone;
           });
         setDriverOptions(data);
+        getDriverList(data);
       }
     });
+  };
+  const getDriverList = (data: any) => {
+    dataSource.forEach((item: any) => {
+      // 获取司机
+      let firstDriver: any, secondDriver: any;
+      for (let i = 0; i < data.length; i++) {
+        // console.log(item.driverId, data[i].driverId);
+        if (item.driverId == data[i].driverId) {
+          firstDriver = data[i];
+        }
+
+        if (item.secondDriverId == data[i].driverId) {
+          secondDriver = data[i];
+        }
+      }
+      let arr: any = [],
+        telephone: any;
+      if (firstDriver) {
+        arr = [firstDriver];
+        telephone = firstDriver.phone;
+      }
+      if (secondDriver) arr.push(secondDriver);
+      item.currentCarDriverOptions = arr;
+    });
+  };
+  // 标记开关切换
+  const billingSwitch = () => {
+    const index = tableData.findIndex((val: any) => val.id == feeSwitchparams.id);
+    const newTableData = cloneDeep(tableData);
+    newTableData[index].specialSwitch = feeSwitchparams.specialSwitch;
+    setTableData(newTableData);
+    updateData(newTableData, 'orderVehicle');
   };
 
   // 更新行-通用方法
@@ -81,18 +132,45 @@ export default function CarTable(props: any) {
   };
   // 选择车牌
   const changePlateNumber = (row: any, value: any, option: any) => {
-    const telephone = driverOptions.find((item) => {
-      return item.driverId === option.driverId;
-    }).phone;
+    // 获取司机
+    let firstDriver: any, secondDriver: any;
+    for (let i = 0; i < driverOptions.length; i++) {
+      if (option.driverId === driverOptions[i].driverId) {
+        firstDriver = driverOptions[i];
+      }
+      if (option.secondDriverId === driverOptions[i].driverId) {
+        secondDriver = driverOptions[i];
+      }
+    }
+    let arr: any = [],
+      telephone: any;
+    if (firstDriver) {
+      arr = [firstDriver];
+      telephone = firstDriver.phone;
+    }
+    if (secondDriver) arr.push(secondDriver);
+    setCurrentCarDriverOptions(arr);
+    // 同步数据
     const keyVals = [
       { carNo: option.plateNumber },
+      { carrierId: option.carrierId },
+      { carTypeDesc: option.carTypeDesc },
       { carrierName: option.carrierName },
       { manageCompanyDesc: option.manageCompanyDesc },
       { driverId: option.driverId },
       { driverName: option.driverName },
       { telephone },
       { carSubAttributeDesc: option.carSubAttributeDesc },
+      { currentCarDriverOptions: arr },
     ];
+    // 判断是否打开开关
+    let specialSwitch = 0;
+    if (option.carrierId == kaiwuCarrierId && option.manageCompanyCode == specialswitchCarrierId) {
+      specialSwitch = 1;
+    }
+    keyVals.push({
+      specialSwitch,
+    });
     batchUpdateRow(row, keyVals);
   };
   // 新增一行
@@ -113,6 +191,7 @@ export default function CarTable(props: any) {
     const copy = [...tableData];
     copy.push(newLine);
     setTableData(copy);
+    // updateData([...copy], 'orderVehicle');
   };
   // 编辑行
   const editRow = (row: any) => {
@@ -138,6 +217,8 @@ export default function CarTable(props: any) {
     });
     copy.splice(index, 1);
     setTableData(copy);
+    updateData(copy, 'orderVehicle');
+
     return;
   };
   // 跳转
@@ -211,9 +292,9 @@ export default function CarTable(props: any) {
           <Select
             showSearch
             style={{ width: 180 }}
-            options={driverOptions}
+            options={record.currentCarDriverOptions}
             fieldNames={{ label: 'name&phone', value: 'driverId' }}
-            value={record.driverId}
+            value={record.driverId ? Number(record.driverId) : ''}
             onChange={(...arg) => changeDriver(record, arg)}
             filterOption={(input, option) => {
               return option?.['name&phone'].toLowerCase().includes(input.toLowerCase());
@@ -298,7 +379,7 @@ export default function CarTable(props: any) {
             title={desc}
             disabled={!actionAble}
             onConfirm={() => {
-              handleUpdateRow(record, 'specialSwitch', feeSwitchparams.specialSwitch);
+              billingSwitch();
             }}
             okText="确定"
             cancelText="取消"
