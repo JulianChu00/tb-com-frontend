@@ -6,7 +6,7 @@ import { useModel } from 'umi';
 import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
 import type { ProColumns } from '@ant-design/pro-components';
-import { getFormatDate, getMomentDate } from '@/utils/utils';
+import { getFormatDate, getMomentDate, compare2Obj } from '@/utils/utils';
 import API from '@/services/Audit';
 import styles from './styles.less';
 import CarrierModal from './CarrierModal';
@@ -43,6 +43,7 @@ export default function Index() {
   const [carModalVisible, setCarModalVisible] = useState(false);
   const [driverModalVisible, setDriverModalVisible] = useState(false);
   const [editItem, setEditItem] = useState({}); // 当前详情项
+  const [diffObj, setDiffObj] = useState({}) // 区别字段
 
   useEffect(() => {
     getAuditTypeOptions();
@@ -80,14 +81,15 @@ export default function Index() {
     return mp;
   };
   const viewDetail = (record: any, type: any) => {
-    let content;
+    let newContent, oldContent, newJsonObject, oldJsonObject, jsonObject;
     const { auditTargetType, auditContentDesc = '{}', auditContentDescOld = '{}' } = record;
-    if (type === 'old') {
-      content = JSON.parse(auditContentDescOld);
-    } else {
-      content = JSON.parse(auditContentDesc);
-    }
-    const { jsonObject } = content;
+    newContent = JSON.parse(auditContentDesc);
+    oldContent = JSON.parse(auditContentDescOld);
+    newJsonObject = newContent.jsonObject;
+    oldJsonObject = oldContent.jsonObject;
+    const diffObj = compare2Obj(newJsonObject,oldJsonObject)
+    setDiffObj(diffObj)
+    jsonObject = type === 'old' ? oldJsonObject : newJsonObject;
     console.log(jsonObject);
     // form.setFieldsValue(jsonObject)
     if (auditTargetType === 1) {
@@ -217,7 +219,7 @@ export default function Index() {
       dataIndex: 'submitTime',
       align: 'center',
       valueType: 'dateRange',
-      initialValue: [moment().startOf('month'),moment().endOf('month')],
+      initialValue: [moment().startOf('month'), moment().endOf('month')],
       render: (text: any, record: any) => {
         return <span>{getFormatDate(record.submitTime)}</span>;
       },
@@ -326,6 +328,7 @@ export default function Index() {
   const commonProps = {
     handleCancel,
     editItem,
+    diffObj
   };
   const carrierModalProps = {
     ...commonProps,
