@@ -575,6 +575,34 @@ function FeedTable(props: any, ref: any) {
     });
     setTableData(new_tableData);
   };
+  // 修改goodsInfoJson
+  const changeGoodsInfoJson = (goodsName: any, val: any, id: React.Key) => {
+    // 找出修改的这一行数据的初始值
+    // const currentRowInit: DataType | undefined = initTableData.find((it) => it.id === id);
+    const new_tableData = tableData.map((item: DataType) => {
+      if (item.id === id) {
+        // json数据特殊处理
+        const { goodsInfoJson } = item;
+        const goodsList = goodsInfoJson ? JSON.parse(goodsInfoJson) : [];
+        goodsList.forEach((goods:any)=>{
+          if(goods.goodsName==goodsName){
+            goods.avgWeight = val
+          }
+        })
+        const newGoodsList = JSON.stringify(goodsList)
+        return {
+          ...item,
+          'goodsInfoJson': newGoodsList,
+          isEdit: true,
+        };
+      } else {
+        return {
+          ...item,
+        };
+      }
+    });
+    setTableData(new_tableData);
+  };
 
   // 保存
   const handleSaveRow = (record: DataType) => {
@@ -706,7 +734,7 @@ function FeedTable(props: any, ref: any) {
           endPoint,
           manageCompanyDesc,
           carCarrierName, // 车辆的承运商名称
-          carManageCompanyDesc // 车辆管理公司名称
+          carManageCompanyDesc, // 车辆管理公司名称
         } = record;
         return (
           <Tooltip
@@ -768,36 +796,58 @@ function FeedTable(props: any, ref: any) {
           title: '货物类型(均重KG)',
           dataIndex: 'goodsInfoJson',
           key: 'goodsInfoJson',
-          width: 140,
+          width: 180,
           align: align,
           search: false,
           render: (text: string, record: DataType) => {
             // 考虑多个货物情况 （换行展示）
             const { deathQuantity, deathRemark, lackQuantity, goodsInfoJson } = record;
             const goodsList = goodsInfoJson ? JSON.parse(goodsInfoJson) : [];
-            return (
-              <>
-                {goodsList.map((item: any, index: number) => {
-                  return (
-                    <Tooltip
-                      placement="top"
-                      key={index}
-                      title={
+            if (record.id === editRowkey) {
+              return (
+                <>
+                  {goodsList.map((item: any, index: number) => {
+                    return (
+                      <div style={{marginBottom:'6px'}}>
+                        {item.goodsName}&nbsp;&nbsp;
+                        <InputNumber
+                          controls={false}
+                          value={item.avgWeight ? (+item.avgWeight).toFixed(2) : ''}
+                          precision={2}
+                          onChange={(value) => {
+                            changeGoodsInfoJson(item.goodsName, value, record.id);
+                          }}
+                        />
+                      </div>
+                    );
+                  })}
+                </>
+              );
+            } else {
+              return (
+                <>
+                  {goodsList.map((item: any, index: number) => {
+                    return (
+                      <Tooltip
+                        placement="top"
+                        key={index}
+                        title={
+                          <div>
+                            <span>死亡数：【{deathQuantity}头】</span>
+                            <span>缺少数：【{lackQuantity}头】</span>
+                            <div>备注说明:{deathRemark}</div>
+                          </div>
+                        }
+                      >
                         <div>
-                          <span>死亡数：【{deathQuantity}头】</span>
-                          <span>缺少数：【{lackQuantity}头】</span>
-                          <div>备注说明:{deathRemark}</div>
+                          {item.goodsName}({item.avgWeight ? (+item.avgWeight).toFixed(2) : ''})
                         </div>
-                      }
-                    >
-                      <span>
-                        {item.goodsName}({item.avgWeight ? (+item.avgWeight).toFixed(2) : ''})
-                      </span>
-                    </Tooltip>
-                  );
-                })}
-              </>
-            );
+                      </Tooltip>
+                    );
+                  })}
+                </>
+              );
+            }
           },
         },
       ],
