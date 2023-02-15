@@ -18,7 +18,12 @@ import {
   InfoCircleOutlined,
 } from '@ant-design/icons';
 import { Tooltip, Space, Switch, message, InputNumber, Popconfirm } from 'antd';
-import { useCallbackState, formatDictData, getRowSpanData } from '@/utils/utils';
+import {
+  useCallbackState,
+  formatDictData,
+  getRowSpanData,
+  getResidueHeightByDOMRect,
+} from '@/utils/utils';
 import styles from './ruleStyle.less';
 import lodash, { get } from 'lodash';
 const { cloneDeep } = lodash;
@@ -26,6 +31,7 @@ const { cloneDeep } = lodash;
 import PaginationIndex from '@/pages/expense/components/PaginationIndex';
 import { getAllSettleRule, updateFeeSwitch, updateMainRules } from '@/services/Rules';
 import { getAllL3DeptList } from '@/services/System';
+import { getOwnRoleRegionList } from '@/services/Common';
 import FixedFeeModal from './components/FixedFeeModal';
 import FeeDescriptionModal from './components/FeeDescriptionModal';
 import PigTransferRulesModal from './components/PigTransferRulesModal';
@@ -38,7 +44,7 @@ export default function CustomerTab() {
 
   const [tableData, setTableData] = useState([]); //表格数据
   const [totalData, setTotalData] = useState(0); //表格总数
-
+  const [yData, setYData] = useState(300); //table 纵向滚动距离
   const [loading, setLoading] = useState(false);
   const [deptList, setDeptList] = useState([]); //大区列表
   const [carSubAttributeList, setCarSubAttributeList] = useState([]); // 车辆用途下拉（子属性）
@@ -73,7 +79,15 @@ export default function CustomerTab() {
     }
     return obj;
   };
-  const queryAllL3DeptList = () => {
+  // 获取当前登录人对应角色大区列表
+  const getUserRegionList = () => {
+    getOwnRoleRegionList().then((res:any)=>{
+      if(res.code==200){
+        setDeptList(res.data)
+      }
+    })
+  };
+  /* const queryAllL3DeptList = () => {
     getAllL3DeptList().then((res: any) => {
       if (res.code === 200) {
         const filterArr = res.data?.filter((val: any) => val.email == '3');
@@ -82,7 +96,7 @@ export default function CustomerTab() {
         setDeptList([]);
       }
     });
-  };
+  }; */
   // 处理查询参数
   const handleParams = (params: any, pages: any) => {
     // 查询条件删除前后多余空格
@@ -125,7 +139,10 @@ export default function CustomerTab() {
   useEffect(() => {
     queryDataList();
     getListByDict();
-    queryAllL3DeptList();
+    getUserRegionList()
+    setTimeout(() => {
+      setYData(getResidueHeightByDOMRect(0));
+    }, 0);
   }, []);
   // 分页查询
   const handlePageParams = (obj: any) => {
@@ -287,6 +304,7 @@ export default function CustomerTab() {
       key: 'orderTypeDesc',
       align: 'center',
       search: false,
+      fixed: 'left',
       children: [
         {
           title: '大区',
@@ -301,6 +319,7 @@ export default function CustomerTab() {
               return { rowSpan: record.rowSpan };
             }
           },
+          fixed: 'left',
         },
         {
           title: '业务类型',
@@ -315,6 +334,7 @@ export default function CustomerTab() {
               return { rowSpan: record.rowSpan2 };
             }
           },
+          fixed: 'left',
         },
         {
           title: '车辆属性',
@@ -326,6 +346,7 @@ export default function CustomerTab() {
           valueEnum: formatDictData(carSubAttributeList),
           readonly: '车辆属性',
           ellipsis: true,
+          fixed: 'left',
         },
         {
           title: '车辆类型',
@@ -337,16 +358,16 @@ export default function CustomerTab() {
           valueEnum: formatDictData(carTypeList),
           readonly: '车辆类型',
           ellipsis: true,
+          fixed: 'left',
         },
       ],
     },
     {
       title: '计费项（【√】表示该计费项为手动输入，【--】代表该计费项无需结算）',
-      dataIndex: 'orderTypeDesc',
-      key: 'orderTypeDesc',
+      dataIndex: 'calcRuleDesc',
+      key: 'calcRuleDesc',
       align: 'center',
       search: false,
-
       children: [
         {
           title: () => {
@@ -767,7 +788,7 @@ export default function CustomerTab() {
         options={false}
         bordered
         tableAlertRender={false}
-        scroll={{ x: 1200 }}
+        scroll={{ x: 1200, y: yData }}
         postData={(item) => {
           setLoading(false);
           return item;

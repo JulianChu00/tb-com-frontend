@@ -4,7 +4,7 @@ import { GridContent } from '@ant-design/pro-layout';
 import PaginationIndex from '@/pages/expense/components/PaginationIndex';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
 // import { EditableProTable } from '@ant-design/pro-components';
-import { useCallbackState, formatDictData } from '@/utils/utils';
+import { useCallbackState, formatDictData, getResidueHeightByDOMRect } from '@/utils/utils';
 import { message, Space, Switch, Tooltip, Popconfirm, InputNumber } from 'antd';
 import {
   SearchOutlined,
@@ -28,6 +28,7 @@ export default function CarrierTab() {
   const formRef = useRef<ProFormInstance>(); //表格表单
   const [loading, setLoading] = useState(false); //表格Loading
   const [tableData, setTableData] = useState<[]>([]); //表格数据
+  const [yData, setYData] = useState(300); //table 纵向滚动距离
   const [totalData, setTotalData] = useState(0); //表格总数
   const [orderTypeList, setOrderTypeList] = useState([]); // 业务类型下拉
   const [carTypeList, setCarTypeList] = useState([]); // 车辆类型下拉
@@ -50,6 +51,9 @@ export default function CarrierTab() {
   useEffect(() => {
     queryCarrierRuleList();
     getListByDict();
+    setTimeout(() => {
+      setYData(getResidueHeightByDOMRect(1));
+    }, 0);
   }, []);
 
   // 更新行-通用方法
@@ -163,7 +167,7 @@ export default function CarrierTab() {
         mode: 'multiple',
         maxTagCount: 1,
       },
-      valueEnum: {...formatDictData(carTypeList),...{'-1':'所有车型'}}
+      valueEnum: { ...formatDictData(carTypeList), ...{ '-1': '所有车型' } },
     },
     /* {
       title: '计费项',
@@ -237,14 +241,13 @@ export default function CarrierTab() {
           search: false,
           render: (text: string, record: any) => {
             return record.subsidyFeeEnableFlag == 1 ? (
-              <span
+              <a
                 onClick={() => {
                   viewRules(record, 'subsidyFee');
                 }}
-                className={styles.underline}
               >
                 查看规则
-              </span>
+              </a>
             ) : (
               '--'
             );
@@ -286,14 +289,13 @@ export default function CarrierTab() {
                   />
                 )
               ) : (
-                <span
+                <a
                   onClick={() => {
                     viewRules(record, 'rentalFee');
                   }}
-                  className={styles.underline}
                 >
                   查看规则
-                </span>
+                </a>
               )
             ) : (
               '--'
@@ -339,14 +341,13 @@ export default function CarrierTab() {
                     />
                   )
                 ) : (
-                  <span
+                  <a
                     onClick={() => {
                       viewRules(record, 'mileageFee');
                     }}
-                    className={styles.underline}
                   >
                     查看规则
-                  </span>
+                  </a>
                 )
               ) : (
                 '--'
@@ -380,14 +381,13 @@ export default function CarrierTab() {
                     />
                   )
                 ) : (
-                  <span
+                  <a
                     onClick={() => {
                       viewRules(record, 'mileageFee');
                     }}
-                    className={styles.underline}
                   >
                     查看规则
-                  </span>
+                  </a>
                 )
               ) : (
                 '--'
@@ -474,8 +474,8 @@ export default function CarrierTab() {
   // 手动查询
   const handleSubmit = (pageProps: any) => {
     // 查询条件删除前后多余空格
-    for(let key in pageProps){
-      pageProps[key] = typeof pageProps[key] === 'string' ? pageProps[key].trim() : pageProps[key]
+    for (let key in pageProps) {
+      pageProps[key] = typeof pageProps[key] === 'string' ? pageProps[key].trim() : pageProps[key];
     }
     pageProps.carTypeCodeListStr = pageProps.carTypeCodeListStr?.join(',');
     pageProps.carSubAttributeCodeListStr = pageProps.carSubAttributeCodeListStr?.join(',');
@@ -506,9 +506,9 @@ export default function CarrierTab() {
   // 重置列表
   const handleReset = () => {
     // tableRef?.current?.reset();
-    queryCarrierRuleList({},{pageSize:20,pageNum:1})
-    setPageParams({pageSize:20,pageNum:1})
-    setPageProps({})
+    queryCarrierRuleList({}, { pageSize: 20, pageNum: 1 });
+    setPageParams({ pageSize: 20, pageNum: 1 });
+    setPageProps({});
   };
   // 分页查询
   const handlePageParams = (obj: any) => {
@@ -574,7 +574,7 @@ export default function CarrierTab() {
         bordered
         dataSource={tableData}
         tableAlertRender={false}
-        scroll={{ x: 1200 }}
+        scroll={{ x: 1200, y: yData }}
         rowKey="id"
         search={{
           defaultCollapsed: false,
