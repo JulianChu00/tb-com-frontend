@@ -241,14 +241,13 @@ export default function CarrierTab() {
           search: false,
           render: (text: string, record: any) => {
             return record.subsidyFeeEnableFlag == 1 ? (
-              <span
+              <a
                 onClick={() => {
                   viewRules(record, 'subsidyFee');
                 }}
-                className={styles.underline}
               >
                 查看规则
-              </span>
+              </a>
             ) : (
               '--'
             );
@@ -290,14 +289,13 @@ export default function CarrierTab() {
                   />
                 )
               ) : (
-                <span
+                <a
                   onClick={() => {
                     viewRules(record, 'rentalFee');
                   }}
-                  className={styles.underline}
                 >
                   查看规则
-                </span>
+                </a>
               )
             ) : (
               '--'
@@ -343,14 +341,13 @@ export default function CarrierTab() {
                     />
                   )
                 ) : (
-                  <span
+                  <a
                     onClick={() => {
                       viewRules(record, 'mileageFee');
                     }}
-                    className={styles.underline}
                   >
                     查看规则
-                  </span>
+                  </a>
                 )
               ) : (
                 '--'
@@ -384,14 +381,13 @@ export default function CarrierTab() {
                     />
                   )
                 ) : (
-                  <span
+                  <a
                     onClick={() => {
                       viewRules(record, 'mileageFee');
                     }}
-                    className={styles.underline}
                   >
                     查看规则
-                  </span>
+                  </a>
                 )
               ) : (
                 '--'

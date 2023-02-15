@@ -740,6 +740,8 @@ function PigTable(props: any, ref: any) {
           unloadingPoint,
           endPoint,
           manageCompanyDesc,
+          carCarrierName, // 车辆的承运商名称
+          carManageCompanyDesc // 车辆管理公司名称
         } = record;
         return (
           <Tooltip
@@ -747,8 +749,8 @@ function PigTable(props: any, ref: any) {
             title={
               <div>
                 <div>运输单时间：{transportOrderTime}</div>
-                <div>承运商-所属公司：{carrierName}</div>
-                <div>承运商-管理公司：{manageCompanyDesc}</div>
+                <div>承运商-所属公司：{carCarrierName}</div>
+                <div>承运商-管理公司：{carManageCompanyDesc}</div>
                 <div>
                   司机：{driverName} 车牌：{plateNumber}
                 </div>
