@@ -11,6 +11,8 @@ import { IMAGE_PATH } from '@/utils/common';
 import { queryCurrentUserMenus } from '@/services/Common';
 import { setRole } from '@/utils/session';
 import { getUserInfo } from '@/services/User';
+import { getModelFile } from '@/services/Logistics';
+
 import { fixMenuItemIcon, filterArrForKey } from '@/utils/fixMenuItem';
 
 const loginPath = '/login'; // 登录页面路径
@@ -39,11 +41,20 @@ export async function getInitialState(): Promise<{
       sessionStorage.setItem('userRoles', roles);
       sessionStorage.setItem('userInfo', JSON.stringify(userInfo));
       setRole(msg.iswladmin);
+      queryModelFile();
       return msg;
     } catch (error) {
       history.push(loginPath);
     }
     return undefined;
+  };
+
+  const queryModelFile = async () => {
+    getModelFile({ configKey: 'sys.app.url' }).then((res: any) => {
+      if (res.code === 200) {
+        window._AMapSecurityConfig = { serviceHost: `${res.msg}_AMapService` };
+      }
+    });
   };
 
   // 如果是登录页面，不执行

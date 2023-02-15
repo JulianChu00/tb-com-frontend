@@ -116,3 +116,44 @@
     }
   }
 }
+
+.map-modal-mask {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 100;
+  background-color: rgba(0, 0, 0, 0.3);
+  .map-modal-warp {
+    position: absolute;
+    top: 15%;
+    left: 50%;
+    z-index: 100;
+    width: 700px;
+    height: 500px;
+    margin-left: -350px;
+    background-color: #fff;
+    border-radius: 5px;
+    .map-modal-icon {
+      height: 50px;
+      padding: 0 20px;
+      color: #bbb;
+      font-size: 20px;
+      line-height: 50px;
+      text-align: right;
+      cursor: pointer;
+    }
+    .map-modal-content {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 600px;
+      height: 400px;
+      margin-top: -200px;
+      margin-left: -300px;
+      background-color: rgb(244, 244, 244);
+      cursor: default;
+    }
+  }
+}

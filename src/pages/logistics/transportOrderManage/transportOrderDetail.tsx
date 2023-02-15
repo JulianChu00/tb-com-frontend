@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-01-12 11:39:44
+ * @LastEditTime: 2023-02-15 08:58:46
  */
 import React, { useState, useEffect } from 'react';
 import { CheckCircleFilled, LeftOutlined } from '@ant-design/icons';
@@ -17,6 +17,7 @@ import GoodsTable from '../orderListManage/components/GoodsTable';
 import OtherMsg from '../orderListManage/components/OtherMsg';
 import DispatchIndex from '../orderListManage/components/dispatch/Index';
 import CancelModel from './CancelModel';
+import MapModal from './MapModal';
 import styles from '../orderListManage/dispatchStyle.less';
 import {
   cancelTransportOrder,
@@ -45,7 +46,7 @@ export default function TransportOrderDetail(props: object) {
   const [allFeedType, setAllFeedType] = useState([]); // 所有饲料类型下拉
   const [cancelModalVisible, setCancelModalVisible] = useState(false); //取消运输单确认弹窗
   const [differentUser, setDifferentUser] = useState(false);
-
+  const [mapVisible, setMapVisible] = useState(false); //地图弹窗
   const getOrderDetail = async () => {
     setLoading(true);
     try {
@@ -310,7 +311,7 @@ export default function TransportOrderDetail(props: object) {
             },
           });
         }
-      }else{
+      } else {
         setConfirmVisible(true);
       }
     } catch (error: any) {
@@ -326,6 +327,7 @@ export default function TransportOrderDetail(props: object) {
     updateData,
     editable: false,
     from,
+    setMapVisible,
   };
   const basicProps = {
     ...orderDetailProps,
@@ -345,8 +347,15 @@ export default function TransportOrderDetail(props: object) {
     setCancelModalVisible,
     cancelOk: cancelOrder,
   };
+  // 地图参数
+  const mapPorps = {
+    mapVisible,
+    orderInfo: orderDetail?.orderInfo || {},
+    setMapVisible,
+  };
   return (
     <div className={styles.dispatchWarp}>
+      {orderDetail?.orderInfo?.loadingFarm ? <MapModal {...mapPorps} /> : ''}
       {cancelModalVisible ? <CancelModel {...cancelModalProps} /> : ''}
       <Loading show={loading} tip="加载中" />
       <Space align="baseline" className={styles.pageHeader}>
@@ -482,6 +491,11 @@ export default function TransportOrderDetail(props: object) {
             运输单详情
           </span>
           】，确认后不可修改，请知悉！！
+        </p>
+        <p>
+          当前将对运输单进行结算处理，
+          <span style={{ color: 'red' }}>请再次核对运输单和司机上报数据，这些会影响结算，</span>
+          确认请点击【确认】，若误操作请【取消】
         </p>
       </Modal>
       {/* 确认信息/取消订单后弹窗 */}

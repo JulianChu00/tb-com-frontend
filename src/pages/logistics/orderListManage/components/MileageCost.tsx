@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2022-07-14 15:08:59
+ * @LastEditTime: 2023-02-14 15:47:55
  */
 import React, { useState, useEffect } from 'react';
 import { Descriptions, Divider, Row, Col, Input, InputNumber, Select, Tooltip } from 'antd';
@@ -12,7 +12,7 @@ import { queryAllCompany } from '@/services/Freight';
 
 export default function MileageCost(props: any) {
   const [allCompany, setAllCompany] = useState([]);
-  const { detailInfo, updateData } = props;
+  const { detailInfo, updateData, setMapVisible } = props;
   const transportOrderInfo = detailInfo.transportOrderInfo || {};
   const mileageAndFeeInfo = detailInfo.mileageAndFeeInfo || {};
   const journeyInfo = mileageAndFeeInfo.journeyInfo || {};
@@ -171,7 +171,6 @@ export default function MileageCost(props: any) {
                 style={{
                   fontSize: 10,
                   color: '#ff4d4f',
-                  textAlign: 'center',
                   display:
                     transportOrderInfo.status == '5' ||
                     transportOrderInfo.operationStatus == '2' ||
@@ -183,7 +182,7 @@ export default function MileageCost(props: any) {
                 必填且不小于零
               </div>
             </Descriptions.Item>
-            <Descriptions.Item label="导航里程" className={styles.rowStyle}>
+            <Descriptions.Item label="全程导航里程" className={styles.rowStyle}>
               <InputNumber
                 min={0}
                 maxLength={50}
@@ -224,7 +223,6 @@ export default function MileageCost(props: any) {
                 style={{
                   fontSize: 10,
                   color: '#ff4d4f',
-                  textAlign: 'center',
                   display:
                     transportOrderInfo.status == '5' ||
                     transportOrderInfo.operationStatus == '2' ||
@@ -237,8 +235,68 @@ export default function MileageCost(props: any) {
                 必填且不小于零
               </div>
             </Descriptions.Item>
+            <Descriptions.Item
+              label={
+                <span
+                  onClick={() => {
+                    setMapVisible(true);
+                  }}
+                >
+                  *重车导航里程
+                </span>
+              }
+              className={styles.rowStyle}
+            >
+              <InputNumber
+                min={0}
+                maxLength={50}
+                disabled={
+                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                }
+                width="100%"
+                className={`${
+                  transportOrderInfo.status == '5' ||
+                  transportOrderInfo.operationStatus == '2' ||
+                  (journeyInfo.zcdhlc !== null && journeyInfo.zcdhlc >= 0)
+                    ? ''
+                    : styles.error
+                }`}
+                precision={2}
+                value={journeyInfo.zcdhlc}
+                onChange={(e) => {
+                  inputOnChange(e, journeyInfo, 'journeyInfo.zcdhlc');
+                }}
+              />
+              <div
+                style={{
+                  fontSize: 10,
+                  color: '#ff4d4f',
+                  display:
+                    transportOrderInfo.status == '5' ||
+                    transportOrderInfo.operationStatus == '2' ||
+                    (journeyInfo.zcdhlc !== null && journeyInfo.zcdhlc >= 0)
+                      ? 'none'
+                      : 'block',
+                }}
+              >
+                必填且不小于零
+              </div>
+            </Descriptions.Item>
             <Descriptions.Item label="*结算里程" className={styles.rowStyle}>
-              <Tooltip title="*如该结算里程是通过全程+重车里程计算，则此处填写不计入">
+              {/* <Tooltip title="*如该结算里程是通过全程+重车里程计算，则此处填写不计入"> */}
+              <Tooltip
+                title={
+                  <div>
+                    <p>
+                      生猪运输-非固定车辆，此处参考填入“重车里程”（鄂湘赣片区9.6M高栏车
+                      填“全程里程”）；
+                    </p>
+                    <p>生猪运输-租赁包月车辆，此处参考填入“全程里程”；</p>
+                    <p>肥猪送宰：此处参考填入“重车里程”；</p>
+                    <p>二次育肥：此处参考填入“重车里程”（浙江片区、鄂湘赣片区填“全程里程”）；</p>
+                  </div>
+                }
+              >
                 <InputNumber
                   min={0}
                   maxLength={50}
@@ -264,7 +322,6 @@ export default function MileageCost(props: any) {
                 style={{
                   fontSize: 10,
                   color: '#ff4d4f',
-                  textAlign: 'center',
                   display:
                     transportOrderInfo.status == '5' ||
                     transportOrderInfo.operationStatus == '2' ||
