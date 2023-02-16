@@ -72,8 +72,19 @@ export default function Index() {
       if (approvalPending) {
         message.warning('无法操作审核中的数据');
       } else {
-        setSelectRowKey(selectedRowKeys);
-        setSelectRowItem(selectedRows);
+        let result = true;
+        if (needCheckRole) {
+          selectedRows.forEach((item: any) => {
+            if (item.carrierType === '0') {
+              message.warning('当前用户角色无法操作自营数据');
+              result = false;
+            }
+          });
+        }
+        if (result) {
+          setSelectRowKey(selectedRowKeys);
+          setSelectRowItem(selectedRows);
+        }
       }
     },
     selectedRowKeys: selectRowKey,
@@ -405,9 +416,9 @@ export default function Index() {
           return {
             onClick: (event) => {
               if (record.contractStatus !== '2') {
-                if(needCheckRole && record.carrierType === '0'){
+                if (needCheckRole && record.carrierType === '0') {
                   message.warning('当前用户角色无法操作自营数据');
-                  return
+                  return;
                 }
                 // 审核中的数据不算
                 if (selectRowKey.includes(record.id)) {
