@@ -1434,7 +1434,7 @@ function FeedTable(props: any, ref: any) {
             ) : (
               ''
             )}
-            {(stateCode == 1 && isZHBCheck) || ([3,5].includes(stateCode) && isCWBCheck) ? (
+            {([1,2].includes(stateCode) && isZHBCheck) || ([3,4,5,6].includes(stateCode) && isCWBCheck) ? (
               <div style={{ color: '#1890ff', cursor: 'pointer' }}>
                 <Popconfirm
                   placement="topRight"
