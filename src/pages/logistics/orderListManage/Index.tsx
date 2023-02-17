@@ -68,6 +68,7 @@ export default function OrderListManage() {
   useActivate(() => {
     console.log('active');
     if (!sessionStorage.getItem('alive')) reset();
+    getUserRegionList()
   });
   useEffect(() => {
     getUserRegionList()

@@ -82,6 +82,7 @@ export default function Index() {
     if (!sessionStorage.getItem('alive')) reset();
     // 刷新列表，更新运输单状态，并非重置
     refreshData();
+    getUserRegionList()
   });
 
   let timeout: ReturnType<typeof setTimeout> | null;

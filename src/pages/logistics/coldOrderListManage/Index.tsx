@@ -33,6 +33,7 @@ export default function ColdOrderListManage() {
   // 缓存组件激活时触发
   useActivate(() => {
     if (!sessionStorage.getItem('alive')) reset();
+    getUserRegionList();
   });
   // 获取冷链订单类型
   const queryDictData = () => {

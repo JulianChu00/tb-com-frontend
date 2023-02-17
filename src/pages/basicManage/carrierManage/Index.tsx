@@ -24,7 +24,7 @@ import {
 } from '@/services/Basic';
 import styles from './carrierStyle.less';
 import AddForm from './add/AddForm';
-import { getMomentDate, exportFile, isWlzxddDqwljlRole } from '@/utils/utils';
+import { getMomentDate, exportFile, isWeakRole } from '@/utils/utils';
 import { IMAGE_PATH, carrierType } from '@/utils/common';
 import { getRole } from '@/utils/session';
 import { LoadingG } from '@/components/Loading';
@@ -45,7 +45,7 @@ export default function Index() {
   const { initialState } = useModel('@@initialState');
   const currentUser: any = initialState?.currentUser;
   const currentUserRole = currentUser.roles || [];
-  const needCheckRole = isWlzxddDqwljlRole(currentUserRole); // 需要做判断的角色(物流调度角色、大区物流经理且承运商是第三方时方可操作)
+  const needCheckRole = isWeakRole(currentUserRole); // 需要做判断的角色(物流调度角色、大区物流经理且承运商是第三方时方可操作)
   // const currentDeptList = initialState?.currentUser?.depts;
   const isAdmin = (getRole() && JSON.parse(getRole())) || false; //是否是管理员
   const [currentDeptList, setCurrentDeptList] = useState([]); //大区列表
@@ -72,8 +72,19 @@ export default function Index() {
       if (approvalPending) {
         message.warning('无法操作审核中的数据');
       } else {
-        setSelectRowKey(selectedRowKeys);
-        setSelectRowItem(selectedRows);
+        let result = true;
+        if (needCheckRole) {
+          selectedRows.forEach((item: any) => {
+            if (item.carrierType === '0') {
+              message.warning('当前用户角色无法操作自营数据');
+              result = false;
+            }
+          });
+        }
+        if (result) {
+          setSelectRowKey(selectedRowKeys);
+          setSelectRowItem(selectedRows);
+        }
       }
     },
     selectedRowKeys: selectRowKey,
@@ -405,9 +416,9 @@ export default function Index() {
           return {
             onClick: (event) => {
               if (record.contractStatus !== '2') {
-                if(needCheckRole && record.carrierType === '0'){
+                if (needCheckRole && record.carrierType === '0') {
                   message.warning('当前用户角色无法操作自营数据');
-                  return
+                  return;
                 }
                 // 审核中的数据不算
                 if (selectRowKey.includes(record.id)) {

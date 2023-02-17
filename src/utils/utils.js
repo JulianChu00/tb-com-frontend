@@ -738,7 +738,7 @@ export const getResidueHeightByDOMRect = (idx = 0) => {
  */
 export const isWlzxddDqwljlRole = (currentUserRole) => {
   const weakRoles = ['wlzxdd', 'dqwljl'];
-  const strongRoles = ['admin', 'zbgl', 'ysywbddzy-sz', 'ysywbddzy-sl', 'cwbkj', 'zhbwlzy'];
+  const strongRoles = ['admin', 'zbgl', 'ysywbddzy-sz', 'ysywbddzy-sl', 'cwbkj', 'zhbwlzy', 'wlgssjqx'];
   for (let i = 0; i < currentUserRole.length; i++) {
     if (strongRoles.includes(currentUserRole[i])) return false
     if (weakRoles.includes(currentUserRole[i])) {
@@ -747,6 +747,20 @@ export const isWlzxddDqwljlRole = (currentUserRole) => {
     }
   }
   return false
+};
+
+/**
+ * 弱角色，不能修改承运商、司机、车辆的非第三方数据
+ * 判断是否不是总部管理角色、运输业务部调度专员生猪、运输业务部调度专员饲料、财务部会计、综合部物流专员
+ * @param Array currentUserRole 
+ * @returns Boolean
+ */
+export const isWeakRole = (currentUserRole) => {
+  const strongRoles = ['admin', 'zbgl', 'ysywbddzy-sz', 'ysywbddzy-sl', 'cwbkj', 'zhbwlzy', 'wlgssjqx'];
+  for (let i = 0; i < currentUserRole.length; i++) {
+    if (strongRoles.includes(currentUserRole[i])) return false
+  }
+  return true
 };
 
 /**
