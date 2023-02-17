@@ -15,7 +15,7 @@ import {
   getDriverBindInfo,
   updateCarStatus,
 } from '@/services/Basic';
-import { isWlzxddDqwljlRole } from '@/utils/utils';
+import { isWeakRole } from '@/utils/utils';
 import { IMAGE_PATH } from '@/utils/common';
 import { getRole } from '@/utils/session';
 import styles from './carStyle.less';
@@ -42,7 +42,7 @@ export default function Index() {
   const ref = useRef<ActionType>();
   const { initialState } = useModel('@@initialState');
   const currentUserRole = initialState?.currentUser?.roles || [];
-  const needCheckRole = isWlzxddDqwljlRole(currentUserRole); // 需要做判断的角色(物流调度角色、大区物流经理且承运商是第三方时方可操作)
+  const needCheckRole = isWeakRole(currentUserRole); // 需要做判断的角色(物流调度角色、大区物流经理且承运商是第三方时方可操作)
   const isAdmin = (getRole() && JSON.parse(getRole())) || false; //是否是管理员
   const [companyList, setCompanyList] = useState(''); // 所属公司==管理公司下拉
   const [carTypeList, setCarTypeList] = useState([]); // 车辆类型下拉
