@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Modal, Button, message, Table, Input, InputNumber } from 'antd';
+import { Modal, Button, message, Table, Input, InputNumber, Space } from 'antd';
 // import ProTable from '@ant-design/pro-table';
 import styles from '@/pages/commonStyle.less';
 import { EditOutlined, DeleteOutlined, SaveOutlined } from '@ant-design/icons';
@@ -121,13 +121,19 @@ const KMSubsidyRulesModal: React.FC<modalProps> = (props) => {
       key: 'action',
       width: 100,
       render: (_, record) => {
-        return (
+        return record.isEditing ? (
+          <Space size={0}>
+            <Button type="link" size="small" onClick={() => saveRow(record)}>
+              保存
+            </Button>
+            <Button type="link" size="small" onClick={() => editRow(record, false)}>
+              取消
+            </Button>
+          </Space>
+        ) : (
           <div style={{ color: '#1890ff', fontSize: '16px' }}>
-            {record.isEditing ? (
-              <SaveOutlined onClick={() => saveRow(record)} style={{ cursor: 'pointer' }} />
-            ) : (
-              <EditOutlined onClick={() => editRow(record)} style={{ cursor: 'pointer' }} />
-            )}
+            <EditOutlined onClick={() => editRow(record)} style={{ cursor: 'pointer' }} />
+
             <DeleteOutlined disabled style={{ marginLeft: '20px', cursor: 'no-drop' }} />
           </div>
         );
@@ -158,8 +164,8 @@ const KMSubsidyRulesModal: React.FC<modalProps> = (props) => {
     setTableData(copyTable);
   };
   // 编辑行
-  const editRow = (row: any) => {
-    handleUpdateRow(row, 'isEditing', true);
+  const editRow = (row: any, status: boolean = true) => {
+    handleUpdateRow(row, 'isEditing', status);
   };
   // 保存行
   const saveRow = (row: any) => {

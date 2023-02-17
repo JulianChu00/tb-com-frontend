@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2023-02-14 15:47:55
+ * @LastEditTime: 2023-02-17 14:43:44
  */
 import React, { useState, useEffect } from 'react';
 import { Descriptions, Divider, Row, Col, Input, InputNumber, Select, Tooltip } from 'antd';
@@ -77,11 +77,12 @@ export default function MileageCost(props: any) {
         </Descriptions.Item>
         {['2', '3', '5'].includes(transportOrderInfo.orderType) ? (
           <>
-            <Descriptions.Item label="死亡数（头）" className={styles.rowStyle}>
+            <Descriptions.Item label="总死亡数（头）" className={styles.rowStyle}>
               <InputNumber
-                disabled={
-                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-                }
+                // disabled={
+                //   transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                // }
+                disabled
                 value={transportOrderInfo.deathQuantity}
                 min={0}
                 maxLength={50}
@@ -96,11 +97,12 @@ export default function MileageCost(props: any) {
                 }}
               />
             </Descriptions.Item>
-            <Descriptions.Item label="缺少数（头）" className={styles.rowStyle}>
+            <Descriptions.Item label="总缺少数（头）" className={styles.rowStyle}>
               <InputNumber
-                disabled={
-                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-                }
+                // disabled={
+                //   transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                // }
+                disabled
                 value={transportOrderInfo.lackQuantity}
                 min={0}
                 maxLength={50}
@@ -122,9 +124,10 @@ export default function MileageCost(props: any) {
         {transportOrderInfo.orderType == '1' ? (
           <Descriptions.Item label="损耗数（KG）" className={styles.rowStyle}>
             <InputNumber
-              disabled={
-                transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-              }
+              // disabled={
+              //   transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+              // }
+              disabled
               value={transportOrderInfo.lossQuantity}
               min={0}
               maxLength={50}
@@ -238,9 +241,9 @@ export default function MileageCost(props: any) {
             <Descriptions.Item
               label={
                 <span
-                  onClick={() => {
-                    setMapVisible(true);
-                  }}
+                // onClick={() => {
+                //   setMapVisible(true);
+                // }}
                 >
                   *重车导航里程
                 </span>
@@ -257,14 +260,15 @@ export default function MileageCost(props: any) {
                 className={`${
                   transportOrderInfo.status == '5' ||
                   transportOrderInfo.operationStatus == '2' ||
-                  (journeyInfo.zcdhlc !== null && journeyInfo.zcdhlc >= 0)
+                  (journeyInfo.loadedVehicleNavigationMileage !== null &&
+                    journeyInfo.loadedVehicleNavigationMileage >= 0)
                     ? ''
                     : styles.error
                 }`}
                 precision={2}
-                value={journeyInfo.zcdhlc}
+                value={journeyInfo.loadedVehicleNavigationMileage}
                 onChange={(e) => {
-                  inputOnChange(e, journeyInfo, 'journeyInfo.zcdhlc');
+                  inputOnChange(e, journeyInfo, 'journeyInfo.loadedVehicleNavigationMileage');
                 }}
               />
               <div
@@ -274,7 +278,8 @@ export default function MileageCost(props: any) {
                   display:
                     transportOrderInfo.status == '5' ||
                     transportOrderInfo.operationStatus == '2' ||
-                    (journeyInfo.zcdhlc !== null && journeyInfo.zcdhlc >= 0)
+                    (journeyInfo.loadedVehicleNavigationMileage !== null &&
+                      journeyInfo.loadedVehicleNavigationMileage >= 0)
                       ? 'none'
                       : 'block',
                 }}

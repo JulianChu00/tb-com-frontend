@@ -1,5 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { Button, message, Table, Select, Input, InputNumber, Popconfirm, Switch } from 'antd';
+import {
+  Button,
+  message,
+  Table,
+  Select,
+  Input,
+  InputNumber,
+  Popconfirm,
+  Switch,
+  Space,
+} from 'antd';
 import { getCarList, getDriverBindInfo } from '@/services/Basic';
 import { getConfigKey } from '@/services/Common';
 import { EditOutlined, DeleteOutlined, SaveOutlined } from '@ant-design/icons';
@@ -194,8 +204,8 @@ export default function CarTable(props: any) {
     // updateData([...copy], 'orderVehicle');
   };
   // 编辑行
-  const editRow = (row: any) => {
-    handleUpdateRow(row, 'isEditing', true);
+  const editRow = (row: any, status: boolean = true) => {
+    handleUpdateRow(row, 'isEditing', status);
   };
   // 保存行
   const saveRow = (row: any) => {
@@ -412,7 +422,14 @@ export default function CarTable(props: any) {
         return (
           <div style={{ color: '#1890ff', fontSize: '16px' }}>
             {record.isEditing ? (
-              <SaveOutlined onClick={() => saveRow(record)} style={{ cursor: 'pointer' }} />
+              <Space size={0}>
+                <Button type="link" size="small" onClick={() => saveRow(record)}>
+                  保存
+                </Button>
+                <Button type="link" size="small" onClick={() => editRow(record, false)}>
+                  取消
+                </Button>
+              </Space>
             ) : (
               <EditOutlined onClick={() => editRow(record)} style={{ cursor: 'pointer' }} />
             )}

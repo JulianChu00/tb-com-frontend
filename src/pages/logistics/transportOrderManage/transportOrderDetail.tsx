@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-02-15 08:58:46
+ * @LastEditTime: 2023-02-16 16:08:25
  */
 import React, { useState, useEffect } from 'react';
 import { CheckCircleFilled, LeftOutlined } from '@ant-design/icons';
@@ -28,7 +28,13 @@ import {
 } from '@/services/Logistics';
 import { Loading } from '@/components/Loading';
 import { getDictByType } from '@/services/System';
-
+const getArraySum = (arr: any, filed: string) => {
+  let sum = 0;
+  arr.map((item: any) => {
+    sum += item[filed];
+  });
+  return sum;
+};
 export default function TransportOrderDetail(props: object) {
   const userInfo = JSON.parse(sessionStorage.getItem('userInfo') || '{}');
   const { userName } = userInfo;
@@ -53,12 +59,23 @@ export default function TransportOrderDetail(props: object) {
       const result: any = await getTransportOrderDetailInfo({
         transportOrderNo: transportOrderNo,
       });
-      setLoading(false);
       if (result.code !== 200) {
         message.error(result.msg);
         return;
       }
-      setOrderDetail(result.data);
+      const {orderGoods,transportOrderInfo}=result.data;
+      const deathQuantitySum=getArraySum(orderGoods,'deathQuantity');
+      const lackQuantitySum=getArraySum(orderGoods,'lackQuantity');
+      const lossQuantitySum=getArraySum(orderGoods,'lossQuantity');
+      setOrderDetail({
+        ...result.data,
+        transportOrderInfo:{
+          ...transportOrderInfo,
+          lossQuantity:lossQuantitySum,
+          lackQuantity:lackQuantitySum,
+          deathQuantity:deathQuantitySum
+        }
+      })
       setOrderStatusObj({
         orderStatus: result.data.transportOrderInfo?.status,
         statusDesc: result.data.transportOrderInfo?.statusDesc,
@@ -67,6 +84,7 @@ export default function TransportOrderDetail(props: object) {
 
       // 计算起点终点-放空距离
       calEmptyMileage(result.data);
+      setLoading(false);
     } catch (error) {
       setLoading(false);
       setOrderDetail({});
@@ -98,6 +116,11 @@ export default function TransportOrderDetail(props: object) {
     obj.transportOrderInfo.freightAttributionId =
       freightAttributionObj.freightAttributionId || freightAttributionId;
     setOrderDetail(obj);
+  };
+
+  const updateOrderDetail = (obj: any) => {
+    const newData = { ...orderDetail, ...obj };
+    setOrderDetail(newData);
   };
 
   useEffect(() => {
@@ -156,10 +179,9 @@ export default function TransportOrderDetail(props: object) {
       message.error(err.msg);
     }
   };
-  const validateData = (isEmptyFn: boolean = false) => {
+  const validateData = () => {
     return new Promise<void>((resolve, reject) => {
-      const nodeRequiredList = orderDetail.nodeRequiredList;
-      const mileageAndFeeInfo = orderDetail.mileageAndFeeInfo;
+      const { nodeRequiredList, mileageAndFeeInfo, orderGoods } = orderDetail;
       const { freightInfo, journeyInfo } = mileageAndFeeInfo;
       const validateKey = [
         'fillInMileage',
@@ -180,9 +202,19 @@ export default function TransportOrderDetail(props: object) {
           (ele.orderGoodsRequired == 1 && !ele.orderGoodsValue) ||
           (ele.attachmentRequired == 1 && !ele.attachmentValue)
         ) {
-          !isEmptyFn && reject([false, '请通知司机完善节点信息后再操作']);
+         reject([false, '请通知司机完善节点信息后再操作']);
         }
       });
+
+      orderGoods.forEach((ele: any) => {
+        const existDataP = allPigType.filter((it: any) => it.dictValue === ele.goodsType) || [];
+        const existDataF = allFeedType.filter((it: any) => it.dictValue === ele.goodsType) || [];
+
+        if (!existDataP.length && !existDataF.length) {
+          reject([false, '请完善货物信息']);
+        }
+      });
+
       for (const key in journeyInfo) {
         if (Object.prototype.hasOwnProperty.call(journeyInfo, key) && validateKey.includes(key)) {
           if (journeyInfo[key] === null) {
@@ -268,10 +300,10 @@ export default function TransportOrderDetail(props: object) {
   const handleCancel = () => {
     setIsModalOpen(false);
   };
-  const validateFn = async (isEmptyFn: boolean = false) => {
+  const validateFn = async () => {
     try {
-      const result = await validateData(isEmptyFn);
-      console.log(result);
+      const result = await validateData();
+ 
       const params = orderDetail.transportOrderVehicle;
       const checkResult: any = await checkCarCarrierDriverBatch(params);
       if (checkResult.code == 500) {
@@ -338,6 +370,7 @@ export default function TransportOrderDetail(props: object) {
     ...orderDetailProps,
     allPigType,
     allFeedType,
+    updateOrderDetail,
   };
   const cancelModalProps = {
     cancelModalVisible,
@@ -350,8 +383,9 @@ export default function TransportOrderDetail(props: object) {
   // 地图参数
   const mapPorps = {
     mapVisible,
-    orderInfo: orderDetail?.orderInfo || {},
+    detailInfo: orderDetail || {},
     setMapVisible,
+    updateData,
   };
   return (
     <div className={styles.dispatchWarp}>

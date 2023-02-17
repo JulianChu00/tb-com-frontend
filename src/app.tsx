@@ -52,7 +52,11 @@ export async function getInitialState(): Promise<{
   const queryModelFile = async () => {
     getModelFile({ configKey: 'sys.app.url' }).then((res: any) => {
       if (res.code === 200) {
-        window._AMapSecurityConfig = { serviceHost: `${res.msg}_AMapService` };
+        window._AMapSecurityConfig = {
+          securityJsCode: '68448b0c3612a69d29208d95d1269616',
+          serviceHost: `http://10.35.2.59:8080/_AMapService`,
+        };
+        // window._AMapSecurityConfig = { serviceHost: `${res.msg}_AMapService` };
       }
     });
   };

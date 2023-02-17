@@ -4,14 +4,13 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 08:16:09
- * @LastEditTime: 2022-07-14 11:25:42
+ * @LastEditTime: 2023-02-16 16:14:33
  */
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import type { FormInstance } from 'antd/es/form';
 import { Table, Select, Popconfirm, Input, Form, Space, InputNumber, InputRef } from 'antd';
 import { PlusOutlined, MinusOutlined } from '@ant-design/icons';
 import './goodsTable.less';
-import { includes } from 'lodash';
 const EditableContext = React.createContext<FormInstance<any> | null>(null);
 
 interface Item {
@@ -24,7 +23,14 @@ interface Item {
 interface EditableRowProps {
   index: number;
 }
-
+// 获取数组对象求和
+const getArraySum = (arr: any, filed: string) => {
+  let sum = 0;
+  arr.map((item: any) => {
+    sum += item[filed];
+  });
+  return sum;
+};
 const EditableRow: React.FC<EditableRowProps> = ({ index, ...props }) => {
   const [form] = Form.useForm();
   return (
@@ -216,7 +222,8 @@ interface GoodsTableProps {
   allFeedType: [];
 }
 const GoodsTable: React.FC<GoodsTableProps> = (props) => {
-  const { detailInfo, updateData, editable, from, allPigType, allFeedType } = props;
+  const { detailInfo, updateData, updateOrderDetail, editable, from, allPigType, allFeedType } =
+    props;
   const orderGoods = detailInfo.orderGoods || [];
   orderGoods &&
     orderGoods.forEach((val) => {
@@ -225,11 +232,19 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     });
   const { orderInfo: { orderType } = {} } = detailInfo;
   const isPigOrder = ['2', '3', '5'].includes(orderType); // 猪订单
-  const isSZOrder = orderType === '3' // 送宰订单
+  const isSZOrder = orderType === '3'; // 送宰订单
   const isFeedOrder = orderType == '1'; // 饲料订单
   const [tableData, setTableData] = useState([]);
   let allGoodsType = isPigOrder ? allPigType : isFeedOrder ? allFeedType : [];
 
+  // 检查货物类型是否存在于下拉数据中
+  const isOrderTypeExist = (value: string) => {
+    const existData = allGoodsType.filter((it) => it.dictValue === value) || [];
+    if (existData && existData.length) {
+      return true;
+    }
+    return false;
+  };
   useEffect(() => {
     setTableData(orderGoods);
   }, [detailInfo, orderGoods]);
@@ -276,12 +291,31 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     }
     copyTable.splice(index, 1, newData);
     setTableData(copyTable);
-    updateData([...copyTable], 'orderGoods');
+    // updateData([...copyTable], 'orderGoods');
+
+    updateTransportOrderInfo(key, copyTable, value, row);
   };
 
-  let goodsNumberTitle = isPigOrder ? '猪只数量（头数）' : '饲料数量';
-  let goodsAvgWeightTitle = isPigOrder ? '猪只均重（KG）' : '饲料重量（KG）';
-  let defaultColumns: (ColumnTypes[number] & { editable?: boolean; dataIndex: string })[] = [
+  const updateTransportOrderInfo = (key: string, data: any, value: number, row: any) => {
+    const obj = {
+      deathQuantity : 'deathQuantity',
+      lackQuantity: 'lackQuantity',
+      lossQuantity: 'lossQuantity',
+    };
+    // 取出编辑行之外数据中的死亡数
+    const otherGoods = data.filter((it: any) => it.id !== row.id);
+    const goodDeath = getArraySum(otherGoods, key) + value;
+    updateOrderDetail({
+      orderGoods: [...data],
+      transportOrderInfo: {
+        ...detailInfo.transportOrderInfo,
+        [obj[key]]: goodDeath,
+      },
+    });
+  };
+
+  let defaultColumns = [];
+  let defaultColumnsP: (ColumnTypes[number] & { editable?: boolean; dataIndex: string })[] = [
     {
       title: '货物名称/类型',
       dataIndex: 'goodsType',
@@ -290,7 +324,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       render: (text: any, record: any) => {
         return (
           <Select
-            showSearch
+            // showSearch
             value={text}
             options={allGoodsType}
             fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
@@ -302,7 +336,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       },
     },
     {
-      title: goodsNumberTitle,
+      title: '猪只数量（头数）',
       dataIndex: 'goodsNumber',
       key: 'goodsNumber',
       align: 'center',
@@ -316,7 +350,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       },
     },
     {
-      title: goodsAvgWeightTitle,
+      title: '猪只均重（KG）',
       dataIndex: 'goodsAvgWeight',
       key: 'goodsAvgWeight',
       align: 'center',
@@ -326,6 +360,104 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
             defaultValue={text}
             onChange={(e) => handleUpdateRow(record, 'goodsAvgWeight', e)}
           />
+        );
+      },
+    },
+    {
+      title: '死亡数（头）',
+      dataIndex: 'deathQuantity',
+      key: 'deathQuantity',
+      align: 'center',
+      render: (text: any, record: any) => {
+        return (
+          <InputNumber defaultValue={text} onChange={(e) => handleUpdateRow(record, 'deathQuantity', e)} />
+        );
+      },
+    },
+    {
+      title: '缺少数（头）',
+      dataIndex: 'lackQuantity',
+      key: 'lackQuantity',
+      align: 'center',
+      render: (text: any, record: any) => {
+        return (
+          <InputNumber defaultValue={text} onChange={(e) => handleUpdateRow(record, 'lackQuantity', e)} />
+        );
+      },
+    },
+    {
+      title: '备注说明',
+      dataIndex: 'remark',
+      key: 'remark',
+      align: 'center',
+      render: (text: any, record: any) => {
+        return (
+          <Input
+            defaultValue={text}
+            onChange={(e) => handleUpdateRow(record, 'remark', e.target?.value)}
+          />
+        );
+      },
+    },
+  ];
+  let defaultColumnsF: (ColumnTypes[number] & { editable?: boolean; dataIndex: string })[] = [
+    {
+      title: '货物名称/类型',
+      dataIndex: 'goodsType',
+      key: 'goodsType',
+      align: 'center',
+      render: (text: any, record: any) => {
+        return (
+         <>
+          <Select
+            showSearch
+            value={!isOrderTypeExist(text) ? '' : text}
+            options={allGoodsType}
+            fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
+            onChange={(value, option) => handleUpdateRow(record, 'goodsType', value)}
+            style={{ width: '100%' }}
+            status={!isOrderTypeExist(text) ? 'error' : ''}
+          />
+         </>
+        );
+      },
+    },
+    {
+      title: '饲料数量',
+      dataIndex: 'goodsNumber',
+      key: 'goodsNumber',
+      align: 'center',
+      render: (text: any, record: any) => {
+        return (
+          <InputNumber
+            defaultValue={text}
+            onChange={(e) => handleUpdateRow(record, 'goodsNumber', e)}
+          />
+        );
+      },
+    },
+    {
+      title: '饲料重量（KG）',
+      dataIndex: 'goodsAvgWeight',
+      key: 'goodsAvgWeight',
+      align: 'center',
+      render: (text: any, record: any) => {
+        return (
+          <InputNumber
+            defaultValue={text}
+            onChange={(e) => handleUpdateRow(record, 'goodsAvgWeight', e)}
+          />
+        );
+      },
+    },
+    {
+      title: '耗损数（KG）',
+      dataIndex: 'lossQuantity',
+      key: 'lossQuantity',
+      align: 'center',
+      render: (text: any, record: any) => {
+        return (
+          <InputNumber defaultValue={text} onChange={(e) => handleUpdateRow(record, 'lossQuantity', e)} />
         );
       },
     },
@@ -365,7 +497,11 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
   ];
 
   if (from == 'orderList') {
-    defaultColumns = defaultColumns.concat(editColumns);
+    isPigOrder
+      ? (defaultColumns = defaultColumnsP.concat(editColumns))
+      : (defaultColumns = defaultColumnsF.concat(editColumns));
+  } else {
+    isPigOrder ? (defaultColumns = defaultColumnsP) : (defaultColumns = defaultColumnsF);
   }
   const handleSave = (row: DataType) => {
     const newData = [...tableData];

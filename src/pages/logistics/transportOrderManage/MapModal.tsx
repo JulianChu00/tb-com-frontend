@@ -1,12 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import AMapLoader from '@amap/amap-jsapi-loader';
-import { Modal } from 'antd';
 import { CloseOutlined } from '@ant-design/icons';
 import styles from './transportOrderStyle.less';
 const MapContainer = (props: any) => {
-  const [newMap, setMap] = useState(null);
-  const [newAMap, setNewAMap] = useState(null);
-  const { orderInfo, mapVisible, setMapVisible } = props;
+  const { detailInfo, mapVisible, setMapVisible, updateData } = props;
+  const orderInfo = detailInfo?.orderInfo || {};
+  const mileageAndFeeInfo = detailInfo.mileageAndFeeInfo || {};
+
+  const journeyInfo = mileageAndFeeInfo.journeyInfo || {};
 
   // 取出装货场、卸货场
   const { loadingFarm, unloadingFarm } = orderInfo;
@@ -24,7 +25,13 @@ const MapContainer = (props: any) => {
     AMapLoader.load({
       key: '1d51eb6d7c511239f292add8631524d1',
       version: '2.0',
-      plugins: ['AMap.ToolBar', 'AMap.Geolocation', 'AMap.Geocoder', 'AMap.DistrictSearch'],
+      plugins: [
+        'AMap.ToolBar',
+        'AMap.Geolocation',
+        'AMap.Geocoder',
+        'AMap.DistrictSearch',
+        'AMap.TruckDriving',
+      ],
       AMapUI: {
         version: '1.1',
         plugins: [],
@@ -34,12 +41,10 @@ const MapContainer = (props: any) => {
       },
     })
       .then((AMap) => {
-        setNewAMap(AMap);
         const map = new AMap.Map('container', {
           resizeEnable: true,
           zoom: 16,
         });
-        setMap(map);
         const geolocation = new AMap.Geolocation({
           // 是否使用高精度定位，默认：true
           enableHighAccuracy: true,
@@ -61,19 +66,30 @@ const MapContainer = (props: any) => {
 
         const geocoder = new AMap.Geocoder({
           // city 指定进行编码查询的城市，支持传入城市名、adcode 和 citycode
-          city: '南京市',
+          city: loadingFarm,
         });
-        console.log(loadingFarm, 'loadingFarm');
-        // const { province, city, area } = this.selectedObj;
-        // const address = (province?.value ?? '') + (city?.value ?? '') + (area?.value ?? '') + (this.formProp.address ?? '');
-        geocoder.getLocation('江苏省南京市江宁区万达广场', (status, result) => {
-          console.log('!!!!!!!!!!!!!!', loadingFarm, status, result);
+
+        geocoder.getLocation(loadingFarm, (status, result) => {
+          let startPoint = [];
+          let endPoint = [];
+
           if (status === 'complete' && result.info === 'OK') {
-            console.log(result, 'result', status);
-            // result中对应详细地理坐标信息
-            // const lnglat = result.geocodes[0].location;
-            // // 构建信息窗体与标点
-            // this.buildMarker(lnglat, address);
+            startPoint = [result.geocodes[0].location.lng, result.geocodes[0].location.lat];
+            geocoder.getLocation(unloadingFarm, (status, result) => {
+              if (status === 'complete' && result.info === 'OK') {
+                endPoint = [result.geocodes[0].location.lng, result.geocodes[0].location.lat];
+                // inputOnChange(Number(dis.toFixed(2)), journeyInfo, 'journeyInfo.zcdhlc');
+                let path = [{ lnglat: startPoint }, { lnglat: endPoint }];
+
+                const truckDriving = new AMap.TruckDriving({ policy: 2, size: 3 });
+
+                truckDriving.search(path, (status, result) => {
+                  console.log(status, result, '2222');
+                });
+
+                // ******
+              }
+            });
           }
         });
       })
@@ -81,31 +97,18 @@ const MapContainer = (props: any) => {
         console.log(e);
       });
   };
+  // 同步mileageAndFeeInfo
+  const inputOnChange = (value: any, target: object, key: string) => {
+    const mileageAndFeeInfo = detailInfo.mileageAndFeeInfo || {};
 
-  // 地理编码（地址转坐标）
-  const handleBlur = (AMap: any, address: string) => {
-    newMap?.clearMap(); // 清除所有覆盖物
-    const geocoder = new AMap.Geocoder({
-      // city 指定进行编码查询的城市，支持传入城市名、adcode 和 citycode
-      city: '南京',
-    });
-    console.log(geocoder, 'geocoder');
-    // const { province, city, area } = this.selectedObj;
-    // const address = (province?.value ?? '') + (city?.value ?? '') + (area?.value ?? '') + (this.formProp.address ?? '');
-    geocoder.getLocation(address, (status, result) => {
-      if (status === 'complete' && result.info === 'OK') {
-        console.log(result, 'result', status);
-        // result中对应详细地理坐标信息
-        // const lnglat = result.geocodes[0].location;
-        // // 构建信息窗体与标点
-        // this.buildMarker(lnglat, address);
-      }
-    });
+    const subObj = { ...target, [key.split('.')[1]]: value };
+    const obj = { ...mileageAndFeeInfo, [key.split('.')[0]]: subObj };
+    console.log(obj, 'obj');
+    return;
+    updateData(obj, 'mileageAndFeeInfo');
   };
+
   return (
-    // <Modal visible={mapVisible} footer={null} onCancel={handleCancel}>
-    //   <div id="container" style={{ height: '400px', width: '100%' }}></div>
-    // </Modal>
     <div className={styles['map-modal-mask']} style={{ display: mapVisible ? 'block' : 'none' }}>
       <div className={styles['map-modal-warp']}>
         <div className={styles['map-modal-icon']}>
