@@ -1,3 +1,10 @@
+/*
+ * @fileTile:
+ * @Description:
+ * @Autor: zsf
+ * @Date: 2023-02-20 10:18:49
+ * @LastEditTime: 2023-02-20 17:30:33
+ */
 import React, { useState, useEffect } from 'react';
 import { Modal, Select, Form } from 'antd';
 import { getDriverList } from '@/services/Basic';
@@ -18,18 +25,6 @@ const fetch = (value: string, callback: Function) => {
       pageSize: 20,
       name: value,
     };
-    // getDriverList(params)
-    //   .then((response: any) => response.json())
-    //   .then((d: any) => {
-    //     if (currentValue === value) {
-    //       const { result } = d;
-    //       const data = result.map((item: any) => ({
-    //         value: item[0],
-    //         text: item[0],
-    //       }));
-    //       callback(data);
-    //     }
-    //   });
     getDriverList(params).then((res: any) => {
       if (res.success) {
         callback(res.data);
@@ -40,8 +35,11 @@ const fetch = (value: string, callback: Function) => {
 };
 
 export default function OtherDriverModal(props: any) {
-  const { otherDriverVisible, setOtherDriverModal } = props;
-  const handleOk = () => {};
+  const { otherDriverVisible, setOtherDriverModal, updateDriver } = props;
+  const handleOk = () => {
+    updateDriver(selectItem);
+    handleCancel();
+  };
   const handleCancel = () => {
     setOtherDriverModal(false);
   };
@@ -59,37 +57,9 @@ export default function OtherDriverModal(props: any) {
 
   const handleChange = (newValue: string) => {
     setValue(newValue);
-    queryDis();
     const currentDriver = driverList.find((it: any) => it.driverId === newValue) || {};
     setSelectItem(currentDriver);
-  };
-
-  const queryDis = () => {
-    console.log(111);
-    const params = {
-      postStr: {
-        orig: '116.35506,39.92277',
-        dest: '116.39751,39.90854',
-        style: '0',
-      },
-      type: 'search',
-      tk: 'c4525c4762e3ba8de902481d65ad1c75',
-    };
-    axios({
-      method: 'get',
-      url: 'http://api.tianditu.gov.cn/drive',
-      timeout: 600 * 1000,
-      params: {
-        ...params,
-      },
-    })
-      .then((response) => {
-        console.log(response, 'response');
-        if (response.data) {
-        } else {
-        }
-      })
-      .catch((err) => {});
+  
   };
 
   return (
@@ -120,7 +90,6 @@ export default function OtherDriverModal(props: any) {
 
         <Form.Item label="司机手机号">{selectItem?.phone}</Form.Item>
         <Form.Item label="所属公司">{selectItem?.company}</Form.Item>
-        <Form.Item label="管理公司">111</Form.Item>
       </Form>
     </Modal>
   );
