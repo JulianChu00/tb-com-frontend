@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-18 10:19:45
- * @LastEditTime: 2022-11-16 13:16:17
+ * @LastEditTime: 2023-02-20 13:31:47
  */
 /*
  * @fileTile: 基础信息
@@ -162,31 +162,31 @@ export const relationRegional = async (data: any) => {
 export const getCarList = async (params: any) => {
   const data: any = await apiGet(`/logistics/car/list`, params);
   return {
-      success: true,
-      data: data.rows,
-      total: data.total,
+    success: true,
+    data: data.rows,
+    total: data.total,
   };
 };
 // 新增车辆
 export const addCar = async (params: any) => {
   return await apiPost(`/logistics/car/add`, params);
-}
+};
 // 删除车辆
 export const deleteCar = async (params: any) => {
   return await apiPost(`/logistics/car/delete`, params);
-}
+};
 // 修改车辆
 export const editCar = async (params: any) => {
   return await apiPost(`/logistics/car/edit`, params);
-}
+};
 // 司机&车辆 绑定
 export const carBindDriver = async (params: any) => {
   return await apiPost(`/logistics/car/bindDriver`, params);
-}
+};
 // 司机&车辆 解绑
 export const carUnbindDriver = async (params: any) => {
   return await apiPost(`/logistics/car/unbindDriver`, params);
-}
+};
 // 获取车辆详细信息
 export const getCarDetail = async (id: any) => {
   return await apiGet(`/logistics/car/getInfo/${id}`, '');

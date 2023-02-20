@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 13:39:46
- * @LastEditTime: 2022-07-14 13:43:43
+ * @LastEditTime: 2023-02-14 08:31:45
  */
 
 import React from 'react';
@@ -11,17 +11,21 @@ import { Table, Button } from 'antd';
 export default function CarrierMsg(props: any) {
   const { detailInfo } = props;
   const dataSource = detailInfo.transportOrderVehicle;
-
   const columns = [
+    {
+      title: '车牌号',
+      dataIndex: 'carNo',
+      key: 'carNo',
+    },
     {
       title: '承运商',
       dataIndex: 'carrierName',
       key: 'carrierName',
     },
     {
-      title: '车牌号',
-      dataIndex: 'carNo',
-      key: 'carNo',
+      title: '管理公司',
+      dataIndex: 'manageCompanyDesc',
+      key: 'manageCompanyDesc',
     },
     {
       title: '车辆类型',
@@ -29,14 +33,27 @@ export default function CarrierMsg(props: any) {
       key: 'carTypeDesc',
     },
     {
-      title: '驾驶员',
+      title: '驾驶员-联系方式',
       dataIndex: 'driverName',
       key: 'driverName',
+      render: (text: any, record: any) => {
+        const { driverName, telephone } = record;
+        return (
+          <span>
+            {driverName}-{telephone}
+          </span>
+        );
+      },
     },
     {
-      title: '联系方式',
-      dataIndex: 'telephone',
-      key: 'telephone',
+      title: '车辆用途',
+      dataIndex: 'carSubAttributeDesc',
+      key: 'carSubAttributeDesc',
+    },
+    {
+      title: '运输单',
+      dataIndex: 'transportOrderNo',
+      key: 'transportOrderNo',
     },
     {
       title: '备注说明',

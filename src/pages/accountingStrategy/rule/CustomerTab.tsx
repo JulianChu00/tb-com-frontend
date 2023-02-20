@@ -3,7 +3,7 @@
  * @Description:计费规则-客户结算规则
  * @Autor: zsf
  * @Date: 2022-12-01 13:32:32
- * @LastEditTime: 2022-12-01 14:18:14
+ * @LastEditTime: 2023-02-16 13:54:52
  */
 
 import React, { useEffect, useState, useRef } from 'react';
@@ -38,6 +38,7 @@ import PigTransferRulesModal from './components/PigTransferRulesModal';
 import FeedTransModalRulesModal from './components/FeedTransModal';
 import SecondPigSlaughterRulesTransModal from './components/SecondPigSlaughterTransModal';
 import PigSlaughterTransModalRulesModal from './components/PigSlaughterTransModal';
+import FixedCarModal from './components/FixedCarModal';
 
 export default function CustomerTab() {
   const tableRef = useRef<ActionType>();
@@ -56,6 +57,7 @@ export default function CustomerTab() {
   const [feedTransModal, setFeedTransModal] = useState(false); // 饲料运输规则详情弹窗
   const [pigSlaughterTransModal, setPigSlaughterTransModal] = useState(false); // 肥猪送宰规则详情弹窗
   const [secondPigSlaughterTransModal, setSecondPigSlaughterTransModal] = useState(false); // 肥猪送宰（二次育肥）规则详情弹窗
+  const [fixedCarModal, setFixedCarModal] = useState(false); // 固定场车辆规则详情弹窗
   const [editableKeys, setEditableRowKeys] = useState<React.Key[]>(() => []);
   const [feeSwitchparams, setFeeSwitchparams] = useState({});
   const [queryParams, setQueryParams] = useState({});
@@ -81,11 +83,11 @@ export default function CustomerTab() {
   };
   // 获取当前登录人对应角色大区列表
   const getUserRegionList = () => {
-    getOwnRoleRegionList().then((res:any)=>{
-      if(res.code==200){
-        setDeptList(res.data)
+    getOwnRoleRegionList().then((res: any) => {
+      if (res.code == 200) {
+        setDeptList(res.data);
       }
-    })
+    });
   };
   /* const queryAllL3DeptList = () => {
     getAllL3DeptList().then((res: any) => {
@@ -139,7 +141,7 @@ export default function CustomerTab() {
   useEffect(() => {
     queryDataList();
     getListByDict();
-    getUserRegionList()
+    getUserRegionList();
     setTimeout(() => {
       setYData(getResidueHeightByDOMRect(0));
     }, 0);
@@ -180,6 +182,11 @@ export default function CustomerTab() {
   // 查看单个规则详情
   const viewRulesDetail = (row: any) => {
     setCurrentRow(row);
+
+    if (row.carTypeCode === 10) {
+      setFixedCarModal(true);
+      return;
+    }
     switch (row.orderType) {
       case 1:
         setFeedTransModal(true);
@@ -764,6 +771,11 @@ export default function CustomerTab() {
     pigSlaughterTransModal,
     setPigSlaughterTransModal,
   };
+  const FixedCarModalProps = {
+    currentRow,
+    fixedCarModal,
+    setFixedCarModal,
+  };
   return (
     <GridContent>
       {fixedFeeModalVisible ? <FixedFeeModal {...FixedFeeModalProps} /> : ''}
@@ -780,6 +792,7 @@ export default function CustomerTab() {
       ) : (
         ''
       )}
+      {fixedCarModal ? <FixedCarModal {...FixedCarModalProps} /> : ''}
       <ProTable
         columns={columns}
         loading={loading}

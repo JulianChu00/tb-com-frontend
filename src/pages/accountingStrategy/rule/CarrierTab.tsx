@@ -5,7 +5,7 @@ import PaginationIndex from '@/pages/expense/components/PaginationIndex';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
 // import { EditableProTable } from '@ant-design/pro-components';
 import { useCallbackState, formatDictData, getResidueHeightByDOMRect } from '@/utils/utils';
-import { message, Space, Switch, Tooltip, Popconfirm, InputNumber } from 'antd';
+import { message, Space, Switch, Tooltip, Popconfirm, InputNumber, Button } from 'antd';
 import {
   SearchOutlined,
   EditOutlined,
@@ -84,9 +84,10 @@ export default function CarrierTab() {
     handleUpdateRow(row, 'mileageFeeValue', value);
   };
   // 编辑行
-  const editRecord = (row: any) => {
-    handleUpdateRow(row, 'isEditing', true);
+  const editRecord = (row: any, status: boolean = true) => {
+    handleUpdateRow(row, 'isEditing', status);
   };
+
   // 保存行
   const saveRecord = (row: any) => {
     updateMainRules(row)
@@ -448,14 +449,19 @@ export default function CarrierTab() {
       search: false,
       fixed: 'right',
       render: (text: string, record: any) => {
-        return (
+        return record.isEditing ? (
+          <Space size={0}>
+            <Button type="link" size="small" onClick={() => saveRecord(record)}>
+              保存
+            </Button>
+            <Button type="link" size="small" onClick={() => editRecord(record, false)}>
+              取消
+            </Button>
+          </Space>
+        ) : (
           <Space size="middle" className={styles.action}>
             <SearchOutlined onClick={() => viewDetail(record)} />
-            {record.isEditing ? (
-              <SaveOutlined onClick={() => saveRecord(record)} />
-            ) : (
-              <EditOutlined onClick={() => editRecord(record)} />
-            )}
+            <EditOutlined onClick={() => editRecord(record)} />
             <MessageOutlined onClick={() => explainRecord(record)} />
             <InfoCircleOutlined onClick={() => remarkRecord(record)} />
           </Space>
@@ -590,9 +596,6 @@ export default function CarrierTab() {
             </span>
             <span>
               <EditOutlined /> 修改
-            </span>
-            <span>
-              <SaveOutlined /> 保存
             </span>
             <span>
               <MessageOutlined /> 说明

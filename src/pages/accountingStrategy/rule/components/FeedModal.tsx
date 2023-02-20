@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Modal, Button, message, Table, Select, Input, Popconfirm } from 'antd';
+import { Modal, Button, message, Table, Select, Input, Popconfirm, Space } from 'antd';
 import styles from '@/pages/commonStyle.less';
 import { queryItemListForFarmByFeeCode, updateItemRule, deleteRowById } from '@/services/Rules';
 import { getAllFeedUnit, getAllFeedFarm } from '@/services/Logistics';
-import { EditOutlined, DeleteOutlined, SaveOutlined } from '@ant-design/icons';
+import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { useModel } from 'umi';
 interface modalProps {
   currentRow: object;
@@ -14,7 +14,7 @@ const FeedModal: React.FC<modalProps> = (props) => {
   const { initialState } = useModel('@@initialState');
   const currentUser = initialState?.currentUser?.user;
   const { dept: { deptName } = {} } = currentUser;
-  
+
   const [loading, setLoading] = useState(false);
   const [tableData, setTableData] = useState([]);
   const [total, setTotal] = useState(0);
@@ -72,7 +72,7 @@ const FeedModal: React.FC<modalProps> = (props) => {
         );
       },
     },
-  ]
+  ];
   let columns = [
     {
       title: '结算价格（元/吨）',
@@ -127,14 +127,20 @@ const FeedModal: React.FC<modalProps> = (props) => {
       dataIndex: 'action',
       key: 'action',
       width: 100,
-      render: (text: string, record: any) => {
-        return (
+      render: (_, record) => {
+        return record.isEditing ? (
+          <Space size={0}>
+            <Button type="link" size="small" onClick={() => saveRow(record)}>
+              保存
+            </Button>
+            <Button type="link" size="small" onClick={() => editRow(record, false)}>
+              取消
+            </Button>
+          </Space>
+        ) : (
           <div style={{ color: '#1890ff', fontSize: '16px' }}>
-            {record.isEditing ? (
-              <SaveOutlined onClick={() => saveRow(record)} style={{ cursor: 'pointer' }} />
-            ) : (
-              <EditOutlined onClick={() => editRow(record)} style={{ cursor: 'pointer' }} />
-            )}
+            <EditOutlined onClick={() => editRow(record)} style={{ cursor: 'pointer' }} />
+
             <Popconfirm
               title="删除此行?"
               onConfirm={() => deleteRow(record.id)}
@@ -148,8 +154,8 @@ const FeedModal: React.FC<modalProps> = (props) => {
       },
     },
   ];
-  if(currentRow.carTypeCode !== -1){
-    columns = ableColumns.concat(columns)
+  if (currentRow.carTypeCode !== -1) {
+    columns = ableColumns.concat(columns);
   }
   // 选择装货场
   const changeLoadingFarm = (row: any, value: any, option: any) => {
@@ -240,8 +246,8 @@ const FeedModal: React.FC<modalProps> = (props) => {
     setTableData(copyTable);
   };
   // 编辑行
-  const editRow = (row: any) => {
-    handleUpdateRow(row, 'isEditing', true);
+  const editRow = (row: any, status: boolean = true) => {
+    handleUpdateRow(row, 'isEditing', status);
   };
   // 保存行
   const saveRow = (row: any) => {
