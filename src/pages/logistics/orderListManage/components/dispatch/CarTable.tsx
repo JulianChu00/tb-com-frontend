@@ -1,3 +1,10 @@
+/*
+ * @fileTile: 
+ * @Description: 
+ * @Autor: zsf
+ * @Date: 2022-12-28 17:46:27
+ * @LastEditTime: 2023-02-20 10:30:48
+ */
 import React, { useState, useEffect } from 'react';
 import {
   Button,
@@ -16,6 +23,7 @@ import { EditOutlined, DeleteOutlined, SaveOutlined } from '@ant-design/icons';
 import { history } from 'umi';
 import ProTable from '@ant-design/pro-table';
 import { cloneDeep } from 'lodash';
+import OtherDriverModal from './OtherDriverModal'
 
 interface FeeSwitchparams {
   id?: number;
@@ -31,6 +39,7 @@ export default function CarTable(props: any) {
   const [feeSwitchparams, setFeeSwitchparams] = useState<FeeSwitchparams>({});
   const [specialswitchCarrierId, setSpecialswitchCarrierId] = useState(''); // 特殊开关承运商编码
   const [kaiwuCarrierId, setKaiwuCarrierId] = useState(''); // 开物物流有限公司编码
+  const [otherDriverVisible, setOtherDriverModal] = useState(false); // 选择其他司机弹窗
   const actionAble =
     editable && (!orderStatusObj.orderStatus || ['1', '4'].includes(orderStatusObj.orderStatus));
   useEffect(() => {
@@ -94,7 +103,13 @@ export default function CarTable(props: any) {
         telephone = firstDriver.phone;
       }
       if (secondDriver) arr.push(secondDriver);
-      item.currentCarDriverOptions = arr;
+      item.currentCarDriverOptions = [
+        ...arr,
+        {
+          driverId: 'other',
+          'name&phone': '其他司机',
+        },
+      ];
     });
   };
   // 标记开关切换
@@ -240,6 +255,11 @@ export default function CarTable(props: any) {
   };
   // 切换司机
   const changeDriver = (row: any, [value, option]) => {
+    if(value==='other'){
+      setOtherDriverModal(true)
+      return 
+    }
+
     const keyVals = [
       { driverId: option.driverId },
       { driverName: option.driverName },
@@ -450,8 +470,15 @@ export default function CarTable(props: any) {
   ];
   const columns = actionAble ? [...dataColumns, ...actionColumn] : dataColumns;
 
+  // 选择其他司机弹窗
+  const otherDriverModalProps={
+    otherDriverVisible,setOtherDriverModal
+  }
   return (
     <div>
+      {
+        <OtherDriverModal {...otherDriverModalProps}/>
+      }
       {actionAble ? (
         <Button type="primary" onClick={addRow} style={{ marginBottom: '10px' }}>
           新增一行
