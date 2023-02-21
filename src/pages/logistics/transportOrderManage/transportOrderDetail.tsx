@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-02-20 16:10:31
+ * @LastEditTime: 2023-02-21 14:57:45
  */
 import React, { useState, useEffect } from 'react';
 import { CheckCircleFilled, LeftOutlined } from '@ant-design/icons';
@@ -69,6 +69,14 @@ export default function TransportOrderDetail(props: object) {
       const lossQuantitySum=getArraySum(orderGoods,'lossQuantity');
       setOrderDetail({
         ...result.data,
+        orderGoods:orderGoods.map((it:any)=>{
+          return {
+            ...it,
+            deathQuantity:it.deathQuantity ||0,
+            lackQuantity:it.lackQuantity||0,
+            lossQuantity:it.lossQuantity||0
+          }
+        }),
         transportOrderInfo:{
           ...transportOrderInfo,
           lossQuantity:lossQuantitySum,
@@ -236,9 +244,9 @@ export default function TransportOrderDetail(props: object) {
   const save = async () => {
     try {
       setLoading(true);
-      const { mileageAndFeeInfo, transportOrderInfo } = orderDetail;
+      const { mileageAndFeeInfo, transportOrderInfo,orderGoods } = orderDetail;
       transportOrderInfo.emptyMileage = null;
-      const result: any = await saveTransportOrder({ mileageAndFeeInfo, transportOrderInfo });
+      const result: any = await saveTransportOrder({ orderGoods,mileageAndFeeInfo, transportOrderInfo });
       setLoading(false);
       if (result.code != 200) {
         message.error(result.msg);
@@ -254,10 +262,10 @@ export default function TransportOrderDetail(props: object) {
   const confirmInfo = async () => {
     setConfirmVisible(false);
     try {
-      const { mileageAndFeeInfo, transportOrderInfo } = orderDetail;
+      const { mileageAndFeeInfo, transportOrderInfo,orderGoods } = orderDetail;
       transportOrderInfo.emptyMileage = null;
       setLoading(true);
-      const result: any = await confirmTransportOrder({ mileageAndFeeInfo, transportOrderInfo });
+      const result: any = await confirmTransportOrder({ mileageAndFeeInfo, transportOrderInfo,orderGoods });
       setLoading(false);
       if (result.code != 200) {
         message.error(result.msg);

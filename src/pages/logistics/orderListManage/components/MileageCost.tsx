@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2023-02-20 16:10:20
+ * @LastEditTime: 2023-02-21 15:11:09
  */
 import React, { useState, useEffect } from 'react';
 import { Descriptions, Divider, Row, Col, Input, InputNumber, Select, Tooltip } from 'antd';
@@ -241,9 +241,9 @@ export default function MileageCost(props: any) {
             <Descriptions.Item
               label={
                 <span
-                // onClick={() => {
-                //   setMapVisible(true);
-                // }}
+                  // onClick={() => {
+                  //   setMapVisible(true);
+                  // }}
                 >
                   *重车导航里程
                 </span>

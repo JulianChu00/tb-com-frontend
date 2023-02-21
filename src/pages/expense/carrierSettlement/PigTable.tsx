@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-02-20 14:12:18
+ * @LastEditTime: 2023-02-21 11:37:18
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -452,8 +452,23 @@ function PigTable(props: any, ref: any) {
     if (record && record.id) {
       // 找出当前行数据的初始数据
       const currentRowInitData = initTableData.find((it) => it.id === record.id);
+      const {freightAttributionId,settlementMileage,carWashingFee,cateringFee,hotelExpense,ureaFee,otherExpenses,tollInAdvance,lossPenalty}=currentRowInitData
+      const initData={freightAttributionId,settlementMileage,carWashingFee,cateringFee,hotelExpense,ureaFee,otherExpenses,tollInAdvance,lossPenalty};
+
+      const currentRow={
+        freightAttributionId:restRecord.freightAttributionId,
+        settlementMileage:restRecord.settlementMileage,
+        carWashingFee:restRecord.carWashingFee,
+        cateringFee:restRecord.cateringFee,
+        hotelExpense:restRecord.hotelExpense,
+        ureaFee:restRecord.ureaFee,
+        otherExpenses:restRecord.otherExpenses,
+        tollInAdvance:restRecord.tollInAdvance,
+        lossPenalty:restRecord.lossPenalty
+      }
       // 当前行 是否修改过
-      isEdited = JSON.stringify(restRecord) !== JSON.stringify(currentRowInitData);
+      isEdited = JSON.stringify(currentRow) !== JSON.stringify(initData);
+
       if (isEdited) {
         dataParams = [restRecord];
       }
