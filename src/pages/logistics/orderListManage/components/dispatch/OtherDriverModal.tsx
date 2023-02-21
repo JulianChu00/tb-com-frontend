@@ -3,12 +3,11 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-02-20 10:18:49
- * @LastEditTime: 2023-02-20 17:30:33
+ * @LastEditTime: 2023-02-21 13:31:07
  */
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Modal, Select, Form } from 'antd';
 import { getDriverList } from '@/services/Basic';
-import axios from 'axios';
 let timeout: ReturnType<typeof setTimeout> | null;
 let currentValue: string;
 
@@ -23,7 +22,7 @@ const fetch = (value: string, callback: Function) => {
     const params = {
       pageNum: 1,
       pageSize: 20,
-      name: value,
+      keyword: value,
     };
     getDriverList(params).then((res: any) => {
       if (res.success) {

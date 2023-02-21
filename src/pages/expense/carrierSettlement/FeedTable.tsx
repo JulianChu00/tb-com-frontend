@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-12-14 13:35:03
+ * @LastEditTime: 2023-02-21 11:36:51
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Input } from 'antd';
@@ -443,8 +443,22 @@ function FeedTable(props: any, ref: any) {
     if (record && record.id) {
       // 找出当前行数据的初始数据
       const currentRowInitData = initTableData.find((it) => it.id === record.id);
+      const {freightAttributionName,totalMileage,navigationMileage,settlementMileage,tollInAdvance,fuelInAdvance,tollFee,fuelFee,lossPenalty}=currentRowInitData;
+      const initData={freightAttributionName,totalMileage,navigationMileage,settlementMileage,tollInAdvance,fuelInAdvance,tollFee,fuelFee,lossPenalty};
+      const currentRow={
+        freightAttributionName:restRecord.freightAttributionName,
+        totalMileage:restRecord.totalMileage,
+        navigationMileage:restRecord.navigationMileage,
+        settlementMileage:restRecord.settlementMileage,
+        tollInAdvance:restRecord.tollInAdvance,
+        fuelInAdvance:restRecord.fuelInAdvance,
+        tollFee:restRecord.tollFee,
+        fuelFee:restRecord.fuelFee,
+        lossPenalty:restRecord.lossPenalty
+      }
       // 当前行 是否修改过
-      isEdited = JSON.stringify(restRecord) !== JSON.stringify(currentRowInitData);
+      isEdited = JSON.stringify(initData) !== JSON.stringify(currentRow);
+
       if (isEdited) {
         dataParams = [restRecord];
       }
