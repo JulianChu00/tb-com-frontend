@@ -184,7 +184,25 @@ export function getWeekDay(date) {
       return '星期日';
   }
 }
-
+/**
+ * @description: 平铺树形数组
+ * @param {Array} tree 原树数据
+ * @return {Array} array 新数组
+ */
+export function flatTree(tree) {
+  const dataList = [];
+  const generateList = (data) => {
+    for (let i = 0; i < data.length; i++) {
+      const node = data[i];
+      dataList.push(node);
+      if (node.children) {
+        generateList(node.children);
+      }
+    }
+  };
+  generateList(tree)
+  return dataList
+}
 /**
  * @description: 公司列表查找树节点
  * @param {string} value 模糊匹配搜索关键字
@@ -327,7 +345,15 @@ export function exportFile(url, params, name, callback) {
       if (response.data) {
         let blob = new Blob([response.data]);
         let url = window.URL.createObjectURL(blob);
-        downloadUrl(url, `${name}`);
+        //文件扩展名的正则表达式
+        const patternFileExtension = /\.([0-9a-z]+)(?:[\?#]|$)/i;
+        //获得文件扩展名
+        const fileExtension = name.match(patternFileExtension);
+        if (fileExtension) {
+          downloadUrl(url, `${name}`);
+        } else {
+          downloadUrl(url, `${name}.${response.headers['content-disposition'].split('.').pop()}`);
+        }
         if (callback) {
           callback(false);
         }
@@ -449,9 +475,9 @@ export function compareFunc(param1, param2) {
  * @return {*}
  * @author: zsf
  */
-export function getFormatDate(date) {
+export function getFormatDate(date, formate = 'YYYY-MM-DD HH:mm:ss') {
   if (!date) return '';
-  const dateFormat = 'YYYY-MM-DD HH:mm:ss';
+  const dateFormat = formate;
   const newDate = date ? moment(date).format(dateFormat) : '';
   return newDate;
 }
@@ -516,8 +542,8 @@ export function getKey(list) {
  * @return {*}
  * @author: zsf
  */
-export function getCurrentDate(formate) {
-  const date = new Date();
+export function getCurrentDate(formate, _date) {
+  const date = _date ? new Date(_date) : new Date();
   const year = date.getFullYear();
   let month = date.getMonth() + 1;
   let day = date.getDate();
@@ -537,15 +563,16 @@ export function getCurrentDate(formate) {
   // date.toLocaleDateString(); // 获取当前日期
   // date.toLocaleTimeString(); // 获取当前时间
   // date.toLocaleString(); // 获取日期与时间
-
   if (formate == 'YY-MM-DD') {
     return year + '-' + month + '-' + day;
   } else if (formate == 'MM-DD') {
     return month + '-' + day;
   } else if (formate == 'YYMMDD') {
-    return year + month + day;
+    return '' + year + month + day;
   } else if (formate == 'MMDD') {
-    return month + day;
+    return '' + month + day;
+  } else if (formate == 'YYMM') {
+    return '' + year + month;
   }
 }
 
@@ -622,5 +649,84 @@ export function getBirth(idCard) {
     //通过正则表达式来指定输出格式为:1990-01-01
   }
   return birthday;
-};
+}
 
+/**
+ * 格式化字典接口数据成valueEnum格式（对象格式）
+ * @param {*} data {dictValue: "1",dictLabel: "第三方公司车辆"}
+ * @returns obj {"1":"第三方公司车辆"}
+ */
+export function formatDictData(data) {
+  let obj = {};
+  for (let i = 0; i < data.length; i++) {
+    obj[data[i].dictValue] = data[i].dictLabel;
+  }
+  return obj;
+}
+
+// 表格多行合并
+export function getRowSpanData(dataSource, field1, filed2) {
+  // 先按照大区排序 以免合并行数据时发生错乱
+  let data = dataSource.sort((a, b) => {
+    return compareFunc(a[field1], b[field1])
+  });
+
+  const new_list = data.map((item, index) => {
+    return {
+      ...item,
+      index
+    }
+  })
+  let zones = new_list.map((item) => item[field1]);
+  let zones3 = new_list.map((item) => `${item[field1]}-${item[filed2]}`);
+  let obj = {}
+  zones.forEach((item) => {
+    obj[item] = (obj[item] + 1) || 1;
+  })
+  let obj3 = {}
+  zones3.forEach((item) => {
+    obj3[item] = (obj3[item] + 1) || 1;
+  })
+  // 按照大区名称合并行
+  let dataList = new_list.map((item, index) => {
+    let weizhi = zones.findIndex((cur) => {
+      return cur == item[field1]
+    })
+
+    let weizhi3 = zones3.findIndex((cur) => {
+      return cur == `${item[field1]}-${item[filed2]}`
+    })
+
+    if (weizhi == index) {
+      if (obj[item[field1]] > 1) {
+        item.rowSpan = obj[item[field1]]
+      }
+    } else {
+      item.rowSpan = 0
+    }
+
+    if (weizhi3 == index) {
+      if (obj3[`${item[field1]}-${item[filed2]}`] > 1) {
+        item.rowSpan2 = obj3[`${item[field1]}-${item[filed2]}`]
+      }
+    } else {
+      item.rowSpan2 = 0
+    }
+
+    return item
+  })
+  return dataList
+}
+export const getResidueHeightByDOMRect = (idx = 0) => {
+  const bodyHeight = document.body.offsetHeight; // 网页可见区域高 (包括边线的高)
+  const tableBodyTop = document
+    .getElementsByClassName('ant-table-body')[idx]
+    .getBoundingClientRect().top; // tableBody距离顶部距离
+  const paginationHeight = 44; // 分页器高度(包括间距);
+  const tabContentBottomPadding = 24; // tab子元素区域下padding
+  const contentBottomPadding = 24; // content区域的底部padding
+  const residueHeight =
+    bodyHeight - tableBodyTop - paginationHeight - contentBottomPadding - tabContentBottomPadding;
+  window.console.log('DOMRect-residueHeight', bodyHeight, tableBodyTop, residueHeight);
+  return residueHeight;
+};

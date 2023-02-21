@@ -9,6 +9,7 @@ import { InboxOutlined, LoadingOutlined, UploadOutlined } from '@ant-design/icon
 import { message, Upload, Space, Button } from 'antd';
 import React, { useState } from 'react';
 import { uploadPictures, uploadLogisticsFile } from '@/services/Basic';
+import type { RcFile } from 'antd/es/upload/interface';
 import '@/pages/commonStyle.less';
 
 const { Dragger } = Upload;
@@ -21,16 +22,17 @@ interface uploadProps {
   onChange: (val: any) => void;
   setIsError: (val: boolean) => void;
   setImportFile: (val: any) => void;
+  beforeUpload: (file: RcFile)=> boolean;
 }
 const UploadFile: React.FC<uploadProps> = (props) => {
-  const { imgPath, accept, onChange, value, isOrder, setImportFile, setIsError } = props;
+  const { imgPath, accept, onChange, value, isOrder, setImportFile, setIsError, beforeUpload=null } = props;
   const [uploading, setUploading] = useState(false); //上传Loading
   const defaultExtention = '.doc,.docx,.zip,.rar,.pdf,.jpeg,.png';
   let listType = 'text';
 
   let fileList: any = [];
 
-  if (value) {
+  if (value && typeof value === 'object') {
     fileList = [
       {
         uid: value.id,
@@ -41,8 +43,8 @@ const UploadFile: React.FC<uploadProps> = (props) => {
       },
     ];
     const { fileName } = value;
-
-    if (fileName.indexOf('.jpeg') > -1 || fileName.indexOf('.png') > -1) {
+    const [name,filetype] = fileName.split('.')    
+    if(['jpg','jpeg','png','gif','bmp','webp','svg'].includes(filetype)){
       listType = 'picture-card';
     }
   }
@@ -99,6 +101,7 @@ const UploadFile: React.FC<uploadProps> = (props) => {
       }
     },
     onDrop(e) {},
+    beforeUpload
   };
   const uploadProps = {
     name: 'file',
@@ -106,7 +109,6 @@ const UploadFile: React.FC<uploadProps> = (props) => {
     accept: accept || defaultExtention,
     // fileList: fileList,
     showUploadList: false,
-
     customRequest(file: any) {
       if (isOrder) {
         uploadOrderExcel(file);
@@ -148,7 +150,7 @@ const UploadFile: React.FC<uploadProps> = (props) => {
                 value.fileName
               }&filePath=${encodeURIComponent(value.filePath)}`}
               alt="avatar"
-              style={{ maxWidth: '100%', width: 'auto' }}
+              style={{ maxWidth: '100%', width: 'auto', height: '100%' }}
             />
           ) : (
             <Button icon={<UploadOutlined />}>Upload</Button>

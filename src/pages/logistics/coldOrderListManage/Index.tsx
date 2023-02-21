@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-23 10:39:38
- * @LastEditTime: 2022-08-03 11:07:35
+ * @LastEditTime: 2022-09-29 09:51:18
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -94,11 +94,22 @@ export default function ColdOrderListManage() {
           <OrganizationTreeSelect
             showSearch={true}
             onChange={(val: []) => {
-              console.log(val, '选择的组织');
-              setDeptNo(val[0].id);
+              setDeptNo(val?.[0]?.id);
             }}
           />
         );
+      },
+    },
+    {
+      title: '创建时间',
+      width: 150,
+      ellipsis: true,
+      align: 'center',
+      dataIndex: 'createTime',
+      valueType: 'dateRange',
+      initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
+      render: (text: any, record: any) => {
+        return <span>{record.createTime}</span>;
       },
     },
     {
@@ -108,6 +119,7 @@ export default function ColdOrderListManage() {
       align: 'center',
       dataIndex: 'abutmentTime',
       valueType: 'dateRange',
+      // initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
       render: (text: any, record: any) => {
         return <span>{record.abutmentTime}</span>;
       },
@@ -157,7 +169,7 @@ export default function ColdOrderListManage() {
       },
     },
 
-    {
+    /*     {
       title: '创建时间',
       search: false,
       ellipsis: true,
@@ -168,7 +180,7 @@ export default function ColdOrderListManage() {
       render: (text: any, record: any) => {
         return <span>{getFormatDate(record.createTime)}</span>;
       },
-    },
+    }, */
 
     {
       title: '数据状态',
@@ -291,12 +303,20 @@ export default function ColdOrderListManage() {
   // 获取输入参数-查询/导出
   const getQueryParams = (params: any) => {
     let new_params = { ...params };
-    if (new_params.abutmentTime) {
-      new_params.startTime = new_params.abutmentTime[0]
-        ? moment(new_params.abutmentTime[0]).format('YYYY-MM-DD')
+    if (new_params.createTime) {
+      new_params.startTime = new_params.createTime[0]
+        ? moment(new_params.createTime[0]).format('YYYY-MM-DD') + ' 00:00:00'
         : '';
-      new_params.endTime = new_params.abutmentTime[1]
-        ? moment(new_params.abutmentTime[1]).format('YYYY-MM-DD')
+      new_params.endTime = new_params.createTime[1]
+        ? moment(new_params.createTime[1]).format('YYYY-MM-DD') + ' 23:59:59'
+        : '';
+    }
+    if (new_params.abutmentTime) {
+      new_params.abutmentStartTime = new_params.abutmentTime[0]
+        ? moment(new_params.abutmentTime[0]).format('YYYY-MM-DD') + ' 00:00:00'
+        : '';
+      new_params.abutmentEndTime = new_params.abutmentTime[1]
+        ? moment(new_params.abutmentTime[1]).format('YYYY-MM-DD') + ' 23:59:59'
         : '';
     }
     new_params.orderType = 4;
@@ -310,6 +330,7 @@ export default function ColdOrderListManage() {
     new_params.orderNo && (new_params.orderNo = new_params.orderNo.trim());
     delete new_params.current;
     delete new_params.abutmentTime;
+    delete new_params.createTime;
     return new_params;
   };
   const downLoadData = () => {
@@ -324,7 +345,7 @@ export default function ColdOrderListManage() {
         '/logistics/orderCold/exportList',
         { ...new_params },
         setExportLoading,
-        `冷链订单数据-${getCurrentDate('MMDD')}.xlsx`,
+        `冷链订单数据-${getCurrentDate('MMDD')}-${new_params.salesOrderType ?? '全部'}.xlsx`,
       );
     }
   };
@@ -355,6 +376,7 @@ export default function ColdOrderListManage() {
           setLoading(false);
           return item;
         }}
+        pagination={{ defaultPageSize: 20, size: 'small' }}
         scroll={{ x: 1200 }}
         search={{
           defaultCollapsed: false,
@@ -383,6 +405,8 @@ export default function ColdOrderListManage() {
             onClick={() => {
               downLoadData();
             }}
+            loading={exportLoading}
+            disabled={exportLoading}
           >
             导出
           </Button>,
@@ -390,11 +414,13 @@ export default function ColdOrderListManage() {
             下载模板文件
           </Button>,
         ]}
+        params={{ orderType: 4 }}
         request={(params) => {
           setLoading(true);
-
-          let new_params = getQueryParams(params);
+          const formParams = formRef.current?.getFieldsValue();
+          const new_params = getQueryParams(formParams);
           new_params.pageNum = params.current ? params.current : 0;
+          new_params.pageSize = params.pageSize ? params.pageSize : 10;
 
           return getOrderColdList(new_params);
         }}

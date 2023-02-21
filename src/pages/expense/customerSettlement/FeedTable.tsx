@@ -1,0 +1,1469 @@
+/*
+ * @fileTile:
+ * @Description:客户结算单-饲料
+ * @Autor: zsf
+ * @Date: 2022-11-28 13:38:55
+ * @LastEditTime: 2023-01-13 15:34:45
+ */
+
+import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
+import { Popconfirm, Modal, Select, Tooltip, message, InputNumber } from 'antd';
+import { GridContent } from '@ant-design/pro-layout';
+import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
+import ProTable from '@ant-design/pro-table';
+import { history, useActivate } from 'umi';
+import styles from '../expenseStyle.less';
+import styles1 from '@/pages/commonStyle.less';
+import moment from 'moment';
+import {
+  useCallbackState,
+  exportData,
+  getCurrentDate,
+  getResidueHeightByDOMRect,
+} from '@/utils/utils';
+import {
+  customerFeedList,
+  customerFeedCompositeSubmit,
+  customerFeedFinanceSubmit,
+  customerFeedSapSubmit,
+  customerFeedSapSave,
+  customerFeedRollback,
+  customerFeedManuallyModify,
+} from '@/services/Expense';
+import { getCarList, getCompanyOrigin } from '@/services/Basic';
+import { queryAllCompany } from '@/services/Freight';
+import { getSLCheck, getCWBCheck, DEFAULT_FORMAT, getTime, combinationParams } from '../util';
+import UploadFile from '../../basicManage/driverManage/UploadFile';
+import NodeMsgModal from '../components/NodeMsgModal';
+import ManualCalculationModal from '../components/ManualCalculationModal';
+import { LeftStatusAction, RightNormalAction } from '../components/TableAction';
+import PaginationIndex from '../components/PaginationIndex';
+
+const align = 'center';
+
+interface DataType {
+  id: React.Key;
+  bizTypeCode: number;
+  bizTypeDesc: string;
+  carChildPropertyCode: number;
+  carChildPropertyDesc: string;
+  carParentPropertyCode: number;
+  carParentPropertyDesc: string;
+  carTypeCode: number;
+  carTypeDesc: string;
+  carWashingFee: number;
+  carrierId: number;
+  carrierName: string;
+  cateringFee: number;
+  createBy: string;
+  createTime: string;
+  debitCreditInvoiceCode: string;
+  delFlag: number;
+  deptId: number;
+  deptName: string;
+  emptyFee: number;
+  feeCalcFactorId: number;
+  feeCalcResultId: number;
+  feeCalcType: string;
+  freightAttributionId: number;
+  freightAttributionName: string;
+  freightUnitPrice: number;
+  fuelInAdvance: number;
+  goodsName: string;
+  goodsQuantity: number;
+  heavyHighToll: number;
+  heavyVehicleMileage: number;
+  heavyVehicleToll: number;
+  hotelExpense: number;
+  idleExpenses: number;
+  lossPenalty: number;
+  maintenanceCost: number;
+  mileageFee: number;
+  navigationMileage: number;
+  numberOfPigs: number;
+  orderNo: string;
+  otherExpenses: number;
+  plateNumber: string;
+  remark: string;
+  rentalFee: number;
+  settleNo: string;
+  settleTime: string;
+  settleTypeCode: number;
+  settleTypeDesc: number;
+  settlementMileage: number;
+  shuntingFee: number;
+  stateCode: number;
+  stateDesc: string;
+  stateOperateTime: string;
+  status: number;
+  subsidyFee: number;
+  tollInAdvance: number;
+  tonnageFreight: number;
+  total: number;
+  totalMileage: number;
+  transportOrderNo: string;
+  updateBy: string;
+  updateTime: string;
+  ureaFee: number;
+  ventingFee: number;
+  deathQuantity: number;
+  deathRemark: number;
+  lackQuantity: number;
+  goodsInfoJson: string | null;
+  calcProcess: string;
+  calcStatus: string;
+}
+// 格式化字典接口数据成valueEnum格式（对象格式）
+function formatDictData(data: any) {
+  const obj = {};
+  for (let i = 0; i < data.length; i++) {
+    obj[data[i].dictValue] = data[i].dictLabel;
+  }
+  return obj;
+}
+function formatCompanyData(data: any) {
+  const obj = {};
+  for (let i = 0; i < data.length; i++) {
+    obj[data[i].companyId] = data[i].company;
+  }
+  return obj;
+}
+
+function FeedTable(props: any, ref: any) {
+  const { depId, depName } = history.location?.query;
+  useImperativeHandle(ref, () => ({
+    handleSapSave,
+  }));
+  // 缓存组件激活时触发
+  useActivate(() => {
+    if (!sessionStorage.getItem('alive')) handleReset();
+  });
+
+  const { currentUser, activeKey } = props;
+  const currentUserRole = currentUser.roles || [];
+  const isCWBCheck = getCWBCheck(currentUserRole); //是否财务部+管理角色
+  const isZHBCheck = getSLCheck(currentUserRole); //是否综合部+管理角色
+  const [stateDescList, setStateDescList] = useState([]); //节点下拉
+  const [carTypeList, setCarTypeList] = useState([]); //车辆类型下拉
+  const [orderTypeList, setOrderTypeList] = useState([]); //业务类型下拉
+  const [carAttributeList, setCarAttributeList] = useState([]); //车辆属性类型下拉
+  const [carSubAttributeList, setCarSubAttributeList] = useState([]); //车辆副属性类型下拉
+  const [carCodeList, setCarCodeList] = useState({}); //车牌号下拉
+  const [loading, setLoading] = useState(false); //表格Loading
+  const [tableData, setTableData] = useState<DataType[]>([]); //表格数据
+  const [totalData, setTotalData] = useState(0); //表格总数
+  const [initTableData, setInitTableData] = useState<DataType[]>([]); //初始化获取的表格数据
+  const [companyList, setCompanyList] = useState([]); // 所属公司下拉
+  const [allCarrier, setAllCarrier] = useState([]); // 运费所属公司，下拉
+  const [uploadModalVisible, setUploadModalVisible] = useState(false); //上传文件弹窗
+  const [exportLoading, setExportLoading] = useState(false); //导出loading
+  const [editRowkey, setEditRowkey] = useState<React.Key>(''); //移入行标记
+  const [manualCalculationVisible, setManualCalculationVisible] = useState(false); //人工计算弹窗
+  const [nodeModalVisible, setNodeModalVisible] = useState(false); //节点信息弹窗
+  const [selectRowItem, setSelectRowItem] = useState({}); //当前点击数据Id
+  const [yData, setYData] = useState(300); //table 纵向滚动距离
+  const tableRef = useRef<ActionType>();
+  const formRef = useRef<ProFormInstance>(); //表格表单
+
+  // 分页 当前页
+  const [pageParams, setPageParams] = useCallbackState({
+    pageNum: 1,
+    pageSize: 20,
+  });
+
+  // 查询列表
+  const queryCustomerFeedList = (pageProps?: any) => {
+    setLoading(true);
+    const queryParams = getQueryParams(pageProps);
+    customerFeedList({ ...queryParams }).then((res: any) => {
+      if (res.success) {
+        setTableData(res.data || []);
+        setInitTableData(res.data || []);
+        setTotalData(res.total);
+        setLoading(false);
+      }
+    });
+  };
+  // 获取运费所属公司
+  const getAllCarrier = () => {
+    queryAllCompany().then((res: any) => {
+      if (res.code == 200) {
+        setAllCarrier(res.data);
+      }
+    });
+  };
+
+  // 获取车牌号下拉
+  const queryCarCodeList = () => {
+    getCarList({ pageNum: 1, pageSize: 999999, carStateCode: 1 }).then((res: any) => {
+      if (res.success) {
+        const newObj = {};
+        res.data.map((item: any) => {
+          newObj[item.plateNumber] = {
+            text: `${item.plateNumber}`,
+          };
+        });
+        setCarCodeList(newObj);
+      }
+    });
+  };
+
+  // 组织查询、导出参数
+  const getQueryParams = (pageProps?: any) => {
+    const formParams = formRef?.current?.getFieldsValue();
+    // 查询条件删除前后多余空格
+    for (const key in formParams) {
+      formParams[key] =
+        typeof formParams[key] === 'string' ? formParams[key].trim() : formParams[key];
+    }
+    const {
+      settleTime,
+      stateOperateTime,
+      carrierName,
+      stateDesc,
+      plateNumber,
+      specialSwitch,
+      transportCreateTime,
+      ...restParams
+    } = formParams;
+    const { pageNum, pageSize } = pageParams;
+    const newPageNum = pageProps?.pageNum;
+    const newPageSize = pageProps?.pageSize;
+    const queryParams = {
+      ...restParams,
+      pageNum: newPageNum || pageNum,
+      pageSize: newPageSize || pageSize,
+      settleTimeStart: settleTime && moment(settleTime[0]).format('YYYY-MM-DD'),
+      settleTimeEnd: settleTime && moment(settleTime[1]).format('YYYY-MM-DD'),
+      stateOperateTimeStart: stateOperateTime && moment(stateOperateTime[0]).format('YYYY-MM-DD'),
+      stateOperateTimeEnd: stateOperateTime && moment(stateOperateTime[1]).format('YYYY-MM-DD'),
+      transportCreateTimeStart: transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
+      transportCreateTimeEnd: transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
+      specialSwitch:
+        Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
+    };
+    for (const key in combinationParams) {
+      const paramsItem = formParams[combinationParams[key]];
+      queryParams[key] =
+        paramsItem && Array.isArray(paramsItem) && paramsItem.length ? paramsItem.toString() : [];
+    }
+    return queryParams;
+  };
+
+  // 综合部、财务部、上传sap参数组织
+  const getSubmitParams = (record?: DataType) => {
+    const formParams = formRef?.current?.getFieldsValue();
+    // 查询条件删除前后多余空格
+    for (const key in formParams) {
+      formParams[key] =
+        typeof formParams[key] === 'string' ? formParams[key].trim() : formParams[key];
+    }
+    const { settleTime, stateOperateTime, transportCreateTime, carrierName, stateDesc, plateNumber, ...restParams } =
+      formParams;
+    const queryParams = {
+      ...restParams,
+      settleTimeStart: settleTime ? moment(settleTime[0]).format('YYYY-MM-DD') : '',
+      settleTimeEnd: settleTime ? moment(settleTime[1]).format('YYYY-MM-DD') : '',
+      stateOperateTimeStart: stateOperateTime
+        ? moment(stateOperateTime[0]).format('YYYY-MM-DD')
+        : '',
+      stateOperateTimeEnd: stateOperateTime ? moment(stateOperateTime[1]).format('YYYY-MM-DD') : '',
+      transportCreateTimeStart: transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
+      transportCreateTimeEnd: transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
+    };
+    for (const key in combinationParams) {
+      const paramsItem = formParams[combinationParams[key]];
+      queryParams[key] = paramsItem || [];
+    }
+    // 如果是点击当前行操作
+    const params = record?.id ? { settleIdList: [record.id] } : queryParams;
+    return params;
+  };
+
+  // 格式化运费归属下拉成ValueEnum格式
+  const formatCarrier2ValueEnum = (data: any) => {
+    const newObj = {};
+    data.map((item: any) => {
+      newObj[item.depId] = {
+        text: `${item.depName}`,
+      };
+    });
+    return newObj;
+  };
+
+  // 刷新列表
+  const refreshData = () => {
+    // ref?.current?.reload(); // 刷新表格数据
+    queryCustomerFeedList();
+  };
+
+  const handleReset = () => {
+    tableRef?.current?.reset();
+    handlePageParams({
+      pageNum: 1,
+      pageSize: 20,
+    });
+  };
+  // 查询
+  const handleSubmit = () => {
+    handlePageParams({
+      pageNum: 1,
+      pageSize: 20,
+    });
+  };
+
+  // 获取所需字典
+  const getListByDict = () => {
+    const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
+    const {
+      state_enum = [],
+      car_attribute = [],
+      car_sub_attribute = [],
+      car_type = [],
+      mange_company = [],
+      order_type = [],
+    } = allDicts;
+    setStateDescList(state_enum);
+    setCarAttributeList(car_attribute);
+    setCarSubAttributeList(car_sub_attribute);
+    setCarTypeList(car_type);
+    setCompanyList(mange_company);
+    setOrderTypeList(order_type);
+  };
+  useEffect(() => {
+    queryCustomerFeedList();
+    getAllCarrier();
+    queryCarCodeList();
+    getListByDict();
+    getCompanyList();
+    setTimeout(() => {
+      setYData(getResidueHeightByDOMRect(activeKey));
+    }, 0);
+  }, []);
+
+  // 获取所属公司
+  const getCompanyList = async () => {
+    const res: any = (await getCompanyOrigin()) || {};
+    const data = res.data;
+    setCompanyList(data);
+  };
+
+  // 分页查询
+  const handlePageParams = (obj: any) => {
+    setPageParams(obj, (data: any) => {
+      queryCustomerFeedList(data);
+    });
+  };
+  // 确认导入文件
+  const onConfirmUpload = () => {
+    setUploadModalVisible(false);
+    refreshData();
+  };
+  // 导出
+  const handleDownLoadData = () => {
+    const queryParams = getQueryParams();
+    queryParams.pageSize = 99999999;
+    queryParams.pageNum = 1;
+    setExportLoading(true);
+    exportData(
+      '/logistics/settle/customer/feed/batchExport',
+      { ...queryParams },
+      setExportLoading,
+      `客户-饲料结算单-${getCurrentDate('MMDD')}.xlsx`,
+    );
+  };
+  // 综合部核对完成
+  const handleCompositeSubmit = (record: any) => {
+    const params = getSubmitParams(record);
+    customerFeedCompositeSubmit({ ...params }).then((res: any) => {
+      if (res.code === 200) {
+        message.success('综合部核对成功');
+        refreshData();
+      } else {
+        message.error(res.msg || '综合部核对失败');
+      }
+    });
+  };
+  // 财务核对完成
+  const handleFinanceSubmit = (record: any) => {
+    const params = getSubmitParams(record);
+    customerFeedFinanceSubmit({ ...params }).then((res: any) => {
+      if (res.code === 200) {
+        message.success('财务核对成功');
+        refreshData();
+      } else {
+        message.error(res.msg || '财务核对失败');
+      }
+    });
+  };
+  // 上传sap核对完成
+  const handleSapSubmit = (record: any) => {
+    const params = getSubmitParams(record);
+    customerFeedSapSubmit({ ...params }).then((res: any) => {
+      if (res.code === 200) {
+        message.success('上传sap核对成功');
+        refreshData();
+      } else {
+        message.error(res.msg || '上传sap核对失败');
+      }
+    });
+  };
+
+  // 再次修订
+  const handlePigRollback = (record: DataType) => {
+    const params = getSubmitParams(record);
+    customerFeedRollback({ ...params }).then((res: any) => {
+      if (res.code === 200) {
+        message.success('再次修订成功');
+        refreshData();
+      } else {
+        message.error(res.msg || '再次修订失败');
+      }
+    });
+  };
+  // 保存数据接口
+  const handleSaveData = (data: DataType[], callback?: any) => {
+    customerFeedSapSave({ settleModifyInfoList: data }).then((res: any) => {
+      if (res.code === 200) {
+        message.success('保存数据成功');
+        // callback不是布尔类型 并且存在------函数
+        if (typeof callback !== 'boolean' && callback) {
+          callback();
+          refreshData();
+          // callback是布尔类型 并且为true
+        } else if (typeof callback === 'boolean' && callback) {
+          refreshData();
+        }
+      } else {
+        Modal.error({
+          title: '异常提示',
+          content: res.msg || '保存数据失败',
+        });
+      }
+    });
+  };
+  // 保存数据完成
+  const handleSapSave = (record: any) => {
+    // 数据是否被修改过
+    let isEdited = false;
+    const { buttonType, ...restRecord } = record;
+    // 提交参数
+    let dataParams: DataType[] = [];
+    // 保存操作当前行
+    if (record && record.id) {
+      // 找出当前行数据的初始数据
+      const currentRowInitData = initTableData.find((it) => it.id === record.id);
+      // 当前行 是否修改过
+      isEdited = JSON.stringify(restRecord) !== JSON.stringify(currentRowInitData);
+      if (isEdited) {
+        dataParams = [restRecord];
+      }
+    } else {
+      // 整体数据是否被修改过
+      isEdited = JSON.stringify(tableData) !== JSON.stringify(initTableData);
+      // 找出修改过的数据
+      if (isEdited) {
+        const isEditData = tableData.filter((it) => it.isEdit);
+        dataParams = isEditData;
+      }
+    }
+    // 点击【保存数据】按钮或【自动保存】 并且有改动数据
+    if (buttonType === 'saveData') {
+      // 离开页面时保存 不刷新数据
+      const isRefresh = record?.isRefresh || true;
+      if (dataParams.length) {
+        handleSaveData(dataParams, isRefresh);
+        return;
+      }
+      return;
+    }
+    if (buttonType === 'composite') {
+      if (dataParams.length) {
+        // 有改动数据---先保存 再操作
+        handleSaveData(dataParams, () => {
+          handleCompositeSubmit(restRecord);
+        });
+      } else {
+        handleCompositeSubmit(restRecord);
+      }
+      return;
+    }
+    if (buttonType === 'finance') {
+      if (dataParams.length) {
+        handleSaveData(dataParams, () => {
+          handleFinanceSubmit(restRecord);
+        });
+      } else {
+        handleFinanceSubmit(restRecord);
+      }
+      return;
+    }
+    if (buttonType === 'sap') {
+      if (dataParams.length) {
+        handleSaveData(dataParams, () => {
+          handleSapSubmit(restRecord);
+        });
+      } else {
+        handleSapSubmit(restRecord);
+      }
+      return;
+    }
+    if (buttonType === 'rollback') {
+      handlePigRollback(restRecord);
+      return;
+    }
+    return;
+  };
+
+  // 点击运输单号 跳转运输单详情页
+  const goToTransportOrderDetail = (orderNo: string) => {
+    history.push(`/logistics/transportOrder/transportOrderDetail?transportOrderNo=${orderNo}`);
+  };
+  // 人工计算
+  const handlesetManualCalculation = (record: DataType) => {
+    setSelectRowItem(record);
+    setManualCalculationVisible(true);
+  };
+  // 手动修改保存
+  const handleManuallyModify = async (values: any) => {
+    const { tonnageFreight, total, rentalFee } = values;
+    try {
+      await customerFeedSapSave({
+        settleModifyInfoList: [{ ...selectRowItem, rentalFee }] as any,
+      });
+      const params = {
+        rentalFee,
+        tonnageFreight,
+        total,
+        id: selectRowItem.id,
+      };
+      customerFeedManuallyModify({ ...params }).then((res: any) => {
+        if (res.code === 200) {
+          message.success('保存成功');
+          refreshData();
+          setSelectRowItem({});
+          setManualCalculationVisible(false);
+        } else {
+          message.error(res.msg || '保存失败');
+        }
+      });
+    } catch (error) {
+      message.error('保存失败');
+    }
+  };
+  // 输入表格数据
+  const handleInputChange = (val: any, name: string, id: React.Key) => {
+    // 找出修改的这一行数据的初始值
+    const currentRowInit: DataType | undefined = initTableData.find((it) => it.id === id);
+    const new_tableData = tableData.map((item: DataType) => {
+      if (item.id === id) {
+        if (name === 'freightAttributionId') {
+          // 修改运费归属 需要传Id和名称
+          return {
+            ...item,
+            [name]: val.value,
+            freightAttributionName: val.label,
+            isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
+          };
+        }
+        return {
+          ...item,
+          [name]: val,
+          isEdit: currentRowInit && currentRowInit[name] !== val ? true : false,
+        };
+      } else {
+        return {
+          ...item,
+        };
+      }
+    });
+    setTableData(new_tableData);
+  };
+
+  // 保存
+  const handleSaveRow = (record: DataType) => {
+    setEditRowkey('');
+    // 取出当前修改的数据 提交给后台接口
+    const currentRow: DataType | undefined = tableData.find((it) => it.id === record.id);
+    const new_currentRow = {
+      ...currentRow,
+    };
+    const inputArr = [
+      'freightUnitPrice',
+      'totalMileage',
+      'navigationMileage',
+      'settlementMileage',
+      'heavyVehicleToll',
+      'tonnageFreight',
+      'rentalFee',
+      'lossPenalty',
+    ];
+    for (const key of inputArr) {
+      new_currentRow[key] = Number(currentRow && currentRow[key] ? currentRow[key].toFixed(2) : 0);
+    }
+    // 计算 且数据入库
+    handleSapSave({ ...new_currentRow, buttonType: 'saveData' });
+  };
+
+  // 鼠标离开行
+  const handleMouseLeave = (record: DataType) => {
+    setEditRowkey('');
+    // 取出当前修改的数据 提交给后台接口
+    const currentRow: DataType | undefined = tableData.find((it) => it.id === record.id);
+    const new_currentRow = {
+      ...currentRow,
+    };
+    const inputArr = [
+      'freightUnitPrice',
+      'totalMileage',
+      'navigationMileage',
+      'settlementMileage',
+      'heavyVehicleToll',
+      'tonnageFreight',
+      'rentalFee',
+      'lossPenalty',
+    ];
+    for (const key of inputArr) {
+      new_currentRow[key] = Number(currentRow && currentRow[key] ? currentRow[key].toFixed(2) : 0);
+    }
+    // 计算 且数据入库
+    handleSapSave(new_currentRow);
+  };
+
+  // 查看当前节点信息
+  const handlePreviewNode = (record: DataType) => {
+    setSelectRowItem(record);
+    setNodeModalVisible(true);
+  };
+  const columns = [
+    {
+      title: '订单号',
+      dataIndex: 'orderNo',
+      key: 'orderNo',
+      hideInTable: true, //不出现在表格列中
+    },
+    {
+      title: '结算单号',
+      dataIndex: 'settleNo',
+      key: 'settleNo',
+      width: 150,
+      align: align,
+      render: (text: string, record: DataType) => {
+        const { carChildPropertyCode, calcStatus } = record;
+        if (calcStatus !== '正常') {
+          // (calcStatus：'正常', '异常:原因')
+          return (
+            <Tooltip placement="top" title={calcStatus}>
+              <span style={{ color: 'red' }}>{text}</span>
+            </Tooltip>
+          );
+        }
+        //包月车是蓝色字体
+        return (
+          <span
+            style={{
+              color: carChildPropertyCode === 2 ? '#1890ff' : '',
+            }}
+          >
+            {text}
+          </span>
+        );
+      },
+    },
+    {
+      title: '借贷项发票编码',
+      dataIndex: 'debitCreditInvoiceCode',
+      key: 'debitCreditInvoiceCode',
+      align: align,
+      width: 150,
+      ellipsis: true,
+    },
+    {
+      title: '运输单号',
+      dataIndex: 'transportOrderNo',
+      key: 'transportOrderNo',
+      align: align,
+      width: 150,
+      search: false,
+      render: (text: string, record: any) => {
+        const {
+          transportOrderTime,
+          startPoint,
+          loadingPoint,
+          carrierName,
+          plateNumber,
+          driverName,
+          unloadingPoint,
+          endPoint,
+          manageCompanyDesc,
+        } = record;
+        return (
+          <Tooltip
+            placement="top"
+            title={
+              <div>
+                <div>运输单时间：{transportOrderTime}</div>
+                <div>承运商-所属公司：{carrierName}</div>
+                <div>承运商-管理公司：{manageCompanyDesc}</div>
+                <div>
+                  司机：{driverName} 车牌：{plateNumber}
+                </div>
+                <div>起点：{startPoint}</div>
+                <div>装货点：{loadingPoint}</div>
+                <div>卸货点：{unloadingPoint}</div>
+                <div>终点：{endPoint}</div>
+              </div>
+            }
+          >
+            <span
+              className={styles1.operateText}
+              onClick={() => {
+                goToTransportOrderDetail(text);
+              }}
+            >
+              {text}
+            </span>
+          </Tooltip>
+        );
+      },
+    },
+    {
+      title: '车牌号',
+      dataIndex: 'plateNumber',
+      key: 'plateNumber',
+      width: 100,
+      align: align,
+      ellipsis: true,
+      fixed: 'left',
+      valueType: 'select',
+      fieldProps: {
+        mode: 'multiple',
+        showSearch: true,
+        maxTagCount: 1,
+        optionFilterProp: 'children',
+        filterOption: (input, option) =>
+          (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
+      },
+      valueEnum: carCodeList,
+    },
+
+    {
+      title: '货物信息',
+      align: align,
+      search: false,
+      ellipsis: true,
+      children: [
+        {
+          title: '货物类型(均重KG)',
+          dataIndex: 'goodsInfoJson',
+          key: 'goodsInfoJson',
+          width: 140,
+          align: align,
+          search: false,
+          render: (text: string, record: DataType) => {
+            // 考虑多个货物情况 （换行展示）
+            const { deathQuantity, deathRemark, lackQuantity, goodsInfoJson } = record;
+            const goodsList = goodsInfoJson ? JSON.parse(goodsInfoJson) : [];
+            return (
+              <>
+                {goodsList.map((item: any, index: number) => {
+                  return (
+                    <Tooltip
+                      placement="top"
+                      key={index}
+                      title={
+                        <div>
+                          <span>死亡数：【{deathQuantity}头】</span>
+                          <span>缺少数：【{lackQuantity}头】</span>
+                          <div>备注说明:{deathRemark}</div>
+                        </div>
+                      }
+                    >
+                      <span>
+                        {item.goodsName}({item.avgWeight ? (+item.avgWeight).toFixed(2) : ''})
+                      </span>
+                    </Tooltip>
+                  );
+                })}
+              </>
+            );
+          },
+        },
+      ],
+    },
+    {
+      title: '运费归属',
+      dataIndex: 'freightAttributionIdList',
+      key: 'freightAttributionIdList',
+      width: 150,
+      ellipsis: true,
+      align: align,
+      valueType: 'select',
+      valueEnum: formatCarrier2ValueEnum(allCarrier),
+      initialValue: depId ? [depId] : [],
+      fieldProps: {
+        mode: 'multiple',
+        maxTagCount: 1,
+        showSearch: true,
+        optionFilterProp: 'children',
+        filterOption: (input: any, option: any) => (option?.label ?? '').includes(input),
+      },
+      render: (text: string, record: any) => {
+        // 综合部和财务部能修改
+        const isZHBChange = isZHBCheck && record.id === editRowkey; //综合部
+        const isCWBChange = isCWBCheck && record.id === editRowkey; //综合部
+        if (isZHBChange || isCWBChange) {
+          return (
+            <Select
+              showSearch
+              style={{ width: '100%' }}
+              options={allCarrier}
+              value={record.freightAttributionId}
+              labelInValue={true}
+              fieldNames={{ label: 'depName', value: 'depId' }}
+              filterOption={(input, option) => {
+                return option?.depName.toLowerCase().includes(input.toLowerCase());
+              }}
+              onChange={(value) => {
+                handleInputChange(value, 'freightAttributionId', record.id);
+              }}
+            />
+          );
+        }
+        return <span>{record.freightAttributionName}</span>;
+      },
+    },
+    {
+      title: '运费单价(元)',
+      dataIndex: 'freightUnitPrice',
+      key: 'freightUnitPrice',
+      width: 100,
+      align: align,
+      ellipsis: true,
+      search: false,
+      render: (text: number, record: any) => {
+        if (record.id === editRowkey) {
+          return (
+            <InputNumber
+              value={record.freightUnitPrice}
+              style={{ width: '100%' }}
+              precision={2}
+              onChange={(value) => {
+                handleInputChange(value, 'freightUnitPrice', record.id);
+              }}
+            />
+          );
+        }
+        return <span>{text}</span>;
+      },
+    },
+    {
+      title: '结算数据(单位：元)',
+      align: align,
+      search: false,
+      children: [
+        {
+          title: '全程里程',
+          dataIndex: 'totalMileage',
+          key: 'totalMileage',
+          width: 100,
+          align: align,
+          search: false,
+          render: (text: string, record: any) => {
+            if (record.id === editRowkey) {
+              return (
+                <InputNumber
+                  value={text}
+                  style={{ width: '100%' }}
+                  precision={2}
+                  onChange={(value) => {
+                    handleInputChange(value, 'totalMileage', record.id);
+                  }}
+                />
+              );
+            }
+            return <span>{text}</span>;
+          },
+        },
+        {
+          title: '导航里程',
+          dataIndex: 'navigationMileage',
+          key: 'navigationMileage',
+          width: 100,
+          align: align,
+          search: false,
+          render: (text: string, record: any) => {
+            if (record.id === editRowkey) {
+              return (
+                <InputNumber
+                  value={text}
+                  style={{ width: '100%' }}
+                  precision={2}
+                  onChange={(value) => {
+                    handleInputChange(value, 'navigationMileage', record.id);
+                  }}
+                />
+              );
+            }
+            return <span>{text}</span>;
+          },
+        },
+        {
+          title: '结算里程',
+          dataIndex: 'settlementMileage',
+          key: 'settlementMileage',
+          width: 100,
+          align: align,
+          search: false,
+          render: (text: string, record: any) => {
+            if (record.id === editRowkey) {
+              return (
+                <InputNumber
+                  value={text}
+                  style={{ width: '100%' }}
+                  precision={2}
+                  onChange={(value) => {
+                    handleInputChange(value, 'settlementMileage', record.id);
+                  }}
+                />
+              );
+            }
+            return <span>{text}</span>;
+          },
+        },
+        {
+          title: '重车过桥过路费',
+          dataIndex: 'heavyVehicleToll',
+          key: 'heavyVehicleToll',
+          width: 80,
+          align: align,
+          search: false,
+          render: (text: string, record: any) => {
+            if (record.id === editRowkey) {
+              return (
+                <InputNumber
+                  style={{ width: '100%' }}
+                  value={text}
+                  precision={2}
+                  onChange={(value) => {
+                    handleInputChange(value, 'heavyVehicleToll', record.id);
+                  }}
+                />
+              );
+            }
+            return <span>{text}</span>;
+          },
+        },
+        {
+          title: '吨位运费',
+          dataIndex: 'tonnageFreight',
+          key: 'tonnageFreight',
+          width: 80,
+          align: align,
+          search: false,
+          render: (text: string, record: any) => {
+            if (record.id === editRowkey) {
+              return (
+                <InputNumber
+                  style={{ width: '100%' }}
+                  value={text}
+                  precision={2}
+                  onChange={(value) => {
+                    handleInputChange(value, 'tonnageFreight', record.id);
+                  }}
+                />
+              );
+            }
+            return <span>{text}</span>;
+          },
+        },
+        {
+          title: '租赁费(包月)',
+          dataIndex: 'rentalFee',
+          key: 'rentalFee',
+          width: 100,
+          align: align,
+          search: false,
+          // render: (text: string, record: any) => {
+          //   if (record.id === editRowkey) {
+          //     return (
+          //       <InputNumber
+          //         style={{ width: '100%' }}
+          //         value={text}
+          //         precision={2}
+          //         onChange={(value) => {
+          //           handleInputChange(value, 'rentalFee', record.id);
+          //         }}
+          //       />
+          //     );
+          //   }
+          //   return <span>{text}</span>;
+          // },
+        },
+        {
+          title: '罚款',
+          dataIndex: 'lossPenalty',
+          key: 'lossPenalty',
+          width: 80,
+          align: align,
+          search: false,
+          render: (text: string, record: any) => {
+            if (record.id === editRowkey) {
+              return (
+                <InputNumber
+                  value={text}
+                  style={{ width: '100%' }}
+                  precision={2}
+                  onChange={(value) => {
+                    handleInputChange(value, 'lossPenalty', record.id);
+                  }}
+                />
+              );
+            }
+            return <span>{text}</span>;
+          },
+        },
+      ],
+    },
+    {
+      title: '合计(元)',
+      dataIndex: 'total',
+      key: 'total',
+      width: 100,
+      align: align,
+      search: false,
+      render: (text: number, record: DataType) => {
+        const { calcProcess } = record;
+        return (
+          <Tooltip placement="top" title={calcProcess}>
+            <span
+              onMouseLeave={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+              }}
+            >
+              {text}
+            </span>
+          </Tooltip>
+        );
+      },
+    },
+
+    {
+      title: '结算时间',
+      dataIndex: 'settleTime',
+      key: 'settleTime',
+      width: 150,
+      ellipsis: true,
+      align: align,
+      valueType: 'dateRange',
+      // 默认当月1号到今天
+      initialValue: [moment().startOf('month').format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
+      render: (text: string, record: any) => {
+        return (
+          <span>{record.createTime ? moment(record.createTime).format(DEFAULT_FORMAT) : ''}</span>
+        );
+      },
+    },
+    {
+      title: '当前节点',
+      dataIndex: 'stateDesc',
+      key: 'stateDesc',
+      width: 150,
+      ellipsis: true,
+      align: align,
+      valueType: 'select',
+      fieldProps: {
+        mode: 'multiple',
+        maxTagCount: 1,
+      },
+      formItemProps: { label: '选择节点' },
+      valueEnum: formatDictData(stateDescList),
+      renderText: (text: string, record: DataType) => {
+        return (
+          <span
+            className={styles1.operateText}
+            onMouseLeave={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+            }}
+            onClick={() => {
+              handlePreviewNode(record);
+            }}
+          >
+            {text}
+          </span>
+        );
+      },
+    },
+    {
+      title: '节点操作时间',
+      dataIndex: 'stateOperateTime',
+      key: 'stateOperateTime',
+      width: 100,
+      align: align,
+      valueType: 'dateRange',
+      hideInTable: true, //不出现在表格列中
+    },
+    {
+      title: '车辆类型',
+      dataIndex: 'carTypeCodeList',
+      key: 'carTypeCodeList',
+      width: 100,
+      align: align,
+      valueType: 'select',
+      fieldProps: {
+        mode: 'multiple',
+        maxTagCount: 1,
+      },
+      valueEnum: formatDictData(carTypeList),
+      hideInTable: true, //不出现在表格列中
+    },
+    {
+      title: '车辆属性',
+      dataIndex: 'carParentPropertyCodeList',
+      key: 'carParentPropertyCodeList',
+      width: 100,
+      align: align,
+      valueType: 'select',
+      fieldProps: {
+        mode: 'multiple',
+        maxTagCount: 1,
+      },
+      valueEnum: formatDictData(carAttributeList),
+      hideInTable: true, //不出现在表格列中
+    },
+    {
+      title: '车辆用途',
+      dataIndex: 'carChildPropertyCodeList',
+      key: 'carChildPropertyCodeList',
+      width: 100,
+      align: align,
+      valueType: 'select',
+      fieldProps: {
+        mode: 'multiple',
+        maxTagCount: 1,
+      },
+      valueEnum: formatDictData(carSubAttributeList),
+      hideInTable: true, //不出现在表格列中
+    },
+    {
+      title: '业务类型',
+      dataIndex: 'bizTypeCodeList',
+      key: 'bizTypeCodeList',
+      width: 100,
+      align: align,
+      valueType: 'select',
+      fieldProps: {
+        mode: 'multiple',
+        maxTagCount: 1,
+      },
+      valueEnum: formatDictData(orderTypeList),
+      hideInTable: true, //不出现在表格列中
+    },
+    {
+      title: '管理公司',
+      dataIndex: 'manageCompanyCodeList',
+      key: 'manageCompanyCodeList',
+      width: 100,
+      align: align,
+      valueType: 'select',
+      fieldProps: {
+        mode: 'multiple',
+        maxTagCount: 1,
+      },
+      valueEnum: formatCompanyData(companyList),
+      hideInTable: true, //不出现在表格列中
+    },
+    {
+      title: '运输单时间',
+      dataIndex: 'transportCreateTime',
+      key: 'transportCreateTime',
+      width: 100,
+      align: align,
+      valueType: 'dateRange',
+      hideInTable: true, //不出现在表格列中
+    },
+    {
+      title: '标记',
+      dataIndex: 'specialSwitch',
+      key: 'specialSwitch',
+      width: 100,
+      align: align,
+      valueType: 'checkbox',
+      valueEnum: {
+        2: {
+          text: '开物-邦尼',
+        },
+      },
+      hideInTable: true, //不出现在表格列中
+    },
+    {
+      title: '操作',
+      dataIndex: 'action',
+      key: 'action',
+      width: 100,
+      align: align,
+      search: false,
+      fixed: 'right',
+      render: (text: string, record: any) => {
+        const { stateCode } = record;
+        return (
+          <div>
+            {editRowkey === record.id && (isZHBCheck || isCWBCheck) ? (
+              <div
+                style={{ color: 'red', cursor: 'pointer' }}
+                onMouseLeave={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
+                onClick={() => {
+                  handleSaveRow(record);
+                }}
+              >
+                保存
+              </div>
+            ) : (
+              ''
+            )}
+            {/* 综合部物流专员 */}
+            {[1, 2].includes(stateCode) && isZHBCheck ? (
+              <Popconfirm
+                title="确定保存数据并核对吗?"
+                onConfirm={() => {
+                  handleSapSave({ ...record, buttonType: 'composite' });
+                  // handleCompositeSubmit(record);
+                }}
+                okButtonProps={{
+                  onMouseLeave: (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  },
+                }}
+                cancelButtonProps={{
+                  onMouseLeave: (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  },
+                }}
+                okText="确定"
+                cancelText="取消"
+              >
+                <span style={{ color: '#1890ff', cursor: 'pointer' }}>综合部核对</span>
+              </Popconfirm>
+            ) : (
+              ''
+            )}
+            {/*  财务部会计*/}
+            {[3, 4].includes(stateCode) && isCWBCheck
+              ? (currentUserRole.includes('cwbkj') || currentUserRole.includes('admin')) && (
+                  <Popconfirm
+                    title="确定保存数据并核对吗?"
+                    onConfirm={() => {
+                      handleSapSave({ ...record, buttonType: 'finance' });
+
+                      // handleFinanceSubmit(record);
+                    }}
+                    okButtonProps={{
+                      onMouseLeave: (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                      },
+                    }}
+                    cancelButtonProps={{
+                      onMouseLeave: (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                      },
+                    }}
+                    okText="确定"
+                    cancelText="取消"
+                  >
+                    <span style={{ color: '#1890ff', cursor: 'pointer' }}>财务复核</span>
+                  </Popconfirm>
+                )
+              : ''}
+            {[5, 6].includes(stateCode) && isCWBCheck
+              ? (currentUserRole.includes('cwbkj') || currentUserRole.includes('admin')) && (
+                  <Popconfirm
+                    title="确定保存数据并上传SAP吗?"
+                    onConfirm={() => {
+                      handleSapSave({ ...record, buttonType: 'sap' });
+
+                      // handleSapSubmit(record);
+                    }}
+                    okButtonProps={{
+                      onMouseLeave: (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                      },
+                    }}
+                    cancelButtonProps={{
+                      onMouseLeave: (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                      },
+                    }}
+                    okText="确定"
+                    cancelText="取消"
+                  >
+                    <span style={{ color: '#1890ff', cursor: 'pointer' }}>上传SAP</span>
+                  </Popconfirm>
+                )
+              : ''}
+            {stateCode == 7 && isCWBCheck
+              ? (currentUserRole.includes('cwbkj') || currentUserRole.includes('admin')) && (
+                  <Popconfirm
+                    title="确定保存数据并再次修订吗?"
+                    onConfirm={() => {
+                      handleSapSave({ ...record, buttonType: 'rollback' });
+
+                      // handlePigRollback(record);
+                    }}
+                    okButtonProps={{
+                      onMouseLeave: (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                      },
+                    }}
+                    cancelButtonProps={{
+                      onMouseLeave: (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                      },
+                    }}
+                    okText="确定"
+                    cancelText="取消"
+                  >
+                    <span style={{ color: '#ccc', cursor: 'pointer' }}>再次修订</span>
+                  </Popconfirm>
+                )
+              : ''}
+            {isZHBCheck || isCWBCheck ? (
+              <div
+                style={{ color: '#1890ff', cursor: 'pointer' }}
+                onMouseLeave={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
+                onClick={() => {
+                  handlesetManualCalculation(record);
+                }}
+              >
+                人工计算
+              </div>
+            ) : (
+              ''
+            )}
+          </div>
+        );
+      },
+    },
+  ];
+  const uploadProps = {
+    uploadModalVisible,
+    setUploadModalVisible,
+    onConfirmUpload,
+    accept: '.xls, .xlsx',
+    fromType: 'feedCustomer',
+    onDownloadModelFile: handleDownLoadData,
+  };
+  const nodeMsgModalProps = {
+    nodeModalVisible,
+    setNodeModalVisible,
+    setSelectRowItem,
+    selectRowItem,
+    fromType: 'feedCustomer',
+  };
+  const manualCalculationProps = {
+    selectRowItem,
+    manualCalculationVisible,
+    setManualCalculationVisible,
+    setSelectRowItem,
+    handleManuallyModify,
+    formLabel: '吨位运费',
+    formName: 'tonnageFreight',
+  };
+  return (
+    <GridContent>
+      {uploadModalVisible ? <UploadFile {...uploadProps} /> : ''}
+      {nodeModalVisible ? <NodeMsgModal {...nodeMsgModalProps} /> : ''}
+      {manualCalculationVisible ? <ManualCalculationModal {...manualCalculationProps} /> : ''}
+
+      <ProTable
+        className={styles.proTable}
+        columns={columns}
+        loading={loading}
+        actionRef={tableRef}
+        formRef={formRef}
+        pagination={false}
+        options={false}
+        bordered
+        tableAlertRender={false}
+        scroll={{ x: 1200, y: yData }}
+        postData={(item) => {
+          setLoading(false);
+          return item;
+        }}
+        headerTitle={
+          <LeftStatusAction
+            onSapSave={handleSapSave}
+            isCWBCheck={isCWBCheck}
+            isZHBCheck={isZHBCheck}
+          />
+        }
+        toolBarRender={() => [
+          <RightNormalAction
+            getSubmitParams={getSubmitParams}
+            getQueryParams={getQueryParams}
+            onDownLoadData={handleDownLoadData}
+            setUploadModalVisible={setUploadModalVisible}
+            exportLoading={exportLoading}
+            fromType="feedCustomer"
+            isCWBCheck={isCWBCheck}
+            isZHBCheck={isZHBCheck}
+            refreshData={refreshData}
+            settleType={4}
+          />,
+        ]}
+        rowKey="id"
+        search={{
+          defaultCollapsed: true,
+          span: 6,
+          labelWidth: 110,
+        }}
+        dataSource={tableData}
+        onSubmit={handleSubmit}
+        onReset={handleReset}
+        onRow={(record) => {
+          return {
+            // 鼠标移入行
+            onMouseEnter: (event) => {
+              if (isCWBCheck || isZHBCheck) {
+                setEditRowkey(record.id);
+              }
+            },
+            // 鼠标移出行即保存  效果不好 暂时去掉
+            onMouseLeave: (event) => {
+              setEditRowkey('');
+              handleMouseLeave(record);
+            },
+          };
+        }}
+      />
+      <PaginationIndex
+        total={totalData}
+        pageSize={pageParams.pageSize}
+        current={pageParams.pageNum}
+        onChangePage={(page: number, pageSize: number) => {
+          const obj = {
+            pageNum: page,
+            pageSize: pageSize,
+          };
+          handlePageParams(obj);
+        }}
+      />
+    </GridContent>
+  );
+}
+export default forwardRef(FeedTable);

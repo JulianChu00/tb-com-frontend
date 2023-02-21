@@ -3,25 +3,43 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 10:41:31
- * @LastEditTime: 2022-07-14 11:21:38
+ * @LastEditTime: 2022-12-29 14:58:43
  */
-import React, { Fragment, useState } from 'react';
+import React, { Fragment, useState, useEffect } from 'react';
 import { getFormatDate, getMomentDate } from '@/utils/utils';
-import { Divider, Descriptions, Input, DatePicker, InputNumber, Select } from 'antd';
+import { Divider, Descriptions, Input, DatePicker, InputNumber, Select, message } from 'antd';
 import styles from '../dispatchStyle.less';
 import type { Moment } from 'moment';
-import { history } from 'umi';
+import { history, useModel } from 'umi';
+import { getAllFeedUnit, getAllFeedFarm } from '@/services/Logistics';
+import { queryAllCompany } from '@/services/Freight';
+import { getAllL3DeptList } from '@/services/System';
 const { Option } = Select;
 interface BasicMagProps {
   detailInfo: object;
   updateData: (value: any, key: string) => void;
+  allTZType: [];
 }
+
 const BasicMag: React.FC<BasicMagProps> = (props: any) => {
-  const { detailInfo, updateData, editable, from } = props;
-  const orderInfo = detailInfo.orderInfo || {};
+  // 获取当前用户角色
+  const userRoles = sessionStorage.getItem('userRoles');
+  // 是否特殊角色-运输业务部调度专员 ysywbddzy-sz，ysywbddzy-sl
+  const specialRoles = userRoles && (userRoles.includes('ysywbddzy') || userRoles.includes('zbgl'));
+  const [allCompany, setAllCompany] = useState([]);
+  const { detailInfo, updateData, editable, from, allTZType, component } = props;
+  const { orderInfo = {}, transportOrderInfo = {} } = detailInfo;
+  const { orderType, unloadingFarmId } = orderInfo;
+  const { belongRegion, belongRegionId } = transportOrderInfo;
   const [loadingPhoneTip, setloadingPhoneTip] = useState('联系方式必填且格式正确');
   const [phoneTip, setPhoneTip] = useState('联系方式必填且格式正确');
-  const inputOnChange = (value: string | Moment | null, key: string) => {
+  const [allLoadingFarm, setAllLoadingFarm] = useState([]); // 所有装货场
+  const [allUnloadingFarm, setAllUnloadingFarm] = useState([]); // 所有卸货场
+  const [allTZFarm, setAllTZFarm] = useState([]); // 所有屠宰场
+  const [unloadingLabel, setUnloadingLabel] = useState('1');
+  const [allRegions, setAllRegions] = useState([]); // 所有归属大区
+
+  const inputOnChange = (value: string | Moment | null | object, key: string) => {
     const obj = { ...orderInfo, [key]: value };
     updateData(obj, 'orderInfo');
   };
@@ -32,6 +50,195 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     });
   };
   const phoneReg = /^(13[0-9]|14[01456879]|15[0-35-9]|16[2567]|17[0-8]|18[0-9]|19[0-35-9])\d{8}$/;
+  // 选择装货场
+  const changeLoadingFarm = (v, key) => {
+    if (v) {
+      const dataList = orderType == '1' ? allLoadingFarm : allUnloadingFarm;
+      const currentFarm: any = dataList.find((item) => {
+        return item.value === v;
+      });
+      if (v === orderInfo.unloadingFarmId) {
+        message.error('装货场与卸货场不能一致');
+        return;
+      }
+      updateData(
+        {
+          ...orderInfo,
+          loadingFarmId: v,
+          loadingFarm: currentFarm.label,
+        },
+        'orderInfo',
+      );
+    } else {
+      updateData(
+        {
+          ...orderInfo,
+          loadingFarmId: '',
+          loadingFarm: '',
+        },
+        'orderInfo',
+      );
+    }
+  };
+  // 选择卸货场
+  const changeUnLoadingFarm = (v, key) => {
+    if (v) {
+      if (v < -1) {
+        // 屠宰场
+        const currentFarm: any = allTZFarm.find((item) => {
+          return item.value === v;
+        });
+        updateData(
+          {
+            ...orderInfo,
+            unloadingFarmId: v,
+            unloadingFarm: currentFarm.label,
+          },
+          'orderInfo',
+        );
+        return;
+      }
+      const currentFarm: any = allUnloadingFarm.find((item) => {
+        return item.value === v;
+      });
+      if (v === orderInfo.loadingFarmId) {
+        message.error('卸货场与装货场不能一致');
+        return;
+      }
+      updateData(
+        {
+          ...orderInfo,
+          unloadingFarmId: v,
+          unloadingFarm: currentFarm.label,
+        },
+        'orderInfo',
+      );
+    } else {
+      updateData(
+        {
+          ...orderInfo,
+          unloadingFarmId: '',
+          unloadingFarm: '',
+        },
+        'orderInfo',
+      );
+    }
+  };
+  // 手动输入中转场
+  const updateTransferYard = (v) => {
+    updateData(
+      {
+        ...orderInfo,
+        unloadingFarmId: '-1',
+        unloadingFarm: v,
+      },
+      'orderInfo',
+    );
+  };
+  // 获取所有装货场
+  const getAllLoadingFarm = () => {
+    getAllFeedFarm('').then((res: any) => {
+      if (res.code == 200) {
+        const newData = res.data.map((item: any) => {
+          return {
+            ...item,
+            value: item.factoryCode,
+            label: item.factoryName,
+          };
+        });
+        setAllLoadingFarm(newData);
+      }
+    });
+  };
+  // 获取所有卸货场
+  const getAllUnloadingFarm = () => {
+    getAllFeedUnit({
+      feedUnitName: '', // 可选
+    }).then((res: any) => {
+      if (res.code == 200) {
+        const newData = res.data.map((item: any) => {
+          return {
+            ...item,
+            value: item.departmentCode,
+            label: item.departmentName,
+          };
+        });
+        setAllUnloadingFarm(newData);
+      }
+    });
+  };
+  // 获取运费归属下拉
+  const getCompanyOptions = () => {
+    queryAllCompany().then((res: any) => {
+      if (res.code == 200) {
+        setAllCompany(res.data);
+      }
+    });
+  };
+  // 获取所有归属大区
+  const getAllRegions = () => {
+    getAllL3DeptList().then((res: any) => {
+      if (res.code === 200) {
+        const data: any = res.data;
+        data.forEach((item: any) => {
+          item.value = `${item.deptId}`;
+          item.label = item.deptName;
+        });
+        setAllRegions(data);
+      } else {
+        setAllRegions([]);
+      }
+    });
+  };
+  // select【运输单运费归属】获取freightAttribution
+  const changeCompany = (value: any) => {
+    const currentOption = allCompany.find((item) => {
+      return item.depId === value;
+    });
+    updateData(
+      {
+        ...orderInfo,
+        freightAttributionId: value,
+        freightAttribution: currentOption?.depName,
+      },
+      'orderInfo',
+    );
+  };
+  // 切换卸货场/中转场
+  const handleChangeLabel = (val: any) => {
+    setUnloadingLabel(val);
+    updateData(
+      {
+        ...orderInfo,
+        unloadingFarmId: '-1',
+      },
+      'orderInfo',
+    );
+  };
+  // 切换归属大区
+  const changeBelongRegionId = (v, key) => {
+    const currentRegion: any = allRegions.find((item) => {
+      return item.deptId == v;
+    });
+    updateData(
+      {
+        ...transportOrderInfo,
+        belongRegionId: v,
+        belongRegion: currentRegion?.deptName,
+      },
+      'transportOrderInfo',
+    );
+  };
+  useEffect(() => {
+    getAllLoadingFarm();
+    getCompanyOptions();
+    getAllUnloadingFarm();
+    setAllTZFarm(allTZType);
+    if (unloadingFarmId === '-1') {
+      setUnloadingLabel('2');
+    }
+    getAllRegions();
+  }, [allTZType, unloadingFarmId]);
   return (
     <Fragment>
       <Divider>
@@ -57,12 +264,10 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
             <span style={{ marginLeft: 8 }}>业务类型：</span>
             <span>
               <Select
-                disabled={!editable}
-                value={orderInfo.orderType}
-                style={{ width: 120 }}
-                className={`${styles.inputItem} ${
-                  !editable || orderInfo.orderType ? '' : styles.error
-                }`}
+                disabled={true}
+                value={orderType}
+                style={{ width: 140 }}
+                className={`${styles.inputItem} ${!editable || orderType ? '' : styles.error}`}
                 allowClear
                 onChange={(e) => {
                   inputOnChange(e, 'orderType');
@@ -71,13 +276,14 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
                 <Option value="1">饲料运输订单</Option>
                 <Option value="2">生猪运输订单</Option>
                 <Option value="3">肥猪送宰订单</Option>
+                <Option value="5">肥猪二次育肥订单</Option>
               </Select>
               <div
                 style={{
                   fontSize: 10,
                   color: '#ff4d4f',
                   textAlign: 'center',
-                  display: !editable || orderInfo.orderType ? 'none' : 'block',
+                  display: !editable || orderType ? 'none' : 'block',
                 }}
               >
                 业务类型必填
@@ -87,325 +293,289 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
         </div>
       </Divider>
       <div className={styles.basicMsgWarp}>
-        <Descriptions title="" bordered column={4}>
-          {/* <Descriptions.Item label="订单编号">
-            <Input
-              disabled
-              maxLength={50}
-              value={orderInfo.orderNo}
-              placeholder="请输入"
-              className={styles.inputItem}
-            />
-          </Descriptions.Item> */}
-          <Descriptions.Item label="装货时间">
-            <DatePicker
-              showTime
-              disabled={!editable}
-              value={getMomentDate(orderInfo.loadingTime)}
-              onChange={(e) => {
-                inputOnChange(getFormatDate(e), 'loadingTime');
-              }}
-              className={`${styles.inputItem} ${
-                !editable || orderInfo.loadingTime ? '' : styles.error
-              }`}
-            />
-            <div
-              style={{
-                fontSize: 10,
-                color: '#ff4d4f',
-                textAlign: 'center',
-                display: !editable || orderInfo.loadingTime ? 'none' : 'block',
-              }}
-            >
-              装货时间必填
-            </div>
-          </Descriptions.Item>
-          <Descriptions.Item label="装货地点">
-            <Input
-              disabled={!editable}
-              maxLength={50}
-              value={orderInfo.loadingPlace}
-              placeholder="请输入"
-              onChange={(e) => {
-                inputOnChange(e.target.value, 'loadingPlace');
-              }}
-              className={`${styles.inputItem} ${
-                !editable || (orderInfo.loadingPlace && orderInfo.loadingPlace.trim())
-                  ? ''
-                  : styles.error
-              }`}
-            />
-            <div
-              style={{
-                fontSize: 10,
-                color: '#ff4d4f',
-                textAlign: 'center',
-                display:
-                  !editable || (orderInfo.loadingPlace && orderInfo.loadingPlace.trim())
-                    ? 'none'
-                    : 'block',
-              }}
-            >
-              装货地点必填
-            </div>
-          </Descriptions.Item>
-          <Descriptions.Item label="装货点联系人">
-            <Input
-              disabled={!editable}
-              maxLength={50}
-              value={orderInfo.loadingPointContact}
-              placeholder="请输入"
-              onChange={(e) => {
-                inputOnChange(e.target.value, 'loadingPointContact');
-              }}
-              className={`${styles.inputItem} ${
-                !editable || (orderInfo.loadingPointContact && orderInfo.loadingPointContact.trim())
-                  ? ''
-                  : styles.error
-              }`}
-            />
-            <div
-              style={{
-                fontSize: 10,
-                color: '#ff4d4f',
-                textAlign: 'center',
-                display:
-                  !editable ||
-                  (orderInfo.loadingPointContact && orderInfo.loadingPointContact.trim())
-                    ? 'none'
-                    : 'block',
-              }}
-            >
-              装货点联系人必填
-            </div>
-          </Descriptions.Item>
-          <Descriptions.Item label="装货点联系方式">
-            <Input
-              disabled={!editable}
-              maxLength={50}
-              value={orderInfo.loadingPointTelephone}
-              placeholder="请输入"
-              onChange={(e) => {
-                if (!e.target.value || phoneReg.test(e.target.value)) {
-                  setloadingPhoneTip('联系方式必填');
-                } else {
-                  setloadingPhoneTip('只支持手机号码格式输入');
+        <table className={styles.myTable}>
+          <tr>
+            <td>装货场</td>
+            <td>
+              <Select
+                showSearch
+                disabled={!editable}
+                value={orderInfo.loadingFarmId}
+                allowClear
+                options={orderType == '1' ? allLoadingFarm : allUnloadingFarm} //生猪订单下来和卸货场的保持一致
+                onChange={(e) => {
+                  changeLoadingFarm(e, 'loadingFarmInfo');
+                }}
+                filterOption={(input, option) =>
+                  (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
                 }
-                inputOnChange(e.target.value, 'loadingPointTelephone');
-              }}
-              className={`${styles.inputItem} ${
-                !editable ||
-                (orderInfo.loadingPointTelephone && phoneReg.test(orderInfo.loadingPointTelephone))
-                  ? ''
-                  : styles.error
-              }`}
-            />
-            <div
-              style={{
-                fontSize: 10,
-                color: '#ff4d4f',
-                textAlign: 'center',
-                display:
+                className={styles.inputItem}
+                status={!editable || orderInfo.loadingFarmId ? '' : 'error'}
+              />
+            </td>
+            <td>
+              <Select
+                value={unloadingLabel}
+                style={{ width: 120 }}
+                onChange={handleChangeLabel}
+                bordered={false}
+                disabled={!editable}
+                options={[
+                  {
+                    value: '1',
+                    label: '卸货场',
+                  },
+                  {
+                    value: '2',
+                    label: '中转场',
+                  },
+                ]}
+              />
+            </td>
+            <td>
+              <Select
+                showSearch
+                disabled={!editable}
+                value={orderInfo.unloadingFarmId}
+                allowClear
+                options={orderType === '3' ? allTZFarm : allUnloadingFarm}
+                onChange={(e) => changeUnLoadingFarm(e, 'unloadingFarmInfo')}
+                filterOption={(input, option) =>
+                  (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+                }
+                className={styles.inputItem}
+                status={!editable || orderInfo.unloadingFarmId ? '' : 'error'}
+                style={{ display: unloadingLabel == '1' ? 'block' : 'none' }}
+              />
+              <Input
+                maxLength={50}
+                disabled={!editable}
+                value={orderInfo.unloadingFarm}
+                placeholder="限50字"
+                onChange={(e) => {
+                  // inputOnChange(e.target.value, 'unloadingFarm');
+                  updateTransferYard(e.target.value);
+                }}
+                className={styles.inputItem}
+                status={!editable || orderInfo.unloadingFarm ? '' : 'error'}
+                style={{ display: unloadingLabel == '2' ? 'block' : 'none' }}
+              />
+            </td>
+            <td>装货时间</td>
+            <td>
+              <DatePicker
+                showTime
+                disabled={!editable}
+                value={getMomentDate(orderInfo.loadingTime)}
+                onChange={(e) => {
+                  inputOnChange(getFormatDate(e), 'loadingTime');
+                }}
+                className={styles.inputItem}
+                status={!editable || orderInfo.loadingTime ? '' : 'error'}
+              />
+            </td>
+            <td>装货地点</td>
+            <td>
+              <Input
+                disabled={!editable}
+                maxLength={50}
+                value={orderInfo.loadingPlace}
+                placeholder="请输入"
+                onChange={(e) => {
+                  inputOnChange(e.target.value, 'loadingPlace');
+                }}
+                className={styles.inputItem}
+                status={!editable || orderInfo.loadingPlace ? '' : 'error'}
+              />
+            </td>
+          </tr>
+          <tr>
+            <td>装货点联系人</td>
+            <td>
+              <Input
+                disabled={!editable}
+                maxLength={50}
+                value={orderInfo.loadingPointContact}
+                placeholder="请输入"
+                onChange={(e) => {
+                  inputOnChange(e.target.value, 'loadingPointContact');
+                }}
+                className={styles.inputItem}
+                status={!editable || orderInfo.loadingPointContact ? '' : 'error'}
+              />
+            </td>
+            <td>装货点联系方式</td>
+            <td>
+              <Input
+                disabled={!editable}
+                maxLength={50}
+                value={orderInfo.loadingPointTelephone}
+                placeholder="请输入"
+                onChange={(e) => {
+                  if (!e.target.value || phoneReg.test(e.target.value)) {
+                    setloadingPhoneTip('联系方式必填');
+                  } else {
+                    setloadingPhoneTip('只支持手机号码格式输入');
+                  }
+                  inputOnChange(e.target.value, 'loadingPointTelephone');
+                }}
+                className={styles.inputItem}
+                status={
                   !editable ||
                   (orderInfo.loadingPointTelephone &&
                     phoneReg.test(orderInfo.loadingPointTelephone))
-                    ? 'none'
-                    : 'block',
-              }}
-            >
-              {loadingPhoneTip}
-            </div>
-          </Descriptions.Item>
-          <Descriptions.Item label="卸货地点">
-            <Input
-              disabled={!editable}
-              maxLength={50}
-              value={orderInfo.unloadingPlace}
-              placeholder="请输入"
-              onChange={(e) => {
-                inputOnChange(e.target.value, 'unloadingPlace');
-              }}
-              className={`${styles.inputItem} ${
-                !editable || (orderInfo.unloadingPlace && orderInfo.unloadingPlace.trim())
-                  ? ''
-                  : styles.error
-              }`}
-            />
-            <div
-              style={{
-                fontSize: 10,
-                color: '#ff4d4f',
-                textAlign: 'center',
-                display:
-                  !editable || (orderInfo.unloadingPlace && orderInfo.unloadingPlace.trim())
-                    ? 'none'
-                    : 'block',
-              }}
-            >
-              卸货地点必填
-            </div>
-          </Descriptions.Item>
-          <Descriptions.Item label="卸货点联系人">
-            <Input
-              disabled={!editable}
-              maxLength={50}
-              value={orderInfo.unloadingPointContact}
-              placeholder="请输入"
-              onChange={(e) => {
-                inputOnChange(e.target.value, 'unloadingPointContact');
-              }}
-              className={`${styles.inputItem} ${
-                !editable ||
-                (orderInfo.unloadingPointContact && orderInfo.unloadingPointContact.trim())
-                  ? ''
-                  : styles.error
-              }`}
-            />
-            <div
-              style={{
-                fontSize: 10,
-                color: '#ff4d4f',
-                textAlign: 'center',
-                display:
-                  !editable ||
-                  (orderInfo.unloadingPointContact && orderInfo.unloadingPointContact.trim())
-                    ? 'none'
-                    : 'block',
-              }}
-            >
-              卸货点联系人必填
-            </div>
-          </Descriptions.Item>
-          <Descriptions.Item label="卸货点联系方式">
-            <Input
-              disabled={!editable}
-              maxLength={50}
-              value={orderInfo.unloadingPointTelephone}
-              placeholder="请输入"
-              onChange={(e) => {
-                if (!e.target.value || phoneReg.test(e.target.value)) {
-                  setPhoneTip('联系方式必填');
-                } else {
-                  setPhoneTip('只支持手机号码格式输入');
+                    ? ''
+                    : 'error'
                 }
-                inputOnChange(e.target.value, 'unloadingPointTelephone');
-              }}
-              className={`${styles.inputItem} ${
-                !editable ||
-                (orderInfo.unloadingPointTelephone &&
-                  phoneReg.test(orderInfo.unloadingPointTelephone))
-                  ? ''
-                  : styles.error
-              }`}
-            />
-            <div
-              style={{
-                fontSize: 10,
-                color: '#ff4d4f',
-                textAlign: 'center',
-                display:
+              />
+            </td>
+            <td>卸货地点</td>
+            <td>
+              <Input
+                disabled={!editable}
+                maxLength={50}
+                value={orderInfo.unloadingPlace}
+                placeholder="请输入"
+                onChange={(e) => {
+                  inputOnChange(e.target.value, 'unloadingPlace');
+                }}
+                className={styles.inputItem}
+                status={!editable || orderInfo.unloadingPlace ? '' : 'error'}
+              />
+            </td>
+            <td>卸货点联系人</td>
+            <td>
+              <Input
+                disabled={!editable}
+                maxLength={50}
+                value={orderInfo.unloadingPointContact}
+                placeholder="请输入"
+                onChange={(e) => {
+                  inputOnChange(e.target.value, 'unloadingPointContact');
+                }}
+                className={styles.inputItem}
+                status={!editable || orderInfo.unloadingPointContact ? '' : 'error'}
+              />
+            </td>
+          </tr>
+          <tr>
+            <td>卸货点联系方式</td>
+            <td>
+              <Input
+                disabled={!editable}
+                maxLength={50}
+                value={orderInfo.unloadingPointTelephone}
+                placeholder="请输入"
+                onChange={(e) => {
+                  if (!e.target.value || phoneReg.test(e.target.value)) {
+                    setPhoneTip('联系方式必填');
+                  } else {
+                    setPhoneTip('只支持手机号码格式输入');
+                  }
+                  inputOnChange(e.target.value, 'unloadingPointTelephone');
+                }}
+                className={styles.inputItem}
+                status={
                   !editable ||
                   (orderInfo.unloadingPointTelephone &&
                     phoneReg.test(orderInfo.unloadingPointTelephone))
-                    ? 'none'
-                    : 'block',
-              }}
-            >
-              {phoneTip}
-            </div>
-          </Descriptions.Item>
-          <Descriptions.Item label="运费归属">
-            <Input
-              disabled={!editable}
-              maxLength={50}
-              value={orderInfo.freightAttribution}
-              placeholder="请输入"
-              onChange={(e) => {
-                inputOnChange(e.target.value, 'freightAttribution');
-              }}
-              className={`${styles.inputItem} ${
-                !editable || (orderInfo.freightAttribution && orderInfo.freightAttribution.trim())
-                  ? ''
-                  : styles.error
-              }`}
-            />
-            <div
-              style={{
-                fontSize: 10,
-                color: '#ff4d4f',
-                textAlign: 'center',
-                display:
-                  !editable || (orderInfo.freightAttribution && orderInfo.freightAttribution.trim())
-                    ? 'none'
-                    : 'block',
-              }}
-            >
-              运费归属必填
-            </div>
-          </Descriptions.Item>
-          <Descriptions.Item label="创建人">
-            <Input
-              disabled
-              maxLength={50}
-              value={
-                (orderInfo.dispatcherName || '') +
-                (orderInfo.dispatcherName && orderInfo.dispatcher ? '/' : '') +
-                (orderInfo.dispatcher || '')
-              }
-              placeholder="请输入"
-              className={styles.inputItem}
-            />
-          </Descriptions.Item>
-          <Descriptions.Item label="创建时间">
-            <DatePicker
-              showTime
-              disabled
-              value={getMomentDate(orderInfo.createTime)}
-              className={styles.inputItem}
-            />
-          </Descriptions.Item>
-          <Descriptions.Item label="是否加急">
-            <Select
-              disabled={!editable}
-              value={orderInfo.urgentStatus}
-              className={`${styles.inputItem} ${
-                !editable || orderInfo.urgentStatus ? '' : styles.error
-              }`}
-              onChange={(e) => {
-                inputOnChange(e, 'urgentStatus');
-              }}
-              allowClear
-            >
-              <Option value="2">是</Option>
-              <Option value="1">否</Option>
-            </Select>
-            <div
-              style={{
-                fontSize: 10,
-                color: '#ff4d4f',
-                textAlign: 'center',
-                display:
-                  !editable || (orderInfo.urgentStatus && orderInfo.urgentStatus.trim())
-                    ? 'none'
-                    : 'block',
-              }}
-            >
-              是否加急必填
-            </div>
-          </Descriptions.Item>
-          <Descriptions.Item label="备注说明 " span={3}>
-            <Input
-              disabled={!editable}
-              maxLength={1000}
-              value={orderInfo.remark}
-              placeholder={editable ? '请输入' : ''}
-              onChange={(e) => {
-                inputOnChange(e.target.value, 'remark');
-              }}
-              className={styles.inputItem}
-            />
-          </Descriptions.Item>
-        </Descriptions>
+                    ? ''
+                    : 'error'
+                }
+              />
+            </td>
+            <td>订单运费归属</td>
+            <td>
+              <Select
+                showSearch
+                disabled={!editable}
+                value={orderInfo.freightAttributionId}
+                options={allCompany}
+                allowClear
+                fieldNames={{ label: 'depName', value: 'depId' }}
+                filterOption={(input, option) => {
+                  return option?.['depName'].toLowerCase().includes(input.toLowerCase());
+                }}
+                onChange={(e) => {
+                  changeCompany(e);
+                }}
+                className={styles.inputItem}
+                status={!editable || orderInfo.freightAttributionId ? '' : 'error'}
+              />
+            </td>
+            <td>创建人</td>
+            <td>
+              <Input
+                disabled
+                maxLength={50}
+                value={
+                  (orderInfo.dispatcherName || '') +
+                  (orderInfo.dispatcherName && orderInfo.dispatcher ? '/' : '') +
+                  (orderInfo.dispatcher || '')
+                }
+                placeholder="请输入"
+                className={styles.inputItem}
+              />
+            </td>
+            <td>创建时间</td>
+            <td>
+              <DatePicker
+                showTime
+                disabled
+                value={getMomentDate(orderInfo.createTime)}
+                className={styles.inputItem}
+              />
+            </td>
+          </tr>
+          <tr>
+            <td>是否加急</td>
+            <td>
+              <Select
+                disabled={!editable}
+                value={orderInfo.urgentStatus}
+                className={styles.inputItem}
+                status={!editable || orderInfo.urgentStatus ? '' : 'error'}
+                onChange={(e) => {
+                  inputOnChange(e, 'urgentStatus');
+                }}
+                allowClear
+              >
+                <Option value="2">是</Option>
+                <Option value="1">否</Option>
+              </Select>
+            </td>
+            <td style={{ display: component && specialRoles ? 'table-cell' : 'none' }}>归属大区</td>
+            <td style={{ display: component && specialRoles ? 'table-cell' : 'none' }}>
+              <Select
+                showSearch
+                value={belongRegionId}
+                allowClear
+                options={allRegions}
+                onChange={(e) => {
+                  changeBelongRegionId(e, 'belongRegionId');
+                }}
+                filterOption={(input, option) =>
+                  (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+                }
+                className={styles.inputItem}
+                status={!belongRegionId && specialRoles ? 'error' : ''}
+              />
+            </td>
+            <td>备注说明</td>
+            <td colSpan={3}>
+              <Input
+                disabled={!editable}
+                maxLength={1000}
+                value={orderInfo.remark}
+                placeholder={editable ? '请输入' : ''}
+                onChange={(e) => {
+                  inputOnChange(e.target.value, 'remark');
+                }}
+                className={styles.inputItem}
+              />
+            </td>
+          </tr>
+        </table>
       </div>
     </Fragment>
   );

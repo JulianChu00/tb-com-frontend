@@ -1,0 +1,341 @@
+/*
+ * @fileTile:费用清单
+ * @Description:
+ * @Autor: zsf
+ * @Date: 2022-11-16 13:13:03
+ * @LastEditTime: 2022-11-28 15:55:00
+ */
+// import axios from 'axios';
+import { apiPost, apiGet } from '@/utils/axiosFn';
+import { message } from 'antd';
+// import { getToken } from '@/utils/session';
+/**
+ * @description: 承运商结算-生猪
+ * @return {*}
+ * @author: zsf
+ */
+// 查询列表
+export const carrierPigList = async (params: any) => {
+  const data: any = await apiGet(`/logistics/settle/carrier/pig/list`, params);
+  if (data.code === 200) {
+    return {
+      success: true,
+      data: data.rows,
+      total: data.total,
+    };
+  }
+  message.error(data.msg || '查询失败');
+  return {
+    success: true,
+    data: [],
+    total: 0,
+  };
+};
+//综合部核对完成
+export const carrierPigCompositeSubmit = async (data: any) => {
+  return await apiPost(`/logistics/settle/carrier/pig/compositeSubmit`, data);
+};
+//回退当前费用
+export const carrierPigFallback = async (data: any) => {
+  return await apiPost(`/logistics/settle/carrier/pig/fallback`, data);
+};
+//财务核对完成
+export const carrierPigFinanceSubmit = async (data: any) => {
+  return await apiPost(`/logistics/settle/carrier/pig/financeSubmit`, data);
+};
+//上传SAP
+export const carrierPigSapSubmit = async (data: any) => {
+  return await apiPost(`/logistics/settle/carrier/pig/sapSubmit`, data);
+};
+//临时保存
+export const carrierPigSapSave = async (data: any) => {
+  return await apiPost(`/logistics/settle/carrier/pig/save`, data);
+};
+//包月费用分摊
+export const carrierPigSapShare = async (data: any) => {
+  return await apiPost(`/logistics/settle/carrier/pig/share`, data);
+};
+// 批量导入
+export const carrierBatchPigImport = async (data: any) => {
+  return await apiPost(`/logistics/settle/carrier/pig/batchImport`, data);
+};
+// 再次修订
+export const carrierPigRollback = async (data: any) => {
+  return await apiPost(`/logistics/settle/carrier/pig/rollback`, data);
+};
+// 手动修改
+export const carrierPigManuallyModify = async (data: any) => {
+  return await apiPost(`/logistics/settle/carrier/pig/manuallyModify`, data);
+};
+// 查询单个结算单的审批历史
+export const getCarrierPigHistoryById = async (params: any) => {
+  const data: any = await apiGet(`/logistics/settle/carrier/pig/getHistoryById`, params);
+  if (data.code === 200) {
+    return {
+      success: true,
+      data: data.rows,
+      total: data.total,
+    };
+  }
+  message.error(data.msg || '查询失败');
+  return {
+    success: true,
+    data: [],
+    total: 0,
+  };
+};
+
+/**
+ * @description: // 承运商---饲料结算
+ * @param {any} params
+ * @return {*}
+ * @author: zsf
+ */
+// 查询列表
+export const carrierFeedList = async (params: any) => {
+  const data: any = await apiGet(`/logistics/settle/carrier/feed/list`, params);
+  if (data.code === 200) {
+    return {
+      success: true,
+      data: data.rows,
+      total: data.total,
+    };
+  }
+  message.error(data.msg || '查询失败');
+  return {
+    success: true,
+    data: [],
+    total: 0,
+  };
+};
+//综合部核对完成
+export const carrierFeedCompositeSubmit = async (data: any) => {
+  return await apiPost(`/logistics/settle/carrier/feed/compositeSubmit`, data);
+};
+//回退当前费用
+export const carrierFeedFallback = async (data: any) => {
+  return await apiPost(`/logistics/settle/carrier/feed/fallback`, data);
+};
+//财务核对完成
+export const carrierFeedFinanceSubmit = async (data: any) => {
+  return await apiPost(`/logistics/settle/carrier/feed/financeSubmit`, data);
+};
+//上传SAP
+export const carrierFeedSapSubmit = async (data: any) => {
+  return await apiPost(`/logistics/settle/carrier/feed/sapSubmit`, data);
+};
+//临时保存
+export const carrierFeedSapSave = async (data: any) => {
+  return await apiPost(`/logistics/settle/carrier/feed/save`, data);
+};
+//包月费用分摊
+export const carrierFeedSapShare = async (data: any) => {
+  return await apiPost(`/logistics/settle/carrier/feed/share`, data);
+};
+// 再次修订
+export const carrierFeedRollback = async (data: any) => {
+  return await apiPost(`/logistics/settle/carrier/feed/rollback`, data);
+};
+// 批量导入
+export const carrierBatchFeedImport = async (data: any) => {
+  return await apiPost(`/logistics/settle/carrier/feed/batchImport`, data);
+};
+// 手动修改
+export const carrierFeedManuallyModify = async (data: any) => {
+  return await apiPost(`/logistics/settle/carrier/feed/manuallyModify`, data);
+};
+// 查询单个结算单的审批历史
+export const getCarrierFeedHistoryById = async (params: any) => {
+  const data: any = await apiGet(`/logistics/settle/carrier/feed/getHistoryById`, params);
+  if (data.code === 200) {
+    return {
+      success: true,
+      data: data.rows,
+      total: data.total,
+    };
+  }
+  message.error(data.msg || '查询失败');
+  return {
+    success: true,
+    data: [],
+    total: 0,
+  };
+};
+
+/**
+ * @description: // 客户结算单-生猪
+ * @param {any} params
+ * @return {*}
+ * @author: zsf
+ */
+// 查询列表
+export const customerPigList = async (params: any) => {
+  const data: any = await apiGet(`/logistics/settle/customer/pig/list`, params);
+  if (data.code === 200) {
+    return {
+      success: true,
+      data: data.rows,
+      total: data.total,
+    };
+  }
+  message.error(data.msg || '查询失败');
+  return {
+    success: true,
+    data: [],
+    total: 0,
+  };
+};
+//综合部核对完成
+export const customerPigCompositeSubmit = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/pig/compositeSubmit`, data);
+};
+//回退当前费用
+export const customerPigFallback = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/pig/fallback`, data);
+};
+//财务核对完成
+export const customerPigFinanceSubmit = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/pig/financeSubmit`, data);
+};
+//上传SAP
+export const customerPigSapSubmit = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/pig/sapSubmit`, data);
+};
+//临时保存
+export const customerPigSapSave = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/pig/save`, data);
+};
+//包月费用分摊
+export const customerPigSapShare = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/pig/share`, data);
+};
+// 再次修订
+export const customerPigRollback = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/pig/rollback`, data);
+};
+// 批量导入
+export const customerBatchPigImport = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/pig/batchImport`, data);
+};
+// export const customerBatchPigImport = async (data: any) => {
+//   return axios({
+//     headers:{
+//       Authorization: getToken(),
+//     },
+//     method: 'post',
+//     url: '/logistics/settle/customer/pig/batchImport',
+//     data,
+//     timeout: 180 * 1000
+//   });
+// }
+
+// 手动修改
+export const customerPigManuallyModify = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/pig/manuallyModify`, data);
+};
+// 查询单个结算单的审批历史
+export const getCustomerPigHistoryById = async (params: any) => {
+  const data: any = await apiGet(`/logistics/settle/customer/pig/getHistoryById`, params);
+  if (data.code === 200) {
+    return {
+      success: true,
+      data: data.rows,
+      total: data.total,
+    };
+  }
+  message.error(data.msg || '查询失败');
+  return {
+    success: true,
+    data: [],
+    total: 0,
+  };
+};
+
+/**
+ * @description: // 客户结算单-饲料
+ * @param {any} params
+ * @return {*}
+ * @author: zsf
+ */
+// 查询列表
+export const customerFeedList = async (params: any) => {
+  const data: any = await apiGet(`/logistics/settle/customer/feed/list`, params);
+  if (data.code === 200) {
+    return {
+      success: true,
+      data: data.rows,
+      total: data.total,
+    };
+  }
+  message.error(data.msg || '查询失败');
+  return {
+    success: true,
+    data: [],
+    total: 0,
+  };
+};
+//综合部核对完成
+export const customerFeedCompositeSubmit = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/feed/compositeSubmit`, data);
+};
+//回退当前费用
+export const customerFeedFallback = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/feed/fallback`, data);
+};
+//财务核对完成
+export const customerFeedFinanceSubmit = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/feed/financeSubmit`, data);
+};
+//上传SAP
+export const customerFeedSapSubmit = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/feed/sapSubmit`, data);
+};
+//临时保存
+export const customerFeedSapSave = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/feed/save`, data);
+};
+//包月费用分摊
+export const customerFeedSapShare = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/feed/share`, data);
+};
+// 再次修订
+export const customerFeedRollback = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/feed/rollback`, data);
+};
+// 批量导入
+export const customerBatchFeedImport = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/feed/batchImport`, data);
+};
+// 手动修改
+export const customerFeedManuallyModify = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/feed/manuallyModify`, data);
+};
+// 查询单个结算单的审批历史
+export const getCustomerFeedHistoryById = async (params: any) => {
+  const data: any = await apiGet(`/logistics/settle/customer/feed/getHistoryById`, params);
+  if (data.code === 200) {
+    return {
+      success: true,
+      data: data.rows,
+      total: data.total,
+    };
+  }
+  message.error(data.msg || '查询失败');
+  return {
+    success: true,
+    data: [],
+    total: 0,
+  };
+};
+// 导出最新月对账数据
+export const monDataLastExport = async (data: any) => {
+  return await apiGet(`/logistics/settle/mon/export/monDataLastExport`, data);
+};
+// 导出全部月对账数据
+export const monDataAllExport = async (data: any) => {
+  return await apiGet(`/logistics/settle/mon/export/monDataAllExport`, data);
+};
+// 导出月变动对账数据
+export const monDataDiffExport = async (data: any) => {
+  return await apiGet(`/logistics/settle/mon/export/monDataDiffExport`, data);
+};

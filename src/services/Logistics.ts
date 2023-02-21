@@ -82,6 +82,14 @@ export const smsSend = async (data: any) => {
 export const getModelFile = async (data: any) => {
     return await apiGet(`/system/config/getConfigByKey`, data);
 };
+// 获取所有养殖单元-全量（卸货场）
+export const getAllFeedUnit = async (data: any) => {
+    return await apiGet(`/logistics/Region/getFeedUnit`, data);
+};
+// 获取所有装货场（饲料场）
+export const getAllFeedFarm = async (data: any) => {
+    return await apiGet(`/logistics/feedFactory/allList`, data);
+};
 
 // ---------------非冷链运输单开始--------------------
 // 运输单列表
@@ -128,6 +136,14 @@ export const confirmTransportOrder = async (params: any) => {
 // 运输单保存
 export const saveTransportOrder = async (params: any) => {
     return await apiPost(`/logistics/transportOrder/updateMileageAndFee`, params);
+}
+// 前置确认该运输单的车辆、承运商、司机是否在待审核状态
+export const checkCarCarrierDriver = async (data: any) => {
+    return await apiGet(`/logistics/transportOrder/checkCarCarrierDriver`, data);
+};
+// 批量验证订单/运输单车辆、承运商、司机是否在待审核状态
+export const checkCarCarrierDriverBatch = async (params: any) => {
+    return await apiPost(`/logistics/transportOrder/checkCarCarrierDriverBatch`, params);
 }
 // ---------------非冷链运输单结束--------------------
 

@@ -1,11 +1,3 @@
-/*
- * @fileTile: 运输单列表
- * @Description:
- * @Autor: zsf
- * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2022-08-02 18:16:47
- */
-
 import React, { useState, useRef, useEffect } from 'react';
 import {
   Button,
@@ -22,6 +14,7 @@ import {
   Popconfirm,
   Tooltip,
   Spin,
+  notification,
 } from 'antd';
 import type { CheckboxChangeEvent } from 'antd/es/checkbox';
 import type { CheckboxValueType } from 'antd/es/checkbox/Group';
@@ -142,7 +135,10 @@ export default function Index() {
   // 新增司机
   const addDriver = () => {
     const filtArr = drivertypes.filter((e: any) => e.value !== '14');
-    setEditItem({ userType: filtArr.length == 1 ? filtArr[0].value : null });
+    setEditItem({
+      userType: filtArr.length == 1 ? filtArr[0].value : null,
+      userTypeValue: filtArr.length == 1 ? filtArr[0].label : null,
+    });
     setType('add');
     setModalVisit(true);
   };
@@ -168,7 +164,24 @@ export default function Index() {
             ),
           });
         } else {
-          message.error(res.msg);
+          // const model = Modal.error({
+          //   title: res.msg,
+          //   centered: true,
+          //   mask: false,
+          //   wrapClassName: 'my-message',
+          // });
+          // setTimeout(() => {
+          //   model.destroy();
+          // }, 5000);
+          message.error({
+            content: res.msg,
+            style: {
+              top: '50%',
+              position: 'fixed',
+              left: 0,
+              right: 0,
+            },
+          });
         }
       })
       .catch((err) => {
@@ -345,7 +358,8 @@ export default function Index() {
             }
           }}
           pagination={{
-            pageSize: 10,
+            pageSize: 20,
+            size: 'small'
           }}
           rowSelection={{
             ...rowSelection,
@@ -378,8 +392,9 @@ export default function Index() {
                 return [{ label: '全部', value: '0' }].concat(data);
               },
               fieldProps: {
+                showSearch: true,
                 onChange(val, option: any) {
-                  setCompanyName(option.label);
+                  setCompanyName(option?.label);
                 },
               },
               initialValue: '0',
@@ -424,7 +439,17 @@ export default function Index() {
                       &nbsp;
                       {phone || '--'}
                     </a>
-                    <Tag color="#87d068">{approvalStatus || '待审核'}</Tag>
+                    <Tag
+                      color={
+                        approvalStatus == '已审核'
+                          ? '#87d068'
+                          : approvalStatus == '已删除'
+                          ? 'red'
+                          : 'orange'
+                      }
+                    >
+                      {approvalStatus || '待审核'}
+                    </Tag>
                   </Space>
                 );
               },
@@ -461,6 +486,7 @@ export default function Index() {
                     onClick={() => {
                       editDriver(row);
                     }}
+                    disabled={row.approvalStatus === '待审核'}
                   >
                     查看编辑
                   </Button>
@@ -527,40 +553,40 @@ export default function Index() {
               valueType: 'dateRange',
             },
           }}
-          headerTitle={
-            <Space size={10}>
-              {currentUser.iswladmin ? (
-                <>
-                  <Checkbox
-                    indeterminate={indeterminate}
-                    onChange={onCheckAllChange}
-                    checked={checkAll}
-                    disabled={queryParams.approvalStatus == '已删除'}
-                  >
-                    全选
-                  </Checkbox>
+          // headerTitle={
+          //   <Space size={10}>
+          //     {currentUser.iswladmin ? (
+          //       <>
+          //         <Checkbox
+          //           indeterminate={indeterminate}
+          //           onChange={onCheckAllChange}
+          //           checked={checkAll}
+          //           disabled={queryParams.approvalStatus == '已删除'}
+          //         >
+          //           全选
+          //         </Checkbox>
 
-                  <Button
-                    disabled={!selectRowItem || !selectRowItem.length}
-                    onClick={showApprovalConfirm}
-                  >
-                    审核
-                  </Button>
-                  <Button
-                    disabled={!selectRowItem || !selectRowItem.length}
-                    onClick={showDeleteConfirm}
-                  >
-                    删除
-                  </Button>
-                </>
-              ) : (
-                <></>
-              )}
-            </Space>
-          }
+          //         <Button
+          //           disabled={!selectRowItem || !selectRowItem.length}
+          //           onClick={showApprovalConfirm}
+          //         >
+          //           审核
+          //         </Button>
+          //         <Button
+          //           disabled={!selectRowItem || !selectRowItem.length}
+          //           onClick={showDeleteConfirm}
+          //         >
+          //           删除
+          //         </Button>
+          //       </>
+          //     ) : (
+          //       <></>
+          //     )}
+          //   </Space>
+          // }
           toolbar={{
             actions: [
-              <Button key="add" onClick={addDriver}>
+              <Button type="primary" key="add" onClick={addDriver}>
                 新增
               </Button>,
               <Button key="export" loading={exportLoading} onClick={downLoadData}>

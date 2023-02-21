@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-02-09 08:58:41
- * @LastEditTime: 2022-09-15 11:12:55
+ * @LastEditTime: 2023-01-12 14:29:41
  */
 import React, { useState, useEffect } from 'react';
 import moment from 'moment';
@@ -18,9 +18,12 @@ import {
   Input,
   message,
   Button,
+  Select,
 } from 'antd';
 
 import { getCarrierList } from '@/services/Basic';
+import { carrierType } from '@/utils/common';
+
 import styles from '@/pages/commonStyle.less';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import UploadFile from '@/components/Upload/UploadFile';
@@ -29,14 +32,14 @@ import { getModelFile } from '@/services/Logistics';
 import RelationModal from './RelationModal';
 const { RangePicker } = DatePicker;
 const { TextArea } = Input;
+const { Option } = Select;
 const currentDate = moment().format('YYYY-MM-DD');
 interface addFromProps {
   addFormVisible: boolean;
   editItem: any;
   deptList: any;
   isAdmin: boolean;
-  isDispatcher: boolean;
-  isLLDispatcher: boolean;
+
   currentDeptList: any;
   setEditItem: (val: any) => void;
   handleEditConfirm: (val: any, type: string, callback?: any) => void;
@@ -47,9 +50,20 @@ interface addFromProps {
 const switchStyle = {
   position: 'absolute',
   top: 8,
-  left: 180,
-  width: 600,
+  left: 170,
   color: 'red',
+  fontSize: 12,
+};
+// 获取承运商下拉
+const getCarrierType = () => {
+  let arr = [];
+  for (let key in carrierType) {
+    arr.push({
+      label: carrierType[key],
+      value: key,
+    });
+  }
+  return arr;
 };
 const AddForm: React.FC<addFromProps> = (props) => {
   const {
@@ -63,8 +77,6 @@ const AddForm: React.FC<addFromProps> = (props) => {
     setEditItem,
     handleAddRelate,
     isAdmin,
-    isDispatcher,
-    isLLDispatcher,
   } = props;
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false); //点击父/母系品种
@@ -117,7 +129,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
       contractStatus: contractStatus ? '0' : '1',
     };
     // 调度员角色  自动关联当前大区
-    if (isDispatcher || isLLDispatcher) {
+    if (!isAdmin) {
       params.deptList = currentDeptList.map((it: any) => {
         return {
           id: it.deptId,
@@ -156,10 +168,11 @@ const AddForm: React.FC<addFromProps> = (props) => {
       addCarrier(params).then((res: any) => {
         if (res.code === 200) {
           message.success('新增成功！');
-          refreshData();
           handleCancel();
           if (isAdmin) {
             handleAddRelate(res.data);
+          }else{
+            refreshData();
           }
         } else {
           message.error(res.msg || '新增失败');
@@ -185,15 +198,13 @@ const AddForm: React.FC<addFromProps> = (props) => {
     refreshData,
     setRelationVisible,
     isAdmin,
-    isDispatcher,
-    isLLDispatcher,
     onCancel: handleCancel,
   };
   return (
     <div>
       {relationVisible ? <RelationModal {...relationProps} /> : ''}
       <Modal
-        width={800}
+        width={1000}
         title={editItem && editItem.id ? '编辑承运商' : '新增承运商'}
         footer={null}
         destroyOnClose={true}
@@ -202,7 +213,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
       >
         <Form
           labelCol={{
-            span: 8,
+            span: 6,
           }}
           wrapperCol={{
             span: 16,
@@ -256,6 +267,27 @@ const AddForm: React.FC<addFromProps> = (props) => {
           <Row>
             <Col span={12}>
               <Form.Item
+                label="承运商属性"
+                name="carrierType"
+                rules={[
+                  {
+                    required: true,
+                  },
+                ]}
+              >
+                <Select>
+                  {getCarrierType().map((it) => {
+                    return (
+                      <Option key={it.value} value={it.value}>
+                        {it.label}
+                      </Option>
+                    );
+                  })}
+                </Select>
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
                 label="注册时间"
                 name="registrationTime"
                 rules={[
@@ -267,6 +299,8 @@ const AddForm: React.FC<addFromProps> = (props) => {
                 <DatePicker style={{ width: '100%' }} />
               </Form.Item>
             </Col>
+          </Row>
+          <Row>
             <Col span={12}>
               <Form.Item
                 label="注册资金"
@@ -280,8 +314,6 @@ const AddForm: React.FC<addFromProps> = (props) => {
                 <Input maxLength={50} />
               </Form.Item>
             </Col>
-          </Row>
-          <Row>
             <Col span={12}>
               <Form.Item
                 label="公司地址"
@@ -295,6 +327,8 @@ const AddForm: React.FC<addFromProps> = (props) => {
                 <Input maxLength={50} />
               </Form.Item>
             </Col>
+          </Row>
+          <Row>
             <Col span={12}>
               <Form.Item
                 label="联系电话"
@@ -312,8 +346,6 @@ const AddForm: React.FC<addFromProps> = (props) => {
                 <Input />
               </Form.Item>
             </Col>
-          </Row>
-          <Row>
             <Col span={12}>
               <Form.Item
                 label="合作状态"
@@ -356,7 +388,23 @@ const AddForm: React.FC<addFromProps> = (props) => {
                   },
                 ]}
               >
-                <RangePicker />
+                <RangePicker style={{ width: '100%' }} />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row>
+            <Col span={12}>
+              <Form.Item
+                label="承运商SAP编码"
+                name="carrierSapCode"
+                rules={[
+                  {
+                    pattern: /^[0-9]{10}$/,
+                    message: '请输入10位数字',
+                  },
+                ]}
+              >
+                <Input />
               </Form.Item>
             </Col>
           </Row>

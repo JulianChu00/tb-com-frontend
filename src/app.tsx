@@ -35,8 +35,10 @@ export async function getInitialState(): Promise<{
   const fetchUserInfo = async () => {
     try {
       const msg: any = await getUserInfo({});
-
-      setRole(msg ? msg.roles[0] : '');
+      const { roles = [], user: userInfo = {} } = msg;
+      sessionStorage.setItem('userRoles', roles);
+      sessionStorage.setItem('userInfo', JSON.stringify(userInfo));
+      setRole(msg.iswladmin);
       return msg;
     } catch (error) {
       history.push(loginPath);
@@ -48,7 +50,6 @@ export async function getInitialState(): Promise<{
   if (history.location.pathname !== loginPath) {
     const currentUser = await fetchUserInfo();
     const menuData = (await queryCurrentUserMenus()) || [];
-    console.log(menuData);
     return {
       fetchUserInfo,
       menuData,
@@ -73,6 +74,8 @@ export const layout: RunTimeLayoutConfig = ({ initialState }) => {
     '/logistics/coldOrder/list',
     '/logistics/transportOrder/list',
     '/logistics/coldChainOrder/list',
+    '/expense/carrier',
+    '/expense/customer',
   ];
   const detailArr = [
     '/logistics/order/dispatch',

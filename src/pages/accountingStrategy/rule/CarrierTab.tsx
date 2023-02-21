@@ -1,0 +1,621 @@
+import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
+import ProTable from '@ant-design/pro-table';
+import { GridContent } from '@ant-design/pro-layout';
+import PaginationIndex from '@/pages/expense/components/PaginationIndex';
+import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
+// import { EditableProTable } from '@ant-design/pro-components';
+import { useCallbackState, formatDictData } from '@/utils/utils';
+import { message, Space, Switch, Tooltip, Popconfirm, InputNumber } from 'antd';
+import {
+  SearchOutlined,
+  EditOutlined,
+  SaveOutlined,
+  InfoCircleOutlined,
+  MessageOutlined,
+} from '@ant-design/icons';
+import styles from './ruleStyle.less';
+import { getAllSettleRule, updateFeeSwitch, updateMainRules } from '@/services/Rules';
+import KMSubsidyRulesModal from './components/KMSubsidyRulesModal';
+import FixedFeeModal from './components/FixedFeeModal';
+import FeeDescriptionModal from './components/FeeDescriptionModal';
+import FeedModal from './components/FeedModal';
+import CarModal from './components/CarModal';
+import lodash from 'lodash';
+const { cloneDeep } = lodash;
+
+export default function CarrierTab() {
+  const tableRef = useRef<ActionType>();
+  const formRef = useRef<ProFormInstance>(); //表格表单
+  const [loading, setLoading] = useState(false); //表格Loading
+  const [tableData, setTableData] = useState<[]>([]); //表格数据
+  const [totalData, setTotalData] = useState(0); //表格总数
+  const [orderTypeList, setOrderTypeList] = useState([]); // 业务类型下拉
+  const [carTypeList, setCarTypeList] = useState([]); // 车辆类型下拉
+  const [chargingList, setChargingList] = useState([]); // 计费项下拉
+  const [carSubAttributeList, setCarSubAttributeList] = useState([]); // 车辆用途下拉（子属性）
+  const [KMSubsidyRulesModalVisible, setKMSubsidyRulesModalVisible] = useState(false); // 公里补贴结算规则详情弹窗
+  const [fixedFeeModalVisible, setFixedFeeModalVisible] = useState(false); // 固定费用计费项弹窗
+  const [feeDescriptionModalVisible, setFeeDescriptionModalVisible] = useState(false); // 说明弹窗
+  const [feedModalVisible, setFeedModalVisible] = useState(false); // 饲料规则弹窗
+  const [carModalVisible, setCarModalVisible] = useState(false); // 车辆规则弹窗
+  const [currentRow, setCurrentRow] = useState({});
+  const [pageProps, setPageProps] = useState({}); // 主表查询参数
+  // const [editableKeys, setEditableRowKeys] = useState<React.Key[]>(() => []);
+  const [feeSwitchparams, setFeeSwitchparams] = useState({});
+  // 分页 当前页
+  const [pageParams, setPageParams] = useCallbackState({
+    pageNum: 1,
+    pageSize: 20,
+  });
+  useEffect(() => {
+    queryCarrierRuleList();
+    getListByDict();
+  }, []);
+
+  // 更新行-通用方法
+  const handleUpdateRow = (row: any, key: any, value: any) => {
+    const newData = { ...row };
+    const copyTable = [...tableData];
+    newData[key] = value;
+    let index: number = 0;
+    for (let i = 0; i < tableData.length; i++) {
+      if (row.id === tableData[i].id) {
+        index = i;
+        break;
+      }
+    }
+    copyTable.splice(index, 1, newData);
+    setTableData(copyTable);
+  };
+  // 修改价格
+  const changeUreaFeeValue = (row: any, value: any) => {
+    handleUpdateRow(row, 'ureaFeeValue', value);
+  };
+  // 修改租赁费
+  const changeRentalFeeValue = (row: any, value: any) => {
+    handleUpdateRow(row, 'rentalFeeValue', value);
+  };
+  // 修改费率
+  const changeMileageFeeValue = (row: any, value: any) => {
+    handleUpdateRow(row, 'mileageFeeValue', value);
+  };
+  // 编辑行
+  const editRecord = (row: any) => {
+    handleUpdateRow(row, 'isEditing', true);
+  };
+  // 保存行
+  const saveRecord = (row: any) => {
+    updateMainRules(row)
+      .then((res: any) => {
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        queryCarrierRuleList(pageParams);
+      })
+      .catch((err: any) => {
+        message.error(err);
+      });
+    // handleUpdateRow(row, 'isEditing', false);
+  };
+  // 计费开关操作
+  const switchChange = (row: any) => {
+    updateFeeSwitch(feeSwitchparams)
+      .then((res: any) => {
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        const index = tableData.findIndex((val) => val.ruleCode == feeSwitchparams.ruleCode);
+        const newTableData = cloneDeep(tableData);
+        newTableData[index].billingSwitch = feeSwitchparams.billingSwitch;
+        setTableData(newTableData);
+      })
+      .catch((err: any) => {
+        message.error(err);
+      });
+  };
+  // 查看公里补贴费详细规则
+  const viewRules = (row: string, type: string) => {
+    setCurrentRow(row);
+    if (type === 'subsidyFee') {
+      // 公里补贴费
+      setKMSubsidyRulesModalVisible(true);
+    } else if (type === 'rentalFee') {
+      // 租赁费
+      setCarModalVisible(true);
+    } else if (type === 'mileageFee') {
+      // 运费
+      setFeedModalVisible(true);
+    }
+  };
+  // 查看单个固定费用
+  const viewDetail = (row: any) => {
+    setCurrentRow(row);
+    setFixedFeeModalVisible(true);
+  };
+  // 查看说明
+  const explainRecord = (row: any) => {
+    setCurrentRow(row);
+    setFeeDescriptionModalVisible(true);
+  };
+  // 查看备注
+  const remarkRecord = (row: any) => {};
+
+  const columns = [
+    {
+      title: '业务类型',
+      dataIndex: 'orderTypeDesc',
+      key: 'orderTypeDesc',
+      width: 100,
+      align: 'center',
+      // valueType: 'select',
+      // valueEnum: formatDictData(orderTypeList)
+    },
+    {
+      title: '车辆类型',
+      dataIndex: 'carTypeCode',
+      key: 'carTypeCodeListStr',
+      width: 100,
+      align: 'center',
+      valueType: 'select',
+      fieldProps: {
+        mode: 'multiple',
+        maxTagCount: 1,
+      },
+      valueEnum: {...formatDictData(carTypeList),...{'-1':'所有车型'}}
+    },
+    /* {
+      title: '计费项',
+      dataIndex: '',
+      key: '',
+      width: 100,
+      align: 'center',
+      valueType: 'select',
+      fieldProps: {
+        mode: 'multiple',
+      },
+      valueEnum: formatDictData(chargingList),
+      hideInTable: true,
+    }, */
+    {
+      title: '车辆用途',
+      dataIndex: 'carSubAttributeDesc',
+      key: 'carSubAttributeCodeListStr',
+      width: 100,
+      align: 'center',
+      valueType: 'select',
+      valueEnum: formatDictData(carSubAttributeList),
+      hideInTable: true, //不出现在表格列中
+      fieldProps: {
+        mode: 'multiple',
+        maxTagCount: 1,
+      },
+    },
+    {
+      title: '车牌号',
+      dataIndex: 'plateNumber',
+      key: 'plateNumber',
+      width: 100,
+      align: 'center',
+      hideInTable: true,
+    },
+    {
+      title: '计费项（【√】表示该计费项为手动输入，【--】代表该计费项无需结算）',
+      align: 'center',
+      search: false,
+      children: [
+        {
+          title: '尿素费（元/KM）',
+          align: 'center',
+          dataIndex: 'ureaFeeValue',
+          key: 'ureaFeeValue',
+          width: 100,
+          search: false,
+          render: (text: string, record: any) => {
+            return record.isEditing && record.ureaFeeDesc ? (
+              <InputNumber
+                defaultValue={text}
+                onChange={(value) => changeUreaFeeValue(record, value)}
+                controls={false}
+                min={0}
+                precision={2}
+              />
+            ) : (
+              <Tooltip placement="top" title={record.ureaFeeDesc}>
+                <span>{text}</span>
+              </Tooltip>
+            );
+          },
+        },
+        {
+          title: '公里补贴费',
+          align: 'center',
+          dataIndex: 'subsidyFeeValue',
+          key: 'subsidyFeeValue',
+          width: 100,
+          search: false,
+          render: (text: string, record: any) => {
+            return record.subsidyFeeEnableFlag == 1 ? (
+              <span
+                onClick={() => {
+                  viewRules(record, 'subsidyFee');
+                }}
+                className={styles.underline}
+              >
+                查看规则
+              </span>
+            ) : (
+              '--'
+            );
+          },
+        },
+        {
+          title: '固定费用计费项',
+          align: 'center',
+          dataIndex: 'fixedChargeFlag',
+          key: 'fixedChargeFlag',
+          width: 100,
+          search: false,
+          render: (text: string, record: any) => {
+            return record.fixedChargeFlag ? <span>√</span> : <span>--</span>;
+          },
+        },
+        {
+          title: '租赁费（包月）',
+          align: 'center',
+          dataIndex: 'rentalFeeValue',
+          key: 'rentalFeeValue',
+          width: 100,
+          search: false,
+          render: (text: string, record: any) => {
+            const { rentalFeeEnableFlag, rentalFeeRuleId, isEditing } = record;
+            return rentalFeeEnableFlag == '1' ? (
+              rentalFeeRuleId ? (
+                !isEditing ? (
+                  <Tooltip placement="top" title={record.rentalFeeDesc}>
+                    <span>{text}</span>
+                  </Tooltip>
+                ) : (
+                  <InputNumber
+                    defaultValue={text}
+                    onChange={(value) => changeRentalFeeValue(record, value)}
+                    controls={false}
+                    min={0}
+                    precision={2}
+                  />
+                )
+              ) : (
+                <span
+                  onClick={() => {
+                    viewRules(record, 'rentalFee');
+                  }}
+                  className={styles.underline}
+                >
+                  查看规则
+                </span>
+              )
+            ) : (
+              '--'
+            );
+          },
+        },
+      ],
+    },
+    {
+      title: () => {
+        return (
+          <>
+            <span>费率</span>
+            <br />
+            <span>（元/公里）、（元/吨）</span>
+          </>
+        );
+      },
+      align: 'center',
+      search: false,
+      children: [
+        {
+          title: '里程单价',
+          align: 'center',
+          dataIndex: 'mileageFeeValue',
+          key: 'mileageFeeValue',
+          width: 100,
+          search: false,
+          render: (text: string, record: any) => {
+            const { orderType, mileageFeeEnableFlag, mileageFeeRuleId, isEditing } = record;
+            return orderType != 1 ? (
+              mileageFeeEnableFlag == '1' ? (
+                mileageFeeRuleId ? (
+                  !isEditing ? (
+                    <span>{text}</span>
+                  ) : (
+                    <InputNumber
+                      defaultValue={text}
+                      onChange={(value) => changeMileageFeeValue(record, value)}
+                      controls={false}
+                      min={0}
+                      precision={2}
+                    />
+                  )
+                ) : (
+                  <span
+                    onClick={() => {
+                      viewRules(record, 'mileageFee');
+                    }}
+                    className={styles.underline}
+                  >
+                    查看规则
+                  </span>
+                )
+              ) : (
+                '--'
+              )
+            ) : (
+              ''
+            );
+          },
+        },
+        {
+          title: '吨位单价',
+          align: 'center',
+          dataIndex: 'mileageFeeValue',
+          key: 'mileageFeeValue',
+          width: 100,
+          search: false,
+          render: (text: string, record: any) => {
+            const { orderType, mileageFeeEnableFlag, mileageFeeRuleId, isEditing } = record;
+            return orderType == 1 ? (
+              mileageFeeEnableFlag == '1' ? (
+                mileageFeeRuleId ? (
+                  !isEditing ? (
+                    <span>{text}</span>
+                  ) : (
+                    <InputNumber
+                      defaultValue={text}
+                      onChange={(value) => changeMileageFeeValue(record, value)}
+                      controls={false}
+                      min={0}
+                      precision={2}
+                    />
+                  )
+                ) : (
+                  <span
+                    onClick={() => {
+                      viewRules(record, 'mileageFee');
+                    }}
+                    className={styles.underline}
+                  >
+                    查看规则
+                  </span>
+                )
+              ) : (
+                '--'
+              )
+            ) : (
+              ''
+            );
+          },
+        },
+      ],
+    },
+    {
+      title: '计费开关',
+      dataIndex: 'billingSwitch',
+      key: 'billingSwitch',
+      width: 100,
+      align: 'center',
+      search: false,
+      readonly: '计费开关',
+      renderFormItem: (text, record) => {
+        return (
+          <Switch
+            checkedChildren="开启"
+            unCheckedChildren="关闭"
+            defaultChecked={record.billingSwitch == 1}
+          />
+        );
+      },
+      render: (text: string, record: any) => {
+        return (
+          <Popconfirm
+            title={`确定${record.billingSwitch == 1 ? '关闭' : '开启'}计费开关吗?`}
+            onConfirm={() => {
+              switchChange(record);
+            }}
+            okText="确定"
+            cancelText="取消"
+          >
+            <Switch
+              checkedChildren="开启"
+              unCheckedChildren="关闭"
+              checked={record.billingSwitch == 1}
+              onClick={(checked) => {
+                setFeeSwitchparams({
+                  billingSwitch: checked ? 1 : 0,
+                  ruleCode: record.ruleCode,
+                });
+              }}
+            />
+          </Popconfirm>
+        );
+      },
+    },
+    {
+      title: '操作',
+      width: 100,
+      align: 'center',
+      search: false,
+      fixed: 'right',
+      render: (text: string, record: any) => {
+        return (
+          <Space size="middle" className={styles.action}>
+            <SearchOutlined onClick={() => viewDetail(record)} />
+            {record.isEditing ? (
+              <SaveOutlined onClick={() => saveRecord(record)} />
+            ) : (
+              <EditOutlined onClick={() => editRecord(record)} />
+            )}
+            <MessageOutlined onClick={() => explainRecord(record)} />
+            <InfoCircleOutlined onClick={() => remarkRecord(record)} />
+          </Space>
+        );
+      },
+    },
+  ];
+  // 获取字典
+  const getListByDict = () => {
+    const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
+    const { car_sub_attribute = [], car_type = [], order_type = [] } = allDicts;
+    setCarSubAttributeList(car_sub_attribute);
+    setCarTypeList(car_type);
+    setOrderTypeList(order_type);
+  };
+  // 手动查询
+  const handleSubmit = (pageProps: any) => {
+    // 查询条件删除前后多余空格
+    for(let key in pageProps){
+      pageProps[key] = typeof pageProps[key] === 'string' ? pageProps[key].trim() : pageProps[key]
+    }
+    pageProps.carTypeCodeListStr = pageProps.carTypeCodeListStr?.join(',');
+    pageProps.carSubAttributeCodeListStr = pageProps.carSubAttributeCodeListStr?.join(',');
+    setPageProps(pageProps);
+    setPageParams({ pageNum: 1, pageSize: 20 }, (data: any) => {
+      queryCarrierRuleList(pageProps, data);
+    });
+  };
+  // 查询方法
+  const queryCarrierRuleList = (_pageProps?: any, pagination?: any) => {
+    setLoading(true);
+    const params = {
+      ...(_pageProps || pageProps),
+      ...(pagination || pageParams),
+      category: 2,
+    };
+    getAllSettleRule(params)
+      .then((res: any) => {
+        if (res.code == 200) {
+          setTableData(res.rows);
+          setTotalData(res.total);
+        }
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  };
+  // 重置列表
+  const handleReset = () => {
+    // tableRef?.current?.reset();
+    queryCarrierRuleList({},{pageSize:20,pageNum:1})
+    setPageParams({pageSize:20,pageNum:1})
+    setPageProps({})
+  };
+  // 分页查询
+  const handlePageParams = (obj: any) => {
+    setPageParams(obj, (data: any) => {
+      queryCarrierRuleList(pageProps, obj);
+    });
+  };
+  // 刷新列表
+  const refreshData = () => {
+    tableRef?.current?.reload(); // 刷新表格数据
+  };
+  // 拼接主参数
+  const getQueryParams = (pageProps?: any) => {
+    const { pageNum, pageSize } = pageParams;
+    const queryParams = {
+      ...pageProps,
+      pageNum: pageProps?.pageNum || pageNum,
+      pageSize: pageProps?.pageSize || pageSize,
+      category: 2,
+    };
+    return queryParams;
+  };
+  const KMSubsidyRulesModalProps = {
+    currentRow,
+    KMSubsidyRulesModalVisible,
+    setKMSubsidyRulesModalVisible,
+  };
+  const FixedFeeModalProps = {
+    currentRow,
+    fixedFeeModalVisible,
+    setFixedFeeModalVisible,
+  };
+  const FeeDescriptionModalProps = {
+    currentRow,
+    feeDescriptionModalVisible,
+    setFeeDescriptionModalVisible,
+  };
+  const FeedModalProps = {
+    currentRow,
+    feedModalVisible,
+    setFeedModalVisible,
+  };
+  const CarModalProps = {
+    currentRow,
+    carModalVisible,
+    setCarModalVisible,
+  };
+
+  return (
+    <GridContent>
+      {KMSubsidyRulesModalVisible ? <KMSubsidyRulesModal {...KMSubsidyRulesModalProps} /> : ''}
+      {fixedFeeModalVisible ? <FixedFeeModal {...FixedFeeModalProps} /> : ''}
+      {feeDescriptionModalVisible ? <FeeDescriptionModal {...FeeDescriptionModalProps} /> : ''}
+      {feedModalVisible ? <FeedModal {...FeedModalProps} /> : ''}
+      {carModalVisible ? <CarModal {...CarModalProps} /> : ''}
+      <ProTable
+        columns={columns}
+        loading={loading}
+        actionRef={tableRef}
+        formRef={formRef}
+        pagination={false}
+        options={false}
+        bordered
+        dataSource={tableData}
+        tableAlertRender={false}
+        scroll={{ x: 1200 }}
+        rowKey="id"
+        search={{
+          defaultCollapsed: false,
+          span: 6,
+          labelWidth: 110,
+        }}
+        onSubmit={handleSubmit}
+        onReset={handleReset}
+        toolBarRender={() => [
+          <Space size="large" className={styles.explain}>
+            <span>
+              <SearchOutlined /> 单个固定费用
+            </span>
+            <span>
+              <EditOutlined /> 修改
+            </span>
+            <span>
+              <SaveOutlined /> 保存
+            </span>
+            <span>
+              <MessageOutlined /> 说明
+            </span>
+            <span>
+              <InfoCircleOutlined /> 备注
+            </span>
+          </Space>,
+        ]}
+      />
+      <PaginationIndex
+        total={totalData}
+        pageSize={pageParams.pageSize}
+        current={pageParams.pageNum}
+        onChangePage={(page: number, pageSize: number) => {
+          let obj = {
+            pageNum: page,
+            pageSize: pageSize,
+          };
+          handlePageParams(obj);
+        }}
+        needConfirm={false}
+      />
+    </GridContent>
+  );
+}

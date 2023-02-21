@@ -1,23 +1,17 @@
-/*
- * @fileTile: 
- * @Description: 
- * @Autor: zsf
- * @Date: 2022-07-12 15:32:57
- * @LastEditTime: 2022-07-12 16:16:16
- */
-import React from 'react'
-import { Space } from 'antd';
-import TotalCard from './components/TotalCard'
-import StatisticsCard from './components/StatisticsCard'
+import React, { useEffect, useState } from 'react';
+import Iframe from '@/components/Iframe/index';
+import { getConfigKey } from '@/services/Common';
+import { iframeSrcObj } from '@/utils/iframeUrl';
 
 export default function Index() {
-  return (
-    <div>
-      <Space direction="vertical" size="middle"  style={{ display: 'flex' }}>
-        <TotalCard />
-        <StatisticsCard />
-      </Space>
+  const [src, setSrc] = useState('');
+  useEffect(() => {
+    getConfigKey({ configKey: 'statistics.dispatchtimeliness.time' }).then((res: any) => {
+      if (res.code == 200) {
+        setSrc(`${iframeSrcObj.order}&diaodu_time=${res.msg || 12}`);
+      }
+    });
+  }, []);
 
-    </div>
-  )
+  return <Iframe src={src} />;
 }

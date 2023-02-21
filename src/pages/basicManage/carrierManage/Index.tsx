@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2022-09-15 11:12:28
+ * @LastEditTime: 2023-01-12 09:01:02
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -25,7 +25,7 @@ import {
 import styles from './carrierStyle.less';
 import AddForm from './add/AddForm';
 import { getMomentDate, exportFile } from '@/utils/utils';
-import { IMAGE_PATH } from '@/utils/common';
+import { IMAGE_PATH, carrierType } from '@/utils/common';
 import { getRole } from '@/utils/session';
 import { LoadingG } from '@/components/Loading';
 import UploadFileModal from '@/components/Upload/UploadFileModal';
@@ -44,12 +44,9 @@ export default function Index() {
 
   const { initialState } = useModel('@@initialState');
   const currentDeptList = initialState?.currentUser?.depts;
-  const isAdmin = getRole() === 'zbgl'; //是否是管理员
-  const isDispatcher = getRole() === 'wlzxdd'; //是否是调度员
-  const isLLDispatcher = getRole() === 'llwldd'; //是否是冷链调度员
-
+  const isAdmin = JSON.parse(getRole()); //是否是管理员
   const [deptList, setDeptList] = useState([]); //大区列表
-  const [selectRowKey, setSelectRowKey] = useState([]); //选中数据
+  const [selectRowKey, setSelectRowKey] = useState<React.Key[]>([]); //选中数据
   const [selectRowItem, setSelectRowItem] = useState([]); //选中数据
   const [exportLoading, setExportLoading] = useState(false); //下载loading
   const [addFormVisible, setAddFormVisible] = useState(false); //新增/编辑弹窗
@@ -65,8 +62,15 @@ export default function Index() {
 
       // setSelectRowKey(currentKey ? [currentKey] : []);
       // setSelectRowItem(selectRowItem === currentRow ? [] : currentRow);
-      setSelectRowKey(selectedRowKeys);
-      setSelectRowItem(selectedRows);
+      const approvalPending = selectedRows.find((item: any) => {
+        return item.contractStatus === '2';
+      });
+      if (approvalPending) {
+        message.warning('无法操作审核中的数据');
+      }else{
+        setSelectRowKey(selectedRowKeys);
+        setSelectRowItem(selectedRows);
+      }
     },
     selectedRowKeys: selectRowKey,
   };
@@ -263,8 +267,6 @@ export default function Index() {
     handleEditConfirm,
     handleAddRelate,
     isAdmin,
-    isDispatcher,
-    isLLDispatcher,
   };
   const uploadModalProps = {
     uploadModalVisible,
@@ -349,11 +351,20 @@ export default function Index() {
         }}
         rowKey="id"
         request={async (params = {}) => {
-          const { current, pageSize, date, carrierName, contractStatus, regionalIds, address } =
-            params;
+          const {
+            current,
+            pageSize,
+            date,
+            carrierName,
+            contractStatus,
+            regionalIds,
+            address,
+            carrierType,
+          } = params;
           let newParams = {
             pageNum: current,
             pageSize: pageSize,
+            carrierType,
             carrierName,
             regionalIds,
             address,
@@ -361,10 +372,13 @@ export default function Index() {
             endTime: date ? date[1] : '',
             contractStatus: contractStatus === 'all' ? '' : contractStatus,
           };
+          // 点击查询时 去掉勾选数据
+          setSelectRowKey([]);
+          setSelectRowItem([]);
           return getCarrierList(newParams);
         }}
         search={{ defaultCollapsed: false }}
-        pagination={{ pageSize: 10 }}
+        pagination={{ pageSize: 20, size: 'small' }}
         rowSelection={{
           ...rowSelection,
           type: 'checkbox',
@@ -372,11 +386,24 @@ export default function Index() {
           hideSelectAll: true,
         }}
         onRow={(record: any) => {
+          // 点击行
           return {
             onClick: (event) => {
-              setSelectRowKey([...selectRowKey, record.id]);
-              setSelectRowItem([...selectRowItem, record]);
-            }, // 点击行
+              if (record.contractStatus !== '2') {
+                // 审核中的数据不算
+                if (selectRowKey.includes(record.id)) {
+                  let newKeyArr = selectRowKey.filter((it: any) => it !== record.id);
+                  let newRowArr = selectRowItem.filter((it: any) => it.id !== record.id);
+                  setSelectRowKey(newKeyArr);
+                  setSelectRowItem(newRowArr);
+                  return;
+                }
+                setSelectRowKey([...selectRowKey, record.id]);
+                setSelectRowItem([...selectRowItem, record]);
+              }else{
+                message.warning('无法操作审核中的数据');
+              }
+            },
           };
         }}
         metas={{
@@ -405,10 +432,28 @@ export default function Index() {
                     <span>法人代表【{legalPerson || '-'}】</span>
                     <span>注册时间【{registrationTime || '-'}】</span>
                     <span>注册资金【{registrationMoney || '-'}】</span>
+                    <span
+                      style={{
+                        fontSize: 16,
+                        color: row.carrierType == '0' ? '#1890ff' : '#ffc53d',
+                      }}
+                    >
+                      {carrierType[row.carrierType]}
+                    </span>
                   </Space>
                   <div className={styles.rightContent}>
                     {row.contractStatus ? (
-                      <Badge status={row.contractStatus === '0' ? 'processing' : 'error'} />
+                      <Badge
+                        status={
+                          row.contractStatus === '0'
+                            ? 'processing'
+                            : row.contractStatus === '1'
+                            ? 'error'
+                            : row.contractStatus === '2'
+                            ? 'warning'
+                            : ''
+                        }
+                      />
                     ) : (
                       ''
                     )}
@@ -416,7 +461,11 @@ export default function Index() {
                       {row.contractStatus
                         ? row.contractStatus === '0'
                           ? '进行中'
-                          : '终止合作'
+                          : row.contractStatus === '1'
+                          ? '终止合作'
+                          : row.contractStatus === '2'
+                          ? '审核中'
+                          : ''
                         : ''}
                     </span>
                   </div>
@@ -438,6 +487,7 @@ export default function Index() {
                 transportPermitFileId,
                 createTime,
                 relRegionalNames,
+                carrierSapCode,
               } = row;
               return (
                 <div>
@@ -461,6 +511,7 @@ export default function Index() {
                       )}
 
                       <span>公司资质【{qualification || '-'}】</span>
+                      <span>sap编码【{carrierSapCode || '-'}】</span>
                     </Space>
                   </div>
                   <div>
@@ -545,7 +596,6 @@ export default function Index() {
               );
             },
           },
-
           contractStatus: {
             // 自己扩展的字段，主要用于筛选，不在列表中显示
             title: '合作状态',
@@ -557,6 +607,9 @@ export default function Index() {
               },
               '1': {
                 text: '终止合作',
+              },
+              '2': {
+                text: '审核中',
               },
             },
           },
@@ -579,6 +632,11 @@ export default function Index() {
           date: {
             title: '创建时间',
             valueType: 'dateRange',
+          },
+          carrierType: {
+            title: '承运商属性',
+            valueType: 'select',
+            valueEnum: carrierType,
           },
         }}
       />

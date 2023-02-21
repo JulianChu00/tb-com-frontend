@@ -74,20 +74,21 @@ const onSelect = (selectedKeysValue: React.Key[], info: any) => {
       status,
       remark,
       deptName,
-      password,
+      // password,
       email,
     } = values;
     let params = {
       userName,
       nickName,
-      deptName,
+      deptName: deptName[0].label,
+      deptId: deptName[0].id,
       phonenumber,
       sex,
       status,
       remark,
-      password,
+      password: phonenumber,
       email,
-      deptId: selectDeptId==''? oldDeptId:parseInt(selectDeptId),
+      // deptId: selectDeptId==''? oldDeptId:parseInt(selectDeptId),
       roleIds: resultChecked//返回的角色的id
     };
     const { userId} = editItem;
@@ -248,7 +249,7 @@ const new_data=JSON.parse(JSON.stringify(datas).replaceAll(/roleName/g,'title'))
           </Col>
           </Row>
           <Row>
-            {editItem.userId?null:
+            {/* {editItem.userId?null:
           <Col span={12}>
             <Form.Item
               label="密码"
@@ -262,7 +263,7 @@ const new_data=JSON.parse(JSON.stringify(datas).replaceAll(/roleName/g,'title'))
             >
               <Input.Password />
             </Form.Item>
-          </Col>}
+          </Col>} */}
           <Col span={12}>
             <Form.Item label="状态" name="status">
               <Radio.Group >

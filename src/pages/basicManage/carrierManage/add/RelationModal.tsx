@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-09-08 09:00:15
- * @LastEditTime: 2022-09-15 14:00:54
+ * @LastEditTime: 2022-09-20 09:24:01
  */
 import React, { useEffect } from 'react';
 import { Modal, Form, message, Button, Select, Input, Tag } from 'antd';
@@ -16,8 +16,7 @@ interface relationProps {
   refreshData: () => void;
   onCancel: () => void;
   isAdmin: boolean;
-  isDispatcher: boolean;
-  isLLDispatcher: boolean;
+
   selectItem: any;
   deptList: any;
   currentDeptList: any;
@@ -32,8 +31,6 @@ const RelationModal: React.FC<relationProps> = (props) => {
     setRelationVisible,
     selectItem,
     isAdmin,
-    isDispatcher,
-    isLLDispatcher,
   } = props;
   const [form] = Form.useForm();
   const currentDeptData = currentDeptList.map((it) => it.deptId);
@@ -58,7 +55,7 @@ const RelationModal: React.FC<relationProps> = (props) => {
         // 管理员
         if (isAdmin) {
           checkArr = res.rows.length ? res.rows.map((item: any) => Number(item.deptNo)) : [];
-        } else if (isDispatcher || isLLDispatcher) {
+        } else {
           // 调度员 展示已经选过的，带上当前大区的
           // checkArr = res.rows.length
           //   ? res.rows.map((item: any) => Number(item.deptNo))

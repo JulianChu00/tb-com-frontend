@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2022-09-08 14:46:10
+ * @LastEditTime: 2022-09-29 09:51:36
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -30,9 +30,12 @@ import {
   getFormatDate,
   getCurrentDate,
 } from '@/utils/utils';
+import moment from 'moment';
+import { ProFormInstance } from '@ant-design/pro-components';
 
 export default function OrderListManage() {
   const ref = useRef<ActionType>();
+  const formRef = useRef<ProFormInstance>(); //表格表单
   const toOrderDetail = ({ orderNo }) => {
     sessionStorage.setItem('alive', '1');
     history.push({
@@ -46,6 +49,7 @@ export default function OrderListManage() {
   };
   // 缓存组件激活时触发
   useActivate(() => {
+    console.log('active');
     if (!sessionStorage.getItem('alive')) reset();
   });
   useEffect(() => {}, []);
@@ -171,7 +175,8 @@ export default function OrderListManage() {
       width: 150,
       align: 'center',
       dataIndex: 'createTime',
-      valueType: 'dateTimeRange',
+      valueType: 'dateRange',
+      initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
       render: (text: any, record: any) => {
         return <span>{getFormatDate(record.createTime)}</span>;
       },
@@ -228,7 +233,7 @@ export default function OrderListManage() {
             <OrganizationTreeSelect
               showSearch={true}
               onChange={(val: []) => {
-                setDeptNo(val[0].id);
+                setDeptNo(val?.[0]?.id);
               }}
             />
           </div>
@@ -278,8 +283,6 @@ export default function OrderListManage() {
 
   // 刷新列表
   const refreshData = () => {
-    console.log('refrefrefref', ref);
-
     ref?.current?.reload(); // 刷新表格数据
   };
   const onChange = (file: any) => {
@@ -296,7 +299,7 @@ export default function OrderListManage() {
       '/logistics/order/exportList',
       { ...queryParams },
       setExportLoading,
-      `订单数据-${getCurrentDate('MMDD')}.xlsx`,
+      `订单数据-${getCurrentDate('MMDD')}-${orderTypeList[queryParams.orderType ?? '0']}.xlsx`,
     );
   };
   const downloadModelFile = () => {
@@ -333,6 +336,7 @@ export default function OrderListManage() {
         columns={columns}
         loading={useLoading}
         actionRef={ref}
+        formRef={formRef}
         options={false}
         tableAlertRender={false}
         rowKey="id"
@@ -349,9 +353,10 @@ export default function OrderListManage() {
             md: 12,
             lg: 8,
             xl: 6,
-            xxl: 4,
+            xxl: 6,
           },
         }}
+        pagination={{ defaultPageSize: 20, size: 'small' }}
         toolBarRender={() => [
           <Button
             key="import"
@@ -365,6 +370,8 @@ export default function OrderListManage() {
           <Button
             key="export"
             type="primary"
+            disabled={exportLoading}
+            loading={exportLoading}
             onClick={() => {
               downLoadData();
             }}
@@ -377,28 +384,32 @@ export default function OrderListManage() {
         ]}
         request={(params) => {
           setLoading(true);
-          if (params.createTime) {
-            params.startTime = params.createTime[0];
-            params.endTime = params.createTime[1];
+          const formParams = { ...formRef.current.getFieldsValue() };
+          if (formParams.createTime) {
+            formParams.startTime =
+              getFormatDate(formParams.createTime[0], 'YYYY-MM-DD') + ' 00:00:00';
+            formParams.endTime =
+              getFormatDate(formParams.createTime[1], 'YYYY-MM-DD') + ' 23:59:59';
           }
-          if (params.orderType == 0) delete params.orderType;
+          if (formParams.orderType == 0) delete formParams.orderType;
 
-          if (params.dataStatus == 0) delete params.dataStatus;
+          if (formParams.dataStatus == 0) delete formParams.dataStatus;
 
-          if (params.orderStatus == 0) delete params.orderStatus;
+          if (formParams.orderStatus == 0) delete formParams.orderStatus;
 
-          if (params.urgentStatus == 0) delete params.urgentStatus;
+          if (formParams.urgentStatus == 0) delete formParams.urgentStatus;
 
-          params.pageNum = params.current ? params.current : 0;
-          deptNo && (params.deptNo = deptNo);
-          params.createBy && (params.createBy = params.createBy.trim());
-          params.fileName && (params.fileName = params.fileName.trim());
-          params.orderNo && (params.orderNo = params.orderNo.trim());
-          delete params.current;
-          delete params.createTime;
-          setQueryParams(params);
+          formParams.pageNum = params.current ? params.current : 0;
+          formParams.pageSize = params.pageSize ? params.pageSize : 10;
+          deptNo && (formParams.deptNo = deptNo);
+          formParams.createBy && (formParams.createBy = formParams.createBy.trim());
+          formParams.fileName && (formParams.fileName = formParams.fileName.trim());
+          formParams.orderNo && (formParams.orderNo = formParams.orderNo.trim());
+          // delete params.current;
+          delete formParams.createTime;
+          setQueryParams(formParams);
 
-          return getOrderList(params);
+          return getOrderList(formParams);
         }}
       />
     </GridContent>

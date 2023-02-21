@@ -3,29 +3,36 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2022-08-02 18:16:47
+ * @LastEditTime: 2022-09-29 09:45:35
  */
 
-import React, { useState, useRef } from 'react';
-import { ActionType, GridContent, ProList } from '@ant-design/pro-components';
-import { Button, Space, Modal, Select, message, Radio } from 'antd';
-import { ExclamationCircleOutlined } from '@ant-design/icons';
+import React, { useState, useRef, useEffect } from 'react';
+import { ActionType, GridContent, ProFormInstance, ProList } from '@ant-design/pro-components';
+import { Button, Space, Modal, Select, message, Radio, AutoComplete } from 'antd';
+import { SwapOutlined } from '@ant-design/icons';
 import styles from './transportOrderStyle.less';
 import { IMAGE_PATH, infoType, orderTypeList, transportStatusColor } from '@/utils/common';
-import { getTransportOrderList, getCarrierList, updateTransportStatus } from '@/services/Logistics';
+import {
+  getTransportOrderList,
+  getCarrierList,
+  updateTransportStatus,
+  getAllFeedUnit,
+} from '@/services/Logistics';
+import OrganizationTreeSelect from '@/components/organization/OrganizationTreeSelect';
 import { DefaultOptionType } from 'antd/lib/select';
-import { history } from 'umi';
+import { history, useActivate } from 'umi';
 import { exportData, getCurrentDate, getFormatDate } from '@/utils/utils';
+import moment from 'moment';
 const { confirm } = Modal;
 const { Option } = Select;
 const RadioGroup = Radio.Group;
 export default function Index() {
   const ref = useRef<ActionType>();
+  const formRef = useRef<ProFormInstance>(); //表格表单
 
   const [activeStatus, setActiveStatus] = useState<React.Key | undefined>('0');
   const [selectRowKey, setSelectRowKey] = useState([]); //选中数据
   const [selectRowItem, setSelectRowItem] = useState(null); //选中数据
-
   const [data, setData] = useState<any[]>([]);
   const [carrierValue, setCarrierValue] = useState<string>();
   const [useLoading, setLoading] = useState(false);
@@ -34,6 +41,8 @@ export default function Index() {
   const [orderType, setOrderType] = useState('0');
   // const [queryParams, setQueryParams] = useState({}); //查询参数
   const [exportLoading, setExportLoading] = useState(false); //导出loading
+  const [deptNo, setDeptNo] = useState('');
+  const [allUnloadingFarm, setAllUnloadingFarm] = useState([]); // 所有卸货场
 
   const rowSelection = {
     onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
@@ -46,15 +55,23 @@ export default function Index() {
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数据
   };
+  // 重置列表
+  const reset = () => {
+    ref?.current?.reset();
+  };
+  // 缓存组件激活时触发
+  useActivate(() => {
+    console.log('active');
+    if (!sessionStorage.getItem('alive')) reset();
+    // 刷新列表，更新运输单状态，并非重置
+    refreshData();
+  });
 
   let timeout: ReturnType<typeof setTimeout> | null;
   let currentValue: string;
 
   // eslint-disable-next-line @typescript-eslint/no-shadow
-  const getTransportList = (
-    value: string,
-    callback: (data: { value: string; text: string }[]) => void,
-  ) => {
+  const getTransportList = (value: string) => {
     if (timeout) {
       clearTimeout(timeout);
       timeout = null;
@@ -86,6 +103,7 @@ export default function Index() {
     }
   };
   const toTransportDetail = (transportOrderNo: any) => {
+    sessionStorage.setItem('alive', '1');
     history.push({
       pathname: '/logistics/transportOrder/transportOrderDetail',
       query: { transportOrderNo, from: 'transportOrder' },
@@ -113,6 +131,41 @@ export default function Index() {
       message.error(res.msg);
     }
   };
+  const handleParams = (params: object) => {
+    const formParams = { ...formRef.current?.getFieldsValue() };
+    if (formParams.createTime) {
+      formParams.startTime = getFormatDate(formParams.createTime[0], 'YYYY-MM-DD') + ' 00:00:00';
+      formParams.endTime = getFormatDate(formParams.createTime[1], 'YYYY-MM-DD') + ' 23:59:59';
+    }
+    if (formParams.unLoadingTime) {
+      formParams.unLoadingStartTime =
+        getFormatDate(formParams.unLoadingTime[0], 'YYYY-MM-DD') + ' 00:00:00';
+      formParams.unLoadingEndTime =
+        getFormatDate(formParams.unLoadingTime[1], 'YYYY-MM-DD') + ' 23:59:59';
+    }
+    if (formParams.orderType == '0') delete formParams.orderType;
+    if (formParams.unLoadingPlace) {
+      formParams.unloadingFarm = formParams.unLoadingPlace.toString();
+    }
+
+    formParams.pageNum = params.current ? params.current : 0;
+    formParams.pageSize = params.pageSize ? params.pageSize : 10;
+    if (activeStatus != '0') formParams.status = activeStatus;
+    if (carrierValue) formParams.carrierId = carrierValue;
+    if (deptNo) formParams.deptNo = deptNo;
+    delete formParams.createTime;
+    delete formParams.unLoadingTime;
+    delete formParams.unLoadingPlace;
+    for (const key in formParams) {
+      if (
+        Object.prototype.hasOwnProperty.call(formParams, key) &&
+        typeof formParams[key] == 'string'
+      ) {
+        formParams[key] = formParams[key].trim();
+      }
+    }
+    return formParams;
+  };
   const downLoadData = (queryParams: any) => {
     queryParams.pageSize = 99999999;
     queryParams.pageNum = 1;
@@ -122,20 +175,48 @@ export default function Index() {
       '/logistics/transportOrder/exportList',
       { ...queryParams },
       setExportLoading,
-      `运输单数据-${getCurrentDate('MMDD')}.xlsx`,
+      `运输单数据-${getCurrentDate('MMDD')}-${orderTypeList[queryParams.orderType]}.xlsx`,
     );
   };
   const chooseOrderType = (e: any) => {
     setOrderType(e.target.value);
   };
+  // 获取所有卸货场
+  const getAllUnloadingFarm = () => {
+    getAllFeedUnit({
+      feedUnitName: '', // 可选
+    }).then((res: any) => {
+      if (res.code == 200) {
+        const newData = res.data.map((item: any) => {
+          return {
+            ...item,
+            value: item.departmentCode,
+            label: item.departmentName,
+          };
+        });
+        setAllUnloadingFarm(newData);
+      }
+    });
+  };
   const handleChange = (newValue: string) => {
     setCarrierValue(newValue);
   };
+
+  const onSearch = (text: string) => {
+    const filterList = allUnloadingFarm.filter((it: any) => it.departmentName.indexOf(text) > -1);
+    setOptions(filterList);
+  };
+
+  useEffect(() => {
+    getAllUnloadingFarm();
+  }, []);
+
   const options = data.map((d) => <Option key={d.id}>{d.carrierName}</Option>);
   return (
     <GridContent>
       <ProList
         actionRef={ref}
+        formRef={formRef}
         className={styles.listWarp}
         loading={useLoading}
         tableAlertRender={false}
@@ -146,23 +227,8 @@ export default function Index() {
         }}
         request={async (params) => {
           setLoading(true);
-          if (params.createTime) {
-            params.startTime = params.createTime[0];
-            params.endTime = params.createTime[1];
-          }
-          if (params.orderType == '0') delete params.orderType;
-
-          params.pageNum = params.current ? params.current : 0;
-          if (activeStatus != '0') params.status = activeStatus;
-          if (carrierValue) params.carrierId = carrierValue;
-          delete params.current;
-          delete params.createTime;
-          params.transportOrderNo && (params.transportOrderNo = params.transportOrderNo.trim());
-          params.dispatcher && (params.dispatcher = params.dispatcher.trim());
-          params.telephone && (params.telephone = params.telephone.trim());
-          params.carNo && (params.carNo = params.carNo.trim());
-          // setQueryParams(params);
-          const result = await getTransportOrderList(params);
+          const formParams = handleParams(params);
+          const result = await getTransportOrderList(formParams);
           setTotal(result.groupTotal);
           return result;
         }}
@@ -171,8 +237,8 @@ export default function Index() {
           optionRender: (searchConfig, formProps, dom) => {
             const params = formProps.form?.getFieldsValue();
             if (params.createTime) {
-              params.startTime = getFormatDate(params.createTime[0]);
-              params.endTime = getFormatDate(params.createTime[1]);
+              params.startTime = getFormatDate(params.createTime[0], 'YYYY-MM-DD') + ' 00:00:00';
+              params.endTime = getFormatDate(params.createTime[1], 'YYYY-MM-DD') + ' 23:59:59';
             }
             delete params.createTime;
             const orderTypeValue = formProps.form?.getFieldValue('orderType');
@@ -182,7 +248,7 @@ export default function Index() {
                 <Button
                   type="primary"
                   key="primary"
-                  disabled={!orderTypeValue || orderTypeValue == '0'}
+                  disabled={!orderTypeValue || orderTypeValue == '0' || exportLoading}
                   loading={exportLoading}
                   onClick={() => {
                     downLoadData(params);
@@ -202,7 +268,8 @@ export default function Index() {
           },
         }}
         pagination={{
-          pageSize: 10,
+          defaultPageSize: 20,
+          size: 'small',
         }}
         rowSelection={{
           ...rowSelection,
@@ -227,11 +294,17 @@ export default function Index() {
             dataIndex: 'transportOrderNo',
             search: true,
             render: (_, row) => {
-              const { transportOrderNo, createTime } = row;
+              const { transportOrderNo, createTime, specialSwitch, emptyMileage } = row;
               return (
                 <Space size={20} className={styles.title}>
                   <span>运输单编号【{transportOrderNo || '--'}】</span>
                   <span>时间【{createTime || '--'}】</span>
+                  {specialSwitch == 1 ? (
+                    <SwapOutlined style={{ fontSize: '20px', color: 'rgb(48, 148, 252)' }} />
+                  ) : (
+                    <></>
+                  )}
+                  {emptyMileage ? <img style={{width:'16px'}} src={`${IMAGE_PATH}/balloon.png`}></img>: ''}
                 </Space>
               );
             },
@@ -277,7 +350,10 @@ export default function Index() {
                       <span>【装货地点：{loadingAddress || '--'}】</span>
                       <span>-</span>
                       <span>【装货时间：{loadingTime || '--'}】</span>
-                      <span>-</span>
+                    </Space>
+                  </div>
+                  <div>
+                    <Space size={0}>
                       <span>【卸货地点：{unLoadingAddress || '--'}】</span>
                       <span>-</span>
                       <span>【卸货时间：{unLoadingTime || '--'}】</span>
@@ -385,7 +461,8 @@ export default function Index() {
             title: '创建时间',
             ellipsis: true,
             width: 150,
-            valueType: 'dateTimeRange',
+            valueType: 'dateRange',
+            initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
           },
           dispatcher: {
             // 自己扩展的字段，主要用于筛选，不在列表中显示
@@ -428,6 +505,59 @@ export default function Index() {
             title: '手机号',
             width: 150,
             ellipsis: true,
+          },
+          unLoadingTime: {
+            title: '卸货时间',
+            ellipsis: true,
+            width: 150,
+            valueType: 'dateRange',
+            // initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
+          },
+          unLoadingPlace: {
+            title: '卸货场',
+            width: 150,
+            ellipsis: true,
+            // valueType: 'select',
+            // valueEnum: orderTypeList,
+            // fieldProps: {
+            //   options: allUnloadingFarm,
+            //   showSearch: true,
+            //   mode: 'multiple',
+            //   maxTagCount: 'responsive',
+            // },
+            // renderFormItem: () => {
+            //   return (
+            //     <div style={{ width: '100%' }}>
+            //       <AutoComplete
+            //         options={allUnloadingFarm}
+            //         // onSearch={onSearch}
+            //         // onSelect={onSelect}
+            //         placeholder="请输入公司名称"
+            //       />
+            //     </div>
+            //   );
+            // },
+          },
+          deptNo: {
+            title: '订单发起部门',
+            width: 150,
+            ellipsis: true,
+            align: 'center',
+            hideInTable: true,
+            dataIndex: 'deptNo',
+            formItemProps: { label: '组织&部门' },
+            renderFormItem: () => {
+              return (
+                <div style={{ width: '100%' }}>
+                  <OrganizationTreeSelect
+                    showSearch={true}
+                    onChange={(val: []) => {
+                      setDeptNo(val?.[0]?.id);
+                    }}
+                  />
+                </div>
+              );
+            },
           },
         }}
         toolbar={{

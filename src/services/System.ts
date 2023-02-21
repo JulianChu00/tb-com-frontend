@@ -89,6 +89,10 @@ export const UsersUpdate = async (data: any) => {
 export const selectAllUserUndownDept = async (data: any) => {
   return await apiGet(`/system/user/selectAllUserUndownDept`, data);
 };
+// 重置密码
+export const resetPwd = async (data: any) => {
+  return await apiPost(`/system/user/resetPwd`, data);
+};
 
 // 用户新增页面部门下拉列表-用户信息
 
@@ -104,7 +108,7 @@ export const getInfoByUserId = async (data: any) => {
 export const getRoleMenuTreeSelectList = async (data: any) => {
   return await apiGet(`/system/menu/getRoleMenuTreeSelectList`, data);
 };
-//获取用户类型
+//获取数据字典
 export const getDictByType = async (data: any) => {
   return await apiGet(`/system/dict/data/getDictByType`, data);
 };
@@ -120,5 +124,9 @@ export const forceLogout = async (data:any) => {
 // 查询所有三级部门（大区
 export const getAllL3DeptList = async () => {
   return await apiGet(`/system/dept/getAllL3DeptList`, {});
+};
+// 获取所有字典，存在localStorage里，页面根据需要取自己的数据
+export const getAllDicts = async () => {
+  return await apiGet(`/system/dict/data/getAllDicts`,'');
 };
 

@@ -16,6 +16,7 @@ import {
   getDictByType,
   getOwnDeptTree,
   forceLogout,
+  resetPwd
 } from '@/services/System';
 import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
@@ -133,6 +134,27 @@ export default function UserManage() {
       }
     });
   };
+  // 重置密码
+  const handleResetPassword = (record:any)=>{
+    confirm({
+      title: '确认重置吗?',
+      icon: <ExclamationCircleOutlined />,
+      okText: '是',
+      okType: 'danger',
+      cancelText: '否',
+      onOk() {
+        resetPwd(record).then((res:any)=>{
+          if(res.code==200){
+            message.success('重置成功！');
+          }else{
+            message.error(res.msg||'重置失败！');
+          }
+        }).catch(()=>{
+          message.error('重置失败！');
+        })
+      },
+    });
+  }
 
   const columns = [
     {
@@ -155,6 +177,14 @@ export default function UserManage() {
       align: 'center',
       ellipsis: true,
       dataIndex: 'phonenumber',
+    },
+    {
+      title: '角色',
+      width: 100,
+      align: 'center',
+      ellipsis: true,
+      search: false,
+      dataIndex: 'roleName',
     },
     {
       title: '性别',
@@ -251,7 +281,6 @@ export default function UserManage() {
       align: 'center',
       ellipsis: true,
       width: 100,
-      search: false,
       dataIndex: 'remark',
     },
     {
@@ -313,6 +342,9 @@ export default function UserManage() {
               ) : (
                 ''
               )}
+              <Button type="link" onClick={() => handleResetPassword(record)}>
+                重置密码
+              </Button>
             </div>
           );
         }
@@ -344,7 +376,6 @@ export default function UserManage() {
           setLoading(false);
           return item;
         }}
-        scroll={{ y: document.documentElement.clientHeight - 380 }}
         toolBarRender={() => [
           <Button
             key="create"
@@ -362,7 +393,6 @@ export default function UserManage() {
         request={(params) => {
           setLoading(true);
           const { createTime, current, userType } = params;
-          console.log(params);
           delete params.createTime;
           delete params.current;
           delete params.userType;
@@ -379,7 +409,7 @@ export default function UserManage() {
           };
           return Users(new_params);
         }}
-        pagination={{ pageSize: 10 }}
+        pagination={{ pageSize: 20 }}
       />
     </GridContent>
   );

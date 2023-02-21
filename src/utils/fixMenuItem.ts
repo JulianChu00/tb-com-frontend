@@ -54,7 +54,6 @@ export const fixMenuItem = (data: MenuDataItem[]) => {
       name: '订单调度',
       component: './logistics/orderListManage/DispatchPage',
     },
-
     {
       path: '/logistics/coldOrder',
       redirect: '/logistics/coldOrder/list',
@@ -71,7 +70,6 @@ export const fixMenuItem = (data: MenuDataItem[]) => {
       name: '冷链订单调度',
       component: './logistics/coldOrderListManage/DispatchPage',
     },
-
     {
       path: '/logistics/transportOrder',
       redirect: '/logistics/transportOrder/list',
@@ -87,7 +85,6 @@ export const fixMenuItem = (data: MenuDataItem[]) => {
       hideInMenu: true,
       name: '运输单详情',
       component: './logistics/transportOrderManage/transportOrderDetail',
-
     },
     {
       path: '/logistics/coldChainOrder',
@@ -104,11 +101,16 @@ export const fixMenuItem = (data: MenuDataItem[]) => {
       hideInMenu: true,
       name: '运输单详情（冷链）',
       component: './logistics/coldChainTransManage/ColdTransportPage',
-
     },
     {
       path: '/basic',
       redirect: '/basic/carrier',
+    },
+    {
+      path: '/basic/car/add',
+      name: '新增车辆管理',
+      component: './basicManage/carManage/add/Index',
+      hideInMenu: true,
     },
     // {
     //   path: '/basic/driver',

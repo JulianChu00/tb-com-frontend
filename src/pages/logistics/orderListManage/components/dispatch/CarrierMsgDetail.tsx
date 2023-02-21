@@ -24,6 +24,11 @@ export default function CarrierMsg(props: any) {
       key: 'carNo',
     },
     {
+      title: '车辆类型',
+      dataIndex: 'carTypeDesc',
+      key: 'carTypeDesc',
+    },
+    {
       title: '驾驶员',
       dataIndex: 'driverName',
       key: 'driverName',
@@ -37,6 +42,16 @@ export default function CarrierMsg(props: any) {
       title: '备注说明',
       dataIndex: 'remark',
       key: 'remark',
+      render: (text: any, record: any) => {
+        return (
+          <>
+            <span style={{ color: 'rgb(48, 148, 252)', marginRight: '10px' }}>
+              {record.specialSwitch == 1 ? '开物给邦尼使用' : ''}
+            </span>
+            <span>{text}</span>
+          </>
+        );
+      },
     },
   ];
   return (

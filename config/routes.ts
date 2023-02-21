@@ -1,9 +1,9 @@
 /*
- * @fileTile: 
- * @Description: 
+ * @fileTile:
+ * @Description:
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:52
- * @LastEditTime: 2022-08-02 18:22:43
+ * @LastEditTime: 2022-11-28 13:47:49
  */
 export default [
   {
@@ -43,7 +43,48 @@ export default [
         name: '司机管理',
         component: './basicManage/driverManage/Index',
       },
-
+      {
+        path: '/basic/car',
+        name: '车辆管理',
+        component: './basicManage/carManage/Index',
+      },
+      {
+        path: '/basic/car/add',
+        name: '新增车辆管理',
+        component: './basicManage/carManage/add/Index',
+        hideInMenu: true,
+      },
+      {
+        path: '/basic/freight',
+        name: '运费归属管理',
+        component: './accountingStrategy/freight/Index',
+      },
+      {
+        path: '/basic/audit',
+        name: '审核管理',
+        component: './basicManage/auditManage/Index',
+      },
+    ],
+  },
+  {
+    path: '/expense',
+    name: '费用清单',
+    icon: 'AuditOutlined',
+    routes: [
+      {
+        path: '/expense',
+        redirect: '/expense/carrierSettlement',
+      },
+      {
+        path: '/expense/carrier',
+        name: '承运商结算',
+        component: './expense/carrierSettlement/Index',
+      },
+      {
+        path: '/expense/customer',
+        name: '客户(汉世伟)结算',
+        component: './expense/customerSettlement/Index',
+      },
     ],
   },
   {
@@ -80,7 +121,7 @@ export default [
             name: '订单调度',
             component: './logistics/orderListManage/DispatchPage',
           },
-        ]
+        ],
       },
       {
         path: '/logistics/coldOrder',
@@ -102,7 +143,7 @@ export default [
             name: '冷链订单调度',
             component: './logistics/coldOrderListManage/DispatchPage',
           },
-        ]
+        ],
       },
 
       {
@@ -124,9 +165,8 @@ export default [
             hideInMenu: true,
             name: '运输单详情',
             component: './logistics/transportOrderManage/transportOrderDetail',
-
           },
-        ]
+        ],
       },
 
       {
@@ -149,16 +189,15 @@ export default [
             hideInMenu: true,
             name: '运输单详情',
             component: './logistics/coldChainTransManage/ColdTransportPage',
-
           },
-        ]
+        ],
       },
     ],
   },
   {
     path: '/statistics',
     name: '统计模块',
-    hideInMenu: true,
+    hideInMenu: false,
     // icon: 'DesktopOutlined',
     routes: [
       {
@@ -170,7 +209,33 @@ export default [
         name: '订单统计',
         component: './statistics/orderList/Index',
       },
-
+      {
+        path: '/statistics/transportOrder',
+        name: '运输单统计',
+        component: './statistics/transportOrder/Index',
+      },
+      {
+        path: '/statistics/business',
+        name: '业务统计',
+        component: './statistics/business/Index',
+      },
+    ],
+  },
+  {
+    path: '/accountingStrategy',
+    name: '计费策略',
+    icon: 'AuditOutlined',
+    routes: [
+      {
+        path: 'rule',
+        name: '计费规则管理',
+        component: './accountingStrategy/rule/Index',
+      },
+      {
+        path: 'feedCarRule',
+        name: '大区维护饲料车计费规则',
+        component: './accountingStrategy/feedCarRule/Index',
+      },
     ],
   },
   {
@@ -197,7 +262,6 @@ export default [
         name: '菜单管理',
         component: './system/menuManage/Index',
       },
-
     ],
   },
 
@@ -208,5 +272,4 @@ export default [
   {
     component: './404',
   },
-
 ];
