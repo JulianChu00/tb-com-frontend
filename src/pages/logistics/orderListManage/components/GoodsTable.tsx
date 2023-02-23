@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 08:16:09
- * @LastEditTime: 2023-02-16 16:14:33
+ * @LastEditTime: 2023-02-21 18:20:16
  */
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import type { FormInstance } from 'antd/es/form';
@@ -324,13 +324,13 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       render: (text: any, record: any) => {
         return (
           <Select
-            // showSearch
-            value={text}
+            showSearch
+            value={!isOrderTypeExist(text) ? '' : text}
+            status={!isOrderTypeExist(text) ? 'error' : ''}
             options={allGoodsType}
             fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
             onChange={(value, option) => handleUpdateRow(record, 'goodsType', value)}
             style={{ width: '100%' }}
-            status={!record.goodsType ? 'error' : ''}
           />
         );
       },
@@ -412,11 +412,12 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
           <Select
             showSearch
             value={!isOrderTypeExist(text) ? '' : text}
+            status={!isOrderTypeExist(text) ? 'error' : ''}
+
             options={allGoodsType}
             fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
             onChange={(value, option) => handleUpdateRow(record, 'goodsType', value)}
             style={{ width: '100%' }}
-            status={!isOrderTypeExist(text) ? 'error' : ''}
           />
          </>
         );
