@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-12-14 13:35:03
+ * @LastEditTime: 2023-02-23 14:44:58
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Input } from 'antd';
@@ -448,8 +448,42 @@ function FeedTable(props: any, ref: any) {
     if (record && record.id) {
       // 找出当前行数据的初始数据
       const currentRowInitData = initTableData.find((it) => it.id === record.id);
+      const {
+        freightAttributionName,
+        totalMileage,
+        navigationMileage,
+        settlementMileage,
+        tollInAdvance,
+        fuelInAdvance,
+        tollFee,
+        fuelFee,
+        lossPenalty,
+      } = currentRowInitData;
+      const initData = {
+        freightAttributionName,
+        totalMileage,
+        navigationMileage,
+        settlementMileage,
+        tollInAdvance,
+        fuelInAdvance,
+        tollFee,
+        fuelFee,
+        lossPenalty,
+      };
+      const currentRow = {
+        freightAttributionName: restRecord.freightAttributionName,
+        totalMileage: restRecord.totalMileage,
+        navigationMileage: restRecord.navigationMileage,
+        settlementMileage: restRecord.settlementMileage,
+        tollInAdvance: restRecord.tollInAdvance,
+        fuelInAdvance: restRecord.fuelInAdvance,
+        tollFee: restRecord.tollFee,
+        fuelFee: restRecord.fuelFee,
+        lossPenalty: restRecord.lossPenalty,
+      };
       // 当前行 是否修改过
-      isEdited = JSON.stringify(restRecord) !== JSON.stringify(currentRowInitData);
+      isEdited = JSON.stringify(initData) !== JSON.stringify(currentRow);
+
       if (isEdited) {
         dataParams = [restRecord];
       }
@@ -574,15 +608,15 @@ function FeedTable(props: any, ref: any) {
         // json数据特殊处理
         const { goodsInfoJson } = item;
         const goodsList = goodsInfoJson ? JSON.parse(goodsInfoJson) : [];
-        goodsList.forEach((goods:any)=>{
-          if(goods.goodsName==goodsName){
-            goods.avgWeight = val
+        goodsList.forEach((goods: any) => {
+          if (goods.goodsName == goodsName) {
+            goods.avgWeight = val;
           }
-        })
-        const newGoodsList = JSON.stringify(goodsList)
+        });
+        const newGoodsList = JSON.stringify(goodsList);
         return {
           ...item,
-          'goodsInfoJson': newGoodsList,
+          goodsInfoJson: newGoodsList,
           isEdit: true,
         };
       } else {
@@ -670,6 +704,24 @@ function FeedTable(props: any, ref: any) {
   };
   const columns = [
     {
+      title: '车牌号',
+      dataIndex: 'plateNumber',
+      key: 'plateNumber',
+      width: 100,
+      ellipsis: true,
+      align: align,
+      valueType: 'select',
+      fixed: 'left',
+      fieldProps: {
+        mode: 'multiple',
+        showSearch: true,
+        optionFilterProp: 'children',
+        filterOption: (input, option) =>
+          (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
+      },
+      valueEnum: carCodeList,
+    },
+    {
       title: '承运商名称',
       dataIndex: 'carrierName',
       key: 'carrierName',
@@ -720,25 +772,7 @@ function FeedTable(props: any, ref: any) {
       width: 150,
       ellipsis: true,
     },
-    {
-      title: '车牌号',
-      dataIndex: 'plateNumber',
-      key: 'plateNumber',
-      width: 100,
-      ellipsis: true,
-      hideInTable: true, //不出现在表格列中
-      align: align,
-      valueType: 'select',
-      // fixed: 'left',
-      fieldProps: {
-        mode: 'multiple',
-        showSearch: true,
-        optionFilterProp: 'children',
-        filterOption: (input, option) =>
-          (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
-      },
-      valueEnum: carCodeList,
-    },
+
     {
       title: '运输单号',
       dataIndex: 'transportOrderNo',
@@ -758,7 +792,7 @@ function FeedTable(props: any, ref: any) {
           endPoint,
           manageCompanyDesc,
           carCarrierName, // 车辆的承运商名称
-          carManageCompanyDesc // 车辆管理公司名称
+          carManageCompanyDesc, // 车辆管理公司名称
         } = record;
         return (
           <Tooltip
@@ -833,7 +867,7 @@ function FeedTable(props: any, ref: any) {
                 <>
                   {goodsList.map((item: any, index: number) => {
                     return (
-                      <div style={{marginBottom:'6px'}}>
+                      <div style={{ marginBottom: '6px' }}>
                         {item.goodsName}&nbsp;&nbsp;
                         <InputNumber
                           controls={false}
@@ -1434,7 +1468,8 @@ function FeedTable(props: any, ref: any) {
             ) : (
               ''
             )}
-            {([1,2].includes(stateCode) && isZHBCheck) || ([3,4,5,6].includes(stateCode) && isCWBCheck) ? (
+            {([1, 2].includes(stateCode) && isZHBCheck) ||
+            ([3, 4, 5, 6].includes(stateCode) && isCWBCheck) ? (
               <div style={{ color: '#1890ff', cursor: 'pointer' }}>
                 <Popconfirm
                   placement="topRight"

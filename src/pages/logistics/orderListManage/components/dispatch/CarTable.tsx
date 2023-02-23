@@ -1,11 +1,29 @@
+/*
+ * @fileTile:
+ * @Description:
+ * @Autor: zsf
+ * @Date: 2022-12-28 17:46:27
+ * @LastEditTime: 2023-02-20 17:29:43
+ */
 import React, { useState, useEffect } from 'react';
-import { Button, message, Table, Select, Input, InputNumber, Popconfirm, Switch } from 'antd';
+import {
+  Button,
+  message,
+  Table,
+  Select,
+  Input,
+  InputNumber,
+  Popconfirm,
+  Switch,
+  Space,
+} from 'antd';
 import { getCarList, getDriverBindInfo } from '@/services/Basic';
 import { getConfigKey } from '@/services/Common';
 import { EditOutlined, DeleteOutlined, SaveOutlined } from '@ant-design/icons';
 import { history } from 'umi';
 import ProTable from '@ant-design/pro-table';
 import { cloneDeep } from 'lodash';
+import OtherDriverModal from './OtherDriverModal';
 
 interface FeeSwitchparams {
   id?: number;
@@ -21,6 +39,8 @@ export default function CarTable(props: any) {
   const [feeSwitchparams, setFeeSwitchparams] = useState<FeeSwitchparams>({});
   const [specialswitchCarrierId, setSpecialswitchCarrierId] = useState(''); // 特殊开关承运商编码
   const [kaiwuCarrierId, setKaiwuCarrierId] = useState(''); // 开物物流有限公司编码
+  const [otherDriverVisible, setOtherDriverModal] = useState(false); // 选择其他司机弹窗
+  const [currentRow, setCurrentRow] = useState({}); //选择驾驶员时当前行数据
   const actionAble =
     editable && (!orderStatusObj.orderStatus || ['1', '4'].includes(orderStatusObj.orderStatus));
   useEffect(() => {
@@ -84,7 +104,13 @@ export default function CarTable(props: any) {
         telephone = firstDriver.phone;
       }
       if (secondDriver) arr.push(secondDriver);
-      item.currentCarDriverOptions = arr;
+      item.currentCarDriverOptions = [
+        ...arr,
+        {
+          driverId: 'other',
+          'name&phone': '其他司机',
+        },
+      ];
     });
   };
   // 标记开关切换
@@ -194,8 +220,8 @@ export default function CarTable(props: any) {
     // updateData([...copy], 'orderVehicle');
   };
   // 编辑行
-  const editRow = (row: any) => {
-    handleUpdateRow(row, 'isEditing', true);
+  const editRow = (row: any, status: boolean = true) => {
+    handleUpdateRow(row, 'isEditing', status);
   };
   // 保存行
   const saveRow = (row: any) => {
@@ -230,12 +256,70 @@ export default function CarTable(props: any) {
   };
   // 切换司机
   const changeDriver = (row: any, [value, option]) => {
+    setCurrentRow(row);
+    if (value === 'other') {
+      setOtherDriverModal(true);
+
+      // const newTableData = tableData.map((it) => {
+      //   if (it.id === row.id) {
+      //     // 判断是否有其他司机
+      //     const new_currentCarDriverOptions = it.currentCarDriverOptions.filter(
+      //       (item: any) => !item.isOther,
+      //     );
+      //     return {
+      //       ...it,
+      //       currentCarDriverOptions: new_currentCarDriverOptions,
+      //     };
+      //   } else {
+      //     return {
+      //       ...it,
+      //     };
+      //   }
+      // });
+      // setTableData(newTableData);
+
+      return;
+    }
+
     const keyVals = [
       { driverId: option.driverId },
       { driverName: option.driverName },
       { telephone: option.phone },
     ];
     batchUpdateRow(row, keyVals);
+  };
+  // 选择其他司机后更新
+  const updateDriver = (option: any) => {
+    const newTableData = tableData.map((it) => {
+      if (it.id === currentRow.id) {
+        // 判断是否有其他司机
+        const new_currentCarDriverOptions = it.currentCarDriverOptions.filter(
+          (item: any) => !item.isOther,
+        );
+        return {
+          ...it,
+          driverId: option.driverId,
+          driverName: option.driverName,
+          telephone: option.phone,
+          currentCarDriverOptions: [
+            ...new_currentCarDriverOptions,
+            {
+              driverId: option.driverId,
+              driverName: option.name,
+              idCard: option.idCard,
+              'name&phone': `${option.name}-${option.phone}`,
+              phone: option.phone,
+              isOther: true,
+            },
+          ],
+        };
+      } else {
+        return {
+          ...it,
+        };
+      }
+    });
+    setTableData(newTableData);
   };
   const dataColumns = [
     {
@@ -412,7 +496,14 @@ export default function CarTable(props: any) {
         return (
           <div style={{ color: '#1890ff', fontSize: '16px' }}>
             {record.isEditing ? (
-              <SaveOutlined onClick={() => saveRow(record)} style={{ cursor: 'pointer' }} />
+              <Space size={0}>
+                <Button type="link" size="small" onClick={() => saveRow(record)}>
+                  保存
+                </Button>
+                <Button type="link" size="small" onClick={() => editRow(record, false)}>
+                  取消
+                </Button>
+              </Space>
             ) : (
               <EditOutlined onClick={() => editRow(record)} style={{ cursor: 'pointer' }} />
             )}
@@ -433,8 +524,15 @@ export default function CarTable(props: any) {
   ];
   const columns = actionAble ? [...dataColumns, ...actionColumn] : dataColumns;
 
+  // 选择其他司机弹窗
+  const otherDriverModalProps = {
+    otherDriverVisible,
+    setOtherDriverModal,
+    updateDriver,
+  };
   return (
     <div>
+      {otherDriverVisible ? <OtherDriverModal {...otherDriverModalProps} /> : ''}
       {actionAble ? (
         <Button type="primary" onClick={addRow} style={{ marginBottom: '10px' }}>
           新增一行

@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2022-12-14 13:34:43
+ * @LastEditTime: 2023-02-21 11:37:18
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -457,8 +457,23 @@ function PigTable(props: any, ref: any) {
     if (record && record.id) {
       // 找出当前行数据的初始数据
       const currentRowInitData = initTableData.find((it) => it.id === record.id);
+      const {freightAttributionId,settlementMileage,carWashingFee,cateringFee,hotelExpense,ureaFee,otherExpenses,tollInAdvance,lossPenalty}=currentRowInitData
+      const initData={freightAttributionId,settlementMileage,carWashingFee,cateringFee,hotelExpense,ureaFee,otherExpenses,tollInAdvance,lossPenalty};
+
+      const currentRow={
+        freightAttributionId:restRecord.freightAttributionId,
+        settlementMileage:restRecord.settlementMileage,
+        carWashingFee:restRecord.carWashingFee,
+        cateringFee:restRecord.cateringFee,
+        hotelExpense:restRecord.hotelExpense,
+        ureaFee:restRecord.ureaFee,
+        otherExpenses:restRecord.otherExpenses,
+        tollInAdvance:restRecord.tollInAdvance,
+        lossPenalty:restRecord.lossPenalty
+      }
       // 当前行 是否修改过
-      isEdited = JSON.stringify(restRecord) !== JSON.stringify(currentRowInitData);
+      isEdited = JSON.stringify(currentRow) !== JSON.stringify(initData);
+
       if (isEdited) {
         dataParams = [restRecord];
       }
@@ -659,7 +674,7 @@ function PigTable(props: any, ref: any) {
     resetSettlement(transportOrderNo).then((res: any) => {
       if (res.code == 200) {
         message.success('重新结算成功');
-        refreshData()
+        refreshData();
       } else {
         message.error(res.msg || '重新结算失败！');
       }
@@ -746,7 +761,7 @@ function PigTable(props: any, ref: any) {
           endPoint,
           manageCompanyDesc,
           carCarrierName, // 车辆的承运商名称
-          carManageCompanyDesc // 车辆管理公司名称
+          carManageCompanyDesc, // 车辆管理公司名称
         } = record;
         return (
           <Tooltip
@@ -1140,6 +1155,14 @@ function PigTable(props: any, ref: any) {
           },
         },
         {
+          title: '重车过桥过路费',
+          dataIndex: 'heavyVehicleToll',
+          key: 'heavyVehicleToll',
+          width: 80,
+          align: align,
+          search: false,
+        },
+        {
           title: '租赁费(包月)',
           dataIndex: 'rentalFee',
           key: 'rentalFee',
@@ -1520,7 +1543,8 @@ function PigTable(props: any, ref: any) {
             ) : (
               ''
             )}
-            {([1,2].includes(stateCode) && isZHBCheck) || ([3,4,5,6].includes(stateCode) && isCWBCheck) ? (
+            {([1, 2].includes(stateCode) && isZHBCheck) ||
+            ([3, 4, 5, 6].includes(stateCode) && isCWBCheck) ? (
               <div style={{ color: '#1890ff', cursor: 'pointer' }}>
                 <Popconfirm
                   placement="topRight"

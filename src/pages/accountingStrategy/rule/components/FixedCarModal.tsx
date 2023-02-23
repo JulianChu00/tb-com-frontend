@@ -1,13 +1,27 @@
+/*
+ * @fileTile:
+ * @Description:
+ * @Autor: zsf
+ * @Date: 2023-02-15 09:02:37
+ * @LastEditTime: 2023-02-17 09:19:45
+ */
 import React, { useState, useEffect } from 'react';
-import { Modal, Button, message, Table, Select, Input, InputNumber, Popconfirm } from 'antd';
+import { Modal, Button, message, Table, Select, Input, InputNumber, Popconfirm, Space } from 'antd';
 import styles from '@/pages/commonStyle.less';
-import { queryItemListForFarmByFeeCode, updateItemRule, deleteRowById } from '@/services/Rules';
+import {
+  queryFixedFactoryPlateList,
+  addFixedFactoryPlate,
+  deleteSettleRuleByRuleCode,
+  updateFixedFactoryPlate,
+} from '@/services/Rules';
 import { getCarList } from '@/services/Basic';
-import { EditOutlined, DeleteOutlined, SaveOutlined } from '@ant-design/icons';
+import FixedFeeModal from './FixedFeeModal';
+import { EditOutlined, DeleteOutlined, SearchOutlined } from '@ant-design/icons';
+const { Search } = Input;
 interface modalProps {
-  currentRow: object;
-  carModalVisible: boolean;
-  setCarModalVisible: (val: boolean) => void;
+  currentRow: any;
+  fixedCarModal: boolean;
+  setFixedCarModal: (val: boolean) => void;
 }
 const CarModal: React.FC<modalProps> = (props) => {
   const columns = [
@@ -25,7 +39,7 @@ const CarModal: React.FC<modalProps> = (props) => {
             value={text}
             options={allPlateNumber}
             fieldNames={{ label: 'plateNumber', value: 'plateNumber' }}
-            onChange={(value, option) => changePlateNumber(record, value, option)}
+            onChange={(value, option) => handleUpdateRow(record, 'plateNumber', option.plateNumber)}
             style={{ width: '100%' }}
             filterOption={(input, option) =>
               (option?.plateNumber ?? '').toLowerCase().includes(input.toLowerCase())
@@ -37,8 +51,8 @@ const CarModal: React.FC<modalProps> = (props) => {
     },
     {
       title: '运费单价',
-      dataIndex: '',
-      key: '',
+      dataIndex: 'mileageFeeValue',
+      key: 'mileageFeeValue',
       width: 150,
       render: (text: any, record: any) => {
         return !record.isEditing ? (
@@ -47,19 +61,19 @@ const CarModal: React.FC<modalProps> = (props) => {
           <InputNumber
             defaultValue={text}
             /* TODO:待修改 */
-            onChange={(value) => changeUnitPrice(record, value)}
+            onChange={(value) => handleUpdateRow(record, 'mileageFeeValue', value)}
             controls={false}
             min={0}
             precision={2}
-            status={!record.unitPrice && record.unitPrice != 0 ? 'error' : ''}
+            status={!record.mileageFeeValue && record.mileageFeeValue != 0 ? 'error' : ''}
           />
         );
       },
     },
     {
       title: '价格（包车费）',
-      dataIndex: 'unitPrice',
-      key: 'unitPrice',
+      dataIndex: 'rentalFeeValue',
+      key: 'rentalFeeValue',
       width: 150,
       render: (text: any, record: any) => {
         return !record.isEditing ? (
@@ -67,25 +81,29 @@ const CarModal: React.FC<modalProps> = (props) => {
         ) : (
           <InputNumber
             defaultValue={text}
-            onChange={(value) => changeUnitPrice(record, value)}
+            onChange={(value) => handleUpdateRow(record, 'rentalFeeValue', value)}
             controls={false}
             min={0}
             precision={2}
-            status={!record.unitPrice && record.unitPrice != 0 ? 'error' : ''}
+            status={!record.rentalFeeValue && record.rentalFeeValue != 0 ? 'error' : ''}
           />
         );
       },
     },
     {
       title: '备注说明',
-      dataIndex: 'calcDesc',
-      key: 'calcDesc',
-      ellipsis: true,
+      dataIndex: 'calcRuleDesc',
+      key: 'calcRuleDesc',
+      width: 200,
+
       render: (text: any, record: any) => {
         return !record.isEditing ? (
           <span>{text}</span>
         ) : (
-          <Input defaultValue={text} onChange={(e) => changeCalcDesc(record, e)} />
+          <Input
+            defaultValue={text}
+            onChange={(e) => handleUpdateRow(record, 'calcRuleDesc', e?.target?.value)}
+          />
         );
       },
     },
@@ -111,24 +129,33 @@ const CarModal: React.FC<modalProps> = (props) => {
       title: '操作',
       dataIndex: 'action',
       key: 'action',
-      width: 100,
-      render: (text: string, record: any) => {
-        return (
-          <div style={{ color: '#1890ff', fontSize: '16px' }}>
-            {record.isEditing ? (
-              <SaveOutlined onClick={() => saveRow(record)} style={{ cursor: 'pointer' }} />
-            ) : (
-              <EditOutlined onClick={() => editRow(record)} style={{ cursor: 'pointer' }} />
-            )}
+      width: 120,
+      render: (_, record) => {
+        return record.isEditing ? (
+          <Space size={0}>
+            <Button type="link" size="small" onClick={() => saveRow(record)}>
+              保存
+            </Button>
+            <Button type="link" size="small" onClick={() => editRow(record, false)}>
+              取消
+            </Button>
+          </Space>
+        ) : (
+          <Space style={{ color: '#1890ff', fontSize: '16px' }}>
+            <EditOutlined onClick={() => editRow(record)} style={{ cursor: 'pointer' }} />
+            <SearchOutlined
+              onClick={() => setFixedFeeModalVisible(true)}
+              style={{ cursor: 'pointer' }}
+            />
             <Popconfirm
               title="删除此行?"
-              onConfirm={() => deleteRow(record.id)}
+              onConfirm={() => deleteRow(record)}
               okText="确定"
               cancelText="取消"
             >
-              <DeleteOutlined style={{ marginLeft: '20px', cursor: 'pointer' }} />
+              <DeleteOutlined style={{ cursor: 'pointer' }} />
             </Popconfirm>
-          </div>
+          </Space>
         );
       },
     },
@@ -136,39 +163,47 @@ const CarModal: React.FC<modalProps> = (props) => {
   const [loading, setLoading] = useState(false);
   const [tableData, setTableData] = useState([]);
   const [total, setTotal] = useState(0);
-  const [allPlateNumber, setAllPlateNumber] = useState([]); // 所有车牌号
-  const { carModalVisible, setCarModalVisible, currentRow } = props;
-  const { ruleCode, rentalFeeCode: feeCode } = currentRow;
+  const [fixedFeeModalVisible, setFixedFeeModalVisible] = useState(false); // 固定费用计费项弹窗
 
-  // 选择车牌
-  const changePlateNumber = (row: any, value: any, option: any) => {
-    handleUpdateRow(row, 'plateNumber', option.plateNumber);
-  };
-  // 修改价格
-  const changeUnitPrice = (row: any, value: any) => {
-    handleUpdateRow(row, 'unitPrice', value);
-  };
-  // 修改备注
-  const changeCalcDesc = (row: any, e: any) => {
-    handleUpdateRow(row, 'calcDesc', e?.target?.value);
-  };
+  // 查询参数
+  const [queryParams, setQueryParams] = useState({
+    pageNum: 1,
+    pageSize: 10,
+    plateNumber: '',
+  });
+  const [allPlateNumber, setAllPlateNumber] = useState([]); // 所有车牌号
+  const { fixedCarModal, setFixedCarModal, currentRow } = props;
+
   // 查询详情
-  const queryDetail = () => {
+  const queryDetail = (filterParams: any) => {
     setLoading(true);
+    const { category, carTypeCode, deptId } = currentRow;
     const params = {
-      ruleCode,
-      feeCode,
+      ...filterParams,
+      category,
+      deptId,
+      carTypeCode,
     };
-    queryItemListForFarmByFeeCode(params)
+    queryFixedFactoryPlateList(params)
       .then((res: any) => {
         if (res.code == 200) {
-          setTableData(res.data);
-          setTotal(res.data?.length || 0);
+          setTableData(res.rows);
+          setTotal(res.total || 0);
         }
       })
       .finally(() => {
         setLoading(false);
       });
+  };
+  const handleSearch = (value: string) => {
+    const params = {
+      ...queryParams,
+      plateNumber: value,
+    };
+    setQueryParams({
+      ...params,
+    });
+    queryDetail(params);
   };
   // 获取所有可用车辆（车牌）
   const getAllPlateNumber = () => {
@@ -180,25 +215,27 @@ const CarModal: React.FC<modalProps> = (props) => {
   };
   // 新增一行
   const addRow = () => {
+    const { category, deptName, deptId } = currentRow;
+
     const newLine = {
       id: 'add' + Date.now(),
-      loadingFactoryName: '',
-      unloadingFactoryName: '',
-      unitPrice: '',
-      calcDesc: '',
       isEditing: true,
-      ruleCode,
-      feeCode,
-      category: 2,
-      itemCategory: 5, // 车辆
+      category,
+      deptId,
+      deptName,
+      carTypeCode: 10,
+      carTypeDesc: '固定场车牌',
+      mileageFeeValue: 0,
+      rentalFeeValue: 0,
+      calcRuleDesc: '',
+      plateNumber: '',
     };
-    const copy = [...tableData];
-    copy.unshift(newLine);
+    const copy = [newLine, ...tableData];
     setTableData(copy);
     setTotal(copy.length);
   };
   const handleCancel = () => {
-    setCarModalVisible(false);
+    setFixedCarModal(false);
   };
   // 更新行-通用方法
   const handleUpdateRow = (row: any, key: any, value: any) => {
@@ -216,23 +253,48 @@ const CarModal: React.FC<modalProps> = (props) => {
     setTableData(copyTable);
   };
   // 编辑行
-  const editRow = (row: any) => {
-    handleUpdateRow(row, 'isEditing', true);
+  const editRow = (row: any, status: boolean = true) => {
+    handleUpdateRow(row, 'isEditing', status);
+
+    // 取消
+    if (!status) {
+      if (typeof row.id === 'string' && row.id.includes('add')) {
+        deleteRow(row);
+        return;
+      }
+      queryDetail(queryParams);
+    }
   };
   // 保存行
   const saveRow = (row: any) => {
-    if (!row.plateNumber || (!row.unitPrice && row.unitPrice != 0)) {
+    if (!row.plateNumber || (!row.mileageFeeValue && row.rentalFeeValue != 0)) {
       message.warning('车牌号与价格不能为空！');
       return;
     }
     if (typeof row.id === 'string' && row.id.includes('add')) {
       delete row.id;
+      handleCreate(row);
+      return;
     }
-    updateItemRule(row)
+    updateFixedFactoryPlate(row)
       .then((res: any) => {
         if (res.code == 200) {
           handleUpdateRow(row, 'isEditing', false);
-          queryDetail();
+          queryDetail(queryParams);
+        } else {
+          message.error(res.msg || '系统错误，请稍后重试');
+        }
+      })
+      .catch(() => {
+        message.error('系统错误，请稍后重试');
+      });
+  };
+  const handleCreate = (row: any) => {
+    addFixedFactoryPlate(row)
+      .then((res: any) => {
+        if (res.code == 200) {
+          handleUpdateRow(row, 'isEditing', false);
+          queryDetail(queryParams);
         } else {
           message.error(res.msg || '系统错误，请稍后重试');
         }
@@ -242,7 +304,8 @@ const CarModal: React.FC<modalProps> = (props) => {
       });
   };
   // 删除行
-  const deleteRow = (id: any) => {
+  const deleteRow = (record: any) => {
+    const { id, ruleCode } = record;
     if (typeof id === 'string' && id.includes('add')) {
       const copy = [...tableData];
       const index = copy.findIndex((item) => {
@@ -251,17 +314,17 @@ const CarModal: React.FC<modalProps> = (props) => {
       copy.splice(index, 1);
       setTableData(copy);
       setTotal(copy.length);
-      return
+      return;
     }
     setLoading(true);
-    deleteRowById({ id })
+    deleteSettleRuleByRuleCode({ ruleCode })
       .then((res: any) => {
         setLoading(false);
         if (res.code !== 200) {
           message.error(res.msg);
           return;
         }
-        queryDetail();
+        queryDetail(queryParams);
       })
       .catch((err) => {
         setLoading(false);
@@ -270,25 +333,38 @@ const CarModal: React.FC<modalProps> = (props) => {
   };
 
   useEffect(() => {
-    queryDetail();
+    queryDetail(queryParams);
     getAllPlateNumber();
   }, []);
+
+  const FixedFeeModalProps = {
+    currentRow,
+    fixedFeeModalVisible,
+    setFixedFeeModalVisible,
+  };
   return (
     <>
+      {fixedFeeModalVisible ? <FixedFeeModal {...FixedFeeModalProps} /> : ''}
+
       <Modal
         width={950}
         title="指定车辆结算规则详情（固定场车辆）"
-        visible={carModalVisible}
+        visible={fixedCarModal}
         onCancel={handleCancel}
         footer={null}
       >
-        <div style={{ marginBottom: '10px' }}>
-          <Button type="primary" onClick={addRow}>
-            新增一行
-          </Button>
-          <span style={{ color: 'red', fontSize: '12px', marginLeft: '20px' }}>
-            *注意：此处新增或删除后，会对结算有影响，请注意！！！
-          </span>
+        <div style={{ marginBottom: '10px', display: 'flex', justifyContent: 'space-between' }}>
+          <div>
+            <Button type="primary" onClick={addRow}>
+              新增一行
+            </Button>
+            <span style={{ color: 'red', fontSize: '12px', marginLeft: '20px' }}>
+              *注意：此处新增或删除后，会对结算有影响，请注意！！！
+            </span>
+          </div>
+          <div>
+            <Search placeholder="输入车牌号查询" onSearch={handleSearch} enterButton="查询" />
+          </div>
         </div>
         <Table
           className={styles.proTable}
@@ -301,8 +377,22 @@ const CarModal: React.FC<modalProps> = (props) => {
             total: total,
             showSizeChanger: true,
             showQuickJumper: true,
+            current: queryParams.pageNum,
+            pageSize: queryParams.pageSize,
             showTotal: (total) => {
               return `共 ${total} 条`;
+            },
+            onChange: (page: number, pageSize: number) => {
+              const obj = {
+                pageNum: page,
+                pageSize,
+              };
+              const params = {
+                ...queryParams,
+                ...obj,
+              };
+              setQueryParams(params);
+              queryDetail(params);
             },
           }}
         />
