@@ -169,6 +169,9 @@ export default function CarrierTab() {
         maxTagCount: 1,
       },
       valueEnum: { ...formatDictData(carTypeList), ...{ '-1': '所有车型' } },
+      renderText: (text: string, record: any) => {
+        return <span>{record.carTypeDesc}</span>;
+      },
     },
     /* {
       title: '计费项',
