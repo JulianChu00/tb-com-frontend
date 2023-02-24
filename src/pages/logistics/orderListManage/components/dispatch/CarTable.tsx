@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-12-28 17:46:27
- * @LastEditTime: 2023-02-24 11:05:22
+ * @LastEditTime: 2023-02-24 14:26:01
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -299,6 +299,7 @@ export default function CarTable(props: any) {
   };
   // 选择其他司机后更新
   const updateDriver = (option: any) => {
+    console.log(option,'option')
     const newTableData = tableData.map((it) => {
       if (it.id === currentRow.id) {
         // 判断是否有其他司机
