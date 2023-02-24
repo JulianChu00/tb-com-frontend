@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-19 08:32:28
- * @LastEditTime: 2022-08-01 13:27:46
+ * @LastEditTime: 2023-02-24 14:23:09
  */
 
 import { useEffect, useState, useRef } from 'react';
@@ -773,10 +773,11 @@ export const compare2Obj = (newobj, oldobj) => {
   const result = {}
   for (let key1 in newobj) {
     for (let key2 in oldobj) {
-      if (key1 === key2 && JSON.stringify(newobj[key1]) !== JSON.stringify(oldobj[key2])) {
+      if ((key1 === key2 && JSON.stringify(newobj[key1]) !== JSON.stringify(oldobj[key2])) || newobj[key1] && !oldobj[key1]) {
         result[key1] = newobj[key1]
       }
     }
   }
   return result
 }
+
