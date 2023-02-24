@@ -135,7 +135,12 @@ export default function CarrierModal(props: any) {
             <Form.Item
               label="合同有效期"
               name="contractTime"
-              className={Object.hasOwn(diffObj, 'contractTime') ? styles.diffKey : ''}
+              className={
+                Object.hasOwn(diffObj, 'contractStartTime') ||
+                Object.hasOwn(diffObj, 'contractEndTime')
+                  ? styles.diffKey
+                  : ''
+              }
             >
               <RangePicker style={{ width: '100%' }} placeholder="" />
             </Form.Item>

@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 08:16:09
- * @LastEditTime: 2023-02-21 18:20:16
+ * @LastEditTime: 2023-02-24 10:16:15
  */
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import type { FormInstance } from 'antd/es/form';
@@ -324,6 +324,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       render: (text: any, record: any) => {
         return (
           <Select
+            disabled={from !== 'orderList'}
             showSearch
             value={!isOrderTypeExist(text) ? '' : text}
             status={!isOrderTypeExist(text) ? 'error' : ''}
@@ -343,6 +344,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       render: (text: any, record: any) => {
         return (
           <InputNumber
+          disabled={from !== 'orderList'}
             defaultValue={text}
             onChange={(e) => handleUpdateRow(record, 'goodsNumber', e)}
           />
@@ -358,6 +360,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
         return (
           <InputNumber
             defaultValue={text}
+            disabled={from !== 'orderList'}
             onChange={(e) => handleUpdateRow(record, 'goodsAvgWeight', e)}
           />
         );
@@ -370,7 +373,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       align: 'center',
       render: (text: any, record: any) => {
         return (
-          <InputNumber defaultValue={text} onChange={(e) => handleUpdateRow(record, 'deathQuantity', e)} />
+          <InputNumber defaultValue={text}  disabled={from == 'orderList'} onChange={(e) => handleUpdateRow(record, 'deathQuantity', e)} />
         );
       },
     },
@@ -381,7 +384,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       align: 'center',
       render: (text: any, record: any) => {
         return (
-          <InputNumber defaultValue={text} onChange={(e) => handleUpdateRow(record, 'lackQuantity', e)} />
+          <InputNumber defaultValue={text}  disabled={from == 'orderList'} onChange={(e) => handleUpdateRow(record, 'lackQuantity', e)} />
         );
       },
     },
@@ -413,7 +416,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
             showSearch
             value={!isOrderTypeExist(text) ? '' : text}
             status={!isOrderTypeExist(text) ? 'error' : ''}
-
+            disabled={from !== 'orderList'}
             options={allGoodsType}
             fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
             onChange={(value, option) => handleUpdateRow(record, 'goodsType', value)}
@@ -432,6 +435,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
         return (
           <InputNumber
             defaultValue={text}
+            disabled={from !== 'orderList'}
             onChange={(e) => handleUpdateRow(record, 'goodsNumber', e)}
           />
         );
@@ -446,6 +450,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
         return (
           <InputNumber
             defaultValue={text}
+            disabled={from !== 'orderList'}
             onChange={(e) => handleUpdateRow(record, 'goodsAvgWeight', e)}
           />
         );
@@ -458,7 +463,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       align: 'center',
       render: (text: any, record: any) => {
         return (
-          <InputNumber defaultValue={text} onChange={(e) => handleUpdateRow(record, 'lossQuantity', e)} />
+          <InputNumber  disabled={from == 'orderList'} defaultValue={text} onChange={(e) => handleUpdateRow(record, 'lossQuantity', e)} />
         );
       },
     },
