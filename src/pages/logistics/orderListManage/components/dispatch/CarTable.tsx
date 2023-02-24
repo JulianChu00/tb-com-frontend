@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-12-28 17:46:27
- * @LastEditTime: 2023-02-20 17:29:43
+ * @LastEditTime: 2023-02-24 09:51:48
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -136,6 +136,7 @@ export default function CarTable(props: any) {
     }
     copyTable.splice(index, 1, newData);
     setTableData(copyTable);
+    updateData(copyTable, 'orderVehicle');
   };
   // 单行数据批量修改
   const batchUpdateRow = (row: any, keyVals: any) => {
@@ -155,6 +156,7 @@ export default function CarTable(props: any) {
     }
     copyTable.splice(index, 1, newData);
     setTableData(copyTable);
+    updateData(copyTable, 'orderVehicle');
   };
   // 选择车牌
   const changePlateNumber = (row: any, value: any, option: any) => {
@@ -175,6 +177,11 @@ export default function CarTable(props: any) {
       telephone = firstDriver.phone;
     }
     if (secondDriver) arr.push(secondDriver);
+
+    arr.push({
+      driverId: 'other',
+      'name&phone': '其他司机',
+    });
     setCurrentCarDriverOptions(arr);
     // 同步数据
     const keyVals = [
@@ -217,6 +224,8 @@ export default function CarTable(props: any) {
     const copy = [...tableData];
     copy.push(newLine);
     setTableData(copy);
+    updateData(copy, 'orderVehicle');
+
     // updateData([...copy], 'orderVehicle');
   };
   // 编辑行
@@ -233,7 +242,6 @@ export default function CarTable(props: any) {
       delete row.id;
     } */
     handleUpdateRow(row, 'isEditing', false);
-    updateData(tableData, 'orderVehicle');
   };
   // 删除行
   const deleteRow = (id: any) => {
@@ -320,6 +328,7 @@ export default function CarTable(props: any) {
       }
     });
     setTableData(newTableData);
+    updateData(newTableData, 'orderVehicle');
   };
   const dataColumns = [
     {
