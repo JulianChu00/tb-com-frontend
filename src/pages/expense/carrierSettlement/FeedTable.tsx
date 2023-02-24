@@ -1077,6 +1077,14 @@ function FeedTable(props: any, ref: any) {
           },
         },
         {
+          title: '重车过桥过路费',
+          dataIndex: 'heavyVehicleToll',
+          key: 'heavyVehicleToll',
+          width: 80,
+          align: align,
+          search: false,
+        },
+        {
           title: '过路费',
           dataIndex: 'tollFee',
           key: 'tollFee',

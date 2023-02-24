@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-12-28 17:46:27
- * @LastEditTime: 2023-02-24 09:51:48
+ * @LastEditTime: 2023-02-24 11:05:22
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -241,6 +241,7 @@ export default function CarTable(props: any) {
     /* if (typeof row.id === 'string' && row.id.includes('add')) {
       delete row.id;
     } */
+
     handleUpdateRow(row, 'isEditing', false);
   };
   // 删除行
@@ -307,7 +308,7 @@ export default function CarTable(props: any) {
         return {
           ...it,
           driverId: option.driverId,
-          driverName: option.driverName,
+          driverName: option.name,
           telephone: option.phone,
           currentCarDriverOptions: [
             ...new_currentCarDriverOptions,

@@ -3,7 +3,7 @@
  * @Description:客户结算单-饲料
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2023-01-13 15:34:45
+ * @LastEditTime: 2023-02-24 13:31:59
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -1330,7 +1330,7 @@ function FeedTable(props: any, ref: any) {
             )}
             {/*  财务部会计*/}
             {[3, 4].includes(stateCode) && isCWBCheck
-              ? (currentUserRole.includes('cwbkj') || currentUserRole.includes('admin')) && (
+              ? (
                   <Popconfirm
                     title="确定保存数据并核对吗?"
                     onConfirm={() => {
@@ -1358,7 +1358,7 @@ function FeedTable(props: any, ref: any) {
                 )
               : ''}
             {[5, 6].includes(stateCode) && isCWBCheck
-              ? (currentUserRole.includes('cwbkj') || currentUserRole.includes('admin')) && (
+              ?  (
                   <Popconfirm
                     title="确定保存数据并上传SAP吗?"
                     onConfirm={() => {
@@ -1386,7 +1386,7 @@ function FeedTable(props: any, ref: any) {
                 )
               : ''}
             {stateCode == 7 && isCWBCheck
-              ? (currentUserRole.includes('cwbkj') || currentUserRole.includes('admin')) && (
+              ? (
                   <Popconfirm
                     title="确定保存数据并再次修订吗?"
                     onConfirm={() => {
