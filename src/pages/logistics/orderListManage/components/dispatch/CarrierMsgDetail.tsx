@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 13:39:46
- * @LastEditTime: 2023-02-14 08:31:45
+ * @LastEditTime: 2023-02-24 09:37:36
  */
 
 import React from 'react';
@@ -27,11 +27,11 @@ export default function CarrierMsg(props: any) {
       dataIndex: 'manageCompanyDesc',
       key: 'manageCompanyDesc',
     },
-    {
-      title: '车辆类型',
-      dataIndex: 'carTypeDesc',
-      key: 'carTypeDesc',
-    },
+    // {
+    //   title: '车辆类型',
+    //   dataIndex: 'carTypeDesc',
+    //   key: 'carTypeDesc',
+    // },
     {
       title: '驾驶员-联系方式',
       dataIndex: 'driverName',
@@ -50,11 +50,11 @@ export default function CarrierMsg(props: any) {
       dataIndex: 'carSubAttributeDesc',
       key: 'carSubAttributeDesc',
     },
-    {
-      title: '运输单',
-      dataIndex: 'transportOrderNo',
-      key: 'transportOrderNo',
-    },
+    // {
+    //   title: '运输单',
+    //   dataIndex: 'transportOrderNo',
+    //   key: 'transportOrderNo',
+    // },
     {
       title: '备注说明',
       dataIndex: 'remark',

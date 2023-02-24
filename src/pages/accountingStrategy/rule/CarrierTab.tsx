@@ -1,15 +1,14 @@
-import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import ProTable from '@ant-design/pro-table';
 import { GridContent } from '@ant-design/pro-layout';
 import PaginationIndex from '@/pages/expense/components/PaginationIndex';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
 // import { EditableProTable } from '@ant-design/pro-components';
-import { useCallbackState, formatDictData, getResidueHeightByDOMRect } from '@/utils/utils';
+import { useCallbackState, formatDictData } from '@/utils/utils';
 import { message, Space, Switch, Tooltip, Popconfirm, InputNumber, Button } from 'antd';
 import {
   SearchOutlined,
   EditOutlined,
-  SaveOutlined,
   InfoCircleOutlined,
   MessageOutlined,
 } from '@ant-design/icons';
@@ -28,7 +27,7 @@ export default function CarrierTab() {
   const formRef = useRef<ProFormInstance>(); //表格表单
   const [loading, setLoading] = useState(false); //表格Loading
   const [tableData, setTableData] = useState<[]>([]); //表格数据
-  const [yData, setYData] = useState(300); //table 纵向滚动距离
+  // const [yData, setYData] = useState(300); //table 纵向滚动距离
   const [totalData, setTotalData] = useState(0); //表格总数
   const [orderTypeList, setOrderTypeList] = useState([]); // 业务类型下拉
   const [carTypeList, setCarTypeList] = useState([]); // 车辆类型下拉
@@ -51,9 +50,9 @@ export default function CarrierTab() {
   useEffect(() => {
     queryCarrierRuleList();
     getListByDict();
-    setTimeout(() => {
-      setYData(getResidueHeightByDOMRect(1));
-    }, 0);
+    // setTimeout(() => {
+    //   setYData(getResidueHeightByDOMRect(1));
+    // }, 0);
   }, []);
 
   // 更新行-通用方法
@@ -583,7 +582,8 @@ export default function CarrierTab() {
         bordered
         dataSource={tableData}
         tableAlertRender={false}
-        scroll={{ x: 1200, y: yData }}
+        // scroll={{ x: 1200, y: yData }}
+        scroll={{ x: 1200 }} //2.3版本去掉
         rowKey="id"
         search={{
           defaultCollapsed: false,

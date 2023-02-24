@@ -3,7 +3,7 @@
  * @Description:计费规则-客户结算规则
  * @Autor: zsf
  * @Date: 2022-12-01 13:32:32
- * @LastEditTime: 2023-02-16 13:54:52
+ * @LastEditTime: 2023-02-24 09:34:56
  */
 
 import React, { useEffect, useState, useRef } from 'react';
@@ -18,12 +18,7 @@ import {
   InfoCircleOutlined,
 } from '@ant-design/icons';
 import { Tooltip, Space, Switch, message, InputNumber, Popconfirm } from 'antd';
-import {
-  useCallbackState,
-  formatDictData,
-  getRowSpanData,
-  getResidueHeightByDOMRect,
-} from '@/utils/utils';
+import { useCallbackState, formatDictData, getRowSpanData } from '@/utils/utils';
 import styles from './ruleStyle.less';
 import lodash, { get } from 'lodash';
 const { cloneDeep } = lodash;
@@ -142,9 +137,9 @@ export default function CustomerTab() {
     queryDataList();
     getListByDict();
     getUserRegionList();
-    setTimeout(() => {
-      setYData(getResidueHeightByDOMRect(0));
-    }, 0);
+    // setTimeout(() => {
+    //   setYData(getResidueHeightByDOMRect(0));
+    // }, 0);
   }, []);
   // 分页查询
   const handlePageParams = (obj: any) => {
@@ -670,6 +665,10 @@ export default function CustomerTab() {
       readonly: '计费开关',
       valueType: 'switch',
       renderFormItem: ({ index }, { record }) => {
+        // carTypeDesc是固定场车辆 并且关闭 不显示
+        if (record.carTypeDesc == '固定场车辆' && !record.billingSwitch) {
+          return <span>-</span>;
+        }
         return (
           <Popconfirm
             title={`确定${tableData[index].billingSwitch == 1 ? '关闭' : '开启'}计费开关吗?`}
@@ -694,6 +693,9 @@ export default function CustomerTab() {
         );
       },
       render: (text, record) => {
+        if (record.carTypeDesc == '固定场车辆' && !record.billingSwitch) {
+          return <span>-</span>;
+        }
         return (
           <Popconfirm
             title={`确定${record.billingSwitch == 1 ? '关闭' : '开启'}计费开关吗?`}
@@ -726,6 +728,9 @@ export default function CustomerTab() {
       fixed: 'right',
       valueType: 'option',
       render: (text, record, _, action) => {
+        if (record.carTypeDesc == '固定场车辆' && !record.billingSwitch) {
+          return <span>-</span>;
+        }
         return (
           <Space size="middle" className={styles.action}>
             <SearchOutlined onClick={() => viewDetail(record)} />
@@ -801,7 +806,7 @@ export default function CustomerTab() {
         options={false}
         bordered
         tableAlertRender={false}
-        scroll={{ x: 1200, y: yData }}
+        scroll={{ x: 1200 }}
         postData={(item) => {
           setLoading(false);
           return item;

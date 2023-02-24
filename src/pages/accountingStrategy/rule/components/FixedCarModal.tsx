@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-02-15 09:02:37
- * @LastEditTime: 2023-02-17 09:19:45
+ * @LastEditTime: 2023-02-24 09:21:20
  */
 import React, { useState, useEffect } from 'react';
 import { Modal, Button, message, Table, Select, Input, InputNumber, Popconfirm, Space } from 'antd';
@@ -144,7 +144,7 @@ const CarModal: React.FC<modalProps> = (props) => {
           <Space style={{ color: '#1890ff', fontSize: '16px' }}>
             <EditOutlined onClick={() => editRow(record)} style={{ cursor: 'pointer' }} />
             <SearchOutlined
-              onClick={() => setFixedFeeModalVisible(true)}
+              onClick={() => {handleSelect(record)}}
               style={{ cursor: 'pointer' }}
             />
             <Popconfirm
@@ -164,7 +164,7 @@ const CarModal: React.FC<modalProps> = (props) => {
   const [tableData, setTableData] = useState([]);
   const [total, setTotal] = useState(0);
   const [fixedFeeModalVisible, setFixedFeeModalVisible] = useState(false); // 固定费用计费项弹窗
-
+  const [selectItem,setSelectItem]=useState({})
   // 查询参数
   const [queryParams, setQueryParams] = useState({
     pageNum: 1,
@@ -213,6 +213,10 @@ const CarModal: React.FC<modalProps> = (props) => {
       }
     });
   };
+  const handleSelect=(record:any)=>{
+    setSelectItem(record)
+    setFixedFeeModalVisible(true)
+  }
   // 新增一行
   const addRow = () => {
     const { category, deptName, deptId } = currentRow;
@@ -271,6 +275,7 @@ const CarModal: React.FC<modalProps> = (props) => {
       message.warning('车牌号与价格不能为空！');
       return;
     }
+  
     if (typeof row.id === 'string' && row.id.includes('add')) {
       delete row.id;
       handleCreate(row);
@@ -296,6 +301,7 @@ const CarModal: React.FC<modalProps> = (props) => {
           handleUpdateRow(row, 'isEditing', false);
           queryDetail(queryParams);
         } else {
+          handleUpdateRow(row, 'id',   'add' + Date.now(),);
           message.error(res.msg || '系统错误，请稍后重试');
         }
       })
@@ -338,7 +344,7 @@ const CarModal: React.FC<modalProps> = (props) => {
   }, []);
 
   const FixedFeeModalProps = {
-    currentRow,
+    currentRow:selectItem,
     fixedFeeModalVisible,
     setFixedFeeModalVisible,
   };

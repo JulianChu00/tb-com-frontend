@@ -43,7 +43,7 @@ export default function Index() {
   const [carModalVisible, setCarModalVisible] = useState(false);
   const [driverModalVisible, setDriverModalVisible] = useState(false);
   const [editItem, setEditItem] = useState({}); // 当前详情项
-  const [diffObj, setDiffObj] = useState({}) // 区别字段
+  const [diffObj, setDiffObj] = useState({}); // 区别字段
 
   useEffect(() => {
     getAuditTypeOptions();
@@ -87,10 +87,9 @@ export default function Index() {
     oldContent = JSON.parse(auditContentDescOld);
     newJsonObject = newContent.jsonObject;
     oldJsonObject = oldContent.jsonObject;
-    const diffObj = compare2Obj(newJsonObject,oldJsonObject)
-    setDiffObj(diffObj)
+    const diffObj = compare2Obj(newJsonObject, oldJsonObject);
+    setDiffObj(diffObj);
     jsonObject = type === 'old' ? oldJsonObject : newJsonObject;
-    console.log(jsonObject);
     // form.setFieldsValue(jsonObject)
     if (auditTargetType === 1) {
       setCarrierModalVisible(true);
@@ -328,7 +327,7 @@ export default function Index() {
   const commonProps = {
     handleCancel,
     editItem,
-    diffObj
+    diffObj,
   };
   const carrierModalProps = {
     ...commonProps,
