@@ -452,20 +452,40 @@ function PigTable(props: any, ref: any) {
     if (record && record.id) {
       // 找出当前行数据的初始数据
       const currentRowInitData = initTableData.find((it) => it.id === record.id);
-      const {freightAttributionId,settlementMileage,carWashingFee,cateringFee,hotelExpense,ureaFee,otherExpenses,tollInAdvance,lossPenalty}=currentRowInitData
-      const initData={freightAttributionId,settlementMileage,carWashingFee,cateringFee,hotelExpense,ureaFee,otherExpenses,tollInAdvance,lossPenalty};
+      const {
+        freightAttributionId,
+        settlementMileage,
+        carWashingFee,
+        cateringFee,
+        hotelExpense,
+        ureaFee,
+        otherExpenses,
+        tollInAdvance,
+        lossPenalty,
+      } = currentRowInitData;
+      const initData = {
+        freightAttributionId,
+        settlementMileage,
+        carWashingFee,
+        cateringFee,
+        hotelExpense,
+        ureaFee,
+        otherExpenses,
+        tollInAdvance,
+        lossPenalty,
+      };
 
-      const currentRow={
-        freightAttributionId:restRecord.freightAttributionId,
-        settlementMileage:restRecord.settlementMileage,
-        carWashingFee:restRecord.carWashingFee,
-        cateringFee:restRecord.cateringFee,
-        hotelExpense:restRecord.hotelExpense,
-        ureaFee:restRecord.ureaFee,
-        otherExpenses:restRecord.otherExpenses,
-        tollInAdvance:restRecord.tollInAdvance,
-        lossPenalty:restRecord.lossPenalty
-      }
+      const currentRow = {
+        freightAttributionId: restRecord.freightAttributionId,
+        settlementMileage: restRecord.settlementMileage,
+        carWashingFee: restRecord.carWashingFee,
+        cateringFee: restRecord.cateringFee,
+        hotelExpense: restRecord.hotelExpense,
+        ureaFee: restRecord.ureaFee,
+        otherExpenses: restRecord.otherExpenses,
+        tollInAdvance: restRecord.tollInAdvance,
+        lossPenalty: restRecord.lossPenalty,
+      };
       // 当前行 是否修改过
       isEdited = JSON.stringify(currentRow) !== JSON.stringify(initData);
 

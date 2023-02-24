@@ -3,7 +3,7 @@
  * @Description:客户结算单-饲料
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2022-12-14 13:35:13
+ * @LastEditTime: 2023-02-24 11:36:44
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -1288,7 +1288,7 @@ function FeedTable(props: any, ref: any) {
             )}
             {/* 综合部物流专员 */}
             {[1, 2].includes(stateCode) && isZHBCheck
-              ? (currentUserRole.includes('zhbwlzy') || currentUserRole.includes('admin')) && (
+              ? (
                   <Popconfirm
                     title="确定保存数据并核对吗?"
                     onConfirm={() => {
@@ -1316,7 +1316,7 @@ function FeedTable(props: any, ref: any) {
               : ''}
             {/*  财务部会计*/}
             {[3, 4].includes(stateCode) && isCWBCheck
-              ? (currentUserRole.includes('cwbkj') || currentUserRole.includes('admin')) && (
+              ? (
                   <Popconfirm
                     title="确定保存数据并核对吗?"
                     onConfirm={() => {
@@ -1344,7 +1344,7 @@ function FeedTable(props: any, ref: any) {
                 )
               : ''}
             {[5, 6].includes(stateCode) && isCWBCheck
-              ? (currentUserRole.includes('cwbkj') || currentUserRole.includes('admin')) && (
+              ?  (
                   <Popconfirm
                     title="确定保存数据并上传SAP吗?"
                     onConfirm={() => {
@@ -1372,7 +1372,7 @@ function FeedTable(props: any, ref: any) {
                 )
               : ''}
             {stateCode == 7 && isCWBCheck
-              ? (currentUserRole.includes('cwbkj') || currentUserRole.includes('admin')) && (
+              ? (
                   <Popconfirm
                     title="确定保存数据并再次修订吗?"
                     onConfirm={() => {
