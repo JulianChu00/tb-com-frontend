@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 08:16:09
- * @LastEditTime: 2023-02-24 10:16:15
+ * @LastEditTime: 2023-02-24 10:49:01
  */
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import type { FormInstance } from 'antd/es/form';
@@ -373,7 +373,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       align: 'center',
       render: (text: any, record: any) => {
         return (
-          <InputNumber defaultValue={text}  disabled={from == 'orderList'} onChange={(e) => handleUpdateRow(record, 'deathQuantity', e)} />
+          <InputNumber max={record.goodsNumber} defaultValue={text}  disabled={from == 'orderList'} onChange={(e) => handleUpdateRow(record, 'deathQuantity', e)} />
         );
       },
     },
@@ -384,7 +384,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       align: 'center',
       render: (text: any, record: any) => {
         return (
-          <InputNumber defaultValue={text}  disabled={from == 'orderList'} onChange={(e) => handleUpdateRow(record, 'lackQuantity', e)} />
+          <InputNumber max={record.goodsNumber} defaultValue={text}  disabled={from == 'orderList'} onChange={(e) => handleUpdateRow(record, 'lackQuantity', e)} />
         );
       },
     },
@@ -463,7 +463,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       align: 'center',
       render: (text: any, record: any) => {
         return (
-          <InputNumber  disabled={from == 'orderList'} defaultValue={text} onChange={(e) => handleUpdateRow(record, 'lossQuantity', e)} />
+          <InputNumber max={record.goodsAvgWeight}  disabled={from == 'orderList'} defaultValue={text} onChange={(e) => handleUpdateRow(record, 'lossQuantity', e)} />
         );
       },
     },
