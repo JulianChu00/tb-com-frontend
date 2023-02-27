@@ -3,12 +3,13 @@
  * @Description: 所有业务类型规则
  * @Autor: zsf
  * @Date: 2023-02-27 11:03:19
- * @LastEditTime: 2023-02-27 11:32:45
+ * @LastEditTime: 2023-02-27 14:38:14
  */
 
 import React, { useState } from 'react';
 import { Modal, Table, Button, InputNumber, Input, Select, Space, message } from 'antd';
-import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
+import { EditOutlined, DeleteOutlined ,SearchOutlined} from '@ant-design/icons';
+import FixedFeeModal from './FixedFeeModal';
 
 const { Option } = Select;
 const { Search } = Input;
@@ -18,7 +19,8 @@ export default function AllRulesModal(props: any) {
   const [tableData, setTableData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [total, setTotal] = useState(0);
-
+  const [fixedFeeModalVisible, setFixedFeeModalVisible] = useState(false); // 固定费用计费项弹窗
+  const [selectItem,setSelectItem]=useState({})
   // 查询参数
   const [queryParams, setQueryParams] = useState({
     pageNum: 1,
@@ -61,6 +63,10 @@ export default function AllRulesModal(props: any) {
   const editRow = (row: any, status: boolean = true) => {
     inputChange(row, 'isEditing', status);
   };
+  const handleSelect=(record:any)=>{
+    setSelectItem(record)
+    setFixedFeeModalVisible(true)
+  }
   // 保存行
   const saveRow = (row: any) => {
     if (
@@ -270,14 +276,25 @@ export default function AllRulesModal(props: any) {
         ) : (
           <div style={{ color: '#1890ff', fontSize: '16px' }}>
             <EditOutlined onClick={() => editRow(record)} style={{ cursor: 'pointer' }} />
-
+            <SearchOutlined
+              onClick={() => {handleSelect(record)}}
+              style={{ cursor: 'pointer' }}
+            />
             <DeleteOutlined disabled style={{ marginLeft: '20px', cursor: 'no-drop' }} />
           </div>
         );
       },
     },
   ];
+  const FixedFeeModalProps = {
+    currentRow:selectItem,
+    fixedFeeModalVisible,
+    setFixedFeeModalVisible,
+  };
   return (
+  <>
+      {fixedFeeModalVisible ? <FixedFeeModal {...FixedFeeModalProps} /> : ''}
+
     <Modal
       width={'80%'}
       title="指定车辆结算规则详情(物流公司对承运商结算车辆)"
@@ -328,5 +345,6 @@ export default function AllRulesModal(props: any) {
         }}
       />
     </Modal>
+  </>
   );
 }
