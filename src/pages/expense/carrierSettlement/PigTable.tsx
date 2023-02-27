@@ -1181,6 +1181,9 @@ function PigTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
+          render: (text: any) => {
+            return <span>{text || 0}</span>;
+          },
         },
         {
           title: '租赁费(包月)',

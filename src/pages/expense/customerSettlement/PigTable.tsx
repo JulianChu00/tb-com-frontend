@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2022-12-02 15:22:17
+ * @LastEditTime: 2023-02-27 11:38:26
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -1155,7 +1155,7 @@ function PigTable(props: any, ref: any) {
                 />
               );
             }
-            return <span>{text}</span>;
+            return <span>{text||0}</span>;
           },
         },
         {
