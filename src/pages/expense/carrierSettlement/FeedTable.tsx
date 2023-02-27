@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-02-23 14:44:58
+ * @LastEditTime: 2023-02-27 10:05:58
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Input } from 'antd';
@@ -453,6 +453,7 @@ function FeedTable(props: any, ref: any) {
         tollFee,
         fuelFee,
         lossPenalty,
+        goodsInfoJson
       } = currentRowInitData;
       const initData = {
         freightAttributionName,
@@ -464,6 +465,7 @@ function FeedTable(props: any, ref: any) {
         tollFee,
         fuelFee,
         lossPenalty,
+        goodsInfoJson
       };
       const currentRow = {
         freightAttributionName: restRecord.freightAttributionName,
@@ -475,6 +477,7 @@ function FeedTable(props: any, ref: any) {
         tollFee: restRecord.tollFee,
         fuelFee: restRecord.fuelFee,
         lossPenalty: restRecord.lossPenalty,
+        goodsInfoJson: restRecord.goodsInfoJson,
       };
       // 当前行 是否修改过
       isEdited = JSON.stringify(initData) !== JSON.stringify(currentRow);
