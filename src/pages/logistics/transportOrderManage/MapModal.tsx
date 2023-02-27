@@ -84,8 +84,19 @@ const MapContainer = (props: any) => {
                 endPoint = [result.geocodes[0].location.lng, result.geocodes[0].location.lat];
                 setPointArr([startPoint.toString(), endPoint.toString()]);
                 // inputOnChange(Number(dis.toFixed(2)), journeyInfo, 'journeyInfo.zcdhlc');
-                let path = [{ lnglat: startPoint }, { lnglat: endPoint }];
-
+                // let path = [{ lnglat: startPoint }, { lnglat: endPoint }];
+                let path = [];
+                const truckdriving = new AMap.TruckDriving({
+                  size: 2,
+                  map: map,
+                  panel: 'container',
+                });
+                path.push({ lnglat: [116.321354, 39.896436] }); //途径
+                path.push({ lnglat: [116.407012, 39.992093] }); //终点
+                truckdriving.search(path, function (status, result) {
+                  console.log(status, 'status');
+                  console.log(result, 'result');
+                });
                 // ******
               }
             });
@@ -111,15 +122,6 @@ const MapContainer = (props: any) => {
           className={styles['map-modal-content']}
           style={{ display: 'none' }}
         ></div>
-        <iframe
-          id="iframe"
-          src={`${url}${a}`}
-          className={styles['map-modal-content']}
-          frameborder="0"
-          rel="nofollow"
-          width="100%"
-          style={{ height: '100%', width: '100%' }}
-        ></iframe>
       </div>
     </div>
   );

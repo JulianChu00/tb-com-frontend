@@ -241,9 +241,9 @@ export default function MileageCost(props: any) {
             <Descriptions.Item
               label={
                 <span
-                  // onClick={() => {
-                  //   setMapVisible(true);
-                  // }}
+                  onClick={() => {
+                    setMapVisible(true);
+                  }}
                 >
                   *重车导航里程
                 </span>
