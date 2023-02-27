@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 08:16:09
- * @LastEditTime: 2023-02-24 10:49:01
+ * @LastEditTime: 2023-02-27 11:39:19
  */
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import type { FormInstance } from 'antd/es/form';
@@ -298,7 +298,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
 
   const updateTransportOrderInfo = (key: string, data: any, value: number, row: any) => {
     const obj = {
-      deathQuantity : 'deathQuantity',
+      deathQuantity: 'deathQuantity',
       lackQuantity: 'lackQuantity',
       lossQuantity: 'lossQuantity',
     };
@@ -344,7 +344,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       render: (text: any, record: any) => {
         return (
           <InputNumber
-          disabled={from !== 'orderList'}
+            disabled={from !== 'orderList'}
             defaultValue={text}
             onChange={(e) => handleUpdateRow(record, 'goodsNumber', e)}
           />
@@ -373,7 +373,14 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       align: 'center',
       render: (text: any, record: any) => {
         return (
-          <InputNumber max={record.goodsNumber} defaultValue={text}  disabled={from == 'orderList'} onChange={(e) => handleUpdateRow(record, 'deathQuantity', e)} />
+          <InputNumber
+            max={record.goodsNumber}
+            min={0}
+            precision={2}
+            defaultValue={text}
+            disabled={from == 'orderList'}
+            onChange={(e) => handleUpdateRow(record, 'deathQuantity', e)}
+          />
         );
       },
     },
@@ -384,7 +391,14 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       align: 'center',
       render: (text: any, record: any) => {
         return (
-          <InputNumber max={record.goodsNumber} defaultValue={text}  disabled={from == 'orderList'} onChange={(e) => handleUpdateRow(record, 'lackQuantity', e)} />
+          <InputNumber
+            min={0}
+            precision={2}
+            max={record.goodsNumber}
+            defaultValue={text}
+            disabled={from == 'orderList'}
+            onChange={(e) => handleUpdateRow(record, 'lackQuantity', e)}
+          />
         );
       },
     },
@@ -411,18 +425,18 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       align: 'center',
       render: (text: any, record: any) => {
         return (
-         <>
-          <Select
-            showSearch
-            value={!isOrderTypeExist(text) ? '' : text}
-            status={!isOrderTypeExist(text) ? 'error' : ''}
-            disabled={from !== 'orderList'}
-            options={allGoodsType}
-            fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
-            onChange={(value, option) => handleUpdateRow(record, 'goodsType', value)}
-            style={{ width: '100%' }}
-          />
-         </>
+          <>
+            <Select
+              showSearch
+              value={!isOrderTypeExist(text) ? '' : text}
+              status={!isOrderTypeExist(text) ? 'error' : ''}
+              disabled={from !== 'orderList'}
+              options={allGoodsType}
+              fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
+              onChange={(value, option) => handleUpdateRow(record, 'goodsType', value)}
+              style={{ width: '100%' }}
+            />
+          </>
         );
       },
     },
@@ -463,7 +477,14 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       align: 'center',
       render: (text: any, record: any) => {
         return (
-          <InputNumber max={record.goodsAvgWeight}  disabled={from == 'orderList'} defaultValue={text} onChange={(e) => handleUpdateRow(record, 'lossQuantity', e)} />
+          <InputNumber
+            min={0}
+            precision={2}
+            max={record.goodsAvgWeight}
+            disabled={from == 'orderList'}
+            defaultValue={text}
+            onChange={(e) => handleUpdateRow(record, 'lossQuantity', e)}
+          />
         );
       },
     },

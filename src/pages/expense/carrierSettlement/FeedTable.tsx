@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-02-27 10:05:58
+ * @LastEditTime: 2023-02-27 11:38:03
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Input } from 'antd';
@@ -1081,6 +1081,9 @@ function FeedTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
+          render:(text:any)=>{
+            return <span>{text||0}</span>
+          }
         },
         {
           title: '过路费',
