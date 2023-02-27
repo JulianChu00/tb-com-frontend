@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2022-12-02 15:22:17
+ * @LastEditTime: 2023-02-27 11:38:26
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -224,6 +224,7 @@ function PigTable(props: any, ref: any) {
       stateDesc,
       plateNumber,
       specialSwitch,
+      transportCreateTime,
       ...restParams
     } = formParams;
     const { pageNum, pageSize } = pageParams;
@@ -237,6 +238,8 @@ function PigTable(props: any, ref: any) {
       settleTimeEnd: settleTime && moment(settleTime[1]).format('YYYY-MM-DD'),
       stateOperateTimeStart: stateOperateTime && moment(stateOperateTime[0]).format('YYYY-MM-DD'),
       stateOperateTimeEnd: stateOperateTime && moment(stateOperateTime[1]).format('YYYY-MM-DD'),
+      transportCreateTimeStart: transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
+      transportCreateTimeEnd: transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
       specialSwitch:
         Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
     };
@@ -251,7 +254,7 @@ function PigTable(props: any, ref: any) {
   // 综合部、财务部、上传sap参数组织
   const getSubmitParams = (record?: DataType) => {
     const formParams = formRef?.current?.getFieldsValue();
-    const { settleTime, stateOperateTime, carrierName, stateDesc, plateNumber, ...restParams } =
+    const { settleTime, stateOperateTime, transportCreateTime, carrierName, stateDesc, plateNumber, ...restParams } =
       formParams;
     const queryParams = {
       ...restParams,
@@ -261,6 +264,8 @@ function PigTable(props: any, ref: any) {
         ? moment(stateOperateTime[0]).format('YYYY-MM-DD')
         : '',
       stateOperateTimeEnd: stateOperateTime ? moment(stateOperateTime[1]).format('YYYY-MM-DD') : '',
+      transportCreateTimeStart: transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
+      transportCreateTimeEnd: transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
     };
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
@@ -983,7 +988,6 @@ function PigTable(props: any, ref: any) {
       title: '结算数据(单位：元)',
       align: align,
       search: false,
-
       children: [
         {
           title: '洗消费',
@@ -1151,7 +1155,7 @@ function PigTable(props: any, ref: any) {
                 />
               );
             }
-            return <span>{text}</span>;
+            return <span>{text||0}</span>;
           },
         },
         {
@@ -1480,6 +1484,15 @@ function PigTable(props: any, ref: any) {
         maxTagCount: 1,
       },
       valueEnum: formatCompanyData(companyList),
+      hideInTable: true, //不出现在表格列中
+    },
+    {
+      title: '运输单时间',
+      dataIndex: 'transportCreateTime',
+      key: 'transportCreateTime',
+      width: 100,
+      align: align,
+      valueType: 'dateRange',
       hideInTable: true, //不出现在表格列中
     },
     {

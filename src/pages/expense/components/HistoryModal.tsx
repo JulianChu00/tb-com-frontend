@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-17 16:49:00
- * @LastEditTime: 2022-11-28 15:34:25
+ * @LastEditTime: 2023-02-27 11:38:11
  */
 
 import React, { useState } from 'react';
@@ -753,6 +753,9 @@ const PigHistoryModal: React.FC<PigHistoryProp> = (props) => {
           width: 100,
           align: align,
           search: false,
+          render: (text: any) => {
+            return <span>{text || 0}</span>;
+          },
         },
         {
           title: '闲置(隔离)费用',
@@ -1053,6 +1056,9 @@ const PigHistoryModal: React.FC<PigHistoryProp> = (props) => {
           width: 100,
           align: align,
           search: false,
+          render: (text: any) => {
+            return <span>{text || 0}</span>;
+          },
         },
         {
           title: '吨位运费',
