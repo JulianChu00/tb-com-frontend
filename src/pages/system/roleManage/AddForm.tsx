@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 15:10:50
- * @LastEditTime: 2023-02-27 15:13:31
+ * @LastEditTime: 2023-02-27 15:23:10
  */
 
 import React, { useState, useEffect } from 'react';
@@ -78,10 +78,15 @@ const AddForm: React.FC<addFromProps> = (props) => {
           item.label = item.dictLabel;
         });
         setRoleTypeList(data);
-        // 默认选中本部门
-        form.setFieldsValue({
-          dataScope: '3',
-        });
+        // 新增时默认选中本部门
+
+        const { roleId } = editItem;
+        if(!roleId){
+          form.setFieldsValue({
+            dataScope: '3',
+          });
+        }
+     
       } else {
         setRoleTypeList([]);
       }
