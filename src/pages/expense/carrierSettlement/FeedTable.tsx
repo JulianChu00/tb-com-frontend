@@ -3,7 +3,11 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-02-27 14:50:57
+<<<<<<< HEAD
+ * @LastEditTime: 2023-02-27 14:54:59
+=======
+ * @LastEditTime: 2023-02-27 11:38:03
+>>>>>>> test
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Input } from 'antd';
@@ -448,19 +452,42 @@ function FeedTable(props: any, ref: any) {
     if (record && record.id) {
       // 找出当前行数据的初始数据
       const currentRowInitData = initTableData.find((it) => it.id === record.id);
-      const {freightAttributionName,totalMileage,navigationMileage,settlementMileage,tollInAdvance,fuelInAdvance,tollFee,fuelFee,lossPenalty}=currentRowInitData;
-      const initData={freightAttributionName,totalMileage,navigationMileage,settlementMileage,tollInAdvance,fuelInAdvance,tollFee,fuelFee,lossPenalty};
-      const currentRow={
-        freightAttributionName:restRecord.freightAttributionName,
-        totalMileage:restRecord.totalMileage,
-        navigationMileage:restRecord.navigationMileage,
-        settlementMileage:restRecord.settlementMileage,
-        tollInAdvance:restRecord.tollInAdvance,
-        fuelInAdvance:restRecord.fuelInAdvance,
-        tollFee:restRecord.tollFee,
-        fuelFee:restRecord.fuelFee,
-        lossPenalty:restRecord.lossPenalty
-      }
+      const {
+        freightAttributionName,
+        totalMileage,
+        navigationMileage,
+        settlementMileage,
+        tollInAdvance,
+        fuelInAdvance,
+        tollFee,
+        fuelFee,
+        lossPenalty,
+        goodsInfoJson
+      } = currentRowInitData;
+      const initData = {
+        freightAttributionName,
+        totalMileage,
+        navigationMileage,
+        settlementMileage,
+        tollInAdvance,
+        fuelInAdvance,
+        tollFee,
+        fuelFee,
+        lossPenalty,
+        goodsInfoJson
+      };
+      const currentRow = {
+        freightAttributionName: restRecord.freightAttributionName,
+        totalMileage: restRecord.totalMileage,
+        navigationMileage: restRecord.navigationMileage,
+        settlementMileage: restRecord.settlementMileage,
+        tollInAdvance: restRecord.tollInAdvance,
+        fuelInAdvance: restRecord.fuelInAdvance,
+        tollFee: restRecord.tollFee,
+        fuelFee: restRecord.fuelFee,
+        lossPenalty: restRecord.lossPenalty,
+        goodsInfoJson: restRecord.goodsInfoJson,
+      };
       // 当前行 是否修改过
       isEdited = JSON.stringify(initData) !== JSON.stringify(currentRow);
       if (isEdited) {
@@ -1062,6 +1089,9 @@ function FeedTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
+          render:(text:any)=>{
+            return <span>{text||0}</span>
+          }
         },
         {
           title: '过路费',

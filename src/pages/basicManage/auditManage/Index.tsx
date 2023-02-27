@@ -87,7 +87,9 @@ export default function Index() {
     oldContent = JSON.parse(auditContentDescOld);
     newJsonObject = newContent.jsonObject;
     oldJsonObject = oldContent.jsonObject;
+
     const diffObj = compare2Obj(newJsonObject, oldJsonObject);
+
     setDiffObj(diffObj);
     jsonObject = type === 'old' ? oldJsonObject : newJsonObject;
     // form.setFieldsValue(jsonObject)

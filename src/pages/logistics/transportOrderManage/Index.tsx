@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2022-09-29 09:45:35
+ * @LastEditTime: 2023-02-24 13:54:23
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -53,20 +53,20 @@ export default function Index() {
     selectedRowKeys: selectRowKey,
   };
   // 格式化数据成valueEnum格式
-  const formatDept = (deptList:Array<[]>)=>{
-    const result = {}
-    deptList.forEach((item:any)=>{
-      result[item.deptId] = item.deptName
-    })
-    return result
-  }
+  const formatDept = (deptList: Array<[]>) => {
+    const result = {};
+    deptList.forEach((item: any) => {
+      result[item.deptId] = item.deptName;
+    });
+    return result;
+  };
   // 获取当前登录人对应角色大区列表
   const getUserRegionList = () => {
-    getOwnRoleRegionList().then((res:any)=>{
-      if(res.code==200){
-        setDeptList(res.data)
+    getOwnRoleRegionList().then((res: any) => {
+      if (res.code == 200) {
+        setDeptList(res.data);
       }
-    })
+    });
   };
   // 刷新列表
   const refreshData = () => {
@@ -82,7 +82,7 @@ export default function Index() {
     if (!sessionStorage.getItem('alive')) reset();
     // 刷新列表，更新运输单状态，并非重置
     refreshData();
-    getUserRegionList()
+    getUserRegionList();
   });
 
   let timeout: ReturnType<typeof setTimeout> | null;
@@ -227,7 +227,7 @@ export default function Index() {
 
   useEffect(() => {
     getAllUnloadingFarm();
-    getUserRegionList()
+    getUserRegionList();
   }, []);
 
   const options = data.map((d) => <Option key={d.id}>{d.carrierName}</Option>);
@@ -323,7 +323,11 @@ export default function Index() {
                   ) : (
                     <></>
                   )}
-                  {emptyMileage ? <img style={{width:'16px'}} src={`${IMAGE_PATH}/balloon.png`}></img>: ''}
+                  {emptyMileage ? (
+                    <img style={{ width: '16px' }} src={`${IMAGE_PATH}/balloon.png`}></img>
+                  ) : (
+                    ''
+                  )}
                 </Space>
               );
             },
@@ -441,7 +445,7 @@ export default function Index() {
                       &nbsp;
                     </div>
                     <Select
-                      defaultValue={row.status}
+                      value={row.status}
                       className={styles.select}
                       bordered={false}
                       onChange={(val, option) => {
