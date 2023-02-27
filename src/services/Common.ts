@@ -37,3 +37,11 @@ export const getFilePath = async (id: string) => {
 export const getConfigKey = async (configKey: any) => {
   return await apiGet(`/system/config/getConfigByKey`, configKey)
 }
+// 获取当前登录人对应角色大区列表
+export const getOwnRoleRegionList = async () => {
+  return await apiGet(`/system/dept/getOwnRoleRegionList`, '')
+}
+// 获取所有大区列表
+export const getAllRegionList = async () => {
+  return await apiGet(`/system/dept/getAllRegionList`, '')
+}

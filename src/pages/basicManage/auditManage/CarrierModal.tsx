@@ -8,7 +8,7 @@ const { TextArea } = Input;
 const { Option } = Select;
 
 export default function CarrierModal(props: any) {
-  const { handleCancel, carrierModalVisible, editItem } = props;
+  const { handleCancel, carrierModalVisible, editItem, diffObj } = props;
   const [form] = Form.useForm();
   const [businessLicenseError, setBusinessLicenseError] = useState(false);
   const [transportPermitError, setTransportPermitError] = useState(false);
@@ -48,43 +48,71 @@ export default function CarrierModal(props: any) {
       >
         <Row>
           <Col span={12}>
-            <Form.Item label="公司名称" name="carrierName">
+            <Form.Item
+              label="公司名称"
+              name="carrierName"
+              className={Object.hasOwn(diffObj, 'carrierName') ? styles.diffKey : ''}
+            >
               <Input maxLength={50} />
             </Form.Item>
           </Col>
           <Col span={12}>
-            <Form.Item label="法人代表" name="legalPerson">
+            <Form.Item
+              label="法人代表"
+              name="legalPerson"
+              className={Object.hasOwn(diffObj, 'legalPerson') ? styles.diffKey : ''}
+            >
               <Input maxLength={50} />
             </Form.Item>
           </Col>
         </Row>
         <Row>
           <Col span={12}>
-            <Form.Item label="注册时间" name="registrationTime">
+            <Form.Item
+              label="注册时间"
+              name="registrationTime"
+              className={Object.hasOwn(diffObj, 'registrationTime') ? styles.diffKey : ''}
+            >
               <DatePicker style={{ width: '100%' }} placeholder="" />
             </Form.Item>
           </Col>
           <Col span={12}>
-            <Form.Item label="注册资金" name="registrationMoney">
+            <Form.Item
+              label="注册资金"
+              name="registrationMoney"
+              className={Object.hasOwn(diffObj, 'registrationMoney') ? styles.diffKey : ''}
+            >
               <Input maxLength={50} />
             </Form.Item>
           </Col>
         </Row>
         <Row>
           <Col span={12}>
-            <Form.Item label="公司地址" name="address">
+            <Form.Item
+              label="公司地址"
+              name="address"
+              className={Object.hasOwn(diffObj, 'address') ? styles.diffKey : ''}
+            >
               <Input maxLength={50} />
             </Form.Item>
           </Col>
           <Col span={12}>
-            <Form.Item label="联系电话" name="phone">
+            <Form.Item
+              label="联系电话"
+              name="phone"
+              className={Object.hasOwn(diffObj, 'phone') ? styles.diffKey : ''}
+            >
               <Input />
             </Form.Item>
           </Col>
         </Row>
         <Row>
           <Col span={12}>
-            <Form.Item label="合作状态" name="contractStatus">
+            <Form.Item
+              label="合作状态"
+              name="contractStatus"
+              className={Object.hasOwn(diffObj, 'contractStatus') ? styles.diffKey : ''}
+            >
               {/* 0 进行中  1 合作终止  2 审核中*/}
               <Switch defaultChecked={editItem.contractStatus == '0'} />
             </Form.Item>
@@ -95,19 +123,36 @@ export default function CarrierModal(props: any) {
         </Row>
         <Row>
           <Col span={12}>
-            <Form.Item label="公司资质" name="qualification">
+            <Form.Item
+              label="公司资质"
+              name="qualification"
+              className={Object.hasOwn(diffObj, 'qualification') ? styles.diffKey : ''}
+            >
               <Input maxLength={50} />
             </Form.Item>
           </Col>
           <Col span={12}>
-            <Form.Item label="合同有效期" name="contractTime">
+            <Form.Item
+              label="合同有效期"
+              name="contractTime"
+              className={
+                Object.hasOwn(diffObj, 'contractStartTime') ||
+                Object.hasOwn(diffObj, 'contractEndTime')
+                  ? styles.diffKey
+                  : ''
+              }
+            >
               <RangePicker style={{ width: '100%' }} placeholder="" />
             </Form.Item>
           </Col>
         </Row>
         <Row>
           <Col span={12}>
-            <Form.Item label="营业执照" name="businessLicenseFileId">
+            <Form.Item
+              label="营业执照"
+              name="businessLicenseFileId"
+              className={Object.hasOwn(diffObj, 'businessLicenseFileId') ? styles.diffKey : ''}
+            >
               {editItem.businessLicenseFileId ? (
                 businessLicenseError ? (
                   <span
@@ -129,7 +174,11 @@ export default function CarrierModal(props: any) {
             </Form.Item>
           </Col>
           <Col span={12}>
-            <Form.Item label="道路运输许可证" name="transportPermitFileId">
+            <Form.Item
+              label="道路运输许可证"
+              name="transportPermitFileId"
+              className={Object.hasOwn(diffObj, 'transportPermitFileId') ? styles.diffKey : ''}
+            >
               {editItem.transportPermitFileId ? (
                 transportPermitError ? (
                   <span
@@ -153,7 +202,13 @@ export default function CarrierModal(props: any) {
         </Row>
         <Row>
           <Col span={12}>
-            <Form.Item label="备注" name="remark" className={styles.textarea}>
+            <Form.Item
+              label="备注"
+              name="remark"
+              className={`${styles.textarea}, ${
+                Object.hasOwn(diffObj, 'remark') ? styles.diffKey : ''
+              }`}
+            >
               <TextArea maxLength={1000} placeholder="备注（不超过1000字）" />
             </Form.Item>
           </Col>

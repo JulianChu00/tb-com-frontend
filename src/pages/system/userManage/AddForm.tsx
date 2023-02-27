@@ -62,7 +62,6 @@ const onSelect = (selectedKeysValue: React.Key[], info: any) => {
     setAddFormVisible(false);
     setEditItem({});
     setLoading(false)
-
   };
   const onFinish = (values: any) => {
     setLoading(true)
@@ -103,7 +102,9 @@ const onSelect = (selectedKeysValue: React.Key[], info: any) => {
         else{
           message.error(res.msg)
         }
-      });
+      }).finally(()=>{
+        setLoading(false)
+      })
     } else {
       UsersAdd(params).then((res: any) => {
         if(res.code==200){
@@ -114,7 +115,9 @@ const onSelect = (selectedKeysValue: React.Key[], info: any) => {
         else{
           message.error(res.msg)
         }
-      });
+      }).finally(()=>{
+        setLoading(false)
+      })
     }
   };
   // useEffect(()=>{

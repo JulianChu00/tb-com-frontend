@@ -15,7 +15,7 @@ import type { ActionType } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
 import { logisticsOrderStatusList, orderStatusList, urgentStatusList } from '@/utils/common';
 import { getOrderColdList, getModelFile } from '@/services/Logistics';
-import { getDictDataList } from '@/services/Common';
+import { getDictDataList, getOwnRoleRegionList } from '@/services/Common';
 
 import OrganizationTreeSelect from '@/components/organization/OrganizationTreeSelect';
 import UploadFileModal from '@/components/Upload/UploadFileModal';
@@ -28,10 +28,12 @@ export default function ColdOrderListManage() {
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [deptNo, setDeptNo] = useState(''); //导出loading
   const [dictData, setDictData] = useState({}); //订单类型
+  const [deptList, setDeptList] = useState([]); //组织&部门列表
 
   // 缓存组件激活时触发
   useActivate(() => {
     if (!sessionStorage.getItem('alive')) reset();
+    getUserRegionList();
   });
   // 获取冷链订单类型
   const queryDictData = () => {
@@ -52,8 +54,25 @@ export default function ColdOrderListManage() {
       }
     });
   };
+  // 格式化数据成valueEnum格式
+  const formatDept = (deptList:Array<[]>)=>{
+    const result = {}
+    deptList.forEach((item:any)=>{
+      result[item.deptId] = item.deptName
+    })
+    return result
+  }
+  // 获取当前登录人对应角色大区列表
+  const getUserRegionList = () => {
+    getOwnRoleRegionList().then((res:any)=>{
+      if(res.code==200){
+        setDeptList(res.data)
+      }
+    })
+  };
   useEffect(() => {
     queryDictData();
+    getUserRegionList()
   }, []);
   const columns = [
     {
@@ -89,7 +108,9 @@ export default function ColdOrderListManage() {
       hideInTable: true,
       dataIndex: 'deptNo',
       formItemProps: { label: '组织&部门' },
-      renderFormItem: () => {
+      valueType: 'select',
+      valueEnum: formatDept(deptList),
+      /* renderFormItem: () => {
         return (
           <OrganizationTreeSelect
             showSearch={true}
@@ -98,7 +119,7 @@ export default function ColdOrderListManage() {
             }}
           />
         );
-      },
+      }, */
     },
     {
       title: '创建时间',

@@ -3,7 +3,7 @@
  * @Description:计费规则-客户结算规则
  * @Autor: zsf
  * @Date: 2022-12-01 13:32:32
- * @LastEditTime: 2022-12-01 14:18:14
+ * @LastEditTime: 2023-02-24 09:34:56
  */
 
 import React, { useEffect, useState, useRef } from 'react';
@@ -26,19 +26,21 @@ const { cloneDeep } = lodash;
 import PaginationIndex from '@/pages/expense/components/PaginationIndex';
 import { getAllSettleRule, updateFeeSwitch, updateMainRules } from '@/services/Rules';
 import { getAllL3DeptList } from '@/services/System';
+import { getOwnRoleRegionList } from '@/services/Common';
 import FixedFeeModal from './components/FixedFeeModal';
 import FeeDescriptionModal from './components/FeeDescriptionModal';
 import PigTransferRulesModal from './components/PigTransferRulesModal';
 import FeedTransModalRulesModal from './components/FeedTransModal';
 import SecondPigSlaughterRulesTransModal from './components/SecondPigSlaughterTransModal';
 import PigSlaughterTransModalRulesModal from './components/PigSlaughterTransModal';
+import FixedCarModal from './components/FixedCarModal';
 
 export default function CustomerTab() {
   const tableRef = useRef<ActionType>();
 
   const [tableData, setTableData] = useState([]); //表格数据
   const [totalData, setTotalData] = useState(0); //表格总数
-
+  const [yData, setYData] = useState(300); //table 纵向滚动距离
   const [loading, setLoading] = useState(false);
   const [deptList, setDeptList] = useState([]); //大区列表
   const [carSubAttributeList, setCarSubAttributeList] = useState([]); // 车辆用途下拉（子属性）
@@ -50,6 +52,7 @@ export default function CustomerTab() {
   const [feedTransModal, setFeedTransModal] = useState(false); // 饲料运输规则详情弹窗
   const [pigSlaughterTransModal, setPigSlaughterTransModal] = useState(false); // 肥猪送宰规则详情弹窗
   const [secondPigSlaughterTransModal, setSecondPigSlaughterTransModal] = useState(false); // 肥猪送宰（二次育肥）规则详情弹窗
+  const [fixedCarModal, setFixedCarModal] = useState(false); // 固定场车辆规则详情弹窗
   const [editableKeys, setEditableRowKeys] = useState<React.Key[]>(() => []);
   const [feeSwitchparams, setFeeSwitchparams] = useState({});
   const [queryParams, setQueryParams] = useState({});
@@ -73,7 +76,15 @@ export default function CustomerTab() {
     }
     return obj;
   };
-  const queryAllL3DeptList = () => {
+  // 获取当前登录人对应角色大区列表
+  const getUserRegionList = () => {
+    getOwnRoleRegionList().then((res: any) => {
+      if (res.code == 200) {
+        setDeptList(res.data);
+      }
+    });
+  };
+  /* const queryAllL3DeptList = () => {
     getAllL3DeptList().then((res: any) => {
       if (res.code === 200) {
         const filterArr = res.data?.filter((val: any) => val.email == '3');
@@ -82,7 +93,7 @@ export default function CustomerTab() {
         setDeptList([]);
       }
     });
-  };
+  }; */
   // 处理查询参数
   const handleParams = (params: any, pages: any) => {
     // 查询条件删除前后多余空格
@@ -125,7 +136,10 @@ export default function CustomerTab() {
   useEffect(() => {
     queryDataList();
     getListByDict();
-    queryAllL3DeptList();
+    getUserRegionList();
+    // setTimeout(() => {
+    //   setYData(getResidueHeightByDOMRect(0));
+    // }, 0);
   }, []);
   // 分页查询
   const handlePageParams = (obj: any) => {
@@ -163,6 +177,11 @@ export default function CustomerTab() {
   // 查看单个规则详情
   const viewRulesDetail = (row: any) => {
     setCurrentRow(row);
+
+    if (row.carTypeCode === 10) {
+      setFixedCarModal(true);
+      return;
+    }
     switch (row.orderType) {
       case 1:
         setFeedTransModal(true);
@@ -287,6 +306,7 @@ export default function CustomerTab() {
       key: 'orderTypeDesc',
       align: 'center',
       search: false,
+      fixed: 'left',
       children: [
         {
           title: '大区',
@@ -301,6 +321,7 @@ export default function CustomerTab() {
               return { rowSpan: record.rowSpan };
             }
           },
+          fixed: 'left',
         },
         {
           title: '业务类型',
@@ -315,6 +336,7 @@ export default function CustomerTab() {
               return { rowSpan: record.rowSpan2 };
             }
           },
+          fixed: 'left',
         },
         {
           title: '车辆属性',
@@ -326,6 +348,7 @@ export default function CustomerTab() {
           valueEnum: formatDictData(carSubAttributeList),
           readonly: '车辆属性',
           ellipsis: true,
+          fixed: 'left',
         },
         {
           title: '车辆类型',
@@ -337,16 +360,16 @@ export default function CustomerTab() {
           valueEnum: formatDictData(carTypeList),
           readonly: '车辆类型',
           ellipsis: true,
+          fixed: 'left',
         },
       ],
     },
     {
       title: '计费项（【√】表示该计费项为手动输入，【--】代表该计费项无需结算）',
-      dataIndex: 'orderTypeDesc',
-      key: 'orderTypeDesc',
+      dataIndex: 'calcRuleDesc',
+      key: 'calcRuleDesc',
       align: 'center',
       search: false,
-
       children: [
         {
           title: () => {
@@ -642,6 +665,10 @@ export default function CustomerTab() {
       readonly: '计费开关',
       valueType: 'switch',
       renderFormItem: ({ index }, { record }) => {
+        // carTypeDesc是固定场车辆 并且关闭 不显示
+        if (record.carTypeDesc == '固定场车辆' && !record.billingSwitch) {
+          return <span>-</span>;
+        }
         return (
           <Popconfirm
             title={`确定${tableData[index].billingSwitch == 1 ? '关闭' : '开启'}计费开关吗?`}
@@ -666,6 +693,9 @@ export default function CustomerTab() {
         );
       },
       render: (text, record) => {
+        if (record.carTypeDesc == '固定场车辆' && !record.billingSwitch) {
+          return <span>-</span>;
+        }
         return (
           <Popconfirm
             title={`确定${record.billingSwitch == 1 ? '关闭' : '开启'}计费开关吗?`}
@@ -698,6 +728,9 @@ export default function CustomerTab() {
       fixed: 'right',
       valueType: 'option',
       render: (text, record, _, action) => {
+        if (record.carTypeDesc == '固定场车辆' && !record.billingSwitch) {
+          return <span>-</span>;
+        }
         return (
           <Space size="middle" className={styles.action}>
             <SearchOutlined onClick={() => viewDetail(record)} />
@@ -743,6 +776,11 @@ export default function CustomerTab() {
     pigSlaughterTransModal,
     setPigSlaughterTransModal,
   };
+  const FixedCarModalProps = {
+    currentRow,
+    fixedCarModal,
+    setFixedCarModal,
+  };
   return (
     <GridContent>
       {fixedFeeModalVisible ? <FixedFeeModal {...FixedFeeModalProps} /> : ''}
@@ -759,6 +797,7 @@ export default function CustomerTab() {
       ) : (
         ''
       )}
+      {fixedCarModal ? <FixedCarModal {...FixedCarModalProps} /> : ''}
       <ProTable
         columns={columns}
         loading={loading}

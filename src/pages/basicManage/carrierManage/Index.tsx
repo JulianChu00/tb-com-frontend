@@ -13,8 +13,8 @@ import { useModel } from 'umi';
 import { ProList } from '@ant-design/pro-components';
 import { Button, Space, Modal, message, Badge } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
-import { getFilePath } from '@/services/Common';
-import { getAllL3DeptList } from '@/services/System';
+import { getFilePath, getOwnRoleRegionList } from '@/services/Common';
+// import { getAllL3DeptList } from '@/services/System';
 import {
   getCarrierList,
   getCarrierById,
@@ -24,7 +24,7 @@ import {
 } from '@/services/Basic';
 import styles from './carrierStyle.less';
 import AddForm from './add/AddForm';
-import { getMomentDate, exportFile } from '@/utils/utils';
+import { getMomentDate, exportFile, isWeakRole } from '@/utils/utils';
 import { IMAGE_PATH, carrierType } from '@/utils/common';
 import { getRole } from '@/utils/session';
 import { LoadingG } from '@/components/Loading';
@@ -43,9 +43,13 @@ export default function Index() {
   const ref = useRef<ActionType>();
 
   const { initialState } = useModel('@@initialState');
-  const currentDeptList = initialState?.currentUser?.depts;
-  const isAdmin = JSON.parse(getRole()); //是否是管理员
-  const [deptList, setDeptList] = useState([]); //大区列表
+  const currentUser: any = initialState?.currentUser;
+  const currentUserRole = currentUser.roles || [];
+  const needCheckRole = isWeakRole(currentUserRole); // 需要做判断的角色(物流调度角色、大区物流经理且承运商是第三方时方可操作)
+  // const currentDeptList = initialState?.currentUser?.depts;
+  const isAdmin = (getRole() && JSON.parse(getRole())) || false; //是否是管理员
+  const [currentDeptList, setCurrentDeptList] = useState([]); //大区列表
+  const [deptList, setDeptList] = useState([]); // 同上，为了最小改动，保留原来的数据定义
   const [selectRowKey, setSelectRowKey] = useState<React.Key[]>([]); //选中数据
   const [selectRowItem, setSelectRowItem] = useState([]); //选中数据
   const [exportLoading, setExportLoading] = useState(false); //下载loading
@@ -67,26 +71,48 @@ export default function Index() {
       });
       if (approvalPending) {
         message.warning('无法操作审核中的数据');
-      }else{
-        setSelectRowKey(selectedRowKeys);
-        setSelectRowItem(selectedRows);
+      } else {
+        let result = true;
+        if (needCheckRole) {
+          selectedRows.forEach((item: any) => {
+            if (item.carrierType === '0') {
+              message.warning('当前用户角色无法操作自营数据');
+              result = false;
+            }
+          });
+        }
+        if (result) {
+          setSelectRowKey(selectedRowKeys);
+          setSelectRowItem(selectedRows);
+        }
       }
     },
     selectedRowKeys: selectRowKey,
   };
   useEffect(() => {
-    queryAllL3DeptList();
+    // queryAllL3DeptList(); 用下面的接口替换
+    getUserRegionList();
   }, []);
 
-  const queryAllL3DeptList = () => {
-    getAllL3DeptList().then((res: any) => {
-      if (res.code === 200) {
+  // 获取当前登录人对应角色大区列表
+  const getUserRegionList = () => {
+    getOwnRoleRegionList().then((res: any) => {
+      if (res.code == 200) {
+        setCurrentDeptList(res.data);
         setDeptList(res.data);
-      } else {
-        setDeptList([]);
       }
     });
   };
+
+  // const queryAllL3DeptList = () => {
+  //   getAllL3DeptList().then((res: any) => {
+  //     if (res.code === 200) {
+  //       setDeptList(res.data);
+  //     } else {
+  //       setDeptList([]);
+  //     }
+  //   });
+  // };
   // 刷新列表
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数据
@@ -390,6 +416,10 @@ export default function Index() {
           return {
             onClick: (event) => {
               if (record.contractStatus !== '2') {
+                if (needCheckRole && record.carrierType === '0') {
+                  message.warning('当前用户角色无法操作自营数据');
+                  return;
+                }
                 // 审核中的数据不算
                 if (selectRowKey.includes(record.id)) {
                   let newKeyArr = selectRowKey.filter((it: any) => it !== record.id);
@@ -400,7 +430,7 @@ export default function Index() {
                 }
                 setSelectRowKey([...selectRowKey, record.id]);
                 setSelectRowItem([...selectRowItem, record]);
-              }else{
+              } else {
                 message.warning('无法操作审核中的数据');
               }
             },

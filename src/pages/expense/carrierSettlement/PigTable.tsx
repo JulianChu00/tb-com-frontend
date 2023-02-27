@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-02-21 08:56:20
+ * @LastEditTime: 2023-02-27 14:51:32
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -22,6 +22,7 @@ import {
 } from '@/utils/utils';
 import { getCarrierList } from '@/services/Basic';
 import {
+  resetSettlement,
   carrierPigList,
   carrierPigCompositeSubmit,
   carrierPigFinanceSubmit,
@@ -277,7 +278,9 @@ function PigTable(props: any, ref: any) {
       ...restParams,
       settleTimeStart: settleTime ? moment(settleTime[0]).format('YYYY-MM-DD') : '',
       settleTimeEnd: settleTime ? moment(settleTime[1]).format('YYYY-MM-DD') : '',
-      stateOperateTimeStart: stateOperateTime ? moment(stateOperateTime[0]).format('YYYY-MM-DD') : '',
+      stateOperateTimeStart: stateOperateTime
+        ? moment(stateOperateTime[0]).format('YYYY-MM-DD')
+        : '',
       stateOperateTimeEnd: stateOperateTime ? moment(stateOperateTime[1]).format('YYYY-MM-DD') : '',
       transportCreateTimeStart: transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
       transportCreateTimeEnd: transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
@@ -665,6 +668,18 @@ function PigTable(props: any, ref: any) {
     setNodeModalVisible(true);
   };
 
+  // 重新结算
+  const handleResetSettlement = (transportOrderNo: string) => {
+    resetSettlement(transportOrderNo).then((res: any) => {
+      if (res.code == 200) {
+        message.success('重新结算成功');
+        refreshData();
+      } else {
+        message.error(res.msg || '重新结算失败！');
+      }
+    });
+  };
+
   const columns = [
     {
       title: '承运商名称',
@@ -734,44 +749,46 @@ function PigTable(props: any, ref: any) {
       width: 150,
       search: false,
       render: (text: string, record: any) => {
-        // const {
-        //   transportOrderTime,
-        //   startPoint,
-        //   loadingPoint,
-        //   carrierName,
-        //   plateNumber,
-        //   driverName,
-        //   unloadingPoint,
-        //   endPoint,
-        //   manageCompanyDesc,
-        // } = record;
+        const {
+          transportOrderTime,
+          startPoint,
+          loadingPoint,
+          carrierName,
+          plateNumber,
+          driverName,
+          unloadingPoint,
+          endPoint,
+          manageCompanyDesc,
+          carCarrierName, // 车辆的承运商名称
+          carManageCompanyDesc, // 车辆管理公司名称
+        } = record;
         return (
-          // <Tooltip
-          //   placement="top"
-          //   title={
-          //     <div>
-          //       <div>运输单时间：{transportOrderTime}</div>
-          //       <div>承运商-所属公司：{carrierName}</div>
-          //       <div>承运商-管理公司：{manageCompanyDesc}</div>
-          //       <div>
-          //         司机：{driverName} 车牌：{plateNumber}
-          //       </div>
-          //       <div>起点：{startPoint}</div>
-          //       <div>装货点：{loadingPoint}</div>
-          //       <div>卸货点：{unloadingPoint}</div>
-          //       <div>终点：{endPoint}</div>
-          //     </div>
-          //   }
-          // >
-          <span
-            className={styles1.operateText}
-            onClick={() => {
-              goToTransportOrderDetail(text);
-            }}
+          <Tooltip
+            placement="top"
+            title={
+              <div>
+                <div>运输单时间：{transportOrderTime}</div>
+                <div>承运商-所属公司：{carCarrierName}</div>
+                <div>承运商-管理公司：{carManageCompanyDesc}</div>
+                <div>
+                  司机：{driverName} 车牌：{plateNumber}
+                </div>
+                <div>起点：{startPoint}</div>
+                <div>装货点：{loadingPoint}</div>
+                <div>卸货点：{unloadingPoint}</div>
+                <div>终点：{endPoint}</div>
+              </div>
+            }
           >
-            {text}
-          </span>
-          // </Tooltip>
+            <span
+              className={styles1.operateText}
+              onClick={() => {
+                goToTransportOrderDetail(text);
+              }}
+            >
+              {text}
+            </span>
+          </Tooltip>
         );
       },
     },
@@ -904,7 +921,7 @@ function PigTable(props: any, ref: any) {
         //       <InputNumber
         //         style={{ width: '100%' }}
         //         value={text}
-        //         step={0.01}
+        //         controls={false}
         //         precision={2}
         //         onInput={(value) => {
         //           handleInputChange(value, 'totalMileage', record.id);
@@ -928,7 +945,7 @@ function PigTable(props: any, ref: any) {
         //     <InputNumber
         //       style={{ width: '100%' }}
         //       value={text}
-        //       step={0.01}
+        //       controls={false}
         //       precision={2}
         //       onInput={(value) => {
         //         handleInputChange(value, 'heavyVehicleMileage', record.id);
@@ -952,7 +969,7 @@ function PigTable(props: any, ref: any) {
             <InputNumber
               style={{ width: '100%' }}
               value={text}
-              step={0.01}
+              controls={false}
               precision={2}
               onInput={(value) => {
                 handleInputChange(value, 'settlementMileage', record.id);
@@ -981,6 +998,7 @@ function PigTable(props: any, ref: any) {
                 <InputNumber
                   value={text}
                   style={{ width: '100%' }}
+                  controls={false}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'carWashingFee', record.id);
@@ -1005,6 +1023,7 @@ function PigTable(props: any, ref: any) {
                   value={text}
                   style={{ width: '100%' }}
                   precision={2}
+                  controls={false}
                   onChange={(value) => {
                     handleInputChange(value, 'cateringFee', record.id);
                   }}
@@ -1027,6 +1046,7 @@ function PigTable(props: any, ref: any) {
                 <InputNumber
                   value={text}
                   style={{ width: '100%' }}
+                  controls={false}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'hotelExpense', record.id);
@@ -1050,6 +1070,7 @@ function PigTable(props: any, ref: any) {
                 <InputNumber
                   style={{ width: '100%' }}
                   value={text}
+                  controls={false}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'ureaFee', record.id);
@@ -1074,6 +1095,7 @@ function PigTable(props: any, ref: any) {
                   style={{ width: '100%' }}
                   value={text}
                   precision={2}
+                  controls={false}
                   onChange={(value) => {
                     handleInputChange(value, 'otherExpenses', record.id);
                   }}
@@ -1097,6 +1119,7 @@ function PigTable(props: any, ref: any) {
                   value={text}
                   style={{ width: '100%' }}
                   precision={2}
+                  controls={false}
                   onChange={(value) => {
                     handleInputChange(value, 'tollInAdvance', record.id);
                   }}
@@ -1120,6 +1143,7 @@ function PigTable(props: any, ref: any) {
                   value={text}
                   style={{ width: '100%' }}
                   precision={2}
+                  controls={false}
                   onChange={(value) => {
                     handleInputChange(value, 'fuelInAdvance', record.id);
                   }}
@@ -1128,6 +1152,14 @@ function PigTable(props: any, ref: any) {
             }
             return <span>{text}</span>;
           },
+        },
+        {
+          title: '重车过桥过路费',
+          dataIndex: 'heavyVehicleToll',
+          key: 'heavyVehicleToll',
+          width: 80,
+          align: align,
+          search: false,
         },
         {
           title: '租赁费(包月)',
@@ -1142,6 +1174,7 @@ function PigTable(props: any, ref: any) {
           //       <InputNumber
           //         style={{ width: '100%' }}
           //         value={text}
+          //         controls={false}
           //         precision={2}
           //         onChange={(value) => {
           //           handleInputChange(value, 'rentalFee', record.id);
@@ -1173,6 +1206,7 @@ function PigTable(props: any, ref: any) {
                 <InputNumber
                   value={text}
                   style={{ width: '100%' }}
+                  controls={false}
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'lossPenalty', record.id);
@@ -1218,10 +1252,7 @@ function PigTable(props: any, ref: any) {
       align: align,
       valueType: 'dateRange',
       // 默认当月1号到今天
-      initialValue: [
-        moment().startOf('month').format('YYYY-MM-DD'),
-        moment().format('YYYY-MM-DD'),
-      ],
+      initialValue: [moment().startOf('month').format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
       render: (text: string, record: any) => {
         return (
           <span>{record.createTime ? moment(record.createTime).format(DEFAULT_FORMAT) : ''}</span>
@@ -1507,6 +1538,22 @@ function PigTable(props: any, ref: any) {
                 }}
               >
                 人工计算
+              </div>
+            ) : (
+              ''
+            )}
+            {([1, 2].includes(stateCode) && isZHBCheck) ||
+            ([3, 4, 5, 6].includes(stateCode) && isCWBCheck) ? (
+              <div style={{ color: '#1890ff', cursor: 'pointer' }}>
+                <Popconfirm
+                  placement="topRight"
+                  title="是否确认删除结算单及相关联的其他结算单？"
+                  okText="确认"
+                  cancelText="取消"
+                  onConfirm={() => handleResetSettlement(record.transportOrderNo)}
+                >
+                  重新结算
+                </Popconfirm>
               </div>
             ) : (
               ''
