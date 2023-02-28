@@ -82,10 +82,8 @@ const MapContainer = (props: any) => {
               if (status === 'complete' && result.info === 'OK') {
                 endPoint = [result.geocodes[0].location.lng, result.geocodes[0].location.lat];
                 setPointArr([startPoint.toString(), endPoint.toString()]);
-                let path = [
-                  { lnglat: startPoint, keyword: loadingFarm },
-                  { lnglat: endPoint, keyword: unloadingFarm },
-                ];
+                let path = [{ lnglat: startPoint }, { lnglat: endPoint }];
+                getText(AMap, map, startPoint, endPoint);
                 const truckdriving = new AMap.TruckDriving({
                   size: 2,
                   map: map,
@@ -94,7 +92,8 @@ const MapContainer = (props: any) => {
                 truckdriving.search(path, function (status, result) {
                   if (status === 'complete') {
                     const { routes } = result;
-                    const distance = routes[0].distance;
+                    // 换算成公里
+                    const distance = routes[0].distance / 1000;
                     inputOnChange(
                       Number(distance.toFixed(2)),
                       journeyInfo,
@@ -118,11 +117,48 @@ const MapContainer = (props: any) => {
     const obj = { ...mileageAndFeeInfo, [key.split('.')[0]]: subObj };
     updateData(obj, 'mileageAndFeeInfo');
   };
+  const getText = (AMap: any, map: any, startPoint: any, endPoint: any) => {
+    var text1 = new AMap.Text({
+      text: loadingFarm,
+      anchor: 'center', // 设置文本标记锚点
+      draggable: false,
+      angle: 10,
+      style: {
+        'border-radius': '.25rem',
+        'background-color': 'white',
+        'border-width': 0,
+        'box-shadow': '0 2px 6px 0 rgba(114, 124, 245, .5)',
+        'text-align': 'center',
+        'font-size': '14px',
+        color: 'blue',
+      },
+      position: startPoint,
+    });
+    var text2 = new AMap.Text({
+      text: unloadingFarm,
+      anchor: 'center', // 设置文本标记锚点
+      draggable: false,
+      angle: 10,
+      style: {
+        'border-radius': '.25rem',
+        'background-color': 'white',
+        'border-width': 0,
+        'box-shadow': '0 2px 6px 0 rgba(114, 124, 245, .5)',
+        'text-align': 'center',
+        'font-size': '14px',
+        color: 'blue',
+      },
+      position: endPoint,
+    });
+    text1.setMap(map);
+    text2.setMap(map);
+  };
 
   return (
     <div className={styles['map-modal-mask']} style={{ display: mapVisible ? 'block' : 'none' }}>
       <div className={styles['map-modal-warp']}>
         <div className={styles['map-modal-icon']}>
+          <span className={styles['modal-title']}>货车导航路线</span>
           <CloseOutlined onClick={handleCancel} />
         </div>
         <div className={styles['map-modal-container']}>

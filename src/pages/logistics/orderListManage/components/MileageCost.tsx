@@ -251,7 +251,7 @@ export default function MileageCost(props: any) {
                     transportOrderInfo.status == '5' ||
                     transportOrderInfo.operationStatus == '2' ||
                     (journeyInfo.loadedVehicleMileage !== null &&
-                      journeyInfo.loadedVehicleMileage >0)
+                      journeyInfo.loadedVehicleMileage > 0)
                       ? 'none'
                       : 'block',
                 }}
@@ -262,9 +262,9 @@ export default function MileageCost(props: any) {
             <Descriptions.Item
               label={
                 <span
-                // onClick={() => {
-                //   setMapVisible(true);
-                // }}
+                  onClick={() => {
+                    setMapVisible(true);
+                  }}
                 >
                   *重车导航里程
                 </span>
