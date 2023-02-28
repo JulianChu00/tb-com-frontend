@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2023-02-21 15:11:09
+ * @LastEditTime: 2023-02-28 14:08:20
  */
 import React, { useState, useEffect } from 'react';
 import { Descriptions, Divider, Row, Col, Input, InputNumber, Select, Tooltip } from 'antd';
@@ -177,15 +177,15 @@ export default function MileageCost(props: any) {
                   display:
                     transportOrderInfo.status == '5' ||
                     transportOrderInfo.operationStatus == '2' ||
-                    (journeyInfo.fillInMileage !== null && journeyInfo.fillInMileage >= 0)
+                    (journeyInfo.fillInMileage !== null && journeyInfo.fillInMileage > 0)
                       ? 'none'
                       : 'block',
                 }}
               >
-                必填且不小于零
+                必填且大于零
               </div>
             </Descriptions.Item>
-            <Descriptions.Item label="全程导航里程" className={styles.rowStyle}>
+            <Descriptions.Item label="*全程导航里程" className={styles.rowStyle}>
               <InputNumber
                 min={0}
                 maxLength={50}
@@ -194,11 +194,32 @@ export default function MileageCost(props: any) {
                   transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
                 }
                 width="100%"
+                className={`${
+                  transportOrderInfo.status == '5' ||
+                  transportOrderInfo.operationStatus == '2' ||
+                  (journeyInfo.navigationMileage !== null && journeyInfo.navigationMileage >= 0)
+                    ? ''
+                    : styles.error
+                }`}
                 value={journeyInfo.navigationMileage}
                 onChange={(e) => {
                   inputOnChange(e, journeyInfo, 'journeyInfo.navigationMileage');
                 }}
               />
+              <div
+                style={{
+                  fontSize: 10,
+                  color: '#ff4d4f',
+                  display:
+                    transportOrderInfo.status == '5' ||
+                    transportOrderInfo.operationStatus == '2' ||
+                    (journeyInfo.navigationMileage !== null && journeyInfo.navigationMileage > 0)
+                      ? 'none'
+                      : 'block',
+                }}
+              >
+                必填且大于零
+              </div>
             </Descriptions.Item>
             <Descriptions.Item label="*重车里程" className={styles.rowStyle}>
               <InputNumber
@@ -230,20 +251,20 @@ export default function MileageCost(props: any) {
                     transportOrderInfo.status == '5' ||
                     transportOrderInfo.operationStatus == '2' ||
                     (journeyInfo.loadedVehicleMileage !== null &&
-                      journeyInfo.loadedVehicleMileage >= 0)
+                      journeyInfo.loadedVehicleMileage >0)
                       ? 'none'
                       : 'block',
                 }}
               >
-                必填且不小于零
+                必填且大于零
               </div>
             </Descriptions.Item>
             <Descriptions.Item
               label={
                 <span
-                  // onClick={() => {
-                  //   setMapVisible(true);
-                  // }}
+                // onClick={() => {
+                //   setMapVisible(true);
+                // }}
                 >
                   *重车导航里程
                 </span>
@@ -279,12 +300,12 @@ export default function MileageCost(props: any) {
                     transportOrderInfo.status == '5' ||
                     transportOrderInfo.operationStatus == '2' ||
                     (journeyInfo.loadedVehicleNavigationMileage !== null &&
-                      journeyInfo.loadedVehicleNavigationMileage >= 0)
+                      journeyInfo.loadedVehicleNavigationMileage > 0)
                       ? 'none'
                       : 'block',
                 }}
               >
-                必填且不小于零
+                必填且大于零
               </div>
             </Descriptions.Item>
             <Descriptions.Item label="*结算里程" className={styles.rowStyle}>
@@ -330,12 +351,12 @@ export default function MileageCost(props: any) {
                   display:
                     transportOrderInfo.status == '5' ||
                     transportOrderInfo.operationStatus == '2' ||
-                    (journeyInfo.settlementMileage !== null && journeyInfo.settlementMileage >= 0)
+                    (journeyInfo.settlementMileage !== null && journeyInfo.settlementMileage > 0)
                       ? 'none'
                       : 'block',
                 }}
               >
-                必填且不小于零
+                必填且大于零
               </div>
             </Descriptions.Item>
             <Descriptions.Item label="起点里程" className={styles.rowStyle}>
