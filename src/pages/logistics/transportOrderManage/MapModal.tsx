@@ -25,7 +25,6 @@ const MapContainer = (props: any) => {
 
   //   初始化地图
   const initMap = () => {
-    console.log(loadingFarm, 'loadingFarm');
     AMapLoader.load({
       key: '1d51eb6d7c511239f292add8631524d1',
       version: '2.0',
@@ -47,7 +46,7 @@ const MapContainer = (props: any) => {
       .then((AMap) => {
         const map = new AMap.Map('container', {
           resizeEnable: true,
-          zoom: 16,
+          zoom: 13,
         });
         const geolocation = new AMap.Geolocation({
           // 是否使用高精度定位，默认：true
@@ -83,21 +82,27 @@ const MapContainer = (props: any) => {
               if (status === 'complete' && result.info === 'OK') {
                 endPoint = [result.geocodes[0].location.lng, result.geocodes[0].location.lat];
                 setPointArr([startPoint.toString(), endPoint.toString()]);
-                // inputOnChange(Number(dis.toFixed(2)), journeyInfo, 'journeyInfo.zcdhlc');
-                // let path = [{ lnglat: startPoint }, { lnglat: endPoint }];
-                let path = [];
+                let path = [
+                  { lnglat: startPoint, keyword: loadingFarm },
+                  { lnglat: endPoint, keyword: unloadingFarm },
+                ];
                 const truckdriving = new AMap.TruckDriving({
                   size: 2,
                   map: map,
-                  panel: 'container',
+                  panel: 'panel',
                 });
-                path.push({ lnglat: [116.321354, 39.896436] }); //途径
-                path.push({ lnglat: [116.407012, 39.992093] }); //终点
                 truckdriving.search(path, function (status, result) {
-                  console.log(status, 'status');
-                  console.log(result, 'result');
+                  if (status === 'complete') {
+                    const { routes } = result;
+                    const distance = routes[0].distance;
+                    inputOnChange(
+                      Number(distance.toFixed(2)),
+                      journeyInfo,
+                      'journeyInfo.loadedVehicleNavigationMileage',
+                    );
+                  }
                 });
-                // ******
+                map.setFitView();
               }
             });
           }
@@ -107,9 +112,12 @@ const MapContainer = (props: any) => {
         console.log(e);
       });
   };
-  const url = `https://www.amap.com/dir?`;
 
-  const a = `from[name]=${loadingFarm}&form[lnglat]=${pointArr[0]}&to[name]=${unloadingFarm}&to[lnglat]=${pointArr[1]}&type=car&policy=1`;
+  const inputOnChange = (value: any, target: object, key: string) => {
+    const subObj = { ...target, [key.split('.')[1]]: value };
+    const obj = { ...mileageAndFeeInfo, [key.split('.')[0]]: subObj };
+    updateData(obj, 'mileageAndFeeInfo');
+  };
 
   return (
     <div className={styles['map-modal-mask']} style={{ display: mapVisible ? 'block' : 'none' }}>
@@ -117,11 +125,10 @@ const MapContainer = (props: any) => {
         <div className={styles['map-modal-icon']}>
           <CloseOutlined onClick={handleCancel} />
         </div>
-        <div
-          id="container"
-          className={styles['map-modal-content']}
-          style={{ display: 'none' }}
-        ></div>
+        <div className={styles['map-modal-container']}>
+          <div id="container" className={styles['map-modal-content']}></div>
+          <div className={styles['map-panel']} id="panel"></div>
+        </div>
       </div>
     </div>
   );

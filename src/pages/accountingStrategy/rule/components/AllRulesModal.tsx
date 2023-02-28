@@ -3,7 +3,7 @@
  * @Description: 所有业务类型规则
  * @Autor: zsf
  * @Date: 2023-02-27 11:03:19
- * @LastEditTime: 2023-02-27 14:38:14
+ * @LastEditTime: 2023-02-27 15:49:10
  */
 
 import React, { useState } from 'react';
@@ -63,6 +63,22 @@ export default function AllRulesModal(props: any) {
   const editRow = (row: any, status: boolean = true) => {
     inputChange(row, 'isEditing', status);
   };
+
+  const addRow = () => {
+    const newLine = {
+      id: 'add' + Date.now(),
+      isEditing: true,
+      carTypeDesc: '固定场车牌',
+      mileageFeeValue: 0,
+      rentalFeeValue: 0,
+      calcRuleDesc: '',
+      plateNumber: '',
+    };
+    const copy = [newLine, ...tableData];
+    setTableData(copy);
+    setTotal(copy.length);
+  };
+
   const handleSelect=(record:any)=>{
     setSelectItem(record)
     setFixedFeeModalVisible(true)
@@ -75,7 +91,7 @@ export default function AllRulesModal(props: any) {
       (!row.unitPrice && row.unitPrice != 0) ||
       (!row.fixedFee && row.fixedFee != 0)
     ) {
-      message.warning('运输区间、公里补贴费、固定费不能为空！');
+      message.warning('车牌号、尿素费、公里补贴费、租赁费、里程单价、吨位单价不能为空！');
       return;
     }
   };

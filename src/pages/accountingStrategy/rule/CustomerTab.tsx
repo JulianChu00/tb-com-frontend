@@ -3,7 +3,7 @@
  * @Description:计费规则-客户结算规则
  * @Autor: zsf
  * @Date: 2022-12-01 13:32:32
- * @LastEditTime: 2023-02-24 09:34:56
+ * @LastEditTime: 2023-02-27 16:55:18
  */
 
 import React, { useEffect, useState, useRef } from 'react';
@@ -34,10 +34,11 @@ import FeedTransModalRulesModal from './components/FeedTransModal';
 import SecondPigSlaughterRulesTransModal from './components/SecondPigSlaughterTransModal';
 import PigSlaughterTransModalRulesModal from './components/PigSlaughterTransModal';
 import FixedCarModal from './components/FixedCarModal';
+import AllRulesModalCopy from './components/AllRulesModalCopy';
 
 export default function CustomerTab() {
   const tableRef = useRef<ActionType>();
-
+  const [allRuleVisible, setAllRuleVisible]=useState(true)
   const [tableData, setTableData] = useState([]); //表格数据
   const [totalData, setTotalData] = useState(0); //表格总数
   const [yData, setYData] = useState(300); //table 纵向滚动距离
@@ -781,8 +782,13 @@ export default function CustomerTab() {
     fixedCarModal,
     setFixedCarModal,
   };
+  const AllRulesModalCopyProps={
+    allRuleVisible, setAllRuleVisible 
+  }
   return (
     <GridContent>
+
+      {allRuleVisible ? <AllRulesModalCopy {...AllRulesModalCopyProps} /> : ''}
       {fixedFeeModalVisible ? <FixedFeeModal {...FixedFeeModalProps} /> : ''}
       {feeDescriptionModalVisible ? <FeeDescriptionModal {...FeeDescriptionModalProps} /> : ''}
       {pigTransferModal ? <PigTransferRulesModal {...PigTransferRulesModalProps} /> : ''}
