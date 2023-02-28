@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-02-21 14:57:45
+ * @LastEditTime: 2023-02-28 13:49:39
  */
 import React, { useState, useEffect } from 'react';
 import { CheckCircleFilled, LeftOutlined } from '@ant-design/icons';
@@ -63,27 +63,27 @@ export default function TransportOrderDetail(props: object) {
         message.error(result.msg);
         return;
       }
-      const {orderGoods,transportOrderInfo}=result.data;
-      const deathQuantitySum=getArraySum(orderGoods,'deathQuantity');
-      const lackQuantitySum=getArraySum(orderGoods,'lackQuantity');
-      const lossQuantitySum=getArraySum(orderGoods,'lossQuantity');
+      const { orderGoods, transportOrderInfo } = result.data;
+      const deathQuantitySum = getArraySum(orderGoods, 'deathQuantity');
+      const lackQuantitySum = getArraySum(orderGoods, 'lackQuantity');
+      const lossQuantitySum = getArraySum(orderGoods, 'lossQuantity');
       setOrderDetail({
         ...result.data,
-        orderGoods:orderGoods.map((it:any)=>{
+        orderGoods: orderGoods.map((it: any) => {
           return {
             ...it,
-            deathQuantity:it.deathQuantity ||0,
-            lackQuantity:it.lackQuantity||0,
-            lossQuantity:it.lossQuantity||0
-          }
+            deathQuantity: it.deathQuantity || 0,
+            lackQuantity: it.lackQuantity || 0,
+            lossQuantity: it.lossQuantity || 0,
+          };
         }),
-        transportOrderInfo:{
+        transportOrderInfo: {
           ...transportOrderInfo,
-          lossQuantity:lossQuantitySum,
-          lackQuantity:lackQuantitySum,
-          deathQuantity:deathQuantitySum
-        }
-      })
+          lossQuantity: lossQuantitySum,
+          lackQuantity: lackQuantitySum,
+          deathQuantity: deathQuantitySum,
+        },
+      });
       setOrderStatusObj({
         orderStatus: result.data.transportOrderInfo?.status,
         statusDesc: result.data.transportOrderInfo?.statusDesc,
@@ -210,18 +210,21 @@ export default function TransportOrderDetail(props: object) {
           (ele.orderGoodsRequired == 1 && !ele.orderGoodsValue) ||
           (ele.attachmentRequired == 1 && !ele.attachmentValue)
         ) {
-         reject([false, '请通知司机完善节点信息后再操作']);
+          reject([false, '请通知司机完善节点信息后再操作']);
         }
       });
 
-      orderGoods.forEach((ele: any) => {
-        const existDataP = allPigType.filter((it: any) => it.dictValue === ele.goodsType) || [];
-        const existDataF = allFeedType.filter((it: any) => it.dictValue === ele.goodsType) || [];
+      // 订单页面---校验
+      if (from == 'orderList') {
+        orderGoods.forEach((ele: any) => {
+          const existDataP = allPigType.filter((it: any) => it.dictValue === ele.goodsType) || [];
+          const existDataF = allFeedType.filter((it: any) => it.dictValue === ele.goodsType) || [];
 
-        if (!existDataP.length && !existDataF.length) {
-          reject([false, '请完善货物信息']);
-        }
-      });
+          if (!existDataP.length && !existDataF.length) {
+            reject([false, '请完善货物信息']);
+          }
+        });
+      }
 
       for (const key in journeyInfo) {
         if (Object.prototype.hasOwnProperty.call(journeyInfo, key) && validateKey.includes(key)) {
@@ -244,9 +247,13 @@ export default function TransportOrderDetail(props: object) {
   const save = async () => {
     try {
       setLoading(true);
-      const { mileageAndFeeInfo, transportOrderInfo,orderGoods } = orderDetail;
+      const { mileageAndFeeInfo, transportOrderInfo, orderGoods } = orderDetail;
       transportOrderInfo.emptyMileage = null;
-      const result: any = await saveTransportOrder({ orderGoods,mileageAndFeeInfo, transportOrderInfo });
+      const result: any = await saveTransportOrder({
+        orderGoods,
+        mileageAndFeeInfo,
+        transportOrderInfo,
+      });
       setLoading(false);
       if (result.code != 200) {
         message.error(result.msg);
@@ -262,10 +269,14 @@ export default function TransportOrderDetail(props: object) {
   const confirmInfo = async () => {
     setConfirmVisible(false);
     try {
-      const { mileageAndFeeInfo, transportOrderInfo,orderGoods } = orderDetail;
+      const { mileageAndFeeInfo, transportOrderInfo, orderGoods } = orderDetail;
       transportOrderInfo.emptyMileage = null;
       setLoading(true);
-      const result: any = await confirmTransportOrder({ mileageAndFeeInfo, transportOrderInfo,orderGoods });
+      const result: any = await confirmTransportOrder({
+        mileageAndFeeInfo,
+        transportOrderInfo,
+        orderGoods,
+      });
       setLoading(false);
       if (result.code != 200) {
         message.error(result.msg);
@@ -311,7 +322,7 @@ export default function TransportOrderDetail(props: object) {
   const validateFn = async () => {
     try {
       const result = await validateData();
- 
+
       const params = orderDetail.transportOrderVehicle;
       const checkResult: any = await checkCarCarrierDriverBatch(params);
       if (checkResult.code == 500) {
