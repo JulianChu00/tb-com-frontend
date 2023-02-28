@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-02-28 13:49:39
+ * @LastEditTime: 2023-02-28 14:11:50
  */
 import React, { useState, useEffect } from 'react';
 import { CheckCircleFilled, LeftOutlined } from '@ant-design/icons';
@@ -201,6 +201,9 @@ export default function TransportOrderDetail(props: object) {
         'washingConsumption',
         'boardAndLodging',
         'nucleicAcidTestingFee',
+        'loadedVehicleNavigationMileage',
+        'navigationMileage',
+        'settlementMileage',
       ];
       nodeRequiredList.forEach((ele: any) => {
         if (
@@ -228,7 +231,8 @@ export default function TransportOrderDetail(props: object) {
 
       for (const key in journeyInfo) {
         if (Object.prototype.hasOwnProperty.call(journeyInfo, key) && validateKey.includes(key)) {
-          if (journeyInfo[key] === null) {
+        
+          if (!journeyInfo[key] || journeyInfo[key]<0) {
             reject([false, null]);
           }
         }
