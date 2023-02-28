@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-02-28 14:18:46
+ * @LastEditTime: 2023-02-28 14:58:06
  */
 import React, { useState, useEffect } from 'react';
 import { CheckCircleFilled, LeftOutlined } from '@ant-design/icons';
@@ -192,8 +192,8 @@ export default function TransportOrderDetail(props: object) {
       const { nodeRequiredList, mileageAndFeeInfo, orderGoods } = orderDetail;
       const { freightInfo, journeyInfo } = mileageAndFeeInfo;
       const validateKey = [
-        'fillInMileage',
-        'loadedVehicleMileage',
+        // 'fillInMileage',
+        // 'loadedVehicleMileage',
         'starPointMileage',
         'loadingMileage',
         'unloadingMileage',
@@ -201,10 +201,11 @@ export default function TransportOrderDetail(props: object) {
         'washingConsumption',
         'boardAndLodging',
         'nucleicAcidTestingFee',
-        'loadedVehicleNavigationMileage',
-        'navigationMileage',
-        'settlementMileage',
+        // 'loadedVehicleNavigationMileage',
+        // 'navigationMileage',
+        // 'settlementMileage',
       ];
+      const requiredKey=['fillInMileage','navigationMileage','loadedVehicleMileage','loadedVehicleNavigationMileage','settlementMileage']
       nodeRequiredList.forEach((ele: any) => {
         if (
           (ele.timeRequired == 1 && !ele.timeValue) ||
@@ -231,10 +232,16 @@ export default function TransportOrderDetail(props: object) {
 
       for (const key in journeyInfo) {
         if (Object.prototype.hasOwnProperty.call(journeyInfo, key) && validateKey.includes(key)) {
-        
-          if (!journeyInfo[key] || journeyInfo[key]<0) {
+         
+          if (journeyInfo[key] === null) {
             reject([false, null]);
           }
+        }
+        if (Object.prototype.hasOwnProperty.call(journeyInfo, key) && requiredKey.includes(key)) {
+          if (!Number(journeyInfo[key]) || journeyInfo[key]<0) {
+            reject([false, null]);
+          }
+
         }
       }
       for (const key in freightInfo) {
