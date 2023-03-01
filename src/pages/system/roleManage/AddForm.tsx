@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 15:10:50
- * @LastEditTime: 2023-03-01 12:19:48
+ * @LastEditTime: 2023-03-01 12:21:59
  */
 
 import React, { useState, useEffect } from 'react';
@@ -78,6 +78,15 @@ const AddForm: React.FC<addFromProps> = (props) => {
           item.label = item.dictLabel;
         });
         setRoleTypeList(data);
+        // 新增时默认选中本部门
+
+        const { roleId } = editItem;
+        if(!roleId){
+          form.setFieldsValue({
+            dataScope: '3',
+          });
+        }
+     
       } else {
         setRoleTypeList([]);
       }
@@ -211,7 +220,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
       >
         <Row>
           <Col span={12}>
-            <Form.Item label="角色序号" name="roleSort">
+            <Form.Item label="角色序号" name="roleSort" rules={[{ required: true }]}>
               <Input />
             </Form.Item>
           </Col>
@@ -265,10 +274,14 @@ const AddForm: React.FC<addFromProps> = (props) => {
             </Form.Item>
           </Col>
           <Col span={12}>
-            <Form.Item label="权限范围" name="dataScope">
+            <Form.Item label="权限范围" name="dataScope" rules={[{ required: true }]}>
               <Select onChange={handleChangePurview} options={roleTypeList} />
             </Form.Item>
-            <Form.Item label="数据权限" name="deptIds">
+            <Form.Item
+              label="数据权限"
+              name="deptIds"
+              rules={[{ required: form.getFieldValue('dataScope') == '2' ? true : false }]}
+            >
               {purview === '1' ? (
                 <span>全部数据权限</span>
               ) : purview === '3' ? (
