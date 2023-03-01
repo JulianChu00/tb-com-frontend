@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 15:10:50
- * @LastEditTime: 2022-07-13 13:33:03
+ * @LastEditTime: 2023-03-01 12:19:48
  */
 
 import React, { useState, useEffect } from 'react';
@@ -114,8 +114,10 @@ const AddForm: React.FC<addFromProps> = (props) => {
     setAutoExpandParent(false);
   };
   //点击复选框触发
-  const onCheck = (checkedKeysValue: React.Key[]) => {
-    setCheckedKeys(checkedKeysValue);
+  const onCheck = (checkedKeysValue: any, e: any) => {
+    // 选中的父节点
+    const checkedPkey = [...checkedKeysValue.checked, e.node.pkey];
+    setCheckedKeys([...new Set(checkedPkey)]);
     //checkedKeysValue就是选的所有数据
   };
   const resultChecked = checkedKeys['checked']
@@ -148,7 +150,8 @@ const AddForm: React.FC<addFromProps> = (props) => {
       roleKey,
       status,
       remark,
-      menuIds: resultChecked,
+      // menuIds: resultChecked,
+      menuIds: checkedKeys,
       menuCheckStrictly: checkedA[0] == 1 ? true : false,
       dataScope,
       deptIds: deptIds || checkedList,
@@ -236,12 +239,13 @@ const AddForm: React.FC<addFromProps> = (props) => {
         <Row>
           <Col span={12}>
             <Form.Item label="角色关联菜单" name="linkMenu" className={styles.textarea}>
-              <Checkbox.Group
+              {/* 2023-03-01版本去掉，默认就是父子联动 */}
+              {/* <Checkbox.Group
                 options={plainOptions}
                 style={{ marginBottom: '10px', marginTop: '5px' }}
                 defaultValue={menuCheckStrictly == true ? ['父子联动'] : ['']}
                 onChange={onLinkMeanuChange}
-              />
+              /> */}
               {datas?.length > 0 ? (
                 <Tree
                   checkable //节点前添加复选框
@@ -253,7 +257,8 @@ const AddForm: React.FC<addFromProps> = (props) => {
                   selectedKeys={selectedKeys}
                   treeData={datas} //数据，key唯一
                   showLine={true} //连接线
-                  checkStrictly={checkedA[0] == 1 ? false : true} //true父子不联动
+                  checkStrictly={true}
+                  // checkStrictly={checkedA[0] == 1 ? false : true} //true父子不联动
                   defaultExpandParent={false}
                 />
               ) : null}
@@ -269,12 +274,8 @@ const AddForm: React.FC<addFromProps> = (props) => {
               ) : purview === '3' ? (
                 <span>默认为当前角色的账号配置的大区</span>
               ) : purview === '2' ? (
-                  // <p>请选择角色对应的大区数据权限</p> 这个不能放开，会导致设置值失效
-                  <CheckboxGroup
-                    options={regionList}
-                    value={checkedList}
-                    onChange={selectRegion}
-                  />
+                // <p>请选择角色对应的大区数据权限</p> 这个不能放开，会导致设置值失效
+                <CheckboxGroup options={regionList} value={checkedList} onChange={selectRegion} />
               ) : (
                 ''
               )}
