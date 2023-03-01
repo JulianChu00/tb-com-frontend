@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-12 15:10:50
- * @LastEditTime: 2022-07-14 16:38:20
+ * @LastEditTime: 2023-03-01 10:55:42
  */
 
 import React, { useState, useEffect } from 'react';
@@ -85,7 +85,6 @@ const onSelect = (selectedKeysValue: React.Key[], info: any) => {
       sex,
       status,
       remark,
-      password: phonenumber,
       email,
       // deptId: selectDeptId==''? oldDeptId:parseInt(selectDeptId),
       roleIds: resultChecked//返回的角色的id
@@ -106,7 +105,10 @@ const onSelect = (selectedKeysValue: React.Key[], info: any) => {
         setLoading(false)
       })
     } else {
-      UsersAdd(params).then((res: any) => {
+      UsersAdd({
+        ...params,
+        password:phonenumber
+      }).then((res: any) => {
         if(res.code==200){
           message.success('新增成功！');
           refreshData();
