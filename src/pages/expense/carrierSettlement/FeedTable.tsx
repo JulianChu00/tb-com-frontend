@@ -3,7 +3,11 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
+<<<<<<< HEAD
+ * @LastEditTime: 2023-02-27 14:54:59
+=======
  * @LastEditTime: 2023-02-27 11:38:03
+>>>>>>> test
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Input } from 'antd';
@@ -486,7 +490,6 @@ function FeedTable(props: any, ref: any) {
       };
       // 当前行 是否修改过
       isEdited = JSON.stringify(initData) !== JSON.stringify(currentRow);
-
       if (isEdited) {
         dataParams = [restRecord];
       }
