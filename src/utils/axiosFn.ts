@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-19 08:31:58
- * @LastEditTime: 2022-08-01 15:26:39
+ * @LastEditTime: 2022-08-08 14:20:55
  */
 import createAxiosFn from '@/utils/request';
 // getToken ()是用来获取当前项目中的token的
@@ -36,11 +36,17 @@ export function apiPost(url: string, data: Object) {
     return new Promise((resolve, reject) => {
       return createAxiosFn('')
         .post(url, data)
-        .then((res) => {
+        .then((res:any) => {
           if (!res) {
             resolve('error');
             return;
           }
+          if(res.code===401){
+            history.push('/login')
+            resolve('error');
+            return
+          }
+  
           resolve(res)
 
         })
