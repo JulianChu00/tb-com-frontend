@@ -13,8 +13,6 @@ const MapContainer = (props: any) => {
   // 取出装货场、卸货场
   const { loadingFarm, unloadingFarm } = orderInfo;
 
-  const [pointArr, setPointArr] = useState([]);
-
   const handleCancel = () => {
     setMapVisible(false);
   };
@@ -69,7 +67,6 @@ const MapContainer = (props: any) => {
 
         const geocoder = new AMap.Geocoder({
           // city 指定进行编码查询的城市，支持传入城市名、adcode 和 citycode
-          city: loadingFarm,
         });
 
         geocoder.getLocation(loadingFarm, (status, result) => {
@@ -81,7 +78,6 @@ const MapContainer = (props: any) => {
             geocoder.getLocation(unloadingFarm, (status, result) => {
               if (status === 'complete' && result.info === 'OK') {
                 endPoint = [result.geocodes[0].location.lng, result.geocodes[0].location.lat];
-                setPointArr([startPoint.toString(), endPoint.toString()]);
                 let path = [{ lnglat: startPoint }, { lnglat: endPoint }];
                 getText(AMap, map, startPoint, endPoint);
                 const truckdriving = new AMap.TruckDriving({
