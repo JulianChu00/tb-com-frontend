@@ -10,6 +10,7 @@ import { EditableProTable } from '@ant-design/pro-components';
 import { cloneDeep, merge } from 'lodash';
 import PaginationIndex from '@/pages/expense/components/PaginationIndex';
 import { useModel } from 'umi';
+import { getAllLevelLoadingFactory } from '@/services/Common';
 interface modalProps {
   currentRow: object;
   feedTransModal: boolean;
@@ -27,6 +28,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
   const [editableKeys, setEditableRowKeys] = useState<React.Key[]>(() => []);
   const [allLoadingFarm, setAllLoadingFarm] = useState([]); // 所有装货场
   const [allUnloadingFarm, setAllUnloadingFarm] = useState([]); // 所有卸货场
+  const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场下拉
   const { feedTransModal, setFeedTransModal, currentRow } = props;
 
   const columns = [
@@ -265,9 +267,17 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
         message.error(err);
       });
   };
+  // 获取所有装卸货厂
+  const getAllFactory = () => {
+    getAllLevelLoadingFactory().then((res: any) => {
+      console.log('res.data===============>', res.data);
+      setAllLevelLoadingFactory(res.data || []);
+    });
+  };
   useEffect(() => {
+    getAllFactory();
     queryDetail();
-    getAllLoadingFarm()
+    getAllLoadingFarm();
     getAllUnloadingFarm();
   }, []);
   return (

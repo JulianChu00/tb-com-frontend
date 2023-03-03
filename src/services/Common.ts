@@ -37,3 +37,7 @@ export const getFilePath = async (id: string) => {
 export const getConfigKey = async (configKey: any) => {
   return await apiGet(`/system/config/getConfigByKey`, configKey)
 }
+// 获取所有装卸货场层级 
+export const getAllLevelLoadingFactory = async () => {
+  return await apiGet(`/logistics/feedFactory/getAllLevelLoadingFactory`, '')
+}
