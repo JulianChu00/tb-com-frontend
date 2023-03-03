@@ -3,7 +3,7 @@
  * @Description:计费规则-客户结算规则
  * @Autor: zsf
  * @Date: 2022-12-01 13:32:32
- * @LastEditTime: 2022-12-01 14:18:14
+ * @LastEditTime: 2023-02-27 16:55:18
  */
 
 import React, { useEffect, useState, useRef } from 'react';
@@ -18,12 +18,7 @@ import {
   InfoCircleOutlined,
 } from '@ant-design/icons';
 import { Tooltip, Space, Switch, message, InputNumber, Popconfirm } from 'antd';
-import {
-  useCallbackState,
-  formatDictData,
-  getRowSpanData,
-  getResidueHeightByDOMRect,
-} from '@/utils/utils';
+import { useCallbackState, formatDictData, getRowSpanData } from '@/utils/utils';
 import styles from './ruleStyle.less';
 import lodash, { get } from 'lodash';
 const { cloneDeep } = lodash;
@@ -31,16 +26,19 @@ const { cloneDeep } = lodash;
 import PaginationIndex from '@/pages/expense/components/PaginationIndex';
 import { getAllSettleRule, updateFeeSwitch, updateMainRules } from '@/services/Rules';
 import { getAllL3DeptList } from '@/services/System';
+import { getOwnRoleRegionList } from '@/services/Common';
 import FixedFeeModal from './components/FixedFeeModal';
 import FeeDescriptionModal from './components/FeeDescriptionModal';
 import PigTransferRulesModal from './components/PigTransferRulesModal';
 import FeedTransModalRulesModal from './components/FeedTransModal';
 import SecondPigSlaughterRulesTransModal from './components/SecondPigSlaughterTransModal';
 import PigSlaughterTransModalRulesModal from './components/PigSlaughterTransModal';
+import FixedCarModal from './components/FixedCarModal';
+import AllRulesModalCopy from './components/AllRulesModalCopy';
 
 export default function CustomerTab() {
   const tableRef = useRef<ActionType>();
-
+  const [allRuleVisible, setAllRuleVisible]=useState(true)
   const [tableData, setTableData] = useState([]); //表格数据
   const [totalData, setTotalData] = useState(0); //表格总数
   const [yData, setYData] = useState(300); //table 纵向滚动距离
@@ -55,6 +53,7 @@ export default function CustomerTab() {
   const [feedTransModal, setFeedTransModal] = useState(false); // 饲料运输规则详情弹窗
   const [pigSlaughterTransModal, setPigSlaughterTransModal] = useState(false); // 肥猪送宰规则详情弹窗
   const [secondPigSlaughterTransModal, setSecondPigSlaughterTransModal] = useState(false); // 肥猪送宰（二次育肥）规则详情弹窗
+  const [fixedCarModal, setFixedCarModal] = useState(false); // 固定场车辆规则详情弹窗
   const [editableKeys, setEditableRowKeys] = useState<React.Key[]>(() => []);
   const [feeSwitchparams, setFeeSwitchparams] = useState({});
   const [queryParams, setQueryParams] = useState({});
@@ -78,7 +77,15 @@ export default function CustomerTab() {
     }
     return obj;
   };
-  const queryAllL3DeptList = () => {
+  // 获取当前登录人对应角色大区列表
+  const getUserRegionList = () => {
+    getOwnRoleRegionList().then((res: any) => {
+      if (res.code == 200) {
+        setDeptList(res.data);
+      }
+    });
+  };
+  /* const queryAllL3DeptList = () => {
     getAllL3DeptList().then((res: any) => {
       if (res.code === 200) {
         const filterArr = res.data?.filter((val: any) => val.email == '3');
@@ -87,7 +94,7 @@ export default function CustomerTab() {
         setDeptList([]);
       }
     });
-  };
+  }; */
   // 处理查询参数
   const handleParams = (params: any, pages: any) => {
     // 查询条件删除前后多余空格
@@ -130,10 +137,10 @@ export default function CustomerTab() {
   useEffect(() => {
     queryDataList();
     getListByDict();
-    queryAllL3DeptList();
-    setTimeout(() => {
-      setYData(getResidueHeightByDOMRect(0));
-    }, 0);
+    getUserRegionList();
+    // setTimeout(() => {
+    //   setYData(getResidueHeightByDOMRect(0));
+    // }, 0);
   }, []);
   // 分页查询
   const handlePageParams = (obj: any) => {
@@ -171,6 +178,11 @@ export default function CustomerTab() {
   // 查看单个规则详情
   const viewRulesDetail = (row: any) => {
     setCurrentRow(row);
+
+    if (row.carTypeCode === 10) {
+      setFixedCarModal(true);
+      return;
+    }
     switch (row.orderType) {
       case 1:
         setFeedTransModal(true);
@@ -654,6 +666,10 @@ export default function CustomerTab() {
       readonly: '计费开关',
       valueType: 'switch',
       renderFormItem: ({ index }, { record }) => {
+        // carTypeDesc是固定场车辆 并且关闭 不显示
+        if (record.carTypeDesc == '固定场车辆' && !record.billingSwitch) {
+          return <span>-</span>;
+        }
         return (
           <Popconfirm
             title={`确定${tableData[index].billingSwitch == 1 ? '关闭' : '开启'}计费开关吗?`}
@@ -678,6 +694,9 @@ export default function CustomerTab() {
         );
       },
       render: (text, record) => {
+        if (record.carTypeDesc == '固定场车辆' && !record.billingSwitch) {
+          return <span>-</span>;
+        }
         return (
           <Popconfirm
             title={`确定${record.billingSwitch == 1 ? '关闭' : '开启'}计费开关吗?`}
@@ -710,6 +729,9 @@ export default function CustomerTab() {
       fixed: 'right',
       valueType: 'option',
       render: (text, record, _, action) => {
+        if (record.carTypeDesc == '固定场车辆' && !record.billingSwitch) {
+          return <span>-</span>;
+        }
         return (
           <Space size="middle" className={styles.action}>
             <SearchOutlined onClick={() => viewDetail(record)} />
@@ -755,8 +777,18 @@ export default function CustomerTab() {
     pigSlaughterTransModal,
     setPigSlaughterTransModal,
   };
+  const FixedCarModalProps = {
+    currentRow,
+    fixedCarModal,
+    setFixedCarModal,
+  };
+  const AllRulesModalCopyProps={
+    allRuleVisible, setAllRuleVisible 
+  }
   return (
     <GridContent>
+
+      {allRuleVisible ? <AllRulesModalCopy {...AllRulesModalCopyProps} /> : ''}
       {fixedFeeModalVisible ? <FixedFeeModal {...FixedFeeModalProps} /> : ''}
       {feeDescriptionModalVisible ? <FeeDescriptionModal {...FeeDescriptionModalProps} /> : ''}
       {pigTransferModal ? <PigTransferRulesModal {...PigTransferRulesModalProps} /> : ''}
@@ -771,6 +803,7 @@ export default function CustomerTab() {
       ) : (
         ''
       )}
+      {fixedCarModal ? <FixedCarModal {...FixedCarModalProps} /> : ''}
       <ProTable
         columns={columns}
         loading={loading}
@@ -779,7 +812,7 @@ export default function CustomerTab() {
         options={false}
         bordered
         tableAlertRender={false}
-        scroll={{ x: 1200, y: yData }}
+        scroll={{ x: 1200 }}
         postData={(item) => {
           setLoading(false);
           return item;

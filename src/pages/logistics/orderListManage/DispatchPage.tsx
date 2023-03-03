@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-01-12 18:02:16
+ * @LastEditTime: 2023-02-24 09:59:04
  */
 import React, { useState, useEffect } from 'react';
 import { LeftOutlined } from '@ant-design/icons';
@@ -29,6 +29,7 @@ import { logisticsOrderStatusList } from '@/utils/common';
 import ScheduleSuccess from '@/components/OrderDialog/ScheduleSuccess';
 import EditOrder from '@/components/OrderDialog/EditOrder';
 import { getDictByType } from '@/services/System';
+import { reject } from 'lodash';
 
 interface OrderStatusObjProps {
   orderStatus: any;
@@ -113,8 +114,15 @@ export default function DispatchPage(props: object) {
     }
   };
 
+  const updateOrderDetail = (val: any) => {
+    setOrderDetail({
+      ...orderDetail,
+      ...val
+    });
+  };
   const orderDetailProps = {
     orderStatusObj,
+    updateOrderDetail,
     detailInfo: orderDetail || {},
     updateData,
     editable:
@@ -367,6 +375,9 @@ export default function DispatchPage(props: object) {
         if (!phoneReg.test(ele.telephone)) {
           reject('车辆信息中联系方式格式不对');
         }
+        if (ele.isEditing) {
+          reject('请保存车辆信息');
+        }
       });
       orderGoods.forEach((ele) => {
         if (!(ele.goodsType && ele.goodsNumber && ele.goodsAvgWeight)) {
@@ -537,6 +548,7 @@ export default function DispatchPage(props: object) {
       onOk() {},
     });
   };
+
   return (
     <>
       <div className={styles.dispatchWarp}>

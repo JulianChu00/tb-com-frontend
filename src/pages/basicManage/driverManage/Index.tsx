@@ -25,7 +25,7 @@ import ModalForm from './Form';
 import UploadFile from './UploadFile';
 import styles from './driverManageStyle.less';
 
-import { downloadUrl, exportData, getCurrentDate, getFormatDate } from '@/utils/utils';
+import { downloadUrl, exportData, getCurrentDate, isWeakRole } from '@/utils/utils';
 import {
   delDriverList,
   examineDriver,
@@ -63,6 +63,8 @@ export default function Index() {
 
   const { initialState } = useModel('@@initialState');
   const { currentUser } = initialState;
+  const currentUserRole = currentUser.roles || [];
+  const needCheckRole = isWeakRole(currentUserRole); // 需要做判断的角色(物流调度角色、大区物流经理且承运商是第三方时方可操作)
   // 账户类型列表
   const drivertypesSource = currentUser?.drivertypes || [];
   const drivertypes = drivertypesSource.map((item) => {
@@ -359,7 +361,7 @@ export default function Index() {
           }}
           pagination={{
             pageSize: 20,
-            size: 'small',
+            size: 'small'
           }}
           rowSelection={{
             ...rowSelection,
@@ -486,7 +488,9 @@ export default function Index() {
                     onClick={() => {
                       editDriver(row);
                     }}
-                    disabled={row.approvalStatus === '待审核'}
+                    disabled={
+                      row.approvalStatus === '待审核' || (needCheckRole && row.carrierType === '0')
+                    }
                   >
                     查看编辑
                   </Button>

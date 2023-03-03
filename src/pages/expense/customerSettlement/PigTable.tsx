@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2022-12-02 15:22:17
+ * @LastEditTime: 2023-02-27 11:38:26
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -22,6 +22,7 @@ import {
   getResidueHeightByDOMRect,
 } from '@/utils/utils';
 import {
+  resetSettlement,
   customerPigList,
   customerPigCompositeSubmit,
   customerPigFinanceSubmit,
@@ -223,6 +224,7 @@ function PigTable(props: any, ref: any) {
       stateDesc,
       plateNumber,
       specialSwitch,
+      transportCreateTime,
       ...restParams
     } = formParams;
     const { pageNum, pageSize } = pageParams;
@@ -236,6 +238,8 @@ function PigTable(props: any, ref: any) {
       settleTimeEnd: settleTime && moment(settleTime[1]).format('YYYY-MM-DD'),
       stateOperateTimeStart: stateOperateTime && moment(stateOperateTime[0]).format('YYYY-MM-DD'),
       stateOperateTimeEnd: stateOperateTime && moment(stateOperateTime[1]).format('YYYY-MM-DD'),
+      transportCreateTimeStart: transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
+      transportCreateTimeEnd: transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
       specialSwitch:
         Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
     };
@@ -250,7 +254,7 @@ function PigTable(props: any, ref: any) {
   // 综合部、财务部、上传sap参数组织
   const getSubmitParams = (record?: DataType) => {
     const formParams = formRef?.current?.getFieldsValue();
-    const { settleTime, stateOperateTime, carrierName, stateDesc, plateNumber, ...restParams } =
+    const { settleTime, stateOperateTime, transportCreateTime, carrierName, stateDesc, plateNumber, ...restParams } =
       formParams;
     const queryParams = {
       ...restParams,
@@ -260,6 +264,8 @@ function PigTable(props: any, ref: any) {
         ? moment(stateOperateTime[0]).format('YYYY-MM-DD')
         : '',
       stateOperateTimeEnd: stateOperateTime ? moment(stateOperateTime[1]).format('YYYY-MM-DD') : '',
+      transportCreateTimeStart: transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
+      transportCreateTimeEnd: transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
     };
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
@@ -659,6 +665,19 @@ function PigTable(props: any, ref: any) {
     setSelectRowItem(record);
     setNodeModalVisible(true);
   };
+
+  // 重新结算
+  const handleResetSettlement = (transportOrderNo: string) => {
+    resetSettlement(transportOrderNo).then((res: any) => {
+      if (res.code == 200) {
+        message.success('重新结算成功');
+        refreshData();
+      } else {
+        message.error(res.msg || '重新结算失败！');
+      }
+    });
+  };
+
   const columns = [
     {
       title: '订单号',
@@ -720,6 +739,8 @@ function PigTable(props: any, ref: any) {
           unloadingPoint,
           endPoint,
           manageCompanyDesc,
+          carCarrierName, // 车辆的承运商名称
+          carManageCompanyDesc // 车辆管理公司名称
         } = record;
         return (
           <Tooltip
@@ -727,8 +748,8 @@ function PigTable(props: any, ref: any) {
             title={
               <div>
                 <div>运输单时间：{transportOrderTime}</div>
-                <div>承运商-所属公司：{carrierName}</div>
-                <div>承运商-管理公司：{manageCompanyDesc}</div>
+                <div>承运商-所属公司：{carCarrierName}</div>
+                <div>承运商-管理公司：{carManageCompanyDesc}</div>
                 <div>
                   司机：{driverName} 车牌：{plateNumber}
                 </div>
@@ -967,7 +988,6 @@ function PigTable(props: any, ref: any) {
       title: '结算数据(单位：元)',
       align: align,
       search: false,
-
       children: [
         {
           title: '洗消费',
@@ -1135,7 +1155,7 @@ function PigTable(props: any, ref: any) {
                 />
               );
             }
-            return <span>{text}</span>;
+            return <span>{text||0}</span>;
           },
         },
         {
@@ -1467,6 +1487,15 @@ function PigTable(props: any, ref: any) {
       hideInTable: true, //不出现在表格列中
     },
     {
+      title: '运输单时间',
+      dataIndex: 'transportCreateTime',
+      key: 'transportCreateTime',
+      width: 100,
+      align: align,
+      valueType: 'dateRange',
+      hideInTable: true, //不出现在表格列中
+    },
+    {
       title: '标记',
       dataIndex: 'specialSwitch',
       key: 'specialSwitch',
@@ -1633,6 +1662,21 @@ function PigTable(props: any, ref: any) {
                 }}
               >
                 人工计算
+              </div>
+            ) : (
+              ''
+            )}
+            {([1,2].includes(stateCode) && isZHBCheck) || ([3,4,5,6].includes(stateCode) && isCWBCheck) ? (
+              <div style={{ color: '#1890ff', cursor: 'pointer' }}>
+                <Popconfirm
+                  placement="topRight"
+                  title="是否确认删除结算单及相关联的其他结算单？"
+                  okText="确认"
+                  cancelText="取消"
+                  onConfirm={() => handleResetSettlement(record.transportOrderNo)}
+                >
+                  重新结算
+                </Popconfirm>
               </div>
             ) : (
               ''

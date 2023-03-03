@@ -19,6 +19,7 @@ import {
   orderStatusList,
   urgentStatusList,
 } from '@/utils/common';
+import { getOwnRoleRegionList } from '@/services/Common';
 import { getModelFile, getOrderList } from '@/services/Logistics';
 
 import OrganizationTreeSelect from '@/components/organization/OrganizationTreeSelect';
@@ -43,6 +44,22 @@ export default function OrderListManage() {
       query: { orderNo, from: 'orderList' },
     });
   };
+  // 格式化数据成valueEnum格式
+  const formatDept = (deptList:Array<[]>)=>{
+    const result = {}
+    deptList.forEach((item:any)=>{
+      result[item.deptId] = item.deptName
+    })
+    return result
+  }
+  // 获取当前登录人对应角色大区列表
+  const getUserRegionList = () => {
+    getOwnRoleRegionList().then((res:any)=>{
+      if(res.code==200){
+        setDeptList(res.data)
+      }
+    })
+  };
   // 重置列表
   const reset = () => {
     ref?.current?.reset();
@@ -51,8 +68,12 @@ export default function OrderListManage() {
   useActivate(() => {
     console.log('active');
     if (!sessionStorage.getItem('alive')) reset();
+    getUserRegionList()
   });
-  useEffect(() => {}, []);
+  useEffect(() => {
+    getUserRegionList()
+  }, []);
+  const [deptList, setDeptList] = useState([]); //组织&部门列表
   const [queryParams, setQueryParams] = useState({}); //查询参数
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [downLoading, setDownLoading] = useState(false); //下载模板loading
@@ -227,7 +248,9 @@ export default function OrderListManage() {
       hideInTable: true,
       dataIndex: 'deptNo',
       formItemProps: { label: '组织&部门' },
-      renderFormItem: () => {
+      valueType: 'select',
+      valueEnum: formatDept(deptList),
+      /* renderFormItem: () => {
         return (
           <div style={{ width: 300 }}>
             <OrganizationTreeSelect
@@ -238,7 +261,7 @@ export default function OrderListManage() {
             />
           </div>
         );
-      },
+      }, */
     },
     {
       title: '操作',

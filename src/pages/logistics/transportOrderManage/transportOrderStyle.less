@@ -116,3 +116,64 @@
     }
   }
 }
+
+.map-modal-mask {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 100;
+  background-color: rgba(0, 0, 0, 0.3);
+  .map-modal-warp {
+    position: absolute;
+    top: 15%;
+    left: 50%;
+    z-index: 100;
+    width: 1100px;
+    height: 700px;
+    margin-left: -500px;
+    background-color: #fff;
+    border-radius: 5px;
+    .map-modal-icon {
+      display: flex;
+      justify-content: space-between;
+      height: 50px;
+      padding: 12px 20px;
+      color: #bbb;
+      font-size: 20px;
+      text-align: right;
+      cursor: pointer;
+      .modal-title {
+        height: 100%;
+        padding: 0 10px;
+        color: #aaa;
+        font-size: 16px;
+      }
+    }
+    .map-modal-container {
+      position: absolute;
+      top: 50px;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      display: flex;
+      justify-content: space-around;
+      width: 100%;
+      height: 625px;
+      .map-modal-content {
+        width: 700px;
+        height: 100%;
+        background-color: rgb(244, 244, 244);
+        cursor: default;
+      }
+      .map-panel {
+        width: 300px;
+        height: 100%;
+        overflow-y: auto;
+        color: #000;
+        background-color: rgb(244, 244, 244);
+      }
+    }
+  }
+}

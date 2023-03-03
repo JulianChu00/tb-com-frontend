@@ -3,7 +3,7 @@
  * @Description:客户结算单-饲料
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2022-12-14 13:35:13
+ * @LastEditTime: 2023-02-24 13:31:59
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -22,6 +22,7 @@ import {
   getResidueHeightByDOMRect,
 } from '@/utils/utils';
 import {
+  resetSettlement,
   customerFeedList,
   customerFeedCompositeSubmit,
   customerFeedFinanceSubmit,
@@ -223,6 +224,7 @@ function FeedTable(props: any, ref: any) {
       stateDesc,
       plateNumber,
       specialSwitch,
+      transportCreateTime,
       ...restParams
     } = formParams;
     const { pageNum, pageSize } = pageParams;
@@ -236,6 +238,8 @@ function FeedTable(props: any, ref: any) {
       settleTimeEnd: settleTime && moment(settleTime[1]).format('YYYY-MM-DD'),
       stateOperateTimeStart: stateOperateTime && moment(stateOperateTime[0]).format('YYYY-MM-DD'),
       stateOperateTimeEnd: stateOperateTime && moment(stateOperateTime[1]).format('YYYY-MM-DD'),
+      transportCreateTimeStart: transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
+      transportCreateTimeEnd: transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
       specialSwitch:
         Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
     };
@@ -255,7 +259,7 @@ function FeedTable(props: any, ref: any) {
       formParams[key] =
         typeof formParams[key] === 'string' ? formParams[key].trim() : formParams[key];
     }
-    const { settleTime, stateOperateTime, carrierName, stateDesc, plateNumber, ...restParams } =
+    const { settleTime, stateOperateTime, transportCreateTime, carrierName, stateDesc, plateNumber, ...restParams } =
       formParams;
     const queryParams = {
       ...restParams,
@@ -265,6 +269,8 @@ function FeedTable(props: any, ref: any) {
         ? moment(stateOperateTime[0]).format('YYYY-MM-DD')
         : '',
       stateOperateTimeEnd: stateOperateTime ? moment(stateOperateTime[1]).format('YYYY-MM-DD') : '',
+      transportCreateTimeStart: transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
+      transportCreateTimeEnd: transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
     };
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
@@ -574,9 +580,37 @@ function FeedTable(props: any, ref: any) {
     });
     setTableData(new_tableData);
   };
+  // 修改goodsInfoJson
+  const changeGoodsInfoJson = (goodsName: any, val: any, id: React.Key) => {
+    // 找出修改的这一行数据的初始值
+    // const currentRowInit: DataType | undefined = initTableData.find((it) => it.id === id);
+    const new_tableData = tableData.map((item: DataType) => {
+      if (item.id === id) {
+        // json数据特殊处理
+        const { goodsInfoJson } = item;
+        const goodsList = goodsInfoJson ? JSON.parse(goodsInfoJson) : [];
+        goodsList.forEach((goods: any) => {
+          if (goods.goodsName == goodsName) {
+            goods.avgWeight = val;
+          }
+        });
+        const newGoodsList = JSON.stringify(goodsList);
+        return {
+          ...item,
+          goodsInfoJson: newGoodsList,
+          isEdit: true,
+        };
+      } else {
+        return {
+          ...item,
+        };
+      }
+    });
+    setTableData(new_tableData);
+  };
 
-   // 保存
-   const handleSaveRow = (record: DataType) => {
+  // 保存
+  const handleSaveRow = (record: DataType) => {
     setEditRowkey('');
     // 取出当前修改的数据 提交给后台接口
     const currentRow: DataType | undefined = tableData.find((it) => it.id === record.id);
@@ -630,6 +664,19 @@ function FeedTable(props: any, ref: any) {
     setSelectRowItem(record);
     setNodeModalVisible(true);
   };
+
+  // 重新结算
+  const handleResetSettlement = (transportOrderNo: string) => {
+    resetSettlement(transportOrderNo).then((res: any) => {
+      if (res.code == 200) {
+        message.success('重新结算成功');
+        refreshData();
+      } else {
+        message.error(res.msg || '重新结算失败！');
+      }
+    });
+  };
+
   const columns = [
     {
       title: '订单号',
@@ -691,6 +738,8 @@ function FeedTable(props: any, ref: any) {
           unloadingPoint,
           endPoint,
           manageCompanyDesc,
+          carCarrierName, // 车辆的承运商名称
+          carManageCompanyDesc, // 车辆管理公司名称
         } = record;
         return (
           <Tooltip
@@ -698,8 +747,8 @@ function FeedTable(props: any, ref: any) {
             title={
               <div>
                 <div>运输单时间：{transportOrderTime}</div>
-                <div>承运商-所属公司：{carrierName}</div>
-                <div>承运商-管理公司：{manageCompanyDesc}</div>
+                <div>承运商-所属公司：{carCarrierName}</div>
+                <div>承运商-管理公司：{carManageCompanyDesc}</div>
                 <div>
                   司机：{driverName} 车牌：{plateNumber}
                 </div>
@@ -752,36 +801,58 @@ function FeedTable(props: any, ref: any) {
           title: '货物类型(均重KG)',
           dataIndex: 'goodsInfoJson',
           key: 'goodsInfoJson',
-          width: 140,
+          width: 180,
           align: align,
           search: false,
           render: (text: string, record: DataType) => {
             // 考虑多个货物情况 （换行展示）
             const { deathQuantity, deathRemark, lackQuantity, goodsInfoJson } = record;
             const goodsList = goodsInfoJson ? JSON.parse(goodsInfoJson) : [];
-            return (
-              <>
-                {goodsList.map((item: any, index: number) => {
-                  return (
-                    <Tooltip
-                      placement="top"
-                      key={index}
-                      title={
+            if (record.id === editRowkey) {
+              return (
+                <>
+                  {goodsList.map((item: any, index: number) => {
+                    return (
+                      <div style={{ marginBottom: '6px' }}>
+                        {item.goodsName}&nbsp;&nbsp;
+                        <InputNumber
+                          controls={false}
+                          value={item.avgWeight ? (+item.avgWeight).toFixed(2) : ''}
+                          precision={2}
+                          onChange={(value) => {
+                            changeGoodsInfoJson(item.goodsName, value, record.id);
+                          }}
+                        />
+                      </div>
+                    );
+                  })}
+                </>
+              );
+            } else {
+              return (
+                <>
+                  {goodsList.map((item: any, index: number) => {
+                    return (
+                      <Tooltip
+                        placement="top"
+                        key={index}
+                        title={
+                          <div>
+                            <span>死亡数：【{deathQuantity}头】</span>
+                            <span>缺少数：【{lackQuantity}头】</span>
+                            <div>备注说明:{deathRemark}</div>
+                          </div>
+                        }
+                      >
                         <div>
-                          <span>死亡数：【{deathQuantity}头】</span>
-                          <span>缺少数：【{lackQuantity}头】</span>
-                          <div>备注说明:{deathRemark}</div>
+                          {item.goodsName}({item.avgWeight ? (+item.avgWeight).toFixed(2) : ''})
                         </div>
-                      }
-                    >
-                      <span>
-                        {item.goodsName}({item.avgWeight ? (+item.avgWeight).toFixed(2) : ''})
-                      </span>
-                    </Tooltip>
-                  );
-                })}
-              </>
-            );
+                      </Tooltip>
+                    );
+                  })}
+                </>
+              );
+            }
           },
         },
       ],
@@ -951,7 +1022,7 @@ function FeedTable(props: any, ref: any) {
                 />
               );
             }
-            return <span>{text}</span>;
+            return <span>{text || 0}</span>;
           },
         },
         {
@@ -1179,6 +1250,15 @@ function FeedTable(props: any, ref: any) {
       hideInTable: true, //不出现在表格列中
     },
     {
+      title: '运输单时间',
+      dataIndex: 'transportCreateTime',
+      key: 'transportCreateTime',
+      width: 100,
+      align: align,
+      valueType: 'dateRange',
+      hideInTable: true, //不出现在表格列中
+    },
+    {
       title: '标记',
       dataIndex: 'specialSwitch',
       key: 'specialSwitch',
@@ -1221,118 +1301,118 @@ function FeedTable(props: any, ref: any) {
               ''
             )}
             {/* 综合部物流专员 */}
-            {[1, 2].includes(stateCode) && isZHBCheck
-              ? (currentUserRole.includes('zhbwlzy') || currentUserRole.includes('admin')) && (
-                  <Popconfirm
-                    title="确定保存数据并核对吗?"
-                    onConfirm={() => {
-                      handleSapSave({ ...record, buttonType: 'composite' });
-                      // handleCompositeSubmit(record);
-                    }}
-                    okButtonProps={{
-                      onMouseLeave: (e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                      },
-                    }}
-                    cancelButtonProps={{
-                      onMouseLeave: (e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                      },
-                    }}
-                    okText="确定"
-                    cancelText="取消"
-                  >
-                    <span style={{ color: '#1890ff', cursor: 'pointer' }}>综合部核对</span>
-                  </Popconfirm>
-                )
-              : ''}
+            {[1, 2].includes(stateCode) && isZHBCheck ? (
+              <Popconfirm
+                title="确定保存数据并核对吗?"
+                onConfirm={() => {
+                  handleSapSave({ ...record, buttonType: 'composite' });
+                  // handleCompositeSubmit(record);
+                }}
+                okButtonProps={{
+                  onMouseLeave: (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  },
+                }}
+                cancelButtonProps={{
+                  onMouseLeave: (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  },
+                }}
+                okText="确定"
+                cancelText="取消"
+              >
+                <span style={{ color: '#1890ff', cursor: 'pointer' }}>综合部核对</span>
+              </Popconfirm>
+            ) : (
+              ''
+            )}
             {/*  财务部会计*/}
-            {[3, 4].includes(stateCode) && isCWBCheck
-              ? (currentUserRole.includes('cwbkj') || currentUserRole.includes('admin')) && (
-                  <Popconfirm
-                    title="确定保存数据并核对吗?"
-                    onConfirm={() => {
-                      handleSapSave({ ...record, buttonType: 'finance' });
+            {[3, 4].includes(stateCode) && isCWBCheck ? (
+              <Popconfirm
+                title="确定保存数据并核对吗?"
+                onConfirm={() => {
+                  handleSapSave({ ...record, buttonType: 'finance' });
 
-                      // handleFinanceSubmit(record);
-                    }}
-                    okButtonProps={{
-                      onMouseLeave: (e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                      },
-                    }}
-                    cancelButtonProps={{
-                      onMouseLeave: (e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                      },
-                    }}
-                    okText="确定"
-                    cancelText="取消"
-                  >
-                    <span style={{ color: '#1890ff', cursor: 'pointer' }}>财务复核</span>
-                  </Popconfirm>
-                )
-              : ''}
-            {[5, 6].includes(stateCode) && isCWBCheck
-              ? (currentUserRole.includes('cwbkj') || currentUserRole.includes('admin')) && (
-                  <Popconfirm
-                    title="确定保存数据并上传SAP吗?"
-                    onConfirm={() => {
-                      handleSapSave({ ...record, buttonType: 'sap' });
+                  // handleFinanceSubmit(record);
+                }}
+                okButtonProps={{
+                  onMouseLeave: (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  },
+                }}
+                cancelButtonProps={{
+                  onMouseLeave: (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  },
+                }}
+                okText="确定"
+                cancelText="取消"
+              >
+                <span style={{ color: '#1890ff', cursor: 'pointer' }}>财务复核</span>
+              </Popconfirm>
+            ) : (
+              ''
+            )}
+            {[5, 6].includes(stateCode) && isCWBCheck ? (
+              <Popconfirm
+                title="确定保存数据并上传SAP吗?"
+                onConfirm={() => {
+                  handleSapSave({ ...record, buttonType: 'sap' });
 
-                      // handleSapSubmit(record);
-                    }}
-                    okButtonProps={{
-                      onMouseLeave: (e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                      },
-                    }}
-                    cancelButtonProps={{
-                      onMouseLeave: (e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                      },
-                    }}
-                    okText="确定"
-                    cancelText="取消"
-                  >
-                    <span style={{ color: '#1890ff', cursor: 'pointer' }}>上传SAP</span>
-                  </Popconfirm>
-                )
-              : ''}
-            {stateCode == 7 && isCWBCheck
-              ? (currentUserRole.includes('cwbkj') || currentUserRole.includes('admin')) && (
-                  <Popconfirm
-                    title="确定保存数据并再次修订吗?"
-                    onConfirm={() => {
-                      handleSapSave({ ...record, buttonType: 'rollback' });
+                  // handleSapSubmit(record);
+                }}
+                okButtonProps={{
+                  onMouseLeave: (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  },
+                }}
+                cancelButtonProps={{
+                  onMouseLeave: (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  },
+                }}
+                okText="确定"
+                cancelText="取消"
+              >
+                <span style={{ color: '#1890ff', cursor: 'pointer' }}>上传SAP</span>
+              </Popconfirm>
+            ) : (
+              ''
+            )}
+            {stateCode == 7 && isCWBCheck ? (
+              <Popconfirm
+                title="确定保存数据并再次修订吗?"
+                onConfirm={() => {
+                  handleSapSave({ ...record, buttonType: 'rollback' });
 
-                      // handlePigRollback(record);
-                    }}
-                    okButtonProps={{
-                      onMouseLeave: (e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                      },
-                    }}
-                    cancelButtonProps={{
-                      onMouseLeave: (e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                      },
-                    }}
-                    okText="确定"
-                    cancelText="取消"
-                  >
-                    <span style={{ color: '#ccc', cursor: 'pointer' }}>再次修订</span>
-                  </Popconfirm>
-                )
-              : ''}
+                  // handlePigRollback(record);
+                }}
+                okButtonProps={{
+                  onMouseLeave: (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  },
+                }}
+                cancelButtonProps={{
+                  onMouseLeave: (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  },
+                }}
+                okText="确定"
+                cancelText="取消"
+              >
+                <span style={{ color: '#ccc', cursor: 'pointer' }}>再次修订</span>
+              </Popconfirm>
+            ) : (
+              ''
+            )}
             {isZHBCheck || isCWBCheck ? (
               <div
                 style={{ color: '#1890ff', cursor: 'pointer' }}
@@ -1345,6 +1425,22 @@ function FeedTable(props: any, ref: any) {
                 }}
               >
                 人工计算
+              </div>
+            ) : (
+              ''
+            )}
+            {([1, 2].includes(stateCode) && isZHBCheck) ||
+            ([3, 4, 5, 6].includes(stateCode) && isCWBCheck) ? (
+              <div style={{ color: '#1890ff', cursor: 'pointer' }}>
+                <Popconfirm
+                  placement="topRight"
+                  title="是否确认删除结算单及相关联的其他结算单？"
+                  okText="确认"
+                  cancelText="取消"
+                  onConfirm={() => handleResetSettlement(record.transportOrderNo)}
+                >
+                  重新结算
+                </Popconfirm>
               </div>
             ) : (
               ''

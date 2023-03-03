@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-14 09:16:19
- * @LastEditTime: 2022-07-19 18:11:52
+ * @LastEditTime: 2023-03-02 17:23:29
  */
 // /*
 //  * @fileTile: 登录首页
@@ -13,14 +13,18 @@
 //  * @LastEditTime: 2022-01-17 11:18:54
 //  */
 
-import React, { useState } from 'react';
+import React, { useState,useEffect } from 'react';
 import styles from './loginStyle.less';
 import Login from './LoginItem';
 
 import Register from './Register';
+import {removeLocal} from '@/utils/session'
 export default function LoginIndex(props: any) {
   const [loginType, setLoginType] = useState('login');
 
+  useEffect(()=>{
+    removeLocal()
+  },[])
   return (
     <div className={styles.loginIndex}>
       <div className={styles.loginWarp}>

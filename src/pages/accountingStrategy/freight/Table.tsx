@@ -6,6 +6,7 @@ import Bus from '@/utils/event'; // eventBus
 import { getChildList, addCompany, deleteCompany, updateCompany } from '@/services/Freight';
 import { history } from 'umi'; // 路由跳转
 import { ExclamationCircleOutlined } from '@ant-design/icons';
+import AssociatedFarmModal from './components/AssociatedFarmModal';
 // import { useCallbackState } from '@/utils/utils';
 
 type GithubIssueItem = {
@@ -20,96 +21,6 @@ type GithubIssueItem = {
 const { TextArea } = Input;
 const { confirm } = Modal;
 
-const columns: ProColumns<GithubIssueItem>[] = [
-  {
-    title: '公司名称',
-    dataIndex: 'depName',
-    ellipsis: true,
-  },
-  {
-    title: '公司编码',
-    dataIndex: 'code',
-    ellipsis: true,
-    search: false,
-  },
-  {
-    title: '类型',
-    dataIndex: 'type',
-    valueType: 'select',
-    valueEnum: {
-      '0': {
-        text: '天邦体系之内',
-      },
-      '1': {
-        text: '天邦体系之外',
-      },
-    },
-    renderText: (text: any, record) => {
-      const mp = {
-        '0': '体系内',
-        '1': '体系外',
-      };
-      return <span>{mp[text]}</span>;
-    },
-  },
-  {
-    title: '地址',
-    dataIndex: 'addr',
-    search: false,
-    ellipsis: true,
-  },
-  {
-    title: '状态',
-    dataIndex: 'status',
-    valueType: 'select',
-    valueEnum: {
-      '-1': {
-        text: '关闭',
-        status: 'Error',
-      },
-      '0': {
-        text: '正常',
-        status: 'Success',
-      },
-    },
-  },
-  {
-    title: '创建时间',
-    dataIndex: 'createTime',
-    valueType: 'dateTimeRange',
-    colSize: 2,
-    search: {
-      transform: (value) => {
-        return {
-          createTimeBegin: value[0],
-          createTimeEnd: value[1],
-        };
-      },
-    },
-    render: (text: any, record) => {
-      return <span>{record.createTime}</span>;
-    },
-  },
-  {
-    title: '操作',
-    valueType: 'option',
-    key: 'option',
-    render: (text, record, _, action) => [
-      <Button type="link" onClick={() => viewRecord(record)}>
-        查看结算
-      </Button>,
-    ],
-  },
-];
-
-const viewRecord = (record: any) => {
-  const { depId, depName } = record;
-  history.push({
-    pathname: '/expense/customer',
-    query: { depId, depName },
-  });
-};
-
 export default () => {
   const actionRef = useRef<ActionType>();
   const [tableData, setTableData] = useState([]);
@@ -122,6 +33,15 @@ export default () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [operateType, setOperateType] = useState('新增');
   const [originValues, setOriginValues] = useState({});
+  const [selectItem, setSelectItem] = useState({}); //关联猪场行数据
+  const [associatedFarmVisible, setAssociatedFarmVisible] = useState(false); //关联猪场弹窗
+
+  // 关联猪场
+  const associatRecord = (record: any) => {
+    setSelectItem(record);
+    setAssociatedFarmVisible(true);
+  };
+
   const onSelectChange = (newSelectedRowKeys: React.Key[], selectedRows: []) => {
     setSelectedRowKeys(newSelectedRowKeys);
     setSelectedRows(selectedRows);
@@ -134,8 +54,8 @@ export default () => {
   const getTableData = (_companyId?: string, pageProps?: any) => {
     const prop = pageProps?.[0];
     // 查询条件删除前后多余空格
-    for(let key in prop){
-      prop[key] = typeof prop[key] === 'string' ? prop[key].trim() : prop[key]
+    for (let key in prop) {
+      prop[key] = typeof prop[key] === 'string' ? prop[key].trim() : prop[key];
     }
     setLoading(true);
     const params = {
@@ -266,9 +186,114 @@ export default () => {
       getTableData(data.companyId);
     });
   }, []);
+  // 查看结算
+  const viewRecord = (record: any) => {
+    const { depId, depName } = record;
+    history.push({
+      pathname: '/expense/customer',
+      query: { depId, depName },
+    });
+  };
 
+  const columns: ProColumns<GithubIssueItem>[] = [
+    {
+      title: '公司名称',
+      dataIndex: 'depName',
+      ellipsis: true,
+    },
+    {
+      title: '公司编码',
+      dataIndex: 'code',
+      ellipsis: true,
+      search: false,
+    },
+    {
+      title: '类型',
+      dataIndex: 'type',
+      valueType: 'select',
+      valueEnum: {
+        '0': {
+          text: '天邦体系之内',
+        },
+        '1': {
+          text: '天邦体系之外',
+        },
+      },
+      renderText: (text: any, record) => {
+        const mp = {
+          '0': '体系内',
+          '1': '体系外',
+        };
+        return <span>{mp[text]}</span>;
+      },
+    },
+    {
+      title: '地址',
+      dataIndex: 'addr',
+      search: false,
+      ellipsis: true,
+    },
+    {
+      title: '状态',
+      dataIndex: 'status',
+      valueType: 'select',
+      valueEnum: {
+        '-1': {
+          text: '关闭',
+          status: 'Error',
+        },
+        '0': {
+          text: '正常',
+          status: 'Success',
+        },
+      },
+    },
+    {
+      title: '创建时间',
+      dataIndex: 'createTime',
+      valueType: 'dateTimeRange',
+      colSize: 2,
+      search: {
+        transform: (value) => {
+          return {
+            createTimeBegin: value[0],
+            createTimeEnd: value[1],
+          };
+        },
+      },
+      render: (text: any, record) => {
+        return <span>{record.createTime}</span>;
+      },
+    },
+    {
+      title: '操作',
+      valueType: 'option',
+      key: 'option',
+      align: 'center',
+      render: (text, record, _, action) => {
+        return (
+          <>
+            <Button type="link" onClick={() => viewRecord(record)}>
+              查看结算
+            </Button>
+            <Button type="link" onClick={() => associatRecord(record)}>
+              关联猪场
+            </Button>
+          </>
+        );
+      },
+    },
+  ];
+
+  const associatedFarmProps = {
+    associatedFarmVisible,
+    selectItem,
+    setAssociatedFarmVisible,
+  };
   return (
     <>
+      {/* 关联猪场 */}
+      {associatedFarmVisible ? <AssociatedFarmModal {...associatedFarmProps} /> : ''}
       <ProTable<GithubIssueItem>
         columns={columns}
         actionRef={actionRef}

@@ -339,3 +339,7 @@ export const monDataAllExport = async (data: any) => {
 export const monDataDiffExport = async (data: any) => {
   return await apiGet(`/logistics/settle/mon/export/monDataDiffExport`, data);
 };
+// 重新结算
+export const resetSettlement = async (data: any) => {
+  return await apiPost(`/logistics/transportOrder/resetSettlement?transportOrderNo=${data}`,'');
+};

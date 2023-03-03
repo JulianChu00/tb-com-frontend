@@ -4,7 +4,7 @@ import styles from './styles.less';
 const { RangePicker } = DatePicker;
 
 export default function CarrierModal(props: any) {
-  const { handleCancel, carModalVisible, editItem } = props;
+  const { handleCancel, carModalVisible, editItem, diffObj } = props;
   const [form] = Form.useForm();
   return (
     <Modal
@@ -28,55 +28,91 @@ export default function CarrierModal(props: any) {
         <div className={styles.title}>管理信息</div>
         <Row>
           <Col span={12}>
-            <Form.Item label="所属公司" name="carrierName">
+            <Form.Item
+              label="所属公司"
+              name="carrierName"
+              className={Object.hasOwn(diffObj, 'carrierName') ? styles.diffKey : ''}
+            >
               <Input />
             </Form.Item>
           </Col>
           <Col span={12}>
-            <Form.Item label="管理公司" name="manageCompanyDesc">
-              <Input />
-            </Form.Item>
-          </Col>
-        </Row>
-        <Row>
-          <Col span={12}>
-            <Form.Item label="车辆属性" name="carAttributeDesc">
-              <Input />
-            </Form.Item>
-          </Col>
-          <Col span={12}>
-            <Form.Item label="车辆用途" name="carSubAttributeDesc">
+            <Form.Item
+              label="管理公司"
+              name="manageCompanyDesc"
+              className={Object.hasOwn(diffObj, 'manageCompanyDesc') ? styles.diffKey : ''}
+            >
               <Input />
             </Form.Item>
           </Col>
         </Row>
         <Row>
           <Col span={12}>
-            <Form.Item label="车辆状态" name="carStateDesc">
+            <Form.Item
+              label="车辆属性"
+              name="carAttributeDesc"
+              className={Object.hasOwn(diffObj, 'carAttributeDesc') ? styles.diffKey : ''}
+            >
               <Input />
             </Form.Item>
           </Col>
           <Col span={12}>
-            <Form.Item label="货运类型" name="orderTypeDesc">
-              <Input />
-            </Form.Item>
-          </Col>
-        </Row>
-        <Row>
-          <Col span={12}>
-            <Form.Item label="第一司机" name="driverName">
-              <Input />
-            </Form.Item>
-          </Col>
-          <Col span={12}>
-            <Form.Item label="第二司机" name="secondDriverName">
+            <Form.Item
+              label="车辆用途"
+              name="carSubAttributeDesc"
+              className={Object.hasOwn(diffObj, 'carSubAttributeDesc') ? styles.diffKey : ''}
+            >
               <Input />
             </Form.Item>
           </Col>
         </Row>
         <Row>
           <Col span={12}>
-            <Form.Item label="车主联系方式" name="phoneNumber">
+            <Form.Item
+              label="车辆状态"
+              name="carStateDesc"
+              className={Object.hasOwn(diffObj, 'carStateDesc') ? styles.diffKey : ''}
+            >
+              <Input />
+            </Form.Item>
+          </Col>
+          <Col span={12}>
+            <Form.Item
+              label="货运类型"
+              name="orderTypeDesc"
+              className={Object.hasOwn(diffObj, 'orderTypeDesc') ? styles.diffKey : ''}
+            >
+              <Input />
+            </Form.Item>
+          </Col>
+        </Row>
+        <Row>
+          <Col span={12}>
+            <Form.Item
+              label="第一司机"
+              name="driverName"
+              className={Object.hasOwn(diffObj, 'driverName') ? styles.diffKey : ''}
+            >
+              <Input />
+            </Form.Item>
+          </Col>
+          <Col span={12}>
+            <Form.Item
+              label="第二司机"
+              name="secondDriverName"
+              className={Object.hasOwn(diffObj, 'secondDriverName') ? styles.diffKey : ''}
+            >
+              <Input />
+            </Form.Item>
+          </Col>
+        </Row>
+        <Row>
+          <Col span={12}>
+            <Form.Item
+              label="车主联系方式"
+              name="phoneNumber"
+              className={Object.hasOwn(diffObj, 'phoneNumber') ? styles.diffKey : ''}
+            >
               <Input />
             </Form.Item>
           </Col>
@@ -84,72 +120,125 @@ export default function CarrierModal(props: any) {
         <div className={styles.title}>车辆信息</div>
         <Row>
           <Col span={12}>
-            <Form.Item label="车辆类型" name="carTypeDesc">
+            <Form.Item
+              label="车辆类型"
+              name="carTypeDesc"
+              className={Object.hasOwn(diffObj, 'carTypeDesc') ? styles.diffKey : ''}
+            >
               <Input />
             </Form.Item>
           </Col>
           <Col span={12}>
-            <Form.Item label="车牌号" name="plateNumber">
+            <Form.Item
+              label="车牌号"
+              name="plateNumber"
+              className={Object.hasOwn(diffObj, 'plateNumber') ? styles.diffKey : ''}
+            >
               <Input />
             </Form.Item>
           </Col>
         </Row>
         <Row>
           <Col span={12}>
-            <Form.Item label="合同有效期" name="contractTime">
+            <Form.Item
+              label="合同有效期"
+              name="contractTime"
+              className={
+                Object.hasOwn(diffObj, 'contractStartTime') ||
+                Object.hasOwn(diffObj, 'contractEndTime')
+                  ? styles.diffKey
+                  : ''
+              }
+            >
               <RangePicker style={{ width: 317 }} />
             </Form.Item>
           </Col>
           <Col span={12}>
-            <Form.Item label="车辆皮重" name="tareWeight">
+            <Form.Item
+              label="车辆皮重"
+              name="tareWeight"
+              className={Object.hasOwn(diffObj, 'tareWeight') ? styles.diffKey : ''}
+            >
               <Input suffix="千克" />
             </Form.Item>
           </Col>
         </Row>
         <Row>
           <Col span={12}>
-            <Form.Item label="百公里油耗" name="fuel">
+            <Form.Item
+              label="百公里油耗"
+              name="fuel"
+              className={Object.hasOwn(diffObj, 'fuel') ? styles.diffKey : ''}
+            >
               <Input suffix="升" />
             </Form.Item>
           </Col>
           <Col span={12}>
-            <Form.Item label="燃油种类" name="fuelTypeDesc">
+            <Form.Item
+              label="燃油种类"
+              name="fuelTypeDesc"
+              className={Object.hasOwn(diffObj, 'fuelTypeDesc') ? styles.diffKey : ''}
+            >
               <Input />
             </Form.Item>
           </Col>
         </Row>
         <Row>
           <Col span={12}>
-            <Form.Item label="最大装载量" name="grossWeight">
+            <Form.Item
+              label="最大装载量"
+              name="grossWeight"
+              className={Object.hasOwn(diffObj, 'grossWeight') ? styles.diffKey : ''}
+            >
               <Input suffix="千克" />
             </Form.Item>
           </Col>
           <Col span={12}>
-            <Form.Item label="车架号" name="frameNumber">
+            <Form.Item
+              label="车架号"
+              name="frameNumber"
+              className={Object.hasOwn(diffObj, 'frameNumber') ? styles.diffKey : ''}
+            >
               <Input />
             </Form.Item>
           </Col>
         </Row>
         <Row>
           <Col span={12}>
-            <Form.Item label="车牌颜色" name="licensePlateColorDesc">
+            <Form.Item
+              label="车牌颜色"
+              name="licensePlateColorDesc"
+              className={Object.hasOwn(diffObj, 'licensePlateColorDesc') ? styles.diffKey : ''}
+            >
               <Input />
             </Form.Item>
           </Col>
           <Col span={12}>
-            <Form.Item label="车辆品牌" name="carBrandDesc">
+            <Form.Item
+              label="车辆品牌"
+              name="carBrandDesc"
+              className={Object.hasOwn(diffObj, 'carBrandDesc') ? styles.diffKey : ''}
+            >
               <Input />
             </Form.Item>
           </Col>
         </Row>
         <Row>
           <Col span={12}>
-            <Form.Item label="车辆内部长宽高" name="carDimensions">
+            <Form.Item
+              label="车辆内部长宽高"
+              name="carDimensions"
+              className={Object.hasOwn(diffObj, 'carDimensions') ? styles.diffKey : ''}
+            >
               <Input />
             </Form.Item>
           </Col>
           <Col span={12}>
-            <Form.Item label="车辆图片" name="carPicture">
+            <Form.Item
+              label="车辆图片"
+              name="carPicture"
+              className={Object.hasOwn(diffObj, 'carPicture') ? styles.diffKey : ''}
+            >
               {editItem.carPicture ? (
                 <Image
                   width={150}
@@ -164,36 +253,60 @@ export default function CarrierModal(props: any) {
         <div className={styles.title}>附加信息</div>
         <Row>
           <Col span={12}>
-            <Form.Item label="保险金额" name="insuranceAmount">
+            <Form.Item
+              label="保险金额"
+              name="insuranceAmount"
+              className={Object.hasOwn(diffObj, 'insuranceAmount') ? styles.diffKey : ''}
+            >
               <Input />
             </Form.Item>
           </Col>
           <Col span={12}>
-            <Form.Item label="出厂日期" name="productionDate">
-              <Input />
-            </Form.Item>
-          </Col>
-        </Row>
-        <Row>
-          <Col span={12}>
-            <Form.Item label="注册日期" name="registerDate">
-              <Input />
-            </Form.Item>
-          </Col>
-          <Col span={12}>
-            <Form.Item label="行驶证有效期" name="validityDrivingLicense">
+            <Form.Item
+              label="出厂日期"
+              name="productionDate"
+              className={Object.hasOwn(diffObj, 'productionDate') ? styles.diffKey : ''}
+            >
               <Input />
             </Form.Item>
           </Col>
         </Row>
         <Row>
           <Col span={12}>
-            <Form.Item label="行驶证号" name="licenseNo">
+            <Form.Item
+              label="注册日期"
+              name="registerDate"
+              className={Object.hasOwn(diffObj, 'registerDate') ? styles.diffKey : ''}
+            >
               <Input />
             </Form.Item>
           </Col>
           <Col span={12}>
-            <Form.Item label="备注" name="remark">
+            <Form.Item
+              label="行驶证有效期"
+              name="validityDrivingLicense"
+              className={Object.hasOwn(diffObj, 'validityDrivingLicense') ? styles.diffKey : ''}
+            >
+              <Input />
+            </Form.Item>
+          </Col>
+        </Row>
+        <Row>
+          <Col span={12}>
+            <Form.Item
+              label="行驶证号"
+              name="licenseNo"
+              className={Object.hasOwn(diffObj, 'licenseNo') ? styles.diffKey : ''}
+            >
+              <Input />
+            </Form.Item>
+          </Col>
+          <Col span={12}>
+            <Form.Item
+              label="备注"
+              name="remark"
+              className={Object.hasOwn(diffObj, 'remark') ? styles.diffKey : ''}
+            >
               <Input />
             </Form.Item>
           </Col>

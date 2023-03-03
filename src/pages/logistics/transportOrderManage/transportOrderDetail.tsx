@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-01-12 11:39:44
+ * @LastEditTime: 2023-02-28 14:58:06
  */
 import React, { useState, useEffect } from 'react';
 import { CheckCircleFilled, LeftOutlined } from '@ant-design/icons';
@@ -17,6 +17,7 @@ import GoodsTable from '../orderListManage/components/GoodsTable';
 import OtherMsg from '../orderListManage/components/OtherMsg';
 import DispatchIndex from '../orderListManage/components/dispatch/Index';
 import CancelModel from './CancelModel';
+import MapModal from './MapModal';
 import styles from '../orderListManage/dispatchStyle.less';
 import {
   cancelTransportOrder,
@@ -27,7 +28,13 @@ import {
 } from '@/services/Logistics';
 import { Loading } from '@/components/Loading';
 import { getDictByType } from '@/services/System';
-
+const getArraySum = (arr: any, filed: string) => {
+  let sum = 0;
+  arr.map((item: any) => {
+    sum += item[filed];
+  });
+  return sum;
+};
 export default function TransportOrderDetail(props: object) {
   const userInfo = JSON.parse(sessionStorage.getItem('userInfo') || '{}');
   const { userName } = userInfo;
@@ -45,19 +52,38 @@ export default function TransportOrderDetail(props: object) {
   const [allFeedType, setAllFeedType] = useState([]); // 所有饲料类型下拉
   const [cancelModalVisible, setCancelModalVisible] = useState(false); //取消运输单确认弹窗
   const [differentUser, setDifferentUser] = useState(false);
-
+  const [mapVisible, setMapVisible] = useState(false); //地图弹窗
   const getOrderDetail = async () => {
     setLoading(true);
     try {
       const result: any = await getTransportOrderDetailInfo({
         transportOrderNo: transportOrderNo,
       });
-      setLoading(false);
       if (result.code !== 200) {
         message.error(result.msg);
         return;
       }
-      setOrderDetail(result.data);
+      const { orderGoods, transportOrderInfo } = result.data;
+      const deathQuantitySum = getArraySum(orderGoods, 'deathQuantity');
+      const lackQuantitySum = getArraySum(orderGoods, 'lackQuantity');
+      const lossQuantitySum = getArraySum(orderGoods, 'lossQuantity');
+      setOrderDetail({
+        ...result.data,
+        orderGoods: orderGoods.map((it: any) => {
+          return {
+            ...it,
+            deathQuantity: it.deathQuantity || 0,
+            lackQuantity: it.lackQuantity || 0,
+            lossQuantity: it.lossQuantity || 0,
+          };
+        }),
+        transportOrderInfo: {
+          ...transportOrderInfo,
+          lossQuantity: lossQuantitySum,
+          lackQuantity: lackQuantitySum,
+          deathQuantity: deathQuantitySum,
+        },
+      });
       setOrderStatusObj({
         orderStatus: result.data.transportOrderInfo?.status,
         statusDesc: result.data.transportOrderInfo?.statusDesc,
@@ -66,6 +92,7 @@ export default function TransportOrderDetail(props: object) {
 
       // 计算起点终点-放空距离
       calEmptyMileage(result.data);
+      setLoading(false);
     } catch (error) {
       setLoading(false);
       setOrderDetail({});
@@ -97,6 +124,11 @@ export default function TransportOrderDetail(props: object) {
     obj.transportOrderInfo.freightAttributionId =
       freightAttributionObj.freightAttributionId || freightAttributionId;
     setOrderDetail(obj);
+  };
+
+  const updateOrderDetail = (obj: any) => {
+    const newData = { ...orderDetail, ...obj };
+    setOrderDetail(newData);
   };
 
   useEffect(() => {
@@ -155,14 +187,13 @@ export default function TransportOrderDetail(props: object) {
       message.error(err.msg);
     }
   };
-  const validateData = (isEmptyFn: boolean = false) => {
+  const validateData = () => {
     return new Promise<void>((resolve, reject) => {
-      const nodeRequiredList = orderDetail.nodeRequiredList;
-      const mileageAndFeeInfo = orderDetail.mileageAndFeeInfo;
+      const { nodeRequiredList, mileageAndFeeInfo, orderGoods } = orderDetail;
       const { freightInfo, journeyInfo } = mileageAndFeeInfo;
       const validateKey = [
-        'fillInMileage',
-        'loadedVehicleMileage',
+        // 'fillInMileage',
+        // 'loadedVehicleMileage',
         'starPointMileage',
         'loadingMileage',
         'unloadingMileage',
@@ -170,7 +201,11 @@ export default function TransportOrderDetail(props: object) {
         'washingConsumption',
         'boardAndLodging',
         'nucleicAcidTestingFee',
+        // 'loadedVehicleNavigationMileage',
+        // 'navigationMileage',
+        // 'settlementMileage',
       ];
+      const requiredKey=['fillInMileage','navigationMileage','loadedVehicleMileage','loadedVehicleNavigationMileage','settlementMileage']
       nodeRequiredList.forEach((ele: any) => {
         if (
           (ele.timeRequired == 1 && !ele.timeValue) ||
@@ -179,14 +214,34 @@ export default function TransportOrderDetail(props: object) {
           (ele.orderGoodsRequired == 1 && !ele.orderGoodsValue) ||
           (ele.attachmentRequired == 1 && !ele.attachmentValue)
         ) {
-          !isEmptyFn && reject([false, '请通知司机完善节点信息后再操作']);
+          reject([false, '请通知司机完善节点信息后再操作']);
         }
       });
+
+      // 订单页面---校验
+      if (from == 'orderList') {
+        orderGoods.forEach((ele: any) => {
+          const existDataP = allPigType.filter((it: any) => it.dictValue === ele.goodsType) || [];
+          const existDataF = allFeedType.filter((it: any) => it.dictValue === ele.goodsType) || [];
+
+          if (!existDataP.length && !existDataF.length) {
+            reject([false, '请完善货物信息']);
+          }
+        });
+      }
+
       for (const key in journeyInfo) {
         if (Object.prototype.hasOwnProperty.call(journeyInfo, key) && validateKey.includes(key)) {
+         
           if (journeyInfo[key] === null) {
             reject([false, null]);
           }
+        }
+        if (Object.prototype.hasOwnProperty.call(journeyInfo, key) && requiredKey.includes(key)) {
+          if (!Number(journeyInfo[key]) || journeyInfo[key]<0) {
+            reject([false, null]);
+          }
+
         }
       }
       for (const key in freightInfo) {
@@ -203,9 +258,13 @@ export default function TransportOrderDetail(props: object) {
   const save = async () => {
     try {
       setLoading(true);
-      const { mileageAndFeeInfo, transportOrderInfo } = orderDetail;
+      const { mileageAndFeeInfo, transportOrderInfo, orderGoods } = orderDetail;
       transportOrderInfo.emptyMileage = null;
-      const result: any = await saveTransportOrder({ mileageAndFeeInfo, transportOrderInfo });
+      const result: any = await saveTransportOrder({
+        orderGoods,
+        mileageAndFeeInfo,
+        transportOrderInfo,
+      });
       setLoading(false);
       if (result.code != 200) {
         message.error(result.msg);
@@ -221,10 +280,14 @@ export default function TransportOrderDetail(props: object) {
   const confirmInfo = async () => {
     setConfirmVisible(false);
     try {
-      const { mileageAndFeeInfo, transportOrderInfo } = orderDetail;
+      const { mileageAndFeeInfo, transportOrderInfo, orderGoods } = orderDetail;
       transportOrderInfo.emptyMileage = null;
       setLoading(true);
-      const result: any = await confirmTransportOrder({ mileageAndFeeInfo, transportOrderInfo });
+      const result: any = await confirmTransportOrder({
+        mileageAndFeeInfo,
+        transportOrderInfo,
+        orderGoods,
+      });
       setLoading(false);
       if (result.code != 200) {
         message.error(result.msg);
@@ -267,10 +330,10 @@ export default function TransportOrderDetail(props: object) {
   const handleCancel = () => {
     setIsModalOpen(false);
   };
-  const validateFn = async (isEmptyFn: boolean = false) => {
+  const validateFn = async () => {
     try {
-      const result = await validateData(isEmptyFn);
-      console.log(result);
+      const result = await validateData();
+
       const params = orderDetail.transportOrderVehicle;
       const checkResult: any = await checkCarCarrierDriverBatch(params);
       if (checkResult.code == 500) {
@@ -310,7 +373,7 @@ export default function TransportOrderDetail(props: object) {
             },
           });
         }
-      }else{
+      } else {
         setConfirmVisible(true);
       }
     } catch (error: any) {
@@ -326,6 +389,7 @@ export default function TransportOrderDetail(props: object) {
     updateData,
     editable: false,
     from,
+    setMapVisible,
   };
   const basicProps = {
     ...orderDetailProps,
@@ -336,6 +400,7 @@ export default function TransportOrderDetail(props: object) {
     ...orderDetailProps,
     allPigType,
     allFeedType,
+    updateOrderDetail,
   };
   const cancelModalProps = {
     cancelModalVisible,
@@ -345,8 +410,16 @@ export default function TransportOrderDetail(props: object) {
     setCancelModalVisible,
     cancelOk: cancelOrder,
   };
+  // 地图参数
+  const mapPorps = {
+    mapVisible,
+    detailInfo: orderDetail || {},
+    setMapVisible,
+    updateData,
+  };
   return (
     <div className={styles.dispatchWarp}>
+      {orderDetail?.orderInfo?.loadingFarm ? <MapModal {...mapPorps} /> : ''}
       {cancelModalVisible ? <CancelModel {...cancelModalProps} /> : ''}
       <Loading show={loading} tip="加载中" />
       <Space align="baseline" className={styles.pageHeader}>
@@ -482,6 +555,11 @@ export default function TransportOrderDetail(props: object) {
             运输单详情
           </span>
           】，确认后不可修改，请知悉！！
+        </p>
+        <p>
+          当前将对运输单进行结算处理，
+          <span style={{ color: 'red' }}>请再次核对运输单和司机上报数据，这些会影响结算，</span>
+          确认请点击【确认】，若误操作请【取消】
         </p>
       </Modal>
       {/* 确认信息/取消订单后弹窗 */}

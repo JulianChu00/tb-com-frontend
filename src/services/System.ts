@@ -61,6 +61,10 @@ export const updateRoleApi = async (data: any) => {
 export const delRoleApi = async (data: any) => {
   return await apiPost(`/system/role/deleteRole`, data);
 };
+// 查询已选角色关联的大区权限-自定数据权限
+export const getSelectedDeptByRoleId = async (data: any) => {
+  return await apiGet(`/system/role/getSelectedDeptByRoleId`, data);
+};
 
 //用户管理
 //用户列表（分页）

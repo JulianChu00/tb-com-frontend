@@ -1,3 +1,10 @@
+/*
+ * @fileTile:
+ * @Description:
+ * @Autor: zsf
+ * @Date: 2022-11-30 13:43:07
+ * @LastEditTime: 2023-02-17 08:58:54
+ */
 /**
  * 计费规则
  */
@@ -55,4 +62,23 @@ export const deleteRowById = async (data: any) => {
 // 结算规则明细项删除，发送短信（最后一条，需要重置主规则值为空）
 export const deleteAndSmsById = async (data: any) => {
   return await apiPost(` /logistics/settleRuleItem/deleteAndSmsById?id=${data.id}`, {});
+};
+// 固定场车牌-查询结算主规则列表
+export const queryFixedFactoryPlateList = async (data: any) => {
+  return await apiGet(` /logistics/settleRule/queryFixedFactoryPlateList`, data);
+};
+// 固定场车牌规则----新增保存
+export const addFixedFactoryPlate = async (data: any) => {
+  return await apiPost(`/logistics/settleRule/add4FixedFactoryPlate`, data);
+};
+// 固定场车牌规则----删除
+export const deleteSettleRuleByRuleCode = async (data: any) => {
+  return await apiPost(
+    `/logistics/settleRule/deleteSettleRuleByRuleCode?ruleCode=${data.ruleCode}`,
+    {},
+  );
+};
+// 固定场车牌规则----修改
+export const updateFixedFactoryPlate = async (data: any) => {
+  return await apiPost(`/logistics/settleRule/update4FixedFactoryPlate`, data);
 };

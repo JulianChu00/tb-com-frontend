@@ -1,15 +1,14 @@
-import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import ProTable from '@ant-design/pro-table';
 import { GridContent } from '@ant-design/pro-layout';
 import PaginationIndex from '@/pages/expense/components/PaginationIndex';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
 // import { EditableProTable } from '@ant-design/pro-components';
-import { useCallbackState, formatDictData, getResidueHeightByDOMRect } from '@/utils/utils';
-import { message, Space, Switch, Tooltip, Popconfirm, InputNumber } from 'antd';
+import { useCallbackState, formatDictData } from '@/utils/utils';
+import { message, Space, Switch, Tooltip, Popconfirm, InputNumber, Button } from 'antd';
 import {
   SearchOutlined,
   EditOutlined,
-  SaveOutlined,
   InfoCircleOutlined,
   MessageOutlined,
 } from '@ant-design/icons';
@@ -28,7 +27,7 @@ export default function CarrierTab() {
   const formRef = useRef<ProFormInstance>(); //表格表单
   const [loading, setLoading] = useState(false); //表格Loading
   const [tableData, setTableData] = useState<[]>([]); //表格数据
-  const [yData, setYData] = useState(300); //table 纵向滚动距离
+  // const [yData, setYData] = useState(300); //table 纵向滚动距离
   const [totalData, setTotalData] = useState(0); //表格总数
   const [orderTypeList, setOrderTypeList] = useState([]); // 业务类型下拉
   const [carTypeList, setCarTypeList] = useState([]); // 车辆类型下拉
@@ -51,9 +50,9 @@ export default function CarrierTab() {
   useEffect(() => {
     queryCarrierRuleList();
     getListByDict();
-    setTimeout(() => {
-      setYData(getResidueHeightByDOMRect(1));
-    }, 0);
+    // setTimeout(() => {
+    //   setYData(getResidueHeightByDOMRect(1));
+    // }, 0);
   }, []);
 
   // 更新行-通用方法
@@ -84,9 +83,10 @@ export default function CarrierTab() {
     handleUpdateRow(row, 'mileageFeeValue', value);
   };
   // 编辑行
-  const editRecord = (row: any) => {
-    handleUpdateRow(row, 'isEditing', true);
+  const editRecord = (row: any, status: boolean = true) => {
+    handleUpdateRow(row, 'isEditing', status);
   };
+
   // 保存行
   const saveRecord = (row: any) => {
     updateMainRules(row)
@@ -168,6 +168,9 @@ export default function CarrierTab() {
         maxTagCount: 1,
       },
       valueEnum: { ...formatDictData(carTypeList), ...{ '-1': '所有车型' } },
+      renderText: (text: string, record: any) => {
+        return <span>{record.carTypeDesc}</span>;
+      },
     },
     /* {
       title: '计费项',
@@ -241,14 +244,13 @@ export default function CarrierTab() {
           search: false,
           render: (text: string, record: any) => {
             return record.subsidyFeeEnableFlag == 1 ? (
-              <span
+              <a
                 onClick={() => {
                   viewRules(record, 'subsidyFee');
                 }}
-                className={styles.underline}
               >
                 查看规则
-              </span>
+              </a>
             ) : (
               '--'
             );
@@ -290,14 +292,13 @@ export default function CarrierTab() {
                   />
                 )
               ) : (
-                <span
+                <a
                   onClick={() => {
                     viewRules(record, 'rentalFee');
                   }}
-                  className={styles.underline}
                 >
                   查看规则
-                </span>
+                </a>
               )
             ) : (
               '--'
@@ -343,14 +344,13 @@ export default function CarrierTab() {
                     />
                   )
                 ) : (
-                  <span
+                  <a
                     onClick={() => {
                       viewRules(record, 'mileageFee');
                     }}
-                    className={styles.underline}
                   >
                     查看规则
-                  </span>
+                  </a>
                 )
               ) : (
                 '--'
@@ -384,14 +384,13 @@ export default function CarrierTab() {
                     />
                   )
                 ) : (
-                  <span
+                  <a
                     onClick={() => {
                       viewRules(record, 'mileageFee');
                     }}
-                    className={styles.underline}
                   >
                     查看规则
-                  </span>
+                  </a>
                 )
               ) : (
                 '--'
@@ -452,14 +451,19 @@ export default function CarrierTab() {
       search: false,
       fixed: 'right',
       render: (text: string, record: any) => {
-        return (
+        return record.isEditing ? (
+          <Space size={0}>
+            <Button type="link" size="small" onClick={() => saveRecord(record)}>
+              保存
+            </Button>
+            <Button type="link" size="small" onClick={() => editRecord(record, false)}>
+              取消
+            </Button>
+          </Space>
+        ) : (
           <Space size="middle" className={styles.action}>
             <SearchOutlined onClick={() => viewDetail(record)} />
-            {record.isEditing ? (
-              <SaveOutlined onClick={() => saveRecord(record)} />
-            ) : (
-              <EditOutlined onClick={() => editRecord(record)} />
-            )}
+            <EditOutlined onClick={() => editRecord(record)} />
             <MessageOutlined onClick={() => explainRecord(record)} />
             <InfoCircleOutlined onClick={() => remarkRecord(record)} />
           </Space>
@@ -578,7 +582,8 @@ export default function CarrierTab() {
         bordered
         dataSource={tableData}
         tableAlertRender={false}
-        scroll={{ x: 1200, y: yData }}
+        // scroll={{ x: 1200, y: yData }}
+        scroll={{ x: 1200 }} //2.3版本去掉
         rowKey="id"
         search={{
           defaultCollapsed: false,
@@ -594,9 +599,6 @@ export default function CarrierTab() {
             </span>
             <span>
               <EditOutlined /> 修改
-            </span>
-            <span>
-              <SaveOutlined /> 保存
             </span>
             <span>
               <MessageOutlined /> 说明

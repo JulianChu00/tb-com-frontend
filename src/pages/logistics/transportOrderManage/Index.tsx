@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2022-09-29 09:45:35
+ * @LastEditTime: 2023-02-24 13:54:23
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -18,6 +18,7 @@ import {
   updateTransportStatus,
   getAllFeedUnit,
 } from '@/services/Logistics';
+import { getOwnRoleRegionList } from '@/services/Common';
 import OrganizationTreeSelect from '@/components/organization/OrganizationTreeSelect';
 import { DefaultOptionType } from 'antd/lib/select';
 import { history, useActivate } from 'umi';
@@ -29,7 +30,7 @@ const RadioGroup = Radio.Group;
 export default function Index() {
   const ref = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
-
+  const [deptList, setDeptList] = useState([]); //组织&部门列表
   const [activeStatus, setActiveStatus] = useState<React.Key | undefined>('0');
   const [selectRowKey, setSelectRowKey] = useState([]); //选中数据
   const [selectRowItem, setSelectRowItem] = useState(null); //选中数据
@@ -51,6 +52,22 @@ export default function Index() {
     },
     selectedRowKeys: selectRowKey,
   };
+  // 格式化数据成valueEnum格式
+  const formatDept = (deptList: Array<[]>) => {
+    const result = {};
+    deptList.forEach((item: any) => {
+      result[item.deptId] = item.deptName;
+    });
+    return result;
+  };
+  // 获取当前登录人对应角色大区列表
+  const getUserRegionList = () => {
+    getOwnRoleRegionList().then((res: any) => {
+      if (res.code == 200) {
+        setDeptList(res.data);
+      }
+    });
+  };
   // 刷新列表
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数据
@@ -65,6 +82,7 @@ export default function Index() {
     if (!sessionStorage.getItem('alive')) reset();
     // 刷新列表，更新运输单状态，并非重置
     refreshData();
+    getUserRegionList();
   });
 
   let timeout: ReturnType<typeof setTimeout> | null;
@@ -209,6 +227,7 @@ export default function Index() {
 
   useEffect(() => {
     getAllUnloadingFarm();
+    getUserRegionList();
   }, []);
 
   const options = data.map((d) => <Option key={d.id}>{d.carrierName}</Option>);
@@ -304,7 +323,11 @@ export default function Index() {
                   ) : (
                     <></>
                   )}
-                  {emptyMileage ? <img style={{width:'16px'}} src={`${IMAGE_PATH}/balloon.png`}></img>: ''}
+                  {emptyMileage ? (
+                    <img style={{ width: '16px' }} src={`${IMAGE_PATH}/balloon.png`}></img>
+                  ) : (
+                    ''
+                  )}
                 </Space>
               );
             },
@@ -422,7 +445,7 @@ export default function Index() {
                       &nbsp;
                     </div>
                     <Select
-                      defaultValue={row.status}
+                      value={row.status}
                       className={styles.select}
                       bordered={false}
                       onChange={(val, option) => {
@@ -546,7 +569,9 @@ export default function Index() {
             hideInTable: true,
             dataIndex: 'deptNo',
             formItemProps: { label: '组织&部门' },
-            renderFormItem: () => {
+            valueType: 'select',
+            valueEnum: formatDept(deptList),
+            /* renderFormItem: () => {
               return (
                 <div style={{ width: '100%' }}>
                   <OrganizationTreeSelect
@@ -557,7 +582,7 @@ export default function Index() {
                   />
                 </div>
               );
-            },
+            }, */
           },
         }}
         toolbar={{

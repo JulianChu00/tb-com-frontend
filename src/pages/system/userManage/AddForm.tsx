@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-12 15:10:50
- * @LastEditTime: 2022-07-14 16:38:20
+ * @LastEditTime: 2023-03-01 10:55:42
  */
 
 import React, { useState, useEffect } from 'react';
@@ -62,7 +62,6 @@ const onSelect = (selectedKeysValue: React.Key[], info: any) => {
     setAddFormVisible(false);
     setEditItem({});
     setLoading(false)
-
   };
   const onFinish = (values: any) => {
     setLoading(true)
@@ -74,20 +73,20 @@ const onSelect = (selectedKeysValue: React.Key[], info: any) => {
       status,
       remark,
       deptName,
-      password,
+      // password,
       email,
     } = values;
     let params = {
       userName,
       nickName,
-      deptName,
+      deptName: deptName[0].label,
+      deptId: deptName[0].id,
       phonenumber,
       sex,
       status,
       remark,
-      password,
       email,
-      deptId: selectDeptId==''? oldDeptId:parseInt(selectDeptId),
+      // deptId: selectDeptId==''? oldDeptId:parseInt(selectDeptId),
       roleIds: resultChecked//返回的角色的id
     };
     const { userId} = editItem;
@@ -102,9 +101,14 @@ const onSelect = (selectedKeysValue: React.Key[], info: any) => {
         else{
           message.error(res.msg)
         }
-      });
+      }).finally(()=>{
+        setLoading(false)
+      })
     } else {
-      UsersAdd(params).then((res: any) => {
+      UsersAdd({
+        ...params,
+        password:phonenumber
+      }).then((res: any) => {
         if(res.code==200){
           message.success('新增成功！');
           refreshData();
@@ -113,7 +117,9 @@ const onSelect = (selectedKeysValue: React.Key[], info: any) => {
         else{
           message.error(res.msg)
         }
-      });
+      }).finally(()=>{
+        setLoading(false)
+      })
     }
   };
   // useEffect(()=>{
@@ -248,7 +254,7 @@ const new_data=JSON.parse(JSON.stringify(datas).replaceAll(/roleName/g,'title'))
           </Col>
           </Row>
           <Row>
-            {editItem.userId?null:
+            {/* {editItem.userId?null:
           <Col span={12}>
             <Form.Item
               label="密码"
@@ -262,7 +268,7 @@ const new_data=JSON.parse(JSON.stringify(datas).replaceAll(/roleName/g,'title'))
             >
               <Input.Password />
             </Form.Item>
-          </Col>}
+          </Col>} */}
           <Col span={12}>
             <Form.Item label="状态" name="status">
               <Radio.Group >
