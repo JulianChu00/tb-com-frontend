@@ -11,11 +11,11 @@ import type { InputRef } from 'antd';
 import React, { useState, useRef, useEffect } from 'react';
 import type { CascaderProps, DefaultOptionType } from 'antd/lib/cascader';
 
-type propsOption = {
+type PropsOption = {
   addplaceholder?: string;
   newValue: any;
 };
-// 处理option，将父节点数据写入每个子级
+// 处理option，递归构造valueMap
 const valueMap = {};
 function loops(list, parent?) {
   return (list || []).map(({ children, value }) => {
@@ -37,7 +37,16 @@ function getPath(val: any) {
   }
   return path;
 }
-const CustomCascader: React.FC<propsOption & CascaderProps<DefaultOptionType>> = (props) => {
+// 清除对象数据
+function clear(obj: any) {
+  const keys = Object.keys(obj);
+  const len = keys.length;
+  for (let i = 0; i < len; i++) {
+    delete obj[keys[i]];
+  }
+}
+
+const CustomCascader: React.FC<PropsOption & CascaderProps<DefaultOptionType>> = (props) => {
   const { addplaceholder, newValue, ...rest } = props;
   const [items, setItems] = useState<any>(rest?.options);
   const [name, setName] = useState('');
@@ -50,6 +59,7 @@ const CustomCascader: React.FC<propsOption & CascaderProps<DefaultOptionType>> =
   };
   useEffect(() => {
     setItems(rest?.options);
+    clear(valueMap);
     loops(rest?.options);
     return () => {};
   }, [rest?.options]);
@@ -66,6 +76,7 @@ const CustomCascader: React.FC<propsOption & CascaderProps<DefaultOptionType>> =
           new_item = { label: newValue?.label, value: newValue?.value, children: [] };
         }
         setItems([...items, new_item]);
+        clear(valueMap);
         loops([...items, new_item]);
       }
       const val = getPath(newValue?.value);
@@ -84,9 +95,13 @@ const CustomCascader: React.FC<propsOption & CascaderProps<DefaultOptionType>> =
     } else {
       new_item = { label: name, value: Date.now() + '_add', children: [] };
     }
-    setItems([...items, new_item]);
-    loops([...items, new_item]);
     setName('');
+    // 如果新增的是选中项，则不做新增操作
+    if (newValue?.label == name) return;
+    // 重复增加相同的选项，取最新的一次添加
+    const filterArr = items.filter((val: { label: string }) => val.label !== name);
+    setItems([...filterArr, new_item]);
+    loops([new_item]);
   };
   const filter = (inputValue: string, path: DefaultOptionType[]) => {
     return path.some(
