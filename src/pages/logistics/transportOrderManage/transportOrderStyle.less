@@ -130,30 +130,50 @@
     top: 15%;
     left: 50%;
     z-index: 100;
-    width: 700px;
-    height: 500px;
-    margin-left: -350px;
+    width: 1100px;
+    height: 700px;
+    margin-left: -500px;
     background-color: #fff;
     border-radius: 5px;
     .map-modal-icon {
+      display: flex;
+      justify-content: space-between;
       height: 50px;
-      padding: 0 20px;
+      padding: 12px 20px;
       color: #bbb;
       font-size: 20px;
-      line-height: 50px;
       text-align: right;
       cursor: pointer;
+      .modal-title {
+        height: 100%;
+        padding: 0 10px;
+        color: #aaa;
+        font-size: 16px;
+      }
     }
-    .map-modal-content {
+    .map-modal-container {
       position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 600px;
-      height: 400px;
-      margin-top: -200px;
-      margin-left: -300px;
-      background-color: rgb(244, 244, 244);
-      cursor: default;
+      top: 50px;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      display: flex;
+      justify-content: space-around;
+      width: 100%;
+      height: 625px;
+      .map-modal-content {
+        width: 700px;
+        height: 100%;
+        background-color: rgb(244, 244, 244);
+        cursor: default;
+      }
+      .map-panel {
+        width: 300px;
+        height: 100%;
+        overflow-y: auto;
+        color: #000;
+        background-color: rgb(244, 244, 244);
+      }
     }
   }
 }

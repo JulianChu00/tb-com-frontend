@@ -7,35 +7,33 @@
  */
 import React, { Fragment, useState, useEffect } from 'react';
 import { getFormatDate, getMomentDate } from '@/utils/utils';
-import { Divider, Descriptions, Input, DatePicker, InputNumber, Select, message } from 'antd';
+import { Divider, Input, DatePicker, Select, message } from 'antd';
 import styles from '../dispatchStyle.less';
 import type { Moment } from 'moment';
-import { history, useModel } from 'umi';
-import { getAllFeedUnit, getAllFeedFarm } from '@/services/Logistics';
+import { history } from 'umi';
 import { queryAllCompany } from '@/services/Freight';
 import { getAllL3DeptList } from '@/services/System';
+import CustomCascader from '@/components/CascaderCustom';
+import { getAllLevelLoadingFactory } from '@/services/Common';
 const { Option } = Select;
 interface BasicMagProps {
   detailInfo: object;
   updateData: (value: any, key: string) => void;
   allTZType: [];
 }
-
 const BasicMag: React.FC<BasicMagProps> = (props: any) => {
   // 获取当前用户角色
   const userRoles = sessionStorage.getItem('userRoles');
   // 是否特殊角色-运输业务部调度专员 ysywbddzy-sz，ysywbddzy-sl
   const specialRoles = userRoles && (userRoles.includes('ysywbddzy') || userRoles.includes('zbgl'));
   const [allCompany, setAllCompany] = useState([]);
-  const { detailInfo, updateData, editable, from, allTZType, component } = props;
+  const { detailInfo, updateData, editable, from, component } = props;
   const { orderInfo = {}, transportOrderInfo = {} } = detailInfo;
-  const { orderType, unloadingFarmId } = orderInfo;
-  const { belongRegion, belongRegionId } = transportOrderInfo;
+  const { orderType } = orderInfo;
+  const { belongRegionId } = transportOrderInfo;
   const [loadingPhoneTip, setloadingPhoneTip] = useState('联系方式必填且格式正确');
   const [phoneTip, setPhoneTip] = useState('联系方式必填且格式正确');
-  const [allLoadingFarm, setAllLoadingFarm] = useState([]); // 所有装货场
-  const [allUnloadingFarm, setAllUnloadingFarm] = useState([]); // 所有卸货场
-  const [allTZFarm, setAllTZFarm] = useState([]); // 所有屠宰场
+  const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场数据
   const [unloadingLabel, setUnloadingLabel] = useState('1');
   const [allRegions, setAllRegions] = useState([]); // 所有归属大区
 
@@ -51,122 +49,36 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
   };
   const phoneReg = /^(13[0-9]|14[01456879]|15[0-35-9]|16[2567]|17[0-8]|18[0-9]|19[0-35-9])\d{8}$/;
   // 选择装货场
-  const changeLoadingFarm = (v, key) => {
-    if (v) {
-      const dataList = orderType == '1' ? allLoadingFarm : allUnloadingFarm;
-      const currentFarm: any = dataList.find((item) => {
-        return item.value === v;
-      });
-      if (v === orderInfo.unloadingFarmId) {
-        message.error('装货场与卸货场不能一致');
-        return;
-      }
-      updateData(
-        {
-          ...orderInfo,
-          loadingFarmId: v,
-          loadingFarm: currentFarm.label,
-        },
-        'orderInfo',
-      );
-      // 传递起点给地图
-    } else {
-      updateData(
-        {
-          ...orderInfo,
-          loadingFarmId: '',
-          loadingFarm: '',
-        },
-        'orderInfo',
-      );
+  const changeLoadingFarm = (option: any) => {
+    const currentFarm: any = option?.slice(-1)?.[0];
+    if (currentFarm && currentFarm?.value === orderInfo.unloadingFarmId) {
+      message.error('装货场与卸货场不能一致');
+      return;
     }
-  };
-  // 选择卸货场
-  const changeUnLoadingFarm = (v, key) => {
-    if (v) {
-      if (v < -1) {
-        // 屠宰场
-        const currentFarm: any = allTZFarm.find((item) => {
-          return item.value === v;
-        });
-        updateData(
-          {
-            ...orderInfo,
-            unloadingFarmId: v,
-            unloadingFarm: currentFarm.label,
-          },
-          'orderInfo',
-        );
-        return;
-      }
-      const currentFarm: any = allUnloadingFarm.find((item) => {
-        return item.value === v;
-      });
-      if (v === orderInfo.loadingFarmId) {
-        message.error('卸货场与装货场不能一致');
-        return;
-      }
-      updateData(
-        {
-          ...orderInfo,
-          unloadingFarmId: v,
-          unloadingFarm: currentFarm.label,
-        },
-        'orderInfo',
-      );
-    } else {
-      updateData(
-        {
-          ...orderInfo,
-          unloadingFarmId: '',
-          unloadingFarm: '',
-        },
-        'orderInfo',
-      );
-    }
-  };
-  // 手动输入中转场
-  const updateTransferYard = (v) => {
     updateData(
       {
         ...orderInfo,
-        unloadingFarmId: '-1',
-        unloadingFarm: v,
+        loadingFarmId: currentFarm?.value,
+        loadingFarm: currentFarm?.label,
       },
       'orderInfo',
     );
   };
-  // 获取所有装货场
-  const getAllLoadingFarm = () => {
-    getAllFeedFarm('').then((res: any) => {
-      if (res.code == 200) {
-        const newData = res.data.map((item: any) => {
-          return {
-            ...item,
-            value: item.factoryCode,
-            label: item.factoryName,
-          };
-        });
-        setAllLoadingFarm(newData);
-      }
-    });
-  };
-  // 获取所有卸货场
-  const getAllUnloadingFarm = () => {
-    getAllFeedUnit({
-      feedUnitName: '', // 可选
-    }).then((res: any) => {
-      if (res.code == 200) {
-        const newData = res.data.map((item: any) => {
-          return {
-            ...item,
-            value: item.departmentCode,
-            label: item.departmentName,
-          };
-        });
-        setAllUnloadingFarm(newData);
-      }
-    });
+  // 选择卸货场
+  const changeUnLoadingFarm = (option: any) => {
+    const currentFarm: any = option?.slice(-1)?.[0];
+    if (currentFarm && currentFarm?.value === orderInfo.loadingFarmId) {
+      message.error('卸货场与装货场不能一致');
+      return;
+    }
+    updateData(
+      {
+        ...orderInfo,
+        unloadingFarmId: currentFarm?.value,
+        unloadingFarm: currentFarm?.label,
+      },
+      'orderInfo',
+    );
   };
   // 获取运费归属下拉
   const getCompanyOptions = () => {
@@ -208,16 +120,16 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
   // 切换卸货场/中转场
   const handleChangeLabel = (val: any) => {
     setUnloadingLabel(val);
-    updateData(
-      {
-        ...orderInfo,
-        unloadingFarmId: '-1',
-      },
-      'orderInfo',
-    );
+    // updateData(
+    //   {
+    //     ...orderInfo,
+    //     unloadingFarmId: '-1',
+    //   },
+    //   'orderInfo',
+    // );
   };
   // 切换归属大区
-  const changeBelongRegionId = (v, key) => {
+  const changeBelongRegionId = (v) => {
     const currentRegion: any = allRegions.find((item) => {
       return item.deptId == v;
     });
@@ -230,16 +142,22 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
       'transportOrderInfo',
     );
   };
+  // 获取所有装卸货厂
+  const getAllFactory = () => {
+    getAllLevelLoadingFactory().then((res: any) => {
+      setAllLevelLoadingFactory(res.data || []);
+    });
+  };
   useEffect(() => {
-    getAllLoadingFarm();
     getCompanyOptions();
-    getAllUnloadingFarm();
-    setAllTZFarm(allTZType);
-    if (unloadingFarmId === '-1') {
-      setUnloadingLabel('2');
-    }
+    // if (unloadingFarmId === '-1') {
+    //   setUnloadingLabel('2');
+    // }
     getAllRegions();
-  }, [allTZType, unloadingFarmId]);
+  }, []);
+  useEffect(() => {
+    getAllFactory();
+  }, []);
   return (
     <Fragment>
       <Divider>
@@ -298,20 +216,15 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
           <tr>
             <td>装货场</td>
             <td>
-              <Select
-                showSearch
+              <CustomCascader
+                style={{ width: '100%' }}
                 disabled={!editable}
-                value={orderInfo.loadingFarmId}
-                allowClear
-                options={orderType == '1' ? allLoadingFarm : allUnloadingFarm} //生猪订单下来和卸货场的保持一致
-                onChange={(e) => {
-                  changeLoadingFarm(e, 'loadingFarmInfo');
-                }}
-                filterOption={(input, option) =>
-                  (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
-                }
-                className={styles.inputItem}
+                newValue={{ label: orderInfo.loadingFarm, value: orderInfo.loadingFarmId }}
+                options={allLevelLoadingFactory}
+                placeholder="请选择或模糊搜索"
+                addplaceholder="手动录入选项"
                 status={!editable || orderInfo.loadingFarmId ? '' : 'error'}
+                onChange={(value, option) => changeLoadingFarm(option)}
               />
             </td>
             <td>
@@ -334,32 +247,15 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
               />
             </td>
             <td>
-              <Select
-                showSearch
+              <CustomCascader
+                style={{ width: '100%' }}
                 disabled={!editable}
-                value={orderInfo.unloadingFarmId}
-                allowClear
-                options={orderType === '3' ? allTZFarm : allUnloadingFarm}
-                onChange={(e) => changeUnLoadingFarm(e, 'unloadingFarmInfo')}
-                filterOption={(input, option) =>
-                  (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
-                }
-                className={styles.inputItem}
+                newValue={{ label: orderInfo.unloadingFarm, value: orderInfo.unloadingFarmId }}
+                options={allLevelLoadingFactory}
+                placeholder="请选择或模糊搜索"
+                addplaceholder="手动录入选项"
                 status={!editable || orderInfo.unloadingFarmId ? '' : 'error'}
-                style={{ display: unloadingLabel == '1' ? 'block' : 'none' }}
-              />
-              <Input
-                maxLength={50}
-                disabled={!editable}
-                value={orderInfo.unloadingFarm}
-                placeholder="限50字"
-                onChange={(e) => {
-                  // inputOnChange(e.target.value, 'unloadingFarm');
-                  updateTransferYard(e.target.value);
-                }}
-                className={styles.inputItem}
-                status={!editable || orderInfo.unloadingFarm ? '' : 'error'}
-                style={{ display: unloadingLabel == '2' ? 'block' : 'none' }}
+                onChange={(value, option) => changeUnLoadingFarm(option)}
               />
             </td>
             <td>装货时间</td>

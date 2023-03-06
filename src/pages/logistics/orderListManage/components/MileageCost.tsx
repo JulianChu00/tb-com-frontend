@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2023-02-28 14:08:20
+ * @LastEditTime: 2023-02-28 14:18:25
  */
 import React, { useState, useEffect } from 'react';
 import { Descriptions, Divider, Row, Col, Input, InputNumber, Select, Tooltip } from 'antd';
@@ -251,7 +251,7 @@ export default function MileageCost(props: any) {
                     transportOrderInfo.status == '5' ||
                     transportOrderInfo.operationStatus == '2' ||
                     (journeyInfo.loadedVehicleMileage !== null &&
-                      journeyInfo.loadedVehicleMileage >0)
+                      journeyInfo.loadedVehicleMileage > 0)
                       ? 'none'
                       : 'block',
                 }}
@@ -262,9 +262,9 @@ export default function MileageCost(props: any) {
             <Descriptions.Item
               label={
                 <span
-                // onClick={() => {
-                //   setMapVisible(true);
-                // }}
+                  onClick={() => {
+                    setMapVisible(true);
+                  }}
                 >
                   *重车导航里程
                 </span>

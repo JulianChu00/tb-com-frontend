@@ -29,7 +29,7 @@ import { logisticsOrderStatusList } from '@/utils/common';
 import ScheduleSuccess from '@/components/OrderDialog/ScheduleSuccess';
 import EditOrder from '@/components/OrderDialog/EditOrder';
 import { getDictByType } from '@/services/System';
-import { reject } from 'lodash';
+import { cloneDeep } from 'lodash';
 
 interface OrderStatusObjProps {
   orderStatus: any;
@@ -40,7 +40,7 @@ export default function DispatchPage(props: object) {
   const userInfo = JSON.parse(sessionStorage.getItem('userInfo') || '{}');
   const { userName } = userInfo;
   const { orderNo, from } = props.location.query; // url传递的参数
-  const [orderDetail, setOrderDetail] = useState({});
+  const [orderDetail, setOrderDetail] = useState<any>({});
   const [loading, setLoading] = useState(false);
   const [orderStatusObj, setOrderStatusObj] = useState<OrderStatusObjProps>({});
   const [dispatchSuccessVisible, setDispatchSuccessVisible] = useState(false); // 调度成功弹窗
@@ -117,7 +117,7 @@ export default function DispatchPage(props: object) {
   const updateOrderDetail = (val: any) => {
     setOrderDetail({
       ...orderDetail,
-      ...val
+      ...val,
     });
   };
   const orderDetailProps = {
@@ -138,13 +138,24 @@ export default function DispatchPage(props: object) {
     allPigType,
     allFeedType,
   };
+  const handleParams = (obj: any) => {
+    const params = cloneDeep(obj);
+    if (params?.orderInfo?.loadingFarmId?.includes('_add')) {
+      params.orderInf.loadingFarmId = '-1';
+    }
+    if (params?.orderInfo?.unloadingFarmId?.includes('_add')) {
+      params.orderInfo.unloadingFarmId = '-1';
+    }
+    return params;
+  };
   // 修改订单
   const handleEditOrder = async () => {
     try {
       setLoading(true);
       // eslint-disable-next-line @typescript-eslint/no-unused-expressions
       // carrierForm && (await carrierForm.validateFields());
-      const result: any = await editOrder(orderDetail);
+      const params = handleParams(orderDetail);
+      const result: any = await editOrder(params);
       setLoading(false);
       if (result.code !== 200) {
         message.error(result.msg);
@@ -188,7 +199,8 @@ export default function DispatchPage(props: object) {
       // eslint-disable-next-line @typescript-eslint/no-unused-expressions
       // carrierForm && (await carrierForm.validateFields());
       setLoading(true);
-      const result: any = await editExceptionData(orderDetail);
+      const params = handleParams(orderDetail);
+      const result: any = await editExceptionData(params);
       setLoading(false);
       if (result.code !== 200) {
         message.error(result.msg);
@@ -276,7 +288,8 @@ export default function DispatchPage(props: object) {
       setLoading(true);
       // eslint-disable-next-line @typescript-eslint/no-unused-expressions
       // carrierForm && (await carrierForm.validateFields());
-      const result: any = await orderSchedule(orderDetail);
+      const params = handleParams(orderDetail);
+      const result: any = await orderSchedule(params);
       setLoading(false);
       if (result.code !== 200) {
         message.error(result.msg);
