@@ -49,3 +49,7 @@ export const getAllRegionList = async () => {
 export const getAllLevelLoadingFactory = async () => {
   return await apiGet(`/logistics/feedFactory/getAllLevelLoadingFactory`, '')
 }
+// 根据装卸货场反查运费归属 
+export const selectByFarmCode = async (params: any) => {
+  return await apiGet(`/logistics/freightAttribution/selectByFarmCode`, params)
+}

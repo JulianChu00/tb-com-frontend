@@ -7,14 +7,15 @@
  */
 import React, { Fragment, useState, useEffect } from 'react';
 import { getFormatDate, getMomentDate } from '@/utils/utils';
-import { Divider, Input, DatePicker, Select, message } from 'antd';
+import { Divider, Input, DatePicker, Select, message, Tooltip } from 'antd';
 import styles from '../dispatchStyle.less';
 import type { Moment } from 'moment';
 import { history } from 'umi';
 import { queryAllCompany } from '@/services/Freight';
 import { getAllL3DeptList } from '@/services/System';
 import CustomCascader from '@/components/CascaderCustom';
-import { getAllLevelLoadingFactory } from '@/services/Common';
+import { getAllLevelLoadingFactory, selectByFarmCode } from '@/services/Common';
+import { ExclamationCircleOutlined } from '@ant-design/icons';
 const { Option } = Select;
 interface BasicMagProps {
   detailInfo: object;
@@ -36,6 +37,9 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
   const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场数据
   const [unloadingLabel, setUnloadingLabel] = useState('1');
   const [allRegions, setAllRegions] = useState([]); // 所有归属大区
+  const [initCompany, setInitCompany] = useState({}); // 根据装卸货场查询到的运费归属公司
+  const [tooltipBoxVisible, setTooltipBoxVisible] = useState(false);
+  const [tooltipVisible, setTooltipVisible] = useState(true);
 
   const inputOnChange = (value: string | Moment | null | object, key: string) => {
     const obj = { ...orderInfo, [key]: value };
@@ -49,37 +53,84 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
   };
   const phoneReg = /^(13[0-9]|14[01456879]|15[0-35-9]|16[2567]|17[0-8]|18[0-9]|19[0-35-9])\d{8}$/;
   // 选择装货场
-  const changeLoadingFarm = (option: any) => {
+  const changeLoadingFarm = async (option: any) => {
     const currentFarm: any = option?.slice(-1)?.[0];
     if (currentFarm && currentFarm?.value === orderInfo.unloadingFarmId) {
       message.error('装货场与卸货场不能一致');
       return;
     }
-    updateData(
-      {
-        ...orderInfo,
-        loadingFarmId: currentFarm?.value,
-        loadingFarm: currentFarm?.label,
-      },
-      'orderInfo',
-    );
+    // orderType == '3' 肥猪送宰订单根据装货场查询运费归属公司
+    if (orderType == '3') {
+      try {
+        const { data } = await selectByFarmCode({ farmCode: currentFarm?.value });
+        const result = data?.[0] || {};
+        setInitCompany(result);
+        setTooltipBoxVisible(false);
+        setTooltipVisible(false);
+        updateData(
+          {
+            ...orderInfo,
+            loadingFarmId: currentFarm?.value,
+            loadingFarm: currentFarm?.label,
+            freightAttributionId: result?.depId,
+            freightAttribution: result?.depName,
+          },
+          'orderInfo',
+        );
+      } catch (err) {
+        console.log(err);
+      }
+    } else {
+      updateData(
+        {
+          ...orderInfo,
+          loadingFarmId: currentFarm?.value,
+          loadingFarm: currentFarm?.label,
+        },
+        'orderInfo',
+      );
+    }
   };
   // 选择卸货场
-  const changeUnLoadingFarm = (option: any) => {
+  const changeUnLoadingFarm = async (option: any) => {
     const currentFarm: any = option?.slice(-1)?.[0];
     if (currentFarm && currentFarm?.value === orderInfo.loadingFarmId) {
       message.error('卸货场与装货场不能一致');
       return;
     }
-    updateData(
-      {
-        ...orderInfo,
-        unloadingFarmId: currentFarm?.value,
-        unloadingFarm: currentFarm?.label,
-      },
-      'orderInfo',
-    );
+    // orderType == '3' 非肥猪送宰订单根据卸货场查询运费归属公司
+    if (orderType !== '3') {
+      try {
+        const { data } = await selectByFarmCode({ farmCode: currentFarm?.value });
+        const result = data?.[0] || {};
+        setInitCompany(result);
+        setTooltipBoxVisible(false);
+        setTooltipVisible(false);
+        updateData(
+          {
+            ...orderInfo,
+            unloadingFarmId: currentFarm?.value,
+            unloadingFarm: currentFarm?.label,
+            freightAttributionId: result?.depId,
+            freightAttribution: result?.depName,
+          },
+          'orderInfo',
+        );
+      } catch (err) {
+        console.log(err);
+      }
+    } else {
+      updateData(
+        {
+          ...orderInfo,
+          unloadingFarmId: currentFarm?.value,
+          unloadingFarm: currentFarm?.label,
+        },
+        'orderInfo',
+      );
+    }
   };
+
   // 获取运费归属下拉
   const getCompanyOptions = () => {
     queryAllCompany().then((res: any) => {
@@ -105,6 +156,9 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
   };
   // select【运输单运费归属】获取freightAttribution
   const changeCompany = (value: any) => {
+    const flag = initCompany?.depId !== value;
+    setTooltipBoxVisible(flag);
+    setTooltipVisible(flag);
     const currentOption = allCompany.find((item) => {
       return item.depId === value;
     });
@@ -150,13 +204,11 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
   };
   useEffect(() => {
     getCompanyOptions();
+    getAllFactory();
     // if (unloadingFarmId === '-1') {
     //   setUnloadingLabel('2');
     // }
     getAllRegions();
-  }, []);
-  useEffect(() => {
-    getAllFactory();
   }, []);
   return (
     <Fragment>
@@ -381,7 +433,29 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
                 }
               />
             </td>
-            <td>订单运费归属</td>
+            <td>
+              订单运费归属
+              {tooltipBoxVisible ? (
+                <Tooltip
+                  visible={tooltipVisible}
+                  title={() => {
+                    return (
+                      <>
+                        <span>
+                          当前选择的装货场/卸货场对应的运费归属公司与系统中维护的不一致或不存在，请检查确认！！
+                        </span>
+                        <span style={{ color: '#e21717' }}>(点击红色感叹号关闭)</span>
+                      </>
+                    );
+                  }}
+                >
+                  <ExclamationCircleOutlined
+                    style={{ color: '#e21717', marginLeft: 4 }}
+                    onClick={() => setTooltipVisible(!tooltipVisible)}
+                  />
+                </Tooltip>
+              ) : null}
+            </td>
             <td>
               <Select
                 showSearch
@@ -399,6 +473,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
                 className={styles.inputItem}
                 status={!editable || orderInfo.freightAttributionId ? '' : 'error'}
               />
+              {/* </Tooltip> */}
             </td>
             <td>创建人</td>
             <td>
