@@ -151,7 +151,6 @@ export default () => {
         });
       },
     });
- 
   };
   const showModal = () => {
     setIsModalOpen(true);
@@ -322,6 +321,7 @@ export default () => {
   const associatedFarmProps = {
     associatedFarmVisible,
     selectItem,
+    initPage,
     setAssociatedFarmVisible,
   };
   return (
