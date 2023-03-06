@@ -1,9 +1,23 @@
+/*
+ * @fileTile:
+ * @Description:
+ * @Autor: zsf
+ * @Date: 2023-02-20 18:26:07
+ * @LastEditTime: 2023-03-06 09:22:19
+ */
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { ProTable } from '@ant-design/pro-components';
 import { Button, Modal, Form, Input, Select, Row, Col, message } from 'antd';
 import React, { useRef, useState, useEffect } from 'react';
 import Bus from '@/utils/event'; // eventBus
-import { getChildList, addCompany, deleteCompany, updateCompany } from '@/services/Freight';
+import {
+  getChildList,
+  addCompany,
+  deleteCompany,
+  updateCompany,
+  saveFreightFarmRelation,
+  saveFreightFarmRelationList,
+} from '@/services/Freight';
 import { history } from 'umi'; // 路由跳转
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import AssociatedFarmModal from './components/AssociatedFarmModal';
@@ -113,11 +127,31 @@ export default () => {
             if (res.code == 200) {
               message.success('删除成功');
               initPage();
+            } else {
+              message.error(res.msg || '删除失败');
             }
           });
         },
       });
     }
+  };
+  // 批量更新
+  const batchUpdate = () => {
+    confirm({
+      title: '确认批量更新吗?',
+      icon: <ExclamationCircleOutlined />,
+      onOk() {
+        saveFreightFarmRelationList().then((res: any) => {
+          if (res.code === 200) {
+            message.success('批量更新成功');
+            initPage();
+          } else {
+            message.error(res.msg || '批量更新失败');
+          }
+        });
+      },
+    });
+ 
   };
   const showModal = () => {
     setIsModalOpen(true);
@@ -343,8 +377,11 @@ export default () => {
           <Button key="button" type="primary" onClick={edit}>
             修改
           </Button>,
-          <Button key="button" type="primary" onClick={batchDelete}>
+          <Button key="button" danger onClick={batchDelete}>
             删除
+          </Button>,
+          <Button key="button" type="primary" onClick={batchUpdate}>
+            批量更新
           </Button>,
         ]}
       />
