@@ -9,6 +9,9 @@ import {
 import { getAllFeedUnit, getAllFeedFarm } from '@/services/Logistics';
 import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { useModel } from 'umi';
+import CustomCascader from '@/components/CascaderCustom';
+import { getAllLevelLoadingFactory } from '@/services/Common';
+import { cloneDeep } from 'lodash';
 
 const FeedCarRule = () => {
   const { initialState } = useModel('@@initialState');
@@ -19,31 +22,44 @@ const FeedCarRule = () => {
   const [total, setTotal] = useState(0);
   const [allLoadingFarm, setAllLoadingFarm] = useState([]); // 所有装货场
   const [allUnloadingFarm, setAllUnloadingFarm] = useState([]); // 所有卸货场
+  const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场数据
+  const [extraParams, setExtraParams] = useState({});
   const ruleCode = 'sr_w_012';
   const feeCode = '3008';
 
   // 更新行-通用方法
-  const handleUpdateRow = (row: any, key: any, value: any) => {
-    const newData = { ...row };
-    const copyTable = [...tableData];
-    newData[key] = value;
-    let index: number = 0;
-    for (let i = 0; i < tableData.length; i++) {
-      if (row.id === tableData[i].id) {
-        index = i;
-        break;
-      }
+  const handleUpdateRow = (row: any, key: any, option: any) => {
+    let newData;
+    if (key == 'loadingFactoryInfo') {
+      newData = {
+        ...row,
+        loadingFactoryName: option?.label,
+        loadingFactoryCode: option?.value,
+      };
+    } else if (key == 'unLoadingFactoryInfo') {
+      newData = {
+        ...row,
+        unloadingFactoryName: option?.label,
+        unloadingFactoryCode: option?.value,
+      };
+    } else {
+      newData = {
+        ...row,
+        [key]: option,
+      };
     }
+    const copyTable = cloneDeep(tableData);
+    const index = tableData.findIndex((val: any) => val.id == row.id);
     copyTable.splice(index, 1, newData);
     setTableData(copyTable);
   };
   // 选择装货场
   const changeLoadingFarm = (row: any, value: any, option: any) => {
-    handleUpdateRow(row, 'loadingFactoryName', option.factoryName);
+    handleUpdateRow(row, 'loadingFactoryInfo', option);
   };
   // 选择卸货场
   const changeUnLoadingFarm = (row: any, value: any, option: any) => {
-    handleUpdateRow(row, 'unloadingFactoryName', option.departmentName);
+    handleUpdateRow(row, 'unLoadingFactoryInfo', option);
   };
   const changeUnitPrice = (row: any, e: any) => {
     handleUpdateRow(row, 'unitPrice', e?.target?.value);
@@ -68,6 +84,12 @@ const FeedCarRule = () => {
       .finally(() => {
         setLoading(false);
       });
+  };
+  // 获取所有装卸货厂
+  const getAllFactory = () => {
+    getAllLevelLoadingFactory().then((res: any) => {
+      setAllLevelLoadingFactory(res.data || []);
+    });
   };
   // 获取所有装货场
   const getAllLoadingFarm = () => {
@@ -123,6 +145,12 @@ const FeedCarRule = () => {
     if (typeof row.id === 'string' && row.id.includes('add')) {
       delete row.id;
     }
+    if (row.loadingFactoryCode.includes('_add')) {
+      row.loadingFactoryCode = '-1';
+    }
+    if (row.unloadingFactoryCode.includes('_add')) {
+      row.unloadingFactoryCode = '-1';
+    }
     updateRuleItemAndSms(row)
       .then((res: any) => {
         if (res.code == 200) {
@@ -173,17 +201,17 @@ const FeedCarRule = () => {
         return !record.isEditing ? (
           <span>{text}</span>
         ) : (
-          <Select
-            showSearch
-            value={text}
-            options={allLoadingFarm}
-            fieldNames={{ label: 'factoryName', value: 'factoryCode' }}
-            onChange={(value: any, option: any) => changeLoadingFarm(record, value, option)}
+          <CustomCascader
             style={{ width: '100%' }}
-            filterOption={(input, option) =>
-              (option?.factoryName ?? '').toLowerCase().includes(input.toLowerCase())
-            }
+            newValue={{ label: record.loadingFactoryName, value: record.loadingFactoryCode }}
+            options={allLevelLoadingFactory}
+            placeholder="请选择或模糊搜索"
+            addplaceholder="手动录入选项"
             status={!record.loadingFactoryName ? 'error' : ''}
+            onChange={(val, option) => {
+              const current = option?.slice(-1)?.[0];
+              changeLoadingFarm(record, val, current);
+            }}
           />
         );
       },
@@ -197,17 +225,17 @@ const FeedCarRule = () => {
         return !record.isEditing ? (
           <span>{text}</span>
         ) : (
-          <Select
-            showSearch
-            value={text}
-            options={allUnloadingFarm}
-            fieldNames={{ label: 'departmentName', value: 'departmentCode' }}
-            onChange={(value, option) => changeUnLoadingFarm(record, value, option)}
+          <CustomCascader
             style={{ width: '100%' }}
-            filterOption={(input, option) =>
-              (option?.departmentName ?? '').toLowerCase().includes(input.toLowerCase())
-            }
+            newValue={{ label: record.unloadingFactoryName, value: record.unloadingFactoryCode }}
+            options={allLevelLoadingFactory}
+            placeholder="请选择或模糊搜索"
+            addplaceholder="手动录入选项"
             status={!record.unloadingFactoryName ? 'error' : ''}
+            onChange={(val, option) => {
+              const current = option?.slice(-1)?.[0];
+              changeUnLoadingFarm(record, val, current);
+            }}
           />
         );
       },
@@ -300,6 +328,7 @@ const FeedCarRule = () => {
 
   useEffect(() => {
     queryDetail();
+    getAllFactory();
     getAllLoadingFarm();
     getAllUnloadingFarm();
   }, []);

@@ -10,7 +10,6 @@ import React, { useEffect, useState, useRef } from 'react';
 
 import { GridContent } from '@ant-design/pro-layout';
 import { ActionType, ProTable } from '@ant-design/pro-table';
-import { EditableProTable } from '@ant-design/pro-components';
 import {
   SearchOutlined,
   EditOutlined,
@@ -26,7 +25,7 @@ const { cloneDeep } = lodash;
 import PaginationIndex from '@/pages/expense/components/PaginationIndex';
 import { getAllSettleRule, updateFeeSwitch, updateMainRules } from '@/services/Rules';
 import { getAllL3DeptList } from '@/services/System';
-import { getOwnRoleRegionList } from '@/services/Common';
+import { getAllLevelLoadingFactory, getOwnRoleRegionList } from '@/services/Common';
 import FixedFeeModal from './components/FixedFeeModal';
 import FeeDescriptionModal from './components/FeeDescriptionModal';
 import PigTransferRulesModal from './components/PigTransferRulesModal';
@@ -38,7 +37,7 @@ import AllRulesModalCopy from './components/AllRulesModalCopy';
 
 export default function CustomerTab() {
   const tableRef = useRef<ActionType>();
-  const [allRuleVisible, setAllRuleVisible]=useState(true)
+  const [allRuleVisible, setAllRuleVisible] = useState(false);
   const [tableData, setTableData] = useState([]); //表格数据
   const [totalData, setTotalData] = useState(0); //表格总数
   const [yData, setYData] = useState(300); //table 纵向滚动距离
@@ -55,6 +54,7 @@ export default function CustomerTab() {
   const [secondPigSlaughterTransModal, setSecondPigSlaughterTransModal] = useState(false); // 肥猪送宰（二次育肥）规则详情弹窗
   const [fixedCarModal, setFixedCarModal] = useState(false); // 固定场车辆规则详情弹窗
   const [editableKeys, setEditableRowKeys] = useState<React.Key[]>(() => []);
+  const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场下拉
   const [feeSwitchparams, setFeeSwitchparams] = useState({});
   const [queryParams, setQueryParams] = useState({});
 
@@ -69,6 +69,12 @@ export default function CustomerTab() {
     const { car_sub_attribute = [], car_type = [] } = allDicts;
     setCarSubAttributeList(car_sub_attribute);
     setCarTypeList(car_type);
+  };
+  // 获取所有装卸货厂
+  const getAllFactory = () => {
+    getAllLevelLoadingFactory().then((res: any) => {
+      setAllLevelLoadingFactory(res.data || []);
+    });
   };
   const formatData = (data: string | any[]) => {
     const obj = {};
@@ -136,6 +142,7 @@ export default function CustomerTab() {
   };
   useEffect(() => {
     queryDataList();
+    getAllFactory();
     getListByDict();
     getUserRegionList();
     // setTimeout(() => {
@@ -766,6 +773,7 @@ export default function CustomerTab() {
     currentRow,
     feedTransModal,
     setFeedTransModal,
+    allLevelLoadingFactory,
   };
   const secondPigSlaughterModalRulesModalProps = {
     currentRow,
@@ -782,12 +790,12 @@ export default function CustomerTab() {
     fixedCarModal,
     setFixedCarModal,
   };
-  const AllRulesModalCopyProps={
-    allRuleVisible, setAllRuleVisible 
-  }
+  const AllRulesModalCopyProps = {
+    allRuleVisible,
+    setAllRuleVisible,
+  };
   return (
     <GridContent>
-
       {allRuleVisible ? <AllRulesModalCopy {...AllRulesModalCopyProps} /> : ''}
       {fixedFeeModalVisible ? <FixedFeeModal {...FixedFeeModalProps} /> : ''}
       {feeDescriptionModalVisible ? <FeeDescriptionModal {...FeeDescriptionModalProps} /> : ''}

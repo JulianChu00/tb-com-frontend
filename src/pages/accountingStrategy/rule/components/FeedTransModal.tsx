@@ -1,19 +1,16 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Modal, Button, message, Table, InputNumber, Popconfirm } from 'antd';
-// import ProTable from '@ant-design/pro-table';
-import styles from '@/pages/commonStyle.less';
+import { Modal, Button, message, InputNumber, Popconfirm } from 'antd';
 import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { deleteRowById, queryItemListForFarmByFeeCode, updateItemRule } from '@/services/Rules';
-import { getAllFeedUnit, getAllFeedFarm } from '@/services/Logistics';
 import type { ActionType } from '@ant-design/pro-components';
 import { EditableProTable } from '@ant-design/pro-components';
-import { cloneDeep, merge } from 'lodash';
-import PaginationIndex from '@/pages/expense/components/PaginationIndex';
+import { merge } from 'lodash';
 import { useModel } from 'umi';
-import { getAllLevelLoadingFactory } from '@/services/Common';
+import CustomCascader from '@/components/CascaderCustom';
 interface modalProps {
   currentRow: object;
   feedTransModal: boolean;
+  allLevelLoadingFactory: any;
   setFeedTransModal: (val: boolean) => void;
 }
 const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
@@ -26,68 +23,79 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
   const [totalData, setTotalData] = useState(0); //表格总数
   const [extraParams, setExtraParams] = useState({});
   const [editableKeys, setEditableRowKeys] = useState<React.Key[]>(() => []);
-  const [allLoadingFarm, setAllLoadingFarm] = useState([]); // 所有装货场
-  const [allUnloadingFarm, setAllUnloadingFarm] = useState([]); // 所有卸货场
-  const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场下拉
-  const { feedTransModal, setFeedTransModal, currentRow } = props;
+  const { feedTransModal, setFeedTransModal, currentRow, allLevelLoadingFactory } = props;
 
   const columns = [
     {
       title: '装货场名称',
-      dataIndex: 'loadingFactoryName',
+      dataIndex: 'loadingFactoryCode',
       key: 'loadingFactoryCode',
       width: 220,
       align: 'center',
       ellipsis: true,
-      valueType: 'select',
       formItemProps: () => {
         return {
           rules: [{ required: true, message: '此项为必填项' }],
         };
       },
-      fieldProps: {
-        options: allLoadingFarm,
-        fieldNames: { label: 'factoryName', value: 'factoryCode' },
-        showSearch: true,
-        filterOption: (input: any, option: any) =>
-          (option?.factoryName ?? '').toLowerCase().includes(input.toLowerCase()),
-        onChange: (value, option) => {
-          const { factoryCode, factoryName } = option || {};
-          setExtraParams({
-            ...extraParams,
-            loadingFactoryCode: factoryCode,
-            loadingFactoryName: factoryName,
-          });
-        },
+      renderFormItem: ({ index }, { record }) => {
+        return (
+          <CustomCascader
+            style={{ width: '100%' }}
+            newValue={{ label: record.loadingFactoryName, value: record.loadingFactoryCode }}
+            options={allLevelLoadingFactory}
+            placeholder="请选择或模糊搜索"
+            addplaceholder="手动录入选项"
+            // status={!editable || orderInfo.loadingFarmId ? '' : 'error'}
+            onChange={(val, option) => {
+              const current = option?.slice(-1)?.[0];
+              setExtraParams({
+                ...extraParams,
+                loadingFactoryCode: current?.value?.includes('_add') ? '-1' : current?.value,
+                loadingFactoryName: current?.label,
+              });
+            }}
+          />
+        );
+      },
+      render: (text: any, record: any) => {
+        return <span>{record.loadingFactoryName}</span>;
       },
     },
     {
       title: '卸货场名称',
-      dataIndex: 'unloadingFactoryName',
+      dataIndex: 'unloadingFactoryCode',
       key: 'unloadingFactoryCode',
       width: 160,
       ellipsis: true,
       align: 'center',
-      valueType: 'select',
       formItemProps: () => {
         return {
           rules: [{ required: true, message: '此项为必填项' }],
         };
       },
-      fieldProps: {
-        options: allUnloadingFarm,
-        fieldNames: { label: 'departmentName', value: 'departmentCode' },
-        showSearch: true,
-        filterOption: (input: any, option: any) =>
-          (option?.departmentName ?? '').toLowerCase().includes(input.toLowerCase()),
-        onChange: (value, option) => {
-          const { departmentCode, departmentName } = option || {};
-          setExtraParams({
-            ...extraParams,
-            unloadingFactoryCode: departmentCode,
-            unloadingFactoryName: departmentName,
-          });
-        },
+      renderFormItem: ({ index }, { record }) => {
+        return (
+          <CustomCascader
+            style={{ width: '100%' }}
+            newValue={{ label: record.unloadingFactoryName, value: record.unloadingFactoryCode }}
+            options={allLevelLoadingFactory}
+            placeholder="请选择或模糊搜索"
+            addplaceholder="手动录入选项"
+            // status={!editable || orderInfo.loadingFarmId ? '' : 'error'}
+            onChange={(val, option) => {
+              const current = option?.slice(-1)?.[0];
+              setExtraParams({
+                ...extraParams,
+                unloadingFactoryCode: current?.value?.includes('_add') ? '-1' : current?.value,
+                unloadingFactoryName: current?.label,
+              });
+            }}
+          />
+        );
+      },
+      render: (text: any, record: any) => {
+        return <span>{record.unloadingFactoryName}</span>;
       },
     },
     {
@@ -176,31 +184,8 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       },
     },
   ];
-
-  // 获取所有装货场
-  const getAllLoadingFarm = () => {
-    getAllFeedFarm('').then((res: any) => {
-      if (res.code == 200) {
-        setAllLoadingFarm(res.data);
-      }
-    });
-  };
-  // 获取所有卸货场
-  const getAllUnloadingFarm = () => {
-    getAllFeedUnit({
-      feedUnitName: '', // 可选
-    }).then((res: any) => {
-      if (res.code == 200) {
-        setAllUnloadingFarm(res.data);
-      }
-    });
-  };
   const handleCancel = () => {
     setFeedTransModal(false);
-  };
-  // 未开发提示
-  const uncultivated = () => {
-    message.warning('功能尚未开放');
   };
   // 查询详情
   const queryDetail = () => {
@@ -267,18 +252,8 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
         message.error(err);
       });
   };
-  // 获取所有装卸货厂
-  const getAllFactory = () => {
-    getAllLevelLoadingFactory().then((res: any) => {
-      console.log('res.data===============>', res.data);
-      setAllLevelLoadingFactory(res.data || []);
-    });
-  };
   useEffect(() => {
-    getAllFactory();
     queryDetail();
-    getAllLoadingFarm();
-    getAllUnloadingFarm();
   }, []);
   return (
     <>
@@ -336,18 +311,6 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
             onChange: setEditableRowKeys,
           }}
         />
-        {/* <PaginationIndex
-          total={totalData}
-          pageSize={pageParams.pageSize}
-          current={pageParams.pageNum}
-          onChangePage={(page: number, pageSize: number) => {
-            const pages = {
-              pageNum: page,
-              pageSize: pageSize,
-            };
-            handlePageParams(pages);
-          }}
-        /> */}
       </Modal>
     </>
   );

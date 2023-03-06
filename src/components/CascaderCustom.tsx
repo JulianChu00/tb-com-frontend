@@ -1,9 +1,9 @@
 /*
  * @fileTile: 定制级联选择器-可新增选项,指定选项请用newValue配置项
- * @Description: 该组件是对Cascader的二次封装,原则上支持原组件所有配置项,解决了原组件扩展菜单相关的bug,但部分项(open,showSearch,dropdownRender)因为封装而不可配置
- * @Autor: zsf
- * @Date: 2022-07-23 10:39:38
- * @LastEditTime: 2022-09-29 09:51:18
+ * @Description: 该组件是对Cascader的二次封装,原则上支持原组件所有配置项,解决了原组件扩展菜单相关的bug,但部分项(open,showSearch,dropdownRender,value)因为封装而不可配置
+ * @Autor: gcy
+ * @Date: 2023-03-03 17:00:00
+ * @LastEditTime: 2023-03-03 17:00:00
  */
 import { PlusOutlined } from '@ant-design/icons';
 import { Divider, Input, Button, Cascader } from 'antd';
@@ -13,10 +13,11 @@ import type { CascaderProps, DefaultOptionType } from 'antd/lib/cascader';
 
 type propsOption = {
   addplaceholder?: string;
+  newValue: any;
 };
 // 处理option，将父节点数据写入每个子级
 const valueMap = {};
-function loops(list, parent) {
+function loops(list, parent?) {
   return (list || []).map(({ children, value }) => {
     const node = (valueMap[value] = {
       parent,
@@ -27,9 +28,9 @@ function loops(list, parent) {
   });
 }
 // 获取完整节点信息（包含父节点信息）
-function getPath(value) {
+function getPath(val: any) {
   const path = [];
-  let current = valueMap[value];
+  let current = valueMap[val];
   while (current) {
     path.unshift(current.value);
     current = current.parent;
@@ -37,7 +38,7 @@ function getPath(value) {
   return path;
 }
 const CustomCascader: React.FC<propsOption & CascaderProps<DefaultOptionType>> = (props) => {
-  const { addplaceholder, ...rest } = props;
+  const { addplaceholder, newValue, ...rest } = props;
   const [items, setItems] = useState<any>(rest?.options);
   const [name, setName] = useState('');
   const [defaultVal, setDefaultVal] = useState<any>([]);
@@ -49,13 +50,29 @@ const CustomCascader: React.FC<propsOption & CascaderProps<DefaultOptionType>> =
   };
   useEffect(() => {
     setItems(rest?.options);
-    if (rest?.value) {
-      loops(rest?.options);
-      const val = getPath(rest?.value);
+    loops(rest?.options);
+    return () => {};
+  }, [rest?.options]);
+  useEffect(() => {
+    if (newValue) {
+      const hasProperty = items.some((val: any) => val.value === '-1');
+      if (newValue?.value === '-1' && !hasProperty) {
+        let new_item = {};
+        if (rest?.fieldNames) {
+          new_item[rest?.fieldNames.label] = newValue?.label;
+          new_item[rest?.fieldNames.value] = newValue?.value;
+          new_item[rest?.fieldNames.children] = [];
+        } else {
+          new_item = { label: newValue?.label, value: newValue?.value, children: [] };
+        }
+        setItems([...items, new_item]);
+        loops([...items, new_item]);
+      }
+      const val = getPath(newValue?.value);
       setDefaultVal(val);
     }
     return () => {};
-  }, [rest?.options, rest?.value]);
+  }, [items, newValue, rest?.fieldNames]);
 
   const addItem = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e?.preventDefault();
@@ -68,6 +85,7 @@ const CustomCascader: React.FC<propsOption & CascaderProps<DefaultOptionType>> =
       new_item = { label: name, value: Date.now() + '_add', children: [] };
     }
     setItems([...items, new_item]);
+    loops([...items, new_item]);
     setName('');
   };
   const filter = (inputValue: string, path: DefaultOptionType[]) => {
@@ -84,7 +102,8 @@ const CustomCascader: React.FC<propsOption & CascaderProps<DefaultOptionType>> =
     setCascOpen(false);
   };
   const changeNode = (val: any, option: any) => {
-    if (rest?.onChange) rest?.onChange(val, option);
+    if (!val) setDefaultVal([]);
+    if (rest?.onChange) rest?.onChange(val?.slice(-1).toString(), option);
     handleBlur();
   };
   return (
