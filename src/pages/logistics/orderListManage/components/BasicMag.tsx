@@ -473,7 +473,6 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
                 className={styles.inputItem}
                 status={!editable || orderInfo.freightAttributionId ? '' : 'error'}
               />
-              {/* </Tooltip> */}
             </td>
             <td>创建人</td>
             <td>
