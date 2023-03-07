@@ -3,22 +3,35 @@
  * @Description: 关联猪场弹窗
  * @Autor: zsf
  * @Date: 2023-02-27 09:54:49
- * @LastEditTime: 2023-03-06 10:09:05
+ * @LastEditTime: 2023-03-06 15:10:42
  */
 
 import React, { useEffect, useState } from 'react';
 import { Modal, Table, message } from 'antd';
-import {  getFeedUnitByCompanyCodes } from '@/services/Freight';
+import {  getFeedUnitByCompanyCodes,saveFreightFarmRelation } from '@/services/Freight';
 interface AssociatedFarmProps {
   associatedFarmVisible: boolean;
   selectItem: any;
   setAssociatedFarmVisible: (val: boolean) => void;
+  initPage: () => void;
 }
 const AssociatedFarmModal: React.FC<AssociatedFarmProps> = (props: any) => {
-  const { associatedFarmVisible, selectItem, setAssociatedFarmVisible } = props;
+  const { associatedFarmVisible, selectItem, setAssociatedFarmVisible,initPage } = props;
   const [tableData, setTableData] = useState([]);
 
-  const handleOk = () => {};
+  const handleOk = () => {
+
+    const codeList=tableData.map((it:any)=>it.freightCode)
+    saveFreightFarmRelation(codeList).then((res:any)=>{
+      if(res.code===200){
+        message.success('更新成功')
+        handleCancel()
+        initPage()
+      }else{
+        message.error('更新失败') 
+      }
+    })
+  };
   const handleCancel = () => {
     setAssociatedFarmVisible(false);
   };
@@ -54,7 +67,7 @@ const AssociatedFarmModal: React.FC<AssociatedFarmProps> = (props: any) => {
       key: 'delFlag',
       width: '20%',
       render: (text: any) => {
-        return <span>{text == 0 ? '开' : '关'}</span>;
+        return <span>开</span>;
       },
     },
   ];
