@@ -109,6 +109,7 @@ const CustomCascader: React.FC<PropsOption & CascaderProps<DefaultOptionType>> =
     );
   };
   const handleFocus = () => {
+    setName('');
     cascaderRef.current?.focus();
     setCascOpen(true);
   };
@@ -121,6 +122,10 @@ const CustomCascader: React.FC<PropsOption & CascaderProps<DefaultOptionType>> =
     if (rest?.onChange) rest?.onChange(val?.slice(-1).toString(), option);
     handleBlur();
   };
+  const searchInput = (val: any) => {
+    if (val) setCascOpen(true);
+    if (rest?.onSearch) rest?.onSearch(val);
+  };
   return (
     <>
       <Cascader
@@ -129,6 +134,7 @@ const CustomCascader: React.FC<PropsOption & CascaderProps<DefaultOptionType>> =
         open={cascOpen}
         value={defaultVal}
         onChange={(val: any, option: any) => changeNode(val, option)}
+        onSearch={(search: string) => searchInput(search)}
         onFocus={handleFocus}
         onBlur={handleBlur}
         showSearch={{ filter }}
@@ -146,7 +152,7 @@ const CustomCascader: React.FC<PropsOption & CascaderProps<DefaultOptionType>> =
                 onFocus={() => setCascOpen(true)}
                 onBlur={(e) => {
                   setCascOpen(true);
-                  e.stopPropagation();
+                  if (name) e.stopPropagation();
                 }}
                 onChange={onNameChange}
               />
