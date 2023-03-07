@@ -55,9 +55,21 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
   // 选择装货场
   const changeLoadingFarm = async (option: any) => {
     const currentFarm: any = option?.slice(-1)?.[0];
-    if (currentFarm && currentFarm?.value === orderInfo.unloadingFarmId) {
-      message.error('装货场与卸货场不能一致');
-      return;
+    const isAdd = !!currentFarm?.value?.includes('_add');
+    if (isAdd) {
+      if (currentFarm?.label === orderInfo.unloadingFarm) {
+        message.error('装货场与卸货场不能一致');
+        return;
+      }
+    } else {
+      if (
+        currentFarm &&
+        currentFarm?.value !== '-1' &&
+        currentFarm?.value === orderInfo.unloadingFarmId
+      ) {
+        message.error('装货场与卸货场不能一致');
+        return;
+      }
     }
     // orderType == '3' 肥猪送宰订单根据装货场查询运费归属公司
     if (orderType == '3') {
@@ -94,9 +106,21 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
   // 选择卸货场
   const changeUnLoadingFarm = async (option: any) => {
     const currentFarm: any = option?.slice(-1)?.[0];
-    if (currentFarm && currentFarm?.value === orderInfo.loadingFarmId) {
-      message.error('卸货场与装货场不能一致');
-      return;
+    const isAdd = !!currentFarm?.value?.includes('_add');
+    if (isAdd) {
+      if (currentFarm?.label === orderInfo.loadingFarm) {
+        message.error('卸货场与装货场不能一致');
+        return;
+      }
+    } else {
+      if (
+        currentFarm &&
+        currentFarm?.value !== '-1' &&
+        currentFarm?.value === orderInfo.loadingFarmId
+      ) {
+        message.error('卸货场与装货场不能一致');
+        return;
+      }
     }
     // orderType == '3' 非肥猪送宰订单根据卸货场查询运费归属公司
     if (orderType !== '3') {
@@ -269,7 +293,8 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
             <td>装货场</td>
             <td>
               <CustomCascader
-                style={{ width: '100%' }}
+                style={{ minWidth: 120 }}
+                className={styles.inputItem}
                 disabled={!editable}
                 newValue={{ label: orderInfo.loadingFarm, value: orderInfo.loadingFarmId }}
                 options={allLevelLoadingFactory}
@@ -300,7 +325,8 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
             </td>
             <td>
               <CustomCascader
-                style={{ width: '100%' }}
+                style={{ minWidth: 120 }}
+                className={styles.inputItem}
                 disabled={!editable}
                 newValue={{ label: orderInfo.unloadingFarm, value: orderInfo.unloadingFarmId }}
                 options={allLevelLoadingFactory}
@@ -327,6 +353,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
             <td>
               <Input
                 disabled={!editable}
+                title={orderInfo.loadingPlace}
                 maxLength={50}
                 value={orderInfo.loadingPlace}
                 placeholder="请输入"
@@ -344,6 +371,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
               <Input
                 disabled={!editable}
                 maxLength={50}
+                title={orderInfo.loadingPointContact}
                 value={orderInfo.loadingPointContact}
                 placeholder="请输入"
                 onChange={(e) => {
@@ -383,6 +411,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
               <Input
                 disabled={!editable}
                 maxLength={50}
+                title={orderInfo.unloadingPlace}
                 value={orderInfo.unloadingPlace}
                 placeholder="请输入"
                 onChange={(e) => {
@@ -397,6 +426,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
               <Input
                 disabled={!editable}
                 maxLength={50}
+                title={orderInfo.unloadingPointContact}
                 value={orderInfo.unloadingPointContact}
                 placeholder="请输入"
                 onChange={(e) => {
@@ -537,6 +567,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
               <Input
                 disabled={!editable}
                 maxLength={1000}
+                title={orderInfo.remark}
                 value={orderInfo.remark}
                 placeholder={editable ? '请输入' : ''}
                 onChange={(e) => {

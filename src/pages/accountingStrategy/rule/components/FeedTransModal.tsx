@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Modal, Button, message, InputNumber, Popconfirm } from 'antd';
+import { Modal, Button, message, InputNumber, Popconfirm, Form } from 'antd';
 import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { deleteRowById, queryItemListForFarmByFeeCode, updateItemRule } from '@/services/Rules';
 import type { ActionType } from '@ant-design/pro-components';
 import { EditableProTable } from '@ant-design/pro-components';
-import { merge } from 'lodash';
+import { cloneDeep, merge } from 'lodash';
 import { useModel } from 'umi';
 import CustomCascader from '@/components/CascaderCustom';
 interface modalProps {
@@ -13,6 +13,7 @@ interface modalProps {
   allLevelLoadingFactory: any;
   setFeedTransModal: (val: boolean) => void;
 }
+
 const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
   const { initialState } = useModel('@@initialState');
   const currentUser = initialState?.currentUser?.user;
@@ -33,12 +34,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       width: 220,
       align: 'center',
       ellipsis: true,
-      formItemProps: () => {
-        return {
-          rules: [{ required: true, message: '此项为必填项' }],
-        };
-      },
-      renderFormItem: ({ index }, { record }) => {
+      renderFormItem: ({ entry }, { record }) => {
         return (
           <CustomCascader
             style={{ width: '100%' }}
@@ -46,11 +42,12 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
             options={allLevelLoadingFactory}
             placeholder="请选择或模糊搜索"
             addplaceholder="手动录入选项"
-            // status={!editable || orderInfo.loadingFarmId ? '' : 'error'}
+            status={record.loadingFactoryCode ? '' : 'error'}
             onChange={(val, option) => {
               const current = option?.slice(-1)?.[0];
               setExtraParams({
                 ...extraParams,
+                id: record.id,
                 loadingFactoryCode: current?.value?.includes('_add') ? '-1' : current?.value,
                 loadingFactoryName: current?.label,
               });
@@ -69,11 +66,6 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       width: 160,
       ellipsis: true,
       align: 'center',
-      formItemProps: () => {
-        return {
-          rules: [{ required: true, message: '此项为必填项' }],
-        };
-      },
       renderFormItem: ({ index }, { record }) => {
         return (
           <CustomCascader
@@ -82,11 +74,12 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
             options={allLevelLoadingFactory}
             placeholder="请选择或模糊搜索"
             addplaceholder="手动录入选项"
-            // status={!editable || orderInfo.loadingFarmId ? '' : 'error'}
+            status={record.unloadingFactoryCode ? '' : 'error'}
             onChange={(val, option) => {
               const current = option?.slice(-1)?.[0];
               setExtraParams({
                 ...extraParams,
+                id: record.id,
                 unloadingFactoryCode: current?.value?.includes('_add') ? '-1' : current?.value,
                 unloadingFactoryName: current?.label,
               });
@@ -105,15 +98,15 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       width: 140,
       ellipsis: true,
       align: 'center',
-      formItemProps: () => {
-        return {
-          rules: [{ required: true, message: '此项为必填项' }],
-        };
-      },
       renderFormItem: ({ index }, { record }) => {
         const unitPrice = tableData[index]?.unitPrice ?? 'readonly';
         return unitPrice !== 'readonly' || record.id.toString().indexOf('add') > -1 ? (
-          <InputNumber controls={false} precision={2} min={0} />
+          <InputNumber
+            controls={false}
+            precision={2}
+            min={0}
+            status={record.unitPrice > -1 ? '' : 'error'}
+          />
         ) : (
           <span>{record.unitPrice ?? '-'}</span>
         );
@@ -213,10 +206,28 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
 
   // 修改每行规则明细
   const UpdateItemRule = (rowData: any) => {
-    setLoading(true);
     const isAdd = rowData.id.toString().indexOf('add') > -1;
     let params = {};
-    merge(rowData, extraParams);
+    if (rowData.id === extraParams.id) merge(rowData, extraParams);
+    if (!rowData.loadingFactoryCode || !rowData.unloadingFactoryCode || rowData.unitPrice < 0) {
+      message.error('装货场、卸货场、结算价格不能为空！');
+      actionRef?.current?.startEditable?.(rowData.id);
+      throw new Error('装货场、卸货场、结算价格不能为空！');
+    }
+    if (
+      rowData.loadingFactoryCode === rowData.unloadingFactoryCode &&
+      rowData.loadingFactoryName === rowData.unloadingFactoryName
+    ) {
+      message.error('装货场与卸货场不能一致');
+      throw new Error('装货场与卸货场不能一致');
+    }
+    if (rowData.loadingFactoryCode.includes('_add')) {
+      rowData.loadingFactoryCode = '-1';
+    }
+    if (rowData.unloadingFactoryCode.includes('_add')) {
+      rowData.unloadingFactoryCode = '-1';
+    }
+    setLoading(true);
     if (isAdd) {
       params = { ...rowData, id: null };
     } else {
