@@ -90,10 +90,10 @@ const CustomCascader: React.FC<PropsOption & CascaderProps<DefaultOptionType>> =
     let new_item = {};
     if (rest?.fieldNames) {
       new_item[rest?.fieldNames.label] = name;
-      new_item[rest?.fieldNames.value] = name + '_add';
+      new_item[rest?.fieldNames.value] = Date.now() + '_add';
       new_item[rest?.fieldNames.children] = [];
     } else {
-      new_item = { label: name, value: name + '_add', children: [] };
+      new_item = { label: name, value: Date.now() + '_add', children: [] };
     }
     setName('');
     // 如果新增的是选中项，则不做新增操作
