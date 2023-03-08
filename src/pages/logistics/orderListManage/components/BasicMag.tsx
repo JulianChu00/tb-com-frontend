@@ -53,7 +53,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
   };
   const phoneReg = /^(13[0-9]|14[01456879]|15[0-35-9]|16[2567]|17[0-8]|18[0-9]|19[0-35-9])\d{8}$/;
   // 选择装货场
-  const changeLoadingFarm = async (option: any) => {
+  const changeLoadingFarm = async (vals: any, option: any) => {
     const currentFarm: any = option?.slice(-1)?.[0];
     const isAdd = !!currentFarm?.value?.includes('_add');
     if (isAdd) {
@@ -74,7 +74,9 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     // orderType == '3' 肥猪送宰订单根据装货场查询运费归属公司
     if (orderType == '3') {
       try {
-        const { data } = await selectByFarmCode({ farmCode: currentFarm?.value });
+        const { data } = await selectByFarmCode({
+          farmCode: vals && vals.length === 3 ? vals?.[1] : currentFarm?.value,
+        });
         const result = data?.[0] || {};
         setInitCompany(result);
         setTooltipBoxVisible(false);
@@ -104,7 +106,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     }
   };
   // 选择卸货场
-  const changeUnLoadingFarm = async (option: any) => {
+  const changeUnLoadingFarm = async (vals, option: any) => {
     const currentFarm: any = option?.slice(-1)?.[0];
     const isAdd = !!currentFarm?.value?.includes('_add');
     if (isAdd) {
@@ -125,7 +127,9 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     // orderType == '3' 非肥猪送宰订单根据卸货场查询运费归属公司
     if (orderType !== '3') {
       try {
-        const { data } = await selectByFarmCode({ farmCode: currentFarm?.value });
+        const { data } = await selectByFarmCode({
+          farmCode: vals && vals.length === 3 ? vals?.[1] : currentFarm?.value,
+        });
         const result = data?.[0] || {};
         setInitCompany(result);
         setTooltipBoxVisible(false);
@@ -301,7 +305,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
                 placeholder="请选择或模糊搜索"
                 addplaceholder="手动录入选项"
                 status={!editable || orderInfo.loadingFarmId ? '' : 'error'}
-                onChange={(value, option) => changeLoadingFarm(option)}
+                onChange={(value, option) => changeLoadingFarm(value, option)}
               />
             </td>
             <td>
@@ -333,7 +337,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
                 placeholder="请选择或模糊搜索"
                 addplaceholder="手动录入选项"
                 status={!editable || orderInfo.unloadingFarmId ? '' : 'error'}
-                onChange={(value, option) => changeUnLoadingFarm(option)}
+                onChange={(value, option) => changeUnLoadingFarm(value, option)}
               />
             </td>
             <td>装货时间</td>
