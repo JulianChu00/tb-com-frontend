@@ -53,7 +53,18 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
   };
   const phoneReg = /^(13[0-9]|14[01456879]|15[0-35-9]|16[2567]|17[0-8]|18[0-9]|19[0-35-9])\d{8}$/;
   // 选择装货场
-  const changeLoadingFarm = async (vals: any, option: any) => {
+  const changeLoadingFarm = async (option: any) => {
+    if (!option) {
+      updateData(
+        {
+          ...orderInfo,
+          loadingFarmId: '',
+          loadingFarm: '',
+        },
+        'orderInfo',
+      );
+      return;
+    }
     const currentFarm: any = option?.slice(-1)?.[0];
     const isAdd = !!currentFarm?.value?.includes('_add');
     if (isAdd) {
@@ -75,7 +86,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     if (orderType == '3') {
       try {
         const { data } = await selectByFarmCode({
-          farmCode: vals && vals.length === 3 ? vals?.[1] : currentFarm?.value,
+          farmCode: option && option.length === 3 ? option?.[1]?.value : currentFarm?.value,
         });
         const result = data?.[0] || {};
         setInitCompany(result);
@@ -106,7 +117,18 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     }
   };
   // 选择卸货场
-  const changeUnLoadingFarm = async (vals, option: any) => {
+  const changeUnLoadingFarm = async (option: any) => {
+    if (!option) {
+      updateData(
+        {
+          ...orderInfo,
+          unloadingFarmId: '',
+          unloadingFarm: '',
+        },
+        'orderInfo',
+      );
+      return;
+    }
     const currentFarm: any = option?.slice(-1)?.[0];
     const isAdd = !!currentFarm?.value?.includes('_add');
     if (isAdd) {
@@ -128,7 +150,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     if (orderType !== '3') {
       try {
         const { data } = await selectByFarmCode({
-          farmCode: vals && vals.length === 3 ? vals?.[1] : currentFarm?.value,
+          farmCode: option && option.length === 3 ? option?.[1]?.value : currentFarm?.value,
         });
         const result = data?.[0] || {};
         setInitCompany(result);
@@ -305,7 +327,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
                 placeholder="请选择或模糊搜索"
                 addplaceholder="手动录入选项"
                 status={!editable || orderInfo.loadingFarmId ? '' : 'error'}
-                onChange={(value, option) => changeLoadingFarm(value, option)}
+                onChange={(value, option) => changeLoadingFarm(option)}
               />
             </td>
             <td>
@@ -337,7 +359,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
                 placeholder="请选择或模糊搜索"
                 addplaceholder="手动录入选项"
                 status={!editable || orderInfo.unloadingFarmId ? '' : 'error'}
-                onChange={(value, option) => changeUnLoadingFarm(value, option)}
+                onChange={(value, option) => changeUnLoadingFarm(option)}
               />
             </td>
             <td>装货时间</td>

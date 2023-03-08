@@ -119,7 +119,7 @@ const CustomCascader: React.FC<PropsOption & CascaderProps<DefaultOptionType>> =
   };
   const changeNode = (val: any, option: any) => {
     if (!val) setDefaultVal([]);
-    if (rest?.onChange) rest?.onChange(val, option);
+    if (rest?.onChange) rest?.onChange(val?.slice(-1).toString(), option);
     handleBlur();
   };
   const searchInput = (val: any) => {

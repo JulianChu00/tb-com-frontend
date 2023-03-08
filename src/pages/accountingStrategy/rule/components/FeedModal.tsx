@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { Modal, Button, message, Table, Select, Input, Popconfirm, Space } from 'antd';
-import styles from '@/pages/commonStyle.less';
+import { Modal, Button, message, Table, Input, Popconfirm, Space } from 'antd';
 import { queryItemListForFarmByFeeCode, updateItemRule, deleteRowById } from '@/services/Rules';
-import { getAllFeedUnit, getAllFeedFarm } from '@/services/Logistics';
 import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { useModel } from 'umi';
+import CustomCascader from '@/components/CascaderCustom';
 interface modalProps {
   currentRow: object;
   feedModalVisible: boolean;
+  allLevelLoadingFactory: any;
   setFeedModalVisible: (val: boolean) => void;
 }
 const FeedModal: React.FC<modalProps> = (props) => {
@@ -18,9 +18,8 @@ const FeedModal: React.FC<modalProps> = (props) => {
   const [loading, setLoading] = useState(false);
   const [tableData, setTableData] = useState([]);
   const [total, setTotal] = useState(0);
-  const [allLoadingFarm, setAllLoadingFarm] = useState([]); // 所有装货场
-  const [allUnloadingFarm, setAllUnloadingFarm] = useState([]); // 所有卸货场
-  const { feedModalVisible, setFeedModalVisible, currentRow } = props;
+  const [sourceTableData, setSourceTableData] = useState([]);
+  const { feedModalVisible, setFeedModalVisible, currentRow, allLevelLoadingFactory } = props;
   const { ruleCode, mileageFeeCode: feeCode } = currentRow;
 
   const ableColumns = [
@@ -29,21 +28,23 @@ const FeedModal: React.FC<modalProps> = (props) => {
       dataIndex: 'loadingFactoryName',
       key: 'loadingFactoryName',
       width: 220,
+      ellipsis: true,
+      align: 'center',
       render: (text: any, record: any) => {
         return !record.isEditing ? (
           <span>{text}</span>
         ) : (
-          <Select
-            showSearch
-            value={text}
-            options={allLoadingFarm}
-            fieldNames={{ label: 'factoryName', value: 'factoryCode' }}
-            onChange={(value: any, option: any) => changeLoadingFarm(record, value, option)}
+          <CustomCascader
             style={{ width: '100%' }}
-            filterOption={(input, option) =>
-              (option?.factoryName ?? '').toLowerCase().includes(input.toLowerCase())
-            }
+            newValue={{ label: record.loadingFactoryName, value: record.loadingFactoryCode }}
+            options={allLevelLoadingFactory}
+            placeholder="请选择或模糊搜索"
+            addplaceholder="手动录入选项"
             status={!record.loadingFactoryName ? 'error' : ''}
+            onChange={(val, option) => {
+              const current = option?.slice(-1)?.[0];
+              changeLoadingFarm(record, val, current);
+            }}
           />
         );
       },
@@ -53,21 +54,23 @@ const FeedModal: React.FC<modalProps> = (props) => {
       dataIndex: 'unloadingFactoryName',
       key: 'unloadingFactoryName',
       width: 160,
+      ellipsis: true,
+      align: 'center',
       render: (text: any, record: any) => {
         return !record.isEditing ? (
           <span>{text}</span>
         ) : (
-          <Select
-            showSearch
-            value={text}
-            options={allUnloadingFarm}
-            fieldNames={{ label: 'departmentName', value: 'departmentCode' }}
-            onChange={(value, option) => changeUnLoadingFarm(record, value, option)}
+          <CustomCascader
             style={{ width: '100%' }}
-            filterOption={(input, option) =>
-              (option?.departmentName ?? '').toLowerCase().includes(input.toLowerCase())
-            }
+            newValue={{ label: record.unloadingFactoryName, value: record.unloadingFactoryCode }}
+            options={allLevelLoadingFactory}
+            placeholder="请选择或模糊搜索"
+            addplaceholder="手动录入选项"
             status={!record.unloadingFactoryName ? 'error' : ''}
+            onChange={(val, option) => {
+              const current = option?.slice(-1)?.[0];
+              changeUnLoadingFarm(record, val, current);
+            }}
           />
         );
       },
@@ -79,6 +82,8 @@ const FeedModal: React.FC<modalProps> = (props) => {
       dataIndex: 'unitPrice',
       key: 'unitPrice',
       width: 100,
+      ellipsis: true,
+      align: 'center',
       render: (text: any, record: any) => {
         return !record.isEditing ? (
           <span>{text}</span>
@@ -95,7 +100,9 @@ const FeedModal: React.FC<modalProps> = (props) => {
       title: '备注说明',
       dataIndex: 'calcDesc',
       key: 'calcDesc',
+      width: 150,
       ellipsis: true,
+      align: 'center',
       render: (text: any, record: any) => {
         return !record.isEditing ? (
           <span>{text}</span>
@@ -109,6 +116,8 @@ const FeedModal: React.FC<modalProps> = (props) => {
       dataIndex: '',
       key: '',
       width: 120,
+      ellipsis: true,
+      align: 'center',
       render: (_, record: any) => {
         return <span>{record.updateBy || record.createBy}</span>;
       },
@@ -118,6 +127,8 @@ const FeedModal: React.FC<modalProps> = (props) => {
       dataIndex: '',
       key: '',
       width: 160,
+      ellipsis: true,
+      align: 'center',
       render: (_, record: any) => {
         return <span>{record.updateTime || record.createTime}</span>;
       },
@@ -127,6 +138,8 @@ const FeedModal: React.FC<modalProps> = (props) => {
       dataIndex: 'action',
       key: 'action',
       width: 100,
+      align: 'center',
+      fixed: 'right',
       render: (_, record) => {
         return record.isEditing ? (
           <Space size={0}>
@@ -159,11 +172,35 @@ const FeedModal: React.FC<modalProps> = (props) => {
   }
   // 选择装货场
   const changeLoadingFarm = (row: any, value: any, option: any) => {
-    handleUpdateRow(row, 'loadingFactoryName', option.factoryName);
+    const isAdd = !!option?.value?.includes('_add');
+    if (isAdd) {
+      if (option?.label === row.unloadingFactoryName) {
+        message.error('装货场与卸货场不能一致');
+        return;
+      }
+    } else {
+      if (option && option?.value !== '-1' && option?.value === row.unloadingFactoryCode) {
+        message.error('装货场与卸货场不能一致');
+        return;
+      }
+    }
+    handleUpdateRow(row, 'loadingFactoryInfo', option);
   };
   // 选择卸货场
   const changeUnLoadingFarm = (row: any, value: any, option: any) => {
-    handleUpdateRow(row, 'unloadingFactoryName', option.departmentName);
+    const isAdd = !!option?.value?.includes('_add');
+    if (isAdd) {
+      if (option?.label === row.loadingFactoryName) {
+        message.error('卸货场与装货场不能一致');
+        return;
+      }
+    } else {
+      if (option && option?.value !== '-1' && option?.value === row.loadingFactoryCode) {
+        message.error('卸货场与装货场不能一致');
+        return;
+      }
+    }
+    handleUpdateRow(row, 'unLoadingFactoryInfo', option);
   };
   const changeUnitPrice = (row: any, e: any) => {
     handleUpdateRow(row, 'unitPrice', e?.target?.value);
@@ -182,30 +219,13 @@ const FeedModal: React.FC<modalProps> = (props) => {
       .then((res: any) => {
         if (res.code == 200) {
           setTableData(res.data);
+          setSourceTableData(res.data);
           setTotal(res.data?.length || 0);
         }
       })
       .finally(() => {
         setLoading(false);
       });
-  };
-  // 获取所有装货场
-  const getAllLoadingFarm = () => {
-    getAllFeedFarm('').then((res: any) => {
-      if (res.code == 200) {
-        setAllLoadingFarm(res.data);
-      }
-    });
-  };
-  // 获取所有卸货场
-  const getAllUnloadingFarm = () => {
-    getAllFeedUnit({
-      feedUnitName: '', // 可选
-    }).then((res: any) => {
-      if (res.code == 200) {
-        setAllUnloadingFarm(res.data);
-      }
-    });
   };
   // 新增一行
   const addRow = () => {
@@ -230,35 +250,57 @@ const FeedModal: React.FC<modalProps> = (props) => {
     setFeedModalVisible(false);
   };
   // 更新行-通用方法
-  const handleUpdateRow = (row: any, key: any, value: any) => {
-    const newData = { ...row };
-    const copyTable = [...tableData];
-    newData[key] = value;
-    let index: number = 0;
-    for (let i = 0; i < tableData.length; i++) {
-      if (row.id === tableData[i].id) {
-        index = i;
-        break;
-      }
+  const handleUpdateRow = (row: any, key: any, option: any) => {
+    let newData;
+    if (key == 'loadingFactoryInfo') {
+      newData = {
+        ...row,
+        loadingFactoryName: option?.label,
+        loadingFactoryCode: option?.value,
+      };
+    } else if (key == 'unLoadingFactoryInfo') {
+      newData = {
+        ...row,
+        unloadingFactoryName: option?.label,
+        unloadingFactoryCode: option?.value,
+      };
+    } else {
+      newData = {
+        ...row,
+        [key]: option,
+      };
     }
+    const copyTable = [...tableData];
+    const index = tableData.findIndex((val: any) => val.id == row.id);
     copyTable.splice(index, 1, newData);
-    // console.log('copyTable:', copyTable);
     setTableData(copyTable);
   };
   // 编辑行
-  const editRow = (row: any, status: boolean = true) => {
-    handleUpdateRow(row, 'isEditing', status);
+  const editRow = (row: any, edit: boolean = true) => {
+    if (row?.id?.toString()?.indexOf('add') > -1) {
+      deleteRow(row?.id);
+    } else {
+      const item = sourceTableData.find((val: any) => val.id == row.id);
+      handleUpdateRow(item, 'isEditing', edit);
+    }
   };
   // 保存行
   const saveRow = (row: any) => {
-    if (!row.loadingFactoryName || !row.unloadingFactoryName || !row.unitPrice) {
+    const curRow = { ...row };
+    if (!curRow.loadingFactoryName || !curRow.unloadingFactoryName || !curRow.unitPrice) {
       message.warning('装货场、卸货场、结算价格不能为空！');
       return;
     }
-    if (typeof row.id === 'string' && row.id.includes('add')) {
-      delete row.id;
+    if (typeof curRow.id === 'string' && curRow.id.includes('add')) {
+      curRow.id = null;
     }
-    updateItemRule(row)
+    if (curRow.loadingFactoryCode.includes('_add')) {
+      curRow.loadingFactoryCode = '-1';
+    }
+    if (curRow.unloadingFactoryCode.includes('_add')) {
+      curRow.unloadingFactoryCode = '-1';
+    }
+    updateItemRule(curRow)
       .then((res: any) => {
         if (res.code == 200) {
           handleUpdateRow(row, 'isEditing', false);
@@ -301,8 +343,6 @@ const FeedModal: React.FC<modalProps> = (props) => {
 
   useEffect(() => {
     queryDetail();
-    getAllLoadingFarm();
-    getAllUnloadingFarm();
   }, []);
   return (
     <>
@@ -322,7 +362,7 @@ const FeedModal: React.FC<modalProps> = (props) => {
           </span>
         </div>
         <Table
-          className={styles.proTable}
+          style={{ width: '100%', overflow: 'auto' }}
           columns={columns}
           loading={loading}
           bordered
