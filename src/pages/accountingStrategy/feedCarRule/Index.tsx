@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Button, message, Table, Select, Input, Popconfirm, Space } from 'antd';
+import { Button, message, Table, Input, Popconfirm, Space } from 'antd';
 import styles from './styles.less';
 import {
   queryItemListForFarmByFeeCode,
   updateRuleItemAndSms,
   deleteAndSmsById,
 } from '@/services/Rules';
-import { getAllFeedUnit, getAllFeedFarm } from '@/services/Logistics';
 import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { useModel } from 'umi';
 import CustomCascader from '@/components/CascaderCustom';
@@ -21,10 +20,7 @@ const FeedCarRule = () => {
   const [tableData, setTableData] = useState([]);
   const [sourceTableData, setSourceTableData] = useState([]);
   const [total, setTotal] = useState(0);
-  const [allLoadingFarm, setAllLoadingFarm] = useState([]); // 所有装货场
-  const [allUnloadingFarm, setAllUnloadingFarm] = useState([]); // 所有卸货场
   const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场数据
-  const [extraParams, setExtraParams] = useState({});
   const ruleCode = 'sr_w_012';
   const feeCode = '3008';
 
@@ -117,24 +113,6 @@ const FeedCarRule = () => {
       setAllLevelLoadingFactory(res.data || []);
     });
   };
-  // 获取所有装货场
-  const getAllLoadingFarm = () => {
-    getAllFeedFarm('').then((res: any) => {
-      if (res.code == 200) {
-        setAllLoadingFarm(res.data);
-      }
-    });
-  };
-  // 获取所有卸货场
-  const getAllUnloadingFarm = () => {
-    getAllFeedUnit({
-      feedUnitName: '', // 可选
-    }).then((res: any) => {
-      if (res.code == 200) {
-        setAllUnloadingFarm(res.data);
-      }
-    });
-  };
   // 新增一行
   const addRow = () => {
     const newLine = {
@@ -156,7 +134,7 @@ const FeedCarRule = () => {
   };
   // 编辑行
   const editRow = (row: any, edit: boolean = true) => {
-    if (row.id.toString().indexOf('add') > -1) {
+    if (row?.id?.toString()?.indexOf('add') > -1) {
       deleteRow(row.id);
     } else {
       const item = sourceTableData.find((val: any) => val.id == row.id);
@@ -165,20 +143,21 @@ const FeedCarRule = () => {
   };
   // 保存行
   const saveRow = (row: any) => {
-    if (!row.loadingFactoryName || !row.unloadingFactoryName || !row.unitPrice) {
+    const curRow = { ...row };
+    if (!curRow.loadingFactoryName || !curRow.unloadingFactoryName || !curRow.unitPrice) {
       message.warning('装货场、卸货场、结算价格不能为空！');
       return;
     }
-    if (typeof row.id === 'string' && row.id.includes('add')) {
-      delete row.id;
+    if (typeof curRow.id === 'string' && curRow.id.includes('add')) {
+      curRow.id = null;
     }
-    if (row.loadingFactoryCode.includes('_add')) {
-      row.loadingFactoryCode = '-1';
+    if (curRow.loadingFactoryCode.includes('_add')) {
+      curRow.loadingFactoryCode = '-1';
     }
-    if (row.unloadingFactoryCode.includes('_add')) {
-      row.unloadingFactoryCode = '-1';
+    if (curRow.unloadingFactoryCode.includes('_add')) {
+      curRow.unloadingFactoryCode = '-1';
     }
-    updateRuleItemAndSms(row)
+    updateRuleItemAndSms(curRow)
       .then((res: any) => {
         if (res.code == 200) {
           handleUpdateRow(row, 'isEditing', false);
@@ -356,8 +335,6 @@ const FeedCarRule = () => {
   useEffect(() => {
     queryDetail();
     getAllFactory();
-    getAllLoadingFarm();
-    getAllUnloadingFarm();
   }, []);
   return (
     <>
