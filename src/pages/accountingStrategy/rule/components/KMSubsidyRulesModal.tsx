@@ -142,6 +142,7 @@ const KMSubsidyRulesModal: React.FC<modalProps> = (props) => {
   ];
   const [loading, setLoading] = useState(false);
   const [tableData, setTableData] = useState([]);
+  const [sourceTableData, setSourceTableData] = useState([]);
   const { KMSubsidyRulesModalVisible, setKMSubsidyRulesModalVisible, currentRow } = props;
   const { ruleCode, subsidyFeeCode: feeCode } = currentRow;
 
@@ -165,7 +166,8 @@ const KMSubsidyRulesModal: React.FC<modalProps> = (props) => {
   };
   // 编辑行
   const editRow = (row: any, status: boolean = true) => {
-    handleUpdateRow(row, 'isEditing', status);
+    const item = sourceTableData.find((val: any) => val.id == row.id);
+    handleUpdateRow(item, 'isEditing', status);
   };
   // 保存行
   const saveRow = (row: any) => {
@@ -220,6 +222,7 @@ const KMSubsidyRulesModal: React.FC<modalProps> = (props) => {
     queryItemListByFeeCode(params).then((res: any) => {
       if (res.code == 200) {
         setTableData(res.data);
+        setSourceTableData(res.data);
       }
     });
   };

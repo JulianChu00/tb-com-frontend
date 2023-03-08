@@ -121,6 +121,7 @@ const CarModal: React.FC<modalProps> = (props) => {
   const [tableData, setTableData] = useState([]);
   const [total, setTotal] = useState(0);
   const [allPlateNumber, setAllPlateNumber] = useState([]); // 所有车牌号
+  const [sourceTableData, setSourceTableData] = useState([]);
   const { carModalVisible, setCarModalVisible, currentRow } = props;
   const { ruleCode, rentalFeeCode: feeCode } = currentRow;
 
@@ -147,6 +148,7 @@ const CarModal: React.FC<modalProps> = (props) => {
       .then((res: any) => {
         if (res.code == 200) {
           setTableData(res.data);
+          setSourceTableData(res.data);
           setTotal(res.data?.length || 0);
         }
       })
@@ -201,18 +203,20 @@ const CarModal: React.FC<modalProps> = (props) => {
   };
   // 编辑行
   const editRow = (row: any, status: boolean = true) => {
-    handleUpdateRow(row, 'isEditing', status);
+    const item = sourceTableData.find((val: any) => val.id == row.id);
+    handleUpdateRow(item, 'isEditing', status);
   };
   // 保存行
   const saveRow = (row: any) => {
-    if (!row.plateNumber || (!row.unitPrice && row.unitPrice != 0)) {
+    const curRow = { ...row };
+    if (!curRow.plateNumber || (!curRow.unitPrice && curRow.unitPrice != 0)) {
       message.warning('车牌号与价格不能为空！');
       return;
     }
-    if (typeof row.id === 'string' && row.id.includes('add')) {
-      delete row.id;
+    if (typeof curRow.id === 'string' && curRow.id.includes('add')) {
+      curRow.id = null;
     }
-    updateItemRule(row)
+    updateItemRule(curRow)
       .then((res: any) => {
         if (res.code == 200) {
           handleUpdateRow(row, 'isEditing', false);

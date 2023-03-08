@@ -20,6 +20,7 @@ import FeeDescriptionModal from './components/FeeDescriptionModal';
 import FeedModal from './components/FeedModal';
 import CarModal from './components/CarModal';
 import lodash from 'lodash';
+import { getAllLevelLoadingFactory } from '@/services/Common';
 const { cloneDeep } = lodash;
 
 export default function CarrierTab() {
@@ -40,14 +41,22 @@ export default function CarrierTab() {
   const [carModalVisible, setCarModalVisible] = useState(false); // 车辆规则弹窗
   const [currentRow, setCurrentRow] = useState({});
   const [pageProps, setPageProps] = useState({}); // 主表查询参数
-  // const [editableKeys, setEditableRowKeys] = useState<React.Key[]>(() => []);
+  const [sourceTableData, setSourceTableData] = useState([]);
   const [feeSwitchparams, setFeeSwitchparams] = useState({});
+  const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场下拉
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
     pageNum: 1,
     pageSize: 20,
   });
+  // 获取所有装卸货厂
+  const getAllFactory = () => {
+    getAllLevelLoadingFactory().then((res: any) => {
+      setAllLevelLoadingFactory(res.data || []);
+    });
+  };
   useEffect(() => {
+    getAllFactory();
     queryCarrierRuleList();
     getListByDict();
     // setTimeout(() => {
@@ -84,7 +93,9 @@ export default function CarrierTab() {
   };
   // 编辑行
   const editRecord = (row: any, status: boolean = true) => {
-    handleUpdateRow(row, 'isEditing', status);
+    const item = sourceTableData.find((val: any) => val.id == row.id);
+    handleUpdateRow(item, 'isEditing', status);
+    // handleUpdateRow(row, 'isEditing', status);
   };
 
   // 保存行
@@ -113,7 +124,10 @@ export default function CarrierTab() {
         const index = tableData.findIndex((val) => val.ruleCode == feeSwitchparams.ruleCode);
         const newTableData = cloneDeep(tableData);
         newTableData[index].billingSwitch = feeSwitchparams.billingSwitch;
+        const newSourceTableData = cloneDeep(sourceTableData);
+        newSourceTableData[index].billingSwitch = feeSwitchparams.billingSwitch;
         setTableData(newTableData);
+        setSourceTableData(newSourceTableData);
       })
       .catch((err: any) => {
         message.error(err);
@@ -504,6 +518,7 @@ export default function CarrierTab() {
       .then((res: any) => {
         if (res.code == 200) {
           setTableData(res.rows);
+          setSourceTableData(res.rows);
           setTotalData(res.total);
         }
       })
@@ -556,6 +571,7 @@ export default function CarrierTab() {
   };
   const FeedModalProps = {
     currentRow,
+    allLevelLoadingFactory,
     feedModalVisible,
     setFeedModalVisible,
   };
