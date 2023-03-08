@@ -20,7 +20,7 @@ const FeedModal: React.FC<modalProps> = (props) => {
   const [total, setTotal] = useState(0);
   const [sourceTableData, setSourceTableData] = useState([]);
   const { feedModalVisible, setFeedModalVisible, currentRow, allLevelLoadingFactory } = props;
-  const { ruleCode, mileageFeeCode: feeCode } = currentRow;
+  const { ruleCode, tonnageFeeCode: feeCode } = currentRow;
 
   const ableColumns = [
     {

@@ -91,6 +91,10 @@ export default function CarrierTab() {
   const changeMileageFeeValue = (row: any, value: any) => {
     handleUpdateRow(row, 'mileageFeeValue', value);
   };
+  // 修改吨位单价
+  const changeTonnageFeeValue = (row: any, value: any) => {
+    handleUpdateRow(row, 'tonnageFeeValue', value);
+  };
   // 编辑行
   const editRecord = (row: any, status: boolean = true) => {
     const item = sourceTableData.find((val: any) => val.id == row.id);
@@ -144,6 +148,9 @@ export default function CarrierTab() {
       setCarModalVisible(true);
     } else if (type === 'mileageFee') {
       // 运费
+      // setFeedModalVisible(true);
+    } else if (type === 'tonnageFee') {
+      // 吨位单价
       setFeedModalVisible(true);
     }
   };
@@ -377,21 +384,21 @@ export default function CarrierTab() {
         {
           title: '吨位单价',
           align: 'center',
-          dataIndex: 'mileageFeeValue',
-          key: 'mileageFeeValue',
+          dataIndex: 'tonnageFeeValue',
+          key: 'tonnageFeeValue',
           width: 100,
           search: false,
           render: (text: string, record: any) => {
-            const { orderType, mileageFeeEnableFlag, mileageFeeRuleId, isEditing } = record;
+            const { orderType, tonnageFeeEnableFlag, tonnageFeeRuleId, isEditing } = record;
             return orderType == 1 ? (
-              mileageFeeEnableFlag == '1' ? (
-                mileageFeeRuleId ? (
+              tonnageFeeEnableFlag == '1' ? (
+                tonnageFeeRuleId ? (
                   !isEditing ? (
                     <span>{text}</span>
                   ) : (
                     <InputNumber
                       defaultValue={text}
-                      onChange={(value) => changeMileageFeeValue(record, value)}
+                      onChange={(value) => changeTonnageFeeValue(record, value)}
                       controls={false}
                       min={0}
                       precision={2}
@@ -400,7 +407,7 @@ export default function CarrierTab() {
                 ) : (
                   <a
                     onClick={() => {
-                      viewRules(record, 'mileageFee');
+                      viewRules(record, 'tonnageFee');
                     }}
                   >
                     查看规则
