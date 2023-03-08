@@ -183,7 +183,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
   // 查询详情
   const queryDetail = () => {
     setLoading(true);
-    const { ruleCode, mileageFeeCode: feeCode } = currentRow;
+    const { ruleCode, tonnageFeeCode: feeCode } = currentRow;
     const params = {
       ruleCode,
       feeCode,
@@ -283,7 +283,8 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
                 {
                   id: Date.now() + 'add',
                   ruleCode: currentRow.ruleCode,
-                  feeCode: currentRow.mileageFeeCode,
+                  feeCode: currentRow.tonnageFeeCode,
+                  // feeCode: currentRow.mileageFeeCode,
                   itemCategory: 4,
                   category: 1,
                   calcDesc: deptName,
