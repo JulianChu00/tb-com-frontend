@@ -206,34 +206,30 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
 
   // 修改每行规则明细
   const UpdateItemRule = (rowData: any) => {
-    const isAdd = rowData.id.toString().indexOf('add') > -1;
-    let params = {};
-    if (rowData.id === extraParams.id) merge(rowData, extraParams);
-    if (!rowData.loadingFactoryCode || !rowData.unloadingFactoryCode || rowData.unitPrice < 0) {
+    const curRow = { ...rowData };
+    const isAdd = curRow.id.toString().indexOf('add') > -1;
+    if (curRow.id === extraParams.id) merge(curRow, extraParams);
+    if (!curRow.loadingFactoryCode || !curRow.unloadingFactoryCode || curRow.unitPrice < 0) {
       message.error('装货场、卸货场、结算价格不能为空！');
-      actionRef?.current?.startEditable?.(rowData.id);
+      actionRef?.current?.startEditable?.(curRow.id);
       throw new Error('装货场、卸货场、结算价格不能为空！');
     }
     if (
-      rowData.loadingFactoryCode === rowData.unloadingFactoryCode &&
-      rowData.loadingFactoryName === rowData.unloadingFactoryName
+      curRow.loadingFactoryCode === curRow.unloadingFactoryCode &&
+      curRow.loadingFactoryName === curRow.unloadingFactoryName
     ) {
       message.error('装货场与卸货场不能一致');
       throw new Error('装货场与卸货场不能一致');
     }
-    if (rowData.loadingFactoryCode.includes('_add')) {
-      rowData.loadingFactoryCode = '-1';
+    if (curRow.loadingFactoryCode.includes('_add')) {
+      curRow.loadingFactoryCode = '-1';
     }
-    if (rowData.unloadingFactoryCode.includes('_add')) {
-      rowData.unloadingFactoryCode = '-1';
+    if (curRow.unloadingFactoryCode.includes('_add')) {
+      curRow.unloadingFactoryCode = '-1';
     }
+    if (isAdd) curRow.id = null;
     setLoading(true);
-    if (isAdd) {
-      params = { ...rowData, id: null };
-    } else {
-      params = rowData;
-    }
-    updateItemRule(params)
+    updateItemRule(curRow)
       .then((res: any) => {
         setLoading(false);
         if (res.code !== 200) {
