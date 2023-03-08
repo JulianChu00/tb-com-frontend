@@ -19,6 +19,7 @@ const FeedCarRule = () => {
   const { dept: { deptName } = {} } = currentUser;
   const [loading, setLoading] = useState(false);
   const [tableData, setTableData] = useState([]);
+  const [sourceTableData, setSourceTableData] = useState([]);
   const [total, setTotal] = useState(0);
   const [allLoadingFarm, setAllLoadingFarm] = useState([]); // 所有装货场
   const [allUnloadingFarm, setAllUnloadingFarm] = useState([]); // 所有卸货场
@@ -102,6 +103,7 @@ const FeedCarRule = () => {
       .then((res: any) => {
         if (res.code == 200) {
           setTableData(res.data);
+          setSourceTableData(res.data);
           setTotal(res.data?.length || 0);
         }
       })
@@ -157,7 +159,8 @@ const FeedCarRule = () => {
     if (row.id.toString().indexOf('add') > -1) {
       deleteRow(row.id);
     } else {
-      handleUpdateRow(row, 'isEditing', edit);
+      const item = sourceTableData.find((val: any) => val.id == row.id);
+      handleUpdateRow(item, 'isEditing', edit);
     }
   };
   // 保存行
