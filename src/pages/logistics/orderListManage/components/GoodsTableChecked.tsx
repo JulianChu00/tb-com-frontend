@@ -5,7 +5,7 @@
  * @Description: 核对后货物数据-运输单
  * @Autor: zsf
  * @Date: 2023-03-07 09:12:12
- * @LastEditTime: 2023-03-07 09:22:22
+ * @LastEditTime: 2023-03-09 14:06:39
  */
 
 import React, { useContext, useEffect, useRef, useState } from 'react';
@@ -218,7 +218,7 @@ interface DataType {
 
 type ColumnTypes = Exclude<EditableTableProps['columns'], undefined>;
 interface DetailInfo {
-  orderGoods: any[];
+  transportGoodsList: any[];
   orderInfo: object;
   orderNode?: any[];
   transportOrderNode?: any[];
@@ -236,9 +236,9 @@ interface GoodsTableProps {
 const GoodsTable: React.FC<GoodsTableProps> = (props) => {
   const { detailInfo, updateData, updateOrderDetail, editable, from, allPigType, allFeedType } =
     props;
-  const orderGoods = detailInfo.orderGoods || [];
-  orderGoods &&
-    orderGoods.forEach((val) => {
+  const transportGoodsList = detailInfo.transportGoodsList || [];
+  transportGoodsList &&
+    transportGoodsList.forEach((val) => {
       val.goodsNumber && (val.goodsNumber = parseInt(val.goodsNumber));
       val.goodsAvgWeight && (val.goodsAvgWeight = Number(val.goodsAvgWeight.toFixed(2)));
     });
@@ -258,12 +258,12 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     return false;
   };
   useEffect(() => {
-    setTableData(orderGoods);
-  }, [detailInfo, orderGoods]);
+    setTableData(transportGoodsList);
+  }, [detailInfo, transportGoodsList]);
 
   const handleDelete = (id: React.Key) => {
     const newData = tableData.filter((item: { id: React.Key }) => item.id !== id);
-    updateData(newData, 'orderGoods');
+    updateData(newData, 'transportGoodsList');
   };
   const handleAdd = async () => {
     const newData: DataType = {
@@ -287,7 +287,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     if (isFeedOrder) {
       newData.goodsNumber = '1';
     }
-    updateData([...tableData, newData], 'orderGoods');
+    updateData([...tableData, newData], 'transportGoodsList');
   };
   // 更新行-通用方法
   const handleUpdateRow = (row: any, key: any, value: any) => {
@@ -303,7 +303,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     }
     copyTable.splice(index, 1, newData);
     setTableData(copyTable);
-    // updateData([...copyTable], 'orderGoods');
+    // updateData([...copyTable], 'transportGoodsList');
 
     updateTransportOrderInfo(key, copyTable, value, row);
   };
@@ -318,7 +318,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     const otherGoods = data.filter((it: any) => it.id !== row.id);
     const goodDeath = getArraySum(otherGoods, key) + value;
     updateOrderDetail({
-      orderGoods: [...data],
+      transportGoodsList: [...data],
       transportOrderInfo: {
         ...detailInfo.transportOrderInfo,
         [obj[key]]: goodDeath,
@@ -336,7 +336,6 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       render: (text: any, record: any) => {
         return (
           <Select
-            disabled={from !== 'orderList'}
             showSearch
             value={from !== 'orderList' ? text : !isOrderTypeExist(text) ? '' : text}
             status={from !== 'orderList' ? text : !isOrderTypeExist(text) ? 'error' : ''}
@@ -356,8 +355,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       render: (text: any, record: any) => {
         return (
           <InputNumber
-            disabled={from !== 'orderList'}
-            defaultValue={text}
+            value={text}
             onChange={(e) => handleUpdateRow(record, 'goodsNumber', e)}
           />
         );
@@ -371,8 +369,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       render: (text: any, record: any) => {
         return (
           <InputNumber
-            defaultValue={text}
-            disabled={from !== 'orderList'}
+            value={text}
             onChange={(e) => handleUpdateRow(record, 'goodsAvgWeight', e)}
           />
         );
@@ -389,8 +386,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
             max={record.goodsNumber}
             min={0}
             precision={2}
-            defaultValue={text}
-            disabled={from == 'orderList'}
+            value={text}
             onChange={(e) => handleUpdateRow(record, 'deathQuantity', e)}
           />
         );
@@ -407,8 +403,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
             min={0}
             precision={2}
             max={record.goodsNumber}
-            defaultValue={text}
-            disabled={from == 'orderList'}
+            value={text}
             onChange={(e) => handleUpdateRow(record, 'lackQuantity', e)}
           />
         );
@@ -422,7 +417,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       render: (text: any, record: any) => {
         return (
           <Input
-            defaultValue={text}
+            value={text}
             onChange={(e) => handleUpdateRow(record, 'remark', e.target?.value)}
           />
         );
@@ -442,7 +437,6 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
               showSearch
               value={from !== 'orderList' ? text : !isOrderTypeExist(text) ? '' : text}
               status={from !== 'orderList' ? text : !isOrderTypeExist(text) ? 'error' : ''}
-              disabled={from !== 'orderList'}
               options={allGoodsType}
               fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
               onChange={(value, option) => handleUpdateRow(record, 'goodsType', value)}
@@ -460,8 +454,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       render: (text: any, record: any) => {
         return (
           <InputNumber
-            defaultValue={text}
-            disabled={from !== 'orderList'}
+            value={text}
             onChange={(e) => handleUpdateRow(record, 'goodsNumber', e)}
           />
         );
@@ -475,8 +468,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       render: (text: any, record: any) => {
         return (
           <InputNumber
-            defaultValue={text}
-            disabled={from !== 'orderList'}
+            value={text}
             onChange={(e) => handleUpdateRow(record, 'goodsAvgWeight', e)}
           />
         );
@@ -493,8 +485,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
             min={0}
             precision={2}
             max={record.goodsAvgWeight}
-            disabled={from == 'orderList'}
-            defaultValue={text}
+            value={text}
             onChange={(e) => handleUpdateRow(record, 'lossQuantity', e)}
           />
         );
@@ -508,7 +499,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       render: (text: any, record: any) => {
         return (
           <Input
-            defaultValue={text}
+            value={text}
             onChange={(e) => handleUpdateRow(record, 'remark', e.target?.value)}
           />
         );
@@ -550,7 +541,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       ...item,
       ...row,
     });
-    updateData(newData, 'orderGoods');
+    updateData(newData, 'transportGoodsList');
   };
 
   const components = {
