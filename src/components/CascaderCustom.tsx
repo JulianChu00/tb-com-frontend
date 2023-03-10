@@ -108,23 +108,14 @@ const CustomCascader: React.FC<PropsOption & CascaderProps<DefaultOptionType>> =
       (option) => (option.label as string).toLowerCase().indexOf(inputValue.toLowerCase()) > -1,
     );
   };
-  const handleFocus = () => {
-    setName('');
-    cascaderRef.current?.focus();
-    setCascOpen(true);
-  };
-  const handleBlur = () => {
-    cascaderRef.current?.blur();
-    setCascOpen(false);
+  const dropdownVisibleChange = (val: boolean) => {
+    setCascOpen(val);
+    if (name && val) setName('');
+    if (rest?.onDropdownVisibleChange) rest?.onDropdownVisibleChange(val);
   };
   const changeNode = (val: any, option: any) => {
     if (!val) setDefaultVal([]);
     if (rest?.onChange) rest?.onChange(val?.slice(-1).toString(), option);
-    handleBlur();
-  };
-  const searchInput = (val: any) => {
-    if (val) setCascOpen(true);
-    if (rest?.onSearch) rest?.onSearch(val);
   };
   return (
     <>
@@ -134,9 +125,7 @@ const CustomCascader: React.FC<PropsOption & CascaderProps<DefaultOptionType>> =
         open={cascOpen}
         value={defaultVal}
         onChange={(val: any, option: any) => changeNode(val, option)}
-        onSearch={(search: string) => searchInput(search)}
-        onFocus={handleFocus}
-        onBlur={handleBlur}
+        onDropdownVisibleChange={(val: boolean) => dropdownVisibleChange(val)}
         showSearch={{ filter }}
         dropdownRender={(menu) => (
           <>
@@ -149,11 +138,6 @@ const CustomCascader: React.FC<PropsOption & CascaderProps<DefaultOptionType>> =
                 ref={inputRef}
                 allowClear={true}
                 value={name}
-                onFocus={() => setCascOpen(true)}
-                onBlur={(e) => {
-                  setCascOpen(true);
-                  if (name) e.stopPropagation();
-                }}
                 onChange={onNameChange}
               />
               <Button
