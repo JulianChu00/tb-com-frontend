@@ -45,7 +45,7 @@ function clear(obj: any) {
     delete obj[keys[i]];
   }
 }
-
+let isBlur = false;
 const CustomCascader: React.FC<PropsOption & CascaderProps<DefaultOptionType>> = (props) => {
   const { addplaceholder, newValue, ...rest } = props;
   const [items, setItems] = useState<any>(rest?.options);
@@ -87,19 +87,21 @@ const CustomCascader: React.FC<PropsOption & CascaderProps<DefaultOptionType>> =
 
   const addItem = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e?.preventDefault();
+    const trimName = name?.trim();
+    if (!trimName) return;
     let new_item = {};
     if (rest?.fieldNames) {
-      new_item[rest?.fieldNames.label] = name;
+      new_item[rest?.fieldNames.label] = trimName;
       new_item[rest?.fieldNames.value] = Date.now() + '_add';
       new_item[rest?.fieldNames.children] = [];
     } else {
-      new_item = { label: name, value: Date.now() + '_add', children: [] };
+      new_item = { label: trimName, value: Date.now() + '_add', children: [] };
     }
     setName('');
     // 如果新增的是选中项，则不做新增操作
-    if (newValue?.label == name) return;
+    if (newValue?.label == trimName) return;
     // 重复增加相同的选项，取最新的一次添加
-    const filterArr = items.filter((val: { label: string }) => val.label !== name);
+    const filterArr = items.filter((val: { label: string }) => val.label !== trimName);
     setItems([...filterArr, new_item]);
     loops([new_item]);
   };
@@ -109,7 +111,7 @@ const CustomCascader: React.FC<PropsOption & CascaderProps<DefaultOptionType>> =
     );
   };
   const dropdownVisibleChange = (val: boolean) => {
-    setCascOpen(val);
+    if (!(name && !isBlur)) setCascOpen(val);
     if (name && val) setName('');
     if (rest?.onDropdownVisibleChange) rest?.onDropdownVisibleChange(val);
   };
@@ -138,6 +140,8 @@ const CustomCascader: React.FC<PropsOption & CascaderProps<DefaultOptionType>> =
                 ref={inputRef}
                 allowClear={true}
                 value={name}
+                onBlur={() => (isBlur = true)}
+                onFocus={() => (isBlur = false)}
                 onChange={onNameChange}
               />
               <Button
