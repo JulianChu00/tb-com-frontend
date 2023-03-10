@@ -3,7 +3,7 @@
  * @Description: 所有业务类型规则
  * @Autor: zsf
  * @Date: 2023-02-27 11:03:19
- * @LastEditTime: 2023-03-09 09:28:11
+ * @LastEditTime: 2023-03-10 09:50:36
  */
 
 import React, { useState, useEffect } from 'react';
@@ -17,6 +17,7 @@ import {
   update4CarrierPlateNumber,
 } from '@/services/Rules';
 import { getCarList } from '@/services/Basic';
+import KMSubsidyRulesModal from './KMSubsidyRulesModal';
 
 const { Search } = Input;
 
@@ -28,6 +29,8 @@ export default function AllRulesModal(props: any) {
   const [fixedFeeModalVisible, setFixedFeeModalVisible] = useState(false); // 固定费用计费项弹窗
   const [selectItem, setSelectItem] = useState({});
   const [allPlateNumber, setAllPlateNumber] = useState([]); // 所有车牌号
+  const [selectRow, setSelectRow] = useState({});
+  const [KMSubsidyRulesModalVisible, setKMSubsidyRulesModalVisible] = useState(false); // 公里补贴结算规则详情弹窗
 
   // 查询参数
   const [queryParams, setQueryParams] = useState({
@@ -114,6 +117,14 @@ export default function AllRulesModal(props: any) {
   // 编辑行
   const editRow = (row: any, status: boolean = true) => {
     handleUpdateRow(row, 'isEditing', status);
+  };
+  // 查看公里补贴费详细规则
+  const viewRules = (row: string, type: string) => {
+    setSelectRow(row);
+    if (type === 'subsidyFeeValue') {
+      // 公里补贴费
+      setKMSubsidyRulesModalVisible(true);
+    }
   };
 
   const addRow = () => {
@@ -266,18 +277,27 @@ export default function AllRulesModal(props: any) {
       key: 'subsidyFeeValue',
       width: 120,
       render: (text: any, record: any) => {
-        return !record.isEditing ? (
-          <span>{text}</span>
-        ) : (
-          <InputNumber
-            defaultValue={text}
-            onChange={(value) => handleUpdateRow(record, 'subsidyFeeValue', value)}
-            controls={false}
-            min={0}
-            precision={2}
-            status={!record.subsidyFeeValue && record.subsidyFeeValue != 0 ? 'error' : ''}
-          />
+        return (
+          <a
+            onClick={() => {
+              viewRules(record, 'subsidyFeeValue');
+            }}
+          >
+            查看规则
+          </a>
         );
+        // return !record.isEditing ? (
+        //   <span>{text}</span>
+        // ) : (
+        //   <InputNumber
+        //     defaultValue={text}
+        //     onChange={(value) => handleUpdateRow(record, 'subsidyFeeValue', value)}
+        //     controls={false}
+        //     min={0}
+        //     precision={2}
+        //     status={!record.subsidyFeeValue && record.subsidyFeeValue != 0 ? 'error' : ''}
+        //   />
+        // );
       },
     },
     {
@@ -430,14 +450,23 @@ export default function AllRulesModal(props: any) {
       },
     },
   ];
+  // 固定费用计费项
   const FixedFeeModalProps = {
     currentRow: selectItem,
     fixedFeeModalVisible,
     setFixedFeeModalVisible,
   };
+  //
+  const KMSubsidyRulesModalProps = {
+    currentRow: selectRow,
+    KMSubsidyRulesModalVisible,
+    setKMSubsidyRulesModalVisible,
+    formType: 'allRules',
+  };
   return (
     <>
       {fixedFeeModalVisible ? <FixedFeeModal {...FixedFeeModalProps} /> : ''}
+      {KMSubsidyRulesModalVisible ? <KMSubsidyRulesModal {...KMSubsidyRulesModalProps} /> : ''}
 
       <Modal
         width={'80%'}
