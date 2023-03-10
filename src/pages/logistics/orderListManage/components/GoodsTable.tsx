@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 08:16:09
- * @LastEditTime: 2023-02-28 13:47:49
+ * @LastEditTime: 2023-03-09 13:41:45
  */
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import type { FormInstance } from 'antd/es/form';
@@ -378,7 +378,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
             min={0}
             precision={2}
             defaultValue={text}
-            disabled={from == 'orderList'}
+            disabled
             onChange={(e) => handleUpdateRow(record, 'deathQuantity', e)}
           />
         );
@@ -396,7 +396,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
             precision={2}
             max={record.goodsNumber}
             defaultValue={text}
-            disabled={from == 'orderList'}
+            disabled
             onChange={(e) => handleUpdateRow(record, 'lackQuantity', e)}
           />
         );
@@ -481,7 +481,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
             min={0}
             precision={2}
             max={record.goodsAvgWeight}
-            disabled={from == 'orderList'}
+            disabled
             defaultValue={text}
             onChange={(e) => handleUpdateRow(record, 'lossQuantity', e)}
           />
@@ -497,6 +497,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
         return (
           <Input
             defaultValue={text}
+            disabled
             onChange={(e) => handleUpdateRow(record, 'remark', e.target?.value)}
           />
         );

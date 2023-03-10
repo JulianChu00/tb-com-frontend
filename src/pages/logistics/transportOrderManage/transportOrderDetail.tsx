@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-03-06 17:52:56
+ * @LastEditTime: 2023-03-09 14:07:52
  */
 import React, { useState, useEffect } from 'react';
 import { CheckCircleFilled, LeftOutlined } from '@ant-design/icons';
@@ -14,6 +14,7 @@ import { ExclamationCircleOutlined } from '@ant-design/icons';
 import BasicMag from '../orderListManage/components/BasicMag';
 import MileageCost from '../orderListManage/components/MileageCost';
 import GoodsTable from '../orderListManage/components/GoodsTable';
+import GoodsTableChecked from '../orderListManage/components/GoodsTableChecked';
 import OtherMsg from '../orderListManage/components/OtherMsg';
 import DispatchIndex from '../orderListManage/components/dispatch/Index';
 import CancelModel from './CancelModel';
@@ -205,7 +206,13 @@ export default function TransportOrderDetail(props: object) {
         // 'navigationMileage',
         // 'settlementMileage',
       ];
-      const requiredKey=['fillInMileage','navigationMileage','loadedVehicleMileage','loadedVehicleNavigationMileage','settlementMileage']
+      const requiredKey = [
+        'fillInMileage',
+        'navigationMileage',
+        'loadedVehicleMileage',
+        'loadedVehicleNavigationMileage',
+        'settlementMileage',
+      ];
       nodeRequiredList.forEach((ele: any) => {
         if (
           (ele.timeRequired == 1 && !ele.timeValue) ||
@@ -232,16 +239,14 @@ export default function TransportOrderDetail(props: object) {
 
       for (const key in journeyInfo) {
         if (Object.prototype.hasOwnProperty.call(journeyInfo, key) && validateKey.includes(key)) {
-         
           if (journeyInfo[key] === null) {
             reject([false, null]);
           }
         }
         if (Object.prototype.hasOwnProperty.call(journeyInfo, key) && requiredKey.includes(key)) {
-          if (!Number(journeyInfo[key]) || journeyInfo[key]<0) {
+          if (!Number(journeyInfo[key]) || journeyInfo[key] < 0) {
             reject([false, null]);
           }
-
         }
       }
       for (const key in freightInfo) {
@@ -258,10 +263,12 @@ export default function TransportOrderDetail(props: object) {
   const save = async () => {
     try {
       setLoading(true);
-      const { mileageAndFeeInfo, transportOrderInfo, orderGoods } = orderDetail;
+      const { mileageAndFeeInfo, transportOrderInfo, orderGoods,transportGoodsList } = orderDetail;
       transportOrderInfo.emptyMileage = null;
+
       const result: any = await saveTransportOrder({
         orderGoods,
+        transportGoodsList,
         mileageAndFeeInfo,
         transportOrderInfo,
       });
@@ -280,13 +287,14 @@ export default function TransportOrderDetail(props: object) {
   const confirmInfo = async () => {
     setConfirmVisible(false);
     try {
-      const { mileageAndFeeInfo, transportOrderInfo, orderGoods } = orderDetail;
+      const { mileageAndFeeInfo, transportOrderInfo, orderGoods, transportGoodsList } = orderDetail;
       transportOrderInfo.emptyMileage = null;
       setLoading(true);
       const result: any = await confirmTransportOrder({
         mileageAndFeeInfo,
         transportOrderInfo,
         orderGoods,
+        transportGoodsList,
       });
       setLoading(false);
       if (result.code != 200) {
@@ -402,6 +410,12 @@ export default function TransportOrderDetail(props: object) {
     allFeedType,
     updateOrderDetail,
   };
+  const goodsTableCheckedProps = {
+    ...orderDetailProps,
+    allPigType,
+    allFeedType,
+    updateOrderDetail,
+  };
   const cancelModalProps = {
     cancelModalVisible,
     differentUser,
@@ -439,6 +453,7 @@ export default function TransportOrderDetail(props: object) {
       <BasicMag {...basicProps} />
       {/* 货物信息 */}
       <GoodsTable {...goodsProps} />
+      <GoodsTableChecked {...goodsTableCheckedProps} />
       {/* 里程&费用信息 */}
       <MileageCost {...orderDetailProps} />
       {/* 其他信息 */}

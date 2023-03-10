@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-30 13:43:07
- * @LastEditTime: 2023-02-17 08:58:54
+ * @LastEditTime: 2023-03-09 08:52:14
  */
 /**
  * 计费规则
@@ -63,7 +63,7 @@ export const deleteRowById = async (data: any) => {
 export const deleteAndSmsById = async (data: any) => {
   return await apiPost(` /logistics/settleRuleItem/deleteAndSmsById?id=${data.id}`, {});
 };
-// 固定场车牌-查询结算主规则列表
+// 固定场车牌、车牌号规则-查询结算主规则列表
 export const queryFixedFactoryPlateList = async (data: any) => {
   return await apiGet(` /logistics/settleRule/queryFixedFactoryPlateList`, data);
 };
@@ -71,7 +71,7 @@ export const queryFixedFactoryPlateList = async (data: any) => {
 export const addFixedFactoryPlate = async (data: any) => {
   return await apiPost(`/logistics/settleRule/add4FixedFactoryPlate`, data);
 };
-// 固定场车牌规则----删除
+// 固定场车牌规则、车牌号规则-----删除
 export const deleteSettleRuleByRuleCode = async (data: any) => {
   return await apiPost(
     `/logistics/settleRule/deleteSettleRuleByRuleCode?ruleCode=${data.ruleCode}`,
@@ -81,4 +81,13 @@ export const deleteSettleRuleByRuleCode = async (data: any) => {
 // 固定场车牌规则----修改
 export const updateFixedFactoryPlate = async (data: any) => {
   return await apiPost(`/logistics/settleRule/update4FixedFactoryPlate`, data);
+};
+
+// 车牌号规则----新增
+export const add4CarrierPlateNumber = async (data: any) => {
+  return await apiPost(`/logistics/settleRule/add4CarrierPlateNumber`, data);
+};
+// 车牌号规则----新增
+export const update4CarrierPlateNumber = async (data: any) => {
+  return await apiPost(`/logistics/settleRule/update4CarrierPlateNumber`, data);
 };
