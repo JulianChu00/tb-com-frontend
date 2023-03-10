@@ -25,8 +25,8 @@ const KMSubsidyRulesModal: React.FC<modalProps> = (props) => {
         ) : (
           <span>
             <InputNumber
-              defaultValue={minValue}
-              onChange={(value) => changeMinValue(record, value)}
+              value={minValue}
+              onChange={(value) => handleUpdateRow(record, 'minValue', value)}
               controls={true}
               min={0}
               precision={0}
@@ -34,8 +34,8 @@ const KMSubsidyRulesModal: React.FC<modalProps> = (props) => {
             />
             <div>-</div>
             <InputNumber
-              defaultValue={maxValue}
-              onChange={(value) => changeMaxValue(record, value)}
+              value={maxValue}
+              onChange={(value) => handleUpdateRow(record, 'maxValue', value)}
               controls={true}
               min={0}
               precision={0}
@@ -55,8 +55,8 @@ const KMSubsidyRulesModal: React.FC<modalProps> = (props) => {
           <span>{text}</span>
         ) : (
           <InputNumber
-            defaultValue={text}
-            onChange={(value) => changeUnitPrice(record, value)}
+            value={text}
+            onChange={(value) => handleUpdateRow(record, 'unitPrice', value)}
             controls={false}
             min={0}
             precision={2}
@@ -75,8 +75,8 @@ const KMSubsidyRulesModal: React.FC<modalProps> = (props) => {
           <span>{text}</span>
         ) : (
           <InputNumber
-            defaultValue={text}
-            onChange={(value) => changeFixedFee(record, value)}
+            value={text}
+            onChange={(value) => handleUpdateRow(record, 'fixedFee', value)}
             controls={false}
             min={0}
             precision={2}
@@ -93,7 +93,10 @@ const KMSubsidyRulesModal: React.FC<modalProps> = (props) => {
         return !record.isEditing ? (
           <span>{text}</span>
         ) : (
-          <Input defaultValue={text} onChange={(e) => changeCalcDesc(record, e)} />
+          <Input
+            value={text}
+            onChange={(e) => handleUpdateRow(record, 'calcDesc', e.target.value)}
+          />
         );
       },
     },
@@ -180,32 +183,20 @@ const KMSubsidyRulesModal: React.FC<modalProps> = (props) => {
       message.warning('运输区间、公里补贴费、固定费不能为空！');
       return;
     }
+
     // 从 指定车辆结算规则详情(物流公司对承运商结算车辆)页面打开此弹窗
-    if (formType === 'allRules') {
-      let params = { ...row };
-      if (typeof row.id === 'string' && row.id.includes('add')) {
-        delete params.id;
-      }
-      update3007GLBTF(params)
-        .then((res: any) => {
-          if (res.code == 200) {
-            handleUpdateRow(row, 'isEditing', false);
-            queryDetail();
-            message.success('保存成功');
-          } else {
-            message.error(res.msg || '系统错误，请稍后重试');
-          }
-        })
-        .catch(() => {
-          message.error('系统错误，请稍后重试');
-        });
-      return;
+    let callBack = formType === 'allRules' ? update3007GLBTF : updateItemRule;
+    let params = { ...row };
+    if (typeof row.id === 'string' && row.id.includes('add')) {
+      delete params.id;
     }
-    updateItemRule(row)
+
+    callBack(params)
       .then((res: any) => {
         if (res.code == 200) {
           handleUpdateRow(row, 'isEditing', false);
           queryDetail();
+          message.success('保存成功');
         } else {
           message.error(res.msg || '系统错误，请稍后重试');
         }
@@ -214,26 +205,7 @@ const KMSubsidyRulesModal: React.FC<modalProps> = (props) => {
         message.error('系统错误，请稍后重试');
       });
   };
-  // 修改最小值
-  const changeMinValue = (row: any, value: any) => {
-    handleUpdateRow(row, 'minValue', value);
-  };
-  // 修改最大值
-  const changeMaxValue = (row: any, value: any) => {
-    handleUpdateRow(row, 'minValue', value);
-  };
-  // 修改价格
-  const changeUnitPrice = (row: any, value: any) => {
-    handleUpdateRow(row, 'unitPrice', value);
-  };
-  // 修改固定费
-  const changeFixedFee = (row: any, value: any) => {
-    handleUpdateRow(row, 'fixedFee', value);
-  };
-  // 修改备注
-  const changeCalcDesc = (row: any, e: any) => {
-    handleUpdateRow(row, 'calcDesc', e?.target?.value);
-  };
+
   // 查询详情
   const queryDetail = () => {
     const params = {
