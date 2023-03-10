@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-30 13:43:07
- * @LastEditTime: 2023-03-09 08:52:14
+ * @LastEditTime: 2023-03-10 09:58:32
  */
 /**
  * 计费规则
@@ -90,4 +90,8 @@ export const add4CarrierPlateNumber = async (data: any) => {
 // 车牌号规则----新增
 export const update4CarrierPlateNumber = async (data: any) => {
   return await apiPost(`/logistics/settleRule/update4CarrierPlateNumber`, data);
+};
+// 车牌号规则----新增、编辑
+export const update3007GLBTF = async (data: any) => {
+  return await apiPost(`/logistics/settleRuleItem/update3007GLBTF`, data);
 };

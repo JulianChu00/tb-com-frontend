@@ -3,7 +3,7 @@ import { Modal, Button, message, Table, Input, InputNumber, Space } from 'antd';
 // import ProTable from '@ant-design/pro-table';
 import styles from '@/pages/commonStyle.less';
 import { EditOutlined, DeleteOutlined, SaveOutlined } from '@ant-design/icons';
-import { queryItemListByFeeCode, updateItemRule } from '@/services/Rules';
+import { queryItemListByFeeCode, updateItemRule, update3007GLBTF } from '@/services/Rules';
 interface modalProps {
   currentRow: object;
   KMSubsidyRulesModalVisible: boolean;
@@ -25,8 +25,8 @@ const KMSubsidyRulesModal: React.FC<modalProps> = (props) => {
         ) : (
           <span>
             <InputNumber
-              defaultValue={minValue}
-              onChange={(value) => changeMinValue(record, value)}
+              value={minValue}
+              onChange={(value) => handleUpdateRow(record, 'minValue', value)}
               controls={true}
               min={0}
               precision={0}
@@ -34,8 +34,8 @@ const KMSubsidyRulesModal: React.FC<modalProps> = (props) => {
             />
             <div>-</div>
             <InputNumber
-              defaultValue={maxValue}
-              onChange={(value) => changeMaxValue(record, value)}
+              value={maxValue}
+              onChange={(value) => handleUpdateRow(record, 'maxValue', value)}
               controls={true}
               min={0}
               precision={0}
@@ -55,8 +55,8 @@ const KMSubsidyRulesModal: React.FC<modalProps> = (props) => {
           <span>{text}</span>
         ) : (
           <InputNumber
-            defaultValue={text}
-            onChange={(value) => changeUnitPrice(record, value)}
+            value={text}
+            onChange={(value) => handleUpdateRow(record, 'unitPrice', value)}
             controls={false}
             min={0}
             precision={2}
@@ -75,8 +75,8 @@ const KMSubsidyRulesModal: React.FC<modalProps> = (props) => {
           <span>{text}</span>
         ) : (
           <InputNumber
-            defaultValue={text}
-            onChange={(value) => changeFixedFee(record, value)}
+            value={text}
+            onChange={(value) => handleUpdateRow(record, 'fixedFee', value)}
             controls={false}
             min={0}
             precision={2}
@@ -93,7 +93,10 @@ const KMSubsidyRulesModal: React.FC<modalProps> = (props) => {
         return !record.isEditing ? (
           <span>{text}</span>
         ) : (
-          <Input defaultValue={text} onChange={(e) => changeCalcDesc(record, e)} />
+          <Input
+            value={text}
+            onChange={(e) => handleUpdateRow(record, 'calcDesc', e.target.value)}
+          />
         );
       },
     },
@@ -143,7 +146,7 @@ const KMSubsidyRulesModal: React.FC<modalProps> = (props) => {
   const [loading, setLoading] = useState(false);
   const [tableData, setTableData] = useState([]);
   const [sourceTableData, setSourceTableData] = useState([]);
-  const { KMSubsidyRulesModalVisible, setKMSubsidyRulesModalVisible, currentRow } = props;
+  const { KMSubsidyRulesModalVisible, setKMSubsidyRulesModalVisible, currentRow, formType } = props;
   const { ruleCode, subsidyFeeCode: feeCode } = currentRow;
 
   const handleCancel = () => {
@@ -180,11 +183,20 @@ const KMSubsidyRulesModal: React.FC<modalProps> = (props) => {
       message.warning('运输区间、公里补贴费、固定费不能为空！');
       return;
     }
-    updateItemRule(row)
+
+    // 从 指定车辆结算规则详情(物流公司对承运商结算车辆)页面打开此弹窗
+    let callBack = formType === 'allRules' ? update3007GLBTF : updateItemRule;
+    let params = { ...row };
+    if (typeof row.id === 'string' && row.id.includes('add')) {
+      delete params.id;
+    }
+
+    callBack(params)
       .then((res: any) => {
         if (res.code == 200) {
           handleUpdateRow(row, 'isEditing', false);
           queryDetail();
+          message.success('保存成功');
         } else {
           message.error(res.msg || '系统错误，请稍后重试');
         }
@@ -193,26 +205,7 @@ const KMSubsidyRulesModal: React.FC<modalProps> = (props) => {
         message.error('系统错误，请稍后重试');
       });
   };
-  // 修改最小值
-  const changeMinValue = (row: any, value: any) => {
-    handleUpdateRow(row, 'minValue', value);
-  };
-  // 修改最大值
-  const changeMaxValue = (row: any, value: any) => {
-    handleUpdateRow(row, 'minValue', value);
-  };
-  // 修改价格
-  const changeUnitPrice = (row: any, value: any) => {
-    handleUpdateRow(row, 'unitPrice', value);
-  };
-  // 修改固定费
-  const changeFixedFee = (row: any, value: any) => {
-    handleUpdateRow(row, 'fixedFee', value);
-  };
-  // 修改备注
-  const changeCalcDesc = (row: any, e: any) => {
-    handleUpdateRow(row, 'calcDesc', e?.target?.value);
-  };
+
   // 查询详情
   const queryDetail = () => {
     const params = {
@@ -230,6 +223,25 @@ const KMSubsidyRulesModal: React.FC<modalProps> = (props) => {
   useEffect(() => {
     queryDetail();
   }, []);
+  const addRow = () => {
+    const { category, carTypeCode, ruleCode } = currentRow;
+    const newLine = {
+      id: 'add' + Date.now(),
+      isEditing: true,
+      category,
+      carTypeCode,
+      ruleCode,
+      feeCode: '3007',
+      feeName: '公里数补贴',
+      minValue: 0,
+      maxValue: 0,
+      fixedFee: 0,
+      unitPrice: 0,
+      calcDesc: '',
+    };
+    const copy = [newLine, ...tableData];
+    setTableData(copy);
+  };
   return (
     <>
       <Modal
@@ -240,7 +252,9 @@ const KMSubsidyRulesModal: React.FC<modalProps> = (props) => {
         footer={null}
       >
         <div style={{ marginBottom: '10px' }}>
-          <Button disabled>新增一行</Button>
+          <Button disabled={formType !== 'allRules'} onClick={addRow}>
+            新增一行
+          </Button>
           <span style={{ color: 'red', fontSize: '12px', marginLeft: '20px' }}>
             *注意：此处新增或删除后，会对结算有影响！！！
           </span>
