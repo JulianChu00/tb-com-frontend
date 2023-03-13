@@ -287,7 +287,12 @@ const KMSubsidyRulesModal: React.FC<modalProps> = (props) => {
           </span>
           {formType === 'allRules' ? (
             <>
-              <Button onClick={changePrice} style={{ marginLeft: 30 }}>
+              <Button
+                onClick={changePrice}
+                disabled={!tableData.length}
+                type="primary"
+                style={{ marginLeft: 30 }}
+              >
                 价格改为0
               </Button>
               <span style={{ color: 'red', fontSize: '12px', marginLeft: '20px' }}>
