@@ -2,10 +2,16 @@ import React, { useState, useEffect } from 'react';
 import { Modal, Button, message, Table, Input, InputNumber, Space } from 'antd';
 // import ProTable from '@ant-design/pro-table';
 import styles from '@/pages/commonStyle.less';
-import { EditOutlined, DeleteOutlined, SaveOutlined } from '@ant-design/icons';
-import { queryItemListByFeeCode, updateItemRule, update3007GLBTF } from '@/services/Rules';
+import { EditOutlined, DeleteOutlined, ExclamationCircleOutlined } from '@ant-design/icons';
+import {
+  queryItemListByFeeCode,
+  updateItemRule,
+  update3007GLBTF,
+  updateFeeValueZeroByIds,
+} from '@/services/Rules';
 interface modalProps {
   currentRow: object;
+  formType: string; //来源页面
   KMSubsidyRulesModalVisible: boolean;
   setKMSubsidyRulesModalVisible: (val: boolean) => void;
 }
@@ -223,6 +229,27 @@ const KMSubsidyRulesModal: React.FC<modalProps> = (props) => {
   useEffect(() => {
     queryDetail();
   }, []);
+  // 价格置为0
+  const changePrice = () => {
+    const ids = tableData.map((it) => it.id);
+    Modal.confirm({
+      title: '提示',
+      icon: <ExclamationCircleOutlined />,
+      content: '确定要将所有价格改为0吗？',
+      okText: '确认',
+      cancelText: '取消',
+      onOk: () => {
+        updateFeeValueZeroByIds(ids).then((res: any) => {
+          if (res.code === 200) {
+            message.success('修改成功');
+            queryDetail();
+          } else {
+            message.error(res.msg || '价格修改失败');
+          }
+        });
+      },
+    });
+  };
   const addRow = () => {
     const { category, carTypeCode, ruleCode } = currentRow;
     const newLine = {
@@ -252,12 +279,24 @@ const KMSubsidyRulesModal: React.FC<modalProps> = (props) => {
         footer={null}
       >
         <div style={{ marginBottom: '10px' }}>
-          <Button disabled={formType !== 'allRules'} onClick={addRow}>
+          <Button disabled={formType !== 'allRules'} onClick={addRow} type="primary">
             新增一行
           </Button>
           <span style={{ color: 'red', fontSize: '12px', marginLeft: '20px' }}>
             *注意：此处新增或删除后，会对结算有影响！！！
           </span>
+          {formType === 'allRules' ? (
+            <>
+              <Button onClick={changePrice} style={{ marginLeft: 30 }}>
+                价格改为0
+              </Button>
+              <span style={{ color: 'red', fontSize: '12px', marginLeft: '20px' }}>
+                *点击修改，且保存后会将下面公里补贴费用和固定费置为0
+              </span>
+            </>
+          ) : (
+            ''
+          )}
         </div>
         <Table
           className={styles.proTable}

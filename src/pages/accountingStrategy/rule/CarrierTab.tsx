@@ -444,6 +444,7 @@ export default function CarrierTab() {
       search: false,
       readonly: '计费开关',
       renderFormItem: (text, record) => {
+        if (record.carTypeDesc === '车牌号规则') return '-';
         return (
           <Switch
             checkedChildren="开启"
@@ -453,6 +454,7 @@ export default function CarrierTab() {
         );
       },
       render: (text: string, record: any) => {
+        if (record.carTypeDesc === '车牌号规则') return '-';
         return (
           <Popconfirm
             title={`确定${record.billingSwitch == 1 ? '关闭' : '开启'}计费开关吗?`}
@@ -484,6 +486,8 @@ export default function CarrierTab() {
       search: false,
       fixed: 'right',
       render: (text: string, record: any) => {
+        if (record.carTypeDesc === '车牌号规则') return '-';
+
         return record.isEditing ? (
           <Space size={0}>
             <Button type="link" size="small" onClick={() => saveRecord(record)}>

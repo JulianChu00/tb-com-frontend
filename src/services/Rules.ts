@@ -95,3 +95,7 @@ export const update4CarrierPlateNumber = async (data: any) => {
 export const update3007GLBTF = async (data: any) => {
   return await apiPost(`/logistics/settleRuleItem/update3007GLBTF`, data);
 };
+// 公里补贴结算规则----价格改为0
+export const updateFeeValueZeroByIds = async (data: any) => {
+  return await apiPost(`/logistics/settleRuleItem/updateFeeValueZeroByIds`, data);
+};
