@@ -3,24 +3,35 @@
  * @Description: 所有业务类型规则
  * @Autor: zsf
  * @Date: 2023-02-27 11:03:19
- * @LastEditTime: 2023-02-27 15:49:10
+ * @LastEditTime: 2023-03-13 08:28:21
  */
 
-import React, { useState } from 'react';
-import { Modal, Table, Button, InputNumber, Input, Select, Space, message } from 'antd';
-import { EditOutlined, DeleteOutlined ,SearchOutlined} from '@ant-design/icons';
+import React, { useState, useEffect } from 'react';
+import { Modal, Table, Button, InputNumber, Input, Select, Space, message, Popconfirm } from 'antd';
+import { EditOutlined, DeleteOutlined, SearchOutlined } from '@ant-design/icons';
 import FixedFeeModal from './FixedFeeModal';
+import {
+  queryFixedFactoryPlateList,
+  deleteSettleRuleByRuleCode,
+  add4CarrierPlateNumber,
+  update4CarrierPlateNumber,
+} from '@/services/Rules';
+import { getCarList } from '@/services/Basic';
+import KMSubsidyRulesModal from './KMSubsidyRulesModal';
 
-const { Option } = Select;
 const { Search } = Input;
 
 export default function AllRulesModal(props: any) {
-  const { allRuleVisible, setAllRuleVisible } = props;
+  const { allRuleVisible, currentRow, setAllRuleVisible } = props;
   const [tableData, setTableData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [total, setTotal] = useState(0);
   const [fixedFeeModalVisible, setFixedFeeModalVisible] = useState(false); // 固定费用计费项弹窗
-  const [selectItem,setSelectItem]=useState({})
+  const [selectItem, setSelectItem] = useState({});
+  const [allPlateNumber, setAllPlateNumber] = useState([]); // 所有车牌号
+  const [selectRow, setSelectRow] = useState({});
+  const [KMSubsidyRulesModalVisible, setKMSubsidyRulesModalVisible] = useState(false); // 公里补贴结算规则详情弹窗
+
   // 查询参数
   const [queryParams, setQueryParams] = useState({
     pageNum: 1,
@@ -31,6 +42,38 @@ export default function AllRulesModal(props: any) {
   const handleCancel = () => {
     setAllRuleVisible(false);
   };
+  // 获取所有可用车辆（车牌）
+  const getAllPlateNumber = () => {
+    getCarList({ pageNum: 1, pageSize: 999999, carStateCode: 1 }).then((res: any) => {
+      if (res.success) {
+        setAllPlateNumber(res.data);
+      }
+    });
+  };
+  // 查询列表
+  const queryData = (filterParams: any) => {
+    setLoading(true);
+    const { category, carTypeCode } = currentRow;
+    const params = {
+      ...filterParams,
+      category,
+      carTypeCode,
+    };
+    queryFixedFactoryPlateList(params)
+      .then((res: any) => {
+        if (res.code == 200) {
+          setTableData(res.rows);
+          setTotal(res.total || 0);
+        }
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  };
+  useEffect(() => {
+    queryData(queryParams);
+    getAllPlateNumber();
+  }, []);
 
   const handleSearch = (value: string) => {
     const params = {
@@ -42,16 +85,81 @@ export default function AllRulesModal(props: any) {
     });
     queryData(params);
   };
-  //   查询接口
-  const queryData = (params: any) => {};
 
-  const inputChange = (name: string, val: any, record: any) => {
-    const newData: any = { ...record };
+  // 删除行
+  const deleteRow = (record: any) => {
+    const { id, ruleCode } = record;
+    if (typeof id === 'string' && id.includes('add')) {
+      const copy = [...tableData];
+      const index = copy.findIndex((item) => {
+        return item.id === id;
+      });
+      copy.splice(index, 1);
+      setTableData(copy);
+      setTotal(copy.length);
+      return;
+    }
+    setLoading(true);
+    deleteSettleRuleByRuleCode({ ruleCode })
+      .then((res: any) => {
+        setLoading(false);
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        queryData(queryParams);
+      })
+      .catch((err) => {
+        setLoading(false);
+        message.error(err);
+      });
+  };
+  // 编辑行
+  const editRow = (row: any, status: boolean = true) => {
+    handleUpdateRow(row, 'isEditing', status);
+  };
+  // 查看公里补贴费详细规则
+  const viewRules = (row: string, type: string) => {
+    setSelectRow(row);
+    if (type === 'subsidyFeeValue') {
+      // 公里补贴费
+      setKMSubsidyRulesModalVisible(true);
+    }
+  };
+
+  const addRow = () => {
+    const { category, carTypeCode } = currentRow;
+    const newLine = {
+      id: 'add' + Date.now(),
+      isEditing: true,
+      category,
+      carTypeCode,
+      carTypeDesc: '车牌号规则',
+      ureaFeeValue: 0,
+      subsidyFeeValue: 0,
+      rentalFeeValue: 0,
+      mileageFeeValue: 0,
+      tonnageFeeValue: 0,
+      calcRuleDesc: '',
+      plateNumber: '',
+    };
+    const copy = [newLine, ...tableData];
+    setTableData(copy);
+    setTotal(total + 1);
+  };
+
+  const handleSelect = (record: any) => {
+    setSelectItem(record);
+    setFixedFeeModalVisible(true);
+  };
+  // 更新行-通用方法
+  const handleUpdateRow = (row: any, key: any, value: any) => {
+    const newData = { ...row };
     const copyTable = [...tableData];
-    newData[name] = val;
+    newData[key] = value;
     let index: number = 0;
     for (let i = 0; i < tableData.length; i++) {
-      if (record.id === tableData[i].id) {
+      if (row.id === tableData[i].id) {
         index = i;
         break;
       }
@@ -59,59 +167,74 @@ export default function AllRulesModal(props: any) {
     copyTable.splice(index, 1, newData);
     setTableData(copyTable);
   };
-  // 编辑行
-  const editRow = (row: any, status: boolean = true) => {
-    inputChange(row, 'isEditing', status);
-  };
-
-  const addRow = () => {
-    const newLine = {
-      id: 'add' + Date.now(),
-      isEditing: true,
-      carTypeDesc: '固定场车牌',
-      mileageFeeValue: 0,
-      rentalFeeValue: 0,
-      calcRuleDesc: '',
-      plateNumber: '',
-    };
-    const copy = [newLine, ...tableData];
-    setTableData(copy);
-    setTotal(copy.length);
-  };
-
-  const handleSelect=(record:any)=>{
-    setSelectItem(record)
-    setFixedFeeModalVisible(true)
-  }
   // 保存行
   const saveRow = (row: any) => {
     if (
-      (!row.minValue && row.minValue != 0) ||
-      (!row.maxValue && row.maxValue != 0) ||
-      (!row.unitPrice && row.unitPrice != 0) ||
-      (!row.fixedFee && row.fixedFee != 0)
+      !row.plateNumber ||
+      (!row.ureaFeeValue && row.ureaFeeValue != 0) ||
+      (!row.rentalFeeValue && row.rentalFeeValue != 0) ||
+      (!row.tonnageFeeValue && row.tonnageFeeValue != 0) ||
+      (!row.mileageFeeValue && row.mileageFeeValue != 0)
     ) {
-      message.warning('车牌号、尿素费、公里补贴费、租赁费、里程单价、吨位单价不能为空！');
+      message.warning('车牌号、尿素费、租赁费、里程单价、吨位单价不能为空！');
       return;
     }
+
+    if (typeof row.id === 'string' && row.id.includes('add')) {
+      delete row.id;
+      handleCreate(row);
+      return;
+    }
+    update4CarrierPlateNumber(row)
+      .then((res: any) => {
+        if (res.code == 200) {
+          handleUpdateRow(row, 'isEditing', false);
+          queryData(queryParams);
+        } else {
+          message.error(res.msg || '系统错误，请稍后重试');
+        }
+      })
+      .catch(() => {
+        message.error('系统错误，请稍后重试');
+      });
+  };
+  const handleCreate = (row: any) => {
+    add4CarrierPlateNumber(row)
+      .then((res: any) => {
+        if (res.code == 200) {
+          handleUpdateRow(row, 'isEditing', false);
+          queryData(queryParams);
+        } else {
+          handleUpdateRow(row, 'id', 'add' + Date.now());
+          message.error(res.msg || '系统错误，请稍后重试');
+        }
+      })
+      .catch(() => {
+        message.error('系统错误，请稍后重试');
+      });
   };
   const columns = [
     {
       title: '车牌号',
-      dataIndex: 'carCode',
-      key: 'carCode',
+      dataIndex: 'plateNumber',
+      key: 'plateNumber',
+      width: 200,
       render: (text: any, record: any) => {
         return !record.isEditing ? (
           <span>{text}</span>
         ) : (
           <Select
-            onChange={(value) => inputChange('carCode', value, record)}
-            value={record.carCode}
-          >
-            <Option key="1" value="1">
-              111
-            </Option>
-          </Select>
+            showSearch
+            value={text}
+            options={allPlateNumber}
+            fieldNames={{ label: 'plateNumber', value: 'plateNumber' }}
+            onChange={(value, option) => handleUpdateRow(record, 'plateNumber', option.plateNumber)}
+            style={{ width: '100%' }}
+            filterOption={(input, option) =>
+              (option?.plateNumber ?? '').toLowerCase().includes(input.toLowerCase())
+            }
+            status={!record.plateNumber ? 'error' : ''}
+          />
         );
       },
     },
@@ -123,8 +246,8 @@ export default function AllRulesModal(props: any) {
           <span>(元/KM)</span>
         </>
       ),
-      dataIndex: 'fixedFee',
-      key: 'fixedFee',
+      dataIndex: 'ureaFeeValue',
+      key: 'ureaFeeValue',
       width: 120,
       render: (text: any, record: any) => {
         return !record.isEditing ? (
@@ -132,11 +255,11 @@ export default function AllRulesModal(props: any) {
         ) : (
           <InputNumber
             defaultValue={text}
-            onChange={(value) => inputChange('fixedFee', value, record)}
+            onChange={(value) => handleUpdateRow(record, 'ureaFeeValue', value)}
             controls={false}
             min={0}
             precision={2}
-            status={!record.fixedFee && record.fixedFee != 0 ? 'error' : ''}
+            status={!record.ureaFeeValue && record.ureaFeeValue != 0 ? 'error' : ''}
           />
         );
       },
@@ -149,22 +272,31 @@ export default function AllRulesModal(props: any) {
           <span>(元/KM)</span>
         </>
       ),
-      dataIndex: 'fixedFee',
-      key: 'fixedFee',
+      dataIndex: 'subsidyFeeValue',
+      key: 'subsidyFeeValue',
       width: 120,
       render: (text: any, record: any) => {
-        return !record.isEditing ? (
-          <span>{text}</span>
-        ) : (
-          <InputNumber
-            defaultValue={text}
-            onChange={(value) => inputChange('fixedFee', value, record)}
-            controls={false}
-            min={0}
-            precision={2}
-            status={!record.fixedFee && record.fixedFee != 0 ? 'error' : ''}
-          />
+        return (
+          <a
+            onClick={() => {
+              viewRules(record, 'subsidyFeeValue');
+            }}
+          >
+            查看规则
+          </a>
         );
+        // return !record.isEditing ? (
+        //   <span>{text}</span>
+        // ) : (
+        //   <InputNumber
+        //     defaultValue={text}
+        //     onChange={(value) => handleUpdateRow(record, 'subsidyFeeValue', value)}
+        //     controls={false}
+        //     min={0}
+        //     precision={2}
+        //     status={!record.subsidyFeeValue && record.subsidyFeeValue != 0 ? 'error' : ''}
+        //   />
+        // );
       },
     },
     {
@@ -175,8 +307,8 @@ export default function AllRulesModal(props: any) {
           <span>(包月)</span>
         </>
       ),
-      dataIndex: 'fixedFee',
-      key: 'fixedFee',
+      dataIndex: 'rentalFeeValue',
+      key: 'rentalFeeValue',
       width: 120,
       render: (text: any, record: any) => {
         return !record.isEditing ? (
@@ -184,11 +316,11 @@ export default function AllRulesModal(props: any) {
         ) : (
           <InputNumber
             defaultValue={text}
-            onChange={(value) => inputChange('fixedFee', value, record)}
+            onChange={(value) => handleUpdateRow(record, 'rentalFeeValue', value)}
             controls={false}
             min={0}
             precision={2}
-            status={!record.fixedFee && record.fixedFee != 0 ? 'error' : ''}
+            status={!record.rentalFeeValue && record.rentalFeeValue != 0 ? 'error' : ''}
           />
         );
       },
@@ -201,8 +333,8 @@ export default function AllRulesModal(props: any) {
           <span>(元/KM)</span>
         </>
       ),
-      dataIndex: 'fixedFee',
-      key: 'fixedFee',
+      dataIndex: 'mileageFeeValue',
+      key: 'mileageFeeValue',
       width: 120,
       render: (text: any, record: any) => {
         return !record.isEditing ? (
@@ -210,11 +342,11 @@ export default function AllRulesModal(props: any) {
         ) : (
           <InputNumber
             defaultValue={text}
-            onChange={(value) => inputChange('fixedFee', value, record)}
+            onChange={(value) => handleUpdateRow(record, 'mileageFeeValue', value)}
             controls={false}
             min={0}
             precision={2}
-            status={!record.fixedFee && record.fixedFee != 0 ? 'error' : ''}
+            status={!record.mileageFeeValue && record.mileageFeeValue != 0 ? 'error' : ''}
           />
         );
       },
@@ -227,8 +359,8 @@ export default function AllRulesModal(props: any) {
           <span>(元/吨)</span>
         </>
       ),
-      dataIndex: 'fixedFee',
-      key: 'fixedFee',
+      dataIndex: 'tonnageFeeValue',
+      key: 'tonnageFeeValue',
       width: 120,
       render: (text: any, record: any) => {
         return !record.isEditing ? (
@@ -236,19 +368,19 @@ export default function AllRulesModal(props: any) {
         ) : (
           <InputNumber
             defaultValue={text}
-            onChange={(value) => inputChange('fixedFee', value, record)}
+            onChange={(value) => handleUpdateRow(record, 'tonnageFeeValue', value)}
             controls={false}
             min={0}
             precision={2}
-            status={!record.fixedFee && record.fixedFee != 0 ? 'error' : ''}
+            status={!record.tonnageFeeValue && record.tonnageFeeValue != 0 ? 'error' : ''}
           />
         );
       },
     },
     {
       title: '备注说明',
-      dataIndex: 'fixedFee',
-      key: 'fixedFee',
+      dataIndex: 'calcRuleDesc',
+      key: 'calcRuleDesc',
       width: 120,
       render: (text: any, record: any) => {
         return !record.isEditing ? (
@@ -257,7 +389,7 @@ export default function AllRulesModal(props: any) {
           <Input
             placeholder="请输入200字以内汉字"
             value={text}
-            onChange={(e) => inputChange('fixedFee', e.target.value, record)}
+            onChange={(e) => handleUpdateRow(record, 'calcRuleDesc', e.target.value)}
           />
         );
       },
@@ -267,12 +399,18 @@ export default function AllRulesModal(props: any) {
       dataIndex: 'fixedFee',
       key: 'fixedFee',
       width: 120,
+      render: (_, record: any) => {
+        return <span>{record.updateBy || record.createBy}</span>;
+      },
     },
     {
       title: '修改时间',
       dataIndex: 'fixedFee',
       key: 'fixedFee',
       width: 120,
+      render: (_, record: any) => {
+        return <span>{record.updateTime || record.createTime}</span>;
+      },
     },
     {
       title: '操作',
@@ -293,74 +431,94 @@ export default function AllRulesModal(props: any) {
           <div style={{ color: '#1890ff', fontSize: '16px' }}>
             <EditOutlined onClick={() => editRow(record)} style={{ cursor: 'pointer' }} />
             <SearchOutlined
-              onClick={() => {handleSelect(record)}}
-              style={{ cursor: 'pointer' }}
+              onClick={() => {
+                handleSelect(record);
+              }}
+              style={{ cursor: 'pointer', marginLeft: '10px' }}
             />
-            <DeleteOutlined disabled style={{ marginLeft: '20px', cursor: 'no-drop' }} />
+            <Popconfirm
+              title="删除此行?"
+              onConfirm={() => deleteRow(record)}
+              okText="确定"
+              cancelText="取消"
+            >
+              <DeleteOutlined style={{ cursor: 'pointer', marginLeft: '10px', color: 'red' }} />
+            </Popconfirm>
           </div>
         );
       },
     },
   ];
+  // 固定费用计费项
   const FixedFeeModalProps = {
-    currentRow:selectItem,
+    currentRow: selectItem,
     fixedFeeModalVisible,
     setFixedFeeModalVisible,
   };
+  //
+  const KMSubsidyRulesModalProps = {
+    currentRow: selectRow,
+    KMSubsidyRulesModalVisible,
+    setKMSubsidyRulesModalVisible,
+    formType: 'allRules',
+  };
   return (
-  <>
+    <>
       {fixedFeeModalVisible ? <FixedFeeModal {...FixedFeeModalProps} /> : ''}
+      {KMSubsidyRulesModalVisible ? <KMSubsidyRulesModal {...KMSubsidyRulesModalProps} /> : ''}
 
-    <Modal
-      width={'80%'}
-      title="指定车辆结算规则详情(物流公司对承运商结算车辆)"
-      visible={allRuleVisible}
-      onCancel={handleCancel}
-      footer={null}
-    >
-      <div style={{ marginBottom: '10px', display: 'flex', justifyContent: 'space-between' }}>
-        <div>
-          <Button type="primary" onClick={addRow}>
-            新增一行
-          </Button>
-          <span style={{ color: 'red', fontSize: '12px', marginLeft: '20px' }}>
-            *注意：此处新增或删除后，会对结算有影响，请注意！！！
-          </span>
+      <Modal
+        width={'80%'}
+        title="指定车辆结算规则详情(物流公司对承运商结算车辆)"
+        visible={allRuleVisible}
+        onCancel={handleCancel}
+        footer={null}
+      >
+        <div style={{ marginBottom: '10px', display: 'flex', justifyContent: 'space-between' }}>
+          <div>
+            <Button type="primary" onClick={addRow}>
+              新增一行
+            </Button>
+            <span style={{ color: 'red', fontSize: '12px', marginLeft: '20px' }}>
+              *注意：此处新增或删除后，会对结算有影响，请注意！！！
+            </span>
+          </div>
+          <div>
+            <Search placeholder="输入车牌号查询" onSearch={handleSearch} enterButton="查询" />
+          </div>
         </div>
-        <div>
-          <Search placeholder="输入车牌号查询" onSearch={handleSearch} enterButton="查询" />
-        </div>
-      </div>
-      <Table
-        columns={columns}
-        loading={loading}
-        bordered
-        rowKey="id"
-        dataSource={tableData}
-        pagination={{
-          total: total,
-          showSizeChanger: true,
-          showQuickJumper: true,
-          current: queryParams.pageNum,
-          pageSize: queryParams.pageSize,
-          showTotal: (total) => {
-            return `共 ${total} 条`;
-          },
-          onChange: (page: number, pageSize: number) => {
-            const obj = {
-              pageNum: page,
-              pageSize,
-            };
-            const params = {
-              ...queryParams,
-              ...obj,
-            };
-            setQueryParams(params);
-            queryData(params);
-          },
-        }}
-      />
-    </Modal>
-  </>
+        <Table
+          columns={columns}
+          loading={loading}
+          bordered
+          rowKey="id"
+          size="small"
+          scroll={{ y: 500 }}
+          dataSource={tableData}
+          pagination={{
+            total: total,
+            showSizeChanger: true,
+            showQuickJumper: false,
+            current: queryParams.pageNum,
+            pageSize: queryParams.pageSize,
+            showTotal: (total) => {
+              return `共 ${total} 条`;
+            },
+            onChange: (page: number, pageSize: number) => {
+              const obj = {
+                pageNum: page,
+                pageSize,
+              };
+              const params = {
+                ...queryParams,
+                ...obj,
+              };
+              setQueryParams(params);
+              queryData(params);
+            },
+          }}
+        />
+      </Modal>
+    </>
   );
 }
