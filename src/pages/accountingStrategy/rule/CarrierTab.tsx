@@ -150,7 +150,7 @@ export default function CarrierTab() {
       setCarModalVisible(true);
     } else if (type === 'mileageFee') {
       // 运费
-      // setFeedModalVisible(true);
+      setFeedModalVisible(true);
     } else if (type === 'tonnageFee') {
       // 吨位单价
       setFeedModalVisible(true);
