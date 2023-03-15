@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-03-09 14:07:52
+ * @LastEditTime: 2023-03-15 09:07:13
  */
 import React, { useState, useEffect } from 'react';
 import { CheckCircleFilled, LeftOutlined } from '@ant-design/icons';
@@ -64,13 +64,13 @@ export default function TransportOrderDetail(props: object) {
         message.error(result.msg);
         return;
       }
-      const { orderGoods, transportOrderInfo } = result.data;
-      const deathQuantitySum = getArraySum(orderGoods, 'deathQuantity');
-      const lackQuantitySum = getArraySum(orderGoods, 'lackQuantity');
-      const lossQuantitySum = getArraySum(orderGoods, 'lossQuantity');
+      const { transportGoodsList, transportOrderInfo } = result.data;
+      const deathQuantitySum = getArraySum(transportGoodsList, 'deathQuantity');
+      const lackQuantitySum = getArraySum(transportGoodsList, 'lackQuantity');
+      const lossQuantitySum = getArraySum(transportGoodsList, 'lossQuantity');
       setOrderDetail({
         ...result.data,
-        orderGoods: orderGoods.map((it: any) => {
+        transportGoodsList: transportGoodsList.map((it: any) => {
           return {
             ...it,
             deathQuantity: it.deathQuantity || 0,
@@ -190,7 +190,7 @@ export default function TransportOrderDetail(props: object) {
   };
   const validateData = () => {
     return new Promise<void>((resolve, reject) => {
-      const { nodeRequiredList, mileageAndFeeInfo, orderGoods } = orderDetail;
+      const { nodeRequiredList, mileageAndFeeInfo, transportGoodsList } = orderDetail;
       const { freightInfo, journeyInfo } = mileageAndFeeInfo;
       const validateKey = [
         // 'fillInMileage',
@@ -227,7 +227,7 @@ export default function TransportOrderDetail(props: object) {
 
       // 订单页面---校验
       if (from == 'orderList') {
-        orderGoods.forEach((ele: any) => {
+        transportGoodsList.forEach((ele: any) => {
           const existDataP = allPigType.filter((it: any) => it.dictValue === ele.goodsType) || [];
           const existDataF = allFeedType.filter((it: any) => it.dictValue === ele.goodsType) || [];
 
