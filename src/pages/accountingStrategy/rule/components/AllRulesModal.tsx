@@ -3,7 +3,7 @@
  * @Description: 所有业务类型规则
  * @Autor: zsf
  * @Date: 2023-02-27 11:03:19
- * @LastEditTime: 2023-03-10 09:50:36
+ * @LastEditTime: 2023-03-13 08:28:21
  */
 
 import React, { useState, useEffect } from 'react';
@@ -172,12 +172,11 @@ export default function AllRulesModal(props: any) {
     if (
       !row.plateNumber ||
       (!row.ureaFeeValue && row.ureaFeeValue != 0) ||
-      (!row.subsidyFeeValue && row.subsidyFeeValue != 0) ||
       (!row.rentalFeeValue && row.rentalFeeValue != 0) ||
       (!row.tonnageFeeValue && row.tonnageFeeValue != 0) ||
       (!row.mileageFeeValue && row.mileageFeeValue != 0)
     ) {
-      message.warning('车牌号、尿素费、公里补贴费、租赁费、里程单价、吨位单价不能为空！');
+      message.warning('车牌号、尿素费、租赁费、里程单价、吨位单价不能为空！');
       return;
     }
 
