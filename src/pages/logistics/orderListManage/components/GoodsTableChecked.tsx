@@ -5,7 +5,7 @@
  * @Description: 核对后货物数据-运输单
  * @Autor: zsf
  * @Date: 2023-03-07 09:12:12
- * @LastEditTime: 2023-03-09 14:06:39
+ * @LastEditTime: 2023-03-15 09:10:02
  */
 
 import React, { useContext, useEffect, useRef, useState } from 'react';
@@ -236,6 +236,8 @@ interface GoodsTableProps {
 const GoodsTable: React.FC<GoodsTableProps> = (props) => {
   const { detailInfo, updateData, updateOrderDetail, editable, from, allPigType, allFeedType } =
     props;
+  const transportOrderInfo = detailInfo.transportOrderInfo || {};
+
   const transportGoodsList = detailInfo.transportGoodsList || [];
   transportGoodsList &&
     transportGoodsList.forEach((val) => {
@@ -343,6 +345,9 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
             fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
             onChange={(value, option) => handleUpdateRow(record, 'goodsType', value)}
             style={{ width: '100%' }}
+            disabled={
+              transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+            }
           />
         );
       },
@@ -357,6 +362,9 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
           <InputNumber
             value={text}
             onChange={(e) => handleUpdateRow(record, 'goodsNumber', e)}
+            disabled={
+              transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+            }
           />
         );
       },
@@ -371,6 +379,9 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
           <InputNumber
             value={text}
             onChange={(e) => handleUpdateRow(record, 'goodsAvgWeight', e)}
+            disabled={
+              transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+            }
           />
         );
       },
@@ -388,6 +399,9 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
             precision={2}
             value={text}
             onChange={(e) => handleUpdateRow(record, 'deathQuantity', e)}
+            disabled={
+              transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+            }
           />
         );
       },
@@ -405,6 +419,9 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
             max={record.goodsNumber}
             value={text}
             onChange={(e) => handleUpdateRow(record, 'lackQuantity', e)}
+            disabled={
+              transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+            }
           />
         );
       },
@@ -419,6 +436,9 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
           <Input
             value={text}
             onChange={(e) => handleUpdateRow(record, 'remark', e.target?.value)}
+            disabled={
+              transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+            }
           />
         );
       },
@@ -441,6 +461,9 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
               fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
               onChange={(value, option) => handleUpdateRow(record, 'goodsType', value)}
               style={{ width: '100%' }}
+              disabled={
+                transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+              }
             />
           </>
         );
@@ -456,6 +479,9 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
           <InputNumber
             value={text}
             onChange={(e) => handleUpdateRow(record, 'goodsNumber', e)}
+            disabled={
+              transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+            }
           />
         );
       },
@@ -470,6 +496,9 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
           <InputNumber
             value={text}
             onChange={(e) => handleUpdateRow(record, 'goodsAvgWeight', e)}
+            disabled={
+              transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+            }
           />
         );
       },
@@ -487,6 +516,9 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
             max={record.goodsAvgWeight}
             value={text}
             onChange={(e) => handleUpdateRow(record, 'lossQuantity', e)}
+            disabled={
+              transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+            }
           />
         );
       },
@@ -501,6 +533,9 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
           <Input
             value={text}
             onChange={(e) => handleUpdateRow(record, 'remark', e.target?.value)}
+            disabled={
+              transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+            }
           />
         );
       },
