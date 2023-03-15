@@ -141,7 +141,7 @@ export default function DispatchPage(props: object) {
   const handleParams = (obj: any) => {
     const params = cloneDeep(obj);
     if (params?.orderInfo?.loadingFarmId?.includes('_add')) {
-      params.orderInf.loadingFarmId = '-1';
+      params.orderInfo.loadingFarmId = '-1';
     }
     if (params?.orderInfo?.unloadingFarmId?.includes('_add')) {
       params.orderInfo.unloadingFarmId = '-1';
@@ -190,7 +190,7 @@ export default function DispatchPage(props: object) {
       setEditSuccessVisible(true);
     } catch (err) {
       setLoading(false);
-      message.error(err.msg);
+      message.error(err?.msg || err);
     }
   };
   // 修改异常
@@ -324,7 +324,7 @@ export default function DispatchPage(props: object) {
       setDispatchSuccessVisible(true);
     } catch (err: any) {
       setLoading(false);
-      message.error(err.msg);
+      message.error(err?.msg || err);
     }
   };
   // 发送短信
