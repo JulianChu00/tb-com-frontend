@@ -3,12 +3,12 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2023-02-24 13:54:23
+ * @LastEditTime: 2023-03-17 11:45:29
  */
 
 import React, { useState, useRef, useEffect } from 'react';
 import { ActionType, GridContent, ProFormInstance, ProList } from '@ant-design/pro-components';
-import { Button, Space, Modal, Select, message, Radio, AutoComplete } from 'antd';
+import { Button, Space, Modal, Select, message, Radio, Dropdown, AutoComplete } from 'antd';
 import { SwapOutlined } from '@ant-design/icons';
 import styles from './transportOrderStyle.less';
 import { IMAGE_PATH, infoType, orderTypeList, transportStatusColor } from '@/utils/common';
@@ -27,6 +27,20 @@ import moment from 'moment';
 const { confirm } = Modal;
 const { Option } = Select;
 const RadioGroup = Radio.Group;
+const menuList = [
+  {
+    key: '1',
+    label: '全部',
+  },
+  {
+    key: '2',
+    label: '信息已上传',
+  },
+  {
+    key: '3',
+    label: '信息已确认',
+  },
+];
 export default function Index() {
   const ref = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
@@ -44,6 +58,7 @@ export default function Index() {
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [deptNo, setDeptNo] = useState('');
   const [allUnloadingFarm, setAllUnloadingFarm] = useState([]); // 所有卸货场
+  const [newStatus, setNewStatus] = useState('1'); //运输已完成--状态切换
 
   const rowSelection = {
     onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
@@ -113,6 +128,14 @@ export default function Index() {
     timeout = setTimeout(fake, 300);
   };
 
+  // 运输已完成--切换状态
+  const handleChangeStatus = (e: any, key: string) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setActiveStatus('4');
+    setNewStatus(key);
+    refreshData();
+  };
   const handleSearch = async (newValue: string) => {
     if (newValue) {
       getTransportList(newValue, setData);
@@ -230,6 +253,23 @@ export default function Index() {
     getUserRegionList();
   }, []);
 
+  const statusMenu = (
+    <div className={styles.dropDownMenu}>
+      {menuList.map((it) => {
+        return (
+          <Button
+            type="link"
+            key={it.key}
+            onClick={(e) => {
+              handleChangeStatus(e, it.key);
+            }}
+          >
+            {it.label}
+          </Button>
+        );
+      })}
+    </div>
+  );
   const options = data.map((d) => <Option key={d.id}>{d.carrierName}</Option>);
   return (
     <GridContent>
@@ -245,6 +285,7 @@ export default function Index() {
           return item;
         }}
         request={async (params) => {
+          console.log(newStatus, 'newStatus');
           setLoading(true);
           const formParams = handleParams(params);
           const result = await getTransportOrderList(formParams);
@@ -587,7 +628,7 @@ export default function Index() {
         }}
         toolbar={{
           menu: {
-            activeStatus,
+            activeKey:activeStatus,
             type: 'tab',
             items: [
               {
@@ -608,7 +649,11 @@ export default function Index() {
               },
               {
                 key: '4',
-                label: <span>运输已完成({total['4']})</span>,
+                label: (
+                  <Dropdown overlay={statusMenu} placement="bottom" arrow>
+                    <span>运输已完成({total['4']})</span>
+                  </Dropdown>
+                ),
               },
               {
                 key: '6',

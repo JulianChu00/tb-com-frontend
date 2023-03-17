@@ -3,11 +3,11 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 10:41:31
- * @LastEditTime: 2023-02-14 15:32:45
+ * @LastEditTime: 2023-03-17 16:28:31
  */
 import React, { Fragment, useState, useEffect } from 'react';
 import { getFormatDate, getMomentDate } from '@/utils/utils';
-import { Divider, Input, DatePicker, Select, message, Tooltip } from 'antd';
+import { Divider, Input, DatePicker, Select, message, Tooltip, Checkbox } from 'antd';
 import styles from '../dispatchStyle.less';
 import type { Moment } from 'moment';
 import { history } from 'umi';
@@ -588,8 +588,17 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
                 status={!belongRegionId && specialRoles ? 'error' : ''}
               />
             </td>
+            <td></td>
+            <td>
+              <Checkbox
+                value={orderInfo.externalCustomerSwitch == '0' ? false : true}
+                onChange={(e) => {
+                  inputOnChange(e.target.checked ? '1' : '0', 'externalCustomerSwitch');
+                }}
+              >外部客户运输单</Checkbox>
+            </td>
             <td>备注说明</td>
-            <td colSpan={3}>
+            <td>
               <Input
                 disabled={!editable}
                 maxLength={1000}
