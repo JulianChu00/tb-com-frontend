@@ -45,3 +45,11 @@ export const getOwnRoleRegionList = async () => {
 export const getAllRegionList = async () => {
   return await apiGet(`/system/dept/getAllRegionList`, '')
 }
+// 获取所有装卸货场层级 
+export const getAllLevelLoadingFactory = async () => {
+  return await apiGet(`/logistics/feedFactory/getAllLevelLoadingFactory`, '')
+}
+// 根据装卸货场反查运费归属 
+export const selectByFarmCode = async (params: any) => {
+  return await apiGet(`/logistics/freightAttribution/selectByFarmCode`, params)
+}

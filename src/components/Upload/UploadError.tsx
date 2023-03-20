@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-20 14:43:47
- * @LastEditTime: 2022-08-22 13:42:03
+ * @LastEditTime: 2023-03-16 08:45:27
  */
 import React, { useState } from 'react';
 import { CloseCircleOutlined } from '@ant-design/icons';
@@ -12,6 +12,10 @@ import styles from './upload.less';
 
 export default function UploadError(props: any) {
   const { importFile, setIsError, handleCancel, downloadModelFile, isColdOrder, value } = props;
+  const title =
+    value.msg.indexOf('订单号已存在') > -1
+      ? '订单号已存在重复，请核对并修改以下信息:'
+      : '请核对并修改以下信息后，重新操作:';
   return (
     <div className={styles.uploadWarp}>
       <div className={styles.uploadTitle}>
@@ -19,10 +23,13 @@ export default function UploadError(props: any) {
         <span>导入失败</span>
       </div>
       <div className={styles.uploadSubTitle}>
-        【{importFile?.name}】导入失败,请核对并修改以下信息后，重新操作：
+        【{importFile?.name}】导入失败,{title}
       </div>
       <div className={styles.uploadContent}>
-        {value.code == '5000' ? (
+        <p>
+          <CloseCircleOutlined className={styles.closeIcon} /> {value.msg}
+        </p>
+        {/* {value.code == '5000' || (value.msg.indexOf('订单号已存在')>-1) ? (
           <p>
             <CloseCircleOutlined className={styles.closeIcon} /> {value.msg}
           </p>
@@ -53,7 +60,7 @@ export default function UploadError(props: any) {
               </span>
             </p>
           </>
-        )}
+        )} */}
         {isColdOrder ? (
           <p>
             <CloseCircleOutlined className={styles.closeIcon} />

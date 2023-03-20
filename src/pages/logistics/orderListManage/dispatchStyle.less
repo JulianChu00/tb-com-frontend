@@ -120,20 +120,22 @@
 
 .myTable {
   width: 100%;
-  border-collapse: collapse; 
-  td{
-    border: 1px solid #eaeaea;
+  border-collapse: collapse;
+  td {
+    box-sizing: border-box;
     margin: 0;
+    border: 1px solid #eaeaea;
   }
-  td:nth-child(odd){
-    background-color: #fafafa;
+  td:nth-child(odd) {
+    width: 120px;
+    padding-right: 10px;
     text-align: right;
-    padding-right: 10px;    
-    min-width: 120px;
+    background-color: #fafafa;
   }
-  td:nth-child(even){
-    text-align: left;
+  td:nth-child(even) {
+    min-width: 100px;
+    max-width: 150px;
     padding-left: 10px;
-    min-width: 120px;
+    text-align: left;
   }
 }

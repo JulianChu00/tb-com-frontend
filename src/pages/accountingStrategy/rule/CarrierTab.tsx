@@ -19,7 +19,9 @@ import FixedFeeModal from './components/FixedFeeModal';
 import FeeDescriptionModal from './components/FeeDescriptionModal';
 import FeedModal from './components/FeedModal';
 import CarModal from './components/CarModal';
+import AllRulesModal from './components/AllRulesModal';
 import lodash from 'lodash';
+import { getAllLevelLoadingFactory } from '@/services/Common';
 const { cloneDeep } = lodash;
 
 export default function CarrierTab() {
@@ -40,14 +42,23 @@ export default function CarrierTab() {
   const [carModalVisible, setCarModalVisible] = useState(false); // 车辆规则弹窗
   const [currentRow, setCurrentRow] = useState({});
   const [pageProps, setPageProps] = useState({}); // 主表查询参数
-  // const [editableKeys, setEditableRowKeys] = useState<React.Key[]>(() => []);
+  const [sourceTableData, setSourceTableData] = useState([]);
   const [feeSwitchparams, setFeeSwitchparams] = useState({});
+  const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场下拉
+  const [allRuleVisible, setAllRuleVisible] = useState(false); //车牌号规则
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
     pageNum: 1,
     pageSize: 20,
   });
+  // 获取所有装卸货厂
+  const getAllFactory = () => {
+    getAllLevelLoadingFactory().then((res: any) => {
+      setAllLevelLoadingFactory(res.data || []);
+    });
+  };
   useEffect(() => {
+    getAllFactory();
     queryCarrierRuleList();
     getListByDict();
     // setTimeout(() => {
@@ -82,9 +93,15 @@ export default function CarrierTab() {
   const changeMileageFeeValue = (row: any, value: any) => {
     handleUpdateRow(row, 'mileageFeeValue', value);
   };
+  // 修改吨位单价
+  const changeTonnageFeeValue = (row: any, value: any) => {
+    handleUpdateRow(row, 'tonnageFeeValue', value);
+  };
   // 编辑行
   const editRecord = (row: any, status: boolean = true) => {
-    handleUpdateRow(row, 'isEditing', status);
+    const item = sourceTableData.find((val: any) => val.id == row.id);
+    handleUpdateRow(item, 'isEditing', status);
+    // handleUpdateRow(row, 'isEditing', status);
   };
 
   // 保存行
@@ -113,7 +130,10 @@ export default function CarrierTab() {
         const index = tableData.findIndex((val) => val.ruleCode == feeSwitchparams.ruleCode);
         const newTableData = cloneDeep(tableData);
         newTableData[index].billingSwitch = feeSwitchparams.billingSwitch;
+        const newSourceTableData = cloneDeep(sourceTableData);
+        newSourceTableData[index].billingSwitch = feeSwitchparams.billingSwitch;
         setTableData(newTableData);
+        setSourceTableData(newSourceTableData);
       })
       .catch((err: any) => {
         message.error(err);
@@ -131,6 +151,11 @@ export default function CarrierTab() {
     } else if (type === 'mileageFee') {
       // 运费
       setFeedModalVisible(true);
+    } else if (type === 'tonnageFee') {
+      // 吨位单价
+      setFeedModalVisible(true);
+    } else if (type === 'carCodeRule') {
+      setAllRuleVisible(true);
     }
   };
   // 查看单个固定费用
@@ -300,6 +325,14 @@ export default function CarrierTab() {
                   查看规则
                 </a>
               )
+            ) : record.carTypeDesc === '车牌号规则' ? (
+              <a
+                onClick={() => {
+                  viewRules(record, 'carCodeRule');
+                }}
+              >
+                查看规则
+              </a>
             ) : (
               '--'
             );
@@ -363,21 +396,21 @@ export default function CarrierTab() {
         {
           title: '吨位单价',
           align: 'center',
-          dataIndex: 'mileageFeeValue',
-          key: 'mileageFeeValue',
+          dataIndex: 'tonnageFeeValue',
+          key: 'tonnageFeeValue',
           width: 100,
           search: false,
           render: (text: string, record: any) => {
-            const { orderType, mileageFeeEnableFlag, mileageFeeRuleId, isEditing } = record;
+            const { orderType, tonnageFeeEnableFlag, tonnageFeeRuleId, isEditing } = record;
             return orderType == 1 ? (
-              mileageFeeEnableFlag == '1' ? (
-                mileageFeeRuleId ? (
+              tonnageFeeEnableFlag == '1' ? (
+                tonnageFeeRuleId ? (
                   !isEditing ? (
                     <span>{text}</span>
                   ) : (
                     <InputNumber
                       defaultValue={text}
-                      onChange={(value) => changeMileageFeeValue(record, value)}
+                      onChange={(value) => changeTonnageFeeValue(record, value)}
                       controls={false}
                       min={0}
                       precision={2}
@@ -386,7 +419,7 @@ export default function CarrierTab() {
                 ) : (
                   <a
                     onClick={() => {
-                      viewRules(record, 'mileageFee');
+                      viewRules(record, 'tonnageFee');
                     }}
                   >
                     查看规则
@@ -411,6 +444,7 @@ export default function CarrierTab() {
       search: false,
       readonly: '计费开关',
       renderFormItem: (text, record) => {
+        if (record.carTypeDesc === '车牌号规则') return '-';
         return (
           <Switch
             checkedChildren="开启"
@@ -420,6 +454,7 @@ export default function CarrierTab() {
         );
       },
       render: (text: string, record: any) => {
+        if (record.carTypeDesc === '车牌号规则') return '-';
         return (
           <Popconfirm
             title={`确定${record.billingSwitch == 1 ? '关闭' : '开启'}计费开关吗?`}
@@ -451,6 +486,8 @@ export default function CarrierTab() {
       search: false,
       fixed: 'right',
       render: (text: string, record: any) => {
+        if (record.carTypeDesc === '车牌号规则') return '-';
+
         return record.isEditing ? (
           <Space size={0}>
             <Button type="link" size="small" onClick={() => saveRecord(record)}>
@@ -504,6 +541,7 @@ export default function CarrierTab() {
       .then((res: any) => {
         if (res.code == 200) {
           setTableData(res.rows);
+          setSourceTableData(res.rows);
           setTotalData(res.total);
         }
       })
@@ -556,6 +594,7 @@ export default function CarrierTab() {
   };
   const FeedModalProps = {
     currentRow,
+    allLevelLoadingFactory,
     feedModalVisible,
     setFeedModalVisible,
   };
@@ -563,6 +602,11 @@ export default function CarrierTab() {
     currentRow,
     carModalVisible,
     setCarModalVisible,
+  };
+  const AllRulesModalProps = {
+    currentRow,
+    allRuleVisible,
+    setAllRuleVisible,
   };
 
   return (
@@ -572,6 +616,7 @@ export default function CarrierTab() {
       {feeDescriptionModalVisible ? <FeeDescriptionModal {...FeeDescriptionModalProps} /> : ''}
       {feedModalVisible ? <FeedModal {...FeedModalProps} /> : ''}
       {carModalVisible ? <CarModal {...CarModalProps} /> : ''}
+      {allRuleVisible ? <AllRulesModal {...AllRulesModalProps} /> : ''}
       <ProTable
         columns={columns}
         loading={loading}

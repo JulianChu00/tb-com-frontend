@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-05-09 09:16:38
- * @LastEditTime: 2022-08-02 13:38:25
+ * @LastEditTime: 2023-03-02 17:22:26
  */
 
 const SYSTEM_TOKEN = 'logisticsToken';
@@ -78,6 +78,5 @@ export function setTaskDetail(taskDetail: any) {
  */
 export function removeLocal() {
   localStorage.clear()
-  document.cookie = "tokenExpires=; expires=Thu, 01 Jan 1970 00:00:00 GMT";
 }
 

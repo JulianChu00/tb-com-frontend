@@ -1,20 +1,19 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Modal, Button, message, Table, InputNumber, Popconfirm } from 'antd';
-// import ProTable from '@ant-design/pro-table';
-import styles from '@/pages/commonStyle.less';
+import { Modal, Button, message, InputNumber, Popconfirm, Form } from 'antd';
 import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { deleteRowById, queryItemListForFarmByFeeCode, updateItemRule } from '@/services/Rules';
-import { getAllFeedUnit, getAllFeedFarm } from '@/services/Logistics';
 import type { ActionType } from '@ant-design/pro-components';
 import { EditableProTable } from '@ant-design/pro-components';
 import { cloneDeep, merge } from 'lodash';
-import PaginationIndex from '@/pages/expense/components/PaginationIndex';
 import { useModel } from 'umi';
+import CustomCascader from '@/components/CascaderCustom';
 interface modalProps {
   currentRow: object;
   feedTransModal: boolean;
+  allLevelLoadingFactory: any;
   setFeedTransModal: (val: boolean) => void;
 }
+
 const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
   const { initialState } = useModel('@@initialState');
   const currentUser = initialState?.currentUser?.user;
@@ -25,67 +24,71 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
   const [totalData, setTotalData] = useState(0); //表格总数
   const [extraParams, setExtraParams] = useState({});
   const [editableKeys, setEditableRowKeys] = useState<React.Key[]>(() => []);
-  const [allLoadingFarm, setAllLoadingFarm] = useState([]); // 所有装货场
-  const [allUnloadingFarm, setAllUnloadingFarm] = useState([]); // 所有卸货场
-  const { feedTransModal, setFeedTransModal, currentRow } = props;
+  const { feedTransModal, setFeedTransModal, currentRow, allLevelLoadingFactory } = props;
 
   const columns = [
     {
       title: '装货场名称',
-      dataIndex: 'loadingFactoryName',
+      dataIndex: 'loadingFactoryCode',
       key: 'loadingFactoryCode',
       width: 220,
       align: 'center',
       ellipsis: true,
-      valueType: 'select',
-      formItemProps: () => {
-        return {
-          rules: [{ required: true, message: '此项为必填项' }],
-        };
+      renderFormItem: ({ entry }, { record }) => {
+        return (
+          <CustomCascader
+            style={{ width: '100%' }}
+            newValue={{ label: record.loadingFactoryName, value: record.loadingFactoryCode }}
+            options={allLevelLoadingFactory}
+            placeholder="请选择或模糊搜索"
+            addplaceholder="手动录入选项"
+            status={record.loadingFactoryCode ? '' : 'error'}
+            onChange={(val, option) => {
+              const current = option?.slice(-1)?.[0];
+              setExtraParams({
+                ...extraParams,
+                id: record.id,
+                loadingFactoryCode: current?.value?.includes('_add') ? '-1' : current?.value,
+                loadingFactoryName: current?.label,
+              });
+            }}
+          />
+        );
       },
-      fieldProps: {
-        options: allLoadingFarm,
-        fieldNames: { label: 'factoryName', value: 'factoryCode' },
-        showSearch: true,
-        filterOption: (input: any, option: any) =>
-          (option?.factoryName ?? '').toLowerCase().includes(input.toLowerCase()),
-        onChange: (value, option) => {
-          const { factoryCode, factoryName } = option || {};
-          setExtraParams({
-            ...extraParams,
-            loadingFactoryCode: factoryCode,
-            loadingFactoryName: factoryName,
-          });
-        },
+      render: (text: any, record: any) => {
+        return <span>{record.loadingFactoryName}</span>;
       },
     },
     {
       title: '卸货场名称',
-      dataIndex: 'unloadingFactoryName',
+      dataIndex: 'unloadingFactoryCode',
       key: 'unloadingFactoryCode',
       width: 160,
       ellipsis: true,
       align: 'center',
-      valueType: 'select',
-      formItemProps: () => {
-        return {
-          rules: [{ required: true, message: '此项为必填项' }],
-        };
+      renderFormItem: ({ index }, { record }) => {
+        return (
+          <CustomCascader
+            style={{ width: '100%' }}
+            newValue={{ label: record.unloadingFactoryName, value: record.unloadingFactoryCode }}
+            options={allLevelLoadingFactory}
+            placeholder="请选择或模糊搜索"
+            addplaceholder="手动录入选项"
+            status={record.unloadingFactoryCode ? '' : 'error'}
+            onChange={(val, option) => {
+              const current = option?.slice(-1)?.[0];
+              setExtraParams({
+                ...extraParams,
+                id: record.id,
+                unloadingFactoryCode: current?.value?.includes('_add') ? '-1' : current?.value,
+                unloadingFactoryName: current?.label,
+              });
+            }}
+          />
+        );
       },
-      fieldProps: {
-        options: allUnloadingFarm,
-        fieldNames: { label: 'departmentName', value: 'departmentCode' },
-        showSearch: true,
-        filterOption: (input: any, option: any) =>
-          (option?.departmentName ?? '').toLowerCase().includes(input.toLowerCase()),
-        onChange: (value, option) => {
-          const { departmentCode, departmentName } = option || {};
-          setExtraParams({
-            ...extraParams,
-            unloadingFactoryCode: departmentCode,
-            unloadingFactoryName: departmentName,
-          });
-        },
+      render: (text: any, record: any) => {
+        return <span>{record.unloadingFactoryName}</span>;
       },
     },
     {
@@ -95,15 +98,15 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       width: 140,
       ellipsis: true,
       align: 'center',
-      formItemProps: () => {
-        return {
-          rules: [{ required: true, message: '此项为必填项' }],
-        };
-      },
       renderFormItem: ({ index }, { record }) => {
         const unitPrice = tableData[index]?.unitPrice ?? 'readonly';
         return unitPrice !== 'readonly' || record.id.toString().indexOf('add') > -1 ? (
-          <InputNumber controls={false} precision={2} min={0} />
+          <InputNumber
+            controls={false}
+            precision={2}
+            min={0}
+            status={record.unitPrice > -1 ? '' : 'error'}
+          />
         ) : (
           <span>{record.unitPrice ?? '-'}</span>
         );
@@ -174,36 +177,13 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       },
     },
   ];
-
-  // 获取所有装货场
-  const getAllLoadingFarm = () => {
-    getAllFeedFarm('').then((res: any) => {
-      if (res.code == 200) {
-        setAllLoadingFarm(res.data);
-      }
-    });
-  };
-  // 获取所有卸货场
-  const getAllUnloadingFarm = () => {
-    getAllFeedUnit({
-      feedUnitName: '', // 可选
-    }).then((res: any) => {
-      if (res.code == 200) {
-        setAllUnloadingFarm(res.data);
-      }
-    });
-  };
   const handleCancel = () => {
     setFeedTransModal(false);
-  };
-  // 未开发提示
-  const uncultivated = () => {
-    message.warning('功能尚未开放');
   };
   // 查询详情
   const queryDetail = () => {
     setLoading(true);
-    const { ruleCode, mileageFeeCode: feeCode } = currentRow;
+    const { ruleCode, tonnageFeeCode: feeCode } = currentRow;
     const params = {
       ruleCode,
       feeCode,
@@ -226,16 +206,30 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
 
   // 修改每行规则明细
   const UpdateItemRule = (rowData: any) => {
-    setLoading(true);
-    const isAdd = rowData.id.toString().indexOf('add') > -1;
-    let params = {};
-    merge(rowData, extraParams);
-    if (isAdd) {
-      params = { ...rowData, id: null };
-    } else {
-      params = rowData;
+    const curRow = { ...rowData };
+    const isAdd = curRow.id.toString().indexOf('add') > -1;
+    if (curRow.id === extraParams.id) merge(curRow, extraParams);
+    if (!curRow.loadingFactoryCode || !curRow.unloadingFactoryCode || curRow.unitPrice < 0) {
+      message.error('装货场、卸货场、结算价格不能为空！');
+      actionRef?.current?.startEditable?.(curRow.id);
+      throw new Error('装货场、卸货场、结算价格不能为空！');
     }
-    updateItemRule(params)
+    if (
+      curRow.loadingFactoryCode === curRow.unloadingFactoryCode &&
+      curRow.loadingFactoryName === curRow.unloadingFactoryName
+    ) {
+      message.error('装货场与卸货场不能一致');
+      throw new Error('装货场与卸货场不能一致');
+    }
+    if (curRow.loadingFactoryCode.includes('_add')) {
+      curRow.loadingFactoryCode = '-1';
+    }
+    if (curRow.unloadingFactoryCode.includes('_add')) {
+      curRow.unloadingFactoryCode = '-1';
+    }
+    if (isAdd) curRow.id = null;
+    setLoading(true);
+    updateItemRule(curRow)
       .then((res: any) => {
         setLoading(false);
         if (res.code !== 200) {
@@ -267,8 +261,6 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
   };
   useEffect(() => {
     queryDetail();
-    getAllLoadingFarm()
-    getAllUnloadingFarm();
   }, []);
   return (
     <>
@@ -287,7 +279,8 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
                 {
                   id: Date.now() + 'add',
                   ruleCode: currentRow.ruleCode,
-                  feeCode: currentRow.mileageFeeCode,
+                  feeCode: currentRow.tonnageFeeCode,
+                  // feeCode: currentRow.mileageFeeCode,
                   itemCategory: 4,
                   category: 1,
                   calcDesc: deptName,
@@ -326,18 +319,6 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
             onChange: setEditableRowKeys,
           }}
         />
-        {/* <PaginationIndex
-          total={totalData}
-          pageSize={pageParams.pageSize}
-          current={pageParams.pageNum}
-          onChangePage={(page: number, pageSize: number) => {
-            const pages = {
-              pageNum: page,
-              pageSize: pageSize,
-            };
-            handlePageParams(pages);
-          }}
-        /> */}
       </Modal>
     </>
   );
