@@ -516,7 +516,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       title: '操作',
       dataIndex: 'operation',
       align: 'center',
-      width: 120,
+      width: 100,
       render: (_, record: { id: React.Key }) => {
         return (
           <Space size={14}>
