@@ -6,7 +6,7 @@
  * @LastEditTime: 2022-07-14 13:38:40
  */
 
-import { Table, Checkbox, Button, message } from 'antd';
+import { Table, Checkbox, Button, message, Popconfirm } from 'antd';
 import CustomCascader from '@/components/CascaderCustom';
 import { cloneDeep } from 'lodash';
 const displayRender = (labels: string[]) => {
@@ -228,17 +228,27 @@ export default function DispatchTableDetail(props: any) {
       render: (text: any, record: any, index: number) => {
         if (['装货点', '卸货点'].includes(record.orderNodeName)) {
           return (
-            <Button type="link" disabled={!editable} onClick={() => addNewCell(record)}>
-              新增
-            </Button>
+            <>
+              {editable ? (
+                <Button type="link" disabled={!editable} onClick={() => addNewCell(record)}>
+                  新增
+                </Button>
+              ) : null}
+            </>
           );
         } else if (['起点', '采样点', '洗消点', '终点'].includes(record.orderNodeName)) {
           return <></>;
         } else {
           return (
-            <Button type="link" danger disabled={!editable} onClick={() => deleteNewCell(index)}>
-              删除
-            </Button>
+            <>
+              {editable ? (
+                <Popconfirm title="确定删除吗?" onConfirm={() => deleteNewCell(index)}>
+                  <Button type="link" danger>
+                    删除
+                  </Button>
+                </Popconfirm>
+              ) : null}
+            </>
           );
         }
       },

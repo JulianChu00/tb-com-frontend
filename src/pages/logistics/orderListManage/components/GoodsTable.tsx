@@ -516,9 +516,10 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       title: '操作',
       dataIndex: 'operation',
       align: 'center',
+      width: 100,
       render: (_, record: { id: React.Key }) => {
         return (
-          <Space>
+          <Space size={14}>
             {editable ? <PlusOutlined onClick={handleAdd} /> : null}
             {tableData.length > 1 && editable ? (
               <Popconfirm title="确认删除吗?" onConfirm={() => handleDelete(record.id)}>
