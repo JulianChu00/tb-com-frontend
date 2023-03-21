@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2023-03-17 11:45:29
+ * @LastEditTime: 2023-03-20 10:22:18
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -29,15 +29,15 @@ const { Option } = Select;
 const RadioGroup = Radio.Group;
 const menuList = [
   {
-    key: '1',
+    key: 'all',
     label: '全部',
   },
   {
-    key: '2',
+    key: '1',
     label: '信息已上传',
   },
   {
-    key: '3',
+    key: '2',
     label: '信息已确认',
   },
 ];
@@ -58,7 +58,7 @@ export default function Index() {
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [deptNo, setDeptNo] = useState('');
   const [allUnloadingFarm, setAllUnloadingFarm] = useState([]); // 所有卸货场
-  const [newStatus, setNewStatus] = useState('1'); //运输已完成--状态切换
+  const [operationStatus, setOperationStatus] = useState('all'); //运输已完成--状态切换
 
   const rowSelection = {
     onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
@@ -133,7 +133,7 @@ export default function Index() {
     e.preventDefault();
     e.stopPropagation();
     setActiveStatus('4');
-    setNewStatus(key);
+    setOperationStatus(key);
     refreshData();
   };
   const handleSearch = async (newValue: string) => {
@@ -197,6 +197,11 @@ export default function Index() {
     delete formParams.createTime;
     delete formParams.unLoadingTime;
     delete formParams.unLoadingPlace;
+    
+    if(operationStatus!=='all'){
+      formParams.operationStatus=operationStatus
+    }
+    
     for (const key in formParams) {
       if (
         Object.prototype.hasOwnProperty.call(formParams, key) &&
@@ -258,7 +263,7 @@ export default function Index() {
       {menuList.map((it) => {
         return (
           <Button
-            type="link"
+            type={operationStatus==it.key?'link':'text'}
             key={it.key}
             onClick={(e) => {
               handleChangeStatus(e, it.key);
@@ -285,7 +290,6 @@ export default function Index() {
           return item;
         }}
         request={async (params) => {
-          console.log(newStatus, 'newStatus');
           setLoading(true);
           const formParams = handleParams(params);
           const result = await getTransportOrderList(formParams);
