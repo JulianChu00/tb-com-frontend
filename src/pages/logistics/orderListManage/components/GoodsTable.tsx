@@ -234,11 +234,10 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     allFeedType,
   } = props;
   const orderGoods = detailInfo.orderGoods || [];
-  orderGoods &&
-    orderGoods.forEach((val) => {
-      val.goodsNumber && (val.goodsNumber = parseInt(val.goodsNumber));
-      val.goodsAvgWeight && (val.goodsAvgWeight = Number(val.goodsAvgWeight.toFixed(2)));
-    });
+  orderGoods?.forEach((val) => {
+    val.goodsNumber && (val.goodsNumber = parseInt(val.goodsNumber));
+    val.goodsAvgWeight && (val.goodsAvgWeight = Number(val.goodsAvgWeight.toFixed(2)));
+  });
   const { orderInfo: { orderType } = {} } = detailInfo;
   const isPigOrder = ['2', '3', '5'].includes(orderType); // 猪订单
   const isSZOrder = orderType === '3'; // 送宰订单
@@ -518,9 +517,10 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       title: '操作',
       dataIndex: 'operation',
       align: 'center',
+      width: 100,
       render: (_, record: { id: React.Key }) => {
         return (
-          <Space>
+          <Space size={14}>
             {editable ? <PlusOutlined onClick={handleAdd} /> : null}
             {tableData.length > 1 && editable ? (
               <Popconfirm title="确认删除吗?" onConfirm={() => handleDelete(record.id)}>
