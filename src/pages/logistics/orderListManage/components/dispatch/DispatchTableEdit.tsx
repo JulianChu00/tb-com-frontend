@@ -6,11 +6,15 @@
  * @LastEditTime: 2022-07-14 13:38:40
  */
 
-import React, { useEffect, useState } from 'react';
-import { Table, Checkbox } from 'antd';
-import { MinusSquareOutlined } from '@ant-design/icons';
+import { Table, Checkbox, Button, message } from 'antd';
+import CustomCascader from '@/components/CascaderCustom';
+import { cloneDeep } from 'lodash';
+const displayRender = (labels: string[]) => {
+  const label = labels?.[labels?.length - 1];
+  return <span>{label}</span>;
+};
 export default function DispatchTableDetail(props: any) {
-  const { detailInfo, updateData, editable, orderStatusObj } = props;
+  const { detailInfo, updateData, editable, orderStatusObj, allLevelLoadingFactory } = props;
   const orderNode = detailInfo.orderNode || [];
   if (Object.keys(orderStatusObj || {}).length > 0) {
     orderNode.forEach((ele: any) => {
@@ -37,8 +41,8 @@ export default function DispatchTableDetail(props: any) {
   const dataSource = orderNode;
 
   const checkboxOnChange = (value: boolean, id: any, key: string) => {
-    const newData = [...dataSource];
-    const index = newData.findIndex((item) => id === item.id);
+    const newData = cloneDeep(dataSource);
+    const index = newData.findIndex((item: any) => id === item.id);
     const item = newData[index];
     newData.splice(index, 1, {
       ...item,
@@ -46,19 +50,89 @@ export default function DispatchTableDetail(props: any) {
     });
     updateData(newData, 'orderNode');
   };
-
+  // 新增节点
+  const addNewCell = (row: any) => {
+    const { orderNodeName } = row;
+    const rowData = {
+      ...row,
+      orderNodeName: '',
+      orderNodeCode: '',
+      id: orderNodeName + '_add_' + Date.now(),
+    };
+    const newData = cloneDeep(dataSource);
+    const nodeName = orderNodeName === '装货点' ? '卸货点' : '终点';
+    const index = newData.findIndex((item: any) => nodeName === item.orderNodeName);
+    newData.splice(index, 0, rowData);
+    updateData(newData, 'orderNode');
+  };
+  // 删除节点
+  const deleteNewCell = (index: number) => {
+    const newData = cloneDeep(dataSource);
+    newData.splice(index, 1);
+    updateData(newData, 'orderNode');
+  };
+  // 选择装货点/卸货点
+  const changeLoadingFarm = async (option: any, index: number) => {
+    const newData = cloneDeep(dataSource);
+    if (!option) {
+      newData.splice(index, 1, {
+        ...newData[index],
+        orderNodeName: '',
+        orderNodeCode: '',
+      });
+      updateData(newData, 'orderNode');
+      return;
+    }
+    const currentFarm: any = option?.slice(-1)?.[0];
+    const repeatFlag = newData.some((val: any) => val.orderNodeName === currentFarm?.label);
+    if (repeatFlag) {
+      message.error('该节点已经存在');
+      return;
+    }
+    newData.splice(index, 1, {
+      ...newData[index],
+      orderNodeName: currentFarm?.label,
+      orderNodeCode: currentFarm?.value,
+    });
+    updateData(newData, 'orderNode');
+  };
   const columns = [
     {
       title: '序号',
       dataIndex: 'orderNodeSort',
       key: 'orderNodeSort',
       align: 'center',
+      render: (text: any, record: any, index: any) => {
+        return <span>{index + 1}</span>;
+      },
     },
     {
       title: '运输节点',
-      dataIndex: 'orderNodeName',
-      name: 'orderNodeName',
+      dataIndex: '',
+      name: '',
       align: 'center',
+      width: 180,
+      render: (text: any, record: any, index: any) => {
+        if (
+          ['起点', '采样点', '洗消点', '装货点', '卸货点', '终点'].includes(record.orderNodeName)
+        ) {
+          return <span>{record.orderNodeName}</span>;
+        } else {
+          return (
+            <CustomCascader
+              style={{ width: '100%' }}
+              disabled={!editable}
+              newValue={{ label: record.orderNodeName, value: record.orderNodeCode }}
+              options={allLevelLoadingFactory}
+              placeholder="请选择或模糊搜索"
+              addplaceholder="手动录入选项"
+              displayRender={displayRender}
+              status={!editable || record.orderNodeCode ? '' : 'error'}
+              onChange={(value, option) => changeLoadingFarm(option, index)}
+            />
+          );
+        }
+      },
     },
     {
       title: '时间',
@@ -143,6 +217,30 @@ export default function DispatchTableDetail(props: any) {
             }}
           />
         );
+      },
+    },
+    {
+      title: '操作',
+      dataIndex: 'bbb',
+      align: 'center',
+      width: 100,
+      fixed: 'right',
+      render: (text: any, record: any, index: number) => {
+        if (['装货点', '卸货点'].includes(record.orderNodeName)) {
+          return (
+            <Button type="link" disabled={!editable} onClick={() => addNewCell(record)}>
+              新增
+            </Button>
+          );
+        } else if (['起点', '采样点', '洗消点', '终点'].includes(record.orderNodeName)) {
+          return <></>;
+        } else {
+          return (
+            <Button type="link" danger disabled={!editable} onClick={() => deleteNewCell(index)}>
+              删除
+            </Button>
+          );
+        }
       },
     },
   ];

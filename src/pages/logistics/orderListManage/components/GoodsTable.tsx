@@ -222,15 +222,21 @@ interface GoodsTableProps {
   allFeedType: [];
 }
 const GoodsTable: React.FC<GoodsTableProps> = (props) => {
-  const { orderStatusObj,detailInfo, updateData, updateOrderDetail, editable, from, allPigType, allFeedType } =
-    props;
-    console.log(orderStatusObj,'orderStatusObj')
+  const {
+    orderStatusObj,
+    detailInfo,
+    updateData,
+    updateOrderDetail,
+    editable,
+    from,
+    allPigType,
+    allFeedType,
+  } = props;
   const orderGoods = detailInfo.orderGoods || [];
-  orderGoods &&
-    orderGoods.forEach((val) => {
-      val.goodsNumber && (val.goodsNumber = parseInt(val.goodsNumber));
-      val.goodsAvgWeight && (val.goodsAvgWeight = Number(val.goodsAvgWeight.toFixed(2)));
-    });
+  orderGoods?.forEach((val) => {
+    val.goodsNumber && (val.goodsNumber = parseInt(val.goodsNumber));
+    val.goodsAvgWeight && (val.goodsAvgWeight = Number(val.goodsAvgWeight.toFixed(2)));
+  });
   const { orderInfo: { orderType } = {} } = detailInfo;
   const isPigOrder = ['2', '3', '5'].includes(orderType); // 猪订单
   const isSZOrder = orderType === '3'; // 送宰订单
@@ -325,7 +331,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       render: (text: any, record: any) => {
         return (
           <Select
-            disabled={from !== 'orderList' || orderStatusObj.orderStatus==3}
+            disabled={from !== 'orderList' || orderStatusObj.orderStatus == 3}
             showSearch
             value={from !== 'orderList' ? text : !isOrderTypeExist(text) ? '' : text}
             status={from !== 'orderList' ? text : !isOrderTypeExist(text) ? 'error' : ''}
@@ -345,7 +351,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       render: (text: any, record: any) => {
         return (
           <InputNumber
-            disabled={from !== 'orderList' || orderStatusObj.orderStatus==3}
+            disabled={from !== 'orderList' || orderStatusObj.orderStatus == 3}
             value={text}
             onChange={(e) => handleUpdateRow(record, 'goodsNumber', e)}
           />
@@ -361,7 +367,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
         return (
           <InputNumber
             value={text}
-            disabled={from !== 'orderList' || orderStatusObj.orderStatus==3}
+            disabled={from !== 'orderList' || orderStatusObj.orderStatus == 3}
             onChange={(e) => handleUpdateRow(record, 'goodsAvgWeight', e)}
           />
         );
@@ -431,7 +437,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
               showSearch
               value={from !== 'orderList' ? text : !isOrderTypeExist(text) ? '' : text}
               status={from !== 'orderList' ? text : !isOrderTypeExist(text) ? 'error' : ''}
-              disabled={from !== 'orderList' || orderStatusObj.orderStatus==3}
+              disabled={from !== 'orderList' || orderStatusObj.orderStatus == 3}
               options={allGoodsType}
               fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
               onChange={(value, option) => handleUpdateRow(record, 'goodsType', value)}
@@ -450,7 +456,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
         return (
           <InputNumber
             value={text}
-            disabled={from !== 'orderList' || orderStatusObj.orderStatus==3}
+            disabled={from !== 'orderList' || orderStatusObj.orderStatus == 3}
             onChange={(e) => handleUpdateRow(record, 'goodsNumber', e)}
           />
         );
@@ -465,7 +471,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
         return (
           <InputNumber
             value={text}
-            disabled={from !== 'orderList' || orderStatusObj.orderStatus==3}
+            disabled={from !== 'orderList' || orderStatusObj.orderStatus == 3}
             onChange={(e) => handleUpdateRow(record, 'goodsAvgWeight', e)}
           />
         );
