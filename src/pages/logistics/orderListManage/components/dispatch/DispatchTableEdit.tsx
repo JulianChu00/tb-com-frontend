@@ -6,7 +6,7 @@
  * @LastEditTime: 2022-07-14 13:38:40
  */
 
-import { Table, Checkbox, Button, message } from 'antd';
+import { Table, Checkbox, Button, message, Popconfirm } from 'antd';
 import CustomCascader from '@/components/CascaderCustom';
 import { cloneDeep } from 'lodash';
 const displayRender = (labels: string[]) => {
@@ -236,9 +236,15 @@ export default function DispatchTableDetail(props: any) {
           return <></>;
         } else {
           return (
-            <Button type="link" danger disabled={!editable} onClick={() => deleteNewCell(index)}>
-              删除
-            </Button>
+            <Popconfirm
+              title="确定删除吗?"
+              disabled={!editable}
+              onConfirm={() => deleteNewCell(index)}
+            >
+              <Button type="link" danger disabled={!editable}>
+                删除
+              </Button>
+            </Popconfirm>
           );
         }
       },
