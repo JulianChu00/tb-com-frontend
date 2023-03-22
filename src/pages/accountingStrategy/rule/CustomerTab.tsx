@@ -3,7 +3,7 @@
  * @Description:计费规则-客户结算规则
  * @Autor: zsf
  * @Date: 2022-12-01 13:32:32
- * @LastEditTime: 2023-02-27 16:55:18
+ * @LastEditTime: 2023-03-20 09:34:09
  */
 
 import React, { useEffect, useState, useRef } from 'react';
@@ -87,7 +87,8 @@ export default function CustomerTab() {
   const getUserRegionList = () => {
     getOwnRoleRegionList().then((res: any) => {
       if (res.code == 200) {
-        setDeptList(res.data);
+        const newObj = res.data.concat([{ deptId: '-1', deptName: '外部客户' }]);
+        setDeptList(newObj);
       }
     });
   };

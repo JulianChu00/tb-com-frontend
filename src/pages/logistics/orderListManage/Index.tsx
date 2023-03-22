@@ -22,7 +22,6 @@ import {
 import { getOwnRoleRegionList } from '@/services/Common';
 import { getModelFile, getOrderList } from '@/services/Logistics';
 
-import OrganizationTreeSelect from '@/components/organization/OrganizationTreeSelect';
 import UploadFileModal from '@/components/Upload/UploadFileModal';
 import {
   randomString,
@@ -45,20 +44,20 @@ export default function OrderListManage() {
     });
   };
   // 格式化数据成valueEnum格式
-  const formatDept = (deptList:Array<[]>)=>{
-    const result = {}
-    deptList.forEach((item:any)=>{
-      result[item.deptId] = item.deptName
-    })
-    return result
-  }
+  const formatDept = (deptList: Array<[]>) => {
+    const result = {};
+    deptList.forEach((item: any) => {
+      result[item.deptId] = item.deptName;
+    });
+    return result;
+  };
   // 获取当前登录人对应角色大区列表
   const getUserRegionList = () => {
-    getOwnRoleRegionList().then((res:any)=>{
-      if(res.code==200){
-        setDeptList(res.data)
+    getOwnRoleRegionList().then((res: any) => {
+      if (res.code == 200) {
+        setDeptList(res.data);
       }
-    })
+    });
   };
   // 重置列表
   const reset = () => {
@@ -68,10 +67,10 @@ export default function OrderListManage() {
   useActivate(() => {
     console.log('active');
     if (!sessionStorage.getItem('alive')) reset();
-    getUserRegionList()
+    getUserRegionList();
   });
   useEffect(() => {
-    getUserRegionList()
+    getUserRegionList();
   }, []);
   const [deptList, setDeptList] = useState([]); //组织&部门列表
   const [queryParams, setQueryParams] = useState({}); //查询参数
