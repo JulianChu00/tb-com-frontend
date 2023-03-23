@@ -31,6 +31,7 @@ const EditOrder: React.FC<editOrderProps> = ({
   sendMsg,
   checkChange,
 }) => {
+  console.log(DialogObj, 'DialogObj');
   return (
     <Modal
       className={styles.modalStyle}
