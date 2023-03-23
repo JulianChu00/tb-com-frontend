@@ -58,6 +58,7 @@ export default function DispatchTableDetail(props: any) {
       orderNodeName: '',
       orderNodeCode: '',
       id: orderNodeName + '_add_' + Date.now(),
+      nodeType: orderNodeName === '装货点' ? '1' : '2',
     };
     const newData = cloneDeep(dataSource);
     const nodeName = orderNodeName === '装货点' ? '卸货点' : '终点';
