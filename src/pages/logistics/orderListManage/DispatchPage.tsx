@@ -135,10 +135,19 @@ export default function DispatchPage(props: object) {
     }
     params.orderNode = params?.orderNode?.map((val: any) => {
       if (val.id?.toString().includes('_add_')) val.id = null;
+      let nodeType;
+      if (['起点', '采样点', '洗消点', '终点'].includes(val.orderNodeName)) {
+        nodeType = '0';
+      } else if (val.orderNodeName === '装货点') {
+        nodeType = '1';
+      } else if (val.orderNodeName === '卸货点') {
+        nodeType = '2';
+      }
       return {
         ...val,
         id: val.id?.toString().includes('_add_') ? null : val.id,
         orderNodeCode: val.orderNodeCode?.includes('_add') ? '-1' : val.orderNodeCode,
+        nodeType: val.nodeType ?? nodeType,
       };
     });
     return params;
