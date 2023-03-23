@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 10:41:31
- * @LastEditTime: 2023-03-17 16:28:31
+ * @LastEditTime: 2023-03-21 09:20:00
  */
 import React, { Fragment, useState, useEffect } from 'react';
 import { getFormatDate, getMomentDate } from '@/utils/utils';
@@ -591,11 +591,14 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
             <td></td>
             <td>
               <Checkbox
+                disabled={!editable}
                 value={orderInfo.externalCustomerSwitch == '0' ? false : true}
                 onChange={(e) => {
                   inputOnChange(e.target.checked ? '1' : '0', 'externalCustomerSwitch');
                 }}
-              >外部客户运输单</Checkbox>
+              >
+                外部客户运输单
+              </Checkbox>
             </td>
             <td>备注说明</td>
             <td>

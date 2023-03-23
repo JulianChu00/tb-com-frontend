@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 08:16:09
- * @LastEditTime: 2023-03-10 10:45:03
+ * @LastEditTime: 2023-03-21 14:17:14
  */
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import type { FormInstance } from 'antd/es/form';
@@ -80,9 +80,7 @@ const EditableCell: React.FC<EditableCellProps> = ({
       const values = await form.validateFields();
       toggleEdit();
       handleSave({ ...record, ...values });
-    } catch (errInfo) {
-      console.log('Save failed:', errInfo);
-    }
+    } catch (errInfo) {}
   };
 
   let childNode = children;
@@ -212,14 +210,17 @@ interface DetailInfo {
   transportOrderNode?: any[];
   orderVehicle?: any[];
   transportOrderVehicle?: any[];
+  transportOrderInfo:object
 }
 interface GoodsTableProps {
   detailInfo: DetailInfo;
   editable: boolean;
   from: string;
+  updateOrderDetail: (data: any) => void;
   updateData: (arrayData: any[], key: string) => void;
   allPigType: [];
   allFeedType: [];
+  orderStatusObj: any;
 }
 const GoodsTable: React.FC<GoodsTableProps> = (props) => {
   const {

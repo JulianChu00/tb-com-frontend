@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-02-24 09:59:04
+ * @LastEditTime: 2023-03-22 09:40:29
  */
 import React, { useState, useEffect } from 'react';
 import { LeftOutlined } from '@ant-design/icons';
@@ -325,6 +325,7 @@ export default function DispatchPage(props: object) {
         drivers: driversStr,
         smsFlag: result.data.smsFlag,
       });
+
       setDispatchSuccessVisible(true);
     } catch (err: any) {
       setLoading(false);
@@ -338,6 +339,7 @@ export default function DispatchPage(props: object) {
       .then((res: any) => {
         setMessageLoading(false);
         setEditSuccessVisible(false);
+        setDispatchSuccessVisible(false);
         getOrderDetail();
         if (res.code == 200) {
           message.success('短信发送成功');
@@ -545,6 +547,7 @@ export default function DispatchPage(props: object) {
     toTransportOrderDetail,
     getOrderDetail,
     toTransportOrder,
+    sendMsg,
   };
   const editOrderParams = {
     editSuccessVisible,
@@ -643,7 +646,8 @@ export default function DispatchPage(props: object) {
         {/* 调度成功弹窗 */}
         <ScheduleSuccess {...scheduleSuccessParams} />
         {/* 修改订单/取消订单弹窗 */}
-        <EditOrder {...editOrderParams} />
+        {editSuccessVisible ? <EditOrder {...editOrderParams} /> : ''}
+
         <Modal
           title="确认订单调度"
           visible={scheduleConfirm}
