@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:50:18
- * @LastEditTime: 2022-09-13 14:28:33
+ * @LastEditTime: 2023-03-20 10:33:30
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -16,11 +16,12 @@ import {
   getDictByType,
   getOwnDeptTree,
   forceLogout,
-  resetPwd
+  resetPwd,
 } from '@/services/System';
 import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
 import AddForm from './AddForm';
+import moment from 'moment';
 const { confirm } = Modal;
 
 interface EditItem {
@@ -135,7 +136,7 @@ export default function UserManage() {
     });
   };
   // 重置密码
-  const handleResetPassword = (record:any)=>{
+  const handleResetPassword = (record: any) => {
     confirm({
       title: '确认重置吗?',
       icon: <ExclamationCircleOutlined />,
@@ -143,18 +144,20 @@ export default function UserManage() {
       okType: 'danger',
       cancelText: '否',
       onOk() {
-        resetPwd(record).then((res:any)=>{
-          if(res.code==200){
-            message.success('重置成功！');
-          }else{
-            message.error(res.msg||'重置失败！');
-          }
-        }).catch(()=>{
-          message.error('重置失败！');
-        })
+        resetPwd(record)
+          .then((res: any) => {
+            if (res.code == 200) {
+              message.success('重置成功！');
+            } else {
+              message.error(res.msg || '重置失败！');
+            }
+          })
+          .catch(() => {
+            message.error('重置失败！');
+          });
       },
     });
-  }
+  };
 
   const columns = [
     {
@@ -303,6 +306,30 @@ export default function UserManage() {
       },
     },
     {
+      title: '最后登录时间',
+      align: 'center',
+      ellipsis: true,
+      hideIntable: true,
+      width: 100,
+      dataIndex: 'beginLoginDate',
+      valueType: 'dateTimeRange',
+      search: {
+        transform: (value: any) => {
+          return {
+            beginLoginDate: value[0],
+            endLoginDate: value[1],
+          };
+        },
+      },
+      render: (text: any, record: any) => {
+        return (
+          <span>
+            {record.loginDate ? moment(record.loginDate).format('YYYY-MM-DD HH:mm:ss') : ''}
+          </span>
+        );
+      },
+    },
+    {
       title: '操作',
       width: 100,
       dataIndex: 'action',
@@ -361,6 +388,7 @@ export default function UserManage() {
     refreshData,
     userRoleApi,
     rolesApi,
+    userTypeList,
   };
   return (
     <GridContent>
@@ -388,6 +416,7 @@ export default function UserManage() {
           </Button>,
         ]}
         search={{
+          labelWidth: 110,
           defaultCollapsed: false, //默认是否关闭 false:默认展开
         }}
         request={(params) => {

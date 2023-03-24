@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-02-24 09:59:04
+ * @LastEditTime: 2023-03-22 09:40:29
  */
 import React, { useState, useEffect } from 'react';
 import { LeftOutlined } from '@ant-design/icons';
@@ -30,6 +30,7 @@ import ScheduleSuccess from '@/components/OrderDialog/ScheduleSuccess';
 import EditOrder from '@/components/OrderDialog/EditOrder';
 import { getDictByType } from '@/services/System';
 import { cloneDeep } from 'lodash';
+import { getAllLevelLoadingFactory } from '@/services/Common';
 
 interface OrderStatusObjProps {
   orderStatus: any;
@@ -49,10 +50,10 @@ export default function DispatchPage(props: object) {
   const [messageParams, setMessageParams] = useState([]); // 发送短信入参
   const [allPigType, setAllPigType] = useState([]); // 所有生猪类型下拉
   const [allFeedType, setAllFeedType] = useState([]); // 所有饲料类型下拉
-  const [allTZType, setAllTZType] = useState([]); // 所有屠宰类型下拉
   const [scheduleConfirm, setScheduleConfirm] = useState(false);
   const [cancelConfirm, setCancelConfirm] = useState(false);
   const [differentUser, setDifferentUser] = useState(false);
+  const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场数据
   const [DialogObj, setDialogObj] = useState({
     msg: '',
     transportOrderNo: '',
@@ -81,39 +82,25 @@ export default function DispatchPage(props: object) {
     const obj = { ...orderDetail, [key]: value };
     setOrderDetail(obj);
   };
-
-  useEffect(() => {
-    // info()
-    getOrderDetail();
-    window.scrollTo({ top: 0 }); // 勿删
-    getDicts(); // 获取数据字典
-  }, []);
-
-  const getDicts = () => {
-    const dictArr = ['goods_type_pig', 'goods_type_feed', 'unloading_tz'];
-    for (let key of dictArr) {
-      getDictByType({ dictType: key }).then((res: any) => {
-        if (res.code == 200) {
-          key === 'goods_type_pig' && setAllPigType(res.data);
-          key === 'goods_type_feed' && setAllFeedType(res.data);
-          if (key === 'unloading_tz') {
-            if (res.data) {
-              const arr = res.data.map((item: any) => {
-                return {
-                  unloadingFarmId: item.dictValue,
-                  unloadingFarm: item.dictLabel,
-                  value: item.dictValue,
-                  label: item.dictLabel,
-                };
-              });
-              setAllTZType(arr);
-            }
-          }
-        }
-      });
-    }
+  // 获取所有装卸货厂
+  const getAllFactory = () => {
+    getAllLevelLoadingFactory().then((res: any) => {
+      setAllLevelLoadingFactory(res.data || []);
+    });
   };
-
+  // 获取字典
+  const getListByDict = () => {
+    const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
+    const { goods_type_pig = [], goods_type_feed = [] } = allDicts;
+    setAllPigType(goods_type_pig);
+    setAllFeedType(goods_type_feed);
+  };
+  useEffect(() => {
+    getListByDict();
+    getOrderDetail();
+    getAllFactory();
+    window.scrollTo({ top: 0 }); // 勿删
+  }, []);
   const updateOrderDetail = (val: any) => {
     setOrderDetail({
       ...orderDetail,
@@ -128,10 +115,10 @@ export default function DispatchPage(props: object) {
     editable:
       ['1', '2', '4'].includes(orderStatusObj.orderStatus) || orderStatusObj.dataStatus == '2',
     from,
+    allLevelLoadingFactory,
   };
   const basicProps = {
     ...orderDetailProps,
-    allTZType,
   };
   const goodsProps = {
     ...orderDetailProps,
@@ -146,6 +133,23 @@ export default function DispatchPage(props: object) {
     if (params?.orderInfo?.unloadingFarmId?.includes('_add')) {
       params.orderInfo.unloadingFarmId = '-1';
     }
+    params.orderNode = params?.orderNode?.map((val: any) => {
+      if (val.id?.toString().includes('_add_')) val.id = null;
+      let nodeType;
+      if (['起点', '采样点', '洗消点', '终点'].includes(val.orderNodeName)) {
+        nodeType = '0';
+      } else if (val.orderNodeName === '装货点') {
+        nodeType = '1';
+      } else if (val.orderNodeName === '卸货点') {
+        nodeType = '2';
+      }
+      return {
+        ...val,
+        id: val.id?.toString().includes('_add_') ? null : val.id,
+        orderNodeCode: val.orderNodeCode?.includes('_add') ? '-1' : val.orderNodeCode,
+        nodeType: val.nodeType ?? nodeType,
+      };
+    });
     return params;
   };
   // 修改订单
@@ -321,6 +325,7 @@ export default function DispatchPage(props: object) {
         drivers: driversStr,
         smsFlag: result.data.smsFlag,
       });
+
       setDispatchSuccessVisible(true);
     } catch (err: any) {
       setLoading(false);
@@ -334,6 +339,7 @@ export default function DispatchPage(props: object) {
       .then((res: any) => {
         setMessageLoading(false);
         setEditSuccessVisible(false);
+        setDispatchSuccessVisible(false);
         getOrderDetail();
         if (res.code == 200) {
           message.success('短信发送成功');
@@ -351,12 +357,26 @@ export default function DispatchPage(props: object) {
   const validateData = () => {
     const phoneReg = /^(13[0-9]|14[01456879]|15[0-35-9]|16[2567]|17[0-8]|18[0-9]|19[0-35-9])\d{8}$/;
     return new Promise<void>((resolve, reject) => {
-      const orderVehicle = orderDetail.orderVehicle;
-      const orderInfo = orderDetail.orderInfo;
-      const orderGoods = orderDetail.orderGoods;
+      const { orderVehicle, orderInfo, orderGoods, orderNode } = orderDetail;
+      // const orderVehicle = orderDetail.orderVehicle;
+      // const orderInfo = orderDetail.orderInfo;
+      // const orderGoods = orderDetail.orderGoods;
       /* if(orderDetail.orderInfo.unloadingFarmId && orderDetail.orderInfo.unloadingFarmId.includes('TZ')){
         orderDetail.orderInfo.unloadingFarmId = '-2'
       } */
+      orderVehicle.forEach((ele: any) => {
+        if (!(ele.carNo && ele.carrierName && ele.driverName && ele.telephone)) {
+          reject('车辆重新选择或者更新数据');
+        }
+        if (!phoneReg.test(ele.telephone)) {
+          reject('车辆信息中联系方式格式不对');
+        }
+        if (ele.isEditing) {
+          reject('请保存车辆信息');
+        }
+      });
+      const noNodeName = orderNode.some((val: any) => !val.orderNodeName);
+      if (noNodeName) reject('请填写运输节点或删除未填写节点');
       if (
         !(
           orderInfo.loadingFarmId &&
@@ -381,18 +401,8 @@ export default function DispatchPage(props: object) {
       ) {
         reject('装货点或卸货点联系方式格式不对');
       }
-      orderVehicle.forEach((ele) => {
-        if (!(ele.carNo && ele.carrierName && ele.driverName && ele.telephone)) {
-          reject('车辆重新选择或者更新数据');
-        }
-        if (!phoneReg.test(ele.telephone)) {
-          reject('车辆信息中联系方式格式不对');
-        }
-        if (ele.isEditing) {
-          reject('请保存车辆信息');
-        }
-      });
-      orderGoods.forEach((ele) => {
+
+      orderGoods.forEach((ele: any) => {
         if (!(ele.goodsType && ele.goodsNumber && ele.goodsAvgWeight)) {
           reject('货物信息不全');
         }
@@ -537,6 +547,7 @@ export default function DispatchPage(props: object) {
     toTransportOrderDetail,
     getOrderDetail,
     toTransportOrder,
+    sendMsg,
   };
   const editOrderParams = {
     editSuccessVisible,
@@ -635,7 +646,8 @@ export default function DispatchPage(props: object) {
         {/* 调度成功弹窗 */}
         <ScheduleSuccess {...scheduleSuccessParams} />
         {/* 修改订单/取消订单弹窗 */}
-        <EditOrder {...editOrderParams} />
+        {editSuccessVisible ? <EditOrder {...editOrderParams} /> : ''}
+
         <Modal
           title="确认订单调度"
           visible={scheduleConfirm}
