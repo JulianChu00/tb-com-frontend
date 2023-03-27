@@ -13,6 +13,7 @@ const displayRender = (labels: string[]) => {
   const label = labels?.[labels?.length - 1];
   return <span>{label}</span>;
 };
+const nodeLimit = 10;
 export default function DispatchTableDetail(props: any) {
   const { detailInfo, updateData, editable, orderStatusObj, allLevelLoadingFactory } = props;
   const orderNode = detailInfo.orderNode || [];
@@ -52,6 +53,15 @@ export default function DispatchTableDetail(props: any) {
   };
   // 新增节点
   const addNewCell = (row: any) => {
+    const nodeCount = dataSource.reduce((a: number, b: any) => {
+      let sum = a;
+      if (b.nodeType === row.nodeType) sum++;
+      return sum;
+    }, 0);
+    if (nodeCount >= nodeLimit) {
+      message.error(`新增装/卸货点不超过${nodeLimit}个!`);
+      return;
+    }
     const { orderNodeName } = row;
     const rowData = {
       ...row,
@@ -112,25 +122,44 @@ export default function DispatchTableDetail(props: any) {
       dataIndex: '',
       name: '',
       align: 'center',
-      width: 180,
+      width: 300,
       render: (text: any, record: any, index: any) => {
         if (
           ['起点', '采样点', '洗消点', '装货点', '卸货点', '终点'].includes(record.orderNodeName)
         ) {
           return <span>{record.orderNodeName}</span>;
         } else {
+          let nodeName, idx;
+          const loadingIndex = dataSource.findIndex((val: any) => val.orderNodeName === '装货点');
+          const unloadingIndex = dataSource.findIndex((val: any) => val.orderNodeName === '卸货点');
+          if (index > loadingIndex && index < unloadingIndex) {
+            nodeName = '装货点';
+            idx = index - loadingIndex + 1;
+          } else if (index > unloadingIndex) {
+            nodeName = '卸货点';
+            idx = index - unloadingIndex + 1;
+          }
           return (
-            <CustomCascader
-              style={{ width: '100%' }}
-              disabled={!editable}
-              newValue={{ label: record.orderNodeName, value: record.orderNodeCode }}
-              options={allLevelLoadingFactory}
-              placeholder="请选择或模糊搜索"
-              addplaceholder="手动录入选项"
-              displayRender={displayRender}
-              status={!editable || record.orderNodeCode ? '' : 'error'}
-              onChange={(value, option) => changeLoadingFarm(option, index)}
-            />
+            <div
+              style={{
+                display: 'flex',
+                width: '100%',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <span>{`${nodeName}${idx}—`}</span>
+              <CustomCascader
+                disabled={!editable}
+                newValue={{ label: record.orderNodeName, value: record.orderNodeCode }}
+                options={allLevelLoadingFactory}
+                placeholder="请选择或模糊搜索"
+                addplaceholder="手动录入选项"
+                displayRender={displayRender}
+                status={!editable || record.orderNodeCode ? '' : 'error'}
+                onChange={(value, option) => changeLoadingFarm(option, index)}
+              />
+            </div>
           );
         }
       },
