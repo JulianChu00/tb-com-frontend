@@ -13,6 +13,7 @@ const displayRender = (labels: string[]) => {
   const label = labels?.[labels?.length - 1];
   return <span>{label}</span>;
 };
+const nodeLimit = 10;
 export default function DispatchTableDetail(props: any) {
   const { detailInfo, updateData, editable, orderStatusObj, allLevelLoadingFactory } = props;
   const orderNode = detailInfo.orderNode || [];
@@ -52,6 +53,15 @@ export default function DispatchTableDetail(props: any) {
   };
   // 新增节点
   const addNewCell = (row: any) => {
+    const nodeCount = dataSource.reduce((a: number, b: any) => {
+      let sum = a;
+      if (b.nodeType === row.nodeType) sum++;
+      return sum;
+    }, 0);
+    if (nodeCount >= nodeLimit) {
+      message.error(`新增装/卸货点不超过${nodeLimit}个!`);
+      return;
+    }
     const { orderNodeName } = row;
     const rowData = {
       ...row,
