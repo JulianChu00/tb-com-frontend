@@ -57,8 +57,8 @@ export default function DispatchTableDetail(props: any) {
     },
     {
       title: '信息',
-      dataIndex: 'nodeName',
-      name: 'nodeName',
+      dataIndex: 'nodeDesc',
+      name: 'nodeDesc',
       align: 'center',
     },
     {
