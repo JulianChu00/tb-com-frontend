@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 10:41:31
- * @LastEditTime: 2023-03-27 16:11:50
+ * @LastEditTime: 2023-03-27 18:59:04
  */
 import React, { Fragment, useState, useEffect } from 'react';
 import { getFormatDate, getMomentDate } from '@/utils/utils';
@@ -44,6 +44,10 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
   const inputOnChange = (value: string | Moment | null | object, key: string) => {
     const obj = { ...orderInfo, [key]: value };
     updateData(obj, 'orderInfo');
+  };
+   const inputTransportOrderInfo = (value: string | Moment | null | object, key: string) => {
+    const obj = { ...transportOrderInfo, [key]: value };
+    updateData(obj, 'transportOrderInfo');
   };
   const toOrderDetail = () => {
     history.push({
@@ -595,9 +599,9 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
              from == 'orderList'?'': <td>
              <Checkbox
                disabled={!specialRoles}
-               value={orderInfo.externalCustomerSwitch == '1' ? true : false}
+               value={transportOrderInfo.externalCustomerSwitch == '1' ? true : false}
                onChange={(e) => {
-                 inputOnChange(e.target.checked ? '1' : '0', 'externalCustomerSwitch');
+                 inputTransportOrderInfo(e.target.checked ? '1' : '0', 'externalCustomerSwitch');
                }}
              >
                外部客户运输单
