@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 15:10:50
- * @LastEditTime: 2023-03-20 13:35:07
+ * @LastEditTime: 2023-03-27 08:56:59
  */
 
 import React, { useState, useEffect } from 'react';
@@ -97,6 +97,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
       deptName,
       // password,
       email,
+      userType
     } = values;
     let params = {
       userName,
@@ -108,6 +109,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
       status,
       remark,
       email,
+      userType,
       // deptId: selectDeptId==''? oldDeptId:parseInt(selectDeptId),
       roleIds: resultChecked, //返回的角色的id
     };
