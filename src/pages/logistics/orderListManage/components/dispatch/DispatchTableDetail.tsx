@@ -60,6 +60,9 @@ export default function DispatchTableDetail(props: any) {
       dataIndex: 'nodeDesc',
       name: 'nodeDesc',
       align: 'center',
+      render: (text, record) => {
+        return <span>{record.nodeDesc || record.nodeName}</span>;
+      },
     },
     {
       title: '时间',
