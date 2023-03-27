@@ -132,10 +132,10 @@ export default function DispatchTableDetail(props: any) {
           let nodeName, idx;
           const loadingIndex = dataSource.findIndex((val: any) => val.orderNodeName === '装货点');
           const unloadingIndex = dataSource.findIndex((val: any) => val.orderNodeName === '卸货点');
-          if (record.nodeType === '1') {
+          if (index > loadingIndex && index < unloadingIndex) {
             nodeName = '装货点';
             idx = index - loadingIndex + 1;
-          } else {
+          } else if (index > unloadingIndex) {
             nodeName = '卸货点';
             idx = index - unloadingIndex + 1;
           }
