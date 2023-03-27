@@ -112,25 +112,44 @@ export default function DispatchTableDetail(props: any) {
       dataIndex: '',
       name: '',
       align: 'center',
-      width: 180,
+      width: 300,
       render: (text: any, record: any, index: any) => {
         if (
           ['起点', '采样点', '洗消点', '装货点', '卸货点', '终点'].includes(record.orderNodeName)
         ) {
           return <span>{record.orderNodeName}</span>;
         } else {
+          let nodeName, idx;
+          const loadingIndex = dataSource.findIndex((val: any) => val.orderNodeName === '装货点');
+          const unloadingIndex = dataSource.findIndex((val: any) => val.orderNodeName === '卸货点');
+          if (record.nodeType === '1') {
+            nodeName = '装货点';
+            idx = index - loadingIndex + 1;
+          } else {
+            nodeName = '卸货点';
+            idx = index - unloadingIndex + 1;
+          }
           return (
-            <CustomCascader
-              style={{ width: '100%' }}
-              disabled={!editable}
-              newValue={{ label: record.orderNodeName, value: record.orderNodeCode }}
-              options={allLevelLoadingFactory}
-              placeholder="请选择或模糊搜索"
-              addplaceholder="手动录入选项"
-              displayRender={displayRender}
-              status={!editable || record.orderNodeCode ? '' : 'error'}
-              onChange={(value, option) => changeLoadingFarm(option, index)}
-            />
+            <div
+              style={{
+                display: 'flex',
+                width: '100%',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <span>{`${nodeName}${idx}—`}</span>
+              <CustomCascader
+                disabled={!editable}
+                newValue={{ label: record.orderNodeName, value: record.orderNodeCode }}
+                options={allLevelLoadingFactory}
+                placeholder="请选择或模糊搜索"
+                addplaceholder="手动录入选项"
+                displayRender={displayRender}
+                status={!editable || record.orderNodeCode ? '' : 'error'}
+                onChange={(value, option) => changeLoadingFarm(option, index)}
+              />
+            </div>
           );
         }
       },
