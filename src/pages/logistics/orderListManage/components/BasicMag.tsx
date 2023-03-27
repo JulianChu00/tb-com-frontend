@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 10:41:31
- * @LastEditTime: 2023-03-27 18:59:04
+ * @LastEditTime: 2023-03-27 19:03:57
  */
 import React, { Fragment, useState, useEffect } from 'react';
 import { getFormatDate, getMomentDate } from '@/utils/utils';
@@ -599,7 +599,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
              from == 'orderList'?'': <td>
              <Checkbox
                disabled={!specialRoles}
-               value={transportOrderInfo.externalCustomerSwitch == '1' ? true : false}
+               checked={transportOrderInfo.externalCustomerSwitch == '1' ? true : false}
                onChange={(e) => {
                  inputTransportOrderInfo(e.target.checked ? '1' : '0', 'externalCustomerSwitch');
                }}
