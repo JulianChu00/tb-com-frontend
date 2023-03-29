@@ -54,12 +54,18 @@ export default function DispatchTableDetail(props: any) {
       dataIndex: 'nodeSort',
       key: 'nodeSort',
       align: 'center',
+      render: (text, record, index) => {
+        return <span>{index + 1}</span>;
+      },
     },
     {
       title: '信息',
-      dataIndex: 'nodeName',
-      name: 'nodeName',
+      dataIndex: 'nodeDesc',
+      name: 'nodeDesc',
       align: 'center',
+      render: (text, record) => {
+        return <span>{record.nodeDesc || record.nodeName}</span>;
+      },
     },
     {
       title: '时间',
