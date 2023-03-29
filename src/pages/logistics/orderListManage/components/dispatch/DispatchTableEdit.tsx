@@ -259,8 +259,12 @@ export default function DispatchTableDetail(props: any) {
         if (['装货点', '卸货点'].includes(record.orderNodeName)) {
           return (
             <>
-              {editable ? (
-                <Button type="link" disabled={!editable} onClick={() => addNewCell(record)}>
+              {editable && ['1', '4'].includes(orderStatusObj.orderStatus) ? (
+                <Button
+                  type="link"
+                  disabled={!(editable && ['1', '4'].includes(orderStatusObj.orderStatus))}
+                  onClick={() => addNewCell(record)}
+                >
                   新增
                 </Button>
               ) : null}
@@ -271,7 +275,7 @@ export default function DispatchTableDetail(props: any) {
         } else {
           return (
             <>
-              {editable ? (
+              {editable && ['1', '4'].includes(orderStatusObj.orderStatus) ? (
                 <Popconfirm title="确定删除吗?" onConfirm={() => deleteNewCell(index)}>
                   <Button type="link" danger>
                     删除
