@@ -97,7 +97,7 @@ export default function DispatchTableDetail(props: any) {
     const currentFarm: any = option?.slice(-1)?.[0];
     const repeatFlag = newData.some((val: any) => val.orderNodeName === currentFarm?.label);
     if (repeatFlag) {
-      message.error('该节点已经存在');
+      message.error('该场已被使用，请确认');
       return;
     }
     newData.splice(index, 1, {
