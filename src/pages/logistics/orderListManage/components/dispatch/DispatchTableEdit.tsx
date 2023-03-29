@@ -150,7 +150,7 @@ export default function DispatchTableDetail(props: any) {
             >
               <span>{`${nodeName}${idx}—`}</span>
               <CustomCascader
-                disabled={!editable}
+                disabled={!(editable && ['1', '4'].includes(orderStatusObj.orderStatus))}
                 newValue={{ label: record.orderNodeName, value: record.orderNodeCode }}
                 options={allLevelLoadingFactory}
                 placeholder="请选择或模糊搜索"
