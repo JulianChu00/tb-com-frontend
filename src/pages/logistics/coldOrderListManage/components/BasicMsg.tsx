@@ -8,7 +8,6 @@
 import React, { useState, useEffect } from 'react';
 import { Button, Divider, Col, Form, Input, Row, Select, DatePicker } from 'antd';
 import { getFormatDate } from '@/utils/utils';
-import { getDictDataList } from '@/services/Common';
 
 const { Option } = Select;
 export default function BasicMsg(props: any) {
@@ -20,61 +19,22 @@ export default function BasicMsg(props: any) {
   const [dictSort, setDictSort] = useState(''); //车型索引
   const [carModeLoadlList, setCarModelLoadList] = useState([]); //车型对应载荷
 
-  // 获取标准载荷
-  const getCarLoadDict = () => {
-    getDictDataList({ dictType: 'car_model_load_weight' }).then((res: any) => {
-      if (res.code == 200) {
-        setCarModelLoadList(res.rows);
-      }
-    });
-  };
-  // 获取冷链订单类型
-  const queryOrderType = () => {
-    getDictDataList({ dictType: 'sales_order_type' }).then((res: any) => {
-      if (res.code === 200) {
-        let newData = res.rows.map((it: any) => {
-          return {
-            value: it.dictValue,
-            label: it.dictLabel,
-          };
-        });
-
-        setDictData(newData);
-      } else {
-        setDictData([]);
-      }
-    });
-  };
-  const queryCarModel = () => {
-    getDictDataList({ dictType: 'car_model' }).then((res: any) => {
-      if (res.code === 200) {
-        let newData = res.rows.map((it: any) => {
-          return {
-            ...it,
-            value: it.dictValue,
-            label: it.dictLabel,
-          };
-        });
-
-        setCarModelList(newData);
-      } else {
-        setCarModelList([]);
-      }
-    });
+  // 获取字典
+  const getListByDict = () => {
+    const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
+    const { car_model_load_weight = [], sales_order_type = [], car_model = [] } = allDicts;
+    setCarModelLoadList(car_model_load_weight); //车型对应载荷
+    setDictData(sales_order_type); //订单类型
+    setCarModelList(car_model); //车型类型
   };
   useEffect(() => {
-    setDictSort(carModelList.find((val: any) => val.value == orderInfo.carModel)?.dictSort);
+    setDictSort(carModelList.find((val: any) => val.dictValue == orderInfo.carModel)?.dictSort);
   }, [carModelList, orderInfo]);
   useEffect(() => {
-    queryOrderType();
-    queryCarModel();
-    getCarLoadDict();
-
+    getListByDict();
     form.validateFields();
   }, []);
-  const onFinish = (values: any) => {
-    console.log(values, 'value');
-  };
+
   const onValuesChange = (changedValues: any, allValues: any) => {
     const { abutmentTime, createTime, planDeliveryTime, actualDeliveryTime, ...restValues } =
       allValues;
@@ -111,7 +71,6 @@ export default function BasicMsg(props: any) {
             (orderInfo.dispatcher || ''),
         }}
         form={form}
-        onFinish={onFinish}
         onValuesChange={onValuesChange}
         style={{ margin: '8px' }}
       >
@@ -167,8 +126,8 @@ export default function BasicMsg(props: any) {
               <Select>
                 {carModelList.map((it: any) => {
                   return (
-                    <Option value={it.value} key={it.value}>
-                      {it.label}
+                    <Option value={it.dictValue} key={it.dictValue}>
+                      {it.dictLabel}
                     </Option>
                   );
                 })}
@@ -224,10 +183,10 @@ export default function BasicMsg(props: any) {
               ]}
             >
               <Select style={{ width: '100%' }} disabled={!editable}>
-                {dictData.map(({ value, label }) => {
+                {dictData.map(({ dictValue, dictLabel }) => {
                   return (
-                    <Option value={value} key={value}>
-                      {label}
+                    <Option value={dictValue} key={dictValue}>
+                      {dictLabel}
                     </Option>
                   );
                 })}

@@ -3,11 +3,11 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 10:41:31
- * @LastEditTime: 2023-02-14 15:32:45
+ * @LastEditTime: 2023-03-27 19:03:57
  */
 import React, { Fragment, useState, useEffect } from 'react';
 import { getFormatDate, getMomentDate } from '@/utils/utils';
-import { Divider, Input, DatePicker, Select, message, Tooltip } from 'antd';
+import { Divider, Input, DatePicker, Select, message, Tooltip, Checkbox } from 'antd';
 import styles from '../dispatchStyle.less';
 import type { Moment } from 'moment';
 import { history } from 'umi';
@@ -44,6 +44,10 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
   const inputOnChange = (value: string | Moment | null | object, key: string) => {
     const obj = { ...orderInfo, [key]: value };
     updateData(obj, 'orderInfo');
+  };
+   const inputTransportOrderInfo = (value: string | Moment | null | object, key: string) => {
+    const obj = { ...transportOrderInfo, [key]: value };
+    updateData(obj, 'transportOrderInfo');
   };
   const toOrderDetail = () => {
     history.push({
@@ -588,8 +592,25 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
                 status={!belongRegionId && specialRoles ? 'error' : ''}
               />
             </td>
+            {
+              from == 'orderList'?'': <td></td>
+            }
+           {
+             from == 'orderList'?'': <td>
+             <Checkbox
+               disabled={!specialRoles}
+               checked={transportOrderInfo.externalCustomerSwitch == '1' ? true : false}
+               onChange={(e) => {
+                 inputTransportOrderInfo(e.target.checked ? '1' : '0', 'externalCustomerSwitch');
+               }}
+             >
+               外部客户运输单
+             </Checkbox>
+           </td>
+           }
+           
             <td>备注说明</td>
-            <td colSpan={3}>
+            <td>
               <Input
                 disabled={!editable}
                 maxLength={1000}

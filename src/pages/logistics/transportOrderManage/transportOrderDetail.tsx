@@ -48,7 +48,6 @@ export default function TransportOrderDetail(props: object) {
   const [editSuccessVisible, setEditSuccessVisible] = useState(false); // 订单修改/取消订单弹窗
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [emptyMileage, setEmptyMileage] = useState(0); // 最终提交的放空里程，需绑定到orderDetail.transportOrderInfo里
-  const [allTZType, setAllTZType] = useState([]); // 所有屠宰类型下拉
   const [allPigType, setAllPigType] = useState([]); // 所有生猪类型下拉
   const [allFeedType, setAllFeedType] = useState([]); // 所有饲料类型下拉
   const [cancelModalVisible, setCancelModalVisible] = useState(false); //取消运输单确认弹窗
@@ -131,37 +130,19 @@ export default function TransportOrderDetail(props: object) {
     const newData = { ...orderDetail, ...obj };
     setOrderDetail(newData);
   };
-
+  // 获取字典
+  const getListByDict = () => {
+    const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
+    const { goods_type_pig = [], goods_type_feed = [] } = allDicts;
+    setAllPigType(goods_type_pig);
+    setAllFeedType(goods_type_feed);
+  };
   useEffect(() => {
+    getListByDict();
     getOrderDetail();
     window.scrollTo({ top: 0 }); // 勿删
-    getDicts(); // 获取数据字典
   }, []);
 
-  const getDicts = () => {
-    const dictArr = ['goods_type_pig', 'goods_type_feed', 'unloading_tz'];
-    for (let key of dictArr) {
-      getDictByType({ dictType: key }).then((res: any) => {
-        if (res.code == 200) {
-          key === 'goods_type_pig' && setAllPigType(res.data);
-          key === 'goods_type_feed' && setAllFeedType(res.data);
-          if (key === 'unloading_tz') {
-            if (res.data) {
-              const arr = res.data.map((item: any) => {
-                return {
-                  unloadingFarmId: item.dictValue,
-                  unloadingFarm: item.dictLabel,
-                  value: item.dictValue,
-                  label: item.dictLabel,
-                };
-              });
-              setAllTZType(arr);
-            }
-          }
-        }
-      });
-    }
-  };
   // 再次校验创建人
   const validateConfirm = () => {
     const { transportOrderInfo } = orderDetail;
@@ -263,7 +244,7 @@ export default function TransportOrderDetail(props: object) {
   const save = async () => {
     try {
       setLoading(true);
-      const { mileageAndFeeInfo, transportOrderInfo, orderGoods,transportGoodsList } = orderDetail;
+      const { mileageAndFeeInfo, transportOrderInfo, orderGoods, transportGoodsList } = orderDetail;
       transportOrderInfo.emptyMileage = null;
 
       const result: any = await saveTransportOrder({
@@ -401,7 +382,6 @@ export default function TransportOrderDetail(props: object) {
   };
   const basicProps = {
     ...orderDetailProps,
-    allTZType,
     component: 'transport',
   };
   const goodsProps = {

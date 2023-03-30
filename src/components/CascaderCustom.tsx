@@ -59,13 +59,12 @@ const CustomCascader: React.FC<PropsOption & CascaderProps<DefaultOptionType>> =
   };
   useEffect(() => {
     setItems(rest?.options);
-    clear(valueMap);
     loops(rest?.options);
     return () => {};
   }, [rest?.options]);
   useEffect(() => {
     if (newValue) {
-      const hasProperty = items.some((val: any) => val.value === '-1');
+      const hasProperty = items?.some((val: any) => val.value === '-1');
       if (newValue?.value === '-1' && !hasProperty) {
         let new_item = {};
         if (rest?.fieldNames) {
