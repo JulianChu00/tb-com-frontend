@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import AMapLoader from '@amap/amap-jsapi-loader';
 import { CloseOutlined } from '@ant-design/icons';
 import styles from './transportOrderStyle.less';
-
+import { getTruckingLine, getLngLat } from '@/services/Common';
+import { mapKey } from '@/utils/common';
 const MapContainer = (props: any) => {
   const { detailInfo, mapVisible, setMapVisible, updateData } = props;
   const orderInfo = detailInfo?.orderInfo || {};
@@ -18,94 +18,53 @@ const MapContainer = (props: any) => {
   };
 
   useEffect(() => {
+    console.log(loadingFarm, 'loadingFarm');
     initMap();
   }, []);
 
   //   初始化地图
   const initMap = () => {
-    AMapLoader.load({
-      key: '1d51eb6d7c511239f292add8631524d1',
-      version: '2.0',
-      plugins: [
-        'AMap.ToolBar',
-        'AMap.Geolocation',
-        'AMap.Geocoder',
-        'AMap.DistrictSearch',
-        'AMap.TruckDriving',
-      ],
-      AMapUI: {
-        version: '1.1',
-        plugins: [],
-      },
-      Loca: {
-        version: '2.0',
-      },
-    })
-      .then((AMap) => {
-        const map = new AMap.Map('container', {
-          resizeEnable: true,
-          zoom: 13,
-        });
-        const geolocation = new AMap.Geolocation({
-          // 是否使用高精度定位，默认：true
-          enableHighAccuracy: true,
-          // 设置定位超时时间，默认：无穷大
-          timeout: 10000,
-          // 定位按钮的停靠位置的偏移量
-          offset: [10, 20],
-          //  定位成功后调整地图视野范围使定位位置及精度范围视野内可见，默认：false
-          zoomToAccuracy: true,
-          //  定位按钮的排放位置,  RB表示右下
-          position: 'RB',
-        });
-        geolocation.getCityInfo((status, result) => {
-          if (status === 'complete') {
-            // 查询成功，result即为当前所在城市信息
-            map.setCenter(result.position);
-          }
-        });
-
-        const geocoder = new AMap.Geocoder({
-          // city 指定进行编码查询的城市，支持传入城市名、adcode 和 citycode
-        });
-
-        geocoder.getLocation(loadingFarm, (status, result) => {
-          let startPoint = [];
-          let endPoint = [];
-
-          if (status === 'complete' && result.info === 'OK') {
-            startPoint = [result.geocodes[0].location.lng, result.geocodes[0].location.lat];
-            geocoder.getLocation(unloadingFarm, (status, result) => {
-              if (status === 'complete' && result.info === 'OK') {
-                endPoint = [result.geocodes[0].location.lng, result.geocodes[0].location.lat];
-                let path = [{ lnglat: startPoint }, { lnglat: endPoint }];
-                getText(AMap, map, startPoint, endPoint);
-                const truckdriving = new AMap.TruckDriving({
-                  size: 2,
-                  map: map,
-                  panel: 'panel',
-                });
-                truckdriving.search(path, function (status, result) {
-                  if (status === 'complete') {
-                    const { routes } = result;
-                    // 换算成公里
-                    const distance = routes[0].distance / 1000;
-                    inputOnChange(
-                      Number(distance.toFixed(2)),
-                      journeyInfo,
-                      'journeyInfo.loadedVehicleNavigationMileage',
-                    );
-                  }
-                });
-                map.setFitView();
-              }
-            });
-          }
-        });
-      })
-      .catch((e) => {
-        console.log(e);
-      });
+    var center = new TMap.LatLng(39.984104, 116.307503);
+    var map = new TMap.Map('container', {
+      center: center,
+    });
+    getFromPoint();
+  };
+  // 获取起点坐标
+  const getFromPoint = () => {
+    getLngLat({
+      address: loadingFarm,
+      key: mapKey,
+    }).then((res: any) => {
+      if (res == 0) {
+        const from = res.result.location;
+        console.log(from, 'dddd');
+        getToPoint(from);
+      }
+    });
+  };
+  // 获取终点坐标
+  const getToPoint = (from: any) => {
+    getLngLat({
+      address: unloadingFarm,
+      key: mapKey,
+    }).then((res: any) => {
+      if (res == 0) {
+        const to = res.result.location;
+        getMileage(from, to);
+      }
+    });
+  };
+  // 获取重车导航里程
+  const getMileage = (from: any, to: any) => {
+    // const params = {
+    //   key: mapKey,
+    //   from,
+    //   to,
+    // };
+    // getTruckingLine(params).then((res) => {
+    //   console.log(res, 'ssssss');
+    // });
   };
 
   const inputOnChange = (value: any, target: object, key: string) => {
@@ -113,45 +72,9 @@ const MapContainer = (props: any) => {
     const obj = { ...mileageAndFeeInfo, [key.split('.')[0]]: subObj };
     updateData(obj, 'mileageAndFeeInfo');
   };
-  const getText = (AMap: any, map: any, startPoint: any, endPoint: any) => {
-    var text1 = new AMap.Text({
-      text: loadingFarm,
-      anchor: 'center', // 设置文本标记锚点
-      draggable: false,
-      angle: 10,
-      style: {
-        'border-radius': '.25rem',
-        'background-color': 'white',
-        'border-width': 0,
-        'box-shadow': '0 2px 6px 0 rgba(114, 124, 245, .5)',
-        'text-align': 'center',
-        'font-size': '14px',
-        color: 'blue',
-      },
-      position: startPoint,
-    });
-    var text2 = new AMap.Text({
-      text: unloadingFarm,
-      anchor: 'center', // 设置文本标记锚点
-      draggable: false,
-      angle: 10,
-      style: {
-        'border-radius': '.25rem',
-        'background-color': 'white',
-        'border-width': 0,
-        'box-shadow': '0 2px 6px 0 rgba(114, 124, 245, .5)',
-        'text-align': 'center',
-        'font-size': '14px',
-        color: 'blue',
-      },
-      position: endPoint,
-    });
-    text1.setMap(map);
-    text2.setMap(map);
-  };
 
   return (
-    <div className={styles['map-modal-mask']} style={{ display: mapVisible ? 'block' : 'none' }}>
+    <div className={styles['map-modal-mask']} style={{ zIndex: mapVisible ? '100' : '-1' }}>
       <div className={styles['map-modal-warp']}>
         <div className={styles['map-modal-icon']}>
           <span className={styles['modal-title']}>货车导航路线</span>

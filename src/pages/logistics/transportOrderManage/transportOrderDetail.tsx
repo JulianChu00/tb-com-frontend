@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-03-15 09:07:13
+ * @LastEditTime: 2023-03-29 10:16:19
  */
 import React, { useState, useEffect } from 'react';
 import { CheckCircleFilled, LeftOutlined } from '@ant-design/icons';
@@ -413,7 +413,7 @@ export default function TransportOrderDetail(props: object) {
   };
   return (
     <div className={styles.dispatchWarp}>
-      {/* {orderDetail?.orderInfo?.loadingFarm ? <MapModal {...mapPorps} /> : ''} */}
+      {orderDetail?.orderInfo?.loadingFarm ? <MapModal {...mapPorps} /> : ''}
       {cancelModalVisible ? <CancelModel {...cancelModalProps} /> : ''}
       <Loading show={loading} tip="加载中" />
       <Space align="baseline" className={styles.pageHeader}>
