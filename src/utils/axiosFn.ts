@@ -3,28 +3,31 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-19 08:31:58
- * @LastEditTime: 2022-08-08 14:20:55
+ * @LastEditTime: 2023-03-31 08:46:07
  */
 import createAxiosFn from '@/utils/request';
 // getToken ()是用来获取当前项目中的token的
 import { getToken } from '@/utils/session';
 import { message } from 'antd';
-import {history} from 'umi'
+import { removeLocal } from '@/utils/session';
+
+import { history } from 'umi';
 export function apiGet(url: string, data: Object) {
   return new Promise((resolve, reject) => {
     return createAxiosFn(getToken())
       .get(url, { params: data })
-      .then((res:any) => {
+      .then((res: any) => {
         if (!res) {
           resolve('error');
           return;
         }
-        if(res.code===401){
-          history.push('/login')
+        if (res.code === 401) {
+          history.push('/login');
           resolve('error');
-          return
+          removeLocal();
+          return;
         }
-        resolve(res)
+        resolve(res);
       })
       .catch((error) => {
         reject(error);
@@ -36,19 +39,19 @@ export function apiPost(url: string, data: Object) {
     return new Promise((resolve, reject) => {
       return createAxiosFn('')
         .post(url, data)
-        .then((res:any) => {
+        .then((res: any) => {
           if (!res) {
             resolve('error');
             return;
           }
-          if(res.code===401){
-            history.push('/login')
+          if (res.code === 401) {
+            history.push('/login');
             resolve('error');
-            return
+            removeLocal();
+            return;
           }
-  
-          resolve(res)
 
+          resolve(res);
         })
         .catch((error) => {
           reject(error);
@@ -63,8 +66,7 @@ export function apiPost(url: string, data: Object) {
           resolve('error');
           return;
         }
-        resolve(res)
-
+        resolve(res);
       })
       .catch((error) => {
         reject(error);
@@ -81,8 +83,7 @@ export function apiDelete(url: string, data: any) {
           resolve('error');
           return;
         }
-        resolve(res)
-
+        resolve(res);
       })
       .catch((error) => {
         reject(error);
