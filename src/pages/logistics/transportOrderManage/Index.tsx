@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2023-03-20 10:22:18
+ * @LastEditTime: 2023-03-30 14:40:55
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -216,6 +216,9 @@ export default function Index() {
     queryParams.pageSize = 99999999;
     queryParams.pageNum = 1;
     if (activeStatus != '0') queryParams.status = activeStatus;
+    if(operationStatus!=='all'){
+      queryParams.operationStatus=operationStatus
+    }
     setExportLoading(true);
     exportData(
       '/logistics/transportOrder/exportList',
@@ -315,7 +318,7 @@ export default function Index() {
                   disabled={!orderTypeValue || orderTypeValue == '0' || exportLoading}
                   loading={exportLoading}
                   onClick={() => {
-                    downLoadData(params);
+                    downLoadData({...params});
                   }}
                 >
                   导出

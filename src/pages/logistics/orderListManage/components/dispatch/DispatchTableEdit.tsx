@@ -97,7 +97,7 @@ export default function DispatchTableDetail(props: any) {
     const currentFarm: any = option?.slice(-1)?.[0];
     const repeatFlag = newData.some((val: any) => val.orderNodeName === currentFarm?.label);
     if (repeatFlag) {
-      message.error('该节点已经存在');
+      message.error('该场已被使用，请确认');
       return;
     }
     newData.splice(index, 1, {
@@ -150,7 +150,7 @@ export default function DispatchTableDetail(props: any) {
             >
               <span>{`${nodeName}${idx}—`}</span>
               <CustomCascader
-                disabled={!editable}
+                disabled={!(editable && ['1', '4'].includes(orderStatusObj.orderStatus))}
                 newValue={{ label: record.orderNodeName, value: record.orderNodeCode }}
                 options={allLevelLoadingFactory}
                 placeholder="请选择或模糊搜索"
@@ -259,8 +259,12 @@ export default function DispatchTableDetail(props: any) {
         if (['装货点', '卸货点'].includes(record.orderNodeName)) {
           return (
             <>
-              {editable ? (
-                <Button type="link" disabled={!editable} onClick={() => addNewCell(record)}>
+              {editable && ['1', '4'].includes(orderStatusObj.orderStatus) ? (
+                <Button
+                  type="link"
+                  disabled={!(editable && ['1', '4'].includes(orderStatusObj.orderStatus))}
+                  onClick={() => addNewCell(record)}
+                >
                   新增
                 </Button>
               ) : null}
@@ -271,7 +275,7 @@ export default function DispatchTableDetail(props: any) {
         } else {
           return (
             <>
-              {editable ? (
+              {editable && ['1', '4'].includes(orderStatusObj.orderStatus) ? (
                 <Popconfirm title="确定删除吗?" onConfirm={() => deleteNewCell(index)}>
                   <Button type="link" danger>
                     删除
