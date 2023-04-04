@@ -33,6 +33,16 @@ export const getCarrierList = async (params: any) => {
     total: data.total,
   };
 };
+// 获取承运商列表(全量)
+export const getCarrierListTotal = async (params: any) => {
+  const data: any = await apiGet(`/logistics/carrier/getCarrierListTotal`, params);
+  return {
+    success: true,
+    data: data.rows,
+    total: data.total,
+  };
+};
+
 // 修改承运商
 export const updateCarrier = async (data: any) => {
   return await apiPost(`/logistics/carrier/updateCarrier`, data);

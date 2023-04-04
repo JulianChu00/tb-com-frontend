@@ -8,7 +8,8 @@
 import env from './env';
 // 静态图片位置
 export const IMAGE_PATH = `./images`;
-
+// 腾讯地图key
+export const mapKey = 'XGDBZ-AWIL4-WQ7UD-XMGAN-WTA3J-3UFF5';
 // 备注输入字数限制
 export const MAX_LENGTH = 100;
 // 订单类型
@@ -18,7 +19,7 @@ export const orderTypeList = {
   2: '生猪运输订单',
   3: '肥猪送宰订单',
   // 4: '食品冷链订单'
-  5: '肥猪二次育肥订单'
+  5: '肥猪二次育肥订单',
 };
 // 数据状态
 export const orderStatusList = {

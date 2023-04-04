@@ -3,12 +3,12 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-09-08 09:00:15
- * @LastEditTime: 2022-09-20 09:24:01
+ * @LastEditTime: 2023-04-04 13:59:15
  */
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Modal, Form, message, Button, Select, Input, Tag } from 'antd';
 import { carrierRegionalRelation, relationRegional } from '@/services/Basic';
-
+import { getAllRegionList } from '@/services/Common';
 const { Option } = Select;
 interface relationProps {
   relationVisible: boolean;
@@ -18,12 +18,10 @@ interface relationProps {
   isAdmin: boolean;
 
   selectItem: any;
-  deptList: any;
   currentDeptList: any;
 }
 const RelationModal: React.FC<relationProps> = (props) => {
   const {
-    deptList,
     relationVisible,
     onCancel,
     currentDeptList,
@@ -34,10 +32,20 @@ const RelationModal: React.FC<relationProps> = (props) => {
   } = props;
   const [form] = Form.useForm();
   const currentDeptData = currentDeptList.map((it) => it.deptId);
+  const [deptList, setDeptList] = useState([]); // 同上，为了最小改动，保留原来的数据定义
 
   useEffect(() => {
     initData();
+    getDeptList();
   }, []);
+  // 获取当前登录人对应角色大区列表
+  const getDeptList = () => {
+    getAllRegionList().then((res: any) => {
+      if (res.code == 200) {
+        setDeptList(res.data);
+      }
+    });
+  };
   const initData = () => {
     const params = {
       pageNum: 1,
