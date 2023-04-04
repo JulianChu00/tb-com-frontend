@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-02-09 08:58:41
- * @LastEditTime: 2023-01-12 14:29:41
+ * @LastEditTime: 2023-04-03 18:48:49
  */
 import React, { useState, useEffect } from 'react';
 import moment from 'moment';
@@ -21,7 +21,7 @@ import {
   Select,
 } from 'antd';
 
-import { getCarrierList } from '@/services/Basic';
+import { getCarrierListTotal } from '@/services/Basic';
 import { carrierType } from '@/utils/common';
 
 import styles from '@/pages/commonStyle.less';
@@ -98,7 +98,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
     queryCarrierList();
   }, []);
   const queryCarrierList = () => {
-    getCarrierList({ pageNum: 1, pageSize: 99999 }).then((res) => {
+    getCarrierListTotal({ pageNum: 1, pageSize: 99999 }).then((res) => {
       if (res.success) {
         const data = res.data.map((it) => {
           return {
@@ -171,7 +171,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
           handleCancel();
           if (isAdmin) {
             handleAddRelate(res.data);
-          }else{
+          } else {
             refreshData();
           }
         } else {

@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-03-09 07:59:49
- * @LastEditTime: 2022-08-05 09:29:24
+ * @LastEditTime: 2023-04-03 17:30:18
  */
 import menu from '@/locales/bn-BD/menu';
 import { apiPost, apiGet } from '@/utils/axiosFn';
@@ -55,9 +55,5 @@ export const selectByFarmCode = async (params: any) => {
 };
 // 腾讯地图货车路线规划
 export const getTruckingLine = async (params: any) => {
-  return await apiGet(`https://apis.map.qq.com/ws/direction/v1/trucking`, params);
-};
-// 腾讯地图地址转坐标
-export const getLngLat = async (params: any) => {
-  return await apiGet(`https://apis.map.qq.com/ws/geocoder/v1/`, params);
+  return await apiGet(`/logistics/tencentLocation/getTrackRoutePlanning`, params);
 };
