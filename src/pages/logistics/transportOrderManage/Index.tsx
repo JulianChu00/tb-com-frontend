@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2023-03-30 14:40:55
+ * @LastEditTime: 2023-04-04 15:24:16
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -89,6 +89,7 @@ export default function Index() {
   };
   // 重置列表
   const reset = () => {
+    setOperationStatus('all');
     ref?.current?.reset();
   };
   // 缓存组件激活时触发
@@ -197,11 +198,11 @@ export default function Index() {
     delete formParams.createTime;
     delete formParams.unLoadingTime;
     delete formParams.unLoadingPlace;
-    
-    if(operationStatus!=='all'){
-      formParams.operationStatus=operationStatus
+
+    if (operationStatus !== 'all') {
+      formParams.operationStatus = operationStatus;
     }
-    
+
     for (const key in formParams) {
       if (
         Object.prototype.hasOwnProperty.call(formParams, key) &&
@@ -216,8 +217,8 @@ export default function Index() {
     queryParams.pageSize = 99999999;
     queryParams.pageNum = 1;
     if (activeStatus != '0') queryParams.status = activeStatus;
-    if(operationStatus!=='all'){
-      queryParams.operationStatus=operationStatus
+    if (operationStatus !== 'all') {
+      queryParams.operationStatus = operationStatus;
     }
     setExportLoading(true);
     exportData(
@@ -266,7 +267,7 @@ export default function Index() {
       {menuList.map((it) => {
         return (
           <Button
-            type={operationStatus==it.key?'link':'text'}
+            type={operationStatus == it.key ? 'link' : 'text'}
             key={it.key}
             onClick={(e) => {
               handleChangeStatus(e, it.key);
@@ -299,6 +300,7 @@ export default function Index() {
           setTotal(result.groupTotal);
           return result;
         }}
+        onReset={reset}
         search={{
           defaultCollapsed: false,
           optionRender: (searchConfig, formProps, dom) => {
@@ -318,7 +320,7 @@ export default function Index() {
                   disabled={!orderTypeValue || orderTypeValue == '0' || exportLoading}
                   loading={exportLoading}
                   onClick={() => {
-                    downLoadData({...params});
+                    downLoadData({ ...params });
                   }}
                 >
                   导出
@@ -635,7 +637,7 @@ export default function Index() {
         }}
         toolbar={{
           menu: {
-            activeKey:activeStatus,
+            activeKey: activeStatus,
             type: 'tab',
             items: [
               {
