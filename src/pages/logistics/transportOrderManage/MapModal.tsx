@@ -50,6 +50,7 @@ const MapContainer = (props: any) => {
       if (res.code === 200) {
         setMapData(res.data);
       } else {
+        setLoading(false);
         message.error(res.msg);
       }
     });
