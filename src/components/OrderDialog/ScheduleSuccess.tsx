@@ -114,7 +114,7 @@ const ScheduleSuccess: React.FC<scheduleSuccessProps> = ({
             已完成调度，运输单号为：
             {DialogObj.transportOrderNo.split(',').map((val, idx) => {
               return (
-                <>
+                <div key={idx}>
                   <a
                     key={val}
                     onClick={() => {
@@ -132,7 +132,7 @@ const ScheduleSuccess: React.FC<scheduleSuccessProps> = ({
                   >
                     ,
                   </span>
-                </>
+                </div>
               );
             })}
           </span>
