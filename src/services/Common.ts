@@ -3,13 +3,13 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-03-09 07:59:49
- * @LastEditTime: 2022-08-05 09:29:24
+ * @LastEditTime: 2023-04-03 17:30:18
  */
 import menu from '@/locales/bn-BD/menu';
 import { apiPost, apiGet } from '@/utils/axiosFn';
 import routesList from '../../config/routes';
 
-import { fixMenuItem } from '@/utils/fixMenuItem'
+import { fixMenuItem } from '@/utils/fixMenuItem';
 // 获取枚举数据类型
 export const getDictDataList = async (data: any) => {
   return await apiGet(`/system/dict/data/list`, data);
@@ -21,13 +21,13 @@ export const getDictDataList = async (data: any) => {
  */
 // 菜单信息
 export const queryCurrentUserMenus = async (params: any) => {
-  const data: any = await apiGet(`/system/menu/getRouters`, params)
+  const data: any = await apiGet(`/system/menu/getRouters`, params);
   if (data === 'error') {
-    return []
+    return [];
   }
   let menus = data.data;
 
-  return fixMenuItem(menus)
+  return fixMenuItem(menus);
 };
 // 获取文件信息
 export const getFilePath = async (id: string) => {
@@ -35,21 +35,25 @@ export const getFilePath = async (id: string) => {
 };
 // 根据参数键名查询参数值
 export const getConfigKey = async (configKey: any) => {
-  return await apiGet(`/system/config/getConfigByKey`, configKey)
-}
+  return await apiGet(`/system/config/getConfigByKey`, configKey);
+};
 // 获取当前登录人对应角色大区列表
 export const getOwnRoleRegionList = async () => {
-  return await apiGet(`/system/dept/getOwnRoleRegionList`, '')
-}
+  return await apiGet(`/system/dept/getOwnRoleRegionList`, '');
+};
 // 获取所有大区列表
 export const getAllRegionList = async () => {
-  return await apiGet(`/system/dept/getAllRegionList`, '')
-}
-// 获取所有装卸货场层级 
+  return await apiGet(`/system/dept/getAllRegionList`, '');
+};
+// 获取所有装卸货场层级
 export const getAllLevelLoadingFactory = async () => {
-  return await apiGet(`/logistics/feedFactory/getAllLevelLoadingFactory`, '')
-}
-// 根据装卸货场反查运费归属 
+  return await apiGet(`/logistics/feedFactory/getAllLevelLoadingFactory`, '');
+};
+// 根据装卸货场反查运费归属
 export const selectByFarmCode = async (params: any) => {
-  return await apiGet(`/logistics/freightAttribution/selectByFarmCode`, params)
-}
+  return await apiGet(`/logistics/freightAttribution/selectByFarmCode`, params);
+};
+// 腾讯地图货车路线规划
+export const getTruckingLine = async (params: any) => {
+  return await apiGet(`/logistics/tencentLocation/getTrackRoutePlanning`, params);
+};

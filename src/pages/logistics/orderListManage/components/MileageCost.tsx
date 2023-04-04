@@ -3,20 +3,47 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2023-02-28 14:18:25
+ * @LastEditTime: 2023-04-04 08:34:00
  */
 import React, { useState, useEffect } from 'react';
-import { Descriptions, Divider, Row, Col, Input, InputNumber, Select, Tooltip } from 'antd';
+import {
+  Descriptions,
+  Divider,
+  Row,
+  Col,
+  Input,
+  InputNumber,
+  Button,
+  Select,
+  Tooltip,
+  message,
+} from 'antd';
 import styles from '../dispatchStyle.less';
 import { queryAllCompany } from '@/services/Freight';
+import { SyncOutlined, LoadingOutlined } from '@ant-design/icons';
+import { getTruckingLine } from '@/services/Common';
 
+import { useSubscribe, usePublish, useUnsubscribe } from '@/utils/pubsubHook';
 export default function MileageCost(props: any) {
   const [allCompany, setAllCompany] = useState([]);
+  const [loading, setLoading] = useState(false); //查询导航里程
+  const [currentKey, setCurrentKey] = useState(''); //当前查询的导航里程
   const { detailInfo, updateData, setMapVisible } = props;
   const transportOrderInfo = detailInfo.transportOrderInfo || {};
   const mileageAndFeeInfo = detailInfo.mileageAndFeeInfo || {};
+  const orderInfo = detailInfo?.orderInfo || {};
+  const transportOrderVehicle = detailInfo.transportOrderVehicle || [];
+
+  const nodeRequiredList = detailInfo.nodeRequiredList || []; //节点信息
+  const startNode = nodeRequiredList.filter((it: any) => it.nodeName === '起点');
+  const endNode = nodeRequiredList.filter((it: any) => it.nodeName === '终点');
+
   const journeyInfo = mileageAndFeeInfo.journeyInfo || {};
   const freightInfo = mileageAndFeeInfo.freightInfo || {};
+  const { orderType } = orderInfo;
+  const isPigOrder = ['2', '3', '5'].includes(orderType); // 猪订单
+
+  const publish = usePublish();
 
   // 同步mileageAndFeeInfo
   const inputOnChange = (value: any, target: object, key: string) => {
@@ -51,6 +78,70 @@ export default function MileageCost(props: any) {
   useEffect(() => {
     getCompanyOptions();
   }, []);
+  // 获取重车导航里程
+  const handleGetDis = (name: string) => {
+ 
+    // publish('initMap', name);
+    // 默认 使用调度员填写的装货地点和卸货地点
+    let params = getMapParams(name)
+    if(!params.startPoint){
+      message.error('起点地址不能为空')
+      return 
+    }
+    if(!params.endPoint){
+      message.error('终点地址不能为空')
+      return 
+    }
+    setCurrentKey(name);
+    setLoading(true);
+    getTruckingLine({
+      ...params,
+    }).then((res: any) => {
+      if (res.code === 200) {
+        setMillage(res.data.distance, name);
+        setLoading(false);
+      } else {
+        message.error(res.msg);
+        setLoading(false);
+      }
+    });
+  };
+  const getMapParams=(name:string)=>{
+    let params = {
+      plateNumber: transportOrderVehicle[0]?.carNo,
+      // startPoint: '北京市大兴区红华路',
+      // endPoint: '江苏省南京市浦口区南京国家农创园',
+      startPoint: orderInfo?.loadingPlace,
+      endPoint: orderInfo?.unloadingPlace,
+    };
+      //只有生猪运输：全程导航里程是用司机填写的起点和终点进行导航，
+    if (name === 'journeyInfo.navigationMileage' && isPigOrder) {
+      params = {
+        ...params,
+        startPoint: startNode?.addressValue,
+        endPoint: endNode?.addressValue,
+      };
+    }
+    return params
+  }
+  const setMillage = (distance: number, name: string) => {
+    const neData = Number((distance / 1000).toFixed(2));
+    inputOnChange(neData, journeyInfo, name);
+  };
+  // 查看轨迹
+  const handlePreview = (name: string) => {
+    let params = getMapParams(name)
+    if(!params.startPoint){
+      message.error('起点地址不能为空')
+      return 
+    }
+    if(!params.endPoint){
+      message.error('终点地址不能为空')
+      return 
+    }
+    setMapVisible(true);
+    publish('initMap', params);
+  };
 
   return (
     <>
@@ -185,7 +276,23 @@ export default function MileageCost(props: any) {
                 必填且大于零
               </div>
             </Descriptions.Item>
-            <Descriptions.Item label="*全程导航里程" className={styles.rowStyle}>
+            <Descriptions.Item
+              label={
+                <>
+                  <span>*全程导航里程</span>
+                  <br />
+                  <Button
+                    type="link"
+                    onClick={() => {
+                      handlePreview('journeyInfo.navigationMileage');
+                    }}
+                  >
+                    查看轨迹
+                  </Button>
+                </>
+              }
+              className={styles.rowStyle}
+            >
               <InputNumber
                 min={0}
                 maxLength={50}
@@ -206,6 +313,20 @@ export default function MileageCost(props: any) {
                   inputOnChange(e, journeyInfo, 'journeyInfo.navigationMileage');
                 }}
               />
+              <span
+                onClick={() => {
+                  handleGetDis('journeyInfo.navigationMileage');
+                }}
+                style={{ marginLeft: 3, cursor: 'pointer' }}
+              >
+                {loading && currentKey === 'journeyInfo.navigationMileage' ? (
+                  <LoadingOutlined style={{ width: 'auto', color: '#1890ff' }} />
+                ) : (
+                  <SyncOutlined style={{ width: 'auto', color: '#1890ff' }} />
+                )}
+                刷新导航
+              </span>
+
               <div
                 style={{
                   fontSize: 10,
@@ -261,13 +382,18 @@ export default function MileageCost(props: any) {
             </Descriptions.Item>
             <Descriptions.Item
               label={
-                <span
-                  onClick={() => {
-                    setMapVisible(true);
-                  }}
-                >
-                  *重车导航里程
-                </span>
+                <>
+                  <span>*重车导航里程</span>
+                  <br />
+                  <Button
+                    type="link"
+                    onClick={() => {
+                      handlePreview('journeyInfo.loadedVehicleNavigationMileage');
+                    }}
+                  >
+                    查看轨迹
+                  </Button>
+                </>
               }
               className={styles.rowStyle}
             >
@@ -292,6 +418,19 @@ export default function MileageCost(props: any) {
                   inputOnChange(e, journeyInfo, 'journeyInfo.loadedVehicleNavigationMileage');
                 }}
               />
+              <span
+                onClick={() => {
+                  handleGetDis('journeyInfo.loadedVehicleNavigationMileage');
+                }}
+                style={{ marginLeft: 3, cursor: 'pointer' }}
+              >
+                {loading && currentKey === 'journeyInfo.loadedVehicleNavigationMileage' ? (
+                  <LoadingOutlined style={{ width: 'auto', color: '#1890ff' }} />
+                ) : (
+                  <SyncOutlined style={{ width: 'auto', color: '#1890ff' }} />
+                )}
+                刷新导航
+              </span>
               <div
                 style={{
                   fontSize: 10,
