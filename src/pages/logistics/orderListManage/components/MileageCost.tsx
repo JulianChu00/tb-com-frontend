@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2023-04-04 13:59:39
+ * @LastEditTime: 2023-04-04 15:14:12
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -289,6 +289,9 @@ export default function MileageCost(props: any) {
                     onClick={() => {
                       handlePreview('journeyInfo.navigationMileage');
                     }}
+                    disabled={
+                      transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                    }
                   >
                     查看轨迹
                   </Button>
@@ -321,25 +324,30 @@ export default function MileageCost(props: any) {
                   <>
                     <span>生猪类运输：全程导航里程是用司机填写的起点和终点进行导航</span>
                     <br />
-                    <span>
-                      饲料运输:全程导航里程用调度员填写的装货地点和卸货地点进行导航
-                    </span>
+                    <span>饲料运输:全程导航里程用调度员填写的装货地点和卸货地点进行导航</span>
                   </>
                 }
               >
-                <span
-                  onClick={() => {
-                    handleGetDis('journeyInfo.navigationMileage');
-                  }}
-                  style={{ marginLeft: 3, cursor: 'pointer',color: '#1890ff'  }}
-                >
-                  {loading && currentKey === 'journeyInfo.navigationMileage' ? (
-                    <LoadingOutlined style={{ width: 'auto', color: '#1890ff' }} />
-                  ) : (
-                    <SyncOutlined style={{ width: 'auto', color: '#1890ff' }} />
-                  )}
-                  刷新导航
-                </span>
+                {transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2' ? (
+                  <span style={{ color: '#d9d9d9',marginLeft:3 }}>
+                    <SyncOutlined style={{ width: 'auto' }} />
+                    刷新导航
+                  </span>
+                ) : (
+                  <span
+                    onClick={() => {
+                      handleGetDis('journeyInfo.navigationMileage');
+                    }}
+                    style={{ color: '#1890ff', cursor: 'pointer',marginLeft:3 }}
+                  >
+                    {loading && currentKey === 'journeyInfo.navigationMileage' ? (
+                      <LoadingOutlined style={{ width: 'auto', color: '#1890ff' }} />
+                    ) : (
+                      <SyncOutlined style={{ width: 'auto', color: '#1890ff' }} />
+                    )}
+                    刷新导航
+                  </span>
+                )}
               </Tooltip>
 
               <div
@@ -405,6 +413,9 @@ export default function MileageCost(props: any) {
                     onClick={() => {
                       handlePreview('journeyInfo.loadedVehicleNavigationMileage');
                     }}
+                    disabled={
+                      transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                    }
                   >
                     查看轨迹
                   </Button>
@@ -438,25 +449,30 @@ export default function MileageCost(props: any) {
                   <>
                     <span>生猪类运输：重车导航里程用调度员填写的装货地点和卸货地点进行导航</span>
                     <br />
-                    <span>
-                      饲料运输:重车导航里程用调度员填写的装货地点和卸货地点进行导航
-                    </span>
+                    <span>饲料运输:重车导航里程用调度员填写的装货地点和卸货地点进行导航</span>
                   </>
                 }
               >
-                <span
-                  onClick={() => {
-                    handleGetDis('journeyInfo.loadedVehicleNavigationMileage');
-                  }}
-                  style={{ marginLeft: 3, cursor: 'pointer',color: '#1890ff'  }}
-                >
-                  {loading && currentKey === 'journeyInfo.loadedVehicleNavigationMileage' ? (
-                    <LoadingOutlined style={{ width: 'auto', color: '#1890ff' }} />
-                  ) : (
-                    <SyncOutlined style={{ width: 'auto', color: '#1890ff' }} />
-                  )}
-                  刷新导航
-                </span>
+                {transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2' ? (
+                  <span style={{ color: '#d9d9d9',marginLeft:3 }}>
+                    <SyncOutlined style={{ width: 'auto' }} />
+                    刷新导航
+                  </span>
+                ) : (
+                  <span
+                    onClick={() => {
+                      handleGetDis('journeyInfo.loadedVehicleNavigationMileage');
+                    }}
+                    style={{ color: '#1890ff', cursor: 'pointer',marginLeft:3 }}
+                  >
+                    {loading && currentKey === 'journeyInfo.loadedVehicleNavigationMileage' ? (
+                      <LoadingOutlined style={{ width: 'auto', color: '#1890ff' }} />
+                    ) : (
+                      <SyncOutlined style={{ width: 'auto', color: '#1890ff' }} />
+                    )}
+                    刷新导航
+                  </span>
+                )}
               </Tooltip>
 
               <div
