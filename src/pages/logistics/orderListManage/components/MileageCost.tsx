@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2023-04-04 11:37:28
+ * @LastEditTime: 2023-04-04 13:59:39
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -331,7 +331,7 @@ export default function MileageCost(props: any) {
                   onClick={() => {
                     handleGetDis('journeyInfo.navigationMileage');
                   }}
-                  style={{ marginLeft: 3, cursor: 'pointer' }}
+                  style={{ marginLeft: 3, cursor: 'pointer',color: '#1890ff'  }}
                 >
                   {loading && currentKey === 'journeyInfo.navigationMileage' ? (
                     <LoadingOutlined style={{ width: 'auto', color: '#1890ff' }} />
@@ -448,7 +448,7 @@ export default function MileageCost(props: any) {
                   onClick={() => {
                     handleGetDis('journeyInfo.loadedVehicleNavigationMileage');
                   }}
-                  style={{ marginLeft: 3, cursor: 'pointer' }}
+                  style={{ marginLeft: 3, cursor: 'pointer',color: '#1890ff'  }}
                 >
                   {loading && currentKey === 'journeyInfo.loadedVehicleNavigationMileage' ? (
                     <LoadingOutlined style={{ width: 'auto', color: '#1890ff' }} />
