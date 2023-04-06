@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2023-04-04 15:14:12
+ * @LastEditTime: 2023-04-06 16:47:33
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -102,6 +102,7 @@ export default function MileageCost(props: any) {
   const getMapParams = (name: string) => {
     let params = {
       plateNumber: transportOrderVehicle[0]?.carNo,
+      transportOrderNo:transportOrderInfo.transportOrderNo,
       // startPoint: '北京市大兴区红华路',
       // endPoint: '江苏省南京市浦口区南京国家农创园',
       startPoint: orderInfo?.loadingPlace,
@@ -143,7 +144,7 @@ export default function MileageCost(props: any) {
     if (!params) return;
 
     setMapVisible(true);
-    publish('initMap', params);
+    publish('initMap', {...params,name});
   };
 
   return (
