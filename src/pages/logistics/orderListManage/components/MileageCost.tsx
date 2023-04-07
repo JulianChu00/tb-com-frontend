@@ -1,9 +1,16 @@
 /*
+ * @fileTile:
+ * @Description:
+ * @Autor: zsf
+ * @Date: 2022-07-29 08:46:19
+ * @LastEditTime: 2023-04-07 15:57:17
+ */
+/*
  * @fileTile: 里程&费用信息
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2023-04-06 16:47:33
+ * @LastEditTime: 2023-04-07 14:09:47
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -17,17 +24,20 @@ import {
   Select,
   Tooltip,
   message,
+  Modal,
 } from 'antd';
 import styles from '../dispatchStyle.less';
 import { queryAllCompany } from '@/services/Freight';
-import { SyncOutlined, LoadingOutlined } from '@ant-design/icons';
-import { getTruckingLine } from '@/services/Common';
-
-import { useSubscribe, usePublish, useUnsubscribe } from '@/utils/pubsubHook';
+import { SyncOutlined, LoadingOutlined, ExclamationCircleOutlined } from '@ant-design/icons';
+import { getTruckDistanceOnline, getDictDataList } from '@/services/Common';
+import TrunkRoutePolicyModal from './TrunkRoutePolicyModal';
+import { usePublish } from '@/utils/pubsubHook';
 export default function MileageCost(props: any) {
   const [allCompany, setAllCompany] = useState([]);
   const [loading, setLoading] = useState(false); //查询导航里程
   const [currentKey, setCurrentKey] = useState(''); //当前查询的导航里程
+  const [trunkRoutePolicy, setTrunkRoutePolicy] = useState([]); //当货车路线策略
+  const [trunkRoutePolicyVisible, setTrunkRoutePolicyVisible] = useState(false); //当货车路线策略选择弹窗
   const { detailInfo, updateData, setMapVisible } = props;
   const transportOrderInfo = detailInfo.transportOrderInfo || {};
   const mileageAndFeeInfo = detailInfo.mileageAndFeeInfo || {};
@@ -75,24 +85,50 @@ export default function MileageCost(props: any) {
       }
     });
   };
+  // 获取货车导航策略
+  const getTrunkRoutePolicy = () => {
+    getDictDataList({ dictType: 'trunk_route_policy' }).then((res: any) => {
+      if (res.code === 200) {
+        setTrunkRoutePolicy(res.rows);
+      } else {
+        setTrunkRoutePolicy([]);
+      }
+    });
+  };
   useEffect(() => {
     getCompanyOptions();
+    getTrunkRoutePolicy();
   }, []);
   // 获取重车导航里程
   const handleGetDis = (name: string) => {
-    // publish('initMap', name);
-    // 默认 使用调度员填写的装货地点和卸货地点
+    setTrunkRoutePolicyVisible(true);
     let params = getMapParams(name);
     if (!params) return;
-
     setCurrentKey(name);
+  };
+  // 选择策略后确认
+  const handleConfirmTruck = (policy: any, cal: () => void) => {
+    if (loading) {
+      Modal.confirm({
+        title: '刷新失败',
+        icon: <ExclamationCircleOutlined />,
+        content: '您的操作过于频繁，请稍后再试',
+        okText: '确认',
+        cancelText: '取消',
+      });
+      return;
+    }
+
+    let params = getMapParams(currentKey);
     setLoading(true);
-    getTruckingLine({
+    getTruckDistanceOnline({
       ...params,
+      trunkRoutePolicy: policy,
     }).then((res: any) => {
       if (res.code === 200) {
-        setMillage(res.data.distance, name);
+        setMillage(res.data.distance, currentKey);
         setLoading(false);
+        cal();
       } else {
         message.error(res.msg);
         setLoading(false);
@@ -102,7 +138,7 @@ export default function MileageCost(props: any) {
   const getMapParams = (name: string) => {
     let params = {
       plateNumber: transportOrderVehicle[0]?.carNo,
-      transportOrderNo:transportOrderInfo.transportOrderNo,
+      transportOrderNo: transportOrderInfo.transportOrderNo,
       // startPoint: '北京市大兴区红华路',
       // endPoint: '江苏省南京市浦口区南京国家农创园',
       startPoint: orderInfo?.loadingPlace,
@@ -144,11 +180,18 @@ export default function MileageCost(props: any) {
     if (!params) return;
 
     setMapVisible(true);
-    publish('initMap', {...params,name});
+    publish('initMap', { ...params, name, trunkRoutePolicy });
   };
-
+  const trunkRoutePolicyModalProps = {
+    trunkRoutePolicyVisible,
+    trunkRoutePolicy,
+    isPigOrder,
+    setTrunkRoutePolicyVisible,
+    handleConfirmTruck,
+  };
   return (
     <>
+      {trunkRoutePolicyVisible ? <TrunkRoutePolicyModal {...trunkRoutePolicyModalProps} /> : ''}
       <Divider>里程&费用信息</Divider>
       <Descriptions bordered column={4}>
         <Descriptions.Item label="运输单运费归属">
@@ -330,7 +373,7 @@ export default function MileageCost(props: any) {
                 }
               >
                 {transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2' ? (
-                  <span style={{ color: '#d9d9d9',marginLeft:3 }}>
+                  <span style={{ color: '#d9d9d9', marginLeft: 3 }}>
                     <SyncOutlined style={{ width: 'auto' }} />
                     刷新导航
                   </span>
@@ -339,7 +382,7 @@ export default function MileageCost(props: any) {
                     onClick={() => {
                       handleGetDis('journeyInfo.navigationMileage');
                     }}
-                    style={{ color: '#1890ff', cursor: 'pointer',marginLeft:3 }}
+                    style={{ color: '#1890ff', cursor: 'pointer', marginLeft: 3 }}
                   >
                     {loading && currentKey === 'journeyInfo.navigationMileage' ? (
                       <LoadingOutlined style={{ width: 'auto', color: '#1890ff' }} />
@@ -455,7 +498,7 @@ export default function MileageCost(props: any) {
                 }
               >
                 {transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2' ? (
-                  <span style={{ color: '#d9d9d9',marginLeft:3 }}>
+                  <span style={{ color: '#d9d9d9', marginLeft: 3 }}>
                     <SyncOutlined style={{ width: 'auto' }} />
                     刷新导航
                   </span>
@@ -464,7 +507,7 @@ export default function MileageCost(props: any) {
                     onClick={() => {
                       handleGetDis('journeyInfo.loadedVehicleNavigationMileage');
                     }}
-                    style={{ color: '#1890ff', cursor: 'pointer',marginLeft:3 }}
+                    style={{ color: '#1890ff', cursor: 'pointer', marginLeft: 3 }}
                   >
                     {loading && currentKey === 'journeyInfo.loadedVehicleNavigationMileage' ? (
                       <LoadingOutlined style={{ width: 'auto', color: '#1890ff' }} />

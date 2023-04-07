@@ -1,3 +1,5 @@
+@import url(../../commonStyle.less);
+
 .listWarp {
   :global(.ant-spin-container) {
     // max-height: calc(100vh - 420px);
@@ -131,24 +133,25 @@
     left: 50%;
     z-index: 100;
     width: 1100px;
-    height: 700px;
+    height: 740px;
     margin-left: -500px;
     background-color: #fff;
     border-radius: 5px;
     .map-modal-icon {
-      display: flex;
-      justify-content: space-between;
       height: 50px;
       padding: 12px 20px;
-      color: #bbb;
-      font-size: 20px;
       text-align: right;
       cursor: pointer;
       .modal-title {
         height: 100%;
-        padding: 0 10px;
         color: #aaa;
         font-size: 16px;
+        text-align: left;
+      }
+      .address {
+        line-height: 30px;
+        text-align: left;
+        .overFlowEllipsis();
       }
     }
     .map-spin {
@@ -195,11 +198,12 @@
           font-weight: bolder;
           font-size: 16px;
         }
-        .stepItem {
-          height: auto;
+        .routesMsg {
           padding: 0 8px;
-          line-height: 28px;
-          border-bottom: 1px solid #cfcfcf;
+          font-weight: bold;
+        }
+        .stepItem {
+          padding: 0 8px;
         }
         .endIcon {
           padding: 0 8px;
@@ -208,6 +212,13 @@
           font-size: 16px;
         }
       }
+    }
+    .map-bottom-btn {
+      position: absolute;
+      right: 25px;
+      bottom: 15px;
+      width: 300px;
+      text-align: center;
     }
   }
 }
