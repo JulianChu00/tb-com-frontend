@@ -1,22 +1,40 @@
 import React, { useEffect, useState } from 'react';
 import { CloseOutlined } from '@ant-design/icons';
-import { Spin } from 'antd';
+import { Spin, Select, Row, Col, Button } from 'antd';
 import styles from './transportOrderStyle.less';
-import { getTruckingLine } from '@/services/Common';
+import { getTruckRoutePlanning } from '@/services/Common';
 import { IMAGE_PATH } from '@/utils/common';
 import { message } from 'antd';
 import { useSubscribe, useUnsubscribe } from '@/utils/pubsubHook';
+const { Option } = Select;
 var map;
 interface MapData {
   plateNumber: string;
   startPoint: string;
   endPoint: string;
   name: string;
+  trunkRoutePolicy: Array<Object>;
+}
+function toHoursAndMinutes(totalMinutes: number) {
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  return `${hours}小时${minutes > 0 ? ` ${minutes}分钟` : ''}`;
 }
 const MapContainer = (props: any) => {
   const { mapVisible, setMapVisible, updateData, detailInfo } = props;
   const mileageAndFeeInfo = detailInfo.mileageAndFeeInfo || {};
   const journeyInfo = mileageAndFeeInfo.journeyInfo || {};
+  const orderInfo = detailInfo?.orderInfo || {};
+  const { orderType } = orderInfo;
+  const isPigOrder = ['2', '3', '5'].includes(orderType); // 猪订单
+
+  const [filterParams, setFilterParams] = useState({}); //查询参数
+  const [trunkRoutePolicyData, setTrunkRoutePolicy] = useState<Array<Object>>([]); //导航策略
+  const [filedName, setFiledName] = useState(''); //需要更新的字段名称
+  const [distance, setDistance] = useState(0); //查询距离
+  const [selectPolicy, setSelectPolicy] = useState(isPigOrder ? '9' : '2');
+  const [duration, setDuration] = useState(0); //时间
+  const [routesSteps, setRoutesSteps] = useState([]); //路线
 
   const [loading, setLoading] = useState(false); //地图轨迹加载
   // 取出装货场、卸货场
@@ -29,7 +47,11 @@ const MapContainer = (props: any) => {
         viewMode: '2D',
       });
     }
-    queryDriving(data);
+    const { name, trunkRoutePolicy, ...rest } = data;
+    setFilterParams(rest);
+    setTrunkRoutePolicy(trunkRoutePolicy);
+    setFiledName(name);
+    queryDriving(rest);
   });
 
   // 切记切记，这步很重要， 要清除更新组件重复订阅的副作用
@@ -39,6 +61,11 @@ const MapContainer = (props: any) => {
     },
     [initMap],
   );
+  // 选择导航策略
+  const handleChange = (e: string) => {
+    setSelectPolicy(e);
+    queryDriving(filterParams, e);
+  };
   // 关闭弹窗 卸载地图
   const handleCancel = () => {
     setMapVisible(false);
@@ -46,14 +73,17 @@ const MapContainer = (props: any) => {
     map = null;
   };
 
-  const queryDriving = (data: MapData) => {
+  const queryDriving = (data: any, policy?: string) => {
     setLoading(true);
-    getTruckingLine({
+    getTruckRoutePlanning({
       ...data,
+      trunkRoutePolicy: policy || selectPolicy,
     }).then((res: any) => {
       if (res.code === 200) {
         setMapData(res.data);
-        setMillage(res.data.distance, data.name);
+        setDistance(res.data.distance);
+        setDuration(res.data.duration);
+        setRoutesSteps(JSON.parse(res.data.steps));
       } else {
         setLoading(false);
         message.error(res.msg);
@@ -66,19 +96,21 @@ const MapContainer = (props: any) => {
     const obj = { ...mileageAndFeeInfo, [key.split('.')[0]]: subObj };
     updateData(obj, 'mileageAndFeeInfo');
   };
+  // 点击自动填入里程
   const setMillage = (distance: number, name: string) => {
     const neData = Number((distance / 1000).toFixed(2));
     inputOnChange(neData, journeyInfo, name);
+    handleCancel();
   };
   const setMapData = (ret: any) => {
     var coords = JSON.parse(ret.polyline),
       steps = JSON.parse(ret.steps),
       pl = [];
 
-    steps.forEach((step, index) => {
-      document.getElementById('panel').innerHTML += `<p>${index + 1}. ${step.instruction}</p>`;
-      // 展示路线引导
-    });
+    // steps.forEach((step, index) => {
+    //   document.getElementById('panel').innerHTML += `<p>${index + 1}. ${step.instruction}</p>`;
+    //   // 展示路线引导
+    // });
 
     //坐标解压（返回的点串坐标，通过前向差分进行压缩）
     var kr = 1000000;
@@ -233,10 +265,33 @@ const MapContainer = (props: any) => {
   return (
     <div className={styles['map-modal-mask']} style={{ zIndex: mapVisible ? '100' : '-1' }}>
       <div className={styles['map-modal-warp']}>
-        <div className={styles['map-modal-icon']}>
-          <span className={styles['modal-title']}>货车导航路线</span>
-          <CloseOutlined onClick={handleCancel} />
-        </div>
+        <Row className={styles['map-modal-icon']}>
+          <Col span={3} className={styles['modal-title']}>
+            货车导航路线
+          </Col>
+          <Col
+            span={14}
+            className={styles.address}
+            title={`起点：${filterParams?.startPoint}——终点：${filterParams?.endPoint}`}
+          >
+            起点：{filterParams?.startPoint}——终点：{filterParams?.endPoint}
+          </Col>
+          <Col span={6}>
+            导航路线：
+            <Select style={{ width: '70%' }} onChange={handleChange} value={selectPolicy}>
+              {trunkRoutePolicyData.map((item: any) => {
+                return (
+                  <Option value={item.dictValue} key={item.dictValue}>
+                    {item.dictLabel}
+                  </Option>
+                );
+              })}
+            </Select>
+          </Col>
+          <Col span={1}>
+            <CloseOutlined onClick={handleCancel} />
+          </Col>
+        </Row>
 
         {loading ? (
           <div className={styles['map-spin']}>
@@ -248,16 +303,27 @@ const MapContainer = (props: any) => {
         <div className={styles['map-modal-container']}>
           <div id="container" className={styles['map-modal-content']}></div>
           <div className={styles['map-panel']} id="panel">
-            {/* <div className={styles.startIcon}>起点</div>
+            <p className={styles.routesMsg}>
+              {toHoursAndMinutes(Number(duration))}({Number((distance / 1000).toFixed(2))}公里)
+            </p>
             {routesSteps.map((item: any, index: number) => {
               return (
-                <div className={styles.stepItem} key={index}>
-                  {item.instruction}
-                </div>
+                <p className={styles.stepItem} key={index}>
+                  {index + 1}、{item.instruction}
+                </p>
               );
             })}
-            <div className={styles.endIcon}>终点</div> */}
           </div>
+        </div>
+        <div className={styles['map-bottom-btn']}>
+          <Button
+            type="primary"
+            onClick={() => {
+              setMillage(distance, filedName);
+            }}
+          >
+            自动填入里程
+          </Button>
         </div>
       </div>
     </div>

@@ -57,6 +57,11 @@ export const selectByFarmCode = async (params: any) => {
 // export const getTruckingLine = async (params: any) => {
 //   return await apiGet(`/logistics/tencentLocation/getTrackRoutePlanning`, params);
 // };
-export const getTruckingLine = async (params: any) => {
-  return await apiPost(`/logistics/trackRoute/getTrackDistanceOnline`, params);
+// 在线查距离
+export const getTruckDistanceOnline = async (params: any) => {
+  return await apiPost(`/logistics/truckRoute/getTruckDistanceOnline`, params);
+};
+// 查导航路线
+export const getTruckRoutePlanning = async (params: any) => {
+  return await apiPost(`/logistics/truckRoute/getTruckRoutePlanning`, params);
 };
