@@ -11,9 +11,13 @@ interface MapData {
   plateNumber: string;
   startPoint: string;
   endPoint: string;
+  name: string;
 }
 const MapContainer = (props: any) => {
-  const { mapVisible, setMapVisible } = props;
+  const { mapVisible, setMapVisible, updateData, detailInfo } = props;
+  const mileageAndFeeInfo = detailInfo.mileageAndFeeInfo || {};
+  const journeyInfo = mileageAndFeeInfo.journeyInfo || {};
+
   const [loading, setLoading] = useState(false); //地图轨迹加载
   // 取出装货场、卸货场
   const unsubscribe = useUnsubscribe();
@@ -49,11 +53,22 @@ const MapContainer = (props: any) => {
     }).then((res: any) => {
       if (res.code === 200) {
         setMapData(res.data);
+        setMillage(res.data.distance, data.name);
       } else {
         setLoading(false);
         message.error(res.msg);
       }
     });
+  };
+  // 同步mileageAndFeeInfo
+  const inputOnChange = (value: any, target: object, key: string) => {
+    const subObj = { ...target, [key.split('.')[1]]: value };
+    const obj = { ...mileageAndFeeInfo, [key.split('.')[0]]: subObj };
+    updateData(obj, 'mileageAndFeeInfo');
+  };
+  const setMillage = (distance: number, name: string) => {
+    const neData = Number((distance / 1000).toFixed(2));
+    inputOnChange(neData, journeyInfo, name);
   };
   const setMapData = (ret: any) => {
     var coords = JSON.parse(ret.polyline),
@@ -81,7 +96,7 @@ const MapContainer = (props: any) => {
     setMarker(startPoint, endPoint);
     // setMarkerText(startPoint, endPoint);
     setMapCenter(startPoint, endPoint);
-    map && map.fitBounds();
+    // map && map.fitBounds();
     setLoading(false);
   };
   // 标记起点、终点名称

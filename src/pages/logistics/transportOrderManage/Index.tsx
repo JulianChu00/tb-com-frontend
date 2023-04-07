@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2023-04-04 15:24:16
+ * @LastEditTime: 2023-04-07 10:13:21
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -18,8 +18,9 @@ import {
   updateTransportStatus,
   getAllFeedUnit,
 } from '@/services/Logistics';
-import { getOwnRoleRegionList } from '@/services/Common';
-import OrganizationTreeSelect from '@/components/organization/OrganizationTreeSelect';
+import { getOwnRoleRegionList, getAllLevelLoadingFactory } from '@/services/Common';
+import CustomCascader from '@/components/CascaderCustom';
+
 import { DefaultOptionType } from 'antd/lib/select';
 import { history, useActivate } from 'umi';
 import { exportData, getCurrentDate, getFormatDate } from '@/utils/utils';
@@ -59,7 +60,11 @@ export default function Index() {
   const [deptNo, setDeptNo] = useState('');
   const [allUnloadingFarm, setAllUnloadingFarm] = useState([]); // 所有卸货场
   const [operationStatus, setOperationStatus] = useState('all'); //运输已完成--状态切换
-
+  const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场数据
+  const [loadingFarm, setLoadingFarm] = useState({
+    label:'',
+    value:''
+  }); //装货场查询
   const rowSelection = {
     onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
       setSelectRowKey(selectedRowKeys);
@@ -90,6 +95,10 @@ export default function Index() {
   // 重置列表
   const reset = () => {
     setOperationStatus('all');
+    setLoadingFarm({
+      label:'',
+      value:''
+    })
     ref?.current?.reset();
   };
   // 缓存组件激活时触发
@@ -100,7 +109,16 @@ export default function Index() {
     refreshData();
     getUserRegionList();
   });
-
+  // 获取所有装卸货厂
+  const getAllFactory = () => {
+    getAllLevelLoadingFactory().then((res: any) => {
+      if (res.code === 200) {
+        setAllLevelLoadingFactory(res.data);
+      } else {
+        setAllLevelLoadingFactory([]);
+      }
+    });
+  };
   let timeout: ReturnType<typeof setTimeout> | null;
   let currentValue: string;
 
@@ -202,6 +220,7 @@ export default function Index() {
     if (operationStatus !== 'all') {
       formParams.operationStatus = operationStatus;
     }
+    formParams.loadingFarm = loadingFarm.label || '';
 
     for (const key in formParams) {
       if (
@@ -220,6 +239,7 @@ export default function Index() {
     if (operationStatus !== 'all') {
       queryParams.operationStatus = operationStatus;
     }
+    queryParams.loadingFarm = loadingFarm.label;
     setExportLoading(true);
     exportData(
       '/logistics/transportOrder/exportList',
@@ -248,19 +268,16 @@ export default function Index() {
       }
     });
   };
-  const handleChange = (newValue: string) => {
-    setCarrierValue(newValue);
-  };
-
-  const onSearch = (text: string) => {
-    const filterList = allUnloadingFarm.filter((it: any) => it.departmentName.indexOf(text) > -1);
-    setOptions(filterList);
-  };
 
   useEffect(() => {
     getAllUnloadingFarm();
     getUserRegionList();
+    getAllFactory();
   }, []);
+  const changeLoadingFarm = (option: any) => {
+    const currentFarm: any = option?.slice(-1)?.[0];
+    setLoadingFarm(currentFarm);
+  };
 
   const statusMenu = (
     <div className={styles.dropDownMenu}>
@@ -633,6 +650,26 @@ export default function Index() {
                 </div>
               );
             }, */
+          },
+          zhc: {
+            title: '装货场',
+            width: 150,
+            ellipsis: true,
+            align: 'center',
+            hideInTable: true,
+            dataIndex: 'zhc',
+            renderFormItem: () => {
+              return (
+                <CustomCascader
+                  style={{ minWidth: 120, width: '100%' }}
+                  options={allLevelLoadingFactory}
+                  placeholder="请选择或模糊搜索"
+                  addplaceholder="手动录入选项"
+                  newValue={{ label: loadingFarm.label, value: loadingFarm.value }}
+                  onChange={(value, option) => changeLoadingFarm(option)}
+                />
+              );
+            },
           },
         }}
         toolbar={{

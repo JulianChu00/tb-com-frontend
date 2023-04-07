@@ -54,6 +54,9 @@ export const selectByFarmCode = async (params: any) => {
   return await apiGet(`/logistics/freightAttribution/selectByFarmCode`, params);
 };
 // 腾讯地图货车路线规划
+// export const getTruckingLine = async (params: any) => {
+//   return await apiGet(`/logistics/tencentLocation/getTrackRoutePlanning`, params);
+// };
 export const getTruckingLine = async (params: any) => {
-  return await apiGet(`/logistics/tencentLocation/getTrackRoutePlanning`, params);
+  return await apiPost(`/logistics/trackRoute/getTrackDistanceOnline`, params);
 };
