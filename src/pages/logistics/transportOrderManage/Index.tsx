@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2023-04-07 10:13:21
+ * @LastEditTime: 2023-04-10 09:00:35
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -62,8 +62,8 @@ export default function Index() {
   const [operationStatus, setOperationStatus] = useState('all'); //运输已完成--状态切换
   const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场数据
   const [loadingFarm, setLoadingFarm] = useState({
-    label:'',
-    value:''
+    label: '',
+    value: '',
   }); //装货场查询
   const rowSelection = {
     onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
@@ -96,9 +96,9 @@ export default function Index() {
   const reset = () => {
     setOperationStatus('all');
     setLoadingFarm({
-      label:'',
-      value:''
-    })
+      label: '',
+      value: '',
+    });
     ref?.current?.reset();
   };
   // 缓存组件激活时触发
@@ -220,7 +220,7 @@ export default function Index() {
     if (operationStatus !== 'all') {
       formParams.operationStatus = operationStatus;
     }
-    formParams.loadingFarm = loadingFarm.label || '';
+    formParams.loadingFarm = loadingFarm?.label || '';
 
     for (const key in formParams) {
       if (
@@ -239,7 +239,7 @@ export default function Index() {
     if (operationStatus !== 'all') {
       queryParams.operationStatus = operationStatus;
     }
-    queryParams.loadingFarm = loadingFarm.label;
+    queryParams.loadingFarm = loadingFarm?.label;
     setExportLoading(true);
     exportData(
       '/logistics/transportOrder/exportList',
@@ -665,7 +665,7 @@ export default function Index() {
                   options={allLevelLoadingFactory}
                   placeholder="请选择或模糊搜索"
                   addplaceholder="手动录入选项"
-                  newValue={{ label: loadingFarm.label, value: loadingFarm.value }}
+                  newValue={{ label: loadingFarm?.label, value: loadingFarm?.value }}
                   onChange={(value, option) => changeLoadingFarm(option)}
                 />
               );

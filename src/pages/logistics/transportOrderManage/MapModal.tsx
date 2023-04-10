@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { CloseOutlined } from '@ant-design/icons';
 import { Spin, Select, Row, Col, Button } from 'antd';
 import styles from './transportOrderStyle.less';
-import { getTruckRoutePlanning } from '@/services/Common';
+import { getTruckRoutePlanning, getTruckDistanceOnline } from '@/services/Common';
 import { IMAGE_PATH } from '@/utils/common';
 import { message } from 'antd';
 import { useSubscribe, useUnsubscribe } from '@/utils/pubsubHook';
@@ -75,7 +75,11 @@ const MapContainer = (props: any) => {
 
   const queryDriving = (data: any, policy?: string) => {
     setLoading(true);
-    getTruckRoutePlanning({
+    let callback = getTruckRoutePlanning;
+    if (policy) {
+      callback = getTruckDistanceOnline;
+    }
+    callback({
       ...data,
       trunkRoutePolicy: policy || selectPolicy,
     }).then((res: any) => {
@@ -264,7 +268,7 @@ const MapContainer = (props: any) => {
 
   return (
     <div className={styles['map-modal-mask']} style={{ zIndex: mapVisible ? '100' : '-1' }}>
-      <div className={styles['map-modal-warp']}>
+      <div className={styles['map-modal-warp']} id="area">
         <Row className={styles['map-modal-icon']}>
           <Col span={3} className={styles['modal-title']}>
             货车导航路线
@@ -278,7 +282,12 @@ const MapContainer = (props: any) => {
           </Col>
           <Col span={6}>
             导航路线：
-            <Select style={{ width: '70%' }} onChange={handleChange} value={selectPolicy}>
+            <Select
+              style={{ width: '70%' }}
+              onChange={handleChange}
+              value={selectPolicy}
+              getPopupContainer={() => document.getElementById('area')}
+            >
               {trunkRoutePolicyData.map((item: any) => {
                 return (
                   <Option value={item.dictValue} key={item.dictValue}>
