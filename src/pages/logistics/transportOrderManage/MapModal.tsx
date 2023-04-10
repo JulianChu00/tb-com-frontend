@@ -27,7 +27,6 @@ const MapContainer = (props: any) => {
   const orderInfo = detailInfo?.orderInfo || {};
   const { orderType } = orderInfo;
   const isPigOrder = ['2', '3', '5'].includes(orderType); // 猪订单
-
   const [filterParams, setFilterParams] = useState({}); //查询参数
   const [trunkRoutePolicyData, setTrunkRoutePolicy] = useState<Array<Object>>([]); //导航策略
   const [filedName, setFiledName] = useState(''); //需要更新的字段名称
@@ -47,7 +46,6 @@ const MapContainer = (props: any) => {
         viewMode: '2D',
       });
     }
-
     const { name, trunkRoutePolicy, ...rest } = data;
     setFilterParams(rest);
     setTrunkRoutePolicy(trunkRoutePolicy);
@@ -76,12 +74,12 @@ const MapContainer = (props: any) => {
   };
 
   const queryDriving = (data: any, policy: string, type?: string) => {
+    setSelectPolicy(policy);
     setLoading(true);
     let callback = getTruckRoutePlanning;
     if (!type) {
       callback = getTruckDistanceOnline;
     }
-    console.log(policy, 'policy');
     callback({
       ...data,
       trunkRoutePolicy: policy,
