@@ -47,11 +47,12 @@ const MapContainer = (props: any) => {
         viewMode: '2D',
       });
     }
+
     const { name, trunkRoutePolicy, ...rest } = data;
     setFilterParams(rest);
     setTrunkRoutePolicy(trunkRoutePolicy);
     setFiledName(name);
-    queryDriving(rest);
+    queryDriving(rest, isPigOrder ? '9' : '2', 'init');
   });
 
   // 切记切记，这步很重要， 要清除更新组件重复订阅的副作用
@@ -61,6 +62,7 @@ const MapContainer = (props: any) => {
     },
     [initMap],
   );
+
   // 选择导航策略
   const handleChange = (e: string) => {
     setSelectPolicy(e);
@@ -73,15 +75,16 @@ const MapContainer = (props: any) => {
     map = null;
   };
 
-  const queryDriving = (data: any, policy?: string) => {
+  const queryDriving = (data: any, policy: string, type?: string) => {
     setLoading(true);
     let callback = getTruckRoutePlanning;
-    if (policy) {
+    if (!type) {
       callback = getTruckDistanceOnline;
     }
+    console.log(policy, 'policy');
     callback({
       ...data,
-      trunkRoutePolicy: policy || selectPolicy,
+      trunkRoutePolicy: policy,
     }).then((res: any) => {
       if (res.code === 200) {
         setMapData(res.data);
