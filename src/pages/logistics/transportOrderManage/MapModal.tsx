@@ -82,11 +82,15 @@ const MapContainer = (props: any) => {
   //清除覆盖层
   const clearOverlays = () => {
     if (marker) {
+      marker.remove('marker-layer');
+
       marker.setMap(null);
       marker = null;
     }
     if (polylineLayer) {
       polylineLayer.setMap(null);
+      polylineLayer.remove('polyline-layer');
+
       polylineLayer = null;
     }
     map = null;
@@ -159,6 +163,7 @@ const MapContainer = (props: any) => {
 
   // 标记起点 终点
   const setMarker = (from: any, to: any) => {
+    if (marker) return;
     marker = new TMap.MultiMarker({
       id: 'marker-layer',
       map: map,
@@ -192,6 +197,7 @@ const MapContainer = (props: any) => {
   };
   // 画轨迹
   const display_polyline = (pl) => {
+    if (polylineLayer) return;
     //创建 MultiPolyline显示折线
     polylineLayer = new TMap.MultiPolyline({
       id: 'polyline-layer', //图层唯一标识
