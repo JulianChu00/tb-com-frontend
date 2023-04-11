@@ -143,6 +143,7 @@ export default function MileageCost(props: any) {
       // endPoint: '江苏省南京市浦口区南京国家农创园',
       startPoint: orderInfo?.loadingPlace,
       endPoint: orderInfo?.unloadingPlace,
+      mileageType:name=='journeyInfo.navigationMileage'?"全程导航里程":"重车导航里程"
     };
     if (!params.startPoint) {
       message.error('装货地点不能为空');
