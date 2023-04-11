@@ -7,7 +7,7 @@ import { IMAGE_PATH } from '@/utils/common';
 import { message } from 'antd';
 import { useSubscribe, useUnsubscribe } from '@/utils/pubsubHook';
 const { Option } = Select;
-var map;
+var map, marker, polylineLayer, markerArr;
 interface MapData {
   plateNumber: string;
   startPoint: string;
@@ -70,6 +70,25 @@ const MapContainer = (props: any) => {
   const handleCancel = () => {
     setMapVisible(false);
     map && map.destroy();
+    marker && clearOverlays();
+    // map = null;
+    // marker = null;
+    // polylineLayer = null;
+    // markerArr = null;
+    setRoutesSteps([]);
+    setDuration(0);
+    setDistance(0);
+  };
+  //清除覆盖层
+  const clearOverlays = () => {
+    if (marker) {
+      marker.setMap(null);
+      marker = null;
+    }
+    if (polylineLayer) {
+      polylineLayer.setMap(null);
+      polylineLayer = null;
+    }
     map = null;
   };
 
@@ -89,6 +108,7 @@ const MapContainer = (props: any) => {
         setDistance(res.data.distance);
         setDuration(res.data.duration);
         setRoutesSteps(JSON.parse(res.data.steps));
+        setSelectPolicy(res.data.trunkRoutePolicy);
       } else {
         setLoading(false);
         message.error(res.msg);
@@ -136,49 +156,10 @@ const MapContainer = (props: any) => {
     // map && map.fitBounds();
     setLoading(false);
   };
-  // 标记起点、终点名称
-  const setMarkerText = (from: any, to: any) => {
-    // 初始化label
-    var label = new TMap.MultiLabel({
-      id: 'label-layer',
-      map: map,
-      styles: {
-        label: new TMap.LabelStyle({
-          color: '#3777FF', // 颜色属性
-          size: 20, // 文字大小属性
-          offset: { x: 0, y: 0 }, // 文字偏移属性单位为像素
-          angle: 0, // 文字旋转属性
-          alignment: 'center', // 文字水平对齐属性
-          verticalAlignment: 'middle', // 文字垂直对齐属性
-        }),
-      },
-      geometries: [
-        {
-          id: 'from', // 点图形数据的标志信息
-          styleId: 'label', // 样式id
-          position: new TMap.LatLng(from.lat, from.lng), // 标注点位置
-          content: '起点', // 标注文本
-          properties: {
-            // 标注点的属性数据
-            title: 'label',
-          },
-        },
-        {
-          id: 'to', // 点图形数据的标志信息
-          styleId: 'label', // 样式id
-          position: new TMap.LatLng(to.lat, to.lng), // 标注点位置
-          content: '终点', // 标注文本
-          properties: {
-            // 标注点的属性数据
-            title: 'label',
-          },
-        },
-      ],
-    });
-  };
+
   // 标记起点 终点
   const setMarker = (from: any, to: any) => {
-    var marker = new TMap.MultiMarker({
+    marker = new TMap.MultiMarker({
       id: 'marker-layer',
       map: map,
       styles: {
@@ -212,7 +193,7 @@ const MapContainer = (props: any) => {
   // 画轨迹
   const display_polyline = (pl) => {
     //创建 MultiPolyline显示折线
-    var polylineLayer = new TMap.MultiPolyline({
+    polylineLayer = new TMap.MultiPolyline({
       id: 'polyline-layer', //图层唯一标识
       map: map, //绘制到目标地图
       //折线样式定义
@@ -237,7 +218,7 @@ const MapContainer = (props: any) => {
   };
   // 自适应视图
   const setMapCenter = (from: any, to: any) => {
-    const markerArr = [
+    markerArr = [
       {
         id: 'start',
         styleId: 'start',
@@ -266,7 +247,6 @@ const MapContainer = (props: any) => {
       padding: 100, //自适应边距
     });
   };
-
   return (
     <div className={styles['map-modal-mask']} style={{ zIndex: mapVisible ? '100' : '-1' }}>
       <div className={styles['map-modal-warp']} id="area">
