@@ -5,9 +5,11 @@ import styles from './transportOrderStyle.less';
 import { getTruckRoutePlanning, getTruckDistanceOnline } from '@/services/Common';
 import { IMAGE_PATH } from '@/utils/common';
 import { message } from 'antd';
+
 import { useSubscribe, useUnsubscribe } from '@/utils/pubsubHook';
 const { Option } = Select;
 var map, marker, polylineLayer, markerArr;
+let initMap: any = null;
 interface MapData {
   plateNumber: string;
   startPoint: string;
@@ -39,28 +41,30 @@ const MapContainer = (props: any) => {
   // 取出装货场、卸货场
   const unsubscribe = useUnsubscribe();
 
-  const initMap = useSubscribe('initMap', function (msg: any, data: MapData) {
-    // 查询全程导航里程
-    if (!map) {
-      map = new TMap.Map(document.getElementById('container'), {
-        viewMode: '2D',
-      });
-    }
-    const { name, trunkRoutePolicy, ...rest } = data;
-    setFilterParams(rest);
-    setTrunkRoutePolicy(trunkRoutePolicy);
-    setFiledName(name);
-    queryDriving(rest, isPigOrder ? '9' : '2', 'init');
-  });
-
   // 切记切记，这步很重要， 要清除更新组件重复订阅的副作用
-  useEffect(
-    () => () => {
-      unsubscribe(initMap);
-    },
-    [initMap],
-  );
+  // useEffect(
+  //   () => () => {
+  //     unsubscribe(initMap);
+  //   },
+  //   [initMap],
+  // );
 
+  useEffect(() => {
+    unsubscribe(initMap);
+    initMap = useSubscribe('initMap', function (msg: any, data: MapData) {
+      // 查询全程导航里程
+      if (!map) {
+        map = new TMap.Map(document.getElementById('container'), {
+          viewMode: '2D',
+        });
+      }
+      const { name, trunkRoutePolicy, ...rest } = data;
+      setFilterParams(rest);
+      setTrunkRoutePolicy(trunkRoutePolicy);
+      setFiledName(name);
+      queryDriving(rest, isPigOrder ? '9' : '2', 'init');
+    });
+  }, [mapVisible]);
   // 选择导航策略
   const handleChange = (e: string) => {
     setSelectPolicy(e);
