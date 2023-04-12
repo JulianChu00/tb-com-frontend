@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-29 08:46:19
- * @LastEditTime: 2023-04-07 15:57:17
+ * @LastEditTime: 2023-04-12 08:56:44
  */
 /*
  * @fileTile: 里程&费用信息
@@ -101,9 +101,9 @@ export default function MileageCost(props: any) {
   }, []);
   // 获取重车导航里程
   const handleGetDis = (name: string) => {
-    setTrunkRoutePolicyVisible(true);
     let params = getMapParams(name);
     if (!params) return;
+    setTrunkRoutePolicyVisible(true);
     setCurrentKey(name);
   };
   // 选择策略后确认
