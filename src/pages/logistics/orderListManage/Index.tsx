@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2022-09-29 09:51:36
+ * @LastEditTime: 2023-04-06 08:42:51
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -261,6 +261,22 @@ export default function OrderListManage() {
           </div>
         );
       }, */
+    },
+    {
+      title: '司机',
+      width: 150,
+      ellipsis: true,
+      align: 'center',
+      hideInTable: true,
+      dataIndex: 'driverName',
+    },
+    {
+      title: '车牌号',
+      width: 150,
+      ellipsis: true,
+      align: 'center',
+      hideInTable: true,
+      dataIndex: 'carNo',
     },
     {
       title: '操作',

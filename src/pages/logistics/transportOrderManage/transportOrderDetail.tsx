@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-04-04 09:32:03
+ * @LastEditTime: 2023-04-07 10:27:18
  */
 import React, { useState, useEffect } from 'react';
 import { CheckCircleFilled, LeftOutlined } from '@ant-design/icons';
@@ -408,6 +408,8 @@ export default function TransportOrderDetail(props: object) {
   const mapPorps = {
     mapVisible,
     setMapVisible,
+    updateData,
+    detailInfo: orderDetail || {},
   };
   return (
     <div className={styles.dispatchWarp}>

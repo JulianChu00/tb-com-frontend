@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 08:16:09
- * @LastEditTime: 2023-03-21 14:17:14
+ * @LastEditTime: 2023-04-11 10:26:15
  */
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import type { FormInstance } from 'antd/es/form';
@@ -253,9 +253,9 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     }
     return false;
   };
-  useEffect(() => {
-    setTableData(orderGoods);
-  }, [detailInfo, orderGoods]);
+  // useEffect(() => {
+  //   setTableData(orderGoods);
+  // }, [detailInfo, orderGoods]);
 
   const handleDelete = (id: React.Key) => {
     const newData = tableData.filter((item: { id: React.Key }) => item.id !== id);
@@ -522,7 +522,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
         return (
           <Space size={14}>
             {editable ? <PlusOutlined onClick={handleAdd} /> : null}
-            {tableData.length > 1 && editable ? (
+            {orderGoods.length > 1 && editable ? (
               <Popconfirm title="确认删除吗?" onConfirm={() => handleDelete(record.id)}>
                 <MinusOutlined />
               </Popconfirm>
@@ -579,7 +579,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
         提示：如果存在多种货物，请每一个单独一行进行维护（每一个料号也需要区分），务必不要混在一行！
       </span>
       <Table
-        dataSource={tableData}
+        dataSource={orderGoods}
         rowKey="id"
         columns={columns as ColumnTypes}
         pagination={false}
