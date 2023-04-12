@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2023-04-10 09:00:35
+ * @LastEditTime: 2023-04-12 14:23:19
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -667,6 +667,7 @@ export default function Index() {
                   addplaceholder="手动录入选项"
                   newValue={{ label: loadingFarm?.label, value: loadingFarm?.value }}
                   onChange={(value, option) => changeLoadingFarm(option)}
+                  isHiddenInput={true}
                 />
               );
             },
