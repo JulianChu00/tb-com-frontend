@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 08:16:09
- * @LastEditTime: 2023-04-11 10:26:15
+ * @LastEditTime: 2023-04-13 09:42:46
  */
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import type { FormInstance } from 'antd/es/form';
@@ -210,7 +210,7 @@ interface DetailInfo {
   transportOrderNode?: any[];
   orderVehicle?: any[];
   transportOrderVehicle?: any[];
-  transportOrderInfo:object
+  transportOrderInfo: object;
 }
 interface GoodsTableProps {
   detailInfo: DetailInfo;
@@ -258,7 +258,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
   // }, [detailInfo, orderGoods]);
 
   const handleDelete = (id: React.Key) => {
-    const newData = tableData.filter((item: { id: React.Key }) => item.id !== id);
+    const newData = orderGoods.filter((item: { id: React.Key }) => item.id !== id);
     updateData(newData, 'orderGoods');
   };
   const handleAdd = async () => {
@@ -283,16 +283,16 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     if (isFeedOrder) {
       newData.goodsNumber = '1';
     }
-    updateData([...tableData, newData], 'orderGoods');
+    updateData([...orderGoods, newData], 'orderGoods');
   };
   // 更新行-通用方法
   const handleUpdateRow = (row: any, key: any, value: any) => {
     const newData = { ...row };
-    const copyTable = [...tableData];
+    const copyTable = [...orderGoods];
     newData[key] = value;
     let index: number = 0;
-    for (let i = 0; i < tableData.length; i++) {
-      if (row.id === tableData[i].id) {
+    for (let i = 0; i < orderGoods.length; i++) {
+      if (row.id === orderGoods[i].id) {
         index = i;
         break;
       }
@@ -541,7 +541,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     isPigOrder ? (defaultColumns = defaultColumnsP) : (defaultColumns = defaultColumnsF);
   }
   const handleSave = (row: DataType) => {
-    const newData = [...tableData];
+    const newData = [...orderGoods];
     const index = newData.findIndex((item) => row.id === item.id);
     const item = newData[index];
     newData.splice(index, 1, {
