@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:52
- * @LastEditTime: 2022-11-28 13:47:49
+ * @LastEditTime: 2023-04-19 16:06:36
  */
 export default [
   {
@@ -218,6 +218,11 @@ export default [
         path: '/statistics/business',
         name: '业务统计',
         component: './statistics/business/Index',
+      },
+      {
+        path: '/statistics/feed',
+        name: '饲料报表',
+        component: './statistics/feed/Index',
       },
     ],
   },
