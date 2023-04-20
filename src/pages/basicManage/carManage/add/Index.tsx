@@ -17,6 +17,7 @@ import React, { useState, useRef, useEffect } from 'react';
 // import { InboxOutlined } from '@ant-design/icons';
 // import type { UploadProps } from 'antd';
 import moment from 'moment';
+import { ExclamationCircleOutlined } from '@ant-design/icons';
 import type { RcFile, UploadProps } from 'antd/es/upload/interface';
 import {
   // uploadLogisticsFile,
@@ -31,12 +32,13 @@ import {
 import { getModelFile } from '@/services/Logistics';
 import { history, useModel } from 'umi'; // 路由跳转
 import UploadFile from '@/components/Upload/UploadFile';
+import { getDictDataList } from '@/services/Common';
 
 const { RangePicker } = DatePicker;
 // const { Dragger } = Upload;
 const { TextArea } = Input;
 const { confirm } = Modal;
-
+const { Option } = Select;
 const App: React.FC = () => {
   const { initialState } = useModel('@@initialState');
   const currentUser = initialState?.currentUser?.user; // 当前角色信息
@@ -70,6 +72,7 @@ const App: React.FC = () => {
   const [currentFuelType, setCurrentFuelType] = useState({}); // 当前燃油种类
   const [fuelTypeOptions, setFuelTypeOptions] = useState([]); // 所有燃油种类，下拉
   const [contractTime, setContractTime] = useState([]); // 合同有效期
+  const [trunkRoutePolicy, setTrunkRoutePolicy] = useState([]); //当货车路线策略
 
   useEffect(() => {
     const { id } = history.location.query;
@@ -85,7 +88,19 @@ const App: React.FC = () => {
     getAllCarrier();
     getAllDriver();
     queryModelFile();
+    getTrunkRoutePolicy();
   }, []);
+  // 获取货车导航策略
+  const getTrunkRoutePolicy = () => {
+    getDictDataList({ dictType: 'trunk_route_policy' }).then((res: any) => {
+      if (res.code === 200) {
+        setTrunkRoutePolicy(res.rows);
+      } else {
+        setTrunkRoutePolicy([]);
+      }
+    });
+  };
+
   // （编辑时候）获取车辆详情
   const getCarInfo = (id: any) => {
     getCarDetail(id).then((res: any) => {
@@ -124,17 +139,18 @@ const App: React.FC = () => {
           licenseNo,
           remark,
         } = res.data;
-        carrierName && setCurrentCarrier({company:carrierName})
-        manageCompanyDesc && setCurrentManageCompany({company:manageCompanyDesc})
-        driverId && setCurrentDriver({driverId,driverName})
-        secondDriverId && setCurrentSecondDriver({driverId:secondDriverId,driverName:secondDriverName})        
+        carrierName && setCurrentCarrier({ company: carrierName });
+        manageCompanyDesc && setCurrentManageCompany({ company: manageCompanyDesc });
+        driverId && setCurrentDriver({ driverId, driverName });
+        secondDriverId &&
+          setCurrentSecondDriver({ driverId: secondDriverId, driverName: secondDriverName });
         if (contractStartTime && contractEndTime) {
           setContractTime([
             moment(contractStartTime, 'YYYY-MM-DD'),
             moment(contractEndTime, 'YYYY-MM-DD'),
           ]);
         }
-        const _orderType = typeof orderType === 'string' ? orderType.split(',') : orderType
+        const _orderType = typeof orderType === 'string' ? orderType.split(',') : orderType;
         form.setFieldsValue({
           carrierId,
           manageCompanyCode: manageCompanyCode,
@@ -242,7 +258,20 @@ const App: React.FC = () => {
   const changeRange = (v1, v2) => {
     setContractTime(v2);
   };
-  const onFinish = (values: any) => {    
+  const showConfirm = (values: any) => {
+    confirm({
+      title: '确认提交审核吗?',
+      icon: <ExclamationCircleOutlined />,
+      content: '提交后信息将流转OA审批',
+      onOk() {
+        onFinish(values);
+      },
+      onCancel() {
+        console.log('Cancel');
+      },
+    });
+  };
+  const onFinish = (values: any) => {
     const params = {
       ...values,
       orderType: values.orderType.join(','),
@@ -267,6 +296,7 @@ const App: React.FC = () => {
       }
     }
     delete params.contractTime;
+
     // 校验车牌
     const checkResult = checkPlateNumber(values.plateNumber);
     if (!checkResult) return;
@@ -344,10 +374,10 @@ const App: React.FC = () => {
         const _contractTime = [
           moment(contractStartTime, 'YYYY-MM-DD'),
           moment(contractEndTime, 'YYYY-MM-DD'),
-        ]
+        ];
         form.setFieldsValue({
           contractTime: _contractTime,
-        });     
+        });
         setContractTime(_contractTime);
       }
     });
@@ -450,7 +480,7 @@ const App: React.FC = () => {
         labelCol={{ span: 8 }}
         // labelCol={{ style: { width: 100 } }}
         wrapperCol={{ span: 16 }}
-        onFinish={onFinish}
+        onFinish={showConfirm}
         onFinishFailed={onFinishFailed}
         autoComplete="off"
         labelAlign="right"
@@ -578,7 +608,7 @@ const App: React.FC = () => {
               label="车主联系方式"
               name="phoneNumber"
               rules={[
-                { required: false },
+                { required: true },
                 () => ({
                   validator(_, value) {
                     const reg = /^1[3-9]{1}[0-9]{9}$/;
@@ -758,6 +788,37 @@ const App: React.FC = () => {
         </Row>
         <Row>
           <Col span={12}>
+            <Form.Item label="车型(国标分类)" name="fuelTypeCode" rules={[{ required: false }]}>
+              <Select
+                style={{ width: 280 }}
+                options={fuelTypeOptions}
+                fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
+                onChange={changeFuelType}
+              />
+            </Form.Item>
+          </Col>
+          <Col span={12}>
+            <Form.Item label="是否挂车" name="sfgc" rules={[{ required: false }]}>
+              <Select style={{ width: 280 }}>
+                <Option value={1}>是</Option>
+                <Option value={0}>否</Option>
+              </Select>
+            </Form.Item>
+          </Col>
+        </Row>
+        <Row>
+          <Col span={12}>
+            <Form.Item label="导航偏好设置" name="dhphsz" rules={[{ required: false }]}>
+              <Select
+                style={{ width: 280 }}
+                options={trunkRoutePolicy}
+                fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
+              />
+            </Form.Item>
+          </Col>
+        </Row>
+        <Row>
+          <Col span={12}>
             <Form.Item label="车辆内部长宽高" name="carDimensions" rules={[{ required: false }]}>
               <Input
                 style={{ width: 280 }}
@@ -852,7 +913,7 @@ const App: React.FC = () => {
         </Row>
         <Form.Item wrapperCol={{ offset: 8, span: 16 }}>
           <Button type="primary" htmlType="submit">
-            确定
+            提审
           </Button>
           <Button htmlType="button" onClick={cancelSubmit} style={{ marginLeft: '40px' }}>
             取消

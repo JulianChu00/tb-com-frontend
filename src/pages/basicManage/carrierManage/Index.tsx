@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2023-01-12 09:01:02
+ * @LastEditTime: 2023-04-20 14:07:18
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -25,7 +25,7 @@ import {
 import styles from './carrierStyle.less';
 import AddForm from './add/AddForm';
 import { getMomentDate, exportFile, isWeakRole } from '@/utils/utils';
-import { IMAGE_PATH, carrierType } from '@/utils/common';
+import { IMAGE_PATH, carrierType ,OAurl} from '@/utils/common';
 import { getRole } from '@/utils/session';
 import { LoadingG } from '@/components/Loading';
 import UploadFileModal from '@/components/Upload/UploadFileModal';
@@ -337,7 +337,9 @@ export default function Index() {
               key="1"
               type="primary"
               onClick={() => {
-                setAddFormVisible(true);
+                // setAddFormVisible(true);
+                window.open(OAurl)
+
               }}
             >
               新建
@@ -354,17 +356,17 @@ export default function Index() {
                 handleEdit();
               }}
             >
-              编辑
+              查看编辑
             </Button>,
-            <Button
-              key="3"
-              style={{ display: isAdmin ? 'block' : 'none' }}
-              disabled={!selectRowKey.length}
-              danger
-              onClick={showDeleteConfirm}
-            >
-              删除
-            </Button>,
+            // <Button
+            //   key="3"
+            //   style={{ display: isAdmin ? 'block' : 'none' }}
+            //   disabled={!selectRowKey.length}
+            //   danger
+            //   onClick={showDeleteConfirm}
+            // >
+            //   删除
+            // </Button>,
             <Button
               key="4"
               style={{ display: isAdmin ? 'block' : 'none' }}

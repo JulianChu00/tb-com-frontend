@@ -141,6 +141,14 @@ export default function Index() {
       search: false,
     },
     {
+      title: 'OA流水号',
+      width: 160,
+      ellipsis: true,
+      dataIndex: 'OANo',
+      key: 'OANo',
+      search: false,
+    },
+    {
       title: '审核内容',
       width: 160,
       ellipsis: true,
@@ -355,45 +363,45 @@ export default function Index() {
         options={false}
         rowSelection={rowSelection}
         tableAlertRender={false}
-        toolBarRender={() => [
-          <Space size={8} style={{ display: getBtnAuthority(currentUserRole) ? 'flex' : 'none' }}>
-            <Popconfirm
-              title="请确认对当前选择的数据进行批量审核通过，操作后不可回退，请确认！"
-              onConfirm={() => batchhandle('approved')}
-              okText="确定"
-              cancelText="取消"
-              placement="topRight"
-              className={styles.__popconfirm}
-            >
-              <Button key="approved" type="primary">
-                通过
-              </Button>
-            </Popconfirm>
-            <Popconfirm
-              title="请确认对当前选择的数据进行批量审核驳回，操作后不可回退，请确认！"
-              onConfirm={() => batchhandle('reject')}
-              okText="确定"
-              cancelText="取消"
-              placement="topRight"
-              className={styles.__popconfirm}
-            >
-              <Button key="reject" type="primary">
-                驳回
-              </Button>
-            </Popconfirm>
-            {/* <Popconfirm
-              title="删除所选数据?"
-              onConfirm={() => batchhandle('delete')}
-              okText="确定"
-              cancelText="取消"
-              className={styles.__popconfirm}
-            >
-              <Button key="batchDel" danger>
-                删除
-              </Button>
-            </Popconfirm> */}
-          </Space>,
-        ]}
+        // toolBarRender={() => [  //2.5版本去掉
+        //   <Space size={8} style={{ display: getBtnAuthority(currentUserRole) ? 'flex' : 'none' }}>
+        //     <Popconfirm
+        //       title="请确认对当前选择的数据进行批量审核通过，操作后不可回退，请确认！"
+        //       onConfirm={() => batchhandle('approved')}
+        //       okText="确定"
+        //       cancelText="取消"
+        //       placement="topRight"
+        //       className={styles.__popconfirm}
+        //     >
+        //       <Button key="approved" type="primary">
+        //         通过
+        //       </Button>
+        //     </Popconfirm>
+        //     <Popconfirm
+        //       title="请确认对当前选择的数据进行批量审核驳回，操作后不可回退，请确认！"
+        //       onConfirm={() => batchhandle('reject')}
+        //       okText="确定"
+        //       cancelText="取消"
+        //       placement="topRight"
+        //       className={styles.__popconfirm}
+        //     >
+        //       <Button key="reject" type="primary">
+        //         驳回
+        //       </Button>
+        //     </Popconfirm>
+        //     {/* <Popconfirm
+        //       title="删除所选数据?"
+        //       onConfirm={() => batchhandle('delete')}
+        //       okText="确定"
+        //       cancelText="取消"
+        //       className={styles.__popconfirm}
+        //     >
+        //       <Button key="batchDel" danger>
+        //         删除
+        //       </Button>
+        //     </Popconfirm> */}
+        //   </Space>,
+        // ]}
         rowKey="auditId"
         postData={(item) => {
           setLoading(false);

@@ -4,7 +4,7 @@ import moment from 'moment';
 import { useModel, history } from 'umi';
 import lodash from 'lodash';
 import { ProList } from '@ant-design/pro-components';
-import { Button, Space, Modal, message, Select, Badge } from 'antd';
+import { Button, Space, Modal, message, Select, Badge, Tag } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import { getCompanyOrigin } from '@/services/Basic';
 import {
@@ -529,6 +529,12 @@ export default function Index() {
                       {createTime ? <span>加入时间【{createTime}】</span> : ''}
                     </Space>
                   </div>
+                  <div>
+                    <Space size="small">
+                      <Tag>已通过</Tag>
+                      <span>审核人：【张三】</span>
+                    </Space>
+                  </div>
                   <div style={{ textAlign: 'right' }}>
                     <Button
                       type="primary"
@@ -607,6 +613,20 @@ export default function Index() {
             dataIndex: 'carSubAttributeCode',
             // 自己扩展的字段，主要用于筛选，不在列表中显示
             title: '车辆用途',
+            valueType: 'select',
+            valueEnum: formatDictData(carSubAttributeList),
+          },
+          clzt: {
+            dataIndex: 'clzt',
+            // 自己扩展的字段，主要用于筛选，不在列表中显示
+            title: '车辆状态',
+            valueType: 'select',
+            valueEnum: formatDictData(carSubAttributeList),
+          },
+          shzt: {
+            dataIndex: 'shzt',
+            // 自己扩展的字段，主要用于筛选，不在列表中显示
+            title: '审核状态',
             valueType: 'select',
             valueEnum: formatDictData(carSubAttributeList),
           },
