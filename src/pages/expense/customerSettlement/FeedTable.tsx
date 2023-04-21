@@ -3,7 +3,7 @@
  * @Description:客户结算单-饲料
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2023-02-24 13:31:59
+ * @LastEditTime: 2023-04-21 15:18:41
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -15,6 +15,8 @@ import { history, useActivate } from 'umi';
 import styles from '../expenseStyle.less';
 import styles1 from '@/pages/commonStyle.less';
 import moment from 'moment';
+import { openNewRoute } from '@/utils/utils';
+
 import {
   useCallbackState,
   exportData,
@@ -165,7 +167,8 @@ function FeedTable(props: any, ref: any) {
   const [yData, setYData] = useState(300); //table 纵向滚动距离
   const tableRef = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
-
+  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]); //选择表格Id
+  const [selectedRows, setSelectedRows] = useState([]); //选中表格数据
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
     pageNum: 1,
@@ -276,8 +279,13 @@ function FeedTable(props: any, ref: any) {
       const paramsItem = formParams[combinationParams[key]];
       queryParams[key] = paramsItem || [];
     }
-    // 如果是点击当前行操作
-    const params = record?.id ? { settleIdList: [record.id] } : queryParams;
+       // 如果是点击当前行操作
+    // 优先考虑行操作  其次是勾选数据 再次是查询参数
+    const params = record?.id
+      ? { settleIdList: [record.id] }
+      : selectedRowKeys.length
+      ? { settleIdList: selectedRowKeys }
+      : queryParams;
     return params;
   };
 
@@ -509,16 +517,33 @@ function FeedTable(props: any, ref: any) {
       }
       return;
     }
-    if (buttonType === 'rollback') {
+   // 再次修订
+   if (buttonType === 'rollback') {
+    if (dataParams.length) {
+      handleSaveData(dataParams, () => {
+        handlePigRollback(restRecord);
+      });
+    } else {
       handlePigRollback(restRecord);
-      return;
     }
+    return;
+  }
+  // 重新结算
+  if (buttonType === 'resettlement') {
+    if (dataParams.length) {
+      // TODO
+    } else {
+      handleResetSettlement(restRecord.transportOrderNo);
+    }
+    return;
+  }
     return;
   };
 
   // 点击运输单号 跳转运输单详情页
   const goToTransportOrderDetail = (orderNo: string) => {
-    history.push(`/logistics/transportOrder/transportOrderDetail?transportOrderNo=${orderNo}`);
+    openNewRoute(`/#/logistics/transportOrder/transportOrderDetail?transportOrderNo=${orderNo}`)
+    // history.push(`/logistics/transportOrder/transportOrderDetail?transportOrderNo=${orderNo}`);
   };
   // 人工计算
   const handlesetManualCalculation = (record: DataType) => {
@@ -676,7 +701,15 @@ function FeedTable(props: any, ref: any) {
       }
     });
   };
-
+  // 列表勾选相关
+  const onSelectChange = (newSelectedRowKeys: React.Key[], selectedRows: []) => {
+    setSelectedRowKeys(newSelectedRowKeys);
+    setSelectedRows(selectedRows);
+  };
+  const rowSelection = {
+    selectedRowKeys,
+    onChange: onSelectChange,
+  };
   const columns = [
     {
       title: '订单号',
@@ -1485,6 +1518,8 @@ function FeedTable(props: any, ref: any) {
         columns={columns}
         loading={loading}
         actionRef={tableRef}
+        rowSelection={rowSelection}
+
         formRef={formRef}
         pagination={false}
         options={false}
@@ -1500,6 +1535,7 @@ function FeedTable(props: any, ref: any) {
             onSapSave={handleSapSave}
             isCWBCheck={isCWBCheck}
             isZHBCheck={isZHBCheck}
+            selectedRows={selectedRows}
           />
         }
         toolBarRender={() => [
