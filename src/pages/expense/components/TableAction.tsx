@@ -202,7 +202,7 @@ export const LeftStatusAction = (props: any) => {
         <Button
           className={styles.tableActionBtn}
           key="resettlement"
-          disabled={isShowBtnByStatus(selectedRows, [1, 2])}
+          disabled={isShowBtnByStatus(selectedRows, [1, 2]) || !selectedRows.length}
           onClick={() => {
             handleShowConfirm('resettlement');
           }}
@@ -213,7 +213,7 @@ export const LeftStatusAction = (props: any) => {
         <Button
           className={styles.tableActionBtn}
           key="resettlement"
-          disabled={isShowBtnByStatus(selectedRows, [3, 4, 5, 6])}
+          disabled={isShowBtnByStatus(selectedRows, [3, 4, 5, 6]) || !selectedRows.length}
           onClick={() => {
             handleShowConfirm('resettlement');
           }}
@@ -266,7 +266,7 @@ export const LeftStatusAction = (props: any) => {
       ) : (
         ''
       )}
-      <br/>
+      <br />
       <span className={styles.remark}>
         *注意：核对完成后信息即流转到下一个环节，不可回退，请注意！
       </span>

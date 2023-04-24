@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-04-21 15:20:32
+ * @LastEditTime: 2023-04-24 10:21:21
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -586,11 +586,8 @@ function PigTable(props: any, ref: any) {
     }
     // 重新结算
     if (buttonType === 'resettlement') {
-      if (dataParams.length) {
-        // TODO
-      } else {
-        handleResetSettlement(restRecord.transportOrderNo);
-      }
+      const data = selectedRows.map((it: any) => it.transportOrderNo);
+      handleResetSettlement(data);
       return;
     }
     return;
@@ -730,7 +727,7 @@ function PigTable(props: any, ref: any) {
   };
 
   // 重新结算
-  const handleResetSettlement = (transportOrderNo: string) => {
+  const handleResetSettlement = (transportOrderNo: any) => {
     resetSettlement(transportOrderNo).then((res: any) => {
       if (res.code == 200) {
         message.success('重新结算成功');
@@ -1621,7 +1618,7 @@ function PigTable(props: any, ref: any) {
                   title="是否确认删除结算单及相关联的其他结算单？"
                   okText="确认"
                   cancelText="取消"
-                  onConfirm={() => handleResetSettlement(record.transportOrderNo)}
+                  onConfirm={() => handleResetSettlement([record.transportOrderNo])}
                 >
                   重新结算
                 </Popconfirm>

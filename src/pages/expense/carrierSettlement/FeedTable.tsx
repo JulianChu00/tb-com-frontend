@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-04-21 15:23:18
+ * @LastEditTime: 2023-04-24 10:22:10
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Input } from 'antd';
@@ -281,12 +281,12 @@ function FeedTable(props: any, ref: any) {
   const getAllCarrier = () => {
     queryAllCompany().then((res: any) => {
       if (res.code == 200) {
-        const data=res.data.map((it:any)=>{
+        const data = res.data.map((it: any) => {
           return {
-            value:it.depId,
-            label:it.depName
-          }
-        })
+            value: it.depId,
+            label: it.depName,
+          };
+        });
         setAllCarrier(data);
       }
     });
@@ -569,6 +569,12 @@ function FeedTable(props: any, ref: any) {
       handlePigRollback(restRecord);
       return;
     }
+    // 重新结算
+    if (buttonType === 'resettlement') {
+      const data = selectedRows.map((it: any) => it.transportOrderNo);
+      handleResetSettlement(data);
+      return;
+    }
     return;
   };
 
@@ -720,7 +726,7 @@ function FeedTable(props: any, ref: any) {
   };
 
   // 重新结算
-  const handleResetSettlement = (transportOrderNo: string) => {
+  const handleResetSettlement = (transportOrderNo: any) => {
     resetSettlement(transportOrderNo).then((res: any) => {
       if (res.code == 200) {
         message.success('重新结算成功');
@@ -730,8 +736,8 @@ function FeedTable(props: any, ref: any) {
       }
     });
   };
-   // 列表勾选相关
-   const onSelectChange = (newSelectedRowKeys: React.Key[], selectedRows: []) => {
+  // 列表勾选相关
+  const onSelectChange = (newSelectedRowKeys: React.Key[], selectedRows: []) => {
     setSelectedRowKeys(newSelectedRowKeys);
     setSelectedRows(selectedRows);
   };
@@ -1523,7 +1529,7 @@ function FeedTable(props: any, ref: any) {
                   title="是否确认删除结算单及相关联的其他结算单？"
                   okText="确认"
                   cancelText="取消"
-                  onConfirm={() => handleResetSettlement(record.transportOrderNo)}
+                  onConfirm={() => handleResetSettlement([record.transportOrderNo])}
                 >
                   重新结算
                 </Popconfirm>
@@ -1572,7 +1578,6 @@ function FeedTable(props: any, ref: any) {
       <ProTable
         className={styles.proTable}
         rowSelection={rowSelection}
-
         columns={columns}
         loading={loading}
         actionRef={tableRef}
@@ -1589,7 +1594,6 @@ function FeedTable(props: any, ref: any) {
             isCWBCheck={isCWBCheck}
             isZHBCheck={isZHBCheck}
             selectedRows={selectedRows}
-
           />
         }
         toolBarRender={() => [
