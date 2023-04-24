@@ -50,3 +50,7 @@ export const selectByFarmCode = async (params: any) => {
 export const getFeedUnitByCompanyCodes = async (params: any) => {
   return await apiPost(`/logistics/freightAttribution/getFeedUnitByCompanyCodes`, params);
 };
+// 查询所属大区
+export const queryAllRegion = async () => {
+  return await apiGet(`/logistics/freightAttribution/region/queryAll`, {});
+};

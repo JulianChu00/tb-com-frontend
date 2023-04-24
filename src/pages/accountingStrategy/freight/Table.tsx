@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-02-20 18:26:07
- * @LastEditTime: 2023-03-06 09:22:19
+ * @LastEditTime: 2023-04-13 16:21:53
  */
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { ProTable } from '@ant-design/pro-components';
@@ -17,6 +17,7 @@ import {
   updateCompany,
   saveFreightFarmRelation,
   saveFreightFarmRelationList,
+  queryAllRegion
 } from '@/services/Freight';
 import { history } from 'umi'; // 路由跳转
 import { ExclamationCircleOutlined } from '@ant-design/icons';
@@ -49,6 +50,7 @@ export default () => {
   const [originValues, setOriginValues] = useState({});
   const [selectItem, setSelectItem] = useState({}); //关联猪场行数据
   const [associatedFarmVisible, setAssociatedFarmVisible] = useState(false); //关联猪场弹窗
+  const [regionList, setRegionList] = useState([]); //所属大区下拉
 
   // 关联猪场
   const associatRecord = (record: any) => {
@@ -175,17 +177,22 @@ export default () => {
   };
   const initPage = () => {
     actionRef.current.reload();
+    getTableData()
     setSelectedRows([]);
     setSelectedRowKeys([]);
     Bus.emit('refreshTree');
   };
   // 表单操作
   const onSubmit = (values: any) => {
+    const {regionId}=values;
+    const currentRegion=regionList.find((it:any)=>it.id==regionId)
     if (operateType === '新增') {
       const params = {
         superiorId: companyId,
+        regionName:currentRegion?.regionName,
         ...values,
       };
+     
       addCompany(params).then((res: any) => {
         if (res.code == 200) {
           handleCancel();
@@ -195,8 +202,10 @@ export default () => {
     } else {
       const params = {
         depId: originValues.depId,
+        regionName:currentRegion?.regionName,
         ...values,
       };
+  
       updateCompany(params).then((res: any) => {
         if (res.code == 200) {
           handleCancel();
@@ -211,12 +220,22 @@ export default () => {
   const validateMessages = {
     required: '${label}必填',
   };
+  const getAllRegion=()=>{
+    queryAllRegion().then((res:any)=>{
+      if(res.code===200){
+        setRegionList(res.data || [])
+      }else{
+        setRegionList([])
+      }
+    })
+  }
   useEffect(() => {
     Bus.on('sendCompanyId', (data) => {
       setCompanyId(data.companyId);
       setCompanyName(data.companyName);
       actionRef.current?.reset();
       getTableData(data.companyId);
+      getAllRegion()
     });
   }, []);
   // 查看结算
@@ -467,6 +486,20 @@ export default () => {
                       },
                     ]}
                   />
+                </Form.Item>
+              </Col>
+            </Row>
+            <Row>
+              <Col span={12}>
+              <Form.Item label="所属部门/大区" name="regionId" >
+                  <Select
+                  >
+                    {
+                      regionList.map((it:any)=>{
+                        return <Select.Option value={it.id} key={it.id} labelInValue>{it.regionName}</Select.Option>
+                      })
+                    }
+                    </Select>
                 </Form.Item>
               </Col>
             </Row>
