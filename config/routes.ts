@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:52
- * @LastEditTime: 2023-04-19 16:06:36
+ * @LastEditTime: 2023-04-25 09:06:52
  */
 export default [
   {
@@ -223,6 +223,11 @@ export default [
         path: '/statistics/feed',
         name: '饲料报表',
         component: './statistics/feed/Index',
+      },
+      {
+        path: '/statistics/pig',
+        name: '生猪报表',
+        component: './statistics/pig/Index',
       },
     ],
   },
