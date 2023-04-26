@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-18 09:48:50
- * @LastEditTime: 2023-04-21 15:45:48
+ * @LastEditTime: 2023-04-26 10:12:17
  */
 import React from 'react';
 import { Button, Space, Modal, message } from 'antd';
@@ -175,6 +175,7 @@ export const LeftStatusAction = (props: any) => {
         <Button
           className={styles.tableActionBtn}
           key="compositeSubmit"
+          disabled={isShowBtnByStatus(selectedRows, [1,2])}
           onClick={() => {
             handleShowConfirm('compositeSubmit');
           }}
@@ -192,6 +193,7 @@ export const LeftStatusAction = (props: any) => {
           onClick={() => {
             handleShowConfirm('financeSubmit');
           }}
+          disabled={isShowBtnByStatus(selectedRows, [3,4])}
         >
           财务核对完成
         </Button>
@@ -243,6 +245,7 @@ export const LeftStatusAction = (props: any) => {
         <Button
           className={styles.tableActionBtn}
           key="sapSubmit"
+          disabled={isShowBtnByStatus(selectedRows, [5,6])}
           onClick={() => {
             handleShowConfirm('sapSubmit');
           }}
