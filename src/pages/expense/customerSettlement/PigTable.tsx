@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2023-04-24 10:19:40
+ * @LastEditTime: 2023-04-26 09:34:49
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -389,8 +389,7 @@ function PigTable(props: any, ref: any) {
   // 综合部核对完成
   const handleCompositeSubmit = (record: any) => {
     const params = getSubmitParams(record);
-    console.log(params, 'params');
-    return;
+    
     customerPigCompositeSubmit({ ...params }).then((res: any) => {
       if (res.code === 200) {
         message.success('综合部核对成功');
