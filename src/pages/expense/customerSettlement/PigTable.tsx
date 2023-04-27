@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2023-02-27 11:38:26
+ * @LastEditTime: 2023-04-26 09:34:49
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -14,6 +14,7 @@ import ProTable from '@ant-design/pro-table';
 import styles from '../expenseStyle.less';
 import { history, useActivate } from 'umi';
 import styles1 from '@/pages/commonStyle.less';
+import { openNewRoute } from '@/utils/utils';
 import moment from 'moment';
 import {
   useCallbackState,
@@ -166,6 +167,8 @@ function PigTable(props: any, ref: any) {
   const [yData, setYData] = useState(300); //table 纵向滚动距离
   const tableRef = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
+  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]); //选择表格Id
+  const [selectedRows, setSelectedRows] = useState([]); //选中表格数据
 
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
@@ -238,8 +241,10 @@ function PigTable(props: any, ref: any) {
       settleTimeEnd: settleTime && moment(settleTime[1]).format('YYYY-MM-DD'),
       stateOperateTimeStart: stateOperateTime && moment(stateOperateTime[0]).format('YYYY-MM-DD'),
       stateOperateTimeEnd: stateOperateTime && moment(stateOperateTime[1]).format('YYYY-MM-DD'),
-      transportCreateTimeStart: transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
-      transportCreateTimeEnd: transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
+      transportCreateTimeStart:
+        transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
+      transportCreateTimeEnd:
+        transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
       specialSwitch:
         Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
     };
@@ -254,8 +259,15 @@ function PigTable(props: any, ref: any) {
   // 综合部、财务部、上传sap参数组织
   const getSubmitParams = (record?: DataType) => {
     const formParams = formRef?.current?.getFieldsValue();
-    const { settleTime, stateOperateTime, transportCreateTime, carrierName, stateDesc, plateNumber, ...restParams } =
-      formParams;
+    const {
+      settleTime,
+      stateOperateTime,
+      transportCreateTime,
+      carrierName,
+      stateDesc,
+      plateNumber,
+      ...restParams
+    } = formParams;
     const queryParams = {
       ...restParams,
       settleTimeStart: settleTime ? moment(settleTime[0]).format('YYYY-MM-DD') : '',
@@ -264,15 +276,22 @@ function PigTable(props: any, ref: any) {
         ? moment(stateOperateTime[0]).format('YYYY-MM-DD')
         : '',
       stateOperateTimeEnd: stateOperateTime ? moment(stateOperateTime[1]).format('YYYY-MM-DD') : '',
-      transportCreateTimeStart: transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
-      transportCreateTimeEnd: transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
+      transportCreateTimeStart:
+        transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
+      transportCreateTimeEnd:
+        transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
     };
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
       queryParams[key] = paramsItem || [];
     }
     // 如果是点击当前行操作
-    const params = record?.id ? { settleIdList: [record.id] } : queryParams;
+    // 优先考虑行操作  其次是勾选数据 再次是查询参数
+    const params = record?.id
+      ? { settleIdList: [record.id] }
+      : selectedRowKeys.length
+      ? { settleIdList: selectedRowKeys }
+      : queryParams;
     return params;
   };
 
@@ -370,6 +389,7 @@ function PigTable(props: any, ref: any) {
   // 综合部核对完成
   const handleCompositeSubmit = (record: any) => {
     const params = getSubmitParams(record);
+    
     customerPigCompositeSubmit({ ...params }).then((res: any) => {
       if (res.code === 200) {
         message.success('综合部核对成功');
@@ -407,13 +427,28 @@ function PigTable(props: any, ref: any) {
   // 再次修订
   const handlePigRollback = (record: DataType) => {
     const params = getSubmitParams(record);
+
     customerPigRollback({ ...params }).then((res: any) => {
       if (res.code === 200) {
         message.success('再次修订成功');
         refreshData();
       } else {
-        message.error(res.msg || '再次修订失败');
+        showErrorModal(res.mag);
       }
+    });
+  };
+  // 展示报错提示弹窗
+  const showErrorModal = (msg: string) => {
+    Modal.error({
+      title: '操作失败提醒',
+      okText: '关闭',
+      content: (
+        <div>
+          {msg}
+          <br />
+          <span>以上结算单操作失败，请确认关联结算单信息</span>
+        </div>
+      ),
     });
   };
   // 保存数据接口
@@ -474,6 +509,7 @@ function PigTable(props: any, ref: any) {
       }
       return;
     }
+    // 综合部核对
     if (buttonType === 'composite') {
       if (dataParams.length) {
         // 有改动数据---先保存 再操作
@@ -507,14 +543,27 @@ function PigTable(props: any, ref: any) {
     }
     // 再次修订
     if (buttonType === 'rollback') {
-      handlePigRollback(restRecord);
+      if (dataParams.length) {
+        handleSaveData(dataParams, () => {
+          handlePigRollback(restRecord);
+        });
+      } else {
+        handlePigRollback(restRecord);
+      }
+      return;
+    }
+    // 重新结算
+    if (buttonType === 'resettlement') {
+      const data=selectedRows.map((it:any)=>it.transportOrderNo)
+      handleResetSettlement(data);
       return;
     }
     return;
   };
   // 点击运输单号 跳转运输单详情页
   const goToTransportOrderDetail = (orderNo: string) => {
-    history.push(`/logistics/transportOrder/transportOrderDetail?transportOrderNo=${orderNo}`);
+    openNewRoute(`/#/logistics/transportOrder/transportOrderDetail?transportOrderNo=${orderNo}`);
+    // history.push(`/logistics/transportOrder/transportOrderDetail?transportOrderNo=${orderNo}`);
   };
   // 人工计算
   const handlesetManualCalculation = (record: DataType) => {
@@ -667,15 +716,25 @@ function PigTable(props: any, ref: any) {
   };
 
   // 重新结算
-  const handleResetSettlement = (transportOrderNo: string) => {
+  const handleResetSettlement = (transportOrderNo: any) => {
+
     resetSettlement(transportOrderNo).then((res: any) => {
       if (res.code == 200) {
         message.success('重新结算成功');
         refreshData();
       } else {
-        message.error(res.msg || '重新结算失败！');
+        showErrorModal(res.msg);
       }
     });
+  };
+  // 列表勾选相关
+  const onSelectChange = (newSelectedRowKeys: React.Key[], selectedRows: []) => {
+    setSelectedRowKeys(newSelectedRowKeys);
+    setSelectedRows(selectedRows);
+  };
+  const rowSelection = {
+    selectedRowKeys,
+    onChange: onSelectChange,
   };
 
   const columns = [
@@ -740,7 +799,7 @@ function PigTable(props: any, ref: any) {
           endPoint,
           manageCompanyDesc,
           carCarrierName, // 车辆的承运商名称
-          carManageCompanyDesc // 车辆管理公司名称
+          carManageCompanyDesc, // 车辆管理公司名称
         } = record;
         return (
           <Tooltip
@@ -1155,7 +1214,7 @@ function PigTable(props: any, ref: any) {
                 />
               );
             }
-            return <span>{text||0}</span>;
+            return <span>{text || 0}</span>;
           },
         },
         {
@@ -1666,14 +1725,15 @@ function PigTable(props: any, ref: any) {
             ) : (
               ''
             )}
-            {([1,2].includes(stateCode) && isZHBCheck) || ([3,4,5,6].includes(stateCode) && isCWBCheck) ? (
+            {([1, 2].includes(stateCode) && isZHBCheck) ||
+            ([3, 4, 5, 6].includes(stateCode) && isCWBCheck) ? (
               <div style={{ color: '#1890ff', cursor: 'pointer' }}>
                 <Popconfirm
                   placement="topRight"
                   title="是否确认删除结算单及相关联的其他结算单？"
                   okText="确认"
                   cancelText="取消"
-                  onConfirm={() => handleResetSettlement(record.transportOrderNo)}
+                  onConfirm={() => handleResetSettlement([record.transportOrderNo])}
                 >
                   重新结算
                 </Popconfirm>
@@ -1722,6 +1782,7 @@ function PigTable(props: any, ref: any) {
 
       <ProTable
         className={styles.proTable}
+        rowSelection={rowSelection}
         columns={columns}
         loading={loading}
         actionRef={tableRef}
@@ -1740,6 +1801,7 @@ function PigTable(props: any, ref: any) {
             onSapSave={handleSapSave}
             isCWBCheck={isCWBCheck}
             isZHBCheck={isZHBCheck}
+            selectedRows={selectedRows}
           />
         }
         toolBarRender={() => [

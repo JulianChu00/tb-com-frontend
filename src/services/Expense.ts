@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-16 13:13:03
- * @LastEditTime: 2022-11-28 15:55:00
+ * @LastEditTime: 2023-04-24 10:19:14
  */
 // import axios from 'axios';
 import { apiPost, apiGet } from '@/utils/axiosFn';
@@ -341,5 +341,5 @@ export const monDataDiffExport = async (data: any) => {
 };
 // 重新结算
 export const resetSettlement = async (data: any) => {
-  return await apiPost(`/logistics/transportOrder/resetSettlement?transportOrderNo=${data}`,'');
+  return await apiPost(`/logistics/transportOrder/resetSettlement`,data);
 };

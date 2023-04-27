@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-04-19 15:48:03
- * @LastEditTime: 2023-04-20 09:18:20
+ * @LastEditTime: 2023-04-27 10:23:51
  */
 import React, { useEffect, useState } from 'react';
 import Iframe from '@/components/Iframe/index';
@@ -24,12 +24,15 @@ export default function Index() {
     getOwnRoleRegionList().then((res: any) => {
       if (res.code == 200) {
         const data = res.data.filter((it: any) => it.email == '3');
-        const deptArr =data.map((it: any) => it.deptId) || [];
+        const deptArr = data.map((it: any) => it.deptId) || [];
 
         const deptId = deptArr.toString();
         // 具有多个大区权限的 默认看见图表
-        const iframeObj = deptsData.length > 1 ? iframeSrcObj.feedChart : iframeSrcObj.feedTable;
-        const src = `${iframeObj}&fine_username=${currentUser?.userName}&dept_id=${deptId}`;
+        const iframeObj = deptsData.length >1 ? iframeSrcObj.feedChart : iframeSrcObj.feedTable;
+        let src = `${iframeObj}&fine_username=${currentUser?.userName}&dept_id=${deptId}`;
+        if(deptsData.length ==1){
+          src = `${iframeObj}&fine_username=${currentUser?.userName}&dept_id=${deptId}&hidden_button=1`;
+        }
         setSrc(src);
       }
     });

@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-19 08:32:28
- * @LastEditTime: 2023-02-24 14:23:09
+ * @LastEditTime: 2023-04-21 10:32:06
  */
 
 import { useEffect, useState, useRef } from 'react';
@@ -780,4 +780,21 @@ export const compare2Obj = (newobj, oldobj) => {
   }
   return result
 }
-
+/**
+ * @description:新窗口打开路由文件
+ * @param  跳转路由
+ * @returns 
+ */
+export const openNewRoute=(pathname)=>{
+  let url = window.location.href;
+  url = url.substring(0, url.lastIndexOf('/#/'));
+  let link = document.createElement('a');
+  link.href = url + pathname;
+  //新页面打开
+  link.target = '_blank';
+  // 其他浏览器未测试
+  link.rel = 'opener';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
