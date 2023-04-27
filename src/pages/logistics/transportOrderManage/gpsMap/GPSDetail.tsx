@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-04-26 13:23:06
- * @LastEditTime: 2023-04-27 11:34:33
+ * @LastEditTime: 2023-04-27 15:10:37
  */
 import React, { useEffect, useState } from 'react';
 import { Button, Form, Row, Col, Input, DatePicker, Select, Space } from 'antd';
@@ -252,6 +252,7 @@ export default function GPSDetail() {
     handlePlay,
     playState,
     playTime,
+    mapDetail
   };
   return (
     <div>
