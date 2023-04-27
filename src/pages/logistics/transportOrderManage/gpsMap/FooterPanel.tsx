@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-04-27 15:06:22
- * @LastEditTime: 2023-04-27 15:10:08
+ * @LastEditTime: 2023-04-27 15:29:23
  */
 import React from 'react';
 import { Tabs } from 'antd';
@@ -28,7 +28,7 @@ export default function FooterPanel(props: any) {
           <TrackPlayback {...trackProps} />
         </Tabs.TabPane>
         <Tabs.TabPane tab="停车点" key="2">
-          <ParkTable data={mapDetail.parkArray || []} />
+          <ParkTable dataSource ={mapDetail?.parkArray || []} />
         </Tabs.TabPane>
         <Tabs.TabPane tab="位置信息" key="3">
           Content of Tab Pane 3

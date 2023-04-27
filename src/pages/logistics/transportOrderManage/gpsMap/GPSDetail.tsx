@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-04-26 13:23:06
- * @LastEditTime: 2023-04-27 15:10:37
+ * @LastEditTime: 2023-04-27 15:37:30
  */
 import React, { useEffect, useState } from 'react';
 import { Button, Form, Row, Col, Input, DatePicker, Select, Space } from 'antd';
@@ -34,9 +34,9 @@ export default function GPSDetail() {
   };
   const queryMapDta = () => {
     if (mapData.code == 200) {
-      console.log(mapData,'mapData')
+      console.log(mapData, 'mapData');
       setMapData(mapData);
-      setMapDetail(mapData);
+      setMapDetail(mapData.data);
     }
   };
   useEffect(() => {
@@ -84,7 +84,7 @@ export default function GPSDetail() {
     display_polyline(path);
   };
   const moveCar = (type: string) => {
-    const { trackArray } = mapDetail.data;
+    const { trackArray } = mapDetail;
     const new_trackArray = trackArray
       .map((it) => {
         return {
@@ -99,7 +99,7 @@ export default function GPSDetail() {
     const startPoint = new_trackArray[0];
     //创建mareker（小车）
     if (car) {
-      // handleCarPlay(car,type,path,dis);
+      handleCarPlay(car,type,path,dis);
       return;
     }
     car = new TMap.MultiMarker({
@@ -129,9 +129,9 @@ export default function GPSDetail() {
         },
       ],
     });
-    // handleCarPlay(car,type,path,dis);
+    handleCarPlay(car,type,path,dis);
   };
-  const handleCarPlay = (car:any,type: string,path:any,dis:number) => {
+  const handleCarPlay = (car: any, type: string, path: any, dis: number) => {
     if (type === 'start') {
       // //调用moveAlong，实现小车移动
       car.moveAlong(
@@ -252,7 +252,7 @@ export default function GPSDetail() {
     handlePlay,
     playState,
     playTime,
-    mapDetail
+    mapDetail,
   };
   return (
     <div>
