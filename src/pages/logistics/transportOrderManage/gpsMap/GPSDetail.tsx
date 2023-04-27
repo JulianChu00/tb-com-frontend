@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-04-26 13:23:06
- * @LastEditTime: 2023-04-26 16:57:03
+ * @LastEditTime: 2023-04-27 10:15:35
  */
 import React, { useEffect, useState } from 'react';
 import { Button, Form, Row, Col, Input, DatePicker, Select, Space } from 'antd';
@@ -40,8 +40,29 @@ export default function GPSDetail() {
   };
   useEffect(() => {
     initMap();
+    return () => {
+      clearOverlays();
+    };
   }, []);
-
+  //清除覆盖层
+  const clearOverlays = () => {
+    if (marker) {
+      marker.remove('marker-layer');
+      marker.setMap(null);
+      marker = null;
+    }
+    if (car) {
+      car.remove('car-layer');
+      car.setMap(null);
+      car = null;
+    }
+    if (polylineLayer) {
+      polylineLayer.setMap(null);
+      polylineLayer.remove('polyline-layer');
+      polylineLayer = null;
+    }
+    map = null;
+  };
   // 设置地图相关
   const setMapData = (data: any) => {
     const { trackArray } = data.data;
@@ -61,7 +82,7 @@ export default function GPSDetail() {
     setMapCenter(startPoint, endPoint);
     display_polyline(path);
   };
-  const moveCar = () => {
+  const moveCar = (type: string) => {
     const { trackArray } = mapDetail.data;
     const new_trackArray = trackArray
       .map((it) => {
@@ -103,19 +124,28 @@ export default function GPSDetail() {
         },
       ],
     });
-    // //调用moveAlong，实现小车移动
-    car.moveAlong(
-      {
-        car: {
-          //设置让"car"沿"path"移动，速度70公里/小时
-          path,
-          speed: getSpeed(dis, playTime),
+    console.log(type, 'type');
+    if (type === 'start') {
+      console.log('000');
+      // //调用moveAlong，实现小车移动
+      car.moveAlong(
+        {
+          car: {
+            //设置让"car"沿"path"移动，速度70公里/小时
+            path,
+            speed: getSpeed(dis, playTime),
+          },
         },
-      },
-      {
-        autoRotation: true, //车头始终向前（沿路线自动旋转）
-      },
-    );
+        {
+          autoRotation: true, //车头始终向前（沿路线自动旋转）
+        },
+      );
+    } else if (type === 'stop') {
+      console.log(11111);
+      car.pauseMove();
+    } else if (type === 'continue') {
+      car.resumeMove();
+    }
   };
   // 标记起点 终点
   const setMarker = (from: any, to: any) => {
@@ -209,8 +239,9 @@ export default function GPSDetail() {
     });
   };
   const handlePlay = (val: string) => {
+    console.log(val, 'valaaaa');
     setPlayState(val);
-    moveCar();
+    moveCar(val);
   };
   const footerProps = {
     setPlayTime,

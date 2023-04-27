@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2023-04-26 13:25:22
- * @LastEditTime: 2023-04-26 17:01:38
+ * @LastEditTime: 2023-04-27 10:02:43
  */
 .map_title {
   display: flex;
@@ -82,16 +82,22 @@
         height: 100%;
         padding: 0 16px;
         .right_slider {
+          position: relative;
           width: 500px;
           height: 20px;
           margin: 8px 0;
           overflow: hidden;
           background-color: #ccc;
           border-radius: 10px;
+
           .slider_content {
             height: 20px;
             background: #12c2e9;
             border-radius: 10px;
+          }
+          .car_img {
+            position: absolute;
+            top: -5px;
           }
         }
 
