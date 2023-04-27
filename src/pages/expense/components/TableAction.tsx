@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-18 09:48:50
- * @LastEditTime: 2023-04-27 16:11:40
+ * @LastEditTime: 2023-04-27 16:40:22
  */
 import React from 'react';
 import { Button, Space, Modal, message } from 'antd';
@@ -205,6 +205,7 @@ export const LeftStatusAction = (props: any) => {
         className={styles.tableActionBtn}
         key="resettlement"
         disabled={
+          isCWBCheck &&isZHBCheck ?false:
           (!isShowBtnByStatus(selectedRows, [1, 2]) && isZHBCheck) ||
           (!isShowBtnByStatus(selectedRows, [3, 4, 5, 6]) && isCWBCheck) ?false:true
         }
