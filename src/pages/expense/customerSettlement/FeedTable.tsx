@@ -3,7 +3,7 @@
  * @Description:客户结算单-饲料
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2023-04-24 10:20:53
+ * @LastEditTime: 2023-04-27 15:49:47
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -304,6 +304,8 @@ function FeedTable(props: any, ref: any) {
   const refreshData = () => {
     // ref?.current?.reload(); // 刷新表格数据
     queryCustomerFeedList();
+    setSelectedRowKeys([])
+    setSelectedRows([])
   };
 
   const handleReset = () => {
