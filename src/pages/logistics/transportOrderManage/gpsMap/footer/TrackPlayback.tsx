@@ -1,9 +1,16 @@
 /*
+ * @fileTile: 
+ * @Description: 
+ * @Autor: zsf
+ * @Date: 2023-04-27 10:25:57
+ * @LastEditTime: 2023-04-27 11:34:01
+ */
+/*
  * @fileTile:
  * @Description: 轨迹回放面板
  * @Autor: zsf
  * @Date: 2023-04-26 14:12:58
- * @LastEditTime: 2023-04-27 10:15:07
+ * @LastEditTime: 2023-04-27 11:24:32
  */
 
 import React, { useState } from 'react';
@@ -26,20 +33,41 @@ const btnOption = [
     label: '继续播放',
   },
 ];
+let timeOut;
 export default function TrackPlayback(props: any) {
   const { setPlayTime, handlePlay, playState, playTime } = props;
   const [btnStatus, setBtnStatus] = useState('');
   const [speed, setSpeed] = useState(1);
-//  切换播放状态
+  const [sliderStep, setStep] = useState(0);
+  //  切换播放状态
   const handleChangeStatus = (value: string) => {
     setBtnStatus(value);
     handlePlay(value);
+    if (value === btnStatus) return; //禁止点击同一个按钮
+    if (value === 'stop') {
+      clearTimeout(timeOut);
+    } else {
+     
+      timeOut = setInterval(() => {
+        console.log(sliderStep,20 / speed)
+        if (sliderStep > 20 / speed) {
+          console.log(1111);
+
+          clearTimeout(timeOut);
+          return;
+        }
+        setStep((v) => v + 1);
+      }, 1000);
+    }
   };
   // 设置速度
   const handleChange = (val: number) => {
     setSpeed(val);
     setPlayTime(20 / val);
   };
+  // 进度条每一秒前进的距离
+  const sliderItem = 500 / (20 / speed);
+  console.log(sliderStep, 'sliderStep');
   return (
     <div className={styles.track_panel}>
       <div className={styles.left}>
@@ -52,9 +80,12 @@ export default function TrackPlayback(props: any) {
         <div className={styles.right_slider}>
           <div
             className={styles.slider_content}
-            style={{ width: playState == 'start' ? 500 : 0, transition: `all ${playTime}s` }}
+            style={{ width: sliderStep * sliderItem, transition: `all 1s` }}
           ></div>
-          <div className={styles.car_img}>
+          <div
+            className={styles.car_img}
+            style={{ left: !sliderStep ? 0 : sliderStep * sliderItem - 10, transition: `all 1s` }}
+          >
             <img src={`${IMAGE_PATH}/car1.png`} />
           </div>
         </div>

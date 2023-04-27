@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-04-26 13:23:06
- * @LastEditTime: 2023-04-27 10:15:35
+ * @LastEditTime: 2023-04-27 11:34:33
  */
 import React, { useEffect, useState } from 'react';
 import { Button, Form, Row, Col, Input, DatePicker, Select, Space } from 'antd';
@@ -34,6 +34,7 @@ export default function GPSDetail() {
   };
   const queryMapDta = () => {
     if (mapData.code == 200) {
+      console.log(mapData,'mapData')
       setMapData(mapData);
       setMapDetail(mapData);
     }
@@ -95,10 +96,12 @@ export default function GPSDetail() {
 
     var path = new_trackArray;
     const dis = 1229 * 1000;
-    var path = new_trackArray;
     const startPoint = new_trackArray[0];
     //创建mareker（小车）
-    if (car) return;
+    if (car) {
+      // handleCarPlay(car,type,path,dis);
+      return;
+    }
     car = new TMap.MultiMarker({
       id: 'car-layer',
       map: map,
@@ -110,6 +113,8 @@ export default function GPSDetail() {
             x: 16,
             y: 32,
           },
+          width: 32,
+          height: 32,
           faceTo: 'map', //取’map’让小车贴于地面，faceTo取值说明请见下文图示
           // rotate: 180, //初始小车朝向（正北0度，顺时针一周为360度，180为正南）
           src: `${IMAGE_PATH}/car.png`, //小车图片（图中小车车头向上，即正北0度）
@@ -124,9 +129,10 @@ export default function GPSDetail() {
         },
       ],
     });
-    console.log(type, 'type');
+    // handleCarPlay(car,type,path,dis);
+  };
+  const handleCarPlay = (car:any,type: string,path:any,dis:number) => {
     if (type === 'start') {
-      console.log('000');
       // //调用moveAlong，实现小车移动
       car.moveAlong(
         {
@@ -141,7 +147,6 @@ export default function GPSDetail() {
         },
       );
     } else if (type === 'stop') {
-      console.log(11111);
       car.pauseMove();
     } else if (type === 'continue') {
       car.resumeMove();
@@ -239,7 +244,6 @@ export default function GPSDetail() {
     });
   };
   const handlePlay = (val: string) => {
-    console.log(val, 'valaaaa');
     setPlayState(val);
     moveCar(val);
   };
