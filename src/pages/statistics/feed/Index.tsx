@@ -24,11 +24,11 @@ export default function Index() {
     getOwnRoleRegionList().then((res: any) => {
       if (res.code == 200) {
         const data = res.data.filter((it: any) => it.email == '3');
-        const deptArr =data.map((it: any) => it.deptId) || [];
+        const deptArr = data.map((it: any) => it.deptId) || [];
 
         const deptId = deptArr.toString();
         // 具有多个大区权限的 默认看见图表
-        const iframeObj = deptsData.length > 1 ? iframeSrcObj.feedChart : iframeSrcObj.feedTable;
+        const iframeObj = deptsData.length == 7 ? iframeSrcObj.feedChart : iframeSrcObj.feedTable;
         const src = `${iframeObj}&fine_username=${currentUser?.userName}&dept_id=${deptId}`;
         setSrc(src);
       }
