@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-04-19 15:48:03
- * @LastEditTime: 2023-04-27 09:03:48
+ * @LastEditTime: 2023-04-27 09:54:51
  */
 import React, { useEffect, useState } from 'react';
 import Iframe from '@/components/Iframe/index';
@@ -28,7 +28,7 @@ export default function Index() {
 
         const deptId = deptArr.toString();
         // 具有多个大区权限的 默认看见图表
-        const iframeObj = deptsData.length ==7 ? iframeSrcObj.pigChart : iframeSrcObj.pigTable;
+        const iframeObj = deptsData.length >1 ? iframeSrcObj.pigChart : iframeSrcObj.pigTable;
         const src = `${iframeObj}&fine_username=${currentUser?.userName}&dept_id=${deptId}`;
         setSrc(src);
       }
