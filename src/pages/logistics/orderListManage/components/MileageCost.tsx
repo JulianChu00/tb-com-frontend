@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-29 08:46:19
- * @LastEditTime: 2023-04-12 08:56:44
+ * @LastEditTime: 2023-04-26 13:26:14
  */
 /*
  * @fileTile: 里程&费用信息
@@ -26,6 +26,7 @@ import {
   message,
   Modal,
 } from 'antd';
+import { history } from 'umi';
 import styles from '../dispatchStyle.less';
 import { queryAllCompany } from '@/services/Freight';
 import { SyncOutlined, LoadingOutlined, ExclamationCircleOutlined } from '@ant-design/icons';
@@ -55,6 +56,9 @@ export default function MileageCost(props: any) {
 
   const publish = usePublish();
 
+  const handleGPS=()=>{
+    history.push('/logistics/transportOrder/GPSDetail')
+  }
   // 同步mileageAndFeeInfo
   const inputOnChange = (value: any, target: object, key: string) => {
     const subObj = { ...target, [key.split('.')[1]]: value };
@@ -602,8 +606,8 @@ export default function MileageCost(props: any) {
                 }}
               />
             </Descriptions.Item>
-            <Descriptions.Item label="" className={styles.rowStyle}>
-              <></>
+            <Descriptions.Item label="GPS运输形成" className={styles.rowStyle}>
+              <Button type='link' onClick={handleGPS}>查询GPS运输行程</Button>
             </Descriptions.Item>
             <Descriptions.Item label="装货到达里程" className={styles.rowStyle}>
               <InputNumber

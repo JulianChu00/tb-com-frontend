@@ -1,0 +1,234 @@
+/*
+ * @fileTile:
+ * @Description:
+ * @Autor: zsf
+ * @Date: 2023-04-26 13:23:06
+ * @LastEditTime: 2023-04-26 16:57:03
+ */
+import React, { useEffect, useState } from 'react';
+import { Button, Form, Row, Col, Input, DatePicker, Select, Space } from 'antd';
+import styles from './mapdetail.less';
+import LeftPanle from './LeftPanle';
+import FooterPanel from './FooterPanel';
+import { mapData } from './data';
+import { IMAGE_PATH } from '@/utils/common';
+
+var map, marker, polylineLayer, markerArr, car;
+
+function getSpeed(dis: number, time: number) {
+  // km/h换算成m/s
+  const speed = ((dis / time) * 3600) / 1000;
+  return speed;
+}
+export default function GPSDetail() {
+  const [playTime, setPlayTime] = useState(20); //播放速度 默认20s播放完毕
+  const [playState, setPlayState] = useState(''); //播放状态
+  const [mapDetail, setMapDetail] = useState(); //地图数据
+  const initMap = () => {
+    if (!map) {
+      map = new TMap.Map(document.getElementById('container'), {
+        viewMode: '2D',
+      });
+    }
+    queryMapDta();
+  };
+  const queryMapDta = () => {
+    if (mapData.code == 200) {
+      setMapData(mapData);
+      setMapDetail(mapData);
+    }
+  };
+  useEffect(() => {
+    initMap();
+  }, []);
+
+  // 设置地图相关
+  const setMapData = (data: any) => {
+    const { trackArray } = data.data;
+    const new_trackArray = trackArray
+      .map((it) => {
+        return {
+          ...it,
+          point: new TMap.LatLng(it.lat / 600000, it.lon / 600000),
+        };
+      })
+      .map((it) => it.point);
+
+    var path = new_trackArray;
+    const startPoint = new_trackArray[0];
+    const endPoint = new_trackArray[new_trackArray.length - 1];
+    setMarker(startPoint, endPoint);
+    setMapCenter(startPoint, endPoint);
+    display_polyline(path);
+  };
+  const moveCar = () => {
+    const { trackArray } = mapDetail.data;
+    const new_trackArray = trackArray
+      .map((it) => {
+        return {
+          ...it,
+          point: new TMap.LatLng(it.lat / 600000, it.lon / 600000),
+        };
+      })
+      .map((it) => it.point);
+
+    var path = new_trackArray;
+    const dis = 1229 * 1000;
+    var path = new_trackArray;
+    const startPoint = new_trackArray[0];
+    //创建mareker（小车）
+    if (car) return;
+    car = new TMap.MultiMarker({
+      id: 'car-layer',
+      map: map,
+      styles: {
+        //样式设置
+        'car-down': new TMap.MarkerStyle({
+          anchor: {
+            //图片中心的像素位置（小车会保持车头朝前，会以中心位置进行转向）
+            x: 16,
+            y: 32,
+          },
+          faceTo: 'map', //取’map’让小车贴于地面，faceTo取值说明请见下文图示
+          // rotate: 180, //初始小车朝向（正北0度，顺时针一周为360度，180为正南）
+          src: `${IMAGE_PATH}/car.png`, //小车图片（图中小车车头向上，即正北0度）
+        }),
+      },
+      geometries: [
+        {
+          //小车marker的位置信息
+          id: 'car', //因MultiMarker支持包含多个点标记，因此要给小车一个id
+          styleId: 'car-down', //绑定样式
+          position: startPoint, //初始坐标位置
+        },
+      ],
+    });
+    // //调用moveAlong，实现小车移动
+    car.moveAlong(
+      {
+        car: {
+          //设置让"car"沿"path"移动，速度70公里/小时
+          path,
+          speed: getSpeed(dis, playTime),
+        },
+      },
+      {
+        autoRotation: true, //车头始终向前（沿路线自动旋转）
+      },
+    );
+  };
+  // 标记起点 终点
+  const setMarker = (from: any, to: any) => {
+    if (marker) return;
+    marker = new TMap.MultiMarker({
+      id: 'marker-layer',
+      map: map,
+      styles: {
+        start: new TMap.MarkerStyle({
+          width: 25,
+          height: 35,
+          anchor: { x: 16, y: 32 },
+          src: `${IMAGE_PATH}/start.png`,
+        }),
+        end: new TMap.MarkerStyle({
+          width: 25,
+          height: 35,
+          anchor: { x: 16, y: 32 },
+          src: `${IMAGE_PATH}/end.png`,
+        }),
+      },
+      geometries: [
+        {
+          id: 'start',
+          styleId: 'start',
+          position: from,
+        },
+        {
+          id: 'end',
+          styleId: 'end',
+          position: to,
+        },
+      ],
+    });
+  };
+  const display_polyline = (pl) => {
+    if (polylineLayer) return;
+    //创建 MultiPolyline显示折线
+    polylineLayer = new TMap.MultiPolyline({
+      id: 'polyline-layer', //图层唯一标识
+      map: map, //绘制到目标地图
+      //折线样式定义
+      styles: {
+        style_blue: new TMap.PolylineStyle({
+          color: '#3777FF', //线填充色
+          width: 8, //折线宽度
+          borderWidth: 5, //边线宽度
+          borderColor: '#FFF', //边线颜色
+          lineCap: 'round', //线端头方式
+        }),
+      },
+      //折线数据定义
+      geometries: [
+        {
+          id: 'pl_1', //折线唯一标识，删除时使用
+          styleId: 'style_blue', //绑定样式名
+          paths: pl,
+        },
+      ],
+    });
+  };
+  // 自适应视图
+  const setMapCenter = (from: any, to: any) => {
+    markerArr = [
+      {
+        id: 'start',
+        styleId: 'start',
+        position: from,
+        properties: {
+          title: 'marker1',
+        },
+      },
+      {
+        id: 'end',
+        styleId: 'end',
+        position: to,
+        properties: {
+          title: 'marker2',
+        },
+      },
+    ];
+    let bounds = new TMap.LatLngBounds();
+    markerArr.forEach((item) => {
+      if (bounds.isEmpty() || !bounds.contains(item.position)) {
+        bounds.extend(item.position);
+      }
+    });
+    //   设置地图可是范围
+    map.fitBounds(bounds, {
+      padding: 100, //自适应边距
+    });
+  };
+  const handlePlay = (val: string) => {
+    setPlayState(val);
+    moveCar();
+  };
+  const footerProps = {
+    setPlayTime,
+    handlePlay,
+    playState,
+    playTime,
+  };
+  return (
+    <div>
+      <div className={styles.map_title}>
+        <span>查看GPS运输行程</span>
+        <Button size="small">返回</Button>
+      </div>
+      <div className={styles.map_container}>
+        <div id="container" className={styles.map_content}></div>
+        <LeftPanle />
+        <FooterPanel {...footerProps} />
+      </div>
+    </div>
+  );
+}
