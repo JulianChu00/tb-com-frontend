@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2023-04-26 09:34:49
+ * @LastEditTime: 2023-04-27 15:49:35
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -309,6 +309,8 @@ function PigTable(props: any, ref: any) {
   // 刷新列表
   const refreshData = () => {
     // ref?.current?.reload(); // 刷新表格数据
+    setSelectedRowKeys([])
+    setSelectedRows([])
     queryCustomerPigList();
   };
 

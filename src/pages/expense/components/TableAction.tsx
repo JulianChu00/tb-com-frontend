@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-18 09:48:50
- * @LastEditTime: 2023-04-26 10:12:17
+ * @LastEditTime: 2023-04-27 16:50:17
  */
 import React from 'react';
 import { Button, Space, Modal, message } from 'antd';
@@ -175,7 +175,7 @@ export const LeftStatusAction = (props: any) => {
         <Button
           className={styles.tableActionBtn}
           key="compositeSubmit"
-          disabled={isShowBtnByStatus(selectedRows, [1,2])}
+          disabled={isShowBtnByStatus(selectedRows, [1, 2])}
           onClick={() => {
             handleShowConfirm('compositeSubmit');
           }}
@@ -193,38 +193,27 @@ export const LeftStatusAction = (props: any) => {
           onClick={() => {
             handleShowConfirm('financeSubmit');
           }}
-          disabled={isShowBtnByStatus(selectedRows, [3,4])}
+          disabled={isShowBtnByStatus(selectedRows, [3, 4])}
         >
           财务核对完成
         </Button>
       ) : (
         ''
       )}
-      {isZHBCheck ? (
-        <Button
-          className={styles.tableActionBtn}
-          key="resettlement"
-          disabled={isShowBtnByStatus(selectedRows, [1, 2]) || !selectedRows.length}
-          onClick={() => {
-            handleShowConfirm('resettlement');
-          }}
-        >
-          重新结算
-        </Button>
-      ) : isCWBCheck ? (
-        <Button
-          className={styles.tableActionBtn}
-          key="resettlement"
-          disabled={isShowBtnByStatus(selectedRows, [3, 4, 5, 6]) || !selectedRows.length}
-          onClick={() => {
-            handleShowConfirm('resettlement');
-          }}
-        >
-          重新结算
-        </Button>
-      ) : (
-        ''
-      )}
+      <Button
+        className={styles.tableActionBtn}
+        key="resettlement"
+        disabled={
+          isCWBCheck &&isZHBCheck &&!isShowBtnByStatus(selectedRows, [1, 2,3,4,5,6]) ?false:
+          (!isShowBtnByStatus(selectedRows, [1, 2]) && isZHBCheck) ||
+          (!isShowBtnByStatus(selectedRows, [3, 4, 5, 6]) && isCWBCheck) ?false:true
+        }
+        onClick={() => {
+          handleShowConfirm('resettlement');
+        }}
+      >
+        重新结算
+      </Button>
 
       {isCWBCheck ? (
         <Button
@@ -245,7 +234,7 @@ export const LeftStatusAction = (props: any) => {
         <Button
           className={styles.tableActionBtn}
           key="sapSubmit"
-          disabled={isShowBtnByStatus(selectedRows, [5,6])}
+          disabled={isShowBtnByStatus(selectedRows, [5, 6])}
           onClick={() => {
             handleShowConfirm('sapSubmit');
           }}
