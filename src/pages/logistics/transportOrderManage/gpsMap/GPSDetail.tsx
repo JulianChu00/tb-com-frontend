@@ -3,27 +3,39 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-04-26 13:23:06
- * @LastEditTime: 2023-04-27 15:37:30
+ * @LastEditTime: 2023-04-27 18:46:57
  */
 import React, { useEffect, useState } from 'react';
-import { Button, Form, Row, Col, Input, DatePicker, Select, Space } from 'antd';
+import { Button } from 'antd';
 import styles from './mapdetail.less';
 import LeftPanle from './LeftPanle';
 import FooterPanel from './FooterPanel';
 import { mapData } from './data';
+import { history } from 'umi';
 import { IMAGE_PATH } from '@/utils/common';
+import { queryRouterPath } from '@/services/Common';
+import { getGpsParams, setGpsParams } from '@/utils/session';
+import moment from 'moment';
 
-var map, marker, polylineLayer, markerArr, car;
+var map, marker, polylineLayer, markerArr, car, parkPoint;
 
 function getSpeed(dis: number, time: number) {
   // km/h换算成m/s
   const speed = ((dis / time) * 3600) / 1000;
   return speed;
 }
-export default function GPSDetail() {
+export default function GPSDetail(props: any) {
   const [playTime, setPlayTime] = useState(20); //播放速度 默认20s播放完毕
   const [playState, setPlayState] = useState(''); //播放状态
   const [mapDetail, setMapDetail] = useState(); //地图数据
+  const [queryParams, setQueryParams] = useState({
+    carNo: '',
+    carColor: '',
+    travelTime: [], //行程时间
+    parkMins: '5',
+    startPoint: '',
+    endPoint: '',
+  }); //查询参数
   const initMap = () => {
     if (!map) {
       map = new TMap.Map(document.getElementById('container'), {
@@ -32,7 +44,16 @@ export default function GPSDetail() {
     }
     queryMapDta();
   };
+
   const queryMapDta = () => {
+    const gpsParams = getGpsParams();
+    const { travelTime } = gpsParams;
+    setQueryParams({
+      ...queryParams,
+      ...gpsParams,
+      travelTime: [moment(travelTime[0]), moment(travelTime[1])],
+    });
+
     if (mapData.code == 200) {
       console.log(mapData, 'mapData');
       setMapData(mapData);
@@ -84,7 +105,7 @@ export default function GPSDetail() {
     display_polyline(path);
   };
   const moveCar = (type: string) => {
-    const { trackArray } = mapDetail;
+    const { trackArray, mileage } = mapDetail;
     const new_trackArray = trackArray
       .map((it) => {
         return {
@@ -95,11 +116,11 @@ export default function GPSDetail() {
       .map((it) => it.point);
 
     var path = new_trackArray;
-    const dis = 1229 * 1000;
+    const dis = Number(mileage) * 1000; //公里换算成米
     const startPoint = new_trackArray[0];
     //创建mareker（小车）
     if (car) {
-      handleCarPlay(car,type,path,dis);
+      handleCarPlay(car, type, path, dis);
       return;
     }
     car = new TMap.MultiMarker({
@@ -129,7 +150,7 @@ export default function GPSDetail() {
         },
       ],
     });
-    handleCarPlay(car,type,path,dis);
+    handleCarPlay(car, type, path, dis);
   };
   const handleCarPlay = (car: any, type: string, path: any, dis: number) => {
     if (type === 'start') {
@@ -184,6 +205,40 @@ export default function GPSDetail() {
           position: to,
         },
       ],
+    });
+  };
+  // 添加停车点
+  const setParkPoint = () => {
+    const { parkArray } = mapDetail;
+    const new_parkArray = parkArray
+      .map((it) => {
+        return {
+          ...it,
+          point: new TMap.LatLng(Number(it.parkLat) / 600000, Number(it.parkLon) / 600000),
+        };
+      })
+      .map((it) => it.point);
+    const geometries = new_parkArray.map((it, index) => {
+      return {
+        id: index,
+        styleId: 'park',
+        position: it,
+      };
+    });
+
+    if (parkPoint) return;
+    parkPoint = new TMap.MultiMarker({
+      id: 'park-layer',
+      map: map,
+      styles: {
+        park: new TMap.MarkerStyle({
+          width: 28,
+          height: 32,
+          anchor: { x: 16, y: 32 },
+          src: `${IMAGE_PATH}/park.png`,
+        }),
+      },
+      geometries: geometries,
     });
   };
   const display_polyline = (pl) => {
@@ -250,19 +305,31 @@ export default function GPSDetail() {
   const footerProps = {
     setPlayTime,
     handlePlay,
+    setParkPoint,
     playState,
     playTime,
     mapDetail,
+  };
+  const leftProps = {
+    queryParams,
   };
   return (
     <div>
       <div className={styles.map_title}>
         <span>查看GPS运输行程</span>
-        <Button size="small">返回</Button>
+        <Button
+          size="small"
+          onClick={() => {
+            history.go(-1);
+            setGpsParams({});
+          }}
+        >
+          返回
+        </Button>
       </div>
       <div className={styles.map_container}>
         <div id="container" className={styles.map_content}></div>
-        <LeftPanle />
+        <LeftPanle {...leftProps} />
         <FooterPanel {...footerProps} />
       </div>
     </div>

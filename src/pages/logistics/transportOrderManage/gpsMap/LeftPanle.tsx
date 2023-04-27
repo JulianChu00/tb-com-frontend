@@ -3,19 +3,27 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-04-26 14:01:50
- * @LastEditTime: 2023-04-26 14:06:02
+ * @LastEditTime: 2023-04-27 18:46:45
  */
-import React, { useState } from 'react';
-import { Button, Form, Row, Col, Input, DatePicker, Select, Space } from 'antd';
+import React, { useState, useEffect } from 'react';
+import { Button, Form, Row, Col, Input, DatePicker, Select, Space,Tooltip } from 'antd';
+import { ExclamationCircleOutlined } from '@ant-design/icons';
 import styles from './mapdetail.less';
 const { RangePicker } = DatePicker;
-const { Option } = Select;
-export default function LeftPanle() {
+export default function LeftPanle(props: any) {
+  const { queryParams } = props;
+  const [form] = Form.useForm();
+
   const [height, setHeight] = useState(280);
   const onFinish = () => {};
   const handleIsShowPanel = (val: number) => {
     setHeight(val);
   };
+  useEffect(() => {
+    form.setFieldsValue({
+      ...queryParams,
+    });
+  }, [queryParams.carNo]);
 
   return (
     <div className={styles.left_search} style={{ height: height }}>
@@ -29,36 +37,53 @@ export default function LeftPanle() {
       </div>
       <Form
         onFinish={onFinish}
+        form={form}
         className={styles.panle_form}
         style={{ display: height == 24 ? 'none' : 'block' }}
       >
         <Row>
           <Col span={12}>
-            <Form.Item name="note" label="车牌号" rules={[{ required: true }]}>
+            <Form.Item name="carNo" label="车牌号" rules={[{ required: true }]}>
               <Input />
             </Form.Item>
           </Col>
           <Col span={12}>
-            <Form.Item name="note" label="车牌颜色" rules={[{ required: true }]}>
+            <Form.Item name="carColor" label="车牌颜色" rules={[{ required: true }]}>
               <Input />
             </Form.Item>
           </Col>
         </Row>
         <Row>
           <Col span={24}>
-            <Form.Item name="note" label="行程时间" rules={[{ required: true }]}>
-              <RangePicker style={{ width: '100%' }} />
+            <Form.Item
+              name="travelTime"
+              label={
+                <span>
+                  <Tooltip title={<><span>生猪运输：默认带入司机填写的起止点时间</span><br/><span>饲料运输：默认带入司机填写的装卸货点时间</span></>}>
+                  行程时间
+                  </Tooltip>
+                  
+                </span>
+              }
+              rules={[{ required: true }]}
+            >
+              <RangePicker style={{ width: '100%' }} format={'YYYY-MM-DD HH:mm:ss'} />
             </Form.Item>
           </Col>
         </Row>
         <Row>
           <Col span={12}>
-            <Form.Item name="note" label="始发地">
+            <Form.Item name="startPoint" label={ <span>
+                  <Tooltip title={<><span>生猪运输：默认带入司机填写的起点和终点</span><br/><span>饲料运输：默认带入调度员填写的装卸货地点</span></>}>
+                  始发地
+                  </Tooltip>
+                  
+                </span>}>
               <Input />
             </Form.Item>
           </Col>
           <Col span={12}>
-            <Form.Item name="note" label="目的地">
+            <Form.Item name="endPoint" label="目的地">
               <Input />
             </Form.Item>
           </Col>

@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-29 08:46:19
- * @LastEditTime: 2023-04-26 13:26:14
+ * @LastEditTime: 2023-04-27 18:34:50
  */
 /*
  * @fileTile: 里程&费用信息
@@ -28,11 +28,15 @@ import {
 } from 'antd';
 import { history } from 'umi';
 import styles from '../dispatchStyle.less';
+import {setGpsParams} from '@/utils/session'
+import {getMomentDate} from '@/utils/utils'
+
 import { queryAllCompany } from '@/services/Freight';
 import { SyncOutlined, LoadingOutlined, ExclamationCircleOutlined } from '@ant-design/icons';
 import { getTruckDistanceOnline, getDictDataList } from '@/services/Common';
 import TrunkRoutePolicyModal from './TrunkRoutePolicyModal';
 import { usePublish } from '@/utils/pubsubHook';
+import moment from 'moment';
 export default function MileageCost(props: any) {
   const [allCompany, setAllCompany] = useState([]);
   const [loading, setLoading] = useState(false); //查询导航里程
@@ -57,7 +61,14 @@ export default function MileageCost(props: any) {
   const publish = usePublish();
 
   const handleGPS=()=>{
-    history.push('/logistics/transportOrder/GPSDetail')
+    const params={
+      carNo: transportOrderVehicle[0].carNo,
+      travelTime:[startNode?.timeValue,endNode?.timeValue],
+      startPoint: isPigOrder ? startNode?.addressValue : orderInfo?.loadingPlace,
+      endPoint: isPigOrder ? endNode?.addressValue : orderInfo?.unloadingPlace,
+    }
+    setGpsParams(params)
+    history.push(`/logistics/transportOrder/GPSDetail`)
   }
   // 同步mileageAndFeeInfo
   const inputOnChange = (value: any, target: object, key: string) => {

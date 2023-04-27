@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2023-04-27 10:25:57
- * @LastEditTime: 2023-04-27 11:34:01
+ * @LastEditTime: 2023-04-27 18:38:06
  */
 /*
  * @fileTile:
@@ -48,16 +48,15 @@ export default function TrackPlayback(props: any) {
       clearTimeout(timeOut);
     } else {
      
-      timeOut = setInterval(() => {
-        console.log(sliderStep,20 / speed)
-        if (sliderStep > 20 / speed) {
-          console.log(1111);
+      // timeOut = setInterval(() => {
+      //   if (sliderStep > 20 / speed) {
+      //     console.log(1111);
 
-          clearTimeout(timeOut);
-          return;
-        }
-        setStep((v) => v + 1);
-      }, 1000);
+      //     clearTimeout(timeOut);
+      //     return;
+      //   }
+      //   setStep((v) => v + 1);
+      // }, 1000);
     }
   };
   // 设置速度
@@ -67,7 +66,6 @@ export default function TrackPlayback(props: any) {
   };
   // 进度条每一秒前进的距离
   const sliderItem = 500 / (20 / speed);
-  console.log(sliderStep, 'sliderStep');
   return (
     <div className={styles.track_panel}>
       <div className={styles.left}>
@@ -77,7 +75,7 @@ export default function TrackPlayback(props: any) {
       </div>
       <div className={styles.right}>
         <div>轨迹回放</div>
-        <div className={styles.right_slider}>
+        {/* <div className={styles.right_slider}>
           <div
             className={styles.slider_content}
             style={{ width: sliderStep * sliderItem, transition: `all 1s` }}
@@ -88,7 +86,7 @@ export default function TrackPlayback(props: any) {
           >
             <img src={`${IMAGE_PATH}/car1.png`} />
           </div>
-        </div>
+        </div> */}
         <div>
           <Radio.Group
             value={speed}

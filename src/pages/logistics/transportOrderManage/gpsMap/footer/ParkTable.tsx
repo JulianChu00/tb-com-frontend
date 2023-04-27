@@ -3,11 +3,16 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-04-27 15:26:38
- * @LastEditTime: 2023-04-27 15:27:16
+ * @LastEditTime: 2023-04-27 17:23:41
  */
 import { Table } from 'antd';
 import React from 'react';
-
+import moment from 'moment';
+function toHoursAndMinutes(totalMinutes: number) {
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  return `${hours}小时${minutes > 0 ? ` ${minutes}分钟` : ''}`;
+}
 export default function ParkTable(props: any) {
   const { dataSource } = props;
   const columns = [
@@ -15,28 +20,49 @@ export default function ParkTable(props: any) {
       title: '序号',
       dataIndex: 'name',
       key: 'name',
-      render: (text: string) => {},
+      render: (text: string, record: any, index: number) => {
+        return <span>{index + 1}</span>;
+      },
     },
     {
       title: '停车时长',
-      dataIndex: 'age',
-      key: 'age',
+      dataIndex: 'parkMins',
+      key: 'parkMins',
+      render: (text: string) => {
+        return <span>{toHoursAndMinutes(Number(text))}</span>;
+      },
     },
     {
       title: '停车开始时间',
-      dataIndex: 'address',
-      key: 'address',
+      dataIndex: 'parkBte',
+      key: 'parkBte',
+      render: (text: string) => {
+        return <span>{text ? moment(Number(text)).format('YYYY-MM-DD HH:mm:ss') : ''}</span>;
+      },
     },
     {
       title: '停车结束时间',
-      dataIndex: 'address',
-      key: 'address',
+      dataIndex: 'parkEte',
+      key: 'parkEte',
+      render: (text: string) => {
+        return <span>{text ? moment(Number(text)).format('YYYY-MM-DD HH:mm:ss') : ''}</span>;
+      },
     },
     {
       title: '停车位置',
-      dataIndex: 'address',
-      key: 'address',
+      dataIndex: 'parkAdr',
+      key: 'parkAdr',
+      ellipsis: true,
     },
   ];
-  return <Table dataSource={dataSource} columns={columns} />;
+  return (
+    <Table
+      dataSource={dataSource}
+      columns={columns}
+      size="small"
+      scroll={{ y: 200 }}
+      pagination={false}
+      rowKey="parkAdr"
+    />
+  );
 }
