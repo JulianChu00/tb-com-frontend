@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-04-24 10:21:21
+ * @LastEditTime: 2023-04-27 15:50:11
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -324,6 +324,8 @@ function PigTable(props: any, ref: any) {
   const refreshData = () => {
     // ref?.current?.reload(); // 刷新表格数据
     queryCarrierPigList();
+    setSelectedRowKeys([])
+    setSelectedRows([])
   };
 
   const handleReset = () => {

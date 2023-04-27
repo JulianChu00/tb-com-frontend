@@ -276,6 +276,8 @@ function FeedTable(props: any, ref: any) {
   // 刷新列表
   const refreshData = () => {
     queryCarrierFeedList();
+    setSelectedRowKeys([]);
+    setSelectedRows([]);
   };
   // 获取运费所属公司
   const getAllCarrier = () => {
