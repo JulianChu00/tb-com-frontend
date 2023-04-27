@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-18 09:48:50
- * @LastEditTime: 2023-04-27 16:40:22
+ * @LastEditTime: 2023-04-27 16:50:17
  */
 import React from 'react';
 import { Button, Space, Modal, message } from 'antd';
@@ -167,8 +167,7 @@ export const LeftStatusAction = (props: any) => {
       },
     });
   };
-  console.log(!isShowBtnByStatus(selectedRows, [1, 2]), isZHBCheck);
-  console.log(!isShowBtnByStatus(selectedRows, [3, 4, 5, 6]), isCWBCheck);
+
   return (
     <div>
       {/* 综合部物流专员、管理员*/}
@@ -205,7 +204,7 @@ export const LeftStatusAction = (props: any) => {
         className={styles.tableActionBtn}
         key="resettlement"
         disabled={
-          isCWBCheck &&isZHBCheck ?false:
+          isCWBCheck &&isZHBCheck &&!isShowBtnByStatus(selectedRows, [1, 2,3,4,5,6]) ?false:
           (!isShowBtnByStatus(selectedRows, [1, 2]) && isZHBCheck) ||
           (!isShowBtnByStatus(selectedRows, [3, 4, 5, 6]) && isCWBCheck) ?false:true
         }
