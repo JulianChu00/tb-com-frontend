@@ -3,7 +3,7 @@
  * @Description: 该组件是对Cascader的二次封装,原则上支持原组件所有配置项,解决了原组件扩展菜单相关的bug,但部分项(open,showSearch,dropdownRender,value)因为封装而不可配置
  * @Autor: gcy
  * @Date: 2023-03-03 17:00:00
- * @LastEditTime: 2023-03-03 17:00:00
+ * @LastEditTime: 2023-04-12 14:25:17
  */
 import { PlusOutlined } from '@ant-design/icons';
 import { Divider, Input, Button, Cascader } from 'antd';
@@ -14,6 +14,7 @@ import type { CascaderProps, DefaultOptionType } from 'antd/lib/cascader';
 type PropsOption = {
   addplaceholder?: string;
   newValue: any;
+  isHiddenInput?:boolean
 };
 // 处理option，递归构造valueMap
 const valueMap = {};
@@ -47,7 +48,7 @@ function clear(obj: any) {
 }
 let isBlur = false;
 const CustomCascader: React.FC<PropsOption & CascaderProps<DefaultOptionType>> = (props) => {
-  const { addplaceholder, newValue, ...rest } = props;
+  const { addplaceholder, newValue,isHiddenInput, ...rest } = props;
   const [items, setItems] = useState<any>(rest?.options);
   const [name, setName] = useState('');
   const [defaultVal, setDefaultVal] = useState<any>([]);
@@ -132,7 +133,7 @@ const CustomCascader: React.FC<PropsOption & CascaderProps<DefaultOptionType>> =
           <>
             {menu}
             <Divider style={{ margin: '8px 0' }} />
-            <div style={{ padding: '0 8px 4px', display: 'flex', justifyContent: 'space-between' }}>
+            <div style={{ padding: '0 8px 4px', display: isHiddenInput?'none':'flex', justifyContent: 'space-between' }}>
               <Input
                 style={{ flex: 1, width: '100%' }}
                 placeholder={addplaceholder || '请输入'}

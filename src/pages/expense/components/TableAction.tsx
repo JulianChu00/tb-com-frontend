@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-18 09:48:50
- * @LastEditTime: 2022-12-01 15:19:26
+ * @LastEditTime: 2023-04-27 16:50:17
  */
 import React from 'react';
 import { Button, Space, Modal, message } from 'antd';
@@ -22,11 +22,47 @@ import { downloadUrl } from '@/utils/utils';
 import { ExportDataModal } from './SettlementExportModal';
 
 const { confirm } = Modal;
+const confirmText = {
+  resettlement: {
+    title: '重新结算',
+    content: '是否确认批量删除选中结算单及相关联的其他结算单？',
+    tips: '请您确保选择的结算单数据准确，',
+  },
+  rollback: {
+    title: '再次修订',
+    content: '是否确认对所选数据进行再次修订的批量处理？',
+    tips: '请您对所选数据仔细核对并确保选择的结算单数据准确，',
+  },
+};
+// 查询是否按照节点状态显示按钮
+const isShowBtnByStatus = (rows: any, status: any) => {
+  let otherData = [];
+
+  if (Array.isArray(status)) {
+    otherData = rows.filter((item: any) => {
+      return !status.find((prop) => {
+        return prop == item.stateCode;
+      });
+    });
+  } else {
+    otherData = rows.filter((it: any) => it.stateCode !== status);
+  }
+
+  // 找出是否含有其他节点的数据
+  if (otherData.length) {
+    return true;
+  }
+  return false;
+};
 // 表格左侧节点操作
 export const LeftStatusAction = (props: any) => {
-  const { onSapSave, isZHBCheck, isCWBCheck } = props;
+  const { onSapSave, isZHBCheck, isCWBCheck, selectedRows } = props;
   // 确认框
   const handleShowConfirm = (key: string) => {
+    if (['resettlement', 'rollback'].includes(key)) {
+      handleResetConfirm(key);
+      return;
+    }
     confirm({
       title: '操作确认',
       content: (
@@ -44,6 +80,7 @@ export const LeftStatusAction = (props: any) => {
       },
     });
   };
+
   // 二次确认框
   const handleSecondShowConfirm = (key: string) => {
     confirm({
@@ -79,6 +116,57 @@ export const LeftStatusAction = (props: any) => {
       },
     });
   };
+  // 重新结算、再次修订弹窗
+  const handleResetConfirm = (key: string) => {
+    confirm({
+      title: `批量${confirmText[key].title}`,
+      content: (
+        <div>
+          <p>{confirmText[key].content}</p>
+          {/* 存在包月分摊费用 才出现以下提示 */}
+          <p style={{ color: 'red' }}>
+            {confirmText[key].tips}该操作一旦执行无法回退，请谨慎操作！
+          </p>
+        </div>
+      ),
+      onOk() {
+        handleSecondResetConfirm(key);
+      },
+      onCancel() {
+        console.log('Cancel');
+      },
+    });
+  };
+
+  // 重新结算、再次修订二次弹窗
+  const handleSecondResetConfirm = (key: string) => {
+    confirm({
+      title: '再次确认',
+      content: (
+        <div>
+          <p>请您再次确认是否需要批量{confirmText[key].title}？</p>
+          {/* 存在包月分摊费用 才出现以下提示 */}
+          <p style={{ color: 'red' }}>该操作一旦执行无法回退，请谨慎操作！</p>
+        </div>
+      ),
+      onOk() {
+        // 重新结算
+        if (key === 'resettlement') {
+          onSapSave({ buttonType: 'resettlement' });
+          return;
+        }
+        // 再次修订
+        if (key === 'rollback') {
+          onSapSave({ buttonType: 'rollback' });
+
+          return;
+        }
+      },
+      onCancel() {
+        console.log('Cancel');
+      },
+    });
+  };
 
   return (
     <div>
@@ -87,6 +175,7 @@ export const LeftStatusAction = (props: any) => {
         <Button
           className={styles.tableActionBtn}
           key="compositeSubmit"
+          disabled={isShowBtnByStatus(selectedRows, [1, 2])}
           onClick={() => {
             handleShowConfirm('compositeSubmit');
           }}
@@ -104,18 +193,48 @@ export const LeftStatusAction = (props: any) => {
           onClick={() => {
             handleShowConfirm('financeSubmit');
           }}
+          disabled={isShowBtnByStatus(selectedRows, [3, 4])}
         >
           财务核对完成
         </Button>
       ) : (
         ''
       )}
+      <Button
+        className={styles.tableActionBtn}
+        key="resettlement"
+        disabled={
+          isCWBCheck &&isZHBCheck &&!isShowBtnByStatus(selectedRows, [1, 2,3,4,5,6]) ?false:
+          (!isShowBtnByStatus(selectedRows, [1, 2]) && isZHBCheck) ||
+          (!isShowBtnByStatus(selectedRows, [3, 4, 5, 6]) && isCWBCheck) ?false:true
+        }
+        onClick={() => {
+          handleShowConfirm('resettlement');
+        }}
+      >
+        重新结算
+      </Button>
 
+      {isCWBCheck ? (
+        <Button
+          className={styles.tableActionBtn}
+          key="rollback"
+          disabled={isShowBtnByStatus(selectedRows, 7)}
+          onClick={() => {
+            handleShowConfirm('rollback');
+          }}
+        >
+          再次修订
+        </Button>
+      ) : (
+        ''
+      )}
       {/*财务部会计角色、管理员 */}
       {isCWBCheck ? (
         <Button
           className={styles.tableActionBtn}
           key="sapSubmit"
+          disabled={isShowBtnByStatus(selectedRows, [5, 6])}
           onClick={() => {
             handleShowConfirm('sapSubmit');
           }}
@@ -139,6 +258,7 @@ export const LeftStatusAction = (props: any) => {
       ) : (
         ''
       )}
+      <br />
       <span className={styles.remark}>
         *注意：核对完成后信息即流转到下一个环节，不可回退，请注意！
       </span>
@@ -157,7 +277,7 @@ export const RightNormalAction = (props: any) => {
     onDownLoadData,
     setUploadModalVisible,
     refreshData,
-    settleType
+    settleType,
   } = props;
 
   // 包月分摊接口
@@ -234,7 +354,9 @@ export const RightNormalAction = (props: any) => {
   return (
     <Space>
       {/* 财务数据导出 */}
-      {isCWBCheck ? <ExportDataModal settleType={settleType} getQueryParams={getQueryParams} /> : null}
+      {isCWBCheck ? (
+        <ExportDataModal settleType={settleType} getQueryParams={getQueryParams} />
+      ) : null}
       <span className={styles1.operateText} onClick={downloadFile}>
         结算规则表查看
       </span>

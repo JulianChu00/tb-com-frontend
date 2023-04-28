@@ -3,11 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
-<<<<<<< HEAD
- * @LastEditTime: 2023-02-27 14:54:59
-=======
- * @LastEditTime: 2023-02-27 11:38:03
->>>>>>> test
+ * @LastEditTime: 2023-04-24 10:22:10
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Input } from 'antd';
@@ -18,6 +14,8 @@ import ProTable from '@ant-design/pro-table';
 import styles1 from '@/pages/commonStyle.less';
 import styles from '../expenseStyle.less';
 import moment from 'moment';
+import { openNewRoute } from '@/utils/utils';
+
 import {
   useCallbackState,
   exportData,
@@ -165,6 +163,8 @@ function FeedTable(props: any, ref: any) {
   const [yData, setYData] = useState(300); //table 纵向滚动距离
   const tableRef = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
+  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]); //选择表格Id
+  const [selectedRows, setSelectedRows] = useState([]); //选中表格数据
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
     pageNum: 1,
@@ -218,8 +218,10 @@ function FeedTable(props: any, ref: any) {
       settleTimeEnd: settleTime && moment(settleTime[1]).format('YYYY-MM-DD'),
       stateOperateTimeStart: stateOperateTime && moment(stateOperateTime[0]).format('YYYY-MM-DD'),
       stateOperateTimeEnd: stateOperateTime && moment(stateOperateTime[1]).format('YYYY-MM-DD'),
-      transportCreateTimeStart: transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
-      transportCreateTimeEnd: transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
+      transportCreateTimeStart:
+        transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
+      transportCreateTimeEnd:
+        transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
       specialSwitch:
         Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
     };
@@ -274,12 +276,20 @@ function FeedTable(props: any, ref: any) {
   // 刷新列表
   const refreshData = () => {
     queryCarrierFeedList();
+    setSelectedRowKeys([]);
+    setSelectedRows([]);
   };
   // 获取运费所属公司
   const getAllCarrier = () => {
     queryAllCompany().then((res: any) => {
       if (res.code == 200) {
-        setAllCarrier(res.data);
+        const data = res.data.map((it: any) => {
+          return {
+            value: it.depId,
+            label: it.depName,
+          };
+        });
+        setAllCarrier(data);
       }
     });
   };
@@ -350,8 +360,15 @@ function FeedTable(props: any, ref: any) {
       formParams[key] =
         typeof formParams[key] === 'string' ? formParams[key].trim() : formParams[key];
     }
-    const { settleTime, stateOperateTime, transportCreateTime, carrierName, stateDesc, plateNumber, ...restParams } =
-      formParams;
+    const {
+      settleTime,
+      stateOperateTime,
+      transportCreateTime,
+      carrierName,
+      stateDesc,
+      plateNumber,
+      ...restParams
+    } = formParams;
     const queryParams = {
       ...restParams,
       settleTimeStart: settleTime ? moment(settleTime[0]).format('YYYY-MM-DD') : '',
@@ -360,15 +377,22 @@ function FeedTable(props: any, ref: any) {
         ? moment(stateOperateTime[0]).format('YYYY-MM-DD')
         : '',
       stateOperateTimeEnd: stateOperateTime ? moment(stateOperateTime[1]).format('YYYY-MM-DD') : '',
-      transportCreateTimeStart: transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
-      transportCreateTimeEnd: transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
+      transportCreateTimeStart:
+        transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
+      transportCreateTimeEnd:
+        transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
     };
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
       queryParams[key] = paramsItem || [];
     }
     // 如果是点击当前行操作
-    const params = record?.id ? { settleIdList: [record.id] } : queryParams;
+    // 优先考虑行操作  其次是勾选数据 再次是查询参数
+    const params = record?.id
+      ? { settleIdList: [record.id] }
+      : selectedRowKeys.length
+      ? { settleIdList: selectedRowKeys }
+      : queryParams;
     return params;
   };
   // 综合部核对完成
@@ -462,7 +486,7 @@ function FeedTable(props: any, ref: any) {
         tollFee,
         fuelFee,
         lossPenalty,
-        goodsInfoJson
+        goodsInfoJson,
       } = currentRowInitData;
       const initData = {
         freightAttributionName,
@@ -474,7 +498,7 @@ function FeedTable(props: any, ref: any) {
         tollFee,
         fuelFee,
         lossPenalty,
-        goodsInfoJson
+        goodsInfoJson,
       };
       const currentRow = {
         freightAttributionName: restRecord.freightAttributionName,
@@ -547,12 +571,18 @@ function FeedTable(props: any, ref: any) {
       handlePigRollback(restRecord);
       return;
     }
+    // 重新结算
+    if (buttonType === 'resettlement') {
+      const data = selectedRows.map((it: any) => it.transportOrderNo);
+      handleResetSettlement(data);
+      return;
+    }
     return;
   };
 
   // 点击运输单号 跳转运输单详情页
   const goToTransportOrderDetail = (orderNo: string) => {
-    history.push(`/logistics/transportOrder/transportOrderDetail?transportOrderNo=${orderNo}`);
+    openNewRoute(`/#/logistics/transportOrder/transportOrderDetail?transportOrderNo=${orderNo}`);
   };
   // 人工计算
   const handlesetManualCalculation = (record: DataType) => {
@@ -698,7 +728,7 @@ function FeedTable(props: any, ref: any) {
   };
 
   // 重新结算
-  const handleResetSettlement = (transportOrderNo: string) => {
+  const handleResetSettlement = (transportOrderNo: any) => {
     resetSettlement(transportOrderNo).then((res: any) => {
       if (res.code == 200) {
         message.success('重新结算成功');
@@ -707,6 +737,15 @@ function FeedTable(props: any, ref: any) {
         message.error(res.msg || '重新结算失败！');
       }
     });
+  };
+  // 列表勾选相关
+  const onSelectChange = (newSelectedRowKeys: React.Key[], selectedRows: []) => {
+    setSelectedRowKeys(newSelectedRowKeys);
+    setSelectedRows(selectedRows);
+  };
+  const rowSelection = {
+    selectedRowKeys,
+    onChange: onSelectChange,
   };
   const columns = [
     {
@@ -936,7 +975,6 @@ function FeedTable(props: any, ref: any) {
               options={allCarrier}
               value={record.freightAttributionId}
               labelInValue={true}
-              fieldNames={{ label: 'depName', value: 'depId' }}
               filterOption={(input, option) => {
                 return option?.depName.toLowerCase().includes(input.toLowerCase());
               }}
@@ -1089,9 +1127,9 @@ function FeedTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
-          render:(text:any)=>{
-            return <span>{text||0}</span>
-          }
+          render: (text: any) => {
+            return <span>{text || 0}</span>;
+          },
         },
         {
           title: '过路费',
@@ -1493,7 +1531,7 @@ function FeedTable(props: any, ref: any) {
                   title="是否确认删除结算单及相关联的其他结算单？"
                   okText="确认"
                   cancelText="取消"
-                  onConfirm={() => handleResetSettlement(record.transportOrderNo)}
+                  onConfirm={() => handleResetSettlement([record.transportOrderNo])}
                 >
                   重新结算
                 </Popconfirm>
@@ -1541,6 +1579,7 @@ function FeedTable(props: any, ref: any) {
 
       <ProTable
         className={styles.proTable}
+        rowSelection={rowSelection}
         columns={columns}
         loading={loading}
         actionRef={tableRef}
@@ -1556,6 +1595,7 @@ function FeedTable(props: any, ref: any) {
             onSapSave={handleSapSave}
             isCWBCheck={isCWBCheck}
             isZHBCheck={isZHBCheck}
+            selectedRows={selectedRows}
           />
         }
         toolBarRender={() => [

@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-02-27 14:51:32
+ * @LastEditTime: 2023-04-27 15:50:11
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -14,6 +14,8 @@ import ProTable from '@ant-design/pro-table';
 import styles from '../expenseStyle.less';
 import styles1 from '@/pages/commonStyle.less';
 import moment from 'moment';
+import { openNewRoute } from '@/utils/utils';
+
 import {
   useCallbackState,
   exportData,
@@ -166,6 +168,8 @@ function PigTable(props: any, ref: any) {
   const [yData, setYData] = useState(300); //table 纵向滚动距离
   const tableRef = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
+  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
+  const [selectedRows, setSelectedRows] = useState([]); //选中表格数据
 
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
@@ -190,7 +194,13 @@ function PigTable(props: any, ref: any) {
   const getAllCarrier = () => {
     queryAllCompany().then((res: any) => {
       if (res.code == 200) {
-        setAllCarrier(res.data);
+        const data = res.data.map((it: any) => {
+          return {
+            value: it.depId,
+            label: it.depName,
+          };
+        });
+        setAllCarrier(data);
       }
     });
   };
@@ -252,8 +262,10 @@ function PigTable(props: any, ref: any) {
       settleTimeEnd: settleTime && moment(settleTime[1]).format('YYYY-MM-DD'),
       stateOperateTimeStart: stateOperateTime && moment(stateOperateTime[0]).format('YYYY-MM-DD'),
       stateOperateTimeEnd: stateOperateTime && moment(stateOperateTime[1]).format('YYYY-MM-DD'),
-      transportCreateTimeStart: transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
-      transportCreateTimeEnd: transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
+      transportCreateTimeStart:
+        transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
+      transportCreateTimeEnd:
+        transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
       specialSwitch:
         Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
     };
@@ -272,8 +284,15 @@ function PigTable(props: any, ref: any) {
       formParams[key] =
         typeof formParams[key] === 'string' ? formParams[key].trim() : formParams[key];
     }
-    const { settleTime, stateOperateTime, transportCreateTime, carrierName, stateDesc, plateNumber, ...restParams } =
-      formParams;
+    const {
+      settleTime,
+      stateOperateTime,
+      transportCreateTime,
+      carrierName,
+      stateDesc,
+      plateNumber,
+      ...restParams
+    } = formParams;
     const queryParams = {
       ...restParams,
       settleTimeStart: settleTime ? moment(settleTime[0]).format('YYYY-MM-DD') : '',
@@ -282,15 +301,22 @@ function PigTable(props: any, ref: any) {
         ? moment(stateOperateTime[0]).format('YYYY-MM-DD')
         : '',
       stateOperateTimeEnd: stateOperateTime ? moment(stateOperateTime[1]).format('YYYY-MM-DD') : '',
-      transportCreateTimeStart: transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
-      transportCreateTimeEnd: transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
+      transportCreateTimeStart:
+        transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
+      transportCreateTimeEnd:
+        transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
     };
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
       queryParams[key] = paramsItem || [];
     }
     // 如果是点击当前行操作
-    const params = record?.id ? { settleIdList: [record.id] } : queryParams;
+    // 优先考虑行操作  其次是勾选数据 再次是查询参数
+    const params = record?.id
+      ? { settleIdList: [record.id] }
+      : selectedRowKeys.length
+      ? { settleIdList: selectedRowKeys }
+      : queryParams;
     return params;
   };
 
@@ -298,6 +324,8 @@ function PigTable(props: any, ref: any) {
   const refreshData = () => {
     // ref?.current?.reload(); // 刷新表格数据
     queryCarrierPigList();
+    setSelectedRowKeys([])
+    setSelectedRows([])
   };
 
   const handleReset = () => {
@@ -457,20 +485,40 @@ function PigTable(props: any, ref: any) {
     if (record && record.id) {
       // 找出当前行数据的初始数据
       const currentRowInitData = initTableData.find((it) => it.id === record.id);
-      const {freightAttributionId,settlementMileage,carWashingFee,cateringFee,hotelExpense,ureaFee,otherExpenses,tollInAdvance,lossPenalty}=currentRowInitData
-      const initData={freightAttributionId,settlementMileage,carWashingFee,cateringFee,hotelExpense,ureaFee,otherExpenses,tollInAdvance,lossPenalty};
+      const {
+        freightAttributionId,
+        settlementMileage,
+        carWashingFee,
+        cateringFee,
+        hotelExpense,
+        ureaFee,
+        otherExpenses,
+        tollInAdvance,
+        lossPenalty,
+      } = currentRowInitData;
+      const initData = {
+        freightAttributionId,
+        settlementMileage,
+        carWashingFee,
+        cateringFee,
+        hotelExpense,
+        ureaFee,
+        otherExpenses,
+        tollInAdvance,
+        lossPenalty,
+      };
 
-      const currentRow={
-        freightAttributionId:restRecord.freightAttributionId,
-        settlementMileage:restRecord.settlementMileage,
-        carWashingFee:restRecord.carWashingFee,
-        cateringFee:restRecord.cateringFee,
-        hotelExpense:restRecord.hotelExpense,
-        ureaFee:restRecord.ureaFee,
-        otherExpenses:restRecord.otherExpenses,
-        tollInAdvance:restRecord.tollInAdvance,
-        lossPenalty:restRecord.lossPenalty
-      }
+      const currentRow = {
+        freightAttributionId: restRecord.freightAttributionId,
+        settlementMileage: restRecord.settlementMileage,
+        carWashingFee: restRecord.carWashingFee,
+        cateringFee: restRecord.cateringFee,
+        hotelExpense: restRecord.hotelExpense,
+        ureaFee: restRecord.ureaFee,
+        otherExpenses: restRecord.otherExpenses,
+        tollInAdvance: restRecord.tollInAdvance,
+        lossPenalty: restRecord.lossPenalty,
+      };
       // 当前行 是否修改过
       isEdited = JSON.stringify(currentRow) !== JSON.stringify(initData);
       if (isEdited) {
@@ -529,7 +577,19 @@ function PigTable(props: any, ref: any) {
     }
     // 再次修订
     if (buttonType === 'rollback') {
-      handlePigRollback(restRecord);
+      if (dataParams.length) {
+        handleSaveData(dataParams, () => {
+          handlePigRollback(restRecord);
+        });
+      } else {
+        handlePigRollback(restRecord);
+      }
+      return;
+    }
+    // 重新结算
+    if (buttonType === 'resettlement') {
+      const data = selectedRows.map((it: any) => it.transportOrderNo);
+      handleResetSettlement(data);
       return;
     }
     return;
@@ -537,7 +597,7 @@ function PigTable(props: any, ref: any) {
 
   // 点击运输单号 跳转运输单详情页
   const goToTransportOrderDetail = (orderNo: string) => {
-    history.push(`/logistics/transportOrder/transportOrderDetail?transportOrderNo=${orderNo}`);
+    openNewRoute(`/#/logistics/transportOrder/transportOrderDetail?transportOrderNo=${orderNo}`);
   };
   // 人工计算
   const handlesetManualCalculation = (record: DataType) => {
@@ -582,7 +642,7 @@ function PigTable(props: any, ref: any) {
           return {
             ...item,
             [name]: val.value,
-            freightAttributionName: val.label,
+            freightAttributionName: val?.label,
             isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
           };
         }
@@ -669,7 +729,7 @@ function PigTable(props: any, ref: any) {
   };
 
   // 重新结算
-  const handleResetSettlement = (transportOrderNo: string) => {
+  const handleResetSettlement = (transportOrderNo: any) => {
     resetSettlement(transportOrderNo).then((res: any) => {
       if (res.code == 200) {
         message.success('重新结算成功');
@@ -679,7 +739,15 @@ function PigTable(props: any, ref: any) {
       }
     });
   };
-
+  // 列表勾选相关
+  const onSelectChange = (newSelectedRowKeys: React.Key[], selectedRows: []) => {
+    setSelectedRowKeys(newSelectedRowKeys);
+    setSelectedRows(selectedRows);
+  };
+  const rowSelection = {
+    selectedRowKeys,
+    onChange: onSelectChange,
+  };
   const columns = [
     {
       title: '承运商名称',
@@ -849,7 +917,6 @@ function PigTable(props: any, ref: any) {
               options={allCarrier}
               value={record.freightAttributionId}
               labelInValue={true}
-              fieldNames={{ label: 'depName', value: 'depId' }}
               filterOption={(input, option) => {
                 return option?.depName.toLowerCase().includes(input.toLowerCase());
               }}
@@ -1553,7 +1620,7 @@ function PigTable(props: any, ref: any) {
                   title="是否确认删除结算单及相关联的其他结算单？"
                   okText="确认"
                   cancelText="取消"
-                  onConfirm={() => handleResetSettlement(record.transportOrderNo)}
+                  onConfirm={() => handleResetSettlement([record.transportOrderNo])}
                 >
                   重新结算
                 </Popconfirm>
@@ -1608,6 +1675,7 @@ function PigTable(props: any, ref: any) {
         pagination={false}
         options={false}
         bordered
+        rowSelection={rowSelection}
         tableAlertRender={false}
         scroll={{ x: 1200, y: yData }}
         postData={(item) => {
@@ -1619,6 +1687,7 @@ function PigTable(props: any, ref: any) {
             onSapSave={handleSapSave}
             isCWBCheck={isCWBCheck}
             isZHBCheck={isZHBCheck}
+            selectedRows={selectedRows}
           />
         }
         toolBarRender={() => [

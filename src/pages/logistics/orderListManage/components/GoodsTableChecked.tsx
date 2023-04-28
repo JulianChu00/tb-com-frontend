@@ -5,7 +5,7 @@
  * @Description: 核对后货物数据-运输单
  * @Autor: zsf
  * @Date: 2023-03-07 09:12:12
- * @LastEditTime: 2023-03-15 09:10:02
+ * @LastEditTime: 2023-04-07 10:31:43
  */
 
 import React, { useContext, useEffect, useRef, useState } from 'react';
@@ -248,7 +248,6 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
   const isPigOrder = ['2', '3', '5'].includes(orderType); // 猪订单
   const isSZOrder = orderType === '3'; // 送宰订单
   const isFeedOrder = orderType == '1'; // 饲料订单
-  const [tableData, setTableData] = useState([]);
   let allGoodsType = isPigOrder ? allPigType : isFeedOrder ? allFeedType : [];
 
   // 检查货物类型是否存在于下拉数据中
@@ -259,12 +258,10 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     }
     return false;
   };
-  useEffect(() => {
-    setTableData(transportGoodsList);
-  }, [detailInfo, transportGoodsList]);
 
+ 
   const handleDelete = (id: React.Key) => {
-    const newData = tableData.filter((item: { id: React.Key }) => item.id !== id);
+    const newData = transportGoodsList.filter((item: { id: React.Key }) => item.id !== id);
     updateData(newData, 'transportGoodsList');
   };
   const handleAdd = async () => {
@@ -289,24 +286,21 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     if (isFeedOrder) {
       newData.goodsNumber = '1';
     }
-    updateData([...tableData, newData], 'transportGoodsList');
+    updateData([...transportGoodsList, newData], 'transportGoodsList');
   };
   // 更新行-通用方法
   const handleUpdateRow = (row: any, key: any, value: any) => {
     const newData = { ...row };
-    const copyTable = [...tableData];
+    const copyTable = [...transportGoodsList];
     newData[key] = value;
     let index: number = 0;
-    for (let i = 0; i < tableData.length; i++) {
-      if (row.id === tableData[i].id) {
+    for (let i = 0; i < transportGoodsList.length; i++) {
+      if (row.id === transportGoodsList[i].id) {
         index = i;
         break;
       }
     }
     copyTable.splice(index, 1, newData);
-    setTableData(copyTable);
-    // updateData([...copyTable], 'transportGoodsList');
-
     updateTransportOrderInfo(key, copyTable, value, row);
   };
 
@@ -345,9 +339,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
             fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
             onChange={(value, option) => handleUpdateRow(record, 'goodsType', value)}
             style={{ width: '100%' }}
-            disabled={
-              transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-            }
+            disabled={transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'}
           />
         );
       },
@@ -362,9 +354,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
           <InputNumber
             value={text}
             onChange={(e) => handleUpdateRow(record, 'goodsNumber', e)}
-            disabled={
-              transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-            }
+            disabled={transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'}
           />
         );
       },
@@ -379,9 +369,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
           <InputNumber
             value={text}
             onChange={(e) => handleUpdateRow(record, 'goodsAvgWeight', e)}
-            disabled={
-              transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-            }
+            disabled={transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'}
           />
         );
       },
@@ -399,9 +387,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
             precision={2}
             value={text}
             onChange={(e) => handleUpdateRow(record, 'deathQuantity', e)}
-            disabled={
-              transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-            }
+            disabled={transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'}
           />
         );
       },
@@ -419,9 +405,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
             max={record.goodsNumber}
             value={text}
             onChange={(e) => handleUpdateRow(record, 'lackQuantity', e)}
-            disabled={
-              transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-            }
+            disabled={transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'}
           />
         );
       },
@@ -436,9 +420,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
           <Input
             value={text}
             onChange={(e) => handleUpdateRow(record, 'remark', e.target?.value)}
-            disabled={
-              transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-            }
+            disabled={transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'}
           />
         );
       },
@@ -479,9 +461,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
           <InputNumber
             value={text}
             onChange={(e) => handleUpdateRow(record, 'goodsNumber', e)}
-            disabled={
-              transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-            }
+            disabled={transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'}
           />
         );
       },
@@ -496,9 +476,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
           <InputNumber
             value={text}
             onChange={(e) => handleUpdateRow(record, 'goodsAvgWeight', e)}
-            disabled={
-              transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-            }
+            disabled={transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'}
           />
         );
       },
@@ -516,9 +494,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
             max={record.goodsAvgWeight}
             value={text}
             onChange={(e) => handleUpdateRow(record, 'lossQuantity', e)}
-            disabled={
-              transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-            }
+            disabled={transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'}
           />
         );
       },
@@ -533,9 +509,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
           <Input
             value={text}
             onChange={(e) => handleUpdateRow(record, 'remark', e.target?.value)}
-            disabled={
-              transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-            }
+            disabled={transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'}
           />
         );
       },
@@ -550,7 +524,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
         return (
           <Space>
             {editable ? <PlusOutlined onClick={handleAdd} /> : null}
-            {tableData.length > 1 && editable ? (
+            {transportGoodsList.length > 1 && editable ? (
               <Popconfirm title="确认删除吗?" onConfirm={() => handleDelete(record.id)}>
                 <MinusOutlined />
               </Popconfirm>
@@ -569,7 +543,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     isPigOrder ? (defaultColumns = defaultColumnsP) : (defaultColumns = defaultColumnsF);
   }
   const handleSave = (row: DataType) => {
-    const newData = [...tableData];
+    const newData = [...transportGoodsList];
     const index = newData.findIndex((item) => row.id === item.id);
     const item = newData[index];
     newData.splice(index, 1, {
@@ -605,7 +579,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     <>
       <Divider>核对后货物数据</Divider>
       <Table
-        dataSource={tableData}
+        dataSource={transportGoodsList}
         rowKey="id"
         columns={columns as ColumnTypes}
         pagination={false}
