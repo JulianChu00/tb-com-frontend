@@ -50,20 +50,20 @@ const ScheduleSuccess: React.FC<scheduleSuccessProps> = ({
         >
           关闭
         </Button>,
-        <Button
-          key="send1"
-          size="large"
-          style={{
-            backgroundColor: 'rgb(58,185,119)',
-            color: '#fff',
-            marginLeft: 42,
-            minWidth: 100,
-            display: DialogObj.smsFlag == 'Y' ? 'block' : 'none',
-          }}
-          onClick={sendMsg}
-        >
-          发送并关闭
-        </Button>,
+        // <Button
+        //   key="send1"
+        //   size="large"
+        //   style={{
+        //     backgroundColor: 'rgb(58,185,119)',
+        //     color: '#fff',
+        //     marginLeft: 42,
+        //     minWidth: 100,
+        //     display: DialogObj.smsFlag == 'Y' ? 'block' : 'none',
+        //   }}
+        //   onClick={sendMsg}
+        // >
+        //   发送并关闭
+        // </Button>,
         <Button
           key="link1"
           type="primary"
