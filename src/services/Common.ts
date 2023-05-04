@@ -67,5 +67,5 @@ export const getTruckRoutePlanning = async (params: any) => {
 };
 // 查导gps路线
 export const queryRouterPath = async (params: any) => {
-  return await apiGet(`/logistics/gps/queryRouterPath`, params);
+  return await apiGet(`/logistics/gps/queryRouterCommon`, params);
 };

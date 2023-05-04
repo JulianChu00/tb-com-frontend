@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-04-27 15:26:38
- * @LastEditTime: 2023-04-27 17:23:41
+ * @LastEditTime: 2023-05-04 15:20:10
  */
 import { Table } from 'antd';
 import React from 'react';
@@ -20,6 +20,7 @@ export default function ParkTable(props: any) {
       title: '序号',
       dataIndex: 'name',
       key: 'name',
+      width: '5%',
       render: (text: string, record: any, index: number) => {
         return <span>{index + 1}</span>;
       },
@@ -28,6 +29,7 @@ export default function ParkTable(props: any) {
       title: '停车时长',
       dataIndex: 'parkMins',
       key: 'parkMins',
+      width: '20%',
       render: (text: string) => {
         return <span>{toHoursAndMinutes(Number(text))}</span>;
       },
@@ -36,6 +38,7 @@ export default function ParkTable(props: any) {
       title: '停车开始时间',
       dataIndex: 'parkBte',
       key: 'parkBte',
+      width: '20%',
       render: (text: string) => {
         return <span>{text ? moment(Number(text)).format('YYYY-MM-DD HH:mm:ss') : ''}</span>;
       },
@@ -44,6 +47,7 @@ export default function ParkTable(props: any) {
       title: '停车结束时间',
       dataIndex: 'parkEte',
       key: 'parkEte',
+      width: '20%',
       render: (text: string) => {
         return <span>{text ? moment(Number(text)).format('YYYY-MM-DD HH:mm:ss') : ''}</span>;
       },
@@ -52,6 +56,7 @@ export default function ParkTable(props: any) {
       title: '停车位置',
       dataIndex: 'parkAdr',
       key: 'parkAdr',
+      width: '35%',
       ellipsis: true,
     },
   ];
@@ -60,7 +65,7 @@ export default function ParkTable(props: any) {
       dataSource={dataSource}
       columns={columns}
       size="small"
-      scroll={{ y: 200 }}
+      scroll={{ y: 150 }}
       pagination={false}
       rowKey="parkAdr"
     />

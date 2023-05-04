@@ -2,22 +2,30 @@
  * @fileTile:
  * @Description:
  * @Autor: zsf
+ * @Date: 2023-04-27 16:53:43
+ * @LastEditTime: 2023-05-04 18:48:36
+ */
+/*
+ * @fileTile:
+ * @Description:
+ * @Autor: zsf
  * @Date: 2023-04-26 13:23:06
- * @LastEditTime: 2023-04-27 18:46:57
+ * @LastEditTime: 2023-05-04 13:50:39
  */
 import React, { useEffect, useState } from 'react';
-import { Button } from 'antd';
+import { Button, message } from 'antd';
 import styles from './mapdetail.less';
 import LeftPanle from './LeftPanle';
 import FooterPanel from './FooterPanel';
 import { mapData } from './data';
 import { history } from 'umi';
 import { IMAGE_PATH } from '@/utils/common';
+import { useCallbackState } from '@/utils/utils';
 import { queryRouterPath } from '@/services/Common';
 import { getGpsParams, setGpsParams } from '@/utils/session';
 import moment from 'moment';
 
-var map, marker, polylineLayer, markerArr, car, parkPoint;
+var map, marker, polylineLayer, markerArr, car, parkPoint, parkText;
 
 function getSpeed(dis: number, time: number) {
   // km/h换算成m/s
@@ -28,7 +36,7 @@ export default function GPSDetail(props: any) {
   const [playTime, setPlayTime] = useState(20); //播放速度 默认20s播放完毕
   const [playState, setPlayState] = useState(''); //播放状态
   const [mapDetail, setMapDetail] = useState(); //地图数据
-  const [queryParams, setQueryParams] = useState({
+  const [queryParams, setQueryParams] = useCallbackState({
     carNo: '',
     carColor: '',
     travelTime: [], //行程时间
@@ -42,23 +50,43 @@ export default function GPSDetail(props: any) {
         viewMode: '2D',
       });
     }
-    queryMapDta();
-  };
-
-  const queryMapDta = () => {
     const gpsParams = getGpsParams();
     const { travelTime } = gpsParams;
-    setQueryParams({
-      ...queryParams,
-      ...gpsParams,
-      travelTime: [moment(travelTime[0]), moment(travelTime[1])],
-    });
+    setQueryParams(
+      {
+        ...queryParams,
+        ...gpsParams,
+        travelTime: [
+          travelTime[0] ? moment(travelTime[0]).format('YYYY-MM-DD HH:mm:ss') : '',
+          travelTime[1] ? moment(travelTime[1]).format('YYYY-MM-DD HH:mm:ss') : '',
+        ],
+      },
+      (data: any) => {
+        queryMapDta(data);
+      },
+    );
+  };
 
-    if (mapData.code == 200) {
-      console.log(mapData, 'mapData');
-      setMapData(mapData);
-      setMapDetail(mapData.data);
-    }
+  const queryMapDta = (params: any) => {
+    const { travelTime, type, ...restParams } = params;
+    queryRouterPath({
+      ...restParams,
+      startTime: travelTime[0],
+      endTime: travelTime[1],
+    }).then((res) => {
+      if (res.code === 200) {
+        console.log(mapData, 'mapData');
+        setMapData(mapData);
+        setMapDetail(mapData.data);
+      } else {
+        message.error(res.msg || '查询失败');
+      }
+    });
+    // if (mapData.code == 200) {
+    //   console.log(mapData, 'mapData');
+    //   setMapData(mapData);
+    //   setMapDetail(mapData.data);
+    // }
   };
   useEffect(() => {
     initMap();
@@ -83,6 +111,17 @@ export default function GPSDetail(props: any) {
       polylineLayer.remove('polyline-layer');
       polylineLayer = null;
     }
+    if (parkPoint) {
+      parkPoint.remove('park-layer');
+      parkPoint.setMap(null);
+      parkPoint = null;
+    }
+    if (parkText) {
+      parkText.remove('text-layer');
+      parkText.setMap(null);
+      parkText = null;
+    }
+
     map = null;
   };
   // 设置地图相关
@@ -238,6 +277,41 @@ export default function GPSDetail(props: any) {
           src: `${IMAGE_PATH}/park.png`,
         }),
       },
+      geometries: geometries,
+    });
+    setParkText(parkArray);
+  };
+  // 设置停车点文本标记
+  const setParkText = (parkArr: any) => {
+    //初始化label
+    const geometries = parkArr.map((it, index) => {
+      return {
+        id: index,
+        styleId: 'text',
+        position: new TMap.LatLng(Number(it.parkLat) / 600000, Number(it.parkLon) / 600000),
+        content: `${it.parkAdr}(${
+          it.parkBte ? moment(Number(it.parkBte)).format('YYYY-MM-DD HH:mm:ss') : ''
+        })`, //标注文本
+      };
+    });
+    if (parkText) return;
+    parkText = new TMap.MultiLabel({
+      id: 'text-layer',
+      map: map, //设置折线图层显示到哪个地图实例中
+      //文字标记样式
+      styles: {
+        text: new TMap.LabelStyle({
+          color: '#000', //颜色属性
+          size: 14, //文字大小属性
+          width: 50,
+          offset: { x: 0, y: -40 }, //文字偏移属性单位为像素
+          angle: 0, //文字旋转属性
+          alignment: 'center', //文字水平对齐属性
+          verticalAlignment: 'middle', //文字垂直对齐属性
+          backgroundColor: '#000',
+        }),
+      },
+      //文字标记数据
       geometries: geometries,
     });
   };

@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-04-07 10:27:18
+ * @LastEditTime: 2023-05-04 14:25:44
  */
 import React, { useState, useEffect } from 'react';
 import { CheckCircleFilled, LeftOutlined } from '@ant-design/icons';
@@ -63,10 +63,12 @@ export default function TransportOrderDetail(props: object) {
         message.error(result.msg);
         return;
       }
-      const { transportGoodsList, transportOrderInfo } = result.data;
+      const { transportGoodsList, transportOrderInfo,mileageAndFeeInfo } = result.data;
       const deathQuantitySum = getArraySum(transportGoodsList, 'deathQuantity');
       const lackQuantitySum = getArraySum(transportGoodsList, 'lackQuantity');
       const lossQuantitySum = getArraySum(transportGoodsList, 'lossQuantity');
+      const gpsqclc = localStorage.getItem('gpsqclc');
+      const gpszclc = localStorage.getItem('gpszclc');
       setOrderDetail({
         ...result.data,
         transportGoodsList: transportGoodsList.map((it: any) => {
@@ -83,6 +85,14 @@ export default function TransportOrderDetail(props: object) {
           lackQuantity: lackQuantitySum,
           deathQuantity: deathQuantitySum,
         },
+        mileageAndFeeInfo:{
+          ...mileageAndFeeInfo,
+          journeyInfo:{
+            ...mileageAndFeeInfo.journeyInfo,
+            gpsqclc:gpsqclc ||0,
+            gpszclc:gpszclc ||0
+          }
+        }
       });
       setOrderStatusObj({
         orderStatus: result.data.transportOrderInfo?.status,

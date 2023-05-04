@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-29 08:46:19
- * @LastEditTime: 2023-04-27 18:34:50
+ * @LastEditTime: 2023-05-04 14:42:22
  */
 /*
  * @fileTile: 里程&费用信息
@@ -28,12 +28,13 @@ import {
 } from 'antd';
 import { history } from 'umi';
 import styles from '../dispatchStyle.less';
-import {setGpsParams} from '@/utils/session'
-import {getMomentDate} from '@/utils/utils'
+import { setGpsParams } from '@/utils/session';
+import { getMomentDate } from '@/utils/utils';
 
 import { queryAllCompany } from '@/services/Freight';
+import { getCarList } from '@/services/Basic';
 import { SyncOutlined, LoadingOutlined, ExclamationCircleOutlined } from '@ant-design/icons';
-import { getTruckDistanceOnline, getDictDataList } from '@/services/Common';
+import { getTruckDistanceOnline, getDictDataList, queryRouterPath } from '@/services/Common';
 import TrunkRoutePolicyModal from './TrunkRoutePolicyModal';
 import { usePublish } from '@/utils/pubsubHook';
 import moment from 'moment';
@@ -60,16 +61,76 @@ export default function MileageCost(props: any) {
 
   const publish = usePublish();
 
-  const handleGPS=()=>{
-    const params={
+  // 根据车牌获取颜色
+  const handleGPS = (type: string, isGo: boolean) => {
+    let params: any = {
       carNo: transportOrderVehicle[0].carNo,
-      travelTime:[startNode?.timeValue,endNode?.timeValue],
-      startPoint: isPigOrder ? startNode?.addressValue : orderInfo?.loadingPlace,
-      endPoint: isPigOrder ? endNode?.addressValue : orderInfo?.unloadingPlace,
-    }
-    setGpsParams(params)
-    history.push(`/logistics/transportOrder/GPSDetail`)
-  }
+    };
+    getCarList({ pageNum: 1, pageSize: 20, carStateCode: 1, plateNumber: params.carNo }).then(
+      (res: any) => {
+        if (res.success) {
+          const licensePlateColorDesc = res.data ? res.data[0].licensePlateColorDesc : '';
+
+          if (type === 'gpsqclc') {
+            params = {
+              ...params,
+              carColor: licensePlateColorDesc,
+              travelTime: [startNode?.timeValue || '', endNode?.timeValue || ''],
+              startPoint: startNode?.addressValue,
+              endPoint: endNode?.addressValue,
+            };
+          } else {
+            // 取出装货点
+            const loadData = nodeRequiredList.filter((it) => it.nodeType == '1');
+            // 卸货点
+            const unLoadData = nodeRequiredList.filter((it) => it.nodeType == '2');
+            params = {
+              ...params,
+              carColor: licensePlateColorDesc,
+              travelTime: [loadData[0]?.timeValue || '', unLoadData[0]?.timeValue || ''],
+              startPoint: loadData[0]?.addressValue,
+              endPoint: unLoadData[0]?.addressValue,
+            };
+          }
+          setGpsParams({ ...params, type });
+          if (isGo) {
+            history.push(`/logistics/transportOrder/GPSDetail`);
+          } else {
+            getGps(params, type);
+          }
+        }
+      },
+    );
+  };
+  const getGps = (params: any, type: string) => {
+    const { travelTime, ...restParams } = params;
+    queryRouterPath({
+      ...restParams,
+      startTime: travelTime[0],
+      endTime: travelTime[1],
+    }).then((res: any) => {
+      if (res.code === 200) {
+        inputOnChange(res.data.data, journeyInfo, type);
+      } else {
+        Modal.confirm({
+          title: '温馨提示',
+          icon: <ExclamationCircleOutlined />,
+          content: (
+            <>
+              <span>{res.msg}</span>
+              <br />
+              <span style={{ color: 'red' }}>为保证GPS查询精准，请要求司机填写准确</span>
+            </>
+          ),
+          okText: '查询运输行程',
+          cancelText: '取消',
+          onOk: () => {
+            history.push(`/logistics/transportOrder/GPSDetail`);
+          },
+        });
+      }
+    });
+  };
   // 同步mileageAndFeeInfo
   const inputOnChange = (value: any, target: object, key: string) => {
     const subObj = { ...target, [key.split('.')[1]]: value };
@@ -114,6 +175,7 @@ export default function MileageCost(props: any) {
     getCompanyOptions();
     getTrunkRoutePolicy();
   }, []);
+
   // 获取重车导航里程
   const handleGetDis = (name: string) => {
     let params = getMapParams(name);
@@ -158,7 +220,7 @@ export default function MileageCost(props: any) {
       // endPoint: '江苏省南京市浦口区南京国家农创园',
       startPoint: orderInfo?.loadingPlace,
       endPoint: orderInfo?.unloadingPlace,
-      mileageType:name=='journeyInfo.navigationMileage'?"全程导航里程":"重车导航里程"
+      mileageType: name == 'journeyInfo.navigationMileage' ? '全程导航里程' : '重车导航里程',
     };
     if (!params.startPoint) {
       message.error('装货地点不能为空');
@@ -617,8 +679,47 @@ export default function MileageCost(props: any) {
                 }}
               />
             </Descriptions.Item>
-            <Descriptions.Item label="GPS运输形成" className={styles.rowStyle}>
-              <Button type='link' onClick={handleGPS}>查询GPS运输行程</Button>
+            <Descriptions.Item
+              label={
+                <>
+                  <span>GPS全程里程</span>
+                  <br />
+                  <span
+                    onClick={() => {
+                      handleGPS('gpsqclc', true);
+                    }}
+                    // disabled={
+                    //   transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                    // }
+                    style={{ color: '#1890ff', cursor: 'pointer' }}
+                  >
+                    查看运输轨迹
+                  </span>
+                </>
+              }
+              className={styles.rowStyle}
+            >
+              <InputNumber
+                min={0}
+                maxLength={50}
+                precision={2}
+                disabled={
+                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                }
+                width="100%"
+                value={journeyInfo.gpsqclc}
+                onChange={(e) => {
+                  inputOnChange(e, journeyInfo, 'journeyInfo.gpsqclc');
+                }}
+              />
+              <span
+                style={{ color: '#1890ff', marginLeft: 3 }}
+                onClick={() => {
+                  handleGPS('gpsqclc', false);
+                }}
+              >
+                获取里程
+              </span>
             </Descriptions.Item>
             <Descriptions.Item label="装货到达里程" className={styles.rowStyle}>
               <InputNumber
@@ -635,8 +736,47 @@ export default function MileageCost(props: any) {
                 }}
               />
             </Descriptions.Item>
-            <Descriptions.Item label="" className={styles.rowStyle}>
-              <></>
+            <Descriptions.Item
+              label={
+                <>
+                  <span>GPS重车里程</span>
+                  <br />
+                  <span
+                    onClick={() => {
+                      handleGPS('gpszclc', true);
+                    }}
+                    style={{ color: '#1890ff', cursor: 'pointer' }}
+                    // disabled={
+                    //   transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                    // }
+                  >
+                    查看运输轨迹
+                  </span>
+                </>
+              }
+              className={styles.rowStyle}
+            >
+              <InputNumber
+                min={0}
+                maxLength={50}
+                precision={2}
+                disabled={
+                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                }
+                width="100%"
+                value={journeyInfo.gpszclc}
+                onChange={(e) => {
+                  inputOnChange(e, journeyInfo, 'gpszclc');
+                }}
+              />
+              <span
+                style={{ color: '#1890ff', marginLeft: 3 }}
+                onClick={() => {
+                  handleGPS('gpszclc', false);
+                }}
+              >
+                获取里程
+              </span>
             </Descriptions.Item>
             <Descriptions.Item label="卸货到达里程" className={styles.rowStyle}>
               <InputNumber
