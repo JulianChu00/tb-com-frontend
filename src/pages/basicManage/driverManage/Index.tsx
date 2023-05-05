@@ -361,7 +361,7 @@ export default function Index() {
           }}
           pagination={{
             pageSize: 20,
-            size: 'small'
+            size: 'small',
           }}
           rowSelection={{
             ...rowSelection,
@@ -441,7 +441,7 @@ export default function Index() {
                       &nbsp;
                       {phone || '--'}
                     </a>
-                    <Tag
+                    {/* <Tag
                       color={
                         approvalStatus == '已审核'
                           ? '#87d068'
@@ -451,7 +451,7 @@ export default function Index() {
                       }
                     >
                       {approvalStatus || '待审核'}
-                    </Tag>
+                    </Tag> */}
                   </Space>
                 );
               },
@@ -459,7 +459,15 @@ export default function Index() {
             description: {
               search: false,
               render: (_, row) => {
-                const { birth, place, driverTime, idCard, createTime } = row;
+                const {
+                  birth,
+                  place,
+                  driverTime,
+                  idCard,
+                  createTime,
+                  approvalStatus,
+                  operatorName,
+                } = row;
                 return (
                   <div className={styles.lineInfo}>
                     <Space size={10}>
@@ -472,6 +480,26 @@ export default function Index() {
                       <span>身份证号【{idCard || '--'}】</span>
                       <span>|</span>
                       <span>加入日期【{moment(createTime).format('YYYY-MM-DD') || '--'}】</span>
+                    </Space>
+                    <div></div>
+                    <Space>
+                      <Tag
+                        color={
+                          approvalStatus == '已审核'
+                            ? '#87d068'
+                            : approvalStatus == '已删除'
+                            ? 'red'
+                            : 'orange'
+                        }
+                      >
+                        {approvalStatus}
+                      </Tag>
+                      {/* <span>审核人：【调度经理 {operatorName || '--'}】</span> */}
+                      {['已审核', '审核中'].includes(approvalStatus) ? (
+                        <span>审核人：【{operatorName || '--'}】</span>
+                      ) : (
+                        ''
+                      )}
                     </Space>
                   </div>
                 );
@@ -489,7 +517,7 @@ export default function Index() {
                       editDriver(row);
                     }}
                     disabled={
-                      row.approvalStatus === '待审核' || (needCheckRole && row.carrierType === '0')
+                      row.approvalStatus === '审核中' || (needCheckRole && row.carrierType === '0')
                     }
                   >
                     查看编辑
