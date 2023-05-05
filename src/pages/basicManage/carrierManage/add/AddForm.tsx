@@ -251,7 +251,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
             <Col span={12}>
               <Form.Item
                 label="纳税人识别号/身份证号"
-                name="sfzh"
+                name="idCard"
                 rules={[
                   {
                     required: true,
@@ -421,7 +421,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
             </Col>
           </Row>
 
-          <BankTable />
+          <BankTable {...editItem}/>
 
           <Row className={styles1.addFormTitle}>
             <Col span={24}>其他信息</Col>
