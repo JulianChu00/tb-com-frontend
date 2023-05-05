@@ -746,7 +746,7 @@ const App: React.FC = () => {
         </Row>
         <Row>
           <Col span={12}>
-            <Form.Item label="车牌颜色" name="licensePlateColorCode" rules={[{ required: false }]}>
+            <Form.Item label="车牌颜色" name="licensePlateColorCode" rules={[{ required: true }]}>
               <Select
                 // value={currentPlateColor.dictValue}
                 style={{ width: 280 }}

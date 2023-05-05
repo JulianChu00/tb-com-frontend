@@ -50,6 +50,15 @@ export default function Index() {
   const [carStatusList, setCarStatusList] = useState([]); // 车辆状态下拉
   const [carAttributeList, setCarAttributeList] = useState([]); // 车辆属性下拉
   const [carSubAttributeList, setCarSubAttributeList] = useState([]); // 车辆用途下拉（子属性）
+  const auditStatusList={
+    '审核中':'审核中',
+    '已审核':'已审核',
+    '已驳回':'已驳回',
+    // '1':'审核中',
+    // '2':'通过',
+    // '3':'驳回',
+    // '4':'删除',
+  }
   // const [tableData, setTableData] = useState([]) // list数据
   const [selectRowKey, setSelectRowKey] = useState([]); //选中数据key
   const [selectRowItem, setSelectRowItem] = useState([]); //选中数据
@@ -142,6 +151,12 @@ export default function Index() {
   // 删除
   const showDeleteConfirm = () => {
     if (selectRowKey.length > 0) {
+      const auditItem = selectRowItem.find(item => ['审核中'].includes(item.approvalStatus))
+      if (auditItem) {
+        message.warning('审核中数据不能删除，请重新选择');
+        return;
+      }
+
       confirm({
         title: '确认删除？',
         icon: <ExclamationCircleOutlined />,
@@ -319,7 +334,7 @@ export default function Index() {
             </Button>,
             <Button
               key="2"
-              disabled={!selectRowKey.length}
+              disabled={!selectRowKey.length||['审核中'].includes(selectRowItem[0].approvalStatus)}
               onClick={() => {
                 if (selectRowKey.length > 1) {
                   message.warning('只能选择一个车辆');
@@ -468,7 +483,7 @@ export default function Index() {
                       value={`${row.carStateCode}`}
                       style={{ width: 100 }}
                       bordered={false}
-                      disabled={row.carStateCode === 4}
+                      disabled={row.approvalStatus != '已审核'}
                       onChange={(...args) => editCarStatus(args, row)}
                     >
                       {carStatusList.map((val: any) => {
@@ -508,6 +523,7 @@ export default function Index() {
                 secondDriverName,
                 secondDriverId,
                 phoneNumber,
+                approvalStatus,operatorName
               } = row;
               return (
                 <div>
@@ -531,8 +547,23 @@ export default function Index() {
                   </div>
                   <div>
                     <Space size="small">
-                      <Tag>已通过</Tag>
-                      <span>审核人：【张三】</span>
+                      {/* <Tag>已通过</Tag> */}
+                      {/* <span>审核人：【张三】</span> */}
+                      {approvalStatus?(<Tag
+                        color={
+                          approvalStatus == '已审核'
+                            ? '#87d068'
+                            : approvalStatus == '已删除'
+                            ? 'red'
+                            : 'orange'
+                        }
+                      >
+                        {approvalStatus}
+                      </Tag>):''}
+                      {/* <span>审核人：【调度经理 {operatorName || '--'}】</span> */}
+                      {['已审核','审核中'].includes(approvalStatus) ? 
+                      (<span>审核人：【{operatorName || '--'}】</span>) : ''
+                      }
                     </Space>
                   </div>
                   <div style={{ textAlign: 'right' }}>
@@ -616,19 +647,19 @@ export default function Index() {
             valueType: 'select',
             valueEnum: formatDictData(carSubAttributeList),
           },
-          clzt: {
-            dataIndex: 'clzt',
-            // 自己扩展的字段，主要用于筛选，不在列表中显示
-            title: '车辆状态',
-            valueType: 'select',
-            valueEnum: formatDictData(carSubAttributeList),
-          },
-          shzt: {
-            dataIndex: 'shzt',
+          // clzt: {
+          //   dataIndex: 'clzt',
+          //   // 自己扩展的字段，主要用于筛选，不在列表中显示
+          //   title: '车辆状态',
+          //   valueType: 'select',
+          //   valueEnum: formatDictData(carStateAttributeList),
+          // },
+          approvalStatus: {
+            dataIndex: 'approvalStatus',
             // 自己扩展的字段，主要用于筛选，不在列表中显示
             title: '审核状态',
             valueType: 'select',
-            valueEnum: formatDictData(carSubAttributeList),
+            valueEnum: auditStatusList,
           },
         }}
       />
