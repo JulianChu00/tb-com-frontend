@@ -93,3 +93,14 @@ export const carrierType = {
   '0': '天邦自营',
   '1': '第三方公司',
 };
+// 车牌颜色枚举
+export const carColorOption = [
+  {
+    value: 2,
+    label: '黄色',
+  },
+  {
+    value: 3,
+    label: '绿色',
+  },
+];

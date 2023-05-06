@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-05-04 14:25:44
+ * @LastEditTime: 2023-05-06 16:03:14
  */
 import React, { useState, useEffect } from 'react';
 import { CheckCircleFilled, LeftOutlined } from '@ant-design/icons';
@@ -63,12 +63,12 @@ export default function TransportOrderDetail(props: object) {
         message.error(result.msg);
         return;
       }
-      const { transportGoodsList, transportOrderInfo,mileageAndFeeInfo } = result.data;
+      const { transportGoodsList, transportOrderInfo, mileageAndFeeInfo } = result.data;
       const deathQuantitySum = getArraySum(transportGoodsList, 'deathQuantity');
       const lackQuantitySum = getArraySum(transportGoodsList, 'lackQuantity');
       const lossQuantitySum = getArraySum(transportGoodsList, 'lossQuantity');
-      const gpsqclc = localStorage.getItem('gpsqclc');
-      const gpszclc = localStorage.getItem('gpszclc');
+      const gpsFullMileage = localStorage.getItem('gpsFullMileage');
+      const gpsLoadedVehicleMileage = localStorage.getItem('gpsLoadedVehicleMileage');
       setOrderDetail({
         ...result.data,
         transportGoodsList: transportGoodsList.map((it: any) => {
@@ -85,14 +85,14 @@ export default function TransportOrderDetail(props: object) {
           lackQuantity: lackQuantitySum,
           deathQuantity: deathQuantitySum,
         },
-        mileageAndFeeInfo:{
+        mileageAndFeeInfo: {
           ...mileageAndFeeInfo,
-          journeyInfo:{
+          journeyInfo: {
             ...mileageAndFeeInfo.journeyInfo,
-            gpsqclc:gpsqclc ||0,
-            gpszclc:gpszclc ||0
-          }
-        }
+            gpsFullMileage: gpsFullMileage || 0,
+            gpsLoadedVehicleMileage: gpsLoadedVehicleMileage || 0,
+          },
+        },
       });
       setOrderStatusObj({
         orderStatus: result.data.transportOrderInfo?.status,

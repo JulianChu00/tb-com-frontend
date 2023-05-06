@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-04-27 10:25:57
- * @LastEditTime: 2023-05-04 18:46:58
+ * @LastEditTime: 2023-05-05 10:30:45
  */
 /*
  * @fileTile:
@@ -44,7 +44,7 @@ export default function TrackPlayback(props: any) {
   const line = useRef(null);
   const inner = useRef(null);
 
-  const { setPlayTime, handlePlay, playState, playTime } = props;
+  const { setPlayTime, handlePlay, playState, playTime,queryParams,mapDetail} = props;
   const [btnStatus, setBtnStatus] = useState('');
   const [speed, setSpeed] = useState(1);
   const [sliderStep, setStep] = useState(0);
@@ -95,14 +95,14 @@ export default function TrackPlayback(props: any) {
   return (
     <div className={styles.track_panel}>
       <div className={styles.left}>
-        <div>
-          总里程：111KM
-          <Button type="primary" onClick={handleInput}>
+        <Space>
+          <span>总里程：{mapDetail?.mileage || 0}KM</span>
+          <Button type="primary" onClick={handleInput} size='small'>
             自动填入
           </Button>
-        </div>
-        <div>起点：2222</div>
-        <div>终点：22222</div>
+        </Space>
+        <div>起点：{queryParams.startPoint}</div>
+        <div>终点：{queryParams.endPoint}</div>
       </div>
       <div className={styles.right}>
         <div>轨迹回放</div>

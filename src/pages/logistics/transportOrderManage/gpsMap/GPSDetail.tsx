@@ -3,15 +3,9 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-04-27 16:53:43
- * @LastEditTime: 2023-05-04 18:48:36
+ * @LastEditTime: 2023-05-06 16:07:06
  */
-/*
- * @fileTile:
- * @Description:
- * @Autor: zsf
- * @Date: 2023-04-26 13:23:06
- * @LastEditTime: 2023-05-04 13:50:39
- */
+
 import React, { useEffect, useState } from 'react';
 import { Button, message } from 'antd';
 import styles from './mapdetail.less';
@@ -57,8 +51,8 @@ export default function GPSDetail(props: any) {
         ...queryParams,
         ...gpsParams,
         travelTime: [
-          travelTime[0] ? moment(travelTime[0]).format('YYYY-MM-DD HH:mm:ss') : '',
-          travelTime[1] ? moment(travelTime[1]).format('YYYY-MM-DD HH:mm:ss') : '',
+          travelTime[0] ? moment(travelTime[0]) : '',
+          travelTime[1] ? moment(travelTime[1]) : '',
         ],
       },
       (data: any) => {
@@ -71,13 +65,14 @@ export default function GPSDetail(props: any) {
     const { travelTime, type, ...restParams } = params;
     queryRouterPath({
       ...restParams,
-      startTime: travelTime[0],
-      endTime: travelTime[1],
+      startTime: travelTime[0] ? moment(travelTime[0]).format('YYYY-MM-DD HH:mm:ss') : '',
+      endTime: travelTime[1] ? moment(travelTime[1]).format('YYYY-MM-DD HH:mm:ss') : '',
     }).then((res) => {
       if (res.code === 200) {
-        console.log(mapData, 'mapData');
-        setMapData(mapData);
-        setMapDetail(mapData.data);
+        console.log(res, 'res');
+        const data = res?.rows[0] || null;
+        setMapData(data);
+        setMapDetail(data);
       } else {
         message.error(res.msg || '查询失败');
       }
@@ -126,12 +121,12 @@ export default function GPSDetail(props: any) {
   };
   // 设置地图相关
   const setMapData = (data: any) => {
-    const { trackArray } = data.data;
-    const new_trackArray = trackArray
+    const { trackList } = data;
+    const new_trackArray = trackList
       .map((it) => {
         return {
           ...it,
-          point: new TMap.LatLng(it.lat / 600000, it.lon / 600000),
+          point: new TMap.LatLng(it.lat, it.lon),
         };
       })
       .map((it) => it.point);
@@ -144,12 +139,12 @@ export default function GPSDetail(props: any) {
     display_polyline(path);
   };
   const moveCar = (type: string) => {
-    const { trackArray, mileage } = mapDetail;
-    const new_trackArray = trackArray
+    const { trackList, mileage } = mapDetail;
+    const new_trackArray = trackList
       .map((it) => {
         return {
           ...it,
-          point: new TMap.LatLng(it.lat / 600000, it.lon / 600000),
+          point: new TMap.LatLng(it.lat, it.lon),
         };
       })
       .map((it) => it.point);
@@ -248,12 +243,12 @@ export default function GPSDetail(props: any) {
   };
   // 添加停车点
   const setParkPoint = () => {
-    const { parkArray } = mapDetail;
-    const new_parkArray = parkArray
+    const { parkList } = mapDetail;
+    const new_parkArray = parkList
       .map((it) => {
         return {
           ...it,
-          point: new TMap.LatLng(Number(it.parkLat) / 600000, Number(it.parkLon) / 600000),
+          point: new TMap.LatLng(Number(it.parkLat) , Number(it.parkLon)),
         };
       })
       .map((it) => it.point);
@@ -279,7 +274,7 @@ export default function GPSDetail(props: any) {
       },
       geometries: geometries,
     });
-    setParkText(parkArray);
+    setParkText(parkList);
   };
   // 设置停车点文本标记
   const setParkText = (parkArr: any) => {
@@ -288,7 +283,7 @@ export default function GPSDetail(props: any) {
       return {
         id: index,
         styleId: 'text',
-        position: new TMap.LatLng(Number(it.parkLat) / 600000, Number(it.parkLon) / 600000),
+        position: new TMap.LatLng(Number(it.parkLat), Number(it.parkLon)),
         content: `${it.parkAdr}(${
           it.parkBte ? moment(Number(it.parkBte)).format('YYYY-MM-DD HH:mm:ss') : ''
         })`, //标注文本
@@ -383,9 +378,12 @@ export default function GPSDetail(props: any) {
     playState,
     playTime,
     mapDetail,
+    queryParams
   };
   const leftProps = {
     queryParams,
+    setQueryParams,
+    queryMapDta
   };
   return (
     <div>

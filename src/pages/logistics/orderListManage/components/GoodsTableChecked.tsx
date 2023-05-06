@@ -5,7 +5,7 @@
  * @Description: 核对后货物数据-运输单
  * @Autor: zsf
  * @Date: 2023-03-07 09:12:12
- * @LastEditTime: 2023-04-07 10:31:43
+ * @LastEditTime: 2023-05-05 17:09:24
  */
 
 import React, { useContext, useEffect, useRef, useState } from 'react';
@@ -333,8 +333,10 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
         return (
           <Select
             showSearch
-            value={from !== 'orderList' ? text : !isOrderTypeExist(text) ? '' : text}
-            status={from !== 'orderList' ? text : !isOrderTypeExist(text) ? 'error' : ''}
+            // value={from !== 'orderList' ? text : !isOrderTypeExist(text) ? '' : text}
+            // status={from !== 'orderList' ? text : !isOrderTypeExist(text) ? 'error' : ''}
+            value={!isOrderTypeExist(text) ? '' : text}
+            status={!isOrderTypeExist(text) ? 'error' : ''}
             options={allGoodsType}
             fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
             onChange={(value, option) => handleUpdateRow(record, 'goodsType', value)}
@@ -437,8 +439,10 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
           <>
             <Select
               showSearch
-              value={from !== 'orderList' ? text : !isOrderTypeExist(text) ? '' : text}
-              status={from !== 'orderList' ? text : !isOrderTypeExist(text) ? 'error' : ''}
+              // value={from !== 'orderList' ? text : !isOrderTypeExist(text) ? '' : text}
+              // status={from !== 'orderList' ? text : !isOrderTypeExist(text) ? 'error' : ''}
+              value={!isOrderTypeExist(text) ? '' : text}
+              status={!isOrderTypeExist(text) ? 'error' : ''}
               options={allGoodsType}
               fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
               onChange={(value, option) => handleUpdateRow(record, 'goodsType', value)}
