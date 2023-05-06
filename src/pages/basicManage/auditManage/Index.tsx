@@ -144,8 +144,8 @@ export default function Index() {
       title: 'OA流水号',
       width: 160,
       ellipsis: true,
-      dataIndex: 'OANo',
-      key: 'OANo',
+      dataIndex: 'flowNo',
+      key: 'flowNo',
       search: false,
     },
     {

@@ -71,8 +71,11 @@ const App: React.FC = () => {
   const [carBrandOptions, setCarBrandOptions] = useState([]); // 所有车辆品牌，下拉
   const [currentFuelType, setCurrentFuelType] = useState({}); // 当前燃油种类
   const [fuelTypeOptions, setFuelTypeOptions] = useState([]); // 所有燃油种类，下拉
+  const [vehicleTypeOptions, setVehicleTypeOptions] = useState([]); // 车型数据
+  const [currentVehicleType, setCurrentVehicleType] = useState({}); // 当前车型数据
   const [contractTime, setContractTime] = useState([]); // 合同有效期
-  const [trunkRoutePolicy, setTrunkRoutePolicy] = useState([]); //当货车路线策略
+  const [trunkRoutePolicy, setTrunkRoutePolicy] = useState([]); //导航偏好设置选项
+  const [currentTrunkRoutePolicy, setCurrentTrunkRoutePolicy] = useState([]); //导航偏好设置
 
   useEffect(() => {
     const { id } = history.location.query;
@@ -138,6 +141,9 @@ const App: React.FC = () => {
           validityDrivingLicense,
           licenseNo,
           remark,
+          vehicleType,
+          trunkRoutePolicy,
+          trailer
         } = res.data;
         carrierName && setCurrentCarrier({ company: carrierName });
         manageCompanyDesc && setCurrentManageCompany({ company: manageCompanyDesc });
@@ -183,6 +189,9 @@ const App: React.FC = () => {
             validityDrivingLicense && moment(validityDrivingLicense, 'YYYY-MM-DD'),
           licenseNo,
           remark,
+          vehicleType: vehicleType && `${vehicleType}`,
+          trunkRoutePolicy: trunkRoutePolicy && `${trunkRoutePolicy}`,
+          trailer
         });
       }
     });
@@ -242,6 +251,7 @@ const App: React.FC = () => {
       mange_company = [],
       license_plate_color = [],
       fuel_type = [],
+      vehicle_type = [],
       car_brand = [],
       order_type = [],
     } = allDicts;
@@ -254,6 +264,7 @@ const App: React.FC = () => {
     setPlateColorOptions(license_plate_color);
     setCarBrandOptions(car_brand);
     setFuelTypeOptions(fuel_type);
+    setVehicleTypeOptions(vehicle_type);
   }
   const changeRange = (v1, v2) => {
     setContractTime(v2);
@@ -288,8 +299,12 @@ const App: React.FC = () => {
       secondDriverName: currentSecondDriver.driverName || null, //
       carBrandDesc: currentCarBrand.dictLabel || null,
       licensePlateColorDesc: currentPlateColor.dictLabel || null,
+      vehicleTypeDesc: (currentVehicleType && currentVehicleType.dictLabel) || null,
+      trunkRoutePolicyDesc: (currentTrunkRoutePolicy && currentTrunkRoutePolicy.dictLabel) || null,
       fuelTypeDesc: currentFuelType.dictLabel || null, // 燃油种类
     };
+    // console.log(JSON.stringify(params))
+
     for (let key in params) {
       if (!params[key]) {
         delete params.key;
@@ -460,6 +475,12 @@ const App: React.FC = () => {
   };
   const changeFuelType = (value, option) => {
     setCurrentFuelType(option);
+  };
+  const changeVehicleType = (value, option) => {
+    setCurrentVehicleType(option);
+  };
+  const changeTrunkRoutePolicy = (value, option) => {
+    setCurrentTrunkRoutePolicy(option);
   };
   const cancelSubmit = () => {
     history.goBack();
@@ -788,18 +809,19 @@ const App: React.FC = () => {
         </Row>
         <Row>
           <Col span={12}>
-            <Form.Item label="车型(国标分类)" name="fuelTypeCode" rules={[{ required: false }]}>
+            <Form.Item label="车型(国标分类)" name="vehicleType" rules={[{ required: false }]}>
               <Select
                 style={{ width: 280 }}
-                options={fuelTypeOptions}
+                options={vehicleTypeOptions}
                 fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
-                onChange={changeFuelType}
+                onChange={changeVehicleType}
+                allowClear
               />
             </Form.Item>
           </Col>
           <Col span={12}>
-            <Form.Item label="是否挂车" name="sfgc" rules={[{ required: false }]}>
-              <Select style={{ width: 280 }}>
+            <Form.Item label="是否挂车" name="trailer" rules={[{ required: false }]}>
+              <Select style={{ width: 280 }} allowClear>
                 <Option value={1}>是</Option>
                 <Option value={0}>否</Option>
               </Select>
@@ -808,11 +830,13 @@ const App: React.FC = () => {
         </Row>
         <Row>
           <Col span={12}>
-            <Form.Item label="导航偏好设置" name="dhphsz" rules={[{ required: false }]}>
+            <Form.Item label="导航偏好设置" name="trunkRoutePolicy" rules={[{ required: false }]}>
               <Select
                 style={{ width: 280 }}
                 options={trunkRoutePolicy}
                 fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
+                onChange={changeTrunkRoutePolicy}
+                allowClear
               />
             </Form.Item>
           </Col>
