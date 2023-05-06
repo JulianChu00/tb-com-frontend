@@ -494,8 +494,7 @@ export default function Index() {
                       >
                         {approvalStatus}
                       </Tag>
-                      {/* <span>审核人：【调度经理 {operatorName || '--'}】</span> */}
-                      {['已审核', '审核中'].includes(approvalStatus) ? (
+                      {['审核中','待审核'].includes(approvalStatus) ? (
                         <span>审核人：【{operatorName || '--'}】</span>
                       ) : (
                         ''

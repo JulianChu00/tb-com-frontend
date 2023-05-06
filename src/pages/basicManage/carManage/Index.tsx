@@ -547,8 +547,6 @@ export default function Index() {
                   </div>
                   <div>
                     <Space size="small">
-                      {/* <Tag>已通过</Tag> */}
-                      {/* <span>审核人：【张三】</span> */}
                       {approvalStatus?(<Tag
                         color={
                           approvalStatus == '已审核'
@@ -560,8 +558,7 @@ export default function Index() {
                       >
                         {approvalStatus}
                       </Tag>):''}
-                      {/* <span>审核人：【调度经理 {operatorName || '--'}】</span> */}
-                      {['已审核','审核中'].includes(approvalStatus) ? 
+                      {['审核中'].includes(approvalStatus) ? 
                       (<span>审核人：【{operatorName || '--'}】</span>) : ''
                       }
                     </Space>

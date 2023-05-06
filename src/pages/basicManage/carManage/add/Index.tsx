@@ -7,6 +7,7 @@ import {
   Row,
   Col,
   DatePicker,
+  Spin,
   // Upload,
   message,
   Modal,
@@ -76,6 +77,7 @@ const App: React.FC = () => {
   const [contractTime, setContractTime] = useState([]); // 合同有效期
   const [trunkRoutePolicy, setTrunkRoutePolicy] = useState([]); //导航偏好设置选项
   const [currentTrunkRoutePolicy, setCurrentTrunkRoutePolicy] = useState([]); //导航偏好设置
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const { id } = history.location.query;
@@ -315,6 +317,7 @@ const App: React.FC = () => {
     // 校验车牌
     const checkResult = checkPlateNumber(values.plateNumber);
     if (!checkResult) return;
+    setLoading(true);
     if (operateType === '新增') {
       addCar(params).then((res: any) => {
         if (res.code == 200) {
@@ -323,7 +326,9 @@ const App: React.FC = () => {
         } else {
           message.error(res.msg);
         }
-      });
+      }).finally(()=>{
+        setLoading(false);
+      })
     } else {
       const _params = {
         ...params,
@@ -338,7 +343,9 @@ const App: React.FC = () => {
         } else {
           message.error(res.msg);
         }
-      });
+      }).finally(()=>{
+        setLoading(false);
+      })
     }
   };
 
@@ -493,6 +500,7 @@ const App: React.FC = () => {
 
   return (
     <div className={styles.addWrap}>
+      <Spin spinning={loading}>
       <h3>新增/编辑车辆</h3>
       <Form
         name="basic"
@@ -944,6 +952,7 @@ const App: React.FC = () => {
           </Button>
         </Form.Item>
       </Form>
+      </Spin>
     </div>
   );
 };
