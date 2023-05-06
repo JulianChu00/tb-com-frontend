@@ -831,7 +831,7 @@ const App: React.FC = () => {
             <Form.Item label="是否挂车" name="trailer" rules={[{ required: false }]}>
               <Select style={{ width: 280 }} allowClear>
                 <Option value={1}>是</Option>
-                <Option value={0}>否</Option>
+                <Option value={2}>否</Option>
               </Select>
             </Form.Item>
           </Col>
