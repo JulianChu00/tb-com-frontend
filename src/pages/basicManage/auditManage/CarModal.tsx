@@ -21,6 +21,7 @@ export default function CarrierModal(props: any) {
         labelWrap
         initialValues={{
           ...editItem,
+          trailerDesc: (editItem.trailer == null?'':(editItem.trailer == 1?'是':'否'))
         }}
         form={form}
         disabled={true}
@@ -219,6 +220,35 @@ export default function CarrierModal(props: any) {
               name="carBrandDesc"
               className={Object.hasOwn(diffObj, 'carBrandDesc') ? styles.diffKey : ''}
             >
+              <Input />
+            </Form.Item>
+          </Col>
+        </Row>
+        <Row>
+          <Col span={12}>
+            <Form.Item
+              label="车型(国标分类)"
+              name="vehicleTypeDesc"
+              className={Object.hasOwn(diffObj, 'vehicleTypeDesc') ? styles.diffKey : ''}
+            >
+              <Input />
+            </Form.Item>
+          </Col>
+          <Col span={12}>
+            <Form.Item 
+              label="是否挂车" 
+              name="trailerDesc" 
+              className={Object.hasOwn(diffObj, 'trailer') ? styles.diffKey : ''}>
+              <Input />
+            </Form.Item>
+          </Col>
+        </Row>
+        <Row>
+          <Col span={12}>
+            <Form.Item 
+              label="导航偏好设置" 
+              name="trunkRoutePolicyDesc"
+              className={Object.hasOwn(diffObj, 'trunkRoutePolicyDesc') ? styles.diffKey : ''}>
               <Input />
             </Form.Item>
           </Col>
