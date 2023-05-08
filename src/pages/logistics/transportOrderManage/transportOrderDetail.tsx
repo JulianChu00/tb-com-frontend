@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-05-06 16:03:14
+ * @LastEditTime: 2023-05-08 08:31:53
  */
 import React, { useState, useEffect } from 'react';
 import { CheckCircleFilled, LeftOutlined } from '@ant-design/icons';
@@ -217,7 +217,7 @@ export default function TransportOrderDetail(props: object) {
       });
 
       // 订单页面---校验
-      if (from == 'orderList') {
+      // if (from == 'orderList') {
         transportGoodsList.forEach((ele: any) => {
           const existDataP = allPigType.filter((it: any) => it.dictValue === ele.goodsType) || [];
           const existDataF = allFeedType.filter((it: any) => it.dictValue === ele.goodsType) || [];
@@ -226,7 +226,7 @@ export default function TransportOrderDetail(props: object) {
             reject([false, '请完善货物信息']);
           }
         });
-      }
+      // }
 
       for (const key in journeyInfo) {
         if (Object.prototype.hasOwnProperty.call(journeyInfo, key) && validateKey.includes(key)) {
