@@ -12,7 +12,7 @@ interface scheduleSuccessProps {
   DialogObj: DialogObjProps;
   dispatchSuccessVisible: boolean;
   toTransportOrderDetail: (val: any) => void;
-  getOrderDetail: () => void;
+  getOrderDetail: (orderNo?: any) => void;
   toTransportOrder: () => void;
   setDispatchSuccessVisible: (val: boolean) => void;
   hasNext: boolean;
@@ -46,7 +46,7 @@ const ScheduleSuccess: React.FC<scheduleSuccessProps> = ({
           }}
           onClick={() => {
             setDispatchSuccessVisible(false);
-            getOrderDetail();
+            history.go(-1);
           }}
         >
           关闭
@@ -63,7 +63,7 @@ const ScheduleSuccess: React.FC<scheduleSuccessProps> = ({
           }}
           onClick={() => {
             setDispatchSuccessVisible(false);
-            history.go(-1);
+            getOrderDetail('TBSL2023011304000026');
           }}
         >
           调度下一单

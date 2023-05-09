@@ -6,7 +6,7 @@
  * @Date: 2022-07-14 09:46:51
  * @LastEditTime: 2023-03-22 09:40:29
  */
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { LeftOutlined } from '@ant-design/icons';
 import { Space, Button, Modal, message } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
@@ -28,7 +28,6 @@ import {
 import { logisticsOrderStatusList } from '@/utils/common';
 import ScheduleSuccess from '@/components/OrderDialog/ScheduleSuccess';
 import EditOrder from '@/components/OrderDialog/EditOrder';
-import { getDictByType } from '@/services/System';
 import { cloneDeep } from 'lodash';
 import { getAllLevelLoadingFactory } from '@/services/Common';
 
@@ -61,9 +60,10 @@ export default function DispatchPage(props: object) {
     smsFlag: '',
   }); // 弹窗内容
   const plainOptions = ['装货送货点信息', '客户或联系方式', '货物信息', '路线节点信息'];
-  const getOrderDetail = async () => {
+  const getOrderDetail = async (nextOrderNo?: undefined) => {
     setLoading(true);
-    const result = await getOrderDetailInfo({ orderNo });
+    console.log(nextOrderNo);
+    const result = await getOrderDetailInfo({ orderNo: nextOrderNo || orderNo });
     setLoading(false);
     if (result.code !== 200) {
       message.error(result.msg);
