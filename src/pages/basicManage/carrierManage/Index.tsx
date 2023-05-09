@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2023-05-09 10:38:54
+ * @LastEditTime: 2023-05-09 10:52:32
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -338,16 +338,7 @@ export default function Index() {
               type="primary"
               onClick={() => {
                 // setAddFormVisible(true);
-                // window.open(OAurl,'window')
-                let link = document.createElement('a');
-                link.href =OAurl;
-                //新页面打开
-                link.target = '_blank';
-                // 其他浏览器未测试
-                link.rel = 'opener';
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
+                window.open('http://www.baidu.com', 'window');
               }}
             >
               新建
