@@ -5,23 +5,12 @@
  * @Date: 2022-12-28 17:46:27
  * @LastEditTime: 2023-02-24 14:26:01
  */
-import React, { useState, useEffect } from 'react';
-import {
-  Button,
-  message,
-  Table,
-  Select,
-  Input,
-  InputNumber,
-  Popconfirm,
-  Switch,
-  Space,
-} from 'antd';
+import { useState, useEffect } from 'react';
+import { Button, message, Table, Select, Input, Popconfirm, Switch, Space } from 'antd';
 import { getCarList, getDriverBindInfo } from '@/services/Basic';
 import { getConfigKey } from '@/services/Common';
-import { EditOutlined, DeleteOutlined, SaveOutlined } from '@ant-design/icons';
+import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { history } from 'umi';
-import ProTable from '@ant-design/pro-table';
 import { cloneDeep } from 'lodash';
 import OtherDriverModal from './OtherDriverModal';
 
@@ -30,12 +19,11 @@ interface FeeSwitchparams {
   specialSwitch?: number | string;
 }
 export default function CarTable(props: any) {
-  const { detailInfo, updateData, editable, from, orderStatusObj } = props;
+  const { detailInfo, updateData, editable, orderStatusObj } = props;
   const dataSource = detailInfo.orderVehicle || [];
   const [allPlateNumber, setAllPlateNumber] = useState([]); // 所有车牌号
   const [tableData, setTableData] = useState(dataSource);
   const [driverOptions, setDriverOptions] = useState([]); // 所有司机，下拉
-  const [currentCarDriverOptions, setCurrentCarDriverOptions] = useState([]); // 当前车辆司机，下拉，最多2个司机
   const [feeSwitchparams, setFeeSwitchparams] = useState<FeeSwitchparams>({});
   const [specialswitchCarrierId, setSpecialswitchCarrierId] = useState(''); // 特殊开关承运商编码
   const [kaiwuCarrierId, setKaiwuCarrierId] = useState(''); // 开物物流有限公司编码
@@ -43,11 +31,6 @@ export default function CarTable(props: any) {
   const [currentRow, setCurrentRow] = useState({}); //选择驾驶员时当前行数据
   const actionAble =
     editable && (!orderStatusObj.orderStatus || ['1', '4'].includes(orderStatusObj.orderStatus));
-  useEffect(() => {
-    getAllCar();
-    getAllDriver();
-    getConfigKeys();
-  }, []);
 
   const getConfigKeys = () => {
     getConfigKey({ configKey: 'special_switch.carrier_id' }).then((res: any) => {
@@ -88,7 +71,6 @@ export default function CarTable(props: any) {
       // 获取司机
       let firstDriver: any, secondDriver: any;
       for (let i = 0; i < data.length; i++) {
-        // console.log(item.driverId, data[i].driverId);
         if (item.driverId == data[i].driverId) {
           firstDriver = data[i];
         }
@@ -113,6 +95,11 @@ export default function CarTable(props: any) {
       ];
     });
   };
+  useEffect(() => {
+    getAllCar();
+    getAllDriver();
+    getConfigKeys();
+  }, []);
   // 标记开关切换
   const billingSwitch = () => {
     const index = tableData.findIndex((val: any) => val.id == feeSwitchparams.id);
@@ -182,7 +169,6 @@ export default function CarTable(props: any) {
       driverId: 'other',
       'name&phone': '其他司机',
     });
-    setCurrentCarDriverOptions(arr);
     // 同步数据
     const keyVals = [
       { carNo: option.plateNumber },
@@ -210,6 +196,7 @@ export default function CarTable(props: any) {
   const addRow = () => {
     const newLine = {
       id: Date.now(),
+      type: 'add',
       isEditing: true,
       carNo: '',
       carrierId: null,
@@ -225,8 +212,6 @@ export default function CarTable(props: any) {
     copy.push(newLine);
     setTableData(copy);
     updateData(copy, 'orderVehicle');
-
-    // updateData([...copy], 'orderVehicle');
   };
   // 编辑行
   const editRow = (row: any, status: boolean = true) => {
@@ -238,10 +223,7 @@ export default function CarTable(props: any) {
       message.warning('车牌号不能为空！');
       return;
     }
-    /* if (typeof row.id === 'string' && row.id.includes('add')) {
-      delete row.id;
-    } */
-
+    delete row.type;
     handleUpdateRow(row, 'isEditing', false);
   };
   // 删除行
@@ -256,8 +238,17 @@ export default function CarTable(props: any) {
 
     return;
   };
+  // 取消行编辑
+  const cancelRow = (row: any) => {
+    if (row.type == 'add') {
+      if (tableData.length <= 1) return;
+      deleteRow(row.id);
+    } else {
+      editRow(row, false);
+    }
+  };
   // 跳转
-  const toTransportOrderDetail = (transportOrderNo) => {
+  const toTransportOrderDetail = (transportOrderNo: any) => {
     history.push({
       pathname: '/logistics/transportOrder/transportOrderDetail',
       query: { transportOrderNo, from: 'transportOrder' },
@@ -268,25 +259,6 @@ export default function CarTable(props: any) {
     setCurrentRow(row);
     if (value === 'other') {
       setOtherDriverModal(true);
-
-      // const newTableData = tableData.map((it) => {
-      //   if (it.id === row.id) {
-      //     // 判断是否有其他司机
-      //     const new_currentCarDriverOptions = it.currentCarDriverOptions.filter(
-      //       (item: any) => !item.isOther,
-      //     );
-      //     return {
-      //       ...it,
-      //       currentCarDriverOptions: new_currentCarDriverOptions,
-      //     };
-      //   } else {
-      //     return {
-      //       ...it,
-      //     };
-      //   }
-      // });
-      // setTableData(newTableData);
-
       return;
     }
 
@@ -299,8 +271,7 @@ export default function CarTable(props: any) {
   };
   // 选择其他司机后更新
   const updateDriver = (option: any) => {
-    console.log(option,'option')
-    const newTableData = tableData.map((it) => {
+    const newTableData = tableData.map((it: { id: any; currentCarDriverOptions: any[] }) => {
       if (it.id === currentRow.id) {
         // 判断是否有其他司机
         const new_currentCarDriverOptions = it.currentCarDriverOptions.filter(
@@ -398,13 +369,6 @@ export default function CarTable(props: any) {
         );
       },
     },
-    /* {
-      title: '联系方式',
-      dataIndex: 'telephone',
-      key: 'telephone',
-      align: 'center',
-      hideInTable: true,
-    }, */
     {
       title: '车辆用途',
       dataIndex: 'carSubAttributeDesc',
@@ -503,6 +467,7 @@ export default function CarTable(props: any) {
       key: 'action',
       width: 100,
       fixed: 'right',
+      align: 'center',
       render: (text: string, record: any) => {
         return (
           <div style={{ color: '#1890ff', fontSize: '16px' }}>
@@ -511,22 +476,24 @@ export default function CarTable(props: any) {
                 <Button type="link" size="small" onClick={() => saveRow(record)}>
                   保存
                 </Button>
-                <Button type="link" size="small" onClick={() => editRow(record, false)}>
+                <Button type="link" size="small" onClick={() => cancelRow(record)}>
                   取消
                 </Button>
               </Space>
             ) : (
-              <EditOutlined onClick={() => editRow(record)} style={{ cursor: 'pointer' }} />
-            )}
-            {tableData.length > 1 && editable && (
-              <Popconfirm
-                title="删除此行?"
-                onConfirm={() => deleteRow(record.id)}
-                okText="确定"
-                cancelText="取消"
-              >
-                <DeleteOutlined style={{ marginLeft: '20px', cursor: 'pointer' }} />
-              </Popconfirm>
+              <>
+                <EditOutlined onClick={() => editRow(record)} style={{ cursor: 'pointer' }} />
+                {tableData.length > 1 && editable && (
+                  <Popconfirm
+                    title="删除此行?"
+                    onConfirm={() => deleteRow(record.id)}
+                    okText="确定"
+                    cancelText="取消"
+                  >
+                    <DeleteOutlined style={{ marginLeft: '20px', cursor: 'pointer' }} />
+                  </Popconfirm>
+                )}
+              </>
             )}
           </div>
         );

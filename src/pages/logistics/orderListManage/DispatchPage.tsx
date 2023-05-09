@@ -40,7 +40,7 @@ interface OrderStatusObjProps {
 export default function DispatchPage(props: object) {
   const userInfo = JSON.parse(sessionStorage.getItem('userInfo') || '{}');
   const { userName } = userInfo;
-  const { orderNo, from } = props.location.query; // url传递的参数
+  const { orderNo, from, total } = props.location.query; // url传递的参数
   const [orderDetail, setOrderDetail] = useState<any>({});
   const [loading, setLoading] = useState(false);
   const [orderStatusObj, setOrderStatusObj] = useState<OrderStatusObjProps>({});
@@ -156,8 +156,6 @@ export default function DispatchPage(props: object) {
   const handleEditOrder = async () => {
     try {
       setLoading(true);
-      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-      // carrierForm && (await carrierForm.validateFields());
       const params = handleParams(orderDetail);
       const result: any = await editOrder(params);
       setLoading(false);
@@ -358,12 +356,6 @@ export default function DispatchPage(props: object) {
     const phoneReg = /^(13[0-9]|14[01456879]|15[0-35-9]|16[2567]|17[0-8]|18[0-9]|19[0-35-9])\d{8}$/;
     return new Promise<void>((resolve, reject) => {
       const { orderVehicle, orderInfo, orderGoods, orderNode } = orderDetail;
-      // const orderVehicle = orderDetail.orderVehicle;
-      // const orderInfo = orderDetail.orderInfo;
-      // const orderGoods = orderDetail.orderGoods;
-      /* if(orderDetail.orderInfo.unloadingFarmId && orderDetail.orderInfo.unloadingFarmId.includes('TZ')){
-        orderDetail.orderInfo.unloadingFarmId = '-2'
-      } */
       orderVehicle.forEach((ele: any) => {
         if (!(ele.carNo && ele.carrierName && ele.driverName && ele.telephone)) {
           reject('车辆重新选择或者更新数据');
@@ -547,7 +539,7 @@ export default function DispatchPage(props: object) {
     toTransportOrderDetail,
     getOrderDetail,
     toTransportOrder,
-    sendMsg,
+    hasNext: total > 1 && orderStatusObj.orderStatus == 1,
   };
   const editOrderParams = {
     editSuccessVisible,

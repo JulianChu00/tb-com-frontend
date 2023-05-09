@@ -1,6 +1,7 @@
 import { CheckCircleFilled } from '@ant-design/icons';
 import { Modal, Button } from 'antd';
 import styles from './dialog.less';
+import { history } from 'umi';
 interface DialogObjProps {
   transportOrderNo: string;
   msg: string;
@@ -14,7 +15,7 @@ interface scheduleSuccessProps {
   getOrderDetail: () => void;
   toTransportOrder: () => void;
   setDispatchSuccessVisible: (val: boolean) => void;
-  sendMsg: () => void;
+  hasNext: boolean;
 }
 const ScheduleSuccess: React.FC<scheduleSuccessProps> = ({
   dispatchSuccessVisible,
@@ -23,13 +24,13 @@ const ScheduleSuccess: React.FC<scheduleSuccessProps> = ({
   toTransportOrderDetail,
   getOrderDetail,
   toTransportOrder,
-  sendMsg,
+  hasNext,
 }) => {
   return (
     <Modal
       visible={dispatchSuccessVisible}
       className={styles.modalStyle}
-      closable={false}
+      closable={true}
       destroyOnClose={true}
       centered={true}
       // cancelText="关闭"
@@ -50,20 +51,23 @@ const ScheduleSuccess: React.FC<scheduleSuccessProps> = ({
         >
           关闭
         </Button>,
-        // <Button
-        //   key="send1"
-        //   size="large"
-        //   style={{
-        //     backgroundColor: 'rgb(58,185,119)',
-        //     color: '#fff',
-        //     marginLeft: 42,
-        //     minWidth: 100,
-        //     display: DialogObj.smsFlag == 'Y' ? 'block' : 'none',
-        //   }}
-        //   onClick={sendMsg}
-        // >
-        //   发送并关闭
-        // </Button>,
+        <Button
+          key="send1"
+          size="large"
+          style={{
+            backgroundColor: 'rgb(58, 184, 76)',
+            color: '#fff',
+            marginLeft: 42,
+            minWidth: 100,
+            display: hasNext ? 'block' : 'none',
+          }}
+          onClick={() => {
+            setDispatchSuccessVisible(false);
+            history.go(-1);
+          }}
+        >
+          调度下一单
+        </Button>,
         <Button
           key="link1"
           type="primary"
@@ -78,20 +82,6 @@ const ScheduleSuccess: React.FC<scheduleSuccessProps> = ({
           查看运输单
         </Button>,
       ]}
-      // cancelButtonProps={{
-      //   size: 'large',
-      //   style: {
-      //     backgroundColor: 'rgb(153,153,153)',
-      //     color: '#fff',
-      //     minWidth: 100,
-      //   },
-      // }}
-      // okButtonProps={{
-      //   size: 'large',
-      //   type: 'primary',
-      //   style: { marginLeft: 42, display: DialogObj.transportOrderNo ? 'block' : 'none' },
-      // }}
-      // onOk={toTransportOrder}
       onCancel={() => {
         setDispatchSuccessVisible(false);
         getOrderDetail();
@@ -114,25 +104,15 @@ const ScheduleSuccess: React.FC<scheduleSuccessProps> = ({
             已完成调度，运输单号为：
             {DialogObj.transportOrderNo.split(',').map((val, idx) => {
               return (
-                <div key={idx}>
-                  <a
-                    key={val}
-                    onClick={() => {
-                      toTransportOrderDetail(val);
-                    }}
-                  >
-                    {val}
-                  </a>
-                  <span
-                    key={val}
-                    style={{
-                      display:
-                        idx == DialogObj.transportOrderNo.split(',').length - 1 ? 'none' : 'inline',
-                    }}
-                  >
-                    ,
-                  </span>
-                </div>
+                <a
+                  className={styles.item}
+                  key={idx + val}
+                  onClick={() => {
+                    toTransportOrderDetail(val);
+                  }}
+                >
+                  {val}
+                </a>
               );
             })}
           </span>

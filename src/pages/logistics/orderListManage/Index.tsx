@@ -33,14 +33,15 @@ import {
 import moment from 'moment';
 import { ProFormInstance } from '@ant-design/pro-components';
 
+let totalNum = 0; // 订单数量
 export default function OrderListManage() {
   const ref = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
-  const toOrderDetail = ({ orderNo }) => {
+  const toOrderDetail = ({ orderNo }: any, total: any) => {
     sessionStorage.setItem('alive', '1');
     history.push({
       pathname: '/logistics/order/dispatch',
-      query: { orderNo, from: 'orderList' },
+      query: { orderNo, from: 'orderList', total },
     });
   };
   // 格式化数据成valueEnum格式
@@ -63,11 +64,15 @@ export default function OrderListManage() {
   const reset = () => {
     ref?.current?.reset();
   };
+  // 刷新列表
+  const refreshData = () => {
+    ref?.current?.reload(); // 刷新表格数据
+  };
   // 缓存组件激活时触发
   useActivate(() => {
-    console.log('active');
     if (!sessionStorage.getItem('alive')) reset();
     getUserRegionList();
+    refreshData();
   });
   useEffect(() => {
     getUserRegionList();
@@ -283,7 +288,7 @@ export default function OrderListManage() {
       width: 200,
       align: 'center',
       dataIndex: 'actionMan',
-      key: randomString(),
+      key: 'actionMan',
       fixed: 'right',
       search: false,
       render: (text: string, record: any) => {
@@ -293,7 +298,7 @@ export default function OrderListManage() {
               <Button
                 type="link"
                 onClick={() => {
-                  toOrderDetail(record);
+                  toOrderDetail(record, totalNum);
                 }}
               >
                 订单&调度信息
@@ -302,7 +307,7 @@ export default function OrderListManage() {
               <Button
                 type="link"
                 onClick={() => {
-                  toOrderDetail(record);
+                  toOrderDetail(record, totalNum);
                 }}
               >
                 修改异常
@@ -319,10 +324,6 @@ export default function OrderListManage() {
   const [uploadModalVisible, setUploadModalVisible] = useState(false); //上传文件弹窗
   const [uploadFile, setUploadFile] = useState(null);
 
-  // 刷新列表
-  const refreshData = () => {
-    ref?.current?.reload(); // 刷新表格数据
-  };
   const onChange = (file: any) => {
     setUploadFile(file);
   };
@@ -378,7 +379,8 @@ export default function OrderListManage() {
         options={false}
         tableAlertRender={false}
         rowKey="id"
-        className={styles.tableWrap}
+        // className={styles.tableWrap}
+        scroll={{ x: 1200 }}
         postData={(item) => {
           setLoading(false);
           return item;
@@ -394,7 +396,14 @@ export default function OrderListManage() {
             xxl: 6,
           },
         }}
-        pagination={{ defaultPageSize: 20, size: 'small' }}
+        pagination={{
+          defaultPageSize: 20,
+          size: 'small',
+          showTotal: (total, range) => {
+            totalNum = total;
+            return `第 ${range[0]}-${range[1]} 条/总共 ${total} 条`;
+          },
+        }}
         toolBarRender={() => [
           <Button
             key="import"
@@ -439,10 +448,10 @@ export default function OrderListManage() {
 
           formParams.pageNum = params.current ? params.current : 0;
           formParams.pageSize = params.pageSize ? params.pageSize : 10;
-          deptNo && (formParams.deptNo = deptNo);
-          formParams.createBy && (formParams.createBy = formParams.createBy.trim());
-          formParams.fileName && (formParams.fileName = formParams.fileName.trim());
-          formParams.orderNo && (formParams.orderNo = formParams.orderNo.trim());
+          if (deptNo) formParams.deptNo = deptNo;
+          if (formParams.createBy) formParams.createBy = formParams.createBy.trim();
+          if (formParams.fileName) formParams.fileName = formParams.fileName.trim();
+          if (formParams.orderNo) formParams.orderNo = formParams.orderNo.trim();
           // delete params.current;
           delete formParams.createTime;
           setQueryParams(formParams);
