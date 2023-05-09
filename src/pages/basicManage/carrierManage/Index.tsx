@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2023-05-09 11:47:09
+ * @LastEditTime: 2023-05-09 13:21:40
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -338,9 +338,9 @@ export default function Index() {
               type="primary"
               onClick={() => {
                 // setAddFormVisible(true);
-
-                let mywin = window.open(OAurl);
-                mywin.location.reload();
+                let windowObjectReference = window.open()
+                windowObjectReference.location.href =OAurl
+             
               }}
             >
               新建
