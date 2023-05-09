@@ -494,7 +494,7 @@ export default function Index() {
                       >
                         {approvalStatus}
                       </Tag>
-                      {['审核中','待审核'].includes(approvalStatus) ? (
+                      {['审核中', '待审核'].includes(approvalStatus) ? (
                         <span>审核人：【{operatorName || '--'}】</span>
                       ) : (
                         ''
@@ -573,9 +573,14 @@ export default function Index() {
             approvalStatus: {
               title: '状态',
               valueType: 'select',
-              request: async () => getDictData({ dictType: 'approval_status' }),
+              // request: async () => getDictData({ dictType: 'approval_status' }),
               width: 150,
               ellipsis: true,
+              valueEnum: {
+                审核中: '审核中',
+                已审核: '已审核',
+                已驳回: '已驳回',
+              },
             },
             joinTime: {
               title: '加入时间',

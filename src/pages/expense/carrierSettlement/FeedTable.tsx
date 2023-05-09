@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-04-24 10:22:10
+ * @LastEditTime: 2023-05-08 12:34:04
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Input } from 'antd';
@@ -976,7 +976,7 @@ function FeedTable(props: any, ref: any) {
               value={record.freightAttributionId}
               labelInValue={true}
               filterOption={(input, option) => {
-                return option?.depName.toLowerCase().includes(input.toLowerCase());
+                return (option?.label ?? '').includes(input)
               }}
               onChange={(value) => {
                 handleInputChange(value, 'freightAttributionId', record.id);

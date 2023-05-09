@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-05-08 12:29:36
+ * @LastEditTime: 2023-05-09 10:07:25
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -917,9 +917,11 @@ function PigTable(props: any, ref: any) {
               options={allCarrier}
               value={record.freightAttributionId}
               labelInValue={true}
+              
               filterOption={(input, option) => {
-                return option?.depName.toLowerCase().includes(input.toLowerCase());
+                return  (option?.label ?? '').includes(input)
               }}
+              
               onChange={(value) => {
                 handleInputChange(value, 'freightAttributionId', record.id);
               }}
