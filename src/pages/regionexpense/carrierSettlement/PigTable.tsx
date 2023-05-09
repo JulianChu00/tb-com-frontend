@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-04-27 15:50:11
+ * @LastEditTime: 2023-05-09 08:33:32
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -1232,6 +1232,33 @@ function PigTable(props: any, ref: any) {
           },
         },
         {
+          title: '调车费',
+          dataIndex: 'shuntingFee',
+          key: 'shuntingFee',
+          width: 80,
+          align: align,
+          search: false,
+       
+        },
+        {
+          title: '放空费',
+          dataIndex: 'ventingFee',
+          key: 'ventingFee',
+          width: 80,
+          align: align,
+          search: false,
+        
+        },
+        {
+          title: '空车费',
+          dataIndex: 'emptyFee',
+          key: 'emptyFee',
+          width: 80,
+          align: align,
+          search: false,
+        
+        },
+        {
           title: '租赁费(包月)',
           dataIndex: 'rentalFee',
           key: 'rentalFee',
@@ -1448,20 +1475,20 @@ function PigTable(props: any, ref: any) {
       valueType: 'dateRange',
       hideInTable: true, //不出现在表格列中
     },
-    {
-      title: '标记',
-      dataIndex: 'specialSwitch',
-      key: 'specialSwitch',
-      width: 100,
-      align: align,
-      valueType: 'checkbox',
-      valueEnum: {
-        1: {
-          text: '开物-邦尼',
-        },
-      },
-      hideInTable: true, //不出现在表格列中
-    },
+    // {
+    //   title: '标记',
+    //   dataIndex: 'specialSwitch',
+    //   key: 'specialSwitch',
+    //   width: 100,
+    //   align: align,
+    //   valueType: 'checkbox',
+    //   valueEnum: {
+    //     1: {
+    //       text: '开物-邦尼',
+    //     },
+    //   },
+    //   hideInTable: true, //不出现在表格列中
+    // },
     {
       title: '操作',
       dataIndex: 'action',

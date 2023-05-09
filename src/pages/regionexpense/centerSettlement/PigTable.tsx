@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-05-08 09:31:55
+ * @LastEditTime: 2023-05-09 08:57:35
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -33,7 +33,7 @@ import {
   carrierPigRollback,
   carrierPigManuallyModify,
 } from '@/services/Expense';
-import { getSZCheck, getCWBCheck, DEFAULT_FORMAT, combinationParams, } from '../../expense/util';
+import { getSZCheck, getCWBCheck, DEFAULT_FORMAT, combinationParams } from '../../expense/util';
 import { getCarList, getCompanyOrigin } from '@/services/Basic';
 import { queryAllCompany } from '@/services/Freight';
 import UploadFile from '../../basicManage/driverManage/UploadFile';
@@ -324,8 +324,8 @@ function PigTable(props: any, ref: any) {
   const refreshData = () => {
     // ref?.current?.reload(); // 刷新表格数据
     queryCarrierPigList();
-    setSelectedRowKeys([])
-    setSelectedRows([])
+    setSelectedRowKeys([]);
+    setSelectedRows([]);
   };
 
   const handleReset = () => {
@@ -355,7 +355,7 @@ function PigTable(props: any, ref: any) {
       order_type = [],
     } = allDicts;
     setStateDescList(state_enum);
-    setCarAttributeList(car_attribute);
+    setCarAttributeList([car_attribute[0]]); //只要第三方车辆
     setCarSubAttributeList(car_sub_attribute);
     setCarTypeList(car_type);
     setOrderTypeList(order_type);
@@ -999,6 +999,17 @@ function PigTable(props: any, ref: any) {
         return <span>{text}</span>;
       },
     },
+    // {
+    //   title: '全程导航里程（KM）',
+    //   dataIndex: 'qcdhlc',
+    //   key: 'qcdhlc',
+    //   width: 120,
+    //   align: align,
+    //   search: false,
+    //   render: (text: number, record: any) => {
+    //     return <span>{text}</span>;
+    //   },
+    // },
     {
       title: '重车里程（KM）',
       dataIndex: 'heavyVehicleMileage',
@@ -1023,6 +1034,17 @@ function PigTable(props: any, ref: any) {
         return <span>{text}</span>;
       },
     },
+    // {
+    //   title: '重车导航里程（KM）',
+    //   dataIndex: 'zcdhlc',
+    //   key: 'zcdhlc',
+    //   width: 120,
+    //   align: align,
+    //   search: false,
+    //   render: (text: number, record: any) => {
+    //     return <span>{text}</span>;
+    //   },
+    // },
     {
       title: '结算里程（KM）',
       dataIndex: 'settlementMileage',
@@ -1232,6 +1254,30 @@ function PigTable(props: any, ref: any) {
           },
         },
         {
+          title: '调车费',
+          dataIndex: 'shuntingFee',
+          key: 'shuntingFee',
+          width: 80,
+          align: align,
+          search: false,
+        },
+        {
+          title: '放空费',
+          dataIndex: 'ventingFee',
+          key: 'ventingFee',
+          width: 80,
+          align: align,
+          search: false,
+        },
+        {
+          title: '空车费',
+          dataIndex: 'emptyFee',
+          key: 'emptyFee',
+          width: 80,
+          align: align,
+          search: false,
+        },
+        {
           title: '租赁费(包月)',
           dataIndex: 'rentalFee',
           key: 'rentalFee',
@@ -1391,11 +1437,11 @@ function PigTable(props: any, ref: any) {
       align: align,
       valueType: 'select',
       fieldProps: {
-        mode: 'multiple',
-        maxTagCount: 1,
+        allowClear: false,
       },
       valueEnum: formatDictData(carAttributeList),
       hideInTable: true, //不出现在表格列中
+      initialValue: '1',
     },
     {
       title: '车辆用途',
@@ -1448,20 +1494,7 @@ function PigTable(props: any, ref: any) {
       valueType: 'dateRange',
       hideInTable: true, //不出现在表格列中
     },
-    {
-      title: '标记',
-      dataIndex: 'specialSwitch',
-      key: 'specialSwitch',
-      width: 100,
-      align: align,
-      valueType: 'checkbox',
-      valueEnum: {
-        1: {
-          text: '开物-邦尼',
-        },
-      },
-      hideInTable: true, //不出现在表格列中
-    },
+
     {
       title: '操作',
       dataIndex: 'action',

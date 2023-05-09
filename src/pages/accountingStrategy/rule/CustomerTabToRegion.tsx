@@ -3,7 +3,7 @@
  * @Description: 大区对承运商
  * @Autor: zsf
  * @Date: 2023-05-08 09:37:30
- * @LastEditTime: 2023-05-08 10:05:26
+ * @LastEditTime: 2023-05-09 08:22:14
  */
 
 import React, { useEffect, useState, useRef } from 'react';
@@ -104,7 +104,7 @@ export default function CustomerTab() {
       deptIdListStr: deptIdListStr?.toString(),
       carSubAttributeCodeListStr: carSubAttributeCodeListStr?.toString(),
       carTypeCodeListStr: carTypeCodeListStr?.toString(),
-      category: 1,
+      category: 3,
     };
     return newParams;
   };
