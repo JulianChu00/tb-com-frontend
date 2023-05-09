@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2023-05-09 10:52:32
+ * @LastEditTime: 2023-05-09 11:47:09
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -338,7 +338,9 @@ export default function Index() {
               type="primary"
               onClick={() => {
                 // setAddFormVisible(true);
-                window.open('http://www.baidu.com', 'window');
+
+                let mywin = window.open(OAurl);
+                mywin.location.reload();
               }}
             >
               新建
