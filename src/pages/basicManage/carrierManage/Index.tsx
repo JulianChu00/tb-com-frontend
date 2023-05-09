@@ -338,8 +338,7 @@ export default function Index() {
               type="primary"
               onClick={() => {
                 // setAddFormVisible(true);
-                let windowObjectReference = window.open()
-                windowObjectReference.location.href =OAurl
+                window.open('javascript:window.name;','<script>location.replace("'+OAurl+'")<\/script>');
              
               }}
             >
