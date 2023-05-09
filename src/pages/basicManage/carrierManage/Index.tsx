@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2023-04-20 14:07:18
+ * @LastEditTime: 2023-05-09 10:34:13
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -25,7 +25,7 @@ import {
 import styles from './carrierStyle.less';
 import AddForm from './add/AddForm';
 import { getMomentDate, exportFile, isWeakRole } from '@/utils/utils';
-import { IMAGE_PATH, carrierType ,OAurl} from '@/utils/common';
+import { IMAGE_PATH, carrierType, OAurl } from '@/utils/common';
 import { getRole } from '@/utils/session';
 import { LoadingG } from '@/components/Loading';
 import UploadFileModal from '@/components/Upload/UploadFileModal';
@@ -338,8 +338,7 @@ export default function Index() {
               type="primary"
               onClick={() => {
                 // setAddFormVisible(true);
-                window.open(OAurl)
-
+                window.open(OAurl,'window')
               }}
             >
               新建
