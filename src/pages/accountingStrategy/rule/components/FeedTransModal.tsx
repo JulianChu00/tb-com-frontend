@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Modal, Button, message, InputNumber, Popconfirm, Form } from 'antd';
+import { Modal, Button, message, InputNumber, Popconfirm, Form, Select } from 'antd';
 import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { deleteRowById, queryItemListForFarmByFeeCode, updateItemRule } from '@/services/Rules';
 import type { ActionType } from '@ant-design/pro-components';
@@ -7,6 +7,8 @@ import { EditableProTable } from '@ant-design/pro-components';
 import { cloneDeep, merge } from 'lodash';
 import { useModel } from 'umi';
 import CustomCascader from '@/components/CascaderCustom';
+import { getCarrierList } from '@/services/Basic';
+
 interface modalProps {
   currentRow: object;
   feedTransModal: boolean;
@@ -25,6 +27,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
   const [extraParams, setExtraParams] = useState({});
   const [editableKeys, setEditableRowKeys] = useState<React.Key[]>(() => []);
   const { feedTransModal, setFeedTransModal, currentRow, allLevelLoadingFactory } = props;
+  const [carrierList, setCarrierList] = useState([]); //承运商下拉
 
   const columns = [
     {
@@ -89,6 +92,35 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       },
       render: (text: any, record: any) => {
         return <span>{record.unloadingFactoryName}</span>;
+      },
+    },
+    {
+      title: '承运商',
+      dataIndex: 'carrierCode',
+      key: 'carrierCode',
+      width: 160,
+      ellipsis: true,
+      align: 'center',
+      renderFormItem: ({ index }, { record }) => {
+        return (
+          <Select
+            filterOption={(input, option) => {
+              return (option?.children ?? '').toLowerCase().includes(input.toLowerCase());
+            }}
+            showSearch
+          >
+            {carrierList.map((it: any) => {
+              return (
+                <Select.Option key={it.id} value={it.id.toString()}>
+                  {it.carrierName}
+                </Select.Option>
+              );
+            })}
+          </Select>
+        );
+      },
+      render: (text: any, record: any) => {
+        return <span>{record.carrierName}</span>;
       },
     },
     {
@@ -206,7 +238,10 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
 
   // 修改每行规则明细
   const UpdateItemRule = (rowData: any) => {
-    const curRow = { ...rowData };
+    const { carrierCode } = rowData;
+    const carrier = carrierList.find((it) => it.id == carrierCode);
+    const curRow = { ...rowData, carrierName: carrier?.carrierName || '' };
+
     const isAdd = curRow.id.toString().indexOf('add') > -1;
     if (curRow.id === extraParams.id) merge(curRow, extraParams);
     if (!curRow.loadingFactoryCode || !curRow.unloadingFactoryCode || curRow.unitPrice < 0) {
@@ -259,7 +294,16 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
         message.error(err);
       });
   };
+  // 获取承运商下拉
+  const queryCarrierList = () => {
+    getCarrierList({ pageNum: 1, pageSize: 999999 }).then((res: any) => {
+      if (res.success) {
+        setCarrierList(res.data);
+      }
+    });
+  };
   useEffect(() => {
+    queryCarrierList();
     queryDetail();
   }, []);
   return (

@@ -1,10 +1,3 @@
-/*
- * @fileTile:
- * @Description:
- * @Autor: zsf
- * @Date: 2022-07-07 10:46:52
- * @LastEditTime: 2023-04-25 09:06:52
- */
 export default [
   {
     path: '/index',
@@ -84,6 +77,27 @@ export default [
         path: '/expense/customer',
         name: '客户(汉世伟)结算',
         component: './expense/customerSettlement/Index',
+      },
+    ],
+  },
+  {
+    path: '/regionexpense',
+    name: '大区费用清单',
+    icon: 'AuditOutlined',
+    routes: [
+      {
+        path: '/regionexpense',
+        redirect: '/regionexpense/centerSettlement',
+      },
+      {
+        path: '/regionexpense/center',
+        name: '大区-中心结算',
+        component: './regionexpense/centerSettlement/Index',
+      },
+      {
+        path: '/regionexpense/carrier',
+        name: '大区-承运商结算',
+        component: './regionexpense/carrierSettlement/Index',
       },
     ],
   },

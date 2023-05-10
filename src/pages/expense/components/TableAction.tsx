@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-18 09:48:50
- * @LastEditTime: 2023-04-27 16:50:17
+ * @LastEditTime: 2023-05-10 10:22:41
  */
 import React from 'react';
 import { Button, Space, Modal, message } from 'antd';
@@ -56,7 +56,7 @@ const isShowBtnByStatus = (rows: any, status: any) => {
 };
 // 表格左侧节点操作
 export const LeftStatusAction = (props: any) => {
-  const { onSapSave, isZHBCheck, isCWBCheck, selectedRows } = props;
+  const { onSapSave, isZHBCheck, isCWBCheck, selectedRows, isRegion = false } = props;
   // 确认框
   const handleShowConfirm = (key: string) => {
     if (['resettlement', 'rollback'].includes(key)) {
@@ -180,7 +180,7 @@ export const LeftStatusAction = (props: any) => {
             handleShowConfirm('compositeSubmit');
           }}
         >
-          综合部核对完成
+          {isRegion ? '物流专员核对完成' : '综合部核对完成'}
         </Button>
       ) : (
         ''
@@ -195,7 +195,7 @@ export const LeftStatusAction = (props: any) => {
           }}
           disabled={isShowBtnByStatus(selectedRows, [3, 4])}
         >
-          财务核对完成
+          {isRegion ? '大区财务核对完成' : '财务核对完成'}
         </Button>
       ) : (
         ''
@@ -204,9 +204,12 @@ export const LeftStatusAction = (props: any) => {
         className={styles.tableActionBtn}
         key="resettlement"
         disabled={
-          isCWBCheck &&isZHBCheck &&!isShowBtnByStatus(selectedRows, [1, 2,3,4,5,6]) ?false:
-          (!isShowBtnByStatus(selectedRows, [1, 2]) && isZHBCheck) ||
-          (!isShowBtnByStatus(selectedRows, [3, 4, 5, 6]) && isCWBCheck) ?false:true
+          isCWBCheck && isZHBCheck && !isShowBtnByStatus(selectedRows, [1, 2, 3, 4, 5, 6])
+            ? false
+            : (!isShowBtnByStatus(selectedRows, [1, 2]) && isZHBCheck) ||
+              (!isShowBtnByStatus(selectedRows, [3, 4, 5, 6]) && isCWBCheck)
+            ? false
+            : true
         }
         onClick={() => {
           handleShowConfirm('resettlement');
@@ -230,7 +233,7 @@ export const LeftStatusAction = (props: any) => {
         ''
       )}
       {/*财务部会计角色、管理员 */}
-      {isCWBCheck ? (
+      {isCWBCheck && !isRegion ? (
         <Button
           className={styles.tableActionBtn}
           key="sapSubmit"
@@ -278,6 +281,7 @@ export const RightNormalAction = (props: any) => {
     setUploadModalVisible,
     refreshData,
     settleType,
+    isRegion,
   } = props;
 
   // 包月分摊接口
@@ -295,6 +299,9 @@ export const RightNormalAction = (props: any) => {
     // 客户结算规则表下载key
     pigCustomer: 'settle.rule.customer.fileId',
     feedCustomer: 'settle.rule.customer.fileId',
+    // 大区结算-承运商
+    regionPigCarrier: '',
+    regionFeedCarrier: '',
   };
   // 分摊包月费用
   const handleSapShare = () => {
@@ -354,13 +361,17 @@ export const RightNormalAction = (props: any) => {
   return (
     <Space>
       {/* 财务数据导出 */}
-      {isCWBCheck ? (
+      {isCWBCheck && !isRegion ? (
         <ExportDataModal settleType={settleType} getQueryParams={getQueryParams} />
       ) : null}
-      <span className={styles1.operateText} onClick={downloadFile}>
-        结算规则表查看
-      </span>
-      {isZHBCheck || isCWBCheck ? (
+      {isRegion ? (
+        ''
+      ) : (
+        <span className={styles1.operateText} onClick={downloadFile}>
+          结算规则表查看
+        </span>
+      )}
+      {(isZHBCheck || isCWBCheck) && !isRegion ? (
         <Button className={styles.tableActionBtn} key="pigSapShare" onClick={handleSapShare}>
           包月车费用分摊
         </Button>
@@ -382,7 +393,7 @@ export const RightNormalAction = (props: any) => {
         ''
       )}
 
-      {isZHBCheck || isCWBCheck ? (
+      {(isZHBCheck || isCWBCheck) && !isRegion ? (
         <Button
           className={styles.tableActionBtn}
           key="import"
