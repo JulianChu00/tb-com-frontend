@@ -12,10 +12,12 @@ export const IMAGE_PATH = `./images`;
 export const mapKey = 'XGDBZ-AWIL4-WQ7UD-XMGAN-WTA3J-3UFF5';
 // 备注输入字数限制
 export const MAX_LENGTH = 100;
+// 订单调度运输节点“装货点”，“卸货点”最多新增数量限制
+export const MAX_NODE_LIMIT = 10;
 // 承运商管理-新建按钮跳转页面
 // 测试环境：https://10.35.2.20:17888/wui/index.html?v=1681970745407#/?_key=n54b90
 // 生产环境：https://oa.tianbang.com:17888/wui/index.html?v=1681970812502#/?_key=ayrhd4
-export const OAurl='https://10.35.2.20:17888/wui/index.html?v=1681970745407#/?_key=n54b90'
+export const OAurl = 'https://10.35.2.20:17888/wui/index.html?v=1681970745407#/?_key=n54b90'
 // 订单类型
 export const orderTypeList = {
   0: '全部',

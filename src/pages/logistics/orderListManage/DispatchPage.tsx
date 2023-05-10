@@ -358,15 +358,31 @@ export default function DispatchPage(props: object) {
       const { orderVehicle, orderInfo, orderGoods, orderNode } = orderDetail;
       orderVehicle.forEach((ele: any) => {
         if (!(ele.carNo && ele.carrierName && ele.driverName && ele.telephone)) {
-          reject('车辆重新选择或者更新数据');
+          return reject('车辆重新选择或者更新数据');
         }
         if (!phoneReg.test(ele.telephone)) {
-          reject('车辆信息中联系方式格式不对');
+          return reject('车辆信息中联系方式格式不对');
         }
         if (ele.isEditing) {
-          reject('请保存车辆信息');
+          return reject('请保存车辆信息');
         }
       });
+      // 生猪类运输订单以及天邦自营车辆需要判断起点和终点的时间、地点和里程是否勾选
+      if (
+        orderInfo.orderType == '2' &&
+        orderVehicle.some((val: any) => val.carAttributeCode == '1')
+      ) {
+        const startAndEndInfo = orderNode.filter((val: any) =>
+          ['起点', '终点'].includes(val.orderNodeName),
+        );
+        const requireNode = startAndEndInfo.some(
+          (val: any) =>
+            val.timeRequired != '1' || val.mileageRequired != '1' || val.addressRequired != '1',
+        );
+        if (requireNode) {
+          return reject('请勾选起点与终点中的"时间"，"地点"，"里程"选项');
+        }
+      }
       const noNodeName = orderNode.some((val: any) => !val.orderNodeName);
       if (noNodeName) reject('请填写运输节点或删除未填写节点');
       if (
@@ -385,18 +401,18 @@ export default function DispatchPage(props: object) {
           orderInfo.orderType
         )
       ) {
-        reject('基础信息不全');
+        return reject('基础信息不全');
       }
       if (
         !phoneReg.test(orderInfo.loadingPointTelephone) ||
         !phoneReg.test(orderInfo.unloadingPointTelephone)
       ) {
-        reject('装货点或卸货点联系方式格式不对');
+        return reject('装货点或卸货点联系方式格式不对');
       }
 
       orderGoods.forEach((ele: any) => {
         if (!(ele.goodsType && ele.goodsNumber && ele.goodsAvgWeight)) {
-          reject('货物信息不全');
+          return reject('货物信息不全');
         }
       });
       resolve(true);

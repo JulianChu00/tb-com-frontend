@@ -173,12 +173,17 @@ export default function CarTable(props: any) {
     const keyVals = [
       { carNo: option.plateNumber },
       { carrierId: option.carrierId },
+      { carTypeCode: option.carTypeCode },
       { carTypeDesc: option.carTypeDesc },
       { carrierName: option.carrierName },
+      { manageCompanyCode: option.manageCompanyCode },
       { manageCompanyDesc: option.manageCompanyDesc },
       { driverId: option.driverId },
       { driverName: option.driverName },
       { telephone },
+      { carAttributeCode: option.carAttributeCode },
+      { carAttributeDesc: option.carAttributeDesc },
+      { carSubAttributeCode: option.carSubAttributeCode },
       { carSubAttributeDesc: option.carSubAttributeDesc },
       { currentCarDriverOptions: arr },
     ];

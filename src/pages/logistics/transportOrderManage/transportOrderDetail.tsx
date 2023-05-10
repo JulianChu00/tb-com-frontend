@@ -202,38 +202,38 @@ export default function TransportOrderDetail(props: object) {
           (ele.orderGoodsRequired == 1 && !ele.orderGoodsValue) ||
           (ele.attachmentRequired == 1 && !ele.attachmentValue)
         ) {
-          reject([false, '请通知司机完善节点信息后再操作']);
+          return reject([false, '请通知司机完善节点信息后再操作']);
         }
       });
 
       // 订单页面---校验
       // if (from == 'orderList') {
-        transportGoodsList.forEach((ele: any) => {
-          const existDataP = allPigType.filter((it: any) => it.dictValue === ele.goodsType) || [];
-          const existDataF = allFeedType.filter((it: any) => it.dictValue === ele.goodsType) || [];
+      transportGoodsList.forEach((ele: any) => {
+        const existDataP = allPigType.filter((it: any) => it.dictValue === ele.goodsType) || [];
+        const existDataF = allFeedType.filter((it: any) => it.dictValue === ele.goodsType) || [];
 
-          if (!existDataP.length && !existDataF.length) {
-            reject([false, '请完善货物信息']);
-          }
-        });
+        if (!existDataP.length && !existDataF.length) {
+          return reject([false, '请完善货物信息']);
+        }
+      });
       // }
 
       for (const key in journeyInfo) {
         if (Object.prototype.hasOwnProperty.call(journeyInfo, key) && validateKey.includes(key)) {
           if (journeyInfo[key] === null) {
-            reject([false, null]);
+            return reject([false, null]);
           }
         }
         if (Object.prototype.hasOwnProperty.call(journeyInfo, key) && requiredKey.includes(key)) {
           if (!Number(journeyInfo[key]) || journeyInfo[key] < 0) {
-            reject([false, null]);
+            return reject([false, null]);
           }
         }
       }
       for (const key in freightInfo) {
         if (Object.prototype.hasOwnProperty.call(freightInfo, key) && validateKey.includes(key)) {
           if (freightInfo[key] === null) {
-            reject([false, null]);
+            return reject([false, null]);
           }
         }
       }
