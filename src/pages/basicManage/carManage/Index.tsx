@@ -178,7 +178,8 @@ export default function Index() {
         message.success('删除成功');
         ref.current.reload();
       } else {
-        message.error('删除失败');
+        const errMsg = res.msg || '删除失败'
+        message.error(errMsg);
       }
     });
   };
@@ -551,7 +552,7 @@ export default function Index() {
                         color={
                           approvalStatus == '已审核'
                             ? '#87d068'
-                            : approvalStatus == '已删除'
+                            : approvalStatus == '已驳回'
                             ? 'red'
                             : 'orange'
                         }
