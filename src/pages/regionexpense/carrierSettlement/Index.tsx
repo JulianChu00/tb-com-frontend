@@ -3,20 +3,23 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 08:10:14
- * @LastEditTime: 2023-05-08 09:34:28
+ * @LastEditTime: 2023-05-10 10:16:33
  */
 
 import React, { useState, useEffect, useRef } from 'react';
 import { Tabs, Modal } from 'antd';
 import { useModel, Prompt, history } from 'umi';
 
-import { CreditCardOutlined,  } from '@ant-design/icons';
+import { CreditCardOutlined,FileProtectOutlined   } from '@ant-design/icons';
 import PigTable from './PigTable';
+import FeedTable from './FeedTable';
 
 export default function Index() {
   const { initialState } = useModel('@@initialState');
   const currentUser = initialState?.currentUser;
   const pigRef = useRef(null);
+  const feedRef = useRef(null);
+
   const [saved, setSaved] = useState(false);
   const [currentKey, setCurrentKey] = useState('0');
 
@@ -37,7 +40,10 @@ export default function Index() {
         pigRef?.current?.handleSapSave({ buttonType: 'saveData' });
         return;
       }
-     
+      if (currentKey === '2') {
+        feedRef?.current?.handleSapSave({ buttonType: 'saveData' });
+        return;
+      }
     }, 1000 * 60 * 5);
     return () => {
       clearTimeout(timer);
@@ -58,6 +64,8 @@ export default function Index() {
             onOk: () => {
               if (currentKey == '1') {
                 pigRef?.current?.handleSapSave({ isRefresh: false, buttonType: 'saveData' });
+              } else {
+                feedRef?.current?.handleSapSave({ isRefresh: false, buttonType: 'saveData' });
               }
 
               setSaved(true);
@@ -84,6 +92,17 @@ export default function Index() {
           key="0"
         >
           <PigTable currentUser={currentUser} ref={pigRef} activeKey={currentKey} />
+        </Tabs.TabPane>
+        <Tabs.TabPane
+          tab={
+            <span>
+              <FileProtectOutlined />
+              饲料结算
+            </span>
+          }
+          key="1"
+        >
+          <FeedTable currentUser={currentUser} ref={feedRef} activeKey={currentKey} />
         </Tabs.TabPane>
        
       </Tabs>

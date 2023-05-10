@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-05-09 08:33:32
+ * @LastEditTime: 2023-05-10 10:19:16
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -355,7 +355,7 @@ function PigTable(props: any, ref: any) {
       order_type = [],
     } = allDicts;
     setStateDescList(state_enum);
-    setCarAttributeList(car_attribute);
+    setCarAttributeList([car_attribute[0]]);
     setCarSubAttributeList(car_sub_attribute);
     setCarTypeList(car_type);
     setOrderTypeList(order_type);
@@ -1238,7 +1238,6 @@ function PigTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
-       
         },
         {
           title: '放空费',
@@ -1247,7 +1246,6 @@ function PigTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
-        
         },
         {
           title: '空车费',
@@ -1256,7 +1254,6 @@ function PigTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
-        
         },
         {
           title: '租赁费(包月)',
@@ -1418,9 +1415,10 @@ function PigTable(props: any, ref: any) {
       align: align,
       valueType: 'select',
       fieldProps: {
-        mode: 'multiple',
-        maxTagCount: 1,
+        allowClear: false,
       },
+      initialValue: ['1'],
+
       valueEnum: formatDictData(carAttributeList),
       hideInTable: true, //不出现在表格列中
     },
@@ -1493,7 +1491,7 @@ function PigTable(props: any, ref: any) {
       title: '操作',
       dataIndex: 'action',
       key: 'action',
-      width: 100,
+      width: 120,
       align: align,
       search: false,
       fixed: 'right',
@@ -1571,32 +1569,7 @@ function PigTable(props: any, ref: any) {
             ) : (
               ''
             )}
-            {[5, 6].includes(stateCode) && isCWBCheck ? (
-              <Popconfirm
-                title="确定保存数据并上传SAP吗?"
-                onConfirm={() => {
-                  handleSapSave({ ...record, buttonType: 'sap' });
-                }}
-                okButtonProps={{
-                  onMouseLeave: (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                  },
-                }}
-                cancelButtonProps={{
-                  onMouseLeave: (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                  },
-                }}
-                okText="确定"
-                cancelText="取消"
-              >
-                <span style={{ color: '#1890ff', cursor: 'pointer' }}>上传SAP</span>
-              </Popconfirm>
-            ) : (
-              ''
-            )}
+
             {stateCode == 7 && isCWBCheck ? (
               <Popconfirm
                 title="确定保存数据并再次修订吗?"
@@ -1715,6 +1688,7 @@ function PigTable(props: any, ref: any) {
             isCWBCheck={isCWBCheck}
             isZHBCheck={isZHBCheck}
             selectedRows={selectedRows}
+            isRegion={true}
           />
         }
         toolBarRender={() => [
@@ -1724,7 +1698,7 @@ function PigTable(props: any, ref: any) {
             onDownLoadData={handleDownLoadData}
             setUploadModalVisible={setUploadModalVisible}
             exportLoading={exportLoading}
-            fromType="pigCarrier"
+            fromType="regionPigCarrier"
             isCWBCheck={isCWBCheck}
             isZHBCheck={isZHBCheck}
             refreshData={refreshData}
