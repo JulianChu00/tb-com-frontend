@@ -303,7 +303,7 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
                 disabled={editItem.approvalStatus == '已删除'}
                 style={{ marginRight: 5 }}
               >
-                确定
+                提审
               </Button>
               <Button style={{ marginLeft: 10 }} disabled={false} onClick={handleCancel}>
                 取消

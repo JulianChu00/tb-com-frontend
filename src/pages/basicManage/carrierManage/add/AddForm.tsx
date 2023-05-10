@@ -240,12 +240,13 @@ const AddForm: React.FC<addFromProps> = (props) => {
                 name="carrierSapCode"
                 rules={[
                   {
-                    pattern: /^[0-9]{4,10}$/,
-                    message: '请输入4~10位数字',
+                    required: true,
+                    // pattern: /^[0-9]{4,10}$/,
+                    // message: '请输入4~10位数字',
                   },
                 ]}
               >
-                <Input />
+                <Input disabled/>
               </Form.Item>
             </Col>
             <Col span={12}>
@@ -258,7 +259,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                   },
                 ]}
               >
-                <Input maxLength={50} />
+                <Input maxLength={50} disabled/>
               </Form.Item>
             </Col>
           </Row>
@@ -283,6 +284,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                   onSearch={onSearch}
                   onSelect={onSelect}
                   placeholder="请输入公司名称"
+                  disabled
                 />
               </Form.Item>
             </Col>
@@ -296,7 +298,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                   },
                 ]}
               >
-                <Input maxLength={50} />
+                <Input maxLength={50} disabled/>
               </Form.Item>
             </Col>
           </Row>
@@ -311,7 +313,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                   },
                 ]}
               >
-                <Select>
+                <Select disabled>
                   {getCarrierType().map((it) => {
                     return (
                       <Option key={it.value} value={it.value}>
@@ -332,14 +334,14 @@ const AddForm: React.FC<addFromProps> = (props) => {
                   },
                 ]}
               >
-                <DatePicker style={{ width: '100%' }} />
+                <DatePicker style={{ width: '100%' }} disabled/>
               </Form.Item>
             </Col>
           </Row>
           <Row>
             <Col span={12}>
               <Form.Item label="注册资金" name="registrationMoney">
-                <Input maxLength={50} />
+                <Input maxLength={50} disabled/>
               </Form.Item>
             </Col>
             <Col span={12}>
@@ -352,7 +354,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                   },
                 ]}
               >
-                <Input maxLength={50} />
+                <Input maxLength={50} disabled/>
               </Form.Item>
             </Col>
           </Row>
@@ -371,7 +373,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                   },
                 ]}
               >
-                <Input />
+                <Input disabled/>
               </Form.Item>
             </Col>
             <Col span={12}>
@@ -386,7 +388,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                 // ]}
               >
                 {/* 0 进行中  1 合作终止  */}
-                <Switch />
+                <Switch disabled/>
               </Form.Item>
               <div style={switchStyle}>*合同有效期内为正常，超过有效期自动改为终止合作</div>
             </Col>
@@ -403,7 +405,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                   },
                 ]}
               >
-                <Input maxLength={50} />
+                <Input maxLength={50} disabled/>
               </Form.Item>
             </Col>
             <Col span={12}>
