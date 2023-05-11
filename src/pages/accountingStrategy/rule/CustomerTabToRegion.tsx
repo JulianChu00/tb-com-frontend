@@ -3,7 +3,7 @@
  * @Description: 大区对承运商
  * @Autor: zsf
  * @Date: 2023-05-08 09:37:30
- * @LastEditTime: 2023-05-09 08:22:14
+ * @LastEditTime: 2023-05-11 09:49:15
  */
 
 import React, { useEffect, useState, useRef } from 'react';
@@ -546,11 +546,21 @@ export default function CustomerTab() {
             );
           },
           render: (text, record) => {
-            return record.carSubAttributeCode == 2 && record.mileageFeeRuleId ? (
-              <span>{text}</span>
-            ) : (
-              <a onClick={() => viewRulesDetail(record)}>查看规则</a>
-            );
+            // 包月车 且 里程存在 显示里程描述
+            // 包月车 且 里程不存在 显示空
+            // 其他 显示 查看规则
+            // return record.carSubAttributeCode == 2 && record.mileageFeeRuleId ? (
+            //   <span>{text}</span>
+            // ) : (
+            //   <a onClick={() => viewRulesDetail(record)}>查看规则</a>
+            // );
+            if(record.carSubAttributeCode == 2 && record.mileageFeeRuleId ){
+              return <span>{text}</span>
+            }else if(record.carSubAttributeCode == 2 && !record.mileageFeeRuleId ){
+              return <span>-</span>
+            }else{
+              return <a onClick={() => viewRulesDetail(record)}>查看规则</a>
+            }
           },
         },
         {
