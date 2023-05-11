@@ -6,9 +6,9 @@
  * @Date: 2022-07-14 09:46:51
  * @LastEditTime: 2023-05-06 16:31:27
  */
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { CheckCircleFilled, LeftOutlined } from '@ant-design/icons';
-import { Space, Button, Modal, message, Input, InputNumber } from 'antd';
+import { Space, Button, Modal, message, Input } from 'antd';
 import { history } from 'umi';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import BasicMag from '../orderListManage/components/BasicMag';
@@ -28,7 +28,7 @@ import {
   checkCarCarrierDriverBatch,
 } from '@/services/Logistics';
 import { Loading } from '@/components/Loading';
-import { getDictByType } from '@/services/System';
+import AbnormalModal from '@/components/OrderDialog/AbnormalModal';
 const getArraySum = (arr: any, filed: string) => {
   let sum = 0;
   arr.map((item: any) => {
@@ -53,6 +53,8 @@ export default function TransportOrderDetail(props: object) {
   const [cancelModalVisible, setCancelModalVisible] = useState(false); //取消运输单确认弹窗
   const [differentUser, setDifferentUser] = useState(false);
   const [mapVisible, setMapVisible] = useState(false); //地图弹窗
+  const [abnormalVisible, setAbnormalVisible] = useState(false); // 连续性里程校对弹窗
+  const [abnormalList, setAbnormalList] = useState([]); // 连续性里程校对列表
   const getOrderDetail = async () => {
     setLoading(true);
     try {
@@ -283,8 +285,10 @@ export default function TransportOrderDetail(props: object) {
         return;
       }
       setEditSuccessVisible(true);
+      setAbnormalList(result?.data ?? []);
     } catch (error: any) {
       setLoading(false);
+      setAbnormalList([]);
       message.error(error);
     }
   };
@@ -411,9 +415,15 @@ export default function TransportOrderDetail(props: object) {
     updateData,
     detailInfo: orderDetail || {},
   };
+  const AbnormalModalProps = {
+    abnormalVisible,
+    setAbnormalVisible,
+    abnormalList,
+  };
   return (
     <div className={styles.dispatchWarp}>
       {/* {orderDetail?.orderInfo?.loadingFarm ? <MapModal {...mapPorps} /> : ''} */}
+      <AbnormalModal {...AbnormalModalProps} />
       <MapModal {...mapPorps} />
       {cancelModalVisible ? <CancelModel {...cancelModalProps} /> : ''}
       <Loading show={loading} tip="加载中" />
@@ -564,6 +574,7 @@ export default function TransportOrderDetail(props: object) {
         visible={editSuccessVisible}
         closable={false}
         destroyOnClose={true}
+        maskClosable={false}
         centered={true}
         onCancel={() => {
           setEditSuccessVisible(false);
@@ -584,6 +595,19 @@ export default function TransportOrderDetail(props: object) {
           >
             关闭
           </Button>,
+          abnormalList?.length ? (
+            <Button
+              type="primary"
+              key="abnormal"
+              size="large"
+              style={{ marginLeft: 40 }}
+              onClick={() => {
+                setAbnormalVisible(true);
+              }}
+            >
+              查看里程校对异常
+            </Button>
+          ) : null,
         ]}
       >
         <div className={styles.tipImg}>

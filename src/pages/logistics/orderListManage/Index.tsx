@@ -33,15 +33,14 @@ import {
 import moment from 'moment';
 import { ProFormInstance } from '@ant-design/pro-components';
 
-let totalNum = 0; // 订单数量
 export default function OrderListManage() {
   const ref = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
-  const toOrderDetail = ({ orderNo }: any, total: any) => {
+  const toOrderDetail = ({ orderNo }: any) => {
     sessionStorage.setItem('alive', '1');
     history.push({
       pathname: '/logistics/order/dispatch',
-      query: { orderNo, from: 'orderList', total },
+      query: { orderNo, from: 'orderList' },
     });
   };
   // 格式化数据成valueEnum格式
@@ -298,7 +297,7 @@ export default function OrderListManage() {
               <Button
                 type="link"
                 onClick={() => {
-                  toOrderDetail(record, totalNum);
+                  toOrderDetail(record);
                 }}
               >
                 订单&调度信息
@@ -307,7 +306,7 @@ export default function OrderListManage() {
               <Button
                 type="link"
                 onClick={() => {
-                  toOrderDetail(record, totalNum);
+                  toOrderDetail(record);
                 }}
               >
                 修改异常
@@ -399,10 +398,6 @@ export default function OrderListManage() {
         pagination={{
           defaultPageSize: 20,
           size: 'small',
-          showTotal: (total, range) => {
-            totalNum = total;
-            return `第 ${range[0]}-${range[1]} 条/总共 ${total} 条`;
-          },
         }}
         toolBarRender={() => [
           <Button

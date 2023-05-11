@@ -39,7 +39,7 @@ interface OrderStatusObjProps {
 export default function DispatchPage(props: object) {
   const userInfo = JSON.parse(sessionStorage.getItem('userInfo') || '{}');
   const { userName } = userInfo;
-  const { orderNo, from, total } = props.location.query; // url传递的参数
+  const { orderNo, from } = props.location.query; // url传递的参数
   const [orderDetail, setOrderDetail] = useState<any>({});
   const [loading, setLoading] = useState(false);
   const [orderStatusObj, setOrderStatusObj] = useState<OrderStatusObjProps>({});
@@ -58,6 +58,7 @@ export default function DispatchPage(props: object) {
     transportOrderNo: '',
     drivers: '',
     smsFlag: '',
+    lastOrderNo: '',
   }); // 弹窗内容
   const plainOptions = ['装货送货点信息', '客户或联系方式', '货物信息', '路线节点信息'];
   const getOrderDetail = async (nextOrderNo?: undefined) => {
@@ -164,12 +165,14 @@ export default function DispatchPage(props: object) {
         return;
       }
       const smsDataList = result.data?.smsParams;
+      const lastOrderNo = result.data?.lastOrderNo;
       if (!smsDataList || smsDataList.length == 0) {
         setDialogObj({
           msg: '订单修改成功',
           transportOrderNo: '',
           drivers: '',
           smsFlag: 'N',
+          lastOrderNo,
         });
         setEditSuccessVisible(true);
         return;
@@ -188,6 +191,7 @@ export default function DispatchPage(props: object) {
         transportOrderNo: transportOrderNoStr,
         drivers: driversStr,
         smsFlag: result.data.smsFlag,
+        lastOrderNo,
       });
       setEditSuccessVisible(true);
     } catch (err) {
@@ -209,12 +213,14 @@ export default function DispatchPage(props: object) {
         return;
       }
       const smsDataList = result.data?.smsParams;
+      const lastOrderNo = result.data?.lastOrderNo;
       if (!smsDataList || smsDataList.length == 0) {
         setDialogObj({
           msg: '订单修改成功',
           transportOrderNo: '',
           drivers: '',
           smsFlag: 'N',
+          lastOrderNo,
         });
         setEditSuccessVisible(true);
         return;
@@ -233,6 +239,7 @@ export default function DispatchPage(props: object) {
         transportOrderNo: transportOrderNoStr,
         drivers: driversStr,
         smsFlag: result.data.smsFlag,
+        lastOrderNo,
       });
       setEditSuccessVisible(true);
     } catch (err) {
@@ -253,12 +260,14 @@ export default function DispatchPage(props: object) {
         return;
       }
       const smsDataList = result.data?.smsParams;
+      const lastOrderNo = result.data?.lastOrderNo;
       if (!smsDataList || smsDataList.length == 0) {
         setDialogObj({
           msg: '订单取消成功',
           transportOrderNo: '',
           drivers: '',
           smsFlag: 'N',
+          lastOrderNo,
         });
         setEditSuccessVisible(true);
         return;
@@ -277,6 +286,7 @@ export default function DispatchPage(props: object) {
         transportOrderNo: transportOrderNoStr,
         drivers: driversStr,
         smsFlag: result.data.smsFlag,
+        lastOrderNo,
       });
       setEditSuccessVisible(true);
     } catch (err: any) {
@@ -298,12 +308,14 @@ export default function DispatchPage(props: object) {
         return;
       }
       const smsDataList = result.data?.smsParams;
+      const lastOrderNo = result.data?.lastOrderNo;
       if (!smsDataList || smsDataList.length == 0) {
         setDialogObj({
           msg: '调度成功',
           transportOrderNo: '',
           drivers: '',
           smsFlag: 'N',
+          lastOrderNo,
         });
         setDispatchSuccessVisible(true);
         return;
@@ -322,6 +334,7 @@ export default function DispatchPage(props: object) {
         transportOrderNo: transportOrderNoStr,
         drivers: driversStr,
         smsFlag: result.data.smsFlag,
+        lastOrderNo,
       });
 
       setDispatchSuccessVisible(true);
@@ -370,7 +383,7 @@ export default function DispatchPage(props: object) {
       // 生猪类运输订单以及天邦自营车辆需要判断起点和终点的时间、地点和里程是否勾选
       if (
         orderInfo.orderType == '2' &&
-        orderVehicle.some((val: any) => val.carAttributeCode == '1')
+        orderVehicle.some((val: any) => val.carAttributeCode == '2')
       ) {
         const startAndEndInfo = orderNode.filter((val: any) =>
           ['起点', '终点'].includes(val.orderNodeName),
@@ -555,7 +568,6 @@ export default function DispatchPage(props: object) {
     toTransportOrderDetail,
     getOrderDetail,
     toTransportOrder,
-    hasNext: total > 1 && orderStatusObj.orderStatus == 1,
   };
   const editOrderParams = {
     editSuccessVisible,

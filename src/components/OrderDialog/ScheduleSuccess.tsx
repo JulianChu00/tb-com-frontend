@@ -7,6 +7,7 @@ interface DialogObjProps {
   msg: string;
   drivers?: string;
   smsFlag?: string;
+  lastOrderNo?: any;
 }
 interface scheduleSuccessProps {
   DialogObj: DialogObjProps;
@@ -15,7 +16,6 @@ interface scheduleSuccessProps {
   getOrderDetail: (orderNo?: any) => void;
   toTransportOrder: () => void;
   setDispatchSuccessVisible: (val: boolean) => void;
-  hasNext: boolean;
 }
 const ScheduleSuccess: React.FC<scheduleSuccessProps> = ({
   dispatchSuccessVisible,
@@ -24,7 +24,6 @@ const ScheduleSuccess: React.FC<scheduleSuccessProps> = ({
   toTransportOrderDetail,
   getOrderDetail,
   toTransportOrder,
-  hasNext,
 }) => {
   return (
     <Modal
@@ -59,11 +58,17 @@ const ScheduleSuccess: React.FC<scheduleSuccessProps> = ({
             color: '#fff',
             marginLeft: 42,
             minWidth: 100,
-            display: hasNext ? 'block' : 'none',
+            display: DialogObj.lastOrderNo ? 'block' : 'none',
           }}
           onClick={() => {
             setDispatchSuccessVisible(false);
-            getOrderDetail('TBSL2023011304000026');
+            // history.replace 不刷新页面，需手动调用接口
+            history.replace({
+              pathname: '/logistics/order/dispatch',
+              query: { orderNo: DialogObj.lastOrderNo, from: 'orderList' },
+            });
+            getOrderDetail(DialogObj.lastOrderNo);
+            window.scrollTo({ top: 0, behavior: 'smooth' }); // 勿删
           }}
         >
           调度下一单

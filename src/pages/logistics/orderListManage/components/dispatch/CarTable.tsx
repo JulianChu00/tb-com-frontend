@@ -20,9 +20,9 @@ interface FeeSwitchparams {
 }
 export default function CarTable(props: any) {
   const { detailInfo, updateData, editable, orderStatusObj } = props;
-  const dataSource = detailInfo.orderVehicle || [];
+  const { orderVehicle = [] } = detailInfo || {};
   const [allPlateNumber, setAllPlateNumber] = useState([]); // 所有车牌号
-  const [tableData, setTableData] = useState(dataSource);
+  const [tableData, setTableData] = useState([]);
   const [driverOptions, setDriverOptions] = useState([]); // 所有司机，下拉
   const [feeSwitchparams, setFeeSwitchparams] = useState<FeeSwitchparams>({});
   const [specialswitchCarrierId, setSpecialswitchCarrierId] = useState(''); // 特殊开关承运商编码
@@ -67,7 +67,7 @@ export default function CarTable(props: any) {
     });
   };
   const getDriverList = (data: any) => {
-    dataSource.forEach((item: any) => {
+    orderVehicle.forEach((item: any) => {
       // 获取司机
       let firstDriver: any, secondDriver: any;
       for (let i = 0; i < data.length; i++) {
@@ -100,6 +100,13 @@ export default function CarTable(props: any) {
     getAllDriver();
     getConfigKeys();
   }, []);
+  useEffect(() => {
+    setTableData(orderVehicle);
+    driverOptions?.forEach((item: any) => {
+      item['name&phone'] = item.driverName + '-' + item.phone;
+    });
+    getDriverList(driverOptions);
+  }, [orderVehicle]);
   // 标记开关切换
   const billingSwitch = () => {
     const index = tableData.findIndex((val: any) => val.id == feeSwitchparams.id);

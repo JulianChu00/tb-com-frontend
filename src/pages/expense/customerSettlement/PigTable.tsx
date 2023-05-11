@@ -309,8 +309,8 @@ function PigTable(props: any, ref: any) {
   // 刷新列表
   const refreshData = () => {
     // ref?.current?.reload(); // 刷新表格数据
-    setSelectedRowKeys([])
-    setSelectedRows([])
+    setSelectedRowKeys([]);
+    setSelectedRows([]);
     queryCustomerPigList();
   };
 
@@ -391,7 +391,7 @@ function PigTable(props: any, ref: any) {
   // 综合部核对完成
   const handleCompositeSubmit = (record: any) => {
     const params = getSubmitParams(record);
-    
+
     customerPigCompositeSubmit({ ...params }).then((res: any) => {
       if (res.code === 200) {
         message.success('综合部核对成功');
@@ -556,7 +556,7 @@ function PigTable(props: any, ref: any) {
     }
     // 重新结算
     if (buttonType === 'resettlement') {
-      const data=selectedRows.map((it:any)=>it.transportOrderNo)
+      const data = selectedRows.map((it: any) => it.transportOrderNo);
       handleResetSettlement(data);
       return;
     }
@@ -719,7 +719,6 @@ function PigTable(props: any, ref: any) {
 
   // 重新结算
   const handleResetSettlement = (transportOrderNo: any) => {
-
     resetSettlement(transportOrderNo).then((res: any) => {
       if (res.code == 200) {
         message.success('重新结算成功');
@@ -972,7 +971,7 @@ function PigTable(props: any, ref: any) {
           },
         },
         {
-          title: '导航里程',
+          title: '全程导航里程',
           dataIndex: 'navigationMileage',
           key: 'navigationMileage',
           width: 100,
@@ -1012,6 +1011,30 @@ function PigTable(props: any, ref: any) {
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'heavyVehicleMileage', record.id);
+                  }}
+                />
+              );
+            }
+            return <span>{text}</span>;
+          },
+        },
+        {
+          title: '重车导航里程',
+          dataIndex: 'heavyNavigationMileage',
+          key: 'heavyNavigationMileage',
+          width: 100,
+          align: align,
+          search: false,
+          render: (text: string, record: any) => {
+            if (record.id === editRowkey) {
+              return (
+                <InputNumber
+                  value={text}
+                  style={{ width: '100%' }}
+                  controls={false}
+                  precision={2}
+                  onChange={(value) => {
+                    handleInputChange(value, 'heavyNavigationMileage', record.id);
                   }}
                 />
               );
@@ -1365,6 +1388,14 @@ function PigTable(props: any, ref: any) {
         },
         {
           title: '里程运费',
+          dataIndex: 'mileageFee',
+          key: 'mileageFee',
+          width: 80,
+          align: align,
+          search: false,
+        },
+        {
+          title: '运费单价',
           dataIndex: 'mileageFee',
           key: 'mileageFee',
           width: 80,
