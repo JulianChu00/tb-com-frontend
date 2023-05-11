@@ -487,7 +487,7 @@ export default function Index() {
                         color={
                           approvalStatus == '已审核'
                             ? '#87d068'
-                            : approvalStatus == '已删除'
+                            : approvalStatus == '已驳回'
                             ? 'red'
                             : 'orange'
                         }
