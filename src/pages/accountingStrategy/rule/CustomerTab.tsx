@@ -557,11 +557,18 @@ export default function CustomerTab() {
             );
           },
           render: (text, record) => {
-            return record.carSubAttributeCode == 2 && record.mileageFeeRuleId ? (
-              <span>{text}</span>
-            ) : (
-              <a onClick={() => viewRulesDetail(record)}>查看规则</a>
-            );
+            // return record.carSubAttributeCode == 2 && record.mileageFeeRuleId ? (
+            //   <span>{text}</span>
+            // ) : (
+            //   <a onClick={() => viewRulesDetail(record)}>查看规则</a>
+            // );
+            if (record.carSubAttributeCode == 2 && record.mileageFeeRuleId) {
+              return <span>{text}</span>;
+            } else if (record.carSubAttributeCode == 2 && !record.mileageFeeRuleId) {
+              return <span>-</span>;
+            } else {
+              return <a onClick={() => viewRulesDetail(record)}>查看规则</a>;
+            }
           },
         },
         {
