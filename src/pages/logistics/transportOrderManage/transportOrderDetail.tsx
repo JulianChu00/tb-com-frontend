@@ -418,7 +418,8 @@ export default function TransportOrderDetail(props: object) {
   const AbnormalModalProps = {
     abnormalVisible,
     setAbnormalVisible,
-    abnormalList,
+    multiple: true,
+    data: abnormalList,
   };
   return (
     <div className={styles.dispatchWarp}>

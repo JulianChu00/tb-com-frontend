@@ -104,7 +104,6 @@ const AbnormalItem: React.FC<abnormalModalProps> = ({ item, disabled }) => {
           disabled={isSubmit || disabled}
           maxLength={MAX_LENGTH}
           defaultValue={item.remark}
-          value={textArea}
           onChange={(e) => setTextArea(e.target.value)}
         />
         {disabled ? null : (
