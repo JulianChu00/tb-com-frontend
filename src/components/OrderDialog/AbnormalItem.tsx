@@ -7,9 +7,10 @@ import { useState } from 'react';
 
 interface abnormalModalProps {
   item: any;
+  disabled?: boolean;
 }
 const { TextArea } = Input;
-const AbnormalItem: React.FC<abnormalModalProps> = ({ item }) => {
+const AbnormalItem: React.FC<abnormalModalProps> = ({ item, disabled }) => {
   const [textArea, setTextArea] = useState('');
   const [btnText, setBtnText] = useState('提交');
   const [isSubmit, setIsSubmit] = useState(false);
@@ -73,21 +74,23 @@ const AbnormalItem: React.FC<abnormalModalProps> = ({ item }) => {
           】的终点里程{item.contrastNodeMileage}KM相差{item.diffMileage}KM
         </span>
       </div>
-      <div className={`${styles.flex} ${styles.mb20}`}>
-        <span className={`${styles.mr20}`}>
-          <FormOutlined />
-          <span className={styles.ml10}>订单遗漏</span>
-        </span>
-        <Button
-          type="primary"
-          size="middle"
-          onClick={() => {
-            window.open(location.origin + '/#/logistics/order/list');
-          }}
-        >
-          去补单
-        </Button>
-      </div>
+      {disabled ? null : (
+        <div className={`${styles.flex} ${styles.mb20}`}>
+          <span className={`${styles.mr20}`}>
+            <FormOutlined />
+            <span className={styles.ml10}>订单遗漏</span>
+          </span>
+          <Button
+            type="primary"
+            size="middle"
+            onClick={() => {
+              window.open(location.origin + '/#/logistics/order/list');
+            }}
+          >
+            去补单
+          </Button>
+        </div>
+      )}
       <div className={`${styles.flex} ${styles.mb20}`}>
         <span className={`${styles.mr20}`}>
           <MessageOutlined />
@@ -97,22 +100,24 @@ const AbnormalItem: React.FC<abnormalModalProps> = ({ item }) => {
           className={`${styles.textArea} ${styles.mr20}`}
           showCount
           allowClear={true}
-          disabled={isSubmit}
+          disabled={isSubmit || disabled}
           maxLength={MAX_LENGTH}
           value={textArea}
           onChange={(e) => setTextArea(e.target.value)}
         />
-        <Button
-          type="primary"
-          size="middle"
-          disabled={isSubmit}
-          loading={loading}
-          onClick={() => {
-            handleSubmit(item);
-          }}
-        >
-          {btnText}
-        </Button>
+        {disabled ? null : (
+          <Button
+            type="primary"
+            size="middle"
+            disabled={isSubmit}
+            loading={loading}
+            onClick={() => {
+              handleSubmit(item);
+            }}
+          >
+            {btnText}
+          </Button>
+        )}
       </div>
     </div>
   );

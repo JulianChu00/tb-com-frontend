@@ -143,7 +143,7 @@ export default function MileageCost(props: any) {
       // endPoint: '江苏省南京市浦口区南京国家农创园',
       startPoint: orderInfo?.loadingPlace,
       endPoint: orderInfo?.unloadingPlace,
-      mileageType:name=='journeyInfo.navigationMileage'?"全程导航里程":"重车导航里程"
+      mileageType: name == 'journeyInfo.navigationMileage' ? '全程导航里程' : '重车导航里程',
     };
     if (!params.startPoint) {
       message.error('装货地点不能为空');
@@ -286,7 +286,7 @@ export default function MileageCost(props: any) {
         )}
       </Descriptions>
       <Row className={styles.mileWarp}>
-        <Col span={12}>
+        <Col xs={24} sm={24} md={24} lg={24} xl={12} xxl={12}>
           <Descriptions title="里程信息" bordered column={2}>
             <Descriptions.Item label="*全程里程" className={styles.rowStyle}>
               <InputNumber
@@ -572,6 +572,9 @@ export default function MileageCost(props: any) {
                   }}
                 />
               </Tooltip>
+              <Button type="primary" size="middle" style={{ marginLeft: 14 }}>
+                自动核算
+              </Button>
               <div
                 style={{
                   fontSize: 10,
@@ -655,7 +658,7 @@ export default function MileageCost(props: any) {
             </Descriptions.Item>
           </Descriptions>
         </Col>
-        <Col span={12}>
+        <Col xs={24} sm={24} md={24} lg={24} xl={12} xxl={12}>
           <Descriptions title="费用信息" bordered column={2} className={styles.rowStyle}>
             <Descriptions.Item label="垫付过路费" className={styles.rowStyle}>
               <InputNumber

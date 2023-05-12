@@ -28,7 +28,7 @@ const AbnormalModal: React.FC<abnormalModalProps> = ({
         {abnormalList.map((item) => {
           return (
             <Tabs.TabPane tab={item.contrastTypeStr} key={item.id}>
-              <AbnormalItem item={item} />
+              <AbnormalItem item={item} disabled={false} />
             </Tabs.TabPane>
           );
         })}
