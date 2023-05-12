@@ -100,8 +100,10 @@ const AbnormalItem: React.FC<abnormalModalProps> = ({ item, disabled }) => {
           className={`${styles.textArea} ${styles.mr20}`}
           showCount
           allowClear={true}
+          placeholder="如确实有异常情况，请填写说明"
           disabled={isSubmit || disabled}
           maxLength={MAX_LENGTH}
+          defaultValue={item.remark}
           value={textArea}
           onChange={(e) => setTextArea(e.target.value)}
         />
