@@ -6,7 +6,9 @@ import { handleAbnormal } from '@/services/Logistics';
 import { useState } from 'react';
 
 interface abnormalModalProps {
+  /** 数据源 */
   item: any;
+  /** 是否禁用编辑 */
   disabled?: boolean;
 }
 const { TextArea } = Input;

@@ -7,7 +7,7 @@ interface dataProps {
   contrastTypeStr: string;
   carNo: string;
   driverName: string;
-  driverPhone: string;
+  driverPhone: number | string;
   currentTransportOrderNo: string;
   currentNodeMileage: number | string;
   contrastTransportOrderNo: string;
