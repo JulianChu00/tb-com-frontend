@@ -415,16 +415,15 @@ export default function TransportOrderDetail(props: object) {
     updateData,
     detailInfo: orderDetail || {},
   };
-  const AbnormalModalProps = {
-    abnormalVisible,
-    setAbnormalVisible,
-    multiple: true,
-    data: abnormalList,
-  };
   return (
     <div className={styles.dispatchWarp}>
       {/* {orderDetail?.orderInfo?.loadingFarm ? <MapModal {...mapPorps} /> : ''} */}
-      <AbnormalModal {...AbnormalModalProps} />
+      <AbnormalModal
+        multiple={true}
+        visible={abnormalVisible}
+        data={abnormalList}
+        setVisible={setAbnormalVisible}
+      />
       <MapModal {...mapPorps} />
       {cancelModalVisible ? <CancelModel {...cancelModalProps} /> : ''}
       <Loading show={loading} tip="加载中" />

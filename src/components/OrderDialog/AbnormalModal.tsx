@@ -1,26 +1,43 @@
 import { Button, Modal, Tabs } from 'antd';
+import { isArray, isObject } from 'lodash';
 import AbnormalItem from './AbnormalItem';
 import styles from './dialog.less';
-
+interface dataProps {
+  id: number;
+  contrastTypeStr: string;
+  carNo: string;
+  driverName: string;
+  driverPhone: string;
+  currentTransportOrderNo: string;
+  currentNodeMileage: number | string;
+  contrastTransportOrderNo: string;
+  contrastNodeMileage: number | string;
+  diffMileage: number | string;
+  remark: string;
+  handle: number | string;
+}
 interface abnormalModalProps {
-  abnormalVisible: boolean;
-  setAbnormalVisible: (val: boolean) => void;
-  data: any[] | object;
+  /** 弹窗是否可见 */
+  visible: boolean;
+  /** 设置弹窗是否可见 */
+  setVisible: (val: boolean) => void;
+  /** 数据源，有多条时传递数组 */
+  data: dataProps | dataProps[];
+  /** 是否开启展示多条异常数据，tab形式切换，data为数组时必须设置为true */
   multiple?: boolean;
-  disabled?: boolean;
+  /** 弹窗关闭的回调 */
   onClose?: () => void;
 }
 const AbnormalModal: React.FC<abnormalModalProps> = ({
-  abnormalVisible,
-  setAbnormalVisible,
+  visible,
+  setVisible,
   data,
   multiple,
-  disabled,
   onClose,
 }) => {
   return (
     <Modal
-      visible={abnormalVisible}
+      visible={visible}
       width={650}
       className={styles.abnormalModal}
       closable={true}
@@ -28,7 +45,7 @@ const AbnormalModal: React.FC<abnormalModalProps> = ({
       centered={true}
       title="车辆里程连续性校对异常"
       footer={
-        multiple || !disabled
+        multiple || (isObject(data) && data.handle !== 1)
           ? false
           : [
               <Button
@@ -36,7 +53,7 @@ const AbnormalModal: React.FC<abnormalModalProps> = ({
                 type="default"
                 size="middle"
                 onClick={() => {
-                  setAbnormalVisible(false);
+                  setVisible(false);
                   onClose?.();
                 }}
               >
@@ -45,22 +62,26 @@ const AbnormalModal: React.FC<abnormalModalProps> = ({
             ]
       }
       onCancel={() => {
-        setAbnormalVisible(false);
+        setVisible(false);
         onClose?.();
       }}
     >
       {multiple ? (
         <Tabs size="small">
-          {data?.map((item: any) => {
-            return (
-              <Tabs.TabPane tab={item.contrastTypeStr} key={item.id}>
-                <AbnormalItem item={item} disabled={disabled} />
-              </Tabs.TabPane>
-            );
-          }) || null}
+          {isArray(data) ? (
+            data.map((item: dataProps) => {
+              return (
+                <Tabs.TabPane tab={item.contrastTypeStr} key={item.id}>
+                  <AbnormalItem item={item} disabled={item.handle == 1} />
+                </Tabs.TabPane>
+              );
+            })
+          ) : (
+            <AbnormalItem item={data} disabled={data.handle == 1} />
+          )}
         </Tabs>
       ) : (
-        <AbnormalItem item={data} disabled={disabled} />
+        <AbnormalItem item={data} disabled={data.handle == 1} />
       )}
     </Modal>
   );
