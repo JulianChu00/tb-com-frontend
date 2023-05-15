@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-29 08:46:19
- * @LastEditTime: 2023-04-12 08:56:44
+ * @LastEditTime: 2023-05-12 11:51:23
  */
 /*
  * @fileTile: 里程&费用信息
@@ -143,7 +143,7 @@ export default function MileageCost(props: any) {
       // endPoint: '江苏省南京市浦口区南京国家农创园',
       startPoint: orderInfo?.loadingPlace,
       endPoint: orderInfo?.unloadingPlace,
-      mileageType:name=='journeyInfo.navigationMileage'?"全程导航里程":"重车导航里程"
+      mileageType: name == 'journeyInfo.navigationMileage' ? '全程导航里程' : '重车导航里程',
     };
     if (!params.startPoint) {
       message.error('装货地点不能为空');
@@ -571,6 +571,18 @@ export default function MileageCost(props: any) {
                     inputOnChange(e, journeyInfo, 'journeyInfo.settlementMileage');
                   }}
                 />
+                <Button
+                  size="small"
+                  onClick={() => {
+                    inputOnChange(
+                      detailInfo.loadingAndUnloadingMileage || 0,
+                      journeyInfo,
+                      'journeyInfo.settlementMileage',
+                    );
+                  }}
+                >
+                  自动结算
+                </Button>
               </Tooltip>
               <div
                 style={{
