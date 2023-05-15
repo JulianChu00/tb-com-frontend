@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-29 15:36:07
- * @LastEditTime: 2022-12-02 09:48:12
+ * @LastEditTime: 2023-05-15 14:12:58
  */
 import moment from 'moment';
 // 日期格式
@@ -73,4 +73,30 @@ export const getCWBCheck = (currentUserRole: any) => {
  */
 export const getTime = (time: string) => {
   return time ? moment(time).format(DEFAULT_FORMAT) : '';
+};
+/**
+ * @description: 获取大区结算单综合部(生猪)核对按钮权限
+ * @return {*}
+ * @author: zsf
+ */
+export const getDQCheck = (currentUserRole: any) => {
+  const role = ['wlnq'];
+  let result =
+    currentUserRole.filter((i) => {
+      return role.includes(i);
+    }) || [];
+  return result.length;
+};
+/**
+ * @description: 获取大区财务部核对按钮权限
+ * @return {*}
+ * @author: zsf
+ */
+export const getDQCWBCheck = (currentUserRole: any) => {
+  const role = ['dqcw'];
+  let result =
+    currentUserRole.filter((i) => {
+      return role.includes(i);
+    }) || [];
+  return result.length;
 };

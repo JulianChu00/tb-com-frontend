@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-29 08:46:19
- * @LastEditTime: 2023-05-12 11:51:23
+ * @LastEditTime: 2023-05-15 15:19:10
  */
 /*
  * @fileTile: 里程&费用信息
@@ -571,7 +571,8 @@ export default function MileageCost(props: any) {
                     inputOnChange(e, journeyInfo, 'journeyInfo.settlementMileage');
                   }}
                 />
-                <Button
+                {
+                  isPigOrder?<Button
                   size="small"
                   onClick={() => {
                     inputOnChange(
@@ -582,7 +583,9 @@ export default function MileageCost(props: any) {
                   }}
                 >
                   自动结算
-                </Button>
+                </Button>:''
+                }
+                
               </Tooltip>
               <div
                 style={{
