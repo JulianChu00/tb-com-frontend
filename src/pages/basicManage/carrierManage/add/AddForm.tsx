@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-02-09 08:58:41
- * @LastEditTime: 2023-04-03 18:48:49
+ * @LastEditTime: 2023-04-20 14:42:56
  */
 import React, { useState, useEffect } from 'react';
 import moment from 'moment';
@@ -25,11 +25,14 @@ import { getCarrierListTotal } from '@/services/Basic';
 import { carrierType } from '@/utils/common';
 
 import styles from '@/pages/commonStyle.less';
+import styles1 from '../carrierStyle.less';
+
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import UploadFile from '@/components/Upload/UploadFile';
 import { addCarrier } from '@/services/Basic';
 import { getModelFile } from '@/services/Logistics';
 import RelationModal from './RelationModal';
+import BankTable from './BankTable';
 const { RangePicker } = DatePicker;
 const { TextArea } = Input;
 const { Option } = Select;
@@ -205,6 +208,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
       {relationVisible ? <RelationModal {...relationProps} /> : ''}
       <Modal
         width={1000}
+        bodyStyle={{ height: 700, overflowY: 'auto' }}
         title={editItem && editItem.id ? '编辑承运商' : '新增承运商'}
         footer={null}
         destroyOnClose={true}
@@ -226,6 +230,39 @@ const AddForm: React.FC<addFromProps> = (props) => {
           form={form}
           onFinish={onFinish}
         >
+          <Row className={styles1.addFormTitle}>
+            <Col span={24}>基础信息</Col>
+          </Row>
+          <Row>
+            <Col span={12}>
+              <Form.Item
+                label="SAP编码"
+                name="carrierSapCode"
+                rules={[
+                  {
+                    required: true,
+                    // pattern: /^[0-9]{4,10}$/,
+                    // message: '请输入4~10位数字',
+                  },
+                ]}
+              >
+                <Input disabled/>
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                label="纳税人识别号/身份证号"
+                name="idCard"
+                rules={[
+                  {
+                    required: true,
+                  },
+                ]}
+              >
+                <Input maxLength={50} disabled/>
+              </Form.Item>
+            </Col>
+          </Row>
           <Row>
             <Col span={12}>
               <Form.Item
@@ -247,6 +284,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                   onSearch={onSearch}
                   onSelect={onSelect}
                   placeholder="请输入公司名称"
+                  disabled
                 />
               </Form.Item>
             </Col>
@@ -260,7 +298,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                   },
                 ]}
               >
-                <Input maxLength={50} />
+                <Input maxLength={50} disabled/>
               </Form.Item>
             </Col>
           </Row>
@@ -275,7 +313,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                   },
                 ]}
               >
-                <Select>
+                <Select disabled>
                   {getCarrierType().map((it) => {
                     return (
                       <Option key={it.value} value={it.value}>
@@ -296,22 +334,14 @@ const AddForm: React.FC<addFromProps> = (props) => {
                   },
                 ]}
               >
-                <DatePicker style={{ width: '100%' }} />
+                <DatePicker style={{ width: '100%' }} disabled/>
               </Form.Item>
             </Col>
           </Row>
           <Row>
             <Col span={12}>
-              <Form.Item
-                label="注册资金"
-                name="registrationMoney"
-                rules={[
-                  {
-                    required: true,
-                  },
-                ]}
-              >
-                <Input maxLength={50} />
+              <Form.Item label="注册资金" name="registrationMoney">
+                <Input maxLength={50} disabled/>
               </Form.Item>
             </Col>
             <Col span={12}>
@@ -324,7 +354,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                   },
                 ]}
               >
-                <Input maxLength={50} />
+                <Input maxLength={50} disabled/>
               </Form.Item>
             </Col>
           </Row>
@@ -343,7 +373,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                   },
                 ]}
               >
-                <Input />
+                <Input disabled/>
               </Form.Item>
             </Col>
             <Col span={12}>
@@ -358,7 +388,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                 // ]}
               >
                 {/* 0 进行中  1 合作终止  */}
-                <Switch />
+                <Switch disabled/>
               </Form.Item>
               <div style={switchStyle}>*合同有效期内为正常，超过有效期自动改为终止合作</div>
             </Col>
@@ -375,7 +405,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                   },
                 ]}
               >
-                <Input maxLength={50} />
+                <Input maxLength={50} disabled/>
               </Form.Item>
             </Col>
             <Col span={12}>
@@ -392,22 +422,13 @@ const AddForm: React.FC<addFromProps> = (props) => {
               </Form.Item>
             </Col>
           </Row>
-          <Row>
-            <Col span={12}>
-              <Form.Item
-                label="承运商SAP编码"
-                name="carrierSapCode"
-                rules={[
-                  {
-                    pattern: /^[0-9]{4,10}$/,
-                    message: '请输入4~10位数字',
-                  },
-                ]}
-              >
-                <Input />
-              </Form.Item>
-            </Col>
+
+          <BankTable {...editItem}/>
+
+          <Row className={styles1.addFormTitle}>
+            <Col span={24}>其他信息</Col>
           </Row>
+
           <Row>
             <Col span={12}>
               <Form.Item label="营业执照" name="businessLicense">
