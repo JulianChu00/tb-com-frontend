@@ -206,6 +206,11 @@ export default [
           },
         ],
       },
+      {
+        path: '/logistics/mileageProofManage',
+        name: '里程校对管理',
+        component: './logistics/mileageProofManage/Index',
+      },
     ],
   },
   {
