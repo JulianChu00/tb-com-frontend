@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-05-10 13:38:19
+ * @LastEditTime: 2023-05-15 15:05:05
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -30,13 +30,13 @@ import PaginationIndex from '../../expense/components/PaginationIndex';
 import { getCarrierList } from '@/services/Basic';
 import {
   resetSettlement,
-  carrierFeedList,
-  carrierFeedCompositeSubmit,
-  carrierFeedFinanceSubmit,
-  carrierFeedSapSubmit,
-  carrierFeedSapSave,
+  customerFeedList,
+  customerFeedCompositeSubmit,
+  customerFeedFinanceSubmit,
+  customerFeedSapSubmit,
+  customerFeedSapSave,
   carrierFeedRollback,
-  carrierFeedManuallyModify,
+  customerFeedManuallyModify,
 } from '@/services/Expense';
 import { getSLCheck, getCWBCheck, DEFAULT_FORMAT, combinationParams } from '../../expense/util';
 import { getCarList, getCompanyOrigin } from '@/services/Basic';
@@ -212,6 +212,7 @@ function FeedTable(props: any, ref: any) {
     const newPageSize = pageProps?.pageSize;
     const queryParams = {
       ...restParams,
+      deptIdsStr: '105',
       pageNum: newPageNum || pageNum,
       pageSize: newPageSize || pageSize,
       settleTimeStart: settleTime && moment(settleTime[0]).format('YYYY-MM-DD'),
@@ -235,7 +236,7 @@ function FeedTable(props: any, ref: any) {
   const queryCarrierFeedList = (pageProps?: any) => {
     setLoading(true);
     const queryParams = getQueryParams(pageProps);
-    carrierFeedList({ ...queryParams }).then((res: any) => {
+    customerFeedList({ ...queryParams }).then((res: any) => {
       if (res.success) {
         setTableData(res.data || []);
         setInitTableData(res.data || []);
@@ -400,7 +401,7 @@ function FeedTable(props: any, ref: any) {
   const handleCompositeSubmit = (record: any) => {
     const params = getSubmitParams(record);
 
-    carrierFeedCompositeSubmit({ ...params }).then((res: any) => {
+    customerFeedCompositeSubmit({ ...params }).then((res: any) => {
       if (res.code === 200) {
         message.success('综合部核对成功');
         refreshData();
@@ -412,7 +413,7 @@ function FeedTable(props: any, ref: any) {
   // 财务核对完成
   const handleFinanceSubmit = (record: any) => {
     const params = getSubmitParams(record);
-    carrierFeedFinanceSubmit({ ...params }).then((res: any) => {
+    customerFeedFinanceSubmit({ ...params }).then((res: any) => {
       if (res.code === 200) {
         message.success('财务核对成功');
         refreshData();
@@ -424,7 +425,7 @@ function FeedTable(props: any, ref: any) {
   // 上传sap核对完成
   const handleSapSubmit = (record: any) => {
     const params = getSubmitParams(record);
-    carrierFeedSapSubmit({ ...params }).then((res: any) => {
+    customerFeedSapSubmit({ ...params }).then((res: any) => {
       if (res.code === 200) {
         message.success('上传sap核对成功');
         refreshData();
@@ -447,7 +448,7 @@ function FeedTable(props: any, ref: any) {
   };
   // 保存数据接口
   const handleSaveData = (data: DataType[], callback?: any) => {
-    carrierFeedSapSave({ settleModifyInfoList: data }).then((res: any) => {
+    customerFeedSapSave({ settleModifyInfoList: data }).then((res: any) => {
       if (res.code === 200) {
         message.success('保存数据成功');
         // callback不是布尔类型 并且存在------函数
@@ -596,7 +597,7 @@ function FeedTable(props: any, ref: any) {
       ...values,
       id: selectRowItem.id,
     };
-    carrierFeedManuallyModify({ ...params }).then((res: any) => {
+    customerFeedManuallyModify({ ...params }).then((res: any) => {
       if (res.code === 200) {
         message.success('保存成功');
         refreshData();

@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-18 09:48:50
- * @LastEditTime: 2023-05-10 10:22:41
+ * @LastEditTime: 2023-05-15 14:13:57
  */
 import React from 'react';
 import { Button, Space, Modal, message } from 'antd';
@@ -180,7 +180,7 @@ export const LeftStatusAction = (props: any) => {
             handleShowConfirm('compositeSubmit');
           }}
         >
-          {isRegion ? '物流专员核对完成' : '综合部核对完成'}
+          {isRegion ? '物流内勤核对完成' : '综合部核对完成'}
         </Button>
       ) : (
         ''

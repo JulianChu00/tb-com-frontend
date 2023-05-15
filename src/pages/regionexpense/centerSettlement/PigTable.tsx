@@ -25,13 +25,13 @@ import {
 import { getCarrierList } from '@/services/Basic';
 import {
   resetSettlement,
-  carrierPigList,
-  carrierPigCompositeSubmit,
-  carrierPigFinanceSubmit,
-  carrierPigSapSubmit,
-  carrierPigSapSave,
-  carrierPigRollback,
-  carrierPigManuallyModify,
+  customerPigList,
+  customerPigCompositeSubmit,
+  customerPigFinanceSubmit,
+  customerPigSapSubmit,
+  customerPigSapSave,
+  customerPigRollback,
+  customerPigManuallyModify,
 } from '@/services/Expense';
 import { getSZCheck, getCWBCheck, DEFAULT_FORMAT, combinationParams } from '../../expense/util';
 import { getCarList, getCompanyOrigin } from '@/services/Basic';
@@ -39,7 +39,7 @@ import { queryAllCompany } from '@/services/Freight';
 import UploadFile from '../../basicManage/driverManage/UploadFile';
 import NodeMsgModal from '../../expense/components/NodeMsgModal';
 import ManualCalculationModal from '../../expense/components/ManualCalculationModal';
-import {  RightNormalAction } from '../../expense/components/TableAction';
+import { RightNormalAction } from '../../expense/components/TableAction';
 import PaginationIndex from '../../expense/components/PaginationIndex';
 
 const align = 'center';
@@ -181,7 +181,7 @@ function PigTable(props: any, ref: any) {
   const queryCarrierPigList = (pageProps?: any) => {
     setLoading(true);
     const queryParams = getQueryParams(pageProps);
-    carrierPigList({ ...queryParams }).then((res: any) => {
+    customerPigList({ ...queryParams }).then((res: any) => {
       if (res.success) {
         setTableData(res.data || []);
         setInitTableData(res.data || []);
@@ -256,6 +256,7 @@ function PigTable(props: any, ref: any) {
     const newPageSize = pageProps?.pageSize;
     const queryParams = {
       ...restParams,
+      deptIdsStr: '105',
       pageNum: newPageNum || pageNum,
       pageSize: newPageSize || pageSize,
       settleTimeStart: settleTime && moment(settleTime[0]).format('YYYY-MM-DD'),
@@ -406,7 +407,7 @@ function PigTable(props: any, ref: any) {
   // 综合部核对完成
   const handleCompositeSubmit = (record: any) => {
     const params = getSubmitParams(record);
-    carrierPigCompositeSubmit({ ...params }).then((res: any) => {
+    customerPigCompositeSubmit({ ...params }).then((res: any) => {
       if (res.code === 200) {
         message.success('综合部核对成功');
         refreshData();
@@ -418,7 +419,7 @@ function PigTable(props: any, ref: any) {
   // 财务核对完成
   const handleFinanceSubmit = (record: any) => {
     const params = getSubmitParams(record);
-    carrierPigFinanceSubmit({ ...params }).then((res: any) => {
+    customerPigFinanceSubmit({ ...params }).then((res: any) => {
       if (res.code === 200) {
         message.success('财务核对成功');
         refreshData();
@@ -430,7 +431,7 @@ function PigTable(props: any, ref: any) {
   // 上传sap核对完成
   const handleSapSubmit = (record: any) => {
     const params = getSubmitParams(record);
-    carrierPigSapSubmit({ ...params }).then((res: any) => {
+    customerPigSapSubmit({ ...params }).then((res: any) => {
       if (res.code === 200) {
         message.success('上传sap核对成功');
         refreshData();
@@ -443,7 +444,7 @@ function PigTable(props: any, ref: any) {
   // 再次修订
   const handlePigRollback = (record: DataType) => {
     const params = getSubmitParams(record);
-    carrierPigRollback({ ...params }).then((res: any) => {
+    customerPigRollback({ ...params }).then((res: any) => {
       if (res.code === 200) {
         message.success('再次修订成功');
         refreshData();
@@ -454,7 +455,7 @@ function PigTable(props: any, ref: any) {
   };
   // 保存数据接口
   const handleSaveData = (data: DataType[], callback?: any) => {
-    carrierPigSapSave({ settleModifyInfoList: data }).then((res: any) => {
+    customerPigSapSave({ settleModifyInfoList: data }).then((res: any) => {
       if (res.code === 200) {
         message.success('保存数据成功');
         // callback不是布尔类型 并且存在------函数
@@ -608,7 +609,7 @@ function PigTable(props: any, ref: any) {
   const handleManuallyModify = async (values: any) => {
     const { subsidyFee, total, rentalFee } = values;
     try {
-      await carrierPigSapSave({
+      await customerPigSapSave({
         settleModifyInfoList: [{ ...selectRowItem, rentalFee }] as any,
       });
       const params = {
@@ -617,7 +618,7 @@ function PigTable(props: any, ref: any) {
         total,
         id: selectRowItem.id,
       };
-      carrierPigManuallyModify({ ...params }).then((res: any) => {
+      customerPigManuallyModify({ ...params }).then((res: any) => {
         if (res.code === 200) {
           message.success('保存成功');
           refreshData();
