@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-05-10 10:19:16
+ * @LastEditTime: 2023-05-15 14:13:30
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -33,7 +33,7 @@ import {
   carrierPigRollback,
   carrierPigManuallyModify,
 } from '@/services/Expense';
-import { getSZCheck, getCWBCheck, DEFAULT_FORMAT, combinationParams } from '../../expense/util';
+import { getDQCheck, getDQCWBCheck, DEFAULT_FORMAT, combinationParams } from '../../expense/util';
 import { getCarList, getCompanyOrigin } from '@/services/Basic';
 import { queryAllCompany } from '@/services/Freight';
 import UploadFile from '../../basicManage/driverManage/UploadFile';
@@ -144,8 +144,8 @@ function PigTable(props: any, ref: any) {
 
   const { currentUser, activeKey } = props;
   const currentUserRole = currentUser.roles || [];
-  const isCWBCheck = getCWBCheck(currentUserRole); //是否财务部
-  const isZHBCheck = getSZCheck(currentUserRole); //是否综合部
+  const isCWBCheck = getDQCWBCheck(currentUserRole); //是否财务部
+  const isZHBCheck = getDQCheck(currentUserRole); //是否综合部
   const [carrierList, setCarrierList] = useState({}); //承运商下拉
   const [stateDescList, setStateDescList] = useState([]); //节点下拉
   const [carTypeList, setCarTypeList] = useState([]); //车辆类型下拉
