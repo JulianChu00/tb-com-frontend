@@ -539,11 +539,13 @@ export default function CustomerTab() {
           align: 'center',
           ellipsis: true,
           renderFormItem: (_, { record }) => {
-            return record.carSubAttributeCode == 2 && record.mileageFeeRuleId ? (
-              <span>{record.mileageFeeDesc}</span>
-            ) : (
-              <a onClick={() => viewRulesDetail(record)}>查看规则</a>
-            );
+            if (record.carSubAttributeCode == 2 && record.mileageFeeRuleId) {
+              return <span>{record.mileageFeeDesc}</span>;
+            } else if (record.carSubAttributeCode == 2 && !record.mileageFeeRuleId) {
+              return <span>-</span>;
+            } else {
+              return <a onClick={() => viewRulesDetail(record)}>查看规则</a>;
+            }
           },
           render: (text, record) => {
             // 包月车 且 里程存在 显示里程描述
@@ -554,12 +556,12 @@ export default function CustomerTab() {
             // ) : (
             //   <a onClick={() => viewRulesDetail(record)}>查看规则</a>
             // );
-            if(record.carSubAttributeCode == 2 && record.mileageFeeRuleId ){
-              return <span>{text}</span>
-            }else if(record.carSubAttributeCode == 2 && !record.mileageFeeRuleId ){
-              return <span>-</span>
-            }else{
-              return <a onClick={() => viewRulesDetail(record)}>查看规则</a>
+            if (record.carSubAttributeCode == 2 && record.mileageFeeRuleId) {
+              return <span>{text}</span>;
+            } else if (record.carSubAttributeCode == 2 && !record.mileageFeeRuleId) {
+              return <span>-</span>;
+            } else {
+              return <a onClick={() => viewRulesDetail(record)}>查看规则</a>;
             }
           },
         },
