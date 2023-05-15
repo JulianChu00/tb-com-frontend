@@ -274,6 +274,10 @@ export default function Index() {
   };
   // 查看关联司机弹窗列表
   const isShowDriverTable = (row: any) => {
+    if(!row.relRegionalNames){
+      message.warning('当前承运商需完成大区关联再绑定司机！');
+      return
+    }
     setEditItem(row);
     setDriverVisible(true);
   };
