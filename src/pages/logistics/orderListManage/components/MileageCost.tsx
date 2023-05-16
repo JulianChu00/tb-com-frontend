@@ -607,21 +607,23 @@ export default function MileageCost(props: any) {
                     inputOnChange(e, journeyInfo, 'journeyInfo.settlementMileage');
                   }}
                 />
-              
-                
               </Tooltip>
-             {isPigOrder? <Button
-                type="primary"
-                size="small"
-                loading={calcLoading}
-                style={{ marginLeft: 14 }}
-                onClick={autoCalc}
-                disabled={
-                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-                }
-              >
-                自动核算
-              </Button>:''}
+              {isPigOrder ? (
+                <Button
+                  type="primary"
+                  size="small"
+                  loading={calcLoading}
+                  style={{ marginLeft: 14 }}
+                  onClick={autoCalc}
+                  disabled={
+                    transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                  }
+                >
+                  自动核算
+                </Button>
+              ) : (
+                ''
+              )}
               <div
                 style={{
                   fontSize: 10,
