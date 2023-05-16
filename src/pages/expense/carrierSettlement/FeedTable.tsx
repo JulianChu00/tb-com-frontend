@@ -976,7 +976,7 @@ function FeedTable(props: any, ref: any) {
               value={record.freightAttributionId}
               labelInValue={true}
               filterOption={(input, option) => {
-                return (option?.label ?? '').includes(input)
+                return (option?.label ?? '').includes(input);
               }}
               onChange={(value) => {
                 handleInputChange(value, 'freightAttributionId', record.id);
@@ -989,8 +989,8 @@ function FeedTable(props: any, ref: any) {
     },
     {
       title: '运费单价',
-      dataIndex: 'freightUnitPrice',
-      key: 'freightUnitPrice',
+      dataIndex: 'feePrice',
+      key: 'feePrice',
       width: 100,
       align: align,
       search: false,
@@ -1025,7 +1025,7 @@ function FeedTable(props: any, ref: any) {
           },
         },
         {
-          title: '导航里程',
+          title: '全程导航里程',
           dataIndex: 'navigationMileage',
           key: 'navigationMileage',
           width: 100,
@@ -1041,6 +1041,54 @@ function FeedTable(props: any, ref: any) {
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'navigationMileage', record.id);
+                  }}
+                />
+              );
+            }
+            return <span>{text}</span>;
+          },
+        },
+        {
+          title: '重车里程',
+          dataIndex: 'heavyVehicleMileage',
+          key: 'heavyVehicleMileage',
+          width: 100,
+          align: align,
+          search: false,
+          render: (text: string, record: any) => {
+            if (record.id === editRowkey) {
+              return (
+                <InputNumber
+                  value={text}
+                  style={{ width: '100%' }}
+                  controls={false}
+                  precision={2}
+                  onChange={(value) => {
+                    handleInputChange(value, 'heavyVehicleMileage', record.id);
+                  }}
+                />
+              );
+            }
+            return <span>{text}</span>;
+          },
+        },
+        {
+          title: '重车导航里程',
+          dataIndex: 'loadedVehicleNavigationMileage',
+          key: 'loadedVehicleNavigationMileage',
+          width: 100,
+          align: align,
+          search: false,
+          render: (text: string, record: any) => {
+            if (record.id === editRowkey) {
+              return (
+                <InputNumber
+                  value={text}
+                  style={{ width: '100%' }}
+                  controls={false}
+                  precision={2}
+                  onChange={(value) => {
+                    handleInputChange(value, 'loadedVehicleNavigationMileage', record.id);
                   }}
                 />
               );
