@@ -931,8 +931,8 @@ function PigTable(props: any, ref: any) {
     },
     {
       title: '运费单价',
-      dataIndex: 'subsidyFee',
-      key: 'subsidyFee',
+      dataIndex: 'feePrice',
+      key: 'feePrice',
       width: 100,
       align: align,
       search: false,
@@ -1009,8 +1009,8 @@ function PigTable(props: any, ref: any) {
     },
     {
       title: '全程导航里程（KM）',
-      dataIndex: 'totalMileage',
-      key: 'totalMileage',
+      dataIndex: 'navigationMileage',
+      key: 'navigationMileage',
       width: 120,
       align: align,
       search: false,
@@ -1023,7 +1023,7 @@ function PigTable(props: any, ref: any) {
               controls={false}
               precision={2}
               onInput={(value) => {
-                handleInputChange(value, 'totalMileage', record.id);
+                handleInputChange(value, 'navigationMileage', record.id);
               }}
             />
           );
@@ -1057,8 +1057,8 @@ function PigTable(props: any, ref: any) {
     },
     {
       title: '重车导航里程（KM）',
-      dataIndex: 'heavyNavigationMileage',
-      key: 'heavyNavigationMileage',
+      dataIndex: 'loadedVehicleNavigationMileage',
+      key: 'loadedVehicleNavigationMileage',
       width: 120,
       align: align,
       search: false,
@@ -1071,7 +1071,7 @@ function PigTable(props: any, ref: any) {
               controls={false}
               precision={2}
               onInput={(value) => {
-                handleInputChange(value, 'heavyNavigationMileage', record.id);
+                handleInputChange(value, 'loadedVehicleNavigationMileage', record.id);
               }}
             />
           );

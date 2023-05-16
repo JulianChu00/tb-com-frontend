@@ -32,12 +32,14 @@ import { SyncOutlined, LoadingOutlined, ExclamationCircleOutlined } from '@ant-d
 import { getTruckDistanceOnline, getDictDataList } from '@/services/Common';
 import TrunkRoutePolicyModal from './TrunkRoutePolicyModal';
 import { usePublish } from '@/utils/pubsubHook';
+import { handleAutoCalc } from '@/services/Logistics';
 export default function MileageCost(props: any) {
   const [allCompany, setAllCompany] = useState([]);
   const [loading, setLoading] = useState(false); //查询导航里程
   const [currentKey, setCurrentKey] = useState(''); //当前查询的导航里程
   const [trunkRoutePolicy, setTrunkRoutePolicy] = useState([]); //当货车路线策略
   const [trunkRoutePolicyVisible, setTrunkRoutePolicyVisible] = useState(false); //当货车路线策略选择弹窗
+  const [calcLoading, setCalcLoading] = useState(false); // 自动核算loading
   const { detailInfo, updateData, setMapVisible } = props;
   const transportOrderInfo = detailInfo.transportOrderInfo || {};
   const mileageAndFeeInfo = detailInfo.mileageAndFeeInfo || {};
@@ -101,7 +103,7 @@ export default function MileageCost(props: any) {
   }, []);
   // 获取重车导航里程
   const handleGetDis = (name: string) => {
-    let params = getMapParams(name);
+    const params = getMapParams(name);
     if (!params) return;
     setTrunkRoutePolicyVisible(true);
     setCurrentKey(name);
@@ -119,7 +121,7 @@ export default function MileageCost(props: any) {
       return;
     }
 
-    let params = getMapParams(currentKey);
+    const params = getMapParams(currentKey);
     setLoading(true);
     getTruckDistanceOnline({
       ...params,
@@ -177,11 +179,45 @@ export default function MileageCost(props: any) {
   };
   // 查看轨迹
   const handlePreview = (name: string) => {
-    let params = getMapParams(name);
+    const params = getMapParams(name);
     if (!params) return;
 
     setMapVisible(true);
     publish('initMap', { ...params, name, trunkRoutePolicy });
+  };
+  // 自动核算
+  const autoCalc = () => {
+    setCalcLoading(true);
+    const { belongRegion, deptName, transportOrderNo } = transportOrderInfo;
+    const {
+      fillInMileage,
+      navigationMileage,
+      loadedVehicleMileage,
+      loadedVehicleNavigationMileage,
+    } = journeyInfo;
+    const params = {
+      belongRegion: belongRegion || deptName,
+      transportOrderNo,
+      fillInMileage,
+      navigationMileage,
+      loadedVehicleMileage,
+      loadedVehicleNavigationMileage,
+    };
+    handleAutoCalc(params)
+      .then((res: any) => {
+        setCalcLoading(false);
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        inputOnChange(res?.data || 0, journeyInfo, 'journeyInfo.settlementMileage');
+        message.success(res.msg);
+      })
+      .catch((err: any) => {
+        setCalcLoading(false);
+        console.log(err);
+        message.error(err);
+      });
   };
   const trunkRoutePolicyModalProps = {
     trunkRoutePolicyVisible,
@@ -207,7 +243,7 @@ export default function MileageCost(props: any) {
             options={allCompany}
             fieldNames={{ label: 'depName', value: 'depId' }}
             filterOption={(input, option) => {
-              return option?.['depName'].toLowerCase().includes(input.toLowerCase());
+              return option?.depName.toLowerCase().includes(input.toLowerCase());
             }}
             onChange={(e) => {
               changeCompany(e);
@@ -572,7 +608,13 @@ export default function MileageCost(props: any) {
                   }}
                 />
               </Tooltip>
-              <Button type="primary" size="middle" style={{ marginLeft: 14 }}>
+              <Button
+                type="primary"
+                size="middle"
+                loading={calcLoading}
+                style={{ marginLeft: 14 }}
+                onClick={autoCalc}
+              >
                 自动核算
               </Button>
               <div

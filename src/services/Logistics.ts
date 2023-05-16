@@ -149,6 +149,10 @@ export const checkCarCarrierDriverBatch = async (params: any) => {
 export const handleAbnormal = async (params: any) => {
     return await apiGet(`/logistics/abnormal/mileage/handle`, params);
 }
+// 运输单自动核算
+export const handleAutoCalc = async (params: any) => {
+    return await apiPost(`/logistics/transportOrder/mileageAutoCalc`, params);
+}
 // ---------------非冷链运输单结束--------------------
 
 // ------------------冷链部分开始--------------------
