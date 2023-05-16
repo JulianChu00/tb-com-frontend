@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-17 16:49:00
- * @LastEditTime: 2023-02-27 11:38:11
+ * @LastEditTime: 2023-05-16 13:34:15
  */
 
 import React, { useState } from 'react';
@@ -265,6 +265,20 @@ const PigHistoryModal: React.FC<PigHistoryProp> = (props) => {
       width: 100,
       align: align,
       search: false,
+      renderText: (text: any, record: any) => {
+        if (['regionFeedCarrier', 'regionPigCarrier'].includes(fromType)) {
+          return (
+            <span>
+              {[3, 4].includes(record.stateCode)
+                ? '物流内勤已核对'
+                : [5, 6].includes(record.stateCode)
+                ? '大区财务已复核'
+                : text}
+            </span>
+          );
+        }
+        return <span>{text}</span>;
+      },
     },
   ];
   // 承运商饲料
@@ -505,6 +519,20 @@ const PigHistoryModal: React.FC<PigHistoryProp> = (props) => {
       ellipsis: true,
       align: align,
       search: false,
+      renderText: (text: any, record: any) => {
+        if (['regionFeedCarrier', 'regionPigCarrier'].includes(fromType)) {
+          return (
+            <span>
+              {[3, 4].includes(record.stateCode)
+                ? '物流内勤已核对'
+                : [5, 6].includes(record.stateCode)
+                ? '大区财务已复核'
+                : text}
+            </span>
+          );
+        }
+        return <span>{text}</span>;
+      },
     },
   ];
   const customerPigColumns = [
@@ -857,6 +885,20 @@ const PigHistoryModal: React.FC<PigHistoryProp> = (props) => {
       ellipsis: true,
       align: align,
       search: false,
+      renderText: (text: any, record: any) => {
+        if (['regionFeedCarrier', 'regionPigCarrier'].includes(fromType)) {
+          return (
+            <span>
+              {[3, 4].includes(record.stateCode)
+                ? '物流内勤已核对'
+                : [5, 6].includes(record.stateCode)
+                ? '大区财务已复核'
+                : text}
+            </span>
+          );
+        }
+        return <span>{text}</span>;
+      },
     },
   ];
   const customerFeedColumns = [
@@ -1120,12 +1162,28 @@ const PigHistoryModal: React.FC<PigHistoryProp> = (props) => {
       ellipsis: true,
       align: align,
       search: false,
+      renderText: (text: any, record: any) => {
+        if (['regionFeedCarrier', 'regionPigCarrier'].includes(fromType)) {
+          return (
+            <span>
+              {record.stateCode == 4
+                ? '物流内勤已核对'
+                : record.stateCode == 5
+                ? '大区财务已复核'
+                : text}
+            </span>
+          );
+        }
+        return <span>{text}</span>;
+      },
     },
   ];
   // 根据页面来源选择表头
   const showColumns = {
     pigCarrier: carrierPigColumns,
+    regionPigCarrier: carrierPigColumns,
     feedCarrier: carrierFeedColumns,
+    regionFeedCarrier: carrierFeedColumns,
     pigCustomer: customerPigColumns,
     feedCustomer: customerFeedColumns,
   };

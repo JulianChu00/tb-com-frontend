@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-05-16 13:17:26
+ * @LastEditTime: 2023-05-16 14:23:39
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -194,13 +194,7 @@ function PigTable(props: any, ref: any) {
   const getAllCarrier = () => {
     queryAllCompany().then((res: any) => {
       if (res.code == 200) {
-        const data = res.data.map((it: any) => {
-          return {
-            value: it.depId,
-            label: it.depName,
-          };
-        });
-        setAllCarrier(data);
+        setAllCarrier(res.data);
       }
     });
   };
@@ -917,6 +911,7 @@ function PigTable(props: any, ref: any) {
               options={allCarrier}
               value={record.freightAttributionId}
               labelInValue={true}
+              fieldNames={{ label: 'depName', value: 'depId' }}
               filterOption={(input, option) => {
                 return option?.depName.toLowerCase().includes(input.toLowerCase());
               }}
@@ -1379,7 +1374,11 @@ function PigTable(props: any, ref: any) {
               handlePreviewNode(record);
             }}
           >
-            {record.stateCode==4?'物流内勤已核对':record.stateCode==5?'大区财务已复核':text}
+            {[3, 4].includes(record.stateCode)
+              ? '物流内勤已核对'
+              : [5, 6].includes(record.stateCode)
+              ? '大区财务已复核'
+              : text}
           </span>
         );
       },
@@ -1570,32 +1569,6 @@ function PigTable(props: any, ref: any) {
               ''
             )}
 
-            {stateCode == 7 && isCWBCheck ? (
-              <Popconfirm
-                title="确定保存数据并再次修订吗?"
-                onConfirm={() => {
-                  handleSapSave({ ...record, buttonType: 'rollback' });
-                }}
-                okButtonProps={{
-                  onMouseLeave: (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                  },
-                }}
-                cancelButtonProps={{
-                  onMouseLeave: (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                  },
-                }}
-                okText="确定"
-                cancelText="取消"
-              >
-                <span style={{ color: '#ccc', cursor: 'pointer' }}>再次修订</span>
-              </Popconfirm>
-            ) : (
-              ''
-            )}
             {isZHBCheck || isCWBCheck ? (
               <div
                 style={{ color: '#1890ff', cursor: 'pointer' }}
@@ -1646,7 +1619,7 @@ function PigTable(props: any, ref: any) {
     setNodeModalVisible,
     setSelectRowItem,
     selectRowItem,
-    fromType: 'pigCarrier',
+    fromType: 'regionPigCarrier',
   };
   const manualCalculationProps = {
     manualCalculationVisible,

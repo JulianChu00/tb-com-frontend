@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-18 09:48:50
- * @LastEditTime: 2023-05-16 11:52:25
+ * @LastEditTime: 2023-05-16 14:33:44
  */
 import React from 'react';
 import { Button, Space, Modal, message } from 'antd';
@@ -218,7 +218,7 @@ export const LeftStatusAction = (props: any) => {
         重新结算
       </Button>
 
-      {isCWBCheck ? (
+      {isCWBCheck&& !isRegion  ? (
         <Button
           className={styles.tableActionBtn}
           key="rollback"
