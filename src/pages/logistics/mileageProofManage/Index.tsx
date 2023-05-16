@@ -61,6 +61,7 @@ export default function OrderListManage() {
       key: 'carNo',
       width: 100,
       order: 5,
+      align: 'center',
     },
     {
       title: '司机姓名',
@@ -69,6 +70,7 @@ export default function OrderListManage() {
       dataIndex: 'driverName',
       key: 'driverName',
       order: 3,
+      align: 'center',
     },
     {
       title: '联系方式',
@@ -77,12 +79,14 @@ export default function OrderListManage() {
       dataIndex: 'driverPhone',
       key: 'driverPhone',
       order: 2,
+      align: 'center',
     },
     {
       title: '异常说明',
       width: 350,
-      ellipsis: true,
+      ellipsis: false,
       search: false,
+      align: 'center',
       dataIndex: 'description',
       renderText: (text: string, record: any) => {
         return (
@@ -91,7 +95,7 @@ export default function OrderListManage() {
               onClick={() => {
                 goToTransportOrderDetail(record.currentTransportOrderNo);
               }}
-              style={{ color: '#1890ff' }}
+              style={{ color: '#1890ff', cursor: 'pointer' }}
             >
               【{record?.currentTransportOrderNo || ''}】
             </span>
@@ -100,7 +104,7 @@ export default function OrderListManage() {
               onClick={() => {
                 goToTransportOrderDetail(record.contrastTransportOrderNo);
               }}
-              style={{ color: '#1890ff' }}
+              style={{ color: '#1890ff', cursor: 'pointer' }}
             >
               【{record?.contrastTransportOrderNo || ''}】
             </span>
@@ -111,9 +115,10 @@ export default function OrderListManage() {
     },
     {
       title: '创建时间',
-      width: 120,
+      width: 150,
       ellipsis: true,
       order: 1,
+      align: 'center',
       dataIndex: 'createTime',
       valueType: 'dateRange',
       initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
@@ -129,6 +134,7 @@ export default function OrderListManage() {
       key: 'handleStatus',
       valueType: 'select',
       order: 4,
+      align: 'center',
       initialValue: 'all',
       valueEnum: {
         all: {
@@ -148,6 +154,7 @@ export default function OrderListManage() {
       ellipsis: true,
       search: false,
       dataIndex: 'handlerName',
+      align: 'center',
     },
 
     {
@@ -193,7 +200,7 @@ export default function OrderListManage() {
     visible: abnormalModalVisible,
     setVisible: setAbnormalModalVisible,
     data: selectItem,
-    onClose: refreshData,
+    onClose: selectItem?.handleStatus !== 1 ? refreshData : null,
   };
 
   return (
@@ -207,6 +214,7 @@ export default function OrderListManage() {
         options={false}
         tableAlertRender={false}
         rowKey="id"
+        scroll={{ x: 1200 }}
         postData={(item) => {
           setLoading(false);
           return item;

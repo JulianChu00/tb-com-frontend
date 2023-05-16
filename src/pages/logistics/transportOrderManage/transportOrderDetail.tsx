@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-05-06 16:31:27
+ * @LastEditTime: 2023-05-16 16:23:45
  */
 import { useState, useEffect } from 'react';
 import { CheckCircleFilled, LeftOutlined } from '@ant-design/icons';
@@ -65,7 +65,9 @@ export default function TransportOrderDetail(props: object) {
         message.error(result.msg);
         return;
       }
-      const { transportGoodsList, transportOrderInfo } = result.data;
+      const { transportGoodsList, transportOrderInfo,mileageAndFeeInfo } = result.data;
+      const journeyInfo = mileageAndFeeInfo.journeyInfo || {};
+     
       const deathQuantitySum = getArraySum(transportGoodsList, 'deathQuantity');
       const lackQuantitySum = getArraySum(transportGoodsList, 'lackQuantity');
       const lossQuantitySum = getArraySum(transportGoodsList, 'lossQuantity');
@@ -85,6 +87,13 @@ export default function TransportOrderDetail(props: object) {
           lackQuantity: lackQuantitySum,
           deathQuantity: deathQuantitySum,
         },
+        mileageAndFeeInfo:{
+          ...mileageAndFeeInfo,
+          journeyInfo:{
+            ...journeyInfo,
+            loadedVehicleMileage: transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'?journeyInfo.loadedVehicleMileage:result.data.loadingAndUnloadingMileage
+          }
+        }
       });
       setOrderStatusObj({
         orderStatus: result.data.transportOrderInfo?.status,
@@ -106,7 +115,7 @@ export default function TransportOrderDetail(props: object) {
     let beginNode: any, endNode: any;
     nodeRequiredList.forEach((node: any) => {
       if (node.nodeCode == '1') beginNode = node;
-      if (node.nodeCode == '4') endNode = node;
+      if (node.nodeName == '终点') endNode = node;
     });
     let totalMileage = endNode.mileageValue - beginNode.mileageValue;
     totalMileage = totalMileage > 0 ? +totalMileage.toFixed(2) : 0;

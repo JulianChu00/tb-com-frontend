@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-29 08:46:19
- * @LastEditTime: 2023-05-15 15:19:10
+ * @LastEditTime: 2023-05-16 16:24:54
  */
 /*
  * @fileTile: 里程&费用信息
@@ -607,31 +607,21 @@ export default function MileageCost(props: any) {
                     inputOnChange(e, journeyInfo, 'journeyInfo.settlementMileage');
                   }}
                 />
-                {
-                  isPigOrder?<Button
-                  size="small"
-                  onClick={() => {
-                    inputOnChange(
-                      detailInfo.loadingAndUnloadingMileage || 0,
-                      journeyInfo,
-                      'journeyInfo.settlementMileage',
-                    );
-                  }}
-                >
-                  自动结算
-                </Button>:''
-                }
+              
                 
               </Tooltip>
-              <Button
+             {isPigOrder? <Button
                 type="primary"
-                size="middle"
+                size="small"
                 loading={calcLoading}
                 style={{ marginLeft: 14 }}
                 onClick={autoCalc}
+                disabled={
+                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                }
               >
                 自动核算
-              </Button>
+              </Button>:''}
               <div
                 style={{
                   fontSize: 10,

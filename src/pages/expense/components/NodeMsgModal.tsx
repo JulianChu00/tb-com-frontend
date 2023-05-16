@@ -25,6 +25,11 @@ interface modalProps {
   fromType: string;
 }
 const NodeMsgModal: React.FC<modalProps> = (props) => {
+  const [historyModalVisible, setHistoryModalVisible] = useState(false);
+  const [histroyData, setHistroyData] = useState([]); //历史数据
+  const [loading, setLoading] = useState(false);
+  const { nodeModalVisible, setSelectRowItem, setNodeModalVisible, selectRowItem, fromType } =
+    props;
   const columns = [
     {
       title: '序号',
@@ -40,6 +45,20 @@ const NodeMsgModal: React.FC<modalProps> = (props) => {
       dataIndex: 'stateDesc',
       search: false,
       key: 'stateDesc',
+      renderText: (text: any, record: any) => {
+        if (['regionFeedCarrier', 'regionPigCarrier'].includes(fromType)) {
+          return (
+            <span>
+              {[3, 4].includes(record.stateCode)
+                ? '物流内勤已核对'
+                : [5, 6].includes(record.stateCode)
+                ? '大区财务已复核'
+                : text}
+            </span>
+          );
+        }
+        return <span>{text}</span>;
+      },
     },
     {
       title: '原始数据',
@@ -72,11 +91,7 @@ const NodeMsgModal: React.FC<modalProps> = (props) => {
       key: 'updateTime',
     },
   ];
-  const [historyModalVisible, setHistoryModalVisible] = useState(false);
-  const [histroyData, setHistroyData] = useState([]); //历史数据
-  const [loading, setLoading] = useState(false);
-  const { nodeModalVisible, setSelectRowItem, setNodeModalVisible, selectRowItem, fromType } =
-    props;
+
   const handleCancel = () => {
     setNodeModalVisible(false);
     setSelectRowItem({});
@@ -89,7 +104,9 @@ const NodeMsgModal: React.FC<modalProps> = (props) => {
   // 根据页面来源选择表头
   const showColumns = {
     pigCarrier: getCarrierPigHistoryById, //承运商-生猪
+    regionPigCarrier: getCarrierPigHistoryById, //承运商-生猪
     feedCarrier: getCarrierFeedHistoryById, //承运商-饲料
+    regionFeedCarrier: getCarrierFeedHistoryById, //承运商-饲料
     pigCustomer: getCustomerPigHistoryById, //客户-生猪
     feedCustomer: getCustomerFeedHistoryById, //客户-生猪
   };
