@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-19 08:32:28
- * @LastEditTime: 2023-04-21 10:32:06
+ * @LastEditTime: 2023-05-10 15:31:43
  */
 
 import { useEffect, useState, useRef } from 'react';
@@ -785,7 +785,7 @@ export const compare2Obj = (newobj, oldobj) => {
  * @param  跳转路由
  * @returns 
  */
-export const openNewRoute=(pathname)=>{
+export const openNewRoute = (pathname) => {
   let url = window.location.href;
   url = url.substring(0, url.lastIndexOf('/#/'));
   let link = document.createElement('a');
@@ -798,3 +798,15 @@ export const openNewRoute=(pathname)=>{
   link.click();
   document.body.removeChild(link);
 }
+/**
+ * @description:当前用户角色是否包含特定角色
+ * @param  currentUserRole:当前用户角色  roles:符合条件的角色
+ * @returns 
+ */
+export const getRolesAuthority = (currentUserRole, roles) => {
+  let result =
+    currentUserRole.filter((i) => {
+      return roles.includes(i);
+    }) || [];
+  return result.length;
+};

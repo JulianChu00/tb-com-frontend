@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-12-28 17:46:27
- * @LastEditTime: 2023-02-24 14:26:01
+ * @LastEditTime: 2023-05-12 09:36:18
  */
 import { useState, useEffect } from 'react';
 import { Button, message, Table, Select, Input, Popconfirm, Switch, Space } from 'antd';
@@ -29,6 +29,29 @@ export default function CarTable(props: any) {
   const [kaiwuCarrierId, setKaiwuCarrierId] = useState(''); // 开物物流有限公司编码
   const [otherDriverVisible, setOtherDriverModal] = useState(false); // 选择其他司机弹窗
   const [currentRow, setCurrentRow] = useState({}); //选择驾驶员时当前行数据
+  const [carAttributeOptions, setCarAttributeOptions] = useState([]); // 所有车辆属性，下拉
+  const [carTypeOptions, setCarTypeOptions] = useState([]); // 所有车辆类型，下拉
+
+  // 获取所需字典
+  const getListByDict = () => {
+    const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
+    const { car_attribute = [], car_type = [] } = allDicts;
+    const new_car_attribute = car_attribute.map((it) => {
+      return {
+        ...it,
+        dictValue: Number(it.dictValue),
+      };
+    });
+    const new_car_type = car_type.map((it) => {
+      return {
+        ...it,
+        dictValue: Number(it.dictValue),
+      };
+    });
+    setCarAttributeOptions(new_car_attribute);
+    setCarTypeOptions(new_car_type);
+  };
+
   const actionAble =
     editable && (!orderStatusObj.orderStatus || ['1', '4'].includes(orderStatusObj.orderStatus));
 
@@ -99,6 +122,7 @@ export default function CarTable(props: any) {
     getAllCar();
     getAllDriver();
     getConfigKeys();
+    getListByDict();
   }, []);
   useEffect(() => {
     setTableData(orderVehicle);
@@ -283,7 +307,8 @@ export default function CarTable(props: any) {
   };
   // 选择其他司机后更新
   const updateDriver = (option: any) => {
-    const newTableData = tableData.map((it: { id: any; currentCarDriverOptions: any[] }) => {
+    console.log(option, 'option');
+    const newTableData = tableData.map((it) => {
       if (it.id === currentRow.id) {
         // 判断是否有其他司机
         const new_currentCarDriverOptions = it.currentCarDriverOptions.filter(
@@ -387,6 +412,48 @@ export default function CarTable(props: any) {
       key: 'carSubAttributeDesc',
       align: 'center',
       width: 120,
+    },
+    {
+      title: '车辆类型',
+      dataIndex: 'carTypeCode',
+      key: 'carTypeCode',
+      align: 'center',
+      ellipsis: true,
+      width: 200,
+      render: (text: any, record: any) => {
+        return !record.isEditing ? (
+          <span>{record.carTypeDesc}</span>
+        ) : (
+          <Select
+            value={text}
+            style={{ width: 150 }}
+            options={carTypeOptions}
+            fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
+            onChange={(e) => handleUpdateRow(record, 'carTypeCode', e)}
+          />
+        );
+      },
+    },
+    {
+      title: '车辆属性',
+      dataIndex: 'carAttributeCode',
+      key: 'carAttributeCode',
+      align: 'center',
+      ellipsis: true,
+      width: 200,
+      render: (text: any, record: any) => {
+        return !record.isEditing ? (
+          <span>{record.carAttributeDesc}</span>
+        ) : (
+          <Select
+            value={text}
+            style={{ width: 150 }}
+            options={carAttributeOptions}
+            fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
+            onChange={(e) => handleUpdateRow(record, 'carAttributeCode', e)}
+          />
+        );
+      },
     },
     {
       title: '运输单',

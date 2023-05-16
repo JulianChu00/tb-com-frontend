@@ -3,7 +3,7 @@
  * @Description:计费规则-客户结算规则
  * @Autor: zsf
  * @Date: 2022-12-01 13:32:32
- * @LastEditTime: 2023-03-20 09:34:09
+ * @LastEditTime: 2023-05-11 15:26:32
  */
 
 import React, { useEffect, useState, useRef } from 'react';
@@ -550,18 +550,28 @@ export default function CustomerTab() {
           align: 'center',
           ellipsis: true,
           renderFormItem: (_, { record }) => {
-            return record.carSubAttributeCode == 2 && record.mileageFeeRuleId ? (
-              <span>{record.mileageFeeDesc}</span>
-            ) : (
-              <a onClick={() => viewRulesDetail(record)}>查看规则</a>
-            );
+            if (record.carSubAttributeCode == 2 && record.mileageFeeRuleId) {
+              return <span>{record.mileageFeeDesc}</span>;
+            } else if (record.carSubAttributeCode == 2 && !record.mileageFeeRuleId) {
+              return <span>-</span>;
+            } else {
+              return <a onClick={() => viewRulesDetail(record)}>查看规则</a>;
+            }
+          
           },
           render: (text, record) => {
-            return record.carSubAttributeCode == 2 && record.mileageFeeRuleId ? (
-              <span>{text}</span>
-            ) : (
-              <a onClick={() => viewRulesDetail(record)}>查看规则</a>
-            );
+            // return record.carSubAttributeCode == 2 && record.mileageFeeRuleId ? (
+            //   <span>{text}</span>
+            // ) : (
+            //   <a onClick={() => viewRulesDetail(record)}>查看规则</a>
+            // );
+            if (record.carSubAttributeCode == 2 && record.mileageFeeRuleId) {
+              return <span>{text}</span>;
+            } else if (record.carSubAttributeCode == 2 && !record.mileageFeeRuleId) {
+              return <span>-</span>;
+            } else {
+              return <a onClick={() => viewRulesDetail(record)}>查看规则</a>;
+            }
           },
         },
         {
