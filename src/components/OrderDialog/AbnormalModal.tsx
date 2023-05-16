@@ -14,7 +14,7 @@ interface dataProps {
   contrastNodeMileage: number | string;
   diffMileage: number | string;
   remark: string;
-  handle: number | string;
+  handleStatus: number | string;
 }
 interface abnormalModalProps {
   /** 弹窗是否可见 */
@@ -45,7 +45,7 @@ const AbnormalModal: React.FC<abnormalModalProps> = ({
       centered={true}
       title="车辆里程连续性校对异常"
       footer={
-        multiple || (isObject(data) && data.handle !== 1)
+        multiple || (isObject(data) && data.handleStatus !== 1)
           ? false
           : [
               <Button
@@ -72,16 +72,16 @@ const AbnormalModal: React.FC<abnormalModalProps> = ({
             data.map((item: dataProps) => {
               return (
                 <Tabs.TabPane tab={item.contrastTypeStr} key={item.id}>
-                  <AbnormalItem item={item} disabled={item.handle == 1} />
+                  <AbnormalItem item={item} disabled={item.handleStatus == 1} />
                 </Tabs.TabPane>
               );
             })
           ) : (
-            <AbnormalItem item={data} disabled={data.handle == 1} />
+            <AbnormalItem item={data} disabled={data.handleStatus == 1} />
           )}
         </Tabs>
       ) : (
-        <AbnormalItem item={data} disabled={data.handle == 1} />
+        <AbnormalItem item={data} disabled={data.handleStatus == 1} />
       )}
     </Modal>
   );
