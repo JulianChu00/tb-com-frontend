@@ -7,16 +7,21 @@
  */
 
 import { Table, Checkbox, Button, message, Popconfirm } from 'antd';
+import styles from '../../dispatchStyle.less';
 import CustomCascader from '@/components/CascaderCustom';
 import { cloneDeep } from 'lodash';
+import { MAX_NODE_LIMIT } from '@/utils/common';
 const displayRender = (labels: string[]) => {
   const label = labels?.[labels?.length - 1];
   return <span>{label}</span>;
 };
-const nodeLimit = 10;
 export default function DispatchTableDetail(props: any) {
   const { detailInfo, updateData, editable, orderStatusObj, allLevelLoadingFactory } = props;
-  const orderNode = detailInfo.orderNode || [];
+  const { orderNode = [], orderInfo = {}, orderVehicle = [] } = detailInfo || {};
+  console.log(orderVehicle);
+  const isRequired =
+    orderInfo.orderType == '2' &&
+    orderVehicle.some((val: { carAttributeCode: string }) => val.carAttributeCode == '2'); // 生猪类运输订单且是天邦自营车辆需做必填校验
   if (Object.keys(orderStatusObj || {}).length > 0) {
     orderNode.forEach((ele: any) => {
       if (
@@ -58,8 +63,8 @@ export default function DispatchTableDetail(props: any) {
       if (b.nodeType === row.nodeType) sum++;
       return sum;
     }, 0);
-    if (nodeCount >= nodeLimit) {
-      message.error(`新增装/卸货点不超过${nodeLimit}个!`);
+    if (nodeCount >= MAX_NODE_LIMIT) {
+      message.error(`新增装/卸货点不超过${MAX_NODE_LIMIT}个!`);
       return;
     }
     const { orderNodeName } = row;
@@ -174,6 +179,13 @@ export default function DispatchTableDetail(props: any) {
           <Checkbox
             disabled={!editable}
             defaultChecked={text}
+            className={
+              isRequired &&
+              ['起点', '终点'].includes(record.orderNodeName) &&
+              record.timeRequired != '1'
+                ? styles.nodeRequired
+                : ''
+            }
             onChange={(e) => {
               checkboxOnChange(e.target.checked, record.id, 'timeRequired');
             }}
@@ -191,6 +203,13 @@ export default function DispatchTableDetail(props: any) {
           <Checkbox
             disabled={!editable}
             defaultChecked={text}
+            className={
+              isRequired &&
+              ['起点', '终点'].includes(record.orderNodeName) &&
+              record.addressRequired != '1'
+                ? styles.nodeRequired
+                : ''
+            }
             onChange={(e) => {
               checkboxOnChange(e.target.checked, record.id, 'addressRequired');
             }}
@@ -208,6 +227,13 @@ export default function DispatchTableDetail(props: any) {
           <Checkbox
             disabled={!editable}
             defaultChecked={text}
+            className={
+              isRequired &&
+              ['起点', '终点'].includes(record.orderNodeName) &&
+              record.mileageRequired != '1'
+                ? styles.nodeRequired
+                : ''
+            }
             onChange={(e) => {
               checkboxOnChange(e.target.checked, record.id, 'mileageRequired');
             }}

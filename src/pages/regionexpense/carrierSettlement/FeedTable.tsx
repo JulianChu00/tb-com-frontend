@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-05-10 10:22:38
+ * @LastEditTime: 2023-05-16 13:14:56
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Input } from 'antd';
@@ -1279,7 +1279,11 @@ function FeedTable(props: any, ref: any) {
               handlePreviewNode(record);
             }}
           >
-            {text}
+            {record.stateCode == 4
+              ? '物流内勤已核对'
+              : record.stateCode == 5
+              ? '大区财务已复核'
+              : text}
           </span>
         );
       },

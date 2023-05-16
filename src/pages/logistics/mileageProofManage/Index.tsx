@@ -3,109 +3,115 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2023-05-12 14:55:22
+ * @LastEditTime: 2023-05-16 10:28:37
  */
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import { Button, message } from 'antd';
-import { history, useActivate } from 'umi';
+import { useActivate } from 'umi';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
-import { orderTypeList } from '@/utils/common';
-import { getOwnRoleRegionList } from '@/services/Common';
-import { getModelFile, getOrderList } from '@/services/Logistics';
+import { mileagePageList } from '@/services/Logistics';
 
-import UploadFileModal from '@/components/Upload/UploadFileModal';
-import { downloadUrl, exportData, getFormatDate, getCurrentDate } from '@/utils/utils';
+import { getFormatDate, openNewRoute } from '@/utils/utils';
 import { ProFormInstance } from '@ant-design/pro-components';
 import moment from 'moment';
-
+import AbnormalModal from '@/components/OrderDialog/AbnormalModal';
 export default function OrderListManage() {
   const ref = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
-  const toOrderDetail = ({ orderNo }) => {
-    sessionStorage.setItem('alive', '1');
-    history.push({
-      pathname: '/logistics/order/dispatch',
-      query: { orderNo, from: 'orderList' },
+  const toOrderDetail = (record: any) => {
+    setAbnormalModalVisible(true);
+    setSelectItem({
+      ...record,
     });
   };
-  // 格式化数据成valueEnum格式
-  const formatDept = (deptList: Array<[]>) => {
-    const result = {};
-    deptList.forEach((item: any) => {
-      result[item.deptId] = item.deptName;
-    });
-    return result;
-  };
-  // 获取当前登录人对应角色大区列表
-  const getUserRegionList = () => {
-    getOwnRoleRegionList().then((res: any) => {
-      if (res.code == 200) {
-        setDeptList(res.data);
-      }
-    });
-  };
+  const [abnormalModalVisible, setAbnormalModalVisible] = useState(false);
+  const [selectItem, setSelectItem] = useState({});
   // 重置列表
   const reset = () => {
     ref?.current?.reset();
   };
+  // 点击运输单号 跳转运输单详情页
+  const goToTransportOrderDetail = (orderNo: string) => {
+    if (!orderNo) return;
+    openNewRoute(`/#/logistics/transportOrder/transportOrderDetail?transportOrderNo=${orderNo}`);
+  };
   // 缓存组件激活时触发
   useActivate(() => {
-    console.log('active');
     if (!sessionStorage.getItem('alive')) reset();
-    getUserRegionList();
   });
-  useEffect(() => {
-    getUserRegionList();
-  }, []);
-  const [deptList, setDeptList] = useState([]); //组织&部门列表
-  const [queryParams, setQueryParams] = useState({}); //查询参数
-  const [exportLoading, setExportLoading] = useState(false); //导出loading
-  const [downLoading, setDownLoading] = useState(false); //下载模板loading
-  const [deptNo, setDeptNo] = useState(''); //导出loading
-
+  // 表格loading
+  const [useLoading, setLoading] = useState(false);
   const columns = [
     {
       title: '运输单号',
       ellipsis: true,
       align: 'center',
-      dataIndex: 'fileName',
+      dataIndex: 'transportOrderNo',
+      key: 'transportOrderNo',
       hideInTable: true,
       order: 6,
     },
     {
       title: '车牌号',
       ellipsis: true,
-      dataIndex: 'fileName',
-      width: 150,
+      dataIndex: 'carNo',
+      key: 'carNo',
+      width: 100,
       order: 5,
     },
     {
       title: '司机姓名',
       width: 100,
       ellipsis: true,
-      dataIndex: 'orderNo',
+      dataIndex: 'driverName',
+      key: 'driverName',
       order: 3,
     },
     {
       title: '联系方式',
       width: 100,
       ellipsis: true,
-      dataIndex: 'orderType',
+      dataIndex: 'driverPhone',
+      key: 'driverPhone',
       order: 2,
     },
     {
       title: '异常说明',
-      width: 300,
+      width: 350,
       ellipsis: true,
       search: false,
-      dataIndex: 'loadingPlace',
+      dataIndex: 'description',
+      renderText: (text: string, record: any) => {
+        return (
+          <>
+            <span
+              onClick={() => {
+                goToTransportOrderDetail(record.currentTransportOrderNo);
+              }}
+              style={{ color: '#1890ff' }}
+            >
+              【{record?.currentTransportOrderNo || ''}】
+            </span>
+            <span>的起点里程与</span>
+            <span
+              onClick={() => {
+                goToTransportOrderDetail(record.contrastTransportOrderNo);
+              }}
+              style={{ color: '#1890ff' }}
+            >
+              【{record?.contrastTransportOrderNo || ''}】
+            </span>
+            <span>的终点里程相差{record?.diffMileage || 0}KM</span>
+          </>
+        );
+      },
     },
     {
       title: '创建时间',
-      width: 150,
+      width: 120,
       ellipsis: true,
       order: 1,
       dataIndex: 'createTime',
@@ -119,9 +125,11 @@ export default function OrderListManage() {
       title: '处理状态',
       width: 100,
       ellipsis: true,
-      dataIndex: 'loadingPointContact',
+      dataIndex: 'handleStatusStr',
+      key: 'handleStatus',
       valueType: 'select',
       order: 4,
+      initialValue: 'all',
       valueEnum: {
         all: {
           text: '全部',
@@ -139,7 +147,7 @@ export default function OrderListManage() {
       width: 100,
       ellipsis: true,
       search: false,
-      dataIndex: 'unloadingPlace',
+      dataIndex: 'handlerName',
     },
 
     {
@@ -152,7 +160,7 @@ export default function OrderListManage() {
       render: (text: string, record: any) => {
         return (
           <div>
-            {record.dataStatus == 1 || !record.dataStatus ? (
+            {record.handleStatus == 0 ? (
               <Button
                 type="link"
                 onClick={() => {
@@ -177,62 +185,20 @@ export default function OrderListManage() {
     },
   ];
 
-  // 表格loading
-  const [useLoading, setLoading] = useState(false);
-  const [uploadModalVisible, setUploadModalVisible] = useState(false); //上传文件弹窗
-  const [uploadFile, setUploadFile] = useState(null);
-
   // 刷新列表
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数据
   };
-  const onChange = (file: any) => {
-    setUploadFile(file);
+  const abnormalModalProps = {
+    visible: abnormalModalVisible,
+    setVisible: setAbnormalModalVisible,
+    data: selectItem,
+    onClose: refreshData,
   };
-  const onConfirmUpload = () => {
-    setUploadModalVisible(false);
-    refreshData();
-  };
-  const downLoadData = () => {
-    setExportLoading(true);
-    queryParams.pageSize = 99999999;
-    exportData(
-      '/logistics/order/exportList',
-      { ...queryParams },
-      setExportLoading,
-      `订单数据-${getCurrentDate('MMDD')}-${orderTypeList[queryParams.orderType ?? '0']}.xlsx`,
-    );
-  };
-  const downloadModelFile = () => {
-    setDownLoading(true);
-    getModelFile({ configKey: 'sys.schedule.excel' })
-      .then((res: any) => {
-        setDownLoading(false);
-        if (res.code !== 200) {
-          message.error(res.msg);
-          return;
-        }
-        downloadUrl(res.msg, '');
-      })
-      .catch((err) => {
-        setDownLoading(false);
-        message.error(err);
-      });
-  };
-  const uploadProps = {
-    uploadModalVisible,
-    setUploadModalVisible,
-    onChange,
-    onConfirmUpload,
-    accept: '.xls, .xlsx',
-    value: uploadFile,
-    showFooter: false,
-    isOrder: true, //
-    downloadModelFile,
-  };
+
   return (
     <GridContent>
-      {uploadModalVisible ? <UploadFileModal {...uploadProps} /> : ''}
+      {abnormalModalVisible ? <AbnormalModal {...abnormalModalProps} /> : ''}
       <ProTable
         columns={columns}
         loading={useLoading}
@@ -259,32 +225,18 @@ export default function OrderListManage() {
         pagination={{ defaultPageSize: 20, size: 'small' }}
         request={(params) => {
           setLoading(true);
-          const formParams = { ...formRef.current.getFieldsValue() };
-          if (formParams.createTime) {
-            formParams.startTime =
-              getFormatDate(formParams.createTime[0], 'YYYY-MM-DD') + ' 00:00:00';
-            formParams.endTime =
-              getFormatDate(formParams.createTime[1], 'YYYY-MM-DD') + ' 23:59:59';
-          }
-          if (formParams.orderType == 0) delete formParams.orderType;
+          const { current, createTime, handleStatus, ...rest } = params;
+          const filterParams = {
+            ...rest,
+            pageNum: current,
+            createTimeBegin: (createTime && createTime[0]) || '',
+            createTimeEnd: (createTime && createTime[1]) || '',
+            handleStatus: handleStatus === 'all' ? '' : handleStatus,
+          };
+          console.log(filterParams, 'filterParams');
+          // setQueryParams(formParams);
 
-          if (formParams.dataStatus == 0) delete formParams.dataStatus;
-
-          if (formParams.orderStatus == 0) delete formParams.orderStatus;
-
-          if (formParams.urgentStatus == 0) delete formParams.urgentStatus;
-
-          formParams.pageNum = params.current ? params.current : 0;
-          formParams.pageSize = params.pageSize ? params.pageSize : 10;
-          deptNo && (formParams.deptNo = deptNo);
-          formParams.createBy && (formParams.createBy = formParams.createBy.trim());
-          formParams.fileName && (formParams.fileName = formParams.fileName.trim());
-          formParams.orderNo && (formParams.orderNo = formParams.orderNo.trim());
-          // delete params.current;
-          delete formParams.createTime;
-          setQueryParams(formParams);
-
-          return getOrderList(formParams);
+          return mileagePageList(filterParams);
         }}
       />
     </GridContent>

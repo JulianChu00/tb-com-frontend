@@ -104,14 +104,14 @@ export default function DispatchPage(props: object) {
       for (const key in journeyInfo) {
         if (Object.prototype.hasOwnProperty.call(journeyInfo, key) && validateKey.includes(key)) {
           if (journeyInfo[key] === null) {
-            reject([false, null]);
+            return reject([false, null]);
           }
         }
       }
       for (const key in freightInfo) {
         if (Object.prototype.hasOwnProperty.call(freightInfo, key) && validateKey.includes(key)) {
           if (freightInfo[key] === null) {
-            reject([false, null]);
+            return reject([false, null]);
           }
         }
       }

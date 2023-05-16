@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-05-15 14:13:30
+ * @LastEditTime: 2023-05-16 13:17:26
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -1379,7 +1379,7 @@ function PigTable(props: any, ref: any) {
               handlePreviewNode(record);
             }}
           >
-            {text}
+            {record.stateCode==4?'物流内勤已核对':record.stateCode==5?'大区财务已复核':text}
           </span>
         );
       },
@@ -1537,7 +1537,7 @@ function PigTable(props: any, ref: any) {
                 okText="确定"
                 cancelText="取消"
               >
-                <span style={{ color: '#1890ff', cursor: 'pointer' }}>综合部核对</span>
+                <span style={{ color: '#1890ff', cursor: 'pointer' }}>物流内勤核对</span>
               </Popconfirm>
             ) : (
               ''
@@ -1564,7 +1564,7 @@ function PigTable(props: any, ref: any) {
                 okText="确定"
                 cancelText="取消"
               >
-                <span style={{ color: '#1890ff', cursor: 'pointer' }}>财务复核</span>
+                <span style={{ color: '#1890ff', cursor: 'pointer' }}>大区财务复核</span>
               </Popconfirm>
             ) : (
               ''

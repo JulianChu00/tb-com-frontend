@@ -6,7 +6,7 @@
  * @Date: 2022-07-14 09:46:51
  * @LastEditTime: 2023-03-22 09:40:29
  */
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { LeftOutlined } from '@ant-design/icons';
 import { Space, Button, Modal, message } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
@@ -28,7 +28,6 @@ import {
 import { logisticsOrderStatusList } from '@/utils/common';
 import ScheduleSuccess from '@/components/OrderDialog/ScheduleSuccess';
 import EditOrder from '@/components/OrderDialog/EditOrder';
-import { getDictByType } from '@/services/System';
 import { cloneDeep } from 'lodash';
 import { getAllLevelLoadingFactory } from '@/services/Common';
 
@@ -59,11 +58,13 @@ export default function DispatchPage(props: object) {
     transportOrderNo: '',
     drivers: '',
     smsFlag: '',
+    lastOrderNo: '',
   }); // 弹窗内容
   const plainOptions = ['装货送货点信息', '客户或联系方式', '货物信息', '路线节点信息'];
-  const getOrderDetail = async () => {
+  const getOrderDetail = async (nextOrderNo?: undefined) => {
     setLoading(true);
-    const result = await getOrderDetailInfo({ orderNo });
+    console.log(nextOrderNo);
+    const result = await getOrderDetailInfo({ orderNo: nextOrderNo || orderNo });
     setLoading(false);
     if (result.code !== 200) {
       message.error(result.msg);
@@ -156,8 +157,6 @@ export default function DispatchPage(props: object) {
   const handleEditOrder = async () => {
     try {
       setLoading(true);
-      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-      // carrierForm && (await carrierForm.validateFields());
       const params = handleParams(orderDetail);
       const result: any = await editOrder(params);
       setLoading(false);
@@ -166,12 +165,14 @@ export default function DispatchPage(props: object) {
         return;
       }
       const smsDataList = result.data?.smsParams;
+      const lastOrderNo = result.data?.lastOrderNo;
       if (!smsDataList || smsDataList.length == 0) {
         setDialogObj({
           msg: '订单修改成功',
           transportOrderNo: '',
           drivers: '',
           smsFlag: 'N',
+          lastOrderNo,
         });
         setEditSuccessVisible(true);
         return;
@@ -190,6 +191,7 @@ export default function DispatchPage(props: object) {
         transportOrderNo: transportOrderNoStr,
         drivers: driversStr,
         smsFlag: result.data.smsFlag,
+        lastOrderNo,
       });
       setEditSuccessVisible(true);
     } catch (err) {
@@ -211,12 +213,14 @@ export default function DispatchPage(props: object) {
         return;
       }
       const smsDataList = result.data?.smsParams;
+      const lastOrderNo = result.data?.lastOrderNo;
       if (!smsDataList || smsDataList.length == 0) {
         setDialogObj({
           msg: '订单修改成功',
           transportOrderNo: '',
           drivers: '',
           smsFlag: 'N',
+          lastOrderNo,
         });
         setEditSuccessVisible(true);
         return;
@@ -235,6 +239,7 @@ export default function DispatchPage(props: object) {
         transportOrderNo: transportOrderNoStr,
         drivers: driversStr,
         smsFlag: result.data.smsFlag,
+        lastOrderNo,
       });
       setEditSuccessVisible(true);
     } catch (err) {
@@ -255,12 +260,14 @@ export default function DispatchPage(props: object) {
         return;
       }
       const smsDataList = result.data?.smsParams;
+      const lastOrderNo = result.data?.lastOrderNo;
       if (!smsDataList || smsDataList.length == 0) {
         setDialogObj({
           msg: '订单取消成功',
           transportOrderNo: '',
           drivers: '',
           smsFlag: 'N',
+          lastOrderNo,
         });
         setEditSuccessVisible(true);
         return;
@@ -279,6 +286,7 @@ export default function DispatchPage(props: object) {
         transportOrderNo: transportOrderNoStr,
         drivers: driversStr,
         smsFlag: result.data.smsFlag,
+        lastOrderNo,
       });
       setEditSuccessVisible(true);
     } catch (err: any) {
@@ -300,12 +308,14 @@ export default function DispatchPage(props: object) {
         return;
       }
       const smsDataList = result.data?.smsParams;
+      const lastOrderNo = result.data?.lastOrderNo;
       if (!smsDataList || smsDataList.length == 0) {
         setDialogObj({
           msg: '调度成功',
           transportOrderNo: '',
           drivers: '',
           smsFlag: 'N',
+          lastOrderNo,
         });
         setDispatchSuccessVisible(true);
         return;
@@ -324,6 +334,7 @@ export default function DispatchPage(props: object) {
         transportOrderNo: transportOrderNoStr,
         drivers: driversStr,
         smsFlag: result.data.smsFlag,
+        lastOrderNo,
       });
 
       setDispatchSuccessVisible(true);
@@ -358,23 +369,33 @@ export default function DispatchPage(props: object) {
     const phoneReg = /^(13[0-9]|14[01456879]|15[0-35-9]|16[2567]|17[0-8]|18[0-9]|19[0-35-9])\d{8}$/;
     return new Promise<void>((resolve, reject) => {
       const { orderVehicle, orderInfo, orderGoods, orderNode } = orderDetail;
-      // const orderVehicle = orderDetail.orderVehicle;
-      // const orderInfo = orderDetail.orderInfo;
-      // const orderGoods = orderDetail.orderGoods;
-      /* if(orderDetail.orderInfo.unloadingFarmId && orderDetail.orderInfo.unloadingFarmId.includes('TZ')){
-        orderDetail.orderInfo.unloadingFarmId = '-2'
-      } */
       orderVehicle.forEach((ele: any) => {
         if (!(ele.carNo && ele.carrierName && ele.driverName && ele.telephone)) {
-          reject('车辆重新选择或者更新数据');
+          return reject('车辆重新选择或者更新数据');
         }
         if (!phoneReg.test(ele.telephone)) {
-          reject('车辆信息中联系方式格式不对');
+          return reject('车辆信息中联系方式格式不对');
         }
         if (ele.isEditing) {
-          reject('请保存车辆信息');
+          return reject('请保存车辆信息');
         }
       });
+      // 生猪类运输订单以及天邦自营车辆需要判断起点和终点的时间、地点和里程是否勾选
+      if (
+        orderInfo.orderType == '2' &&
+        orderVehicle.some((val: any) => val.carAttributeCode == '2')
+      ) {
+        const startAndEndInfo = orderNode.filter((val: any) =>
+          ['起点', '终点'].includes(val.orderNodeName),
+        );
+        const requireNode = startAndEndInfo.some(
+          (val: any) =>
+            val.timeRequired != '1' || val.mileageRequired != '1' || val.addressRequired != '1',
+        );
+        if (requireNode) {
+          return reject('请勾选起点与终点中的"时间"，"地点"，"里程"选项');
+        }
+      }
       const noNodeName = orderNode.some((val: any) => !val.orderNodeName);
       if (noNodeName) reject('请填写运输节点或删除未填写节点');
       if (
@@ -393,18 +414,18 @@ export default function DispatchPage(props: object) {
           orderInfo.orderType
         )
       ) {
-        reject('基础信息不全');
+        return reject('基础信息不全');
       }
       if (
         !phoneReg.test(orderInfo.loadingPointTelephone) ||
         !phoneReg.test(orderInfo.unloadingPointTelephone)
       ) {
-        reject('装货点或卸货点联系方式格式不对');
+        return reject('装货点或卸货点联系方式格式不对');
       }
 
       orderGoods.forEach((ele: any) => {
         if (!(ele.goodsType && ele.goodsNumber && ele.goodsAvgWeight)) {
-          reject('货物信息不全');
+          return reject('货物信息不全');
         }
       });
       resolve(true);
@@ -547,7 +568,6 @@ export default function DispatchPage(props: object) {
     toTransportOrderDetail,
     getOrderDetail,
     toTransportOrder,
-    sendMsg,
   };
   const editOrderParams = {
     editSuccessVisible,

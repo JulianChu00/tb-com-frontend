@@ -31,4 +31,39 @@
       font-size: 16px;
     }
   }
+  .item + .item::before {
+    content: '，';
+  }
+}
+
+.abnormalModal {
+  padding: 15px;
+  font-size: 14px;
+  :global(.ant-modal-footer) {
+    display: flex;
+    justify-content: center;
+    text-align: center;
+  }
+  .lineInfo {
+    display: flex;
+    justify-content: space-between;
+  }
+  .abmormalInfo {
+    word-break: break-all;
+  }
+  .flex {
+    display: flex;
+  }
+  .textArea {
+    flex: 1;
+  }
+}
+.mb20 {
+  margin-bottom: 20px;
+}
+.mr20 {
+  margin-right: 20px;
+}
+.ml10 {
+  margin-left: 10px;
 }

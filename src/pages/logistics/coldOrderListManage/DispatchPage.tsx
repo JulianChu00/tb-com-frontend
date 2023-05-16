@@ -25,7 +25,7 @@ import {
 } from '@/services/Logistics';
 import styles from './dispatch.less';
 import { Loading } from '@/components/Loading';
-import ScheduleSuccess from '@/components/OrderDialog/ScheduleSuccess';
+import ScheduleSuccess from '@/components/OrderDialog/ColdScheduleSuccess';
 import EditOrder from '@/components/OrderDialog/EditOrder';
 
 import DispatchResultModal from './components/DispatchResultModal';
@@ -65,10 +65,6 @@ export default function DispatchPage(props: any) {
 
   const [editingKeyArr, setEditingKeyArr] = useState<number[]>([]); //当前编辑的客户
 
-  useEffect(() => {
-    getOrderDetail();
-    window.scrollTo({ top: 0 }); // 勿删
-  }, []);
   // 获取订单信息
   const getOrderDetail = () => {
     setLoading(true);
@@ -112,6 +108,10 @@ export default function DispatchPage(props: any) {
       }
     });
   };
+  useEffect(() => {
+    getOrderDetail();
+    window.scrollTo({ top: 0 }); // 勿删
+  }, []);
   // 发送短信
   const sendMsg = () => {
     setMessageLoading(true);
