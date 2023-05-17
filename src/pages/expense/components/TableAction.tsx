@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-18 09:48:50
- * @LastEditTime: 2023-05-17 13:58:25
+ * @LastEditTime: 2023-05-17 16:15:42
  */
 import React from 'react';
 import { Button, Space, Modal, message } from 'antd';
@@ -360,6 +360,7 @@ export const RightNormalAction = (props: any) => {
       }
     });
   };
+  console.log(isZHBCheck,isCWBCheck)
   return (
     <Space>
       {/* 财务数据导出 */}
