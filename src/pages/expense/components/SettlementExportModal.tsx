@@ -57,8 +57,8 @@ export const ExportDataModal: React.FC = (props: any) => {
       type,
       date: [dataTimeStart, dataTimeEnd],
     } = values;
-    dataTimeStart = moment(dataTimeStart).startOf('month').format('YYYY-MM-DD')
-    dataTimeEnd = moment(dataTimeEnd).endOf('month').format('YYYY-MM-DD')
+    dataTimeStart = moment(dataTimeStart).startOf('month').format('YYYY-MM-DD');
+    dataTimeEnd = moment(dataTimeEnd).endOf('month').format('YYYY-MM-DD');
     const queryParams = getQueryParams();
     const params = {
       dataTimeStart,
@@ -78,6 +78,8 @@ export const ExportDataModal: React.FC = (props: any) => {
       2: '承运商-饲料结算单',
       3: '客户-生猪结算单',
       4: '客户-饲料结算单',
+      5: '大区承运商-生猪结算单',
+      6: '大区承运商-饲料结算单',
     };
     const exportNameMap = {
       1: '月对账数据',

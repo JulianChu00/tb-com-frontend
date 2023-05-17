@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-05-17 15:39:20
+ * @LastEditTime: 2023-05-17 16:34:20
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -401,7 +401,7 @@ function PigTable(props: any, ref: any) {
       '/logistics/settle/customer/pig/batchExport',
       { ...queryParams },
       setExportLoading,
-      `承运商-生猪结算单-${getCurrentDate('MMDD')}.xlsx`,
+      `大区中心结算-生猪结算单-${getCurrentDate('MMDD')}.xlsx`,
     );
   };
   // 综合部核对完成

@@ -321,7 +321,7 @@ function FeedTable(props: any, ref: any) {
       // mange_company = [],
       order_type = [],
     } = allDicts;
-    const new_state_enum=state_enum.filter((it)=>it.dictValue!=7)
+    const new_state_enum = state_enum.filter((it) => it.dictValue != 7);
     setStateDescList(new_state_enum);
     setCarAttributeList(car_attribute);
     setCarAttributeList([car_attribute[0]]);
@@ -1369,7 +1369,7 @@ function FeedTable(props: any, ref: any) {
       valueType: 'dateRange',
       hideInTable: true, //不出现在表格列中
     },
-    
+
     {
       title: '操作',
       dataIndex: 'action',
@@ -1554,7 +1554,7 @@ function FeedTable(props: any, ref: any) {
             isCWBCheck={isCWBCheck}
             isZHBCheck={isZHBCheck}
             refreshData={refreshData}
-            settleType={2}
+            settleType={6}
           />,
         ]}
         rowKey="id"
