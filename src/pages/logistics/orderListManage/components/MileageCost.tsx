@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-29 08:46:19
- * @LastEditTime: 2023-05-06 16:10:22
+ * @LastEditTime: 2023-05-17 08:28:13
  */
 /*
  * @fileTile: 里程&费用信息
@@ -86,7 +86,7 @@ export default function MileageCost(props: any) {
         if (res.success) {
           const licensePlateColorCode = res.data ? res.data[0].licensePlateColorCode : '';
 
-          if (type === 'gpsFullMileage') {
+          if (type === 'journeyInfo.gpsFullMileage') {
             params = {
               ...params,
               carColor: licensePlateColorCode, //接口查询参数
@@ -125,7 +125,8 @@ export default function MileageCost(props: any) {
       endTime: travelTime[1],
     }).then((res: any) => {
       if (res.code === 200) {
-        inputOnChange(res.data.data, journeyInfo, type);
+        const mileage = Array.isArray(res.rows) && res.rows.length ? res.rows[0].mileage : 0;
+        inputOnChange(mileage, journeyInfo, type);
       } else {
         Modal.confirm({
           title: '温馨提示',
@@ -148,6 +149,7 @@ export default function MileageCost(props: any) {
   };
   // 同步mileageAndFeeInfo
   const inputOnChange = (value: any, target: object, key: string) => {
+    console.log(value, target, key);
     const subObj = { ...target, [key.split('.')[1]]: value };
     const obj = { ...mileageAndFeeInfo, [key.split('.')[0]]: subObj };
     updateData(obj, 'mileageAndFeeInfo');
@@ -733,9 +735,9 @@ export default function MileageCost(props: any) {
               />
               {isFound(currentUser, rightRole) ? (
                 <span
-                  style={{ color: '#1890ff', marginLeft: 3,cursor:'pointer' }}
+                  style={{ color: '#1890ff', marginLeft: 3, cursor: 'pointer' }}
                   onClick={() => {
-                    handleGPS('gpsFullMileage', false);
+                    handleGPS('journeyInfo.gpsFullMileage', false);
                   }}
                 >
                   获取里程
@@ -767,7 +769,7 @@ export default function MileageCost(props: any) {
                   {isFound(currentUser, rightRole) ? (
                     <span
                       onClick={() => {
-                        handleGPS('gpsLoadedVehicleMileage', true);
+                        handleGPS('journeyInfo.gpsLoadedVehicleMileage', true);
                       }}
                       style={{ color: '#1890ff', cursor: 'pointer' }}
                       // disabled={
@@ -798,9 +800,9 @@ export default function MileageCost(props: any) {
               />
               {isFound(currentUser, rightRole) ? (
                 <span
-                  style={{ color: '#1890ff', marginLeft: 3 ,cursor:'pointer'}}
+                  style={{ color: '#1890ff', marginLeft: 3, cursor: 'pointer' }}
                   onClick={() => {
-                    handleGPS('gpsLoadedVehicleMileage', false);
+                    handleGPS('journeyInfo.gpsLoadedVehicleMileage', false);
                   }}
                 >
                   获取里程
