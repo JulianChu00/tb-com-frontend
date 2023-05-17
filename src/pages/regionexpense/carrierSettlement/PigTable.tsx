@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-05-16 14:23:39
+ * @LastEditTime: 2023-05-17 10:17:12
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -348,7 +348,8 @@ function PigTable(props: any, ref: any) {
       // mange_company = [],
       order_type = [],
     } = allDicts;
-    setStateDescList(state_enum);
+    const new_state_enum=state_enum.filter((it)=>it.dictValue!=7)
+    setStateDescList(new_state_enum);
     setCarAttributeList([car_attribute[0]]);
     setCarSubAttributeList(car_sub_attribute);
     setCarTypeList(car_type);

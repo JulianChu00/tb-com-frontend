@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-05-10 13:38:43
+ * @LastEditTime: 2023-05-17 11:29:11
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -355,8 +355,9 @@ function PigTable(props: any, ref: any) {
       // mange_company = [],
       order_type = [],
     } = allDicts;
-    setStateDescList(state_enum);
-    setCarAttributeList([car_attribute[0]]); //只要第三方车辆
+    const new_state_enum = state_enum.filter((it) => it.dictValue != 7);
+    setStateDescList(new_state_enum);
+    setCarAttributeList([car_attribute[1]]); //只要第三方车辆
     setCarSubAttributeList(car_sub_attribute);
     setCarTypeList(car_type);
     setOrderTypeList(order_type);
@@ -1442,7 +1443,7 @@ function PigTable(props: any, ref: any) {
       },
       valueEnum: formatDictData(carAttributeList),
       hideInTable: true, //不出现在表格列中
-      initialValue: ['1'],
+      initialValue: ['2'],
     },
     {
       title: '车辆用途',

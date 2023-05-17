@@ -1,5 +1,16 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Modal, Button, message, InputNumber, Popconfirm, Form, Select } from 'antd';
+import {
+  Row,
+  Col,
+  Modal,
+  Button,
+  message,
+  InputNumber,
+  Popconfirm,
+  Form,
+  Select,
+  Input,
+} from 'antd';
 import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { deleteRowById, queryItemListForFarmByFeeCode, updateItemRule } from '@/services/Rules';
 import type { ActionType } from '@ant-design/pro-components';
@@ -15,6 +26,10 @@ interface modalProps {
   allLevelLoadingFactory: any;
   setFeedTransModal: (val: boolean) => void;
 }
+const QUERY_PARAMS = {
+  loadingFarm: '',
+  unloadingFarm: '',
+};
 
 const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
   const { initialState } = useModel('@@initialState');
@@ -28,6 +43,9 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
   const [editableKeys, setEditableRowKeys] = useState<React.Key[]>(() => []);
   const { feedTransModal, setFeedTransModal, currentRow, allLevelLoadingFactory } = props;
   const [carrierList, setCarrierList] = useState([]); //承运商下拉
+  const [queryParams, setQueryParams] = useState({
+    ...QUERY_PARAMS,
+  });
 
   const columns = [
     {
@@ -213,12 +231,13 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
     setFeedTransModal(false);
   };
   // 查询详情
-  const queryDetail = () => {
+  const queryDetail = (filterParams: any) => {
     setLoading(true);
     const { ruleCode, tonnageFeeCode: feeCode } = currentRow;
     const params = {
       ruleCode,
       feeCode,
+      ...filterParams,
     };
     queryItemListForFarmByFeeCode(params)
       .then((res: any) => {
@@ -271,7 +290,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
           message.error(res.msg);
           return;
         }
-        queryDetail();
+        queryDetail(queryParams);
       })
       .catch((err: any) => {
         setLoading(false);
@@ -287,7 +306,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
           message.error(res.msg);
           return;
         }
-        queryDetail();
+        queryDetail(queryParams);
       })
       .catch((err) => {
         setLoading(false);
@@ -304,8 +323,27 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
   };
   useEffect(() => {
     queryCarrierList();
-    queryDetail();
+    queryDetail(queryParams);
   }, []);
+
+  // 查询输入框
+  const inputChange = (val: string, name: string) => {
+    setQueryParams({
+      ...queryParams,
+      [name]: val,
+    });
+  };
+  // 查询
+  const handleSearch = () => {
+    queryDetail(queryParams);
+  };
+  // 重置
+  const handleReset = () => {
+    setQueryParams({
+      ...QUERY_PARAMS,
+    });
+    queryDetail(QUERY_PARAMS);
+  };
   return (
     <>
       <Modal
@@ -315,30 +353,61 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
         onCancel={handleCancel}
         footer={null}
       >
-        <div style={{ marginBottom: '10px' }}>
-          <Button
-            type="primary"
-            onClick={() => {
-              actionRef.current?.addEditRecord?.(
-                {
-                  id: Date.now() + 'add',
-                  ruleCode: currentRow.ruleCode,
-                  feeCode: currentRow.tonnageFeeCode,
-                  // feeCode: currentRow.mileageFeeCode,
-                  itemCategory: 4,
-                  category: 1,
-                  calcDesc: deptName,
-                },
-                { position: 'top' },
-              );
-            }}
-          >
-            新增一行
-          </Button>
-          <span style={{ color: 'red', fontSize: '12px', marginLeft: '20px' }}>
-            *注意：此处新增或删除后，会对里程运费结算有影响，请注意！！！
-          </span>
-        </div>
+        <Form layout={'inline'} style={{ marginBottom: 10 }}>
+          <Form.Item>
+            <Button
+              type="primary"
+              onClick={() => {
+                actionRef.current?.addEditRecord?.(
+                  {
+                    id: Date.now() + 'add',
+                    ruleCode: currentRow.ruleCode,
+                    feeCode: currentRow.tonnageFeeCode,
+                    // feeCode: currentRow.mileageFeeCode,
+                    itemCategory: 4,
+                    category: 1,
+                    calcDesc: deptName,
+                  },
+                  { position: 'top' },
+                );
+              }}
+            >
+              新增一行
+            </Button>
+          </Form.Item>
+          <Form.Item>
+            <span style={{ color: 'red', fontSize: '12px', marginLeft: '20px' }}>
+              *注意：此处新增或删除后，会对里程运费结算有影响，请注意！！！
+            </span>
+          </Form.Item>
+          <Form.Item label="装货场">
+            <Input
+              placeholder="请输入装货场"
+              onChange={(e) => {
+                inputChange(e.target.value, 'loadingFarm');
+              }}
+              value={queryParams.loadingFarm}
+            />
+          </Form.Item>
+          <Form.Item label="卸货场">
+            <Input
+              placeholder="请输入卸货场"
+              onChange={(e) => {
+                inputChange(e.target.value, 'unloadingFarm');
+              }}
+              value={queryParams.unloadingFarm}
+            />
+          </Form.Item>
+          <Form.Item>
+            <Button onClick={handleReset} style={{ marginRight: 5 }}>
+              重置
+            </Button>
+            <Button type="primary" onClick={handleSearch}>
+              查询
+            </Button>
+          </Form.Item>
+        </Form>
+
         <EditableProTable
           style={{ width: '100%', overflow: 'auto' }}
           actionRef={actionRef}
