@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-05-17 16:17:32
+ * @LastEditTime: 2023-05-17 16:34:38
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -350,7 +350,7 @@ function FeedTable(props: any, ref: any) {
       '/logistics/settle/customer/feed/batchExport',
       { ...queryParams },
       setExportLoading,
-      `承运商-饲料结算单-${getCurrentDate('MMDD')}.xlsx`,
+      `大区中心结算-饲料结算单-${getCurrentDate('MMDD')}.xlsx`,
     );
   };
 
