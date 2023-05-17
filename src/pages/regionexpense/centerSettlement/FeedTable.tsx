@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-05-17 11:27:39
+ * @LastEditTime: 2023-05-17 15:38:34
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -322,8 +322,7 @@ function FeedTable(props: any, ref: any) {
       // mange_company = [],
       order_type = [],
     } = allDicts;
-    const new_state_enum = state_enum.filter((it) => it.dictValue != 7);
-    setStateDescList(new_state_enum);
+    setStateDescList(state_enum);
     setCarAttributeList([car_attribute[1]]); //只要第三方车辆
 
     setCarSubAttributeList(car_sub_attribute);
@@ -348,7 +347,7 @@ function FeedTable(props: any, ref: any) {
     queryParams.pageNum = 1;
     setExportLoading(true);
     exportData(
-      '/logistics/settle/carrier/feed/batchExport',
+      '/logistics/settle/customer/feed/batchExport',
       { ...queryParams },
       setExportLoading,
       `承运商-饲料结算单-${getCurrentDate('MMDD')}.xlsx`,

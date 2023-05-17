@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-05-17 11:29:11
+ * @LastEditTime: 2023-05-17 15:39:20
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -355,8 +355,7 @@ function PigTable(props: any, ref: any) {
       // mange_company = [],
       order_type = [],
     } = allDicts;
-    const new_state_enum = state_enum.filter((it) => it.dictValue != 7);
-    setStateDescList(new_state_enum);
+    setStateDescList(state_enum);
     setCarAttributeList([car_attribute[1]]); //只要第三方车辆
     setCarSubAttributeList(car_sub_attribute);
     setCarTypeList(car_type);
@@ -399,7 +398,7 @@ function PigTable(props: any, ref: any) {
     queryParams.pageNum = 1;
     setExportLoading(true);
     exportData(
-      '/logistics/settle/carrier/pig/batchExport',
+      '/logistics/settle/customer/pig/batchExport',
       { ...queryParams },
       setExportLoading,
       `承运商-生猪结算单-${getCurrentDate('MMDD')}.xlsx`,

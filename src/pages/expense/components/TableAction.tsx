@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-18 09:48:50
- * @LastEditTime: 2023-05-17 08:45:08
+ * @LastEditTime: 2023-05-17 13:58:25
  */
 import React from 'react';
 import { Button, Space, Modal, message } from 'antd';
@@ -363,7 +363,7 @@ export const RightNormalAction = (props: any) => {
   return (
     <Space>
       {/* 财务数据导出 */}
-      {isCWBCheck && !isRegion ? (
+      {isCWBCheck  ? (
         <ExportDataModal settleType={settleType} getQueryParams={getQueryParams} />
       ) : null}
       {isRegion ? (
