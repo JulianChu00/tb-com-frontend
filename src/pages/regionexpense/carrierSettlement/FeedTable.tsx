@@ -39,8 +39,8 @@ import {
   carrierFeedManuallyModify,
 } from '@/services/Expense';
 import {
-  getSLCheck,
-  getCWBCheck,
+  getDQCheck,
+  getDQCWBCheck,
   DEFAULT_FORMAT,
   getTime,
   combinationParams,
@@ -148,8 +148,8 @@ function FeedTable(props: any, ref: any) {
   });
   const { currentUser, activeKey } = props;
   const currentUserRole = currentUser.roles || [];
-  const isCWBCheck = getCWBCheck(currentUserRole); //是否财务部+管理角色
-  const isZHBCheck = getSLCheck(currentUserRole); //是否综合部+管理角色
+  const isCWBCheck = getDQCWBCheck(currentUserRole); //是否财务部+管理角色
+  const isZHBCheck = getDQCheck(currentUserRole); //是否综合部+管理角色
   const [carrierList, setCarrierList] = useState({}); //承运商下拉
   const [stateDescList, setStateDescList] = useState([]); //节点下拉
   const [carTypeList, setCarTypeList] = useState([]); //车辆类型下拉
@@ -1462,7 +1462,7 @@ function FeedTable(props: any, ref: any) {
             ) : (
               ''
             )}
-          
+
             {isZHBCheck || isCWBCheck ? (
               <div
                 style={{ color: '#1890ff', cursor: 'pointer' }}
