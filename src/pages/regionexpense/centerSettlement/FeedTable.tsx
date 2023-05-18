@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-05-17 16:34:38
+ * @LastEditTime: 2023-05-18 08:58:49
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -1595,11 +1595,11 @@ function FeedTable(props: any, ref: any) {
             onDownLoadData={handleDownLoadData}
             setUploadModalVisible={setUploadModalVisible}
             exportLoading={exportLoading}
-            fromType="feedCarrier"
+            fromType="regionFeedCustomer"
             isCWBCheck={isCWBCheck}
             isZHBCheck={isZHBCheck}
             refreshData={refreshData}
-            settleType={2}
+            settleType={4}
             isRegion={true}
           />,
         ]}

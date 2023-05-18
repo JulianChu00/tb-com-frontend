@@ -1554,7 +1554,7 @@ function FeedTable(props: any, ref: any) {
             isCWBCheck={isCWBCheck}
             isZHBCheck={isZHBCheck}
             refreshData={refreshData}
-            settleType={6}
+            settleType={2}
           />,
         ]}
         rowKey="id"

@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-18 09:48:50
- * @LastEditTime: 2023-05-17 16:15:42
+ * @LastEditTime: 2023-05-18 09:02:07
  */
 import React from 'react';
 import { Button, Space, Modal, message } from 'antd';
@@ -292,6 +292,8 @@ export const RightNormalAction = (props: any) => {
     regionFeedCarrier: carrierFeedSapShare,
     pigCustomer: customerPigSapShare,
     feedCustomer: customerFeedSapShare,
+    regionPigCustomer:customerPigSapShare,
+    regionFeedCustomer:customerFeedSapShare
   };
   // 结算规则表下载参数
   const ruleFileFun = {
@@ -325,7 +327,7 @@ export const RightNormalAction = (props: any) => {
   const handleShowShareTable = () => {
     let data = getSubmitParams();
     // 承运商特殊规则标记
-    if (['pigCarrier', 'feedCarrier'].includes(fromType)) {
+    if (['pigCarrier', 'feedCarrier','regionPigCarrier','regionFeedCarrier'].includes(fromType)) {
       data.specialSwitch = 0;
     } else {
       delete data.specialSwitch;
@@ -360,12 +362,11 @@ export const RightNormalAction = (props: any) => {
       }
     });
   };
-  console.log(isZHBCheck,isCWBCheck)
   return (
     <Space>
       {/* 财务数据导出 */}
       {isCWBCheck  ? (
-        <ExportDataModal settleType={settleType} getQueryParams={getQueryParams} />
+        <ExportDataModal settleType={settleType} fromType={fromType} getQueryParams={getQueryParams} />
       ) : null}
       {isRegion ? (
         ''
