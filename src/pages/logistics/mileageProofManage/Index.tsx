@@ -237,8 +237,8 @@ export default function OrderListManage() {
           const filterParams = {
             ...rest,
             pageNum: current,
-            createTimeBegin: (createTime && createTime[0]) || '',
-            createTimeEnd: (createTime && createTime[1]) || '',
+            createTimeBegin: createTime?.[0] ? createTime?.[0] + ' 00:00:00' : '',
+            createTimeEnd: createTime?.[1] ? createTime?.[1] + ' 23:59:59' : '',
             handleStatus: handleStatus === 'all' ? '' : handleStatus,
           };
           console.log(filterParams, 'filterParams');
