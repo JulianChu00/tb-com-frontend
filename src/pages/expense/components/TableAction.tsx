@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-18 09:48:50
- * @LastEditTime: 2023-05-16 14:33:44
+ * @LastEditTime: 2023-05-18 09:02:07
  */
 import React from 'react';
 import { Button, Space, Modal, message } from 'antd';
@@ -292,6 +292,8 @@ export const RightNormalAction = (props: any) => {
     regionFeedCarrier: carrierFeedSapShare,
     pigCustomer: customerPigSapShare,
     feedCustomer: customerFeedSapShare,
+    regionPigCustomer:customerPigSapShare,
+    regionFeedCustomer:customerFeedSapShare
   };
   // 结算规则表下载参数
   const ruleFileFun = {
@@ -302,8 +304,8 @@ export const RightNormalAction = (props: any) => {
     pigCustomer: 'settle.rule.customer.fileId',
     feedCustomer: 'settle.rule.customer.fileId',
     // 大区结算-承运商
-    regionPigCarrier: 'settle.rule.carrier.fileId',
-    regionFeedCarrier: 'settle.rule.carrier.fileId',
+    regionPigCarrier: 'settle.rule.pig.jiangsu.fileId',
+    regionFeedCarrier: 'settle.rule.feed.jiangsu.fileId',
   };
   // 分摊包月费用
   const handleSapShare = () => {
@@ -325,7 +327,7 @@ export const RightNormalAction = (props: any) => {
   const handleShowShareTable = () => {
     let data = getSubmitParams();
     // 承运商特殊规则标记
-    if (['pigCarrier', 'feedCarrier'].includes(fromType)) {
+    if (['pigCarrier', 'feedCarrier','regionPigCarrier','regionFeedCarrier'].includes(fromType)) {
       data.specialSwitch = 0;
     } else {
       delete data.specialSwitch;
@@ -363,8 +365,8 @@ export const RightNormalAction = (props: any) => {
   return (
     <Space>
       {/* 财务数据导出 */}
-      {isCWBCheck && !isRegion ? (
-        <ExportDataModal settleType={settleType} getQueryParams={getQueryParams} />
+      {isCWBCheck  ? (
+        <ExportDataModal settleType={settleType} fromType={fromType} getQueryParams={getQueryParams} />
       ) : null}
       {isRegion ? (
         ''

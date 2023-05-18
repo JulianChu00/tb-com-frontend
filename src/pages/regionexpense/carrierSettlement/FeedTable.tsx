@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-05-16 14:34:25
+ * @LastEditTime: 2023-05-17 10:18:49
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Input } from 'antd';
@@ -39,8 +39,8 @@ import {
   carrierFeedManuallyModify,
 } from '@/services/Expense';
 import {
-  getSLCheck,
-  getCWBCheck,
+  getDQCheck,
+  getDQCWBCheck,
   DEFAULT_FORMAT,
   getTime,
   combinationParams,
@@ -148,8 +148,8 @@ function FeedTable(props: any, ref: any) {
   });
   const { currentUser, activeKey } = props;
   const currentUserRole = currentUser.roles || [];
-  const isCWBCheck = getCWBCheck(currentUserRole); //是否财务部+管理角色
-  const isZHBCheck = getSLCheck(currentUserRole); //是否综合部+管理角色
+  const isCWBCheck = getDQCWBCheck(currentUserRole); //是否财务部+管理角色
+  const isZHBCheck = getDQCheck(currentUserRole); //是否综合部+管理角色
   const [carrierList, setCarrierList] = useState({}); //承运商下拉
   const [stateDescList, setStateDescList] = useState([]); //节点下拉
   const [carTypeList, setCarTypeList] = useState([]); //车辆类型下拉
@@ -321,7 +321,8 @@ function FeedTable(props: any, ref: any) {
       // mange_company = [],
       order_type = [],
     } = allDicts;
-    setStateDescList(state_enum);
+    const new_state_enum = state_enum.filter((it) => it.dictValue != 7);
+    setStateDescList(new_state_enum);
     setCarAttributeList(car_attribute);
     setCarAttributeList([car_attribute[0]]);
 
@@ -1368,20 +1369,7 @@ function FeedTable(props: any, ref: any) {
       valueType: 'dateRange',
       hideInTable: true, //不出现在表格列中
     },
-    {
-      title: '标记',
-      dataIndex: 'specialSwitch',
-      key: 'specialSwitch',
-      width: 100,
-      align: align,
-      valueType: 'checkbox',
-      valueEnum: {
-        1: {
-          text: '开物-邦尼',
-        },
-      },
-      hideInTable: true, //不出现在表格列中
-    },
+
     {
       title: '操作',
       dataIndex: 'action',
@@ -1431,7 +1419,7 @@ function FeedTable(props: any, ref: any) {
                 okText="确定"
                 cancelText="取消"
               >
-                <span style={{ color: '#1890ff', cursor: 'pointer' }}>综合部核对</span>
+                <span style={{ color: '#1890ff', cursor: 'pointer' }}>物流内勤核对</span>
               </Popconfirm>
             ) : (
               ''
@@ -1457,12 +1445,12 @@ function FeedTable(props: any, ref: any) {
                 okText="确定"
                 cancelText="取消"
               >
-                <span style={{ color: '#1890ff', cursor: 'pointer' }}>财务复核</span>
+                <span style={{ color: '#1890ff', cursor: 'pointer' }}>大区财务复核</span>
               </Popconfirm>
             ) : (
               ''
             )}
-          
+
             {isZHBCheck || isCWBCheck ? (
               <div
                 style={{ color: '#1890ff', cursor: 'pointer' }}

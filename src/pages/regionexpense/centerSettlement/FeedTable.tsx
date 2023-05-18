@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-05-15 15:05:05
+ * @LastEditTime: 2023-05-18 08:58:49
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -38,7 +38,7 @@ import {
   carrierFeedRollback,
   customerFeedManuallyModify,
 } from '@/services/Expense';
-import { getSLCheck, getCWBCheck, DEFAULT_FORMAT, combinationParams } from '../../expense/util';
+import { getDQCheck, getDQCWBCheck, DEFAULT_FORMAT, combinationParams } from '../../expense/util';
 import { getCarList, getCompanyOrigin } from '@/services/Basic';
 import { queryAllCompany } from '@/services/Freight';
 
@@ -142,8 +142,8 @@ function FeedTable(props: any, ref: any) {
   });
   const { currentUser, activeKey } = props;
   const currentUserRole = currentUser.roles || [];
-  const isCWBCheck = getCWBCheck(currentUserRole); //是否财务部+管理角色
-  const isZHBCheck = getSLCheck(currentUserRole); //是否综合部+管理角色
+  const isCWBCheck = getDQCWBCheck(currentUserRole); //是否财务部+管理角色
+  const isZHBCheck = getDQCheck(currentUserRole); //是否综合部+管理角色
   const [carrierList, setCarrierList] = useState({}); //承运商下拉
   const [stateDescList, setStateDescList] = useState([]); //节点下拉
   const [carTypeList, setCarTypeList] = useState([]); //车辆类型下拉
@@ -323,7 +323,7 @@ function FeedTable(props: any, ref: any) {
       order_type = [],
     } = allDicts;
     setStateDescList(state_enum);
-    setCarAttributeList([car_attribute[0]]); //只要第三方车辆
+    setCarAttributeList([car_attribute[1]]); //只要第三方车辆
 
     setCarSubAttributeList(car_sub_attribute);
     setCarTypeList(car_type);
@@ -347,10 +347,10 @@ function FeedTable(props: any, ref: any) {
     queryParams.pageNum = 1;
     setExportLoading(true);
     exportData(
-      '/logistics/settle/carrier/feed/batchExport',
+      '/logistics/settle/customer/feed/batchExport',
       { ...queryParams },
       setExportLoading,
-      `承运商-饲料结算单-${getCurrentDate('MMDD')}.xlsx`,
+      `大区中心结算-饲料结算单-${getCurrentDate('MMDD')}.xlsx`,
     );
   };
 
@@ -1313,7 +1313,7 @@ function FeedTable(props: any, ref: any) {
       },
       valueEnum: formatDictData(carAttributeList),
       hideInTable: true, //不出现在表格列中
-      initialValue: ['1'],
+      initialValue: ['2'],
     },
     {
       title: '车辆用途',
@@ -1595,11 +1595,11 @@ function FeedTable(props: any, ref: any) {
             onDownLoadData={handleDownLoadData}
             setUploadModalVisible={setUploadModalVisible}
             exportLoading={exportLoading}
-            fromType="feedCarrier"
+            fromType="regionFeedCustomer"
             isCWBCheck={isCWBCheck}
             isZHBCheck={isZHBCheck}
             refreshData={refreshData}
-            settleType={2}
+            settleType={4}
             isRegion={true}
           />,
         ]}

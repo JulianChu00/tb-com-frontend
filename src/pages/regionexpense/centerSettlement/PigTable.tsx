@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-05-10 13:38:43
+ * @LastEditTime: 2023-05-18 08:59:00
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -33,7 +33,7 @@ import {
   customerPigRollback,
   customerPigManuallyModify,
 } from '@/services/Expense';
-import { getSZCheck, getCWBCheck, DEFAULT_FORMAT, combinationParams } from '../../expense/util';
+import { getDQCheck, getDQCWBCheck, DEFAULT_FORMAT, combinationParams } from '../../expense/util';
 import { getCarList, getCompanyOrigin } from '@/services/Basic';
 import { queryAllCompany } from '@/services/Freight';
 import UploadFile from '../../basicManage/driverManage/UploadFile';
@@ -144,8 +144,8 @@ function PigTable(props: any, ref: any) {
 
   const { currentUser, activeKey } = props;
   const currentUserRole = currentUser.roles || [];
-  const isCWBCheck = getCWBCheck(currentUserRole); //是否财务部
-  const isZHBCheck = getSZCheck(currentUserRole); //是否综合部
+  const isCWBCheck = getDQCWBCheck(currentUserRole); //是否财务部
+  const isZHBCheck = getDQCheck(currentUserRole); //是否综合部
   const [carrierList, setCarrierList] = useState({}); //承运商下拉
   const [stateDescList, setStateDescList] = useState([]); //节点下拉
   const [carTypeList, setCarTypeList] = useState([]); //车辆类型下拉
@@ -356,7 +356,7 @@ function PigTable(props: any, ref: any) {
       order_type = [],
     } = allDicts;
     setStateDescList(state_enum);
-    setCarAttributeList([car_attribute[0]]); //只要第三方车辆
+    setCarAttributeList([car_attribute[1]]); //只要第三方车辆
     setCarSubAttributeList(car_sub_attribute);
     setCarTypeList(car_type);
     setOrderTypeList(order_type);
@@ -398,10 +398,10 @@ function PigTable(props: any, ref: any) {
     queryParams.pageNum = 1;
     setExportLoading(true);
     exportData(
-      '/logistics/settle/carrier/pig/batchExport',
+      '/logistics/settle/customer/pig/batchExport',
       { ...queryParams },
       setExportLoading,
-      `承运商-生猪结算单-${getCurrentDate('MMDD')}.xlsx`,
+      `大区中心结算-生猪结算单-${getCurrentDate('MMDD')}.xlsx`,
     );
   };
   // 综合部核对完成
@@ -1442,7 +1442,7 @@ function PigTable(props: any, ref: any) {
       },
       valueEnum: formatDictData(carAttributeList),
       hideInTable: true, //不出现在表格列中
-      initialValue: ['1'],
+      initialValue: ['2'],
     },
     {
       title: '车辆用途',
@@ -1732,11 +1732,11 @@ function PigTable(props: any, ref: any) {
             onDownLoadData={handleDownLoadData}
             setUploadModalVisible={setUploadModalVisible}
             exportLoading={exportLoading}
-            fromType="pigCarrier"
+            fromType="regionPigCustomer"
             isCWBCheck={isCWBCheck}
             isZHBCheck={isZHBCheck}
             refreshData={refreshData}
-            settleType={1}
+            settleType={3}
             isRegion={true}
           />,
         ]}
