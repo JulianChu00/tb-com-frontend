@@ -382,7 +382,7 @@ export default function DispatchPage(props: object) {
       });
       // 生猪类运输订单以及天邦自营车辆需要判断起点和终点的时间、地点和里程是否勾选
       if (
-        orderInfo.orderType == '2' &&
+        ['2', '3', '5'].includes(orderInfo.orderType) &&
         orderVehicle.some((val: any) => val.carAttributeCode == '2')
       ) {
         const startAndEndInfo = orderNode.filter((val: any) =>
