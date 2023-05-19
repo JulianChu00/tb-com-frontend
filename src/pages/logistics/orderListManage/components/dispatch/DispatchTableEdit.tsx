@@ -19,8 +19,9 @@ export default function DispatchTableDetail(props: any) {
   const { detailInfo, updateData, editable, orderStatusObj, allLevelLoadingFactory } = props;
   const { orderNode = [], orderInfo = {}, orderVehicle = [] } = detailInfo || {};
   console.log(orderVehicle);
+  const isPigOrder = ['2', '3', '5'].includes(orderInfo.orderType); // 生猪类订单
   const isRequired =
-    orderInfo.orderType == '2' &&
+    isPigOrder &&
     orderVehicle.some((val: { carAttributeCode: string }) => val.carAttributeCode == '2'); // 生猪类运输订单且是天邦自营车辆需做必填校验
   if (Object.keys(orderStatusObj || {}).length > 0) {
     orderNode.forEach((ele: any) => {
