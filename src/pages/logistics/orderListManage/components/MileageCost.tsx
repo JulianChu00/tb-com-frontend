@@ -200,7 +200,7 @@ export default function MileageCost(props: any) {
       !loadedVehicleMileage ||
       !loadedVehicleNavigationMileage
     ) {
-      message.error('请先填写其他必填里程信息数据');
+      message.error('请先填写其他必填里程信息');
       return;
     }
     setCalcLoading(true);
