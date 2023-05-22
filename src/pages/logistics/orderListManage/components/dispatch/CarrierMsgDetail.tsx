@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 13:39:46
- * @LastEditTime: 2023-02-24 09:37:36
+ * @LastEditTime: 2023-05-12 09:36:21
  */
 
 import React from 'react';
@@ -49,6 +49,16 @@ export default function CarrierMsg(props: any) {
       title: '车辆用途',
       dataIndex: 'carSubAttributeDesc',
       key: 'carSubAttributeDesc',
+    },
+    {
+      title: '车辆属性',
+      dataIndex: 'carAttributeDesc',
+      key: 'carAttributeDesc',
+    },
+    {
+      title: '车辆类型',
+      dataIndex: 'carTypeDesc',
+      key: 'carTypeDesc',
     },
     // {
     //   title: '运输单',

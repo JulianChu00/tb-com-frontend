@@ -95,7 +95,7 @@
 .rowStyle,
 .ant-descriptions-item-content {
   span {
-    width: 100%;
+    // width: 100%;
     :global(.ant-input-number) {
       width: 100%;
     }
@@ -137,5 +137,11 @@
     max-width: 150px;
     padding-left: 10px;
     text-align: left;
+  }
+}
+
+.nodeRequired {
+  :global(.ant-checkbox-inner) {
+    border: 1px solid red;
   }
 }

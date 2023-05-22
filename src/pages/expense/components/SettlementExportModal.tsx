@@ -9,7 +9,7 @@ const { RangePicker } = DatePicker;
 type RangeValue = [Moment | null, Moment | null] | null;
 
 export const ExportDataModal: React.FC = (props: any) => {
-  const { settleType, getQueryParams } = props;
+  const { settleType, getQueryParams, fromType } = props;
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [dates, setDates] = useState<RangeValue>(null);
   const [value, setValue] = useState<RangeValue>(null);
@@ -57,8 +57,8 @@ export const ExportDataModal: React.FC = (props: any) => {
       type,
       date: [dataTimeStart, dataTimeEnd],
     } = values;
-    dataTimeStart = moment(dataTimeStart).startOf('month').format('YYYY-MM-DD')
-    dataTimeEnd = moment(dataTimeEnd).endOf('month').format('YYYY-MM-DD')
+    dataTimeStart = moment(dataTimeStart).startOf('month').format('YYYY-MM-DD');
+    dataTimeEnd = moment(dataTimeEnd).endOf('month').format('YYYY-MM-DD');
     const queryParams = getQueryParams();
     const params = {
       dataTimeStart,
@@ -74,10 +74,14 @@ export const ExportDataModal: React.FC = (props: any) => {
       3: 'monDataDiffExport',
     };
     const nameMap = {
-      1: '承运商-生猪结算单',
-      2: '承运商-饲料结算单',
-      3: '客户-生猪结算单',
-      4: '客户-饲料结算单',
+      pigCarrier: '承运商-生猪结算单',
+      feedCarrier: '承运商-饲料结算单',
+      pigCustomer: '客户-生猪结算单',
+      feedCustomer: '客户-饲料结算单',
+      regionPigCarrier: '大区承运商-生猪结算单',
+      regionFeedCarrier: '大区承运商-饲料结算单',
+      regionPigCustomer: '大区中心-生猪结算单',
+      regionFeedCustomer: '大区中心-饲料结算单',
     };
     const exportNameMap = {
       1: '月对账数据',
@@ -89,7 +93,7 @@ export const ExportDataModal: React.FC = (props: any) => {
       `/logistics/settle/mon/export/${exportUrLMap[type]}`,
       { ...params },
       setExportLoading,
-      `${nameMap[settleType]}-${exportNameMap[type]}-${getCurrentDate(
+      `${nameMap[fromType]}-${exportNameMap[type]}-${getCurrentDate(
         'YYMM',
         dataTimeStart,
       )}-${getCurrentDate('YYMM', dataTimeEnd)}.xlsx`,
