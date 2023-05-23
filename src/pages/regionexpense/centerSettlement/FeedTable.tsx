@@ -3,13 +3,13 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-05-23 08:39:53
+ * @LastEditTime: 2023-05-23 09:49:28
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Modal, Select, Tooltip, message, InputNumber } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
-import { useActivate } from 'umi';
+import { history, useActivate } from 'umi';
 import ProTable from '@ant-design/pro-table';
 import styles1 from '@/pages/commonStyle.less';
 import styles from '../../expense/expenseStyle.less';
@@ -132,6 +132,8 @@ function formatCompanyData(data: any) {
   return obj;
 }
 function FeedTable(props: any, ref: any) {
+  const { depId, depName } = history.location?.query;
+
   useImperativeHandle(ref, () => ({
     handleSapSave,
   }));
@@ -353,7 +355,16 @@ function FeedTable(props: any, ref: any) {
       `大区中心结算-饲料结算单-${getCurrentDate('MMDD')}.xlsx`,
     );
   };
-
+  // 格式化运费归属下拉成ValueEnum格式
+  const formatCarrier2ValueEnum = (data: any) => {
+    const newObj = {};
+    data.map((item: any) => {
+      newObj[item.depId] = {
+        text: `${item.depName}`,
+      };
+    });
+    return newObj;
+  };
   // 综合部、财务部、上传sap参数组织
   const getSubmitParams = (record?: DataType) => {
     const formParams = formRef?.current?.getFieldsValue();
@@ -751,41 +762,6 @@ function FeedTable(props: any, ref: any) {
   };
   const columns = [
     {
-      title: '车牌号',
-      dataIndex: 'plateNumber',
-      key: 'plateNumber',
-      width: 100,
-      ellipsis: true,
-      align: align,
-      valueType: 'select',
-      fixed: 'left',
-      fieldProps: {
-        mode: 'multiple',
-        showSearch: true,
-        optionFilterProp: 'children',
-        filterOption: (input, option) =>
-          (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
-      },
-      valueEnum: carCodeList,
-    },
-    {
-      title: '承运商名称',
-      dataIndex: 'carrierName',
-      key: 'carrierName',
-      width: 150,
-      ellipsis: true,
-      hideInTable: true, //不出现在表格列中
-      align: align,
-      valueType: 'select',
-      valueEnum: carrierList,
-      fieldProps: {
-        mode: 'multiple',
-        showSearch: true,
-        optionFilterProp: 'children',
-        filterOption: (input: any, option: any) => (option?.label ?? '').includes(input),
-      },
-    },
-    {
       title: '订单号',
       dataIndex: 'orderNo',
       key: 'orderNo',
@@ -807,8 +783,16 @@ function FeedTable(props: any, ref: any) {
             </Tooltip>
           );
         }
-        //包月车是蓝色字体(包车费大于0)
-        return <span style={{ color: carChildPropertyCode === 2 ? '#1890ff' : '' }}>{text}</span>;
+        //包月车是蓝色字体
+        return (
+          <span
+            style={{
+              color: carChildPropertyCode === 2 ? '#1890ff' : '',
+            }}
+          >
+            {text}
+          </span>
+        );
       },
     },
     {
@@ -819,7 +803,6 @@ function FeedTable(props: any, ref: any) {
       width: 150,
       ellipsis: true,
     },
-
     {
       title: '运输单号',
       dataIndex: 'transportOrderNo',
@@ -861,10 +844,6 @@ function FeedTable(props: any, ref: any) {
           >
             <span
               className={styles1.operateText}
-              onMouseLeave={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-              }}
               onClick={() => {
                 goToTransportOrderDetail(text);
               }}
@@ -876,27 +855,30 @@ function FeedTable(props: any, ref: any) {
       },
     },
     {
-      title: '承运商-所属公司',
-      dataIndex: 'carrierName',
-      key: 'carrierName',
-      width: 150,
+      title: '车牌号',
+      dataIndex: 'plateNumber',
+      key: 'plateNumber',
+      width: 100,
       align: align,
       ellipsis: true,
-      search: false,
+      fixed: 'left',
+      valueType: 'select',
+      fieldProps: {
+        mode: 'multiple',
+        showSearch: true,
+        maxTagCount: 1,
+        optionFilterProp: 'children',
+        filterOption: (input, option) =>
+          (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
+      },
+      valueEnum: carCodeList,
     },
-    {
-      title: '承运商-管理公司',
-      dataIndex: 'manageCompanyDesc',
-      key: 'manageCompanyDesc',
-      width: 150,
-      align: align,
-      ellipsis: true,
-      search: false,
-    },
+
     {
       title: '货物信息',
       align: align,
       search: false,
+      ellipsis: true,
       children: [
         {
           title: '货物类型(均重KG)',
@@ -960,11 +942,21 @@ function FeedTable(props: any, ref: any) {
     },
     {
       title: '运费归属',
-      dataIndex: 'freightAttributionName',
-      key: 'freightAttributionName',
-      width: 200,
+      dataIndex: 'freightAttributionIdList',
+      key: 'freightAttributionIdList',
+      width: 150,
+      ellipsis: true,
       align: align,
-      search: false,
+      valueType: 'select',
+      valueEnum: formatCarrier2ValueEnum(allCarrier),
+      initialValue: depId ? [depId] : [],
+      fieldProps: {
+        mode: 'multiple',
+        maxTagCount: 1,
+        showSearch: true,
+        optionFilterProp: 'children',
+        filterOption: (input: any, option: any) => (option?.label ?? '').includes(input),
+      },
       render: (text: string, record: any) => {
         // 综合部和财务部能修改
         const isZHBChange = isZHBCheck && record.id === editRowkey; //综合部
@@ -977,8 +969,9 @@ function FeedTable(props: any, ref: any) {
               options={allCarrier}
               value={record.freightAttributionId}
               labelInValue={true}
+              fieldNames={{ label: 'depName', value: 'depId' }}
               filterOption={(input, option) => {
-                return (option?.label ?? '').includes(input);
+                return option?.depName.toLowerCase().includes(input.toLowerCase());
               }}
               onChange={(value) => {
                 handleInputChange(value, 'freightAttributionId', record.id);
@@ -990,20 +983,37 @@ function FeedTable(props: any, ref: any) {
       },
     },
     {
-      title: '运费单价',
-      dataIndex: 'freightUnitPrice',
-      key: 'freightUnitPrice',
+      title: '运费单价(元)',
+      dataIndex: 'feePrice',
+      key: 'feePrice',
       width: 100,
       align: align,
+      ellipsis: true,
       search: false,
+      render: (text: number, record: any) => {
+        if (record.id === editRowkey) {
+          return (
+            <InputNumber
+              value={record.feePrice}
+              style={{ width: '100%' }}
+              controls={false}
+              precision={2}
+              onChange={(value) => {
+                handleInputChange(value, 'feePrice', record.id);
+              }}
+            />
+          );
+        }
+        return <span>{text}</span>;
+      },
     },
     {
-      title: '里程数据',
+      title: '结算数据(单位：元)',
       align: align,
       search: false,
       children: [
         {
-          title: '全程里程(KM)',
+          title: '全程里程',
           dataIndex: 'totalMileage',
           key: 'totalMileage',
           width: 100,
@@ -1027,7 +1037,7 @@ function FeedTable(props: any, ref: any) {
           },
         },
         {
-          title: '全程导航里程(KM)',
+          title: '全程导航里程',
           dataIndex: 'navigationMileage',
           key: 'navigationMileage',
           width: 100,
@@ -1051,7 +1061,7 @@ function FeedTable(props: any, ref: any) {
           },
         },
         {
-          title: '重车里程(KM)',
+          title: '重车里程',
           dataIndex: 'heavyVehicleMileage',
           key: 'heavyVehicleMileage',
           width: 100,
@@ -1075,7 +1085,7 @@ function FeedTable(props: any, ref: any) {
           },
         },
         {
-          title: '重车导航里程(KM)',
+          title: '重车导航里程',
           dataIndex: 'loadedVehicleNavigationMileage',
           key: 'loadedVehicleNavigationMileage',
           width: 100,
@@ -1123,68 +1133,33 @@ function FeedTable(props: any, ref: any) {
           },
         },
         {
-          title: '垫付过路费',
-          dataIndex: 'tollInAdvance',
-          key: 'tollInAdvance',
-          width: 100,
-          align: align,
-          search: false,
-          render: (text: string, record: any) => {
-            if (record.id === editRowkey) {
-              return (
-                <InputNumber
-                  value={text}
-                  style={{ width: '100%' }}
-                  controls={false}
-                  precision={2}
-                  onChange={(value) => {
-                    handleInputChange(value, 'tollInAdvance', record.id);
-                  }}
-                />
-              );
-            }
-            return <span>{text}</span>;
-          },
-        },
-        {
-          title: '垫付油费',
-          dataIndex: 'fuelInAdvance',
-          key: 'fuelInAdvance',
-          width: 80,
-          align: align,
-          search: false,
-          render: (text: string, record: any) => {
-            if (record.id === editRowkey) {
-              return (
-                <InputNumber
-                  value={text}
-                  style={{ width: '100%' }}
-                  controls={false}
-                  precision={2}
-                  onChange={(value) => {
-                    handleInputChange(value, 'fuelInAdvance', record.id);
-                  }}
-                />
-              );
-            }
-            return <span>{text}</span>;
-          },
-        },
-        {
           title: '重车过桥过路费',
           dataIndex: 'heavyVehicleToll',
           key: 'heavyVehicleToll',
           width: 80,
           align: align,
           search: false,
-          render: (text: any) => {
+          render: (text: string, record: any) => {
+            if (record.id === editRowkey) {
+              return (
+                <InputNumber
+                  style={{ width: '100%' }}
+                  controls={false}
+                  value={text}
+                  precision={2}
+                  onChange={(value) => {
+                    handleInputChange(value, 'heavyVehicleToll', record.id);
+                  }}
+                />
+              );
+            }
             return <span>{text || 0}</span>;
           },
         },
         {
-          title: '过路费',
-          dataIndex: 'tollFee',
-          key: 'tollFee',
+          title: '吨位运费',
+          dataIndex: 'tonnageFreight',
+          key: 'tonnageFreight',
           width: 80,
           align: align,
           search: false,
@@ -1197,7 +1172,7 @@ function FeedTable(props: any, ref: any) {
                   value={text}
                   precision={2}
                   onChange={(value) => {
-                    handleInputChange(value, 'tollFee', record.id);
+                    handleInputChange(value, 'tonnageFreight', record.id);
                   }}
                 />
               );
@@ -1206,28 +1181,28 @@ function FeedTable(props: any, ref: any) {
           },
         },
         {
-          title: '油费',
-          dataIndex: 'fuelFee',
-          key: 'fuelFee',
-          width: 80,
+          title: '租赁费(包月)',
+          dataIndex: 'rentalFee',
+          key: 'rentalFee',
+          width: 100,
           align: align,
           search: false,
-          render: (text: string, record: any) => {
-            if (record.id === editRowkey) {
-              return (
-                <InputNumber
-                  style={{ width: '100%' }}
-                  controls={false}
-                  value={text}
-                  precision={2}
-                  onChange={(value) => {
-                    handleInputChange(value, 'fuelFee', record.id);
-                  }}
-                />
-              );
-            }
-            return <span>{text}</span>;
-          },
+          // render: (text: string, record: any) => {
+          //   if (record.id === editRowkey) {
+          //     return (
+          //       <InputNumber
+          //         style={{ width: '100%' }}
+          //         value={text}
+          //         controls={false}
+          //         precision={2}
+          //         onChange={(value) => {
+          //           handleInputChange(value, 'rentalFee', record.id);
+          //         }}
+          //       />
+          //     );
+          //   }
+          //   return <span>{text}</span>;
+          // },
         },
         {
           title: '罚款',
@@ -1253,18 +1228,10 @@ function FeedTable(props: any, ref: any) {
             return <span>{text}</span>;
           },
         },
-        {
-          title: '吨位运费',
-          dataIndex: 'tonnageFreight',
-          key: 'tonnageFreight',
-          width: 80,
-          align: align,
-          search: false,
-        },
       ],
     },
     {
-      title: '合计',
+      title: '合计(元)',
       dataIndex: 'total',
       key: 'total',
       width: 100,
@@ -1286,6 +1253,7 @@ function FeedTable(props: any, ref: any) {
         );
       },
     },
+
     {
       title: '结算时间',
       dataIndex: 'settleTime',
@@ -1294,6 +1262,7 @@ function FeedTable(props: any, ref: any) {
       ellipsis: true,
       align: align,
       valueType: 'dateRange',
+      // 默认当月1号到今天
       initialValue: [moment().startOf('month').format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
       render: (text: string, record: any) => {
         return (
@@ -1311,6 +1280,7 @@ function FeedTable(props: any, ref: any) {
       valueType: 'select',
       fieldProps: {
         mode: 'multiple',
+        maxTagCount: 1,
       },
       formItemProps: { label: '选择节点' },
       valueEnum: formatDictData(stateDescList),
@@ -1318,6 +1288,10 @@ function FeedTable(props: any, ref: any) {
         return (
           <span
             className={styles1.operateText}
+            onMouseLeave={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+            }}
             onClick={() => {
               handlePreviewNode(record);
             }}
@@ -1343,10 +1317,11 @@ function FeedTable(props: any, ref: any) {
       width: 100,
       align: align,
       valueType: 'select',
-      valueEnum: formatDictData(carTypeList),
       fieldProps: {
         mode: 'multiple',
+        maxTagCount: 1,
       },
+      valueEnum: formatDictData(carTypeList),
       hideInTable: true, //不出现在表格列中
     },
     {
@@ -1357,11 +1332,11 @@ function FeedTable(props: any, ref: any) {
       align: align,
       valueType: 'select',
       fieldProps: {
-        allowClear: false,
+        mode: 'multiple',
+        maxTagCount: 1,
       },
       valueEnum: formatDictData(carAttributeList),
       hideInTable: true, //不出现在表格列中
-      initialValue: ['2'],
     },
     {
       title: '车辆用途',
@@ -1372,6 +1347,7 @@ function FeedTable(props: any, ref: any) {
       valueType: 'select',
       fieldProps: {
         mode: 'multiple',
+        maxTagCount: 1,
       },
       valueEnum: formatDictData(carSubAttributeList),
       hideInTable: true, //不出现在表格列中
@@ -1383,10 +1359,11 @@ function FeedTable(props: any, ref: any) {
       width: 100,
       align: align,
       valueType: 'select',
-      valueEnum: formatDictData(orderTypeList),
       fieldProps: {
         mode: 'multiple',
+        maxTagCount: 1,
       },
+      valueEnum: formatDictData(orderTypeList),
       hideInTable: true, //不出现在表格列中
     },
     {
