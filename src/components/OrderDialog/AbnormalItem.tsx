@@ -24,6 +24,10 @@ const AbnormalItem: React.FC<abnormalModalProps> = ({ item, disabled }) => {
   };
   // 情况说明提交
   const handleSubmit = (cur: any) => {
+    if (!textArea?.trim()) {
+      message.error('请先填写情况说明');
+      return;
+    }
     setLoading(true);
     const params = {
       id: cur.id,

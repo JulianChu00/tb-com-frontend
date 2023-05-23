@@ -187,7 +187,6 @@ export default function MileageCost(props: any) {
   };
   // 自动核算
   const autoCalc = () => {
-    setCalcLoading(true);
     const { belongRegion, deptName, transportOrderNo } = transportOrderInfo;
     const {
       fillInMileage,
@@ -195,6 +194,16 @@ export default function MileageCost(props: any) {
       loadedVehicleMileage,
       loadedVehicleNavigationMileage,
     } = journeyInfo;
+    if (
+      !fillInMileage ||
+      !navigationMileage ||
+      !loadedVehicleMileage ||
+      !loadedVehicleNavigationMileage
+    ) {
+      message.error('请先填写其他必填里程信息');
+      return;
+    }
+    setCalcLoading(true);
     const params = {
       belongRegion: belongRegion || deptName,
       transportOrderNo,
