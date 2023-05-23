@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-05-23 08:34:50
+ * @LastEditTime: 2023-05-23 08:46:57
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -1000,17 +1000,30 @@ function PigTable(props: any, ref: any) {
         return <span>{text}</span>;
       },
     },
-    // {
-    //   title: '全程导航里程(KM)',
-    //   dataIndex: 'qcdhlc',
-    //   key: 'qcdhlc',
-    //   width: 120,
-    //   align: align,
-    //   search: false,
-    //   render: (text: number, record: any) => {
-    //     return <span>{text}</span>;
-    //   },
-    // },
+    {
+      title: '全程导航里程(KM)',
+      dataIndex: 'navigationMileage',
+      key: 'navigationMileage',
+      width: 100,
+      align: align,
+      search: false,
+      render: (text: string, record: any) => {
+        if (record.id === editRowkey) {
+          return (
+            <InputNumber
+              value={text}
+              style={{ width: '100%' }}
+              controls={false}
+              precision={2}
+              onChange={(value) => {
+                handleInputChange(value, 'navigationMileage', record.id);
+              }}
+            />
+          );
+        }
+        return <span>{text}</span>;
+      },
+    },
     {
       title: '重车里程(KM)',
       dataIndex: 'heavyVehicleMileage',
