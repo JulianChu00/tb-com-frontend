@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-05-18 08:59:00
+ * @LastEditTime: 2023-05-23 08:34:50
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -977,7 +977,7 @@ function PigTable(props: any, ref: any) {
       ],
     },
     {
-      title: '全程里程（KM）',
+      title: '全程里程(KM)',
       dataIndex: 'totalMileage',
       key: 'totalMileage',
       width: 120,
@@ -1001,7 +1001,7 @@ function PigTable(props: any, ref: any) {
       },
     },
     // {
-    //   title: '全程导航里程（KM）',
+    //   title: '全程导航里程(KM)',
     //   dataIndex: 'qcdhlc',
     //   key: 'qcdhlc',
     //   width: 120,
@@ -1012,7 +1012,7 @@ function PigTable(props: any, ref: any) {
     //   },
     // },
     {
-      title: '重车里程（KM）',
+      title: '重车里程(KM)',
       dataIndex: 'heavyVehicleMileage',
       key: 'heavyVehicleMileage',
       width: 120,
@@ -1035,19 +1035,33 @@ function PigTable(props: any, ref: any) {
         return <span>{text}</span>;
       },
     },
-    // {
-    //   title: '重车导航里程（KM）',
-    //   dataIndex: 'zcdhlc',
-    //   key: 'zcdhlc',
-    //   width: 120,
-    //   align: align,
-    //   search: false,
-    //   render: (text: number, record: any) => {
-    //     return <span>{text}</span>;
-    //   },
-    // },
     {
-      title: '结算里程（KM）',
+      title: '重车导航里程(KM)',
+      dataIndex: 'loadedVehicleNavigationMileage',
+      key: 'loadedVehicleNavigationMileage',
+      width: 120,
+      align: align,
+      search: false,
+      render: (text: number, record: any) => {
+        if (record.id === editRowkey) {
+          return (
+            <InputNumber
+              style={{ width: '100%' }}
+              value={text}
+              controls={false}
+              precision={2}
+              onInput={(value) => {
+                handleInputChange(value, 'loadedVehicleNavigationMileage', record.id);
+              }}
+            />
+          );
+        }
+        return <span>{text}</span>;
+      },
+    },
+
+    {
+      title: '结算里程(KM)',
       dataIndex: 'settlementMileage',
       key: 'settlementMileage',
       width: 120,
