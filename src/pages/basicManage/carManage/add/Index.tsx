@@ -145,7 +145,7 @@ const App: React.FC = () => {
           remark,
           vehicleType,
           trunkRoutePolicy,
-          trailer
+          trailer,
         } = res.data;
         carrierName && setCurrentCarrier({ company: carrierName });
         manageCompanyDesc && setCurrentManageCompany({ company: manageCompanyDesc });
@@ -172,8 +172,8 @@ const App: React.FC = () => {
           carTypeCode: carTypeCode && `${carTypeCode}`,
           plateNumber,
           contractTime: [
-            moment(contractStartTime, 'YYYY-MM-DD'),
-            moment(contractEndTime, 'YYYY-MM-DD'),
+            contractStartTime ? moment(contractStartTime, 'YYYY-MM-DD') : '',
+            contractEndTime ? moment(contractEndTime, 'YYYY-MM-DD') : '',
           ],
           tareWeight,
           fuel,
@@ -193,7 +193,7 @@ const App: React.FC = () => {
           remark,
           vehicleType: vehicleType && `${vehicleType}`,
           trunkRoutePolicy: trunkRoutePolicy && `${trunkRoutePolicy}`,
-          trailer
+          trailer,
         });
       }
     });
@@ -319,16 +319,18 @@ const App: React.FC = () => {
     if (!checkResult) return;
     setLoading(true);
     if (operateType === '新增') {
-      addCar(params).then((res: any) => {
-        if (res.code == 200) {
-          message.success(res.msg);
-          history.goBack();
-        } else {
-          message.error(res.msg);
-        }
-      }).finally(()=>{
-        setLoading(false);
-      })
+      addCar(params)
+        .then((res: any) => {
+          if (res.code == 200) {
+            message.success(res.msg);
+            history.goBack();
+          } else {
+            message.error(res.msg);
+          }
+        })
+        .finally(() => {
+          setLoading(false);
+        });
     } else {
       const _params = {
         ...params,
@@ -336,16 +338,18 @@ const App: React.FC = () => {
           id: carId,
         },
       };
-      editCar(_params).then((res: any) => {
-        if (res.code == 200) {
-          message.success(res.msg);
-          history.goBack();
-        } else {
-          message.error(res.msg);
-        }
-      }).finally(()=>{
-        setLoading(false);
-      })
+      editCar(_params)
+        .then((res: any) => {
+          if (res.code == 200) {
+            message.success(res.msg);
+            history.goBack();
+          } else {
+            message.error(res.msg);
+          }
+        })
+        .finally(() => {
+          setLoading(false);
+        });
     }
   };
 
@@ -394,8 +398,8 @@ const App: React.FC = () => {
       if (res.code == 200) {
         const { contractStartTime, contractEndTime } = res.data;
         const _contractTime = [
-          moment(contractStartTime, 'YYYY-MM-DD'),
-          moment(contractEndTime, 'YYYY-MM-DD'),
+          contractStartTime ? moment(contractStartTime, 'YYYY-MM-DD') : '',
+          contractEndTime ? moment(contractEndTime, 'YYYY-MM-DD') : '',
         ];
         form.setFieldsValue({
           contractTime: _contractTime,
@@ -501,457 +505,457 @@ const App: React.FC = () => {
   return (
     <div className={styles.addWrap}>
       <Spin spinning={loading}>
-      <h3>新增/编辑车辆</h3>
-      <Form
-        name="basic"
-        form={form}
-        className={styles.addForm}
-        labelCol={{ span: 8 }}
-        // labelCol={{ style: { width: 100 } }}
-        wrapperCol={{ span: 16 }}
-        onFinish={showConfirm}
-        onFinishFailed={onFinishFailed}
-        autoComplete="off"
-        labelAlign="right"
-        labelWrap
-        validateMessages={validateMessages}
-      >
-        <div className={styles.title}>管理信息</div>
-        <Row>
-          <Col span={12}>
-            <Form.Item label="所属公司" name="carrierId" rules={[{ required: true }]}>
-              <Select
-                showSearch
-                // value={currentCarrier.companyId}
-                style={{ width: 280 }}
-                options={allCarrier}
-                fieldNames={{ label: 'company', value: 'companyId' }}
-                filterOption={(input, option) => {
-                  return option?.['company'].toLowerCase().includes(input.toLowerCase());
-                }}
-                onChange={changeCarrier}
-              />
-            </Form.Item>
-          </Col>
-          <Col span={12}>
-            <Form.Item label="管理公司" name="manageCompanyCode" rules={[{ required: true }]}>
-              <Select
-                showSearch
-                // value={currentManageCompany.dictValue}
-                style={{ width: 280 }}
-                options={allCarrier}
-                fieldNames={{ label: 'company', value: 'companyId' }}
-                filterOption={(input, option) => {
-                  return option?.['company'].toLowerCase().includes(input.toLowerCase());
-                }}
-                onChange={changeManageCompany}
-              />
-            </Form.Item>
-          </Col>
-        </Row>
-        <Row>
-          <Col span={12}>
-            <Form.Item label="车辆属性" name="carAttributeCode" rules={[{ required: true }]}>
-              <Select
-                // value={currentCarAttribute.dictValue}
-                style={{ width: 280 }}
-                options={carAttributeOptions}
-                fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
-                onChange={changeCarAttribute}
-              />
-            </Form.Item>
-          </Col>
-          <Col span={12}>
-            <Form.Item label="车辆用途" name="carSubAttributeCode" rules={[{ required: true }]}>
-              <Select
-                // value={currentCarSubAttribute.dictValue}
-                style={{ width: 280 }}
-                options={carSubAttributeOptions}
-                fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
-                onChange={changeCarSubAttribute}
-              />
-            </Form.Item>
-          </Col>
-        </Row>
-        <Row>
-          <Col span={12}>
-            <Form.Item label="车辆状态" name="carStateCode" rules={[{ required: true }]}>
-              <Select
-                // value={currentCarState.dictValue}
-                defaultValue={'1'}
-                style={{ width: 280 }}
-                options={carStateOptions}
-                fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
-                onChange={changeCarState}
-              />
-            </Form.Item>
-          </Col>
-          <Col span={12}>
-            <Form.Item label="货运类型" name="orderType" rules={[{ required: true }]}>
-              <Select
-                // value={currentOrderType.dictValue}
-                mode="multiple"
-                style={{ width: 280 }}
-                options={orderTypeOptions}
-                fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
-                onChange={changeOrderType}
-              />
-            </Form.Item>
-          </Col>
-        </Row>
-        <Row>
-          <Col span={12}>
-            <Form.Item label="第一司机" name="driverId" rules={[{ required: true }]}>
-              <Select
-                showSearch
-                // value={currentDriver.driverId}
-                style={{ width: 280 }}
-                options={driverOptions}
-                fieldNames={{ label: 'name&phone', value: 'driverId' }}
-                onChange={changeDriver}
-                filterOption={(input, option) => {
-                  return option?.['name&phone'].toLowerCase().includes(input.toLowerCase());
-                }}
-              />
-            </Form.Item>
-          </Col>
-          <Col span={12}>
-            <Form.Item label="第二司机" name="secondDriverId" rules={[{ required: false }]}>
-              <Select
-                showSearch
-                // value={currentSecondDriver.driverId}
-                style={{ width: 280 }}
-                options={driverOptions}
-                fieldNames={{ label: 'name&phone', value: 'driverId' }}
-                onChange={changeSecondDriver}
-                filterOption={(input, option) => {
-                  return option?.['name&phone'].toLowerCase().includes(input.toLowerCase());
-                }}
-              />
-            </Form.Item>
-          </Col>
-        </Row>
-        <Row>
-          <Col span={12}>
-            <Form.Item
-              label="车主联系方式"
-              name="phoneNumber"
-              rules={[
-                { required: true },
-                () => ({
-                  validator(_, value) {
-                    const reg = /^1[3-9]{1}[0-9]{9}$/;
-                    if (value) {
-                      if (reg.test(value)) {
-                        return Promise.resolve();
-                      } else {
-                        return Promise.reject(new Error('手机号必须符合规范'));
+        <h3>新增/编辑车辆</h3>
+        <Form
+          name="basic"
+          form={form}
+          className={styles.addForm}
+          labelCol={{ span: 8 }}
+          // labelCol={{ style: { width: 100 } }}
+          wrapperCol={{ span: 16 }}
+          onFinish={showConfirm}
+          onFinishFailed={onFinishFailed}
+          autoComplete="off"
+          labelAlign="right"
+          labelWrap
+          validateMessages={validateMessages}
+        >
+          <div className={styles.title}>管理信息</div>
+          <Row>
+            <Col span={12}>
+              <Form.Item label="所属公司" name="carrierId" rules={[{ required: true }]}>
+                <Select
+                  showSearch
+                  // value={currentCarrier.companyId}
+                  style={{ width: 280 }}
+                  options={allCarrier}
+                  fieldNames={{ label: 'company', value: 'companyId' }}
+                  filterOption={(input, option) => {
+                    return option?.['company'].toLowerCase().includes(input.toLowerCase());
+                  }}
+                  onChange={changeCarrier}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item label="管理公司" name="manageCompanyCode" rules={[{ required: true }]}>
+                <Select
+                  showSearch
+                  // value={currentManageCompany.dictValue}
+                  style={{ width: 280 }}
+                  options={allCarrier}
+                  fieldNames={{ label: 'company', value: 'companyId' }}
+                  filterOption={(input, option) => {
+                    return option?.['company'].toLowerCase().includes(input.toLowerCase());
+                  }}
+                  onChange={changeManageCompany}
+                />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row>
+            <Col span={12}>
+              <Form.Item label="车辆属性" name="carAttributeCode" rules={[{ required: true }]}>
+                <Select
+                  // value={currentCarAttribute.dictValue}
+                  style={{ width: 280 }}
+                  options={carAttributeOptions}
+                  fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
+                  onChange={changeCarAttribute}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item label="车辆用途" name="carSubAttributeCode" rules={[{ required: true }]}>
+                <Select
+                  // value={currentCarSubAttribute.dictValue}
+                  style={{ width: 280 }}
+                  options={carSubAttributeOptions}
+                  fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
+                  onChange={changeCarSubAttribute}
+                />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row>
+            <Col span={12}>
+              <Form.Item label="车辆状态" name="carStateCode" rules={[{ required: true }]}>
+                <Select
+                  // value={currentCarState.dictValue}
+                  defaultValue={'1'}
+                  style={{ width: 280 }}
+                  options={carStateOptions}
+                  fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
+                  onChange={changeCarState}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item label="货运类型" name="orderType" rules={[{ required: true }]}>
+                <Select
+                  // value={currentOrderType.dictValue}
+                  mode="multiple"
+                  style={{ width: 280 }}
+                  options={orderTypeOptions}
+                  fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
+                  onChange={changeOrderType}
+                />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row>
+            <Col span={12}>
+              <Form.Item label="第一司机" name="driverId" rules={[{ required: true }]}>
+                <Select
+                  showSearch
+                  // value={currentDriver.driverId}
+                  style={{ width: 280 }}
+                  options={driverOptions}
+                  fieldNames={{ label: 'name&phone', value: 'driverId' }}
+                  onChange={changeDriver}
+                  filterOption={(input, option) => {
+                    return option?.['name&phone'].toLowerCase().includes(input.toLowerCase());
+                  }}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item label="第二司机" name="secondDriverId" rules={[{ required: false }]}>
+                <Select
+                  showSearch
+                  // value={currentSecondDriver.driverId}
+                  style={{ width: 280 }}
+                  options={driverOptions}
+                  fieldNames={{ label: 'name&phone', value: 'driverId' }}
+                  onChange={changeSecondDriver}
+                  filterOption={(input, option) => {
+                    return option?.['name&phone'].toLowerCase().includes(input.toLowerCase());
+                  }}
+                />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row>
+            <Col span={12}>
+              <Form.Item
+                label="车主联系方式"
+                name="phoneNumber"
+                rules={[
+                  { required: true },
+                  () => ({
+                    validator(_, value) {
+                      const reg = /^1[3-9]{1}[0-9]{9}$/;
+                      if (value) {
+                        if (reg.test(value)) {
+                          return Promise.resolve();
+                        } else {
+                          return Promise.reject(new Error('手机号必须符合规范'));
+                        }
                       }
-                    }
-                    return Promise.resolve();
-                  },
-                }),
-              ]}
-            >
-              <Input style={{ width: 280 }} />
-            </Form.Item>
-          </Col>
-        </Row>
+                      return Promise.resolve();
+                    },
+                  }),
+                ]}
+              >
+                <Input style={{ width: 280 }} />
+              </Form.Item>
+            </Col>
+          </Row>
 
-        <div className={styles.title}>车辆信息</div>
-        <Row>
-          <Col span={12}>
-            <Form.Item label="车辆类型" name="carTypeCode" rules={[{ required: true }]}>
-              <Select
-                // value={currentCarType.dictValue}
-                style={{ width: 280 }}
-                options={carTypeOptions}
-                fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
-                onChange={changeCarType}
-              />
-            </Form.Item>
-          </Col>
-          <Col span={12}>
-            <Form.Item
-              label="车牌号"
-              name="plateNumber"
-              rules={[
-                { required: true },
-                () => ({
-                  validator(_, value) {
-                    const reg =
-                      /^[京津沪渝冀豫云辽黑湘皖鲁新苏浙赣鄂桂甘晋蒙陕吉闽贵粤青藏川宁琼使领]{1}[A-Z]{1}[A-Z0-9]{4,5}[A-Z0-9挂学警港澳]{1}$/;
-                    if (value) {
-                      if (reg.test(value)) {
-                        return Promise.resolve();
-                      } else {
-                        return Promise.reject(new Error('车牌号必须符合规范'));
+          <div className={styles.title}>车辆信息</div>
+          <Row>
+            <Col span={12}>
+              <Form.Item label="车辆类型" name="carTypeCode" rules={[{ required: true }]}>
+                <Select
+                  // value={currentCarType.dictValue}
+                  style={{ width: 280 }}
+                  options={carTypeOptions}
+                  fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
+                  onChange={changeCarType}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                label="车牌号"
+                name="plateNumber"
+                rules={[
+                  { required: true },
+                  () => ({
+                    validator(_, value) {
+                      const reg =
+                        /^[京津沪渝冀豫云辽黑湘皖鲁新苏浙赣鄂桂甘晋蒙陕吉闽贵粤青藏川宁琼使领]{1}[A-Z]{1}[A-Z0-9]{4,5}[A-Z0-9挂学警港澳]{1}$/;
+                      if (value) {
+                        if (reg.test(value)) {
+                          return Promise.resolve();
+                        } else {
+                          return Promise.reject(new Error('车牌号必须符合规范'));
+                        }
                       }
-                    }
-                    return Promise.resolve();
-                  },
-                }),
-              ]}
-            >
-              <Input style={{ width: 280 }} disabled={operateType === '编辑'} />
-            </Form.Item>
-          </Col>
-        </Row>
-        <Row>
-          <Col span={12}>
-            <Form.Item label="合同有效期" name="contractTime" rules={[{ required: true }]}>
-              <RangePicker style={{ width: 280 }} onChange={changeRange} />
-            </Form.Item>
-          </Col>
-          <Col span={12}>
-            <Form.Item
-              label="车辆皮重"
-              name="tareWeight"
-              rules={[
-                { required: true },
-                () => ({
-                  validator(_, value) {
-                    if (value) {
-                      if (!isNaN(value) && value > 0 && Number.isInteger(+value)) {
-                        return Promise.resolve();
-                      } else {
-                        return Promise.reject(new Error('车辆皮重必须是正整数'));
+                      return Promise.resolve();
+                    },
+                  }),
+                ]}
+              >
+                <Input style={{ width: 280 }} disabled={operateType === '编辑'} />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row>
+            <Col span={12}>
+              <Form.Item label="合同有效期" name="contractTime" rules={[{ required: true }]}>
+                <RangePicker style={{ width: 280 }} onChange={changeRange} />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                label="车辆皮重"
+                name="tareWeight"
+                rules={[
+                  { required: true },
+                  () => ({
+                    validator(_, value) {
+                      if (value) {
+                        if (!isNaN(value) && value > 0 && Number.isInteger(+value)) {
+                          return Promise.resolve();
+                        } else {
+                          return Promise.reject(new Error('车辆皮重必须是正整数'));
+                        }
                       }
-                    }
-                    return Promise.resolve();
-                  },
-                }),
-              ]}
-            >
-              <Input style={{ width: 280 }} suffix="千克" />
-            </Form.Item>
-          </Col>
-        </Row>
-        <Row>
-          <Col span={12}>
-            <Form.Item
-              label="百公里油耗"
-              name="fuel"
-              rules={[
-                () => ({
-                  validator(_, value) {
-                    if (value) {
-                      if (!isNaN(value) && value > 0 && lessThan2Decimal(value)) {
-                        return Promise.resolve();
-                      } else {
-                        return Promise.reject(new Error('百公里油耗必须是正数且最多两位小数'));
+                      return Promise.resolve();
+                    },
+                  }),
+                ]}
+              >
+                <Input style={{ width: 280 }} suffix="千克" />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row>
+            <Col span={12}>
+              <Form.Item
+                label="百公里油耗"
+                name="fuel"
+                rules={[
+                  () => ({
+                    validator(_, value) {
+                      if (value) {
+                        if (!isNaN(value) && value > 0 && lessThan2Decimal(value)) {
+                          return Promise.resolve();
+                        } else {
+                          return Promise.reject(new Error('百公里油耗必须是正数且最多两位小数'));
+                        }
                       }
-                    }
-                    return Promise.resolve();
-                  },
-                }),
-              ]}
-            >
-              <Input style={{ width: 280 }} suffix="升" />
-            </Form.Item>
-          </Col>
-          <Col span={12}>
-            <Form.Item
-              label="最大装载量"
-              name="grossWeight"
-              rules={[
-                () => ({
-                  validator(_, value) {
-                    if (value) {
-                      if (!isNaN(value) && value > 0 && Number.isInteger(+value)) {
-                        return Promise.resolve();
-                      } else {
-                        return Promise.reject(new Error('最大装载量必须是正整数'));
+                      return Promise.resolve();
+                    },
+                  }),
+                ]}
+              >
+                <Input style={{ width: 280 }} suffix="升" />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                label="最大装载量"
+                name="grossWeight"
+                rules={[
+                  () => ({
+                    validator(_, value) {
+                      if (value) {
+                        if (!isNaN(value) && value > 0 && Number.isInteger(+value)) {
+                          return Promise.resolve();
+                        } else {
+                          return Promise.reject(new Error('最大装载量必须是正整数'));
+                        }
                       }
-                    }
-                    return Promise.resolve();
-                  },
-                }),
-              ]}
-            >
-              <Input style={{ width: 280 }} suffix="千克" />
-            </Form.Item>
-          </Col>
-        </Row>
-        <Row>
-          <Col span={12}>
-            <Form.Item label="车牌颜色" name="licensePlateColorCode" rules={[{ required: true }]}>
-              <Select
-                // value={currentPlateColor.dictValue}
-                style={{ width: 280 }}
-                options={plateColorOptions}
-                fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
-                onChange={changePlateColor}
-              />
-            </Form.Item>
-          </Col>
-          <Col span={12}>
-            <Form.Item label="车辆品牌" name="carBrandCode" rules={[{ required: false }]}>
-              <Select
-                // value={currentCarBrand.dictValue}
-                style={{ width: 280 }}
-                options={carBrandOptions}
-                fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
-                onChange={changeCarBrand}
-              />
-            </Form.Item>
-          </Col>
-        </Row>
-        <Row>
-          <Col span={12}>
-            <Form.Item label="车架号" name="frameNumber" rules={[{ required: false }]}>
-              <Input style={{ width: 280 }} maxLength={17} />
-            </Form.Item>
-          </Col>
-          <Col span={12}>
-            <Form.Item label="燃油种类" name="fuelTypeCode" rules={[{ required: false }]}>
-              <Select
-                // value={currentFuelType.dictValue}
-                style={{ width: 280 }}
-                options={fuelTypeOptions}
-                fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
-                onChange={changeFuelType}
-              />
-            </Form.Item>
-          </Col>
-        </Row>
-        <Row>
-          <Col span={12}>
-            <Form.Item label="车型(国标分类)" name="vehicleType" rules={[{ required: false }]}>
-              <Select
-                style={{ width: 280 }}
-                options={vehicleTypeOptions}
-                fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
-                onChange={changeVehicleType}
-                allowClear
-              />
-            </Form.Item>
-          </Col>
-          <Col span={12}>
-            <Form.Item label="是否挂车" name="trailer" rules={[{ required: false }]}>
-              <Select style={{ width: 280 }} allowClear>
-                <Option value={1}>是</Option>
-                <Option value={2}>否</Option>
-              </Select>
-            </Form.Item>
-          </Col>
-        </Row>
-        <Row>
-          <Col span={12}>
-            <Form.Item label="导航偏好设置" name="trunkRoutePolicy" rules={[{ required: false }]}>
-              <Select
-                style={{ width: 280 }}
-                options={trunkRoutePolicy}
-                fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
-                onChange={changeTrunkRoutePolicy}
-                allowClear
-              />
-            </Form.Item>
-          </Col>
-        </Row>
-        <Row>
-          <Col span={12}>
-            <Form.Item label="车辆内部长宽高" name="carDimensions" rules={[{ required: false }]}>
-              <Input
-                style={{ width: 280 }}
-                suffix="mm"
-                placeholder="示例：4668*1775*1500，限制50字以内"
-                maxLength={50}
-              />
-            </Form.Item>
-          </Col>
-          <Col span={12}>
-            <Form.Item
-              label="车辆图片"
-              name="carPictureFile"
-              rules={[{ required: false }]}
-              style={{ width: '100%' }}
-            >
-              {/* <Dragger {...props} beforeUpload={beforeUpload} accept="image/*">
+                      return Promise.resolve();
+                    },
+                  }),
+                ]}
+              >
+                <Input style={{ width: 280 }} suffix="千克" />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row>
+            <Col span={12}>
+              <Form.Item label="车牌颜色" name="licensePlateColorCode" rules={[{ required: true }]}>
+                <Select
+                  // value={currentPlateColor.dictValue}
+                  style={{ width: 280 }}
+                  options={plateColorOptions}
+                  fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
+                  onChange={changePlateColor}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item label="车辆品牌" name="carBrandCode" rules={[{ required: false }]}>
+                <Select
+                  // value={currentCarBrand.dictValue}
+                  style={{ width: 280 }}
+                  options={carBrandOptions}
+                  fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
+                  onChange={changeCarBrand}
+                />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row>
+            <Col span={12}>
+              <Form.Item label="车架号" name="frameNumber" rules={[{ required: false }]}>
+                <Input style={{ width: 280 }} maxLength={17} />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item label="燃油种类" name="fuelTypeCode" rules={[{ required: false }]}>
+                <Select
+                  // value={currentFuelType.dictValue}
+                  style={{ width: 280 }}
+                  options={fuelTypeOptions}
+                  fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
+                  onChange={changeFuelType}
+                />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row>
+            <Col span={12}>
+              <Form.Item label="车型(国标分类)" name="vehicleType" rules={[{ required: false }]}>
+                <Select
+                  style={{ width: 280 }}
+                  options={vehicleTypeOptions}
+                  fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
+                  onChange={changeVehicleType}
+                  allowClear
+                />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item label="是否挂车" name="trailer" rules={[{ required: false }]}>
+                <Select style={{ width: 280 }} allowClear>
+                  <Option value={1}>是</Option>
+                  <Option value={2}>否</Option>
+                </Select>
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row>
+            <Col span={12}>
+              <Form.Item label="导航偏好设置" name="trunkRoutePolicy" rules={[{ required: false }]}>
+                <Select
+                  style={{ width: 280 }}
+                  options={trunkRoutePolicy}
+                  fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
+                  onChange={changeTrunkRoutePolicy}
+                  allowClear
+                />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row>
+            <Col span={12}>
+              <Form.Item label="车辆内部长宽高" name="carDimensions" rules={[{ required: false }]}>
+                <Input
+                  style={{ width: 280 }}
+                  suffix="mm"
+                  placeholder="示例：4668*1775*1500，限制50字以内"
+                  maxLength={50}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                label="车辆图片"
+                name="carPictureFile"
+                rules={[{ required: false }]}
+                style={{ width: '100%' }}
+              >
+                {/* <Dragger {...props} beforeUpload={beforeUpload} accept="image/*">
                 <p className="ant-upload-drag-icon">
                   <InboxOutlined />
                 </p>
                 <p className="ant-upload-text">点击或拖拽到此上传</p>
                 <p className="ant-upload-hint">支持 .png .jpg等常规图片格式，单张，10M以内</p>
               </Dragger> */}
-              <UploadFile
-                imgPath={imgPath}
-                accept=".png,.jpg,.jpeg,.gif,.webp,.bmp,.svg"
-                beforeUpload={beforeUpload}
-                onChange={resolveCarPicture}
-              />
-            </Form.Item>
-          </Col>
-        </Row>
+                <UploadFile
+                  imgPath={imgPath}
+                  accept=".png,.jpg,.jpeg,.gif,.webp,.bmp,.svg"
+                  beforeUpload={beforeUpload}
+                  onChange={resolveCarPicture}
+                />
+              </Form.Item>
+            </Col>
+          </Row>
 
-        <div className={styles.title}>附加信息</div>
+          <div className={styles.title}>附加信息</div>
 
-        <Row>
-          <Col span={12}>
-            <Form.Item
-              label="保险金额"
-              name="insuranceAmount"
-              rules={[
-                () => ({
-                  validator(_, value) {
-                    if (value) {
-                      if (!isNaN(value) && value > 0 && lessThan2Decimal(value)) {
-                        return Promise.resolve();
-                      } else {
-                        return Promise.reject(new Error('保险金额必须是正数且最多两位小数'));
+          <Row>
+            <Col span={12}>
+              <Form.Item
+                label="保险金额"
+                name="insuranceAmount"
+                rules={[
+                  () => ({
+                    validator(_, value) {
+                      if (value) {
+                        if (!isNaN(value) && value > 0 && lessThan2Decimal(value)) {
+                          return Promise.resolve();
+                        } else {
+                          return Promise.reject(new Error('保险金额必须是正数且最多两位小数'));
+                        }
                       }
-                    }
-                    return Promise.resolve();
-                  },
-                }),
-              ]}
-            >
-              <Input style={{ width: 280 }} suffix="元" />
-            </Form.Item>
-          </Col>
-          <Col span={12}>
-            <Form.Item label="出厂日期" name="productionDate" rules={[{ required: false }]}>
-              <DatePicker style={{ width: 280 }} />
-            </Form.Item>
-          </Col>
-        </Row>
-        <Row>
-          <Col span={12}>
-            <Form.Item label="注册日期" name="registerDate" rules={[{ required: false }]}>
-              <DatePicker style={{ width: 280 }} />
-            </Form.Item>
-          </Col>
-          <Col span={12}>
-            <Form.Item
-              label="行驶证有效期"
-              name="validityDrivingLicense"
-              rules={[{ required: false }]}
-            >
-              <DatePicker style={{ width: 280 }} />
-            </Form.Item>
-          </Col>
-        </Row>
-        <Row>
-          <Col span={12}>
-            <Form.Item label="行驶证号" name="licenseNo" rules={[{ required: false }]}>
-              <InputNumber style={{ width: 280 }} maxLength={12} />
-            </Form.Item>
-          </Col>
-          <Col span={12}>
-            <Form.Item label="备注" name="remark" rules={[{ required: false }]}>
-              <TextArea rows={2} style={{ width: 280 }} maxLength={1000} showCount />
-            </Form.Item>
-          </Col>
-        </Row>
-        <Form.Item wrapperCol={{ offset: 8, span: 16 }}>
-          <Button type="primary" htmlType="submit">
-            提审
-          </Button>
-          <Button htmlType="button" onClick={cancelSubmit} style={{ marginLeft: '40px' }}>
-            取消
-          </Button>
-        </Form.Item>
-      </Form>
+                      return Promise.resolve();
+                    },
+                  }),
+                ]}
+              >
+                <Input style={{ width: 280 }} suffix="元" />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item label="出厂日期" name="productionDate" rules={[{ required: false }]}>
+                <DatePicker style={{ width: 280 }} />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row>
+            <Col span={12}>
+              <Form.Item label="注册日期" name="registerDate" rules={[{ required: false }]}>
+                <DatePicker style={{ width: 280 }} />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                label="行驶证有效期"
+                name="validityDrivingLicense"
+                rules={[{ required: false }]}
+              >
+                <DatePicker style={{ width: 280 }} />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row>
+            <Col span={12}>
+              <Form.Item label="行驶证号" name="licenseNo" rules={[{ required: false }]}>
+                <InputNumber style={{ width: 280 }} maxLength={12} />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item label="备注" name="remark" rules={[{ required: false }]}>
+                <TextArea rows={2} style={{ width: 280 }} maxLength={1000} showCount />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Form.Item wrapperCol={{ offset: 8, span: 16 }}>
+            <Button type="primary" htmlType="submit">
+              提审
+            </Button>
+            <Button htmlType="button" onClick={cancelSubmit} style={{ marginLeft: '40px' }}>
+              取消
+            </Button>
+          </Form.Item>
+        </Form>
       </Spin>
     </div>
   );
