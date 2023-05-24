@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2023-05-24 11:06:48
+ * @LastEditTime: 2023-05-24 11:17:50
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -373,7 +373,7 @@ export default function Index() {
             // </Button>,
             <Button
               key="4"
-              // style={{ display: isAdmin ? 'block' : 'none' }}
+              style={{ display: isAdmin ? 'block' : 'none' }}
               disabled={!selectRowKey.length}
               onClick={showRelation}
             >
