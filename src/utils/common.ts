@@ -3,19 +3,23 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2023-04-20 14:07:01
+ * @LastEditTime: 2023-05-09 10:08:43
  */
 import env from './env';
+import { iframeSrcObj } from '@/utils/iframeUrl';
 // 静态图片位置
 export const IMAGE_PATH = `./images`;
 // 腾讯地图key
 export const mapKey = 'XGDBZ-AWIL4-WQ7UD-XMGAN-WTA3J-3UFF5';
 // 备注输入字数限制
 export const MAX_LENGTH = 100;
+// 订单调度运输节点“装货点”，“卸货点”最多新增数量限制
+export const MAX_NODE_LIMIT = 10;
 // 承运商管理-新建按钮跳转页面
 // 测试环境：https://10.35.2.20:17888/wui/index.html?v=1681970745407#/?_key=n54b90
 // 生产环境：https://oa.tianbang.com:17888/wui/index.html?v=1681970812502#/?_key=ayrhd4
-export const OAurl='https://10.35.2.20:17888/wui/index.html?v=1681970745407#/?_key=n54b90'
+// export const OAurl = 'https://10.35.2.20:17888/wui/index.html';
+export const OAurl = iframeSrcObj.OAurl;
 // 订单类型
 export const orderTypeList = {
   0: '全部',

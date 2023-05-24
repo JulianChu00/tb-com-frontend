@@ -6,10 +6,10 @@
  * @LastEditTime: 2022-09-29 09:51:18
  */
 
-import React, { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Button, message } from 'antd';
 import { history, useActivate } from 'umi';
-import type { ProColumns, ProFormInstance } from '@ant-design/pro-components';
+import type { ProFormInstance } from '@ant-design/pro-components';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
@@ -17,12 +17,12 @@ import { logisticsOrderStatusList, orderStatusList, urgentStatusList } from '@/u
 import { getOrderColdList, getModelFile } from '@/services/Logistics';
 import { getDictDataList, getOwnRoleRegionList } from '@/services/Common';
 
-import OrganizationTreeSelect from '@/components/organization/OrganizationTreeSelect';
 import UploadFileModal from '@/components/Upload/UploadFileModal';
-import { downloadUrl, exportData, getFormatDate, getCurrentDate } from '@/utils/utils';
+import { downloadUrl, exportData, getCurrentDate } from '@/utils/utils';
 import moment from 'moment';
 
 export default function ColdOrderListManage() {
+  const ref = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
   const [queryParams, setQueryParams] = useState({}); //查询参数
   const [exportLoading, setExportLoading] = useState(false); //导出loading
@@ -30,11 +30,6 @@ export default function ColdOrderListManage() {
   const [dictData, setDictData] = useState({}); //订单类型
   const [deptList, setDeptList] = useState([]); //组织&部门列表
 
-  // 缓存组件激活时触发
-  useActivate(() => {
-    if (!sessionStorage.getItem('alive')) reset();
-    getUserRegionList();
-  });
   // 获取冷链订单类型
   const queryDictData = () => {
     getDictDataList({ dictType: 'sales_order_type' }).then((res: any) => {
@@ -55,24 +50,38 @@ export default function ColdOrderListManage() {
     });
   };
   // 格式化数据成valueEnum格式
-  const formatDept = (deptList:Array<[]>)=>{
-    const result = {}
-    deptList.forEach((item:any)=>{
-      result[item.deptId] = item.deptName
-    })
-    return result
-  }
+  const formatDept = (deptList: Array<[]>) => {
+    const result = {};
+    deptList.forEach((item: any) => {
+      result[item.deptId] = item.deptName;
+    });
+    return result;
+  };
   // 获取当前登录人对应角色大区列表
   const getUserRegionList = () => {
-    getOwnRoleRegionList().then((res:any)=>{
-      if(res.code==200){
-        setDeptList(res.data)
+    getOwnRoleRegionList().then((res: any) => {
+      if (res.code == 200) {
+        setDeptList(res.data);
       }
-    })
+    });
   };
+  // 刷新列表
+  const refreshData = () => {
+    ref?.current?.reload(); // 刷新表格数据
+  };
+  // 重置列表
+  const reset = () => {
+    ref?.current?.reset();
+  };
+  // 缓存组件激活时触发
+  useActivate(() => {
+    if (!sessionStorage.getItem('alive')) reset();
+    getUserRegionList();
+    refreshData();
+  });
   useEffect(() => {
     queryDictData();
-    getUserRegionList()
+    getUserRegionList();
   }, []);
   const columns = [
     {
@@ -276,7 +285,6 @@ export default function ColdOrderListManage() {
     },
   ];
 
-  const ref = useRef<ActionType>();
   // 表格loading
   const [useLoading, setLoading] = useState(false);
   const [uploadModalVisible, setUploadModalVisible] = useState(false); //上传文件弹窗
@@ -288,14 +296,6 @@ export default function ColdOrderListManage() {
       pathname: '/logistics/coldOrder/coldDispatch',
       query: { orderNo },
     });
-  };
-  // 刷新列表
-  const refreshData = () => {
-    ref?.current?.reload(); // 刷新表格数据
-  };
-  // 重置列表
-  const reset = () => {
-    ref?.current?.reset();
   };
   const onChange = (file: any) => {
     setUploadFile(file);

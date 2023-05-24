@@ -70,7 +70,7 @@ interface DataType {
   feeCalcType: string;
   freightAttributionId: number;
   freightAttributionName: string;
-  freightUnitPrice: number;
+  feePrice: number;
   fuelInAdvance: number;
   goodsName: string;
   goodsQuantity: number;
@@ -241,8 +241,10 @@ function FeedTable(props: any, ref: any) {
       settleTimeEnd: settleTime && moment(settleTime[1]).format('YYYY-MM-DD'),
       stateOperateTimeStart: stateOperateTime && moment(stateOperateTime[0]).format('YYYY-MM-DD'),
       stateOperateTimeEnd: stateOperateTime && moment(stateOperateTime[1]).format('YYYY-MM-DD'),
-      transportCreateTimeStart: transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
-      transportCreateTimeEnd: transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
+      transportCreateTimeStart:
+        transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
+      transportCreateTimeEnd:
+        transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
       specialSwitch:
         Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
     };
@@ -262,8 +264,15 @@ function FeedTable(props: any, ref: any) {
       formParams[key] =
         typeof formParams[key] === 'string' ? formParams[key].trim() : formParams[key];
     }
-    const { settleTime, stateOperateTime, transportCreateTime, carrierName, stateDesc, plateNumber, ...restParams } =
-      formParams;
+    const {
+      settleTime,
+      stateOperateTime,
+      transportCreateTime,
+      carrierName,
+      stateDesc,
+      plateNumber,
+      ...restParams
+    } = formParams;
     const queryParams = {
       ...restParams,
       settleTimeStart: settleTime ? moment(settleTime[0]).format('YYYY-MM-DD') : '',
@@ -272,14 +281,16 @@ function FeedTable(props: any, ref: any) {
         ? moment(stateOperateTime[0]).format('YYYY-MM-DD')
         : '',
       stateOperateTimeEnd: stateOperateTime ? moment(stateOperateTime[1]).format('YYYY-MM-DD') : '',
-      transportCreateTimeStart: transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
-      transportCreateTimeEnd: transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
+      transportCreateTimeStart:
+        transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
+      transportCreateTimeEnd:
+        transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
     };
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
       queryParams[key] = paramsItem || [];
     }
-       // 如果是点击当前行操作
+    // 如果是点击当前行操作
     // 优先考虑行操作  其次是勾选数据 再次是查询参数
     const params = record?.id
       ? { settleIdList: [record.id] }
@@ -304,8 +315,8 @@ function FeedTable(props: any, ref: any) {
   const refreshData = () => {
     // ref?.current?.reload(); // 刷新表格数据
     queryCustomerFeedList();
-    setSelectedRowKeys([])
-    setSelectedRows([])
+    setSelectedRowKeys([]);
+    setSelectedRows([]);
   };
 
   const handleReset = () => {
@@ -519,29 +530,29 @@ function FeedTable(props: any, ref: any) {
       }
       return;
     }
-   // 再次修订
-   if (buttonType === 'rollback') {
-    if (dataParams.length) {
-      handleSaveData(dataParams, () => {
+    // 再次修订
+    if (buttonType === 'rollback') {
+      if (dataParams.length) {
+        handleSaveData(dataParams, () => {
+          handlePigRollback(restRecord);
+        });
+      } else {
         handlePigRollback(restRecord);
-      });
-    } else {
-      handlePigRollback(restRecord);
+      }
+      return;
     }
-    return;
-  }
-  // 重新结算
-  if (buttonType === 'resettlement') {
-    const data=selectedRows.map((it:any)=>it.transportOrderNo)
-    handleResetSettlement(data);
-    return;
-  }
+    // 重新结算
+    if (buttonType === 'resettlement') {
+      const data = selectedRows.map((it: any) => it.transportOrderNo);
+      handleResetSettlement(data);
+      return;
+    }
     return;
   };
 
   // 点击运输单号 跳转运输单详情页
   const goToTransportOrderDetail = (orderNo: string) => {
-    openNewRoute(`/#/logistics/transportOrder/transportOrderDetail?transportOrderNo=${orderNo}`)
+    openNewRoute(`/#/logistics/transportOrder/transportOrderDetail?transportOrderNo=${orderNo}`);
     // history.push(`/logistics/transportOrder/transportOrderDetail?transportOrderNo=${orderNo}`);
   };
   // 人工计算
@@ -642,7 +653,7 @@ function FeedTable(props: any, ref: any) {
       ...currentRow,
     };
     const inputArr = [
-      'freightUnitPrice',
+      'feePrice',
       'totalMileage',
       'navigationMileage',
       'settlementMileage',
@@ -667,7 +678,7 @@ function FeedTable(props: any, ref: any) {
       ...currentRow,
     };
     const inputArr = [
-      'freightUnitPrice',
+      'feePrice',
       'totalMileage',
       'navigationMileage',
       'settlementMileage',
@@ -933,8 +944,8 @@ function FeedTable(props: any, ref: any) {
     },
     {
       title: '运费单价(元)',
-      dataIndex: 'freightUnitPrice',
-      key: 'freightUnitPrice',
+      dataIndex: 'feePrice',
+      key: 'feePrice',
       width: 100,
       align: align,
       ellipsis: true,
@@ -943,12 +954,12 @@ function FeedTable(props: any, ref: any) {
         if (record.id === editRowkey) {
           return (
             <InputNumber
-              value={record.freightUnitPrice}
+              value={record.feePrice}
               style={{ width: '100%' }}
               controls={false}
               precision={2}
               onChange={(value) => {
-                handleInputChange(value, 'freightUnitPrice', record.id);
+                handleInputChange(value, 'feePrice', record.id);
               }}
             />
           );
@@ -986,7 +997,7 @@ function FeedTable(props: any, ref: any) {
           },
         },
         {
-          title: '导航里程',
+          title: '全程导航里程',
           dataIndex: 'navigationMileage',
           key: 'navigationMileage',
           width: 100,
@@ -1002,6 +1013,54 @@ function FeedTable(props: any, ref: any) {
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'navigationMileage', record.id);
+                  }}
+                />
+              );
+            }
+            return <span>{text}</span>;
+          },
+        },
+        {
+          title: '重车里程',
+          dataIndex: 'heavyVehicleMileage',
+          key: 'heavyVehicleMileage',
+          width: 100,
+          align: align,
+          search: false,
+          render: (text: string, record: any) => {
+            if (record.id === editRowkey) {
+              return (
+                <InputNumber
+                  value={text}
+                  style={{ width: '100%' }}
+                  controls={false}
+                  precision={2}
+                  onChange={(value) => {
+                    handleInputChange(value, 'heavyVehicleMileage', record.id);
+                  }}
+                />
+              );
+            }
+            return <span>{text}</span>;
+          },
+        },
+        {
+          title: '重车导航里程',
+          dataIndex: 'loadedVehicleNavigationMileage',
+          key: 'loadedVehicleNavigationMileage',
+          width: 100,
+          align: align,
+          search: false,
+          render: (text: string, record: any) => {
+            if (record.id === editRowkey) {
+              return (
+                <InputNumber
+                  value={text}
+                  style={{ width: '100%' }}
+                  controls={false}
+                  precision={2}
+                  onChange={(value) => {
+                    handleInputChange(value, 'loadedVehicleNavigationMileage', record.id);
                   }}
                 />
               );
@@ -1518,7 +1577,6 @@ function FeedTable(props: any, ref: any) {
         loading={loading}
         actionRef={tableRef}
         rowSelection={rowSelection}
-
         formRef={formRef}
         pagination={false}
         options={false}

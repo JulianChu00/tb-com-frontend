@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-19 08:32:28
- * @LastEditTime: 2023-05-24 14:11:02
+ * @LastEditTime: 2023-05-24 14:59:28
  */
 
 import { useEffect, useState, useRef } from 'react';
@@ -804,3 +804,15 @@ export function toHoursAndMinutes(totalMinutes) {
   const minutes = totalMinutes % 60;
   return `${hours}小时${minutes > 0 ? ` ${minutes}分钟` : ''}`;
 }
+/**
+ * @description:当前用户角色是否包含特定角色
+ * @param  currentUserRole:当前用户角色  roles:符合条件的角色
+ * @returns 
+ */
+export const getRolesAuthority = (currentUserRole, roles) => {
+  let result =
+    currentUserRole.filter((i) => {
+      return roles.includes(i);
+    }) || [];
+  return result.length;
+};

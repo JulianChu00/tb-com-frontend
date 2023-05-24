@@ -503,9 +503,10 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
                       return (
                         <>
                           <span>
-                            当前选择的装货场/卸货场对应的运费归属公司与系统中维护的不一致或不存在，请检查确认！！
+                            您选择的运费归属公司与装/卸货场对应的归属公司不一致，请检查确认！
+                            如已确认，请忽略该提示！
                           </span>
-                          <span style={{ color: '#e21717' }}>(点击红色感叹号关闭)</span>
+                          <span style={{ color: '#e21717' }}>(点击红色感叹号关闭浮窗)</span>
                         </>
                       );
                     }}

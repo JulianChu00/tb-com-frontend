@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:52
- * @LastEditTime: 2023-04-26 14:01:34
+ * @LastEditTime: 2023-05-24 14:56:54
  */
 export default [
   {
@@ -84,6 +84,27 @@ export default [
         path: '/expense/customer',
         name: '客户(汉世伟)结算',
         component: './expense/customerSettlement/Index',
+      },
+    ],
+  },
+  {
+    path: '/regionexpense',
+    name: '大区费用清单',
+    icon: 'AuditOutlined',
+    routes: [
+      {
+        path: '/regionexpense',
+        redirect: '/regionexpense/centerSettlement',
+      },
+      {
+        path: '/regionexpense/center',
+        name: '大区-中心结算',
+        component: './regionexpense/centerSettlement/Index',
+      },
+      {
+        path: '/regionexpense/carrier',
+        name: '大区-承运商结算',
+        component: './regionexpense/carrierSettlement/Index',
       },
     ],
   },
@@ -197,6 +218,11 @@ export default [
             component: './logistics/coldChainTransManage/ColdTransportPage',
           },
         ],
+      },
+      {
+        path: '/logistics/mileageProofManage',
+        name: '里程校对管理',
+        component: './logistics/mileageProofManage/Index',
       },
     ],
   },

@@ -4,11 +4,11 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-05-08 08:31:53
+ * @LastEditTime: 2023-05-17 08:42:00
  */
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { CheckCircleFilled, LeftOutlined } from '@ant-design/icons';
-import { Space, Button, Modal, message, Input, InputNumber } from 'antd';
+import { Space, Button, Modal, message, Input } from 'antd';
 import { history } from 'umi';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import BasicMag from '../orderListManage/components/BasicMag';
@@ -28,7 +28,7 @@ import {
   checkCarCarrierDriverBatch,
 } from '@/services/Logistics';
 import { Loading } from '@/components/Loading';
-import { getDictByType } from '@/services/System';
+import AbnormalModal from '@/components/OrderDialog/AbnormalModal';
 const getArraySum = (arr: any, filed: string) => {
   let sum = 0;
   arr.map((item: any) => {
@@ -53,6 +53,8 @@ export default function TransportOrderDetail(props: object) {
   const [cancelModalVisible, setCancelModalVisible] = useState(false); //取消运输单确认弹窗
   const [differentUser, setDifferentUser] = useState(false);
   const [mapVisible, setMapVisible] = useState(false); //地图弹窗
+  const [abnormalVisible, setAbnormalVisible] = useState(false); // 连续性里程校对弹窗
+  const [abnormalList, setAbnormalList] = useState([]); // 连续性里程校对列表
   const getOrderDetail = async () => {
     setLoading(true);
     try {
@@ -64,6 +66,8 @@ export default function TransportOrderDetail(props: object) {
         return;
       }
       const { transportGoodsList, transportOrderInfo, mileageAndFeeInfo } = result.data;
+      const journeyInfo = mileageAndFeeInfo.journeyInfo || {};
+
       const deathQuantitySum = getArraySum(transportGoodsList, 'deathQuantity');
       const lackQuantitySum = getArraySum(transportGoodsList, 'lackQuantity');
       const lossQuantitySum = getArraySum(transportGoodsList, 'lossQuantity');
@@ -88,9 +92,11 @@ export default function TransportOrderDetail(props: object) {
         mileageAndFeeInfo: {
           ...mileageAndFeeInfo,
           journeyInfo: {
-            ...mileageAndFeeInfo.journeyInfo,
-            gpsFullMileage: gpsFullMileage || 0,
-            gpsLoadedVehicleMileage: gpsLoadedVehicleMileage || 0,
+            ...journeyInfo,
+            loadedVehicleMileage:
+              transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                ? journeyInfo.loadedVehicleMileage
+                : result.data.loadingAndUnloadingMileage,
           },
         },
       });
@@ -113,6 +119,7 @@ export default function TransportOrderDetail(props: object) {
     const { nodeRequiredList } = data;
     let beginNode: any, endNode: any;
     nodeRequiredList.forEach((node: any) => {
+      // 第一个装货点-起点
       if (node.nodeCode == '1') beginNode = node;
       if (node.nodeCode == '4') endNode = node;
     });
@@ -212,38 +219,38 @@ export default function TransportOrderDetail(props: object) {
           (ele.orderGoodsRequired == 1 && !ele.orderGoodsValue) ||
           (ele.attachmentRequired == 1 && !ele.attachmentValue)
         ) {
-          reject([false, '请通知司机完善节点信息后再操作']);
+          return reject([false, '请通知司机完善节点信息后再操作']);
         }
       });
 
       // 订单页面---校验
       // if (from == 'orderList') {
-        transportGoodsList.forEach((ele: any) => {
-          const existDataP = allPigType.filter((it: any) => it.dictValue === ele.goodsType) || [];
-          const existDataF = allFeedType.filter((it: any) => it.dictValue === ele.goodsType) || [];
+      transportGoodsList.forEach((ele: any) => {
+        const existDataP = allPigType.filter((it: any) => it.dictValue === ele.goodsType) || [];
+        const existDataF = allFeedType.filter((it: any) => it.dictValue === ele.goodsType) || [];
 
-          if (!existDataP.length && !existDataF.length) {
-            reject([false, '请完善货物信息']);
-          }
-        });
+        if (!existDataP.length && !existDataF.length) {
+          return reject([false, '请完善货物信息']);
+        }
+      });
       // }
 
       for (const key in journeyInfo) {
         if (Object.prototype.hasOwnProperty.call(journeyInfo, key) && validateKey.includes(key)) {
           if (journeyInfo[key] === null) {
-            reject([false, null]);
+            return reject([false, null]);
           }
         }
         if (Object.prototype.hasOwnProperty.call(journeyInfo, key) && requiredKey.includes(key)) {
           if (!Number(journeyInfo[key]) || journeyInfo[key] < 0) {
-            reject([false, null]);
+            return reject([false, null]);
           }
         }
       }
       for (const key in freightInfo) {
         if (Object.prototype.hasOwnProperty.call(freightInfo, key) && validateKey.includes(key)) {
           if (freightInfo[key] === null) {
-            reject([false, null]);
+            return reject([false, null]);
           }
         }
       }
@@ -293,8 +300,10 @@ export default function TransportOrderDetail(props: object) {
         return;
       }
       setEditSuccessVisible(true);
+      setAbnormalList(result?.data ?? []);
     } catch (error: any) {
       setLoading(false);
+      setAbnormalList([]);
       message.error(error);
     }
   };
@@ -424,6 +433,12 @@ export default function TransportOrderDetail(props: object) {
   return (
     <div className={styles.dispatchWarp}>
       {/* {orderDetail?.orderInfo?.loadingFarm ? <MapModal {...mapPorps} /> : ''} */}
+      <AbnormalModal
+        multiple={true}
+        visible={abnormalVisible}
+        data={abnormalList}
+        setVisible={setAbnormalVisible}
+      />
       <MapModal {...mapPorps} />
       {cancelModalVisible ? <CancelModel {...cancelModalProps} /> : ''}
       <Loading show={loading} tip="加载中" />
@@ -574,6 +589,7 @@ export default function TransportOrderDetail(props: object) {
         visible={editSuccessVisible}
         closable={false}
         destroyOnClose={true}
+        maskClosable={false}
         centered={true}
         onCancel={() => {
           setEditSuccessVisible(false);
@@ -594,6 +610,19 @@ export default function TransportOrderDetail(props: object) {
           >
             关闭
           </Button>,
+          abnormalList?.length ? (
+            <Button
+              type="primary"
+              key="abnormal"
+              size="large"
+              style={{ marginLeft: 40 }}
+              onClick={() => {
+                setAbnormalVisible(true);
+              }}
+            >
+              查看里程校对异常
+            </Button>
+          ) : null,
         ]}
       >
         <div className={styles.tipImg}>

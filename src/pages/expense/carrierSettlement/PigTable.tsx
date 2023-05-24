@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-04-27 15:50:11
+ * @LastEditTime: 2023-05-09 10:07:25
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -324,8 +324,8 @@ function PigTable(props: any, ref: any) {
   const refreshData = () => {
     // ref?.current?.reload(); // 刷新表格数据
     queryCarrierPigList();
-    setSelectedRowKeys([])
-    setSelectedRows([])
+    setSelectedRowKeys([]);
+    setSelectedRows([]);
   };
 
   const handleReset = () => {
@@ -918,7 +918,7 @@ function PigTable(props: any, ref: any) {
               value={record.freightAttributionId}
               labelInValue={true}
               filterOption={(input, option) => {
-                return option?.depName.toLowerCase().includes(input.toLowerCase());
+                return (option?.label ?? '').includes(input);
               }}
               onChange={(value) => {
                 handleInputChange(value, 'freightAttributionId', record.id);
@@ -928,6 +928,14 @@ function PigTable(props: any, ref: any) {
         }
         return <span>{record.freightAttributionName}</span>;
       },
+    },
+    {
+      title: '运费单价',
+      dataIndex: 'feePrice',
+      key: 'feePrice',
+      width: 100,
+      align: align,
+      search: false,
     },
     {
       title: '货物数据',
@@ -1000,6 +1008,30 @@ function PigTable(props: any, ref: any) {
       },
     },
     {
+      title: '全程导航里程（KM）',
+      dataIndex: 'navigationMileage',
+      key: 'navigationMileage',
+      width: 120,
+      align: align,
+      search: false,
+      render: (text: number, record: any) => {
+        if (record.id === editRowkey) {
+          return (
+            <InputNumber
+              style={{ width: '100%' }}
+              value={text}
+              controls={false}
+              precision={2}
+              onInput={(value) => {
+                handleInputChange(value, 'navigationMileage', record.id);
+              }}
+            />
+          );
+        }
+        return <span>{text}</span>;
+      },
+    },
+    {
       title: '重车里程（KM）',
       dataIndex: 'heavyVehicleMileage',
       key: 'heavyVehicleMileage',
@@ -1020,6 +1052,30 @@ function PigTable(props: any, ref: any) {
         //     />
         //   );
         // }
+        return <span>{text}</span>;
+      },
+    },
+    {
+      title: '重车导航里程（KM）',
+      dataIndex: 'loadedVehicleNavigationMileage',
+      key: 'loadedVehicleNavigationMileage',
+      width: 120,
+      align: align,
+      search: false,
+      render: (text: number, record: any) => {
+        if (record.id === editRowkey) {
+          return (
+            <InputNumber
+              style={{ width: '100%' }}
+              value={text}
+              controls={false}
+              precision={2}
+              onInput={(value) => {
+                handleInputChange(value, 'loadedVehicleNavigationMileage', record.id);
+              }}
+            />
+          );
+        }
         return <span>{text}</span>;
       },
     },

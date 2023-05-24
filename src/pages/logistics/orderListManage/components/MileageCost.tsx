@@ -1,16 +1,10 @@
-/*
- * @fileTile:
- * @Description:
- * @Autor: zsf
- * @Date: 2022-07-29 08:46:19
- * @LastEditTime: 2023-05-17 08:28:13
- */
+
 /*
  * @fileTile: 里程&费用信息
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2023-04-07 14:09:47
+ * @LastEditTime: 2023-05-24 14:57:55
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -59,6 +53,7 @@ export default function MileageCost(props: any) {
   const [currentKey, setCurrentKey] = useState(''); //当前查询的导航里程
   const [trunkRoutePolicy, setTrunkRoutePolicy] = useState([]); //当货车路线策略
   const [trunkRoutePolicyVisible, setTrunkRoutePolicyVisible] = useState(false); //当货车路线策略选择弹窗
+  const [calcLoading, setCalcLoading] = useState(false); // 自动核算loading
   const { detailInfo, updateData, setMapVisible } = props;
   const transportOrderInfo = detailInfo.transportOrderInfo || {};
   const mileageAndFeeInfo = detailInfo.mileageAndFeeInfo || {};
@@ -195,7 +190,7 @@ export default function MileageCost(props: any) {
 
   // 获取重车导航里程
   const handleGetDis = (name: string) => {
-    let params = getMapParams(name);
+    const params = getMapParams(name);
     if (!params) return;
     setTrunkRoutePolicyVisible(true);
     setCurrentKey(name);
@@ -213,7 +208,7 @@ export default function MileageCost(props: any) {
       return;
     }
 
-    let params = getMapParams(currentKey);
+    const params = getMapParams(currentKey);
     setLoading(true);
     getTruckDistanceOnline({
       ...params,
@@ -271,11 +266,54 @@ export default function MileageCost(props: any) {
   };
   // 查看轨迹
   const handlePreview = (name: string) => {
-    let params = getMapParams(name);
+    const params = getMapParams(name);
     if (!params) return;
 
     setMapVisible(true);
     publish('initMap', { ...params, name, trunkRoutePolicy });
+  };
+  // 自动核算
+  const autoCalc = () => {
+    const { belongRegion, deptName, transportOrderNo } = transportOrderInfo;
+    const {
+      fillInMileage,
+      navigationMileage,
+      loadedVehicleMileage,
+      loadedVehicleNavigationMileage,
+    } = journeyInfo;
+    if (
+      !fillInMileage ||
+      !navigationMileage ||
+      !loadedVehicleMileage ||
+      !loadedVehicleNavigationMileage
+    ) {
+      message.error('请先填写其他必填里程信息');
+      return;
+    }
+    setCalcLoading(true);
+    const params = {
+      belongRegion: belongRegion || deptName,
+      transportOrderNo,
+      fillInMileage,
+      navigationMileage,
+      loadedVehicleMileage,
+      loadedVehicleNavigationMileage,
+    };
+    handleAutoCalc(params)
+      .then((res: any) => {
+        setCalcLoading(false);
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        inputOnChange(res?.data || 0, journeyInfo, 'journeyInfo.settlementMileage');
+        message.success(res.msg);
+      })
+      .catch((err: any) => {
+        setCalcLoading(false);
+        console.log(err);
+        message.error(err);
+      });
   };
   const trunkRoutePolicyModalProps = {
     trunkRoutePolicyVisible,
@@ -301,7 +339,7 @@ export default function MileageCost(props: any) {
             options={allCompany}
             fieldNames={{ label: 'depName', value: 'depId' }}
             filterOption={(input, option) => {
-              return option?.['depName'].toLowerCase().includes(input.toLowerCase());
+              return option?.depName.toLowerCase().includes(input.toLowerCase());
             }}
             onChange={(e) => {
               changeCompany(e);
@@ -380,7 +418,7 @@ export default function MileageCost(props: any) {
         )}
       </Descriptions>
       <Row className={styles.mileWarp}>
-        <Col span={12}>
+        <Col xs={24} sm={24} md={24} lg={24} xl={12} xxl={12}>
           <Descriptions title="里程信息" bordered column={2}>
             <Descriptions.Item label="*全程里程" className={styles.rowStyle}>
               <InputNumber
@@ -666,6 +704,22 @@ export default function MileageCost(props: any) {
                   }}
                 />
               </Tooltip>
+              {isPigOrder ? (
+                <Button
+                  type="primary"
+                  size="small"
+                  loading={calcLoading}
+                  style={{ marginLeft: 14 }}
+                  onClick={autoCalc}
+                  disabled={
+                    transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                  }
+                >
+                  自动核算
+                </Button>
+              ) : (
+                ''
+              )}
               <div
                 style={{
                   fontSize: 10,
@@ -843,7 +897,7 @@ export default function MileageCost(props: any) {
             </Descriptions.Item>
           </Descriptions>
         </Col>
-        <Col span={12}>
+        <Col xs={24} sm={24} md={24} lg={24} xl={12} xxl={12}>
           <Descriptions title="费用信息" bordered column={2} className={styles.rowStyle}>
             <Descriptions.Item label="垫付过路费" className={styles.rowStyle}>
               <InputNumber
