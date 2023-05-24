@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Modal, Button, message, Table, Input, Popconfirm, Space } from 'antd';
+import { Modal, Button, message, Table, Input, Popconfirm, Space, Select } from 'antd';
 import { queryItemListForFarmByFeeCode, updateItemRule, deleteRowById } from '@/services/Rules';
 import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { useModel } from 'umi';
+import { getOwnRoleRegionList } from '@/services/Common';
+
 import CustomCascader from '@/components/CascaderCustom';
 interface modalProps {
   currentRow: object;
@@ -21,7 +23,15 @@ const FeedModal: React.FC<modalProps> = (props) => {
   const [sourceTableData, setSourceTableData] = useState([]);
   const { feedModalVisible, setFeedModalVisible, currentRow, allLevelLoadingFactory } = props;
   const { ruleCode, tonnageFeeCode: feeCode } = currentRow;
-
+  const [deptList, setDeptList] = useState([]); //大区列表
+  // 获取当前登录人对应角色大区列表
+  const getUserRegionList = () => {
+    getOwnRoleRegionList().then((res: any) => {
+      if (res.code == 200) {
+        setDeptList(res.data);
+      }
+    });
+  };
   const ableColumns = [
     {
       title: '装货场名称',
@@ -77,6 +87,32 @@ const FeedModal: React.FC<modalProps> = (props) => {
     },
   ];
   let columns = [
+    {
+      title: '所属大区',
+      dataIndex: 'deptName',
+      key: 'deptName',
+      width: 150,
+      render: (text: any, record: any) => {
+        return !record.isEditing ? (
+          <span>{text}</span>
+        ) : (
+          <Select
+            onChange={(e) => handleUpdateRow(record, 'deptId', e)}
+            value={record.deptId}
+            labelInValue
+            style={{ width: '100%' }}
+          >
+            {deptList.map((it: any) => {
+              return (
+                <Select.Option key={it.deptId} value={it.deptId}>
+                  {it.deptName}
+                </Select.Option>
+              );
+            })}
+          </Select>
+        );
+      },
+    },
     {
       title: '结算价格（元/吨）',
       dataIndex: 'unitPrice',
@@ -264,6 +300,12 @@ const FeedModal: React.FC<modalProps> = (props) => {
         unloadingFactoryName: option?.label,
         unloadingFactoryCode: option?.value,
       };
+    } else if (key === 'deptId') {
+      newData = {
+        ...row,
+        deptId: option?.value,
+        deptName: option?.label,
+      };
     } else {
       newData = {
         ...row,
@@ -343,6 +385,7 @@ const FeedModal: React.FC<modalProps> = (props) => {
 
   useEffect(() => {
     queryDetail();
+    getUserRegionList();
   }, []);
   return (
     <>
