@@ -119,6 +119,17 @@ export const layout: RunTimeLayoutConfig = ({ initialState }) => {
     // },
     onPageChange: () => {
       const { location } = history;
+      const { pathname } = location;
+
+      // 离开运输单详情页面 就清空gps页面存储在本地的里程数据
+      const pathArr = [
+        '/logistics/transportOrder/transportOrderDetail',
+        '/logistics/transportOrder/GPSDetail',
+      ];
+      if (!pathArr.includes(pathname)) {
+        localStorage.removeItem('gpsLoadedVehicleMileage');
+        localStorage.removeItem('gpsFullMileage');
+      }
       if (!detailArr.concat(keepAliveRouteArr).includes(location.pathname))
         sessionStorage.removeItem('alive');
 

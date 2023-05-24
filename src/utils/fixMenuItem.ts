@@ -1,7 +1,7 @@
 /*
  * @Author: yxr
  * @Date: 2022-03-25 17:03:14
- * @LastEditTime: 2022-08-02 18:20:11
+ * @LastEditTime: 2023-04-26 13:27:50
  * @LastEditors: Please set LastEditors
  */
 import React from 'react';
@@ -111,6 +111,12 @@ export const fixMenuItem = (data: MenuDataItem[]) => {
       name: '新增车辆管理',
       component: './basicManage/carManage/add/Index',
       hideInMenu: true,
+    },
+    {
+      path: '/logistics/transportOrder/GPSDetail',
+      hideInMenu: true,
+      name: 'GPS查询',
+      component: './logistics/transportOrderManage/GPSDetail',
     },
     // {
     //   path: '/basic/driver',

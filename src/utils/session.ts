@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-05-09 09:16:38
- * @LastEditTime: 2023-03-02 17:22:26
+ * @LastEditTime: 2023-04-27 18:08:46
  */
 
 const SYSTEM_TOKEN = 'logisticsToken';
@@ -69,6 +69,15 @@ export function setUserId(userId: string) {
 // 存储填报信息
 export function setTaskDetail(taskDetail: any) {
   localStorage.setItem('taskDetail', JSON.stringify(taskDetail))
+}
+// 存储gps需要的查询信息
+export function setGpsParams(params: any) {
+  localStorage.setItem('gpsParams', JSON.stringify(params))
+}
+// 获取gps需要的查询信息
+export function getGpsParams() {
+  const gpsParams=localStorage.getItem('gpsParams') || ''
+  return gpsParams?JSON.parse(gpsParams) : {}
 }
 /**
  * @description: 删除localstorage全部

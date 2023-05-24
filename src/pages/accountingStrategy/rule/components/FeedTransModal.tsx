@@ -113,6 +113,15 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       },
     },
     {
+      title: '所属大区',
+      dataIndex: 'deptName',
+      key: 'deptName',
+      width: 150,
+      ellipsis: true,
+      align: 'center',
+      readonly: '所属大区',
+    },
+    {
       title: '承运商',
       dataIndex: 'carrierCode',
       key: 'carrierCode',
@@ -246,7 +255,13 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
           message.error(res.msg);
           return;
         }
-        setTableData(res.data);
+        const newData = res.data.map((it: any) => {
+          return {
+            ...it,
+            deptName: currentRow.deptName,
+          };
+        });
+        setTableData(newData);
         setTotalData(res.data.length);
       })
       .catch((err) => {

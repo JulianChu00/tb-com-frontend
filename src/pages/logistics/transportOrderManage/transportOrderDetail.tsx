@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-05-17 08:42:00
+ * @LastEditTime: 2023-05-24 16:06:13
  */
 import { useState, useEffect } from 'react';
 import { CheckCircleFilled, LeftOutlined } from '@ant-design/icons';
@@ -71,6 +71,8 @@ export default function TransportOrderDetail(props: object) {
       const deathQuantitySum = getArraySum(transportGoodsList, 'deathQuantity');
       const lackQuantitySum = getArraySum(transportGoodsList, 'lackQuantity');
       const lossQuantitySum = getArraySum(transportGoodsList, 'lossQuantity');
+      const gpsFullMileage = localStorage.getItem('gpsFullMileage');
+      const gpsLoadedVehicleMileage = localStorage.getItem('gpsLoadedVehicleMileage');
       setOrderDetail({
         ...result.data,
         transportGoodsList: transportGoodsList.map((it: any) => {
@@ -91,6 +93,8 @@ export default function TransportOrderDetail(props: object) {
           ...mileageAndFeeInfo,
           journeyInfo: {
             ...journeyInfo,
+            gpsFullMileage: gpsFullMileage || 0,
+            gpsLoadedVehicleMileage: gpsLoadedVehicleMileage || 0,
             loadedVehicleMileage:
               transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
                 ? journeyInfo.loadedVehicleMileage
