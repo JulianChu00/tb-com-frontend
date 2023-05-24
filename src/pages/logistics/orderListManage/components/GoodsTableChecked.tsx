@@ -5,7 +5,7 @@
  * @Description: 核对后货物数据-运输单
  * @Autor: zsf
  * @Date: 2023-03-07 09:12:12
- * @LastEditTime: 2023-05-06 16:32:57
+ * @LastEditTime: 2023-05-08 08:31:35
  */
 
 import React, { useContext, useEffect, useRef, useState } from 'react';
@@ -337,7 +337,6 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
             // status={from !== 'orderList' ? text : !isOrderTypeExist(text) ? 'error' : ''}
             value={!isOrderTypeExist(text) ? '' : text}
             status={!isOrderTypeExist(text) ? 'error' : ''}
-
             options={allGoodsType}
             fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
             onChange={(value, option) => handleUpdateRow(record, 'goodsType', value)}

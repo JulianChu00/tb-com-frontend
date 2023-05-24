@@ -71,6 +71,8 @@ export default function TransportOrderDetail(props: object) {
       const deathQuantitySum = getArraySum(transportGoodsList, 'deathQuantity');
       const lackQuantitySum = getArraySum(transportGoodsList, 'lackQuantity');
       const lossQuantitySum = getArraySum(transportGoodsList, 'lossQuantity');
+      const gpsFullMileage = localStorage.getItem('gpsFullMileage');
+      const gpsLoadedVehicleMileage = localStorage.getItem('gpsLoadedVehicleMileage');
       setOrderDetail({
         ...result.data,
         transportGoodsList: transportGoodsList.map((it: any) => {

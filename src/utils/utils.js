@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-19 08:32:28
- * @LastEditTime: 2023-05-10 15:31:43
+ * @LastEditTime: 2023-05-24 14:59:28
  */
 
 import { useEffect, useState, useRef } from 'react';
@@ -797,6 +797,12 @@ export const openNewRoute = (pathname) => {
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
+}
+// 分钟转换显示
+export function toHoursAndMinutes(totalMinutes) {
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  return `${hours}小时${minutes > 0 ? ` ${minutes}分钟` : ''}`;
 }
 /**
  * @description:当前用户角色是否包含特定角色
