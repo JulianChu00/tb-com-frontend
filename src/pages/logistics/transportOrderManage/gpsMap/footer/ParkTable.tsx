@@ -39,18 +39,12 @@ export default function ParkTable(props: any) {
       dataIndex: 'parkBte',
       key: 'parkBte',
       width: '20%',
-      render: (text: string) => {
-        return <span>{text ? moment(Number(text)).format('YYYY-MM-DD HH:mm:ss') : ''}</span>;
-      },
     },
     {
       title: '停车结束时间',
       dataIndex: 'parkEte',
       key: 'parkEte',
       width: '20%',
-      render: (text: string) => {
-        return <span>{text ? moment(Number(text)).format('YYYY-MM-DD HH:mm:ss') : ''}</span>;
-      },
     },
     {
       title: '停车位置',

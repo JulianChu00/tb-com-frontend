@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-19 08:32:28
- * @LastEditTime: 2023-04-21 10:32:06
+ * @LastEditTime: 2023-05-24 14:11:02
  */
 
 import { useEffect, useState, useRef } from 'react';
@@ -785,7 +785,7 @@ export const compare2Obj = (newobj, oldobj) => {
  * @param  跳转路由
  * @returns 
  */
-export const openNewRoute=(pathname)=>{
+export const openNewRoute = (pathname) => {
   let url = window.location.href;
   url = url.substring(0, url.lastIndexOf('/#/'));
   let link = document.createElement('a');
@@ -797,4 +797,10 @@ export const openNewRoute=(pathname)=>{
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
+}
+// 分钟转换显示
+export function toHoursAndMinutes(totalMinutes) {
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  return `${hours}小时${minutes > 0 ? ` ${minutes}分钟` : ''}`;
 }

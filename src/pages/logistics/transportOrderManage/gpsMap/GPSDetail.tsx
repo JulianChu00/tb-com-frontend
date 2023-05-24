@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-04-27 16:53:43
- * @LastEditTime: 2023-05-06 16:07:06
+ * @LastEditTime: 2023-05-24 14:55:47
  */
 
 import React, { useEffect, useState } from 'react';
@@ -14,13 +14,14 @@ import FooterPanel from './FooterPanel';
 import { mapData } from './data';
 import { history } from 'umi';
 import { IMAGE_PATH } from '@/utils/common';
-import { useCallbackState } from '@/utils/utils';
+import { useCallbackState, toHoursAndMinutes } from '@/utils/utils';
 import { queryRouterPath } from '@/services/Common';
 import { getGpsParams, setGpsParams } from '@/utils/session';
 import moment from 'moment';
 
 var map, marker, polylineLayer, markerArr, car, parkPoint, parkText;
-
+let markersArray = [];
+let infoWindowArr = [];
 function getSpeed(dis: number, time: number) {
   // km/h换算成m/s
   const speed = ((dis / time) * 3600) / 1000;
@@ -62,6 +63,11 @@ export default function GPSDetail(props: any) {
   };
 
   const queryMapDta = (params: any) => {
+    // console.log(mapData, 'mapData');
+    // const data = mapData?.rows[0] || null;
+    // setMapData(data);
+    // setMapDetail(data);
+    // return;
     const { travelTime, type, ...restParams } = params;
     queryRouterPath({
       ...restParams,
@@ -248,32 +254,57 @@ export default function GPSDetail(props: any) {
       .map((it) => {
         return {
           ...it,
-          point: new TMap.LatLng(Number(it.parkLat) , Number(it.parkLon)),
+          point: new TMap.LatLng(Number(it.parkLat), Number(it.parkLon)),
         };
       })
       .map((it) => it.point);
-    const geometries = new_parkArray.map((it, index) => {
-      return {
-        id: index,
-        styleId: 'park',
-        position: it,
-      };
-    });
+    for (let key = 0; key < parkList.length; key++) {
+      const it = parkList[key];
+      var marker_ = 'marker_' + key;
+      //初始marker
+      parkPoint = new TMap.MultiMarker({
+        id: 'marker-layer_' + key,
+        map: map,
+        styles: {
+          park: new TMap.MarkerStyle({
+            width: 28,
+            height: 32,
+            anchor: { x: 16, y: 32 },
+            src: `${IMAGE_PATH}/park.png`,
+          }),
+        },
+        geometries: [
+          {
+            id: 'demo_' + key,
+            styleId: 'park',
+            position: new TMap.LatLng(Number(it.parkLat), Number(it.parkLon)),
+          },
+        ],
+      });
+      //初始化infoWindow
+      var infoWindow = 'infoWindow_' + key;
+      infoWindow = new TMap.InfoWindow({
+        map: map,
+        // position: new TMap.LatLng(39.984104, 116.307503),
+        position: new TMap.LatLng(Number(it.parkLat), Number(it.parkLon)),
+        offset: { x: 0, y: -32 }, //设置信息窗相对position偏移像素，为了使其显示在Marker的上方
+      });
+      infoWindow.close(key); //初始关闭信息窗关闭
+      //监听标注点击事件
+      parkPoint.on('mouseover', function (evt) {
+        //设置infoWindow
+        infoWindow.open(key); //打开信息窗
+        infoWindow.setPosition(evt.geometry.position); //设置信息窗位置
+        infoWindow.setContent('<div class="mapwin">' + it.parkAdr + '</div>'); //设置信息窗内容
+      });
+      parkPoint.on('mouseout', function (evt) {
+        //设置infoWindow
+        infoWindow.close(key); //打开信息窗
+      });
+      markersArray.push(parkPoint);
+      infoWindowArr.push(infoWindow)
+    }
 
-    if (parkPoint) return;
-    parkPoint = new TMap.MultiMarker({
-      id: 'park-layer',
-      map: map,
-      styles: {
-        park: new TMap.MarkerStyle({
-          width: 28,
-          height: 32,
-          anchor: { x: 16, y: 32 },
-          src: `${IMAGE_PATH}/park.png`,
-        }),
-      },
-      geometries: geometries,
-    });
     setParkText(parkList);
   };
   // 设置停车点文本标记
@@ -284,9 +315,7 @@ export default function GPSDetail(props: any) {
         id: index,
         styleId: 'text',
         position: new TMap.LatLng(Number(it.parkLat), Number(it.parkLon)),
-        content: `${it.parkAdr}(${
-          it.parkBte ? moment(Number(it.parkBte)).format('YYYY-MM-DD HH:mm:ss') : ''
-        })`, //标注文本
+        content: toHoursAndMinutes(it.parkMins), //标注文本
       };
     });
     if (parkText) return;
@@ -304,6 +333,8 @@ export default function GPSDetail(props: any) {
           alignment: 'center', //文字水平对齐属性
           verticalAlignment: 'middle', //文字垂直对齐属性
           backgroundColor: '#000',
+          height: '15px',
+          maxWidth: '120px',
         }),
       },
       //文字标记数据
@@ -367,6 +398,33 @@ export default function GPSDetail(props: any) {
       padding: 100, //自适应边距
     });
   };
+  // 移除停车点
+  const removePark = () => {
+    if (markersArray) {
+      for (let i in markersArray) {
+        markersArray[i].setMap(null);
+      }
+    }
+    if (infoWindowArr) {
+      for (let i in infoWindowArr) {
+        infoWindowArr[i].setMap(null);
+      }
+    }
+    
+    if (parkPoint) {
+      const { parkList } = mapDetail;
+      for (let key = 0; key < parkList.length; key++) {
+        parkPoint.remove('marker-layer_' + key);
+      }
+      parkPoint.setMap(null);
+      parkPoint = null;
+    }
+    if (parkText) {
+      parkText.remove('text-layer');
+      parkText.setMap(null);
+      parkText = null;
+    }
+  };
   const handlePlay = (val: string) => {
     setPlayState(val);
     moveCar(val);
@@ -375,15 +433,16 @@ export default function GPSDetail(props: any) {
     setPlayTime,
     handlePlay,
     setParkPoint,
+    removePark,
     playState,
     playTime,
     mapDetail,
-    queryParams
+    queryParams,
   };
   const leftProps = {
     queryParams,
     setQueryParams,
-    queryMapDta
+    queryMapDta,
   };
   return (
     <div>

@@ -18,7 +18,6 @@ export default function LeftPanle(props: any) {
 
   const [height, setHeight] = useState(280);
   const onFinish = (values: any) => {
-    console.log(values, 'vvvvv');
     setQueryParams(
       {
         ...queryParams,
@@ -88,7 +87,7 @@ export default function LeftPanle(props: any) {
               }
               rules={[{ required: true }]}
             >
-              <RangePicker style={{ width: '100%' }} format={'YYYY-MM-DD HH:mm:ss'} showTime/>
+              <RangePicker style={{ width: '100%' }} format={'YYYY-MM-DD HH:mm:ss'} showTime />
             </Form.Item>
           </Col>
         </Row>
