@@ -32,6 +32,7 @@ import { SyncOutlined, LoadingOutlined, ExclamationCircleOutlined } from '@ant-d
 import { getTruckDistanceOnline, getDictDataList, queryRouterPath } from '@/services/Common';
 import TrunkRoutePolicyModal from './TrunkRoutePolicyModal';
 import { usePublish } from '@/utils/pubsubHook';
+import { handleAutoCalc } from '@/services/Logistics';
 function isFound(arr1: any, arr2: any) {
   let found = false;
   for (let i = 0; i < arr2.length; i++) {
@@ -45,9 +46,9 @@ function isFound(arr1: any, arr2: any) {
 export default function MileageCost(props: any) {
   const { initialState } = useModel('@@initialState');
   const currentUserDepts = initialState?.currentUser?.depts; //当前登录人角色
-  const currentUser=currentUserDepts?currentUserDepts.map((it)=>it.deptId):[]
+  const currentUser = currentUserDepts ? currentUserDepts.map((it) => it.deptId) : [];
 
-  const rightRole = [356,103,203];//东营、泰荷、物流中心能看
+  const rightRole = [356, 103, 203]; //东营、泰荷、物流中心能看
   const isAdmin = (getRole() && JSON.parse(getRole())) || false; //是否是管理员
 
   const [allCompany, setAllCompany] = useState([]);
@@ -118,9 +119,9 @@ export default function MileageCost(props: any) {
   };
   const getGps = (params: any, type: string) => {
     const { travelTime, ...restParams } = params;
-    if(!travelTime[0]){
-      message.warning('时间不能为空，请点击查看运输轨迹')
-      return 
+    if (!travelTime[0]) {
+      message.warning('时间不能为空，请点击查看运输轨迹');
+      return;
     }
     queryRouterPath({
       ...restParams,
@@ -816,7 +817,7 @@ export default function MileageCost(props: any) {
                 }}
               />
             </Descriptions.Item>
-            {isFound(currentUser, rightRole)|| isAdmin ? (
+            {isFound(currentUser, rightRole) || isAdmin ? (
               <Descriptions.Item
                 label={
                   <>
