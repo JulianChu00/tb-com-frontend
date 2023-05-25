@@ -1,11 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { Modal, Button, message, Table, Input, Popconfirm, Space, Select, Form } from 'antd';
-import { queryItemListForFarmByFeeCode, updateItemRule, deleteRowById } from '@/services/Rules';
+import {
+  queryItemListForFarmByFeeCode,
+  updateItemRule,
+  deleteRowById,
+  feedCarRuleSyncBatch,
+} from '@/services/Rules';
 import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { useModel } from 'umi';
 import { getOwnRoleRegionList } from '@/services/Common';
 
 import CustomCascader from '@/components/CascaderCustom';
+const { confirm } = Modal;
+
 interface modalProps {
   currentRow: object;
   feedModalVisible: boolean;
@@ -312,6 +319,28 @@ const FeedModal: React.FC<modalProps> = (props) => {
   const handleCancel = () => {
     setFeedModalVisible(false);
   };
+  // 手动同步
+  const handleSynchronous = () => {
+    confirm({
+      title: '提示',
+      content: '确定手动同步吗',
+      onOk() {
+        feedCarRuleSyncBatch({
+          ruleCode,
+          feeCode,
+          ...queryParams,
+        }).then((res: any) => {
+          if (res.code === 200) {
+            message.success('同步成功');
+            queryDetail(queryParams);
+          }
+        });
+      },
+      onCancel() {
+        console.log('Cancel');
+      },
+    });
+  };
   // 更新行-通用方法
   const handleUpdateRow = (row: any, key: any, option: any) => {
     let newData;
@@ -465,13 +494,17 @@ const FeedModal: React.FC<modalProps> = (props) => {
             </Button>
           </Form.Item>
         </Form>
-        <div style={{ marginBottom: '10px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
           <Button type="primary" onClick={addRow} disabled={currentRow.carTypeDesc === '所有车型'}>
             新增一行
           </Button>
-          <span style={{ color: 'red', fontSize: '12px', marginLeft: '20px' }}>
-            *注意：此处新增或删除后，会对结算有影响，请注意！！！
+          <Button onClick={handleSynchronous}>手动同步</Button>
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+          <span style={{ color: 'red', fontSize: '12px' }}>
+            *注意：此处新增或删除后，默认同步更新结算规则一、结算规则二的饲料规则，会对结算单产生影响，请谨慎操作！
           </span>
+          <span style={{ fontSize: '12px' }}>支持筛选条件下的数据同步</span>
         </div>
         <Table
           style={{ width: '100%', overflow: 'auto' }}
