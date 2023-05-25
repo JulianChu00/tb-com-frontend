@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2023-05-25 10:00:58
+ * @LastEditTime: 2023-05-25 11:14:23
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -95,9 +95,12 @@ export default function MileageCost(props: any) {
             params = {
               ...params,
               carColor: licensePlateColorCode, //接口查询参数
-              travelTime: [loadData[0]?.timeValue || '', unLoadData[0]?.timeValue || ''],
+              travelTime: [
+                loadData[0]?.timeValue || '',
+                unLoadData[unLoadData.length - 1]?.timeValue || '',
+              ],
               startPoint: loadData[0]?.addressValue,
-              endPoint: unLoadData[0]?.addressValue,
+              endPoint: unLoadData[unLoadData.length - 1]?.addressValue, //第一个装货点到最后一个卸货点
             };
           }
           setGpsParams({ ...params, type });
