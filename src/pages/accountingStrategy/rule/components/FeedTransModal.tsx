@@ -23,6 +23,7 @@ import { getCarrierList } from '@/services/Basic';
 interface modalProps {
   currentRow: object;
   feedTransModal: boolean;
+  isShowCarrierName?: boolean;
   allLevelLoadingFactory: any;
   setFeedTransModal: (val: boolean) => void;
 }
@@ -41,7 +42,13 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
   const [totalData, setTotalData] = useState(0); //表格总数
   const [extraParams, setExtraParams] = useState({});
   const [editableKeys, setEditableRowKeys] = useState<React.Key[]>(() => []);
-  const { feedTransModal, setFeedTransModal, currentRow, allLevelLoadingFactory } = props;
+  const {
+    feedTransModal,
+    setFeedTransModal,
+    currentRow,
+    allLevelLoadingFactory,
+    isShowCarrierName,
+  } = props;
   const [carrierList, setCarrierList] = useState([]); //承运商下拉
   const [queryParams, setQueryParams] = useState({
     ...QUERY_PARAMS,
@@ -426,7 +433,12 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
         <EditableProTable
           style={{ width: '100%', overflow: 'auto' }}
           actionRef={actionRef}
-          columns={columns}
+          // 结算规则三 才有承运商字段
+          columns={
+            !isShowCarrierName
+              ? columns.filter((item) => item.dataIndex !== 'carrierCode')
+              : columns
+          }
           loading={loading}
           bordered
           rowKey="id"

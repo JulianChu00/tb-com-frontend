@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Modal, Button, message, Table, Input, Popconfirm, Space, Select } from 'antd';
+import { Modal, Button, message, Table, Input, Popconfirm, Space, Select, Form } from 'antd';
 import { queryItemListForFarmByFeeCode, updateItemRule, deleteRowById } from '@/services/Rules';
 import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { useModel } from 'umi';
@@ -12,6 +12,11 @@ interface modalProps {
   allLevelLoadingFactory: any;
   setFeedModalVisible: (val: boolean) => void;
 }
+const QUERY_PARAMS = {
+  loadingFarm: '',
+  unloadingFarm: '',
+  deptName: '',
+};
 const FeedModal: React.FC<modalProps> = (props) => {
   const { initialState } = useModel('@@initialState');
   const currentUser = initialState?.currentUser?.user;
@@ -24,6 +29,27 @@ const FeedModal: React.FC<modalProps> = (props) => {
   const { feedModalVisible, setFeedModalVisible, currentRow, allLevelLoadingFactory } = props;
   const { ruleCode, tonnageFeeCode: feeCode } = currentRow;
   const [deptList, setDeptList] = useState([]); //大区列表
+  const [queryParams, setQueryParams] = useState({
+    ...QUERY_PARAMS,
+  });
+  // 查询输入框
+  const inputChange = (val: string, name: string) => {
+    setQueryParams({
+      ...queryParams,
+      [name]: val,
+    });
+  };
+  // 查询
+  const handleSearch = () => {
+    queryDetail(queryParams);
+  };
+  // 重置
+  const handleReset = () => {
+    setQueryParams({
+      ...QUERY_PARAMS,
+    });
+    queryDetail(QUERY_PARAMS);
+  };
   // 获取当前登录人对应角色大区列表
   const getUserRegionList = () => {
     getOwnRoleRegionList().then((res: any) => {
@@ -245,11 +271,12 @@ const FeedModal: React.FC<modalProps> = (props) => {
     handleUpdateRow(row, 'calcDesc', e?.target?.value);
   };
   // 查询详情
-  const queryDetail = () => {
+  const queryDetail = (filterParams: any) => {
     setLoading(true);
     const params = {
       ruleCode,
       feeCode,
+      ...filterParams,
     };
     queryItemListForFarmByFeeCode(params)
       .then((res: any) => {
@@ -329,8 +356,13 @@ const FeedModal: React.FC<modalProps> = (props) => {
   // 保存行
   const saveRow = (row: any) => {
     const curRow = { ...row };
-    if (!curRow.loadingFactoryName || !curRow.unloadingFactoryName || !curRow.unitPrice) {
-      message.warning('装货场、卸货场、结算价格不能为空！');
+    if (
+      !curRow.loadingFactoryName ||
+      !curRow.unloadingFactoryName ||
+      !curRow.unitPrice ||
+      !curRow.deptId
+    ) {
+      message.warning('装货场、卸货场、所属大区、结算价格不能为空！');
       return;
     }
     if (typeof curRow.id === 'string' && curRow.id.includes('add')) {
@@ -346,7 +378,7 @@ const FeedModal: React.FC<modalProps> = (props) => {
       .then((res: any) => {
         if (res.code == 200) {
           handleUpdateRow(row, 'isEditing', false);
-          queryDetail();
+          queryDetail(queryParams);
         } else {
           message.error(res.msg || '系统错误，请稍后重试');
         }
@@ -375,7 +407,7 @@ const FeedModal: React.FC<modalProps> = (props) => {
           message.error(res.msg);
           return;
         }
-        queryDetail();
+        queryDetail(queryParams);
       })
       .catch((err) => {
         setLoading(false);
@@ -384,7 +416,7 @@ const FeedModal: React.FC<modalProps> = (props) => {
   };
 
   useEffect(() => {
-    queryDetail();
+    queryDetail(queryParams);
     getUserRegionList();
   }, []);
   return (
@@ -396,6 +428,43 @@ const FeedModal: React.FC<modalProps> = (props) => {
         onCancel={handleCancel}
         footer={null}
       >
+        <Form layout={'inline'} style={{ marginBottom: 10 }}>
+          <Form.Item label="所属大区">
+            <Input
+              placeholder="请输入大区"
+              onChange={(e) => {
+                inputChange(e.target.value, 'deptName');
+              }}
+              value={queryParams.deptName}
+            />
+          </Form.Item>
+          <Form.Item label="装货场">
+            <Input
+              placeholder="请输入装货场"
+              onChange={(e) => {
+                inputChange(e.target.value, 'loadingFarm');
+              }}
+              value={queryParams.loadingFarm}
+            />
+          </Form.Item>
+          <Form.Item label="卸货场">
+            <Input
+              placeholder="请输入卸货场"
+              onChange={(e) => {
+                inputChange(e.target.value, 'unloadingFarm');
+              }}
+              value={queryParams.unloadingFarm}
+            />
+          </Form.Item>
+          <Form.Item>
+            <Button onClick={handleReset} style={{ marginRight: 5 }}>
+              重置
+            </Button>
+            <Button type="primary" onClick={handleSearch}>
+              查询
+            </Button>
+          </Form.Item>
+        </Form>
         <div style={{ marginBottom: '10px' }}>
           <Button type="primary" onClick={addRow} disabled={currentRow.carTypeDesc === '所有车型'}>
             新增一行

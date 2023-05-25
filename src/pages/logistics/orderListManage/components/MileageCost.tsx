@@ -1,10 +1,9 @@
-
 /*
  * @fileTile: 里程&费用信息
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2023-05-24 14:57:55
+ * @LastEditTime: 2023-05-25 10:00:58
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -68,7 +67,6 @@ export default function MileageCost(props: any) {
   const freightInfo = mileageAndFeeInfo.freightInfo || {};
   const { orderType } = orderInfo;
   const isPigOrder = ['2', '3', '5'].includes(orderType); // 猪订单
-
   const publish = usePublish();
 
   // 根据车牌获取颜色
@@ -758,7 +756,7 @@ export default function MileageCost(props: any) {
                   {isFound(currentUser, rightRole) ? (
                     <span
                       onClick={() => {
-                        handleGPS('gpsFullMileage', true);
+                        handleGPS('journeyInfo.gpsFullMileage', true);
                       }}
                       // disabled={
                       //   transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
