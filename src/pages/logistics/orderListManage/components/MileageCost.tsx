@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2023-05-25 11:47:14
+ * @LastEditTime: 2023-05-25 13:13:58
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -118,6 +118,10 @@ export default function MileageCost(props: any) {
   };
   const getGps = (params: any, type: string) => {
     const { travelTime, ...restParams } = params;
+    if(!travelTime[0]){
+      message.warning('时间不能为空，请点击查看运输轨迹')
+      return 
+    }
     queryRouterPath({
       ...restParams,
       startTime: travelTime[0],
