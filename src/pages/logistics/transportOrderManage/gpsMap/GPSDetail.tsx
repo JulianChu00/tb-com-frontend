@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-04-27 16:53:43
- * @LastEditTime: 2023-05-24 14:55:47
+ * @LastEditTime: 2023-05-25 13:14:39
  */
 
 import React, { useEffect, useState } from 'react';
@@ -69,13 +69,16 @@ export default function GPSDetail(props: any) {
     // setMapDetail(data);
     // return;
     const { travelTime, type, ...restParams } = params;
+    if(!travelTime[0]){
+      message.warning('时间不能为空')
+      return 
+    }
     queryRouterPath({
       ...restParams,
       startTime: travelTime[0] ? moment(travelTime[0]).format('YYYY-MM-DD HH:mm:ss') : '',
       endTime: travelTime[1] ? moment(travelTime[1]).format('YYYY-MM-DD HH:mm:ss') : '',
     }).then((res) => {
       if (res.code === 200) {
-        console.log(res, 'res');
         const data = res?.rows[0] || null;
         setMapData(data);
         setMapDetail(data);
