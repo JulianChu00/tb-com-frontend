@@ -266,6 +266,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
           return {
             ...it,
             deptName: currentRow.deptName,
+            deptId: currentRow.deptId,
           };
         });
         setTableData(newData);
@@ -389,6 +390,8 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
                     itemCategory: 4,
                     category: 1,
                     calcDesc: deptName,
+                    deptName: currentRow.deptName,
+                    deptId: currentRow.deptId,
                   },
                   { position: 'top' },
                 );
