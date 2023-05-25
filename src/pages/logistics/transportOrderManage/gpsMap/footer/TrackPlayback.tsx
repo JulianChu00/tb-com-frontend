@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-04-27 10:25:57
- * @LastEditTime: 2023-05-05 10:30:45
+ * @LastEditTime: 2023-05-25 08:44:55
  */
 /*
  * @fileTile:
@@ -141,7 +141,10 @@ export default function TrackPlayback(props: any) {
                   [styles.select_btn]: it.value === btnStatus,
                 })}
                 onClick={() => {
-                  handleChangeStatus(it.value);
+                  if(mapDetail&&mapDetail.mileage){
+                    handleChangeStatus(it.value);
+
+                  }
                 }}
               >
                 {it.label}

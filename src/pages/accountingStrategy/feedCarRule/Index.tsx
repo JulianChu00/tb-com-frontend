@@ -11,7 +11,7 @@ import {
 import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { useModel } from 'umi';
 import CustomCascader from '@/components/CascaderCustom';
-import { getAllLevelLoadingFactory, getOwnRoleRegionList } from '@/services/Common';
+import { getAllLevelLoadingFactory, getAllRegionList } from '@/services/Common';
 import { cloneDeep } from 'lodash';
 const QUERY_PARAMS = {
   loadingFarm: '',
@@ -37,7 +37,7 @@ const FeedCarRule = () => {
   });
   // 获取当前登录人对应角色大区列表
   const getUserRegionList = () => {
-    getOwnRoleRegionList().then((res: any) => {
+    getAllRegionList().then((res: any) => {
       if (res.code == 200) {
         setDeptList(res.data);
       }
@@ -170,8 +170,13 @@ const FeedCarRule = () => {
   // 保存行
   const saveRow = (row: any) => {
     const curRow = { ...row };
-    if (!curRow.loadingFactoryName || !curRow.unloadingFactoryName || !curRow.unitPrice) {
-      message.warning('装货场、卸货场、结算价格不能为空！');
+    if (
+      !curRow.loadingFactoryName ||
+      !curRow.unloadingFactoryName ||
+      !curRow.unitPrice ||
+      !curRow.deptId
+    ) {
+      message.warning('装货场、卸货场、所属大区、结算价格不能为空！');
       return;
     }
     if (typeof curRow.id === 'string' && curRow.id.includes('add')) {

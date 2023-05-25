@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-04-26 14:01:50
- * @LastEditTime: 2023-05-06 16:09:03
+ * @LastEditTime: 2023-05-25 10:05:02
  */
 import React, { useState, useEffect } from 'react';
 import { Button, Form, Row, Col, Input, DatePicker, Select, Space, Tooltip } from 'antd';
@@ -87,7 +87,7 @@ export default function LeftPanle(props: any) {
               }
               rules={[{ required: true }]}
             >
-              <RangePicker style={{ width: '100%' }} format={'YYYY-MM-DD HH:mm:ss'} showTime />
+              <RangePicker style={{ width: '100%' }} format={'YYYY-MM-DD HH:mm:ss'} showTime allowClear={false}/>
             </Form.Item>
           </Col>
         </Row>
