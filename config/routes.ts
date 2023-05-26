@@ -1,3 +1,10 @@
+/*
+ * @fileTile:
+ * @Description:
+ * @Autor: zsf
+ * @Date: 2022-07-07 10:46:52
+ * @LastEditTime: 2023-05-24 14:56:54
+ */
 export default [
   {
     path: '/index',
@@ -179,6 +186,12 @@ export default [
             hideInMenu: true,
             name: '运输单详情',
             component: './logistics/transportOrderManage/transportOrderDetail',
+          },
+          {
+            path: '/logistics/transportOrder/GPSDetail',
+            hideInMenu: true,
+            name: 'GPS查询',
+            component: './logistics/transportOrderManage/gpsMap/GPSDetail',
           },
         ],
       },

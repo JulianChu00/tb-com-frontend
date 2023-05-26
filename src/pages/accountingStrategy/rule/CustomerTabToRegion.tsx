@@ -3,7 +3,7 @@
  * @Description: 大区对承运商
  * @Autor: zsf
  * @Date: 2023-05-08 09:37:30
- * @LastEditTime: 2023-05-11 09:49:15
+ * @LastEditTime: 2023-05-25 09:37:34
  */
 
 import React, { useEffect, useState, useRef } from 'react';
@@ -776,6 +776,7 @@ export default function CustomerTab() {
     feedTransModal,
     setFeedTransModal,
     allLevelLoadingFactory,
+    isShowCarrierName:true
   };
   const secondPigSlaughterModalRulesModalProps = {
     currentRow,

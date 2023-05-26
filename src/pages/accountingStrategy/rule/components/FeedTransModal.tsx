@@ -23,6 +23,7 @@ import { getCarrierList } from '@/services/Basic';
 interface modalProps {
   currentRow: object;
   feedTransModal: boolean;
+  isShowCarrierName?: boolean;
   allLevelLoadingFactory: any;
   setFeedTransModal: (val: boolean) => void;
 }
@@ -41,7 +42,13 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
   const [totalData, setTotalData] = useState(0); //表格总数
   const [extraParams, setExtraParams] = useState({});
   const [editableKeys, setEditableRowKeys] = useState<React.Key[]>(() => []);
-  const { feedTransModal, setFeedTransModal, currentRow, allLevelLoadingFactory } = props;
+  const {
+    feedTransModal,
+    setFeedTransModal,
+    currentRow,
+    allLevelLoadingFactory,
+    isShowCarrierName,
+  } = props;
   const [carrierList, setCarrierList] = useState([]); //承运商下拉
   const [queryParams, setQueryParams] = useState({
     ...QUERY_PARAMS,
@@ -111,6 +118,15 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       render: (text: any, record: any) => {
         return <span>{record.unloadingFactoryName}</span>;
       },
+    },
+    {
+      title: '所属大区',
+      dataIndex: 'deptName',
+      key: 'deptName',
+      width: 150,
+      ellipsis: true,
+      align: 'center',
+      readonly: '所属大区',
     },
     {
       title: '承运商',
@@ -246,7 +262,14 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
           message.error(res.msg);
           return;
         }
-        setTableData(res.data);
+        const newData = res.data.map((it: any) => {
+          return {
+            ...it,
+            deptName: currentRow.deptName,
+            deptId: currentRow.deptId,
+          };
+        });
+        setTableData(newData);
         setTotalData(res.data.length);
       })
       .catch((err) => {
@@ -367,6 +390,8 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
                     itemCategory: 4,
                     category: 1,
                     calcDesc: deptName,
+                    deptName: currentRow.deptName,
+                    deptId: currentRow.deptId,
                   },
                   { position: 'top' },
                 );
@@ -411,7 +436,12 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
         <EditableProTable
           style={{ width: '100%', overflow: 'auto' }}
           actionRef={actionRef}
-          columns={columns}
+          // 结算规则三 才有承运商字段
+          columns={
+            !isShowCarrierName
+              ? columns.filter((item) => item.dataIndex !== 'carrierCode')
+              : columns
+          }
           loading={loading}
           bordered
           rowKey="id"

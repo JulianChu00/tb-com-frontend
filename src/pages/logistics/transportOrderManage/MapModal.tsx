@@ -8,7 +8,7 @@ import { message } from 'antd';
 
 import { useSubscribe, useUnsubscribe } from '@/utils/pubsubHook';
 const { Option } = Select;
-var map, marker, polylineLayer, markerArr;
+var map, marker, polylineLayer, markerArr, car;
 let initMap: any = null;
 interface MapData {
   plateNumber: string;
@@ -21,6 +21,12 @@ function toHoursAndMinutes(totalMinutes: number) {
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
   return `${hours}小时${minutes > 0 ? ` ${minutes}分钟` : ''}`;
+}
+function getSpeed(dis: number, time: number) {
+  // km/h换算成m/s
+  const speed = ((dis / time) * 360) / 1000;
+
+  return speed;
 }
 const MapContainer = (props: any) => {
   const { mapVisible, setMapVisible, updateData, detailInfo } = props;
@@ -40,14 +46,6 @@ const MapContainer = (props: any) => {
   const [loading, setLoading] = useState(false); //地图轨迹加载
   // 取出装货场、卸货场
   const unsubscribe = useUnsubscribe();
-
-  // 切记切记，这步很重要， 要清除更新组件重复订阅的副作用
-  // useEffect(
-  //   () => () => {
-  //     unsubscribe(initMap);
-  //   },
-  //   [initMap],
-  // );
 
   useEffect(() => {
     unsubscribe(initMap);
@@ -75,6 +73,7 @@ const MapContainer = (props: any) => {
     setMapVisible(false);
     map && map.destroy();
     marker && clearOverlays();
+    car && clearOverlays();
     // map = null;
     // marker = null;
     // polylineLayer = null;
@@ -90,6 +89,12 @@ const MapContainer = (props: any) => {
 
       marker.setMap(null);
       marker = null;
+    }
+    if (car) {
+      car.remove('car-layer');
+
+      car.setMap(null);
+      car = null;
     }
     if (polylineLayer) {
       polylineLayer.setMap(null);
@@ -158,7 +163,9 @@ const MapContainer = (props: any) => {
     display_polyline(pl); //显示路线
     const startPoint = JSON.parse(ret.startPointLocation);
     const endPoint = JSON.parse(ret.endPointLocation);
-    setMarker(startPoint, endPoint);
+    setMarker(startPoint, endPoint, pl);
+    moveCar(startPoint, pl, ret.distance);
+
     // setMarkerText(startPoint, endPoint);
     setMapCenter(startPoint, endPoint);
     // map && map.fitBounds();
@@ -166,7 +173,7 @@ const MapContainer = (props: any) => {
   };
 
   // 标记起点 终点
-  const setMarker = (from: any, to: any) => {
+  const setMarker = (from: any, to: any, path: any) => {
     if (marker) return;
     marker = new TMap.MultiMarker({
       id: 'marker-layer',
@@ -198,6 +205,50 @@ const MapContainer = (props: any) => {
         },
       ],
     });
+  };
+  const moveCar = (from: any, path: any, dis: number) => {
+    console.log(getSpeed(dis, 20), ' getSpeed(dis, 20)');
+    //创建mareker（小车）
+    if (car) return;
+    car = new TMap.MultiMarker({
+      id: 'car-layer',
+      map: map,
+      styles: {
+        //样式设置
+        'car-down': new TMap.MarkerStyle({
+          anchor: {
+            //图片中心的像素位置（小车会保持车头朝前，会以中心位置进行转向）
+            x: 16,
+            y: 32,
+          },
+          faceTo: 'map', //取’map’让小车贴于地面，faceTo取值说明请见下文图示
+          // rotate: 180, //初始小车朝向（正北0度，顺时针一周为360度，180为正南）
+          src: `${IMAGE_PATH}/car.png`, //小车图片（图中小车车头向上，即正北0度）
+        }),
+      },
+      geometries: [
+        {
+          //小车marker的位置信息
+          id: 'car', //因MultiMarker支持包含多个点标记，因此要给小车一个id
+          styleId: 'car-down', //绑定样式
+          position: new TMap.LatLng(from.lat, from.lng), //初始坐标位置
+        },
+      ],
+    });
+
+    // //调用moveAlong，实现小车移动
+    car.moveAlong(
+      {
+        car: {
+          //设置让"car"沿"path"移动，速度70公里/小时
+          path,
+          speed: getSpeed(dis, 20),
+        },
+      },
+      {
+        autoRotation: true, //车头始终向前（沿路线自动旋转）
+      },
+    );
   };
   // 画轨迹
   const display_polyline = (pl) => {
@@ -314,6 +365,9 @@ const MapContainer = (props: any) => {
               );
             })}
           </div>
+        </div>
+        <div className={styles['map-slider']}>
+          <div className={styles['slider-content']}></div>
         </div>
         <div className={styles['map-bottom-btn']}>
           <Button

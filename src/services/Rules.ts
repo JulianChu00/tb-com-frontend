@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-30 13:43:07
- * @LastEditTime: 2023-03-10 09:58:32
+ * @LastEditTime: 2023-05-24 08:50:11
  */
 /**
  * 计费规则
@@ -98,4 +98,8 @@ export const update3007GLBTF = async (data: any) => {
 // 公里补贴结算规则----价格改为0
 export const updateFeeValueZeroByIds = async (data: any) => {
   return await apiPost(`/logistics/settleRuleItem/updateFeeValueZeroByIds`, data);
+};
+// 手动同步大区饲料车规则
+export const feedCarRuleSyncBatch = async (data: any) => {
+  return await apiPost(`/logistics/settleRuleItem/feedCarRuleSyncBatch`, data);
 };
