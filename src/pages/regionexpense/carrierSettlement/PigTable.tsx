@@ -41,6 +41,7 @@ import NodeMsgModal from '../../expense/components/NodeMsgModal';
 import ManualCalculationModal from '../../expense/components/ManualCalculationModal';
 import { LeftStatusAction, RightNormalAction } from '../../expense/components/TableAction';
 import PaginationIndex from '../../expense/components/PaginationIndex';
+import { isAHRegion } from '../utils';
 
 const align = 'center';
 
@@ -144,6 +145,8 @@ function PigTable(props: any, ref: any) {
 
   const { currentUser, activeKey } = props;
   const currentUserRole = currentUser.roles || [];
+  const currentUserDepts = currentUser.depts || [];
+  const AHregion = isAHRegion(currentUserDepts);
   const isCWBCheck = getDQCWBCheck(currentUserRole); //是否财务部
   const isZHBCheck = getDQCheck(currentUserRole); //是否综合部
   const [carrierList, setCarrierList] = useState({}); //承运商下拉
@@ -348,7 +351,7 @@ function PigTable(props: any, ref: any) {
       // mange_company = [],
       order_type = [],
     } = allDicts;
-    const new_state_enum=state_enum.filter((it)=>it.dictValue!=7)
+    const new_state_enum = state_enum.filter((it) => it.dictValue != 7);
     setStateDescList(new_state_enum);
     setCarAttributeList([car_attribute[0]]);
     setCarSubAttributeList(car_sub_attribute);
@@ -1721,6 +1724,7 @@ function PigTable(props: any, ref: any) {
             setUploadModalVisible={setUploadModalVisible}
             exportLoading={exportLoading}
             fromType="regionPigCarrier"
+            AHregion={AHregion}
             isCWBCheck={isCWBCheck}
             isZHBCheck={isZHBCheck}
             refreshData={refreshData}
