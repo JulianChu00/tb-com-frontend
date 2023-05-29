@@ -1,4 +1,11 @@
 /*
+ * @fileTile:
+ * @Description:
+ * @Autor: zsf
+ * @Date: 2023-05-24 14:56:27
+ * @LastEditTime: 2023-05-29 13:46:11
+ */
+/*
  * @fileTile:生猪结算列表
  * @Description:
  * @Autor: zsf
@@ -15,6 +22,7 @@ import styles1 from '@/pages/commonStyle.less';
 import styles from '../../expense/expenseStyle.less';
 import moment from 'moment';
 import { openNewRoute } from '@/utils/utils';
+import { isAHRegion } from '../utils';
 
 import {
   useCallbackState,
@@ -144,6 +152,10 @@ function FeedTable(props: any, ref: any) {
   });
   const { currentUser, activeKey } = props;
   const currentUserRole = currentUser.roles || [];
+  const currentUserDepts = currentUser.depts || [];
+
+  const AHregion = isAHRegion(currentUserDepts);
+
   const isCWBCheck = getDQCWBCheck(currentUserRole); //是否财务部+管理角色
   const isZHBCheck = getDQCheck(currentUserRole); //是否综合部+管理角色
   const [carrierList, setCarrierList] = useState({}); //承运商下拉
@@ -214,7 +226,8 @@ function FeedTable(props: any, ref: any) {
     const newPageSize = pageProps?.pageSize;
     const queryParams = {
       ...restParams,
-      deptIdsStr: '105',
+      deptIdsStr: AHregion ? '202' : '105',
+
       pageNum: newPageNum || pageNum,
       pageSize: newPageSize || pageSize,
       settleTimeStart: settleTime && moment(settleTime[0]).format('YYYY-MM-DD'),

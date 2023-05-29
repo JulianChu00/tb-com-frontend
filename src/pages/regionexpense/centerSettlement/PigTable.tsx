@@ -3,11 +3,11 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-05-23 09:47:29
+ * @LastEditTime: 2023-05-29 13:46:04
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Modal, Select, Tooltip, message, InputNumber } from 'antd';
-import { history,useActivate } from 'umi';
+import { history, useActivate } from 'umi';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
@@ -41,7 +41,7 @@ import NodeMsgModal from '../../expense/components/NodeMsgModal';
 import ManualCalculationModal from '../../expense/components/ManualCalculationModal';
 import { RightNormalAction } from '../../expense/components/TableAction';
 import PaginationIndex from '../../expense/components/PaginationIndex';
-
+import { isAHRegion } from '../utils';
 const align = 'center';
 
 interface DataType {
@@ -146,6 +146,9 @@ function PigTable(props: any, ref: any) {
 
   const { currentUser, activeKey } = props;
   const currentUserRole = currentUser.roles || [];
+  const currentUserDepts = currentUser.depts || [];
+  // 是否含有安徽大区
+  const AHregion = isAHRegion(currentUserDepts);
   const isCWBCheck = getDQCWBCheck(currentUserRole); //是否财务部
   const isZHBCheck = getDQCheck(currentUserRole); //是否综合部
   const [carrierList, setCarrierList] = useState({}); //承运商下拉
@@ -258,7 +261,7 @@ function PigTable(props: any, ref: any) {
     const newPageSize = pageProps?.pageSize;
     const queryParams = {
       ...restParams,
-      deptIdsStr: '105',
+      deptIdsStr: AHregion ? '202' : '105',
       pageNum: newPageNum || pageNum,
       pageSize: newPageSize || pageSize,
       settleTimeStart: settleTime && moment(settleTime[0]).format('YYYY-MM-DD'),
@@ -873,7 +876,8 @@ function PigTable(props: any, ref: any) {
           (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
       },
       valueEnum: carCodeList,
-    }, {
+    },
+    {
       title: '货物数据',
       align: align,
       search: false,
@@ -918,7 +922,8 @@ function PigTable(props: any, ref: any) {
           },
         },
       ],
-    },  {
+    },
+    {
       title: '运费归属',
       dataIndex: 'freightAttributionIdList',
       key: 'freightAttributionIdList',
@@ -1086,7 +1091,8 @@ function PigTable(props: any, ref: any) {
           },
         },
       ],
-    },   {
+    },
+    {
       title: '结算数据(单位：元)',
       align: align,
       search: false,
@@ -1445,7 +1451,8 @@ function PigTable(props: any, ref: any) {
           },
         },
       ],
-    },    {
+    },
+    {
       title: '合计(元)',
       dataIndex: 'total',
       key: 'total',
@@ -1467,7 +1474,8 @@ function PigTable(props: any, ref: any) {
           </Tooltip>
         );
       },
-    },   {
+    },
+    {
       title: '结算时间',
       dataIndex: 'settleTime',
       key: 'settleTime',
@@ -1513,7 +1521,8 @@ function PigTable(props: any, ref: any) {
           </span>
         );
       },
-    },   {
+    },
+    {
       title: '节点操作时间',
       dataIndex: 'stateOperateTime',
       key: 'stateOperateTime',
@@ -1521,7 +1530,8 @@ function PigTable(props: any, ref: any) {
       align: align,
       valueType: 'dateRange',
       hideInTable: true, //不出现在表格列中
-    },    {
+    },
+    {
       title: '车辆类型',
       dataIndex: 'carTypeCodeList',
       key: 'carTypeCodeList',
@@ -1534,7 +1544,8 @@ function PigTable(props: any, ref: any) {
       },
       valueEnum: formatDictData(carTypeList),
       hideInTable: true, //不出现在表格列中
-    },    {
+    },
+    {
       title: '车辆属性',
       dataIndex: 'carParentPropertyCodeList',
       key: 'carParentPropertyCodeList',
@@ -1575,7 +1586,8 @@ function PigTable(props: any, ref: any) {
       },
       valueEnum: formatDictData(orderTypeList),
       hideInTable: true, //不出现在表格列中
-    },    {
+    },
+    {
       title: '管理公司',
       dataIndex: 'manageCompanyCodeList',
       key: 'manageCompanyCodeList',
@@ -1598,7 +1610,6 @@ function PigTable(props: any, ref: any) {
       valueType: 'dateRange',
       hideInTable: true, //不出现在表格列中
     },
-  
 
     // {
     //   title: '操作',
