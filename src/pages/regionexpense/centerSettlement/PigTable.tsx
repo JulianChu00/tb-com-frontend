@@ -1,9 +1,16 @@
 /*
+ * @fileTile:
+ * @Description:
+ * @Autor: zsf
+ * @Date: 2023-05-30 09:21:28
+ * @LastEditTime: 2023-06-01 14:50:56
+ */
+/*
  * @fileTile:生猪结算列表
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-05-29 13:46:04
+ * @LastEditTime: 2023-06-01 08:01:36
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -15,6 +22,8 @@ import styles from '../../expense/expenseStyle.less';
 import styles1 from '@/pages/commonStyle.less';
 import moment from 'moment';
 import { openNewRoute } from '@/utils/utils';
+import { getRolesAuthority } from '@/utils/utils';
+import { DEFAULT_ROLE } from '../common';
 
 import {
   useCallbackState,
@@ -143,13 +152,13 @@ function PigTable(props: any, ref: any) {
   useActivate(() => {
     if (!sessionStorage.getItem('alive')) handleReset();
   });
-
   const { currentUser, activeKey } = props;
   const currentUserRole = currentUser.roles || [];
   const currentUserDepts = currentUser.depts || [];
   // 是否含有安徽大区
   const AHregion = isAHRegion(currentUserDepts);
   const isCWBCheck = getDQCWBCheck(currentUserRole); //是否财务部
+  const isOperate = getRolesAuthority(currentUserRole, DEFAULT_ROLE); //给大区的调度员和物流经理可以查看导出，但是不能编辑
   const isZHBCheck = getDQCheck(currentUserRole); //是否综合部
   const [carrierList, setCarrierList] = useState({}); //承运商下拉
   const [stateDescList, setStateDescList] = useState([]); //节点下拉
@@ -1853,6 +1862,7 @@ function PigTable(props: any, ref: any) {
             refreshData={refreshData}
             settleType={3}
             isRegion={true}
+            isOperate={isOperate}
           />,
         ]}
         rowKey="id"

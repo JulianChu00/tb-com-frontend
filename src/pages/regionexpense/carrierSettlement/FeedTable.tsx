@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-05-23 08:38:53
+ * @LastEditTime: 2023-06-01 13:28:56
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Input } from 'antd';
@@ -15,6 +15,8 @@ import styles1 from '@/pages/commonStyle.less';
 import styles from '../../expense/expenseStyle.less';
 import moment from 'moment';
 import { openNewRoute } from '@/utils/utils';
+import { getRolesAuthority } from '@/utils/utils';
+import { DEFAULT_ROLE } from '../common';
 
 import {
   useCallbackState,
@@ -148,6 +150,9 @@ function FeedTable(props: any, ref: any) {
   });
   const { currentUser, activeKey } = props;
   const currentUserRole = currentUser.roles || [];
+
+  const isOperate = getRolesAuthority(currentUserRole, DEFAULT_ROLE); //给大区的调度员和物流经理可以查看导出，但是不能编辑
+
   const isCWBCheck = getDQCWBCheck(currentUserRole); //是否财务部+管理角色
   const isZHBCheck = getDQCheck(currentUserRole); //是否综合部+管理角色
   const [carrierList, setCarrierList] = useState({}); //承运商下拉
@@ -1428,6 +1433,7 @@ function FeedTable(props: any, ref: any) {
       search: false,
       render: (text: string, record: any) => {
         const { stateCode } = record;
+        if (isOperate) return null;
         return (
           <div>
             {editRowkey === record.id && (isZHBCheck || isCWBCheck) ? (
@@ -1583,13 +1589,18 @@ function FeedTable(props: any, ref: any) {
         tableAlertRender={false}
         scroll={{ x: 1200, y: yData }}
         headerTitle={
-          <LeftStatusAction
-            onSapSave={handleSapSave}
-            isCWBCheck={isCWBCheck}
-            isZHBCheck={isZHBCheck}
-            selectedRows={selectedRows}
-            isRegion={true}
-          />
+          isOperate ? (
+            ''
+          ) : (
+            <LeftStatusAction
+              onSapSave={handleSapSave}
+              isCWBCheck={isCWBCheck}
+              isZHBCheck={isZHBCheck}
+              selectedRows={selectedRows}
+              isRegion={true}
+              isOperate={isOperate}
+            />
+          )
         }
         toolBarRender={() => [
           <RightNormalAction
@@ -1603,6 +1614,7 @@ function FeedTable(props: any, ref: any) {
             isZHBCheck={isZHBCheck}
             refreshData={refreshData}
             settleType={2}
+            isOperate={isOperate}
           />,
         ]}
         rowKey="id"
@@ -1617,6 +1629,10 @@ function FeedTable(props: any, ref: any) {
           return {
             // 鼠标移入行
             onMouseEnter: (event) => {
+              if (isOperate) {
+                setEditRowkey('');
+                return;
+              }
               if (isCWBCheck || isZHBCheck) {
                 setEditRowkey(record.id);
               }

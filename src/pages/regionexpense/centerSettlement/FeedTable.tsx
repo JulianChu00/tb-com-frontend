@@ -3,14 +3,14 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-05-24 14:56:27
- * @LastEditTime: 2023-05-29 13:46:11
+ * @LastEditTime: 2023-06-01 14:50:16
  */
 /*
  * @fileTile:生猪结算列表
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-05-23 09:49:28
+ * @LastEditTime: 2023-06-01 14:26:49
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -23,6 +23,7 @@ import styles from '../../expense/expenseStyle.less';
 import moment from 'moment';
 import { openNewRoute } from '@/utils/utils';
 import { isAHRegion } from '../utils';
+import { DEFAULT_ROLE } from '../common';
 
 import {
   useCallbackState,
@@ -49,6 +50,7 @@ import {
 import { getDQCheck, getDQCWBCheck, DEFAULT_FORMAT, combinationParams } from '../../expense/util';
 import { getCarList, getCompanyOrigin } from '@/services/Basic';
 import { queryAllCompany } from '@/services/Freight';
+import { getRolesAuthority } from '@/utils/utils';
 
 const align = 'center';
 
@@ -155,6 +157,9 @@ function FeedTable(props: any, ref: any) {
   const currentUserDepts = currentUser.depts || [];
 
   const AHregion = isAHRegion(currentUserDepts);
+
+
+  const isOperate = getRolesAuthority(currentUserRole, DEFAULT_ROLE); //给大区的调度员和物流经理可以查看导出，但是不能编辑
 
   const isCWBCheck = getDQCWBCheck(currentUserRole); //是否财务部+管理角色
   const isZHBCheck = getDQCheck(currentUserRole); //是否综合部+管理角色
@@ -1639,6 +1644,7 @@ function FeedTable(props: any, ref: any) {
             refreshData={refreshData}
             settleType={4}
             isRegion={true}
+            isOperate={isOperate}
           />,
         ]}
         rowKey="id"
