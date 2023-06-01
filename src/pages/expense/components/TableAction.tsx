@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-18 09:48:50
- * @LastEditTime: 2023-06-01 13:26:31
+ * @LastEditTime: 2023-06-01 13:28:33
  */
 import React from 'react';
 import { Button, Space, Modal, message } from 'antd';
@@ -56,7 +56,7 @@ const isShowBtnByStatus = (rows: any, status: any) => {
 };
 // 表格左侧节点操作
 export const LeftStatusAction = (props: any) => {
-  const { onSapSave, isZHBCheck, isCWBCheck, selectedRows, isRegion = false ,isOperate} = props;
+  const { onSapSave, isZHBCheck, isCWBCheck, selectedRows, isRegion = false, isOperate } = props;
   // 确认框
   const handleShowConfirm = (key: string) => {
     if (['resettlement', 'rollback'].includes(key)) {
@@ -171,7 +171,9 @@ export const LeftStatusAction = (props: any) => {
   return (
     <div>
       {/* 综合部物流专员、管理员*/}
-      {isZHBCheck && !isOperate ? (
+      {isOperate ? (
+        ''
+      ) : isZHBCheck ? (
         <Button
           className={styles.tableActionBtn}
           key="compositeSubmit"
@@ -200,31 +202,34 @@ export const LeftStatusAction = (props: any) => {
       ) : (
         ''
       )}
-      {
-        isOperate?'':isCWBCheck && isZHBCheck && !isShowBtnByStatus(selectedRows, [1, 2, 3, 4, 5, 6])
-        ? false
-        : (!isShowBtnByStatus(selectedRows, [1, 2]) && isZHBCheck) ||
-          (!isShowBtnByStatus(selectedRows, [3, 4, 5, 6]) && isCWBCheck)
-        ? false
-        : true?'':<Button
-        className={styles.tableActionBtn}
-        key="resettlement"
-        disabled={
-          isCWBCheck && isZHBCheck && !isShowBtnByStatus(selectedRows, [1, 2, 3, 4, 5, 6])
-            ? false
-            : (!isShowBtnByStatus(selectedRows, [1, 2]) && isZHBCheck) ||
-              (!isShowBtnByStatus(selectedRows, [3, 4, 5, 6]) && isCWBCheck)
-            ? false
-            : true
-        }
-        onClick={() => {
-          handleShowConfirm('resettlement');
-        }}
-      >
-        重新结算
-      </Button>
-      }
-      
+      {isOperate ? (
+        ''
+      ) : isCWBCheck && isZHBCheck && !isShowBtnByStatus(selectedRows, [1, 2, 3, 4, 5, 6]) ? (
+        false
+      ) : (!isShowBtnByStatus(selectedRows, [1, 2]) && isZHBCheck) ||
+        (!isShowBtnByStatus(selectedRows, [3, 4, 5, 6]) && isCWBCheck) ? (
+        false
+      ) : true ? (
+        ''
+      ) : (
+        <Button
+          className={styles.tableActionBtn}
+          key="resettlement"
+          disabled={
+            isCWBCheck && isZHBCheck && !isShowBtnByStatus(selectedRows, [1, 2, 3, 4, 5, 6])
+              ? false
+              : (!isShowBtnByStatus(selectedRows, [1, 2]) && isZHBCheck) ||
+                (!isShowBtnByStatus(selectedRows, [3, 4, 5, 6]) && isCWBCheck)
+              ? false
+              : true
+          }
+          onClick={() => {
+            handleShowConfirm('resettlement');
+          }}
+        >
+          重新结算
+        </Button>
+      )}
 
       {isCWBCheck && !isRegion && !isOperate ? (
         <Button
@@ -255,7 +260,7 @@ export const LeftStatusAction = (props: any) => {
       ) : (
         ''
       )}
-      {(isZHBCheck || isCWBCheck) && !isOperate? (
+      {(isZHBCheck || isCWBCheck) && !isOperate ? (
         <Button
           className={styles.tableActionBtn}
           key="sapSave"
@@ -374,7 +379,9 @@ export const RightNormalAction = (props: any) => {
   return (
     <Space>
       {/* 财务数据导出 */}
-      {isCWBCheck ? (
+      {isOperate ? (
+        ''
+      ) : isCWBCheck ? (
         <ExportDataModal
           settleType={settleType}
           fromType={fromType}
@@ -388,7 +395,9 @@ export const RightNormalAction = (props: any) => {
           结算规则表查看
         </span>
       )}
-      {(isZHBCheck || isCWBCheck) && !isRegion ? (
+      {isOperate ? (
+        ''
+      ) : (isZHBCheck || isCWBCheck) && !isRegion ? (
         <Button className={styles.tableActionBtn} key="pigSapShare" onClick={handleSapShare}>
           包月车费用分摊
         </Button>
@@ -410,7 +419,9 @@ export const RightNormalAction = (props: any) => {
         ''
       )}
 
-      {(isZHBCheck || isCWBCheck) && !isRegion ? (
+      {isOperate ? (
+        ''
+      ) : (isZHBCheck || isCWBCheck) && !isRegion ? (
         <Button
           className={styles.tableActionBtn}
           key="import"

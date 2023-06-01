@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-06-01 13:21:17
+ * @LastEditTime: 2023-06-01 13:28:56
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Input } from 'antd';
@@ -1436,6 +1436,7 @@ function FeedTable(props: any, ref: any) {
       search: false,
       render: (text: string, record: any) => {
         const { stateCode } = record;
+        if (isOperate) return null;
         return (
           <div>
             {editRowkey === record.id && (isZHBCheck || isCWBCheck) ? (
@@ -1591,14 +1592,18 @@ function FeedTable(props: any, ref: any) {
         tableAlertRender={false}
         scroll={{ x: 1200, y: yData }}
         headerTitle={
-          <LeftStatusAction
-            onSapSave={handleSapSave}
-            isCWBCheck={isCWBCheck}
-            isZHBCheck={isZHBCheck}
-            selectedRows={selectedRows}
-            isRegion={true}
-            isOperate={isOperate}
-          />
+          isOperate ? (
+            ''
+          ) : (
+            <LeftStatusAction
+              onSapSave={handleSapSave}
+              isCWBCheck={isCWBCheck}
+              isZHBCheck={isZHBCheck}
+              selectedRows={selectedRows}
+              isRegion={true}
+              isOperate={isOperate}
+            />
+          )
         }
         toolBarRender={() => [
           <RightNormalAction
@@ -1627,6 +1632,10 @@ function FeedTable(props: any, ref: any) {
           return {
             // 鼠标移入行
             onMouseEnter: (event) => {
+              if (isOperate) {
+                setEditRowkey('');
+                return;
+              }
               if (isCWBCheck || isZHBCheck) {
                 setEditRowkey(record.id);
               }

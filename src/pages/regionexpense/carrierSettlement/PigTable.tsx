@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-06-01 13:20:58
+ * @LastEditTime: 2023-06-01 13:29:08
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -1716,14 +1716,18 @@ function PigTable(props: any, ref: any) {
           return item;
         }}
         headerTitle={
-          <LeftStatusAction
-            onSapSave={handleSapSave}
-            isCWBCheck={isCWBCheck}
-            isZHBCheck={isZHBCheck}
-            selectedRows={selectedRows}
-            isRegion={true}
-            isOperate={isOperate}
-          />
+          isOperate ? (
+            ''
+          ) : (
+            <LeftStatusAction
+              onSapSave={handleSapSave}
+              isCWBCheck={isCWBCheck}
+              isZHBCheck={isZHBCheck}
+              selectedRows={selectedRows}
+              isRegion={true}
+              isOperate={isOperate}
+            />
+          )
         }
         toolBarRender={() => [
           <RightNormalAction
