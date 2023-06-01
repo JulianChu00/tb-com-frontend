@@ -42,6 +42,7 @@ import ManualCalculationModal from '../../expense/components/ManualCalculationMo
 import { LeftStatusAction, RightNormalAction } from '../../expense/components/TableAction';
 import PaginationIndex from '../../expense/components/PaginationIndex';
 import { getRolesAuthority } from '@/utils/utils';
+import { DEFAULT_ROLE } from '../common';
 
 const align = 'center';
 
@@ -145,9 +146,8 @@ function PigTable(props: any, ref: any) {
 
   const { currentUser, activeKey } = props;
   const currentUserRole = currentUser.roles || [];
-  const defaultRole = ['jnddqddjs', 'sddqddjs', 'jnddqwljl', 'sddqwljl', 'dqwljl'];
 
-  const isOperate = getRolesAuthority(currentUserRole, defaultRole); //给大区的调度员和物流经理可以查看导出，但是不能编辑
+  const isOperate = getRolesAuthority(currentUserRole, DEFAULT_ROLE); //给大区的调度员和物流经理可以查看导出，但是不能编辑
 
   const isCWBCheck = getDQCWBCheck(currentUserRole); //是否财务部
   const isZHBCheck = getDQCheck(currentUserRole); //是否综合部
