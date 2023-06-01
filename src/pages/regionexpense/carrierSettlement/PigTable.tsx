@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-05-23 08:40:13
+ * @LastEditTime: 2023-06-01 08:06:14
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -41,6 +41,7 @@ import NodeMsgModal from '../../expense/components/NodeMsgModal';
 import ManualCalculationModal from '../../expense/components/ManualCalculationModal';
 import { LeftStatusAction, RightNormalAction } from '../../expense/components/TableAction';
 import PaginationIndex from '../../expense/components/PaginationIndex';
+import { getRolesAuthority } from '@/utils/utils';
 
 const align = 'center';
 
@@ -144,6 +145,10 @@ function PigTable(props: any, ref: any) {
 
   const { currentUser, activeKey } = props;
   const currentUserRole = currentUser.roles || [];
+  const defaultRole = ['jnddqddjs', 'sddqddjs', 'jnddqwljl', 'sddqwljl', 'dqwljl'];
+
+  const isOperate = getRolesAuthority(currentUserRole, defaultRole); //给大区的调度员和物流经理可以查看导出，但是不能编辑
+
   const isCWBCheck = getDQCWBCheck(currentUserRole); //是否财务部
   const isZHBCheck = getDQCheck(currentUserRole); //是否综合部
   const [carrierList, setCarrierList] = useState({}); //承运商下拉
@@ -348,7 +353,7 @@ function PigTable(props: any, ref: any) {
       // mange_company = [],
       order_type = [],
     } = allDicts;
-    const new_state_enum=state_enum.filter((it)=>it.dictValue!=7)
+    const new_state_enum = state_enum.filter((it) => it.dictValue != 7);
     setStateDescList(new_state_enum);
     setCarAttributeList([car_attribute[0]]);
     setCarSubAttributeList(car_sub_attribute);
@@ -1545,6 +1550,9 @@ function PigTable(props: any, ref: any) {
       fixed: 'right',
       render: (text: string, record: any) => {
         const { stateCode } = record;
+        if (isOperate) {
+          return null;
+        }
         return (
           <div>
             {editRowkey === record.id && (isZHBCheck || isCWBCheck) ? (
@@ -1711,6 +1719,7 @@ function PigTable(props: any, ref: any) {
             isZHBCheck={isZHBCheck}
             selectedRows={selectedRows}
             isRegion={true}
+            isOperate={isOperate}
           />
         }
         toolBarRender={() => [
@@ -1725,6 +1734,7 @@ function PigTable(props: any, ref: any) {
             isZHBCheck={isZHBCheck}
             refreshData={refreshData}
             settleType={1}
+            isOperate={isOperate}
           />,
         ]}
         rowKey="id"
@@ -1740,7 +1750,9 @@ function PigTable(props: any, ref: any) {
           return {
             // 鼠标移入行
             onMouseEnter: (event) => {
-              if (isCWBCheck || isZHBCheck) {
+              if (isOperate) {
+                setEditRowkey('');
+              } else if (isCWBCheck || isZHBCheck) {
                 setEditRowkey(record.id);
               }
             },
