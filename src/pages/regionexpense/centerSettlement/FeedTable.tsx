@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-06-01 08:03:28
+ * @LastEditTime: 2023-06-01 08:26:47
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -15,6 +15,7 @@ import styles1 from '@/pages/commonStyle.less';
 import styles from '../../expense/expenseStyle.less';
 import moment from 'moment';
 import { openNewRoute } from '@/utils/utils';
+import { DEFAULT_ROLE } from '../common';
 
 import {
   useCallbackState,
@@ -145,9 +146,8 @@ function FeedTable(props: any, ref: any) {
   });
   const { currentUser, activeKey } = props;
   const currentUserRole = currentUser.roles || [];
-  const defaultRole = ['jnddqddjs', 'sddqddjs', 'jnddqwljl', 'sddqwljl', 'dqwljl'];
 
-  const isOperate = getRolesAuthority(currentUserRole, defaultRole); //给大区的调度员和物流经理可以查看导出，但是不能编辑
+  const isOperate = getRolesAuthority(currentUserRole, DEFAULT_ROLE); //给大区的调度员和物流经理可以查看导出，但是不能编辑
 
   const isCWBCheck = getDQCWBCheck(currentUserRole); //是否财务部+管理角色
   const isZHBCheck = getDQCheck(currentUserRole); //是否综合部+管理角色

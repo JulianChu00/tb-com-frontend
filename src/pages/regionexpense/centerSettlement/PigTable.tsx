@@ -1,4 +1,11 @@
 /*
+ * @fileTile:
+ * @Description:
+ * @Autor: zsf
+ * @Date: 2023-05-30 09:21:28
+ * @LastEditTime: 2023-06-01 08:25:56
+ */
+/*
  * @fileTile:生猪结算列表
  * @Description:
  * @Autor: zsf
@@ -7,7 +14,7 @@
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Modal, Select, Tooltip, message, InputNumber } from 'antd';
-import { history,useActivate } from 'umi';
+import { history, useActivate } from 'umi';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
@@ -16,6 +23,7 @@ import styles1 from '@/pages/commonStyle.less';
 import moment from 'moment';
 import { openNewRoute } from '@/utils/utils';
 import { getRolesAuthority } from '@/utils/utils';
+import { DEFAULT_ROLE } from '../common';
 
 import {
   useCallbackState,
@@ -144,11 +152,10 @@ function PigTable(props: any, ref: any) {
   useActivate(() => {
     if (!sessionStorage.getItem('alive')) handleReset();
   });
-  const defaultRole=['jnddqddjs','sddqddjs','jnddqwljl','sddqwljl','dqwljl']
   const { currentUser, activeKey } = props;
   const currentUserRole = currentUser.roles || [];
   const isCWBCheck = getDQCWBCheck(currentUserRole); //是否财务部
-  const isOperate=getRolesAuthority(currentUserRole,defaultRole)  //给大区的调度员和物流经理可以查看导出，但是不能编辑
+  const isOperate = getRolesAuthority(currentUserRole, DEFAULT_ROLE); //给大区的调度员和物流经理可以查看导出，但是不能编辑
   const isZHBCheck = getDQCheck(currentUserRole); //是否综合部
   const [carrierList, setCarrierList] = useState({}); //承运商下拉
   const [stateDescList, setStateDescList] = useState([]); //节点下拉
@@ -875,7 +882,8 @@ function PigTable(props: any, ref: any) {
           (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
       },
       valueEnum: carCodeList,
-    }, {
+    },
+    {
       title: '货物数据',
       align: align,
       search: false,
@@ -920,7 +928,8 @@ function PigTable(props: any, ref: any) {
           },
         },
       ],
-    },  {
+    },
+    {
       title: '运费归属',
       dataIndex: 'freightAttributionIdList',
       key: 'freightAttributionIdList',
@@ -1088,7 +1097,8 @@ function PigTable(props: any, ref: any) {
           },
         },
       ],
-    },   {
+    },
+    {
       title: '结算数据(单位：元)',
       align: align,
       search: false,
@@ -1447,7 +1457,8 @@ function PigTable(props: any, ref: any) {
           },
         },
       ],
-    },    {
+    },
+    {
       title: '合计(元)',
       dataIndex: 'total',
       key: 'total',
@@ -1469,7 +1480,8 @@ function PigTable(props: any, ref: any) {
           </Tooltip>
         );
       },
-    },   {
+    },
+    {
       title: '结算时间',
       dataIndex: 'settleTime',
       key: 'settleTime',
@@ -1515,7 +1527,8 @@ function PigTable(props: any, ref: any) {
           </span>
         );
       },
-    },   {
+    },
+    {
       title: '节点操作时间',
       dataIndex: 'stateOperateTime',
       key: 'stateOperateTime',
@@ -1523,7 +1536,8 @@ function PigTable(props: any, ref: any) {
       align: align,
       valueType: 'dateRange',
       hideInTable: true, //不出现在表格列中
-    },    {
+    },
+    {
       title: '车辆类型',
       dataIndex: 'carTypeCodeList',
       key: 'carTypeCodeList',
@@ -1536,7 +1550,8 @@ function PigTable(props: any, ref: any) {
       },
       valueEnum: formatDictData(carTypeList),
       hideInTable: true, //不出现在表格列中
-    },    {
+    },
+    {
       title: '车辆属性',
       dataIndex: 'carParentPropertyCodeList',
       key: 'carParentPropertyCodeList',
@@ -1577,7 +1592,8 @@ function PigTable(props: any, ref: any) {
       },
       valueEnum: formatDictData(orderTypeList),
       hideInTable: true, //不出现在表格列中
-    },    {
+    },
+    {
       title: '管理公司',
       dataIndex: 'manageCompanyCodeList',
       key: 'manageCompanyCodeList',
@@ -1600,7 +1616,6 @@ function PigTable(props: any, ref: any) {
       valueType: 'dateRange',
       hideInTable: true, //不出现在表格列中
     },
-  
 
     // {
     //   title: '操作',
