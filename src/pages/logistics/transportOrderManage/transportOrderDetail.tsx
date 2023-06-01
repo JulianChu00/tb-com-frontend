@@ -7,8 +7,8 @@
  * @LastEditTime: 2023-05-24 16:06:13
  */
 import { useState, useEffect } from 'react';
-import { CheckCircleFilled, LeftOutlined } from '@ant-design/icons';
-import { Space, Button, Modal, message, Input } from 'antd';
+import { CheckCircleFilled, LeftOutlined, UploadOutlined } from '@ant-design/icons';
+import { Space, Button, Modal, message, Input, Upload } from 'antd';
 import { history } from 'umi';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import BasicMag from '../orderListManage/components/BasicMag';
@@ -29,6 +29,8 @@ import {
 } from '@/services/Logistics';
 import { Loading } from '@/components/Loading';
 import AbnormalModal from '@/components/OrderDialog/AbnormalModal';
+import type { RcFile, UploadFile, UploadProps } from 'antd/es/upload/interface';
+import { uploadPictures } from '@/services/Basic';
 const getArraySum = (arr: any, filed: string) => {
   let sum = 0;
   arr.map((item: any) => {
@@ -55,6 +57,7 @@ export default function TransportOrderDetail(props: object) {
   const [mapVisible, setMapVisible] = useState(false); //地图弹窗
   const [abnormalVisible, setAbnormalVisible] = useState(false); // 连续性里程校对弹窗
   const [abnormalList, setAbnormalList] = useState([]); // 连续性里程校对列表
+  const [fileList, setFileList] = useState<UploadFile[]>([]);
   const getOrderDetail = async () => {
     setLoading(true);
     try {
@@ -102,6 +105,17 @@ export default function TransportOrderDetail(props: object) {
           },
         },
       });
+      if (transportOrderInfo.fileInfo) {
+        setFileList([
+          {
+            uid: transportOrderInfo?.fileInfo?.fileId,
+            name: transportOrderInfo?.fileInfo?.fileName,
+            url: transportOrderInfo?.fileInfo?.filePath,
+            status: 'done',
+          },
+        ]);
+      }
+
       setOrderStatusObj({
         orderStatus: result.data.transportOrderInfo?.status,
         statusDesc: result.data.transportOrderInfo?.statusDesc,
@@ -394,6 +408,52 @@ export default function TransportOrderDetail(props: object) {
   const confirmCancel = () => {
     validateConfirm();
   };
+  // 附件上传
+  const uploadFile = (file: any) => {
+    const form = new FormData();
+    form.append('file', file.file);
+    uploadPictures(form)
+      .then((res: any) => {
+        console.log(file, fileList);
+        const { uid, name } = file.file;
+        if (res.code === 200) {
+          setFileList([{ uid, name, status: 'done', url: res?.data?.filePath }]);
+          const transportOrderInfo = orderDetail.transportOrderInfo || {};
+          const obj = { ...transportOrderInfo, fileInfo: res.data };
+          updateData(obj, 'transportOrderInfo');
+        } else {
+          message.error(res.msg);
+          setFileList([]);
+        }
+      })
+      .catch((err: any) => {
+        message.error(err);
+      });
+  };
+  // 限制上传文件大小
+  const beforeUpload = (file: RcFile) => {
+    const isLt10M = file.size / 1024 < 10240;
+    if (!isLt10M) {
+      message.error('文件大小不超过10M!');
+    }
+    return isLt10M;
+  };
+  const uploadProps: UploadProps = {
+    disabled:
+      orderDetail?.transportOrderInfo?.status == '5' ||
+      orderDetail?.transportOrderInfo?.operationStatus == '2',
+    maxCount: 1,
+    onRemove: (file) => {
+      const index = fileList.indexOf(file);
+      const newFileList = fileList.slice();
+      newFileList.splice(index, 1);
+      setFileList(newFileList);
+    },
+    beforeUpload,
+    fileList,
+    accept: '.doc,.docx,.pdf,.ppt,.pptx,.jpeg,.png,.jpg,.gif,.bmp',
+    customRequest: uploadFile,
+  };
   const orderDetailProps = {
     detailInfo: orderDetail || {},
     updateData,
@@ -466,6 +526,15 @@ export default function TransportOrderDetail(props: object) {
       <MileageCost {...orderDetailProps} />
       {/* 其他信息 */}
       <OtherMsg {...orderDetailProps} />
+      {/* 附件上传 */}
+      <Upload {...uploadProps}>
+        <Button icon={<UploadOutlined />} style={{ marginBottom: 10 }}>
+          点击上传
+        </Button>
+        <span style={{ marginLeft: 14, color: 'red' }}>
+          支持上传图片/word/pdf/ppt/excel文件，文件大小不超过10M
+        </span>
+      </Upload>
       {/* 按钮组 */}
       {/* 放空对话框 */}
       <Modal

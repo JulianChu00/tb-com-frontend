@@ -1,11 +1,3 @@
-/*
- * @fileTile: 角色管理
- * @Description:
- * @Autor: zsf
- * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2023-04-06 08:42:51
- */
-
 import React, { useState, useRef, useEffect } from 'react';
 import { Button, message, Modal } from 'antd';
 import { history, useActivate } from 'umi';
@@ -20,18 +12,12 @@ import {
   urgentStatusList,
 } from '@/utils/common';
 import { getOwnRoleRegionList } from '@/services/Common';
-import { getModelFile, getOrderList } from '@/services/Logistics';
+import { batchCancel, batchDelete, getModelFile, getOrderList } from '@/services/Logistics';
 
 import UploadFileModal from '@/components/Upload/UploadFileModal';
-import {
-  randomString,
-  downloadUrl,
-  exportData,
-  getFormatDate,
-  getCurrentDate,
-} from '@/utils/utils';
+import { downloadUrl, exportData, getFormatDate, getCurrentDate } from '@/utils/utils';
 import moment from 'moment';
-import { ProFormInstance } from '@ant-design/pro-components';
+import type { ProFormInstance } from '@ant-design/pro-components';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 interface DataType {
   key: React.Key;
@@ -42,6 +28,20 @@ interface DataType {
 export default function OrderListManage() {
   const ref = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
+  const [deptList, setDeptList] = useState([]); //组织&部门列表
+  const [queryParams, setQueryParams] = useState<any>({}); //查询参数
+  const [exportLoading, setExportLoading] = useState(false); //导出loading
+  const [delLoading, setDelLoading] = useState(false); // 批量删除loading
+  const [cancelLoading, setCancelLoading] = useState(false); // 批量取消loading
+  const [downLoading, setDownLoading] = useState(false); //下载模板loading
+  const [deptNo, setDeptNo] = useState(''); //导出loading
+  const [isDelDisabled, setIsDelDisabled] = useState(true); // 删除按钮是否禁用 默认禁用
+  const [isCancelDisabled, setIsCancelDisabled] = useState(true); // 取消按钮是否禁用 默认禁用
+  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]); // 已选择的rowKeys
+  const [selectedRows, setSelectedRows] = useState<DataType[]>([]); // 已选择的rows
+  const [delModal, setDelModal] = useState(false); // 批量删除弹窗
+  const [cancelModal, setCancelModal] = useState(false); // 批量取消弹窗
+
   const toOrderDetail = ({ orderNo }: any) => {
     sessionStorage.setItem('alive', '1');
     history.push({
@@ -49,10 +49,18 @@ export default function OrderListManage() {
       query: { orderNo, from: 'orderList' },
     });
   };
+  // 新增订单
+  const toCreateOrder = () => {
+    sessionStorage.setItem('alive', '1');
+    history.push({
+      pathname: '/logistics/order/createOrder',
+      query: { from: 'orderList' },
+    });
+  };
   // 格式化数据成valueEnum格式
-  const formatDept = (deptList: Array<[]>) => {
+  const formatDept = (deptLists: [][]) => {
     const result = {};
-    deptList.forEach((item: any) => {
+    deptLists.forEach((item: any) => {
       result[item.deptId] = item.deptName;
     });
     return result;
@@ -82,17 +90,6 @@ export default function OrderListManage() {
   useEffect(() => {
     getUserRegionList();
   }, []);
-  const [deptList, setDeptList] = useState([]); //组织&部门列表
-  const [queryParams, setQueryParams] = useState({}); //查询参数
-  const [exportLoading, setExportLoading] = useState(false); //导出loading
-  const [downLoading, setDownLoading] = useState(false); //下载模板loading
-  const [deptNo, setDeptNo] = useState(''); //导出loading
-  const [isDelDisabled, setIsDelDisabled] = useState(true); // 删除按钮是否禁用 默认禁用
-  const [isCancelDisabled, setIsCancelDisabled] = useState(true); // 取消按钮是否禁用 默认禁用
-  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]); // 已选择的rowKeys
-  const [selectedRows, setSelectedRows] = useState<DataType[]>([]); // 已选择的rows
-  const [delModal, setDelModal] = useState(false); // 批量删除弹窗
-  const [cancelModal, setCancelModal] = useState(false); // 批量取消弹窗
 
   const columns = [
     {
@@ -387,8 +384,32 @@ export default function OrderListManage() {
     fixed: true,
   };
   const handleDelConfirm = () => {
-    console.log('批量删除确认');
     setDelModal(false);
+    setDelLoading(true);
+    batchDelete(selectedRows.map((val: any) => val.orderNo))
+      .then(() => {
+        message.success('删除成功');
+        refreshData();
+      })
+      .finally(() => {
+        setDelLoading(false);
+      });
+  };
+  const handleCancelConfirm = () => {
+    setCancelModal(false);
+    setCancelLoading(true);
+    batchCancel(
+      selectedRows.map((val: any) => {
+        return { orderNo: val.orderNo };
+      }),
+    )
+      .then(() => {
+        message.success('取消成功');
+        refreshData();
+      })
+      .finally(() => {
+        setCancelLoading(false);
+      });
   };
   const delProps = {
     title: (
@@ -419,7 +440,7 @@ export default function OrderListManage() {
     wrapClassName: styles.wrapBox,
     visible: cancelModal,
     okText: '确认',
-    onOk: () => setCancelModal(false),
+    onOk: handleCancelConfirm,
     onCancel: () => setCancelModal(false),
   };
   const uploadProps = {
@@ -482,19 +503,14 @@ export default function OrderListManage() {
           size: 'small',
         }}
         toolBarRender={() => [
-          <Button
-            key="add"
-            type="primary"
-            onClick={() => {
-              setUploadModalVisible(true);
-            }}
-          >
+          <Button key="add" type="primary" onClick={toCreateOrder}>
             新增订单
           </Button>,
           <Button
             key="delete"
             type="primary"
             disabled={isDelDisabled}
+            loading={delLoading}
             onClick={() => setDelModal(true)}
           >
             异常数据删除
@@ -503,6 +519,7 @@ export default function OrderListManage() {
             key="cancel"
             type="primary"
             disabled={isCancelDisabled}
+            loading={cancelLoading}
             onClick={() => setCancelModal(true)}
           >
             取消订单
@@ -533,7 +550,7 @@ export default function OrderListManage() {
         ]}
         request={(params) => {
           setLoading(true);
-          const formParams = { ...formRef.current.getFieldsValue() };
+          const formParams = { ...formRef?.current?.getFieldsValue() };
           if (formParams.createTime) {
             formParams.startTime =
               getFormatDate(formParams.createTime[0], 'YYYY-MM-DD') + ' 00:00:00';

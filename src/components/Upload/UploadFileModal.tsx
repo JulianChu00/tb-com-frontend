@@ -16,7 +16,7 @@ interface uploadModalProps {
   onChange: (val: any) => void;
   onConfirmUpload: () => void;
   setUploadModalVisible: (val: boolean) => void;
-  downloadModelFile: () => void;
+  downloadModelFile?: () => void;
   accept?: string;
   showFooter?: boolean;
   isOrder?: boolean; //是否是订单页导入

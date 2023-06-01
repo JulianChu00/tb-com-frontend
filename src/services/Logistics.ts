@@ -92,7 +92,22 @@ export const getAllFeedUnit = async (data: any) => {
 export const getAllFeedFarm = async (data: any) => {
   return await apiGet(`/logistics/feedFactory/allList`, data);
 };
-
+// 订单批量取消
+export const batchCancel = async (params: any) => {
+  return await apiPost(`/logistics/order/batchCancelOrder`, params);
+};
+// 订单批量删除
+export const batchDelete = async (params: any) => {
+  return await apiPost(`/logistics/order/batchDeleteExceptionOrder`, params);
+};
+// 创建订单
+export const createOrder = async (params: any) => {
+  return await apiPost(`/logistics/order/createOrder`, params);
+};
+// 创建订单并调度
+export const createOrderSchedule = async (params: any) => {
+  return await apiPost(`/logistics/order/createOrderSchedule`, params);
+};
 // ---------------非冷链运输单开始--------------------
 // 运输单列表
 export const getTransportOrderList = async (params: any) => {
