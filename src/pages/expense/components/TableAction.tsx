@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-18 09:48:50
- * @LastEditTime: 2023-05-18 09:02:07
+ * @LastEditTime: 2023-06-01 08:12:53
  */
 import React from 'react';
 import { Button, Space, Modal, message } from 'antd';
@@ -56,7 +56,7 @@ const isShowBtnByStatus = (rows: any, status: any) => {
 };
 // 表格左侧节点操作
 export const LeftStatusAction = (props: any) => {
-  const { onSapSave, isZHBCheck, isCWBCheck, selectedRows, isRegion = false } = props;
+  const { onSapSave, isZHBCheck, isCWBCheck, selectedRows, isRegion = false ,isOperate} = props;
   // 确认框
   const handleShowConfirm = (key: string) => {
     if (['resettlement', 'rollback'].includes(key)) {
@@ -171,7 +171,7 @@ export const LeftStatusAction = (props: any) => {
   return (
     <div>
       {/* 综合部物流专员、管理员*/}
-      {isZHBCheck ? (
+      {isZHBCheck && !isOperate ? (
         <Button
           className={styles.tableActionBtn}
           key="compositeSubmit"
@@ -186,7 +186,7 @@ export const LeftStatusAction = (props: any) => {
         ''
       )}
       {/*财务部会计角色 、管理员*/}
-      {isCWBCheck ? (
+      {isCWBCheck && !isOperate ? (
         <Button
           className={styles.tableActionBtn}
           key="financeSubmit"
@@ -200,7 +200,8 @@ export const LeftStatusAction = (props: any) => {
       ) : (
         ''
       )}
-      <Button
+      {
+        isOperate?'':<Button
         className={styles.tableActionBtn}
         key="resettlement"
         disabled={
@@ -217,8 +218,10 @@ export const LeftStatusAction = (props: any) => {
       >
         重新结算
       </Button>
+      }
+      
 
-      {isCWBCheck&& !isRegion  ? (
+      {isCWBCheck && !isRegion && !isOperate ? (
         <Button
           className={styles.tableActionBtn}
           key="rollback"
@@ -233,7 +236,7 @@ export const LeftStatusAction = (props: any) => {
         ''
       )}
       {/*财务部会计角色、管理员 */}
-      {isCWBCheck && !isRegion ? (
+      {isCWBCheck && !isRegion && !isOperate ? (
         <Button
           className={styles.tableActionBtn}
           key="sapSubmit"
@@ -247,7 +250,7 @@ export const LeftStatusAction = (props: any) => {
       ) : (
         ''
       )}
-      {isZHBCheck || isCWBCheck ? (
+      {(isZHBCheck || isCWBCheck) && !isOperate? (
         <Button
           className={styles.tableActionBtn}
           key="sapSave"
@@ -282,6 +285,7 @@ export const RightNormalAction = (props: any) => {
     refreshData,
     settleType,
     isRegion,
+    isOperate,
   } = props;
 
   // 包月分摊接口
@@ -292,8 +296,8 @@ export const RightNormalAction = (props: any) => {
     regionFeedCarrier: carrierFeedSapShare,
     pigCustomer: customerPigSapShare,
     feedCustomer: customerFeedSapShare,
-    regionPigCustomer:customerPigSapShare,
-    regionFeedCustomer:customerFeedSapShare
+    regionPigCustomer: customerPigSapShare,
+    regionFeedCustomer: customerFeedSapShare,
   };
   // 结算规则表下载参数
   const ruleFileFun = {
@@ -327,7 +331,7 @@ export const RightNormalAction = (props: any) => {
   const handleShowShareTable = () => {
     let data = getSubmitParams();
     // 承运商特殊规则标记
-    if (['pigCarrier', 'feedCarrier','regionPigCarrier','regionFeedCarrier'].includes(fromType)) {
+    if (['pigCarrier', 'feedCarrier', 'regionPigCarrier', 'regionFeedCarrier'].includes(fromType)) {
       data.specialSwitch = 0;
     } else {
       delete data.specialSwitch;
@@ -365,8 +369,12 @@ export const RightNormalAction = (props: any) => {
   return (
     <Space>
       {/* 财务数据导出 */}
-      {isCWBCheck  ? (
-        <ExportDataModal settleType={settleType} fromType={fromType} getQueryParams={getQueryParams} />
+      {isCWBCheck ? (
+        <ExportDataModal
+          settleType={settleType}
+          fromType={fromType}
+          getQueryParams={getQueryParams}
+        />
       ) : null}
       {isRegion ? (
         ''
@@ -383,7 +391,7 @@ export const RightNormalAction = (props: any) => {
         ''
       )}
 
-      {isZHBCheck || isCWBCheck ? (
+      {isZHBCheck || isCWBCheck || isOperate ? (
         <Button
           className={styles.tableActionBtn}
           loading={exportLoading}

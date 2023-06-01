@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-05-23 09:49:28
+ * @LastEditTime: 2023-06-01 08:03:28
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -41,6 +41,7 @@ import {
 import { getDQCheck, getDQCWBCheck, DEFAULT_FORMAT, combinationParams } from '../../expense/util';
 import { getCarList, getCompanyOrigin } from '@/services/Basic';
 import { queryAllCompany } from '@/services/Freight';
+import { getRolesAuthority } from '@/utils/utils';
 
 const align = 'center';
 
@@ -144,6 +145,10 @@ function FeedTable(props: any, ref: any) {
   });
   const { currentUser, activeKey } = props;
   const currentUserRole = currentUser.roles || [];
+  const defaultRole = ['jnddqddjs', 'sddqddjs', 'jnddqwljl', 'sddqwljl', 'dqwljl'];
+
+  const isOperate = getRolesAuthority(currentUserRole, defaultRole); //给大区的调度员和物流经理可以查看导出，但是不能编辑
+
   const isCWBCheck = getDQCWBCheck(currentUserRole); //是否财务部+管理角色
   const isZHBCheck = getDQCheck(currentUserRole); //是否综合部+管理角色
   const [carrierList, setCarrierList] = useState({}); //承运商下拉
@@ -1626,6 +1631,7 @@ function FeedTable(props: any, ref: any) {
             refreshData={refreshData}
             settleType={4}
             isRegion={true}
+            isOperate={isOperate}
           />,
         ]}
         rowKey="id"
