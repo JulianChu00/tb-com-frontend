@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-05-30 09:21:28
- * @LastEditTime: 2023-06-01 08:25:56
+ * @LastEditTime: 2023-06-01 13:20:21
  */
 /*
  * @fileTile:生猪结算列表
@@ -154,8 +154,10 @@ function PigTable(props: any, ref: any) {
   });
   const { currentUser, activeKey } = props;
   const currentUserRole = currentUser.roles || [];
+  const currentUserDepts = currentUser.depts || [];
+  const isJSRegion=currentUserDepts.filter((it)=>it.deptId==105).length //是否是江苏大区的
   const isCWBCheck = getDQCWBCheck(currentUserRole); //是否财务部
-  const isOperate = getRolesAuthority(currentUserRole, DEFAULT_ROLE); //给大区的调度员和物流经理可以查看导出，但是不能编辑
+  const isOperate = getRolesAuthority(currentUserRole, DEFAULT_ROLE) && isJSRegion; //给大区的调度员和物流经理可以查看导出，但是不能编辑
   const isZHBCheck = getDQCheck(currentUserRole); //是否综合部
   const [carrierList, setCarrierList] = useState({}); //承运商下拉
   const [stateDescList, setStateDescList] = useState([]); //节点下拉

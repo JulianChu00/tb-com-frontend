@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-18 09:48:50
- * @LastEditTime: 2023-06-01 12:59:25
+ * @LastEditTime: 2023-06-01 13:28:33
  */
 import React from 'react';
 import { Button, Space, Modal, message } from 'antd';
@@ -204,6 +204,13 @@ export const LeftStatusAction = (props: any) => {
       )}
       {isOperate ? (
         ''
+      ) : isCWBCheck && isZHBCheck && !isShowBtnByStatus(selectedRows, [1, 2, 3, 4, 5, 6]) ? (
+        false
+      ) : (!isShowBtnByStatus(selectedRows, [1, 2]) && isZHBCheck) ||
+        (!isShowBtnByStatus(selectedRows, [3, 4, 5, 6]) && isCWBCheck) ? (
+        false
+      ) : true ? (
+        ''
       ) : (
         <Button
           className={styles.tableActionBtn}
@@ -372,7 +379,9 @@ export const RightNormalAction = (props: any) => {
   return (
     <Space>
       {/* 财务数据导出 */}
-      {isOperate?'':isCWBCheck ? (
+      {isOperate ? (
+        ''
+      ) : isCWBCheck ? (
         <ExportDataModal
           settleType={settleType}
           fromType={fromType}
