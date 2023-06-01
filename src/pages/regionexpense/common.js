@@ -1,0 +1,1 @@
+export const DEFAULT_ROLE = ['jnddqddjs', 'sddqddjs', 'jnddqwljl', 'sddqwljl', 'dqwljl', 'wlzxdd']
