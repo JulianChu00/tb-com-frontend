@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-05-23 08:40:13
+ * @LastEditTime: 2023-06-01 14:49:48
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -42,6 +42,8 @@ import ManualCalculationModal from '../../expense/components/ManualCalculationMo
 import { LeftStatusAction, RightNormalAction } from '../../expense/components/TableAction';
 import PaginationIndex from '../../expense/components/PaginationIndex';
 import { isAHRegion } from '../utils';
+import { getRolesAuthority } from '@/utils/utils';
+import { DEFAULT_ROLE } from '../common';
 
 const align = 'center';
 
@@ -147,6 +149,9 @@ function PigTable(props: any, ref: any) {
   const currentUserRole = currentUser.roles || [];
   const currentUserDepts = currentUser.depts || [];
   const AHregion = isAHRegion(currentUserDepts);
+
+  const isOperate = getRolesAuthority(currentUserRole, DEFAULT_ROLE); //给大区的调度员和物流经理可以查看导出，但是不能编辑
+
   const isCWBCheck = getDQCWBCheck(currentUserRole); //是否财务部
   const isZHBCheck = getDQCheck(currentUserRole); //是否综合部
   const [carrierList, setCarrierList] = useState({}); //承运商下拉
@@ -1548,6 +1553,9 @@ function PigTable(props: any, ref: any) {
       fixed: 'right',
       render: (text: string, record: any) => {
         const { stateCode } = record;
+        if (isOperate) {
+          return null;
+        }
         return (
           <div>
             {editRowkey === record.id && (isZHBCheck || isCWBCheck) ? (
@@ -1708,13 +1716,18 @@ function PigTable(props: any, ref: any) {
           return item;
         }}
         headerTitle={
-          <LeftStatusAction
-            onSapSave={handleSapSave}
-            isCWBCheck={isCWBCheck}
-            isZHBCheck={isZHBCheck}
-            selectedRows={selectedRows}
-            isRegion={true}
-          />
+          isOperate ? (
+            ''
+          ) : (
+            <LeftStatusAction
+              onSapSave={handleSapSave}
+              isCWBCheck={isCWBCheck}
+              isZHBCheck={isZHBCheck}
+              selectedRows={selectedRows}
+              isRegion={true}
+              isOperate={isOperate}
+            />
+          )
         }
         toolBarRender={() => [
           <RightNormalAction
@@ -1729,6 +1742,7 @@ function PigTable(props: any, ref: any) {
             isZHBCheck={isZHBCheck}
             refreshData={refreshData}
             settleType={1}
+            isOperate={isOperate}
           />,
         ]}
         rowKey="id"
@@ -1744,7 +1758,9 @@ function PigTable(props: any, ref: any) {
           return {
             // 鼠标移入行
             onMouseEnter: (event) => {
-              if (isCWBCheck || isZHBCheck) {
+              if (isOperate) {
+                setEditRowkey('');
+              } else if (isCWBCheck || isZHBCheck) {
                 setEditRowkey(record.id);
               }
             },
