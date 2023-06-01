@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-06-01 08:06:14
+ * @LastEditTime: 2023-06-01 13:20:58
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -146,8 +146,11 @@ function PigTable(props: any, ref: any) {
 
   const { currentUser, activeKey } = props;
   const currentUserRole = currentUser.roles || [];
+  const currentUserDepts = currentUser.depts || [];
 
-  const isOperate = getRolesAuthority(currentUserRole, DEFAULT_ROLE); //给大区的调度员和物流经理可以查看导出，但是不能编辑
+  const isJSRegion=currentUserDepts.filter((it)=>it.deptId==105).length //是否是江苏大区的
+
+  const isOperate = getRolesAuthority(currentUserRole, DEFAULT_ROLE) &&isJSRegion; //给大区的调度员和物流经理可以查看导出，但是不能编辑
 
   const isCWBCheck = getDQCWBCheck(currentUserRole); //是否财务部
   const isZHBCheck = getDQCheck(currentUserRole); //是否综合部
