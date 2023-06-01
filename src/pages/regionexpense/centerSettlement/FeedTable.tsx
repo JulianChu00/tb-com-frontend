@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-06-01 08:26:47
+ * @LastEditTime: 2023-06-01 14:26:49
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -146,6 +146,7 @@ function FeedTable(props: any, ref: any) {
   });
   const { currentUser, activeKey } = props;
   const currentUserRole = currentUser.roles || [];
+
 
   const isOperate = getRolesAuthority(currentUserRole, DEFAULT_ROLE); //给大区的调度员和物流经理可以查看导出，但是不能编辑
 
