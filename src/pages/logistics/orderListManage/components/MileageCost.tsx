@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2023-05-30 09:23:22
+ * @LastEditTime: 2023-06-02 08:08:17
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -48,7 +48,7 @@ export default function MileageCost(props: any) {
   const currentUserDepts = initialState?.currentUser?.depts; //当前登录人角色
   const currentUser = currentUserDepts ? currentUserDepts.map((it) => it.deptId) : [];
 
-  const rightRole = [356, 103, 203,105]; //东营、泰荷、物流中心 江苏大区能看
+  const rightRole = [356, 103, 203, 105]; //东营、泰荷、物流中心 江苏大区能看
   const isAdmin = (getRole() && JSON.parse(getRole())) || false; //是否是管理员
 
   const [allCompany, setAllCompany] = useState([]);
@@ -120,7 +120,7 @@ export default function MileageCost(props: any) {
   const getGps = (params: any, type: string) => {
     const { travelTime, ...restParams } = params;
     if (!travelTime[0]) {
-      message.warning('时间不能为空，请点击查看运输轨迹');
+      message.warning('时间不能为空，请点击运输轨迹导航');
       return;
     }
     queryRouterPath({
@@ -273,7 +273,7 @@ export default function MileageCost(props: any) {
     const neData = Number((distance / 1000).toFixed(2));
     inputOnChange(neData, journeyInfo, name);
   };
-  // 查看轨迹
+  // 查看导航
   const handlePreview = (name: string) => {
     const params = getMapParams(name);
     if (!params) return;
@@ -479,7 +479,7 @@ export default function MileageCost(props: any) {
                       transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
                     }
                   >
-                    查看轨迹
+                    查看导航
                   </Button>
                 </>
               }
@@ -603,7 +603,7 @@ export default function MileageCost(props: any) {
                       transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
                     }
                   >
-                    查看轨迹
+                    查看导航
                   </Button>
                 </>
               }
@@ -771,7 +771,7 @@ export default function MileageCost(props: any) {
                       }}
                       style={{ color: '#1890ff', cursor: 'pointer' }}
                     >
-                      查看运输轨迹
+                      运输轨迹导航
                     </span>
                   </>
                 }
@@ -829,7 +829,7 @@ export default function MileageCost(props: any) {
                       }}
                       style={{ color: '#1890ff', cursor: 'pointer' }}
                     >
-                      查看运输轨迹
+                      运输轨迹导航
                     </span>
                   </>
                 }
