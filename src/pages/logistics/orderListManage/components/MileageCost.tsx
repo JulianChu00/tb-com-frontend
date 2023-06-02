@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2023-06-02 08:08:17
+ * @LastEditTime: 2023-06-02 09:50:41
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -120,7 +120,7 @@ export default function MileageCost(props: any) {
   const getGps = (params: any, type: string) => {
     const { travelTime, ...restParams } = params;
     if (!travelTime[0]) {
-      message.warning('时间不能为空，请点击运输轨迹导航');
+      message.warning('时间不能为空，请点击运输轨迹回放');
       return;
     }
     queryRouterPath({
@@ -771,7 +771,7 @@ export default function MileageCost(props: any) {
                       }}
                       style={{ color: '#1890ff', cursor: 'pointer' }}
                     >
-                      运输轨迹导航
+                      运输轨迹回放
                     </span>
                   </>
                 }
@@ -829,7 +829,7 @@ export default function MileageCost(props: any) {
                       }}
                       style={{ color: '#1890ff', cursor: 'pointer' }}
                     >
-                      运输轨迹导航
+                      运输轨迹回放
                     </span>
                   </>
                 }
