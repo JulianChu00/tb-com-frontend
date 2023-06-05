@@ -1,4 +1,11 @@
 /*
+ * @fileTile:
+ * @Description:
+ * @Autor: zsf
+ * @Date: 2023-05-24 14:56:27
+ * @LastEditTime: 2023-06-01 14:50:16
+ */
+/*
  * @fileTile:生猪结算列表
  * @Description:
  * @Autor: zsf
@@ -15,6 +22,7 @@ import styles1 from '@/pages/commonStyle.less';
 import styles from '../../expense/expenseStyle.less';
 import moment from 'moment';
 import { openNewRoute } from '@/utils/utils';
+import { isAHRegion } from '../utils';
 import { DEFAULT_ROLE } from '../common';
 
 import {
@@ -146,6 +154,9 @@ function FeedTable(props: any, ref: any) {
   });
   const { currentUser, activeKey } = props;
   const currentUserRole = currentUser.roles || [];
+  const currentUserDepts = currentUser.depts || [];
+
+  const AHregion = isAHRegion(currentUserDepts);
 
 
   const isOperate = getRolesAuthority(currentUserRole, DEFAULT_ROLE); //给大区的调度员和物流经理可以查看导出，但是不能编辑
@@ -220,7 +231,8 @@ function FeedTable(props: any, ref: any) {
     const newPageSize = pageProps?.pageSize;
     const queryParams = {
       ...restParams,
-      deptIdsStr: '105',
+      deptIdsStr: AHregion ? '202' : '105',
+
       pageNum: newPageNum || pageNum,
       pageSize: newPageSize || pageSize,
       settleTimeStart: settleTime && moment(settleTime[0]).format('YYYY-MM-DD'),

@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-05-30 09:21:28
- * @LastEditTime: 2023-06-01 13:20:21
+ * @LastEditTime: 2023-06-01 14:50:56
  */
 /*
  * @fileTile:生猪结算列表
@@ -50,7 +50,7 @@ import NodeMsgModal from '../../expense/components/NodeMsgModal';
 import ManualCalculationModal from '../../expense/components/ManualCalculationModal';
 import { RightNormalAction } from '../../expense/components/TableAction';
 import PaginationIndex from '../../expense/components/PaginationIndex';
-
+import { isAHRegion } from '../utils';
 const align = 'center';
 
 interface DataType {
@@ -154,6 +154,9 @@ function PigTable(props: any, ref: any) {
   });
   const { currentUser, activeKey } = props;
   const currentUserRole = currentUser.roles || [];
+  const currentUserDepts = currentUser.depts || [];
+  // 是否含有安徽大区
+  const AHregion = isAHRegion(currentUserDepts);
   const isCWBCheck = getDQCWBCheck(currentUserRole); //是否财务部
   const isOperate = getRolesAuthority(currentUserRole, DEFAULT_ROLE); //给大区的调度员和物流经理可以查看导出，但是不能编辑
   const isZHBCheck = getDQCheck(currentUserRole); //是否综合部
@@ -267,7 +270,7 @@ function PigTable(props: any, ref: any) {
     const newPageSize = pageProps?.pageSize;
     const queryParams = {
       ...restParams,
-      deptIdsStr: '105',
+      deptIdsStr: AHregion ? '202' : '105',
       pageNum: newPageNum || pageNum,
       pageSize: newPageSize || pageSize,
       settleTimeStart: settleTime && moment(settleTime[0]).format('YYYY-MM-DD'),
