@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-05-24 16:06:13
+ * @LastEditTime: 2023-06-02 09:49:09
  */
 import { useState, useEffect } from 'react';
 import { CheckCircleFilled, LeftOutlined, UploadOutlined } from '@ant-design/icons';
@@ -101,7 +101,7 @@ export default function TransportOrderDetail(props: object) {
             loadedVehicleMileage:
               transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
                 ? journeyInfo.loadedVehicleMileage
-                : result.data.loadingAndUnloadingMileage,
+                : result.data?.loadingAndUnloadingMileage ||0,
           },
         },
       });

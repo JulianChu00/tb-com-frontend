@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2023-05-30 09:23:22
+ * @LastEditTime: 2023-06-05 13:54:50
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -48,7 +48,7 @@ export default function MileageCost(props: any) {
   const currentUserDepts = initialState?.currentUser?.depts; //当前登录人角色
   const currentUser = currentUserDepts ? currentUserDepts.map((it) => it.deptId) : [];
 
-  const rightRole = [356, 103, 203,105]; //东营、泰荷、物流中心 江苏大区能看
+  const rightRole = [356, 103, 203, 105]; //东营、泰荷、物流中心 江苏大区能看
   const isAdmin = (getRole() && JSON.parse(getRole())) || false; //是否是管理员
 
   const [allCompany, setAllCompany] = useState([]);
@@ -120,7 +120,7 @@ export default function MileageCost(props: any) {
   const getGps = (params: any, type: string) => {
     const { travelTime, ...restParams } = params;
     if (!travelTime[0]) {
-      message.warning('时间不能为空，请点击查看运输轨迹');
+      message.warning('时间不能为空，请点击运输轨迹回放');
       return;
     }
     queryRouterPath({
@@ -272,7 +272,7 @@ export default function MileageCost(props: any) {
     const neData = Number((distance / 1000).toFixed(2));
     inputOnChange(neData, journeyInfo, name);
   };
-  // 查看轨迹
+  // 查看导航
   const handlePreview = (name: string) => {
     const params = getMapParams(name);
     if (!params) return;
@@ -478,7 +478,7 @@ export default function MileageCost(props: any) {
                       transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
                     }
                   >
-                    查看轨迹
+                    查看导航
                   </Button>
                 </>
               }
@@ -602,7 +602,7 @@ export default function MileageCost(props: any) {
                       transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
                     }
                   >
-                    查看轨迹
+                    查看导航
                   </Button>
                 </>
               }
@@ -764,14 +764,19 @@ export default function MileageCost(props: any) {
                   <>
                     <span>GPS全程里程</span>
                     <br />
-                    <span
-                      onClick={() => {
-                        handleGPS('journeyInfo.gpsFullMileage', true);
-                      }}
-                      style={{ color: '#1890ff', cursor: 'pointer' }}
-                    >
-                      查看运输轨迹
-                    </span>
+                    {transportOrderInfo.status == '5' ||
+                    transportOrderInfo.operationStatus == '2' ? (
+                      <span style={{ color: '#d9d9d9' }}>运输轨迹回放</span>
+                    ) : (
+                      <span
+                        onClick={() => {
+                          handleGPS('journeyInfo.gpsFullMileage', true);
+                        }}
+                        style={{ color: '#1890ff', cursor: 'pointer' }}
+                      >
+                        运输轨迹回放
+                      </span>
+                    )}
                   </>
                 }
                 className={styles.rowStyle}
@@ -789,14 +794,24 @@ export default function MileageCost(props: any) {
                     inputOnChange(e, journeyInfo, 'journeyInfo.gpsFullMileage');
                   }}
                 />
-                <span
-                  style={{ color: '#1890ff', marginLeft: 3, cursor: 'pointer' }}
-                  onClick={() => {
-                    handleGPS('journeyInfo.gpsFullMileage', false);
-                  }}
+                {
+                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'?
+                  <span
+                  style={{ color: '#d9d9d9', marginLeft: 3, }}
+                 
                 >
                   获取里程
-                </span>
+                </span>:
+                 <span
+                 style={{ color: '#1890ff', marginLeft: 3, cursor: 'pointer' }}
+                 onClick={() => {
+                   handleGPS('journeyInfo.gpsFullMileage', false);
+                 }}
+               >
+                 获取里程
+               </span>
+                }
+               
               </Descriptions.Item>
             ) : (
               ''
@@ -822,14 +837,19 @@ export default function MileageCost(props: any) {
                   <>
                     <span>GPS重车里程</span>
                     <br />
-                    <span
-                      onClick={() => {
-                        handleGPS('journeyInfo.gpsLoadedVehicleMileage', true);
-                      }}
-                      style={{ color: '#1890ff', cursor: 'pointer' }}
-                    >
-                      查看运输轨迹
-                    </span>
+                    {transportOrderInfo.status == '5' ||
+                    transportOrderInfo.operationStatus == '2' ? (
+                      <span style={{ color: '#d9d9d9' }}>运输轨迹回放</span>
+                    ) : (
+                      <span
+                        onClick={() => {
+                          handleGPS('journeyInfo.gpsLoadedVehicleMileage', true);
+                        }}
+                        style={{ color: '#1890ff', cursor: 'pointer' }}
+                      >
+                        运输轨迹回放
+                      </span>
+                    )}
                   </>
                 }
                 className={styles.rowStyle}
@@ -847,14 +867,18 @@ export default function MileageCost(props: any) {
                     inputOnChange(e, journeyInfo, 'gpsLoadedVehicleMileage');
                   }}
                 />
-                <span
-                  style={{ color: '#1890ff', marginLeft: 3, cursor: 'pointer' }}
-                  onClick={() => {
-                    handleGPS('journeyInfo.gpsLoadedVehicleMileage', false);
-                  }}
-                >
-                  获取里程
-                </span>
+                {transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2' ? (
+                  <span style={{ color: '#d9d9d9',marginLeft: 3,  }}>获取里程</span>
+                ) : (
+                  <span
+                    style={{ color: '#1890ff', marginLeft: 3, cursor: 'pointer' }}
+                    onClick={() => {
+                      handleGPS('journeyInfo.gpsLoadedVehicleMileage', false);
+                    }}
+                  >
+                    获取里程
+                  </span>
+                )}
               </Descriptions.Item>
             ) : (
               ''
