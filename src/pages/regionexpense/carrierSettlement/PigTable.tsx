@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-06-01 14:26:13
+ * @LastEditTime: 2023-06-01 14:49:48
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber } from 'antd';
@@ -41,6 +41,7 @@ import NodeMsgModal from '../../expense/components/NodeMsgModal';
 import ManualCalculationModal from '../../expense/components/ManualCalculationModal';
 import { LeftStatusAction, RightNormalAction } from '../../expense/components/TableAction';
 import PaginationIndex from '../../expense/components/PaginationIndex';
+import { isAHRegion } from '../utils';
 import { getRolesAuthority } from '@/utils/utils';
 import { DEFAULT_ROLE } from '../common';
 
@@ -146,8 +147,10 @@ function PigTable(props: any, ref: any) {
 
   const { currentUser, activeKey } = props;
   const currentUserRole = currentUser.roles || [];
+  const currentUserDepts = currentUser.depts || [];
+  const AHregion = isAHRegion(currentUserDepts);
 
-  const isOperate = getRolesAuthority(currentUserRole, DEFAULT_ROLE); //给大区的调度员和物流经理可以查看导出，但是不能编辑
+  const isOperate = !getRolesAuthority(currentUserRole, DEFAULT_ROLE); //给大区的调度员和物流经理可以查看导出，但是不能编辑
 
   const isCWBCheck = getDQCWBCheck(currentUserRole); //是否财务部
   const isZHBCheck = getDQCheck(currentUserRole); //是否综合部
@@ -1734,6 +1737,7 @@ function PigTable(props: any, ref: any) {
             setUploadModalVisible={setUploadModalVisible}
             exportLoading={exportLoading}
             fromType="regionPigCarrier"
+            AHregion={AHregion}
             isCWBCheck={isCWBCheck}
             isZHBCheck={isZHBCheck}
             refreshData={refreshData}

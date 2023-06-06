@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-18 09:48:50
- * @LastEditTime: 2023-06-01 13:28:33
+ * @LastEditTime: 2023-06-01 14:48:55
  */
 import React from 'react';
 import { Button, Space, Modal, message } from 'antd';
@@ -295,6 +295,7 @@ export const RightNormalAction = (props: any) => {
     refreshData,
     settleType,
     isRegion,
+    AHregion,
     isOperate,
   } = props;
 
@@ -318,8 +319,8 @@ export const RightNormalAction = (props: any) => {
     pigCustomer: 'settle.rule.customer.fileId',
     feedCustomer: 'settle.rule.customer.fileId',
     // 大区结算-承运商
-    regionPigCarrier: 'settle.rule.pig.jiangsu.fileId',
-    regionFeedCarrier: 'settle.rule.feed.jiangsu.fileId',
+    regionPigCarrier:AHregion?'settle.rule.pig.fileId.202': 'settle.rule.pig.fileId.105',
+    regionFeedCarrier: AHregion?'settle.rule.feed.fileId.202':'settle.rule.feed.fileId.105',
   };
   // 分摊包月费用
   const handleSapShare = () => {

@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-03-22 09:40:29
+ * @LastEditTime: 2023-06-02 14:50:32
  */
 import { useState, useEffect } from 'react';
 import { LeftOutlined } from '@ant-design/icons';
@@ -346,7 +346,14 @@ export default function DispatchPage(props: object) {
   // 发送短信
   const sendMsg = () => {
     setMessageLoading(true);
-    smsSend(messageParams)
+    // smsSend(messageParams)
+    let new_messageParams = messageParams.map((it: any) => {
+      return {
+        ...it,
+        changeInfo: '暂时不用',
+      };
+    });
+    smsSend(new_messageParams)
       .then((res: any) => {
         setMessageLoading(false);
         setEditSuccessVisible(false);
