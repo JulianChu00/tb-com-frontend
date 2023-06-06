@@ -557,7 +557,7 @@ export default function CarTable(props: any) {
       title: '操作',
       dataIndex: 'action',
       key: 'action',
-      width: 100,
+      width: 120,
       fixed: 'right',
       align: 'center',
       render: (text: string, record: any) => {

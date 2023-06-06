@@ -548,6 +548,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
                 <Select
                   showSearch
                   disabled={!editable}
+                  placeholder=" 请选择或模糊搜索"
                   value={orderInfo.freightAttributionId}
                   options={allCompany}
                   allowClear
