@@ -101,7 +101,7 @@ export default function TransportOrderDetail(props: object) {
             loadedVehicleMileage:
               transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
                 ? journeyInfo.loadedVehicleMileage
-                : result.data?.loadingAndUnloadingMileage ||0,
+                : result.data?.loadingAndUnloadingMileage || 0,
           },
         },
       });
@@ -448,6 +448,9 @@ export default function TransportOrderDetail(props: object) {
       const newFileList = fileList.slice();
       newFileList.splice(index, 1);
       setFileList(newFileList);
+      const transportOrderInfo = orderDetail.transportOrderInfo || {};
+      const obj = { ...transportOrderInfo, fileInfo: null };
+      updateData(obj, 'transportOrderInfo');
     },
     beforeUpload,
     fileList,
