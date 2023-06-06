@@ -322,15 +322,6 @@ export default function MileageCost(props: any) {
     } else {
       message.error('请先填写其他必填里程信息');
     }
-    // if (
-    //   !fillInMileage ||
-    //   !navigationMileage ||
-    //   !loadedVehicleMileage ||
-    //   !loadedVehicleNavigationMileage
-    // ) {
-    //   message.error('请先填写其他必填里程信息');
-    //   return;
-    // }
   };
   const trunkRoutePolicyModalProps = {
     trunkRoutePolicyVisible,
