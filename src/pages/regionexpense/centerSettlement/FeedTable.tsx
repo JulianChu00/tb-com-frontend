@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-05-24 14:56:27
- * @LastEditTime: 2023-06-01 14:50:16
+ * @LastEditTime: 2023-06-06 10:27:48
  */
 /*
  * @fileTile:生猪结算列表
@@ -159,7 +159,7 @@ function FeedTable(props: any, ref: any) {
   const AHregion = isAHRegion(currentUserDepts);
 
 
-  const isOperate = getRolesAuthority(currentUserRole, DEFAULT_ROLE); //给大区的调度员和物流经理可以查看导出，但是不能编辑
+  const isOperate = !getRolesAuthority(currentUserRole, DEFAULT_ROLE); //给大区的调度员和物流经理可以查看导出，但是不能编辑
 
   const isCWBCheck = getDQCWBCheck(currentUserRole); //是否财务部+管理角色
   const isZHBCheck = getDQCheck(currentUserRole); //是否综合部+管理角色

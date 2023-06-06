@@ -158,7 +158,7 @@ function PigTable(props: any, ref: any) {
   // 是否含有安徽大区
   const AHregion = isAHRegion(currentUserDepts);
   const isCWBCheck = getDQCWBCheck(currentUserRole); //是否财务部
-  const isOperate = getRolesAuthority(currentUserRole, DEFAULT_ROLE); //给大区的调度员和物流经理可以查看导出，但是不能编辑
+  const isOperate = !getRolesAuthority(currentUserRole, DEFAULT_ROLE); //给大区的调度员和物流经理可以查看导出，但是不能编辑
   const isZHBCheck = getDQCheck(currentUserRole); //是否综合部
   const [carrierList, setCarrierList] = useState({}); //承运商下拉
   const [stateDescList, setStateDescList] = useState([]); //节点下拉
