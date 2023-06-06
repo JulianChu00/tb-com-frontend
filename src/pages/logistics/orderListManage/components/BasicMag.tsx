@@ -315,8 +315,8 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
               <Select
                 disabled={orderInfo?.orderNo}
                 value={orderType}
-                placeholder="请选择"
-                style={{ width: 140 }}
+                placeholder="请选择业务类型"
+                style={{ width: 160 }}
                 className={`${styles.inputItem} ${!editable || orderType ? '' : styles.error}`}
                 allowClear
                 onChange={(e, option) => {
@@ -548,6 +548,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
                 <Select
                   showSearch
                   disabled={!editable}
+                  placeholder=" 请选择或模糊搜索"
                   value={orderInfo.freightAttributionId}
                   options={allCompany}
                   allowClear
