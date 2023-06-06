@@ -68,7 +68,9 @@ const AbnormalItem: React.FC<abnormalModalProps> = ({ item, disabled }) => {
         >
           {item.currentTransportOrderNo}
         </a>
-        <span>】的起点里程{item.currentNodeMileage}KM与【</span>
+        <span>
+          】的{item.currentNodeName}里程{item.currentNodeMileage}KM与【
+        </span>
         <a
           href={goToTransportOrderDetail(item.contrastTransportOrderNo)}
           target="_blank"
@@ -77,7 +79,7 @@ const AbnormalItem: React.FC<abnormalModalProps> = ({ item, disabled }) => {
           {item.contrastTransportOrderNo}
         </a>
         <span>
-          】的终点里程{item.contrastNodeMileage}KM相差{item.diffMileage}KM
+          】的{item.contrastNodeName}里程{item.contrastNodeMileage}KM相差{item.diffMileage}KM
         </span>
       </div>
       {disabled ? null : (

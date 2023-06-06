@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2023-05-16 10:28:37
+ * @LastEditTime: 2023-06-06 14:59:20
  */
 
 import React, { useState, useRef } from 'react';
@@ -89,24 +89,29 @@ export default function OrderListManage() {
       align: 'center',
       dataIndex: 'description',
       renderText: (text: string, record: any) => {
+        // contrastType: 0
+        // contrastTypeStr: "上一单"
+        const {contrastType,currentTransportOrderNo,contrastTransportOrderNo}=record
+        const startPoint=!contrastType?currentTransportOrderNo:contrastTransportOrderNo;
+        const endPoint=!contrastType?contrastTransportOrderNo:currentTransportOrderNo;
         return (
           <>
             <span
               onClick={() => {
-                goToTransportOrderDetail(record.currentTransportOrderNo);
+                goToTransportOrderDetail(startPoint);
               }}
               style={{ color: '#1890ff', cursor: 'pointer' }}
             >
-              【{record?.currentTransportOrderNo || ''}】
+              【{startPoint}】
             </span>
             <span>的起点里程与</span>
             <span
               onClick={() => {
-                goToTransportOrderDetail(record.contrastTransportOrderNo);
+                goToTransportOrderDetail(endPoint);
               }}
               style={{ color: '#1890ff', cursor: 'pointer' }}
             >
-              【{record?.contrastTransportOrderNo || ''}】
+              【{endPoint}】
             </span>
             <span>的终点里程相差{record?.diffMileage || 0}KM</span>
           </>
