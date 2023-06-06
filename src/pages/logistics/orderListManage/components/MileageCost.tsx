@@ -290,38 +290,38 @@ export default function MileageCost(props: any) {
       loadedVehicleNavigationMileage,
     } = journeyInfo;
     if (
-      !fillInMileage ||
-      !navigationMileage ||
-      !loadedVehicleMileage ||
-      !loadedVehicleNavigationMileage
+      fillInMileage > 0 &&
+      navigationMileage > 0 &&
+      loadedVehicleMileage > 0 &&
+      loadedVehicleNavigationMileage > 0
     ) {
+      setCalcLoading(true);
+      const params = {
+        belongRegion: belongRegion || deptName,
+        transportOrderNo,
+        fillInMileage,
+        navigationMileage,
+        loadedVehicleMileage,
+        loadedVehicleNavigationMileage,
+      };
+      handleAutoCalc(params)
+        .then((res: any) => {
+          setCalcLoading(false);
+          if (res.code !== 200) {
+            message.error(res.msg);
+            return;
+          }
+          inputOnChange(res?.data || 0, journeyInfo, 'journeyInfo.settlementMileage');
+          message.success(res.msg);
+        })
+        .catch((err: any) => {
+          setCalcLoading(false);
+          console.log(err);
+          message.error(err);
+        });
+    } else {
       message.error('请先填写其他必填里程信息');
-      return;
     }
-    setCalcLoading(true);
-    const params = {
-      belongRegion: belongRegion || deptName,
-      transportOrderNo,
-      fillInMileage,
-      navigationMileage,
-      loadedVehicleMileage,
-      loadedVehicleNavigationMileage,
-    };
-    handleAutoCalc(params)
-      .then((res: any) => {
-        setCalcLoading(false);
-        if (res.code !== 200) {
-          message.error(res.msg);
-          return;
-        }
-        inputOnChange(res?.data || 0, journeyInfo, 'journeyInfo.settlementMileage');
-        message.success(res.msg);
-      })
-      .catch((err: any) => {
-        setCalcLoading(false);
-        console.log(err);
-        message.error(err);
-      });
   };
   const trunkRoutePolicyModalProps = {
     trunkRoutePolicyVisible,
@@ -794,24 +794,18 @@ export default function MileageCost(props: any) {
                     inputOnChange(e, journeyInfo, 'journeyInfo.gpsFullMileage');
                   }}
                 />
-                {
-                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'?
+                {transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2' ? (
+                  <span style={{ color: '#d9d9d9', marginLeft: 3 }}>获取里程</span>
+                ) : (
                   <span
-                  style={{ color: '#d9d9d9', marginLeft: 3, }}
-                 
-                >
-                  获取里程
-                </span>:
-                 <span
-                 style={{ color: '#1890ff', marginLeft: 3, cursor: 'pointer' }}
-                 onClick={() => {
-                   handleGPS('journeyInfo.gpsFullMileage', false);
-                 }}
-               >
-                 获取里程
-               </span>
-                }
-               
+                    style={{ color: '#1890ff', marginLeft: 3, cursor: 'pointer' }}
+                    onClick={() => {
+                      handleGPS('journeyInfo.gpsFullMileage', false);
+                    }}
+                  >
+                    获取里程
+                  </span>
+                )}
               </Descriptions.Item>
             ) : (
               ''
@@ -868,7 +862,7 @@ export default function MileageCost(props: any) {
                   }}
                 />
                 {transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2' ? (
-                  <span style={{ color: '#d9d9d9',marginLeft: 3,  }}>获取里程</span>
+                  <span style={{ color: '#d9d9d9', marginLeft: 3 }}>获取里程</span>
                 ) : (
                   <span
                     style={{ color: '#1890ff', marginLeft: 3, cursor: 'pointer' }}
