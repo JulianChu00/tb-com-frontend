@@ -153,7 +153,6 @@ export default function MileageCost(props: any) {
   };
   // 同步mileageAndFeeInfo
   const inputOnChange = (value: any, target: object, key: string) => {
-    console.log(value, target, key);
     const subObj = { ...target, [key.split('.')[1]]: value };
     const obj = { ...mileageAndFeeInfo, [key.split('.')[0]]: subObj };
     updateData(obj, 'mileageAndFeeInfo');

@@ -185,21 +185,21 @@ type EditableTableProps = Parameters<typeof Table>[0];
 
 interface DataType {
   id: number;
-  orderNo: string;
-  goodsType: string;
-  goodsNumber: string;
-  goodsAvgWeight: string;
-  customerName: string;
-  customerTelphone: string;
-  customerAddr: string;
-  deliveryTime: string;
-  goodsStatus: string;
-  remark: string;
-  createBy: string;
-  updateBy: string;
-  createTime: string;
-  updateTime: string;
-  mark: string;
+  orderNo: string | null;
+  goodsType: string | null;
+  goodsNumber: string | null;
+  goodsAvgWeight: string | null;
+  customerName: string | null;
+  customerTelphone: string | null;
+  customerAddr: string | null;
+  deliveryTime: string | null;
+  goodsStatus: string | null;
+  remark: string | null;
+  createBy: string | null;
+  updateBy: string | null;
+  createTime: string | null;
+  updateTime: string | null;
+  mark: string | null;
 }
 
 type ColumnTypes = Exclude<EditableTableProps['columns'], undefined>;
@@ -220,7 +220,7 @@ interface GoodsTableProps {
   updateData: (arrayData: any[], key: string) => void;
   allPigType: [];
   allFeedType: [];
-  orderStatusObj: any;
+  orderStatusObj?: any;
 }
 const GoodsTable: React.FC<GoodsTableProps> = (props) => {
   const {
@@ -264,21 +264,21 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
   const handleAdd = async () => {
     const newData: DataType = {
       id: Date.now(),
-      orderNo: '',
-      goodsType: '',
-      goodsNumber: '',
-      goodsAvgWeight: '',
-      customerName: '',
-      customerTelphone: '',
-      customerAddr: '',
-      deliveryTime: '',
-      goodsStatus: '',
-      remark: '',
-      createBy: '',
-      updateBy: '',
-      createTime: '',
-      updateTime: '',
-      mark: '',
+      orderNo: null,
+      goodsType: null,
+      goodsNumber: null,
+      goodsAvgWeight: null,
+      customerName: null,
+      customerTelphone: null,
+      customerAddr: null,
+      deliveryTime: null,
+      goodsStatus: null,
+      remark: null,
+      createBy: null,
+      updateBy: null,
+      createTime: null,
+      updateTime: null,
+      mark: null,
     };
     if (isFeedOrder) {
       newData.goodsNumber = '1';
@@ -299,9 +299,12 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     }
     copyTable.splice(index, 1, newData);
     setTableData(copyTable);
-    // updateData([...copyTable], 'orderGoods');
 
-    updateTransportOrderInfo(key, copyTable, value, row);
+    if (from !== 'orderList') {
+      updateTransportOrderInfo(key, copyTable, value, row);
+    } else {
+      updateData([...copyTable], 'orderGoods');
+    }
   };
 
   const updateTransportOrderInfo = (key: string, data: any, value: number, row: any) => {
@@ -334,7 +337,8 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
           <Select
             disabled={from !== 'orderList' || orderStatusObj.orderStatus == 3}
             showSearch
-            value={from !== 'orderList' ? text : !isOrderTypeExist(text) ? '' : text}
+            placeholder="请选择"
+            value={from !== 'orderList' ? text : !isOrderTypeExist(text) ? null : text}
             status={from !== 'orderList' ? text : !isOrderTypeExist(text) ? 'error' : ''}
             options={allGoodsType}
             fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
@@ -354,6 +358,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
           <InputNumber
             disabled={from !== 'orderList' || orderStatusObj.orderStatus == 3}
             value={text}
+            placeholder="请输入"
             onChange={(e) => handleUpdateRow(record, 'goodsNumber', e)}
           />
         );
@@ -368,6 +373,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
         return (
           <InputNumber
             value={text}
+            placeholder="请输入"
             disabled={from !== 'orderList' || orderStatusObj.orderStatus == 3}
             onChange={(e) => handleUpdateRow(record, 'goodsAvgWeight', e)}
           />
@@ -386,6 +392,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
             min={0}
             precision={2}
             value={text}
+            placeholder="请输入"
             disabled
             onChange={(e) => handleUpdateRow(record, 'deathQuantity', e)}
           />
@@ -404,6 +411,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
             precision={2}
             max={record.goodsNumber}
             value={text}
+            placeholder="请输入"
             disabled
             onChange={(e) => handleUpdateRow(record, 'lackQuantity', e)}
           />
@@ -419,6 +427,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
         return (
           <Input
             value={text}
+            placeholder="请输入"
             onChange={(e) => handleUpdateRow(record, 'remark', e.target?.value)}
           />
         );
@@ -436,7 +445,8 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
           <>
             <Select
               showSearch
-              value={from !== 'orderList' ? text : !isOrderTypeExist(text) ? '' : text}
+              placeholder="请选择"
+              value={from !== 'orderList' ? text : !isOrderTypeExist(text) ? null : text}
               status={from !== 'orderList' ? text : !isOrderTypeExist(text) ? 'error' : ''}
               disabled={from !== 'orderList' || orderStatusObj.orderStatus == 3}
               options={allGoodsType}
@@ -457,6 +467,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
         return (
           <InputNumber
             value={text}
+            placeholder="请输入"
             disabled={from !== 'orderList' || orderStatusObj.orderStatus == 3}
             onChange={(e) => handleUpdateRow(record, 'goodsNumber', e)}
           />
@@ -472,6 +483,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
         return (
           <InputNumber
             value={text}
+            placeholder="请输入"
             disabled={from !== 'orderList' || orderStatusObj.orderStatus == 3}
             onChange={(e) => handleUpdateRow(record, 'goodsAvgWeight', e)}
           />
@@ -491,6 +503,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
             max={record.goodsAvgWeight}
             disabled
             value={text}
+            placeholder="请输入"
             onChange={(e) => handleUpdateRow(record, 'lossQuantity', e)}
           />
         );
@@ -506,6 +519,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
           <Input
             value={text}
             disabled
+            placeholder="请输入"
             onChange={(e) => handleUpdateRow(record, 'remark', e.target?.value)}
           />
         );
@@ -574,7 +588,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     };
   });
   return (
-    <>
+    <div style={{ marginTop: 16 }}>
       <span className="tips">
         提示：如果存在多种货物，请每一个单独一行进行维护（每一个料号也需要区分），务必不要混在一行！
       </span>
@@ -586,7 +600,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
         size="small"
         bordered
       />
-    </>
+    </div>
   );
 };
 export default GoodsTable;

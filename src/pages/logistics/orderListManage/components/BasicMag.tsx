@@ -20,7 +20,6 @@ const { Option } = Select;
 interface BasicMagProps {
   detailInfo: object;
   updateData: (value: any, key: string) => void;
-  allTZType: [];
 }
 const BasicMag: React.FC<BasicMagProps> = (props: any) => {
   // 获取当前用户角色
@@ -30,22 +29,46 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
   const [allCompany, setAllCompany] = useState([]);
   const { detailInfo, updateData, editable, from, component } = props;
   const { orderInfo = {}, transportOrderInfo = {} } = detailInfo;
-  const { orderType } = orderInfo;
+  const { orderType = null } = orderInfo;
   const { belongRegionId } = transportOrderInfo;
   const [loadingPhoneTip, setloadingPhoneTip] = useState('联系方式必填且格式正确');
   const [phoneTip, setPhoneTip] = useState('联系方式必填且格式正确');
   const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场数据
   const [unloadingLabel, setUnloadingLabel] = useState('1');
   const [allRegions, setAllRegions] = useState([]); // 所有归属大区
-  const [initCompany, setInitCompany] = useState({}); // 根据装卸货场查询到的运费归属公司
+  const [initCompany, setInitCompany] = useState<any>({}); // 根据装卸货场查询到的运费归属公司
   const [tooltipBoxVisible, setTooltipBoxVisible] = useState(false);
   const [tooltipVisible, setTooltipVisible] = useState(true);
 
-  const inputOnChange = (value: string | Moment | null | object, key: string) => {
-    const obj = { ...orderInfo, [key]: value };
-    updateData(obj, 'orderInfo');
+  const inputOnChange = async (value: any, key: string) => {
+    if (key == 'orderType') {
+      const obj = { ...orderInfo, [key]: value?.value, orderTypeDesc: value?.children };
+      // orderType == '3' 非肥猪送宰订单根据卸货场查询运费归属公司
+      try {
+        const { data } = await selectByFarmCode({
+          farmCode: value !== '3' ? orderInfo?.unloadingFarmId : orderInfo?.loadingFarmId,
+        });
+        const result = data?.[0] || {};
+        setInitCompany(result);
+        setTooltipBoxVisible(false);
+        setTooltipVisible(false);
+        updateData(
+          {
+            ...obj,
+            freightAttributionId: result?.depId,
+            freightAttribution: result?.depName,
+          },
+          'orderInfo',
+        );
+      } catch (err) {
+        console.log(err);
+      }
+    } else {
+      const obj = { ...orderInfo, [key]: value };
+      updateData(obj, 'orderInfo');
+    }
   };
-  const inputTransportOrderInfo = (value: string | Moment | null | object, key: string) => {
+  const inputTransportOrderInfo = async (value: string | Moment | null | object, key: string) => {
     const obj = { ...transportOrderInfo, [key]: value };
     updateData(obj, 'transportOrderInfo');
   };
@@ -213,7 +236,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     const flag = initCompany?.depId !== value;
     setTooltipBoxVisible(flag);
     setTooltipVisible(flag);
-    const currentOption = allCompany.find((item) => {
+    const currentOption: any = allCompany.find((item: any) => {
       return item.depId === value;
     });
     updateData(
@@ -237,8 +260,9 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     // );
   };
   // 切换归属大区
-  const changeBelongRegionId = (v) => {
-    const currentRegion: any = allRegions.find((item) => {
+  const changeBelongRegionId = (v: any) => {
+    console.log(v);
+    const currentRegion: any = allRegions.find((item: any) => {
       return item.deptId == v;
     });
     updateData(
@@ -269,7 +293,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
       <Divider>
         <div style={{ display: 'flex', alignItems: 'center' }}>
           {from == 'orderList' ? (
-            <div>订单编号：{orderInfo.orderNo}</div>
+            <div>订单编号：{orderInfo.orderNo || '--'}</div>
           ) : (
             <div>
               订单编号：
@@ -289,13 +313,14 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
             <span style={{ marginLeft: 8 }}>业务类型：</span>
             <span>
               <Select
-                disabled={true}
+                disabled={orderInfo?.orderNo}
                 value={orderType}
+                placeholder="请选择"
                 style={{ width: 140 }}
                 className={`${styles.inputItem} ${!editable || orderType ? '' : styles.error}`}
                 allowClear
-                onChange={(e) => {
-                  inputOnChange(e, 'orderType');
+                onChange={(e, option) => {
+                  inputOnChange(option, 'orderType');
                 }}
               >
                 <Option value="1">饲料运输订单</Option>
@@ -303,7 +328,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
                 <Option value="3">肥猪送宰订单</Option>
                 <Option value="5">肥猪二次育肥订单</Option>
               </Select>
-              <div
+              {/* <div
                 style={{
                   fontSize: 10,
                   color: '#ff4d4f',
@@ -312,7 +337,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
                 }}
               >
                 业务类型必填
-              </div>
+              </div> */}
             </span>
           </div>
         </div>
@@ -335,7 +360,8 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
                   onChange={(value, option) => changeLoadingFarm(option)}
                 />
               </td>
-              <td>
+              <td>卸货场</td>
+              {/* <td>
                 <Select
                   value={unloadingLabel}
                   style={{ width: 120 }}
@@ -353,7 +379,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
                     },
                   ]}
                 />
-              </td>
+              </td> */}
               <td>
                 <CustomCascader
                   style={{ minWidth: 120 }}
@@ -526,8 +552,8 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
                   options={allCompany}
                   allowClear
                   fieldNames={{ label: 'depName', value: 'depId' }}
-                  filterOption={(input, option) => {
-                    return option?.['depName'].toLowerCase().includes(input.toLowerCase());
+                  filterOption={(input, option: any) => {
+                    return option?.depName?.toLowerCase().includes(input.toLowerCase());
                   }}
                   onChange={(e) => {
                     changeCompany(e);
@@ -586,10 +612,8 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
                   value={belongRegionId}
                   allowClear
                   options={allRegions}
-                  onChange={(e) => {
-                    changeBelongRegionId(e, 'belongRegionId');
-                  }}
-                  filterOption={(input, option) =>
+                  onChange={changeBelongRegionId}
+                  filterOption={(input, option: any) =>
                     (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
                   }
                   className={styles.inputItem}
@@ -606,7 +630,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
                   onChange={(e) => {
                     inputTransportOrderInfo(e.target.checked ? '1' : '0', 'externalCustomerSwitch');
                   }}
-                ></Checkbox>
+                />
               </td>
 
               <td>备注说明</td>

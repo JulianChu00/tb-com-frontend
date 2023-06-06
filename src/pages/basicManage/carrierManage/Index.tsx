@@ -10,30 +10,26 @@ import React, { useState, useRef, useEffect } from 'react';
 import moment from 'moment';
 import { useModel } from 'umi';
 
+import type { ActionType } from '@ant-design/pro-components';
 import { ProList } from '@ant-design/pro-components';
 import { Button, Space, Modal, message, Badge } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import { getFilePath, getOwnRoleRegionList } from '@/services/Common';
 // import { getAllL3DeptList } from '@/services/System';
-import {
-  getCarrierList,
-  getCarrierById,
-  deleteCarrier,
-  updateCarrier,
-  fileStoragePreviewFile,
-} from '@/services/Basic';
+import { getCarrierList, getCarrierById, deleteCarrier, updateCarrier } from '@/services/Basic';
 import styles from './carrierStyle.less';
 import AddForm from './add/AddForm';
 import { getMomentDate, exportFile, isWeakRole } from '@/utils/utils';
-import { IMAGE_PATH, carrierType, OAurl } from '@/utils/common';
+import { IMAGE_PATH, carrierType as carrierAttribution } from '@/utils/common';
 import { getRole } from '@/utils/session';
 import { LoadingG } from '@/components/Loading';
 import UploadFileModal from '@/components/Upload/UploadFileModal';
 import AssociatedDriver from './AssociatedDriver';
 import RelationRegionModal from './RelationRegionModal';
+import AddCarrierModal from './add/AddCarrierModal';
 const { confirm } = Modal;
-function getDeptsList(data) {
-  let obj = {};
+function getDeptsList(data: string | any[]) {
+  const obj = {};
   for (let i = 0; i < data.length; i++) {
     obj[data[i].deptId] = data[i].deptName;
   }
@@ -48,21 +44,22 @@ export default function Index() {
   const needCheckRole = isWeakRole(currentUserRole); // 需要做判断的角色(物流调度角色、大区物流经理且承运商是第三方时方可操作)
   // const currentDeptList = initialState?.currentUser?.depts;
   const isAdmin = (getRole() && JSON.parse(getRole())) || false; //是否是管理员
-  const [currentDeptList, setCurrentDeptList] = useState([]); //大区列表
+  const [currentDeptList, setCurrentDeptList] = useState<any>([]); //大区列表
   const [deptList, setDeptList] = useState([]); // 同上，为了最小改动，保留原来的数据定义
   const [selectRowKey, setSelectRowKey] = useState<React.Key[]>([]); //选中数据
-  const [selectRowItem, setSelectRowItem] = useState([]); //选中数据
+  const [selectRowItem, setSelectRowItem] = useState<any>([]); //选中数据
   const [exportLoading, setExportLoading] = useState(false); //下载loading
   const [addFormVisible, setAddFormVisible] = useState(false); //新增/编辑弹窗
   const [driverVisible, setDriverVisible] = useState(false); //关联驾驶员弹窗
   const [relationVisible, setRelationVisible] = useState(false); //关联大区弹窗
+  const [addCarrierVisible, setAddCarrierVisible] = useState(false); //新增承运商弹窗
   const [uploadModalVisible, setUploadModalVisible] = useState(false); //上传弹窗
   const [editItem, setEditItem] = useState<any>({}); //编辑数据
   const [uploadType, setUploadType] = useState(''); //上传文件字段  营业执照 Or 道路运输许可证
   const rowSelection = {
     onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
-      let currentKey = selectedRowKeys[selectedRowKeys.length - 1];
-      let currentRow = selectedRows[selectedRows.length - 1];
+      const currentKey = selectedRowKeys[selectedRowKeys.length - 1];
+      const currentRow = selectedRows[selectedRows.length - 1];
 
       // setSelectRowKey(currentKey ? [currentKey] : []);
       // setSelectRowItem(selectRowItem === currentRow ? [] : currentRow);
@@ -89,10 +86,6 @@ export default function Index() {
     },
     selectedRowKeys: selectRowKey,
   };
-  useEffect(() => {
-    // queryAllL3DeptList(); 用下面的接口替换
-    getUserRegionList();
-  }, []);
 
   // 获取当前登录人对应角色大区列表
   const getUserRegionList = () => {
@@ -103,7 +96,10 @@ export default function Index() {
       }
     });
   };
-
+  useEffect(() => {
+    // queryAllL3DeptList(); 用下面的接口替换
+    getUserRegionList();
+  }, []);
   // const queryAllL3DeptList = () => {
   //   getAllL3DeptList().then((res: any) => {
   //     if (res.code === 200) {
@@ -182,14 +178,13 @@ export default function Index() {
           message.success('编辑成功！');
           setAddFormVisible(false);
           setEditItem({});
-          callback ? callback(false) : '';
+          callback?.(false);
         } else {
           message.success('上传成功！');
           setUploadModalVisible(false);
         }
       } else {
-        callback ? callback(false) : '';
-
+        callback?.(false);
         message.error(res.msg || '操作失败');
       }
     });
@@ -198,6 +193,17 @@ export default function Index() {
   const confirmUpload = () => {
     handleEditConfirm(editItem, 'upload');
     setUploadModalVisible(false);
+  };
+  // 删除
+  const handleDelete = () => {
+    deleteCarrier(selectRowKey).then((res: any) => {
+      if (res.code === 200) {
+        message.success('删除成功');
+        refreshData();
+      } else {
+        message.error('删除失败');
+      }
+    });
   };
   // 删除
   const showDeleteConfirm = () => {
@@ -238,17 +244,6 @@ export default function Index() {
   const showRelation = () => {
     setRelationVisible(true);
   };
-  // 删除
-  const handleDelete = () => {
-    deleteCarrier(selectRowKey).then((res: any) => {
-      if (res.code === 200) {
-        message.success('删除成功');
-        refreshData();
-      } else {
-        message.error('删除失败');
-      }
-    });
-  };
   // 预览文件
   const previewFile = (e: any, fileId: string) => {
     e.preventDefault();
@@ -256,7 +251,7 @@ export default function Index() {
     setExportLoading(true);
     getFilePath(fileId).then((res: any) => {
       if (res.code === 200) {
-        let fileName = res.data.fileName;
+        const fileName = res.data.fileName;
         exportFile('/logistics/fileUploadBase/download', { id: fileId }, fileName);
         setExportLoading(false);
       } else {
@@ -274,15 +269,15 @@ export default function Index() {
   };
   // 查看关联司机弹窗列表
   const isShowDriverTable = (row: any) => {
-    if(!row.relRegionalNames){
+    if (!row.relRegionalNames) {
       message.warning('当前承运商需完成大区关联再绑定司机！');
-      return
+      return;
     }
     setEditItem(row);
     setDriverVisible(true);
   };
   // 管理员新增承运商后 自动弹出关联大区弹窗
-  const handleAddRelate = (id) => {
+  const handleAddRelate = (id: React.Key) => {
     setSelectRowKey([id]);
     setRelationVisible(true);
   };
@@ -321,8 +316,17 @@ export default function Index() {
     setRelationVisible,
     refreshData,
   };
+  const addProps = {
+    addCarrierVisible,
+    deptList,
+    currentDeptList,
+    refreshData,
+    setAddCarrierVisible,
+    isAdmin,
+  };
   return (
     <>
+      {addCarrierVisible ? <AddCarrierModal {...addProps} /> : ''}
       {addFormVisible ? <AddForm {...addFormProps} /> : ''}
 
       {driverVisible ? <AssociatedDriver {...associatedDriverProps} /> : ''}
@@ -341,9 +345,8 @@ export default function Index() {
               key="1"
               type="primary"
               onClick={() => {
-                // setAddFormVisible(true);
-                window.open('javascript:window.name;','<script>location.replace("'+OAurl+'")<\/script>');
-             
+                setAddCarrierVisible(true);
+                // window.open('javascript:window.name;','<script>location.replace("'+OAurl+'")<\/script>');
               }}
             >
               新建
@@ -393,7 +396,7 @@ export default function Index() {
             address,
             carrierType,
           } = params;
-          let newParams = {
+          const newParams = {
             pageNum: current,
             pageSize: pageSize,
             carrierType,
@@ -420,7 +423,7 @@ export default function Index() {
         onRow={(record: any) => {
           // 点击行
           return {
-            onClick: (event) => {
+            onClick: () => {
               if (record.contractStatus !== '2') {
                 if (needCheckRole && record.carrierType === '0') {
                   message.warning('当前用户角色无法操作自营数据');
@@ -428,8 +431,8 @@ export default function Index() {
                 }
                 // 审核中的数据不算
                 if (selectRowKey.includes(record.id)) {
-                  let newKeyArr = selectRowKey.filter((it: any) => it !== record.id);
-                  let newRowArr = selectRowItem.filter((it: any) => it.id !== record.id);
+                  const newKeyArr = selectRowKey.filter((it: any) => it !== record.id);
+                  const newRowArr = selectRowItem.filter((it: any) => it.id !== record.id);
                   setSelectRowKey(newKeyArr);
                   setSelectRowItem(newRowArr);
                   return;
@@ -474,7 +477,7 @@ export default function Index() {
                         color: row.carrierType == '0' ? '#1890ff' : '#ffc53d',
                       }}
                     >
-                      {carrierType[row.carrierType]}
+                      {carrierAttribution[row.carrierType]}
                     </span>
                   </Space>
                   <div className={styles.rightContent}>
@@ -526,99 +529,100 @@ export default function Index() {
                 carrierSapCode,
               } = row;
               return (
-                <div>
-                  <div>
-                    <Space size="large">
-                      <span>公司地址【{address || '-'}】</span>
-                      {phone ? (
-                        <span>联系方式【{phone}】</span>
-                      ) : (
-                        <span>
-                          联系方式
-                          <span
-                            className={styles.no_uploadText}
-                            onClick={() => {
-                              handleUpload(row.id);
-                            }}
-                          >
-                            【请完善联系方式】
+                <div className={styles.flexBox}>
+                  <div className={styles.flexLeft}>
+                    <div>
+                      <Space size="large">
+                        <span>公司地址【{address || '-'}】</span>
+                        {phone ? (
+                          <span>联系方式【{phone}】</span>
+                        ) : (
+                          <span>
+                            联系方式
+                            <span
+                              className={styles.no_uploadText}
+                              onClick={() => {
+                                handleUpload(row.id);
+                              }}
+                            >
+                              【请完善联系方式】
+                            </span>
                           </span>
-                        </span>
-                      )}
+                        )}
 
-                      <span>公司资质【{qualification || '-'}】</span>
-                      <span>sap编码【{carrierSapCode || '-'}】</span>
-                    </Space>
-                  </div>
-                  <div>
-                    <Space size="large">
-                      {businessLicenseFileId ? (
-                        <span>
-                          营业执照【
-                          <span
-                            className={styles.uploadedText}
-                            onClick={(e) => {
-                              previewFile(e, row.businessLicenseFileId);
-                            }}
-                          >
-                            已上传（点击查看）
+                        <span>公司资质【{qualification || '-'}】</span>
+                        <span>sap编码【{carrierSapCode || '-'}】</span>
+                      </Space>
+                    </div>
+                    <div>
+                      <Space size="large">
+                        {businessLicenseFileId ? (
+                          <span>
+                            营业执照【
+                            <span
+                              className={styles.uploadedText}
+                              onClick={(e) => {
+                                previewFile(e, row.businessLicenseFileId);
+                              }}
+                            >
+                              已上传（点击查看）
+                            </span>
+                            】
                           </span>
-                          】
-                        </span>
-                      ) : (
-                        <span>
-                          营业执照【
-                          <span
-                            className={styles.no_uploadText}
-                            onClick={() => {
-                              handleUpload(row.id);
-                            }}
-                          >
-                            未上传（点击上传）
+                        ) : (
+                          <span>
+                            营业执照【
+                            <span
+                              className={styles.no_uploadText}
+                              onClick={() => {
+                                handleUpload(row.id);
+                              }}
+                            >
+                              未上传（点击上传）
+                            </span>
+                            】
                           </span>
-                          】
-                        </span>
-                      )}
-                      {transportPermitFileId ? (
-                        <span>
-                          道路运输许可证【
-                          <span
-                            className={styles.uploadedText}
-                            onClick={(e) => {
-                              previewFile(e, row.transportPermitFileId);
-                            }}
-                          >
-                            已上传（点击查看）
+                        )}
+                        {transportPermitFileId ? (
+                          <span>
+                            道路运输许可证【
+                            <span
+                              className={styles.uploadedText}
+                              onClick={(e) => {
+                                previewFile(e, row.transportPermitFileId);
+                              }}
+                            >
+                              已上传（点击查看）
+                            </span>
+                            】
                           </span>
-                          】
-                        </span>
-                      ) : (
-                        <span>
-                          道路运输许可证【
-                          <span
-                            className={styles.no_uploadText}
-                            onClick={() => {
-                              handleUpload(row.id);
-                            }}
-                          >
-                            未上传（点击上传）
+                        ) : (
+                          <span>
+                            道路运输许可证【
+                            <span
+                              className={styles.no_uploadText}
+                              onClick={() => {
+                                handleUpload(row.id);
+                              }}
+                            >
+                              未上传（点击上传）
+                            </span>
+                            】
                           </span>
-                          】
+                        )}
+                      </Space>
+                    </div>
+                    <div>
+                      <Space size="large">
+                        <span>
+                          合同有效期【{contractStartTime || '-'}~~{contractEndTime || '-'}】
                         </span>
-                      )}
-                    </Space>
-                  </div>
-                  <div>
-                    <Space size="large">
-                      <span>
-                        合同有效期【{contractStartTime || '-'}~~{contractEndTime || '-'}】
-                      </span>
-                      <span>创建时间【{createTime}】</span>
-                      {relRegionalNames ? <span>关联大区【{relRegionalNames}】</span> : ''}
-                    </Space>
+                        <span>创建时间【{createTime}】</span>
+                        {relRegionalNames ? <span>关联大区【{relRegionalNames}】</span> : ''}
+                      </Space>
+                    </div>
                   </div>
                   <Button
-                    className={styles.driverBtn}
                     type="primary"
                     onClick={(e) => {
                       e.preventDefault();
@@ -672,7 +676,7 @@ export default function Index() {
           carrierType: {
             title: '承运商属性',
             valueType: 'select',
-            valueEnum: carrierType,
+            valueEnum: carrierAttribution,
           },
         }}
       />
