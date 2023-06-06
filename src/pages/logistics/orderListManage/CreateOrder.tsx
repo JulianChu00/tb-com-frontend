@@ -194,6 +194,30 @@ export default function DispatchPage(props: any) {
     return new Promise<void>((resolve, reject) => {
       console.log(orderDetail);
       const { orderVehicle, orderInfo, orderGoods, orderNode } = orderDetail;
+      if (
+        !(
+          orderInfo.loadingFarmId &&
+          orderInfo.unloadingFarmId &&
+          orderInfo.loadingTime &&
+          orderInfo.loadingPlace &&
+          orderInfo.loadingPointContact &&
+          orderInfo.loadingPointTelephone &&
+          orderInfo.unloadingPlace &&
+          orderInfo.unloadingPointContact &&
+          orderInfo.unloadingPointTelephone &&
+          orderInfo.freightAttribution &&
+          orderInfo.urgentStatus &&
+          orderInfo.orderType
+        )
+      ) {
+        return reject('基础信息不全');
+      }
+      if (
+        !phoneReg.test(orderInfo.loadingPointTelephone) ||
+        !phoneReg.test(orderInfo.unloadingPointTelephone)
+      ) {
+        return reject('装货点或卸货点联系方式格式不对');
+      }
       orderVehicle.forEach((ele: any) => {
         if (!(ele.carNo && ele.carrierName && ele.driverName && ele.telephone)) {
           return reject('车辆重新选择或者更新数据');
@@ -223,30 +247,6 @@ export default function DispatchPage(props: any) {
       }
       const noNodeName = orderNode.some((val: any) => !val.orderNodeName);
       if (noNodeName) reject('请填写运输节点或删除未填写节点');
-      if (
-        !(
-          orderInfo.loadingFarmId &&
-          orderInfo.unloadingFarmId &&
-          orderInfo.loadingTime &&
-          orderInfo.loadingPlace &&
-          orderInfo.loadingPointContact &&
-          orderInfo.loadingPointTelephone &&
-          orderInfo.unloadingPlace &&
-          orderInfo.unloadingPointContact &&
-          orderInfo.unloadingPointTelephone &&
-          orderInfo.freightAttribution &&
-          orderInfo.urgentStatus &&
-          orderInfo.orderType
-        )
-      ) {
-        return reject('基础信息不全');
-      }
-      if (
-        !phoneReg.test(orderInfo.loadingPointTelephone) ||
-        !phoneReg.test(orderInfo.unloadingPointTelephone)
-      ) {
-        return reject('装货点或卸货点联系方式格式不对');
-      }
 
       orderGoods.forEach((ele: any) => {
         if (!(ele.goodsType && ele.goodsNumber && ele.goodsAvgWeight)) {

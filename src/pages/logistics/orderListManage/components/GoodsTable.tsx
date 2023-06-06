@@ -358,6 +358,8 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
           <InputNumber
             disabled={from !== 'orderList' || orderStatusObj.orderStatus == 3}
             value={text}
+            min={0}
+            status={text > 0 ? '' : 'error'}
             placeholder="请输入"
             onChange={(e) => handleUpdateRow(record, 'goodsNumber', e)}
           />
@@ -373,7 +375,9 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
         return (
           <InputNumber
             value={text}
+            min={0}
             placeholder="请输入"
+            status={text > 0 ? '' : 'error'}
             disabled={from !== 'orderList' || orderStatusObj.orderStatus == 3}
             onChange={(e) => handleUpdateRow(record, 'goodsAvgWeight', e)}
           />
@@ -467,7 +471,9 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
         return (
           <InputNumber
             value={text}
+            min={0}
             placeholder="请输入"
+            status={text > 0 ? '' : 'error'}
             disabled={from !== 'orderList' || orderStatusObj.orderStatus == 3}
             onChange={(e) => handleUpdateRow(record, 'goodsNumber', e)}
           />
@@ -483,7 +489,9 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
         return (
           <InputNumber
             value={text}
+            min={0}
             placeholder="请输入"
+            status={text > 0 ? '' : 'error'}
             disabled={from !== 'orderList' || orderStatusObj.orderStatus == 3}
             onChange={(e) => handleUpdateRow(record, 'goodsAvgWeight', e)}
           />
