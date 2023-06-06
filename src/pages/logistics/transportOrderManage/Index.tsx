@@ -564,30 +564,6 @@ export default function Index() {
             width: 150,
             ellipsis: true,
           },
-          carrierName: {
-            // 自己扩展的字段，主要用于筛选，不在列表中显示
-            title: '承运商',
-            width: 150,
-            ellipsis: true,
-            renderFormItem: () => {
-              return (
-                <Select
-                  showSearch
-                  value={carrierValue}
-                  placeholder="输入关键词搜索选择"
-                  defaultActiveFirstOption={false}
-                  showArrow={true}
-                  allowClear={true}
-                  filterOption={false}
-                  onSearch={handleSearch}
-                  onChange={handleChange}
-                  notFoundContent={null}
-                >
-                  {options}
-                </Select>
-              );
-            },
-          },
           carNo: {
             // 自己扩展的字段，主要用于筛选，不在列表中显示
             title: '车牌号码',
@@ -673,6 +649,30 @@ export default function Index() {
                   onChange={(value, option) => changeLoadingFarm(option)}
                   isHiddenInput={true}
                 />
+              );
+            },
+          },
+          carrierName: {
+            // 自己扩展的字段，主要用于筛选，不在列表中显示
+            title: '承运商',
+            width: 150,
+            ellipsis: true,
+            renderFormItem: () => {
+              return (
+                <Select
+                  showSearch
+                  value={carrierValue}
+                  placeholder="输入关键词搜索选择"
+                  defaultActiveFirstOption={false}
+                  showArrow={true}
+                  allowClear={true}
+                  filterOption={false}
+                  onSearch={handleSearch}
+                  onChange={handleChange}
+                  notFoundContent={null}
+                >
+                  {options}
+                </Select>
               );
             },
           },

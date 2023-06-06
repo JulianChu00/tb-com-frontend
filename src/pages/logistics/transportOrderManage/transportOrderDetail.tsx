@@ -528,10 +528,10 @@ export default function TransportOrderDetail(props: object) {
       <OtherMsg {...orderDetailProps} />
       {/* 附件上传 */}
       <Upload {...uploadProps}>
-        <Button icon={<UploadOutlined />} style={{ marginBottom: 10 }}>
+        <Button icon={<UploadOutlined />} size="small" style={{ marginBottom: 10 }}>
           点击上传
         </Button>
-        <span style={{ marginLeft: 14, color: 'red' }}>
+        <span style={{ marginLeft: 12, color: '#e21717' }}>
           支持上传图片/word/pdf/ppt/excel文件，文件大小不超过10M
         </span>
       </Upload>
