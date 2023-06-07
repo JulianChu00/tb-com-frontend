@@ -481,10 +481,10 @@ export default function OrderListManage() {
         scroll={{ x: 1200 }}
         postData={(item) => {
           setLoading(false);
-          handleRowSelect(
-            item?.map((val: any) => val.id),
-            item,
-          );
+          // handleRowSelect(
+          //   item?.map((val: any) => val.id),
+          //   item,
+          // );
           return item;
         }}
         search={{
