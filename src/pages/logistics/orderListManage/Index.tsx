@@ -386,9 +386,19 @@ export default function OrderListManage() {
   const handleDelConfirm = () => {
     setDelModal(false);
     setDelLoading(true);
-    batchDelete(selectedRows.map((val: any) => val.orderNo))
-      .then(() => {
+    const params = {
+      orderNoList: selectedRows.map((val: any) => val.orderNo),
+      ...queryParams,
+    };
+    batchDelete(params)
+      .then((res: any) => {
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
         message.success('删除成功');
+        setSelectedRowKeys([]);
+        setSelectedRows([]);
         refreshData();
       })
       .finally(() => {
@@ -403,9 +413,15 @@ export default function OrderListManage() {
         return { orderNo: val.orderNo };
       }),
     )
-      .then(() => {
+      .then((res: any) => {
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
         message.success('取消成功');
         refreshData();
+        setSelectedRowKeys([]);
+        setSelectedRows([]);
       })
       .finally(() => {
         setCancelLoading(false);
