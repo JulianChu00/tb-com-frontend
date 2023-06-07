@@ -452,7 +452,7 @@ export default function DispatchPage(props: object) {
           title: '操作提示',
           content: (
             <>
-              <span>当前运输单中车辆及其关联信息发生变更，或未通过审核，</span>
+              <span>当前订单中车辆及其关联信息发生变更，或未通过审核，</span>
               <span style={{ color: 'red' }}>请再次核对信息，这些会影响结算结果。</span>
               <br />
               <span style={{ color: 'red' }}>当前不可提交，请知悉！</span>

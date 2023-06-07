@@ -14,7 +14,7 @@ import type { CascaderProps, DefaultOptionType } from 'antd/lib/cascader';
 type PropsOption = {
   addplaceholder?: string;
   newValue: any;
-  isHiddenInput?:boolean
+  isHiddenInput?: boolean;
 };
 // 处理option，递归构造valueMap
 const valueMap = {};
@@ -48,7 +48,7 @@ function clear(obj: any) {
 }
 let isBlur = false;
 const CustomCascader: React.FC<PropsOption & CascaderProps<DefaultOptionType>> = (props) => {
-  const { addplaceholder, newValue,isHiddenInput, ...rest } = props;
+  const { addplaceholder, newValue, isHiddenInput, ...rest } = props;
   const [items, setItems] = useState<any>(rest?.options);
   const [name, setName] = useState('');
   const [defaultVal, setDefaultVal] = useState<any>([]);
@@ -132,8 +132,14 @@ const CustomCascader: React.FC<PropsOption & CascaderProps<DefaultOptionType>> =
         dropdownRender={(menu) => (
           <>
             {menu}
-            <Divider style={{ margin: '8px 0' }} />
-            <div style={{ padding: '0 8px 4px', display: isHiddenInput?'none':'flex', justifyContent: 'space-between' }}>
+            <Divider style={{ display: isHiddenInput ? 'none' : 'block', margin: '8px 0' }} />
+            <div
+              style={{
+                padding: '0 8px 4px',
+                display: isHiddenInput ? 'none' : 'flex',
+                justifyContent: 'space-between',
+              }}
+            >
               <Input
                 style={{ flex: 1, width: '100%' }}
                 placeholder={addplaceholder || '请输入'}
