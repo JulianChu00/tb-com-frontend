@@ -459,7 +459,10 @@ export default function OrderListManage() {
       {uploadModalVisible ? <UploadFileModal {...uploadProps} /> : ''}
       {/* 批量删除弹窗 */}
       <Modal {...delProps} style={{ textAlign: 'center' }}>
-        <p>是否确认删除异常数据！</p>
+        <p>
+          是否确认删除
+          <span style={{ color: 'red' }}>{selectedRows?.length ? '所选' : '全部'}</span>异常数据！
+        </p>
         <p>数据一旦删除不可恢复，请谨慎操作！</p>
         <p style={{ color: 'red' }}>异常数据再次导入需修改文件名称</p>
       </Modal>
