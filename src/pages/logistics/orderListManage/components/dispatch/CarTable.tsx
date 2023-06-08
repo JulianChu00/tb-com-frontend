@@ -176,6 +176,15 @@ export default function CarTable(props: any) {
     setTableData(copyTable);
     updateData(copyTable, 'orderVehicle');
   };
+  // 修改车辆属性
+  const changeCarAttributeCode = (row: any, option: any) => {
+    // 同步数据
+    const keyVals = [
+      { carAttributeCode: option.dictValue },
+      { carAttributeDesc: option.dictLabel },
+    ];
+    batchUpdateRow(row, keyVals);
+  };
   // 选择车牌
   const changePlateNumber = (row: any, value: any, option: any) => {
     // 获取司机
@@ -234,15 +243,15 @@ export default function CarTable(props: any) {
       id: Date.now(),
       type: 'add',
       isEditing: true,
-      carNo: '',
+      carNo: null,
       carrierId: null,
-      carrierName: '',
+      carrierName: null,
       driverId: null,
-      driverName: '',
-      remark: '',
-      telephone: '',
-      transportOrderNo: '',
-      specialSwitch: '',
+      driverName: null,
+      remark: null,
+      telephone: null,
+      transportOrderNo: null,
+      specialSwitch: null,
     };
     const copy = [...tableData];
     copy.push(newLine);
@@ -307,7 +316,6 @@ export default function CarTable(props: any) {
   };
   // 选择其他司机后更新
   const updateDriver = (option: any) => {
-    console.log(option, 'option');
     const newTableData = tableData.map((it) => {
       if (it.id === currentRow.id) {
         // 判断是否有其他司机
@@ -354,6 +362,7 @@ export default function CarTable(props: any) {
           <Select
             showSearch
             value={text}
+            placeholder="请选择"
             options={allPlateNumber}
             fieldNames={{ label: 'plateNumber', value: 'plateNumber' }}
             onChange={(value, option) => changePlateNumber(record, value, option)}
@@ -395,9 +404,10 @@ export default function CarTable(props: any) {
           <Select
             showSearch
             style={{ width: 180 }}
+            placeholder="请选择"
             options={record.currentCarDriverOptions}
             fieldNames={{ label: 'name&phone', value: 'driverId' }}
-            value={record.driverId ? Number(record.driverId) : ''}
+            value={record.driverId ? Number(record.driverId) : null}
             onChange={(...arg) => changeDriver(record, arg)}
             filterOption={(input, option) => {
               return option?.['name&phone'].toLowerCase().includes(input.toLowerCase());
@@ -427,6 +437,7 @@ export default function CarTable(props: any) {
           <Select
             value={text}
             style={{ width: 150 }}
+            placeholder="请选择"
             options={carTypeOptions}
             fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
             onChange={(e) => handleUpdateRow(record, 'carTypeCode', e)}
@@ -448,9 +459,10 @@ export default function CarTable(props: any) {
           <Select
             value={text}
             style={{ width: 150 }}
+            placeholder="请选择"
             options={carAttributeOptions}
             fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
-            onChange={(e) => handleUpdateRow(record, 'carAttributeCode', e)}
+            onChange={(e, option) => changeCarAttributeCode(record, option)}
           />
         );
       },
@@ -494,6 +506,7 @@ export default function CarTable(props: any) {
         ) : (
           <Input
             defaultValue={text}
+            placeholder="请输入"
             onChange={(e) => handleUpdateRow(record, 'remark', e.target?.value)}
           />
         );
@@ -544,7 +557,7 @@ export default function CarTable(props: any) {
       title: '操作',
       dataIndex: 'action',
       key: 'action',
-      width: 100,
+      width: 120,
       fixed: 'right',
       align: 'center',
       render: (text: string, record: any) => {

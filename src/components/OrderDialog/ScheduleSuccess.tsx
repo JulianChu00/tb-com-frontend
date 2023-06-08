@@ -13,7 +13,7 @@ interface scheduleSuccessProps {
   DialogObj: DialogObjProps;
   dispatchSuccessVisible: boolean;
   toTransportOrderDetail: (val: any) => void;
-  getOrderDetail: (orderNo?: any) => void;
+  getOrderDetail?: (orderNo?: any) => void;
   toTransportOrder: () => void;
   setDispatchSuccessVisible: (val: boolean) => void;
 }
@@ -67,7 +67,7 @@ const ScheduleSuccess: React.FC<scheduleSuccessProps> = ({
               pathname: '/logistics/order/dispatch',
               query: { orderNo: DialogObj.lastOrderNo, from: 'orderList' },
             });
-            getOrderDetail(DialogObj.lastOrderNo);
+            getOrderDetail?.(DialogObj.lastOrderNo);
             window.scrollTo({ top: 0, behavior: 'smooth' }); // 勿删
           }}
         >
@@ -89,7 +89,11 @@ const ScheduleSuccess: React.FC<scheduleSuccessProps> = ({
       ]}
       onCancel={() => {
         setDispatchSuccessVisible(false);
-        getOrderDetail();
+        if (getOrderDetail) {
+          getOrderDetail();
+        } else {
+          history.go(-1);
+        }
       }}
     >
       <div className={styles.tipImg}>

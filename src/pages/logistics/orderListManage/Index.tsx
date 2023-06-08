@@ -1,13 +1,5 @@
-/*
- * @fileTile: 角色管理
- * @Description:
- * @Autor: zsf
- * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2023-04-06 08:42:51
- */
-
 import React, { useState, useRef, useEffect } from 'react';
-import { Button, message } from 'antd';
+import { Button, message, Modal } from 'antd';
 import { history, useActivate } from 'umi';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType } from '@ant-design/pro-table';
@@ -20,22 +12,36 @@ import {
   urgentStatusList,
 } from '@/utils/common';
 import { getOwnRoleRegionList } from '@/services/Common';
-import { getModelFile, getOrderList } from '@/services/Logistics';
+import { batchCancel, batchDelete, getModelFile, getOrderList } from '@/services/Logistics';
 
 import UploadFileModal from '@/components/Upload/UploadFileModal';
-import {
-  randomString,
-  downloadUrl,
-  exportData,
-  getFormatDate,
-  getCurrentDate,
-} from '@/utils/utils';
+import { downloadUrl, exportData, getFormatDate, getCurrentDate } from '@/utils/utils';
 import moment from 'moment';
-import { ProFormInstance } from '@ant-design/pro-components';
-
+import type { ProFormInstance } from '@ant-design/pro-components';
+import { ExclamationCircleOutlined } from '@ant-design/icons';
+interface DataType {
+  key: React.Key;
+  name: string;
+  age: number;
+  address: string;
+}
 export default function OrderListManage() {
   const ref = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
+  const [deptList, setDeptList] = useState([]); //组织&部门列表
+  const [queryParams, setQueryParams] = useState<any>({}); //查询参数
+  const [exportLoading, setExportLoading] = useState(false); //导出loading
+  const [delLoading, setDelLoading] = useState(false); // 批量删除loading
+  const [cancelLoading, setCancelLoading] = useState(false); // 批量取消loading
+  const [downLoading, setDownLoading] = useState(false); //下载模板loading
+  const [deptNo, setDeptNo] = useState(''); //导出loading
+  const [isDelDisabled, setIsDelDisabled] = useState(true); // 删除按钮是否禁用 默认禁用
+  const [isCancelDisabled, setIsCancelDisabled] = useState(true); // 取消按钮是否禁用 默认禁用
+  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]); // 已选择的rowKeys
+  const [selectedRows, setSelectedRows] = useState<DataType[]>([]); // 已选择的rows
+  const [delModal, setDelModal] = useState(false); // 批量删除弹窗
+  const [cancelModal, setCancelModal] = useState(false); // 批量取消弹窗
+
   const toOrderDetail = ({ orderNo }: any) => {
     sessionStorage.setItem('alive', '1');
     history.push({
@@ -43,10 +49,18 @@ export default function OrderListManage() {
       query: { orderNo, from: 'orderList' },
     });
   };
+  // 新增订单
+  const toCreateOrder = () => {
+    sessionStorage.setItem('alive', '1');
+    history.push({
+      pathname: '/logistics/order/createOrder',
+      query: { from: 'orderList' },
+    });
+  };
   // 格式化数据成valueEnum格式
-  const formatDept = (deptList: Array<[]>) => {
+  const formatDept = (deptLists: [][]) => {
     const result = {};
-    deptList.forEach((item: any) => {
+    deptLists.forEach((item: any) => {
       result[item.deptId] = item.deptName;
     });
     return result;
@@ -76,11 +90,6 @@ export default function OrderListManage() {
   useEffect(() => {
     getUserRegionList();
   }, []);
-  const [deptList, setDeptList] = useState([]); //组织&部门列表
-  const [queryParams, setQueryParams] = useState({}); //查询参数
-  const [exportLoading, setExportLoading] = useState(false); //导出loading
-  const [downLoading, setDownLoading] = useState(false); //下载模板loading
-  const [deptNo, setDeptNo] = useState(''); //导出loading
 
   const columns = [
     {
@@ -356,6 +365,100 @@ export default function OrderListManage() {
         message.error(err);
       });
   };
+  const handleRowSelect = (newSelectedRowKeys: React.Key[], newSelectedRows: DataType[]) => {
+    setSelectedRowKeys(newSelectedRowKeys);
+    setSelectedRows(newSelectedRows);
+    if (!newSelectedRows?.length) {
+      setIsDelDisabled(queryParams?.dataStatus != 2);
+      setIsCancelDisabled(true);
+    } else {
+      const hasNormal = newSelectedRows.some((val: any) => val.dataStatus != '2');
+      setIsDelDisabled(hasNormal);
+      const noCancel = newSelectedRows.some((val: any) => !['1', '2'].includes(val.orderStatus));
+      setIsCancelDisabled(noCancel);
+    }
+  };
+  const rowSelection = {
+    selectedRowKeys,
+    onChange: handleRowSelect,
+    fixed: true,
+  };
+  const handleDelConfirm = () => {
+    setDelModal(false);
+    setDelLoading(true);
+    const params = {
+      orderNoList: selectedRows.map((val: any) => val.orderNo),
+      ...queryParams,
+    };
+    batchDelete(params)
+      .then((res: any) => {
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        message.success('删除成功');
+        setSelectedRowKeys([]);
+        setSelectedRows([]);
+        refreshData();
+      })
+      .finally(() => {
+        setDelLoading(false);
+      });
+  };
+  const handleCancelConfirm = () => {
+    setCancelModal(false);
+    setCancelLoading(true);
+    batchCancel(
+      selectedRows.map((val: any) => {
+        return { orderNo: val.orderNo };
+      }),
+    )
+      .then((res: any) => {
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        message.success('取消成功');
+        refreshData();
+        setSelectedRowKeys([]);
+        setSelectedRows([]);
+      })
+      .finally(() => {
+        setCancelLoading(false);
+      });
+  };
+  const delProps = {
+    title: (
+      <>
+        <ExclamationCircleOutlined style={{ color: 'red', marginRight: 10 }} />
+        删除提醒
+      </>
+    ),
+    centered: true,
+    width: 420,
+    closable: false,
+    wrapClassName: styles.wrapBox,
+    visible: delModal,
+    okText: '确认删除',
+    onOk: handleDelConfirm,
+    onCancel: () => setDelModal(false),
+  };
+  const cancelProps = {
+    title: (
+      <>
+        <ExclamationCircleOutlined style={{ color: 'red', marginRight: 10 }} />
+        批量取消订单
+      </>
+    ),
+    centered: true,
+    width: 500,
+    closable: false,
+    wrapClassName: styles.wrapBox,
+    visible: cancelModal,
+    okText: '确认',
+    onOk: handleCancelConfirm,
+    onCancel: () => setCancelModal(false),
+  };
   const uploadProps = {
     uploadModalVisible,
     setUploadModalVisible,
@@ -370,18 +473,37 @@ export default function OrderListManage() {
   return (
     <GridContent>
       {uploadModalVisible ? <UploadFileModal {...uploadProps} /> : ''}
+      {/* 批量删除弹窗 */}
+      <Modal {...delProps} style={{ textAlign: 'center' }}>
+        <p>
+          是否确认删除
+          <span style={{ color: 'red' }}>{selectedRows?.length ? '所选' : '全部'}</span>异常数据！
+        </p>
+        <p>数据一旦删除不可恢复，请谨慎操作！</p>
+        <p style={{ color: 'red' }}>异常数据再次导入需修改文件名称</p>
+      </Modal>
+      {/* 批量取消弹窗 */}
+      <Modal {...cancelProps} style={{ textAlign: 'center' }}>
+        <p>取消订单后，关联的运输单将同时取消，不可编辑且不生成结算单。</p>
+        <p style={{ color: 'red' }}>请谨慎操作并对所选数据仔细核对！</p>
+        <p>确认请点击【确认】，若误操作请【取消】！</p>
+      </Modal>
       <ProTable
         columns={columns}
         loading={useLoading}
+        rowSelection={rowSelection}
         actionRef={ref}
         formRef={formRef}
         options={false}
         tableAlertRender={false}
         rowKey="id"
-        // className={styles.tableWrap}
         scroll={{ x: 1200 }}
         postData={(item) => {
           setLoading(false);
+          // handleRowSelect(
+          //   item?.map((val: any) => val.id),
+          //   item,
+          // );
           return item;
         }}
         search={{
@@ -396,10 +518,31 @@ export default function OrderListManage() {
           },
         }}
         pagination={{
-          defaultPageSize: 20,
+          defaultPageSize: 10,
           size: 'small',
         }}
         toolBarRender={() => [
+          <Button key="add" type="primary" onClick={toCreateOrder}>
+            新增订单
+          </Button>,
+          <Button
+            key="delete"
+            type="primary"
+            disabled={isDelDisabled}
+            loading={delLoading}
+            onClick={() => setDelModal(true)}
+          >
+            异常数据删除
+          </Button>,
+          <Button
+            key="cancel"
+            type="primary"
+            disabled={isCancelDisabled}
+            loading={cancelLoading}
+            onClick={() => setCancelModal(true)}
+          >
+            取消订单
+          </Button>,
           <Button
             key="import"
             type="primary"
@@ -426,7 +569,7 @@ export default function OrderListManage() {
         ]}
         request={(params) => {
           setLoading(true);
-          const formParams = { ...formRef.current.getFieldsValue() };
+          const formParams = { ...formRef?.current?.getFieldsValue() };
           if (formParams.createTime) {
             formParams.startTime =
               getFormatDate(formParams.createTime[0], 'YYYY-MM-DD') + ' 00:00:00';
@@ -449,6 +592,8 @@ export default function OrderListManage() {
           if (formParams.orderNo) formParams.orderNo = formParams.orderNo.trim();
           // delete params.current;
           delete formParams.createTime;
+          setIsDelDisabled(formParams?.dataStatus != 2);
+
           setQueryParams(formParams);
 
           return getOrderList(formParams);
