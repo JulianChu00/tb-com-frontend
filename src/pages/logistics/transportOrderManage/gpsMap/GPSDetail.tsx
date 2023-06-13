@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-04-27 16:53:43
- * @LastEditTime: 2023-05-25 13:14:39
+ * @LastEditTime: 2023-06-13 14:51:23
  */
 
 import React, { useEffect, useState } from 'react';
@@ -18,6 +18,7 @@ import { useCallbackState, toHoursAndMinutes } from '@/utils/utils';
 import { queryRouterPath } from '@/services/Common';
 import { getGpsParams, setGpsParams } from '@/utils/session';
 import moment from 'moment';
+import { Loading } from '@/components/Loading';
 
 var map, marker, polylineLayer, markerArr, car, parkPoint, parkText;
 let markersArray = [];
@@ -31,6 +32,8 @@ export default function GPSDetail(props: any) {
   const [playTime, setPlayTime] = useState(20); //播放速度 默认20s播放完毕
   const [playState, setPlayState] = useState(''); //播放状态
   const [mapDetail, setMapDetail] = useState(); //地图数据
+  const [loading, setLoading] = useState(false);
+
   const [queryParams, setQueryParams] = useCallbackState({
     carNo: '',
     carColor: '',
@@ -40,6 +43,7 @@ export default function GPSDetail(props: any) {
     endPoint: '',
   }); //查询参数
   const initMap = () => {
+    console.log(map, 'map');
     if (!map) {
       map = new TMap.Map(document.getElementById('container'), {
         viewMode: '2D',
@@ -69,14 +73,18 @@ export default function GPSDetail(props: any) {
     // setMapDetail(data);
     // return;
     const { travelTime, type, ...restParams } = params;
-    if(!travelTime[0]){
-      message.warning('时间不能为空')
-      return 
+    if (!travelTime[0]) {
+      message.warning('时间不能为空');
+      return;
     }
+    setLoading(true);
+    clearOverlays();
     queryRouterPath({
       ...restParams,
-      startTime: travelTime[0] ? moment(travelTime[0]).format('YYYY-MM-DD HH:mm:ss') : '',
-      endTime: travelTime[1] ? moment(travelTime[1]).format('YYYY-MM-DD HH:mm:ss') : '',
+      startTime:
+        travelTime && travelTime[0] ? moment(travelTime[0]).format('YYYY-MM-DD HH:mm:ss') : '',
+      endTime:
+        travelTime && travelTime[1] ? moment(travelTime[1]).format('YYYY-MM-DD HH:mm:ss') : '',
     }).then((res) => {
       if (res.code === 200) {
         const data = res?.rows[0] || null;
@@ -96,6 +104,7 @@ export default function GPSDetail(props: any) {
     initMap();
     return () => {
       clearOverlays();
+      map = null;
     };
   }, []);
   //清除覆盖层
@@ -125,8 +134,6 @@ export default function GPSDetail(props: any) {
       parkText.setMap(null);
       parkText = null;
     }
-
-    map = null;
   };
   // 设置地图相关
   const setMapData = (data: any) => {
@@ -144,8 +151,9 @@ export default function GPSDetail(props: any) {
     const startPoint = new_trackArray[0];
     const endPoint = new_trackArray[new_trackArray.length - 1];
     setMarker(startPoint, endPoint);
-    setMapCenter(startPoint, endPoint);
+    // setMapCenter(startPoint, endPoint);
     display_polyline(path);
+    setMapCenter(path);
   };
   const moveCar = (type: string) => {
     const { trackList, mileage } = mapDetail;
@@ -305,7 +313,7 @@ export default function GPSDetail(props: any) {
         infoWindow.close(key); //打开信息窗
       });
       markersArray.push(parkPoint);
-      infoWindowArr.push(infoWindow)
+      infoWindowArr.push(infoWindow);
     }
 
     setParkText(parkList);
@@ -346,7 +354,7 @@ export default function GPSDetail(props: any) {
   };
   const display_polyline = (pl) => {
     if (polylineLayer) return;
-    //创建 MultiPolyline显示折线
+    // //创建 MultiPolyline显示折线
     polylineLayer = new TMap.MultiPolyline({
       id: 'polyline-layer', //图层唯一标识
       map: map, //绘制到目标地图
@@ -371,25 +379,35 @@ export default function GPSDetail(props: any) {
     });
   };
   // 自适应视图
-  const setMapCenter = (from: any, to: any) => {
-    markerArr = [
-      {
-        id: 'start',
+  const setMapCenter = (path: any) => {
+    markerArr = path.map((it, index) => {
+      return {
+        id: index,
         styleId: 'start',
-        position: from,
+        position: it,
         properties: {
-          title: 'marker1',
+          title: `marker${index}`,
         },
-      },
-      {
-        id: 'end',
-        styleId: 'end',
-        position: to,
-        properties: {
-          title: 'marker2',
-        },
-      },
-    ];
+      };
+    });
+    // markerArr = [
+    //   {
+    //     id: 'start',
+    //     styleId: 'start',
+    //     position: from,
+    //     properties: {
+    //       title: 'marker1',
+    //     },
+    //   },
+    //   {
+    //     id: 'end',
+    //     styleId: 'end',
+    //     position: to,
+    //     properties: {
+    //       title: 'marker2',
+    //     },
+    //   },
+    // ];
     let bounds = new TMap.LatLngBounds();
     markerArr.forEach((item) => {
       if (bounds.isEmpty() || !bounds.contains(item.position)) {
@@ -400,6 +418,7 @@ export default function GPSDetail(props: any) {
     map.fitBounds(bounds, {
       padding: 100, //自适应边距
     });
+    setLoading(false);
   };
   // 移除停车点
   const removePark = () => {
@@ -413,7 +432,7 @@ export default function GPSDetail(props: any) {
         infoWindowArr[i].setMap(null);
       }
     }
-    
+
     if (parkPoint) {
       const { parkList } = mapDetail;
       for (let key = 0; key < parkList.length; key++) {
@@ -466,6 +485,7 @@ export default function GPSDetail(props: any) {
         <LeftPanle {...leftProps} />
         <FooterPanel {...footerProps} />
       </div>
+      <Loading show={loading} tip="加载中" />
     </div>
   );
 }
