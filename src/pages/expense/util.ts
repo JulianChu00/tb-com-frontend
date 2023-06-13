@@ -38,7 +38,7 @@ export const getSZCheck = (currentUserRole: any) => {
     currentUserRole.filter((i) => {
       return role.includes(i);
     }) || [];
-  return result.length;
+  return !!result.length;
 };
 /**
  * @description: 获取综合部（饲料）核对按钮权限
@@ -51,7 +51,7 @@ export const getSLCheck = (currentUserRole: any) => {
     currentUserRole.filter((i) => {
       return role.includes(i);
     }) || [];
-  return result.length;
+  return !!result.length;
 };
 /**
  * @description: 获取财务部核对按钮权限
@@ -64,7 +64,7 @@ export const getCWBCheck = (currentUserRole: any) => {
     currentUserRole.filter((i) => {
       return role.includes(i);
     }) || [];
-  return result.length;
+  return !!result.length;
 };
 /**
  * @description: 组织日期参数
@@ -85,7 +85,7 @@ export const getDQCheck = (currentUserRole: any) => {
     currentUserRole.filter((i) => {
       return role.includes(i);
     }) || [];
-  return result.length;
+  return !!result.length;
 };
 /**
  * @description: 获取大区财务部核对按钮权限
@@ -98,5 +98,5 @@ export const getDQCWBCheck = (currentUserRole: any) => {
     currentUserRole.filter((i) => {
       return role.includes(i);
     }) || [];
-  return result.length;
+  return !!result.length;
 };
