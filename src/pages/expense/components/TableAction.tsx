@@ -204,19 +204,12 @@ export const LeftStatusAction = (props: any) => {
       )}
       {isOperate ? (
         ''
-      ) : isCWBCheck && isZHBCheck && !isShowBtnByStatus(selectedRows, [1, 2, 3, 4, 5, 6]) ? (
-        false
-      ) : (!isShowBtnByStatus(selectedRows, [1, 2]) && isZHBCheck) ||
-        (!isShowBtnByStatus(selectedRows, [3, 4, 5, 6]) && isCWBCheck) ? (
-        false
-      ) : true ? (
-        ''
-      ) : (
+      ) : isCWBCheck || isZHBCheck ? (
         <Button
           className={styles.tableActionBtn}
           key="resettlement"
           disabled={
-            isCWBCheck && isZHBCheck && !isShowBtnByStatus(selectedRows, [1, 2, 3, 4, 5, 6])
+            !isShowBtnByStatus(selectedRows, [1, 2, 3, 4, 5, 6])
               ? false
               : (!isShowBtnByStatus(selectedRows, [1, 2]) && isZHBCheck) ||
                 (!isShowBtnByStatus(selectedRows, [3, 4, 5, 6]) && isCWBCheck)
@@ -229,7 +222,7 @@ export const LeftStatusAction = (props: any) => {
         >
           重新结算
         </Button>
-      )}
+      ) : null}
 
       {isCWBCheck && !isRegion && !isOperate ? (
         <Button
@@ -319,8 +312,8 @@ export const RightNormalAction = (props: any) => {
     pigCustomer: 'settle.rule.customer.fileId',
     feedCustomer: 'settle.rule.customer.fileId',
     // 大区结算-承运商
-    regionPigCarrier:AHregion?'settle.rule.pig.fileId.202': 'settle.rule.pig.fileId.105',
-    regionFeedCarrier: AHregion?'settle.rule.feed.fileId.202':'settle.rule.feed.fileId.105',
+    regionPigCarrier: AHregion ? 'settle.rule.pig.fileId.202' : 'settle.rule.pig.fileId.105',
+    regionFeedCarrier: AHregion ? 'settle.rule.feed.fileId.202' : 'settle.rule.feed.fileId.105',
   };
   // 分摊包月费用
   const handleSapShare = () => {
