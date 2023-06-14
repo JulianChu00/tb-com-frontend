@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-04-27 16:53:43
- * @LastEditTime: 2023-06-13 14:51:23
+ * @LastEditTime: 2023-06-14 09:49:39
  */
 
 import React, { useEffect, useState } from 'react';
@@ -43,7 +43,6 @@ export default function GPSDetail(props: any) {
     endPoint: '',
   }); //查询参数
   const initMap = () => {
-    console.log(map, 'map');
     if (!map) {
       map = new TMap.Map(document.getElementById('container'), {
         viewMode: '2D',
@@ -91,6 +90,7 @@ export default function GPSDetail(props: any) {
         setMapData(data);
         setMapDetail(data);
       } else {
+        setLoading(false);
         message.error(res.msg || '查询失败');
       }
     });
