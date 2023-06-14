@@ -997,8 +997,8 @@ function FeedTable(props: any, ref: any) {
     },
     {
       title: '运费单价',
-      dataIndex: 'freightUnitPrice',
-      key: 'freightUnitPrice',
+      dataIndex: 'feePrice',
+      key: 'feePrice',
       width: 100,
       align: align,
       search: false,
