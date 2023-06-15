@@ -14,7 +14,7 @@
  */
 
 import React, { useState, useRef } from 'react';
-import { Radio, Space, Button } from 'antd';
+import { Radio, Space, Button, message } from 'antd';
 import styles from '../mapdetail.less';
 import classNames from 'classnames';
 import { IMAGE_PATH } from '@/utils/common';
@@ -71,6 +71,7 @@ export default function TrackPlayback(props: any) {
     const gpsParams = getGpsParams();
     const { type } = gpsParams;
     localStorage.setItem(type, mapDetail.mileage);
+    message.success('自动填入成功');
   };
 
   const handlePlaySlider = (value: string) => {
