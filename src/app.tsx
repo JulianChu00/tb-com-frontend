@@ -127,8 +127,8 @@ export const layout: RunTimeLayoutConfig = ({ initialState }) => {
         '/logistics/transportOrder/GPSDetail',
       ];
       if (!pathArr.includes(pathname)) {
-        localStorage.removeItem('gpsLoadedVehicleMileage');
-        localStorage.removeItem('gpsFullMileage');
+        localStorage.removeItem('journeyInfo.gpsLoadedVehicleMileage');
+        localStorage.removeItem('journeyInfo.gpsFullMileage');
       }
       if (!detailArr.concat(keepAliveRouteArr).includes(location.pathname))
         sessionStorage.removeItem('alive');
