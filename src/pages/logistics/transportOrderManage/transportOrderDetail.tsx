@@ -96,8 +96,9 @@ export default function TransportOrderDetail(props: object) {
           ...mileageAndFeeInfo,
           journeyInfo: {
             ...journeyInfo,
-            gpsFullMileage: gpsFullMileage || 0,
-            gpsLoadedVehicleMileage: gpsLoadedVehicleMileage || 0,
+            gpsFullMileage: gpsFullMileage || journeyInfo.gpsFullMileage || 0,
+            gpsLoadedVehicleMileage:
+              gpsLoadedVehicleMileage || journeyInfo.gpsLoadedVehicleMileage || 0,
             loadedVehicleMileage:
               transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
                 ? journeyInfo.loadedVehicleMileage
