@@ -83,7 +83,7 @@ export default function MileageCost(props: any) {
         if (res.success) {
           const licensePlateColorCode = res.data ? res.data[0].licensePlateColorCode : '';
 
-          if (type === 'journeyInfo.gpsFullMileage') {
+          if (type === 'gpsFullMileage') {
             params = {
               ...params,
               carColor: licensePlateColorCode, //接口查询参数
@@ -156,6 +156,12 @@ export default function MileageCost(props: any) {
     const subObj = { ...target, [key.split('.')[1]]: value };
     const obj = { ...mileageAndFeeInfo, [key.split('.')[0]]: subObj };
     updateData(obj, 'mileageAndFeeInfo');
+    // 如果手动修改gps里程则清空自动填入的里程缓存
+    if (key == 'gpsLoadedVehicleMileage') {
+      localStorage.removeItem('gpsLoadedVehicleMileage');
+    } else if (key == 'gpsFullMileage') {
+      localStorage.removeItem('gpsFullMileage');
+    }
   };
   // select【运输单运费归属】获取freightAttribution
   const changeCompany = (value: any) => {
@@ -837,7 +843,7 @@ export default function MileageCost(props: any) {
                     ) : (
                       <span
                         onClick={() => {
-                          handleGPS('journeyInfo.gpsLoadedVehicleMileage', true);
+                          handleGPS('gpsLoadedVehicleMileage', true);
                         }}
                         style={{ color: '#1890ff', cursor: 'pointer' }}
                       >
@@ -858,7 +864,7 @@ export default function MileageCost(props: any) {
                   width="100%"
                   value={journeyInfo.gpsLoadedVehicleMileage}
                   onChange={(e) => {
-                    inputOnChange(e, journeyInfo, 'gpsLoadedVehicleMileage');
+                    inputOnChange(e, journeyInfo, 'journeyInfo.gpsLoadedVehicleMileage');
                   }}
                 />
                 {transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2' ? (
@@ -867,7 +873,7 @@ export default function MileageCost(props: any) {
                   <span
                     style={{ color: '#1890ff', marginLeft: 3, cursor: 'pointer' }}
                     onClick={() => {
-                      handleGPS('journeyInfo.gpsLoadedVehicleMileage', false);
+                      handleGPS('gpsLoadedVehicleMileage', false);
                     }}
                   >
                     获取里程
