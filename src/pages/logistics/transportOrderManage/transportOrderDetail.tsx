@@ -227,6 +227,8 @@ export default function TransportOrderDetail(props: object) {
         'loadedVehicleMileage',
         'loadedVehicleNavigationMileage',
         'settlementMileage',
+        'gpsFullMileage',
+        'gpsLoadedVehicleMileage',
       ];
       nodeRequiredList.forEach((ele: any) => {
         if (
