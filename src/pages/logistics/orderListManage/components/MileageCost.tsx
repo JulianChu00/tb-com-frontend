@@ -475,7 +475,7 @@ export default function MileageCost(props: any) {
                 className={`${
                   transportOrderInfo.status == '5' ||
                   transportOrderInfo.operationStatus == '2' ||
-                  (journeyInfo.fillInMileage !== null && journeyInfo.fillInMileage >= 0)
+                  (journeyInfo.fillInMileage !== null && journeyInfo.fillInMileage > 0)
                     ? ''
                     : styles.error
                 }`}
@@ -532,7 +532,7 @@ export default function MileageCost(props: any) {
                 className={`${
                   transportOrderInfo.status == '5' ||
                   transportOrderInfo.operationStatus == '2' ||
-                  (journeyInfo.navigationMileage !== null && journeyInfo.navigationMileage >= 0)
+                  (journeyInfo.navigationMileage !== null && journeyInfo.navigationMileage > 0)
                     ? ''
                     : styles.error
                 }`}
@@ -599,7 +599,7 @@ export default function MileageCost(props: any) {
                   transportOrderInfo.status == '5' ||
                   transportOrderInfo.operationStatus == '2' ||
                   (journeyInfo.loadedVehicleMileage !== null &&
-                    journeyInfo.loadedVehicleMileage >= 0)
+                    journeyInfo.loadedVehicleMileage > 0)
                     ? ''
                     : styles.error
                 }`}
@@ -656,7 +656,7 @@ export default function MileageCost(props: any) {
                   transportOrderInfo.status == '5' ||
                   transportOrderInfo.operationStatus == '2' ||
                   (journeyInfo.loadedVehicleNavigationMileage !== null &&
-                    journeyInfo.loadedVehicleNavigationMileage >= 0)
+                    journeyInfo.loadedVehicleNavigationMileage > 0)
                     ? ''
                     : styles.error
                 }`}
@@ -739,7 +739,7 @@ export default function MileageCost(props: any) {
                   className={`${
                     transportOrderInfo.status == '5' ||
                     transportOrderInfo.operationStatus == '2' ||
-                    (journeyInfo.settlementMileage !== null && journeyInfo.settlementMileage >= 0)
+                    (journeyInfo.settlementMileage !== null && journeyInfo.settlementMileage > 0)
                       ? ''
                       : styles.error
                   }`}
@@ -860,12 +860,12 @@ export default function MileageCost(props: any) {
                     display:
                       transportOrderInfo.status == '5' ||
                       transportOrderInfo.operationStatus == '2' ||
-                      (journeyInfo.gpsFullMileage !== null && journeyInfo.gpsFullMileage > 0)
+                      (journeyInfo.gpsFullMileage !== null && journeyInfo.gpsFullMileage >= 0)
                         ? 'none'
                         : 'block',
                   }}
                 >
-                  必填且大于零
+                  必填且大于等于零
                 </div>
               </Descriptions.Item>
             ) : (
@@ -953,12 +953,12 @@ export default function MileageCost(props: any) {
                       transportOrderInfo.status == '5' ||
                       transportOrderInfo.operationStatus == '2' ||
                       (journeyInfo.gpsLoadedVehicleMileage !== null &&
-                        journeyInfo.gpsLoadedVehicleMileage > 0)
+                        journeyInfo.gpsLoadedVehicleMileage >= 0)
                         ? 'none'
                         : 'block',
                   }}
                 >
-                  必填且大于零
+                  必填且大于等于零
                 </div>
               </Descriptions.Item>
             ) : (
