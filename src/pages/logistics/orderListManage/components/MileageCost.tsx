@@ -799,7 +799,7 @@ export default function MileageCost(props: any) {
               <Descriptions.Item
                 label={
                   <>
-                    <span>GPS全程里程</span>
+                    <span>*GPS全程里程</span>
                     <br />
                     <Button
                       type="link"
@@ -827,6 +827,13 @@ export default function MileageCost(props: any) {
                   disabled={
                     transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
                   }
+                  className={`${
+                    transportOrderInfo.status == '5' ||
+                    transportOrderInfo.operationStatus == '2' ||
+                    (journeyInfo.gpsFullMileage !== null && journeyInfo.gpsFullMileage >= 0)
+                      ? ''
+                      : styles.error
+                  }`}
                   width="100%"
                   value={journeyInfo.gpsFullMileage}
                   onChange={(e) => {
@@ -846,6 +853,20 @@ export default function MileageCost(props: any) {
                 >
                   获取里程
                 </Button>
+                <div
+                  style={{
+                    fontSize: 10,
+                    color: '#ff4d4f',
+                    display:
+                      transportOrderInfo.status == '5' ||
+                      transportOrderInfo.operationStatus == '2' ||
+                      (journeyInfo.gpsFullMileage !== null && journeyInfo.gpsFullMileage > 0)
+                        ? 'none'
+                        : 'block',
+                  }}
+                >
+                  必填且大于零
+                </div>
               </Descriptions.Item>
             ) : (
               ''
@@ -869,7 +890,7 @@ export default function MileageCost(props: any) {
               <Descriptions.Item
                 label={
                   <>
-                    <span>GPS重车里程</span>
+                    <span>*GPS重车里程</span>
                     <br />
                     <Button
                       type="link"
@@ -897,6 +918,14 @@ export default function MileageCost(props: any) {
                   disabled={
                     transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
                   }
+                  className={`${
+                    transportOrderInfo.status == '5' ||
+                    transportOrderInfo.operationStatus == '2' ||
+                    (journeyInfo.gpsLoadedVehicleMileage !== null &&
+                      journeyInfo.gpsLoadedVehicleMileage >= 0)
+                      ? ''
+                      : styles.error
+                  }`}
                   width="100%"
                   value={journeyInfo.gpsLoadedVehicleMileage}
                   onChange={(e) => {
@@ -916,6 +945,21 @@ export default function MileageCost(props: any) {
                 >
                   获取里程
                 </Button>
+                <div
+                  style={{
+                    fontSize: 10,
+                    color: '#ff4d4f',
+                    display:
+                      transportOrderInfo.status == '5' ||
+                      transportOrderInfo.operationStatus == '2' ||
+                      (journeyInfo.gpsLoadedVehicleMileage !== null &&
+                        journeyInfo.gpsLoadedVehicleMileage > 0)
+                        ? 'none'
+                        : 'block',
+                  }}
+                >
+                  必填且大于零
+                </div>
               </Descriptions.Item>
             ) : (
               ''
