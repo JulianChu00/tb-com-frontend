@@ -217,6 +217,8 @@ export default function TransportOrderDetail(props: object) {
         'washingConsumption',
         'boardAndLodging',
         'nucleicAcidTestingFee',
+        'gpsFullMileage',
+        'gpsLoadedVehicleMileage',
         // 'loadedVehicleNavigationMileage',
         // 'navigationMileage',
         // 'settlementMileage',
@@ -227,20 +229,18 @@ export default function TransportOrderDetail(props: object) {
         'loadedVehicleMileage',
         'loadedVehicleNavigationMileage',
         'settlementMileage',
-        'gpsFullMileage',
-        'gpsLoadedVehicleMileage',
       ];
-      nodeRequiredList.forEach((ele: any) => {
-        if (
-          (ele.timeRequired == 1 && !ele.timeValue) ||
-          (ele.addressRequired == 1 && !ele.addressValue) ||
-          (ele.mileageRequired == 1 && !ele.mileageValue) ||
-          (ele.orderGoodsRequired == 1 && !ele.orderGoodsValue) ||
-          (ele.attachmentRequired == 1 && !ele.attachmentValue)
-        ) {
-          return reject([false, '请通知司机完善节点信息后再操作']);
-        }
-      });
+      // nodeRequiredList.forEach((ele: any) => {
+      //   if (
+      //     (ele.timeRequired == 1 && !ele.timeValue) ||
+      //     (ele.addressRequired == 1 && !ele.addressValue) ||
+      //     (ele.mileageRequired == 1 && !ele.mileageValue) ||
+      //     (ele.orderGoodsRequired == 1 && !ele.orderGoodsValue) ||
+      //     (ele.attachmentRequired == 1 && !ele.attachmentValue)
+      //   ) {
+      //     return reject([false, '请通知司机完善节点信息后再操作']);
+      //   }
+      // });
 
       // 订单页面---校验
       // if (from == 'orderList') {
