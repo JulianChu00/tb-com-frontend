@@ -463,7 +463,7 @@ export default function MileageCost(props: any) {
         )}
       </Descriptions>
       <Row className={styles.mileWarp}>
-        <Col xs={24} sm={24} md={24} lg={24} xl={12} xxl={12}>
+        <Col className={styles.extraLayout} xs={24} sm={24} md={24} lg={24} xl={24} xxl={12}>
           <Descriptions title="里程信息" bordered column={2}>
             <Descriptions.Item label="*全程里程" className={styles.rowStyle}>
               <InputNumber
@@ -952,7 +952,7 @@ export default function MileageCost(props: any) {
             </Descriptions.Item>
           </Descriptions>
         </Col>
-        <Col xs={24} sm={24} md={24} lg={24} xl={12} xxl={12}>
+        <Col className={styles.extraLayout} xs={24} sm={24} md={24} lg={24} xl={24} xxl={12}>
           <Descriptions title="费用信息" bordered column={2} className={styles.rowStyle}>
             <Descriptions.Item label="垫付过路费" className={styles.rowStyle}>
               <InputNumber
