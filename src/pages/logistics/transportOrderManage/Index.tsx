@@ -23,7 +23,7 @@ import CustomCascader from '@/components/CascaderCustom';
 
 import { DefaultOptionType } from 'antd/lib/select';
 import { history, useActivate } from 'umi';
-import { exportData, getCurrentDate, getFormatDate } from '@/utils/utils';
+import { exportData, getCurrentDate, getFormatDate, replaceRouteUrl } from '@/utils/utils';
 import moment from 'moment';
 const { confirm } = Modal;
 const { Option } = Select;
@@ -42,9 +42,10 @@ const menuList = [
     label: '信息已确认',
   },
 ];
-export default function Index() {
+export default function Index(props: any) {
   const ref = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
+  const { dispatcher, from, status, operationStatus: operateStatus } = props.location.query; // url传递的参数
   const [deptList, setDeptList] = useState([]); //组织&部门列表
   const [activeStatus, setActiveStatus] = useState<React.Key | undefined>('0');
   const [selectRowKey, setSelectRowKey] = useState([]); //选中数据
@@ -102,14 +103,6 @@ export default function Index() {
     setCarrierValue();
     ref?.current?.reset();
   };
-  // 缓存组件激活时触发
-  useActivate(() => {
-    console.log('active');
-    if (!sessionStorage.getItem('alive')) reset();
-    // 刷新列表，更新运输单状态，并非重置
-    refreshData();
-    getUserRegionList();
-  });
   // 获取所有装卸货厂
   const getAllFactory = () => {
     getAllLevelLoadingFactory().then((res: any) => {
@@ -274,10 +267,28 @@ export default function Index() {
   };
 
   useEffect(() => {
+    if (from) {
+      formRef.current?.setFieldsValue({ dispatcher: dispatcher });
+      if (status) setActiveStatus(String(status));
+      if (operateStatus) setOperationStatus(String(operateStatus));
+      refreshData();
+      replaceRouteUrl();
+    }
+    return () => {};
+  }, [dispatcher, from, operateStatus, status]);
+  useEffect(() => {
     getAllUnloadingFarm();
     getUserRegionList();
     getAllFactory();
   }, []);
+  // 缓存组件激活时触发
+  useActivate(() => {
+    console.log('active');
+    if (!sessionStorage.getItem('alive')) reset();
+    // 刷新列表，更新运输单状态，并非重置
+    refreshData();
+    getUserRegionList();
+  });
   const changeLoadingFarm = (option: any) => {
     const currentFarm: any = option?.slice(-1)?.[0];
     setLoadingFarm(currentFarm);
@@ -358,7 +369,7 @@ export default function Index() {
           },
         }}
         pagination={{
-          defaultPageSize: 20,
+          defaultPageSize: 10,
           size: 'small',
         }}
         rowSelection={{
@@ -717,6 +728,7 @@ export default function Index() {
             ],
             onChange(key) {
               setActiveStatus(key);
+              setOperationStatus('all');
               refreshData();
             },
           },

@@ -347,6 +347,7 @@ const FeedCarRule = () => {
       dataIndex: 'calcDesc',
       key: 'calcDesc',
       ellipsis: true,
+      width: 220,
       render: (text: any, record: any) => {
         return !record.isEditing ? (
           <span>{text}</span>
@@ -379,6 +380,7 @@ const FeedCarRule = () => {
       key: 'action',
       width: 120,
       align: 'center',
+      fixed: 'right',
       render: (text: string, record: any) => {
         return (
           <div style={{ color: '#1890ff', fontSize: '16px' }}>
@@ -489,6 +491,7 @@ const FeedCarRule = () => {
         loading={loading}
         bordered
         rowKey="id"
+        scroll={{ x: 1200 }}
         dataSource={tableData}
         pagination={{
           total: total,

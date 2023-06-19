@@ -6,8 +6,8 @@
  * @LastEditTime: 2022-09-14 10:35:12
  */
 
-import { Menu, Space, Avatar, Select } from 'antd';
-import { LogoutOutlined } from '@ant-design/icons';
+import { Menu, Space, Avatar, Select, Button, List, notification } from 'antd';
+import { LogoutOutlined, MessageOutlined, SearchOutlined } from '@ant-design/icons';
 import type { MenuInfo } from 'rc-menu/lib/interface';
 import React, { useState } from 'react';
 import { connect } from 'dva';
@@ -20,7 +20,11 @@ import { removeLocal } from '@/utils/session';
 import HeaderDropdown from '@/components/HeaderDropdown';
 import styles from './index.less';
 import { history } from 'umi';
+import MessagesList from './MessagesList';
 const { Option } = Select;
+notification.config({
+  maxCount: 1,
+});
 
 export type SiderTheme = 'light' | 'dark';
 const Name_Space = 'globalDva';
@@ -53,8 +57,21 @@ const GlobalHeaderRight: React.FC = (props) => {
       }
     });
   };
-
-  const menuHeaderDropdown = (
+  const openNotification = () => {
+    notification.open({
+      message: '通知',
+      key: 'message',
+      description: <MessagesList currentUser={currentUser} />,
+      className: 'custom-class',
+      duration: null,
+      icon: <MessageOutlined style={{ color: '#1890ff' }} />,
+      top: 50,
+      style: {
+        width: 800,
+      },
+    });
+  };
+  const loginOutDropdown = (
     <Menu className={styles.menu} selectedKeys={[]} onClick={onMenuClick}>
       <Menu.Item key="logout" className={styles.logout}>
         <LogoutOutlined />
@@ -64,12 +81,15 @@ const GlobalHeaderRight: React.FC = (props) => {
   );
 
   return (
-    <HeaderDropdown overlay={menuHeaderDropdown}>
-      <Space style={{ cursor: 'pointer' }}>
-        <img width={34} height={34} src={`${IMAGE_PATH}/header.png`}></img>
-        <span style={{ color: '#fff' }}>{currentUser?.userName}</span>
-      </Space>
-    </HeaderDropdown>
+    <Space>
+      <Button type="primary" icon={<MessageOutlined />} onClick={openNotification} />
+      <HeaderDropdown overlay={loginOutDropdown}>
+        <Space style={{ cursor: 'pointer' }}>
+          <img width={34} height={34} src={`${IMAGE_PATH}/header.png`}></img>
+          <span style={{ color: '#fff' }}>{currentUser?.userName}</span>
+        </Space>
+      </HeaderDropdown>
+    </Space>
   );
 };
 export default connect((state) => state)(GlobalHeaderRight);

@@ -15,7 +15,13 @@ import { getOwnRoleRegionList } from '@/services/Common';
 import { batchCancel, batchDelete, getModelFile, getOrderList } from '@/services/Logistics';
 
 import UploadFileModal from '@/components/Upload/UploadFileModal';
-import { downloadUrl, exportData, getFormatDate, getCurrentDate } from '@/utils/utils';
+import {
+  downloadUrl,
+  exportData,
+  getFormatDate,
+  getCurrentDate,
+  replaceRouteUrl,
+} from '@/utils/utils';
 import moment from 'moment';
 import type { ProFormInstance } from '@ant-design/pro-components';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
@@ -25,9 +31,10 @@ interface DataType {
   age: number;
   address: string;
 }
-export default function OrderListManage() {
+export default function OrderListManage(props: any) {
   const ref = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
+  const { dispatcher, from } = props.location.query; // url传递的参数
   const [deptList, setDeptList] = useState([]); //组织&部门列表
   const [queryParams, setQueryParams] = useState<any>({}); //查询参数
   const [exportLoading, setExportLoading] = useState(false); //导出loading
@@ -90,7 +97,14 @@ export default function OrderListManage() {
   useEffect(() => {
     getUserRegionList();
   }, []);
-
+  useEffect(() => {
+    if (from) {
+      formRef.current?.setFieldsValue({ dispatcher: dispatcher });
+      refreshData();
+      replaceRouteUrl();
+    }
+    return () => {};
+  }, [dispatcher, from]);
   const columns = [
     {
       title: '文件名',
@@ -500,10 +514,6 @@ export default function OrderListManage() {
         scroll={{ x: 1200 }}
         postData={(item) => {
           setLoading(false);
-          // handleRowSelect(
-          //   item?.map((val: any) => val.id),
-          //   item,
-          // );
           return item;
         }}
         search={{
