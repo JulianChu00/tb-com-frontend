@@ -14,7 +14,7 @@
  */
 
 import React, { useState, useRef } from 'react';
-import { Radio, Space, Button } from 'antd';
+import { Radio, Space, Button, message } from 'antd';
 import styles from '../mapdetail.less';
 import classNames from 'classnames';
 import { IMAGE_PATH } from '@/utils/common';
@@ -44,7 +44,7 @@ export default function TrackPlayback(props: any) {
   const line = useRef(null);
   const inner = useRef(null);
 
-  const { setPlayTime, handlePlay, playState, playTime,queryParams,mapDetail} = props;
+  const { setPlayTime, handlePlay, playState, playTime, queryParams, mapDetail } = props;
   const [btnStatus, setBtnStatus] = useState('');
   const [speed, setSpeed] = useState(1);
   const [sliderStep, setStep] = useState(0);
@@ -70,7 +70,8 @@ export default function TrackPlayback(props: any) {
   const handleInput = () => {
     const gpsParams = getGpsParams();
     const { type } = gpsParams;
-    localStorage.setItem(type, 1234);
+    localStorage.setItem(type, mapDetail.mileage);
+    message.success('自动填入成功');
   };
 
   const handlePlaySlider = (value: string) => {
@@ -97,7 +98,7 @@ export default function TrackPlayback(props: any) {
       <div className={styles.left}>
         <Space>
           <span>总里程：{mapDetail?.mileage || 0}KM</span>
-          <Button type="primary" onClick={handleInput} size='small'>
+          <Button type="primary" onClick={handleInput} size="small">
             自动填入
           </Button>
         </Space>
@@ -141,9 +142,8 @@ export default function TrackPlayback(props: any) {
                   [styles.select_btn]: it.value === btnStatus,
                 })}
                 onClick={() => {
-                  if(mapDetail&&mapDetail.mileage){
+                  if (mapDetail && mapDetail.mileage) {
                     handleChangeStatus(it.value);
-
                   }
                 }}
               >

@@ -76,8 +76,8 @@ export default function TransportOrderDetail(props: object) {
       const deathQuantitySum = getArraySum(transportGoodsList, 'deathQuantity');
       const lackQuantitySum = getArraySum(transportGoodsList, 'lackQuantity');
       const lossQuantitySum = getArraySum(transportGoodsList, 'lossQuantity');
-      const gpsFullMileage = localStorage.getItem('gpsFullMileage');
-      const gpsLoadedVehicleMileage = localStorage.getItem('gpsLoadedVehicleMileage');
+      const gpsFullMileage = localStorage.getItem('journeyInfo.gpsFullMileage');
+      const gpsLoadedVehicleMileage = localStorage.getItem('journeyInfo.gpsLoadedVehicleMileage');
       setOrderDetail({
         ...result.data,
         transportGoodsList: transportGoodsList.map((it: any) => {
@@ -98,8 +98,9 @@ export default function TransportOrderDetail(props: object) {
           ...mileageAndFeeInfo,
           journeyInfo: {
             ...journeyInfo,
-            gpsFullMileage: gpsFullMileage || 0,
-            gpsLoadedVehicleMileage: gpsLoadedVehicleMileage || 0,
+            gpsFullMileage: gpsFullMileage || journeyInfo.gpsFullMileage || 0,
+            gpsLoadedVehicleMileage:
+              gpsLoadedVehicleMileage || journeyInfo.gpsLoadedVehicleMileage || 0,
             loadedVehicleMileage:
               transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
                 ? journeyInfo.loadedVehicleMileage
@@ -219,6 +220,8 @@ export default function TransportOrderDetail(props: object) {
         'washingConsumption',
         'boardAndLodging',
         'nucleicAcidTestingFee',
+        'gpsFullMileage',
+        'gpsLoadedVehicleMileage',
         // 'loadedVehicleNavigationMileage',
         // 'navigationMileage',
         // 'settlementMileage',
