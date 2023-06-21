@@ -158,7 +158,6 @@ function FeedTable(props: any, ref: any) {
 
   const AHregion = isAHRegion(currentUserDepts);
 
-
   const isOperate = !getRolesAuthority(currentUserRole, DEFAULT_ROLE); //给大区的调度员和物流经理可以查看导出，但是不能编辑
 
   const isCWBCheck = getDQCWBCheck(currentUserRole); //是否财务部+管理角色
@@ -231,7 +230,7 @@ function FeedTable(props: any, ref: any) {
     const newPageSize = pageProps?.pageSize;
     const queryParams = {
       ...restParams,
-      deptIdsStr: AHregion ? '202' : '105',
+      deptIdsStr: currentUserDepts?.[0]?.deptId,
 
       pageNum: newPageNum || pageNum,
       pageSize: newPageSize || pageSize,
