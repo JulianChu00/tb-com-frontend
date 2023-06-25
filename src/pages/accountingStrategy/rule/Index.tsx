@@ -16,7 +16,7 @@ import { getRolesAuthority } from '@/utils/utils';
 export default function Index() {
   const { initialState } = useModel('@@initialState');
   const currentUserRole = initialState?.currentUser?.roles || [];
-  const roles = ['dqcw', 'wlnq']; // 大区财务，物流内勤
+  const roles = ['dqcw', 'wlnq', 'zbgl']; // 大区财务，物流内勤
   const adminRole = ['admin'];
   const isAdmin = getRolesAuthority(currentUserRole, adminRole);
   const isRoles = getRolesAuthority(currentUserRole, roles);
