@@ -289,6 +289,7 @@ export const RightNormalAction = (props: any) => {
     settleType,
     isRegion,
     AHregion,
+    deptId,
     isOperate,
   } = props;
 
@@ -312,8 +313,8 @@ export const RightNormalAction = (props: any) => {
     pigCustomer: 'settle.rule.customer.fileId',
     feedCustomer: 'settle.rule.customer.fileId',
     // 大区结算-承运商
-    regionPigCarrier: AHregion ? 'settle.rule.pig.fileId.202' : 'settle.rule.pig.fileId.105',
-    regionFeedCarrier: AHregion ? 'settle.rule.feed.fileId.202' : 'settle.rule.feed.fileId.105',
+    regionPigCarrier: `settle.rule.pig.fileId.${deptId}`,
+    regionFeedCarrier: `settle.rule.feed.fileId.${deptId}`,
   };
   // 分摊包月费用
   const handleSapShare = () => {
