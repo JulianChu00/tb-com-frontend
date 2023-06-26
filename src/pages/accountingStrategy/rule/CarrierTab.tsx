@@ -525,7 +525,7 @@ export default function CarrierTab() {
     pageProps.carTypeCodeListStr = pageProps.carTypeCodeListStr?.join(',');
     pageProps.carSubAttributeCodeListStr = pageProps.carSubAttributeCodeListStr?.join(',');
     setPageProps(pageProps);
-    setPageParams({ pageNum: 1, pageSize: 20 }, (data: any) => {
+    setPageParams({ ...pageParams, pageNum: 1 }, (data: any) => {
       queryCarrierRuleList(pageProps, data);
     });
   };

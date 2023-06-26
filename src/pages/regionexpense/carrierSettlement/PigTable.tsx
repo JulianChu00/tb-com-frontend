@@ -1738,6 +1738,7 @@ function PigTable(props: any, ref: any) {
             exportLoading={exportLoading}
             fromType="regionPigCarrier"
             AHregion={AHregion}
+            deptId={currentUserDepts?.[0]?.deptId || ''}
             isCWBCheck={isCWBCheck}
             isZHBCheck={isZHBCheck}
             refreshData={refreshData}
