@@ -876,7 +876,7 @@ export default function CustomerTab() {
         dataSource={tableData}
         onSubmit={(params: any) => {
           setQueryParams(params);
-          queryDataList(params);
+          queryDataList({ ...params, ...pageParams, pageNum: 1 });
         }}
         onReset={handleReset}
         toolBarRender={() => [
