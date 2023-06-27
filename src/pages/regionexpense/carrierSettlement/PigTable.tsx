@@ -189,14 +189,18 @@ function PigTable(props: any, ref: any) {
   const queryCarrierPigList = (pageProps?: any) => {
     setLoading(true);
     const queryParams = getQueryParams(pageProps);
-    carrierPigList({ ...queryParams }).then((res: any) => {
-      if (res.success) {
-        setTableData(res.data || []);
-        setInitTableData(res.data || []);
-        setTotalData(res.total);
+    carrierPigList({ ...queryParams })
+      .then((res: any) => {
+        if (res.success) {
+          setTableData(res.data || []);
+          setInitTableData(res.data || []);
+          setTotalData(res.total);
+          setLoading(false);
+        }
+      })
+      .catch((err) => {
         setLoading(false);
-      }
-    });
+      });
   };
   // 获取运费所属公司
   const getAllCarrier = () => {

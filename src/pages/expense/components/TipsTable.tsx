@@ -8,38 +8,25 @@ interface shareTableProps {
 }
 const ShareTable: React.FC<shareTableProps> = (props) => {
   const { dataSource, tip, highLine } = props;
-  console.log(11111111);
   const columns = [
     {
       title: '车牌号',
       align: 'center',
-      dataIndex: 'plateNumber',
-      key: 'plateNumber',
+      dataIndex: 'carNumber',
+      key: 'carNumber',
       width: 200,
-      render: (text: any, { rentalFeeCount, totalSettleCount }: any) => {
-        return (
-          <span
-            style={{ color: highLine && rentalFeeCount < totalSettleCount ? 'blue' : 'initial' }}
-          >
-            {text}
-          </span>
-        );
+      render: (text: any, { needSubsidy }: any) => {
+        return <span style={{ color: highLine && needSubsidy ? 'blue' : 'initial' }}>{text}</span>;
       },
     },
     {
       title: '查询车次',
       align: 'center',
-      dataIndex: 'subsidyFeeCount',
-      key: 'subsidyFeeCount',
+      dataIndex: 'carCount',
+      key: 'carCount',
       width: 220,
-      render: (text: any, { rentalFeeCount, totalSettleCount }: any) => {
-        return (
-          <span
-            style={{ color: highLine && rentalFeeCount < totalSettleCount ? 'blue' : 'initial' }}
-          >
-            {text}
-          </span>
-        );
+      render: (text: any, { needSubsidy }: any) => {
+        return <span style={{ color: highLine && needSubsidy ? 'blue' : 'initial' }}>{text}</span>;
       },
     },
     {
@@ -50,32 +37,22 @@ const ShareTable: React.FC<shareTableProps> = (props) => {
         </>
       ),
       align: 'center',
-      dataIndex: 'rentalFeeCount',
-      key: 'rentalFeeCount',
+      dataIndex: 'totalRoadFee',
+      key: 'totalRoadFee',
       width: 220,
-      render: (text: any, { rentalFeeCount, totalSettleCount }: any) => {
-        return (
-          <span
-            style={{ color: highLine && rentalFeeCount < totalSettleCount ? 'blue' : 'initial' }}
-          >
-            {text}
-          </span>
-        );
+      render: (text: any, { needSubsidy }: any) => {
+        return <span style={{ color: highLine && needSubsidy ? 'blue' : 'initial' }}>{text}</span>;
       },
     },
     {
       title: '月保底费(元)',
       align: 'center',
-      dataIndex: 'totalSettleCount',
-      key: 'totalSettleCount',
+      dataIndex: 'monthGuaranteeFee',
+      key: 'monthGuaranteeFee',
       width: 180,
-      render: (text: any, { rentalFeeCount, totalSettleCount }: any) => {
+      render: (text: any, { needSubsidy }: any) => {
         return (
-          <span
-            style={{ color: highLine && rentalFeeCount < totalSettleCount ? 'blue' : 'initial' }}
-          >
-            {text}
-          </span>
+          <span style={{ color: highLine && needSubsidy ? 'blue' : 'initial' }}>{text || '-'}</span>
         );
       },
     },

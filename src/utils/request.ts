@@ -39,8 +39,12 @@ const createAxiosFn = (token: string | null) => {
       return response.data;
     },
     function (error) {
+      const { message: errMessage } = error;
       if (error.response) {
         switch (error.response.status) {
+          case 400:
+            message.error('系统接口' + errMessage.substr(errMessage.length - 3) + '异常');
+            return;
           case 401:
             // 返回 401 清除token信息并跳转到登录页面
             message.error('登录过期');

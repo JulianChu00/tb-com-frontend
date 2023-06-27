@@ -13,6 +13,8 @@ import {
   carrierFeedSapShare,
   customerPigSapShare,
   customerFeedSapShare,
+  calcGuaranteeList,
+  confirmGuarantee,
 } from '@/services/Expense';
 import { getModelFile } from '@/services/Logistics';
 
@@ -76,9 +78,7 @@ export const LeftStatusAction = (props: any) => {
       onOk() {
         handleSecondShowConfirm(key);
       },
-      onCancel() {
-        console.log('Cancel');
-      },
+      onCancel() {},
     });
   };
 
@@ -112,9 +112,7 @@ export const LeftStatusAction = (props: any) => {
           return;
         }
       },
-      onCancel() {
-        console.log('Cancel');
-      },
+      onCancel() {},
     });
   };
   // 重新结算、再次修订弹窗
@@ -133,9 +131,7 @@ export const LeftStatusAction = (props: any) => {
       onOk() {
         handleSecondResetConfirm(key);
       },
-      onCancel() {
-        console.log('Cancel');
-      },
+      onCancel() {},
     });
   };
 
@@ -163,9 +159,7 @@ export const LeftStatusAction = (props: any) => {
           return;
         }
       },
-      onCancel() {
-        console.log('Cancel');
-      },
+      onCancel() {},
     });
   };
 
@@ -318,89 +312,71 @@ export const RightNormalAction = (props: any) => {
     regionPigCarrier: `settle.rule.pig.fileId.${deptId}`,
     regionFeedCarrier: `settle.rule.feed.fileId.${deptId}`,
   };
-  const confirmCalcFee = () => {
-    console.log('计算结果公示');
-    Modal.success({
-      title: '补贴成功',
-      content: (
-        <TipsTable
-          dataSource={[
-            {
-              plateNumber: '苏A32315',
-              subsidyFeeCount: 10,
-              rentalFeeCount: 12000,
-              totalSettleCount: 18000,
-            },
-            {
-              plateNumber: '苏B32315',
-              subsidyFeeCount: 10,
-              rentalFeeCount: 18000,
-              totalSettleCount: 18000,
-            },
-            {
-              plateNumber: '苏C32315',
-              subsidyFeeCount: 10,
-              rentalFeeCount: 19000,
-              totalSettleCount: 18000,
-            },
-          ].filter(({ rentalFeeCount, totalSettleCount }) => rentalFeeCount < totalSettleCount)}
-          tip="*注：已完成查询车次达不到保底费用的运费补贴"
-          highLine={false}
-        />
-      ),
-      onOk() {
-        console.log('计算保底结束');
+  const confirmCalcFee = (list: any) => {
+    const needList = list.filter((val: any) => val.needSubsidy);
+    confirmGuarantee(needList)
+      .then((res: any) => {
         setLoading(false);
-      },
-      width: 700,
-    });
+        if (res.code != 200) {
+          message.error(res.msg);
+          return;
+        }
+        const result = res.data || [];
+        Modal.success({
+          title: '补贴成功',
+          content: (
+            <TipsTable
+              dataSource={result}
+              tip="*注：已完成查询车次达不到保底费用的运费补贴"
+              highLine={false}
+            />
+          ),
+          width: 700,
+        });
+      })
+      .catch(() => {
+        setLoading(false);
+      });
   };
   const handleCacelFee = () => {
-    Modal.confirm({
-      title: '计算信息提醒',
-      content: (
-        <TipsTable
-          dataSource={[
-            {
-              plateNumber: '苏A32315',
-              subsidyFeeCount: 10,
-              rentalFeeCount: 12000,
-              totalSettleCount: 18000,
-            },
-            {
-              plateNumber: '苏B32315',
-              subsidyFeeCount: 10,
-              rentalFeeCount: 18000,
-              totalSettleCount: 18000,
-            },
-            {
-              plateNumber: '苏C32315',
-              subsidyFeeCount: 10,
-              rentalFeeCount: 19000,
-              totalSettleCount: 18000,
-            },
-          ]}
-          tip="*注：如果每月总运费（不含过路费）达不到保底费将补贴至保底运费，点击确认补贴则针对表单中蓝色车辆进行运费补贴，请仔细核对"
-          highLine={true}
-        />
-      ),
-      onOk() {
-        console.log('开始计算保底');
-        setLoading(true);
-        confirmCalcFee();
-      },
-      onCancel() {
+    const params = getQueryParams();
+    calcGuaranteeList({ ...params, carChildPropertyCodeList: 4 })
+      .then((res: any) => {
         setLoading(false);
-      },
-      width: 700,
-      okText: '确认补贴',
-      cancelText: '取消',
-      okButtonProps: { disabled: false },
-    });
+        if (res.code == 200) {
+          const dataList = res.data || [];
+          Modal.confirm({
+            title: '计算信息提醒',
+            content: (
+              <TipsTable
+                dataSource={dataList}
+                tip="*注：如果每月总运费（不含过路费）达不到保底费将补贴至保底运费，点击确认补贴则针对表单中蓝色车辆进行运费补贴，请仔细核对"
+                highLine={true}
+              />
+            ),
+            onOk() {
+              setLoading(true);
+              confirmCalcFee(dataList);
+            },
+            onCancel() {
+              setLoading(false);
+            },
+            width: 700,
+            okText: '确认补贴',
+            cancelText: '取消',
+            okButtonProps: { disabled: !dataList.some((val: any) => val.needSubsidy) },
+          });
+        } else {
+          message.error(res.msg);
+        }
+      })
+      .catch((err) => {
+        message.error(err);
+        setLoading(false);
+      });
   };
   // 保底费用计算
   const handleGuaranteedPrice = () => {
-    console.log('保底费用计算');
     const confirmModal = Modal.confirm({
       title: '租赁保底费用计算',
       content: (
@@ -411,7 +387,6 @@ export const RightNormalAction = (props: any) => {
         </>
       ),
       onOk() {
-        console.log('开始计算保底', confirmModal);
         setLoading(true);
         handleCacelFee();
       },
