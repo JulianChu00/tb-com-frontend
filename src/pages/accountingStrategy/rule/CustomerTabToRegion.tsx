@@ -581,18 +581,16 @@ export default function CustomerTab() {
           },
         },
         {
-          title: () => {
-            return (
-              <>
-                <span>租赁费/保底价</span>
-                <br />
-                <span>（包月）</span>
-              </>
-            );
-          },
+          title: (
+            <div>
+              <div>租赁费/保底价</div>
+              <div>（包月）</div>
+            </div>
+          ),
+          tooltip: '根据车辆属性：租赁包月车辆展示租赁费；租赁月保底车辆展示保底费！',
           dataIndex: 'rentalFeeValue',
           key: 'rentalFeeValue',
-          width: 120,
+          width: 130,
           align: 'center',
           ellipsis: true,
           formItemProps: (text, { rowIndex }) => {
