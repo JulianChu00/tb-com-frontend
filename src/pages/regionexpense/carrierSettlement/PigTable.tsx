@@ -43,7 +43,7 @@ import { LeftStatusAction, RightNormalAction } from '../../expense/components/Ta
 import PaginationIndex from '../../expense/components/PaginationIndex';
 import { isAHRegion } from '../utils';
 import { getRolesAuthority } from '@/utils/utils';
-import { DEFAULT_ROLE } from '../common';
+import { DEFAULT_ROLE, TEXT_COLOR_MAP } from '../common';
 
 const align = 'center';
 
@@ -796,7 +796,7 @@ function PigTable(props: any, ref: any) {
         return (
           <span
             style={{
-              color: carChildPropertyCode === 2 ? '#1890ff' : '',
+              color: TEXT_COLOR_MAP[carChildPropertyCode] || 'initial',
             }}
           >
             {text}
