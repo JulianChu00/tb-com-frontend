@@ -199,7 +199,6 @@ function PigTable(props: any, ref: any) {
         }
       })
       .catch((err) => {
-        console.log(err);
         setLoading(false);
       });
   };
@@ -243,7 +242,6 @@ function PigTable(props: any, ref: any) {
   // 组织查询、导出参数
   const getQueryParams = (pageProps?: any) => {
     const formParams = formRef?.current?.getFieldsValue();
-    console.log(formParams);
     // 查询条件删除前后多余空格
     for (const key in formParams) {
       formParams[key] =
@@ -281,7 +279,6 @@ function PigTable(props: any, ref: any) {
       const paramsItem = formParams[combinationParams[key]];
       queryParams[key] = paramsItem && Array.isArray(paramsItem) ? paramsItem.toString() : [];
     }
-    console.log('queryParams', queryParams);
     return queryParams;
   };
 
