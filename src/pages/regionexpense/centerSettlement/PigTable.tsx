@@ -270,7 +270,7 @@ function PigTable(props: any, ref: any) {
     const newPageSize = pageProps?.pageSize;
     const queryParams = {
       ...restParams,
-      deptIdsStr: AHregion ? '202' : '105',
+      deptIdsStr: currentUserDepts?.[0]?.deptId,
       pageNum: newPageNum || pageNum,
       pageSize: newPageSize || pageSize,
       settleTimeStart: settleTime && moment(settleTime[0]).format('YYYY-MM-DD'),
