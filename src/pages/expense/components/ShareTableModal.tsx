@@ -51,7 +51,7 @@ const ShareTable: React.FC<shareTableProps> = (props) => {
   return (
     <div>
       <Table dataSource={dataSource} columns={columns} bordered />
-      <div style={{ color: 'red' }}>
+      <div style={{ color: 'red', marginTop: 10 }}>
         *Tips：出现该提示，可重新检查查询条件，查出所有的结算单进行分摊处理
       </div>
     </div>
