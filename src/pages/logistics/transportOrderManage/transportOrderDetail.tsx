@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-06-02 09:49:09
+ * @LastEditTime: 2023-06-28 10:48:15
  */
 import { useState, useEffect } from 'react';
 import { CheckCircleFilled, LeftOutlined, UploadOutlined } from '@ant-design/icons';
@@ -100,7 +100,7 @@ export default function TransportOrderDetail(props: object) {
             gpsLoadedVehicleMileage:
               gpsLoadedVehicleMileage || journeyInfo.gpsLoadedVehicleMileage || 0,
             loadedVehicleMileage:
-              transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+            journeyInfo.loadedVehicleMileage
                 ? journeyInfo.loadedVehicleMileage
                 : result.data?.loadingAndUnloadingMileage || 0,
           },
