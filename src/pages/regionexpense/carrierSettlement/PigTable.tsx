@@ -1312,7 +1312,7 @@ function PigTable(props: any, ref: any) {
           search: false,
         },
         {
-          title: '租赁费(包月)',
+          title: '租赁费/保底费补贴(月)',
           dataIndex: 'rentalFee',
           key: 'rentalFee',
           width: 100,
