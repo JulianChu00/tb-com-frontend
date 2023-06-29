@@ -363,6 +363,7 @@ export const RightNormalAction = (props: any) => {
             },
             onCancel() {
               setLoading(false);
+              refreshData();
             },
             width: 700,
             okText: '确认补贴',
