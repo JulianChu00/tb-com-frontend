@@ -332,6 +332,9 @@ export const RightNormalAction = (props: any) => {
             />
           ),
           width: 700,
+          onOk: () => {
+            refreshData();
+          },
         });
       })
       .catch(() => {
