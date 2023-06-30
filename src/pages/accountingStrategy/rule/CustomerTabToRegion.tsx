@@ -618,46 +618,6 @@ export default function CustomerTab() {
             );
           },
         },
-        // {
-        //   title: () => {
-        //     return (
-        //       <>
-        //         <span>保底价</span>
-        //         <br />
-        //         <span>（月）</span>
-        //       </>
-        //     );
-        //   },
-        //   dataIndex: 'guaranteedPrice',
-        //   key: 'guaranteedPrice',
-        //   width: 100,
-        //   align: 'center',
-        //   ellipsis: true,
-        //   formItemProps: (text, { rowIndex }) => {
-        //     const require = tableData[rowIndex].guaranteedPrice ?? 'required';
-        //     return {
-        //       rules: [{ required: require !== 'required', message: '此项为必填项' }],
-        //     };
-        //   },
-        //   renderFormItem: ({ index }, { record }) => {
-        //     const guaranteedPrice = tableData[index]?.guaranteedPrice ?? 'readonly';
-        //     return guaranteedPrice !== 'readonly' ? (
-        //       <InputNumber controls={false} precision={2} min={0} />
-        //     ) : (
-        //       <span>{record.guaranteedPrice ?? '-'}</span>
-        //     );
-        //   },
-        //   render: (text, record) => {
-        //     const trueValue = record.guaranteedPrice ?? 'false';
-        //     return trueValue !== 'false' ? (
-        //       <Tooltip title={record.rentalFeeDesc}>
-        //         <span>{text}</span>
-        //       </Tooltip>
-        //     ) : (
-        //       <span>{text}</span>
-        //     );
-        //   },
-        // },
       ],
     },
     {
