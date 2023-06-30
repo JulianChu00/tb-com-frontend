@@ -341,5 +341,13 @@ export const monDataDiffExport = async (data: any) => {
 };
 // 重新结算
 export const resetSettlement = async (data: any) => {
-  return await apiPost(`/logistics/transportOrder/resetSettlement`,data);
+  return await apiPost(`/logistics/transportOrder/resetSettlement`, data);
+};
+// 保底费用计算车辆查询
+export const calcGuaranteeList = async (data: any) => {
+  return await apiGet(`/logistics/settle/carrier/pig/calcGuaranteeList`, data);
+};
+// 保底费用补贴
+export const confirmGuarantee = async (data: any) => {
+  return await apiPost(`/logistics/settle/carrier/pig/confirmGuarantee`, data);
 };

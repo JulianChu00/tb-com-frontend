@@ -5,7 +5,7 @@
  * @Date: 2022-11-18 09:48:50
  * @LastEditTime: 2023-06-01 14:48:55
  */
-import React from 'react';
+import React, { useState } from 'react';
 import { Button, Space, Modal, message } from 'antd';
 import styles from '../expenseStyle.less';
 import {
@@ -13,6 +13,8 @@ import {
   carrierFeedSapShare,
   customerPigSapShare,
   customerFeedSapShare,
+  calcGuaranteeList,
+  confirmGuarantee,
 } from '@/services/Expense';
 import { getModelFile } from '@/services/Logistics';
 
@@ -20,6 +22,7 @@ import styles1 from '@/pages/commonStyle.less';
 import ShareTableModal from './ShareTableModal';
 import { downloadUrl } from '@/utils/utils';
 import { ExportDataModal } from './SettlementExportModal';
+import TipsTable from './TipsTable';
 
 const { confirm } = Modal;
 const confirmText = {
@@ -75,9 +78,7 @@ export const LeftStatusAction = (props: any) => {
       onOk() {
         handleSecondShowConfirm(key);
       },
-      onCancel() {
-        console.log('Cancel');
-      },
+      onCancel() {},
     });
   };
 
@@ -111,9 +112,7 @@ export const LeftStatusAction = (props: any) => {
           return;
         }
       },
-      onCancel() {
-        console.log('Cancel');
-      },
+      onCancel() {},
     });
   };
   // 重新结算、再次修订弹窗
@@ -132,9 +131,7 @@ export const LeftStatusAction = (props: any) => {
       onOk() {
         handleSecondResetConfirm(key);
       },
-      onCancel() {
-        console.log('Cancel');
-      },
+      onCancel() {},
     });
   };
 
@@ -162,9 +159,7 @@ export const LeftStatusAction = (props: any) => {
           return;
         }
       },
-      onCancel() {
-        console.log('Cancel');
-      },
+      onCancel() {},
     });
   };
 
@@ -292,7 +287,8 @@ export const RightNormalAction = (props: any) => {
     deptId,
     isOperate,
   } = props;
-
+  const [loading, setLoading] = useState(false);
+  const [sapShareloading, setSapShareloading] = useState(false);
   // 包月分摊接口
   const sapShareFun = {
     pigCarrier: carrierPigSapShare,
@@ -316,6 +312,95 @@ export const RightNormalAction = (props: any) => {
     regionPigCarrier: `settle.rule.pig.fileId.${deptId}`,
     regionFeedCarrier: `settle.rule.feed.fileId.${deptId}`,
   };
+  const confirmCalcFee = (list: any) => {
+    const needList = list.filter((val: any) => val.needSubsidy);
+    confirmGuarantee(needList)
+      .then((res: any) => {
+        setLoading(false);
+        if (res.code != 200) {
+          message.error(res.msg);
+          return;
+        }
+        const result = res.data || [];
+        Modal.success({
+          title: '补贴成功',
+          content: (
+            <TipsTable
+              dataSource={result}
+              tip="*注：已完成查询车次达不到保底费用的运费补贴"
+              highLine={false}
+            />
+          ),
+          width: 700,
+          onOk: () => {
+            refreshData();
+          },
+        });
+      })
+      .catch(() => {
+        setLoading(false);
+      });
+  };
+  const handleCacelFee = () => {
+    const params = getQueryParams();
+    calcGuaranteeList({ ...params, carChildPropertyCodeList: 4 })
+      .then((res: any) => {
+        setLoading(false);
+        if (res.code == 200) {
+          const dataList = res.data || [];
+          Modal.confirm({
+            title: '计算信息提醒',
+            content: (
+              <TipsTable
+                dataSource={dataList}
+                tip="*注：如果每月总运费（不含过路费）达不到保底费将补贴至保底运费，点击确认补贴则针对表单中蓝色车辆进行运费补贴，请仔细核对"
+                highLine={true}
+              />
+            ),
+            onOk() {
+              setLoading(true);
+              confirmCalcFee(dataList);
+            },
+            onCancel() {
+              setLoading(false);
+              refreshData();
+            },
+            width: 700,
+            okText: '确认补贴',
+            cancelText: '取消',
+            okButtonProps: { disabled: !dataList.some((val: any) => val.needSubsidy) },
+          });
+        } else {
+          message.error(res.msg);
+        }
+      })
+      .catch((err) => {
+        message.error(err);
+        setLoading(false);
+      });
+  };
+  // 保底费用计算
+  const handleGuaranteedPrice = () => {
+    const confirmModal = Modal.confirm({
+      title: '租赁保底费用计算',
+      content: (
+        <>
+          <div>即将对查询出来的车辆运输结果进行月总运费计算,</div>
+          <div>其中月租赁保底车的运费将按照结算规则进行处理,</div>
+          <div>若需要处理点击确认，若误操作请取消！</div>
+        </>
+      ),
+      onOk() {
+        setLoading(true);
+        handleCacelFee();
+      },
+      onCancel() {
+        setLoading(false);
+      },
+      okText: '确认计算',
+      cancelText: '取消',
+    });
+  };
   // 分摊包月费用
   const handleSapShare = () => {
     Modal.confirm({
@@ -334,6 +419,7 @@ export const RightNormalAction = (props: any) => {
   };
   // 展示包月分摊列表
   const handleShowShareTable = () => {
+    setSapShareloading(true);
     let data = getSubmitParams();
     // 承运商特殊规则标记
     if (['pigCarrier', 'feedCarrier', 'regionPigCarrier', 'regionFeedCarrier'].includes(fromType)) {
@@ -341,24 +427,27 @@ export const RightNormalAction = (props: any) => {
     } else {
       delete data.specialSwitch;
     }
-    sapShareFun[fromType](data).then((res: any) => {
-      if (res.code === 200) {
-        let data = res.data || [];
-        Modal.info({
-          title: '分摊信息提醒',
-          content: (
-            <div>
-              <ShareTableModal dataSource={data} />
-            </div>
-          ),
-          onOk() {},
-          width: 700,
-        });
-        refreshData();
-      } else {
-        message.error(res.msg || '分摊包月费用失败');
-      }
-    });
+    sapShareFun[fromType](data)
+      .then((res: any) => {
+        setLoading(false);
+        if (res.code === 200) {
+          let data = res.data || [];
+          Modal.info({
+            title: '分摊信息提醒',
+            content: (
+              <div>
+                <ShareTableModal dataSource={data} />
+              </div>
+            ),
+            onOk() {},
+            width: 700,
+          });
+          refreshData();
+        } else {
+          message.error(res.msg || '分摊包月费用失败');
+        }
+      })
+      .finally(() => setSapShareloading(false));
   };
 
   // 结算规则表下载
@@ -390,10 +479,26 @@ export const RightNormalAction = (props: any) => {
           结算规则表查看
         </span>
       )}
+      {/* 只有广西大区 大区-承运商-生猪结算页面才有保底费用计算按钮 */}
+      {deptId == '201' && fromType === 'regionPigCarrier' ? (
+        <Button
+          className={styles.tableActionBtn}
+          loading={loading}
+          key="pigSapShare"
+          onClick={handleGuaranteedPrice}
+        >
+          保底费用计算
+        </Button>
+      ) : null}
       {isOperate ? (
         ''
       ) : (isZHBCheck || isCWBCheck) && !isRegion ? (
-        <Button className={styles.tableActionBtn} key="pigSapShare" onClick={handleSapShare}>
+        <Button
+          className={styles.tableActionBtn}
+          loading={sapShareloading}
+          key="pigSapShare"
+          onClick={handleSapShare}
+        >
           包月车费用分摊
         </Button>
       ) : (
