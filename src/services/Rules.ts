@@ -103,3 +103,20 @@ export const updateFeeValueZeroByIds = async (data: any) => {
 export const feedCarRuleSyncBatch = async (data: any) => {
   return await apiPost(`/logistics/settleRuleItem/feedCarRuleSyncBatch`, data);
 };
+// 规则模板管理列表查询
+export const getSettleRuleFileList = async (params: any) => {
+  const data: any = await apiGet(`/logistics/settleRuleFile/getSettleRuleFileList`, params);
+  return {
+    success: true,
+    data: data.rows,
+    total: data.total,
+  };
+};
+// 新增规则模板
+export const saveSettleRuleFile = async (data: any) => {
+  return await apiPost(`/logistics/settleRuleFile/saveSettleRuleFile`, data);
+};
+// 更新规则模板
+export const updateSettleRuleFile = async (data: any) => {
+  return await apiPost(`/logistics/settleRuleFile/updateSettleRuleFile`, data);
+};

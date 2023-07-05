@@ -15,6 +15,8 @@ import { addDriver, getCompany, getDictData, updateDriver, uploadPictures } from
 import { getBirth } from '@/utils/utils';
 import { UploadOutlined } from '@ant-design/icons';
 import { RcFile, UploadFile, UploadProps } from 'antd/es/upload/interface';
+import { menus, menusList } from '@/utils/common';
+import { saveSettleRuleFile, updateSettleRuleFile } from '@/services/Rules';
 interface pictureInfoOptions {
   id?: number;
   fileName?: string;
@@ -27,7 +29,7 @@ interface editItemOptions {
 }
 interface modalFormProps {
   modalVisit: boolean;
-  editItem: editItemOptions;
+  editItem: any;
   pictureData: pictureInfoOptions;
   drivertypes: any[];
   type: string;
@@ -46,6 +48,7 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
     type,
     imgPath,
     pictureData,
+    deptList,
   } = props;
   const [loading, setLoading] = useState(false); //点击父/母系品种
   const [companyName, setCompanyName] = useState(editItem.company); // 所属公司名称
@@ -56,7 +59,8 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
   const [value, setValue] = useState(editItem.birth);
   const [errStatus, setErrStatus] = useState('');
   const [useTypeErrText, setUseTypeErrText] = useState('');
-  const [fileList, setFileList] = useState<UploadFile[]>([]);
+  const [pigFileList, setPigFileList] = useState<any>([]);
+  const [feedFileList, setFeedFileList] = useState<any>([]);
   const { Option } = Select;
 
   const handleCancel = () => {
@@ -68,63 +72,74 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
     setPictureInfo({ fileId, fileName, filePath, id: editItem?.pictureInfo?.id });
   };
   const onFinish = (values: any) => {
-    // setLoading(true);
-    // if (type == 'update') {
-    //   values.driverId = editItem.driverId;
-    // }
-    // const fnObj = {
-    //   add: addDriver,
-    //   update: updateDriver,
-    // };
-    // fnObj[type](values).then((res: any) => {
-    //   setLoading(false);
-    //   if (res.code == 200) {
-    //     message.success('操作成功');
-    //     setModalVisit(false);
-    //     refreshData();
-    //   } else {
-    //     message.error(res.msg);
-    //   }
-    // });
+    setLoading(true);
+    const params = {
+      ...values,
+      belongRegion: companyName,
+      feedFileInfo: feedFileList?.[0]?.res || values.feedFileInfo,
+      pigFileInfo: pigFileList?.[0]?.res || values.pigFileInfo,
+    };
+    const fnObj = {
+      add: saveSettleRuleFile,
+      edit: updateSettleRuleFile,
+    };
+    fnObj[type](params)
+      .then((res: any) => {
+        if (res.code == 200) {
+          message.success('操作成功');
+          setModalVisit(false);
+          refreshData();
+        } else {
+          message.error(res.msg);
+        }
+      })
+      .finally(() => setLoading(false));
   };
-  const onFinishFailed = (values: any) => {
-    // if (values.errorFields.some((val: any) => val.name[0] == 'userType')) {
-    //   setErrStatus('error');
-    //   setUseTypeErrText('请选择账号类型');
-    // }
-  };
-  // useEffect(() => {
-  //   if (pictureData) {
-  //     const fileObj: any = {
-  //       id: pictureData.id,
-  //       name: pictureData.fileName,
-  //       status: 'done',
-  //       url: `${imgPath}logistics/fileUploadBase/preview?id=${pictureData.id}`,
-  //     };
-  //     setFileList([fileObj]);
-  //     const { fileId, fileName, filePath, id } = pictureData;
-  //     setPictureInfo({ fileId, fileName, filePath, id });
-  //   } else {
-  //     setFileList([]);
-  //     setPictureInfo(null);
-  //   }
-  // }, [pictureData, imgPath]);
+  useEffect(() => {
+    if (Object.keys(editItem).length) {
+      const { feedFileInfo, pigFileInfo } = editItem;
+      const pigFileObj: any = {
+        id: pigFileInfo.id,
+        name: pigFileInfo.fileName,
+        status: 'done',
+        url: pigFileInfo.filePath,
+      };
+      const feedFileObj: any = {
+        id: feedFileInfo.id,
+        name: feedFileInfo.fileName,
+        status: 'done',
+        url: feedFileInfo.filePath,
+      };
+      setPigFileList([pigFileObj]);
+      setFeedFileList([feedFileObj]);
+    } else {
+      setPigFileList([]);
+      setFeedFileList([]);
+    }
+  }, [editItem]);
   // 附件上传
-  const uploadFile = (file: any) => {
+  const uploadFile = (file: any, uploadType: string) => {
     const form = new FormData();
     form.append('file', file.file);
     uploadPictures(form)
       .then((res: any) => {
-        console.log(file, fileList);
         const { uid, name } = file.file;
         if (res.code === 200) {
-          setFileList([{ uid, name, status: 'done', url: res?.data?.filePath }]);
+          if (uploadType == 'pig') {
+            setPigFileList([
+              { uid, name, status: 'done', url: res?.data?.filePath, res: res?.data },
+            ]);
+          } else if (uploadType == 'feed') {
+            setFeedFileList([
+              { uid, name, status: 'done', url: res?.data?.filePath, res: res?.data },
+            ]);
+          }
           // const transportOrderInfo = orderDetail.transportOrderInfo || {};
           // const obj = { ...transportOrderInfo, fileInfo: res.data };
           // updateData(obj, 'transportOrderInfo');
         } else {
           message.error(res.msg);
-          setFileList([]);
+          // setFileList([]);
         }
       })
       .catch((err: any) => {
@@ -140,27 +155,37 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
     }
     return isLt10M;
   };
-  const uploadProps: UploadProps = {
+  const pigUploadProps: UploadProps = {
     name: 'file',
     listType: 'text',
     showUploadList: true,
     maxCount: 1,
     onRemove: (file) => {
-      const index = fileList.indexOf(file);
-      const newFileList = fileList.slice();
+      const index = pigFileList.indexOf(file);
+      const newFileList = pigFileList.slice();
       newFileList.splice(index, 1);
-      setFileList(newFileList);
+      setPigFileList(newFileList);
     },
     beforeUpload,
     accept: '.doc,.docx,.pdf,.ppt,.pptx,.jpeg,.png,.jpg,.gif',
-    customRequest: uploadFile,
+    customRequest: (file) => uploadFile(file, 'pig'),
+  };
+  const feedUploadProps: UploadProps = {
+    name: 'file',
+    listType: 'text',
+    showUploadList: true,
+    maxCount: 1,
+    onRemove: (file) => {
+      const index = feedFileList.indexOf(file);
+      const newFileList = feedFileList.slice();
+      newFileList.splice(index, 1);
+      setFeedFileList(newFileList);
+    },
+    beforeUpload,
+    accept: '.doc,.docx,.pdf,.ppt,.pptx,.jpeg,.png,.jpg,.gif',
+    customRequest: (file) => uploadFile(file, 'feed'),
   };
 
-  useEffect(() => {
-    getCompany().then((res) => {
-      setCompanyList(res || []);
-    });
-  }, []);
   return (
     <>
       <Modal
@@ -189,34 +214,18 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
               ...editItem,
             }}
             onFinish={onFinish}
-            onFinishFailed={onFinishFailed}
           >
             <Row>
               <Col span={12}>
                 <ProFormSelect
                   // request={() => getCompany()}
-                  options={companyList}
-                  name="companyId"
-                  label="所属公司"
-                  rules={[{ required: true, message: '请选择所属公司' }]}
-                  fieldProps={{
-                    showSearch: true,
-                    onChange(val, option: any) {
-                      setCompanyName(option?.label);
-                    },
-                  }}
-                />
-              </Col>
-
-              <Col span={12}>
-                <ProFormSelect
-                  // request={() => getCompany()}
-                  options={companyList}
-                  name="companyId"
+                  options={deptList}
+                  name="belongRegionId"
                   label="所属大区"
                   rules={[{ required: true, message: '请选择所属大区' }]}
                   fieldProps={{
                     showSearch: true,
+                    fieldNames: { label: 'deptName', value: 'deptId' },
                     onChange(val, option: any) {
                       setCompanyName(option?.label);
                     },
@@ -225,7 +234,7 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
               </Col>
               <Col span={12}>
                 <ProFormText
-                  name="name"
+                  name="settleObject"
                   label="结算对象"
                   placeholder="请输入"
                   fieldProps={{ maxLength: 20 }}
@@ -235,29 +244,42 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
               <Col span={12}>
                 <ProFormSelect
                   // request={() => getCompany()}
-                  options={companyList}
-                  name="companyId"
+                  options={menusList}
+                  name="relationMenu"
                   label="关联菜单"
                   rules={[{ required: true, message: '请选择关联菜单' }]}
                   fieldProps={{
                     showSearch: true,
+                  }}
+                />
+              </Col>
+              <Col span={12}>
+                {/* <ProFormSelect
+                  // request={() => getCompany()}
+                  options={companyList}
+                  name="belongCompany"
+                  label="所属公司"
+                  rules={[{ required: true, message: '请选择所属公司' }]}
+                  fieldProps={{
+                    showSearch: true,
+                    disabled: true,
                     onChange(val, option: any) {
                       setCompanyName(option?.label);
                     },
                   }}
-                />
+                /> */}
               </Col>
             </Row>
             <Row>
               <Col span={18}>
                 <ProFormUploadButton
-                  name="pictureInfo"
+                  name="pigFileInfo"
                   label="猪只运输结算规则"
                   wrapperCol={{ span: 18 }}
                   labelAlign="right"
                   title="点击上传"
-                  fieldProps={uploadProps}
-                  fileList={fileList}
+                  fieldProps={pigUploadProps}
+                  fileList={pigFileList}
                   extra={<span>支持的扩展名：.doc,.docx,.pdf,.ppt,.pptx,.jpeg,.png,.jpg,.gif</span>}
                 />
               </Col>
@@ -265,13 +287,13 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
             <Row>
               <Col span={18}>
                 <ProFormUploadButton
-                  name="pictureInfo"
-                  label="猪只运输结算规则"
+                  name="feedFileInfo"
+                  label="饲料运输结算规则"
                   wrapperCol={{ span: 18 }}
                   labelAlign="right"
                   title="点击上传"
-                  fieldProps={uploadProps}
-                  fileList={fileList}
+                  fieldProps={feedUploadProps}
+                  fileList={feedFileList}
                   extra={<span>支持的扩展名：.doc,.docx,.pdf,.ppt,.pptx,.jpeg,.png,.jpg,.gif</span>}
                 />
               </Col>
@@ -301,7 +323,7 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
                   disabled={editItem.approvalStatus == '已删除'}
                   style={{ marginRight: 5 }}
                 >
-                  提审
+                  提交
                 </Button>
                 <Button style={{ marginLeft: 10 }} disabled={false} onClick={handleCancel}>
                   取消

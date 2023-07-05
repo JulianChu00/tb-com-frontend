@@ -421,3 +421,17 @@ export const mapList = {
     query: { stateCodeList: '3', activeKey: '1', from: 'message' },
   },
 };
+/**关联菜单 */
+export const menus = {
+  '1': '客户(汉世伟结算)',
+  '2': '承运商结算',
+  '3': '大区-承运商结算',
+  '4': '大区-中心结算',
+};
+/**关联菜单列表 */
+export const menusList = [
+  { label: '客户(汉世伟结算)', value: '1' },
+  { label: '承运商结算', value: '2' },
+  { label: '大区-承运商结算', value: '3' },
+  { label: '大区-中心结算', value: '4' },
+]
