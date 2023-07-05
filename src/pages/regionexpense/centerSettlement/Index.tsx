@@ -10,7 +10,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Tabs, Modal } from 'antd';
 import { useModel, Prompt, history } from 'umi';
 
-import { CreditCardOutlined ,FileProtectOutlined} from '@ant-design/icons';
+import { CreditCardOutlined, FileProtectOutlined } from '@ant-design/icons';
 import PigTable from './PigTable';
 import FeedTable from './FeedTable';
 
@@ -36,11 +36,11 @@ export default function Index() {
   useEffect(() => {
     const timer = setInterval(() => {
       // 5分钟保存一次页面
-      if (currentKey === '1') {
+      if (currentKey === '0') {
         pigRef?.current?.handleSapSave({ buttonType: 'saveData' });
         return;
       }
-      if (currentKey === '2') {
+      if (currentKey === '1') {
         feedRef?.current?.handleSapSave({ buttonType: 'saveData' });
         return;
       }
