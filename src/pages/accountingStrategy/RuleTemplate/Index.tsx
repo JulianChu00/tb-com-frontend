@@ -2,10 +2,13 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Button, Tabs } from 'antd';
 import type { ActionType } from '@ant-design/pro-table';
 import type { ProFormInstance } from '@ant-design/pro-components';
-import { getFormatDate, getRolesAuthority } from '@/utils/utils';
+import { getDeptsList, getFormatDate, getRolesAuthority } from '@/utils/utils';
 import { getOrderList } from '@/services/Logistics';
 import ProTable from '@ant-design/pro-table';
 import ModalForm from './Form';
+import { getOwnRoleRegionList } from '@/services/Common';
+import { menus } from '@/utils/common';
+import { getSettleRuleFileList } from '@/services/Rules';
 export default function Index() {
   const ref = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
@@ -14,61 +17,76 @@ export default function Index() {
   const [editItem, setEditItem] = useState({}); //编辑
   const [imgPath, setImgPath] = useState(''); //图片预览地址
   const [type, setType] = useState(''); // 操作类型 add新增 update编辑 view 查看
-  const menus = {
-    0: '全部',
-    1: '客户(汉世伟结算)',
-    2: '承运商结算',
-    3: '大区-承运商结算',
-    4: '大区-中心结算',
+  const [deptList, setDeptList] = useState([]); // 权限内所属大区列表
+
+  // 获取当前登录人对应角色大区列表
+  const getUserRegionList = () => {
+    getOwnRoleRegionList().then((res: any) => {
+      if (res.code == 200) {
+        const newObj = res.data.filter((val) => val.email != '1' && val.email != '2');
+        setDeptList(newObj);
+      }
+    });
   };
+  useEffect(() => {
+    getUserRegionList();
+  }, []);
   const columns = [
     {
       title: '所属公司',
       ellipsis: true,
       align: 'center',
-      dataIndex: '1',
+      dataIndex: 'belongCompany',
       width: 200,
-      search: false,
     },
     {
       title: '所属大区',
       ellipsis: true,
       align: 'center',
-      dataIndex: 'fileName',
+      dataIndex: 'belongRegionId',
       width: 200,
       formItemProps: { label: '部门名称' },
+      valueType: 'select',
+      valueEnum: getDeptsList(deptList),
     },
     {
       title: '关联菜单',
       width: 150,
       ellipsis: true,
-      dataIndex: 'menu',
+      dataIndex: 'relationMenu',
       align: 'center',
       valueType: 'select',
       valueEnum: menus,
-      initialValue: '0',
     },
     {
       title: '猪只运输结算规则',
       ellipsis: true,
       align: 'center',
-      dataIndex: '2',
+      dataIndex: 'pigFileInfo.fileName',
       width: 200,
       search: false,
+      render: (_, { pigFileInfo }) => {
+        return <a href={pigFileInfo?.filePath || 'javascript:;'}>{pigFileInfo?.fileName || '-'}</a>;
+      },
     },
     {
       title: '饲料运输结算规则',
       ellipsis: true,
       align: 'center',
-      dataIndex: '3',
+      dataIndex: 'feedFileInfo.fileName',
       width: 200,
       search: false,
+      render: (_, { feedFileInfo }) => {
+        return (
+          <a href={feedFileInfo?.filePath || 'javascript:;'}>{feedFileInfo?.fileName || '-'}</a>
+        );
+      },
     },
     {
       title: '更新人',
       ellipsis: true,
       align: 'center',
-      dataIndex: '4',
+      dataIndex: 'updateBy',
       width: 200,
       search: false,
     },
@@ -76,7 +94,7 @@ export default function Index() {
       title: '更新时间',
       ellipsis: true,
       align: 'center',
-      dataIndex: '5',
+      dataIndex: 'updateTime',
       width: 200,
       search: false,
     },
@@ -118,6 +136,7 @@ export default function Index() {
     //   userTypeValue: filtArr.length == 1 ? filtArr[0].label : null,
     // });
     setType('add');
+    setEditItem({});
     setModalVisit(true);
   };
   // 修改司机
@@ -131,10 +150,11 @@ export default function Index() {
     setModalVisit,
     refreshData,
     editItem,
-    pictureData: editItem?.pictureInfo,
+    // pictureData: editItem?.pictureInfo,
     // drivertypes,
     type,
     imgPath,
+    deptList,
   };
   return (
     <>
@@ -178,10 +198,10 @@ export default function Index() {
         request={(params) => {
           setLoading(true);
           const formParams = { ...formRef?.current?.getFieldsValue() };
-          formParams.pageNum = params.current ? params.current : 0;
+          formParams.pageNum = params.current ? params.current : 1;
           formParams.pageSize = params.pageSize ? params.pageSize : 10;
 
-          return getOrderList(formParams);
+          return getSettleRuleFileList(formParams);
         }}
       />{' '}
     </>

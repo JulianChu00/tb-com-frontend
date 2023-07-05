@@ -41,17 +41,49 @@ const GlobalHeaderRight: React.FC = (props) => {
       }
     });
   };
+  const openNotification = (flag?: any) => {
+    const params = {
+      bizType: 'sys_t_task',
+      userId: currentUser?.userName,
+      readi: 0,
+      pageSize: 999,
+      pageNum: 1,
+    };
+    getMsgList(params).then((res: any) => {
+      if (res.code == 200) {
+        setData(res.rows);
+        setTotal(res.total);
+        if (flag == 'isLogin' && !res.total) return;
+        sessionStorage.removeItem('isLogin');
+        notification.open({
+          message: '通知',
+          key: 'message',
+          description: (
+            <MessagesList currentUser={currentUser} data={res.rows} getMsgTotal={getMsgTotal} />
+          ),
+          className: 'custom-class',
+          duration: null,
+          icon: <MessageOutlined style={{ color: '#1890ff' }} />,
+          top: 50,
+          style: {
+            width: 800,
+            // maxHeight: 500,
+            // overflow: 'auto',
+          },
+        });
+      }
+    });
+  };
+  const currentUser = initialState?.currentUser?.user;
   useEffect(() => {
     // 每10分钟查一次未读消息
     window.timer = setInterval(() => {
       getMsgTotal();
     }, 1000 * 60 * 10);
     getMsgTotal();
-    openNotification();
-    // removeLocal();
-    // notification.close('message');
-  }, []);
-  const currentUser = initialState?.currentUser?.user;
+    const hasLogin = sessionStorage.getItem('isLogin');
+    if (hasLogin) openNotification(hasLogin);
+  }, [currentUser]);
   if (!initialState || !initialState.settings) {
     return null;
   }
@@ -77,37 +109,6 @@ const GlobalHeaderRight: React.FC = (props) => {
       }
     });
   };
-  const openNotification = () => {
-    const params = {
-      bizType: 'sys_t_task',
-      userId: currentUser?.userName,
-      readi: 0,
-      pageSize: 999,
-      pageNum: 1,
-    };
-    getMsgList(params).then((res: any) => {
-      if (res.code == 200) {
-        setData(res.rows);
-        setTotal(res.total);
-        notification.open({
-          message: '通知',
-          key: 'message',
-          description: (
-            <MessagesList currentUser={currentUser} data={res.rows} getMsgTotal={getMsgTotal} />
-          ),
-          className: 'custom-class',
-          duration: null,
-          icon: <MessageOutlined style={{ color: '#1890ff' }} />,
-          top: 50,
-          style: {
-            width: 800,
-            // maxHeight: 500,
-            // overflow: 'auto',
-          },
-        });
-      }
-    });
-  };
 
   const loginOutDropdown = (
     <Menu className={styles.menu} selectedKeys={[]} onClick={onMenuClick}>
@@ -127,7 +128,7 @@ const GlobalHeaderRight: React.FC = (props) => {
             <MessageOutlined style={{ fontSize: 16, color: 'white' }} />
           </Badge>
         }
-        onClick={openNotification}
+        onClick={() => openNotification()}
       />
       <HeaderDropdown overlay={loginOutDropdown}>
         <Space style={{ cursor: 'pointer' }}>

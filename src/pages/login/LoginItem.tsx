@@ -5,14 +5,12 @@
  * @LastEditTime: 2022-09-08 13:23:13
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Form, Input, Button, message, notification } from 'antd';
+import { Form, Input, Button, message } from 'antd';
 import styles from './loginStyle.less';
 import { login, getUserInfo } from '@/services/User';
 import { history, useModel } from 'umi';
 import { queryCurrentUserMenus } from '@/services/Common';
 import { setToken } from '@/utils/session';
-import MessagesList from '@/components/RightContent/MessagesList';
-import { MessageOutlined } from '@ant-design/icons';
 
 const Login = (props: any) => {
   const { initialState, setInitialState } = useModel('@@initialState');
@@ -26,20 +24,6 @@ const Login = (props: any) => {
   const moveRef = useRef();
   const dragTextRef = useRef();
   const dragBgRef = useRef();
-  const openNotification = (user) => {
-    notification.open({
-      message: '通知',
-      key: 'message',
-      description: <MessagesList currentUser={user} />,
-      className: 'custom-class',
-      duration: null,
-      icon: <MessageOutlined />,
-      top: 50,
-      style: {
-        width: 800,
-      },
-    });
-  };
   const onFinish = (values: any) => {
     if (!confirmSuccess) return;
     setLoading(true);
@@ -50,6 +34,7 @@ const Login = (props: any) => {
         setToken(res.token);
         message.success('登录成功');
         sessionStorage.setItem('isDefPwd', res.isDefPwd);
+        sessionStorage.setItem('isLogin', 'isLogin');
         fetchUserInfo();
       } else {
         message.error(res.msg || '登录失败');
@@ -64,7 +49,6 @@ const Login = (props: any) => {
 
   const fetchUserInfo = async () => {
     const currentUser = await initialState?.fetchUserInfo?.();
-    openNotification(currentUser);
     // const currentUser = userInfo?.currentUser;
     // 有用户信息 设置菜单
     if (currentUser) {

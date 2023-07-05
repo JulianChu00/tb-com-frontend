@@ -827,3 +827,11 @@ export const replaceRouteUrl = () => {
   const valiable = originUrl.split("?")[0] // 截取出 问号? 前面的路由 url（去掉参数部分）
   window.history.replaceState(null, '', valiable) // 重新替换 参数部分
 }
+/**处理所属大区枚举 */
+export function getDeptsList(data) {
+  const obj = {};
+  for (let i = 0; i < data.length; i++) {
+    obj[data[i].deptId] = data[i].deptName;
+  }
+  return obj;
+}

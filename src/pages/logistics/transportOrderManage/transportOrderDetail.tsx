@@ -102,10 +102,9 @@ export default function TransportOrderDetail(props: object) {
             gpsFullMileage: gpsFullMileage || journeyInfo.gpsFullMileage || 0,
             gpsLoadedVehicleMileage:
               gpsLoadedVehicleMileage || journeyInfo.gpsLoadedVehicleMileage || 0,
-            loadedVehicleMileage:
-            journeyInfo.loadedVehicleMileage
-                ? journeyInfo.loadedVehicleMileage
-                : result.data?.loadingAndUnloadingMileage || 0,
+            loadedVehicleMileage: journeyInfo.loadedVehicleMileage
+              ? journeyInfo.loadedVehicleMileage
+              : result.data?.loadingAndUnloadingMileage || 0,
           },
         },
       });
@@ -113,6 +112,7 @@ export default function TransportOrderDetail(props: object) {
         fileArr = transportOrderInfo.upLoadFileInfoList.map((val: any) => {
           return {
             res: val,
+            fileSize: val.fileSize,
             uid: val.fileId,
             name: val.fileName,
             url: val.filePath,
@@ -445,8 +445,8 @@ export default function TransportOrderDetail(props: object) {
               name,
               status: 'done',
               url: res?.data?.filePath,
-              size,
-              res: res?.data,
+              fileSize: size,
+              res: { ...res?.data, fileSize: size },
             },
           ];
           setFileList(fileArr);
@@ -466,7 +466,7 @@ export default function TransportOrderDetail(props: object) {
               name,
               status: 'error',
               url: res?.data?.filePath,
-              size,
+              fileSize: size,
               response: res.msg,
             },
           ];
@@ -480,7 +480,7 @@ export default function TransportOrderDetail(props: object) {
   // 限制上传文件大小
   const beforeUpload = (file: RcFile, fileLists: any) => {
     const sumSize =
-      fileList.reduce((a: any, b: any) => a + b.size, 0) +
+      fileList.reduce((a: any, b: any) => a + Number(b.fileSize ?? 0), 0) +
       fileLists.reduce((a: any, b: { size: any }) => a + b.size, 0);
     const isLt10M = sumSize / 1024 < 10240;
     if (!isLt10M) {
