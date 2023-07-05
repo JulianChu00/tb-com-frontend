@@ -122,7 +122,7 @@ export const getOwnDeptTree = async () => {
 };
 
 // 强制退线
-export const forceLogout = async (data:any) => {
+export const forceLogout = async (data: any) => {
   return await apiPost(`/system/user/forceLogout`, data);
 };
 // 查询所有三级部门（大区
@@ -131,6 +131,18 @@ export const getAllL3DeptList = async () => {
 };
 // 获取所有字典，存在localStorage里，页面根据需要取自己的数据
 export const getAllDicts = async () => {
-  return await apiGet(`/system/dict/data/getAllDicts`,'');
+  return await apiGet(`/system/dict/data/getAllDicts`, '');
+};
+// 获取消息列表
+export const getMsgList = async (data: any) => {
+  return await apiGet(`/logistics/notice/list`, data);
+};
+// 消息已读
+export const updateMsgStatus = async (noticeInfoId: any) => {
+  return await apiPost(`/logistics/notice/readInfo/${noticeInfoId}`, {});
 };
 
+// 查询未读消息数量
+export const qryNoticeUnreadCount = async () => {
+  return await apiGet(`/logistics/notice/qryNoticeUnreadCount`, {});
+};

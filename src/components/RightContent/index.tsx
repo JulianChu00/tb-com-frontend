@@ -6,10 +6,10 @@
  * @LastEditTime: 2022-09-14 10:35:12
  */
 
-import { Menu, Space, Avatar, Select, Button, List, notification } from 'antd';
+import { Menu, Space, Avatar, Select, Button, List, notification, Badge } from 'antd';
 import { LogoutOutlined, MessageOutlined, SearchOutlined } from '@ant-design/icons';
 import type { MenuInfo } from 'rc-menu/lib/interface';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { connect } from 'dva';
 
 import { useModel } from 'umi';
@@ -21,6 +21,7 @@ import HeaderDropdown from '@/components/HeaderDropdown';
 import styles from './index.less';
 import { history } from 'umi';
 import MessagesList from './MessagesList';
+import { getMsgList, qryNoticeUnreadCount } from '@/services/System';
 const { Option } = Select;
 notification.config({
   maxCount: 1,
@@ -30,7 +31,26 @@ export type SiderTheme = 'light' | 'dark';
 const Name_Space = 'globalDva';
 const GlobalHeaderRight: React.FC = (props) => {
   const { initialState } = useModel('@@initialState');
+  const [data, setData] = useState([]);
+  const [total, setTotal] = useState(0);
 
+  const getMsgTotal = () => {
+    qryNoticeUnreadCount().then((res: any) => {
+      if (res.code == 200) {
+        setTotal(res?.data || 0);
+      }
+    });
+  };
+  useEffect(() => {
+    // 每10分钟查一次未读消息
+    window.timer = setInterval(() => {
+      getMsgTotal();
+    }, 1000 * 60 * 10);
+    getMsgTotal();
+    openNotification();
+    // removeLocal();
+    // notification.close('message');
+  }, []);
   const currentUser = initialState?.currentUser?.user;
   if (!initialState || !initialState.settings) {
     return null;
@@ -58,19 +78,37 @@ const GlobalHeaderRight: React.FC = (props) => {
     });
   };
   const openNotification = () => {
-    notification.open({
-      message: '通知',
-      key: 'message',
-      description: <MessagesList currentUser={currentUser} />,
-      className: 'custom-class',
-      duration: null,
-      icon: <MessageOutlined style={{ color: '#1890ff' }} />,
-      top: 50,
-      style: {
-        width: 800,
-      },
+    const params = {
+      bizType: 'sys_t_task',
+      userId: currentUser?.userName,
+      readi: 0,
+      pageSize: 999,
+      pageNum: 1,
+    };
+    getMsgList(params).then((res: any) => {
+      if (res.code == 200) {
+        setData(res.rows);
+        setTotal(res.total);
+        notification.open({
+          message: '通知',
+          key: 'message',
+          description: (
+            <MessagesList currentUser={currentUser} data={res.rows} getMsgTotal={getMsgTotal} />
+          ),
+          className: 'custom-class',
+          duration: null,
+          icon: <MessageOutlined style={{ color: '#1890ff' }} />,
+          top: 50,
+          style: {
+            width: 800,
+            // maxHeight: 500,
+            // overflow: 'auto',
+          },
+        });
+      }
     });
   };
+
   const loginOutDropdown = (
     <Menu className={styles.menu} selectedKeys={[]} onClick={onMenuClick}>
       <Menu.Item key="logout" className={styles.logout}>
@@ -82,7 +120,15 @@ const GlobalHeaderRight: React.FC = (props) => {
 
   return (
     <Space>
-      <Button type="primary" icon={<MessageOutlined />} onClick={openNotification} />
+      <Button
+        type="primary"
+        icon={
+          <Badge dot={total > 0}>
+            <MessageOutlined style={{ fontSize: 16, color: 'white' }} />
+          </Badge>
+        }
+        onClick={openNotification}
+      />
       <HeaderDropdown overlay={loginOutDropdown}>
         <Space style={{ cursor: 'pointer' }}>
           <img width={34} height={34} src={`${IMAGE_PATH}/header.png`}></img>

@@ -26,6 +26,7 @@ import {
   getTransportOrderDetailInfo,
   saveTransportOrder,
   checkCarCarrierDriverBatch,
+  stateFallback,
 } from '@/services/Logistics';
 import { Loading } from '@/components/Loading';
 import AbnormalModal from '@/components/OrderDialog/AbnormalModal';
@@ -108,15 +109,16 @@ export default function TransportOrderDetail(props: object) {
           },
         },
       });
-      if (transportOrderInfo.fileInfo) {
-        fileArr = [
-          {
-            uid: transportOrderInfo?.fileInfo?.fileId,
-            name: transportOrderInfo?.fileInfo?.fileName,
-            url: transportOrderInfo?.fileInfo?.filePath,
+      if (transportOrderInfo.upLoadFileInfoList) {
+        fileArr = transportOrderInfo.upLoadFileInfoList.map((val: any) => {
+          return {
+            res: val,
+            uid: val.fileId,
+            name: val.fileName,
+            url: val.filePath,
             status: 'done',
-          },
-        ];
+          };
+        });
         setFileList(fileArr);
       }
 
@@ -415,9 +417,18 @@ export default function TransportOrderDetail(props: object) {
     validateConfirm();
   };
   const returnStatus = () => {
-    console.log('状态回退');
     setReturnModal(false);
-    getOrderDetail();
+    setLoading(true);
+    stateFallback({ transportOrderNo })
+      .then((res: any) => {
+        if (res.code == 200) {
+          message.success('退回成功');
+          getOrderDetail();
+        } else {
+          message.error(res.msg);
+        }
+      })
+      .finally(() => setLoading(false));
   };
   // 附件上传
   const uploadFile = (file: any, fileLists) => {
@@ -425,32 +436,41 @@ export default function TransportOrderDetail(props: object) {
     form.append('file', file.file);
     uploadPictures(form)
       .then((res: any) => {
-        file.onsuccess;
-        const { uid, name } = file.file;
+        const { uid, name, size } = file.file;
         if (res.code === 200) {
           fileArr = [
             ...fileArr,
-            { uid, name, status: 'done', url: res?.data?.filePath, size: file.size },
+            {
+              uid,
+              name,
+              status: 'done',
+              url: res?.data?.filePath,
+              size,
+              res: res?.data,
+            },
           ];
           setFileList(fileArr);
           const transportOrderInfo = orderDetail.transportOrderInfo || {};
-          const obj = { ...transportOrderInfo, fileInfo: res.data };
+          const obj = {
+            ...transportOrderInfo,
+            upLoadFileInfoList: fileArr.map((val: any) => val.res),
+          };
           updateData(obj, 'transportOrderInfo');
         } else {
           message.error(res.msg);
           fileArr = [
             ...fileArr,
             {
+              res,
               uid,
               name,
               status: 'error',
               url: res?.data?.filePath,
-              size: file.size,
+              size,
               response: res.msg,
             },
           ];
           setFileList(fileArr);
-          // setFileList([]);
         }
       })
       .catch((err: any) => {
@@ -460,7 +480,7 @@ export default function TransportOrderDetail(props: object) {
   // 限制上传文件大小
   const beforeUpload = (file: RcFile, fileLists: any) => {
     const sumSize =
-      fileList.reduce((a, b) => a + b.size, 0) +
+      fileList.reduce((a: any, b: any) => a + b.size, 0) +
       fileLists.reduce((a: any, b: { size: any }) => a + b.size, 0);
     const isLt10M = sumSize / 1024 < 10240;
     if (!isLt10M) {
@@ -480,7 +500,12 @@ export default function TransportOrderDetail(props: object) {
       setFileList(newFileList);
       fileArr = newFileList;
       const transportOrderInfo = orderDetail.transportOrderInfo || {};
-      const obj = { ...transportOrderInfo, fileInfo: null };
+      const obj = {
+        ...transportOrderInfo,
+        upLoadFileInfoList: fileArr
+          .filter((item) => item.status == 'done')
+          .map((val: any) => val.res),
+      };
       updateData(obj, 'transportOrderInfo');
     },
     beforeUpload,

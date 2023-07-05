@@ -170,6 +170,10 @@ export const handleAbnormal = async (params: any) => {
 export const handleAutoCalc = async (params: any) => {
   return await apiPost(`/logistics/transportOrder/mileageAutoCalc`, params);
 };
+// 退回运输中
+export const stateFallback = async (params: any) => {
+  return await apiGet(`/logistics/transportOrder/stateFallback`, params);
+};
 // ---------------非冷链运输单结束--------------------
 
 // ------------------冷链部分开始--------------------
