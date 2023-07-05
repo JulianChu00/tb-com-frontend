@@ -14,6 +14,8 @@ interface modalProps {
 }
 const PigTransferRulesModal: React.FC<modalProps> = (props) => {
   const [loading, setLoading] = useState(false);
+  const [showFixMilleage, setShowFixMilleage] = useState(false);
+  const [showFixFee, setShowFixFee] = useState(false);
   const [tableData, setTableData] = useState([]);
   const [editableKeys, setEditableRowKeys] = useState<React.Key[]>(() => []);
   const [range, setRange] = useState({ minValue: undefined, maxValue: undefined });
@@ -95,12 +97,82 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
       },
     },
     {
+      title: '固定费',
+      dataIndex: 'fixedFee',
+      key: 'fixedFee',
+      width: 120,
+      align: 'center',
+      ellipsis: true,
+      hideInTable: !showFixFee,
+      formItemProps: (text, { rowIndex }) => {
+        const require = tableData[rowIndex].fixedFee ?? 'required';
+        return {
+          rules: [{ required: require !== 'required', message: '此项为必填项' }],
+        };
+      },
+      renderFormItem: ({ index }, { record }) => {
+        const fixedFee = tableData[index]?.fixedFee ?? 'readonly';
+        return fixedFee !== 'readonly' ? (
+          <InputNumber controls={false} precision={2} min={0} />
+        ) : (
+          <span>{record.fixedFee ?? '-'}</span>
+        );
+      },
+    },
+    {
+      title: '扣减里程（KM）',
+      dataIndex: 'deductMileage',
+      key: 'deductMileage',
+      width: 120,
+      align: 'center',
+      ellipsis: true,
+      hideInTable: !showFixFee,
+      formItemProps: (text, { rowIndex }) => {
+        const require = tableData[rowIndex].deductMileage ?? 'required';
+        return {
+          rules: [{ required: require !== 'required', message: '此项为必填项' }],
+        };
+      },
+      renderFormItem: ({ index }, { record }) => {
+        const deductMileage = tableData[index]?.deductMileage ?? 'readonly';
+        return deductMileage !== 'readonly' ? (
+          <InputNumber controls={false} precision={2} min={0} />
+        ) : (
+          <span>{record.deductMileage ?? '-'}</span>
+        );
+      },
+    },
+    {
+      title: '固定里程（KM）',
+      dataIndex: 'fixedMileage',
+      key: 'fixedMileage',
+      width: 120,
+      align: 'center',
+      ellipsis: true,
+      hideInTable: !showFixMilleage,
+      formItemProps: (text, { rowIndex }) => {
+        const require = tableData[rowIndex].fixedMileage ?? 'required';
+        return {
+          rules: [{ required: require !== 'required', message: '此项为必填项' }],
+        };
+      },
+      renderFormItem: ({ index }, { record }) => {
+        const fixedMileage = tableData[index]?.fixedMileage ?? 'readonly';
+        return fixedMileage !== 'readonly' ? (
+          <InputNumber controls={false} precision={2} min={0} />
+        ) : (
+          <span>{record.fixedMileage ?? '-'}</span>
+        );
+      },
+    },
+    {
       title: '24小时1次',
       dataIndex: 'price24h1',
       key: 'price24h1',
       width: 120,
       align: 'center',
       ellipsis: true,
+      hideInTable: showFixMilleage || showFixFee,
       formItemProps: (text, { rowIndex }) => {
         const require = tableData[rowIndex].price24h1 ?? 'required';
         return {
@@ -123,6 +195,7 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
       width: 120,
       align: 'center',
       ellipsis: true,
+      hideInTable: showFixMilleage || showFixFee,
       formItemProps: (text, { rowIndex }) => {
         const require = tableData[rowIndex].price24h2 ?? 'required';
         return {
@@ -145,6 +218,7 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
       width: 120,
       align: 'center',
       ellipsis: true,
+      hideInTable: showFixMilleage || showFixFee,
       formItemProps: (text, { rowIndex }) => {
         const require = tableData[rowIndex].price24h3 ?? 'required';
         return {
@@ -218,7 +292,6 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
       },
     },
   ];
-
   const handleCancel = () => {
     setPigTransferTransModal(false);
   };
@@ -242,6 +315,9 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
           return;
         }
         setTableData(res.data);
+        const calcImpl = res.data?.[0]?.calcImpl;
+        setShowFixMilleage(calcImpl === 'ItemCalc3005LCYF6ServiceImpl');
+        setShowFixFee(calcImpl === 'ItemCalc3005LCYF1ServiceImpl');
       })
       .catch((err) => {
         setLoading(false);

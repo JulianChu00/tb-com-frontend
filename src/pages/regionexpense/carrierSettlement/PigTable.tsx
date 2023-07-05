@@ -43,7 +43,7 @@ import { LeftStatusAction, RightNormalAction } from '../../expense/components/Ta
 import PaginationIndex from '../../expense/components/PaginationIndex';
 import { isAHRegion } from '../utils';
 import { getRolesAuthority } from '@/utils/utils';
-import { DEFAULT_ROLE } from '../common';
+import { DEFAULT_ROLE, TEXT_COLOR_MAP } from '../common';
 
 const align = 'center';
 
@@ -189,14 +189,18 @@ function PigTable(props: any, ref: any) {
   const queryCarrierPigList = (pageProps?: any) => {
     setLoading(true);
     const queryParams = getQueryParams(pageProps);
-    carrierPigList({ ...queryParams }).then((res: any) => {
-      if (res.success) {
-        setTableData(res.data || []);
-        setInitTableData(res.data || []);
-        setTotalData(res.total);
+    carrierPigList({ ...queryParams })
+      .then((res: any) => {
+        if (res.success) {
+          setTableData(res.data || []);
+          setInitTableData(res.data || []);
+          setTotalData(res.total);
+          setLoading(false);
+        }
+      })
+      .catch((err) => {
         setLoading(false);
-      }
-    });
+      });
   };
   // 获取运费所属公司
   const getAllCarrier = () => {
@@ -796,7 +800,7 @@ function PigTable(props: any, ref: any) {
         return (
           <span
             style={{
-              color: carChildPropertyCode === 2 ? '#1890ff' : '',
+              color: TEXT_COLOR_MAP[carChildPropertyCode] || 'initial',
             }}
           >
             {text}
@@ -1308,7 +1312,7 @@ function PigTable(props: any, ref: any) {
           search: false,
         },
         {
-          title: '租赁费(包月)',
+          title: '租赁费/保底费补贴(月)',
           dataIndex: 'rentalFee',
           key: 'rentalFee',
           width: 100,
@@ -1738,6 +1742,7 @@ function PigTable(props: any, ref: any) {
             exportLoading={exportLoading}
             fromType="regionPigCarrier"
             AHregion={AHregion}
+            deptId={currentUserDepts?.[0]?.deptId || ''}
             isCWBCheck={isCWBCheck}
             isZHBCheck={isZHBCheck}
             refreshData={refreshData}

@@ -557,7 +557,6 @@ export default function CustomerTab() {
             } else {
               return <a onClick={() => viewRulesDetail(record)}>查看规则</a>;
             }
-          
           },
           render: (text, record) => {
             // return record.carSubAttributeCode == 2 && record.mileageFeeRuleId ? (
@@ -844,7 +843,7 @@ export default function CustomerTab() {
         dataSource={tableData}
         onSubmit={(params: any) => {
           setQueryParams(params);
-          queryDataList(params);
+          queryDataList({ ...params, ...pageParams, pageNum: 1 });
         }}
         onReset={handleReset}
         toolBarRender={() => [
