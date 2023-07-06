@@ -16,7 +16,7 @@ import {
   calcGuaranteeList,
   confirmGuarantee,
 } from '@/services/Expense';
-import { getModelFile } from '@/services/Logistics';
+import { getModelFile, showSettleRuleFile } from '@/services/Logistics';
 
 import styles1 from '@/pages/commonStyle.less';
 import ShareTableModal from './ShareTableModal';
@@ -300,17 +300,28 @@ export const RightNormalAction = (props: any) => {
     regionPigCustomer: customerPigSapShare,
     regionFeedCustomer: customerFeedSapShare,
   };
-  // 结算规则表下载参数
+  // // 结算规则表下载参数
+  // const ruleFileFun = {
+  //   // 承运商结算规则表下载key
+  //   pigCarrier: 'settle.rule.carrier.fileId', //'settle.rule.fileId',
+  //   feedCarrier: 'settle.rule.carrier.fileId',
+  //   // 客户结算规则表下载key
+  //   pigCustomer: 'settle.rule.customer.fileId',
+  //   feedCustomer: 'settle.rule.customer.fileId',
+  //   // 大区结算-承运商
+  //   regionPigCarrier: `settle.rule.pig.fileId.${deptId}`,
+  //   regionFeedCarrier: `settle.rule.feed.fileId.${deptId}`,
+  // };
+  // 结算规则表下载关联菜单参数
   const ruleFileFun = {
-    // 承运商结算规则表下载key
-    pigCarrier: 'settle.rule.carrier.fileId', //'settle.rule.fileId',
-    feedCarrier: 'settle.rule.carrier.fileId',
+    pigCarrier: '2',
+    feedCarrier: '2',
     // 客户结算规则表下载key
-    pigCustomer: 'settle.rule.customer.fileId',
-    feedCustomer: 'settle.rule.customer.fileId',
+    pigCustomer: '1',
+    feedCustomer: '1',
     // 大区结算-承运商
-    regionPigCarrier: `settle.rule.pig.fileId.${deptId}`,
-    regionFeedCarrier: `settle.rule.feed.fileId.${deptId}`,
+    regionPigCarrier: `3`,
+    regionFeedCarrier: `3`,
   };
   const confirmCalcFee = (list: any) => {
     const needList = list.filter((val: any) => val.needSubsidy);
@@ -452,11 +463,19 @@ export const RightNormalAction = (props: any) => {
 
   // 结算规则表下载
   const downloadFile = () => {
-    getModelFile({ configKey: ruleFileFun[fromType] }).then((res: any) => {
-      if (res.code === 200) {
-        downloadUrl(res.msg);
+    showSettleRuleFile({ relationMenu: ruleFileFun[fromType] }).then((res: any) => {
+      if (res.code == 200) {
+        const data = res.data || [];
+        const item = data?.[0] || {};
+        let fileInfo = {};
+        if (['pigCarrier', 'pigCustomer', 'regionPigCarrier'].includes(fromType)) {
+          fileInfo = item?.pigFilePath;
+        } else if (['feedCarrier', 'feedCustomer', 'regionFeedCarrier'].includes(fromType)) {
+          fileInfo = item?.feedFilePath;
+        }
+        downloadUrl(fileInfo);
       } else {
-        message.error(res.msg || '下载规则表失败');
+        message.error(res.msg);
       }
     });
   };

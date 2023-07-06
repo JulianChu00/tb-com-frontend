@@ -84,6 +84,10 @@ export const smsSend = async (data: any) => {
 export const getModelFile = async (data: any) => {
   return await apiGet(`/system/config/getConfigByKey`, data);
 };
+// 结算规则表下载
+export const showSettleRuleFile = async (data: any) => {
+  return await apiGet(`/logistics/settleRuleFile/showSettleRuleFile`, data);
+};
 // 获取所有养殖单元-全量（卸货场）
 export const getAllFeedUnit = async (data: any) => {
   return await apiGet(`/logistics/Region/getFeedUnit`, data);

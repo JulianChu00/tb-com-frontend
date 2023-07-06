@@ -37,21 +37,29 @@ export default function Index() {
       ellipsis: true,
       align: 'center',
       dataIndex: 'belongCompany',
-      width: 200,
+      width: 140,
     },
     {
       title: '所属大区',
       ellipsis: true,
       align: 'center',
       dataIndex: 'belongRegionId',
-      width: 200,
+      width: 120,
       formItemProps: { label: '部门名称' },
       valueType: 'select',
       valueEnum: getDeptsList(deptList),
     },
     {
+      title: '结算对象',
+      ellipsis: true,
+      align: 'center',
+      dataIndex: 'settleObject',
+      width: 120,
+      search: false,
+    },
+    {
       title: '关联菜单',
-      width: 150,
+      width: 140,
       ellipsis: true,
       dataIndex: 'relationMenu',
       align: 'center',
@@ -65,8 +73,8 @@ export default function Index() {
       dataIndex: 'pigFileInfo.fileName',
       width: 200,
       search: false,
-      render: (_, { pigFileInfo }) => {
-        return <a href={pigFileInfo?.filePath || 'javascript:;'}>{pigFileInfo?.fileName || '-'}</a>;
+      render: (_, { pigFileInfo, pigFilePath }) => {
+        return <a href={pigFilePath || 'javascript:;'}>{pigFileInfo?.fileName || '-'}</a>;
       },
     },
     {
@@ -76,10 +84,8 @@ export default function Index() {
       dataIndex: 'feedFileInfo.fileName',
       width: 200,
       search: false,
-      render: (_, { feedFileInfo }) => {
-        return (
-          <a href={feedFileInfo?.filePath || 'javascript:;'}>{feedFileInfo?.fileName || '-'}</a>
-        );
+      render: (_, { feedFileInfo, feedFilePath }) => {
+        return <a href={feedFilePath || 'javascript:;'}>{feedFileInfo?.fileName || '-'}</a>;
       },
     },
     {
@@ -87,7 +93,7 @@ export default function Index() {
       ellipsis: true,
       align: 'center',
       dataIndex: 'updateBy',
-      width: 200,
+      width: 100,
       search: false,
     },
     {
@@ -95,7 +101,7 @@ export default function Index() {
       ellipsis: true,
       align: 'center',
       dataIndex: 'updateTime',
-      width: 200,
+      width: 160,
       search: false,
     },
     {
@@ -103,7 +109,7 @@ export default function Index() {
       ellipsis: true,
       align: 'center',
       dataIndex: 'action',
-      width: 200,
+      width: 120,
       search: false,
       fixed: 'right',
       render: (_, record) => {
