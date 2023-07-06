@@ -13,18 +13,20 @@
 //  * @LastEditTime: 2022-01-17 11:18:54
 //  */
 
-import React, { useState,useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import styles from './loginStyle.less';
 import Login from './LoginItem';
 
 import Register from './Register';
-import {removeLocal} from '@/utils/session'
+import { removeLocal } from '@/utils/session';
+import { notification } from 'antd';
 export default function LoginIndex(props: any) {
   const [loginType, setLoginType] = useState('login');
-
-  useEffect(()=>{
-    removeLocal()
-  },[])
+  useEffect(() => {
+    removeLocal();
+    notification.close('message');
+    window.clearInterval(window.timer);
+  }, []);
   return (
     <div className={styles.loginIndex}>
       <div className={styles.loginWarp}>

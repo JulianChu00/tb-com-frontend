@@ -284,6 +284,11 @@ export default [
         name: '大区维护饲料车计费规则',
         component: './accountingStrategy/feedCarRule/Index',
       },
+      {
+        path: 'ruleTemplate',
+        name: '规则文件管理',
+        component: './accountingStrategy/RuleTemplate/Index',
+      },
     ],
   },
   {

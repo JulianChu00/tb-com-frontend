@@ -14,7 +14,7 @@ import ProTable from '@ant-design/pro-table';
 import styles from '../expenseStyle.less';
 import styles1 from '@/pages/commonStyle.less';
 import moment from 'moment';
-import { openNewRoute } from '@/utils/utils';
+import { openNewRoute, replaceRouteUrl } from '@/utils/utils';
 
 import {
   useCallbackState,
@@ -133,6 +133,7 @@ function formatCompanyData(data: any) {
 }
 
 function PigTable(props: any, ref: any) {
+  const { stateCodeList, from } = history.location?.query;
   useImperativeHandle(ref, () => ({
     handleSapSave,
   }));
@@ -371,7 +372,14 @@ function PigTable(props: any, ref: any) {
       setYData(getResidueHeightByDOMRect(activeKey));
     }, 0);
   }, []);
-
+  useEffect(() => {
+    if (from) {
+      formRef.current?.setFieldsValue({ stateDesc: stateCodeList.split(',') });
+      refreshData();
+      replaceRouteUrl();
+    }
+    return () => {};
+  }, [from, stateCodeList]);
   // 获取所属公司
   const getCompanyList = async () => {
     const res: any = (await getCompanyOrigin()) || {};

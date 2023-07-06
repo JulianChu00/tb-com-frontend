@@ -816,3 +816,22 @@ export const getRolesAuthority = (currentUserRole, roles) => {
     }) || [];
   return result.length;
 };
+/**
+ * 替换路由的 url （使用 js 原生方式更新 url 避免组件不必要的更新）
+ * react 的 history.push 和 history.replace 都会导致组件更新(不仅是重新渲染，组件的所有 state 都会被重置)
+ */
+export const replaceRouteUrl = () => {
+  // 用 window.history.replaceState 方式更改 url 不会让组件重新渲染
+  //（用 this.props.history.replace(path) 会让组件重新渲染，这不是想要的效果）
+  const originUrl = window.location.href // 获取当前完整的 url
+  const valiable = originUrl.split("?")[0] // 截取出 问号? 前面的路由 url（去掉参数部分）
+  window.history.replaceState(null, '', valiable) // 重新替换 参数部分
+}
+/**处理所属大区枚举 */
+export function getDeptsList(data) {
+  const obj = {};
+  for (let i = 0; i < data.length; i++) {
+    obj[data[i].deptId] = data[i].deptName;
+  }
+  return obj;
+}

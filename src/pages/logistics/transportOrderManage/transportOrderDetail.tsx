@@ -26,6 +26,7 @@ import {
   getTransportOrderDetailInfo,
   saveTransportOrder,
   checkCarCarrierDriverBatch,
+  stateFallback,
 } from '@/services/Logistics';
 import { Loading } from '@/components/Loading';
 import AbnormalModal from '@/components/OrderDialog/AbnormalModal';
@@ -38,6 +39,7 @@ const getArraySum = (arr: any, filed: string) => {
   });
   return sum;
 };
+let fileArr = [];
 export default function TransportOrderDetail(props: object) {
   const userInfo = JSON.parse(sessionStorage.getItem('userInfo') || '{}');
   const { userName } = userInfo;
@@ -58,6 +60,7 @@ export default function TransportOrderDetail(props: object) {
   const [abnormalVisible, setAbnormalVisible] = useState(false); // 连续性里程校对弹窗
   const [abnormalList, setAbnormalList] = useState([]); // 连续性里程校对列表
   const [fileList, setFileList] = useState<UploadFile[]>([]);
+  const [returnModal, setReturnModal] = useState(false);
   const getOrderDetail = async () => {
     setLoading(true);
     try {
@@ -99,22 +102,24 @@ export default function TransportOrderDetail(props: object) {
             gpsFullMileage: gpsFullMileage || journeyInfo.gpsFullMileage || 0,
             gpsLoadedVehicleMileage:
               gpsLoadedVehicleMileage || journeyInfo.gpsLoadedVehicleMileage || 0,
-            loadedVehicleMileage:
-            journeyInfo.loadedVehicleMileage
-                ? journeyInfo.loadedVehicleMileage
-                : result.data?.loadingAndUnloadingMileage || 0,
+            loadedVehicleMileage: journeyInfo.loadedVehicleMileage
+              ? journeyInfo.loadedVehicleMileage
+              : result.data?.loadingAndUnloadingMileage || 0,
           },
         },
       });
-      if (transportOrderInfo.fileInfo) {
-        setFileList([
-          {
-            uid: transportOrderInfo?.fileInfo?.fileId,
-            name: transportOrderInfo?.fileInfo?.fileName,
-            url: transportOrderInfo?.fileInfo?.filePath,
+      if (transportOrderInfo.upLoadFileInfoList) {
+        fileArr = transportOrderInfo.upLoadFileInfoList.map((val: any) => {
+          return {
+            res: val,
+            fileSize: val.fileSize,
+            uid: val.fileId,
+            name: val.fileName,
+            url: val.filePath,
             status: 'done',
-          },
-        ]);
+          };
+        });
+        setFileList(fileArr);
       }
 
       setOrderStatusObj({
@@ -411,22 +416,61 @@ export default function TransportOrderDetail(props: object) {
   const confirmCancel = () => {
     validateConfirm();
   };
+  const returnStatus = () => {
+    setReturnModal(false);
+    setLoading(true);
+    stateFallback({ transportOrderNo })
+      .then((res: any) => {
+        if (res.code == 200) {
+          message.success('退回成功');
+          getOrderDetail();
+        } else {
+          message.error(res.msg);
+        }
+      })
+      .finally(() => setLoading(false));
+  };
   // 附件上传
-  const uploadFile = (file: any) => {
+  const uploadFile = (file: any, fileLists) => {
     const form = new FormData();
     form.append('file', file.file);
     uploadPictures(form)
       .then((res: any) => {
-        console.log(file, fileList);
-        const { uid, name } = file.file;
+        const { uid, name, size } = file.file;
         if (res.code === 200) {
-          setFileList([{ uid, name, status: 'done', url: res?.data?.filePath }]);
+          fileArr = [
+            ...fileArr,
+            {
+              uid,
+              name,
+              status: 'done',
+              url: res?.data?.filePath,
+              fileSize: size,
+              res: { ...res?.data, fileSize: size },
+            },
+          ];
+          setFileList(fileArr);
           const transportOrderInfo = orderDetail.transportOrderInfo || {};
-          const obj = { ...transportOrderInfo, fileInfo: res.data };
+          const obj = {
+            ...transportOrderInfo,
+            upLoadFileInfoList: fileArr.map((val: any) => val.res),
+          };
           updateData(obj, 'transportOrderInfo');
         } else {
           message.error(res.msg);
-          setFileList([]);
+          fileArr = [
+            ...fileArr,
+            {
+              res,
+              uid,
+              name,
+              status: 'error',
+              url: res?.data?.filePath,
+              fileSize: size,
+              response: res.msg,
+            },
+          ];
+          setFileList(fileArr);
         }
       })
       .catch((err: any) => {
@@ -434,10 +478,13 @@ export default function TransportOrderDetail(props: object) {
       });
   };
   // 限制上传文件大小
-  const beforeUpload = (file: RcFile) => {
-    const isLt10M = file.size / 1024 < 10240;
+  const beforeUpload = (file: RcFile, fileLists: any) => {
+    const sumSize =
+      fileList.reduce((a: any, b: any) => a + Number(b.fileSize ?? 0), 0) +
+      fileLists.reduce((a: any, b: { size: any }) => a + b.size, 0);
+    const isLt10M = sumSize / 1024 < 10240;
     if (!isLt10M) {
-      message.error('文件大小不超过10M!');
+      message.error('文件总大小不超过10M!');
     }
     return isLt10M;
   };
@@ -445,18 +492,25 @@ export default function TransportOrderDetail(props: object) {
     disabled:
       orderDetail?.transportOrderInfo?.status == '5' ||
       orderDetail?.transportOrderInfo?.operationStatus == '2',
-    maxCount: 1,
+    multiple: true,
     onRemove: (file) => {
       const index = fileList.indexOf(file);
       const newFileList = fileList.slice();
       newFileList.splice(index, 1);
       setFileList(newFileList);
+      fileArr = newFileList;
       const transportOrderInfo = orderDetail.transportOrderInfo || {};
-      const obj = { ...transportOrderInfo, fileInfo: null };
+      const obj = {
+        ...transportOrderInfo,
+        upLoadFileInfoList: fileArr
+          .filter((item) => item.status == 'done')
+          .map((val: any) => val.res),
+      };
       updateData(obj, 'transportOrderInfo');
     },
     beforeUpload,
     fileList,
+    // defaultFileList: fileList,
     accept: '.doc,.docx,.pdf,.ppt,.pptx,.jpeg,.png,.jpg,.gif,.bmp',
     customRequest: uploadFile,
   };
@@ -498,6 +552,22 @@ export default function TransportOrderDetail(props: object) {
     updateData,
     detailInfo: orderDetail || {},
   };
+  const cancelProps = {
+    title: (
+      <>
+        <ExclamationCircleOutlined style={{ color: 'red', marginRight: 10 }} />
+        回退运输状态提醒
+      </>
+    ),
+    centered: true,
+    width: 500,
+    closable: false,
+    wrapClassName: styles.wrapBox,
+    visible: returnModal,
+    okText: '确认',
+    onOk: returnStatus,
+    onCancel: () => setReturnModal(false),
+  };
   return (
     <div className={styles.dispatchWarp}>
       {/* {orderDetail?.orderInfo?.loadingFarm ? <MapModal {...mapPorps} /> : ''} */}
@@ -538,7 +608,7 @@ export default function TransportOrderDetail(props: object) {
           点击上传
         </Button>
         <span style={{ marginLeft: 12, color: '#e21717' }}>
-          支持上传图片/word/pdf/ppt/excel文件，文件大小不超过10M
+          支持上传图片/word/pdf/ppt/excel文件，文件总大小不超过10M
         </span>
       </Upload>
       {/* 按钮组 */}
@@ -585,6 +655,13 @@ export default function TransportOrderDetail(props: object) {
         {['1', '2', '3'].includes(orderStatusObj.orderStatus) ? (
           <Button type="primary" onClick={confirmCancel}>
             取消运输单
+          </Button>
+        ) : (
+          <></>
+        )}
+        {orderStatusObj.orderStatus == '4' && orderStatusObj.operationStatus == '1' ? (
+          <Button type="primary" onClick={() => setReturnModal(true)}>
+            退回运输中
           </Button>
         ) : (
           <></>
@@ -706,6 +783,13 @@ export default function TransportOrderDetail(props: object) {
           <CheckCircleFilled style={{ fontSize: 60, color: 'rgb(58, 184, 76)' }} />
           <div className={styles.text}>操作成功</div>
         </div>
+      </Modal>
+      {/* 回退确认弹窗 */}
+      <Modal {...cancelProps} style={{ textAlign: 'center' }}>
+        <p>退回后，运输单的运输状态会变成运输进行中！</p>
+        <p>需司机通过手机端再次操作才可完成运输。</p>
+        <p style={{ color: 'red' }}>请仔细核对谨慎操作，一旦确认不可取消！</p>
+        <p>确认回退请点击【确认】，若误操作请【取消】！</p>
       </Modal>
     </div>
   );
