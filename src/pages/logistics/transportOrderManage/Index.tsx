@@ -717,6 +717,7 @@ export default function Index() {
             ],
             onChange(key) {
               setActiveStatus(key);
+              setOperationStatus('all');
               refreshData();
             },
           },
