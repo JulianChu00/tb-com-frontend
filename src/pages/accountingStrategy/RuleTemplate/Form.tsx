@@ -75,9 +75,18 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
     setLoading(true);
     const params = {
       ...values,
+      id: editItem.id,
       belongRegion: companyName,
-      feedFileInfo: feedFileList?.[0]?.res || values.feedFileInfo,
-      pigFileInfo: pigFileList?.[0]?.res || values.pigFileInfo,
+      feedFileInfo:
+        feedFileList?.[0]?.res ||
+        (Object.prototype.toString.call(values.feedFileInfo) == '[object Object]'
+          ? values.feedFileInfo
+          : null),
+      pigFileInfo:
+        pigFileList?.[0]?.res ||
+        (Object.prototype.toString.call(values.pigFileInfo) == '[object Object]'
+          ? values.pigFileInfo
+          : null),
     };
     const fnObj = {
       add: saveSettleRuleFile,
@@ -97,24 +106,34 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
   };
   useEffect(() => {
     if (Object.keys(editItem).length) {
-      const { feedFileInfo, pigFileInfo } = editItem;
-      const pigFileObj: any = {
-        id: pigFileInfo.id,
-        name: pigFileInfo.fileName,
-        status: 'done',
-        url: pigFileInfo.filePath,
-      };
-      const feedFileObj: any = {
-        id: feedFileInfo.id,
-        name: feedFileInfo.fileName,
-        status: 'done',
-        url: feedFileInfo.filePath,
-      };
-      setPigFileList([pigFileObj]);
-      setFeedFileList([feedFileObj]);
+      const { feedFileInfo, pigFileInfo, belongRegion, feedFilePath, pigFilePath } = editItem;
+      if (Object.keys(feedFileInfo || {}).length) {
+        const feedFileObj: any = {
+          uid: feedFileInfo.fileId,
+          name: feedFileInfo.fileName,
+          status: 'done',
+          url: feedFilePath,
+        };
+        setFeedFileList([feedFileObj]);
+      } else {
+        setFeedFileList([]);
+      }
+      if (Object.keys(pigFileInfo || {}).length) {
+        const pigFileObj: any = {
+          uid: pigFileInfo.fileId,
+          name: pigFileInfo.fileName,
+          status: 'done',
+          url: pigFilePath,
+        };
+        setPigFileList([pigFileObj]);
+      } else {
+        setPigFileList([]);
+      }
+      setCompanyName(belongRegion);
     } else {
       setPigFileList([]);
       setFeedFileList([]);
+      setCompanyName('');
     }
   }, [editItem]);
   // 附件上传
@@ -127,19 +146,15 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
         if (res.code === 200) {
           if (uploadType == 'pig') {
             setPigFileList([
-              { uid, name, status: 'done', url: res?.data?.filePath, res: res?.data },
+              { uid, name, status: 'done', url: res?.data?.localFilePath, res: res?.data },
             ]);
           } else if (uploadType == 'feed') {
             setFeedFileList([
-              { uid, name, status: 'done', url: res?.data?.filePath, res: res?.data },
+              { uid, name, status: 'done', url: res?.data?.localFilePath, res: res?.data },
             ]);
           }
-          // const transportOrderInfo = orderDetail.transportOrderInfo || {};
-          // const obj = { ...transportOrderInfo, fileInfo: res.data };
-          // updateData(obj, 'transportOrderInfo');
         } else {
           message.error(res.msg);
-          // setFileList([]);
         }
       })
       .catch((err: any) => {

@@ -418,7 +418,7 @@ export const mapList = {
       'cwbkj': '/expense/customer',
       'dqcw': '/regionexpense/carrier',
     },
-    query: { stateCodeList: '3', activeKey: '1', from: 'message' },
+    query: { stateCodeList: '3', activeKey: '0', from: 'message' },
   },
 };
 /**关联菜单 */
