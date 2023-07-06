@@ -475,7 +475,7 @@ export const RightNormalAction = (props: any) => {
         }
         downloadUrl(fileInfo);
       } else {
-        message.error(res.msg);
+        message.error(res.msg || '下载规则表失败');
       }
     });
   };
