@@ -33,6 +33,7 @@ const GlobalHeaderRight: React.FC = (props) => {
   const { initialState } = useModel('@@initialState');
   const [data, setData] = useState([]);
   const [total, setTotal] = useState(0);
+  const [showOverlay, setShowOverlay] = useState(false);
 
   const getMsgTotal = () => {
     qryNoticeUnreadCount().then((res: any) => {
@@ -55,13 +56,19 @@ const GlobalHeaderRight: React.FC = (props) => {
         setTotal(res.total);
         if (flag == 'isLogin' && !res.total) return;
         sessionStorage.removeItem('isLogin');
+        setShowOverlay(true);
         notification.open({
           message: '通知',
           key: 'message',
           description: (
-            <MessagesList currentUser={currentUser} data={res.rows} getMsgTotal={getMsgTotal} />
+            <MessagesList
+              currentUser={currentUser}
+              data={res.rows}
+              getMsgTotal={getMsgTotal}
+              setShowOverlay={setShowOverlay}
+            />
           ),
-          className: 'custom-class',
+          className: styles.customClass,
           duration: null,
           icon: <MessageOutlined style={{ color: '#1890ff' }} />,
           top: 50,
@@ -69,6 +76,9 @@ const GlobalHeaderRight: React.FC = (props) => {
             width: 800,
             // maxHeight: 500,
             // overflow: 'auto',
+          },
+          onClose() {
+            setShowOverlay(false);
           },
         });
       }
@@ -106,6 +116,7 @@ const GlobalHeaderRight: React.FC = (props) => {
       if (res.code === 200) {
         history.push('/login');
         removeLocal();
+        setShowOverlay(false);
       }
     });
   };
@@ -130,6 +141,8 @@ const GlobalHeaderRight: React.FC = (props) => {
         }
         onClick={() => openNotification()}
       />
+      {/* 通知遮罩 */}
+      {showOverlay ? <div className={styles.overlay} /> : null}
       <HeaderDropdown overlay={loginOutDropdown}>
         <Space style={{ cursor: 'pointer' }}>
           <img width={34} height={34} src={`${IMAGE_PATH}/header.png`}></img>
