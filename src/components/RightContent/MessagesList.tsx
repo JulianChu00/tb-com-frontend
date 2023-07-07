@@ -22,7 +22,7 @@ interface DataType {
   nat: string;
 }
 const App: React.FC = (props: any) => {
-  const { currentUser, data, getMsgTotal } = props;
+  const { currentUser, data, getMsgTotal, setShowOverlay } = props;
   let role = '';
   const currentUserRole = currentUser.roles || [];
 
@@ -42,6 +42,7 @@ const App: React.FC = (props: any) => {
       if (res.code == 200) getMsgTotal();
     });
     notification.close('message');
+    setShowOverlay(false);
     history.replace(
       merge(mapList[noticeCode], {
         pathname: mapList[noticeCode].path?.[role] || mapList[noticeCode].pathname,

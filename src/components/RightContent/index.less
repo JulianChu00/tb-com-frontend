@@ -6,19 +6,19 @@
   :global(.anticon) {
     margin-right: 8px;
   }
- 
-  .account{
-    &:hover{
-      color:@themeColor
+
+  .account {
+    &:hover {
+      color: @themeColor;
     }
   }
-  .logout{
-    &:hover{
-      color:@warnColor;
+  .logout {
+    &:hover {
+      color: @warnColor;
     }
   }
 }
-.name{
+.name {
   margin: 0 10px 0 4px;
 }
 
@@ -44,7 +44,7 @@
     &:global(.opened) {
       background: @pro-header-hover-bg;
     }
-    .selectOrganization{
+    .selectOrganization {
       margin-right: 8px;
     }
   }
@@ -61,7 +61,6 @@
       vertical-align: top;
       background: rgba(255, 255, 255, 0.85);
     }
-   
   }
 }
 
@@ -97,25 +96,38 @@
     }
   }
 }
-.userInfoModal{
-  .basicTitle{
-    font-size: 16px;
+.userInfoModal {
+  .basicTitle {
     font-weight: bold;
+    font-size: 16px;
   }
-  .basicContent{
-    height: 100px;
+  .basicContent {
     width: 100%;
+    height: 100px;
     margin-top: 10px;
-    .leftAvatar{
-      width: 100px;
+    .leftAvatar {
       float: left;
+      width: 100px;
       line-height: 100px;
     }
-    .rightMsg{
-      width: calc(100% - 100px);
+    .rightMsg {
       float: left;
+      width: calc(100% - 100px);
       line-height: 50px;
     }
   }
- 
+}
+.customClass {
+  z-index: 1001;
+}
+.overlay {
+  position: fixed;
+  top: 48px;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1000;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.6);
 }
