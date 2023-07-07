@@ -30,7 +30,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
   const { detailInfo, updateData, editable, from, component } = props;
   const { orderInfo = {}, transportOrderInfo = {} } = detailInfo;
   const { orderType = null } = orderInfo;
-  const { belongRegionId } = transportOrderInfo;
+  const { belongRegionId = null } = orderInfo;
   const [loadingPhoneTip, setloadingPhoneTip] = useState('联系方式必填且格式正确');
   const [phoneTip, setPhoneTip] = useState('联系方式必填且格式正确');
   const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场数据
@@ -267,11 +267,13 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     });
     updateData(
       {
-        ...transportOrderInfo,
+        ...orderInfo,
         belongRegionId: v,
         belongRegion: currentRegion?.deptName,
+        deptNo: v,
+        deptName: currentRegion?.deptName,
       },
-      'transportOrderInfo',
+      'orderInfo',
     );
   };
   // 获取所有装卸货厂
@@ -604,10 +606,8 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
                   <Option value="1">否</Option>
                 </Select>
               </td>
-              <td style={{ display: component && specialRoles ? 'table-cell' : 'none' }}>
-                归属大区
-              </td>
-              <td style={{ display: component && specialRoles ? 'table-cell' : 'none' }}>
+              <td style={{ display: specialRoles ? 'table-cell' : 'none' }}>归属大区</td>
+              <td style={{ display: specialRoles ? 'table-cell' : 'none' }}>
                 <Select
                   showSearch
                   value={belongRegionId}
