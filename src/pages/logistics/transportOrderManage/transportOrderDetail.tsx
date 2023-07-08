@@ -71,7 +71,7 @@ export default function TransportOrderDetail(props: object) {
         message.error(result.msg);
         return;
       }
-      const { transportGoodsList, transportOrderInfo, mileageAndFeeInfo } = result.data;
+      const { transportGoodsList, transportOrderInfo, mileageAndFeeInfo, orderInfo } = result.data;
       const journeyInfo = mileageAndFeeInfo.journeyInfo || {};
 
       const deathQuantitySum = getArraySum(transportGoodsList, 'deathQuantity');
@@ -81,6 +81,11 @@ export default function TransportOrderDetail(props: object) {
       const gpsLoadedVehicleMileage = localStorage.getItem('journeyInfo.gpsLoadedVehicleMileage');
       setOrderDetail({
         ...result.data,
+        orderInfo: {
+          ...orderInfo,
+          belongRegionId: orderInfo.deptNo,
+          belongRegion: orderInfo.deptName,
+        },
         transportGoodsList: transportGoodsList.map((it: any) => {
           return {
             ...it,
