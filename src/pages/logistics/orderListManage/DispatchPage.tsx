@@ -74,6 +74,16 @@ export default function DispatchPage(props: object) {
       message.error(result.msg);
       return;
     }
+    // 待调度,已取消或异常订单 归属大区不默认展示
+    if (
+      !(
+        ['1', '4'].includes(result.data.orderInfo?.orderStatus) ||
+        result.data.orderInfo?.dataStatus == '2'
+      )
+    ) {
+      result.data.orderInfo.belongRegionId = result.data.orderInfo?.deptNo;
+      result.data.orderInfo.belongRegion = result.data.orderInfo?.deptName;
+    }
     setOrderDetail(result.data);
     const dispatcher = result.data.orderInfo?.dispatcher;
     setDifferentUser(dispatcher !== userName);
