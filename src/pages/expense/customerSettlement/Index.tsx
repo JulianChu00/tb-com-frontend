@@ -48,7 +48,7 @@ export default function Index(props: any) {
         feedRef?.current?.handleSapSave({ buttonType: 'saveData' });
         return;
       }
-    }, 3000);
+    }, 1000 * 60 * 5);
     return () => {
       clearTimeout(timer);
     };
