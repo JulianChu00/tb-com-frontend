@@ -182,7 +182,7 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
       setPigFileList(newFileList);
     },
     beforeUpload,
-    accept: '.doc,.docx,.pdf,.ppt,.pptx,.jpeg,.png,.jpg,.gif',
+    accept: '.doc,.docx,.pdf,.ppt,.pptx,.jpeg,.png,.jpg,.gif,.xls,.xlsx',
     customRequest: (file) => uploadFile(file, 'pig'),
   };
   const feedUploadProps: UploadProps = {
@@ -197,7 +197,7 @@ const ModalForm: React.FC<modalFormProps> = (props) => {
       setFeedFileList(newFileList);
     },
     beforeUpload,
-    accept: '.doc,.docx,.pdf,.ppt,.pptx,.jpeg,.png,.jpg,.gif',
+    accept: '.doc,.docx,.pdf,.ppt,.pptx,.jpeg,.png,.jpg,.gif,.xls,.xlsx',
     customRequest: (file) => uploadFile(file, 'feed'),
   };
 
