@@ -13,10 +13,12 @@ import { getToken } from '@/utils/session';
 import { Loading } from '@/components/Loading';
 export default function DispatchTableDetail(props: any) {
   const { detailInfo } = props;
+  const envHost = sessionStorage.getItem('host');
   const dataSource = detailInfo.nodeRequiredList;
   const [imgUrl, setImgUrl] = useState('');
   const [loading, setLoading] = useState(false);
-  // const [imgVisible, setImgVisible] = useState(false);
+  const [ids, setImgIds] = useState([]);
+  const [curIdx, setCurIdx] = useState(0);
   const [visible, setVisible] = useState(false);
 
   // get请求预览图片
@@ -122,31 +124,18 @@ export default function DispatchTableDetail(props: any) {
                       marginRight: 10,
                     }}
                     onClick={() => {
-                      preViewImg(val);
+                      setCurIdx(idx);
+                      setImgIds(text.split(';'));
+                      setTimeout(() => {
+                        setVisible(true);
+                      }, 100);
                     }}
                   >
                     附件{idx + 1};
                   </span>
-                  <Image
-                    // width={200}
-                    style={{ display: 'none' }}
-                    // src={imgUrl}
-                    preview={{
-                      visible,
-                      src: imgUrl,
-                      onVisibleChange: (value) => {
-                        setVisible(value);
-                      },
-                    }}
-                  />
                 </div>
               );
             })}
-            {/* <Image.PreviewGroup>
-              {text.split(';').map((val, idx) => {
-                return <Image width={50} key={idx} src={preViewImg(val)} />;
-              })}
-            </Image.PreviewGroup> */}
           </>
         ) : (
           <></>
@@ -157,6 +146,23 @@ export default function DispatchTableDetail(props: any) {
   return (
     <>
       <Loading show={loading} tip="加载中" />
+      {/* 附件左右切换预览 */}
+      <div style={{ display: 'none' }}>
+        <Image.PreviewGroup
+          preview={{
+            visible,
+            current: curIdx,
+            forceRender: true,
+            onVisibleChange: (vis) => setVisible(vis),
+          }}
+        >
+          {ids?.map((val, idx) => {
+            return (
+              <Image key={idx} src={`${envHost}logistics/fileUploadBase/download?id=${val}`} />
+            );
+          })}
+        </Image.PreviewGroup>
+      </div>
       <Table
         style={{ marginTop: 24 }}
         dataSource={dataSource}

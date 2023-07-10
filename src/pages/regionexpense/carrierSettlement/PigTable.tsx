@@ -14,7 +14,7 @@ import ProTable from '@ant-design/pro-table';
 import styles from '../../expense/expenseStyle.less';
 import styles1 from '@/pages/commonStyle.less';
 import moment from 'moment';
-import { openNewRoute } from '@/utils/utils';
+import { openNewRoute, replaceRouteUrl } from '@/utils/utils';
 
 import {
   useCallbackState,
@@ -144,7 +144,7 @@ function PigTable(props: any, ref: any) {
   useActivate(() => {
     if (!sessionStorage.getItem('alive')) handleReset();
   });
-
+  const { stateCodeList, from } = history.location?.query;
   const { currentUser, activeKey } = props;
   const currentUserRole = currentUser.roles || [];
   const currentUserDepts = currentUser.depts || [];
@@ -367,6 +367,14 @@ function PigTable(props: any, ref: any) {
     setCarTypeList(car_type);
     setOrderTypeList(order_type);
   };
+  useEffect(() => {
+    if (from) {
+      formRef.current?.setFieldsValue({ stateDesc: stateCodeList.split(',') });
+      refreshData();
+      replaceRouteUrl();
+    }
+    return () => {};
+  }, [from, stateCodeList]);
   useEffect(() => {
     queryCarrierPigList();
     getAllCarrier();

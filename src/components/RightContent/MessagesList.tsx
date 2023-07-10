@@ -1,0 +1,97 @@
+import { updateMsgStatus } from '@/services/System';
+import { mapList } from '@/utils/common';
+import { RightOutlined } from '@ant-design/icons';
+import { Avatar, Button, Divider, Empty, List, notification, Skeleton, Space } from 'antd';
+import { merge } from 'lodash';
+import React, { useEffect, useState } from 'react';
+import { history } from 'umi';
+
+interface DataType {
+  gender: string;
+  name: {
+    title: string;
+    first: string;
+    last: string;
+  };
+  email: string;
+  picture: {
+    large: string;
+    medium: string;
+    thumbnail: string;
+  };
+  nat: string;
+}
+const App: React.FC = (props: any) => {
+  const { currentUser, data, getMsgTotal, setShowOverlay } = props;
+  let role = '';
+  const currentUserRole = currentUser.roles || [];
+
+  const roleList = ['wlnq', 'zhbwlzy', 'dqcw', 'cwbkj'];
+  for (let i = 0; i < roleList.length; i++) {
+    const ele = roleList[i];
+    if (currentUserRole.some((val: any) => val.roleKey == ele)) {
+      role = ele;
+      break;
+    }
+  }
+  const [loading, setLoading] = useState(false);
+  const [list, setList] = useState([]);
+
+  const toOrderDetail = ({ noticeCode, noticeInfoId }: any) => {
+    updateMsgStatus(noticeInfoId).then((res: any) => {
+      if (res.code == 200) getMsgTotal();
+    });
+    notification.close('message');
+    setShowOverlay(false);
+    history.replace(
+      merge(mapList[noticeCode], {
+        pathname: mapList[noticeCode].path?.[role] || mapList[noticeCode].pathname,
+        query: { dispatcher: currentUser?.userName },
+      }),
+    );
+  };
+
+  useEffect(() => {
+    if (data?.length) {
+      const dataList = data.map((val: any) => {
+        return {
+          ...val,
+          ...mapList[val.noticeCode],
+        };
+      });
+      setList(dataList);
+    }
+  }, [data]);
+
+  return (
+    <>
+      {list?.length ? (
+        <List
+          pagination={{ position: 'bottom', align: 'end' }}
+          dataSource={list}
+          style={{ maxHeight: 450, overflow: 'auto' }}
+          renderItem={(item) => (
+            <List.Item
+              key={item.noticeInfoId}
+              actions={[
+                <Space key={item.noticeInfoId}>
+                  <span>{item.createTime}</span>
+                  <Button type="link" onClick={() => toOrderDetail(item)}>
+                    {item.handleText}
+                    <RightOutlined />
+                  </Button>
+                </Space>,
+              ]}
+            >
+              <List.Item.Meta title={item.message} />
+            </List.Item>
+          )}
+        />
+      ) : (
+        <Empty description="暂无消息" />
+      )}
+    </>
+  );
+};
+
+export default App;

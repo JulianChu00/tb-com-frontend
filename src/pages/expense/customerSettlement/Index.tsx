@@ -13,9 +13,10 @@ import { CreditCardOutlined, FileProtectOutlined } from '@ant-design/icons';
 import PigTable from './PigTable';
 import FeedTable from './FeedTable';
 
-export default function Index() {
+export default function Index(props: any) {
   const { initialState } = useModel('@@initialState');
   const currentUser = initialState?.currentUser;
+  const { activeKey, from } = props.location.query; // url传递的参数
   const pigRef = useRef(null);
   const feedRef = useRef(null);
   const [saved, setSaved] = useState(false);
@@ -29,15 +30,21 @@ export default function Index() {
       });
     }
   }, [location]);
+  useEffect(() => {
+    if (from) {
+      setCurrentKey(activeKey);
+    }
+    return () => {};
+  }, [from, activeKey]);
 
   useEffect(() => {
     const timer = setInterval(() => {
       // 5分钟保存一次页面
-      if (currentKey === '1') {
+      if (currentKey === '0') {
         pigRef?.current?.handleSapSave({ buttonType: 'saveData' });
         return;
       }
-      if (currentKey === '2') {
+      if (currentKey === '1') {
         feedRef?.current?.handleSapSave({ buttonType: 'saveData' });
         return;
       }

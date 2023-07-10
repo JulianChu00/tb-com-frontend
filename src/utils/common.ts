@@ -369,3 +369,69 @@ export const defaultOrderData = {
     },
   ],
 }
+/**消息列表提醒文案 */
+export const mapList = {
+  'sys_order_unschedule': {
+    message: '您有新的订单未调度，请及时进行调度处理！',
+    handleText: '去处理',
+    pathname: '/logistics/order/list',
+    query: { from: 'message' },
+  },
+  'sys_torder_timeout_unreceive': {
+    message: '您有已派遣的运输单需要司机接单，当前司机已超过2小时未接单，请及时联系司机接单!',
+    handleText: '去处理',
+    pathname: '/logistics/transportOrder/list',
+    query: { status: 1, from: 'message' },
+  },
+  'sys_torder_timeout_unstart': {
+    message: '您有已派遣的运输单需要司机发车，当前司机已超过2小时未发车，请及时联系司机发车!',
+    handleText: '去处理',
+    pathname: '/logistics/transportOrder/list',
+    query: { status: 2, from: 'message' },
+  },
+  'sys_torder_unconfirm': {
+    message: '您有运输单司机已完成信息上传，请及时进入运输单确认信息!',
+    handleText: '去确认',
+    pathname: '/logistics/transportOrder/list',
+    query: {
+
+      status: 4,
+      operationStatus: 1,
+      from: 'message',
+    },
+  },
+  'sys_settle_uncheck': {
+    message: '您有运输单已生成结算单，请及时进入结算单进行初审核对!',
+    handleText: '去初审',
+    pathname: '/expense/customer',
+    path: {
+      'zhbwlzy': '/expense/customer',
+      'wlnq': '/regionexpense/carrier',
+    },
+    query: { stateCodeList: '1', activeKey: '0', from: 'message' },
+  },
+  'sys_settle_unrecheck': {
+    message: '您有结算单已完成初审核对，请及时进入结算单进行复核!',
+    handleText: '去复核',
+    pathname: '/expense/customer',
+    path: {
+      'cwbkj': '/expense/customer',
+      'dqcw': '/regionexpense/carrier',
+    },
+    query: { stateCodeList: '3', activeKey: '0', from: 'message' },
+  },
+};
+/**关联菜单 */
+export const menus = {
+  '1': '客户(汉世伟结算)',
+  '2': '承运商结算',
+  '3': '大区-承运商结算',
+  '4': '大区-中心结算',
+};
+/**关联菜单列表 */
+export const menusList = [
+  { label: '客户(汉世伟结算)', value: '1' },
+  { label: '承运商结算', value: '2' },
+  { label: '大区-承运商结算', value: '3' },
+  { label: '大区-中心结算', value: '4' },
+]

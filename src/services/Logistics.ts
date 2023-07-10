@@ -84,6 +84,10 @@ export const smsSend = async (data: any) => {
 export const getModelFile = async (data: any) => {
   return await apiGet(`/system/config/getConfigByKey`, data);
 };
+// 结算规则表下载
+export const showSettleRuleFile = async (data: any) => {
+  return await apiGet(`/logistics/settleRuleFile/showSettleRuleFile`, data);
+};
 // 获取所有养殖单元-全量（卸货场）
 export const getAllFeedUnit = async (data: any) => {
   return await apiGet(`/logistics/Region/getFeedUnit`, data);
@@ -169,6 +173,10 @@ export const handleAbnormal = async (params: any) => {
 // 运输单自动核算
 export const handleAutoCalc = async (params: any) => {
   return await apiPost(`/logistics/transportOrder/mileageAutoCalc`, params);
+};
+// 退回运输中
+export const stateFallback = async (params: any) => {
+  return await apiGet(`/logistics/transportOrder/stateFallback`, params);
 };
 // ---------------非冷链运输单结束--------------------
 

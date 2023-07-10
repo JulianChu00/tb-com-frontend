@@ -34,6 +34,7 @@ const Login = (props: any) => {
         setToken(res.token);
         message.success('登录成功');
         sessionStorage.setItem('isDefPwd', res.isDefPwd);
+        sessionStorage.setItem('isLogin', 'isLogin');
         fetchUserInfo();
       } else {
         message.error(res.msg || '登录失败');
@@ -48,7 +49,6 @@ const Login = (props: any) => {
 
   const fetchUserInfo = async () => {
     const currentUser = await initialState?.fetchUserInfo?.();
-
     // const currentUser = userInfo?.currentUser;
     // 有用户信息 设置菜单
     if (currentUser) {

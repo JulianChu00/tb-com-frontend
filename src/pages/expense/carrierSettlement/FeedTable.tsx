@@ -132,6 +132,7 @@ function formatCompanyData(data: any) {
   return obj;
 }
 function FeedTable(props: any, ref: any) {
+  const { stateCodeList, from } = history.location?.query;
   useImperativeHandle(ref, () => ({
     handleSapSave,
   }));
@@ -304,6 +305,14 @@ function FeedTable(props: any, ref: any) {
       setYData(getResidueHeightByDOMRect(activeKey));
     }, 0);
   }, []);
+  useEffect(() => {
+    if (from) {
+      formRef.current?.setFieldsValue({ stateDesc: stateCodeList.split(',') });
+      refreshData();
+      replaceRouteUrl();
+    }
+    return () => {};
+  }, [from, stateCodeList]);
   // 获取所属公司
   const getCompanyList = async () => {
     const res: any = (await getCompanyOrigin()) || {};
