@@ -285,11 +285,13 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     });
     updateData(
       {
-        ...transportOrderInfo,
+        ...orderInfo,
+        belongRegionId: v,
+        belongRegion: currentRegion?.deptName,
         deptNo: v,
         deptName: currentRegion?.deptName,
       },
-      'transportOrderInfo',
+      'orderInfo',
     );
   };
   // 获取所有装卸货厂
