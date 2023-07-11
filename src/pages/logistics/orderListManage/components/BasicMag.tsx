@@ -14,7 +14,11 @@ import { history } from 'umi';
 import { queryAllCompany } from '@/services/Freight';
 import { getAllL3DeptList } from '@/services/System';
 import CustomCascader from '@/components/CascaderCustom';
-import { getAllLevelLoadingFactory, selectByFarmCode } from '@/services/Common';
+import {
+  getAllLevelLoadingFactory,
+  getOwnRoleRegionList,
+  selectByFarmCode,
+} from '@/services/Common';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 const { Option } = Select;
 interface BasicMagProps {
@@ -231,6 +235,20 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
       }
     });
   };
+  // 获取当前登录人对应角色大区列表
+  const getUserRegionList = () => {
+    getOwnRoleRegionList().then((res: any) => {
+      if (res.code == 200) {
+        const data: any = res.data;
+        const newObj = data.concat([{ deptId: '-1', deptName: '外部客户' }]);
+        newObj.forEach((item: any) => {
+          item.value = `${item.deptId}`;
+          item.label = item.deptName;
+        });
+        setAllRegions(newObj);
+      }
+    });
+  };
   // select【运输单运费归属】获取freightAttribution
   const changeCompany = (value: any) => {
     const flag = initCompany?.depId !== value;
@@ -267,13 +285,11 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     });
     updateData(
       {
-        ...orderInfo,
+        ...transportOrderInfo,
         belongRegionId: v,
         belongRegion: currentRegion?.deptName,
-        deptNo: v,
-        deptName: currentRegion?.deptName,
       },
-      'orderInfo',
+      'transportOrderInfo',
     );
   };
   // 获取所有装卸货厂
@@ -288,7 +304,8 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     // if (unloadingFarmId === '-1') {
     //   setUnloadingLabel('2');
     // }
-    getAllRegions();
+    // getAllRegions();
+    getUserRegionList();
   }, []);
   return (
     <Fragment>
