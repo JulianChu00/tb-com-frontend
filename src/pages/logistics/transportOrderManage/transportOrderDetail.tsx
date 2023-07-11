@@ -163,6 +163,12 @@ export default function TransportOrderDetail(props: object) {
       freightAttributionId,
       freightAttributionObj = {},
     } = obj.transportOrderInfo;
+    const { belongRegionId, belongRegion } = obj.orderInfo;
+    console.log(value, belongRegionId, belongRegion);
+    if (belongRegionId) {
+      obj.transportOrderInfo.deptNo = belongRegionId;
+      obj.transportOrderInfo.deptName = belongRegion;
+    }
     obj.transportOrderInfo.freightAttribution =
       freightAttributionObj.freightAttribution || freightAttribution;
     obj.transportOrderInfo.freightAttributionId =
