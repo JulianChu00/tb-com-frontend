@@ -286,8 +286,8 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     updateData(
       {
         ...transportOrderInfo,
-        belongRegionId: v,
-        belongRegion: currentRegion?.deptName,
+        deptNo: v,
+        deptName: currentRegion?.deptName,
       },
       'transportOrderInfo',
     );
