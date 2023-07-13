@@ -26,12 +26,8 @@ interface BasicMagProps {
   updateData: (value: any, key: string) => void;
 }
 const BasicMag: React.FC<BasicMagProps> = (props: any) => {
-  // 获取当前用户角色
-  const userRoles = sessionStorage.getItem('userRoles');
-  // 是否特殊角色-运输业务部调度专员 ysywbddzy-sz，ysywbddzy-sl
-  const specialRoles = userRoles && (userRoles.includes('ysywbddzy') || userRoles.includes('zbgl'));
   const [allCompany, setAllCompany] = useState([]);
-  const { detailInfo, updateData, editable, from, component } = props;
+  const { detailInfo, updateData, editable, from, component, specialRoles } = props;
   const { orderInfo = {}, transportOrderInfo = {} } = detailInfo;
   const { orderType = null } = orderInfo;
   const { belongRegionId = null } = orderInfo;
@@ -279,7 +275,6 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
   };
   // 切换归属大区
   const changeBelongRegionId = (v: any) => {
-    console.log(v);
     const currentRegion: any = allRegions.find((item: any) => {
       return item.deptId == v;
     });

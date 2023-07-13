@@ -67,7 +67,6 @@ export default function DispatchPage(props: object) {
   const plainOptions = ['装货送货点信息', '客户或联系方式', '货物信息', '路线节点信息'];
   const getOrderDetail = async (nextOrderNo?: undefined) => {
     setLoading(true);
-    console.log(nextOrderNo);
     const result = await getOrderDetailInfo({ orderNo: nextOrderNo || orderNo });
     setLoading(false);
     if (result.code !== 200) {
@@ -131,6 +130,7 @@ export default function DispatchPage(props: object) {
       ['1', '2', '4'].includes(orderStatusObj.orderStatus) || orderStatusObj.dataStatus == '2',
     from,
     allLevelLoadingFactory,
+    specialRoles,
   };
   const basicProps = {
     ...orderDetailProps,
