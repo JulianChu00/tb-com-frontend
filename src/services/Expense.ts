@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-16 13:13:03
- * @LastEditTime: 2023-04-24 10:19:14
+ * @LastEditTime: 2023-07-13 10:19:18
  */
 // import axios from 'axios';
 import { apiPost, apiGet } from '@/utils/axiosFn';
@@ -350,4 +350,29 @@ export const calcGuaranteeList = async (data: any) => {
 // 保底费用补贴
 export const confirmGuarantee = async (data: any) => {
   return await apiPost(`/logistics/settle/carrier/pig/confirmGuarantee`, data);
+};
+
+{
+  /***********************************付款申请管理******************************************/
+}
+// 查询付款费用列表
+export const getPaymentList = async (params: any) => {
+  const data: any = await apiGet(`/logistics/payment/list`, params);
+  if (data.code === 200) {
+    return {
+      success: true,
+      data: data.rows,
+      total: data.total,
+    };
+  }
+  message.error(data.msg || '查询失败');
+  return {
+    success: true,
+    data: [],
+    total: 0,
+  };
+};
+// 删除付款单
+export const removePayment = async (data: any) => {
+  return await apiPost(`/logistics/payment/removeAndResetById`, data);
 };
