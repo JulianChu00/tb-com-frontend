@@ -43,7 +43,10 @@ let fileArr = [];
 export default function TransportOrderDetail(props: object) {
   const userInfo = JSON.parse(sessionStorage.getItem('userInfo') || '{}');
   const { userName } = userInfo;
-
+  // 获取当前用户角色
+  const userRoles = sessionStorage.getItem('userRoles');
+  // 是否特殊角色-运输业务部调度专员 ysywbddzy-sz，ysywbddzy-sl
+  const specialRoles = userRoles && (userRoles.includes('ysywbddzy') || userRoles.includes('zbgl'));
   const { transportOrderNo, from } = props.location.query; // url传递的参数
   const [orderDetail, setOrderDetail] = useState<any>({});
   const [loading, setLoading] = useState(false);
@@ -164,7 +167,6 @@ export default function TransportOrderDetail(props: object) {
       freightAttributionObj = {},
     } = obj.transportOrderInfo;
     const { belongRegionId, belongRegion } = obj.orderInfo;
-    console.log(value, belongRegionId, belongRegion);
     if (belongRegionId) {
       obj.transportOrderInfo.deptNo = belongRegionId;
       obj.transportOrderInfo.deptName = belongRegion;
@@ -221,7 +223,8 @@ export default function TransportOrderDetail(props: object) {
   };
   const validateData = () => {
     return new Promise<void>((resolve, reject) => {
-      const { nodeRequiredList, mileageAndFeeInfo, transportGoodsList } = orderDetail;
+      const { nodeRequiredList, mileageAndFeeInfo, transportGoodsList, transportOrderInfo } =
+        orderDetail;
       const { freightInfo, journeyInfo } = mileageAndFeeInfo;
       const validateKey = [
         // 'fillInMileage',
@@ -288,6 +291,9 @@ export default function TransportOrderDetail(props: object) {
             return reject([false, null]);
           }
         }
+      }
+      if (!transportOrderInfo.costCenterCode && !specialRoles) {
+        return reject([false, '请选择成本中心']);
       }
       resolve(true);
     });
@@ -531,6 +537,7 @@ export default function TransportOrderDetail(props: object) {
     editable: false,
     from,
     setMapVisible,
+    specialRoles,
   };
   const basicProps = {
     ...orderDetailProps,
