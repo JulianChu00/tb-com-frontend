@@ -6,10 +6,10 @@
  * @LastEditTime: 2023-06-01 13:28:56
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
-import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Input } from 'antd';
+import { Popconfirm, Modal, Select, Tooltip, message, InputNumber } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
-import { history, useActivate } from 'umi';
+import { useActivate } from 'umi';
 import ProTable from '@ant-design/pro-table';
 import styles1 from '@/pages/commonStyle.less';
 import styles from '../../expense/expenseStyle.less';
@@ -40,13 +40,7 @@ import {
   carrierFeedRollback,
   carrierFeedManuallyModify,
 } from '@/services/Expense';
-import {
-  getDQCheck,
-  getDQCWBCheck,
-  DEFAULT_FORMAT,
-  getTime,
-  combinationParams,
-} from '../../expense/util';
+import { getDQCheck, getDQCWBCheck, DEFAULT_FORMAT, combinationParams } from '../../expense/util';
 import { getCarList, getCompanyOrigin } from '@/services/Basic';
 import { queryAllCompany } from '@/services/Freight';
 
@@ -176,6 +170,7 @@ function FeedTable(props: any, ref: any) {
   const formRef = useRef<ProFormInstance>(); //表格表单
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]); //选择表格Id
   const [selectedRows, setSelectedRows] = useState([]); //选中表格数据
+  const [paymentFlag, setPaymentFlag] = useState('0'); // 付款申请单状态
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
     pageNum: 1,
@@ -235,6 +230,7 @@ function FeedTable(props: any, ref: any) {
         transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
       specialSwitch:
         Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
+      paymentFlag,
     };
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
@@ -299,7 +295,7 @@ function FeedTable(props: any, ref: any) {
     });
   };
   useEffect(() => {
-    queryCarrierFeedList();
+    // queryCarrierFeedList();
     queryCarrierList();
     queryCarCodeList();
     getListByDict();
@@ -309,6 +305,10 @@ function FeedTable(props: any, ref: any) {
       setYData(getResidueHeightByDOMRect(activeKey));
     }, 0);
   }, []);
+  useEffect(() => {
+    refreshData();
+    return () => {};
+  }, [paymentFlag]);
   // 获取所属公司
   const getCompanyList = async () => {
     const res: any = (await getCompanyOrigin()) || {};
@@ -1599,6 +1599,9 @@ function FeedTable(props: any, ref: any) {
               selectedRows={selectedRows}
               isRegion={true}
               isOperate={isOperate}
+              paymentFlag={paymentFlag}
+              setPaymentFlag={setPaymentFlag}
+              from="regionCarrier"
             />
           )
         }
