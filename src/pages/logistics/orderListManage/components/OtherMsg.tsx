@@ -144,7 +144,7 @@ export default function OtherMsg(props: any) {
         <p style={{ fontWeight: 600 }}>
           此处选择的成本中心，会自动后续带入到结算单和付款申请单中，提交OA后会在以下区域显示
         </p>
-        <Image preview={false} width={'100%'} src={`${IMAGE_PATH}/cost_center_desc.png`} />
+        <Image width={'100%'} src={`${IMAGE_PATH}/cost_center_desc.png`} />
       </Modal>
     </>
   );

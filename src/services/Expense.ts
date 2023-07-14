@@ -351,6 +351,14 @@ export const calcGuaranteeList = async (data: any) => {
 export const confirmGuarantee = async (data: any) => {
   return await apiPost(`/logistics/settle/carrier/pig/confirmGuarantee`, data);
 };
+// 创建付款申请单
+export const mergeSettleToPayment = async (data: any) => {
+  return await apiPost(`/logistics/payment/mergeSettleToPayment`, data);
+};
+// 创建付款申请单
+export const modifyCostCenter = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/pig/modifyCostCenter`, data);
+};
 
 {
   /***********************************付款申请管理******************************************/

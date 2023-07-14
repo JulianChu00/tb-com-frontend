@@ -178,7 +178,7 @@ function PigTable(props: any, ref: any) {
   const formRef = useRef<ProFormInstance>(); //表格表单
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
   const [selectedRows, setSelectedRows] = useState([]); //选中表格数据
-
+  const [paymentFlag, setPaymentFlag] = useState('0'); // 付款申请单状态
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
     pageNum: 1,
@@ -274,6 +274,7 @@ function PigTable(props: any, ref: any) {
         transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
       specialSwitch:
         Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
+      paymentFlag,
     };
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
@@ -376,7 +377,7 @@ function PigTable(props: any, ref: any) {
     return () => {};
   }, [from, stateCodeList]);
   useEffect(() => {
-    queryCarrierPigList();
+    // queryCarrierPigList();
     getAllCarrier();
     queryCarrierList();
     queryCarCodeList();
@@ -386,6 +387,10 @@ function PigTable(props: any, ref: any) {
       setYData(getResidueHeightByDOMRect(activeKey));
     }, 0);
   }, []);
+  useEffect(() => {
+    refreshData();
+    return () => {};
+  }, [paymentFlag]);
 
   // 获取所属公司
   const getCompanyList = async () => {
@@ -1738,6 +1743,9 @@ function PigTable(props: any, ref: any) {
               selectedRows={selectedRows}
               isRegion={true}
               isOperate={isOperate}
+              paymentFlag={paymentFlag}
+              setPaymentFlag={setPaymentFlag}
+              from="regionCarrier"
             />
           )
         }

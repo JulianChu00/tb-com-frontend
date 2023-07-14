@@ -51,6 +51,7 @@ import { getDQCheck, getDQCWBCheck, DEFAULT_FORMAT, combinationParams } from '..
 import { getCarList, getCompanyOrigin } from '@/services/Basic';
 import { queryAllCompany } from '@/services/Freight';
 import { getRolesAuthority } from '@/utils/utils';
+import CreateOA from '../components/CreateOA';
 
 const align = 'center';
 
@@ -183,6 +184,7 @@ function FeedTable(props: any, ref: any) {
   const formRef = useRef<ProFormInstance>(); //表格表单
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]); //选择表格Id
   const [selectedRows, setSelectedRows] = useState([]); //选中表格数据
+  const [paymentFlag, setPaymentFlag] = useState('0'); // 付款申请单状态
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
     pageNum: 1,
@@ -244,6 +246,7 @@ function FeedTable(props: any, ref: any) {
         transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
       specialSwitch:
         Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
+      paymentFlag,
     };
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
@@ -324,6 +327,10 @@ function FeedTable(props: any, ref: any) {
       setYData(getResidueHeightByDOMRect(activeKey));
     }, 0);
   }, []);
+  useEffect(() => {
+    refreshData();
+    return () => {};
+  }, [paymentFlag]);
   // 获取所属公司
   const getCompanyList = async () => {
     const res: any = (await getCompanyOrigin()) || {};
@@ -1622,14 +1629,20 @@ function FeedTable(props: any, ref: any) {
         dataSource={tableData}
         tableAlertRender={false}
         scroll={{ x: 1200, y: yData }}
-        // headerTitle={
-        //   <LeftStatusAction
-        //     onSapSave={handleSapSave}
-        //     isCWBCheck={isCWBCheck}
-        //     isZHBCheck={isZHBCheck}
-        //     selectedRows={selectedRows}
-        //   />
-        // }
+        headerTitle={
+          // <LeftStatusAction
+          //   onSapSave={handleSapSave}
+          //   isCWBCheck={isCWBCheck}
+          //   isZHBCheck={isZHBCheck}
+          //   selectedRows={selectedRows}
+          // />
+          <CreateOA
+            selectedRows={selectedRows}
+            defaultRadioValue={paymentFlag}
+            onRadioChange={(val) => setPaymentFlag(val)}
+            from="regionCenter"
+          />
+        }
         toolBarRender={() => [
           <RightNormalAction
             getSubmitParams={getSubmitParams}
