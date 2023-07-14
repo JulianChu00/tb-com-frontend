@@ -3,19 +3,19 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-07-11 14:49:42
- * @LastEditTime: 2023-07-13 11:05:12
+ * @LastEditTime: 2023-07-14 11:00:44
  */
 import React, { useState, useRef, useEffect } from 'react';
 import { GridContent } from '@ant-design/pro-layout';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import { Button, message, Modal, Space, Tag, Tooltip } from 'antd';
-import ProTable, { ActionType,ProFormInstance } from '@ant-design/pro-table';
+import ProTable, { ActionType, ProFormInstance } from '@ant-design/pro-table';
 import UploadFileModal from '@/components/Upload/UploadFileModal';
 import moment from 'moment';
-import { getFormatDate,exportData,getCurrentDate } from '@/utils/utils';
+import { getFormatDate, exportData, getCurrentDate } from '@/utils/utils';
 import PayModal from './components/PayModal';
 import DetailModal from './components/DetailModal';
-import { getPaymentList,removePayment } from '@/services/Expense';
+import { getPaymentList, removePayment } from '@/services/Expense';
 // 数据状态
 export const dataStatusList = {
   '0': '全部',
@@ -26,8 +26,9 @@ export const dataStatusList = {
 const { confirm } = Modal;
 // 是否能操作提交OA付款单按钮
 const isCanSubmit = (rows: any) => {
-  // TOTO 判断数据包含：已提交  不能操作 返回true
-  return true;
+  //  判断数据包含：已提交  不能操作 返回true
+  const data = rows.filter((it: any) => it.dataStatus == 2);
+  return data && data.length ? true : false;
 };
 export default function Index() {
   const [loading, setLoading] = useState(false);
@@ -218,7 +219,7 @@ export default function Index() {
               onClick={() => {
                 showDeleteConfirm([record.id]);
               }}
-              disabled={record.dataStatus==2} //已提交不能删除
+              disabled={record.dataStatus == 2} //已提交不能删除
             >
               删除
             </Button>
@@ -240,7 +241,7 @@ export default function Index() {
     const { createTime, dataStatus, ...rest } = formParams;
     const newParams = {
       pageNum: 1,
-      pageSize:99999999999,
+      pageSize: 99999999999,
       dataStatus: dataStatus == 0 ? '' : dataStatus,
       startTime: createTime ? getFormatDate(createTime[0], 'YYYY-MM-DD') : '',
       endTime: createTime ? getFormatDate(createTime[1], 'YYYY-MM-DD') : '',
@@ -248,7 +249,7 @@ export default function Index() {
     };
 
     setExportLoading(true);
-   
+
     exportData(
       '/logistics/payment/export',
       { ...newParams },
@@ -283,14 +284,14 @@ export default function Index() {
       cancelText: '取消',
       onOk() {
         // TODO  删除接口
-        removePayment({ids:deleteIds}).then((res:any)=>{
-          if(res.code===200){
-            message.success('删除成功')
-            refreshData()
-          }else{
-            message.error(res.msg || '删除失败')
+        removePayment({ ids: deleteIds }).then((res: any) => {
+          if (res.code === 200) {
+            message.success('删除成功');
+            refreshData();
+          } else {
+            message.error(res.msg || '删除失败');
           }
-        })
+        });
       },
       onCancel() {
         console.log('Cancel');
@@ -298,6 +299,7 @@ export default function Index() {
     });
   };
   const handleSubmit = () => {
+    // TODO :如果有用户勾选了部分付款申请单，但是相同单号的有存在未勾选的，则提示用户【当前还有相同单号的未选择，请确认】，，仅提示，不限制，
     setPayModalVisible(true);
   };
 
@@ -345,9 +347,9 @@ export default function Index() {
           defaultCollapsed: false, //默认是否关闭 false:默认展开
         }}
         rowSelection={rowSelection}
-        headerTitle={[
+        headerTitle={
           <Space>
-            <Button onClick={handleSubmit} disabled={isCanSubmit(selectedRows)}>
+            <Button onClick={handleSubmit} disabled={isCanSubmit(selectedRows)} key="submit">
               提交OA付款申请
             </Button>
             <Button
@@ -356,11 +358,12 @@ export default function Index() {
               onClick={() => {
                 showDeleteConfirm(selectedRowKeys);
               }}
+              key="delete"
             >
               批量删除付款申请
             </Button>
-          </Space>,
-        ]}
+          </Space>
+        }
         toolBarRender={() => [
           <Button
             key="export"
@@ -374,7 +377,7 @@ export default function Index() {
             导出
           </Button>,
         ]}
-        request={(params, sorter) => {
+        request={(params) => {
           const { pageSize, current, createTime, dataStatus, ...rest } = params;
           const newParams = {
             pageNum: current,
