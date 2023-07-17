@@ -24,6 +24,7 @@ const App: React.FC<OAProps> = (props) => {
       mergeRule: ruleValue,
       settleInfoVOList: selectedRows,
       deptId: selectedRows?.[0]?.deptId,
+      isJudgeNode: from === 'regionCenter',
     })
       .then((res: any) => {
         if (res.code == 200) {
