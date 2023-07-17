@@ -834,8 +834,13 @@ function PigTable(props: any, ref: any) {
     };
     newData.splice(index, 1, obj);
     setTableData(newData);
-    modifyCostCenter(obj).then((res) => {
-      refreshData();
+    modifyCostCenter(obj).then((res: any) => {
+      if (res.code == 200) {
+        refreshData();
+        message.success('修改成本中心成功');
+      } else {
+        message.error(res.msg || '修改成本中心失败');
+      }
     });
   };
   const columns = [
