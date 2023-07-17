@@ -835,3 +835,42 @@ export function getDeptsList(data) {
   }
   return obj;
 }
+/**隐私数据脱敏处理 */
+// 需要保留的位数，例如
+// cellphone/bankcard/identity/name如果是手机号保留前3后4，银行卡前4后6，身份证号前6后4，姓名前1
+const preserveNum = {
+  cellphone: 7,
+  bankCard: 10,
+  identity: 10,
+  name: 1,
+}
+export function handleFormat(value, format) {
+  if (!value) {
+    return ''
+  }
+  let str = ''
+  const len = value.length
+  const star = Math.max(0, len - preserveNum[format])
+  if (len <= preserveNum[format]) {
+    str = value
+  } else {
+    switch (format) {
+      case 'cellphone':
+        str = value.slice(0, 3) + '*'.repeat(star) + value.slice(3 + star)
+        break
+      case 'bankCard':
+        str = value.slice(0, 4) + '*'.repeat(star) + value.slice(4 + star)
+        break
+      case 'identity':
+        str = value.slice(0, 6) + '*'.repeat(star) + value.slice(6 + star)
+        break
+      case 'name':
+        str = value.slice(0, 1) + '*'.repeat(star)
+        break
+      default:
+        str = value
+        break
+    }
+  }
+  return str
+}
