@@ -48,7 +48,7 @@ const App: React.FC<OAProps> = (props) => {
   };
   return (
     <>
-      <ModalOA {...OAProps} />
+      {isModalOpen ? <ModalOA {...OAProps} /> : null}
       <Space size="middle" style={style}>
         <Button key="createOA" onClick={() => validateRows()}>
           创建付款申请单
