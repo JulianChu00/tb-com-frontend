@@ -92,11 +92,11 @@ const App: React.FC<OAProps> = (props) => {
         onCancel={() => setDescOpen(false)}
       >
         <p style={{ fontWeight: 600 }}>
-          结算单生成付款申请单需要确认合并的规则，大区-中心结算只有一个规则，示例如下：
+          结算单生成付款申请单需要确认合并的规则， 大区-中心结算只有一个规则，示例如下：
         </p>
         <Image width={'100%'} src={`${IMAGE_PATH}/OA_setterment_before.png`} />
         <p style={{ fontWeight: 600, marginTop: 14 }}>合并后的付款申请数据：</p>
-        <Image width={'100%'} src={`${IMAGE_PATH}/OA_setterment_before.png`} />
+        <Image width={'100%'} src={`${IMAGE_PATH}/OA_setterment_after.png`} />
       </Modal>
     </>
   );
