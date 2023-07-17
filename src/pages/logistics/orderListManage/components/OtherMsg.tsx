@@ -5,25 +5,18 @@
  * @Date: 2022-07-14 15:10:49
  * @LastEditTime: 2022-07-14 15:13:47
  */
-import React, { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Input, Divider, Select, Spin, Modal, Image, message } from 'antd';
 import styles from '../dispatchStyle.less';
-import DebounceSelect from './DebounceSelect';
 import { getSapCostCenterList } from '@/services/Logistics';
-import SearchInput from './DebounceSelect';
 import { InfoCircleOutlined } from '@ant-design/icons';
 import { IMAGE_PATH } from '@/utils/common';
-interface UserValue {
-  label: string;
-  value: string;
-}
+
 let timeout: ReturnType<typeof setTimeout> | null;
 let currentValue: string;
 export default function OtherMsg(props: any) {
   const { detailInfo, updateData, editable, specialRoles } = props;
   const transportOrderInfo = detailInfo.transportOrderInfo || {};
-  const transportOrderVehicle = detailInfo.transportOrderVehicle || {};
-  // const [value, setValue] = useState<UserValue[]>([]);
   const inputOnChange = (value: any, key: string) => {
     const obj = { ...transportOrderInfo, [key]: value };
     updateData(obj, 'transportOrderInfo');
@@ -39,7 +32,7 @@ export default function OtherMsg(props: any) {
     currentValue = keyword;
     const fake = () => {
       getSapCostCenterList({
-        carrierId: transportOrderVehicle?.[0]?.carrierId,
+        carrierId: transportOrderInfo?.carrierId,
         likeKey: keyword,
       })
         .then((res: any) => {

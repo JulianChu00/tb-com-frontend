@@ -6,7 +6,7 @@
  * @LastEditTime: 2023-06-01 13:28:56
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
-import { Popconfirm, Modal, Select, Tooltip, message, InputNumber } from 'antd';
+import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Spin } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
 import { useActivate } from 'umi';
@@ -39,10 +39,13 @@ import {
   carrierFeedSapSave,
   carrierFeedRollback,
   carrierFeedManuallyModify,
+  modifyCostCenter,
 } from '@/services/Expense';
 import { getDQCheck, getDQCWBCheck, DEFAULT_FORMAT, combinationParams } from '../../expense/util';
 import { getCarList, getCompanyOrigin } from '@/services/Basic';
 import { queryAllCompany } from '@/services/Freight';
+import { getSapCostCenterList } from '@/services/Logistics';
+import { cloneDeep } from 'lodash';
 
 const align = 'center';
 
@@ -133,6 +136,8 @@ function formatCompanyData(data: any) {
   }
   return obj;
 }
+let timeout: ReturnType<typeof setTimeout> | null;
+let currentValue: string;
 function FeedTable(props: any, ref: any) {
   useImperativeHandle(ref, () => ({
     handleSapSave,
@@ -171,6 +176,9 @@ function FeedTable(props: any, ref: any) {
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]); //选择表格Id
   const [selectedRows, setSelectedRows] = useState([]); //选中表格数据
   const [paymentFlag, setPaymentFlag] = useState('0'); // 付款申请单状态
+  const [options, setOptions] = useState([]);
+  const [fetching, setFetching] = useState(false);
+
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
     pageNum: 1,
@@ -494,6 +502,10 @@ function FeedTable(props: any, ref: any) {
         fuelFee,
         lossPenalty,
         goodsInfoJson,
+        costCenter,
+        costCenterCode,
+        profitCenter,
+        profitCenterCode,
       } = currentRowInitData;
       const initData = {
         freightAttributionName,
@@ -506,6 +518,10 @@ function FeedTable(props: any, ref: any) {
         fuelFee,
         lossPenalty,
         goodsInfoJson,
+        costCenter,
+        costCenterCode,
+        profitCenter,
+        profitCenterCode,
       };
       const currentRow = {
         freightAttributionName: restRecord.freightAttributionName,
@@ -518,6 +534,10 @@ function FeedTable(props: any, ref: any) {
         fuelFee: restRecord.fuelFee,
         lossPenalty: restRecord.lossPenalty,
         goodsInfoJson: restRecord.goodsInfoJson,
+        costCenter: restRecord.costCenter,
+        costCenterCode: restRecord.costCenterCode,
+        profitCenter: restRecord.profitCenter,
+        profitCenterCode: restRecord.profitCenterCode,
       };
       // 当前行 是否修改过
       isEdited = JSON.stringify(initData) !== JSON.stringify(currentRow);
@@ -754,6 +774,60 @@ function FeedTable(props: any, ref: any) {
     selectedRowKeys,
     onChange: onSelectChange,
   };
+  const fetch = (keyword: string, carrierId: any, callback: any) => {
+    if (timeout) {
+      clearTimeout(timeout);
+      timeout = null;
+    }
+    currentValue = keyword;
+    const fake = () => {
+      getSapCostCenterList({
+        carrierId: carrierId,
+        likeKey: keyword,
+      })
+        .then((res: any) => {
+          if (res.code == 200) {
+            if (currentValue === keyword) {
+              callback(res.data || []);
+            }
+          } else {
+            message.error(res.msg);
+          }
+        })
+        .finally(() => {
+          setFetching(false);
+        });
+    };
+    timeout = setTimeout(fake, 800);
+  };
+  const handleSearch = (newValue: string, carrierId: any) => {
+    if (newValue) {
+      setFetching(true);
+      fetch(newValue, carrierId, (dataList) => {
+        setOptions(dataList);
+        setFetching(false);
+      });
+    } else {
+      setOptions([]);
+    }
+  };
+  const handleChange = (option: any, row: any, index: number) => {
+    const newData = cloneDeep(tableData);
+    const { costCenter, costCenterCode, profitCenter, profitCenterCode } = option || {};
+    const obj = {
+      ...row,
+      costCenter,
+      costCenterCode,
+      profitCenter,
+      profitCenterCode,
+    };
+    newData.splice(index, 1, obj);
+    setTableData(newData);
+    // modifyCostCenter(obj).then((res) => {
+    //   refreshData();
+    // });
+  };
+
   const columns = [
     {
       title: '车牌号',
@@ -795,6 +869,38 @@ function FeedTable(props: any, ref: any) {
       dataIndex: 'orderNo',
       key: 'orderNo',
       hideInTable: true, //不出现在表格列中
+    },
+    {
+      title: '成本中心',
+      dataIndex: 'costCenter',
+      key: 'costCenter',
+      width: 200,
+      align: align,
+      ellipsis: true,
+      // fixed: 'left',
+      render: (text: string, record: any, index: number) => {
+        if (record.id === editRowkey) {
+          return (
+            <Select
+              style={{ minWidth: 180, maxWidth: 300, width: '100%' }}
+              placeholder="支持模糊查询选择"
+              showSearch
+              allowClear={false}
+              value={record.costCenter}
+              defaultActiveFirstOption={false}
+              showArrow={false}
+              filterOption={false}
+              status={!record.costCenterCode ? 'error' : ''}
+              onSearch={(value) => handleSearch(value, record.carrierId)}
+              onChange={(value, option) => handleChange(option, record, index)}
+              notFoundContent={fetching ? <Spin size="small" /> : null}
+              fieldNames={{ label: 'costCenter', value: 'costCenterCode' }}
+              options={options}
+            />
+          );
+        }
+        return <span>{text}</span>;
+      },
     },
     {
       title: '结算单号',
@@ -919,7 +1025,7 @@ function FeedTable(props: any, ref: any) {
                 <>
                   {goodsList.map((item: any, index: number) => {
                     return (
-                      <div style={{ marginBottom: '6px' }}>
+                      <div style={{ marginBottom: '6px' }} key={index}>
                         {item.goodsName}&nbsp;&nbsp;
                         <InputNumber
                           controls={false}
@@ -1602,6 +1708,7 @@ function FeedTable(props: any, ref: any) {
               paymentFlag={paymentFlag}
               setPaymentFlag={setPaymentFlag}
               from="regionCarrier"
+              refreshData={refreshData}
             />
           )
         }

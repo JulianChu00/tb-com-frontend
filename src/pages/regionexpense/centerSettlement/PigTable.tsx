@@ -834,8 +834,13 @@ function PigTable(props: any, ref: any) {
     };
     newData.splice(index, 1, obj);
     setTableData(newData);
-    modifyCostCenter(obj).then((res) => {
-      refreshData();
+    modifyCostCenter(obj).then((res: any) => {
+      if (res.code == 200) {
+        refreshData();
+        message.success('修改成本中心成功');
+      } else {
+        message.error(res.msg || '修改成本中心失败');
+      }
     });
   };
   const columns = [
@@ -859,7 +864,7 @@ function PigTable(props: any, ref: any) {
             style={{ minWidth: 180, maxWidth: 300, width: '100%' }}
             placeholder="支持模糊查询选择"
             showSearch
-            allowClear={true}
+            allowClear={false}
             value={record.costCenter}
             defaultActiveFirstOption={false}
             showArrow={false}
@@ -1948,6 +1953,7 @@ function PigTable(props: any, ref: any) {
             defaultRadioValue={paymentFlag}
             onRadioChange={(val) => setPaymentFlag(val)}
             from="regionCenter"
+            confirm={refreshData}
           />
         }
         toolBarRender={() => [
