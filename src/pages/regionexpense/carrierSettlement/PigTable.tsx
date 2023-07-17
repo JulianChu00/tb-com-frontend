@@ -503,7 +503,6 @@ function PigTable(props: any, ref: any) {
   };
   // 保存数据完成
   const handleSapSave = (record: any) => {
-    console.log(record);
     // 数据是否被修改过
     let isEdited = false;
     const { buttonType, ...restRecord } = record;
