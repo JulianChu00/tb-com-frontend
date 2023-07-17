@@ -29,7 +29,7 @@ const App: React.FC<OAProps> = (props) => {
       message.error('【当前选择的结算数据中有已经创建过付款申请单的】，无法完成创建');
       return;
     }
-    if (selectedRows.some((val: any) => val.stateCode != '7')) {
+    if (from == 'regionCenter' && selectedRows.some((val: any) => val.stateCode != '7')) {
       message.error('【当前选择的结算数据中有未经过中心财务确认的】，无法完成创建');
       return;
     }

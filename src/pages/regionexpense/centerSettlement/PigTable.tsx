@@ -859,7 +859,7 @@ function PigTable(props: any, ref: any) {
             style={{ minWidth: 180, maxWidth: 300, width: '100%' }}
             placeholder="支持模糊查询选择"
             showSearch
-            allowClear={true}
+            allowClear={false}
             value={record.costCenter}
             defaultActiveFirstOption={false}
             showArrow={false}
