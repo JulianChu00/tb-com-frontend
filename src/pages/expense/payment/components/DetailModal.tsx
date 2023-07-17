@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-07-11 14:49:42
- * @LastEditTime: 2023-07-12 16:22:31
+ * @LastEditTime: 2023-07-17 11:30:30
  */
 import React, { useState, useRef, useEffect } from 'react';
 import { GridContent } from '@ant-design/pro-layout';
@@ -11,7 +11,13 @@ import { Button, Modal, Tooltip } from 'antd';
 import ProTable, { ActionType } from '@ant-design/pro-table';
 import moment from 'moment';
 import { getFormatDate } from '@/utils/utils';
-import { carrierPigColumns,carrierFeedColumns,customerPigColumns,customerFeedColumns } from './detailTableColumns';
+import { getSettleListById } from '@/services/Expense';
+import {
+  carrierPigColumns,
+  carrierFeedColumns,
+  customerPigColumns,
+  customerFeedColumns,
+} from './detailTableColumns';
 // 数据状态
 export const dataStatusList = {
   '0': '全部',
@@ -22,12 +28,32 @@ export const dataStatusList = {
 
 export default function Index(props: any) {
   const [loading, setLoading] = useState(false);
-  const { detailModalVisible, setDetailModalVisible } = props; //详情弹窗
-
+  const { detailModalVisible, setDetailModalVisible, selectedId } = props; //详情弹窗
+  const [tableData, setTableData] = useState([]);
+  const [settleTypeCode, setSettleTypeCode] = useState(1); //结算单类型
   const handleCancel = () => {
     setDetailModalVisible(false);
   };
-
+  const queryData = () => {
+    setLoading(true);
+    getSettleListById({ id: selectedId }).then((res: any) => {
+      if (res.code === 200) {
+        setTableData(res.data);
+        const firstData = res.data[0];
+        setSettleTypeCode(firstData?.settleTypeCode || 1);
+        setLoading(false);
+      }
+    });
+  };
+  useEffect(() => {
+    queryData();
+  }, []);
+  const columnsMap = {
+    1: carrierPigColumns,
+    2: carrierFeedColumns,
+    3: customerPigColumns,
+    4: customerFeedColumns,
+  };
   return (
     <Modal
       title="查看详情"
@@ -38,7 +64,7 @@ export default function Index(props: any) {
     >
       <GridContent>
         <ProTable
-          columns={customerPigColumns}
+          columns={columnsMap[settleTypeCode]}
           loading={loading}
           options={false}
           tableAlertRender={false}
@@ -47,13 +73,10 @@ export default function Index(props: any) {
             setLoading(false);
             return item;
           }}
+          dataSource={tableData}
           search={false}
-          dataSource={[{ id: 11 }]}
           scroll={{ x: 1200 }}
-          // request={(params, sorter) => {
-          //   setLoading(true);
-          //   return getFileList(params);
-          // }}
+          pagination={false}
         ></ProTable>
       </GridContent>
     </Modal>

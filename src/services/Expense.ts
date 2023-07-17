@@ -382,5 +382,17 @@ export const getPaymentList = async (params: any) => {
 };
 // 删除付款单
 export const removePayment = async (data: any) => {
-  return await apiPost(`/logistics/payment/removeAndResetById`, data);
+  return await apiPost(`/logistics/payment/removeAndResetById?ids=${data.join(',')}`, {});
+};
+// 提交OA申请
+export const createOAApply = async (data: any) => {
+  return await apiPost(`/logistics/payment/createOAApply`, data);
+};
+// .获取付款申请单对应结算单明细
+export const getSettleListById = async (params: any) => {
+  return await apiGet(`/logistics/payment/getSettleListById`, params);
+};
+// 创建OA申请单检查
+export const createOAApplyCheck = async (data: any) => {
+  return await apiPost(`/logistics/payment/createOAApplyCheck`, data);
 };
