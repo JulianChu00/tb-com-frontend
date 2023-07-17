@@ -3,13 +3,15 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-07-12 13:36:24
- * @LastEditTime: 2023-07-14 10:59:34
+ * @LastEditTime: 2023-07-17 09:26:37
  */
 import React, { useState } from 'react';
-import { Button, Form, Modal, Row, Col, Input, Space } from 'antd';
+import { Button, Form, Modal, message, Input, Space } from 'antd';
+import { createOAApply } from '@/services/Expense';
+import styles from '../../expenseStyle.less';
 const { TextArea } = Input;
 export default function PayModal(props: any) {
-  const { payModalVisible, setPayModalVisible } = props;
+  const { payModalVisible, setPayModalVisible, selectedRows, refreshData } = props;
 
   const handleOk = () => {
     handleCancel();
@@ -19,17 +21,26 @@ export default function PayModal(props: any) {
   };
   const onFinish = (values: any) => {
     console.log('Success:', values);
-    const { sqsy, ...rest } = values;
+    const { applyReason, ...rest } = values;
     // 输入的空格转成&nbsp
     // 输入的换行\n转成<br>   字符串拼接好传
     // 例如：aaa&nbsp;bbb<br>ccc
-    const str = sqsy.replace(/( )/g, '&nbsp;');
-    const a = str.replace(/\n/g, '<br>');
+    const applyReasonStr = applyReason.replace(/( )/g, '&nbsp;');
+    const newApplyReason = applyReasonStr.replace(/\n/g, '<br>');
     const params = {
       ...rest,
-      sqsy: a,
+      applyReason: newApplyReason,
+      paymentInfoList: selectedRows,
     };
-    console.log(params, 'params');
+    createOAApply(params).then((res: any) => {
+      if (res.code === 200) {
+        message.success('提交OA申请成功');
+        refreshData();
+        handleCancel();
+      } else {
+        message.error(res.msg || '提交失败');
+      }
+    });
   };
   return (
     <Modal
@@ -39,6 +50,7 @@ export default function PayModal(props: any) {
       onCancel={handleCancel}
       footer={null}
       width={600}
+      maskClosable={false}
     >
       <p>是否确认为选择的付款申请单自动提交OA申请？</p>
       <Form
@@ -48,24 +60,52 @@ export default function PayModal(props: any) {
         labelCol={{ span: 4 }}
         wrapperCol={{ span: 20 }}
       >
-        <Form.Item label="税额" name="shuie" rules={[{ required: true, message: '请输入税额' }]}>
+        <Form.Item label="税额" name="taxMoney" rules={[{ required: true, message: '请输入税额' }]}>
           <Input placeholder="请输入税额" />
         </Form.Item>
-        <Form.Item label="附言" name="fuyan" rules={[{ required: true, message: '请输入附言' }]}>
+        <Form.Item
+          label="附言"
+          name="postscript"
+          rules={[
+            { required: true, message: '请输入附言' },
+            ({ getFieldValue }) => ({
+              validator(_, value) {
+                var flag = new RegExp(
+                  "[`~!@#$^&*()=|{}''\\[\\]<>《》/?~！@#￥……&*（）——|{}【】‘”“'？ ]",
+                );
+                if (flag.test(value)) {
+                  return Promise.reject(new Error('不能含有特殊字符'));
+                }
+                return Promise.resolve();
+              },
+            }),
+          ]}
+        >
           {/* 特殊符号不能填 */}
           <Input placeholder="请输入附言" />
         </Form.Item>
-        <Form.Item label="备注" name="bz" rules={[{ required: true, message: '请输入附言' }]}>
+        <Form.Item
+          label="备注"
+          name="sapVoucher"
+          rules={[{ required: true, message: '请输入附言' }]}
+        >
           <TextArea placeholder="请输入备注，SAP凭证抬头" autoSize={{ minRows: 2, maxRows: 6 }} />
         </Form.Item>
-        <Form.Item label="申请事由" name="sqsy" rules={[{ required: true, message: '请输入附言' }]}>
-          <div>
-          <TextArea placeholder="请输入申请事由" autoSize={{ minRows: 4, maxRows: 6 }} maxLength={5000} showCount/>
-          <span style={{ color: 'red' }}>*此处输入的信息会带入到OA付款申请单中,以上输入信息目前仅做自动填充</span>
-          </div>
+        <Form.Item
+          label="申请事由"
+          name="applyReason"
+          rules={[{ required: true, message: '请输入附言' }]}
+        >
+          <TextArea
+            placeholder="请输入申请事由"
+            autoSize={{ minRows: 4, maxRows: 6 }}
+            maxLength={5000}
+            showCount
+          />
         </Form.Item>
-
-        
+        <span className={styles.paymodalTextRemark}>
+          *此处输入的信息会带入到OA付款申请单中,以上输入信息目前仅做自动填充
+        </span>
 
         <Form.Item wrapperCol={{ offset: 8, span: 16 }}>
           <Space>

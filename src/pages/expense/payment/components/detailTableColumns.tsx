@@ -149,14 +149,6 @@ export const carrierPigColumns = [
     },
   },
   {
-    title: '运费单价',
-    dataIndex: 'feePrice',
-    key: 'feePrice',
-    width: 100,
-    align: align,
-    search: false,
-  },
-  {
     title: '货物数据',
     align: align,
     search: false,
@@ -318,7 +310,31 @@ export const carrierPigColumns = [
         },
       },
       {
-        title: '租赁费(包月)',
+        title: '调车费',
+        dataIndex: 'shuntingFee',
+        key: 'shuntingFee',
+        width: 80,
+        align: align,
+        search: false,
+      },
+      {
+        title: '放空费',
+        dataIndex: 'ventingFee',
+        key: 'ventingFee',
+        width: 80,
+        align: align,
+        search: false,
+      },
+      {
+        title: '空车费',
+        dataIndex: 'emptyFee',
+        key: 'emptyFee',
+        width: 80,
+        align: align,
+        search: false,
+      },
+      {
+        title: '租赁费/保底费补贴(包月)',
         dataIndex: 'rentalFee',
         key: 'rentalFee',
         width: 100,
@@ -575,7 +591,7 @@ export const carrierFeedColumns = [
     search: false,
     children: [
       {
-        title: '全程里程',
+        title: '全程里程(KM)',
         dataIndex: 'totalMileage',
         key: 'totalMileage',
         width: 100,
@@ -583,7 +599,7 @@ export const carrierFeedColumns = [
         search: false,
       },
       {
-        title: '全程导航里程',
+        title: '全程导航里程(KM)',
         dataIndex: 'navigationMileage',
         key: 'navigationMileage',
         width: 100,
@@ -591,7 +607,7 @@ export const carrierFeedColumns = [
         search: false,
       },
       {
-        title: '重车里程',
+        title: '重车里程(KM)',
         dataIndex: 'heavyVehicleMileage',
         key: 'heavyVehicleMileage',
         width: 100,
@@ -599,7 +615,7 @@ export const carrierFeedColumns = [
         search: false,
       },
       {
-        title: '重车导航里程',
+        title: '重车导航里程(KM)',
         dataIndex: 'loadedVehicleNavigationMileage',
         key: 'loadedVehicleNavigationMileage',
         width: 100,
@@ -718,6 +734,14 @@ export const carrierFeedColumns = [
 
 // 客户-生猪表头
 export const customerPigColumns = [
+  {
+    title: '成本中心',
+    dataIndex: 'costCenter',
+    key: 'costCenter',
+    width: 200,
+    align: align,
+    ellipsis: true,
+  },
   {
     title: '结算单号',
     dataIndex: 'settleNo',

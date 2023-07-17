@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-07-11 14:49:42
- * @LastEditTime: 2023-07-14 11:00:44
+ * @LastEditTime: 2023-07-17 13:20:31
  */
 import React, { useState, useRef, useEffect } from 'react';
 import { GridContent } from '@ant-design/pro-layout';
@@ -15,7 +15,7 @@ import moment from 'moment';
 import { getFormatDate, exportData, getCurrentDate } from '@/utils/utils';
 import PayModal from './components/PayModal';
 import DetailModal from './components/DetailModal';
-import { getPaymentList, removePayment } from '@/services/Expense';
+import { getPaymentList, removePayment, createOAApplyCheck } from '@/services/Expense';
 // 数据状态
 export const dataStatusList = {
   '0': '全部',
@@ -26,10 +26,12 @@ export const dataStatusList = {
 const { confirm } = Modal;
 // 是否能操作提交OA付款单按钮
 const isCanSubmit = (rows: any) => {
+  if (!rows.length) return true;
   //  判断数据包含：已提交  不能操作 返回true
   const data = rows.filter((it: any) => it.dataStatus == 2);
   return data && data.length ? true : false;
 };
+
 export default function Index() {
   const [loading, setLoading] = useState(false);
   const [detailModalVisible, setDetailModalVisible] = useState(false); //详情弹窗
@@ -39,6 +41,7 @@ export default function Index() {
   const [uploadFile, setUploadFile] = useState(null);
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]); // 已选择的rowKeys
   const [selectedRows, setSelectedRows] = useState<any[]>([]); // 已选择的rows
+  const [selectedId, setSelectedId] = useState(''); //查看详情
 
   const ref = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
@@ -226,6 +229,7 @@ export default function Index() {
             <Button
               type="link"
               onClick={() => {
+                setSelectedId(record.id);
                 setDetailModalVisible(true);
               }}
             >
@@ -267,6 +271,8 @@ export default function Index() {
   // 刷新列表
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数据
+    setSelectedRowKeys([]);
+    setSelectedRows([]);
   };
   const handleRowSelect = (newSelectedRowKeys: React.Key[], newSelectedRows: any[]) => {
     setSelectedRowKeys(newSelectedRowKeys);
@@ -283,8 +289,7 @@ export default function Index() {
       okType: 'danger',
       cancelText: '取消',
       onOk() {
-        // TODO  删除接口
-        removePayment({ ids: deleteIds }).then((res: any) => {
+        removePayment(deleteIds).then((res: any) => {
           if (res.code === 200) {
             message.success('删除成功');
             refreshData();
@@ -299,8 +304,15 @@ export default function Index() {
     });
   };
   const handleSubmit = () => {
-    // TODO :如果有用户勾选了部分付款申请单，但是相同单号的有存在未勾选的，则提示用户【当前还有相同单号的未选择，请确认】，，仅提示，不限制，
-    setPayModalVisible(true);
+    //如果有用户勾选了部分付款申请单，但是相同单号的有存在未勾选的，则提示用户【当前还有相同单号的未选择，请确认】，，仅提示，不限制，
+    createOAApplyCheck({ paymentInfoList: selectedRows }).then((res: any) => {
+      if (res.code === 200) {
+        setPayModalVisible(true);
+      } else {
+        message.warning('当前还有相同单号的未选择，请确认');
+        setPayModalVisible(true);
+      }
+    });
   };
 
   const rowSelection = {
@@ -320,9 +332,12 @@ export default function Index() {
   const payModalProps = {
     payModalVisible,
     setPayModalVisible,
+    selectedRows,
+    refreshData,
   };
   const detailModalProps = {
     detailModalVisible,
+    selectedId,
     setDetailModalVisible,
   };
   return (
@@ -354,7 +369,7 @@ export default function Index() {
             </Button>
             <Button
               danger
-              disabled={!selectedRowKeys.length}
+              disabled={isCanSubmit(selectedRows)}
               onClick={() => {
                 showDeleteConfirm(selectedRowKeys);
               }}
