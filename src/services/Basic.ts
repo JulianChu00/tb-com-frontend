@@ -165,7 +165,10 @@ export const carrierRegionalRelation = async (data: any) => {
 export const relationRegional = async (data: any) => {
   return await apiPost(`/logistics/carrierRegionalRelation/relationRegional`, data);
 };
-
+// 承运商-关联大区
+export const updateCarrierBankCard = async (params: any) => {
+  return await apiGet(`/logistics/carrier/updateCarrierBankCard`, params);
+};
 // ------------------车辆管理------------------
 
 // 查询车辆列表
