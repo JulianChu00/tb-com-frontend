@@ -5,7 +5,7 @@
  * @Date: 2022-07-14 15:10:49
  * @LastEditTime: 2022-07-14 15:13:47
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Input, Divider, Select, Spin, Modal, Image, message } from 'antd';
 import styles from '../dispatchStyle.less';
 import { getSapCostCenterList } from '@/services/Logistics';
@@ -38,7 +38,13 @@ export default function OtherMsg(props: any) {
         .then((res: any) => {
           if (res.code == 200) {
             if (currentValue === keyword) {
-              callback(res.data || []);
+              const newData = res.data?.map((val: any) => {
+                return {
+                  ...val,
+                  labelInValue: val.costCenterCode + ' ' + val.costCenter,
+                };
+              });
+              callback(newData || []);
             }
           } else {
             message.error(res.msg);
@@ -48,7 +54,7 @@ export default function OtherMsg(props: any) {
           setFetching(false);
         });
     };
-    timeout = setTimeout(fake, 800);
+    timeout = setTimeout(fake, 0);
   };
   const handleSearch = (newValue: string) => {
     if (newValue) {
@@ -57,18 +63,17 @@ export default function OtherMsg(props: any) {
         setOptions(dataList);
         setFetching(false);
       });
-    } else {
-      setOptions([]);
     }
   };
-  // useEffect(() => {
-  //   fetch('', (dataList) => {
-  //     setOptions(dataList);
-  //     setFetching(false);
-  //   });
-
-  //   return () => {};
-  // }, [transportOrderVehicle]);
+  useEffect(() => {
+    if (transportOrderInfo?.carrierId) {
+      fetch('', (dataList) => {
+        setOptions(dataList);
+        setFetching(false);
+      });
+    }
+    return () => {};
+  }, [transportOrderInfo.carrierId]);
 
   const handleChange = (newValue: string, option: any) => {
     const { costCenter, costCenterCode, profitCenter, profitCenterCode } = option || {};
@@ -88,19 +93,25 @@ export default function OtherMsg(props: any) {
         <div className={styles.costBox}>
           <span>成本中心：</span>
           <Select
-            style={{ minWidth: 180, maxWidth: 300, width: '100%' }}
+            style={{ minWidth: 180, maxWidth: 400, width: '100%' }}
             placeholder="支持模糊查询选择"
             showSearch
             allowClear
-            value={transportOrderInfo.costCenter}
+            labelInValue
+            value={{
+              value: transportOrderInfo.costCenterCode,
+              label: transportOrderInfo.costCenterCode + ' ' + transportOrderInfo.costCenter,
+            }}
             defaultActiveFirstOption={false}
             showArrow={false}
-            filterOption={false}
+            filterOption={(input, option) =>
+              (option?.labelInValue ?? '').toLowerCase().includes(input.toLowerCase())
+            }
             status={!transportOrderInfo.costCenterCode && !specialRoles ? 'error' : ''}
-            onSearch={handleSearch}
+            // onSearch={handleSearch}
             onChange={handleChange}
             notFoundContent={fetching ? <Spin size="small" /> : null}
-            fieldNames={{ label: 'costCenter', value: 'costCenterCode' }}
+            fieldNames={{ label: 'labelInValue', value: 'costCenterCode' }}
             options={options}
           />
           <div className={styles.tips}>
