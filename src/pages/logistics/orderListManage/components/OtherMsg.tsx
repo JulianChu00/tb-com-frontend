@@ -48,6 +48,7 @@ export default function OtherMsg(props: any) {
             }
           } else {
             message.error(res.msg);
+            callback([]);
           }
         })
         .finally(() => {
@@ -56,24 +57,26 @@ export default function OtherMsg(props: any) {
     };
     timeout = setTimeout(fake, 0);
   };
-  const handleSearch = (newValue: string) => {
-    if (newValue) {
+  const handleSearch = (open: boolean) => {
+    if (open && !options?.length) {
       setFetching(true);
-      fetch(newValue, (dataList) => {
-        setOptions(dataList);
-        setFetching(false);
-      });
-    }
-  };
-  useEffect(() => {
-    if (transportOrderInfo?.carrierId) {
       fetch('', (dataList) => {
         setOptions(dataList);
         setFetching(false);
       });
+    } else if (open && options?.length) {
+      setOptions(options);
     }
-    return () => {};
-  }, [transportOrderInfo.carrierId]);
+  };
+  // useEffect(() => {
+  //   if (transportOrderInfo?.carrierId) {
+  //     fetch('', (dataList) => {
+  //       setOptions(dataList);
+  //       setFetching(false);
+  //     });
+  //   }
+  //   return () => {};
+  // }, [transportOrderInfo.carrierId]);
 
   const handleChange = (newValue: string, option: any) => {
     const { costCenter, costCenterCode, profitCenter, profitCenterCode } = option || {};
@@ -98,17 +101,21 @@ export default function OtherMsg(props: any) {
             showSearch
             allowClear
             labelInValue
-            value={{
-              value: transportOrderInfo.costCenterCode,
-              label: transportOrderInfo.costCenterCode + ' ' + transportOrderInfo.costCenter,
-            }}
+            value={
+              transportOrderInfo.costCenterCode
+                ? {
+                    value: transportOrderInfo.costCenterCode,
+                    label: transportOrderInfo.costCenterCode + ' ' + transportOrderInfo.costCenter,
+                  }
+                : null
+            }
             defaultActiveFirstOption={false}
             showArrow={false}
             filterOption={(input, option) =>
               (option?.labelInValue ?? '').toLowerCase().includes(input.toLowerCase())
             }
             status={!transportOrderInfo.costCenterCode && !specialRoles ? 'error' : ''}
-            // onSearch={handleSearch}
+            onDropdownVisibleChange={(open) => handleSearch(open)}
             onChange={handleChange}
             notFoundContent={fetching ? <Spin size="small" /> : null}
             fieldNames={{ label: 'labelInValue', value: 'costCenterCode' }}
