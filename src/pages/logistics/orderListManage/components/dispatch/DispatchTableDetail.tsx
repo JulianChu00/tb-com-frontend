@@ -112,7 +112,7 @@ export default function DispatchTableDetail(props: any) {
       align: 'center',
       render: (text, record) => {
         return text && record.attachmentRequired == 1 ? (
-          <Badge size="small" count={text.split(';')?.length}>
+          <Badge size="small" count={text.split(';')?.length > 1 ? text.split(';')?.length : 0}>
             <Image
               preview={{ visible: false }}
               width={80}
