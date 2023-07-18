@@ -178,6 +178,10 @@ export const handleAutoCalc = async (params: any) => {
 export const stateFallback = async (params: any) => {
   return await apiGet(`/logistics/transportOrder/stateFallback`, params);
 };
+// 成本中心查询
+export const getSapCostCenterList = async (params: any) => {
+  return await apiGet(`/logistics/carrier/getSapCostCenterList`, params);
+};
 // ---------------非冷链运输单结束--------------------
 
 // ------------------冷链部分开始--------------------

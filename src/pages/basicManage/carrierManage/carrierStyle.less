@@ -71,3 +71,16 @@
   font-size: 16px;
   text-align: center;
 }
+.default {
+  cursor: pointer;
+  &::before {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin-right: 8px;
+    margin-bottom: -2px;
+    border: 1px solid #ccc;
+    border-radius: 50%;
+    content: '';
+  }
+}
