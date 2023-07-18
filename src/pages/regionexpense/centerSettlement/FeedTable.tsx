@@ -899,7 +899,7 @@ function FeedTable(props: any, ref: any) {
             onDropdownVisibleChange={(open) => handleSearch(open, record)}
             // onSearch={(value) => handleSearch(value, record.carrierId)}
             onChange={(value, option) => handleChange(option, record, index)}
-            notFoundContent={fetching ? <Spin size="small" /> : null}
+            notFoundContent={fetching ? <Spin size="small" /> : '暂无数据'}
             fieldNames={{ label: 'labelInValue', value: 'costCenterCode' }}
             options={options}
           />

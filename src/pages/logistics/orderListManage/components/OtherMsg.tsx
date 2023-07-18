@@ -117,7 +117,7 @@ export default function OtherMsg(props: any) {
             status={!transportOrderInfo.costCenterCode && !specialRoles ? 'error' : ''}
             onDropdownVisibleChange={(open) => handleSearch(open)}
             onChange={handleChange}
-            notFoundContent={fetching ? <Spin size="small" /> : null}
+            notFoundContent={fetching ? <Spin size="small" /> : '暂无数据'}
             fieldNames={{ label: 'labelInValue', value: 'costCenterCode' }}
             options={options}
           />
