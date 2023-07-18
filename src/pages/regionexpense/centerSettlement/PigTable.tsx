@@ -800,25 +800,35 @@ function PigTable(props: any, ref: any) {
         .then((res: any) => {
           if (res.code == 200) {
             if (currentValue === keyword) {
-              callback(res.data || []);
+              const newData = res.data?.map((val: any) => {
+                return {
+                  ...val,
+                  labelInValue: val.costCenterCode + ' ' + val.costCenter,
+                };
+              });
+              callback(newData || []);
             }
           } else {
             message.error(res.msg);
+            callback([]);
           }
         })
         .finally(() => {
           setFetching(false);
         });
     };
-    timeout = setTimeout(fake, 800);
+    timeout = setTimeout(fake, 0);
   };
-  const handleSearch = (newValue: string, carrierId: any) => {
-    if (newValue) {
+  const handleSearch = (open: boolean, row: any) => {
+    if (open && !row.options?.length) {
       setFetching(true);
-      fetch(newValue, carrierId, (dataList) => {
+      fetch('', row.carrierId, (dataList: any) => {
         setOptions(dataList);
+        row.options = dataList;
         setFetching(false);
       });
+    } else if (open && row.options?.length) {
+      setOptions(row.options);
     } else {
       setOptions([]);
     }
@@ -855,7 +865,7 @@ function PigTable(props: any, ref: any) {
       title: '成本中心',
       dataIndex: 'costCenter',
       key: 'costCenter',
-      width: 200,
+      width: 250,
       align: align,
       ellipsis: true,
       // fixed: 'left',
@@ -865,16 +875,27 @@ function PigTable(props: any, ref: any) {
             style={{ minWidth: 180, maxWidth: 300, width: '100%' }}
             placeholder="支持模糊查询选择"
             showSearch
+            labelInValue
             allowClear={false}
-            value={record.costCenter}
+            value={
+              record.costCenterCode
+                ? {
+                    value: record.costCenterCode,
+                    label: record.costCenterCode + ' ' + record.costCenter,
+                  }
+                : null
+            }
             defaultActiveFirstOption={false}
             showArrow={false}
-            filterOption={false}
+            filterOption={(input, option) =>
+              (option?.labelInValue ?? '').toLowerCase().includes(input.toLowerCase())
+            }
             status={!record.costCenterCode ? 'error' : ''}
-            onSearch={(value) => handleSearch(value, record.carrierId)}
+            onDropdownVisibleChange={(open) => handleSearch(open, record)}
+            // onSearch={(value) => handleSearch(value, record.carrierId)}
             onChange={(value, option) => handleChange(option, record, index)}
-            notFoundContent={fetching ? <Spin size="small" /> : null}
-            fieldNames={{ label: 'costCenter', value: 'costCenterCode' }}
+            notFoundContent={fetching ? <Spin size="small" /> : '暂无数据'}
+            fieldNames={{ label: 'labelInValue', value: 'costCenterCode' }}
             options={options}
           />
         );

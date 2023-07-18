@@ -5,7 +5,7 @@
  * @Date: 2022-07-14 15:10:49
  * @LastEditTime: 2022-07-14 15:13:47
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Input, Divider, Select, Spin, Modal, Image, message } from 'antd';
 import styles from '../dispatchStyle.less';
 import { getSapCostCenterList } from '@/services/Logistics';
@@ -38,37 +38,45 @@ export default function OtherMsg(props: any) {
         .then((res: any) => {
           if (res.code == 200) {
             if (currentValue === keyword) {
-              callback(res.data || []);
+              const newData = res.data?.map((val: any) => {
+                return {
+                  ...val,
+                  labelInValue: val.costCenterCode + ' ' + val.costCenter,
+                };
+              });
+              callback(newData || []);
             }
           } else {
             message.error(res.msg);
+            callback([]);
           }
         })
         .finally(() => {
           setFetching(false);
         });
     };
-    timeout = setTimeout(fake, 800);
+    timeout = setTimeout(fake, 0);
   };
-  const handleSearch = (newValue: string) => {
-    if (newValue) {
+  const handleSearch = (open: boolean) => {
+    if (open && !options?.length) {
       setFetching(true);
-      fetch(newValue, (dataList) => {
+      fetch('', (dataList) => {
         setOptions(dataList);
         setFetching(false);
       });
-    } else {
-      setOptions([]);
+    } else if (open && options?.length) {
+      setOptions(options);
     }
   };
   // useEffect(() => {
-  //   fetch('', (dataList) => {
-  //     setOptions(dataList);
-  //     setFetching(false);
-  //   });
-
+  //   if (transportOrderInfo?.carrierId) {
+  //     fetch('', (dataList) => {
+  //       setOptions(dataList);
+  //       setFetching(false);
+  //     });
+  //   }
   //   return () => {};
-  // }, [transportOrderVehicle]);
+  // }, [transportOrderInfo.carrierId]);
 
   const handleChange = (newValue: string, option: any) => {
     const { costCenter, costCenterCode, profitCenter, profitCenterCode } = option || {};
@@ -88,19 +96,29 @@ export default function OtherMsg(props: any) {
         <div className={styles.costBox}>
           <span>成本中心：</span>
           <Select
-            style={{ minWidth: 180, maxWidth: 300, width: '100%' }}
+            style={{ minWidth: 180, maxWidth: 400, width: '100%' }}
             placeholder="支持模糊查询选择"
             showSearch
             allowClear
-            value={transportOrderInfo.costCenter}
+            labelInValue
+            value={
+              transportOrderInfo.costCenterCode
+                ? {
+                    value: transportOrderInfo.costCenterCode,
+                    label: transportOrderInfo.costCenterCode + ' ' + transportOrderInfo.costCenter,
+                  }
+                : null
+            }
             defaultActiveFirstOption={false}
             showArrow={false}
-            filterOption={false}
+            filterOption={(input, option) =>
+              (option?.labelInValue ?? '').toLowerCase().includes(input.toLowerCase())
+            }
             status={!transportOrderInfo.costCenterCode && !specialRoles ? 'error' : ''}
-            onSearch={handleSearch}
+            onDropdownVisibleChange={(open) => handleSearch(open)}
             onChange={handleChange}
-            notFoundContent={fetching ? <Spin size="small" /> : null}
-            fieldNames={{ label: 'costCenter', value: 'costCenterCode' }}
+            notFoundContent={fetching ? <Spin size="small" /> : '暂无数据'}
+            fieldNames={{ label: 'labelInValue', value: 'costCenterCode' }}
             options={options}
           />
           <div className={styles.tips}>
