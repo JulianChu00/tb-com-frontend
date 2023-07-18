@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-07-11 14:49:42
- * @LastEditTime: 2023-07-18 16:43:05
+ * @LastEditTime: 2023-07-18 16:56:43
  */
 import React, { useState, useRef, useEffect } from 'react';
 import { GridContent } from '@ant-design/pro-layout';
@@ -198,10 +198,14 @@ export default function Index() {
         );
       },
       onCell: (record: any) => {
+        const colorMap={
+          '1':'#0aba0a',
+          '2':'#1890ff'
+        }
         return {
           colSpan: 1,
           style: {
-            backgroundColor: record.spzt == 2 ? '#1890ff' : '#0aba0a',
+            backgroundColor: colorMap[record.auditStatus]
           },
         };
       },
