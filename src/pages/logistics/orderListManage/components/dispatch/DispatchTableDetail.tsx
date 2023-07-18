@@ -7,7 +7,7 @@
  */
 
 import React, { useState } from 'react';
-import { Table, Image, message } from 'antd';
+import { Table, Image, message, Badge } from 'antd';
 import axios from 'axios';
 import { getToken } from '@/utils/session';
 import { Loading } from '@/components/Loading';
@@ -112,7 +112,7 @@ export default function DispatchTableDetail(props: any) {
       align: 'center',
       render: (text, record) => {
         return text && record.attachmentRequired == 1 ? (
-          <>
+          <Badge size="small" count={text.split(';')?.length}>
             <Image
               preview={{ visible: false }}
               width={80}
@@ -125,7 +125,7 @@ export default function DispatchTableDetail(props: any) {
                 }, 100);
               }}
             />
-          </>
+          </Badge>
         ) : (
           <></>
         );
