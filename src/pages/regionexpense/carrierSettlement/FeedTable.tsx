@@ -1734,6 +1734,7 @@ function FeedTable(props: any, ref: any) {
               setPaymentFlag={setPaymentFlag}
               from="regionCarrier"
               refreshData={refreshData}
+              bizType="饲料"
             />
           )
         }
