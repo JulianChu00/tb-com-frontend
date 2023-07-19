@@ -187,6 +187,7 @@ export const LeftStatusAction = (props: any) => {
           from={from}
           confirm={refreshData}
           bizType={bizType}
+          beforeSubmit={() => onSapSave({ buttonType: 'createOA' })}
         />
       ) : null}
       <br />
