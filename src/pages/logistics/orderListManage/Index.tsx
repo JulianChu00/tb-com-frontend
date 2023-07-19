@@ -56,6 +56,14 @@ export default function OrderListManage(props: any) {
       query: { orderNo, from: 'orderList' },
     });
   };
+  // 跳转详情页并聚焦编辑项
+  const toOrderDetailAndEdit = ({ orderNo }: any, focus: string) => {
+    sessionStorage.setItem('alive', '1');
+    history.push({
+      pathname: '/logistics/order/dispatch',
+      query: { orderNo, from: 'orderList', focus },
+    });
+  };
   // 新增订单
   const toCreateOrder = () => {
     sessionStorage.setItem('alive', '1');
@@ -107,11 +115,12 @@ export default function OrderListManage(props: any) {
   }, [dispatcher, from]);
   const columns = [
     {
-      title: '文件名',
+      title: '文件名/数据唯一编号',
       ellipsis: true,
       align: 'center',
       dataIndex: 'fileName',
       width: 200,
+      formItemProps: { label: '文件名/编号' },
     },
     {
       title: '订单编号',
@@ -131,12 +140,22 @@ export default function OrderListManage(props: any) {
       initialValue: '0',
     },
     {
-      title: '装货点地址',
+      title: '货物信息',
+      width: 150,
+      ellipsis: true,
+      dataIndex: 'goodsInfo',
+      align: 'center',
+      render: (text) => {
+        return <span>{text}</span>;
+      },
+    },
+    {
+      title: '装货场',
       width: 150,
       ellipsis: true,
       align: 'center',
       search: false,
-      dataIndex: 'loadingPlace',
+      dataIndex: 'loadingFarm',
     },
     {
       title: '装货时间',
@@ -145,24 +164,45 @@ export default function OrderListManage(props: any) {
       search: false,
       align: 'center',
       dataIndex: 'loadingTime',
+      render: (text: any, record: any) => {
+        return !record.loadingTime ? (
+          <a
+            style={{ color: '#1890ff', textDecoration: 'underline' }}
+            onClick={() => {
+              toOrderDetailAndEdit(record, 'loadingTime');
+            }}
+          >
+            点击补充
+          </a>
+        ) : (
+          <span>{text}</span>
+        );
+      },
     },
+    // {
+    //   title: '装货点联系人',
+    //   width: 150,
+    //   ellipsis: true,
+    //   align: 'center',
+    //   search: false,
+    //   dataIndex: 'loadingPointContact',
+    // },
     {
-      title: '装货点联系人',
+      title: '卸货场',
       width: 150,
       ellipsis: true,
       align: 'center',
       search: false,
-      dataIndex: 'loadingPointContact',
+      dataIndex: 'unloadingFarm',
     },
     {
-      title: '卸货点',
+      title: '期望卸货日期',
       width: 150,
       ellipsis: true,
       align: 'center',
       search: false,
-      dataIndex: 'unloadingPlace',
+      dataIndex: 'unloadingDate',
     },
-
     {
       title: '司机姓名-车牌号',
       width: 150,
@@ -170,15 +210,29 @@ export default function OrderListManage(props: any) {
       align: 'center',
       search: false,
       dataIndex: 'driverAndCarNo',
+      render: (text: any, record: any) => {
+        return !record.driverAndCarNo ? (
+          <a
+            style={{ color: '#1890ff', textDecoration: 'underline' }}
+            onClick={() => {
+              toOrderDetailAndEdit(record, 'driverAndCarNo');
+            }}
+          >
+            点击补充
+          </a>
+        ) : (
+          <span>{text}</span>
+        );
+      },
     },
-    {
-      title: '联系方式',
-      ellipsis: true,
-      width: 200,
-      align: 'center',
-      search: false,
-      dataIndex: 'loadingPointTelephone',
-    },
+    // {
+    //   title: '联系方式',
+    //   ellipsis: true,
+    //   width: 200,
+    //   align: 'center',
+    //   search: false,
+    //   dataIndex: 'loadingPointTelephone',
+    // },
     {
       title: '是否加急',
       ellipsis: true,
@@ -518,6 +572,7 @@ export default function OrderListManage(props: any) {
         }}
         search={{
           defaultCollapsed: false,
+          labelWidth: 100,
           span: {
             xs: 24,
             sm: 24,

@@ -307,7 +307,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
   return (
     <Fragment>
       <Divider>
-        <div style={{ display: 'flex', alignItems: 'center' }}>
+        <div id="baseMode" style={{ display: 'flex', alignItems: 'center' }}>
           {from == 'orderList' ? (
             <div>订单编号：{orderInfo.orderNo || '--'}</div>
           ) : (
@@ -412,6 +412,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
               <td>装货时间</td>
               <td>
                 <DatePicker
+                  id="loadingTime"
                   showTime
                   disabled={!editable}
                   value={getMomentDate(orderInfo.loadingTime)}

@@ -43,7 +43,7 @@ export default function DispatchPage(props: object) {
   const userRoles = sessionStorage.getItem('userRoles');
   // 是否特殊角色-运输业务部调度专员 ysywbddzy-sz，ysywbddzy-sl
   const specialRoles = userRoles && (userRoles.includes('ysywbddzy') || userRoles.includes('zbgl'));
-  const { orderNo, from } = props.location.query; // url传递的参数
+  const { orderNo, from, focus } = props.location.query; // url传递的参数
   const [orderDetail, setOrderDetail] = useState<any>({});
   const [loading, setLoading] = useState(false);
   const [orderStatusObj, setOrderStatusObj] = useState<OrderStatusObjProps>({});
@@ -69,6 +69,15 @@ export default function DispatchPage(props: object) {
     setLoading(true);
     const result = await getOrderDetailInfo({ orderNo: nextOrderNo || orderNo });
     setLoading(false);
+    // 饲料同步的预订单，补充信息时，指定位置获取焦点
+    if (focus) {
+      setTimeout(() => {
+        // const baseMode = document.getElementById('baseMode');
+        // baseMode?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const input = document?.getElementById(focus);
+        input?.focus();
+      }, 0);
+    }
     if (result.code !== 200) {
       message.error(result.msg);
       return;
@@ -131,6 +140,7 @@ export default function DispatchPage(props: object) {
     from,
     allLevelLoadingFactory,
     specialRoles,
+    focus,
   };
   const basicProps = {
     ...orderDetailProps,
