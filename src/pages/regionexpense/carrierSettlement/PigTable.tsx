@@ -769,14 +769,19 @@ function PigTable(props: any, ref: any) {
 
   // 重新结算
   const handleResetSettlement = (transportOrderNo: any) => {
-    resetSettlement(transportOrderNo).then((res: any) => {
-      if (res.code == 200) {
-        message.success('重新结算成功');
-        refreshData();
-      } else {
-        message.error(res.msg || '重新结算失败！');
-      }
-    });
+    setLoading(true);
+    resetSettlement(transportOrderNo)
+      .then((res: any) => {
+        if (res.code == 200) {
+          message.success('重新结算成功');
+          refreshData();
+        } else {
+          message.error(res.msg || '重新结算失败！');
+        }
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
   // 列表勾选相关
   const onSelectChange = (newSelectedRowKeys: React.Key[], selectedRows: []) => {
