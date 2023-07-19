@@ -629,6 +629,14 @@ function FeedTable(props: any, ref: any) {
       handleResetSettlement(data);
       return;
     }
+    // 创建付款申请单
+    if (buttonType === 'createOA') {
+      if (dataParams.length) {
+        return handleSaveData(dataParams, false);
+      } else {
+        return Promise.resolve(false);
+      }
+    }
     return;
   };
 

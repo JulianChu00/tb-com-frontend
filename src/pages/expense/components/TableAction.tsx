@@ -185,6 +185,7 @@ export const LeftStatusAction = (props: any) => {
           defaultRadioValue={paymentFlag}
           onRadioChange={(val) => setPaymentFlag(val)}
           from={from}
+          beforeSubmit={() => onSapSave({ buttonType: 'createOA' })}
           confirm={refreshData}
           bizType={bizType}
         />

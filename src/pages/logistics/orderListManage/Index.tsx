@@ -368,24 +368,12 @@ export default function OrderListManage(props: any) {
       ellipsis: true,
       align: 'center',
       hideInTable: true,
-      // dataIndex: 'carNo',
+      key: 'predetermine',
       valueType: 'checkbox',
       valueEnum: {
         feed: { text: '饲料预订单' },
         pig: { text: '猪只预定单' },
       },
-      // onChange: (checkedValue) => onCheckChange(checkedValue),
-      // render: () => {
-      //   return (
-      //     <Checkbox.Group
-      //       options={[
-      //         { label: '饲料预订单', value: 'feed' },
-      //         { label: '猪只预定单', value: 'pig' },
-      //       ]}
-      //       onChange={onCheckChange}
-      //     />
-      //   );
-      // },
     },
     {
       title: '操作',
@@ -398,6 +386,16 @@ export default function OrderListManage(props: any) {
       render: (text: string, record: any) => {
         return (
           <div>
+            {record.dataStatus !== 3 ? (
+              <Button
+                type="link"
+                onClick={() => {
+                  console.log('查看变动');
+                }}
+              >
+                查看变动
+              </Button>
+            ) : null}
             {record.dataStatus == 1 || !record.dataStatus ? (
               <Button
                 type="link"
@@ -670,11 +668,8 @@ export default function OrderListManage(props: any) {
               getFormatDate(formParams.createTime[1], 'YYYY-MM-DD') + ' 23:59:59';
           }
           if (formParams.orderType == 0) delete formParams.orderType;
-
           if (formParams.dataStatus == 0) delete formParams.dataStatus;
-
           if (formParams.orderStatus == 0) delete formParams.orderStatus;
-
           if (formParams.urgentStatus == 0) delete formParams.urgentStatus;
 
           formParams.pageNum = params.current ? params.current : 0;
@@ -683,6 +678,7 @@ export default function OrderListManage(props: any) {
           if (formParams.createBy) formParams.createBy = formParams.createBy.trim();
           if (formParams.fileName) formParams.fileName = formParams.fileName.trim();
           if (formParams.orderNo) formParams.orderNo = formParams.orderNo.trim();
+          if (formParams.predetermine) formParams.predetermine = formParams.predetermine.toString();
           // delete params.current;
           delete formParams.createTime;
           setIsDelDisabled(formParams?.dataStatus != 2);
