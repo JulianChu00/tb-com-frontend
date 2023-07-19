@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-07-11 14:49:42
- * @LastEditTime: 2023-07-19 10:39:06
+ * @LastEditTime: 2023-07-19 15:20:24
  */
 import React, { useState, useRef, useEffect } from 'react';
 import { GridContent } from '@ant-design/pro-layout';
@@ -78,12 +78,11 @@ export default function Index() {
       },
     },
     {
-      title: '付款单位(运费归属)',
+      title: '运费归属',
       ellipsis: true,
       dataIndex: 'paymentUnit',
       width: 150,
       align: 'center',
-      formItemProps: { label: '付款单位' },
     },
     {
       title: '承运商/SAP编码',
