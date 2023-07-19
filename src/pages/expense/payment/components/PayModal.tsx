@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-07-12 13:36:24
- * @LastEditTime: 2023-07-17 09:26:37
+ * @LastEditTime: 2023-07-18 17:02:58
  */
 import React, { useState } from 'react';
 import { Button, Form, Modal, message, Input, Space } from 'antd';
@@ -20,7 +20,6 @@ export default function PayModal(props: any) {
     setPayModalVisible(false);
   };
   const onFinish = (values: any) => {
-    console.log('Success:', values);
     const { applyReason, ...rest } = values;
     // 输入的空格转成&nbsp
     // 输入的换行\n转成<br>   字符串拼接好传
