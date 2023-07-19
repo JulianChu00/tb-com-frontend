@@ -1879,6 +1879,7 @@ function PigTable(props: any, ref: any) {
               setPaymentFlag={setPaymentFlag}
               from="regionCarrier"
               refreshData={refreshData}
+              bizType="生猪"
             />
           )
         }

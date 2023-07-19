@@ -71,6 +71,7 @@ export const LeftStatusAction = (props: any) => {
     setPaymentFlag,
     from,
     refreshData,
+    bizType,
   } = props;
   // 确认框
   const handleShowConfirm = (key: string) => {
@@ -185,6 +186,7 @@ export const LeftStatusAction = (props: any) => {
           onRadioChange={(val) => setPaymentFlag(val)}
           from={from}
           confirm={refreshData}
+          bizType={bizType}
         />
       ) : null}
       <br />

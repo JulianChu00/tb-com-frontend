@@ -11,10 +11,11 @@ interface OAProps {
   createOAOk: (v: string) => void;
   OACancel: () => void;
   selectedRows: any[];
+  bizType: string;
 }
 
 const App: React.FC<OAProps> = (props) => {
-  const { from, isModalOpen, setIsModalOpen, selectedRows, createOAOk, OACancel } = props;
+  const { from, bizType, isModalOpen, setIsModalOpen, selectedRows, createOAOk, OACancel } = props;
   const [ruleValue, setRuleValue] = useState(from == 'regionCenter' ? '2' : '1');
   const [descOpen, setDescOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -25,6 +26,7 @@ const App: React.FC<OAProps> = (props) => {
       settleInfoVOList: selectedRows,
       deptId: selectedRows?.[0]?.deptId,
       isJudgeNode: from === 'regionCenter',
+      bizType,
     })
       .then((res: any) => {
         if (res.code == 200) {
