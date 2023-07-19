@@ -502,7 +502,7 @@ function PigTable(props: any, ref: any) {
   // 保存数据接口
   const handleSaveData = (data: DataType[], callback?: any) => {
     setLoading(true);
-    carrierPigSapSave({ settleModifyInfoList: data })
+    return carrierPigSapSave({ settleModifyInfoList: data })
       .then((res: any) => {
         if (res.code === 200) {
           message.success('保存数据成功');
@@ -655,6 +655,14 @@ function PigTable(props: any, ref: any) {
       const data = selectedRows.map((it: any) => it.transportOrderNo);
       handleResetSettlement(data);
       return;
+    }
+    // 创建付款申请单
+    if (buttonType === 'createOA') {
+      if (dataParams.length) {
+        return handleSaveData(dataParams, false);
+      } else {
+        return Promise.resolve(false);
+      }
     }
     return;
   };
