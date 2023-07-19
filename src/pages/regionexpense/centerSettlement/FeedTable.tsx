@@ -1757,6 +1757,7 @@ function FeedTable(props: any, ref: any) {
             onRadioChange={(val) => setPaymentFlag(val)}
             from="regionCenter"
             confirm={refreshData}
+            bizType="饲料"
           />
         }
         toolBarRender={() => [

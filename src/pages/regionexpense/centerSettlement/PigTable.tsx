@@ -1975,6 +1975,7 @@ function PigTable(props: any, ref: any) {
             onRadioChange={(val) => setPaymentFlag(val)}
             from="regionCenter"
             confirm={refreshData}
+            bizType="生猪"
           />
         }
         toolBarRender={() => [

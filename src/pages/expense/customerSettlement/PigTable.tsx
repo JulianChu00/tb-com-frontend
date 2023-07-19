@@ -397,54 +397,72 @@ function PigTable(props: any, ref: any) {
   };
   // 综合部核对完成
   const handleCompositeSubmit = (record: any) => {
+    setLoading(true);
     const params = getSubmitParams(record);
-
-    customerPigCompositeSubmit({ ...params }).then((res: any) => {
-      if (res.code === 200) {
-        message.success('综合部核对成功');
-        refreshData();
-      } else {
-        message.error(res.msg || '综合部核对失败');
-      }
-    });
+    customerPigCompositeSubmit({ ...params })
+      .then((res: any) => {
+        if (res.code === 200) {
+          message.success('综合部核对成功');
+          refreshData();
+        } else {
+          message.error(res.msg || '综合部核对失败');
+        }
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
   // 财务核对完成
   const handleFinanceSubmit = (record: any) => {
+    setLoading(true);
     const params = getSubmitParams(record);
-    customerPigFinanceSubmit({ ...params }).then((res: any) => {
-      if (res.code === 200) {
-        message.success('财务核对成功');
-        refreshData();
-      } else {
-        message.error(res.msg || '财务核对失败');
-      }
-    });
+    customerPigFinanceSubmit({ ...params })
+      .then((res: any) => {
+        if (res.code === 200) {
+          message.success('财务核对成功');
+          refreshData();
+        } else {
+          message.error(res.msg || '财务核对失败');
+        }
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
   // 上传sap核对完成
   const handleSapSubmit = (record: any) => {
+    setLoading(true);
     const params = getSubmitParams(record);
-    customerPigSapSubmit({ ...params }).then((res: any) => {
-      if (res.code === 200) {
-        message.success('上传sap核对成功');
-        refreshData();
-      } else {
-        message.error(res.msg || '上传sap核对失败');
-      }
-    });
+    customerPigSapSubmit({ ...params })
+      .then((res: any) => {
+        if (res.code === 200) {
+          message.success('上传sap核对成功');
+          refreshData();
+        } else {
+          message.error(res.msg || '上传sap核对失败');
+        }
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
 
   // 再次修订
   const handlePigRollback = (record: DataType) => {
     const params = getSubmitParams(record);
-
-    customerPigRollback({ ...params }).then((res: any) => {
-      if (res.code === 200) {
-        message.success('再次修订成功');
-        refreshData();
-      } else {
-        showErrorModal(res.mag);
-      }
-    });
+    setLoading(true);
+    customerPigRollback({ ...params })
+      .then((res: any) => {
+        if (res.code === 200) {
+          message.success('再次修订成功');
+          refreshData();
+        } else {
+          showErrorModal(res.mag);
+        }
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
   // 展示报错提示弹窗
   const showErrorModal = (msg: string) => {
@@ -462,25 +480,30 @@ function PigTable(props: any, ref: any) {
   };
   // 保存数据接口
   const handleSaveData = (data: DataType[], callback?: any) => {
-    customerPigSapSave({ settleModifyInfoList: data }).then((res: any) => {
-      if (res.code === 200) {
-        message.success('保存数据成功');
-        // callback不是布尔类型 并且存在------函数
-        if (typeof callback !== 'boolean' && callback) {
-          callback();
-          refreshData();
-          // callback是布尔类型 并且为true
-        } else if (typeof callback === 'boolean' && callback) {
-          refreshData();
+    setLoading(true);
+    customerPigSapSave({ settleModifyInfoList: data })
+      .then((res: any) => {
+        if (res.code === 200) {
+          message.success('保存数据成功');
+          // callback不是布尔类型 并且存在------函数
+          if (typeof callback !== 'boolean' && callback) {
+            callback();
+            refreshData();
+            // callback是布尔类型 并且为true
+          } else if (typeof callback === 'boolean' && callback) {
+            refreshData();
+          }
+        } else {
+          const data = res.data || [];
+          Modal.error({
+            title: '异常提示',
+            content: data.length ? data[0].calcStatus : '保存数据失败',
+          });
         }
-      } else {
-        const data = res.data || [];
-        Modal.error({
-          title: '异常提示',
-          content: data.length ? data[0].calcStatus : '保存数据失败',
-        });
-      }
-    });
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
   // 保存数据完成
   const handleSapSave = (record: any) => {
@@ -726,14 +749,19 @@ function PigTable(props: any, ref: any) {
 
   // 重新结算
   const handleResetSettlement = (transportOrderNo: any) => {
-    resetSettlement(transportOrderNo).then((res: any) => {
-      if (res.code == 200) {
-        message.success('重新结算成功');
-        refreshData();
-      } else {
-        showErrorModal(res.msg);
-      }
-    });
+    setLoading(true);
+    resetSettlement(transportOrderNo)
+      .then((res: any) => {
+        if (res.code == 200) {
+          message.success('重新结算成功');
+          refreshData();
+        } else {
+          showErrorModal(res.msg);
+        }
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
   // 列表勾选相关
   const onSelectChange = (newSelectedRowKeys: React.Key[], selectedRows: []) => {

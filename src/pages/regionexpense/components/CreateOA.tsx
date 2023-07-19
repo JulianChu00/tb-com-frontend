@@ -5,6 +5,7 @@ import styles from './createOA.less';
 
 interface OAProps {
   from?: string;
+  bizType: string;
   confirm?: (v: string) => void;
   cancel?: () => void;
   selectedRows: any[];
@@ -14,7 +15,8 @@ interface OAProps {
 }
 
 const App: React.FC<OAProps> = (props) => {
-  const { from, confirm, cancel, selectedRows, onRadioChange, defaultRadioValue, style } = props;
+  const { from, confirm, cancel, selectedRows, onRadioChange, defaultRadioValue, style, bizType } =
+    props;
   const [isModalOpen, setIsModalOpen] = useState(false);
   const validateRows = () => {
     if (!selectedRows?.length) {
@@ -37,6 +39,7 @@ const App: React.FC<OAProps> = (props) => {
   };
   const OAProps = {
     from,
+    bizType,
     isModalOpen,
     setIsModalOpen,
     selectedRows,
