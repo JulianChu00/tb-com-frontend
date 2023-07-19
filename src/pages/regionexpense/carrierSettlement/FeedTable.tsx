@@ -482,7 +482,7 @@ function FeedTable(props: any, ref: any) {
   // 保存数据接口
   const handleSaveData = (data: DataType[], callback?: any) => {
     setLoading(true);
-    carrierFeedSapSave({ settleModifyInfoList: data })
+    return carrierFeedSapSave({ settleModifyInfoList: data })
       .then((res: any) => {
         if (res.code === 200) {
           message.success('保存数据成功');
