@@ -412,73 +412,98 @@ function FeedTable(props: any, ref: any) {
   };
   // 综合部核对完成
   const handleCompositeSubmit = (record: any) => {
+    setLoading(true);
     const params = getSubmitParams(record);
 
-    carrierFeedCompositeSubmit({ ...params }).then((res: any) => {
-      if (res.code === 200) {
-        message.success('综合部核对成功');
-        refreshData();
-      } else {
-        message.error(res.mag || '综合部核对失败');
-      }
-    });
+    carrierFeedCompositeSubmit({ ...params })
+      .then((res: any) => {
+        if (res.code === 200) {
+          message.success('综合部核对成功');
+          refreshData();
+        } else {
+          message.error(res.mag || '综合部核对失败');
+        }
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
   // 财务核对完成
   const handleFinanceSubmit = (record: any) => {
+    setLoading(true);
     const params = getSubmitParams(record);
-    carrierFeedFinanceSubmit({ ...params }).then((res: any) => {
-      if (res.code === 200) {
-        message.success('财务核对成功');
-        refreshData();
-      } else {
-        message.error(res.mag || '财务核对失败');
-      }
-    });
+    carrierFeedFinanceSubmit({ ...params })
+      .then((res: any) => {
+        if (res.code === 200) {
+          message.success('财务核对成功');
+          refreshData();
+        } else {
+          message.error(res.mag || '财务核对失败');
+        }
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
   // 上传sap核对完成
   const handleSapSubmit = (record: any) => {
+    setLoading(true);
     const params = getSubmitParams(record);
-    carrierFeedSapSubmit({ ...params }).then((res: any) => {
-      if (res.code === 200) {
-        message.success('上传sap核对成功');
-        refreshData();
-      } else {
-        message.error(res.mag || '上传sap核对失败');
-      }
-    });
+    carrierFeedSapSubmit({ ...params })
+      .then((res: any) => {
+        if (res.code === 200) {
+          message.success('上传sap核对成功');
+          refreshData();
+        } else {
+          message.error(res.mag || '上传sap核对失败');
+        }
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
   // 再次修订
   const handlePigRollback = (record: DataType) => {
+    setLoading(true);
     const params = getSubmitParams(record);
-    carrierFeedRollback({ ...params }).then((res: any) => {
-      if (res.code === 200) {
-        message.success('再次修订成功');
-        refreshData();
-      } else {
-        message.error(res.mag || '再次修订失败');
-      }
-    });
+    carrierFeedRollback({ ...params })
+      .then((res: any) => {
+        if (res.code === 200) {
+          message.success('再次修订成功');
+          refreshData();
+        } else {
+          message.error(res.mag || '再次修订失败');
+        }
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
   // 保存数据接口
   const handleSaveData = (data: DataType[], callback?: any) => {
-    carrierFeedSapSave({ settleModifyInfoList: data }).then((res: any) => {
-      if (res.code === 200) {
-        message.success('保存数据成功');
-        // callback不是布尔类型 并且存在------函数
-        if (typeof callback !== 'boolean' && callback) {
-          callback();
-          refreshData();
-          // callback是布尔类型 并且为true
-        } else if (typeof callback === 'boolean' && callback) {
-          refreshData();
+    setLoading(true);
+    return carrierFeedSapSave({ settleModifyInfoList: data })
+      .then((res: any) => {
+        if (res.code === 200) {
+          message.success('保存数据成功');
+          // callback不是布尔类型 并且存在------函数
+          if (typeof callback !== 'boolean' && callback) {
+            callback();
+            refreshData();
+            // callback是布尔类型 并且为true
+          } else if (typeof callback === 'boolean' && callback) {
+            refreshData();
+          }
+        } else {
+          Modal.error({
+            title: '异常提示',
+            content: res.msg || '保存数据失败',
+          });
         }
-      } else {
-        Modal.error({
-          title: '异常提示',
-          content: res.msg || '保存数据失败',
-        });
-      }
-    });
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
   // 保存数据完成
   const handleSapSave = (record: any) => {
@@ -604,6 +629,14 @@ function FeedTable(props: any, ref: any) {
       handleResetSettlement(data);
       return;
     }
+    // 创建付款申请单
+    if (buttonType === 'createOA') {
+      if (dataParams.length) {
+        return handleSaveData(dataParams, false);
+      } else {
+        return Promise.resolve(false);
+      }
+    }
     return;
   };
 
@@ -647,6 +680,17 @@ function FeedTable(props: any, ref: any) {
             [name]: val.value,
             freightAttributionName: val.label,
             isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
+          };
+        }
+        if (name === 'costCenterCode') {
+          const { costCenter, costCenterCode, profitCenter, profitCenterCode } = val || {};
+          return {
+            ...item,
+            costCenter,
+            costCenterCode,
+            profitCenter,
+            profitCenterCode,
+            isEdit: currentRowInit && currentRowInit[name] !== val.costCenterCode,
           };
         }
         return {
@@ -756,14 +800,19 @@ function FeedTable(props: any, ref: any) {
 
   // 重新结算
   const handleResetSettlement = (transportOrderNo: any) => {
-    resetSettlement(transportOrderNo).then((res: any) => {
-      if (res.code == 200) {
-        message.success('重新结算成功');
-        refreshData();
-      } else {
-        message.error(res.msg || '重新结算失败！');
-      }
-    });
+    setLoading(true);
+    resetSettlement(transportOrderNo)
+      .then((res: any) => {
+        if (res.code == 200) {
+          message.success('重新结算成功');
+          refreshData();
+        } else {
+          message.error(res.msg || '重新结算失败！');
+        }
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
   // 列表勾选相关
   const onSelectChange = (newSelectedRowKeys: React.Key[], selectedRows: []) => {
@@ -911,7 +960,7 @@ function FeedTable(props: any, ref: any) {
               status={!record.costCenterCode ? 'error' : ''}
               onDropdownVisibleChange={(open) => handleSearch(open, record)}
               // onSearch={(value) => handleSearch(value, record.carrierId)}
-              onChange={(value, option) => handleChange(option, record, index)}
+              onChange={(value, option) => handleInputChange(option, 'costCenterCode', record.id)}
               notFoundContent={fetching ? <Spin size="small" /> : '暂无数据'}
               fieldNames={{ label: 'labelInValue', value: 'costCenterCode' }}
               options={options}
@@ -1734,6 +1783,7 @@ function FeedTable(props: any, ref: any) {
               setPaymentFlag={setPaymentFlag}
               from="regionCarrier"
               refreshData={refreshData}
+              bizType="饲料"
             />
           )
         }
