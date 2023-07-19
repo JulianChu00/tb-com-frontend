@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-07-11 14:49:42
- * @LastEditTime: 2023-07-19 15:20:24
+ * @LastEditTime: 2023-07-19 16:09:40
  */
 import React, { useState, useRef, useEffect } from 'react';
 import { GridContent } from '@ant-design/pro-layout';
@@ -66,7 +66,7 @@ export default function Index() {
       ellipsis: true,
       dataIndex: 'costCenter',
       key: 'costCenter',
-      width: 200,
+      width: 320,
       align: 'center',
       formItemProps: { label: '成本中心' },
       renderText: (text: any, record: any) => {
