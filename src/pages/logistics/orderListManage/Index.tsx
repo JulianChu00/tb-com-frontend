@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Button, message, Modal } from 'antd';
+import { Button, Checkbox, message, Modal } from 'antd';
 import { history, useActivate } from 'umi';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType } from '@ant-design/pro-table';
@@ -113,6 +113,9 @@ export default function OrderListManage(props: any) {
     }
     return () => {};
   }, [dispatcher, from]);
+  const onCheckChange = (checkedValue) => {
+    console.log(checkedValue);
+  };
   const columns = [
     {
       title: '文件名/数据唯一编号',
@@ -358,6 +361,31 @@ export default function OrderListManage(props: any) {
       align: 'center',
       hideInTable: true,
       dataIndex: 'carNo',
+    },
+    {
+      title: '是否预订单',
+      width: 150,
+      ellipsis: true,
+      align: 'center',
+      hideInTable: true,
+      // dataIndex: 'carNo',
+      valueType: 'checkbox',
+      valueEnum: {
+        feed: { text: '饲料预订单' },
+        pig: { text: '猪只预定单' },
+      },
+      // onChange: (checkedValue) => onCheckChange(checkedValue),
+      // render: () => {
+      //   return (
+      //     <Checkbox.Group
+      //       options={[
+      //         { label: '饲料预订单', value: 'feed' },
+      //         { label: '猪只预定单', value: 'pig' },
+      //       ]}
+      //       onChange={onCheckChange}
+      //     />
+      //   );
+      // },
     },
     {
       title: '操作',

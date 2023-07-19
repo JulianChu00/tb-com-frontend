@@ -710,6 +710,17 @@ function PigTable(props: any, ref: any) {
             isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
           };
         }
+        if (name === 'costCenterCode') {
+          const { costCenter, costCenterCode, profitCenter, profitCenterCode } = val || {};
+          return {
+            ...item,
+            costCenter,
+            costCenterCode,
+            profitCenter,
+            profitCenterCode,
+            isEdit: currentRowInit && currentRowInit[name] !== val.costCenterCode,
+          };
+        }
         return {
           ...item,
           [name]: val,
@@ -873,6 +884,7 @@ function PigTable(props: any, ref: any) {
       costCenterCode,
       profitCenter,
       profitCenterCode,
+      isEdit: true,
     };
     newData.splice(index, 1, obj);
     setTableData(newData);
@@ -939,7 +951,7 @@ function PigTable(props: any, ref: any) {
               status={!record.costCenterCode ? 'error' : ''}
               onDropdownVisibleChange={(open) => handleSearch(open, record)}
               // onSearch={(value) => handleSearch(value, record.carrierId)}
-              onChange={(value, option) => handleChange(option, record, index)}
+              onChange={(value, option) => handleInputChange(option, 'costCenterCode', record.id)}
               notFoundContent={fetching ? <Spin size="small" /> : '暂无数据'}
               fieldNames={{ label: 'labelInValue', value: 'costCenterCode' }}
               options={options}
