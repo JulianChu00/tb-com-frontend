@@ -3,12 +3,12 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-07-11 14:49:42
- * @LastEditTime: 2023-07-18 16:43:05
+ * @LastEditTime: 2023-07-19 10:39:06
  */
 import React, { useState, useRef, useEffect } from 'react';
 import { GridContent } from '@ant-design/pro-layout';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
-import { Button, message, Modal, Space, Tag, Tooltip } from 'antd';
+import { Button, message, Modal, Radio, Space, Tag, Tooltip } from 'antd';
 import ProTable, { ActionType, ProFormInstance } from '@ant-design/pro-table';
 import UploadFileModal from '@/components/Upload/UploadFileModal';
 import moment from 'moment';
@@ -42,7 +42,7 @@ export default function Index() {
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]); // 已选择的rowKeys
   const [selectedRows, setSelectedRows] = useState<any[]>([]); // 已选择的rows
   const [selectedId, setSelectedId] = useState(''); //查看详情
-
+  const [bizType, setBizType] = useState(''); // 类型
   const ref = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
 
@@ -55,11 +55,18 @@ export default function Index() {
       align: 'center',
     },
     {
+      title: '类型',
+      ellipsis: true,
+      dataIndex: 'bizType',
+      width: 150,
+      align: 'center',
+    },
+    {
       title: '成本中心/编码',
       ellipsis: true,
       dataIndex: 'costCenter',
       key: 'costCenter',
-      width: 150,
+      width: 200,
       align: 'center',
       formItemProps: { label: '成本中心' },
       renderText: (text: any, record: any) => {
@@ -83,7 +90,7 @@ export default function Index() {
       ellipsis: true,
       dataIndex: 'carrierName',
       key: 'carrierSapCode',
-      width: 150,
+      width: 200,
       align: 'center',
       formItemProps: { label: '承运商' },
       renderText: (text: any, record: any) => {
@@ -121,7 +128,7 @@ export default function Index() {
     {
       title: '附言',
       ellipsis: true,
-      dataIndex: 'remark',
+      dataIndex: 'postscript',
       width: 150,
       align: 'center',
       search: false,
@@ -198,10 +205,14 @@ export default function Index() {
         );
       },
       onCell: (record: any) => {
+        const colorMap = {
+          '1': '#0aba0a',
+          '2': '#1890ff',
+        };
         return {
           colSpan: 1,
           style: {
-            backgroundColor: record.spzt == 2 ? '#1890ff' : '#0aba0a',
+            backgroundColor: colorMap[record.auditStatus],
           },
         };
       },
@@ -377,6 +388,18 @@ export default function Index() {
             >
               批量删除付款申请
             </Button>
+            <span>筛选类型：</span>
+            <Radio.Group
+              onChange={(e) => {
+                setBizType(e.target.value);
+                refreshData();
+              }}
+              value={bizType}
+            >
+              <Radio value="">全部</Radio>
+              <Radio value="生猪">生猪</Radio>
+              <Radio value="饲料">饲料</Radio>
+            </Radio.Group>
           </Space>
         }
         toolBarRender={() => [
@@ -393,10 +416,11 @@ export default function Index() {
           </Button>,
         ]}
         request={(params) => {
-          const { pageSize, current, createTime, dataStatus,auditStatus, ...rest } = params;
+          const { pageSize, current, createTime, dataStatus, auditStatus, ...rest } = params;
           const newParams = {
             pageNum: current,
             pageSize,
+            bizType,
             dataStatus: dataStatus == 0 ? '' : dataStatus,
             auditStatus: auditStatus == 0 ? '' : auditStatus,
             startTime: createTime ? getFormatDate(createTime[0], 'YYYY-MM-DD') : '',
