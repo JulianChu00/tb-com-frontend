@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:52
- * @LastEditTime: 2023-05-24 14:56:54
+ * @LastEditTime: 2023-07-11 14:50:00
  */
 export default [
   {
@@ -84,6 +84,11 @@ export default [
         path: '/expense/customer',
         name: '客户(汉世伟)结算',
         component: './expense/customerSettlement/Index',
+      },
+      {
+        path: '/expense/payment',
+        name: '付款申请管理',
+        component: './expense/payment/Index',
       },
     ],
   },

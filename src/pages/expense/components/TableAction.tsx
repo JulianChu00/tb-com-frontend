@@ -23,6 +23,7 @@ import ShareTableModal from './ShareTableModal';
 import { downloadUrl } from '@/utils/utils';
 import { ExportDataModal } from './SettlementExportModal';
 import TipsTable from './TipsTable';
+import CreateOA from '@/pages/regionexpense/components/CreateOA';
 
 const { confirm } = Modal;
 const confirmText = {
@@ -59,7 +60,19 @@ const isShowBtnByStatus = (rows: any, status: any) => {
 };
 // 表格左侧节点操作
 export const LeftStatusAction = (props: any) => {
-  const { onSapSave, isZHBCheck, isCWBCheck, selectedRows, isRegion = false, isOperate } = props;
+  const {
+    onSapSave,
+    isZHBCheck,
+    isCWBCheck,
+    selectedRows,
+    isRegion = false,
+    isOperate,
+    paymentFlag,
+    setPaymentFlag,
+    from,
+    refreshData,
+    bizType,
+  } = props;
   // 确认框
   const handleShowConfirm = (key: string) => {
     if (['resettlement', 'rollback'].includes(key)) {
@@ -165,6 +178,19 @@ export const LeftStatusAction = (props: any) => {
 
   return (
     <div>
+      {['regionCarrier', 'regionCenter'].includes(from) ? (
+        <CreateOA
+          style={{ marginBottom: 10 }}
+          selectedRows={selectedRows}
+          defaultRadioValue={paymentFlag}
+          onRadioChange={(val) => setPaymentFlag(val)}
+          from={from}
+          confirm={refreshData}
+          bizType={bizType}
+          beforeSubmit={() => onSapSave({ buttonType: 'createOA' })}
+        />
+      ) : null}
+      <br />
       {/* 综合部物流专员、管理员*/}
       {isOperate ? (
         ''

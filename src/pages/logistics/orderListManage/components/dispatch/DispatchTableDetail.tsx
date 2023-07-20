@@ -7,7 +7,7 @@
  */
 
 import React, { useState } from 'react';
-import { Table, Image, message } from 'antd';
+import { Table, Image, message, Badge } from 'antd';
 import axios from 'axios';
 import { getToken } from '@/utils/session';
 import { Loading } from '@/components/Loading';
@@ -17,7 +17,7 @@ export default function DispatchTableDetail(props: any) {
   const dataSource = detailInfo.nodeRequiredList;
   const [imgUrl, setImgUrl] = useState('');
   const [loading, setLoading] = useState(false);
-  const [ids, setImgIds] = useState([]);
+  const [imgIds, setImgIds] = useState([]);
   const [curIdx, setCurIdx] = useState(0);
   const [visible, setVisible] = useState(false);
 
@@ -112,31 +112,20 @@ export default function DispatchTableDetail(props: any) {
       align: 'center',
       render: (text, record) => {
         return text && record.attachmentRequired == 1 ? (
-          <>
-            {text.split(';')?.map((val, idx) => {
-              return (
-                <div key={idx}>
-                  <span
-                    style={{
-                      color: 'rgb(44, 101, 247)',
-                      textDecoration: 'underline',
-                      cursor: 'pointer',
-                      marginRight: 10,
-                    }}
-                    onClick={() => {
-                      setCurIdx(idx);
-                      setImgIds(text.split(';'));
-                      setTimeout(() => {
-                        setVisible(true);
-                      }, 100);
-                    }}
-                  >
-                    附件{idx + 1};
-                  </span>
-                </div>
-              );
-            })}
-          </>
+          <Badge size="small" count={text.split(';')?.length > 1 ? text.split(';')?.length : 0}>
+            <Image
+              preview={{ visible: false }}
+              width={80}
+              height={50}
+              src={`${envHost}logistics/fileUploadBase/download?id=${text.split(';')?.[0]}`}
+              onClick={() => {
+                setImgIds(text.split(';'));
+                setTimeout(() => {
+                  setVisible(true);
+                }, 100);
+              }}
+            />
+          </Badge>
         ) : (
           <></>
         );
@@ -151,12 +140,12 @@ export default function DispatchTableDetail(props: any) {
         <Image.PreviewGroup
           preview={{
             visible,
-            current: curIdx,
+            current: 0,
             forceRender: true,
             onVisibleChange: (vis) => setVisible(vis),
           }}
         >
-          {ids?.map((val, idx) => {
+          {imgIds?.map((val, idx) => {
             return (
               <Image key={idx} src={`${envHost}logistics/fileUploadBase/download?id=${val}`} />
             );

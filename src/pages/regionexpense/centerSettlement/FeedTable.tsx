@@ -13,7 +13,7 @@
  * @LastEditTime: 2023-06-01 14:26:49
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
-import { Modal, Select, Tooltip, message, InputNumber } from 'antd';
+import { Modal, Select, Tooltip, message, InputNumber, Spin } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
 import { history, useActivate } from 'umi';
@@ -46,11 +46,15 @@ import {
   customerFeedSapSave,
   carrierFeedRollback,
   customerFeedManuallyModify,
+  modifyCostCenter,
 } from '@/services/Expense';
 import { getDQCheck, getDQCWBCheck, DEFAULT_FORMAT, combinationParams } from '../../expense/util';
 import { getCarList, getCompanyOrigin } from '@/services/Basic';
 import { queryAllCompany } from '@/services/Freight';
 import { getRolesAuthority } from '@/utils/utils';
+import CreateOA from '../components/CreateOA';
+import { cloneDeep } from 'lodash';
+import { getSapCostCenterList } from '@/services/Logistics';
 
 const align = 'center';
 
@@ -141,6 +145,8 @@ function formatCompanyData(data: any) {
   }
   return obj;
 }
+let timeout: ReturnType<typeof setTimeout> | null;
+let currentValue: string;
 function FeedTable(props: any, ref: any) {
   const { depId, depName } = history.location?.query;
 
@@ -183,6 +189,9 @@ function FeedTable(props: any, ref: any) {
   const formRef = useRef<ProFormInstance>(); //表格表单
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]); //选择表格Id
   const [selectedRows, setSelectedRows] = useState([]); //选中表格数据
+  const [paymentFlag, setPaymentFlag] = useState('0'); // 付款申请单状态
+  const [options, setOptions] = useState([]);
+  const [fetching, setFetching] = useState(false);
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
     pageNum: 1,
@@ -244,6 +253,7 @@ function FeedTable(props: any, ref: any) {
         transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
       specialSwitch:
         Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
+      paymentFlag,
     };
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
@@ -324,6 +334,10 @@ function FeedTable(props: any, ref: any) {
       setYData(getResidueHeightByDOMRect(activeKey));
     }, 0);
   }, []);
+  useEffect(() => {
+    refreshData();
+    return () => {};
+  }, [paymentFlag]);
   // 获取所属公司
   const getCompanyList = async () => {
     const res: any = (await getCompanyOrigin()) || {};
@@ -777,12 +791,120 @@ function FeedTable(props: any, ref: any) {
     selectedRowKeys,
     onChange: onSelectChange,
   };
+  const fetch = (keyword: string, carrierId: any, callback: any) => {
+    if (timeout) {
+      clearTimeout(timeout);
+      timeout = null;
+    }
+    currentValue = keyword;
+    const fake = () => {
+      getSapCostCenterList({
+        carrierId: carrierId,
+        likeKey: keyword,
+      })
+        .then((res: any) => {
+          if (res.code == 200) {
+            if (currentValue === keyword) {
+              const newData = res.data?.map((val: any) => {
+                return {
+                  ...val,
+                  labelInValue: val.costCenterCode + ' ' + val.costCenter,
+                };
+              });
+              callback(newData || []);
+            }
+          } else {
+            message.error(res.msg);
+            callback([]);
+          }
+        })
+        .finally(() => {
+          setFetching(false);
+        });
+    };
+    timeout = setTimeout(fake, 0);
+  };
+  const handleSearch = (open: boolean, row: any) => {
+    if (open && !row.options?.length) {
+      setFetching(true);
+      fetch('', row.carrierId, (dataList: any) => {
+        setOptions(dataList);
+        row.options = dataList;
+        setFetching(false);
+      });
+    } else if (open && row.options?.length) {
+      setOptions(row.options);
+    } else {
+      setOptions([]);
+    }
+  };
+  const handleChange = (option: any, row: any, index: number) => {
+    const newData = cloneDeep(tableData);
+    const { costCenter, costCenterCode, profitCenter, profitCenterCode } = option || {};
+    const obj = {
+      ...row,
+      costCenter,
+      costCenterCode,
+      profitCenter,
+      profitCenterCode,
+    };
+    newData.splice(index, 1, obj);
+    setTableData(newData);
+    modifyCostCenter(obj).then((res: any) => {
+      if (res.code == 200) {
+        refreshData();
+        message.success('修改成本中心成功');
+      } else {
+        message.error(res.msg || '修改成本中心失败');
+      }
+    });
+  };
   const columns = [
     {
       title: '订单号',
       dataIndex: 'orderNo',
       key: 'orderNo',
       hideInTable: true, //不出现在表格列中
+    },
+    {
+      title: '成本中心',
+      dataIndex: 'costCenter',
+      key: 'costCenter',
+      width: 200,
+      align: align,
+      ellipsis: true,
+      // fixed: 'left',
+      render: (text: string, record: any, index: number) => {
+        return (
+          <Select
+            style={{ minWidth: 180, maxWidth: 300, width: '100%' }}
+            placeholder="支持模糊查询选择"
+            showSearch
+            labelInValue
+            allowClear={false}
+            value={
+              record.costCenterCode
+                ? {
+                    value: record.costCenterCode,
+                    label: record.costCenterCode + ' ' + record.costCenter,
+                  }
+                : null
+            }
+            defaultActiveFirstOption={false}
+            showArrow={false}
+            filterOption={(input, option) =>
+              (option?.labelInValue ?? '').toLowerCase().includes(input.toLowerCase())
+            }
+            status={!record.costCenterCode ? 'error' : ''}
+            onDropdownVisibleChange={(open) => handleSearch(open, record)}
+            // onSearch={(value) => handleSearch(value, record.carrierId)}
+            onChange={(value, option) => handleChange(option, record, index)}
+            notFoundContent={fetching ? <Spin size="small" /> : '暂无数据'}
+            fieldNames={{ label: 'labelInValue', value: 'costCenterCode' }}
+            options={options}
+          />
+        );
+      },
     },
     {
       title: '结算单号',
@@ -1622,14 +1744,22 @@ function FeedTable(props: any, ref: any) {
         dataSource={tableData}
         tableAlertRender={false}
         scroll={{ x: 1200, y: yData }}
-        // headerTitle={
-        //   <LeftStatusAction
-        //     onSapSave={handleSapSave}
-        //     isCWBCheck={isCWBCheck}
-        //     isZHBCheck={isZHBCheck}
-        //     selectedRows={selectedRows}
-        //   />
-        // }
+        headerTitle={
+          // <LeftStatusAction
+          //   onSapSave={handleSapSave}
+          //   isCWBCheck={isCWBCheck}
+          //   isZHBCheck={isZHBCheck}
+          //   selectedRows={selectedRows}
+          // />
+          <CreateOA
+            selectedRows={selectedRows}
+            defaultRadioValue={paymentFlag}
+            onRadioChange={(val) => setPaymentFlag(val)}
+            from="regionCenter"
+            confirm={refreshData}
+            bizType="饲料"
+          />
+        }
         toolBarRender={() => [
           <RightNormalAction
             getSubmitParams={getSubmitParams}
