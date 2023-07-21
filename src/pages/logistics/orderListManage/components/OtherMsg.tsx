@@ -96,7 +96,7 @@ export default function OtherMsg(props: any) {
         <div className={styles.costBox}>
           <span>成本中心：</span>
           <Select
-            style={{ minWidth: 180, maxWidth: 400, width: '100%' }}
+            style={{ minWidth: 300, maxWidth: 600, width: '100%' }}
             placeholder="支持模糊查询选择"
             showSearch
             allowClear
