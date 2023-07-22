@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-07-11 14:49:42
- * @LastEditTime: 2023-07-20 11:38:45
+ * @LastEditTime: 2023-07-20 13:59:33
  */
 import React, { useState, useRef, useEffect } from 'react';
 import { GridContent } from '@ant-design/pro-layout';
@@ -252,10 +252,12 @@ export default function Index() {
             <CloseSquareOutlined
               title="删除"
               onClick={() => {
+                if(record.dataStatus == 2 ) return 
                 showDeleteConfirm([record.id]);
               }}
               style={{
                 color: record.dataStatus == 2 ? '#ccc' : '#ff4d4f',
+                cursor: record.dataStatus == 2 ? 'no-drop' : 'pointer',
                 fontSize: 16,
               }}
             />
@@ -263,9 +265,11 @@ export default function Index() {
               title="查看详情"
               style={{
                 color: record.dataStatus == 2 ? '#ccc' : '#1890ff',
+                cursor: record.dataStatus == 2 ? 'no-drop' : 'pointer',
                 fontSize: 16,
               }}
               onClick={() => {
+                if(record.dataStatus == 2 ) return 
                 setSelectedId(record.id);
                 setDetailModalVisible(true);
               }}
