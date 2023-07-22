@@ -31,6 +31,7 @@ export default function OtherMsg(props: any) {
     }
     currentValue = keyword;
     const fake = () => {
+      setFetching(true);
       getSapCostCenterList({
         carrierId: transportOrderInfo?.carrierId,
         likeKey: keyword,
@@ -55,17 +56,16 @@ export default function OtherMsg(props: any) {
           setFetching(false);
         });
     };
-    timeout = setTimeout(fake, 0);
+    timeout = setTimeout(fake, 500);
   };
-  const handleSearch = (open: boolean) => {
-    if (open && !options?.length) {
-      setFetching(true);
-      fetch('', (dataList) => {
+  const handleSearch = (query: string) => {
+    if (query) {
+      fetch(query, (dataList) => {
         setOptions(dataList);
-        setFetching(false);
+        // setFetching(false);
       });
-    } else if (open && options?.length) {
-      setOptions(options);
+    } else {
+      setOptions([]);
     }
   };
   // useEffect(() => {
@@ -96,7 +96,7 @@ export default function OtherMsg(props: any) {
         <div className={styles.costBox}>
           <span>成本中心：</span>
           <Select
-            style={{ minWidth: 180, maxWidth: 400, width: '100%' }}
+            style={{ minWidth: 300, maxWidth: 600, width: '100%' }}
             placeholder="支持模糊查询选择"
             showSearch
             allowClear
@@ -115,9 +115,10 @@ export default function OtherMsg(props: any) {
               (option?.labelInValue ?? '').toLowerCase().includes(input.toLowerCase())
             }
             status={!transportOrderInfo.costCenterCode && !specialRoles ? 'error' : ''}
-            onDropdownVisibleChange={(open) => handleSearch(open)}
+            // onDropdownVisibleChange={(open) => handleSearch(open)}
+            onSearch={(query) => handleSearch(query)}
             onChange={handleChange}
-            notFoundContent={fetching ? <Spin size="small" /> : '暂无数据'}
+            notFoundContent={fetching ? <Spin size="small" /> : null}
             fieldNames={{ label: 'labelInValue', value: 'costCenterCode' }}
             options={options}
           />
