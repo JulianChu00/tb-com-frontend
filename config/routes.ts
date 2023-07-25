@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:52
- * @LastEditTime: 2023-07-11 14:50:00
+ * @LastEditTime: 2023-07-25 16:39:58
  */
 export default [
   {
@@ -153,6 +153,7 @@ export default [
             name: '新增订单',
             component: './logistics/orderListManage/CreateOrder',
           },
+          
         ],
       },
       {
@@ -234,6 +235,12 @@ export default [
         path: '/logistics/mileageProofManage',
         name: '里程校对管理',
         component: './logistics/mileageProofManage/Index',
+      },
+      {
+        path: '/logistics/reservationChange',
+        hideInMenu: true,
+        name: '预订单变动记录',
+        component: './logistics/reservationChange/Index',
       },
     ],
   },
