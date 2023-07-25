@@ -3,9 +3,10 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2023-05-09 10:08:43
+ * @LastEditTime: 2023-07-18 08:48:52
  */
 import env from './env';
+import moment from 'moment';
 import { iframeSrcObj } from '@/utils/iframeUrl';
 // 静态图片位置
 export const IMAGE_PATH = `./images`;
@@ -435,3 +436,14 @@ export const menusList = [
   { label: '大区-承运商结算', value: '3' },
   { label: '大区-中心结算', value: '4' },
 ]
+// 日期时间控件统一预设时间
+export const DATE_RANGE={
+      上月: [
+        moment().subtract(1, 'months').startOf('month'),
+        moment().subtract(1, 'months').endOf('month'),
+      ],
+      本月: [moment().startOf('month'), moment().endOf('month')],
+      近三个月: [moment().subtract(3, 'months'), moment()],
+      近半年: [moment().subtract(6, 'months'), moment()],
+      近一年: [moment().subtract(12, 'months'), moment()],
+}

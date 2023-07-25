@@ -47,6 +47,7 @@ import { getRolesAuthority } from '@/utils/utils';
 import { DEFAULT_ROLE, TEXT_COLOR_MAP } from '../common';
 import { getSapCostCenterList } from '@/services/Logistics';
 import { cloneDeep } from 'lodash';
+import { DATE_RANGE } from '@/utils/common';
 
 const align = 'center';
 
@@ -1594,6 +1595,9 @@ function PigTable(props: any, ref: any) {
       ellipsis: true,
       align: align,
       valueType: 'dateRange',
+      fieldProps: {
+        ranges: { ...DATE_RANGE },
+      },
       // 默认当月1号到今天
       initialValue: [moment().startOf('month').format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
       render: (text: string, record: any) => {
@@ -1644,6 +1648,9 @@ function PigTable(props: any, ref: any) {
       width: 100,
       align: align,
       valueType: 'dateRange',
+      fieldProps: {
+        ranges: { ...DATE_RANGE },
+      },
       hideInTable: true, //不出现在表格列中
     },
     {
@@ -1724,6 +1731,9 @@ function PigTable(props: any, ref: any) {
       width: 100,
       align: align,
       valueType: 'dateRange',
+      fieldProps: {
+        ranges: { ...DATE_RANGE },
+      },
       hideInTable: true, //不出现在表格列中
     },
     // {

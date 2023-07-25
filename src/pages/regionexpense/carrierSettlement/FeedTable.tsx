@@ -46,6 +46,7 @@ import { getCarList, getCompanyOrigin } from '@/services/Basic';
 import { queryAllCompany } from '@/services/Freight';
 import { getSapCostCenterList } from '@/services/Logistics';
 import { cloneDeep } from 'lodash';
+import { DATE_RANGE } from '@/utils/common';
 
 const align = 'center';
 
@@ -1480,6 +1481,9 @@ function FeedTable(props: any, ref: any) {
       ellipsis: true,
       align: align,
       valueType: 'dateRange',
+      fieldProps: {
+        ranges: { ...DATE_RANGE },
+      },
       initialValue: [moment().startOf('month').format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
       render: (text: string, record: any) => {
         return (
@@ -1524,6 +1528,9 @@ function FeedTable(props: any, ref: any) {
       width: 100,
       align: align,
       valueType: 'dateRange',
+      fieldProps: {
+        ranges: { ...DATE_RANGE },
+      },
       hideInTable: true, //不出现在表格列中
     },
     {
@@ -1600,6 +1607,9 @@ function FeedTable(props: any, ref: any) {
       width: 100,
       align: align,
       valueType: 'dateRange',
+      fieldProps: {
+        ranges: { ...DATE_RANGE },
+      },
       hideInTable: true, //不出现在表格列中
     },
 

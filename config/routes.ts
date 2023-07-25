@@ -327,6 +327,11 @@ export default [
         name: '菜单管理',
         component: './system/menuManage/Index',
       },
+      {
+        path: '/systemManage/parameter',
+        name: '参数管理',
+        component: './system/parameter/Index',
+      },
     ],
   },
 

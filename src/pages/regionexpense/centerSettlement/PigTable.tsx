@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-05-30 09:21:28
- * @LastEditTime: 2023-06-01 14:50:56
+ * @LastEditTime: 2023-07-18 08:53:27
  */
 /*
  * @fileTile:生猪结算列表
@@ -55,6 +55,7 @@ import { isAHRegion } from '../utils';
 import CreateOA from '../components/CreateOA';
 import { getSapCostCenterList } from '@/services/Logistics';
 import { cloneDeep } from 'lodash';
+import { DATE_RANGE } from '@/utils/common';
 const align = 'center';
 
 interface DataType {
@@ -1611,6 +1612,9 @@ function PigTable(props: any, ref: any) {
       ellipsis: true,
       align: align,
       valueType: 'dateRange',
+      fieldProps: {
+        ranges: { ...DATE_RANGE },
+      },
       // 默认当月1号到今天
       initialValue: [moment().startOf('month').format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
       render: (text: string, record: any) => {
@@ -1657,6 +1661,9 @@ function PigTable(props: any, ref: any) {
       width: 100,
       align: align,
       valueType: 'dateRange',
+      fieldProps: {
+        ranges: { ...DATE_RANGE },
+      },
       hideInTable: true, //不出现在表格列中
     },
     {
@@ -1736,6 +1743,9 @@ function PigTable(props: any, ref: any) {
       width: 100,
       align: align,
       valueType: 'dateRange',
+      fieldProps: {
+        ranges: { ...DATE_RANGE },
+      },
       hideInTable: true, //不出现在表格列中
     },
 
