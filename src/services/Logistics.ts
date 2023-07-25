@@ -112,6 +112,14 @@ export const createOrder = async (params: any) => {
 export const createOrderSchedule = async (params: any) => {
   return await apiPost(`/logistics/order/createOrderSchedule`, params);
 };
+// 查询待合并预定单
+export const getMergePreOrder = async (params: any) => {
+  return await apiPost(`/logistics/feedPreOrder/getMergePreOrder`, params);
+};
+// 合并预定单
+export const mergeOrder = async (params: any) => {
+  return await apiPost(`/logistics/feedPreOrder/mergeOrder`, params);
+};
 // ---------------非冷链运输单开始--------------------
 // 运输单列表
 export const getTransportOrderList = async (params: any) => {

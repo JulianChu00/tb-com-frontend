@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Button, Checkbox, message, Modal } from 'antd';
+import { Button, Checkbox, message, Modal, Space } from 'antd';
 import { history, useActivate } from 'umi';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType } from '@ant-design/pro-table';
@@ -25,6 +25,9 @@ import {
 import moment from 'moment';
 import type { ProFormInstance } from '@ant-design/pro-components';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
+import ChangeTable from './components/ChangeTable';
+import MergeModal from './components/MergeModal';
+import Demo from './components/Demo';
 interface DataType {
   key: React.Key;
   name: string;
@@ -48,6 +51,7 @@ export default function OrderListManage(props: any) {
   const [selectedRows, setSelectedRows] = useState<DataType[]>([]); // 已选择的rows
   const [delModal, setDelModal] = useState(false); // 批量删除弹窗
   const [cancelModal, setCancelModal] = useState(false); // 批量取消弹窗
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const toOrderDetail = ({ orderNo }: any) => {
     sessionStorage.setItem('alive', '1');
@@ -113,8 +117,32 @@ export default function OrderListManage(props: any) {
     }
     return () => {};
   }, [dispatcher, from]);
-  const onCheckChange = (checkedValue) => {
-    console.log(checkedValue);
+  const viewChange = () => {
+    // const params = getQueryParams();
+    // calcGuaranteeList({ ...params, carChildPropertyCodeList: 4 })
+    //   .then((res: any) => {
+    //     setLoading(false);
+    //     if (res.code == 200) {
+    //       const dataList = res.data || [];
+    Modal.info({
+      title: '查看变动记录',
+      content: (
+        <ChangeTable
+          dataSource={[{ id: 1, date: '2023-07-19 16:00', info: '料号发生变化【848】->【858】' }]}
+        />
+      ),
+      onOk() {},
+      width: 700,
+      okText: '关闭',
+    });
+    // } else {
+    //   message.error(res.msg);
+    // }
+    // })
+    // .catch((err) => {
+    //   message.error(err);
+    //   setLoading(false);
+    // });
   };
   const columns = [
     {
@@ -204,7 +232,7 @@ export default function OrderListManage(props: any) {
       ellipsis: true,
       align: 'center',
       search: false,
-      dataIndex: 'unloadingDate',
+      dataIndex: 'unloadingTime',
     },
     {
       title: '司机姓名-车牌号',
@@ -309,6 +337,7 @@ export default function OrderListManage(props: any) {
       width: 150,
       align: 'center',
       dataIndex: 'orderStatus',
+      fixed: 'right',
       valueType: 'select',
       valueEnum: logisticsOrderStatusList,
       initialValue: '0',
@@ -371,14 +400,14 @@ export default function OrderListManage(props: any) {
       key: 'predetermine',
       valueType: 'checkbox',
       valueEnum: {
-        feed: { text: '饲料预订单' },
-        pig: { text: '猪只预定单' },
+        1: { text: '饲料预订单' },
+        2: { text: '猪只预定单' },
       },
     },
     {
       title: '操作',
       width: 200,
-      align: 'center',
+      // align: 'center',
       dataIndex: 'actionMan',
       key: 'actionMan',
       fixed: 'right',
@@ -386,19 +415,15 @@ export default function OrderListManage(props: any) {
       render: (text: string, record: any) => {
         return (
           <div>
-            {record.dataStatus !== 3 ? (
-              <Button
-                type="link"
-                onClick={() => {
-                  console.log('查看变动');
-                }}
-              >
+            {record.preOrderFlag == 1 ? (
+              <Button type="link" size="small" onClick={viewChange}>
                 查看变动
               </Button>
             ) : null}
             {record.dataStatus == 1 || !record.dataStatus ? (
               <Button
                 type="link"
+                size="small"
                 onClick={() => {
                   toOrderDetail(record);
                 }}
@@ -408,6 +433,7 @@ export default function OrderListManage(props: any) {
             ) : (
               <Button
                 type="link"
+                size="small"
                 onClick={() => {
                   toOrderDetail(record);
                 }}
@@ -476,6 +502,10 @@ export default function OrderListManage(props: any) {
     selectedRowKeys,
     onChange: handleRowSelect,
     fixed: true,
+    getCheckboxProps: (record: any) => ({
+      disabled: record.preOrderFlag == 1, // 预订单不支持删除
+      name: record.id,
+    }),
   };
   const handleDelConfirm = () => {
     setDelModal(false);
@@ -564,6 +594,10 @@ export default function OrderListManage(props: any) {
     isOrder: true, //
     downloadModelFile,
   };
+  const mergeModalProps = {
+    isModalOpen,
+    setIsModalOpen,
+  };
   return (
     <GridContent>
       {uploadModalVisible ? <UploadFileModal {...uploadProps} /> : ''}
@@ -571,7 +605,10 @@ export default function OrderListManage(props: any) {
       <Modal {...delProps} style={{ textAlign: 'center' }}>
         <p>
           是否确认删除
-          <span style={{ color: 'red' }}>{selectedRows?.length ? '所选' : '全部'}</span>异常数据！
+          <span style={{ color: 'red' }}>
+            {selectedRows?.length ? '所选' : '全部'}(不包含预订单)
+          </span>
+          异常数据！
         </p>
         <p>数据一旦删除不可恢复，请谨慎操作！</p>
         <p style={{ color: 'red' }}>异常数据再次导入需修改文件名称</p>
@@ -582,6 +619,8 @@ export default function OrderListManage(props: any) {
         <p style={{ color: 'red' }}>请谨慎操作并对所选数据仔细核对！</p>
         <p>确认请点击【确认】，若误操作请【取消】！</p>
       </Modal>
+      <MergeModal {...mergeModalProps} />
+      {/* <Demo />  */}
       <ProTable
         columns={columns}
         loading={useLoading}
@@ -612,6 +651,16 @@ export default function OrderListManage(props: any) {
           defaultPageSize: 10,
           size: 'small',
         }}
+        headerTitle={
+          <Space>
+            <Button key="merge" type="primary" onClick={() => setIsModalOpen(true)}>
+              合单调度
+            </Button>
+            {/* <Button key="split" type="primary" onClick={() => setIsModalOpen(true)}>
+              拆单调度
+            </Button> */}
+          </Space>
+        }
         toolBarRender={() => [
           <Button key="add" type="primary" onClick={toCreateOrder}>
             新增订单

@@ -1,0 +1,472 @@
+import {
+  Button,
+  Checkbox,
+  Col,
+  Form,
+  InputNumber,
+  message,
+  Modal,
+  Row,
+  Select,
+  Space,
+  Switch,
+} from 'antd';
+import React, { useEffect, useRef, useState } from 'react';
+import styles from './MergeModal.less';
+import type { CheckboxChangeEvent } from 'antd/es/checkbox';
+import type { CheckboxValueType } from 'antd/es/checkbox/Group';
+import type { ProColumns, ProFormInstance } from '@ant-design/pro-components';
+import { ProTable } from '@ant-design/pro-components';
+
+import MergeCarTable from './MergeCarTable';
+import { getMergePreOrder, mergeOrder } from '@/services/Logistics';
+import { cloneDeep } from 'lodash';
+import { randomString } from '@/utils/utils';
+
+const MergeModal: React.FC = (prop: any) => {
+  const { isModalOpen, setIsModalOpen } = prop;
+  const formRef = useRef<ProFormInstance>(); //表格表单
+  const [checkedList, setCheckedList] = useState<CheckboxValueType[]>([]);
+  const [indeterminate, setIndeterminate] = useState(false);
+  const [checkAll, setCheckAll] = useState(false);
+  const [dataSource, setDatasource] = useState([]);
+  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]); // 已选择的rowKeys
+  const [selectedRows, setSelectedRows] = useState([]); // 已选择的rows
+  const [carInfo, setCarInfo] = useState([]);
+  const [adjustOpen, setAdjustOpen] = useState(false); // 调整弹窗
+  const [goodsTypeOptions, setGoodsTypeOptions] = useState([]); // 货物类型下拉
+  const [currentRow, setCurrentRow] = useState({}); // 调整当前行数据
+  const [switchFlag, setSwitchFlag] = useState(true); // 过滤开关
+  const [loading, setLoading] = useState(false);
+  const [confirmLoading, setConfirmLoading] = useState(false);
+  const [goodsTotalWeight, setGoodsTotalWeight] = useState(0); // 货物总重
+  const [grossWeight, setGrossWeight] = useState(0); // 车辆载重
+  const [grossWeightTip, setGrossWeightTip] = useState(false); // 超载提示
+
+  // 刷新列表
+  const refreshData = () => {
+    const formParams = { ...formRef?.current?.getFieldsValue() };
+    submit(formParams);
+  };
+  // 获取字典
+  const getListByDict = () => {
+    const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
+    const { goods_type_feed = [] } = allDicts;
+    setGoodsTypeOptions(goods_type_feed);
+  };
+  // 复选框值
+  const plainOptions = [1, 2, 3];
+  // 预订单过滤复选框回调
+  const onChange = (list: CheckboxValueType[]) => {
+    setCheckedList(list);
+    setIndeterminate(!!list.length && list.length < plainOptions.length);
+    setCheckAll(list.length === plainOptions.length);
+  };
+
+  const onCheckAllChange = (e: CheckboxChangeEvent) => {
+    setCheckedList(e.target.checked ? plainOptions : []);
+    setIndeterminate(false);
+    setCheckAll(e.target.checked);
+  };
+  const onSwitchChange = (checked: boolean) => {
+    setSwitchFlag(checked);
+  };
+  // 合单提交操作
+  const handleOk = () => {
+    setConfirmLoading(true);
+    const new_selectedRows = selectedRows.sort((a: any, b: any) => a.sort - b.sort);
+    if (!new_selectedRows?.length) {
+      message.error('请勾选至少一条数据');
+      return;
+    }
+    if (!carInfo?.length) {
+      message.error('请选择调度车辆');
+      return;
+    }
+    const params = {
+      orderVehicle: carInfo,
+      preOrderVOList: new_selectedRows,
+    };
+    mergeOrder(params)
+      .then((res: any) => {
+        if (res.code == 200) {
+          message.success(`合单成功，订单编号：${res.data}`);
+          refreshData();
+        }
+      })
+      .finally(() => {
+        setConfirmLoading(false);
+      });
+  };
+
+  const handleCancel = () => {
+    setIsModalOpen(false);
+  };
+  // 勾选表格数据后回调
+  const handleRowSelect = (newSelectedRowKeys: React.Key[], newSelectedRows: any) => {
+    setSelectedRowKeys(newSelectedRowKeys);
+    setSelectedRows(newSelectedRows);
+  };
+  // 表格选择配置
+  const rowSelection = {
+    selectedRowKeys,
+    onChange: handleRowSelect,
+    fixed: true,
+    getCheckboxProps: (record: any) => ({
+      disabled: record.mergeStatus === 1, // Column configuration not to be checked
+      name: record.id,
+    }),
+  };
+  // 查询待合并预订单列表
+  const getList = (params: any) => {
+    setLoading(true);
+    getMergePreOrder(params)
+      .then((res: any) => {
+        if (res.code == 200) {
+          res.data?.forEach((it: any, idx: any) => {
+            it.sort = idx + 1;
+            it.randomId = randomString(32);
+          });
+          setDatasource(res.data || []);
+        }
+      })
+      .finally(() => setLoading(false));
+  };
+  // 重置查询
+  const reset = () => {
+    getList({
+      mergeStatus: switchFlag ? 1 : null,
+      searchTypeList: checkedList?.length ? checkedList : null,
+    });
+  };
+  const handleAdjustCancel = () => {
+    setAdjustOpen(false);
+  };
+  // 合单确认
+  const submit = (params: any) => {
+    const { dateRange, searchValue } = params;
+    getList({
+      startDate: dateRange?.[0],
+      endDate: dateRange?.[1],
+      searchValue,
+      mergeStatus: switchFlag ? 1 : null,
+      searchTypeList: checkedList?.length ? checkedList : null,
+    });
+  };
+  // 选择车辆后回调
+  const onCarChange = (car: any) => {
+    setCarInfo(car);
+    setGrossWeight(car?.[0]?.grossWeight || 0);
+  };
+  // 监听合并弹窗出现，调用接口
+  useEffect(() => {
+    if (isModalOpen) {
+      getListByDict();
+      getList({ mergeStatus: 1 });
+    }
+  }, [isModalOpen]);
+  // 监听选中数据与车辆信息发生变化，发出超载提示
+  useEffect(() => {
+    if (carInfo?.[0]?.grossWeight && selectedRows?.length) {
+      const totalWeight = selectedRows.reduce((a, b) => a + Number(b.goodsAvgWeight || 0), 0);
+      const carGrossWeight = carInfo?.[0]?.grossWeight || 0;
+      setGoodsTotalWeight(totalWeight);
+      setGrossWeightTip(totalWeight > carGrossWeight);
+    } else {
+      setGrossWeightTip(false);
+    }
+  }, [selectedRows, carInfo]);
+  // 调整确认
+  const onFinish = (values: any) => {
+    const copyDataSource = cloneDeep(dataSource);
+    const newList: any = copyDataSource.filter((val: any) => val.randomId !== currentRow.randomId);
+    newList.splice(values.sort - 1, 0, { ...currentRow, ...values });
+    setDatasource(newList);
+    const selected = newList.filter((val: any) => selectedRowKeys.includes(val.randomId));
+    setSelectedRows(selected);
+    setAdjustOpen(false);
+  };
+  // 调整按钮
+  const adjust = (row: any) => {
+    setCurrentRow(row);
+    setAdjustOpen(true);
+  };
+  const columns: ProColumns[] = [
+    {
+      title: '',
+      key: 'dateRange',
+      // width: 260,
+      valueType: 'dateRange',
+      hideInTable: true,
+      fieldProps: {
+        style: { width: 260 },
+        placeholder: ['开始日期', '结束日期'],
+      },
+    },
+    {
+      title: '',
+      key: 'searchValue',
+      // width: 260,
+      hideInTable: true,
+      fieldProps: {
+        style: { width: 260 },
+        placeholder: '请输入关键字搜索预订单',
+      },
+    },
+    {
+      title: '序号',
+      dataIndex: 'index',
+      width: 60,
+      search: false,
+      render: (text, record, index) => {
+        return <span>{index + 1}</span>;
+      },
+    },
+    {
+      title: '装货日期',
+      dataIndex: 'loadingDate',
+      // width: 160,
+      search: false,
+      ellipsis: true,
+    },
+    {
+      title: '卸货日期',
+      dataIndex: 'unloadingDate',
+      width: 100,
+      search: false,
+    },
+    {
+      title: '货物信息',
+      dataIndex: 'goodsInfo',
+      // width: 140,
+      search: false,
+      render: (text, record) => {
+        return <span>{`${record.goodsType}（${record.goodsAvgWeight}KG）`}</span>;
+      },
+    },
+    {
+      title: '装货场',
+      dataIndex: 'loadingFarm',
+      // width: 140,
+      search: false,
+      ellipsis: true,
+    },
+    {
+      title: '卸货场',
+      dataIndex: 'unloadingFarm',
+      // width: 140,
+      search: false,
+      ellipsis: true,
+    },
+    {
+      title: '操作',
+      dataIndex: 'action',
+      width: 100,
+      search: false,
+      fixed: 'right',
+      align: 'left',
+      render: (text, record) => {
+        return (
+          <Button
+            type="link"
+            disabled={record.mergeStatus == 1}
+            onClick={() => {
+              adjust(record);
+            }}
+          >
+            调整
+          </Button>
+        );
+      },
+    },
+  ];
+  return (
+    <>
+      <Modal
+        title="调整信息"
+        zIndex={1001}
+        onCancel={handleAdjustCancel}
+        visible={adjustOpen}
+        destroyOnClose={true}
+        footer={null}
+      >
+        <Form name="basic" initialValues={{ ...currentRow }} onFinish={onFinish} autoComplete="off">
+          <Form.Item
+            label="设置排序"
+            name="sort"
+            rules={[{ required: true, message: '请输入排序' }]}
+          >
+            <InputNumber placeholder="请输入数字，从小到大排" min={1} style={{ width: '100%' }} />
+          </Form.Item>
+
+          <Form.Item
+            label="货物类型"
+            name="goodsType"
+            rules={[{ required: true, message: '请选择货物类型' }]}
+          >
+            <Select
+              style={{ width: '100%' }}
+              placeholder="请选择货物类型"
+              options={goodsTypeOptions}
+              fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
+            />
+          </Form.Item>
+
+          <Form.Item
+            name="goodsAvgWeight"
+            label="货物重量"
+            rules={[{ required: true, message: '请输入货物重量' }]}
+          >
+            <InputNumber placeholder="请输入重量" precision={2} style={{ width: '100%' }} min={0} />
+          </Form.Item>
+
+          <Form.Item wrapperCol={{ offset: 8, span: 16 }}>
+            <Space>
+              <Button onClick={handleAdjustCancel}>取消</Button>
+              <Button type="primary" htmlType="submit">
+                确认
+              </Button>
+            </Space>
+          </Form.Item>
+        </Form>
+      </Modal>
+      <Modal
+        title="合单操作"
+        visible={isModalOpen}
+        destroyOnClose={true}
+        width={1000}
+        okButtonProps={{ loading: confirmLoading }}
+        onOk={handleOk}
+        onCancel={handleCancel}
+      >
+        <div className={styles.mb20}>
+          <div className={styles.mb14}>预订单过滤：</div>
+          <Row>
+            <Col span={6}>
+              <Checkbox
+                indeterminate={indeterminate}
+                onChange={onCheckAllChange}
+                checked={checkAll}
+              >
+                全选
+              </Checkbox>
+            </Col>
+            <Col span={18}>
+              <Checkbox.Group style={{ width: '100%' }} value={checkedList} onChange={onChange}>
+                <Row>
+                  <Col span={8}>
+                    <Checkbox value={1} name="1">
+                      按照装货场
+                    </Checkbox>
+                  </Col>
+                  <Col span={8}>
+                    <Checkbox value={2} name="2">
+                      按照卸货场
+                    </Checkbox>
+                  </Col>
+                  <Col span={8}>
+                    <Checkbox value={3} name="3">
+                      按照货物类型
+                    </Checkbox>
+                  </Col>
+                </Row>
+              </Checkbox.Group>
+            </Col>
+          </Row>
+        </div>
+        <div>
+          <Space>
+            已选择预订单：
+            <Switch checked={switchFlag} onChange={onSwitchChange} />
+            <span>*开启过滤已处理预订单，则搜索时不展示</span>
+          </Space>
+          <ProTable
+            columns={columns}
+            formRef={formRef}
+            rowKey="randomId"
+            style={{
+              border: '1px solid #eee',
+              borderRadius: 4,
+              overflow: 'hidden',
+              margin: '4px 0',
+            }}
+            scroll={{ y: 300 }}
+            loading={loading}
+            pagination={false}
+            rowSelection={rowSelection}
+            dataSource={dataSource}
+            // dragSortKey="sort"
+            tableAlertRender={false}
+            options={false}
+            // dragSortHandlerRender={dragHandleRender}
+            // onDragSortEnd={handleDragSortEnd}
+            onReset={reset}
+            onSubmit={submit}
+          />
+        </div>
+        <div>
+          <div className={styles.mb14}>调度车辆选择：</div>
+          {/* 车辆编辑 */}
+          <MergeCarTable onChange={onCarChange} />
+          {grossWeightTip ? (
+            <div className={styles.tip}>
+              *当前合单的货物总重（{goodsTotalWeight}KG）,当前选择的车辆载重（{grossWeight}
+              KG）不够，请知悉！
+            </div>
+          ) : null}
+          {/* <div className={styles.flexWrap}>
+            <div className={styles.costBox}>
+              <span>*成本中心：</span>
+              <Select
+                style={{ flex: 1 }}
+                placeholder="支持模糊查询选择"
+                showSearch
+                allowClear
+                labelInValue
+                value={
+                  costInfo.costCenterCode
+                    ? {
+                        value: costInfo.costCenterCode,
+                        label: costInfo.costCenterCode + ' ' + costInfo.costCenter,
+                      }
+                    : null
+                }
+                defaultActiveFirstOption={false}
+                showArrow={false}
+                filterOption={(input, option) =>
+                  (option?.labelInValue ?? '').toLowerCase().includes(input.toLowerCase())
+                }
+                status={!costInfo.costCenterCode ? 'error' : ''}
+                onSearch={(query) => handleSearch(query)}
+                onChange={handleChange}
+                notFoundContent={fetching ? <Spin size="small" /> : null}
+                fieldNames={{ label: 'labelInValue', value: 'costCenterCode' }}
+                options={options}
+              />
+            </div>
+            <div>
+              <span>*运费归属：</span>
+              <Select
+                showSearch
+                style={{ width: 180 }}
+                placeholder="支持模糊查询选择"
+                value={belongRegionInfo.deptNo}
+                allowClear
+                options={allRegions}
+                fieldNames={{ label: 'deptName', value: 'deptId' }}
+                onChange={(value, option) => changeBelongRegionId(option)}
+                filterOption={(input, option: any) =>
+                  (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+                }
+                className={styles.inputItem}
+                status={!belongRegionInfo.deptNo ? 'error' : ''}
+              />
+            </div>
+          </div> */}
+        </div>
+      </Modal>
+    </>
+  );
+};
+
+export default MergeModal;

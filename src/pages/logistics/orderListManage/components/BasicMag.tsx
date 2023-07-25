@@ -627,6 +627,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
                   showSearch
                   value={belongRegionId}
                   allowClear
+                  disabled={!editable}
                   options={allRegions}
                   onChange={changeBelongRegionId}
                   filterOption={(input, option: any) =>
