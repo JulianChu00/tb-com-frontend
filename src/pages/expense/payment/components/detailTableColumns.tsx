@@ -12,6 +12,14 @@ const goToTransportOrderDetail = (orderNo: string) => {
 // 承运商生猪表头
 export const carrierPigColumns = [
   {
+    title: '成本中心',
+    dataIndex: 'costCenter',
+    key: 'costCenter',
+    width: 200,
+    align: align,
+    ellipsis: true,
+  },
+  {
     title: '承运商名称',
     dataIndex: 'carrierName',
     key: 'carrierName',
@@ -403,6 +411,14 @@ export const carrierPigColumns = [
 ];
 // 承运商饲料表头
 export const carrierFeedColumns = [
+  {
+    title: '成本中心',
+    dataIndex: 'costCenter',
+    key: 'costCenter',
+    width: 200,
+    align: align,
+    ellipsis: true,
+  },
   {
     title: '车牌号',
     dataIndex: 'plateNumber',
@@ -1126,6 +1142,14 @@ export const customerPigColumns = [
 
 // 客户-饲料表头
 export const customerFeedColumns = [
+  {
+    title: '成本中心',
+    dataIndex: 'costCenter',
+    key: 'costCenter',
+    width: 200,
+    align: align,
+    ellipsis: true,
+  },
   {
     title: '结算单号',
     dataIndex: 'settleNo',

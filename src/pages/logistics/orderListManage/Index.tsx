@@ -22,6 +22,7 @@ import {
   getCurrentDate,
   replaceRouteUrl,
 } from '@/utils/utils';
+import { DATE_RANGE } from '@/utils/common';
 import moment from 'moment';
 import type { ProFormInstance } from '@ant-design/pro-components';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
@@ -306,6 +307,9 @@ export default function OrderListManage(props: any) {
       ellipsis: true,
       width: 150,
       align: 'center',
+      fieldProps: {
+        ranges: { ...DATE_RANGE },
+      },
       dataIndex: 'createTime',
       valueType: 'dateRange',
       initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],

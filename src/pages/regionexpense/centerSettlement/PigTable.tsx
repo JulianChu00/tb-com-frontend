@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-05-30 09:21:28
- * @LastEditTime: 2023-06-01 14:50:56
+ * @LastEditTime: 2023-07-18 08:53:27
  */
 /*
  * @fileTile:生猪结算列表
@@ -55,6 +55,7 @@ import { isAHRegion } from '../utils';
 import CreateOA from '../components/CreateOA';
 import { getSapCostCenterList } from '@/services/Logistics';
 import { cloneDeep } from 'lodash';
+import { DATE_RANGE } from '@/utils/common';
 const align = 'center';
 
 interface DataType {
@@ -816,18 +817,16 @@ function PigTable(props: any, ref: any) {
           setFetching(false);
         });
     };
-    timeout = setTimeout(fake, 0);
+    timeout = setTimeout(fake, 500);
   };
-  const handleSearch = (open: boolean, row: any) => {
-    if (open && !row.options?.length) {
+  const handleSearch = (query: string, row: any) => {
+    if (query) {
       setFetching(true);
-      fetch('', row.carrierId, (dataList: any) => {
+      fetch(query, row.carrierId, (dataList: any) => {
         setOptions(dataList);
-        row.options = dataList;
+        // row.options = dataList;
         setFetching(false);
       });
-    } else if (open && row.options?.length) {
-      setOptions(row.options);
     } else {
       setOptions([]);
     }
@@ -890,10 +889,10 @@ function PigTable(props: any, ref: any) {
               (option?.labelInValue ?? '').toLowerCase().includes(input.toLowerCase())
             }
             status={!record.costCenterCode ? 'error' : ''}
-            onDropdownVisibleChange={(open) => handleSearch(open, record)}
-            // onSearch={(value) => handleSearch(value, record.carrierId)}
+            // onDropdownVisibleChange={(open) => handleSearch(open, record)}
+            onSearch={(value) => handleSearch(value, record)}
             onChange={(value, option) => handleChange(option, record, index)}
-            notFoundContent={fetching ? <Spin size="small" /> : '暂无数据'}
+            notFoundContent={fetching ? <Spin size="small" /> : null}
             fieldNames={{ label: 'labelInValue', value: 'costCenterCode' }}
             options={options}
           />
@@ -1613,6 +1612,9 @@ function PigTable(props: any, ref: any) {
       ellipsis: true,
       align: align,
       valueType: 'dateRange',
+      fieldProps: {
+        ranges: { ...DATE_RANGE },
+      },
       // 默认当月1号到今天
       initialValue: [moment().startOf('month').format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
       render: (text: string, record: any) => {
@@ -1659,6 +1661,9 @@ function PigTable(props: any, ref: any) {
       width: 100,
       align: align,
       valueType: 'dateRange',
+      fieldProps: {
+        ranges: { ...DATE_RANGE },
+      },
       hideInTable: true, //不出现在表格列中
     },
     {
@@ -1738,6 +1743,9 @@ function PigTable(props: any, ref: any) {
       width: 100,
       align: align,
       valueType: 'dateRange',
+      fieldProps: {
+        ranges: { ...DATE_RANGE },
+      },
       hideInTable: true, //不出现在表格列中
     },
 
