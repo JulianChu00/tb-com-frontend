@@ -13,7 +13,7 @@
  * @LastEditTime: 2023-06-01 08:01:36
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
-import { Modal, Select, Tooltip, message, InputNumber, Spin } from 'antd';
+import { Modal, Select, Tooltip, message, InputNumber, Spin, Input } from 'antd';
 import { history, useActivate } from 'umi';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
@@ -193,6 +193,8 @@ function PigTable(props: any, ref: any) {
   const [paymentFlag, setPaymentFlag] = useState('0'); // 付款申请单状态
   const [options, setOptions] = useState([]);
   const [fetching, setFetching] = useState(false);
+  const [costModalOpen, setCostModalOpen] = useState(false);
+  const [curRow, setCurRow] = useState({});
 
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
@@ -803,7 +805,7 @@ function PigTable(props: any, ref: any) {
               const newData = res.data?.map((val: any) => {
                 return {
                   ...val,
-                  labelInValue: val.costCenterCode + ' ' + val.costCenter,
+                  labelInValue: val.costCenter + ' ' + val.costCenterCode,
                 };
               });
               callback(newData || []);
@@ -819,6 +821,10 @@ function PigTable(props: any, ref: any) {
     };
     timeout = setTimeout(fake, 500);
   };
+  const onSearch = (row: any) => {
+    setCostModalOpen(true);
+    setCurRow(row);
+  };
   const handleSearch = (query: string, row: any) => {
     if (query) {
       setFetching(true);
@@ -831,7 +837,7 @@ function PigTable(props: any, ref: any) {
       setOptions([]);
     }
   };
-  const handleChange = (option: any, row: any, index: number) => {
+  const handleChange = (option: any, row: any) => {
     const newData = cloneDeep(tableData);
     const { costCenter, costCenterCode, profitCenter, profitCenterCode } = option || {};
     const obj = {
@@ -841,6 +847,7 @@ function PigTable(props: any, ref: any) {
       profitCenter,
       profitCenterCode,
     };
+    const index = tableData.findIndex((val) => val.id == row.id);
     newData.splice(index, 1, obj);
     setTableData(newData);
     modifyCostCenter(obj).then((res: any) => {
@@ -869,32 +876,13 @@ function PigTable(props: any, ref: any) {
       // fixed: 'left',
       render: (text: string, record: any, index: number) => {
         return (
-          <Select
-            style={{ minWidth: 180, maxWidth: 300, width: '100%' }}
+          <Input
             placeholder="支持模糊查询选择"
-            showSearch
-            labelInValue
-            allowClear={false}
+            readOnly
+            onFocus={() => onSearch(record, index)}
             value={
-              record.costCenterCode
-                ? {
-                    value: record.costCenterCode,
-                    label: record.costCenterCode + ' ' + record.costCenter,
-                  }
-                : null
+              record.costCenterCode ? record.costCenter + ' ' + record.costCenterCode : undefined
             }
-            defaultActiveFirstOption={false}
-            showArrow={false}
-            filterOption={(input, option) =>
-              (option?.labelInValue ?? '').toLowerCase().includes(input.toLowerCase())
-            }
-            status={!record.costCenterCode ? 'error' : ''}
-            // onDropdownVisibleChange={(open) => handleSearch(open, record)}
-            onSearch={(value) => handleSearch(value, record)}
-            onChange={(value, option) => handleChange(option, record, index)}
-            notFoundContent={fetching ? <Spin size="small" /> : null}
-            fieldNames={{ label: 'labelInValue', value: 'costCenterCode' }}
-            options={options}
           />
         );
       },
@@ -1952,6 +1940,44 @@ function PigTable(props: any, ref: any) {
       {nodeModalVisible ? <NodeMsgModal {...nodeMsgModalProps} /> : ''}
       {/* 人工计算 */}
       {manualCalculationVisible ? <ManualCalculationModal {...manualCalculationProps} /> : ''}
+      {/* 选择成本中心 */}
+      <Modal
+        title="选择成本中心"
+        visible={costModalOpen}
+        centered
+        destroyOnClose
+        width={900}
+        onOk={() => setCostModalOpen(false)}
+        onCancel={() => setCostModalOpen(false)}
+      >
+        <Select
+          style={{ width: '100%' }}
+          placeholder="支持模糊查询选择"
+          showSearch
+          labelInValue
+          autoFocus
+          allowClear={false}
+          defaultValue={
+            curRow.costCenterCode
+              ? {
+                  value: curRow.costCenterCode,
+                  label: curRow.costCenter + ' ' + curRow.costCenterCode,
+                }
+              : null
+          }
+          defaultActiveFirstOption={false}
+          showArrow={false}
+          filterOption={(input, option) =>
+            (option?.labelInValue ?? '').toLowerCase().includes(input.toLowerCase())
+          }
+          status={!curRow.costCenterCode ? 'error' : ''}
+          onSearch={(value) => handleSearch(value, curRow)}
+          onChange={(value, option) => handleChange(option, curRow)}
+          notFoundContent={fetching ? <Spin size="small" /> : null}
+          fieldNames={{ label: 'labelInValue', value: 'costCenterCode' }}
+          options={options}
+        />
+      </Modal>
 
       <ProTable
         className={styles.proTable}
