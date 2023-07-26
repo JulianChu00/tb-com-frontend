@@ -3,7 +3,7 @@
  * @Description:客户结算单-饲料
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2023-04-27 15:49:47
+ * @LastEditTime: 2023-07-18 08:52:11
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -41,6 +41,7 @@ import NodeMsgModal from '../components/NodeMsgModal';
 import ManualCalculationModal from '../components/ManualCalculationModal';
 import { LeftStatusAction, RightNormalAction } from '../components/TableAction';
 import PaginationIndex from '../components/PaginationIndex';
+import { DATE_RANGE } from '@/utils/common';
 
 const align = 'center';
 
@@ -1259,6 +1260,9 @@ function FeedTable(props: any, ref: any) {
       ellipsis: true,
       align: align,
       valueType: 'dateRange',
+      fieldProps: {
+        ranges: { ...DATE_RANGE },
+      },
       // 默认当月1号到今天
       initialValue: [moment().startOf('month').format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
       render: (text: string, record: any) => {
@@ -1305,6 +1309,9 @@ function FeedTable(props: any, ref: any) {
       width: 100,
       align: align,
       valueType: 'dateRange',
+      fieldProps: {
+        ranges: { ...DATE_RANGE },
+      },
       hideInTable: true, //不出现在表格列中
     },
     {
@@ -1384,6 +1391,10 @@ function FeedTable(props: any, ref: any) {
       width: 100,
       align: align,
       valueType: 'dateRange',
+      fieldProps: {
+        ranges: { ...DATE_RANGE },
+      },
+    
       hideInTable: true, //不出现在表格列中
     },
     {

@@ -6,7 +6,7 @@
  * @LastEditTime: 2023-06-01 13:28:56
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
-import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Spin } from 'antd';
+import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Spin, Input } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
 import { useActivate } from 'umi';
@@ -46,6 +46,7 @@ import { getCarList, getCompanyOrigin } from '@/services/Basic';
 import { queryAllCompany } from '@/services/Freight';
 import { getSapCostCenterList } from '@/services/Logistics';
 import { cloneDeep } from 'lodash';
+import { DATE_RANGE } from '@/utils/common';
 
 const align = 'center';
 
@@ -178,6 +179,8 @@ function FeedTable(props: any, ref: any) {
   const [paymentFlag, setPaymentFlag] = useState('0'); // 付款申请单状态
   const [options, setOptions] = useState([]);
   const [fetching, setFetching] = useState(false);
+  const [costModalOpen, setCostModalOpen] = useState(false);
+  const [curRow, setCurRow] = useState({});
 
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
@@ -840,7 +843,7 @@ function FeedTable(props: any, ref: any) {
               const newData = res.data?.map((val: any) => {
                 return {
                   ...val,
-                  labelInValue: val.costCenterCode + ' ' + val.costCenter,
+                  labelInValue: val.costCenter + ' ' + val.costCenterCode,
                 };
               });
               callback(newData || []);
@@ -855,6 +858,10 @@ function FeedTable(props: any, ref: any) {
         });
     };
     timeout = setTimeout(fake, 500);
+  };
+  const onSearch = (row: any) => {
+    setCostModalOpen(true);
+    setCurRow(row);
   };
   const handleSearch = (query: string, row: any) => {
     if (query) {
@@ -938,32 +945,13 @@ function FeedTable(props: any, ref: any) {
       render: (text: string, record: any, index: number) => {
         if (record.id === editRowkey) {
           return (
-            <Select
-              style={{ minWidth: 180, maxWidth: 300, width: '100%' }}
+            <Input
               placeholder="支持模糊查询选择"
-              showSearch
-              labelInValue
-              allowClear={false}
+              readOnly
+              onFocus={() => onSearch(record)}
               value={
-                record.costCenterCode
-                  ? {
-                      value: record.costCenterCode,
-                      label: record.costCenterCode + ' ' + record.costCenter,
-                    }
-                  : null
+                record.costCenterCode ? record.costCenter + ' ' + record.costCenterCode : undefined
               }
-              defaultActiveFirstOption={false}
-              showArrow={false}
-              filterOption={(input, option) =>
-                (option?.labelInValue ?? '').toLowerCase().includes(input.toLowerCase())
-              }
-              status={!record.costCenterCode ? 'error' : ''}
-              // onDropdownVisibleChange={(open) => handleSearch(open, record)}
-              onSearch={(value) => handleSearch(value, record)}
-              onChange={(value, option) => handleInputChange(option, 'costCenterCode', record.id)}
-              notFoundContent={fetching ? <Spin size="small" /> : null}
-              fieldNames={{ label: 'labelInValue', value: 'costCenterCode' }}
-              options={options}
             />
           );
         }
@@ -1480,6 +1468,9 @@ function FeedTable(props: any, ref: any) {
       ellipsis: true,
       align: align,
       valueType: 'dateRange',
+      fieldProps: {
+        ranges: { ...DATE_RANGE },
+      },
       initialValue: [moment().startOf('month').format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
       render: (text: string, record: any) => {
         return (
@@ -1524,6 +1515,9 @@ function FeedTable(props: any, ref: any) {
       width: 100,
       align: align,
       valueType: 'dateRange',
+      fieldProps: {
+        ranges: { ...DATE_RANGE },
+      },
       hideInTable: true, //不出现在表格列中
     },
     {
@@ -1600,6 +1594,9 @@ function FeedTable(props: any, ref: any) {
       width: 100,
       align: align,
       valueType: 'dateRange',
+      fieldProps: {
+        ranges: { ...DATE_RANGE },
+      },
       hideInTable: true, //不出现在表格列中
     },
 
@@ -1754,7 +1751,44 @@ function FeedTable(props: any, ref: any) {
       {nodeModalVisible ? <NodeMsgModal {...nodeMsgModalProps} /> : ''}
       {/* 人工计算 */}
       {manualCalculationVisible ? <ManualCalculationModal {...manualCalculationProps} /> : ''}
-
+      {/* 选择成本中心 */}
+      <Modal
+        title="选择成本中心"
+        visible={costModalOpen}
+        centered
+        destroyOnClose
+        width={900}
+        onOk={() => setCostModalOpen(false)}
+        onCancel={() => setCostModalOpen(false)}
+      >
+        <Select
+          style={{ width: '100%' }}
+          placeholder="支持模糊查询选择"
+          showSearch
+          labelInValue
+          autoFocus
+          allowClear={false}
+          defaultValue={
+            curRow.costCenterCode
+              ? {
+                  value: curRow.costCenterCode,
+                  label: curRow.costCenter + ' ' + curRow.costCenterCode,
+                }
+              : null
+          }
+          defaultActiveFirstOption={false}
+          showArrow={false}
+          filterOption={(input, option) =>
+            (option?.labelInValue ?? '').toLowerCase().includes(input.toLowerCase())
+          }
+          status={!curRow.costCenterCode ? 'error' : ''}
+          onSearch={(value) => handleSearch(value, curRow)}
+          onChange={(value, option) => handleInputChange(option, 'costCenterCode', curRow.id)}
+          notFoundContent={fetching ? <Spin size="small" /> : null}
+          fieldNames={{ label: 'labelInValue', value: 'costCenterCode' }}
+          options={options}
+        />
+      </Modal>
       <ProTable
         className={styles.proTable}
         rowSelection={rowSelection}

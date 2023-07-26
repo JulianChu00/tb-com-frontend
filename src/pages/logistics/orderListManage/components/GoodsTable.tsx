@@ -11,6 +11,7 @@ import type { FormInstance } from 'antd/es/form';
 import { Table, Select, Popconfirm, Input, Form, Space, InputNumber, InputRef } from 'antd';
 import { PlusOutlined, MinusOutlined } from '@ant-design/icons';
 import './goodsTable.less';
+import DraggableModal from './DraggableModal';
 const EditableContext = React.createContext<FormInstance<any> | null>(null);
 
 interface Item {
@@ -234,6 +235,8 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     allFeedType,
   } = props;
   const orderGoods = detailInfo.orderGoods || [];
+  const proOrderChange = detailInfo.proOrderChange;
+  const [draggableOpen, setDraggableOpen] = useState(false);
   orderGoods?.forEach((val) => {
     val.goodsNumber && (val.goodsNumber = parseInt(val.goodsNumber));
     val.goodsAvgWeight && (val.goodsAvgWeight = Number(val.goodsAvgWeight.toFixed(2)));
@@ -597,9 +600,21 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
   });
   return (
     <div style={{ marginTop: 16 }}>
-      <span className="tips">
-        提示：如果存在多种货物，请每一个单独一行进行维护（每一个料号也需要区分），务必不要混在一行！
-      </span>
+      <DraggableModal
+        detailInfo={detailInfo}
+        draggableOpen={draggableOpen}
+        setDraggableOpen={setDraggableOpen}
+      />
+      {proOrderChange ? (
+        <span className="tips">
+          提示：生产端提报的需求发生变化，请点击查看变化情况【
+          <a style={{ textDecoration: 'underline' }} onClick={() => setDraggableOpen(true)}>
+            {proOrderChange?.baseinfo?.length ? '基本信息' : '货物信息'}：
+            {proOrderChange?.baseinfo?.[0]?.content || proOrderChange?.goodsinfo?.[0]?.content}...
+          </a>
+          】
+        </span>
+      ) : null}
       <Table
         dataSource={orderGoods}
         rowKey="id"
@@ -608,6 +623,9 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
         size="small"
         bordered
       />
+      <span className="tips">
+        提示：如果存在多种货物，请每一个单独一行进行维护（每一个料号也需要区分），务必不要混在一行！
+      </span>
     </div>
   );
 };
