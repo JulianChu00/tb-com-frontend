@@ -214,9 +214,13 @@ const MergeModal: React.FC = (prop: any) => {
       },
     },
     {
-      title: '序号',
+      title: (
+        <span>
+          {selectedRowKeys.length}/{dataSource.length}条
+        </span>
+      ),
       dataIndex: 'index',
-      width: 60,
+      width: 80,
       search: false,
       render: (text, record, index) => {
         return <span>{index + 1}</span>;
@@ -269,6 +273,7 @@ const MergeModal: React.FC = (prop: any) => {
         return (
           <Button
             type="link"
+            size="small"
             disabled={record.mergeStatus == 1}
             onClick={() => {
               adjust(record);
