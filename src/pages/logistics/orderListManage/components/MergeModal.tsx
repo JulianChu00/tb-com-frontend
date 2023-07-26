@@ -92,6 +92,8 @@ const MergeModal: React.FC = (prop: any) => {
         if (res.code == 200) {
           message.success(`合单成功，订单编号：${res.data}`);
           refreshData();
+        } else {
+          message.error(res.msg);
         }
       })
       .finally(() => {
@@ -113,7 +115,7 @@ const MergeModal: React.FC = (prop: any) => {
     onChange: handleRowSelect,
     fixed: true,
     getCheckboxProps: (record: any) => ({
-      disabled: record.mergeStatus === 1, // Column configuration not to be checked
+      disabled: record.mergeStatus === 1,
       name: record.id,
     }),
   };
@@ -128,6 +130,8 @@ const MergeModal: React.FC = (prop: any) => {
             it.randomId = randomString(32);
           });
           setDatasource(res.data || []);
+        } else {
+          message.error(res.msg);
         }
       })
       .finally(() => setLoading(false));
@@ -142,7 +146,7 @@ const MergeModal: React.FC = (prop: any) => {
   const handleAdjustCancel = () => {
     setAdjustOpen(false);
   };
-  // 合单确认
+  // 待合并预订单查询
   const submit = (params: any) => {
     const { dateRange, searchValue } = params;
     getList({
@@ -383,7 +387,7 @@ const MergeModal: React.FC = (prop: any) => {
           <Space>
             已选择预订单：
             <Switch checked={switchFlag} onChange={onSwitchChange} />
-            <span>*开启过滤已处理预订单，则搜索时不展示</span>
+            <span className={styles.tip}>*开启过滤已处理预订单，则搜索时不展示</span>
           </Space>
           <ProTable
             columns={columns}
@@ -400,11 +404,8 @@ const MergeModal: React.FC = (prop: any) => {
             pagination={false}
             rowSelection={rowSelection}
             dataSource={dataSource}
-            // dragSortKey="sort"
             tableAlertRender={false}
             options={false}
-            // dragSortHandlerRender={dragHandleRender}
-            // onDragSortEnd={handleDragSortEnd}
             onReset={reset}
             onSubmit={submit}
           />

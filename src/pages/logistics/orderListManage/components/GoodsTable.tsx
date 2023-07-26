@@ -235,7 +235,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     allFeedType,
   } = props;
   const orderGoods = detailInfo.orderGoods || [];
-  const proOrderChange = detailInfo.proOrderChange || {};
+  const proOrderChange = detailInfo.proOrderChange;
   const [draggableOpen, setDraggableOpen] = useState(false);
   orderGoods?.forEach((val) => {
     val.goodsNumber && (val.goodsNumber = parseInt(val.goodsNumber));
