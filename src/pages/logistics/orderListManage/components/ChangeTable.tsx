@@ -1,17 +1,40 @@
-import React from 'react';
-import { Table, Modal } from 'antd';
+import React, { useEffect, useState } from 'react';
+import { Table, Modal, ConfigProvider, message } from 'antd';
+import zhCN from 'antd/es/locale/zh_CN';
+import { orderListChange } from '@/services/Logistics';
 
 interface ChangeTableProps {
-  dataSource: any;
+  orderNo: string;
 }
 const ChangeTable: React.FC<ChangeTableProps> = (props) => {
-  const { dataSource } = props;
+  const { orderNo } = props;
+  const [dataSource, setDataSource] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  const viewChange = () => {
+    setLoading(true);
+    orderListChange({ orderNo })
+      .then((res: any) => {
+        if (res.code == 200) {
+          setDataSource(res.data || []);
+        } else {
+          message.error(res.msg);
+        }
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  };
+  useEffect(() => {
+    viewChange();
+  }, [orderNo]);
+
   const columns = [
     {
       title: '序号',
       align: 'center',
       dataIndex: '',
-      width: 100,
+      width: 60,
       render: (text: any, record: any, index: number) => {
         return <span>{index + 1}</span>;
       },
@@ -19,30 +42,30 @@ const ChangeTable: React.FC<ChangeTableProps> = (props) => {
     {
       title: '变动时间',
       align: 'center',
-      dataIndex: 'date',
+      dataIndex: 'createTime',
       width: 160,
-      // render: (text: any, { needSubsidy }: any) => {
-      //   return <span style={{ color: highLine && needSubsidy ? 'blue' : 'initial' }}>{text}</span>;
-      // },
+      render: (text: any) => {
+        return <span>{text || '-'}</span>;
+      },
     },
     {
       title: '变动内容',
       align: 'center',
-      dataIndex: 'info',
-      // width: 180,
-      // render: (text: any, { needSubsidy }: any) => {
-      //   return (
-      //     <span style={{ color: highLine && needSubsidy ? 'blue' : 'initial' }}>{text || '-'}</span>
-      //   );
-      // },
+      dataIndex: 'content',
     },
   ];
 
   return (
-    <div>
-      <Table dataSource={dataSource} columns={columns} bordered size="small" rowKey="id" />
-      {/* <div style={{ color: 'red', marginTop: 10 }}>{tip}</div> */}
-    </div>
+    <ConfigProvider locale={zhCN}>
+      <Table
+        dataSource={dataSource}
+        loading={loading}
+        columns={columns}
+        bordered
+        size="small"
+        rowKey="id"
+      />
+    </ConfigProvider>
   );
 };
 export default ChangeTable;

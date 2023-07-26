@@ -12,7 +12,13 @@ import {
   urgentStatusList,
 } from '@/utils/common';
 import { getOwnRoleRegionList } from '@/services/Common';
-import { batchCancel, batchDelete, getModelFile, getOrderList } from '@/services/Logistics';
+import {
+  batchCancel,
+  batchDelete,
+  getModelFile,
+  getOrderList,
+  orderListChange,
+} from '@/services/Logistics';
 
 import UploadFileModal from '@/components/Upload/UploadFileModal';
 import {
@@ -118,32 +124,14 @@ export default function OrderListManage(props: any) {
     }
     return () => {};
   }, [dispatcher, from]);
-  const viewChange = () => {
-    // const params = getQueryParams();
-    // calcGuaranteeList({ ...params, carChildPropertyCodeList: 4 })
-    //   .then((res: any) => {
-    //     setLoading(false);
-    //     if (res.code == 200) {
-    //       const dataList = res.data || [];
+  const viewChange = (orderNo: string) => {
     Modal.info({
       title: '查看变动记录',
-      content: (
-        <ChangeTable
-          dataSource={[{ id: 1, date: '2023-07-19 16:00', info: '料号发生变化【848】->【858】' }]}
-        />
-      ),
-      onOk() {},
+      content: <ChangeTable orderNo={orderNo} />,
+      maskClosable: true,
       width: 700,
       okText: '关闭',
     });
-    // } else {
-    //   message.error(res.msg);
-    // }
-    // })
-    // .catch((err) => {
-    //   message.error(err);
-    //   setLoading(false);
-    // });
   };
   const columns = [
     {
@@ -153,6 +141,17 @@ export default function OrderListManage(props: any) {
       dataIndex: 'fileName',
       width: 200,
       formItemProps: { label: '文件名/编号' },
+      renderText: (text, record) => {
+        return (
+          <span
+            style={{
+              color: record.preOrderFlag == 1 && record.changeStatus == 1 ? 'red' : 'inherit',
+            }}
+          >
+            {text}
+          </span>
+        );
+      },
     },
     {
       title: '订单编号',
@@ -401,11 +400,11 @@ export default function OrderListManage(props: any) {
       ellipsis: true,
       align: 'center',
       hideInTable: true,
-      key: 'predetermine',
+      key: 'preOrderFlag',
       valueType: 'checkbox',
       valueEnum: {
-        1: { text: '饲料预订单' },
-        2: { text: '猪只预定单' },
+        '1': { text: '饲料预订单' },
+        '2': { text: '猪只预定单' },
       },
     },
     {
@@ -420,7 +419,7 @@ export default function OrderListManage(props: any) {
         return (
           <div>
             {record.preOrderFlag == 1 ? (
-              <Button type="link" size="small" onClick={viewChange}>
+              <Button type="link" size="small" onClick={() => viewChange(record.orderNo)}>
                 查看变动
               </Button>
             ) : null}
@@ -731,7 +730,7 @@ export default function OrderListManage(props: any) {
           if (formParams.createBy) formParams.createBy = formParams.createBy.trim();
           if (formParams.fileName) formParams.fileName = formParams.fileName.trim();
           if (formParams.orderNo) formParams.orderNo = formParams.orderNo.trim();
-          if (formParams.predetermine) formParams.predetermine = formParams.predetermine.toString();
+          if (formParams.preOrderFlag) formParams.preOrderFlag = formParams.preOrderFlag.toString();
           // delete params.current;
           delete formParams.createTime;
           setIsDelDisabled(formParams?.dataStatus != 2);
