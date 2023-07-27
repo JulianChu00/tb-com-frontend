@@ -5,7 +5,7 @@
  * @Date: 2022-07-14 15:10:49
  * @LastEditTime: 2022-07-14 15:13:47
  */
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Input, Divider, Select, Spin, Modal, Image, message } from 'antd';
 import type { InputRef } from 'antd';
 import type { BaseSelectRef } from 'rc-select';
@@ -76,7 +76,6 @@ export default function OtherMsg(props: any) {
   };
 
   const handleChange = (newValue: string, option: any) => {
-    console.log(inputRef, selectRef);
     const { costCenter, costCenterCode, profitCenter, profitCenterCode } = option || {};
     const obj = {
       ...transportOrderInfo,
@@ -94,7 +93,7 @@ export default function OtherMsg(props: any) {
         title="选择成本中心"
         visible={costModalOpen}
         centered
-        destroyOnClose={true}
+        destroyOnClose
         width={900}
         onOk={() => setCostModalOpen(false)}
         onCancel={() => setCostModalOpen(false)}
@@ -104,7 +103,7 @@ export default function OtherMsg(props: any) {
           placeholder="支持模糊查询选择"
           showSearch
           labelInValue
-          autoFocus={false}
+          autoFocus
           ref={selectRef}
           allowClear={false}
           defaultValue={
@@ -120,7 +119,7 @@ export default function OtherMsg(props: any) {
           filterOption={(input, option) =>
             (option?.labelInValue ?? '').toLowerCase().includes(input.toLowerCase())
           }
-          status={!transportOrderInfo.costCenterCode ? 'error' : ''}
+          status={!transportOrderInfo.costCenterCode && !specialRoles ? 'error' : ''}
           onSearch={(value) => handleSearch(value)}
           onChange={handleChange}
           notFoundContent={fetching ? <Spin size="small" /> : null}
@@ -142,7 +141,6 @@ export default function OtherMsg(props: any) {
               setCostModalOpen(true);
               inputRef.current?.blur();
               setTimeout(() => {
-                console.log(inputRef, selectRef);
                 selectRef.current?.focus();
               }, 0);
             }}

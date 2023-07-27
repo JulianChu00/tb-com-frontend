@@ -6,6 +6,8 @@
  * @LastEditTime: 2023-06-01 13:28:56
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
+import type { InputRef } from 'antd';
+import type { BaseSelectRef } from 'rc-select';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Spin, Input } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
@@ -39,7 +41,6 @@ import {
   carrierFeedSapSave,
   carrierFeedRollback,
   carrierFeedManuallyModify,
-  modifyCostCenter,
 } from '@/services/Expense';
 import { getDQCheck, getDQCWBCheck, DEFAULT_FORMAT, combinationParams } from '../../expense/util';
 import { getCarList, getCompanyOrigin } from '@/services/Basic';
@@ -139,6 +140,7 @@ function formatCompanyData(data: any) {
 }
 let timeout: ReturnType<typeof setTimeout> | null;
 let currentValue: string;
+
 function FeedTable(props: any, ref: any) {
   useImperativeHandle(ref, () => ({
     handleSapSave,
@@ -148,6 +150,8 @@ function FeedTable(props: any, ref: any) {
   useActivate(() => {
     if (!sessionStorage.getItem('alive')) handleReset();
   });
+  const inputRef = useRef<InputRef>(null);
+  const selectRef = useRef<BaseSelectRef>(null);
   const { currentUser, activeKey } = props;
   const currentUserRole = currentUser.roles || [];
 
@@ -862,6 +866,10 @@ function FeedTable(props: any, ref: any) {
   const onSearch = (row: any) => {
     setCostModalOpen(true);
     setCurRow(row);
+    inputRef.current?.blur();
+    setTimeout(() => {
+      selectRef.current?.focus();
+    }, 0);
   };
   const handleSearch = (query: string, row: any) => {
     if (query) {
@@ -948,6 +956,7 @@ function FeedTable(props: any, ref: any) {
             <Input
               placeholder="支持模糊查询选择"
               readOnly
+              ref={inputRef}
               onFocus={() => onSearch(record)}
               value={
                 record.costCenterCode ? record.costCenter + ' ' + record.costCenterCode : undefined
@@ -1767,6 +1776,7 @@ function FeedTable(props: any, ref: any) {
           showSearch
           labelInValue
           autoFocus
+          ref={selectRef}
           allowClear={false}
           defaultValue={
             curRow.costCenterCode

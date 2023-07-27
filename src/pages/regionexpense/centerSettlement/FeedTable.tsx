@@ -13,6 +13,8 @@
  * @LastEditTime: 2023-06-01 14:26:49
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
+import type { InputRef } from 'antd';
+import type { BaseSelectRef } from 'rc-select';
 import { Modal, Select, Tooltip, message, InputNumber, Spin, Input } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
@@ -159,6 +161,9 @@ function FeedTable(props: any, ref: any) {
   useActivate(() => {
     if (!sessionStorage.getItem('alive')) handleReset();
   });
+  const inputRef = useRef<InputRef>(null);
+  const selectRef = useRef<BaseSelectRef>(null);
+
   const { currentUser, activeKey } = props;
   const currentUserRole = currentUser.roles || [];
   const currentUserDepts = currentUser.depts || [];
@@ -831,6 +836,10 @@ function FeedTable(props: any, ref: any) {
   const onSearch = (row: any) => {
     setCostModalOpen(true);
     setCurRow(row);
+    inputRef.current?.blur();
+    setTimeout(() => {
+      selectRef.current?.focus();
+    }, 0);
   };
   const handleSearch = (query: string, row: any) => {
     if (query) {
@@ -913,6 +922,7 @@ function FeedTable(props: any, ref: any) {
           <Input
             placeholder="支持模糊查询选择"
             readOnly
+            ref={inputRef}
             onFocus={() => onSearch(record)}
             value={
               record.costCenterCode ? record.costCenter + ' ' + record.costCenterCode : undefined
@@ -1770,6 +1780,7 @@ function FeedTable(props: any, ref: any) {
           showSearch
           labelInValue
           autoFocus
+          ref={selectRef}
           allowClear={false}
           defaultValue={
             curRow.costCenterCode
