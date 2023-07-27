@@ -11,7 +11,13 @@ import { ActionType, GridContent, ProFormInstance, ProList } from '@ant-design/p
 import { Button, Space, Modal, Select, message, Radio, Dropdown, AutoComplete } from 'antd';
 import { SwapOutlined } from '@ant-design/icons';
 import styles from './transportOrderStyle.less';
-import { DATE_RANGE, IMAGE_PATH, infoType, orderTypeList, transportStatusColor } from '@/utils/common';
+import {
+  DATE_RANGE,
+  IMAGE_PATH,
+  infoType,
+  orderTypeList,
+  transportStatusColor,
+} from '@/utils/common';
 import {
   getTransportOrderList,
   getCarrierList,
@@ -568,7 +574,7 @@ export default function Index(props: any) {
             width: 150,
             valueType: 'dateRange',
             fieldProps: {
-              ranges: {...DATE_RANGE},
+              ranges: { ...DATE_RANGE },
             },
             initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
           },
@@ -595,7 +601,7 @@ export default function Index(props: any) {
             ellipsis: true,
             width: 150,
             valueType: 'dateRange',
-            ranges: {...DATE_RANGE},
+            ranges: { ...DATE_RANGE },
             // initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
           },
           unLoadingPlace: {
