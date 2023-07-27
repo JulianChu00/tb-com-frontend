@@ -3,20 +3,21 @@
  * @Description: 预订单变动记录
  * @Autor: zsf
  * @Date: 2023-07-25 16:38:10
- * @LastEditTime: 2023-07-25 16:52:11
+ * @LastEditTime: 2023-07-25 16:58:32
  */
 
 import React, { useState, useRef, useEffect } from 'react';
 import { Button, message, Tag } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
-import { fileTypeList, logisticsOrderStatusList } from '@/utils/common';
+import { DATE_RANGE, fileTypeList, logisticsOrderStatusList } from '@/utils/common';
 import { getFormatDate, exportData, downloadUrl } from '@/utils/utils';
 import { getFileList } from '@/services/Logistics';
 import { Users, selectAllUserUndownDept } from '@/services/System';
 import { useModel } from 'umi';
 import { LoadingG } from '@/components/Loading';
 import moment from 'moment';
+import styles from '@/pages/commonStyle.less'
 // 格式化字典接口数据成valueEnum格式（对象格式）
 function formatDictData(data: any) {
   const obj = {};
@@ -102,6 +103,9 @@ export default function FileManage(props: any) {
       search: false,
       ellipsis: true,
       dataIndex: 'filePath',
+      render: (text: string, record: any) => {
+        return <span className={styles.operateText}>ssss</span>;
+      },
     },
     {
       title: '原因',
@@ -130,9 +134,12 @@ export default function FileManage(props: any) {
       ellipsis: true,
       width: 100,
       align: 'center',
-      dataIndex: 'employeeNo',
+      dataIndex: 'createTime',
       valueType: 'dateRange',
       order: 1,
+      fieldProps: {
+        ranges: { ...DATE_RANGE },
+      },
       initialValue: [moment().startOf('month'), moment(new Date())],
       render: (text: any, record: any) => {
         return <span>{getFormatDate(record.createTime)}</span>;
@@ -245,7 +252,7 @@ export default function FileManage(props: any) {
             fileCreateDateEnd: fileCreateTime && fileCreateTime.length ? fileCreateTime[1] : '',
 
             fileCreateId: fileCreateId === '0' ? '' : fileCreateId,
-            deptId: fileCreateId === '0' ? deptId : selectUser?.deptId,
+            deptId: 100,
           };
           delete params.current;
           return getFileList(newParams);

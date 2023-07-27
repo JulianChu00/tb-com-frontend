@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 15:46:27
- * @LastEditTime: 2022-09-14 10:35:06
+ * @LastEditTime: 2023-07-26 13:56:18
  */
 
 import { apiPost, apiGet } from '@/utils/axiosFn';
@@ -145,4 +145,21 @@ export const updateMsgStatus = async (noticeInfoId: any) => {
 // 查询未读消息数量
 export const qryNoticeUnreadCount = async () => {
   return await apiGet(`/logistics/notice/qryNoticeUnreadCount`, {});
+};
+// 参数管理-查询
+export const breedingRegionList = async (params: any) => {
+  const data: any = await apiGet(`/logistics/bizParam/list`, params);
+  return {
+    success: true,
+    data: data.rows,
+    total: data.total,
+  };
+};
+// 参数管理-关联大区
+export const breedingRegionEdit = async (data: any) => {
+  return await apiPost(`/logistics/bizParam/edit`, data);
+};
+// 参数管理-批量更新
+export const syncBreedingRegion = async () => {
+  return await apiPost(`/logistics/bizParam/syncBreedingRegion`, {});
 };
