@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Button, message, Modal } from 'antd';
+import { Button, Checkbox, message, Modal, Space } from 'antd';
 import { history, useActivate } from 'umi';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType } from '@ant-design/pro-table';
@@ -12,7 +12,13 @@ import {
   urgentStatusList,
 } from '@/utils/common';
 import { getOwnRoleRegionList } from '@/services/Common';
-import { batchCancel, batchDelete, getModelFile, getOrderList } from '@/services/Logistics';
+import {
+  batchCancel,
+  batchDelete,
+  getModelFile,
+  getOrderList,
+  orderListChange,
+} from '@/services/Logistics';
 
 import UploadFileModal from '@/components/Upload/UploadFileModal';
 import {
@@ -26,6 +32,9 @@ import { DATE_RANGE } from '@/utils/common';
 import moment from 'moment';
 import type { ProFormInstance } from '@ant-design/pro-components';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
+import ChangeTable from './components/ChangeTable';
+import MergeModal from './components/MergeModal';
+import Demo from './components/Demo';
 interface DataType {
   key: React.Key;
   name: string;
@@ -49,12 +58,21 @@ export default function OrderListManage(props: any) {
   const [selectedRows, setSelectedRows] = useState<DataType[]>([]); // 已选择的rows
   const [delModal, setDelModal] = useState(false); // 批量删除弹窗
   const [cancelModal, setCancelModal] = useState(false); // 批量取消弹窗
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const toOrderDetail = ({ orderNo }: any) => {
     sessionStorage.setItem('alive', '1');
     history.push({
       pathname: '/logistics/order/dispatch',
       query: { orderNo, from: 'orderList' },
+    });
+  };
+  // 跳转详情页并聚焦编辑项
+  const toOrderDetailAndEdit = ({ orderNo }: any, focus: string) => {
+    sessionStorage.setItem('alive', '1');
+    history.push({
+      pathname: '/logistics/order/dispatch',
+      query: { orderNo, from: 'orderList', focus },
     });
   };
   // 新增订单
@@ -106,13 +124,34 @@ export default function OrderListManage(props: any) {
     }
     return () => {};
   }, [dispatcher, from]);
+  const viewChange = (orderNo: string) => {
+    Modal.info({
+      title: '查看变动记录',
+      content: <ChangeTable orderNo={orderNo} />,
+      maskClosable: true,
+      width: 700,
+      okText: '关闭',
+    });
+  };
   const columns = [
     {
-      title: '文件名',
+      title: '文件名/数据唯一编号',
       ellipsis: true,
       align: 'center',
       dataIndex: 'fileName',
       width: 200,
+      formItemProps: { label: '文件名/编号' },
+      renderText: (text, record) => {
+        return (
+          <span
+            style={{
+              color: record.preOrderFlag == 1 && record.changeStatus == 1 ? 'red' : 'inherit',
+            }}
+          >
+            {text}
+          </span>
+        );
+      },
     },
     {
       title: '订单编号',
@@ -132,12 +171,22 @@ export default function OrderListManage(props: any) {
       initialValue: '0',
     },
     {
-      title: '装货点地址',
+      title: '货物信息',
+      width: 150,
+      ellipsis: true,
+      dataIndex: 'goodsInfo',
+      align: 'center',
+      render: (text) => {
+        return <span>{text}</span>;
+      },
+    },
+    {
+      title: '装货场',
       width: 150,
       ellipsis: true,
       align: 'center',
       search: false,
-      dataIndex: 'loadingPlace',
+      dataIndex: 'loadingFarm',
     },
     {
       title: '装货时间',
@@ -146,24 +195,45 @@ export default function OrderListManage(props: any) {
       search: false,
       align: 'center',
       dataIndex: 'loadingTime',
+      render: (text: any, record: any) => {
+        return !record.loadingTime ? (
+          <a
+            style={{ color: '#1890ff', textDecoration: 'underline' }}
+            onClick={() => {
+              toOrderDetailAndEdit(record, 'loadingTime');
+            }}
+          >
+            点击补充
+          </a>
+        ) : (
+          <span>{text}</span>
+        );
+      },
     },
+    // {
+    //   title: '装货点联系人',
+    //   width: 150,
+    //   ellipsis: true,
+    //   align: 'center',
+    //   search: false,
+    //   dataIndex: 'loadingPointContact',
+    // },
     {
-      title: '装货点联系人',
+      title: '卸货场',
       width: 150,
       ellipsis: true,
       align: 'center',
       search: false,
-      dataIndex: 'loadingPointContact',
+      dataIndex: 'unloadingFarm',
     },
     {
-      title: '卸货点',
+      title: '期望卸货日期',
       width: 150,
       ellipsis: true,
       align: 'center',
       search: false,
-      dataIndex: 'unloadingPlace',
+      dataIndex: 'unloadingTime',
     },
-
     {
       title: '司机姓名-车牌号',
       width: 150,
@@ -171,15 +241,29 @@ export default function OrderListManage(props: any) {
       align: 'center',
       search: false,
       dataIndex: 'driverAndCarNo',
+      render: (text: any, record: any) => {
+        return !record.driverAndCarNo ? (
+          <a
+            style={{ color: '#1890ff', textDecoration: 'underline' }}
+            onClick={() => {
+              toOrderDetailAndEdit(record, 'driverAndCarNo');
+            }}
+          >
+            点击补充
+          </a>
+        ) : (
+          <span>{text}</span>
+        );
+      },
     },
-    {
-      title: '联系方式',
-      ellipsis: true,
-      width: 200,
-      align: 'center',
-      search: false,
-      dataIndex: 'loadingPointTelephone',
-    },
+    // {
+    //   title: '联系方式',
+    //   ellipsis: true,
+    //   width: 200,
+    //   align: 'center',
+    //   search: false,
+    //   dataIndex: 'loadingPointTelephone',
+    // },
     {
       title: '是否加急',
       ellipsis: true,
@@ -256,6 +340,7 @@ export default function OrderListManage(props: any) {
       width: 150,
       align: 'center',
       dataIndex: 'orderStatus',
+      fixed: 'right',
       valueType: 'select',
       valueEnum: logisticsOrderStatusList,
       initialValue: '0',
@@ -310,9 +395,22 @@ export default function OrderListManage(props: any) {
       dataIndex: 'carNo',
     },
     {
+      title: '是否预订单',
+      width: 150,
+      ellipsis: true,
+      align: 'center',
+      hideInTable: true,
+      key: 'preOrderFlag',
+      valueType: 'checkbox',
+      valueEnum: {
+        '1': { text: '饲料预订单' },
+        '2': { text: '猪只预定单' },
+      },
+    },
+    {
       title: '操作',
       width: 200,
-      align: 'center',
+      // align: 'center',
       dataIndex: 'actionMan',
       key: 'actionMan',
       fixed: 'right',
@@ -320,9 +418,15 @@ export default function OrderListManage(props: any) {
       render: (text: string, record: any) => {
         return (
           <div>
+            {record.preOrderFlag == 1 ? (
+              <Button type="link" size="small" onClick={() => viewChange(record.orderNo)}>
+                查看变动
+              </Button>
+            ) : null}
             {record.dataStatus == 1 || !record.dataStatus ? (
               <Button
                 type="link"
+                size="small"
                 onClick={() => {
                   toOrderDetail(record);
                 }}
@@ -332,6 +436,7 @@ export default function OrderListManage(props: any) {
             ) : (
               <Button
                 type="link"
+                size="small"
                 onClick={() => {
                   toOrderDetail(record);
                 }}
@@ -400,6 +505,10 @@ export default function OrderListManage(props: any) {
     selectedRowKeys,
     onChange: handleRowSelect,
     fixed: true,
+    getCheckboxProps: (record: any) => ({
+      disabled: record.preOrderFlag == 1, // 预订单不支持删除
+      name: record.id,
+    }),
   };
   const handleDelConfirm = () => {
     setDelModal(false);
@@ -488,6 +597,10 @@ export default function OrderListManage(props: any) {
     isOrder: true, //
     downloadModelFile,
   };
+  const mergeModalProps = {
+    isModalOpen,
+    setIsModalOpen,
+  };
   return (
     <GridContent>
       {uploadModalVisible ? <UploadFileModal {...uploadProps} /> : ''}
@@ -495,7 +608,10 @@ export default function OrderListManage(props: any) {
       <Modal {...delProps} style={{ textAlign: 'center' }}>
         <p>
           是否确认删除
-          <span style={{ color: 'red' }}>{selectedRows?.length ? '所选' : '全部'}</span>异常数据！
+          <span style={{ color: 'red' }}>
+            {selectedRows?.length ? '所选' : '全部'}(不包含预订单)
+          </span>
+          异常数据！
         </p>
         <p>数据一旦删除不可恢复，请谨慎操作！</p>
         <p style={{ color: 'red' }}>异常数据再次导入需修改文件名称</p>
@@ -506,6 +622,8 @@ export default function OrderListManage(props: any) {
         <p style={{ color: 'red' }}>请谨慎操作并对所选数据仔细核对！</p>
         <p>确认请点击【确认】，若误操作请【取消】！</p>
       </Modal>
+      <MergeModal {...mergeModalProps} />
+      {/* <Demo />  */}
       <ProTable
         columns={columns}
         loading={useLoading}
@@ -522,6 +640,7 @@ export default function OrderListManage(props: any) {
         }}
         search={{
           defaultCollapsed: false,
+          labelWidth: 100,
           span: {
             xs: 24,
             sm: 24,
@@ -535,6 +654,16 @@ export default function OrderListManage(props: any) {
           defaultPageSize: 10,
           size: 'small',
         }}
+        headerTitle={
+          <Space>
+            <Button key="merge" type="primary" onClick={() => setIsModalOpen(true)}>
+              合单调度
+            </Button>
+            {/* <Button key="split" type="primary" onClick={() => setIsModalOpen(true)}>
+              拆单调度
+            </Button> */}
+          </Space>
+        }
         toolBarRender={() => [
           <Button key="add" type="primary" onClick={toCreateOrder}>
             新增订单
@@ -591,11 +720,8 @@ export default function OrderListManage(props: any) {
               getFormatDate(formParams.createTime[1], 'YYYY-MM-DD') + ' 23:59:59';
           }
           if (formParams.orderType == 0) delete formParams.orderType;
-
           if (formParams.dataStatus == 0) delete formParams.dataStatus;
-
           if (formParams.orderStatus == 0) delete formParams.orderStatus;
-
           if (formParams.urgentStatus == 0) delete formParams.urgentStatus;
 
           formParams.pageNum = params.current ? params.current : 0;
@@ -604,6 +730,7 @@ export default function OrderListManage(props: any) {
           if (formParams.createBy) formParams.createBy = formParams.createBy.trim();
           if (formParams.fileName) formParams.fileName = formParams.fileName.trim();
           if (formParams.orderNo) formParams.orderNo = formParams.orderNo.trim();
+          if (formParams.preOrderFlag) formParams.preOrderFlag = formParams.preOrderFlag.toString();
           // delete params.current;
           delete formParams.createTime;
           setIsDelDisabled(formParams?.dataStatus != 2);

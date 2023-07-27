@@ -24,6 +24,8 @@ export default function OtherMsg(props: any) {
   const [options, setOptions] = useState([]);
   const [fetching, setFetching] = useState(false);
   const [descOpen, setDescOpen] = useState(false);
+  const [costModalOpen, setCostModalOpen] = useState(false);
+
   const fetch = (keyword: string, callback: any) => {
     if (timeout) {
       clearTimeout(timeout);
@@ -42,7 +44,7 @@ export default function OtherMsg(props: any) {
               const newData = res.data?.map((val: any) => {
                 return {
                   ...val,
-                  labelInValue: val.costCenterCode + ' ' + val.costCenter,
+                  labelInValue: val.costCenter + ' ' + val.costCenterCode,
                 };
               });
               callback(newData || []);
@@ -68,15 +70,6 @@ export default function OtherMsg(props: any) {
       setOptions([]);
     }
   };
-  // useEffect(() => {
-  //   if (transportOrderInfo?.carrierId) {
-  //     fetch('', (dataList) => {
-  //       setOptions(dataList);
-  //       setFetching(false);
-  //     });
-  //   }
-  //   return () => {};
-  // }, [transportOrderInfo.carrierId]);
 
   const handleChange = (newValue: string, option: any) => {
     const { costCenter, costCenterCode, profitCenter, profitCenterCode } = option || {};
@@ -91,36 +84,59 @@ export default function OtherMsg(props: any) {
   };
   return (
     <>
+      {/* 选择成本中心 */}
+      <Modal
+        title="选择成本中心"
+        visible={costModalOpen}
+        centered
+        destroyOnClose
+        width={900}
+        onOk={() => setCostModalOpen(false)}
+        onCancel={() => setCostModalOpen(false)}
+      >
+        <Select
+          style={{ width: '100%' }}
+          placeholder="支持模糊查询选择"
+          showSearch
+          labelInValue
+          autoFocus
+          allowClear={false}
+          defaultValue={
+            transportOrderInfo.costCenterCode
+              ? {
+                  value: transportOrderInfo.costCenterCode,
+                  label: transportOrderInfo.costCenter + ' ' + transportOrderInfo.costCenterCode,
+                }
+              : null
+          }
+          defaultActiveFirstOption={false}
+          showArrow={false}
+          filterOption={(input, option) =>
+            (option?.labelInValue ?? '').toLowerCase().includes(input.toLowerCase())
+          }
+          status={!transportOrderInfo.costCenterCode ? 'error' : ''}
+          onSearch={(value) => handleSearch(value)}
+          onChange={handleChange}
+          notFoundContent={fetching ? <Spin size="small" /> : null}
+          fieldNames={{ label: 'labelInValue', value: 'costCenterCode' }}
+          options={options}
+        />
+      </Modal>
+
       <Divider>其他记录</Divider>
       <div className={styles.otherMsgWarp}>
         <div className={styles.costBox}>
           <span>成本中心：</span>
-          <Select
-            style={{ minWidth: 300, maxWidth: 600, width: '100%' }}
+          <Input
             placeholder="支持模糊查询选择"
-            showSearch
-            allowClear
-            labelInValue
+            style={{ minWidth: 300, maxWidth: 650, width: '100%' }}
+            readOnly
+            onFocus={() => setCostModalOpen(true)}
             value={
               transportOrderInfo.costCenterCode
-                ? {
-                    value: transportOrderInfo.costCenterCode,
-                    label: transportOrderInfo.costCenterCode + ' ' + transportOrderInfo.costCenter,
-                  }
-                : null
+                ? transportOrderInfo.costCenter + ' ' + transportOrderInfo.costCenterCode
+                : undefined
             }
-            defaultActiveFirstOption={false}
-            showArrow={false}
-            filterOption={(input, option) =>
-              (option?.labelInValue ?? '').toLowerCase().includes(input.toLowerCase())
-            }
-            status={!transportOrderInfo.costCenterCode && !specialRoles ? 'error' : ''}
-            // onDropdownVisibleChange={(open) => handleSearch(open)}
-            onSearch={(query) => handleSearch(query)}
-            onChange={handleChange}
-            notFoundContent={fetching ? <Spin size="small" /> : null}
-            fieldNames={{ label: 'labelInValue', value: 'costCenterCode' }}
-            options={options}
           />
           <div className={styles.tips}>
             <InfoCircleOutlined />
