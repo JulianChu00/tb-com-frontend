@@ -3,7 +3,7 @@
  * @Description: 预订单变动记录
  * @Autor: zsf
  * @Date: 2023-07-25 16:38:10
- * @LastEditTime: 2023-07-25 16:58:32
+ * @LastEditTime: 2023-07-27 14:40:05
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -18,6 +18,7 @@ import { useModel } from 'umi';
 import { LoadingG } from '@/components/Loading';
 import moment from 'moment';
 import styles from '@/pages/commonStyle.less'
+import ChangeRecords from './components/ChangeRecords'
 // 格式化字典接口数据成valueEnum格式（对象格式）
 function formatDictData(data: any) {
   const obj = {};
@@ -38,6 +39,7 @@ export default function FileManage(props: any) {
   const [selectItem, setSelectItem] = useState({}); //查看单个数据
   const [userList, setUserList] = useState({}); //查看用户列表
   const [orderTypeList, setOrderTypeList] = useState([]); //业务类型下拉
+  const [changeVisible, setChangeVisible ] = useState(false); //变动记录弹窗
 
   useEffect(() => {
     queryUserList();
@@ -104,7 +106,7 @@ export default function FileManage(props: any) {
       ellipsis: true,
       dataIndex: 'filePath',
       render: (text: string, record: any) => {
-        return <span className={styles.operateText}>ssss</span>;
+        return <span className={styles.operateText} onClick={()=>{handleShowRecord(record)}}>ssss</span>;
       },
     },
     {
@@ -174,6 +176,9 @@ export default function FileManage(props: any) {
     },
   ];
 
+  const handleShowRecord=(record:any)=>{
+    setChangeVisible(true)
+  }
   // 导出
   const handleExport = (record: any) => {
     setExportLoading(true);
@@ -209,9 +214,14 @@ export default function FileManage(props: any) {
     setSelectItem(record);
     setAbnormalModalVisible(true);
   };
-
+  const changeProps={
+    changeVisible, setChangeVisible
+  }
   return (
     <GridContent>
+      {
+        changeVisible?<ChangeRecords {...changeProps}/>:''
+      }
       <LoadingG show={exportLoading} />
       <ProTable
         columns={columns}
