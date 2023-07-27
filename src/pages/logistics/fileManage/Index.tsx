@@ -116,6 +116,9 @@ export default function FileManage(props: any) {
       initialValue: '0',
       align: 'center',
       hideInTable: true,
+      fieldProps: {
+        showSearch: true,
+      },
     },
     {
       title: '工号',
