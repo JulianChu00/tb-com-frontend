@@ -114,6 +114,7 @@ export default function DispatchPage(props: object) {
         style: { fontSize: 14 },
         duration: null,
         placement: 'top',
+        key: 'changeNotification',
         // top: 80,
       });
     }
@@ -148,6 +149,10 @@ export default function DispatchPage(props: object) {
     getOrderDetail();
     getAllFactory();
     window.scrollTo({ top: 0 }); // 勿删
+    // 监听页面卸载，关闭通知
+    return () => {
+      notification?.close('changeNotification');
+    };
   }, []);
   const updateOrderDetail = (val: any) => {
     setOrderDetail({
