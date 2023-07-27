@@ -6,6 +6,8 @@
  * @LastEditTime: 2023-06-01 14:49:48
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
+import type { InputRef } from 'antd';
+import type { BaseSelectRef } from 'rc-select';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Spin, Input } from 'antd';
 import { history, useActivate } from 'umi';
 import { GridContent } from '@ant-design/pro-layout';
@@ -32,7 +34,6 @@ import {
   carrierPigSapSave,
   carrierPigRollback,
   carrierPigManuallyModify,
-  modifyCostCenter,
 } from '@/services/Expense';
 import { getDQCheck, getDQCWBCheck, DEFAULT_FORMAT, combinationParams } from '../../expense/util';
 import { getCarList, getCompanyOrigin } from '@/services/Basic';
@@ -46,9 +47,7 @@ import { isAHRegion } from '../utils';
 import { getRolesAuthority } from '@/utils/utils';
 import { DEFAULT_ROLE, TEXT_COLOR_MAP } from '../common';
 import { getSapCostCenterList } from '@/services/Logistics';
-import { cloneDeep } from 'lodash';
 import { DATE_RANGE } from '@/utils/common';
-const { Search } = Input;
 
 const align = 'center';
 
@@ -141,6 +140,7 @@ function formatCompanyData(data: any) {
 }
 let timeout: ReturnType<typeof setTimeout> | null;
 let currentValue: string;
+
 function PigTable(props: any, ref: any) {
   useImperativeHandle(ref, () => ({
     handleSapSave,
@@ -150,6 +150,9 @@ function PigTable(props: any, ref: any) {
   useActivate(() => {
     if (!sessionStorage.getItem('alive')) handleReset();
   });
+  const inputRef = useRef<InputRef>(null);
+  const selectRef = useRef<BaseSelectRef>(null);
+
   const { stateCodeList, from } = history.location?.query;
   const { currentUser, activeKey } = props;
   const currentUserRole = currentUser.roles || [];
@@ -209,7 +212,7 @@ function PigTable(props: any, ref: any) {
           setLoading(false);
         }
       })
-      .catch((err) => {
+      .catch(() => {
         setLoading(false);
       });
   };
@@ -876,6 +879,10 @@ function PigTable(props: any, ref: any) {
   const onSearch = (row: any) => {
     setCostModalOpen(true);
     setCurRow(row);
+    inputRef.current?.blur();
+    setTimeout(() => {
+      selectRef.current?.focus();
+    }, 0);
   };
   const handleSearch = (query: string, row: any) => {
     if (query) {
@@ -888,23 +895,6 @@ function PigTable(props: any, ref: any) {
     } else {
       setOptions([]);
     }
-  };
-  const handleChange = (option: any, row: any, index: number) => {
-    const newData = cloneDeep(tableData);
-    const { costCenter, costCenterCode, profitCenter, profitCenterCode } = option || {};
-    const obj = {
-      ...row,
-      costCenter,
-      costCenterCode,
-      profitCenter,
-      profitCenterCode,
-      isEdit: true,
-    };
-    newData.splice(index, 1, obj);
-    setTableData(newData);
-    // modifyCostCenter(obj).then((res) => {
-    //   refreshData();
-    // });
   };
 
   const columns = [
@@ -940,12 +930,13 @@ function PigTable(props: any, ref: any) {
       align: align,
       ellipsis: false,
       // fixed: 'left',
-      render: (text: string, record: any, index: number) => {
+      render: (text: string, record: any) => {
         if (record.id === editRowkey) {
           return (
             <Input
               placeholder="支持模糊查询选择"
               readOnly
+              ref={inputRef}
               onFocus={() => onSearch(record)}
               value={
                 record.costCenterCode ? record.costCenter + ' ' + record.costCenterCode : undefined
@@ -1010,12 +1001,10 @@ function PigTable(props: any, ref: any) {
           transportOrderTime,
           startPoint,
           loadingPoint,
-          carrierName,
           plateNumber,
           driverName,
           unloadingPoint,
           endPoint,
-          manageCompanyDesc,
           carCarrierName, // 车辆的承运商名称
           carManageCompanyDesc, // 车辆管理公司名称
         } = record;
@@ -1172,7 +1161,7 @@ function PigTable(props: any, ref: any) {
       width: 120,
       align: align,
       search: false,
-      render: (text: number, record: any) => {
+      render: (text: number) => {
         //   if (record.id === editRowkey) {
         //     return (
         //       <InputNumber
@@ -1220,7 +1209,7 @@ function PigTable(props: any, ref: any) {
       width: 120,
       align: align,
       search: false,
-      render: (text: number, record: any) => {
+      render: (text: number) => {
         // if (record.id === editRowkey) {
         //   return (
         //     <InputNumber
@@ -1909,6 +1898,7 @@ function PigTable(props: any, ref: any) {
           showSearch
           labelInValue
           autoFocus
+          ref={selectRef}
           allowClear={false}
           defaultValue={
             curRow.costCenterCode
@@ -1995,7 +1985,7 @@ function PigTable(props: any, ref: any) {
         onRow={(record) => {
           return {
             // 鼠标移入行
-            onMouseEnter: (event) => {
+            onMouseEnter: () => {
               if (isOperate) {
                 setEditRowkey('');
               } else if (isCWBCheck || isZHBCheck) {
@@ -2003,7 +1993,7 @@ function PigTable(props: any, ref: any) {
               }
             },
             // 鼠标移出行即保存  效果不好 暂时去掉
-            onMouseLeave: (event) => {
+            onMouseLeave: () => {
               setEditRowkey('');
               // setCostWidth(200);
               handleMouseLeave(record);
