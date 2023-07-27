@@ -138,6 +138,8 @@ const MergeModal: React.FC = (prop: any) => {
   };
   // 重置查询
   const reset = () => {
+    setSelectedRowKeys([]);
+    setSelectedRows([]);
     getList({
       mergeStatus: switchFlag ? 1 : null,
       searchTypeList: checkedList?.length ? checkedList : null,
@@ -148,6 +150,8 @@ const MergeModal: React.FC = (prop: any) => {
   };
   // 待合并预订单查询
   const submit = (params: any) => {
+    setSelectedRowKeys([]);
+    setSelectedRows([]);
     const { dateRange, searchValue } = params;
     getList({
       startDate: dateRange?.[0],
@@ -165,6 +169,8 @@ const MergeModal: React.FC = (prop: any) => {
   // 监听合并弹窗出现，调用接口
   useEffect(() => {
     if (isModalOpen) {
+      setSelectedRowKeys([]);
+      setSelectedRows([]);
       getListByDict();
       getList({ mergeStatus: 1 });
     }
