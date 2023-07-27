@@ -196,7 +196,7 @@ export default function OrderListManage(props: any) {
       align: 'center',
       dataIndex: 'loadingTime',
       render: (text: any, record: any) => {
-        return !record.loadingTime ? (
+        return !record.loadingTime && record.orderStatus != 5 && record.preOrderFlag == 1 ? (
           <a
             style={{ color: '#1890ff', textDecoration: 'underline' }}
             onClick={() => {
@@ -242,7 +242,7 @@ export default function OrderListManage(props: any) {
       search: false,
       dataIndex: 'driverAndCarNo',
       render: (text: any, record: any) => {
-        return !record.driverAndCarNo ? (
+        return !record.driverAndCarNo && record.orderStatus != 5 && record.preOrderFlag == 1 ? (
           <a
             style={{ color: '#1890ff', textDecoration: 'underline' }}
             onClick={() => {
