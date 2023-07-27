@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-17 16:12:58
- * @LastEditTime: 2022-11-28 15:03:16
+ * @LastEditTime: 2023-07-27 14:15:20
  */
 import React, { useState, useEffect } from 'react';
 import { Modal, Table } from 'antd';
@@ -83,6 +83,9 @@ const NodeMsgModal: React.FC<modalProps> = (props) => {
       dataIndex: 'updateBy',
       search: false,
       key: 'updateBy',
+      render:(text:string,record:any)=>{
+        return <span>{record.stateOperateNickName}({text})</span>
+      }
     },
     {
       title: '操作时间',

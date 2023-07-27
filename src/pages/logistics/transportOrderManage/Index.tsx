@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2023-07-18 08:50:33
+ * @LastEditTime: 2023-07-27 14:26:57
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -11,7 +11,15 @@ import { ActionType, GridContent, ProFormInstance, ProList } from '@ant-design/p
 import { Button, Space, Modal, Select, message, Radio, Dropdown, AutoComplete } from 'antd';
 import { SwapOutlined } from '@ant-design/icons';
 import styles from './transportOrderStyle.less';
-import { DATE_RANGE, IMAGE_PATH, infoType, orderTypeList, transportStatusColor } from '@/utils/common';
+import {  getCompanyOrigin } from '@/services/Basic';
+
+import {
+  DATE_RANGE,
+  IMAGE_PATH,
+  infoType,
+  orderTypeList,
+  transportStatusColor,
+} from '@/utils/common';
 import {
   getTransportOrderList,
   getCarrierList,
@@ -42,6 +50,13 @@ const menuList = [
     label: '信息已确认',
   },
 ];
+function formatCompanyData(data: any) {
+  const obj = {};
+  for (let i = 0; i < data.length; i++) {
+    obj[data[i].companyId] = data[i].company;
+  }
+  return obj;
+}
 export default function Index(props: any) {
   const ref = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
@@ -66,6 +81,8 @@ export default function Index(props: any) {
     label: '',
     value: '',
   }); //装货场查询
+  const [companyList, setCompanyList] = useState([]); // 所属公司下拉
+
   const rowSelection = {
     onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
       setSelectRowKey(selectedRowKeys);
@@ -204,7 +221,9 @@ export default function Index(props: any) {
     if (formParams.unLoadingPlace) {
       formParams.unloadingFarm = formParams.unLoadingPlace.toString();
     }
-
+    if( formParams.manageCompanyCodeList){
+      formParams.manageCompanyCodeList=formParams.manageCompanyCodeList.join(',')
+    }
     formParams.pageNum = params.current ? params.current : 0;
     formParams.pageSize = params.pageSize ? params.pageSize : 10;
     if (activeStatus != '0') formParams.status = activeStatus;
@@ -265,7 +284,12 @@ export default function Index(props: any) {
       }
     });
   };
-
+  // 获取所属公司
+  const getCompanyList = async () => {
+    const res: any = (await getCompanyOrigin()) || {};
+    const data = res.data;
+    setCompanyList(data);
+  };
   useEffect(() => {
     if (from) {
       formRef.current?.setFieldsValue({ dispatcher: dispatcher });
@@ -280,7 +304,9 @@ export default function Index(props: any) {
     getAllUnloadingFarm();
     getUserRegionList();
     getAllFactory();
+    getCompanyList();
   }, []);
+
   // 缓存组件激活时触发
   useActivate(() => {
     console.log('active');
@@ -568,7 +594,7 @@ export default function Index(props: any) {
             width: 150,
             valueType: 'dateRange',
             fieldProps: {
-              ranges: {...DATE_RANGE},
+              ranges: { ...DATE_RANGE },
             },
             initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
           },
@@ -584,18 +610,27 @@ export default function Index(props: any) {
             width: 150,
             ellipsis: true,
           },
-          telephone: {
-            // 自己扩展的字段，主要用于筛选，不在列表中显示
-            title: '手机号',
-            width: 150,
-            ellipsis: true,
+          // telephone: {
+          //   // 自己扩展的字段，主要用于筛选，不在列表中显示
+          //   title: '手机号',
+          //   width: 150,
+          //   ellipsis: true,
+          // },
+          manageCompanyCodeList: {
+            title: '管理公司',
+            valueType: 'select',
+            fieldProps: {
+              mode: 'multiple',
+              maxTagCount: 1,
+            },
+            valueEnum: formatCompanyData(companyList),
           },
           unLoadingTime: {
             title: '卸货时间',
             ellipsis: true,
             width: 150,
             valueType: 'dateRange',
-            ranges: {...DATE_RANGE},
+            ranges: { ...DATE_RANGE },
             // initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
           },
           unLoadingPlace: {
