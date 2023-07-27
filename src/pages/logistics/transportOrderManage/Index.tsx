@@ -689,6 +689,7 @@ export default function Index(props: any) {
           },
         }}
         toolbar={{
+          className: 'toolbar',
           menu: {
             activeKey: activeStatus,
             type: 'tab',
