@@ -5,8 +5,9 @@
  * @Date: 2022-07-14 15:10:49
  * @LastEditTime: 2022-07-14 15:13:47
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Input, Divider, Select, Spin, Modal, Image, message } from 'antd';
+import type { InputRef } from 'antd';
 import styles from '../dispatchStyle.less';
 import { getSapCostCenterList } from '@/services/Logistics';
 import { InfoCircleOutlined } from '@ant-design/icons';
@@ -21,6 +22,8 @@ export default function OtherMsg(props: any) {
     const obj = { ...transportOrderInfo, [key]: value };
     updateData(obj, 'transportOrderInfo');
   };
+  const inputRef = useRef<InputRef>(null);
+  const selectRef = useRef(null);
   const [options, setOptions] = useState([]);
   const [fetching, setFetching] = useState(false);
   const [descOpen, setDescOpen] = useState(false);
@@ -100,6 +103,7 @@ export default function OtherMsg(props: any) {
           showSearch
           labelInValue
           autoFocus
+          ref={selectRef}
           allowClear={false}
           defaultValue={
             transportOrderInfo.costCenterCode
@@ -131,7 +135,12 @@ export default function OtherMsg(props: any) {
             placeholder="支持模糊查询选择"
             style={{ minWidth: 300, maxWidth: 650, width: '100%' }}
             readOnly
-            onFocus={() => setCostModalOpen(true)}
+            ref={inputRef}
+            onFocus={() => {
+              setCostModalOpen(true);
+              inputRef.current?.blur();
+              selectRef.current?.focus();
+            }}
             value={
               transportOrderInfo.costCenterCode
                 ? transportOrderInfo.costCenter + ' ' + transportOrderInfo.costCenterCode
