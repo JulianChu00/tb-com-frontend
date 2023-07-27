@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Input, Divider, Select, Spin, Modal, Image, message } from 'antd';
 import type { InputRef } from 'antd';
+import type { BaseSelectRef } from 'rc-select';
 import styles from '../dispatchStyle.less';
 import { getSapCostCenterList } from '@/services/Logistics';
 import { InfoCircleOutlined } from '@ant-design/icons';
@@ -23,7 +24,7 @@ export default function OtherMsg(props: any) {
     updateData(obj, 'transportOrderInfo');
   };
   const inputRef = useRef<InputRef>(null);
-  const selectRef = useRef(null);
+  const selectRef = useRef<BaseSelectRef>(null);
   const [options, setOptions] = useState([]);
   const [fetching, setFetching] = useState(false);
   const [descOpen, setDescOpen] = useState(false);
@@ -75,6 +76,7 @@ export default function OtherMsg(props: any) {
   };
 
   const handleChange = (newValue: string, option: any) => {
+    console.log(inputRef, selectRef);
     const { costCenter, costCenterCode, profitCenter, profitCenterCode } = option || {};
     const obj = {
       ...transportOrderInfo,
@@ -92,7 +94,7 @@ export default function OtherMsg(props: any) {
         title="选择成本中心"
         visible={costModalOpen}
         centered
-        destroyOnClose
+        destroyOnClose={true}
         width={900}
         onOk={() => setCostModalOpen(false)}
         onCancel={() => setCostModalOpen(false)}
@@ -102,7 +104,7 @@ export default function OtherMsg(props: any) {
           placeholder="支持模糊查询选择"
           showSearch
           labelInValue
-          autoFocus
+          autoFocus={false}
           ref={selectRef}
           allowClear={false}
           defaultValue={
@@ -139,7 +141,10 @@ export default function OtherMsg(props: any) {
             onFocus={() => {
               setCostModalOpen(true);
               inputRef.current?.blur();
-              selectRef.current?.focus();
+              setTimeout(() => {
+                console.log(inputRef, selectRef);
+                selectRef.current?.focus();
+              }, 0);
             }}
             value={
               transportOrderInfo.costCenterCode

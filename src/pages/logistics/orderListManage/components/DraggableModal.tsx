@@ -9,15 +9,13 @@ interface DraggableProps {
   setDraggableOpen: (v: boolean) => void;
 }
 const App: React.FC<DraggableProps> = ({ detailInfo, draggableOpen, setDraggableOpen }) => {
-  console.log(detailInfo);
   const { baseinfo, goodsinfo } = detailInfo?.proOrderChange || {};
   // const [draggableOpen, setDraggableOpen] = useState(false);
   const [disabled, setDisabled] = useState(false);
   const [bounds, setBounds] = useState({ left: 0, top: 0, bottom: 0, right: 0 });
   const draggleRef = useRef<HTMLDivElement>(null);
 
-  const handleCancel = (e: React.MouseEvent<HTMLElement>) => {
-    console.log(e);
+  const handleCancel = () => {
     setDraggableOpen(false);
   };
 
