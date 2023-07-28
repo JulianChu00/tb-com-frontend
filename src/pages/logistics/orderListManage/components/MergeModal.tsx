@@ -26,8 +26,8 @@ import { randomString } from '@/utils/utils';
 const MergeModal: React.FC = (prop: any) => {
   const { isModalOpen, setIsModalOpen } = prop;
   const formRef = useRef<ProFormInstance>(); //表格表单
-  const [checkedList, setCheckedList] = useState<CheckboxValueType[]>([]);
-  const [indeterminate, setIndeterminate] = useState(false);
+  const [checkedList, setCheckedList] = useState<CheckboxValueType[]>([1]);
+  const [indeterminate, setIndeterminate] = useState(true);
   const [checkAll, setCheckAll] = useState(false);
   const [dataSource, setDatasource] = useState([]);
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]); // 已选择的rowKeys
@@ -221,6 +221,11 @@ const MergeModal: React.FC = (prop: any) => {
       fieldProps: {
         style: { width: 260 },
         placeholder: '请输入关键字搜索预订单',
+        onFocus: () => {
+          if (!checkedList?.length) {
+            message.warning('请勾选上方复选框，至少选择一个维度再搜索，否则搜索无效');
+          }
+        },
       },
     },
     {

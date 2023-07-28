@@ -11,7 +11,7 @@ import { ActionType, GridContent, ProFormInstance, ProList } from '@ant-design/p
 import { Button, Space, Modal, Select, message, Radio, Dropdown, AutoComplete } from 'antd';
 import { SwapOutlined } from '@ant-design/icons';
 import styles from './transportOrderStyle.less';
-import {  getCompanyOrigin } from '@/services/Basic';
+import { getCompanyOrigin } from '@/services/Basic';
 
 import {
   DATE_RANGE,
@@ -221,8 +221,8 @@ export default function Index(props: any) {
     if (formParams.unLoadingPlace) {
       formParams.unloadingFarm = formParams.unLoadingPlace.toString();
     }
-    if( formParams.manageCompanyCodeList){
-      formParams.manageCompanyCodeList=formParams.manageCompanyCodeList.join(',')
+    if (formParams.manageCompanyCodeList) {
+      formParams.manageCompanyCodeList = formParams.manageCompanyCodeList.join(',');
     }
     formParams.pageNum = params.current ? params.current : 0;
     formParams.pageSize = params.pageSize ? params.pageSize : 10;
@@ -728,6 +728,7 @@ export default function Index(props: any) {
           },
         }}
         toolbar={{
+          className: 'toolbar',
           menu: {
             activeKey: activeStatus,
             type: 'tab',

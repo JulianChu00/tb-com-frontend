@@ -85,16 +85,16 @@ export default function DispatchPage(props: object) {
       return;
     }
     // ((待调度或已取消)且不是预订单)或异常订单 归属大区不默认展示
-    if (
-      !(
-        (['1', '4'].includes(result.data.orderInfo?.orderStatus) &&
-          orderDetail?.orderInfo?.preOrderFlag != 1) ||
-        result.data.orderInfo?.dataStatus == '2'
-      )
-    ) {
-      result.data.orderInfo.belongRegionId = result.data.orderInfo?.deptNo;
-      result.data.orderInfo.belongRegion = result.data.orderInfo?.deptName;
-    }
+    // if (
+    //   !(
+    //     (['1', '4'].includes(result.data.orderInfo?.orderStatus) &&
+    //       orderDetail?.orderInfo?.preOrderFlag != 1) ||
+    //     result.data.orderInfo?.dataStatus == '2'
+    //   )
+    // ) {
+    result.data.orderInfo.belongRegionId = result.data.orderInfo?.deptNo;
+    result.data.orderInfo.belongRegion = result.data.orderInfo?.deptName;
+    // }
     // 如果是未合并的预订单，则初始化一份车辆，节点默认数据
     if (result.data.orderInfo?.preOrderFlag == 1 && result.data.orderInfo?.mergeStatus != 1) {
       if (!result.data.orderNode?.length) result.data.orderNode = defaultOrderData.orderNode;
