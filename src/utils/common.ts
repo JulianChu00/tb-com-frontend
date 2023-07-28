@@ -421,6 +421,24 @@ export const mapList = {
     },
     query: { stateCodeList: '3', activeKey: '0', from: 'message' },
   },
+  'sys_porder_change': {
+    message: '您有饲料预订单发生变化，请及时查看进行处理！',
+    handleText: '去处理',
+    pathname: '/logistics/order/list',
+    query: { from: 'message' },
+  },
+  'sys_porder_cancel': {
+    message: '您有饲料预定单临时取消，请及时查看进行处理！',
+    handleText: '去处理',
+    pathname: '/logistics/order/list',
+    query: { from: 'message' },
+  },
+  'sys_porder_urgent': {
+    message: '您有饲料预定单紧急报料，请尽快查看和处理，或及时与业务方沟通！',
+    handleText: '去处理',
+    pathname: '/logistics/order/list',
+    query: { from: 'message' },
+  },
 };
 /**关联菜单 */
 export const menus = {
@@ -437,13 +455,13 @@ export const menusList = [
   { label: '大区-中心结算', value: '4' },
 ]
 // 日期时间控件统一预设时间
-export const DATE_RANGE={
-      上月: [
-        moment().subtract(1, 'months').startOf('month'),
-        moment().subtract(1, 'months').endOf('month'),
-      ],
-      本月: [moment().startOf('month'), moment().endOf('month')],
-      近三个月: [moment().subtract(3, 'months'), moment()],
-      近半年: [moment().subtract(6, 'months'), moment()],
-      近一年: [moment().subtract(12, 'months'), moment()],
+export const DATE_RANGE = {
+  上月: [
+    moment().subtract(1, 'months').startOf('month'),
+    moment().subtract(1, 'months').endOf('month'),
+  ],
+  本月: [moment().startOf('month'), moment().endOf('month')],
+  近三个月: [moment().subtract(3, 'months'), moment()],
+  近半年: [moment().subtract(6, 'months'), moment()],
+  近一年: [moment().subtract(12, 'months'), moment()],
 }
