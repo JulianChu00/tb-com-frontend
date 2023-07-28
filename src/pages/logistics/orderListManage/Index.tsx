@@ -141,7 +141,7 @@ export default function OrderListManage(props: any) {
       dataIndex: 'fileName',
       width: 200,
       formItemProps: { label: '文件名/编号' },
-      renderText: (text, record) => {
+      renderText: (text: any, record: any) => {
         return (
           <span
             style={{
@@ -159,6 +159,17 @@ export default function OrderListManage(props: any) {
       ellipsis: true,
       align: 'center',
       dataIndex: 'orderNo',
+      renderText: (text: any, record: any) => {
+        return (
+          <span
+            style={{
+              color: record.preOrderFlag == 1 ? '#1890ff' : 'inherit',
+            }}
+          >
+            {text}
+          </span>
+        );
+      },
     },
     {
       title: '业务类型',
