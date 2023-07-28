@@ -73,7 +73,6 @@ const MergeModal: React.FC = (prop: any) => {
   };
   // 合单提交操作
   const handleOk = () => {
-    setConfirmLoading(true);
     const new_selectedRows = selectedRows.sort((a: any, b: any) => a.sort - b.sort);
     if (!new_selectedRows?.length) {
       message.error('请勾选至少一条数据');
@@ -83,6 +82,7 @@ const MergeModal: React.FC = (prop: any) => {
       message.error('请选择调度车辆');
       return;
     }
+    setConfirmLoading(true);
     const params = {
       orderVehicle: carInfo,
       preOrderVOList: new_selectedRows,
