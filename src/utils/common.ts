@@ -424,20 +424,20 @@ export const mapList = {
   'sys_porder_change': {
     message: '您有饲料预订单发生变化，请及时查看进行处理！',
     handleText: '去处理',
-    pathname: '/logistics/order/list',
-    query: { from: 'message' },
+    pathname: '/logistics/order/dispatch',
+    query: { from: 'orderList' },
   },
   'sys_porder_cancel': {
     message: '您有饲料预定单临时取消，请及时查看进行处理！',
     handleText: '去处理',
-    pathname: '/logistics/order/list',
-    query: { from: 'message' },
+    pathname: '/logistics/order/dispatch',
+    query: { from: 'orderList' },
   },
   'sys_porder_urgent': {
     message: '您有饲料预定单紧急报料，请尽快查看和处理，或及时与业务方沟通！',
     handleText: '去处理',
-    pathname: '/logistics/order/list',
-    query: { from: 'message' },
+    pathname: '/logistics/order/dispatch',
+    query: { from: 'orderList' },
   },
 };
 /**关联菜单 */

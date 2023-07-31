@@ -34,7 +34,6 @@ import type { ProFormInstance } from '@ant-design/pro-components';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import ChangeTable from './components/ChangeTable';
 import MergeModal from './components/MergeModal';
-import Demo from './components/Demo';
 interface DataType {
   key: React.Key;
   name: string;

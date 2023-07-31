@@ -44,7 +44,7 @@ export default function DispatchPage(props: object) {
   const userRoles = sessionStorage.getItem('userRoles');
   // 是否特殊角色-运输业务部调度专员 ysywbddzy-sz，ysywbddzy-sl
   const specialRoles = userRoles && (userRoles.includes('ysywbddzy') || userRoles.includes('zbgl'));
-  const { orderNo, from, focus } = props.location.query; // url传递的参数
+  const { orderNo, from, focus, dispatcher } = props.location.query; // url传递的参数
   const [orderDetail, setOrderDetail] = useState<any>({});
   const [loading, setLoading] = useState(false);
   const [orderStatusObj, setOrderStatusObj] = useState<OrderStatusObjProps>({});
@@ -84,17 +84,8 @@ export default function DispatchPage(props: object) {
       message.error(result.msg);
       return;
     }
-    // ((待调度或已取消)且不是预订单)或异常订单 归属大区不默认展示
-    // if (
-    //   !(
-    //     (['1', '4'].includes(result.data.orderInfo?.orderStatus) &&
-    //       orderDetail?.orderInfo?.preOrderFlag != 1) ||
-    //     result.data.orderInfo?.dataStatus == '2'
-    //   )
-    // ) {
     result.data.orderInfo.belongRegionId = result.data.orderInfo?.deptNo;
     result.data.orderInfo.belongRegion = result.data.orderInfo?.deptName;
-    // }
     // 如果是未合并的预订单，则初始化一份车辆，节点默认数据
     if (result.data.orderInfo?.preOrderFlag == 1 && result.data.orderInfo?.mergeStatus != 1) {
       if (!result.data.orderNode?.length) result.data.orderNode = defaultOrderData.orderNode;
@@ -154,6 +145,12 @@ export default function DispatchPage(props: object) {
       notification?.close('changeNotification');
     };
   }, []);
+  useEffect(() => {
+    if (dispatcher) {
+      getOrderDetail(orderNo);
+    }
+    return () => {};
+  }, [dispatcher, orderNo]);
   const updateOrderDetail = (val: any) => {
     setOrderDetail({
       ...orderDetail,
@@ -718,7 +715,8 @@ export default function DispatchPage(props: object) {
               修改订单
             </Button>
           ) : null}
-          {['1', '2'].includes(orderStatusObj.orderStatus) ? (
+          {['1', '2'].includes(orderStatusObj.orderStatus) &&
+          orderDetail?.orderInfo?.preOrderFlag != 1 ? (
             <Button
               type="primary"
               onClick={() => {
