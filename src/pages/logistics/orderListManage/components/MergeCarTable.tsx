@@ -301,7 +301,7 @@ export default function CarTable({ onChange }: any) {
       title: '车牌号',
       dataIndex: 'carNo',
       key: 'carNo',
-      width: 150,
+      width: 120,
       fixed: 'left',
       render: (text: any, record: any) => {
         return !record.isEditing ? (
@@ -324,26 +324,26 @@ export default function CarTable({ onChange }: any) {
         );
       },
     },
-    {
-      title: '承运商',
-      dataIndex: 'carrierName',
-      key: 'carrierName',
-      align: 'left',
-      width: 180,
-    },
+    // {
+    //   title: '承运商',
+    //   dataIndex: 'carrierName',
+    //   key: 'carrierName',
+    //   align: 'left',
+    //   width: 180,
+    // },
     {
       title: '管理公司',
       dataIndex: 'manageCompanyDesc',
       key: 'manageCompanyDesc',
       align: 'left',
-      width: 180,
+      width: 160,
     },
     {
       title: '驾驶员 - 联系方式',
       dataIndex: 'driverName',
       key: 'driverName',
       align: 'left',
-      width: 210,
+      width: 160,
       render: (text: any, record: any) => {
         return !record.isEditing ? (
           <span>
@@ -352,7 +352,7 @@ export default function CarTable({ onChange }: any) {
         ) : (
           <Select
             showSearch
-            style={{ width: 180 }}
+            style={{ width: '100%' }}
             placeholder="请选择"
             options={record.currentCarDriverOptions}
             fieldNames={{ label: 'name&phone', value: 'driverId' }}
@@ -370,44 +370,44 @@ export default function CarTable({ onChange }: any) {
       dataIndex: 'carSubAttributeDesc',
       key: 'carSubAttributeDesc',
       align: 'left',
-      width: 120,
+      width: 100,
     },
-    {
-      title: '车辆类型',
-      dataIndex: 'carTypeCode',
-      key: 'carTypeCode',
-      align: 'left',
-      ellipsis: true,
-      width: 200,
-      render: (text: any, record: any) => {
-        return !record.isEditing ? (
-          <span>{record.carTypeDesc}</span>
-        ) : (
-          <Select
-            value={text}
-            style={{ width: 150 }}
-            placeholder="请选择"
-            options={carTypeOptions}
-            fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
-            onChange={(e) => handleUpdateRow(record, 'carTypeCode', e)}
-          />
-        );
-      },
-    },
+    // {
+    //   title: '车辆类型',
+    //   dataIndex: 'carTypeCode',
+    //   key: 'carTypeCode',
+    //   align: 'left',
+    //   ellipsis: true,
+    //   width: 200,
+    //   render: (text: any, record: any) => {
+    //     return !record.isEditing ? (
+    //       <span>{record.carTypeDesc}</span>
+    //     ) : (
+    //       <Select
+    //         value={text}
+    //         style={{ width: 150 }}
+    //         placeholder="请选择"
+    //         options={carTypeOptions}
+    //         fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
+    //         onChange={(e) => handleUpdateRow(record, 'carTypeCode', e)}
+    //       />
+    //     );
+    //   },
+    // },
     {
       title: '车辆属性',
       dataIndex: 'carAttributeCode',
       key: 'carAttributeCode',
       align: 'left',
       ellipsis: true,
-      width: 200,
+      width: 150,
       render: (text: any, record: any) => {
         return !record.isEditing ? (
           <span>{record.carAttributeDesc}</span>
         ) : (
           <Select
             value={text}
-            style={{ width: 150 }}
+            style={{ width: '100%' }}
             placeholder="请选择"
             options={carAttributeOptions}
             fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
@@ -416,65 +416,65 @@ export default function CarTable({ onChange }: any) {
         );
       },
     },
-    {
-      title: '备注说明',
-      dataIndex: 'remark',
-      key: 'remark',
-      align: 'left',
-      ellipsis: true,
-      width: 120,
-      render: (text: any, record: any) => {
-        return !record.isEditing ? (
-          <span>{text}</span>
-        ) : (
-          <Input
-            defaultValue={text}
-            placeholder="请输入"
-            allowClear={true}
-            onChange={(e) => handleUpdateRow(record, 'remark', e.target?.value)}
-          />
-        );
-      },
-    },
-    {
-      title: '标记开关',
-      dataIndex: 'specialSwitch',
-      key: 'specialSwitch',
-      align: 'left',
-      ellipsis: true,
-      width: 120,
-      render: (text: any, record: any) => {
-        const isOpen = record.specialSwitch == 1;
-        const desc = isOpen
-          ? '确定关闭标记开关吗?'
-          : '点击开启，即表示该车辆属于开物公司车辆给邦尼公司执行运输任务,确认开启吗?';
-        return (
-          <Popconfirm
-            placement="bottomRight"
-            title={desc}
-            disabled={false}
-            onConfirm={() => {
-              billingSwitch();
-            }}
-            okText="确定"
-            cancelText="取消"
-          >
-            <Switch
-              checkedChildren="开启"
-              unCheckedChildren="关闭"
-              disabled={false}
-              checked={record.specialSwitch == 1}
-              onClick={(checked) => {
-                setFeeSwitchparams({
-                  specialSwitch: checked ? 1 : 0,
-                  id: record.id,
-                });
-              }}
-            />
-          </Popconfirm>
-        );
-      },
-    },
+    // {
+    //   title: '备注说明',
+    //   dataIndex: 'remark',
+    //   key: 'remark',
+    //   align: 'left',
+    //   ellipsis: true,
+    //   width: 120,
+    //   render: (text: any, record: any) => {
+    //     return !record.isEditing ? (
+    //       <span>{text}</span>
+    //     ) : (
+    //       <Input
+    //         defaultValue={text}
+    //         placeholder="请输入"
+    //         allowClear={true}
+    //         onChange={(e) => handleUpdateRow(record, 'remark', e.target?.value)}
+    //       />
+    //     );
+    //   },
+    // },
+    // {
+    //   title: '标记开关',
+    //   dataIndex: 'specialSwitch',
+    //   key: 'specialSwitch',
+    //   align: 'left',
+    //   ellipsis: true,
+    //   width: 120,
+    //   render: (text: any, record: any) => {
+    //     const isOpen = record.specialSwitch == 1;
+    //     const desc = isOpen
+    //       ? '确定关闭标记开关吗?'
+    //       : '点击开启，即表示该车辆属于开物公司车辆给邦尼公司执行运输任务,确认开启吗?';
+    //     return (
+    //       <Popconfirm
+    //         placement="bottomRight"
+    //         title={desc}
+    //         disabled={false}
+    //         onConfirm={() => {
+    //           billingSwitch();
+    //         }}
+    //         okText="确定"
+    //         cancelText="取消"
+    //       >
+    //         <Switch
+    //           checkedChildren="开启"
+    //           unCheckedChildren="关闭"
+    //           disabled={false}
+    //           checked={record.specialSwitch == 1}
+    //           onClick={(checked) => {
+    //             setFeeSwitchparams({
+    //               specialSwitch: checked ? 1 : 0,
+    //               id: record.id,
+    //             });
+    //           }}
+    //         />
+    //       </Popconfirm>
+    //     );
+    //   },
+    // },
   ];
   // 选择其他司机弹窗
   const otherDriverModalProps = {
@@ -485,14 +485,7 @@ export default function CarTable({ onChange }: any) {
   return (
     <div>
       {otherDriverVisible ? <OtherDriverModal {...otherDriverModalProps} /> : ''}
-      <Table
-        columns={dataColumns}
-        bordered
-        rowKey="id"
-        dataSource={tableData}
-        pagination={false}
-        scroll={{ x: 1200 }}
-      />
+      <Table columns={dataColumns} bordered rowKey="id" dataSource={tableData} pagination={false} />
     </div>
   );
 }

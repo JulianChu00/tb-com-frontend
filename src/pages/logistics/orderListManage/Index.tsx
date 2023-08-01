@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Button, Checkbox, message, Modal, Space } from 'antd';
+import { Button, Checkbox, message, Modal, Space, Tooltip, Image } from 'antd';
 import { history, useActivate } from 'umi';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType } from '@ant-design/pro-table';
@@ -10,6 +10,7 @@ import {
   logisticsOrderStatusList,
   orderStatusList,
   urgentStatusList,
+  IMAGE_PATH,
 } from '@/utils/common';
 import { getOwnRoleRegionList } from '@/services/Common';
 import {
@@ -31,7 +32,7 @@ import {
 import { DATE_RANGE } from '@/utils/common';
 import moment from 'moment';
 import type { ProFormInstance } from '@ant-design/pro-components';
-import { ExclamationCircleOutlined } from '@ant-design/icons';
+import { EditOutlined, ExclamationCircleOutlined, EyeFilled, EyeOutlined } from '@ant-design/icons';
 import ChangeTable from './components/ChangeTable';
 import MergeModal from './components/MergeModal';
 interface DataType {
@@ -138,16 +139,25 @@ export default function OrderListManage(props: any) {
       ellipsis: true,
       align: 'center',
       dataIndex: 'fileName',
-      width: 200,
+      width: 180,
       formItemProps: { label: '文件名/编号' },
       renderText: (text: any, record: any) => {
+        // return record.preOrderFlag == 1 ? null : (
+        //   <span
+        //     style={{
+        //       color: record.preOrderFlag == 1 && record.changeStatus == 1 ? 'red' : 'inherit',
+        //     }}
+        //   >
+        //     {text || '-'}
+        //   </span>
+        // );
         return (
           <span
             style={{
               color: record.preOrderFlag == 1 && record.changeStatus == 1 ? 'red' : 'inherit',
             }}
           >
-            {text}
+            {text || '-'}
           </span>
         );
       },
@@ -419,7 +429,7 @@ export default function OrderListManage(props: any) {
     },
     {
       title: '操作',
-      width: 200,
+      width: 100,
       // align: 'center',
       dataIndex: 'actionMan',
       key: 'actionMan',
@@ -427,34 +437,41 @@ export default function OrderListManage(props: any) {
       search: false,
       render: (text: string, record: any) => {
         return (
-          <div>
+          <Space size="middle">
             {record.preOrderFlag == 1 ? (
-              <Button type="link" size="small" onClick={() => viewChange(record.orderNo)}>
-                查看变动
-              </Button>
+              <Tooltip title="查看变动">
+                <Button
+                  type="primary"
+                  shape="circle"
+                  size="small"
+                  icon={<EyeFilled />}
+                  onClick={() => viewChange(record.orderNo)}
+                />
+              </Tooltip>
             ) : null}
             {record.dataStatus == 1 || !record.dataStatus ? (
-              <Button
-                type="link"
-                size="small"
-                onClick={() => {
-                  toOrderDetail(record);
-                }}
-              >
-                订单&调度信息
-              </Button>
+              <Tooltip title="订单&调度信息">
+                <Image
+                  width={24}
+                  style={{ cursor: 'pointer', marginTop: '-5px' }}
+                  src={`${IMAGE_PATH}/dispatch.png`}
+                  preview={false}
+                  onClick={() => {
+                    toOrderDetail(record);
+                  }}
+                />
+              </Tooltip>
             ) : (
-              <Button
-                type="link"
-                size="small"
-                onClick={() => {
-                  toOrderDetail(record);
-                }}
-              >
-                修改异常
-              </Button>
+              <Tooltip title="修改异常">
+                <EditOutlined
+                  style={{ color: '#1890ff', fontSize: 20 }}
+                  onClick={() => {
+                    toOrderDetail(record);
+                  }}
+                />
+              </Tooltip>
             )}
-          </div>
+          </Space>
         );
       },
     },
