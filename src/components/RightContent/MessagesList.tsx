@@ -43,7 +43,7 @@ const App: React.FC = (props: any) => {
     });
     notification.close('message');
     setShowOverlay(false);
-    history.replace(
+    history.push(
       merge(mapList[noticeCode], {
         pathname: mapList[noticeCode].path?.[role] || mapList[noticeCode].pathname,
         query: ['sys_porder_change', 'sys_porder_cancel', 'sys_porder_urgent'].includes(noticeCode)
