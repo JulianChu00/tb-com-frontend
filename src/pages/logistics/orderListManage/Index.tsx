@@ -139,7 +139,7 @@ export default function OrderListManage(props: any) {
       ellipsis: true,
       align: 'center',
       dataIndex: 'fileName',
-      width: 180,
+      width: 150,
       formItemProps: { label: '文件名/编号' },
       renderText: (text: any, record: any) => {
         return record.preOrderFlag == 1 ? null : (
@@ -155,7 +155,7 @@ export default function OrderListManage(props: any) {
     },
     {
       title: '订单编号',
-      width: 200,
+      width: 180,
       ellipsis: true,
       align: 'center',
       dataIndex: 'orderNo',
@@ -173,7 +173,7 @@ export default function OrderListManage(props: any) {
     },
     {
       title: '业务类型',
-      width: 150,
+      width: 130,
       ellipsis: true,
       dataIndex: 'orderType',
       align: 'center',
@@ -202,7 +202,7 @@ export default function OrderListManage(props: any) {
     },
     {
       title: '装货时间',
-      width: 150,
+      width: 130,
       ellipsis: true,
       search: false,
       align: 'center',
@@ -232,7 +232,7 @@ export default function OrderListManage(props: any) {
     // },
     {
       title: '卸货场',
-      width: 150,
+      width: 140,
       ellipsis: true,
       align: 'center',
       search: false,
@@ -240,7 +240,7 @@ export default function OrderListManage(props: any) {
     },
     {
       title: '期望卸货日期',
-      width: 150,
+      width: 110,
       ellipsis: true,
       align: 'center',
       search: false,
@@ -251,7 +251,7 @@ export default function OrderListManage(props: any) {
     },
     {
       title: '司机姓名-车牌号',
-      width: 150,
+      width: 140,
       ellipsis: true,
       align: 'center',
       search: false,
@@ -282,7 +282,7 @@ export default function OrderListManage(props: any) {
     {
       title: '是否加急',
       ellipsis: true,
-      width: 100,
+      width: 80,
       align: 'center',
       search: true,
       dataIndex: 'urgentStatus',
@@ -301,7 +301,7 @@ export default function OrderListManage(props: any) {
     {
       title: '创建人',
       ellipsis: true,
-      width: 100,
+      width: 120,
       align: 'center',
       dataIndex: 'dispatcher',
       render: (text: any, record: any) => {
@@ -335,7 +335,7 @@ export default function OrderListManage(props: any) {
     {
       title: '数据状态',
       ellipsis: true,
-      width: 100,
+      width: 80,
       align: 'center',
       dataIndex: 'dataStatus',
       valueType: 'select',
@@ -352,7 +352,7 @@ export default function OrderListManage(props: any) {
     {
       title: '订单状态',
       ellipsis: true,
-      width: 150,
+      width: 80,
       align: 'center',
       dataIndex: 'orderStatus',
       fixed: 'right',
@@ -663,7 +663,6 @@ export default function OrderListManage(props: any) {
         <p>确认请点击【确认】，若误操作请【取消】！</p>
       </Modal>
       <MergeModal {...mergeModalProps} />
-      {/* <Demo />  */}
       <ProTable
         columns={columns}
         loading={useLoading}
@@ -673,7 +672,7 @@ export default function OrderListManage(props: any) {
         options={false}
         tableAlertRender={false}
         rowKey="id"
-        scroll={{ x: 1200 }}
+        scroll={{ x: true }}
         postData={(item) => {
           setLoading(false);
           return item;
