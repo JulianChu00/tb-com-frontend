@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Button, Checkbox, message, Modal, Space, Tooltip, Image } from 'antd';
+import { Button, Checkbox, message, Modal, Space, Tooltip, Image, Form, DatePicker } from 'antd';
 import { history, useActivate } from 'umi';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType } from '@ant-design/pro-table';
@@ -17,6 +17,7 @@ import {
   batchCancel,
   batchDelete,
   getModelFile,
+  getOrderDetailInfo,
   getOrderList,
   orderListChange,
 } from '@/services/Logistics';
@@ -35,6 +36,7 @@ import type { ProFormInstance } from '@ant-design/pro-components';
 import { EditOutlined, ExclamationCircleOutlined, EyeFilled, EyeOutlined } from '@ant-design/icons';
 import ChangeTable from './components/ChangeTable';
 import MergeModal from './components/MergeModal';
+import MergeCarTable from './components/MergeCarTable';
 interface DataType {
   key: React.Key;
   name: string;
@@ -59,6 +61,9 @@ export default function OrderListManage(props: any) {
   const [delModal, setDelModal] = useState(false); // 批量删除弹窗
   const [cancelModal, setCancelModal] = useState(false); // 批量取消弹窗
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [carInfo, setCarInfo] = useState([]);
+  const [fillOpen, setFillOpen] = useState(false);
+  const [orderDetail, setOrderDetail] = useState<any>({});
 
   const toOrderDetail = ({ orderNo }: any) => {
     sessionStorage.setItem('alive', '1');
@@ -135,11 +140,11 @@ export default function OrderListManage(props: any) {
   };
   const columns = [
     {
-      title: '文件名/数据唯一编号',
+      title: '文件名/编号',
       ellipsis: true,
       align: 'center',
       dataIndex: 'fileName',
-      width: 150,
+      width: 100,
       formItemProps: { label: '文件名/编号' },
       renderText: (text: any, record: any) => {
         return record.preOrderFlag == 1 ? null : (
@@ -213,6 +218,8 @@ export default function OrderListManage(props: any) {
             style={{ color: '#1890ff', textDecoration: 'underline' }}
             onClick={() => {
               toOrderDetailAndEdit(record, 'loadingTime');
+              // setFillOpen(true);
+              // getOrderDetail(record.orderNo);
             }}
           >
             点击补充
@@ -262,6 +269,8 @@ export default function OrderListManage(props: any) {
             style={{ color: '#1890ff', textDecoration: 'underline' }}
             onClick={() => {
               toOrderDetailAndEdit(record, 'driverAndCarNo');
+              // setFillOpen(true);
+              // getOrderDetail(record.orderNo);
             }}
           >
             点击补充
@@ -644,6 +653,32 @@ export default function OrderListManage(props: any) {
     isModalOpen,
     setIsModalOpen,
   };
+  const getOrderDetail = async (orderNo: any) => {
+    setLoading(true);
+    const result: any = await getOrderDetailInfo({ orderNo: orderNo });
+    setLoading(false);
+    if (result.code !== 200) {
+      message.error(result.msg);
+      return;
+    }
+    setOrderDetail(result.data);
+    setFillOpen(true);
+  };
+
+  const updateData = (value: any, key: any) => {
+    const obj = { ...orderDetail, [key]: value };
+    setOrderDetail(obj);
+  };
+  // 选择车辆后回调
+  const onCarChange = (car: any) => {
+    setCarInfo(car);
+  };
+  const onFillFinish = (values) => {
+    const { loadingTime, orderVehicle } = values;
+    const params = { ...orderDetail };
+    if (loadingTime) params.orderInfo.loadingTime = loadingTime;
+    if (orderVehicle?.length) params.orderVehicle = orderVehicle;
+  };
   return (
     <GridContent>
       {uploadModalVisible ? <UploadFileModal {...uploadProps} /> : ''}
@@ -665,7 +700,53 @@ export default function OrderListManage(props: any) {
         <p style={{ color: 'red' }}>请谨慎操作并对所选数据仔细核对！</p>
         <p>确认请点击【确认】，若误操作请【取消】！</p>
       </Modal>
+      {/* 合单弹窗 */}
       <MergeModal {...mergeModalProps} />
+      <Modal
+        title="补充信息"
+        width={800}
+        onCancel={() => setFillOpen(false)}
+        visible={fillOpen}
+        destroyOnClose={true}
+        footer={null}
+      >
+        <Form name="basic" onFinish={onFillFinish} autoComplete="off">
+          {!orderDetail?.orderInfo?.loadingTime ? (
+            <Form.Item
+              label="装货时间"
+              name="loadingTime"
+              rules={[{ required: false, message: '请输入排序' }]}
+            >
+              <DatePicker
+                showTime
+                placeholder="请选择日期"
+                // locale={locale}
+                // onChange={loadingTimeChange}
+              />
+            </Form.Item>
+          ) : null}
+          {!orderDetail?.orderInfo?.orderVehicle?.length ? (
+            <Form.Item
+              label=""
+              name="orderVehicle"
+              rules={[{ required: false, message: '请输入排序' }]}
+            >
+              {/* 车辆编辑 */}
+              <MergeCarTable onChange={onCarChange} />
+            </Form.Item>
+          ) : null}
+
+          <Form.Item style={{ textAlign: 'center' }}>
+            <Space>
+              <Button onClick={() => setFillOpen(false)}>取消</Button>
+              <Button type="primary" htmlType="submit">
+                确认
+              </Button>
+            </Space>
+          </Form.Item>
+        </Form>
+      </Modal>
+
       <ProTable
         columns={columns}
         loading={useLoading}
@@ -675,7 +756,7 @@ export default function OrderListManage(props: any) {
         options={false}
         tableAlertRender={false}
         rowKey="id"
-        scroll={{ x: true }}
+        scroll={{ x: 1200 }}
         postData={(item) => {
           setLoading(false);
           return item;
