@@ -45,7 +45,7 @@ export const urgentStatusList = {
 // 物流订单状态
 export const logisticsOrderStatusList = {
   0: '全部',
-  1: '调度待处理',
+  1: '待处理',
   2: '进行中',
   3: '已完成',
   4: '已取消',
