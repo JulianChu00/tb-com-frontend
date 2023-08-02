@@ -140,11 +140,11 @@ export default function OrderListManage(props: any) {
   };
   const columns = [
     {
-      title: '文件名/数据唯一编号',
+      title: '文件名/编号',
       ellipsis: true,
       align: 'center',
       dataIndex: 'fileName',
-      width: 150,
+      width: 100,
       formItemProps: { label: '文件名/编号' },
       renderText: (text: any, record: any) => {
         return record.preOrderFlag == 1 ? null : (
