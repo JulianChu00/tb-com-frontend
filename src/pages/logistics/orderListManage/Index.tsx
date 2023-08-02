@@ -313,7 +313,7 @@ export default function OrderListManage(props: any) {
       width: 120,
       align: 'center',
       dataIndex: 'dispatcher',
-      render: (text: any, record: any) => {
+      renderText: (text: any, record: any) => {
         return (
           <span>
             {(record.dispatcherName || '') +
