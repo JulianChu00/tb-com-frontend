@@ -23,7 +23,11 @@ import { getMergePreOrder, mergeOrder } from '@/services/Logistics';
 import { cloneDeep } from 'lodash';
 import { randomString } from '@/utils/utils';
 
-const MergeModal: React.FC = (prop: any) => {
+interface ModalProps {
+  isModalOpen: boolean;
+  setIsModalOpen: (v: boolean) => void;
+}
+const MergeModal: React.FC<ModalProps> = (prop: any) => {
   const { isModalOpen, setIsModalOpen } = prop;
   const formRef = useRef<ProFormInstance>(); //表格表单
   const [checkedList, setCheckedList] = useState<CheckboxValueType[]>([1]);
