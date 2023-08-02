@@ -70,11 +70,19 @@ const App: React.FC<DraggableProps> = ({ detailInfo, draggableOpen, setDraggable
     >
       {baseinfo?.length ? <p style={{ fontWeight: 'bold' }}>基本信息</p> : null}
       {baseinfo?.map((val: any) => {
-        return <p key={val.id}>{val.content}</p>;
+        return (
+          <p key={val.id}>
+            【{val.createTime}】{val.content}
+          </p>
+        );
       })}
       {goodsinfo?.length ? <p style={{ fontWeight: 'bold' }}>货物信息</p> : null}
       {goodsinfo?.map((val: any) => {
-        return <p key={val.id}>{val.content}</p>;
+        return (
+          <p key={val.id}>
+            【{val.createTime}】{val.content}
+          </p>
+        );
       })}
     </Modal>
   );
