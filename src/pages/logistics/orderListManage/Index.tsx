@@ -437,7 +437,8 @@ export default function OrderListManage(props: any) {
               <Tooltip
                 title="查看变动"
                 arrowPointAtCenter
-                getPopupContainer={(node) => node}
+                // getPopupContainer={(node) => node}
+                destroyTooltipOnHide={{ keepParent: false }}
                 trigger={['hover', 'click']}
               >
                 <Button
@@ -455,7 +456,8 @@ export default function OrderListManage(props: any) {
                 arrowPointAtCenter
                 placement="topRight"
                 trigger={['hover', 'click']}
-                getPopupContainer={(node) => node}
+                destroyTooltipOnHide={{ keepParent: false }}
+                // getPopupContainer={(node) => node}
               >
                 <div>
                   <Image
@@ -472,8 +474,9 @@ export default function OrderListManage(props: any) {
             ) : (
               <Tooltip
                 title="修改异常"
-                getPopupContainer={(node) => node}
+                // getPopupContainer={(node) => node}
                 arrowPointAtCenter
+                destroyTooltipOnHide={{ keepParent: false }}
                 trigger={['hover', 'click']}
               >
                 <EditOutlined
