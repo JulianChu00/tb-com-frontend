@@ -185,6 +185,7 @@ export default function OrderListManage(props: any) {
       title: '货物信息',
       width: 150,
       ellipsis: true,
+      search: false,
       dataIndex: 'goodsInfo',
       align: 'center',
       render: (text) => {
@@ -244,6 +245,9 @@ export default function OrderListManage(props: any) {
       align: 'center',
       search: false,
       dataIndex: 'unloadingTime',
+      render: (text: any, { unloadingTime }: any) => {
+        return <span>{unloadingTime ? moment(text).format('YYYY-MM-DD') : text}</span>;
+      },
     },
     {
       title: '司机姓名-车牌号',
@@ -389,14 +393,14 @@ export default function OrderListManage(props: any) {
         );
       }, */
     },
-    {
-      title: '司机',
-      width: 150,
-      ellipsis: true,
-      align: 'center',
-      hideInTable: true,
-      dataIndex: 'driverName',
-    },
+    // {
+    //   title: '司机',
+    //   width: 150,
+    //   ellipsis: true,
+    //   align: 'center',
+    //   hideInTable: true,
+    //   dataIndex: 'driverName',
+    // },
     {
       title: '车牌号',
       width: 150,
