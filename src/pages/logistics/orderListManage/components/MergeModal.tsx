@@ -127,7 +127,7 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
         const params = {
           orderVehicle: carInfo,
           preOrderVOList: new_selectedRows,
-          loadingTime: new Date(loadingTime),
+          loadingTime,
         };
         mergeOrder(params)
           .then((res: any) => {
