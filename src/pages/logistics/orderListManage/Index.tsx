@@ -142,16 +142,7 @@ export default function OrderListManage(props: any) {
       width: 180,
       formItemProps: { label: '文件名/编号' },
       renderText: (text: any, record: any) => {
-        // return record.preOrderFlag == 1 ? null : (
-        //   <span
-        //     style={{
-        //       color: record.preOrderFlag == 1 && record.changeStatus == 1 ? 'red' : 'inherit',
-        //     }}
-        //   >
-        //     {text || '-'}
-        //   </span>
-        // );
-        return (
+        return record.preOrderFlag == 1 ? null : (
           <span
             style={{
               color: record.preOrderFlag == 1 && record.changeStatus == 1 ? 'red' : 'inherit',
@@ -439,7 +430,12 @@ export default function OrderListManage(props: any) {
         return (
           <Space size="middle">
             {record.preOrderFlag == 1 ? (
-              <Tooltip title="查看变动">
+              <Tooltip
+                title="查看变动"
+                arrowPointAtCenter
+                getPopupContainer={(node) => node}
+                trigger={['hover', 'click']}
+              >
                 <Button
                   type="primary"
                   shape="circle"
@@ -450,19 +446,32 @@ export default function OrderListManage(props: any) {
               </Tooltip>
             ) : null}
             {record.dataStatus == 1 || !record.dataStatus ? (
-              <Tooltip title="订单&调度信息">
-                <Image
-                  width={24}
-                  style={{ cursor: 'pointer', marginTop: '-5px' }}
-                  src={`${IMAGE_PATH}/dispatch.png`}
-                  preview={false}
-                  onClick={() => {
-                    toOrderDetail(record);
-                  }}
-                />
+              <Tooltip
+                title="订单&调度信息"
+                arrowPointAtCenter
+                placement="topRight"
+                trigger={['hover', 'click']}
+                getPopupContainer={(node) => node}
+              >
+                <div>
+                  <Image
+                    width={24}
+                    style={{ cursor: 'pointer', marginTop: '-5px' }}
+                    src={`${IMAGE_PATH}/dispatch.png`}
+                    preview={false}
+                    onClick={() => {
+                      toOrderDetail(record);
+                    }}
+                  />
+                </div>
               </Tooltip>
             ) : (
-              <Tooltip title="修改异常">
+              <Tooltip
+                title="修改异常"
+                getPopupContainer={(node) => node}
+                arrowPointAtCenter
+                trigger={['hover', 'click']}
+              >
                 <EditOutlined
                   style={{ color: '#1890ff', fontSize: 20 }}
                   onClick={() => {
