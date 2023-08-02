@@ -96,7 +96,7 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
       message.error('请勾选至少一条数据');
       return;
     }
-    if (!carInfo?.length) {
+    if (!carInfo?.length || !carInfo?.[0]?.carNo) {
       message.error('请选择调度车辆');
       return;
     }
