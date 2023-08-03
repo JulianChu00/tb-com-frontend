@@ -367,7 +367,7 @@ export function exportFile(url, params, name, callback) {
     })
     .catch((err) => {
       message.error('接口超时咯，下载失败');
-      callback(false);
+      callback?.(false);
     });
 }
 /**

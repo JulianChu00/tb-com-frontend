@@ -19,7 +19,7 @@ interface FeeSwitchparams {
   specialSwitch?: number | string;
 }
 export default function CarTable(props: any) {
-  const { detailInfo, updateData, editable, orderStatusObj } = props;
+  const { detailInfo, updateData, editable, orderStatusObj, focus } = props;
   const { orderVehicle = [] } = detailInfo || {};
   const [allPlateNumber, setAllPlateNumber] = useState([]); // 所有车牌号
   const [tableData, setTableData] = useState([]);
@@ -131,6 +131,9 @@ export default function CarTable(props: any) {
     });
     getDriverList(driverOptions);
   }, [orderVehicle]);
+  useEffect(() => {
+    if (focus == 'driverAndCarNo') addRow();
+  }, [focus]);
   // 标记开关切换
   const billingSwitch = () => {
     const index = tableData.findIndex((val: any) => val.id == feeSwitchparams.id);
@@ -362,6 +365,7 @@ export default function CarTable(props: any) {
           <Select
             showSearch
             value={text}
+            id="driverAndCarNo"
             placeholder="请选择"
             options={allPlateNumber}
             fieldNames={{ label: 'plateNumber', value: 'plateNumber' }}
