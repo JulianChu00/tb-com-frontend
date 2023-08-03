@@ -10,20 +10,28 @@ import {
   Select,
   Space,
   Switch,
+  DatePicker,
 } from 'antd';
+import { history } from 'umi';
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './MergeModal.less';
 import type { CheckboxChangeEvent } from 'antd/es/checkbox';
 import type { CheckboxValueType } from 'antd/es/checkbox/Group';
 import type { ProColumns, ProFormInstance } from '@ant-design/pro-components';
 import { ProTable } from '@ant-design/pro-components';
+import locale from 'antd/es/date-picker/locale/zh_CN';
 
 import MergeCarTable from './MergeCarTable';
 import { getMergePreOrder, mergeOrder } from '@/services/Logistics';
 import { cloneDeep } from 'lodash';
 import { randomString } from '@/utils/utils';
-
-const MergeModal: React.FC = (prop: any) => {
+import moment from 'moment';
+interface ModalProps {
+  isModalOpen: boolean;
+  setIsModalOpen: (v: boolean) => void;
+}
+let loadingTime: string;
+const MergeModal: React.FC<ModalProps> = (prop: any) => {
   const { isModalOpen, setIsModalOpen } = prop;
   const formRef = useRef<ProFormInstance>(); //表格表单
   const [checkedList, setCheckedList] = useState<CheckboxValueType[]>([1]);
@@ -48,6 +56,13 @@ const MergeModal: React.FC = (prop: any) => {
     const formParams = { ...formRef?.current?.getFieldsValue() };
     submit(formParams);
   };
+  const toOrderDetail = ({ orderNo }: any) => {
+    sessionStorage.setItem('alive', '1');
+    history.push({
+      pathname: '/logistics/order/dispatch',
+      query: { orderNo, from: 'orderList' },
+    });
+  };
   // 获取字典
   const getListByDict = () => {
     const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
@@ -71,36 +86,69 @@ const MergeModal: React.FC = (prop: any) => {
   const onSwitchChange = (checked: boolean) => {
     setSwitchFlag(checked);
   };
+  const loadingTimeChange = (date, dateString) => {
+    loadingTime = dateString;
+  };
   // 合单提交操作
-  const handleOk = () => {
+  const handleOk = (redirect: boolean) => {
     const new_selectedRows = selectedRows.sort((a: any, b: any) => a.sort - b.sort);
     if (!new_selectedRows?.length) {
       message.error('请勾选至少一条数据');
       return;
     }
-    if (!carInfo?.length) {
+    if (!carInfo?.length || !carInfo?.[0]?.carNo) {
       message.error('请选择调度车辆');
       return;
     }
-    setConfirmLoading(true);
-    const params = {
-      orderVehicle: carInfo,
-      preOrderVOList: new_selectedRows,
-    };
-    mergeOrder(params)
-      .then((res: any) => {
-        if (res.code == 200) {
-          message.success(`合单成功，订单编号：${res.data}`);
-          refreshData();
-        } else {
-          message.error(res.msg);
+    loadingTime = '';
+    Modal.confirm({
+      icon: null,
+      width: 400,
+      centered: true,
+      maskClosable: true,
+      content: (
+        <Space>
+          <span>装货时间：</span>
+          <DatePicker
+            showTime
+            placeholder="请选择日期"
+            locale={locale}
+            onChange={loadingTimeChange}
+          />
+        </Space>
+      ),
+      onOk: (close) => {
+        if (!loadingTime) {
+          message.error('请选择装货时间');
+          return;
         }
-      })
-      .finally(() => {
-        setConfirmLoading(false);
-      });
+        close();
+        setConfirmLoading(true);
+        const params = {
+          orderVehicle: carInfo,
+          preOrderVOList: new_selectedRows,
+          loadingTime,
+        };
+        mergeOrder(params)
+          .then((res: any) => {
+            if (res.code == 200) {
+              message.success(`合单成功，订单编号：${res.data}`);
+              if (redirect) {
+                setIsModalOpen(false);
+                toOrderDetail({ orderNo: res.data });
+              } else {
+                refreshData();
+              }
+            } else {
+              message.error(res.msg);
+            }
+          })
+          .finally(() => {
+            setConfirmLoading(false);
+          });
+      },
+    });
   };
-
   const handleCancel = () => {
     setIsModalOpen(false);
   };
@@ -210,7 +258,7 @@ const MergeModal: React.FC = (prop: any) => {
       hideInTable: true,
       fieldProps: {
         style: { width: 260 },
-        placeholder: ['开始日期', '结束日期'],
+        placeholder: ['卸货开始日期', '卸货结束日期'],
       },
     },
     {
@@ -241,23 +289,26 @@ const MergeModal: React.FC = (prop: any) => {
         return <span>{index + 1}</span>;
       },
     },
-    {
-      title: '装货日期',
-      dataIndex: 'loadingDate',
-      // width: 160,
-      search: false,
-      ellipsis: true,
-    },
+    // {
+    //   title: '装货日期',
+    //   dataIndex: 'loadingDate',
+    //   width: 160,
+    //   search: false,
+    //   ellipsis: true,
+    // },
     {
       title: '卸货日期',
       dataIndex: 'unloadingDate',
       width: 100,
       search: false,
+      render: (text: any, { unloadingDate }: any) => {
+        return <span>{unloadingDate ? moment(text).format('YYYY-MM-DD') : text}</span>;
+      },
     },
     {
       title: '货物信息',
       dataIndex: 'goodsInfo',
-      // width: 140,
+      width: 140,
       search: false,
       render: (text, record) => {
         return <span>{`${record.goodsType}（${record.goodsAvgWeight}KG）`}</span>;
@@ -266,21 +317,21 @@ const MergeModal: React.FC = (prop: any) => {
     {
       title: '装货场',
       dataIndex: 'loadingFarm',
-      // width: 140,
+      width: 140,
       search: false,
       ellipsis: true,
     },
     {
       title: '卸货场',
       dataIndex: 'unloadingFarm',
-      // width: 140,
+      width: 140,
       search: false,
       ellipsis: true,
     },
     {
       title: '操作',
       dataIndex: 'action',
-      width: 100,
+      width: 60,
       search: false,
       fixed: 'right',
       align: 'left',
@@ -355,8 +406,30 @@ const MergeModal: React.FC = (prop: any) => {
         visible={isModalOpen}
         destroyOnClose={true}
         width={1000}
-        okButtonProps={{ loading: confirmLoading }}
-        onOk={handleOk}
+        footer={
+          <Space size="large">
+            <Button onClick={handleCancel}>取 消</Button>
+            <Button
+              type="primary"
+              loading={confirmLoading}
+              onClick={() => {
+                handleOk(false);
+              }}
+            >
+              确 认
+            </Button>
+            <Button
+              type="primary"
+              loading={confirmLoading}
+              onClick={() => {
+                handleOk(true);
+              }}
+            >
+              确认并调度
+            </Button>
+          </Space>
+        }
+        // onOk={handleOk}
         onCancel={handleCancel}
       >
         <div className={styles.mb20}>
