@@ -3,16 +3,21 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-07-11 14:49:42
- * @LastEditTime: 2023-07-17 13:20:31
+ * @LastEditTime: 2023-07-20 13:59:33
  */
 import React, { useState, useRef, useEffect } from 'react';
 import { GridContent } from '@ant-design/pro-layout';
-import { ExclamationCircleOutlined } from '@ant-design/icons';
-import { Button, message, Modal, Space, Tag, Tooltip } from 'antd';
+import {
+  CloseSquareOutlined,
+  ExclamationCircleOutlined,
+  IssuesCloseOutlined,
+} from '@ant-design/icons';
+import styles from '../expenseStyle.less';
+import { Button, message, Modal, Radio, Space, Tag, Tooltip } from 'antd';
 import ProTable, { ActionType, ProFormInstance } from '@ant-design/pro-table';
 import UploadFileModal from '@/components/Upload/UploadFileModal';
 import moment from 'moment';
-import { getFormatDate, exportData, getCurrentDate } from '@/utils/utils';
+import { getFormatDate, exportData, getCurrentDate, money2Thousandth } from '@/utils/utils';
 import PayModal from './components/PayModal';
 import DetailModal from './components/DetailModal';
 import { getPaymentList, removePayment, createOAApplyCheck } from '@/services/Expense';
@@ -42,54 +47,76 @@ export default function Index() {
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]); // 已选择的rowKeys
   const [selectedRows, setSelectedRows] = useState<any[]>([]); // 已选择的rows
   const [selectedId, setSelectedId] = useState(''); //查看详情
-
+  const [bizType, setBizType] = useState(''); // 类型
   const ref = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
 
   const columns = [
     {
-      title: '付款申请单',
-      ellipsis: true,
-      dataIndex: 'paymentNo',
-      width: 150,
-      align: 'center',
-    },
-    {
       title: '成本中心/编码',
-      ellipsis: true,
       dataIndex: 'costCenter',
       key: 'costCenter',
-      width: 150,
-      align: 'center',
+      width: 120,
+      fixed: 'left',
       formItemProps: { label: '成本中心' },
       renderText: (text: any, record: any) => {
         return (
-          <Tooltip title={record.costCenterCode}>
-            <span>{text}</span>
+          <Tooltip
+            title={
+              <>
+                <p>成本中心：{record.costCenter}</p>
+                <p>编码：{record.costCenterCode}</p>
+              </>
+            }
+          >
+            <span title={text}>{text.length > 8 ? `${text.slice(0, 8)}...` : text}</span>
           </Tooltip>
         );
       },
     },
     {
-      title: '付款单位(运费归属)',
+      title: '付款申请单',
+      ellipsis: true,
+      dataIndex: 'paymentNo',
+      width: 150,
+      renderText: (text: string, record: any) => {
+        return (
+          <span style={{ color: record.dataStatus == 3 ? '#f50' : 'rgba(0, 0, 0, 0.85)' }}>
+            {text}
+          </span>
+        );
+      },
+    },
+    {
+      title: '类型',
+      ellipsis: true,
+      dataIndex: 'bizType',
+      width: 100,
+    },
+
+    {
+      title: '运费归属',
       ellipsis: true,
       dataIndex: 'paymentUnit',
       width: 150,
-      align: 'center',
-      formItemProps: { label: '付款单位' },
     },
     {
       title: '承运商/SAP编码',
-      ellipsis: true,
       dataIndex: 'carrierName',
       key: 'carrierSapCode',
       width: 150,
-      align: 'center',
       formItemProps: { label: '承运商' },
       renderText: (text: any, record: any) => {
         return (
-          <Tooltip title={record.carrierSapCode}>
-            <span>{text}</span>
+          <Tooltip
+            title={
+              <>
+                <p>承运商：{record.carrierName}</p>
+                <p>承运商编码：{record.carrierSapCode}</p>
+              </>
+            }
+          >
+            <span title={text}>{text.length > 8 ? `${text.slice(0, 8)}...` : text}</span>
           </Tooltip>
         );
       },
@@ -99,31 +126,35 @@ export default function Index() {
       ellipsis: true,
       dataIndex: 'accountCode',
       width: 150,
-      align: 'center',
       search: false,
     },
     {
       title: '付款金额(元)',
       ellipsis: true,
       dataIndex: 'totalMoney',
-      width: 100,
-      align: 'center',
+      width: 120,
+      align: 'right',
       search: false,
+      renderText: (text: string | number) => {
+        return <b>{money2Thousandth(Number(text).toFixed(2))}</b>;
+      },
     },
     {
       title: '税额(元)',
       ellipsis: true,
       dataIndex: 'taxMoney',
-      width: 100,
-      align: 'center',
+      width: 120,
+      align: 'right',
       search: false,
+      renderText: (text: string | number) => {
+        return <b>{money2Thousandth(Number(text).toFixed(2))}</b>;
+      },
     },
     {
       title: '附言',
       ellipsis: true,
-      dataIndex: 'remark',
+      dataIndex: 'postscript',
       width: 150,
-      align: 'center',
       search: false,
     },
     {
@@ -131,14 +162,12 @@ export default function Index() {
       ellipsis: true,
       dataIndex: 'createPerson',
       width: 150,
-      align: 'center',
     },
     {
       title: '创建时间',
       ellipsis: true,
       dataIndex: 'createTime',
       width: 150,
-      align: 'center',
       valueType: 'dateRange',
       initialValue: [moment().startOf('month'), moment(new Date())],
       render: (text: any, record: any) => {
@@ -150,10 +179,10 @@ export default function Index() {
       ellipsis: true,
       dataIndex: 'dataStatus',
       width: 100,
-      align: 'center',
       valueType: 'radio',
       valueEnum: dataStatusList,
       initialValue: '0',
+      hideInTable: true,
       renderText: (text: number, record: any) => {
         const colorData = {
           1: '#000',
@@ -173,7 +202,6 @@ export default function Index() {
       ellipsis: true,
       dataIndex: 'auditStatus',
       width: 100,
-      align: 'center',
       valueType: 'select',
       valueEnum: {
         '0': {
@@ -198,10 +226,14 @@ export default function Index() {
         );
       },
       onCell: (record: any) => {
+        const colorMap = {
+          '1': '#0aba0a',
+          '2': '#1890ff',
+        };
         return {
           colSpan: 1,
           style: {
-            backgroundColor: record.spzt == 2 ? '#1890ff' : '#0aba0a',
+            backgroundColor: colorMap[record.auditStatus],
           },
         };
       },
@@ -210,13 +242,39 @@ export default function Index() {
       title: '操作',
       ellipsis: true,
       dataIndex: 'action',
-      width: 180,
+      width: 80,
       align: 'center',
       search: false,
+      fixed: 'right',
       render: (text: any, record: any) => {
         return (
-          <>
-            <Button
+          <Space>
+            <CloseSquareOutlined
+              title="删除"
+              onClick={() => {
+                if(record.dataStatus == 2 ) return 
+                showDeleteConfirm([record.id]);
+              }}
+              style={{
+                color: record.dataStatus == 2 ? '#ccc' : '#ff4d4f',
+                cursor: record.dataStatus == 2 ? 'no-drop' : 'pointer',
+                fontSize: 16,
+              }}
+            />
+            <IssuesCloseOutlined
+              title="查看详情"
+              style={{
+                color: record.dataStatus == 2 ? '#ccc' : '#1890ff',
+                cursor: record.dataStatus == 2 ? 'no-drop' : 'pointer',
+                fontSize: 16,
+              }}
+              onClick={() => {
+                if(record.dataStatus == 2 ) return 
+                setSelectedId(record.id);
+                setDetailModalVisible(true);
+              }}
+            />
+            {/* <Button
               type="text"
               danger
               onClick={() => {
@@ -225,8 +283,8 @@ export default function Index() {
               disabled={record.dataStatus == 2} //已提交不能删除
             >
               删除
-            </Button>
-            <Button
+            </Button> */}
+            {/* <Button
               type="link"
               onClick={() => {
                 setSelectedId(record.id);
@@ -234,8 +292,8 @@ export default function Index() {
               }}
             >
               查看详情
-            </Button>
-          </>
+            </Button> */}
+          </Space>
         );
       },
     },
@@ -347,6 +405,7 @@ export default function Index() {
       {detailModalVisible ? <DetailModal {...detailModalProps} /> : ''}
       <ProTable
         columns={columns}
+        className={styles.paymentTable}
         loading={loading}
         actionRef={ref}
         formRef={formRef}
@@ -377,6 +436,18 @@ export default function Index() {
             >
               批量删除付款申请
             </Button>
+            <span>筛选类型：</span>
+            <Radio.Group
+              onChange={(e) => {
+                setBizType(e.target.value);
+                refreshData();
+              }}
+              value={bizType}
+            >
+              <Radio value="">全部</Radio>
+              <Radio value="生猪">生猪</Radio>
+              <Radio value="饲料">饲料</Radio>
+            </Radio.Group>
           </Space>
         }
         toolBarRender={() => [
@@ -392,12 +463,18 @@ export default function Index() {
             导出
           </Button>,
         ]}
+        pagination={{
+          defaultPageSize: 20,
+          size: 'small',
+        }}
         request={(params) => {
-          const { pageSize, current, createTime, dataStatus, ...rest } = params;
+          const { pageSize, current, createTime, dataStatus, auditStatus, ...rest } = params;
           const newParams = {
             pageNum: current,
             pageSize,
+            bizType,
             dataStatus: dataStatus == 0 ? '' : dataStatus,
+            auditStatus: auditStatus == 0 ? '' : auditStatus,
             startTime: createTime ? getFormatDate(createTime[0], 'YYYY-MM-DD') : '',
             endTime: createTime ? getFormatDate(createTime[1], 'YYYY-MM-DD') : '',
             ...rest,

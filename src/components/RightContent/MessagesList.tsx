@@ -37,16 +37,18 @@ const App: React.FC = (props: any) => {
   const [loading, setLoading] = useState(false);
   const [list, setList] = useState([]);
 
-  const toOrderDetail = ({ noticeCode, noticeInfoId }: any) => {
+  const toOrderDetail = ({ noticeCode, noticeInfoId, noticeData }: any) => {
     updateMsgStatus(noticeInfoId).then((res: any) => {
       if (res.code == 200) getMsgTotal();
     });
     notification.close('message');
     setShowOverlay(false);
-    history.replace(
+    history.push(
       merge(mapList[noticeCode], {
         pathname: mapList[noticeCode].path?.[role] || mapList[noticeCode].pathname,
-        query: { dispatcher: currentUser?.userName },
+        query: ['sys_porder_change', 'sys_porder_cancel', 'sys_porder_urgent'].includes(noticeCode)
+          ? { dispatcher: currentUser?.userName, orderNo: JSON.parse(noticeData || '{}')?.orderNo }
+          : { dispatcher: currentUser?.userName },
       }),
     );
   };

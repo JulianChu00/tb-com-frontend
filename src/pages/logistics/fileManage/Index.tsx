@@ -6,22 +6,18 @@
  * @LastEditTime: 2022-09-29 09:48:01
  */
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import { Button, message, Tag } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
-import ProTable, { ActionType } from '@ant-design/pro-table';
+import type { ActionType } from '@ant-design/pro-table';
+import ProTable from '@ant-design/pro-table';
 import { fileTypeList, orderStatusList } from '@/utils/common';
-import { getFormatDate, exportData, downloadUrl } from '@/utils/utils';
+import { getFormatDate, exportData } from '@/utils/utils';
 import { getFileList } from '@/services/Logistics';
-import { Users, selectAllUserUndownDept } from '@/services/System';
 import { useModel } from 'umi';
 
 import AbnormalDataModal from './components/AbnormalDataModal';
 import { LoadingG } from '@/components/Loading';
-interface UserListType {
-  userId: string;
-  userName: string;
-}
 export default function FileManage(props: any) {
   const { initialState } = useModel('@@initialState');
   const currentUser = initialState?.currentUser?.user;
@@ -32,31 +28,7 @@ export default function FileManage(props: any) {
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [abnormalModalVisible, setAbnormalModalVisible] = useState(false); //异常数据弹窗
   const [selectItem, setSelectItem] = useState({}); //查看单个数据
-  const [userList, setUserList] = useState({}); //查看用户列表
 
-  useEffect(() => {
-    queryUserList();
-  }, []);
-  // 查询用户信息
-  const queryUserList = () => {
-    selectAllUserUndownDept({ userId: '' }).then((res: any) => {
-      if (res.code === 200) {
-        const defaultUser = {
-          '0': '全部',
-        };
-        let newUser = {};
-        res.sysUserList.map((item: any) => {
-          newUser[item.userId] = {
-            ...item,
-            text: `${item.nickName}-${item.userName}`,
-          };
-        });
-        setUserList({ ...defaultUser, ...newUser });
-      } else {
-        setUserList([]);
-      }
-    });
-  };
   const columns = [
     {
       title: '文件名称',
@@ -110,12 +82,13 @@ export default function FileManage(props: any) {
       title: '创建人',
       ellipsis: true,
       width: 150,
-      dataIndex: 'fileCreateId',
-      valueType: 'select',
-      valueEnum: userList,
-      initialValue: '0',
+      dataIndex: 'searchValue',
+      key: 'searchValue',
       align: 'center',
       hideInTable: true,
+      fieldProps: {
+        placeholder: '姓名或工号模糊搜索',
+      },
     },
     {
       title: '工号',
@@ -296,20 +269,12 @@ export default function FileManage(props: any) {
         search={{
           defaultCollapsed: false, //默认是否关闭 false:默认展开
         }}
-        request={(params, sorter) => {
+        request={(params) => {
           setLoading(true);
-          const { deptId, userId } = currentUser;
+          const { deptId } = currentUser;
           params.fileName && (params.fileName = params.fileName.trim());
-          const {
-            fileName,
-            current,
-            pageSize,
-            fileCreateTime,
-            fileType,
-            fileCreateId,
-            fileStatus,
-          } = params;
-          const selectUser = userList[fileCreateId];
+          const { fileName, current, pageSize, fileCreateTime, fileType, fileStatus, searchValue } =
+            params;
           const newParams = {
             pageNum: current,
             pageSize,
@@ -318,14 +283,13 @@ export default function FileManage(props: any) {
             fileStatus: Number(fileStatus) ? fileStatus : '',
             fileCreateDateStart: fileCreateTime && fileCreateTime.length ? fileCreateTime[0] : '',
             fileCreateDateEnd: fileCreateTime && fileCreateTime.length ? fileCreateTime[1] : '',
-
-            fileCreateId: fileCreateId === '0' ? '' : fileCreateId,
-            deptId: fileCreateId === '0' ? deptId : selectUser?.deptId,
+            searchValue,
+            deptId,
           };
           delete params.current;
           return getFileList(newParams);
         }}
-      ></ProTable>
+      />
     </GridContent>
   );
 }

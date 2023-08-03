@@ -367,7 +367,7 @@ export function exportFile(url, params, name, callback) {
     })
     .catch((err) => {
       message.error('接口超时咯，下载失败');
-      callback(false);
+      callback?.(false);
     });
 }
 /**
@@ -873,4 +873,21 @@ export function handleFormat(value, format) {
     }
   }
   return str
+}
+// 数字金额千分位加逗号
+export function money2Thousandth(val) {
+  if (!val || isNaN(Number(val))) return ''
+  const int = parseInt(val) // 整数部分
+  const intS = int + ''
+  const decimal = `${val}`.split('.')[1] || '' // 小数部分
+  const integerStr = intS.replace(/\d{1,3}(?=(\d{3})+$)/g, function (s) {
+    return s + ', '
+  })
+  let result
+  if (decimal) {
+    result = integerStr + '.' + decimal
+  } else {
+    result = integerStr
+  }
+  return result
 }

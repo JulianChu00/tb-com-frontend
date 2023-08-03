@@ -3,67 +3,51 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2023-07-17 16:21:19
+ * @LastEditTime: 2023-07-26 15:02:47
  */
 
-import React, { useState, useRef } from 'react';
-import { Button, message } from 'antd';
+import React, { useState, useRef, useEffect } from 'react';
+import { Button, Modal, message } from 'antd';
+import { ExclamationCircleOutlined } from '@ant-design/icons';
 import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
-import { roleListApi, getRoleMenuTreeSelectList } from '@/services/System';
+import { breedingRegionList, syncBreedingRegion } from '@/services/System';
 import moment from 'moment';
 import AddForm from './AddForm';
+const { confirm } = Modal;
 
-interface EditItem {
-  roleSort: string;
-  roleId: string;
-  createTime: string;
-  roleName: string;
-  status: string;
-  remark: string;
-}
 export default function RoleManage() {
   const columns = [
     {
       title: '参数ID',
       width: 50,
       ellipsis: true,
-      dataIndex: 'roleId',
-      align: 'center',
+      dataIndex: 'id',
       search: false,
     },
     {
       title: '参数名称',
       width: 100,
       ellipsis: true,
-      dataIndex: 'roleName',
-      align: 'center',
+      dataIndex: 'paramName',
     },
     {
       title: '参数值',
       width: 150,
       ellipsis: true,
       search: false,
-      align: 'center',
-      dataIndex: 'createTime',
-      valueType: 'dateTimeRange',
+      dataIndex: 'paramValue',
     },
     {
       title: '来源系统',
       ellipsis: true,
       width: 50,
-      dataIndex: 'status',
-      align: 'center',
+      dataIndex: 'dataSource',
       valueEnum: {
-        0: { text: '正常' },
-        1: { text: '停用' },
-      },
-      renderText: (text: string, record: any) => {
-        if (record.status == 0) {
-          return <span>正常</span>;
-        } else {
-          return <span>停用</span>;
-        }
+        all: { text: '全部' },
+        养殖系统: { text: '养殖系统' },
+        饲料系统: { text: '饲料系统' },
+        其他系统: { text: '其他系统' },
       },
     },
     {
@@ -71,25 +55,22 @@ export default function RoleManage() {
       width: 100,
       search: false,
       ellipsis: true,
-      dataIndex: 'remark',
-      align: 'center',
+      dataIndex: 'relRegionName',
     },
-    {
-      title: '关联人员',
-      width: 100,
-      search: false,
-      ellipsis: true,
-      dataIndex: 'remark',
-      align: 'center',
-    },
+    // {
+    //   title: '关联人员',
+    //   width: 100,
+    //   search: false,
+    //   ellipsis: true,
+    //   dataIndex: 'relPersonName',
+    // },
     {
       title: '创建时间',
       width: 100,
       ellipsis: true,
-      dataIndex: 'remark',
-      align: 'center',
+      dataIndex: 'createTime',
       valueType: 'dateRange',
-      initialValue: [moment().startOf('month'), moment(new Date())],
+      // initialValue: [moment().startOf('month'), moment(new Date())],
       render: (text: any, record: any) => {
         return <span>{record.createTime}</span>;
       },
@@ -109,7 +90,7 @@ export default function RoleManage() {
               handleEdit(record);
             }}
           >
-            编辑关联信息
+            关联大区
           </Button>
         );
       },
@@ -120,15 +101,7 @@ export default function RoleManage() {
   // 表格loading
   const [loading, setLoading] = useState(false);
   const [addFormVisible, setAddFormVisible] = useState(false); //新增/编辑弹窗
-  const [roleMenuApi, setRoleMenuApi] = useState([]);
-  const [editItem, setEditItem] = useState<EditItem>({
-    roleSort: '',
-    roleId: '',
-    createTime: '',
-    roleName: '',
-    status: '',
-    remark: '',
-  }); //编辑数据
+  const [editItem, setEditItem] = useState({}); //编辑数据
   // 刷新列表
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数
@@ -136,12 +109,49 @@ export default function RoleManage() {
 
   // 编辑函数的书写,并且监听userid的改变
   const handleEdit = (record: any) => {
+    setEditItem(record);
     setAddFormVisible(true);
+  };
+  // 批量更新确认框
+  const handleShowConfirm = () => {
+    confirm({
+      title: '批量更新',
+      icon: <ExclamationCircleOutlined />,
+      content: '请确认是否更新参数，从源系统中重新获取，当前数据将被刷新或删除，请确认！！！',
+      onOk() {
+        syncBreedingRegion().then((res: any) => {
+          if (res.code === 200) {
+            if (res.data > 0) {
+              showResult();
+            }
+          } else {
+            message.error(res.msg || '批量更新失败');
+          }
+        });
+      },
+      onCancel() {
+        console.log('Cancel');
+      },
+    });
+  };
+  // 展示批量更新结果
+  const showResult = () => {
+    confirm({
+      title: '数据更新完成',
+      icon: <ExclamationCircleOutlined />,
+      content: '大区数据发生变化，请在对应大区后点击操作重新配置管理大区和人员！！！',
+      onOk() {},
+      onCancel() {
+        console.log('Cancel');
+      },
+    });
   };
   const addFormProps = {
     addFormVisible,
     setAddFormVisible,
     refreshData,
+    setEditItem,
+    editItem,
   };
   return (
     <GridContent>
@@ -162,33 +172,23 @@ export default function RoleManage() {
         }}
         scroll={{ y: document.documentElement.clientHeight - 380 }}
         headerTitle={
-          <Button
-            key="create"
-            onClick={() => {
-              setEditItem({});
-              setAddFormVisible(true);
-            }}
-          >
+          <Button key="create" onClick={handleShowConfirm}>
             批量更新
           </Button>
         }
         pagination={{ pageSize: 20 }}
         request={(params) => {
           setLoading(true);
-          const { createTime, current } = params;
-          delete params.createTime;
-          delete params.current;
+          const { createTime, current, dataSource, paramName } = params;
           const new_params = {
-            // ...params,
             pageNum: current,
             pageSize: 20,
-            // roleSort: params.roleSort ? params.roleSort.replace(/\s/g, '') : null,
-            // roleId: params.roleId ? params.roleId.replace(/\s/g, '') : null,
-            // roleName: params.roleName ? params.roleName.replace(/\s/g, '') : null,
-            // 'params%5BbeginTime%5D': createTime ? createTime[0] : null,
-            // 'params%5BendTime%5D': createTime ? createTime[1] : null,
+            paramName,
+            startTime: createTime && createTime[0],
+            endTime: createTime && createTime[1],
+            dataSource: dataSource === 'all' ? '' : dataSource,
           };
-          return roleListApi(new_params);
+          return breedingRegionList(new_params);
         }}
       />
     </GridContent>

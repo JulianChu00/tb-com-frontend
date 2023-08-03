@@ -6,7 +6,9 @@
  * @LastEditTime: 2023-06-01 14:49:48
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
-import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Spin } from 'antd';
+import type { InputRef } from 'antd';
+import type { BaseSelectRef } from 'rc-select';
+import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Spin, Input } from 'antd';
 import { history, useActivate } from 'umi';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
@@ -32,7 +34,6 @@ import {
   carrierPigSapSave,
   carrierPigRollback,
   carrierPigManuallyModify,
-  modifyCostCenter,
 } from '@/services/Expense';
 import { getDQCheck, getDQCWBCheck, DEFAULT_FORMAT, combinationParams } from '../../expense/util';
 import { getCarList, getCompanyOrigin } from '@/services/Basic';
@@ -46,7 +47,6 @@ import { isAHRegion } from '../utils';
 import { getRolesAuthority } from '@/utils/utils';
 import { DEFAULT_ROLE, TEXT_COLOR_MAP } from '../common';
 import { getSapCostCenterList } from '@/services/Logistics';
-import { cloneDeep } from 'lodash';
 import { DATE_RANGE } from '@/utils/common';
 
 const align = 'center';
@@ -140,6 +140,7 @@ function formatCompanyData(data: any) {
 }
 let timeout: ReturnType<typeof setTimeout> | null;
 let currentValue: string;
+
 function PigTable(props: any, ref: any) {
   useImperativeHandle(ref, () => ({
     handleSapSave,
@@ -149,6 +150,9 @@ function PigTable(props: any, ref: any) {
   useActivate(() => {
     if (!sessionStorage.getItem('alive')) handleReset();
   });
+  const inputRef = useRef<InputRef>(null);
+  const selectRef = useRef<BaseSelectRef>(null);
+
   const { stateCodeList, from } = history.location?.query;
   const { currentUser, activeKey } = props;
   const currentUserRole = currentUser.roles || [];
@@ -186,6 +190,8 @@ function PigTable(props: any, ref: any) {
   const [paymentFlag, setPaymentFlag] = useState('0'); // 付款申请单状态
   const [options, setOptions] = useState([]);
   const [fetching, setFetching] = useState(false);
+  const [costModalOpen, setCostModalOpen] = useState(false);
+  const [curRow, setCurRow] = useState({});
 
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
@@ -206,7 +212,7 @@ function PigTable(props: any, ref: any) {
           setLoading(false);
         }
       })
-      .catch((err) => {
+      .catch(() => {
         setLoading(false);
       });
   };
@@ -433,74 +439,99 @@ function PigTable(props: any, ref: any) {
   };
   // 综合部核对完成
   const handleCompositeSubmit = (record: any) => {
+    setLoading(true);
     const params = getSubmitParams(record);
-    carrierPigCompositeSubmit({ ...params }).then((res: any) => {
-      if (res.code === 200) {
-        message.success('综合部核对成功');
-        refreshData();
-      } else {
-        message.error(res.msg || '综合部核对失败');
-      }
-    });
+    carrierPigCompositeSubmit({ ...params })
+      .then((res: any) => {
+        if (res.code === 200) {
+          message.success('综合部核对成功');
+          refreshData();
+        } else {
+          message.error(res.msg || '综合部核对失败');
+        }
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
   // 财务核对完成
   const handleFinanceSubmit = (record: any) => {
+    setLoading(true);
     const params = getSubmitParams(record);
-    carrierPigFinanceSubmit({ ...params }).then((res: any) => {
-      if (res.code === 200) {
-        message.success('财务核对成功');
-        refreshData();
-      } else {
-        message.error(res.msg || '财务核对失败');
-      }
-    });
+    carrierPigFinanceSubmit({ ...params })
+      .then((res: any) => {
+        if (res.code === 200) {
+          message.success('财务核对成功');
+          refreshData();
+        } else {
+          message.error(res.msg || '财务核对失败');
+        }
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
   // 上传sap核对完成
   const handleSapSubmit = (record: any) => {
+    setLoading(true);
     const params = getSubmitParams(record);
-    carrierPigSapSubmit({ ...params }).then((res: any) => {
-      if (res.code === 200) {
-        message.success('上传sap核对成功');
-        refreshData();
-      } else {
-        message.error(res.msg || '上传sap核对失败');
-      }
-    });
+    carrierPigSapSubmit({ ...params })
+      .then((res: any) => {
+        if (res.code === 200) {
+          message.success('上传sap核对成功');
+          refreshData();
+        } else {
+          message.error(res.msg || '上传sap核对失败');
+        }
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
 
   // 再次修订
   const handlePigRollback = (record: DataType) => {
+    setLoading(true);
     const params = getSubmitParams(record);
-    carrierPigRollback({ ...params }).then((res: any) => {
-      if (res.code === 200) {
-        message.success('再次修订成功');
-        refreshData();
-      } else {
-        message.error(res.msg || '再次修订失败');
-      }
-    });
+    carrierPigRollback({ ...params })
+      .then((res: any) => {
+        if (res.code === 200) {
+          message.success('再次修订成功');
+          refreshData();
+        } else {
+          message.error(res.msg || '再次修订失败');
+        }
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
   // 保存数据接口
   const handleSaveData = (data: DataType[], callback?: any) => {
-    carrierPigSapSave({ settleModifyInfoList: data }).then((res: any) => {
-      if (res.code === 200) {
-        message.success('保存数据成功');
-        // callback不是布尔类型 并且存在------函数
-        if (typeof callback !== 'boolean' && callback) {
-          callback();
-          refreshData();
-          // callback是布尔类型 并且为true
-        } else if (typeof callback === 'boolean' && callback) {
-          refreshData();
+    setLoading(true);
+    return carrierPigSapSave({ settleModifyInfoList: data })
+      .then((res: any) => {
+        if (res.code === 200) {
+          message.success('保存数据成功');
+          // callback不是布尔类型 并且存在------函数
+          if (typeof callback !== 'boolean' && callback) {
+            callback();
+            refreshData();
+            // callback是布尔类型 并且为true
+          } else if (typeof callback === 'boolean' && callback) {
+            refreshData();
+          }
+        } else {
+          const data = res.data || [];
+          Modal.error({
+            title: '异常提示',
+            content: data.length ? data[0].calcStatus : '保存数据失败',
+          });
         }
-      } else {
-        const data = res.data || [];
-        Modal.error({
-          title: '异常提示',
-          content: data.length ? data[0].calcStatus : '保存数据失败',
-        });
-      }
-    });
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
   // 保存数据完成
   const handleSapSave = (record: any) => {
@@ -632,6 +663,14 @@ function PigTable(props: any, ref: any) {
       handleResetSettlement(data);
       return;
     }
+    // 创建付款申请单
+    if (buttonType === 'createOA') {
+      if (dataParams.length) {
+        return handleSaveData(dataParams, false);
+      } else {
+        return Promise.resolve(false);
+      }
+    }
     return;
   };
 
@@ -684,6 +723,17 @@ function PigTable(props: any, ref: any) {
             [name]: val.value,
             freightAttributionName: val?.label,
             isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
+          };
+        }
+        if (name === 'costCenterCode') {
+          const { costCenter, costCenterCode, profitCenter, profitCenterCode } = val || {};
+          return {
+            ...item,
+            costCenter,
+            costCenterCode,
+            profitCenter,
+            profitCenterCode,
+            isEdit: currentRowInit && currentRowInit[name] !== val.costCenterCode,
           };
         }
         return {
@@ -770,14 +820,19 @@ function PigTable(props: any, ref: any) {
 
   // 重新结算
   const handleResetSettlement = (transportOrderNo: any) => {
-    resetSettlement(transportOrderNo).then((res: any) => {
-      if (res.code == 200) {
-        message.success('重新结算成功');
-        refreshData();
-      } else {
-        message.error(res.msg || '重新结算失败！');
-      }
-    });
+    setLoading(true);
+    resetSettlement(transportOrderNo)
+      .then((res: any) => {
+        if (res.code == 200) {
+          message.success('重新结算成功');
+          refreshData();
+        } else {
+          message.error(res.msg || '重新结算失败！');
+        }
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
   // 列表勾选相关
   const onSelectChange = (newSelectedRowKeys: React.Key[], selectedRows: []) => {
@@ -805,7 +860,7 @@ function PigTable(props: any, ref: any) {
               const newData = res.data?.map((val: any) => {
                 return {
                   ...val,
-                  labelInValue: val.costCenterCode + ' ' + val.costCenter,
+                  labelInValue: val.costCenter + ' ' + val.costCenterCode,
                 };
               });
               callback(newData || []);
@@ -819,37 +874,27 @@ function PigTable(props: any, ref: any) {
           setFetching(false);
         });
     };
-    timeout = setTimeout(fake, 0);
+    timeout = setTimeout(fake, 500);
   };
-  const handleSearch = (open: boolean, row: any) => {
-    if (open && !row.options?.length) {
+  const onSearch = (row: any) => {
+    setCostModalOpen(true);
+    setCurRow(row);
+    inputRef.current?.blur();
+    setTimeout(() => {
+      selectRef.current?.focus();
+    }, 0);
+  };
+  const handleSearch = (query: string, row: any) => {
+    if (query) {
       setFetching(true);
-      fetch('', row.carrierId, (dataList: any) => {
+      fetch(query, row.carrierId, (dataList: any) => {
         setOptions(dataList);
-        row.options = dataList;
+        // row.options = dataList;
         setFetching(false);
       });
-    } else if (open && row.options?.length) {
-      setOptions(row.options);
     } else {
       setOptions([]);
     }
-  };
-  const handleChange = (option: any, row: any, index: number) => {
-    const newData = cloneDeep(tableData);
-    const { costCenter, costCenterCode, profitCenter, profitCenterCode } = option || {};
-    const obj = {
-      ...row,
-      costCenter,
-      costCenterCode,
-      profitCenter,
-      profitCenterCode,
-    };
-    newData.splice(index, 1, obj);
-    setTableData(newData);
-    // modifyCostCenter(obj).then((res) => {
-    //   refreshData();
-    // });
   };
 
   const columns = [
@@ -881,39 +926,21 @@ function PigTable(props: any, ref: any) {
       title: '成本中心',
       dataIndex: 'costCenter',
       key: 'costCenter',
-      width: 200,
+      width: 300,
       align: align,
       ellipsis: false,
       // fixed: 'left',
-      render: (text: string, record: any, index: number) => {
+      render: (text: string, record: any) => {
         if (record.id === editRowkey) {
           return (
-            <Select
-              style={{ minWidth: 180, maxWidth: 300, width: '100%' }}
+            <Input
               placeholder="支持模糊查询选择"
-              showSearch
-              labelInValue
-              allowClear={false}
+              readOnly
+              ref={inputRef}
+              onFocus={() => onSearch(record)}
               value={
-                record.costCenterCode
-                  ? {
-                      value: record.costCenterCode,
-                      label: record.costCenterCode + ' ' + record.costCenter,
-                    }
-                  : null
+                record.costCenterCode ? record.costCenter + ' ' + record.costCenterCode : undefined
               }
-              defaultActiveFirstOption={false}
-              showArrow={false}
-              filterOption={(input, option) =>
-                (option?.labelInValue ?? '').toLowerCase().includes(input.toLowerCase())
-              }
-              status={!record.costCenterCode ? 'error' : ''}
-              onDropdownVisibleChange={(open) => handleSearch(open, record)}
-              // onSearch={(value) => handleSearch(value, record.carrierId)}
-              onChange={(value, option) => handleChange(option, record, index)}
-              notFoundContent={fetching ? <Spin size="small" /> : '暂无数据'}
-              fieldNames={{ label: 'labelInValue', value: 'costCenterCode' }}
-              options={options}
             />
           );
         }
@@ -974,12 +1001,10 @@ function PigTable(props: any, ref: any) {
           transportOrderTime,
           startPoint,
           loadingPoint,
-          carrierName,
           plateNumber,
           driverName,
           unloadingPoint,
           endPoint,
-          manageCompanyDesc,
           carCarrierName, // 车辆的承运商名称
           carManageCompanyDesc, // 车辆管理公司名称
         } = record;
@@ -1136,7 +1161,7 @@ function PigTable(props: any, ref: any) {
       width: 120,
       align: align,
       search: false,
-      render: (text: number, record: any) => {
+      render: (text: number) => {
         //   if (record.id === editRowkey) {
         //     return (
         //       <InputNumber
@@ -1184,7 +1209,7 @@ function PigTable(props: any, ref: any) {
       width: 120,
       align: align,
       search: false,
-      render: (text: number, record: any) => {
+      render: (text: number) => {
         // if (record.id === editRowkey) {
         //   return (
         //     <InputNumber
@@ -1857,7 +1882,45 @@ function PigTable(props: any, ref: any) {
       {nodeModalVisible ? <NodeMsgModal {...nodeMsgModalProps} /> : ''}
       {/* 人工计算 */}
       {manualCalculationVisible ? <ManualCalculationModal {...manualCalculationProps} /> : ''}
-
+      {/* 选择成本中心 */}
+      <Modal
+        title="选择成本中心"
+        visible={costModalOpen}
+        centered
+        destroyOnClose
+        width={900}
+        onOk={() => setCostModalOpen(false)}
+        onCancel={() => setCostModalOpen(false)}
+      >
+        <Select
+          style={{ width: '100%' }}
+          placeholder="支持模糊查询选择"
+          showSearch
+          labelInValue
+          autoFocus
+          ref={selectRef}
+          allowClear={false}
+          defaultValue={
+            curRow.costCenterCode
+              ? {
+                  value: curRow.costCenterCode,
+                  label: curRow.costCenter + ' ' + curRow.costCenterCode,
+                }
+              : null
+          }
+          defaultActiveFirstOption={false}
+          showArrow={false}
+          filterOption={(input, option) =>
+            (option?.labelInValue ?? '').toLowerCase().includes(input.toLowerCase())
+          }
+          status={!curRow.costCenterCode ? 'error' : ''}
+          onSearch={(value) => handleSearch(value, curRow)}
+          onChange={(value, option) => handleInputChange(option, 'costCenterCode', curRow.id)}
+          notFoundContent={fetching ? <Spin size="small" /> : null}
+          fieldNames={{ label: 'labelInValue', value: 'costCenterCode' }}
+          options={options}
+        />
+      </Modal>
       <ProTable
         className={styles.proTable}
         columns={columns}
@@ -1889,6 +1952,7 @@ function PigTable(props: any, ref: any) {
               setPaymentFlag={setPaymentFlag}
               from="regionCarrier"
               refreshData={refreshData}
+              bizType="生猪"
             />
           )
         }
@@ -1921,7 +1985,7 @@ function PigTable(props: any, ref: any) {
         onRow={(record) => {
           return {
             // 鼠标移入行
-            onMouseEnter: (event) => {
+            onMouseEnter: () => {
               if (isOperate) {
                 setEditRowkey('');
               } else if (isCWBCheck || isZHBCheck) {
@@ -1929,8 +1993,9 @@ function PigTable(props: any, ref: any) {
               }
             },
             // 鼠标移出行即保存  效果不好 暂时去掉
-            onMouseLeave: (event) => {
+            onMouseLeave: () => {
               setEditRowkey('');
+              // setCostWidth(200);
               handleMouseLeave(record);
             },
           };

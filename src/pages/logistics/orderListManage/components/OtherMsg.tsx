@@ -5,8 +5,10 @@
  * @Date: 2022-07-14 15:10:49
  * @LastEditTime: 2022-07-14 15:13:47
  */
-import { useEffect, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Input, Divider, Select, Spin, Modal, Image, message } from 'antd';
+import type { InputRef } from 'antd';
+import type { BaseSelectRef } from 'rc-select';
 import styles from '../dispatchStyle.less';
 import { getSapCostCenterList } from '@/services/Logistics';
 import { InfoCircleOutlined } from '@ant-design/icons';
@@ -21,9 +23,13 @@ export default function OtherMsg(props: any) {
     const obj = { ...transportOrderInfo, [key]: value };
     updateData(obj, 'transportOrderInfo');
   };
+  const inputRef = useRef<InputRef>(null);
+  const selectRef = useRef<BaseSelectRef>(null);
   const [options, setOptions] = useState([]);
   const [fetching, setFetching] = useState(false);
   const [descOpen, setDescOpen] = useState(false);
+  const [costModalOpen, setCostModalOpen] = useState(false);
+
   const fetch = (keyword: string, callback: any) => {
     if (timeout) {
       clearTimeout(timeout);
@@ -31,6 +37,7 @@ export default function OtherMsg(props: any) {
     }
     currentValue = keyword;
     const fake = () => {
+      setFetching(true);
       getSapCostCenterList({
         carrierId: transportOrderInfo?.carrierId,
         likeKey: keyword,
@@ -41,7 +48,7 @@ export default function OtherMsg(props: any) {
               const newData = res.data?.map((val: any) => {
                 return {
                   ...val,
-                  labelInValue: val.costCenterCode + ' ' + val.costCenter,
+                  labelInValue: val.costCenter + ' ' + val.costCenterCode,
                 };
               });
               callback(newData || []);
@@ -55,28 +62,18 @@ export default function OtherMsg(props: any) {
           setFetching(false);
         });
     };
-    timeout = setTimeout(fake, 0);
+    timeout = setTimeout(fake, 500);
   };
-  const handleSearch = (open: boolean) => {
-    if (open && !options?.length) {
-      setFetching(true);
-      fetch('', (dataList) => {
+  const handleSearch = (query: string) => {
+    if (query) {
+      fetch(query, (dataList) => {
         setOptions(dataList);
-        setFetching(false);
+        // setFetching(false);
       });
-    } else if (open && options?.length) {
-      setOptions(options);
+    } else {
+      setOptions([]);
     }
   };
-  // useEffect(() => {
-  //   if (transportOrderInfo?.carrierId) {
-  //     fetch('', (dataList) => {
-  //       setOptions(dataList);
-  //       setFetching(false);
-  //     });
-  //   }
-  //   return () => {};
-  // }, [transportOrderInfo.carrierId]);
 
   const handleChange = (newValue: string, option: any) => {
     const { costCenter, costCenterCode, profitCenter, profitCenterCode } = option || {};
@@ -91,35 +88,67 @@ export default function OtherMsg(props: any) {
   };
   return (
     <>
+      {/* 选择成本中心 */}
+      <Modal
+        title="选择成本中心"
+        visible={costModalOpen}
+        centered
+        destroyOnClose
+        width={900}
+        onOk={() => setCostModalOpen(false)}
+        onCancel={() => setCostModalOpen(false)}
+      >
+        <Select
+          style={{ width: '100%' }}
+          placeholder="支持模糊查询选择"
+          showSearch
+          labelInValue
+          autoFocus
+          ref={selectRef}
+          allowClear={false}
+          defaultValue={
+            transportOrderInfo.costCenterCode
+              ? {
+                  value: transportOrderInfo.costCenterCode,
+                  label: transportOrderInfo.costCenter + ' ' + transportOrderInfo.costCenterCode,
+                }
+              : null
+          }
+          defaultActiveFirstOption={false}
+          showArrow={false}
+          filterOption={(input, option) =>
+            (option?.labelInValue ?? '').toLowerCase().includes(input.toLowerCase())
+          }
+          status={!transportOrderInfo.costCenterCode && !specialRoles ? 'error' : ''}
+          onSearch={(value) => handleSearch(value)}
+          onChange={handleChange}
+          notFoundContent={fetching ? <Spin size="small" /> : null}
+          fieldNames={{ label: 'labelInValue', value: 'costCenterCode' }}
+          options={options}
+        />
+      </Modal>
+
       <Divider>其他记录</Divider>
       <div className={styles.otherMsgWarp}>
         <div className={styles.costBox}>
           <span>成本中心：</span>
-          <Select
-            style={{ minWidth: 180, maxWidth: 400, width: '100%' }}
+          <Input
             placeholder="支持模糊查询选择"
-            showSearch
-            allowClear
-            labelInValue
+            style={{ minWidth: 300, maxWidth: 650, width: '100%' }}
+            readOnly
+            ref={inputRef}
+            onFocus={() => {
+              setCostModalOpen(true);
+              inputRef.current?.blur();
+              setTimeout(() => {
+                selectRef.current?.focus();
+              }, 0);
+            }}
             value={
               transportOrderInfo.costCenterCode
-                ? {
-                    value: transportOrderInfo.costCenterCode,
-                    label: transportOrderInfo.costCenterCode + ' ' + transportOrderInfo.costCenter,
-                  }
-                : null
+                ? transportOrderInfo.costCenter + ' ' + transportOrderInfo.costCenterCode
+                : undefined
             }
-            defaultActiveFirstOption={false}
-            showArrow={false}
-            filterOption={(input, option) =>
-              (option?.labelInValue ?? '').toLowerCase().includes(input.toLowerCase())
-            }
-            status={!transportOrderInfo.costCenterCode && !specialRoles ? 'error' : ''}
-            onDropdownVisibleChange={(open) => handleSearch(open)}
-            onChange={handleChange}
-            notFoundContent={fetching ? <Spin size="small" /> : '暂无数据'}
-            fieldNames={{ label: 'labelInValue', value: 'costCenterCode' }}
-            options={options}
           />
           <div className={styles.tips}>
             <InfoCircleOutlined />

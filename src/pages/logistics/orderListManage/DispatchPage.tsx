@@ -8,13 +8,13 @@
  */
 import { useState, useEffect } from 'react';
 import { LeftOutlined } from '@ant-design/icons';
-import { Space, Button, Modal, message } from 'antd';
+import { Space, Button, Modal, message, notification } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import BasicMag from './components/BasicMag';
 import GoodsTable from './components/GoodsTable';
 import DispatchIndex from './components/dispatch/Index';
 import styles from './dispatchStyle.less';
-import { getOrderDetailInfo } from '@/services/Logistics';
+import { createOrderSchedule, getOrderDetailInfo } from '@/services/Logistics';
 import { Loading } from '@/components/Loading';
 import { history } from 'umi';
 import {
@@ -25,11 +25,12 @@ import {
   smsSend,
   checkCarCarrierDriverBatch,
 } from '@/services/Logistics';
-import { logisticsOrderStatusList } from '@/utils/common';
+import { logisticsOrderStatusList, defaultOrderData } from '@/utils/common';
 import ScheduleSuccess from '@/components/OrderDialog/ScheduleSuccess';
 import EditOrder from '@/components/OrderDialog/EditOrder';
 import { cloneDeep } from 'lodash';
 import { getAllLevelLoadingFactory } from '@/services/Common';
+import DraggableModal from './components/DraggableModal';
 
 interface OrderStatusObjProps {
   orderStatus: any;
@@ -43,7 +44,7 @@ export default function DispatchPage(props: object) {
   const userRoles = sessionStorage.getItem('userRoles');
   // 是否特殊角色-运输业务部调度专员 ysywbddzy-sz，ysywbddzy-sl
   const specialRoles = userRoles && (userRoles.includes('ysywbddzy') || userRoles.includes('zbgl'));
-  const { orderNo, from } = props.location.query; // url传递的参数
+  const { orderNo, from, focus, dispatcher } = props.location.query; // url传递的参数
   const [orderDetail, setOrderDetail] = useState<any>({});
   const [loading, setLoading] = useState(false);
   const [orderStatusObj, setOrderStatusObj] = useState<OrderStatusObjProps>({});
@@ -57,6 +58,7 @@ export default function DispatchPage(props: object) {
   const [cancelConfirm, setCancelConfirm] = useState(false);
   const [differentUser, setDifferentUser] = useState(false);
   const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场数据
+  const [draggableOpen, setDraggableOpen] = useState(false);
   const [DialogObj, setDialogObj] = useState({
     msg: '',
     transportOrderNo: '',
@@ -67,21 +69,45 @@ export default function DispatchPage(props: object) {
   const plainOptions = ['装货送货点信息', '客户或联系方式', '货物信息', '路线节点信息'];
   const getOrderDetail = async (nextOrderNo?: undefined) => {
     setLoading(true);
-    const result = await getOrderDetailInfo({ orderNo: nextOrderNo || orderNo });
+    const result: any = await getOrderDetailInfo({ orderNo: nextOrderNo || orderNo });
     setLoading(false);
+    // 饲料同步的预订单，补充信息时，指定位置获取焦点
+    if (focus) {
+      setTimeout(() => {
+        // const baseMode = document.getElementById('baseMode');
+        // baseMode?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const input = document?.getElementById(focus);
+        input?.focus();
+      }, 0);
+    }
     if (result.code !== 200) {
       message.error(result.msg);
       return;
     }
-    // 待调度,已取消或异常订单 归属大区不默认展示
-    if (
-      !(
-        ['1', '4'].includes(result.data.orderInfo?.orderStatus) ||
-        result.data.orderInfo?.dataStatus == '2'
-      )
-    ) {
-      result.data.orderInfo.belongRegionId = result.data.orderInfo?.deptNo;
-      result.data.orderInfo.belongRegion = result.data.orderInfo?.deptName;
+    result.data.orderInfo.belongRegionId = result.data.orderInfo?.deptNo;
+    result.data.orderInfo.belongRegion = result.data.orderInfo?.deptName;
+    // 如果是未合并的预订单，则初始化一份车辆，节点默认数据
+    if (result.data.orderInfo?.preOrderFlag == 1 && result.data.orderInfo?.mergeStatus != 1) {
+      if (!result.data.orderNode?.length) result.data.orderNode = defaultOrderData.orderNode;
+      if (!result.data.orderVehicle?.length)
+        result.data.orderVehicle = defaultOrderData.orderVehicle;
+    }
+    if (result.data?.proOrderChange) {
+      notification.warning({
+        message: (
+          <a
+            style={{ textDecoration: 'underline', fontSize: 14 }}
+            onClick={() => setDraggableOpen(true)}
+          >
+            预订单发生变更，请查看变化情况
+          </a>
+        ),
+        style: { fontSize: 14 },
+        duration: null,
+        placement: 'top',
+        key: 'changeNotification',
+        // top: 80,
+      });
     }
     setOrderDetail(result.data);
     const dispatcher = result.data.orderInfo?.dispatcher;
@@ -114,7 +140,17 @@ export default function DispatchPage(props: object) {
     getOrderDetail();
     getAllFactory();
     window.scrollTo({ top: 0 }); // 勿删
+    // 监听页面卸载，关闭通知
+    return () => {
+      notification?.close('changeNotification');
+    };
   }, []);
+  useEffect(() => {
+    if (dispatcher) {
+      getOrderDetail(orderNo);
+    }
+    return () => {};
+  }, [dispatcher, orderNo]);
   const updateOrderDetail = (val: any) => {
     setOrderDetail({
       ...orderDetail,
@@ -127,10 +163,12 @@ export default function DispatchPage(props: object) {
     detailInfo: orderDetail || {},
     updateData,
     editable:
-      ['1', '2', '4'].includes(orderStatusObj.orderStatus) || orderStatusObj.dataStatus == '2',
+      ['1', '2', '4'].includes(orderStatusObj.orderStatus) ||
+      (orderStatusObj.dataStatus == '2' && orderDetail?.orderInfo?.mergeStatus != 1),
     from,
     allLevelLoadingFactory,
     specialRoles,
+    focus,
   };
   const basicProps = {
     ...orderDetailProps,
@@ -315,7 +353,10 @@ export default function DispatchPage(props: object) {
       // eslint-disable-next-line @typescript-eslint/no-unused-expressions
       // carrierForm && (await carrierForm.validateFields());
       const params = handleParams(orderDetail);
-      const result: any = await orderSchedule(params);
+      const result: any =
+        orderDetail?.orderInfo?.preOrderFlag == 1
+          ? await createOrderSchedule(params)
+          : await orderSchedule(params);
       setLoading(false);
       if (result.code !== 200) {
         message.error(result.msg);
@@ -621,6 +662,11 @@ export default function DispatchPage(props: object) {
     <>
       <div className={styles.dispatchWarp}>
         <Loading show={loading} tip="加载中" />
+        <DraggableModal
+          detailInfo={orderDetail}
+          draggableOpen={draggableOpen}
+          setDraggableOpen={setDraggableOpen}
+        />
         <Space align="baseline" className={styles.pageHeader}>
           <div
             onClick={() => {
@@ -658,7 +704,8 @@ export default function DispatchPage(props: object) {
               订单调度
             </Button>
           ) : null}
-          {!orderStatusObj.orderStatus || orderStatusObj.orderStatus == 2 ? (
+          {(!orderStatusObj.orderStatus && orderDetail?.orderInfo?.mergeStatus != 1) ||
+          orderStatusObj.orderStatus == 2 ? (
             <Button
               type="primary"
               onClick={() => {
@@ -668,7 +715,8 @@ export default function DispatchPage(props: object) {
               修改订单
             </Button>
           ) : null}
-          {['1', '2'].includes(orderStatusObj.orderStatus) ? (
+          {['1', '2'].includes(orderStatusObj.orderStatus) &&
+          orderDetail?.orderInfo?.preOrderFlag != 1 ? (
             <Button
               type="primary"
               onClick={() => {

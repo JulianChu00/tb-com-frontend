@@ -11,31 +11,54 @@ interface OAProps {
   createOAOk: (v: string) => void;
   OACancel: () => void;
   selectedRows: any[];
+  bizType: string;
+  beforeSubmit?: () => void;
 }
 
 const App: React.FC<OAProps> = (props) => {
-  const { from, isModalOpen, setIsModalOpen, selectedRows, createOAOk, OACancel } = props;
+  const {
+    from,
+    bizType,
+    isModalOpen,
+    setIsModalOpen,
+    selectedRows,
+    createOAOk,
+    OACancel,
+    beforeSubmit,
+  } = props;
   const [ruleValue, setRuleValue] = useState(from == 'regionCenter' ? '2' : '1');
   const [descOpen, setDescOpen] = useState(false);
   const [loading, setLoading] = useState(false);
-  const handleOk = () => {
+  const handleOk = async () => {
     setLoading(true);
-    mergeSettleToPayment({
-      mergeRule: ruleValue,
-      settleInfoVOList: selectedRows,
-      deptId: selectedRows?.[0]?.deptId,
-      isJudgeNode: from === 'regionCenter',
-    })
-      .then((res: any) => {
-        if (res.code == 200) {
-          message.success('创建付款申请单成功');
-          setIsModalOpen(false);
-          createOAOk?.(ruleValue);
-        } else {
-          message.error(res.msg || '创建付款申请单失败');
-        }
+    let isContinue = true;
+    if (beforeSubmit) {
+      try {
+        await beforeSubmit();
+        isContinue = true;
+      } catch (error) {
+        isContinue = false;
+      }
+    }
+    if (isContinue) {
+      mergeSettleToPayment({
+        mergeRule: ruleValue,
+        settleInfoVOList: selectedRows,
+        deptId: selectedRows?.[0]?.deptId,
+        isJudgeNode: from === 'regionCenter',
+        bizType,
       })
-      .finally(() => setLoading(false));
+        .then((res: any) => {
+          if (res.code == 200) {
+            message.success('创建付款申请单成功');
+            setIsModalOpen(false);
+            createOAOk?.(ruleValue);
+          } else {
+            message.error(res.msg || '创建付款申请单失败');
+          }
+        })
+        .finally(() => setLoading(false));
+    }
   };
   return (
     <>
