@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-07-17 16:14:57
- * @LastEditTime: 2023-07-26 14:08:33
+ * @LastEditTime: 2023-07-31 09:01:03
  */
 import React, { useEffect, useState } from 'react';
 import { Modal, message, Select } from 'antd';
@@ -55,7 +55,7 @@ export default function AddForm(props: any) {
     <Modal title="编辑关联信息" visible={addFormVisible} onOk={handleOk} onCancel={handleCancel}>
       <div>
         <span>
-          <i style={{ color: 'red' }}>*</i>关联大区和人员：
+          <i style={{ color: 'red' }}>*</i>关联大区：
         </span>
         <Select
           style={{ width: 300 }}
