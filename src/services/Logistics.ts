@@ -124,6 +124,10 @@ export const mergeOrder = async (params: any) => {
 export const orderListChange = async (params: any) => {
   return await apiGet(`/logistics/preOrderChange/orderListChange`, params);
 };
+// 订单列表修改预订单基础信息和车辆
+export const preOrderEditInfo = async (params: any) => {
+  return await apiPost(`/logistics/order/preOrderEditInfo`, params);
+};
 // ---------------非冷链运输单开始--------------------
 // 运输单列表
 export const getTransportOrderList = async (params: any) => {
