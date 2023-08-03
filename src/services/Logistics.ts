@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-18 08:42:03
- * @LastEditTime: 2023-05-16 09:37:13
+ * @LastEditTime: 2023-08-03 10:36:33
  */
 
 import { apiPost, apiGet } from '@/utils/axiosFn';
@@ -267,4 +267,17 @@ export const mileagePageList = async (params: any) => {
     data: data?.rows || [],
     total: data?.total || 0,
   };
+};
+// 预订单变动记录
+export const preOrderChangeList = async (params: any) => {
+  const data: any = await apiGet(`/logistics/preOrderChange/list`, params);
+  return {
+    success: true,
+    data: data?.rows || [],
+    total: data?.total || 0,
+  };
+};
+// 查看预定单变动记录详情
+export const orderListChangeDetail = async (id: any) => {
+  return await apiGet(`/logistics/preOrderChange/${id}`, {});
 };
