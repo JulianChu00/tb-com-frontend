@@ -656,15 +656,15 @@ export default function OrderListManage(props: any) {
     setIsModalOpen,
   };
   const getOrderDetail = async (orderNo: any) => {
-    setFillOpen(true);
-    setFillLoading(true);
+    setLoading(true);
     const result: any = await getOrderDetailInfo({ orderNo: orderNo });
-    setFillLoading(false);
+    setLoading(false);
     if (result.code !== 200) {
       message.error(result.msg);
       return;
     }
     setOrderDetail(result.data);
+    setFillOpen(true);
   };
 
   // 选择车辆后回调
