@@ -253,7 +253,7 @@ export default function OrderListManage(props: any) {
       search: false,
       dataIndex: 'unloadingTime',
       render: (text: any, { unloadingTime }: any) => {
-        return <span>{unloadingTime ? moment(text).format('YYYY-MM-DD') : text}</span>;
+        return <span>{unloadingTime ? moment(unloadingTime).format('YYYY-MM-DD') : text}</span>;
       },
     },
     {
