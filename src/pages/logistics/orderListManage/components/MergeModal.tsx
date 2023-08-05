@@ -302,7 +302,7 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
       width: 100,
       search: false,
       render: (text: any, { unloadingDate }: any) => {
-        return <span>{unloadingDate ? moment(text).format('YYYY-MM-DD') : text}</span>;
+        return <span>{unloadingDate ? moment(unloadingDate).format('YYYY-MM-DD') : text}</span>;
       },
     },
     {
