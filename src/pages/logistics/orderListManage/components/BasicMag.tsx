@@ -626,6 +626,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
                 <Select
                   showSearch
                   value={belongRegionId}
+                  placeholder="请选择"
                   allowClear
                   options={allRegions}
                   onChange={changeBelongRegionId}
