@@ -3,29 +3,33 @@
  * @Description: 预订单变动记录查看
  * @Autor: zsf
  * @Date: 2023-07-27 14:32:42
- * @LastEditTime: 2023-07-27 14:42:54
+ * @LastEditTime: 2023-08-03 14:18:30
  */
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Button, Modal, Table } from 'antd';
+import { orderListChange } from '@/services/Logistics';
 export default function ChangeRecords(props: any) {
-  const { changeVisible, setChangeVisible } = props;
+  const { changeVisible, setChangeVisible, orderNo } = props;
+  const [dataSource, setDataSource] = useState([]);
+  const [loading, setLoading] = useState(false);
   const handleCancel = () => {
     setChangeVisible(false);
   };
-  const dataSource = [
-    {
-      key: '1',
-      name: '胡彦斌',
-      age: 32,
-      address: '西湖区湖底公园1号',
-    },
-    {
-      key: '2',
-      name: '胡彦祖',
-      age: 42,
-      address: '西湖区湖底公园1号',
-    },
-  ];
+  const queryDetail = () => {
+    setLoading(true);
+    orderListChange({ orderNo: orderNo }).then((res: any) => {
+      if (res.code === 200) {
+        setDataSource(res.data);
+        setLoading(false);
+      } else {
+        setDataSource([]);
+        setLoading(false);
+      }
+    });
+  };
+  useEffect(() => {
+    queryDetail();
+  }, []);
 
   const columns = [
     {
@@ -33,17 +37,20 @@ export default function ChangeRecords(props: any) {
       dataIndex: 'key',
       key: 'key',
       width: 50,
+      render: (text: string, record: any, index: number) => {
+        return <span>{index + 1}</span>;
+      },
     },
     {
       title: '变动时间',
-      dataIndex: 'age',
-      key: 'age',
+      dataIndex: 'updateTime',
+      key: 'updateTime',
       width: 100,
     },
     {
       title: '变动内容',
-      dataIndex: 'address',
-      key: 'address',
+      dataIndex: 'content',
+      key: 'content',
       width: 200,
     },
   ];
@@ -59,7 +66,7 @@ export default function ChangeRecords(props: any) {
         </Button>,
       ]}
     >
-      <Table dataSource={dataSource} columns={columns} pagination={false} />
+      <Table loading={loading} dataSource={dataSource} columns={columns} pagination={false} />
     </Modal>
   );
 }

@@ -3,22 +3,23 @@
  * @Description: 预订单变动记录
  * @Autor: zsf
  * @Date: 2023-07-25 16:38:10
- * @LastEditTime: 2023-07-27 14:40:05
+ * @LastEditTime: 2023-08-03 11:45:37
  */
 
 import React, { useState, useRef, useEffect } from 'react';
 import { Button, message, Tag } from 'antd';
+
 import { GridContent } from '@ant-design/pro-layout';
-import ProTable, { ActionType } from '@ant-design/pro-table';
+import ProTable, { ActionType, ProFormInstance } from '@ant-design/pro-table';
 import { DATE_RANGE, fileTypeList, logisticsOrderStatusList } from '@/utils/common';
-import { getFormatDate, exportData, downloadUrl } from '@/utils/utils';
-import { getFileList } from '@/services/Logistics';
+import { getFormatDate, exportData, getCurrentDate } from '@/utils/utils';
+import { getFileList, preOrderChangeList } from '@/services/Logistics';
 import { Users, selectAllUserUndownDept } from '@/services/System';
 import { useModel } from 'umi';
 import { LoadingG } from '@/components/Loading';
 import moment from 'moment';
-import styles from '@/pages/commonStyle.less'
-import ChangeRecords from './components/ChangeRecords'
+import styles from '@/pages/commonStyle.less';
+import ChangeRecords from './components/ChangeRecords';
 // 格式化字典接口数据成valueEnum格式（对象格式）
 function formatDictData(data: any) {
   const obj = {};
@@ -32,6 +33,8 @@ export default function FileManage(props: any) {
   const currentUser = initialState?.currentUser?.user;
 
   const ref = useRef<ActionType>();
+  const formRef = useRef<ProFormInstance>(); //表格表单
+
   // 表格loading
   const [loading, setLoading] = useState(false);
   const [exportLoading, setExportLoading] = useState(false); //导出loading
@@ -39,7 +42,8 @@ export default function FileManage(props: any) {
   const [selectItem, setSelectItem] = useState({}); //查看单个数据
   const [userList, setUserList] = useState({}); //查看用户列表
   const [orderTypeList, setOrderTypeList] = useState([]); //业务类型下拉
-  const [changeVisible, setChangeVisible ] = useState(false); //变动记录弹窗
+  const [changeVisible, setChangeVisible] = useState(false); //变动记录弹窗
+  const [orderNo, setOrderNo] = useState(''); //变动记录订单号
 
   useEffect(() => {
     queryUserList();
@@ -72,18 +76,54 @@ export default function FileManage(props: any) {
       }
     });
   };
+  const getQueryParams = () => {
+    const formParams = formRef?.current?.getFieldsValue();
+    const { current, pageSize, createTime, orderStatus, ...rest } = formParams;
+    const newParams = {
+      ...rest,
+      orderStatus: orderStatus === '0' ? '' : orderStatus,
+      pageNum: current,
+      pageSize,
+      startDate: createTime && createTime.length ? createTime[0] : '',
+      endDate: createTime && createTime.length ? createTime[1] : '',
+    };
+    return newParams;
+  };
+  const downLoadData = () => {
+    setExportLoading(true);
+    const queryParams = getQueryParams();
+    queryParams.pageSize = 99999999;
+    queryParams.pageNum = 1;
+    exportData(
+      '/logistics/preOrderChange/export',
+      { ...queryParams },
+      setExportLoading,
+      `预订单变动记录-${getCurrentDate('MMDD')}.xlsx`,
+    );
+  };
   const columns = [
     {
       title: '文件名/数据唯一编号',
       ellipsis: true,
-      dataIndex: 'fileName',
+      dataIndex: 'uniqueId',
       width: 200,
       search: false,
+      renderText: (text: any, record: any) => {
+        return record.preOrderFlag == 1 ? null : (
+          <span
+            style={{
+              color: record.preOrderFlag == 1 && record.changeStatus == 1 ? 'red' : 'inherit',
+            }}
+          >
+            {text || '-'}
+          </span>
+        );
+      },
     },
     {
       title: '订单编号',
       ellipsis: true,
-      dataIndex: 'fileName',
+      dataIndex: 'orderNo',
       width: 200,
       order: 5,
     },
@@ -91,29 +131,36 @@ export default function FileManage(props: any) {
       title: '业务类型',
       width: 100,
       ellipsis: true,
-      dataIndex: 'fileType',
+      dataIndex: 'orderTypeDesc',
+      key: 'orderType',
       valueType: 'select',
       valueEnum: formatDictData(orderTypeList),
       order: 3,
-      renderText: (text: string, record: any) => {
-        return <span>{record.fileTypeTxt}</span>;
-      },
     },
     {
       title: '变动内容(最近一次变动记录)',
       width: 200,
       search: false,
       ellipsis: true,
-      dataIndex: 'filePath',
+      dataIndex: 'content',
       render: (text: string, record: any) => {
-        return <span className={styles.operateText} onClick={()=>{handleShowRecord(record)}}>ssss</span>;
+        return (
+          <span
+            className={styles.operateText}
+            onClick={() => {
+              handleShowRecord(record);
+            }}
+          >
+            {record.content}
+          </span>
+        );
       },
     },
     {
       title: '原因',
       width: 200,
       ellipsis: true,
-      dataIndex: 'fileCreateTime',
+      dataIndex: 'reason',
       search: false,
     },
     {
@@ -121,14 +168,13 @@ export default function FileManage(props: any) {
       ellipsis: true,
       width: 150,
       order: 4,
-
-      dataIndex: 'fileCreateName',
+      dataIndex: 'createBy',
     },
     {
       title: '调度员',
       ellipsis: true,
       width: 150,
-      dataIndex: 'fileCreateId',
+      dataIndex: 'dispatcherName',
       search: false,
     },
     {
@@ -153,32 +199,28 @@ export default function FileManage(props: any) {
       ellipsis: true,
       width: 100,
       align: 'center',
-      dataIndex: 'employeeOrg',
+      dataIndex: 'dispatcherDate',
     },
     {
       title: '订单状态',
       ellipsis: true,
       width: 100,
-      dataIndex: 'orderStatus',
+      dataIndex: 'orderStatusDesc',
+      key: 'orderStatus',
       valueType: 'select',
       valueEnum: logisticsOrderStatusList,
       initialValue: '0',
       order: 2,
-      renderText: (text: string) => {
-        return text == '1' ? (
-          <div style={{ backgroundColor: 'rgb(58,184,76)', color: '#fff' }}>
-            {logisticsOrderStatusList[text]}
-          </div>
-        ) : (
-          <span>{logisticsOrderStatusList[text]}</span>
-        );
+      renderText: (text: string, record: any) => {
+        return <span>{record.orderStatusDesc}</span>;
       },
     },
   ];
 
-  const handleShowRecord=(record:any)=>{
-    setChangeVisible(true)
-  }
+  const handleShowRecord = (record: any) => {
+    setOrderNo(record.orderNo);
+    setChangeVisible(true);
+  };
   // 导出
   const handleExport = (record: any) => {
     setExportLoading(true);
@@ -214,16 +256,17 @@ export default function FileManage(props: any) {
     setSelectItem(record);
     setAbnormalModalVisible(true);
   };
-  const changeProps={
-    changeVisible, setChangeVisible
-  }
+  const changeProps = {
+    changeVisible,
+    orderNo,
+    setChangeVisible,
+  };
   return (
     <GridContent>
-      {
-        changeVisible?<ChangeRecords {...changeProps}/>:''
-      }
+      {changeVisible ? <ChangeRecords {...changeProps} /> : ''}
       <LoadingG show={exportLoading} />
       <ProTable
+        formRef={formRef}
         columns={columns}
         loading={loading}
         actionRef={ref}
@@ -238,34 +281,32 @@ export default function FileManage(props: any) {
         search={{
           defaultCollapsed: false, //默认是否关闭 false:默认展开
         }}
+        toolBarRender={() => [
+          <Button
+            key="export"
+            type="primary"
+            disabled={exportLoading}
+            loading={exportLoading}
+            onClick={() => {
+              downLoadData();
+            }}
+          >
+            导出
+          </Button>,
+        ]}
         request={(params, sorter) => {
           setLoading(true);
-          const { deptId, userId } = currentUser;
-          params.fileName && (params.fileName = params.fileName.trim());
-          const {
-            fileName,
-            current,
-            pageSize,
-            fileCreateTime,
-            fileType,
-            fileCreateId,
-            fileStatus,
-          } = params;
-          const selectUser = userList[fileCreateId];
+          const { current, pageSize, createTime, orderStatus, ...rest } = params;
           const newParams = {
+            ...rest,
+            orderStatus: orderStatus === '0' ? '' : orderStatus,
             pageNum: current,
             pageSize,
-            fileName,
-            fileType: Number(fileType) ? fileType : '',
-            fileStatus: Number(fileStatus) ? fileStatus : '',
-            fileCreateDateStart: fileCreateTime && fileCreateTime.length ? fileCreateTime[0] : '',
-            fileCreateDateEnd: fileCreateTime && fileCreateTime.length ? fileCreateTime[1] : '',
-
-            fileCreateId: fileCreateId === '0' ? '' : fileCreateId,
-            deptId: 100,
+            startDate: createTime && createTime.length ? createTime[0] : '',
+            endDate: createTime && createTime.length ? createTime[1] : '',
           };
           delete params.current;
-          return getFileList(newParams);
+          return preOrderChangeList(newParams);
         }}
       ></ProTable>
     </GridContent>
