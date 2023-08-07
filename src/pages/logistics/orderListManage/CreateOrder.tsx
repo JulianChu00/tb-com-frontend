@@ -16,8 +16,12 @@ import moment from 'moment';
 import { defaultOrderData } from '@/utils/common';
 
 const userInfo = JSON.parse(sessionStorage.getItem('userInfo') || '{}');
-const { userName, nickName } = userInfo;
+const { userName, nickName, dept } = userInfo;
 const orderStatusObj = { orderStatus: '1', dataStatus: '1' };
+// 获取当前用户角色
+const userRoles = sessionStorage.getItem('userRoles');
+// 是否特殊角色-运输业务部调度专员 ysywbddzy-sz，ysywbddzy-sl
+const specialRoles = userRoles && (userRoles.includes('ysywbddzy') || userRoles.includes('zbgl'));
 
 export default function DispatchPage(props: any) {
   const { from } = props?.location.query; // url传递的参数
@@ -28,6 +32,10 @@ export default function DispatchPage(props: any) {
         dispatcherName: nickName,
         dispatcher: userName,
         createBy: userName,
+        deptNo: `${dept?.deptId}`,
+        deptName: dept?.deptName,
+        belongRegionId: `${dept?.deptId}`,
+        belongRegion: dept?.deptName,
       },
     }),
   );
@@ -83,6 +91,7 @@ export default function DispatchPage(props: any) {
     editable: true,
     from,
     allLevelLoadingFactory,
+    specialRoles,
   };
   const basicProps = {
     ...orderDetailProps,
