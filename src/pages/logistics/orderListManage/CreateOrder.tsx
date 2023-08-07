@@ -15,16 +15,17 @@ import { getAllLevelLoadingFactory } from '@/services/Common';
 import moment from 'moment';
 import { defaultOrderData } from '@/utils/common';
 
-const userInfo = JSON.parse(sessionStorage.getItem('userInfo') || '{}');
-const { userName, nickName, dept } = userInfo;
 const orderStatusObj = { orderStatus: '1', dataStatus: '1' };
-// 获取当前用户角色
-const userRoles = sessionStorage.getItem('userRoles');
-// 是否特殊角色-运输业务部调度专员 ysywbddzy-sz，ysywbddzy-sl
-const specialRoles = userRoles && (userRoles.includes('ysywbddzy') || userRoles.includes('zbgl'));
 
 export default function DispatchPage(props: any) {
   const { from } = props?.location.query; // url传递的参数
+  const userInfo = JSON.parse(sessionStorage.getItem('userInfo') || '{}');
+  const { userName, nickName, dept } = userInfo;
+  // 获取当前用户角色
+  const userRoles = sessionStorage.getItem('userRoles');
+  // 是否特殊角色-运输业务部调度专员 ysywbddzy-sz，ysywbddzy-sl
+  const specialRoles = userRoles && (userRoles.includes('ysywbddzy') || userRoles.includes('zbgl'));
+
   const [orderDetail, setOrderDetail] = useState<any>(
     merge(cloneDeep(defaultOrderData), {
       orderInfo: {
@@ -219,6 +220,9 @@ export default function DispatchPage(props: any) {
           orderInfo.orderType
         )
       ) {
+        return reject('基础信息不全');
+      }
+      if (specialRoles && !orderInfo.belongRegionId) {
         return reject('基础信息不全');
       }
       if (
