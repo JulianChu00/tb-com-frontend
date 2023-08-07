@@ -221,6 +221,9 @@ export default function DispatchPage(props: any) {
       ) {
         return reject('基础信息不全');
       }
+      if (specialRoles && !orderInfo.belongRegionId) {
+        return reject('基础信息不全');
+      }
       if (
         !phoneReg.test(orderInfo.loadingPointTelephone) ||
         !phoneReg.test(orderInfo.unloadingPointTelephone)
