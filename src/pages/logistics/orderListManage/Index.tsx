@@ -147,7 +147,7 @@ export default function OrderListManage(props: any) {
       align: 'center',
       dataIndex: 'fileName',
       width: 100,
-      formItemProps: { label: '文件名/编号' },
+      search: false,
       renderText: (text: any, record: any) => {
         return record.preOrderFlag == 1 ? null : (
           <span
@@ -177,6 +177,11 @@ export default function OrderListManage(props: any) {
           </span>
         );
       },
+    },
+    {
+      title: '创建人',
+      key: 'dispatcher',
+      hideInTable: true,
     },
     {
       title: '业务类型',
@@ -219,9 +224,9 @@ export default function OrderListManage(props: any) {
           <a
             style={{ color: '#1890ff', textDecoration: 'underline' }}
             onClick={() => {
-              // toOrderDetailAndEdit(record, 'loadingTime');
+              toOrderDetailAndEdit(record, 'loadingTime');
               // setFillOpen(true);
-              getOrderDetail(record.orderNo);
+              // getOrderDetail(record.orderNo);
             }}
           >
             点击补充
@@ -252,11 +257,17 @@ export default function OrderListManage(props: any) {
       width: 110,
       ellipsis: true,
       align: 'center',
-      search: false,
       dataIndex: 'unloadingTime',
+      key: 'unloadingTime',
+      valueType: 'dateRange',
       render: (text: any, { unloadingTime }: any) => {
         return <span>{unloadingTime ? moment(unloadingTime).format('YYYY-MM-DD') : text}</span>;
       },
+    },
+    {
+      title: '文件名/编号',
+      key: 'fileName',
+      hideInTable: true,
     },
     {
       title: '司机姓名-车牌号',
@@ -270,9 +281,9 @@ export default function OrderListManage(props: any) {
           <a
             style={{ color: '#1890ff', textDecoration: 'underline' }}
             onClick={() => {
-              // toOrderDetailAndEdit(record, 'driverAndCarNo');
+              toOrderDetailAndEdit(record, 'driverAndCarNo');
               // setFillOpen(true);
-              getOrderDetail(record.orderNo);
+              // getOrderDetail(record.orderNo);
             }}
           >
             点击补充
@@ -315,6 +326,7 @@ export default function OrderListManage(props: any) {
       width: 120,
       align: 'center',
       dataIndex: 'dispatcher',
+      search: false,
       renderText: (text: any, record: any) => {
         return (
           <span>
@@ -444,7 +456,7 @@ export default function OrderListManage(props: any) {
       render: (text: string, record: any) => {
         return (
           <Space size="middle">
-            {record.preOrderFlag == 1 ? (
+            {record.preOrderFlag == 1 && record.changeStatus == 1 ? (
               <Tooltip
                 title="查看变动"
                 arrowPointAtCenter
@@ -845,10 +857,17 @@ export default function OrderListManage(props: any) {
             formParams.endTime =
               getFormatDate(formParams.createTime[1], 'YYYY-MM-DD') + ' 23:59:59';
           }
+          if (formParams.unloadingTime) {
+            formParams.unloadingTimeStart =
+              getFormatDate(formParams.unloadingTime[0], 'YYYY-MM-DD') + ' 00:00:00';
+            formParams.unloadingTimeEnd =
+              getFormatDate(formParams.unloadingTime[1], 'YYYY-MM-DD') + ' 23:59:59';
+          }
           if (formParams.orderType == 0) delete formParams.orderType;
           if (formParams.dataStatus == 0) delete formParams.dataStatus;
           if (formParams.orderStatus == 0) delete formParams.orderStatus;
           if (formParams.urgentStatus == 0) delete formParams.urgentStatus;
+          if (formParams.unloadingTime) delete formParams.unloadingTime;
 
           formParams.pageNum = params.current ? params.current : 0;
           formParams.pageSize = params.pageSize ? params.pageSize : 10;
