@@ -3,7 +3,7 @@
  * @Description: 预订单变动记录
  * @Autor: zsf
  * @Date: 2023-07-25 16:38:10
- * @LastEditTime: 2023-08-03 11:45:37
+ * @LastEditTime: 2023-08-08 09:54:31
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -164,24 +164,23 @@ export default function FileManage(props: any) {
       search: false,
     },
     {
-      title: '创建人',
+      title: '预订单创建人',
       ellipsis: true,
-      width: 150,
+      width: 120,
       order: 4,
       dataIndex: 'createBy',
     },
     {
-      title: '调度员',
+      title: '订单调度员',
       ellipsis: true,
       width: 150,
       dataIndex: 'dispatcherName',
       search: false,
     },
     {
-      title: '创建时间',
+      title: '预订单创建时间',
       ellipsis: true,
-      width: 100,
-      align: 'center',
+      width: 150,
       dataIndex: 'createTime',
       valueType: 'dateRange',
       order: 1,
@@ -194,11 +193,10 @@ export default function FileManage(props: any) {
       },
     },
     {
-      title: '调度时间',
+      title: '订单调度时间',
       search: false,
       ellipsis: true,
       width: 100,
-      align: 'center',
       dataIndex: 'dispatcherDate',
     },
     {
