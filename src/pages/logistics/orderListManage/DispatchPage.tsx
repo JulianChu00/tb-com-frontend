@@ -14,7 +14,7 @@ import BasicMag from './components/BasicMag';
 import GoodsTable from './components/GoodsTable';
 import DispatchIndex from './components/dispatch/Index';
 import styles from './dispatchStyle.less';
-import { createOrderSchedule, getOrderDetailInfo } from '@/services/Logistics';
+import { createOrderSchedule, getOrderDetailInfo, orderBack } from '@/services/Logistics';
 import { Loading } from '@/components/Loading';
 import { history } from 'umi';
 import {
@@ -713,6 +713,16 @@ export default function DispatchPage(props: object) {
               }}
             >
               修改订单
+            </Button>
+          ) : null}
+          {orderDetail?.backOrder == 1 ? (
+            <Button
+              type="primary"
+              onClick={() => {
+                orderBack([orderNo]);
+              }}
+            >
+              回退订单
             </Button>
           ) : null}
           {['1', '2'].includes(orderStatusObj.orderStatus) &&

@@ -145,7 +145,7 @@ export default function OrderListManage(props: any) {
       align: 'center',
       dataIndex: 'fileName',
       width: 100,
-      formItemProps: { label: '文件名/编号' },
+      search: false,
       renderText: (text: any, record: any) => {
         return record.preOrderFlag == 1 ? null : (
           <span
@@ -175,6 +175,11 @@ export default function OrderListManage(props: any) {
           </span>
         );
       },
+    },
+    {
+      title: '创建人',
+      key: 'dispatcher',
+      hideInTable: true,
     },
     {
       title: '业务类型',
@@ -250,11 +255,16 @@ export default function OrderListManage(props: any) {
       width: 110,
       ellipsis: true,
       align: 'center',
-      search: false,
       dataIndex: 'unloadingTime',
+      valueType: 'dateRange',
       render: (text: any, { unloadingTime }: any) => {
         return <span>{unloadingTime ? moment(unloadingTime).format('YYYY-MM-DD') : text}</span>;
       },
+    },
+    {
+      title: '文件名/编号',
+      key: 'fileName',
+      hideInTable: true,
     },
     {
       title: '司机姓名-车牌号',
@@ -313,6 +323,7 @@ export default function OrderListManage(props: any) {
       width: 120,
       align: 'center',
       dataIndex: 'dispatcher',
+      search: false,
       renderText: (text: any, record: any) => {
         return (
           <span>
@@ -442,7 +453,7 @@ export default function OrderListManage(props: any) {
       render: (text: string, record: any) => {
         return (
           <Space size="middle">
-            {record.preOrderFlag == 1 ? (
+            {record.preOrderFlag == 1 && record.changeStatus == 1 ? (
               <Tooltip
                 title="查看变动"
                 arrowPointAtCenter
