@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-08-08 10:00:35
+ * @LastEditTime: 2023-08-08 16:08:20
  */
 import { useState, useEffect } from 'react';
 import { LeftOutlined } from '@ant-design/icons';
@@ -95,8 +95,11 @@ export default function DispatchPage(props: object) {
     result.data.orderInfo.belongRegion = result.data.orderInfo?.deptName;
     // 可编辑  且装货时间为空时 给默认值：当天早上6点
     if (editable) {
-      result.data.orderInfo.loadingTime =
-        result.data.orderInfo.loadingTime || moment(new Date()).format('YYYY-MM-DD 06:00:00');
+      const unloadingTime = result.data.orderInfo?.unloadingTime || '';
+      const defaultTime = unloadingTime
+        ? moment(new Date(unloadingTime)).format('YYYY-MM-DD 06:00:00')
+        : '';
+      result.data.orderInfo.loadingTime = result.data.orderInfo.loadingTime || defaultTime;
     }
     // 如果是未合并的预订单，则初始化一份车辆，节点默认数据
     if (result.data.orderInfo?.preOrderFlag == 1 && result.data.orderInfo?.mergeStatus != 1) {

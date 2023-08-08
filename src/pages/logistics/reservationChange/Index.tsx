@@ -3,7 +3,7 @@
  * @Description: 预订单变动记录
  * @Autor: zsf
  * @Date: 2023-07-25 16:38:10
- * @LastEditTime: 2023-08-08 09:54:31
+ * @LastEditTime: 2023-08-08 15:00:48
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -103,7 +103,7 @@ export default function FileManage(props: any) {
   };
   const columns = [
     {
-      title: '文件名/数据唯一编号',
+      title: '文件名/编号',
       ellipsis: true,
       dataIndex: 'uniqueId',
       width: 200,
