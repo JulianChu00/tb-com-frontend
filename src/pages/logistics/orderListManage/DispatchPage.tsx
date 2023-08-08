@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-06-02 14:50:32
+ * @LastEditTime: 2023-08-08 10:00:35
  */
 import { useState, useEffect } from 'react';
 import { LeftOutlined } from '@ant-design/icons';
@@ -17,6 +17,7 @@ import styles from './dispatchStyle.less';
 import { createOrderSchedule, getOrderDetailInfo } from '@/services/Logistics';
 import { Loading } from '@/components/Loading';
 import { history } from 'umi';
+import moment from 'moment';
 import {
   editOrder,
   cancelOrder,
@@ -84,8 +85,18 @@ export default function DispatchPage(props: object) {
       message.error(result.msg);
       return;
     }
+    // 是否可编辑
+    const editable =
+      ['1', '2', '4'].includes(result.data.orderInfo?.orderStatus) ||
+      (result.data.orderInfo?.dataStatus == '2' && result.data?.orderInfo?.mergeStatus != 1);
+
     result.data.orderInfo.belongRegionId = result.data.orderInfo?.deptNo;
     result.data.orderInfo.belongRegion = result.data.orderInfo?.deptName;
+    // 可编辑  且装货时间为空时 给默认值：当天早上6点
+    if (editable) {
+      result.data.orderInfo.loadingTime =
+        result.data.orderInfo.loadingTime || moment(new Date()).format('YYYY-MM-DD 06:00:00');
+    }
     // 如果是未合并的预订单，则初始化一份车辆，节点默认数据
     if (result.data.orderInfo?.preOrderFlag == 1 && result.data.orderInfo?.mergeStatus != 1) {
       if (!result.data.orderNode?.length) result.data.orderNode = defaultOrderData.orderNode;
