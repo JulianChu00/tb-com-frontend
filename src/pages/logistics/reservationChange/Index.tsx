@@ -3,7 +3,7 @@
  * @Description: 预订单变动记录
  * @Autor: zsf
  * @Date: 2023-07-25 16:38:10
- * @LastEditTime: 2023-08-08 09:54:31
+ * @LastEditTime: 2023-08-08 19:40:38
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -102,24 +102,24 @@ export default function FileManage(props: any) {
     );
   };
   const columns = [
-    {
-      title: '文件名/数据唯一编号',
-      ellipsis: true,
-      dataIndex: 'uniqueId',
-      width: 200,
-      search: false,
-      renderText: (text: any, record: any) => {
-        return record.preOrderFlag == 1 ? null : (
-          <span
-            style={{
-              color: record.preOrderFlag == 1 && record.changeStatus == 1 ? 'red' : 'inherit',
-            }}
-          >
-            {text || '-'}
-          </span>
-        );
-      },
-    },
+    // {
+    //   title: '文件名/编号',
+    //   ellipsis: true,
+    //   dataIndex: 'uniqueId',
+    //   width: 200,
+    //   search: false,
+    //   renderText: (text: any, record: any) => {
+    //     return record.preOrderFlag == 1 ? null : (
+    //       <span
+    //         style={{
+    //           color: record.preOrderFlag == 1 && record.changeStatus == 1 ? 'red' : 'inherit',
+    //         }}
+    //       >
+    //         {text || '-'}
+    //       </span>
+    //     );
+    //   },
+    // },
     {
       title: '订单编号',
       ellipsis: true,
@@ -278,6 +278,7 @@ export default function FileManage(props: any) {
         scroll={{ x: 1200 }}
         search={{
           defaultCollapsed: false, //默认是否关闭 false:默认展开
+          labelWidth:120
         }}
         toolBarRender={() => [
           <Button
