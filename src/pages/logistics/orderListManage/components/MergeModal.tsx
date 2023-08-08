@@ -402,6 +402,7 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
         </Form>
       </Modal>
       <Modal
+        className={styles.mergeModal}
         title="合单操作"
         visible={isModalOpen}
         destroyOnClose={true}

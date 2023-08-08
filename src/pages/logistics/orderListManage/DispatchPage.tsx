@@ -60,6 +60,7 @@ export default function DispatchPage(props: object) {
   const [differentUser, setDifferentUser] = useState(false);
   const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场数据
   const [draggableOpen, setDraggableOpen] = useState(false);
+  const [orderBackConfirm, setOrderBackConfirm] = useState(false);
   const [DialogObj, setDialogObj] = useState({
     msg: '',
     transportOrderNo: '',
@@ -576,6 +577,21 @@ export default function DispatchPage(props: object) {
       },
     });
   };
+  // 确认回退订单
+  const orderBackOk = () => {
+    setOrderBackConfirm(false);
+    setLoading(true);
+    orderBack([orderNo])
+      .then((res: any) => {
+        if (res.code == 200) {
+          message.success('回退订单成功');
+          history.go(-1);
+        } else {
+          message.error(res.msg || '回退订单失败');
+        }
+      })
+      .finally(() => setLoading(false));
+  };
   // 确认订单调度
   const scheduleOk = () => {
     if (orderStatusObj.orderStatus == '1') {
@@ -730,10 +746,10 @@ export default function DispatchPage(props: object) {
             <Button
               type="primary"
               onClick={() => {
-                orderBack([orderNo]);
+                setOrderBackConfirm(true);
               }}
             >
-              回退订单
+              撤销合单
             </Button>
           ) : null}
           {['1', '2'].includes(orderStatusObj.orderStatus) &&
@@ -760,9 +776,21 @@ export default function DispatchPage(props: object) {
         <ScheduleSuccess {...scheduleSuccessParams} />
         {/* 修改订单/取消订单弹窗 */}
         {editSuccessVisible ? <EditOrder {...editOrderParams} /> : ''}
-
+        {/* 回退订单确认弹窗 */}
+        <Modal
+          title="确认撤销合单"
+          centered
+          visible={orderBackConfirm}
+          onOk={orderBackOk}
+          onCancel={() => setOrderBackConfirm(false)}
+        >
+          <p>预订单将回退至合单前的状态，当前订单将失效。</p>
+          <p>原合并的预订单回退到合单前状态，可重新合单。</p>
+          <p>确认请点击【确认】，若误操作请【取消】！</p>
+        </Modal>
         <Modal
           title="确认订单调度"
+          centered
           visible={scheduleConfirm}
           onOk={scheduleOk}
           onCancel={scheduleCancel}
@@ -772,7 +800,13 @@ export default function DispatchPage(props: object) {
           </p>
           <p>确认请点击【确认】，若误操作请【取消】！</p>
         </Modal>
-        <Modal title="确认取消订单" visible={cancelConfirm} onOk={cancelOk} onCancel={cancelCancel}>
+        <Modal
+          title="确认取消订单"
+          centered
+          visible={cancelConfirm}
+          onOk={cancelOk}
+          onCancel={cancelCancel}
+        >
           <p>
             取消订单后，关联的运输单将同时取消，不可编辑且不生成结算单。请确保操作订单【
             <span style={{ color: '#00a1ff' }}>{orderNo}</span>】。
