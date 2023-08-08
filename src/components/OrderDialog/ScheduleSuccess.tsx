@@ -28,6 +28,7 @@ const ScheduleSuccess: React.FC<scheduleSuccessProps> = ({
   const transportList = DialogObj.transportOrderNo.split(',') || [];
   // 查看调度详情
   const checkDetail = () => {
+    // toTransportOrder();
     if (transportList && transportList.length === 1) {
       toTransportOrderDetail(transportList[0]);
     } else {
