@@ -3,7 +3,7 @@
  * @Description: 预订单变动记录
  * @Autor: zsf
  * @Date: 2023-07-25 16:38:10
- * @LastEditTime: 2023-08-08 15:00:48
+ * @LastEditTime: 2023-08-08 19:04:32
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -278,6 +278,7 @@ export default function FileManage(props: any) {
         scroll={{ x: 1200 }}
         search={{
           defaultCollapsed: false, //默认是否关闭 false:默认展开
+          labelWidth:120
         }}
         toolBarRender={() => [
           <Button
