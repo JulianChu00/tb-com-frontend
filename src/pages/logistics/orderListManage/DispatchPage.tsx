@@ -721,6 +721,16 @@ export default function DispatchPage(props: object) {
         <GoodsTable {...goodsProps} />
         {/* 按钮组 */}
         <Space size={20} className={styles.btnGroup}>
+          {orderDetail?.backOrder == 1 ? (
+            <Button
+              type="primary"
+              onClick={() => {
+                setOrderBackConfirm(true);
+              }}
+            >
+              撤销合单
+            </Button>
+          ) : null}
           {['1', '4'].includes(orderStatusObj.orderStatus) ? (
             <Button
               type="primary"
@@ -740,16 +750,6 @@ export default function DispatchPage(props: object) {
               }}
             >
               修改订单
-            </Button>
-          ) : null}
-          {orderDetail?.backOrder == 1 ? (
-            <Button
-              type="primary"
-              onClick={() => {
-                setOrderBackConfirm(true);
-              }}
-            >
-              撤销合单
             </Button>
           ) : null}
           {['1', '2'].includes(orderStatusObj.orderStatus) &&
