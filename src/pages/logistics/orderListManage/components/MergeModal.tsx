@@ -100,7 +100,7 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
       message.error('请选择调度车辆');
       return;
     }
-    loadingTime = '';
+    loadingTime = new_selectedRows[0].unloadingDate + ' 06:00:00';
     Modal.confirm({
       icon: null,
       width: 400,
@@ -112,6 +112,7 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
           <DatePicker
             showTime
             placeholder="请选择日期"
+            defaultValue={moment(loadingTime)}
             locale={locale}
             onChange={loadingTimeChange}
           />
@@ -402,6 +403,7 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
         </Form>
       </Modal>
       <Modal
+        className={styles.mergeModal}
         title="合单操作"
         visible={isModalOpen}
         destroyOnClose={true}

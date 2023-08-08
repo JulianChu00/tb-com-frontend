@@ -224,9 +224,9 @@ export default function OrderListManage(props: any) {
           <a
             style={{ color: '#1890ff', textDecoration: 'underline' }}
             onClick={() => {
-              toOrderDetailAndEdit(record, 'loadingTime');
+              // toOrderDetailAndEdit(record, 'loadingTime');
               // setFillOpen(true);
-              // getOrderDetail(record.orderNo);
+              getOrderDetail(record.orderNo);
             }}
           >
             点击补充
@@ -281,9 +281,9 @@ export default function OrderListManage(props: any) {
           <a
             style={{ color: '#1890ff', textDecoration: 'underline' }}
             onClick={() => {
-              toOrderDetailAndEdit(record, 'driverAndCarNo');
+              // toOrderDetailAndEdit(record, 'driverAndCarNo');
               // setFillOpen(true);
-              // getOrderDetail(record.orderNo);
+              getOrderDetail(record.orderNo);
             }}
           >
             点击补充
