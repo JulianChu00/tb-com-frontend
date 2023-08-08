@@ -25,6 +25,17 @@ const ScheduleSuccess: React.FC<scheduleSuccessProps> = ({
   getOrderDetail,
   toTransportOrder,
 }) => {
+  const transportList = DialogObj.transportOrderNo.split(',') || [];
+  // 查看调度详情
+  const checkDetail = () => {
+    toTransportOrder();
+    // if (transportList && transportList.length === 1) {
+    //   toTransportOrderDetail(transportList[0]);
+    // } else {
+    //   setDispatchSuccessVisible(false);
+    //   window.scrollTo({ top: 0, behavior: 'smooth' });
+    // }
+  };
   return (
     <Modal
       visible={dispatchSuccessVisible}
@@ -82,7 +93,7 @@ const ScheduleSuccess: React.FC<scheduleSuccessProps> = ({
             marginLeft: 42,
             display: DialogObj.transportOrderNo ? 'block' : 'none',
           }}
-          onClick={toTransportOrder}
+          onClick={checkDetail}
         >
           查看运输单
         </Button>,

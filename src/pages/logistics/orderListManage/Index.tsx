@@ -20,6 +20,7 @@ import {
   getOrderDetailInfo,
   getOrderList,
   orderListChange,
+  preOrderEditInfo,
 } from '@/services/Logistics';
 
 import UploadFileModal from '@/components/Upload/UploadFileModal';
@@ -64,6 +65,7 @@ export default function OrderListManage(props: any) {
   const [carInfo, setCarInfo] = useState([]);
   const [fillOpen, setFillOpen] = useState(false);
   const [orderDetail, setOrderDetail] = useState<any>({});
+  const [fillLoading, setFillLoading] = useState<any>(false);
 
   const toOrderDetail = ({ orderNo }: any) => {
     sessionStorage.setItem('alive', '1');
@@ -145,7 +147,7 @@ export default function OrderListManage(props: any) {
       align: 'center',
       dataIndex: 'fileName',
       width: 100,
-      formItemProps: { label: '文件名/编号' },
+      search: false,
       renderText: (text: any, record: any) => {
         return record.preOrderFlag == 1 ? null : (
           <span
@@ -175,6 +177,11 @@ export default function OrderListManage(props: any) {
           </span>
         );
       },
+    },
+    {
+      title: '创建人',
+      key: 'dispatcher',
+      hideInTable: true,
     },
     {
       title: '业务类型',
@@ -250,11 +257,17 @@ export default function OrderListManage(props: any) {
       width: 110,
       ellipsis: true,
       align: 'center',
-      search: false,
       dataIndex: 'unloadingTime',
+      key: 'unloadingTime',
+      valueType: 'dateRange',
       render: (text: any, { unloadingTime }: any) => {
         return <span>{unloadingTime ? moment(unloadingTime).format('YYYY-MM-DD') : text}</span>;
       },
+    },
+    {
+      title: '文件名/编号',
+      key: 'fileName',
+      hideInTable: true,
     },
     {
       title: '司机姓名-车牌号',
@@ -313,6 +326,7 @@ export default function OrderListManage(props: any) {
       width: 120,
       align: 'center',
       dataIndex: 'dispatcher',
+      search: false,
       renderText: (text: any, record: any) => {
         return (
           <span>
@@ -442,7 +456,7 @@ export default function OrderListManage(props: any) {
       render: (text: string, record: any) => {
         return (
           <Space size="middle">
-            {record.preOrderFlag == 1 ? (
+            {record.preOrderFlag == 1 && record.changeStatus == 1 ? (
               <Tooltip
                 title="查看变动"
                 arrowPointAtCenter
@@ -665,19 +679,33 @@ export default function OrderListManage(props: any) {
     setFillOpen(true);
   };
 
-  const updateData = (value: any, key: any) => {
-    const obj = { ...orderDetail, [key]: value };
-    setOrderDetail(obj);
-  };
   // 选择车辆后回调
   const onCarChange = (car: any) => {
     setCarInfo(car);
   };
-  const onFillFinish = (values) => {
+  const onFillFinish = (values: any) => {
     const { loadingTime, orderVehicle } = values;
+    if (!loadingTime && !orderVehicle?.[0]?.carNo) {
+      message.warning('请补充信息');
+      return;
+    }
+    setFillLoading(true);
     const params = { ...orderDetail };
-    if (loadingTime) params.orderInfo.loadingTime = loadingTime;
-    if (orderVehicle?.length) params.orderVehicle = orderVehicle;
+    if (loadingTime) params.orderInfo.loadingTime = loadingTime.format('YYYY-MM-DD HH:mm:ss');
+    if (orderVehicle?.[0]?.carNo) params.orderVehicle = orderVehicle;
+    preOrderEditInfo(params)
+      .then((res: any) => {
+        if (res.code == 200) {
+          message.success('补充信息成功');
+          setFillOpen(false);
+          refreshData();
+        } else {
+          message.error(res.msg);
+        }
+      })
+      .finally(() => {
+        setFillLoading(false);
+      });
   };
   return (
     <GridContent>
@@ -712,25 +740,12 @@ export default function OrderListManage(props: any) {
       >
         <Form name="basic" onFinish={onFillFinish} autoComplete="off">
           {!orderDetail?.orderInfo?.loadingTime ? (
-            <Form.Item
-              label="装货时间"
-              name="loadingTime"
-              rules={[{ required: false, message: '请输入排序' }]}
-            >
-              <DatePicker
-                showTime
-                placeholder="请选择日期"
-                // locale={locale}
-                // onChange={loadingTimeChange}
-              />
+            <Form.Item label="装货时间" name="loadingTime">
+              <DatePicker showTime placeholder="请选择日期" />
             </Form.Item>
           ) : null}
-          {!orderDetail?.orderInfo?.orderVehicle?.length ? (
-            <Form.Item
-              label=""
-              name="orderVehicle"
-              rules={[{ required: false, message: '请输入排序' }]}
-            >
+          {!orderDetail?.orderVehicle?.length ? (
+            <Form.Item label="" name="orderVehicle">
               {/* 车辆编辑 */}
               <MergeCarTable onChange={onCarChange} />
             </Form.Item>
@@ -739,7 +754,7 @@ export default function OrderListManage(props: any) {
           <Form.Item style={{ textAlign: 'center' }}>
             <Space>
               <Button onClick={() => setFillOpen(false)}>取消</Button>
-              <Button type="primary" htmlType="submit">
+              <Button type="primary" htmlType="submit" loading={fillLoading}>
                 确认
               </Button>
             </Space>
@@ -842,10 +857,17 @@ export default function OrderListManage(props: any) {
             formParams.endTime =
               getFormatDate(formParams.createTime[1], 'YYYY-MM-DD') + ' 23:59:59';
           }
+          if (formParams.unloadingTime) {
+            formParams.unloadingTimeStart =
+              getFormatDate(formParams.unloadingTime[0], 'YYYY-MM-DD') + ' 00:00:00';
+            formParams.unloadingTimeEnd =
+              getFormatDate(formParams.unloadingTime[1], 'YYYY-MM-DD') + ' 23:59:59';
+          }
           if (formParams.orderType == 0) delete formParams.orderType;
           if (formParams.dataStatus == 0) delete formParams.dataStatus;
           if (formParams.orderStatus == 0) delete formParams.orderStatus;
           if (formParams.urgentStatus == 0) delete formParams.urgentStatus;
+          if (formParams.unloadingTime) delete formParams.unloadingTime;
 
           formParams.pageNum = params.current ? params.current : 0;
           formParams.pageSize = params.pageSize ? params.pageSize : 10;
