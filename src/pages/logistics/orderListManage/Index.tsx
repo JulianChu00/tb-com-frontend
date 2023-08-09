@@ -363,7 +363,7 @@ export default function OrderListManage(props: any) {
       valueType: 'dateRange',
       initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
       render: (text: any, record: any) => {
-        return <span>{getFormatDate(record.createTime)}</span>;
+        return <span style={{ fontSize: 12 }}>{getFormatDate(record.createTime)}</span>;
       },
     },
 
