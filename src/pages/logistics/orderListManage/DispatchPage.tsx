@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-06-02 14:50:32
+ * @LastEditTime: 2023-08-08 16:08:20
  */
 import { useState, useEffect } from 'react';
 import { LeftOutlined } from '@ant-design/icons';
@@ -17,6 +17,7 @@ import styles from './dispatchStyle.less';
 import { createOrderSchedule, getOrderDetailInfo, orderBack } from '@/services/Logistics';
 import { Loading } from '@/components/Loading';
 import { history } from 'umi';
+import moment from 'moment';
 import {
   editOrder,
   cancelOrder,
@@ -59,6 +60,7 @@ export default function DispatchPage(props: object) {
   const [differentUser, setDifferentUser] = useState(false);
   const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场数据
   const [draggableOpen, setDraggableOpen] = useState(false);
+  const [orderBackConfirm, setOrderBackConfirm] = useState(false);
   const [DialogObj, setDialogObj] = useState({
     msg: '',
     transportOrderNo: '',
@@ -84,8 +86,21 @@ export default function DispatchPage(props: object) {
       message.error(result.msg);
       return;
     }
+    // 是否可编辑
+    const editable =
+      ['1', '2', '4'].includes(result.data.orderInfo?.orderStatus) ||
+      (result.data.orderInfo?.dataStatus == '2' && result.data?.orderInfo?.mergeStatus != 1);
+
     result.data.orderInfo.belongRegionId = result.data.orderInfo?.deptNo;
     result.data.orderInfo.belongRegion = result.data.orderInfo?.deptName;
+    // 可编辑  且装货时间为空时 给默认值：当天早上6点
+    if (editable) {
+      const unloadingTime = result.data.orderInfo?.unloadingTime || '';
+      const defaultTime = unloadingTime
+        ? moment(new Date(unloadingTime)).format('YYYY-MM-DD 06:00:00')
+        : '';
+      result.data.orderInfo.loadingTime = result.data.orderInfo.loadingTime || defaultTime;
+    }
     // 如果是未合并的预订单，则初始化一份车辆，节点默认数据
     if (result.data.orderInfo?.preOrderFlag == 1 && result.data.orderInfo?.mergeStatus != 1) {
       if (!result.data.orderNode?.length) result.data.orderNode = defaultOrderData.orderNode;
@@ -565,6 +580,21 @@ export default function DispatchPage(props: object) {
       },
     });
   };
+  // 确认回退订单
+  const orderBackOk = () => {
+    setOrderBackConfirm(false);
+    setLoading(true);
+    orderBack([orderNo])
+      .then((res: any) => {
+        if (res.code == 200) {
+          message.success('回退订单成功');
+          history.go(-1);
+        } else {
+          message.error(res.msg || '回退订单失败');
+        }
+      })
+      .finally(() => setLoading(false));
+  };
   // 确认订单调度
   const scheduleOk = () => {
     if (orderStatusObj.orderStatus == '1') {
@@ -694,6 +724,16 @@ export default function DispatchPage(props: object) {
         <GoodsTable {...goodsProps} />
         {/* 按钮组 */}
         <Space size={20} className={styles.btnGroup}>
+          {orderDetail?.backOrder == 1 ? (
+            <Button
+              type="primary"
+              onClick={() => {
+                setOrderBackConfirm(true);
+              }}
+            >
+              撤销合单
+            </Button>
+          ) : null}
           {['1', '4'].includes(orderStatusObj.orderStatus) ? (
             <Button
               type="primary"
@@ -713,16 +753,6 @@ export default function DispatchPage(props: object) {
               }}
             >
               修改订单
-            </Button>
-          ) : null}
-          {orderDetail?.backOrder == 1 ? (
-            <Button
-              type="primary"
-              onClick={() => {
-                orderBack([orderNo]);
-              }}
-            >
-              回退订单
             </Button>
           ) : null}
           {['1', '2'].includes(orderStatusObj.orderStatus) &&
@@ -749,9 +779,21 @@ export default function DispatchPage(props: object) {
         <ScheduleSuccess {...scheduleSuccessParams} />
         {/* 修改订单/取消订单弹窗 */}
         {editSuccessVisible ? <EditOrder {...editOrderParams} /> : ''}
-
+        {/* 回退订单确认弹窗 */}
+        <Modal
+          title="确认撤销合单"
+          centered
+          visible={orderBackConfirm}
+          onOk={orderBackOk}
+          onCancel={() => setOrderBackConfirm(false)}
+        >
+          <p>预订单将回退至合单前的状态，当前订单将失效。</p>
+          <p>原合并的预订单回退到合单前状态，可重新合单。</p>
+          <p>确认请点击【确认】，若误操作请【取消】！</p>
+        </Modal>
         <Modal
           title="确认订单调度"
+          centered
           visible={scheduleConfirm}
           onOk={scheduleOk}
           onCancel={scheduleCancel}
@@ -761,7 +803,13 @@ export default function DispatchPage(props: object) {
           </p>
           <p>确认请点击【确认】，若误操作请【取消】！</p>
         </Modal>
-        <Modal title="确认取消订单" visible={cancelConfirm} onOk={cancelOk} onCancel={cancelCancel}>
+        <Modal
+          title="确认取消订单"
+          centered
+          visible={cancelConfirm}
+          onOk={cancelOk}
+          onCancel={cancelCancel}
+        >
           <p>
             取消订单后，关联的运输单将同时取消，不可编辑且不生成结算单。请确保操作订单【
             <span style={{ color: '#00a1ff' }}>{orderNo}</span>】。

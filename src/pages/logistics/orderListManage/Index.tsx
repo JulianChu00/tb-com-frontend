@@ -224,9 +224,9 @@ export default function OrderListManage(props: any) {
           <a
             style={{ color: '#1890ff', textDecoration: 'underline' }}
             onClick={() => {
-              toOrderDetailAndEdit(record, 'loadingTime');
+              // toOrderDetailAndEdit(record, 'loadingTime');
               // setFillOpen(true);
-              // getOrderDetail(record.orderNo);
+              getOrderDetail(record.orderNo);
             }}
           >
             点击补充
@@ -258,6 +258,7 @@ export default function OrderListManage(props: any) {
       ellipsis: true,
       align: 'center',
       dataIndex: 'unloadingTime',
+      key: 'unloadingTime',
       valueType: 'dateRange',
       render: (text: any, { unloadingTime }: any) => {
         return <span>{unloadingTime ? moment(unloadingTime).format('YYYY-MM-DD') : text}</span>;
@@ -280,9 +281,9 @@ export default function OrderListManage(props: any) {
           <a
             style={{ color: '#1890ff', textDecoration: 'underline' }}
             onClick={() => {
-              toOrderDetailAndEdit(record, 'driverAndCarNo');
+              // toOrderDetailAndEdit(record, 'driverAndCarNo');
               // setFillOpen(true);
-              // getOrderDetail(record.orderNo);
+              getOrderDetail(record.orderNo);
             }}
           >
             点击补充
@@ -856,10 +857,17 @@ export default function OrderListManage(props: any) {
             formParams.endTime =
               getFormatDate(formParams.createTime[1], 'YYYY-MM-DD') + ' 23:59:59';
           }
+          if (formParams.unloadingTime) {
+            formParams.unloadingTimeStart =
+              getFormatDate(formParams.unloadingTime[0], 'YYYY-MM-DD') + ' 00:00:00';
+            formParams.unloadingTimeEnd =
+              getFormatDate(formParams.unloadingTime[1], 'YYYY-MM-DD') + ' 23:59:59';
+          }
           if (formParams.orderType == 0) delete formParams.orderType;
           if (formParams.dataStatus == 0) delete formParams.dataStatus;
           if (formParams.orderStatus == 0) delete formParams.orderStatus;
           if (formParams.urgentStatus == 0) delete formParams.urgentStatus;
+          if (formParams.unloadingTime) delete formParams.unloadingTime;
 
           formParams.pageNum = params.current ? params.current : 0;
           formParams.pageSize = params.pageSize ? params.pageSize : 10;

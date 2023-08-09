@@ -3,7 +3,7 @@
  * @Description: 预订单变动记录查看
  * @Autor: zsf
  * @Date: 2023-07-27 14:32:42
- * @LastEditTime: 2023-08-03 14:18:30
+ * @LastEditTime: 2023-08-08 09:43:17
  */
 import React, { useEffect, useState } from 'react';
 import { Button, Modal, Table } from 'antd';
@@ -43,8 +43,8 @@ export default function ChangeRecords(props: any) {
     },
     {
       title: '变动时间',
-      dataIndex: 'updateTime',
-      key: 'updateTime',
+      dataIndex: 'createTime',
+      key: 'createTime',
       width: 100,
     },
     {
