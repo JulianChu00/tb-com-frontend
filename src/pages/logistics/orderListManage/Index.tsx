@@ -185,7 +185,7 @@ export default function OrderListManage(props: any) {
     },
     {
       title: '业务类型',
-      width: 130,
+      width: 100,
       ellipsis: true,
       dataIndex: 'orderType',
       align: 'center',
@@ -212,30 +212,30 @@ export default function OrderListManage(props: any) {
       search: false,
       dataIndex: 'loadingFarm',
     },
-    {
-      title: '装货时间',
-      width: 130,
-      ellipsis: true,
-      search: false,
-      align: 'center',
-      dataIndex: 'loadingTime',
-      render: (text: any, record: any) => {
-        return !record.loadingTime && record.orderStatus != 5 && record.preOrderFlag == 1 ? (
-          <a
-            style={{ color: '#1890ff', textDecoration: 'underline' }}
-            onClick={() => {
-              // toOrderDetailAndEdit(record, 'loadingTime');
-              // setFillOpen(true);
-              getOrderDetail(record.orderNo);
-            }}
-          >
-            点击补充
-          </a>
-        ) : (
-          <span>{text}</span>
-        );
-      },
-    },
+    // {
+    //   title: '装货时间',
+    //   width: 130,
+    //   ellipsis: true,
+    //   search: false,
+    //   align: 'center',
+    //   dataIndex: 'loadingTime',
+    //   render: (text: any, record: any) => {
+    //     return !record.loadingTime && record.orderStatus != 5 && record.preOrderFlag == 1 ? (
+    //       <a
+    //         style={{ color: '#1890ff', textDecoration: 'underline' }}
+    //         onClick={() => {
+    //           // toOrderDetailAndEdit(record, 'loadingTime');
+    //           // setFillOpen(true);
+    //           getOrderDetail(record.orderNo);
+    //         }}
+    //       >
+    //         点击补充
+    //       </a>
+    //     ) : (
+    //       <span>{text}</span>
+    //     );
+    //   },
+    // },
     // {
     //   title: '装货点联系人',
     //   width: 150,
@@ -270,9 +270,15 @@ export default function OrderListManage(props: any) {
       hideInTable: true,
     },
     {
-      title: '司机姓名-车牌号',
-      width: 140,
-      ellipsis: true,
+      title: (
+        <>
+          <span>司机姓名</span>
+          <br />
+          <span>车牌号</span>
+        </>
+      ),
+      width: 100,
+      ellipsis: false,
       align: 'center',
       search: false,
       dataIndex: 'driverAndCarNo',
@@ -288,8 +294,14 @@ export default function OrderListManage(props: any) {
           >
             点击补充
           </a>
+        ) : !record.driverAndCarNo ? (
+          text
         ) : (
-          <span>{text}</span>
+          <>
+            <span>{record.driverAndCarNo?.split('-')?.[0] || ''}</span>
+            <br />
+            <span>{record.driverAndCarNo?.split('-')?.[1] || ''}</span>
+          </>
         );
       },
     },
@@ -341,8 +353,8 @@ export default function OrderListManage(props: any) {
     {
       title: '创建时间',
       search: true,
-      ellipsis: true,
-      width: 150,
+      ellipsis: false,
+      width: 100,
       align: 'center',
       fieldProps: {
         ranges: { ...DATE_RANGE },
@@ -739,11 +751,11 @@ export default function OrderListManage(props: any) {
         footer={null}
       >
         <Form name="basic" onFinish={onFillFinish} autoComplete="off">
-          {!orderDetail?.orderInfo?.loadingTime ? (
+          {/* {!orderDetail?.orderInfo?.loadingTime ? (
             <Form.Item label="装货时间" name="loadingTime">
               <DatePicker showTime placeholder="请选择日期" />
             </Form.Item>
-          ) : null}
+          ) : null} */}
           {!orderDetail?.orderVehicle?.length ? (
             <Form.Item label="" name="orderVehicle">
               {/* 车辆编辑 */}
