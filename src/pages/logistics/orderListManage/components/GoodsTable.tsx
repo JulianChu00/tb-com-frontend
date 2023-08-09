@@ -235,7 +235,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     allFeedType,
   } = props;
   const orderGoods = detailInfo.orderGoods || [];
-  const proOrderChange = detailInfo.proOrderChange;
+  const proOrderChange = detailInfo.proOrderChange || [];
   const [draggableOpen, setDraggableOpen] = useState(false);
   orderGoods?.forEach((val) => {
     val.goodsNumber && (val.goodsNumber = parseInt(val.goodsNumber));
@@ -605,12 +605,11 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
         draggableOpen={draggableOpen}
         setDraggableOpen={setDraggableOpen}
       />
-      {proOrderChange ? (
+      {proOrderChange?.length ? (
         <span className="tips">
           提示：生产端提报的需求发生变化，请点击查看变化情况【
           <a style={{ textDecoration: 'underline' }} onClick={() => setDraggableOpen(true)}>
-            {proOrderChange?.baseinfo?.length ? '基本信息' : '货物信息'}：
-            {proOrderChange?.baseinfo?.[0]?.content || proOrderChange?.goodsinfo?.[0]?.content}...
+            {proOrderChange?.[0]?.content?.split(';')?.[0]}...
           </a>
           】
         </span>
