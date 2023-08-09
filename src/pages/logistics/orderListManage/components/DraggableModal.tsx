@@ -9,7 +9,7 @@ interface DraggableProps {
   setDraggableOpen: (v: boolean) => void;
 }
 const App: React.FC<DraggableProps> = ({ detailInfo, draggableOpen, setDraggableOpen }) => {
-  const { baseinfo, goodsinfo } = detailInfo?.proOrderChange || {};
+  const changeInfo = detailInfo?.proOrderChange || [];
   // const [draggableOpen, setDraggableOpen] = useState(false);
   const [disabled, setDisabled] = useState(false);
   const [bounds, setBounds] = useState({ left: 0, top: 0, bottom: 0, right: 0 });
@@ -53,6 +53,7 @@ const App: React.FC<DraggableProps> = ({ detailInfo, draggableOpen, setDraggable
           变动信息
         </div>
       }
+      width={800}
       visible={draggableOpen}
       mask={false}
       maskClosable={false}
@@ -68,22 +69,24 @@ const App: React.FC<DraggableProps> = ({ detailInfo, draggableOpen, setDraggable
         </Draggable>
       )}
     >
-      {baseinfo?.length ? <p style={{ fontWeight: 'bold' }}>基本信息</p> : null}
-      {baseinfo?.map((val: any) => {
+      {changeInfo?.map((val: any, idx: number) => {
         return (
-          <p key={val.id}>
-            【{val.createTime}】{val.content}
+          <p key={idx} style={{ display: 'flex' }}>
+            <span style={{ width: 138, whiteSpace: 'nowrap' }}>【{val.createTime}】</span>
+            <span>
+              {val.content
+                ?.split(';')
+                ?.slice(0, val.content?.split(';')?.length - 1)
+                ?.map((ite: any) => (
+                  <>
+                    <span>{ite + ';'}</span>
+                    <br />
+                  </>
+                ))}
+            </span>
           </p>
         );
-      })}
-      {goodsinfo?.length ? <p style={{ fontWeight: 'bold' }}>货物信息</p> : null}
-      {goodsinfo?.map((val: any) => {
-        return (
-          <p key={val.id}>
-            【{val.createTime}】{val.content}
-          </p>
-        );
-      })}
+      }) || null}
     </Modal>
   );
 };

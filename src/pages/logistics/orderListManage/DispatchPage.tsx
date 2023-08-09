@@ -107,7 +107,7 @@ export default function DispatchPage(props: object) {
       if (!result.data.orderVehicle?.length)
         result.data.orderVehicle = defaultOrderData.orderVehicle;
     }
-    if (result.data?.proOrderChange) {
+    if (result.data?.proOrderChange?.length) {
       notification.warning({
         message: (
           <a
