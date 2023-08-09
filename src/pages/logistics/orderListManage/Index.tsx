@@ -136,7 +136,7 @@ export default function OrderListManage(props: any) {
       title: '查看变动记录',
       content: <ChangeTable orderNo={orderNo} />,
       maskClosable: true,
-      width: 700,
+      width: 900,
       okText: '关闭',
     });
   };
