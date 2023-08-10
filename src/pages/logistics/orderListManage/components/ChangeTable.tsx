@@ -43,7 +43,7 @@ const ChangeTable: React.FC<ChangeTableProps> = (props) => {
       title: '变动时间',
       align: 'center',
       dataIndex: 'createTime',
-      width: 100,
+      width: 140,
       render: (text: any) => {
         return <span>{text || '-'}</span>;
       },
@@ -77,6 +77,7 @@ const ChangeTable: React.FC<ChangeTableProps> = (props) => {
         bordered
         size="small"
         rowKey="id"
+        pagination={{ position: ['bottomLeft'] }}
       />
     </ConfigProvider>
   );
