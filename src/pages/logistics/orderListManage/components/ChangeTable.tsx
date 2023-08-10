@@ -53,8 +53,7 @@ const ChangeTable: React.FC<ChangeTableProps> = (props) => {
       // align: 'center',
       dataIndex: 'content',
       render: (text) => {
-        const contentArr = text?.split(';') || [];
-        contentArr.splice(-1);
+        const contentArr = text?.split(';')?.filter((val) => val) || [];
         console.log(contentArr);
         return (
           <>

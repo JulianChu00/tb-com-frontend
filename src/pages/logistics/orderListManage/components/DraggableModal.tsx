@@ -76,7 +76,7 @@ const App: React.FC<DraggableProps> = ({ detailInfo, draggableOpen, setDraggable
             <span>
               {val.content
                 ?.split(';')
-                ?.slice(0, val.content?.split(';')?.length - 1)
+                ?.filter((val) => val)
                 ?.map((ite: any) => (
                   <>
                     <span>{ite + ';'}</span>
