@@ -737,6 +737,16 @@ export default function DispatchPage(props: object) {
               撤销合单
             </Button>
           ) : null}
+          {/* {['1'].includes(orderStatusObj.orderStatus) ? (
+            <Button
+              type="primary"
+              onClick={() => {
+                preSubmit('schedule');
+              }}
+            >
+              灵活调度
+            </Button>
+          ) : null} */}
           {['1', '4'].includes(orderStatusObj.orderStatus) ? (
             <Button
               type="primary"
