@@ -768,8 +768,9 @@ export default function DispatchPage(props: object) {
               修改订单
             </Button>
           ) : null}
-          {['1', '2'].includes(orderStatusObj.orderStatus) &&
-          orderDetail?.orderInfo?.preOrderFlag != 1 ? (
+          {(['1', '2'].includes(orderStatusObj.orderStatus) &&
+            orderDetail?.orderInfo?.preOrderFlag != 1) ||
+          (orderStatusObj.orderStatus == '1' && orderDetail?.orderInfo?.preOrderFlag == 1) ? (
             <Button
               type="primary"
               onClick={() => {
