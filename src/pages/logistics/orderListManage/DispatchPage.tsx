@@ -61,6 +61,7 @@ export default function DispatchPage(props: object) {
   const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场数据
   const [draggableOpen, setDraggableOpen] = useState(false);
   const [orderBackConfirm, setOrderBackConfirm] = useState(false);
+  const [hasGoodsInfo, setHasGoodsInfo] = useState(true);
   const [DialogObj, setDialogObj] = useState({
     msg: '',
     transportOrderNo: '',
@@ -124,6 +125,8 @@ export default function DispatchPage(props: object) {
         // top: 80,
       });
     }
+    const flag = result.data?.orderGoods?.some((val: any) => val.goodsAvgWeight > 0); // 是否有有效货物信息
+    setHasGoodsInfo(flag);
     setOrderDetail(result.data);
     const dispatcher = result.data.orderInfo?.dispatcher;
     setDifferentUser(dispatcher !== userName);
@@ -755,8 +758,11 @@ export default function DispatchPage(props: object) {
               修改订单
             </Button>
           ) : null}
-          {['1', '2'].includes(orderStatusObj.orderStatus) &&
-          orderDetail?.orderInfo?.preOrderFlag != 1 ? (
+          {(['1', '2'].includes(orderStatusObj.orderStatus) &&
+            orderDetail?.orderInfo?.preOrderFlag != 1) ||
+          (orderStatusObj.orderStatus == '1' &&
+            orderDetail?.orderInfo?.preOrderFlag == 1 &&
+            !hasGoodsInfo) ? (
             <Button
               type="primary"
               onClick={() => {
