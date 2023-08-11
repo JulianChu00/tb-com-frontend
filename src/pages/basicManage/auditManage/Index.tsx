@@ -7,6 +7,7 @@ import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
 import type { ProColumns } from '@ant-design/pro-components';
 import { getFormatDate, getMomentDate, compare2Obj } from '@/utils/utils';
+import { PAGE_PROPS } from '@/utils/common';
 import API from '@/services/Audit';
 import styles from './styles.less';
 import CarrierModal from './CarrierModal';
@@ -438,6 +439,7 @@ export default function Index() {
           delete params.current;
           return API.queryAuditList(newParams);
         }}
+        pagination={{ ...PAGE_PROPS }}
         /* pagination={{
           pageSize: 20,
           showSizeChanger: true,

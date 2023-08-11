@@ -4,7 +4,7 @@ import { ProFormInstance, ProList } from '@ant-design/pro-components';
 import type { ActionType } from '@ant-design/pro-components';
 import { Button, Space, Modal, Select, message, Radio } from 'antd';
 import styles from './coldChainOrderStyle.less';
-import { IMAGE_PATH, infoType, coldTransportStatusColor } from '@/utils/common';
+import { IMAGE_PATH, infoType, coldTransportStatusColor, PAGE_PROPS } from '@/utils/common';
 import {
   getCarrierList,
   getColdTransportOrderList,
@@ -240,7 +240,7 @@ export default function Index() {
             ];
           },
         }}
-        pagination={{ defaultPageSize: 20, size: 'small' }}
+        pagination={{ ...PAGE_PROPS }}
         metas={{
           avatar: {
             search: false,

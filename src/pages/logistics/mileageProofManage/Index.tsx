@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2023-06-06 14:59:20
+ * @LastEditTime: 2023-08-11 15:18:01
  */
 
 import React, { useState, useRef } from 'react';
@@ -18,6 +18,7 @@ import { getFormatDate, openNewRoute } from '@/utils/utils';
 import { ProFormInstance } from '@ant-design/pro-components';
 import moment from 'moment';
 import AbnormalModal from '@/components/OrderDialog/AbnormalModal';
+import { PAGE_PROPS } from '@/utils/common';
 export default function OrderListManage() {
   const ref = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
@@ -235,7 +236,8 @@ export default function OrderListManage() {
             xxl: 6,
           },
         }}
-        pagination={{ defaultPageSize: 20, size: 'small' }}
+        pagination={{ ...PAGE_PROPS }}
+
         request={(params) => {
           setLoading(true);
           const { current, createTime, handleStatus, ...rest } = params;

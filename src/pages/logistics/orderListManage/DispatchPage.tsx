@@ -14,7 +14,13 @@ import BasicMag from './components/BasicMag';
 import GoodsTable from './components/GoodsTable';
 import DispatchIndex from './components/dispatch/Index';
 import styles from './dispatchStyle.less';
-import { createOrderSchedule, getOrderDetailInfo, orderBack } from '@/services/Logistics';
+import {
+  createOrderSchedule,
+  flexibleSchedule,
+  getOrderDetailInfo,
+  orderBack,
+  queryGroupTransportGoods,
+} from '@/services/Logistics';
 import { Loading } from '@/components/Loading';
 import { history } from 'umi';
 import moment from 'moment';
@@ -32,6 +38,7 @@ import EditOrder from '@/components/OrderDialog/EditOrder';
 import { cloneDeep } from 'lodash';
 import { getAllLevelLoadingFactory } from '@/services/Common';
 import DraggableModal from './components/DraggableModal';
+import FlexibleSchedue from './components/FlexibleSchedue';
 
 interface OrderStatusObjProps {
   orderStatus: any;
@@ -62,6 +69,10 @@ export default function DispatchPage(props: object) {
   const [draggableOpen, setDraggableOpen] = useState(false);
   const [orderBackConfirm, setOrderBackConfirm] = useState(false);
   const [hasGoodsInfo, setHasGoodsInfo] = useState(true);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [confirmLoading, setConfirmLoading] = useState(false);
+  const [viewLoading, setViewLoading] = useState(false);
+  const [defaultBatchInfo, setDefaultBatchInfo] = useState(null);
   const [DialogObj, setDialogObj] = useState({
     msg: '',
     transportOrderNo: '',
@@ -125,8 +136,6 @@ export default function DispatchPage(props: object) {
         // top: 80,
       });
     }
-    const flag = result.data?.orderGoods?.some((val: any) => val.goodsAvgWeight > 0); // 是否有有效货物信息
-    setHasGoodsInfo(flag);
     setOrderDetail(result.data);
     const dispatcher = result.data.orderInfo?.dispatcher;
     setDifferentUser(dispatcher !== userName);
@@ -371,10 +380,7 @@ export default function DispatchPage(props: object) {
       // eslint-disable-next-line @typescript-eslint/no-unused-expressions
       // carrierForm && (await carrierForm.validateFields());
       const params = handleParams(orderDetail);
-      const result: any =
-        orderDetail?.orderInfo?.preOrderFlag == 1
-          ? await createOrderSchedule(params)
-          : await orderSchedule(params);
+      const result: any = await orderSchedule(params);
       setLoading(false);
       if (result.code !== 200) {
         message.error(result.msg);
@@ -413,6 +419,56 @@ export default function DispatchPage(props: object) {
       setDispatchSuccessVisible(true);
     } catch (err: any) {
       setLoading(false);
+      message.error(err?.msg || err);
+    }
+  };
+  // 订单拆分调度安排
+  const handleOrderSplitSchedule = async (query: any) => {
+    try {
+      setConfirmLoading(true);
+      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      // carrierForm && (await carrierForm.validateFields());
+      const params = handleParams(query);
+      const result: any = await flexibleSchedule(params);
+      setIsModalOpen(false);
+      if (result.code !== 200) {
+        message.error(result.msg);
+        return;
+      }
+      setConfirmLoading(false);
+      const smsDataList = result.data?.smsParams;
+      const lastOrderNo = result.data?.lastOrderNo;
+      if (!smsDataList || smsDataList.length == 0) {
+        setDialogObj({
+          msg: '调度成功',
+          transportOrderNo: '',
+          drivers: '',
+          smsFlag: 'N',
+          lastOrderNo,
+        });
+        setDispatchSuccessVisible(true);
+        return;
+      }
+      setMessageParams(smsDataList);
+      const transportOrderNoStr = smsDataList
+        .map((item: { transportOrderNo: any }) => item.transportOrderNo)
+        .toString();
+      const driversStr = smsDataList
+        .map((item: any) => {
+          return item.driverName + `（${item.telephone}）`;
+        })
+        .toString();
+      setDialogObj({
+        msg: '调度成功',
+        transportOrderNo: transportOrderNoStr,
+        drivers: driversStr,
+        smsFlag: result.data.smsFlag,
+        lastOrderNo,
+      });
+
+      setDispatchSuccessVisible(true);
+    } catch (err: any) {
+      setConfirmLoading(false);
       message.error(err?.msg || err);
     }
   };
@@ -573,6 +629,10 @@ export default function DispatchPage(props: object) {
       setScheduleConfirm(true);
       return;
     }
+    if (type === 'orderSplit') {
+      setIsModalOpen(true);
+      return;
+    }
     Modal.confirm({
       content: `确认修改订单吗？`,
       okText: '确认',
@@ -631,6 +691,21 @@ export default function DispatchPage(props: object) {
   const cancelCancel = () => {
     setCancelConfirm(false);
   };
+  const viewMoreToMore = () => {
+    setViewLoading(true);
+    queryGroupTransportGoods({ orderNo })
+      .then((res: any) => {
+        if (res.code == 200) {
+          setDefaultBatchInfo(res.rows);
+          setIsModalOpen(true);
+        } else {
+          message.error(res.msg);
+        }
+      })
+      .finally(() => {
+        setViewLoading(false);
+      });
+  };
   const preSubmit = async (type: string) => {
     try {
       type !== 'cancel' && (await validateData());
@@ -678,6 +753,19 @@ export default function DispatchPage(props: object) {
     toTransportOrder,
     sendMsg,
     checkChange,
+  };
+  const flexibleSchedueProps = {
+    isModalOpen,
+    setIsModalOpen,
+    orderDetail,
+    goodsProps,
+    confirmLoading,
+    handleOrderSplitSchedule,
+    defaultBatchInfo,
+    disabled:
+      orderStatusObj.orderStatus &&
+      orderStatusObj.orderStatus != '1' &&
+      ['1', '2'].includes(String(orderDetail?.orderInfo?.dispatchType)),
   };
   const info = () => {
     Modal.info({
@@ -737,16 +825,29 @@ export default function DispatchPage(props: object) {
               撤销合单
             </Button>
           ) : null}
-          {/* {['1'].includes(orderStatusObj.orderStatus) ? (
+          {['1'].includes(orderStatusObj.orderStatus) ? (
             <Button
               type="primary"
               onClick={() => {
-                preSubmit('schedule');
+                preSubmit('orderSplit');
               }}
             >
-              灵活调度
+              订单拆分
             </Button>
-          ) : null} */}
+          ) : null}
+          {orderStatusObj.orderStatus &&
+          orderStatusObj.orderStatus != '1' &&
+          ['1', '2'].includes(String(orderDetail?.orderInfo?.dispatchType)) ? (
+            <Button
+              type="primary"
+              loading={viewLoading}
+              onClick={() => {
+                viewMoreToMore();
+              }}
+            >
+              查看多车多派
+            </Button>
+          ) : null}
           {['1', '4'].includes(orderStatusObj.orderStatus) ? (
             <Button
               type="primary"
@@ -789,6 +890,8 @@ export default function DispatchPage(props: object) {
             返回
           </Button>
         </Space>
+        {/* 灵活调度弹窗 */}
+        <FlexibleSchedue {...flexibleSchedueProps} />
         {/* 调度成功弹窗 */}
         <ScheduleSuccess {...scheduleSuccessParams} />
         {/* 修改订单/取消订单弹窗 */}

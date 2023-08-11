@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2023-07-26 15:02:47
+ * @LastEditTime: 2023-08-11 15:26:48
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -14,6 +14,7 @@ import ProTable, { ActionType } from '@ant-design/pro-table';
 import { breedingRegionList, syncBreedingRegion } from '@/services/System';
 import moment from 'moment';
 import AddForm from './AddForm';
+import { PAGE_PROPS } from '@/utils/common';
 const { confirm } = Modal;
 
 export default function RoleManage() {
@@ -176,13 +177,13 @@ export default function RoleManage() {
             批量更新
           </Button>
         }
-        pagination={{ pageSize: 20 }}
+        pagination={{ ...PAGE_PROPS, }}
         request={(params) => {
           setLoading(true);
-          const { createTime, current, dataSource, paramName } = params;
+          const { createTime, current, dataSource,pageSize, paramName } = params;
           const new_params = {
             pageNum: current,
-            pageSize: 20,
+            pageSize,
             paramName,
             startTime: createTime && createTime[0],
             endTime: createTime && createTime[1],

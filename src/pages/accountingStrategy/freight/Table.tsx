@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-02-20 18:26:07
- * @LastEditTime: 2023-04-13 16:21:53
+ * @LastEditTime: 2023-08-11 15:11:57
  */
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { ProTable } from '@ant-design/pro-components';
@@ -23,6 +23,7 @@ import { history } from 'umi'; // 路由跳转
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import AssociatedFarmModal from './components/AssociatedFarmModal';
 // import { useCallbackState } from '@/utils/utils';
+import {PAGE_PROPS } from '@/utils/common';
 
 type GithubIssueItem = {
   depName: string;
@@ -383,11 +384,9 @@ export default () => {
             listsHeight: 400,
           },
         }}
-        pagination={{
-          pageSize: 20,
-          showSizeChanger: true,
-          showQuickJumper: false,
-        }}
+       
+        pagination={{ ...PAGE_PROPS }}
+
         dateFormatter="string"
         toolBarRender={() => [
           <Button key="button" type="primary" onClick={add}>
