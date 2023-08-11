@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-07-11 14:49:42
- * @LastEditTime: 2023-07-20 13:59:33
+ * @LastEditTime: 2023-08-11 15:28:13
  */
 import React, { useState, useRef, useEffect } from 'react';
 import { GridContent } from '@ant-design/pro-layout';
@@ -21,6 +21,7 @@ import { getFormatDate, exportData, getCurrentDate, money2Thousandth } from '@/u
 import PayModal from './components/PayModal';
 import DetailModal from './components/DetailModal';
 import { getPaymentList, removePayment, createOAApplyCheck } from '@/services/Expense';
+import { PAGE_PROPS } from '@/utils/common';
 // 数据状态
 export const dataStatusList = {
   '0': '全部',
@@ -463,9 +464,9 @@ export default function Index() {
             导出
           </Button>,
         ]}
+      
         pagination={{
-          defaultPageSize: 20,
-          size: 'small',
+          ...PAGE_PROPS,
         }}
         request={(params) => {
           const { pageSize, current, createTime, dataStatus, auditStatus, ...rest } = params;

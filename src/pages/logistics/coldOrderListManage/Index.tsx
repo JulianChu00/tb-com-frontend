@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-23 10:39:38
- * @LastEditTime: 2022-09-29 09:51:18
+ * @LastEditTime: 2023-08-11 15:16:07
  */
 
 import { useState, useRef, useEffect } from 'react';
@@ -13,7 +13,7 @@ import type { ProFormInstance } from '@ant-design/pro-components';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
-import { logisticsOrderStatusList, orderStatusList, urgentStatusList } from '@/utils/common';
+import { PAGE_PROPS, logisticsOrderStatusList, orderStatusList, urgentStatusList } from '@/utils/common';
 import { getOrderColdList, getModelFile } from '@/services/Logistics';
 import { getDictDataList, getOwnRoleRegionList } from '@/services/Common';
 
@@ -397,7 +397,7 @@ export default function ColdOrderListManage() {
           setLoading(false);
           return item;
         }}
-        pagination={{ defaultPageSize: 20, size: 'small' }}
+        pagination={{ ...PAGE_PROPS}}
         scroll={{ x: 1200 }}
         search={{
           defaultCollapsed: false,

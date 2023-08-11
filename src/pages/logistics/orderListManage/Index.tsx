@@ -11,6 +11,7 @@ import {
   orderStatusList,
   urgentStatusList,
   IMAGE_PATH,
+  PAGE_PROPS,
 } from '@/utils/common';
 import { getOwnRoleRegionList } from '@/services/Common';
 import {
@@ -794,10 +795,7 @@ export default function OrderListManage(props: any) {
             xxl: 6,
           },
         }}
-        pagination={{
-          defaultPageSize: 10,
-          size: 'small',
-        }}
+        pagination={{ ...PAGE_PROPS }}
         headerTitle={
           <Space>
             <Button key="merge" type="primary" onClick={() => setIsModalOpen(true)}>

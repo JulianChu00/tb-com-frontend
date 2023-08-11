@@ -19,7 +19,7 @@ import {
 import type { CheckboxChangeEvent } from 'antd/es/checkbox';
 import type { CheckboxValueType } from 'antd/es/checkbox/Group';
 import { ActionType, GridContent, ProList } from '@ant-design/pro-components';
-import { busiTypeColor, IMAGE_PATH } from '@/utils/common';
+import { busiTypeColor, IMAGE_PATH, PAGE_PROPS } from '@/utils/common';
 import { getModelFile } from '@/services/Logistics';
 import ModalForm from './Form';
 import UploadFile from './UploadFile';
@@ -359,10 +359,7 @@ export default function Index() {
               return [];
             }
           }}
-          pagination={{
-            pageSize: 20,
-            size: 'small',
-          }}
+          pagination={{ ...PAGE_PROPS }}
           rowSelection={{
             ...rowSelection,
             selectedRowKeys: selectRowKey,
