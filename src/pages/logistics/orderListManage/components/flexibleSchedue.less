@@ -1,0 +1,52 @@
+.mergeModal {
+  .mb14 {
+    margin-bottom: 14px;
+  }
+  .mb20 {
+    margin-bottom: 20px;
+  }
+  .tip {
+    margin-left: 5px;
+    color: red;
+    font-size: 12px;
+    line-height: 32px;
+  }
+  .costBox {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    margin-right: 20px;
+  }
+  .tips {
+    margin-left: 10px;
+    color: rgb(226, 23, 23);
+  }
+  .flexWrap {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+  }
+  .batchGoods {
+    position: relative;
+    .batchNo {
+      position: absolute;
+      top: 50%;
+      left: -9px;
+      z-index: 100;
+      width: 18px;
+      height: 18px;
+      color: white;
+      line-height: 18px;
+      text-align: center;
+      background: orange;
+      border-radius: 4px;
+      transform: translateY(-50%);
+    }
+  }
+  :global(.ant-modal-footer) {
+    text-align: center !important;
+  }
+  :global(.ant-modal-confirm-btns) {
+    text-align: center !important;
+  }
+}

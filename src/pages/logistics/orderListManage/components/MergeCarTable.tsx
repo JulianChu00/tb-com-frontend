@@ -14,8 +14,9 @@ import OtherDriverModal from './dispatch/OtherDriverModal';
 
 interface FeeSwitchparams {
   onChange?: (v: any) => void;
+  defaultCar?: any;
 }
-export default function CarTable({ onChange }: any) {
+export default function CarTable({ onChange, defaultCar }: any) {
   // const { orderVehicle = [] } = detailInfo || {};
   const [allPlateNumber, setAllPlateNumber] = useState([]); // 所有车牌号
   const [tableData, setTableData] = useState([]);
@@ -64,7 +65,13 @@ export default function CarTable({ onChange }: any) {
   const getAllCar = () => {
     getCarList({ pageNum: 1, pageSize: 999999, carStateCode: 1 }).then((res: any) => {
       if (res.success) {
-        setAllPlateNumber(res.data);
+        const newData = res.data?.map((val) => {
+          return {
+            ...val,
+            carNo: val.plateNumber,
+          };
+        });
+        setAllPlateNumber(newData);
       }
     });
   };
@@ -116,7 +123,7 @@ export default function CarTable({ onChange }: any) {
     getAllDriver();
     getConfigKeys();
     getListByDict();
-    addRow();
+    addRow(defaultCar);
   }, []);
   // 标记开关切换
   const billingSwitch = () => {
@@ -199,7 +206,7 @@ export default function CarTable({ onChange }: any) {
     // 同步数据
     const keyVals = [
       { carId: option.id },
-      { carNo: option.plateNumber },
+      { carNo: option.carNo },
       { grossWeight: option.grossWeight },
       { carrierId: option.carrierId },
       { carTypeCode: option.carTypeCode },
@@ -227,7 +234,7 @@ export default function CarTable({ onChange }: any) {
     batchUpdateRow(row, keyVals);
   };
   // 新增一行
-  const addRow = () => {
+  const addRow = (carInfo: any) => {
     const newLine = {
       id: Date.now(),
       type: 'add',
@@ -242,8 +249,12 @@ export default function CarTable({ onChange }: any) {
       transportOrderNo: null,
       specialSwitch: null,
     };
-    const copy = [...tableData];
-    copy.push(newLine);
+    const copy: any = [...tableData];
+    if (carInfo?.length) {
+      copy.push({ ...carInfo?.[0], isEditing: true });
+    } else {
+      copy.push(newLine);
+    }
     setTableData(copy);
     onChange(copy);
   };
@@ -312,12 +323,12 @@ export default function CarTable({ onChange }: any) {
             value={text}
             id="driverAndCarNo"
             placeholder="请选择"
-            options={allPlateNumber}
-            fieldNames={{ label: 'plateNumber', value: 'plateNumber' }}
+            options={defaultCar || allPlateNumber}
+            fieldNames={{ label: 'carNo', value: 'carNo' }}
             onChange={(value, option) => changePlateNumber(record, value, option)}
             style={{ width: '100%' }}
             filterOption={(input, option) =>
-              (option?.plateNumber ?? '').toLowerCase().includes(input.toLowerCase())
+              (option?.carNo ?? '').toLowerCase().includes(input.toLowerCase())
             }
             status={!record.carNo ? 'error' : ''}
           />

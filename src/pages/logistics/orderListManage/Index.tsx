@@ -35,7 +35,13 @@ import {
 import { DATE_RANGE } from '@/utils/common';
 import moment from 'moment';
 import type { ProFormInstance } from '@ant-design/pro-components';
-import { EditOutlined, ExclamationCircleOutlined, EyeFilled, EyeOutlined } from '@ant-design/icons';
+import {
+  EditOutlined,
+  ExclamationCircleOutlined,
+  EyeFilled,
+  EyeOutlined,
+  FileTextOutlined,
+} from '@ant-design/icons';
 import ChangeTable from './components/ChangeTable';
 import MergeModal from './components/MergeModal';
 import MergeCarTable from './components/MergeCarTable';
@@ -68,7 +74,7 @@ export default function OrderListManage(props: any) {
   const [orderDetail, setOrderDetail] = useState<any>({});
   const [fillLoading, setFillLoading] = useState<any>(false);
 
-  const toOrderDetail = ({ orderNo }: any) => {
+  const toOrderDetail = (orderNo: any) => {
     sessionStorage.setItem('alive', '1');
     history.push({
       pathname: '/logistics/order/dispatch',
@@ -457,7 +463,7 @@ export default function OrderListManage(props: any) {
     },
     {
       title: '操作',
-      width: 100,
+      width: 120,
       dataIndex: 'actionMan',
       key: 'actionMan',
       fixed: 'right',
@@ -481,6 +487,22 @@ export default function OrderListManage(props: any) {
                 />
               </Tooltip>
             ) : null}
+            {record.preOrderFlag == 1 && record.mergeStatus == 1 && record.orderNoByPreOrderNo ? (
+              <Tooltip
+                title="查看新订单详情"
+                arrowPointAtCenter
+                destroyTooltipOnHide={{ keepParent: false }}
+                trigger={['hover', 'click']}
+              >
+                <Button
+                  type="primary"
+                  shape="circle"
+                  size="small"
+                  icon={<FileTextOutlined />}
+                  onClick={() => toOrderDetail(record.orderNoByPreOrderNo)}
+                />
+              </Tooltip>
+            ) : null}
             {record.dataStatus == 1 || !record.dataStatus ? (
               <Tooltip
                 title="订单&调度信息"
@@ -496,7 +518,7 @@ export default function OrderListManage(props: any) {
                     src={`${IMAGE_PATH}/dispatch.png`}
                     preview={false}
                     onClick={() => {
-                      toOrderDetail(record);
+                      toOrderDetail(record.orderNo);
                     }}
                   />
                 </div>
@@ -512,7 +534,7 @@ export default function OrderListManage(props: any) {
                 <EditOutlined
                   style={{ color: '#1890ff', fontSize: 20 }}
                   onClick={() => {
-                    toOrderDetail(record);
+                    toOrderDetail(record.orderNo);
                   }}
                 />
               </Tooltip>

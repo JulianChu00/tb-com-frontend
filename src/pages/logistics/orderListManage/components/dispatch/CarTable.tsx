@@ -190,6 +190,10 @@ export default function CarTable(props: any) {
   };
   // 选择车牌
   const changePlateNumber = (row: any, value: any, option: any) => {
+    if (tableData.some((val) => val.carNo == value)) {
+      message.error('该车已被选择，请确认！');
+      return;
+    }
     // 获取司机
     let firstDriver: any, secondDriver: any;
     for (let i = 0; i < driverOptions.length; i++) {
