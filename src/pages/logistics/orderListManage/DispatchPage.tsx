@@ -433,12 +433,12 @@ export default function DispatchPage(props: object) {
       // carrierForm && (await carrierForm.validateFields());
       const params = handleParams(query);
       const result: any = await flexibleSchedule(params);
-      setIsModalOpen(false);
+      setConfirmLoading(false);
       if (result.code !== 200) {
         message.error(result.msg);
         return;
       }
-      setConfirmLoading(false);
+      setIsModalOpen(false);
       const smsDataList = result.data?.smsParams;
       const lastOrderNo = result.data?.lastOrderNo;
       if (!smsDataList || smsDataList.length == 0) {

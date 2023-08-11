@@ -23,6 +23,8 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
     defaultBatchInfo,
   } = prop;
   const { orderVehicle, orderGoods, orderInfo } = orderDetail || {};
+  const isPigOrder = ['2', '3', '5'].includes(orderInfo?.orderType); // 猪订单
+  const isFeedOrder = orderInfo?.orderType == '1'; // 饲料订单
   const [carInfo, setCarInfo] = useState([]);
   const [goodsInfo, setGoodsInfo] = useState([]);
   const [currentKey, setCurrentKey] = useState('1'); // 超载提示
@@ -36,16 +38,27 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
     const errArr = [];
     for (let i = 0; i < orderGoods.length; i++) {
       const ele = orderGoods[i];
-      const weightSum = goodsInfo.reduce((a, b: any) => {
+      if (errArr.findIndex((val) => val.includes(ele.goodsType)) > -1) continue;
+      const diffType = isFeedOrder ? 'goodsAvgWeight' : 'goodsNumber';
+      const descType = isFeedOrder ? '重量' : '数量';
+      const unitType = isFeedOrder ? 'KG' : '头';
+      const sorceWeightSum = orderGoods.reduce((a: any, b: any) => {
         if (b.goodsType === ele.goodsType) {
-          return a + Number(b.goodsAvgWeight);
+          return a + Number(b[diffType]);
         } else {
           return a;
         }
       }, 0);
-      if (weightSum > ele.goodsAvgWeight) {
+      const weightSum = goodsInfo.reduce((a: any, b: any) => {
+        if (b.goodsType === ele.goodsType) {
+          return a + Number(b[diffType]);
+        } else {
+          return a;
+        }
+      }, 0);
+      if (weightSum > sorceWeightSum) {
         errArr.push(
-          `货物【${ele.goodsType}】拆分总重量为${weightSum}KG，超过原有货物总重量${ele.goodsAvgWeight}KG，请核对`,
+          `货物【${ele.goodsType}】拆分总${descType}为${weightSum}${unitType}，超过原有货物总${descType}${sorceWeightSum}${unitType}，请核对`,
         );
         valid = true;
       }
@@ -100,7 +113,7 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
     ...goodsProps,
     currentKey,
     goodsTypeOptions:
-      orderGoods?.map((val: any) => {
+      uniqBy(orderGoods, 'goodsType')?.map((val: any) => {
         return { dictLabel: val.goodsType, dictValue: val.goodsType };
       }) || [],
     onGoodsChange,
@@ -110,7 +123,7 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
     ...goodsProps,
     currentKey,
     goodsTypeOptions:
-      orderGoods?.map((val: any) => {
+      uniqBy(orderGoods, 'goodsType')?.map((val: any) => {
         return { dictLabel: val.goodsType, dictValue: val.goodsType };
       }) || [],
     onGoodsChange,

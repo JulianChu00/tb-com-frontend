@@ -222,7 +222,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
             min={0}
             placeholder="请输入"
             status={record.goodsAvgWeight > 0 ? '' : 'error'}
-            disabled={disabled}
+            disabled
             onChange={(e) => handleUpdateRow(record, 'goodsAvgWeight', e)}
           />
         );
@@ -342,7 +342,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
             min={0}
             placeholder="请输入"
             status={record.goodsNumber > 0 ? '' : 'error'}
-            disabled={disabled}
+            disabled
             onChange={(e) => handleUpdateRow(record, 'goodsNumber', e)}
           />
         );
