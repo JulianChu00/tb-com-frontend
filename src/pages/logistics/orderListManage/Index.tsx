@@ -45,6 +45,7 @@ import {
 import ChangeTable from './components/ChangeTable';
 import MergeModal from './components/MergeModal';
 import MergeCarTable from './components/MergeCarTable';
+import { uniq } from 'lodash';
 interface DataType {
   key: React.Key;
   name: string;
@@ -364,9 +365,14 @@ export default function OrderListManage(props: any) {
           text
         ) : (
           <>
-            <span>{record.driverAndCarNo?.split('-')?.[0] || ''}</span>
-            <br />
-            <span>{record.driverAndCarNo?.split('-')?.[1] || ''}</span>
+            {uniq(record.driverAndCarNo.split('、')).map((val: any) => {
+              return (
+                <div key={val}>
+                  <div>{val?.split('-')?.[0] || ''}</div>
+                  <div>{val?.split('-')?.[1] || ''}</div>
+                </div>
+              );
+            })}
           </>
         );
       },
