@@ -246,7 +246,6 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     from !== 'orderList' ||
     orderStatusObj.orderStatus == 3 ||
     (['1', '2'].includes(String(dispatchType)) && orderStatusObj.orderStatus == 2);
-  console.log(isDisabled);
   const isPigOrder = ['2', '3', '5'].includes(orderType); // 猪订单
   const isSZOrder = orderType === '3'; // 送宰订单
   const isFeedOrder = orderType == '1'; // 饲料订单

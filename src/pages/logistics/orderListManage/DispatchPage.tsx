@@ -17,6 +17,7 @@ import styles from './dispatchStyle.less';
 import {
   createOrderSchedule,
   flexibleSchedule,
+  flexibleScheduleEdit,
   getOrderDetailInfo,
   orderBack,
   queryGroupTransportGoods,
@@ -237,7 +238,9 @@ export default function DispatchPage(props: object) {
     try {
       setLoading(true);
       const params = handleParams(orderDetail);
-      const result: any = await editOrder(params);
+      const result: any = ['1', '2'].includes(String(orderDetail?.orderInfo?.dispatchType))
+        ? await flexibleScheduleEdit(params)
+        : await editOrder(params);
       setLoading(false);
       if (result.code !== 200) {
         message.error(result.msg);
