@@ -6,23 +6,12 @@
  * @Date: 2022-07-14 08:16:09
  * @LastEditTime: 2023-04-13 09:42:46
  */
-import React, { useContext, useEffect, useRef, useState } from 'react';
-import type { FormInstance } from 'antd/es/form';
-import { Table, Select, Popconfirm, Input, Form, Space, InputNumber, InputRef } from 'antd';
+import React, { useEffect, useState } from 'react';
+import { Table, Select, Popconfirm, Input, Space, InputNumber } from 'antd';
 import { PlusOutlined, MinusOutlined } from '@ant-design/icons';
 import './flexibleGoodsTable.less';
-import DraggableModal from './DraggableModal';
-import { getCarList } from '@/services/Basic';
 import ProTable from '@ant-design/pro-table';
-
-// 获取数组对象求和
-const getArraySum = (arr: any, filed: string) => {
-  let sum = 0;
-  arr.map((item: any) => {
-    sum += item[filed];
-  });
-  return sum;
-};
+import { uniqBy } from 'lodash';
 
 type EditableTableProps = Parameters<typeof Table>[0];
 
@@ -58,63 +47,43 @@ interface DetailInfo {
 interface GoodsTableProps {
   detailInfo: DetailInfo;
   editable: boolean;
-  from: string;
-  updateOrderDetail: (data: any) => void;
+  disabled: boolean;
+  onGoodsChange: (data: any) => void;
   updateData: (arrayData: any[], key: string) => void;
   allPigType: [];
   allFeedType: [];
   orderStatusObj?: any;
+  defaultBatchInfo?: any[];
+  currentKey: string | number;
+  batchNo: number | string;
+  goodsTypeOptions: any;
 }
 const GoodsTable: React.FC<GoodsTableProps> = (props) => {
   const {
-    orderStatusObj,
     detailInfo,
-    updateData,
-    updateOrderDetail,
     editable,
-    from,
-    allPigType,
-    allFeedType,
     goodsTypeOptions,
     onGoodsChange,
     batchNo,
     currentKey,
+    defaultBatchInfo,
+    disabled,
   } = props;
   const orderGoods = detailInfo.orderGoods || [];
-  const proOrderChange = detailInfo.proOrderChange || [];
   const { orderInfo: { orderType } = {}, orderVehicle } = detailInfo;
-  const [draggableOpen, setDraggableOpen] = useState(false);
   orderGoods?.forEach((val) => {
     val.goodsNumber && (val.goodsNumber = parseInt(val.goodsNumber));
     val.goodsAvgWeight && (val.goodsAvgWeight = Number(val.goodsAvgWeight.toFixed(2)));
-    if (orderVehicle?.length == 1) val.carNo = orderVehicle[0].carNo;
   });
   const isPigOrder = ['2', '3', '5'].includes(orderType); // 猪订单
-  const isSZOrder = orderType === '3'; // 送宰订单
   const isFeedOrder = orderType == '1'; // 饲料订单
-  const [tableData, setTableData] = useState([]);
-  const [allPlateNumber, setAllPlateNumber] = useState([]); // 所有车牌号
   const [dataSource, setDataSource] = useState<any>([]); // 所有车牌号
-  let allGoodsType = isPigOrder ? allPigType : isFeedOrder ? allFeedType : [];
 
-  // 检查货物类型是否存在于下拉数据中
-  const isOrderTypeExist = (value: string) => {
-    const existData = allGoodsType.filter((it) => it.dictValue === value) || [];
-    if (existData && existData.length) {
-      return true;
-    }
-    return false;
-  };
-
-  const getAllCar = () => {
-    getCarList({ pageNum: 1, pageSize: 999999, carStateCode: 1 }).then((res: any) => {
-      if (res.success) {
-        setAllPlateNumber(res.data);
-      }
-    });
-  };
   useEffect(() => {
-    if (orderVehicle?.length) {
+    console.log(defaultBatchInfo);
+    if (defaultBatchInfo?.length) {
+      setDataSource(defaultBatchInfo);
+    } else if (uniqBy(orderVehicle, 'carNo')?.length) {
       const newData = orderGoods.map((val, idx) => {
         return {
           ...val,
@@ -125,14 +94,14 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       setDataSource(newData);
       onGoodsChange(newData);
     }
-  }, [orderVehicle, orderGoods]);
+  }, [defaultBatchInfo, orderVehicle, orderGoods]);
   const handleDelete = (id: React.Key) => {
     const newData = dataSource.filter((item: { id: React.Key }) => item.id !== id);
     setDataSource(newData);
     onGoodsChange(newData);
   };
   const handleAdd = async () => {
-    const newData: DataType = {
+    const newData: any = {
       id: Date.now(),
       orderNo: null,
       goodsType: null,
@@ -149,7 +118,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       createTime: null,
       updateTime: null,
       mark: null,
-      carNo: orderVehicle?.length == 1 ? orderVehicle[0].carNo : null,
+      carNo: uniqBy(orderVehicle, 'carNo')?.length == 1 ? orderVehicle?.[0].carNo : null,
       batchNum: batchNo || dataSource.length + 1,
     };
     if (isFeedOrder) {
@@ -188,12 +157,12 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       render: (text: any, record: any) => {
         return (
           <Select
-            disabled={from !== 'orderList' || orderStatusObj.orderStatus == 3}
+            disabled={disabled}
             showSearch
             placeholder="请选择"
             value={record.carNo}
             status={!record.carNo ? 'error' : ''}
-            options={orderVehicle}
+            options={uniqBy(orderVehicle, 'carNo')}
             fieldNames={{ label: 'carNo', value: 'carNo' }}
             onChange={(value, option) => handleUpdateRow(record, 'carNo', value)}
             style={{ width: '100%' }}
@@ -210,7 +179,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       render: (text: any, record: any) => {
         return (
           <Select
-            disabled={from !== 'orderList' || orderStatusObj.orderStatus == 3}
+            disabled={disabled}
             showSearch
             placeholder="请选择"
             value={record.goodsType}
@@ -231,7 +200,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       render: (text: any, record: any) => {
         return (
           <InputNumber
-            disabled={from !== 'orderList' || orderStatusObj.orderStatus == 3}
+            disabled={disabled}
             value={record.goodsNumber}
             min={0}
             status={record.goodsNumber > 0 ? '' : 'error'}
@@ -253,7 +222,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
             min={0}
             placeholder="请输入"
             status={record.goodsAvgWeight > 0 ? '' : 'error'}
-            disabled={from !== 'orderList' || orderStatusObj.orderStatus == 3}
+            disabled={disabled}
             onChange={(e) => handleUpdateRow(record, 'goodsAvgWeight', e)}
           />
         );
@@ -324,12 +293,12 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       render: (text: any, record: any) => {
         return (
           <Select
-            disabled={from !== 'orderList' || orderStatusObj.orderStatus == 3}
+            disabled={disabled}
             showSearch
             placeholder="请选择"
             value={record.carNo}
             status={!record.carNo ? 'error' : ''}
-            options={orderVehicle}
+            options={uniqBy(orderVehicle, 'carNo')}
             fieldNames={{ label: 'carNo', value: 'carNo' }}
             onChange={(value, option) => handleUpdateRow(record, 'carNo', value)}
             style={{ width: '100%' }}
@@ -351,7 +320,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
               placeholder="请选择"
               value={record.goodsType}
               status={!record.goodsType ? 'error' : ''}
-              disabled={from !== 'orderList' || orderStatusObj.orderStatus == 3}
+              disabled={disabled}
               options={goodsTypeOptions}
               fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
               onChange={(value, option) => handleUpdateRow(record, 'goodsType', value)}
@@ -373,7 +342,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
             min={0}
             placeholder="请输入"
             status={record.goodsNumber > 0 ? '' : 'error'}
-            disabled={from !== 'orderList' || orderStatusObj.orderStatus == 3}
+            disabled={disabled}
             onChange={(e) => handleUpdateRow(record, 'goodsNumber', e)}
           />
         );
@@ -391,7 +360,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
             min={0}
             placeholder="请输入"
             status={record.goodsAvgWeight > 0 ? '' : 'error'}
-            disabled={from !== 'orderList' || orderStatusObj.orderStatus == 3}
+            disabled={disabled}
             onChange={(e) => handleUpdateRow(record, 'goodsAvgWeight', e)}
           />
         );
@@ -439,7 +408,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       dataIndex: 'operation',
       align: 'center',
       width: 100,
-      render: (_, record: { id: React.Key }) => {
+      render: (_, record: any) => {
         return (
           <Space size={14}>
             {editable ? <PlusOutlined onClick={handleAdd} /> : null}
@@ -454,7 +423,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     },
   ];
 
-  if (from == 'orderList') {
+  if (!disabled) {
     isPigOrder
       ? (defaultColumns = defaultColumnsP.concat(editColumns))
       : (defaultColumns = defaultColumnsF.concat(editColumns));

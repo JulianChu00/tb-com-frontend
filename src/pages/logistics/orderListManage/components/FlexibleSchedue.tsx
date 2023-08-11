@@ -1,12 +1,11 @@
-import { Button, InputNumber, Modal, Space, Tabs } from 'antd';
+import { Button, InputNumber, message, Modal, Space, Tabs } from 'antd';
 import React, { useEffect, useState } from 'react';
 import styles from './flexibleSchedue.less';
 
 import MergeCarTable from './MergeCarTable';
-import { uniq } from 'lodash';
+import { uniq, uniqBy } from 'lodash';
 import { MinusOutlined, PlusOutlined } from '@ant-design/icons';
 import FlexibleGoodsTable from './FlexibleGoodsTable';
-import { flexibleSchedule } from '@/services/Logistics';
 interface ModalProps {
   isModalOpen: boolean;
   setIsModalOpen: (v: boolean) => void;
@@ -20,12 +19,12 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
     goodsProps,
     handleOrderSplitSchedule,
     confirmLoading,
+    disabled,
+    defaultBatchInfo,
   } = prop;
-  const { orderVehicle, orderGoods } = orderDetail || {};
+  const { orderVehicle, orderGoods, orderInfo } = orderDetail || {};
   const [carInfo, setCarInfo] = useState([]);
   const [goodsInfo, setGoodsInfo] = useState([]);
-  const [loading, setLoading] = useState(false);
-  // const [confirmLoading, setConfirmLoading] = useState(false);
   const [currentKey, setCurrentKey] = useState('1'); // 超载提示
   const [transportTimes, setTransportTimes] = useState(1); // 运输次数
 
@@ -33,6 +32,36 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
     setIsModalOpen(false);
   };
   const handleOk = () => {
+    let valid = false;
+    const errArr = [];
+    for (let i = 0; i < orderGoods.length; i++) {
+      const ele = orderGoods[i];
+      const weightSum = goodsInfo.reduce((a, b: any) => {
+        if (b.goodsType === ele.goodsType) {
+          return a + Number(b.goodsAvgWeight);
+        } else {
+          return a;
+        }
+      }, 0);
+      if (weightSum > ele.goodsAvgWeight) {
+        errArr.push(
+          `货物【${ele.goodsType}】拆分总重量为${weightSum}KG，超过原有货物总重量${ele.goodsAvgWeight}KG，请核对`,
+        );
+        valid = true;
+      }
+    }
+    if (valid) {
+      message.error({
+        content: (
+          <>
+            {errArr.map((val) => (
+              <div key={val}>{val}</div>
+            ))}
+          </>
+        ),
+      });
+      return;
+    }
     const params = {
       ...orderDetail,
       carGoods: goodsInfo,
@@ -44,7 +73,7 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
     <Button
       type="link"
       size="small"
-      disabled={transportTimes <= 1}
+      disabled={disabled || transportTimes <= 1}
       icon={<MinusOutlined />}
       onClick={() => setTransportTimes(transportTimes - 1)}
     />
@@ -53,6 +82,7 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
     <Button
       type="link"
       size="small"
+      disabled={disabled}
       icon={<PlusOutlined />}
       onClick={() => setTransportTimes(transportTimes + 1)}
     />
@@ -62,8 +92,8 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
     setCarInfo(car);
   };
   const onGoodsChange = (goods: any) => {
-    const batchNoArr = goods.map((val) => val.batchNum);
-    const carGoods = goodsInfo.filter((val) => !uniq(batchNoArr).includes(val.batchNum));
+    const batchNoArr = goods.map((val: any) => val.batchNum);
+    const carGoods = goodsInfo.filter((val: any) => !uniq(batchNoArr).includes(val.batchNum));
     setGoodsInfo(carGoods.concat(goods));
   };
   const oneToMore = {
@@ -74,6 +104,7 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
         return { dictLabel: val.goodsType, dictValue: val.goodsType };
       }) || [],
     onGoodsChange,
+    disabled,
   };
   const MoreToMore = {
     ...goodsProps,
@@ -83,14 +114,20 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
         return { dictLabel: val.goodsType, dictValue: val.goodsType };
       }) || [],
     onGoodsChange,
+    disabled,
   };
   useEffect(() => {
-    if (orderVehicle?.length == 1) {
+    if (uniqBy(orderVehicle, 'carNo')?.length == 1) {
       setCurrentKey('1');
     } else {
       setCurrentKey('2');
     }
   }, [orderVehicle]);
+  useEffect(() => {
+    if (orderInfo?.dispatchType == '1' && defaultBatchInfo?.length) {
+      setTransportTimes(defaultBatchInfo.length);
+    }
+  }, [orderInfo, defaultBatchInfo]);
 
   return (
     <>
@@ -110,19 +147,26 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
         width={1000}
         footer={
           <Space size="large">
-            <Button onClick={handleCancel}>取 消</Button>
-            <Button
-              type="primary"
-              loading={confirmLoading}
-              onClick={() => {
-                handleOk();
-              }}
-            >
-              确 认
-            </Button>
+            {disabled ? (
+              <Button type="primary" onClick={handleCancel}>
+                返 回
+              </Button>
+            ) : (
+              <>
+                <Button onClick={handleCancel}>取 消</Button>
+                <Button
+                  type="primary"
+                  loading={confirmLoading}
+                  onClick={() => {
+                    handleOk();
+                  }}
+                >
+                  确 认
+                </Button>
+              </>
+            )}
           </Space>
         }
-        // onOk={handleOk}
         onCancel={handleCancel}
       >
         <Tabs
@@ -132,7 +176,7 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
             setCurrentKey(key);
           }}
         >
-          <Tabs.TabPane tab="一车多派" key="1" disabled={orderVehicle?.length > 1}>
+          <Tabs.TabPane tab="一车多派" key="1" disabled={uniqBy(orderVehicle, 'carNo')?.length > 1}>
             <Space className={styles.mb20}>
               <div>设置执行运输任务次数：</div>
               <InputNumber
@@ -142,13 +186,18 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
                 controls={false}
                 step={1}
                 value={transportTimes}
+                disabled={disabled}
                 onChange={(val) => setTransportTimes(val)}
               />
               <span style={{ color: 'red' }}>*每一车次都需要货物信息</span>
             </Space>
             <div className={styles.mb14}>调度车辆选择：</div>
             {/* 车辆编辑 */}
-            <MergeCarTable defaultCar={orderVehicle} onChange={onCarChange} />
+            <MergeCarTable
+              disabled={disabled}
+              defaultCar={uniqBy(orderVehicle, 'carNo')}
+              onChange={onCarChange}
+            />
             {/* 货物信息 */}
             {String(transportTimes)
               .repeat(transportTimes)
@@ -157,14 +206,28 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
                 return (
                   <div key={idx} className={styles.batchGoods}>
                     <div className={styles.batchNo}>{idx + 1}</div>
-                    <FlexibleGoodsTable {...oneToMore} batchNo={idx + 1} />
+                    <FlexibleGoodsTable
+                      {...oneToMore}
+                      batchNo={idx + 1}
+                      defaultBatchInfo={defaultBatchInfo?.[idx]?.orderGoods}
+                    />
                   </div>
                 );
               })}
           </Tabs.TabPane>
-          <Tabs.TabPane tab="多车多派" key="2" disabled={orderVehicle?.length <= 1}>
+          <Tabs.TabPane
+            tab="多车多派"
+            key="2"
+            disabled={uniqBy(orderVehicle, 'carNo')?.length <= 1}
+          >
             {/* 货物信息 */}
-            <FlexibleGoodsTable {...MoreToMore} />
+            <FlexibleGoodsTable
+              {...MoreToMore}
+              defaultBatchInfo={defaultBatchInfo?.reduce(
+                (a: any, b: any) => a.concat(b.orderGoods),
+                [],
+              )}
+            />
           </Tabs.TabPane>
         </Tabs>
       </Modal>

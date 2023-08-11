@@ -20,7 +20,7 @@ interface FeeSwitchparams {
 }
 export default function CarTable(props: any) {
   const { detailInfo, updateData, editable, orderStatusObj, focus } = props;
-  const { orderVehicle = [] } = detailInfo || {};
+  const { orderVehicle = [], orderInfo } = detailInfo || {};
   const [allPlateNumber, setAllPlateNumber] = useState([]); // 所有车牌号
   const [tableData, setTableData] = useState([]);
   const [driverOptions, setDriverOptions] = useState([]); // 所有司机，下拉
@@ -125,12 +125,29 @@ export default function CarTable(props: any) {
     getListByDict();
   }, []);
   useEffect(() => {
-    setTableData(orderVehicle);
+    if (['1', '2'].includes(String(orderInfo?.dispatchType))) {
+      const data: any = [];
+      for (let i = 0; i < orderVehicle.length; i++) {
+        const ele = orderVehicle[i];
+        const sameArr = orderVehicle.filter((val: any) => val.carNo === ele.carNo);
+        if (data.findIndex((val: any) => val.carNo === ele.carNo) > -1) {
+          continue;
+        } else {
+          data.push({
+            ...ele,
+            transportOrderNo: sameArr.map((val: any) => val.transportOrderNo).toString(),
+          });
+        }
+      }
+      setTableData(data);
+    } else {
+      setTableData(orderVehicle);
+    }
     driverOptions?.forEach((item: any) => {
       item['name&phone'] = item.driverName + '-' + item.phone;
     });
     getDriverList(driverOptions);
-  }, [orderVehicle]);
+  }, [orderVehicle, orderInfo]);
   useEffect(() => {
     if (focus == 'driverAndCarNo') addRow();
   }, [focus]);
@@ -484,14 +501,21 @@ export default function CarTable(props: any) {
       width: 200,
       render: (text: any) => {
         return (
-          <a
-            style={{ textDecoration: 'underline' }}
-            onClick={() => {
-              toTransportOrderDetail(text);
-            }}
-          >
-            {text}
-          </a>
+          <>
+            {text?.split(',')?.map((val, idx) => (
+              <div key={idx}>
+                <a
+                  style={{ textDecoration: 'underline' }}
+                  onClick={() => {
+                    toTransportOrderDetail(val);
+                  }}
+                >
+                  {val}
+                </a>
+                <br />
+              </div>
+            )) || ''}
+          </>
         );
       },
     },
