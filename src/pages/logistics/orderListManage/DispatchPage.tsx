@@ -19,6 +19,7 @@ import {
   flexibleSchedule,
   getOrderDetailInfo,
   orderBack,
+  queryGroupTransportGoods,
 } from '@/services/Logistics';
 import { Loading } from '@/components/Loading';
 import { history } from 'umi';
@@ -70,6 +71,8 @@ export default function DispatchPage(props: object) {
   const [hasGoodsInfo, setHasGoodsInfo] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [confirmLoading, setConfirmLoading] = useState(false);
+  const [viewLoading, setViewLoading] = useState(false);
+  const [defaultBatchInfo, setDefaultBatchInfo] = useState(null);
   const [DialogObj, setDialogObj] = useState({
     msg: '',
     transportOrderNo: '',
@@ -688,6 +691,21 @@ export default function DispatchPage(props: object) {
   const cancelCancel = () => {
     setCancelConfirm(false);
   };
+  const viewMoreToMore = () => {
+    setViewLoading(true);
+    queryGroupTransportGoods({ orderNo })
+      .then((res: any) => {
+        if (res.code == 200) {
+          setDefaultBatchInfo(res.rows);
+          setIsModalOpen(true);
+        } else {
+          message.error(res.msg);
+        }
+      })
+      .finally(() => {
+        setViewLoading(false);
+      });
+  };
   const preSubmit = async (type: string) => {
     try {
       type !== 'cancel' && (await validateData());
@@ -743,6 +761,11 @@ export default function DispatchPage(props: object) {
     goodsProps,
     confirmLoading,
     handleOrderSplitSchedule,
+    defaultBatchInfo,
+    disabled:
+      orderStatusObj.orderStatus &&
+      orderStatusObj.orderStatus != '1' &&
+      ['1', '2'].includes(String(orderDetail?.orderInfo?.dispatchType)),
   };
   const info = () => {
     Modal.info({
@@ -810,6 +833,19 @@ export default function DispatchPage(props: object) {
               }}
             >
               订单拆分
+            </Button>
+          ) : null}
+          {orderStatusObj.orderStatus &&
+          orderStatusObj.orderStatus != '1' &&
+          ['1', '2'].includes(String(orderDetail?.orderInfo?.dispatchType)) ? (
+            <Button
+              type="primary"
+              loading={viewLoading}
+              onClick={() => {
+                viewMoreToMore();
+              }}
+            >
+              查看多车多派
             </Button>
           ) : null}
           {['1', '4'].includes(orderStatusObj.orderStatus) ? (

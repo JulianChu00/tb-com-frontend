@@ -16,7 +16,7 @@ interface FeeSwitchparams {
   onChange?: (v: any) => void;
   defaultCar?: any;
 }
-export default function CarTable({ onChange, defaultCar }: any) {
+export default function CarTable({ onChange, defaultCar, disabled }: any) {
   // const { orderVehicle = [] } = detailInfo || {};
   const [allPlateNumber, setAllPlateNumber] = useState([]); // 所有车牌号
   const [tableData, setTableData] = useState([]);
@@ -323,6 +323,7 @@ export default function CarTable({ onChange, defaultCar }: any) {
             value={text}
             id="driverAndCarNo"
             placeholder="请选择"
+            disabled={disabled}
             options={defaultCar || allPlateNumber}
             fieldNames={{ label: 'carNo', value: 'carNo' }}
             onChange={(value, option) => changePlateNumber(record, value, option)}
@@ -365,6 +366,7 @@ export default function CarTable({ onChange, defaultCar }: any) {
             showSearch
             style={{ width: '100%' }}
             placeholder="请选择"
+            disabled={disabled}
             options={record.currentCarDriverOptions}
             fieldNames={{ label: 'name&phone', value: 'driverId' }}
             value={record.driverId ? Number(record.driverId) : null}
@@ -420,6 +422,7 @@ export default function CarTable({ onChange, defaultCar }: any) {
             value={text}
             style={{ width: '100%' }}
             placeholder="请选择"
+            disabled={disabled}
             options={carAttributeOptions}
             fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
             onChange={(e, option) => changeCarAttributeCode(record, option)}

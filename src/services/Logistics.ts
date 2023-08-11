@@ -136,6 +136,10 @@ export const orderBack = async (params: any) => {
 export const flexibleSchedule = async (params: any) => {
   return await apiPost(`/logistics/order/flexibleSchedule`, params);
 };
+// 查看多车多派
+export const queryGroupTransportGoods = async (params: any) => {
+  return await apiGet(`/logistics/transportGoods/queryGroupTransportGoods`, params);
+};
 // ---------------非冷链运输单开始--------------------
 // 运输单列表
 export const getTransportOrderList = async (params: any) => {
