@@ -825,7 +825,7 @@ export default function DispatchPage(props: object) {
               撤销合单
             </Button>
           ) : null}
-          {['1'].includes(orderStatusObj.orderStatus) ? (
+          {['1', '4'].includes(orderStatusObj.orderStatus) ? (
             <Button
               type="primary"
               onClick={() => {
