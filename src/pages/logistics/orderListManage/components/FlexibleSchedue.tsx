@@ -34,14 +34,18 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
     setIsModalOpen(false);
   };
   const handleOk = () => {
+    const diffType = isFeedOrder ? 'goodsAvgWeight' : 'goodsNumber';
+    const descType = isFeedOrder ? '重量' : '数量';
+    const unitType = isFeedOrder ? 'KG' : '头';
+    if (goodsInfo.some((val) => !val[diffType] || val[diffType] == 0)) {
+      message.error('有必填项没填');
+      return;
+    }
     let valid = false;
     const errArr = [];
     for (let i = 0; i < orderGoods.length; i++) {
       const ele = orderGoods[i];
       if (errArr.findIndex((val) => val.includes(ele.goodsType)) > -1) continue;
-      const diffType = isFeedOrder ? 'goodsAvgWeight' : 'goodsNumber';
-      const descType = isFeedOrder ? '重量' : '数量';
-      const unitType = isFeedOrder ? 'KG' : '头';
       const sorceWeightSum = orderGoods.reduce((a: any, b: any) => {
         if (b.goodsType === ele.goodsType) {
           return a + Number(b[diffType]);
