@@ -207,7 +207,7 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
             <div className={styles.mb14}>调度车辆选择：</div>
             {/* 车辆编辑 */}
             <MergeCarTable
-              disabled={disabled}
+              disabled={true}
               defaultCar={uniqBy(orderVehicle, 'carNo')}
               onChange={onCarChange}
             />
