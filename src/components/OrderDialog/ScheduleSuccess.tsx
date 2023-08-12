@@ -2,6 +2,7 @@ import { CheckCircleFilled } from '@ant-design/icons';
 import { Modal, Button } from 'antd';
 import styles from './dialog.less';
 import { history } from 'umi';
+import { uniq } from 'lodash';
 interface DialogObjProps {
   transportOrderNo: string;
   msg: string;
@@ -32,6 +33,7 @@ const ScheduleSuccess: React.FC<scheduleSuccessProps> = ({
     if (transportList && transportList.length === 1) {
       toTransportOrderDetail(transportList[0]);
     } else {
+      getOrderDetail?.();
       setDispatchSuccessVisible(false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -143,7 +145,7 @@ const ScheduleSuccess: React.FC<scheduleSuccessProps> = ({
         >
           <CheckCircleFilled className={styles.smallIcon} />
           <span>
-            已成功发送短信通知驾驶员：<a>{DialogObj.drivers}</a>
+            已成功发送短信通知驾驶员：<a>{uniq(DialogObj.drivers?.split(','))?.toString()}</a>
           </span>
         </div>
       </div>
