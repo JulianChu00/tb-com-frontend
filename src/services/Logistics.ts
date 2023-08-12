@@ -142,7 +142,7 @@ export const queryGroupTransportGoods = async (params: any) => {
 };
 // 多车多派订单修改
 export const flexibleScheduleEdit = async (params: any) => {
-  return await apiPost(`/logistics/transportGoods/flexibleScheduleEdit`, params);
+  return await apiPost(`/logistics/order/flexibleScheduleEdit`, params);
 };
 // ---------------非冷链运输单开始--------------------
 // 运输单列表
