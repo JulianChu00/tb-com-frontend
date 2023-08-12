@@ -562,7 +562,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     },
   ];
 
-  if (from == 'orderList') {
+  if (!isDisabled) {
     isPigOrder
       ? (defaultColumns = defaultColumnsP.concat(editColumns))
       : (defaultColumns = defaultColumnsF.concat(editColumns));
