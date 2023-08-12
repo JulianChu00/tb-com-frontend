@@ -237,7 +237,7 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
             <FlexibleGoodsTable
               {...MoreToMore}
               defaultBatchInfo={defaultBatchInfo?.reduce(
-                (a: any, b: any) => a.concat(b.orderGoods),
+                (a: any, b: any) => a.concat(b.orderGoods || []),
                 [],
               )}
             />
