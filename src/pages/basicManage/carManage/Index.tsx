@@ -16,7 +16,7 @@ import {
   updateCarStatus,
 } from '@/services/Basic';
 import { isWeakRole } from '@/utils/utils';
-import { IMAGE_PATH } from '@/utils/common';
+import { IMAGE_PATH, PAGE_PROPS } from '@/utils/common';
 import { getRole } from '@/utils/session';
 import styles from './carStyle.less';
 const { confirm } = Modal;
@@ -50,15 +50,15 @@ export default function Index() {
   const [carStatusList, setCarStatusList] = useState([]); // 车辆状态下拉
   const [carAttributeList, setCarAttributeList] = useState([]); // 车辆属性下拉
   const [carSubAttributeList, setCarSubAttributeList] = useState([]); // 车辆用途下拉（子属性）
-  const auditStatusList={
-    '审核中':'审核中',
-    '已审核':'已审核',
-    '已驳回':'已驳回',
+  const auditStatusList = {
+    审核中: '审核中',
+    已审核: '已审核',
+    已驳回: '已驳回',
     // '1':'审核中',
     // '2':'通过',
     // '3':'驳回',
     // '4':'删除',
-  }
+  };
   // const [tableData, setTableData] = useState([]) // list数据
   const [selectRowKey, setSelectRowKey] = useState([]); //选中数据key
   const [selectRowItem, setSelectRowItem] = useState([]); //选中数据
@@ -151,7 +151,7 @@ export default function Index() {
   // 删除
   const showDeleteConfirm = () => {
     if (selectRowKey.length > 0) {
-      const auditItem = selectRowItem.find(item => ['审核中'].includes(item.approvalStatus))
+      const auditItem = selectRowItem.find((item) => ['审核中'].includes(item.approvalStatus));
       if (auditItem) {
         message.warning('审核中数据不能删除，请重新选择');
         return;
@@ -178,7 +178,7 @@ export default function Index() {
         message.success('删除成功');
         ref.current.reload();
       } else {
-        const errMsg = res.msg || '删除失败'
+        const errMsg = res.msg || '删除失败';
         message.error(errMsg);
       }
     });
@@ -335,7 +335,9 @@ export default function Index() {
             </Button>,
             <Button
               key="2"
-              disabled={!selectRowKey.length||['审核中'].includes(selectRowItem[0].approvalStatus)}
+              disabled={
+                !selectRowKey.length || ['审核中'].includes(selectRowItem[0].approvalStatus)
+              }
               onClick={() => {
                 if (selectRowKey.length > 1) {
                   message.warning('只能选择一个车辆');
@@ -379,7 +381,7 @@ export default function Index() {
         onReset={listenRequest}
         // dataSource={tableData}
         search={{ defaultCollapsed: false, labelWidth: 100 }}
-        pagination={{ pageSize: 20, size: 'small', showSizeChanger: true }}
+        pagination={{ ...PAGE_PROPS }}
         rowSelection={{
           ...rowSelection,
           type: 'checkbox',
@@ -524,7 +526,8 @@ export default function Index() {
                 secondDriverName,
                 secondDriverId,
                 phoneNumber,
-                approvalStatus,operatorName
+                approvalStatus,
+                operatorName,
               } = row;
               return (
                 <div>
@@ -548,20 +551,26 @@ export default function Index() {
                   </div>
                   <div>
                     <Space size="small">
-                      {approvalStatus?(<Tag
-                        color={
-                          approvalStatus == '已审核'
-                            ? '#87d068'
-                            : approvalStatus == '已驳回'
-                            ? 'red'
-                            : 'orange'
-                        }
-                      >
-                        {approvalStatus}
-                      </Tag>):''}
-                      {['审核中'].includes(approvalStatus) ? 
-                      (<span>审核人：【{operatorName || '--'}】</span>) : ''
-                      }
+                      {approvalStatus ? (
+                        <Tag
+                          color={
+                            approvalStatus == '已审核'
+                              ? '#87d068'
+                              : approvalStatus == '已驳回'
+                              ? 'red'
+                              : 'orange'
+                          }
+                        >
+                          {approvalStatus}
+                        </Tag>
+                      ) : (
+                        ''
+                      )}
+                      {['审核中'].includes(approvalStatus) ? (
+                        <span>审核人：【{operatorName || '--'}】</span>
+                      ) : (
+                        ''
+                      )}
                     </Space>
                   </div>
                   <div style={{ textAlign: 'right' }}>

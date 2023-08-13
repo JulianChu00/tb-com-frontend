@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2022-09-29 09:48:01
+ * @LastEditTime: 2023-08-11 15:13:47
  */
 
 import React, { useState, useRef } from 'react';
@@ -11,7 +11,7 @@ import { Button, message, Tag } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
-import { fileTypeList, orderStatusList } from '@/utils/common';
+import { fileTypeList, orderStatusList ,PAGE_PROPS} from '@/utils/common';
 import { getFormatDate, exportData } from '@/utils/utils';
 import { getFileList } from '@/services/Logistics';
 import { useModel } from 'umi';
@@ -265,6 +265,8 @@ export default function FileManage(props: any) {
           setLoading(false);
           return item;
         }}
+        pagination={{ ...PAGE_PROPS }}
+
         scroll={{ x: 1200 }}
         search={{
           defaultCollapsed: false, //默认是否关闭 false:默认展开

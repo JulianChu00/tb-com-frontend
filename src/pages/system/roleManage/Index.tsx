@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2022-07-13 09:49:43
+ * @LastEditTime: 2023-08-11 15:26:01
  */
 
 
@@ -15,6 +15,7 @@ import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
 import { roleListApi, delRoleApi,getRoleMenuTreeSelectList } from '@/services/System';
 import AddForm from './AddForm';
+import { PAGE_PROPS } from '@/utils/common';
 const { confirm } = Modal;
 
 interface EditItem {
@@ -218,7 +219,7 @@ export default function RoleManage( ) {
         新增
       </Button>
       ]}
-      pagination={{pageSize: 20}}
+      pagination={{...PAGE_PROPS}}
       request={(params) => {
         setLoading(true);
         const {createTime,current}=params

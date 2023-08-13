@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2023-07-27 14:26:57
+ * @LastEditTime: 2023-08-11 15:16:50
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -16,6 +16,7 @@ import { getCompanyOrigin } from '@/services/Basic';
 import {
   DATE_RANGE,
   IMAGE_PATH,
+  PAGE_PROPS,
   infoType,
   orderTypeList,
   transportStatusColor,
@@ -394,10 +395,7 @@ export default function Index(props: any) {
             ];
           },
         }}
-        pagination={{
-          defaultPageSize: 10,
-          size: 'small',
-        }}
+        pagination={{...PAGE_PROPS}}
         rowSelection={{
           ...rowSelection,
           type: 'radio',
