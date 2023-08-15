@@ -615,9 +615,9 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
           】
         </div>
       ) : null}
-      {isDisabled ? (
+      {/* {isDisabled ? (
         <div className="tips">提示：多车多派调度后的订单，货物信息暂不支持修改</div>
-      ) : null}
+      ) : null} */}
       <Table
         dataSource={orderGoods}
         rowKey="id"
