@@ -241,8 +241,8 @@ export default function OrderListManage(props: any) {
       key: 'preOrderFlag',
       valueType: 'checkbox',
       valueEnum: {
-        '1': { text: '饲料预订单' },
-        '2': { text: '猪只预定单' },
+        '1': { text: '饲料' },
+        '2': { text: '猪只' },
       },
     },
 
