@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import styles from './flexibleSchedue.less';
 
 import MergeCarTable from './MergeCarTable';
-import { uniq, uniqBy } from 'lodash';
+import { cloneDeep, differenceBy, uniq, uniqBy } from 'lodash';
 import { MinusOutlined, PlusOutlined } from '@ant-design/icons';
 import FlexibleGoodsTable from './FlexibleGoodsTable';
 interface ModalProps {
@@ -39,6 +39,29 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
     const unitType = isFeedOrder ? 'KG' : '头';
     if (goodsInfo.some((val) => !val[diffType] || val[diffType] == 0)) {
       message.error('有必填项没填');
+      return;
+    }
+    if (uniqBy(goodsInfo, 'carNo')?.length !== uniqBy(orderVehicle, 'carNo')?.length) {
+      message.error('有车辆未选择分派运输任务，请核对');
+      return;
+    }
+    const noSelected = differenceBy(
+      uniqBy(orderGoods, 'goodsType'),
+      uniqBy(goodsInfo, 'goodsType'),
+      'goodsType',
+    );
+    if (noSelected?.length) {
+      message.error({
+        content: (
+          <span>
+            货物类型
+            {noSelected?.map((val) => {
+              return <span key={val.goodsType}>【{val.goodsType}】</span>;
+            })}
+            未选择，请核对
+          </span>
+        ),
+      });
       return;
     }
     let valid = false;
@@ -80,6 +103,7 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
       return;
     }
     const params = {
+      // ...cloneDeep(orderDetail),
       ...orderDetail,
       carGoods: goodsInfo,
     };
@@ -143,6 +167,9 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
   useEffect(() => {
     if (orderInfo?.dispatchType == '1' && defaultBatchInfo?.length) {
       setTransportTimes(defaultBatchInfo.length);
+    }
+    if (defaultBatchInfo?.length) {
+      setGoodsInfo(defaultBatchInfo.reduce((a, b) => a.concat(b.orderGoods || []), []));
     }
   }, [orderInfo, defaultBatchInfo]);
 
@@ -223,9 +250,12 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
                 return (
                   <div key={idx} className={styles.batchGoods}>
                     <div className={styles.batchNo}>{idx + 1}</div>
+                    <div className={styles.batchTransportNo}>
+                      运输单：{defaultBatchInfo?.[idx]?.batchNum || '-'}
+                    </div>
                     <FlexibleGoodsTable
                       {...oneToMore}
-                      batchNo={idx + 1}
+                      batchNo={defaultBatchInfo?.[idx]?.batchNum || idx + 1}
                       defaultBatchInfo={defaultBatchInfo?.[idx]?.orderGoods}
                     />
                   </div>

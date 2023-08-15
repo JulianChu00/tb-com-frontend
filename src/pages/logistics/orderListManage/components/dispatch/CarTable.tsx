@@ -11,7 +11,7 @@ import { getCarList, getDriverBindInfo } from '@/services/Basic';
 import { getConfigKey } from '@/services/Common';
 import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { history } from 'umi';
-import { cloneDeep } from 'lodash';
+import { cloneDeep, uniq } from 'lodash';
 import OtherDriverModal from './OtherDriverModal';
 
 interface FeeSwitchparams {
@@ -135,7 +135,7 @@ export default function CarTable(props: any) {
         } else {
           data.push({
             ...ele,
-            transportOrderNo: sameArr.map((val: any) => val.transportOrderNo).toString(),
+            transportOrderNo: uniq(sameArr.map((val: any) => val.transportOrderNo))?.toString(),
           });
         }
       }
