@@ -11,7 +11,7 @@ import { Table, Select, Popconfirm, Input, Space, InputNumber } from 'antd';
 import { PlusOutlined, MinusOutlined } from '@ant-design/icons';
 import './flexibleGoodsTable.less';
 import ProTable from '@ant-design/pro-table';
-import { uniqBy } from 'lodash';
+import { cloneDeep, uniqBy } from 'lodash';
 
 type EditableTableProps = Parameters<typeof Table>[0];
 
@@ -70,7 +70,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     disabled,
   } = props;
   const orderGoods = detailInfo.orderGoods || [];
-  const { orderInfo: { orderType } = {}, orderVehicle } = detailInfo;
+  const { orderInfo: { orderType, orderNo } = {}, orderVehicle } = detailInfo;
   orderGoods?.forEach((val) => {
     val.goodsNumber && (val.goodsNumber = parseInt(val.goodsNumber));
     val.goodsAvgWeight && (val.goodsAvgWeight = Number(val.goodsAvgWeight.toFixed(2)));
@@ -80,21 +80,21 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
   const [dataSource, setDataSource] = useState<any>([]); // 所有车牌号
 
   useEffect(() => {
-    console.log(defaultBatchInfo);
-    if (defaultBatchInfo?.length) {
+    if (defaultBatchInfo?.length && !dataSource?.length) {
       setDataSource(defaultBatchInfo);
+      onGoodsChange(defaultBatchInfo);
     } else if (uniqBy(orderVehicle, 'carNo')?.length) {
       const newData = orderGoods.map((val, idx) => {
         return {
           ...val,
-          carNo: orderVehicle?.length == 1 ? orderVehicle[0].carNo : null,
+          carNo: uniqBy(orderVehicle, 'carNo')?.length == 1 ? orderVehicle?.[0].carNo : null,
           batchNum: batchNo || idx + 1,
         };
       });
       setDataSource(newData);
       onGoodsChange(newData);
     }
-  }, [defaultBatchInfo, orderVehicle, orderGoods]);
+  }, []);
   const handleDelete = (id: React.Key) => {
     const newData = dataSource.filter((item: { id: React.Key }) => item.id !== id);
     setDataSource(newData);
@@ -103,7 +103,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
   const handleAdd = async () => {
     const newData: any = {
       id: Date.now(),
-      orderNo: null,
+      orderNo: orderNo,
       goodsType: null,
       goodsNumber: null,
       goodsAvgWeight: null,
@@ -126,12 +126,11 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     }
     setDataSource([...dataSource, newData]);
     onGoodsChange([...dataSource, newData]);
-    // updateData([...orderGoods, newData], 'orderGoods');
   };
   // 更新行-通用方法
   const handleUpdateRow = (row: any, key: any, value: any) => {
-    const newData = { ...row };
-    const copyTable = [...dataSource];
+    const newData = cloneDeep(row);
+    const copyTable = cloneDeep(dataSource);
     newData[key] = value;
     let index: number = 0;
     for (let i = 0; i < dataSource.length; i++) {
