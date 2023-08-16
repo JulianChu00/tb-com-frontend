@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Button, Checkbox, message, Modal, Space, Tooltip, Image, Form, DatePicker } from 'antd';
+import { Button, message, Modal, Space, Tooltip, Image, Form } from 'antd';
 import { history, useActivate } from 'umi';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType } from '@ant-design/pro-table';
@@ -20,7 +20,6 @@ import {
   getModelFile,
   getOrderDetailInfo,
   getOrderList,
-  orderListChange,
   preOrderEditInfo,
 } from '@/services/Logistics';
 
@@ -39,7 +38,6 @@ import {
   EditOutlined,
   ExclamationCircleOutlined,
   EyeFilled,
-  EyeOutlined,
   FileTextOutlined,
 } from '@ant-design/icons';
 import ChangeTable from './components/ChangeTable';
@@ -147,6 +145,22 @@ export default function OrderListManage(props: any) {
       width: 900,
       okText: '关闭',
     });
+  };
+  // 更新行-通用方法
+  const handleUpdateRow = (row: any, key: any, value: any) => {
+    const newData = { ...row };
+    const copyTable = [...tableData];
+    newData[key] = value;
+    let index: number = 0;
+    for (let i = 0; i < tableData.length; i++) {
+      if (row.id === tableData[i].id) {
+        index = i;
+        break;
+      }
+    }
+    copyTable.splice(index, 1, newData);
+    setTableData(copyTable);
+    updateData(copyTable, 'orderVehicle');
   };
   const columns = [
     // 筛选
@@ -350,12 +364,11 @@ export default function OrderListManage(props: any) {
       search: false,
       dataIndex: 'driverAndCarNo',
       render: (text: any, record: any) => {
+        const arr = uniq(record.driverAndCarNo?.split('、') || []);
         return !record.driverAndCarNo && record.orderStatus != 5 && record.preOrderFlag == 1 ? (
           <a
             style={{ color: '#1890ff', textDecoration: 'underline' }}
             onClick={() => {
-              // toOrderDetailAndEdit(record, 'driverAndCarNo');
-              // setFillOpen(true);
               getOrderDetail(record.orderNo);
             }}
           >
@@ -364,16 +377,28 @@ export default function OrderListManage(props: any) {
         ) : !record.driverAndCarNo ? (
           text
         ) : (
-          <>
-            {uniq(record.driverAndCarNo.split('、')).map((val: any) => {
+          <Tooltip
+            title={arr.map((val: any) => {
               return (
-                <div key={val}>
+                <div key={val} style={{ textAlign: 'center' }}>
                   <div>{val?.split('-')?.[0] || ''}</div>
                   <div>{val?.split('-')?.[1] || ''}</div>
                 </div>
               );
             })}
-          </>
+          >
+            <div>
+              {arr.slice(0, 2).map((val: any) => {
+                return (
+                  <div key={val}>
+                    <div>{val?.split('-')?.[0] || ''}</div>
+                    <div>{val?.split('-')?.[1] || ''}</div>
+                  </div>
+                );
+              })}
+              {arr?.length > 2 ? <div>...</div> : null}
+            </div>
+          </Tooltip>
         );
       },
     },
@@ -807,9 +832,9 @@ export default function OrderListManage(props: any) {
         tableAlertRender={false}
         rowKey="id"
         scroll={{ x: 1200 }}
-        postData={(item) => {
+        postData={(data) => {
           setLoading(false);
-          return item;
+          return data;
         }}
         search={{
           defaultCollapsed: false,

@@ -246,26 +246,28 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
               onChange={onCarChange}
             />
             {/* 货物信息 */}
-            {String(transportTimes)
-              .repeat(transportTimes)
-              .split('')
-              .map((val, idx) => {
-                return (
-                  <div key={idx} className={styles.batchGoods}>
-                    <div className={styles.batchNo}>{idx + 1}</div>
-                    <div className={styles.batchTransportNo}>
-                      运输单：{defaultBatchInfo?.[idx]?.batchNum || '-'}
+            <div className={styles.goodsWrap}>
+              {String(transportTimes)
+                .repeat(transportTimes)
+                .split('')
+                .map((val, idx) => {
+                  return (
+                    <div key={idx} className={styles.batchGoods}>
+                      <div className={styles.batchNo}>{idx + 1}</div>
+                      <div className={styles.batchTransportNo}>
+                        运输单：{defaultBatchInfo?.[idx]?.batchNum || '-'}
+                      </div>
+                      <FlexibleGoodsTable
+                        {...oneToMore}
+                        type="oneToMore"
+                        loopNo={idx + 1}
+                        batchNo={defaultBatchInfo?.[idx]?.batchNum || idx + 1}
+                        defaultBatchInfo={defaultBatchInfo?.[idx]?.orderGoods}
+                      />
                     </div>
-                    <FlexibleGoodsTable
-                      {...oneToMore}
-                      type="oneToMore"
-                      loopNo={idx + 1}
-                      batchNo={defaultBatchInfo?.[idx]?.batchNum || idx + 1}
-                      defaultBatchInfo={defaultBatchInfo?.[idx]?.orderGoods}
-                    />
-                  </div>
-                );
-              })}
+                  );
+                })}{' '}
+            </div>
           </Tabs.TabPane>
           <Tabs.TabPane
             tab="多车多派"
@@ -273,43 +275,36 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
             disabled={uniqBy(orderVehicle, 'carNo')?.length <= 1}
           >
             {/* 货物信息 */}
-            {String(transportTimes)
-              .repeat(transportTimes)
-              .split('')
-              .map((val, idx) => {
-                return (
-                  <div key={idx} className={styles.batchGoods}>
-                    <div className={styles.batchNo}>{idx + 1}</div>
-                    <Space className={styles.batchTransportNo}>
-                      <div className={styles.carNo}>
-                        {defaultBatchInfo?.length
-                          ? `${defaultBatchInfo?.[idx]?.carNo?.slice(0, 2)}·${defaultBatchInfo?.[
-                              idx
-                            ]?.carNo?.slice(2, defaultBatchInfo?.[idx]?.carNo.length)}`
-                          : goodsInfo?.find((ite: any) => ite.carNo && ite.loopNo == idx + 1)
-                              ?.carNo || '-'}
-                      </div>
-                      <div>运输单：{defaultBatchInfo?.[idx]?.batchNum || '-'}</div>
-                    </Space>
-
-                    <FlexibleGoodsTable
-                      {...oneToMore}
-                      type="MoreToMore"
-                      loopNo={idx + 1}
-                      batchNo={defaultBatchInfo?.[idx]?.batchNum || idx + 1}
-                      defaultBatchInfo={defaultBatchInfo?.[idx]?.orderGoods}
-                    />
-                  </div>
-                );
-              })}
-            {/* <FlexibleGoodsTable
-              {...MoreToMore}
-              type="MoreToMore"
-              defaultBatchInfo={defaultBatchInfo?.reduce(
-                (a: any, b: any) => a.concat(b.orderGoods || []),
-                [],
-              )}
-            /> */}
+            <div className={styles.goodsWrap}>
+              {String(transportTimes)
+                .repeat(transportTimes)
+                .split('')
+                .map((val, idx) => {
+                  return (
+                    <div key={idx} className={styles.batchGoods}>
+                      <div className={styles.batchNo}>{idx + 1}</div>
+                      <Space className={styles.batchTransportNo}>
+                        <div className={styles.carNo}>
+                          {defaultBatchInfo?.length
+                            ? `${defaultBatchInfo?.[idx]?.carNo?.slice(0, 2)}·${defaultBatchInfo?.[
+                                idx
+                              ]?.carNo?.slice(2, defaultBatchInfo?.[idx]?.carNo.length)}`
+                            : goodsInfo?.find((ite: any) => ite.carNo && ite.loopNo == idx + 1)
+                                ?.carNo || '-'}
+                        </div>
+                        <div>运输单：{defaultBatchInfo?.[idx]?.batchNum || '-'}</div>
+                      </Space>
+                      <FlexibleGoodsTable
+                        {...oneToMore}
+                        type="MoreToMore"
+                        loopNo={idx + 1}
+                        batchNo={defaultBatchInfo?.[idx]?.batchNum || idx + 1}
+                        defaultBatchInfo={defaultBatchInfo?.[idx]?.orderGoods}
+                      />
+                    </div>
+                  );
+                })}
+            </div>
           </Tabs.TabPane>
         </Tabs>
       </Modal>
