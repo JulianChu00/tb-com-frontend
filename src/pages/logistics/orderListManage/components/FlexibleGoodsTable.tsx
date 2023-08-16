@@ -48,7 +48,7 @@ interface GoodsTableProps {
   detailInfo: DetailInfo;
   editable: boolean;
   disabled: boolean;
-  onGoodsChange: (data: any) => void;
+  onGoodsChange: (data: any, type: string) => void;
   updateData: (arrayData: any[], key: string) => void;
   allPigType: [];
   allFeedType: [];
@@ -57,6 +57,8 @@ interface GoodsTableProps {
   currentKey: string | number;
   batchNo: number | string;
   goodsTypeOptions: any;
+  type: string;
+  loopNo: number;
 }
 const GoodsTable: React.FC<GoodsTableProps> = (props) => {
   const {
@@ -68,6 +70,8 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     currentKey,
     defaultBatchInfo,
     disabled,
+    type,
+    loopNo,
   } = props;
   const orderGoods = detailInfo.orderGoods || [];
   const { orderInfo: { orderType, orderNo } = {}, orderVehicle } = detailInfo;
@@ -82,50 +86,36 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
   useEffect(() => {
     if (defaultBatchInfo?.length && !dataSource?.length) {
       setDataSource(defaultBatchInfo);
-      onGoodsChange(defaultBatchInfo);
+      onGoodsChange(defaultBatchInfo, type);
     } else if (uniqBy(orderVehicle, 'carNo')?.length) {
-      const newData = orderGoods.map((val, idx) => {
+      const newData = orderGoods.map((val) => {
         return {
           ...val,
           carNo: uniqBy(orderVehicle, 'carNo')?.length == 1 ? orderVehicle?.[0].carNo : null,
-          batchNum: batchNo || idx + 1,
+          batchNum: batchNo,
+          loopNo: loopNo,
         };
       });
       setDataSource(newData);
-      onGoodsChange(newData);
+      onGoodsChange(newData, type);
     }
   }, []);
   const handleDelete = (id: React.Key) => {
     const newData = dataSource.filter((item: { id: React.Key }) => item.id !== id);
     setDataSource(newData);
-    onGoodsChange(newData);
+    onGoodsChange(newData, type);
   };
-  const handleAdd = async () => {
+  const handleAdd = async (row: any) => {
     const newData: any = {
+      ...row,
       id: Date.now(),
       orderNo: orderNo,
-      goodsType: null,
-      goodsNumber: null,
-      goodsAvgWeight: null,
-      customerName: null,
-      customerTelphone: null,
-      customerAddr: null,
-      deliveryTime: null,
-      goodsStatus: null,
-      remark: null,
-      createBy: null,
-      updateBy: null,
-      createTime: null,
-      updateTime: null,
-      mark: null,
-      carNo: uniqBy(orderVehicle, 'carNo')?.length == 1 ? orderVehicle?.[0].carNo : null,
-      batchNum: batchNo || dataSource.length + 1,
     };
     if (isFeedOrder) {
       newData.goodsNumber = '1';
     }
     setDataSource([...dataSource, newData]);
-    onGoodsChange([...dataSource, newData]);
+    onGoodsChange([...dataSource, newData], type);
   };
   // 更新行-通用方法
   const handleUpdateRow = (row: any, key: any, value: any) => {
@@ -141,7 +131,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     }
     copyTable.splice(index, 1, newData);
     setDataSource(copyTable);
-    onGoodsChange(copyTable);
+    onGoodsChange(copyTable, type);
   };
 
   let defaultColumns = [];
@@ -153,12 +143,12 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       align: 'center',
       width: 120,
       hideInTable: currentKey == '1',
-      render: (text: any, record: any) => {
+      render: (text: any, record: any, index: number) => {
         return (
           <Select
-            disabled={disabled}
+            disabled={disabled || record.transportOrderNo || index > 0}
             showSearch
-            placeholder="请选择"
+            placeholder={index > 0 ? '同上' : '请选择'}
             value={record.carNo}
             status={!record.carNo ? 'error' : ''}
             options={uniqBy(orderVehicle, 'carNo')}
@@ -289,12 +279,12 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       align: 'center',
       width: 120,
       hideInTable: currentKey == '1',
-      render: (text: any, record: any) => {
+      render: (text: any, record: any, index: number) => {
         return (
           <Select
-            disabled={disabled}
+            disabled={disabled || record.transportOrderNo || index > 0}
             showSearch
-            placeholder="请选择"
+            placeholder={index > 0 ? '同上' : '请选择'}
             value={record.carNo}
             status={!record.carNo ? 'error' : ''}
             options={uniqBy(orderVehicle, 'carNo')}
@@ -410,7 +400,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       render: (_, record: any) => {
         return (
           <Space size={14}>
-            {editable ? <PlusOutlined onClick={handleAdd} /> : null}
+            {editable ? <PlusOutlined onClick={() => handleAdd(record)} /> : null}
             {dataSource.length > 1 && editable ? (
               <Popconfirm title="确认删除吗?" onConfirm={() => handleDelete(record.id)}>
                 <MinusOutlined />
