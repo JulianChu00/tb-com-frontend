@@ -644,6 +644,7 @@ export default function DispatchPage(props: object) {
     }
     if (['1', '2'].includes(String(orderDetail?.orderInfo?.dispatchType))) {
       setView(false);
+      setDefaultBatchInfo(null);
       viewMoreToMore();
       return;
     }
@@ -785,6 +786,7 @@ export default function DispatchPage(props: object) {
     confirmLoading,
     handleOrderSplitSchedule,
     defaultBatchInfo,
+    setDefaultBatchInfo,
     disabled: view,
   };
   const info = () => {
