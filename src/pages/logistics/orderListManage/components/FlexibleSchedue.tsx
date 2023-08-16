@@ -274,7 +274,7 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
                     <div className={styles.batchNo}>{idx + 1}</div>
                     <Space className={styles.batchTransportNo}>
                       <div className={styles.carNo}>
-                        {defaultBatchInfo
+                        {defaultBatchInfo?.length
                           ? `${defaultBatchInfo?.[idx]?.carNo?.slice(0, 2)}·${defaultBatchInfo?.[
                               idx
                             ]?.carNo?.slice(2, defaultBatchInfo?.[idx]?.carNo.length)}`

@@ -98,6 +98,9 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       });
       setDataSource(newData);
       onGoodsChange(newData, type);
+    } else {
+      setDataSource([]);
+      onGoodsChange([], type);
     }
   }, []);
   const handleDelete = (id: React.Key) => {
