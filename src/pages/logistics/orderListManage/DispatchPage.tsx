@@ -645,7 +645,7 @@ export default function DispatchPage(props: object) {
     if (['1', '2'].includes(String(orderDetail?.orderInfo?.dispatchType))) {
       setView(false);
       setDefaultBatchInfo(null);
-      viewMoreToMore();
+      viewMoreToMore(false);
       return;
     }
     Modal.confirm({
@@ -706,8 +706,8 @@ export default function DispatchPage(props: object) {
   const cancelCancel = () => {
     setCancelConfirm(false);
   };
-  const viewMoreToMore = () => {
-    view ? setViewLoading(true) : setEditLoading(true);
+  const viewMoreToMore = (isView) => {
+    isView ? setViewLoading(true) : setEditLoading(true);
     queryGroupTransportGoods({ orderNo })
       .then((res: any) => {
         if (res.code == 200) {
@@ -727,7 +727,7 @@ export default function DispatchPage(props: object) {
         }
       })
       .finally(() => {
-        view ? setViewLoading(false) : setEditLoading(false);
+        isView ? setViewLoading(false) : setEditLoading(false);
       });
   };
   const preSubmit = async (type: string) => {
@@ -865,7 +865,7 @@ export default function DispatchPage(props: object) {
               loading={viewLoading}
               onClick={() => {
                 setView(true);
-                viewMoreToMore();
+                viewMoreToMore(true);
               }}
             >
               查看多车多派
