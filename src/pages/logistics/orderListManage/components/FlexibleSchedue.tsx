@@ -21,6 +21,7 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
     confirmLoading,
     disabled,
     defaultBatchInfo,
+    setDefaultBatchInfo,
   } = prop;
   const { orderVehicle, orderGoods, orderInfo } = orderDetail || {};
   const isFeedOrder = orderInfo?.orderType == '1'; // 饲料订单
@@ -32,6 +33,8 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
   const handleCancel = () => {
     setIsModalOpen(false);
     setGoodsInfo([]);
+    setDefaultBatchInfo(null);
+    Modal.destroyAll();
   };
   const handleOk = () => {
     const diffType = isFeedOrder ? 'goodsAvgWeight' : 'goodsNumber';
@@ -41,7 +44,12 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
       message.error('有必填项没填');
       return;
     }
-    if (uniqBy(goodsInfo, 'carNo')?.length !== uniqBy(orderVehicle, 'carNo')?.length) {
+    const newOrderVehicle =
+      orderInfo.orderStatus == '2'
+        ? orderVehicle.filter((val) => val.transportOrderNo)
+        : orderVehicle;
+
+    if (uniqBy(goodsInfo, 'carNo')?.length !== uniqBy(newOrderVehicle, 'carNo')?.length) {
       message.error('有车辆未选择分派运输任务，请核对');
       return;
     }
