@@ -582,6 +582,7 @@ export default function DispatchPage(props: object) {
       return;
     }
     const params = orderDetail.orderVehicle;
+    // uniqBy(orderDetail.orderVehicle, 'carNo')
     const checkResult: any = await checkCarCarrierDriverBatch(params);
     let isOk = false;
     if (checkResult.code == 500) {
@@ -636,6 +637,8 @@ export default function DispatchPage(props: object) {
       return;
     }
     if (type === 'orderSplit') {
+      setView(false);
+      setDefaultBatchInfo(null);
       setIsModalOpen(true);
       return;
     }
@@ -707,7 +710,16 @@ export default function DispatchPage(props: object) {
     queryGroupTransportGoods({ orderNo })
       .then((res: any) => {
         if (res.code == 200) {
-          setDefaultBatchInfo(res.rows);
+          const result = res.rows || [];
+          result.forEach((ele: any, idx: any) => {
+            ele.orderGoods = ele.orderGoods.map((val: any) => {
+              return {
+                ...val,
+                loopNo: idx + 1,
+              };
+            });
+          });
+          setDefaultBatchInfo(result);
           setIsModalOpen(true);
         } else {
           message.error(res.msg);
