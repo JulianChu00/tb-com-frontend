@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import styles from './flexibleSchedue.less';
 
 import MergeCarTable from './MergeCarTable';
-import { cloneDeep, differenceBy, uniq, uniqBy } from 'lodash';
+import { differenceBy, uniq, uniqBy } from 'lodash';
 import { MinusOutlined, PlusOutlined } from '@ant-design/icons';
 import FlexibleGoodsTable from './FlexibleGoodsTable';
 interface ModalProps {
@@ -23,7 +23,6 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
     defaultBatchInfo,
   } = prop;
   const { orderVehicle, orderGoods, orderInfo } = orderDetail || {};
-  const isPigOrder = ['2', '3', '5'].includes(orderInfo?.orderType); // 猪订单
   const isFeedOrder = orderInfo?.orderType == '1'; // 饲料订单
   const [carInfo, setCarInfo] = useState([]);
   const [goodsInfo, setGoodsInfo] = useState([]);
@@ -32,12 +31,13 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
 
   const handleCancel = () => {
     setIsModalOpen(false);
+    setGoodsInfo([]);
   };
   const handleOk = () => {
     const diffType = isFeedOrder ? 'goodsAvgWeight' : 'goodsNumber';
     const descType = isFeedOrder ? '重量' : '数量';
     const unitType = isFeedOrder ? 'KG' : '头';
-    if (goodsInfo.some((val) => !val[diffType] || val[diffType] == 0)) {
+    if (goodsInfo.some((val: any) => !val[diffType] || val[diffType] == 0 || !val.carNo)) {
       message.error('有必填项没填');
       return;
     }
@@ -55,7 +55,7 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
         content: (
           <span>
             货物类型
-            {noSelected?.map((val) => {
+            {noSelected?.map((val: any) => {
               return <span key={val.goodsType}>【{val.goodsType}】</span>;
             })}
             未选择，请核对
@@ -103,7 +103,6 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
       return;
     }
     const params = {
-      // ...cloneDeep(orderDetail),
       ...orderDetail,
       carGoods: goodsInfo,
     };
@@ -116,7 +115,10 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
       size="small"
       disabled={disabled || transportTimes <= 1}
       icon={<MinusOutlined />}
-      onClick={() => setTransportTimes(transportTimes - 1)}
+      onClick={() => {
+        setTransportTimes(transportTimes - 1);
+        setGoodsInfo(goodsInfo.filter((val: any) => val.loopNo < transportTimes));
+      }}
     />
   );
   const selectAfter = (
@@ -125,14 +127,21 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
       size="small"
       disabled={disabled}
       icon={<PlusOutlined />}
-      onClick={() => setTransportTimes(transportTimes + 1)}
+      onClick={() => {
+        setTransportTimes(transportTimes + 1);
+      }}
     />
   );
   // 选择车辆后回调
   const onCarChange = (car: any) => {
     setCarInfo(car);
   };
-  const onGoodsChange = (goods: any) => {
+  const onGoodsChange = (goods: any, type: string) => {
+    if (type === 'MoreToMore') {
+      goods.forEach((val: any) => {
+        val.carNo = goods[0].carNo;
+      });
+    }
     const batchNoArr = goods.map((val: any) => val.batchNum);
     const carGoods = goodsInfo.filter((val: any) => !uniq(batchNoArr).includes(val.batchNum));
     setGoodsInfo(carGoods.concat(goods));
@@ -147,31 +156,17 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
     onGoodsChange,
     disabled,
   };
-  const MoreToMore = {
-    ...goodsProps,
-    currentKey,
-    goodsTypeOptions:
-      uniqBy(orderGoods, 'goodsType')?.map((val: any) => {
-        return { dictLabel: val.goodsType, dictValue: val.goodsType };
-      }) || [],
-    onGoodsChange,
-    disabled,
-  };
   useEffect(() => {
+    if (defaultBatchInfo?.length) {
+      setGoodsInfo(defaultBatchInfo.reduce((a: any, b: any) => a.concat(b.orderGoods || []), []));
+    }
     if (uniqBy(orderVehicle, 'carNo')?.length == 1) {
       setCurrentKey('1');
     } else {
       setCurrentKey('2');
     }
-  }, [orderVehicle]);
-  useEffect(() => {
-    if (orderInfo?.dispatchType == '1' && defaultBatchInfo?.length) {
-      setTransportTimes(defaultBatchInfo.length);
-    }
-    if (defaultBatchInfo?.length) {
-      setGoodsInfo(defaultBatchInfo.reduce((a, b) => a.concat(b.orderGoods || []), []));
-    }
-  }, [orderInfo, defaultBatchInfo]);
+    setTransportTimes(defaultBatchInfo?.length || uniqBy(orderVehicle, 'carNo')?.length || 1);
+  }, [defaultBatchInfo, orderVehicle]);
 
   return (
     <>
@@ -255,6 +250,8 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
                     </div>
                     <FlexibleGoodsTable
                       {...oneToMore}
+                      type="oneToMore"
+                      loopNo={idx + 1}
                       batchNo={defaultBatchInfo?.[idx]?.batchNum || idx + 1}
                       defaultBatchInfo={defaultBatchInfo?.[idx]?.orderGoods}
                     />
@@ -268,13 +265,43 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
             disabled={uniqBy(orderVehicle, 'carNo')?.length <= 1}
           >
             {/* 货物信息 */}
-            <FlexibleGoodsTable
+            {String(transportTimes)
+              .repeat(transportTimes)
+              .split('')
+              .map((val, idx) => {
+                return (
+                  <div key={idx} className={styles.batchGoods}>
+                    <div className={styles.batchNo}>{idx + 1}</div>
+                    <Space className={styles.batchTransportNo}>
+                      <div className={styles.carNo}>
+                        {defaultBatchInfo
+                          ? `${defaultBatchInfo?.[idx]?.carNo?.slice(0, 2)}·${defaultBatchInfo?.[
+                              idx
+                            ]?.carNo?.slice(2, defaultBatchInfo?.[idx]?.carNo.length)}`
+                          : goodsInfo?.find((ite: any) => ite.carNo && ite.loopNo == idx + 1)
+                              ?.carNo || '-'}
+                      </div>
+                      <div>运输单：{defaultBatchInfo?.[idx]?.batchNum || '-'}</div>
+                    </Space>
+
+                    <FlexibleGoodsTable
+                      {...oneToMore}
+                      type="MoreToMore"
+                      loopNo={idx + 1}
+                      batchNo={defaultBatchInfo?.[idx]?.batchNum || idx + 1}
+                      defaultBatchInfo={defaultBatchInfo?.[idx]?.orderGoods}
+                    />
+                  </div>
+                );
+              })}
+            {/* <FlexibleGoodsTable
               {...MoreToMore}
+              type="MoreToMore"
               defaultBatchInfo={defaultBatchInfo?.reduce(
                 (a: any, b: any) => a.concat(b.orderGoods || []),
                 [],
               )}
-            />
+            /> */}
           </Tabs.TabPane>
         </Tabs>
       </Modal>
