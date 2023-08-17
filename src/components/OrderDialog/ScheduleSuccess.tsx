@@ -9,6 +9,7 @@ interface DialogObjProps {
   drivers?: string;
   smsFlag?: string;
   lastOrderNo?: any;
+  smsDataList: any[];
 }
 interface scheduleSuccessProps {
   DialogObj: DialogObjProps;
@@ -145,7 +146,7 @@ const ScheduleSuccess: React.FC<scheduleSuccessProps> = ({
         >
           <CheckCircleFilled className={styles.smallIcon} />
           <span>
-            已成功发送短信通知驾驶员：<a>{uniq(DialogObj.drivers?.split(','))?.toString()}</a>
+            已成功发送短信通知驾驶员：<a>{DialogObj.drivers}</a>
           </span>
         </div>
       </div>
