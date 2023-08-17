@@ -36,7 +36,7 @@ import {
 import { logisticsOrderStatusList, defaultOrderData } from '@/utils/common';
 import ScheduleSuccess from '@/components/OrderDialog/ScheduleSuccess';
 import EditOrder from '@/components/OrderDialog/EditOrder';
-import { cloneDeep } from 'lodash';
+import { cloneDeep, uniqBy } from 'lodash';
 import { getAllLevelLoadingFactory } from '@/services/Common';
 import DraggableModal from './components/DraggableModal';
 import FlexibleSchedue from './components/FlexibleSchedue';
@@ -82,6 +82,7 @@ export default function DispatchPage(props: object) {
     drivers: '',
     smsFlag: '',
     lastOrderNo: '',
+    smsDataList: [],
   }); // 弹窗内容
   const plainOptions = ['装货送货点信息', '客户或联系方式', '货物信息', '路线节点信息'];
   const getOrderDetail = async (nextOrderNo?: undefined) => {
@@ -240,13 +241,16 @@ export default function DispatchPage(props: object) {
     try {
       setLoading(true);
       const params = handleParams(orderDetail);
-      const result: any = await editOrder(params);
+      // const result: any = await editOrder(params);
+      const result: any = ['1', '2'].includes(String(orderDetail?.orderInfo?.dispatchType))
+        ? await flexibleScheduleEdit(params)
+        : await editOrder(params);
       setLoading(false);
       if (result.code !== 200) {
         message.error(result.msg);
         return;
       }
-      const smsDataList = result.data?.smsParams;
+      const smsDataList: any = uniqBy(result.data?.smsParams, 'driverName');
       const lastOrderNo = result.data?.lastOrderNo;
       if (!smsDataList || smsDataList.length == 0) {
         setDialogObj({
@@ -255,6 +259,7 @@ export default function DispatchPage(props: object) {
           drivers: '',
           smsFlag: 'N',
           lastOrderNo,
+          smsDataList,
         });
         setEditSuccessVisible(true);
         return;
@@ -274,6 +279,7 @@ export default function DispatchPage(props: object) {
         drivers: driversStr,
         smsFlag: result.data.smsFlag,
         lastOrderNo,
+        smsDataList,
       });
       setEditSuccessVisible(true);
     } catch (err) {
@@ -294,7 +300,7 @@ export default function DispatchPage(props: object) {
         message.error(result.msg);
         return;
       }
-      const smsDataList = result.data?.smsParams;
+      const smsDataList: any = uniqBy(result.data?.smsParams, 'driverName');
       const lastOrderNo = result.data?.lastOrderNo;
       if (!smsDataList || smsDataList.length == 0) {
         setDialogObj({
@@ -303,6 +309,7 @@ export default function DispatchPage(props: object) {
           drivers: '',
           smsFlag: 'N',
           lastOrderNo,
+          smsDataList,
         });
         setEditSuccessVisible(true);
         return;
@@ -322,6 +329,7 @@ export default function DispatchPage(props: object) {
         drivers: driversStr,
         smsFlag: result.data.smsFlag,
         lastOrderNo,
+        smsDataList,
       });
       setEditSuccessVisible(true);
     } catch (err) {
@@ -341,7 +349,7 @@ export default function DispatchPage(props: object) {
         message.error(result.msg);
         return;
       }
-      const smsDataList = result.data?.smsParams;
+      const smsDataList: any = uniqBy(result.data?.smsParams, 'driverName');
       const lastOrderNo = result.data?.lastOrderNo;
       if (!smsDataList || smsDataList.length == 0) {
         setDialogObj({
@@ -350,6 +358,7 @@ export default function DispatchPage(props: object) {
           drivers: '',
           smsFlag: 'N',
           lastOrderNo,
+          smsDataList,
         });
         setEditSuccessVisible(true);
         return;
@@ -369,6 +378,7 @@ export default function DispatchPage(props: object) {
         drivers: driversStr,
         smsFlag: result.data.smsFlag,
         lastOrderNo,
+        smsDataList,
       });
       setEditSuccessVisible(true);
     } catch (err: any) {
@@ -389,7 +399,7 @@ export default function DispatchPage(props: object) {
         message.error(result.msg);
         return;
       }
-      const smsDataList = result.data?.smsParams;
+      const smsDataList: any = uniqBy(result.data?.smsParams, 'driverName');
       const lastOrderNo = result.data?.lastOrderNo;
       if (!smsDataList || smsDataList.length == 0) {
         setDialogObj({
@@ -398,6 +408,7 @@ export default function DispatchPage(props: object) {
           drivers: '',
           smsFlag: 'N',
           lastOrderNo,
+          smsDataList,
         });
         setDispatchSuccessVisible(true);
         return;
@@ -417,6 +428,7 @@ export default function DispatchPage(props: object) {
         drivers: driversStr,
         smsFlag: result.data.smsFlag,
         lastOrderNo,
+        smsDataList,
       });
 
       setDispatchSuccessVisible(true);
@@ -442,7 +454,7 @@ export default function DispatchPage(props: object) {
         return;
       }
       setIsModalOpen(false);
-      const smsDataList = result.data?.smsParams;
+      const smsDataList: any = uniqBy(result.data?.smsParams, 'driverName');
       const lastOrderNo = result.data?.lastOrderNo;
       if (!smsDataList || smsDataList.length == 0) {
         setDialogObj({
@@ -451,6 +463,7 @@ export default function DispatchPage(props: object) {
           drivers: '',
           smsFlag: 'N',
           lastOrderNo,
+          smsDataList,
         });
         isDispatch ? setDispatchSuccessVisible(true) : setEditSuccessVisible(true);
         return;
@@ -470,6 +483,7 @@ export default function DispatchPage(props: object) {
         drivers: driversStr,
         smsFlag: result.data.smsFlag,
         lastOrderNo,
+        smsDataList,
       });
 
       isDispatch ? setDispatchSuccessVisible(true) : setEditSuccessVisible(true);
@@ -479,10 +493,10 @@ export default function DispatchPage(props: object) {
     }
   };
   // 发送短信
-  const sendMsg = () => {
+  const sendMsg = (params?: any) => {
     setMessageLoading(true);
     // smsSend(messageParams)
-    let new_messageParams = messageParams.map((it: any) => {
+    const new_messageParams = messageParams?.map((it: any) => {
       return {
         ...it,
         changeInfo: '暂时不用',
@@ -642,12 +656,12 @@ export default function DispatchPage(props: object) {
       setIsModalOpen(true);
       return;
     }
-    if (['1', '2'].includes(String(orderDetail?.orderInfo?.dispatchType))) {
-      setView(false);
-      setDefaultBatchInfo(null);
-      viewMoreToMore(false);
-      return;
-    }
+    // if (['1', '2'].includes(String(orderDetail?.orderInfo?.dispatchType))) {
+    //   setView(false);
+    //   setDefaultBatchInfo(null);
+    //   viewMoreToMore(false);
+    //   return;
+    // }
     Modal.confirm({
       content: `确认修改订单吗？`,
       okText: '确认',

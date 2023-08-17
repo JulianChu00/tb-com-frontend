@@ -353,9 +353,9 @@ export default function OrderListManage(props: any) {
     {
       title: (
         <>
-          <span>司机姓名</span>
-          <br />
           <span>车牌号</span>
+          <br />
+          <span>司机姓名</span>
         </>
       ),
       width: 100,
@@ -381,8 +381,8 @@ export default function OrderListManage(props: any) {
             title={arr.map((val: any) => {
               return (
                 <div key={val} style={{ textAlign: 'center' }}>
-                  <div>{val?.split('-')?.[0] || ''}</div>
                   <div>{val?.split('-')?.[1] || ''}</div>
+                  <div>{val?.split('-')?.[0] || ''}</div>
                 </div>
               );
             })}
@@ -391,8 +391,8 @@ export default function OrderListManage(props: any) {
               {arr.slice(0, 2).map((val: any) => {
                 return (
                   <div key={val}>
-                    <div>{val?.split('-')?.[0] || ''}</div>
                     <div>{val?.split('-')?.[1] || ''}</div>
+                    <div>{val?.split('-')?.[0] || ''}</div>
                   </div>
                 );
               })}
