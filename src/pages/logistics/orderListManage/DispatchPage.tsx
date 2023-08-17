@@ -241,10 +241,7 @@ export default function DispatchPage(props: object) {
     try {
       setLoading(true);
       const params = handleParams(orderDetail);
-      // const result: any = await editOrder(params);
-      const result: any = ['1', '2'].includes(String(orderDetail?.orderInfo?.dispatchType))
-        ? await flexibleScheduleEdit(params)
-        : await editOrder(params);
+      const result: any = await editOrder(params);
       setLoading(false);
       if (result.code !== 200) {
         message.error(result.msg);
@@ -496,7 +493,7 @@ export default function DispatchPage(props: object) {
   const sendMsg = (params?: any) => {
     setMessageLoading(true);
     // smsSend(messageParams)
-    const new_messageParams = messageParams?.map((it: any) => {
+    const new_messageParams = params?.map((it: any) => {
       return {
         ...it,
         changeInfo: '暂时不用',
@@ -656,12 +653,12 @@ export default function DispatchPage(props: object) {
       setIsModalOpen(true);
       return;
     }
-    // if (['1', '2'].includes(String(orderDetail?.orderInfo?.dispatchType))) {
-    //   setView(false);
-    //   setDefaultBatchInfo(null);
-    //   viewMoreToMore(false);
-    //   return;
-    // }
+    if (['1', '2'].includes(String(orderDetail?.orderInfo?.dispatchType))) {
+      setView(false);
+      setDefaultBatchInfo(null);
+      viewMoreToMore(false);
+      return;
+    }
     Modal.confirm({
       content: `确认修改订单吗？`,
       okText: '确认',
