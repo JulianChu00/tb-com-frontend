@@ -32,14 +32,14 @@ export default {
   },
   dev: {
     '/uncheck': {
-      target: 'http://10.35.2.61:8888/web',
+      target: 'http://10.35.2.59:8888/web',
       // target: 'http://172.25.5.38:8888',
       // target: 'http://172.25.7.193:8888',
       changeOrigin: true,
       pathRewrite: { '^': '' },
     },
     '/system': {
-      target: 'http://10.35.2.61:8888/web',
+      target: 'http://10.35.2.59:8888/web',
       // target: 'http://172.25.5.38:8888',
       // target: 'http://172.25.7.193:8888',
 
@@ -47,14 +47,14 @@ export default {
       pathRewrite: { '^': '' },
     },
     '/logistics': {
-      target: 'http://10.35.2.61:8888/web',
+      target: 'http://10.35.2.59:8888/web',
       // target: 'http://172.25.5.38:8888',
       // target: 'http://172.25.7.193:8888',
       changeOrigin: true,
       pathRewrite: { '^': '' },
     },
     '/fileStorage': {
-      target: 'http://10.35.2.61:8888/web',
+      target: 'http://10.35.2.59:8888/web',
       // target: 'http://172.25.4.203:8888',
       // target: 'http://172.25.7.193:8888',
       changeOrigin: true,

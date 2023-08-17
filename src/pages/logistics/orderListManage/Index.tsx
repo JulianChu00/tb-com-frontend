@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Button, message, Modal, Space, Tooltip, Image, Form } from 'antd';
+import { Button, message, Modal, Space, Tooltip, Image, Form, Collapse } from 'antd';
 import { history, useActivate } from 'umi';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType } from '@ant-design/pro-table';
@@ -35,6 +35,7 @@ import { DATE_RANGE } from '@/utils/common';
 import moment from 'moment';
 import type { ProFormInstance } from '@ant-design/pro-components';
 import {
+  DownOutlined,
   EditOutlined,
   ExclamationCircleOutlined,
   EyeFilled,
@@ -44,6 +45,7 @@ import ChangeTable from './components/ChangeTable';
 import MergeModal from './components/MergeModal';
 import MergeCarTable from './components/MergeCarTable';
 import { uniq } from 'lodash';
+const { Panel } = Collapse;
 interface DataType {
   key: React.Key;
   name: string;
@@ -377,28 +379,48 @@ export default function OrderListManage(props: any) {
         ) : !record.driverAndCarNo ? (
           text
         ) : (
-          <Tooltip
-            title={arr.map((val: any) => {
-              return (
-                <div key={val} style={{ textAlign: 'center' }}>
-                  <div>{val?.split('-')?.[1] || ''}</div>
-                  <div>{val?.split('-')?.[0] || ''}</div>
-                </div>
-              );
-            })}
-          >
-            <div>
-              {arr.slice(0, 2).map((val: any) => {
-                return (
-                  <div key={val}>
-                    <div>{val?.split('-')?.[1] || ''}</div>
-                    <div>{val?.split('-')?.[0] || ''}</div>
-                  </div>
-                );
-              })}
-              {arr?.length > 2 ? <div>...</div> : null}
-            </div>
-          </Tooltip>
+          <>
+            {arr?.length > 1 ? (
+              <Collapse
+                className="site-collapse-custom-collapse"
+                accordion
+                ghost
+                expandIconPosition="end"
+                expandIcon={({ isActive }) => (
+                  <DownOutlined
+                    className="custom-arrow"
+                    style={{ color: '#1890ff' }}
+                    rotate={isActive ? 180 : 0}
+                  />
+                )}
+              >
+                <Panel
+                  header={
+                    <div style={{ whiteSpace: 'nowrap' }}>
+                      <div>{arr?.[0]?.split('-')?.[1] || ''}</div>
+                      <div>{arr?.[0]?.split('-')?.[0] || ''}</div>
+                    </div>
+                  }
+                  key="1"
+                  className="site-collapse-custom-panel"
+                >
+                  {arr?.slice(1, arr?.length).map((val: any) => {
+                    return (
+                      <div key={val} style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
+                        <div>{val?.split('-')?.[1] || ''}</div>
+                        <div>{val?.split('-')?.[0] || ''}</div>
+                      </div>
+                    );
+                  })}
+                </Panel>
+              </Collapse>
+            ) : (
+              <div>
+                <div>{arr?.[0]?.split('-')?.[1] || ''}</div>
+                <div>{arr?.[0]?.split('-')?.[0] || ''}</div>
+              </div>
+            )}
+          </>
         );
       },
     },

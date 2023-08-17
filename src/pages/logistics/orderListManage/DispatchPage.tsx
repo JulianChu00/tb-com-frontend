@@ -770,6 +770,7 @@ export default function DispatchPage(props: object) {
     setMessageParams(messageParamsCopy);
   };
   const scheduleSuccessParams = {
+    dispatchType: orderDetail?.orderInfo?.dispatchType,
     dispatchSuccessVisible,
     DialogObj,
     setDispatchSuccessVisible,
@@ -778,6 +779,7 @@ export default function DispatchPage(props: object) {
     toTransportOrder,
   };
   const editOrderParams = {
+    dispatchType: orderDetail?.orderInfo?.dispatchType,
     editSuccessVisible,
     messageLoading,
     DialogObj,

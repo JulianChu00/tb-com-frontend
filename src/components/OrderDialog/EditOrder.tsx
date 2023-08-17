@@ -22,6 +22,7 @@ interface editOrderProps {
   sendMsg: (data: any) => void;
   setEditSuccessVisible: (val: boolean) => void;
   checkChange: (val: any[]) => void;
+  dispatchType: string | number | undefined | null;
 }
 const EditOrder: React.FC<editOrderProps> = ({
   editSuccessVisible,
@@ -34,11 +35,15 @@ const EditOrder: React.FC<editOrderProps> = ({
   toTransportOrder,
   sendMsg,
   checkChange,
+  dispatchType,
 }) => {
+  const isValid =
+    DialogObj?.smsDataList?.length > 1 &&
+    DialogObj?.smsDataList[0].smsTemplete == 'sms_templete_code_u' &&
+    ['1', '2'].includes(String(dispatchType));
   const [drivers, setDrivers] = useState([]);
   const onChange = (checkedValues: CheckboxValueType[]) => {
-    const params = checkedValues.map((val) => JSON.parse(val));
-    console.log('checked = ', checkedValues, params);
+    const params = checkedValues.map((val: any) => JSON.parse(val));
     setDrivers(params);
   };
   return (
@@ -80,11 +85,11 @@ const EditOrder: React.FC<editOrderProps> = ({
             display: DialogObj.smsFlag == 'Y' ? 'block' : 'none',
           }}
           onClick={() => {
-            if (!drivers?.length) {
+            if (isValid && !drivers?.length) {
               message.error('请选择要通知的驾驶员');
               return;
             }
-            sendMsg(DialogObj?.smsDataList?.length ? drivers : DialogObj?.smsDataList);
+            sendMsg(isValid ? drivers : DialogObj?.smsDataList);
           }}
         >
           发送并关闭
@@ -153,7 +158,7 @@ const EditOrder: React.FC<editOrderProps> = ({
             style={{ display: DialogObj.smsFlag == 'Y' ? 'block' : 'none' }}
           >
             <CheckCircleFilled className={styles.smallIcon} />
-            {DialogObj?.smsDataList?.length > 1 ? (
+            {isValid ? (
               <>
                 <span>是否发送短信通知驾驶员：</span>
                 <Checkbox.Group style={{ width: '100%', marginTop: 10 }} onChange={onChange}>
