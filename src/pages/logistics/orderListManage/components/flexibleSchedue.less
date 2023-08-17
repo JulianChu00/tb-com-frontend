@@ -26,8 +26,13 @@
     justify-content: space-between;
     margin-top: 20px;
   }
+  .goodsWrap {
+    max-height: 420px;
+    overflow: auto;
+  }
   .batchGoods {
     position: relative;
+    margin-left: 12px;
     .batchNo {
       position: absolute;
       top: 50%;
@@ -41,6 +46,26 @@
       background: orange;
       border-radius: 4px;
       transform: translateY(-50%);
+    }
+    .batchTransportNo {
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      z-index: 100;
+      padding: 0 8px;
+      color: black;
+      text-align: center;
+      background: white;
+      border-radius: 4px;
+      transform: translateX(-50%);
+    }
+    .carNo {
+      padding: 2px 6px;
+      color: black;
+      text-align: center;
+      background: #ffbe00;
+      border: black 1px solid;
+      border-radius: 2px;
     }
   }
   :global(.ant-modal-footer) {

@@ -241,7 +241,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     val.goodsNumber && (val.goodsNumber = parseInt(val.goodsNumber));
     val.goodsAvgWeight && (val.goodsAvgWeight = Number(val.goodsAvgWeight.toFixed(2)));
   });
-  const { orderInfo: { orderType, dispatchType } = {} } = detailInfo;
+  const { orderInfo: { orderType, orderNo, dispatchType } = {} } = detailInfo;
   const isDisabled =
     from !== 'orderList' ||
     orderStatusObj.orderStatus == 3 ||
@@ -271,7 +271,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
   const handleAdd = async () => {
     const newData: DataType = {
       id: Date.now(),
-      orderNo: null,
+      orderNo: orderNo,
       goodsType: null,
       goodsNumber: null,
       goodsAvgWeight: null,

@@ -36,7 +36,7 @@ import {
 import { logisticsOrderStatusList, defaultOrderData } from '@/utils/common';
 import ScheduleSuccess from '@/components/OrderDialog/ScheduleSuccess';
 import EditOrder from '@/components/OrderDialog/EditOrder';
-import { cloneDeep } from 'lodash';
+import { cloneDeep, uniqBy } from 'lodash';
 import { getAllLevelLoadingFactory } from '@/services/Common';
 import DraggableModal from './components/DraggableModal';
 import FlexibleSchedue from './components/FlexibleSchedue';
@@ -73,13 +73,16 @@ export default function DispatchPage(props: object) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [confirmLoading, setConfirmLoading] = useState(false);
   const [viewLoading, setViewLoading] = useState(false);
+  const [editLoading, setEditLoading] = useState(false);
   const [defaultBatchInfo, setDefaultBatchInfo] = useState(null);
+  const [view, setView] = useState(false);
   const [DialogObj, setDialogObj] = useState({
     msg: '',
     transportOrderNo: '',
     drivers: '',
     smsFlag: '',
     lastOrderNo: '',
+    smsDataList: [],
   }); // 弹窗内容
   const plainOptions = ['装货送货点信息', '客户或联系方式', '货物信息', '路线节点信息'];
   const getOrderDetail = async (nextOrderNo?: undefined) => {
@@ -238,6 +241,7 @@ export default function DispatchPage(props: object) {
     try {
       setLoading(true);
       const params = handleParams(orderDetail);
+      // const result: any = await editOrder(params);
       const result: any = ['1', '2'].includes(String(orderDetail?.orderInfo?.dispatchType))
         ? await flexibleScheduleEdit(params)
         : await editOrder(params);
@@ -246,7 +250,7 @@ export default function DispatchPage(props: object) {
         message.error(result.msg);
         return;
       }
-      const smsDataList = result.data?.smsParams;
+      const smsDataList: any = uniqBy(result.data?.smsParams, 'driverName');
       const lastOrderNo = result.data?.lastOrderNo;
       if (!smsDataList || smsDataList.length == 0) {
         setDialogObj({
@@ -255,6 +259,7 @@ export default function DispatchPage(props: object) {
           drivers: '',
           smsFlag: 'N',
           lastOrderNo,
+          smsDataList,
         });
         setEditSuccessVisible(true);
         return;
@@ -274,6 +279,7 @@ export default function DispatchPage(props: object) {
         drivers: driversStr,
         smsFlag: result.data.smsFlag,
         lastOrderNo,
+        smsDataList,
       });
       setEditSuccessVisible(true);
     } catch (err) {
@@ -294,7 +300,7 @@ export default function DispatchPage(props: object) {
         message.error(result.msg);
         return;
       }
-      const smsDataList = result.data?.smsParams;
+      const smsDataList: any = uniqBy(result.data?.smsParams, 'driverName');
       const lastOrderNo = result.data?.lastOrderNo;
       if (!smsDataList || smsDataList.length == 0) {
         setDialogObj({
@@ -303,6 +309,7 @@ export default function DispatchPage(props: object) {
           drivers: '',
           smsFlag: 'N',
           lastOrderNo,
+          smsDataList,
         });
         setEditSuccessVisible(true);
         return;
@@ -322,6 +329,7 @@ export default function DispatchPage(props: object) {
         drivers: driversStr,
         smsFlag: result.data.smsFlag,
         lastOrderNo,
+        smsDataList,
       });
       setEditSuccessVisible(true);
     } catch (err) {
@@ -341,7 +349,7 @@ export default function DispatchPage(props: object) {
         message.error(result.msg);
         return;
       }
-      const smsDataList = result.data?.smsParams;
+      const smsDataList: any = uniqBy(result.data?.smsParams, 'driverName');
       const lastOrderNo = result.data?.lastOrderNo;
       if (!smsDataList || smsDataList.length == 0) {
         setDialogObj({
@@ -350,6 +358,7 @@ export default function DispatchPage(props: object) {
           drivers: '',
           smsFlag: 'N',
           lastOrderNo,
+          smsDataList,
         });
         setEditSuccessVisible(true);
         return;
@@ -369,6 +378,7 @@ export default function DispatchPage(props: object) {
         drivers: driversStr,
         smsFlag: result.data.smsFlag,
         lastOrderNo,
+        smsDataList,
       });
       setEditSuccessVisible(true);
     } catch (err: any) {
@@ -389,7 +399,7 @@ export default function DispatchPage(props: object) {
         message.error(result.msg);
         return;
       }
-      const smsDataList = result.data?.smsParams;
+      const smsDataList: any = uniqBy(result.data?.smsParams, 'driverName');
       const lastOrderNo = result.data?.lastOrderNo;
       if (!smsDataList || smsDataList.length == 0) {
         setDialogObj({
@@ -398,6 +408,7 @@ export default function DispatchPage(props: object) {
           drivers: '',
           smsFlag: 'N',
           lastOrderNo,
+          smsDataList,
         });
         setDispatchSuccessVisible(true);
         return;
@@ -417,6 +428,7 @@ export default function DispatchPage(props: object) {
         drivers: driversStr,
         smsFlag: result.data.smsFlag,
         lastOrderNo,
+        smsDataList,
       });
 
       setDispatchSuccessVisible(true);
@@ -432,24 +444,28 @@ export default function DispatchPage(props: object) {
       // eslint-disable-next-line @typescript-eslint/no-unused-expressions
       // carrierForm && (await carrierForm.validateFields());
       const params = handleParams(query);
-      const result: any = await flexibleSchedule(params);
+      const isDispatch = ['1', '4'].includes(orderStatusObj.orderStatus);
+      const result: any = isDispatch
+        ? await flexibleSchedule(params)
+        : await flexibleScheduleEdit(params);
       setConfirmLoading(false);
       if (result.code !== 200) {
         message.error(result.msg);
         return;
       }
       setIsModalOpen(false);
-      const smsDataList = result.data?.smsParams;
+      const smsDataList: any = uniqBy(result.data?.smsParams, 'driverName');
       const lastOrderNo = result.data?.lastOrderNo;
       if (!smsDataList || smsDataList.length == 0) {
         setDialogObj({
-          msg: '调度成功',
+          msg: isDispatch ? '调度成功' : '订单修改成功',
           transportOrderNo: '',
           drivers: '',
           smsFlag: 'N',
           lastOrderNo,
+          smsDataList,
         });
-        setDispatchSuccessVisible(true);
+        isDispatch ? setDispatchSuccessVisible(true) : setEditSuccessVisible(true);
         return;
       }
       setMessageParams(smsDataList);
@@ -462,24 +478,25 @@ export default function DispatchPage(props: object) {
         })
         .toString();
       setDialogObj({
-        msg: '调度成功',
+        msg: isDispatch ? '调度成功' : '订单修改成功',
         transportOrderNo: transportOrderNoStr,
         drivers: driversStr,
         smsFlag: result.data.smsFlag,
         lastOrderNo,
+        smsDataList,
       });
 
-      setDispatchSuccessVisible(true);
+      isDispatch ? setDispatchSuccessVisible(true) : setEditSuccessVisible(true);
     } catch (err: any) {
       setConfirmLoading(false);
       message.error(err?.msg || err);
     }
   };
   // 发送短信
-  const sendMsg = () => {
+  const sendMsg = (params?: any) => {
     setMessageLoading(true);
     // smsSend(messageParams)
-    let new_messageParams = messageParams.map((it: any) => {
+    const new_messageParams = messageParams?.map((it: any) => {
       return {
         ...it,
         changeInfo: '暂时不用',
@@ -579,6 +596,7 @@ export default function DispatchPage(props: object) {
       return;
     }
     const params = orderDetail.orderVehicle;
+    // uniqBy(orderDetail.orderVehicle, 'carNo')
     const checkResult: any = await checkCarCarrierDriverBatch(params);
     let isOk = false;
     if (checkResult.code == 500) {
@@ -633,9 +651,17 @@ export default function DispatchPage(props: object) {
       return;
     }
     if (type === 'orderSplit') {
+      setView(false);
+      setDefaultBatchInfo(null);
       setIsModalOpen(true);
       return;
     }
+    // if (['1', '2'].includes(String(orderDetail?.orderInfo?.dispatchType))) {
+    //   setView(false);
+    //   setDefaultBatchInfo(null);
+    //   viewMoreToMore(false);
+    //   return;
+    // }
     Modal.confirm({
       content: `确认修改订单吗？`,
       okText: '确认',
@@ -694,19 +720,28 @@ export default function DispatchPage(props: object) {
   const cancelCancel = () => {
     setCancelConfirm(false);
   };
-  const viewMoreToMore = () => {
-    setViewLoading(true);
+  const viewMoreToMore = (isView) => {
+    isView ? setViewLoading(true) : setEditLoading(true);
     queryGroupTransportGoods({ orderNo })
       .then((res: any) => {
         if (res.code == 200) {
-          setDefaultBatchInfo(res.rows);
+          const result = res.rows || [];
+          result.forEach((ele: any, idx: any) => {
+            ele.orderGoods = ele.orderGoods.map((val: any) => {
+              return {
+                ...val,
+                loopNo: idx + 1,
+              };
+            });
+          });
+          setDefaultBatchInfo(result);
           setIsModalOpen(true);
         } else {
           message.error(res.msg);
         }
       })
       .finally(() => {
-        setViewLoading(false);
+        isView ? setViewLoading(false) : setEditLoading(false);
       });
   };
   const preSubmit = async (type: string) => {
@@ -765,10 +800,8 @@ export default function DispatchPage(props: object) {
     confirmLoading,
     handleOrderSplitSchedule,
     defaultBatchInfo,
-    disabled:
-      orderStatusObj.orderStatus &&
-      orderStatusObj.orderStatus != '1' &&
-      ['1', '2'].includes(String(orderDetail?.orderInfo?.dispatchType)),
+    setDefaultBatchInfo,
+    disabled: view,
   };
   const info = () => {
     Modal.info({
@@ -839,13 +872,14 @@ export default function DispatchPage(props: object) {
             </Button>
           ) : null}
           {orderStatusObj.orderStatus &&
-          orderStatusObj.orderStatus != '1' &&
+          !['1', '4'].includes(orderStatusObj.orderStatus) &&
           ['1', '2'].includes(String(orderDetail?.orderInfo?.dispatchType)) ? (
             <Button
               type="primary"
               loading={viewLoading}
               onClick={() => {
-                viewMoreToMore();
+                setView(true);
+                viewMoreToMore(true);
               }}
             >
               查看多车多派
@@ -865,6 +899,7 @@ export default function DispatchPage(props: object) {
           orderStatusObj.orderStatus == 2 ? (
             <Button
               type="primary"
+              loading={editLoading}
               onClick={() => {
                 preSubmit('edit');
               }}
@@ -872,9 +907,8 @@ export default function DispatchPage(props: object) {
               修改订单
             </Button>
           ) : null}
-          {(['1', '2'].includes(orderStatusObj.orderStatus) &&
-            orderDetail?.orderInfo?.preOrderFlag != 1) ||
-          (orderStatusObj.orderStatus == '1' && orderDetail?.orderInfo?.preOrderFlag == 1) ? (
+          {(orderStatusObj.orderStatus == '2' && orderDetail?.orderInfo?.preOrderFlag != 1) ||
+          orderStatusObj.orderStatus == '1' ? (
             <Button
               type="primary"
               onClick={() => {

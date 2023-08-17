@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Button, Checkbox, message, Modal, Space, Tooltip, Image, Form, DatePicker } from 'antd';
+import { Button, message, Modal, Space, Tooltip, Image, Form, Collapse } from 'antd';
 import { history, useActivate } from 'umi';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType } from '@ant-design/pro-table';
@@ -20,7 +20,6 @@ import {
   getModelFile,
   getOrderDetailInfo,
   getOrderList,
-  orderListChange,
   preOrderEditInfo,
 } from '@/services/Logistics';
 
@@ -36,16 +35,17 @@ import { DATE_RANGE } from '@/utils/common';
 import moment from 'moment';
 import type { ProFormInstance } from '@ant-design/pro-components';
 import {
+  DownOutlined,
   EditOutlined,
   ExclamationCircleOutlined,
   EyeFilled,
-  EyeOutlined,
   FileTextOutlined,
 } from '@ant-design/icons';
 import ChangeTable from './components/ChangeTable';
 import MergeModal from './components/MergeModal';
 import MergeCarTable from './components/MergeCarTable';
 import { uniq } from 'lodash';
+const { Panel } = Collapse;
 interface DataType {
   key: React.Key;
   name: string;
@@ -148,6 +148,22 @@ export default function OrderListManage(props: any) {
       okText: '关闭',
     });
   };
+  // 更新行-通用方法
+  const handleUpdateRow = (row: any, key: any, value: any) => {
+    const newData = { ...row };
+    const copyTable = [...tableData];
+    newData[key] = value;
+    let index: number = 0;
+    for (let i = 0; i < tableData.length; i++) {
+      if (row.id === tableData[i].id) {
+        index = i;
+        break;
+      }
+    }
+    copyTable.splice(index, 1, newData);
+    setTableData(copyTable);
+    updateData(copyTable, 'orderVehicle');
+  };
   const columns = [
     // 筛选
     {
@@ -241,8 +257,8 @@ export default function OrderListManage(props: any) {
       key: 'preOrderFlag',
       valueType: 'checkbox',
       valueEnum: {
-        '1': { text: '饲料预订单' },
-        '2': { text: '猪只预定单' },
+        '1': { text: '饲料' },
+        '2': { text: '猪只' },
       },
     },
 
@@ -339,9 +355,9 @@ export default function OrderListManage(props: any) {
     {
       title: (
         <>
-          <span>司机姓名</span>
-          <br />
           <span>车牌号</span>
+          <br />
+          <span>司机姓名</span>
         </>
       ),
       width: 100,
@@ -350,12 +366,11 @@ export default function OrderListManage(props: any) {
       search: false,
       dataIndex: 'driverAndCarNo',
       render: (text: any, record: any) => {
+        const arr = uniq(record.driverAndCarNo?.split('、') || []);
         return !record.driverAndCarNo && record.orderStatus != 5 && record.preOrderFlag == 1 ? (
           <a
             style={{ color: '#1890ff', textDecoration: 'underline' }}
             onClick={() => {
-              // toOrderDetailAndEdit(record, 'driverAndCarNo');
-              // setFillOpen(true);
               getOrderDetail(record.orderNo);
             }}
           >
@@ -365,14 +380,46 @@ export default function OrderListManage(props: any) {
           text
         ) : (
           <>
-            {uniq(record.driverAndCarNo.split('、')).map((val: any) => {
-              return (
-                <div key={val}>
-                  <div>{val?.split('-')?.[0] || ''}</div>
-                  <div>{val?.split('-')?.[1] || ''}</div>
-                </div>
-              );
-            })}
+            {arr?.length > 1 ? (
+              <Collapse
+                className="site-collapse-custom-collapse"
+                accordion
+                ghost
+                expandIconPosition="end"
+                expandIcon={({ isActive }) => (
+                  <DownOutlined
+                    className="custom-arrow"
+                    style={{ color: '#1890ff' }}
+                    rotate={isActive ? 180 : 0}
+                  />
+                )}
+              >
+                <Panel
+                  header={
+                    <div style={{ whiteSpace: 'nowrap' }}>
+                      <div>{arr?.[0]?.split('-')?.[1] || ''}</div>
+                      <div>{arr?.[0]?.split('-')?.[0] || ''}</div>
+                    </div>
+                  }
+                  key="1"
+                  className="site-collapse-custom-panel"
+                >
+                  {arr?.slice(1, arr?.length).map((val: any) => {
+                    return (
+                      <div key={val} style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
+                        <div>{val?.split('-')?.[1] || ''}</div>
+                        <div>{val?.split('-')?.[0] || ''}</div>
+                      </div>
+                    );
+                  })}
+                </Panel>
+              </Collapse>
+            ) : (
+              <div>
+                <div>{arr?.[0]?.split('-')?.[1] || ''}</div>
+                <div>{arr?.[0]?.split('-')?.[0] || ''}</div>
+              </div>
+            )}
           </>
         );
       },
@@ -807,9 +854,9 @@ export default function OrderListManage(props: any) {
         tableAlertRender={false}
         rowKey="id"
         scroll={{ x: 1200 }}
-        postData={(item) => {
+        postData={(data) => {
           setLoading(false);
-          return item;
+          return data;
         }}
         search={{
           defaultCollapsed: false,

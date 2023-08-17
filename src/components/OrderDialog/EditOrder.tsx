@@ -1,5 +1,6 @@
 import { CheckCircleFilled } from '@ant-design/icons';
 import { Button, Checkbox, Modal } from 'antd';
+import { uniq } from 'lodash';
 import styles from './dialog.less';
 interface DialogObjProps {
   transportOrderNo: string;
@@ -138,7 +139,7 @@ const EditOrder: React.FC<editOrderProps> = ({
           >
             <CheckCircleFilled className={styles.smallIcon} />
             <span>
-              是否发送短信通知驾驶员：<a>{DialogObj.drivers}</a>
+              是否发送短信通知驾驶员：<a>{uniq(DialogObj.drivers?.split(','))?.toString()}</a>
             </span>
             {/* <p style={{ marginTop: 14 }}>
               <CheckCircleFilled className={styles.smallIcon} />
