@@ -165,7 +165,7 @@ const EditOrder: React.FC<editOrderProps> = ({
                   <Row gutter={[10, 10]}>
                     {DialogObj?.smsDataList?.map((val) => {
                       return (
-                        <Col span={8} key={val.driverName}>
+                        <Col span={12} key={val.driverName}>
                           <Checkbox
                             value={JSON.stringify(val)}
                           >{`${val.carNo}(${val.driverName}/${val.telephone})`}</Checkbox>

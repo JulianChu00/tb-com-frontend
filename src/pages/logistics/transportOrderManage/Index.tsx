@@ -355,6 +355,7 @@ export default function Index(props: any) {
         request={async (params) => {
           setLoading(true);
           const formParams = handleParams(params);
+          localStorage.setItem('transportOrderQuery', JSON.stringify(formParams));
           const result = await getTransportOrderList(formParams);
           setTotal(result.groupTotal);
           return result;
@@ -395,7 +396,7 @@ export default function Index(props: any) {
             ];
           },
         }}
-        pagination={{...PAGE_PROPS}}
+        pagination={{ ...PAGE_PROPS }}
         rowSelection={{
           ...rowSelection,
           type: 'radio',
