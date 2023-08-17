@@ -1,12 +1,15 @@
 import { CheckCircleFilled } from '@ant-design/icons';
-import { Button, Checkbox, Modal } from 'antd';
-import { uniq } from 'lodash';
+import { Button, Checkbox, Col, message, Modal, Row } from 'antd';
+import type { CheckboxValueType } from 'antd/es/checkbox/Group';
+import { uniq, uniqBy } from 'lodash';
+import { useState } from 'react';
 import styles from './dialog.less';
 interface DialogObjProps {
   transportOrderNo: string;
   msg: string;
   drivers?: string;
   smsFlag?: string;
+  smsDataList?: any[];
 }
 interface editOrderProps {
   DialogObj: DialogObjProps;
@@ -16,7 +19,7 @@ interface editOrderProps {
   toTransportOrderDetail: (val: any) => void;
   getOrderDetail: () => void;
   toTransportOrder: () => void;
-  sendMsg: () => void;
+  sendMsg: (data: any) => void;
   setEditSuccessVisible: (val: boolean) => void;
   checkChange: (val: any[]) => void;
 }
@@ -32,6 +35,12 @@ const EditOrder: React.FC<editOrderProps> = ({
   sendMsg,
   checkChange,
 }) => {
+  const [drivers, setDrivers] = useState([]);
+  const onChange = (checkedValues: CheckboxValueType[]) => {
+    const params = checkedValues.map((val) => JSON.parse(val));
+    console.log('checked = ', checkedValues, params);
+    setDrivers(params);
+  };
   return (
     <Modal
       className={styles.modalStyle}
@@ -70,7 +79,13 @@ const EditOrder: React.FC<editOrderProps> = ({
             minWidth: 100,
             display: DialogObj.smsFlag == 'Y' ? 'block' : 'none',
           }}
-          onClick={sendMsg}
+          onClick={() => {
+            if (!drivers?.length) {
+              message.error('请选择要通知的驾驶员');
+              return;
+            }
+            sendMsg(DialogObj?.smsDataList?.length ? drivers : DialogObj?.smsDataList);
+          }}
         >
           发送并关闭
         </Button>,
@@ -138,9 +153,28 @@ const EditOrder: React.FC<editOrderProps> = ({
             style={{ display: DialogObj.smsFlag == 'Y' ? 'block' : 'none' }}
           >
             <CheckCircleFilled className={styles.smallIcon} />
-            <span>
-              是否发送短信通知驾驶员：<a>{uniq(DialogObj.drivers?.split(','))?.toString()}</a>
-            </span>
+            {DialogObj?.smsDataList?.length > 1 ? (
+              <>
+                <span>是否发送短信通知驾驶员：</span>
+                <Checkbox.Group style={{ width: '100%', marginTop: 10 }} onChange={onChange}>
+                  <Row gutter={[10, 10]}>
+                    {DialogObj?.smsDataList?.map((val) => {
+                      return (
+                        <Col span={8} key={val.driverName}>
+                          <Checkbox
+                            value={JSON.stringify(val)}
+                          >{`${val.carNo}(${val.driverName}/${val.telephone})`}</Checkbox>
+                        </Col>
+                      );
+                    })}
+                  </Row>
+                </Checkbox.Group>
+              </>
+            ) : (
+              <span>
+                是否发送短信通知驾驶员：<a>{DialogObj.drivers}</a>
+              </span>
+            )}
             {/* <p style={{ marginTop: 14 }}>
               <CheckCircleFilled className={styles.smallIcon} />
               务必选择变更类型
