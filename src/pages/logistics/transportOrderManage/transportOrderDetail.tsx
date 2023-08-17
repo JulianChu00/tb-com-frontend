@@ -27,6 +27,7 @@ import {
   saveTransportOrder,
   checkCarCarrierDriverBatch,
   stateFallback,
+  getTransportOrderList,
 } from '@/services/Logistics';
 import { Loading } from '@/components/Loading';
 import AbnormalModal from '@/components/OrderDialog/AbnormalModal';
@@ -64,11 +65,12 @@ export default function TransportOrderDetail(props: object) {
   const [abnormalList, setAbnormalList] = useState([]); // 连续性里程校对列表
   const [fileList, setFileList] = useState<UploadFile[]>([]);
   const [returnModal, setReturnModal] = useState(false);
-  const getOrderDetail = async () => {
+  const [nextLoading, setNextLoading] = useState(false);
+  const getOrderDetail = async (nextTransportOrderNo?: any) => {
     setLoading(true);
     try {
       const result: any = await getTransportOrderDetailInfo({
-        transportOrderNo: transportOrderNo,
+        transportOrderNo: nextTransportOrderNo || transportOrderNo,
       });
       if (result.code !== 200) {
         message.error(result.msg);
@@ -531,6 +533,33 @@ export default function TransportOrderDetail(props: object) {
     accept: '.doc,.docx,.pdf,.ppt,.pptx,.jpeg,.png,.jpg,.gif,.bmp',
     customRequest: uploadFile,
   };
+  const handleNext = async () => {
+    console.log('处理下一单');
+    setNextLoading(true);
+    try {
+      const params = JSON.parse(localStorage.getItem('transportOrderQuery'));
+      const result = await getTransportOrderList(params);
+      setNextLoading(false);
+      setEditSuccessVisible(false);
+      if (!result?.data?.length) {
+        message.info('当前没有可继续操作的运输单');
+        return;
+      }
+      // history.replace 不刷新页面，需手动调用接口
+      history.replace({
+        pathname: '/logistics/transportOrder/transportOrderDetail',
+        query: {
+          transportOrderNo: result?.data?.[0]?.transportOrderNo || '',
+          from: 'transportOrder',
+        },
+      });
+      getOrderDetail?.(result?.data?.[0]?.transportOrderNo || '');
+      window.scrollTo({ top: 0, behavior: 'smooth' }); // 勿删
+    } catch (error) {
+      setNextLoading(false);
+      console.log(error);
+    }
+  };
   const orderDetailProps = {
     detailInfo: orderDetail || {},
     updateData,
@@ -782,12 +811,25 @@ export default function TransportOrderDetail(props: object) {
           >
             关闭
           </Button>,
+          orderStatusObj.orderStatus == '4' && orderStatusObj.operationStatus == '1' ? (
+            <Button
+              key="close"
+              size="large"
+              type="primary"
+              style={{
+                minWidth: 100,
+              }}
+              loading={nextLoading}
+              onClick={handleNext}
+            >
+              继续下一单
+            </Button>
+          ) : null,
           abnormalList?.length ? (
             <Button
               type="primary"
               key="abnormal"
               size="large"
-              style={{ marginLeft: 40 }}
               onClick={() => {
                 setAbnormalVisible(true);
               }}
