@@ -87,6 +87,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
           ...orderInfo,
           loadingFarmId: '',
           loadingFarm: '',
+          loadingFarmDesc: '',
         },
         'orderInfo',
       );
@@ -126,6 +127,9 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
             loadingFarm: currentFarm?.label,
             freightAttributionId: result?.depId,
             freightAttribution: result?.depName,
+            loadingFarmDesc: option?.reduce((a: any, b: any) => {
+              return a + (a ? '/' : '') + b.label;
+            }, ''),
           },
           'orderInfo',
         );
@@ -138,6 +142,9 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
           ...orderInfo,
           loadingFarmId: currentFarm?.value,
           loadingFarm: currentFarm?.label,
+          loadingFarmDesc: option?.reduce((a: any, b: any) => {
+            return a + (a ? '/' : '') + b.label;
+          }, ''),
         },
         'orderInfo',
       );
@@ -151,6 +158,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
           ...orderInfo,
           unloadingFarmId: '',
           unloadingFarm: '',
+          unloadingFarmDesc: '',
         },
         'orderInfo',
       );
@@ -190,6 +198,9 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
             unloadingFarm: currentFarm?.label,
             freightAttributionId: result?.depId,
             freightAttribution: result?.depName,
+            unloadingFarmDesc: option?.reduce((a: any, b: any) => {
+              return a + (a ? '/' : '') + b.label;
+            }, ''),
           },
           'orderInfo',
         );
@@ -202,6 +213,9 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
           ...orderInfo,
           unloadingFarmId: currentFarm?.value,
           unloadingFarm: currentFarm?.label,
+          unloadingFarmDesc: option?.reduce((a: any, b: any) => {
+            return a + (a ? '/' : '') + b.label;
+          }, ''),
         },
         'orderInfo',
       );
