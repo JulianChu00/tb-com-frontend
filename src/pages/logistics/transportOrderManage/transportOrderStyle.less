@@ -25,11 +25,31 @@
       }
     }
   }
-
+  :global(.ant-list-item-meta-avatar) {
+    display: flex;
+    align-items: center;
+    height: 100%;
+  }
+  .carNo {
+    position: absolute;
+    left: 40px;
+    margin-top: 20px;
+    padding: 2px 6px;
+    color: black;
+    font-weight: bold;
+    font-size: 20px;
+    text-align: center;
+    background: #ffbe00;
+    border: black 1px solid;
+    border-radius: 3px;
+  }
   .title {
-    color: rgb(96, 98, 102);
+    margin-left: -18px;
+    // position: absolute;
+    // left: 40px;
+    // color: rgb(96, 98, 102);
     font-weight: 400;
-    font-size: 16px;
+    // font-size: 16px;
     font-family: Helvetica;
     font-style: normal;
     line-height: 16px;
@@ -37,9 +57,11 @@
     text-decoration: none;
   }
   .label {
-    color: rgb(144, 147, 153);
+    margin-left: 104px;
+    // color: rgb(144, 147, 153);
+    color: #000;
     font-weight: 400;
-    font-size: 14px;
+    font-size: 13px;
     font-family: Helvetica;
     font-style: normal;
     line-height: 24px;
@@ -60,9 +82,9 @@
   :global(.ant-list-item) {
     position: relative;
   }
-  :global(.ant-list-item-action) {
-    margin-left: 106px;
-  }
+  // :global(.ant-list-item-action) {
+  //   margin-left: 106px;
+  // }
   :global(.ant-list-item-action > li) {
     position: unset;
     display: flex;
