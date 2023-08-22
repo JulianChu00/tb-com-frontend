@@ -478,39 +478,35 @@ export default function Index(props: any) {
             dataIndex: 'transportOrderNo',
             search: false,
             render: (_, row) => {
-              const {
-                transportOrderNo,
-                loadingTime,
-                unLoadingTime,
-                specialSwitch,
-                emptyMileage,
-                orderType,
-              } = row;
+              const { transportOrderNo, loadingTime, unLoadingTime, specialSwitch, emptyMileage } =
+                row;
               return (
-                <Space size={20} className={styles.title}>
+                <>
                   {/* 业务类型角标样式 */}
                   <div
                     className={styles.type}
-                    style={{ borderTop: `52px solid ${orderTypeListColor[orderType]}` }}
+                    style={{ borderTop: `52px solid ${orderTypeListColor[row.orderType]}` }}
                   />
-                  <div className={styles.orderType}>{orderTypeListSimp[orderType]}</div>
-                  <div>
-                    运单号【
-                    {transportOrderNo || '-'}】, 期望卸货日期【
-                    {loadingTime?.split(' ')?.[0] || '-'}】, 装货日期【
-                    {unLoadingTime?.split(' ')?.[0] || '-'}】
-                  </div>
-                  {specialSwitch == 1 ? (
-                    <SwapOutlined style={{ fontSize: '20px', color: 'rgb(48, 148, 252)' }} />
-                  ) : (
-                    <></>
-                  )}
-                  {emptyMileage ? (
-                    <img style={{ width: '16px' }} src={`${IMAGE_PATH}/balloon.png`}></img>
-                  ) : (
-                    ''
-                  )}
-                </Space>
+                  <div className={styles.orderType}>{orderTypeListSimp[row.orderType]}</div>
+                  <Space size={20} className={styles.title}>
+                    <div>
+                      运单号【
+                      {transportOrderNo || '-'}】, 期望卸货日期【
+                      {loadingTime?.split(' ')?.[0] || '-'}】, 装货日期【
+                      {unLoadingTime?.split(' ')?.[0] || '-'}】
+                    </div>
+                    {specialSwitch == 1 ? (
+                      <SwapOutlined style={{ fontSize: '20px', color: 'rgb(48, 148, 252)' }} />
+                    ) : (
+                      <></>
+                    )}
+                    {emptyMileage ? (
+                      <img style={{ width: '16px' }} src={`${IMAGE_PATH}/balloon.png`}></img>
+                    ) : (
+                      ''
+                    )}
+                  </Space>
+                </>
               );
             },
           },
