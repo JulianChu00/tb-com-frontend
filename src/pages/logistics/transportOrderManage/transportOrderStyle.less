@@ -25,10 +25,36 @@
       }
     }
   }
+  :global(.ant-pro-table-list-toolbar-right) {
+    text-align: right;
+  }
+
   :global(.ant-list-item-meta-avatar) {
     display: flex;
     align-items: center;
     height: 100%;
+  }
+  .type {
+    position: absolute;
+    top: -8px;
+    left: -64px;
+    z-index: 99;
+    display: block;
+    width: 0;
+    height: 0;
+    border-right: 52px solid transparent;
+    border-left: 52px solid transparent;
+    transform: rotate(135deg);
+  }
+  .orderType {
+    position: absolute;
+    top: 4px;
+    left: 1px;
+    z-index: 99;
+    display: block;
+    color: white;
+    font-size: 12px;
+    transform: rotate(-45deg);
   }
   .carNo {
     position: absolute;

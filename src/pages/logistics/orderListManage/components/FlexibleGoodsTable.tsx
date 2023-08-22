@@ -88,7 +88,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
   useEffect(() => {
     if (defaultBatchInfo?.length && !dataSource?.length) {
       setDataSource(defaultBatchInfo);
-      onGoodsChange(defaultBatchInfo, type);
+      onGoodsChange?.(defaultBatchInfo, type);
     } else if (uniqBy(orderVehicle, 'carNo')?.length) {
       const newData = orderGoods.map((val) => {
         return {
@@ -99,10 +99,10 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
         };
       });
       setDataSource(newData);
-      onGoodsChange(newData, type);
+      onGoodsChange?.(newData, type);
     } else {
       setDataSource([]);
-      onGoodsChange([], type);
+      onGoodsChange?.([], type);
     }
   }, []);
   const handleDelete = (id: React.Key) => {

@@ -269,7 +269,7 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
                       />
                     </div>
                   );
-                })}{' '}
+                })}
             </div>
           </Tabs.TabPane>
           <Tabs.TabPane

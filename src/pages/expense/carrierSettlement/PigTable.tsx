@@ -1412,8 +1412,8 @@ function PigTable(props: any, ref: any) {
       title: '结算时间',
       dataIndex: 'settleTime',
       key: 'settleTime',
-      width: 150,
-      ellipsis: true,
+      width: 100,
+      ellipsis: false,
       align: align,
       valueType: 'dateRange',
       fieldProps: {
@@ -1431,7 +1431,7 @@ function PigTable(props: any, ref: any) {
       title: '当前节点',
       dataIndex: 'stateDesc',
       key: 'stateDesc',
-      width: 150,
+      width: 100,
       ellipsis: true,
       align: align,
       valueType: 'select',
@@ -1476,6 +1476,7 @@ function PigTable(props: any, ref: any) {
       key: 'carTypeCodeList',
       width: 100,
       align: align,
+      search: false,
       valueType: 'select',
       fieldProps: {
         mode: 'multiple',
@@ -1773,6 +1774,7 @@ function PigTable(props: any, ref: any) {
       <ProTable
         className={styles.proTable}
         columns={columns}
+        size="small"
         loading={loading}
         actionRef={tableRef}
         formRef={formRef}

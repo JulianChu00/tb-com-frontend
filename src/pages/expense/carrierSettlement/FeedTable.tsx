@@ -1327,12 +1327,12 @@ function FeedTable(props: any, ref: any) {
       title: '结算时间',
       dataIndex: 'settleTime',
       key: 'settleTime',
-      width: 150,
-      ellipsis: true,
+      width: 100,
+      ellipsis: false,
       align: align,
       valueType: 'dateRange',
       fieldProps: {
-        ranges: {...DATE_RANGE},
+        ranges: { ...DATE_RANGE },
       },
       initialValue: [moment().startOf('month').format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
       render: (text: string, record: any) => {
@@ -1375,7 +1375,7 @@ function FeedTable(props: any, ref: any) {
       align: align,
       valueType: 'dateRange',
       fieldProps: {
-        ranges: {...DATE_RANGE},
+        ranges: { ...DATE_RANGE },
       },
       hideInTable: true, //不出现在表格列中
     },
@@ -1384,6 +1384,7 @@ function FeedTable(props: any, ref: any) {
       dataIndex: 'carTypeCodeList',
       key: 'carTypeCodeList',
       width: 100,
+      search: false,
       align: align,
       valueType: 'select',
       valueEnum: formatDictData(carTypeList),
@@ -1453,7 +1454,7 @@ function FeedTable(props: any, ref: any) {
       align: align,
       valueType: 'dateRange',
       fieldProps: {
-        ranges: {...DATE_RANGE},
+        ranges: { ...DATE_RANGE },
       },
       hideInTable: true, //不出现在表格列中
     },
@@ -1677,6 +1678,7 @@ function FeedTable(props: any, ref: any) {
         className={styles.proTable}
         rowSelection={rowSelection}
         columns={columns}
+        size="small"
         loading={loading}
         actionRef={tableRef}
         formRef={formRef}
