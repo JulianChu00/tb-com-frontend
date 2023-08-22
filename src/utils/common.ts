@@ -30,6 +30,22 @@ export const orderTypeList = {
   // 4: '食品冷链订单'
   5: '肥猪二次育肥订单',
 };
+export const orderTypeListSimp = {
+  0: '全部',
+  1: '饲料',
+  2: '生猪',
+  3: '屠宰',
+  // 4: '食品冷链订单'
+  5: '育肥',
+};
+export const orderTypeListColor = {
+  0: '全部',
+  1: '#2586FF',
+  2: '#26C9FE',
+  3: '#FF8125',
+  // 4: '食品冷链订单'
+  5: '#01B252',
+};
 // 数据状态
 export const orderStatusList = {
   '0': '全部',
