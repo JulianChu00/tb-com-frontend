@@ -13,7 +13,7 @@
  * @LastEditTime: 2023-06-01 14:26:49
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
-import type { InputRef } from 'antd';
+import { Button, InputRef } from 'antd';
 import type { BaseSelectRef } from 'rc-select';
 import { Modal, Select, Tooltip, message, InputNumber, Spin, Input } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
@@ -200,6 +200,7 @@ function FeedTable(props: any, ref: any) {
   const [fetching, setFetching] = useState(false);
   const [costModalOpen, setCostModalOpen] = useState(false);
   const [curRow, setCurRow] = useState({});
+  const [abnormalStatus, setAbnormalStatus] = useState(1);
 
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
@@ -246,6 +247,7 @@ function FeedTable(props: any, ref: any) {
     const { pageNum, pageSize } = pageParams;
     const newPageNum = pageProps?.pageNum;
     const newPageSize = pageProps?.pageSize;
+    const calcStatus = pageProps?.calcStatus;
     const queryParams = {
       ...restParams,
       deptIdsStr: currentUserDepts?.[0]?.deptId,
@@ -263,6 +265,7 @@ function FeedTable(props: any, ref: any) {
       specialSwitch:
         Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
       paymentFlag,
+      calcStatus: calcStatus || abnormalStatus || 1,
     };
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
@@ -1422,8 +1425,8 @@ function FeedTable(props: any, ref: any) {
       title: '结算时间',
       dataIndex: 'settleTime',
       key: 'settleTime',
-      width: 150,
-      ellipsis: true,
+      width: 100,
+      ellipsis: false,
       align: align,
       valueType: 'dateRange',
       fieldProps: {
@@ -1441,7 +1444,7 @@ function FeedTable(props: any, ref: any) {
       title: '当前节点',
       dataIndex: 'stateDesc',
       key: 'stateDesc',
-      width: 150,
+      width: 100,
       ellipsis: true,
       align: align,
       valueType: 'select',
@@ -1732,6 +1735,10 @@ function FeedTable(props: any, ref: any) {
     //   },
     // },
   ];
+  const filterAbnormal = () => {
+    setAbnormalStatus(abnormalStatus == 1 ? 2 : 1);
+    queryCarrierFeedList({ calcStatus: abnormalStatus == 1 ? 2 : 1 });
+  };
   const uploadProps = {
     uploadModalVisible,
     setUploadModalVisible,
@@ -1808,6 +1815,7 @@ function FeedTable(props: any, ref: any) {
         className={styles.proTable}
         rowSelection={rowSelection}
         columns={columns}
+        size="small"
         loading={loading}
         actionRef={tableRef}
         formRef={formRef}
@@ -1824,14 +1832,24 @@ function FeedTable(props: any, ref: any) {
           //   isZHBCheck={isZHBCheck}
           //   selectedRows={selectedRows}
           // />
-          <CreateOA
-            selectedRows={selectedRows}
-            defaultRadioValue={paymentFlag}
-            onRadioChange={(val) => setPaymentFlag(val)}
-            from="regionCenter"
-            confirm={refreshData}
-            bizType="饲料"
-          />
+          <>
+            <CreateOA
+              selectedRows={selectedRows}
+              defaultRadioValue={paymentFlag}
+              onRadioChange={(val) => setPaymentFlag(val)}
+              from="regionCenter"
+              confirm={refreshData}
+              bizType="饲料"
+            />
+            <Button
+              className={styles.tableActionBtn}
+              key="filter"
+              type="primary"
+              onClick={filterAbnormal}
+            >
+              {abnormalStatus == 1 ? '筛选异常数据' : '退出异常数据筛选'}
+            </Button>{' '}
+          </>
         }
         toolBarRender={() => [
           <RightNormalAction

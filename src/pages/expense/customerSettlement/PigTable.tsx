@@ -7,7 +7,7 @@
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
-import { Popconfirm, Modal, Select, Tooltip, message, InputNumber } from 'antd';
+import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Button, Space } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
@@ -170,6 +170,7 @@ function PigTable(props: any, ref: any) {
   const formRef = useRef<ProFormInstance>(); //表格表单
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]); //选择表格Id
   const [selectedRows, setSelectedRows] = useState([]); //选中表格数据
+  const [abnormalStatus, setAbnormalStatus] = useState(1);
 
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
@@ -234,6 +235,7 @@ function PigTable(props: any, ref: any) {
     const { pageNum, pageSize } = pageParams;
     const newPageNum = pageProps?.pageNum;
     const newPageSize = pageProps?.pageSize;
+    const calcStatus = pageProps?.calcStatus;
     const queryParams = {
       ...restParams,
       pageNum: newPageNum || pageNum,
@@ -248,6 +250,7 @@ function PigTable(props: any, ref: any) {
         transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
       specialSwitch:
         Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
+      calcStatus: calcStatus || abnormalStatus || 1,
     };
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
@@ -899,7 +902,7 @@ function PigTable(props: any, ref: any) {
           title: '货物类型 (头数/均重KG)',
           dataIndex: 'goodsInfoJson',
           key: 'goodsInfoJson',
-          width: 220,
+          width: 180,
           align: align,
           search: false,
 
@@ -1492,8 +1495,8 @@ function PigTable(props: any, ref: any) {
       title: '结算时间',
       dataIndex: 'settleTime',
       key: 'settleTime',
-      width: 150,
-      ellipsis: true,
+      width: 100,
+      ellipsis: false,
       align: align,
       valueType: 'dateRange',
       fieldProps: {
@@ -1511,7 +1514,7 @@ function PigTable(props: any, ref: any) {
       title: '当前节点',
       dataIndex: 'stateDesc',
       key: 'stateDesc',
-      width: 150,
+      width: 100,
       ellipsis: true,
       align: align,
       valueType: 'select',
@@ -1556,6 +1559,7 @@ function PigTable(props: any, ref: any) {
       key: 'carTypeCodeList',
       width: 100,
       align: align,
+      search: false,
       valueType: 'select',
       fieldProps: {
         mode: 'multiple',
@@ -1824,6 +1828,10 @@ function PigTable(props: any, ref: any) {
       },
     },
   ];
+  const filterAbnormal = () => {
+    setAbnormalStatus(abnormalStatus == 1 ? 2 : 1);
+    queryCustomerPigList({ calcStatus: abnormalStatus == 1 ? 2 : 1 });
+  };
   const uploadProps = {
     uploadModalVisible,
     setUploadModalVisible,
@@ -1861,6 +1869,8 @@ function PigTable(props: any, ref: any) {
       <ProTable
         className={styles.proTable}
         rowSelection={rowSelection}
+        size="small"
+        rowClassName="rowStyle"
         columns={columns}
         loading={loading}
         actionRef={tableRef}
@@ -1880,6 +1890,8 @@ function PigTable(props: any, ref: any) {
             isCWBCheck={isCWBCheck}
             isZHBCheck={isZHBCheck}
             selectedRows={selectedRows}
+            filterAbnormal={filterAbnormal}
+            abnormalStatus={abnormalStatus}
           />
         }
         toolBarRender={() => [
@@ -1894,6 +1906,9 @@ function PigTable(props: any, ref: any) {
             isZHBCheck={isZHBCheck}
             refreshData={refreshData}
             settleType={3}
+            tableRender={() => {
+              setYData(getResidueHeightByDOMRect(activeKey));
+            }}
           />,
         ]}
         rowKey="id"

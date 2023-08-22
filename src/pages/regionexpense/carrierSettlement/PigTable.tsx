@@ -192,6 +192,7 @@ function PigTable(props: any, ref: any) {
   const [fetching, setFetching] = useState(false);
   const [costModalOpen, setCostModalOpen] = useState(false);
   const [curRow, setCurRow] = useState({});
+  const [abnormalStatus, setAbnormalStatus] = useState(1);
 
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
@@ -274,6 +275,7 @@ function PigTable(props: any, ref: any) {
     const { pageNum, pageSize } = pageParams;
     const newPageNum = pageProps?.pageNum;
     const newPageSize = pageProps?.pageSize;
+    const calcStatus = pageProps?.calcStatus;
     const queryParams = {
       ...restParams,
       pageNum: newPageNum || pageNum,
@@ -289,6 +291,7 @@ function PigTable(props: any, ref: any) {
       specialSwitch:
         Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
       paymentFlag,
+      calcStatus: calcStatus || abnormalStatus || 1,
     };
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
@@ -928,7 +931,7 @@ function PigTable(props: any, ref: any) {
       key: 'costCenter',
       width: 300,
       align: align,
-      ellipsis: false,
+      ellipsis: true,
       // fixed: 'left',
       render: (text: string, record: any) => {
         if (record.id === editRowkey) {
@@ -947,7 +950,7 @@ function PigTable(props: any, ref: any) {
         return (
           <span>
             {record.costCenterCode
-              ? (record.costCenterCode ?? '') + ' ' + (record.costCenter ?? '')
+              ? (record.costCenter ?? '') + ' ' + (record.costCenterCode ?? '')
               : text}
           </span>
         );
@@ -1568,8 +1571,8 @@ function PigTable(props: any, ref: any) {
       title: '结算时间',
       dataIndex: 'settleTime',
       key: 'settleTime',
-      width: 150,
-      ellipsis: true,
+      width: 100,
+      ellipsis: false,
       align: align,
       valueType: 'dateRange',
       fieldProps: {
@@ -1587,7 +1590,7 @@ function PigTable(props: any, ref: any) {
       title: '当前节点',
       dataIndex: 'stateDesc',
       key: 'stateDesc',
-      width: 150,
+      width: 100,
       ellipsis: true,
       align: align,
       valueType: 'select',
@@ -1850,6 +1853,10 @@ function PigTable(props: any, ref: any) {
       },
     },
   ];
+  const filterAbnormal = () => {
+    setAbnormalStatus(abnormalStatus == 1 ? 2 : 1);
+    queryCarrierPigList({ calcStatus: abnormalStatus == 1 ? 2 : 1 });
+  };
   const uploadProps = {
     uploadModalVisible,
     setUploadModalVisible,
@@ -1924,6 +1931,7 @@ function PigTable(props: any, ref: any) {
       <ProTable
         className={styles.proTable}
         columns={columns}
+        size="small"
         loading={loading}
         actionRef={tableRef}
         formRef={formRef}
@@ -1953,6 +1961,8 @@ function PigTable(props: any, ref: any) {
               from="regionCarrier"
               refreshData={refreshData}
               bizType="生猪"
+              filterAbnormal={filterAbnormal}
+              abnormalStatus={abnormalStatus}
             />
           )
         }
