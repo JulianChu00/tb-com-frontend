@@ -180,6 +180,7 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
     <>
       <Modal
         className={styles.mergeModal}
+        maskClosable={false}
         title={
           <div>
             灵活调度【
@@ -255,12 +256,14 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
                     <div key={idx} className={styles.batchGoods}>
                       <div className={styles.batchNo}>{idx + 1}</div>
                       <div className={styles.batchTransportNo}>
-                        运输单：{defaultBatchInfo?.[idx]?.batchNum || '-'}
+                        运输单：{defaultBatchInfo?.[idx]?.batchNum || '-'}（
+                        {defaultBatchInfo?.[idx]?.statusDesc || '-'}）
                       </div>
                       <FlexibleGoodsTable
                         {...oneToMore}
                         type="oneToMore"
                         loopNo={idx + 1}
+                        status={defaultBatchInfo?.[idx]?.status}
                         batchNo={defaultBatchInfo?.[idx]?.batchNum || idx + 1}
                         defaultBatchInfo={defaultBatchInfo?.[idx]?.orderGoods}
                       />
@@ -292,12 +295,16 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
                             : goodsInfo?.find((ite: any) => ite.carNo && ite.loopNo == idx + 1)
                                 ?.carNo || '-'}
                         </div>
-                        <div>运输单：{defaultBatchInfo?.[idx]?.batchNum || '-'}</div>
+                        <div>
+                          运输单：{defaultBatchInfo?.[idx]?.batchNum || '-'}（
+                          {defaultBatchInfo?.[idx]?.statusDesc || '-'}）
+                        </div>
                       </Space>
                       <FlexibleGoodsTable
                         {...oneToMore}
                         type="MoreToMore"
                         loopNo={idx + 1}
+                        status={defaultBatchInfo?.[idx]?.status}
                         batchNo={defaultBatchInfo?.[idx]?.batchNum || idx + 1}
                         defaultBatchInfo={defaultBatchInfo?.[idx]?.orderGoods}
                       />
