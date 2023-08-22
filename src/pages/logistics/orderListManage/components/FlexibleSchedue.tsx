@@ -257,7 +257,7 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
                       <div className={styles.batchNo}>{idx + 1}</div>
                       <div className={styles.batchTransportNo}>
                         运输单：{defaultBatchInfo?.[idx]?.batchNum || '-'}（
-                        {defaultBatchInfo?.[idx]?.statusDesc}）
+                        {defaultBatchInfo?.[idx]?.statusDesc || '-'}）
                       </div>
                       <FlexibleGoodsTable
                         {...oneToMore}
@@ -297,7 +297,7 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
                         </div>
                         <div>
                           运输单：{defaultBatchInfo?.[idx]?.batchNum || '-'}（
-                          {defaultBatchInfo?.[idx]?.statusDesc}）
+                          {defaultBatchInfo?.[idx]?.statusDesc || '-'}）
                         </div>
                       </Space>
                       <FlexibleGoodsTable
