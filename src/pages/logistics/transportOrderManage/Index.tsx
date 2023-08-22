@@ -8,8 +8,18 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { ActionType, GridContent, ProFormInstance, ProList } from '@ant-design/pro-components';
-import { Button, Space, Modal, Select, message, Radio, Dropdown, AutoComplete } from 'antd';
-import { SwapOutlined } from '@ant-design/icons';
+import {
+  Button,
+  Space,
+  Modal,
+  Select,
+  message,
+  Radio,
+  Dropdown,
+  AutoComplete,
+  Tooltip,
+} from 'antd';
+import { FullscreenExitOutlined, FullscreenOutlined, SwapOutlined } from '@ant-design/icons';
 import styles from './transportOrderStyle.less';
 import { getCompanyOrigin } from '@/services/Basic';
 
@@ -20,6 +30,8 @@ import {
   infoType,
   orderTypeList,
   transportStatusColor,
+  orderTypeListSimp,
+  orderTypeListColor,
 } from '@/utils/common';
 import {
   getTransportOrderList,
@@ -78,6 +90,7 @@ export default function Index(props: any) {
   const [allUnloadingFarm, setAllUnloadingFarm] = useState([]); // 所有卸货场
   const [operationStatus, setOperationStatus] = useState('all'); //运输已完成--状态切换
   const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场数据
+  const [fullScreen, setFullScreen] = useState(false);
   const [loadingFarm, setLoadingFarm] = useState({
     label: '',
     value: '',
@@ -291,6 +304,27 @@ export default function Index(props: any) {
     const data = res.data;
     setCompanyList(data);
   };
+  const handleFullScreen = () => {
+    if (fullScreen) {
+      document?.exitFullscreen?.();
+      //兼容火狐
+      document?.mozCancelFullScreen?.();
+      //兼容谷歌等
+      document?.webkitExitFullscreen?.();
+      //兼容IE
+      document?.msExitFullscreen?.();
+    } else {
+      document?.documentElement?.RequestFullScreen?.();
+      //兼容火狐
+      document?.documentElement?.mozRequestFullScreen?.();
+      //兼容谷歌等可以webkitRequestFullScreen也可以webkitRequestFullscreen
+      document?.documentElement?.webkitRequestFullScreen?.();
+      //兼容IE,只能写msRequestFullscreen
+      document?.documentElement?.msRequestFullscreen?.();
+    }
+    // setFullScreen(!fullScreen);
+    // tableRender?.();
+  };
   useEffect(() => {
     if (from) {
       formRef.current?.setFieldsValue({ dispatcher: dispatcher });
@@ -306,6 +340,30 @@ export default function Index(props: any) {
     getUserRegionList();
     getAllFactory();
     getCompanyList();
+    document?.addEventListener('fullscreenchange', function (e) {
+      setFullScreen(!!document.fullscreenElement);
+    });
+    // 兼容谷歌
+    document?.addEventListener('webkitfullscreenchange', function (e) {
+      /*code*/
+      setFullScreen(!!document.fullscreenElement);
+    });
+    // 兼容火狐
+    document?.addEventListener('mozfullscreenchange', function (e) {
+      /*code*/
+      setFullScreen(!!document.fullscreenElement);
+    });
+    // 兼容IE
+    document?.addEventListener('MSFullscreenChange', function (e) {
+      /*code*/
+      setFullScreen(!!document.fullscreenElement);
+    });
+    return () => {
+      document?.removeEventListener('fullscreenchange', () => {});
+      document?.removeEventListener('webkitfullscreenchange', () => {});
+      document?.removeEventListener('mozfullscreenchange', () => {});
+      document?.removeEventListener('MSFullscreenChange', () => {});
+    };
   }, []);
 
   // 缓存组件激活时触发
@@ -420,10 +478,22 @@ export default function Index(props: any) {
             dataIndex: 'transportOrderNo',
             search: false,
             render: (_, row) => {
-              const { transportOrderNo, loadingTime, unLoadingTime, specialSwitch, emptyMileage } =
-                row;
+              const {
+                transportOrderNo,
+                loadingTime,
+                unLoadingTime,
+                specialSwitch,
+                emptyMileage,
+                orderType,
+              } = row;
               return (
                 <Space size={20} className={styles.title}>
+                  {/* 业务类型角标样式 */}
+                  <div
+                    className={styles.type}
+                    style={{ borderTop: `52px solid ${orderTypeListColor[orderType]}` }}
+                  />
+                  <div className={styles.orderType}>{orderTypeListSimp[orderType]}</div>
                   <div>
                     运单号【
                     {transportOrderNo || '-'}】, 期望卸货日期【
@@ -491,7 +561,6 @@ export default function Index(props: any) {
               );
             },
           },
-
           actions: {
             render: (text, row) => [
               <div key="btnGroup">
@@ -786,6 +855,12 @@ export default function Index(props: any) {
             },
           },
           actions: [
+            <Tooltip key="fullScreen" title={fullScreen ? '退出全屏' : '全屏展示'}>
+              <Button
+                icon={fullScreen ? <FullscreenExitOutlined /> : <FullscreenOutlined />}
+                onClick={handleFullScreen}
+              />
+            </Tooltip>,
             // <div key="export" style={{ textAlign: 'end' }}>
             //   <Button
             //     type="primary"
