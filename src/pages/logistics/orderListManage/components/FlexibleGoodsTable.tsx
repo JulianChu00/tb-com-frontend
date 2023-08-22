@@ -59,6 +59,7 @@ interface GoodsTableProps {
   goodsTypeOptions: any;
   type: string;
   loopNo: number;
+  status: string | undefined;
 }
 const GoodsTable: React.FC<GoodsTableProps> = (props) => {
   const {
@@ -72,6 +73,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     disabled,
     type,
     loopNo,
+    status,
   } = props;
   const orderGoods = detailInfo.orderGoods || [];
   const { orderInfo: { orderType, orderNo } = {}, orderVehicle } = detailInfo;
@@ -149,7 +151,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       render: (text: any, record: any, index: number) => {
         return (
           <Select
-            disabled={disabled || record.transportOrderNo || index > 0}
+            disabled={disabled || record.transportOrderNo || index > 0 || status == '4'}
             showSearch
             placeholder={index > 0 ? '同上' : '请选择'}
             value={record.carNo}
@@ -171,7 +173,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       render: (text: any, record: any) => {
         return (
           <Select
-            disabled={disabled}
+            disabled={disabled || status == '4'}
             showSearch
             placeholder="请选择"
             value={record.goodsType}
@@ -192,7 +194,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       render: (text: any, record: any) => {
         return (
           <InputNumber
-            disabled={disabled}
+            disabled={disabled || status == '4'}
             value={record.goodsNumber}
             min={0}
             status={record.goodsNumber > 0 ? '' : 'error'}
@@ -285,7 +287,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       render: (text: any, record: any, index: number) => {
         return (
           <Select
-            disabled={disabled || record.transportOrderNo || index > 0}
+            disabled={disabled || record.transportOrderNo || index > 0 || status == '4'}
             showSearch
             placeholder={index > 0 ? '同上' : '请选择'}
             value={record.carNo}
@@ -312,7 +314,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
               placeholder="请选择"
               value={record.goodsType}
               status={!record.goodsType ? 'error' : ''}
-              disabled={disabled}
+              disabled={disabled || status == '4'}
               options={goodsTypeOptions}
               fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
               onChange={(value, option) => handleUpdateRow(record, 'goodsType', value)}
@@ -352,7 +354,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
             min={0}
             placeholder="请输入"
             status={record.goodsAvgWeight > 0 ? '' : 'error'}
-            disabled={disabled}
+            disabled={disabled || status == '4'}
             onChange={(e) => handleUpdateRow(record, 'goodsAvgWeight', e)}
           />
         );
@@ -415,7 +417,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     },
   ];
 
-  if (!disabled) {
+  if (!(disabled || status == '4')) {
     isPigOrder
       ? (defaultColumns = defaultColumnsP.concat(editColumns))
       : (defaultColumns = defaultColumnsF.concat(editColumns));

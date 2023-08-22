@@ -408,28 +408,23 @@ export default function Index(props: any) {
             search: false,
             render: (_, row) => {
               return (
-                <div className={styles.carNo}>{`${row.carNo?.slice(0, 2)}·${row.carNo?.slice(
-                  2,
-                  row.carNo.length,
-                )}`}</div>
+                <img
+                  src={row.avatar ? row.avatar : `${IMAGE_PATH}/car.webp`}
+                  style={{ width: 150, height: 100 }}
+                />
               );
             },
           },
           title: {
             title: '订单编号',
             dataIndex: 'transportOrderNo',
-            search: false,
+            search: true,
             render: (_, row) => {
-              const { transportOrderNo, loadingTime, unLoadingTime, specialSwitch, emptyMileage } =
-                row;
+              const { transportOrderNo, createTime, specialSwitch, emptyMileage } = row;
               return (
                 <Space size={20} className={styles.title}>
-                  <div>
-                    运单号【
-                    {transportOrderNo || '-'}】, 期望卸货日期【
-                    {loadingTime?.split(' ')?.[0] || '-'}】, 装货日期【
-                    {unLoadingTime?.split(' ')?.[0] || '-'}】
-                  </div>
+                  <span>运输单编号【{transportOrderNo || '--'}】</span>
+                  <span>时间【{createTime || '--'}】</span>
                   {specialSwitch == 1 ? (
                     <SwapOutlined style={{ fontSize: '20px', color: 'rgb(48, 148, 252)' }} />
                   ) : (
@@ -448,44 +443,51 @@ export default function Index(props: any) {
             search: false,
             render: (_, row) => {
               const {
+                orderTypeDesc,
                 carrierName,
+                carNo,
                 driverName,
                 telephone,
+                loadingAddress,
                 loadingTime,
+                unLoadingAddress,
                 unLoadingTime,
-                loadingFarm,
-                unloadingFarm,
-                transportGoodsList,
               } = row;
-              const goodsInfo =
-                transportGoodsList?.reduce((a: any, b: any) => {
-                  return (
-                    a + `${b.goodsType + '-' + (Number(b.goodsAvgWeight) / 1000).toFixed(2)}吨、`
-                  );
-                }, '') || '';
               return (
                 <div>
-                  <div className={styles.label}>
-                    <div>
-                      驾驶员【
-                      <span style={{ color: 'rgb(44, 101, 247)' }}>
-                        {driverName || '-'}-{telephone || '-'}
-                      </span>
-                      】，管理公司【
-                      {carrierName || '-'}】
-                    </div>
-                    <div>
-                      装货场【
-                      <span style={{ color: 'rgb(44, 101, 247)' }}>{loadingFarm || '-'}</span>
-                      】，司机装货时间【{loadingTime || '-'}】，货物【
-                      {goodsInfo?.slice(0, goodsInfo.length - 1) || '-'}】
-                    </div>
-                    <div>
-                      卸货场【
-                      <span style={{ color: 'rgb(44, 101, 247)' }}>{unloadingFarm || '-'}</span>
-                      】，司机卸货时间【{unLoadingTime || '-'}
-                      】，货物【{goodsInfo?.slice(0, goodsInfo.length - 1) || '-'}】
-                    </div>
+                  <div className={styles.lineInfo}>
+                    <Space size={20}>
+                      <span style={{ color: 'rgb(44, 101, 247)' }}>{orderTypeDesc}</span>
+                      <div>
+                        承运商：
+                        <span style={{ color: 'rgb(44, 101, 247)' }}>{carrierName || '--'}</span>
+                      </div>
+                      <div>
+                        车牌号：<span style={{ color: 'rgb(44, 101, 247)' }}>{carNo || '--'}</span>
+                      </div>
+                      <div>
+                        驾驶员：
+                        <span style={{ color: 'rgb(44, 101, 247)' }}>{driverName || '--'}</span>
+                      </div>
+                      <div>
+                        联系方式：
+                        <span style={{ color: 'rgb(44, 101, 247)' }}>{telephone || '--'}</span>
+                      </div>
+                    </Space>
+                  </div>
+                  <div>
+                    <Space size={0}>
+                      <span>【装货地点：{loadingAddress || '--'}】</span>
+                      <span>-</span>
+                      <span>【装货时间：{loadingTime || '--'}】</span>
+                    </Space>
+                  </div>
+                  <div>
+                    <Space size={0}>
+                      <span>【卸货地点：{unLoadingAddress || '--'}】</span>
+                      <span>-</span>
+                      <span>【卸货时间：{unLoadingTime || '--'}】</span>
+                    </Space>
                   </div>
                 </div>
               );
@@ -571,42 +573,64 @@ export default function Index(props: any) {
                 >
                   查看运输单
                 </Button>
-                <div
-                  style={{
-                    position: 'absolute',
-                    bottom: 10,
-                    width: 150,
-                    right: 10,
-                    fontWeight: 600,
-                  }}
-                >
-                  {row.createTime}
-                </div>
               </div>,
             ],
             search: false,
             cardActionProps: 'extra',
           },
-          zhc: {
-            title: '装货场',
+          orderType: {
+            // 自己扩展的字段，主要用于筛选，不在列表中显示
+            title: '业务类型',
+            valueType: 'select',
+            valueEnum: orderTypeList,
+            initialValue: '0',
             width: 150,
             ellipsis: true,
-            align: 'center',
-            hideInTable: true,
-            dataIndex: 'zhc',
-            renderFormItem: () => {
-              return (
-                <CustomCascader
-                  style={{ minWidth: 120, width: '100%' }}
-                  options={allLevelLoadingFactory}
-                  placeholder="请选择或模糊搜索"
-                  addplaceholder="手动录入选项"
-                  newValue={{ label: loadingFarm?.label, value: loadingFarm?.value }}
-                  onChange={(value, option) => changeLoadingFarm(option)}
-                  isHiddenInput={true}
-                />
-              );
+          },
+          createTime: {
+            title: '创建时间',
+            ellipsis: true,
+            width: 150,
+            valueType: 'dateRange',
+            fieldProps: {
+              ranges: { ...DATE_RANGE },
             },
+            initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
+          },
+          dispatcher: {
+            // 自己扩展的字段，主要用于筛选，不在列表中显示
+            title: '调度员',
+            width: 150,
+            ellipsis: true,
+          },
+          carNo: {
+            // 自己扩展的字段，主要用于筛选，不在列表中显示
+            title: '车牌号码',
+            width: 150,
+            ellipsis: true,
+          },
+          // telephone: {
+          //   // 自己扩展的字段，主要用于筛选，不在列表中显示
+          //   title: '手机号',
+          //   width: 150,
+          //   ellipsis: true,
+          // },
+          manageCompanyCodeList: {
+            title: '管理公司',
+            valueType: 'select',
+            fieldProps: {
+              mode: 'multiple',
+              maxTagCount: 1,
+            },
+            valueEnum: formatCompanyData(companyList),
+          },
+          unLoadingTime: {
+            title: '卸货时间',
+            ellipsis: true,
+            width: 150,
+            valueType: 'dateRange',
+            ranges: { ...DATE_RANGE },
+            // initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
           },
           unLoadingPlace: {
             title: '卸货场',
@@ -633,56 +657,50 @@ export default function Index(props: any) {
             //   );
             // },
           },
-          carNo: {
-            // 自己扩展的字段，主要用于筛选，不在列表中显示
-            title: '车牌号码',
+          deptNo: {
+            title: '订单发起部门',
             width: 150,
             ellipsis: true,
-          },
-          orderType: {
-            // 自己扩展的字段，主要用于筛选，不在列表中显示
-            title: '业务类型',
-            valueType: 'select',
-            valueEnum: orderTypeList,
-            initialValue: '0',
-            width: 150,
-            ellipsis: true,
-          },
-          createTime: {
-            title: '创建时间',
-            ellipsis: true,
-            width: 150,
-            valueType: 'dateRange',
-            fieldProps: {
-              ranges: { ...DATE_RANGE },
-            },
-            initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
-          },
-          unLoadingTime: {
-            title: '卸货时间',
-            ellipsis: true,
-            width: 150,
-            valueType: 'dateRange',
-            ranges: { ...DATE_RANGE },
-            // initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
-          },
-          transportOrderNo: {
-            title: '订单编号',
-            ellipsis: true,
+            align: 'center',
             hideInTable: true,
+            dataIndex: 'deptNo',
+            formItemProps: { label: '组织&部门' },
+            valueType: 'select',
+            valueEnum: formatDept(deptList),
+            /* renderFormItem: () => {
+              return (
+                <div style={{ width: '100%' }}>
+                  <OrganizationTreeSelect
+                    showSearch={true}
+                    onChange={(val: []) => {
+                      setDeptNo(val?.[0]?.id);
+                    }}
+                  />
+                </div>
+              );
+            }, */
           },
-          dispatcher: {
-            // 自己扩展的字段，主要用于筛选，不在列表中显示
-            title: '调度员',
+          zhc: {
+            title: '装货场',
             width: 150,
             ellipsis: true,
+            align: 'center',
+            hideInTable: true,
+            dataIndex: 'zhc',
+            renderFormItem: () => {
+              return (
+                <CustomCascader
+                  style={{ minWidth: 120, width: '100%' }}
+                  options={allLevelLoadingFactory}
+                  placeholder="请选择或模糊搜索"
+                  addplaceholder="手动录入选项"
+                  newValue={{ label: loadingFarm?.label, value: loadingFarm?.value }}
+                  onChange={(value, option) => changeLoadingFarm(option)}
+                  isHiddenInput={true}
+                />
+              );
+            },
           },
-          // telephone: {
-          //   // 自己扩展的字段，主要用于筛选，不在列表中显示
-          //   title: '手机号',
-          //   width: 150,
-          //   ellipsis: true,
-          // },
           carrierName: {
             // 自己扩展的字段，主要用于筛选，不在列表中显示
             title: '承运商',
@@ -706,38 +724,6 @@ export default function Index(props: any) {
                 </Select>
               );
             },
-          },
-          manageCompanyCodeList: {
-            title: '管理公司',
-            valueType: 'select',
-            fieldProps: {
-              mode: 'multiple',
-              maxTagCount: 1,
-            },
-            valueEnum: formatCompanyData(companyList),
-          },
-          deptNo: {
-            title: '订单发起部门',
-            width: 150,
-            ellipsis: true,
-            align: 'center',
-            hideInTable: true,
-            dataIndex: 'deptNo',
-            formItemProps: { label: '组织&部门' },
-            valueType: 'select',
-            valueEnum: formatDept(deptList),
-            /* renderFormItem: () => {
-              return (
-                <div style={{ width: '100%' }}>
-                  <OrganizationTreeSelect
-                    showSearch={true}
-                    onChange={(val: []) => {
-                      setDeptNo(val?.[0]?.id);
-                    }}
-                  />
-                </div>
-              );
-            }, */
           },
         }}
         toolbar={{
