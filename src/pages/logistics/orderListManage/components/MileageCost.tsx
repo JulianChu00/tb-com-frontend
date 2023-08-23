@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2023-06-05 13:54:50
+ * @LastEditTime: 2023-08-23 16:12:29
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -33,13 +33,23 @@ import { getTruckDistanceOnline, getDictDataList, queryRouterPath } from '@/serv
 import TrunkRoutePolicyModal from './TrunkRoutePolicyModal';
 import { usePublish } from '@/utils/pubsubHook';
 import { handleAutoCalc } from '@/services/Logistics';
-function isFound(arr1: any, arr2: any) {
+function isFound(arr1: any, arr2: any, isPigOrder: boolean) {
   let found = false;
+  // 如果是安徽大区 只能是生猪才能看见
+  if (arr1.length === 1 && arr1[0] == 202) {
+    if (isPigOrder) {
+      found = true;
+      return found;
+    }
+    return found;
+  }
+
   for (let i = 0; i < arr2.length; i++) {
     if (arr1.indexOf(arr2[i]) > -1) {
       found = true;
       break;
     }
+
   }
   return found;
 }
@@ -48,7 +58,7 @@ export default function MileageCost(props: any) {
   const currentUserDepts = initialState?.currentUser?.depts; //当前登录人角色
   const currentUser = currentUserDepts ? currentUserDepts.map((it) => it.deptId) : [];
 
-  const rightRole = [356, 103, 203, 105]; //东营、泰荷、物流中心 江苏大区能看
+  const rightRole = [356, 103, 203, 105, 202]; //东营、泰荷、物流中心 、江苏大区，安徽大区（只有生猪能看）能看
   const isAdmin = (getRole() && JSON.parse(getRole())) || false; //是否是管理员
 
   const [allCompany, setAllCompany] = useState([]);
@@ -76,7 +86,6 @@ export default function MileageCost(props: any) {
   const { orderType } = orderInfo;
   const isPigOrder = ['2', '3', '5'].includes(orderType); // 猪订单
   const publish = usePublish();
-
   // 根据车牌获取颜色
   const handleGPS = (type: string, isGo: boolean) => {
     if (!isGo) {
@@ -795,7 +804,7 @@ export default function MileageCost(props: any) {
                 }}
               />
             </Descriptions.Item>
-            {isFound(currentUser, rightRole) || isAdmin ? (
+            {isFound(currentUser, rightRole, isPigOrder) || isAdmin ? (
               <Descriptions.Item
                 label={
                   <>
@@ -886,7 +895,7 @@ export default function MileageCost(props: any) {
                 }}
               />
             </Descriptions.Item>
-            {isFound(currentUser, rightRole) || isAdmin ? (
+            {isFound(currentUser, rightRole, isPigOrder) || isAdmin ? (
               <Descriptions.Item
                 label={
                   <>
