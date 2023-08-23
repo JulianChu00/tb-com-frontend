@@ -1521,7 +1521,7 @@ function FeedTable(props: any, ref: any) {
                 okText="确定"
                 cancelText="取消"
               >
-                <span style={{ color: '#1890ff', cursor: 'pointer' }}>综合部核对</span>
+                <span style={{ color: '#1890ff', cursor: 'pointer' }}>核对完成</span>
               </Popconfirm>
             ) : (
               ''
@@ -1630,7 +1630,7 @@ function FeedTable(props: any, ref: any) {
                   cancelText="取消"
                   onConfirm={() => handleResetSettlement([record.transportOrderNo])}
                 >
-                  重新结算
+                  重算
                 </Popconfirm>
               </div>
             ) : (
