@@ -76,6 +76,8 @@ export default function DispatchPage(props: object) {
   const [editLoading, setEditLoading] = useState(false);
   const [defaultBatchInfo, setDefaultBatchInfo] = useState(null);
   const [view, setView] = useState(false);
+  const [loadingFarmDesc, setLoadingFarmDesc] = useState(null);
+  const [unloadingFarmDesc, setUnloadingFarmDesc] = useState(null);
   const [DialogObj, setDialogObj] = useState({
     msg: '',
     transportOrderNo: '',
@@ -201,8 +203,24 @@ export default function DispatchPage(props: object) {
     specialRoles,
     focus,
   };
+  const getLoadingFarmOptions = (options) => {
+    console.log(options);
+    const str = options?.reduce((a: any, b: any) => {
+      return a + (a ? '/' : '') + b.label;
+    }, '');
+    setLoadingFarmDesc(str);
+  };
+  const getUnloadingFarmOptions = (options) => {
+    console.log(options);
+    const str = options?.reduce((a: any, b: any) => {
+      return a + (a ? '/' : '') + b.label;
+    }, '');
+    setUnloadingFarmDesc(str);
+  };
   const basicProps = {
     ...orderDetailProps,
+    getLoadingFarmOptions,
+    getUnloadingFarmOptions,
   };
   const goodsProps = {
     ...orderDetailProps,
@@ -216,6 +234,20 @@ export default function DispatchPage(props: object) {
     }
     if (params?.orderInfo?.unloadingFarmId?.includes('_add')) {
       params.orderInfo.unloadingFarmId = '-1';
+    }
+    if (
+      loadingFarmDesc &&
+      loadingFarmDesc !== params.orderInfo.loadingFarmDesc &&
+      loadingFarmDesc.includes(params.orderInfo.loadingFarm)
+    ) {
+      params.orderInfo.loadingFarmDesc = loadingFarmDesc;
+    }
+    if (
+      unloadingFarmDesc &&
+      unloadingFarmDesc !== params.orderInfo.unloadingFarmDesc &&
+      unloadingFarmDesc.includes(params.orderInfo.unloadingFarm)
+    ) {
+      params.orderInfo.unloadingFarmDesc = unloadingFarmDesc;
     }
     params.orderNode = params?.orderNode?.map((val: any) => {
       if (val.id?.toString().includes('_add_')) val.id = null;
