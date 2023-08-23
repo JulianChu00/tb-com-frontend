@@ -7,7 +7,7 @@
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
-import { Popconfirm, Modal, Select, Tooltip, message, InputNumber } from 'antd';
+import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Space } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
@@ -1420,7 +1420,7 @@ function FeedTable(props: any, ref: any) {
       title: '操作',
       dataIndex: 'action',
       key: 'action',
-      width: 100,
+      width: 120,
       align: align,
       search: false,
       fixed: 'right',
@@ -1428,167 +1428,171 @@ function FeedTable(props: any, ref: any) {
         const { stateCode } = record;
         return (
           <div>
-            {editRowkey === record.id && (isZHBCheck || isCWBCheck) ? (
-              <div
-                style={{ color: 'red', cursor: 'pointer' }}
-                onMouseLeave={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                }}
-                onClick={() => {
-                  handleSaveRow(record);
-                }}
-              >
-                保存
-              </div>
-            ) : (
-              ''
-            )}
-            {/* 综合部物流专员 */}
-            {[1, 2].includes(stateCode) && isZHBCheck ? (
-              <Popconfirm
-                title="确定保存数据并核对吗?"
-                onConfirm={() => {
-                  handleSapSave({ ...record, buttonType: 'composite' });
-                  // handleCompositeSubmit(record);
-                }}
-                okButtonProps={{
-                  onMouseLeave: (e) => {
+            <Space>
+              {editRowkey === record.id && (isZHBCheck || isCWBCheck) ? (
+                <div
+                  style={{ color: 'red', cursor: 'pointer' }}
+                  onMouseLeave={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
-                  },
-                }}
-                cancelButtonProps={{
-                  onMouseLeave: (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                  },
-                }}
-                okText="确定"
-                cancelText="取消"
-              >
-                <span style={{ color: '#1890ff', cursor: 'pointer' }}>核对完成</span>
-              </Popconfirm>
-            ) : (
-              ''
-            )}
-            {/*  财务部会计*/}
-            {[3, 4].includes(stateCode) && isCWBCheck ? (
-              <Popconfirm
-                title="确定保存数据并核对吗?"
-                onConfirm={() => {
-                  handleSapSave({ ...record, buttonType: 'finance' });
-
-                  // handleFinanceSubmit(record);
-                }}
-                okButtonProps={{
-                  onMouseLeave: (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                  },
-                }}
-                cancelButtonProps={{
-                  onMouseLeave: (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                  },
-                }}
-                okText="确定"
-                cancelText="取消"
-              >
-                <span style={{ color: '#1890ff', cursor: 'pointer' }}>财务复核</span>
-              </Popconfirm>
-            ) : (
-              ''
-            )}
-            {[5, 6].includes(stateCode) && isCWBCheck ? (
-              <Popconfirm
-                title="确定保存数据并上传SAP吗?"
-                onConfirm={() => {
-                  handleSapSave({ ...record, buttonType: 'sap' });
-
-                  // handleSapSubmit(record);
-                }}
-                okButtonProps={{
-                  onMouseLeave: (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                  },
-                }}
-                cancelButtonProps={{
-                  onMouseLeave: (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                  },
-                }}
-                okText="确定"
-                cancelText="取消"
-              >
-                <span style={{ color: '#1890ff', cursor: 'pointer' }}>上传SAP</span>
-              </Popconfirm>
-            ) : (
-              ''
-            )}
-            {stateCode == 7 && isCWBCheck ? (
-              <Popconfirm
-                title="确定保存数据并再次修订吗?"
-                onConfirm={() => {
-                  handleSapSave({ ...record, buttonType: 'rollback' });
-
-                  // handlePigRollback(record);
-                }}
-                okButtonProps={{
-                  onMouseLeave: (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                  },
-                }}
-                cancelButtonProps={{
-                  onMouseLeave: (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                  },
-                }}
-                okText="确定"
-                cancelText="取消"
-              >
-                <span style={{ color: '#ccc', cursor: 'pointer' }}>再次修订</span>
-              </Popconfirm>
-            ) : (
-              ''
-            )}
-            {isZHBCheck || isCWBCheck ? (
-              <div
-                style={{ color: '#1890ff', cursor: 'pointer' }}
-                onMouseLeave={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                }}
-                onClick={() => {
-                  handlesetManualCalculation(record);
-                }}
-              >
-                人工计算
-              </div>
-            ) : (
-              ''
-            )}
-            {([1, 2].includes(stateCode) && isZHBCheck) ||
-            ([3, 4, 5, 6].includes(stateCode) && isCWBCheck) ? (
-              <div style={{ color: '#1890ff', cursor: 'pointer' }}>
-                <Popconfirm
-                  placement="topRight"
-                  title="是否确认删除结算单及相关联的其他结算单？"
-                  okText="确认"
-                  cancelText="取消"
-                  onConfirm={() => handleResetSettlement([record.transportOrderNo])}
+                  }}
+                  onClick={() => {
+                    handleSaveRow(record);
+                  }}
                 >
-                  重算
+                  保存
+                </div>
+              ) : (
+                ''
+              )}
+              {/* 综合部物流专员 */}
+              {[1, 2].includes(stateCode) && isZHBCheck ? (
+                <Popconfirm
+                  title="确定保存数据并核对吗?"
+                  onConfirm={() => {
+                    handleSapSave({ ...record, buttonType: 'composite' });
+                    // handleCompositeSubmit(record);
+                  }}
+                  okButtonProps={{
+                    onMouseLeave: (e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                    },
+                  }}
+                  cancelButtonProps={{
+                    onMouseLeave: (e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                    },
+                  }}
+                  okText="确定"
+                  cancelText="取消"
+                >
+                  <span style={{ color: '#1890ff', cursor: 'pointer' }}>核对完成</span>
                 </Popconfirm>
-              </div>
-            ) : (
-              ''
-            )}
+              ) : (
+                ''
+              )}
+              {/*  财务部会计*/}
+              {[3, 4].includes(stateCode) && isCWBCheck ? (
+                <Popconfirm
+                  title="确定保存数据并核对吗?"
+                  onConfirm={() => {
+                    handleSapSave({ ...record, buttonType: 'finance' });
+
+                    // handleFinanceSubmit(record);
+                  }}
+                  okButtonProps={{
+                    onMouseLeave: (e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                    },
+                  }}
+                  cancelButtonProps={{
+                    onMouseLeave: (e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                    },
+                  }}
+                  okText="确定"
+                  cancelText="取消"
+                >
+                  <span style={{ color: '#1890ff', cursor: 'pointer' }}>财务复核</span>
+                </Popconfirm>
+              ) : (
+                ''
+              )}
+              {[5, 6].includes(stateCode) && isCWBCheck ? (
+                <Popconfirm
+                  title="确定保存数据并上传SAP吗?"
+                  onConfirm={() => {
+                    handleSapSave({ ...record, buttonType: 'sap' });
+
+                    // handleSapSubmit(record);
+                  }}
+                  okButtonProps={{
+                    onMouseLeave: (e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                    },
+                  }}
+                  cancelButtonProps={{
+                    onMouseLeave: (e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                    },
+                  }}
+                  okText="确定"
+                  cancelText="取消"
+                >
+                  <span style={{ color: '#1890ff', cursor: 'pointer' }}>上传SAP</span>
+                </Popconfirm>
+              ) : (
+                ''
+              )}
+              {stateCode == 7 && isCWBCheck ? (
+                <Popconfirm
+                  title="确定保存数据并再次修订吗?"
+                  onConfirm={() => {
+                    handleSapSave({ ...record, buttonType: 'rollback' });
+
+                    // handlePigRollback(record);
+                  }}
+                  okButtonProps={{
+                    onMouseLeave: (e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                    },
+                  }}
+                  cancelButtonProps={{
+                    onMouseLeave: (e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                    },
+                  }}
+                  okText="确定"
+                  cancelText="取消"
+                >
+                  <span style={{ color: '#ccc', cursor: 'pointer' }}>再次修订</span>
+                </Popconfirm>
+              ) : (
+                ''
+              )}
+            </Space>
+            <Space>
+              {isZHBCheck || isCWBCheck ? (
+                <div
+                  style={{ color: '#1890ff', cursor: 'pointer' }}
+                  onMouseLeave={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  }}
+                  onClick={() => {
+                    handlesetManualCalculation(record);
+                  }}
+                >
+                  人工计算
+                </div>
+              ) : (
+                ''
+              )}
+              {([1, 2].includes(stateCode) && isZHBCheck) ||
+              ([3, 4, 5, 6].includes(stateCode) && isCWBCheck) ? (
+                <div style={{ color: '#1890ff', cursor: 'pointer' }}>
+                  <Popconfirm
+                    placement="topRight"
+                    title="是否确认删除结算单及相关联的其他结算单？"
+                    okText="确认"
+                    cancelText="取消"
+                    onConfirm={() => handleResetSettlement([record.transportOrderNo])}
+                  >
+                    重算
+                  </Popconfirm>
+                </div>
+              ) : (
+                ''
+              )}
+            </Space>
           </div>
         );
       },
