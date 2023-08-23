@@ -17,12 +17,10 @@
   :global(.ant-pro-list-row.ant-pro-list-row-selected) {
     border: 1px solid #89d0f1;
   }
-  :global(.toolbar) {
-    :global(.ant-space-horizontal) {
-      flex: 1;
-      :global(.ant-space-item:last-child) {
-        width: 100%;
-      }
+  :global(.toolbar .ant-space-horizontal:first-child) {
+    flex: 1;
+    :global(.ant-space-item:last-child) {
+      width: 100%;
     }
   }
   :global(.ant-pro-table-list-toolbar-right) {
