@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2023-08-23 17:18:01
+ * @LastEditTime: 2023-08-23 17:28:36
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -85,7 +85,6 @@ export default function MileageCost(props: any) {
   const freightInfo = mileageAndFeeInfo.freightInfo || {};
   const { orderType } = orderInfo;
   const isPigOrder = ['2', '3', '5'].includes(orderType); // 猪订单
-  const isSZPigOrder = ['2'].includes(orderType); // 生猪订单
   const publish = usePublish();
   // 根据车牌获取颜色
   const handleGPS = (type: string, isGo: boolean) => {
@@ -805,7 +804,7 @@ export default function MileageCost(props: any) {
                 }}
               />
             </Descriptions.Item>
-            {isFound(currentUser, rightRole, isSZPigOrder) || isAdmin ? (
+            {isFound(currentUser, rightRole, isPigOrder) || isAdmin ? (
               <Descriptions.Item
                 label={
                   <>
@@ -896,7 +895,7 @@ export default function MileageCost(props: any) {
                 }}
               />
             </Descriptions.Item>
-            {isFound(currentUser, rightRole, isSZPigOrder) || isAdmin ? (
+            {isFound(currentUser, rightRole, isPigOrder) || isAdmin ? (
               <Descriptions.Item
                 label={
                   <>
