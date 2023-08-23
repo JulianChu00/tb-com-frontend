@@ -204,14 +204,12 @@ export default function DispatchPage(props: object) {
     focus,
   };
   const getLoadingFarmOptions = (options) => {
-    console.log(options);
     const str = options?.reduce((a: any, b: any) => {
       return a + (a ? '/' : '') + b.label;
     }, '');
     setLoadingFarmDesc(str);
   };
   const getUnloadingFarmOptions = (options) => {
-    console.log(options);
     const str = options?.reduce((a: any, b: any) => {
       return a + (a ? '/' : '') + b.label;
     }, '');

@@ -1842,7 +1842,7 @@ function PigTable(props: any, ref: any) {
                   cancelText="取消"
                   onConfirm={() => handleResetSettlement([record.transportOrderNo])}
                 >
-                  重新结算
+                  重算
                 </Popconfirm>
               </div>
             ) : (

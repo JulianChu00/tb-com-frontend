@@ -248,9 +248,8 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
             />
             {/* 货物信息 */}
             <div className={styles.goodsWrap}>
-              {String(transportTimes)
-                .repeat(transportTimes)
-                .split('')
+              {Array(transportTimes)
+                .fill(0)
                 .map((val, idx) => {
                   return (
                     <div key={idx} className={styles.batchGoods}>
@@ -279,9 +278,8 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
           >
             {/* 货物信息 */}
             <div className={styles.goodsWrap}>
-              {String(transportTimes)
-                .repeat(transportTimes)
-                .split('')
+              {Array(transportTimes)
+                .fill(0)
                 .map((val, idx) => {
                   return (
                     <div key={idx} className={styles.batchGoods}>
