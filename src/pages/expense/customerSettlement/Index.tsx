@@ -82,6 +82,7 @@ export default function Index(props: any) {
       />
       <Tabs
         activeKey={currentKey}
+        size="small"
         onChange={(key) => {
           setCurrentKey(key);
         }}

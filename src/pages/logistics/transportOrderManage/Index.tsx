@@ -8,8 +8,18 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { ActionType, GridContent, ProFormInstance, ProList } from '@ant-design/pro-components';
-import { Button, Space, Modal, Select, message, Radio, Dropdown, AutoComplete } from 'antd';
-import { SwapOutlined } from '@ant-design/icons';
+import {
+  Button,
+  Space,
+  Modal,
+  Select,
+  message,
+  Radio,
+  Dropdown,
+  AutoComplete,
+  Tooltip,
+} from 'antd';
+import { FullscreenExitOutlined, FullscreenOutlined, SwapOutlined } from '@ant-design/icons';
 import styles from './transportOrderStyle.less';
 import { getCompanyOrigin } from '@/services/Basic';
 
@@ -20,6 +30,8 @@ import {
   infoType,
   orderTypeList,
   transportStatusColor,
+  orderTypeListSimp,
+  orderTypeListColor,
 } from '@/utils/common';
 import {
   getTransportOrderList,
@@ -78,6 +90,7 @@ export default function Index(props: any) {
   const [allUnloadingFarm, setAllUnloadingFarm] = useState([]); // 所有卸货场
   const [operationStatus, setOperationStatus] = useState('all'); //运输已完成--状态切换
   const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场数据
+  const [fullScreen, setFullScreen] = useState(false);
   const [loadingFarm, setLoadingFarm] = useState({
     label: '',
     value: '',
@@ -291,6 +304,27 @@ export default function Index(props: any) {
     const data = res.data;
     setCompanyList(data);
   };
+  const handleFullScreen = () => {
+    if (fullScreen) {
+      document?.exitFullscreen?.();
+      //兼容火狐
+      document?.mozCancelFullScreen?.();
+      //兼容谷歌等
+      document?.webkitExitFullscreen?.();
+      //兼容IE
+      document?.msExitFullscreen?.();
+    } else {
+      document?.documentElement?.RequestFullScreen?.();
+      //兼容火狐
+      document?.documentElement?.mozRequestFullScreen?.();
+      //兼容谷歌等可以webkitRequestFullScreen也可以webkitRequestFullscreen
+      document?.documentElement?.webkitRequestFullScreen?.();
+      //兼容IE,只能写msRequestFullscreen
+      document?.documentElement?.msRequestFullscreen?.();
+    }
+    // setFullScreen(!fullScreen);
+    // tableRender?.();
+  };
   useEffect(() => {
     if (from) {
       formRef.current?.setFieldsValue({ dispatcher: dispatcher });
@@ -306,6 +340,30 @@ export default function Index(props: any) {
     getUserRegionList();
     getAllFactory();
     getCompanyList();
+    document?.addEventListener('fullscreenchange', function (e) {
+      setFullScreen(!!document.fullscreenElement);
+    });
+    // 兼容谷歌
+    document?.addEventListener('webkitfullscreenchange', function (e) {
+      /*code*/
+      setFullScreen(!!document.fullscreenElement);
+    });
+    // 兼容火狐
+    document?.addEventListener('mozfullscreenchange', function (e) {
+      /*code*/
+      setFullScreen(!!document.fullscreenElement);
+    });
+    // 兼容IE
+    document?.addEventListener('MSFullscreenChange', function (e) {
+      /*code*/
+      setFullScreen(!!document.fullscreenElement);
+    });
+    return () => {
+      document?.removeEventListener('fullscreenchange', () => {});
+      document?.removeEventListener('webkitfullscreenchange', () => {});
+      document?.removeEventListener('mozfullscreenchange', () => {});
+      document?.removeEventListener('MSFullscreenChange', () => {});
+    };
   }, []);
 
   // 缓存组件激活时触发
@@ -408,34 +466,47 @@ export default function Index(props: any) {
             search: false,
             render: (_, row) => {
               return (
-                <img
-                  src={row.avatar ? row.avatar : `${IMAGE_PATH}/car.webp`}
-                  style={{ width: 150, height: 100 }}
-                />
+                <div className={styles.carNo}>{`${row.carNo?.slice(0, 2)}·${row.carNo?.slice(
+                  2,
+                  row.carNo.length,
+                )}`}</div>
               );
             },
           },
           title: {
             title: '订单编号',
             dataIndex: 'transportOrderNo',
-            search: true,
+            search: false,
             render: (_, row) => {
-              const { transportOrderNo, createTime, specialSwitch, emptyMileage } = row;
+              const { transportOrderNo, loadingTime, unLoadingTime, specialSwitch, emptyMileage } =
+                row;
               return (
-                <Space size={20} className={styles.title}>
-                  <span>运输单编号【{transportOrderNo || '--'}】</span>
-                  <span>时间【{createTime || '--'}】</span>
-                  {specialSwitch == 1 ? (
-                    <SwapOutlined style={{ fontSize: '20px', color: 'rgb(48, 148, 252)' }} />
-                  ) : (
-                    <></>
-                  )}
-                  {emptyMileage ? (
-                    <img style={{ width: '16px' }} src={`${IMAGE_PATH}/balloon.png`}></img>
-                  ) : (
-                    ''
-                  )}
-                </Space>
+                <>
+                  {/* 业务类型角标样式 */}
+                  <div
+                    className={styles.type}
+                    style={{ borderTop: `52px solid ${orderTypeListColor[row.orderType]}` }}
+                  />
+                  <div className={styles.orderType}>{orderTypeListSimp[row.orderType]}</div>
+                  <Space size={20} className={styles.title}>
+                    <div>
+                      运单号【
+                      {transportOrderNo || '-'}】, 期望卸货日期【
+                      {loadingTime?.split(' ')?.[0] || '-'}】, 装货日期【
+                      {unLoadingTime?.split(' ')?.[0] || '-'}】
+                    </div>
+                    {specialSwitch == 1 ? (
+                      <SwapOutlined style={{ fontSize: '20px', color: 'rgb(48, 148, 252)' }} />
+                    ) : (
+                      <></>
+                    )}
+                    {emptyMileage ? (
+                      <img style={{ width: '16px' }} src={`${IMAGE_PATH}/balloon.png`}></img>
+                    ) : (
+                      ''
+                    )}
+                  </Space>
+                </>
               );
             },
           },
@@ -443,57 +514,49 @@ export default function Index(props: any) {
             search: false,
             render: (_, row) => {
               const {
-                orderTypeDesc,
                 carrierName,
-                carNo,
                 driverName,
                 telephone,
-                loadingAddress,
                 loadingTime,
-                unLoadingAddress,
                 unLoadingTime,
+                loadingFarm,
+                unloadingFarm,
+                transportGoodsList,
               } = row;
+              const goodsInfo =
+                transportGoodsList?.reduce((a: any, b: any) => {
+                  return (
+                    a + `${b.goodsType + '-' + (Number(b.goodsAvgWeight) / 1000).toFixed(2)}吨、`
+                  );
+                }, '') || '';
               return (
                 <div>
-                  <div className={styles.lineInfo}>
-                    <Space size={20}>
-                      <span style={{ color: 'rgb(44, 101, 247)' }}>{orderTypeDesc}</span>
-                      <div>
-                        承运商：
-                        <span style={{ color: 'rgb(44, 101, 247)' }}>{carrierName || '--'}</span>
-                      </div>
-                      <div>
-                        车牌号：<span style={{ color: 'rgb(44, 101, 247)' }}>{carNo || '--'}</span>
-                      </div>
-                      <div>
-                        驾驶员：
-                        <span style={{ color: 'rgb(44, 101, 247)' }}>{driverName || '--'}</span>
-                      </div>
-                      <div>
-                        联系方式：
-                        <span style={{ color: 'rgb(44, 101, 247)' }}>{telephone || '--'}</span>
-                      </div>
-                    </Space>
-                  </div>
-                  <div>
-                    <Space size={0}>
-                      <span>【装货地点：{loadingAddress || '--'}】</span>
-                      <span>-</span>
-                      <span>【装货时间：{loadingTime || '--'}】</span>
-                    </Space>
-                  </div>
-                  <div>
-                    <Space size={0}>
-                      <span>【卸货地点：{unLoadingAddress || '--'}】</span>
-                      <span>-</span>
-                      <span>【卸货时间：{unLoadingTime || '--'}】</span>
-                    </Space>
+                  <div className={styles.label}>
+                    <div>
+                      驾驶员【
+                      <span style={{ color: 'rgb(44, 101, 247)' }}>
+                        {driverName || '-'}-{telephone || '-'}
+                      </span>
+                      】，管理公司【
+                      {carrierName || '-'}】
+                    </div>
+                    <div>
+                      装货场【
+                      <span style={{ color: 'rgb(44, 101, 247)' }}>{loadingFarm || '-'}</span>
+                      】，司机装货时间【{loadingTime || '-'}】，货物【
+                      {goodsInfo?.slice(0, goodsInfo.length - 1) || '-'}】
+                    </div>
+                    <div>
+                      卸货场【
+                      <span style={{ color: 'rgb(44, 101, 247)' }}>{unloadingFarm || '-'}</span>
+                      】，司机卸货时间【{unLoadingTime || '-'}
+                      】，货物【{goodsInfo?.slice(0, goodsInfo.length - 1) || '-'}】
+                    </div>
                   </div>
                 </div>
               );
             },
           },
-
           actions: {
             render: (text, row) => [
               <div key="btnGroup">
@@ -573,64 +636,42 @@ export default function Index(props: any) {
                 >
                   查看运输单
                 </Button>
+                <div
+                  style={{
+                    position: 'absolute',
+                    bottom: 10,
+                    width: 150,
+                    right: 10,
+                    fontWeight: 600,
+                  }}
+                >
+                  {row.createTime}
+                </div>
               </div>,
             ],
             search: false,
             cardActionProps: 'extra',
           },
-          orderType: {
-            // 自己扩展的字段，主要用于筛选，不在列表中显示
-            title: '业务类型',
-            valueType: 'select',
-            valueEnum: orderTypeList,
-            initialValue: '0',
+          zhc: {
+            title: '装货场',
             width: 150,
             ellipsis: true,
-          },
-          createTime: {
-            title: '创建时间',
-            ellipsis: true,
-            width: 150,
-            valueType: 'dateRange',
-            fieldProps: {
-              ranges: { ...DATE_RANGE },
+            align: 'center',
+            hideInTable: true,
+            dataIndex: 'zhc',
+            renderFormItem: () => {
+              return (
+                <CustomCascader
+                  style={{ minWidth: 120, width: '100%' }}
+                  options={allLevelLoadingFactory}
+                  placeholder="请选择或模糊搜索"
+                  addplaceholder="手动录入选项"
+                  newValue={{ label: loadingFarm?.label, value: loadingFarm?.value }}
+                  onChange={(value, option) => changeLoadingFarm(option)}
+                  isHiddenInput={true}
+                />
+              );
             },
-            initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
-          },
-          dispatcher: {
-            // 自己扩展的字段，主要用于筛选，不在列表中显示
-            title: '调度员',
-            width: 150,
-            ellipsis: true,
-          },
-          carNo: {
-            // 自己扩展的字段，主要用于筛选，不在列表中显示
-            title: '车牌号码',
-            width: 150,
-            ellipsis: true,
-          },
-          // telephone: {
-          //   // 自己扩展的字段，主要用于筛选，不在列表中显示
-          //   title: '手机号',
-          //   width: 150,
-          //   ellipsis: true,
-          // },
-          manageCompanyCodeList: {
-            title: '管理公司',
-            valueType: 'select',
-            fieldProps: {
-              mode: 'multiple',
-              maxTagCount: 1,
-            },
-            valueEnum: formatCompanyData(companyList),
-          },
-          unLoadingTime: {
-            title: '卸货时间',
-            ellipsis: true,
-            width: 150,
-            valueType: 'dateRange',
-            ranges: { ...DATE_RANGE },
-            // initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
           },
           unLoadingPlace: {
             title: '卸货场',
@@ -657,50 +698,56 @@ export default function Index(props: any) {
             //   );
             // },
           },
-          deptNo: {
-            title: '订单发起部门',
+          carNo: {
+            // 自己扩展的字段，主要用于筛选，不在列表中显示
+            title: '车牌号码',
             width: 150,
             ellipsis: true,
-            align: 'center',
-            hideInTable: true,
-            dataIndex: 'deptNo',
-            formItemProps: { label: '组织&部门' },
+          },
+          orderType: {
+            // 自己扩展的字段，主要用于筛选，不在列表中显示
+            title: '业务类型',
             valueType: 'select',
-            valueEnum: formatDept(deptList),
-            /* renderFormItem: () => {
-              return (
-                <div style={{ width: '100%' }}>
-                  <OrganizationTreeSelect
-                    showSearch={true}
-                    onChange={(val: []) => {
-                      setDeptNo(val?.[0]?.id);
-                    }}
-                  />
-                </div>
-              );
-            }, */
-          },
-          zhc: {
-            title: '装货场',
+            valueEnum: orderTypeList,
+            initialValue: '0',
             width: 150,
             ellipsis: true,
-            align: 'center',
-            hideInTable: true,
-            dataIndex: 'zhc',
-            renderFormItem: () => {
-              return (
-                <CustomCascader
-                  style={{ minWidth: 120, width: '100%' }}
-                  options={allLevelLoadingFactory}
-                  placeholder="请选择或模糊搜索"
-                  addplaceholder="手动录入选项"
-                  newValue={{ label: loadingFarm?.label, value: loadingFarm?.value }}
-                  onChange={(value, option) => changeLoadingFarm(option)}
-                  isHiddenInput={true}
-                />
-              );
-            },
           },
+          createTime: {
+            title: '创建时间',
+            ellipsis: true,
+            width: 150,
+            valueType: 'dateRange',
+            fieldProps: {
+              ranges: { ...DATE_RANGE },
+            },
+            initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
+          },
+          unLoadingTime: {
+            title: '卸货时间',
+            ellipsis: true,
+            width: 150,
+            valueType: 'dateRange',
+            ranges: { ...DATE_RANGE },
+            // initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
+          },
+          transportOrderNo: {
+            title: '订单编号',
+            ellipsis: true,
+            hideInTable: true,
+          },
+          dispatcher: {
+            // 自己扩展的字段，主要用于筛选，不在列表中显示
+            title: '调度员',
+            width: 150,
+            ellipsis: true,
+          },
+          // telephone: {
+          //   // 自己扩展的字段，主要用于筛选，不在列表中显示
+          //   title: '手机号',
+          //   width: 150,
+          //   ellipsis: true,
+          // },
           carrierName: {
             // 自己扩展的字段，主要用于筛选，不在列表中显示
             title: '承运商',
@@ -724,6 +771,38 @@ export default function Index(props: any) {
                 </Select>
               );
             },
+          },
+          manageCompanyCodeList: {
+            title: '管理公司',
+            valueType: 'select',
+            fieldProps: {
+              mode: 'multiple',
+              maxTagCount: 1,
+            },
+            valueEnum: formatCompanyData(companyList),
+          },
+          deptNo: {
+            title: '订单发起部门',
+            width: 150,
+            ellipsis: true,
+            align: 'center',
+            hideInTable: true,
+            dataIndex: 'deptNo',
+            formItemProps: { label: '组织&部门' },
+            valueType: 'select',
+            valueEnum: formatDept(deptList),
+            /* renderFormItem: () => {
+              return (
+                <div style={{ width: '100%' }}>
+                  <OrganizationTreeSelect
+                    showSearch={true}
+                    onChange={(val: []) => {
+                      setDeptNo(val?.[0]?.id);
+                    }}
+                  />
+                </div>
+              );
+            }, */
           },
         }}
         toolbar={{
@@ -772,6 +851,12 @@ export default function Index(props: any) {
             },
           },
           actions: [
+            <Tooltip key="fullScreen" title={fullScreen ? '退出全屏' : '全屏展示'}>
+              <Button
+                icon={fullScreen ? <FullscreenExitOutlined /> : <FullscreenOutlined />}
+                onClick={handleFullScreen}
+              />
+            </Tooltip>,
             // <div key="export" style={{ textAlign: 'end' }}>
             //   <Button
             //     type="primary"

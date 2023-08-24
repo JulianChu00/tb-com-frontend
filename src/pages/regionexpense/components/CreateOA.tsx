@@ -77,7 +77,7 @@ const App: React.FC<OAProps> = (props) => {
           <Radio value="0">未提交</Radio>
           <Radio value="1">已提交</Radio>
         </Radio.Group>
-        <span className={styles.remark}>*默认显示未提交创建付款申请的结算单</span>
+        {/* <span className={styles.remark}>*默认显示未提交创建付款申请的结算单</span> */}
       </Space>
     </>
   );

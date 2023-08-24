@@ -15,14 +15,16 @@ type PropsOption = {
   addplaceholder?: string;
   newValue: any;
   isHiddenInput?: boolean;
+  getOptions?: (data: any) => void;
 };
 // 处理option，递归构造valueMap
 const valueMap = {};
 function loops(list, parent?) {
-  return (list || []).map(({ children, value }) => {
+  return (list || []).map(({ children, value, label }) => {
     const node = (valueMap[value] = {
       parent,
       value,
+      label,
     });
     node.children = loops(children, node);
     return node;
@@ -33,7 +35,7 @@ function getPath(val: any) {
   const path = [];
   let current = valueMap[val];
   while (current) {
-    path.unshift(current.value);
+    path.unshift({ value: current.value, label: current.label });
     current = current.parent;
   }
   return path;
@@ -48,7 +50,7 @@ function clear(obj: any) {
 }
 let isBlur = false;
 const CustomCascader: React.FC<PropsOption & CascaderProps<DefaultOptionType>> = (props) => {
-  const { addplaceholder, newValue, isHiddenInput, ...rest } = props;
+  const { addplaceholder, newValue, isHiddenInput, getOptions, ...rest } = props;
   const [items, setItems] = useState<any>(rest?.options);
   const [name, setName] = useState('');
   const [defaultVal, setDefaultVal] = useState<any>([]);
@@ -79,7 +81,9 @@ const CustomCascader: React.FC<PropsOption & CascaderProps<DefaultOptionType>> =
         clear(valueMap);
         loops([...items, new_item]);
       }
-      const val = getPath(newValue?.value);
+      const option = getPath(newValue?.value);
+      const val = option?.map((it) => it.value);
+      getOptions?.(option);
       setDefaultVal(val);
     }
     return () => {};
