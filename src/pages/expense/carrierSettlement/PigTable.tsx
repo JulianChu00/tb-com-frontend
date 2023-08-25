@@ -172,6 +172,7 @@ function PigTable(props: any, ref: any) {
   const formRef = useRef<ProFormInstance>(); //表格表单
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
   const [selectedRows, setSelectedRows] = useState([]); //选中表格数据
+  const [abnormalStatus, setAbnormalStatus] = useState(1);
 
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
@@ -256,6 +257,8 @@ function PigTable(props: any, ref: any) {
     const { pageNum, pageSize } = pageParams;
     const newPageNum = pageProps?.pageNum;
     const newPageSize = pageProps?.pageSize;
+    const calcStatus = pageProps?.calcStatus;
+    const newCalcStatus = calcStatus || abnormalStatus || 1;
     const queryParams = {
       ...restParams,
       pageNum: newPageNum || pageNum,
@@ -270,6 +273,7 @@ function PigTable(props: any, ref: any) {
         transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
       specialSwitch:
         Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
+      calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
     };
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
@@ -1742,6 +1746,10 @@ function PigTable(props: any, ref: any) {
       },
     },
   ];
+  const filterAbnormal = () => {
+    setAbnormalStatus(abnormalStatus == 1 ? 2 : 1);
+    queryCarrierPigList({ calcStatus: abnormalStatus == 1 ? 2 : 1 });
+  };
   const uploadProps = {
     uploadModalVisible,
     setUploadModalVisible,
@@ -1798,6 +1806,8 @@ function PigTable(props: any, ref: any) {
             isCWBCheck={isCWBCheck}
             isZHBCheck={isZHBCheck}
             selectedRows={selectedRows}
+            filterAbnormal={filterAbnormal}
+            abnormalStatus={abnormalStatus}
           />
         }
         toolBarRender={() => [
