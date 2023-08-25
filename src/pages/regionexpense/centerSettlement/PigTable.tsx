@@ -286,6 +286,7 @@ function PigTable(props: any, ref: any) {
     const newPageNum = pageProps?.pageNum;
     const newPageSize = pageProps?.pageSize;
     const calcStatus = pageProps?.calcStatus;
+    const newCalcStatus = calcStatus || abnormalStatus || 1;
     const queryParams = {
       ...restParams,
       deptIdsStr: currentUserDepts?.[0]?.deptId,
@@ -302,7 +303,7 @@ function PigTable(props: any, ref: any) {
       specialSwitch:
         Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
       paymentFlag,
-      calcStatus: calcStatus || abnormalStatus || 1,
+      calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
     };
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];

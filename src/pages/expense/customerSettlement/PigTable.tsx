@@ -236,6 +236,7 @@ function PigTable(props: any, ref: any) {
     const newPageNum = pageProps?.pageNum;
     const newPageSize = pageProps?.pageSize;
     const calcStatus = pageProps?.calcStatus;
+    const newCalcStatus = calcStatus || abnormalStatus || 1;
     const queryParams = {
       ...restParams,
       pageNum: newPageNum || pageNum,
@@ -250,7 +251,7 @@ function PigTable(props: any, ref: any) {
         transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
       specialSwitch:
         Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
-      calcStatus: calcStatus || abnormalStatus || 1,
+      calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
     };
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
