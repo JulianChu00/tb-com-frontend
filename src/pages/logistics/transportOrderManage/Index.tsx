@@ -232,9 +232,9 @@ export default function Index(props: any) {
         getFormatDate(formParams.unLoadingTime[1], 'YYYY-MM-DD') + ' 23:59:59';
     }
     if (formParams.orderType == '0') delete formParams.orderType;
-    if (formParams.unLoadingPlace) {
-      formParams.unloadingFarm = formParams.unLoadingPlace.toString();
-    }
+    // if (formParams.unLoadingPlace) {
+    //   formParams.unloadingFarm = formParams.unLoadingPlace.toString();
+    // }
     if (formParams.manageCompanyCodeList) {
       formParams.manageCompanyCodeList = formParams.manageCompanyCodeList.join(',');
     }
@@ -245,7 +245,7 @@ export default function Index(props: any) {
     if (deptNo) formParams.deptNo = deptNo;
     delete formParams.createTime;
     delete formParams.unLoadingTime;
-    delete formParams.unLoadingPlace;
+    // delete formParams.unLoadingPlace;
 
     if (operationStatus !== 'all') {
       formParams.operationStatus = operationStatus;
@@ -673,7 +673,7 @@ export default function Index(props: any) {
               );
             },
           },
-          unLoadingPlace: {
+          unloadingFarm: {
             title: '卸货场',
             width: 150,
             ellipsis: true,
