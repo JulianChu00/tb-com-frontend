@@ -118,8 +118,8 @@ export default function TransportOrderDetail(props: object) {
           },
         },
       });
-      if (transportOrderInfo.upLoadFileInfoList) {
-        fileArr = transportOrderInfo.upLoadFileInfoList.map((val: any) => {
+      fileArr =
+        transportOrderInfo.upLoadFileInfoList?.map((val: any) => {
           return {
             res: val,
             fileSize: val.fileSize,
@@ -128,9 +128,9 @@ export default function TransportOrderDetail(props: object) {
             url: val.filePath,
             status: 'done',
           };
-        });
-        setFileList(fileArr);
-      }
+        }) || [];
+
+      setFileList(fileArr);
 
       setOrderStatusObj({
         orderStatus: result.data.transportOrderInfo?.status,
