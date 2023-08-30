@@ -18,6 +18,8 @@ import {
   Dropdown,
   AutoComplete,
   Tooltip,
+  Image,
+  Divider,
 } from 'antd';
 import { FullscreenExitOutlined, FullscreenOutlined, SwapOutlined } from '@ant-design/icons';
 import styles from './transportOrderStyle.less';
@@ -71,6 +73,7 @@ function formatCompanyData(data: any) {
   return obj;
 }
 export default function Index(props: any) {
+  const envHost = sessionStorage.getItem('host');
   const ref = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
   const { dispatcher, from, status, operationStatus: operateStatus } = props.location.query; // url传递的参数
@@ -91,6 +94,8 @@ export default function Index(props: any) {
   const [operationStatus, setOperationStatus] = useState('all'); //运输已完成--状态切换
   const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场数据
   const [fullScreen, setFullScreen] = useState(false);
+  const [abnormalVisible, setAbnormalVisible] = useState(false);
+  const [curRow, setCurRow] = useState({});
   const [loadingFarm, setLoadingFarm] = useState({
     label: '',
     value: '',
@@ -627,15 +632,30 @@ export default function Index(props: any) {
                     </Select>
                   </div>
                 </div>
-                <Button
-                  key={row.id}
-                  type="primary"
-                  onClick={() => {
-                    toTransportDetail(row.transportOrderNo);
-                  }}
-                >
-                  查看运输单
-                </Button>
+                <Space>
+                  {row.errorFiles ? (
+                    <Button
+                      key={row.id}
+                      type="primary"
+                      onClick={() => {
+                        setAbnormalVisible(true);
+                        setCurRow(row);
+                      }}
+                    >
+                      查看异常
+                    </Button>
+                  ) : null}
+
+                  <Button
+                    key={row.id}
+                    type="primary"
+                    onClick={() => {
+                      toTransportDetail(row.transportOrderNo);
+                    }}
+                  >
+                    查看运输单
+                  </Button>
+                </Space>
                 <div
                   style={{
                     position: 'absolute',
@@ -875,6 +895,35 @@ export default function Index(props: any) {
           ],
         }}
       />
+      {/* 查看异常弹窗 */}
+      <Modal
+        title="异常情况"
+        closable={true}
+        // className={styles.btn}
+        destroyOnClose={true}
+        centered={true}
+        visible={abnormalVisible}
+        footer={null}
+        onCancel={() => setAbnormalVisible(false)}
+      >
+        <div>
+          <Image.PreviewGroup>
+            <Space>
+              {curRow?.errorFiles?.split(';')?.map((val: any) => {
+                return (
+                  <Image
+                    key={val}
+                    width={100}
+                    src={`${envHost}logistics/fileUploadBase/download?id=${val}`}
+                  />
+                );
+              })}
+            </Space>
+          </Image.PreviewGroup>
+          <Divider />
+          <div>{curRow.transportInfo || ''}</div>
+        </div>
+      </Modal>
       {/* 导出弹窗 */}
       <Modal
         title="文件导出"
