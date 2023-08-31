@@ -114,22 +114,19 @@ export default function DispatchTableDetail(props: any) {
         text,
         { mileageAttachmentValue, outboundAttachmentValue, attachmentValue, attachmentRequired },
       ) => {
-        const attachment: any =
-          (mileageAttachmentValue ? mileageAttachmentValue + ';' : '') +
-          (outboundAttachmentValue ? outboundAttachmentValue + ';' : '') +
-          (attachmentValue ?? '');
-        return attachment && attachmentRequired == 1 ? (
-          <Badge
-            size="small"
-            count={attachment.split(';')?.length > 1 ? attachment.split(';')?.length : 0}
-          >
+        const mileageAttachment: any = mileageAttachmentValue?.split(';') ?? [];
+        const outboundAttachment: any = outboundAttachmentValue?.split(';') ?? [];
+        const attachment: any = attachmentValue?.split(';') ?? [];
+        const attachmentArr: any = mileageAttachment.concat(outboundAttachment).concat(attachment);
+        return attachmentArr.length && attachmentRequired == 1 ? (
+          <Badge size="small" count={attachmentArr.length > 1 ? attachmentArr.length : 0}>
             <Image
               preview={{ visible: false }}
               width={80}
               height={50}
-              src={`${envHost}logistics/fileUploadBase/download?id=${attachment.split(';')?.[0]}`}
+              src={`${envHost}logistics/fileUploadBase/download?id=${attachmentArr?.[0]}`}
               onClick={() => {
-                setImgIds(attachment.split(';'));
+                setImgIds(attachmentArr);
                 setTimeout(() => {
                   setVisible(true);
                 }, 100);
