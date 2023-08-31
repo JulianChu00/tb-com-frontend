@@ -110,16 +110,27 @@ export default function DispatchTableDetail(props: any) {
       dataIndex: 'attachmentValue',
       key: 'attachmentValue',
       align: 'center',
-      render: (text, record) => {
-        return text && record.attachmentRequired == 1 ? (
-          <Badge size="small" count={text.split(';')?.length > 1 ? text.split(';')?.length : 0}>
+      render: (
+        text,
+        { mileageAttachmentValue, outboundAttachmentValue, attachmentValue, attachmentRequired },
+      ) => {
+        const mileageAttachment: any = mileageAttachmentValue
+          ? mileageAttachmentValue?.split(';')
+          : [];
+        const outboundAttachment: any = outboundAttachmentValue
+          ? outboundAttachmentValue?.split(';')
+          : [];
+        const attachment: any = attachmentValue ? attachmentValue?.split(';') : [];
+        const attachmentArr: any = mileageAttachment.concat(outboundAttachment).concat(attachment);
+        return attachmentArr.length && attachmentRequired == 1 ? (
+          <Badge size="small" count={attachmentArr.length > 1 ? attachmentArr.length : 0}>
             <Image
               preview={{ visible: false }}
               width={80}
               height={50}
-              src={`${envHost}logistics/fileUploadBase/download?id=${text.split(';')?.[0]}`}
+              src={`${envHost}logistics/fileUploadBase/download?id=${attachmentArr?.[0]}`}
               onClick={() => {
-                setImgIds(text.split(';'));
+                setImgIds(attachmentArr);
                 setTimeout(() => {
                   setVisible(true);
                 }, 100);
