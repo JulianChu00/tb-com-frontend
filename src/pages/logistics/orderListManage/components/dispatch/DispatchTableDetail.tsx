@@ -114,9 +114,9 @@ export default function DispatchTableDetail(props: any) {
         text,
         { mileageAttachmentValue, outboundAttachmentValue, attachmentValue, attachmentRequired },
       ) => {
-        const mileageAttachment: any = mileageAttachmentValue?.split(';') ?? [];
-        const outboundAttachment: any = outboundAttachmentValue?.split(';') ?? [];
-        const attachment: any = attachmentValue?.split(';') ?? [];
+        const mileageAttachment: any = mileageAttachmentValue?.split(';') || [];
+        const outboundAttachment: any = outboundAttachmentValue?.split(';') || [];
+        const attachment: any = attachmentValue?.split(';') || [];
         const attachmentArr: any = mileageAttachment.concat(outboundAttachment).concat(attachment);
         return attachmentArr.length && attachmentRequired == 1 ? (
           <Badge size="small" count={attachmentArr.length > 1 ? attachmentArr.length : 0}>
