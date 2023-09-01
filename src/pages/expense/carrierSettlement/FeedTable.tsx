@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-05-08 12:34:04
+ * @LastEditTime: 2023-09-01 14:52:38
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Input, Space } from 'antd';
@@ -888,8 +888,8 @@ function FeedTable(props: any, ref: any) {
             title={
               <div>
                 <div>运输单时间：{transportOrderTime}</div>
-                <div>承运商-所属公司：{carCarrierName}</div>
-                <div>承运商-管理公司：{carManageCompanyDesc}</div>
+                <div>承运商-所属公司：{carrierName}</div>
+                <div>承运商-管理公司：{manageCompanyDesc}</div>
                 <div>
                   司机：{driverName} 车牌：{plateNumber}
                 </div>
