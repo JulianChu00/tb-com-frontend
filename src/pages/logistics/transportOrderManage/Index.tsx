@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2023-08-11 15:16:50
+ * @LastEditTime: 2023-09-03 17:22:49
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -432,7 +432,14 @@ export default function Index(props: any) {
               params.startTime = getFormatDate(params.createTime[0], 'YYYY-MM-DD') + ' 00:00:00';
               params.endTime = getFormatDate(params.createTime[1], 'YYYY-MM-DD') + ' 23:59:59';
             }
+            if (params.unLoadingTime) {
+              params.unLoadingStartTime =
+                getFormatDate(params.unLoadingTime[0], 'YYYY-MM-DD') + ' 00:00:00';
+              params.unLoadingEndTime =
+                getFormatDate(params.unLoadingTime[1], 'YYYY-MM-DD') + ' 23:59:59';
+            }
             delete params.createTime;
+            delete params.unLoadingTime;
             const orderTypeValue = formProps.form?.getFieldValue('orderType');
             return [
               ...dom,
