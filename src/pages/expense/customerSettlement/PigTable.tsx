@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2023-04-27 15:49:35
+ * @LastEditTime: 2023-09-04 14:21:48
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -41,6 +41,7 @@ import { LeftStatusAction, RightNormalAction } from '../components/TableAction';
 import PaginationIndex from '../components/PaginationIndex';
 import { getSZCheck, getCWBCheck, DEFAULT_FORMAT, getTime, combinationParams } from '../util';
 import { DATE_RANGE } from '@/utils/common';
+import { LoadingG } from '@/components/Loading';
 
 const align = 'center';
 
@@ -171,6 +172,7 @@ function PigTable(props: any, ref: any) {
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]); //选择表格Id
   const [selectedRows, setSelectedRows] = useState([]); //选中表格数据
   const [abnormalStatus, setAbnormalStatus] = useState(1);
+  const [resetLoading, setResetLoading] = useState(false); //重算loading
 
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
@@ -754,7 +756,7 @@ function PigTable(props: any, ref: any) {
 
   // 重新结算
   const handleResetSettlement = (transportOrderNo: any) => {
-    setLoading(true);
+    setResetLoading(true);
     resetSettlement(transportOrderNo)
       .then((res: any) => {
         if (res.code == 200) {
@@ -765,7 +767,7 @@ function PigTable(props: any, ref: any) {
         }
       })
       .finally(() => {
-        setLoading(false);
+        setResetLoading(false);
       });
   };
   // 列表勾选相关
@@ -848,8 +850,8 @@ function PigTable(props: any, ref: any) {
             title={
               <div>
                 <div>运输单时间：{transportOrderTime}</div>
-                <div>承运商-所属公司：{carCarrierName}</div>
-                <div>承运商-管理公司：{carManageCompanyDesc}</div>
+                <div>承运商-所属公司：{carrierName}</div>
+                <div>承运商-管理公司：{manageCompanyDesc}</div>
                 <div>
                   司机：{driverName} 车牌：{plateNumber}
                 </div>
@@ -1864,6 +1866,8 @@ function PigTable(props: any, ref: any) {
   };
   return (
     <GridContent>
+      <LoadingG show={resetLoading} tip="重算中，请稍后" />
+
       {/* 导入 */}
       {uploadModalVisible ? <UploadFile {...uploadProps} /> : ''}
       {/* 节点信息 */}

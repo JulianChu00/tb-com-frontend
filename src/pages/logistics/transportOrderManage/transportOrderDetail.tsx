@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-06-28 10:48:15
+ * @LastEditTime: 2023-08-31 15:19:32
  */
 import { useState, useEffect } from 'react';
 import { CheckCircleFilled, LeftOutlined, UploadOutlined } from '@ant-design/icons';
@@ -257,7 +257,7 @@ export default function TransportOrderDetail(props: object) {
           (ele.addressRequired == 1 && !ele.addressValue) ||
           (ele.mileageRequired == 1 && !ele.mileageValue) ||
           (ele.orderGoodsRequired == 1 && !ele.orderGoodsValue) ||
-          (ele.attachmentRequired == 1 && !ele.attachmentValue)
+          (ele.attachmentRequired == 1 && !ele.attachmentValue && !ele.mileageAttachmentValue &&!ele.outboundAttachmentValue)
         ) {
           return reject([false, '请通知司机完善节点信息后再操作']);
         }
