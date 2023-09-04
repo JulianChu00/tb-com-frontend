@@ -4,13 +4,14 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-08-08 16:08:20
+ * @LastEditTime: 2023-09-04 13:12:48
  */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { LeftOutlined } from '@ant-design/icons';
 import { Space, Button, Modal, message, notification } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import BasicMag from './components/BasicMag';
+import BasicMsgCollapse from './components/BasicMsgCollapse';
 import GoodsTable from './components/GoodsTable';
 import DispatchIndex from './components/dispatch/Index';
 import styles from './dispatchStyle.less';
@@ -875,7 +876,8 @@ export default function DispatchPage(props: object) {
           <></>
         )}
         {/* 基础信息 */}
-        <BasicMag {...basicProps} />
+        {/* <BasicMag {...basicProps} /> */}
+        <BasicMsgCollapse {...basicProps} />
         {/* 货物信息 */}
         <GoodsTable {...goodsProps} />
         {/* 按钮组 */}

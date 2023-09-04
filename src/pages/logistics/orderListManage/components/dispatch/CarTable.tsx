@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-12-28 17:46:27
- * @LastEditTime: 2023-05-12 09:36:18
+ * @LastEditTime: 2023-09-04 09:25:07
  */
 import { useState, useEffect } from 'react';
 import { Button, message, Table, Select, Input, Popconfirm, Switch, Space } from 'antd';
@@ -636,9 +636,15 @@ export default function CarTable(props: any) {
     <div>
       {otherDriverVisible ? <OtherDriverModal {...otherDriverModalProps} /> : ''}
       {actionAble ? (
-        <Button type="primary" onClick={addRow} style={{ marginBottom: '10px' }}>
-          新增一行
-        </Button>
+        <Space>
+          <Button type="primary" onClick={addRow} style={{ marginBottom: '10px' }}>
+            新增一行
+          </Button>
+          <Switch defaultChecked />
+          <span style={{ color: 'red' }}>
+            *开启则此次按照一车多卸场景处理，生成多个运输单并单独结算
+          </span>
+        </Space>
       ) : null}
       <Table
         columns={columns}
