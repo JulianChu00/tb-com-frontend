@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-06-01 14:49:48
+ * @LastEditTime: 2023-09-04 14:17:44
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { InputRef, Space } from 'antd';
@@ -17,6 +17,7 @@ import styles from '../../expense/expenseStyle.less';
 import styles1 from '@/pages/commonStyle.less';
 import moment from 'moment';
 import { openNewRoute, replaceRouteUrl } from '@/utils/utils';
+import { LoadingG } from '@/components/Loading';
 
 import {
   useCallbackState,
@@ -193,6 +194,7 @@ function PigTable(props: any, ref: any) {
   const [costModalOpen, setCostModalOpen] = useState(false);
   const [curRow, setCurRow] = useState({});
   const [abnormalStatus, setAbnormalStatus] = useState(1);
+  const [resetLoading, setResetLoading] = useState(false); //重算loading
 
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
@@ -824,7 +826,7 @@ function PigTable(props: any, ref: any) {
 
   // 重新结算
   const handleResetSettlement = (transportOrderNo: any) => {
-    setLoading(true);
+    setResetLoading(true);
     resetSettlement(transportOrderNo)
       .then((res: any) => {
         if (res.code == 200) {
@@ -835,7 +837,7 @@ function PigTable(props: any, ref: any) {
         }
       })
       .finally(() => {
-        setLoading(false);
+        setResetLoading(false);
       });
   };
   // 列表勾选相关
@@ -1011,6 +1013,8 @@ function PigTable(props: any, ref: any) {
           endPoint,
           carCarrierName, // 车辆的承运商名称
           carManageCompanyDesc, // 车辆管理公司名称
+          carrierName,
+          manageCompanyDesc,
         } = record;
         return (
           <Tooltip
@@ -1018,8 +1022,8 @@ function PigTable(props: any, ref: any) {
             title={
               <div>
                 <div>运输单时间：{transportOrderTime}</div>
-                <div>承运商-所属公司：{carCarrierName}</div>
-                <div>承运商-管理公司：{carManageCompanyDesc}</div>
+                <div>承运商-所属公司：{carrierName}</div>
+                <div>承运商-管理公司：{manageCompanyDesc}</div>
                 <div>
                   司机：{driverName} 车牌：{plateNumber}
                 </div>
@@ -1887,6 +1891,8 @@ function PigTable(props: any, ref: any) {
   };
   return (
     <GridContent>
+      <LoadingG show={resetLoading} tip="重算中，请稍后" />
+
       {/* 导入 */}
       {uploadModalVisible ? <UploadFile {...uploadProps} /> : ''}
       {/* 节点信息 */}
