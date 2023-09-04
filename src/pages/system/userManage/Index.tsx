@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:50:18
- * @LastEditTime: 2023-03-20 10:33:30
+ * @LastEditTime: 2023-08-11 15:25:41
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -22,6 +22,7 @@ import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
 import AddForm from './AddForm';
 import moment from 'moment';
+import { PAGE_PROPS } from '@/utils/common';
 const { confirm } = Modal;
 
 interface EditItem {
@@ -438,7 +439,7 @@ export default function UserManage() {
           };
           return Users(new_params);
         }}
-        pagination={{ pageSize: 20 }}
+        pagination={{ ...PAGE_PROPS}}
       />
     </GridContent>
   );

@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2023-05-24 11:17:50
+ * @LastEditTime: 2023-08-11 15:16:24
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -20,7 +20,7 @@ import { getCarrierList, getCarrierById, deleteCarrier, updateCarrier } from '@/
 import styles from './carrierStyle.less';
 import AddForm from './add/AddForm';
 import { getMomentDate, exportFile, isWeakRole } from '@/utils/utils';
-import { IMAGE_PATH, carrierType as carrierAttribution } from '@/utils/common';
+import { IMAGE_PATH, PAGE_PROPS, carrierType as carrierAttribution } from '@/utils/common';
 import { getRole } from '@/utils/session';
 import { LoadingG } from '@/components/Loading';
 import UploadFileModal from '@/components/Upload/UploadFileModal';
@@ -413,7 +413,7 @@ export default function Index() {
           return getCarrierList(newParams);
         }}
         search={{ defaultCollapsed: false }}
-        pagination={{ pageSize: 20, size: 'small' }}
+        pagination={{ ...PAGE_PROPS }}
         rowSelection={{
           ...rowSelection,
           type: 'checkbox',

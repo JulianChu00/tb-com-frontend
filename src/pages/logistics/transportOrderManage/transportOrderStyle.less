@@ -17,19 +17,63 @@
   :global(.ant-pro-list-row.ant-pro-list-row-selected) {
     border: 1px solid #89d0f1;
   }
-  :global(.toolbar) {
-    :global(.ant-space-horizontal) {
-      flex: 1;
-      :global(.ant-space-item:last-child) {
-        width: 100%;
-      }
+  :global(.toolbar .ant-space-horizontal:first-child) {
+    flex: 1;
+    :global(.ant-space-item:last-child) {
+      width: 100%;
     }
   }
+  :global(.ant-pro-table-list-toolbar-right) {
+    text-align: right;
+  }
 
+  :global(.ant-list-item-meta-avatar) {
+    display: flex;
+    align-items: center;
+    height: 100%;
+  }
+  .type {
+    position: absolute;
+    top: -8px;
+    left: -64px;
+    z-index: 99;
+    display: block;
+    width: 0;
+    height: 0;
+    border-right: 52px solid transparent;
+    border-left: 52px solid transparent;
+    transform: rotate(135deg);
+  }
+  .orderType {
+    position: absolute;
+    top: 4px;
+    left: 1px;
+    z-index: 99;
+    display: block;
+    color: white;
+    font-size: 12px;
+    transform: rotate(-45deg);
+  }
+  .carNo {
+    position: absolute;
+    left: 40px;
+    margin-top: 20px;
+    padding: 2px 6px;
+    color: black;
+    font-weight: bold;
+    font-size: 20px;
+    text-align: center;
+    background: #ffbe00;
+    border: black 1px solid;
+    border-radius: 3px;
+  }
   .title {
-    color: rgb(96, 98, 102);
+    margin-left: -18px;
+    // position: absolute;
+    // left: 40px;
+    // color: rgb(96, 98, 102);
     font-weight: 400;
-    font-size: 16px;
+    // font-size: 16px;
     font-family: Helvetica;
     font-style: normal;
     line-height: 16px;
@@ -37,9 +81,11 @@
     text-decoration: none;
   }
   .label {
-    color: rgb(144, 147, 153);
+    margin-left: 104px;
+    // color: rgb(144, 147, 153);
+    color: #000;
     font-weight: 400;
-    font-size: 14px;
+    font-size: 13px;
     font-family: Helvetica;
     font-style: normal;
     line-height: 24px;
@@ -60,9 +106,9 @@
   :global(.ant-list-item) {
     position: relative;
   }
-  :global(.ant-list-item-action) {
-    margin-left: 106px;
-  }
+  // :global(.ant-list-item-action) {
+  //   margin-left: 106px;
+  // }
   :global(.ant-list-item-action > li) {
     position: unset;
     display: flex;

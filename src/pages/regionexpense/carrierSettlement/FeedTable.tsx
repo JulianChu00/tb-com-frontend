@@ -185,6 +185,7 @@ function FeedTable(props: any, ref: any) {
   const [fetching, setFetching] = useState(false);
   const [costModalOpen, setCostModalOpen] = useState(false);
   const [curRow, setCurRow] = useState({});
+  const [abnormalStatus, setAbnormalStatus] = useState(1);
 
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
@@ -231,6 +232,8 @@ function FeedTable(props: any, ref: any) {
     const { pageNum, pageSize } = pageParams;
     const newPageNum = pageProps?.pageNum;
     const newPageSize = pageProps?.pageSize;
+    const calcStatus = pageProps?.calcStatus;
+    const newCalcStatus = calcStatus || abnormalStatus || 1;
     const queryParams = {
       ...restParams,
       pageNum: newPageNum || pageNum,
@@ -246,6 +249,7 @@ function FeedTable(props: any, ref: any) {
       specialSwitch:
         Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
       paymentFlag,
+      calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
     };
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
@@ -948,7 +952,7 @@ function FeedTable(props: any, ref: any) {
       key: 'costCenter',
       width: 200,
       align: align,
-      ellipsis: false,
+      ellipsis: true,
       // fixed: 'left',
       render: (text: string, record: any, index: number) => {
         if (record.id === editRowkey) {
@@ -967,7 +971,7 @@ function FeedTable(props: any, ref: any) {
         return (
           <span>
             {record.costCenterCode
-              ? (record.costCenterCode ?? '') + ' ' + (record.costCenter ?? '')
+              ? (record.costCenter ?? '') + ' ' + (record.costCenterCode ?? '')
               : text}
           </span>
         );
@@ -1473,8 +1477,8 @@ function FeedTable(props: any, ref: any) {
       title: '结算时间',
       dataIndex: 'settleTime',
       key: 'settleTime',
-      width: 150,
-      ellipsis: true,
+      width: 100,
+      ellipsis: false,
       align: align,
       valueType: 'dateRange',
       fieldProps: {
@@ -1491,7 +1495,7 @@ function FeedTable(props: any, ref: any) {
       title: '当前节点',
       dataIndex: 'stateDesc',
       key: 'stateDesc',
-      width: 150,
+      width: 100,
       ellipsis: true,
       align: align,
       valueType: 'select',
@@ -1717,7 +1721,7 @@ function FeedTable(props: any, ref: any) {
                   cancelText="取消"
                   onConfirm={() => handleResetSettlement([record.transportOrderNo])}
                 >
-                  重新结算
+                  重算
                 </Popconfirm>
               </div>
             ) : (
@@ -1728,6 +1732,10 @@ function FeedTable(props: any, ref: any) {
       },
     },
   ];
+  const filterAbnormal = () => {
+    setAbnormalStatus(abnormalStatus == 1 ? 2 : 1);
+    queryCarrierFeedList({ calcStatus: abnormalStatus == 1 ? 2 : 1 });
+  };
   const uploadProps = {
     uploadModalVisible,
     setUploadModalVisible,
@@ -1803,6 +1811,7 @@ function FeedTable(props: any, ref: any) {
         className={styles.proTable}
         rowSelection={rowSelection}
         columns={columns}
+        size="small"
         loading={loading}
         actionRef={tableRef}
         formRef={formRef}
@@ -1828,6 +1837,8 @@ function FeedTable(props: any, ref: any) {
               from="regionCarrier"
               refreshData={refreshData}
               bizType="饲料"
+              filterAbnormal={filterAbnormal}
+              abnormalStatus={abnormalStatus}
             />
           )
         }

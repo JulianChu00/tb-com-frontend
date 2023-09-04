@@ -2,12 +2,14 @@ import { CheckCircleFilled } from '@ant-design/icons';
 import { Modal, Button } from 'antd';
 import styles from './dialog.less';
 import { history } from 'umi';
+import { uniq } from 'lodash';
 interface DialogObjProps {
   transportOrderNo: string;
   msg: string;
   drivers?: string;
   smsFlag?: string;
   lastOrderNo?: any;
+  smsDataList: any[];
 }
 interface scheduleSuccessProps {
   DialogObj: DialogObjProps;
@@ -32,6 +34,7 @@ const ScheduleSuccess: React.FC<scheduleSuccessProps> = ({
     if (transportList && transportList.length === 1) {
       toTransportOrderDetail(transportList[0]);
     } else {
+      getOrderDetail?.();
       setDispatchSuccessVisible(false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }

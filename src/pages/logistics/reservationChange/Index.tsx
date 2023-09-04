@@ -3,7 +3,7 @@
  * @Description: 预订单变动记录
  * @Autor: zsf
  * @Date: 2023-07-25 16:38:10
- * @LastEditTime: 2023-08-08 15:00:48
+ * @LastEditTime: 2023-08-11 15:18:25
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -11,7 +11,7 @@ import { Button, message, Tag } from 'antd';
 
 import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType, ProFormInstance } from '@ant-design/pro-table';
-import { DATE_RANGE, fileTypeList, logisticsOrderStatusList } from '@/utils/common';
+import { DATE_RANGE, PAGE_PROPS, fileTypeList, logisticsOrderStatusList } from '@/utils/common';
 import { getFormatDate, exportData, getCurrentDate } from '@/utils/utils';
 import { getFileList, preOrderChangeList } from '@/services/Logistics';
 import { Users, selectAllUserUndownDept } from '@/services/System';
@@ -102,24 +102,24 @@ export default function FileManage(props: any) {
     );
   };
   const columns = [
-    {
-      title: '文件名/编号',
-      ellipsis: true,
-      dataIndex: 'uniqueId',
-      width: 200,
-      search: false,
-      renderText: (text: any, record: any) => {
-        return record.preOrderFlag == 1 ? null : (
-          <span
-            style={{
-              color: record.preOrderFlag == 1 && record.changeStatus == 1 ? 'red' : 'inherit',
-            }}
-          >
-            {text || '-'}
-          </span>
-        );
-      },
-    },
+    // {
+    //   title: '文件名/编号',
+    //   ellipsis: true,
+    //   dataIndex: 'uniqueId',
+    //   width: 200,
+    //   search: false,
+    //   renderText: (text: any, record: any) => {
+    //     return record.preOrderFlag == 1 ? null : (
+    //       <span
+    //         style={{
+    //           color: record.preOrderFlag == 1 && record.changeStatus == 1 ? 'red' : 'inherit',
+    //         }}
+    //       >
+    //         {text || '-'}
+    //       </span>
+    //     );
+    //   },
+    // },
     {
       title: '订单编号',
       ellipsis: true,
@@ -278,6 +278,7 @@ export default function FileManage(props: any) {
         scroll={{ x: 1200 }}
         search={{
           defaultCollapsed: false, //默认是否关闭 false:默认展开
+          labelWidth:120
         }}
         toolBarRender={() => [
           <Button
@@ -292,6 +293,8 @@ export default function FileManage(props: any) {
             导出
           </Button>,
         ]}
+        pagination={{ ...PAGE_PROPS }}
+
         request={(params, sorter) => {
           setLoading(true);
           const { current, pageSize, createTime, orderStatus, ...rest } = params;

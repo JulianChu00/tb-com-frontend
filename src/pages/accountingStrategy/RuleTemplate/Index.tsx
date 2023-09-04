@@ -7,7 +7,7 @@ import { getOrderList } from '@/services/Logistics';
 import ProTable from '@ant-design/pro-table';
 import ModalForm from './Form';
 import { getOwnRoleRegionList } from '@/services/Common';
-import { menus } from '@/utils/common';
+import { PAGE_PROPS, menus } from '@/utils/common';
 import { getSettleRuleFileList } from '@/services/Rules';
 export default function Index() {
   const ref = useRef<ActionType>();
@@ -193,8 +193,7 @@ export default function Index() {
           },
         }}
         pagination={{
-          defaultPageSize: 10,
-          size: 'small',
+          ...PAGE_PROPS,
         }}
         toolBarRender={() => [
           <Button key="add" type="primary" onClick={addRuleTemplate}>

@@ -235,13 +235,14 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     allFeedType,
   } = props;
   const orderGoods = detailInfo.orderGoods || [];
-  const proOrderChange = detailInfo.proOrderChange;
+  const proOrderChange = detailInfo.proOrderChange || [];
   const [draggableOpen, setDraggableOpen] = useState(false);
   orderGoods?.forEach((val) => {
     val.goodsNumber && (val.goodsNumber = parseInt(val.goodsNumber));
     val.goodsAvgWeight && (val.goodsAvgWeight = Number(val.goodsAvgWeight.toFixed(2)));
   });
-  const { orderInfo: { orderType } = {} } = detailInfo;
+  const { orderInfo: { orderType, orderNo } = {} } = detailInfo;
+  const isDisabled = from !== 'orderList' || orderStatusObj.orderStatus == 3;
   const isPigOrder = ['2', '3', '5'].includes(orderType); // 猪订单
   const isSZOrder = orderType === '3'; // 送宰订单
   const isFeedOrder = orderType == '1'; // 饲料订单
@@ -267,7 +268,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
   const handleAdd = async () => {
     const newData: DataType = {
       id: Date.now(),
-      orderNo: null,
+      orderNo: orderNo,
       goodsType: null,
       goodsNumber: null,
       goodsAvgWeight: null,
@@ -338,7 +339,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       render: (text: any, record: any) => {
         return (
           <Select
-            disabled={from !== 'orderList' || orderStatusObj.orderStatus == 3}
+            disabled={isDisabled}
             showSearch
             placeholder="请选择"
             value={from !== 'orderList' ? text : !isOrderTypeExist(text) ? null : text}
@@ -359,7 +360,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       render: (text: any, record: any) => {
         return (
           <InputNumber
-            disabled={from !== 'orderList' || orderStatusObj.orderStatus == 3}
+            disabled={isDisabled}
             value={text}
             min={0}
             status={text > 0 ? '' : 'error'}
@@ -381,7 +382,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
             min={0}
             placeholder="请输入"
             status={text > 0 ? '' : 'error'}
-            disabled={from !== 'orderList' || orderStatusObj.orderStatus == 3}
+            disabled={isDisabled}
             onChange={(e) => handleUpdateRow(record, 'goodsAvgWeight', e)}
           />
         );
@@ -455,7 +456,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
               placeholder="请选择"
               value={from !== 'orderList' ? text : !isOrderTypeExist(text) ? null : text}
               status={from !== 'orderList' ? text : !isOrderTypeExist(text) ? 'error' : ''}
-              disabled={from !== 'orderList' || orderStatusObj.orderStatus == 3}
+              disabled={isDisabled}
               options={allGoodsType}
               fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
               onChange={(value, option) => handleUpdateRow(record, 'goodsType', value)}
@@ -477,7 +478,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
             min={0}
             placeholder="请输入"
             status={text > 0 ? '' : 'error'}
-            disabled={from !== 'orderList' || orderStatusObj.orderStatus == 3}
+            disabled={isDisabled}
             onChange={(e) => handleUpdateRow(record, 'goodsNumber', e)}
           />
         );
@@ -495,7 +496,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
             min={0}
             placeholder="请输入"
             status={text > 0 ? '' : 'error'}
-            disabled={from !== 'orderList' || orderStatusObj.orderStatus == 3}
+            disabled={isDisabled}
             onChange={(e) => handleUpdateRow(record, 'goodsAvgWeight', e)}
           />
         );
@@ -558,7 +559,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     },
   ];
 
-  if (from == 'orderList') {
+  if (!isDisabled) {
     isPigOrder
       ? (defaultColumns = defaultColumnsP.concat(editColumns))
       : (defaultColumns = defaultColumnsF.concat(editColumns));
@@ -605,16 +606,18 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
         draggableOpen={draggableOpen}
         setDraggableOpen={setDraggableOpen}
       />
-      {proOrderChange ? (
-        <span className="tips">
+      {proOrderChange?.length ? (
+        <div className="tips">
           提示：生产端提报的需求发生变化，请点击查看变化情况【
           <a style={{ textDecoration: 'underline' }} onClick={() => setDraggableOpen(true)}>
-            {proOrderChange?.baseinfo?.length ? '基本信息' : '货物信息'}：
-            {proOrderChange?.baseinfo?.[0]?.content || proOrderChange?.goodsinfo?.[0]?.content}...
+            {proOrderChange?.[0]?.content?.split(';')?.[0]}...
           </a>
           】
-        </span>
+        </div>
       ) : null}
+      {/* {isDisabled ? (
+        <div className="tips">提示：多车多派调度后的订单，货物信息暂不支持修改</div>
+      ) : null} */}
       <Table
         dataSource={orderGoods}
         rowKey="id"

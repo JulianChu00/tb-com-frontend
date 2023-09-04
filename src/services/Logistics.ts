@@ -128,9 +128,21 @@ export const orderListChange = async (params: any) => {
 export const preOrderEditInfo = async (params: any) => {
   return await apiPost(`/logistics/order/preOrderEditInfo`, params);
 };
-// 查看预定单变动记录
+// 撤销合单
 export const orderBack = async (params: any) => {
   return await apiPost(`/logistics/feedPreOrder/orderBack`, params);
+};
+// 订单拆分
+export const flexibleSchedule = async (params: any) => {
+  return await apiPost(`/logistics/order/flexibleSchedule`, params);
+};
+// 查看多车多派
+export const queryGroupTransportGoods = async (params: any) => {
+  return await apiGet(`/logistics/transportGoods/queryGroupTransportGoods`, params);
+};
+// 多车多派订单修改
+export const flexibleScheduleEdit = async (params: any) => {
+  return await apiPost(`/logistics/order/flexibleScheduleEdit`, params);
 };
 // ---------------非冷链运输单开始--------------------
 // 运输单列表

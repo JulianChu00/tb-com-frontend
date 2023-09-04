@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2023-07-18 08:48:52
+ * @LastEditTime: 2023-08-11 15:03:15
  */
 import env from './env';
 import moment from 'moment';
@@ -28,7 +28,23 @@ export const orderTypeList = {
   2: '生猪运输订单',
   3: '肥猪送宰订单',
   // 4: '食品冷链订单'
-  5: '肥猪二次育肥订单'
+  5: '肥猪二次育肥订单',
+};
+export const orderTypeListSimp = {
+  0: '全部',
+  1: '饲料',
+  2: '生猪',
+  3: '屠宰',
+  // 4: '食品冷链订单'
+  5: '育肥',
+};
+export const orderTypeListColor = {
+  0: '全部',
+  1: '#2586FF',
+  2: '#26C9FE',
+  3: '#FF8125',
+  // 4: '食品冷链订单'
+  5: '#01B252',
 };
 // 数据状态
 export const orderStatusList = {
@@ -370,71 +386,70 @@ export const defaultOrderData = {
       carSubAttributeDesc: null,
     },
   ],
-}
+};
 /**消息列表提醒文案 */
 export const mapList = {
-  'sys_order_unschedule': {
+  sys_order_unschedule: {
     message: '您有新的订单未调度，请及时进行调度处理！',
     handleText: '去处理',
     pathname: '/logistics/order/list',
     query: { from: 'message' },
   },
-  'sys_torder_timeout_unreceive': {
+  sys_torder_timeout_unreceive: {
     message: '您有已派遣的运输单需要司机接单，当前司机已超过2小时未接单，请及时联系司机接单!',
     handleText: '去处理',
     pathname: '/logistics/transportOrder/list',
     query: { status: 1, from: 'message' },
   },
-  'sys_torder_timeout_unstart': {
+  sys_torder_timeout_unstart: {
     message: '您有已派遣的运输单需要司机发车，当前司机已超过2小时未发车，请及时联系司机发车!',
     handleText: '去处理',
     pathname: '/logistics/transportOrder/list',
     query: { status: 2, from: 'message' },
   },
-  'sys_torder_unconfirm': {
+  sys_torder_unconfirm: {
     message: '您有运输单司机已完成信息上传，请及时进入运输单确认信息!',
     handleText: '去确认',
     pathname: '/logistics/transportOrder/list',
     query: {
-
       status: 4,
       operationStatus: 1,
       from: 'message',
     },
   },
-  'sys_settle_uncheck': {
+  sys_settle_uncheck: {
     message: '您有运输单已生成结算单，请及时进入结算单进行初审核对!',
     handleText: '去初审',
     pathname: '/expense/customer',
     path: {
-      'zhbwlzy': '/expense/customer',
-      'wlnq': '/regionexpense/carrier',
+      zhbwlzy: '/expense/customer',
+      wlnq: '/regionexpense/carrier',
     },
     query: { stateCodeList: '1', activeKey: '0', from: 'message' },
   },
-  'sys_settle_unrecheck': {
+  sys_settle_unrecheck: {
     message: '您有结算单已完成初审核对，请及时进入结算单进行复核!',
     handleText: '去复核',
     pathname: '/expense/customer',
     path: {
-      'cwbkj': '/expense/customer',
-      'dqcw': '/regionexpense/carrier',
+      cwbkj: '/expense/customer',
+      dqcw: '/regionexpense/carrier',
     },
     query: { stateCodeList: '3', activeKey: '0', from: 'message' },
   },
-  'sys_porder_change': {
+  sys_porder_change: {
     message: '您有饲料预订单发生变化，请及时查看进行处理！',
     handleText: '去处理',
     pathname: '/logistics/order/dispatch',
     query: { from: 'orderList' },
   },
-  'sys_porder_cancel': {
+  sys_porder_cancel: {
     message: '您有饲料预定单临时取消，请及时查看进行处理！',
     handleText: '去处理',
     pathname: '/logistics/order/dispatch',
     query: { from: 'orderList' },
   },
-  'sys_porder_urgent': {
+  sys_porder_urgent: {
     message: '您有饲料预定单紧急报料，请尽快查看和处理，或及时与业务方沟通！',
     handleText: '去处理',
     pathname: '/logistics/order/dispatch',
@@ -454,7 +469,7 @@ export const menusList = [
   { label: '承运商结算', value: '2' },
   { label: '大区-承运商结算', value: '3' },
   { label: '大区-中心结算', value: '4' },
-]
+];
 // 日期时间控件统一预设时间
 export const DATE_RANGE = {
   上月: [
@@ -465,4 +480,10 @@ export const DATE_RANGE = {
   近三个月: [moment().subtract(3, 'months'), moment()],
   近半年: [moment().subtract(6, 'months'), moment()],
   近一年: [moment().subtract(12, 'months'), moment()],
-}
+};
+// 默认分页组件属性
+export const PAGE_PROPS = {
+  defaultPageSize: 50,
+  size: 'small',
+  showSizeChanger: true,
+};

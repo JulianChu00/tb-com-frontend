@@ -43,15 +43,28 @@ const ChangeTable: React.FC<ChangeTableProps> = (props) => {
       title: '变动时间',
       align: 'center',
       dataIndex: 'createTime',
-      width: 160,
+      width: 140,
       render: (text: any) => {
         return <span>{text || '-'}</span>;
       },
     },
     {
       title: '变动内容',
-      align: 'center',
+      // align: 'center',
       dataIndex: 'content',
+      render: (text) => {
+        const contentArr = text?.split(';')?.filter((val) => val) || [];
+        return (
+          <>
+            {contentArr?.map((val, idx) => (
+              <div key={idx}>
+                <span>{val + ';'}</span>
+                <br />
+              </div>
+            )) || '-'}
+          </>
+        );
+      },
     },
   ];
 
@@ -64,6 +77,7 @@ const ChangeTable: React.FC<ChangeTableProps> = (props) => {
         bordered
         size="small"
         rowKey="id"
+        pagination={{ position: ['bottomLeft'] }}
       />
     </ConfigProvider>
   );
