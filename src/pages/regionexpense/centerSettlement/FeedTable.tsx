@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-05-24 14:56:27
- * @LastEditTime: 2023-06-06 10:27:48
+ * @LastEditTime: 2023-09-04 13:51:49
  */
 /*
  * @fileTile:生猪结算列表
@@ -998,8 +998,8 @@ function FeedTable(props: any, ref: any) {
             title={
               <div>
                 <div>运输单时间：{transportOrderTime}</div>
-                <div>承运商-所属公司：{carCarrierName}</div>
-                <div>承运商-管理公司：{carManageCompanyDesc}</div>
+                <div>承运商-所属公司：{carrierName}</div>
+                <div>承运商-管理公司：{manageCompanyDesc}</div>
                 <div>
                   司机：{driverName} 车牌：{plateNumber}
                 </div>
