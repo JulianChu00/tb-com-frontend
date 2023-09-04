@@ -27,7 +27,16 @@ interface BasicMagProps {
 }
 const BasicMag: React.FC<BasicMagProps> = (props: any) => {
   const [allCompany, setAllCompany] = useState([]);
-  const { detailInfo, updateData, editable, from, component, specialRoles } = props;
+  const {
+    detailInfo,
+    updateData,
+    editable,
+    from,
+    component,
+    specialRoles,
+    getLoadingFarmOptions,
+    getUnloadingFarmOptions,
+  } = props;
   const { orderInfo = {}, transportOrderInfo = {} } = detailInfo;
   const { orderType = null } = orderInfo;
   const { belongRegionId = null } = orderInfo;
@@ -79,14 +88,22 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     });
   };
   const phoneReg = /^(13[0-9]|14[01456879]|15[0-35-9]|16[2567]|17[0-8]|18[0-9]|19[0-35-9])\d{8}$/;
+  // const getLoadingFarmOptions = (options) => {
+  //   console.log(options);
+  // };
+  // const getUnloadingFarmOptions = (options) => {
+  //   console.log(options);
+  // };
   // 选择装货场
   const changeLoadingFarm = async (option: any) => {
+    console.log(option);
     if (!option) {
       updateData(
         {
           ...orderInfo,
           loadingFarmId: '',
           loadingFarm: '',
+          loadingFarmDesc: '',
         },
         'orderInfo',
       );
@@ -126,6 +143,9 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
             loadingFarm: currentFarm?.label,
             freightAttributionId: result?.depId,
             freightAttribution: result?.depName,
+            loadingFarmDesc: option?.reduce((a: any, b: any) => {
+              return a + (a ? '/' : '') + b.label;
+            }, ''),
           },
           'orderInfo',
         );
@@ -138,6 +158,9 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
           ...orderInfo,
           loadingFarmId: currentFarm?.value,
           loadingFarm: currentFarm?.label,
+          loadingFarmDesc: option?.reduce((a: any, b: any) => {
+            return a + (a ? '/' : '') + b.label;
+          }, ''),
         },
         'orderInfo',
       );
@@ -151,6 +174,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
           ...orderInfo,
           unloadingFarmId: '',
           unloadingFarm: '',
+          unloadingFarmDesc: '',
         },
         'orderInfo',
       );
@@ -190,6 +214,9 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
             unloadingFarm: currentFarm?.label,
             freightAttributionId: result?.depId,
             freightAttribution: result?.depName,
+            unloadingFarmDesc: option?.reduce((a: any, b: any) => {
+              return a + (a ? '/' : '') + b.label;
+            }, ''),
           },
           'orderInfo',
         );
@@ -202,6 +229,9 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
           ...orderInfo,
           unloadingFarmId: currentFarm?.value,
           unloadingFarm: currentFarm?.label,
+          unloadingFarmDesc: option?.reduce((a: any, b: any) => {
+            return a + (a ? '/' : '') + b.label;
+          }, ''),
         },
         'orderInfo',
       );
@@ -374,6 +404,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
                   addplaceholder="手动录入选项"
                   status={!editable || orderInfo.loadingFarmId ? '' : 'error'}
                   onChange={(value, option) => changeLoadingFarm(option)}
+                  getOptions={getLoadingFarmOptions}
                 />
               </td>
               <td>卸货场</td>
@@ -407,6 +438,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
                   addplaceholder="手动录入选项"
                   status={!editable || orderInfo.unloadingFarmId ? '' : 'error'}
                   onChange={(value, option) => changeUnLoadingFarm(option)}
+                  getOptions={getUnloadingFarmOptions}
                 />
               </td>
               <td>装货时间</td>

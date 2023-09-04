@@ -5,8 +5,8 @@
  * @Date: 2022-11-18 09:48:50
  * @LastEditTime: 2023-06-01 14:48:55
  */
-import React, { useState } from 'react';
-import { Button, Space, Modal, message } from 'antd';
+import React, { useEffect, useState } from 'react';
+import { Button, Space, Modal, message, Tooltip } from 'antd';
 import styles from '../expenseStyle.less';
 import {
   carrierPigSapShare,
@@ -24,6 +24,7 @@ import { downloadUrl } from '@/utils/utils';
 import { ExportDataModal } from './SettlementExportModal';
 import TipsTable from './TipsTable';
 import CreateOA from '@/pages/regionexpense/components/CreateOA';
+import { FullscreenExitOutlined, FullscreenOutlined } from '@ant-design/icons';
 
 const { confirm } = Modal;
 const confirmText = {
@@ -72,6 +73,8 @@ export const LeftStatusAction = (props: any) => {
     from,
     refreshData,
     bizType,
+    abnormalStatus,
+    filterAbnormal,
   } = props;
   // 确认框
   const handleShowConfirm = (key: string) => {
@@ -195,31 +198,35 @@ export const LeftStatusAction = (props: any) => {
       {isOperate ? (
         ''
       ) : isZHBCheck ? (
-        <Button
-          className={styles.tableActionBtn}
-          key="compositeSubmit"
-          disabled={isShowBtnByStatus(selectedRows, [1, 2])}
-          onClick={() => {
-            handleShowConfirm('compositeSubmit');
-          }}
-        >
-          {isRegion ? '物流内勤核对完成' : '综合部核对完成'}
-        </Button>
+        <Tooltip title="*注意：核对完成后信息即流转到下一个环节，不可回退，请注意！">
+          <Button
+            className={styles.tableActionBtn}
+            key="compositeSubmit"
+            disabled={isShowBtnByStatus(selectedRows, [1, 2])}
+            onClick={() => {
+              handleShowConfirm('compositeSubmit');
+            }}
+          >
+            {isRegion ? '物流内勤核对完成' : '核对完成'}
+          </Button>{' '}
+        </Tooltip>
       ) : (
         ''
       )}
       {/*财务部会计角色 、管理员*/}
       {isCWBCheck && !isOperate ? (
-        <Button
-          className={styles.tableActionBtn}
-          key="financeSubmit"
-          onClick={() => {
-            handleShowConfirm('financeSubmit');
-          }}
-          disabled={isShowBtnByStatus(selectedRows, [3, 4])}
-        >
-          {isRegion ? '大区财务核对完成' : '财务核对完成'}
-        </Button>
+        <Tooltip title="*注意：核对完成后信息即流转到下一个环节，不可回退，请注意！">
+          <Button
+            className={styles.tableActionBtn}
+            key="financeSubmit"
+            onClick={() => {
+              handleShowConfirm('financeSubmit');
+            }}
+            disabled={isShowBtnByStatus(selectedRows, [3, 4])}
+          >
+            {isRegion ? '大区财务核对完成' : '财务核对完成'}
+          </Button>
+        </Tooltip>
       ) : (
         ''
       )}
@@ -241,7 +248,7 @@ export const LeftStatusAction = (props: any) => {
             handleShowConfirm('resettlement');
           }}
         >
-          重新结算
+          重算
         </Button>
       ) : null}
 
@@ -288,13 +295,24 @@ export const LeftStatusAction = (props: any) => {
       ) : (
         ''
       )}
-      <br />
-      <span className={styles.remark}>
+      {abnormalStatus ? (
+        <Button
+          className={styles.tableActionBtn}
+          key="filter"
+          type="primary"
+          onClick={filterAbnormal}
+        >
+          {abnormalStatus == 1 ? '筛选异常数据' : '退出异常数据筛选'}
+        </Button>
+      ) : null}
+      {/* <br /> */}
+      {/* <span className={styles.remark}>
         *注意：核对完成后信息即流转到下一个环节，不可回退，请注意！
-      </span>
+      </span> */}
     </div>
   );
 };
+
 // 表格右侧通用操作
 export const RightNormalAction = (props: any) => {
   const {
@@ -312,9 +330,38 @@ export const RightNormalAction = (props: any) => {
     AHregion,
     deptId,
     isOperate,
+    tableRender,
   } = props;
   const [loading, setLoading] = useState(false);
   const [sapShareloading, setSapShareloading] = useState(false);
+  const [fullScreen, setFullScreen] = useState(false);
+  useEffect(() => {
+    document?.addEventListener('fullscreenchange', function (e) {
+      setFullScreen(!!document.fullscreenElement);
+    });
+    // 兼容谷歌
+    document?.addEventListener('webkitfullscreenchange', function (e) {
+      /*code*/
+      setFullScreen(!!document.fullscreenElement);
+    });
+    // 兼容火狐
+    document?.addEventListener('mozfullscreenchange', function (e) {
+      /*code*/
+      setFullScreen(!!document.fullscreenElement);
+    });
+    // 兼容IE
+    document?.addEventListener('MSFullscreenChange', function (e) {
+      /*code*/
+      setFullScreen(!!document.fullscreenElement);
+    });
+    return () => {
+      document?.removeEventListener('fullscreenchange', () => {});
+      document?.removeEventListener('webkitfullscreenchange', () => {});
+      document?.removeEventListener('mozfullscreenchange', () => {});
+      document?.removeEventListener('MSFullscreenChange', () => {});
+    };
+  }, []);
+
   // 包月分摊接口
   const sapShareFun = {
     pigCarrier: carrierPigSapShare,
@@ -505,6 +552,27 @@ export const RightNormalAction = (props: any) => {
       }
     });
   };
+  const handleFullScreen = () => {
+    if (fullScreen) {
+      document?.exitFullscreen?.();
+      //兼容火狐
+      document?.mozCancelFullScreen?.();
+      //兼容谷歌等
+      document?.webkitExitFullscreen?.();
+      //兼容IE
+      document?.msExitFullscreen?.();
+    } else {
+      document?.documentElement?.RequestFullScreen?.();
+      //兼容火狐
+      document?.documentElement?.mozRequestFullScreen?.();
+      //兼容谷歌等可以webkitRequestFullScreen也可以webkitRequestFullscreen
+      document?.documentElement?.webkitRequestFullScreen?.();
+      //兼容IE,只能写msRequestFullscreen
+      document?.documentElement?.msRequestFullscreen?.();
+    }
+    // setFullScreen(!fullScreen);
+    // tableRender?.();
+  };
   return (
     <Space>
       {/* 财务数据导出 */}
@@ -580,6 +648,12 @@ export const RightNormalAction = (props: any) => {
       ) : (
         ''
       )}
+      <Tooltip title={fullScreen ? '退出全屏' : '全屏展示'}>
+        <Button
+          icon={fullScreen ? <FullscreenExitOutlined /> : <FullscreenOutlined />}
+          onClick={handleFullScreen}
+        />
+      </Tooltip>
     </Space>
   );
 };

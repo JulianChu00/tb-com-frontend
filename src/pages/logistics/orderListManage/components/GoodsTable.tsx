@@ -241,11 +241,8 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     val.goodsNumber && (val.goodsNumber = parseInt(val.goodsNumber));
     val.goodsAvgWeight && (val.goodsAvgWeight = Number(val.goodsAvgWeight.toFixed(2)));
   });
-  const { orderInfo: { orderType, orderNo, dispatchType } = {} } = detailInfo;
-  const isDisabled =
-    from !== 'orderList' ||
-    orderStatusObj.orderStatus == 3 ||
-    (['1', '2'].includes(String(dispatchType)) && orderStatusObj.orderStatus == 2);
+  const { orderInfo: { orderType, orderNo } = {} } = detailInfo;
+  const isDisabled = from !== 'orderList' || orderStatusObj.orderStatus == 3;
   const isPigOrder = ['2', '3', '5'].includes(orderType); // 猪订单
   const isSZOrder = orderType === '3'; // 送宰订单
   const isFeedOrder = orderType == '1'; // 饲料订单
@@ -618,9 +615,9 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
           】
         </div>
       ) : null}
-      {isDisabled ? (
+      {/* {isDisabled ? (
         <div className="tips">提示：多车多派调度后的订单，货物信息暂不支持修改</div>
-      ) : null}
+      ) : null} */}
       <Table
         dataSource={orderGoods}
         rowKey="id"

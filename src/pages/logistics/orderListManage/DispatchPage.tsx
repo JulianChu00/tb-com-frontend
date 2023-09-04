@@ -76,6 +76,8 @@ export default function DispatchPage(props: object) {
   const [editLoading, setEditLoading] = useState(false);
   const [defaultBatchInfo, setDefaultBatchInfo] = useState(null);
   const [view, setView] = useState(false);
+  const [loadingFarmDesc, setLoadingFarmDesc] = useState(null);
+  const [unloadingFarmDesc, setUnloadingFarmDesc] = useState(null);
   const [DialogObj, setDialogObj] = useState({
     msg: '',
     transportOrderNo: '',
@@ -201,8 +203,22 @@ export default function DispatchPage(props: object) {
     specialRoles,
     focus,
   };
+  const getLoadingFarmOptions = (options) => {
+    const str = options?.reduce((a: any, b: any) => {
+      return a + (a ? '/' : '') + b.label;
+    }, '');
+    setLoadingFarmDesc(str);
+  };
+  const getUnloadingFarmOptions = (options) => {
+    const str = options?.reduce((a: any, b: any) => {
+      return a + (a ? '/' : '') + b.label;
+    }, '');
+    setUnloadingFarmDesc(str);
+  };
   const basicProps = {
     ...orderDetailProps,
+    getLoadingFarmOptions,
+    getUnloadingFarmOptions,
   };
   const goodsProps = {
     ...orderDetailProps,
@@ -216,6 +232,20 @@ export default function DispatchPage(props: object) {
     }
     if (params?.orderInfo?.unloadingFarmId?.includes('_add')) {
       params.orderInfo.unloadingFarmId = '-1';
+    }
+    if (
+      loadingFarmDesc &&
+      loadingFarmDesc !== params.orderInfo.loadingFarmDesc &&
+      loadingFarmDesc.includes(params.orderInfo.loadingFarm)
+    ) {
+      params.orderInfo.loadingFarmDesc = loadingFarmDesc;
+    }
+    if (
+      unloadingFarmDesc &&
+      unloadingFarmDesc !== params.orderInfo.unloadingFarmDesc &&
+      unloadingFarmDesc.includes(params.orderInfo.unloadingFarm)
+    ) {
+      params.orderInfo.unloadingFarmDesc = unloadingFarmDesc;
     }
     params.orderNode = params?.orderNode?.map((val: any) => {
       if (val.id?.toString().includes('_add_')) val.id = null;
@@ -241,10 +271,7 @@ export default function DispatchPage(props: object) {
     try {
       setLoading(true);
       const params = handleParams(orderDetail);
-      // const result: any = await editOrder(params);
-      const result: any = ['1', '2'].includes(String(orderDetail?.orderInfo?.dispatchType))
-        ? await flexibleScheduleEdit(params)
-        : await editOrder(params);
+      const result: any = await editOrder(params);
       setLoading(false);
       if (result.code !== 200) {
         message.error(result.msg);
@@ -496,7 +523,7 @@ export default function DispatchPage(props: object) {
   const sendMsg = (params?: any) => {
     setMessageLoading(true);
     // smsSend(messageParams)
-    const new_messageParams = messageParams?.map((it: any) => {
+    const new_messageParams = params?.map((it: any) => {
       return {
         ...it,
         changeInfo: '暂时不用',
@@ -656,12 +683,12 @@ export default function DispatchPage(props: object) {
       setIsModalOpen(true);
       return;
     }
-    // if (['1', '2'].includes(String(orderDetail?.orderInfo?.dispatchType))) {
-    //   setView(false);
-    //   setDefaultBatchInfo(null);
-    //   viewMoreToMore(false);
-    //   return;
-    // }
+    if (['1', '2'].includes(String(orderDetail?.orderInfo?.dispatchType))) {
+      setView(false);
+      setDefaultBatchInfo(null);
+      viewMoreToMore(false);
+      return;
+    }
     Modal.confirm({
       content: `确认修改订单吗？`,
       okText: '确认',
@@ -773,6 +800,7 @@ export default function DispatchPage(props: object) {
     setMessageParams(messageParamsCopy);
   };
   const scheduleSuccessParams = {
+    dispatchType: orderDetail?.orderInfo?.dispatchType,
     dispatchSuccessVisible,
     DialogObj,
     setDispatchSuccessVisible,
@@ -781,6 +809,7 @@ export default function DispatchPage(props: object) {
     toTransportOrder,
   };
   const editOrderParams = {
+    dispatchType: orderDetail?.orderInfo?.dispatchType,
     editSuccessVisible,
     messageLoading,
     DialogObj,
@@ -907,8 +936,7 @@ export default function DispatchPage(props: object) {
               修改订单
             </Button>
           ) : null}
-          {(orderStatusObj.orderStatus == '2' && orderDetail?.orderInfo?.preOrderFlag != 1) ||
-          orderStatusObj.orderStatus == '1' ? (
+          {['1', '2'].includes(orderStatusObj.orderStatus) ? (
             <Button
               type="primary"
               onClick={() => {
