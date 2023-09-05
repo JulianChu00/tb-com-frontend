@@ -3,34 +3,18 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-09-04 08:43:57
- * @LastEditTime: 2023-09-04 13:39:22
+ * @LastEditTime: 2023-09-05 15:36:49
  */
 import React, { useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Collapse, Form, Input, Button, message } from 'antd';
 import styles from '../dispatchStyle.less';
 import BasicMsgInput from './BasicMsgInput';
+import GoodsTable from './GoodsTable';
 import { selectByFarmCode } from '@/services/Common';
+import { DoubleRightOutlined } from '@ant-design/icons';
+import OrderHeaderType from './OrderHeaderType';
 const { Panel } = Collapse;
-const data = [
-  {
-    id: '111',
-    transportNo: '运输单1111',
-    loadingFarmId: '',
-    unloadingFarmId: '',
-    externalCustomerSwitch: '1',
-    orderGoods: [
-      {
-        goodsType: '',
-        goodsNumber: '',
-        goodsAvgWeight: '',
-        deathQuantity: '',
-        lackQuantity: '',
-        remark: '',
-        lossQuantity: '',
-      },
-    ],
-  },
-];
+
 function BasicMsgCollapse(props: any, ref: any) {
   const {
     detailInfo,
@@ -41,15 +25,15 @@ function BasicMsgCollapse(props: any, ref: any) {
     getLoadingFarmOptions,
     getUnloadingFarmOptions,
   } = props;
-  const [orderList, setOrderList] = useState(data);
-  const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场数据
-  const [unloadingLabel, setUnloadingLabel] = useState('1');
-  const [allRegions, setAllRegions] = useState([]); // 所有归属大区
+  const {
+    orderInfo = {},
+    oneToMultiUnloadList = [],
+    transportOrderInfo = {},
+    isOneToMultiUnload,
+  } = detailInfo;
   const [initCompany, setInitCompany] = useState<any>({}); // 根据装卸货场查询到的运费归属公司
   const [tooltipBoxVisible, setTooltipBoxVisible] = useState(false);
   const [tooltipVisible, setTooltipVisible] = useState(true);
-
-  const { transportOrderInfo = {}, oneToMultiUnloadList = [] } = detailInfo;
   // 选择装货场
   const changeLoadingFarm = async (option: any, orderInfo: any) => {
     const { orderType } = orderInfo;
@@ -62,6 +46,8 @@ function BasicMsgCollapse(props: any, ref: any) {
             loadingFarm: '',
             loadingFarmDesc: '',
           };
+        } else {
+          return { ...it };
         }
       });
       updateData(currentOrderInfo, 'oneToMultiUnloadList');
@@ -106,6 +92,8 @@ function BasicMsgCollapse(props: any, ref: any) {
                 return a + (a ? '/' : '') + b.label;
               }, ''),
             };
+          } else {
+            return { ...it };
           }
         });
         updateData(currentOrderInfo, 'oneToMultiUnloadList');
@@ -123,23 +111,31 @@ function BasicMsgCollapse(props: any, ref: any) {
               return a + (a ? '/' : '') + b.label;
             }, ''),
           };
+        } else {
+          return { ...it };
         }
       });
       updateData(currentOrderInfo, 'oneToMultiUnloadList');
     }
   };
   // 选择卸货场
-  const changeUnLoadingFarm = async (option: any, orderInfo: any) => {
+  const changeUnLoadingFarm = async (option: any, item: any) => {
+    const orderInfo = item.transportOrder;
     const { orderType } = orderInfo;
     if (!option) {
       const currentOrderInfo = oneToMultiUnloadList.map((it: any) => {
-        if (orderInfo.id === it.id) {
+        if (item.id === it.id) {
           return {
             ...it,
-            unloadingFarmId: '',
-            unloadingFarm: '',
-            unloadingFarmDesc: '',
+            transportOrder: {
+              ...it.transportOrder,
+              unloadingFarmId: '',
+              unloadingFarm: '',
+              unloadingFarmDesc: '',
+            },
           };
+        } else {
+          return { ...it };
         }
       });
       updateData(currentOrderInfo, 'oneToMultiUnloadList');
@@ -172,18 +168,24 @@ function BasicMsgCollapse(props: any, ref: any) {
         setInitCompany(result);
         setTooltipBoxVisible(false);
         setTooltipVisible(false);
+
         const currentOrderInfo = oneToMultiUnloadList.map((it: any) => {
-          if (orderInfo.id === it.id) {
+          if (item.id === it.id) {
             return {
               ...it,
-              unloadingFarmId: currentFarm?.value,
-              unloadingFarm: currentFarm?.label,
-              freightAttributionId: result?.depId,
-              freightAttribution: result?.depName,
-              unloadingFarmDesc: option?.reduce((a: any, b: any) => {
-                return a + (a ? '/' : '') + b.label;
-              }, ''),
+              transportOrder: {
+                ...it.transportOrder,
+                unloadingFarmId: currentFarm?.value,
+                unloadingFarm: currentFarm?.label,
+                freightAttributionId: result?.depId,
+                freightAttribution: result?.depName,
+                unloadingFarmDesc: option?.reduce((a: any, b: any) => {
+                  return a + (a ? '/' : '') + b.label;
+                }, ''),
+              },
             };
+          } else {
+            return { ...it };
           }
         });
         updateData(currentOrderInfo, 'oneToMultiUnloadList');
@@ -192,57 +194,177 @@ function BasicMsgCollapse(props: any, ref: any) {
       }
     } else {
       const currentOrderInfo = oneToMultiUnloadList.map((it: any) => {
-        if (orderInfo.id === it.id) {
+        if (item.id === it.id) {
           return {
             ...it,
-            unloadingFarmId: currentFarm?.value,
-            unloadingFarm: currentFarm?.label,
-            unloadingFarmDesc: option?.reduce((a: any, b: any) => {
-              return a + (a ? '/' : '') + b.label;
-            }, ''),
+            transportOrder: {
+              ...it.transportOrder,
+
+              unloadingFarmId: currentFarm?.value,
+              unloadingFarm: currentFarm?.label,
+              unloadingFarmDesc: option?.reduce((a: any, b: any) => {
+                return a + (a ? '/' : '') + b.label;
+              }, ''),
+            },
           };
+        } else {
+          return { ...it };
         }
       });
       updateData(currentOrderInfo, 'oneToMultiUnloadList');
     }
   };
-  const inputOnChange = () => {};
-  const changeCompany = () => {};
-  const changeBelongRegionId = () => {};
-  const inputTransportOrderInfo = () => {};
+  // 输入基础信息
+  const inputOnChange = async (value: any, key: string, id: string | number) => {
+    if (key == 'orderType') {
+      const obj = { ...orderInfo, [key]: value?.value, orderTypeDesc: value?.children };
+      // orderType == '3' 非肥猪送宰订单根据卸货场查询运费归属公司
+      try {
+        const { data } = await selectByFarmCode({
+          farmCode: value !== '3' ? orderInfo?.unloadingFarmId : orderInfo?.loadingFarmId,
+        });
+        const result = data?.[0] || {};
+        setInitCompany(result);
+        setTooltipBoxVisible(false);
+        setTooltipVisible(false);
+        updateData(
+          {
+            ...obj,
+            freightAttributionId: result?.depId,
+            freightAttribution: result?.depName,
+          },
+          'orderInfo',
+        );
+      } catch (err) {
+        console.log(err);
+      }
+    } else {
+      const new_oneToMultiUnloadList = oneToMultiUnloadList.map((it) => {
+        if (it.id === id) {
+          return {
+            ...it,
+            transportOrder: {
+              ...it.transportOrder,
+              [key]: value,
+            },
+          };
+        } else {
+          return { ...it };
+        }
+      });
+      updateData(new_oneToMultiUnloadList, 'oneToMultiUnloadList');
+    }
+  };
+  // 选择运费归属
+  const changeCompany = (value: any, allCompany: any, id: string | number) => {
+    const flag = initCompany?.depId !== value;
+    setTooltipBoxVisible(flag);
+    setTooltipVisible(flag);
+    const currentOption: any = allCompany.find((item: any) => {
+      return item.depId === value;
+    });
+    const new_oneToMultiUnloadList = oneToMultiUnloadList.map((it) => {
+      if (it.id === id) {
+        return {
+          ...it,
+          transportOrder: {
+            ...it.transportOrder,
+            freightAttributionId: value,
+            freightAttribution: currentOption?.depName,
+          },
+        };
+      } else {
+        return { ...it };
+      }
+    });
+    updateData(new_oneToMultiUnloadList, 'oneToMultiUnloadList');
+  };
+  // 选择归属大区
+  const changeBelongRegionId = (v: any, allRegions: any, id: string | number) => {
+    const currentRegion: any = allRegions.find((item: any) => {
+      return item.deptId == v;
+    });
+    const new_oneToMultiUnloadList = oneToMultiUnloadList.map((it) => {
+      if (it.id === id) {
+        return {
+          ...it,
+          transportOrder: {
+            ...it.transportOrder,
+            belongRegionId: v,
+            belongRegion: currentRegion?.deptName,
+            deptNo: v,
+            deptName: currentRegion?.deptName,
+          },
+        };
+      } else {
+        return { ...it };
+      }
+    });
+    updateData(new_oneToMultiUnloadList, 'oneToMultiUnloadList');
+  };
+  // 是否外部客户订单
+  const inputTransportOrderInfo = (v: string, key: string) => {
+    const obj = { ...transportOrderInfo, [key]: v };
+    updateData(obj, 'transportOrderInfo');
+  };
+  const goodProps = {
+    ...props,
+    isCollapse: true,
+  };
+  const defaultActiveKey = oneToMultiUnloadList.map((it) => it.id);
   return (
-    <div className={styles.basicMsgWarp}>
-      <Collapse defaultActiveKey={['111']}>
-        {orderList.map((it) => {
-          return (
-            <Panel header={it.transportNo} key={it.id}>
-              <BasicMsgInput
-                editable={editable}
-                transportOrderInfo={transportOrderInfo}
-                orderInfo={it}
-                getLoadingFarmOptions={getLoadingFarmOptions}
-                getUnloadingFarmOptions={getUnloadingFarmOptions}
-                changeLoadingFarm={(option: any) => {
-                  changeLoadingFarm(option, it);
-                }}
-                changeUnLoadingFarm={(option: any) => {
-                  changeUnLoadingFarm(option, it);
-                }}
-                inputOnChange={inputOnChange}
-                tooltipBoxVisible={tooltipBoxVisible}
-                tooltipVisible={tooltipVisible}
-                setTooltipVisible={setTooltipVisible}
-                changeCompany={changeCompany}
-                changeBelongRegionId={changeBelongRegionId}
-                specialRoles={specialRoles}
-                from={from}
-                inputTransportOrderInfo={inputTransportOrderInfo}
-              />
-            </Panel>
-          );
-        })}
-      </Collapse>
-    </div>
+    <>
+      <div className={styles.basicMsgWarp}>
+        <Collapse
+          className={styles.collapseWarp}
+          defaultActiveKey={defaultActiveKey}
+          expandIconPosition="right"
+          expandIcon={({ isActive }) => (
+            <DoubleRightOutlined
+              rotate={isActive ? 90 : 0}
+              style={{ fontSize: 20, color: '#1890ff' }}
+            />
+          )}
+        >
+          {oneToMultiUnloadList.map((it: any, index: number) => {
+            return (
+              <Panel header={`运输信息${index + 1}`} key={it.id}>
+                <BasicMsgInput
+                  isOneToMultiUnload={isOneToMultiUnload}
+                  editable={editable}
+                  transportOrderInfo={transportOrderInfo}
+                  orderInfo={it.transportOrder}
+                  getLoadingFarmOptions={getLoadingFarmOptions}
+                  getUnloadingFarmOptions={getUnloadingFarmOptions}
+                  changeLoadingFarm={(option: any) => {
+                    changeLoadingFarm(option, it.transportOrder);
+                  }}
+                  changeUnLoadingFarm={(option: any) => {
+                    changeUnLoadingFarm(option, it);
+                  }}
+                  inputOnChange={(value: any, key: string) => {
+                    inputOnChange(value, key, it.id);
+                  }}
+                  tooltipBoxVisible={tooltipBoxVisible}
+                  tooltipVisible={tooltipVisible}
+                  setTooltipVisible={setTooltipVisible}
+                  changeCompany={(value: any, company: any) => {
+                    changeCompany(value, company, it.id);
+                  }}
+                  changeBelongRegionId={(value: any, regions: any) => {
+                    changeBelongRegionId(value, regions, it.id);
+                  }}
+                  specialRoles={specialRoles}
+                  from={from}
+                  inputTransportOrderInfo={inputTransportOrderInfo}
+                />
+                <GoodsTable {...goodProps} transportOrder={it} />
+              </Panel>
+            );
+          })}
+        </Collapse>
+      </div>
+    </>
   );
 }
 export default forwardRef(BasicMsgCollapse);

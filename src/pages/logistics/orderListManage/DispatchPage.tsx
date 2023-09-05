@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-09-04 13:12:48
+ * @LastEditTime: 2023-09-05 15:29:54
  */
 import { useState, useEffect, useRef } from 'react';
 import { LeftOutlined } from '@ant-design/icons';
@@ -143,6 +143,7 @@ export default function DispatchPage(props: object) {
         // top: 80,
       });
     }
+    result.data.isOneToMultiUnload = result.data.orderInfo?.dispatchType == 3 ? true : false; //一车多卸 默认是不开启
     setOrderDetail(result.data);
     const dispatcher = result.data.orderInfo?.dispatcher;
     setDifferentUser(dispatcher !== userName);
@@ -220,6 +221,8 @@ export default function DispatchPage(props: object) {
     ...orderDetailProps,
     getLoadingFarmOptions,
     getUnloadingFarmOptions,
+    allPigType,
+    allFeedType,
   };
   const goodsProps = {
     ...orderDetailProps,
@@ -550,6 +553,8 @@ export default function DispatchPage(props: object) {
       });
   };
   const validateData = () => {
+    const { isOneToMultiUnload, oneToMultiUnloadList } = orderDetail;
+
     const phoneReg = /^(13[0-9]|14[01456879]|15[0-35-9]|16[2567]|17[0-8]|18[0-9]|19[0-35-9])\d{8}$/;
     return new Promise<void>((resolve, reject) => {
       const { orderVehicle, orderInfo, orderGoods, orderNode } = orderDetail;
@@ -582,40 +587,92 @@ export default function DispatchPage(props: object) {
       }
       const noNodeName = orderNode.some((val: any) => !val.orderNodeName);
       if (noNodeName) reject('请填写运输节点或删除未填写节点');
-      if (
-        !(
-          orderInfo.loadingFarmId &&
-          orderInfo.unloadingFarmId &&
-          orderInfo.loadingTime &&
-          orderInfo.loadingPlace &&
-          orderInfo.loadingPointContact &&
-          orderInfo.loadingPointTelephone &&
-          orderInfo.unloadingPlace &&
-          orderInfo.unloadingPointContact &&
-          orderInfo.unloadingPointTelephone &&
-          orderInfo.freightAttribution &&
-          orderInfo.urgentStatus &&
-          orderInfo.orderType
-        )
-      ) {
-        return reject('基础信息不全');
-      }
-      if (specialRoles && !orderInfo.belongRegionId) {
-        return reject('基础信息不全');
-      }
-      if (
-        !phoneReg.test(orderInfo.loadingPointTelephone) ||
-        !phoneReg.test(orderInfo.unloadingPointTelephone)
-      ) {
-        return reject('装货点或卸货点联系方式格式不对');
-      }
-
-      orderGoods.forEach((ele: any) => {
-        if (!(ele.goodsType && ele.goodsNumber && ele.goodsAvgWeight)) {
-          return reject('货物信息不全');
+      // 开启一车多卸 校验多个运输单信息
+      if (isOneToMultiUnload) {
+        const new_oneToMultiUnloadList = oneToMultiUnloadList.filter(
+          (it: any) =>
+            !(
+              it.transportOrder.loadingFarmId &&
+              it.transportOrder.unloadingFarmId &&
+              it.transportOrder.loadingTime &&
+              it.transportOrder.loadingPlace &&
+              it.transportOrder.loadingPointContact &&
+              it.transportOrder.loadingPointTelephone &&
+              it.transportOrder.unloadingPlace &&
+              it.transportOrder.unloadingPointContact &&
+              it.transportOrder.unloadingPointTelephone &&
+              it.transportOrder.freightAttribution &&
+              it.transportOrder.urgentStatus &&
+              it.transportOrder.orderType
+            ),
+        );
+        if (new_oneToMultiUnloadList.length) {
+          return reject('基础信息不全');
         }
-      });
-      resolve(true);
+        const special_oneToMultiUnloadList = oneToMultiUnloadList.filter(
+          (it: any) => specialRoles && !it.transportOrder.belongRegionId,
+        );
+        if (special_oneToMultiUnloadList.length) {
+          return reject('基础信息不全');
+        }
+        // 验证号码
+        const phone_oneToMultiUnloadList = oneToMultiUnloadList.filter(
+          (it: any) =>
+            !phoneReg.test(it.transportOrder.loadingPointTelephone) ||
+            !phoneReg.test(it.transportOrder.unloadingPointTelephone),
+        );
+        if (phone_oneToMultiUnloadList.length) {
+          return reject('装货点或卸货点联系方式格式不对');
+        }
+        const orderGoodsArr = oneToMultiUnloadList
+          .map((it) => it.transportGoods)
+          .reduce(function (a, b) {
+            return a.concat(b);
+          });
+        // 验证货物
+        const new_orderGoods = orderGoodsArr.filter(
+          (it: any) => !(it.goodsType && it.goodsNumber && it.goodsAvgWeight),
+        );
+        if (new_orderGoods.length) {
+          return reject('货物信息不完善');
+        }
+        resolve(true);
+      } else {
+        if (
+          !(
+            orderInfo.loadingFarmId &&
+            orderInfo.unloadingFarmId &&
+            orderInfo.loadingTime &&
+            orderInfo.loadingPlace &&
+            orderInfo.loadingPointContact &&
+            orderInfo.loadingPointTelephone &&
+            orderInfo.unloadingPlace &&
+            orderInfo.unloadingPointContact &&
+            orderInfo.unloadingPointTelephone &&
+            orderInfo.freightAttribution &&
+            orderInfo.urgentStatus &&
+            orderInfo.orderType
+          )
+        ) {
+          return reject('基础信息不全');
+        }
+        if (specialRoles && !orderInfo.belongRegionId) {
+          return reject('基础信息不全');
+        }
+        if (
+          !phoneReg.test(orderInfo.loadingPointTelephone) ||
+          !phoneReg.test(orderInfo.unloadingPointTelephone)
+        ) {
+          return reject('装货点或卸货点联系方式格式不对');
+        }
+
+        orderGoods.forEach((ele: any) => {
+          if (!(ele.goodsType && ele.goodsNumber && ele.goodsAvgWeight)) {
+            return reject('货物信息不全');
+          }
+        });
+        resolve(true);
+      }
     });
   };
   const confirm = async (type: string) => {
@@ -844,7 +901,6 @@ export default function DispatchPage(props: object) {
       onOk() {},
     });
   };
-
   return (
     <>
       <div className={styles.dispatchWarp}>
@@ -876,10 +932,14 @@ export default function DispatchPage(props: object) {
           <></>
         )}
         {/* 基础信息 */}
-        {/* <BasicMag {...basicProps} /> */}
-        <BasicMsgCollapse {...basicProps} />
+        <BasicMag {...basicProps} />
+
         {/* 货物信息 */}
         <GoodsTable {...goodsProps} />
+
+        {/* 一车多卸基础信息 */}
+        {orderDetail?.isOneToMultiUnload ? <BasicMsgCollapse {...basicProps} /> : ''}
+
         {/* 按钮组 */}
         <Space size={20} className={styles.btnGroup}>
           {orderDetail?.backOrder == 1 ? (
@@ -898,6 +958,7 @@ export default function DispatchPage(props: object) {
               onClick={() => {
                 preSubmit('orderSplit');
               }}
+              disabled={orderDetail?.isOneToMultiUnload} //开启一车多卸 禁用订单拆分
             >
               订单拆分
             </Button>

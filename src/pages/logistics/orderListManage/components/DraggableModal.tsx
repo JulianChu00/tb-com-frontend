@@ -1,3 +1,10 @@
+/*
+ * @fileTile:
+ * @Description:
+ * @Autor: zsf
+ * @Date: 2023-07-28 14:02:52
+ * @LastEditTime: 2023-09-05 15:40:50
+ */
 import { Button, Modal } from 'antd';
 import React, { useRef, useState } from 'react';
 import type { DraggableData, DraggableEvent } from 'react-draggable';
@@ -77,11 +84,11 @@ const App: React.FC<DraggableProps> = ({ detailInfo, draggableOpen, setDraggable
               {val.content
                 ?.split(';')
                 ?.filter((val) => val)
-                ?.map((ite: any) => (
-                  <>
+                ?.map((ite: any, index: number) => (
+                  <span key={index}>
                     <span>{ite + ';'}</span>
                     <br />
-                  </>
+                  </span>
                 ))}
             </span>
           </p>

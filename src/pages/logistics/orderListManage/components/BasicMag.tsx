@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 10:41:31
- * @LastEditTime: 2023-09-04 11:42:01
+ * @LastEditTime: 2023-09-05 10:06:00
  */
 import React, { Fragment, useState, useEffect } from 'react';
 import { getFormatDate, getMomentDate } from '@/utils/utils';
@@ -28,7 +28,6 @@ interface BasicMagProps {
   updateData: (value: any, key: string) => void;
 }
 const BasicMag: React.FC<BasicMagProps> = (props: any) => {
-  const [allCompany, setAllCompany] = useState([]);
   const {
     detailInfo,
     updateData,
@@ -42,7 +41,6 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
   const { orderType = null } = orderInfo;
   const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场数据
   const [unloadingLabel, setUnloadingLabel] = useState('1');
-  const [allRegions, setAllRegions] = useState([]); // 所有归属大区
   const [initCompany, setInitCompany] = useState<any>({}); // 根据装卸货场查询到的运费归属公司
   const [tooltipBoxVisible, setTooltipBoxVisible] = useState(false);
   const [tooltipVisible, setTooltipVisible] = useState(true);
@@ -228,45 +226,11 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     }
   };
 
-  // 获取运费归属下拉
-  const getCompanyOptions = () => {
-    queryAllCompany().then((res: any) => {
-      if (res.code == 200) {
-        setAllCompany(res.data);
-      }
-    });
-  };
-  // 获取所有归属大区
-  const getAllRegions = () => {
-    getAllL3DeptList().then((res: any) => {
-      if (res.code === 200) {
-        const data: any = res.data;
-        data.forEach((item: any) => {
-          item.value = `${item.deptId}`;
-          item.label = item.deptName;
-        });
-        setAllRegions(data);
-      } else {
-        setAllRegions([]);
-      }
-    });
-  };
-  // 获取当前登录人对应角色大区列表
-  const getUserRegionList = () => {
-    getOwnRoleRegionList().then((res: any) => {
-      if (res.code == 200) {
-        const data: any = res.data;
-        const newObj = data.concat([{ deptId: '-1', deptName: '外部客户' }]);
-        newObj.forEach((item: any) => {
-          item.value = `${item.deptId}`;
-          item.label = item.deptName;
-        });
-        setAllRegions(newObj);
-      }
-    });
-  };
+
+
+
   // select【运输单运费归属】获取freightAttribution
-  const changeCompany = (value: any) => {
+  const changeCompany = (value: any,allCompany:any) => {
     const flag = initCompany?.depId !== value;
     setTooltipBoxVisible(flag);
     setTooltipVisible(flag);
@@ -294,7 +258,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     // );
   };
   // 切换归属大区
-  const changeBelongRegionId = (v: any) => {
+  const changeBelongRegionId = (v: any,allRegions:any) => {
     const currentRegion: any = allRegions.find((item: any) => {
       return item.deptId == v;
     });
@@ -316,13 +280,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     });
   };
   useEffect(() => {
-    getCompanyOptions();
     getAllFactory();
-    // if (unloadingFarmId === '-1') {
-    //   setUnloadingLabel('2');
-    // }
-    // getAllRegions();
-    getUserRegionList();
   }, []);
   // 基础信息输入
   const basicMsgInputProps = {

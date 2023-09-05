@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 11:26:58
- * @LastEditTime: 2022-07-14 13:38:40
+ * @LastEditTime: 2023-09-05 09:48:56
  */
 
 import { Table, Checkbox, Button, message, Popconfirm } from 'antd';
@@ -11,13 +11,28 @@ import styles from '../../dispatchStyle.less';
 import CustomCascader from '@/components/CascaderCustom';
 import { cloneDeep } from 'lodash';
 import { MAX_NODE_LIMIT } from '@/utils/common';
+import { getNewOneToMultiUnloadObj } from '../../utils';
+
 const displayRender = (labels: string[]) => {
   const label = labels?.[labels?.length - 1];
   return <span>{label}</span>;
 };
 export default function DispatchTableDetail(props: any) {
-  const { detailInfo, updateData, editable, orderStatusObj, allLevelLoadingFactory } = props;
-  const { orderNode = [], orderInfo = {}, orderVehicle = [] } = detailInfo || {};
+  const {
+    updateOrderDetail,
+    detailInfo,
+    updateData,
+    editable,
+    orderStatusObj,
+    allLevelLoadingFactory,
+  } = props;
+  const {
+    orderNode = [],
+    orderInfo = {},
+    orderVehicle = [],
+    oneToMultiUnloadList = [],
+    isOneToMultiUnload,
+  } = detailInfo || {};
   const isPigOrder = ['2', '3', '5'].includes(orderInfo.orderType); // 生猪类订单
   const isRequired =
     isPigOrder &&
@@ -80,12 +95,28 @@ export default function DispatchTableDetail(props: any) {
     const index = newData.findIndex((item: any) => nodeName === item.orderNodeName);
     newData.splice(index, 0, rowData);
     updateData(newData, 'orderNode');
+    // 开启了一车多卸
+    if (isOneToMultiUnload && row.nodeType == 2) {
+      const basicMsg = getNewOneToMultiUnloadObj(orderInfo);
+      updateOrderDetail({
+        orderNode: newData,
+        oneToMultiUnloadList: [...oneToMultiUnloadList, basicMsg],
+      });
+    }
   };
   // 删除节点
   const deleteNewCell = (index: number) => {
     const newData = cloneDeep(dataSource);
     newData.splice(index, 1);
     updateData(newData, 'orderNode');
+
+    // TODO:如果是一车多卸勾选了  删除最后一个
+    // const new_oneToMultiUnloadList = cloneDeep(oneToMultiUnloadList);
+    // new_oneToMultiUnloadList.splice(oneToMultiUnloadList.length - 1, 1);
+    // updateOrderDetail({
+    //   orderNode: newData,
+    //   oneToMultiUnloadList:new_oneToMultiUnloadList,
+    // });
   };
   // 选择装货点/卸货点
   const changeLoadingFarm = async (option: any, index: number) => {

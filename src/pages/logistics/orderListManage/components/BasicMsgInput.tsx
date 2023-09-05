@@ -27,6 +27,7 @@ export default function BasicMsgInput(props: any) {
     changeCompany,
     changeBelongRegionId,
     inputTransportOrderInfo,
+    isOneToMultiUnload,
   } = props;
   const phoneReg = /^(13[0-9]|14[01456879]|15[0-35-9]|16[2567]|17[0-8]|18[0-9]|19[0-35-9])\d{8}$/;
   const { belongRegionId = null } = orderInfo;
@@ -36,7 +37,7 @@ export default function BasicMsgInput(props: any) {
   const [allRegions, setAllRegions] = useState([]); // 所有归属大区
   const [loadingPhoneTip, setloadingPhoneTip] = useState('联系方式必填且格式正确');
   const [phoneTip, setPhoneTip] = useState('联系方式必填且格式正确');
-
+  const [currentInfo, setCurrentInfo] = useState({}); //当前操作的运输信息
   // 获取运费归属下拉
   const getCompanyOptions = () => {
     queryAllCompany().then((res: any) => {
@@ -109,7 +110,7 @@ export default function BasicMsgInput(props: any) {
             <td>
               <DatePicker
                 id="loadingTime"
-                showTime
+                showTime={isOneToMultiUnload ? false : true}
                 disabled={!editable}
                 value={getMomentDate(orderInfo.loadingTime)}
                 onChange={(e) => {
@@ -235,7 +236,7 @@ export default function BasicMsgInput(props: any) {
             </td>
             <td>
               订单运费归属
-              {tooltipBoxVisible ? (
+              {tooltipBoxVisible && currentInfo?.id === orderInfo.id ? (
                 <Tooltip
                   visible={tooltipVisible}
                   title={() => {
@@ -270,7 +271,8 @@ export default function BasicMsgInput(props: any) {
                   return option?.depName?.toLowerCase().includes(input.toLowerCase());
                 }}
                 onChange={(e) => {
-                  changeCompany(e);
+                  setCurrentInfo(orderInfo);
+                  changeCompany(e, allCompany);
                 }}
                 className={styles.inputItem}
                 status={!editable || orderInfo.freightAttributionId ? '' : 'error'}
@@ -313,8 +315,12 @@ export default function BasicMsgInput(props: any) {
                 }}
                 allowClear
               >
-                <Option value="2">是</Option>
-                <Option value="1">否</Option>
+                <Option value="2" key="2">
+                  是
+                </Option>
+                <Option value="1" key="1">
+                  否
+                </Option>
               </Select>
             </td>
             <td style={{ display: specialRoles ? 'table-cell' : 'none' }}>归属大区</td>
@@ -325,7 +331,9 @@ export default function BasicMsgInput(props: any) {
                 placeholder="请选择"
                 allowClear
                 options={allRegions}
-                onChange={changeBelongRegionId}
+                onChange={(e: any) => {
+                  changeBelongRegionId(e, allRegions);
+                }}
                 filterOption={(input, option: any) =>
                   (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
                 }

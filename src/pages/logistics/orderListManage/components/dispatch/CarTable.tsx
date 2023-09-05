@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-12-28 17:46:27
- * @LastEditTime: 2023-09-04 09:25:07
+ * @LastEditTime: 2023-09-05 14:25:18
  */
 import { useState, useEffect } from 'react';
 import { Button, message, Table, Select, Input, Popconfirm, Switch, Space } from 'antd';
@@ -13,13 +13,13 @@ import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { history } from 'umi';
 import { cloneDeep, uniq } from 'lodash';
 import OtherDriverModal from './OtherDriverModal';
-
+import { getNewOneToMultiUnloadObj } from '../../utils';
 interface FeeSwitchparams {
   id?: number;
   specialSwitch?: number | string;
 }
 export default function CarTable(props: any) {
-  const { detailInfo, updateData, editable, orderStatusObj, focus } = props;
+  const { detailInfo, updateData, editable, orderStatusObj, focus, updateOrderDetail } = props;
   const { orderVehicle = [], orderInfo } = detailInfo || {};
   const [allPlateNumber, setAllPlateNumber] = useState([]); // 所有车牌号
   const [tableData, setTableData] = useState([]);
@@ -31,7 +31,6 @@ export default function CarTable(props: any) {
   const [currentRow, setCurrentRow] = useState({}); //选择驾驶员时当前行数据
   const [carAttributeOptions, setCarAttributeOptions] = useState([]); // 所有车辆属性，下拉
   const [carTypeOptions, setCarTypeOptions] = useState([]); // 所有车辆类型，下拉
-
   // 获取所需字典
   const getListByDict = () => {
     const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
@@ -159,7 +158,23 @@ export default function CarTable(props: any) {
     setTableData(newTableData);
     updateData(newTableData, 'orderVehicle');
   };
-
+  // 是否开启一车多卸
+  const handleCheck = (checked: boolean) => {
+    const isOneToMultiUnload = checked;
+    const { orderNode, orderInfo } = detailInfo;
+    // 找出卸货点有几个
+    const unloadingFarmLength = orderNode.filter((it) => it.nodeType == '2');
+    const basicMsg = getNewOneToMultiUnloadObj(orderInfo);
+    const basicMsgArr = new Array(unloadingFarmLength).fill(basicMsg);
+    updateOrderDetail({
+      isOneToMultiUnload,
+      oneToMultiUnloadList: checked ? basicMsgArr : [],
+      orderInfo: {
+        ...orderInfo,
+        dispatchType: checked ? 3 : orderInfo.dispatchType, //开启一车多卸 dispatchType是3
+      },
+    });
+  };
   // 更新行-通用方法
   const handleUpdateRow = (row: any, key: any, value: any) => {
     const newData = { ...row };
@@ -640,7 +655,7 @@ export default function CarTable(props: any) {
           <Button type="primary" onClick={addRow} style={{ marginBottom: '10px' }}>
             新增一行
           </Button>
-          <Switch defaultChecked />
+          <Switch checked={detailInfo?.isOneToMultiUnload} onChange={handleCheck} />
           <span style={{ color: 'red' }}>
             *开启则此次按照一车多卸场景处理，生成多个运输单并单独结算
           </span>
