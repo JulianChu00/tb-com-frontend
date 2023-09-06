@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 11:26:58
- * @LastEditTime: 2023-09-05 09:48:56
+ * @LastEditTime: 2023-09-06 10:38:55
  */
 
 import { Table, Checkbox, Button, message, Popconfirm } from 'antd';
@@ -94,7 +94,7 @@ export default function DispatchTableDetail(props: any) {
     const nodeName = orderNodeName === '装货点' ? '卸货点' : '终点';
     const index = newData.findIndex((item: any) => nodeName === item.orderNodeName);
     newData.splice(index, 0, rowData);
-    updateData(newData, 'orderNode');
+
     // 开启了一车多卸
     if (isOneToMultiUnload && row.nodeType == 2) {
       const basicMsg = getNewOneToMultiUnloadObj(orderInfo);
@@ -102,24 +102,31 @@ export default function DispatchTableDetail(props: any) {
         orderNode: newData,
         oneToMultiUnloadList: [...oneToMultiUnloadList, basicMsg],
       });
+      return;
     }
+
+    updateData(newData, 'orderNode');
   };
   // 删除节点
-  const deleteNewCell = (index: number) => {
+  const deleteNewCell = (index: number, row: any) => {
     const newData = cloneDeep(dataSource);
     newData.splice(index, 1);
+    // 如果是一车多卸勾选了
+    if (isOneToMultiUnload && row.nodeType == 2) {
+      const unloadingFarmArr = dataSource.filter((it) => it.nodeType == 2);
+      const currentRowIndex = unloadingFarmArr.findIndex((it) => it.id === row.id);
+      const new_oneToMultiUnloadList = cloneDeep(oneToMultiUnloadList);
+      new_oneToMultiUnloadList.splice(currentRowIndex, 1);
+      updateOrderDetail({
+        orderNode: newData,
+        oneToMultiUnloadList: new_oneToMultiUnloadList,
+      });
+      return;
+    }
     updateData(newData, 'orderNode');
-
-    // TODO:如果是一车多卸勾选了  删除最后一个
-    // const new_oneToMultiUnloadList = cloneDeep(oneToMultiUnloadList);
-    // new_oneToMultiUnloadList.splice(oneToMultiUnloadList.length - 1, 1);
-    // updateOrderDetail({
-    //   orderNode: newData,
-    //   oneToMultiUnloadList:new_oneToMultiUnloadList,
-    // });
   };
   // 选择装货点/卸货点
-  const changeLoadingFarm = async (option: any, index: number) => {
+  const changeLoadingFarm = async (option: any, index: number, record: any) => {
     const newData = cloneDeep(dataSource);
     if (!option) {
       newData.splice(index, 1, {
@@ -141,6 +148,34 @@ export default function DispatchTableDetail(props: any) {
       orderNodeName: currentFarm?.label,
       orderNodeCode: currentFarm?.value,
     });
+    if (isOneToMultiUnload) {
+      // 如果是一车多卸  选择了卸货点 需要回填到对应索引的运输信息的卸货场中
+      // 找出所有卸货点
+      const unLoadingFarmArr = dataSource.filter((it: any) => it.nodeType == 2);
+      // 当前操作的是第几个卸货场
+      const idx = unLoadingFarmArr.findIndex((it: any) => it.id === record.id);
+      // 找出对应的运输信息
+      const currentOrderInfo = oneToMultiUnloadList[idx];
+      const new_oneToMultiUnloadList = oneToMultiUnloadList.map((it) => {
+        if (it.id === currentOrderInfo.id) {
+          return {
+            ...it,
+            transportOrder: {
+              ...it.transportOrder,
+              unloadingFarmId: currentFarm?.value,
+              unloadingFarm: currentFarm?.label,
+            },
+          };
+        } else {
+          return { ...it };
+        }
+      });
+      updateOrderDetail({
+        orderNode: newData,
+        oneToMultiUnloadList: new_oneToMultiUnloadList,
+      });
+      return;
+    }
     updateData(newData, 'orderNode');
   };
   const columns = [
@@ -165,16 +200,29 @@ export default function DispatchTableDetail(props: any) {
         ) {
           return <span>{record.orderNodeName}</span>;
         } else {
+          // 找出所有装货点
+          const loadingFarmArr = dataSource.filter((it) => it.nodeType == 1);
+          // 找出所有卸货点
+          const unLoadingFarmArr = dataSource.filter((it) => it.nodeType == 2);
           let nodeName, idx;
           const loadingIndex = dataSource.findIndex((val: any) => val.orderNodeName === '装货点');
           const unloadingIndex = dataSource.findIndex((val: any) => val.orderNodeName === '卸货点');
           if (index > loadingIndex && index < unloadingIndex) {
             nodeName = '装货点';
-            idx = index - loadingIndex + 1;
+            // idx = index - loadingIndex + 1;
+            // 在装货点中排第几个
+            idx = loadingFarmArr.findIndex((it) => it.id === record.id);
           } else if (index > unloadingIndex) {
             nodeName = '卸货点';
-            idx = index - unloadingIndex + 1;
+            // idx = index - unloadingIndex + 1;
+            // 在卸货点中排第几个
+            idx = unLoadingFarmArr.findIndex((it) => it.id === record.id);
           }
+          // 如果只有一个卸货点
+          if (unLoadingFarmArr.length === 1) {
+            return <span>{record.orderNodeName}</span>;
+          }
+
           return (
             <div
               style={{
@@ -184,7 +232,7 @@ export default function DispatchTableDetail(props: any) {
                 justifyContent: 'center',
               }}
             >
-              <span>{`${nodeName}${idx}—`}</span>
+              <span>{idx ? `${nodeName}${idx}—` : `${nodeName}—`}</span>
               <CustomCascader
                 disabled={!(editable && ['1', '4'].includes(orderStatusObj.orderStatus))}
                 newValue={{ label: record.orderNodeName, value: record.orderNodeCode }}
@@ -193,7 +241,7 @@ export default function DispatchTableDetail(props: any) {
                 addplaceholder="手动录入选项"
                 displayRender={displayRender}
                 status={!editable || record.orderNodeCode ? '' : 'error'}
-                onChange={(value, option) => changeLoadingFarm(option, index)}
+                onChange={(value, option) => changeLoadingFarm(option, index, record)}
               />
             </div>
           );
@@ -313,7 +361,13 @@ export default function DispatchTableDetail(props: any) {
       width: 100,
       fixed: 'right',
       render: (text: any, record: any, index: number) => {
-        if (['装货点', '卸货点'].includes(record.orderNodeName)) {
+         // 找出所有装货点
+         const loadingFarmArr = dataSource.filter((it) => it.nodeType == 1);
+         // 找出所有卸货点
+         const unLoadingFarmArr = dataSource.filter((it) => it.nodeType == 2);
+        // if (['装货点', '卸货点'].includes(record.orderNodeName)) {
+          // d第一个装货点、卸货点能操作
+        if (record.id===loadingFarmArr[0].id ||record.id===unLoadingFarmArr[0].id ) {
           return (
             <>
               {editable && ['1', '4'].includes(orderStatusObj.orderStatus) ? (
@@ -333,7 +387,7 @@ export default function DispatchTableDetail(props: any) {
           return (
             <>
               {editable && ['1', '4'].includes(orderStatusObj.orderStatus) ? (
-                <Popconfirm title="确定删除吗?" onConfirm={() => deleteNewCell(index)}>
+                <Popconfirm title="确定删除吗?" onConfirm={() => deleteNewCell(index, record)}>
                   <Button type="link" danger>
                     删除
                   </Button>
@@ -345,6 +399,7 @@ export default function DispatchTableDetail(props: any) {
       },
     },
   ];
+
   return (
     <Table
       style={{ marginTop: 24 }}

@@ -345,7 +345,7 @@ export default function BasicMsgInput(props: any) {
             <td style={{ display: from == 'orderList' ? 'none' : 'table-cell' }}>
               <Checkbox
                 disabled={!specialRoles}
-                checked={transportOrderInfo.externalCustomerSwitch == '1' ? true : false}
+                checked={transportOrderInfo?.externalCustomerSwitch == '1' ? true : false}
                 onChange={(e) => {
                   inputTransportOrderInfo(e.target.checked ? '1' : '0', 'externalCustomerSwitch');
                 }}

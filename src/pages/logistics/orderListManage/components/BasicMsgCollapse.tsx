@@ -3,9 +3,9 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-09-04 08:43:57
- * @LastEditTime: 2023-09-05 15:36:49
+ * @LastEditTime: 2023-09-06 14:17:13
  */
-import React, { useState, useRef, forwardRef, useImperativeHandle } from 'react';
+import React, { useState, useEffect, forwardRef, useImperativeHandle } from 'react';
 import { Collapse, Form, Input, Button, message } from 'antd';
 import styles from '../dispatchStyle.less';
 import BasicMsgInput from './BasicMsgInput';
@@ -24,16 +24,23 @@ function BasicMsgCollapse(props: any, ref: any) {
     specialRoles,
     getLoadingFarmOptions,
     getUnloadingFarmOptions,
+    updateOrderDetail,
   } = props;
   const {
     orderInfo = {},
     oneToMultiUnloadList = [],
     transportOrderInfo = {},
     isOneToMultiUnload,
+    orderNode,
   } = detailInfo;
   const [initCompany, setInitCompany] = useState<any>({}); // 根据装卸货场查询到的运费归属公司
   const [tooltipBoxVisible, setTooltipBoxVisible] = useState(false);
   const [tooltipVisible, setTooltipVisible] = useState(true);
+  const [activeKey, setActiveKey] = useState<number | number[]>([]);
+  useEffect(() => {
+    const defaultActiveKey = oneToMultiUnloadList.map((it) => it.id);
+    setActiveKey(defaultActiveKey);
+  }, [oneToMultiUnloadList]);
   // 选择装货场
   const changeLoadingFarm = async (option: any, orderInfo: any) => {
     const { orderType } = orderInfo;
@@ -119,9 +126,13 @@ function BasicMsgCollapse(props: any, ref: any) {
     }
   };
   // 选择卸货场
-  const changeUnLoadingFarm = async (option: any, item: any) => {
+  const changeUnLoadingFarm = async (option: any, item: any, index: number) => {
     const orderInfo = item.transportOrder;
     const { orderType } = orderInfo;
+    // 找出所有卸货点
+    const unloadingFarmArr = orderNode.filter((it) => it.nodeType == 2);
+    // 找出当前索引的卸货点
+    const currentUnLoadNode = unloadingFarmArr[index];
     if (!option) {
       const currentOrderInfo = oneToMultiUnloadList.map((it: any) => {
         if (item.id === it.id) {
@@ -138,7 +149,22 @@ function BasicMsgCollapse(props: any, ref: any) {
           return { ...it };
         }
       });
-      updateData(currentOrderInfo, 'oneToMultiUnloadList');
+      // 更新节点信息
+      const new_orderNode = orderNode.map((it) => {
+        if (it.id === currentUnLoadNode.id) {
+          return {
+            ...it,
+            orderNodeCode: '',
+            orderNodeName: '',
+          };
+        } else {
+          return { ...it };
+        }
+      });
+      updateOrderDetail({
+        oneToMultiUnloadList: currentOrderInfo,
+        orderNode: new_orderNode,
+      });
       return;
     }
     const currentFarm: any = option?.slice(-1)?.[0];
@@ -168,7 +194,8 @@ function BasicMsgCollapse(props: any, ref: any) {
         setInitCompany(result);
         setTooltipBoxVisible(false);
         setTooltipVisible(false);
-
+        console.log(oneToMultiUnloadList, 'oneToMultiUnloadList');
+        console.log(item, 'item');
         const currentOrderInfo = oneToMultiUnloadList.map((it: any) => {
           if (item.id === it.id) {
             return {
@@ -188,7 +215,22 @@ function BasicMsgCollapse(props: any, ref: any) {
             return { ...it };
           }
         });
-        updateData(currentOrderInfo, 'oneToMultiUnloadList');
+        const new_orderNode = orderNode.map((it) => {
+          if (it.id === currentUnLoadNode.id) {
+            return {
+              ...it,
+              orderNodeCode: currentFarm?.value,
+              orderNodeName: currentFarm?.label,
+            };
+          } else {
+            return { ...it };
+          }
+        });
+
+        updateOrderDetail({
+          oneToMultiUnloadList: currentOrderInfo,
+          orderNode: new_orderNode,
+        });
       } catch (err) {
         console.log(err);
       }
@@ -199,7 +241,6 @@ function BasicMsgCollapse(props: any, ref: any) {
             ...it,
             transportOrder: {
               ...it.transportOrder,
-
               unloadingFarmId: currentFarm?.value,
               unloadingFarm: currentFarm?.label,
               unloadingFarmDesc: option?.reduce((a: any, b: any) => {
@@ -211,7 +252,21 @@ function BasicMsgCollapse(props: any, ref: any) {
           return { ...it };
         }
       });
-      updateData(currentOrderInfo, 'oneToMultiUnloadList');
+      const new_orderNode = orderNode.map((it) => {
+        if (it.id === currentUnLoadNode.id) {
+          return {
+            ...it,
+            orderNodeCode: currentFarm?.value,
+            orderNodeName: currentFarm?.label,
+          };
+        } else {
+          return { ...it };
+        }
+      });
+      updateOrderDetail({
+        oneToMultiUnloadList: currentOrderInfo,
+        orderNode: new_orderNode,
+      });
     }
   };
   // 输入基础信息
@@ -307,17 +362,22 @@ function BasicMsgCollapse(props: any, ref: any) {
     const obj = { ...transportOrderInfo, [key]: v };
     updateData(obj, 'transportOrderInfo');
   };
+  // 切换面板
+  const handleChangePanel = (key: number | number[]) => {
+    setActiveKey(key);
+  };
   const goodProps = {
     ...props,
     isCollapse: true,
   };
-  const defaultActiveKey = oneToMultiUnloadList.map((it) => it.id);
+  console.log(oneToMultiUnloadList,'oneToMultiUnloadList')
   return (
     <>
       <div className={styles.basicMsgWarp}>
         <Collapse
           className={styles.collapseWarp}
-          defaultActiveKey={defaultActiveKey}
+          activeKey={activeKey}
+          onChange={handleChangePanel}
           expandIconPosition="right"
           expandIcon={({ isActive }) => (
             <DoubleRightOutlined
@@ -340,7 +400,7 @@ function BasicMsgCollapse(props: any, ref: any) {
                     changeLoadingFarm(option, it.transportOrder);
                   }}
                   changeUnLoadingFarm={(option: any) => {
-                    changeUnLoadingFarm(option, it);
+                    changeUnLoadingFarm(option, it, index);
                   }}
                   inputOnChange={(value: any, key: string) => {
                     inputOnChange(value, key, it.id);

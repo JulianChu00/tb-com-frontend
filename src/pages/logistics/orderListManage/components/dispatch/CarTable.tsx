@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-12-28 17:46:27
- * @LastEditTime: 2023-09-05 14:25:18
+ * @LastEditTime: 2023-09-06 14:19:24
  */
 import { useState, useEffect } from 'react';
 import { Button, message, Table, Select, Input, Popconfirm, Switch, Space } from 'antd';
@@ -124,7 +124,7 @@ export default function CarTable(props: any) {
     getListByDict();
   }, []);
   useEffect(() => {
-    if (['1', '2'].includes(String(orderInfo?.dispatchType))) {
+    if (['1', '2','3'].includes(String(orderInfo?.dispatchType))) {
       const data: any = [];
       for (let i = 0; i < orderVehicle.length; i++) {
         const ele = orderVehicle[i];
@@ -163,12 +163,18 @@ export default function CarTable(props: any) {
     const isOneToMultiUnload = checked;
     const { orderNode, orderInfo } = detailInfo;
     // 找出卸货点有几个
-    const unloadingFarmLength = orderNode.filter((it) => it.nodeType == '2');
+    const unloadingFarmLength = orderNode.filter((it) => it.nodeType == '2').length;
     const basicMsg = getNewOneToMultiUnloadObj(orderInfo);
     const basicMsgArr = new Array(unloadingFarmLength).fill(basicMsg);
+    const new_basicMsgArr=basicMsgArr.map((it,index)=>{
+      return {
+        ...it,
+        id:`${it.id}${index}`
+      }
+    })
     updateOrderDetail({
       isOneToMultiUnload,
-      oneToMultiUnloadList: checked ? basicMsgArr : [],
+      oneToMultiUnloadList: checked ? new_basicMsgArr : [],
       orderInfo: {
         ...orderInfo,
         dispatchType: checked ? 3 : orderInfo.dispatchType, //开启一车多卸 dispatchType是3

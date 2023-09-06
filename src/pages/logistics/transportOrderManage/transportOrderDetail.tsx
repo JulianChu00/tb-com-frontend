@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-08-31 15:19:32
+ * @LastEditTime: 2023-09-06 11:20:45
  */
 import { useState, useEffect } from 'react';
 import { CheckCircleFilled, LeftOutlined, UploadOutlined } from '@ant-design/icons';
@@ -142,18 +142,20 @@ export default function TransportOrderDetail(props: object) {
       calEmptyMileage(result.data);
       setLoading(false);
     } catch (error) {
+      console.log(error, 'error');
       setLoading(false);
-      setOrderDetail({});
+      setOrderDetail({ a: '11' });
     }
   };
 
   const calEmptyMileage = (data: any) => {
     const { nodeRequiredList } = data;
-    let beginNode: any, endNode: any;
+    let beginNode: any, endNode: any, endNodeArr: any;
+    endNodeArr = nodeRequiredList.filter((it: any) => it.nodeType == 1);
+    endNode = endNodeArr[0];
     nodeRequiredList.forEach((node: any) => {
       // 第一个装货点-起点
       if (node.nodeCode == '1') beginNode = node;
-      if (node.nodeCode == '4') endNode = node;
     });
     let totalMileage = endNode.mileageValue - beginNode.mileageValue;
     totalMileage = totalMileage > 0 ? +totalMileage.toFixed(2) : 0;
@@ -257,7 +259,10 @@ export default function TransportOrderDetail(props: object) {
           (ele.addressRequired == 1 && !ele.addressValue) ||
           (ele.mileageRequired == 1 && !ele.mileageValue) ||
           (ele.orderGoodsRequired == 1 && !ele.orderGoodsValue) ||
-          (ele.attachmentRequired == 1 && !ele.attachmentValue && !ele.mileageAttachmentValue &&!ele.outboundAttachmentValue)
+          (ele.attachmentRequired == 1 &&
+            !ele.attachmentValue &&
+            !ele.mileageAttachmentValue &&
+            !ele.outboundAttachmentValue)
         ) {
           return reject([false, '请通知司机完善节点信息后再操作']);
         }

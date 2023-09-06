@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-09-05 15:29:54
+ * @LastEditTime: 2023-09-06 14:11:15
  */
 import { useState, useEffect, useRef } from 'react';
 import { LeftOutlined } from '@ant-design/icons';
@@ -938,7 +938,7 @@ export default function DispatchPage(props: object) {
         <GoodsTable {...goodsProps} />
 
         {/* 一车多卸基础信息 */}
-        {orderDetail?.isOneToMultiUnload ? <BasicMsgCollapse {...basicProps} /> : ''}
+        {orderDetail?.isOneToMultiUnload && orderStatusObj.orderStatus=='1' ? <BasicMsgCollapse {...basicProps} /> : ''}
 
         {/* 按钮组 */}
         <Space size={20} className={styles.btnGroup}>
@@ -965,7 +965,7 @@ export default function DispatchPage(props: object) {
           ) : null}
           {orderStatusObj.orderStatus &&
           !['1', '4'].includes(orderStatusObj.orderStatus) &&
-          ['1', '2'].includes(String(orderDetail?.orderInfo?.dispatchType)) ? (
+          ['1', '2','3'].includes(String(orderDetail?.orderInfo?.dispatchType)) ? (
             <Button
               type="primary"
               loading={viewLoading}
