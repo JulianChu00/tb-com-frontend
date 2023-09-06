@@ -25,14 +25,15 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
     disabled,
     defaultBatchInfo,
     setDefaultBatchInfo,
+    allLevelLoadingFactory,
   } = prop;
   const { orderVehicle, orderGoods, orderInfo } = orderDetail || {};
   const isFeedOrder = orderInfo?.orderType == '1'; // 饲料订单
+  const dispatchType = orderInfo?.dispatchType; //调度情况
   const [carInfo, setCarInfo] = useState([]);
   const [goodsInfo, setGoodsInfo] = useState([]);
   const [currentKey, setCurrentKey] = useState('1'); // 超载提示
   const [transportTimes, setTransportTimes] = useState(1); // 运输次数
-
   const handleCancel = () => {
     setIsModalOpen(false);
     setGoodsInfo([]);
@@ -171,14 +172,9 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
     if (defaultBatchInfo?.length) {
       setGoodsInfo(defaultBatchInfo.reduce((a: any, b: any) => a.concat(b.orderGoods || []), []));
     }
-    if (uniqBy(orderVehicle, 'carNo')?.length == 1) {
-      setCurrentKey('1');
-    } else {
-      setCurrentKey('2');
-    }
+    setCurrentKey(dispatchType ? dispatchType.toString() : '1');
     setTransportTimes(defaultBatchInfo?.length || uniqBy(orderVehicle, 'carNo')?.length || 1);
   }, [defaultBatchInfo, orderVehicle]);
-
   return (
     <>
       <Modal
@@ -227,7 +223,7 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
             setCurrentKey(key);
           }}
         >
-          <Tabs.TabPane tab="一车多派" key="1" disabled={uniqBy(orderVehicle, 'carNo')?.length > 1}>
+          <Tabs.TabPane tab="一车多派" key="1" disabled={dispatchType !== 1}>
             <Space className={styles.mb20}>
               <div>设置执行运输任务次数：</div>
               <InputNumber
@@ -274,11 +270,7 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
                 })}
             </div>
           </Tabs.TabPane>
-          <Tabs.TabPane
-            tab="多车多派"
-            key="2"
-            disabled={uniqBy(orderVehicle, 'carNo')?.length <= 1}
-          >
+          <Tabs.TabPane tab="多车多派" key="2" disabled={dispatchType !== 2}>
             {/* 货物信息 */}
             <div className={styles.goodsWrap}>
               {Array(transportTimes)
@@ -314,50 +306,45 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
                 })}
             </div>
           </Tabs.TabPane>
-          <Tabs.TabPane tab="一车多卸" key="3" disabled={uniqBy(orderVehicle, 'carNo')?.length > 1}>
-            {currentKey === '3' ? (
-              <>
-                <MergeCarTable
-                  disabled={true}
-                  defaultCar={uniqBy(orderVehicle, 'carNo')}
-                  onChange={onCarChange}
-                />
-                <div className={styles.goodsWrap}>
-                  {Array.isArray(defaultBatchInfo)
-                    ? defaultBatchInfo.map((it, idx) => {
-                        return (
-                          <div className={styles.batchGoods}>
-                            <div className={styles.batchNo}>{idx + 1}</div>
-                            <div className={styles.batchTransportNo}>
-                              运输单：{it?.batchNum || '-'}（{it?.statusDesc || '-'}）
-                            </div>
-                            <div
-                              className={styles2.dispatchWarp}
-                              style={{ padding: '10px 10px 0 10px' }}
-                            >
-                              <BasicMsgInputSimple
-                                editable={false}
-                                orderInfo={it.transportOrder}
-                                transportOrder={it.transportOrder}
-                              />
-                            </div>
-                            <FlexibleGoodsTable
-                              {...oneToMore}
-                              type="oneToMore"
-                              loopNo={idx + 1}
-                              status={defaultBatchInfo?.[idx]?.status}
-                              batchNo={defaultBatchInfo?.[idx]?.batchNum || idx + 1}
-                              defaultBatchInfo={defaultBatchInfo?.[idx]?.orderGoods}
-                            />
-                          </div>
-                        );
-                      })
-                    : ''}
-                </div>
-              </>
-            ) : (
-              ''
-            )}
+          <Tabs.TabPane tab="一车多卸" key="3" disabled={dispatchType !== 3}>
+            <MergeCarTable
+              disabled={true}
+              defaultCar={uniqBy(orderVehicle, 'carNo')}
+              onChange={onCarChange}
+            />
+            <div className={styles.goodsWrap}>
+              {Array.isArray(defaultBatchInfo)
+                ? defaultBatchInfo.map((it, idx) => {
+                    return (
+                      <div className={styles.batchGoods}>
+                        <div className={styles.batchNo}>{idx + 1}</div>
+                        <div className={styles.batchTransportNo}>
+                          运输单：{it?.batchNum || '-'}（{it?.statusDesc || '-'}）
+                        </div>
+                        <div
+                          className={styles2.dispatchWarp}
+                          style={{ padding: '10px 10px 0 10px' }}
+                        >
+                          <BasicMsgInputSimple
+                            editable={false}
+                            allLevelLoadingFactory={allLevelLoadingFactory}
+                            orderInfo={it.transportOrder}
+                            transportOrder={it.transportOrder}
+                          />
+                        </div>
+                        <FlexibleGoodsTable
+                          {...oneToMore}
+                          type="oneToMore"
+                          loopNo={idx + 1}
+                          status={defaultBatchInfo?.[idx]?.status}
+                          batchNo={defaultBatchInfo?.[idx]?.batchNum || idx + 1}
+                          defaultBatchInfo={defaultBatchInfo?.[idx]?.orderGoods}
+                        />
+                      </div>
+                    );
+                  })
+                : ''}
+            </div>
           </Tabs.TabPane>
         </Tabs>
       </Modal>

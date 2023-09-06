@@ -3,26 +3,16 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 10:41:31
- * @LastEditTime: 2023-09-05 10:06:00
+ * @LastEditTime: 2023-09-06 16:43:28
  */
-import React, { Fragment, useState, useEffect } from 'react';
-import { getFormatDate, getMomentDate } from '@/utils/utils';
-import { Input, DatePicker, Select, message, Tooltip, Checkbox } from 'antd';
-import styles from '../dispatchStyle.less';
+import React, { Fragment, useState,  } from 'react';
+import {  message } from 'antd';
 import type { Moment } from 'moment';
-import { history } from 'umi';
-import { queryAllCompany } from '@/services/Freight';
-import { getAllL3DeptList } from '@/services/System';
-import CustomCascader from '@/components/CascaderCustom';
 import {
-  getAllLevelLoadingFactory,
-  getOwnRoleRegionList,
   selectByFarmCode,
 } from '@/services/Common';
-import { ExclamationCircleOutlined } from '@ant-design/icons';
 import OrderHeaderType from './OrderHeaderType';
 import BasicMsgInput from './BasicMsgInput';
-const { Option } = Select;
 interface BasicMagProps {
   detailInfo: object;
   updateData: (value: any, key: string) => void;
@@ -36,10 +26,11 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     specialRoles,
     getLoadingFarmOptions,
     getUnloadingFarmOptions,
+    allLevelLoadingFactory
   } = props;
   const { orderInfo = {}, transportOrderInfo = {} } = detailInfo;
   const { orderType = null } = orderInfo;
-  const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场数据
+  // const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场数据
   const [unloadingLabel, setUnloadingLabel] = useState('1');
   const [initCompany, setInitCompany] = useState<any>({}); // 根据装卸货场查询到的运费归属公司
   const [tooltipBoxVisible, setTooltipBoxVisible] = useState(false);
@@ -76,7 +67,6 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     const obj = { ...transportOrderInfo, [key]: value };
     updateData(obj, 'transportOrderInfo');
   };
-  const phoneReg = /^(13[0-9]|14[01456879]|15[0-35-9]|16[2567]|17[0-8]|18[0-9]|19[0-35-9])\d{8}$/;
   // const getLoadingFarmOptions = (options) => {
   //   console.log(options);
   // };
@@ -246,17 +236,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
       'orderInfo',
     );
   };
-  // 切换卸货场/中转场
-  const handleChangeLabel = (val: any) => {
-    setUnloadingLabel(val);
-    // updateData(
-    //   {
-    //     ...orderInfo,
-    //     unloadingFarmId: '-1',
-    //   },
-    //   'orderInfo',
-    // );
-  };
+
   // 切换归属大区
   const changeBelongRegionId = (v: any,allRegions:any) => {
     const currentRegion: any = allRegions.find((item: any) => {
@@ -273,15 +253,6 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
       'orderInfo',
     );
   };
-  // 获取所有装卸货厂
-  const getAllFactory = () => {
-    getAllLevelLoadingFactory().then((res: any) => {
-      setAllLevelLoadingFactory(res.data || []);
-    });
-  };
-  useEffect(() => {
-    getAllFactory();
-  }, []);
   // 基础信息输入
   const basicMsgInputProps = {
     editable,
@@ -300,6 +271,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     changeBelongRegionId,
     from,
     inputTransportOrderInfo,
+    allLevelLoadingFactory
   };
   return (
     <Fragment>
