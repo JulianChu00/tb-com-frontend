@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-12-28 17:46:27
- * @LastEditTime: 2023-09-06 14:19:24
+ * @LastEditTime: 2023-09-06 17:07:01
  */
 import { useState, useEffect } from 'react';
 import { Button, message, Table, Select, Input, Popconfirm, Switch, Space } from 'antd';
@@ -21,6 +21,9 @@ interface FeeSwitchparams {
 export default function CarTable(props: any) {
   const { detailInfo, updateData, editable, orderStatusObj, focus, updateOrderDetail } = props;
   const { orderVehicle = [], orderInfo } = detailInfo || {};
+  const { orderType } = orderInfo;
+  const isFeedOrder = orderType == '1'; // 饲料订单
+
   const [allPlateNumber, setAllPlateNumber] = useState([]); // 所有车牌号
   const [tableData, setTableData] = useState([]);
   const [driverOptions, setDriverOptions] = useState([]); // 所有司机，下拉
@@ -124,7 +127,7 @@ export default function CarTable(props: any) {
     getListByDict();
   }, []);
   useEffect(() => {
-    if (['1', '2','3'].includes(String(orderInfo?.dispatchType))) {
+    if (['1', '2', '3'].includes(String(orderInfo?.dispatchType))) {
       const data: any = [];
       for (let i = 0; i < orderVehicle.length; i++) {
         const ele = orderVehicle[i];
@@ -166,12 +169,12 @@ export default function CarTable(props: any) {
     const unloadingFarmLength = orderNode.filter((it) => it.nodeType == '2').length;
     const basicMsg = getNewOneToMultiUnloadObj(orderInfo);
     const basicMsgArr = new Array(unloadingFarmLength).fill(basicMsg);
-    const new_basicMsgArr=basicMsgArr.map((it,index)=>{
+    const new_basicMsgArr = basicMsgArr.map((it, index) => {
       return {
         ...it,
-        id:`${it.id}${index}`
-      }
-    })
+        id: `${it.id}${index}`,
+      };
+    });
     updateOrderDetail({
       isOneToMultiUnload,
       oneToMultiUnloadList: checked ? new_basicMsgArr : [],
@@ -661,10 +664,16 @@ export default function CarTable(props: any) {
           <Button type="primary" onClick={addRow} style={{ marginBottom: '10px' }}>
             新增一行
           </Button>
-          <Switch checked={detailInfo?.isOneToMultiUnload} onChange={handleCheck} />
-          <span style={{ color: 'red' }}>
-            *开启则此次按照一车多卸场景处理，生成多个运输单并单独结算
-          </span>
+          {isFeedOrder ? (
+            <>
+              <Switch checked={detailInfo?.isOneToMultiUnload} onChange={handleCheck} />
+              <span style={{ color: 'red' }}>
+                *开启则此次按照一车多卸场景处理，生成多个运输单并单独结算
+              </span>
+            </>
+          ) : (
+            ''
+          )}
         </Space>
       ) : null}
       <Table
