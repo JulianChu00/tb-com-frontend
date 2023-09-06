@@ -28,11 +28,12 @@ export default function BasicMsgInput(props: any) {
     changeBelongRegionId,
     inputTransportOrderInfo,
     isOneToMultiUnload,
+    allLevelLoadingFactory,
   } = props;
   const phoneReg = /^(13[0-9]|14[01456879]|15[0-35-9]|16[2567]|17[0-8]|18[0-9]|19[0-35-9])\d{8}$/;
   const { belongRegionId = null } = orderInfo;
 
-  const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场数据
+  // const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场数据
   const [allCompany, setAllCompany] = useState([]);
   const [allRegions, setAllRegions] = useState([]); // 所有归属大区
   const [loadingPhoneTip, setloadingPhoneTip] = useState('联系方式必填且格式正确');
@@ -47,11 +48,11 @@ export default function BasicMsgInput(props: any) {
     });
   };
   // 获取所有装卸货厂
-  const getAllFactory = () => {
-    getAllLevelLoadingFactory().then((res: any) => {
-      setAllLevelLoadingFactory(res.data || []);
-    });
-  };
+  // const getAllFactory = () => {
+  //   getAllLevelLoadingFactory().then((res: any) => {
+  //     setAllLevelLoadingFactory(res.data || []);
+  //   });
+  // };
   // 获取当前登录人对应角色大区列表
   const getUserRegionList = () => {
     getOwnRoleRegionList().then((res: any) => {
@@ -68,7 +69,7 @@ export default function BasicMsgInput(props: any) {
   };
   useEffect(() => {
     getCompanyOptions();
-    getAllFactory();
+    // getAllFactory();
     getUserRegionList();
   }, []);
   return (

@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-09-04 08:43:57
- * @LastEditTime: 2023-09-06 14:17:13
+ * @LastEditTime: 2023-09-06 16:21:56
  */
 import React, { useState, useEffect, forwardRef, useImperativeHandle } from 'react';
 import { Collapse, Form, Input, Button, message } from 'antd';
@@ -16,16 +16,7 @@ import OrderHeaderType from './OrderHeaderType';
 const { Panel } = Collapse;
 
 function BasicMsgCollapse(props: any, ref: any) {
-  const {
-    detailInfo,
-    updateData,
-    editable,
-    from,
-    specialRoles,
-    getLoadingFarmOptions,
-    getUnloadingFarmOptions,
-    updateOrderDetail,
-  } = props;
+  const { detailInfo, updateData, updateOrderDetail } = props;
   const {
     orderInfo = {},
     oneToMultiUnloadList = [],
@@ -194,8 +185,6 @@ function BasicMsgCollapse(props: any, ref: any) {
         setInitCompany(result);
         setTooltipBoxVisible(false);
         setTooltipVisible(false);
-        console.log(oneToMultiUnloadList, 'oneToMultiUnloadList');
-        console.log(item, 'item');
         const currentOrderInfo = oneToMultiUnloadList.map((it: any) => {
           if (item.id === it.id) {
             return {
@@ -370,7 +359,6 @@ function BasicMsgCollapse(props: any, ref: any) {
     ...props,
     isCollapse: true,
   };
-  console.log(oneToMultiUnloadList,'oneToMultiUnloadList')
   return (
     <>
       <div className={styles.basicMsgWarp}>
@@ -390,12 +378,10 @@ function BasicMsgCollapse(props: any, ref: any) {
             return (
               <Panel header={`运输信息${index + 1}`} key={it.id}>
                 <BasicMsgInput
+                  {...props}
                   isOneToMultiUnload={isOneToMultiUnload}
-                  editable={editable}
                   transportOrderInfo={transportOrderInfo}
                   orderInfo={it.transportOrder}
-                  getLoadingFarmOptions={getLoadingFarmOptions}
-                  getUnloadingFarmOptions={getUnloadingFarmOptions}
                   changeLoadingFarm={(option: any) => {
                     changeLoadingFarm(option, it.transportOrder);
                   }}
@@ -414,8 +400,6 @@ function BasicMsgCollapse(props: any, ref: any) {
                   changeBelongRegionId={(value: any, regions: any) => {
                     changeBelongRegionId(value, regions, it.id);
                   }}
-                  specialRoles={specialRoles}
-                  from={from}
                   inputTransportOrderInfo={inputTransportOrderInfo}
                 />
                 <GoodsTable {...goodProps} transportOrder={it} />

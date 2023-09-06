@@ -23,9 +23,9 @@ export default function BasicMsgInput(props: any) {
     setTooltipVisible,
     changeCompany,
     changeBelongRegionId,
+    allLevelLoadingFactory,
   } = props;
   const { belongRegionId = null } = orderInfo;
-  const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场数据
   const [allCompany, setAllCompany] = useState([]);
   const [allRegions, setAllRegions] = useState([]); // 所有归属大区
   const [currentInfo, setCurrentInfo] = useState({}); //当前操作的运输信息
@@ -35,12 +35,6 @@ export default function BasicMsgInput(props: any) {
       if (res.code == 200) {
         setAllCompany(res.data);
       }
-    });
-  };
-  // 获取所有装卸货厂
-  const getAllFactory = () => {
-    getAllLevelLoadingFactory().then((res: any) => {
-      setAllLevelLoadingFactory(res.data || []);
     });
   };
   // 获取当前登录人对应角色大区列表
@@ -59,7 +53,6 @@ export default function BasicMsgInput(props: any) {
   };
   useEffect(() => {
     getCompanyOptions();
-    getAllFactory();
     getUserRegionList();
   }, []);
   return (

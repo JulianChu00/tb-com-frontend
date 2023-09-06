@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-09-06 14:11:15
+ * @LastEditTime: 2023-09-06 16:38:47
  */
 import { useState, useEffect, useRef } from 'react';
 import { LeftOutlined } from '@ant-design/icons';
@@ -889,6 +889,7 @@ export default function DispatchPage(props: object) {
     defaultBatchInfo,
     setDefaultBatchInfo,
     disabled: view,
+    allLevelLoadingFactory
   };
   const info = () => {
     Modal.info({

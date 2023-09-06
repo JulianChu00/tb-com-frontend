@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 15:10:50
- * @LastEditTime: 2023-03-27 08:56:59
+ * @LastEditTime: 2023-09-06 16:22:29
  */
 
 import React, { useState, useEffect } from 'react';
@@ -61,12 +61,10 @@ const AddForm: React.FC<addFromProps> = (props) => {
 
   //展开/收起节点时触发
   const onExpand = (expandedKeysValue: React.Key[]) => {
-    console.log('onExpand', expandedKeysValue);
     setAutoExpandParent(false);
   };
   //点击复选框触发
   const onCheck = (checkedKeysValue: React.Key[]) => {
-    console.log('onCheck', checkedKeysValue);
     setCheckedKeys(checkedKeysValue);
   };
   const resultChecked = checkedKeys['checked']
@@ -75,7 +73,6 @@ const AddForm: React.FC<addFromProps> = (props) => {
 
   //点击树节点触发
   const onSelect = (selectedKeysValue: React.Key[], info: any) => {
-    console.log('onSelect', info);
     setSelectedKeys(selectedKeysValue);
   };
   let selectDeptId = '';

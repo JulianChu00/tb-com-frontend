@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-25 14:33:23
- * @LastEditTime: 2022-08-05 10:10:15
+ * @LastEditTime: 2023-09-06 16:21:44
  */
 /**
  * @description: 
@@ -22,7 +22,6 @@ export const upDataList = (record: any, dataSource: any, callBack: any) => {
     });
     if (index != null) {
         if (index === 0) {
-            console.log('数据已置顶！');
         } else {
             let newCustomerData = [...dataSourceCopy];
             let downPoint = newCustomerData[index];
@@ -50,7 +49,6 @@ export const downDataList = (record: any, dataSource: any, callBack: any) => {
     });
     if (index != null) {
         if (index === dataSourceCopy.length - 1) {
-            console.log('数据置底')
         } else {
             let newCustomerData = [...dataSourceCopy];
             let downPoint = newCustomerData[index];
