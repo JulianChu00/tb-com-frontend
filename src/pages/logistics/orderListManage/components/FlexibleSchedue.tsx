@@ -6,6 +6,9 @@ import MergeCarTable from './MergeCarTable';
 import { differenceBy, uniq, uniqBy } from 'lodash';
 import { MinusOutlined, PlusOutlined } from '@ant-design/icons';
 import FlexibleGoodsTable from './FlexibleGoodsTable';
+import BasicMsgInputSimple from './BasicMsgInputSimple';
+import styles2 from '../dispatchStyle.less';
+
 interface ModalProps {
   isModalOpen: boolean;
   setIsModalOpen: (v: boolean) => void;
@@ -192,7 +195,7 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
         }
         visible={isModalOpen}
         destroyOnClose={true}
-        width={1000}
+        width={1200}
         footer={
           <Space size="large">
             {disabled ? (
@@ -310,6 +313,51 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
                   );
                 })}
             </div>
+          </Tabs.TabPane>
+          <Tabs.TabPane tab="一车多卸" key="3" disabled={uniqBy(orderVehicle, 'carNo')?.length > 1}>
+            {currentKey === '3' ? (
+              <>
+                <MergeCarTable
+                  disabled={true}
+                  defaultCar={uniqBy(orderVehicle, 'carNo')}
+                  onChange={onCarChange}
+                />
+                <div className={styles.goodsWrap}>
+                  {Array.isArray(defaultBatchInfo)
+                    ? defaultBatchInfo.map((it, idx) => {
+                        return (
+                          <div className={styles.batchGoods}>
+                            <div className={styles.batchNo}>{idx + 1}</div>
+                            <div className={styles.batchTransportNo}>
+                              运输单：{it?.batchNum || '-'}（{it?.statusDesc || '-'}）
+                            </div>
+                            <div
+                              className={styles2.dispatchWarp}
+                              style={{ padding: '10px 10px 0 10px' }}
+                            >
+                              <BasicMsgInputSimple
+                                editable={false}
+                                orderInfo={it.transportOrder}
+                                transportOrder={it.transportOrder}
+                              />
+                            </div>
+                            <FlexibleGoodsTable
+                              {...oneToMore}
+                              type="oneToMore"
+                              loopNo={idx + 1}
+                              status={defaultBatchInfo?.[idx]?.status}
+                              batchNo={defaultBatchInfo?.[idx]?.batchNum || idx + 1}
+                              defaultBatchInfo={defaultBatchInfo?.[idx]?.orderGoods}
+                            />
+                          </div>
+                        );
+                      })
+                    : ''}
+                </div>
+              </>
+            ) : (
+              ''
+            )}
           </Tabs.TabPane>
         </Tabs>
       </Modal>
