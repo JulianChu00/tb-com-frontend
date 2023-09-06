@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-09-06 16:38:47
+ * @LastEditTime: 2023-09-06 17:01:18
  */
 import { useState, useEffect, useRef } from 'react';
 import { LeftOutlined } from '@ant-design/icons';
@@ -988,8 +988,8 @@ export default function DispatchPage(props: object) {
               订单调度
             </Button>
           ) : null}
-          {(!orderStatusObj.orderStatus && orderDetail?.orderInfo?.mergeStatus != 1) ||
-          orderStatusObj.orderStatus == 2 ? (
+          {((!orderStatusObj.orderStatus && orderDetail?.orderInfo?.mergeStatus != 1) ||
+          orderStatusObj.orderStatus == 2 )&&['1', '2'].includes(String(orderDetail?.orderInfo?.dispatchType))? (
             <Button
               type="primary"
               loading={editLoading}
