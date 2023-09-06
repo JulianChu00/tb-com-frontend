@@ -178,7 +178,6 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
     }
     setTransportTimes(defaultBatchInfo?.length || uniqBy(orderVehicle, 'carNo')?.length || 1);
   }, [defaultBatchInfo, orderVehicle]);
-  console.log(defaultBatchInfo, 'defaultBatchInfo');
 
   return (
     <>
