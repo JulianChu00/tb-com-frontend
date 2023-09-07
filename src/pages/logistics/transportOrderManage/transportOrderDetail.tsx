@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-09-06 11:20:45
+ * @LastEditTime: 2023-09-07 09:24:11
  */
 import { useState, useEffect } from 'react';
 import { CheckCircleFilled, LeftOutlined, UploadOutlined } from '@ant-design/icons';
@@ -33,6 +33,7 @@ import { Loading } from '@/components/Loading';
 import AbnormalModal from '@/components/OrderDialog/AbnormalModal';
 import type { RcFile, UploadFile, UploadProps } from 'antd/es/upload/interface';
 import { uploadPictures } from '@/services/Basic';
+import { getAllLevelLoadingFactory } from '@/services/Common';
 const getArraySum = (arr: any, filed: string) => {
   let sum = 0;
   arr.map((item: any) => {
@@ -66,6 +67,14 @@ export default function TransportOrderDetail(props: object) {
   const [fileList, setFileList] = useState<UploadFile[]>([]);
   const [returnModal, setReturnModal] = useState(false);
   const [nextLoading, setNextLoading] = useState(false);
+  const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场数据
+  
+    // 获取所有装卸货厂
+    const getAllFactory = () => {
+      getAllLevelLoadingFactory().then((res: any) => {
+        setAllLevelLoadingFactory(res.data || []);
+      });
+    };
   const getOrderDetail = async (nextTransportOrderNo?: any) => {
     setLoading(true);
     try {
@@ -196,6 +205,7 @@ export default function TransportOrderDetail(props: object) {
   useEffect(() => {
     getListByDict();
     getOrderDetail();
+    getAllFactory();
     window.scrollTo({ top: 0 }); // 勿删
   }, []);
 
@@ -572,6 +582,7 @@ export default function TransportOrderDetail(props: object) {
     from,
     setMapVisible,
     specialRoles,
+    allLevelLoadingFactory
   };
   const basicProps = {
     ...orderDetailProps,
