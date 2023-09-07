@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 11:26:58
- * @LastEditTime: 2023-09-07 09:16:45
+ * @LastEditTime: 2023-09-07 09:42:02
  */
 
 import React, { useState } from 'react';
@@ -14,8 +14,7 @@ import { Loading } from '@/components/Loading';
 export default function DispatchTableDetail(props: any) {
   const { detailInfo } = props;
   const envHost = sessionStorage.getItem('host');
-  // const dataSource = detailInfo.nodeRequiredList;
-  const dataSource = detailInfo.transportOrderNode;
+  const dataSource = detailInfo.nodeRequiredList;
   const [imgUrl, setImgUrl] = useState('');
   const [loading, setLoading] = useState(false);
   const [imgIds, setImgIds] = useState([]);
