@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2023-09-03 17:22:49
+ * @LastEditTime: 2023-09-06 16:22:09
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -373,7 +373,6 @@ export default function Index(props: any) {
 
   // 缓存组件激活时触发
   useActivate(() => {
-    console.log('active');
     if (!sessionStorage.getItem('alive')) reset();
     // 刷新列表，更新运输单状态，并非重置
     refreshData();

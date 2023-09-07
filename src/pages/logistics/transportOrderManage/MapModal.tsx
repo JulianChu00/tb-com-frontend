@@ -207,7 +207,6 @@ const MapContainer = (props: any) => {
     });
   };
   const moveCar = (from: any, path: any, dis: number) => {
-    console.log(getSpeed(dis, 20), ' getSpeed(dis, 20)');
     //创建mareker（小车）
     if (car) return;
     car = new TMap.MultiMarker({

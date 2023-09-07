@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-19 08:32:28
- * @LastEditTime: 2023-05-24 14:59:28
+ * @LastEditTime: 2023-09-05 15:19:39
  */
 
 import { useEffect, useState, useRef } from 'react';
@@ -417,13 +417,13 @@ export const isCanSumbitFn = (roleName) => {
  */
 export const randomString = (len) => {
   len = len || 32;
-  let $chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  let $chars = '0123456789';
   let maxPos = $chars.length;
   let pwd = '';
   for (let i = 0; i < len; i++) {
     pwd += $chars.charAt(Math.floor(Math.random() * maxPos));
   }
-  return pwd;
+  return Number(pwd);
 };
 // 只有这角色名包含这写的，才能进行汇总的提交按钮，汇总的退回按钮和对应页面的写入权限
 export const isCanSumbitAllFn = (roleName) => {

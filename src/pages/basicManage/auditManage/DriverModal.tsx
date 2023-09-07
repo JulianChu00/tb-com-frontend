@@ -4,7 +4,6 @@ import styles from './styles.less';
 
 export default function CarrierModal(props: any) {
   const { handleCancel, driverModalVisible, editItem, diffObj } = props;
-  console.log('diffObj:',diffObj);
   const [form] = Form.useForm();
   return (
     <Modal

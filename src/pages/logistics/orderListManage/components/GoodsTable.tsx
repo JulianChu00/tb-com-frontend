@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 08:16:09
- * @LastEditTime: 2023-04-13 09:42:46
+ * @LastEditTime: 2023-09-05 10:42:04
  */
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import type { FormInstance } from 'antd/es/form';
@@ -222,6 +222,8 @@ interface GoodsTableProps {
   allPigType: [];
   allFeedType: [];
   orderStatusObj?: any;
+  isCollapse?: boolean;
+  transportOrder?: any;
 }
 const GoodsTable: React.FC<GoodsTableProps> = (props) => {
   const {
@@ -233,15 +235,19 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     from,
     allPigType,
     allFeedType,
+    isCollapse,
+    transportOrder,
   } = props;
-  const orderGoods = detailInfo.orderGoods || [];
+  const orderGoods = isCollapse
+    ? transportOrder?.transportGoods || []
+    : detailInfo?.orderGoods || [];
   const proOrderChange = detailInfo.proOrderChange || [];
   const [draggableOpen, setDraggableOpen] = useState(false);
   orderGoods?.forEach((val) => {
     val.goodsNumber && (val.goodsNumber = parseInt(val.goodsNumber));
     val.goodsAvgWeight && (val.goodsAvgWeight = Number(val.goodsAvgWeight.toFixed(2)));
   });
-  const { orderInfo: { orderType, orderNo } = {} } = detailInfo;
+  const { orderInfo: { orderType, orderNo } = {}, oneToMultiUnloadList = [] } = detailInfo;
   const isDisabled = from !== 'orderList' || orderStatusObj.orderStatus == 3;
   const isPigOrder = ['2', '3', '5'].includes(orderType); // 猪订单
   const isSZOrder = orderType === '3'; // 送宰订单
@@ -287,7 +293,45 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     if (isFeedOrder) {
       newData.goodsNumber = '1';
     }
+    // 一车多卸
+    if (isCollapse) {
+      const new_oneToMultiUnloadList = oneToMultiUnloadList.map((it) => {
+        if (it.id === transportOrder.id) {
+          return {
+            ...it,
+            transportGoods: [...it.transportGoods, newData],
+          };
+        } else {
+          return { ...it };
+        }
+      });
+      updateData(new_oneToMultiUnloadList, 'oneToMultiUnloadList');
+      return;
+    }
     updateData([...orderGoods, newData], 'orderGoods');
+  };
+  // 一车多卸更新货物数据
+  const handleUpdateGoodsRow = (row: any, key: string, value: any) => {
+    const new_oneToMultiUnloadList = oneToMultiUnloadList.map((it) => {
+      if (it.id === transportOrder.id) {
+        return {
+          ...it,
+          transportGoods: it.transportGoods.map((good) => {
+            if (good.id === row.id) {
+              return {
+                ...good,
+                [key]: value,
+              };
+            } else {
+              return { ...good };
+            }
+          }),
+        };
+      } else {
+        return { ...it };
+      }
+    });
+    updateData(new_oneToMultiUnloadList, 'oneToMultiUnloadList');
   };
   // 更新行-通用方法
   const handleUpdateRow = (row: any, key: any, value: any) => {
@@ -302,11 +346,19 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       }
     }
     copyTable.splice(index, 1, newData);
-    setTableData(copyTable);
+    // setTableData(copyTable);
 
     if (from !== 'orderList') {
+      // 运输单
       updateTransportOrderInfo(key, copyTable, value, row);
     } else {
+      // 订单  分为是否一车多卸
+      // 一车多卸使用传入的方法存值
+      if (isCollapse && handleUpdateGoodsRow) {
+        handleUpdateGoodsRow(row, key, value);
+        return;
+      }
+
       updateData([...copyTable], 'orderGoods');
     }
   };

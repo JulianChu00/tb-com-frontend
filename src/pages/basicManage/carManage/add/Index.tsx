@@ -364,7 +364,6 @@ const App: React.FC = () => {
     onChange(info) {
       const { status } = info.file;
       if (status !== 'uploading') {
-        console.log(info.file, info.fileList);
       }
       if (status === 'done') {
         message.success(`${info.file.name} 上传成功`);
@@ -372,9 +371,7 @@ const App: React.FC = () => {
         message.error(`${info.file.name} 上传失败`);
       }
     },
-    onDrop(e) {
-      console.log('Dropped files', e.dataTransfer.files);
-    },
+    onDrop(e) {},
   };
   const beforeUpload = (file: RcFile) => {
     const isImage = file.type.includes('image');

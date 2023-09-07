@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-04-14 08:50:49
- * @LastEditTime: 2022-07-14 08:48:46
+ * @LastEditTime: 2023-09-06 16:22:33
  */
 import React, { useState, useEffect } from 'react';
 import { TreeSelect } from 'antd';
@@ -37,7 +37,6 @@ const UserTreeSelect: React.FC<UserTreeSelectProps> = (props) => {
         const newValue = allCheckedNodes.map((it: any) => {
             return it.props || it.node.props;
         });
-        console.log(newValue, 'newValue');
         // 返回选中数据的完整信息
         onChange(newValue);
     };
