@@ -104,18 +104,39 @@ export default function CarTable(props: any) {
       }
       let arr: any = [],
         telephone: any;
-      if (firstDriver) {
-        arr = [firstDriver];
-        telephone = firstDriver.phone;
+      // 临时写死处理 新乡市恒远物流有限公司的车 司机统一都是郭林鑫
+      if (item.carrierId == 294) {
+        telephone = '17525961222';
+        arr.push({
+          cars: [
+            {
+              carId: item.id,
+              orderNum: 1,
+              plateNumber: item.carNo,
+            },
+          ],
+          driverId: 2163,
+          driverName: '郭林鑫',
+          idCard: '410782199601100913',
+          'name&phone': `郭林鑫-17525961222`,
+          phone: '17525961222',
+          isOther: false,
+        });
+        item.currentCarDriverOptions = [...arr];
+      } else {
+        if (firstDriver) {
+          arr = [firstDriver];
+          telephone = firstDriver.phone;
+        }
+        if (secondDriver) arr.push(secondDriver);
+        item.currentCarDriverOptions = [
+          ...arr,
+          {
+            driverId: 'other',
+            'name&phone': '其他司机',
+          },
+        ];
       }
-      if (secondDriver) arr.push(secondDriver);
-      item.currentCarDriverOptions = [
-        ...arr,
-        {
-          driverId: 'other',
-          'name&phone': '其他司机',
-        },
-      ];
     });
   };
   useEffect(() => {
@@ -223,16 +244,37 @@ export default function CarTable(props: any) {
     }
     let arr: any = [],
       telephone: any;
-    if (firstDriver) {
-      arr = [firstDriver];
-      telephone = firstDriver.phone;
-    }
-    if (secondDriver) arr.push(secondDriver);
+    // 临时写死处理 新乡市恒远物流有限公司的车 司机统一都是郭林鑫
+    if (option.carrierId == 294) {
+      telephone = '17525961222';
+      arr.push({
+        cars: [
+          {
+            carId: option.id,
+            orderNum: 1,
+            plateNumber: option.plateNumber,
+          },
+        ],
+        driverId: 2163,
+        driverName: '郭林鑫',
+        idCard: '410782199601100913',
+        'name&phone': `郭林鑫-17525961222`,
+        phone: '17525961222',
+        isOther: false,
+      });
+    } else {
+      if (firstDriver) {
+        arr = [firstDriver];
+        telephone = firstDriver.phone;
+      }
+      if (secondDriver) arr.push(secondDriver);
 
-    arr.push({
-      driverId: 'other',
-      'name&phone': '其他司机',
-    });
+      arr.push({
+        driverId: 'other',
+        'name&phone': '其他司机',
+      });
+    }
+
     // 同步数据
     const keyVals = [
       { carNo: option.plateNumber },
@@ -242,8 +284,8 @@ export default function CarTable(props: any) {
       { carrierName: option.carrierName },
       { manageCompanyCode: option.manageCompanyCode },
       { manageCompanyDesc: option.manageCompanyDesc },
-      { driverId: option.driverId },
-      { driverName: option.driverName },
+      { driverId: option.carrierId == 294 ? 2163 : option.driverId },
+      { driverName: option.carrierId == 294 ? '郭林鑫' : option.driverName },
       { telephone },
       { carAttributeCode: option.carAttributeCode },
       { carAttributeDesc: option.carAttributeDesc },
