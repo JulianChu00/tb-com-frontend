@@ -3,7 +3,7 @@
  * @Description: 该组件是对Cascader的二次封装,原则上支持原组件所有配置项,解决了原组件扩展菜单相关的bug,但部分项(open,showSearch,dropdownRender,value)因为封装而不可配置
  * @Autor: gcy
  * @Date: 2023-03-03 17:00:00
- * @LastEditTime: 2023-04-12 14:25:17
+ * @LastEditTime: 2023-09-06 16:51:57
  */
 import { PlusOutlined } from '@ant-design/icons';
 import { Divider, Input, Button, Cascader } from 'antd';
@@ -84,7 +84,9 @@ const CustomCascader: React.FC<PropsOption & CascaderProps<DefaultOptionType>> =
       const option = getPath(newValue?.value);
       const val = option?.map((it) => it.value);
       getOptions?.(option);
-      setDefaultVal(val);
+      if (items && items.length) {
+        setDefaultVal(val);
+      }
     }
     return () => {};
   }, [items, newValue, rest?.fieldNames]);

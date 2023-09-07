@@ -1,83 +1,82 @@
 /*
  * @fileTile: 菜单管理
- * @Description: 
+ * @Description:
  * @Autor: zsf
  * @Date: 2022-07-13 13:40:48
  * @LastEditTime: 2022-07-13 14:11:37
  */
 
-import React, {useState, useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
-import { getMapTree} from '@/utils/utils';
-import {catalogListApi, delCatalogApi} from '@/services/System';
-import {Button, Modal, message } from 'antd';
+import { getMapTree } from '@/utils/utils';
+import { catalogListApi, delCatalogApi } from '@/services/System';
+import { Button, Modal, message } from 'antd';
 import AddForm from './AddForm';
 
 const { confirm } = Modal;
-interface SystemMenuProp { }
+interface SystemMenuProp {}
 const SystemMenu: React.FC<SystemMenuProp> = () => {
   const [loading, setLoading] = useState(false);
-  const [expandKeys, setExpandKeys] = useState<React.Key[]>([]);//表格展开节点
+  const [expandKeys, setExpandKeys] = useState<React.Key[]>([]); //表格展开节点
   const [addFormVisible, setAddFormVisible] = useState(false);
   const [editItem, setEditItem] = useState<any>({});
   const [selectedRowKeys, setSelectedRowKeys] = useState<any[]>([]);
   const [parentItem, setParentItem] = useState<any>({});
   const ref = useRef<ActionType>();
   // 刷新列表
-const refreshData = () => {
-  ref?.current?.reload(); // 刷新表格数据
+  const refreshData = () => {
+    ref?.current?.reload(); // 刷新表格数据
     setSelectedRowKeys([]);
-    setEditItem({})
-    setParentItem(0)
+    setEditItem({});
+    setParentItem(0);
     setExpandKeys([...expandKeys, ...selectedRowKeys]);
-};
-  const handleDelete = ()=>{
-    const {id} = editItem;
+  };
+  const handleDelete = () => {
+    const { id } = editItem;
     if (!id) {
       message.error('请先选择一个系统菜单');
-    }else if(editItem.children){
+    } else if (editItem.children) {
       message.error('子节点不为空，不能删除！');
-    }else{
-      delCatalogApi({ id:parseInt(id) }).then((res: any) => {
-        if(res.code==200){
+    } else {
+      delCatalogApi({ id: parseInt(id) }).then((res: any) => {
+        if (res.code == 200) {
           message.success('删除成功！');
           refreshData();
-        }
-        else{
+        } else {
           message.error(res.msg);
         }
       });
     }
-  }
+  };
 
   // 删除确认弹窗
-const showDeleteConfirm = () => {
-  const id = editItem.id;
-  if (!id) {
+  const showDeleteConfirm = () => {
+    const id = editItem.id;
+    if (!id) {
       message.error('请先选择一个菜单');
       return;
-  }
-  confirm({
+    }
+    confirm({
       title: '确定删除这个菜单吗',
       icon: <ExclamationCircleOutlined />,
       okText: '是',
       okType: 'danger',
       cancelText: '否',
       onOk() {
-          handleDelete();
+        handleDelete();
       },
-  });
-};
-// 编辑
-const handleEdit = () => {
-  if (!editItem.id) {
-    message.error('请先选择一个系统菜单');
-    return
-  }
-  setAddFormVisible(true);
-};
+    });
+  };
+  // 编辑
+  const handleEdit = () => {
+    if (!editItem.id) {
+      message.error('请先选择一个系统菜单');
+      return;
+    }
+    setAddFormVisible(true);
+  };
 
   const columns = [
     {
@@ -102,14 +101,13 @@ const handleEdit = () => {
         M: { text: '目录' },
         C: { text: '菜单' },
       },
-      renderText: (text: string,record: any) => {
-        if(record.menuType=='C'){
-          return <span >菜单</span>;
-        }
-        else{
+      renderText: (text: string, record: any) => {
+        if (record.menuType == 'C') {
+          return <span>菜单</span>;
+        } else {
           return <span>目录</span>;
         }
-      }
+      },
     },
     {
       title: '路由',
@@ -120,7 +118,7 @@ const handleEdit = () => {
     {
       title: '组件',
       ellipsis: true,
-      dataIndex: 'component',      
+      dataIndex: 'component',
       search: false,
     },
     {
@@ -129,7 +127,7 @@ const handleEdit = () => {
       dataIndex: 'orderNum',
       search: false,
     },
-  ]
+  ];
 
   // 表格展开行
   const handleExpand = (isExpand: boolean, record: any) => {
@@ -143,16 +141,16 @@ const handleEdit = () => {
   // 选择
   const rowSelection = {
     onSelect: (record: any, selected: any, selectedRows: any) => {
-      if(selected) {
+      if (selected) {
         setParentItem(record);
-        console.log(record,'record')
+        console.log(record, 'record');
       }
-      setEditItem(record)
+      setEditItem(record);
       setSelectedRowKeys([record.id]);
     },
     onChange: (selectedRowKeys: any, selectedRows: any) => {
       if (!selectedRowKeys.length) {
-        setEditItem({})
+        setEditItem({});
         setSelectedRowKeys([]);
       }
     },
@@ -165,7 +163,7 @@ const handleEdit = () => {
     setEditItem,
     refreshData,
     parentItem,
-  }
+  };
   return (
     <GridContent>
       {addFormVisible && <AddForm {...addformProps} />}
@@ -185,33 +183,38 @@ const handleEdit = () => {
         scroll={{ y: document.documentElement.clientHeight - 320 }}
         pagination={false}
         toolBarRender={() => [
-            <Button
-              key="create"
-              type="primary"
-              onClick={() => {
-                setEditItem({})
-                console.log(parentItem,'parentItem')
-                if (parentItem && parentItem.menuType == 'C') {
-                  message.error('页面不可再做子级新增')
-                  return
-                }
-                setAddFormVisible(true)
-              }}
-            >
-              新增
-            </Button>,
-            <Button danger onClick={()=>{showDeleteConfirm()}}>
+          <Button
+            key="create"
+            type="primary"
+            onClick={() => {
+              setEditItem({});
+              if (parentItem && parentItem.menuType == 'C') {
+                message.error('页面不可再做子级新增');
+                return;
+              }
+              setAddFormVisible(true);
+            }}
+          >
+            新增
+          </Button>,
+          <Button
+            danger
+            onClick={() => {
+              showDeleteConfirm();
+            }}
+          >
             删除
-            </Button>,
-            <Button
+          </Button>,
+          <Button
             onClick={() => {
               handleEdit();
-            }}>编辑
-          </Button>
+            }}
+          >
+            编辑
+          </Button>,
         ]}
         request={(params, sorter) => {
           setLoading(true);
-          console.log(params)
           return catalogListApi(params);
         }}
         expandable={{
@@ -228,7 +231,6 @@ const handleEdit = () => {
         }}
       />
     </GridContent>
-
   );
 };
 

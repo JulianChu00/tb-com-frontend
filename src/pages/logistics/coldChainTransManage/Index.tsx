@@ -48,7 +48,6 @@ export default function Index() {
   };
   // 缓存组件激活时触发
   useActivate(() => {
-    console.log('active');
     if (!sessionStorage.getItem('alive')) reset();
     // 刷新列表，更新运输单状态，并非重置
     refreshData();
@@ -188,7 +187,6 @@ export default function Index() {
         request={async (params = {}) => {
           setLoading(true);
           const newParams = { ...formRef.current?.getFieldsValue() };
-          console.log(newParams);
           if (newParams.createTime) {
             newParams.startTime =
               getFormatDate(newParams.createTime[0], 'YYYY-MM-DD') + ' 00:00:00';
