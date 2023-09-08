@@ -107,7 +107,7 @@ export default function CarTable(props: any) {
       let arr: any = [],
         telephone: any;
       // 临时写死处理 新乡市恒远物流有限公司的车 司机统一都是郭林鑫
-      if (item.carrierId == 294) {
+      if (item.carrierId == 336) {
         telephone = '17525961222';
         arr.push({
           cars: [
@@ -269,7 +269,7 @@ export default function CarTable(props: any) {
     let arr: any = [],
       telephone: any;
     // 临时写死处理 新乡市恒远物流有限公司的车 司机统一都是郭林鑫
-    if (option.carrierId == 294) {
+    if (option.carrierId == 336) {
       telephone = '17525961222';
       arr.push({
         cars: [
