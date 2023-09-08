@@ -889,7 +889,7 @@ export default function DispatchPage(props: object) {
     defaultBatchInfo,
     setDefaultBatchInfo,
     disabled: view,
-    allLevelLoadingFactory
+    allLevelLoadingFactory,
   };
   const info = () => {
     Modal.info({
@@ -939,7 +939,11 @@ export default function DispatchPage(props: object) {
         <GoodsTable {...goodsProps} />
 
         {/* 一车多卸基础信息 */}
-        {orderDetail?.isOneToMultiUnload && orderStatusObj.orderStatus=='1' ? <BasicMsgCollapse {...basicProps} /> : ''}
+        {orderDetail?.isOneToMultiUnload && orderStatusObj.orderStatus == '1' ? (
+          <BasicMsgCollapse {...basicProps} />
+        ) : (
+          ''
+        )}
 
         {/* 按钮组 */}
         <Space size={20} className={styles.btnGroup}>
@@ -966,7 +970,7 @@ export default function DispatchPage(props: object) {
           ) : null}
           {orderStatusObj.orderStatus &&
           !['1', '4'].includes(orderStatusObj.orderStatus) &&
-          ['1', '2','3'].includes(String(orderDetail?.orderInfo?.dispatchType)) ? (
+          ['1', '2', '3'].includes(String(orderDetail?.orderInfo?.dispatchType)) ? (
             <Button
               type="primary"
               loading={viewLoading}
@@ -989,7 +993,8 @@ export default function DispatchPage(props: object) {
             </Button>
           ) : null}
           {((!orderStatusObj.orderStatus && orderDetail?.orderInfo?.mergeStatus != 1) ||
-          orderStatusObj.orderStatus == 2 )&&['1', '2'].includes(String(orderDetail?.orderInfo?.dispatchType))? (
+            orderStatusObj.orderStatus == 2) &&
+          orderDetail?.orderInfo?.dispatchType != 3 ? (
             <Button
               type="primary"
               loading={editLoading}
