@@ -176,7 +176,13 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
     if (defaultBatchInfo?.length) {
       setGoodsInfo(defaultBatchInfo.reduce((a: any, b: any) => a.concat(b.orderGoods || []), []));
     }
-    setCurrentKey(dispatchType ? dispatchType.toString() : '1');
+    // 如果是查看查状态 需要判断单子类型 查看哪一个tab
+    if (isViewMoreToMore) {
+      setCurrentKey(dispatchType ? dispatchType.toString() : '1');
+    } else {
+      const length = uniqBy(orderVehicle, 'carNo')?.length;
+      setCurrentKey(length > 1 ? '2' : '1');
+    }
     setTransportTimes(defaultBatchInfo?.length || uniqBy(orderVehicle, 'carNo')?.length || 1);
   }, [defaultBatchInfo, orderVehicle]);
   return (
@@ -227,7 +233,13 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
             setCurrentKey(key);
           }}
         >
-          <Tabs.TabPane tab="一车多派" key="1" disabled={dispatchType !== 1 && isViewMoreToMore}>
+          <Tabs.TabPane
+            tab="一车多派"
+            key="1"
+            disabled={
+              (dispatchType !== 1 && isViewMoreToMore) || uniqBy(orderVehicle, 'carNo')?.length > 1
+            }
+          >
             <Space className={styles.mb20}>
               <div>设置执行运输任务次数：</div>
               <InputNumber
@@ -274,7 +286,13 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
                 })}
             </div>
           </Tabs.TabPane>
-          <Tabs.TabPane tab="多车多派" key="2" disabled={dispatchType !== 2 && isViewMoreToMore}>
+          <Tabs.TabPane
+            tab="多车多派"
+            key="2"
+            disabled={
+              (dispatchType !== 2 && isViewMoreToMore) || uniqBy(orderVehicle, 'carNo')?.length <= 1
+            }
+          >
             {/* 货物信息 */}
             <div className={styles.goodsWrap}>
               {Array(transportTimes)
