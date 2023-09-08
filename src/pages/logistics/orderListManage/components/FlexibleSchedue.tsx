@@ -26,6 +26,7 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
     defaultBatchInfo,
     setDefaultBatchInfo,
     allLevelLoadingFactory,
+    orderStatusObj,
   } = prop;
   const { orderVehicle, orderGoods, orderInfo } = orderDetail || {};
   const isFeedOrder = orderInfo?.orderType == '1'; // 饲料订单
@@ -34,6 +35,9 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
   const [goodsInfo, setGoodsInfo] = useState([]);
   const [currentKey, setCurrentKey] = useState('1'); // 超载提示
   const [transportTimes, setTransportTimes] = useState(1); // 运输次数
+  // 是否是查看多车多派
+  const isViewMoreToMore =
+    orderStatusObj.orderStatus && !['1', '4'].includes(orderStatusObj.orderStatus);
   const handleCancel = () => {
     setIsModalOpen(false);
     setGoodsInfo([]);
@@ -223,7 +227,7 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
             setCurrentKey(key);
           }}
         >
-          <Tabs.TabPane tab="一车多派" key="1" disabled={dispatchType !== 1}>
+          <Tabs.TabPane tab="一车多派" key="1" disabled={dispatchType !== 1 && isViewMoreToMore}>
             <Space className={styles.mb20}>
               <div>设置执行运输任务次数：</div>
               <InputNumber
@@ -270,7 +274,7 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
                 })}
             </div>
           </Tabs.TabPane>
-          <Tabs.TabPane tab="多车多派" key="2" disabled={dispatchType !== 2}>
+          <Tabs.TabPane tab="多车多派" key="2" disabled={dispatchType !== 2 && isViewMoreToMore}>
             {/* 货物信息 */}
             <div className={styles.goodsWrap}>
               {Array(transportTimes)
@@ -306,46 +310,50 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
                 })}
             </div>
           </Tabs.TabPane>
-          <Tabs.TabPane tab="一车多卸" key="3" disabled={dispatchType !== 3}>
-            <MergeCarTable
-              disabled={true}
-              defaultCar={uniqBy(orderVehicle, 'carNo')}
-              onChange={onCarChange}
-            />
-            <div className={styles.goodsWrap}>
-              {Array.isArray(defaultBatchInfo)
-                ? defaultBatchInfo.map((it, idx) => {
-                    return (
-                      <div className={styles.batchGoods}>
-                        <div className={styles.batchNo}>{idx + 1}</div>
-                        <div className={styles.batchTransportNo}>
-                          运输单：{it?.batchNum || '-'}（{it?.statusDesc || '-'}）
-                        </div>
-                        <div
-                          className={styles2.dispatchWarp}
-                          style={{ padding: '10px 10px 0 10px' }}
-                        >
-                          <BasicMsgInputSimple
-                            editable={false}
-                            allLevelLoadingFactory={allLevelLoadingFactory}
-                            orderInfo={it.transportOrder}
-                            transportOrder={it.transportOrder}
+          {isViewMoreToMore ? (
+            <Tabs.TabPane tab="一车多卸" key="3" disabled={dispatchType !== 3}>
+              <MergeCarTable
+                disabled={true}
+                defaultCar={uniqBy(orderVehicle, 'carNo')}
+                onChange={onCarChange}
+              />
+              <div className={styles.goodsWrap}>
+                {Array.isArray(defaultBatchInfo)
+                  ? defaultBatchInfo.map((it, idx) => {
+                      return (
+                        <div className={styles.batchGoods}>
+                          <div className={styles.batchNo}>{idx + 1}</div>
+                          <div className={styles.batchTransportNo}>
+                            运输单：{it?.batchNum || '-'}（{it?.statusDesc || '-'}）
+                          </div>
+                          <div
+                            className={styles2.dispatchWarp}
+                            style={{ padding: '10px 10px 0 10px' }}
+                          >
+                            <BasicMsgInputSimple
+                              editable={false}
+                              allLevelLoadingFactory={allLevelLoadingFactory}
+                              orderInfo={it.transportOrder}
+                              transportOrder={it.transportOrder}
+                            />
+                          </div>
+                          <FlexibleGoodsTable
+                            {...oneToMore}
+                            type="oneToMore"
+                            loopNo={idx + 1}
+                            status={defaultBatchInfo?.[idx]?.status}
+                            batchNo={defaultBatchInfo?.[idx]?.batchNum || idx + 1}
+                            defaultBatchInfo={defaultBatchInfo?.[idx]?.orderGoods}
                           />
                         </div>
-                        <FlexibleGoodsTable
-                          {...oneToMore}
-                          type="oneToMore"
-                          loopNo={idx + 1}
-                          status={defaultBatchInfo?.[idx]?.status}
-                          batchNo={defaultBatchInfo?.[idx]?.batchNum || idx + 1}
-                          defaultBatchInfo={defaultBatchInfo?.[idx]?.orderGoods}
-                        />
-                      </div>
-                    );
-                  })
-                : ''}
-            </div>
-          </Tabs.TabPane>
+                      );
+                    })
+                  : ''}
+              </div>
+            </Tabs.TabPane>
+          ) : (
+            ''
+          )}
         </Tabs>
       </Modal>
     </>

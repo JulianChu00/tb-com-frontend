@@ -890,6 +890,7 @@ export default function DispatchPage(props: object) {
     setDefaultBatchInfo,
     disabled: view,
     allLevelLoadingFactory,
+    orderStatusObj,
   };
   const info = () => {
     Modal.info({
