@@ -133,10 +133,10 @@ const GlobalHeaderRight: React.FC = (props) => {
   return (
     <Space>
       <Button
-        type="primary"
+        type="text"
         icon={
           <Badge dot={total > 0}>
-            <MessageOutlined style={{ fontSize: 16, color: 'white' }} />
+            <MessageOutlined style={{ fontSize: 16, color: '#1890ff' }} />
           </Badge>
         }
         onClick={() => openNotification()}

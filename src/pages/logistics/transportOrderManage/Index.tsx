@@ -16,10 +16,10 @@ import {
   message,
   Radio,
   Dropdown,
-  AutoComplete,
   Tooltip,
   Image,
   Divider,
+  Popconfirm,
 } from 'antd';
 import { FullscreenExitOutlined, FullscreenOutlined, SwapOutlined } from '@ant-design/icons';
 import styles from './transportOrderStyle.less';
@@ -34,6 +34,7 @@ import {
   transportStatusColor,
   orderTypeListSimp,
   orderTypeListColor,
+  driverStatusList,
 } from '@/utils/common';
 import {
   getTransportOrderList,
@@ -96,6 +97,7 @@ export default function Index(props: any) {
   const [fullScreen, setFullScreen] = useState(false);
   const [abnormalVisible, setAbnormalVisible] = useState(false);
   const [curRow, setCurRow] = useState({});
+  const [exportType, setExportType] = useState<any>(driverStatusList.map((val) => val.value));
   const [loadingFarm, setLoadingFarm] = useState({
     label: '',
     value: '',
@@ -182,6 +184,7 @@ export default function Index(props: any) {
     e.preventDefault();
     e.stopPropagation();
     setActiveStatus('4');
+    setExportType(['4']);
     setOperationStatus(key);
     refreshData();
   };
@@ -270,7 +273,7 @@ export default function Index(props: any) {
   const downLoadData = (queryParams: any) => {
     queryParams.pageSize = 99999999;
     queryParams.pageNum = 1;
-    if (activeStatus != '0') queryParams.status = activeStatus;
+    if (activeStatus == '0') queryParams.status = null;
     if (operationStatus !== 'all') {
       queryParams.operationStatus = operationStatus;
     }
@@ -333,7 +336,10 @@ export default function Index(props: any) {
   useEffect(() => {
     if (from) {
       formRef.current?.setFieldsValue({ dispatcher: dispatcher });
-      if (status) setActiveStatus(String(status));
+      if (status) {
+        setActiveStatus(String(status));
+        setExportType([String(status)]);
+      }
       if (operateStatus) setOperationStatus(String(operateStatus));
       refreshData();
       replaceRouteUrl();
@@ -400,6 +406,19 @@ export default function Index(props: any) {
       })}
     </div>
   );
+  const exportContent = (
+    <div>
+      <p>请选择导出单据状态：</p>
+      <Select
+        value={exportType}
+        mode="multiple"
+        maxTagCount={2}
+        style={{ width: 200 }}
+        onChange={(value) => setExportType(value)}
+        options={driverStatusList}
+      />
+    </div>
+  );
   const options = data.map((d) => <Option key={d.id}>{d.carrierName}</Option>);
   return (
     <GridContent>
@@ -443,17 +462,24 @@ export default function Index(props: any) {
             return [
               ...dom,
               <span key="export" style={{ position: 'relative' }}>
-                <Button
-                  type="primary"
-                  key="primary"
+                <Popconfirm
+                  placement="bottom"
+                  title={exportContent}
                   disabled={!orderTypeValue || orderTypeValue == '0' || exportLoading}
-                  loading={exportLoading}
-                  onClick={() => {
-                    downLoadData({ ...params });
-                  }}
+                  icon={null}
+                  onConfirm={() => downLoadData({ ...params, status: exportType?.toString() })}
+                  okText="确认"
+                  cancelText="取消"
                 >
-                  导出
-                </Button>
+                  <Button
+                    type="primary"
+                    key="primary"
+                    disabled={!orderTypeValue || orderTypeValue == '0' || exportLoading}
+                    loading={exportLoading}
+                  >
+                    导出
+                  </Button>
+                </Popconfirm>
               </span>,
               <div
                 key="tip"
@@ -533,12 +559,14 @@ export default function Index(props: any) {
                 loadingFarm,
                 unloadingFarm,
                 transportGoodsList,
+                orderType,
               } = row;
               const goodsInfo =
                 transportGoodsList?.reduce((a: any, b: any) => {
-                  return (
-                    a + `${b.goodsType + '-' + (Number(b.goodsAvgWeight) / 1000).toFixed(2)}吨、`
-                  );
+                  if (orderType != 1) {
+                    return a + `${b.goodsType}-${b.goodsNumber}头-均重${b.goodsAvgWeight}千克、`;
+                  }
+                  return a + `${b.goodsType}-${(Number(b.goodsAvgWeight) / 1000).toFixed(2)}吨、`;
                 }, '') || '';
               return (
                 <div>
@@ -554,13 +582,13 @@ export default function Index(props: any) {
                     <div>
                       装货场【
                       <span style={{ color: 'rgb(44, 101, 247)' }}>{loadingFarm || '-'}</span>
-                      】，司机装货时间【{loadingTime || '-'}】，货物【
+                      】，进场时间【{loadingTime || '-'}】，货物【
                       {goodsInfo?.slice(0, goodsInfo.length - 1) || '-'}】
                     </div>
                     <div>
                       卸货场【
                       <span style={{ color: 'rgb(44, 101, 247)' }}>{unloadingFarm || '-'}</span>
-                      】，司机卸货时间【{unLoadingTime || '-'}
+                      】，出场时间【{unLoadingTime || '-'}
                       】，货物【{goodsInfo?.slice(0, goodsInfo.length - 1) || '-'}】
                     </div>
                   </div>
@@ -872,6 +900,7 @@ export default function Index(props: any) {
             ],
             onChange(key) {
               setActiveStatus(key);
+              setExportType(key == '0' ? driverStatusList.map((val) => val.value) : [key]);
               setOperationStatus('all');
               refreshData();
             },

@@ -980,6 +980,18 @@ function FeedTable(props: any, ref: any) {
       },
     },
     {
+      title: '装货场',
+      dataIndex: 'loadingFarm',
+      key: 'loadingFarm',
+      hideInTable: true, //不出现在表格列中
+    },
+    {
+      title: '卸货场',
+      dataIndex: 'unloadingFarm',
+      key: 'unloadingFarm',
+      hideInTable: true, //不出现在表格列中
+    },
+    {
       title: '结算单号',
       dataIndex: 'settleNo',
       key: 'settleNo',
@@ -999,14 +1011,14 @@ function FeedTable(props: any, ref: any) {
         return <span style={{ color: carChildPropertyCode === 2 ? '#1890ff' : '' }}>{text}</span>;
       },
     },
-    {
-      title: '借贷项发票编码',
-      dataIndex: 'debitCreditInvoiceCode',
-      key: 'debitCreditInvoiceCode',
-      align: align,
-      width: 150,
-      ellipsis: true,
-    },
+    // {
+    //   title: '借贷项发票编码',
+    //   dataIndex: 'debitCreditInvoiceCode',
+    //   key: 'debitCreditInvoiceCode',
+    //   align: align,
+    //   width: 150,
+    //   ellipsis: true,
+    // },
 
     {
       title: '运输单号',
@@ -1535,33 +1547,33 @@ function FeedTable(props: any, ref: any) {
       },
       hideInTable: true, //不出现在表格列中
     },
-    {
-      title: '车辆类型',
-      dataIndex: 'carTypeCodeList',
-      key: 'carTypeCodeList',
-      width: 100,
-      align: align,
-      valueType: 'select',
-      valueEnum: formatDictData(carTypeList),
-      fieldProps: {
-        mode: 'multiple',
-      },
-      hideInTable: true, //不出现在表格列中
-    },
-    {
-      title: '车辆属性',
-      dataIndex: 'carParentPropertyCodeList',
-      key: 'carParentPropertyCodeList',
-      width: 100,
-      align: align,
-      valueType: 'select',
-      fieldProps: {
-        allowClear: false,
-      },
-      valueEnum: formatDictData(carAttributeList),
-      hideInTable: true, //不出现在表格列中
-      initialValue: ['1'],
-    },
+    // {
+    //   title: '车辆类型',
+    //   dataIndex: 'carTypeCodeList',
+    //   key: 'carTypeCodeList',
+    //   width: 100,
+    //   align: align,
+    //   valueType: 'select',
+    //   valueEnum: formatDictData(carTypeList),
+    //   fieldProps: {
+    //     mode: 'multiple',
+    //   },
+    //   hideInTable: true, //不出现在表格列中
+    // },
+    // {
+    //   title: '车辆属性',
+    //   dataIndex: 'carParentPropertyCodeList',
+    //   key: 'carParentPropertyCodeList',
+    //   width: 100,
+    //   align: align,
+    //   valueType: 'select',
+    //   fieldProps: {
+    //     allowClear: false,
+    //   },
+    //   valueEnum: formatDictData(carAttributeList),
+    //   hideInTable: true, //不出现在表格列中
+    //   initialValue: ['1'],
+    // },
     {
       title: '车辆用途',
       dataIndex: 'carChildPropertyCodeList',
@@ -1575,19 +1587,19 @@ function FeedTable(props: any, ref: any) {
       valueEnum: formatDictData(carSubAttributeList),
       hideInTable: true, //不出现在表格列中
     },
-    {
-      title: '业务类型',
-      dataIndex: 'bizTypeCodeList',
-      key: 'bizTypeCodeList',
-      width: 100,
-      align: align,
-      valueType: 'select',
-      valueEnum: formatDictData(orderTypeList),
-      fieldProps: {
-        mode: 'multiple',
-      },
-      hideInTable: true, //不出现在表格列中
-    },
+    // {
+    //   title: '业务类型',
+    //   dataIndex: 'bizTypeCodeList',
+    //   key: 'bizTypeCodeList',
+    //   width: 100,
+    //   align: align,
+    //   valueType: 'select',
+    //   valueEnum: formatDictData(orderTypeList),
+    //   fieldProps: {
+    //     mode: 'multiple',
+    //   },
+    //   hideInTable: true, //不出现在表格列中
+    // },
     {
       title: '管理公司',
       dataIndex: 'manageCompanyCodeList',

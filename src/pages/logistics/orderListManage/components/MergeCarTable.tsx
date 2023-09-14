@@ -9,14 +9,16 @@ import { useState, useEffect } from 'react';
 import { Table, Select, Input, Popconfirm, Switch } from 'antd';
 import { getCarList, getDriverBindInfo } from '@/services/Basic';
 import { getConfigKey } from '@/services/Common';
-import { cloneDeep } from 'lodash';
+import { cloneDeep, uniqBy } from 'lodash';
 import OtherDriverModal from './dispatch/OtherDriverModal';
 
 interface FeeSwitchparams {
   onChange?: (v: any) => void;
   defaultCar?: any;
+  dateSource?: any;
+  disabled?: boolean;
 }
-export default function CarTable({ onChange, defaultCar, disabled }: any) {
+export default function CarTable({ onChange, defaultCar, dateSource, disabled }: any) {
   // const { orderVehicle = [] } = detailInfo || {};
   const [allPlateNumber, setAllPlateNumber] = useState([]); // 所有车牌号
   const [tableData, setTableData] = useState([]);
@@ -125,6 +127,15 @@ export default function CarTable({ onChange, defaultCar, disabled }: any) {
     getListByDict();
     addRow(defaultCar);
   }, []);
+  useEffect(() => {
+    if (dateSource) {
+      const table = uniqBy(dateSource, 'carNo').map((val) => {
+        return { ...val, isEditing: true };
+      });
+      setTableData(table);
+    }
+  }, [dateSource]);
+
   // 标记开关切换
   const billingSwitch = () => {
     const index = tableData.findIndex((val: any) => val.id == feeSwitchparams.id);
@@ -235,6 +246,7 @@ export default function CarTable({ onChange, defaultCar, disabled }: any) {
   };
   // 新增一行
   const addRow = (carInfo: any) => {
+    if (dateSource) return;
     const newLine = {
       id: Date.now(),
       type: 'add',

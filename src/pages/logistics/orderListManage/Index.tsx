@@ -960,6 +960,7 @@ export default function OrderListManage(props: any) {
           setIsDelDisabled(formParams?.dataStatus != 2);
 
           setQueryParams(formParams);
+          localStorage.setItem('orderQuery', JSON.stringify(formParams));
 
           return getOrderList(formParams);
         }}

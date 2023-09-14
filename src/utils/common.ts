@@ -487,3 +487,11 @@ export const PAGE_PROPS = {
   size: 'small',
   showSizeChanger: true,
 };
+export const driverStatusList = [
+  { label: '司机待接单', value: '1' },
+  { label: '司机待发车', value: '2' },
+  { label: '运输进行中', value: '3' },
+  { label: '运输已完成', value: '4' },
+  { label: '订单已取消', value: '5' },
+  { label: '订单已失效', value: '6' },
+]
