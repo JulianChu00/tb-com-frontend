@@ -86,7 +86,7 @@ const FeedModal: React.FC<modalProps> = (props) => {
             status={!record.loadingFactoryName ? 'error' : ''}
             onChange={(val, option) => {
               const current = option?.slice(-1)?.[0];
-              changeLoadingFarm(record, val, current);
+              changeLoadingFarm(record, current, option);
             }}
           />
         );
@@ -112,7 +112,7 @@ const FeedModal: React.FC<modalProps> = (props) => {
             status={!record.unloadingFactoryName ? 'error' : ''}
             onChange={(val, option) => {
               const current = option?.slice(-1)?.[0];
-              changeUnLoadingFarm(record, val, current);
+              changeUnLoadingFarm(record, current, option);
             }}
           />
         );
@@ -240,10 +240,16 @@ const FeedModal: React.FC<modalProps> = (props) => {
     columns = ableColumns.concat(columns);
   }
   // 选择装货场
-  const changeLoadingFarm = (row: any, value: any, option: any) => {
+  const changeLoadingFarm = (row: any, value: any, options: any) => {
+    const option = {
+      label: options?.reduce((a: any, b: any) => {
+        return a + (a ? '/' : '') + b.label;
+      }, ''),
+      value: value.value,
+    };
     const isAdd = !!option?.value?.includes('_add');
     if (isAdd) {
-      if (option?.label === row.unloadingFactoryName) {
+      if (option.label === row.unloadingFactoryName) {
         message.error('装货场与卸货场不能一致');
         return;
       }
@@ -256,10 +262,16 @@ const FeedModal: React.FC<modalProps> = (props) => {
     handleUpdateRow(row, 'loadingFactoryInfo', option);
   };
   // 选择卸货场
-  const changeUnLoadingFarm = (row: any, value: any, option: any) => {
+  const changeUnLoadingFarm = (row: any, value: any, options: any) => {
+    const option = {
+      label: options?.reduce((a: any, b: any) => {
+        return a + (a ? '/' : '') + b.label;
+      }, ''),
+      value: value.value,
+    };
     const isAdd = !!option?.value?.includes('_add');
     if (isAdd) {
-      if (option?.label === row.loadingFactoryName) {
+      if (option.label === row.loadingFactoryName) {
         message.error('卸货场与装货场不能一致');
         return;
       }

@@ -905,6 +905,84 @@ function PigTable(props: any, ref: any) {
 
   const columns = [
     {
+      title: '业务类型',
+      dataIndex: 'bizTypeCodeList',
+      key: 'bizTypeCodeList',
+      width: 100,
+      align: align,
+      valueType: 'select',
+      fieldProps: {
+        mode: 'multiple',
+        maxTagCount: 1,
+      },
+      valueEnum: formatDictData(orderTypeList),
+      hideInTable: true, //不出现在表格列中
+    },
+    {
+      title: '结算时间',
+      dataIndex: 'settleTime',
+      key: 'settleTime',
+      width: 100,
+      ellipsis: false,
+      align: align,
+      valueType: 'dateRange',
+      fieldProps: {
+        ranges: { ...DATE_RANGE },
+      },
+      // 默认当月1号到今天
+      initialValue: [moment().startOf('month').format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
+      render: (text: string, record: any) => {
+        return (
+          <span>{record.createTime ? moment(record.createTime).format(DEFAULT_FORMAT) : ''}</span>
+        );
+      },
+    },
+    {
+      title: '车牌号',
+      dataIndex: 'plateNumber',
+      key: 'plateNumber',
+      width: 100,
+      align: align,
+      ellipsis: true,
+      fixed: 'left',
+      valueType: 'select',
+      fieldProps: {
+        mode: 'multiple',
+        showSearch: true,
+        maxTagCount: 1,
+        optionFilterProp: 'children',
+        filterOption: (input, option) =>
+          (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
+      },
+      valueEnum: carCodeList,
+    },
+    {
+      title: '装货场',
+      dataIndex: 'loadingFarm',
+      key: 'loadingFarm',
+      hideInTable: true, //不出现在表格列中
+    },
+    {
+      title: '卸货场',
+      dataIndex: 'unloadingFarm',
+      key: 'unloadingFarm',
+      hideInTable: true, //不出现在表格列中
+    },
+    {
+      title: '管理公司',
+      dataIndex: 'manageCompanyCodeList',
+      key: 'manageCompanyCodeList',
+      width: 100,
+      align: align,
+      valueType: 'select',
+      fieldProps: {
+        mode: 'multiple',
+        maxTagCount: 1,
+      },
+      valueEnum: formatCompanyData(companyList),
+      hideInTable: true, //不出现在表格列中
+    },
+    {
       title: '承运商名称',
       dataIndex: 'carrierName',
       key: 'carrierName',
@@ -987,14 +1065,14 @@ function PigTable(props: any, ref: any) {
         );
       },
     },
-    {
-      title: '借贷项发票编码',
-      dataIndex: 'debitCreditInvoiceCode',
-      key: 'debitCreditInvoiceCode',
-      align: align,
-      width: 150,
-      ellipsis: true,
-    },
+    // {
+    //   title: '借贷项发票编码',
+    //   dataIndex: 'debitCreditInvoiceCode',
+    //   key: 'debitCreditInvoiceCode',
+    //   align: align,
+    //   width: 150,
+    //   ellipsis: true,
+    // },
     {
       title: '运输单号',
       dataIndex: 'transportOrderNo',
@@ -1045,25 +1123,6 @@ function PigTable(props: any, ref: any) {
           </Tooltip>
         );
       },
-    },
-    {
-      title: '车牌号',
-      dataIndex: 'plateNumber',
-      key: 'plateNumber',
-      width: 100,
-      align: align,
-      ellipsis: true,
-      fixed: 'left',
-      valueType: 'select',
-      fieldProps: {
-        mode: 'multiple',
-        showSearch: true,
-        maxTagCount: 1,
-        optionFilterProp: 'children',
-        filterOption: (input, option) =>
-          (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
-      },
-      valueEnum: carCodeList,
     },
     {
       title: '承运商-所属公司',
@@ -1571,26 +1630,6 @@ function PigTable(props: any, ref: any) {
         );
       },
     },
-
-    {
-      title: '结算时间',
-      dataIndex: 'settleTime',
-      key: 'settleTime',
-      width: 100,
-      ellipsis: false,
-      align: align,
-      valueType: 'dateRange',
-      fieldProps: {
-        ranges: { ...DATE_RANGE },
-      },
-      // 默认当月1号到今天
-      initialValue: [moment().startOf('month').format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
-      render: (text: string, record: any) => {
-        return (
-          <span>{record.createTime ? moment(record.createTime).format(DEFAULT_FORMAT) : ''}</span>
-        );
-      },
-    },
     {
       title: '当前节点',
       dataIndex: 'stateDesc',
@@ -1638,20 +1677,20 @@ function PigTable(props: any, ref: any) {
       },
       hideInTable: true, //不出现在表格列中
     },
-    {
-      title: '车辆类型',
-      dataIndex: 'carTypeCodeList',
-      key: 'carTypeCodeList',
-      width: 100,
-      align: align,
-      valueType: 'select',
-      fieldProps: {
-        mode: 'multiple',
-        maxTagCount: 1,
-      },
-      valueEnum: formatDictData(carTypeList),
-      hideInTable: true, //不出现在表格列中
-    },
+    // {
+    //   title: '车辆类型',
+    //   dataIndex: 'carTypeCodeList',
+    //   key: 'carTypeCodeList',
+    //   width: 100,
+    //   align: align,
+    //   valueType: 'select',
+    //   fieldProps: {
+    //     mode: 'multiple',
+    //     maxTagCount: 1,
+    //   },
+    //   valueEnum: formatDictData(carTypeList),
+    //   hideInTable: true, //不出现在表格列中
+    // },
     {
       title: '车辆属性',
       dataIndex: 'carParentPropertyCodeList',
@@ -1679,34 +1718,6 @@ function PigTable(props: any, ref: any) {
         maxTagCount: 1,
       },
       valueEnum: formatDictData(carSubAttributeList),
-      hideInTable: true, //不出现在表格列中
-    },
-    {
-      title: '业务类型',
-      dataIndex: 'bizTypeCodeList',
-      key: 'bizTypeCodeList',
-      width: 100,
-      align: align,
-      valueType: 'select',
-      fieldProps: {
-        mode: 'multiple',
-        maxTagCount: 1,
-      },
-      valueEnum: formatDictData(orderTypeList),
-      hideInTable: true, //不出现在表格列中
-    },
-    {
-      title: '管理公司',
-      dataIndex: 'manageCompanyCodeList',
-      key: 'manageCompanyCodeList',
-      width: 100,
-      align: align,
-      valueType: 'select',
-      fieldProps: {
-        mode: 'multiple',
-        maxTagCount: 1,
-      },
-      valueEnum: formatCompanyData(companyList),
       hideInTable: true, //不出现在表格列中
     },
     {
