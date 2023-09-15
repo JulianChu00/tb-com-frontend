@@ -559,6 +559,7 @@ export default function TransportOrderDetail(props: object) {
       setEditSuccessVisible(false);
       if (!result?.data?.length) {
         message.info('当前没有可继续操作的运输单');
+        getOrderDetail?.();
         return;
       }
       // history.replace 不刷新页面，需手动调用接口

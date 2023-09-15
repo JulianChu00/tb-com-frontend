@@ -148,6 +148,10 @@ export default function CarTable(props: any) {
     getListByDict();
   }, []);
   useEffect(() => {
+    driverOptions?.forEach((item: any) => {
+      item['name&phone'] = item.driverName + '-' + item.phone;
+    });
+    getDriverList(driverOptions);
     if (['1', '2', '3'].includes(String(orderInfo?.dispatchType))) {
       const data: any = [];
       for (let i = 0; i < orderVehicle.length; i++) {
@@ -166,11 +170,7 @@ export default function CarTable(props: any) {
     } else {
       setTableData(orderVehicle);
     }
-    driverOptions?.forEach((item: any) => {
-      item['name&phone'] = item.driverName + '-' + item.phone;
-    });
-    getDriverList(driverOptions);
-  }, [orderVehicle, orderInfo]);
+  }, [orderVehicle, orderInfo, driverOptions]);
   useEffect(() => {
     if (focus == 'driverAndCarNo') addRow();
   }, [focus]);
