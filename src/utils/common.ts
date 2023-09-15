@@ -147,7 +147,7 @@ export const defaultOrderData = {
       productLevel: null,
       goodsName: null,
       goodsType: null,
-      goodsNumber: 0,
+      goodsNumber: 1,
       goodsAvgWeight: 0,
       customerName: null,
       customerTelephone: null,

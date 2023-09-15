@@ -87,12 +87,12 @@ export default function CarTable({ onChange, defaultCar, dateSource, disabled }:
             item['name&phone'] = item.driverName + '-' + item.phone;
           });
         setDriverOptions(data);
-        getDriverList(data);
+        // getDriverList(data);
       }
     });
   };
-  const getDriverList = (data: any) => {
-    tableData.forEach((item: any) => {
+  const getDriverList = (data: any, table) => {
+    table.forEach((item: any) => {
       // 获取司机
       let firstDriver: any, secondDriver: any;
       for (let i = 0; i < data.length; i++) {
@@ -119,6 +119,7 @@ export default function CarTable({ onChange, defaultCar, dateSource, disabled }:
         },
       ];
     });
+    setTableData(table);
   };
   useEffect(() => {
     getAllCar();
@@ -132,9 +133,9 @@ export default function CarTable({ onChange, defaultCar, dateSource, disabled }:
       const table = uniqBy(dateSource, 'carNo').map((val) => {
         return { ...val, isEditing: true };
       });
-      setTableData(table);
+      getDriverList(driverOptions, table);
     }
-  }, [dateSource]);
+  }, [dateSource, driverOptions]);
 
   // 标记开关切换
   const billingSwitch = () => {

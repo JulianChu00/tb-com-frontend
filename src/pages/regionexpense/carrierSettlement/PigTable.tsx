@@ -925,17 +925,13 @@ function PigTable(props: any, ref: any) {
       width: 100,
       ellipsis: false,
       align: align,
+      hideInTable: true, //不出现在表格列中
       valueType: 'dateRange',
       fieldProps: {
         ranges: { ...DATE_RANGE },
       },
       // 默认当月1号到今天
       initialValue: [moment().startOf('month').format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
-      render: (text: string, record: any) => {
-        return (
-          <span>{record.createTime ? moment(record.createTime).format(DEFAULT_FORMAT) : ''}</span>
-        );
-      },
     },
     {
       title: '车牌号',
@@ -1631,6 +1627,26 @@ function PigTable(props: any, ref: any) {
       },
     },
     {
+      title: '结算时间',
+      dataIndex: 'settleTime',
+      key: 'settleTime',
+      width: 100,
+      ellipsis: false,
+      search: false,
+      align: align,
+      valueType: 'dateRange',
+      fieldProps: {
+        ranges: { ...DATE_RANGE },
+      },
+      // 默认当月1号到今天
+      initialValue: [moment().startOf('month').format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
+      render: (text: string, record: any) => {
+        return (
+          <span>{record.createTime ? moment(record.createTime).format(DEFAULT_FORMAT) : ''}</span>
+        );
+      },
+    },
+    {
       title: '当前节点',
       dataIndex: 'stateDesc',
       key: 'stateDesc',
@@ -1800,7 +1816,7 @@ function PigTable(props: any, ref: any) {
                   okText="确定"
                   cancelText="取消"
                 >
-                  <span style={{ color: '#1890ff', cursor: 'pointer' }}>物流内勤核对</span>
+                  <span style={{ color: '#1890ff', cursor: 'pointer' }}>核对</span>
                 </Popconfirm>
               ) : (
                 ''
@@ -1833,6 +1849,7 @@ function PigTable(props: any, ref: any) {
                 ''
               )}
             </Space>
+            <br />
             <Space>
               {isZHBCheck || isCWBCheck ? (
                 <div
