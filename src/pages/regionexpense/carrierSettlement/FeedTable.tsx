@@ -6,9 +6,9 @@
  * @LastEditTime: 2023-09-04 14:19:19
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
-import { InputRef, Space } from 'antd';
+import type { InputRef } from 'antd';
 import type { BaseSelectRef } from 'rc-select';
-import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Spin, Input } from 'antd';
+import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Spin, Input, Space } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
 import { useActivate } from 'umi';
