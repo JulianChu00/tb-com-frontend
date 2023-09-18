@@ -96,7 +96,7 @@ const FeedModal: React.FC<modalProps> = (props) => {
       title: '卸货场名称',
       dataIndex: 'unloadingFactoryName',
       key: 'unloadingFactoryName',
-      width: 160,
+      width: 220,
       ellipsis: true,
       align: 'center',
       render: (text: any, record: any) => {
