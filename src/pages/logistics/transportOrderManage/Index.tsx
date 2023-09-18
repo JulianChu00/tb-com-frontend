@@ -273,7 +273,7 @@ export default function Index(props: any) {
   const downLoadData = (queryParams: any) => {
     queryParams.pageSize = 99999999;
     queryParams.pageNum = 1;
-    if (activeStatus == '0') queryParams.status = null;
+    // if (activeStatus == '0') queryParams.status = null;
     if (operationStatus !== 'all') {
       queryParams.operationStatus = operationStatus;
     }

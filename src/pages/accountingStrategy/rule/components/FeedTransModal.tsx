@@ -93,7 +93,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       title: '卸货场名称',
       dataIndex: 'unloadingFactoryCode',
       key: 'unloadingFactoryCode',
-      width: 160,
+      width: 220,
       ellipsis: true,
       align: 'center',
       renderFormItem: ({ index }, { record }) => {
@@ -127,7 +127,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       title: '所属大区',
       dataIndex: 'deptName',
       key: 'deptName',
-      width: 150,
+      width: 120,
       ellipsis: true,
       align: 'center',
       readonly: '所属大区',
