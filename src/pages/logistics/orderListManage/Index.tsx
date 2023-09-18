@@ -21,6 +21,7 @@ import {
   getOrderDetailInfo,
   getOrderList,
   preOrderEditInfo,
+  temporaryTransfer,
 } from '@/services/Logistics';
 
 import UploadFileModal from '@/components/Upload/UploadFileModal';
@@ -40,6 +41,7 @@ import {
   ExclamationCircleOutlined,
   EyeFilled,
   FileTextOutlined,
+  SyncOutlined,
 } from '@ant-design/icons';
 import ChangeTable from './components/ChangeTable';
 import MergeModal from './components/MergeModal';
@@ -74,6 +76,8 @@ export default function OrderListManage(props: any) {
   const [fillOpen, setFillOpen] = useState(false);
   const [orderDetail, setOrderDetail] = useState<any>({});
   const [fillLoading, setFillLoading] = useState<any>(false);
+  const [changeCarOpen, setChangeCarOpen] = useState(false);
+  const [changeLoading, setChangeLoading] = useState<any>(false);
 
   const toOrderDetail = (orderNo: any) => {
     sessionStorage.setItem('alive', '1');
@@ -371,7 +375,7 @@ export default function OrderListManage(props: any) {
           <a
             style={{ color: '#1890ff', textDecoration: 'underline' }}
             onClick={() => {
-              getOrderDetail(record.orderNo);
+              getOrderDetail(record.orderNo, 'fill');
             }}
           >
             点击补充
@@ -592,6 +596,24 @@ export default function OrderListManage(props: any) {
                 />
               </Tooltip>
             )}
+            {record.orderStatus == '2' ? (
+              <Tooltip
+                title="换车"
+                arrowPointAtCenter
+                destroyTooltipOnHide={{ keepParent: false }}
+                trigger={['hover', 'click']}
+              >
+                <Button
+                  shape="circle"
+                  type="text"
+                  size="small"
+                  icon={<SyncOutlined style={{ color: '#1890ff' }} />}
+                  onClick={() => {
+                    getOrderDetail(record.orderNo, 'changeCar');
+                  }}
+                />
+              </Tooltip>
+            ) : null}
           </Space>
         );
       },
@@ -749,7 +771,7 @@ export default function OrderListManage(props: any) {
     isModalOpen,
     setIsModalOpen,
   };
-  const getOrderDetail = async (orderNo: any) => {
+  const getOrderDetail = async (orderNo: any, type: any) => {
     setLoading(true);
     const result: any = await getOrderDetailInfo({ orderNo: orderNo });
     setLoading(false);
@@ -758,9 +780,56 @@ export default function OrderListManage(props: any) {
       return;
     }
     setOrderDetail(result.data);
-    setFillOpen(true);
+    const map = {
+      fill: setFillOpen,
+      changeCar: setChangeCarOpen,
+    };
+    map[type](true);
   };
+  const onChangeFinish = (values: any) => {
+    const { orderVehicle } = values;
+    if (!orderVehicle?.[0]?.carNo) {
+      // message.warning('请选择调度车辆');
+      setChangeCarOpen(false);
+      return;
+    }
+    setChangeLoading(true);
+    let params: any = [];
+    orderVehicle.forEach((el) => {
+      const exist = orderDetail.orderVehicle.some(
+        (val) => val.carNo + val.transportOrderNo == el.carNo + el.transportOrderNo,
+      );
 
+      if (exist) return;
+      if (['1', '3'].includes(String(orderDetail.orderInfo.dispatchType))) {
+        params = orderDetail.orderVehicle.map((val) => {
+          return {
+            ...el,
+            transportOrderNo: val.transportOrderNo,
+          };
+        });
+        return;
+      }
+      params.push(el);
+    });
+    if (!params.length) {
+      setChangeCarOpen(false);
+      return;
+    }
+    temporaryTransfer(params)
+      .then((res: any) => {
+        if (res.code == 200) {
+          message.success('临时换车成功');
+          setChangeCarOpen(false);
+          refreshData();
+        } else {
+          message.error(res.msg);
+        }
+      })
+      .finally(() => {
+        setChangeLoading(false);
+      });
+  };
   // 选择车辆后回调
   const onCarChange = (car: any) => {
     setCarInfo(car);
@@ -843,7 +912,40 @@ export default function OrderListManage(props: any) {
           </Form.Item>
         </Form>
       </Modal>
-
+      <Modal
+        title={
+          <div>
+            临时换车【
+            <span style={{ color: 'rgb(226, 23, 23)' }}>
+              用于已经派车，但车辆无法到位或司机不能执行时
+            </span>
+            】
+          </div>
+        }
+        width={900}
+        onCancel={() => setChangeCarOpen(false)}
+        visible={changeCarOpen}
+        destroyOnClose={true}
+        footer={null}
+      >
+        <Form name="basic" onFinish={onChangeFinish} autoComplete="off">
+          <Form.Item label="" name="orderVehicle">
+            {/* 车辆编辑 */}
+            {changeCarOpen ? <MergeCarTable dateSource={orderDetail?.orderVehicle} /> : null}
+          </Form.Item>
+          <div style={{ color: 'rgb(226, 23, 23)', marginBottom: 24 }}>
+            *注意：换车以后，原车辆的运输单会自动变为【已取消】，即不再进行费用结算，请知悉！
+          </div>
+          <Form.Item style={{ textAlign: 'center' }}>
+            <Space>
+              <Button onClick={() => setChangeCarOpen(false)}>取消</Button>
+              <Button type="primary" htmlType="submit" loading={changeLoading}>
+                确认
+              </Button>
+            </Space>
+          </Form.Item>
+        </Form>
+      </Modal>
       <ProTable
         columns={columns}
         loading={useLoading}
@@ -960,6 +1062,7 @@ export default function OrderListManage(props: any) {
           setIsDelDisabled(formParams?.dataStatus != 2);
 
           setQueryParams(formParams);
+          localStorage.setItem('orderQuery', JSON.stringify(formParams));
 
           return getOrderList(formParams);
         }}

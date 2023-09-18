@@ -14,6 +14,7 @@ import { getUserInfo } from '@/services/User';
 import { getModelFile } from '@/services/Logistics';
 
 import { fixMenuItemIcon, filterArrForKey } from '@/utils/fixMenuItem';
+import { getAllDicts } from './services/System';
 
 const loginPath = '/login'; // 登录页面路径
 /** 获取用户信息比较慢的时候会展示一个 loading */
@@ -64,6 +65,12 @@ export async function getInitialState(): Promise<{
 
   // 如果是登录页面，不执行
   if (history.location.pathname !== loginPath) {
+    getAllDicts().then((res: any) => {
+      if (res.code == 200) {
+        const { data = {} } = res;
+        localStorage.setItem('allDicts', JSON.stringify(data));
+      }
+    });
     const currentUser = await fetchUserInfo();
     const menuData = (await queryCurrentUserMenus()) || [];
     return {

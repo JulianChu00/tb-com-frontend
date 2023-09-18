@@ -8,7 +8,7 @@
  */
 import { useState, useEffect, useRef } from 'react';
 import { LeftOutlined } from '@ant-design/icons';
-import { Space, Button, Modal, message, notification } from 'antd';
+import { Space, Button, Modal, message, notification, Form } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import BasicMag from './components/BasicMag';
 import BasicMsgCollapse from './components/BasicMsgCollapse';
@@ -22,6 +22,7 @@ import {
   getOrderDetailInfo,
   orderBack,
   queryGroupTransportGoods,
+  temporaryTransfer,
 } from '@/services/Logistics';
 import { Loading } from '@/components/Loading';
 import { history } from 'umi';
@@ -37,10 +38,12 @@ import {
 import { logisticsOrderStatusList, defaultOrderData } from '@/utils/common';
 import ScheduleSuccess from '@/components/OrderDialog/ScheduleSuccess';
 import EditOrder from '@/components/OrderDialog/EditOrder';
-import { cloneDeep, uniqBy } from 'lodash';
+import { cloneDeep, divide, uniqBy } from 'lodash';
 import { getAllLevelLoadingFactory } from '@/services/Common';
 import DraggableModal from './components/DraggableModal';
 import FlexibleSchedue from './components/FlexibleSchedue';
+import { getAllDicts } from '@/services/System';
+import MergeCarTable from './components/MergeCarTable';
 
 interface OrderStatusObjProps {
   orderStatus: any;
@@ -79,6 +82,10 @@ export default function DispatchPage(props: object) {
   const [view, setView] = useState(false);
   const [loadingFarmDesc, setLoadingFarmDesc] = useState(null);
   const [unloadingFarmDesc, setUnloadingFarmDesc] = useState(null);
+  const [changeCarOpen, setChangeCarOpen] = useState(false);
+  const [fillLoading, setFillLoading] = useState<any>(false);
+  const [carInfo, setCarInfo] = useState([]);
+
   const [DialogObj, setDialogObj] = useState({
     msg: '',
     transportOrderNo: '',
@@ -175,6 +182,12 @@ export default function DispatchPage(props: object) {
     getOrderDetail();
     getAllFactory();
     window.scrollTo({ top: 0 }); // 勿删
+    getAllDicts().then((res: any) => {
+      if (res.code == 200) {
+        const { data = {} } = res;
+        localStorage.setItem('allDicts', JSON.stringify(data));
+      }
+    });
     // 监听页面卸载，关闭通知
     return () => {
       notification?.close('changeNotification');
@@ -424,6 +437,8 @@ export default function DispatchPage(props: object) {
       // eslint-disable-next-line @typescript-eslint/no-unused-expressions
       // carrierForm && (await carrierForm.validateFields());
       const params = handleParams(orderDetail);
+      // 一车多卸，一车多派的订单取消再调度时，需要去重车辆信息
+      params.orderVehicle = uniqBy(params.orderVehicle, 'carNo');
       const result: any = await orderSchedule(params);
       setLoading(false);
       if (result.code !== 200) {
@@ -857,6 +872,54 @@ export default function DispatchPage(props: object) {
     });
     setMessageParams(messageParamsCopy);
   };
+  // 选择车辆后回调
+  const onCarChange = (car: any) => {
+    setCarInfo(car);
+  };
+  const onFillFinish = (values: any) => {
+    const { orderVehicle } = values;
+    if (!orderVehicle?.[0]?.carNo) {
+      // message.warning('请选择调度车辆');
+      setChangeCarOpen(false);
+      return;
+    }
+    setFillLoading(true);
+    let params: any = [];
+    orderVehicle.forEach((el) => {
+      const exist = orderDetail.orderVehicle.some(
+        (val) => val.carNo + val.transportOrderNo == el.carNo + el.transportOrderNo,
+      );
+
+      if (exist) return;
+      if (['1', '3'].includes(String(orderDetail.orderInfo.dispatchType))) {
+        params = orderDetail.orderVehicle.map((val) => {
+          return {
+            ...el,
+            transportOrderNo: val.transportOrderNo,
+          };
+        });
+        return;
+      }
+      params.push(el);
+    });
+    if (!params.length) {
+      setChangeCarOpen(false);
+      return;
+    }
+    temporaryTransfer(params)
+      .then((res: any) => {
+        if (res.code == 200) {
+          message.success('临时换车成功');
+          setChangeCarOpen(false);
+          getOrderDetail();
+        } else {
+          message.error(res.msg);
+        }
+      })
+      .finally(() => {
+        setFillLoading(false);
+      });
+  };
   const scheduleSuccessParams = {
     dispatchType: orderDetail?.orderInfo?.dispatchType,
     dispatchSuccessVisible,
@@ -982,6 +1045,16 @@ export default function DispatchPage(props: object) {
               查看多车多派
             </Button>
           ) : null}
+          {orderStatusObj.orderStatus == '2' ? (
+            <Button
+              type="primary"
+              onClick={() => {
+                setChangeCarOpen(true);
+              }}
+            >
+              临时换车
+            </Button>
+          ) : null}
           {['1', '4'].includes(orderStatusObj.orderStatus) ? (
             <Button
               type="primary"
@@ -1077,6 +1150,40 @@ export default function DispatchPage(props: object) {
             ''
           )}
           <p>请再次核对是否取消，确认请点击【确认】，若误操作请【取消】！</p>
+        </Modal>
+        <Modal
+          title={
+            <div>
+              临时换车【
+              <span style={{ color: 'rgb(226, 23, 23)' }}>
+                用于已经派车，但车辆无法到位或司机不能执行时
+              </span>
+              】
+            </div>
+          }
+          width={900}
+          onCancel={() => setChangeCarOpen(false)}
+          visible={changeCarOpen}
+          destroyOnClose={true}
+          footer={null}
+        >
+          <Form name="basic" onFinish={onFillFinish} autoComplete="off">
+            <Form.Item label="" name="orderVehicle">
+              {/* 车辆编辑 */}
+              <MergeCarTable dateSource={orderDetail?.orderVehicle} onChange={onCarChange} />
+            </Form.Item>
+            <div style={{ color: 'rgb(226, 23, 23)', marginBottom: 24 }}>
+              *注意：换车以后，原车辆的运输单会自动变为【已取消】，即不再进行费用结算，请知悉！
+            </div>
+            <Form.Item style={{ textAlign: 'center' }}>
+              <Space>
+                <Button onClick={() => setChangeCarOpen(false)}>取消</Button>
+                <Button type="primary" htmlType="submit" loading={fillLoading}>
+                  确认
+                </Button>
+              </Space>
+            </Form.Item>
+          </Form>
         </Modal>
       </div>
     </>

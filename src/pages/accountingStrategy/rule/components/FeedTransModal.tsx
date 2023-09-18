@@ -77,7 +77,9 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
                 ...extraParams,
                 id: record.id,
                 loadingFactoryCode: current?.value?.includes('_add') ? '-1' : current?.value,
-                loadingFactoryName: current?.label,
+                loadingFactoryName: option?.reduce((a: any, b: any) => {
+                  return a + (a ? '/' : '') + b.label;
+                }, ''),
               });
             }}
           />
@@ -109,7 +111,9 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
                 ...extraParams,
                 id: record.id,
                 unloadingFactoryCode: current?.value?.includes('_add') ? '-1' : current?.value,
-                unloadingFactoryName: current?.label,
+                unloadingFactoryName: option?.reduce((a: any, b: any) => {
+                  return a + (a ? '/' : '') + b.label;
+                }, ''),
               });
             }}
           />

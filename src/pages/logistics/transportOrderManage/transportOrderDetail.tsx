@@ -68,13 +68,13 @@ export default function TransportOrderDetail(props: object) {
   const [returnModal, setReturnModal] = useState(false);
   const [nextLoading, setNextLoading] = useState(false);
   const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场数据
-  
-    // 获取所有装卸货厂
-    const getAllFactory = () => {
-      getAllLevelLoadingFactory().then((res: any) => {
-        setAllLevelLoadingFactory(res.data || []);
-      });
-    };
+
+  // 获取所有装卸货厂
+  const getAllFactory = () => {
+    getAllLevelLoadingFactory().then((res: any) => {
+      setAllLevelLoadingFactory(res.data || []);
+    });
+  };
   const getOrderDetail = async (nextTransportOrderNo?: any) => {
     setLoading(true);
     try {
@@ -443,7 +443,6 @@ export default function TransportOrderDetail(props: object) {
         setConfirmVisible(true);
       }
     } catch (error: any) {
-      console.log(error);
       if (error && !error[0] && error[1]) message.error(error[1]);
     }
   };
@@ -549,15 +548,18 @@ export default function TransportOrderDetail(props: object) {
     customRequest: uploadFile,
   };
   const handleNext = async () => {
-    console.log('处理下一单');
     setNextLoading(true);
     try {
       const params = JSON.parse(localStorage.getItem('transportOrderQuery'));
-      const result = await getTransportOrderList(params);
+      const result = await getTransportOrderList({
+        ...params,
+        carNo: orderDetail?.transportOrderVehicle?.[0]?.carNo,
+      });
       setNextLoading(false);
       setEditSuccessVisible(false);
       if (!result?.data?.length) {
         message.info('当前没有可继续操作的运输单');
+        getOrderDetail?.();
         return;
       }
       // history.replace 不刷新页面，需手动调用接口
@@ -582,7 +584,7 @@ export default function TransportOrderDetail(props: object) {
     from,
     setMapVisible,
     specialRoles,
-    allLevelLoadingFactory
+    allLevelLoadingFactory,
   };
   const basicProps = {
     ...orderDetailProps,

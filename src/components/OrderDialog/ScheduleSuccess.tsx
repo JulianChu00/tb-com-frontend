@@ -1,8 +1,10 @@
 import { CheckCircleFilled } from '@ant-design/icons';
-import { Modal, Button } from 'antd';
+import { Modal, Button, message } from 'antd';
 import styles from './dialog.less';
 import { history } from 'umi';
 import { uniq } from 'lodash';
+import { getOrderList } from '@/services/Logistics';
+import { useState } from 'react';
 interface DialogObjProps {
   transportOrderNo: string;
   msg: string;
@@ -27,6 +29,7 @@ const ScheduleSuccess: React.FC<scheduleSuccessProps> = ({
   getOrderDetail,
   toTransportOrder,
 }) => {
+  const [nextLoading, setNextLoading] = useState(false);
   const transportList = DialogObj.transportOrderNo.split(',') || [];
   // 查看调度详情
   const checkDetail = () => {
@@ -37,6 +40,29 @@ const ScheduleSuccess: React.FC<scheduleSuccessProps> = ({
       getOrderDetail?.();
       setDispatchSuccessVisible(false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+  const handleNext = async () => {
+    setNextLoading(true);
+    try {
+      const params = JSON.parse(localStorage.getItem('orderQuery'));
+      const result = await getOrderList(params);
+      setNextLoading(false);
+      if (!result?.data?.length) {
+        message.info('当前没有可继续调度的订单');
+        return;
+      }
+      setDispatchSuccessVisible(false);
+      // history.replace 不刷新页面，需手动调用接口
+      history.replace({
+        pathname: '/logistics/order/dispatch',
+        query: { orderNo: result?.data?.[0]?.orderNo || '', from: 'orderList' },
+      });
+      getOrderDetail?.(result?.data?.[0]?.orderNo || '');
+      window.scrollTo({ top: 0, behavior: 'smooth' }); // 勿删
+    } catch (error) {
+      setNextLoading(false);
+      console.log(error);
     }
   };
   return (
@@ -67,23 +93,15 @@ const ScheduleSuccess: React.FC<scheduleSuccessProps> = ({
         <Button
           key="send1"
           size="large"
+          loading={nextLoading}
           style={{
             backgroundColor: 'rgb(58, 184, 76)',
             color: '#fff',
             marginLeft: 42,
             minWidth: 100,
-            display: DialogObj.lastOrderNo ? 'block' : 'none',
+            // display: DialogObj.lastOrderNo ? 'block' : 'none',
           }}
-          onClick={() => {
-            setDispatchSuccessVisible(false);
-            // history.replace 不刷新页面，需手动调用接口
-            history.replace({
-              pathname: '/logistics/order/dispatch',
-              query: { orderNo: DialogObj.lastOrderNo, from: 'orderList' },
-            });
-            getOrderDetail?.(DialogObj.lastOrderNo);
-            window.scrollTo({ top: 0, behavior: 'smooth' }); // 勿删
-          }}
+          onClick={handleNext}
         >
           调度下一单
         </Button>,
