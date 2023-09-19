@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-09-07 09:24:11
+ * @LastEditTime: 2023-09-19 09:46:35
  */
 import { useState, useEffect } from 'react';
 import { CheckCircleFilled, LeftOutlined, UploadOutlined } from '@ant-design/icons';
@@ -33,6 +33,7 @@ import { Loading } from '@/components/Loading';
 import AbnormalModal from '@/components/OrderDialog/AbnormalModal';
 import type { RcFile, UploadFile, UploadProps } from 'antd/es/upload/interface';
 import { uploadPictures } from '@/services/Basic';
+import _ from 'lodash'
 import { getAllLevelLoadingFactory } from '@/services/Common';
 const getArraySum = (arr: any, filed: string) => {
   let sum = 0;
@@ -396,6 +397,23 @@ export default function TransportOrderDetail(props: object) {
   const handleCancel = () => {
     setIsModalOpen(false);
   };
+  // 确认信息
+  const confirmMsg = () => {
+    const { transportOrderVehicle, transportOrderInfo } = orderDetail;
+    // 是否包含第三方车辆
+    const carAttributeCode = transportOrderVehicle
+      .map((it) => it.carAttributeCode)
+      .filter((it) => it !== 2);
+    const { orderType } = transportOrderInfo;
+    const isFeedOrder = orderType == '1'; // 饲料订单
+    const deptId = _.get(userInfo, 'dept.deptId', '');
+    // 如果是非物流中心且饲料单且车辆为自营的  禁止操作
+    if (deptId !== 356 && isFeedOrder && !carAttributeCode.length) {
+      message.warn('您没有权限，禁止操作');
+      return;
+    }
+    validateFn();
+  };
   const validateFn = async () => {
     try {
       const result = await validateData();
@@ -703,7 +721,7 @@ export default function TransportOrderDetail(props: object) {
         )}
         {['3', '4'].includes(orderStatusObj.orderStatus) &&
         orderStatusObj.operationStatus != '2' ? (
-          <Button type="primary" onClick={validateFn}>
+          <Button type="primary" onClick={confirmMsg}>
             确认信息
           </Button>
         ) : (
