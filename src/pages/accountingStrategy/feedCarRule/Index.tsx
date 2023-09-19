@@ -76,10 +76,16 @@ const FeedCarRule = () => {
     setTableData(copyTable);
   };
   // 选择装货场
-  const changeLoadingFarm = (row: any, value: any, option: any) => {
+  const changeLoadingFarm = (row: any, value: any, options: any) => {
+    const option = {
+      label: options?.reduce((a: any, b: any) => {
+        return a + (a ? '/' : '') + b.label;
+      }, ''),
+      value: value.value,
+    };
     const isAdd = !!option?.value?.includes('_add');
     if (isAdd) {
-      if (option?.label === row.unloadingFactoryName) {
+      if (option.label === row.unloadingFactoryName) {
         message.error('装货场与卸货场不能一致');
         return;
       }
@@ -92,10 +98,16 @@ const FeedCarRule = () => {
     handleUpdateRow(row, 'loadingFactoryInfo', option);
   };
   // 选择卸货场
-  const changeUnLoadingFarm = (row: any, value: any, option: any) => {
+  const changeUnLoadingFarm = (row: any, value: any, options: any) => {
+    const option = {
+      label: options?.reduce((a: any, b: any) => {
+        return a + (a ? '/' : '') + b.label;
+      }, ''),
+      value: value.value,
+    };
     const isAdd = !!option?.value?.includes('_add');
     if (isAdd) {
-      if (option?.label === row.loadingFactoryName) {
+      if (option.label === row.loadingFactoryName) {
         message.error('卸货场与装货场不能一致');
         return;
       }
@@ -269,7 +281,7 @@ const FeedCarRule = () => {
             status={!record.loadingFactoryName ? 'error' : ''}
             onChange={(val, option) => {
               const current = option?.slice(-1)?.[0];
-              changeLoadingFarm(record, val, current);
+              changeLoadingFarm(record, current, option);
             }}
           />
         );
@@ -279,7 +291,7 @@ const FeedCarRule = () => {
       title: '卸货场名称',
       dataIndex: 'unloadingFactoryName',
       key: 'unloadingFactoryName',
-      width: 160,
+      width: 220,
       render: (text: any, record: any) => {
         return !record.isEditing ? (
           <span>{text}</span>
@@ -293,7 +305,7 @@ const FeedCarRule = () => {
             status={!record.unloadingFactoryName ? 'error' : ''}
             onChange={(val, option) => {
               const current = option?.slice(-1)?.[0];
-              changeUnLoadingFarm(record, val, current);
+              changeUnLoadingFarm(record, current, option);
             }}
           />
         );

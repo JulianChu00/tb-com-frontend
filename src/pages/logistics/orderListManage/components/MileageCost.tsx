@@ -49,7 +49,6 @@ function isFound(arr1: any, arr2: any, isPigOrder: boolean) {
       found = true;
       break;
     }
-
   }
   return found;
 }
@@ -814,10 +813,7 @@ export default function MileageCost(props: any) {
                       type="link"
                       size="small"
                       style={{ padding: 0 }}
-                      disabled={
-                        transportOrderInfo.status == '5' ||
-                        transportOrderInfo.operationStatus == '2'
-                      }
+                      disabled={transportOrderInfo.status == '5'}
                       loading={fullTrajectoryLoading}
                       onClick={() => {
                         handleGPS('journeyInfo.gpsFullMileage', true);
@@ -905,10 +901,7 @@ export default function MileageCost(props: any) {
                       type="link"
                       size="small"
                       style={{ padding: 0 }}
-                      disabled={
-                        transportOrderInfo.status == '5' ||
-                        transportOrderInfo.operationStatus == '2'
-                      }
+                      disabled={transportOrderInfo.status == '5'}
                       loading={VehicleTrajectoryLoading}
                       onClick={() => {
                         handleGPS('journeyInfo.gpsLoadedVehicleMileage', true);
