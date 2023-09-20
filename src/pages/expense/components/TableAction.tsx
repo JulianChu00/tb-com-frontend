@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-18 09:48:50
- * @LastEditTime: 2023-06-01 14:48:55
+ * @LastEditTime: 2023-09-20 15:02:51
  */
 import React, { useEffect, useState } from 'react';
 import { Button, Space, Modal, message, Tooltip } from 'antd';
@@ -266,7 +266,7 @@ export const LeftStatusAction = (props: any) => {
       ) : (
         ''
       )}
-      {/* 针对大区的 有操作角色权限即可操作所有节点的退回 */}
+      {/* 针对大区的 有操作角色权限即可操作所有节点的退回 2023-0920改 */}
       {isCWBCheck && isRegion ? (
         <Button
           className={styles.tableActionBtn}
@@ -275,7 +275,7 @@ export const LeftStatusAction = (props: any) => {
             handleShowConfirm('rollback');
           }}
         >
-          再次修订
+          退回
         </Button>
       ) : (
         ''
