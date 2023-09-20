@@ -266,6 +266,20 @@ export const LeftStatusAction = (props: any) => {
       ) : (
         ''
       )}
+      {/* 针对大区的 有操作角色权限即可操作所有节点的退回 */}
+      {isCWBCheck && isRegion ? (
+        <Button
+          className={styles.tableActionBtn}
+          key="rollback"
+          onClick={() => {
+            handleShowConfirm('rollback');
+          }}
+        >
+          再次修订
+        </Button>
+      ) : (
+        ''
+      )}
       {/*财务部会计角色、管理员 */}
       {isCWBCheck && !isRegion && !isOperate ? (
         <Button
