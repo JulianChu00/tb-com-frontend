@@ -19,6 +19,7 @@ import { cloneDeep, merge } from 'lodash';
 import { useModel } from 'umi';
 import CustomCascader from '@/components/CascaderCustom';
 import { getCarrierList } from '@/services/Basic';
+import { getFullPath } from '@/utils/utils';
 
 interface modalProps {
   currentRow: object;
@@ -77,9 +78,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
                 ...extraParams,
                 id: record.id,
                 loadingFactoryCode: current?.value?.includes('_add') ? '-1' : current?.value,
-                loadingFactoryName: option?.reduce((a: any, b: any) => {
-                  return a + (a ? '/' : '') + b.label;
-                }, ''),
+                loadingFactoryName: current?.label,
               });
             }}
           />
@@ -93,7 +92,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       title: '卸货场名称',
       dataIndex: 'unloadingFactoryCode',
       key: 'unloadingFactoryCode',
-      width: 220,
+      width: 260,
       ellipsis: true,
       align: 'center',
       renderFormItem: ({ index }, { record }) => {
@@ -111,16 +110,21 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
                 ...extraParams,
                 id: record.id,
                 unloadingFactoryCode: current?.value?.includes('_add') ? '-1' : current?.value,
-                unloadingFactoryName: option?.reduce((a: any, b: any) => {
-                  return a + (a ? '/' : '') + b.label;
-                }, ''),
+                unloadingFactoryName: current?.label,
               });
             }}
           />
         );
       },
       render: (text: any, record: any) => {
-        return <span>{record.unloadingFactoryName}</span>;
+        if (record.unloadingFactoryCode == '-1') {
+          return <span>{record.unloadingFactoryName}</span>;
+        }
+        const fullOption = getFullPath(allLevelLoadingFactory, record.unloadingFactoryCode);
+        const path = fullOption?.reduce((a, b) => {
+          return a + (a ? '/' : '') + b.label;
+        }, '');
+        return <span>{path}</span>;
       },
     },
     {
