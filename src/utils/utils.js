@@ -12,6 +12,7 @@ import axios from 'axios';
 import { getToken } from '@/utils/session';
 import { DOWNLOAD_URL } from './common';
 import moment from 'moment';
+import { isEmpty } from 'lodash';
 // 系统token名
 const SYSTEM_TOKEN = 'breedToken';
 /**
@@ -911,7 +912,6 @@ function getPath(val) {
     path.unshift({ value: current.value, label: current.label });
     current = current.parent;
   }
-  console.log(path);
   return path;
 }
 // 清除对象数据
@@ -924,7 +924,9 @@ function clear(obj) {
 }
 // 获取完整节点信息（包含父节点信息）
 export function getFullPath(list, code) {
-  clear(valueMap);
-  loops(list);
+  if (isEmpty(valueMap)) {
+    clear(valueMap);
+    loops(list);
+  }
   return getPath(code);
 }
