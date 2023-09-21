@@ -891,3 +891,40 @@ export function money2Thousandth(val) {
   }
   return result
 }
+// 处理option，递归构造valueMap
+const valueMap = {};
+function loops(list, parent) {
+  return (list || []).map(({ children, value, label }) => {
+    const node = (valueMap[value] = {
+      parent,
+      value,
+      label,
+    });
+    node.children = loops(children, node);
+    return node;
+  });
+}
+function getPath(val) {
+  const path = [];
+  let current = valueMap[val];
+  while (current) {
+    path.unshift({ value: current.value, label: current.label });
+    current = current.parent;
+  }
+  console.log(path);
+  return path;
+}
+// 清除对象数据
+function clear(obj) {
+  const keys = Object.keys(obj);
+  const len = keys.length;
+  for (let i = 0; i < len; i++) {
+    delete obj[keys[i]];
+  }
+}
+// 获取完整节点信息（包含父节点信息）
+export function getFullPath(list, code) {
+  clear(valueMap);
+  loops(list);
+  return getPath(code);
+}

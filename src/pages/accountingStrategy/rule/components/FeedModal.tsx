@@ -11,6 +11,7 @@ import { useModel } from 'umi';
 import { getOwnRoleRegionList } from '@/services/Common';
 
 import CustomCascader from '@/components/CascaderCustom';
+import { getFullPath } from '@/utils/utils';
 const { confirm } = Modal;
 
 interface modalProps {
@@ -74,9 +75,9 @@ const FeedModal: React.FC<modalProps> = (props) => {
       ellipsis: true,
       align: 'center',
       render: (text: any, record: any) => {
-        return !record.isEditing ? (
-          <span>{text}</span>
-        ) : (
+        if (!record.isEditing) {
+          return <span>{text}</span>;
+        } else {
           <CustomCascader
             style={{ width: '100%' }}
             newValue={{ label: record.loadingFactoryName, value: record.loadingFactoryCode }}
@@ -86,36 +87,45 @@ const FeedModal: React.FC<modalProps> = (props) => {
             status={!record.loadingFactoryName ? 'error' : ''}
             onChange={(val, option) => {
               const current = option?.slice(-1)?.[0];
-              changeLoadingFarm(record, current, option);
+              changeLoadingFarm(record, val, current);
             }}
-          />
-        );
+          />;
+        }
       },
     },
     {
       title: '卸货场名称',
       dataIndex: 'unloadingFactoryName',
       key: 'unloadingFactoryName',
-      width: 220,
+      width: 260,
       ellipsis: true,
       align: 'center',
       render: (text: any, record: any) => {
-        return !record.isEditing ? (
-          <span>{text}</span>
-        ) : (
-          <CustomCascader
-            style={{ width: '100%' }}
-            newValue={{ label: record.unloadingFactoryName, value: record.unloadingFactoryCode }}
-            options={allLevelLoadingFactory}
-            placeholder="请选择或模糊搜索"
-            addplaceholder="手动录入选项"
-            status={!record.unloadingFactoryName ? 'error' : ''}
-            onChange={(val, option) => {
-              const current = option?.slice(-1)?.[0];
-              changeUnLoadingFarm(record, current, option);
-            }}
-          />
-        );
+        if (!record.isEditing) {
+          if (record.unloadingFactoryCode == '-1') {
+            return <span>{text}</span>;
+          }
+          const fullOption = getFullPath(allLevelLoadingFactory, record.unloadingFactoryCode);
+          const path = fullOption?.reduce((a, b) => {
+            return a + (a ? '/' : '') + b.label;
+          }, '');
+          return <span>{path}</span>;
+        } else {
+          return (
+            <CustomCascader
+              style={{ width: '100%' }}
+              newValue={{ label: record.unloadingFactoryName, value: record.unloadingFactoryCode }}
+              options={allLevelLoadingFactory}
+              placeholder="请选择或模糊搜索"
+              addplaceholder="手动录入选项"
+              status={!record.unloadingFactoryName ? 'error' : ''}
+              onChange={(val, option) => {
+                const current = option?.slice(-1)?.[0];
+                changeUnLoadingFarm(record, val, current);
+              }}
+            />
+          );
+        }
       },
     },
   ];
@@ -240,16 +250,10 @@ const FeedModal: React.FC<modalProps> = (props) => {
     columns = ableColumns.concat(columns);
   }
   // 选择装货场
-  const changeLoadingFarm = (row: any, value: any, options: any) => {
-    const option = {
-      label: options?.reduce((a: any, b: any) => {
-        return a + (a ? '/' : '') + b.label;
-      }, ''),
-      value: value.value,
-    };
+  const changeLoadingFarm = (row: any, value: any, option: any) => {
     const isAdd = !!option?.value?.includes('_add');
     if (isAdd) {
-      if (option.label === row.unloadingFactoryName) {
+      if (option?.label === row.unloadingFactoryName) {
         message.error('装货场与卸货场不能一致');
         return;
       }
@@ -262,16 +266,10 @@ const FeedModal: React.FC<modalProps> = (props) => {
     handleUpdateRow(row, 'loadingFactoryInfo', option);
   };
   // 选择卸货场
-  const changeUnLoadingFarm = (row: any, value: any, options: any) => {
-    const option = {
-      label: options?.reduce((a: any, b: any) => {
-        return a + (a ? '/' : '') + b.label;
-      }, ''),
-      value: value.value,
-    };
+  const changeUnLoadingFarm = (row: any, value: any, option: any) => {
     const isAdd = !!option?.value?.includes('_add');
     if (isAdd) {
-      if (option.label === row.loadingFactoryName) {
+      if (option?.label === row.loadingFactoryName) {
         message.error('卸货场与装货场不能一致');
         return;
       }
