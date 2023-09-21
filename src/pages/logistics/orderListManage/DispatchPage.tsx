@@ -44,6 +44,7 @@ import DraggableModal from './components/DraggableModal';
 import FlexibleSchedue from './components/FlexibleSchedue';
 import { getAllDicts } from '@/services/System';
 import MergeCarTable from './components/MergeCarTable';
+import TimeLine from './components/TimeLine';
 
 interface OrderStatusObjProps {
   orderStatus: any;
@@ -573,6 +574,9 @@ export default function DispatchPage(props: object) {
     const phoneReg = /^(13[0-9]|14[01456879]|15[0-35-9]|16[2567]|17[0-8]|18[0-9]|19[0-35-9])\d{8}$/;
     return new Promise<void>((resolve, reject) => {
       const { orderVehicle, orderInfo, orderGoods, orderNode } = orderDetail;
+      if (!orderVehicle.length) {
+        return reject('请添加车辆信息');
+      }
       orderVehicle.forEach((ele: any) => {
         if (!(ele.carNo && ele.carrierName && ele.driverName && ele.telephone)) {
           return reject('车辆重新选择或者更新数据');
@@ -995,6 +999,8 @@ export default function DispatchPage(props: object) {
         ) : (
           <></>
         )}
+        {/* 运输数据 */}
+        <TimeLine />
         {/* 基础信息 */}
         <BasicMag {...basicProps} />
 
