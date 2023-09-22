@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-18 09:48:50
- * @LastEditTime: 2023-09-20 15:02:51
+ * @LastEditTime: 2023-09-21 15:42:04
  */
 import React, { useEffect, useState } from 'react';
 import { Button, Space, Modal, message, Tooltip } from 'antd';
@@ -39,26 +39,7 @@ const confirmText = {
     tips: '请您对所选数据仔细核对并确保选择的结算单数据准确，',
   },
 };
-// 查询是否按照节点状态显示按钮
-const isShowBtnByStatus = (rows: any, status: any) => {
-  let otherData = [];
 
-  if (Array.isArray(status)) {
-    otherData = rows.filter((item: any) => {
-      return !status.find((prop) => {
-        return prop == item.stateCode;
-      });
-    });
-  } else {
-    otherData = rows.filter((it: any) => it.stateCode !== status);
-  }
-
-  // 找出是否含有其他节点的数据
-  if (otherData.length) {
-    return true;
-  }
-  return false;
-};
 // 表格左侧节点操作
 export const LeftStatusAction = (props: any) => {
   const {
@@ -76,6 +57,24 @@ export const LeftStatusAction = (props: any) => {
     abnormalStatus,
     filterAbnormal,
   } = props;
+  // 查询是否按照节点状态显示按钮
+  const isShowBtnByStatus = (rows: any, status: any) => {
+    let otherData = [];
+    if (Array.isArray(status)) {
+      otherData = rows.filter((item: any) => {
+        return !status.find((prop) => {
+          return prop == item.stateCode;
+        });
+      });
+    } else {
+      otherData = rows.filter((it: any) => it.stateCode !== status);
+    }
+    // 找出是否含有其他节点的数据
+    if (otherData.length) {
+      return true;
+    }
+    return false;
+  };
   // 确认框
   const handleShowConfirm = (key: string) => {
     if (['resettlement', 'rollback'].includes(key)) {
@@ -178,7 +177,13 @@ export const LeftStatusAction = (props: any) => {
       onCancel() {},
     });
   };
-
+  // 是否能重算
+  const isCanReset = () => {
+    const zhb = !isShowBtnByStatus(selectedRows, [1, 2]) && isZHBCheck;
+    const cwb = !isShowBtnByStatus(selectedRows, [3, 4, 5, 6]) && isCWBCheck;
+    if (zhb || cwb) return false;
+    return true;
+  };
   return (
     <div>
       {['regionCarrier', 'regionCenter'].includes(from) ? (
@@ -236,14 +241,15 @@ export const LeftStatusAction = (props: any) => {
         <Button
           className={styles.tableActionBtn}
           key="resettlement"
-          disabled={
-            !isShowBtnByStatus(selectedRows, [1, 2, 3, 4, 5, 6])
-              ? false
-              : (!isShowBtnByStatus(selectedRows, [1, 2]) && isZHBCheck) ||
-                (!isShowBtnByStatus(selectedRows, [3, 4, 5, 6]) && isCWBCheck)
-              ? false
-              : true
-          }
+          disabled={isCanReset()}
+          // disabled={
+          //   !isShowBtnByStatus(selectedRows, [1, 2, 3, 4, 5, 6])
+          //     ? false
+          //     : (!isShowBtnByStatus(selectedRows, [1, 2]) && isZHBCheck) ||
+          //       (!isShowBtnByStatus(selectedRows, [3, 4, 5, 6]) && isCWBCheck)
+          //     ? false
+          //     : true
+          // }
           onClick={() => {
             handleShowConfirm('resettlement');
           }}
