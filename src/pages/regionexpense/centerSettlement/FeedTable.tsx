@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-05-24 14:56:27
- * @LastEditTime: 2023-09-04 13:51:49
+ * @LastEditTime: 2023-09-22 09:28:43
  */
 /*
  * @fileTile:生猪结算列表
@@ -251,7 +251,8 @@ function FeedTable(props: any, ref: any) {
     const newCalcStatus = calcStatus || abnormalStatus || 1;
     const queryParams = {
       ...restParams,
-      deptIdsStr: currentUserDepts?.[0]?.deptId,
+      // deptIdsStr: currentUserDepts?.[0]?.deptId,
+      deptIdsStr: currentUserDepts.map((it)=>it.deptId).join(','),
 
       pageNum: newPageNum || pageNum,
       pageSize: newPageSize || pageSize,

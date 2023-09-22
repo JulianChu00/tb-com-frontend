@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-05-30 09:21:28
- * @LastEditTime: 2023-09-04 14:20:36
+ * @LastEditTime: 2023-09-22 09:25:28
  */
 /*
  * @fileTile:生猪结算列表
@@ -289,7 +289,8 @@ function PigTable(props: any, ref: any) {
     const newCalcStatus = calcStatus || abnormalStatus || 1;
     const queryParams = {
       ...restParams,
-      deptIdsStr: currentUserDepts?.[0]?.deptId,
+      // deptIdsStr: currentUserDepts?.[0]?.deptId,
+      deptIdsStr: currentUserDepts.map((it)=>it.deptId).join(','),
       pageNum: newPageNum || pageNum,
       pageSize: newPageSize || pageSize,
       settleTimeStart: settleTime && moment(settleTime[0]).format('YYYY-MM-DD'),
