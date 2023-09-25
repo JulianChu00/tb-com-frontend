@@ -287,6 +287,7 @@ const FeedCarRule = () => {
             return <span>{text}</span>;
           }
           const fullOption = getFullPath(allLevelLoadingFactory, record.unloadingFactoryCode);
+          fullOption?.shift();
           const path = fullOption?.reduce((a, b) => {
             return a + (a ? '/' : '') + b.label;
           }, '');
