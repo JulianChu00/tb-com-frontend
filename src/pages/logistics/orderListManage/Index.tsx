@@ -32,6 +32,7 @@ import {
   getFormatDate,
   getCurrentDate,
   replaceRouteUrl,
+  getFullPath,
 } from '@/utils/utils';
 import { DATE_RANGE } from '@/utils/common';
 import moment from 'moment';
@@ -137,6 +138,7 @@ export default function OrderListManage(props: any) {
   useActivate(() => {
     if (!sessionStorage.getItem('alive')) reset();
     getUserRegionList();
+    getAllFactory();
     refreshData();
   });
   useEffect(() => {
@@ -422,31 +424,22 @@ export default function OrderListManage(props: any) {
     },
     {
       title: '卸货场',
-      width: 150,
-      ellipsis: false,
+      width: 240,
+      ellipsis: true,
       align: 'center',
       search: false,
       dataIndex: 'unloadingFarm',
-      render: (text, record) => {
-        const unloadingFarmArr = record.unloadingFarm?.split('-');
-        return (
-          <>
-            <div className="overFlowEllipsis" title={unloadingFarmArr?.[0] || ''}>
-              {unloadingFarmArr?.[0] || ''}
-            </div>
-            <div>{unloadingFarmArr?.[1] || ''}</div>
-            <div
-              style={{
-                display: record.unloadingFarm?.includes(record.unloadingPointContact)
-                  ? 'none'
-                  : 'block',
-              }}
-            >
-              {record.unloadingPointContact}
-            </div>
-          </>
-        );
-      },
+      // render: (text: any, record: any) => {
+      //   if (record.unloadingFarmId == '-1') {
+      //     return <span>{text}</span>;
+      //   }
+      //   const fullOption = getFullPath(allLevelLoadingFactory, record.unloadingFarmId);
+      //   fullOption?.shift();
+      //   const path = fullOption?.reduce((a, b) => {
+      //     return a + (a ? '/' : '') + b.label;
+      //   }, '');
+      //   return <span>{path || '-'}</span>;
+      // },
     },
     {
       title: '期望卸货日期',

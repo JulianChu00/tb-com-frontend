@@ -560,6 +560,7 @@ export default function Index(props: any) {
                 unloadingFarm,
                 transportGoodsList,
                 orderType,
+                manageCompanyDesc,
               } = row;
               const goodsInfo =
                 transportGoodsList?.reduce((a: any, b: any) => {
@@ -577,7 +578,7 @@ export default function Index(props: any) {
                         {driverName || '-'}-{telephone || '-'}
                       </span>
                       】，管理公司【
-                      {carrierName || '-'}】
+                      {manageCompanyDesc || '-'}】
                     </div>
                     <div>
                       装货场【
