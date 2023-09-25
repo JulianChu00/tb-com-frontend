@@ -134,12 +134,6 @@ export default function OrderListManage(props: any) {
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数据
   };
-  // 获取所有装卸货厂
-  const getAllFactory = () => {
-    getAllLevelLoadingFactory().then((res: any) => {
-      setAllLevelLoadingFactory(res.data || []);
-    });
-  };
   // 缓存组件激活时触发
   useActivate(() => {
     if (!sessionStorage.getItem('alive')) reset();
