@@ -13,7 +13,7 @@ import {
   IMAGE_PATH,
   PAGE_PROPS,
 } from '@/utils/common';
-import { getOwnRoleRegionList } from '@/services/Common';
+import { getAllLevelLoadingFactory, getOwnRoleRegionList } from '@/services/Common';
 import {
   batchCancel,
   batchDelete,
@@ -31,6 +31,7 @@ import {
   getFormatDate,
   getCurrentDate,
   replaceRouteUrl,
+  getFullPath,
 } from '@/utils/utils';
 import { DATE_RANGE } from '@/utils/common';
 import moment from 'moment';
@@ -78,6 +79,7 @@ export default function OrderListManage(props: any) {
   const [fillLoading, setFillLoading] = useState<any>(false);
   const [changeCarOpen, setChangeCarOpen] = useState(false);
   const [changeLoading, setChangeLoading] = useState<any>(false);
+  const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场数据
 
   const toOrderDetail = (orderNo: any) => {
     sessionStorage.setItem('alive', '1');
@@ -126,14 +128,22 @@ export default function OrderListManage(props: any) {
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数据
   };
+  // 获取所有装卸货厂
+  const getAllFactory = () => {
+    getAllLevelLoadingFactory().then((res: any) => {
+      setAllLevelLoadingFactory(res.data || []);
+    });
+  };
   // 缓存组件激活时触发
   useActivate(() => {
     if (!sessionStorage.getItem('alive')) reset();
     getUserRegionList();
+    getAllFactory();
     refreshData();
   });
   useEffect(() => {
     getUserRegionList();
+    getAllFactory();
   }, []);
   useEffect(() => {
     if (from) {
@@ -337,11 +347,22 @@ export default function OrderListManage(props: any) {
     },
     {
       title: '卸货场',
-      width: 140,
+      width: 240,
       ellipsis: true,
       align: 'center',
       search: false,
       dataIndex: 'unloadingFarm',
+      // render: (text: any, record: any) => {
+      //   if (record.unloadingFarmId == '-1') {
+      //     return <span>{text}</span>;
+      //   }
+      //   const fullOption = getFullPath(allLevelLoadingFactory, record.unloadingFarmId);
+      //   fullOption?.shift();
+      //   const path = fullOption?.reduce((a, b) => {
+      //     return a + (a ? '/' : '') + b.label;
+      //   }, '');
+      //   return <span>{path || '-'}</span>;
+      // },
     },
     {
       title: '期望卸货日期',

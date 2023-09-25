@@ -44,6 +44,7 @@ import DraggableModal from './components/DraggableModal';
 import FlexibleSchedue from './components/FlexibleSchedue';
 import { getAllDicts } from '@/services/System';
 import MergeCarTable from './components/MergeCarTable';
+import { getFullPath } from '@/utils/utils';
 
 interface OrderStatusObjProps {
   orderStatus: any;
@@ -119,6 +120,14 @@ export default function DispatchPage(props: object) {
 
     result.data.orderInfo.belongRegionId = result.data.orderInfo?.deptNo;
     result.data.orderInfo.belongRegion = result.data.orderInfo?.deptName;
+    if (result.data.orderInfo.unloadingFarmId && !result.data.orderInfo.unloadingFarmDesc) {
+      const fullOption = getFullPath(allLevelLoadingFactory, result.data.orderInfo.unloadingFarmId);
+      fullOption?.shift();
+      const path = fullOption?.reduce((a, b) => {
+        return a + (a ? '/' : '') + b.label;
+      }, '');
+      result.data.orderInfo.unloadingFarmDesc = path;
+    }
     // 可编辑  且装货时间为空时 给默认值：当天早上6点
     if (editable) {
       const unloadingTime = result.data.orderInfo?.unloadingTime || '';
@@ -225,6 +234,7 @@ export default function DispatchPage(props: object) {
     setLoadingFarmDesc(str);
   };
   const getUnloadingFarmOptions = (options) => {
+    options?.shift();
     const str = options?.reduce((a: any, b: any) => {
       return a + (a ? '/' : '') + b.label;
     }, '');
