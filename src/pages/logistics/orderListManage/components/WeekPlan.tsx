@@ -79,7 +79,7 @@ const WeekPlan: React.FC<ModalProps> = (prop: any) => {
     getAllFactory();
   }, []);
   useEffect(() => {
-    if (defaultUnloadingFarm.length && weekPlanModal) {
+    if (defaultUnloadingFarm?.length && weekPlanModal) {
       const params = {
         planWeek: getYearWeek(moment().startOf('week').format('YYYY-MM-DD'), '-'),
         orgCode:
