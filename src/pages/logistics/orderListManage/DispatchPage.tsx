@@ -45,8 +45,6 @@ import FlexibleSchedue from './components/FlexibleSchedue';
 import { getAllDicts } from '@/services/System';
 import MergeCarTable from './components/MergeCarTable';
 import { getFullPath } from '@/utils/utils';
-import TimeLine from './components/TimeLine';
-
 interface OrderStatusObjProps {
   orderStatus: any;
   dataStatus: string | number;
@@ -1009,8 +1007,7 @@ export default function DispatchPage(props: object) {
         ) : (
           <></>
         )}
-        {/* 运输数据 */}
-        <TimeLine />
+
         {/* 基础信息 */}
         <BasicMag {...basicProps} />
 
