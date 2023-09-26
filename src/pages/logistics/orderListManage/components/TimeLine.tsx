@@ -169,8 +169,10 @@ const TimeLine: React.FC = ({ dataList }: any) => {
                       />
                       <div className={styles.actionDesc}>
                         <div>{val.nodeName}</div>
-                        <div>{moment(val.date).format('YYYY-MM-DD HH:mm:ss')}</div>
-                        {val.nodeCode == 'dispatch' ? <div>{val.carNo}</div> : null}
+                        {val.date ? (
+                          <div>{moment(val.date).format('YYYY-MM-DD HH:mm:ss')}</div>
+                        ) : null}
+                        {val.nodeCode == 'dispatch' ? <div>{val.carNo || ''}</div> : null}
                         {val.nodeCode == 'inFactory' ? <div>{val.loadingFarm}</div> : null}
                         {['weighing', 'unload'].includes(val.nodeCode) ? (
                           <Tooltip title={val.goods}>
