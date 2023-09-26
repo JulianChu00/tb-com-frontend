@@ -1,5 +1,6 @@
 import { Collapse, Empty, Space } from 'antd';
 import { chunk, debounce, throttle } from 'lodash';
+import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import styles from './timeLine.less';
 const { Panel } = Collapse;
@@ -78,7 +79,7 @@ const data = [
     unloadingFarmCode: '202894354',
   },
 ];
-const TimeLine: React.FC = () => {
+const TimeLine: React.FC = ({ dataList }: any) => {
   const [nodeList, setNodeList] = useState([]);
   const [chunkNum, setChunkNum] = useState(0);
   const [itemNum, setItemNum] = useState(0);
@@ -88,7 +89,7 @@ const TimeLine: React.FC = () => {
     const parsNum = Math.floor(lineNum);
     setItemNum(parsNum);
     // 先数据分块
-    const newData = chunk(nodeList, parsNum);
+    const newData = chunk(dataList, parsNum);
     setChunkNum(newData.length);
     // 再调整顺序
     const newList = newData.reduce((a, b, idx) => {
@@ -111,12 +112,12 @@ const TimeLine: React.FC = () => {
     setNodeList(newList);
   };
   useEffect(() => {
-    setVisibleNumber();
+    if (dataList?.length) setVisibleNumber();
     window.addEventListener('resize', debounce(setVisibleNumber, 300));
     return () => {
       window.removeEventListener('resize', setVisibleNumber);
     };
-  }, []);
+  }, [dataList]);
 
   return (
     <>
@@ -141,12 +142,29 @@ const TimeLine: React.FC = () => {
                   <div className={styles.wrap} key={idx}>
                     <div className={styles.node}>
                       <div className={val.line % 2 == 0 ? styles.transTime : ''}>
-                        {val.timeCost}分钟
+                        {val.timeCost > 60
+                          ? `${Math.floor(val.timeCost / 60)}小时${val.timeCost % 60}分钟`
+                          : `${val.timeCost}分钟`}
                       </div>
-                      <div className={styles.nodeAction} />
+                      <div
+                        style={{
+                          backgroundColor:
+                            new Date(val.date).getTime() > Date.now()
+                              ? 'rgb(24, 144, 255)'
+                              : 'green',
+                        }}
+                        className={styles.nodeAction}
+                      />
                       <div className={styles.actionDesc}>
                         <div>{val.nodeName}</div>
-                        <div>{val.date}</div>
+                        <div>{moment(val.date).format('YYYY-MM-DD HH:mm:ss')}</div>
+                        {val.nodeCode == 'dispatch' ? <div>{val.carNo}</div> : null}
+                        {val.nodeCode == 'inFactory' ? <div>{val.loadingFarm}</div> : null}
+                        {['weighing', 'unload'].includes(val.nodeCode) ? (
+                          <div>{val.goods}</div>
+                        ) : null}
+                        {val.nodeCode == 'unload' ? <div>{val.unloadingFarm}</div> : null}
+                        {val.nodeCode == 'outFactory' ? <div>{val.unloadingFarm}</div> : null}
                         <div>{val.carNo}</div>
                       </div>
                     </div>
