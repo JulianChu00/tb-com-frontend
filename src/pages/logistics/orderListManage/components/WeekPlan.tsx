@@ -67,6 +67,7 @@ const WeekPlan: React.FC<ModalProps> = (prop: any) => {
   };
   const onFinish = (values: any) => {
     const { week, unloadingFarm: orgCode } = values;
+
     const params = {
       planWeek: getYearWeek(week.format('YYYY-MM-DD'), '-'), // '2023-34'
       orgCode: orgCode?.length > 1 ? orgCode[1] : orgCode?.[0], // '2021052702'
@@ -197,11 +198,21 @@ const WeekPlan: React.FC<ModalProps> = (prop: any) => {
           onFinish={onFinish}
           autoComplete="off"
         >
-          <Form.Item label="选择周数" name="week">
+          <Form.Item
+            label="选择周数"
+            name="week"
+            required
+            rules={[{ required: true, message: '请选择周数' }]}
+          >
             <DatePicker picker="week" />
           </Form.Item>
 
-          <Form.Item label="卸货场" name="unloadingFarm">
+          <Form.Item
+            label="卸货场"
+            name="unloadingFarm"
+            required
+            rules={[{ required: true, message: '请选择卸货场' }]}
+          >
             <Cascader
               options={allLevelLoadingFactory}
               placeholder="选择或模糊搜索"
