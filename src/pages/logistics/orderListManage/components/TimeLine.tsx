@@ -1,4 +1,4 @@
-import { Collapse, Empty, Space } from 'antd';
+import { Collapse, Empty, Space, Tooltip } from 'antd';
 import { chunk, debounce, throttle } from 'lodash';
 import moment from 'moment';
 import React, { useEffect, useState } from 'react';
@@ -141,11 +141,23 @@ const TimeLine: React.FC = ({ dataList }: any) => {
                 return (
                   <div className={styles.wrap} key={idx}>
                     <div className={styles.node}>
-                      <div className={val.line % 2 == 0 ? styles.transTime : ''}>
-                        {val.timeCost > 60
-                          ? `${Math.floor(val.timeCost / 60)}小时${val.timeCost % 60}分钟`
-                          : `${val.timeCost}分钟`}
-                      </div>
+                      {idx < nodeList.length - 1 ? (
+                        <div
+                          className={
+                            val.flag == 'oddNumber'
+                              ? styles.oddTransTime
+                              : val.line % 2 > 0
+                              ? styles.transTime
+                              : ''
+                          }
+                        >
+                          {val.timeCost > 60
+                            ? `${Math.floor(val.timeCost / 60)}小时${Math.floor(
+                                val.timeCost % 60,
+                              )}分钟`
+                            : `${val.timeCost}分钟`}
+                        </div>
+                      ) : null}
                       <div
                         style={{
                           backgroundColor:
@@ -161,11 +173,20 @@ const TimeLine: React.FC = ({ dataList }: any) => {
                         {val.nodeCode == 'dispatch' ? <div>{val.carNo}</div> : null}
                         {val.nodeCode == 'inFactory' ? <div>{val.loadingFarm}</div> : null}
                         {['weighing', 'unload'].includes(val.nodeCode) ? (
-                          <div>{val.goods}</div>
+                          <Tooltip title={val.goods}>
+                            <div
+                              style={{
+                                cursor: 'pointer',
+                                color: 'rgb(44, 101, 247)',
+                                textDecoration: 'underline',
+                              }}
+                            >
+                              {val.goods.split('；')?.[0]}
+                            </div>
+                          </Tooltip>
                         ) : null}
                         {val.nodeCode == 'unload' ? <div>{val.unloadingFarm}</div> : null}
                         {val.nodeCode == 'outFactory' ? <div>{val.unloadingFarm}</div> : null}
-                        <div>{val.carNo}</div>
                       </div>
                     </div>
                     {val.flag ? (
