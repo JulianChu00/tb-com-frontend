@@ -33,8 +33,9 @@ import { Loading } from '@/components/Loading';
 import AbnormalModal from '@/components/OrderDialog/AbnormalModal';
 import type { RcFile, UploadFile, UploadProps } from 'antd/es/upload/interface';
 import { uploadPictures } from '@/services/Basic';
-import _ from 'lodash'
+import _ from 'lodash';
 import { getAllLevelLoadingFactory } from '@/services/Common';
+import TimeLine from '../orderListManage/components/TimeLine';
 const getArraySum = (arr: any, filed: string) => {
   let sum = 0;
   arr.map((item: any) => {
@@ -676,6 +677,8 @@ export default function TransportOrderDetail(props: object) {
       </Space>
       {/* 调度信息 */}
       <DispatchIndex {...orderDetailProps} />
+      {/* 运输数据 */}
+      <TimeLine dataList={orderDetail.nodeWeighInfo} />
       {/* 基础信息 */}
       <BasicMag {...basicProps} />
       {/* 货物信息 */}
