@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-09-06 17:01:18
+ * @LastEditTime: 2023-09-28 13:45:22
  */
 import { useState, useEffect, useRef } from 'react';
 import { LeftOutlined } from '@ant-design/icons';
@@ -129,11 +129,18 @@ export default function DispatchPage(props: object) {
     }
     // 可编辑  且装货时间为空时 给默认值：当天早上6点
     if (editable) {
-      const unloadingTime = result.data.orderInfo?.unloadingTime || '';
+      const unloadingTime = result.data.orderInfo?.unloadingTime || '';//卸货日期
       const defaultTime = unloadingTime
         ? moment(new Date(unloadingTime)).format('YYYY-MM-DD 06:00:00')
         : '';
-      result.data.orderInfo.loadingTime = result.data.orderInfo.loadingTime || defaultTime;
+        const loadingTime=result.data.orderInfo.loadingTime || defaultTime;//装货日期
+        // 装货时间在当前日期之前  就置空
+        if(moment(loadingTime) <= moment()){
+          result.data.orderInfo.loadingTime =''
+        }else{
+          result.data.orderInfo.loadingTime = loadingTime
+
+        }
     }
     // 如果是未合并的预订单，则初始化一份车辆，节点默认数据
     if (result.data.orderInfo?.preOrderFlag == 1 && result.data.orderInfo?.mergeStatus != 1) {
@@ -759,20 +766,20 @@ export default function DispatchPage(props: object) {
   // 接上一步继续操作
   const handleGoOn = (type: string) => {
     if (type === 'schedule') {
-      if (moment(orderDetail?.orderInfo?.loadingTime) <= moment()) {
-        message.error('装货时间需晚于调度时间，请重新选择装货时间');
-        updateData({ ...orderDetail.orderInfo, loadingTime: '' }, 'orderInfo');
-        return;
-      }
+      // if (moment(orderDetail?.orderInfo?.loadingTime) <= moment()) {
+      //   message.error('装货时间需晚于调度时间，请重新选择装货时间');
+      //   updateData({ ...orderDetail.orderInfo, loadingTime: '' }, 'orderInfo');
+      //   return;
+      // }
       setScheduleConfirm(true);
       return;
     }
     if (type === 'orderSplit') {
-      if (moment(orderDetail?.orderInfo?.loadingTime) <= moment()) {
-        message.error('装货时间需晚于调度时间，请重新选择装货时间');
-        updateData({ ...orderDetail.orderInfo, loadingTime: '' }, 'orderInfo');
-        return;
-      }
+      // if (moment(orderDetail?.orderInfo?.loadingTime) <= moment()) {
+      //   message.error('装货时间需晚于调度时间，请重新选择装货时间');
+      //   updateData({ ...orderDetail.orderInfo, loadingTime: '' }, 'orderInfo');
+      //   return;
+      // }
       setView(false);
       setDefaultBatchInfo(null);
       setIsModalOpen(true);
