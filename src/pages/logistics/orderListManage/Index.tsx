@@ -1128,16 +1128,6 @@ export default function OrderListManage(props: any) {
               合单调度
             </Button>
             <Button
-              key="split"
-              type="primary"
-              loading={shortcutLoading}
-              onClick={() => {
-                setWeekPlanModal(true);
-              }}
-            >
-              查看饲料周计划
-            </Button>
-            <Button
               key="viewPlan"
               type="primary"
               loading={shortcutLoading}
@@ -1150,6 +1140,16 @@ export default function OrderListManage(props: any) {
               }}
             >
               快捷合单
+            </Button>
+            <Button
+              key="split"
+              type="primary"
+              loading={shortcutLoading}
+              onClick={() => {
+                setWeekPlanModal(true);
+              }}
+            >
+              查看饲料周计划
             </Button>
           </Space>
         }
