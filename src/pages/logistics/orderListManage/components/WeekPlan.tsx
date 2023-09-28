@@ -215,6 +215,7 @@ const WeekPlan: React.FC<ModalProps> = (prop: any) => {
           >
             <Cascader
               options={allLevelLoadingFactory}
+              style={{ minWidth: 280 }}
               placeholder="选择或模糊搜索"
               showSearch
               changeOnSelect
