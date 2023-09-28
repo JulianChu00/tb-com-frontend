@@ -148,6 +148,14 @@ export const flexibleScheduleEdit = async (params: any) => {
 export const temporaryTransfer = async (params: any) => {
   return await apiPost(`/logistics/order/temporaryTransfer`, params);
 };
+// 快捷合单
+export const fastMergeOrder = async (params: any) => {
+  return await apiPost(`/logistics/feedPreOrder/fastMergeOrder`, params);
+};
+// 查看饲料周计划
+export const feedWeekPlan = async (params: any) => {
+  return await apiGet(`/logistics/order/feedWeekPlan`, params);
+};
 // ---------------非冷链运输单开始--------------------
 // 运输单列表
 export const getTransportOrderList = async (params: any) => {

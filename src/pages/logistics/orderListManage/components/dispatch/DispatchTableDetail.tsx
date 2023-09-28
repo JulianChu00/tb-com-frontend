@@ -106,6 +106,15 @@ export default function DispatchTableDetail(props: any) {
       },
     },
     {
+      title: '过磅信息',
+      dataIndex: 'weighGoodsStr',
+      key: 'weighGoodsStr',
+      align: 'center',
+      render: (text, record) => {
+        return <span>{record.nodeType == 1 ? text : ''}</span>;
+      },
+    },
+    {
       title: '附件',
       dataIndex: 'attachmentValue',
       key: 'attachmentValue',

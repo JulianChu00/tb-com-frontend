@@ -1,0 +1,54 @@
+.content {
+  width: 100%;
+  padding: 0 82px;
+  font-size: 12px;
+}
+.wrap {
+  position: relative;
+  padding-bottom: 120px;
+}
+.node {
+  position: relative;
+  width: 120px;
+  height: 40px;
+  text-align: center;
+  border-top: 4px solid #a0cfe3;
+  border-right: 2px solid #a0cfe3;
+  .nodeAction {
+    position: absolute;
+    right: -6px;
+    bottom: -6px;
+    width: 10px;
+    height: 10px;
+    background-color: green;
+    border-radius: 50%;
+  }
+}
+.actionDesc {
+  position: absolute;
+  right: 0;
+  bottom: -10px;
+  transform: translate(50%, 100%);
+}
+.circle {
+  position: absolute;
+  top: 0;
+  width: 180px;
+  height: 164px;
+  border: 4px solid #a0cfe3;
+  border-radius: 82px;
+}
+.transTime {
+  transform: translateX(120px);
+}
+.oddTransTime {
+  transform: translate(120px, 160px);
+}
+.leftCircle {
+  left: -90px;
+  clip: rect(0 90px 164px 0);
+}
+.rightCircle {
+  right: -90px;
+  clip: rect(0 180px 164px 90px);
+}

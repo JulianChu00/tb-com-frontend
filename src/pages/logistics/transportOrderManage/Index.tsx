@@ -515,8 +515,14 @@ export default function Index(props: any) {
             dataIndex: 'transportOrderNo',
             search: false,
             render: (_, row) => {
-              const { transportOrderNo, loadingTime, unLoadingTime, specialSwitch, emptyMileage } =
-                row;
+              const {
+                transportOrderNo,
+                loadingTime,
+                unLoadingTime,
+                specialSwitch,
+                emptyMileage,
+                classes,
+              } = row;
               return (
                 <>
                   {/* 业务类型角标样式 */}
@@ -542,6 +548,11 @@ export default function Index(props: any) {
                     ) : (
                       ''
                     )}
+                    {classes ? (
+                      <div style={{ color: 'rgb(183, 0, 59)' }}>
+                        -{classes == '1' ? '早班可装货' : '晚班可装货'}
+                      </div>
+                    ) : null}
                   </Space>
                 </>
               );
@@ -560,6 +571,7 @@ export default function Index(props: any) {
                 unloadingFarm,
                 transportGoodsList,
                 orderType,
+                manageCompanyDesc,
               } = row;
               const goodsInfo =
                 transportGoodsList?.reduce((a: any, b: any) => {
@@ -577,7 +589,7 @@ export default function Index(props: any) {
                         {driverName || '-'}-{telephone || '-'}
                       </span>
                       】，管理公司【
-                      {carrierName || '-'}】
+                      {manageCompanyDesc || '-'}】
                     </div>
                     <div>
                       装货场【

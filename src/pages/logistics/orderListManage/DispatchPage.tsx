@@ -44,7 +44,7 @@ import DraggableModal from './components/DraggableModal';
 import FlexibleSchedue from './components/FlexibleSchedue';
 import { getAllDicts } from '@/services/System';
 import MergeCarTable from './components/MergeCarTable';
-
+import { getFullPath } from '@/utils/utils';
 interface OrderStatusObjProps {
   orderStatus: any;
   dataStatus: string | number;
@@ -119,6 +119,14 @@ export default function DispatchPage(props: object) {
 
     result.data.orderInfo.belongRegionId = result.data.orderInfo?.deptNo;
     result.data.orderInfo.belongRegion = result.data.orderInfo?.deptName;
+    if (result.data.orderInfo.unloadingFarmId && !result.data.orderInfo.unloadingFarmDesc) {
+      const fullOption = getFullPath(allLevelLoadingFactory, result.data.orderInfo.unloadingFarmId);
+      fullOption?.shift();
+      const path = fullOption?.reduce((a, b) => {
+        return a + (a ? '/' : '') + b.label;
+      }, '');
+      result.data.orderInfo.unloadingFarmDesc = path;
+    }
     // 可编辑  且装货时间为空时 给默认值：当天早上6点
     if (editable) {
       const unloadingTime = result.data.orderInfo?.unloadingTime || '';
@@ -225,6 +233,7 @@ export default function DispatchPage(props: object) {
     setLoadingFarmDesc(str);
   };
   const getUnloadingFarmOptions = (options) => {
+    options?.shift();
     const str = options?.reduce((a: any, b: any) => {
       return a + (a ? '/' : '') + b.label;
     }, '');
@@ -573,6 +582,9 @@ export default function DispatchPage(props: object) {
     const phoneReg = /^(13[0-9]|14[01456879]|15[0-35-9]|16[2567]|17[0-8]|18[0-9]|19[0-35-9])\d{8}$/;
     return new Promise<void>((resolve, reject) => {
       const { orderVehicle, orderInfo, orderGoods, orderNode } = orderDetail;
+      if (!orderVehicle.length) {
+        return reject('请添加车辆信息');
+      }
       orderVehicle.forEach((ele: any) => {
         if (!(ele.carNo && ele.carrierName && ele.driverName && ele.telephone)) {
           return reject('车辆重新选择或者更新数据');
@@ -995,6 +1007,7 @@ export default function DispatchPage(props: object) {
         ) : (
           <></>
         )}
+
         {/* 基础信息 */}
         <BasicMag {...basicProps} />
 

@@ -930,3 +930,18 @@ export function getFullPath(list, code) {
   }
   return getPath(code);
 }
+export function getYearWeek(weekData, separator, complement) {
+  let week = moment(weekData).week(); // 获取当前日期为该年的第几周
+  if (complement && week < 10) {
+    week = '0' + week;
+  }
+  if (separator) {
+    if (typeof separator == 'string') {
+      return `${weekData.split('-')[0]}${separator}${week}`;
+    } else {
+      return `${weekData.split('-')[0]}-${week}`;
+    }
+  } else {
+    return `${weekData.split('-')[0]}${week}`;
+  }
+}
