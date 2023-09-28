@@ -54,6 +54,10 @@ const WeekPlan: React.FC<ModalProps> = (prop: any) => {
     setLoading(true);
     feedWeekPlan(params)
       .then((res: any) => {
+        if (res.status === 404) {
+          message.error('饲料系统异常');
+          return;
+        }
         if (res.code !== 200) {
           message.error(res.msg);
           return;
