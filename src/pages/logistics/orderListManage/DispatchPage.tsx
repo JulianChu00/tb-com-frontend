@@ -759,10 +759,20 @@ export default function DispatchPage(props: object) {
   // 接上一步继续操作
   const handleGoOn = (type: string) => {
     if (type === 'schedule') {
+      if (moment(orderDetail?.orderInfo?.loadingTime) <= moment()) {
+        message.error('装货时间需晚于调度时间，请重新选择装货时间');
+        updateData({ ...orderDetail.orderInfo, loadingTime: '' }, 'orderInfo');
+        return;
+      }
       setScheduleConfirm(true);
       return;
     }
     if (type === 'orderSplit') {
+      if (moment(orderDetail?.orderInfo?.loadingTime) <= moment()) {
+        message.error('装货时间需晚于调度时间，请重新选择装货时间');
+        updateData({ ...orderDetail.orderInfo, loadingTime: '' }, 'orderInfo');
+        return;
+      }
       setView(false);
       setDefaultBatchInfo(null);
       setIsModalOpen(true);
