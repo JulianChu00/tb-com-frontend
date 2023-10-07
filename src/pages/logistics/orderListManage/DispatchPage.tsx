@@ -129,18 +129,18 @@ export default function DispatchPage(props: object) {
     }
     // 可编辑  且装货时间为空时 给默认值：当天早上6点
     if (editable) {
-      const unloadingTime = result.data.orderInfo?.unloadingTime || '';//卸货日期
+      const unloadingTime = result.data.orderInfo?.unloadingTime || ''; //卸货日期
       const defaultTime = unloadingTime
         ? moment(new Date(unloadingTime)).format('YYYY-MM-DD 06:00:00')
         : '';
-        const loadingTime=result.data.orderInfo.loadingTime || defaultTime;//装货日期
-        // 装货时间在当前日期之前  就置空
-        if(moment(loadingTime) <= moment()){
-          result.data.orderInfo.loadingTime =''
-        }else{
-          result.data.orderInfo.loadingTime = loadingTime
-
-        }
+      result.data.orderInfo.loadingTime = result.data.orderInfo.loadingTime || defaultTime;
+      // const loadingTime = result.data.orderInfo.loadingTime || defaultTime; //装货日期
+      // // 装货时间在当前日期之前  就置空
+      // if (moment(loadingTime) <= moment()) {
+      //   result.data.orderInfo.loadingTime = '';
+      // } else {
+      //   result.data.orderInfo.loadingTime = loadingTime;
+      // }
     }
     // 如果是未合并的预订单，则初始化一份车辆，节点默认数据
     if (result.data.orderInfo?.preOrderFlag == 1 && result.data.orderInfo?.mergeStatus != 1) {
