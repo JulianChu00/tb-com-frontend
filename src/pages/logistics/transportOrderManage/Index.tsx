@@ -955,12 +955,13 @@ export default function Index(props: any) {
       >
         <div>
           <Image.PreviewGroup>
-            <Space>
+            <Space wrap>
               {curRow?.errorFiles?.split(';')?.map((val: any) => {
                 return (
                   <Image
                     key={val}
                     width={100}
+                    height={100}
                     src={`${envHost}logistics/fileUploadBase/download?id=${val}`}
                   />
                 );
