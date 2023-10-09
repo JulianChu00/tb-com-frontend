@@ -252,7 +252,7 @@ function FeedTable(props: any, ref: any) {
     const queryParams = {
       ...restParams,
       // deptIdsStr: currentUserDepts?.[0]?.deptId,
-      deptIdsStr: currentUserDepts.map((it)=>it.deptId).join(','),
+      deptIdsStr: currentUserDepts.map((it) => it.deptId).join(','),
 
       pageNum: newPageNum || pageNum,
       pageSize: newPageSize || pageSize,
@@ -327,13 +327,7 @@ function FeedTable(props: any, ref: any) {
   const getAllCarrier = () => {
     queryAllCompany().then((res: any) => {
       if (res.code == 200) {
-        const data = res.data.map((it: any) => {
-          return {
-            value: it.depId,
-            label: it.depName,
-          };
-        });
-        setAllCarrier(data);
+        setAllCarrier(res.data || []);
       }
     });
   };

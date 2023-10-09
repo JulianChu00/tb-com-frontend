@@ -225,13 +225,7 @@ function PigTable(props: any, ref: any) {
   const getAllCarrier = () => {
     queryAllCompany().then((res: any) => {
       if (res.code == 200) {
-        const data = res.data.map((it: any) => {
-          return {
-            value: it.depId,
-            label: it.depName,
-          };
-        });
-        setAllCarrier(data);
+        setAllCarrier(res.data || []);
       }
     });
   };
@@ -290,7 +284,7 @@ function PigTable(props: any, ref: any) {
     const queryParams = {
       ...restParams,
       // deptIdsStr: currentUserDepts?.[0]?.deptId,
-      deptIdsStr: currentUserDepts.map((it)=>it.deptId).join(','),
+      deptIdsStr: currentUserDepts.map((it) => it.deptId).join(','),
       pageNum: newPageNum || pageNum,
       pageSize: newPageSize || pageSize,
       settleTimeStart: settleTime && moment(settleTime[0]).format('YYYY-MM-DD'),
