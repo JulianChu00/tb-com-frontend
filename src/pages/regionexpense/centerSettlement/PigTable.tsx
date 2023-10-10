@@ -826,10 +826,10 @@ function PigTable(props: any, ref: any) {
     timeout = setTimeout(fake, 500);
   };
   const onSearch = (row: any) => {
+    inputRef.current?.blur();
     console.log(111111);
     setCostModalOpen(true);
     setCurRow(row);
-    inputRef.current?.blur();
     setTimeout(() => {
       selectRef.current?.focus();
     }, 0);
