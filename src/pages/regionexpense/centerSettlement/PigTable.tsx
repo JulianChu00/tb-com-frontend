@@ -826,9 +826,9 @@ function PigTable(props: any, ref: any) {
     timeout = setTimeout(fake, 500);
   };
   const onSearch = (e: any, row: any) => {
-    e.target?.blur();
     setCostModalOpen(true);
     setCurRow(row);
+    e.target?.blur();
     setTimeout(() => {
       selectRef.current?.focus();
     }, 0);
@@ -887,7 +887,7 @@ function PigTable(props: any, ref: any) {
           <Input
             placeholder="支持模糊查询选择"
             ref={inputRef}
-            onFocus={(e) => onSearch(e, record, index)}
+            onFocus={(e) => onSearch(e, record)}
             value={
               record.costCenterCode ? record.costCenter + ' ' + record.costCenterCode : undefined
             }
