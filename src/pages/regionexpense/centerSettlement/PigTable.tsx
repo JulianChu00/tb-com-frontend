@@ -825,13 +825,12 @@ function PigTable(props: any, ref: any) {
     };
     timeout = setTimeout(fake, 500);
   };
-  const onSearch = (row: any) => {
-    inputRef.current?.blur();
-    console.log(111111);
+  const onSearch = (e, row: any) => {
+    e.target?.blur();
+    console.log(111111, e, inputRef, selectRef);
+    setCostModalOpen(true);
+    setCurRow(row);
     setTimeout(() => {
-      setCostModalOpen(true);
-      setCurRow(row);
-
       selectRef.current?.focus();
     }, 0);
   };
@@ -889,7 +888,7 @@ function PigTable(props: any, ref: any) {
           <Input
             placeholder="支持模糊查询选择"
             ref={inputRef}
-            onFocus={() => onSearch(record, index)}
+            onFocus={(e) => onSearch(e, record, index)}
             value={
               record.costCenterCode ? record.costCenter + ' ' + record.costCenterCode : undefined
             }
