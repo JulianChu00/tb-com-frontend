@@ -7,7 +7,12 @@
  * @LastEditTime: 2023-09-19 09:46:35
  */
 import { useState, useEffect } from 'react';
-import { CheckCircleFilled, LeftOutlined, UploadOutlined } from '@ant-design/icons';
+import {
+  CheckCircleFilled,
+  LeftOutlined,
+  UploadOutlined,
+  WarningOutlined,
+} from '@ant-design/icons';
 import { Space, Button, Modal, message, Input, Upload } from 'antd';
 import { history } from 'umi';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
@@ -70,6 +75,7 @@ export default function TransportOrderDetail(props: object) {
   const [returnModal, setReturnModal] = useState(false);
   const [nextLoading, setNextLoading] = useState(false);
   const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场数据
+  const [settleModal, setSettleModal] = useState(false); // 查看结算单弹窗
 
   // 获取所有装卸货厂
   const getAllFactory = () => {
@@ -752,6 +758,13 @@ export default function TransportOrderDetail(props: object) {
         ) : (
           <></>
         )}
+        {orderStatusObj.orderStatus == '4' && orderStatusObj.operationStatus == '2' ? (
+          <Button type="primary" onClick={() => setSettleModal(true)}>
+            查看结算单
+          </Button>
+        ) : (
+          <></>
+        )}
         <Button
           type="primary"
           onClick={() => {
@@ -822,6 +835,10 @@ export default function TransportOrderDetail(props: object) {
           <span style={{ color: 'red' }}>请再次核对运输单和司机上报数据，这些会影响结算，</span>
           确认请点击【确认】，若误操作请【取消】
         </p>
+        <p style={{ color: 'rgba(183,0,59,1)' }}>
+          <WarningOutlined />
+          &nbsp;系统未查询到符合条件的计费规则，请检查和补充！！
+        </p>
       </Modal>
       {/* 确认信息/取消订单后弹窗 */}
       <Modal
@@ -882,6 +899,35 @@ export default function TransportOrderDetail(props: object) {
           <CheckCircleFilled style={{ fontSize: 60, color: 'rgb(58, 184, 76)' }} />
           <div className={styles.text}>操作成功</div>
         </div>
+        <div>
+          <div>结算单已经生成，查看请点击：</div>
+          <div>
+            客户结算单：
+            <Button
+              type="link"
+              style={{ textDecoration: 'underline' }}
+              danger={true}
+              size="small"
+              href={`${location.origin}/#/expense/customer`}
+              target="_blank"
+            >
+              JSTBWL202309151402210301（结算异常）
+            </Button>
+          </div>
+          <div>
+            承运商结算单：
+            <Button
+              type="link"
+              style={{ textDecoration: 'underline' }}
+              danger={false}
+              size="small"
+              href={`${location.origin}/#/expense/customer`}
+              target="_blank"
+            >
+              JSTBWL202309151402210301
+            </Button>
+          </div>
+        </div>
       </Modal>
       {/* 回退确认弹窗 */}
       <Modal {...cancelProps} style={{ textAlign: 'center' }}>
@@ -889,6 +935,69 @@ export default function TransportOrderDetail(props: object) {
         <p>需司机通过手机端再次操作才可完成运输。</p>
         <p style={{ color: 'red' }}>请仔细核对谨慎操作，一旦确认不可取消！</p>
         <p>确认回退请点击【确认】，若误操作请【取消】！</p>
+      </Modal>
+      {/* 查看结算单弹窗 */}
+      <Modal
+        title="查看结算单"
+        className={styles.btn}
+        destroyOnClose={true}
+        centered={true}
+        visible={settleModal}
+        footer={[
+          <Button
+            key="close"
+            size="large"
+            style={{
+              backgroundColor: 'rgb(153,153,153)',
+              color: '#fff',
+              minWidth: 200,
+            }}
+            onClick={() => {
+              setSettleModal(false);
+            }}
+          >
+            关闭
+          </Button>,
+        ]}
+        onCancel={() => {
+          setSettleModal(false);
+        }}
+      >
+        <p>
+          大区-中心结算金额：
+          <span style={{ color: 'rgb(48, 148, 252)', fontWeight: 700 }}>6027.00</span>&nbsp;元
+        </p>
+        <p>
+          大区-承运商结算金额：
+          <span style={{ color: 'rgb(48, 148, 252)', fontWeight: 700 }}>6027.00</span>&nbsp;元
+        </p>
+        <p style={{ fontWeight: 600 }}>点击下面结算单号可查看详情：</p>
+        <p>
+          大区-中心结算单：
+          <Button
+            type="link"
+            style={{ textDecoration: 'underline' }}
+            danger={true}
+            size="small"
+            href={`${location.origin}/#/expense/customer`}
+            target="_blank"
+          >
+            JSTBWL202309151402210301（结算异常）
+          </Button>
+        </p>
+        <p>
+          大区-承运商结算单：
+          <Button
+            type="link"
+            style={{ textDecoration: 'underline' }}
+            danger={false}
+            size="small"
+            href={`${location.origin}/#/expense/customer`}
+            target="_blank"
+          >
+            JSTBWL202309151402210301
+          </Button>
+        </p>
       </Modal>
     </div>
   );
