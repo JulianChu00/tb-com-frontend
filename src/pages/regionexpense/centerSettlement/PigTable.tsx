@@ -828,9 +828,10 @@ function PigTable(props: any, ref: any) {
   const onSearch = (row: any) => {
     inputRef.current?.blur();
     console.log(111111);
-    setCostModalOpen(true);
-    setCurRow(row);
     setTimeout(() => {
+      setCostModalOpen(true);
+      setCurRow(row);
+
       selectRef.current?.focus();
     }, 0);
   };
@@ -887,7 +888,6 @@ function PigTable(props: any, ref: any) {
         return (
           <Input
             placeholder="支持模糊查询选择"
-            readOnly
             ref={inputRef}
             onFocus={() => onSearch(record, index)}
             value={
