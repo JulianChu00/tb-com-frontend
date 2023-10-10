@@ -832,10 +832,10 @@ function FeedTable(props: any, ref: any) {
     };
     timeout = setTimeout(fake, 500);
   };
-  const onSearch = (row: any) => {
+  const onSearch = (e: any, row: any) => {
     setCostModalOpen(true);
     setCurRow(row);
-    inputRef.current?.blur();
+    e.target?.blur();
     setTimeout(() => {
       selectRef.current?.focus();
     }, 0);
@@ -922,7 +922,7 @@ function FeedTable(props: any, ref: any) {
             placeholder="支持模糊查询选择"
             readOnly
             ref={inputRef}
-            onFocus={() => onSearch(record)}
+            onFocus={(e) => onSearch(e, record)}
             value={
               record.costCenterCode ? record.costCenter + ' ' + record.costCenterCode : undefined
             }
