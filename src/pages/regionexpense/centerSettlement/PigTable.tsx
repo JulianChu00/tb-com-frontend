@@ -825,9 +825,8 @@ function PigTable(props: any, ref: any) {
     };
     timeout = setTimeout(fake, 500);
   };
-  const onSearch = (e, row: any) => {
+  const onSearch = (e: any, row: any) => {
     e.target?.blur();
-    console.log(111111, e, inputRef, selectRef);
     setCostModalOpen(true);
     setCurRow(row);
     setTimeout(() => {
