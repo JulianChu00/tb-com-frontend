@@ -273,11 +273,6 @@ export default function Index(props: any) {
   const downLoadData = (queryParams: any) => {
     queryParams.pageSize = 99999999;
     queryParams.pageNum = 1;
-    // if (activeStatus == '0') queryParams.status = null;
-    if (operationStatus !== 'all') {
-      queryParams.operationStatus = operationStatus;
-    }
-    queryParams.loadingFarm = loadingFarm?.label;
     setExportLoading(true);
     exportData(
       '/logistics/transportOrder/exportList',
@@ -456,6 +451,16 @@ export default function Index(props: any) {
               params.unLoadingEndTime =
                 getFormatDate(params.unLoadingTime[1], 'YYYY-MM-DD') + ' 23:59:59';
             }
+            if (params.manageCompanyCodeList) {
+              params.manageCompanyCodeList = params.manageCompanyCodeList.join(',');
+            }
+            if (operationStatus !== 'all') {
+              params.operationStatus = operationStatus;
+            }
+            params.loadingFarm = loadingFarm?.label;
+            if (activeStatus != '0') params.status = activeStatus;
+            if (carrierValue) params.carrierId = carrierValue;
+            if (deptNo) params.deptNo = deptNo;
             delete params.createTime;
             delete params.unLoadingTime;
             const orderTypeValue = formProps.form?.getFieldValue('orderType');
