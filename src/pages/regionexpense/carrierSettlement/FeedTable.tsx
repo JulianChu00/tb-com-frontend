@@ -1671,14 +1671,14 @@ function FeedTable(props: any, ref: any) {
       },
       hideInTable: true, //不出现在表格列中
     },
-    {
-      title: '备注',
-      dataIndex: 'remark',
-      key: 'remark',
-      width: 140,
-      align: align,
-      search: false,
-    },
+    // {
+    //   title: '备注',
+    //   dataIndex: 'remark',
+    //   key: 'remark',
+    //   width: 140,
+    //   align: align,
+    //   search: false,
+    // },
     {
       title: '操作',
       dataIndex: 'action',
