@@ -238,8 +238,8 @@ function FeedTable(props: any, ref: any) {
       stateOperateTime,
       stateDesc,
       plateNumber,
-      specialSwitch,
       transportCreateTime,
+      loadingTime,
       ...restParams
     } = formParams;
     const { pageNum, pageSize } = pageParams;
@@ -253,14 +253,14 @@ function FeedTable(props: any, ref: any) {
       pageSize: newPageSize || pageSize,
       settleTimeStart: settleTime && moment(settleTime[0]).format('YYYY-MM-DD'),
       settleTimeEnd: settleTime && moment(settleTime[1]).format('YYYY-MM-DD'),
+      loadingTimeStart: loadingTime && moment(loadingTime[0]).format('YYYY-MM-DD'),
+      loadingTimeEnd: loadingTime && moment(loadingTime[1]).format('YYYY-MM-DD'),
       stateOperateTimeStart: stateOperateTime && moment(stateOperateTime[0]).format('YYYY-MM-DD'),
       stateOperateTimeEnd: stateOperateTime && moment(stateOperateTime[1]).format('YYYY-MM-DD'),
       transportCreateTimeStart:
         transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
       transportCreateTimeEnd:
         transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
-      specialSwitch:
-        Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
       paymentFlag,
       calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
     };
@@ -268,6 +268,7 @@ function FeedTable(props: any, ref: any) {
       const paramsItem = formParams[combinationParams[key]];
       queryParams[key] = paramsItem && Array.isArray(paramsItem) ? paramsItem.toString() : [];
     }
+    queryParams.carParentPropertyCodeList = '1';
     return queryParams;
   };
   // 查询列表
@@ -406,12 +407,16 @@ function FeedTable(props: any, ref: any) {
       carrierName,
       stateDesc,
       plateNumber,
+      loadingTime,
       ...restParams
     } = formParams;
+    const newCalcStatus = abnormalStatus || 1;
     const queryParams = {
       ...restParams,
       settleTimeStart: settleTime ? moment(settleTime[0]).format('YYYY-MM-DD') : '',
       settleTimeEnd: settleTime ? moment(settleTime[1]).format('YYYY-MM-DD') : '',
+      loadingTimeStart: loadingTime && moment(loadingTime[0]).format('YYYY-MM-DD'),
+      loadingTimeEnd: loadingTime && moment(loadingTime[1]).format('YYYY-MM-DD'),
       stateOperateTimeStart: stateOperateTime
         ? moment(stateOperateTime[0]).format('YYYY-MM-DD')
         : '',
@@ -420,11 +425,14 @@ function FeedTable(props: any, ref: any) {
         transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
       transportCreateTimeEnd:
         transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
+      paymentFlag,
+      calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
     };
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
       queryParams[key] = paramsItem || [];
     }
+    queryParams.carParentPropertyCodeList = '1';
     // 如果是点击当前行操作
     // 优先考虑行操作  其次是勾选数据 再次是查询参数
     const params = record?.id
@@ -1023,6 +1031,19 @@ function FeedTable(props: any, ref: any) {
         filterOption: (input: any, option: any) => (option?.label ?? '').includes(input),
       },
     },
+    // {
+    //   title: '装货时间',
+    //   dataIndex: 'loadingTime',
+    //   key: 'loadingTime',
+    //   width: 100,
+    //   ellipsis: false,
+    //   align: align,
+    //   hideInTable: true,
+    //   valueType: 'dateRange',
+    //   fieldProps: {
+    //     ranges: { ...DATE_RANGE },
+    //   },
+    // },
     {
       title: '装货场',
       dataIndex: 'loadingFarm',

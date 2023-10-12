@@ -6,7 +6,7 @@
  * @LastEditTime: 2023-09-04 14:17:44
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
-import { InputRef, Space } from 'antd';
+import { InputRef, Space, Table } from 'antd';
 import type { BaseSelectRef } from 'rc-select';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Spin, Input } from 'antd';
 import { history, useActivate } from 'umi';
@@ -280,7 +280,6 @@ function PigTable(props: any, ref: any) {
       carrierName,
       stateDesc,
       plateNumber,
-      specialSwitch,
       transportCreateTime,
       loadingTime,
       ...restParams
@@ -304,8 +303,6 @@ function PigTable(props: any, ref: any) {
         transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
       transportCreateTimeEnd:
         transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
-      specialSwitch:
-        Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
       paymentFlag,
       calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
     };
@@ -313,6 +310,7 @@ function PigTable(props: any, ref: any) {
       const paramsItem = formParams[combinationParams[key]];
       queryParams[key] = paramsItem && Array.isArray(paramsItem) ? paramsItem.toString() : [];
     }
+    queryParams.carParentPropertyCodeList = '1';
     return queryParams;
   };
 
@@ -331,12 +329,16 @@ function PigTable(props: any, ref: any) {
       carrierName,
       stateDesc,
       plateNumber,
+      loadingTime,
       ...restParams
     } = formParams;
+    const newCalcStatus = abnormalStatus || 1;
     const queryParams = {
       ...restParams,
       settleTimeStart: settleTime ? moment(settleTime[0]).format('YYYY-MM-DD') : '',
       settleTimeEnd: settleTime ? moment(settleTime[1]).format('YYYY-MM-DD') : '',
+      loadingTimeStart: loadingTime && moment(loadingTime[0]).format('YYYY-MM-DD'),
+      loadingTimeEnd: loadingTime && moment(loadingTime[1]).format('YYYY-MM-DD'),
       stateOperateTimeStart: stateOperateTime
         ? moment(stateOperateTime[0]).format('YYYY-MM-DD')
         : '',
@@ -345,11 +347,14 @@ function PigTable(props: any, ref: any) {
         transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
       transportCreateTimeEnd:
         transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
+      paymentFlag,
+      calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
     };
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
       queryParams[key] = paramsItem || [];
     }
+    queryParams.carParentPropertyCodeList = '1';
     // 如果是点击当前行操作
     // 优先考虑行操作  其次是勾选数据 再次是查询参数
     const params = record?.id
@@ -2100,6 +2105,51 @@ function PigTable(props: any, ref: any) {
             },
           };
         }}
+        // summary={(pageData) => {
+        //   console.log(pageData);
+        //   const totalRow = pageData?.slice(-1)?.[0] || {};
+        //   pageData.forEach(
+        //     ({
+        //       totalMileage,
+        //       navigationMileage,
+        //       heavyVehicleMileage,
+        //       loadedVehicleNavigationMileage,
+        //       settlementMileage,
+        //       carWashingFee,
+        //       cateringFee,
+        //       hotelExpense,
+        //       ureaFee,
+        //       otherExpenses,
+        //       tollInAdvance,
+        //       fuelInAdvance,
+        //       heavyVehicleToll,
+        //       shuntingFee,
+        //       ventingFee,
+        //       emptyFee,
+        //       rentalFee,
+        //       subsidyFee,
+        //       lossPenalty,
+        //       total,
+        //     }) => {
+        //       totalBorrow += borrow;
+        //       totalRepayment += repayment;
+        //     },
+        //   );
+
+        //   return (
+        //     <>
+        //       <Table.Summary.Row>
+        //         <Table.Summary.Cell index={0}>合计</Table.Summary.Cell>
+        //         <Table.Summary.Cell index={1}>
+        //           <span>{totalBorrow}</span>
+        //         </Table.Summary.Cell>
+        //         <Table.Summary.Cell index={2}>
+        //           <span>{totalRepayment}</span>
+        //         </Table.Summary.Cell>
+        //       </Table.Summary.Row>
+        //     </>
+        //   );
+        // }}
         // request={(params) => {
         //   const queryParams = getQueryParams(params);
         //   return carrierPigList(queryParams);
