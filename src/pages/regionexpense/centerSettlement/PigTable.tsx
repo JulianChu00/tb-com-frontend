@@ -1677,20 +1677,20 @@ function PigTable(props: any, ref: any) {
       valueEnum: formatDictData(carTypeList),
       hideInTable: true, //不出现在表格列中
     },
-    {
-      title: '车辆属性',
-      dataIndex: 'carParentPropertyCodeList',
-      key: 'carParentPropertyCodeList',
-      width: 100,
-      align: align,
-      valueType: 'select',
-      fieldProps: {
-        allowClear: false,
-      },
-      valueEnum: formatDictData(carAttributeList),
-      hideInTable: true, //不出现在表格列中
-      initialValue: ['2'],
-    },
+    // {
+    //   title: '车辆属性',
+    //   dataIndex: 'carParentPropertyCodeList',
+    //   key: 'carParentPropertyCodeList',
+    //   width: 100,
+    //   align: align,
+    //   valueType: 'select',
+    //   fieldProps: {
+    //     allowClear: false,
+    //   },
+    //   valueEnum: formatDictData(carAttributeList),
+    //   hideInTable: true, //不出现在表格列中
+    //   initialValue: ['2'],
+    // },
     {
       title: '车辆用途',
       dataIndex: 'carChildPropertyCodeList',

@@ -11,7 +11,7 @@ import type { BaseSelectRef } from 'rc-select';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Spin, Input, Space } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
-import { useActivate } from 'umi';
+import { useActivate, history } from 'umi';
 import ProTable from '@ant-design/pro-table';
 import styles1 from '@/pages/commonStyle.less';
 import styles from '../../expense/expenseStyle.less';
@@ -143,9 +143,20 @@ let timeout: ReturnType<typeof setTimeout> | null;
 let currentValue: string;
 
 function FeedTable(props: any, ref: any) {
+  const { depId, depName } = history.location?.query;
   useImperativeHandle(ref, () => ({
     handleSapSave,
   }));
+  // 格式化运费归属下拉成ValueEnum格式
+  const formatCarrier2ValueEnum = (data: any) => {
+    const newObj = {};
+    data.map((item: any) => {
+      newObj[item.depId] = {
+        text: `${item.depName}`,
+      };
+    });
+    return newObj;
+  };
 
   // 缓存组件激活时触发
   useActivate(() => {
@@ -939,23 +950,23 @@ function FeedTable(props: any, ref: any) {
       },
       initialValue: [moment().startOf('month').format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
     },
-    {
-      title: '承运商名称',
-      dataIndex: 'carrierName',
-      key: 'carrierName',
-      width: 150,
-      ellipsis: true,
-      hideInTable: true, //不出现在表格列中
-      align: align,
-      valueType: 'select',
-      valueEnum: carrierList,
-      fieldProps: {
-        mode: 'multiple',
-        showSearch: true,
-        optionFilterProp: 'children',
-        filterOption: (input: any, option: any) => (option?.label ?? '').includes(input),
-      },
-    },
+    // {
+    //   title: '承运商名称',
+    //   dataIndex: 'carrierName',
+    //   key: 'carrierName',
+    //   width: 150,
+    //   ellipsis: true,
+    //   hideInTable: true, //不出现在表格列中
+    //   align: align,
+    //   valueType: 'select',
+    //   valueEnum: carrierList,
+    //   fieldProps: {
+    //     mode: 'multiple',
+    //     showSearch: true,
+    //     optionFilterProp: 'children',
+    //     filterOption: (input: any, option: any) => (option?.label ?? '').includes(input),
+    //   },
+    // },
     {
       title: '订单号',
       dataIndex: 'orderNo',
@@ -991,6 +1002,25 @@ function FeedTable(props: any, ref: any) {
               : text}
           </span>
         );
+      },
+    },
+    {
+      title: '运费归属',
+      dataIndex: 'freightAttributionIdList',
+      key: 'freightAttributionIdList',
+      width: 150,
+      ellipsis: true,
+      align: align,
+      hideInTable: true,
+      valueType: 'select',
+      valueEnum: formatCarrier2ValueEnum(allCarrier),
+      initialValue: depId ? [depId] : [],
+      fieldProps: {
+        mode: 'multiple',
+        maxTagCount: 1,
+        showSearch: true,
+        optionFilterProp: 'children',
+        filterOption: (input: any, option: any) => (option?.label ?? '').includes(input),
       },
     },
     {
@@ -1641,7 +1671,14 @@ function FeedTable(props: any, ref: any) {
       },
       hideInTable: true, //不出现在表格列中
     },
-
+    {
+      title: '备注',
+      dataIndex: 'remark',
+      key: 'remark',
+      width: 140,
+      align: align,
+      search: false,
+    },
     {
       title: '操作',
       dataIndex: 'action',
