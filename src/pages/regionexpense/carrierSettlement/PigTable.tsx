@@ -146,7 +146,17 @@ function PigTable(props: any, ref: any) {
   useImperativeHandle(ref, () => ({
     handleSapSave,
   }));
-
+  // 格式化运费归属下拉成ValueEnum格式
+  const formatCarrier2ValueEnum = (data: any) => {
+    const newObj = {};
+    data.map((item: any) => {
+      newObj[item.depId] = {
+        text: `${item.depName}`,
+      };
+    });
+    return newObj;
+  };
+  const { depId, depName } = history.location?.query;
   // 缓存组件激活时触发
   useActivate(() => {
     if (!sessionStorage.getItem('alive')) handleReset();
@@ -272,6 +282,7 @@ function PigTable(props: any, ref: any) {
       plateNumber,
       specialSwitch,
       transportCreateTime,
+      loadingTime,
       ...restParams
     } = formParams;
     const { pageNum, pageSize } = pageParams;
@@ -285,6 +296,8 @@ function PigTable(props: any, ref: any) {
       pageSize: newPageSize || pageSize,
       settleTimeStart: settleTime && moment(settleTime[0]).format('YYYY-MM-DD'),
       settleTimeEnd: settleTime && moment(settleTime[1]).format('YYYY-MM-DD'),
+      loadingTimeStart: loadingTime && moment(loadingTime[0]).format('YYYY-MM-DD'),
+      loadingTimeEnd: loadingTime && moment(loadingTime[1]).format('YYYY-MM-DD'),
       stateOperateTimeStart: stateOperateTime && moment(stateOperateTime[0]).format('YYYY-MM-DD'),
       stateOperateTimeEnd: stateOperateTime && moment(stateOperateTime[1]).format('YYYY-MM-DD'),
       transportCreateTimeStart:
@@ -755,7 +768,6 @@ function PigTable(props: any, ref: any) {
     });
     setTableData(new_tableData);
   };
-
   // 保存单行数据
   const handleSaveRow = (record: DataType) => {
     setEditRowkey('');
@@ -978,24 +990,24 @@ function PigTable(props: any, ref: any) {
       valueEnum: formatCompanyData(companyList),
       hideInTable: true, //不出现在表格列中
     },
-    {
-      title: '承运商名称',
-      dataIndex: 'carrierName',
-      key: 'carrierName',
-      width: 150,
-      align: align,
-      ellipsis: true,
-      valueType: 'select',
-      valueEnum: carrierList,
-      hideInTable: true, //不出现在表格列中
-      fieldProps: {
-        mode: 'multiple',
-        maxTagCount: 1,
-        showSearch: true,
-        optionFilterProp: 'children',
-        filterOption: (input: any, option: any) => (option?.label ?? '').includes(input),
-      },
-    },
+    // {
+    //   title: '承运商名称',
+    //   dataIndex: 'carrierName',
+    //   key: 'carrierName',
+    //   width: 150,
+    //   align: align,
+    //   ellipsis: true,
+    //   valueType: 'select',
+    //   valueEnum: carrierList,
+    //   hideInTable: true, //不出现在表格列中
+    //   fieldProps: {
+    //     mode: 'multiple',
+    //     maxTagCount: 1,
+    //     showSearch: true,
+    //     optionFilterProp: 'children',
+    //     filterOption: (input: any, option: any) => (option?.label ?? '').includes(input),
+    //   },
+    // },
     {
       title: '订单号',
       dataIndex: 'orderNo',
@@ -1033,6 +1045,38 @@ function PigTable(props: any, ref: any) {
         );
       },
     },
+    {
+      title: '运费归属',
+      dataIndex: 'freightAttributionIdList',
+      key: 'freightAttributionIdList',
+      width: 150,
+      ellipsis: true,
+      align: align,
+      hideInTable: true,
+      valueType: 'select',
+      valueEnum: formatCarrier2ValueEnum(allCarrier),
+      initialValue: depId ? [depId] : [],
+      fieldProps: {
+        mode: 'multiple',
+        maxTagCount: 1,
+        showSearch: true,
+        optionFilterProp: 'children',
+        filterOption: (input: any, option: any) => (option?.label ?? '').includes(input),
+      },
+    },
+    // {
+    //   title: '装货时间',
+    //   dataIndex: 'loadingTime',
+    //   key: 'loadingTime',
+    //   width: 100,
+    //   ellipsis: false,
+    //   align: align,
+    //   hideInTable: true,
+    //   valueType: 'dateRange',
+    //   fieldProps: {
+    //     ranges: { ...DATE_RANGE },
+    //   },
+    // },
     {
       title: '结算单号',
       dataIndex: 'settleNo',
@@ -1707,21 +1751,21 @@ function PigTable(props: any, ref: any) {
     //   valueEnum: formatDictData(carTypeList),
     //   hideInTable: true, //不出现在表格列中
     // },
-    {
-      title: '车辆属性',
-      dataIndex: 'carParentPropertyCodeList',
-      key: 'carParentPropertyCodeList',
-      width: 100,
-      align: align,
-      valueType: 'select',
-      fieldProps: {
-        allowClear: false,
-      },
-      initialValue: ['1'],
+    // {
+    //   title: '车辆属性',
+    //   dataIndex: 'carParentPropertyCodeList',
+    //   key: 'carParentPropertyCodeList',
+    //   width: 100,
+    //   align: align,
+    //   valueType: 'select',
+    //   fieldProps: {
+    //     allowClear: false,
+    //   },
+    //   initialValue: ['1'],
 
-      valueEnum: formatDictData(carAttributeList),
-      hideInTable: true, //不出现在表格列中
-    },
+    //   valueEnum: formatDictData(carAttributeList),
+    //   hideInTable: true, //不出现在表格列中
+    // },
     {
       title: '车辆用途',
       dataIndex: 'carChildPropertyCodeList',
@@ -1761,6 +1805,14 @@ function PigTable(props: any, ref: any) {
     //     },
     //   },
     //   hideInTable: true, //不出现在表格列中
+    // },
+    // {
+    //   title: '备注',
+    //   dataIndex: 'remark',
+    //   key: 'remark',
+    //   width: 140,
+    //   align: align,
+    //   search: false,
     // },
     {
       title: '操作',
