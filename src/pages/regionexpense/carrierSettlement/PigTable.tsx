@@ -1680,6 +1680,15 @@ function PigTable(props: any, ref: any) {
       },
     },
     {
+      title: '备注',
+      dataIndex: 'transportInfo',
+      key: 'transportInfo',
+      width: 140,
+      align: align,
+      search: false,
+      ellipsis: true,
+    },
+    {
       title: '结算时间',
       dataIndex: 'settleTime',
       key: 'settleTime',
@@ -1788,15 +1797,6 @@ function PigTable(props: any, ref: any) {
       },
       valueEnum: formatDictData(carSubAttributeList),
       hideInTable: true, //不出现在表格列中
-    },
-    {
-      title: '备注',
-      dataIndex: 'transportInfo',
-      key: 'transportInfo',
-      width: 140,
-      align: align,
-      search: false,
-      ellipsis: true,
     },
     {
       title: '运输单时间',
