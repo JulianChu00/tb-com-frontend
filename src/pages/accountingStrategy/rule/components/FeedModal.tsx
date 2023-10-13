@@ -84,6 +84,7 @@ const FeedModal: React.FC<modalProps> = (props) => {
             options={allLevelLoadingFactory}
             placeholder="请选择或模糊搜索"
             addplaceholder="手动录入选项"
+            changeOnSelect
             status={!record.loadingFactoryName ? 'error' : ''}
             onChange={(val, option) => {
               const current = option?.slice(-1)?.[0];
