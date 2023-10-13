@@ -13,7 +13,7 @@
  * @LastEditTime: 2023-06-01 08:01:36
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
-import { Button, InputRef } from 'antd';
+import { Button, InputRef, Table } from 'antd';
 import type { BaseSelectRef } from 'rc-select';
 import { Modal, Select, Tooltip, message, InputNumber, Spin, Input } from 'antd';
 import { history, useActivate } from 'umi';
@@ -180,6 +180,7 @@ function PigTable(props: any, ref: any) {
   const [carCodeList, setCarCodeList] = useState({}); //车牌号下拉
   const [loading, setLoading] = useState(false); //表格Loading
   const [tableData, setTableData] = useState<DataType[]>([]); //表格数据
+  const [totalRow, setTotalRow] = useState<DataType[]>([]); //合计行数据
   const [initTableData, setInitTableData] = useState<DataType[]>([]); //初始化获取的表格数据
   const [totalData, setTotalData] = useState(0); //表格总数
   const [companyList, setCompanyList] = useState([]); // 所属公司下拉
@@ -214,8 +215,11 @@ function PigTable(props: any, ref: any) {
     const queryParams = getQueryParams(pageProps);
     customerPigList({ ...queryParams }).then((res: any) => {
       if (res.success) {
-        setTableData(res.data || []);
-        setInitTableData(res.data || []);
+        const sourceData = res.data || [];
+        const data = sourceData.filter((val) => val.plateNumber !== '合计');
+        setTableData(data);
+        setTotalRow(sourceData.slice(-1));
+        setInitTableData(data);
         setTotalData(res.total);
         setLoading(false);
       }
@@ -274,6 +278,7 @@ function PigTable(props: any, ref: any) {
       plateNumber,
       specialSwitch,
       transportCreateTime,
+      loadingTime,
       ...restParams
     } = formParams;
     const { pageNum, pageSize } = pageParams;
@@ -291,6 +296,8 @@ function PigTable(props: any, ref: any) {
       settleTimeEnd: settleTime && moment(settleTime[1]).format('YYYY-MM-DD'),
       stateOperateTimeStart: stateOperateTime && moment(stateOperateTime[0]).format('YYYY-MM-DD'),
       stateOperateTimeEnd: stateOperateTime && moment(stateOperateTime[1]).format('YYYY-MM-DD'),
+      loadingTimeStart: loadingTime && moment(loadingTime[0]).format('YYYY-MM-DD'),
+      loadingTimeEnd: loadingTime && moment(loadingTime[1]).format('YYYY-MM-DD'),
       transportCreateTimeStart:
         transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
       transportCreateTimeEnd:
@@ -322,8 +329,10 @@ function PigTable(props: any, ref: any) {
       carrierName,
       stateDesc,
       plateNumber,
+      loadingTime,
       ...restParams
     } = formParams;
+    const newCalcStatus = abnormalStatus || 1;
     const queryParams = {
       ...restParams,
       settleTimeStart: settleTime ? moment(settleTime[0]).format('YYYY-MM-DD') : '',
@@ -332,10 +341,14 @@ function PigTable(props: any, ref: any) {
         ? moment(stateOperateTime[0]).format('YYYY-MM-DD')
         : '',
       stateOperateTimeEnd: stateOperateTime ? moment(stateOperateTime[1]).format('YYYY-MM-DD') : '',
+      loadingTimeStart: loadingTime && moment(loadingTime[0]).format('YYYY-MM-DD'),
+      loadingTimeEnd: loadingTime && moment(loadingTime[1]).format('YYYY-MM-DD'),
       transportCreateTimeStart:
         transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
       transportCreateTimeEnd:
         transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
+      paymentFlag,
+      calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
     };
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
@@ -1003,6 +1016,61 @@ function PigTable(props: any, ref: any) {
       valueEnum: carCodeList,
     },
     {
+      title: '运费归属',
+      dataIndex: 'freightAttributionIdList',
+      key: 'freightAttributionIdList',
+      width: 150,
+      ellipsis: true,
+      align: align,
+      valueType: 'select',
+      valueEnum: formatCarrier2ValueEnum(allCarrier),
+      initialValue: depId ? [depId] : [],
+      fieldProps: {
+        mode: 'multiple',
+        maxTagCount: 1,
+        showSearch: true,
+        optionFilterProp: 'children',
+        filterOption: (input: any, option: any) => (option?.label ?? '').includes(input),
+      },
+      render: (text: string, record: any) => {
+        // 综合部和财务部能修改
+        const isZHBChange = isZHBCheck && record.id === editRowkey; //综合部
+        const isCWBChange = isCWBCheck && record.id === editRowkey; //综合部
+        if (isZHBChange || isCWBChange) {
+          return (
+            <Select
+              showSearch
+              style={{ width: '100%' }}
+              options={allCarrier}
+              value={record.freightAttributionId}
+              labelInValue={true}
+              fieldNames={{ label: 'depName', value: 'depId' }}
+              filterOption={(input, option) => {
+                return option?.depName.toLowerCase().includes(input.toLowerCase());
+              }}
+              onChange={(value) => {
+                handleInputChange(value, 'freightAttributionId', record.id);
+              }}
+            />
+          );
+        }
+        return <span>{record.freightAttributionName}</span>;
+      },
+    },
+    {
+      title: '装货时间',
+      dataIndex: 'loadingTime',
+      key: 'loadingTime',
+      width: 100,
+      ellipsis: false,
+      align: align,
+      hideInTable: true,
+      valueType: 'dateRange',
+      fieldProps: {
+        ranges: { ...DATE_RANGE },
+      },
+    },
+    {
       title: '货物数据',
       align: align,
       search: false,
@@ -1047,48 +1115,6 @@ function PigTable(props: any, ref: any) {
           },
         },
       ],
-    },
-    {
-      title: '运费归属',
-      dataIndex: 'freightAttributionIdList',
-      key: 'freightAttributionIdList',
-      width: 150,
-      ellipsis: true,
-      align: align,
-      valueType: 'select',
-      valueEnum: formatCarrier2ValueEnum(allCarrier),
-      initialValue: depId ? [depId] : [],
-      fieldProps: {
-        mode: 'multiple',
-        maxTagCount: 1,
-        showSearch: true,
-        optionFilterProp: 'children',
-        filterOption: (input: any, option: any) => (option?.label ?? '').includes(input),
-      },
-      render: (text: string, record: any) => {
-        // 综合部和财务部能修改
-        const isZHBChange = isZHBCheck && record.id === editRowkey; //综合部
-        const isCWBChange = isCWBCheck && record.id === editRowkey; //综合部
-        if (isZHBChange || isCWBChange) {
-          return (
-            <Select
-              showSearch
-              style={{ width: '100%' }}
-              options={allCarrier}
-              value={record.freightAttributionId}
-              labelInValue={true}
-              fieldNames={{ label: 'depName', value: 'depId' }}
-              filterOption={(input, option) => {
-                return option?.depName.toLowerCase().includes(input.toLowerCase());
-              }}
-              onChange={(value) => {
-                handleInputChange(value, 'freightAttributionId', record.id);
-              }}
-            />
-          );
-        }
-        return <span>{record.freightAttributionName}</span>;
-      },
     },
     {
       title: '里程数据（单位：公里-KM）',
@@ -1601,6 +1627,15 @@ function PigTable(props: any, ref: any) {
       },
     },
     {
+      title: '备注',
+      dataIndex: 'transportInfo',
+      key: 'transportInfo',
+      width: 140,
+      align: align,
+      search: false,
+      ellipsis: true,
+    },
+    {
       title: '结算时间',
       dataIndex: 'settleTime',
       key: 'settleTime',
@@ -1916,6 +1951,133 @@ function PigTable(props: any, ref: any) {
     //   },
     // },
   ];
+  const totalRows = ({
+    plateNumber,
+    totalPigNum,
+    totalMileage,
+    navigationMileage,
+    heavyVehicleMileage,
+    loadedVehicleNavigationMileage,
+    settlementMileage,
+    carWashingFee,
+    cateringFee,
+    hotelExpense,
+    ureaFee,
+    tollInAdvance,
+    fuelInAdvance,
+    heavyVehicleToll,
+    idleExpenses,
+    otherExpenses,
+    shuntingFee,
+    ventingFee,
+    emptyFee,
+    rentalFee,
+    mileageFee,
+    lossPenalty,
+    total,
+  }: any) => (
+    <Table.Summary fixed>
+      <Table.Summary.Row>
+        <Table.Summary.Cell align="center" index={0} />
+        <Table.Summary.Cell align="center" index={1}>
+          {plateNumber}
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={2}>
+          -
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={3}>
+          -
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={4}>
+          -
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={5}>
+          -
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={6}>
+          -
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={7}>
+          <span>{totalPigNum}头</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={8}>
+          <span>{totalMileage}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={9}>
+          <span>{navigationMileage}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={10}>
+          <span>{heavyVehicleMileage}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={11}>
+          <span>{loadedVehicleNavigationMileage}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={12}>
+          <span>{settlementMileage}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={13}>
+          <span>{carWashingFee}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={14}>
+          <span>{cateringFee}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={15}>
+          <span>{hotelExpense}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={16}>
+          <span>{ureaFee}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={17}>
+          <span>{tollInAdvance}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={18}>
+          <span>{fuelInAdvance}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={19}>
+          <span>{heavyVehicleToll}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={20}>
+          <span>{idleExpenses}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={21}>
+          <span>{otherExpenses}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={22}>
+          <span>{shuntingFee}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={23}>
+          <span>{ventingFee}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={24}>
+          <span>{emptyFee}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={25}>
+          <span>{rentalFee}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={26}>
+          <span>{mileageFee}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={27}>
+          -
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={28}>
+          <span>{lossPenalty}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={29}>
+          <span>{total}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={30}>
+          -
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={31}>
+          -
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={32}>
+          -
+        </Table.Summary.Cell>
+      </Table.Summary.Row>
+    </Table.Summary>
+  );
   const filterAbnormal = () => {
     setAbnormalStatus(abnormalStatus == 1 ? 2 : 1);
     queryCarrierPigList({ calcStatus: abnormalStatus == 1 ? 2 : 1 });
@@ -2061,6 +2223,9 @@ function PigTable(props: any, ref: any) {
         dataSource={tableData}
         onSubmit={handleSubmit}
         onReset={handleReset}
+        summary={() => {
+          return totalRow?.length ? totalRows(totalRow[0]) : null;
+        }}
         // onRow={(record) => {
         //   return {
         //     // 鼠标移入行
