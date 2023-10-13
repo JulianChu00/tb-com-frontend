@@ -273,6 +273,7 @@ function FeedTable(props: any, ref: any) {
       const paramsItem = formParams[combinationParams[key]];
       queryParams[key] = paramsItem && Array.isArray(paramsItem) ? paramsItem.toString() : [];
     }
+    queryParams.carParentPropertyCodeList = '2';
     return queryParams;
   };
   // 查询列表
@@ -438,6 +439,7 @@ function FeedTable(props: any, ref: any) {
       const paramsItem = formParams[combinationParams[key]];
       queryParams[key] = paramsItem || [];
     }
+    queryParams.carParentPropertyCodeList = '2';
     // 如果是点击当前行操作
     // 优先考虑行操作  其次是勾选数据 再次是查询参数
     const params = record?.id
