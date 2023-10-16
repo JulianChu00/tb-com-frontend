@@ -953,27 +953,29 @@ export default function TransportOrderDetail(props: object) {
           <CheckCircleFilled style={{ fontSize: 60, color: 'rgb(58, 184, 76)' }} />
           <div className={styles.text}>操作成功</div>
         </div>
-        <div>
-          <div>结算单已经生成，查看请点击：</div>
-          {settleList.map(({ id, settleNo, calcStatus, remark, settleTypeCode }) => {
-            return (
-              <div key={id}>
-                {remark}：
-                <Button
-                  type="link"
-                  style={{ textDecoration: 'underline' }}
-                  danger={calcStatus !== '正常'}
-                  size="small"
-                  href={toSettlePage({ remark, settleNo, settleTypeCode })}
-                  target="_blank"
-                >
-                  {settleNo}
-                  {calcStatus == '正常' ? '' : '结算异常'}
-                </Button>
-              </div>
-            );
-          })}
-        </div>
+        {settleList?.length ? (
+          <div>
+            <div>结算单已经生成，查看请点击：</div>
+            {settleList.map(({ id, settleNo, calcStatus, remark, settleTypeCode }) => {
+              return (
+                <div key={id}>
+                  {remark}：
+                  <Button
+                    type="link"
+                    style={{ textDecoration: 'underline' }}
+                    danger={calcStatus !== '正常'}
+                    size="small"
+                    href={toSettlePage({ remark, settleNo, settleTypeCode })}
+                    target="_blank"
+                  >
+                    {settleNo}
+                    {calcStatus == '正常' ? '' : '结算异常'}
+                  </Button>
+                </div>
+              );
+            })}
+          </div>
+        ) : null}
       </Modal>
       {/* 回退确认弹窗 */}
       <Modal {...cancelProps} style={{ textAlign: 'center' }}>

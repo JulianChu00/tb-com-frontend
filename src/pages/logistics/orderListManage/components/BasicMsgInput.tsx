@@ -57,13 +57,12 @@ export default function BasicMsgInput(props: any) {
   const getUserRegionList = () => {
     getOwnRoleRegionList().then((res: any) => {
       if (res.code == 200) {
-        const data: any = res.data;
-        const newObj = data.concat([{ deptId: '-1', deptName: '外部客户' }]);
-        newObj.forEach((item: any) => {
+        const data: any = res.data || [];
+        data?.forEach((item: any) => {
           item.value = `${item.deptId}`;
           item.label = item.deptName;
         });
-        setAllRegions(newObj);
+        setAllRegions(data);
       }
     });
   };
@@ -103,6 +102,7 @@ export default function BasicMsgInput(props: any) {
                 options={allLevelLoadingFactory}
                 placeholder="请选择或模糊搜索"
                 addplaceholder="手动录入选项"
+                changeOnSelect
                 status={!editable || orderInfo.unloadingFarmId ? '' : 'error'}
                 onChange={(value, option) => changeUnLoadingFarm(option)}
                 getOptions={getUnloadingFarmOptions}
