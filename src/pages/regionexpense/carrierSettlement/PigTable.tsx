@@ -164,7 +164,7 @@ function PigTable(props: any, ref: any) {
   const inputRef = useRef<InputRef>(null);
   const selectRef = useRef<BaseSelectRef>(null);
 
-  const { stateCodeList, from } = history.location?.query;
+  const { stateCodeList, from, settleNo } = history.location?.query;
   const { currentUser, activeKey } = props;
   const currentUserRole = currentUser.roles || [];
   const currentUserDepts = currentUser.depts || [];
@@ -412,12 +412,12 @@ function PigTable(props: any, ref: any) {
   };
   useEffect(() => {
     if (from) {
-      formRef.current?.setFieldsValue({ stateDesc: stateCodeList.split(',') });
-      refreshData();
+      formRef.current?.setFieldsValue({ stateDesc: stateCodeList?.split(','), settleNo });
       replaceRouteUrl();
     }
+    refreshData();
     return () => {};
-  }, [from, stateCodeList]);
+  }, [from, stateCodeList, settleNo, paymentFlag]);
   useEffect(() => {
     // queryCarrierPigList();
     getAllCarrier();
@@ -429,11 +429,6 @@ function PigTable(props: any, ref: any) {
       setYData(getResidueHeightByDOMRect(activeKey));
     }, 0);
   }, []);
-  useEffect(() => {
-    refreshData();
-    return () => {};
-  }, [paymentFlag]);
-
   // 获取所属公司
   const getCompanyList = async () => {
     const res: any = (await getCompanyOrigin()) || {};

@@ -88,7 +88,7 @@ export default function DispatchTableDetail(props: any) {
       },
     },
     {
-      title: '里程(KM)',
+      title: '码表里程(KM)',
       dataIndex: 'mileageValue',
       key: 'mileageValue',
       align: 'center',

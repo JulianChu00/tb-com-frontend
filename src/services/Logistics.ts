@@ -226,6 +226,22 @@ export const stateFallback = async (params: any) => {
 export const getSapCostCenterList = async (params: any) => {
   return await apiGet(`/logistics/carrier/getSapCostCenterList`, params);
 };
+// 是否存在结算规则查询
+export const confirmOrderQueryRule = async (params: any) => {
+  return await apiPost(`/logistics/transportOrder/confirmOrderQueryRule`, params);
+};
+// 运输单查询结算单
+export const querySettleByTransportOrderNo = async (params: any) => {
+  return await apiGet(`/logistics/transportOrder/querySettleByTransportOrderNo`, params);
+};
+// 运输单车辆信息查询
+export const queryCarByPlateNumber = async (params: any) => {
+  return await apiGet(`/logistics/car/queryCarByPlateNumber`, params);
+};
+// 运输单车辆更新信息
+export const updateCarInfoByTransportOrderNo = async (params: any) => {
+  return await apiPost(`/logistics/transportOrder/updateCarInfoByTransportOrderNo`, params);
+};
 // ---------------非冷链运输单结束--------------------
 
 // ------------------冷链部分开始--------------------

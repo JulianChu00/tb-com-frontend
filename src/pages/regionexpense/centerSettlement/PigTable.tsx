@@ -23,7 +23,7 @@ import ProTable from '@ant-design/pro-table';
 import styles from '../../expense/expenseStyle.less';
 import styles1 from '@/pages/commonStyle.less';
 import moment from 'moment';
-import { openNewRoute } from '@/utils/utils';
+import { openNewRoute, replaceRouteUrl } from '@/utils/utils';
 import { getRolesAuthority } from '@/utils/utils';
 import { DEFAULT_ROLE } from '../common';
 
@@ -150,7 +150,7 @@ function formatCompanyData(data: any) {
 let timeout: ReturnType<typeof setTimeout> | null;
 let currentValue: string;
 function PigTable(props: any, ref: any) {
-  const { depId, depName } = history.location?.query;
+  const { depId, depName, stateCodeList, from, settleNo } = history.location?.query;
 
   useImperativeHandle(ref, () => ({
     handleSapSave,
@@ -162,7 +162,6 @@ function PigTable(props: any, ref: any) {
   });
   const inputRef = useRef<InputRef>(null);
   const selectRef = useRef<BaseSelectRef>(null);
-
   const { currentUser, activeKey } = props;
   const currentUserRole = currentUser.roles || [];
   const currentUserDepts = currentUser.depts || [];
@@ -427,10 +426,15 @@ function PigTable(props: any, ref: any) {
     }, 0);
   }, []);
   useEffect(() => {
-    refreshData();
+    if (from) {
+      formRef.current?.setFieldsValue({ stateDesc: stateCodeList?.split(','), settleNo });
+      replaceRouteUrl();
+    }
+    setTimeout(() => {
+      refreshData();
+    }, 0);
     return () => {};
-  }, [paymentFlag]);
-
+  }, [from, stateCodeList, settleNo, paymentFlag]);
   // 获取所属公司
   const getCompanyList = async () => {
     const res: any = (await getCompanyOrigin()) || {};
