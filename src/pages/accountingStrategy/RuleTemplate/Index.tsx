@@ -23,8 +23,7 @@ export default function Index() {
   const getUserRegionList = () => {
     getOwnRoleRegionList().then((res: any) => {
       if (res.code == 200) {
-        const newObj = res.data.filter((val) => val.email != '1' && val.email != '2');
-        setDeptList(newObj);
+        setDeptList(res.data || []);
       }
     });
   };

@@ -42,7 +42,7 @@ export default function BasicMsgInput(props: any) {
     getOwnRoleRegionList().then((res: any) => {
       if (res.code == 200) {
         const data: any = res.data || [];
-        data?.forEach((item: any) => {
+        data.forEach((item: any) => {
           item.value = `${item.deptId}`;
           item.label = item.deptName;
         });
