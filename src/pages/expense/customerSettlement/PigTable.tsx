@@ -134,7 +134,7 @@ function formatCompanyData(data: any) {
 }
 
 function PigTable(props: any, ref: any) {
-  const { depId, depName, stateCodeList, from } = history.location?.query;
+  const { depId, depName, stateCodeList, from, settleNo } = history.location?.query;
 
   useImperativeHandle(ref, () => ({
     handleSapSave,
@@ -365,12 +365,12 @@ function PigTable(props: any, ref: any) {
   }, []);
   useEffect(() => {
     if (from) {
-      formRef.current?.setFieldsValue({ stateDesc: stateCodeList.split(',') });
+      formRef.current?.setFieldsValue({ stateDesc: stateCodeList?.split(','), settleNo });
       refreshData();
       replaceRouteUrl();
     }
     return () => {};
-  }, [from, stateCodeList]);
+  }, [from, stateCodeList, settleNo]);
   // 获取所属公司
   const getCompanyList = async () => {
     const res: any = (await getCompanyOrigin()) || {};

@@ -14,7 +14,7 @@ import ProTable from '@ant-design/pro-table';
 import styles1 from '@/pages/commonStyle.less';
 import styles from '../expenseStyle.less';
 import moment from 'moment';
-import { openNewRoute } from '@/utils/utils';
+import { openNewRoute, replaceRouteUrl } from '@/utils/utils';
 
 import {
   useCallbackState,
@@ -133,7 +133,7 @@ function formatCompanyData(data: any) {
   return obj;
 }
 function FeedTable(props: any, ref: any) {
-  const { stateCodeList, from } = history.location?.query;
+  const { stateCodeList, from, settleNo } = history.location?.query;
   useImperativeHandle(ref, () => ({
     handleSapSave,
   }));
@@ -312,12 +312,12 @@ function FeedTable(props: any, ref: any) {
   }, []);
   useEffect(() => {
     if (from) {
-      formRef.current?.setFieldsValue({ stateDesc: stateCodeList.split(',') });
+      formRef.current?.setFieldsValue({ stateDesc: stateCodeList?.split(','), settleNo });
       refreshData();
       replaceRouteUrl();
     }
     return () => {};
-  }, [from, stateCodeList]);
+  }, [from, stateCodeList, settleNo]);
   // 获取所属公司
   const getCompanyList = async () => {
     const res: any = (await getCompanyOrigin()) || {};

@@ -297,7 +297,7 @@ export default function DispatchTableDetail(props: any) {
       },
     },
     {
-      title: '里程',
+      title: '码表里程',
       dataIndex: 'mileageRequired',
       key: 'mileageRequired',
       align: 'center',
@@ -361,13 +361,13 @@ export default function DispatchTableDetail(props: any) {
       width: 100,
       fixed: 'right',
       render: (text: any, record: any, index: number) => {
-         // 找出所有装货点
-         const loadingFarmArr = dataSource.filter((it) => it.nodeType == 1);
-         // 找出所有卸货点
-         const unLoadingFarmArr = dataSource.filter((it) => it.nodeType == 2);
+        // 找出所有装货点
+        const loadingFarmArr = dataSource.filter((it) => it.nodeType == 1);
+        // 找出所有卸货点
+        const unLoadingFarmArr = dataSource.filter((it) => it.nodeType == 2);
         // if (['装货点', '卸货点'].includes(record.orderNodeName)) {
-          // d第一个装货点、卸货点能操作
-        if (record.id===loadingFarmArr[0].id ||record.id===unLoadingFarmArr[0].id ) {
+        // d第一个装货点、卸货点能操作
+        if (record.id === loadingFarmArr[0].id || record.id === unLoadingFarmArr[0].id) {
           return (
             <>
               {editable && ['1', '4'].includes(orderStatusObj.orderStatus) ? (

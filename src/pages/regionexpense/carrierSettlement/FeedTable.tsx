@@ -11,12 +11,12 @@ import type { BaseSelectRef } from 'rc-select';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Spin, Input, Space } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
-import { useActivate } from 'umi';
+import { useActivate, history } from 'umi';
 import ProTable from '@ant-design/pro-table';
 import styles1 from '@/pages/commonStyle.less';
 import styles from '../../expense/expenseStyle.less';
 import moment from 'moment';
-import { openNewRoute } from '@/utils/utils';
+import { openNewRoute, replaceRouteUrl } from '@/utils/utils';
 import { getRolesAuthority } from '@/utils/utils';
 import { DEFAULT_ROLE } from '../common';
 import { LoadingG } from '@/components/Loading';
@@ -147,6 +147,7 @@ function FeedTable(props: any, ref: any) {
     handleSapSave,
   }));
 
+  const { stateCodeList, from, settleNo } = history.location?.query;
   // 缓存组件激活时触发
   useActivate(() => {
     if (!sessionStorage.getItem('alive')) handleReset();
@@ -327,9 +328,13 @@ function FeedTable(props: any, ref: any) {
     }, 0);
   }, []);
   useEffect(() => {
+    if (from) {
+      formRef.current?.setFieldsValue({ stateDesc: stateCodeList?.split(','), settleNo });
+      replaceRouteUrl();
+    }
     refreshData();
     return () => {};
-  }, [paymentFlag]);
+  }, [from, stateCodeList, settleNo, paymentFlag]);
   // 获取所属公司
   const getCompanyList = async () => {
     const res: any = (await getCompanyOrigin()) || {};
