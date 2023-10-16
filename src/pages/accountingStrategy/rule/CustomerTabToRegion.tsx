@@ -86,8 +86,7 @@ export default function CustomerTab() {
   const getUserRegionList = () => {
     getOwnRoleRegionList().then((res: any) => {
       if (res.code == 200) {
-        const newObj = res.data.concat([{ deptId: '-1', deptName: '外部客户' }]);
-        setDeptList(newObj);
+        setDeptList(res.data || []);
       }
     });
   };
