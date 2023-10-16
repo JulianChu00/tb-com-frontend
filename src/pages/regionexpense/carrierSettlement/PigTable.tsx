@@ -183,6 +183,7 @@ function PigTable(props: any, ref: any) {
   const [carCodeList, setCarCodeList] = useState({}); //车牌号下拉
   const [loading, setLoading] = useState(false); //表格Loading
   const [tableData, setTableData] = useState<DataType[]>([]); //表格数据
+  const [totalRow, setTotalRow] = useState<DataType[]>([]); //合计行数据
   const [initTableData, setInitTableData] = useState<DataType[]>([]); //初始化获取的表格数据
   const [totalData, setTotalData] = useState(0); //表格总数
   const [companyList, setCompanyList] = useState([]); // 所属公司下拉
@@ -219,8 +220,11 @@ function PigTable(props: any, ref: any) {
     carrierPigList({ ...queryParams })
       .then((res: any) => {
         if (res.success) {
-          setTableData(res.data || []);
-          setInitTableData(res.data || []);
+          const sourceData = res.data || [];
+          const data = sourceData.filter((val) => val.plateNumber !== '合计');
+          setTableData(data);
+          setTotalRow(sourceData.slice(-1));
+          setInitTableData(data);
           setTotalData(res.total);
           setLoading(false);
         }
@@ -1069,19 +1073,19 @@ function PigTable(props: any, ref: any) {
         filterOption: (input: any, option: any) => (option?.label ?? '').includes(input),
       },
     },
-    // {
-    //   title: '装货时间',
-    //   dataIndex: 'loadingTime',
-    //   key: 'loadingTime',
-    //   width: 100,
-    //   ellipsis: false,
-    //   align: align,
-    //   hideInTable: true,
-    //   valueType: 'dateRange',
-    //   fieldProps: {
-    //     ranges: { ...DATE_RANGE },
-    //   },
-    // },
+    {
+      title: '装货时间',
+      dataIndex: 'loadingTime',
+      key: 'loadingTime',
+      width: 100,
+      ellipsis: false,
+      align: align,
+      hideInTable: true,
+      valueType: 'dateRange',
+      fieldProps: {
+        ranges: { ...DATE_RANGE },
+      },
+    },
     {
       title: '结算单号',
       dataIndex: 'settleNo',
@@ -1676,6 +1680,15 @@ function PigTable(props: any, ref: any) {
       },
     },
     {
+      title: '备注',
+      dataIndex: 'transportInfo',
+      key: 'transportInfo',
+      width: 140,
+      align: align,
+      search: false,
+      ellipsis: true,
+    },
+    {
       title: '结算时间',
       dataIndex: 'settleTime',
       key: 'settleTime',
@@ -1811,14 +1824,6 @@ function PigTable(props: any, ref: any) {
     //   },
     //   hideInTable: true, //不出现在表格列中
     // },
-    // {
-    //   title: '备注',
-    //   dataIndex: 'remark',
-    //   key: 'remark',
-    //   width: 140,
-    //   align: align,
-    //   search: false,
-    // },
     {
       title: '操作',
       dataIndex: 'action',
@@ -1946,6 +1951,133 @@ function PigTable(props: any, ref: any) {
       },
     },
   ];
+  const totalRows = ({
+    plateNumber,
+    totalPigNum,
+    totalMileage,
+    navigationMileage,
+    heavyVehicleMileage,
+    loadedVehicleNavigationMileage,
+    settlementMileage,
+    carWashingFee,
+    cateringFee,
+    hotelExpense,
+    ureaFee,
+    otherExpenses,
+    tollInAdvance,
+    fuelInAdvance,
+    heavyVehicleToll,
+    shuntingFee,
+    ventingFee,
+    emptyFee,
+    rentalFee,
+    subsidyFee,
+    lossPenalty,
+    total,
+  }: any) => (
+    <Table.Summary fixed>
+      <Table.Summary.Row>
+        <Table.Summary.Cell align="center" index={0} />
+        <Table.Summary.Cell align="center" index={1}>
+          {plateNumber}
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={2}>
+          -
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={3}>
+          -
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={4}>
+          -
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={5}>
+          -
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={6}>
+          -
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={7}>
+          -
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={8}>
+          <span>{totalPigNum}头</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={9}>
+          <span>{totalMileage}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={10}>
+          <span>{navigationMileage}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={11}>
+          <span>{heavyVehicleMileage}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={12}>
+          <span>{loadedVehicleNavigationMileage}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={13}>
+          <span>{settlementMileage}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={14}>
+          <span>{carWashingFee}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={15}>
+          <span>{cateringFee}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={16}>
+          <span>{hotelExpense}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={17}>
+          <span>{ureaFee}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={18}>
+          <span>{otherExpenses}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={19}>
+          <span>{tollInAdvance}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={20}>
+          <span>{fuelInAdvance}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={21}>
+          <span>{heavyVehicleToll}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={22}>
+          <span>{shuntingFee}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={23}>
+          <span>{ventingFee}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={24}>
+          <span>{emptyFee}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={25}>
+          <span>{rentalFee}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={26}>
+          <span>{subsidyFee}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={27}>
+          <span>{lossPenalty}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={28}>
+          <span>{total}</span>
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={29}>
+          -
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={30}>
+          -
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={31}>
+          -
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={32}>
+          -
+        </Table.Summary.Cell>
+      </Table.Summary.Row>
+    </Table.Summary>
+  );
+
   const filterAbnormal = () => {
     setAbnormalStatus(abnormalStatus == 1 ? 2 : 1);
     queryCarrierPigList({ calcStatus: abnormalStatus == 1 ? 2 : 1 });
@@ -2105,55 +2237,9 @@ function PigTable(props: any, ref: any) {
             },
           };
         }}
-        // summary={(pageData) => {
-        //   console.log(pageData);
-        //   const totalRow = pageData?.slice(-1)?.[0] || {};
-        //   pageData.forEach(
-        //     ({
-        //       totalMileage,
-        //       navigationMileage,
-        //       heavyVehicleMileage,
-        //       loadedVehicleNavigationMileage,
-        //       settlementMileage,
-        //       carWashingFee,
-        //       cateringFee,
-        //       hotelExpense,
-        //       ureaFee,
-        //       otherExpenses,
-        //       tollInAdvance,
-        //       fuelInAdvance,
-        //       heavyVehicleToll,
-        //       shuntingFee,
-        //       ventingFee,
-        //       emptyFee,
-        //       rentalFee,
-        //       subsidyFee,
-        //       lossPenalty,
-        //       total,
-        //     }) => {
-        //       totalBorrow += borrow;
-        //       totalRepayment += repayment;
-        //     },
-        //   );
-
-        //   return (
-        //     <>
-        //       <Table.Summary.Row>
-        //         <Table.Summary.Cell index={0}>合计</Table.Summary.Cell>
-        //         <Table.Summary.Cell index={1}>
-        //           <span>{totalBorrow}</span>
-        //         </Table.Summary.Cell>
-        //         <Table.Summary.Cell index={2}>
-        //           <span>{totalRepayment}</span>
-        //         </Table.Summary.Cell>
-        //       </Table.Summary.Row>
-        //     </>
-        //   );
-        // }}
-        // request={(params) => {
-        //   const queryParams = getQueryParams(params);
-        //   return carrierPigList(queryParams);
-        // }}
+        summary={() => {
+          return totalRow?.length ? totalRows(totalRow[0]) : null;
+        }}
       />
       <PaginationIndex
         total={totalData}

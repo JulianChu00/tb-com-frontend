@@ -737,6 +737,7 @@ export default function Index(props: any) {
                   options={allLevelLoadingFactory}
                   placeholder="请选择或模糊搜索"
                   addplaceholder="手动录入选项"
+                  changeOnSelect
                   newValue={{ label: loadingFarm?.label, value: loadingFarm?.value }}
                   onChange={(value, option) => changeLoadingFarm(option)}
                   isHiddenInput={true}

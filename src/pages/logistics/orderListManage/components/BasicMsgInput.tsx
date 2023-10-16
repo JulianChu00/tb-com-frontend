@@ -58,7 +58,7 @@ export default function BasicMsgInput(props: any) {
     getOwnRoleRegionList().then((res: any) => {
       if (res.code == 200) {
         const data: any = res.data || [];
-        data.forEach((item: any) => {
+        data?.forEach((item: any) => {
           item.value = `${item.deptId}`;
           item.label = item.deptName;
         });
@@ -86,6 +86,7 @@ export default function BasicMsgInput(props: any) {
                 options={allLevelLoadingFactory}
                 placeholder="请选择或模糊搜索"
                 addplaceholder="手动录入选项"
+                changeOnSelect
                 status={!editable || orderInfo.loadingFarmId ? '' : 'error'}
                 onChange={(value, option) => changeLoadingFarm(option)}
                 getOptions={getLoadingFarmOptions}
@@ -101,6 +102,7 @@ export default function BasicMsgInput(props: any) {
                 options={allLevelLoadingFactory}
                 placeholder="请选择或模糊搜索"
                 addplaceholder="手动录入选项"
+                changeOnSelect
                 status={!editable || orderInfo.unloadingFarmId ? '' : 'error'}
                 onChange={(value, option) => changeUnLoadingFarm(option)}
                 getOptions={getUnloadingFarmOptions}
