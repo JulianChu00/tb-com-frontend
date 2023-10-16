@@ -239,6 +239,7 @@ export default function DispatchTableDetail(props: any) {
                 options={allLevelLoadingFactory}
                 placeholder="请选择或模糊搜索"
                 addplaceholder="手动录入选项"
+                changeOnSelect
                 displayRender={displayRender}
                 status={!editable || record.orderNodeCode ? '' : 'error'}
                 onChange={(value, option) => changeLoadingFarm(option, index, record)}

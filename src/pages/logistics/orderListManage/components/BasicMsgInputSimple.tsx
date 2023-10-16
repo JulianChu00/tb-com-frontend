@@ -70,6 +70,7 @@ export default function BasicMsgInput(props: any) {
                 options={allLevelLoadingFactory}
                 placeholder="请选择或模糊搜索"
                 addplaceholder="手动录入选项"
+                changeOnSelect
                 status={!editable || orderInfo.loadingFarmId ? '' : 'error'}
                 onChange={(value, option) => changeLoadingFarm(option)}
                 getOptions={getLoadingFarmOptions}
