@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Button, message, Modal, Space, Tooltip, Image, Form, Collapse } from 'antd';
+import { Button, message, Modal, Space, Tooltip, Image, Form, Collapse, Cascader } from 'antd';
 import { history, useActivate } from 'umi';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType } from '@ant-design/pro-table';
@@ -13,14 +13,16 @@ import {
   IMAGE_PATH,
   PAGE_PROPS,
 } from '@/utils/common';
-import { getOwnRoleRegionList } from '@/services/Common';
+import { getAllLevelLoadingFactory, getOwnRoleRegionList } from '@/services/Common';
 import {
   batchCancel,
   batchDelete,
+  fastMergeOrder,
   getModelFile,
   getOrderDetailInfo,
   getOrderList,
   preOrderEditInfo,
+  temporaryTransfer,
 } from '@/services/Logistics';
 
 import UploadFileModal from '@/components/Upload/UploadFileModal';
@@ -30,6 +32,7 @@ import {
   getFormatDate,
   getCurrentDate,
   replaceRouteUrl,
+  getFullPath,
 } from '@/utils/utils';
 import { DATE_RANGE } from '@/utils/common';
 import moment from 'moment';
@@ -40,11 +43,13 @@ import {
   ExclamationCircleOutlined,
   EyeFilled,
   FileTextOutlined,
+  SyncOutlined,
 } from '@ant-design/icons';
 import ChangeTable from './components/ChangeTable';
 import MergeModal from './components/MergeModal';
 import MergeCarTable from './components/MergeCarTable';
-import { uniq } from 'lodash';
+import { divide, uniq } from 'lodash';
+import WeekPlan from './components/WeekPlan';
 const { Panel } = Collapse;
 interface DataType {
   key: React.Key;
@@ -61,6 +66,7 @@ export default function OrderListManage(props: any) {
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [delLoading, setDelLoading] = useState(false); // 批量删除loading
   const [cancelLoading, setCancelLoading] = useState(false); // 批量取消loading
+  const [shortcutLoading, setShortcutLoading] = useState(false); // 快捷合单loading
   const [downLoading, setDownLoading] = useState(false); //下载模板loading
   const [deptNo, setDeptNo] = useState(''); //导出loading
   const [isDelDisabled, setIsDelDisabled] = useState(true); // 删除按钮是否禁用 默认禁用
@@ -69,11 +75,17 @@ export default function OrderListManage(props: any) {
   const [selectedRows, setSelectedRows] = useState<DataType[]>([]); // 已选择的rows
   const [delModal, setDelModal] = useState(false); // 批量删除弹窗
   const [cancelModal, setCancelModal] = useState(false); // 批量取消弹窗
+  const [shortcutModal, setShortcutModal] = useState(false); // 快捷合单弹窗
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [carInfo, setCarInfo] = useState([]);
   const [fillOpen, setFillOpen] = useState(false);
   const [orderDetail, setOrderDetail] = useState<any>({});
   const [fillLoading, setFillLoading] = useState<any>(false);
+  const [changeCarOpen, setChangeCarOpen] = useState(false);
+  const [changeLoading, setChangeLoading] = useState<any>(false);
+  const [unloadingFarm, setUnloadingFarm] = useState<any>([]);
+  const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState<any>([]);
+  const [weekPlanModal, setWeekPlanModal] = useState<any>(false);
 
   const toOrderDetail = (orderNo: any) => {
     sessionStorage.setItem('alive', '1');
@@ -110,7 +122,7 @@ export default function OrderListManage(props: any) {
   const getUserRegionList = () => {
     getOwnRoleRegionList().then((res: any) => {
       if (res.code == 200) {
-        setDeptList(res.data);
+        setDeptList(res.data || []);
       }
     });
   };
@@ -126,10 +138,12 @@ export default function OrderListManage(props: any) {
   useActivate(() => {
     if (!sessionStorage.getItem('alive')) reset();
     getUserRegionList();
+    getAllFactory();
     refreshData();
   });
   useEffect(() => {
     getUserRegionList();
+    getAllFactory();
   }, []);
   useEffect(() => {
     if (from) {
@@ -164,12 +178,39 @@ export default function OrderListManage(props: any) {
     setTableData(copyTable);
     updateData(copyTable, 'orderVehicle');
   };
+  // 获取所有装卸货厂
+  const getAllFactory = () => {
+    getAllLevelLoadingFactory().then((res: any) => {
+      if (res.code === 200) {
+        setAllLevelLoadingFactory(res.data);
+      } else {
+        setAllLevelLoadingFactory([]);
+      }
+    });
+  };
+  // 选择卸货场
+  const changeLoadingFarm = (option: any) => {
+    // const currentFarm: any = option?.slice(-1)?.[0];
+    setUnloadingFarm(option);
+  };
   const columns = [
     // 筛选
     {
       title: '卸货场',
       key: 'unloadingFarm',
+      dataIndex: 'unloadingFarm',
       hideInTable: true,
+      renderFormItem: () => {
+        return (
+          <Cascader
+            options={allLevelLoadingFactory}
+            onChange={(value, option) => changeLoadingFarm(option)}
+            placeholder="选择或模糊搜索"
+            showSearch
+            changeOnSelect
+          />
+        );
+      },
     },
     {
       title: '业务类型',
@@ -184,8 +225,12 @@ export default function OrderListManage(props: any) {
       key: 'orderStatus',
       valueType: 'select',
       valueEnum: logisticsOrderStatusList,
-      initialValue: '0',
+      // initialValue: '0',
       hideInTable: true,
+      fieldProps: {
+        mode: 'multiple',
+        maxTagCount: 2,
+      },
     },
     {
       title: '期望卸货日期',
@@ -319,8 +364,54 @@ export default function OrderListManage(props: any) {
       search: false,
       dataIndex: 'goodsInfo',
       align: 'center',
-      render: (text) => {
-        return <span>{text}</span>;
+      render: (text, record) => {
+        const arr = uniq(record.goodsInfo?.split('，') || []);
+        return !record.goodsInfo ? (
+          text
+        ) : (
+          <>
+            {arr?.length > 1 ? (
+              <Collapse
+                className="site-collapse-custom-collapse"
+                accordion
+                ghost
+                expandIconPosition="end"
+                expandIcon={({ isActive }) => (
+                  <DownOutlined
+                    className="custom-arrow"
+                    style={{ color: '#1890ff' }}
+                    rotate={isActive ? 180 : 0}
+                  />
+                )}
+              >
+                <Panel
+                  header={
+                    <div style={{ whiteSpace: 'nowrap' }}>
+                      <div>{arr?.[0]?.split('-')?.[0] || ''}</div>
+                      <div>{arr?.[0]?.split('-')?.[1] || ''}</div>
+                    </div>
+                  }
+                  key="1"
+                  className="site-collapse-custom-panel"
+                >
+                  {arr?.slice(1, arr?.length).map((val: any) => {
+                    return (
+                      <div key={val} style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
+                        <div>{val?.split('-')?.[0] || ''}</div>
+                        <div>{val?.split('-')?.[1] || ''}</div>
+                      </div>
+                    );
+                  })}
+                </Panel>
+              </Collapse>
+            ) : (
+              <div>
+                <div>{arr?.[0]?.split('-')?.[0] || ''}</div>
+                <div>{arr?.[0]?.split('-')?.[1] || ''}</div>
+              </div>
+            )}
+          </>
+        );
       },
     },
     {
@@ -333,11 +424,22 @@ export default function OrderListManage(props: any) {
     },
     {
       title: '卸货场',
-      width: 140,
+      width: 240,
       ellipsis: true,
       align: 'center',
       search: false,
       dataIndex: 'unloadingFarm',
+      // render: (text: any, record: any) => {
+      //   if (record.unloadingFarmId == '-1') {
+      //     return <span>{text}</span>;
+      //   }
+      //   const fullOption = getFullPath(allLevelLoadingFactory, record.unloadingFarmId);
+      //   fullOption?.shift();
+      //   const path = fullOption?.reduce((a, b) => {
+      //     return a + (a ? '/' : '') + b.label;
+      //   }, '');
+      //   return <span>{path || '-'}</span>;
+      // },
     },
     {
       title: '期望卸货日期',
@@ -371,7 +473,7 @@ export default function OrderListManage(props: any) {
           <a
             style={{ color: '#1890ff', textDecoration: 'underline' }}
             onClick={() => {
-              getOrderDetail(record.orderNo);
+              getOrderDetail(record.orderNo, 'fill');
             }}
           >
             点击补充
@@ -592,6 +694,24 @@ export default function OrderListManage(props: any) {
                 />
               </Tooltip>
             )}
+            {record.orderStatus == '2' ? (
+              <Tooltip
+                title="换车"
+                arrowPointAtCenter
+                destroyTooltipOnHide={{ keepParent: false }}
+                trigger={['hover', 'click']}
+              >
+                <Button
+                  shape="circle"
+                  type="text"
+                  size="small"
+                  icon={<SyncOutlined style={{ color: '#1890ff' }} />}
+                  onClick={() => {
+                    getOrderDetail(record.orderNo, 'changeCar');
+                  }}
+                />
+              </Tooltip>
+            ) : null}
           </Space>
         );
       },
@@ -654,7 +774,7 @@ export default function OrderListManage(props: any) {
     onChange: handleRowSelect,
     fixed: true,
     getCheckboxProps: (record: any) => ({
-      disabled: record.preOrderFlag == 1, // 预订单不支持删除
+      // disabled: record.preOrderFlag == 1, // 预订单不支持删除
       name: record.id,
     }),
   };
@@ -678,6 +798,31 @@ export default function OrderListManage(props: any) {
       })
       .finally(() => {
         setDelLoading(false);
+      });
+  };
+  const handleShortcutConfirm = () => {
+    const noPermisson = selectedRows.some(
+      (val) => val.preOrderFlag != '1' || val.orderStatus != '1',
+    );
+    if (noPermisson) {
+      message.error('选择的单据中有不是预订单或订单状态不是"待处理"的单据，请核对后再操作！');
+      return;
+    }
+    setShortcutModal(false);
+    setShortcutLoading(true);
+    const params = selectedRows.map((val: any) => val.orderNo);
+    fastMergeOrder(params)
+      .then((res: any) => {
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        toOrderDetail(res.data);
+        setSelectedRowKeys([]);
+        setSelectedRows([]);
+      })
+      .finally(() => {
+        setShortcutLoading(false);
       });
   };
   const handleCancelConfirm = () => {
@@ -718,6 +863,17 @@ export default function OrderListManage(props: any) {
     onOk: handleDelConfirm,
     onCancel: () => setDelModal(false),
   };
+  const shortcutProps = {
+    title: '确认快捷合单操作',
+    centered: true,
+    width: 500,
+    closable: false,
+    wrapClassName: styles.wrapBox,
+    visible: shortcutModal,
+    okText: '确认',
+    onOk: handleShortcutConfirm,
+    onCancel: () => setShortcutModal(false),
+  };
   const cancelProps = {
     title: (
       <>
@@ -749,7 +905,12 @@ export default function OrderListManage(props: any) {
     isModalOpen,
     setIsModalOpen,
   };
-  const getOrderDetail = async (orderNo: any) => {
+  const weekPlanModalProps = {
+    weekPlanModal,
+    setWeekPlanModal,
+    defaultUnloadingFarm: unloadingFarm,
+  };
+  const getOrderDetail = async (orderNo: any, type: any) => {
     setLoading(true);
     const result: any = await getOrderDetailInfo({ orderNo: orderNo });
     setLoading(false);
@@ -758,9 +919,56 @@ export default function OrderListManage(props: any) {
       return;
     }
     setOrderDetail(result.data);
-    setFillOpen(true);
+    const map = {
+      fill: setFillOpen,
+      changeCar: setChangeCarOpen,
+    };
+    map[type](true);
   };
+  const onChangeFinish = (values: any) => {
+    const { orderVehicle } = values;
+    if (!orderVehicle?.[0]?.carNo) {
+      // message.warning('请选择调度车辆');
+      setChangeCarOpen(false);
+      return;
+    }
+    setChangeLoading(true);
+    let params: any = [];
+    orderVehicle.forEach((el) => {
+      const exist = orderDetail.orderVehicle.some(
+        (val) => val.carNo + val.transportOrderNo == el.carNo + el.transportOrderNo,
+      );
 
+      if (exist) return;
+      if (['1', '3'].includes(String(orderDetail.orderInfo.dispatchType))) {
+        params = orderDetail.orderVehicle.map((val) => {
+          return {
+            ...el,
+            transportOrderNo: val.transportOrderNo,
+          };
+        });
+        return;
+      }
+      params.push(el);
+    });
+    if (!params.length) {
+      setChangeCarOpen(false);
+      return;
+    }
+    temporaryTransfer(params)
+      .then((res: any) => {
+        if (res.code == 200) {
+          message.success('临时换车成功');
+          setChangeCarOpen(false);
+          refreshData();
+        } else {
+          message.error(res.msg);
+        }
+      })
+      .finally(() => {
+        setChangeLoading(false);
+      });
+  };
   // 选择车辆后回调
   const onCarChange = (car: any) => {
     setCarInfo(car);
@@ -804,6 +1012,14 @@ export default function OrderListManage(props: any) {
         <p>数据一旦删除不可恢复，请谨慎操作！</p>
         <p style={{ color: 'red' }}>异常数据再次导入需修改文件名称</p>
       </Modal>
+      {/* 快捷合单弹窗 */}
+      <Modal {...shortcutProps} style={{ textAlign: 'center' }}>
+        <p>您已选择预订单进行快捷合单操作，请确认单据是否选择正确，合单后原单据将不可操作！</p>
+        <p style={{ color: 'red' }}>
+          注意：如果选择的预订单信息不一致的情况，基本信息从第一个预订单上获取，货物信息合并所有预订单。
+        </p>
+        <p>确认请点击【确认】，若误操作请【取消】！</p>
+      </Modal>
       {/* 批量取消弹窗 */}
       <Modal {...cancelProps} style={{ textAlign: 'center' }}>
         <p>取消订单后，关联的运输单将同时取消，不可编辑且不生成结算单。</p>
@@ -812,6 +1028,8 @@ export default function OrderListManage(props: any) {
       </Modal>
       {/* 合单弹窗 */}
       <MergeModal {...mergeModalProps} />
+      {/* 饲料周计划弹窗 */}
+      <WeekPlan {...weekPlanModalProps} />
       <Modal
         title="补充信息"
         width={800}
@@ -843,7 +1061,40 @@ export default function OrderListManage(props: any) {
           </Form.Item>
         </Form>
       </Modal>
-
+      <Modal
+        title={
+          <div>
+            临时换车【
+            <span style={{ color: 'rgb(226, 23, 23)' }}>
+              用于已经派车，但车辆无法到位或司机不能执行时
+            </span>
+            】
+          </div>
+        }
+        width={900}
+        onCancel={() => setChangeCarOpen(false)}
+        visible={changeCarOpen}
+        destroyOnClose={true}
+        footer={null}
+      >
+        <Form name="basic" onFinish={onChangeFinish} autoComplete="off">
+          <Form.Item label="" name="orderVehicle">
+            {/* 车辆编辑 */}
+            {changeCarOpen ? <MergeCarTable dateSource={orderDetail?.orderVehicle} /> : null}
+          </Form.Item>
+          <div style={{ color: 'rgb(226, 23, 23)', marginBottom: 24 }}>
+            *注意：换车以后，原车辆的运输单会自动变为【已取消】，即不再进行费用结算，请知悉！
+          </div>
+          <Form.Item style={{ textAlign: 'center' }}>
+            <Space>
+              <Button onClick={() => setChangeCarOpen(false)}>取消</Button>
+              <Button type="primary" htmlType="submit" loading={changeLoading}>
+                确认
+              </Button>
+            </Space>
+          </Form.Item>
+        </Form>
+      </Modal>
       <ProTable
         columns={columns}
         loading={useLoading}
@@ -876,9 +1127,30 @@ export default function OrderListManage(props: any) {
             <Button key="merge" type="primary" onClick={() => setIsModalOpen(true)}>
               合单调度
             </Button>
-            {/* <Button key="split" type="primary" onClick={() => setIsModalOpen(true)}>
-              拆单调度
-            </Button> */}
+            <Button
+              key="viewPlan"
+              type="primary"
+              loading={shortcutLoading}
+              onClick={() => {
+                if (!selectedRows.length) {
+                  message.error('请至少选择一条预订单！');
+                  return;
+                }
+                setShortcutModal(true);
+              }}
+            >
+              快捷合单
+            </Button>
+            <Button
+              key="split"
+              type="primary"
+              loading={shortcutLoading}
+              onClick={() => {
+                setWeekPlanModal(true);
+              }}
+            >
+              查看饲料周计划
+            </Button>
           </Space>
         }
         toolBarRender={() => [
@@ -944,10 +1216,11 @@ export default function OrderListManage(props: any) {
           }
           if (formParams.orderType == 0) delete formParams.orderType;
           if (formParams.dataStatus == 0) delete formParams.dataStatus;
-          if (formParams.orderStatus == 0) delete formParams.orderStatus;
+          if (formParams.orderStatus) formParams.orderStatus = formParams.orderStatus.toString();
           if (formParams.urgentStatus == 0) delete formParams.urgentStatus;
           if (formParams.unloadingTime) delete formParams.unloadingTime;
 
+          formParams.unloadingFarm = unloadingFarm?.slice(-1)?.[0]?.label || '';
           formParams.pageNum = params.current ? params.current : 0;
           formParams.pageSize = params.pageSize ? params.pageSize : 10;
           if (deptNo) formParams.deptNo = deptNo;
@@ -960,6 +1233,7 @@ export default function OrderListManage(props: any) {
           setIsDelDisabled(formParams?.dataStatus != 2);
 
           setQueryParams(formParams);
+          localStorage.setItem('orderQuery', JSON.stringify(formParams));
 
           return getOrderList(formParams);
         }}

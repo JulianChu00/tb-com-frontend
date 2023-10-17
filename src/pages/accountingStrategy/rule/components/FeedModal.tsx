@@ -11,6 +11,7 @@ import { useModel } from 'umi';
 import { getOwnRoleRegionList } from '@/services/Common';
 
 import CustomCascader from '@/components/CascaderCustom';
+import { getFullPath } from '@/utils/utils';
 const { confirm } = Modal;
 
 interface modalProps {
@@ -74,48 +75,60 @@ const FeedModal: React.FC<modalProps> = (props) => {
       ellipsis: true,
       align: 'center',
       render: (text: any, record: any) => {
-        return !record.isEditing ? (
-          <span>{text}</span>
-        ) : (
+        if (!record.isEditing) {
+          return <span>{text}</span>;
+        } else {
           <CustomCascader
             style={{ width: '100%' }}
             newValue={{ label: record.loadingFactoryName, value: record.loadingFactoryCode }}
             options={allLevelLoadingFactory}
             placeholder="请选择或模糊搜索"
             addplaceholder="手动录入选项"
+            changeOnSelect
             status={!record.loadingFactoryName ? 'error' : ''}
             onChange={(val, option) => {
               const current = option?.slice(-1)?.[0];
               changeLoadingFarm(record, val, current);
             }}
-          />
-        );
+          />;
+        }
       },
     },
     {
       title: '卸货场名称',
       dataIndex: 'unloadingFactoryName',
       key: 'unloadingFactoryName',
-      width: 160,
+      width: 260,
       ellipsis: true,
       align: 'center',
       render: (text: any, record: any) => {
-        return !record.isEditing ? (
-          <span>{text}</span>
-        ) : (
-          <CustomCascader
-            style={{ width: '100%' }}
-            newValue={{ label: record.unloadingFactoryName, value: record.unloadingFactoryCode }}
-            options={allLevelLoadingFactory}
-            placeholder="请选择或模糊搜索"
-            addplaceholder="手动录入选项"
-            status={!record.unloadingFactoryName ? 'error' : ''}
-            onChange={(val, option) => {
-              const current = option?.slice(-1)?.[0];
-              changeUnLoadingFarm(record, val, current);
-            }}
-          />
-        );
+        if (!record.isEditing) {
+          if (record.unloadingFactoryCode == '-1') {
+            return <span>{text}</span>;
+          }
+          const fullOption = getFullPath(allLevelLoadingFactory, record.unloadingFactoryCode);
+          fullOption?.shift();
+          const path = fullOption?.reduce((a, b) => {
+            return a + (a ? '/' : '') + b.label;
+          }, '');
+          return <span>{path}</span>;
+        } else {
+          return (
+            <CustomCascader
+              style={{ width: '100%' }}
+              newValue={{ label: record.unloadingFactoryName, value: record.unloadingFactoryCode }}
+              options={allLevelLoadingFactory}
+              placeholder="请选择或模糊搜索"
+              addplaceholder="手动录入选项"
+              changeOnSelect
+              status={!record.unloadingFactoryName ? 'error' : ''}
+              onChange={(val, option) => {
+                const current = option?.slice(-1)?.[0];
+                changeUnLoadingFarm(record, val, current);
+              }}
+            />
+          );
+        }
       },
     },
   ];

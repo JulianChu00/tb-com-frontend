@@ -60,7 +60,7 @@ export const urgentStatusList = {
 };
 // 物流订单状态
 export const logisticsOrderStatusList = {
-  0: '全部',
+  // 0: '全部',
   1: '待处理',
   2: '进行中',
   3: '已完成',
@@ -147,7 +147,7 @@ export const defaultOrderData = {
       productLevel: null,
       goodsName: null,
       goodsType: null,
-      goodsNumber: 0,
+      goodsNumber: 1,
       goodsAvgWeight: 0,
       customerName: null,
       customerTelephone: null,
@@ -487,3 +487,11 @@ export const PAGE_PROPS = {
   size: 'small',
   showSizeChanger: true,
 };
+export const driverStatusList = [
+  { label: '司机待接单', value: '1' },
+  { label: '司机待发车', value: '2' },
+  { label: '运输进行中', value: '3' },
+  { label: '运输已完成', value: '4' },
+  { label: '订单已取消', value: '5' },
+  { label: '订单已失效', value: '6' },
+]

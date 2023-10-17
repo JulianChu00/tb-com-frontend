@@ -4,11 +4,11 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-09-06 17:01:18
+ * @LastEditTime: 2023-09-28 13:45:22
  */
 import { useState, useEffect, useRef } from 'react';
 import { LeftOutlined } from '@ant-design/icons';
-import { Space, Button, Modal, message, notification } from 'antd';
+import { Space, Button, Modal, message, notification, Form } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import BasicMag from './components/BasicMag';
 import BasicMsgCollapse from './components/BasicMsgCollapse';
@@ -22,6 +22,7 @@ import {
   getOrderDetailInfo,
   orderBack,
   queryGroupTransportGoods,
+  temporaryTransfer,
 } from '@/services/Logistics';
 import { Loading } from '@/components/Loading';
 import { history } from 'umi';
@@ -37,11 +38,13 @@ import {
 import { logisticsOrderStatusList, defaultOrderData } from '@/utils/common';
 import ScheduleSuccess from '@/components/OrderDialog/ScheduleSuccess';
 import EditOrder from '@/components/OrderDialog/EditOrder';
-import { cloneDeep, uniqBy } from 'lodash';
+import { cloneDeep, divide, uniqBy } from 'lodash';
 import { getAllLevelLoadingFactory } from '@/services/Common';
 import DraggableModal from './components/DraggableModal';
 import FlexibleSchedue from './components/FlexibleSchedue';
-
+import { getAllDicts } from '@/services/System';
+import MergeCarTable from './components/MergeCarTable';
+import { getFullPath } from '@/utils/utils';
 interface OrderStatusObjProps {
   orderStatus: any;
   dataStatus: string | number;
@@ -79,6 +82,10 @@ export default function DispatchPage(props: object) {
   const [view, setView] = useState(false);
   const [loadingFarmDesc, setLoadingFarmDesc] = useState(null);
   const [unloadingFarmDesc, setUnloadingFarmDesc] = useState(null);
+  const [changeCarOpen, setChangeCarOpen] = useState(false);
+  const [fillLoading, setFillLoading] = useState<any>(false);
+  const [carInfo, setCarInfo] = useState([]);
+
   const [DialogObj, setDialogObj] = useState({
     msg: '',
     transportOrderNo: '',
@@ -112,13 +119,28 @@ export default function DispatchPage(props: object) {
 
     result.data.orderInfo.belongRegionId = result.data.orderInfo?.deptNo;
     result.data.orderInfo.belongRegion = result.data.orderInfo?.deptName;
+    if (result.data.orderInfo.unloadingFarmId && !result.data.orderInfo.unloadingFarmDesc) {
+      const fullOption = getFullPath(allLevelLoadingFactory, result.data.orderInfo.unloadingFarmId);
+      fullOption?.shift();
+      const path = fullOption?.reduce((a, b) => {
+        return a + (a ? '/' : '') + b.label;
+      }, '');
+      result.data.orderInfo.unloadingFarmDesc = path;
+    }
     // 可编辑  且装货时间为空时 给默认值：当天早上6点
     if (editable) {
-      const unloadingTime = result.data.orderInfo?.unloadingTime || '';
+      const unloadingTime = result.data.orderInfo?.unloadingTime || ''; //卸货日期
       const defaultTime = unloadingTime
         ? moment(new Date(unloadingTime)).format('YYYY-MM-DD 06:00:00')
         : '';
       result.data.orderInfo.loadingTime = result.data.orderInfo.loadingTime || defaultTime;
+      // const loadingTime = result.data.orderInfo.loadingTime || defaultTime; //装货日期
+      // // 装货时间在当前日期之前  就置空
+      // if (moment(loadingTime) <= moment()) {
+      //   result.data.orderInfo.loadingTime = '';
+      // } else {
+      //   result.data.orderInfo.loadingTime = loadingTime;
+      // }
     }
     // 如果是未合并的预订单，则初始化一份车辆，节点默认数据
     if (result.data.orderInfo?.preOrderFlag == 1 && result.data.orderInfo?.mergeStatus != 1) {
@@ -175,6 +197,12 @@ export default function DispatchPage(props: object) {
     getOrderDetail();
     getAllFactory();
     window.scrollTo({ top: 0 }); // 勿删
+    getAllDicts().then((res: any) => {
+      if (res.code == 200) {
+        const { data = {} } = res;
+        localStorage.setItem('allDicts', JSON.stringify(data));
+      }
+    });
     // 监听页面卸载，关闭通知
     return () => {
       notification?.close('changeNotification');
@@ -212,6 +240,7 @@ export default function DispatchPage(props: object) {
     setLoadingFarmDesc(str);
   };
   const getUnloadingFarmOptions = (options) => {
+    options?.shift();
     const str = options?.reduce((a: any, b: any) => {
       return a + (a ? '/' : '') + b.label;
     }, '');
@@ -424,6 +453,8 @@ export default function DispatchPage(props: object) {
       // eslint-disable-next-line @typescript-eslint/no-unused-expressions
       // carrierForm && (await carrierForm.validateFields());
       const params = handleParams(orderDetail);
+      // 一车多卸，一车多派的订单取消再调度时，需要去重车辆信息
+      params.orderVehicle = uniqBy(params.orderVehicle, 'carNo');
       const result: any = await orderSchedule(params);
       setLoading(false);
       if (result.code !== 200) {
@@ -558,6 +589,9 @@ export default function DispatchPage(props: object) {
     const phoneReg = /^(13[0-9]|14[01456879]|15[0-35-9]|16[2567]|17[0-8]|18[0-9]|19[0-35-9])\d{8}$/;
     return new Promise<void>((resolve, reject) => {
       const { orderVehicle, orderInfo, orderGoods, orderNode } = orderDetail;
+      if (!orderVehicle.length) {
+        return reject('请添加车辆信息');
+      }
       orderVehicle.forEach((ele: any) => {
         if (!(ele.carNo && ele.carrierName && ele.driverName && ele.telephone)) {
           return reject('车辆重新选择或者更新数据');
@@ -732,10 +766,20 @@ export default function DispatchPage(props: object) {
   // 接上一步继续操作
   const handleGoOn = (type: string) => {
     if (type === 'schedule') {
+      // if (moment(orderDetail?.orderInfo?.loadingTime) <= moment()) {
+      //   message.error('装货时间需晚于调度时间，请重新选择装货时间');
+      //   updateData({ ...orderDetail.orderInfo, loadingTime: '' }, 'orderInfo');
+      //   return;
+      // }
       setScheduleConfirm(true);
       return;
     }
     if (type === 'orderSplit') {
+      // if (moment(orderDetail?.orderInfo?.loadingTime) <= moment()) {
+      //   message.error('装货时间需晚于调度时间，请重新选择装货时间');
+      //   updateData({ ...orderDetail.orderInfo, loadingTime: '' }, 'orderInfo');
+      //   return;
+      // }
       setView(false);
       setDefaultBatchInfo(null);
       setIsModalOpen(true);
@@ -857,6 +901,54 @@ export default function DispatchPage(props: object) {
     });
     setMessageParams(messageParamsCopy);
   };
+  // 选择车辆后回调
+  const onCarChange = (car: any) => {
+    setCarInfo(car);
+  };
+  const onFillFinish = (values: any) => {
+    const { orderVehicle } = values;
+    if (!orderVehicle?.[0]?.carNo) {
+      // message.warning('请选择调度车辆');
+      setChangeCarOpen(false);
+      return;
+    }
+    setFillLoading(true);
+    let params: any = [];
+    orderVehicle.forEach((el) => {
+      const exist = orderDetail.orderVehicle.some(
+        (val) => val.carNo + val.transportOrderNo == el.carNo + el.transportOrderNo,
+      );
+
+      if (exist) return;
+      if (['1', '3'].includes(String(orderDetail.orderInfo.dispatchType))) {
+        params = orderDetail.orderVehicle.map((val) => {
+          return {
+            ...el,
+            transportOrderNo: val.transportOrderNo,
+          };
+        });
+        return;
+      }
+      params.push(el);
+    });
+    if (!params.length) {
+      setChangeCarOpen(false);
+      return;
+    }
+    temporaryTransfer(params)
+      .then((res: any) => {
+        if (res.code == 200) {
+          message.success('临时换车成功');
+          setChangeCarOpen(false);
+          getOrderDetail();
+        } else {
+          message.error(res.msg);
+        }
+      })
+      .finally(() => {
+        setFillLoading(false);
+      });
+  };
   const scheduleSuccessParams = {
     dispatchType: orderDetail?.orderInfo?.dispatchType,
     dispatchSuccessVisible,
@@ -889,7 +981,7 @@ export default function DispatchPage(props: object) {
     defaultBatchInfo,
     setDefaultBatchInfo,
     disabled: view,
-    allLevelLoadingFactory
+    allLevelLoadingFactory,
   };
   const info = () => {
     Modal.info({
@@ -932,6 +1024,7 @@ export default function DispatchPage(props: object) {
         ) : (
           <></>
         )}
+
         {/* 基础信息 */}
         <BasicMag {...basicProps} />
 
@@ -939,7 +1032,11 @@ export default function DispatchPage(props: object) {
         <GoodsTable {...goodsProps} />
 
         {/* 一车多卸基础信息 */}
-        {orderDetail?.isOneToMultiUnload && orderStatusObj.orderStatus=='1' ? <BasicMsgCollapse {...basicProps} /> : ''}
+        {orderDetail?.isOneToMultiUnload && orderStatusObj.orderStatus == '1' ? (
+          <BasicMsgCollapse {...basicProps} />
+        ) : (
+          ''
+        )}
 
         {/* 按钮组 */}
         <Space size={20} className={styles.btnGroup}>
@@ -966,7 +1063,7 @@ export default function DispatchPage(props: object) {
           ) : null}
           {orderStatusObj.orderStatus &&
           !['1', '4'].includes(orderStatusObj.orderStatus) &&
-          ['1', '2','3'].includes(String(orderDetail?.orderInfo?.dispatchType)) ? (
+          ['1', '2', '3'].includes(String(orderDetail?.orderInfo?.dispatchType)) ? (
             <Button
               type="primary"
               loading={viewLoading}
@@ -976,6 +1073,16 @@ export default function DispatchPage(props: object) {
               }}
             >
               查看多车多派
+            </Button>
+          ) : null}
+          {orderStatusObj.orderStatus == '2' ? (
+            <Button
+              type="primary"
+              onClick={() => {
+                setChangeCarOpen(true);
+              }}
+            >
+              临时换车
             </Button>
           ) : null}
           {['1', '4'].includes(orderStatusObj.orderStatus) ? (
@@ -989,7 +1096,8 @@ export default function DispatchPage(props: object) {
             </Button>
           ) : null}
           {((!orderStatusObj.orderStatus && orderDetail?.orderInfo?.mergeStatus != 1) ||
-          orderStatusObj.orderStatus == 2 )&&['1', '2'].includes(String(orderDetail?.orderInfo?.dispatchType))? (
+            orderStatusObj.orderStatus == 2) &&
+          orderDetail?.orderInfo?.dispatchType != 3 ? (
             <Button
               type="primary"
               loading={editLoading}
@@ -1072,6 +1180,40 @@ export default function DispatchPage(props: object) {
             ''
           )}
           <p>请再次核对是否取消，确认请点击【确认】，若误操作请【取消】！</p>
+        </Modal>
+        <Modal
+          title={
+            <div>
+              临时换车【
+              <span style={{ color: 'rgb(226, 23, 23)' }}>
+                用于已经派车，但车辆无法到位或司机不能执行时
+              </span>
+              】
+            </div>
+          }
+          width={900}
+          onCancel={() => setChangeCarOpen(false)}
+          visible={changeCarOpen}
+          destroyOnClose={true}
+          footer={null}
+        >
+          <Form name="basic" onFinish={onFillFinish} autoComplete="off">
+            <Form.Item label="" name="orderVehicle">
+              {/* 车辆编辑 */}
+              <MergeCarTable dateSource={orderDetail?.orderVehicle} onChange={onCarChange} />
+            </Form.Item>
+            <div style={{ color: 'rgb(226, 23, 23)', marginBottom: 24 }}>
+              *注意：换车以后，原车辆的运输单会自动变为【已取消】，即不再进行费用结算，请知悉！
+            </div>
+            <Form.Item style={{ textAlign: 'center' }}>
+              <Space>
+                <Button onClick={() => setChangeCarOpen(false)}>取消</Button>
+                <Button type="primary" htmlType="submit" loading={fillLoading}>
+                  确认
+                </Button>
+              </Space>
+            </Form.Item>
+          </Form>
         </Modal>
       </div>
     </>

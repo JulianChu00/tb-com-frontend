@@ -19,6 +19,7 @@ import { cloneDeep, merge } from 'lodash';
 import { useModel } from 'umi';
 import CustomCascader from '@/components/CascaderCustom';
 import { getCarrierList } from '@/services/Basic';
+import { getFullPath } from '@/utils/utils';
 
 interface modalProps {
   currentRow: object;
@@ -70,6 +71,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
             options={allLevelLoadingFactory}
             placeholder="请选择或模糊搜索"
             addplaceholder="手动录入选项"
+            changeOnSelect
             status={record.loadingFactoryCode ? '' : 'error'}
             onChange={(val, option) => {
               const current = option?.slice(-1)?.[0];
@@ -91,7 +93,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       title: '卸货场名称',
       dataIndex: 'unloadingFactoryCode',
       key: 'unloadingFactoryCode',
-      width: 160,
+      width: 260,
       ellipsis: true,
       align: 'center',
       renderFormItem: ({ index }, { record }) => {
@@ -102,6 +104,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
             options={allLevelLoadingFactory}
             placeholder="请选择或模糊搜索"
             addplaceholder="手动录入选项"
+            changeOnSelect
             status={record.unloadingFactoryCode ? '' : 'error'}
             onChange={(val, option) => {
               const current = option?.slice(-1)?.[0];
@@ -116,14 +119,22 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
         );
       },
       render: (text: any, record: any) => {
-        return <span>{record.unloadingFactoryName}</span>;
+        if (record.unloadingFactoryCode == '-1') {
+          return <span>{record.unloadingFactoryName}</span>;
+        }
+        const fullOption = getFullPath(allLevelLoadingFactory, record.unloadingFactoryCode);
+        fullOption?.shift();
+        const path = fullOption?.reduce((a, b) => {
+          return a + (a ? '/' : '') + b.label;
+        }, '');
+        return <span>{path}</span>;
       },
     },
     {
       title: '所属大区',
       dataIndex: 'deptName',
       key: 'deptName',
-      width: 150,
+      width: 120,
       ellipsis: true,
       align: 'center',
       readonly: '所属大区',

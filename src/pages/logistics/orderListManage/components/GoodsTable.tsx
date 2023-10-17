@@ -530,7 +530,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
             min={0}
             placeholder="请输入"
             status={text > 0 ? '' : 'error'}
-            disabled={isDisabled}
+            disabled={true}
             onChange={(e) => handleUpdateRow(record, 'goodsNumber', e)}
           />
         );

@@ -144,6 +144,18 @@ export const queryGroupTransportGoods = async (params: any) => {
 export const flexibleScheduleEdit = async (params: any) => {
   return await apiPost(`/logistics/order/flexibleScheduleEdit`, params);
 };
+// 临时换车
+export const temporaryTransfer = async (params: any) => {
+  return await apiPost(`/logistics/order/temporaryTransfer`, params);
+};
+// 快捷合单
+export const fastMergeOrder = async (params: any) => {
+  return await apiPost(`/logistics/feedPreOrder/fastMergeOrder`, params);
+};
+// 查看饲料周计划
+export const feedWeekPlan = async (params: any) => {
+  return await apiGet(`/logistics/order/feedWeekPlan`, params);
+};
 // ---------------非冷链运输单开始--------------------
 // 运输单列表
 export const getTransportOrderList = async (params: any) => {
@@ -213,6 +225,22 @@ export const stateFallback = async (params: any) => {
 // 成本中心查询
 export const getSapCostCenterList = async (params: any) => {
   return await apiGet(`/logistics/carrier/getSapCostCenterList`, params);
+};
+// 是否存在结算规则查询
+export const confirmOrderQueryRule = async (params: any) => {
+  return await apiPost(`/logistics/transportOrder/confirmOrderQueryRule`, params);
+};
+// 运输单查询结算单
+export const querySettleByTransportOrderNo = async (params: any) => {
+  return await apiGet(`/logistics/transportOrder/querySettleByTransportOrderNo`, params);
+};
+// 运输单车辆信息查询
+export const queryCarByPlateNumber = async (params: any) => {
+  return await apiGet(`/logistics/car/queryCarByPlateNumber`, params);
+};
+// 运输单车辆更新信息
+export const updateCarInfoByTransportOrderNo = async (params: any) => {
+  return await apiPost(`/logistics/transportOrder/updateCarInfoByTransportOrderNo`, params);
 };
 // ---------------非冷链运输单结束--------------------
 

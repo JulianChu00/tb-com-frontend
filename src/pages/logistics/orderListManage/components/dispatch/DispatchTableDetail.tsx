@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 11:26:58
- * @LastEditTime: 2022-07-14 11:49:47
+ * @LastEditTime: 2023-09-07 09:42:02
  */
 
 import React, { useState } from 'react';
@@ -88,7 +88,7 @@ export default function DispatchTableDetail(props: any) {
       },
     },
     {
-      title: '里程(KM)',
+      title: '码表里程(KM)',
       dataIndex: 'mileageValue',
       key: 'mileageValue',
       align: 'center',
@@ -103,6 +103,15 @@ export default function DispatchTableDetail(props: any) {
       align: 'center',
       render: (text, record) => {
         return <span>{record.orderGoodsRequired == 1 ? text : ''}</span>;
+      },
+    },
+    {
+      title: '过磅信息',
+      dataIndex: 'weighGoodsStr',
+      key: 'weighGoodsStr',
+      align: 'center',
+      render: (text, record) => {
+        return <span>{record.nodeType == 1 ? text : ''}</span>;
       },
     },
     {

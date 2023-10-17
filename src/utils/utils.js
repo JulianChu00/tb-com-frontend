@@ -12,6 +12,7 @@ import axios from 'axios';
 import { getToken } from '@/utils/session';
 import { DOWNLOAD_URL } from './common';
 import moment from 'moment';
+import { isEmpty } from 'lodash';
 // 系统token名
 const SYSTEM_TOKEN = 'breedToken';
 /**
@@ -890,4 +891,57 @@ export function money2Thousandth(val) {
     result = integerStr
   }
   return result
+}
+// 处理option，递归构造valueMap
+const valueMap = {};
+function loops(list, parent) {
+  return (list || []).map(({ children, value, label }) => {
+    const node = (valueMap[value] = {
+      parent,
+      value,
+      label,
+    });
+    node.children = loops(children, node);
+    return node;
+  });
+}
+function getPath(val) {
+  const path = [];
+  let current = valueMap[val];
+  while (current) {
+    path.unshift({ value: current.value, label: current.label });
+    current = current.parent;
+  }
+  return path;
+}
+// 清除对象数据
+function clear(obj) {
+  const keys = Object.keys(obj);
+  const len = keys.length;
+  for (let i = 0; i < len; i++) {
+    delete obj[keys[i]];
+  }
+}
+// 获取完整节点信息（包含父节点信息）
+export function getFullPath(list, code) {
+  if (isEmpty(valueMap)) {
+    clear(valueMap);
+    loops(list);
+  }
+  return getPath(code);
+}
+export function getYearWeek(weekData, separator, complement) {
+  let week = moment(weekData).week(); // 获取当前日期为该年的第几周
+  if (complement && week < 10) {
+    week = '0' + week;
+  }
+  if (separator) {
+    if (typeof separator == 'string') {
+      return `${weekData.split('-')[0]}${separator}${week}`;
+    } else {
+      return `${weekData.split('-')[0]}-${week}`;
+    }
+  } else {
+    return `${weekData.split('-')[0]}${week}`;
+  }
 }

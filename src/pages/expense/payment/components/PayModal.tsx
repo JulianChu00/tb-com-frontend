@@ -6,7 +6,7 @@
  * @LastEditTime: 2023-07-18 17:02:58
  */
 import React, { useState } from 'react';
-import { Button, Form, Modal, message, Input, Space } from 'antd';
+import { Button, Form, Modal, message, Input, Space, InputNumber } from 'antd';
 import { createOAApply } from '@/services/Expense';
 import styles from '../../expenseStyle.less';
 const { TextArea } = Input;
@@ -60,7 +60,12 @@ export default function PayModal(props: any) {
         wrapperCol={{ span: 20 }}
       >
         <Form.Item label="税额" name="taxMoney" rules={[{ required: true, message: '请输入税额' }]}>
-          <Input placeholder="请输入税额" />
+          <InputNumber
+            style={{ width: '100%' }}
+            placeholder="请输入税额"
+            min={0}
+            controls={false}
+          />
         </Form.Item>
         <Form.Item
           label="附言"

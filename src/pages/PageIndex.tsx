@@ -5,7 +5,7 @@
  * @Date: 2022-07-26 13:24:47
  * @LastEditTime: 2022-09-08 13:25:36
  */
-import React, { useState,useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Result, Modal, Form, Input, message } from 'antd';
 import { useModel, history } from 'umi';
 import { UserOutlined } from '@ant-design/icons';
@@ -13,7 +13,7 @@ import { IMAGE_PATH } from '@/utils/common';
 import styles from './index.less';
 import { modifyPwd, logout } from '@/services/User';
 import { removeLocal } from '@/utils/session';
-import {getAllDicts} from '@/services/System'
+import { getAllDicts } from '@/services/System';
 
 export default function PageIndex() {
   const [form] = Form.useForm();
@@ -28,22 +28,24 @@ export default function PageIndex() {
         username: currentUser.userName,
         password,
       };
-      modifyPwd(params).then((res: any) => {
-        if (res.code == 200) {
-          message.success('修改密码成功，请重新登录！')
-          setOpen(false)
-          logout().then((res: any) => {
-            if (res.code === 200) {
-              history.push('/login');
-              removeLocal();
-            }
-          });
-        }else{
-          message.error(res.msg)
-        }
-      }).catch(()=>{
-        message.error('修改密码失败，请稍后重试')
-      })
+      modifyPwd(params)
+        .then((res: any) => {
+          if (res.code == 200) {
+            message.success('修改密码成功，请重新登录！');
+            setOpen(false);
+            logout().then((res: any) => {
+              if (res.code === 200) {
+                history.push('/login');
+                removeLocal();
+              }
+            });
+          } else {
+            message.error(res.msg);
+          }
+        })
+        .catch(() => {
+          message.error('修改密码失败，请稍后重试');
+        });
     } catch {}
   };
   const hideModal = () => {
@@ -57,14 +59,14 @@ export default function PageIndex() {
     console.log('Failed:', errorInfo);
   };
 
-  useEffect(()=>{
-    getAllDicts().then((res:any)=>{
-      if(res.code==200){
-        const {data={}} = res
-        localStorage.setItem('allDicts',JSON.stringify(data))
+  useEffect(() => {
+    getAllDicts().then((res: any) => {
+      if (res.code == 200) {
+        const { data = {} } = res;
+        localStorage.setItem('allDicts', JSON.stringify(data));
       }
-    })
-  },[])
+    });
+  }, []);
   return (
     <div className={styles.indexNormal}>
       {isDefPwd === 'true' ? (

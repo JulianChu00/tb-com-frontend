@@ -49,7 +49,6 @@ function isFound(arr1: any, arr2: any, isPigOrder: boolean) {
       found = true;
       break;
     }
-
   }
   return found;
 }
@@ -814,10 +813,7 @@ export default function MileageCost(props: any) {
                       type="link"
                       size="small"
                       style={{ padding: 0 }}
-                      disabled={
-                        transportOrderInfo.status == '5' ||
-                        transportOrderInfo.operationStatus == '2'
-                      }
+                      disabled={transportOrderInfo.status == '5'}
                       loading={fullTrajectoryLoading}
                       onClick={() => {
                         handleGPS('journeyInfo.gpsFullMileage', true);
@@ -905,10 +901,7 @@ export default function MileageCost(props: any) {
                       type="link"
                       size="small"
                       style={{ padding: 0 }}
-                      disabled={
-                        transportOrderInfo.status == '5' ||
-                        transportOrderInfo.operationStatus == '2'
-                      }
+                      disabled={transportOrderInfo.status == '5'}
                       loading={VehicleTrajectoryLoading}
                       onClick={() => {
                         handleGPS('journeyInfo.gpsLoadedVehicleMileage', true);
@@ -988,8 +981,8 @@ export default function MileageCost(props: any) {
                 }}
               />
             </Descriptions.Item>
-            <Descriptions.Item label="" className={styles.rowStyle}>
-              <></>
+            <Descriptions.Item label="参考里程/单价" className={styles.rowStyle}>
+              <span>44KM，18.98元/吨</span>
             </Descriptions.Item>
             <Descriptions.Item label="备注信息">
               <Input
