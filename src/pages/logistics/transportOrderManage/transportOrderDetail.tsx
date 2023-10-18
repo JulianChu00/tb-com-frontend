@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-09-19 09:46:35
+ * @LastEditTime: 2023-10-18 11:21:04
  */
 import { useState, useEffect } from 'react';
 import {
@@ -449,9 +449,11 @@ export default function TransportOrderDetail(props: object) {
       .filter((it) => it !== 2);
     const { orderType } = transportOrderInfo;
     const isFeedOrder = orderType == '1'; // 饲料订单
+    const isPigOrder = ['2', '3', '5'].includes(orderType); // 猪订单
+
     const deptId = _.get(userInfo, 'dept.deptId', '');
     // 如果是非物流中心且饲料单且车辆为自营的  禁止操作
-    if (deptId !== 356 && isFeedOrder && !carAttributeCode.length) {
+    if (deptId !== 356  && !carAttributeCode.length) {
       message.warn('您没有权限，禁止操作');
       return;
     }
