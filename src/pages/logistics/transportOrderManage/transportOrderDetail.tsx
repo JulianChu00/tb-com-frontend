@@ -7,7 +7,12 @@
  * @LastEditTime: 2023-09-19 09:46:35
  */
 import { useState, useEffect } from 'react';
-import { CheckCircleFilled, LeftOutlined, UploadOutlined } from '@ant-design/icons';
+import {
+  CheckCircleFilled,
+  LeftOutlined,
+  UploadOutlined,
+  WarningOutlined,
+} from '@ant-design/icons';
 import { Space, Button, Modal, message, Input, Upload } from 'antd';
 import { history } from 'umi';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
@@ -28,6 +33,8 @@ import {
   checkCarCarrierDriverBatch,
   stateFallback,
   getTransportOrderList,
+  confirmOrderQueryRule,
+  querySettleByTransportOrderNo,
 } from '@/services/Logistics';
 import { Loading } from '@/components/Loading';
 import AbnormalModal from '@/components/OrderDialog/AbnormalModal';
@@ -42,6 +49,12 @@ const getArraySum = (arr: any, filed: string) => {
     sum += item[filed];
   });
   return sum;
+};
+const mapList = {
+  '大区-承运商结算单': 'regionexpense/carrier',
+  '大区-中心结算单': 'regionexpense/center',
+  承运商结算单: 'expense/carrier',
+  客户结算单: 'expense/customer',
 };
 let fileArr = [];
 export default function TransportOrderDetail(props: object) {
@@ -66,11 +79,22 @@ export default function TransportOrderDetail(props: object) {
   const [mapVisible, setMapVisible] = useState(false); //地图弹窗
   const [abnormalVisible, setAbnormalVisible] = useState(false); // 连续性里程校对弹窗
   const [abnormalList, setAbnormalList] = useState([]); // 连续性里程校对列表
+  const [settleList, setSettleList] = useState([]); // 确认信息后生成的结算单列表
   const [fileList, setFileList] = useState<UploadFile[]>([]);
   const [returnModal, setReturnModal] = useState(false);
   const [nextLoading, setNextLoading] = useState(false);
   const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场数据
+  const [settleModal, setSettleModal] = useState(false); // 查看结算单弹窗
+  const [settleLoading, setSettleLoading] = useState(false);
+  const [noRule, setNoRule] = useState(false);
 
+  const toSettlePage = ({ remark, settleNo, settleTypeCode }: any) => {
+    return `${location.origin}/#/${
+      mapList[remark]
+    }?from=transportDetail&settleNo=${settleNo}&activeKey=${
+      [1, 3].includes(settleTypeCode) ? '0' : '1'
+    }`;
+  };
   // 获取所有装卸货厂
   const getAllFactory = () => {
     getAllLevelLoadingFactory().then((res: any) => {
@@ -153,7 +177,6 @@ export default function TransportOrderDetail(props: object) {
       calEmptyMileage(result.data);
       setLoading(false);
     } catch (error) {
-      console.log(error, 'error');
       setLoading(false);
       setOrderDetail({ a: '11' });
     }
@@ -360,7 +383,9 @@ export default function TransportOrderDetail(props: object) {
         return;
       }
       setEditSuccessVisible(true);
-      setAbnormalList(result?.data ?? []);
+      const { mileageCheck, settleList: settleLists } = result?.data || {};
+      setAbnormalList(mileageCheck ?? []);
+      setSettleList(settleLists ?? []);
     } catch (error: any) {
       setLoading(false);
       setAbnormalList([]);
@@ -397,6 +422,23 @@ export default function TransportOrderDetail(props: object) {
   // 取消放空处理
   const handleCancel = () => {
     setIsModalOpen(false);
+  };
+  const checkRule = () => {
+    const { mileageAndFeeInfo, transportOrderInfo, orderGoods, transportGoodsList } = orderDetail;
+    transportOrderInfo.emptyMileage = null;
+    confirmOrderQueryRule({
+      mileageAndFeeInfo,
+      transportOrderInfo,
+      orderGoods,
+      transportGoodsList,
+    }).then((res: any) => {
+      if (res.code == 200) {
+        const { errorRuleCount } = res?.data || {};
+        setNoRule(errorRuleCount > 0);
+        return;
+      }
+      setNoRule(true);
+    });
   };
   // 确认信息
   const confirmMsg = () => {
@@ -454,11 +496,13 @@ export default function TransportOrderDetail(props: object) {
               return;
             },
             onCancel: () => {
+              checkRule();
               setConfirmVisible(true);
             },
           });
         }
       } else {
+        checkRule();
         setConfirmVisible(true);
       }
     } catch (error: any) {
@@ -596,6 +640,19 @@ export default function TransportOrderDetail(props: object) {
       console.log(error);
     }
   };
+  const viewSettle = () => {
+    setSettleLoading(true);
+    querySettleByTransportOrderNo({ transportOrderNo })
+      .then((res: any) => {
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        setSettleModal(true);
+        setSettleList(res.data || []);
+      })
+      .finally(() => setSettleLoading(false));
+  };
   const orderDetailProps = {
     detailInfo: orderDetail || {},
     updateData,
@@ -604,6 +661,7 @@ export default function TransportOrderDetail(props: object) {
     setMapVisible,
     specialRoles,
     allLevelLoadingFactory,
+    getOrderDetail,
   };
   const basicProps = {
     ...orderDetailProps,
@@ -724,7 +782,7 @@ export default function TransportOrderDetail(props: object) {
         )}
         {['3', '4'].includes(orderStatusObj.orderStatus) &&
         orderStatusObj.operationStatus != '2' ? (
-          <Button type="primary" onClick={confirmMsg}>
+          <Button type="primary" disabled={orderStatusObj.orderStatus == '3'} onClick={confirmMsg}>
             确认信息
           </Button>
         ) : (
@@ -748,6 +806,13 @@ export default function TransportOrderDetail(props: object) {
         {orderStatusObj.orderStatus == '4' && orderStatusObj.operationStatus == '1' ? (
           <Button type="primary" onClick={() => setReturnModal(true)}>
             退回运输中
+          </Button>
+        ) : (
+          <></>
+        )}
+        {orderStatusObj.orderStatus == '4' && orderStatusObj.operationStatus == '2' ? (
+          <Button type="primary" loading={settleLoading} onClick={() => viewSettle()}>
+            查看结算单
           </Button>
         ) : (
           <></>
@@ -822,6 +887,12 @@ export default function TransportOrderDetail(props: object) {
           <span style={{ color: 'red' }}>请再次核对运输单和司机上报数据，这些会影响结算，</span>
           确认请点击【确认】，若误操作请【取消】
         </p>
+        {noRule ? (
+          <p style={{ color: 'rgba(183,0,59,1)' }}>
+            <WarningOutlined />
+            &nbsp;系统未查询到符合条件的计费规则，请检查和补充！！
+          </p>
+        ) : null}
       </Modal>
       {/* 确认信息/取消订单后弹窗 */}
       <Modal
@@ -882,6 +953,29 @@ export default function TransportOrderDetail(props: object) {
           <CheckCircleFilled style={{ fontSize: 60, color: 'rgb(58, 184, 76)' }} />
           <div className={styles.text}>操作成功</div>
         </div>
+        {settleList?.length ? (
+          <div>
+            <div>结算单已经生成，查看请点击：</div>
+            {settleList.map(({ id, settleNo, calcStatus, remark, settleTypeCode }) => {
+              return (
+                <div key={id}>
+                  {remark}：
+                  <Button
+                    type="link"
+                    style={{ textDecoration: 'underline' }}
+                    danger={calcStatus !== '正常'}
+                    size="small"
+                    href={toSettlePage({ remark, settleNo, settleTypeCode })}
+                    target="_blank"
+                  >
+                    {settleNo}
+                    {calcStatus == '正常' ? '' : '结算异常'}
+                  </Button>
+                </div>
+              );
+            })}
+          </div>
+        ) : null}
       </Modal>
       {/* 回退确认弹窗 */}
       <Modal {...cancelProps} style={{ textAlign: 'center' }}>
@@ -889,6 +983,62 @@ export default function TransportOrderDetail(props: object) {
         <p>需司机通过手机端再次操作才可完成运输。</p>
         <p style={{ color: 'red' }}>请仔细核对谨慎操作，一旦确认不可取消！</p>
         <p>确认回退请点击【确认】，若误操作请【取消】！</p>
+      </Modal>
+      {/* 查看结算单弹窗 */}
+      <Modal
+        title="查看结算单"
+        className={styles.btn}
+        destroyOnClose={true}
+        centered={true}
+        visible={settleModal}
+        footer={[
+          <Button
+            key="close"
+            size="large"
+            style={{
+              backgroundColor: 'rgb(153,153,153)',
+              color: '#fff',
+              minWidth: 200,
+            }}
+            onClick={() => {
+              setSettleModal(false);
+            }}
+          >
+            关闭
+          </Button>,
+        ]}
+        onCancel={() => {
+          setSettleModal(false);
+        }}
+      >
+        {settleList.map((val: any) => {
+          return (
+            <p key={val.id}>
+              {val.remark}金额：
+              <span style={{ color: 'rgb(48, 148, 252)', fontWeight: 700 }}>{val.total}</span>
+              &nbsp;元
+            </p>
+          );
+        })}
+        <p style={{ fontWeight: 600 }}>点击下面结算单号可查看详情：</p>
+        {settleList.map(({ id, calcStatus, remark, settleNo, settleTypeCode }: any) => {
+          return (
+            <p key={id}>
+              大区-中心结算单：
+              <Button
+                type="link"
+                style={{ textDecoration: 'underline' }}
+                danger={calcStatus !== '正常'}
+                size="small"
+                href={toSettlePage({ remark, settleNo, settleTypeCode })}
+                target="_blank"
+              >
+                {settleNo}
+                {calcStatus == '正常' ? '' : '（结算异常）'}
+              </Button>
+            </p>
+          );
+        })}
       </Modal>
     </div>
   );

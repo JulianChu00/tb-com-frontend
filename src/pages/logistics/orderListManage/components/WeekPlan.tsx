@@ -125,7 +125,11 @@ const WeekPlan: React.FC<ModalProps> = (prop: any) => {
           const currentData =
             weekDateList.find((item: any) => item.orderDate == it.orderDate) || {};
 
-          return <span key={idx}>{(currentData.orderWeight || 0).toFixed(2)}</span>;
+          return (
+            <span key={idx} className={currentData.orderWeight > 0 ? styles.textDesc : ''}>
+              {(currentData.orderWeight || 0).toFixed(2)}
+            </span>
+          );
         },
       };
     });
