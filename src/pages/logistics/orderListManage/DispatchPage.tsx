@@ -119,6 +119,14 @@ export default function DispatchPage(props: object) {
 
     result.data.orderInfo.belongRegionId = result.data.orderInfo?.deptNo;
     result.data.orderInfo.belongRegion = result.data.orderInfo?.deptName;
+    if (result.data.orderInfo.loadingFarmId && !result.data.orderInfo.loadingFarmDesc) {
+      const fullOption = getFullPath(allLevelLoadingFactory, result.data.orderInfo.loadingFarmId);
+      fullOption?.shift();
+      const path = fullOption?.reduce((a, b) => {
+        return a + (a ? '/' : '') + b.label;
+      }, '');
+      result.data.orderInfo.loadingFarmDesc = path;
+    }
     if (result.data.orderInfo.unloadingFarmId && !result.data.orderInfo.unloadingFarmDesc) {
       const fullOption = getFullPath(allLevelLoadingFactory, result.data.orderInfo.unloadingFarmId);
       fullOption?.shift();
@@ -234,6 +242,7 @@ export default function DispatchPage(props: object) {
     focus,
   };
   const getLoadingFarmOptions = (options) => {
+    options?.shift();
     const str = options?.reduce((a: any, b: any) => {
       return a + (a ? '/' : '') + b.label;
     }, '');
