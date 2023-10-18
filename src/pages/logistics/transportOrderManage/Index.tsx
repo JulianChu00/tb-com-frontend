@@ -572,7 +572,9 @@ export default function Index(props: any) {
                 telephone,
                 loadingTime,
                 unLoadingTime,
+                loadingFarmDesc,
                 loadingFarm,
+                unloadingFarmDesc,
                 unloadingFarm,
                 transportGoodsList,
                 orderType,
@@ -604,7 +606,9 @@ export default function Index(props: any) {
                     </div>
                     <div>
                       卸货场【
-                      <span style={{ color: 'rgb(44, 101, 247)' }}>{unloadingFarm || '-'}</span>
+                      <span style={{ color: 'rgb(44, 101, 247)' }}>
+                        {unloadingFarmDesc || unloadingFarm || '-'}
+                      </span>
                       】，出场时间【{unLoadingTime || '-'}
                       】，货物【{goodsInfo?.slice(0, goodsInfo.length - 1) || '-'}】
                     </div>
