@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-18 08:42:03
- * @LastEditTime: 2023-09-06 12:35:03
+ * @LastEditTime: 2023-10-18 15:11:01
  */
 
 import { apiPost, apiGet } from '@/utils/axiosFn';
@@ -198,6 +198,10 @@ export const cancelTransportOrder = async (params: any) => {
 export const confirmTransportOrder = async (params: any) => {
   return await apiPost(`/logistics/transportOrder/confirmOrder`, params);
 };
+// 提交解锁申请
+export const updateUnlockStatusToDo = async (params: any) => {
+  return await apiGet(`/logistics/orderApplyUnlock/updateUnlockStatusToDo`, params);
+};
 // 运输单保存
 export const saveTransportOrder = async (params: any) => {
   return await apiPost(`/logistics/transportOrder/updateMileageAndFee`, params);
@@ -329,4 +333,3 @@ export const preOrderChangeList = async (params: any) => {
 export const orderListChangeDetail = async (id: any) => {
   return await apiGet(`/logistics/preOrderChange/${id}`, {});
 };
-
