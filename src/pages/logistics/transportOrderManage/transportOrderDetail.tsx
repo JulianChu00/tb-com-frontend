@@ -453,7 +453,7 @@ export default function TransportOrderDetail(props: object) {
 
     const deptId = _.get(userInfo, 'dept.deptId', '');
     // 如果是非物流中心且饲料单且车辆为自营的  禁止操作
-    if (deptId !== 356  && !carAttributeCode.length) {
+    if (deptId !== 356 && !carAttributeCode.length) {
       message.warn('您没有权限，禁止操作');
       return;
     }
@@ -1026,7 +1026,7 @@ export default function TransportOrderDetail(props: object) {
         {settleList.map(({ id, calcStatus, remark, settleNo, settleTypeCode }: any) => {
           return (
             <p key={id}>
-              大区-中心结算单：
+              {remark}：
               <Button
                 type="link"
                 style={{ textDecoration: 'underline' }}
