@@ -948,7 +948,7 @@ export function getYearWeek(weekData, separator, complement) {
 // 是否有指定角色
 export function hasRole(code) {
   if (!code) return false;
-  const userInfo = sessionStorage.getItem('userInfo') || {};
+  const userInfo = JSON.parse(sessionStorage.getItem('userInfo') || '{}');
   const userRoles = userInfo?.roles || [];
   return userRoles?.some(val => code.includes(val.roleKey));
 }
