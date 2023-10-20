@@ -298,7 +298,7 @@ export default function DispatchTableDetail(props: any) {
       },
     },
     {
-      title: '里程',
+      title: '码表里程',
       dataIndex: 'mileageRequired',
       key: 'mileageRequired',
       align: 'center',
