@@ -945,3 +945,10 @@ export function getYearWeek(weekData, separator, complement) {
     return `${weekData.split('-')[0]}${week}`;
   }
 }
+// 是否有指定角色
+export function hasRole(code) {
+  if (!code) return false;
+  const userInfo = sessionStorage.getItem('userInfo') || {};
+  const userRoles = userInfo?.roles || [];
+  return userRoles?.some(val => code.includes(val.roleKey));
+}

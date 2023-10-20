@@ -42,7 +42,6 @@ interface EditItem {
   password: string;
   email: string;
 }
-
 export default function UserManage() {
   const ref = useRef<ActionType>();
   const [addFormVisible, setAddFormVisible] = useState(false); //新增/编辑弹窗
