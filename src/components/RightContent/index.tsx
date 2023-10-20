@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-05-09 09:16:37
- * @LastEditTime: 2022-09-14 10:35:12
+ * @LastEditTime: 2023-10-19 10:59:23
  */
 
 import { Menu, Space, Avatar, Select, Button, List, notification, Badge } from 'antd';
@@ -129,7 +129,6 @@ const GlobalHeaderRight: React.FC = (props) => {
       </Menu.Item>
     </Menu>
   );
-
   return (
     <Space>
       <Button
@@ -146,7 +145,7 @@ const GlobalHeaderRight: React.FC = (props) => {
       <HeaderDropdown overlay={loginOutDropdown}>
         <Space style={{ cursor: 'pointer' }}>
           <img width={34} height={34} src={`${IMAGE_PATH}/header.png`}></img>
-          <span style={{ color: '#fff' }}>{currentUser?.userName}</span>
+          <span>{currentUser?.userName}</span>
         </Space>
       </HeaderDropdown>
     </Space>
