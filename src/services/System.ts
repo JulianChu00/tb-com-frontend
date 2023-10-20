@@ -97,6 +97,10 @@ export const selectAllUserUndownDept = async (data: any) => {
 export const resetPwd = async (data: any) => {
   return await apiPost(`/system/user/resetPwd`, data);
 };
+// 关联猪场
+export const addSysUserFarmRoleRel = async (data: any) => {
+  return await apiPost(`/system/sysUserFarmRoleRel/addSysUserFarmRoleRel`, data);
+};
 
 // 用户新增页面部门下拉列表-用户信息
 
