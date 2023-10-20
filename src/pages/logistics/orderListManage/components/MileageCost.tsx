@@ -930,9 +930,10 @@ export default function MileageCost(props: any) {
                 }}
               />
             </Descriptions.Item>
-            <Descriptions.Item label="参考里程/单价" className={styles.rowStyle}>
+            {/* <Descriptions.Item label="参考里程/单价" className={styles.rowStyle}>
               <span>44KM，18.98元/吨</span>
-            </Descriptions.Item>
+            </Descriptions.Item> */}
+            <Descriptions.Item label=""></Descriptions.Item>
             <Descriptions.Item label="备注信息">
               <Input
                 maxLength={1000}
