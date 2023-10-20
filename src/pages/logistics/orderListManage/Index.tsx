@@ -13,7 +13,11 @@ import {
   IMAGE_PATH,
   PAGE_PROPS,
 } from '@/utils/common';
-import { getAllLevelLoadingFactory, getOwnRoleRegionList } from '@/services/Common';
+import {
+  getAllLevelLoadingFactory,
+  getOwnRoleRegionList,
+  getRelFarmLevel,
+} from '@/services/Common';
 import {
   batchCancel,
   batchDelete,
@@ -33,6 +37,7 @@ import {
   getCurrentDate,
   replaceRouteUrl,
   getFullPath,
+  hasRole,
 } from '@/utils/utils';
 import { DATE_RANGE } from '@/utils/common';
 import moment from 'moment';
@@ -86,6 +91,7 @@ export default function OrderListManage(props: any) {
   const [unloadingFarm, setUnloadingFarm] = useState<any>([]);
   const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState<any>([]);
   const [weekPlanModal, setWeekPlanModal] = useState<any>(false);
+  const [errMsg, setErrMsg] = useState(''); // 关联猪场报错信息
 
   const toOrderDetail = (orderNo: any) => {
     sessionStorage.setItem('alive', '1');
@@ -180,11 +186,18 @@ export default function OrderListManage(props: any) {
   };
   // 获取所有装卸货厂
   const getAllFactory = () => {
-    getAllLevelLoadingFactory().then((res: any) => {
+    const fn = hasRole('zcnq') ? getRelFarmLevel : getAllLevelLoadingFactory;
+    fn().then((res: any) => {
       if (res.code === 200) {
         setAllLevelLoadingFactory(res.data);
+        setErrMsg('');
       } else {
         setAllLevelLoadingFactory([]);
+        setErrMsg('');
+        if (hasRole('zcnq') && res.msg.includes('关联猪场')) {
+          setErrMsg(res.msg);
+          message.error({ content: res.msg, duration: 0, onClick: () => message.destroy() });
+        }
       }
     });
   };
@@ -731,6 +744,10 @@ export default function OrderListManage(props: any) {
     refreshData();
   };
   const downLoadData = () => {
+    if (errMsg) {
+      message.error(errMsg);
+      return;
+    }
     setExportLoading(true);
     queryParams.pageSize = 99999999;
     exportData(
@@ -1124,12 +1141,18 @@ export default function OrderListManage(props: any) {
         pagination={{ ...PAGE_PROPS }}
         headerTitle={
           <Space>
-            <Button key="merge" type="primary" onClick={() => setIsModalOpen(true)}>
+            <Button
+              key="merge"
+              type="primary"
+              disabled={hasRole('zcnq')}
+              onClick={() => setIsModalOpen(true)}
+            >
               合单调度
             </Button>
             <Button
               key="viewPlan"
               type="primary"
+              disabled={hasRole('zcnq')}
               loading={shortcutLoading}
               onClick={() => {
                 if (!selectedRows.length) {
@@ -1144,6 +1167,7 @@ export default function OrderListManage(props: any) {
             <Button
               key="split"
               type="primary"
+              disabled={hasRole('zcnq')}
               loading={shortcutLoading}
               onClick={() => {
                 setWeekPlanModal(true);
@@ -1154,13 +1178,13 @@ export default function OrderListManage(props: any) {
           </Space>
         }
         toolBarRender={() => [
-          <Button key="add" type="primary" onClick={toCreateOrder}>
+          <Button key="add" type="primary" disabled={hasRole('zcnq')} onClick={toCreateOrder}>
             新增订单
           </Button>,
           <Button
             key="delete"
             type="primary"
-            disabled={isDelDisabled}
+            disabled={isDelDisabled || hasRole('zcnq')}
             loading={delLoading}
             onClick={() => setDelModal(true)}
           >
@@ -1178,6 +1202,7 @@ export default function OrderListManage(props: any) {
           <Button
             key="import"
             type="primary"
+            disabled={hasRole('zcnq')}
             onClick={() => {
               setUploadModalVisible(true);
             }}
@@ -1200,6 +1225,10 @@ export default function OrderListManage(props: any) {
           </Button>,
         ]}
         request={(params) => {
+          if (errMsg) {
+            message.error(errMsg);
+            return [];
+          }
           setLoading(true);
           const formParams = { ...formRef?.current?.getFieldsValue() };
           if (formParams.createTime) {

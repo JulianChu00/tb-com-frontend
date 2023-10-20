@@ -36,6 +36,7 @@ import { uploadPictures } from '@/services/Basic';
 import _ from 'lodash';
 import { getAllLevelLoadingFactory } from '@/services/Common';
 import TimeLine from '../orderListManage/components/TimeLine';
+import { hasRole } from '@/utils/utils';
 const getArraySum = (arr: any, filed: string) => {
   let sum = 0;
   arr.map((item: any) => {
@@ -411,7 +412,7 @@ export default function TransportOrderDetail(props: object) {
 
     const deptId = _.get(userInfo, 'dept.deptId', '');
     // 如果是非物流中心且饲料单且车辆为自营的  禁止操作
-    if (deptId !== 356  && !carAttributeCode.length) {
+    if (deptId !== 356 && !carAttributeCode.length) {
       message.warn('您没有权限，禁止操作');
       return;
     }
@@ -545,7 +546,8 @@ export default function TransportOrderDetail(props: object) {
   const uploadProps: UploadProps = {
     disabled:
       orderDetail?.transportOrderInfo?.status == '5' ||
-      orderDetail?.transportOrderInfo?.operationStatus == '2',
+      orderDetail?.transportOrderInfo?.operationStatus == '2' ||
+      hasRole('zcnq'),
     multiple: true,
     onRemove: (file) => {
       const index = fileList.indexOf(file);
@@ -712,47 +714,52 @@ export default function TransportOrderDetail(props: object) {
       </Modal>
       <Space size={20} align="center" className={styles.btnGroup}>
         {/* 只有司机已接单并点发车的才可已进行放空处理 */}
-        {['3'].includes(orderStatusObj.orderStatus) && orderStatusObj.operationStatus != '2' ? (
-          <Button
-            type="primary"
-            onClick={() => {
-              setIsModalOpen(true);
-            }}
-          >
-            放空处理
-          </Button>
-        ) : (
-          <></>
-        )}
-        {['3', '4'].includes(orderStatusObj.orderStatus) &&
-        orderStatusObj.operationStatus != '2' ? (
-          <Button type="primary" onClick={confirmMsg}>
-            确认信息
-          </Button>
-        ) : (
-          <></>
-        )}
-        {['3', '4'].includes(orderStatusObj.orderStatus) &&
-        orderStatusObj.operationStatus != '2' ? (
-          <Button type="primary" onClick={save}>
-            保存信息
-          </Button>
-        ) : (
-          <></>
-        )}
-        {['1', '2', '3'].includes(orderStatusObj.orderStatus) ? (
-          <Button type="primary" onClick={confirmCancel}>
-            取消运输单
-          </Button>
-        ) : (
-          <></>
-        )}
-        {orderStatusObj.orderStatus == '4' && orderStatusObj.operationStatus == '1' ? (
-          <Button type="primary" onClick={() => setReturnModal(true)}>
-            退回运输中
-          </Button>
-        ) : (
-          <></>
+        {hasRole('zcnq') ? null : (
+          <>
+            {' '}
+            {['3'].includes(orderStatusObj.orderStatus) && orderStatusObj.operationStatus != '2' ? (
+              <Button
+                type="primary"
+                onClick={() => {
+                  setIsModalOpen(true);
+                }}
+              >
+                放空处理
+              </Button>
+            ) : (
+              <></>
+            )}
+            {['3', '4'].includes(orderStatusObj.orderStatus) &&
+            orderStatusObj.operationStatus != '2' ? (
+              <Button type="primary" onClick={confirmMsg}>
+                确认信息
+              </Button>
+            ) : (
+              <></>
+            )}
+            {['3', '4'].includes(orderStatusObj.orderStatus) &&
+            orderStatusObj.operationStatus != '2' ? (
+              <Button type="primary" onClick={save}>
+                保存信息
+              </Button>
+            ) : (
+              <></>
+            )}
+            {['1', '2', '3'].includes(orderStatusObj.orderStatus) ? (
+              <Button type="primary" onClick={confirmCancel}>
+                取消运输单
+              </Button>
+            ) : (
+              <></>
+            )}
+            {orderStatusObj.orderStatus == '4' && orderStatusObj.operationStatus == '1' ? (
+              <Button type="primary" onClick={() => setReturnModal(true)}>
+                退回运输中
+              </Button>
+            ) : (
+              <></>
+            )}
+          </>
         )}
         <Button
           type="primary"

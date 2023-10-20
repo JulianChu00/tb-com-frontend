@@ -49,6 +49,10 @@ export const getAllRegionList = async () => {
 export const getAllLevelLoadingFactory = async () => {
   return await apiGet(`/logistics/feedFactory/getAllLevelLoadingFactory`, '');
 };
+// 获取猪场内勤角色组织树
+export const getRelFarmLevel = async () => {
+  return await apiGet(`/logistics/feedFactory/getRelFarmLevel`, '');
+};
 // 获取所有装卸货场层级(两层)
 export const getSecondLevelFarm = async () => {
   return await apiGet(`/logistics/feedFactory/getSecondLevelFarm`, '');
