@@ -1069,7 +1069,7 @@ export default function TransportOrderDetail(props: object) {
         {settleList.map(({ id, calcStatus, remark, settleNo, settleTypeCode }: any) => {
           return (
             <p key={id}>
-              大区-中心结算单：
+              {remark}：
               <Button
                 type="link"
                 style={{ textDecoration: 'underline' }}
