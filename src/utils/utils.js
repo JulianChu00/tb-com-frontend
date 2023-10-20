@@ -895,11 +895,11 @@ export function money2Thousandth(val) {
 // 处理option，递归构造valueMap
 const valueMap = {};
 function loops(list, parent) {
-  return (list || []).map(({ children, value, label }) => {
+  return (list || []).map(({ children, value, ...rest }) => {
     const node = (valueMap[value] = {
       parent,
       value,
-      label,
+      ...rest
     });
     node.children = loops(children, node);
     return node;
@@ -909,7 +909,7 @@ function getPath(val) {
   const path = [];
   let current = valueMap[val];
   while (current) {
-    path.unshift({ value: current.value, label: current.label });
+    path.unshift({ ...current, parent: null });
     current = current.parent;
   }
   return path;

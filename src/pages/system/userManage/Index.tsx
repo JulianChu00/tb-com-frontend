@@ -7,8 +7,8 @@
  */
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Select, Button, Modal, message, Popconfirm } from 'antd';
-import { ExclamationCircleOutlined } from '@ant-design/icons';
+import { Button, Modal, message, Popconfirm, Cascader, Collapse } from 'antd';
+import { DownOutlined, ExclamationCircleOutlined } from '@ant-design/icons';
 import {
   Users,
   UsersDelete,
@@ -17,13 +17,18 @@ import {
   getOwnDeptTree,
   forceLogout,
   resetPwd,
+  addSysUserFarmRoleRel,
 } from '@/services/System';
 import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
 import AddForm from './AddForm';
 import moment from 'moment';
 import { PAGE_PROPS } from '@/utils/common';
+import { getSecondLevelFarm } from '@/services/Common';
+import styles from './index.less';
+import { getFullPath } from '@/utils/utils';
 const { confirm } = Modal;
+const { Panel } = Collapse;
 
 interface EditItem {
   userId: number;
@@ -46,6 +51,12 @@ export default function UserManage() {
   const [userRoleApi, setUserRoleApi] = useState([]);
   const [rolesApi, setRolesApi] = useState([]);
   const [userTypeList, setUserTypeList] = useState({});
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState<any>([]);
+  const [farmList, setFarmList] = useState<any>([]);
+  const [curRow, setCurRow] = useState({});
+  const [farmValue, setFarmValue] = useState([]);
+  const [confirmLoading, setConfirmLoading] = useState(false);
 
   const [editItem, setEditItem] = useState<EditItem>({
     userId: 0,
@@ -60,9 +71,73 @@ export default function UserManage() {
     email: '',
   }); //编辑数据
 
+  const showModal = (row: any) => {
+    setCurRow(row);
+    setIsModalOpen(true);
+    if (!row.sysUserFarmRels?.length) return;
+    const values: any = [],
+      options: any = [];
+    row.sysUserFarmRels.forEach((val: any) => {
+      const fullOption = getFullPath(allLevelLoadingFactory, val.farmCode);
+      options.push(fullOption);
+      values.push(fullOption.map((it: any) => it.value));
+    });
+    setFarmValue(values);
+    setFarmList(options);
+  };
+  // 关联猪场确认
+  const handleOk = () => {
+    if (!farmList?.length) {
+      message.error('请选择关联猪场');
+      return;
+    }
+    setConfirmLoading(true);
+    const addFarmList = farmList?.map((val: any) => {
+      val?.shift();
+      const it = val[val.length - 1] || {};
+      return { ...it };
+    });
+    const params = {
+      addFarmList,
+      userId: curRow?.userId,
+      userName: curRow?.userName,
+    };
+    addSysUserFarmRoleRel(params)
+      .then((res) => {
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        setIsModalOpen(false);
+        message.success('操作成功');
+        refreshData();
+      })
+      .finally(() => setConfirmLoading(false));
+  };
+
+  const handleCancel = () => {
+    setIsModalOpen(false);
+  };
+
+  // 获取所有装卸货厂
+  const getAllFactory = () => {
+    getSecondLevelFarm().then((res: any) => {
+      if (res.code === 200) {
+        setAllLevelLoadingFactory(res.data);
+      } else {
+        setAllLevelLoadingFactory([]);
+      }
+    });
+  };
   useEffect(() => {
     queryDictByType();
+    getAllFactory();
   }, []);
+  // 选择卸货场
+  const changeFarm = (value: any, option: any) => {
+    setFarmList(option);
+    setFarmValue(value);
+  };
   const queryDictByType = () => {
     getDictByType({ dictType: 'sys_user_type' }).then((res: any) => {
       if (res.code === 200) {
@@ -191,20 +266,79 @@ export default function UserManage() {
       dataIndex: 'roleName',
     },
     {
-      title: '性别',
+      title: '关联猪场',
+      width: 140,
       align: 'center',
       ellipsis: true,
-      width: 50,
       search: false,
-      dataIndex: 'sex',
-      valueEnum: {
-        0: { text: '男' },
-        1: { text: '女' },
-      },
-      renderText: (text: string) => {
-        return <span>{text == '1' ? '女' : '男'}</span>;
+      dataIndex: 'unitName',
+      render: (text, record) => {
+        const arr = record.sysUserFarmRels || [];
+        return !arr?.length ? (
+          text
+        ) : (
+          <>
+            {arr?.length > 2 ? (
+              <Collapse
+                className="site-collapse-custom-collapse"
+                accordion
+                ghost
+                expandIconPosition="end"
+                expandIcon={({ isActive }) => (
+                  <DownOutlined
+                    className="custom-arrow"
+                    style={{ color: '#1890ff' }}
+                    rotate={isActive ? 180 : 0}
+                  />
+                )}
+              >
+                <Panel
+                  header={
+                    <div>
+                      <div>{arr?.[0]?.farmDesc || ''}</div>
+                      <div>{arr?.[1]?.farmDesc || ''}</div>
+                    </div>
+                  }
+                  key="1"
+                  className="site-collapse-custom-panel"
+                >
+                  {arr?.slice(2, arr?.length).map((val: any) => {
+                    return (
+                      <div key={val} style={{ textAlign: 'center' }}>
+                        {val?.farmDesc || ''}
+                      </div>
+                    );
+                  })}
+                </Panel>
+              </Collapse>
+            ) : (
+              arr?.map((val: any) => {
+                return (
+                  <div key={val} style={{ textAlign: 'center' }}>
+                    {val?.farmDesc || ''}
+                  </div>
+                );
+              })
+            )}
+          </>
+        );
       },
     },
+    // {
+    //   title: '性别',
+    //   align: 'center',
+    //   ellipsis: true,
+    //   width: 50,
+    //   search: false,
+    //   dataIndex: 'sex',
+    //   valueEnum: {
+    //     0: { text: '男' },
+    //     1: { text: '女' },
+    //   },
+    //   renderText: (text: string) => {
+    //     return <span>{text == '1' ? '女' : '男'}</span>;
+    //   },
+    // },
     // {
     //   title: '邮箱',
     //   ellipsis: true,
@@ -338,7 +472,7 @@ export default function UserManage() {
       align: 'center',
       search: false,
       render: (text: string, record: any) => {
-        const { online } = record;
+        const { online, roleName } = record;
         if (record.userName == 'admin') {
           return <div>不可操作</div>;
         } else {
@@ -373,6 +507,11 @@ export default function UserManage() {
               <Button type="link" onClick={() => handleResetPassword(record)}>
                 重置密码
               </Button>
+              {roleName?.split(',')?.some((val: any) => val === '猪场内勤') ? (
+                <Button type="link" onClick={() => showModal(record)}>
+                  关联猪场
+                </Button>
+              ) : null}
             </div>
           );
         }
@@ -394,12 +533,36 @@ export default function UserManage() {
   return (
     <GridContent>
       {addFormVisible && <AddForm {...addformProps} />}
+      {/* 关联猪场弹窗 */}
+      <Modal
+        title="关联猪场"
+        destroyOnClose={true}
+        visible={isModalOpen}
+        centered={true}
+        confirmLoading={confirmLoading}
+        onOk={handleOk}
+        onCancel={handleCancel}
+      >
+        <p>请关联【{curRow.nickName}】操作的猪场：</p>
+        <Cascader
+          style={{ width: '100%' }}
+          value={farmValue}
+          options={allLevelLoadingFactory}
+          onChange={(value, option) => changeFarm(value, option)}
+          placeholder="选择或模糊搜索"
+          showSearch
+          multiple
+          maxTagCount={10}
+        />
+      </Modal>
       <ProTable
+        className={styles.wrapBox}
         columns={columns}
         loading={loading}
         actionRef={ref}
         options={false}
         tableAlertRender={false}
+        scroll={{ x: 1200 }}
         rowKey="userId"
         postData={(item) => {
           setLoading(false);
@@ -439,7 +602,7 @@ export default function UserManage() {
           };
           return Users(new_params);
         }}
-        pagination={{ ...PAGE_PROPS}}
+        pagination={{ ...PAGE_PROPS }}
       />
     </GridContent>
   );
