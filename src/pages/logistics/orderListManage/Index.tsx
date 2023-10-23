@@ -13,7 +13,11 @@ import {
   IMAGE_PATH,
   PAGE_PROPS,
 } from '@/utils/common';
-import { getAllLevelLoadingFactory, getOwnRoleRegionList } from '@/services/Common';
+import {
+  getAllLevelLoadingFactory,
+  getOwnRoleRegionList,
+  getRelFarmLevel,
+} from '@/services/Common';
 import {
   batchCancel,
   batchDelete,
@@ -33,6 +37,7 @@ import {
   getCurrentDate,
   replaceRouteUrl,
   getFullPath,
+  hasRole,
 } from '@/utils/utils';
 import { DATE_RANGE } from '@/utils/common';
 import moment from 'moment';
@@ -84,8 +89,10 @@ export default function OrderListManage(props: any) {
   const [changeCarOpen, setChangeCarOpen] = useState(false);
   const [changeLoading, setChangeLoading] = useState<any>(false);
   const [unloadingFarm, setUnloadingFarm] = useState<any>([]);
+  const [loadingFarm, setLoadingFarm] = useState<any>([]);
   const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState<any>([]);
   const [weekPlanModal, setWeekPlanModal] = useState<any>(false);
+  const [errMsg, setErrMsg] = useState(''); // 关联猪场报错信息
 
   const toOrderDetail = (orderNo: any) => {
     sessionStorage.setItem('alive', '1');
@@ -180,11 +187,18 @@ export default function OrderListManage(props: any) {
   };
   // 获取所有装卸货厂
   const getAllFactory = () => {
-    getAllLevelLoadingFactory().then((res: any) => {
+    const fn = hasRole('zcnq') ? getRelFarmLevel : getAllLevelLoadingFactory;
+    fn().then((res: any) => {
       if (res.code === 200) {
         setAllLevelLoadingFactory(res.data);
+        setErrMsg('');
       } else {
         setAllLevelLoadingFactory([]);
+        setErrMsg('');
+        if (hasRole('zcnq') && res.msg.includes('关联猪场')) {
+          setErrMsg(res.msg);
+          message.error({ content: res.msg, duration: 0, onClick: () => message.destroy() });
+        }
       }
     });
   };
@@ -195,6 +209,23 @@ export default function OrderListManage(props: any) {
   };
   const columns = [
     // 筛选
+    {
+      title: '装货场',
+      key: 'loadingFarm',
+      dataIndex: 'loadingFarm',
+      hideInTable: true,
+      renderFormItem: () => {
+        return (
+          <Cascader
+            options={allLevelLoadingFactory}
+            onChange={(value, option) => setLoadingFarm(option)}
+            placeholder="选择或模糊搜索"
+            showSearch
+            changeOnSelect
+          />
+        );
+      },
+    },
     {
       title: '卸货场',
       key: 'unloadingFarm',
@@ -211,6 +242,17 @@ export default function OrderListManage(props: any) {
           />
         );
       },
+    },
+    {
+      title: '期望卸货日期',
+      key: 'unloadingTime',
+      valueType: 'dateRange',
+      hideInTable: true,
+    },
+    {
+      title: '订单编号',
+      key: 'orderNo',
+      hideInTable: true,
     },
     {
       title: '业务类型',
@@ -233,14 +275,8 @@ export default function OrderListManage(props: any) {
       },
     },
     {
-      title: '期望卸货日期',
-      key: 'unloadingTime',
-      valueType: 'dateRange',
-      hideInTable: true,
-    },
-    {
-      title: '订单编号',
-      key: 'orderNo',
+      title: '创建人',
+      key: 'dispatcher',
       hideInTable: true,
     },
     {
@@ -252,6 +288,17 @@ export default function OrderListManage(props: any) {
       valueType: 'dateRange',
       initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
       hideInTable: true,
+    },
+    {
+      title: '订单发起部门',
+      width: 150,
+      ellipsis: true,
+      align: 'center',
+      hideInTable: true,
+      key: 'deptNo',
+      formItemProps: { label: '组织&部门' },
+      valueType: 'select',
+      valueEnum: formatDept(deptList),
     },
     {
       title: '数据状态',
@@ -270,28 +317,12 @@ export default function OrderListManage(props: any) {
       hideInTable: true,
     },
     {
-      title: '订单发起部门',
-      width: 150,
-      ellipsis: true,
-      align: 'center',
-      hideInTable: true,
-      key: 'deptNo',
-      formItemProps: { label: '组织&部门' },
-      valueType: 'select',
-      valueEnum: formatDept(deptList),
-    },
-    {
       title: '车牌号',
       width: 150,
       ellipsis: true,
       align: 'center',
       hideInTable: true,
       key: 'carNo',
-    },
-    {
-      title: '创建人',
-      key: 'dispatcher',
-      hideInTable: true,
     },
     {
       title: '是否预订单',
@@ -306,7 +337,16 @@ export default function OrderListManage(props: any) {
         '2': { text: '猪只' },
       },
     },
-
+    {
+      title: '装货时间',
+      fieldProps: {
+        ranges: { ...DATE_RANGE },
+        showTime: { format: 'HH:mm' },
+      },
+      key: 'loadingTime',
+      valueType: 'dateTimeRange',
+      hideInTable: true,
+    },
     // 列表数据
     {
       title: '文件名/编号',
@@ -731,6 +771,10 @@ export default function OrderListManage(props: any) {
     refreshData();
   };
   const downLoadData = () => {
+    if (errMsg) {
+      message.error(errMsg);
+      return;
+    }
     setExportLoading(true);
     queryParams.pageSize = 99999999;
     exportData(
@@ -1124,12 +1168,18 @@ export default function OrderListManage(props: any) {
         pagination={{ ...PAGE_PROPS }}
         headerTitle={
           <Space>
-            <Button key="merge" type="primary" onClick={() => setIsModalOpen(true)}>
+            <Button
+              key="merge"
+              type="primary"
+              disabled={hasRole('zcnq')}
+              onClick={() => setIsModalOpen(true)}
+            >
               合单调度
             </Button>
             <Button
               key="viewPlan"
               type="primary"
+              disabled={hasRole('zcnq')}
               loading={shortcutLoading}
               onClick={() => {
                 if (!selectedRows.length) {
@@ -1144,6 +1194,7 @@ export default function OrderListManage(props: any) {
             <Button
               key="split"
               type="primary"
+              disabled={hasRole('zcnq')}
               loading={shortcutLoading}
               onClick={() => {
                 setWeekPlanModal(true);
@@ -1154,13 +1205,13 @@ export default function OrderListManage(props: any) {
           </Space>
         }
         toolBarRender={() => [
-          <Button key="add" type="primary" onClick={toCreateOrder}>
+          <Button key="add" type="primary" disabled={hasRole('zcnq')} onClick={toCreateOrder}>
             新增订单
           </Button>,
           <Button
             key="delete"
             type="primary"
-            disabled={isDelDisabled}
+            disabled={isDelDisabled || hasRole('zcnq')}
             loading={delLoading}
             onClick={() => setDelModal(true)}
           >
@@ -1178,6 +1229,7 @@ export default function OrderListManage(props: any) {
           <Button
             key="import"
             type="primary"
+            disabled={hasRole('zcnq')}
             onClick={() => {
               setUploadModalVisible(true);
             }}
@@ -1200,6 +1252,10 @@ export default function OrderListManage(props: any) {
           </Button>,
         ]}
         request={(params) => {
+          if (errMsg) {
+            message.error(errMsg);
+            return [];
+          }
           setLoading(true);
           const formParams = { ...formRef?.current?.getFieldsValue() };
           if (formParams.createTime) {
@@ -1214,13 +1270,21 @@ export default function OrderListManage(props: any) {
             formParams.unloadingTimeEnd =
               getFormatDate(formParams.unloadingTime[1], 'YYYY-MM-DD') + ' 23:59:59';
           }
+          if (formParams.loadingTime) {
+            formParams.loadingTimeStart =
+              getFormatDate(formParams.loadingTime[0], 'YYYY-MM-DD') + ' 00:00:00';
+            formParams.loadingTimeEnd =
+              getFormatDate(formParams.loadingTime[1], 'YYYY-MM-DD') + ' 23:59:59';
+          }
           if (formParams.orderType == 0) delete formParams.orderType;
           if (formParams.dataStatus == 0) delete formParams.dataStatus;
           if (formParams.orderStatus) formParams.orderStatus = formParams.orderStatus.toString();
           if (formParams.urgentStatus == 0) delete formParams.urgentStatus;
           if (formParams.unloadingTime) delete formParams.unloadingTime;
+          if (formParams.loadingTime) delete formParams.loadingTime;
 
           formParams.unloadingFarm = unloadingFarm?.slice(-1)?.[0]?.label || '';
+          formParams.loadingFarm = loadingFarm?.slice(-1)?.[0]?.label || '';
           formParams.pageNum = params.current ? params.current : 0;
           formParams.pageSize = params.pageSize ? params.pageSize : 10;
           if (deptNo) formParams.deptNo = deptNo;

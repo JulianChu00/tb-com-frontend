@@ -13,6 +13,7 @@ import styles from '../dispatchStyle.less';
 import { getSapCostCenterList } from '@/services/Logistics';
 import { InfoCircleOutlined } from '@ant-design/icons';
 import { IMAGE_PATH } from '@/utils/common';
+import { hasRole } from '@/utils/utils';
 
 let timeout: ReturnType<typeof setTimeout> | null;
 let currentValue: string;
@@ -135,6 +136,7 @@ export default function OtherMsg(props: any) {
           <Input
             placeholder="支持模糊查询选择"
             style={{ minWidth: 300, maxWidth: 650, width: '100%' }}
+            disabled={hasRole('zcnq')}
             readOnly
             ref={inputRef}
             onFocus={() => {
@@ -166,7 +168,11 @@ export default function OtherMsg(props: any) {
         </div>
         <Input
           placeholder="驾驶员或调度员上传的运输记录信息，主要是一些异常或者需要报备的事情"
-          disabled={transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'}
+          disabled={
+            transportOrderInfo.status == '5' ||
+            transportOrderInfo.operationStatus == '2' ||
+            hasRole('zcnq')
+          }
           value={transportOrderInfo.transportInfo}
           onChange={(e) => {
             inputOnChange(e.target.value, 'transportInfo');

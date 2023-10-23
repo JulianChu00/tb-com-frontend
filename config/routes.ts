@@ -153,7 +153,7 @@ export default [
             name: '新增订单',
             component: './logistics/orderListManage/CreateOrder',
           },
-          
+
         ],
       },
       {
@@ -278,6 +278,11 @@ export default [
         path: '/statistics/pig',
         name: '生猪报表',
         component: './statistics/pig/Index',
+      },
+      {
+        path: '/statistics/abnormal',
+        name: '单据异常处理',
+        component: './statistics/handleAbnormal/Index',
       },
     ],
   },
