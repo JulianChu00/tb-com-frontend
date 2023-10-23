@@ -453,7 +453,7 @@ export default function TransportOrderDetail(props: object) {
     const isPigOrder = ['2', '3', '5'].includes(orderType); // 猪订单
 
     const deptId = _.get(userInfo, 'dept.deptId', '');
-    // 如果是非物流中心且饲料单且车辆为自营的  禁止操作
+    // 如果是非物流中心且车辆为自营的  禁止操作
     if (deptId !== 356 && !carAttributeCode.length) {
       message.warn('您没有权限，禁止操作');
       return;
