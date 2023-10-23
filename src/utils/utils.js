@@ -895,11 +895,11 @@ export function money2Thousandth(val) {
 // 处理option，递归构造valueMap
 const valueMap = {};
 function loops(list, parent) {
-  return (list || []).map(({ children, value, label }) => {
+  return (list || []).map(({ children, value, ...rest }) => {
     const node = (valueMap[value] = {
       parent,
       value,
-      label,
+      ...rest
     });
     node.children = loops(children, node);
     return node;
@@ -909,7 +909,7 @@ function getPath(val) {
   const path = [];
   let current = valueMap[val];
   while (current) {
-    path.unshift({ value: current.value, label: current.label });
+    path.unshift({ ...current, parent: null });
     current = current.parent;
   }
   return path;
@@ -944,4 +944,11 @@ export function getYearWeek(weekData, separator, complement) {
   } else {
     return `${weekData.split('-')[0]}${week}`;
   }
+}
+// 是否有指定角色
+export function hasRole(code) {
+  if (!code) return false;
+  const userInfo = JSON.parse(sessionStorage.getItem('userInfo') || '{}');
+  const userRoles = userInfo?.roles || [];
+  return userRoles?.some(val => code.includes(val.roleKey));
 }
