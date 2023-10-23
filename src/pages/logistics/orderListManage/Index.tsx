@@ -122,7 +122,7 @@ export default function OrderListManage(props: any) {
   const getUserRegionList = () => {
     getOwnRoleRegionList().then((res: any) => {
       if (res.code == 200) {
-        setDeptList(res.data);
+        setDeptList(res.data || []);
       }
     });
   };

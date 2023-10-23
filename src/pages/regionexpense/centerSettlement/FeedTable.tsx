@@ -23,7 +23,7 @@ import ProTable from '@ant-design/pro-table';
 import styles1 from '@/pages/commonStyle.less';
 import styles from '../../expense/expenseStyle.less';
 import moment from 'moment';
-import { openNewRoute } from '@/utils/utils';
+import { openNewRoute, replaceRouteUrl } from '@/utils/utils';
 import { isAHRegion } from '../utils';
 import { DEFAULT_ROLE } from '../common';
 
@@ -151,7 +151,7 @@ function formatCompanyData(data: any) {
 let timeout: ReturnType<typeof setTimeout> | null;
 let currentValue: string;
 function FeedTable(props: any, ref: any) {
-  const { depId, depName } = history.location?.query;
+  const { depId, depName, stateCodeList, from, settleNo } = history.location?.query;
 
   useImperativeHandle(ref, () => ({
     handleSapSave,
@@ -351,9 +351,13 @@ function FeedTable(props: any, ref: any) {
     }, 0);
   }, []);
   useEffect(() => {
+    if (from) {
+      formRef.current?.setFieldsValue({ stateDesc: stateCodeList?.split(','), settleNo });
+      replaceRouteUrl();
+    }
     refreshData();
     return () => {};
-  }, [paymentFlag]);
+  }, [from, stateCodeList, settleNo, paymentFlag]);
   // 获取所属公司
   const getCompanyList = async () => {
     const res: any = (await getCompanyOrigin()) || {};
