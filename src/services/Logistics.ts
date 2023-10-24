@@ -156,6 +156,10 @@ export const fastMergeOrder = async (params: any) => {
 export const feedWeekPlan = async (params: any) => {
   return await apiGet(`/logistics/order/feedWeekPlan`, params);
 };
+// 查看饲料周计划
+export const preOrderReturnApply = async (params: any) => {
+  return await apiPost(`/logistics/feedPreOrder/preOrderReturnApply`, params);
+};
 // ---------------非冷链运输单开始--------------------
 // 运输单列表
 export const getTransportOrderList = async (params: any) => {

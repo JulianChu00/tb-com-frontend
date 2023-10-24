@@ -36,6 +36,7 @@ import {
   getOrderDetailInfo,
   getOrderList,
   preOrderEditInfo,
+  preOrderReturnApply,
   temporaryTransfer,
 } from '@/services/Logistics';
 
@@ -109,6 +110,7 @@ export default function OrderListManage(props: any) {
   const [confirmLoading, setConfirmLoading] = useState(false);
   const [rollbackReason, setRollbackReason] = useState('');
   const [logisticsOrderStatusList, setLogisticsOrderStatusList] = useState([]);
+  const [curRow, setCurRow] = useState({});
 
   // 获取字典
   const getListByDict = () => {
@@ -788,6 +790,7 @@ export default function OrderListManage(props: any) {
                   size="small"
                   icon={<RollbackOutlined style={{ color: '#1890ff' }} />}
                   onClick={() => {
+                    setCurRow(record);
                     setRollback(true);
                   }}
                 />
@@ -1107,28 +1110,22 @@ export default function OrderListManage(props: any) {
       message.error('请输入退回原因');
       return;
     }
-    // setConfirmLoading(true);
-    // const addFarmList = farmList?.map((val: any) => {
-    //   val?.shift();
-    //   const it = val[val.length - 1] || {};
-    //   return { ...it };
-    // });
-    // const params = {
-    //   addFarmList,
-    //   userId: curRow?.userId,
-    //   userName: curRow?.userName,
-    // };
-    // addSysUserFarmRoleRel(params)
-    //   .then((res) => {
-    //     if (res.code !== 200) {
-    //       message.error(res.msg);
-    //       return;
-    //     }
-    //     setIsModalOpen(false);
-    //     message.success('操作成功');
-    //     refreshData();
-    //   })
-    //   .finally(() => setConfirmLoading(false));
+    setConfirmLoading(true);
+    const params = {
+      orderNo: curRow?.orderNo,
+      returnReason: rollbackReason,
+    };
+    preOrderReturnApply([params])
+      .then((res) => {
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        setRollback(false);
+        message.success('操作成功');
+        refreshData();
+      })
+      .finally(() => setConfirmLoading(false));
   };
 
   const handleCancel = () => {
