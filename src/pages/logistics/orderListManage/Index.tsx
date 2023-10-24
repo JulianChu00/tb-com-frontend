@@ -102,6 +102,7 @@ export default function OrderListManage(props: any) {
   const [unloadingFarm, setUnloadingFarm] = useState<any>([]);
   const [loadingFarm, setLoadingFarm] = useState<any>([]);
   const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState<any>([]);
+  const [realLevelLoadingFactory, setRealLevelLoadingFactory] = useState<any>([]);
   const [weekPlanModal, setWeekPlanModal] = useState<any>(false);
   const [errMsg, setErrMsg] = useState(''); // 关联猪场报错信息
   const [rollback, setRollback] = useState(false);
@@ -159,6 +160,8 @@ export default function OrderListManage(props: any) {
   };
   // 重置列表
   const reset = () => {
+    setLoadingFarm([]);
+    setUnloadingFarm([]);
     ref?.current?.reset();
   };
   // 刷新列表
@@ -170,6 +173,7 @@ export default function OrderListManage(props: any) {
     if (!sessionStorage.getItem('alive')) reset();
     getUserRegionList();
     getAllFactory();
+    getRelFarm();
     getListByDict();
     refreshData();
   });
@@ -177,6 +181,7 @@ export default function OrderListManage(props: any) {
     getListByDict();
     getUserRegionList();
     getAllFactory();
+    getRelFarm();
   }, []);
   useEffect(() => {
     if (from) {
@@ -213,13 +218,22 @@ export default function OrderListManage(props: any) {
   };
   // 获取所有装卸货厂
   const getAllFactory = () => {
-    const fn = hasRole('zcnq') ? getRelFarmLevel : getAllLevelLoadingFactory;
-    fn().then((res: any) => {
+    getAllLevelLoadingFactory().then((res: any) => {
       if (res.code === 200) {
         setAllLevelLoadingFactory(res.data);
-        setErrMsg('');
       } else {
         setAllLevelLoadingFactory([]);
+      }
+    });
+  };
+  // 获取关联猪场的卸货场
+  const getRelFarm = () => {
+    getRelFarmLevel().then((res: any) => {
+      if (res.code === 200) {
+        setRealLevelLoadingFactory(res.data);
+        setErrMsg('');
+      } else {
+        setRealLevelLoadingFactory([]);
         setErrMsg('');
         if (hasRole('zcnq') && res.msg.includes('关联猪场')) {
           setErrMsg(res.msg);
@@ -239,7 +253,6 @@ export default function OrderListManage(props: any) {
       title: '装货场',
       key: 'loadingFarm',
       dataIndex: 'loadingFarm',
-      search: false,
       hideInTable: true,
       renderFormItem: () => {
         return (
@@ -261,7 +274,7 @@ export default function OrderListManage(props: any) {
       renderFormItem: () => {
         return (
           <Cascader
-            options={allLevelLoadingFactory}
+            options={hasRole('zcnq') ? realLevelLoadingFactory : allLevelLoadingFactory}
             onChange={(value, option) => changeLoadingFarm(option)}
             placeholder="选择或模糊搜索"
             showSearch
@@ -1266,18 +1279,12 @@ export default function OrderListManage(props: any) {
         pagination={{ ...PAGE_PROPS }}
         headerTitle={
           <Space>
-            <Button
-              key="merge"
-              type="primary"
-              disabled={hasRole('zcnq')}
-              onClick={() => setIsModalOpen(true)}
-            >
+            <Button key="merge" type="primary" onClick={() => setIsModalOpen(true)}>
               合单调度
             </Button>
             <Button
               key="viewPlan"
               type="primary"
-              disabled={hasRole('zcnq')}
               loading={shortcutLoading}
               onClick={() => {
                 if (!selectedRows.length) {
@@ -1349,6 +1356,7 @@ export default function OrderListManage(props: any) {
             下载模板文件
           </Button>,
         ]}
+        onReset={reset}
         request={(params) => {
           if (errMsg) {
             message.error(errMsg);
