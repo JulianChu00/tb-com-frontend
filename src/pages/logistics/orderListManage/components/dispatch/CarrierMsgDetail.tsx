@@ -9,6 +9,7 @@
 import React, { useState } from 'react';
 import { Table, Button, Modal, message } from 'antd';
 import { queryCarByPlateNumber, updateCarInfoByTransportOrderNo } from '@/services/Logistics';
+import { hasRole } from '@/utils/utils';
 export default function CarrierMsg(props: any) {
   const { detailInfo, getOrderDetail } = props;
   const dataSource = detailInfo.transportOrderVehicle;
@@ -38,7 +39,7 @@ export default function CarrierMsg(props: any) {
         <div>
           <span style={{ marginRight: 10 }}>车牌号</span>
           {isUpdate ? null : (
-            <Button size="small" loading={carLoading} onClick={queryCar}>
+            <Button size="small" loading={carLoading} disabled={hasRole('zcnq')} onClick={queryCar}>
               更新信息
             </Button>
           )}

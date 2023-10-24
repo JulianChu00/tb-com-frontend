@@ -14,6 +14,7 @@ import { history } from 'umi';
 import { cloneDeep, uniq } from 'lodash';
 import OtherDriverModal from './OtherDriverModal';
 import { getNewOneToMultiUnloadObj } from '../../utils';
+import { hasRole } from '@/utils/utils';
 interface FeeSwitchparams {
   id?: number;
   specialSwitch?: number | string;
@@ -366,13 +367,6 @@ export default function CarTable(props: any) {
       editRow(row, false);
     }
   };
-  // 跳转
-  const toTransportOrderDetail = (transportOrderNo: any) => {
-    history.push({
-      pathname: '/logistics/transportOrder/transportOrderDetail',
-      query: { transportOrderNo, from: 'transportOrder' },
-    });
-  };
   // 切换司机
   const changeDriver = (row: any, [value, option]) => {
     setCurrentRow(row);
@@ -556,9 +550,9 @@ export default function CarTable(props: any) {
               <div key={idx}>
                 <a
                   style={{ textDecoration: 'underline' }}
-                  onClick={() => {
-                    toTransportOrderDetail(val);
-                  }}
+                  target={hasRole('zcnq') ? '_blank' : '_self'}
+                  rel="noreferrer"
+                  href={`${location.origin}/#/logistics/transportOrder/transportOrderDetail?transportOrderNo=${val}&from=transportOrder`}
                 >
                   {val}
                 </a>

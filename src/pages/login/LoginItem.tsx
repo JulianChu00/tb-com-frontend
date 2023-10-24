@@ -5,7 +5,7 @@
  * @LastEditTime: 2022-09-08 13:23:13
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Form, Input, Button, message } from 'antd';
+import { Form, Input, Button, message, Spin } from 'antd';
 import styles from './loginStyle.less';
 import { login, getUserInfo } from '@/services/User';
 import { history, useModel } from 'umi';
@@ -13,6 +13,7 @@ import { queryCurrentUserMenus } from '@/services/Common';
 import { setToken } from '@/utils/session';
 
 const Login = (props: any) => {
+  const { username } = history.location.query;
   const { initialState, setInitialState } = useModel('@@initialState');
   const [loading, setLoading] = useState(false);
   const [beginClientX, setBeginClientX] = useState(0);
@@ -20,12 +21,13 @@ const Login = (props: any) => {
   const [mouseMoveStata, setMouseMoveStata] = useState(false);
   const [confirmSuccess, setConfirmSuccess] = useState(false);
   const [confirmWords, setConfirmWords] = useState('拖动滑块验证');
+  const [isNOPwd, setIsNOPwd] = useState(null);
   const dragRef = useRef();
   const moveRef = useRef();
   const dragTextRef = useRef();
   const dragBgRef = useRef();
   const onFinish = (values: any) => {
-    if (!confirmSuccess) return;
+    if (!confirmSuccess && !values.isNOPwd) return;
     setLoading(true);
     login(values).then((res: any) => {
       if (res.code === 200) {
@@ -39,12 +41,9 @@ const Login = (props: any) => {
       } else {
         message.error(res.msg || '登录失败');
         setLoading(false);
+        setIsNOPwd(null);
       }
     });
-  };
-
-  const onFinishFailed = (errorInfo: any) => {
-    console.log('Failed:', errorInfo);
   };
 
   const fetchUserInfo = async () => {
@@ -114,41 +113,53 @@ const Login = (props: any) => {
   }, [mouseMoveStata]);
   useEffect(() => {
     // 根据滑块宽度计算可拖动最大宽度
-    setMaxwidth(dragRef.current.clientWidth - moveRef.current.clientWidth);
+    setMaxwidth(dragRef?.current?.clientWidth - moveRef?.current?.clientWidth);
   }, []);
+  useEffect(() => {
+    setIsNOPwd(username ? '1' : null);
+    if (username) {
+      onFinish({
+        username,
+        password: '',
+        isNOPwd: '1',
+      });
+    }
+  }, [username]);
 
   return (
     <div className={styles.loginContent}>
-      <Form
-        name="basic"
-        labelCol={{
-          span: 6,
-        }}
-        wrapperCol={{
-          span: 16,
-        }}
-        className={styles.loginForm}
-        onFinish={onFinish}
-        onFinishFailed={onFinishFailed}
-        autoComplete="off"
-        // initialValues={{
-        //   'username': 'admin',
-        //   'password': 'admin123'
-        // }}
-      >
-        <Form.Item
-          label="账号"
-          name="username"
-          rules={[
-            {
-              required: true,
-              message: '请输入你的账号',
-            },
-          ]}
+      {isNOPwd ? (
+        <Spin tip="自动登录中..."></Spin>
+      ) : (
+        <Form
+          name="basic"
+          labelCol={{
+            span: 6,
+          }}
+          wrapperCol={{
+            span: 16,
+          }}
+          className={styles.loginForm}
+          onFinish={onFinish}
+          autoComplete="off"
+          initialValues={{
+            username: username,
+            // 'password': 'admin123'
+          }}
         >
-          <Input placeholder="请输入工号登录" />
-        </Form.Item>
-        {/* <Form.Item
+          <Form.Item
+            label="账号"
+            name="username"
+            rules={[
+              {
+                required: true,
+                message: '请输入你的账号',
+              },
+            ]}
+          >
+            <Input placeholder="请输入工号登录" />
+          </Form.Item>
+          {/* <Form.Item
         label="手机号"
         name="phone"
         rules={[
@@ -161,35 +172,35 @@ const Login = (props: any) => {
       >
         <Input />
       </Form.Item> */}
-        <Form.Item
-          label="密码"
-          name="password"
-          rules={[
-            {
-              required: true,
-              message: '请输入你的密码',
-            },
-          ]}
-          className={styles.loginLastRow}
-        >
-          <Input.Password placeholder="默认密码为手机号" />
-        </Form.Item>
-        <Form.Item className={styles.loginLastRow} label=" " colon={false}>
-          <div ref={dragRef} className={styles.drag_wrapper}>
-            <div ref={dragBgRef} className={styles.drag_bg} />
-            <div ref={dragTextRef} className={styles.drag_text}>
-              {confirmWords}
+          <Form.Item
+            label="密码"
+            name="password"
+            rules={[
+              {
+                required: true,
+                message: '请输入你的密码',
+              },
+            ]}
+            className={styles.loginLastRow}
+          >
+            <Input.Password placeholder="默认密码为手机号" />
+          </Form.Item>
+          <Form.Item className={styles.loginLastRow} label=" " colon={false}>
+            <div ref={dragRef} className={styles.drag_wrapper}>
+              <div ref={dragBgRef} className={styles.drag_bg} />
+              <div ref={dragTextRef} className={styles.drag_text}>
+                {confirmWords}
+              </div>
+              <div
+                ref={moveRef}
+                onMouseDown={mousedownFn}
+                className={`${styles.handler} ${styles.handler_bg} ${
+                  confirmSuccess ? styles.handler_ok_bg : ''
+                }`}
+              />
             </div>
-            <div
-              ref={moveRef}
-              onMouseDown={mousedownFn}
-              className={`${styles.handler} ${styles.handler_bg} ${
-                confirmSuccess ? styles.handler_ok_bg : ''
-              }`}
-            />
-          </div>
-        </Form.Item>
-        {/* <Form.Item
+          </Form.Item>
+          {/* <Form.Item
           wrapperCol={{
             offset: 6,
             span: 16,
@@ -199,22 +210,23 @@ const Login = (props: any) => {
           <span onClick={() => { props.setLoginType('register') }}>没有账号？去注册</span>
         </Form.Item> */}
 
-        <Form.Item
-          wrapperCol={{
-            offset: 6,
-            span: 16,
-          }}
-        >
-          <Button
-            loading={loading}
-            type="primary"
-            htmlType="submit"
-            className={styles.loginFormButton}
+          <Form.Item
+            wrapperCol={{
+              offset: 6,
+              span: 16,
+            }}
           >
-            登录
-          </Button>
-        </Form.Item>
-      </Form>
+            <Button
+              loading={loading}
+              type="primary"
+              htmlType="submit"
+              className={styles.loginFormButton}
+            >
+              登录
+            </Button>
+          </Form.Item>
+        </Form>
+      )}
     </div>
   );
 };
