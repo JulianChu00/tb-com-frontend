@@ -810,7 +810,6 @@ export default function TransportOrderDetail(props: object) {
         {/* 只有司机已接单并点发车的才可已进行放空处理 */}
         {hasRole('zcnq') ? null : (
           <>
-            {' '}
             {['3'].includes(orderStatusObj.orderStatus) && orderStatusObj.operationStatus != '2' ? (
               <Button
                 type="primary"
@@ -853,14 +852,14 @@ export default function TransportOrderDetail(props: object) {
             ) : (
               <></>
             )}
+            {orderStatusObj.orderStatus == '4' && orderStatusObj.operationStatus == '2' ? (
+              <Button type="primary" loading={settleLoading} onClick={() => viewSettle()}>
+                查看结算单
+              </Button>
+            ) : (
+              <></>
+            )}
           </>
-        )}
-        {orderStatusObj.orderStatus == '4' && orderStatusObj.operationStatus == '2' ? (
-          <Button type="primary" loading={settleLoading} onClick={() => viewSettle()}>
-            查看结算单
-          </Button>
-        ) : (
-          <></>
         )}
         <Button
           type="primary"
