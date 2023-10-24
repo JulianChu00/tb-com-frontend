@@ -280,11 +280,11 @@ export default function OrderListManage(props: any) {
       hideInTable: true,
     },
     {
-      title: '创建时间',
+      title: '单据时间',
       fieldProps: {
         ranges: { ...DATE_RANGE },
       },
-      key: 'createTime',
+      key: 'orderDate',
       valueType: 'dateRange',
       initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
       hideInTable: true,
@@ -602,7 +602,7 @@ export default function OrderListManage(props: any) {
       },
     },
     {
-      title: '创建时间',
+      title: '单据时间',
       search: false,
       ellipsis: false,
       width: 100,
@@ -610,11 +610,12 @@ export default function OrderListManage(props: any) {
       fieldProps: {
         ranges: { ...DATE_RANGE },
       },
-      dataIndex: 'createTime',
+      dataIndex: 'orderDate',
+      key: 'orderDate',
       valueType: 'dateRange',
       initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
       render: (text: any, record: any) => {
-        return <span style={{ fontSize: 12 }}>{getFormatDate(record.createTime)}</span>;
+        return <span style={{ fontSize: 12 }}>{getFormatDate(record.orderDate)}</span>;
       },
     },
     {
@@ -1258,11 +1259,10 @@ export default function OrderListManage(props: any) {
           }
           setLoading(true);
           const formParams = { ...formRef?.current?.getFieldsValue() };
-          if (formParams.createTime) {
+          if (formParams.orderDate) {
             formParams.startTime =
-              getFormatDate(formParams.createTime[0], 'YYYY-MM-DD') + ' 00:00:00';
-            formParams.endTime =
-              getFormatDate(formParams.createTime[1], 'YYYY-MM-DD') + ' 23:59:59';
+              getFormatDate(formParams.orderDate[0], 'YYYY-MM-DD') + ' 00:00:00';
+            formParams.endTime = getFormatDate(formParams.orderDate[1], 'YYYY-MM-DD') + ' 23:59:59';
           }
           if (formParams.unloadingTime) {
             formParams.unloadingTimeStart =
@@ -1293,7 +1293,7 @@ export default function OrderListManage(props: any) {
           if (formParams.orderNo) formParams.orderNo = formParams.orderNo.trim();
           if (formParams.preOrderFlag) formParams.preOrderFlag = formParams.preOrderFlag.toString();
           // delete params.current;
-          delete formParams.createTime;
+          delete formParams.orderDate;
           setIsDelDisabled(formParams?.dataStatus != 2);
 
           setQueryParams(formParams);
