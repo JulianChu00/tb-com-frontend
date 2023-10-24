@@ -7,6 +7,7 @@
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
+import type { InputRef } from 'antd';
 import {
   Popconfirm,
   Modal,
@@ -17,12 +18,15 @@ import {
   Button,
   Space,
   Table,
+  Input,
+  Spin,
 } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
 import styles from '../expenseStyle.less';
 import { history, useActivate } from 'umi';
+import type { BaseSelectRef } from 'rc-select';
 import styles1 from '@/pages/commonStyle.less';
 import { openNewRoute, replaceRouteUrl } from '@/utils/utils';
 import moment from 'moment';
@@ -52,6 +56,7 @@ import PaginationIndex from '../components/PaginationIndex';
 import { getSZCheck, getCWBCheck, DEFAULT_FORMAT, getTime, combinationParams } from '../util';
 import { DATE_RANGE } from '@/utils/common';
 import { LoadingG } from '@/components/Loading';
+import { getSapCostCenterList } from '@/services/Logistics';
 
 const align = 'center';
 
@@ -142,9 +147,13 @@ function formatCompanyData(data: any) {
   }
   return obj;
 }
+let timeout: ReturnType<typeof setTimeout> | null;
+let currentValue: string;
 
 function PigTable(props: any, ref: any) {
   const { depId, depName, stateCodeList, from, settleNo } = history.location?.query;
+  const inputRef = useRef<InputRef>(null);
+  const selectRef = useRef<BaseSelectRef>(null);
 
   useImperativeHandle(ref, () => ({
     handleSapSave,
@@ -184,6 +193,10 @@ function PigTable(props: any, ref: any) {
   const [selectedRows, setSelectedRows] = useState([]); //选中表格数据
   const [abnormalStatus, setAbnormalStatus] = useState(1);
   const [resetLoading, setResetLoading] = useState(false); //重算loading
+  const [options, setOptions] = useState([]);
+  const [fetching, setFetching] = useState(false);
+  const [costModalOpen, setCostModalOpen] = useState(false);
+  const [curRow, setCurRow] = useState({});
 
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
@@ -682,6 +695,17 @@ function PigTable(props: any, ref: any) {
             isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
           };
         }
+        if (name === 'costCenterCode') {
+          const { costCenter, costCenterCode, profitCenter, profitCenterCode } = val || {};
+          return {
+            ...item,
+            costCenter,
+            costCenterCode,
+            profitCenter,
+            profitCenterCode,
+            isEdit: currentRowInit && currentRowInit[name] !== val.costCenterCode,
+          };
+        }
         return {
           ...item,
           [name]: val,
@@ -804,13 +828,97 @@ function PigTable(props: any, ref: any) {
     selectedRowKeys,
     onChange: onSelectChange,
   };
+  const fetch = (keyword: string, carrierId: any, callback: any) => {
+    if (timeout) {
+      clearTimeout(timeout);
+      timeout = null;
+    }
+    currentValue = keyword;
+    const fake = () => {
+      getSapCostCenterList({
+        carrierId: carrierId,
+        likeKey: keyword,
+      })
+        .then((res: any) => {
+          if (res.code == 200) {
+            if (currentValue === keyword) {
+              const newData = res.data?.map((val: any) => {
+                return {
+                  ...val,
+                  labelInValue: val.costCenter + ' ' + val.costCenterCode,
+                };
+              });
+              callback(newData || []);
+            }
+          } else {
+            message.error(res.msg);
+            callback([]);
+          }
+        })
+        .finally(() => {
+          setFetching(false);
+        });
+    };
+    timeout = setTimeout(fake, 500);
+  };
 
+  const onSearch = (row: any) => {
+    setCostModalOpen(true);
+    setCurRow(row);
+    inputRef.current?.blur();
+    setTimeout(() => {
+      selectRef.current?.focus();
+    }, 0);
+  };
+  const handleSearch = (query: string, row: any) => {
+    if (query) {
+      setFetching(true);
+      fetch(query, row.carrierId, (dataList: any) => {
+        setOptions(dataList);
+        // row.options = dataList;
+        setFetching(false);
+      });
+    } else {
+      setOptions([]);
+    }
+  };
   const columns = [
     {
       title: '订单号',
       dataIndex: 'orderNo',
       key: 'orderNo',
       hideInTable: true, //不出现在表格列中
+    },
+    {
+      title: '成本中心',
+      dataIndex: 'costCenter',
+      key: 'costCenter',
+      width: 300,
+      align: align,
+      ellipsis: true,
+      // fixed: 'left',
+      render: (text: string, record: any) => {
+        if (record.id === editRowkey) {
+          return (
+            <Input
+              placeholder="支持模糊查询选择"
+              readOnly
+              ref={inputRef}
+              onFocus={() => onSearch(record)}
+              value={
+                record.costCenterCode ? record.costCenter + ' ' + record.costCenterCode : undefined
+              }
+            />
+          );
+        }
+        return (
+          <span>
+            {record.costCenterCode
+              ? (record.costCenter ?? '') + ' ' + (record.costCenterCode ?? '')
+              : text}
+          </span>
+        );
+      },
     },
     {
       title: '结算单号',
@@ -1924,76 +2032,76 @@ function PigTable(props: any, ref: any) {
           -
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={6}>
-          <span>{totalPigNum}头</span>
+          -
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={7}>
-          <span>{totalMileage}</span>
+          <span>{totalPigNum}头</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={8}>
-          <span>{navigationMileage}</span>
+          <span>{totalMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={9}>
-          <span>{heavyVehicleMileage}</span>
+          <span>{navigationMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={10}>
-          <span>{loadedVehicleNavigationMileage}</span>
+          <span>{heavyVehicleMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={11}>
-          <span>{settlementMileage}</span>
+          <span>{loadedVehicleNavigationMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={12}>
-          <span>{carWashingFee}</span>
+          <span>{settlementMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={13}>
-          <span>{cateringFee}</span>
+          <span>{carWashingFee}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={14}>
-          <span>{hotelExpense}</span>
+          <span>{cateringFee}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={15}>
-          <span>{ureaFee}</span>
+          <span>{hotelExpense}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={16}>
-          <span>{tollInAdvance}</span>
+          <span>{ureaFee}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={17}>
-          <span>{fuelInAdvance}</span>
+          <span>{tollInAdvance}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={18}>
-          <span>{heavyVehicleToll}</span>
+          <span>{fuelInAdvance}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={19}>
-          <span>{idleExpenses}</span>
+          <span>{heavyVehicleToll}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={20}>
-          <span>{otherExpenses}</span>
+          <span>{idleExpenses}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={21}>
-          <span>{shuntingFee}</span>
+          <span>{otherExpenses}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={22}>
-          <span>{ventingFee}</span>
+          <span>{shuntingFee}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={23}>
-          <span>{emptyFee}</span>
+          <span>{ventingFee}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={24}>
-          <span>{rentalFee}</span>
+          <span>{emptyFee}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={25}>
-          <span>{mileageFee}</span>
+          <span>{rentalFee}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={26}>
-          -
+          <span>{mileageFee}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={27}>
-          <span>{lossPenalty}</span>
+          -
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={28}>
-          <span>{total}</span>
+          <span>{lossPenalty}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={29}>
-          -
+          <span>{total}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={30}>
           -
@@ -2002,6 +2110,9 @@ function PigTable(props: any, ref: any) {
           -
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={32}>
+          -
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={33}>
           -
         </Table.Summary.Cell>
       </Table.Summary.Row>
@@ -2046,6 +2157,45 @@ function PigTable(props: any, ref: any) {
       {nodeModalVisible ? <NodeMsgModal {...nodeMsgModalProps} /> : ''}
       {/* 人工计算 */}
       {manualCalculationVisible ? <ManualCalculationModal {...manualCalculationProps} /> : ''}
+      {/* 选择成本中心 */}
+      <Modal
+        title="选择成本中心"
+        visible={costModalOpen}
+        centered
+        destroyOnClose
+        width={900}
+        onOk={() => setCostModalOpen(false)}
+        onCancel={() => setCostModalOpen(false)}
+      >
+        <Select
+          style={{ width: '100%' }}
+          placeholder="支持模糊查询选择"
+          showSearch
+          labelInValue
+          autoFocus
+          ref={selectRef}
+          allowClear={false}
+          defaultValue={
+            curRow.costCenterCode
+              ? {
+                  value: curRow.costCenterCode,
+                  label: curRow.costCenter + ' ' + curRow.costCenterCode,
+                }
+              : null
+          }
+          defaultActiveFirstOption={false}
+          showArrow={false}
+          filterOption={(input, option) =>
+            (option?.labelInValue ?? '').toLowerCase().includes(input.toLowerCase())
+          }
+          status={!curRow.costCenterCode ? 'error' : ''}
+          onSearch={(value) => handleSearch(value, curRow)}
+          onChange={(value, option) => handleInputChange(option, 'costCenterCode', curRow.id)}
+          notFoundContent={fetching ? <Spin size="small" /> : null}
+          fieldNames={{ label: 'labelInValue', value: 'costCenterCode' }}
+          options={options}
+        />
+      </Modal>
 
       <ProTable
         className={styles.proTable}
