@@ -67,6 +67,7 @@ export const logisticsOrderStatusList = {
   4: '已取消',
   5: '已失效',
   6: '已合单',
+  7: '已退回'
 };
 // 运输单信息导入
 export const infoType = {
