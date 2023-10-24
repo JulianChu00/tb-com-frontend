@@ -128,6 +128,7 @@ export default function OrderListManage(props: any) {
   };
   // 重置列表
   const reset = () => {
+    setUnloadingFarm([]);
     ref?.current?.reset();
   };
   // 刷新列表
@@ -1199,6 +1200,7 @@ export default function OrderListManage(props: any) {
             下载模板文件
           </Button>,
         ]}
+        onReset={reset}
         request={(params) => {
           setLoading(true);
           const formParams = { ...formRef?.current?.getFieldsValue() };
