@@ -89,6 +89,7 @@ export default function OrderListManage(props: any) {
   const [changeCarOpen, setChangeCarOpen] = useState(false);
   const [changeLoading, setChangeLoading] = useState<any>(false);
   const [unloadingFarm, setUnloadingFarm] = useState<any>([]);
+  const [loadingFarm, setLoadingFarm] = useState<any>([]);
   const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState<any>([]);
   const [weekPlanModal, setWeekPlanModal] = useState<any>(false);
   const [errMsg, setErrMsg] = useState(''); // 关联猪场报错信息
@@ -209,6 +210,23 @@ export default function OrderListManage(props: any) {
   const columns = [
     // 筛选
     {
+      title: '装货场',
+      key: 'loadingFarm',
+      dataIndex: 'loadingFarm',
+      hideInTable: true,
+      renderFormItem: () => {
+        return (
+          <Cascader
+            options={allLevelLoadingFactory}
+            onChange={(value, option) => setLoadingFarm(option)}
+            placeholder="选择或模糊搜索"
+            showSearch
+            changeOnSelect
+          />
+        );
+      },
+    },
+    {
       title: '卸货场',
       key: 'unloadingFarm',
       dataIndex: 'unloadingFarm',
@@ -224,6 +242,17 @@ export default function OrderListManage(props: any) {
           />
         );
       },
+    },
+    {
+      title: '期望卸货日期',
+      key: 'unloadingTime',
+      valueType: 'dateRange',
+      hideInTable: true,
+    },
+    {
+      title: '订单编号',
+      key: 'orderNo',
+      hideInTable: true,
     },
     {
       title: '业务类型',
@@ -246,14 +275,8 @@ export default function OrderListManage(props: any) {
       },
     },
     {
-      title: '期望卸货日期',
-      key: 'unloadingTime',
-      valueType: 'dateRange',
-      hideInTable: true,
-    },
-    {
-      title: '订单编号',
-      key: 'orderNo',
+      title: '创建人',
+      key: 'dispatcher',
       hideInTable: true,
     },
     {
@@ -265,6 +288,17 @@ export default function OrderListManage(props: any) {
       valueType: 'dateRange',
       initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
       hideInTable: true,
+    },
+    {
+      title: '订单发起部门',
+      width: 150,
+      ellipsis: true,
+      align: 'center',
+      hideInTable: true,
+      key: 'deptNo',
+      formItemProps: { label: '组织&部门' },
+      valueType: 'select',
+      valueEnum: formatDept(deptList),
     },
     {
       title: '数据状态',
@@ -283,28 +317,12 @@ export default function OrderListManage(props: any) {
       hideInTable: true,
     },
     {
-      title: '订单发起部门',
-      width: 150,
-      ellipsis: true,
-      align: 'center',
-      hideInTable: true,
-      key: 'deptNo',
-      formItemProps: { label: '组织&部门' },
-      valueType: 'select',
-      valueEnum: formatDept(deptList),
-    },
-    {
       title: '车牌号',
       width: 150,
       ellipsis: true,
       align: 'center',
       hideInTable: true,
       key: 'carNo',
-    },
-    {
-      title: '创建人',
-      key: 'dispatcher',
-      hideInTable: true,
     },
     {
       title: '是否预订单',
@@ -319,7 +337,16 @@ export default function OrderListManage(props: any) {
         '2': { text: '猪只' },
       },
     },
-
+    {
+      title: '装货时间',
+      fieldProps: {
+        ranges: { ...DATE_RANGE },
+        showTime: { format: 'HH:mm' },
+      },
+      key: 'loadingTime',
+      valueType: 'dateTimeRange',
+      hideInTable: true,
+    },
     // 列表数据
     {
       title: '文件名/编号',
@@ -1243,13 +1270,21 @@ export default function OrderListManage(props: any) {
             formParams.unloadingTimeEnd =
               getFormatDate(formParams.unloadingTime[1], 'YYYY-MM-DD') + ' 23:59:59';
           }
+          if (formParams.loadingTime) {
+            formParams.loadingTimeStart =
+              getFormatDate(formParams.loadingTime[0], 'YYYY-MM-DD') + ' 00:00:00';
+            formParams.loadingTimeEnd =
+              getFormatDate(formParams.loadingTime[1], 'YYYY-MM-DD') + ' 23:59:59';
+          }
           if (formParams.orderType == 0) delete formParams.orderType;
           if (formParams.dataStatus == 0) delete formParams.dataStatus;
           if (formParams.orderStatus) formParams.orderStatus = formParams.orderStatus.toString();
           if (formParams.urgentStatus == 0) delete formParams.urgentStatus;
           if (formParams.unloadingTime) delete formParams.unloadingTime;
+          if (formParams.loadingTime) delete formParams.loadingTime;
 
           formParams.unloadingFarm = unloadingFarm?.slice(-1)?.[0]?.label || '';
+          formParams.loadingFarm = loadingFarm?.slice(-1)?.[0]?.label || '';
           formParams.pageNum = params.current ? params.current : 0;
           formParams.pageSize = params.pageSize ? params.pageSize : 10;
           if (deptNo) formParams.deptNo = deptNo;

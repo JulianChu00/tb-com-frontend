@@ -496,3 +496,7 @@ export const driverStatusList = [
   { label: '订单已取消', value: '5' },
   { label: '订单已失效', value: '6' },
 ]
+export const docType = {
+  'order': '订单',
+  'transport': '运输单'
+}

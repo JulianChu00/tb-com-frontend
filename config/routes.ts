@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:50:17
- * @LastEditTime: 2023-10-17 15:12:59
+ * @LastEditTime: 2023-10-24 10:12:17
  */
 /*
  * @fileTile:
@@ -290,6 +290,11 @@ export default [
         name: '业务操作解锁',
         component: './statistics/operationUnlock/Index',
       },
+      {
+        path: '/statistics/abnormal',
+        name: '单据异常处理',
+        component: './statistics/handleAbnormal/Index',
+      }
     ],
   },
   {
