@@ -3,10 +3,20 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-09-04 14:23:43
+ * @LastEditTime: 2023-10-23 09:06:45
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
-import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Space, Table } from 'antd';
+import {
+  Popconfirm,
+  Modal,
+  Select,
+  Tooltip,
+  message,
+  InputNumber,
+  Space,
+  Table,
+  DatePicker,
+} from 'antd';
 import { history, useActivate } from 'umi';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
@@ -14,7 +24,7 @@ import ProTable from '@ant-design/pro-table';
 import styles from '../expenseStyle.less';
 import styles1 from '@/pages/commonStyle.less';
 import moment from 'moment';
-import { openNewRoute, replaceRouteUrl } from '@/utils/utils';
+import { openNewRoute, replaceRouteUrl, getMomentDate } from '@/utils/utils';
 
 import {
   useCallbackState,
@@ -691,7 +701,8 @@ function PigTable(props: any, ref: any) {
     // 找出修改的这一行数据的初始值
     const currentRowInit: DataType | undefined = initTableData.find((it) => it.id === id);
     const new_tableData = tableData.map((item: DataType) => {
-      if (item.id === id) {
+      // if (item.id === id) {
+      if (selectedRowKeys.includes(id) && selectedRowKeys.includes(item.id)) {
         if (name === 'freightAttributionId') {
           // 修改运费归属 需要传Id和名称
           return {
@@ -859,6 +870,39 @@ function PigTable(props: any, ref: any) {
             {text}
           </span>
         );
+      },
+    },
+    {
+      title: '结算月度',
+      dataIndex: 'jsyd',
+      key: 'jsyd',
+      align: align,
+      width: 150,
+      ellipsis: true,
+      render: (text: string, record: any) => {
+        if (record.id === editRowkey) {
+          return (
+            // <InputNumber
+            //   style={{ width: '100%' }}
+            //   value={text}
+            //   controls={false}
+            //   precision={2}
+            //   onInput={(value) => {
+            //     handleInputChange(value, 'navigationMileage', record.id);
+            //   }}
+            // />
+            <DatePicker
+              picker="month"
+              allowClear={false}
+              value={getMomentDate(text)}
+              style={{ width: '100%' }}
+              onChange={(date: any, dateString: string) => {
+                handleInputChange(dateString, 'jsyd', record.id);
+              }}
+            />
+          );
+        }
+        return <span>{text}</span>;
       },
     },
     {
