@@ -135,6 +135,8 @@ export default function OrderListManage(props: any) {
   };
   // 重置列表
   const reset = () => {
+    setLoadingFarm([]);
+    setUnloadingFarm([]);
     ref?.current?.reset();
   };
   // 刷新列表
@@ -346,6 +348,7 @@ export default function OrderListManage(props: any) {
       key: 'loadingTime',
       valueType: 'dateTimeRange',
       hideInTable: true,
+      search: false,
     },
     // 列表数据
     {
@@ -1168,18 +1171,12 @@ export default function OrderListManage(props: any) {
         pagination={{ ...PAGE_PROPS }}
         headerTitle={
           <Space>
-            <Button
-              key="merge"
-              type="primary"
-              disabled={hasRole('zcnq')}
-              onClick={() => setIsModalOpen(true)}
-            >
+            <Button key="merge" type="primary" onClick={() => setIsModalOpen(true)}>
               合单调度
             </Button>
             <Button
               key="viewPlan"
               type="primary"
-              disabled={hasRole('zcnq')}
               loading={shortcutLoading}
               onClick={() => {
                 if (!selectedRows.length) {
@@ -1251,6 +1248,7 @@ export default function OrderListManage(props: any) {
             下载模板文件
           </Button>,
         ]}
+        onReset={reset}
         request={(params) => {
           if (errMsg) {
             message.error(errMsg);
