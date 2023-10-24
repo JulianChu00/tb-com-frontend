@@ -817,14 +817,14 @@ export default function TransportOrderDetail(props: object) {
             ) : (
               <></>
             )}
+            {orderStatusObj.orderStatus == '4' && orderStatusObj.operationStatus == '2' ? (
+              <Button type="primary" loading={settleLoading} onClick={() => viewSettle()}>
+                查看结算单
+              </Button>
+            ) : (
+              <></>
+            )}
           </>
-        )}
-        {orderStatusObj.orderStatus == '4' && orderStatusObj.operationStatus == '2' ? (
-          <Button type="primary" loading={settleLoading} onClick={() => viewSettle()}>
-            查看结算单
-          </Button>
-        ) : (
-          <></>
         )}
         <Button
           type="primary"
