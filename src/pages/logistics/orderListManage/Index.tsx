@@ -31,6 +31,7 @@ import {
 import {
   batchCancel,
   batchDelete,
+  childList,
   fastMergeOrder,
   getModelFile,
   getOrderDetailInfo,
@@ -47,13 +48,13 @@ import {
   getFormatDate,
   getCurrentDate,
   replaceRouteUrl,
-  getFullPath,
   hasRole,
 } from '@/utils/utils';
 import { DATE_RANGE } from '@/utils/common';
 import moment from 'moment';
 import type { ProFormInstance } from '@ant-design/pro-components';
 import {
+  ApartmentOutlined,
   DownOutlined,
   EditOutlined,
   ExclamationCircleOutlined,
@@ -65,7 +66,7 @@ import {
 import ChangeTable from './components/ChangeTable';
 import MergeModal from './components/MergeModal';
 import MergeCarTable from './components/MergeCarTable';
-import { divide, merge, uniq } from 'lodash';
+import { merge, uniq } from 'lodash';
 import WeekPlan from './components/WeekPlan';
 const { Panel } = Collapse;
 interface DataType {
@@ -111,6 +112,8 @@ export default function OrderListManage(props: any) {
   const [rollbackReason, setRollbackReason] = useState('');
   const [logisticsOrderStatusList, setLogisticsOrderStatusList] = useState([]);
   const [curRow, setCurRow] = useState({});
+  const [subData, setSubData] = useState<any[]>([]);
+  const [subLoading, setSubLoading] = useState(false);
 
   // 获取字典
   const getListByDict = () => {
@@ -202,22 +205,6 @@ export default function OrderListManage(props: any) {
       okText: '关闭',
     });
   };
-  // 更新行-通用方法
-  const handleUpdateRow = (row: any, key: any, value: any) => {
-    const newData = { ...row };
-    const copyTable = [...tableData];
-    newData[key] = value;
-    let index: number = 0;
-    for (let i = 0; i < tableData.length; i++) {
-      if (row.id === tableData[i].id) {
-        index = i;
-        break;
-      }
-    }
-    copyTable.splice(index, 1, newData);
-    setTableData(copyTable);
-    updateData(copyTable, 'orderVehicle');
-  };
   // 获取所有装卸货厂
   const getAllFactory = () => {
     getAllLevelLoadingFactory().then((res: any) => {
@@ -249,6 +236,492 @@ export default function OrderListManage(props: any) {
     // const currentFarm: any = option?.slice(-1)?.[0];
     setUnloadingFarm(option);
   };
+  // 子单据表格 render
+  const expandedRowRender = (row: any) => {
+    const newColumns = [
+      // 列表数据
+      {
+        title: '',
+        width: 80,
+        ellipsis: true,
+        align: 'center',
+        dataIndex: 'sec',
+        search: false,
+        render: () => {
+          return ' ';
+        },
+      },
+      {
+        title: '文件名/编号',
+        ellipsis: true,
+        align: 'center',
+        dataIndex: 'fileName',
+        width: 100,
+        search: false,
+        render: () => {
+          return '-';
+        },
+      },
+      {
+        title: '订单编号',
+        width: 180,
+        ellipsis: true,
+        search: false,
+        align: 'center',
+        dataIndex: 'orderNo',
+        renderText: (text: any, record: any) => {
+          return (
+            <span
+              style={{
+                color: record.preOrderFlag == 1 ? '#1890ff' : 'inherit',
+              }}
+            >
+              {text}
+            </span>
+          );
+        },
+      },
+      {
+        title: '业务类型',
+        width: 100,
+        ellipsis: true,
+        dataIndex: 'orderType',
+        align: 'center',
+        valueType: 'select',
+        valueEnum: orderTypeList,
+        initialValue: '0',
+        search: false,
+      },
+      {
+        title: '货物信息',
+        width: 150,
+        ellipsis: true,
+        search: false,
+        dataIndex: 'goodsInfo',
+        align: 'center',
+        render: (text, record) => {
+          const arr = uniq(record.goodsInfo?.split('，') || []);
+          return !record.goodsInfo ? (
+            text
+          ) : (
+            <>
+              {arr?.length > 1 ? (
+                <Collapse
+                  className="site-collapse-custom-collapse"
+                  accordion
+                  ghost
+                  expandIconPosition="end"
+                  expandIcon={({ isActive }) => (
+                    <DownOutlined
+                      className="custom-arrow"
+                      style={{ color: '#1890ff' }}
+                      rotate={isActive ? 180 : 0}
+                    />
+                  )}
+                >
+                  <Panel
+                    header={
+                      <div style={{ whiteSpace: 'nowrap' }}>
+                        <div>{arr?.[0]?.split('-')?.[0] || ''}</div>
+                        <div>{arr?.[0]?.split('-')?.[1] || ''}</div>
+                      </div>
+                    }
+                    key="1"
+                    className="site-collapse-custom-panel"
+                  >
+                    {arr?.slice(1, arr?.length).map((val: any) => {
+                      return (
+                        <div key={val} style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
+                          <div>{val?.split('-')?.[0] || ''}</div>
+                          <div>{val?.split('-')?.[1] || ''}</div>
+                        </div>
+                      );
+                    })}
+                  </Panel>
+                </Collapse>
+              ) : (
+                <div>
+                  <div>{arr?.[0]?.split('-')?.[0] || ''}</div>
+                  <div>{arr?.[0]?.split('-')?.[1] || ''}</div>
+                </div>
+              )}
+            </>
+          );
+        },
+      },
+      {
+        title: '装货场',
+        width: 150,
+        ellipsis: true,
+        align: 'center',
+        search: false,
+        dataIndex: 'loadingFarm',
+      },
+      {
+        title: '卸货场',
+        width: 240,
+        ellipsis: true,
+        align: 'center',
+        search: false,
+        dataIndex: 'unloadingFarm',
+        // render: (text: any, record: any) => {
+        //   if (record.unloadingFarmId == '-1') {
+        //     return <span>{text}</span>;
+        //   }
+        //   const fullOption = getFullPath(allLevelLoadingFactory, record.unloadingFarmId);
+        //   fullOption?.shift();
+        //   const path = fullOption?.reduce((a, b) => {
+        //     return a + (a ? '/' : '') + b.label;
+        //   }, '');
+        //   return <span>{path || '-'}</span>;
+        // },
+      },
+      {
+        title: '期望卸货日期',
+        width: 110,
+        ellipsis: true,
+        search: false,
+        align: 'center',
+        dataIndex: 'unloadingTime',
+        key: 'unloadingTime',
+        valueType: 'dateRange',
+        render: (text: any, { unloadingTime }: any) => {
+          return <span>{unloadingTime ? moment(unloadingTime).format('YYYY-MM-DD') : text}</span>;
+        },
+      },
+      {
+        title: (
+          <>
+            <span>车牌号</span>
+            <br />
+            <span>司机姓名</span>
+          </>
+        ),
+        width: 100,
+        ellipsis: false,
+        align: 'center',
+        search: false,
+        dataIndex: 'driverAndCarNo',
+        render: (text: any, record: any) => {
+          const arr = uniq(record.driverAndCarNo?.split('、') || []);
+          return !record.driverAndCarNo && record.orderStatus != 5 && record.preOrderFlag == 1 ? (
+            <a
+              style={{ color: '#1890ff', textDecoration: 'underline' }}
+              onClick={() => {
+                getOrderDetail(record.orderNo, 'fill');
+              }}
+            >
+              点击补充
+            </a>
+          ) : !record.driverAndCarNo ? (
+            text
+          ) : (
+            <>
+              {arr?.length > 1 ? (
+                <Collapse
+                  className="site-collapse-custom-collapse"
+                  accordion
+                  ghost
+                  expandIconPosition="end"
+                  expandIcon={({ isActive }) => (
+                    <DownOutlined
+                      className="custom-arrow"
+                      style={{ color: '#1890ff' }}
+                      rotate={isActive ? 180 : 0}
+                    />
+                  )}
+                >
+                  <Panel
+                    header={
+                      <div style={{ whiteSpace: 'nowrap' }}>
+                        <div>{arr?.[0]?.split('-')?.[1] || ''}</div>
+                        <div>{arr?.[0]?.split('-')?.[0] || ''}</div>
+                      </div>
+                    }
+                    key="1"
+                    className="site-collapse-custom-panel"
+                  >
+                    {arr?.slice(1, arr?.length).map((val: any) => {
+                      return (
+                        <div key={val} style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
+                          <div>{val?.split('-')?.[1] || ''}</div>
+                          <div>{val?.split('-')?.[0] || ''}</div>
+                        </div>
+                      );
+                    })}
+                  </Panel>
+                </Collapse>
+              ) : (
+                <div>
+                  <div>{arr?.[0]?.split('-')?.[1] || ''}</div>
+                  <div>{arr?.[0]?.split('-')?.[0] || ''}</div>
+                </div>
+              )}
+            </>
+          );
+        },
+      },
+      {
+        title: '是否加急',
+        ellipsis: true,
+        width: 80,
+        align: 'center',
+        search: false,
+        dataIndex: 'urgentStatus',
+        valueType: 'select',
+        valueEnum: urgentStatusList,
+        initialValue: '0',
+        render: (text: string, record: any) => {
+          return (
+            <span style={{ color: record.urgentStatus == 2 ? 'rgb(236,27,19)' : '' }}>
+              {record.urgentStatus == 1 ? '否' : record.urgentStatus == 2 ? '是' : ''}
+            </span>
+          );
+        },
+      },
+      {
+        title: '创建人',
+        ellipsis: true,
+        width: 120,
+        align: 'center',
+        dataIndex: 'dispatcher',
+        search: false,
+        renderText: (text: any, record: any) => {
+          return (
+            <span>
+              {(record.dispatcherName || '') +
+                (record.dispatcherName && record.dispatcher ? '/' : '') +
+                (record.dispatcher || '')}
+            </span>
+          );
+        },
+      },
+      {
+        title: '单据时间',
+        search: false,
+        ellipsis: false,
+        width: 100,
+        align: 'center',
+        fieldProps: {
+          ranges: { ...DATE_RANGE },
+        },
+        dataIndex: 'orderDate',
+        key: 'orderDate',
+        valueType: 'dateRange',
+        initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
+        render: (text: any, record: any) => {
+          return <span style={{ fontSize: 12 }}>{getFormatDate(record.orderDate)}</span>;
+        },
+      },
+      {
+        title: '数据状态',
+        ellipsis: true,
+        search: false,
+        width: 80,
+        align: 'center',
+        dataIndex: 'dataStatus',
+        valueType: 'select',
+        valueEnum: orderStatusList,
+        initialValue: '0',
+        renderText: (text: string) => {
+          return text == '2' ? (
+            <a style={{ color: 'rgb(236,27,19)' }}>{orderStatusList[text]}</a>
+          ) : (
+            <span>{orderStatusList[text]}</span>
+          );
+        },
+      },
+      {
+        title: '订单状态',
+        search: false,
+        ellipsis: true,
+        width: 80,
+        align: 'center',
+        dataIndex: 'orderStatus',
+        fixed: 'right',
+        valueType: 'select',
+        valueEnum: logisticsOrderStatusList,
+        initialValue: '0',
+        renderText: (text: string, record: any) => {
+          return text == '1' ? (
+            <div style={{ backgroundColor: 'rgb(58,184,76)', color: '#fff' }}>
+              {logisticsOrderStatusList[text]}
+            </div>
+          ) : text == '7' ? (
+            <Tooltip title={record.returnReason}>
+              <a style={{ textDecoration: 'underline', color: 'red' }}>
+                {logisticsOrderStatusList[text]}
+              </a>
+            </Tooltip>
+          ) : (
+            <span>{logisticsOrderStatusList[text]}</span>
+          );
+        },
+      },
+      {
+        title: '操作',
+        width: 120,
+        dataIndex: 'actionMan',
+        key: 'actionMan',
+        fixed: 'right',
+        search: false,
+        render: (text: string, record: any) => {
+          return (
+            <Space size="middle">
+              {record.preOrderFlag == 1 && record.changeStatus == 1 ? (
+                <Tooltip
+                  title="查看变动"
+                  arrowPointAtCenter
+                  destroyTooltipOnHide={{ keepParent: false }}
+                  trigger={['hover', 'click']}
+                >
+                  <Button
+                    type="primary"
+                    shape="circle"
+                    size="small"
+                    icon={<EyeFilled />}
+                    onClick={() => viewChange(record.orderNo)}
+                  />
+                </Tooltip>
+              ) : null}
+              {record.preOrderFlag == 1 && record.mergeStatus == 1 && record.orderNoByPreOrderNo ? (
+                <Tooltip
+                  title="查看新订单详情"
+                  arrowPointAtCenter
+                  destroyTooltipOnHide={{ keepParent: false }}
+                  trigger={['hover', 'click']}
+                >
+                  <Button
+                    type="primary"
+                    shape="circle"
+                    size="small"
+                    icon={<FileTextOutlined />}
+                    onClick={() => toOrderDetail(record.orderNoByPreOrderNo)}
+                  />
+                </Tooltip>
+              ) : null}
+              {record.dataStatus == 1 || !record.dataStatus ? (
+                <Tooltip
+                  title="订单&调度信息"
+                  arrowPointAtCenter
+                  placement="topRight"
+                  trigger={['hover', 'click']}
+                  destroyTooltipOnHide={{ keepParent: false }}
+                >
+                  <div>
+                    <Image
+                      width={24}
+                      style={{ cursor: 'pointer', marginTop: '-5px' }}
+                      src={`${IMAGE_PATH}/dispatch.png`}
+                      preview={false}
+                      onClick={() => {
+                        toOrderDetail(record.orderNo);
+                      }}
+                    />
+                  </div>
+                </Tooltip>
+              ) : (
+                <Tooltip
+                  title="修改异常"
+                  // getPopupContainer={(node) => node}
+                  arrowPointAtCenter
+                  destroyTooltipOnHide={{ keepParent: false }}
+                  trigger={['hover', 'click']}
+                >
+                  <EditOutlined
+                    style={{ color: '#1890ff', fontSize: 20 }}
+                    onClick={() => {
+                      toOrderDetail(record.orderNo);
+                    }}
+                  />
+                </Tooltip>
+              )}
+              {record.preOrderFlag == 1 && record.orderStatus == '1' ? (
+                <Tooltip
+                  title="退回"
+                  arrowPointAtCenter
+                  destroyTooltipOnHide={{ keepParent: false }}
+                  trigger={['hover', 'click']}
+                >
+                  <Button
+                    shape="circle"
+                    type="text"
+                    size="small"
+                    icon={<RollbackOutlined style={{ color: '#1890ff' }} />}
+                    onClick={() => {
+                      setCurRow(record);
+                      setRollback(true);
+                    }}
+                  />
+                </Tooltip>
+              ) : null}
+              {record.orderStatus == '2' ? (
+                <Tooltip
+                  title="换车"
+                  arrowPointAtCenter
+                  destroyTooltipOnHide={{ keepParent: false }}
+                  trigger={['hover', 'click']}
+                >
+                  <Button
+                    shape="circle"
+                    type="text"
+                    size="small"
+                    icon={<SyncOutlined style={{ color: '#1890ff' }} />}
+                    onClick={() => {
+                      getOrderDetail(record.orderNo, 'changeCar');
+                    }}
+                  />
+                </Tooltip>
+              ) : null}
+            </Space>
+          );
+        },
+      },
+    ];
+    const data = subData.filter((val: any) =>
+      row.preOrderRelList.some((it: any) => it.preOrderNo == val.orderNo),
+    );
+    return (
+      <ProTable
+        columns={newColumns}
+        loading={subLoading}
+        search={false}
+        toolBarRender={false}
+        scroll={{ x: 1200 }}
+        dataSource={data}
+        pagination={false}
+      />
+    );
+  };
+  // 获取子单据数据
+  const getSubData = (record: any) => {
+    childList(record?.preOrderRelList)
+      .then((res: any) => {
+        if (res.code != 200) {
+          message.error(res.msg);
+          return;
+        }
+        const data = res.rows || [];
+        const filtData = subData.filter(
+          (val: any) => !record?.preOrderRelList?.some((it: any) => it.preOrderNo == val.orderNo),
+        );
+        setSubData([...filtData, ...data]);
+      })
+      .finally(() => setSubLoading(false));
+  };
+  // 嵌套表格配置项
+  const expandableOption = {
+    indentSize: 0,
+    expandedRowRender,
+    rowExpandable: (record: any) => !!record?.preOrderRelList?.length,
+    onExpand: (expanded: boolean, record: any) => {
+      if (expanded) {
+        setSubLoading(true);
+        getSubData(record);
+      }
+    },
+  };
+
   const columns = [
     // 筛选
     {
@@ -417,20 +890,42 @@ export default function OrderListManage(props: any) {
     },
     {
       title: '订单编号',
-      width: 180,
+      width: 200,
       ellipsis: true,
       search: false,
       align: 'center',
       dataIndex: 'orderNo',
       renderText: (text: any, record: any) => {
         return (
-          <span
-            style={{
-              color: record.preOrderFlag == 1 ? '#1890ff' : 'inherit',
-            }}
-          >
-            {text}
-          </span>
+          <>
+            {record.preOrderRelList?.length ? (
+              <>
+                <Tooltip
+                  title={() => (
+                    <>
+                      <div>关联预订单：</div>
+                      {record?.preOrderRelList?.map((val: any) => {
+                        return <div key={val.preOrderNo}>{val.preOrderNo}</div>;
+                      })}
+                    </>
+                  )}
+                  arrowPointAtCenter
+                  destroyTooltipOnHide={{ keepParent: false }}
+                  trigger={['hover', 'click']}
+                >
+                  <ApartmentOutlined style={{ color: '#1890ff' }} />
+                </Tooltip>
+                &nbsp;
+              </>
+            ) : null}
+            <span
+              style={{
+                color: record.preOrderFlag == 1 ? '#1890ff' : 'inherit',
+              }}
+            >
+              {text}
+            </span>
+          </>
         );
       },
     },
@@ -452,8 +947,8 @@ export default function OrderListManage(props: any) {
       search: false,
       dataIndex: 'goodsInfo',
       align: 'center',
-      render: (text, record) => {
-        const arr = uniq(record.goodsInfo?.split('，') || []);
+      render: (text: any, record: any) => {
+        const arr: any = uniq(record.goodsInfo?.split('，') || []);
         return !record.goodsInfo ? (
           text
         ) : (
@@ -556,7 +1051,7 @@ export default function OrderListManage(props: any) {
       search: false,
       dataIndex: 'driverAndCarNo',
       render: (text: any, record: any) => {
-        const arr = uniq(record.driverAndCarNo?.split('、') || []);
+        const arr: any = uniq(record.driverAndCarNo?.split('、') || []);
         return !record.driverAndCarNo && record.orderStatus != 5 && record.preOrderFlag == 1 ? (
           <a
             style={{ color: '#1890ff', textDecoration: 'underline' }}
@@ -920,7 +1415,7 @@ export default function OrderListManage(props: any) {
   };
   const handleShortcutConfirm = () => {
     const noPermisson = selectedRows.some(
-      (val) => val.preOrderFlag != '1' || val.orderStatus != '1',
+      (val: any) => val.preOrderFlag != '1' || val.orderStatus != '1',
     );
     if (noPermisson) {
       message.error('选择的单据中有不是预订单或订单状态不是"待处理"的单据，请核对后再操作！');
@@ -1052,14 +1547,14 @@ export default function OrderListManage(props: any) {
     }
     setChangeLoading(true);
     let params: any = [];
-    orderVehicle.forEach((el) => {
+    orderVehicle.forEach((el: any) => {
       const exist = orderDetail.orderVehicle.some(
-        (val) => val.carNo + val.transportOrderNo == el.carNo + el.transportOrderNo,
+        (val: any) => val.carNo + val.transportOrderNo == el.carNo + el.transportOrderNo,
       );
 
       if (exist) return;
       if (['1', '3'].includes(String(orderDetail.orderInfo.dispatchType))) {
-        params = orderDetail.orderVehicle.map((val) => {
+        params = orderDetail.orderVehicle.map((val: any) => {
           return {
             ...el,
             transportOrderNo: val.transportOrderNo,
@@ -1128,7 +1623,7 @@ export default function OrderListManage(props: any) {
       returnReason: rollbackReason,
     };
     preOrderReturnApply([params])
-      .then((res) => {
+      .then((res: any) => {
         if (res.code !== 200) {
           message.error(res.msg);
           return;
@@ -1262,6 +1757,7 @@ export default function OrderListManage(props: any) {
       </Modal>
       <ProTable
         columns={columns}
+        expandable={expandableOption}
         loading={useLoading}
         rowSelection={rowSelection}
         actionRef={ref}
