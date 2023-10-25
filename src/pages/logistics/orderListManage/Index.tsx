@@ -377,13 +377,12 @@ export default function OrderListManage(props: any) {
       hideInTable: true,
       key: 'preOrderFlag',
       valueType: 'checkbox',
-      initialValue: hasRole('zcnq') ? '1' : '',
       valueEnum: {
         '1': { text: '饲料' },
-        '2': { text: '猪只' },
+        '2': { text: '猪只', disabled: hasRole('zcnq') },
       },
       fieldProps: {
-        disabled: hasRole('zcnq'),
+        // disabled: hasRole('zcnq'),
       },
     },
     {
