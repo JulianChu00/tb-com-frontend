@@ -298,7 +298,8 @@ export default function TransportOrderDetail(props: object) {
           (ele.attachmentRequired == 1 &&
             !ele.attachmentValue &&
             !ele.mileageAttachmentValue &&
-            !ele.outboundAttachmentValue)
+            !ele.outboundAttachmentValue &&
+            !ele.transportAttachmentValue)
         ) {
           return reject([false, '请通知司机完善节点信息后再操作']);
         }
