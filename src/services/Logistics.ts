@@ -160,6 +160,10 @@ export const feedWeekPlan = async (params: any) => {
 export const preOrderReturnApply = async (params: any) => {
   return await apiPost(`/logistics/feedPreOrder/preOrderReturnApply`, params);
 };
+// 查看关联预订单
+export const childList = async (params: any) => {
+  return await apiPost(`/logistics/order/childList`, params);
+};
 // ---------------非冷链运输单开始--------------------
 // 运输单列表
 export const getTransportOrderList = async (params: any) => {
