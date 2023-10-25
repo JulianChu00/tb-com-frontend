@@ -689,11 +689,17 @@ export default function OrderListManage(props: any) {
       valueType: 'select',
       valueEnum: logisticsOrderStatusList,
       initialValue: '0',
-      renderText: (text: string) => {
+      renderText: (text: string, record: any) => {
         return text == '1' ? (
           <div style={{ backgroundColor: 'rgb(58,184,76)', color: '#fff' }}>
             {logisticsOrderStatusList[text]}
           </div>
+        ) : text == '7' ? (
+          <Tooltip title={record.returnReason}>
+            <a style={{ textDecoration: 'underline', color: 'red' }}>
+              {logisticsOrderStatusList[text]}
+            </a>
+          </Tooltip>
         ) : (
           <span>{logisticsOrderStatusList[text]}</span>
         );
