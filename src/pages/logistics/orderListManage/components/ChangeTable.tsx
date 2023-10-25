@@ -40,6 +40,12 @@ const ChangeTable: React.FC<ChangeTableProps> = (props) => {
       },
     },
     {
+      title: '审批状态',
+      align: 'center',
+      dataIndex: 'approveStatus',
+      width: 100,
+    },
+    {
       title: '变动时间',
       align: 'center',
       dataIndex: 'createTime',
