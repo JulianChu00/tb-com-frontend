@@ -236,6 +236,7 @@ export default function OrderListManage(props: any) {
     // const currentFarm: any = option?.slice(-1)?.[0];
     setUnloadingFarm(option);
   };
+  // 子单据表格 render
   const expandedRowRender = (row: any) => {
     const newColumns = [
       // 列表数据
@@ -692,6 +693,35 @@ export default function OrderListManage(props: any) {
       />
     );
   };
+  // 获取子单据数据
+  const getSubData = (record: any) => {
+    childList(record?.preOrderRelList)
+      .then((res: any) => {
+        if (res.code != 200) {
+          message.error(res.msg);
+          return;
+        }
+        const data = res.rows || [];
+        const filtData = subData.filter(
+          (val: any) => !record?.preOrderRelList?.some((it: any) => it.preOrderNo == val.orderNo),
+        );
+        setSubData([...filtData, ...data]);
+      })
+      .finally(() => setSubLoading(false));
+  };
+  // 嵌套表格配置项
+  const expandableOption = {
+    indentSize: 0,
+    expandedRowRender,
+    rowExpandable: (record: any) => !!record?.preOrderRelList?.length,
+    onExpand: (expanded: boolean, record: any) => {
+      if (expanded) {
+        setSubLoading(true);
+        getSubData(record);
+      }
+    },
+  };
+
   const columns = [
     // 筛选
     {
@@ -1713,30 +1743,7 @@ export default function OrderListManage(props: any) {
       </Modal>
       <ProTable
         columns={columns}
-        expandable={{
-          indentSize: 0,
-          expandedRowRender,
-          rowExpandable: (record: any) => !!record?.preOrderRelList?.length,
-          onExpand: (expanded, record: any) => {
-            if (expanded) {
-              setSubLoading(true);
-              childList(record?.preOrderRelList)
-                .then((res: any) => {
-                  if (res.code != 200) {
-                    message.error(res.msg);
-                    return;
-                  }
-                  const data = res.rows || [];
-                  const filtData = subData.filter(
-                    (val: any) =>
-                      !record?.preOrderRelList?.some((it: any) => it.preOrderNo == val.orderNo),
-                  );
-                  setSubData([...filtData, ...data]);
-                })
-                .finally(() => setSubLoading(false));
-            }
-          },
-        }}
+        expandable={expandableOption}
         loading={useLoading}
         rowSelection={rowSelection}
         actionRef={ref}
