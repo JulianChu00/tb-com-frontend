@@ -274,8 +274,11 @@ export default function OrderListManage(props: any) {
       key: 'orderType',
       valueType: 'select',
       valueEnum: orderTypeList,
-      initialValue: '0',
+      initialValue: hasRole('zcnq') ? '1' : '0',
       hideInTable: true,
+      fieldProps: {
+        disabled: hasRole('zcnq'),
+      },
     },
     {
       title: '订单状态',
@@ -347,9 +350,13 @@ export default function OrderListManage(props: any) {
       hideInTable: true,
       key: 'preOrderFlag',
       valueType: 'checkbox',
+      initialValue: hasRole('zcnq') ? '1' : '',
       valueEnum: {
         '1': { text: '饲料' },
         '2': { text: '猪只' },
+      },
+      fieldProps: {
+        disabled: hasRole('zcnq'),
       },
     },
     {
