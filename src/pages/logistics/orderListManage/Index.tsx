@@ -301,8 +301,11 @@ export default function OrderListManage(props: any) {
       key: 'orderType',
       valueType: 'select',
       valueEnum: orderTypeList,
-      initialValue: '0',
+      initialValue: hasRole('zcnq') ? '1' : '0',
       hideInTable: true,
+      fieldProps: {
+        disabled: hasRole('zcnq'),
+      },
     },
     {
       title: '订单状态',
@@ -376,7 +379,10 @@ export default function OrderListManage(props: any) {
       valueType: 'checkbox',
       valueEnum: {
         '1': { text: '饲料' },
-        '2': { text: '猪只' },
+        '2': { text: '猪只', disabled: hasRole('zcnq') },
+      },
+      fieldProps: {
+        // disabled: hasRole('zcnq'),
       },
     },
     {
@@ -689,11 +695,17 @@ export default function OrderListManage(props: any) {
       valueType: 'select',
       valueEnum: logisticsOrderStatusList,
       initialValue: '0',
-      renderText: (text: string) => {
+      renderText: (text: string, record: any) => {
         return text == '1' ? (
           <div style={{ backgroundColor: 'rgb(58,184,76)', color: '#fff' }}>
             {logisticsOrderStatusList[text]}
           </div>
+        ) : text == '7' ? (
+          <Tooltip title={record.returnReason}>
+            <a style={{ textDecoration: 'underline', color: 'red' }}>
+              {logisticsOrderStatusList[text]}
+            </a>
+          </Tooltip>
         ) : (
           <span>{logisticsOrderStatusList[text]}</span>
         );

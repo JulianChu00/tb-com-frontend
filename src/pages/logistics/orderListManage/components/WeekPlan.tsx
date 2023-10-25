@@ -15,6 +15,7 @@ interface ModalProps {
   defaultUnloadingFarm: any;
 }
 const WeekPlan: React.FC<ModalProps> = (prop: any) => {
+  const [form] = Form.useForm();
   const { weekPlanModal, setWeekPlanModal, defaultUnloadingFarm } = prop;
   const [disabled, setDisabled] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -39,6 +40,7 @@ const WeekPlan: React.FC<ModalProps> = (prop: any) => {
     });
   };
   const handleCancel = () => {
+    form.resetFields();
     setWeekPlanModal(false);
   };
   // 获取所有装卸货厂
@@ -63,8 +65,11 @@ const WeekPlan: React.FC<ModalProps> = (prop: any) => {
           message.error(res.msg);
           return;
         }
-        const list = Object.entries(res.data || {});
-        setTableData(list);
+        const list =
+          Object.entries(res.data || {})?.filter(
+            (val) => !tableData.some((it) => it[0] == val[0]),
+          ) || [];
+        setTableData([...tableData, ...list]);
       })
       .finally(() => {
         setLoading(false);
@@ -75,7 +80,8 @@ const WeekPlan: React.FC<ModalProps> = (prop: any) => {
     const len = orgCode.length;
     const params = {
       planWeek: getYearWeek(week.format('YYYY-MM-DD'), '-'), // '2023-34'
-      orgCode: unloadingFarmOption[len - 1]?.farmerId || orgCode[len - 1], // '2021052702'
+      orgCode: orgCode[len - 1], // '2021052702'
+      farmerId: unloadingFarmOption[len - 1]?.farmerId || '',
     };
     getWeekPlanList(params);
   };
@@ -89,7 +95,8 @@ const WeekPlan: React.FC<ModalProps> = (prop: any) => {
       const len = defaultUnloadingFarm.length;
       const params = {
         planWeek: getYearWeek(moment().startOf('week').format('YYYY-MM-DD'), '-'),
-        orgCode: defaultUnloadingFarm[len - 1]?.farmerId || defaultUnloadingFarm[len - 1]?.value,
+        orgCode: defaultUnloadingFarm[len - 1]?.value,
+        farmerId: defaultUnloadingFarm[len - 1]?.farmerId || '',
       };
       getWeekPlanList(params);
     }
@@ -181,7 +188,7 @@ const WeekPlan: React.FC<ModalProps> = (prop: any) => {
         maskClosable={false}
         mask={true}
         visible={weekPlanModal}
-        destroyOnClose={true}
+        destroyOnClose={false}
         width={1200}
         footer={null}
         modalRender={(modal) => (
@@ -197,6 +204,7 @@ const WeekPlan: React.FC<ModalProps> = (prop: any) => {
       >
         <Form
           layout="inline"
+          form={form}
           name="basic"
           size="middle"
           initialValues={{
