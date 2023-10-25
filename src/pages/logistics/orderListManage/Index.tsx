@@ -900,7 +900,21 @@ export default function OrderListManage(props: any) {
           <>
             {record.preOrderRelList?.length ? (
               <>
-                <ApartmentOutlined style={{ color: '#1890ff' }} />
+                <Tooltip
+                  title={() => (
+                    <>
+                      <div>关联预订单：</div>
+                      {record?.preOrderRelList?.map((val: any) => {
+                        return <div key={val.preOrderNo}>{val.preOrderNo}</div>;
+                      })}
+                    </>
+                  )}
+                  arrowPointAtCenter
+                  destroyTooltipOnHide={{ keepParent: false }}
+                  trigger={['hover', 'click']}
+                >
+                  <ApartmentOutlined style={{ color: '#1890ff' }} />
+                </Tooltip>
                 &nbsp;
               </>
             ) : null}
