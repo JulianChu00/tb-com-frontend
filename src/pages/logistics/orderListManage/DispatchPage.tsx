@@ -415,7 +415,8 @@ export default function DispatchPage(props: object) {
       const result: any = await cancelOrder({ orderNo });
       setLoading(false);
       if (result.code !== 200) {
-        message.error(result.msg);
+        const idx = result.msg.indexOf('<br>');
+        message.error(idx > -1 ? result.msg.substr(0, idx) : result.msg);
         return;
       }
       const smsDataList: any = uniqBy(result.data?.smsParams, 'driverName');
@@ -951,7 +952,8 @@ export default function DispatchPage(props: object) {
           setChangeCarOpen(false);
           getOrderDetail();
         } else {
-          message.error(res.msg);
+          const idx = res.msg.indexOf('<br>');
+          message.error(idx > -1 ? res.msg.substr(0, idx) : res.msg);
         }
       })
       .finally(() => {
@@ -1206,6 +1208,7 @@ export default function DispatchPage(props: object) {
           ) : (
             ''
           )}
+          {/* { <p>当前单据司机已上传运输数据，请确认是否取消！！！</p> } */}
           <p>请再次核对是否取消，确认请点击【确认】，若误操作请【取消】！</p>
         </Modal>
         <Modal

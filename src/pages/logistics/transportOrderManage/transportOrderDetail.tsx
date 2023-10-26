@@ -252,7 +252,8 @@ export default function TransportOrderDetail(props: object) {
       const result: any = await cancelTransportOrder({ transportOrderNo });
       setLoading(false);
       if (result.code !== 200) {
-        message.error(result.msg);
+        const idx = result.msg.indexOf('<br>');
+        message.error(idx > -1 ? result.msg.substr(0, idx) : result.msg);
         return;
       }
       setEditSuccessVisible(true);
