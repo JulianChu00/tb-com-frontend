@@ -7,7 +7,7 @@ import { getAllLevelLoadingFactory } from '@/services/Common';
 import moment from 'moment';
 import { getYearWeek } from '@/utils/utils';
 import Draggable from 'react-draggable';
-import { feedWeekPlan } from '@/services/Logistics';
+import { newFeedWeekPlan } from '@/services/Logistics';
 
 interface ModalProps {
   weekPlanModal: boolean;
@@ -55,7 +55,7 @@ const WeekPlan: React.FC<ModalProps> = (prop: any) => {
   };
   const getWeekPlanList = (params: any) => {
     setLoading(true);
-    feedWeekPlan(params)
+    newFeedWeekPlan(params)
       .then((res: any) => {
         if (res.status === 404) {
           message.error('饲料系统异常');
