@@ -22,7 +22,7 @@ import {
 import { history } from 'umi';
 import styles from '../dispatchStyle.less';
 import { setGpsParams } from '@/utils/session';
-import { getMomentDate } from '@/utils/utils';
+import { getMomentDate, hasRole } from '@/utils/utils';
 import { useModel } from 'umi';
 import { getRole } from '@/utils/session';
 
@@ -52,6 +52,7 @@ function isFound(arr1: any, arr2: any, isPigOrder: boolean) {
   }
   return found;
 }
+
 export default function MileageCost(props: any) {
   const { initialState } = useModel('@@initialState');
   const currentUserDepts = initialState?.currentUser?.depts; //当前登录人角色
@@ -84,6 +85,10 @@ export default function MileageCost(props: any) {
   const freightInfo = mileageAndFeeInfo.freightInfo || {};
   const { orderType } = orderInfo;
   const isPigOrder = ['2', '3', '5'].includes(orderType); // 猪订单
+  const isDisabled =
+    transportOrderInfo.status == '5' ||
+    transportOrderInfo.operationStatus == '2' ||
+    hasRole('zcnq');
   const publish = usePublish();
   // 根据车牌获取颜色
   const handleGPS = (type: string, isGo: boolean) => {
@@ -383,7 +388,7 @@ export default function MileageCost(props: any) {
         <Descriptions.Item label="运输单运费归属">
           <Select
             showSearch
-            disabled={transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'}
+            disabled={isDisabled}
             value={
               transportOrderInfo.freightAttributionObj?.freightAttributionId ||
               transportOrderInfo.freightAttributionId
@@ -404,18 +409,14 @@ export default function MileageCost(props: any) {
             <Descriptions.Item label="总死亡数（头）" className={styles.rowStyle}>
               <InputNumber
                 // disabled={
-                //   transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                //   isDisabled
                 // }
                 disabled
                 value={transportOrderInfo.deathQuantity}
                 min={0}
                 maxLength={50}
                 precision={0}
-                placeholder={
-                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-                    ? ''
-                    : '正整数'
-                }
+                placeholder={isDisabled ? '' : '正整数'}
                 onChange={(e) => {
                   emitTransportOrderInfo(e, transportOrderInfo, 'deathQuantity');
                 }}
@@ -424,18 +425,14 @@ export default function MileageCost(props: any) {
             <Descriptions.Item label="总缺少数（头）" className={styles.rowStyle}>
               <InputNumber
                 // disabled={
-                //   transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                //   isDisabled
                 // }
                 disabled
                 value={transportOrderInfo.lackQuantity}
                 min={0}
                 maxLength={50}
                 precision={0}
-                placeholder={
-                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-                    ? ''
-                    : '正整数'
-                }
+                placeholder={isDisabled ? '' : '正整数'}
                 onChange={(e) => {
                   emitTransportOrderInfo(e, transportOrderInfo, 'lackQuantity');
                 }}
@@ -449,18 +446,14 @@ export default function MileageCost(props: any) {
           <Descriptions.Item label="损耗数（KG）" className={styles.rowStyle}>
             <InputNumber
               // disabled={
-              //   transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+              //   isDisabled
               // }
               disabled
               value={transportOrderInfo.lossQuantity}
               min={0}
               maxLength={50}
               precision={2}
-              placeholder={
-                transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-                  ? ''
-                  : '两位小数'
-              }
+              placeholder={isDisabled ? '' : '两位小数'}
               onChange={(e) => {
                 emitTransportOrderInfo(e, transportOrderInfo, 'lossQuantity');
               }}
@@ -475,14 +468,11 @@ export default function MileageCost(props: any) {
           <Descriptions title="里程信息" bordered column={2}>
             <Descriptions.Item label="*全程里程" className={styles.rowStyle}>
               <InputNumber
-                disabled={
-                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-                }
+                disabled={isDisabled}
                 min={0}
                 maxLength={50}
                 className={`${
-                  transportOrderInfo.status == '5' ||
-                  transportOrderInfo.operationStatus == '2' ||
+                  isDisabled ||
                   (journeyInfo.fillInMileage !== null && journeyInfo.fillInMileage > 0)
                     ? ''
                     : styles.error
@@ -499,8 +489,7 @@ export default function MileageCost(props: any) {
                   fontSize: 10,
                   color: '#ff4d4f',
                   display:
-                    transportOrderInfo.status == '5' ||
-                    transportOrderInfo.operationStatus == '2' ||
+                    isDisabled ||
                     (journeyInfo.fillInMileage !== null && journeyInfo.fillInMileage > 0)
                       ? 'none'
                       : 'block',
@@ -519,9 +508,7 @@ export default function MileageCost(props: any) {
                     onClick={() => {
                       handlePreview('journeyInfo.navigationMileage');
                     }}
-                    disabled={
-                      transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-                    }
+                    disabled={isDisabled}
                   >
                     查看导航
                   </Button>
@@ -533,13 +520,10 @@ export default function MileageCost(props: any) {
                 min={0}
                 maxLength={50}
                 precision={2}
-                disabled={
-                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-                }
+                disabled={isDisabled}
                 width="100%"
                 className={`${
-                  transportOrderInfo.status == '5' ||
-                  transportOrderInfo.operationStatus == '2' ||
+                  isDisabled ||
                   (journeyInfo.navigationMileage !== null && journeyInfo.navigationMileage > 0)
                     ? ''
                     : styles.error
@@ -558,7 +542,7 @@ export default function MileageCost(props: any) {
                   </>
                 }
               >
-                {transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2' ? (
+                {isDisabled ? (
                   <span style={{ color: '#d9d9d9', marginLeft: 3 }}>
                     <SyncOutlined style={{ width: 'auto' }} />
                     刷新导航
@@ -585,8 +569,7 @@ export default function MileageCost(props: any) {
                   fontSize: 10,
                   color: '#ff4d4f',
                   display:
-                    transportOrderInfo.status == '5' ||
-                    transportOrderInfo.operationStatus == '2' ||
+                    isDisabled ||
                     (journeyInfo.navigationMileage !== null && journeyInfo.navigationMileage > 0)
                       ? 'none'
                       : 'block',
@@ -599,13 +582,10 @@ export default function MileageCost(props: any) {
               <InputNumber
                 min={0}
                 maxLength={50}
-                disabled={
-                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-                }
+                disabled={isDisabled}
                 width="100%"
                 className={`${
-                  transportOrderInfo.status == '5' ||
-                  transportOrderInfo.operationStatus == '2' ||
+                  isDisabled ||
                   (journeyInfo.loadedVehicleMileage !== null &&
                     journeyInfo.loadedVehicleMileage > 0)
                     ? ''
@@ -622,8 +602,7 @@ export default function MileageCost(props: any) {
                   fontSize: 10,
                   color: '#ff4d4f',
                   display:
-                    transportOrderInfo.status == '5' ||
-                    transportOrderInfo.operationStatus == '2' ||
+                    isDisabled ||
                     (journeyInfo.loadedVehicleMileage !== null &&
                       journeyInfo.loadedVehicleMileage > 0)
                       ? 'none'
@@ -643,9 +622,7 @@ export default function MileageCost(props: any) {
                     onClick={() => {
                       handlePreview('journeyInfo.loadedVehicleNavigationMileage');
                     }}
-                    disabled={
-                      transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-                    }
+                    disabled={isDisabled}
                   >
                     查看导航
                   </Button>
@@ -656,13 +633,10 @@ export default function MileageCost(props: any) {
               <InputNumber
                 min={0}
                 maxLength={50}
-                disabled={
-                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-                }
+                disabled={isDisabled}
                 width="100%"
                 className={`${
-                  transportOrderInfo.status == '5' ||
-                  transportOrderInfo.operationStatus == '2' ||
+                  isDisabled ||
                   (journeyInfo.loadedVehicleNavigationMileage !== null &&
                     journeyInfo.loadedVehicleNavigationMileage > 0)
                     ? ''
@@ -683,7 +657,7 @@ export default function MileageCost(props: any) {
                   </>
                 }
               >
-                {transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2' ? (
+                {isDisabled ? (
                   <span style={{ color: '#d9d9d9', marginLeft: 3 }}>
                     <SyncOutlined style={{ width: 'auto' }} />
                     刷新导航
@@ -710,8 +684,7 @@ export default function MileageCost(props: any) {
                   fontSize: 10,
                   color: '#ff4d4f',
                   display:
-                    transportOrderInfo.status == '5' ||
-                    transportOrderInfo.operationStatus == '2' ||
+                    isDisabled ||
                     (journeyInfo.loadedVehicleNavigationMileage !== null &&
                       journeyInfo.loadedVehicleNavigationMileage > 0)
                       ? 'none'
@@ -740,13 +713,10 @@ export default function MileageCost(props: any) {
                   min={0}
                   maxLength={50}
                   precision={2}
-                  disabled={
-                    transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-                  }
+                  disabled={isDisabled}
                   width="100%"
                   className={`${
-                    transportOrderInfo.status == '5' ||
-                    transportOrderInfo.operationStatus == '2' ||
+                    isDisabled ||
                     (journeyInfo.settlementMileage !== null && journeyInfo.settlementMileage > 0)
                       ? ''
                       : styles.error
@@ -764,9 +734,7 @@ export default function MileageCost(props: any) {
                   loading={calcLoading}
                   style={{ marginLeft: 14 }}
                   onClick={autoCalc}
-                  disabled={
-                    transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-                  }
+                  disabled={isDisabled}
                 >
                   自动核算
                 </Button>
@@ -778,8 +746,7 @@ export default function MileageCost(props: any) {
                   fontSize: 10,
                   color: '#ff4d4f',
                   display:
-                    transportOrderInfo.status == '5' ||
-                    transportOrderInfo.operationStatus == '2' ||
+                    isDisabled ||
                     (journeyInfo.settlementMileage !== null && journeyInfo.settlementMileage > 0)
                       ? 'none'
                       : 'block',
@@ -793,9 +760,7 @@ export default function MileageCost(props: any) {
                 min={0}
                 maxLength={50}
                 precision={2}
-                disabled={
-                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-                }
+                disabled={isDisabled}
                 width="100%"
                 value={journeyInfo.starPointMileage}
                 onChange={(e) => {
@@ -829,12 +794,9 @@ export default function MileageCost(props: any) {
                   min={0}
                   maxLength={50}
                   precision={2}
-                  disabled={
-                    transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-                  }
+                  disabled={isDisabled}
                   className={`${
-                    transportOrderInfo.status == '5' ||
-                    transportOrderInfo.operationStatus == '2' ||
+                    isDisabled ||
                     (journeyInfo.gpsFullMileage !== null && journeyInfo.gpsFullMileage >= 0)
                       ? ''
                       : styles.error
@@ -848,9 +810,7 @@ export default function MileageCost(props: any) {
                 <Button
                   type="link"
                   size="small"
-                  disabled={
-                    transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-                  }
+                  disabled={isDisabled}
                   loading={gpsFullLoading}
                   onClick={() => {
                     handleGPS('journeyInfo.gpsFullMileage', false);
@@ -863,8 +823,7 @@ export default function MileageCost(props: any) {
                     fontSize: 10,
                     color: '#ff4d4f',
                     display:
-                      transportOrderInfo.status == '5' ||
-                      transportOrderInfo.operationStatus == '2' ||
+                      isDisabled ||
                       (journeyInfo.gpsFullMileage !== null && journeyInfo.gpsFullMileage >= 0)
                         ? 'none'
                         : 'block',
@@ -881,9 +840,7 @@ export default function MileageCost(props: any) {
                 min={0}
                 maxLength={50}
                 precision={2}
-                disabled={
-                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-                }
+                disabled={isDisabled}
                 width="100%"
                 value={journeyInfo.loadingMileage}
                 onChange={(e) => {
@@ -917,12 +874,9 @@ export default function MileageCost(props: any) {
                   min={0}
                   maxLength={50}
                   precision={2}
-                  disabled={
-                    transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-                  }
+                  disabled={isDisabled}
                   className={`${
-                    transportOrderInfo.status == '5' ||
-                    transportOrderInfo.operationStatus == '2' ||
+                    isDisabled ||
                     (journeyInfo.gpsLoadedVehicleMileage !== null &&
                       journeyInfo.gpsLoadedVehicleMileage >= 0)
                       ? ''
@@ -937,9 +891,7 @@ export default function MileageCost(props: any) {
                 <Button
                   type="link"
                   size="small"
-                  disabled={
-                    transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-                  }
+                  disabled={isDisabled}
                   loading={gpsVehicleLoading}
                   onClick={() => {
                     handleGPS('journeyInfo.gpsLoadedVehicleMileage', false);
@@ -952,8 +904,7 @@ export default function MileageCost(props: any) {
                     fontSize: 10,
                     color: '#ff4d4f',
                     display:
-                      transportOrderInfo.status == '5' ||
-                      transportOrderInfo.operationStatus == '2' ||
+                      isDisabled ||
                       (journeyInfo.gpsLoadedVehicleMileage !== null &&
                         journeyInfo.gpsLoadedVehicleMileage >= 0)
                         ? 'none'
@@ -971,9 +922,7 @@ export default function MileageCost(props: any) {
                 min={0}
                 maxLength={50}
                 precision={2}
-                disabled={
-                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-                }
+                disabled={isDisabled}
                 width="100%"
                 value={journeyInfo.unloadingMileage}
                 onChange={(e) => {
@@ -989,9 +938,7 @@ export default function MileageCost(props: any) {
               <Input
                 maxLength={1000}
                 value={journeyInfo.nodeRemark}
-                disabled={
-                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-                }
+                disabled={isDisabled}
                 onChange={(e) => {
                   inputOnChange(e.target.value, journeyInfo, 'journeyInfo.nodeRemark');
                 }}
@@ -1006,9 +953,7 @@ export default function MileageCost(props: any) {
                 min={0}
                 maxLength={50}
                 precision={2}
-                disabled={
-                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-                }
+                disabled={isDisabled}
                 width="100%"
                 value={freightInfo.roadToll}
                 onChange={(e) => {
@@ -1021,9 +966,7 @@ export default function MileageCost(props: any) {
                 min={0}
                 maxLength={50}
                 precision={2}
-                disabled={
-                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-                }
+                disabled={isDisabled}
                 width="100%"
                 value={freightInfo.fuelFee}
                 onChange={(e) => {
@@ -1036,9 +979,7 @@ export default function MileageCost(props: any) {
                 min={0}
                 maxLength={50}
                 precision={2}
-                disabled={
-                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-                }
+                disabled={isDisabled}
                 width="100%"
                 value={freightInfo.heavyvehicleCrossingFee}
                 onChange={(e) => {
@@ -1054,9 +995,7 @@ export default function MileageCost(props: any) {
                 min={0}
                 maxLength={50}
                 precision={2}
-                disabled={
-                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-                }
+                disabled={isDisabled}
                 width="100%"
                 value={freightInfo.washingConsumption}
                 onChange={(e) => {
@@ -1069,9 +1008,7 @@ export default function MileageCost(props: any) {
                 min={0}
                 maxLength={50}
                 precision={2}
-                disabled={
-                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-                }
+                disabled={isDisabled}
                 width="100%"
                 value={freightInfo.maintenanceFee}
                 onChange={(e) => {
@@ -1084,9 +1021,7 @@ export default function MileageCost(props: any) {
                 min={0}
                 maxLength={50}
                 precision={2}
-                disabled={
-                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-                }
+                disabled={isDisabled}
                 width="100%"
                 value={freightInfo.mealsupplementFee}
                 onChange={(e) => {
@@ -1099,9 +1034,7 @@ export default function MileageCost(props: any) {
                 min={0}
                 maxLength={50}
                 precision={2}
-                disabled={
-                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-                }
+                disabled={isDisabled}
                 width="100%"
                 value={freightInfo.hotelFee}
                 onChange={(e) => {
@@ -1114,9 +1047,7 @@ export default function MileageCost(props: any) {
                 min={0}
                 maxLength={50}
                 precision={2}
-                disabled={
-                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-                }
+                disabled={isDisabled}
                 width="100%"
                 value={freightInfo.idleFee}
                 onChange={(e) => {
@@ -1129,9 +1060,7 @@ export default function MileageCost(props: any) {
                 min={0}
                 maxLength={50}
                 precision={2}
-                disabled={
-                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-                }
+                disabled={isDisabled}
                 width="100%"
                 value={freightInfo.ureaFee}
                 onChange={(e) => {
@@ -1145,9 +1074,7 @@ export default function MileageCost(props: any) {
                   max={0}
                   maxLength={50}
                   precision={2}
-                  disabled={
-                    transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-                  }
+                  disabled={isDisabled}
                   width="100%"
                   value={freightInfo.intransitlossFee}
                   onChange={(e) => {
@@ -1161,9 +1088,7 @@ export default function MileageCost(props: any) {
                 min={0}
                 maxLength={50}
                 precision={2}
-                disabled={
-                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-                }
+                disabled={isDisabled}
                 width="100%"
                 value={freightInfo.otherFee}
                 onChange={(e) => {
@@ -1174,9 +1099,7 @@ export default function MileageCost(props: any) {
             <Descriptions.Item label="备注信息">
               <Input
                 maxLength={1000}
-                disabled={
-                  transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
-                }
+                disabled={isDisabled}
                 value={freightInfo.nodeRemark}
                 onChange={(e) => {
                   inputOnChange(e.target.value, freightInfo, 'freightInfo.nodeRemark');

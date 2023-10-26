@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-05-09 09:16:37
- * @LastEditTime: 2022-09-14 10:35:12
+ * @LastEditTime: 2023-10-20 14:32:47
  */
 
 import { Menu, Space, Avatar, Select, Button, List, notification, Badge } from 'antd';
@@ -34,6 +34,7 @@ const GlobalHeaderRight: React.FC = (props) => {
   const [data, setData] = useState([]);
   const [total, setTotal] = useState(0);
   const [showOverlay, setShowOverlay] = useState(false);
+  const [user, setUser] = useState({});
 
   const getMsgTotal = () => {
     qryNoticeUnreadCount().then((res: any) => {
@@ -86,6 +87,8 @@ const GlobalHeaderRight: React.FC = (props) => {
   };
   const currentUser = initialState?.currentUser?.user;
   useEffect(() => {
+    setUser(currentUser);
+    if (currentUser?.roles?.some((val) => val.roleKey == 'zcnq')) return;
     // 每10分钟查一次未读消息
     window.timer = setInterval(() => {
       getMsgTotal();
@@ -129,11 +132,11 @@ const GlobalHeaderRight: React.FC = (props) => {
       </Menu.Item>
     </Menu>
   );
-
   return (
     <Space>
       <Button
         type="text"
+        disabled={user?.roles?.some((val) => val.roleKey == 'zcnq')}
         icon={
           <Badge dot={total > 0}>
             <MessageOutlined style={{ fontSize: 16, color: '#1890ff' }} />
@@ -146,7 +149,7 @@ const GlobalHeaderRight: React.FC = (props) => {
       <HeaderDropdown overlay={loginOutDropdown}>
         <Space style={{ cursor: 'pointer' }}>
           <img width={34} height={34} src={`${IMAGE_PATH}/header.png`}></img>
-          <span style={{ color: '#fff' }}>{currentUser?.userName}</span>
+          <span>{user?.nickName}</span>
         </Space>
       </HeaderDropdown>
     </Space>

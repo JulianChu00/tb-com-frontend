@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2023-08-11 15:03:15
+ * @LastEditTime: 2023-10-17 16:53:55
  */
 import env from './env';
 import moment from 'moment';
@@ -67,6 +67,7 @@ export const logisticsOrderStatusList = {
   4: '已取消',
   5: '已失效',
   6: '已合单',
+  7: '已退回'
 };
 // 运输单信息导入
 export const infoType = {
@@ -483,9 +484,10 @@ export const DATE_RANGE = {
 };
 // 默认分页组件属性
 export const PAGE_PROPS = {
-  defaultPageSize: 50,
+  defaultPageSize: 20,
   size: 'small',
   showSizeChanger: true,
+  pageSizeOptions:[20,50,100,500,1000,2000]
 };
 export const driverStatusList = [
   { label: '司机待接单', value: '1' },
@@ -495,3 +497,7 @@ export const driverStatusList = [
   { label: '订单已取消', value: '5' },
   { label: '订单已失效', value: '6' },
 ]
+export const docType = {
+  'order': '订单',
+  'transport': '运输单'
+}

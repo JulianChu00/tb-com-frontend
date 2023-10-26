@@ -1,10 +1,11 @@
-import { UploadOutlined } from '@ant-design/icons';
-import { Button, message, Upload, Divider, Spin, Space } from 'antd';
+import { ExclamationCircleOutlined, UploadOutlined } from '@ant-design/icons';
+import { Button, message, Upload, Divider, Spin, Space, Modal } from 'antd';
 import type { RcFile, UploadFile, UploadProps } from 'antd/es/upload/interface';
 import React, { useState } from 'react';
 import { uploadColdChainFile, uploadLogisticsFile } from '@/services/Basic';
-import { checkAttachmentName } from '@/services/Logistics';
-
+import { checkAttachmentName, updateUnlockStatusToDo } from '@/services/Logistics';
+import _ from 'lodash';
+const { confirm } = Modal;
 interface orderUploadFileProps {
   accept?: string;
   isOrder?: boolean;
@@ -19,6 +20,7 @@ interface orderUploadFileProps {
   setUploadModalVisible: (val: boolean) => void;
   setImportFile: (val: any) => void;
   onConfirmUpload: (val: any) => void;
+  handleCancel: () => void;
 }
 const OrderUploadFile: React.FC<orderUploadFileProps> = ({
   accept,
@@ -34,6 +36,7 @@ const OrderUploadFile: React.FC<orderUploadFileProps> = ({
   setUploadSuccess,
   setUploadModalVisible,
   onConfirmUpload,
+  handleCancel,
 }) => {
   const [fileList, setFileList] = useState<UploadFile[]>([]);
   const [checkResult, setCheckResult] = useState({});
@@ -62,6 +65,39 @@ const OrderUploadFile: React.FC<orderUploadFileProps> = ({
     uploadLogisticsFile(form)
       .then((res: any) => {
         if (res.code === 200) {
+          const isLock = _.get(res, 'data.isLock', '');
+          const orderApllyList = _.get(res, 'data.orderApllyList', []);
+          const lockTotal = _.get(res, 'data.lockTotal', 0);
+          // 校验是否加过锁
+          if (isLock == 1) {
+            handleCancel();
+            // 加锁了 弹窗提示 后点击确认调用解锁接口
+            confirm({
+              title: '操作提示',
+              icon: <ExclamationCircleOutlined />,
+              content: (
+                <>
+                  <div>
+                    当前业务操作存在
+                    <span style={{ color: 'red' }}>部分数据已加锁，【总数：{lockTotal}】</span>
+                    是否申请解锁？确认会自动申请解锁申请，请知悉。
+                  </div>
+                  <div style={{ color: 'red' }}>*跨月补录单据系统会加锁（创建时间进行判断）。</div>
+                  <div style={{ color: 'red' }}>
+                    *申请后，需要上级审批通过系统才会自动将解锁数据录入。
+                  </div>
+                </>
+              ),
+              onOk() {
+                validateIsLock(orderApllyList);
+              },
+              onCancel() {
+                console.log('Cancel');
+              },
+            });
+            return;
+          }
+
           onChange(res.data);
           setIsUploading(false);
           setFileList([]);
@@ -82,6 +118,16 @@ const OrderUploadFile: React.FC<orderUploadFileProps> = ({
         setFileList([]);
         setIsError(true);
       });
+  };
+  const validateIsLock = (data: any) => {
+    updateUnlockStatusToDo({ orderNums: data.join(',') }).then((res: any) => {
+      if (res.code === 200) {
+        message.success('提交解锁申请成功');
+        setUploadModalVisible(false);
+        return;
+      }
+      message.error(res.msg || '提交解锁申请失败');
+    });
   };
   // 导入冷链订单
   const handleUploadColdChainFile = (form: any) => {

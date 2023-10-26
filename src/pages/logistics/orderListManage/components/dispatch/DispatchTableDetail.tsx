@@ -11,6 +11,7 @@ import { Table, Image, message, Badge } from 'antd';
 import axios from 'axios';
 import { getToken } from '@/utils/session';
 import { Loading } from '@/components/Loading';
+import { concat } from 'lodash';
 export default function DispatchTableDetail(props: any) {
   const { detailInfo } = props;
   const envHost = sessionStorage.getItem('host');
@@ -121,7 +122,13 @@ export default function DispatchTableDetail(props: any) {
       align: 'center',
       render: (
         text,
-        { mileageAttachmentValue, outboundAttachmentValue, attachmentValue, attachmentRequired },
+        {
+          mileageAttachmentValue,
+          outboundAttachmentValue,
+          attachmentValue,
+          transportAttachmentValue,
+          attachmentRequired,
+        },
       ) => {
         const mileageAttachment: any = mileageAttachmentValue
           ? mileageAttachmentValue?.split(';')
@@ -129,8 +136,16 @@ export default function DispatchTableDetail(props: any) {
         const outboundAttachment: any = outboundAttachmentValue
           ? outboundAttachmentValue?.split(';')
           : [];
+        const transportAttachment: any = transportAttachmentValue
+          ? transportAttachmentValue?.split(';')
+          : [];
         const attachment: any = attachmentValue ? attachmentValue?.split(';') : [];
-        const attachmentArr: any = mileageAttachment.concat(outboundAttachment).concat(attachment);
+        const attachmentArr: any = concat(
+          mileageAttachment,
+          outboundAttachment,
+          transportAttachment,
+          attachment,
+        );
         return attachmentArr.length && attachmentRequired == 1 ? (
           <Badge size="small" count={attachmentArr.length > 1 ? attachmentArr.length : 0}>
             <Image

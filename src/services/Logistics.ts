@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-18 08:42:03
- * @LastEditTime: 2023-09-06 12:35:03
+ * @LastEditTime: 2023-10-18 15:11:01
  */
 
 import { apiPost, apiGet } from '@/utils/axiosFn';
@@ -156,6 +156,14 @@ export const fastMergeOrder = async (params: any) => {
 export const feedWeekPlan = async (params: any) => {
   return await apiGet(`/logistics/order/feedWeekPlan`, params);
 };
+// 查看饲料周计划
+export const preOrderReturnApply = async (params: any) => {
+  return await apiPost(`/logistics/feedPreOrder/preOrderReturnApply`, params);
+};
+// 查看关联预订单
+export const childList = async (params: any) => {
+  return await apiPost(`/logistics/order/childList`, params);
+};
 // ---------------非冷链运输单开始--------------------
 // 运输单列表
 export const getTransportOrderList = async (params: any) => {
@@ -197,6 +205,10 @@ export const cancelTransportOrder = async (params: any) => {
 // 确认信息
 export const confirmTransportOrder = async (params: any) => {
   return await apiPost(`/logistics/transportOrder/confirmOrder`, params);
+};
+// 提交解锁申请
+export const updateUnlockStatusToDo = async (params: any) => {
+  return await apiGet(`/logistics/orderApplyUnlock/updateUnlockStatusToDo`, params);
 };
 // 运输单保存
 export const saveTransportOrder = async (params: any) => {
@@ -329,4 +341,3 @@ export const preOrderChangeList = async (params: any) => {
 export const orderListChangeDetail = async (id: any) => {
   return await apiGet(`/logistics/preOrderChange/${id}`, {});
 };
-

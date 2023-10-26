@@ -95,6 +95,7 @@ const UploadFileModal: React.FC<uploadModalProps> = (props) => {
           onChange={onChange}
           isOrder={isOrder}
           isColdOrder={isColdOrder}
+          handleCancel={handleCancel}
         />
       ) : (
         <UploadFile

@@ -3,9 +3,10 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-10-25 13:31:40
+ * @LastEditTime: 2023-10-26 11:14:59
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
+import type { InputRef } from 'antd';
 import {
   Popconfirm,
   Modal,
@@ -17,10 +18,12 @@ import {
   Space,
   Table,
   DatePicker,
+  Spin,
 } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
 import { history, useActivate } from 'umi';
+import type { BaseSelectRef } from 'rc-select';
 import ProTable from '@ant-design/pro-table';
 import styles1 from '@/pages/commonStyle.less';
 import styles from '../expenseStyle.less';
@@ -53,6 +56,7 @@ import { getSLCheck, getCWBCheck, DEFAULT_FORMAT, getTime, combinationParams } f
 import { getCarList, getCompanyOrigin } from '@/services/Basic';
 import { queryAllCompany } from '@/services/Freight';
 import { DATE_RANGE } from '@/utils/common';
+import { getSapCostCenterList } from '@/services/Logistics';
 
 const align = 'center';
 
@@ -143,12 +147,16 @@ function formatCompanyData(data: any) {
   }
   return obj;
 }
+let timeout: ReturnType<typeof setTimeout> | null;
+let currentValue: string;
+
 function FeedTable(props: any, ref: any) {
   const { stateCodeList, from, settleNo } = history.location?.query;
   useImperativeHandle(ref, () => ({
     handleSapSave,
   }));
-
+  const inputRef = useRef<InputRef>(null);
+  const selectRef = useRef<BaseSelectRef>(null);
   // 缓存组件激活时触发
   useActivate(() => {
     if (!sessionStorage.getItem('alive')) handleReset();
@@ -189,6 +197,10 @@ function FeedTable(props: any, ref: any) {
   const [manualCalculationVisible, setManualCalculationVisible] = useState(false); //人工计算弹窗
   const [nodeModalVisible, setNodeModalVisible] = useState(false); //节点信息弹窗
   const [selectRowItem, setSelectRowItem] = useState({}); //当前点击数据Id
+  const [options, setOptions] = useState([]);
+  const [fetching, setFetching] = useState(false);
+  const [costModalOpen, setCostModalOpen] = useState(false);
+  const [curRow, setCurRow] = useState({});
 
   // 获取承运商下拉
   const queryCarrierList = () => {
@@ -540,44 +552,8 @@ function FeedTable(props: any, ref: any) {
     if (record && record.id) {
       // 找出当前行数据的初始数据
       const currentRowInitData = initTableData.find((it) => it.id === record.id);
-      const {
-        freightAttributionName,
-        totalMileage,
-        navigationMileage,
-        settlementMileage,
-        tollInAdvance,
-        fuelInAdvance,
-        tollFee,
-        fuelFee,
-        lossPenalty,
-        goodsInfoJson,
-      } = currentRowInitData;
-      const initData = {
-        freightAttributionName,
-        totalMileage,
-        navigationMileage,
-        settlementMileage,
-        tollInAdvance,
-        fuelInAdvance,
-        tollFee,
-        fuelFee,
-        lossPenalty,
-        goodsInfoJson,
-      };
-      const currentRow = {
-        freightAttributionName: restRecord.freightAttributionName,
-        totalMileage: restRecord.totalMileage,
-        navigationMileage: restRecord.navigationMileage,
-        settlementMileage: restRecord.settlementMileage,
-        tollInAdvance: restRecord.tollInAdvance,
-        fuelInAdvance: restRecord.fuelInAdvance,
-        tollFee: restRecord.tollFee,
-        fuelFee: restRecord.fuelFee,
-        lossPenalty: restRecord.lossPenalty,
-        goodsInfoJson: restRecord.goodsInfoJson,
-      };
       // 当前行 是否修改过
-      isEdited = JSON.stringify(initData) !== JSON.stringify(currentRow);
+      isEdited = JSON.stringify(restRecord) !== JSON.stringify(currentRowInitData);
       if (isEdited) {
         dataParams = [restRecord];
       }
@@ -689,6 +665,17 @@ function FeedTable(props: any, ref: any) {
             [name]: val.value,
             freightAttributionName: val.label,
             isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
+          };
+        }
+        if (name === 'costCenterCode') {
+          const { costCenter, costCenterCode, profitCenter, profitCenterCode } = val || {};
+          return {
+            ...item,
+            costCenter,
+            costCenterCode,
+            profitCenter,
+            profitCenterCode,
+            isEdit: currentRowInit && currentRowInit[name] !== val.costCenterCode,
           };
         }
         return {
@@ -821,6 +808,60 @@ function FeedTable(props: any, ref: any) {
     selectedRowKeys,
     onChange: onSelectChange,
   };
+  const fetch = (keyword: string, carrierId: any, callback: any) => {
+    if (timeout) {
+      clearTimeout(timeout);
+      timeout = null;
+    }
+    currentValue = keyword;
+    const fake = () => {
+      getSapCostCenterList({
+        carrierId: carrierId,
+        likeKey: keyword,
+      })
+        .then((res: any) => {
+          if (res.code == 200) {
+            if (currentValue === keyword) {
+              const newData = res.data?.map((val: any) => {
+                return {
+                  ...val,
+                  labelInValue: val.costCenter + ' ' + val.costCenterCode,
+                };
+              });
+              callback(newData || []);
+            }
+          } else {
+            message.error(res.msg);
+            callback([]);
+          }
+        })
+        .finally(() => {
+          setFetching(false);
+        });
+    };
+    timeout = setTimeout(fake, 500);
+  };
+
+  const onSearch = (row: any) => {
+    setCostModalOpen(true);
+    setCurRow(row);
+    inputRef.current?.blur();
+    setTimeout(() => {
+      selectRef.current?.focus();
+    }, 0);
+  };
+  const handleSearch = (query: string, row: any) => {
+    if (query) {
+      setFetching(true);
+      fetch(query, row.carrierId, (dataList: any) => {
+        setOptions(dataList);
+        // row.options = dataList;
+        setFetching(false);
+      });
+    } else {
+      setOptions([]);
+    }
+  };
   const columns = [
     {
       title: '账期',
@@ -896,6 +937,37 @@ function FeedTable(props: any, ref: any) {
       dataIndex: 'orderNo',
       key: 'orderNo',
       hideInTable: true, //不出现在表格列中
+    },
+    {
+      title: '成本中心',
+      dataIndex: 'costCenter',
+      key: 'costCenter',
+      width: 300,
+      align: align,
+      ellipsis: true,
+      // fixed: 'left',
+      render: (text: string, record: any) => {
+        if (record.id === editRowkey) {
+          return (
+            <Input
+              placeholder="支持模糊查询选择"
+              readOnly
+              ref={inputRef}
+              onFocus={() => onSearch(record)}
+              value={
+                record.costCenterCode ? record.costCenter + ' ' + record.costCenterCode : undefined
+              }
+            />
+          );
+        }
+        return (
+          <span>
+            {record.costCenterCode
+              ? (record.costCenter ?? '') + ' ' + (record.costCenterCode ?? '')
+              : text}
+          </span>
+        );
+      },
     },
     {
       title: '结算单号',
@@ -1879,6 +1951,45 @@ function FeedTable(props: any, ref: any) {
       {nodeModalVisible ? <NodeMsgModal {...nodeMsgModalProps} /> : ''}
       {/* 人工计算 */}
       {manualCalculationVisible ? <ManualCalculationModal {...manualCalculationProps} /> : ''}
+      {/* 选择成本中心 */}
+      <Modal
+        title="选择成本中心"
+        visible={costModalOpen}
+        centered
+        destroyOnClose
+        width={900}
+        onOk={() => setCostModalOpen(false)}
+        onCancel={() => setCostModalOpen(false)}
+      >
+        <Select
+          style={{ width: '100%' }}
+          placeholder="支持模糊查询选择"
+          showSearch
+          labelInValue
+          autoFocus
+          ref={selectRef}
+          allowClear={false}
+          defaultValue={
+            curRow.costCenterCode
+              ? {
+                  value: curRow.costCenterCode,
+                  label: curRow.costCenter + ' ' + curRow.costCenterCode,
+                }
+              : null
+          }
+          defaultActiveFirstOption={false}
+          showArrow={false}
+          filterOption={(input, option) =>
+            (option?.labelInValue ?? '').toLowerCase().includes(input.toLowerCase())
+          }
+          status={!curRow.costCenterCode ? 'error' : ''}
+          onSearch={(value) => handleSearch(value, curRow)}
+          onChange={(value, option) => handleInputChange(option, 'costCenterCode', curRow.id)}
+          notFoundContent={fetching ? <Spin size="small" /> : null}
+          fieldNames={{ label: 'labelInValue', value: 'costCenterCode' }}
+          options={options}
+        />
+      </Modal>
 
       <ProTable
         className={styles.proTable}

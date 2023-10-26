@@ -2,6 +2,13 @@
  * @fileTile:
  * @Description:
  * @Autor: zsf
+ * @Date: 2022-07-12 08:50:17
+ * @LastEditTime: 2023-10-24 10:12:17
+ */
+/*
+ * @fileTile:
+ * @Description:
+ * @Autor: zsf
  * @Date: 2022-07-07 10:46:52
  * @LastEditTime: 2023-07-25 16:39:58
  */
@@ -153,7 +160,6 @@ export default [
             name: '新增订单',
             component: './logistics/orderListManage/CreateOrder',
           },
-          
         ],
       },
       {
@@ -279,6 +285,16 @@ export default [
         name: '生猪报表',
         component: './statistics/pig/Index',
       },
+      {
+        path: '/statistics/unlock',
+        name: '业务操作解锁',
+        component: './statistics/operationUnlock/Index',
+      },
+      {
+        path: '/statistics/abnormal',
+        name: '单据异常处理',
+        component: './statistics/handleAbnormal/Index',
+      }
     ],
   },
   {

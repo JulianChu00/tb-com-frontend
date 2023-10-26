@@ -15,6 +15,7 @@ interface ModalProps {
   defaultUnloadingFarm: any;
 }
 const WeekPlan: React.FC<ModalProps> = (prop: any) => {
+  const [form] = Form.useForm();
   const { weekPlanModal, setWeekPlanModal, defaultUnloadingFarm } = prop;
   const [disabled, setDisabled] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -23,6 +24,7 @@ const WeekPlan: React.FC<ModalProps> = (prop: any) => {
   const [currentKey, setCurrentKey] = useState('1');
   const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState<any>([]);
   const [tableData, setTableData] = useState<any[]>([]); //表格列表
+  const [unloadingFarmOption, setUnloadingFarmOption] = useState([]);
 
   const onStart = (_event: DraggableEvent, uiData: DraggableData) => {
     const { clientWidth, clientHeight } = window.document.documentElement;
@@ -38,6 +40,7 @@ const WeekPlan: React.FC<ModalProps> = (prop: any) => {
     });
   };
   const handleCancel = () => {
+    form.resetFields();
     setWeekPlanModal(false);
   };
   // 获取所有装卸货厂
@@ -62,8 +65,11 @@ const WeekPlan: React.FC<ModalProps> = (prop: any) => {
           message.error(res.msg);
           return;
         }
-        const list = Object.entries(res.data || {});
-        setTableData(list);
+        const list =
+          Object.entries(res.data || {})?.filter(
+            (val) => !tableData.some((it) => it[0] == val[0]),
+          ) || [];
+        setTableData([...tableData, ...list]);
       })
       .finally(() => {
         setLoading(false);
@@ -71,10 +77,11 @@ const WeekPlan: React.FC<ModalProps> = (prop: any) => {
   };
   const onFinish = (values: any) => {
     const { week, unloadingFarm: orgCode } = values;
-
+    const len = orgCode.length;
     const params = {
       planWeek: getYearWeek(week.format('YYYY-MM-DD'), '-'), // '2023-34'
-      orgCode: orgCode?.length > 1 ? orgCode[1] : orgCode?.[0], // '2021052702'
+      orgCode: orgCode[len - 1], // '2021052702'
+      farmerId: unloadingFarmOption[len - 1]?.farmerId || '',
     };
     getWeekPlanList(params);
   };
@@ -84,12 +91,12 @@ const WeekPlan: React.FC<ModalProps> = (prop: any) => {
   }, []);
   useEffect(() => {
     if (defaultUnloadingFarm?.length && weekPlanModal) {
+      setUnloadingFarmOption(defaultUnloadingFarm);
+      const len = defaultUnloadingFarm.length;
       const params = {
         planWeek: getYearWeek(moment().startOf('week').format('YYYY-MM-DD'), '-'),
-        orgCode:
-          defaultUnloadingFarm?.length > 1
-            ? defaultUnloadingFarm?.[1]?.value
-            : defaultUnloadingFarm?.[0]?.value,
+        orgCode: defaultUnloadingFarm[len - 1]?.value,
+        farmerId: defaultUnloadingFarm[len - 1]?.farmerId || '',
       };
       getWeekPlanList(params);
     }
@@ -181,7 +188,7 @@ const WeekPlan: React.FC<ModalProps> = (prop: any) => {
         maskClosable={false}
         mask={true}
         visible={weekPlanModal}
-        destroyOnClose={true}
+        destroyOnClose={false}
         width={1200}
         footer={null}
         modalRender={(modal) => (
@@ -197,6 +204,7 @@ const WeekPlan: React.FC<ModalProps> = (prop: any) => {
       >
         <Form
           layout="inline"
+          form={form}
           name="basic"
           size="middle"
           initialValues={{
@@ -225,6 +233,7 @@ const WeekPlan: React.FC<ModalProps> = (prop: any) => {
               options={allLevelLoadingFactory}
               style={{ minWidth: 280 }}
               placeholder="选择或模糊搜索"
+              onChange={(value, option) => setUnloadingFarmOption(option)}
               showSearch
               changeOnSelect
             />
