@@ -715,10 +715,7 @@ export default function OrderListManage(props: any) {
   const expandableOption = {
     indentSize: 0,
     expandedRowKeys: expandedRowKeys,
-    onExpandedRowsChange: (expandRows: any) => {
-      setExpandedRowKeys(expandRows);
-      console.log(expandRows);
-    },
+    onExpandedRowsChange: (expandRows: any) => setExpandedRowKeys(expandRows),
     expandedRowRender,
     rowExpandable: (record: any) => !!record?.preOrderRelList?.length,
     onExpand: (expanded: boolean, record: any) => {
