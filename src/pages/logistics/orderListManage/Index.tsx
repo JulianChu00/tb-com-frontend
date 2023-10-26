@@ -1883,10 +1883,14 @@ export default function OrderListManage(props: any) {
               getFormatDate(formParams.unloadingTime[1], 'YYYY-MM-DD') + ' 23:59:59';
           }
           if (formParams.loadingTime) {
-            formParams.loadingTimeStart =
-              getFormatDate(formParams.loadingTime[0], 'YYYY-MM-DD') + ' 00:00:00';
-            formParams.loadingTimeEnd =
-              getFormatDate(formParams.loadingTime[1], 'YYYY-MM-DD') + ' 23:59:59';
+            formParams.loadingTimeStart = getFormatDate(
+              formParams.loadingTime[0],
+              'YYYY-MM-DD HH:mm',
+            );
+            formParams.loadingTimeEnd = getFormatDate(
+              formParams.loadingTime[1],
+              'YYYY-MM-DD HH:mm',
+            );
           }
           if (formParams.orderType == 0) delete formParams.orderType;
           if (formParams.dataStatus == 0) delete formParams.dataStatus;
