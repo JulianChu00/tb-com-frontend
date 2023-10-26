@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-09-28 13:45:22
+ * @LastEditTime: 2023-10-26 09:17:44
  */
 import { useState, useEffect, useRef } from 'react';
 import { LeftOutlined } from '@ant-design/icons';
@@ -1041,7 +1041,7 @@ export default function DispatchPage(props: object) {
         <GoodsTable {...goodsProps} />
 
         {/* 一车多卸基础信息 */}
-        {orderDetail?.isOneToMultiUnload && orderStatusObj.orderStatus == '1' ? (
+        {orderDetail?.isOneToMultiUnload && ['1','4'].includes(orderStatusObj.orderStatus) ? (
           <BasicMsgCollapse {...basicProps} />
         ) : (
           ''
