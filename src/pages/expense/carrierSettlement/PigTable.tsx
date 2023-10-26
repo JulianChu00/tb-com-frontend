@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-10-23 09:06:45
+ * @LastEditTime: 2023-10-25 10:25:20
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import {
@@ -599,6 +599,7 @@ function PigTable(props: any, ref: any) {
       }
     }
 
+
     // 点击【保存数据】按钮或【自动保存】 并且有改动数据
     if (buttonType === 'saveData') {
       // 离开页面时保存 不刷新数据
@@ -702,7 +703,7 @@ function PigTable(props: any, ref: any) {
     const currentRowInit: DataType | undefined = initTableData.find((it) => it.id === id);
     const new_tableData = tableData.map((item: DataType) => {
       // if (item.id === id) {
-      if (selectedRowKeys.includes(id) && selectedRowKeys.includes(item.id)) {
+      if (selectedRowKeys.length?selectedRowKeys.includes(id) && selectedRowKeys.includes(item.id):item.id===id) {
         if (name === 'freightAttributionId') {
           // 修改运费归属 需要传Id和名称
           return {
@@ -845,6 +846,49 @@ function PigTable(props: any, ref: any) {
       hideInTable: true, //不出现在表格列中
     },
     {
+      title: '账期',
+      dataIndex: 'jsyd',
+      key: 'jsyd',
+      align: align,
+      width: 150,
+      ellipsis: true,
+      fixed: 'left',
+      valueType: 'dateRange',
+      fieldProps: {
+        picker: 'month',
+        format: 'YYYY-MM',
+      },
+      order: 16,
+      render: (text: string, record: any) => {
+        const { stateCode } = record;
+        const isZHB = [1, 2].includes(stateCode) && isZHBCheck;
+        const isCWB = [3, 4].includes(stateCode) && isCWBCheck;
+        if (record.id === editRowkey && (isZHB || isCWB)) {
+          return (
+            // <InputNumber
+            //   style={{ width: '100%' }}
+            //   value={text}
+            //   controls={false}
+            //   precision={2}
+            //   onInput={(value) => {
+            //     handleInputChange(value, 'navigationMileage', record.id);
+            //   }}
+            // />
+            <DatePicker
+              picker="month"
+              allowClear={false}
+              value={getMomentDate(text)}
+              style={{ width: '100%' }}
+              onChange={(date: any, dateString: string) => {
+                handleInputChange(dateString, 'jsyd', record.id);
+              }}
+            />
+          );
+        }
+        return <span>{text}</span>;
+      },
+    },
+    {
       title: '结算单号',
       dataIndex: 'settleNo',
       key: 'settleNo',
@@ -872,39 +916,7 @@ function PigTable(props: any, ref: any) {
         );
       },
     },
-    {
-      title: '结算月度',
-      dataIndex: 'jsyd',
-      key: 'jsyd',
-      align: align,
-      width: 150,
-      ellipsis: true,
-      render: (text: string, record: any) => {
-        if (record.id === editRowkey) {
-          return (
-            // <InputNumber
-            //   style={{ width: '100%' }}
-            //   value={text}
-            //   controls={false}
-            //   precision={2}
-            //   onInput={(value) => {
-            //     handleInputChange(value, 'navigationMileage', record.id);
-            //   }}
-            // />
-            <DatePicker
-              picker="month"
-              allowClear={false}
-              value={getMomentDate(text)}
-              style={{ width: '100%' }}
-              onChange={(date: any, dateString: string) => {
-                handleInputChange(dateString, 'jsyd', record.id);
-              }}
-            />
-          );
-        }
-        return <span>{text}</span>;
-      },
-    },
+
     {
       title: '借贷项发票编码',
       dataIndex: 'debitCreditInvoiceCode',
@@ -962,6 +974,7 @@ function PigTable(props: any, ref: any) {
         );
       },
     },
+
     {
       title: '车牌号',
       dataIndex: 'plateNumber',
@@ -1875,61 +1888,61 @@ function PigTable(props: any, ref: any) {
           -
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={9}>
-          <span>{totalPigNum}头</span>
+          -
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={10}>
-          <span>{totalMileage}</span>
+          <span>{totalPigNum}头</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={11}>
-          <span>{navigationMileage}</span>
+          <span>{totalMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={12}>
-          <span>{heavyVehicleMileage}</span>
+          <span>{navigationMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={13}>
-          <span>{loadedVehicleNavigationMileage}</span>
+          <span>{heavyVehicleMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={14}>
-          <span>{settlementMileage}</span>
+          <span>{loadedVehicleNavigationMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={15}>
-          <span>{carWashingFee}</span>
+          <span>{settlementMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={16}>
-          <span>{cateringFee}</span>
+          <span>{carWashingFee}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={17}>
-          <span>{hotelExpense}</span>
+          <span>{cateringFee}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={18}>
-          <span>{ureaFee}</span>
+          <span>{hotelExpense}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={19}>
-          <span>{otherExpenses}</span>
+          <span>{ureaFee}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={20}>
-          <span>{tollInAdvance}</span>
+          <span>{otherExpenses}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={21}>
-          <span>{fuelInAdvance}</span>
+          <span>{tollInAdvance}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={22}>
-          <span>{heavyVehicleToll}</span>
+          <span>{fuelInAdvance}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={23}>
-          <span>{rentalFee}</span>
+          <span>{heavyVehicleToll}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={24}>
-          <span>{subsidyFee}</span>
+          <span>{rentalFee}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={25}>
-          <span>{lossPenalty}</span>
+          <span>{subsidyFee}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={26}>
-          <span>{total}</span>
+          <span>{lossPenalty}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={27}>
-          -
+          <span>{total}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={28}>
           -
@@ -1938,6 +1951,9 @@ function PigTable(props: any, ref: any) {
           -
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={30}>
+          -
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={31}>
           -
         </Table.Summary.Cell>
       </Table.Summary.Row>

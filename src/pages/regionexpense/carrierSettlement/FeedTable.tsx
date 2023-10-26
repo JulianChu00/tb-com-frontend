@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-09-04 14:19:19
+ * @LastEditTime: 2023-10-25 13:40:31
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { InputRef, Table } from 'antd';
@@ -713,7 +713,12 @@ function FeedTable(props: any, ref: any) {
     // 找出修改的这一行数据的初始值
     const currentRowInit: DataType | undefined = initTableData.find((it) => it.id === id);
     const new_tableData = tableData.map((item: DataType) => {
-      if (item.id === id) {
+      // if (item.id === id) {
+      if (
+        selectedRowKeys.length
+          ? selectedRowKeys.includes(id) && selectedRowKeys.includes(item.id)
+          : item.id === id
+      ) {
         if (name === 'freightAttributionId') {
           // 修改运费归属 需要传Id和名称
           return {

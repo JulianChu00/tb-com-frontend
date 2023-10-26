@@ -672,7 +672,12 @@ function PigTable(props: any, ref: any) {
     const currentRowInit: DataType | undefined = initTableData.find((it) => it.id === id);
 
     const new_tableData = tableData.map((item: DataType) => {
-      if (item.id === id) {
+      // if (item.id === id) {
+        if (
+          selectedRowKeys.length
+            ? selectedRowKeys.includes(id) && selectedRowKeys.includes(item.id)
+            : item.id === id
+        ){
         if (name === 'freightAttributionId') {
           // 修改运费归属 需要传Id和名称
           return {
