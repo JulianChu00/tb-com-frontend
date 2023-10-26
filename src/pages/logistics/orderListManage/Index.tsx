@@ -1575,7 +1575,8 @@ export default function OrderListManage(props: any) {
           setChangeCarOpen(false);
           refreshData();
         } else {
-          message.error(res.msg);
+          const idx = res.msg.indexOf('<br>');
+          message.error(idx > -1 ? res.msg.substr(0, idx) : res.msg);
         }
       })
       .finally(() => {
