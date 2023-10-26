@@ -114,6 +114,7 @@ export default function OrderListManage(props: any) {
   const [curRow, setCurRow] = useState({});
   const [subData, setSubData] = useState<any[]>([]);
   const [subLoading, setSubLoading] = useState(false);
+  const [expandedRowKeys, setExpandedRowKeys] = useState([]);
 
   // 获取字典
   const getListByDict = () => {
@@ -166,6 +167,7 @@ export default function OrderListManage(props: any) {
   // 重置列表
   const reset = () => {
     setLoadingFarm([]);
+    setExpandedRowKeys([]);
     setUnloadingFarm([]);
     ref?.current?.reset();
   };
@@ -712,6 +714,8 @@ export default function OrderListManage(props: any) {
   // 嵌套表格配置项
   const expandableOption = {
     indentSize: 0,
+    expandedRowKeys: expandedRowKeys,
+    onExpandedRowsChange: (expandRows: any) => setExpandedRowKeys(expandRows),
     expandedRowRender,
     rowExpandable: (record: any) => !!record?.preOrderRelList?.length,
     onExpand: (expanded: boolean, record: any) => {
@@ -1869,6 +1873,7 @@ export default function OrderListManage(props: any) {
             message.error(errMsg);
             return [];
           }
+          setExpandedRowKeys([]);
           setLoading(true);
           const formParams = { ...formRef?.current?.getFieldsValue() };
           if (formParams.orderDate) {
