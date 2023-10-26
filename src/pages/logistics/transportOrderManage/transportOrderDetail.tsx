@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-10-18 11:21:04
+ * @LastEditTime: 2023-10-20 14:33:13
  */
 import { useState, useEffect } from 'react';
 import {
@@ -35,6 +35,7 @@ import {
   getTransportOrderList,
   confirmOrderQueryRule,
   querySettleByTransportOrderNo,
+  updateUnlockStatusToDo,
 } from '@/services/Logistics';
 import { Loading } from '@/components/Loading';
 import AbnormalModal from '@/components/OrderDialog/AbnormalModal';
@@ -44,6 +45,7 @@ import _ from 'lodash';
 import { getAllLevelLoadingFactory } from '@/services/Common';
 import TimeLine from '../orderListManage/components/TimeLine';
 import { hasRole } from '@/utils/utils';
+const { confirm } = Modal;
 const getArraySum = (arr: any, filed: string) => {
   let sum = 0;
   arr.map((item: any) => {
@@ -384,6 +386,31 @@ export default function TransportOrderDetail(props: object) {
         message.error(result.msg);
         return;
       }
+      const isLock = _.get(result, 'data.isLock', '');
+      const orderApllyList = _.get(result, 'data.orderApllyList', []);
+      // 校验是否加过锁
+      if (isLock == 1) {
+        // 加锁了 弹窗提示 后点击确认调用解锁接口
+        confirm({
+          title: '操作提示',
+          icon: <ExclamationCircleOutlined />,
+          content: (
+            <>
+              <div>当前业务操作已加锁，是否申请解锁？确认会自动申请解锁申请，请知悉。</div>
+              <div style={{ color: 'red' }}>*申请后，需要上级审批通过才可继续操作。</div>
+            </>
+          ),
+          onOk() {
+            validateIsLock(orderApllyList);
+          },
+          onCancel() {
+            console.log('Cancel');
+          },
+        });
+        return;
+      }
+
+      // 没加锁 直接进行以下操作
       setEditSuccessVisible(true);
       const { mileageCheck, settleList: settleLists } = result?.data || {};
       setAbnormalList(mileageCheck ?? []);
@@ -394,7 +421,16 @@ export default function TransportOrderDetail(props: object) {
       message.error(error);
     }
   };
-
+  //提交解锁申请
+  const validateIsLock = (data: any) => {
+    updateUnlockStatusToDo({ orderNums: data.join(',') }).then((res: any) => {
+      if (res.code === 200) {
+        message.success('提交解锁申请成功');
+        return;
+      }
+      message.error(res.msg || '提交解锁申请失败');
+    });
+  };
   const changeEmptyMileage = (e) => {
     const { value } = e.target;
     if (isNaN(value) || +value < 0) {
@@ -461,6 +497,7 @@ export default function TransportOrderDetail(props: object) {
     }
     validateFn();
   };
+
   const validateFn = async () => {
     try {
       const result = await validateData();
@@ -775,7 +812,6 @@ export default function TransportOrderDetail(props: object) {
         {/* 只有司机已接单并点发车的才可已进行放空处理 */}
         {hasRole('zcnq') ? null : (
           <>
-            {' '}
             {['3'].includes(orderStatusObj.orderStatus) && orderStatusObj.operationStatus != '2' ? (
               <Button
                 type="primary"

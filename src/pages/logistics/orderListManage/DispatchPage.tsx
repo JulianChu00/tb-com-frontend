@@ -7,8 +7,8 @@
  * @LastEditTime: 2023-09-28 13:45:22
  */
 import { useState, useEffect, useRef } from 'react';
-import { LeftOutlined } from '@ant-design/icons';
-import { Space, Button, Modal, message, notification, Form } from 'antd';
+import { ApartmentOutlined, LeftOutlined } from '@ant-design/icons';
+import { Space, Button, Modal, message, notification, Form, Tooltip } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import BasicMag from './components/BasicMag';
 import BasicMsgCollapse from './components/BasicMsgCollapse';
@@ -1019,7 +1019,25 @@ export default function DispatchPage(props: object) {
             }}
           >
             <LeftOutlined />
-            订单&调度详情：{orderNo}（
+            订单&调度详情：{orderNo}&nbsp;
+            {orderDetail?.orderInfo?.preOrderRelList?.length ? (
+              <Tooltip
+                title={() => (
+                  <>
+                    <div>关联预订单：</div>
+                    {orderDetail?.orderInfo?.preOrderRelList?.map((val: any) => {
+                      return <div key={val.preOrderNo}>{val.preOrderNo}</div>;
+                    })}
+                  </>
+                )}
+                arrowPointAtCenter
+                destroyTooltipOnHide={{ keepParent: false }}
+                trigger={['hover', 'click']}
+              >
+                <ApartmentOutlined style={{ color: '#1890ff' }} />
+              </Tooltip>
+            ) : null}
+            （
             <span style={{ color: '#1890ff' }}>
               {logisticsOrderStatusList[orderStatusObj.orderStatus]}
             </span>
