@@ -49,6 +49,7 @@ import {
   getCurrentDate,
   replaceRouteUrl,
   hasRole,
+  getFullPath,
 } from '@/utils/utils';
 import { DATE_RANGE } from '@/utils/common';
 import moment from 'moment';
@@ -1016,17 +1017,17 @@ export default function OrderListManage(props: any) {
       align: 'center',
       search: false,
       dataIndex: 'unloadingFarm',
-      // render: (text: any, record: any) => {
-      //   if (record.unloadingFarmId == '-1') {
-      //     return <span>{text}</span>;
-      //   }
-      //   const fullOption = getFullPath(allLevelLoadingFactory, record.unloadingFarmId);
-      //   fullOption?.shift();
-      //   const path = fullOption?.reduce((a, b) => {
-      //     return a + (a ? '/' : '') + b.label;
-      //   }, '');
-      //   return <span>{path || '-'}</span>;
-      // },
+      render: (text: any, record: any) => {
+        if (record.unloadingFarmId == '-1') {
+          return <span>{text}</span>;
+        }
+        const fullOption = getFullPath(allLevelLoadingFactory, record.unloadingFarmId);
+        fullOption?.shift();
+        const path = fullOption?.reduce((a, b) => {
+          return a + (a ? '/' : '') + b.label;
+        }, '');
+        return <span>{path || '-'}</span>;
+      },
     },
     {
       title: '期望卸货日期',
