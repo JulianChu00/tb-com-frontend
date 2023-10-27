@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-05-30 09:21:28
- * @LastEditTime: 2023-09-22 09:25:28
+ * @LastEditTime: 2023-10-27 14:48:31
  */
 /*
  * @fileTile:生猪结算列表
@@ -277,6 +277,7 @@ function PigTable(props: any, ref: any) {
       plateNumber,
       specialSwitch,
       transportCreateTime,
+      settleMonth,
       loadingTime,
       ...restParams
     } = formParams;
@@ -297,6 +298,8 @@ function PigTable(props: any, ref: any) {
       stateOperateTimeEnd: stateOperateTime && moment(stateOperateTime[1]).format('YYYY-MM-DD'),
       loadingTimeStart: loadingTime && moment(loadingTime[0]).format('YYYY-MM-DD'),
       loadingTimeEnd: loadingTime && moment(loadingTime[1]).format('YYYY-MM-DD'),
+      settleMonthStart: settleMonth && moment(settleMonth[0]).format('YYYY-MM'),
+      settleMonthEnd: settleMonth && moment(settleMonth[1]).format('YYYY-MM'),
       transportCreateTimeStart:
         transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
       transportCreateTimeEnd:
@@ -329,6 +332,7 @@ function PigTable(props: any, ref: any) {
       carrierName,
       stateDesc,
       plateNumber,
+      settleMonth,
       loadingTime,
       ...restParams
     } = formParams;
@@ -343,7 +347,9 @@ function PigTable(props: any, ref: any) {
       stateOperateTimeEnd: stateOperateTime ? moment(stateOperateTime[1]).format('YYYY-MM-DD') : '',
       loadingTimeStart: loadingTime && moment(loadingTime[0]).format('YYYY-MM-DD'),
       loadingTimeEnd: loadingTime && moment(loadingTime[1]).format('YYYY-MM-DD'),
-      transportCreateTimeStart:
+      settleMonthStart: settleMonth && moment(settleMonth[0]).format('YYYY-MM'),
+      settleMonthEnd: settleMonth && moment(settleMonth[1]).format('YYYY-MM'),
+     transportCreateTimeStart:
         transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
       transportCreateTimeEnd:
         transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
@@ -887,6 +893,25 @@ function PigTable(props: any, ref: any) {
     });
   };
   const columns = [
+    {
+      title: '账期',
+      dataIndex: 'settleMonth',
+      key: 'settleMonth',
+      align: align,
+      width: 150,
+      ellipsis: true,
+      fixed: 'left',
+      valueType: 'dateRange',
+      fieldProps: {
+        picker: 'month',
+        format: 'YYYY-MM',
+        ranges: { ...DATE_RANGE },
+      },
+      order: 16,
+      render: (text: string, record: any) => {
+        return <span>{record.settleMonth}</span>;
+      },
+    },
     {
       title: '订单号',
       dataIndex: 'orderNo',
@@ -2004,81 +2029,84 @@ function PigTable(props: any, ref: any) {
           -
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={7}>
-          <span>{totalPigNum}头</span>
+          -
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={8}>
-          <span>{totalMileage}</span>
+          <span>{totalPigNum}头</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={9}>
-          <span>{navigationMileage}</span>
+          <span>{totalMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={10}>
-          <span>{heavyVehicleMileage}</span>
+          <span>{navigationMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={11}>
-          <span>{loadedVehicleNavigationMileage}</span>
+          <span>{heavyVehicleMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={12}>
-          <span>{settlementMileage}</span>
+          <span>{loadedVehicleNavigationMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={13}>
-          <span>{carWashingFee}</span>
+          <span>{settlementMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={14}>
-          <span>{cateringFee}</span>
+          <span>{carWashingFee}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={15}>
-          <span>{hotelExpense}</span>
+          <span>{cateringFee}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={16}>
-          <span>{ureaFee}</span>
+          <span>{hotelExpense}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={17}>
-          <span>{tollInAdvance}</span>
+          <span>{ureaFee}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={18}>
-          <span>{fuelInAdvance}</span>
+          <span>{tollInAdvance}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={19}>
-          <span>{heavyVehicleToll}</span>
+          <span>{fuelInAdvance}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={20}>
-          <span>{idleExpenses}</span>
+          <span>{heavyVehicleToll}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={21}>
-          <span>{otherExpenses}</span>
+          <span>{idleExpenses}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={22}>
-          <span>{shuntingFee}</span>
+          <span>{otherExpenses}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={23}>
-          <span>{ventingFee}</span>
+          <span>{shuntingFee}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={24}>
-          <span>{emptyFee}</span>
+          <span>{ventingFee}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={25}>
-          <span>{rentalFee}</span>
+          <span>{emptyFee}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={26}>
-          <span>{mileageFee}</span>
+          <span>{rentalFee}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={27}>
-          -
+          <span>{mileageFee}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={28}>
-          <span>{lossPenalty}</span>
+          -
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={29}>
-          <span>{total}</span>
+          <span>{lossPenalty}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={30}>
-          -
+          <span>{total}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={31}>
           -
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={32}>
+          -
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={33}>
           -
         </Table.Summary.Cell>
       </Table.Summary.Row>

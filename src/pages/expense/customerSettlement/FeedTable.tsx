@@ -3,7 +3,7 @@
  * @Description:客户结算单-饲料
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2023-10-27 11:44:25
+ * @LastEditTime: 2023-10-27 14:27:00
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -1860,43 +1860,43 @@ function FeedTable(props: any, ref: any) {
           -
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={7}>
-          <span>{totalWeight}千克</span>
+          -
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={8}>
-          -
+          <span>{totalWeight}千克</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={9}>
-          <span>{totalMileage}</span>
+          -
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={10}>
-          <span>{navigationMileage}</span>
+          <span>{totalMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={11}>
-          <span>{heavyVehicleMileage}</span>
+          <span>{navigationMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={12}>
-          <span>{loadedVehicleNavigationMileage}</span>
+          <span>{heavyVehicleMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={13}>
-          <span>{settlementMileage}</span>
+          <span>{loadedVehicleNavigationMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={14}>
-          <span>{heavyVehicleToll}</span>
+          <span>{settlementMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={15}>
-          <span>{tonnageFreight}</span>
+          <span>{heavyVehicleToll}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={16}>
-          <span>{rentalFee}</span>
+          <span>{tonnageFreight}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={17}>
-          <span>{lossPenalty}</span>
+          <span>{rentalFee}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={18}>
-          <span>{total}</span>
+          <span>{lossPenalty}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={19}>
-          -
+          <span>{total}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={20}>
           -
@@ -1905,6 +1905,9 @@ function FeedTable(props: any, ref: any) {
           -
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={22}>
+          -
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={23}>
           -
         </Table.Summary.Cell>
       </Table.Summary.Row>

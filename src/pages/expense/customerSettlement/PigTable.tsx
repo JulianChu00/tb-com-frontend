@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2023-10-27 11:44:07
+ * @LastEditTime: 2023-10-27 14:25:59
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -2104,76 +2104,76 @@ function PigTable(props: any, ref: any) {
           -
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={7}>
-          <span>{totalPigNum}头</span>
+          -
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={8}>
-          <span>{totalMileage}</span>
+          <span>{totalPigNum}头</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={9}>
-          <span>{navigationMileage}</span>
+          <span>{totalMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={10}>
-          <span>{heavyVehicleMileage}</span>
+          <span>{navigationMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={11}>
-          <span>{loadedVehicleNavigationMileage}</span>
+          <span>{heavyVehicleMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={12}>
-          <span>{settlementMileage}</span>
+          <span>{loadedVehicleNavigationMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={13}>
-          <span>{carWashingFee}</span>
+          <span>{settlementMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={14}>
-          <span>{cateringFee}</span>
+          <span>{carWashingFee}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={15}>
-          <span>{hotelExpense}</span>
+          <span>{cateringFee}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={16}>
-          <span>{ureaFee}</span>
+          <span>{hotelExpense}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={17}>
-          <span>{tollInAdvance}</span>
+          <span>{ureaFee}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={18}>
-          <span>{fuelInAdvance}</span>
+          <span>{tollInAdvance}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={19}>
-          <span>{heavyVehicleToll}</span>
+          <span>{fuelInAdvance}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={20}>
-          <span>{idleExpenses}</span>
+          <span>{heavyVehicleToll}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={21}>
-          <span>{otherExpenses}</span>
+          <span>{idleExpenses}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={22}>
-          <span>{shuntingFee}</span>
+          <span>{otherExpenses}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={23}>
-          <span>{ventingFee}</span>
+          <span>{shuntingFee}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={24}>
-          <span>{emptyFee}</span>
+          <span>{ventingFee}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={25}>
-          <span>{rentalFee}</span>
+          <span>{emptyFee}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={26}>
-          <span>{mileageFee}</span>
+          <span>{rentalFee}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={27}>
-          -
+          <span>{mileageFee}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={28}>
-          <span>{lossPenalty}</span>
+          -
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={29}>
-          <span>{total}</span>
+          <span>{lossPenalty}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={30}>
-          -
+          <span>{total}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={31}>
           -
@@ -2182,6 +2182,9 @@ function PigTable(props: any, ref: any) {
           -
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={33}>
+          -
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={34}>
           -
         </Table.Summary.Cell>
       </Table.Summary.Row>

@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-10-27 11:44:35
+ * @LastEditTime: 2023-10-27 13:48:46
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Input, InputRef, Spin } from 'antd';
@@ -931,15 +931,6 @@ function PigTable(props: any, ref: any) {
         const isCWB = [3, 4].includes(stateCode) && isCWBCheck;
         if (record.id === editRowkey && (isZHB || isCWB)) {
           return (
-            // <InputNumber
-            //   style={{ width: '100%' }}
-            //   value={text}
-            //   controls={false}
-            //   precision={2}
-            //   onInput={(value) => {
-            //     handleInputChange(value, 'navigationMileage', record.id);
-            //   }}
-            // />
             <DatePicker
               picker="month"
               allowClear={false}
