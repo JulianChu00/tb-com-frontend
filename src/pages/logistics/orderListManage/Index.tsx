@@ -49,6 +49,7 @@ import {
   getCurrentDate,
   replaceRouteUrl,
   hasRole,
+  getFullPath,
 } from '@/utils/utils';
 import { DATE_RANGE } from '@/utils/common';
 import moment from 'moment';
@@ -114,6 +115,7 @@ export default function OrderListManage(props: any) {
   const [curRow, setCurRow] = useState({});
   const [subData, setSubData] = useState<any[]>([]);
   const [subLoading, setSubLoading] = useState(false);
+  const [expandedRowKeys, setExpandedRowKeys] = useState([]);
 
   // 获取字典
   const getListByDict = () => {
@@ -166,6 +168,7 @@ export default function OrderListManage(props: any) {
   // 重置列表
   const reset = () => {
     setLoadingFarm([]);
+    setExpandedRowKeys([]);
     setUnloadingFarm([]);
     ref?.current?.reset();
   };
@@ -712,6 +715,8 @@ export default function OrderListManage(props: any) {
   // 嵌套表格配置项
   const expandableOption = {
     indentSize: 0,
+    expandedRowKeys: expandedRowKeys,
+    onExpandedRowsChange: (expandRows: any) => setExpandedRowKeys(expandRows),
     expandedRowRender,
     rowExpandable: (record: any) => !!record?.preOrderRelList?.length,
     onExpand: (expanded: boolean, record: any) => {
@@ -1012,17 +1017,17 @@ export default function OrderListManage(props: any) {
       align: 'center',
       search: false,
       dataIndex: 'unloadingFarm',
-      // render: (text: any, record: any) => {
-      //   if (record.unloadingFarmId == '-1') {
-      //     return <span>{text}</span>;
-      //   }
-      //   const fullOption = getFullPath(allLevelLoadingFactory, record.unloadingFarmId);
-      //   fullOption?.shift();
-      //   const path = fullOption?.reduce((a, b) => {
-      //     return a + (a ? '/' : '') + b.label;
-      //   }, '');
-      //   return <span>{path || '-'}</span>;
-      // },
+      render: (text: any, record: any) => {
+        if (record.unloadingFarmId == '-1') {
+          return <span>{text}</span>;
+        }
+        const fullOption = getFullPath(allLevelLoadingFactory, record.unloadingFarmId);
+        fullOption?.shift();
+        const path = fullOption?.reduce((a, b) => {
+          return a + (a ? '/' : '') + b.label;
+        }, '');
+        return <span>{path || '-'}</span>;
+      },
     },
     {
       title: '期望卸货日期',
@@ -1869,6 +1874,7 @@ export default function OrderListManage(props: any) {
             message.error(errMsg);
             return [];
           }
+          setExpandedRowKeys([]);
           setLoading(true);
           const formParams = { ...formRef?.current?.getFieldsValue() };
           if (formParams.orderDate) {
@@ -1883,10 +1889,14 @@ export default function OrderListManage(props: any) {
               getFormatDate(formParams.unloadingTime[1], 'YYYY-MM-DD') + ' 23:59:59';
           }
           if (formParams.loadingTime) {
-            formParams.loadingTimeStart =
-              getFormatDate(formParams.loadingTime[0], 'YYYY-MM-DD') + ' 00:00:00';
-            formParams.loadingTimeEnd =
-              getFormatDate(formParams.loadingTime[1], 'YYYY-MM-DD') + ' 23:59:59';
+            formParams.loadingTimeStart = getFormatDate(
+              formParams.loadingTime[0],
+              'YYYY-MM-DD HH:mm',
+            );
+            formParams.loadingTimeEnd = getFormatDate(
+              formParams.loadingTime[1],
+              'YYYY-MM-DD HH:mm',
+            );
           }
           if (formParams.orderType == 0) delete formParams.orderType;
           if (formParams.dataStatus == 0) delete formParams.dataStatus;

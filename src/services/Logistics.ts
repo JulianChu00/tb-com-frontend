@@ -152,11 +152,15 @@ export const temporaryTransfer = async (params: any) => {
 export const fastMergeOrder = async (params: any) => {
   return await apiPost(`/logistics/feedPreOrder/fastMergeOrder`, params);
 };
-// 查看饲料周计划
+// 查看饲料周计划（旧）
 export const feedWeekPlan = async (params: any) => {
   return await apiGet(`/logistics/order/feedWeekPlan`, params);
 };
 // 查看饲料周计划
+export const newFeedWeekPlan = async (params: any) => {
+  return await apiPost(`/logistics/feedPreOrder/feedWeekPlan`, params);
+};
+// 预定单退回
 export const preOrderReturnApply = async (params: any) => {
   return await apiPost(`/logistics/feedPreOrder/preOrderReturnApply`, params);
 };
