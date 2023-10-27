@@ -71,13 +71,12 @@ const WeekPlan: React.FC<ModalProps> = (prop: any) => {
           message.error('未查询到周计划');
           return;
         }
-        const list =
-          Object.entries(res.data || {})?.filter(
-            (val) => !tableData.some((it) => it[0] == val[0]),
-          ) || [];
-        const newData = [...list, ...tableData];
+        const list = Object.entries(res.data || {})?.map((val) => {
+          return [`${val[0]}(${params.planWeek?.split('-')[1]}周)`, val[1]];
+        });
+        const newTableData = tableData?.filter((val) => !list.some((it) => it[0] == val[0])) || [];
+        const newData = [...list, ...newTableData];
         setTableData(newData);
-        // setCurrentKey(newData.length);
       })
       .finally(() => {
         setLoading(false);
