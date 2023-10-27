@@ -3,11 +3,21 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-10-26 11:20:54
+ * @LastEditTime: 2023-10-27 11:44:35
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Input, InputRef, Spin } from 'antd';
-import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Space, Table,DatePicker } from 'antd';
+import {
+  Popconfirm,
+  Modal,
+  Select,
+  Tooltip,
+  message,
+  InputNumber,
+  Space,
+  Table,
+  DatePicker,
+} from 'antd';
 import { history, useActivate } from 'umi';
 import type { BaseSelectRef } from 'rc-select';
 import { GridContent } from '@ant-design/pro-layout';
@@ -270,6 +280,7 @@ function PigTable(props: any, ref: any) {
       specialSwitch,
       transportCreateTime,
       loadingTime,
+      settleMonth,
       ...restParams
     } = formParams;
     const { pageNum, pageSize } = pageParams;
@@ -287,6 +298,8 @@ function PigTable(props: any, ref: any) {
       stateOperateTimeEnd: stateOperateTime && moment(stateOperateTime[1]).format('YYYY-MM-DD'),
       loadingTimeStart: loadingTime && moment(loadingTime[0]).format('YYYY-MM-DD'),
       loadingTimeEnd: loadingTime && moment(loadingTime[1]).format('YYYY-MM-DD'),
+      settleMonthStart: settleMonth && moment(settleMonth[0]).format('YYYY-MM'),
+      settleMonthEnd: settleMonth && moment(settleMonth[1]).format('YYYY-MM'),
       transportCreateTimeStart:
         transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
       transportCreateTimeEnd:
@@ -319,6 +332,7 @@ function PigTable(props: any, ref: any) {
       plateNumber,
       specialSwitch,
       loadingTime,
+      settleMonth,
       ...restParams
     } = formParams;
     const newCalcStatus = abnormalStatus || 1;
@@ -332,6 +346,8 @@ function PigTable(props: any, ref: any) {
       stateOperateTimeEnd: stateOperateTime ? moment(stateOperateTime[1]).format('YYYY-MM-DD') : '',
       loadingTimeStart: loadingTime && moment(loadingTime[0]).format('YYYY-MM-DD'),
       loadingTimeEnd: loadingTime && moment(loadingTime[1]).format('YYYY-MM-DD'),
+      settleMonthStart: settleMonth && moment(settleMonth[0]).format('YYYY-MM'),
+      settleMonthEnd: settleMonth && moment(settleMonth[1]).format('YYYY-MM'),
       transportCreateTimeStart:
         transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
       transportCreateTimeEnd:
@@ -566,7 +582,6 @@ function PigTable(props: any, ref: any) {
       }
     }
 
-
     // 点击【保存数据】按钮或【自动保存】 并且有改动数据
     if (buttonType === 'saveData') {
       // 离开页面时保存 不刷新数据
@@ -668,35 +683,52 @@ function PigTable(props: any, ref: any) {
   const handleInputChange = (val: any, name: string, id: React.Key) => {
     // 找出修改的这一行数据的初始值
     const currentRowInit: DataType | undefined = initTableData.find((it) => it.id === id);
+    const nameList = ['freightAttributionId', 'settleMonth'];
     const new_tableData = tableData.map((item: DataType) => {
-      // if (item.id === id) {
-      if (selectedRowKeys.length?selectedRowKeys.includes(id) && selectedRowKeys.includes(item.id):item.id===id) {
-        if (name === 'freightAttributionId') {
-          // 修改运费归属 需要传Id和名称
+      // 修改账期、运费归属
+      if (nameList.includes(name)) {
+        // 多选时 全部修改
+        if (
+          (selectedRowKeys.length &&
+            selectedRowKeys.includes(id) &&
+            selectedRowKeys.includes(item.id)) ||
+          item.id === id
+        ) {
+          if (name === 'freightAttributionId') {
+            // 修改运费归属 需要传Id和名称
+            return {
+              ...item,
+              [name]: val.value,
+              freightAttributionName: val.label,
+              isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
+            };
+          }
           return {
             ...item,
-            [name]: val.value,
-            freightAttributionName: val?.label,
-            isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
-          };
-        }
-        if (name === 'costCenterCode') {
-          const { costCenter, costCenterCode, profitCenter, profitCenterCode } = val || {};
-          return {
-            ...item,
-            costCenter,
-            costCenterCode,
-            profitCenter,
-            profitCenterCode,
-            isEdit: currentRowInit && currentRowInit[name] !== val.costCenterCode,
+            [name]: val,
+            isEdit: currentRowInit && currentRowInit[name] !== val ? true : false,
           };
         }
         return {
           ...item,
-          [name]: val,
-          isEdit: currentRowInit && currentRowInit[name] !== val ? true : false,
         };
       } else {
+        if (item.id === id) {
+          if (name === 'freightAttributionId') {
+            // 修改运费归属 需要传Id和名称
+            return {
+              ...item,
+              [name]: val.value,
+              freightAttributionName: val.label,
+              isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
+            };
+          }
+          return {
+            ...item,
+            [name]: val,
+            isEdit: currentRowInit && currentRowInit[name] !== val ? true : false,
+          };
+        }
         return {
           ...item,
         };
@@ -879,8 +911,8 @@ function PigTable(props: any, ref: any) {
     },
     {
       title: '账期',
-      dataIndex: 'jsyd',
-      key: 'jsyd',
+      dataIndex: 'settleMonth',
+      key: 'settleMonth',
       align: align,
       width: 150,
       ellipsis: true,
@@ -889,7 +921,9 @@ function PigTable(props: any, ref: any) {
       fieldProps: {
         picker: 'month',
         format: 'YYYY-MM',
+        ranges: { ...DATE_RANGE },
       },
+     
       order: 16,
       render: (text: string, record: any) => {
         const { stateCode } = record;
@@ -909,16 +943,16 @@ function PigTable(props: any, ref: any) {
             <DatePicker
               picker="month"
               allowClear={false}
-              value={getMomentDate(text)}
+              value={getMomentDate(record.settleMonth)}
               style={{ width: '100%' }}
               onChange={(date: any, dateString: string) => {
-                handleInputChange(dateString, 'jsyd', record.id);
+                handleInputChange(dateString, 'settleMonth', record.id);
               }}
             />
           );
         }
-        return <span>{text}</span>;
-      }
+        return <span>{record.settleMonth}</span>;
+      },
     },
     {
       title: '成本中心',
@@ -1954,61 +1988,61 @@ function PigTable(props: any, ref: any) {
           -
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={10}>
-          <span>{totalPigNum}头</span>
+          -
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={11}>
-          <span>{totalMileage}</span>
+          <span>{totalPigNum}头</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={12}>
-          <span>{navigationMileage}</span>
+          <span>{totalMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={13}>
-          <span>{heavyVehicleMileage}</span>
+          <span>{navigationMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={14}>
-          <span>{loadedVehicleNavigationMileage}</span>
+          <span>{heavyVehicleMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={15}>
-          <span>{settlementMileage}</span>
+          <span>{loadedVehicleNavigationMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={16}>
-          <span>{carWashingFee}</span>
+          <span>{settlementMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={17}>
-          <span>{cateringFee}</span>
+          <span>{carWashingFee}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={18}>
-          <span>{hotelExpense}</span>
+          <span>{cateringFee}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={19}>
-          <span>{ureaFee}</span>
+          <span>{hotelExpense}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={20}>
-          <span>{otherExpenses}</span>
+          <span>{ureaFee}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={21}>
-          <span>{tollInAdvance}</span>
+          <span>{otherExpenses}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={22}>
-          <span>{fuelInAdvance}</span>
+          <span>{tollInAdvance}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={23}>
-          <span>{heavyVehicleToll}</span>
+          <span>{fuelInAdvance}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={24}>
-          <span>{rentalFee}</span>
+          <span>{heavyVehicleToll}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={25}>
-          <span>{subsidyFee}</span>
+          <span>{rentalFee}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={26}>
-          <span>{lossPenalty}</span>
+          <span>{subsidyFee}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={27}>
-          <span>{total}</span>
+          <span>{lossPenalty}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={28}>
-          -
+          <span>{total}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={29}>
           -
@@ -2017,6 +2051,9 @@ function PigTable(props: any, ref: any) {
           -
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={31}>
+          -
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={32}>
           -
         </Table.Summary.Cell>
       </Table.Summary.Row>

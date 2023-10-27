@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2023-09-04 14:21:48
+ * @LastEditTime: 2023-10-27 11:44:07
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -20,6 +20,7 @@ import {
   Table,
   Input,
   Spin,
+  DatePicker,
 } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
@@ -28,7 +29,7 @@ import styles from '../expenseStyle.less';
 import { history, useActivate } from 'umi';
 import type { BaseSelectRef } from 'rc-select';
 import styles1 from '@/pages/commonStyle.less';
-import { openNewRoute, replaceRouteUrl } from '@/utils/utils';
+import { getMomentDate, openNewRoute, replaceRouteUrl } from '@/utils/utils';
 import moment from 'moment';
 import {
   useCallbackState,
@@ -259,6 +260,7 @@ function PigTable(props: any, ref: any) {
       plateNumber,
       specialSwitch,
       transportCreateTime,
+      settleMonth,
       loadingTime,
       ...restParams
     } = formParams;
@@ -277,6 +279,8 @@ function PigTable(props: any, ref: any) {
       stateOperateTimeEnd: stateOperateTime && moment(stateOperateTime[1]).format('YYYY-MM-DD'),
       loadingTimeStart: loadingTime && moment(loadingTime[0]).format('YYYY-MM-DD'),
       loadingTimeEnd: loadingTime && moment(loadingTime[1]).format('YYYY-MM-DD'),
+      settleMonthStart: settleMonth && moment(settleMonth[0]).format('YYYY-MM'),
+      settleMonthEnd: settleMonth && moment(settleMonth[1]).format('YYYY-MM'),
       transportCreateTimeStart:
         transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
       transportCreateTimeEnd:
@@ -305,6 +309,7 @@ function PigTable(props: any, ref: any) {
       plateNumber,
       specialSwitch,
       loadingTime,
+      settleMonth,
       ...restParams
     } = formParams;
     const newCalcStatus = abnormalStatus || 1;
@@ -318,6 +323,8 @@ function PigTable(props: any, ref: any) {
       stateOperateTimeEnd: stateOperateTime ? moment(stateOperateTime[1]).format('YYYY-MM-DD') : '',
       loadingTimeStart: loadingTime && moment(loadingTime[0]).format('YYYY-MM-DD'),
       loadingTimeEnd: loadingTime && moment(loadingTime[1]).format('YYYY-MM-DD'),
+      settleMonthStart: settleMonth && moment(settleMonth[0]).format('YYYY-MM'),
+      settleMonthEnd: settleMonth && moment(settleMonth[1]).format('YYYY-MM'),
       transportCreateTimeStart:
         transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
       transportCreateTimeEnd:
@@ -683,40 +690,52 @@ function PigTable(props: any, ref: any) {
   const handleInputChange = (val: any, name: string, id: React.Key) => {
     // 找出修改的这一行数据的初始值
     const currentRowInit: DataType | undefined = initTableData.find((it) => it.id === id);
-
+    const nameList = ['freightAttributionId', 'settleMonth'];
     const new_tableData = tableData.map((item: DataType) => {
-      // if (item.id === id) {
+      // 修改账期、运费归属
+      if (nameList.includes(name)) {
+        // 多选时 全部修改
         if (
-          selectedRowKeys.length
-            ? selectedRowKeys.includes(id) && selectedRowKeys.includes(item.id)
-            : item.id === id
-        ){
-        if (name === 'freightAttributionId') {
-          // 修改运费归属 需要传Id和名称
+          (selectedRowKeys.length &&
+            selectedRowKeys.includes(id) &&
+            selectedRowKeys.includes(item.id)) ||
+          item.id === id
+        ) {
+          if (name === 'freightAttributionId') {
+            // 修改运费归属 需要传Id和名称
+            return {
+              ...item,
+              [name]: val.value,
+              freightAttributionName: val.label,
+              isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
+            };
+          }
           return {
             ...item,
-            [name]: val.value,
-            freightAttributionName: val.label,
-            isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
-          };
-        }
-        if (name === 'costCenterCode') {
-          const { costCenter, costCenterCode, profitCenter, profitCenterCode } = val || {};
-          return {
-            ...item,
-            costCenter,
-            costCenterCode,
-            profitCenter,
-            profitCenterCode,
-            isEdit: currentRowInit && currentRowInit[name] !== val.costCenterCode,
+            [name]: val,
+            isEdit: currentRowInit && currentRowInit[name] !== val ? true : false,
           };
         }
         return {
           ...item,
-          [name]: val,
-          isEdit: currentRowInit && currentRowInit[name] !== val ? true : false,
         };
       } else {
+        if (item.id === id) {
+          if (name === 'freightAttributionId') {
+            // 修改运费归属 需要传Id和名称
+            return {
+              ...item,
+              [name]: val.value,
+              freightAttributionName: val.label,
+              isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
+            };
+          }
+          return {
+            ...item,
+            [name]: val,
+            isEdit: currentRowInit && currentRowInit[name] !== val ? true : false,
+          };
+        }
         return {
           ...item,
         };
@@ -888,6 +907,51 @@ function PigTable(props: any, ref: any) {
     }
   };
   const columns = [
+    {
+      title: '账期',
+      dataIndex: 'settleMonth',
+      key: 'settleMonth',
+      align: align,
+      width: 150,
+      ellipsis: true,
+      fixed: 'left',
+      valueType: 'dateRange',
+      fieldProps: {
+        picker: 'month',
+        format: 'YYYY-MM',
+        ranges: { ...DATE_RANGE },
+      },
+
+      order: 16,
+      render: (text: string, record: any) => {
+        const { stateCode } = record;
+        const isZHB = [1, 2].includes(stateCode) && isZHBCheck;
+        const isCWB = [3, 4].includes(stateCode) && isCWBCheck;
+        if (record.id === editRowkey && (isZHB || isCWB)) {
+          return (
+            // <InputNumber
+            //   style={{ width: '100%' }}
+            //   value={text}
+            //   controls={false}
+            //   precision={2}
+            //   onInput={(value) => {
+            //     handleInputChange(value, 'navigationMileage', record.id);
+            //   }}
+            // />
+            <DatePicker
+              picker="month"
+              allowClear={false}
+              value={getMomentDate(record.settleMonth)}
+              style={{ width: '100%' }}
+              onChange={(date: any, dateString: string) => {
+                handleInputChange(dateString, 'settleMonth', record.id);
+              }}
+            />
+          );
+        }
+        return <span>{record.settleMonth}</span>;
+      },
+    },
     {
       title: '订单号',
       dataIndex: 'orderNo',
