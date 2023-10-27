@@ -168,6 +168,10 @@ export const preOrderReturnApply = async (params: any) => {
 export const childList = async (params: any) => {
   return await apiPost(`/logistics/order/childList`, params);
 };
+// 查询运输单状态
+export const getTransportStatus = async (params: any) => {
+  return await apiGet(`/logistics/transportOrder/getTransportStatus`, params);
+};
 // ---------------非冷链运输单开始--------------------
 // 运输单列表
 export const getTransportOrderList = async (params: any) => {
