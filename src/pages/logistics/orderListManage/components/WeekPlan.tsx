@@ -8,6 +8,7 @@ import moment from 'moment';
 import { getYearWeek } from '@/utils/utils';
 import Draggable from 'react-draggable';
 import { newFeedWeekPlan } from '@/services/Logistics';
+import { isEmpty } from 'lodash';
 
 interface ModalProps {
   weekPlanModal: boolean;
@@ -41,6 +42,7 @@ const WeekPlan: React.FC<ModalProps> = (prop: any) => {
   };
   const handleCancel = () => {
     form.resetFields();
+    setTableData([]);
     setWeekPlanModal(false);
   };
   // 获取所有装卸货厂
@@ -65,11 +67,17 @@ const WeekPlan: React.FC<ModalProps> = (prop: any) => {
           message.error(res.msg);
           return;
         }
+        if (isEmpty(res?.data || {})) {
+          message.error('未查询到周计划');
+          return;
+        }
         const list =
           Object.entries(res.data || {})?.filter(
             (val) => !tableData.some((it) => it[0] == val[0]),
           ) || [];
-        setTableData([...tableData, ...list]);
+        const newData = [...list, ...tableData];
+        setTableData(newData);
+        // setCurrentKey(newData.length);
       })
       .finally(() => {
         setLoading(false);
@@ -80,8 +88,8 @@ const WeekPlan: React.FC<ModalProps> = (prop: any) => {
     const len = orgCode.length;
     const params = {
       planWeek: getYearWeek(week.format('YYYY-MM-DD'), '-'), // '2023-34'
-      orgCode: orgCode[len - 1], // '2021052702'
-      farmerId: unloadingFarmOption[len - 1]?.farmerId || '',
+      orgCode: len > 1 ? orgCode[1] : orgCode[0], // '2021052702'
+      farmId: unloadingFarmOption[len - 1]?.farmerId || '',
     };
     getWeekPlanList(params);
   };
@@ -92,11 +100,15 @@ const WeekPlan: React.FC<ModalProps> = (prop: any) => {
   useEffect(() => {
     if (defaultUnloadingFarm?.length && weekPlanModal) {
       setUnloadingFarmOption(defaultUnloadingFarm);
+      form.setFieldValue(
+        'unloadingFarm',
+        defaultUnloadingFarm?.map((val: any) => val.value),
+      );
       const len = defaultUnloadingFarm.length;
       const params = {
         planWeek: getYearWeek(moment().startOf('week').format('YYYY-MM-DD'), '-'),
-        orgCode: defaultUnloadingFarm[len - 1]?.value,
-        farmerId: defaultUnloadingFarm[len - 1]?.farmerId || '',
+        orgCode: len > 1 ? defaultUnloadingFarm[1]?.value : defaultUnloadingFarm[0]?.value,
+        farmId: defaultUnloadingFarm[len - 1]?.farmerId || '',
       };
       getWeekPlanList(params);
     }
@@ -188,7 +200,7 @@ const WeekPlan: React.FC<ModalProps> = (prop: any) => {
         maskClosable={false}
         mask={true}
         visible={weekPlanModal}
-        destroyOnClose={false}
+        destroyOnClose={true}
         width={1200}
         footer={null}
         modalRender={(modal) => (
@@ -209,7 +221,6 @@ const WeekPlan: React.FC<ModalProps> = (prop: any) => {
           size="middle"
           initialValues={{
             week: moment().startOf('week'),
-            unloadingFarm: defaultUnloadingFarm?.map((val) => val.value),
           }}
           onFinish={onFinish}
           autoComplete="off"
