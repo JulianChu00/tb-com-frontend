@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-10-27 14:24:10
+ * @LastEditTime: 2023-10-30 11:20:50
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { DatePicker, InputRef, Table } from 'antd';
@@ -965,7 +965,7 @@ function FeedTable(props: any, ref: any) {
       render: (text: string, record: any) => {
         const { stateCode } = record;
         const isZHB = [1, 2].includes(stateCode) && isZHBCheck;
-        const isCWB = [3, 4].includes(stateCode) && isCWBCheck;
+        const isCWB = [3, 4,5,6].includes(stateCode) && isCWBCheck;
         if (record.id === editRowkey && (isZHB || isCWB)) {
           return (
             <DatePicker
