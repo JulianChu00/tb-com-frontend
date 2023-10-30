@@ -60,10 +60,9 @@ const Login = (props: any) => {
     }
   };
   // mousedown事件
-  const mousedownFn = (e) => {
+  const mousedownFn = (e: any) => {
     if (!confirmSuccess) {
-      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-      e.preventDefault && e.preventDefault(); //阻止文字选中等 浏览器默认事件
+      e?.preventDefault?.(); //阻止文字选中等 浏览器默认事件
       setMouseMoveStata(true);
       setBeginClientX(e.clientX);
     }
@@ -74,6 +73,8 @@ const Login = (props: any) => {
     setConfirmWords('验证通过');
     document.getElementsByTagName('html')[0].removeEventListener('mousemove', mouseMoveFn);
     document.getElementsByTagName('html')[0].removeEventListener('mouseup', mouseUpFn);
+    document.getElementsByTagName('html')[0].removeEventListener('touchmove', touchMoveFn);
+    document.getElementsByTagName('html')[0].removeEventListener('touchend', touchEndFn);
     dragTextRef.current.style.color = '#fff';
     moveRef.current.style.left = maxwidth + 'px';
     dragBgRef.current.style.width = maxwidth + 'px';
@@ -100,15 +101,45 @@ const Login = (props: any) => {
     document.getElementsByTagName('html')[0].removeEventListener('mousemove', mouseMoveFn);
     document.getElementsByTagName('html')[0].removeEventListener('mouseup', mouseUpFn);
   };
-
+  // touchstart 事件
+  const touchstartFn = (e: any) => {
+    if (!confirmSuccess) {
+      e?.preventDefault?.(); // 阻止文字选中等 浏览器默认事件
+      setMouseMoveStata(true);
+      setBeginClientX(e.targetTouches[0].clientX);
+    }
+  };
+  // touchmove 事件
+  const touchMoveFn = (e: any) => {
+    if (mouseMoveStata) {
+      const width = e.targetTouches[0].clientX - beginClientX;
+      if (width > 0 && width <= maxwidth) {
+        moveRef.current.style.left = width + 'px';
+        dragBgRef.current.style.width = width + 'px';
+      } else if (width > maxwidth) successFunction();
+    }
+  };
+  // touchend 事件
+  const touchEndFn = (e: any) => {
+    setMouseMoveStata(false);
+    const width = e.changedTouches[0].clientX - beginClientX;
+    if (width < maxwidth) {
+      moveRef.current.style.left = 0 + 'px';
+      dragBgRef.current.style.width = 0 + 'px';
+    }
+  };
   useEffect(() => {
     document.getElementsByTagName('html')[0].removeEventListener('mousemove', mouseMoveFn);
     document.getElementsByTagName('html')[0].removeEventListener('mouseup', mouseUpFn);
+    document.getElementsByTagName('html')[0].removeEventListener('touchmove', touchMoveFn);
+    document.getElementsByTagName('html')[0].removeEventListener('touchend', touchEndFn);
     if (mouseMoveStata) {
       // 监听手指的触摸事件
       document.getElementsByTagName('html')[0].addEventListener('mousemove', mouseMoveFn);
       // 监听手指离开事件
       document.getElementsByTagName('html')[0].addEventListener('mouseup', mouseUpFn);
+      document.getElementsByTagName('html')[0].addEventListener('touchmove', touchMoveFn);
+      document.getElementsByTagName('html')[0].addEventListener('touchend', touchEndFn);
     }
   }, [mouseMoveStata]);
   useEffect(() => {
@@ -194,6 +225,7 @@ const Login = (props: any) => {
               <div
                 ref={moveRef}
                 onMouseDown={mousedownFn}
+                onTouchStart={touchstartFn}
                 className={`${styles.handler} ${styles.handler_bg} ${
                   confirmSuccess ? styles.handler_ok_bg : ''
                 }`}
