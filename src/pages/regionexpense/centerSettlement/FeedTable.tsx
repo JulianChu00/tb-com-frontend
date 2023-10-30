@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-05-24 14:56:27
- * @LastEditTime: 2023-09-22 09:28:43
+ * @LastEditTime: 2023-10-27 14:34:11
  */
 /*
  * @fileTile:生猪结算列表
@@ -243,6 +243,7 @@ function FeedTable(props: any, ref: any) {
       plateNumber,
       specialSwitch,
       transportCreateTime,
+      settleMonth,
       loadingTime,
       ...restParams
     } = formParams;
@@ -264,6 +265,8 @@ function FeedTable(props: any, ref: any) {
       stateOperateTimeEnd: stateOperateTime && moment(stateOperateTime[1]).format('YYYY-MM-DD'),
       loadingTimeStart: loadingTime && moment(loadingTime[0]).format('YYYY-MM-DD'),
       loadingTimeEnd: loadingTime && moment(loadingTime[1]).format('YYYY-MM-DD'),
+      settleMonthStart: settleMonth && moment(settleMonth[0]).format('YYYY-MM'),
+      settleMonthEnd: settleMonth && moment(settleMonth[1]).format('YYYY-MM'),
       transportCreateTimeStart:
         transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
       transportCreateTimeEnd:
@@ -431,6 +434,7 @@ function FeedTable(props: any, ref: any) {
       carrierName,
       stateDesc,
       plateNumber,
+      settleMonth,
       loadingTime,
       ...restParams
     } = formParams;
@@ -445,6 +449,8 @@ function FeedTable(props: any, ref: any) {
       stateOperateTimeEnd: stateOperateTime ? moment(stateOperateTime[1]).format('YYYY-MM-DD') : '',
       loadingTimeStart: loadingTime && moment(loadingTime[0]).format('YYYY-MM-DD'),
       loadingTimeEnd: loadingTime && moment(loadingTime[1]).format('YYYY-MM-DD'),
+      settleMonthStart: settleMonth && moment(settleMonth[0]).format('YYYY-MM'),
+      settleMonthEnd: settleMonth && moment(settleMonth[1]).format('YYYY-MM'),
       transportCreateTimeStart:
         transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
       transportCreateTimeEnd:
@@ -894,6 +900,25 @@ function FeedTable(props: any, ref: any) {
     });
   };
   const columns = [
+    {
+      title: '账期',
+      dataIndex: 'settleMonth',
+      key: 'settleMonth',
+      align: align,
+      width: 150,
+      ellipsis: true,
+      fixed: 'left',
+      valueType: 'dateRange',
+      fieldProps: {
+        picker: 'month',
+        format: 'YYYY-MM',
+        ranges: { ...DATE_RANGE },
+      },
+      order: 16,
+      render: (text: string, record: any) => {
+        return <span>{record.settleMonth}</span>;
+      },
+    },
     {
       title: '订单号',
       dataIndex: 'orderNo',
@@ -1806,48 +1831,51 @@ function FeedTable(props: any, ref: any) {
           -
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={7}>
-          <span>{totalWeight}千克</span>
+          -
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={8}>
-          -
+          <span>{totalWeight}千克</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={9}>
-          <span>{totalMileage}</span>
+          -
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={10}>
-          <span>{navigationMileage}</span>
+          <span>{totalMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={11}>
-          <span>{heavyVehicleMileage}</span>
+          <span>{navigationMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={12}>
-          <span>{loadedVehicleNavigationMileage}</span>
+          <span>{heavyVehicleMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={13}>
-          <span>{settlementMileage}</span>
+          <span>{loadedVehicleNavigationMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={14}>
-          <span>{heavyVehicleToll}</span>
+          <span>{settlementMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={15}>
-          <span>{tonnageFreight}</span>
+          <span>{heavyVehicleToll}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={16}>
-          <span>{rentalFee}</span>
+          <span>{tonnageFreight}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={17}>
-          <span>{lossPenalty}</span>
+          <span>{rentalFee}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={18}>
-          <span>{total}</span>
+          <span>{lossPenalty}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={19}>
-          -
+          <span>{total}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={20}>
           -
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={21}>
+          -
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={22}>
           -
         </Table.Summary.Cell>
       </Table.Summary.Row>
