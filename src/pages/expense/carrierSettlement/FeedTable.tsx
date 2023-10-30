@@ -464,7 +464,7 @@ function FeedTable(props: any, ref: any) {
           message.success('综合部核对成功');
           refreshData();
         } else {
-          message.error(res.mag || '综合部核对失败');
+          message.error(res.msg || '综合部核对失败');
         }
       })
       .finally(() => {
@@ -481,7 +481,7 @@ function FeedTable(props: any, ref: any) {
           message.success('财务核对成功');
           refreshData();
         } else {
-          message.error(res.mag || '财务核对失败');
+          message.error(res.msg || '财务核对失败');
         }
       })
       .finally(() => {
@@ -498,7 +498,7 @@ function FeedTable(props: any, ref: any) {
           message.success('上传sap核对成功');
           refreshData();
         } else {
-          message.error(res.mag || '上传sap核对失败');
+          message.error(res.msg || '上传sap核对失败');
         }
       })
       .finally(() => {
@@ -515,7 +515,7 @@ function FeedTable(props: any, ref: any) {
           message.success('再次修订成功');
           refreshData();
         } else {
-          message.error(res.mag || '再次修订失败');
+          message.error(res.msg || '再次修订失败');
         }
       })
       .finally(() => {

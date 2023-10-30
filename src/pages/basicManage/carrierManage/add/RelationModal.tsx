@@ -103,7 +103,7 @@ const RelationModal: React.FC<relationProps> = (props) => {
         refreshData();
         onCancel();
       } else {
-        message.error(res.mag || '关联失败');
+        message.error(res.msg || '关联失败');
       }
     });
   };

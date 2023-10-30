@@ -48,7 +48,7 @@ export default function RelationRegionModal(props: any) {
         message.success('关联成功！');
         handleCancel();
       } else {
-        message.error(res.mag || '关联失败');
+        message.error(res.msg || '关联失败');
       }
     });
   };
