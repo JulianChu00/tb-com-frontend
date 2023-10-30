@@ -509,7 +509,7 @@ function PigTable(props: any, ref: any) {
           message.success('再次修订成功');
           refreshData();
         } else {
-          showErrorModal(res.mag);
+          showErrorModal(res.msg);
         }
       })
       .finally(() => {
