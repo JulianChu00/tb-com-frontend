@@ -149,7 +149,7 @@ const GlobalHeaderRight: React.FC = (props) => {
       <HeaderDropdown overlay={loginOutDropdown}>
         <Space style={{ cursor: 'pointer' }}>
           <img width={34} height={34} src={`${IMAGE_PATH}/header.png`}></img>
-          <span>{currentUser?.userName}</span>
+          <span>{user?.nickName}</span>
         </Space>
       </HeaderDropdown>
     </Space>

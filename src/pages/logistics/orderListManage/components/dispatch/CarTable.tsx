@@ -1,4 +1,11 @@
 /*
+ * @fileTile: 
+ * @Description: 
+ * @Autor: zsf
+ * @Date: 2022-12-28 17:46:27
+ * @LastEditTime: 2023-10-27 13:07:55
+ */
+/*
  * @fileTile:
  * @Description:
  * @Autor: zsf
@@ -95,16 +102,11 @@ export default function CarTable(props: any) {
   const getDriverList = (data: any) => {
     orderVehicle.forEach((item: any) => {
       // 获取司机
-      let firstDriver: any, secondDriver: any;
-      for (let i = 0; i < data.length; i++) {
-        if (item.driverId == data[i].driverId) {
-          firstDriver = data[i];
-        }
-
-        if (item.secondDriverId == data[i].driverId) {
-          secondDriver = data[i];
-        }
-      }
+      const option: any = allPlateNumber?.find((val: any) => val.plateNumber === item.carNo) || {};
+      const driverInfo: any =
+        data?.filter((val: any) =>
+          [option?.driverId, option?.secondDriverId].includes(val.driverId),
+        ) || [];
       let arr: any = [],
         telephone: any;
       // 临时写死处理 新乡市恒远物流有限公司的车 司机统一都是郭林鑫
@@ -127,11 +129,8 @@ export default function CarTable(props: any) {
         });
         item.currentCarDriverOptions = [...arr];
       } else {
-        if (firstDriver) {
-          arr = [firstDriver];
-          telephone = firstDriver.phone;
-        }
-        if (secondDriver) arr.push(secondDriver);
+        arr = [...driverInfo];
+        telephone = arr.find((val: any) => val.driverId == option.driverId)?.phone;
         item.currentCarDriverOptions = [
           ...arr,
           {
@@ -149,10 +148,12 @@ export default function CarTable(props: any) {
     getListByDict();
   }, []);
   useEffect(() => {
-    driverOptions?.forEach((item: any) => {
-      item['name&phone'] = item.driverName + '-' + item.phone;
-    });
-    getDriverList(driverOptions);
+    if (allPlateNumber?.length && driverOptions?.length) {
+      driverOptions?.forEach((item: any) => {
+        item['name&phone'] = item.driverName + '-' + item.phone;
+      });
+      getDriverList(driverOptions);
+    }
     if (['1', '2', '3'].includes(String(orderInfo?.dispatchType))) {
       const data: any = [];
       for (let i = 0; i < orderVehicle.length; i++) {
@@ -171,7 +172,7 @@ export default function CarTable(props: any) {
     } else {
       setTableData(orderVehicle);
     }
-  }, [orderVehicle, orderInfo, driverOptions]);
+  }, [orderVehicle, orderInfo, driverOptions, allPlateNumber]);
   useEffect(() => {
     if (focus == 'driverAndCarNo') addRow();
   }, [focus]);
@@ -258,15 +259,10 @@ export default function CarTable(props: any) {
       return;
     }
     // 获取司机
-    let firstDriver: any, secondDriver: any;
-    for (let i = 0; i < driverOptions.length; i++) {
-      if (option.driverId === driverOptions[i].driverId) {
-        firstDriver = driverOptions[i];
-      }
-      if (option.secondDriverId === driverOptions[i].driverId) {
-        secondDriver = driverOptions[i];
-      }
-    }
+    const driverInfo: any =
+      driverOptions?.filter((val: any) =>
+        [option?.driverId, option?.secondDriverId].includes(val.driverId),
+      ) || [];
     let arr: any = [],
       telephone: any;
     // 临时写死处理 新乡市恒远物流有限公司的车 司机统一都是郭林鑫
@@ -288,18 +284,13 @@ export default function CarTable(props: any) {
         isOther: false,
       });
     } else {
-      if (firstDriver) {
-        arr = [firstDriver];
-        telephone = firstDriver.phone;
-      }
-      if (secondDriver) arr.push(secondDriver);
-
+      arr = [...driverInfo];
+      telephone = arr.find((val: any) => val.driverId == option.driverId)?.phone;
       arr.push({
         driverId: 'other',
         'name&phone': '其他司机',
       });
     }
-
     // 同步数据
     const keyVals = [
       { carNo: option.plateNumber },

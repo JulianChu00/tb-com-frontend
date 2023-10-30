@@ -44,6 +44,7 @@ import { uploadPictures } from '@/services/Basic';
 import _ from 'lodash';
 import { getAllLevelLoadingFactory } from '@/services/Common';
 import TimeLine from '../orderListManage/components/TimeLine';
+import { hasRole } from '@/utils/utils';
 const { confirm } = Modal;
 const getArraySum = (arr: any, filed: string) => {
   let sum = 0;
@@ -251,7 +252,8 @@ export default function TransportOrderDetail(props: object) {
       const result: any = await cancelTransportOrder({ transportOrderNo });
       setLoading(false);
       if (result.code !== 200) {
-        message.error(result.msg);
+        const idx = result.msg.indexOf('<br>');
+        message.error(idx > -1 ? result.msg.substr(0, idx) : result.msg);
         return;
       }
       setEditSuccessVisible(true);
@@ -299,7 +301,8 @@ export default function TransportOrderDetail(props: object) {
           (ele.attachmentRequired == 1 &&
             !ele.attachmentValue &&
             !ele.mileageAttachmentValue &&
-            !ele.outboundAttachmentValue)
+            !ele.outboundAttachmentValue &&
+            !ele.transportAttachmentValue)
         ) {
           return reject([false, '请通知司机完善节点信息后再操作']);
         }
@@ -810,7 +813,6 @@ export default function TransportOrderDetail(props: object) {
         {/* 只有司机已接单并点发车的才可已进行放空处理 */}
         {hasRole('zcnq') ? null : (
           <>
-            {' '}
             {['3'].includes(orderStatusObj.orderStatus) && orderStatusObj.operationStatus != '2' ? (
               <Button
                 type="primary"
@@ -853,14 +855,14 @@ export default function TransportOrderDetail(props: object) {
             ) : (
               <></>
             )}
+            {orderStatusObj.orderStatus == '4' && orderStatusObj.operationStatus == '2' ? (
+              <Button type="primary" loading={settleLoading} onClick={() => viewSettle()}>
+                查看结算单
+              </Button>
+            ) : (
+              <></>
+            )}
           </>
-        )}
-        {orderStatusObj.orderStatus == '4' && orderStatusObj.operationStatus == '2' ? (
-          <Button type="primary" loading={settleLoading} onClick={() => viewSettle()}>
-            查看结算单
-          </Button>
-        ) : (
-          <></>
         )}
         <Button
           type="primary"

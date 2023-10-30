@@ -8,7 +8,7 @@ export function getNewOneToMultiUnloadObj(orderInfo: any) {
       {
         id: randomString(10),
         goodsType: '', //货物类型
-        goodsNumber: '', //货物数量
+        goodsNumber: 1, //货物数量
         goodsAvgWeight: '', //货物重量
         lossQuantity: '', //耗损数（KG）
         remark: '', //备注

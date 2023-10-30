@@ -4,11 +4,11 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-09-28 13:45:22
+ * @LastEditTime: 2023-10-26 09:17:44
  */
 import { useState, useEffect, useRef } from 'react';
-import { LeftOutlined } from '@ant-design/icons';
-import { Space, Button, Modal, message, notification, Form } from 'antd';
+import { ApartmentOutlined, LeftOutlined, WarningOutlined } from '@ant-design/icons';
+import { Space, Button, Modal, message, notification, Form, Tooltip } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import BasicMag from './components/BasicMag';
 import BasicMsgCollapse from './components/BasicMsgCollapse';
@@ -20,6 +20,7 @@ import {
   flexibleSchedule,
   flexibleScheduleEdit,
   getOrderDetailInfo,
+  getTransportStatus,
   orderBack,
   queryGroupTransportGoods,
   temporaryTransfer,
@@ -85,6 +86,7 @@ export default function DispatchPage(props: object) {
   const [changeCarOpen, setChangeCarOpen] = useState(false);
   const [fillLoading, setFillLoading] = useState<any>(false);
   const [carInfo, setCarInfo] = useState([]);
+  const [isExists, setIsExists] = useState('0'); // 0 不存在运输单已完成并且信息已上传
 
   const [DialogObj, setDialogObj] = useState({
     msg: '',
@@ -415,7 +417,8 @@ export default function DispatchPage(props: object) {
       const result: any = await cancelOrder({ orderNo });
       setLoading(false);
       if (result.code !== 200) {
-        message.error(result.msg);
+        const idx = result.msg.indexOf('<br>');
+        message.error(idx > -1 ? result.msg.substr(0, idx) : result.msg);
         return;
       }
       const smsDataList: any = uniqBy(result.data?.smsParams, 'driverName');
@@ -508,8 +511,8 @@ export default function DispatchPage(props: object) {
       message.error(err?.msg || err);
     }
   };
-  // 订单拆分调度安排
-  const handleOrderSplitSchedule = async (query: any) => {
+  // 订单拆分调度安排确认
+  const splitOk = async (query: any) => {
     try {
       setConfirmLoading(true);
       // eslint-disable-next-line @typescript-eslint/no-unused-expressions
@@ -521,7 +524,8 @@ export default function DispatchPage(props: object) {
         : await flexibleScheduleEdit(params);
       setConfirmLoading(false);
       if (result.code !== 200) {
-        message.error(result.msg);
+        const idx = result.msg.indexOf('<br>');
+        message.error(idx > -1 ? result.msg.substr(0, idx) : result.msg);
         return;
       }
       setIsModalOpen(false);
@@ -558,6 +562,30 @@ export default function DispatchPage(props: object) {
       });
 
       isDispatch ? setDispatchSuccessVisible(true) : setEditSuccessVisible(true);
+    } catch (err: any) {
+      setConfirmLoading(false);
+      message.error(err?.msg || err);
+    }
+  };
+  // 订单拆分调度安排
+  const handleOrderSplitSchedule = async (query: any) => {
+    try {
+      setConfirmLoading(true);
+      const { data }: any = await getTransportStatus({ orderNo });
+      setConfirmLoading(false);
+      if (data?.isExists == '1') {
+        Modal.confirm({
+          content: `当前单据司机已上传运输数据，将取消原运输单，生成新运输单，请确认是否修改！！！`,
+          okText: '确认',
+          cancelText: '取消',
+          centered: true,
+          onOk: () => {
+            splitOk(query);
+          },
+        });
+        return;
+      }
+      splitOk(query);
     } catch (err: any) {
       setConfirmLoading(false);
       message.error(err?.msg || err);
@@ -718,8 +746,19 @@ export default function DispatchPage(props: object) {
       }
     });
   };
+  // 获取运输单状态
+  const getTransStatus = () => {
+    getTransportStatus({ orderNo }).then((res: any) => {
+      if (res.code != 200) {
+        message.error(res.msg);
+        return;
+      }
+      setIsExists(res.data.isExists);
+    });
+  };
   const confirm = async (type: string) => {
     if (type === 'cancel') {
+      getTransStatus();
       setCancelConfirm(true);
       return;
     }
@@ -951,7 +990,8 @@ export default function DispatchPage(props: object) {
           setChangeCarOpen(false);
           getOrderDetail();
         } else {
-          message.error(res.msg);
+          const idx = res.msg.indexOf('<br>');
+          message.error(idx > -1 ? res.msg.substr(0, idx) : res.msg);
         }
       })
       .finally(() => {
@@ -1019,7 +1059,25 @@ export default function DispatchPage(props: object) {
             }}
           >
             <LeftOutlined />
-            订单&调度详情：{orderNo}（
+            订单&调度详情：{orderNo}&nbsp;
+            {orderDetail?.orderInfo?.preOrderRelList?.length ? (
+              <Tooltip
+                title={() => (
+                  <>
+                    <div>关联预订单：</div>
+                    {orderDetail?.orderInfo?.preOrderRelList?.map((val: any) => {
+                      return <div key={val.preOrderNo}>{val.preOrderNo}</div>;
+                    })}
+                  </>
+                )}
+                arrowPointAtCenter
+                destroyTooltipOnHide={{ keepParent: false }}
+                trigger={['hover', 'click']}
+              >
+                <ApartmentOutlined style={{ color: '#1890ff' }} />
+              </Tooltip>
+            ) : null}
+            （
             <span style={{ color: '#1890ff' }}>
               {logisticsOrderStatusList[orderStatusObj.orderStatus]}
             </span>
@@ -1041,7 +1099,7 @@ export default function DispatchPage(props: object) {
         <GoodsTable {...goodsProps} />
 
         {/* 一车多卸基础信息 */}
-        {orderDetail?.isOneToMultiUnload && orderStatusObj.orderStatus == '1' ? (
+        {orderDetail?.isOneToMultiUnload && ['1', '4'].includes(orderStatusObj.orderStatus) ? (
           <BasicMsgCollapse {...basicProps} />
         ) : (
           ''
@@ -1188,6 +1246,12 @@ export default function DispatchPage(props: object) {
           ) : (
             ''
           )}
+          {isExists == '1' ? (
+            <p style={{ color: 'rgba(183,0,59,1)' }}>
+              <WarningOutlined />
+              &nbsp;当前单据司机已上传运输数据，请确认是否取消！！！
+            </p>
+          ) : null}
           <p>请再次核对是否取消，确认请点击【确认】，若误操作请【取消】！</p>
         </Modal>
         <Modal
