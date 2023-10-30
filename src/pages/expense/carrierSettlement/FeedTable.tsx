@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-10-27 11:44:46
+ * @LastEditTime: 2023-10-30 11:20:26
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import type { InputRef } from 'antd';
@@ -464,7 +464,7 @@ function FeedTable(props: any, ref: any) {
           message.success('综合部核对成功');
           refreshData();
         } else {
-          message.error(res.mag || '综合部核对失败');
+          message.error(res.msg || '综合部核对失败');
         }
       })
       .finally(() => {
@@ -481,7 +481,7 @@ function FeedTable(props: any, ref: any) {
           message.success('财务核对成功');
           refreshData();
         } else {
-          message.error(res.mag || '财务核对失败');
+          message.error(res.msg || '财务核对失败');
         }
       })
       .finally(() => {
@@ -498,7 +498,7 @@ function FeedTable(props: any, ref: any) {
           message.success('上传sap核对成功');
           refreshData();
         } else {
-          message.error(res.mag || '上传sap核对失败');
+          message.error(res.msg || '上传sap核对失败');
         }
       })
       .finally(() => {
@@ -515,7 +515,7 @@ function FeedTable(props: any, ref: any) {
           message.success('再次修订成功');
           refreshData();
         } else {
-          message.error(res.mag || '再次修订失败');
+          message.error(res.msg || '再次修订失败');
         }
       })
       .finally(() => {
@@ -901,7 +901,7 @@ function FeedTable(props: any, ref: any) {
       render: (text: string, record: any) => {
         const { stateCode } = record;
         const isZHB = [1, 2].includes(stateCode) && isZHBCheck;
-        const isCWB = [3, 4].includes(stateCode) && isCWBCheck;
+        const isCWB = [3, 4,5,6].includes(stateCode) && isCWBCheck;
         if (record.id === editRowkey && (isZHB || isCWB)) {
           return (
             <DatePicker

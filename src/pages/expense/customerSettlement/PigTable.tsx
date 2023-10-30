@@ -509,7 +509,7 @@ function PigTable(props: any, ref: any) {
           message.success('再次修订成功');
           refreshData();
         } else {
-          showErrorModal(res.mag);
+          showErrorModal(res.msg);
         }
       })
       .finally(() => {
@@ -926,7 +926,7 @@ function PigTable(props: any, ref: any) {
       render: (text: string, record: any) => {
         const { stateCode } = record;
         const isZHB = [1, 2].includes(stateCode) && isZHBCheck;
-        const isCWB = [3, 4].includes(stateCode) && isCWBCheck;
+        const isCWB = [3, 4, 5, 6].includes(stateCode) && isCWBCheck;
         if (record.id === editRowkey && (isZHB || isCWB)) {
           return (
             // <InputNumber
