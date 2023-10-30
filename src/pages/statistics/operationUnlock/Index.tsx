@@ -49,6 +49,14 @@ export default function Index() {
       '业务操作解锁.xlsx',
     );
   };
+  // 格式化数据成valueEnum格式
+  const formatDept = (deptLists: [][]) => {
+    const result = {};
+    deptLists.forEach((item: any) => {
+      result[item.deptId] = item.deptName;
+    });
+    return result;
+  };
   const columns = [
     {
       title: '大区',
@@ -57,13 +65,7 @@ export default function Index() {
       key: 'deptId',
       width: 200,
       valueType: 'select',
-      fieldProps: {
-        options: deptList,
-        fieldNames: {
-          label: 'deptName',
-          value: 'deptId',
-        },
-      },
+      valueEnum: formatDept(deptList),
       order: 7,
     },
     {
