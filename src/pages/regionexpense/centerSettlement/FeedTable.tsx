@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-05-24 14:56:27
- * @LastEditTime: 2023-10-27 14:34:11
+ * @LastEditTime: 2023-10-31 14:40:36
  */
 /*
  * @fileTile:生猪结算列表
@@ -905,7 +905,7 @@ function FeedTable(props: any, ref: any) {
       dataIndex: 'settleMonth',
       key: 'settleMonth',
       align: align,
-      width: 150,
+      width: 110,
       ellipsis: true,
       fixed: 'left',
       valueType: 'dateRange',
@@ -916,7 +916,7 @@ function FeedTable(props: any, ref: any) {
       },
       order: 16,
       render: (text: string, record: any) => {
-        return <span>{record.settleMonth}</span>;
+        return <span>{record.settleMonth ? moment(record.settleMonth).format('YY-MM') : ''}</span>;
       },
     },
     {
