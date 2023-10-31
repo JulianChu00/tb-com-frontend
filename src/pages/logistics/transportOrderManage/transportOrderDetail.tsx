@@ -339,7 +339,7 @@ export default function TransportOrderDetail(props: object) {
           }
         }
       }
-      if (!transportOrderInfo.costCenterCode && !specialRoles) {
+      if (!transportOrderInfo.costCenterCode) {
         return reject([false, '请选择成本中心']);
       }
       resolve(true);
