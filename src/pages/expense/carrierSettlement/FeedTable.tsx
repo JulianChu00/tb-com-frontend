@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-09-01 14:52:38
+ * @LastEditTime: 2023-10-30 11:20:26
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import type { InputRef } from 'antd';
@@ -17,6 +17,7 @@ import {
   Input,
   Space,
   Table,
+  DatePicker,
   Spin,
 } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
@@ -27,7 +28,7 @@ import ProTable from '@ant-design/pro-table';
 import styles1 from '@/pages/commonStyle.less';
 import styles from '../expenseStyle.less';
 import moment from 'moment';
-import { openNewRoute, replaceRouteUrl } from '@/utils/utils';
+import { getMomentDate, openNewRoute, replaceRouteUrl } from '@/utils/utils';
 
 import {
   useCallbackState,
@@ -232,6 +233,8 @@ function FeedTable(props: any, ref: any) {
       specialSwitch,
       transportCreateTime,
       loadingTime,
+      settleMonth,
+
       ...restParams
     } = formParams;
     const { pageNum, pageSize } = pageParams;
@@ -249,6 +252,8 @@ function FeedTable(props: any, ref: any) {
       stateOperateTimeEnd: stateOperateTime && moment(stateOperateTime[1]).format('YYYY-MM-DD'),
       loadingTimeStart: loadingTime && moment(loadingTime[0]).format('YYYY-MM-DD'),
       loadingTimeEnd: loadingTime && moment(loadingTime[1]).format('YYYY-MM-DD'),
+      settleMonthStart: settleMonth && moment(settleMonth[0]).format('YYYY-MM'),
+      settleMonthEnd: settleMonth && moment(settleMonth[1]).format('YYYY-MM'),
       transportCreateTimeStart:
         transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
       transportCreateTimeEnd:
@@ -411,6 +416,7 @@ function FeedTable(props: any, ref: any) {
       stateDesc,
       plateNumber,
       specialSwitch,
+      settleMonth,
       loadingTime,
       ...restParams
     } = formParams;
@@ -425,6 +431,8 @@ function FeedTable(props: any, ref: any) {
       stateOperateTimeEnd: stateOperateTime ? moment(stateOperateTime[1]).format('YYYY-MM-DD') : '',
       loadingTimeStart: loadingTime && moment(loadingTime[0]).format('YYYY-MM-DD'),
       loadingTimeEnd: loadingTime && moment(loadingTime[1]).format('YYYY-MM-DD'),
+      settleMonthStart: settleMonth && moment(settleMonth[0]).format('YYYY-MM'),
+      settleMonthEnd: settleMonth && moment(settleMonth[1]).format('YYYY-MM'),
       transportCreateTimeStart:
         transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
       transportCreateTimeEnd:
@@ -456,7 +464,7 @@ function FeedTable(props: any, ref: any) {
           message.success('综合部核对成功');
           refreshData();
         } else {
-          message.error(res.mag || '综合部核对失败');
+          message.error(res.msg || '综合部核对失败');
         }
       })
       .finally(() => {
@@ -473,7 +481,7 @@ function FeedTable(props: any, ref: any) {
           message.success('财务核对成功');
           refreshData();
         } else {
-          message.error(res.mag || '财务核对失败');
+          message.error(res.msg || '财务核对失败');
         }
       })
       .finally(() => {
@@ -490,7 +498,7 @@ function FeedTable(props: any, ref: any) {
           message.success('上传sap核对成功');
           refreshData();
         } else {
-          message.error(res.mag || '上传sap核对失败');
+          message.error(res.msg || '上传sap核对失败');
         }
       })
       .finally(() => {
@@ -507,7 +515,7 @@ function FeedTable(props: any, ref: any) {
           message.success('再次修订成功');
           refreshData();
         } else {
-          message.error(res.mag || '再次修订失败');
+          message.error(res.msg || '再次修订失败');
         }
       })
       .finally(() => {
@@ -650,34 +658,52 @@ function FeedTable(props: any, ref: any) {
   const handleInputChange = (val: any, name: string, id: React.Key) => {
     // 找出修改的这一行数据的初始值
     const currentRowInit: DataType | undefined = initTableData.find((it) => it.id === id);
+    const nameList = ['freightAttributionId', 'settleMonth'];
     const new_tableData = tableData.map((item: DataType) => {
-      if (item.id === id) {
-        if (name === 'freightAttributionId') {
-          // 修改运费归属 需要传Id和名称
+      // 修改账期、运费归属
+      if (nameList.includes(name)) {
+        // 多选时 全部修改
+        if (
+          (selectedRowKeys.length &&
+            selectedRowKeys.includes(id) &&
+            selectedRowKeys.includes(item.id)) ||
+          item.id === id
+        ) {
+          if (name === 'freightAttributionId') {
+            // 修改运费归属 需要传Id和名称
+            return {
+              ...item,
+              [name]: val.value,
+              freightAttributionName: val.label,
+              isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
+            };
+          }
           return {
             ...item,
-            [name]: val.value,
-            freightAttributionName: val.label,
-            isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
-          };
-        }
-        if (name === 'costCenterCode') {
-          const { costCenter, costCenterCode, profitCenter, profitCenterCode } = val || {};
-          return {
-            ...item,
-            costCenter,
-            costCenterCode,
-            profitCenter,
-            profitCenterCode,
-            isEdit: currentRowInit && currentRowInit[name] !== val.costCenterCode,
+            [name]: val,
+            isEdit: currentRowInit && currentRowInit[name] !== val ? true : false,
           };
         }
         return {
           ...item,
-          [name]: val,
-          isEdit: currentRowInit && currentRowInit[name] !== val ? true : false,
         };
       } else {
+        if (item.id === id) {
+          if (name === 'freightAttributionId') {
+            // 修改运费归属 需要传Id和名称
+            return {
+              ...item,
+              [name]: val.value,
+              freightAttributionName: val.label,
+              isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
+            };
+          }
+          return {
+            ...item,
+            [name]: val,
+            isEdit: currentRowInit && currentRowInit[name] !== val ? true : false,
+          };
+        }
         return {
           ...item,
         };
@@ -857,6 +883,41 @@ function FeedTable(props: any, ref: any) {
     }
   };
   const columns = [
+    {
+      title: '账期',
+      dataIndex: 'settleMonth',
+      key: 'settleMonth',
+      align: align,
+      width: 150,
+      ellipsis: true,
+      fixed: 'left',
+      valueType: 'dateRange',
+      fieldProps: {
+        picker: 'month',
+        format: 'YYYY-MM',
+        ranges: { ...DATE_RANGE },
+      },
+      order: 16,
+      render: (text: string, record: any) => {
+        const { stateCode } = record;
+        const isZHB = [1, 2].includes(stateCode) && isZHBCheck;
+        const isCWB = [3, 4,5,6].includes(stateCode) && isCWBCheck;
+        if (record.id === editRowkey && (isZHB || isCWB)) {
+          return (
+            <DatePicker
+              picker="month"
+              allowClear={false}
+              value={getMomentDate(record.settleMonth)}
+              style={{ width: '100%' }}
+              onChange={(date: any, dateString: string) => {
+                handleInputChange(dateString, 'settleMonth', record.id);
+              }}
+            />
+          );
+        }
+        return <span>{record.settleMonth}</span>;
+      },
+    },
     {
       title: '车牌号',
       dataIndex: 'plateNumber',
@@ -1795,6 +1856,9 @@ function FeedTable(props: any, ref: any) {
           -
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={3}>
+          -
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={29}>
           -
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={4}>

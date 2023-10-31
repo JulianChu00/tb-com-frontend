@@ -3,10 +3,10 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-09-04 14:19:19
+ * @LastEditTime: 2023-10-30 11:20:50
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
-import { InputRef, Table } from 'antd';
+import { DatePicker, InputRef, Table } from 'antd';
 import type { BaseSelectRef } from 'rc-select';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Spin, Input, Space } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
@@ -16,7 +16,7 @@ import ProTable from '@ant-design/pro-table';
 import styles1 from '@/pages/commonStyle.less';
 import styles from '../../expense/expenseStyle.less';
 import moment from 'moment';
-import { openNewRoute, replaceRouteUrl } from '@/utils/utils';
+import { getMomentDate, openNewRoute, replaceRouteUrl } from '@/utils/utils';
 import { getRolesAuthority } from '@/utils/utils';
 import { DEFAULT_ROLE } from '../common';
 import { LoadingG } from '@/components/Loading';
@@ -241,6 +241,7 @@ function FeedTable(props: any, ref: any) {
       stateDesc,
       plateNumber,
       transportCreateTime,
+      settleMonth,
       loadingTime,
       ...restParams
     } = formParams;
@@ -257,6 +258,8 @@ function FeedTable(props: any, ref: any) {
       settleTimeEnd: settleTime && moment(settleTime[1]).format('YYYY-MM-DD'),
       loadingTimeStart: loadingTime && moment(loadingTime[0]).format('YYYY-MM-DD'),
       loadingTimeEnd: loadingTime && moment(loadingTime[1]).format('YYYY-MM-DD'),
+      settleMonthStart: settleMonth && moment(settleMonth[0]).format('YYYY-MM'),
+      settleMonthEnd: settleMonth && moment(settleMonth[1]).format('YYYY-MM'),
       stateOperateTimeStart: stateOperateTime && moment(stateOperateTime[0]).format('YYYY-MM-DD'),
       stateOperateTimeEnd: stateOperateTime && moment(stateOperateTime[1]).format('YYYY-MM-DD'),
       transportCreateTimeStart:
@@ -417,6 +420,7 @@ function FeedTable(props: any, ref: any) {
       stateDesc,
       plateNumber,
       loadingTime,
+      settleMonth,
       ...restParams
     } = formParams;
     const newCalcStatus = abnormalStatus || 1;
@@ -426,6 +430,8 @@ function FeedTable(props: any, ref: any) {
       settleTimeEnd: settleTime ? moment(settleTime[1]).format('YYYY-MM-DD') : '',
       loadingTimeStart: loadingTime && moment(loadingTime[0]).format('YYYY-MM-DD'),
       loadingTimeEnd: loadingTime && moment(loadingTime[1]).format('YYYY-MM-DD'),
+      settleMonthStart: settleMonth && moment(settleMonth[0]).format('YYYY-MM'),
+      settleMonthEnd: settleMonth && moment(settleMonth[1]).format('YYYY-MM'),
       stateOperateTimeStart: stateOperateTime
         ? moment(stateOperateTime[0]).format('YYYY-MM-DD')
         : '',
@@ -462,7 +468,7 @@ function FeedTable(props: any, ref: any) {
           message.success('综合部核对成功');
           refreshData();
         } else {
-          message.error(res.mag || '综合部核对失败');
+          message.error(res.msg || '综合部核对失败');
         }
       })
       .finally(() => {
@@ -479,7 +485,7 @@ function FeedTable(props: any, ref: any) {
           message.success('财务核对成功');
           refreshData();
         } else {
-          message.error(res.mag || '财务核对失败');
+          message.error(res.msg || '财务核对失败');
         }
       })
       .finally(() => {
@@ -496,7 +502,7 @@ function FeedTable(props: any, ref: any) {
           message.success('上传sap核对成功');
           refreshData();
         } else {
-          message.error(res.mag || '上传sap核对失败');
+          message.error(res.msg || '上传sap核对失败');
         }
       })
       .finally(() => {
@@ -513,7 +519,7 @@ function FeedTable(props: any, ref: any) {
           message.success('再次修订成功');
           refreshData();
         } else {
-          message.error(res.mag || '再次修订失败');
+          message.error(res.msg || '再次修订失败');
         }
       })
       .finally(() => {
@@ -713,7 +719,12 @@ function FeedTable(props: any, ref: any) {
     // 找出修改的这一行数据的初始值
     const currentRowInit: DataType | undefined = initTableData.find((it) => it.id === id);
     const new_tableData = tableData.map((item: DataType) => {
-      if (item.id === id) {
+      // if (item.id === id) {
+      if (
+        selectedRowKeys.length
+          ? selectedRowKeys.includes(id) && selectedRowKeys.includes(item.id)
+          : item.id === id
+      ) {
         if (name === 'freightAttributionId') {
           // 修改运费归属 需要传Id和名称
           return {
@@ -935,6 +946,42 @@ function FeedTable(props: any, ref: any) {
   };
 
   const columns = [
+    {
+      title: '账期',
+      dataIndex: 'settleMonth',
+      key: 'settleMonth',
+      align: align,
+      width: 150,
+      ellipsis: true,
+      fixed: 'left',
+      valueType: 'dateRange',
+      fieldProps: {
+        picker: 'month',
+        format: 'YYYY-MM',
+        ranges: { ...DATE_RANGE },
+      },
+
+      order: 16,
+      render: (text: string, record: any) => {
+        const { stateCode } = record;
+        const isZHB = [1, 2].includes(stateCode) && isZHBCheck;
+        const isCWB = [3, 4,5,6].includes(stateCode) && isCWBCheck;
+        if (record.id === editRowkey && (isZHB || isCWB)) {
+          return (
+            <DatePicker
+              picker="month"
+              allowClear={false}
+              value={getMomentDate(record.settleMonth)}
+              style={{ width: '100%' }}
+              onChange={(date: any, dateString: string) => {
+                handleInputChange(dateString, 'settleMonth', record.id);
+              }}
+            />
+          );
+        }
+        return <span>{record.settleMonth}</span>;
+      },
+    },
     {
       title: '车牌号',
       dataIndex: 'plateNumber',
@@ -1875,52 +1922,52 @@ function FeedTable(props: any, ref: any) {
           -
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={8}>
-          <span>{totalWeight}千克</span>
+          -
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={9}>
-          -
+          <span>{totalWeight}千克</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={10}>
-          <span>{totalMileage}</span>
+          -
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={11}>
-          <span>{navigationMileage}</span>
+          <span>{totalMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={12}>
-          <span>{heavyVehicleMileage}</span>
+          <span>{navigationMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={13}>
-          <span>{loadedVehicleNavigationMileage}</span>
+          <span>{heavyVehicleMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={14}>
-          <span>{settlementMileage}</span>
+          <span>{loadedVehicleNavigationMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={15}>
-          <span>{tollInAdvance}</span>
+          <span>{settlementMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={16}>
-          <span>{fuelInAdvance}</span>
+          <span>{tollInAdvance}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={17}>
-          <span>{heavyVehicleToll}</span>
+          <span>{fuelInAdvance}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={18}>
-          <span>{tollFee}</span>
+          <span>{heavyVehicleToll}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={19}>
-          <span>{fuelFee}</span>
+          <span>{tollFee}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={20}>
-          <span>{lossPenalty}</span>
+          <span>{fuelFee}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={21}>
-          <span>{tonnageFreight}</span>
+          <span>{lossPenalty}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={22}>
-          <span>{total}</span>
+          <span>{tonnageFreight}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={23}>
-          -
+          <span>{total}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={24}>
           -
@@ -1929,6 +1976,9 @@ function FeedTable(props: any, ref: any) {
           -
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={26}>
+          -
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={27}>
           -
         </Table.Summary.Cell>
       </Table.Summary.Row>
