@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-10-27 13:48:46
+ * @LastEditTime: 2023-10-31 10:12:37
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Input, InputRef, Spin } from 'antd';
@@ -572,6 +572,14 @@ function PigTable(props: any, ref: any) {
       if (isEdited) {
         dataParams = [restRecord];
       }
+    } else if (selectedRows && selectedRows.length) {
+      // 整体数据是否被修改过
+      isEdited = JSON.stringify(selectedRows) !== JSON.stringify(initTableData);
+      // 找出修改过的数据
+      if (isEdited) {
+        const isEditData = selectedRows.filter((it) => it.isEdit);
+        dataParams = isEditData;
+      }
     } else {
       // 整体数据是否被修改过
       isEdited = JSON.stringify(tableData) !== JSON.stringify(initTableData);
@@ -581,7 +589,6 @@ function PigTable(props: any, ref: any) {
         dataParams = isEditData;
       }
     }
-
     // 点击【保存数据】按钮或【自动保存】 并且有改动数据
     if (buttonType === 'saveData') {
       // 离开页面时保存 不刷新数据

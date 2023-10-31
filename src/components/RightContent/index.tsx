@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-05-09 09:16:37
- * @LastEditTime: 2023-10-30 10:30:38
+ * @LastEditTime: 2023-10-30 15:51:36
  */
 
 import { Menu, Space, Radio, Select, Button, notification, Badge } from 'antd';
@@ -31,15 +31,15 @@ export type SiderTheme = 'light' | 'dark';
 const Name_Space = 'globalDva';
 const msgOptions = [
   {
-    value: '1',
+    value: 'all',
     label: '全部',
   },
   {
-    value: '2',
+    value: '0',
     label: '进行中',
   },
   {
-    value: '3',
+    value: '1',
     label: '已阅读',
   },
 ];
@@ -49,7 +49,6 @@ const GlobalHeaderRight: React.FC = (props) => {
   const [total, setTotal] = useState(0);
   const [showOverlay, setShowOverlay] = useState(false);
   const [user, setUser] = useState({});
-  const [msgStatus, setMsgStatus] = useState('2');
 
   const getMsgTotal = () => {
     qryNoticeUnreadCount().then((res: any) => {
@@ -63,7 +62,7 @@ const GlobalHeaderRight: React.FC = (props) => {
     const params = {
       bizType: 'sys_t_task',
       userId: currentUser?.userName,
-      readi: 0,
+      readi: status === 'all' ? '' : status,
       pageSize: 999,
       pageNum: 1,
     };
@@ -124,7 +123,7 @@ const GlobalHeaderRight: React.FC = (props) => {
     }, 1000 * 60 * 10);
     getMsgTotal();
     const hasLogin = sessionStorage.getItem('isLogin');
-    if (hasLogin) openNotification(hasLogin, '2');
+    if (hasLogin) openNotification(hasLogin, '0');
   }, [currentUser]);
   if (!initialState || !initialState.settings) {
     return null;
@@ -171,7 +170,7 @@ const GlobalHeaderRight: React.FC = (props) => {
             <MessageOutlined style={{ fontSize: 16, color: '#1890ff' }} />
           </Badge>
         }
-        onClick={() => openNotification(null, '2')}
+        onClick={() => openNotification(null, '0')}
       />
       {/* 通知遮罩 */}
       {showOverlay ? <div className={styles.overlay} /> : null}

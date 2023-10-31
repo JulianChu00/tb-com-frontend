@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-10-30 11:20:26
+ * @LastEditTime: 2023-10-31 10:14:54
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import type { InputRef } from 'antd';
@@ -564,7 +564,15 @@ function FeedTable(props: any, ref: any) {
       if (isEdited) {
         dataParams = [restRecord];
       }
-    } else {
+    } else if (selectedRows && selectedRows.length) {
+      // 整体数据是否被修改过
+      isEdited = JSON.stringify(selectedRows) !== JSON.stringify(initTableData);
+      // 找出修改过的数据
+      if (isEdited) {
+        const isEditData = selectedRows.filter((it) => it.isEdit);
+        dataParams = isEditData;
+      }
+    }  else {
       // 整体数据是否被修改过
       isEdited = JSON.stringify(tableData) !== JSON.stringify(initTableData);
       // 找出修改过的数据

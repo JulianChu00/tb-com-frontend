@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2023-10-27 14:25:59
+ * @LastEditTime: 2023-10-31 10:15:28
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -572,6 +572,14 @@ function PigTable(props: any, ref: any) {
       isEdited = JSON.stringify(restRecord) !== JSON.stringify(currentRowInitData);
       if (isEdited) {
         dataParams = [restRecord];
+      }
+    } else if (selectedRows && selectedRows.length) {
+      // 整体数据是否被修改过
+      isEdited = JSON.stringify(selectedRows) !== JSON.stringify(initTableData);
+      // 找出修改过的数据
+      if (isEdited) {
+        const isEditData = selectedRows.filter((it) => it.isEdit);
+        dataParams = isEditData;
       }
     } else {
       // 整体数据是否被修改过

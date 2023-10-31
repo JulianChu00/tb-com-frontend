@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-10-30 11:20:50
+ * @LastEditTime: 2023-10-31 10:16:19
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { DatePicker, InputRef, Table } from 'antd';
@@ -616,6 +616,14 @@ function FeedTable(props: any, ref: any) {
       if (isEdited) {
         dataParams = [restRecord];
       }
+    } else if (selectedRows && selectedRows.length) {
+      // 整体数据是否被修改过
+      isEdited = JSON.stringify(selectedRows) !== JSON.stringify(initTableData);
+      // 找出修改过的数据
+      if (isEdited) {
+        const isEditData = selectedRows.filter((it) => it.isEdit);
+        dataParams = isEditData;
+      }
     } else {
       // 整体数据是否被修改过
       isEdited = JSON.stringify(tableData) !== JSON.stringify(initTableData);
@@ -965,7 +973,7 @@ function FeedTable(props: any, ref: any) {
       render: (text: string, record: any) => {
         const { stateCode } = record;
         const isZHB = [1, 2].includes(stateCode) && isZHBCheck;
-        const isCWB = [3, 4,5,6].includes(stateCode) && isCWBCheck;
+        const isCWB = [3, 4, 5, 6].includes(stateCode) && isCWBCheck;
         if (record.id === editRowkey && (isZHB || isCWB)) {
           return (
             <DatePicker

@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2023-10-30 10:58:01
+ * @LastEditTime: 2023-10-30 16:53:28
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -930,11 +930,8 @@ export default function MileageCost(props: any) {
                 }}
               />
             </Descriptions.Item>
-            {/* <Descriptions.Item label="参考里程/单价" className={styles.rowStyle}>
-              <span>44KM，18.98元/吨</span>
-            </Descriptions.Item> */}
             <Descriptions.Item label="参考里程/单价">
-              44KM、19元/吨
+              {journeyInfo.mileage || 0}KM、{journeyInfo.unitPrice||0}元/吨
             </Descriptions.Item>
             <Descriptions.Item label="备注信息">
               <Input

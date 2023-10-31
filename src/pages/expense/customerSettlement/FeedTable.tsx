@@ -281,7 +281,7 @@ function FeedTable(props: any, ref: any) {
       loadingTimeEnd: loadingTime && moment(loadingTime[1]).format('YYYY-MM-DD'),
       settleMonthStart: settleMonth && moment(settleMonth[0]).format('YYYY-MM'),
       settleMonthEnd: settleMonth && moment(settleMonth[1]).format('YYYY-MM'),
-     transportCreateTimeStart:
+      transportCreateTimeStart:
         transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
       transportCreateTimeEnd:
         transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
@@ -330,7 +330,7 @@ function FeedTable(props: any, ref: any) {
       loadingTimeEnd: loadingTime && moment(loadingTime[1]).format('YYYY-MM-DD'),
       settleMonthStart: settleMonth && moment(settleMonth[0]).format('YYYY-MM'),
       settleMonthEnd: settleMonth && moment(settleMonth[1]).format('YYYY-MM'),
-       transportCreateTimeStart:
+      transportCreateTimeStart:
         transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
       transportCreateTimeEnd:
         transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
@@ -563,6 +563,14 @@ function FeedTable(props: any, ref: any) {
       isEdited = JSON.stringify(restRecord) !== JSON.stringify(currentRowInitData);
       if (isEdited) {
         dataParams = [restRecord];
+      }
+    } else if (selectedRows && selectedRows.length) {
+      // 整体数据是否被修改过
+      isEdited = JSON.stringify(selectedRows) !== JSON.stringify(initTableData);
+      // 找出修改过的数据
+      if (isEdited) {
+        const isEditData = selectedRows.filter((it) => it.isEdit);
+        dataParams = isEditData;
       }
     } else {
       // 整体数据是否被修改过
@@ -907,12 +915,12 @@ function FeedTable(props: any, ref: any) {
         format: 'YYYY-MM',
         ranges: { ...DATE_RANGE },
       },
-     
+
       order: 16,
       render: (text: string, record: any) => {
         const { stateCode } = record;
         const isZHB = [1, 2].includes(stateCode) && isZHBCheck;
-        const isCWB = [3, 4,5,6].includes(stateCode) && isCWBCheck;
+        const isCWB = [3, 4, 5, 6].includes(stateCode) && isCWBCheck;
         if (record.id === editRowkey && (isZHB || isCWB)) {
           return (
             // <InputNumber
