@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-10-27 13:48:46
+ * @LastEditTime: 2023-10-31 14:38:57
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Input, InputRef, Spin } from 'antd';
@@ -914,7 +914,7 @@ function PigTable(props: any, ref: any) {
       dataIndex: 'settleMonth',
       key: 'settleMonth',
       align: align,
-      width: 150,
+      width: 110,
       ellipsis: true,
       fixed: 'left',
       valueType: 'dateRange',
@@ -942,7 +942,7 @@ function PigTable(props: any, ref: any) {
             />
           );
         }
-        return <span>{record.settleMonth}</span>;
+        return <span>{record.settleMonth ? moment(record.settleMonth).format('YY-MM') : ''}</span>;
       },
     },
     {
