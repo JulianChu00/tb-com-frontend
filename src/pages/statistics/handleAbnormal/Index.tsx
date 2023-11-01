@@ -251,6 +251,7 @@ const Index = (props) => {
       <ProTable
         columns={columns}
         loading={loading}
+        bordered={true}
         rowSelection={rowSelection}
         actionRef={ref}
         formRef={formRef}

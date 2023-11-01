@@ -180,8 +180,8 @@ export default function TransportOrderDetail(props: object) {
       calEmptyMileage(result.data);
       setLoading(false);
     } catch (error) {
+      console.log(error);
       setLoading(false);
-      setOrderDetail({ a: '11' });
     }
   };
 
@@ -194,7 +194,7 @@ export default function TransportOrderDetail(props: object) {
       // 第一个装货点-起点
       if (node.nodeCode == '1') beginNode = node;
     });
-    let totalMileage = endNode.mileageValue - beginNode.mileageValue;
+    let totalMileage = endNode ? endNode?.mileageValue - beginNode?.mileageValue : 0;
     totalMileage = totalMileage > 0 ? +totalMileage.toFixed(2) : 0;
     setEmptyMileage(totalMileage);
   };
@@ -339,7 +339,7 @@ export default function TransportOrderDetail(props: object) {
           }
         }
       }
-      if (!transportOrderInfo.costCenterCode && !specialRoles) {
+      if (!transportOrderInfo.costCenterCode) {
         return reject([false, '请选择成本中心']);
       }
       resolve(true);
