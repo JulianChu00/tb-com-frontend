@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2023-09-06 16:22:09
+ * @LastEditTime: 2023-11-01 10:54:38
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -274,9 +274,16 @@ export default function Index(props: any) {
     queryParams.pageSize = 99999999;
     queryParams.pageNum = 1;
     setExportLoading(true);
+    let params = queryParams;
+    if (selectRowKey && selectRowKey.length) {
+      params = {
+        ids: selectRowKey.join(','),
+        orderType:queryParams.orderType
+      };
+    }
     exportData(
       '/logistics/transportOrder/exportList',
-      { ...queryParams },
+      { ...params },
       setExportLoading,
       `运输单数据-${getCurrentDate('MMDD')}-${orderTypeList[queryParams.orderType]}.xlsx`,
     );
@@ -467,24 +474,37 @@ export default function Index(props: any) {
             return [
               ...dom,
               <span key="export" style={{ position: 'relative' }}>
-                <Popconfirm
-                  placement="bottom"
-                  title={exportContent}
-                  disabled={!orderTypeValue || orderTypeValue == '0' || exportLoading}
-                  icon={null}
-                  onConfirm={() => downLoadData({ ...params, status: exportType?.toString() })}
-                  okText="确认"
-                  cancelText="取消"
-                >
+                {/* 勾选数据导出 */}
+                {selectRowKey.length ? (
                   <Button
                     type="primary"
                     key="primary"
-                    disabled={!orderTypeValue || orderTypeValue == '0' || exportLoading}
+                    disabled={!orderTypeValue || orderTypeValue == '0' ||exportLoading}
                     loading={exportLoading}
+                    onClick={() => downLoadData({ ...params, status: exportType?.toString() })}
                   >
                     导出
                   </Button>
-                </Popconfirm>
+                ) : (
+                  <Popconfirm
+                    placement="bottom"
+                    title={exportContent}
+                    disabled={!orderTypeValue || orderTypeValue == '0' || exportLoading}
+                    icon={null}
+                    onConfirm={() => downLoadData({ ...params, status: exportType?.toString() })}
+                    okText="确认"
+                    cancelText="取消"
+                  >
+                    <Button
+                      type="primary"
+                      key="primary"
+                      disabled={!orderTypeValue || orderTypeValue == '0' || exportLoading}
+                      loading={exportLoading}
+                    >
+                      导出
+                    </Button>
+                  </Popconfirm>
+                )}
               </span>,
               <div
                 key="tip"
@@ -499,7 +519,7 @@ export default function Index(props: any) {
         pagination={{ ...PAGE_PROPS }}
         rowSelection={{
           ...rowSelection,
-          type: 'radio',
+          type: 'checkbox',
           selectedRowKeys: selectRowKey,
           hideSelectAll: true,
         }}

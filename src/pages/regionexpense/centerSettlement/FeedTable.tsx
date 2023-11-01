@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-05-24 14:56:27
- * @LastEditTime: 2023-10-27 14:34:11
+ * @LastEditTime: 2023-11-01 11:33:31
  */
 /*
  * @fileTile:生猪结算列表
@@ -402,9 +402,15 @@ function FeedTable(props: any, ref: any) {
     queryParams.pageSize = 99999999;
     queryParams.pageNum = 1;
     setExportLoading(true);
+    let params = queryParams;
+    if (selectedRowKeys && selectedRowKeys.length) {
+      params = {
+        ids: selectedRowKeys.join(','),
+      };
+    }
     exportData(
       '/logistics/settle/customer/feed/batchExport',
-      { ...queryParams },
+      { ...params },
       setExportLoading,
       `大区中心结算-饲料结算单-${getCurrentDate('MMDD')}.xlsx`,
     );

@@ -3,7 +3,7 @@
  * @Description:客户结算单-饲料
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2023-10-27 14:27:00
+ * @LastEditTime: 2023-11-01 11:05:08
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -446,9 +446,15 @@ function FeedTable(props: any, ref: any) {
     queryParams.pageSize = 99999999;
     queryParams.pageNum = 1;
     setExportLoading(true);
+    let params = queryParams;
+    if (selectedRowKeys && selectedRowKeys.length) {
+      params = {
+        ids: selectedRowKeys.join(','),
+      };
+    }
     exportData(
       '/logistics/settle/customer/feed/batchExport',
-      { ...queryParams },
+      { ...params },
       setExportLoading,
       `客户-饲料结算单-${getCurrentDate('MMDD')}.xlsx`,
     );

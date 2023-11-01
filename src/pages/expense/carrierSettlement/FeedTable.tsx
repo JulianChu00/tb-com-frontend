@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-10-31 10:14:54
+ * @LastEditTime: 2023-11-01 11:05:41
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import type { InputRef } from 'antd';
@@ -392,9 +392,15 @@ function FeedTable(props: any, ref: any) {
     queryParams.pageSize = 99999999;
     queryParams.pageNum = 1;
     setExportLoading(true);
+    let params = queryParams;
+    if (selectedRowKeys && selectedRowKeys.length) {
+      params = {
+        ids: selectedRowKeys.join(','),
+      };
+    }
     exportData(
       '/logistics/settle/carrier/feed/batchExport',
-      { ...queryParams },
+      { ...params },
       setExportLoading,
       `承运商-饲料结算单-${getCurrentDate('MMDD')}.xlsx`,
     );

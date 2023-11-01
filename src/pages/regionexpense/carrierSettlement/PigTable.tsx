@@ -459,9 +459,15 @@ function PigTable(props: any, ref: any) {
     queryParams.pageSize = 99999999;
     queryParams.pageNum = 1;
     setExportLoading(true);
+    let params = queryParams;
+    if (selectedRowKeys && selectedRowKeys.length) {
+      params = {
+        ids: selectedRowKeys.join(','),
+      };
+    }
     exportData(
       '/logistics/settle/carrier/pig/batchExport',
-      { ...queryParams },
+      { ...params },
       setExportLoading,
       `承运商-生猪结算单-${getCurrentDate('MMDD')}.xlsx`,
     );

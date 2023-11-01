@@ -1342,9 +1342,15 @@ export default function OrderListManage(props: any) {
     }
     setExportLoading(true);
     queryParams.pageSize = 99999999;
+    let params = queryParams;
+    if (selectedRowKeys && selectedRowKeys.length) {
+      params = {
+        ids: selectedRowKeys.join(','),
+      };
+    }
     exportData(
       '/logistics/order/exportList',
-      { ...queryParams },
+      { ...params },
       setExportLoading,
       `订单数据-${getCurrentDate('MMDD')}-${orderTypeList[queryParams.orderType ?? '0']}.xlsx`,
     );

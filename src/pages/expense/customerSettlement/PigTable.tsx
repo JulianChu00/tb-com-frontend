@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2023-10-31 10:15:28
+ * @LastEditTime: 2023-11-01 10:33:53
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -440,9 +440,15 @@ function PigTable(props: any, ref: any) {
     queryParams.pageSize = 99999999;
     queryParams.pageNum = 1;
     setExportLoading(true);
+    let params = queryParams;
+    if (selectedRowKeys && selectedRowKeys.length) {
+      params = {
+        ids: selectedRowKeys.join(','),
+      };
+    }
     exportData(
       '/logistics/settle/customer/pig/batchExport',
-      { ...queryParams },
+      { ...params },
       setExportLoading,
       `客户-生猪结算单-${getCurrentDate('MMDD')}.xlsx`,
     );
