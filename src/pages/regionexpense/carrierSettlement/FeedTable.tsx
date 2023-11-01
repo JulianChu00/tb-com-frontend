@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-10-27 14:24:10
+ * @LastEditTime: 2023-11-01 14:43:46
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { DatePicker, InputRef, Table } from 'antd';
@@ -718,39 +718,63 @@ function FeedTable(props: any, ref: any) {
   const handleInputChange = (val: any, name: string, id: React.Key) => {
     // 找出修改的这一行数据的初始值
     const currentRowInit: DataType | undefined = initTableData.find((it) => it.id === id);
+    const nameList = ['freightAttributionId', 'settleMonth'];
     const new_tableData = tableData.map((item: DataType) => {
-      // if (item.id === id) {
-      if (
-        selectedRowKeys.length
-          ? selectedRowKeys.includes(id) && selectedRowKeys.includes(item.id)
-          : item.id === id
-      ) {
-        if (name === 'freightAttributionId') {
-          // 修改运费归属 需要传Id和名称
+      // 修改账期、运费归属
+      if (nameList.includes(name)) {
+        // 多选时 全部修改
+        if (
+          (selectedRowKeys.length &&
+            selectedRowKeys.includes(id) &&
+            selectedRowKeys.includes(item.id)) ||
+          item.id === id
+        ) {
+          if (name === 'freightAttributionId') {
+            // 修改运费归属 需要传Id和名称
+            return {
+              ...item,
+              [name]: val.value,
+              freightAttributionName: val.label,
+              isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
+            };
+          }
           return {
             ...item,
-            [name]: val.value,
-            freightAttributionName: val.label,
-            isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
-          };
-        }
-        if (name === 'costCenterCode') {
-          const { costCenter, costCenterCode, profitCenter, profitCenterCode } = val || {};
-          return {
-            ...item,
-            costCenter,
-            costCenterCode,
-            profitCenter,
-            profitCenterCode,
-            isEdit: currentRowInit && currentRowInit[name] !== val.costCenterCode,
+            [name]: val,
+            isEdit: currentRowInit && currentRowInit[name] !== val ? true : false,
           };
         }
         return {
           ...item,
-          [name]: val,
-          isEdit: currentRowInit && currentRowInit[name] !== val ? true : false,
         };
       } else {
+        if (item.id === id) {
+          if (name === 'freightAttributionId') {
+            // 修改运费归属 需要传Id和名称
+            return {
+              ...item,
+              [name]: val.value,
+              freightAttributionName: val.label,
+              isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
+            };
+          }
+          if (name === 'costCenterCode') {
+            const { costCenter, costCenterCode, profitCenter, profitCenterCode } = val || {};
+            return {
+              ...item,
+              costCenter,
+              costCenterCode,
+              profitCenter,
+              profitCenterCode,
+              isEdit: currentRowInit && currentRowInit[name] !== val.costCenterCode,
+            };
+          }
+          return {
+            ...item,
+            [name]: val,
+            isEdit: currentRowInit && currentRowInit[name] !== val ? true : false,
+          };
+        }
         return {
           ...item,
         };
@@ -951,7 +975,7 @@ function FeedTable(props: any, ref: any) {
       dataIndex: 'settleMonth',
       key: 'settleMonth',
       align: align,
-      width: 150,
+      width: 110,
       ellipsis: true,
       fixed: 'left',
       valueType: 'dateRange',
@@ -965,7 +989,7 @@ function FeedTable(props: any, ref: any) {
       render: (text: string, record: any) => {
         const { stateCode } = record;
         const isZHB = [1, 2].includes(stateCode) && isZHBCheck;
-        const isCWB = [3, 4].includes(stateCode) && isCWBCheck;
+        const isCWB = [3, 4, 5, 6].includes(stateCode) && isCWBCheck;
         if (record.id === editRowkey && (isZHB || isCWB)) {
           return (
             <DatePicker
@@ -979,7 +1003,7 @@ function FeedTable(props: any, ref: any) {
             />
           );
         }
-        return <span>{record.settleMonth}</span>;
+        return <span>{record.settleMonth ? moment(record.settleMonth).format('YY-MM') : ''}</span>;
       },
     },
     {

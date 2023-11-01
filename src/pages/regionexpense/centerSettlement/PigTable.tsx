@@ -1,17 +1,3 @@
-/*
- * @fileTile:
- * @Description:
- * @Autor: zsf
- * @Date: 2023-05-30 09:21:28
- * @LastEditTime: 2023-10-27 14:48:31
- */
-/*
- * @fileTile:生猪结算列表
- * @Description:
- * @Autor: zsf
- * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-06-01 08:01:36
- */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Button, InputRef, Table } from 'antd';
 import type { BaseSelectRef } from 'rc-select';
@@ -349,7 +335,7 @@ function PigTable(props: any, ref: any) {
       loadingTimeEnd: loadingTime && moment(loadingTime[1]).format('YYYY-MM-DD'),
       settleMonthStart: settleMonth && moment(settleMonth[0]).format('YYYY-MM'),
       settleMonthEnd: settleMonth && moment(settleMonth[1]).format('YYYY-MM'),
-     transportCreateTimeStart:
+      transportCreateTimeStart:
         transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
       transportCreateTimeEnd:
         transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
@@ -898,7 +884,7 @@ function PigTable(props: any, ref: any) {
       dataIndex: 'settleMonth',
       key: 'settleMonth',
       align: align,
-      width: 150,
+      width: 110,
       ellipsis: true,
       fixed: 'left',
       valueType: 'dateRange',
@@ -909,7 +895,7 @@ function PigTable(props: any, ref: any) {
       },
       order: 16,
       render: (text: string, record: any) => {
-        return <span>{record.settleMonth}</span>;
+        return <span>{record.settleMonth ? moment(record.settleMonth).format('YY-MM') : ''}</span>;
       },
     },
     {

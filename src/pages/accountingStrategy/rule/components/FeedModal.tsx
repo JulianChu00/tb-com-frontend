@@ -78,19 +78,21 @@ const FeedModal: React.FC<modalProps> = (props) => {
         if (!record.isEditing) {
           return <span>{text}</span>;
         } else {
-          <CustomCascader
-            style={{ width: '100%' }}
-            newValue={{ label: record.loadingFactoryName, value: record.loadingFactoryCode }}
-            options={allLevelLoadingFactory}
-            placeholder="请选择或模糊搜索"
-            addplaceholder="手动录入选项"
-            changeOnSelect
-            status={!record.loadingFactoryName ? 'error' : ''}
-            onChange={(val, option) => {
-              const current = option?.slice(-1)?.[0];
-              changeLoadingFarm(record, val, current);
-            }}
-          />;
+          return (
+            <CustomCascader
+              style={{ width: '100%' }}
+              newValue={{ label: record.loadingFactoryName, value: record.loadingFactoryCode }}
+              options={allLevelLoadingFactory}
+              placeholder="请选择或模糊搜索"
+              addplaceholder="手动录入选项"
+              changeOnSelect
+              status={!record.loadingFactoryName ? 'error' : ''}
+              onChange={(val, option) => {
+                const current = option?.slice(-1)?.[0];
+                changeLoadingFarm(record, val, current);
+              }}
+            />
+          );
         }
       },
     },

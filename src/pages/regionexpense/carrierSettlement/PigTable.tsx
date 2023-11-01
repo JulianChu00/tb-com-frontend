@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-10-27 14:22:49
+ * @LastEditTime: 2023-10-31 14:42:24
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { DatePicker, InputRef, Space, Table } from 'antd';
@@ -349,7 +349,7 @@ function PigTable(props: any, ref: any) {
       loadingTimeEnd: loadingTime && moment(loadingTime[1]).format('YYYY-MM-DD'),
       settleMonthStart: settleMonth && moment(settleMonth[0]).format('YYYY-MM'),
       settleMonthEnd: settleMonth && moment(settleMonth[1]).format('YYYY-MM'),
-     stateOperateTimeStart: stateOperateTime
+      stateOperateTimeStart: stateOperateTime
         ? moment(stateOperateTime[0]).format('YYYY-MM-DD')
         : '',
       stateOperateTimeEnd: stateOperateTime ? moment(stateOperateTime[1]).format('YYYY-MM-DD') : '',
@@ -783,6 +783,17 @@ function PigTable(props: any, ref: any) {
               isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
             };
           }
+          if (name === 'costCenterCode') {
+            const { costCenter, costCenterCode, profitCenter, profitCenterCode } = val || {};
+            return {
+              ...item,
+              costCenter,
+              costCenterCode,
+              profitCenter,
+              profitCenterCode,
+              isEdit: currentRowInit && currentRowInit[name] !== val.costCenterCode,
+            };
+          }
           return {
             ...item,
             [name]: val,
@@ -949,7 +960,7 @@ function PigTable(props: any, ref: any) {
       dataIndex: 'settleMonth',
       key: 'settleMonth',
       align: align,
-      width: 150,
+      width: 110,
       ellipsis: true,
       fixed: 'left',
       valueType: 'dateRange',
@@ -963,7 +974,7 @@ function PigTable(props: any, ref: any) {
       render: (text: string, record: any) => {
         const { stateCode } = record;
         const isZHB = [1, 2].includes(stateCode) && isZHBCheck;
-        const isCWB = [3, 4].includes(stateCode) && isCWBCheck;
+        const isCWB = [3, 4, 5, 6].includes(stateCode) && isCWBCheck;
         if (record.id === editRowkey && (isZHB || isCWB)) {
           return (
             <DatePicker
@@ -977,7 +988,7 @@ function PigTable(props: any, ref: any) {
             />
           );
         }
-        return <span>{record.settleMonth}</span>;
+        return <span>{record.settleMonth ? moment(record.settleMonth).format('YY-MM') : ''}</span>;
       },
     },
     {

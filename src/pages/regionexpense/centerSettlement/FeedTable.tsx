@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-05-24 14:56:27
- * @LastEditTime: 2023-10-27 14:34:11
+ * @LastEditTime: 2023-11-01 14:46:07
  */
 /*
  * @fileTile:生猪结算列表
@@ -699,6 +699,17 @@ function FeedTable(props: any, ref: any) {
             isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
           };
         }
+        if (name === 'costCenterCode') {
+          const { costCenter, costCenterCode, profitCenter, profitCenterCode } = val || {};
+          return {
+            ...item,
+            costCenter,
+            costCenterCode,
+            profitCenter,
+            profitCenterCode,
+            isEdit: currentRowInit && currentRowInit[name] !== val.costCenterCode,
+          };
+        }
         return {
           ...item,
           [name]: val,
@@ -905,7 +916,7 @@ function FeedTable(props: any, ref: any) {
       dataIndex: 'settleMonth',
       key: 'settleMonth',
       align: align,
-      width: 150,
+      width: 110,
       ellipsis: true,
       fixed: 'left',
       valueType: 'dateRange',
@@ -916,7 +927,7 @@ function FeedTable(props: any, ref: any) {
       },
       order: 16,
       render: (text: string, record: any) => {
-        return <span>{record.settleMonth}</span>;
+        return <span>{record.settleMonth ? moment(record.settleMonth).format('YY-MM') : ''}</span>;
       },
     },
     {
