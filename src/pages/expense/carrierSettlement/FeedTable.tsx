@@ -1,10 +1,3 @@
-/*
- * @fileTile:生猪结算列表
- * @Description:
- * @Autor: zsf
- * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-11-01 11:05:41
- */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import type { InputRef } from 'antd';
 import {
@@ -578,7 +571,7 @@ function FeedTable(props: any, ref: any) {
         const isEditData = selectedRows.filter((it) => it.isEdit);
         dataParams = isEditData;
       }
-    }  else {
+    } else {
       // 整体数据是否被修改过
       isEdited = JSON.stringify(tableData) !== JSON.stringify(initTableData);
       // 找出修改过的数据
@@ -902,7 +895,7 @@ function FeedTable(props: any, ref: any) {
       dataIndex: 'settleMonth',
       key: 'settleMonth',
       align: align,
-      width: 150,
+      width: 110,
       ellipsis: true,
       fixed: 'left',
       valueType: 'dateRange',
@@ -915,7 +908,7 @@ function FeedTable(props: any, ref: any) {
       render: (text: string, record: any) => {
         const { stateCode } = record;
         const isZHB = [1, 2].includes(stateCode) && isZHBCheck;
-        const isCWB = [3, 4,5,6].includes(stateCode) && isCWBCheck;
+        const isCWB = [3, 4, 5, 6].includes(stateCode) && isCWBCheck;
         if (record.id === editRowkey && (isZHB || isCWB)) {
           return (
             <DatePicker
@@ -929,7 +922,7 @@ function FeedTable(props: any, ref: any) {
             />
           );
         }
-        return <span>{record.settleMonth}</span>;
+        return <span>{record.settleMonth ? moment(record.settleMonth).format('YY-MM') : ''}</span>;
       },
     },
     {

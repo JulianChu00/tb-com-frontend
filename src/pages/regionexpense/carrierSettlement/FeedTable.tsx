@@ -965,7 +965,7 @@ function FeedTable(props: any, ref: any) {
       dataIndex: 'settleMonth',
       key: 'settleMonth',
       align: align,
-      width: 150,
+      width: 110,
       ellipsis: true,
       fixed: 'left',
       valueType: 'dateRange',
@@ -993,7 +993,7 @@ function FeedTable(props: any, ref: any) {
             />
           );
         }
-        return <span>{record.settleMonth}</span>;
+        return <span>{record.settleMonth ? moment(record.settleMonth).format('YY-MM') : ''}</span>;
       },
     },
     {

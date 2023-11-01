@@ -1,11 +1,3 @@
-/*
- * @fileTile:客户结算单-饲料
- * @Description:
- * @Autor: zsf
- * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2023-11-01 10:33:53
- */
-
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import type { InputRef } from 'antd';
 import {
@@ -926,7 +918,7 @@ function PigTable(props: any, ref: any) {
       dataIndex: 'settleMonth',
       key: 'settleMonth',
       align: align,
-      width: 150,
+      width: 110,
       ellipsis: true,
       fixed: 'left',
       valueType: 'dateRange',
@@ -963,7 +955,7 @@ function PigTable(props: any, ref: any) {
             />
           );
         }
-        return <span>{record.settleMonth}</span>;
+        return <span>{record.settleMonth ? moment(record.settleMonth).format('YY-MM') : ''}</span>;
       },
     },
     {

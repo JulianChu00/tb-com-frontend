@@ -1,17 +1,3 @@
-/*
- * @fileTile:
- * @Description:
- * @Autor: zsf
- * @Date: 2023-05-24 14:56:27
- * @LastEditTime: 2023-11-01 11:33:31
- */
-/*
- * @fileTile:生猪结算列表
- * @Description:
- * @Autor: zsf
- * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-06-01 14:26:49
- */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Button, InputRef, Table } from 'antd';
 import type { BaseSelectRef } from 'rc-select';
@@ -911,7 +897,7 @@ function FeedTable(props: any, ref: any) {
       dataIndex: 'settleMonth',
       key: 'settleMonth',
       align: align,
-      width: 150,
+      width: 110,
       ellipsis: true,
       fixed: 'left',
       valueType: 'dateRange',
@@ -922,7 +908,7 @@ function FeedTable(props: any, ref: any) {
       },
       order: 16,
       render: (text: string, record: any) => {
-        return <span>{record.settleMonth}</span>;
+        return <span>{record.settleMonth ? moment(record.settleMonth).format('YY-MM') : ''}</span>;
       },
     },
     {
