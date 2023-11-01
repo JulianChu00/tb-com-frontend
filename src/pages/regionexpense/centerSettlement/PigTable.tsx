@@ -1,17 +1,3 @@
-/*
- * @fileTile:
- * @Description:
- * @Autor: zsf
- * @Date: 2023-05-30 09:21:28
- * @LastEditTime: 2023-10-31 14:40:53
- */
-/*
- * @fileTile:生猪结算列表
- * @Description:
- * @Autor: zsf
- * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-06-01 08:01:36
- */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Button, InputRef, Table } from 'antd';
 import type { BaseSelectRef } from 'rc-select';

@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2023-10-31 14:44:26
+ * @LastEditTime: 2023-11-01 14:42:25
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -728,6 +728,17 @@ function PigTable(props: any, ref: any) {
               [name]: val.value,
               freightAttributionName: val.label,
               isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
+            };
+          }
+          if (name === 'costCenterCode') {
+            const { costCenter, costCenterCode, profitCenter, profitCenterCode } = val || {};
+            return {
+              ...item,
+              costCenter,
+              costCenterCode,
+              profitCenter,
+              profitCenterCode,
+              isEdit: currentRowInit && currentRowInit[name] !== val.costCenterCode,
             };
           }
           return {
