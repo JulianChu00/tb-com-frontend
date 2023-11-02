@@ -715,6 +715,17 @@ function FeedTable(props: any, ref: any) {
               isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
             };
           }
+          if (name === 'costCenterCode') {
+            const { costCenter, costCenterCode, profitCenter, profitCenterCode } = val || {};
+            return {
+              ...item,
+              costCenter,
+              costCenterCode,
+              profitCenter,
+              profitCenterCode,
+              isEdit: currentRowInit && currentRowInit[name] !== val.costCenterCode,
+            };
+          }
           return {
             ...item,
             [name]: val,
