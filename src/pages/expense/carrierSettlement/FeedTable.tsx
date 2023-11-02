@@ -1,3 +1,10 @@
+/*
+ * @fileTile:生猪结算列表
+ * @Description:
+ * @Autor: zsf
+ * @Date: 2022-11-15 09:48:32
+ * @LastEditTime: 2023-11-01 14:42:10
+ */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import type { InputRef } from 'antd';
 import {
@@ -388,7 +395,7 @@ function FeedTable(props: any, ref: any) {
     let params = queryParams;
     if (selectedRowKeys && selectedRowKeys.length) {
       params = {
-        ids: selectedRowKeys.join(','),
+        settleIdList: selectedRowKeys.join(','),
       };
     }
     exportData(
@@ -703,6 +710,17 @@ function FeedTable(props: any, ref: any) {
               [name]: val.value,
               freightAttributionName: val.label,
               isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
+            };
+          }
+          if (name === 'costCenterCode') {
+            const { costCenter, costCenterCode, profitCenter, profitCenterCode } = val || {};
+            return {
+              ...item,
+              costCenter,
+              costCenterCode,
+              profitCenter,
+              profitCenterCode,
+              isEdit: currentRowInit && currentRowInit[name] !== val.costCenterCode,
             };
           }
           return {

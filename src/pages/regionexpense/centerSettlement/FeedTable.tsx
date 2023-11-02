@@ -391,7 +391,7 @@ function FeedTable(props: any, ref: any) {
     let params = queryParams;
     if (selectedRowKeys && selectedRowKeys.length) {
       params = {
-        ids: selectedRowKeys.join(','),
+        settleIdList: selectedRowKeys.join(','),
       };
     }
     exportData(
@@ -689,6 +689,17 @@ function FeedTable(props: any, ref: any) {
             [name]: val.value,
             freightAttributionName: val.label,
             isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
+          };
+        }
+        if (name === 'costCenterCode') {
+          const { costCenter, costCenterCode, profitCenter, profitCenterCode } = val || {};
+          return {
+            ...item,
+            costCenter,
+            costCenterCode,
+            profitCenter,
+            profitCenterCode,
+            isEdit: currentRowInit && currentRowInit[name] !== val.costCenterCode,
           };
         }
         return {

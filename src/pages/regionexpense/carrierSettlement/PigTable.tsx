@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-10-31 14:42:24
+ * @LastEditTime: 2023-11-02 08:24:40
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { DatePicker, InputRef, Space, Table } from 'antd';
@@ -462,7 +462,7 @@ function PigTable(props: any, ref: any) {
     let params = queryParams;
     if (selectedRowKeys && selectedRowKeys.length) {
       params = {
-        ids: selectedRowKeys.join(','),
+        settleIdList: selectedRowKeys.join(','),
       };
     }
     exportData(
@@ -476,6 +476,7 @@ function PigTable(props: any, ref: any) {
   const handleCompositeSubmit = (record: any) => {
     setLoading(true);
     const params = getSubmitParams(record);
+   
     carrierPigCompositeSubmit({ ...params })
       .then((res: any) => {
         if (res.code === 200) {
@@ -795,6 +796,17 @@ function PigTable(props: any, ref: any) {
               [name]: val.value,
               freightAttributionName: val.label,
               isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
+            };
+          }
+          if (name === 'costCenterCode') {
+            const { costCenter, costCenterCode, profitCenter, profitCenterCode } = val || {};
+            return {
+              ...item,
+              costCenter,
+              costCenterCode,
+              profitCenter,
+              profitCenterCode,
+              isEdit: currentRowInit && currentRowInit[name] !== val.costCenterCode,
             };
           }
           return {
