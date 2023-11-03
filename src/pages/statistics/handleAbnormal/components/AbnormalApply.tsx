@@ -349,12 +349,20 @@ const AbnormalApply = ({ applyModalOpen, setApplyModalOpen, readOnly, row, setRo
                     {docType == '2' ? <TransportOrder {...transportOrderProps} /> : null}
                     <Form.Item className="footer">
                       <Space>
-                        <Button type="default" onClick={handleCancel}>
-                          取消
-                        </Button>
-                        <Button type="primary" loading={confirmLoading} htmlType="submit">
-                          确认
-                        </Button>
+                        {readOnly ? (
+                          <Button type="primary" onClick={handleCancel}>
+                            关闭
+                          </Button>
+                        ) : (
+                          <>
+                            <Button type="default" onClick={handleCancel}>
+                              取消
+                            </Button>
+                            <Button type="primary" loading={confirmLoading} htmlType="submit">
+                              确认
+                            </Button>
+                          </>
+                        )}
                       </Space>
                     </Form.Item>
                   </Form>
