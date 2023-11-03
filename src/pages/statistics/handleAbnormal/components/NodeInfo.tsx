@@ -1,19 +1,16 @@
-import { uploadPictures } from '@/services/Basic';
-import { uploadFileBackId } from '@/services/Logistics';
 import { compare2Obj } from '@/utils/utils';
 import { UploadOutlined } from '@ant-design/icons';
-import { InputRef, message, UploadProps } from 'antd';
-import { Button, Space, Upload, Image } from 'antd';
-import { Form, Row, Col, DatePicker, Input, InputNumber, Select, Modal, Spin } from 'antd';
+import type { InputRef, UploadProps } from 'antd';
+import { message } from 'antd';
+import { Button, Space, Upload } from 'antd';
+import { Form, Row, Col, DatePicker, Input, InputNumber, Select, Modal } from 'antd';
 import type { RcFile, UploadFile } from 'antd/lib/upload';
 import { cloneDeep, concat, isEmpty } from 'lodash';
 import moment from 'moment';
 import { useEffect, useRef, useState } from 'react';
 
-let updateObj1: any = {};
 const NodeInfo = ({
   readOnly,
-  orderTypeOption,
   allPigType,
   allFeedType,
   nodeItem = {},
