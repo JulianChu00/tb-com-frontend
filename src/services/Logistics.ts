@@ -172,6 +172,36 @@ export const childList = async (params: any) => {
 export const getTransportStatus = async (params: any) => {
   return await apiGet(`/logistics/transportOrder/getTransportStatus`, params);
 };
+// 单据异常申请提交
+export const addDataAbnormalManage = async (params: any) => {
+  return await apiPost(`/logistics/dataAbnormalManage/addDataAbnormalManage`, params);
+};
+// 查询单据异常申请列表
+export const getAbnormalManage = async (params: any) => {
+  // return await apiGet(`/logistics/dataAbnormalManage/list`, params);
+  const data: any = await apiGet(`/logistics/dataAbnormalManage/list`, params);
+  return {
+    success: true,
+    data: data.rows,
+    total: data.total,
+  };
+};
+// 单据异常申请-驳回
+export const updateUnlockStatusReject = async (params: any) => {
+  return await apiGet(`/logistics/dataAbnormalManage/updateUnlockStatusReject`, params);
+};
+// 单据异常申请-通过
+export const updateDataAbnormalManagePass = async (params: any) => {
+  return await apiGet(`/logistics/dataAbnormalManage/updateDataAbnormalManagePass`, params);
+};
+// 单据异常申请-详情
+export const getDetial = async (params: any) => {
+  return await apiGet(`/logistics/dataAbnormalManage/getDetial`, params);
+};
+// 单据异常申请-上传文件
+export const uploadFileBackId = async (data: any) => {
+  return await apiPost(`/fileStorage/uploadFileBackId`, data);
+};
 // ---------------非冷链运输单开始--------------------
 // 运输单列表
 export const getTransportOrderList = async (params: any) => {
@@ -186,6 +216,10 @@ export const getTransportOrderList = async (params: any) => {
 // 运输单详情
 export const getTransportOrderDetailInfo = async (data: any) => {
   return await apiGet(`/logistics/transportOrder/getDetailInfo`, data);
+};
+// 运输单详情-单据异常申请
+export const getTransportDetialByNo = async (data: any) => {
+  return await apiGet(`/logistics/transportOrder/getTransportDetialByNo`, data);
 };
 // 运输单状态修改
 export const updateTransportOrderStatus = async (data: any) => {
