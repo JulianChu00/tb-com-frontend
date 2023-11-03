@@ -1,147 +1,380 @@
-import { Button, Checkbox, Col, Form, Input, Modal, Row, Select } from 'antd';
-import React from 'react';
-const titleStyle: React.CSSProperties = { background: '#eee', padding: '8px' };
-const itemStyle: React.CSSProperties = { padding: '0 8px' };
+import { getAllLevelLoadingFactory, getOwnRoleRegionList } from '@/services/Common';
+import { queryAllCompany } from '@/services/Freight';
+import {
+  addDataAbnormalManage,
+  getOrderDetailInfo,
+  getTransportDetialByNo,
+  getTransportOrderDetailInfo,
+} from '@/services/Logistics';
+import { Button, Col, Empty, Form, Input, message, Modal, Row, Select, Space, Spin } from 'antd';
+import { useEffect, useState } from 'react';
+import '../index.less';
+import { cloneDeep, isEmpty, merge } from 'lodash';
+import moment from 'moment';
+import Order from './Order';
+import TransportOrder from './TransportOrder';
 
-const AbnormalApply = ({ applyModalOpen, setApplyModalOpen }: any) => {
-  const handleOk = () => {
-    setApplyModalOpen(false);
+const AbnormalApply = ({ applyModalOpen, setApplyModalOpen, readOnly, row, setRow }: any) => {
+  const [form] = Form.useForm();
+  const [searchForm] = Form.useForm();
+  const [MileageAndFeeForm] = Form.useForm();
+  const [loading, setLoading] = useState(false);
+  const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState<any>([]);
+  const [allCompany, setAllCompany] = useState([]);
+  const [allRegions, setAllRegions] = useState([]); // 所有归属大区
+  const [orderTypeOption, setOrderTypeOption] = useState([]);
+  const [allPigType, setAllPigType] = useState([]); // 所有生猪类型下拉
+  const [allFeedType, setAllFeedType] = useState([]); // 所有饲料类型下拉
+  const [detail, setDetail] = useState({});
+  const [updateDetail, setUpdateDetail] = useState({});
+  const [confirmLoading, setConfirmLoading] = useState(false);
+  const [costCenter, setCostCenter] = useState({});
+  const [loadingFarm, setLoadingFarm] = useState<any>({});
+  const [unloadingFarm, setUnloadingFarm] = useState<any>({});
+  const [docType, setDocType] = useState('');
+
+  // 获取字典
+  const getListByDict = () => {
+    const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
+    const { order_type = [], goods_type_pig = [], goods_type_feed = [] } = allDicts;
+    setOrderTypeOption(order_type);
+    setAllPigType(goods_type_pig);
+    setAllFeedType(goods_type_feed);
   };
+  // 获取所有装卸货厂
+  const getAllFactory = () => {
+    getAllLevelLoadingFactory().then((res: any) => {
+      if (res.code === 200) {
+        setAllLevelLoadingFactory(res.data);
+      } else {
+        setAllLevelLoadingFactory([]);
+      }
+    });
+  };
+  // 获取运费归属下拉
+  const getCompanyOptions = () => {
+    queryAllCompany().then((res: any) => {
+      if (res.code == 200) {
+        setAllCompany(res.data);
+      }
+    });
+  };
+  // 获取当前登录人对应角色大区列表
+  const getUserRegionList = () => {
+    getOwnRoleRegionList().then((res: any) => {
+      if (res.code == 200) {
+        const data: any = res.data || [];
+        data?.forEach((item: any) => {
+          item.value = `${item.deptId}`;
+          item.label = item.deptName;
+        });
+        setAllRegions(data);
+      }
+    });
+  };
+  useEffect(() => {
+    getListByDict();
+    getAllFactory();
+    getCompanyOptions();
+    getUserRegionList();
+  }, []);
+  useEffect(() => {
+    if (row) {
+      setDocType(row?.applyType);
+      setDetail(JSON.parse(row?.beforeApplyParams || '{}'));
+      setUpdateDetail(JSON.parse(row?.afterApplyParams || '{}'));
+    }
+  }, [row]);
 
   const handleCancel = () => {
     setApplyModalOpen(false);
+    form.resetFields();
+    MileageAndFeeForm?.resetFields();
+    setDocType('');
+    setRow({});
   };
-  const onFinish = (values: any) => {
-    console.log('Finish:', values);
+  const onSearchFinish = async (values: any) => {
+    const { docType: type, docNo } = values;
+    setLoading(true);
+    try {
+      const res: any =
+        type == '1'
+          ? await getOrderDetailInfo({ orderNo: docNo })
+          : await getTransportDetialByNo({
+              transportOrderNo: docNo,
+            });
+      setLoading(false);
+
+      if (res.code != 200) {
+        message.error(res.msg);
+        return;
+      }
+      setDetail(res?.data || {});
+      setDocType(type);
+    } catch (error: any) {
+      setLoading(false);
+      setDocType('');
+      console.log(error);
+      message.error(error);
+    }
+  };
+  const orderProps = {
+    orderTypeOption,
+    allLevelLoadingFactory,
+    allRegions,
+    allCompany,
+    allPigType,
+    allFeedType,
+    detail,
+    setLoadingFarm,
+    setUnloadingFarm,
+    readOnly,
+    updateDetail,
+  };
+  const transportOrderProps = {
+    orderTypeOption,
+    allLevelLoadingFactory,
+    allRegions,
+    allCompany,
+    allPigType,
+    allFeedType,
+    detail,
+    setCostCenter,
+    readOnly,
+    updateDetail,
   };
   return (
-    <Modal
-      title="单据异常处理申请"
-      width={1000}
-      maskClosable={false}
-      visible={applyModalOpen}
-      onOk={handleOk}
-      onCancel={handleCancel}
-    >
-      <Form name="basic" layout="inline" onFinish={onFinish} autoComplete="off">
-        <Form.Item
-          label="单据类型"
-          name="docType"
-          rules={[{ required: true, message: '请选择单据类型' }]}
-        >
-          <Select
-            style={{ width: 120 }}
-            options={[
-              {
-                value: 'order',
-                label: '订单',
-              },
-              {
-                value: 'transport',
-                label: '运输单',
-              },
-            ]}
-          />
-        </Form.Item>
+    <>
+      <Modal
+        title="单据异常处理申请"
+        width={1000}
+        maskClosable={false}
+        destroyOnClose={true}
+        visible={applyModalOpen}
+        footer={null}
+        onCancel={handleCancel}
+      >
+        {readOnly ? null : (
+          <Form
+            style={{ marginBottom: 10 }}
+            name="basic"
+            form={searchForm}
+            layout="inline"
+            onFinish={onSearchFinish}
+            autoComplete="off"
+          >
+            <Form.Item
+              label="单据类型"
+              name="docType"
+              rules={[{ required: true, message: '请选择单据类型' }]}
+            >
+              <Select
+                style={{ width: 120 }}
+                placeholder="请选择"
+                allowClear={true}
+                options={[
+                  {
+                    value: '1',
+                    label: '订单',
+                  },
+                  {
+                    value: '2',
+                    label: '运输单',
+                  },
+                ]}
+              />
+            </Form.Item>
 
-        <Form.Item
-          label="单据号"
-          name="docNo"
-          rules={[{ required: true, message: '请输入单据号' }]}
-        >
-          <Input />
-        </Form.Item>
+            <Form.Item
+              label="单据号"
+              name="docNo"
+              rules={[{ required: true, message: '请输入单据号' }]}
+            >
+              <Input style={{ width: '100%' }} placeholder="请输入" allowClear={true} />
+            </Form.Item>
 
-        <Form.Item>
-          <Button type="primary" htmlType="submit">
-            查询单据
-          </Button>
-        </Form.Item>
-      </Form>
-      <>
-        <Row gutter={[0, 10]}>
-          <Col className="gutter-row" span={8}>
-            <div style={titleStyle}>允许修改项</div>
-          </Col>
-          <Col className="gutter-row" span={8}>
-            <div style={titleStyle}>当前值</div>
-          </Col>
-          <Col className="gutter-row" span={8}>
-            <div style={titleStyle}>修改值</div>
-          </Col>
-
-          <Col className="gutter-row" span={8}>
-            <div style={itemStyle}>业务类型</div>
-          </Col>
-          <Col className="gutter-row" span={8}>
-            <div style={itemStyle}>生猪转运</div>
-          </Col>
-          <Col className="gutter-row" span={8}>
-            <Input placeholder="请输入" />
-          </Col>
-
-          <Col className="gutter-row" span={8}>
-            <div style={itemStyle}>装货场</div>
-          </Col>
-          <Col className="gutter-row" span={8}>
-            <div style={itemStyle}>生猪转运</div>
-          </Col>
-          <Col className="gutter-row" span={8}>
-            <Input placeholder="请输入" />
-          </Col>
-
-          <Col className="gutter-row" span={8}>
-            <div style={itemStyle}>卸货场</div>
-          </Col>
-          <Col className="gutter-row" span={8}>
-            <div style={itemStyle}>生猪转运</div>
-          </Col>
-          <Col className="gutter-row" span={8}>
-            <Input placeholder="请输入" />
-          </Col>
-
-          <Col className="gutter-row" span={8}>
-            <div style={itemStyle}>装货时间</div>
-          </Col>
-          <Col className="gutter-row" span={8}>
-            <div style={itemStyle}>生猪转运</div>
-          </Col>
-          <Col className="gutter-row" span={8}>
-            <Input placeholder="请输入" />
-          </Col>
-
-          <Col className="gutter-row" span={8}>
-            <div style={itemStyle}>订单运费归属</div>
-          </Col>
-          <Col className="gutter-row" span={8}>
-            <div style={itemStyle}>生猪转运</div>
-          </Col>
-          <Col className="gutter-row" span={8}>
-            <Input placeholder="请输入" />
-          </Col>
-
-          <Col className="gutter-row" span={8}>
-            <div style={itemStyle}>归属大区</div>
-          </Col>
-          <Col className="gutter-row" span={8}>
-            <div style={itemStyle}>生猪转运</div>
-          </Col>
-          <Col className="gutter-row" span={8}>
-            <Input placeholder="请输入" />
-          </Col>
-
-          <Col className="gutter-row" span={8}>
-            <div style={itemStyle}>备注说明（订单）</div>
-          </Col>
-          <Col className="gutter-row" span={8}>
-            <div style={itemStyle}>生猪转运</div>
-          </Col>
-          <Col className="gutter-row" span={8}>
-            <Input placeholder="请输入" />
-          </Col>
-        </Row>
-      </>
-    </Modal>
+            <Form.Item>
+              <Button type="primary" htmlType="submit">
+                查询单据
+              </Button>
+            </Form.Item>
+          </Form>
+        )}
+        <Spin spinning={loading}>
+          {docType || readOnly ? (
+            <Row gutter={[10, 0]}>
+              <Col span={2}>
+                <span style={{ color: '#ff4d4f' }}>* </span>修改内容
+              </Col>
+              <Col span={22}>
+                <Form.Provider
+                  onFormFinish={(name, { values, forms }) => {
+                    if (name !== 'base') return;
+                    const copyData: any = cloneDeep(detail);
+                    const goodsList: any = [];
+                    const nodeList: any = [];
+                    for (const key in forms) {
+                      if (Object.prototype.hasOwnProperty.call(forms, key)) {
+                        const ele = forms[key];
+                        const splitArr = key.split('_');
+                        if (key.includes('form_goods')) {
+                          goodsList.push({
+                            ...ele.getFieldsValue(),
+                            id: splitArr?.[splitArr.length - 1],
+                          });
+                        } else if (key.includes('form_node')) {
+                          nodeList.push({
+                            ...ele.getFieldsValue(),
+                            id: splitArr?.[splitArr.length - 1],
+                          });
+                        }
+                      }
+                    }
+                    let new_data;
+                    if (docType == '1') {
+                      const base = forms?.base?.getFieldsValue();
+                      const baseInfo = {
+                        ...forms?.base?.getFieldsValue(),
+                        loadingFarm: loadingFarm?.label,
+                        loadingFarmId: loadingFarm?.value,
+                        loadingFarmDesc: loadingFarm?.desc,
+                        unloadingFarm: unloadingFarm?.label,
+                        unloadingFarmId: unloadingFarm?.value,
+                        unloadingFarmDesc: unloadingFarm?.desc,
+                        deptName: allRegions.find((val: any) => val.deptNo == base?.deptNo)
+                          ?.deptName,
+                        orderTypeDesc: orderTypeOption.find(
+                          (val: any) => val.dictValue == base?.orderType,
+                        )?.dictLabel,
+                        freightAttribution: allCompany.find(
+                          (val: any) => val.depId == base?.freightAttributionId,
+                        )?.depName,
+                        loadingTime: moment(base?.loadingTime).format('YYYY-MM-DD HH:mm:ss'),
+                      };
+                      const new_goods = copyData?.orderGoods?.map((val: any) => {
+                        const cur = goodsList?.find((it: any) => it.id == val.id);
+                        return merge(val, cur);
+                      });
+                      new_data = {
+                        ...copyData,
+                        orderInfo: merge(copyData?.orderInfo || {}, baseInfo),
+                        orderGoods: new_goods,
+                      };
+                    } else {
+                      const MileageAndFeeInfo = forms?.form_MileageAndFee?.getFieldsValue();
+                      const new_goods = copyData?.transportGoodsList?.map((val: any) => {
+                        const cur = goodsList?.find((it: any) => it.id == val.id);
+                        return merge(val, cur);
+                      });
+                      const new_node = copyData?.nodeRequiredList?.map((val: any) => {
+                        const cur = nodeList?.find((it: any) => it.id == val.id);
+                        return merge(val, {
+                          ...cur,
+                          timeValue: moment(cur?.timeValue).format('YYYY-MM-DD HH:mm:ss'),
+                          attachmentValue: JSON.parse(cur?.attachmentValue || '{}')
+                            ?.attachmentValue,
+                          outboundAttachmentValue: JSON.parse(cur?.attachmentValue || '{}')
+                            ?.outboundAttachmentValue,
+                          transportAttachmentValue: JSON.parse(cur?.attachmentValue || '{}')
+                            ?.transportAttachmentValue,
+                          mileageAttachmentValue: JSON.parse(cur?.attachmentValue || '{}')
+                            ?.mileageAttachmentValue,
+                        });
+                      });
+                      new_data = {
+                        ...copyData,
+                        mileageAndFeeInfo: {
+                          ...copyData?.mileageAndFeeInfo,
+                          freightInfo: merge(copyData?.mileageAndFeeInfo?.freightInfo, {
+                            nodeRemark: MileageAndFeeInfo?.feeRemark,
+                          }),
+                          journeyInfo: merge(
+                            copyData?.mileageAndFeeInfo?.journeyInfo,
+                            MileageAndFeeInfo,
+                          ),
+                        },
+                        nodeRequiredList: new_node,
+                        transportGoodsList: new_goods,
+                        transportOrderInfo: merge(copyData?.transportOrderInfo, {
+                          ...costCenter,
+                          transportInfo: MileageAndFeeInfo?.transportInfo,
+                          freightAttributionId: MileageAndFeeInfo?.freightAttributionId,
+                          freightAttribution: allCompany.find(
+                            (val: any) => val.depId == MileageAndFeeInfo?.freightAttributionId,
+                          )?.depName,
+                        }),
+                      };
+                    }
+                    setConfirmLoading(true);
+                    addDataAbnormalManage({
+                      afterApplyParams: JSON.stringify(new_data),
+                      applyType: docType,
+                      beforeApplyParams: JSON.stringify(detail),
+                      orderNo: searchForm.getFieldValue('docNo'),
+                    })
+                      .then((res: any) => {
+                        setConfirmLoading(false);
+                        if (res.code != 200) {
+                          message.error(res.msg);
+                          return;
+                        }
+                        message.success('提交成功');
+                        setApplyModalOpen(false);
+                      })
+                      .catch((err) => {
+                        message.error(err);
+                        setConfirmLoading(false);
+                      });
+                  }}
+                >
+                  <Form
+                    name="base"
+                    form={form}
+                    initialValues={
+                      !isEmpty(updateDetail)
+                        ? {
+                            orderType: updateDetail?.orderInfo?.orderType,
+                            loadingFarm: updateDetail?.orderInfo?.loadingFarmDesc,
+                            unloadingFarm: updateDetail?.orderInfo?.unloadingFarmDesc,
+                            loadingTime: moment(updateDetail?.orderInfo?.loadingTime),
+                            freightAttributionId: updateDetail?.orderInfo?.freightAttributionId,
+                            deptNo: updateDetail?.orderInfo?.deptNo,
+                            remark: updateDetail?.orderInfo?.remark,
+                          }
+                        : undefined
+                    }
+                    layout="inline"
+                  >
+                    {docType == '1' ? <Order {...orderProps} /> : null}
+                    {docType == '2' ? <TransportOrder {...transportOrderProps} /> : null}
+                    <Form.Item className="footer">
+                      <Space>
+                        {readOnly ? (
+                          <Button type="primary" onClick={handleCancel}>
+                            关闭
+                          </Button>
+                        ) : (
+                          <>
+                            <Button type="default" onClick={handleCancel}>
+                              取消
+                            </Button>
+                            <Button type="primary" loading={confirmLoading} htmlType="submit">
+                              确认
+                            </Button>
+                          </>
+                        )}
+                      </Space>
+                    </Form.Item>
+                  </Form>
+                </Form.Provider>
+              </Col>
+            </Row>
+          ) : (
+            <Empty style={{ marginTop: 40 }} />
+          )}
+        </Spin>
+      </Modal>
+    </>
   );
 };
 

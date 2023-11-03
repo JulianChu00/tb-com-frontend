@@ -1899,7 +1899,7 @@ export default function OrderListManage(props: any) {
           formParams.unloadingFarm = unloadingFarm?.slice(-1)?.[0]?.label || '';
           formParams.loadingFarm = loadingFarm?.slice(-1)?.[0]?.label || '';
           formParams.pageNum = params.current ? params.current : 0;
-          formParams.pageSize = params.pageSize ? params.pageSize : 10;
+          formParams.pageSize = params.pageSize ? params.pageSize : 20;
           if (deptNo) formParams.deptNo = deptNo;
           if (formParams.createBy) formParams.createBy = formParams.createBy.trim();
           if (formParams.fileName) formParams.fileName = formParams.fileName.trim();
