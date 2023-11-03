@@ -160,10 +160,6 @@ const AbnormalApply = ({ applyModalOpen, setApplyModalOpen, readOnly, row, setRo
             name="basic"
             form={searchForm}
             layout="inline"
-            initialValues={{
-              docType: '2',
-              docNo: 'TBSL2023081607321002YSD0370',
-            }}
             onFinish={onSearchFinish}
             autoComplete="off"
           >
