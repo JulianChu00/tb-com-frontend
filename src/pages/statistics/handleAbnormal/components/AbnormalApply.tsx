@@ -14,7 +14,14 @@ import moment from 'moment';
 import Order from './Order';
 import TransportOrder from './TransportOrder';
 
-const AbnormalApply = ({ applyModalOpen, setApplyModalOpen, readOnly, row, setRow }: any) => {
+const AbnormalApply = ({
+  applyModalOpen,
+  setApplyModalOpen,
+  readOnly,
+  row,
+  setRow,
+  refreshData,
+}: any) => {
   const [form] = Form.useForm();
   const [searchForm] = Form.useForm();
   const [MileageAndFeeForm] = Form.useForm();
@@ -321,6 +328,7 @@ const AbnormalApply = ({ applyModalOpen, setApplyModalOpen, readOnly, row, setRo
                         }
                         message.success('提交成功');
                         setApplyModalOpen(false);
+                        refreshData();
                       })
                       .catch((err) => {
                         message.error(err);

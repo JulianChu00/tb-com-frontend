@@ -174,7 +174,7 @@ const Index = (props) => {
       key: 'applyDate',
       valueType: 'dateRange',
       render: (text: any, record: any) => {
-        return <span style={{ fontSize: 12 }}>{getFormatDate(text)}</span>;
+        return <span>{getFormatDate(text, 'YYYY-MM-DD')}</span>;
       },
     },
     {
@@ -232,7 +232,7 @@ const Index = (props) => {
       key: 'reviewDate',
       valueType: 'dateRange',
       render: (text: any, record: any) => {
-        return <span style={{ fontSize: 12 }}>{getFormatDate(text)}</span>;
+        return <span>{getFormatDate(text, 'YYYY-MM-DD')}</span>;
       },
     },
     {
@@ -316,6 +316,7 @@ const Index = (props) => {
     readOnly,
     row,
     setRow,
+    refreshData,
   };
   return (
     <GridContent>
