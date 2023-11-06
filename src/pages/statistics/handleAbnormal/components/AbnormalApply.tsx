@@ -86,7 +86,8 @@ const AbnormalApply = ({
     getUserRegionList();
   }, []);
   useEffect(() => {
-    if (row) {
+    if (!isEmpty(row)) {
+      console.log(row);
       setDocType(row?.applyType);
       setDetail(JSON.parse(row?.beforeApplyParams || '{}'));
       setUpdateDetail(JSON.parse(row?.afterApplyParams || '{}'));
@@ -94,12 +95,18 @@ const AbnormalApply = ({
   }, [row]);
 
   const handleCancel = () => {
-    setApplyModalOpen(false);
-    form.resetFields();
+    console.log(
+      'handleCancel==========>',
+      form || '6',
+      searchForm || '6',
+      MileageAndFeeForm || '6',
+    );
+    form?.resetFields();
     searchForm?.resetFields();
     MileageAndFeeForm?.resetFields();
     setDocType('');
     setRow({});
+    setApplyModalOpen(false);
   };
   const onSearchFinish = async (values: any) => {
     const { docType: type, docNo } = values;
