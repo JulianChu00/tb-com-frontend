@@ -5,7 +5,7 @@ import { message } from 'antd';
 import { Button, Space, Upload } from 'antd';
 import { Form, Row, Col, DatePicker, Input, InputNumber, Select, Modal } from 'antd';
 import type { RcFile, UploadFile } from 'antd/lib/upload';
-import { cloneDeep, concat, isEmpty } from 'lodash';
+import { cloneDeep, concat, filter, isEmpty } from 'lodash';
 import moment from 'moment';
 import { useEffect, useRef, useState } from 'react';
 
@@ -34,19 +34,32 @@ const NodeInfo = ({
       setDiffObj(compareObj);
     }
     const commonObj = !isEmpty(updateItem) ? updateItem : nodeItem;
-    const newAttachment =
-      (commonObj?.attachmentValue ?? '') +
-      (commonObj?.outboundAttachmentValue ?? '') +
-      (commonObj?.mileageAttachmentValue ?? '') +
-      (commonObj?.transportAttachmentValue ?? '');
-    setNum(newAttachment ? newAttachment?.split(';')?.length : 0);
+    const mileageAttachment: any = commonObj?.mileageAttachmentValue
+      ? commonObj?.mileageAttachmentValue?.split(';')
+      : [];
+    const outboundAttachment: any = commonObj?.outboundAttachmentValue
+      ? commonObj?.outboundAttachmentValue?.split(';')
+      : [];
+    const transportAttachment: any = commonObj?.transportAttachmentValue
+      ? commonObj?.transportAttachmentValue?.split(';')
+      : [];
+    const attachment: any = commonObj?.attachmentValue
+      ? commonObj?.attachmentValue?.split(';')
+      : [];
+    const newAttachment = concat(
+      commonObj?.attachmentValue?.split(';') || [],
+      commonObj?.outboundAttachmentValue?.split(';') || [],
+      commonObj?.mileageAttachmentValue?.split(';') || [],
+      commonObj?.transportAttachmentValue?.split(';') || [],
+    );
+    setNum(filter(newAttachment, (val) => !!val)?.length || 0);
   }, [nodeItem, updateItem]);
-  const oldAttachment =
-    (nodeItem?.attachmentValue ?? '') +
-    (nodeItem?.outboundAttachmentValue ?? '') +
-    (nodeItem?.mileageAttachmentValue ?? '') +
-    (nodeItem?.transportAttachmentValue ?? '');
-
+  const oldAttachment = concat(
+    nodeItem?.attachmentValue?.split(';') || [],
+    nodeItem?.outboundAttachmentValue?.split(';') || [],
+    nodeItem?.mileageAttachmentValue?.split(';') || [],
+    nodeItem?.transportAttachmentValue?.split(';') || [],
+  );
   const normFile = (e: any) => {
     if (Array.isArray(e)) {
       return e;
@@ -285,7 +298,7 @@ const NodeInfo = ({
               <Col className="border-right" span={8}>
                 <div>
                   附件：
-                  {oldAttachment ? (
+                  {filter(oldAttachment, (val) => !!val)?.length ? (
                     <a
                       onClick={() => {
                         uploadForm?.setFieldsValue(handleInitValue(nodeItem));
@@ -293,8 +306,7 @@ const NodeInfo = ({
                         setView(true);
                       }}
                     >
-                      {' '}
-                      查看：（{oldAttachment?.split(';')?.length}）
+                      查看：（{filter(oldAttachment, (val) => !!val)?.length}）
                     </a>
                   ) : (
                     '-'
@@ -531,6 +543,7 @@ const NodeInfo = ({
         title="附件预览"
         width={800}
         footer={null}
+        zIndex={999999}
         onCancel={() => setPreviewOpen(false)}
       >
         <img alt="example" style={{ width: '100%' }} src={previewImage} />
