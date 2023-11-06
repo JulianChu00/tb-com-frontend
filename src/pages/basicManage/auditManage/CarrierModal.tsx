@@ -51,7 +51,9 @@ export default function CarrierModal(props: any) {
             <Form.Item
               label="公司名称"
               name="carrierName"
-              className={Object.hasOwn(diffObj, 'carrierName') ? styles.diffKey : ''}
+              className={
+                Object.prototype.hasOwnProperty.call(diffObj, 'carrierName') ? styles.diffKey : ''
+              }
             >
               <Input maxLength={50} />
             </Form.Item>
@@ -60,7 +62,9 @@ export default function CarrierModal(props: any) {
             <Form.Item
               label="法人代表"
               name="legalPerson"
-              className={Object.hasOwn(diffObj, 'legalPerson') ? styles.diffKey : ''}
+              className={
+                Object.prototype.hasOwnProperty.call(diffObj, 'legalPerson') ? styles.diffKey : ''
+              }
             >
               <Input maxLength={50} />
             </Form.Item>
@@ -71,7 +75,11 @@ export default function CarrierModal(props: any) {
             <Form.Item
               label="注册时间"
               name="registrationTime"
-              className={Object.hasOwn(diffObj, 'registrationTime') ? styles.diffKey : ''}
+              className={
+                Object.prototype.hasOwnProperty.call(diffObj, 'registrationTime')
+                  ? styles.diffKey
+                  : ''
+              }
             >
               <DatePicker style={{ width: '100%' }} placeholder="" />
             </Form.Item>
@@ -80,7 +88,11 @@ export default function CarrierModal(props: any) {
             <Form.Item
               label="注册资金"
               name="registrationMoney"
-              className={Object.hasOwn(diffObj, 'registrationMoney') ? styles.diffKey : ''}
+              className={
+                Object.prototype.hasOwnProperty.call(diffObj, 'registrationMoney')
+                  ? styles.diffKey
+                  : ''
+              }
             >
               <Input maxLength={50} />
             </Form.Item>
@@ -91,7 +103,9 @@ export default function CarrierModal(props: any) {
             <Form.Item
               label="公司地址"
               name="address"
-              className={Object.hasOwn(diffObj, 'address') ? styles.diffKey : ''}
+              className={
+                Object.prototype.hasOwnProperty.call(diffObj, 'address') ? styles.diffKey : ''
+              }
             >
               <Input maxLength={50} />
             </Form.Item>
@@ -100,7 +114,9 @@ export default function CarrierModal(props: any) {
             <Form.Item
               label="联系电话"
               name="phone"
-              className={Object.hasOwn(diffObj, 'phone') ? styles.diffKey : ''}
+              className={
+                Object.prototype.hasOwnProperty.call(diffObj, 'phone') ? styles.diffKey : ''
+              }
             >
               <Input />
             </Form.Item>
@@ -111,7 +127,11 @@ export default function CarrierModal(props: any) {
             <Form.Item
               label="合作状态"
               name="contractStatus"
-              className={Object.hasOwn(diffObj, 'contractStatus') ? styles.diffKey : ''}
+              className={
+                Object.prototype.hasOwnProperty.call(diffObj, 'contractStatus')
+                  ? styles.diffKey
+                  : ''
+              }
             >
               {/* 0 进行中  1 合作终止  2 审核中*/}
               <Switch defaultChecked={editItem.contractStatus == '0'} />
@@ -126,7 +146,9 @@ export default function CarrierModal(props: any) {
             <Form.Item
               label="公司资质"
               name="qualification"
-              className={Object.hasOwn(diffObj, 'qualification') ? styles.diffKey : ''}
+              className={
+                Object.prototype.hasOwnProperty.call(diffObj, 'qualification') ? styles.diffKey : ''
+              }
             >
               <Input maxLength={50} />
             </Form.Item>
@@ -136,8 +158,8 @@ export default function CarrierModal(props: any) {
               label="合同有效期"
               name="contractTime"
               className={
-                Object.hasOwn(diffObj, 'contractStartTime') ||
-                Object.hasOwn(diffObj, 'contractEndTime')
+                Object.prototype.hasOwnProperty.call(diffObj, 'contractStartTime') ||
+                Object.prototype.hasOwnProperty.call(diffObj, 'contractEndTime')
                   ? styles.diffKey
                   : ''
               }
@@ -151,7 +173,11 @@ export default function CarrierModal(props: any) {
             <Form.Item
               label="营业执照"
               name="businessLicenseFileId"
-              className={Object.hasOwn(diffObj, 'businessLicenseFileId') ? styles.diffKey : ''}
+              className={
+                Object.prototype.hasOwnProperty.call(diffObj, 'businessLicenseFileId')
+                  ? styles.diffKey
+                  : ''
+              }
             >
               {editItem.businessLicenseFileId ? (
                 businessLicenseError ? (
@@ -177,7 +203,11 @@ export default function CarrierModal(props: any) {
             <Form.Item
               label="道路运输许可证"
               name="transportPermitFileId"
-              className={Object.hasOwn(diffObj, 'transportPermitFileId') ? styles.diffKey : ''}
+              className={
+                Object.prototype.hasOwnProperty.call(diffObj, 'transportPermitFileId')
+                  ? styles.diffKey
+                  : ''
+              }
             >
               {editItem.transportPermitFileId ? (
                 transportPermitError ? (
@@ -206,7 +236,7 @@ export default function CarrierModal(props: any) {
               label="备注"
               name="remark"
               className={`${styles.textarea}, ${
-                Object.hasOwn(diffObj, 'remark') ? styles.diffKey : ''
+                Object.prototype.hasOwnProperty.call(diffObj, 'remark') ? styles.diffKey : ''
               }`}
             >
               <TextArea maxLength={1000} placeholder="备注（不超过1000字）" />
