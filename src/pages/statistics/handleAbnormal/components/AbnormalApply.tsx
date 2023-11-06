@@ -89,6 +89,7 @@ const AbnormalApply = ({ applyModalOpen, setApplyModalOpen, readOnly, row, setRo
   const handleCancel = () => {
     setApplyModalOpen(false);
     form.resetFields();
+    searchForm?.resetFields();
     MileageAndFeeForm?.resetFields();
     setDocType('');
     setRow({});
