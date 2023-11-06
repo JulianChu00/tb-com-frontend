@@ -33,7 +33,9 @@ export default function CarrierModal(props: any) {
             <Form.Item
               label="姓名"
               name="name"
-              className={Object.hasOwn(diffObj, 'name') ? styles.diffKey : ''}
+              className={
+                Object.prototype.hasOwnProperty.call(diffObj, 'name') ? styles.diffKey : ''
+              }
             >
               <Input />
             </Form.Item>
@@ -42,7 +44,9 @@ export default function CarrierModal(props: any) {
             <Form.Item
               label="手机号"
               name="phone"
-              className={Object.hasOwn(diffObj, 'phone') ? styles.diffKey : ''}
+              className={
+                Object.prototype.hasOwnProperty.call(diffObj, 'phone') ? styles.diffKey : ''
+              }
             >
               <Input />
             </Form.Item>
@@ -53,7 +57,9 @@ export default function CarrierModal(props: any) {
             <Form.Item
               label="身份证号"
               name="idCard"
-              className={Object.hasOwn(diffObj, 'idCard') ? styles.diffKey : ''}
+              className={
+                Object.prototype.hasOwnProperty.call(diffObj, 'idCard') ? styles.diffKey : ''
+              }
             >
               <Input />
             </Form.Item>
@@ -62,7 +68,9 @@ export default function CarrierModal(props: any) {
             <Form.Item
               label="出生日期"
               name="birth"
-              className={Object.hasOwn(diffObj, 'birth') ? styles.diffKey : ''}
+              className={
+                Object.prototype.hasOwnProperty.call(diffObj, 'birth') ? styles.diffKey : ''
+              }
             >
               <Input />
             </Form.Item>
@@ -73,7 +81,9 @@ export default function CarrierModal(props: any) {
             <Form.Item
               label="所属公司"
               name="company"
-              className={Object.hasOwn(diffObj, 'company') ? styles.diffKey : ''}
+              className={
+                Object.prototype.hasOwnProperty.call(diffObj, 'company') ? styles.diffKey : ''
+              }
             >
               <Input />
             </Form.Item>
@@ -82,7 +92,11 @@ export default function CarrierModal(props: any) {
             <Form.Item
               label="服务业务类型"
               name="businessTypeList"
-              className={Object.hasOwn(diffObj, 'businessTypeList') ? styles.diffKey : ''}
+              className={
+                Object.prototype.hasOwnProperty.call(diffObj, 'businessTypeList')
+                  ? styles.diffKey
+                  : ''
+              }
             >
               <Input />
             </Form.Item>
@@ -93,7 +107,9 @@ export default function CarrierModal(props: any) {
             <Form.Item
               label="隶属关系"
               name="relations"
-              className={Object.hasOwn(diffObj, 'relations') ? styles.diffKey : ''}
+              className={
+                Object.prototype.hasOwnProperty.call(diffObj, 'relations') ? styles.diffKey : ''
+              }
             >
               <Input />
             </Form.Item>
@@ -102,7 +118,9 @@ export default function CarrierModal(props: any) {
             <Form.Item
               label="驾龄"
               name="driverTime"
-              className={Object.hasOwn(diffObj, 'driverTime') ? styles.diffKey : ''}
+              className={
+                Object.prototype.hasOwnProperty.call(diffObj, 'driverTime') ? styles.diffKey : ''
+              }
             >
               <Input />
             </Form.Item>
@@ -113,7 +131,9 @@ export default function CarrierModal(props: any) {
             <Form.Item
               label="籍贯"
               name="place"
-              className={Object.hasOwn(diffObj, 'place') ? styles.diffKey : ''}
+              className={
+                Object.prototype.hasOwnProperty.call(diffObj, 'place') ? styles.diffKey : ''
+              }
             >
               <Input />
             </Form.Item>
@@ -122,7 +142,9 @@ export default function CarrierModal(props: any) {
             <Form.Item
               label="账号类型"
               name="userTypeValue"
-              className={Object.hasOwn(diffObj, 'userTypeValue') ? styles.diffKey : ''}
+              className={
+                Object.prototype.hasOwnProperty.call(diffObj, 'userTypeValue') ? styles.diffKey : ''
+              }
             >
               <Input />
             </Form.Item>
@@ -133,7 +155,9 @@ export default function CarrierModal(props: any) {
             <Form.Item
               label="照片"
               name="pictureFileId"
-              className={Object.hasOwn(diffObj, 'pictureFileId') ? styles.diffKey : ''}
+              className={
+                Object.prototype.hasOwnProperty.call(diffObj, 'pictureFileId') ? styles.diffKey : ''
+              }
             >
               {editItem.pictureFileId ? (
                 <Image
