@@ -86,24 +86,19 @@ const AbnormalApply = ({
     getUserRegionList();
   }, []);
   useEffect(() => {
-    if (!isEmpty(row)) {
-      console.log(row);
+    if (row) {
       setDocType(row?.applyType);
       setDetail(JSON.parse(row?.beforeApplyParams || '{}'));
       setUpdateDetail(JSON.parse(row?.afterApplyParams || '{}'));
     }
   }, [row]);
+  useEffect(() => {
+    form?.resetFields();
+    MileageAndFeeForm?.resetFields();
+  }, [docType]);
 
   const handleCancel = () => {
-    console.log(
-      'handleCancel==========>',
-      form || '6',
-      searchForm || '6',
-      MileageAndFeeForm || '6',
-    );
-    form?.resetFields();
     searchForm?.resetFields();
-    MileageAndFeeForm?.resetFields();
     setDocType('');
     setRow({});
     setApplyModalOpen(false);
