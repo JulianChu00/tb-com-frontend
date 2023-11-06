@@ -34,18 +34,6 @@ const NodeInfo = ({
       setDiffObj(compareObj);
     }
     const commonObj = !isEmpty(updateItem) ? updateItem : nodeItem;
-    const mileageAttachment: any = commonObj?.mileageAttachmentValue
-      ? commonObj?.mileageAttachmentValue?.split(';')
-      : [];
-    const outboundAttachment: any = commonObj?.outboundAttachmentValue
-      ? commonObj?.outboundAttachmentValue?.split(';')
-      : [];
-    const transportAttachment: any = commonObj?.transportAttachmentValue
-      ? commonObj?.transportAttachmentValue?.split(';')
-      : [];
-    const attachment: any = commonObj?.attachmentValue
-      ? commonObj?.attachmentValue?.split(';')
-      : [];
     const newAttachment = concat(
       commonObj?.attachmentValue?.split(';') || [],
       commonObj?.outboundAttachmentValue?.split(';') || [],
