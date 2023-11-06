@@ -384,6 +384,7 @@ const Index = (props) => {
           return getAbnormalManage(formParams);
         }}
       />
+      {/* {applyModalOpen ? <AbnormalApply {...applyProps} /> : null} */}
       <AbnormalApply {...applyProps} />
     </GridContent>
   );
