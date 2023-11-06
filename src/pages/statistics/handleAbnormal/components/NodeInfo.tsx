@@ -41,7 +41,9 @@ const NodeInfo = ({
       commonObj?.transportAttachmentValue?.split(';') || [],
     );
     setNum(filter(newAttachment, (val) => !!val)?.length || 0);
-  }, [nodeItem, updateItem]);
+    form?.resetFields();
+    uploadForm?.resetFields();
+  }, [form, uploadForm, nodeItem, updateItem]);
   const oldAttachment = concat(
     nodeItem?.attachmentValue?.split(';') || [],
     nodeItem?.outboundAttachmentValue?.split(';') || [],
@@ -53,7 +55,7 @@ const NodeInfo = ({
       return e;
     }
     const fileList = e?.fileList?.map((val: any) => {
-      if (!val.status || (val.status === 'done' && val.response?.code != 200)) {
+      if (!val.status || (val.status === 'done' && val.response && val.response?.code != 200)) {
         return {
           ...val,
           status: 'error',
@@ -101,7 +103,7 @@ const NodeInfo = ({
       const { fileList } = file;
       if (fileList.some((val) => !val?.status || val?.status !== 'done')) return;
       fileList.forEach((val) => {
-        if (val?.status === 'done' && val?.response?.code != 200) {
+        if (val.status === 'done' && val.response && val.response?.code != 200) {
           message.error(val?.response?.msg || '上传失败');
         }
       });
