@@ -207,7 +207,9 @@ const NodeInfo = ({
               <Col className="border-row" span={8}>
                 <Form.Item
                   name="timeValue"
-                  className={Object.hasOwn(diffObj, 'timeValue') ? 'diffKey' : ''}
+                  className={
+                    Object.prototype.hasOwnProperty.call(diffObj, 'timeValue') ? 'diffKey' : ''
+                  }
                 >
                   <DatePicker
                     id="timeValue"
@@ -230,7 +232,9 @@ const NodeInfo = ({
               <Col className="border-row" span={8}>
                 <Form.Item
                   name="addressValue"
-                  className={Object.hasOwn(diffObj, 'addressValue') ? 'diffKey' : ''}
+                  className={
+                    Object.prototype.hasOwnProperty.call(diffObj, 'addressValue') ? 'diffKey' : ''
+                  }
                 >
                   <Input placeholder="请输入" style={{ width: '100%' }} disabled={readOnly} />
                 </Form.Item>
@@ -248,7 +252,9 @@ const NodeInfo = ({
               <Col className="border-row" span={8}>
                 <Form.Item
                   name="mileageValue"
-                  className={Object.hasOwn(diffObj, 'mileageValue') ? 'diffKey' : ''}
+                  className={
+                    Object.prototype.hasOwnProperty.call(diffObj, 'mileageValue') ? 'diffKey' : ''
+                  }
                 >
                   <InputNumber
                     style={{ width: '100%' }}
@@ -271,7 +277,11 @@ const NodeInfo = ({
               <Col className="border-row" span={8}>
                 <Form.Item
                   name="orderGoodsValue"
-                  className={Object.hasOwn(diffObj, 'orderGoodsValue') ? 'diffKey' : ''}
+                  className={
+                    Object.prototype.hasOwnProperty.call(diffObj, 'orderGoodsValue')
+                      ? 'diffKey'
+                      : ''
+                  }
                 >
                   <Input
                     style={{ width: '100%' }}
@@ -316,7 +326,14 @@ const NodeInfo = ({
               <Col className="border-right" span={8}>
                 <Form.Item
                   name="attachmentValue"
-                  className={Object.hasOwn(diffObj, 'orderType') ? 'diffKey' : ''}
+                  className={
+                    Object.prototype.hasOwnProperty.call(diffObj, 'attachmentValue') ||
+                    Object.prototype.hasOwnProperty.call(diffObj, 'outboundAttachmentValue') ||
+                    Object.prototype.hasOwnProperty.call(diffObj, 'transportAttachmentValue') ||
+                    Object.prototype.hasOwnProperty.call(diffObj, 'mileageAttachmentValue')
+                      ? 'diffKey'
+                      : ''
+                  }
                 >
                   <div>
                     附件：

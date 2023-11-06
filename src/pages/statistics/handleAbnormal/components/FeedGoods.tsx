@@ -37,7 +37,7 @@ const FeedGoods = ({ readOnly, allFeedType, goodItem = {}, updateItem }: any) =>
         <Col className="border-row" span={8}>
           <Form.Item
             name="goodsType"
-            className={Object.hasOwn(diffObj, 'goodsType') ? 'diffKey' : ''}
+            className={Object.prototype.hasOwnProperty.call(diffObj, 'goodsType') ? 'diffKey' : ''}
           >
             <Select
               showSearch
@@ -58,7 +58,9 @@ const FeedGoods = ({ readOnly, allFeedType, goodItem = {}, updateItem }: any) =>
         <Col className="border-row" span={8}>
           <Form.Item
             name="goodsAvgWeight"
-            className={Object.hasOwn(diffObj, 'goodsAvgWeight') ? 'diffKey' : ''}
+            className={
+              Object.prototype.hasOwnProperty.call(diffObj, 'goodsAvgWeight') ? 'diffKey' : ''
+            }
           >
             <InputNumber
               disabled={readOnly}
@@ -77,7 +79,9 @@ const FeedGoods = ({ readOnly, allFeedType, goodItem = {}, updateItem }: any) =>
         <Col className="border-row" span={8}>
           <Form.Item
             name="lossQuantity"
-            className={Object.hasOwn(diffObj, 'lossQuantity') ? 'diffKey' : ''}
+            className={
+              Object.prototype.hasOwnProperty.call(diffObj, 'lossQuantity') ? 'diffKey' : ''
+            }
           >
             <InputNumber
               disabled={readOnly}
@@ -94,7 +98,10 @@ const FeedGoods = ({ readOnly, allFeedType, goodItem = {}, updateItem }: any) =>
           <div>{goodItem?.remark || '-'}</div>
         </Col>
         <Col className="border-row" span={8}>
-          <Form.Item name="remark" className={Object.hasOwn(diffObj, 'remark') ? 'diffKey' : ''}>
+          <Form.Item
+            name="remark"
+            className={Object.prototype.hasOwnProperty.call(diffObj, 'remark') ? 'diffKey' : ''}
+          >
             <Input disabled={readOnly} style={{ width: '100%' }} placeholder="请输入" />
           </Form.Item>
         </Col>

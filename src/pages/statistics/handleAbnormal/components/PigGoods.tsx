@@ -37,7 +37,7 @@ const PigGoods = ({ readOnly, allPigType, goodItem = {}, updateItem }: any) => {
         <Col className="border-row" span={8}>
           <Form.Item
             name="goodsType"
-            className={Object.hasOwn(diffObj, 'goodsType') ? 'diffKey' : ''}
+            className={Object.prototype.hasOwnProperty.call(diffObj, 'goodsType') ? 'diffKey' : ''}
           >
             <Select
               disabled={readOnly}
@@ -59,7 +59,9 @@ const PigGoods = ({ readOnly, allPigType, goodItem = {}, updateItem }: any) => {
         <Col className="border-row" span={8}>
           <Form.Item
             name="goodsNumber"
-            className={Object.hasOwn(diffObj, 'goodsNumber') ? 'diffKey' : ''}
+            className={
+              Object.prototype.hasOwnProperty.call(diffObj, 'goodsNumber') ? 'diffKey' : ''
+            }
           >
             <InputNumber
               style={{ width: '100%' }}
@@ -79,7 +81,9 @@ const PigGoods = ({ readOnly, allPigType, goodItem = {}, updateItem }: any) => {
         <Col className="border-row" span={8}>
           <Form.Item
             name="goodsAvgWeight"
-            className={Object.hasOwn(diffObj, 'goodsAvgWeight') ? 'diffKey' : ''}
+            className={
+              Object.prototype.hasOwnProperty.call(diffObj, 'goodsAvgWeight') ? 'diffKey' : ''
+            }
           >
             <InputNumber
               style={{ width: '100%' }}
@@ -99,7 +103,9 @@ const PigGoods = ({ readOnly, allPigType, goodItem = {}, updateItem }: any) => {
         <Col className="border-row" span={8}>
           <Form.Item
             name="deathQuantity"
-            className={Object.hasOwn(diffObj, 'deathQuantity') ? 'diffKey' : ''}
+            className={
+              Object.prototype.hasOwnProperty.call(diffObj, 'deathQuantity') ? 'diffKey' : ''
+            }
           >
             <InputNumber
               style={{ width: '100%' }}
@@ -119,7 +125,9 @@ const PigGoods = ({ readOnly, allPigType, goodItem = {}, updateItem }: any) => {
         <Col className="border-row" span={8}>
           <Form.Item
             name="lackQuantity"
-            className={Object.hasOwn(diffObj, 'lackQuantity') ? 'diffKey' : ''}
+            className={
+              Object.prototype.hasOwnProperty.call(diffObj, 'lackQuantity') ? 'diffKey' : ''
+            }
           >
             <InputNumber
               style={{ width: '100%' }}
@@ -137,7 +145,10 @@ const PigGoods = ({ readOnly, allPigType, goodItem = {}, updateItem }: any) => {
           <div>{goodItem?.remark || '-'}</div>
         </Col>
         <Col className="border-row" span={8}>
-          <Form.Item name="remark" className={Object.hasOwn(diffObj, 'remark') ? 'diffKey' : ''}>
+          <Form.Item
+            name="remark"
+            className={Object.prototype.hasOwnProperty.call(diffObj, 'remark') ? 'diffKey' : ''}
+          >
             <Input placeholder="请输入" style={{ width: '100%' }} disabled={readOnly} />
           </Form.Item>
         </Col>
