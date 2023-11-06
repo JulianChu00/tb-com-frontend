@@ -133,7 +133,11 @@ const MileageAndFee = ({
           <Col className="border-row" span={8}>
             <Form.Item
               name="freightAttributionId"
-              className={Object.hasOwn(diffObj, 'freightAttributionId') ? 'diffKey' : ''}
+              className={
+                Object.prototype.hasOwnProperty.call(diffObj, 'freightAttributionId')
+                  ? 'diffKey'
+                  : ''
+              }
             >
               <Select
                 disabled={readOnly}
@@ -157,7 +161,9 @@ const MileageAndFee = ({
           <Col className="border-row" span={8}>
             <Form.Item
               name="fillInMileage"
-              className={Object.hasOwn(diffObj, 'fillInMileage') ? 'diffKey' : ''}
+              className={
+                Object.prototype.hasOwnProperty.call(diffObj, 'fillInMileage') ? 'diffKey' : ''
+              }
             >
               <InputNumber
                 style={{ width: '100%' }}
@@ -176,7 +182,11 @@ const MileageAndFee = ({
           <Col className="border-row" span={8}>
             <Form.Item
               name="loadedVehicleMileage"
-              className={Object.hasOwn(diffObj, 'loadedVehicleMileage') ? 'diffKey' : ''}
+              className={
+                Object.prototype.hasOwnProperty.call(diffObj, 'loadedVehicleMileage')
+                  ? 'diffKey'
+                  : ''
+              }
             >
               <InputNumber
                 style={{ width: '100%' }}
@@ -195,7 +205,9 @@ const MileageAndFee = ({
           <Col className="border-row" span={8}>
             <Form.Item
               name="settlementMileage"
-              className={Object.hasOwn(diffObj, 'settlementMileage') ? 'diffKey' : ''}
+              className={
+                Object.prototype.hasOwnProperty.call(diffObj, 'settlementMileage') ? 'diffKey' : ''
+              }
             >
               <InputNumber
                 style={{ width: '100%' }}
@@ -214,7 +226,9 @@ const MileageAndFee = ({
           <Col className="border-row" span={8}>
             <Form.Item
               name="navigationMileage"
-              className={Object.hasOwn(diffObj, 'navigationMileage') ? 'diffKey' : ''}
+              className={
+                Object.prototype.hasOwnProperty.call(diffObj, 'navigationMileage') ? 'diffKey' : ''
+              }
             >
               <InputNumber
                 style={{ width: '100%' }}
@@ -233,7 +247,11 @@ const MileageAndFee = ({
           <Col className="border-row" span={8}>
             <Form.Item
               name="loadedVehicleNavigationMileage"
-              className={Object.hasOwn(diffObj, 'loadedVehicleNavigationMileage') ? 'diffKey' : ''}
+              className={
+                Object.prototype.hasOwnProperty.call(diffObj, 'loadedVehicleNavigationMileage')
+                  ? 'diffKey'
+                  : ''
+              }
             >
               <InputNumber
                 style={{ width: '100%' }}
@@ -252,7 +270,9 @@ const MileageAndFee = ({
           <Col className="border-row" span={8}>
             <Form.Item
               name="gpsFullMileage"
-              className={Object.hasOwn(diffObj, 'gpsFullMileage') ? 'diffKey' : ''}
+              className={
+                Object.prototype.hasOwnProperty.call(diffObj, 'gpsFullMileage') ? 'diffKey' : ''
+              }
             >
               <InputNumber
                 style={{ width: '100%' }}
@@ -271,7 +291,11 @@ const MileageAndFee = ({
           <Col className="border-row" span={8}>
             <Form.Item
               name="gpsLoadedVehicleMileage"
-              className={Object.hasOwn(diffObj, 'gpsLoadedVehicleMileage') ? 'diffKey' : ''}
+              className={
+                Object.prototype.hasOwnProperty.call(diffObj, 'gpsLoadedVehicleMileage')
+                  ? 'diffKey'
+                  : ''
+              }
             >
               <InputNumber
                 style={{ width: '100%' }}
@@ -290,7 +314,9 @@ const MileageAndFee = ({
           <Col className="border-row" span={8}>
             <Form.Item
               name="costCenter"
-              className={Object.hasOwn(diffObj, 'costCenter') ? 'diffKey' : ''}
+              className={
+                Object.prototype.hasOwnProperty.call(diffObj, 'costCenter') ? 'diffKey' : ''
+              }
             >
               <Input
                 disabled={readOnly}
@@ -318,7 +344,9 @@ const MileageAndFee = ({
           <Col className="border-row" span={8}>
             <Form.Item
               name="nodeRemark"
-              className={Object.hasOwn(diffObj, 'nodeRemark') ? 'diffKey' : ''}
+              className={
+                Object.prototype.hasOwnProperty.call(diffObj, 'nodeRemark') ? 'diffKey' : ''
+              }
             >
               <Input style={{ width: '100%' }} placeholder="请输入" disabled={readOnly} />
             </Form.Item>
@@ -332,7 +360,9 @@ const MileageAndFee = ({
           <Col className="border-row" span={8}>
             <Form.Item
               name="feeRemark"
-              className={Object.hasOwn(diffObj, 'feeRemark') ? 'diffKey' : ''}
+              className={
+                Object.prototype.hasOwnProperty.call(diffObj, 'feeRemark') ? 'diffKey' : ''
+              }
             >
               <Input style={{ width: '100%' }} placeholder="请输入" disabled={readOnly} />
             </Form.Item>
@@ -346,7 +376,9 @@ const MileageAndFee = ({
           <Col className="border-row" span={8}>
             <Form.Item
               name="transportInfo"
-              className={Object.hasOwn(diffObj, 'transportInfo') ? 'diffKey' : ''}
+              className={
+                Object.prototype.hasOwnProperty.call(diffObj, 'transportInfo') ? 'diffKey' : ''
+              }
             >
               <Input style={{ width: '100%' }} placeholder="请输入" disabled={readOnly} />
             </Form.Item>

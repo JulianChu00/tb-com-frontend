@@ -75,7 +75,9 @@ const Order = ({
             <Col className="border-row" span={8}>
               <Form.Item
                 name="orderType"
-                className={Object.hasOwn(diffObj, 'orderType') ? 'diffKey' : ''}
+                className={
+                  Object.prototype.hasOwnProperty.call(diffObj, 'orderType') ? 'diffKey' : ''
+                }
               >
                 <Select
                   showSearch
@@ -100,7 +102,9 @@ const Order = ({
             <Col className="border-row" span={8}>
               <Form.Item
                 name="loadingFarm"
-                className={Object.hasOwn(diffObj, 'loadingFarm') ? 'diffKey' : ''}
+                className={
+                  Object.prototype.hasOwnProperty.call(diffObj, 'loadingFarm') ? 'diffKey' : ''
+                }
               >
                 <Cascader
                   style={{ width: '100%' }}
@@ -124,7 +128,9 @@ const Order = ({
             <Col className="border-row" span={8}>
               <Form.Item
                 name="unloadingFarm"
-                className={Object.hasOwn(diffObj, 'unloadingFarm') ? 'diffKey' : ''}
+                className={
+                  Object.prototype.hasOwnProperty.call(diffObj, 'unloadingFarm') ? 'diffKey' : ''
+                }
               >
                 <Cascader
                   style={{ width: '100%' }}
@@ -148,7 +154,9 @@ const Order = ({
             <Col className="border-row" span={8}>
               <Form.Item
                 name="loadingTime"
-                className={Object.hasOwn(diffObj, 'loadingTime') ? 'diffKey' : ''}
+                className={
+                  Object.prototype.hasOwnProperty.call(diffObj, 'loadingTime') ? 'diffKey' : ''
+                }
               >
                 <DatePicker
                   id="loadingTime"
@@ -168,7 +176,11 @@ const Order = ({
             <Col className="border-row" span={8}>
               <Form.Item
                 name="freightAttributionId"
-                className={Object.hasOwn(diffObj, 'freightAttributionId') ? 'diffKey' : ''}
+                className={
+                  Object.prototype.hasOwnProperty.call(diffObj, 'freightAttributionId')
+                    ? 'diffKey'
+                    : ''
+                }
               >
                 <Select
                   disabled={readOnly}
@@ -193,7 +205,7 @@ const Order = ({
             <Col className="border-row" span={8}>
               <Form.Item
                 name="deptNo"
-                className={Object.hasOwn(diffObj, 'deptNo') ? 'diffKey' : ''}
+                className={Object.prototype.hasOwnProperty.call(diffObj, 'deptNo') ? 'diffKey' : ''}
               >
                 <Select
                   disabled={readOnly}
@@ -217,7 +229,7 @@ const Order = ({
             <Col className="border-row" span={8}>
               <Form.Item
                 name="remark"
-                className={Object.hasOwn(diffObj, 'remark') ? 'diffKey' : ''}
+                className={Object.prototype.hasOwnProperty.call(diffObj, 'remark') ? 'diffKey' : ''}
               >
                 <Input placeholder="请输入" disabled={readOnly} style={{ width: '100%' }} />
               </Form.Item>
