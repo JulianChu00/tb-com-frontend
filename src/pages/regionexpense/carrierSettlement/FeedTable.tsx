@@ -396,9 +396,15 @@ function FeedTable(props: any, ref: any) {
     queryParams.pageSize = 99999999;
     queryParams.pageNum = 1;
     setExportLoading(true);
+    let params = queryParams;
+    if (selectedRowKeys && selectedRowKeys.length) {
+      params = {
+        settleIdList: selectedRowKeys.join(','),
+      };
+    }
     exportData(
       '/logistics/settle/carrier/feed/batchExport',
-      { ...queryParams },
+      { ...params },
       setExportLoading,
       `承运商-饲料结算单-${getCurrentDate('MMDD')}.xlsx`,
     );
@@ -615,6 +621,14 @@ function FeedTable(props: any, ref: any) {
       isEdited = JSON.stringify(initData) !== JSON.stringify(currentRow);
       if (isEdited) {
         dataParams = [restRecord];
+      }
+    } else if (selectedRows && selectedRows.length) {
+      // 整体数据是否被修改过
+      isEdited = JSON.stringify(selectedRows) !== JSON.stringify(initTableData);
+      // 找出修改过的数据
+      if (isEdited) {
+        const isEditData = selectedRows.filter((it) => it.isEdit);
+        dataParams = isEditData;
       }
     } else {
       // 整体数据是否被修改过

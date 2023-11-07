@@ -72,7 +72,7 @@ export default function Index() {
       title: '申请人员',
       width: 100,
       ellipsis: true,
-      dataIndex: 'submitName',
+      dataIndex: 'submitNoName',
       initialValue: '0',
       search: false,
     },
