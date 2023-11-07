@@ -200,7 +200,7 @@ const AbnormalApply = ({
               name="docNo"
               rules={[{ required: true, message: '请输入单据号' }]}
             >
-              <Input style={{ width: '100%' }} placeholder="请输入" allowClear={true} />
+              <Input style={{ minWidth: 300 }} placeholder="请输入" allowClear={true} />
             </Form.Item>
 
             <Form.Item>
