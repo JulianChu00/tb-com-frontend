@@ -451,9 +451,15 @@ function PigTable(props: any, ref: any) {
     queryParams.pageSize = 99999999;
     queryParams.pageNum = 1;
     setExportLoading(true);
+    let params = queryParams;
+    if (selectedRowKeys && selectedRowKeys.length) {
+      params = {
+        settleIdList: selectedRowKeys.join(','),
+      };
+    }
     exportData(
       '/logistics/settle/customer/pig/batchExport',
-      { ...queryParams },
+      { ...params },
       setExportLoading,
       `大区中心结算-生猪结算单-${getCurrentDate('MMDD')}.xlsx`,
     );

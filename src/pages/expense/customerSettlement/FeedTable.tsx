@@ -3,7 +3,7 @@
  * @Description:客户结算单-饲料
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2023-10-27 14:27:00
+ * @LastEditTime: 2023-11-01 11:05:08
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -446,9 +446,15 @@ function FeedTable(props: any, ref: any) {
     queryParams.pageSize = 99999999;
     queryParams.pageNum = 1;
     setExportLoading(true);
+    let params = queryParams;
+    if (selectedRowKeys && selectedRowKeys.length) {
+      params = {
+        settleIdList: selectedRowKeys.join(','),
+      };
+    }
     exportData(
       '/logistics/settle/customer/feed/batchExport',
-      { ...queryParams },
+      { ...params },
       setExportLoading,
       `客户-饲料结算单-${getCurrentDate('MMDD')}.xlsx`,
     );
@@ -563,6 +569,14 @@ function FeedTable(props: any, ref: any) {
       isEdited = JSON.stringify(restRecord) !== JSON.stringify(currentRowInitData);
       if (isEdited) {
         dataParams = [restRecord];
+      }
+    } else if (selectedRows && selectedRows.length) {
+      // 整体数据是否被修改过
+      isEdited = JSON.stringify(selectedRows) !== JSON.stringify(initTableData);
+      // 找出修改过的数据
+      if (isEdited) {
+        const isEditData = selectedRows.filter((it) => it.isEdit);
+        dataParams = isEditData;
       }
     } else {
       // 整体数据是否被修改过

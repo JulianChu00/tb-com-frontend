@@ -392,9 +392,15 @@ function FeedTable(props: any, ref: any) {
     queryParams.pageSize = 99999999;
     queryParams.pageNum = 1;
     setExportLoading(true);
+    let params = queryParams;
+    if (selectedRowKeys && selectedRowKeys.length) {
+      params = {
+        settleIdList: selectedRowKeys.join(','),
+      };
+    }
     exportData(
       '/logistics/settle/carrier/feed/batchExport',
-      { ...queryParams },
+      { ...params },
       setExportLoading,
       `承运商-饲料结算单-${getCurrentDate('MMDD')}.xlsx`,
     );
@@ -563,6 +569,14 @@ function FeedTable(props: any, ref: any) {
       isEdited = JSON.stringify(restRecord) !== JSON.stringify(currentRowInitData);
       if (isEdited) {
         dataParams = [restRecord];
+      }
+    } else if (selectedRows && selectedRows.length) {
+      // 整体数据是否被修改过
+      isEdited = JSON.stringify(selectedRows) !== JSON.stringify(initTableData);
+      // 找出修改过的数据
+      if (isEdited) {
+        const isEditData = selectedRows.filter((it) => it.isEdit);
+        dataParams = isEditData;
       }
     } else {
       // 整体数据是否被修改过
@@ -912,7 +926,7 @@ function FeedTable(props: any, ref: any) {
       render: (text: string, record: any) => {
         const { stateCode } = record;
         const isZHB = [1, 2].includes(stateCode) && isZHBCheck;
-        const isCWB = [3, 4,5,6].includes(stateCode) && isCWBCheck;
+        const isCWB = [3, 4, 5, 6].includes(stateCode) && isCWBCheck;
         if (record.id === editRowkey && (isZHB || isCWB)) {
           return (
             <DatePicker
@@ -926,8 +940,7 @@ function FeedTable(props: any, ref: any) {
             />
           );
         }
-        return <span>{record.settleMonth?moment(record.settleMonth).format('YY-MM'):''}</span>;
-
+        return <span>{record.settleMonth ? moment(record.settleMonth).format('YY-MM') : ''}</span>;
       },
     },
     {

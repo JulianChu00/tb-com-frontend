@@ -62,6 +62,8 @@ const App: React.FC = (props: any) => {
         };
       });
       setList(dataList);
+    } else {
+      setList(data);
     }
   }, [data]);
 
