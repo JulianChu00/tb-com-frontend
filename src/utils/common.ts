@@ -487,7 +487,7 @@ export const PAGE_PROPS = {
   defaultPageSize: 20,
   size: 'small',
   showSizeChanger: true,
-  pageSizeOptions:[20,50,100,500,1000,2000]
+  pageSizeOptions: [20, 50, 100, 500, 1000, 2000]
 };
 export const driverStatusList = [
   { label: '司机待接单', value: '1' },
@@ -498,6 +498,6 @@ export const driverStatusList = [
   { label: '订单已失效', value: '6' },
 ]
 export const docType = {
-  'order': '订单',
-  'transport': '运输单'
+  '1': '订单',
+  '2': '运输单'
 }

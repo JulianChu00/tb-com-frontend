@@ -1342,9 +1342,15 @@ export default function OrderListManage(props: any) {
     }
     setExportLoading(true);
     queryParams.pageSize = 99999999;
+    let params = queryParams;
+    if (selectedRowKeys && selectedRowKeys.length) {
+      params = {
+        ids: selectedRowKeys.join(','),
+      };
+    }
     exportData(
       '/logistics/order/exportList',
-      { ...queryParams },
+      { ...params },
       setExportLoading,
       `订单数据-${getCurrentDate('MMDD')}-${orderTypeList[queryParams.orderType ?? '0']}.xlsx`,
     );
@@ -1899,7 +1905,7 @@ export default function OrderListManage(props: any) {
           formParams.unloadingFarm = unloadingFarm?.slice(-1)?.[0]?.label || '';
           formParams.loadingFarm = loadingFarm?.slice(-1)?.[0]?.label || '';
           formParams.pageNum = params.current ? params.current : 0;
-          formParams.pageSize = params.pageSize ? params.pageSize : 10;
+          formParams.pageSize = params.pageSize ? params.pageSize : 20;
           if (deptNo) formParams.deptNo = deptNo;
           if (formParams.createBy) formParams.createBy = formParams.createBy.trim();
           if (formParams.fileName) formParams.fileName = formParams.fileName.trim();

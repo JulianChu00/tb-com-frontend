@@ -3,10 +3,10 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-05-09 09:16:37
- * @LastEditTime: 2023-10-20 14:32:47
+ * @LastEditTime: 2023-10-30 15:51:36
  */
 
-import { Menu, Space, Avatar, Select, Button, List, notification, Badge } from 'antd';
+import { Menu, Space, Radio, Select, Button, notification, Badge } from 'antd';
 import { LogoutOutlined, MessageOutlined, SearchOutlined } from '@ant-design/icons';
 import type { MenuInfo } from 'rc-menu/lib/interface';
 import React, { useState, useEffect } from 'react';
@@ -29,6 +29,20 @@ notification.config({
 
 export type SiderTheme = 'light' | 'dark';
 const Name_Space = 'globalDva';
+const msgOptions = [
+  {
+    value: 'all',
+    label: '全部',
+  },
+  {
+    value: '0',
+    label: '进行中',
+  },
+  {
+    value: '1',
+    label: '已阅读',
+  },
+];
 const GlobalHeaderRight: React.FC = (props) => {
   const { initialState } = useModel('@@initialState');
   const [data, setData] = useState([]);
@@ -43,11 +57,12 @@ const GlobalHeaderRight: React.FC = (props) => {
       }
     });
   };
-  const openNotification = (flag?: any) => {
+
+  const openNotification = (flag: any, status: string) => {
     const params = {
       bizType: 'sys_t_task',
       userId: currentUser?.userName,
-      readi: 0,
+      readi: status === 'all' ? '' : status,
       pageSize: 999,
       pageNum: 1,
     };
@@ -59,7 +74,20 @@ const GlobalHeaderRight: React.FC = (props) => {
         sessionStorage.removeItem('isLogin');
         setShowOverlay(true);
         notification.open({
-          message: '通知',
+          message: (
+            <Space>
+              <span> 通知</span>
+              <Radio.Group
+                options={msgOptions}
+                onChange={(e) => {
+                  openNotification(null, e.target.value);
+                }}
+                value={status}
+                optionType="button"
+                buttonStyle="solid"
+              />
+            </Space>
+          ),
           key: 'message',
           description: (
             <MessagesList
@@ -95,7 +123,7 @@ const GlobalHeaderRight: React.FC = (props) => {
     }, 1000 * 60 * 10);
     getMsgTotal();
     const hasLogin = sessionStorage.getItem('isLogin');
-    if (hasLogin) openNotification(hasLogin);
+    if (hasLogin) openNotification(hasLogin, '0');
   }, [currentUser]);
   if (!initialState || !initialState.settings) {
     return null;
@@ -142,7 +170,7 @@ const GlobalHeaderRight: React.FC = (props) => {
             <MessageOutlined style={{ fontSize: 16, color: '#1890ff' }} />
           </Badge>
         }
-        onClick={() => openNotification()}
+        onClick={() => openNotification(null, '0')}
       />
       {/* 通知遮罩 */}
       {showOverlay ? <div className={styles.overlay} /> : null}
