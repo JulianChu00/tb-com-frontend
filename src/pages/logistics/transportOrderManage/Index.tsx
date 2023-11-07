@@ -94,7 +94,6 @@ export default function Index(props: any) {
   const [allUnloadingFarm, setAllUnloadingFarm] = useState([]); // 所有卸货场
   const [operationStatus, setOperationStatus] = useState('all'); //运输已完成--状态切换
   const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场数据
-  const [fullScreen, setFullScreen] = useState(false);
   const [abnormalVisible, setAbnormalVisible] = useState(false);
   const [curRow, setCurRow] = useState({});
   const [exportType, setExportType] = useState<any>(driverStatusList.map((val) => val.value));
@@ -307,27 +306,6 @@ export default function Index(props: any) {
     const data = res.data;
     setCompanyList(data);
   };
-  const handleFullScreen = () => {
-    if (fullScreen) {
-      document?.exitFullscreen?.();
-      //兼容火狐
-      document?.mozCancelFullScreen?.();
-      //兼容谷歌等
-      document?.webkitExitFullscreen?.();
-      //兼容IE
-      document?.msExitFullscreen?.();
-    } else {
-      document?.documentElement?.RequestFullScreen?.();
-      //兼容火狐
-      document?.documentElement?.mozRequestFullScreen?.();
-      //兼容谷歌等可以webkitRequestFullScreen也可以webkitRequestFullscreen
-      document?.documentElement?.webkitRequestFullScreen?.();
-      //兼容IE,只能写msRequestFullscreen
-      document?.documentElement?.msRequestFullscreen?.();
-    }
-    // setFullScreen(!fullScreen);
-    // tableRender?.();
-  };
   useEffect(() => {
     if (from) {
       formRef.current?.setFieldsValue({ dispatcher: dispatcher });
@@ -346,30 +324,6 @@ export default function Index(props: any) {
     getUserRegionList();
     getAllFactory();
     getCompanyList();
-    document?.addEventListener('fullscreenchange', function (e) {
-      setFullScreen(!!document.fullscreenElement);
-    });
-    // 兼容谷歌
-    document?.addEventListener('webkitfullscreenchange', function (e) {
-      /*code*/
-      setFullScreen(!!document.fullscreenElement);
-    });
-    // 兼容火狐
-    document?.addEventListener('mozfullscreenchange', function (e) {
-      /*code*/
-      setFullScreen(!!document.fullscreenElement);
-    });
-    // 兼容IE
-    document?.addEventListener('MSFullscreenChange', function (e) {
-      /*code*/
-      setFullScreen(!!document.fullscreenElement);
-    });
-    return () => {
-      document?.removeEventListener('fullscreenchange', () => {});
-      document?.removeEventListener('webkitfullscreenchange', () => {});
-      document?.removeEventListener('mozfullscreenchange', () => {});
-      document?.removeEventListener('MSFullscreenChange', () => {});
-    };
   }, []);
 
   // 缓存组件激活时触发
@@ -423,6 +377,7 @@ export default function Index(props: any) {
         className={styles.listWarp}
         loading={useLoading}
         tableAlertRender={false}
+        options={{ fullScreen: true, reload: false, density: false, setting: false }}
         rowKey="id"
         postData={(item) => {
           setLoading(false);
@@ -927,29 +882,6 @@ export default function Index(props: any) {
               refreshData();
             },
           },
-          actions: [
-            <Tooltip key="fullScreen" title={fullScreen ? '退出全屏' : '全屏展示'}>
-              <Button
-                icon={fullScreen ? <FullscreenExitOutlined /> : <FullscreenOutlined />}
-                onClick={handleFullScreen}
-              />
-            </Tooltip>,
-            // <div key="export" style={{ textAlign: 'end' }}>
-            //   <Button
-            //     type="primary"
-            //     key="primary"
-            //     disabled={!orderType || orderType == '0'}
-            //     loading={exportLoading}
-            //     onClick={downLoadData}
-            //   >
-            //     导出
-            //   </Button>
-            //   <div key="tip" style={{ marginTop: 10 }}>
-            //     <span style={{ color: 'red' }}>*</span>
-            //     <span style={{ color: 'rgba(153,153,153,1)' }}>请先选择业务类型筛选后导出</span>
-            //   </div>
-            // </div>,
-          ],
         }}
       />
       {/* 查看异常弹窗 */}

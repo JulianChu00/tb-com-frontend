@@ -202,6 +202,14 @@ export const getDetial = async (params: any) => {
 export const uploadFileBackId = async (data: any) => {
   return await apiPost(`/fileStorage/uploadFileBackId`, data);
 };
+// 单据异常申请-上传文件
+export const listByTableName = async (data: any) => {
+  return await apiGet(`/logistics/dynamicTable/listByTableName`, data);
+};
+// 单据异常申请-上传文件
+export const dynamicTableSave = async (data: any) => {
+  return await apiPost(`/logistics/dynamicTable/save`, data);
+};
 // ---------------非冷链运输单开始--------------------
 // 运输单列表
 export const getTransportOrderList = async (params: any) => {
