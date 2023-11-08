@@ -515,6 +515,7 @@ function PigTable(props: any, ref: any) {
   const handlePigRollback = (record: DataType) => {
     setLoading(true);
     const params = getSubmitParams(record);
+
     carrierPigRollback({ ...params })
       .then((res: any) => {
         if (res.code === 200) {
