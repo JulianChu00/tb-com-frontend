@@ -73,7 +73,7 @@ import {
 import ChangeTable from './components/ChangeTable';
 import MergeModal from './components/MergeModal';
 import MergeCarTable from './components/MergeCarTable';
-import { differenceBy, filter, isEmpty, merge, uniq } from 'lodash';
+import { cloneDeep, differenceBy, flatten, merge, uniq } from 'lodash';
 import WeekPlan from './components/WeekPlan';
 import type { TransferItem } from 'antd/lib/transfer';
 const { Panel } = Collapse;
@@ -258,10 +258,23 @@ export default function OrderListManage(props: any) {
       }
     });
   };
+  // 选择装货场
+  const changeLoadingFarm = (values: any) => {
+    const sliceValues: any = cloneDeep(values)?.map((val: any) => {
+      val.shift();
+      return val;
+    });
+    const flattenAndUniqVaules = uniq(flatten(sliceValues));
+    setLoadingFarm(flattenAndUniqVaules);
+  };
   // 选择卸货场
-  const changeLoadingFarm = (option: any) => {
-    // const currentFarm: any = option?.slice(-1)?.[0];
-    setUnloadingFarm(option);
+  const changeUnloadingFarm = (values: any) => {
+    const sliceValues: any = cloneDeep(values)?.map((val: any) => {
+      val.shift();
+      return val;
+    });
+    const flattenAndUniqVaules = uniq(flatten(sliceValues));
+    setUnloadingFarm(flattenAndUniqVaules);
   };
   // 子单据表格 render
   const expandedRowRender = (row: any) => {
@@ -764,10 +777,12 @@ export default function OrderListManage(props: any) {
         return (
           <Cascader
             options={allLevelLoadingFactory}
-            onChange={(value, option) => setLoadingFarm(option)}
+            onChange={(value, option) => changeLoadingFarm(value)}
             placeholder="选择或模糊搜索"
             showSearch
-            changeOnSelect
+            multiple
+            maxTagCount={1}
+            showCheckedStrategy="SHOW_CHILD"
           />
         );
       },
@@ -781,10 +796,12 @@ export default function OrderListManage(props: any) {
         return (
           <Cascader
             options={hasRole('zcnq') ? realLevelLoadingFactory : allLevelLoadingFactory}
-            onChange={(value, option) => changeLoadingFarm(option)}
+            onChange={(value, option) => changeUnloadingFarm(value)}
             placeholder="选择或模糊搜索"
             showSearch
-            changeOnSelect
+            multiple
+            maxTagCount={1}
+            showCheckedStrategy="SHOW_CHILD"
           />
         );
       },
@@ -1660,6 +1677,29 @@ export default function OrderListManage(props: any) {
         setFillLoading(false);
       });
   };
+  // 确认并调度
+  const fillAndDispatch = () => {
+    if (!carInfo?.[0]?.carNo) {
+      message.warning('请补充信息');
+      return;
+    }
+    setFillLoading(true);
+    const params = { ...orderDetail };
+    if (carInfo?.[0]?.carNo) params.orderVehicle = carInfo;
+    preOrderEditInfo(params)
+      .then((res: any) => {
+        if (res.code == 200) {
+          message.success('补充信息成功');
+          setFillOpen(false);
+          toOrderDetail(orderDetail?.orderInfo?.orderNo);
+        } else {
+          message.error(res.msg);
+        }
+      })
+      .finally(() => {
+        setFillLoading(false);
+      });
+  };
   // 退回确认
   const handleOk = () => {
     if (!rollbackReason?.trim()) {
@@ -1778,12 +1818,22 @@ export default function OrderListManage(props: any) {
               <MergeCarTable onChange={onCarChange} />
             </Form.Item>
           ) : null}
-
+          <Form.Item label="" style={{ color: 'red' }}>
+            提示：点击确认仅仅是完成车辆的补充，如需调度确认生成运输单，并发短信给司机请点击【确认并调度】跳转到详情页中操作
+          </Form.Item>
           <Form.Item style={{ textAlign: 'center' }}>
             <Space>
               <Button onClick={() => setFillOpen(false)}>取消</Button>
               <Button type="primary" htmlType="submit" loading={fillLoading}>
                 确认
+              </Button>
+              <Button
+                style={{ marginLeft: 20 }}
+                type="primary"
+                loading={fillLoading}
+                onClick={fillAndDispatch}
+              >
+                确认并调度
               </Button>
             </Space>
           </Form.Item>
@@ -1985,8 +2035,8 @@ export default function OrderListManage(props: any) {
           if (formParams.unloadingTime) delete formParams.unloadingTime;
           if (formParams.loadingTime) delete formParams.loadingTime;
 
-          formParams.unloadingFarm = unloadingFarm?.slice(-1)?.[0]?.label || '';
-          formParams.loadingFarm = loadingFarm?.slice(-1)?.[0]?.label || '';
+          formParams.unloadingFarmCodes = unloadingFarm;
+          formParams.loadingFarmCodes = loadingFarm;
           formParams.pageNum = params.current ? params.current : 0;
           formParams.pageSize = params.pageSize ? params.pageSize : 20;
           if (deptNo) formParams.deptNo = deptNo;

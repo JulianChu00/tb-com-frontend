@@ -21,6 +21,7 @@ export function getNewOneToMultiUnloadObj(orderInfo: any) {
       id: randomString(10), //用来区分数据
       unloadingFarm: '', //卸货场名称
       unloadingFarmId: '', //卸货场id
+      unloadingFarmDesc: '', //卸货场描述
       unloadingPlace: '', //卸货地点
       unloadingPointContact: '', //卸货联系人
       unloadingPointTelephone: '', //卸货联系人电话
