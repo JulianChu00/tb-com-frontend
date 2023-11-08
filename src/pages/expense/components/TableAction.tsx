@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-18 09:48:50
- * @LastEditTime: 2023-09-21 15:42:04
+ * @LastEditTime: 2023-11-08 10:01:14
  */
 import React, { useEffect, useState } from 'react';
 import { Button, Space, Modal, message, Tooltip } from 'antd';
@@ -132,7 +132,7 @@ export const LeftStatusAction = (props: any) => {
   };
   // 重新结算、再次修订弹窗
   const handleResetConfirm = (key: string) => {
-    if (!selectedRows?.length) {
+    if (key === 'resettlement' && !selectedRows?.length) {
       message.error('请至少选择一条数据');
       return;
     }
