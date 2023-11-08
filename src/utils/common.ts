@@ -487,7 +487,7 @@ export const PAGE_PROPS = {
   defaultPageSize: 20,
   size: 'small',
   showSizeChanger: true,
-  pageSizeOptions:[20,50,100,500,1000,2000]
+  pageSizeOptions: [20, 50, 100, 500, 1000, 2000]
 };
 export const driverStatusList = [
   { label: '司机待接单', value: '1' },
@@ -498,6 +498,79 @@ export const driverStatusList = [
   { label: '订单已失效', value: '6' },
 ]
 export const docType = {
-  'order': '订单',
-  'transport': '运输单'
+  '1': '订单',
+  '2': '运输单'
 }
+/** 订单列表默认显示列 */
+export const orderDisplayColumns = [
+  {
+    key: 'fileName',
+    title: '文件名/编号',
+    description: '',
+  },
+  {
+    key: 'orderNo',
+    title: '订单编号',
+    description: '',
+  },
+  {
+    key: 'orderTypeDesc',
+    title: '业务类型',
+    description: '',
+  },
+  {
+    key: 'goodsInfo',
+    title: '货物信息',
+    description: '',
+  },
+  {
+    key: 'loadingFarm',
+    title: '装货场',
+    description: '',
+  },
+  {
+    key: 'unloadingFarm',
+    title: '卸货场',
+    description: '',
+  },
+  {
+    key: 'unloadingTime',
+    title: '期望卸货日期',
+    description: '',
+  },
+  {
+    key: 'driverAndCarNo',
+    title: '车牌号司机姓名',
+    description: '',
+  },
+  {
+    key: 'urgentStatus',
+    title: '是否加急',
+    description: '',
+  },
+  {
+    key: 'createBy',
+    title: '创建人',
+    description: '',
+  },
+  {
+    key: 'orderDate',
+    title: '单据时间',
+    description: '',
+  },
+  {
+    key: 'dataStatus',
+    title: '数据状态',
+    description: '',
+  },
+  {
+    key: 'orderStatus',
+    title: '订单状态',
+    description: '',
+  },
+  {
+    key: 'action',
+    title: '操作',
+    description: '',
+  },
+]

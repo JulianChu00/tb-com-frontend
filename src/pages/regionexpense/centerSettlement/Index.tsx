@@ -14,7 +14,7 @@ import { CreditCardOutlined, FileProtectOutlined } from '@ant-design/icons';
 import PigTable from './PigTable';
 import FeedTable from './FeedTable';
 
-export default function Index() {
+export default function Index(props: any) {
   const { initialState } = useModel('@@initialState');
   const currentUser = initialState?.currentUser;
   const pigRef = useRef(null);
@@ -22,7 +22,7 @@ export default function Index() {
 
   const [saved, setSaved] = useState(false);
   const [currentKey, setCurrentKey] = useState('0');
-
+  const { activeKey, from } = props.location.query; // url传递的参数
   const [location, setLocation] = useState({ pathname: '', query: {} });
   useEffect(() => {
     if (location.pathname) {
@@ -32,7 +32,12 @@ export default function Index() {
       });
     }
   }, [location]);
-
+  useEffect(() => {
+    if (from) {
+      setCurrentKey(activeKey);
+    }
+    return () => {};
+  }, [from, activeKey]);
   useEffect(() => {
     const timer = setInterval(() => {
       // 5分钟保存一次页面
