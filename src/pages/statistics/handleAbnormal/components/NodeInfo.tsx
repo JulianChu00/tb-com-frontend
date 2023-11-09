@@ -171,7 +171,7 @@ const NodeInfo = ({
         initialValues={
           !isEmpty(updateItem)
             ? {
-                timeValue: updateItem?.timeValue ? moment(updateItem?.timeValue) : '',
+                timeValue: updateItem?.timeValue ? moment(updateItem?.timeValue) : undefined,
                 addressValue: updateItem?.addressValue,
                 mileageValue: updateItem?.mileageValue,
                 orderGoodsValue: updateItem?.orderGoodsValue,

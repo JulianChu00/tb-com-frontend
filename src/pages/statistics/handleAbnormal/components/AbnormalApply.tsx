@@ -261,7 +261,7 @@ const AbnormalApply = ({
                         )?.depName,
                         loadingTime: base?.loadingTime
                           ? moment(base?.loadingTime).format('YYYY-MM-DD HH:mm:ss')
-                          : '',
+                          : undefined,
                       };
                       const new_goods = copyData?.orderGoods?.map((val: any) => {
                         const cur = goodsList?.find((it: any) => it.id == val.id);
@@ -357,7 +357,7 @@ const AbnormalApply = ({
                               updateDetail?.orderInfo?.unloadingFarm,
                             loadingTime: updateDetail?.orderInfo?.loadingTime
                               ? moment(updateDetail?.orderInfo?.loadingTime)
-                              : '',
+                              : undefined,
                             freightAttributionId: updateDetail?.orderInfo?.freightAttributionId,
                             deptNo: updateDetail?.orderInfo?.deptNo,
                             remark: updateDetail?.orderInfo?.remark,
