@@ -97,7 +97,9 @@ const Order = ({
               <div>装货场</div>
             </Col>
             <Col className="border-row" span={8}>
-              <div>{detail?.orderInfo?.loadingFarmDesc || '-'}</div>
+              <div>
+                {detail?.orderInfo?.loadingFarmDesc || detail?.orderInfo?.loadingFarm || '-'}
+              </div>
             </Col>
             <Col className="border-row" span={8}>
               <Form.Item
@@ -123,7 +125,9 @@ const Order = ({
               <div>卸货场</div>
             </Col>
             <Col className="border-row" span={8}>
-              <div>{detail?.orderInfo?.unloadingFarmDesc || '-'}</div>
+              <div>
+                {detail?.orderInfo?.unloadingFarmDesc || detail?.orderInfo?.unloadingFarm || '-'}
+              </div>
             </Col>
             <Col className="border-row" span={8}>
               <Form.Item

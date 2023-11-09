@@ -148,6 +148,10 @@ export default function Index(props: any) {
       label: '',
       value: '',
     });
+    setUnloadingFarm({
+      label: '',
+      value: '',
+    });
     setCarrierValue();
     ref?.current?.reset();
   };
