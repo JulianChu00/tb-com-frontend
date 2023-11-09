@@ -380,7 +380,7 @@ export default function TransportOrderDetail(props: object) {
         const { mileageAndFeeInfo, transportOrderInfo, orderGoods, transportGoodsList } =
           orderDetail;
         transportOrderInfo.emptyMileage = null;
-        transportOrderInfo.reason = saveReason;
+        transportOrderInfo.reason = `当前单据已被修改，原因：【${saveReason}】`;
         saveTransportOrder({
           orderGoods,
           transportGoodsList,

@@ -20,6 +20,7 @@ import {
   Image,
   Divider,
   Popconfirm,
+  Cascader,
 } from 'antd';
 import { FullscreenExitOutlined, FullscreenOutlined, SwapOutlined } from '@ant-design/icons';
 import styles from './transportOrderStyle.less';
@@ -42,12 +43,16 @@ import {
   updateTransportStatus,
   getAllFeedUnit,
 } from '@/services/Logistics';
-import { getOwnRoleRegionList, getAllLevelLoadingFactory } from '@/services/Common';
+import {
+  getOwnRoleRegionList,
+  getAllLevelLoadingFactory,
+  getRelFarmLevel,
+} from '@/services/Common';
 import CustomCascader from '@/components/CascaderCustom';
 
 import { DefaultOptionType } from 'antd/lib/select';
 import { history, useActivate } from 'umi';
-import { exportData, getCurrentDate, getFormatDate, replaceRouteUrl } from '@/utils/utils';
+import { exportData, getCurrentDate, getFormatDate, hasRole, replaceRouteUrl } from '@/utils/utils';
 import moment from 'moment';
 const { confirm } = Modal;
 const { Option } = Select;
@@ -94,10 +99,16 @@ export default function Index(props: any) {
   const [allUnloadingFarm, setAllUnloadingFarm] = useState([]); // 所有卸货场
   const [operationStatus, setOperationStatus] = useState('all'); //运输已完成--状态切换
   const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场数据
+  const [realLevelLoadingFactory, setRealLevelLoadingFactory] = useState<any>([]);
   const [abnormalVisible, setAbnormalVisible] = useState(false);
   const [curRow, setCurRow] = useState({});
+  const [errMsg, setErrMsg] = useState(''); // 关联猪场报错信息
   const [exportType, setExportType] = useState<any>(driverStatusList.map((val) => val.value));
   const [loadingFarm, setLoadingFarm] = useState({
+    label: '',
+    value: '',
+  }); //装货场查询
+  const [unloadingFarm, setUnloadingFarm] = useState({
     label: '',
     value: '',
   }); //装货场查询
@@ -147,6 +158,22 @@ export default function Index(props: any) {
         setAllLevelLoadingFactory(res.data);
       } else {
         setAllLevelLoadingFactory([]);
+      }
+    });
+  };
+  // 获取关联猪场的卸货场
+  const getRelFarm = () => {
+    getRelFarmLevel().then((res: any) => {
+      if (res.code === 200) {
+        setRealLevelLoadingFactory(res.data);
+        setErrMsg('');
+      } else {
+        setRealLevelLoadingFactory([]);
+        setErrMsg('');
+        if (hasRole('zcnq') && res.msg.includes('关联猪场')) {
+          setErrMsg(res.msg);
+          message.error({ content: res.msg, duration: 0, onClick: () => message.destroy() });
+        }
       }
     });
   };
@@ -258,6 +285,7 @@ export default function Index(props: any) {
       formParams.operationStatus = operationStatus;
     }
     formParams.loadingFarm = loadingFarm?.label || '';
+    formParams.unloadingFarm = unloadingFarm?.label || '';
 
     for (const key in formParams) {
       if (
@@ -270,6 +298,10 @@ export default function Index(props: any) {
     return formParams;
   };
   const downLoadData = (queryParams: any) => {
+    if (errMsg) {
+      message.error(errMsg);
+      return;
+    }
     queryParams.pageSize = 99999999;
     queryParams.pageNum = 1;
     setExportLoading(true);
@@ -277,7 +309,7 @@ export default function Index(props: any) {
     if (selectRowKey && selectRowKey.length) {
       params = {
         ids: selectRowKey.join(','),
-        orderType:queryParams.orderType
+        orderType: queryParams.orderType,
       };
     }
     exportData(
@@ -330,6 +362,7 @@ export default function Index(props: any) {
     getAllUnloadingFarm();
     getUserRegionList();
     getAllFactory();
+    getRelFarm();
     getCompanyList();
   }, []);
 
@@ -343,6 +376,10 @@ export default function Index(props: any) {
   const changeLoadingFarm = (option: any) => {
     const currentFarm: any = option?.slice(-1)?.[0];
     setLoadingFarm(currentFarm);
+  };
+  const changeUnloadingFarm = (option: any) => {
+    const currentFarm: any = option?.slice(-1)?.[0];
+    setUnloadingFarm(currentFarm);
   };
 
   const statusMenu = (
@@ -420,6 +457,7 @@ export default function Index(props: any) {
               params.operationStatus = operationStatus;
             }
             params.loadingFarm = loadingFarm?.label;
+            params.unloadingFarm = unloadingFarm?.label;
             if (activeStatus != '0') params.status = activeStatus;
             if (carrierValue) params.carrierId = carrierValue;
             if (deptNo) params.deptNo = deptNo;
@@ -434,7 +472,7 @@ export default function Index(props: any) {
                   <Button
                     type="primary"
                     key="primary"
-                    disabled={!orderTypeValue || orderTypeValue == '0' ||exportLoading}
+                    disabled={!orderTypeValue || orderTypeValue == '0' || exportLoading}
                     loading={exportLoading}
                     onClick={() => downLoadData({ ...params, status: exportType?.toString() })}
                   >
@@ -653,6 +691,7 @@ export default function Index(props: any) {
                       value={row.status}
                       className={styles.select}
                       bordered={false}
+                      disabled={hasRole('zcnq')}
                       onChange={(val, option) => {
                         updateStatus(val, option, row);
                       }}
@@ -736,18 +775,20 @@ export default function Index(props: any) {
             //   mode: 'multiple',
             //   maxTagCount: 'responsive',
             // },
-            // renderFormItem: () => {
-            //   return (
-            //     <div style={{ width: '100%' }}>
-            //       <AutoComplete
-            //         options={allUnloadingFarm}
-            //         // onSearch={onSearch}
-            //         // onSelect={onSelect}
-            //         placeholder="请输入公司名称"
-            //       />
-            //     </div>
-            //   );
-            // },
+            renderFormItem: () => {
+              return (
+                <Cascader
+                  options={hasRole('zcnq') ? realLevelLoadingFactory : allLevelLoadingFactory}
+                  onChange={(value, option) => changeUnloadingFarm(option)}
+                  placeholder="选择或模糊搜索"
+                  showSearch
+                  changeOnSelect
+                  multiple={false}
+                  maxTagCount={1}
+                  showCheckedStrategy="SHOW_CHILD"
+                />
+              );
+            },
           },
           carNo: {
             // 自己扩展的字段，主要用于筛选，不在列表中显示
@@ -760,9 +801,12 @@ export default function Index(props: any) {
             title: '业务类型',
             valueType: 'select',
             valueEnum: orderTypeList,
-            initialValue: '0',
+            initialValue: hasRole('zcnq') ? '1' : '0',
             width: 150,
             ellipsis: true,
+            fieldProps: {
+              disabled: hasRole('zcnq'),
+            },
           },
           createTime: {
             title: '创建时间',

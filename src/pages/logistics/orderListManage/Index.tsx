@@ -259,22 +259,22 @@ export default function OrderListManage(props: any) {
     });
   };
   // 选择装货场
-  const changeLoadingFarm = (values: any) => {
-    const sliceValues: any = cloneDeep(values)?.map((val: any) => {
-      val.shift();
-      return val;
-    });
-    const flattenAndUniqVaules = uniq(flatten(sliceValues));
-    setLoadingFarm(flattenAndUniqVaules);
+  const changeLoadingFarm = (values: any, option: any) => {
+    // const sliceValues: any = cloneDeep(values)?.map((val: any) => {
+    //   val.shift();
+    //   return val;
+    // });
+    // const flattenAndUniqVaules = uniq(flatten(sliceValues));
+    setLoadingFarm(option);
   };
   // 选择卸货场
-  const changeUnloadingFarm = (values: any) => {
-    const sliceValues: any = cloneDeep(values)?.map((val: any) => {
-      val.shift();
-      return val;
-    });
-    const flattenAndUniqVaules = uniq(flatten(sliceValues));
-    setUnloadingFarm(flattenAndUniqVaules);
+  const changeUnloadingFarm = (values: any, option: any) => {
+    // const sliceValues: any = cloneDeep(values)?.map((val: any) => {
+    //   val.shift();
+    //   return val;
+    // });
+    // const flattenAndUniqVaules = uniq(flatten(sliceValues));
+    setUnloadingFarm(option);
   };
   // 子单据表格 render
   const expandedRowRender = (row: any) => {
@@ -777,10 +777,11 @@ export default function OrderListManage(props: any) {
         return (
           <Cascader
             options={allLevelLoadingFactory}
-            onChange={(value, option) => changeLoadingFarm(value)}
+            onChange={(value, option) => changeLoadingFarm(value, option)}
             placeholder="选择或模糊搜索"
             showSearch
-            multiple
+            changeOnSelect
+            multiple={false}
             maxTagCount={1}
             showCheckedStrategy="SHOW_CHILD"
           />
@@ -796,10 +797,11 @@ export default function OrderListManage(props: any) {
         return (
           <Cascader
             options={hasRole('zcnq') ? realLevelLoadingFactory : allLevelLoadingFactory}
-            onChange={(value, option) => changeUnloadingFarm(value)}
+            onChange={(value, option) => changeUnloadingFarm(value, option)}
             placeholder="选择或模糊搜索"
             showSearch
-            multiple
+            changeOnSelect
+            multiple={false}
             maxTagCount={1}
             showCheckedStrategy="SHOW_CHILD"
           />
@@ -2035,8 +2037,10 @@ export default function OrderListManage(props: any) {
           if (formParams.unloadingTime) delete formParams.unloadingTime;
           if (formParams.loadingTime) delete formParams.loadingTime;
 
-          formParams.unloadingFarmCodes = unloadingFarm;
-          formParams.loadingFarmCodes = loadingFarm;
+          // formParams.unloadingFarmCodes = unloadingFarm;
+          // formParams.loadingFarmCodes = loadingFarm;
+          formParams.unloadingFarm = unloadingFarm?.slice(-1)?.[0]?.label || '';
+          formParams.loadingFarm = loadingFarm?.slice(-1)?.[0]?.label || '';
           formParams.pageNum = params.current ? params.current : 0;
           formParams.pageSize = params.pageSize ? params.pageSize : 20;
           if (deptNo) formParams.deptNo = deptNo;
