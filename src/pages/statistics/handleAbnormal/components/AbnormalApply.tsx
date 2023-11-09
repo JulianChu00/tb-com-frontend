@@ -251,7 +251,7 @@ const AbnormalApply = ({
                         unloadingFarm: unloadingFarm?.label,
                         unloadingFarmId: unloadingFarm?.value,
                         unloadingFarmDesc: unloadingFarm?.desc,
-                        deptName: allRegions.find((val: any) => val.deptNo == base?.deptNo)
+                        deptName: allRegions.find((val: any) => val.deptId == base?.deptNo)
                           ?.deptName,
                         orderTypeDesc: orderTypeOption.find(
                           (val: any) => val.dictValue == base?.orderType,
