@@ -108,6 +108,10 @@ export default function Index(props: any) {
     label: '',
     value: '',
   }); //装货场查询
+  const [unloadingFarm, setUnloadingFarm] = useState({
+    label: '',
+    value: '',
+  }); //装货场查询
   const [companyList, setCompanyList] = useState([]); // 所属公司下拉
 
   const rowSelection = {
@@ -281,6 +285,7 @@ export default function Index(props: any) {
       formParams.operationStatus = operationStatus;
     }
     formParams.loadingFarm = loadingFarm?.label || '';
+    formParams.unloadingFarm = unloadingFarm?.label || '';
 
     for (const key in formParams) {
       if (
@@ -452,6 +457,7 @@ export default function Index(props: any) {
               params.operationStatus = operationStatus;
             }
             params.loadingFarm = loadingFarm?.label;
+            params.unloadingFarm = unloadingFarm?.label;
             if (activeStatus != '0') params.status = activeStatus;
             if (carrierValue) params.carrierId = carrierValue;
             if (deptNo) params.deptNo = deptNo;
