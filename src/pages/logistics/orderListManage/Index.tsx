@@ -10,6 +10,8 @@ import {
   Collapse,
   Cascader,
   Input,
+  Transfer,
+  Popconfirm,
 } from 'antd';
 import { history, useActivate } from 'umi';
 import { GridContent } from '@ant-design/pro-layout';
@@ -22,6 +24,7 @@ import {
   urgentStatusList,
   IMAGE_PATH,
   PAGE_PROPS,
+  orderDisplayColumns,
 } from '@/utils/common';
 import {
   getAllLevelLoadingFactory,
@@ -32,10 +35,12 @@ import {
   batchCancel,
   batchDelete,
   childList,
+  dynamicTableSave,
   fastMergeOrder,
   getModelFile,
   getOrderDetailInfo,
   getOrderList,
+  listByTableName,
   preOrderEditInfo,
   preOrderReturnApply,
   temporaryTransfer,
@@ -49,6 +54,7 @@ import {
   getCurrentDate,
   replaceRouteUrl,
   hasRole,
+  compareFunc,
 } from '@/utils/utils';
 import { DATE_RANGE } from '@/utils/common';
 import moment from 'moment';
@@ -61,13 +67,15 @@ import {
   EyeFilled,
   FileTextOutlined,
   RollbackOutlined,
+  SettingOutlined,
   SyncOutlined,
 } from '@ant-design/icons';
 import ChangeTable from './components/ChangeTable';
 import MergeModal from './components/MergeModal';
 import MergeCarTable from './components/MergeCarTable';
-import { merge, uniq } from 'lodash';
+import { cloneDeep, differenceBy, flatten, merge, uniq } from 'lodash';
 import WeekPlan from './components/WeekPlan';
+import type { TransferItem } from 'antd/lib/transfer';
 const { Panel } = Collapse;
 interface DataType {
   key: React.Key;
@@ -115,6 +123,8 @@ export default function OrderListManage(props: any) {
   const [subData, setSubData] = useState<any[]>([]);
   const [subLoading, setSubLoading] = useState(false);
   const [expandedRowKeys, setExpandedRowKeys] = useState([]);
+  const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
+  const [targetKeys, setTargetKeys] = useState([]);
 
   // 获取字典
   const getListByDict = () => {
@@ -175,9 +185,23 @@ export default function OrderListManage(props: any) {
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数据
   };
+  const getDisplayCol = () => {
+    listByTableName({ tableName: 't_order' }).then((res) => {
+      if (res.code != 200) {
+        message.error(res.msg);
+        setDisplayColumns(orderDisplayColumns);
+        return;
+      }
+      const disCol = res.rows?.length ? res.rows : orderDisplayColumns;
+      setDisplayColumns(disCol);
+      const hideCol = differenceBy(orderDisplayColumns, disCol, 'key')?.map((val) => val.key);
+      setTargetKeys(hideCol);
+    });
+  };
   // 缓存组件激活时触发
   useActivate(() => {
     if (!sessionStorage.getItem('alive')) reset();
+    getDisplayCol();
     getUserRegionList();
     getAllFactory();
     getRelFarm();
@@ -185,6 +209,7 @@ export default function OrderListManage(props: any) {
     refreshData();
   });
   useEffect(() => {
+    getDisplayCol();
     getListByDict();
     getUserRegionList();
     getAllFactory();
@@ -233,9 +258,22 @@ export default function OrderListManage(props: any) {
       }
     });
   };
+  // 选择装货场
+  const changeLoadingFarm = (values: any, option: any) => {
+    // const sliceValues: any = cloneDeep(values)?.map((val: any) => {
+    //   val.shift();
+    //   return val;
+    // });
+    // const flattenAndUniqVaules = uniq(flatten(sliceValues));
+    setLoadingFarm(option);
+  };
   // 选择卸货场
-  const changeLoadingFarm = (option: any) => {
-    // const currentFarm: any = option?.slice(-1)?.[0];
+  const changeUnloadingFarm = (values: any, option: any) => {
+    // const sliceValues: any = cloneDeep(values)?.map((val: any) => {
+    //   val.shift();
+    //   return val;
+    // });
+    // const flattenAndUniqVaules = uniq(flatten(sliceValues));
     setUnloadingFarm(option);
   };
   // 子单据表格 render
@@ -563,8 +601,8 @@ export default function OrderListManage(props: any) {
       {
         title: '操作',
         width: 120,
-        dataIndex: 'actionMan',
-        key: 'actionMan',
+        dataIndex: 'action',
+        key: 'action',
         fixed: 'right',
         search: false,
         render: (text: string, record: any) => {
@@ -725,7 +763,9 @@ export default function OrderListManage(props: any) {
       }
     },
   };
-
+  const hideColumns = (key: any) => {
+    return !displayColumns.some((val) => val.key === key);
+  };
   const columns = [
     // 筛选
     {
@@ -737,10 +777,13 @@ export default function OrderListManage(props: any) {
         return (
           <Cascader
             options={allLevelLoadingFactory}
-            onChange={(value, option) => setLoadingFarm(option)}
+            onChange={(value, option) => changeLoadingFarm(value, option)}
             placeholder="选择或模糊搜索"
             showSearch
             changeOnSelect
+            multiple={false}
+            maxTagCount={1}
+            showCheckedStrategy="SHOW_CHILD"
           />
         );
       },
@@ -754,10 +797,13 @@ export default function OrderListManage(props: any) {
         return (
           <Cascader
             options={hasRole('zcnq') ? realLevelLoadingFactory : allLevelLoadingFactory}
-            onChange={(value, option) => changeLoadingFarm(option)}
+            onChange={(value, option) => changeUnloadingFarm(value, option)}
             placeholder="选择或模糊搜索"
             showSearch
             changeOnSelect
+            multiple={false}
+            maxTagCount={1}
+            showCheckedStrategy="SHOW_CHILD"
           />
         );
       },
@@ -880,6 +926,7 @@ export default function OrderListManage(props: any) {
       dataIndex: 'fileName',
       width: 100,
       search: false,
+      hideInTable: hideColumns('fileName'),
       renderText: (text: any, record: any) => {
         return record.preOrderFlag == 1 ? null : (
           <span
@@ -899,6 +946,7 @@ export default function OrderListManage(props: any) {
       search: false,
       align: 'center',
       dataIndex: 'orderNo',
+      hideInTable: hideColumns('orderNo'),
       renderText: (text: any, record: any) => {
         return (
           <>
@@ -943,6 +991,7 @@ export default function OrderListManage(props: any) {
       valueEnum: orderTypeList,
       initialValue: '0',
       search: false,
+      hideInTable: hideColumns('orderType'),
     },
     {
       title: '货物信息',
@@ -951,6 +1000,7 @@ export default function OrderListManage(props: any) {
       search: false,
       dataIndex: 'goodsInfo',
       align: 'center',
+      hideInTable: hideColumns('goodsInfo'),
       render: (text: any, record: any) => {
         const arr: any = uniq(record.goodsInfo?.split('，') || []);
         return !record.goodsInfo ? (
@@ -1008,6 +1058,8 @@ export default function OrderListManage(props: any) {
       align: 'center',
       search: false,
       dataIndex: 'loadingFarm',
+      hideInTable: hideColumns('loadingFarm'),
+      sorter: (a, b) => compareFunc(a.loadingFarm, b.loadingFarm),
     },
     {
       title: '卸货场',
@@ -1016,6 +1068,7 @@ export default function OrderListManage(props: any) {
       align: 'center',
       search: false,
       dataIndex: 'unloadingFarm',
+      hideInTable: hideColumns('unloadingFarm'),
       render: (text: any, record: any) => {
         return <span>{record.unloadingFarmDesc || record.unloadingFarm}</span>;
       },
@@ -1029,6 +1082,9 @@ export default function OrderListManage(props: any) {
       dataIndex: 'unloadingTime',
       key: 'unloadingTime',
       valueType: 'dateRange',
+      hideInTable: hideColumns('unloadingTime'),
+      sorter: (a, b) =>
+        new Date(a.unloadingTime || null).getTime() - new Date(b.unloadingTime || null).getTime(),
       render: (text: any, { unloadingTime }: any) => {
         return <span>{unloadingTime ? moment(unloadingTime).format('YYYY-MM-DD') : text}</span>;
       },
@@ -1046,6 +1102,7 @@ export default function OrderListManage(props: any) {
       align: 'center',
       search: false,
       dataIndex: 'driverAndCarNo',
+      hideInTable: hideColumns('driverAndCarNo'),
       render: (text: any, record: any) => {
         const arr: any = uniq(record.driverAndCarNo?.split('、') || []);
         return !record.driverAndCarNo && record.orderStatus != 5 && record.preOrderFlag == 1 ? (
@@ -1115,6 +1172,7 @@ export default function OrderListManage(props: any) {
       valueType: 'select',
       valueEnum: urgentStatusList,
       initialValue: '0',
+      hideInTable: hideColumns('urgentStatus'),
       render: (text: string, record: any) => {
         return (
           <span style={{ color: record.urgentStatus == 2 ? 'rgb(236,27,19)' : '' }}>
@@ -1130,6 +1188,7 @@ export default function OrderListManage(props: any) {
       align: 'center',
       dataIndex: 'dispatcher',
       search: false,
+      hideInTable: hideColumns('dispatcher'),
       renderText: (text: any, record: any) => {
         return (
           <span>
@@ -1152,6 +1211,9 @@ export default function OrderListManage(props: any) {
       dataIndex: 'orderDate',
       key: 'orderDate',
       valueType: 'dateRange',
+      sorter: (a, b) =>
+        new Date(a.orderDate || null).getTime() - new Date(b.orderDate || null).getTime(),
+      hideInTable: hideColumns('orderDate'),
       initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
       render: (text: any, record: any) => {
         return <span style={{ fontSize: 12 }}>{getFormatDate(record.orderDate)}</span>;
@@ -1167,6 +1229,7 @@ export default function OrderListManage(props: any) {
       valueType: 'select',
       valueEnum: orderStatusList,
       initialValue: '0',
+      hideInTable: hideColumns('dataStatus'),
       renderText: (text: string) => {
         return text == '2' ? (
           <a style={{ color: 'rgb(236,27,19)' }}>{orderStatusList[text]}</a>
@@ -1186,6 +1249,7 @@ export default function OrderListManage(props: any) {
       valueType: 'select',
       valueEnum: logisticsOrderStatusList,
       initialValue: '0',
+      hideInTable: hideColumns('orderStatus'),
       renderText: (text: string, record: any) => {
         return text == '1' ? (
           <div style={{ backgroundColor: 'rgb(58,184,76)', color: '#fff' }}>
@@ -1205,10 +1269,11 @@ export default function OrderListManage(props: any) {
     {
       title: '操作',
       width: 120,
-      dataIndex: 'actionMan',
-      key: 'actionMan',
+      dataIndex: 'action',
+      key: 'action',
       fixed: 'right',
       search: false,
+      hideInTable: hideColumns('action'),
       render: (text: string, record: any) => {
         return (
           <Space size="middle">
@@ -1614,6 +1679,29 @@ export default function OrderListManage(props: any) {
         setFillLoading(false);
       });
   };
+  // 确认并调度
+  const fillAndDispatch = () => {
+    if (!carInfo?.[0]?.carNo) {
+      message.warning('请补充信息');
+      return;
+    }
+    setFillLoading(true);
+    const params = { ...orderDetail };
+    if (carInfo?.[0]?.carNo) params.orderVehicle = carInfo;
+    preOrderEditInfo(params)
+      .then((res: any) => {
+        if (res.code == 200) {
+          message.success('补充信息成功');
+          setFillOpen(false);
+          toOrderDetail(orderDetail?.orderInfo?.orderNo);
+        } else {
+          message.error(res.msg);
+        }
+      })
+      .finally(() => {
+        setFillLoading(false);
+      });
+  };
   // 退回确认
   const handleOk = () => {
     if (!rollbackReason?.trim()) {
@@ -1641,6 +1729,26 @@ export default function OrderListManage(props: any) {
   const handleCancel = () => {
     setRollback(false);
   };
+
+  const onTransferChange = (nextTargetKeys: string[]) => {
+    setTargetKeys(nextTargetKeys);
+    const new_displayColumns = orderDisplayColumns.filter(
+      (val) => !nextTargetKeys.includes(val.key),
+    );
+    setDisplayColumns(new_displayColumns);
+    const params = {
+      tableName: 't_order',
+      columnList: new_displayColumns,
+    };
+    dynamicTableSave(params).then((res) => {
+      if (res.code !== 200) {
+        message.error(res.msg);
+        return;
+      }
+      message.success(res.msg);
+    });
+  };
+
   return (
     <GridContent>
       {uploadModalVisible ? <UploadFileModal {...uploadProps} /> : ''}
@@ -1712,12 +1820,22 @@ export default function OrderListManage(props: any) {
               <MergeCarTable onChange={onCarChange} />
             </Form.Item>
           ) : null}
-
+          <Form.Item label="" style={{ color: 'red' }}>
+            提示：点击确认仅仅是完成车辆的补充，如需调度确认生成运输单，并发短信给司机请点击【确认并调度】跳转到详情页中操作
+          </Form.Item>
           <Form.Item style={{ textAlign: 'center' }}>
             <Space>
               <Button onClick={() => setFillOpen(false)}>取消</Button>
               <Button type="primary" htmlType="submit" loading={fillLoading}>
                 确认
+              </Button>
+              <Button
+                style={{ marginLeft: 20 }}
+                type="primary"
+                loading={fillLoading}
+                onClick={fillAndDispatch}
+              >
+                确认并调度
               </Button>
             </Space>
           </Form.Item>
@@ -1864,6 +1982,23 @@ export default function OrderListManage(props: any) {
           <Button key="downLoad" loading={downLoading} onClick={downloadModelFile}>
             下载模板文件
           </Button>,
+          <Popconfirm
+            key="setting"
+            icon={<></>}
+            placement="bottomRight"
+            showCancel={false}
+            title={
+              <Transfer
+                dataSource={orderDisplayColumns}
+                titles={['显示列', '隐藏列']}
+                targetKeys={targetKeys}
+                onChange={onTransferChange}
+                render={(item) => item.title}
+              />
+            }
+          >
+            <Button type="link" size="large" icon={<SettingOutlined />} loading={downLoading} />
+          </Popconfirm>,
         ]}
         onReset={reset}
         request={(params) => {
@@ -1902,6 +2037,8 @@ export default function OrderListManage(props: any) {
           if (formParams.unloadingTime) delete formParams.unloadingTime;
           if (formParams.loadingTime) delete formParams.loadingTime;
 
+          // formParams.unloadingFarmCodes = unloadingFarm;
+          // formParams.loadingFarmCodes = loadingFarm;
           formParams.unloadingFarm = unloadingFarm?.slice(-1)?.[0]?.label || '';
           formParams.loadingFarm = loadingFarm?.slice(-1)?.[0]?.label || '';
           formParams.pageNum = params.current ? params.current : 0;
