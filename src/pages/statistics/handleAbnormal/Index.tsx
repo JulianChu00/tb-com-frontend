@@ -170,11 +170,11 @@ const Index = (props) => {
       fieldProps: {
         ranges: { ...DATE_RANGE },
       },
-      dataIndex: 'applyDate',
+      dataIndex: 'submitTime',
       key: 'applyDate',
       valueType: 'dateRange',
-      render: (text: any, record: any) => {
-        return <span>{getFormatDate(text, 'YYYY-MM-DD')}</span>;
+      render: (text: any, { submitTime }: any) => {
+        return <span>{getFormatDate(submitTime, 'YYYY-MM-DD')}</span>;
       },
     },
     {
@@ -228,11 +228,11 @@ const Index = (props) => {
       fieldProps: {
         ranges: { ...DATE_RANGE },
       },
-      dataIndex: 'reviewDate',
+      dataIndex: 'approverTime',
       key: 'reviewDate',
       valueType: 'dateRange',
-      render: (text: any, record: any) => {
-        return <span>{getFormatDate(text, 'YYYY-MM-DD')}</span>;
+      render: (text: any, { approverTime }: any) => {
+        return <span>{getFormatDate(approverTime, 'YYYY-MM-DD') || '-'}</span>;
       },
     },
     {
