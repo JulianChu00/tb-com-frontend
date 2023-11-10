@@ -305,7 +305,7 @@ export default function OrderListManage(props: any) {
       },
       {
         title: '订单编号',
-        width: 180,
+        width: 202,
         ellipsis: true,
         search: false,
         align: 'center',
@@ -404,7 +404,7 @@ export default function OrderListManage(props: any) {
       },
       {
         title: '卸货场',
-        width: 240,
+        width: 238,
         ellipsis: true,
         align: 'center',
         search: false,
@@ -424,7 +424,7 @@ export default function OrderListManage(props: any) {
       },
       {
         title: '期望卸货日期',
-        width: 110,
+        width: 108,
         ellipsis: true,
         search: false,
         align: 'center',
@@ -444,7 +444,7 @@ export default function OrderListManage(props: any) {
             <span>司机姓名</span>
           </>
         ),
-        width: 100,
+        width: 98,
         ellipsis: false,
         align: 'center',
         search: false,
