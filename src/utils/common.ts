@@ -514,7 +514,7 @@ export const orderDisplayColumns = [
     description: '',
   },
   {
-    key: 'orderTypeDesc',
+    key: 'orderType',
     title: '业务类型',
     description: '',
   },

@@ -298,6 +298,7 @@ export default function OrderListManage(props: any) {
         dataIndex: 'fileName',
         width: 100,
         search: false,
+        hideInTable: hideColumns('fileName'),
         render: () => {
           return '-';
         },
@@ -309,6 +310,7 @@ export default function OrderListManage(props: any) {
         search: false,
         align: 'center',
         dataIndex: 'orderNo',
+        hideInTable: hideColumns('orderNo'),
         renderText: (text: any, record: any) => {
           return (
             <span
@@ -331,6 +333,7 @@ export default function OrderListManage(props: any) {
         valueEnum: orderTypeList,
         initialValue: '0',
         search: false,
+        hideInTable: hideColumns('orderType'),
       },
       {
         title: '货物信息',
@@ -339,6 +342,7 @@ export default function OrderListManage(props: any) {
         search: false,
         dataIndex: 'goodsInfo',
         align: 'center',
+        hideInTable: hideColumns('goodsInfo'),
         render: (text, record) => {
           const arr = uniq(record.goodsInfo?.split('，') || []);
           return !record.goodsInfo ? (
@@ -396,6 +400,7 @@ export default function OrderListManage(props: any) {
         align: 'center',
         search: false,
         dataIndex: 'loadingFarm',
+        hideInTable: hideColumns('loadingFarm'),
       },
       {
         title: '卸货场',
@@ -404,6 +409,7 @@ export default function OrderListManage(props: any) {
         align: 'center',
         search: false,
         dataIndex: 'unloadingFarm',
+        hideInTable: hideColumns('unloadingFarm'),
         // render: (text: any, record: any) => {
         //   if (record.unloadingFarmId == '-1') {
         //     return <span>{text}</span>;
@@ -425,6 +431,7 @@ export default function OrderListManage(props: any) {
         dataIndex: 'unloadingTime',
         key: 'unloadingTime',
         valueType: 'dateRange',
+        hideInTable: hideColumns('unloadingTime'),
         render: (text: any, { unloadingTime }: any) => {
           return <span>{unloadingTime ? moment(unloadingTime).format('YYYY-MM-DD') : text}</span>;
         },
@@ -442,6 +449,7 @@ export default function OrderListManage(props: any) {
         align: 'center',
         search: false,
         dataIndex: 'driverAndCarNo',
+        hideInTable: hideColumns('driverAndCarNo'),
         render: (text: any, record: any) => {
           const arr = uniq(record.driverAndCarNo?.split('、') || []);
           return !record.driverAndCarNo && record.orderStatus != 5 && record.preOrderFlag == 1 ? (
@@ -511,6 +519,7 @@ export default function OrderListManage(props: any) {
         valueType: 'select',
         valueEnum: urgentStatusList,
         initialValue: '0',
+        hideInTable: hideColumns('urgentStatus'),
         render: (text: string, record: any) => {
           return (
             <span style={{ color: record.urgentStatus == 2 ? 'rgb(236,27,19)' : '' }}>
@@ -526,6 +535,7 @@ export default function OrderListManage(props: any) {
         align: 'center',
         dataIndex: 'dispatcher',
         search: false,
+        hideInTable: hideColumns('dispatcher'),
         renderText: (text: any, record: any) => {
           return (
             <span>
@@ -548,6 +558,7 @@ export default function OrderListManage(props: any) {
         dataIndex: 'orderDate',
         key: 'orderDate',
         valueType: 'dateRange',
+        hideInTable: hideColumns('orderDate'),
         initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
         render: (text: any, record: any) => {
           return <span style={{ fontSize: 12 }}>{getFormatDate(record.orderDate)}</span>;
@@ -563,6 +574,7 @@ export default function OrderListManage(props: any) {
         valueType: 'select',
         valueEnum: orderStatusList,
         initialValue: '0',
+        hideInTable: hideColumns('dataStatus'),
         renderText: (text: string) => {
           return text == '2' ? (
             <a style={{ color: 'rgb(236,27,19)' }}>{orderStatusList[text]}</a>
@@ -582,6 +594,7 @@ export default function OrderListManage(props: any) {
         valueType: 'select',
         valueEnum: logisticsOrderStatusList,
         initialValue: '0',
+        hideInTable: hideColumns('orderStatus'),
         renderText: (text: string, record: any) => {
           return text == '1' ? (
             <div style={{ backgroundColor: 'rgb(58,184,76)', color: '#fff' }}>
@@ -605,6 +618,7 @@ export default function OrderListManage(props: any) {
         key: 'action',
         fixed: 'right',
         search: false,
+        hideInTable: hideColumns('action'),
         render: (text: string, record: any) => {
           return (
             <Space size="middle">
@@ -730,6 +744,7 @@ export default function OrderListManage(props: any) {
         scroll={{ x: 1200 }}
         dataSource={data}
         pagination={false}
+        showHeader={false}
       />
     );
   };
