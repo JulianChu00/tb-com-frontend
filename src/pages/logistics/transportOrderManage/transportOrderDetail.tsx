@@ -845,58 +845,60 @@ export default function TransportOrderDetail(props: object) {
       </Modal>
       <Space size={20} align="center" className={styles.btnGroup}>
         {/* 只有司机已接单并点发车的才可已进行放空处理 */}
-        {hasRole('zcnq') ? null : (
-          <>
-            {['3'].includes(orderStatusObj.orderStatus) && orderStatusObj.operationStatus != '2' ? (
-              <Button
-                type="primary"
-                onClick={() => {
-                  setIsModalOpen(true);
-                }}
-              >
-                放空处理
-              </Button>
-            ) : (
-              <></>
-            )}
-            {['3', '4'].includes(orderStatusObj.orderStatus) &&
-            orderStatusObj.operationStatus != '2' ? (
-              <Button type="primary" onClick={confirmMsg}>
-                确认信息
-              </Button>
-            ) : (
-              <></>
-            )}
-            {['3', '4'].includes(orderStatusObj.orderStatus) &&
-            orderStatusObj.operationStatus != '2' ? (
-              <Button type="primary" onClick={save}>
-                保存信息
-              </Button>
-            ) : (
-              <></>
-            )}
-            {['1', '2', '3'].includes(orderStatusObj.orderStatus) ? (
-              <Button type="primary" onClick={confirmCancel}>
-                取消运输单
-              </Button>
-            ) : (
-              <></>
-            )}
-            {orderStatusObj.orderStatus == '4' && orderStatusObj.operationStatus == '1' ? (
-              <Button type="primary" onClick={() => setReturnModal(true)}>
-                退回运输中
-              </Button>
-            ) : (
-              <></>
-            )}
-            {orderStatusObj.orderStatus == '4' && orderStatusObj.operationStatus == '2' ? (
-              <Button type="primary" loading={settleLoading} onClick={() => viewSettle()}>
-                查看结算单
-              </Button>
-            ) : (
-              <></>
-            )}
-          </>
+        {['3'].includes(orderStatusObj.orderStatus) && orderStatusObj.operationStatus != '2' ? (
+          <Button
+            type="primary"
+            disabled={hasRole('zcnq')}
+            onClick={() => {
+              setIsModalOpen(true);
+            }}
+          >
+            放空处理
+          </Button>
+        ) : (
+          <></>
+        )}
+        {['3', '4'].includes(orderStatusObj.orderStatus) &&
+        orderStatusObj.operationStatus != '2' ? (
+          <Button type="primary" disabled={hasRole('zcnq')} onClick={confirmMsg}>
+            确认信息
+          </Button>
+        ) : (
+          <></>
+        )}
+        {['3', '4'].includes(orderStatusObj.orderStatus) &&
+        orderStatusObj.operationStatus != '2' ? (
+          <Button type="primary" disabled={hasRole('zcnq')} onClick={save}>
+            保存信息
+          </Button>
+        ) : (
+          <></>
+        )}
+        {['1', '2', '3'].includes(orderStatusObj.orderStatus) ? (
+          <Button type="primary" onClick={confirmCancel}>
+            取消运输单
+          </Button>
+        ) : (
+          <></>
+        )}
+        {orderStatusObj.orderStatus == '4' && orderStatusObj.operationStatus == '1' ? (
+          <Button type="primary" disabled={hasRole('zcnq')} onClick={() => setReturnModal(true)}>
+            退回运输中
+          </Button>
+        ) : (
+          <></>
+        )}
+        {orderStatusObj.orderStatus == '4' && orderStatusObj.operationStatus == '2' ? (
+          <Button
+            type="primary"
+            disabled={hasRole('zcnq')}
+            loading={settleLoading}
+            onClick={() => viewSettle()}
+          >
+            查看结算单
+          </Button>
+        ) : (
+          <></>
         )}
         <Button
           type="primary"
