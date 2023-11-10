@@ -51,6 +51,7 @@ import {
   carrierFeedSapSave,
   carrierFeedRollback,
   carrierFeedManuallyModify,
+  carrierFeedResetSettlement,
 } from '@/services/Expense';
 import { getSLCheck, getCWBCheck, DEFAULT_FORMAT, getTime, combinationParams } from '../util';
 import { getCarList, getCompanyOrigin } from '@/services/Basic';
@@ -343,9 +344,9 @@ function FeedTable(props: any, ref: any) {
     getListByDict();
     getAllCarrier();
     getCompanyList();
-    // setTimeout(() => {
-    //   setYData(getResidueHeightByDOMRect(activeKey));
-    // }, 0);
+    setTimeout(() => {
+      setYData(getResidueHeightByDOMRect());
+    }, 0);
     const timer = setInterval(() => {
       // 5分钟保存一次页面
       handleSapSave({ buttonType: 'saveData' });
