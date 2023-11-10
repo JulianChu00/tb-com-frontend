@@ -421,20 +421,20 @@ export const mapList = {
   sys_settle_uncheck: {
     message: '您有运输单已生成结算单，请及时进入结算单进行初审核对!',
     handleText: '去初审',
-    pathname: '/expense/customer',
+    pathname: '/expense/customer/pig',
     path: {
-      zhbwlzy: '/expense/customer',
-      wlnq: '/regionexpense/carrier',
+      zhbwlzy: '/expense/customer/pig',
+      wlnq: '/regionexpense/carrier/pig',
     },
     query: { stateCodeList: '1', activeKey: '0', from: 'message' },
   },
   sys_settle_unrecheck: {
     message: '您有结算单已完成初审核对，请及时进入结算单进行复核!',
     handleText: '去复核',
-    pathname: '/expense/customer',
+    pathname: '/expense/customer/pig',
     path: {
-      cwbkj: '/expense/customer',
-      dqcw: '/regionexpense/carrier',
+      cwbkj: '/expense/customer/pig',
+      dqcw: '/regionexpense/carrier/pig',
     },
     query: { stateCodeList: '3', activeKey: '0', from: 'message' },
   },

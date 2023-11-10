@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } f
 import { Button, InputRef, Table } from 'antd';
 import type { BaseSelectRef } from 'rc-select';
 import { Modal, Select, Tooltip, message, InputNumber, Spin, Input } from 'antd';
-import { history, useActivate } from 'umi';
+import { history, Prompt, useActivate, useModel } from 'umi';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
@@ -148,7 +148,8 @@ function PigTable(props: any, ref: any) {
   });
   const inputRef = useRef<InputRef>(null);
   const selectRef = useRef<BaseSelectRef>(null);
-  const { currentUser, activeKey } = props;
+  const { initialState } = useModel('@@initialState');
+  const currentUser = initialState?.currentUser;
   const currentUserRole = currentUser.roles || [];
   const currentUserDepts = currentUser.depts || [];
   // 是否含有安徽大区
@@ -187,6 +188,8 @@ function PigTable(props: any, ref: any) {
   const [costModalOpen, setCostModalOpen] = useState(false);
   const [curRow, setCurRow] = useState({});
   const [abnormalStatus, setAbnormalStatus] = useState(1);
+  const [saved, setSaved] = useState(false);
+  const [location, setLocation] = useState({ pathname: '', query: {} });
 
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
@@ -414,8 +417,15 @@ function PigTable(props: any, ref: any) {
     getListByDict();
     getCompanyList();
     setTimeout(() => {
-      setYData(getResidueHeightByDOMRect(activeKey));
+      setYData(getResidueHeightByDOMRect());
     }, 0);
+    const timer = setInterval(() => {
+      // 5分钟保存一次页面
+      handleSapSave({ buttonType: 'saveData' });
+    }, 1000 * 60 * 5);
+    return () => {
+      clearTimeout(timer);
+    };
   }, []);
   useEffect(() => {
     if (from) {
@@ -427,6 +437,14 @@ function PigTable(props: any, ref: any) {
     }, 0);
     return () => {};
   }, [from, stateCodeList, settleNo, paymentFlag]);
+  useEffect(() => {
+    if (location.pathname) {
+      history.push({
+        pathname: location.pathname,
+        query: location.query,
+      });
+    }
+  }, [location]);
   // 获取所属公司
   const getCompanyList = async () => {
     const res: any = (await getCompanyOrigin()) || {};
@@ -2134,6 +2152,25 @@ function PigTable(props: any, ref: any) {
   };
   return (
     <GridContent>
+      {/* 离开承运商结算页面提示是否保存 */}
+      <Prompt
+        when={!saved}
+        message={(location: any) => {
+          Modal.confirm({
+            title: '提示',
+            content: '当前未保存草稿，是否保存后离开该页面?',
+            okText: '确认',
+            cancelText: '取消',
+            onOk: () => {
+              handleSapSave({ isRefresh: false, buttonType: 'saveData' });
+              setSaved(true);
+              setLocation(location);
+            },
+            onCancel: () => {},
+          });
+          return false;
+        }}
+      />
       {/* 导入 */}
       {uploadModalVisible ? <UploadFile {...uploadProps} /> : ''}
       {/* 节点信息 */}

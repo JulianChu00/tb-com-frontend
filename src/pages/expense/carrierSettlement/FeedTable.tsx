@@ -22,7 +22,7 @@ import {
 } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
-import { history, useActivate } from 'umi';
+import { history, Prompt, useActivate, useModel } from 'umi';
 import type { BaseSelectRef } from 'rc-select';
 import ProTable from '@ant-design/pro-table';
 import styles1 from '@/pages/commonStyle.less';
@@ -161,7 +161,8 @@ function FeedTable(props: any, ref: any) {
   useActivate(() => {
     if (!sessionStorage.getItem('alive')) handleReset();
   });
-  const { currentUser, activeKey } = props;
+  const { initialState } = useModel('@@initialState');
+  const currentUser = initialState?.currentUser;
   const currentUserRole = currentUser.roles || [];
   const isCWBCheck = getCWBCheck(currentUserRole); //是否财务部+管理角色
   const isZHBCheck = getSLCheck(currentUserRole); //是否综合部+管理角色
@@ -201,6 +202,8 @@ function FeedTable(props: any, ref: any) {
   const [fetching, setFetching] = useState(false);
   const [costModalOpen, setCostModalOpen] = useState(false);
   const [curRow, setCurRow] = useState({});
+  const [saved, setSaved] = useState(false);
+  const [location, setLocation] = useState({ pathname: '', query: {} });
 
   // 获取承运商下拉
   const queryCarrierList = () => {
@@ -340,9 +343,16 @@ function FeedTable(props: any, ref: any) {
     getListByDict();
     getAllCarrier();
     getCompanyList();
-    setTimeout(() => {
-      setYData(getResidueHeightByDOMRect(activeKey));
-    }, 0);
+    // setTimeout(() => {
+    //   setYData(getResidueHeightByDOMRect(activeKey));
+    // }, 0);
+    const timer = setInterval(() => {
+      // 5分钟保存一次页面
+      handleSapSave({ buttonType: 'saveData' });
+    }, 1000 * 60 * 5);
+    return () => {
+      clearTimeout(timer);
+    };
   }, []);
   useEffect(() => {
     if (from) {
@@ -352,6 +362,14 @@ function FeedTable(props: any, ref: any) {
     }
     return () => {};
   }, [from, stateCodeList, settleNo]);
+  useEffect(() => {
+    if (location.pathname) {
+      history.push({
+        pathname: location.pathname,
+        query: location.query,
+      });
+    }
+  }, [location]);
   // 获取所属公司
   const getCompanyList = async () => {
     const res: any = (await getCompanyOrigin()) || {};
@@ -629,13 +647,24 @@ function FeedTable(props: any, ref: any) {
       return;
     }
     if (buttonType === 'rollback') {
-      handlePigRollback(restRecord);
+      if (dataParams.length) {
+        handleSaveData(dataParams, () => {
+          handlePigRollback(restRecord);
+        });
+      } else {
+        handlePigRollback(restRecord);
+      }
       return;
     }
     // 重新结算
     if (buttonType === 'resettlement') {
-      const data = selectedRows.map((it: any) => it.transportOrderNo);
-      handleResetSettlement(data);
+      if (dataParams.length) {
+        handleSaveData(dataParams, () => {
+          handleResetSettlement(restRecord);
+        });
+      } else {
+        handleResetSettlement(restRecord);
+      }
       return;
     }
     return;
@@ -829,9 +858,10 @@ function FeedTable(props: any, ref: any) {
   };
 
   // 重新结算
-  const handleResetSettlement = (transportOrderNo: any) => {
+  const handleResetSettlement = (record: any) => {
     setLoading(true);
-    resetSettlement(transportOrderNo)
+    const params = getSubmitParams(record);
+    carrierFeedResetSettlement({ ...params })
       .then((res: any) => {
         if (res.code == 200) {
           message.success('重新结算成功');
@@ -1994,6 +2024,25 @@ function FeedTable(props: any, ref: any) {
   };
   return (
     <GridContent>
+      {/* 离开承运商结算页面提示是否保存 */}
+      <Prompt
+        when={!saved}
+        message={(location: any) => {
+          Modal.confirm({
+            title: '提示',
+            content: '当前未保存草稿，是否保存后离开该页面?',
+            okText: '确认',
+            cancelText: '取消',
+            onOk: () => {
+              handleSapSave({ isRefresh: false, buttonType: 'saveData' });
+              setSaved(true);
+              setLocation(location);
+            },
+            onCancel: () => {},
+          });
+          return false;
+        }}
+      />
       {/* 导入 */}
       {uploadModalVisible ? <UploadFile {...uploadProps} /> : ''}
       {/* 节点信息 */}

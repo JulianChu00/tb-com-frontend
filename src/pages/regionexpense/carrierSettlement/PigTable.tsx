@@ -9,7 +9,7 @@ import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } f
 import { DatePicker, InputRef, Space, Table } from 'antd';
 import type { BaseSelectRef } from 'rc-select';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Spin, Input } from 'antd';
-import { history, useActivate } from 'umi';
+import { history, Prompt, useActivate, useModel } from 'umi';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
@@ -35,6 +35,8 @@ import {
   carrierPigSapSave,
   carrierPigRollback,
   carrierPigManuallyModify,
+  customerPigResetSettlement,
+  carrierPigResetSettlement,
 } from '@/services/Expense';
 import { getDQCheck, getDQCWBCheck, DEFAULT_FORMAT, combinationParams } from '../../expense/util';
 import { getCarList, getCompanyOrigin } from '@/services/Basic';
@@ -165,7 +167,8 @@ function PigTable(props: any, ref: any) {
   const selectRef = useRef<BaseSelectRef>(null);
 
   const { stateCodeList, from, settleNo } = history.location?.query;
-  const { currentUser, activeKey } = props;
+  const { initialState } = useModel('@@initialState');
+  const currentUser = initialState?.currentUser;
   const currentUserRole = currentUser.roles || [];
   const currentUserDepts = currentUser.depts || [];
   const AHregion = isAHRegion(currentUserDepts);
@@ -206,6 +209,8 @@ function PigTable(props: any, ref: any) {
   const [curRow, setCurRow] = useState({});
   const [abnormalStatus, setAbnormalStatus] = useState(1);
   const [resetLoading, setResetLoading] = useState(false); //重算loading
+  const [saved, setSaved] = useState(false);
+  const [location, setLocation] = useState({ pathname: '', query: {} });
 
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
@@ -425,6 +430,14 @@ function PigTable(props: any, ref: any) {
     return () => {};
   }, [from, stateCodeList, settleNo, paymentFlag]);
   useEffect(() => {
+    if (location.pathname) {
+      history.push({
+        pathname: location.pathname,
+        query: location.query,
+      });
+    }
+  }, [location]);
+  useEffect(() => {
     // queryCarrierPigList();
     getAllCarrier();
     queryCarrierList();
@@ -432,8 +445,15 @@ function PigTable(props: any, ref: any) {
     getListByDict();
     getCompanyList();
     setTimeout(() => {
-      setYData(getResidueHeightByDOMRect(activeKey));
+      setYData(getResidueHeightByDOMRect());
     }, 0);
+    const timer = setInterval(() => {
+      // 5分钟保存一次页面
+      handleSapSave({ buttonType: 'saveData' });
+    }, 1000 * 60 * 5);
+    return () => {
+      clearTimeout(timer);
+    };
   }, []);
   // 获取所属公司
   const getCompanyList = async () => {
@@ -476,7 +496,7 @@ function PigTable(props: any, ref: any) {
   const handleCompositeSubmit = (record: any) => {
     setLoading(true);
     const params = getSubmitParams(record);
-   
+
     carrierPigCompositeSubmit({ ...params })
       .then((res: any) => {
         if (res.code === 200) {
@@ -703,8 +723,13 @@ function PigTable(props: any, ref: any) {
     }
     // 重新结算
     if (buttonType === 'resettlement') {
-      const data = selectedRows.map((it: any) => it.transportOrderNo);
-      handleResetSettlement(data);
+      if (dataParams.length) {
+        handleSaveData(dataParams, () => {
+          handleResetSettlement(restRecord);
+        });
+      } else {
+        handleResetSettlement(restRecord);
+      }
       return;
     }
     // 创建付款申请单
@@ -891,9 +916,10 @@ function PigTable(props: any, ref: any) {
   };
 
   // 重新结算
-  const handleResetSettlement = (transportOrderNo: any) => {
+  const handleResetSettlement = (record: any) => {
     setResetLoading(true);
-    resetSettlement(transportOrderNo)
+    const params = getSubmitParams(record);
+    carrierPigResetSettlement({ ...params })
       .then((res: any) => {
         if (res.code == 200) {
           message.success('重新结算成功');
@@ -2192,6 +2218,25 @@ function PigTable(props: any, ref: any) {
   };
   return (
     <GridContent>
+      {/* 离开承运商结算页面提示是否保存 */}
+      <Prompt
+        when={!saved}
+        message={(location: any) => {
+          Modal.confirm({
+            title: '提示',
+            content: '当前未保存草稿，是否保存后离开该页面?',
+            okText: '确认',
+            cancelText: '取消',
+            onOk: () => {
+              handleSapSave({ isRefresh: false, buttonType: 'saveData' });
+              setSaved(true);
+              setLocation(location);
+            },
+            onCancel: () => {},
+          });
+          return false;
+        }}
+      />
       <LoadingG show={resetLoading} tip="重算中，请稍后" />
 
       {/* 导入 */}
