@@ -124,11 +124,18 @@ export default function Index() {
     },
 
     {
-      title: '审批人',
+      title: '当前审批人',
       ellipsis: true,
       width: 100,
       dataIndex: 'approverName',
       order: 2,
+    },
+    {
+      title: '下一节点审批人',
+      ellipsis: true,
+      width: 150,
+      dataIndex: 'approverNextName',
+      search: false,
     },
     {
       title: '状态',
