@@ -43,7 +43,6 @@ import { LeftStatusAction, RightNormalAction } from '../components/TableAction';
 import PaginationIndex from '../components/PaginationIndex';
 import { getCarrierList } from '@/services/Basic';
 import {
-  resetSettlement,
   carrierFeedList,
   carrierFeedCompositeSubmit,
   carrierFeedFinanceSubmit,

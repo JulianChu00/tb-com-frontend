@@ -38,7 +38,6 @@ import {
   getResidueHeightByDOMRect,
 } from '@/utils/utils';
 import {
-  resetSettlement,
   customerFeedList,
   customerFeedCompositeSubmit,
   customerFeedFinanceSubmit,

@@ -6,7 +6,8 @@
  * @LastEditTime: 2023-11-02 08:24:40
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
-import { DatePicker, InputRef, Space, Table } from 'antd';
+import type { InputRef } from 'antd';
+import { DatePicker, Space, Table } from 'antd';
 import type { BaseSelectRef } from 'rc-select';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Spin, Input } from 'antd';
 import { history, Prompt, useActivate, useModel } from 'umi';
@@ -27,7 +28,6 @@ import {
 } from '@/utils/utils';
 import { getCarrierList } from '@/services/Basic';
 import {
-  resetSettlement,
   carrierPigList,
   carrierPigCompositeSubmit,
   carrierPigFinanceSubmit,
@@ -35,7 +35,6 @@ import {
   carrierPigSapSave,
   carrierPigRollback,
   carrierPigManuallyModify,
-  customerPigResetSettlement,
   carrierPigResetSettlement,
 } from '@/services/Expense';
 import { getDQCheck, getDQCWBCheck, DEFAULT_FORMAT, combinationParams } from '../../expense/util';
