@@ -7,7 +7,6 @@ import {
   Tooltip,
   message,
   InputNumber,
-  Button,
   Space,
   Table,
   Input,
@@ -18,7 +17,7 @@ import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
 import styles from '../expenseStyle.less';
-import { history, useActivate } from 'umi';
+import { history, Prompt, useActivate, useModel } from 'umi';
 import type { BaseSelectRef } from 'rc-select';
 import styles1 from '@/pages/commonStyle.less';
 import { getMomentDate, openNewRoute, replaceRouteUrl } from '@/utils/utils';
@@ -30,7 +29,6 @@ import {
   getResidueHeightByDOMRect,
 } from '@/utils/utils';
 import {
-  resetSettlement,
   customerPigList,
   customerPigCompositeSubmit,
   customerPigFinanceSubmit,
@@ -38,6 +36,7 @@ import {
   customerPigSapSave,
   customerPigRollback,
   customerPigManuallyModify,
+  customerPigResetSettlement,
 } from '@/services/Expense';
 import { getCarList, getCompanyOrigin } from '@/services/Basic';
 import { queryAllCompany } from '@/services/Freight';
@@ -156,7 +155,8 @@ function PigTable(props: any, ref: any) {
     if (!sessionStorage.getItem('alive')) handleReset();
   });
 
-  const { currentUser, activeKey } = props;
+  const { initialState } = useModel('@@initialState');
+  const currentUser = initialState?.currentUser;
   const currentUserRole = currentUser.roles || [];
   const isCWBCheck = getCWBCheck(currentUserRole); //是否财务部
   const isZHBCheck = getSZCheck(currentUserRole); //是否综合部
@@ -190,6 +190,8 @@ function PigTable(props: any, ref: any) {
   const [fetching, setFetching] = useState(false);
   const [costModalOpen, setCostModalOpen] = useState(false);
   const [curRow, setCurRow] = useState({});
+  const [saved, setSaved] = useState(false);
+  const [location, setLocation] = useState({ pathname: '' });
 
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
@@ -397,8 +399,15 @@ function PigTable(props: any, ref: any) {
     getListByDict();
     getCompanyList();
     setTimeout(() => {
-      setYData(getResidueHeightByDOMRect(activeKey));
+      setYData(getResidueHeightByDOMRect());
     }, 0);
+    const timer = setInterval(() => {
+      // 5分钟保存一次页面
+      handleSapSave({ buttonType: 'saveData' });
+    }, 1000 * 60 * 5);
+    return () => {
+      clearTimeout(timer);
+    };
   }, []);
   useEffect(() => {
     if (from) {
@@ -408,6 +417,14 @@ function PigTable(props: any, ref: any) {
     }
     return () => {};
   }, [from, stateCodeList, settleNo]);
+  useEffect(() => {
+    if (location.pathname) {
+      history.push({
+        pathname: location.pathname,
+        query: location.query,
+      });
+    }
+  }, [location]);
   // 获取所属公司
   const getCompanyList = async () => {
     const res: any = (await getCompanyOrigin()) || {};
@@ -644,8 +661,13 @@ function PigTable(props: any, ref: any) {
     }
     // 重新结算
     if (buttonType === 'resettlement') {
-      const data = selectedRows.map((it: any) => it.transportOrderNo);
-      handleResetSettlement(data);
+      if (dataParams.length) {
+        handleSaveData(dataParams, () => {
+          handleResetSettlement(restRecord);
+        });
+      } else {
+        handleResetSettlement(restRecord);
+      }
       return;
     }
     return;
@@ -845,9 +867,10 @@ function PigTable(props: any, ref: any) {
   };
 
   // 重新结算
-  const handleResetSettlement = (transportOrderNo: any) => {
+  const handleResetSettlement = (record: any) => {
     setResetLoading(true);
-    resetSettlement(transportOrderNo)
+    const params = getSubmitParams(record);
+    customerPigResetSettlement({ ...params })
       .then((res: any) => {
         if (res.code == 200) {
           message.success('重新结算成功');
@@ -2238,6 +2261,25 @@ function PigTable(props: any, ref: any) {
   };
   return (
     <GridContent>
+      {/* 离开承运商结算页面提示是否保存 */}
+      <Prompt
+        when={!saved}
+        message={(location) => {
+          Modal.confirm({
+            title: '提示',
+            content: '当前未保存草稿，是否保存后离开该页面?',
+            okText: '确认',
+            cancelText: '取消',
+            onOk: () => {
+              handleSapSave({ isRefresh: false });
+              setSaved(true);
+              setLocation(location);
+            },
+            onCancel: () => {},
+          });
+          return false;
+        }}
+      />
       <LoadingG show={resetLoading} tip="重算中，请稍后" />
 
       {/* 导入 */}
@@ -2327,7 +2369,7 @@ function PigTable(props: any, ref: any) {
             refreshData={refreshData}
             settleType={3}
             tableRender={() => {
-              setYData(getResidueHeightByDOMRect(activeKey));
+              setYData(getResidueHeightByDOMRect());
             }}
           />,
         ]}

@@ -6,12 +6,13 @@
  * @LastEditTime: 2023-11-01 14:43:46
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
-import { DatePicker, InputRef, Table } from 'antd';
+import type { InputRef } from 'antd';
+import { DatePicker, Table } from 'antd';
 import type { BaseSelectRef } from 'rc-select';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Spin, Input, Space } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
-import { useActivate, history } from 'umi';
+import { useActivate, history, Prompt, useModel } from 'umi';
 import ProTable from '@ant-design/pro-table';
 import styles1 from '@/pages/commonStyle.less';
 import styles from '../../expense/expenseStyle.less';
@@ -34,7 +35,6 @@ import { LeftStatusAction, RightNormalAction } from '../../expense/components/Ta
 import PaginationIndex from '../../expense/components/PaginationIndex';
 import { getCarrierList } from '@/services/Basic';
 import {
-  resetSettlement,
   carrierFeedList,
   carrierFeedCompositeSubmit,
   carrierFeedFinanceSubmit,
@@ -42,6 +42,7 @@ import {
   carrierFeedSapSave,
   carrierFeedRollback,
   carrierFeedManuallyModify,
+  carrierFeedResetSettlement,
 } from '@/services/Expense';
 import { getDQCheck, getDQCWBCheck, DEFAULT_FORMAT, combinationParams } from '../../expense/util';
 import { getCarList, getCompanyOrigin } from '@/services/Basic';
@@ -165,7 +166,8 @@ function FeedTable(props: any, ref: any) {
   });
   const inputRef = useRef<InputRef>(null);
   const selectRef = useRef<BaseSelectRef>(null);
-  const { currentUser, activeKey } = props;
+  const { initialState } = useModel('@@initialState');
+  const currentUser = initialState?.currentUser;
   const currentUserRole = currentUser.roles || [];
 
   const isOperate = !getRolesAuthority(currentUserRole, DEFAULT_ROLE); //给大区的调度员和物流经理可以查看导出，但是不能编辑
@@ -201,6 +203,8 @@ function FeedTable(props: any, ref: any) {
   const [curRow, setCurRow] = useState({});
   const [abnormalStatus, setAbnormalStatus] = useState(1);
   const [resetLoading, setResetLoading] = useState(false); //重算loading
+  const [saved, setSaved] = useState(false);
+  const [location, setLocation] = useState({ pathname: '', query: {} });
 
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
@@ -343,8 +347,15 @@ function FeedTable(props: any, ref: any) {
     getAllCarrier();
     getCompanyList();
     setTimeout(() => {
-      setYData(getResidueHeightByDOMRect(activeKey));
+      setYData(getResidueHeightByDOMRect());
     }, 0);
+    const timer = setInterval(() => {
+      // 5分钟保存一次页面
+      handleSapSave({ buttonType: 'saveData' });
+    }, 1000 * 60 * 5);
+    return () => {
+      clearTimeout(timer);
+    };
   }, []);
   useEffect(() => {
     if (from) {
@@ -354,6 +365,14 @@ function FeedTable(props: any, ref: any) {
     refreshData();
     return () => {};
   }, [from, stateCodeList, settleNo, paymentFlag]);
+  useEffect(() => {
+    if (location.pathname) {
+      history.push({
+        pathname: location.pathname,
+        query: location.query,
+      });
+    }
+  }, [location]);
   // 获取所属公司
   const getCompanyList = async () => {
     const res: any = (await getCompanyOrigin()) || {};
@@ -681,13 +700,24 @@ function FeedTable(props: any, ref: any) {
       return;
     }
     if (buttonType === 'rollback') {
-      handlePigRollback(restRecord);
+      if (dataParams.length) {
+        handleSaveData(dataParams, () => {
+          handlePigRollback(restRecord);
+        });
+      } else {
+        handlePigRollback(restRecord);
+      }
       return;
     }
     // 重新结算
     if (buttonType === 'resettlement') {
-      const data = selectedRows.map((it: any) => it.transportOrderNo);
-      handleResetSettlement(data);
+      if (dataParams.length) {
+        handleSaveData(dataParams, () => {
+          handleResetSettlement(restRecord);
+        });
+      } else {
+        handleResetSettlement(restRecord);
+      }
       return;
     }
     // 创建付款申请单
@@ -889,9 +919,10 @@ function FeedTable(props: any, ref: any) {
   };
 
   // 重新结算
-  const handleResetSettlement = (transportOrderNo: any) => {
+  const handleResetSettlement = (record: any) => {
     setResetLoading(true);
-    resetSettlement(transportOrderNo)
+    const params = getSubmitParams(record);
+    carrierFeedResetSettlement({ ...params })
       .then((res: any) => {
         if (res.code == 200) {
           message.success('重新结算成功');
@@ -2052,6 +2083,25 @@ function FeedTable(props: any, ref: any) {
   };
   return (
     <GridContent>
+      {/* 离开承运商结算页面提示是否保存 */}
+      <Prompt
+        when={!saved}
+        message={(location: any) => {
+          Modal.confirm({
+            title: '提示',
+            content: '当前未保存草稿，是否保存后离开该页面?',
+            okText: '确认',
+            cancelText: '取消',
+            onOk: () => {
+              handleSapSave({ isRefresh: false, buttonType: 'saveData' });
+              setSaved(true);
+              setLocation(location);
+            },
+            onCancel: () => {},
+          });
+          return false;
+        }}
+      />
       <LoadingG show={resetLoading} tip="重算中，请稍后" />
 
       {/* 导入 */}

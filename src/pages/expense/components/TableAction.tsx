@@ -132,10 +132,10 @@ export const LeftStatusAction = (props: any) => {
   };
   // 重新结算、再次修订弹窗
   const handleResetConfirm = (key: string) => {
-    if (key === 'resettlement' && !selectedRows?.length) {
-      message.error('请至少选择一条数据');
-      return;
-    }
+    // if (key === 'resettlement' && !selectedRows?.length) {
+    //   message.error('请至少选择一条数据');
+    //   return;
+    // }
     confirm({
       title: `批量${confirmText[key].title}`,
       content: (

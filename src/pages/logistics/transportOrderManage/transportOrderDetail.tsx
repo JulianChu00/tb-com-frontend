@@ -56,10 +56,22 @@ const getArraySum = (arr: any, filed: string) => {
   return sum;
 };
 const mapList = {
-  '大区-承运商结算单': 'regionexpense/carrier',
-  '大区-中心结算单': 'regionexpense/center',
-  承运商结算单: 'expense/carrier',
-  客户结算单: 'expense/customer',
+  '大区-承运商结算单': {
+    3: 'regionexpense/carrier/pig',
+    4: 'regionexpense/carrier/feed',
+  },
+  '大区-中心结算单': {
+    3: 'regionexpense/center/pig',
+    4: 'regionexpense/center/feed',
+  },
+  承运商结算单: {
+    1: 'expense/carrier/pig',
+    2: 'expense/carrier/feed',
+  },
+  客户结算单: {
+    1: 'expense/customer/pig',
+    2: 'expense/customer/feed',
+  },
 };
 let fileArr = [];
 let saveReason: string;
@@ -96,11 +108,7 @@ export default function TransportOrderDetail(props: object) {
   const [cancelReason, setCancelReason] = useState('');
 
   const toSettlePage = ({ remark, settleNo, settleTypeCode }: any) => {
-    return `${location.origin}/#/${
-      mapList[remark]
-    }?from=transportDetail&settleNo=${settleNo}&activeKey=${
-      [1, 3].includes(settleTypeCode) ? '0' : '1'
-    }`;
+    return `${location.origin}/#/${mapList[remark][settleTypeCode]}?from=transportDetail&settleNo=${settleNo}`;
   };
   // 获取所有装卸货厂
   const getAllFactory = () => {

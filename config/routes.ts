@@ -88,9 +88,29 @@ export default [
         component: './expense/carrierSettlement/Index',
       },
       {
+        path: '/expense/carrier/pig',
+        name: '承运商结算-生猪',
+        component: './expense/carrierSettlement/PigTable',
+      },
+      {
+        path: '/expense/carrier/feed',
+        name: '承运商结算-饲料',
+        component: './expense/carrierSettlement/FeedTable',
+      },
+      {
         path: '/expense/customer',
         name: '客户(汉世伟)结算',
         component: './expense/customerSettlement/Index',
+      },
+      {
+        path: '/expense/customer/pig',
+        name: '客户(汉世伟)结算-生猪',
+        component: './expense/customerSettlement/PigTable',
+      },
+      {
+        path: '/expense/customer/feed',
+        name: '客户(汉世伟)结算-饲料',
+        component: './expense/customerSettlement/FeedTable',
       },
       {
         path: '/expense/payment',
@@ -109,6 +129,16 @@ export default [
         redirect: '/regionexpense/centerSettlement',
       },
       {
+        path: '/regionexpense/center/pig',
+        name: '大区-中心结算-生猪',
+        component: './regionexpense/centerSettlement/PigTable',
+      },
+      {
+        path: '/regionexpense/center/feed',
+        name: '大区-中心结算-饲料',
+        component: './regionexpense/centerSettlement/FeedTable',
+      },
+      {
         path: '/regionexpense/center',
         name: '大区-中心结算',
         component: './regionexpense/centerSettlement/Index',
@@ -117,6 +147,16 @@ export default [
         path: '/regionexpense/carrier',
         name: '大区-承运商结算',
         component: './regionexpense/carrierSettlement/Index',
+      },
+      {
+        path: '/regionexpense/carrier/pig',
+        name: '大区-承运商结算-生猪',
+        component: './regionexpense/carrierSettlement/PigTable',
+      },
+      {
+        path: '/regionexpense/carrier/feed',
+        name: '大区-承运商结算-饲料',
+        component: './regionexpense/carrierSettlement/FeedTable',
       },
     ],
   },
