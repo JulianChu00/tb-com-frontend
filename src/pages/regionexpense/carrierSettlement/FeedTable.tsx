@@ -2112,7 +2112,7 @@ function FeedTable(props: any, ref: any) {
     );
     setDisplayColumns(new_displayColumns);
     const params = {
-      tableName: 'settle_region_carrier_pig',
+      tableName: 'settle_region_carrier_feed',
       columnList: new_displayColumns,
     };
     dynamicTableSave(params).then((res: any) => {

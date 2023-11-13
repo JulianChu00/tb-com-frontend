@@ -2053,7 +2053,7 @@ function FeedTable(props: any, ref: any) {
     setDisplayColumns(new_displayColumns);
     const params = {
       tableName: 'settle_carrier_feed',
-      columnList: carrierFeedDisplayColumns,
+      columnList: new_displayColumns,
     };
     dynamicTableSave(params).then((res: any) => {
       if (res.code !== 200) {

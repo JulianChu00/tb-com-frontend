@@ -960,7 +960,7 @@ function PigTable(props: any, ref: any) {
       align: align,
       ellipsis: true,
       // fixed: 'left',
-      hideInTable: hideColumns('settleMonth'),
+      hideInTable: hideColumns('costCenter'),
       render: (text: string, record: any, index: number) => {
         return (
           <Input
@@ -980,7 +980,7 @@ function PigTable(props: any, ref: any) {
       key: 'settleNo',
       width: 150,
       align: align,
-      hideInTable: hideColumns('settleMonth'),
+      hideInTable: hideColumns('settleNo'),
       render: (text: string, record: DataType) => {
         const { carChildPropertyCode, calcStatus } = record;
         if (calcStatus !== '正常') {
@@ -1010,7 +1010,7 @@ function PigTable(props: any, ref: any) {
       align: align,
       width: 150,
       ellipsis: true,
-      hideInTable: hideColumns('settleMonth'),
+      hideInTable: hideColumns('debitCreditInvoiceCode'),
     },
     {
       title: '运输单号',
@@ -1019,7 +1019,7 @@ function PigTable(props: any, ref: any) {
       align: align,
       width: 150,
       search: false,
-      hideInTable: hideColumns('settleMonth'),
+      hideInTable: hideColumns('transportOrderNo'),
       render: (text: string, record: any) => {
         const {
           transportOrderTime,
@@ -1083,7 +1083,7 @@ function PigTable(props: any, ref: any) {
           (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
       },
       valueEnum: carCodeList,
-      hideInTable: hideColumns('settleMonth'),
+      hideInTable: hideColumns('plateNumber'),
     },
     {
       title: '运费归属',
@@ -1100,7 +1100,7 @@ function PigTable(props: any, ref: any) {
         maxTagCount: 1,
         showSearch: true,
         optionFilterProp: 'children',
-        hideInTable: hideColumns('settleMonth'),
+        hideInTable: hideColumns('freightAttributionIdList'),
         filterOption: (input: any, option: any) => (option?.label ?? '').includes(input),
       },
       render: (text: string, record: any) => {
@@ -1146,7 +1146,7 @@ function PigTable(props: any, ref: any) {
       align: align,
       search: false,
       ellipsis: true,
-      hideInTable: hideColumns('settleMonth'),
+      hideInTable: hideColumns('goodsInfoJson'),
       children: [
         {
           title: '货物类型 (头数/均重KG)',
@@ -1155,7 +1155,7 @@ function PigTable(props: any, ref: any) {
           width: 220,
           align: align,
           search: false,
-          hideInTable: hideColumns('settleMonth'),
+          hideInTable: hideColumns('goodsInfoJson'),
           render: (text: string, record: DataType) => {
             // 考虑多个货物情况 （换行展示）
             const { deathQuantity, deathRemark, lackQuantity, goodsInfoJson } = record;
@@ -1200,7 +1200,7 @@ function PigTable(props: any, ref: any) {
           width: 100,
           align: align,
           search: false,
-          hideInTable: hideColumns('settleMonth'),
+          hideInTable: hideColumns('totalMileage'),
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1225,7 +1225,7 @@ function PigTable(props: any, ref: any) {
           width: 100,
           align: align,
           search: false,
-          hideInTable: hideColumns('settleMonth'),
+          hideInTable: hideColumns('navigationMileage'),
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1250,7 +1250,7 @@ function PigTable(props: any, ref: any) {
           width: 100,
           align: align,
           search: false,
-          hideInTable: hideColumns('settleMonth'),
+          hideInTable: hideColumns('heavyVehicleMileage'),
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1275,7 +1275,7 @@ function PigTable(props: any, ref: any) {
           width: 100,
           align: align,
           search: false,
-          hideInTable: hideColumns('settleMonth'),
+          hideInTable: hideColumns('loadedVehicleNavigationMileage'),
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1300,7 +1300,7 @@ function PigTable(props: any, ref: any) {
           width: 100,
           align: align,
           search: false,
-          hideInTable: hideColumns('settleMonth'),
+          hideInTable: hideColumns('settlementMileage'),
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1332,7 +1332,7 @@ function PigTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
-          hideInTable: hideColumns('settleMonth'),
+          hideInTable: hideColumns('carWashingFee'),
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1357,7 +1357,7 @@ function PigTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
-          hideInTable: hideColumns('settleMonth'),
+          hideInTable: hideColumns('cateringFee'),
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1382,7 +1382,7 @@ function PigTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
-          hideInTable: hideColumns('settleMonth'),
+          hideInTable: hideColumns('hotelExpense'),
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1407,7 +1407,7 @@ function PigTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
-          hideInTable: hideColumns('settleMonth'),
+          hideInTable: hideColumns('ureaFee'),
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1433,7 +1433,7 @@ function PigTable(props: any, ref: any) {
           width: 100,
           align: align,
           search: false,
-          hideInTable: hideColumns('settleMonth'),
+          hideInTable: hideColumns('tollInAdvance'),
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1458,7 +1458,7 @@ function PigTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
-          hideInTable: hideColumns('settleMonth'),
+          hideInTable: hideColumns('fuelInAdvance'),
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1483,7 +1483,7 @@ function PigTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
-          hideInTable: hideColumns('settleMonth'),
+          hideInTable: hideColumns('heavyVehicleToll'),
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1508,7 +1508,7 @@ function PigTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
-          hideInTable: hideColumns('settleMonth'),
+          hideInTable: hideColumns('idleExpenses'),
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1533,7 +1533,7 @@ function PigTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
-          hideInTable: hideColumns('settleMonth'),
+          hideInTable: hideColumns('otherExpenses'),
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1558,7 +1558,7 @@ function PigTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
-          hideInTable: hideColumns('settleMonth'),
+          hideInTable: hideColumns('shuntingFee'),
           // render: (text: string, record: any) => {
           //   if (record.id === editRowkey) {
           //     return (
@@ -1583,7 +1583,7 @@ function PigTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
-          hideInTable: hideColumns('settleMonth'),
+          hideInTable: hideColumns('ventingFee'),
           // render: (text: string, record: any) => {
           //   if (record.id === editRowkey) {
           //     return (
@@ -1608,7 +1608,7 @@ function PigTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
-          hideInTable: hideColumns('settleMonth'),
+          hideInTable: hideColumns('emptyFee'),
           // render: (text: string, record: any) => {
           //   if (record.id === editRowkey) {
           //     return (
@@ -1633,7 +1633,7 @@ function PigTable(props: any, ref: any) {
           width: 100,
           align: align,
           search: false,
-          hideInTable: hideColumns('settleMonth'),
+          hideInTable: hideColumns('rentalFee'),
           // render: (text: string, record: any) => {
           //   if (record.id === editRowkey) {
           //     return (
@@ -1658,7 +1658,7 @@ function PigTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
-          hideInTable: hideColumns('settleMonth'),
+          hideInTable: hideColumns('mileageFee'),
         },
         {
           title: '运费单价',
@@ -1667,7 +1667,7 @@ function PigTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
-          hideInTable: hideColumns('settleMonth'),
+          hideInTable: hideColumns('feePrice'),
         },
         {
           title: '罚款',
@@ -1676,7 +1676,7 @@ function PigTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
-          hideInTable: hideColumns('settleMonth'),
+          hideInTable: hideColumns('lossPenalty'),
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1703,7 +1703,7 @@ function PigTable(props: any, ref: any) {
       width: 100,
       align: align,
       search: false,
-      hideInTable: hideColumns('settleMonth'),
+      hideInTable: hideColumns('total'),
       render: (text: number, record: DataType) => {
         const { calcProcess } = record;
         return (
@@ -1728,7 +1728,7 @@ function PigTable(props: any, ref: any) {
       align: align,
       search: false,
       ellipsis: true,
-      hideInTable: hideColumns('settleMonth'),
+      hideInTable: hideColumns('transportInfo'),
     },
     {
       title: '结算时间',
@@ -1743,7 +1743,7 @@ function PigTable(props: any, ref: any) {
       },
       // 默认当月1号到今天
       initialValue: [moment().startOf('month').format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
-      hideInTable: hideColumns('settleMonth'),
+      hideInTable: hideColumns('settleTime'),
       render: (text: string, record: any) => {
         return (
           <span>{record.createTime ? moment(record.createTime).format(DEFAULT_FORMAT) : ''}</span>
@@ -1764,7 +1764,7 @@ function PigTable(props: any, ref: any) {
       },
       formItemProps: { label: '选择节点' },
       valueEnum: formatDictData(stateDescList),
-      hideInTable: hideColumns('settleMonth'),
+      hideInTable: hideColumns('stateDesc'),
       renderText: (text: string, record: DataType) => {
         return (
           <span
