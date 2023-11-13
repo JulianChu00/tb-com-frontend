@@ -123,18 +123,18 @@ export default function Index() {
       hideInTable: true,
     },
 
-    {
-      title: '当前审批人',
-      ellipsis: true,
-      width: 100,
-      dataIndex: 'approverName',
-      order: 2,
-    },
+    // {
+    //   title: '当前审批人',
+    //   ellipsis: true,
+    //   width: 100,
+    //   dataIndex: 'approverName',
+    //   order: 2,
+    // },
     {
       title: '下一节点审批人',
       ellipsis: true,
       width: 150,
-      dataIndex: 'approverNextName',
+      dataIndex: 'approverName',
       search: false,
     },
     {
