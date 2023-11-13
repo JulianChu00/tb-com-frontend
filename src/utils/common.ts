@@ -8,6 +8,8 @@
 import env from './env';
 import moment from 'moment';
 import { iframeSrcObj } from '@/utils/iframeUrl';
+// 表格对齐方式
+export const ALIGN = `center`;
 // 静态图片位置
 export const IMAGE_PATH = `./images`;
 // 腾讯地图key
@@ -571,6 +573,1205 @@ export const orderDisplayColumns = [
   {
     key: 'action',
     title: '操作',
+    description: '',
+  },
+]
+/** 承运商-生猪列表默认显示列 */
+export const carrierPigDisplayColumns = [
+  {
+    key: 'settleMonth',
+    title: '账期',
+    description: '',
+  },
+  {
+    key: 'plateNumber',
+    title: '车牌号',
+    description: '',
+  },
+  {
+    key: 'costCenter',
+    title: '成本中心',
+    description: '',
+  },
+  {
+    key: 'settleNo',
+    title: '结算单号',
+    description: '',
+  },
+  {
+    key: 'debitCreditInvoiceCode',
+    title: '借贷项发票编码',
+    description: '',
+  },
+  {
+    key: 'transportOrderNo',
+    title: '运输单号',
+    description: '',
+  },
+  {
+    key: 'carrierName',
+    title: '承运商-所属公司',
+    description: '',
+  },
+  {
+    key: 'manageCompanyDesc',
+    title: '承运商-管理公司',
+    description: '',
+  },
+  {
+    key: 'freightAttributionId',
+    title: '运费归属',
+    description: '',
+  },
+  {
+    key: 'loadingTime',
+    title: '装货时间',
+    description: '',
+  },
+  {
+    key: 'feePrice',
+    title: '运费单价',
+    description: '',
+  },
+  {
+    key: 'goodsInfoJson',
+    title: '货物类型 (头数/均重KG)',
+    description: '货物数据',
+  },
+  {
+    key: 'totalMileage',
+    title: '全程里程（KM）',
+    description: '',
+  },
+  {
+    key: 'navigationMileage',
+    title: '全程导航里程（KM）',
+    description: '',
+  },
+  {
+    key: 'heavyVehicleMileage',
+    title: '重车里程（KM）',
+    description: '',
+  },
+  {
+    key: 'loadedVehicleNavigationMileage',
+    title: '重车导航里程（KM）',
+    description: '',
+  },
+  {
+    key: 'settlementMileage',
+    title: '结算里程（KM）',
+    description: '',
+  },
+  {
+    key: 'carWashingFee',
+    title: '洗消费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'cateringFee',
+    title: '餐补费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'hotelExpense',
+    title: '住宿费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'ureaFee',
+    title: '尿素费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'otherExpenses',
+    title: '其他费用',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'tollInAdvance',
+    title: '垫付过路费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'fuelInAdvance',
+    title: '垫付油费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'heavyVehicleToll',
+    title: '重车过桥过路费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'rentalFee',
+    title: '租赁费(包月)',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'subsidyFee',
+    title: '公里数补贴',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'lossPenalty',
+    title: '罚款',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'total',
+    title: '合计(元)',
+    description: '',
+  },
+  {
+    key: 'transportInfo',
+    title: '备注',
+    description: '',
+  },
+  {
+    key: 'settleTime',
+    title: '结算时间',
+    description: '',
+  },
+  {
+    key: 'stateDesc',
+    title: '当前节点',
+    description: '',
+  },
+  {
+    key: 'action',
+    title: '操作',
+    description: '',
+  },
+]
+/** 承运商-饲料列表默认显示列 */
+export const carrierFeedDisplayColumns = [
+  {
+    key: 'settleMonth',
+    title: '账期',
+    description: '',
+  },
+  {
+    key: 'plateNumber',
+    title: '车牌号',
+    description: '',
+  },
+  {
+    key: 'costCenter',
+    title: '成本中心',
+    description: '',
+  },
+  {
+    key: 'settleNo',
+    title: '结算单号',
+    description: '',
+  },
+  {
+    key: 'debitCreditInvoiceCode',
+    title: '借贷项发票编码',
+    description: '',
+  },
+  {
+    key: 'transportOrderNo',
+    title: '运输单号',
+    description: '',
+  },
+  {
+    key: 'carrierName',
+    title: '承运商-所属公司',
+    description: '',
+  },
+  {
+    key: 'manageCompanyDesc',
+    title: '承运商-管理公司',
+    description: '',
+  },
+  {
+    key: 'freightAttributionName',
+    title: '运费归属',
+    description: '',
+  },
+  {
+    key: 'goodsInfoJson',
+    title: '货物类型(均重KG)',
+    description: '货物数据',
+  },
+  {
+    key: 'feePrice',
+    title: '运费单价',
+    description: '',
+  },
+  {
+    key: 'totalMileage',
+    title: '全程里程（KM）',
+    description: '里程数据',
+  },
+  {
+    key: 'navigationMileage',
+    title: '全程导航里程（KM）',
+    description: '里程数据',
+  },
+  {
+    key: 'heavyVehicleMileage',
+    title: '重车里程（KM）',
+    description: '里程数据',
+  },
+  {
+    key: 'loadedVehicleNavigationMileage',
+    title: '重车导航里程（KM）',
+    description: '里程数据',
+  },
+  {
+    key: 'settlementMileage',
+    title: '结算里程（KM）',
+    description: '里程数据',
+  },
+  {
+    key: 'tollInAdvance',
+    title: '垫付过路费',
+    description: '里程数据',
+  },
+  {
+    key: 'fuelInAdvance',
+    title: '垫付油费',
+    description: '里程数据',
+  },
+  {
+    key: 'heavyVehicleToll',
+    title: '重车过桥过路费',
+    description: '里程数据',
+  },
+  {
+    key: 'tollFee',
+    title: '过路费',
+    description: '里程数据',
+  },
+  {
+    key: 'fuelFee',
+    title: '油费',
+    description: '里程数据',
+  },
+  {
+    key: 'lossPenalty',
+    title: '罚款',
+    description: '里程数据',
+  },
+  {
+    key: 'tonnageFreight',
+    title: '吨位运费',
+    description: '里程数据',
+  },
+  {
+    key: 'total',
+    title: '合计(元)',
+    description: '',
+  },
+  {
+    key: 'transportInfo',
+    title: '备注',
+    description: '',
+  },
+  {
+    key: 'settleTime',
+    title: '结算时间',
+    description: '',
+  },
+  {
+    key: 'stateDesc',
+    title: '当前节点',
+    description: '',
+  },
+  {
+    key: 'action',
+    title: '操作',
+    description: '',
+  },
+]
+/** 客户-生猪列表默认显示列 */
+export const customerPigDisplayColumns = [
+  {
+    key: 'settleMonth',
+    title: '账期',
+    description: '',
+  },
+  {
+    key: 'plateNumber',
+    title: '车牌号',
+    description: '',
+  },
+  {
+    key: 'costCenter',
+    title: '成本中心',
+    description: '',
+  },
+  {
+    key: 'settleNo',
+    title: '结算单号',
+    description: '',
+  },
+  {
+    key: 'debitCreditInvoiceCode',
+    title: '借贷项发票编码',
+    description: '',
+  },
+  {
+    key: 'transportOrderNo',
+    title: '运输单号',
+    description: '',
+  },
+  {
+    key: 'freightAttributionIdList',
+    title: '运费归属',
+    description: '',
+  },
+  {
+    key: 'goodsInfoJson',
+    title: '货物类型(均重KG)',
+    description: '货物数据',
+  },
+  {
+    key: 'totalMileage',
+    title: '全程里程（KM）',
+    description: '里程数据（单位：公里-KM）',
+  },
+  {
+    key: 'navigationMileage',
+    title: '全程导航里程（KM）',
+    description: '里程数据（单位：公里-KM）',
+  },
+  {
+    key: 'heavyVehicleMileage',
+    title: '重车里程（KM）',
+    description: '里程数据（单位：公里-KM）',
+  },
+  {
+    key: 'loadedVehicleNavigationMileage',
+    title: '重车导航里程（KM）',
+    description: '里程数据（单位：公里-KM）',
+  },
+  {
+    key: 'settlementMileage',
+    title: '结算里程（KM）',
+    description: '里程数据（单位：公里-KM）',
+  },
+  {
+    key: 'carWashingFee',
+    title: '洗消费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'cateringFee',
+    title: '餐补费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'hotelExpense',
+    title: '住宿费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'ureaFee',
+    title: '尿素费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'tollInAdvance',
+    title: '垫付过路费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'fuelInAdvance',
+    title: '垫付油费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'heavyVehicleToll',
+    title: '重车过桥过路费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'idleExpenses',
+    title: '闲置(隔离)费用',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'otherExpenses',
+    title: '其他费用',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'shuntingFee',
+    title: '调车费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'ventingFee',
+    title: '放空费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'emptyFee',
+    title: '空车费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'rentalFee',
+    title: '租赁费(包月)',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'mileageFee',
+    title: '里程运费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'feePrice',
+    title: '运费单价',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'lossPenalty',
+    title: '罚款',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'total',
+    title: '合计(元)',
+    description: '',
+  },
+  {
+    key: 'transportInfo',
+    title: '备注',
+    description: '',
+  },
+  {
+    key: 'settleTime',
+    title: '结算时间',
+    description: '',
+  },
+  {
+    key: 'stateDesc',
+    title: '当前节点',
+    description: '',
+  },
+  {
+    key: 'action',
+    title: '操作',
+    description: '',
+  },
+]
+/** 客户-饲料列表默认显示列 */
+export const customerFeedDisplayColumns = [
+  {
+    key: 'settleMonth',
+    title: '账期',
+    description: '',
+  },
+  {
+    key: 'plateNumber',
+    title: '车牌号',
+    description: '',
+  },
+  {
+    key: 'costCenter',
+    title: '成本中心',
+    description: '',
+  },
+  {
+    key: 'settleNo',
+    title: '结算单号',
+    description: '',
+  },
+  {
+    key: 'debitCreditInvoiceCode',
+    title: '借贷项发票编码',
+    description: '',
+  },
+  {
+    key: 'transportOrderNo',
+    title: '运输单号',
+    description: '',
+  },
+  {
+    key: 'freightAttributionIdList',
+    title: '运费归属',
+    description: '',
+  },
+  {
+    key: 'goodsInfoJson',
+    title: '货物类型(均重KG)',
+    description: '货物数据',
+  },
+  {
+    key: 'feePrice',
+    title: '运费单价(元)',
+    description: '',
+  },
+  {
+    key: 'totalMileage',
+    title: '全程里程（KM）',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'navigationMileage',
+    title: '全程导航里程（KM）',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'heavyVehicleMileage',
+    title: '重车里程（KM）',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'loadedVehicleNavigationMileage',
+    title: '重车导航里程（KM）',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'settlementMileage',
+    title: '结算里程（KM）',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'heavyVehicleToll',
+    title: '重车过桥过路费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'tonnageFreight',
+    title: '吨位运费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'rentalFee',
+    title: '租赁费(包月)',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'lossPenalty',
+    title: '罚款',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'total',
+    title: '合计(元)',
+    description: '',
+  },
+  {
+    key: 'transportInfo',
+    title: '备注',
+    description: '',
+  },
+  {
+    key: 'settleTime',
+    title: '结算时间',
+    description: '',
+  },
+  {
+    key: 'stateDesc',
+    title: '当前节点',
+    description: '',
+  },
+  {
+    key: 'action',
+    title: '操作',
+    description: '',
+  },
+]
+/** 大区-承运商-生猪列表默认显示列 */
+export const regionCarrierPigDisplayColumns = [
+  {
+    key: 'settleMonth',
+    title: '账期',
+    description: '',
+  },
+  {
+    key: 'plateNumber',
+    title: '车牌号',
+    description: '',
+  },
+  {
+    key: 'costCenter',
+    title: '成本中心',
+    description: '',
+  },
+  {
+    key: 'settleNo',
+    title: '结算单号',
+    description: '',
+  },
+  {
+    key: 'transportOrderNo',
+    title: '运输单号',
+    description: '',
+  },
+  {
+    key: 'carrierName',
+    title: '承运商-所属公司',
+    description: '',
+  },
+  {
+    key: 'manageCompanyDesc',
+    title: '承运商-管理公司',
+    description: '',
+  },
+  {
+    key: 'freightAttributionId',
+    title: '运费归属',
+    description: '',
+  },
+  {
+    key: 'loadingTime',
+    title: '装货时间',
+    description: '',
+  },
+  {
+    key: 'feePrice',
+    title: '运费单价',
+    description: '',
+  },
+  {
+    key: 'goodsInfoJson',
+    title: '货物类型 (头数/均重KG)',
+    description: '货物数据',
+  },
+  {
+    key: 'totalMileage',
+    title: '全程里程（KM）',
+    description: '',
+  },
+  {
+    key: 'navigationMileage',
+    title: '全程导航里程（KM）',
+    description: '',
+  },
+  {
+    key: 'heavyVehicleMileage',
+    title: '重车里程（KM）',
+    description: '',
+  },
+  {
+    key: 'loadedVehicleNavigationMileage',
+    title: '重车导航里程（KM）',
+    description: '',
+  },
+  {
+    key: 'settlementMileage',
+    title: '结算里程（KM）',
+    description: '',
+  },
+  {
+    key: 'carWashingFee',
+    title: '洗消费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'cateringFee',
+    title: '餐补费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'hotelExpense',
+    title: '住宿费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'ureaFee',
+    title: '尿素费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'otherExpenses',
+    title: '其他费用',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'tollInAdvance',
+    title: '垫付过路费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'fuelInAdvance',
+    title: '垫付油费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'heavyVehicleToll',
+    title: '重车过桥过路费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'shuntingFee',
+    title: '调车费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'ventingFee',
+    title: '放空费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'emptyFee',
+    title: '空车费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'rentalFee',
+    title: '租赁费/保底费补贴(月)',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'subsidyFee',
+    title: '公里数补贴',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'lossPenalty',
+    title: '罚款',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'total',
+    title: '合计(元)',
+    description: '',
+  },
+  {
+    key: 'transportInfo',
+    title: '备注',
+    description: '',
+  },
+  {
+    key: 'settleTime',
+    title: '结算时间',
+    description: '',
+  },
+  {
+    key: 'stateDesc',
+    title: '当前节点',
+    description: '',
+  },
+  {
+    key: 'action',
+    title: '操作',
+    description: '',
+  },
+]
+/** 大区-承运商-饲料列表默认显示列 */
+export const regionCarrierFeedDisplayColumns = [
+  {
+    key: 'settleMonth',
+    title: '账期',
+    description: '',
+  },
+  {
+    key: 'plateNumber',
+    title: '车牌号',
+    description: '',
+  },
+  {
+    key: 'costCenter',
+    title: '成本中心',
+    description: '',
+  },
+  {
+    key: 'settleNo',
+    title: '结算单号',
+    description: '',
+  },
+  {
+    key: 'transportOrderNo',
+    title: '运输单号',
+    description: '',
+  },
+  {
+    key: 'carrierName',
+    title: '承运商-所属公司',
+    description: '',
+  },
+  {
+    key: 'manageCompanyDesc',
+    title: '承运商-管理公司',
+    description: '',
+  },
+  {
+    key: 'freightAttributionName',
+    title: '运费归属',
+    description: '',
+  },
+  {
+    key: 'goodsInfoJson',
+    title: '货物类型(均重KG)',
+    description: '货物数据',
+  },
+  {
+    key: 'feePrice',
+    title: '运费单价',
+    description: '',
+  },
+  {
+    key: 'totalMileage',
+    title: '全程里程（KM）',
+    description: '里程数据',
+  },
+  {
+    key: 'navigationMileage',
+    title: '全程导航里程（KM）',
+    description: '里程数据',
+  },
+  {
+    key: 'heavyVehicleMileage',
+    title: '重车里程（KM）',
+    description: '里程数据',
+  },
+  {
+    key: 'loadedVehicleNavigationMileage',
+    title: '重车导航里程（KM）',
+    description: '里程数据',
+  },
+  {
+    key: 'settlementMileage',
+    title: '结算里程（KM）',
+    description: '里程数据',
+  },
+  {
+    key: 'tollInAdvance',
+    title: '垫付过路费',
+    description: '里程数据',
+  },
+  {
+    key: 'fuelInAdvance',
+    title: '垫付油费',
+    description: '里程数据',
+  },
+  {
+    key: 'heavyVehicleToll',
+    title: '重车过桥过路费',
+    description: '里程数据',
+  },
+  {
+    key: 'tollFee',
+    title: '过路费',
+    description: '里程数据',
+  },
+  {
+    key: 'fuelFee',
+    title: '油费',
+    description: '里程数据',
+  },
+  {
+    key: 'lossPenalty',
+    title: '罚款',
+    description: '里程数据',
+  },
+  {
+    key: 'tonnageFreight',
+    title: '吨位运费',
+    description: '里程数据',
+  },
+  {
+    key: 'total',
+    title: '合计(元)',
+    description: '',
+  },
+  {
+    key: 'transportInfo',
+    title: '备注',
+    description: '',
+  },
+  {
+    key: 'settleTime',
+    title: '结算时间',
+    description: '',
+  },
+  {
+    key: 'stateDesc',
+    title: '当前节点',
+    description: '',
+  },
+  {
+    key: 'action',
+    title: '操作',
+    description: '',
+  },
+]
+/** 大区-中心-生猪列表默认显示列 */
+export const regionCenterPigDisplayColumns = [
+  {
+    key: 'settleMonth',
+    title: '账期',
+    description: '',
+  },
+  {
+    key: 'plateNumber',
+    title: '车牌号',
+    description: '',
+  },
+  {
+    key: 'costCenter',
+    title: '成本中心',
+    description: '',
+  },
+  {
+    key: 'settleNo',
+    title: '结算单号',
+    description: '',
+  },
+  {
+    key: 'debitCreditInvoiceCode',
+    title: '借贷项发票编码',
+    description: '',
+  },
+  {
+    key: 'transportOrderNo',
+    title: '运输单号',
+    description: '',
+  },
+  {
+    key: 'freightAttributionIdList',
+    title: '运费归属',
+    description: '',
+  },
+  {
+    key: 'goodsInfoJson',
+    title: '货物类型(均重KG)',
+    description: '货物数据',
+  },
+  {
+    key: 'totalMileage',
+    title: '全程里程（KM）',
+    description: '里程数据（单位：公里-KM）',
+  },
+  {
+    key: 'navigationMileage',
+    title: '全程导航里程（KM）',
+    description: '里程数据（单位：公里-KM）',
+  },
+  {
+    key: 'heavyVehicleMileage',
+    title: '重车里程（KM）',
+    description: '里程数据（单位：公里-KM）',
+  },
+  {
+    key: 'loadedVehicleNavigationMileage',
+    title: '重车导航里程（KM）',
+    description: '里程数据（单位：公里-KM）',
+  },
+  {
+    key: 'settlementMileage',
+    title: '结算里程（KM）',
+    description: '里程数据（单位：公里-KM）',
+  },
+  {
+    key: 'carWashingFee',
+    title: '洗消费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'cateringFee',
+    title: '餐补费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'hotelExpense',
+    title: '住宿费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'ureaFee',
+    title: '尿素费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'tollInAdvance',
+    title: '垫付过路费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'fuelInAdvance',
+    title: '垫付油费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'heavyVehicleToll',
+    title: '重车过桥过路费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'idleExpenses',
+    title: '闲置(隔离)费用',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'otherExpenses',
+    title: '其他费用',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'shuntingFee',
+    title: '调车费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'ventingFee',
+    title: '放空费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'emptyFee',
+    title: '空车费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'rentalFee',
+    title: '租赁费(包月)',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'mileageFee',
+    title: '里程运费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'feePrice',
+    title: '运费单价',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'lossPenalty',
+    title: '罚款',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'total',
+    title: '合计(元)',
+    description: '',
+  },
+  {
+    key: 'transportInfo',
+    title: '备注',
+    description: '',
+  },
+  {
+    key: 'settleTime',
+    title: '结算时间',
+    description: '',
+  },
+  {
+    key: 'stateDesc',
+    title: '当前节点',
+    description: '',
+  },
+]
+/** 大区-中心-饲料列表默认显示列 */
+export const regionCenterFeedDisplayColumns = [
+  {
+    key: 'settleMonth',
+    title: '账期',
+    description: '',
+  },
+  {
+    key: 'plateNumber',
+    title: '车牌号',
+    description: '',
+  },
+  {
+    key: 'costCenter',
+    title: '成本中心',
+    description: '',
+  },
+  {
+    key: 'settleNo',
+    title: '结算单号',
+    description: '',
+  },
+  {
+    key: 'debitCreditInvoiceCode',
+    title: '借贷项发票编码',
+    description: '',
+  },
+  {
+    key: 'transportOrderNo',
+    title: '运输单号',
+    description: '',
+  },
+  {
+    key: 'freightAttributionIdList',
+    title: '运费归属',
+    description: '',
+  },
+  {
+    key: 'goodsInfoJson',
+    title: '货物类型(均重KG)',
+    description: '货物数据',
+  },
+  {
+    key: 'feePrice',
+    title: '运费单价(元)',
+    description: '',
+  },
+  {
+    key: 'totalMileage',
+    title: '全程里程（KM）',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'navigationMileage',
+    title: '全程导航里程（KM）',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'heavyVehicleMileage',
+    title: '重车里程（KM）',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'loadedVehicleNavigationMileage',
+    title: '重车导航里程（KM）',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'settlementMileage',
+    title: '结算里程（KM）',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'heavyVehicleToll',
+    title: '重车过桥过路费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'tonnageFreight',
+    title: '吨位运费',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'rentalFee',
+    title: '租赁费(包月)',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'lossPenalty',
+    title: '罚款',
+    description: '结算数据(单位：元)',
+  },
+  {
+    key: 'total',
+    title: '合计(元)',
+    description: '',
+  },
+  {
+    key: 'transportInfo',
+    title: '备注',
+    description: '',
+  },
+  {
+    key: 'settleTime',
+    title: '结算时间',
+    description: '',
+  },
+  {
+    key: 'stateDesc',
+    title: '当前节点',
     description: '',
   },
 ]
