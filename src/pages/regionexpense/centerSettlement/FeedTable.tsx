@@ -42,9 +42,10 @@ import { getCarList, getCompanyOrigin } from '@/services/Basic';
 import { queryAllCompany } from '@/services/Freight';
 import { getRolesAuthority } from '@/utils/utils';
 import CreateOA from '../components/CreateOA';
-import { cloneDeep } from 'lodash';
-import { getSapCostCenterList } from '@/services/Logistics';
-import { DATE_RANGE } from '@/utils/common';
+import { cloneDeep, differenceBy } from 'lodash';
+import { dynamicTableSave, getSapCostCenterList, listByTableName } from '@/services/Logistics';
+import { DATE_RANGE, regionCenterFeedDisplayColumns } from '@/utils/common';
+import { TransferItem } from 'antd/lib/transfer';
 
 const align = 'center';
 
@@ -202,7 +203,24 @@ function FeedTable(props: any, ref: any) {
   const [selectRowItem, setSelectRowItem] = useState({}); //当前点击数据Id
   const [saved, setSaved] = useState(false);
   const [location, setLocation] = useState({ pathname: '', query: {} });
+  const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
+  const [targetKeys, setTargetKeys] = useState([]);
 
+  const getDisplayCol = () => {
+    listByTableName({ tableName: 'settle_region_center_feed' }).then((res: any) => {
+      if (res.code != 200) {
+        message.error(res.msg);
+        setDisplayColumns(regionCenterFeedDisplayColumns);
+        return;
+      }
+      const disCol = res.rows?.length ? res.rows : regionCenterFeedDisplayColumns;
+      setDisplayColumns(disCol);
+      const hideCol: any = differenceBy(regionCenterFeedDisplayColumns, disCol, 'key')?.map(
+        (val) => val.key,
+      );
+      setTargetKeys(hideCol);
+    });
+  };
   // 获取承运商下拉
   const queryCarrierList = () => {
     getCarrierList({ pageNum: 1, pageSize: 999999 }).then((res: any) => {
@@ -333,6 +351,7 @@ function FeedTable(props: any, ref: any) {
     });
   };
   useEffect(() => {
+    getDisplayCol();
     queryCarrierFeedList();
     queryCarrierList();
     queryCarCodeList();
@@ -843,6 +862,7 @@ function FeedTable(props: any, ref: any) {
     setSelectedRows(selectedRows);
   };
   const rowSelection = {
+    fixed: true,
     selectedRowKeys,
     onChange: onSelectChange,
   };
@@ -921,6 +941,9 @@ function FeedTable(props: any, ref: any) {
       }
     });
   };
+  const hideColumns = (key: any) => {
+    return !displayColumns.some((val) => val.key === key);
+  };
   const columns = [
     {
       title: '账期',
@@ -937,6 +960,7 @@ function FeedTable(props: any, ref: any) {
         ranges: { ...DATE_RANGE },
       },
       order: 16,
+      hideInTable: hideColumns('settleMonth'),
       render: (text: string, record: any) => {
         return <span>{record.settleMonth ? moment(record.settleMonth).format('YY-MM') : ''}</span>;
       },
@@ -955,6 +979,7 @@ function FeedTable(props: any, ref: any) {
       align: align,
       ellipsis: true,
       // fixed: 'left',
+      hideInTable: hideColumns('costCenter'),
       render: (text: string, record: any, index: number) => {
         return (
           // <Select
@@ -1002,6 +1027,7 @@ function FeedTable(props: any, ref: any) {
       key: 'settleNo',
       width: 150,
       align: align,
+      hideInTable: hideColumns('settleNo'),
       render: (text: string, record: DataType) => {
         const { carChildPropertyCode, calcStatus } = record;
         if (calcStatus !== '正常') {
@@ -1031,6 +1057,7 @@ function FeedTable(props: any, ref: any) {
       align: align,
       width: 150,
       ellipsis: true,
+      hideInTable: hideColumns('debitCreditInvoiceCode'),
     },
     {
       title: '运输单号',
@@ -1039,6 +1066,7 @@ function FeedTable(props: any, ref: any) {
       align: align,
       width: 150,
       search: false,
+      hideInTable: hideColumns('transportOrderNo'),
       render: (text: string, record: any) => {
         const {
           transportOrderTime,
@@ -1101,6 +1129,7 @@ function FeedTable(props: any, ref: any) {
           (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
       },
       valueEnum: carCodeList,
+      hideInTable: hideColumns('plateNumber'),
     },
     {
       title: '运费归属',
@@ -1119,6 +1148,7 @@ function FeedTable(props: any, ref: any) {
         optionFilterProp: 'children',
         filterOption: (input: any, option: any) => (option?.label ?? '').includes(input),
       },
+      hideInTable: hideColumns('freightAttributionIdList'),
       render: (text: string, record: any) => {
         // 综合部和财务部能修改
         const isZHBChange = isZHBCheck && record.id === editRowkey; //综合部
@@ -1162,6 +1192,7 @@ function FeedTable(props: any, ref: any) {
       align: align,
       search: false,
       ellipsis: true,
+      hideInTable: hideColumns('goodsInfoJson'),
       children: [
         {
           title: '货物类型(均重KG)',
@@ -1170,6 +1201,7 @@ function FeedTable(props: any, ref: any) {
           width: 180,
           align: align,
           search: false,
+          hideInTable: hideColumns('goodsInfoJson'),
           render: (text: string, record: DataType) => {
             // 考虑多个货物情况 （换行展示）
             const { deathQuantity, deathRemark, lackQuantity, goodsInfoJson } = record;
@@ -1231,6 +1263,7 @@ function FeedTable(props: any, ref: any) {
       align: align,
       ellipsis: true,
       search: false,
+      hideInTable: hideColumns('feePrice'),
       render: (text: number, record: any) => {
         if (record.id === editRowkey) {
           return (
@@ -1260,6 +1293,7 @@ function FeedTable(props: any, ref: any) {
           width: 100,
           align: align,
           search: false,
+          hideInTable: hideColumns('totalMileage'),
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1284,6 +1318,7 @@ function FeedTable(props: any, ref: any) {
           width: 100,
           align: align,
           search: false,
+          hideInTable: hideColumns('navigationMileage'),
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1308,6 +1343,7 @@ function FeedTable(props: any, ref: any) {
           width: 100,
           align: align,
           search: false,
+          hideInTable: hideColumns('heavyVehicleMileage'),
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1332,6 +1368,7 @@ function FeedTable(props: any, ref: any) {
           width: 100,
           align: align,
           search: false,
+          hideInTable: hideColumns('loadedVehicleNavigationMileage'),
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1356,6 +1393,7 @@ function FeedTable(props: any, ref: any) {
           width: 100,
           align: align,
           search: false,
+          hideInTable: hideColumns('settlementMileage'),
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1380,6 +1418,7 @@ function FeedTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
+          hideInTable: hideColumns('heavyVehicleToll'),
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1404,6 +1443,7 @@ function FeedTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
+          hideInTable: hideColumns('tonnageFreight'),
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1428,6 +1468,7 @@ function FeedTable(props: any, ref: any) {
           width: 100,
           align: align,
           search: false,
+          hideInTable: hideColumns('rentalFee'),
           // render: (text: string, record: any) => {
           //   if (record.id === editRowkey) {
           //     return (
@@ -1452,6 +1493,7 @@ function FeedTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
+          hideInTable: hideColumns('lossPenalty'),
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1478,6 +1520,7 @@ function FeedTable(props: any, ref: any) {
       width: 100,
       align: align,
       search: false,
+      hideInTable: hideColumns('total'),
       render: (text: number, record: DataType) => {
         const { calcProcess } = record;
         return (
@@ -1502,6 +1545,7 @@ function FeedTable(props: any, ref: any) {
       align: align,
       search: false,
       ellipsis: true,
+      hideInTable: hideColumns('transportInfo'),
     },
     {
       title: '结算时间',
@@ -1516,6 +1560,7 @@ function FeedTable(props: any, ref: any) {
       },
       // 默认当月1号到今天
       initialValue: [moment().startOf('month').format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
+      hideInTable: hideColumns('settleTime'),
       render: (text: string, record: any) => {
         return (
           <span>{record.createTime ? moment(record.createTime).format(DEFAULT_FORMAT) : ''}</span>
@@ -1536,6 +1581,7 @@ function FeedTable(props: any, ref: any) {
       },
       formItemProps: { label: '选择节点' },
       valueEnum: formatDictData(stateDescList),
+      hideInTable: hideColumns('stateDesc'),
       renderText: (text: string, record: DataType) => {
         return (
           <span
@@ -1830,82 +1876,75 @@ function FeedTable(props: any, ref: any) {
     rentalFee,
     lossPenalty,
     total,
-  }: any) => (
-    <Table.Summary fixed>
-      <Table.Summary.Row>
-        <Table.Summary.Cell align="center" index={0} />
-        <Table.Summary.Cell align="center" index={1}>
-          {plateNumber}
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={2}>
-          -
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={3}>
-          -
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={4}>
-          -
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={5}>
-          -
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={6}>
-          -
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={7}>
-          -
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={8}>
-          <span>{totalWeight}千克</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={9}>
-          -
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={10}>
-          <span>{totalMileage}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={11}>
-          <span>{navigationMileage}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={12}>
-          <span>{heavyVehicleMileage}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={13}>
-          <span>{loadedVehicleNavigationMileage}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={14}>
-          <span>{settlementMileage}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={15}>
-          <span>{heavyVehicleToll}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={16}>
-          <span>{tonnageFreight}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={17}>
-          <span>{rentalFee}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={18}>
-          <span>{lossPenalty}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={19}>
-          <span>{total}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={20}>
-          -
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={21}>
-          -
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={22}>
-          -
-        </Table.Summary.Cell>
-      </Table.Summary.Row>
-    </Table.Summary>
-  );
+  }: any) => {
+    const totalRenderList = [
+      { value: plateNumber, id: 0 },
+      { value: '-', id: 1, hideInTable: hideColumns('settleMonth') },
+      { value: '-', id: 2, hideInTable: hideColumns('plateNumber') },
+      { value: '-', id: 3, hideInTable: hideColumns('costCenter') },
+      { value: '-', id: 4, hideInTable: hideColumns('settleNo') },
+      { value: '-', id: 5, hideInTable: hideColumns('debitCreditInvoiceCode') },
+      { value: '-', id: 6, hideInTable: hideColumns('transportOrderNo') },
+      { value: '-', id: 7, hideInTable: hideColumns('freightAttributionIdList') },
+      { value: `${totalWeight}千克`, id: 8, hideInTable: hideColumns('goodsInfoJson') },
+      { value: '-', id: 9, hideInTable: hideColumns('feePrice') },
+      { value: totalMileage, id: 10, hideInTable: hideColumns('totalMileage') },
+      { value: navigationMileage, id: 11, hideInTable: hideColumns('navigationMileage') },
+      {
+        value: heavyVehicleMileage,
+        id: 12,
+        hideInTable: hideColumns('heavyVehicleMileage'),
+      },
+      {
+        value: loadedVehicleNavigationMileage,
+        id: 13,
+        hideInTable: hideColumns('loadedVehicleNavigationMileage'),
+      },
+      { value: settlementMileage, id: 14, hideInTable: hideColumns('settlementMileage') },
+      { value: heavyVehicleToll, id: 15, hideInTable: hideColumns('heavyVehicleToll') },
+      { value: tonnageFreight, id: 16, hideInTable: hideColumns('tonnageFreight') },
+      { value: rentalFee, id: 17, hideInTable: hideColumns('rentalFee') },
+      { value: lossPenalty, id: 18, hideInTable: hideColumns('lossPenalty') },
+      { value: total, id: 19, hideInTable: hideColumns('total') },
+      { value: '-', id: 20, hideInTable: hideColumns('transportInfo') },
+      { value: '-', id: 21, hideInTable: hideColumns('settleTime') },
+      { value: '-', id: 22, hideInTable: hideColumns('stateDesc') },
+    ];
+    return (
+      <Table.Summary fixed>
+        <Table.Summary.Row>
+          {totalRenderList.map(({ id, value, hideInTable }) =>
+            hideInTable ? null : (
+              <Table.Summary.Cell align="center" key={id} index={id}>
+                {value}
+              </Table.Summary.Cell>
+            ),
+          )}
+        </Table.Summary.Row>
+      </Table.Summary>
+    );
+  };
   const filterAbnormal = () => {
     setAbnormalStatus(abnormalStatus == 1 ? 2 : 1);
     queryCarrierFeedList({ calcStatus: abnormalStatus == 1 ? 2 : 1 });
+  };
+  const onTransferChange = (nextTargetKeys: string[]) => {
+    setTargetKeys(nextTargetKeys);
+    const new_displayColumns = regionCenterFeedDisplayColumns.filter(
+      (val) => !nextTargetKeys.includes(val.key),
+    );
+    setDisplayColumns(new_displayColumns);
+    const params = {
+      tableName: 'settle_region_center_feed',
+      columnList: new_displayColumns,
+    };
+    dynamicTableSave(params).then((res: any) => {
+      if (res.code !== 200) {
+        message.error(res.msg);
+        return;
+      }
+      message.success(res.msg);
+    });
   };
   const uploadProps = {
     uploadModalVisible,
@@ -2007,7 +2046,7 @@ function FeedTable(props: any, ref: any) {
         actionRef={tableRef}
         formRef={formRef}
         pagination={false}
-        options={false}
+        options={{ fullScreen: true, setting: false, density: false, search: false, reload: false }}
         bordered
         dataSource={tableData}
         tableAlertRender={false}
@@ -2052,6 +2091,9 @@ function FeedTable(props: any, ref: any) {
             settleType={4}
             isRegion={true}
             isOperate={isOperate}
+            displayCol={regionCenterFeedDisplayColumns}
+            targetKeys={targetKeys}
+            onTransferChange={onTransferChange}
           />,
         ]}
         rowKey="id"

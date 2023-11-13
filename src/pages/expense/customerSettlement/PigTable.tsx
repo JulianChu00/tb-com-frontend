@@ -46,9 +46,11 @@ import ManualCalculationModal from '../components/ManualCalculationModal';
 import { LeftStatusAction, RightNormalAction } from '../components/TableAction';
 import PaginationIndex from '../components/PaginationIndex';
 import { getSZCheck, getCWBCheck, DEFAULT_FORMAT, getTime, combinationParams } from '../util';
-import { DATE_RANGE } from '@/utils/common';
+import { customerPigDisplayColumns, DATE_RANGE } from '@/utils/common';
 import { LoadingG } from '@/components/Loading';
-import { getSapCostCenterList } from '@/services/Logistics';
+import { dynamicTableSave, getSapCostCenterList, listByTableName } from '@/services/Logistics';
+import type { TransferItem } from 'antd/lib/transfer';
+import { differenceBy } from 'lodash';
 
 const align = 'center';
 
@@ -192,6 +194,8 @@ function PigTable(props: any, ref: any) {
   const [curRow, setCurRow] = useState({});
   const [saved, setSaved] = useState(false);
   const [location, setLocation] = useState({ pathname: '' });
+  const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
+  const [targetKeys, setTargetKeys] = useState([]);
 
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
@@ -199,6 +203,21 @@ function PigTable(props: any, ref: any) {
     pageSize: 20,
   });
 
+  const getDisplayCol = () => {
+    listByTableName({ tableName: 'settle_customer_pig' }).then((res: any) => {
+      if (res.code != 200) {
+        message.error(res.msg);
+        setDisplayColumns(customerPigDisplayColumns);
+        return;
+      }
+      const disCol = res.rows?.length ? res.rows : customerPigDisplayColumns;
+      setDisplayColumns(disCol);
+      const hideCol: any = differenceBy(customerPigDisplayColumns, disCol, 'key')?.map(
+        (val) => val.key,
+      );
+      setTargetKeys(hideCol);
+    });
+  };
   // 查询列表
   const queryCustomerPigList = (pageProps?: any) => {
     setLoading(true);
@@ -393,6 +412,7 @@ function PigTable(props: any, ref: any) {
     setOrderTypeList(order_type);
   };
   useEffect(() => {
+    getDisplayCol();
     queryCustomerPigList();
     getAllCarrier();
     queryCarCodeList();
@@ -889,6 +909,7 @@ function PigTable(props: any, ref: any) {
     setSelectedRows(selectedRows);
   };
   const rowSelection = {
+    fixed: true,
     selectedRowKeys,
     onChange: onSelectChange,
   };
@@ -946,6 +967,9 @@ function PigTable(props: any, ref: any) {
       setOptions([]);
     }
   };
+  const hideColumns = (key: any) => {
+    return !displayColumns.some((val) => val.key === key);
+  };
   const columns = [
     {
       title: '账期',
@@ -961,8 +985,8 @@ function PigTable(props: any, ref: any) {
         format: 'YYYY-MM',
         ranges: { ...DATE_RANGE },
       },
-
       order: 16,
+      hideInTable: hideColumns('settleMonth'),
       render: (text: string, record: any) => {
         const { stateCode } = record;
         const isZHB = [1, 2].includes(stateCode) && isZHBCheck;
@@ -1006,6 +1030,7 @@ function PigTable(props: any, ref: any) {
       align: align,
       ellipsis: true,
       // fixed: 'left',
+      hideInTable: hideColumns('costCenter'),
       render: (text: string, record: any) => {
         if (record.id === editRowkey) {
           return (
@@ -1035,6 +1060,7 @@ function PigTable(props: any, ref: any) {
       key: 'settleNo',
       width: 150,
       align: align,
+      hideInTable: hideColumns('settleNo'),
       render: (text: string, record: DataType) => {
         const { carChildPropertyCode, calcStatus } = record;
         if (calcStatus !== '正常') {
@@ -1064,6 +1090,7 @@ function PigTable(props: any, ref: any) {
       align: align,
       width: 150,
       ellipsis: true,
+      hideInTable: hideColumns('debitCreditInvoiceCode'),
     },
     {
       title: '运输单号',
@@ -1072,6 +1099,7 @@ function PigTable(props: any, ref: any) {
       align: align,
       width: 150,
       search: false,
+      hideInTable: hideColumns('transportOrderNo'),
       render: (text: string, record: any) => {
         const {
           transportOrderTime,
@@ -1135,6 +1163,7 @@ function PigTable(props: any, ref: any) {
           (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
       },
       valueEnum: carCodeList,
+      hideInTable: hideColumns('plateNumber'),
     },
     {
       title: '运费归属',
@@ -1153,6 +1182,7 @@ function PigTable(props: any, ref: any) {
         optionFilterProp: 'children',
         filterOption: (input: any, option: any) => (option?.label ?? '').includes(input),
       },
+      hideInTable: hideColumns('freightAttributionIdList'),
       render: (text: string, record: any) => {
         // 综合部和财务部能修改
         const isZHBChange = isZHBCheck && record.id === editRowkey; //综合部
@@ -1196,6 +1226,7 @@ function PigTable(props: any, ref: any) {
       align: align,
       search: false,
       ellipsis: true,
+      hideInTable: hideColumns('goodsInfoJson'),
       children: [
         {
           title: '货物类型 (头数/均重KG)',
@@ -1204,7 +1235,7 @@ function PigTable(props: any, ref: any) {
           width: 180,
           align: align,
           search: false,
-
+          hideInTable: hideColumns('goodsInfoJson'),
           render: (text: string, record: DataType) => {
             // 考虑多个货物情况 （换行展示）
             const { deathQuantity, deathRemark, lackQuantity, goodsInfoJson } = record;
@@ -1249,6 +1280,7 @@ function PigTable(props: any, ref: any) {
           width: 100,
           align: align,
           search: false,
+          hideInTable: hideColumns('totalMileage'),
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1273,6 +1305,7 @@ function PigTable(props: any, ref: any) {
           width: 100,
           align: align,
           search: false,
+          hideInTable: hideColumns('navigationMileage'),
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1297,6 +1330,7 @@ function PigTable(props: any, ref: any) {
           width: 100,
           align: align,
           search: false,
+          hideInTable: hideColumns('heavyVehicleMileage'),
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1321,6 +1355,7 @@ function PigTable(props: any, ref: any) {
           width: 100,
           align: align,
           search: false,
+          hideInTable: hideColumns('loadedVehicleNavigationMileage'),
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1345,6 +1380,7 @@ function PigTable(props: any, ref: any) {
           width: 100,
           align: align,
           search: false,
+          hideInTable: hideColumns('settlementMileage'),
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1376,6 +1412,7 @@ function PigTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
+          hideInTable: hideColumns('carWashingFee'),
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1400,6 +1437,7 @@ function PigTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
+          hideInTable: hideColumns('cateringFee'),
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1424,6 +1462,7 @@ function PigTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
+          hideInTable: hideColumns('hotelExpense'),
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1448,6 +1487,7 @@ function PigTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
+          hideInTable: hideColumns('ureaFee'),
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1473,6 +1513,7 @@ function PigTable(props: any, ref: any) {
           width: 100,
           align: align,
           search: false,
+          hideInTable: hideColumns('tollInAdvance'),
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1497,6 +1538,7 @@ function PigTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
+          hideInTable: hideColumns('fuelInAdvance'),
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1521,6 +1563,7 @@ function PigTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
+          hideInTable: hideColumns('heavyVehicleToll'),
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1545,6 +1588,7 @@ function PigTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
+          hideInTable: hideColumns('idleExpenses'),
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1569,6 +1613,7 @@ function PigTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
+          hideInTable: hideColumns('otherExpenses'),
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1593,6 +1638,7 @@ function PigTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
+          hideInTable: hideColumns('shuntingFee'),
           // render: (text: string, record: any) => {
           //   if (record.id === editRowkey) {
           //     return (
@@ -1617,6 +1663,7 @@ function PigTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
+          hideInTable: hideColumns('ventingFee'),
           // render: (text: string, record: any) => {
           //   if (record.id === editRowkey) {
           //     return (
@@ -1641,6 +1688,7 @@ function PigTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
+          hideInTable: hideColumns('emptyFee'),
           // render: (text: string, record: any) => {
           //   if (record.id === editRowkey) {
           //     return (
@@ -1665,6 +1713,7 @@ function PigTable(props: any, ref: any) {
           width: 100,
           align: align,
           search: false,
+          hideInTable: hideColumns('rentalFee'),
           // render: (text: string, record: any) => {
           //   if (record.id === editRowkey) {
           //     return (
@@ -1689,6 +1738,7 @@ function PigTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
+          hideInTable: hideColumns('mileageFee'),
         },
         {
           title: '运费单价',
@@ -1697,6 +1747,7 @@ function PigTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
+          hideInTable: hideColumns('feePrice'),
         },
         {
           title: '罚款',
@@ -1705,6 +1756,7 @@ function PigTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
+          hideInTable: hideColumns('lossPenalty'),
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1731,6 +1783,7 @@ function PigTable(props: any, ref: any) {
       width: 100,
       align: align,
       search: false,
+      hideInTable: hideColumns('total'),
       render: (text: number, record: DataType) => {
         const { calcProcess } = record;
         return (
@@ -1755,6 +1808,7 @@ function PigTable(props: any, ref: any) {
       align: align,
       search: false,
       ellipsis: true,
+      hideInTable: hideColumns('transportInfo'),
     },
     {
       title: '结算时间',
@@ -1769,6 +1823,7 @@ function PigTable(props: any, ref: any) {
       },
       // 默认当月1号到今天
       initialValue: [moment().startOf('month').format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
+      hideInTable: hideColumns('settleTime'),
       render: (text: string, record: any) => {
         return (
           <span>{record.createTime ? moment(record.createTime).format(DEFAULT_FORMAT) : ''}</span>
@@ -1789,6 +1844,7 @@ function PigTable(props: any, ref: any) {
       },
       formItemProps: { label: '选择节点' },
       valueEnum: formatDictData(stateDescList),
+      hideInTable: hideColumns('stateDesc'),
       renderText: (text: string, record: DataType) => {
         return (
           <span
@@ -1923,6 +1979,7 @@ function PigTable(props: any, ref: any) {
       align: align,
       search: false,
       fixed: 'right',
+      hideInTable: hideColumns('action'),
       render: (text: string, record: any) => {
         const { stateCode } = record;
         return (
@@ -2121,118 +2178,83 @@ function PigTable(props: any, ref: any) {
     mileageFee,
     lossPenalty,
     total,
-  }: any) => (
-    <Table.Summary fixed>
-      <Table.Summary.Row>
-        <Table.Summary.Cell align="center" index={0} />
-        <Table.Summary.Cell align="center" index={1}>
-          {plateNumber}
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={2}>
-          -
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={3}>
-          -
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={4}>
-          -
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={5}>
-          -
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={6}>
-          -
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={7}>
-          -
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={8}>
-          <span>{totalPigNum}头</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={9}>
-          <span>{totalMileage}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={10}>
-          <span>{navigationMileage}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={11}>
-          <span>{heavyVehicleMileage}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={12}>
-          <span>{loadedVehicleNavigationMileage}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={13}>
-          <span>{settlementMileage}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={14}>
-          <span>{carWashingFee}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={15}>
-          <span>{cateringFee}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={16}>
-          <span>{hotelExpense}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={17}>
-          <span>{ureaFee}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={18}>
-          <span>{tollInAdvance}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={19}>
-          <span>{fuelInAdvance}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={20}>
-          <span>{heavyVehicleToll}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={21}>
-          <span>{idleExpenses}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={22}>
-          <span>{otherExpenses}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={23}>
-          <span>{shuntingFee}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={24}>
-          <span>{ventingFee}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={25}>
-          <span>{emptyFee}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={26}>
-          <span>{rentalFee}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={27}>
-          <span>{mileageFee}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={28}>
-          -
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={29}>
-          <span>{lossPenalty}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={30}>
-          <span>{total}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={31}>
-          -
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={32}>
-          -
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={33}>
-          -
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={34}>
-          -
-        </Table.Summary.Cell>
-      </Table.Summary.Row>
-    </Table.Summary>
-  );
+  }: any) => {
+    const totalRenderList = [
+      { value: plateNumber, id: 0 },
+      { value: '-', id: 1, hideInTable: hideColumns('settleMonth') },
+      { value: '-', id: 2, hideInTable: hideColumns('plateNumber') },
+      { value: '-', id: 3, hideInTable: hideColumns('costCenter') },
+      { value: '-', id: 4, hideInTable: hideColumns('settleNo') },
+      { value: '-', id: 5, hideInTable: hideColumns('debitCreditInvoiceCode') },
+      { value: '-', id: 6, hideInTable: hideColumns('transportOrderNo') },
+      { value: '-', id: 7, hideInTable: hideColumns('freightAttributionIdList') },
+      { value: `${totalPigNum}头`, id: 8, hideInTable: hideColumns('goodsInfoJson') },
+      { value: totalMileage, id: 9, hideInTable: hideColumns('totalMileage') },
+      { value: navigationMileage, id: 10, hideInTable: hideColumns('navigationMileage') },
+      { value: heavyVehicleMileage, id: 11, hideInTable: hideColumns('heavyVehicleMileage') },
+      {
+        value: loadedVehicleNavigationMileage,
+        id: 12,
+        hideInTable: hideColumns('loadedVehicleNavigationMileage'),
+      },
+      { value: settlementMileage, id: 13, hideInTable: hideColumns('settlementMileage') },
+      { value: carWashingFee, id: 14, hideInTable: hideColumns('carWashingFee') },
+      { value: cateringFee, id: 15, hideInTable: hideColumns('cateringFee') },
+      { value: hotelExpense, id: 16, hideInTable: hideColumns('hotelExpense') },
+      { value: ureaFee, id: 17, hideInTable: hideColumns('ureaFee') },
+      { value: tollInAdvance, id: 18, hideInTable: hideColumns('tollInAdvance') },
+      { value: fuelInAdvance, id: 19, hideInTable: hideColumns('fuelInAdvance') },
+      { value: heavyVehicleToll, id: 20, hideInTable: hideColumns('heavyVehicleToll') },
+      { value: idleExpenses, id: 21, hideInTable: hideColumns('idleExpenses') },
+      { value: otherExpenses, id: 22, hideInTable: hideColumns('otherExpenses') },
+      { value: shuntingFee, id: 23, hideInTable: hideColumns('shuntingFee') },
+      { value: ventingFee, id: 24, hideInTable: hideColumns('ventingFee') },
+      { value: emptyFee, id: 25, hideInTable: hideColumns('emptyFee') },
+      { value: rentalFee, id: 26, hideInTable: hideColumns('rentalFee') },
+      { value: mileageFee, id: 27, hideInTable: hideColumns('mileageFee') },
+      { value: '-', id: 28, hideInTable: hideColumns('feePrice') },
+      { value: lossPenalty, id: 29, hideInTable: hideColumns('lossPenalty') },
+      { value: total, id: 30, hideInTable: hideColumns('total') },
+      { value: '-', id: 31, hideInTable: hideColumns('transportInfo') },
+      { value: '-', id: 32, hideInTable: hideColumns('settleTime') },
+      { value: '-', id: 33, hideInTable: hideColumns('stateDesc') },
+      { value: '-', id: 34, hideInTable: hideColumns('action') },
+    ];
+    return (
+      <Table.Summary fixed>
+        <Table.Summary.Row>
+          {totalRenderList.map(({ id, value, hideInTable }) =>
+            hideInTable ? null : (
+              <Table.Summary.Cell align="center" key={id} index={id}>
+                {value}
+              </Table.Summary.Cell>
+            ),
+          )}
+        </Table.Summary.Row>
+      </Table.Summary>
+    );
+  };
   const filterAbnormal = () => {
     setAbnormalStatus(abnormalStatus == 1 ? 2 : 1);
     queryCustomerPigList({ calcStatus: abnormalStatus == 1 ? 2 : 1 });
+  };
+  const onTransferChange = (nextTargetKeys: string[]) => {
+    setTargetKeys(nextTargetKeys);
+    const new_displayColumns = customerPigDisplayColumns.filter(
+      (val) => !nextTargetKeys.includes(val.key),
+    );
+    setDisplayColumns(new_displayColumns);
+    const params = {
+      tableName: 'settle_customer_pig',
+      columnList: new_displayColumns,
+    };
+    dynamicTableSave(params).then((res: any) => {
+      if (res.code !== 200) {
+        message.error(res.msg);
+        return;
+      }
+      message.success(res.msg);
+    });
   };
   const uploadProps = {
     uploadModalVisible,
@@ -2338,7 +2360,7 @@ function PigTable(props: any, ref: any) {
         actionRef={tableRef}
         formRef={formRef}
         pagination={false}
-        options={false}
+        options={{ fullScreen: true, setting: false, density: false, search: false, reload: false }}
         bordered
         tableAlertRender={false}
         scroll={{ x: 1200, y: yData }}
@@ -2371,6 +2393,9 @@ function PigTable(props: any, ref: any) {
             tableRender={() => {
               setYData(getResidueHeightByDOMRect());
             }}
+            displayCol={customerPigDisplayColumns}
+            targetKeys={targetKeys}
+            onTransferChange={onTransferChange}
           />,
         ]}
         rowKey="id"
