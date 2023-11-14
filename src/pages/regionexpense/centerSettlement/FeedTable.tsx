@@ -42,10 +42,14 @@ import { getCarList, getCompanyOrigin } from '@/services/Basic';
 import { queryAllCompany } from '@/services/Freight';
 import { getRolesAuthority } from '@/utils/utils';
 import CreateOA from '../components/CreateOA';
-import { cloneDeep, differenceBy } from 'lodash';
+import { cloneDeep, differenceBy, differenceWith } from 'lodash';
 import { dynamicTableSave, getSapCostCenterList, listByTableName } from '@/services/Logistics';
-import { DATE_RANGE, regionCenterFeedDisplayColumns } from '@/utils/common';
-import { TransferItem } from 'antd/lib/transfer';
+import {
+  DATE_RANGE,
+  regionCenterFeedDisplayColumns,
+  SETTLE_EXPORT_CUSTOMER_FEED,
+} from '@/utils/common';
+import type { TransferItem } from 'antd/lib/transfer';
 
 const align = 'center';
 
@@ -422,14 +426,24 @@ function FeedTable(props: any, ref: any) {
   };
   // 导出
   const handleDownLoadData = () => {
+    const targetItem = regionCenterFeedDisplayColumns.filter((val: any) =>
+      targetKeys.includes(val.key),
+    );
+    const new_list = differenceWith(
+      SETTLE_EXPORT_CUSTOMER_FEED,
+      targetItem,
+      (arrVal: any, othVal: any) => othVal.exportTitle.split(',').some((it: any) => it === arrVal),
+    );
     const queryParams = getQueryParams();
     queryParams.pageSize = 99999999;
     queryParams.pageNum = 1;
+    queryParams.columnList = new_list.toString();
     setExportLoading(true);
     let params = queryParams;
     if (selectedRowKeys && selectedRowKeys.length) {
       params = {
         settleIdList: selectedRowKeys.join(','),
+        columnList: new_list.toString(),
       };
     }
     exportData(

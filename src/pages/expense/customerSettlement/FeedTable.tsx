@@ -55,10 +55,14 @@ import NodeMsgModal from '../components/NodeMsgModal';
 import ManualCalculationModal from '../components/ManualCalculationModal';
 import { LeftStatusAction, RightNormalAction } from '../components/TableAction';
 import PaginationIndex from '../components/PaginationIndex';
-import { customerFeedDisplayColumns, DATE_RANGE } from '@/utils/common';
+import {
+  customerFeedDisplayColumns,
+  DATE_RANGE,
+  SETTLE_EXPORT_CUSTOMER_FEED,
+} from '@/utils/common';
 import { LoadingG } from '@/components/Loading';
 import { dynamicTableSave, getSapCostCenterList, listByTableName } from '@/services/Logistics';
-import { differenceBy } from 'lodash';
+import { differenceBy, differenceWith } from 'lodash';
 
 const align = 'center';
 
@@ -479,14 +483,24 @@ function FeedTable(props: any, ref: any) {
   };
   // 导出
   const handleDownLoadData = () => {
+    const targetItem = customerFeedDisplayColumns.filter((val: any) =>
+      targetKeys.includes(val.key),
+    );
+    const new_list = differenceWith(
+      SETTLE_EXPORT_CUSTOMER_FEED,
+      targetItem,
+      (arrVal: any, othVal: any) => othVal.exportTitle.split(',').some((it: any) => it === arrVal),
+    );
     const queryParams = getQueryParams();
     queryParams.pageSize = 99999999;
     queryParams.pageNum = 1;
+    queryParams.columnList = new_list.toString();
     setExportLoading(true);
     let params = queryParams;
     if (selectedRowKeys && selectedRowKeys.length) {
       params = {
         settleIdList: selectedRowKeys.join(','),
+        columnList: new_list.toString(),
       };
     }
     exportData(
