@@ -62,7 +62,7 @@ export default function CancelModel(props: any) {
       ) : (
         ''
       )}
-      {isExists == '1' ? (
+      {isExists !== '1' ? (
         <p style={{ color: 'rgba(183,0,59,1)' }}>
           <WarningOutlined />
           &nbsp;当前单据司机已上传运输数据，请确认是否取消！！！

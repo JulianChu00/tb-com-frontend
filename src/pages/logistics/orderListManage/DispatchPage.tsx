@@ -62,7 +62,7 @@ export default function DispatchPage(props: object) {
     userRoles
       ?.split(',')
       ?.some((val) =>
-        ['ysywbddzy-sz', 'ysywbddzy-sl', 'zbgl', 'jnddqwljl', 'sddqddjs'].includes(val),
+        ['ysywbddzy-sz', 'ysywbddzy-sl', 'zbgl', 'jnddqddjs', 'sddqddjs'].includes(val),
       );
   const { orderNo, from, focus, dispatcher } = props.location.query; // url传递的参数
   const [orderDetail, setOrderDetail] = useState<any>({});
