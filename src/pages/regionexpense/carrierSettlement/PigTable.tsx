@@ -1212,7 +1212,6 @@ function PigTable(props: any, ref: any) {
             placeholder="支持模糊查询选择"
             showSearch
             labelInValue
-            autoFocus
             allowClear
             defaultActiveFirstOption={false}
             showArrow={false}
