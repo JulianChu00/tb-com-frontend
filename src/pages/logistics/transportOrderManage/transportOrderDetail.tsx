@@ -56,10 +56,22 @@ const getArraySum = (arr: any, filed: string) => {
   return sum;
 };
 const mapList = {
-  '大区-承运商结算单': 'regionexpense/carrier',
-  '大区-中心结算单': 'regionexpense/center',
-  承运商结算单: 'expense/carrier',
-  客户结算单: 'expense/customer',
+  '大区-承运商结算单': {
+    3: 'regionexpense/carrier/pig',
+    4: 'regionexpense/carrier/feed',
+  },
+  '大区-中心结算单': {
+    3: 'regionexpense/center/pig',
+    4: 'regionexpense/center/feed',
+  },
+  承运商结算单: {
+    1: 'expense/carrier/pig',
+    2: 'expense/carrier/feed',
+  },
+  客户结算单: {
+    1: 'expense/customer/pig',
+    2: 'expense/customer/feed',
+  },
 };
 let fileArr = [];
 let saveReason: string;
@@ -69,7 +81,13 @@ export default function TransportOrderDetail(props: object) {
   // 获取当前用户角色
   const userRoles = sessionStorage.getItem('userRoles');
   // 是否特殊角色-运输业务部调度专员 ysywbddzy-sz，ysywbddzy-sl
-  const specialRoles = userRoles && (userRoles.includes('ysywbddzy') || userRoles.includes('zbgl'));
+  const specialRoles =
+    userRoles &&
+    userRoles
+      ?.split(',')
+      ?.some((val) =>
+        ['ysywbddzy-sz', 'ysywbddzy-sl', 'zbgl', 'jnddqwljl', 'sddqddjs'].includes(val),
+      );
   const { transportOrderNo, from } = props.location.query; // url传递的参数
   const [orderDetail, setOrderDetail] = useState<any>({});
   const [loading, setLoading] = useState(false);
@@ -96,11 +114,7 @@ export default function TransportOrderDetail(props: object) {
   const [cancelReason, setCancelReason] = useState('');
 
   const toSettlePage = ({ remark, settleNo, settleTypeCode }: any) => {
-    return `${location.origin}/#/${
-      mapList[remark]
-    }?from=transportDetail&settleNo=${settleNo}&activeKey=${
-      [1, 3].includes(settleTypeCode) ? '0' : '1'
-    }`;
+    return `${location.origin}/#/${mapList[remark][settleTypeCode]}?from=transportDetail&settleNo=${settleNo}`;
   };
   // 获取所有装卸货厂
   const getAllFactory = () => {

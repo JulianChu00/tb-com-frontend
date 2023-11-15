@@ -186,7 +186,7 @@ export default function OrderListManage(props: any) {
     ref?.current?.reload(); // 刷新表格数据
   };
   const getDisplayCol = () => {
-    listByTableName({ tableName: 't_order' }).then((res) => {
+    listByTableName({ tableName: 't_order' }).then((res: any) => {
       if (res.code != 200) {
         message.error(res.msg);
         setDisplayColumns(orderDisplayColumns);
@@ -194,7 +194,7 @@ export default function OrderListManage(props: any) {
       }
       const disCol = res.rows?.length ? res.rows : orderDisplayColumns;
       setDisplayColumns(disCol);
-      const hideCol = differenceBy(orderDisplayColumns, disCol, 'key')?.map((val) => val.key);
+      const hideCol: any = differenceBy(orderDisplayColumns, disCol, 'key')?.map((val) => val.key);
       setTargetKeys(hideCol);
     });
   };
@@ -305,7 +305,7 @@ export default function OrderListManage(props: any) {
       },
       {
         title: '订单编号',
-        width: 180,
+        width: 202,
         ellipsis: true,
         search: false,
         align: 'center',
@@ -404,7 +404,7 @@ export default function OrderListManage(props: any) {
       },
       {
         title: '卸货场',
-        width: 240,
+        width: 238,
         ellipsis: true,
         align: 'center',
         search: false,
@@ -424,7 +424,7 @@ export default function OrderListManage(props: any) {
       },
       {
         title: '期望卸货日期',
-        width: 110,
+        width: 108,
         ellipsis: true,
         search: false,
         align: 'center',
@@ -444,7 +444,7 @@ export default function OrderListManage(props: any) {
             <span>司机姓名</span>
           </>
         ),
-        width: 100,
+        width: 98,
         ellipsis: false,
         align: 'center',
         search: false,
@@ -1755,7 +1755,7 @@ export default function OrderListManage(props: any) {
       tableName: 't_order',
       columnList: new_displayColumns,
     };
-    dynamicTableSave(params).then((res) => {
+    dynamicTableSave(params).then((res: any) => {
       if (res.code !== 200) {
         message.error(res.msg);
         return;
@@ -1997,23 +1997,25 @@ export default function OrderListManage(props: any) {
           <Button key="downLoad" loading={downLoading} onClick={downloadModelFile}>
             下载模板文件
           </Button>,
-          <Popconfirm
-            key="setting"
-            icon={<></>}
-            placement="bottomRight"
-            showCancel={false}
-            title={
-              <Transfer
-                dataSource={orderDisplayColumns}
-                titles={['显示列', '隐藏列']}
-                targetKeys={targetKeys}
-                onChange={onTransferChange}
-                render={(item) => item.title}
-              />
-            }
-          >
-            <Button type="link" size="large" icon={<SettingOutlined />} loading={downLoading} />
-          </Popconfirm>,
+          <Tooltip title="自定义列" key="setting">
+            <Popconfirm
+              icon={<></>}
+              placement="bottomRight"
+              showCancel={false}
+              title={
+                <Transfer
+                  dataSource={orderDisplayColumns}
+                  listStyle={{ height: 350, width: 200 }}
+                  titles={['显示列', '隐藏列']}
+                  targetKeys={targetKeys}
+                  onChange={onTransferChange}
+                  render={(item) => item.title}
+                />
+              }
+            >
+              <Button type="link" size="large" icon={<SettingOutlined />} />
+            </Popconfirm>
+          </Tooltip>,
         ]}
         onReset={reset}
         request={(params) => {

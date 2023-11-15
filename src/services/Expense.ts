@@ -63,6 +63,10 @@ export const carrierBatchPigImport = async (data: any) => {
 export const carrierPigRollback = async (data: any) => {
   return await apiPost(`/logistics/settle/carrier/pig/rollback`, data);
 };
+// 重新结算
+export const carrierPigResetSettlement = async (data: any) => {
+  return await apiPost(`/logistics/settle/carrier/pig/resetSettle`, data);
+};
 // 手动修改
 export const carrierPigManuallyModify = async (data: any) => {
   return await apiPost(`/logistics/settle/carrier/pig/manuallyModify`, data);
@@ -135,6 +139,10 @@ export const carrierFeedSapShare = async (data: any) => {
 // 再次修订
 export const carrierFeedRollback = async (data: any) => {
   return await apiPost(`/logistics/settle/carrier/feed/rollback`, data);
+};
+// 重新结算
+export const carrierFeedResetSettlement = async (data: any) => {
+  return await apiPost(`/logistics/settle/carrier/feed/resetSettle`, data);
 };
 // 批量导入
 export const carrierBatchFeedImport = async (data: any) => {
@@ -212,6 +220,10 @@ export const customerPigSapShare = async (data: any) => {
 // 再次修订
 export const customerPigRollback = async (data: any) => {
   return await apiPost(`/logistics/settle/customer/pig/rollback`, data);
+};
+// 重新结算
+export const customerPigResetSettlement = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/pig/resetSettle`, data);
 };
 // 批量导入
 export const customerBatchPigImport = async (data: any) => {
@@ -301,6 +313,10 @@ export const customerFeedSapShare = async (data: any) => {
 // 再次修订
 export const customerFeedRollback = async (data: any) => {
   return await apiPost(`/logistics/settle/customer/feed/rollback`, data);
+};
+// 重新结算
+export const customerFeedResetSettlement = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/feed/resetSettle`, data);
 };
 // 批量导入
 export const customerBatchFeedImport = async (data: any) => {
