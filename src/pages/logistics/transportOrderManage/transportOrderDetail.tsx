@@ -86,7 +86,7 @@ export default function TransportOrderDetail(props: object) {
     userRoles
       ?.split(',')
       ?.some((val) =>
-        ['ysywbddzy-sz', 'ysywbddzy-sl', 'zbgl', 'jnddqwljl', 'sddqddjs'].includes(val),
+        ['ysywbddzy-sz', 'ysywbddzy-sl', 'zbgl', 'jnddqddjs', 'sddqddjs'].includes(val),
       );
   const { transportOrderNo, from } = props.location.query; // url传递的参数
   const [orderDetail, setOrderDetail] = useState<any>({});
