@@ -1863,8 +1863,15 @@ function FeedTable(props: any, ref: any) {
       sorter: (a, b) =>
         new Date(a.settleTime || null).getTime() - new Date(b.settleTime || null).getTime(),
       render: (text: string, record: any) => {
+        const date = record.createTime
+          ? moment(record.createTime).format(DEFAULT_FORMAT)?.split(' ')
+          : '';
         return (
-          <span>{record.createTime ? moment(record.createTime).format(DEFAULT_FORMAT) : ''}</span>
+          <>
+            <span>{date?.[0] || ''}</span>
+            <br />
+            <span>{date?.[1] || ''}</span>
+          </>
         );
       },
     },

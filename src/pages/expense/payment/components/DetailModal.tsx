@@ -5,12 +5,10 @@
  * @Date: 2023-07-11 14:49:42
  * @LastEditTime: 2023-07-17 11:30:30
  */
-import React, { useState, useRef, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { GridContent } from '@ant-design/pro-layout';
-import { Button, Modal, Tooltip } from 'antd';
-import ProTable, { ActionType } from '@ant-design/pro-table';
-import moment from 'moment';
-import { getFormatDate } from '@/utils/utils';
+import { Button, message, Modal } from 'antd';
+import ProTable from '@ant-design/pro-table';
 import { getSettleListById } from '@/services/Expense';
 import {
   carrierPigColumns,
@@ -36,14 +34,18 @@ export default function Index(props: any) {
   };
   const queryData = () => {
     setLoading(true);
-    getSettleListById({ id: selectedId }).then((res: any) => {
-      if (res.code === 200) {
+    getSettleListById({ id: selectedId })
+      .then((res: any) => {
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
         setTableData(res.data);
         const firstData = res.data[0];
         setSettleTypeCode(firstData?.settleTypeCode || 1);
         setLoading(false);
-      }
-    });
+      })
+      .finally(() => setLoading(false));
   };
   useEffect(() => {
     queryData();
@@ -60,7 +62,11 @@ export default function Index(props: any) {
       visible={detailModalVisible}
       onCancel={handleCancel}
       width="80%"
-      footer={[<Button onClick={handleCancel}>关闭</Button>]}
+      footer={[
+        <Button key="close" onClick={handleCancel}>
+          关闭
+        </Button>,
+      ]}
     >
       <GridContent>
         <ProTable
@@ -77,7 +83,7 @@ export default function Index(props: any) {
           search={false}
           scroll={{ x: 1200 }}
           pagination={false}
-        ></ProTable>
+        />
       </GridContent>
     </Modal>
   );
