@@ -2011,60 +2011,69 @@ function FeedTable(props: any, ref: any) {
           -
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={9}>
-          <span>{totalWeight}千克</span>
+          -
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={10}>
           -
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={11}>
-          <span>{totalMileage}</span>
+          -
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={12}>
-          <span>{navigationMileage}</span>
+          <span>{totalWeight}千克</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={13}>
-          <span>{heavyVehicleMileage}</span>
+          -
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={14}>
-          <span>{loadedVehicleNavigationMileage}</span>
+          <span>{totalMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={15}>
-          <span>{settlementMileage}</span>
+          <span>{navigationMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={16}>
-          <span>{tollInAdvance}</span>
+          <span>{heavyVehicleMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={17}>
-          <span>{fuelInAdvance}</span>
+          <span>{loadedVehicleNavigationMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={18}>
-          <span>{heavyVehicleToll}</span>
+          <span>{settlementMileage}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={19}>
-          <span>{tollFee}</span>
+          <span>{tollInAdvance}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={20}>
-          <span>{fuelFee}</span>
+          <span>{fuelInAdvance}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={21}>
-          <span>{lossPenalty}</span>
+          <span>{heavyVehicleToll}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={22}>
-          <span>{tonnageFreight}</span>
+          <span>{tollFee}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={23}>
-          <span>{total}</span>
+          <span>{fuelFee}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={24}>
-          -
+          <span>{lossPenalty}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={25}>
-          -
+          <span>{tonnageFreight}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={26}>
-          -
+          <span>{total}</span>
         </Table.Summary.Cell>
         <Table.Summary.Cell align="center" index={27}>
+          -
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={28}>
+          -
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={29}>
+          -
+        </Table.Summary.Cell>
+        <Table.Summary.Cell align="center" index={30}>
           -
         </Table.Summary.Cell>
       </Table.Summary.Row>
