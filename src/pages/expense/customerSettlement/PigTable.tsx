@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
-import { Form, InputRef } from 'antd';
+import type { InputRef } from 'antd';
+import { Affix, Button, Form } from 'antd';
 import {
   Popconfirm,
   Modal,
@@ -14,7 +15,6 @@ import {
   DatePicker,
 } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
-import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
 import styles from '../expenseStyle.less';
 import { history, Prompt, useActivate, useModel } from 'umi';
@@ -53,6 +53,9 @@ import type { TransferItem } from 'antd/lib/transfer';
 import { differenceBy, differenceWith } from 'lodash';
 import type { DataType } from '@/type';
 import { SettleQuery } from '@/components/SettleQuery';
+import Draggable from 'react-draggable';
+import type { DraggableData, DraggableEvent } from 'react-draggable';
+import { SearchOutlined } from '@ant-design/icons';
 
 const align = 'center';
 
@@ -79,6 +82,7 @@ function PigTable(props: any, ref: any) {
   const inputRef = useRef<InputRef>(null);
   const selectRef = useRef<BaseSelectRef>(null);
   const [settleQueryForm] = Form.useForm();
+  const draggleRef = useRef<HTMLDivElement>(null);
 
   useImperativeHandle(ref, () => ({
     handleSapSave,
@@ -126,6 +130,8 @@ function PigTable(props: any, ref: any) {
   const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
   const [targetKeys, setTargetKeys] = useState([]);
   const [open, setOpen] = useState(false);
+  const [disabled, setDisabled] = useState(false);
+  const [bounds, setBounds] = useState({ left: 0, top: 0, bottom: 0, right: 0 });
 
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
@@ -2155,50 +2161,49 @@ function PigTable(props: any, ref: any) {
     total,
   }: any) => {
     const totalRenderList = [
-      { value: plateNumber, id: 0 },
-      { value: '-', id: 1, hideInTable: hideColumns('settleMonth') },
-      { value: '-', id: 2, hideInTable: hideColumns('plateNumber') },
-      { value: '-', id: 3, hideInTable: hideColumns('costCenter') },
-      { value: '-', id: 4, hideInTable: hideColumns('settleNo') },
-      { value: '-', id: 5, hideInTable: hideColumns('debitCreditInvoiceCode') },
-      { value: '-', id: 6, hideInTable: hideColumns('transportOrderNo') },
-      { value: '-', id: 7, hideInTable: hideColumns('freightAttributionIdList') },
-      { value: `${totalPigNum}头`, id: 8, hideInTable: hideColumns('goodsInfoJson') },
-      { value: totalMileage, id: 9, hideInTable: hideColumns('totalMileage') },
-      { value: navigationMileage, id: 10, hideInTable: hideColumns('navigationMileage') },
-      { value: heavyVehicleMileage, id: 11, hideInTable: hideColumns('heavyVehicleMileage') },
+      { value: plateNumber },
+      { value: '-', hideInTable: hideColumns('settleMonth') },
+      { value: '-', hideInTable: hideColumns('plateNumber') },
+      { value: '-', hideInTable: hideColumns('costCenter') },
+      { value: '-', hideInTable: hideColumns('settleNo') },
+      { value: '-', hideInTable: hideColumns('debitCreditInvoiceCode') },
+      { value: '-', hideInTable: hideColumns('transportOrderNo') },
+      { value: '-', hideInTable: hideColumns('freightAttributionIdList') },
+      { value: `${totalPigNum}头`, hideInTable: hideColumns('goodsInfoJson') },
+      { value: totalMileage, hideInTable: hideColumns('totalMileage') },
+      { value: navigationMileage, hideInTable: hideColumns('navigationMileage') },
+      { value: heavyVehicleMileage, hideInTable: hideColumns('heavyVehicleMileage') },
       {
         value: loadedVehicleNavigationMileage,
-        id: 12,
         hideInTable: hideColumns('loadedVehicleNavigationMileage'),
       },
-      { value: settlementMileage, id: 13, hideInTable: hideColumns('settlementMileage') },
-      { value: carWashingFee, id: 14, hideInTable: hideColumns('carWashingFee') },
-      { value: cateringFee, id: 15, hideInTable: hideColumns('cateringFee') },
-      { value: hotelExpense, id: 16, hideInTable: hideColumns('hotelExpense') },
-      { value: ureaFee, id: 17, hideInTable: hideColumns('ureaFee') },
-      { value: tollInAdvance, id: 18, hideInTable: hideColumns('tollInAdvance') },
-      { value: fuelInAdvance, id: 19, hideInTable: hideColumns('fuelInAdvance') },
-      { value: heavyVehicleToll, id: 20, hideInTable: hideColumns('heavyVehicleToll') },
-      { value: idleExpenses, id: 21, hideInTable: hideColumns('idleExpenses') },
-      { value: otherExpenses, id: 22, hideInTable: hideColumns('otherExpenses') },
-      { value: shuntingFee, id: 23, hideInTable: hideColumns('shuntingFee') },
-      { value: ventingFee, id: 24, hideInTable: hideColumns('ventingFee') },
-      { value: emptyFee, id: 25, hideInTable: hideColumns('emptyFee') },
-      { value: rentalFee, id: 26, hideInTable: hideColumns('rentalFee') },
-      { value: mileageFee, id: 27, hideInTable: hideColumns('mileageFee') },
-      { value: '-', id: 28, hideInTable: hideColumns('feePrice') },
-      { value: lossPenalty, id: 29, hideInTable: hideColumns('lossPenalty') },
-      { value: total, id: 30, hideInTable: hideColumns('total') },
-      { value: '-', id: 31, hideInTable: hideColumns('transportInfo') },
-      { value: '-', id: 32, hideInTable: hideColumns('settleTime') },
-      { value: '-', id: 33, hideInTable: hideColumns('stateDesc') },
-      { value: '-', id: 34, hideInTable: hideColumns('action') },
+      { value: settlementMileage, hideInTable: hideColumns('settlementMileage') },
+      { value: carWashingFee, hideInTable: hideColumns('carWashingFee') },
+      { value: cateringFee, hideInTable: hideColumns('cateringFee') },
+      { value: hotelExpense, hideInTable: hideColumns('hotelExpense') },
+      { value: ureaFee, hideInTable: hideColumns('ureaFee') },
+      { value: tollInAdvance, hideInTable: hideColumns('tollInAdvance') },
+      { value: fuelInAdvance, hideInTable: hideColumns('fuelInAdvance') },
+      { value: heavyVehicleToll, hideInTable: hideColumns('heavyVehicleToll') },
+      { value: idleExpenses, hideInTable: hideColumns('idleExpenses') },
+      { value: otherExpenses, hideInTable: hideColumns('otherExpenses') },
+      { value: shuntingFee, hideInTable: hideColumns('shuntingFee') },
+      { value: ventingFee, hideInTable: hideColumns('ventingFee') },
+      { value: emptyFee, hideInTable: hideColumns('emptyFee') },
+      { value: rentalFee, hideInTable: hideColumns('rentalFee') },
+      { value: mileageFee, hideInTable: hideColumns('mileageFee') },
+      { value: '-', hideInTable: hideColumns('feePrice') },
+      { value: lossPenalty, hideInTable: hideColumns('lossPenalty') },
+      { value: total, hideInTable: hideColumns('total') },
+      { value: '-', hideInTable: hideColumns('transportInfo') },
+      { value: '-', hideInTable: hideColumns('settleTime') },
+      { value: '-', hideInTable: hideColumns('stateDesc') },
+      { value: '-', hideInTable: hideColumns('action') },
     ];
     return (
       <Table.Summary fixed>
         <Table.Summary.Row>
-          {totalRenderList.map(({ id, value, hideInTable }) =>
+          {totalRenderList.map(({ value, hideInTable }, id) =>
             hideInTable ? null : (
               <Table.Summary.Cell align="center" key={id} index={id}>
                 {value}
@@ -2229,6 +2234,19 @@ function PigTable(props: any, ref: any) {
         return;
       }
       message.success(res.msg);
+    });
+  };
+  const onStart = (_event: DraggableEvent, uiData: DraggableData) => {
+    const { clientWidth, clientHeight } = window.document.documentElement;
+    const targetRect = draggleRef.current?.getBoundingClientRect();
+    if (!targetRect) {
+      return;
+    }
+    setBounds({
+      left: -targetRect.left + uiData.x,
+      right: clientWidth - (targetRect.right - uiData.x),
+      top: -targetRect.top + uiData.y,
+      bottom: clientHeight - (targetRect.bottom - uiData.y),
     });
   };
   const uploadProps = {
@@ -2342,7 +2360,42 @@ function PigTable(props: any, ref: any) {
       </Modal>
       {/* 抽屉筛选 */}
       <SettleQuery {...settleQueryProps} />
-
+      <Draggable
+        disabled={disabled}
+        bounds={bounds}
+        onStart={(event, uiData) => onStart(event, uiData)}
+      >
+        <Affix
+          offsetBottom={20}
+          style={{ position: 'absolute', bottom: 100, right: 50, zIndex: 10000 }}
+          onMouseOver={(e) => {
+            if (disabled) {
+              setDisabled(false);
+            }
+            e.stopPropagation();
+          }}
+          onMouseOut={(e) => {
+            setDisabled(true);
+            e.stopPropagation();
+          }}
+        >
+          <Button
+            type="primary"
+            ref={draggleRef}
+            style={{
+              width: '100%',
+              cursor: 'move',
+            }}
+            onClick={(e) => {
+              console.log(e);
+              setOpen(!open);
+            }}
+            icon={<SearchOutlined />}
+            size="large"
+            shape="circle"
+          />
+        </Affix>
+      </Draggable>
       <ProTable
         className={styles.proTable}
         rowSelection={rowSelection}
