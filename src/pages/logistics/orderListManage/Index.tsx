@@ -1231,7 +1231,14 @@ export default function OrderListManage(props: any) {
       hideInTable: hideColumns('orderDate'),
       initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
       render: (text: any, record: any) => {
-        return <span style={{ fontSize: 12 }}>{getFormatDate(record.orderDate)}</span>;
+        const date = getFormatDate(record.orderDate).split(' ');
+        return (
+          <>
+            <span style={{ fontSize: 12 }}>{date[0]}</span>
+            <br />
+            <span style={{ fontSize: 12 }}>{date[1]}</span>
+          </>
+        );
       },
     },
     {
