@@ -1043,6 +1043,7 @@ function PigTable(props: any, ref: any) {
       align: align,
       width: 150,
       ellipsis: true,
+      search: false,
       hideInTable: hideColumns('debitCreditInvoiceCode'),
     },
     {
