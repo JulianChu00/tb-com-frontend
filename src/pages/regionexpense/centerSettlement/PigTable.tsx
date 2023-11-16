@@ -1740,7 +1740,7 @@ function PigTable(props: any, ref: any) {
       title: '结算时间',
       dataIndex: 'settleTime',
       key: 'settleTime',
-      width: 100,
+      width: 110,
       ellipsis: false,
       align: align,
       valueType: 'dateRange',
