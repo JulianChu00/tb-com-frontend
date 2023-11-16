@@ -469,7 +469,7 @@ function PigTable(props: any, ref: any) {
       '/logistics/settle/carrier/pig/batchExport',
       { ...params },
       setExportLoading,
-      `承运商-生猪结算单-${getCurrentDate('MMDD')}.xlsx`,
+      `大区承运商结算-生猪结算单-${getCurrentDate('MMDD')}.xlsx`,
     );
   };
   // 综合部核对完成

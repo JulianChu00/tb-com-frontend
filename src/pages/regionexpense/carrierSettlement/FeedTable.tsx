@@ -406,7 +406,7 @@ function FeedTable(props: any, ref: any) {
       '/logistics/settle/carrier/feed/batchExport',
       { ...params },
       setExportLoading,
-      `承运商-饲料结算单-${getCurrentDate('MMDD')}.xlsx`,
+      `大区承运商结算-饲料结算单-${getCurrentDate('MMDD')}.xlsx`,
     );
   };
 
