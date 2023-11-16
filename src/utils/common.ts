@@ -848,6 +848,24 @@ export const carrierFeedDisplayColumns = [
     exportTitle: '运费归属'
   },
   {
+    key: 'loadingFarm',
+    title: '装货场',
+    description: '',
+    exportTitle: '装货点（猪场/饲料厂名字）',
+  },
+  {
+    key: 'unloadingFarm',
+    title: '卸货场',
+    description: '',
+    exportTitle: '卸货点（猪场名字）'
+  },
+  {
+    key: 'loadingPointTime',
+    title: '装货日期',
+    description: '',
+    exportTitle: '装货日期（司机上传的装货时间）'
+  },
+  {
     key: 'goodsInfoJson',
     title: '货物类型(均重KG)',
     description: '货物数据',
@@ -1214,6 +1232,24 @@ export const customerFeedDisplayColumns = [
     exportTitle: '运费归属'
   },
   {
+    key: 'loadingFarm',
+    title: '装货场',
+    description: '',
+    exportTitle: '装货点（猪场/饲料厂名字）',
+  },
+  {
+    key: 'unloadingFarm',
+    title: '卸货场',
+    description: '',
+    exportTitle: '卸货点（猪场名字）'
+  },
+  {
+    key: 'loadingPointTime',
+    title: '装货日期',
+    description: '',
+    exportTitle: '装货日期（司机上传的装货时间）'
+  },
+  {
     key: 'goodsInfoJson',
     title: '货物类型(均重KG)',
     description: '货物数据',
@@ -1572,6 +1608,24 @@ export const regionCarrierFeedDisplayColumns = [
     title: '运费归属',
     description: '',
     exportTitle: '运费归属'
+  },
+  {
+    key: 'loadingFarm',
+    title: '装货场',
+    description: '',
+    exportTitle: '装货点（猪场/饲料厂名字）',
+  },
+  {
+    key: 'unloadingFarm',
+    title: '卸货场',
+    description: '',
+    exportTitle: '卸货点（猪场名字）'
+  },
+  {
+    key: 'loadingPointTime',
+    title: '装货日期',
+    description: '',
+    exportTitle: '装货日期（司机上传的装货时间）'
   },
   {
     key: 'goodsInfoJson',
@@ -1934,6 +1988,24 @@ export const regionCenterFeedDisplayColumns = [
     exportTitle: '运费归属'
   },
   {
+    key: 'loadingFarm',
+    title: '装货场',
+    description: '',
+    exportTitle: '装货点（猪场/饲料厂名字）',
+  },
+  {
+    key: 'unloadingFarm',
+    title: '卸货场',
+    description: '',
+    exportTitle: '卸货点（猪场名字）'
+  },
+  {
+    key: 'loadingPointTime',
+    title: '装货日期',
+    description: '',
+    exportTitle: '装货日期（司机上传的装货时间）'
+  },
+  {
     key: 'goodsInfoJson',
     title: '货物类型(均重KG)',
     description: '货物数据',
@@ -2113,7 +2185,10 @@ export const SETTLE_EXPORT_CUSTOMER_FEED = [
   "罚款",
   "租赁费（包月）",
   "吨位运费",
-  "合计运费"
+  "合计运费",
+  '装货点（猪场/饲料厂名字）',
+  '卸货点（猪场名字）',
+  '装货日期（司机上传的装货时间）'
 ];
 /** 承运商-饲料 */
 export const SETTLE_EXPORT_CARRIER_FEED = [
@@ -2151,5 +2226,8 @@ export const SETTLE_EXPORT_CARRIER_FEED = [
   "租赁费（包月）",
   "吨位运费",
   "合计运费",
-  "备注"
+  "备注",
+  '装货点（猪场/饲料厂名字）',
+  '卸货点（猪场名字）',
+  '装货日期（司机上传的装货时间）'
 ];
