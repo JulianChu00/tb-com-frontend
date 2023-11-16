@@ -5,12 +5,10 @@
  * @Date: 2022-07-14 10:41:31
  * @LastEditTime: 2023-09-06 16:43:28
  */
-import React, { Fragment, useState,  } from 'react';
-import {  message } from 'antd';
+import React, { Fragment, useState } from 'react';
+import { message } from 'antd';
 import type { Moment } from 'moment';
-import {
-  selectByFarmCode,
-} from '@/services/Common';
+import { selectByFarmCode } from '@/services/Common';
 import OrderHeaderType from './OrderHeaderType';
 import BasicMsgInput from './BasicMsgInput';
 interface BasicMagProps {
@@ -26,7 +24,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     specialRoles,
     getLoadingFarmOptions,
     getUnloadingFarmOptions,
-    allLevelLoadingFactory
+    allLevelLoadingFactory,
   } = props;
   const { orderInfo = {}, transportOrderInfo = {} } = detailInfo;
   const { orderType = null } = orderInfo;
@@ -88,22 +86,23 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
       return;
     }
     const currentFarm: any = option?.slice(-1)?.[0];
-    const isAdd = !!currentFarm?.value?.includes('_add');
-    if (isAdd) {
-      if (currentFarm?.label === orderInfo.unloadingFarm) {
-        message.error('装货场与卸货场不能一致');
-        return;
-      }
-    } else {
-      if (
-        currentFarm &&
-        currentFarm?.value !== '-1' &&
-        currentFarm?.value === orderInfo.unloadingFarmId
-      ) {
-        message.error('装货场与卸货场不能一致');
-        return;
-      }
-    }
+    // 2023-11-16 校验取消
+    // const isAdd = !!currentFarm?.value?.includes('_add');
+    // if (isAdd) {
+    //   if (currentFarm?.label === orderInfo.unloadingFarm) {
+    //     message.error('装货场与卸货场不能一致');
+    //     return;
+    //   }
+    // } else {
+    //   if (
+    //     currentFarm &&
+    //     currentFarm?.value !== '-1' &&
+    //     currentFarm?.value === orderInfo.unloadingFarmId
+    //   ) {
+    //     message.error('装货场与卸货场不能一致');
+    //     return;
+    //   }
+    // }
     // orderType == '3' 肥猪送宰订单根据装货场查询运费归属公司
     if (orderType == '3') {
       try {
@@ -159,22 +158,23 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
       return;
     }
     const currentFarm: any = option?.slice(-1)?.[0];
-    const isAdd = !!currentFarm?.value?.includes('_add');
-    if (isAdd) {
-      if (currentFarm?.label === orderInfo.loadingFarm) {
-        message.error('卸货场与装货场不能一致');
-        return;
-      }
-    } else {
-      if (
-        currentFarm &&
-        currentFarm?.value !== '-1' &&
-        currentFarm?.value === orderInfo.loadingFarmId
-      ) {
-        message.error('卸货场与装货场不能一致');
-        return;
-      }
-    }
+    // 2023-11-16 校验取消
+    // const isAdd = !!currentFarm?.value?.includes('_add');
+    // if (isAdd) {
+    //   if (currentFarm?.label === orderInfo.loadingFarm) {
+    //     message.error('卸货场与装货场不能一致');
+    //     return;
+    //   }
+    // } else {
+    //   if (
+    //     currentFarm &&
+    //     currentFarm?.value !== '-1' &&
+    //     currentFarm?.value === orderInfo.loadingFarmId
+    //   ) {
+    //     message.error('卸货场与装货场不能一致');
+    //     return;
+    //   }
+    // }
     // orderType == '3' 非肥猪送宰订单根据卸货场查询运费归属公司
     if (orderType !== '3') {
       try {
@@ -216,11 +216,8 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     }
   };
 
-
-
-
   // select【运输单运费归属】获取freightAttribution
-  const changeCompany = (value: any,allCompany:any) => {
+  const changeCompany = (value: any, allCompany: any) => {
     const flag = initCompany?.depId !== value;
     setTooltipBoxVisible(flag);
     setTooltipVisible(flag);
@@ -238,7 +235,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
   };
 
   // 切换归属大区
-  const changeBelongRegionId = (v: any,allRegions:any) => {
+  const changeBelongRegionId = (v: any, allRegions: any) => {
     const currentRegion: any = allRegions.find((item: any) => {
       return item.deptId == v;
     });
@@ -271,7 +268,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     changeBelongRegionId,
     from,
     inputTransportOrderInfo,
-    allLevelLoadingFactory
+    allLevelLoadingFactory,
   };
   return (
     <Fragment>
