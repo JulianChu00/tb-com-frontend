@@ -1451,6 +1451,8 @@ function FeedTable(props: any, ref: any) {
       ellipsis: true,
       align: align,
       search: false,
+      hideInTable: hideColumns('loadingFarm'),
+      sorter: (a: any, b: any) => compareFunc(a.loadingFarm, b.loadingFarm),
     },
     {
       title: '卸货场',
@@ -1460,6 +1462,8 @@ function FeedTable(props: any, ref: any) {
       ellipsis: true,
       align: align,
       search: false,
+      hideInTable: hideColumns('unloadingFarm'),
+      sorter: (a: any, b: any) => compareFunc(a.unloadingFarm, b.unloadingFarm),
     },
     {
       title: '装货日期',
@@ -1469,6 +1473,10 @@ function FeedTable(props: any, ref: any) {
       ellipsis: true,
       align: align,
       search: false,
+      hideInTable: hideColumns('loadingPointTime'),
+      sorter: (a: any, b: any) =>
+        new Date(a.loadingPointTime || null).getTime() -
+        new Date(b.loadingPointTime || null).getTime(),
       render: (text: string, record: any) => {
         const date = record.loadingPointTime
           ? moment(record.loadingPointTime).format(DEFAULT_FORMAT)?.split(' ')
@@ -2167,43 +2175,45 @@ function FeedTable(props: any, ref: any) {
     total,
   }: any) => {
     const totalRenderList = [
-      { value: plateNumber, id: 0 },
-      { value: '-', id: 1, hideInTable: hideColumns('settleMonth') },
-      { value: '-', id: 2, hideInTable: hideColumns('plateNumber') },
-      { value: '-', id: 3, hideInTable: hideColumns('costCenter') },
-      { value: '-', id: 4, hideInTable: hideColumns('settleNo') },
-      { value: '-', id: 5, hideInTable: hideColumns('transportOrderNo') },
-      { value: '-', id: 6, hideInTable: hideColumns('carrierName') },
-      { value: '-', id: 7, hideInTable: hideColumns('manageCompanyDesc') },
-      { value: '-', id: 8, hideInTable: hideColumns('freightAttributionName') },
-      { value: `${totalWeight}千克`, id: 9, hideInTable: hideColumns('goodsInfoJson') },
-      { value: '-', id: 10, hideInTable: hideColumns('feePrice') },
-      { value: totalMileage, id: 11, hideInTable: hideColumns('totalMileage') },
-      { value: navigationMileage, id: 12, hideInTable: hideColumns('navigationMileage') },
-      { value: heavyVehicleMileage, id: 13, hideInTable: hideColumns('heavyVehicleMileage') },
+      { value: plateNumber },
+      { value: '-', hideInTable: hideColumns('settleMonth') },
+      { value: '-', hideInTable: hideColumns('plateNumber') },
+      { value: '-', hideInTable: hideColumns('costCenter') },
+      { value: '-', hideInTable: hideColumns('settleNo') },
+      { value: '-', hideInTable: hideColumns('transportOrderNo') },
+      { value: '-', hideInTable: hideColumns('carrierName') },
+      { value: '-', hideInTable: hideColumns('manageCompanyDesc') },
+      { value: '-', hideInTable: hideColumns('freightAttributionName') },
+      { value: '-', hideInTable: hideColumns('loadingFarm') },
+      { value: '-', hideInTable: hideColumns('unloadingFarm') },
+      { value: '-', hideInTable: hideColumns('loadingPointTime') },
+      { value: `${totalWeight}千克`, hideInTable: hideColumns('goodsInfoJson') },
+      { value: '-', hideInTable: hideColumns('feePrice') },
+      { value: totalMileage, hideInTable: hideColumns('totalMileage') },
+      { value: navigationMileage, hideInTable: hideColumns('navigationMileage') },
+      { value: heavyVehicleMileage, hideInTable: hideColumns('heavyVehicleMileage') },
       {
         value: loadedVehicleNavigationMileage,
-        id: 14,
         hideInTable: hideColumns('loadedVehicleNavigationMileage'),
       },
-      { value: settlementMileage, id: 15, hideInTable: hideColumns('settlementMileage') },
-      { value: tollInAdvance, id: 16, hideInTable: hideColumns('tollInAdvance') },
-      { value: fuelInAdvance, id: 17, hideInTable: hideColumns('fuelInAdvance') },
-      { value: heavyVehicleToll, id: 18, hideInTable: hideColumns('heavyVehicleToll') },
-      { value: tollFee, id: 19, hideInTable: hideColumns('tollFee') },
-      { value: fuelFee, id: 20, hideInTable: hideColumns('fuelFee') },
-      { value: lossPenalty, id: 21, hideInTable: hideColumns('lossPenalty') },
-      { value: tonnageFreight, id: 22, hideInTable: hideColumns('tonnageFreight') },
-      { value: total, id: 23, hideInTable: hideColumns('total') },
-      { value: '-', id: 24, hideInTable: hideColumns('transportInfo') },
-      { value: '-', id: 25, hideInTable: hideColumns('settleTime') },
-      { value: '-', id: 26, hideInTable: hideColumns('stateDesc') },
-      { value: '-', id: 27, hideInTable: hideColumns('action') },
+      { value: settlementMileage, hideInTable: hideColumns('settlementMileage') },
+      { value: tollInAdvance, hideInTable: hideColumns('tollInAdvance') },
+      { value: fuelInAdvance, hideInTable: hideColumns('fuelInAdvance') },
+      { value: heavyVehicleToll, hideInTable: hideColumns('heavyVehicleToll') },
+      { value: tollFee, hideInTable: hideColumns('tollFee') },
+      { value: fuelFee, hideInTable: hideColumns('fuelFee') },
+      { value: lossPenalty, hideInTable: hideColumns('lossPenalty') },
+      { value: tonnageFreight, hideInTable: hideColumns('tonnageFreight') },
+      { value: total, hideInTable: hideColumns('total') },
+      { value: '-', hideInTable: hideColumns('transportInfo') },
+      { value: '-', hideInTable: hideColumns('settleTime') },
+      { value: '-', hideInTable: hideColumns('stateDesc') },
+      { value: '-', hideInTable: hideColumns('action') },
     ];
     return (
       <Table.Summary fixed>
         <Table.Summary.Row>
-          {totalRenderList.map(({ id, value, hideInTable }) =>
+          {totalRenderList.map(({ value, hideInTable }, id) =>
             hideInTable ? null : (
               <Table.Summary.Cell align="center" key={id} index={id}>
                 {value}
