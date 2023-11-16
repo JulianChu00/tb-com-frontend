@@ -78,7 +78,7 @@ const FeedCarRule = () => {
   };
   // 选择装货场
   const changeLoadingFarm = (row: any, value: any, option: any) => {
-    // 2023-11-16 隐藏校验
+    // 2023-11-16 校验取消
     const isAdd = !!option?.value?.includes('_add');
     // if (isAdd) {
     //   if (option?.label === row.unloadingFactoryName) {
@@ -95,7 +95,7 @@ const FeedCarRule = () => {
   };
   // 选择卸货场
   const changeUnLoadingFarm = (row: any, value: any, option: any) => {
-    // 2023-11-16 隐藏校验
+    // 2023-11-16 校验取消
     const isAdd = !!option?.value?.includes('_add');
     // if (isAdd) {
     //   if (option?.label === row.loadingFactoryName) {

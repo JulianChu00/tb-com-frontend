@@ -219,9 +219,9 @@ export default function DispatchTableDetail(props: any) {
             idx = unLoadingFarmArr.findIndex((it) => it.id === record.id);
           }
           // 如果只有一个卸货点
-          if (unLoadingFarmArr.length === 1) {
-            return <span>{record.orderNodeName}</span>;
-          }
+          // if (unLoadingFarmArr.length === 1) {
+          //   return <span>{record.orderNodeName}</span>;
+          // }
 
           return (
             <div

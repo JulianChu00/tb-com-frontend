@@ -1031,6 +1031,7 @@ function FeedTable(props: any, ref: any) {
       align: align,
       width: 150,
       ellipsis: true,
+      search: false,
       hideInTable: hideColumns('debitCreditInvoiceCode'),
     },
     {
@@ -1148,6 +1149,45 @@ function FeedTable(props: any, ref: any) {
           );
         }
         return <span>{record.freightAttributionName}</span>;
+      },
+    },
+    {
+      title: '装货场',
+      dataIndex: 'loadingFarm',
+      key: 'loadingFarm',
+      width: 180,
+      ellipsis: true,
+      align: align,
+    },
+    {
+      title: '卸货场',
+      dataIndex: 'unloadingFarm',
+      key: 'unloadingFarm',
+      width: 180,
+      ellipsis: true,
+      align: align,
+    },
+    {
+      title: '装货日期',
+      dataIndex: 'loadingPointTime',
+      key: 'loadingPointTime',
+      width: 110,
+      ellipsis: true,
+      align: align,
+      search: false,
+      render: (text: string, record: any) => {
+        const date = record.loadingPointTime
+          ? moment(record.loadingPointTime).format(DEFAULT_FORMAT)?.split(' ')
+          : '';
+        return date ? (
+          <>
+            <span>{date?.[0] || ''}</span>
+            <br />
+            <span>{date?.[1] || ''}</span>
+          </>
+        ) : (
+          <span>-</span>
+        );
       },
     },
     {

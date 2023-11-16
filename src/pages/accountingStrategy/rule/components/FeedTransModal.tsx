@@ -302,7 +302,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       actionRef?.current?.startEditable?.(curRow.id);
       throw new Error('装货场、卸货场、结算价格不能为空！');
     }
-    // 2023-11-16 隐藏校验
+    // 2023-11-16 校验取消
     // if (
     //   curRow.loadingFactoryCode === curRow.unloadingFactoryCode &&
     //   curRow.loadingFactoryName === curRow.unloadingFactoryName
