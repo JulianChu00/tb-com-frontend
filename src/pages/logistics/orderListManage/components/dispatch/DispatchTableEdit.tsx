@@ -96,14 +96,14 @@ export default function DispatchTableDetail(props: any) {
     newData.splice(index, 0, rowData);
 
     // 开启了一车多卸
-    // if (isOneToMultiUnload && row.nodeType == 2) {
-    //   const basicMsg = getNewOneToMultiUnloadObj(orderInfo);
-    //   updateOrderDetail({
-    //     orderNode: newData,
-    //     oneToMultiUnloadList: [...oneToMultiUnloadList, basicMsg],
-    //   });
-    //   return;
-    // }
+    if (isOneToMultiUnload && row.nodeType == 2) {
+      const basicMsg = getNewOneToMultiUnloadObj(orderInfo);
+      updateOrderDetail({
+        orderNode: newData,
+        oneToMultiUnloadList: [...oneToMultiUnloadList, basicMsg],
+      });
+      return;
+    }
 
     updateData(newData, 'orderNode');
   };
