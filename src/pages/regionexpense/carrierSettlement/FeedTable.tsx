@@ -1850,7 +1850,7 @@ function FeedTable(props: any, ref: any) {
       title: '结算时间',
       dataIndex: 'settleTime',
       key: 'settleTime',
-      width: 100,
+      width: 110,
       ellipsis: false,
       search: false,
       align: align,
