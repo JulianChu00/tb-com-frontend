@@ -966,6 +966,7 @@ function PigTable(props: any, ref: any) {
       align: align,
       width: 150,
       ellipsis: true,
+      search: false,
     },
     {
       title: '运输单号',
@@ -1672,8 +1673,15 @@ function PigTable(props: any, ref: any) {
       // 默认当月1号到今天
       initialValue: [moment().startOf('month').format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
       render: (text: string, record: any) => {
+        const date = record.createTime
+          ? moment(record.createTime).format(DEFAULT_FORMAT)?.split(' ')
+          : '';
         return (
-          <span>{record.createTime ? moment(record.createTime).format(DEFAULT_FORMAT) : ''}</span>
+          <>
+            <span>{date?.[0] || ''}</span>
+            <br />
+            <span>{date?.[1] || ''}</span>
+          </>
         );
       },
     },
