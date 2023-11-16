@@ -257,33 +257,35 @@ const FeedModal: React.FC<modalProps> = (props) => {
   // 选择装货场
   const changeLoadingFarm = (row: any, value: any, option: any) => {
     const isAdd = !!option?.value?.includes('_add');
-    if (isAdd) {
-      if (option?.label === row.unloadingFactoryName) {
-        message.error('装货场与卸货场不能一致');
-        return;
-      }
-    } else {
-      if (option && option?.value !== '-1' && option?.value === row.unloadingFactoryCode) {
-        message.error('装货场与卸货场不能一致');
-        return;
-      }
-    }
+    // 2023-11-16 隐藏校验
+    // if (isAdd) {
+    //   if (option?.label === row.unloadingFactoryName) {
+    //     message.error('装货场与卸货场不能一致');
+    //     return;
+    //   }
+    // } else {
+    //   if (option && option?.value !== '-1' && option?.value === row.unloadingFactoryCode) {
+    //     message.error('装货场与卸货场不能一致');
+    //     return;
+    //   }
+    // }
     handleUpdateRow(row, 'loadingFactoryInfo', option);
   };
   // 选择卸货场
   const changeUnLoadingFarm = (row: any, value: any, option: any) => {
     const isAdd = !!option?.value?.includes('_add');
-    if (isAdd) {
-      if (option?.label === row.loadingFactoryName) {
-        message.error('卸货场与装货场不能一致');
-        return;
-      }
-    } else {
-      if (option && option?.value !== '-1' && option?.value === row.loadingFactoryCode) {
-        message.error('卸货场与装货场不能一致');
-        return;
-      }
-    }
+    // 2023-11-16 隐藏校验
+    // if (isAdd) {
+    //   if (option?.label === row.loadingFactoryName) {
+    //     message.error('卸货场与装货场不能一致');
+    //     return;
+    //   }
+    // } else {
+    //   if (option && option?.value !== '-1' && option?.value === row.loadingFactoryCode) {
+    //     message.error('卸货场与装货场不能一致');
+    //     return;
+    //   }
+    // }
     handleUpdateRow(row, 'unLoadingFactoryInfo', option);
   };
   const changeUnitPrice = (row: any, e: any) => {
