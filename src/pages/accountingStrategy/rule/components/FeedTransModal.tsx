@@ -302,13 +302,14 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       actionRef?.current?.startEditable?.(curRow.id);
       throw new Error('装货场、卸货场、结算价格不能为空！');
     }
-    if (
-      curRow.loadingFactoryCode === curRow.unloadingFactoryCode &&
-      curRow.loadingFactoryName === curRow.unloadingFactoryName
-    ) {
-      message.error('装货场与卸货场不能一致');
-      throw new Error('装货场与卸货场不能一致');
-    }
+    // 2023-11-16 校验取消
+    // if (
+    //   curRow.loadingFactoryCode === curRow.unloadingFactoryCode &&
+    //   curRow.loadingFactoryName === curRow.unloadingFactoryName
+    // ) {
+    //   message.error('装货场与卸货场不能一致');
+    //   throw new Error('装货场与卸货场不能一致');
+    // }
     if (curRow.loadingFactoryCode.includes('_add')) {
       curRow.loadingFactoryCode = '-1';
     }
