@@ -57,8 +57,8 @@ const getArraySum = (arr: any, filed: string) => {
 };
 const mapList = {
   '大区-承运商结算单': {
-    3: 'regionexpense/carrier/pig',
-    4: 'regionexpense/carrier/feed',
+    1: 'regionexpense/carrier/pig',
+    2: 'regionexpense/carrier/feed',
   },
   '大区-中心结算单': {
     3: 'regionexpense/center/pig',
@@ -69,8 +69,8 @@ const mapList = {
     2: 'expense/carrier/feed',
   },
   客户结算单: {
-    1: 'expense/customer/pig',
-    2: 'expense/customer/feed',
+    3: 'expense/customer/pig',
+    4: 'expense/customer/feed',
   },
 };
 let fileArr = [];
