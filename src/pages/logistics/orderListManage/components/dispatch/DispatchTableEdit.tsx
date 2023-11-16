@@ -73,6 +73,7 @@ export default function DispatchTableDetail(props: any) {
   };
   // 新增节点
   const addNewCell = (row: any) => {
+    console.log(row);
     const nodeCount = dataSource.reduce((a: number, b: any) => {
       let sum = a;
       if (b.nodeType === row.nodeType) sum++;
@@ -96,14 +97,14 @@ export default function DispatchTableDetail(props: any) {
     newData.splice(index, 0, rowData);
 
     // 开启了一车多卸
-    if (isOneToMultiUnload && row.nodeType == 2) {
-      const basicMsg = getNewOneToMultiUnloadObj(orderInfo);
-      updateOrderDetail({
-        orderNode: newData,
-        oneToMultiUnloadList: [...oneToMultiUnloadList, basicMsg],
-      });
-      return;
-    }
+    // if (isOneToMultiUnload && row.nodeType == 2) {
+    //   const basicMsg = getNewOneToMultiUnloadObj(orderInfo);
+    //   updateOrderDetail({
+    //     orderNode: newData,
+    //     oneToMultiUnloadList: [...oneToMultiUnloadList, basicMsg],
+    //   });
+    //   return;
+    // }
 
     updateData(newData, 'orderNode');
   };
@@ -218,10 +219,11 @@ export default function DispatchTableDetail(props: any) {
             // 在卸货点中排第几个
             idx = unLoadingFarmArr.findIndex((it) => it.id === record.id);
           }
+          console.log(idx, loadingIndex, unloadingIndex, loadingFarmArr, unLoadingFarmArr);
           // 如果只有一个卸货点
-          if (unLoadingFarmArr.length === 1) {
-            return <span>{record.orderNodeName}</span>;
-          }
+          // if (unLoadingFarmArr.length === 1) {
+          //   return <span>{record.orderNodeName}</span>;
+          // }
 
           return (
             <div
