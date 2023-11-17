@@ -57,7 +57,7 @@ import { customerPigDisplayColumns, DATE_RANGE, SETTLE_EXPORT_PIG_COMMON } from 
 import { LoadingG } from '@/components/Loading';
 import { dynamicTableSave, getSapCostCenterList, listByTableName } from '@/services/Logistics';
 import type { TransferItem } from 'antd/lib/transfer';
-import { differenceBy, differenceWith } from 'lodash';
+import { differenceBy, differenceWith, filter } from 'lodash';
 import type { DataType } from '@/type';
 import { SettleQuery } from '@/components/SettleQuery';
 import Draggable from 'react-draggable';
@@ -2211,13 +2211,11 @@ function PigTable(props: any, ref: any) {
     return (
       <Table.Summary fixed>
         <Table.Summary.Row>
-          {totalRenderList.map(({ value, hideInTable }, id) =>
-            hideInTable ? null : (
-              <Table.Summary.Cell align="center" key={id} index={id}>
-                {value}
-              </Table.Summary.Cell>
-            ),
-          )}
+          {filter(totalRenderList, (o: any) => !o.hideInTable).map(({ value }, id) => (
+            <Table.Summary.Cell align="center" key={id} index={id}>
+              {value}
+            </Table.Summary.Cell>
+          ))}
         </Table.Summary.Row>
       </Table.Summary>
     );

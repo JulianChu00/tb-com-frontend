@@ -647,12 +647,6 @@ export const carrierPigDisplayColumns = [
     exportTitle: '运费归属'
   },
   {
-    key: 'loadingTime',
-    title: '装货时间',
-    description: '',
-    exportTitle: '装货时间'
-  },
-  {
     key: 'feePrice',
     title: '运费单价',
     description: '',
