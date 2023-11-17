@@ -51,7 +51,7 @@ import PaginationIndex from '../../expense/components/PaginationIndex';
 import { isAHRegion } from '../utils';
 import CreateOA from '../components/CreateOA';
 import { dynamicTableSave, getSapCostCenterList, listByTableName } from '@/services/Logistics';
-import { cloneDeep, differenceBy, differenceWith } from 'lodash';
+import { cloneDeep, differenceBy, differenceWith, filter } from 'lodash';
 import {
   DATE_RANGE,
   regionCenterPigDisplayColumns,
@@ -2139,13 +2139,11 @@ function PigTable(props: any, ref: any) {
     return (
       <Table.Summary fixed>
         <Table.Summary.Row>
-          {totalRenderList.map(({ value, hideInTable }, id) =>
-            hideInTable ? null : (
-              <Table.Summary.Cell align="center" key={id} index={id}>
-                {value}
-              </Table.Summary.Cell>
-            ),
-          )}
+          {filter(totalRenderList, (o: any) => !o.hideInTable).map(({ value }, id) => (
+            <Table.Summary.Cell align="center" key={id} index={id}>
+              {value}
+            </Table.Summary.Cell>
+          ))}
         </Table.Summary.Row>
       </Table.Summary>
     );

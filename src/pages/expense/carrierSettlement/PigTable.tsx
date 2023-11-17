@@ -59,7 +59,7 @@ import PaginationIndex from '../components/PaginationIndex';
 import { carrierPigDisplayColumns, DATE_RANGE, SETTLE_EXPORT_PIG_COMMON } from '@/utils/common';
 import { LoadingG } from '@/components/Loading';
 import { dynamicTableSave, getSapCostCenterList, listByTableName } from '@/services/Logistics';
-import { differenceBy, differenceWith } from 'lodash';
+import { differenceBy, differenceWith, filter } from 'lodash';
 import type { DataType } from '@/type';
 import { SettleQuery } from '@/components/SettleQuery';
 
@@ -1510,7 +1510,7 @@ function PigTable(props: any, ref: any) {
           title: '其他费用',
           dataIndex: 'otherExpenses',
           key: 'otherExpenses',
-          width: 80,
+          width: 90,
           align: align,
           search: false,
           hideInTable: hideColumns(displayColumns, 'otherExpenses'),
@@ -1536,7 +1536,7 @@ function PigTable(props: any, ref: any) {
           title: '垫付过路费',
           dataIndex: 'tollInAdvance',
           key: 'tollInAdvance',
-          width: 100,
+          width: 110,
           align: align,
           search: false,
           hideInTable: hideColumns(displayColumns, 'tollInAdvance'),
@@ -1562,7 +1562,7 @@ function PigTable(props: any, ref: any) {
           title: '垫付油费',
           dataIndex: 'fuelInAdvance',
           key: 'fuelInAdvance',
-          width: 80,
+          width: 90,
           align: align,
           search: false,
           hideInTable: hideColumns(displayColumns, 'fuelInAdvance'),
@@ -1588,7 +1588,7 @@ function PigTable(props: any, ref: any) {
           title: '重车过桥过路费',
           dataIndex: 'heavyVehicleToll',
           key: 'heavyVehicleToll',
-          width: 80,
+          width: 90,
           align: align,
           search: false,
           hideInTable: hideColumns(displayColumns, 'heavyVehicleToll'),
@@ -1601,7 +1601,7 @@ function PigTable(props: any, ref: any) {
           title: '租赁费(包月)',
           dataIndex: 'rentalFee',
           key: 'rentalFee',
-          width: 100,
+          width: 110,
           align: align,
           search: false,
           hideInTable: hideColumns(displayColumns, 'rentalFee'),
@@ -1627,7 +1627,7 @@ function PigTable(props: any, ref: any) {
           title: '公里数补贴',
           dataIndex: 'subsidyFee',
           key: 'subsidyFee',
-          width: 100,
+          width: 110,
           align: align,
           search: false,
           hideInTable: hideColumns(displayColumns, 'subsidyFee'),
@@ -2075,7 +2075,6 @@ function PigTable(props: any, ref: any) {
       { value: '-', hideInTable: hideColumns(displayColumns, 'carrierName') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'manageCompanyDesc') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'freightAttributionId') },
-      { value: '-', hideInTable: hideColumns(displayColumns, 'loadingTime') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'feePrice') },
       { value: `${totalPigNum}头`, hideInTable: hideColumns(displayColumns, 'goodsInfoJson') },
       { value: totalMileage, hideInTable: hideColumns(displayColumns, 'totalMileage') },
@@ -2109,13 +2108,11 @@ function PigTable(props: any, ref: any) {
     return (
       <Table.Summary fixed>
         <Table.Summary.Row>
-          {totalRenderList.map(({ value, hideInTable }, id) =>
-            hideInTable ? null : (
-              <Table.Summary.Cell align="center" key={id} index={id}>
-                {value}
-              </Table.Summary.Cell>
-            ),
-          )}
+          {filter(totalRenderList, (o: any) => !o.hideInTable).map(({ value }, id) => (
+            <Table.Summary.Cell align="center" key={id} index={id}>
+              {value}
+            </Table.Summary.Cell>
+          ))}
         </Table.Summary.Row>
       </Table.Summary>
     );
