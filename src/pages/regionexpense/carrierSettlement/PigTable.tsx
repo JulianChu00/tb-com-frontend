@@ -61,7 +61,7 @@ import {
   regionCarrierPigDisplayColumns,
   SETTLE_EXPORT_PIG_COMMON,
 } from '@/utils/common';
-import { differenceBy, differenceWith } from 'lodash';
+import { differenceBy, differenceWith, filter } from 'lodash';
 import { SettleQuery } from '@/components/SettleQuery';
 import type { DataType } from '@/type';
 import type { TransferItem } from 'antd/lib/transfer';
@@ -2320,13 +2320,11 @@ function PigTable(props: any, ref: any) {
     return (
       <Table.Summary fixed>
         <Table.Summary.Row>
-          {totalRenderList.map(({ value, hideInTable }, id) =>
-            hideInTable ? null : (
-              <Table.Summary.Cell align="center" key={id} index={id}>
-                {value}
-              </Table.Summary.Cell>
-            ),
-          )}
+          {filter(totalRenderList, (o: any) => !o.hideInTable).map(({ value }, id) => (
+            <Table.Summary.Cell align="center" key={id} index={id}>
+              {value}
+            </Table.Summary.Cell>
+          ))}
         </Table.Summary.Row>
       </Table.Summary>
     );

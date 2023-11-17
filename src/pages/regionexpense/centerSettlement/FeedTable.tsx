@@ -48,7 +48,7 @@ import { getCarList, getCompanyOrigin } from '@/services/Basic';
 import { queryAllCompany } from '@/services/Freight';
 import { getRolesAuthority } from '@/utils/utils';
 import CreateOA from '../components/CreateOA';
-import { cloneDeep, differenceBy, differenceWith } from 'lodash';
+import { cloneDeep, differenceBy, differenceWith, filter } from 'lodash';
 import { dynamicTableSave, getSapCostCenterList, listByTableName } from '@/services/Logistics';
 import {
   DATE_RANGE,
@@ -1966,13 +1966,11 @@ function FeedTable(props: any, ref: any) {
     return (
       <Table.Summary fixed>
         <Table.Summary.Row>
-          {totalRenderList.map(({ value, hideInTable }, id) =>
-            hideInTable ? null : (
-              <Table.Summary.Cell align="center" key={id} index={id}>
-                {value}
-              </Table.Summary.Cell>
-            ),
-          )}
+          {filter(totalRenderList, (o: any) => !o.hideInTable).map(({ value }, id) => (
+            <Table.Summary.Cell align="center" key={id} index={id}>
+              {value}
+            </Table.Summary.Cell>
+          ))}
         </Table.Summary.Row>
       </Table.Summary>
     );
