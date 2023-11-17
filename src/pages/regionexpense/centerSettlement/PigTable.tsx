@@ -1318,6 +1318,7 @@ function PigTable(props: any, ref: any) {
       title: '结算数据(单位：元)',
       align: align,
       search: false,
+      hideInTable: hideParentColumns(displayColumns, '结算数据(单位：元)'),
       children: [
         {
           title: '洗消费',
