@@ -13,6 +13,7 @@ import {
   Select,
   Spin,
   message,
+  Cascader,
 } from 'antd';
 import { filter, isElement, isEmpty, uniq, without } from 'lodash';
 import moment from 'moment';
@@ -272,6 +273,42 @@ export const SettleQuery = ({
                   onChange={(e) =>
                     handleQueryString({
                       title: '借贷项发票编码',
+                      inputType: 'input',
+                      label: '',
+                      data: e?.target?.value,
+                    })
+                  }
+                />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item name="loadingFarm" label="装货场">
+                <Input
+                  style={{ width: '100%' }}
+                  placeholder="请输入"
+                  allowClear
+                  onChange={(e) =>
+                    handleQueryString({
+                      title: '装货场',
+                      inputType: 'input',
+                      label: '',
+                      data: e?.target?.value,
+                    })
+                  }
+                />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item name="unloadingFarm" label="卸货场">
+                <Input
+                  style={{ width: '100%' }}
+                  placeholder="请输入"
+                  allowClear
+                  onChange={(e) =>
+                    handleQueryString({
+                      title: '卸货场',
                       inputType: 'input',
                       label: '',
                       data: e?.target?.value,
