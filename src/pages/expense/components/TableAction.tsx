@@ -191,7 +191,7 @@ export const LeftStatusAction = (props: any) => {
     return true;
   };
   return (
-    <div>
+    <Space wrap size={2}>
       {['regionCarrier', 'regionCenter'].includes(from) ? (
         <CreateOA
           style={{ marginBottom: 10 }}
@@ -335,7 +335,7 @@ export const LeftStatusAction = (props: any) => {
       {/* <span className={styles.remark}>
         *注意：核对完成后信息即流转到下一个环节，不可回退，请注意！
       </span> */}
-    </div>
+    </Space>
   );
 };
 
