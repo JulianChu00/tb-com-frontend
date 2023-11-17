@@ -112,18 +112,16 @@ export const SettleQuery = ({
 
   return (
     <>
-      <div
+      <Space
         style={{
-          display: 'flex',
-          justifyContent: 'space-between',
+          // display: 'flex',
+          // justifyContent: 'space-between',
+          // alignItems: 'center',
           backgroundColor: '#fff',
           padding: '10px 16px 0',
+          width: '100%',
         }}
       >
-        <div>
-          当前查询条件：
-          {queryString || '-'}
-        </div>
         <Button
           type="primary"
           icon={<SearchOutlined />}
@@ -133,7 +131,11 @@ export const SettleQuery = ({
         >
           设置筛选条件
         </Button>
-      </div>
+        <div>
+          当前查询条件：
+          {queryString || '-'}
+        </div>
+      </Space>
       <Drawer
         title="设置筛选条件"
         forceRender

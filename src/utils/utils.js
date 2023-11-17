@@ -952,3 +952,9 @@ export function hasRole(code) {
   const userRoles = userInfo?.roles || [];
   return userRoles?.some(val => code.includes(val.roleKey));
 }
+export const hideColumns = (displayColumns, key) => {
+  return !displayColumns.some((val) => val.key === key);
+};
+export const hideParentColumns = (displayColumns, key) => {
+  return !displayColumns.some((val) => val.description === key);
+};

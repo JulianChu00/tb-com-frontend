@@ -17,7 +17,14 @@ import ProTable from '@ant-design/pro-table';
 import styles1 from '@/pages/commonStyle.less';
 import styles from '../../expense/expenseStyle.less';
 import moment from 'moment';
-import { compareFunc, getMomentDate, openNewRoute, replaceRouteUrl } from '@/utils/utils';
+import {
+  compareFunc,
+  getMomentDate,
+  hideColumns,
+  hideParentColumns,
+  openNewRoute,
+  replaceRouteUrl,
+} from '@/utils/utils';
 import { getRolesAuthority } from '@/utils/utils';
 import { DEFAULT_ROLE } from '../common';
 import { LoadingG } from '@/components/Loading';
@@ -56,6 +63,7 @@ import {
 } from '@/utils/common';
 import type { DataType } from '@/type';
 import { getAllLevelLoadingFactory } from '@/services/Common';
+import { TransferItem } from 'antd/lib/transfer';
 
 const align = 'center';
 
@@ -1039,9 +1047,12 @@ function FeedTable(props: any, ref: any) {
     // const flattenAndUniqVaules = uniq(flatten(sliceValues));
     setUnloadingFarm(option);
   };
-  const hideColumns = (key: any) => {
-    return !displayColumns.some((val) => val.key === key);
-  };
+  // const hideColumns = (key: any) => {
+  //   return !displayColumns.some((val) => val.key === key);
+  // };
+  // const hideParentColumns = (key: any) => {
+  //   return !displayColumns.some((val) => val.description === key);
+  // };
   const columns = [
     {
       title: '账期',
@@ -1060,7 +1071,7 @@ function FeedTable(props: any, ref: any) {
       order: 16,
       sorter: (a: any, b: any) =>
         new Date(a.settleMonth || null).getTime() - new Date(b.settleMonth || null).getTime(),
-      hideInTable: hideColumns('settleMonth'),
+      hideInTable: hideColumns(displayColumns, 'settleMonth'),
       render: (text: string, record: any) => {
         const { stateCode } = record;
         const isZHB = [1, 2].includes(stateCode) && isZHBCheck;
@@ -1098,7 +1109,7 @@ function FeedTable(props: any, ref: any) {
           (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
       },
       valueEnum: carCodeList,
-      hideInTable: hideColumns('plateNumber'),
+      hideInTable: hideColumns(displayColumns, 'plateNumber'),
       sorter: (a: any, b: any) => compareFunc(a.plateNumber, b.plateNumber),
     },
     {
@@ -1146,7 +1157,7 @@ function FeedTable(props: any, ref: any) {
       align: align,
       ellipsis: true,
       // fixed: 'left',
-      hideInTable: hideColumns('costCenter'),
+      hideInTable: hideColumns(displayColumns, 'costCenter'),
       sorter: (a: any, b: any) => compareFunc(a.costCenter, b.costCenter),
       renderFormItem: () => {
         return (
@@ -1286,7 +1297,7 @@ function FeedTable(props: any, ref: any) {
       key: 'settleNo',
       width: 150,
       align: align,
-      hideInTable: hideColumns('settleNo'),
+      hideInTable: hideColumns(displayColumns, 'settleNo'),
       render: (text: string, record: DataType) => {
         const { carChildPropertyCode, calcStatus } = record;
         if (calcStatus !== '正常') {
@@ -1317,7 +1328,7 @@ function FeedTable(props: any, ref: any) {
       align: align,
       width: 150,
       search: false,
-      hideInTable: hideColumns('transportOrderNo'),
+      hideInTable: hideColumns(displayColumns, 'transportOrderNo'),
       render: (text: string, record: any) => {
         const {
           transportOrderTime,
@@ -1374,7 +1385,7 @@ function FeedTable(props: any, ref: any) {
       align: align,
       ellipsis: true,
       search: false,
-      hideInTable: hideColumns('carrierName'),
+      hideInTable: hideColumns(displayColumns, 'carrierName'),
       sorter: (a: any, b: any) => compareFunc(a.carrierName, b.carrierName),
     },
     {
@@ -1385,7 +1396,7 @@ function FeedTable(props: any, ref: any) {
       align: align,
       ellipsis: true,
       search: false,
-      hideInTable: hideColumns('manageCompanyDesc'),
+      hideInTable: hideColumns(displayColumns, 'manageCompanyDesc'),
       sorter: (a: any, b: any) => compareFunc(a.manageCompanyDesc, b.manageCompanyDesc),
       render: (text: string, record: any) => {
         if (record.id === editRowkey) {
@@ -1416,7 +1427,7 @@ function FeedTable(props: any, ref: any) {
       width: 200,
       align: align,
       search: false,
-      hideInTable: hideColumns('freightAttributionName'),
+      hideInTable: hideColumns(displayColumns, 'freightAttributionName'),
       sorter: (a: any, b: any) => compareFunc(a.freightAttributionName, b.freightAttributionName),
       render: (text: string, record: any) => {
         // 综合部和财务部能修改
@@ -1451,7 +1462,7 @@ function FeedTable(props: any, ref: any) {
       ellipsis: true,
       align: align,
       search: false,
-      hideInTable: hideColumns('loadingFarm'),
+      hideInTable: hideColumns(displayColumns, 'loadingFarm'),
       sorter: (a: any, b: any) => compareFunc(a.loadingFarm, b.loadingFarm),
     },
     {
@@ -1462,7 +1473,7 @@ function FeedTable(props: any, ref: any) {
       ellipsis: true,
       align: align,
       search: false,
-      hideInTable: hideColumns('unloadingFarm'),
+      hideInTable: hideColumns(displayColumns, 'unloadingFarm'),
       sorter: (a: any, b: any) => compareFunc(a.unloadingFarm, b.unloadingFarm),
     },
     {
@@ -1473,7 +1484,7 @@ function FeedTable(props: any, ref: any) {
       ellipsis: true,
       align: align,
       search: false,
-      hideInTable: hideColumns('loadingPointTime'),
+      hideInTable: hideColumns(displayColumns, 'loadingPointTime'),
       sorter: (a: any, b: any) =>
         new Date(a.loadingPointTime || null).getTime() -
         new Date(b.loadingPointTime || null).getTime(),
@@ -1493,10 +1504,10 @@ function FeedTable(props: any, ref: any) {
       },
     },
     {
-      title: '货物信息',
+      title: '货物数据',
       align: align,
       search: false,
-      hideInTable: hideColumns('goodsInfoJson'),
+      hideInTable: hideParentColumns(displayColumns, '货物数据'),
       children: [
         {
           title: '货物类型(均重KG)',
@@ -1505,7 +1516,7 @@ function FeedTable(props: any, ref: any) {
           width: 180,
           align: align,
           search: false,
-          hideInTable: hideColumns('goodsInfoJson'),
+          hideInTable: hideColumns(displayColumns, 'goodsInfoJson'),
           render: (text: string, record: DataType) => {
             // 考虑多个货物情况 （换行展示）
             const { deathQuantity, deathRemark, lackQuantity, goodsInfoJson } = record;
@@ -1566,13 +1577,14 @@ function FeedTable(props: any, ref: any) {
       width: 100,
       align: align,
       search: false,
-      hideInTable: hideColumns('feePrice'),
+      hideInTable: hideColumns(displayColumns, 'feePrice'),
       sorter: (a: any, b: any) => a.feePrice - b.feePrice,
     },
     {
       title: '里程数据',
       align: align,
       search: false,
+      hideInTable: hideParentColumns(displayColumns, '里程数据'),
       children: [
         {
           title: '全程里程(KM)',
@@ -1581,7 +1593,7 @@ function FeedTable(props: any, ref: any) {
           width: 100,
           align: align,
           search: false,
-          hideInTable: hideColumns('totalMileage'),
+          hideInTable: hideColumns(displayColumns, 'totalMileage'),
           sorter: (a: any, b: any) => a.totalMileage - b.totalMileage,
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
@@ -1607,7 +1619,7 @@ function FeedTable(props: any, ref: any) {
           width: 100,
           align: align,
           search: false,
-          hideInTable: hideColumns('navigationMileage'),
+          hideInTable: hideColumns(displayColumns, 'navigationMileage'),
           sorter: (a: any, b: any) => a.navigationMileage - b.navigationMileage,
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
@@ -1633,7 +1645,7 @@ function FeedTable(props: any, ref: any) {
           width: 100,
           align: align,
           search: false,
-          hideInTable: hideColumns('heavyVehicleMileage'),
+          hideInTable: hideColumns(displayColumns, 'heavyVehicleMileage'),
           sorter: (a: any, b: any) => a.heavyVehicleMileage - b.heavyVehicleMileage,
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
@@ -1659,7 +1671,7 @@ function FeedTable(props: any, ref: any) {
           width: 100,
           align: align,
           search: false,
-          hideInTable: hideColumns('loadedVehicleNavigationMileage'),
+          hideInTable: hideColumns(displayColumns, 'loadedVehicleNavigationMileage'),
           sorter: (a: any, b: any) =>
             a.loadedVehicleNavigationMileage - b.loadedVehicleNavigationMileage,
           render: (text: string, record: any) => {
@@ -1686,7 +1698,7 @@ function FeedTable(props: any, ref: any) {
           width: 100,
           align: align,
           search: false,
-          hideInTable: hideColumns('settlementMileage'),
+          hideInTable: hideColumns(displayColumns, 'settlementMileage'),
           sorter: (a: any, b: any) => a.settlementMileage - b.settlementMileage,
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
@@ -1712,7 +1724,7 @@ function FeedTable(props: any, ref: any) {
           width: 110,
           align: align,
           search: false,
-          hideInTable: hideColumns('tollInAdvance'),
+          hideInTable: hideColumns(displayColumns, 'tollInAdvance'),
           sorter: (a: any, b: any) => a.tollInAdvance - b.tollInAdvance,
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
@@ -1738,7 +1750,7 @@ function FeedTable(props: any, ref: any) {
           width: 90,
           align: align,
           search: false,
-          hideInTable: hideColumns('fuelInAdvance'),
+          hideInTable: hideColumns(displayColumns, 'fuelInAdvance'),
           sorter: (a: any, b: any) => a.fuelInAdvance - b.fuelInAdvance,
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
@@ -1764,7 +1776,7 @@ function FeedTable(props: any, ref: any) {
           width: 90,
           align: align,
           search: false,
-          hideInTable: hideColumns('heavyVehicleToll'),
+          hideInTable: hideColumns(displayColumns, 'heavyVehicleToll'),
           sorter: (a: any, b: any) => a.heavyVehicleToll - b.heavyVehicleToll,
           render: (text: any) => {
             return <span>{text || 0}</span>;
@@ -1777,7 +1789,7 @@ function FeedTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
-          hideInTable: hideColumns('tollFee'),
+          hideInTable: hideColumns(displayColumns, 'tollFee'),
           sorter: (a: any, b: any) => a.tollFee - b.tollFee,
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
@@ -1803,7 +1815,7 @@ function FeedTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
-          hideInTable: hideColumns('fuelFee'),
+          hideInTable: hideColumns(displayColumns, 'fuelFee'),
           sorter: (a: any, b: any) => a.fuelFee - b.fuelFee,
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
@@ -1829,7 +1841,7 @@ function FeedTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
-          hideInTable: hideColumns('lossPenalty'),
+          hideInTable: hideColumns(displayColumns, 'lossPenalty'),
           sorter: (a: any, b: any) => a.lossPenalty - b.lossPenalty,
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
@@ -1855,7 +1867,7 @@ function FeedTable(props: any, ref: any) {
           width: 90,
           align: align,
           search: false,
-          hideInTable: hideColumns('tonnageFreight'),
+          hideInTable: hideColumns(displayColumns, 'tonnageFreight'),
           sorter: (a: any, b: any) => a.tonnageFreight - b.tonnageFreight,
         },
       ],
@@ -1867,7 +1879,7 @@ function FeedTable(props: any, ref: any) {
       width: 100,
       align: align,
       search: false,
-      hideInTable: hideColumns('total'),
+      hideInTable: hideColumns(displayColumns, 'total'),
       sorter: (a: any, b: any) => a.total - b.total,
       render: (text: number, record: DataType) => {
         const { calcProcess } = record;
@@ -1893,7 +1905,7 @@ function FeedTable(props: any, ref: any) {
       align: align,
       search: false,
       ellipsis: true,
-      hideInTable: hideColumns('transportInfo'),
+      hideInTable: hideColumns(displayColumns, 'transportInfo'),
     },
     {
       title: '结算时间',
@@ -1908,7 +1920,7 @@ function FeedTable(props: any, ref: any) {
         ranges: { ...DATE_RANGE },
       },
       initialValue: [moment().startOf('month').format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
-      hideInTable: hideColumns('settleTime'),
+      hideInTable: hideColumns(displayColumns, 'settleTime'),
       sorter: (a, b) =>
         new Date(a.settleTime || null).getTime() - new Date(b.settleTime || null).getTime(),
       render: (text: string, record: any) => {
@@ -1937,7 +1949,7 @@ function FeedTable(props: any, ref: any) {
       },
       formItemProps: { label: '选择节点' },
       valueEnum: formatDictData(stateDescList),
-      hideInTable: hideColumns('stateDesc'),
+      hideInTable: hideColumns(displayColumns, 'stateDesc'),
       sorter: (a: any, b: any) => compareFunc(a.stateDesc, b.stateDesc),
       renderText: (text: string, record: DataType) => {
         return (
@@ -2041,7 +2053,7 @@ function FeedTable(props: any, ref: any) {
       align: align,
       fixed: 'right',
       search: false,
-      hideInTable: hideColumns('action'),
+      hideInTable: hideColumns(displayColumns, 'action'),
       render: (text: string, record: any) => {
         const { stateCode } = record;
         if (isOperate) return null;
@@ -2176,39 +2188,42 @@ function FeedTable(props: any, ref: any) {
   }: any) => {
     const totalRenderList = [
       { value: plateNumber },
-      { value: '-', hideInTable: hideColumns('settleMonth') },
-      { value: '-', hideInTable: hideColumns('plateNumber') },
-      { value: '-', hideInTable: hideColumns('costCenter') },
-      { value: '-', hideInTable: hideColumns('settleNo') },
-      { value: '-', hideInTable: hideColumns('transportOrderNo') },
-      { value: '-', hideInTable: hideColumns('carrierName') },
-      { value: '-', hideInTable: hideColumns('manageCompanyDesc') },
-      { value: '-', hideInTable: hideColumns('freightAttributionName') },
-      { value: '-', hideInTable: hideColumns('loadingFarm') },
-      { value: '-', hideInTable: hideColumns('unloadingFarm') },
-      { value: '-', hideInTable: hideColumns('loadingPointTime') },
-      { value: `${totalWeight}千克`, hideInTable: hideColumns('goodsInfoJson') },
-      { value: '-', hideInTable: hideColumns('feePrice') },
-      { value: totalMileage, hideInTable: hideColumns('totalMileage') },
-      { value: navigationMileage, hideInTable: hideColumns('navigationMileage') },
-      { value: heavyVehicleMileage, hideInTable: hideColumns('heavyVehicleMileage') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'settleMonth') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'plateNumber') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'costCenter') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'settleNo') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'transportOrderNo') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'carrierName') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'manageCompanyDesc') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'freightAttributionName') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'loadingFarm') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'unloadingFarm') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'loadingPointTime') },
+      { value: `${totalWeight}千克`, hideInTable: hideColumns(displayColumns, 'goodsInfoJson') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'feePrice') },
+      { value: totalMileage, hideInTable: hideColumns(displayColumns, 'totalMileage') },
+      { value: navigationMileage, hideInTable: hideColumns(displayColumns, 'navigationMileage') },
+      {
+        value: heavyVehicleMileage,
+        hideInTable: hideColumns(displayColumns, 'heavyVehicleMileage'),
+      },
       {
         value: loadedVehicleNavigationMileage,
-        hideInTable: hideColumns('loadedVehicleNavigationMileage'),
+        hideInTable: hideColumns(displayColumns, 'loadedVehicleNavigationMileage'),
       },
-      { value: settlementMileage, hideInTable: hideColumns('settlementMileage') },
-      { value: tollInAdvance, hideInTable: hideColumns('tollInAdvance') },
-      { value: fuelInAdvance, hideInTable: hideColumns('fuelInAdvance') },
-      { value: heavyVehicleToll, hideInTable: hideColumns('heavyVehicleToll') },
-      { value: tollFee, hideInTable: hideColumns('tollFee') },
-      { value: fuelFee, hideInTable: hideColumns('fuelFee') },
-      { value: lossPenalty, hideInTable: hideColumns('lossPenalty') },
-      { value: tonnageFreight, hideInTable: hideColumns('tonnageFreight') },
-      { value: total, hideInTable: hideColumns('total') },
-      { value: '-', hideInTable: hideColumns('transportInfo') },
-      { value: '-', hideInTable: hideColumns('settleTime') },
-      { value: '-', hideInTable: hideColumns('stateDesc') },
-      { value: '-', hideInTable: hideColumns('action') },
+      { value: settlementMileage, hideInTable: hideColumns(displayColumns, 'settlementMileage') },
+      { value: tollInAdvance, hideInTable: hideColumns(displayColumns, 'tollInAdvance') },
+      { value: fuelInAdvance, hideInTable: hideColumns(displayColumns, 'fuelInAdvance') },
+      { value: heavyVehicleToll, hideInTable: hideColumns(displayColumns, 'heavyVehicleToll') },
+      { value: tollFee, hideInTable: hideColumns(displayColumns, 'tollFee') },
+      { value: fuelFee, hideInTable: hideColumns(displayColumns, 'fuelFee') },
+      { value: lossPenalty, hideInTable: hideColumns(displayColumns, 'lossPenalty') },
+      { value: tonnageFreight, hideInTable: hideColumns(displayColumns, 'tonnageFreight') },
+      { value: total, hideInTable: hideColumns(displayColumns, 'total') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'transportInfo') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'settleTime') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'stateDesc') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'action') },
     ];
     return (
       <Table.Summary fixed>
