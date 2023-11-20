@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-11-01 14:42:10
+ * @LastEditTime: 2023-11-20 10:55:46
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Form, InputRef } from 'antd';
@@ -742,6 +742,10 @@ function FeedTable(props: any, ref: any) {
         };
       }
     });
+    if (selectedRowKeys.length) {
+      const filteredObjs = new_tableData.filter((obj) => selectedRowKeys.includes(obj.id));
+      setSelectedRows(filteredObjs);
+    }
     setTableData(new_tableData);
   };
   // 修改goodsInfoJson
