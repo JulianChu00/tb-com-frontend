@@ -94,23 +94,23 @@ export const SettleQuery = ({
       ?.join('，');
     if (str) str += '，';
     if (inputType == 'date' && !isEmpty(filter(data, (o) => !!o))) {
-      str += `${title}：【${data[0]}～${data[1]}】，`;
+      str += `${title}：${data[0]}～${data[1]}，`;
     } else if (inputType == 'input' && data?.trim()) {
-      str += `${title}：【${data?.trim()}】，`;
+      str += `${title}：${data?.trim()}，`;
     } else if (inputType == 'select' && !isEmpty(data)) {
-      str += `${title}：【${data?.map((val: any) => val[label])?.toString()}】，`;
+      str += `${title}：${data?.map((val: any) => val[label])?.toString()}，`;
     }
     setOldQueryString(str?.slice(0, str.length - 1));
   };
   const init = () => {
-    const str = `结算时间：【${moment().startOf('month').format('YYYY-MM-DD')}～${moment().format(
+    const str = `结算时间：${moment().startOf('month').format('YYYY-MM-DD')}～${moment().format(
       'YYYY-MM-DD',
-    )}】`;
+    )}`;
+
     setOldQueryString(str);
     setQueryString(str);
   };
   useEffect(init, []);
-
   return (
     <>
       <Space
@@ -134,7 +134,28 @@ export const SettleQuery = ({
         </Button>
         <div>
           当前查询条件：
-          {queryString || '-'}
+          {queryString
+            ? queryString.split('，').map((it, index) => {
+                return (
+                  <>
+                    <span>{it.split('：')[0]}</span>【
+                    <span style={{ color: '#1890ff', fontWeight: 'bold' }}>
+                      {it.split('：')[1]}
+                    </span>
+                    】
+                    <span
+                      style={{
+                        display:
+                          index === queryString.split('，').length - 1 ? 'none' : 'inline-block',
+                      }}
+                    >
+                      ，
+                    </span>
+                  </>
+                );
+              })
+            : '-'}
+          {/* {queryString || '-'} */}
         </div>
       </Space>
       <Drawer
