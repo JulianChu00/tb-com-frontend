@@ -718,10 +718,10 @@ export function getRowSpanData(dataSource, field1, filed2) {
   })
   return dataList
 }
-export const getResidueHeightByDOMRect = (idx = 0) => {
+export const getResidueHeightByDOMRect = () => {
   const bodyHeight = document.body.offsetHeight; // 网页可见区域高 (包括边线的高)
   const tableBodyTop = document
-    .getElementsByClassName('ant-table-body')[idx]
+    .getElementsByClassName('ant-table-body')[0]
     .getBoundingClientRect().top; // tableBody距离顶部距离
   const paginationHeight = 44; // 分页器高度(包括间距);
   const tabContentBottomPadding = 24; // tab子元素区域下padding
@@ -952,3 +952,9 @@ export function hasRole(code) {
   const userRoles = userInfo?.roles || [];
   return userRoles?.some(val => code.includes(val.roleKey));
 }
+export const hideColumns = (displayColumns, key) => {
+  return !displayColumns.some((val) => val.key === key);
+};
+export const hideParentColumns = (displayColumns, key) => {
+  return !displayColumns.some((val) => val.description === key);
+};
