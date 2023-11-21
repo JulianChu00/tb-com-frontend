@@ -360,6 +360,32 @@ export default [
     ],
   },
   {
+    path: '/warningCenter',
+    name: '预警中心',
+    icon: 'AlertOutlined',
+    routes: [
+      {
+        path: '/warningCenter',
+        redirect: '/warningCenter/warningSetting',
+      },
+      {
+        path: '/warningCenter/warningSetting',
+        name: '安全报警设置',
+        component: './warningCenter/WarningSetting',
+      },
+      {
+        path: '/warningCenter/lineManage',
+        name: '线路管理',
+        component: './warningCenter/LineManage',
+      },
+      {
+        path: '/warningCenter/warningRecord',
+        name: '预警记录及处理',
+        component: './warningCenter/WarningRecord',
+      },
+    ],
+  },
+  {
     path: '/systemManage',
     name: '系统管理',
     icon: 'SettingOutlined',
