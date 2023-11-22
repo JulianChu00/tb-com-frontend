@@ -73,7 +73,7 @@ import {
 import ChangeTable from './components/ChangeTable';
 import MergeModal from './components/MergeModal';
 import MergeCarTable from './components/MergeCarTable';
-import { cloneDeep, differenceBy, flatten, merge, uniq } from 'lodash';
+import { differenceBy, filter, merge, uniq } from 'lodash';
 import WeekPlan from './components/WeekPlan';
 import type { TransferItem } from 'antd/lib/transfer';
 const { Panel } = Collapse;
@@ -1503,11 +1503,16 @@ export default function OrderListManage(props: any) {
       });
   };
   const handleShortcutConfirm = () => {
-    const noPermisson = selectedRows.some(
+    const preOrder = filter(selectedRows, (val: any) => !val.preOrderRelList);
+    const noPermisson = preOrder.some(
       (val: any) => val.preOrderFlag != '1' || val.orderStatus != '1',
     );
+    if (selectedRows.length - preOrder?.length > 1) {
+      message.error('合单后的单据仅能选择一条，请核对后再操作！');
+      return;
+    }
     if (noPermisson) {
-      message.error('选择的单据中有不是预订单或订单状态不是"待处理"的单据，请核对后再操作！');
+      message.error('选择的单据中有不是预订单或预订单状态不是"待处理"的单据，请核对后再操作！');
       return;
     }
     setShortcutModal(false);
