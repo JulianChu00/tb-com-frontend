@@ -646,11 +646,8 @@ export default function DispatchPage(props: object) {
           return reject('请保存车辆信息');
         }
       });
-      // 生猪类运输订单以及天邦自营车辆需要判断起点和终点的时间、地点和里程是否勾选
-      if (
-        ['2', '3', '5'].includes(orderInfo.orderType) &&
-        orderVehicle.some((val: any) => val.carAttributeCode == '2')
-      ) {
+      // 天邦自营车辆需要判断起点和终点的时间、地点和里程是否勾选
+      if (orderVehicle.some((val: any) => val.carAttributeCode == '2')) {
         const startAndEndInfo = orderNode.filter((val: any) =>
           ['起点', '终点'].includes(val.orderNodeName),
         );
@@ -659,7 +656,7 @@ export default function DispatchPage(props: object) {
             val.timeRequired != '1' || val.mileageRequired != '1' || val.addressRequired != '1',
         );
         if (requireNode) {
-          return reject('请勾选起点与终点中的"时间"，"地点"，"里程"选项');
+          return reject('请勾选起点与终点中的"时间"，"地点"，"码表里程"选项');
         }
       }
       const noNodeName = orderNode.some((val: any) => !val.orderNodeName);
