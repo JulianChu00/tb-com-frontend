@@ -1517,6 +1517,12 @@ export const regionCarrierPigDisplayColumns = [
     exportTitle: '公里数补贴'
   },
   {
+    key: 'mileageFee',
+    title: '里程运费',
+    description: '结算数据(单位：元)',
+    exportTitle: '里程运费'
+  },
+  {
     key: 'lossPenalty',
     title: '罚款',
     description: '结算数据(单位：元)',
