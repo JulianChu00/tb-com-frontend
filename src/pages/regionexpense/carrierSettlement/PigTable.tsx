@@ -1906,6 +1906,16 @@ function PigTable(props: any, ref: any) {
           sorter: (a: any, b: any) => a.subsidyFee - b.subsidyFee,
         },
         {
+          title: '里程运费',
+          dataIndex: 'mileageFee',
+          key: 'mileageFee',
+          width: 110,
+          align: align,
+          search: false,
+          hideInTable: hideColumns(displayColumns, 'mileageFee'),
+          sorter: (a: any, b: any) => a.mileageFee - b.mileageFee,
+        },
+        {
           title: '罚款',
           dataIndex: 'lossPenalty',
           key: 'lossPenalty',
@@ -2265,6 +2275,7 @@ function PigTable(props: any, ref: any) {
     emptyFee,
     rentalFee,
     subsidyFee,
+    mileageFee,
     lossPenalty,
     total,
   }: any) => {
@@ -2313,6 +2324,7 @@ function PigTable(props: any, ref: any) {
       { value: emptyFee, hideInTable: hideColumns(displayColumns, 'emptyFee') },
       { value: rentalFee, hideInTable: hideColumns(displayColumns, 'rentalFee') },
       { value: subsidyFee, hideInTable: hideColumns(displayColumns, 'subsidyFee') },
+      { value: mileageFee, hideInTable: hideColumns(displayColumns, 'mileageFee') },
       { value: lossPenalty, hideInTable: hideColumns(displayColumns, 'lossPenalty') },
       { value: total, hideInTable: hideColumns(displayColumns, 'total') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'transportInfo') },
