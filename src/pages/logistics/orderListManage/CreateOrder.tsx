@@ -24,8 +24,13 @@ export default function DispatchPage(props: any) {
   // 获取当前用户角色
   const userRoles = sessionStorage.getItem('userRoles');
   // 是否特殊角色-运输业务部调度专员 ysywbddzy-sz，ysywbddzy-sl
-  const specialRoles = userRoles && (userRoles.includes('ysywbddzy') || userRoles.includes('zbgl'));
-
+  const specialRoles =
+    userRoles &&
+    userRoles
+      ?.split(',')
+      ?.some((val) =>
+        ['ysywbddzy-sz', 'ysywbddzy-sl', 'zbgl', 'jnddqddjs', 'sddqddjs'].includes(val),
+      );
   const [orderDetail, setOrderDetail] = useState<any>(
     merge(cloneDeep(defaultOrderData), {
       orderInfo: {
