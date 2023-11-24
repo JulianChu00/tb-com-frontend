@@ -1,6 +1,6 @@
 /*
- * @fileTile: 
- * @Description: 
+ * @fileTile:
+ * @Description:
  * @Autor: zsf
  * @Date: 2022-12-28 17:46:27
  * @LastEditTime: 2023-10-27 13:07:55
@@ -125,6 +125,25 @@ export default function CarTable(props: any) {
           idCard: '410782199601100913',
           'name&phone': `郭林鑫-17525961222`,
           phone: '17525961222',
+          isOther: false,
+        });
+        item.currentCarDriverOptions = [...arr];
+      } else if (item.carrierId == 361 && !isFeedOrder) {
+        // 临邑鑫昌物流运输有限公司 猪只类型运输 司机统一都是李慧
+        telephone = '13625346330';
+        arr.push({
+          cars: [
+            {
+              carId: item.id,
+              orderNum: 1,
+              plateNumber: item.carNo,
+            },
+          ],
+          driverId: 2504,
+          driverName: '李慧',
+          idCard: '371424199101046349',
+          'name&phone': `李慧-13625346330`,
+          phone: '13625346330',
           isOther: false,
         });
         item.currentCarDriverOptions = [...arr];
@@ -283,6 +302,24 @@ export default function CarTable(props: any) {
         phone: '17525961222',
         isOther: false,
       });
+    } else if (option.carrierId == 361 && !isFeedOrder) {
+      // 临邑鑫昌物流运输有限公司 猪只类型运输 司机统一都是李慧
+      telephone = '13625346330';
+      arr.push({
+        cars: [
+          {
+            carId: option.id,
+            orderNum: 1,
+            plateNumber: option.carNo,
+          },
+        ],
+        driverId: 2504,
+        driverName: '李慧',
+        idCard: '371424199101046349',
+        'name&phone': `李慧-13625346330`,
+        phone: '13625346330',
+        isOther: false,
+      });
     } else {
       arr = [...driverInfo];
       telephone = arr.find((val: any) => val.driverId == option.driverId)?.phone;
@@ -300,8 +337,13 @@ export default function CarTable(props: any) {
       { carrierName: option.carrierName },
       { manageCompanyCode: option.manageCompanyCode },
       { manageCompanyDesc: option.manageCompanyDesc },
-      { driverId: option.carrierId == 336 ? 2163 : option.driverId },
-      { driverName: option.carrierId == 336 ? '郭林鑫' : option.driverName },
+      {
+        driverId: option.carrierId == 336 ? 2163 : option.carrierId == 361 ? 2504 : option.driverId,
+      },
+      {
+        driverName:
+          option.carrierId == 336 ? '郭林鑫' : option.carrierId == 361 ? '李慧' : option.driverName,
+      },
       { telephone },
       { carAttributeCode: option.carAttributeCode },
       { carAttributeDesc: option.carAttributeDesc },

@@ -178,6 +178,8 @@ const WeekPlan: React.FC<ModalProps> = (prop: any) => {
     <>
       <Modal
         className={styles.mergeModal}
+        zIndex={1049}
+        maskStyle={{ zIndex: 1049 }}
         title={
           <div
             style={{

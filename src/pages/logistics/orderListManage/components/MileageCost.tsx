@@ -18,6 +18,7 @@ import {
   Tooltip,
   message,
   Modal,
+  Space,
 } from 'antd';
 import { history } from 'umi';
 import styles from '../dispatchStyle.less';
@@ -28,7 +29,12 @@ import { getRole } from '@/utils/session';
 
 import { queryAllCompany } from '@/services/Freight';
 import { getCarList } from '@/services/Basic';
-import { SyncOutlined, LoadingOutlined, ExclamationCircleOutlined } from '@ant-design/icons';
+import {
+  SyncOutlined,
+  LoadingOutlined,
+  ExclamationCircleOutlined,
+  InfoCircleOutlined,
+} from '@ant-design/icons';
 import { getTruckDistanceOnline, getDictDataList, queryRouterPath } from '@/services/Common';
 import TrunkRoutePolicyModal from './TrunkRoutePolicyModal';
 import { usePublish } from '@/utils/pubsubHook';
@@ -931,7 +937,7 @@ export default function MileageCost(props: any) {
               />
             </Descriptions.Item>
             <Descriptions.Item label="参考里程/单价">
-              {journeyInfo.mileage || 0}KM、{journeyInfo.unitPrice||0}元/吨
+              {journeyInfo.mileage || 0}KM、{journeyInfo.unitPrice || 0}元/吨
             </Descriptions.Item>
             <Descriptions.Item label="备注信息">
               <Input
@@ -947,7 +953,17 @@ export default function MileageCost(props: any) {
         </Col>
         <Col className={styles.extraLayout} xs={24} sm={24} md={24} lg={24} xl={24} xxl={12}>
           <Descriptions title="费用信息" bordered column={2} className={styles.rowStyle}>
-            <Descriptions.Item label="垫付过路费" className={styles.rowStyle}>
+            <Descriptions.Item
+              label={
+                <Tooltip title="垫付过路费：是ETC卡有问题或者刷不了卡的时候，司机自己垫付的过路费">
+                  <Space>
+                    <span>垫付过路费</span>
+                    <InfoCircleOutlined style={{ color: '#1890ff' }} />
+                  </Space>
+                </Tooltip>
+              }
+              className={styles.rowStyle}
+            >
               <InputNumber
                 min={0}
                 maxLength={50}
@@ -973,7 +989,17 @@ export default function MileageCost(props: any) {
                 }}
               />
             </Descriptions.Item>
-            <Descriptions.Item label="重车过桥过路费" className={styles.rowStyle}>
+            <Descriptions.Item
+              label={
+                <Tooltip title="重车过桥过路费：车辆载重时期发生的过路费（有的结算规则里，这部分费用是据实收取的）">
+                  <Space>
+                    <span>重车过桥过路费</span>
+                    <InfoCircleOutlined style={{ color: '#1890ff' }} />
+                  </Space>
+                </Tooltip>
+              }
+              className={styles.rowStyle}
+            >
               <InputNumber
                 min={0}
                 maxLength={50}

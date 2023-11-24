@@ -5,9 +5,15 @@
  * @Date: 2023-01-12 09:13:22
  * @LastEditTime: 2023-01-12 11:33:48
  */
-import React from 'react';
-import { Modal } from 'antd';
+import React, { useEffect, useState } from 'react';
+import { Input, message, Modal } from 'antd';
+import { MAX_LENGTH } from '@/utils/common';
+import { WarningOutlined } from '@ant-design/icons';
+import { getTransportStatus } from '@/services/Logistics';
+const { TextArea } = Input;
 export default function CancelModel(props: any) {
+  const [cancelReason, setCancelReason] = useState('');
+  const [isExists, setIsExists] = useState('0'); // 0 不存在运输单已完成并且信息已上传
   const {
     cancelModalVisible,
     orderDetail,
@@ -19,11 +25,25 @@ export default function CancelModel(props: any) {
   const cancelCancel = () => {
     setCancelModalVisible(false);
   };
+  // 获取运输单状态
+  const getTransStatus = () => {
+    getTransportStatus({ orderNo: orderDetail?.transportOrderInfo?.orderNo }).then((res: any) => {
+      if (res.code != 200) {
+        message.error(res.msg);
+        return;
+      }
+      setIsExists(res.data.isExists);
+    });
+  };
+  useEffect(() => {
+    getTransStatus();
+  }, []);
+
   return (
     <Modal
       title="确认取消运输单"
       visible={cancelModalVisible}
-      onOk={cancelOk}
+      onOk={() => cancelOk(cancelReason)}
       onCancel={cancelCancel}
     >
       <p>
@@ -42,7 +62,21 @@ export default function CancelModel(props: any) {
       ) : (
         ''
       )}
+      {isExists == '1' ? (
+        <p style={{ color: 'rgba(183,0,59,1)' }}>
+          <WarningOutlined />
+          &nbsp;当前单据司机已上传运输数据，请确认是否取消！！！
+        </p>
+      ) : null}
       <p>请再次核对是否取消，确认请点击【确认】，若误操作请【取消】！</p>
+      <TextArea
+        placeholder="输入取消原因"
+        value={cancelReason}
+        autoSize
+        maxLength={MAX_LENGTH}
+        showCount
+        onChange={(e) => setCancelReason(e.target.value)}
+      />
     </Modal>
   );
 }

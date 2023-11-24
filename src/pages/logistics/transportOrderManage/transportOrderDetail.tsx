@@ -45,6 +45,8 @@ import _ from 'lodash';
 import { getAllLevelLoadingFactory } from '@/services/Common';
 import TimeLine from '../orderListManage/components/TimeLine';
 import { hasRole } from '@/utils/utils';
+import { MAX_LENGTH } from '@/utils/common';
+const { TextArea } = Input;
 const { confirm } = Modal;
 const getArraySum = (arr: any, filed: string) => {
   let sum = 0;
@@ -54,19 +56,38 @@ const getArraySum = (arr: any, filed: string) => {
   return sum;
 };
 const mapList = {
-  '大区-承运商结算单': 'regionexpense/carrier',
-  '大区-中心结算单': 'regionexpense/center',
-  承运商结算单: 'expense/carrier',
-  客户结算单: 'expense/customer',
+  '大区-承运商结算单': {
+    1: 'regionexpense/carrier/pig',
+    2: 'regionexpense/carrier/feed',
+  },
+  '大区-中心结算单': {
+    3: 'regionexpense/center/pig',
+    4: 'regionexpense/center/feed',
+  },
+  承运商结算单: {
+    1: 'expense/carrier/pig',
+    2: 'expense/carrier/feed',
+  },
+  客户结算单: {
+    3: 'expense/customer/pig',
+    4: 'expense/customer/feed',
+  },
 };
 let fileArr = [];
+let saveReason: string;
 export default function TransportOrderDetail(props: object) {
   const userInfo = JSON.parse(sessionStorage.getItem('userInfo') || '{}');
   const { userName } = userInfo;
   // 获取当前用户角色
   const userRoles = sessionStorage.getItem('userRoles');
   // 是否特殊角色-运输业务部调度专员 ysywbddzy-sz，ysywbddzy-sl
-  const specialRoles = userRoles && (userRoles.includes('ysywbddzy') || userRoles.includes('zbgl'));
+  const specialRoles =
+    userRoles &&
+    userRoles
+      ?.split(',')
+      ?.some((val) =>
+        ['ysywbddzy-sz', 'ysywbddzy-sl', 'zbgl', 'jnddqddjs', 'sddqddjs'].includes(val),
+      );
   const { transportOrderNo, from } = props.location.query; // url传递的参数
   const [orderDetail, setOrderDetail] = useState<any>({});
   const [loading, setLoading] = useState(false);
@@ -90,13 +111,10 @@ export default function TransportOrderDetail(props: object) {
   const [settleModal, setSettleModal] = useState(false); // 查看结算单弹窗
   const [settleLoading, setSettleLoading] = useState(false);
   const [noRule, setNoRule] = useState(false);
+  const [cancelReason, setCancelReason] = useState('');
 
   const toSettlePage = ({ remark, settleNo, settleTypeCode }: any) => {
-    return `${location.origin}/#/${
-      mapList[remark]
-    }?from=transportDetail&settleNo=${settleNo}&activeKey=${
-      [1, 3].includes(settleTypeCode) ? '0' : '1'
-    }`;
+    return `${location.origin}/#/${mapList[remark][settleTypeCode]}?from=transportDetail&settleNo=${settleNo}`;
   };
   // 获取所有装卸货厂
   const getAllFactory = () => {
@@ -235,6 +253,9 @@ export default function TransportOrderDetail(props: object) {
     getOrderDetail();
     getAllFactory();
     window.scrollTo({ top: 0 }); // 勿删
+    return () => {
+      saveReason = '';
+    };
   }, []);
 
   // 再次校验创建人
@@ -246,10 +267,10 @@ export default function TransportOrderDetail(props: object) {
     setCancelModalVisible(true);
   };
   // 取消运输单
-  const cancelOrder = async () => {
+  const cancelOrder = async (reason: string) => {
     try {
       setLoading(true);
-      const result: any = await cancelTransportOrder({ transportOrderNo });
+      const result: any = await cancelTransportOrder({ transportOrderNo, reason });
       setLoading(false);
       if (result.code !== 200) {
         const idx = result.msg.indexOf('<br>');
@@ -346,28 +367,55 @@ export default function TransportOrderDetail(props: object) {
     });
   };
   // 保存
-  const save = async () => {
-    try {
-      setLoading(true);
-      const { mileageAndFeeInfo, transportOrderInfo, orderGoods, transportGoodsList } = orderDetail;
-      transportOrderInfo.emptyMileage = null;
-
-      const result: any = await saveTransportOrder({
-        orderGoods,
-        transportGoodsList,
-        mileageAndFeeInfo,
-        transportOrderInfo,
-      });
-      setLoading(false);
-      if (result.code != 200) {
-        message.error(result.msg);
-        return;
-      }
-      setEditSuccessVisible(true);
-    } catch (error: any) {
-      setLoading(false);
-      message.error(error);
-    }
+  const save = () => {
+    saveReason = '';
+    confirm({
+      title: '确认保存',
+      icon: null,
+      centered: true,
+      maskClosable: true,
+      content: (
+        <TextArea
+          placeholder="输入保存原因"
+          defaultValue={saveReason}
+          autoSize
+          maxLength={MAX_LENGTH}
+          showCount
+          onChange={(e) => (saveReason = e.target.value)}
+        />
+      ),
+      onOk: (close) => {
+        if (!saveReason?.trim()) {
+          message.error('请输入保存原因');
+          return;
+        }
+        close();
+        setLoading(true);
+        const { mileageAndFeeInfo, transportOrderInfo, orderGoods, transportGoodsList } =
+          orderDetail;
+        transportOrderInfo.emptyMileage = null;
+        transportOrderInfo.reason = saveReason;
+        saveTransportOrder({
+          orderGoods,
+          transportGoodsList,
+          mileageAndFeeInfo,
+          transportOrderInfo,
+        })
+          .then((res: any) => {
+            if (res.code != 200) {
+              message.error(res.msg);
+              return;
+            }
+            setEditSuccessVisible(true);
+          })
+          .catch((err: any) => {
+            message.error(err);
+          })
+          .finally(() => {
+            setLoading(false);
+          });
+      },
+    });
   };
   // 确认信息
   const confirmInfo = async () => {
@@ -554,10 +602,10 @@ export default function TransportOrderDetail(props: object) {
   const confirmCancel = () => {
     validateConfirm();
   };
-  const returnStatus = () => {
+  const returnStatus = (reason: string) => {
     setReturnModal(false);
     setLoading(true);
-    stateFallback({ transportOrderNo })
+    stateFallback({ transportOrderNo, reason })
       .then((res: any) => {
         if (res.code == 200) {
           message.success('退回成功');
@@ -750,7 +798,7 @@ export default function TransportOrderDetail(props: object) {
     wrapClassName: styles.wrapBox,
     visible: returnModal,
     okText: '确认',
-    onOk: returnStatus,
+    onOk: () => returnStatus(cancelReason),
     onCancel: () => setReturnModal(false),
   };
   return (
@@ -811,58 +859,60 @@ export default function TransportOrderDetail(props: object) {
       </Modal>
       <Space size={20} align="center" className={styles.btnGroup}>
         {/* 只有司机已接单并点发车的才可已进行放空处理 */}
-        {hasRole('zcnq') ? null : (
-          <>
-            {['3'].includes(orderStatusObj.orderStatus) && orderStatusObj.operationStatus != '2' ? (
-              <Button
-                type="primary"
-                onClick={() => {
-                  setIsModalOpen(true);
-                }}
-              >
-                放空处理
-              </Button>
-            ) : (
-              <></>
-            )}
-            {['3', '4'].includes(orderStatusObj.orderStatus) &&
-            orderStatusObj.operationStatus != '2' ? (
-              <Button type="primary" onClick={confirmMsg}>
-                确认信息
-              </Button>
-            ) : (
-              <></>
-            )}
-            {['3', '4'].includes(orderStatusObj.orderStatus) &&
-            orderStatusObj.operationStatus != '2' ? (
-              <Button type="primary" onClick={save}>
-                保存信息
-              </Button>
-            ) : (
-              <></>
-            )}
-            {['1', '2', '3'].includes(orderStatusObj.orderStatus) ? (
-              <Button type="primary" onClick={confirmCancel}>
-                取消运输单
-              </Button>
-            ) : (
-              <></>
-            )}
-            {orderStatusObj.orderStatus == '4' && orderStatusObj.operationStatus == '1' ? (
-              <Button type="primary" onClick={() => setReturnModal(true)}>
-                退回运输中
-              </Button>
-            ) : (
-              <></>
-            )}
-            {orderStatusObj.orderStatus == '4' && orderStatusObj.operationStatus == '2' ? (
-              <Button type="primary" loading={settleLoading} onClick={() => viewSettle()}>
-                查看结算单
-              </Button>
-            ) : (
-              <></>
-            )}
-          </>
+        {['3'].includes(orderStatusObj.orderStatus) && orderStatusObj.operationStatus != '2' ? (
+          <Button
+            type="primary"
+            disabled={hasRole('zcnq')}
+            onClick={() => {
+              setIsModalOpen(true);
+            }}
+          >
+            放空处理
+          </Button>
+        ) : (
+          <></>
+        )}
+        {['3', '4'].includes(orderStatusObj.orderStatus) &&
+        orderStatusObj.operationStatus != '2' ? (
+          <Button type="primary" disabled={hasRole('zcnq')} onClick={confirmMsg}>
+            确认信息
+          </Button>
+        ) : (
+          <></>
+        )}
+        {['3', '4'].includes(orderStatusObj.orderStatus) &&
+        orderStatusObj.operationStatus != '2' ? (
+          <Button type="primary" disabled={hasRole('zcnq')} onClick={save}>
+            保存信息
+          </Button>
+        ) : (
+          <></>
+        )}
+        {['1', '2', '3'].includes(orderStatusObj.orderStatus) ? (
+          <Button type="primary" onClick={confirmCancel}>
+            取消运输单
+          </Button>
+        ) : (
+          <></>
+        )}
+        {orderStatusObj.orderStatus == '4' && orderStatusObj.operationStatus == '1' ? (
+          <Button type="primary" disabled={hasRole('zcnq')} onClick={() => setReturnModal(true)}>
+            退回运输中
+          </Button>
+        ) : (
+          <></>
+        )}
+        {orderStatusObj.orderStatus == '4' && orderStatusObj.operationStatus == '2' ? (
+          <Button
+            type="primary"
+            disabled={hasRole('zcnq')}
+            loading={settleLoading}
+            onClick={() => viewSettle()}
+          >
+            查看结算单
+          </Button>
+        ) : (
+          <></>
         )}
         <Button
           type="primary"
@@ -1030,6 +1080,14 @@ export default function TransportOrderDetail(props: object) {
         <p>需司机通过手机端再次操作才可完成运输。</p>
         <p style={{ color: 'red' }}>请仔细核对谨慎操作，一旦确认不可取消！</p>
         <p>确认回退请点击【确认】，若误操作请【取消】！</p>
+        <TextArea
+          placeholder="输入退回原因"
+          value={cancelReason}
+          autoSize
+          maxLength={MAX_LENGTH}
+          showCount
+          onChange={(e) => setCancelReason(e.target.value)}
+        />
       </Modal>
       {/* 查看结算单弹窗 */}
       <Modal
