@@ -65,6 +65,7 @@
     "babel": "^6.23.0",
     "btoa": "^1.2.1",
     "classnames": "^2.3.0",
+    "crypto-js": "^4.2.0",
     "events": "^3.3.0",
     "lodash": "^4.17.0",
     "moment": "^2.29.2",

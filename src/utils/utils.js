@@ -13,6 +13,8 @@ import { getToken } from '@/utils/session';
 import { DOWNLOAD_URL } from './common';
 import moment from 'moment';
 import { isEmpty } from 'lodash';
+import CryptoJS from 'crypto-js'; //引入
+
 // 系统token名
 const SYSTEM_TOKEN = 'breedToken';
 /**
@@ -957,4 +959,17 @@ export const hideColumns = (displayColumns, key) => {
 };
 export const hideParentColumns = (displayColumns, key) => {
   return !displayColumns.some((val) => val.description === key);
+};
+//   登录加密方法
+export function encryption(params) {
+  let key = 'Ml3+4XV8W1KfhA=='  //后面要改成从接口获取
+  let iv = 'JcqCy9VpjMzvqw==';//后面要改成从接口获取
+  key = CryptoJS.enc.Utf8.parse(key);
+  iv = CryptoJS.enc.Utf8.parse(iv);
+  let data = CryptoJS.enc.Utf8.parse(params);
+  let result = CryptoJS.AES.encrypt(data, key, {
+    iv: iv, //偏移量
+    mode: CryptoJS.mode.CBC//加密模式
+  }).toString();
+  return result;
 };

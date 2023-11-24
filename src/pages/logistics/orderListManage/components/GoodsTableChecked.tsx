@@ -488,6 +488,24 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       },
     },
     {
+      title: '过磅重量（KG）',
+      dataIndex: 'weighingWeight',
+      key: 'weighingWeight',
+      align: 'center',
+      render: (text: any, { weighingWeight }: any) => {
+        return <span>{weighingWeight || '-'}</span>;
+      },
+    },
+    {
+      title: '出库/磅单',
+      dataIndex: 'weighingWeight',
+      key: 'weighingWeight',
+      align: 'center',
+      render: (text: any, { weighingWeight }: any) => {
+        return <span>{weighingWeight || '-'}</span>;
+      },
+    },
+    {
       title: '耗损数（KG）',
       dataIndex: 'lossQuantity',
       key: 'lossQuantity',
