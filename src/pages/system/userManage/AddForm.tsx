@@ -11,6 +11,8 @@ import { Radio, Select, Tree, Modal, Form, Row, Col, Input, message, Button } fr
 import styles from '@/pages/commonStyle.less';
 import { UsersUpdate, UsersAdd } from '@/services/System';
 import UserTreeSelect from './treeSelect';
+import { getEncryptKey } from '@/services/User';
+import { encryption } from '@/utils/utils';
 
 const { TextArea } = Input;
 const { Option } = Select;
@@ -29,17 +31,16 @@ interface RoleType {
   roleId: string;
   roleName: string;
 }
-const getUserType=(typeList:any)=>{
-
-  let data=[]
-  for(let key in typeList){
+const getUserType = (typeList: any) => {
+  let data = [];
+  for (let key in typeList) {
     data.push({
-      value:key,
-      label:typeList[key]
-    })
+      value: key,
+      label: typeList[key],
+    });
   }
-  return data
-}
+  return data;
+};
 const AddForm: React.FC<addFromProps> = (props) => {
   const {
     refreshData,
@@ -82,7 +83,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
     setEditItem({});
     setLoading(false);
   };
-  const onFinish = (values: any) => {
+  const onFinish = async (values: any) => {
     setLoading(true);
     const {
       userName,
@@ -94,7 +95,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
       deptName,
       // password,
       email,
-      userType
+      userType,
     } = values;
     let params = {
       userName,
@@ -126,9 +127,10 @@ const AddForm: React.FC<addFromProps> = (props) => {
           setLoading(false);
         });
     } else {
+      const { data } = await getEncryptKey({});
       UsersAdd({
         ...params,
-        password: phonenumber,
+        password: encryption(data, phonenumber),
       })
         .then((res: any) => {
           if (res.code == 200) {
