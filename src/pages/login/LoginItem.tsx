@@ -11,6 +11,7 @@ import { login, getUserInfo } from '@/services/User';
 import { history, useModel } from 'umi';
 import { queryCurrentUserMenus } from '@/services/Common';
 import { setToken } from '@/utils/session';
+import { encryption } from '@/utils/utils';
 
 const Login = (props: any) => {
   const { username } = history.location.query;
@@ -29,7 +30,13 @@ const Login = (props: any) => {
   const onFinish = (values: any) => {
     if (!confirmSuccess && !values.isNOPwd) return;
     setLoading(true);
-    login(values).then((res: any) => {
+    const { username: name, password } = values;
+    const params = {
+      username: encryption(name),
+      password: encryption(password),
+    };
+
+    login(params).then((res: any) => {
       if (res.code === 200) {
         setLoading(false);
         history.push('/index');

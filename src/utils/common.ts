@@ -16,6 +16,8 @@ export const mapKey = 'XGDBZ-AWIL4-WQ7UD-XMGAN-WTA3J-3UFF5';
 export const MAX_LENGTH = 100;
 // 订单调度运输节点“装货点”，“卸货点”最多新增数量限制
 export const MAX_NODE_LIMIT = 10;
+// 密码强度校验 同时包含大小写字母+数字+特殊字符
+export const PWD_REGEX = /^(?=.*[0-9])(?=.*[A-Za-z])(?=.*[\W_])(?=.*[\S]).{8,12}$/;
 // 承运商管理-新建按钮跳转页面
 // 测试环境：https://10.35.2.20:17888/wui/index.html?v=1681970745407#/?_key=n54b90
 // 生产环境：https://oa.tianbang.com:17888/wui/index.html?v=1681970812502#/?_key=ayrhd4
