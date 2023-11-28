@@ -34,9 +34,9 @@ export default function DispatchTableDetail(props: any) {
     isOneToMultiUnload,
   } = detailInfo || {};
   const isPigOrder = ['2', '3', '5'].includes(orderInfo.orderType); // 生猪类订单
-  const isRequired = orderVehicle.some(
-    (val: { carAttributeCode: string }) => val.carAttributeCode == '2',
-  ); // 天邦自营车辆需做必填校验
+  const isRequired =
+    isPigOrder &&
+    orderVehicle.some((val: { carAttributeCode: string }) => val.carAttributeCode == '2'); // 生猪类运输订单且是天邦自营车辆需做必填校验
   if (Object.keys(orderStatusObj || {}).length > 0) {
     orderNode.forEach((ele: any) => {
       if (

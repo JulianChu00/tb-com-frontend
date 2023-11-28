@@ -247,10 +247,8 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     val.goodsNumber && (val.goodsNumber = parseInt(val.goodsNumber));
     val.goodsAvgWeight && (val.goodsAvgWeight = Number(val.goodsAvgWeight.toFixed(2)));
   });
-  const { orderInfo: { orderType, orderNo, preOrderRelList } = {}, oneToMultiUnloadList = [] } =
-    detailInfo;
-  const isDisabled =
-    from !== 'orderList' || orderStatusObj.orderStatus == 3 || preOrderRelList?.length;
+  const { orderInfo: { orderType, orderNo } = {}, oneToMultiUnloadList = [] } = detailInfo;
+  const isDisabled = from !== 'orderList' || orderStatusObj.orderStatus == 3;
   const isPigOrder = ['2', '3', '5'].includes(orderType); // 猪订单
   const isSZOrder = orderType === '3'; // 送宰订单
   const isFeedOrder = orderType == '1'; // 饲料订单
