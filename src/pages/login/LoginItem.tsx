@@ -7,7 +7,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Form, Input, Button, message, Spin } from 'antd';
 import styles from './loginStyle.less';
-import { login, getUserInfo } from '@/services/User';
+import { getEncryptKey, secretLogin } from '@/services/User';
 import { history, useModel } from 'umi';
 import { queryCurrentUserMenus } from '@/services/Common';
 import { setToken } from '@/utils/session';
@@ -27,16 +27,16 @@ const Login = (props: any) => {
   const moveRef = useRef();
   const dragTextRef = useRef();
   const dragBgRef = useRef();
-  const onFinish = (values: any) => {
+  const onFinish = async (values: any) => {
     if (!confirmSuccess && !values.isNOPwd) return;
     setLoading(true);
     const { username: name, password } = values;
+    const { data } = await getEncryptKey({});
     const params = {
-      username: encryption(name),
-      password: encryption(password),
+      username: name,
+      password: encryption(data, password),
     };
-    console.log(values, params);
-    login(values).then((res: any) => {
+    secretLogin(params).then((res: any) => {
       if (res.code === 200) {
         setLoading(false);
         history.push('/index');

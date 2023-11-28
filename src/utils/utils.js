@@ -961,9 +961,9 @@ export const hideParentColumns = (displayColumns, key) => {
   return !displayColumns.some((val) => val.description === key);
 };
 //   登录加密方法
-export function encryption(params) {
-  let key = 'Ml3+4XV8W1KfhA=='  //后面要改成从接口获取
-  let iv = 'JcqCy9VpjMzvqw==';//后面要改成从接口获取
+export function encryption(keys, params) {
+  let key = keys.secret  // 从接口获取
+  let iv = keys.iv;// 从接口获取
   key = CryptoJS.enc.Utf8.parse(key);
   iv = CryptoJS.enc.Utf8.parse(iv);
   let data = CryptoJS.enc.Utf8.parse(params);
