@@ -221,7 +221,11 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
       setSelectedRowKeys([]);
       setSelectedRows([]);
       getListByDict();
-      getList({ mergeStatus: 1 });
+      getList({
+        mergeStatus: 1,
+        startDate: moment().format('YYYY-MM-DD'),
+        endDate: moment().add(2, 'days').format('YYYY-MM-DD'),
+      });
     }
   }, [isModalOpen]);
   // 监听选中数据与车辆信息发生变化，发出超载提示
@@ -257,6 +261,7 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
       // width: 260,
       valueType: 'dateRange',
       hideInTable: true,
+      initialValue: [moment().format('YYYY-MM-DD'), moment().add(2, 'days').format('YYYY-MM-DD')],
       fieldProps: {
         style: { width: 260 },
         placeholder: ['卸货开始日期', '卸货结束日期'],
