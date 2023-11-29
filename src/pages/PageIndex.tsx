@@ -9,11 +9,12 @@ import React, { useState, useEffect } from 'react';
 import { Result, Modal, Form, Input, message } from 'antd';
 import { useModel, history } from 'umi';
 import { UserOutlined } from '@ant-design/icons';
-import { IMAGE_PATH } from '@/utils/common';
+import { IMAGE_PATH, PWD_REGEX } from '@/utils/common';
 import styles from './index.less';
-import { modifyPwd, logout } from '@/services/User';
+import { modifyPwd, logout, getEncryptKey, secretModifyPwd } from '@/services/User';
 import { removeLocal } from '@/utils/session';
 import { getAllDicts } from '@/services/System';
+import { encryption } from '@/utils/utils';
 
 export default function PageIndex() {
   const [form] = Form.useForm();
@@ -24,11 +25,12 @@ export default function PageIndex() {
   const submitModal = async () => {
     try {
       const { password } = await form.validateFields();
+      const { data } = await getEncryptKey({});
       const params = {
         username: currentUser.userName,
-        password,
+        password: encryption(data, password),
       };
-      modifyPwd(params)
+      secretModifyPwd(params)
         .then((res: any) => {
           if (res.code == 200) {
             message.success('修改密码成功，请重新登录！');
@@ -95,14 +97,17 @@ export default function PageIndex() {
             <Form.Item
               label="新密码"
               name="password"
+              help="新密码长度要求8~12位且同时包含大小写字母，数字，特殊字符"
               rules={[
                 { required: true, message: '请输入新密码（8~12位）' },
                 () => ({
                   validator(_, value) {
-                    if (!value || (7 < value.length && value.length < 13)) {
-                      return Promise.resolve();
+                    if (!PWD_REGEX.test(value)) {
+                      return Promise.reject(
+                        new Error('新密码长度要求8~12位且同时包含大小写字母，数字，特殊字符！'),
+                      );
                     }
-                    return Promise.reject(new Error('新密码长度要求8~12位！'));
+                    return Promise.resolve();
                   },
                 }),
               ]}
