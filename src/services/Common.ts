@@ -77,3 +77,7 @@ export const getTruckRoutePlanning = async (params: any) => {
 export const queryRouterPath = async (params: any) => {
   return await apiGet(`/logistics/gps/queryRouterCommon`, params);
 };
+// 预警中心获取页面链接
+export const getPageUrl = async (params: any) => {
+  return await apiGet(`/logistics/yiLiuGps/getPageUrl`, params);
+};
