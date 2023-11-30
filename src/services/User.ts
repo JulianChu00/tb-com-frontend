@@ -7,11 +7,15 @@
  */
 
 
-import {apiPost ,apiGet} from '@/utils/axiosFn';
+import { apiPost, apiGet } from '@/utils/axiosFn';
 
 // 登录
 export const login = async (data: any) => {
   return await apiPost(`/uncheck/login`, data);
+};
+// 加密登录
+export const secretLogin = async (data: any) => {
+  return await apiPost(`/uncheck/loginNew`, data);
 };
 // 登出
 export const logout = async () => {
@@ -28,4 +32,12 @@ export const getRouters = async (data: any) => {
 // 修改密码
 export const modifyPwd = async (data: any) => {
   return await apiPost(`/uncheck/modifyPwd`, data);
+};
+// 修改密码-加密
+export const secretModifyPwd = async (data: any) => {
+  return await apiPost(`/uncheck/modifyPwdNew`, data);
+};
+// 获取密钥
+export const getEncryptKey = async (data: any) => {
+  return await apiGet(`/uncheck/getEncryptKey`, data);
 };

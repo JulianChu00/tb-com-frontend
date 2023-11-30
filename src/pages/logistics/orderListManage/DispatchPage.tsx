@@ -659,7 +659,7 @@ export default function DispatchPage(props: object) {
             val.timeRequired != '1' || val.mileageRequired != '1' || val.addressRequired != '1',
         );
         if (requireNode) {
-          return reject('请勾选起点与终点中的"时间"，"地点"，"里程"选项');
+          return reject('请勾选起点与终点中的"时间"，"地点"，"码表里程"选项');
         }
       }
       const noNodeName = orderNode.some((val: any) => !val.orderNodeName);

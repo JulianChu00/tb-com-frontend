@@ -191,20 +191,23 @@ export const LeftStatusAction = (props: any) => {
     return true;
   };
   return (
-    <Space wrap size={2}>
+    <div>
       {['regionCarrier', 'regionCenter'].includes(from) ? (
-        <CreateOA
-          style={{ marginBottom: 10 }}
-          selectedRows={selectedRows}
-          defaultRadioValue={paymentFlag}
-          onRadioChange={(val) => setPaymentFlag(val)}
-          from={from}
-          confirm={refreshData}
-          bizType={bizType}
-          beforeSubmit={() => onSapSave({ buttonType: 'createOA' })}
-        />
+        <>
+          <CreateOA
+            style={{ marginBottom: 10 }}
+            selectedRows={selectedRows}
+            defaultRadioValue={paymentFlag}
+            onRadioChange={(val) => setPaymentFlag(val)}
+            from={from}
+            confirm={refreshData}
+            bizType={bizType}
+            beforeSubmit={() => onSapSave({ buttonType: 'createOA' })}
+          />
+          <br />
+        </>
       ) : null}
-      <br />
+
       {/* 综合部物流专员、管理员*/}
       {isOperate ? (
         ''
@@ -335,7 +338,7 @@ export const LeftStatusAction = (props: any) => {
       {/* <span className={styles.remark}>
         *注意：核对完成后信息即流转到下一个环节，不可回退，请注意！
       </span> */}
-    </Space>
+    </div>
   );
 };
 

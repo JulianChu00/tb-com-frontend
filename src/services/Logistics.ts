@@ -304,6 +304,14 @@ export const queryCarByPlateNumber = async (params: any) => {
 export const updateCarInfoByTransportOrderNo = async (params: any) => {
   return await apiPost(`/logistics/transportOrder/updateCarInfoByTransportOrderNo`, params);
 };
+// 临时加单确认
+export const tempAddForTransportOrder = async (params: any) => {
+  return await apiPost(`/logistics/feedPreOrder/tempAddForTransportOrder`, params);
+};
+// 撤销加单
+export const returnAddForTransportOrder = async (params: any) => {
+  return await apiPost(`/logistics/feedPreOrder/returnAddForTransportOrder`, params);
+};
 // ---------------非冷链运输单结束--------------------
 
 // ------------------冷链部分开始--------------------

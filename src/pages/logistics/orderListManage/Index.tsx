@@ -73,7 +73,7 @@ import {
 import ChangeTable from './components/ChangeTable';
 import MergeModal from './components/MergeModal';
 import MergeCarTable from './components/MergeCarTable';
-import { cloneDeep, differenceBy, flatten, merge, uniq } from 'lodash';
+import { differenceBy, merge, uniq } from 'lodash';
 import WeekPlan from './components/WeekPlan';
 import type { TransferItem } from 'antd/lib/transfer';
 const { Panel } = Collapse;
