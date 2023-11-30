@@ -10,6 +10,7 @@
 
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import type { FormInstance } from 'antd/es/form';
+import type { InputRef } from 'antd';
 import {
   Table,
   Select,
@@ -18,8 +19,9 @@ import {
   Form,
   Space,
   InputNumber,
-  InputRef,
   Divider,
+  Badge,
+  Image,
 } from 'antd';
 import { PlusOutlined, MinusOutlined } from '@ant-design/icons';
 import './goodsTable.less';
@@ -245,7 +247,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       val.goodsNumber && (val.goodsNumber = parseInt(val.goodsNumber));
       val.goodsAvgWeight && (val.goodsAvgWeight = Number(val.goodsAvgWeight.toFixed(2)));
     });
-  const { orderInfo: { orderType } = {} } = detailInfo;
+  const { orderInfo: { orderType } = {}, nodeRequiredList } = detailInfo;
   const isPigOrder = ['2', '3', '5'].includes(orderType); // 猪订单
   const isSZOrder = orderType === '3'; // 送宰订单
   const isFeedOrder = orderType == '1'; // 饲料订单
@@ -254,6 +256,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     transportOrderInfo.operationStatus == '2' ||
     hasRole('zcnq');
   let allGoodsType = isPigOrder ? allPigType : isFeedOrder ? allFeedType : [];
+  const envHost = sessionStorage.getItem('host');
 
   // 检查货物类型是否存在于下拉数据中
   const isOrderTypeExist = (value: string) => {
@@ -501,8 +504,20 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       dataIndex: 'weighingWeight',
       key: 'weighingWeight',
       align: 'center',
-      render: (text: any, { weighingWeight }: any) => {
-        return <span>{weighingWeight || '-'}</span>;
+      render: () => {
+        const node = nodeRequiredList.find((val: any) => val.nodeName === '装货点');
+        const attachmentValue = node?.outboundAttachmentValue?.split(',')?.[0];
+        return attachmentValue ? (
+          <Badge size="small" count={0}>
+            <Image
+              width={80}
+              height={50}
+              src={`${envHost}logistics/fileUploadBase/download?id=${attachmentValue}`}
+            />
+          </Badge>
+        ) : (
+          <></>
+        );
       },
     },
     {
