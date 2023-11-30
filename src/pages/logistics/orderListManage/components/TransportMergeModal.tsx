@@ -27,7 +27,6 @@ const TransportMergeModal: React.FC<ModalProps> = (prop: any) => {
   };
   // 临时加单确认
   const handleOk = () => {
-    console.log('确认合单');
     setConfirmLoading(true);
     const params = {
       preOrderVOList: selectedRows,
@@ -35,7 +34,6 @@ const TransportMergeModal: React.FC<ModalProps> = (prop: any) => {
     };
     tempAddForTransportOrder(params)
       .then((res: any) => {
-        console.log(res);
         if (res.code != 200) {
           message.error(res.msg);
           return;

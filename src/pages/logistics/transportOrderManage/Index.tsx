@@ -390,7 +390,6 @@ export default function Index(props: any) {
   };
   const cancelMerge = (row: any) => {
     return new Promise((resolve) => {
-      console.log('撤回加单', row);
       const params = {
         transportOrderNo: row.transportOrderNo,
       };
