@@ -748,31 +748,31 @@ export default function Index(props: any) {
                       查看异常
                     </Button>
                   ) : null}
-                  {['1', '2', '3'].includes(row.status) ? (
-                    row.mergeFlag == '1' ? (
-                      <Popconfirm
-                        title="确认将会撤回加单数据，原数据恢复，是否确认撤回临时加单?"
-                        okText="确认"
-                        onConfirm={() => cancelMerge(row)}
-                      >
-                        <Button key={row.id} type="default">
-                          撤销加单
-                        </Button>
-                      </Popconfirm>
-                    ) : (
-                      <Button
-                        key={row.id}
-                        type="default"
-                        onClick={() => {
-                          setIsModalOpen(true);
-                          setCurRow(row);
-                        }}
-                      >
-                        临时加单
+                  {['1', '2', '3'].includes(row.status) && row.mergeFlag == '1' ? (
+                    <Popconfirm
+                      title="确认将会撤回加单数据，原数据恢复，是否确认撤回临时加单?"
+                      okText="确认"
+                      onConfirm={() => cancelMerge(row)}
+                    >
+                      <Button key={row.id} type="default">
+                        撤销加单
                       </Button>
-                    )
+                    </Popconfirm>
                   ) : null}
-
+                  {['1', '2', '3'].includes(row.status) &&
+                  row.preOrderFlag == '1' &&
+                  row.mergeFlag != '1' ? (
+                    <Button
+                      key={row.id}
+                      type="default"
+                      onClick={() => {
+                        setIsModalOpen(true);
+                        setCurRow(row);
+                      }}
+                    >
+                      临时加单
+                    </Button>
+                  ) : null}
                   <Button
                     key={row.id}
                     type="primary"
