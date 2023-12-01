@@ -738,7 +738,7 @@ export default function Index(props: any) {
                 <Space>
                   {row.errorFiles ? (
                     <Button
-                      key={row.id}
+                      key="abnormal"
                       type="primary"
                       onClick={() => {
                         setAbnormalVisible(true);
@@ -754,7 +754,7 @@ export default function Index(props: any) {
                       okText="确认"
                       onConfirm={() => cancelMerge(row)}
                     >
-                      <Button key={row.id} type="default">
+                      <Button key="cancel" type="default">
                         撤销加单
                       </Button>
                     </Popconfirm>
@@ -763,7 +763,7 @@ export default function Index(props: any) {
                   row.preOrderFlag == '1' &&
                   row.mergeFlag != '1' ? (
                     <Button
-                      key={row.id}
+                      key="add"
                       type="default"
                       onClick={() => {
                         setIsModalOpen(true);
@@ -774,7 +774,7 @@ export default function Index(props: any) {
                     </Button>
                   ) : null}
                   <Button
-                    key={row.id}
+                    key="view"
                     type="primary"
                     onClick={() => {
                       toTransportDetail(row.transportOrderNo);
