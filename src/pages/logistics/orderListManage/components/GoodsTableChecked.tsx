@@ -254,7 +254,8 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
   const isDisabled =
     transportOrderInfo.status == '5' ||
     transportOrderInfo.operationStatus == '2' ||
-    hasRole('zcnq');
+    hasRole('zcnq') ||
+    transportOrderInfo.preOrderFlag == '1';
   let allGoodsType = isPigOrder ? allPigType : isFeedOrder ? allFeedType : [];
   const envHost = sessionStorage.getItem('host');
 
@@ -492,17 +493,17 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     },
     {
       title: '过磅重量（KG）',
-      dataIndex: 'weighingWeight',
-      key: 'weighingWeight',
+      dataIndex: 'weighWeight',
+      key: 'weighWeight',
       align: 'center',
-      render: (text: any, { weighingWeight }: any) => {
-        return <span>{weighingWeight || '-'}</span>;
+      render: (text: any, { weighWeight }: any) => {
+        return <span>{weighWeight || '-'}</span>;
       },
     },
     {
       title: '出库/磅单',
-      dataIndex: 'weighingWeight',
-      key: 'weighingWeight',
+      dataIndex: 'file',
+      key: 'file',
       align: 'center',
       render: () => {
         const node = nodeRequiredList.find((val: any) => val.nodeName === '装货点');
