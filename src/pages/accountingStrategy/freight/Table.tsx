@@ -17,13 +17,13 @@ import {
   updateCompany,
   saveFreightFarmRelation,
   saveFreightFarmRelationList,
-  queryAllRegion
+  queryAllRegion,
 } from '@/services/Freight';
 import { history } from 'umi'; // 路由跳转
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import AssociatedFarmModal from './components/AssociatedFarmModal';
 // import { useCallbackState } from '@/utils/utils';
-import {PAGE_PROPS } from '@/utils/common';
+import { PAGE_PROPS } from '@/utils/common';
 
 type GithubIssueItem = {
   depName: string;
@@ -178,22 +178,22 @@ export default () => {
   };
   const initPage = () => {
     actionRef.current.reload();
-    getTableData()
+    getTableData();
     setSelectedRows([]);
     setSelectedRowKeys([]);
     Bus.emit('refreshTree');
   };
   // 表单操作
   const onSubmit = (values: any) => {
-    const {regionId}=values;
-    const currentRegion=regionList.find((it:any)=>it.id==regionId)
+    const { regionId } = values;
+    const currentRegion = regionList.find((it: any) => it.id == regionId);
     if (operateType === '新增') {
       const params = {
         superiorId: companyId,
-        regionName:currentRegion?.regionName,
+        regionName: currentRegion?.regionName,
         ...values,
       };
-     
+
       addCompany(params).then((res: any) => {
         if (res.code == 200) {
           handleCancel();
@@ -203,10 +203,10 @@ export default () => {
     } else {
       const params = {
         depId: originValues.depId,
-        regionName:currentRegion?.regionName,
+        regionName: currentRegion?.regionName,
         ...values,
       };
-  
+
       updateCompany(params).then((res: any) => {
         if (res.code == 200) {
           handleCancel();
@@ -221,22 +221,22 @@ export default () => {
   const validateMessages = {
     required: '${label}必填',
   };
-  const getAllRegion=()=>{
-    queryAllRegion().then((res:any)=>{
-      if(res.code===200){
-        setRegionList(res.data || [])
-      }else{
-        setRegionList([])
+  const getAllRegion = () => {
+    queryAllRegion().then((res: any) => {
+      if (res.code === 200) {
+        setRegionList(res.data || []);
+      } else {
+        setRegionList([]);
       }
-    })
-  }
+    });
+  };
   useEffect(() => {
     Bus.on('sendCompanyId', (data) => {
       setCompanyId(data.companyId);
       setCompanyName(data.companyName);
       actionRef.current?.reset();
       getTableData(data.companyId);
-      getAllRegion()
+      getAllRegion();
     });
   }, []);
   // 查看结算
@@ -326,9 +326,9 @@ export default () => {
       render: (text, record, _, action) => {
         return (
           <>
-            <Button type="link" onClick={() => viewRecord(record)}>
+            {/* <Button type="link" onClick={() => viewRecord(record)}>
               查看结算
-            </Button>
+            </Button> */}
             <Button type="link" onClick={() => associatRecord(record)}>
               关联猪场
             </Button>
@@ -384,9 +384,7 @@ export default () => {
             listsHeight: 400,
           },
         }}
-       
         pagination={{ ...PAGE_PROPS }}
-
         dateFormatter="string"
         toolBarRender={() => [
           <Button key="button" type="primary" onClick={add}>
@@ -490,15 +488,16 @@ export default () => {
             </Row>
             <Row>
               <Col span={12}>
-              <Form.Item label="所属部门/大区" name="regionId" >
-                  <Select
-                  >
-                    {
-                      regionList.map((it:any)=>{
-                        return <Select.Option value={it.id} key={it.id} labelInValue>{it.regionName}</Select.Option>
-                      })
-                    }
-                    </Select>
+                <Form.Item label="所属部门/大区" name="regionId">
+                  <Select>
+                    {regionList.map((it: any) => {
+                      return (
+                        <Select.Option value={it.id} key={it.id} labelInValue>
+                          {it.regionName}
+                        </Select.Option>
+                      );
+                    })}
+                  </Select>
                 </Form.Item>
               </Col>
             </Row>
