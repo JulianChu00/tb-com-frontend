@@ -53,7 +53,7 @@ import { dynamicTableSave, getSapCostCenterList, listByTableName } from '@/servi
 import {
   DATE_RANGE,
   regionCenterFeedDisplayColumns,
-  SETTLE_EXPORT_CUSTOMER_FEED,
+  SETTLE_EXPORT_CARRIER_FEED,
 } from '@/utils/common';
 import type { TransferItem } from 'antd/lib/transfer';
 import type { DataType } from '@/type';
@@ -368,7 +368,7 @@ function FeedTable(props: any, ref: any) {
       targetKeys.includes(val.key),
     );
     const new_list = differenceWith(
-      SETTLE_EXPORT_CUSTOMER_FEED,
+      SETTLE_EXPORT_CARRIER_FEED,
       targetItem,
       (arrVal: any, othVal: any) => othVal.exportTitle.split(',').some((it: any) => it === arrVal),
     );
