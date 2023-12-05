@@ -5,6 +5,7 @@ import Iframe from '@/components/Iframe/index';
 import styles from './index.less';
 import moment from 'moment';
 import { iframeSrcObj } from '@/utils/iframeUrl';
+import { useModel } from 'umi';
 const { RangePicker } = DatePicker;
 const mapList = [
   { key: '生猪运输（转运+送宰）', value: '生猪运输' },
@@ -12,6 +13,8 @@ const mapList = [
   { key: '食品冷链运输', value: '冷链运输' },
 ];
 export default function Index() {
+  const { initialState } = useModel('@@initialState');
+  const currentUser = initialState?.currentUser?.user;
   const [checkType, setCheckType] = useState('yesterday');
   const [radioValue, setRadioValue] = useState('生猪运输');
   const [dateRangeValue, setDateRangeValue] = useState<any>([]);
@@ -46,8 +49,15 @@ export default function Index() {
     return current && current > moment().endOf('day');
   };
   useEffect(() => {
-    setSrc(iframeSrcObj[radioValue] + '&start_time=' + btnValue[0] + '&end_time=' + btnValue[1]);
-  }, [btnValue, checkType, radioValue]);
+    setSrc(
+      iframeSrcObj[radioValue] +
+        currentUser?.userName +
+        '&start_time=' +
+        btnValue[0] +
+        '&end_time=' +
+        btnValue[1],
+    );
+  }, [btnValue, checkType, radioValue, currentUser]);
 
   return (
     <div className={styles.bussiness}>
