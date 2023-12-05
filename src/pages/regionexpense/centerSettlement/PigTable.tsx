@@ -1,6 +1,5 @@
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import type { InputRef } from 'antd';
-import { Affix, Col, DatePicker, Drawer, Form, Row, Space } from 'antd';
 import { Button, Table } from 'antd';
 import type { BaseSelectRef } from 'rc-select';
 import { Modal, Select, Tooltip, message, InputNumber, Spin, Input } from 'antd';
@@ -369,6 +368,8 @@ function PigTable(props: any, ref: any) {
 
   const handleReset = () => {
     tableRef?.current?.reset();
+    setLoadingFarm([]);
+    setUnloadingFarm([]);
     handlePageParams({
       pageNum: 1,
       pageSize: 20,

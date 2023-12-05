@@ -207,7 +207,6 @@ export default function DispatchPage(props: object) {
         }
       });
     }
-    console.log(obj);
     setOrderDetail(obj);
   };
   // 获取所有装卸货厂
