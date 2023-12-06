@@ -42,6 +42,7 @@ import {
   getCarrierList,
   updateTransportStatus,
   getAllFeedUnit,
+  returnAddForTransportOrder,
 } from '@/services/Logistics';
 import {
   getOwnRoleRegionList,
@@ -54,6 +55,7 @@ import { DefaultOptionType } from 'antd/lib/select';
 import { history, useActivate } from 'umi';
 import { exportData, getCurrentDate, getFormatDate, hasRole, replaceRouteUrl } from '@/utils/utils';
 import moment from 'moment';
+import TransportMergeModal from '../orderListManage/components/TransportMergeModal';
 const { confirm } = Modal;
 const { Option } = Select;
 const RadioGroup = Radio.Group;
@@ -113,6 +115,7 @@ export default function Index(props: any) {
     value: '',
   }); //装货场查询
   const [companyList, setCompanyList] = useState([]); // 所属公司下拉
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const rowSelection = {
     onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
@@ -385,7 +388,28 @@ export default function Index(props: any) {
     const currentFarm: any = option?.slice(-1)?.[0];
     setUnloadingFarm(currentFarm);
   };
-
+  const cancelMerge = (row: any) => {
+    return new Promise((resolve) => {
+      const params = {
+        transportOrderNo: row.transportOrderNo,
+      };
+      returnAddForTransportOrder(params)
+        .then((res: any) => {
+          if (res.code != 200) {
+            message.error(res.msg);
+            return;
+          }
+          message.success('撤销加单成功');
+          refreshData();
+        })
+        .catch((err) => {
+          message.error(err);
+        })
+        .finally(() => {
+          resolve(null);
+        });
+    });
+  };
   const statusMenu = (
     <div className={styles.dropDownMenu}>
       {menuList.map((it) => {
@@ -417,6 +441,12 @@ export default function Index(props: any) {
     </div>
   );
   const options = data.map((d) => <Option key={d.id}>{d.carrierName}</Option>);
+  const mergeModalProps = {
+    isModalOpen,
+    setIsModalOpen,
+    curRow,
+    refreshData,
+  };
   return (
     <GridContent>
       <ProList
@@ -708,7 +738,7 @@ export default function Index(props: any) {
                 <Space>
                   {row.errorFiles ? (
                     <Button
-                      key={row.id}
+                      key="abnormal"
                       type="primary"
                       onClick={() => {
                         setAbnormalVisible(true);
@@ -718,9 +748,33 @@ export default function Index(props: any) {
                       查看异常
                     </Button>
                   ) : null}
-
+                  {['1', '2', '3'].includes(row.status) && row.mergeFlag == '1' ? (
+                    <Popconfirm
+                      title="确认将会撤回加单数据，原数据恢复，是否确认撤回临时加单?"
+                      okText="确认"
+                      onConfirm={() => cancelMerge(row)}
+                    >
+                      <Button key="cancel" type="default">
+                        撤销加单
+                      </Button>
+                    </Popconfirm>
+                  ) : null}
+                  {['1', '2', '3'].includes(row.status) &&
+                  row.preOrderFlag == '1' &&
+                  row.mergeFlag != '1' ? (
+                    <Button
+                      key="add"
+                      type="default"
+                      onClick={() => {
+                        setIsModalOpen(true);
+                        setCurRow(row);
+                      }}
+                    >
+                      临时加单
+                    </Button>
+                  ) : null}
                   <Button
-                    key={row.id}
+                    key="view"
                     type="primary"
                     onClick={() => {
                       toTransportDetail(row.transportOrderNo);
@@ -952,6 +1006,8 @@ export default function Index(props: any) {
           },
         }}
       />
+      {/* 合单弹窗 */}
+      <TransportMergeModal {...mergeModalProps} />
       {/* 查看异常弹窗 */}
       <Modal
         title="异常情况"

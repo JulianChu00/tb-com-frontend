@@ -637,45 +637,45 @@ export default function CarTable(props: any) {
         );
       },
     },
-    {
-      title: '标记开关',
-      dataIndex: 'specialSwitch',
-      key: 'specialSwitch',
-      align: 'center',
-      ellipsis: true,
-      width: 120,
-      render: (text: any, record: any) => {
-        const isOpen = record.specialSwitch == 1;
-        const desc = isOpen
-          ? '确定关闭标记开关吗?'
-          : '点击开启，即表示该车辆属于开物公司车辆给邦尼公司执行运输任务,确认开启吗?';
-        return (
-          <Popconfirm
-            placement="bottomRight"
-            title={desc}
-            disabled={!actionAble}
-            onConfirm={() => {
-              billingSwitch();
-            }}
-            okText="确定"
-            cancelText="取消"
-          >
-            <Switch
-              checkedChildren="开启"
-              unCheckedChildren="关闭"
-              disabled={!actionAble}
-              checked={record.specialSwitch == 1}
-              onClick={(checked) => {
-                setFeeSwitchparams({
-                  specialSwitch: checked ? 1 : 0,
-                  id: record.id,
-                });
-              }}
-            />
-          </Popconfirm>
-        );
-      },
-    },
+    // {
+    //   title: '标记开关',
+    //   dataIndex: 'specialSwitch',
+    //   key: 'specialSwitch',
+    //   align: 'center',
+    //   ellipsis: true,
+    //   width: 120,
+    //   render: (text: any, record: any) => {
+    //     const isOpen = record.specialSwitch == 1;
+    //     const desc = isOpen
+    //       ? '确定关闭标记开关吗?'
+    //       : '点击开启，即表示该车辆属于开物公司车辆给邦尼公司执行运输任务,确认开启吗?';
+    //     return (
+    //       <Popconfirm
+    //         placement="bottomRight"
+    //         title={desc}
+    //         disabled={!actionAble}
+    //         onConfirm={() => {
+    //           billingSwitch();
+    //         }}
+    //         okText="确定"
+    //         cancelText="取消"
+    //       >
+    //         <Switch
+    //           checkedChildren="开启"
+    //           unCheckedChildren="关闭"
+    //           disabled={!actionAble}
+    //           checked={record.specialSwitch == 1}
+    //           onClick={(checked) => {
+    //             setFeeSwitchparams({
+    //               specialSwitch: checked ? 1 : 0,
+    //               id: record.id,
+    //             });
+    //           }}
+    //         />
+    //       </Popconfirm>
+    //     );
+    //   },
+    // },
   ];
   const actionColumn = [
     {
