@@ -53,7 +53,7 @@ export default function DispatchTableDetail(props: any) {
         ele.attachmentRequired = 1;
         ele.mileageRequired = 1;
         ele.timeRequired = 1;
-        if (['4', '5'].includes(ele.orderNodeCode)) {
+        if (['4', '5'].includes(ele.orderNodeCode) || (isPigOrder && ele.orderNodeCode == '3')) {
           ele.orderGoodsRequired = 1;
         }
       }
@@ -260,8 +260,8 @@ export default function DispatchTableDetail(props: any) {
             disabled={!editable}
             defaultChecked={text}
             className={
-              isRequired &&
-              ['起点', '终点'].includes(record.orderNodeName) &&
+              ((isRequired && ['起点', '终点'].includes(record.orderNodeName)) ||
+                (isPigOrder && record.orderNodeName === '洗消点')) &&
               record.timeRequired != '1'
                 ? styles.nodeRequired
                 : ''
@@ -284,8 +284,8 @@ export default function DispatchTableDetail(props: any) {
             disabled={!editable}
             defaultChecked={text}
             className={
-              isRequired &&
-              ['起点', '终点'].includes(record.orderNodeName) &&
+              ((isRequired && ['起点', '终点'].includes(record.orderNodeName)) ||
+                (isPigOrder && record.orderNodeName === '洗消点')) &&
               record.addressRequired != '1'
                 ? styles.nodeRequired
                 : ''
@@ -308,8 +308,8 @@ export default function DispatchTableDetail(props: any) {
             disabled={!editable}
             defaultChecked={text}
             className={
-              isRequired &&
-              ['起点', '终点'].includes(record.orderNodeName) &&
+              ((isRequired && ['起点', '终点'].includes(record.orderNodeName)) ||
+                (isPigOrder && record.orderNodeName === '洗消点')) &&
               record.mileageRequired != '1'
                 ? styles.nodeRequired
                 : ''
@@ -331,6 +331,11 @@ export default function DispatchTableDetail(props: any) {
           <Checkbox
             disabled={!editable}
             defaultChecked={text}
+            className={
+              isPigOrder && record.orderNodeName === '洗消点' && record.orderGoodsRequired != '1'
+                ? styles.nodeRequired
+                : ''
+            }
             onChange={(e) => {
               checkboxOnChange(e.target.checked, record.id, 'orderGoodsRequired');
             }}
@@ -348,6 +353,11 @@ export default function DispatchTableDetail(props: any) {
           <Checkbox
             disabled={!editable}
             defaultChecked={text}
+            className={
+              isPigOrder && record.orderNodeName === '洗消点' && record.attachmentRequired != '1'
+                ? styles.nodeRequired
+                : ''
+            }
             onChange={(e) => {
               checkboxOnChange(e.target.checked, record.id, 'attachmentRequired');
             }}

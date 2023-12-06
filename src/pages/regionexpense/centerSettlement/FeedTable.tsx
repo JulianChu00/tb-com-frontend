@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
-import { Form, InputRef } from 'antd';
+import type { InputRef } from 'antd';
 import { Button, Table } from 'antd';
 import type { BaseSelectRef } from 'rc-select';
 import { Modal, Select, Tooltip, message, InputNumber, Spin, Input } from 'antd';
@@ -53,10 +53,11 @@ import { dynamicTableSave, getSapCostCenterList, listByTableName } from '@/servi
 import {
   DATE_RANGE,
   regionCenterFeedDisplayColumns,
-  SETTLE_EXPORT_CUSTOMER_FEED,
+  SETTLE_EXPORT_CARRIER_FEED,
 } from '@/utils/common';
 import type { TransferItem } from 'antd/lib/transfer';
 import type { DataType } from '@/type';
+import { getAllLevelLoadingFactory } from '@/services/Common';
 
 const align = 'center';
 
@@ -145,6 +146,9 @@ function FeedTable(props: any, ref: any) {
   const [location, setLocation] = useState({ pathname: '', query: {} });
   const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
   const [targetKeys, setTargetKeys] = useState([]);
+  const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState<any>([]);
+  const [unloadingFarm, setUnloadingFarm] = useState<any>([]);
+  const [loadingFarm, setLoadingFarm] = useState<any>([]);
 
   const getDisplayCol = () => {
     listByTableName({ tableName: 'settle_region_center_feed' }).then((res: any) => {
@@ -159,6 +163,16 @@ function FeedTable(props: any, ref: any) {
         (val) => val.key,
       );
       setTargetKeys(hideCol);
+    });
+  };
+  // 获取所有装卸货厂
+  const getAllFactory = () => {
+    getAllLevelLoadingFactory().then((res: any) => {
+      if (res.code === 200) {
+        setAllLevelLoadingFactory(res.data);
+      } else {
+        setAllLevelLoadingFactory([]);
+      }
     });
   };
   // 获取承运商下拉
@@ -194,6 +208,8 @@ function FeedTable(props: any, ref: any) {
       settleMonth,
       loadingTime,
       costCenter,
+      loadingFarm: loadingFarmValue,
+      unloadingFarm: unloadingFarmValue,
       ...restParams
     } = formParams;
     const { pageNum, pageSize } = pageParams;
@@ -225,6 +241,8 @@ function FeedTable(props: any, ref: any) {
       paymentFlag,
       calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
       costCenter: costCenter && costCenter.map((val: any) => val.label)?.toString(),
+      loadingFarm: loadingFarmValue ? loadingFarm?.slice(-1)?.[0]?.label : undefined,
+      unloadingFarm: unloadingFarmValue ? unloadingFarm?.slice(-1)?.[0]?.label : undefined,
     };
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
@@ -266,6 +284,8 @@ function FeedTable(props: any, ref: any) {
   // 重置列表
   const handleReset = () => {
     tableRef?.current?.reset();
+    setLoadingFarm([]);
+    setUnloadingFarm([]);
     handlePageParams({
       pageNum: 1,
       pageSize: 20,
@@ -297,6 +317,7 @@ function FeedTable(props: any, ref: any) {
     queryCarrierFeedList();
     queryCarrierList();
     queryCarCodeList();
+    getAllFactory();
     getListByDict();
     getAllCarrier();
     getCompanyList();
@@ -368,7 +389,7 @@ function FeedTable(props: any, ref: any) {
       targetKeys.includes(val.key),
     );
     const new_list = differenceWith(
-      SETTLE_EXPORT_CUSTOMER_FEED,
+      SETTLE_EXPORT_CARRIER_FEED,
       targetItem,
       (arrVal: any, othVal: any) => othVal.exportTitle.split(',').some((it: any) => it === arrVal),
     );
@@ -419,6 +440,8 @@ function FeedTable(props: any, ref: any) {
       settleMonth,
       loadingTime,
       costCenter,
+      loadingFarm: loadingFarmValue,
+      unloadingFarm: unloadingFarmValue,
       ...restParams
     } = formParams;
     const newCalcStatus = abnormalStatus || 1;
@@ -441,6 +464,8 @@ function FeedTable(props: any, ref: any) {
       paymentFlag,
       calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
       costCenter: costCenter && costCenter.map((val: any) => val.label)?.toString(),
+      loadingFarm: loadingFarmValue ? loadingFarm?.slice(-1)?.[0]?.label : undefined,
+      unloadingFarm: unloadingFarmValue ? unloadingFarm?.slice(-1)?.[0]?.label : undefined,
     };
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
@@ -898,6 +923,14 @@ function FeedTable(props: any, ref: any) {
         message.error(res.msg || '修改成本中心失败');
       }
     });
+  };
+  // 选择装货场
+  const changeLoadingFarm = (values: any, option: any) => {
+    setLoadingFarm(option);
+  };
+  // 选择卸货场
+  const changeUnloadingFarm = (values: any, option: any) => {
+    setUnloadingFarm(option);
   };
   const columns = [
     {
@@ -1623,6 +1656,40 @@ function FeedTable(props: any, ref: any) {
       },
     },
     {
+      title: '装货场',
+      dataIndex: 'loadingFarm',
+      key: 'loadingFarm',
+      hideInTable: true, //不出现在表格列中
+      valueType: 'cascader',
+      fieldProps: {
+        options: allLevelLoadingFactory,
+        placeholder: '选择或模糊搜索',
+        showSearch: true,
+        changeOnSelect: true,
+        multiple: false,
+        maxTagCount: 1,
+        showCheckedStrategy: 'SHOW_CHILD',
+        onChange: (value: any, option: any) => changeLoadingFarm(value, option),
+      },
+    },
+    {
+      title: '卸货场',
+      dataIndex: 'unloadingFarm',
+      key: 'unloadingFarm',
+      hideInTable: true, //不出现在表格列中
+      valueType: 'cascader',
+      fieldProps: {
+        options: allLevelLoadingFactory,
+        placeholder: '选择或模糊搜索',
+        showSearch: true,
+        changeOnSelect: true,
+        multiple: false,
+        maxTagCount: 1,
+        showCheckedStrategy: 'SHOW_CHILD',
+        onChange: (value: any, option: any) => changeUnloadingFarm(value, option),
+      },
+    },
+    {
       title: '当前节点',
       dataIndex: 'stateDesc',
       key: 'stateDesc',
@@ -1667,20 +1734,20 @@ function FeedTable(props: any, ref: any) {
       },
       hideInTable: true, //不出现在表格列中
     },
-    {
-      title: '车辆类型',
-      dataIndex: 'carTypeCodeList',
-      key: 'carTypeCodeList',
-      width: 100,
-      align: align,
-      valueType: 'select',
-      fieldProps: {
-        mode: 'multiple',
-        maxTagCount: 1,
-      },
-      valueEnum: formatDictData(carTypeList),
-      hideInTable: true, //不出现在表格列中
-    },
+    // {
+    //   title: '车辆类型',
+    //   dataIndex: 'carTypeCodeList',
+    //   key: 'carTypeCodeList',
+    //   width: 100,
+    //   align: align,
+    //   valueType: 'select',
+    //   fieldProps: {
+    //     mode: 'multiple',
+    //     maxTagCount: 1,
+    //   },
+    //   valueEnum: formatDictData(carTypeList),
+    //   hideInTable: true, //不出现在表格列中
+    // },
     // {
     //   title: '车辆属性',
     //   dataIndex: 'carParentPropertyCodeList',
