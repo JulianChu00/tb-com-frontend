@@ -932,7 +932,6 @@ export default function DispatchPage(props: object) {
       type !== 'cancel' && (await validateData());
       confirm(type);
     } catch (error) {
-      console.log(error);
       message.error(error);
     }
   };
