@@ -6,7 +6,7 @@
  * @LastEditTime: 2023-11-02 08:24:40
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
-import type { InputRef } from 'antd';
+import { Cascader, Form, InputRef } from 'antd';
 import { DatePicker, Space, Table } from 'antd';
 import type { BaseSelectRef } from 'rc-select';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Spin, Input } from 'antd';
@@ -266,8 +266,6 @@ function PigTable(props: any, ref: any) {
       settleMonth,
       loadingTime,
       costCenter,
-      loadingFarm: loadingFarmValue,
-      unloadingFarm: unloadingFarmValue,
       ...restParams
     } = formParams;
     const { pageNum, pageSize } = pageParams;
@@ -294,8 +292,8 @@ function PigTable(props: any, ref: any) {
       paymentFlag,
       calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
       costCenter: costCenter && costCenter.map((val: any) => val.label)?.toString(),
-      loadingFarm: loadingFarmValue ? loadingFarm?.slice(-1)?.[0]?.label : undefined,
-      unloadingFarm: unloadingFarmValue ? unloadingFarm?.slice(-1)?.[0]?.label : undefined,
+      loadingFarm: loadingFarm?.slice(-1)?.[0]?.label || '',
+      unloadingFarm: unloadingFarm?.slice(-1)?.[0]?.label || '',
     };
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
@@ -323,8 +321,6 @@ function PigTable(props: any, ref: any) {
       loadingTime,
       settleMonth,
       costCenter,
-      loadingFarm: loadingFarmValue,
-      unloadingFarm: unloadingFarmValue,
       ...restParams
     } = formParams;
     const newCalcStatus = abnormalStatus || 1;
@@ -347,8 +343,8 @@ function PigTable(props: any, ref: any) {
       paymentFlag,
       calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
       costCenter: costCenter && costCenter.map((val: any) => val.label)?.toString(),
-      loadingFarm: loadingFarmValue ? loadingFarm?.slice(-1)?.[0]?.label : undefined,
-      unloadingFarm: unloadingFarmValue ? unloadingFarm?.slice(-1)?.[0]?.label : undefined,
+      loadingFarm: loadingFarm?.slice(-1)?.[0]?.label || '',
+      unloadingFarm: unloadingFarm?.slice(-1)?.[0]?.label || '',
     };
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
@@ -1135,16 +1131,19 @@ function PigTable(props: any, ref: any) {
       dataIndex: 'loadingFarm',
       key: 'loadingFarm',
       hideInTable: true, //不出现在表格列中
-      valueType: 'cascader',
-      fieldProps: {
-        options: allLevelLoadingFactory,
-        placeholder: '选择或模糊搜索',
-        showSearch: true,
-        changeOnSelect: true,
-        multiple: false,
-        maxTagCount: 1,
-        showCheckedStrategy: 'SHOW_CHILD',
-        onChange: (value: any, option: any) => changeLoadingFarm(value, option),
+      renderFormItem: () => {
+        return (
+          <Cascader
+            options={allLevelLoadingFactory}
+            onChange={(value, option) => changeLoadingFarm(value, option)}
+            placeholder="选择或模糊搜索"
+            showSearch
+            changeOnSelect
+            multiple={false}
+            maxTagCount={1}
+            showCheckedStrategy="SHOW_CHILD"
+          />
+        );
       },
     },
     {
@@ -1152,16 +1151,19 @@ function PigTable(props: any, ref: any) {
       dataIndex: 'unloadingFarm',
       key: 'unloadingFarm',
       hideInTable: true, //不出现在表格列中
-      valueType: 'cascader',
-      fieldProps: {
-        options: allLevelLoadingFactory,
-        placeholder: '选择或模糊搜索',
-        showSearch: true,
-        changeOnSelect: true,
-        multiple: false,
-        maxTagCount: 1,
-        showCheckedStrategy: 'SHOW_CHILD',
-        onChange: (value: any, option: any) => changeUnloadingFarm(value, option),
+      renderFormItem: () => {
+        return (
+          <Cascader
+            options={allLevelLoadingFactory}
+            onChange={(value, option) => changeUnloadingFarm(value, option)}
+            placeholder="选择或模糊搜索"
+            showSearch
+            changeOnSelect
+            multiple={false}
+            maxTagCount={1}
+            showCheckedStrategy="SHOW_CHILD"
+          />
+        );
       },
     },
     {
