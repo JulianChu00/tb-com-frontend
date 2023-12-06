@@ -6,7 +6,7 @@
  * @LastEditTime: 2023-11-01 14:43:46
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
-import type { InputRef } from 'antd';
+import { Cascader, Form, InputRef } from 'antd';
 import { DatePicker, Table } from 'antd';
 import type { BaseSelectRef } from 'rc-select';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Spin, Input, Space } from 'antd';
@@ -218,8 +218,6 @@ function FeedTable(props: any, ref: any) {
       settleMonth,
       loadingTime,
       costCenter,
-      loadingFarm: loadingFarmValue,
-      unloadingFarm: unloadingFarmValue,
       ...restParams
     } = formParams;
     const { pageNum, pageSize } = pageParams;
@@ -246,8 +244,8 @@ function FeedTable(props: any, ref: any) {
       paymentFlag,
       calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
       costCenter: costCenter && costCenter.map((val: any) => val.label)?.toString(),
-      loadingFarm: loadingFarmValue ? loadingFarm?.slice(-1)?.[0]?.label : undefined,
-      unloadingFarm: unloadingFarmValue ? unloadingFarm?.slice(-1)?.[0]?.label : undefined,
+      loadingFarm: loadingFarm?.slice(-1)?.[0]?.label || '',
+      unloadingFarm: unloadingFarm?.slice(-1)?.[0]?.label || '',
     };
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
@@ -436,8 +434,6 @@ function FeedTable(props: any, ref: any) {
       loadingTime,
       settleMonth,
       costCenter,
-      loadingFarm: loadingFarmValue,
-      unloadingFarm: unloadingFarmValue,
       ...restParams
     } = formParams;
     const newCalcStatus = abnormalStatus || 1;
@@ -460,8 +456,8 @@ function FeedTable(props: any, ref: any) {
       paymentFlag,
       calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
       costCenter: costCenter && costCenter.map((val: any) => val.label)?.toString(),
-      loadingFarm: loadingFarmValue ? loadingFarm?.slice(-1)?.[0]?.label : undefined,
-      unloadingFarm: unloadingFarmValue ? unloadingFarm?.slice(-1)?.[0]?.label : undefined,
+      loadingFarm: loadingFarm?.slice(-1)?.[0]?.label || '',
+      unloadingFarm: unloadingFarm?.slice(-1)?.[0]?.label || '',
     };
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
@@ -1039,12 +1035,28 @@ function FeedTable(props: any, ref: any) {
   };
   // 选择装货场
   const changeLoadingFarm = (values: any, option: any) => {
+    // const sliceValues: any = cloneDeep(values)?.map((val: any) => {
+    //   val.shift();
+    //   return val;
+    // });
+    // const flattenAndUniqVaules = uniq(flatten(sliceValues));
     setLoadingFarm(option);
   };
   // 选择卸货场
   const changeUnloadingFarm = (values: any, option: any) => {
+    // const sliceValues: any = cloneDeep(values)?.map((val: any) => {
+    //   val.shift();
+    //   return val;
+    // });
+    // const flattenAndUniqVaules = uniq(flatten(sliceValues));
     setUnloadingFarm(option);
   };
+  // const hideColumns = (key: any) => {
+  //   return !displayColumns.some((val) => val.key === key);
+  // };
+  // const hideParentColumns = (key: any) => {
+  //   return !displayColumns.some((val) => val.description === key);
+  // };
   const columns = [
     {
       title: '账期',
@@ -1234,16 +1246,19 @@ function FeedTable(props: any, ref: any) {
       dataIndex: 'loadingFarm',
       key: 'loadingFarm',
       hideInTable: true, //不出现在表格列中
-      valueType: 'cascader',
-      fieldProps: {
-        options: allLevelLoadingFactory,
-        placeholder: '选择或模糊搜索',
-        showSearch: true,
-        changeOnSelect: true,
-        multiple: false,
-        maxTagCount: 1,
-        showCheckedStrategy: 'SHOW_CHILD',
-        onChange: (value: any, option: any) => changeLoadingFarm(value, option),
+      renderFormItem: () => {
+        return (
+          <Cascader
+            options={allLevelLoadingFactory}
+            onChange={(value, option) => changeLoadingFarm(value, option)}
+            placeholder="选择或模糊搜索"
+            showSearch
+            changeOnSelect
+            multiple={false}
+            maxTagCount={1}
+            showCheckedStrategy="SHOW_CHILD"
+          />
+        );
       },
     },
     {
@@ -1251,16 +1266,19 @@ function FeedTable(props: any, ref: any) {
       dataIndex: 'unloadingFarm',
       key: 'unloadingFarm',
       hideInTable: true, //不出现在表格列中
-      valueType: 'cascader',
-      fieldProps: {
-        options: allLevelLoadingFactory,
-        placeholder: '选择或模糊搜索',
-        showSearch: true,
-        changeOnSelect: true,
-        multiple: false,
-        maxTagCount: 1,
-        showCheckedStrategy: 'SHOW_CHILD',
-        onChange: (value: any, option: any) => changeUnloadingFarm(value, option),
+      renderFormItem: () => {
+        return (
+          <Cascader
+            options={allLevelLoadingFactory}
+            onChange={(value, option) => changeUnloadingFarm(value, option)}
+            placeholder="选择或模糊搜索"
+            showSearch
+            changeOnSelect
+            multiple={false}
+            maxTagCount={1}
+            showCheckedStrategy="SHOW_CHILD"
+          />
+        );
       },
     },
     {
