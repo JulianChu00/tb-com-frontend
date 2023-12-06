@@ -1,3 +1,4 @@
+import { getAllLevelLoadingFactory } from '@/services/Common';
 import { getSapCostCenterList } from '@/services/Logistics';
 import { DATE_RANGE } from '@/utils/common';
 import { SearchOutlined } from '@ant-design/icons';
@@ -37,11 +38,14 @@ export const SettleQuery = ({
   orderTypeList,
   companyList,
   carAttributeList,
+  setUnloadingFarm,
+  setLoadingFarm,
 }: any) => {
   const [options, setOptions] = useState([]);
   const [fetching, setFetching] = useState(false);
   const [oldQueryString, setOldQueryString] = useState('');
   const [queryString, setQueryString] = useState('');
+  const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]);
   const fetch = (keyword: string, carrierId: any, callback: any) => {
     if (queryTimeout) {
       clearTimeout(queryTimeout);
@@ -110,7 +114,20 @@ export const SettleQuery = ({
     setOldQueryString(str);
     setQueryString(str);
   };
-  useEffect(init, []);
+  // 获取所有装卸货厂
+  const getAllFactory = () => {
+    getAllLevelLoadingFactory().then((res: any) => {
+      if (res.code === 200) {
+        setAllLevelLoadingFactory(res.data);
+      } else {
+        setAllLevelLoadingFactory([]);
+      }
+    });
+  };
+  useEffect(() => {
+    init();
+    getAllFactory();
+  }, []);
   return (
     <>
       <Space
@@ -306,35 +323,47 @@ export const SettleQuery = ({
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item name="loadingFarm" label="装货场">
-                <Input
+                <Cascader
                   style={{ width: '100%' }}
-                  placeholder="请输入"
-                  allowClear
-                  onChange={(e) =>
+                  options={allLevelLoadingFactory}
+                  onChange={(value, option) => {
                     handleQueryString({
                       title: '装货场',
-                      inputType: 'input',
-                      label: '',
-                      data: e?.target?.value,
-                    })
-                  }
+                      inputType: 'select',
+                      label: 'desc',
+                      data: option?.slice(-1),
+                    });
+                    setLoadingFarm(option);
+                  }}
+                  placeholder="选择或模糊搜索"
+                  showSearch
+                  changeOnSelect
+                  multiple={false}
+                  maxTagCount={1}
+                  showCheckedStrategy="SHOW_CHILD"
                 />
               </Form.Item>
             </Col>
             <Col span={12}>
               <Form.Item name="unloadingFarm" label="卸货场">
-                <Input
+                <Cascader
                   style={{ width: '100%' }}
-                  placeholder="请输入"
-                  allowClear
-                  onChange={(e) =>
+                  options={allLevelLoadingFactory}
+                  onChange={(value, option) => {
                     handleQueryString({
                       title: '卸货场',
-                      inputType: 'input',
-                      label: '',
-                      data: e?.target?.value,
-                    })
-                  }
+                      inputType: 'select',
+                      label: 'desc',
+                      data: option?.slice(-1),
+                    });
+                    setUnloadingFarm(option);
+                  }}
+                  placeholder="选择或模糊搜索"
+                  showSearch
+                  changeOnSelect
+                  multiple={false}
+                  maxTagCount={1}
+                  showCheckedStrategy="SHOW_CHILD"
                 />
               </Form.Item>
             </Col>
