@@ -144,6 +144,8 @@ function FeedTable(props: any, ref: any) {
   const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
   const [targetKeys, setTargetKeys] = useState([]);
   const [open, setOpen] = useState(false);
+  const [unloadingFarm, setUnloadingFarm] = useState<any>([]);
+  const [loadingFarm, setLoadingFarm] = useState<any>([]);
 
   const getDisplayCol = () => {
     listByTableName({ tableName: 'settle_carrier_feed' }).then((res: any) => {
@@ -193,6 +195,8 @@ function FeedTable(props: any, ref: any) {
       loadingTime,
       settleMonth,
       costCenter,
+      loadingFarm: loadingFarmValue,
+      unloadingFarm: unloadingFarmValue,
       ...restParams
     } = formParams;
     const { pageNum, pageSize } = pageParams;
@@ -220,6 +224,8 @@ function FeedTable(props: any, ref: any) {
         Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
       calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
       costCenter: costCenter && costCenter.map((val: any) => val.label)?.toString(),
+      loadingFarm: loadingFarmValue ? loadingFarm?.slice(-1)?.[0]?.label : undefined,
+      unloadingFarm: unloadingFarmValue ? unloadingFarm?.slice(-1)?.[0]?.label : undefined,
     };
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
@@ -254,6 +260,8 @@ function FeedTable(props: any, ref: any) {
   // 重置列表
   const handleReset = () => {
     settleQueryForm?.resetFields();
+    setLoadingFarm([]);
+    setUnloadingFarm([]);
     handlePageParams({
       pageNum: 1,
       pageSize: 20,
@@ -402,6 +410,8 @@ function FeedTable(props: any, ref: any) {
       settleMonth,
       loadingTime,
       costCenter,
+      loadingFarm: loadingFarmValue,
+      unloadingFarm: unloadingFarmValue,
       ...restParams
     } = formParams;
     const newCalcStatus = abnormalStatus || 1;
@@ -425,6 +435,8 @@ function FeedTable(props: any, ref: any) {
         Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
       calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
       costCenter: costCenter && costCenter.map((val: any) => val.label)?.toString(),
+      loadingFarm: loadingFarmValue ? loadingFarm?.slice(-1)?.[0]?.label : undefined,
+      unloadingFarm: unloadingFarmValue ? unloadingFarm?.slice(-1)?.[0]?.label : undefined,
     };
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
@@ -2129,6 +2141,8 @@ function FeedTable(props: any, ref: any) {
     orderTypeList,
     companyList,
     carAttributeList,
+    setUnloadingFarm,
+    setLoadingFarm,
   };
   return (
     <GridContent>
