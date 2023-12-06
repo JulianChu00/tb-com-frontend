@@ -91,6 +91,8 @@ const TransportMergeModal: React.FC<ModalProps> = (prop: any) => {
       searchTypeList: ['3'],
       loadingFarm: curRow.loadingFarm,
       unloadingFarm: curRow.unloadingFarm,
+      startDate: moment().format('YYYY-MM-DD'),
+      endDate: moment().add(2, 'days').format('YYYY-MM-DD'),
     });
   };
   // 待合并预订单查询
@@ -118,6 +120,8 @@ const TransportMergeModal: React.FC<ModalProps> = (prop: any) => {
         loadingFarm: curRow.loadingFarm,
         unloadingFarm: curRow.unloadingFarm,
         searchTypeList: ['3'],
+        startDate: moment().format('YYYY-MM-DD'),
+        endDate: moment().add(2, 'days').format('YYYY-MM-DD'),
       });
     }
   }, [curRow.loadingFarm, curRow.unloadingFarm, isModalOpen]);
@@ -132,6 +136,7 @@ const TransportMergeModal: React.FC<ModalProps> = (prop: any) => {
         style: { width: 260 },
         placeholder: ['卸货开始日期', '卸货结束日期'],
       },
+      initialValue: [moment().format('YYYY-MM-DD'), moment().add(2, 'days').format('YYYY-MM-DD')],
     },
     {
       title: '',
