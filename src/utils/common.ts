@@ -2192,7 +2192,7 @@ export const SETTLE_EXPORT_CUSTOMER_FEED = [
   '卸货点（猪场名字）',
   '装货日期（司机上传的装货时间）'
 ];
-/** 饲料 承运商和客户导出模板统一 20231205 */
+/** 承运商-饲料 */
 export const SETTLE_EXPORT_CARRIER_FEED = [
   "承运商（车辆实际管理公司名称）",
   "承运商（车辆实际所属公司）",
