@@ -63,13 +63,11 @@ export default function DispatchPage(props: any) {
 
   const updateData = (value: any, key: any) => {
     const obj = { ...orderDetail, [key]: value };
-    if (obj.orderInfo.orderType != '1') {
-      obj.orderNode.forEach((val: any) => {
-        if (val.orderNodeName === '洗消点') {
-          val.nodeRequired = 1;
-        }
-      });
-    }
+    obj.orderNode.forEach((val: any) => {
+      if (val.orderNodeName === '洗消点') {
+        val.nodeRequired = obj.orderInfo.orderType != '1' ? 1 : 0;
+      }
+    });
     setOrderDetail(obj);
   };
   // 获取所有装卸货厂
@@ -277,7 +275,7 @@ export default function DispatchPage(props: any) {
           }
         });
         if (requireNode) {
-          return reject('请勾选起点与终点中的"时间"，"地点"，"里程"选项');
+          return reject('请勾选起点，终点或洗消点中的必选项');
         }
       }
       const noNodeName = orderNode.some((val: any) => !val.orderNodeName);
