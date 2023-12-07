@@ -254,8 +254,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
   const isDisabled =
     transportOrderInfo.status == '5' ||
     transportOrderInfo.operationStatus == '2' ||
-    hasRole('zcnq') ||
-    transportOrderInfo.preOrderFlag == '1';
+    hasRole('zcnq');
   let allGoodsType = isPigOrder ? allPigType : isFeedOrder ? allFeedType : [];
   const envHost = sessionStorage.getItem('host');
 
