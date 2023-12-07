@@ -684,7 +684,7 @@ export default function DispatchPage(props: object) {
           }
         });
         if (requireNode) {
-          return reject('请勾选起点，洗消点，终点中的必选项');
+          return reject('请勾选起点，终点或洗消点中的必选项');
         }
       }
       const noNodeName = orderNode.some((val: any) => !val.orderNodeName);
