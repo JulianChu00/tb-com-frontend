@@ -79,14 +79,17 @@ export default function DispatchTableDetail(props: any) {
         ele.attachmentRequired = 1;
         ele.mileageRequired = 1;
         ele.timeRequired = 1;
-        if (['4', '5'].includes(ele.orderNodeCode) || (isPigOrder && ele.orderNodeCode == '3')) {
+        if (
+          ['4', '5'].includes(ele.orderNodeCode) ||
+          (orderInfo.orderType == '2' && ele.orderNodeCode == '3')
+        ) {
           ele.orderGoodsRequired = 1;
         }
       }
       return ele;
     });
     setDataSource(data);
-  }, [isPigOrder, orderNode, orderStatusObj]);
+  }, [orderInfo, orderNode, orderStatusObj]);
 
   const checkboxOnChange = (value: boolean, id: any, key: string) => {
     const newData = cloneDeep(dataSource);
@@ -288,7 +291,7 @@ export default function DispatchTableDetail(props: any) {
             checked={text == '1'}
             className={
               ((isRequired && ['起点', '终点'].includes(record.orderNodeName)) ||
-                (isPigOrder && record.orderNodeName === '洗消点')) &&
+                (orderInfo.orderType == '2' && record.orderNodeName === '洗消点')) &&
               record.timeRequired != '1'
                 ? styles.nodeRequired
                 : ''
@@ -312,7 +315,7 @@ export default function DispatchTableDetail(props: any) {
             checked={text == '1'}
             className={
               ((isRequired && ['起点', '终点'].includes(record.orderNodeName)) ||
-                (isPigOrder && record.orderNodeName === '洗消点')) &&
+                (orderInfo.orderType == '2' && record.orderNodeName === '洗消点')) &&
               record.addressRequired != '1'
                 ? styles.nodeRequired
                 : ''
@@ -336,7 +339,7 @@ export default function DispatchTableDetail(props: any) {
             checked={text == '1'}
             className={
               ((isRequired && ['起点', '终点'].includes(record.orderNodeName)) ||
-                (isPigOrder && record.orderNodeName === '洗消点')) &&
+                (orderInfo.orderType == '2' && record.orderNodeName === '洗消点')) &&
               record.mileageRequired != '1'
                 ? styles.nodeRequired
                 : ''
@@ -359,7 +362,9 @@ export default function DispatchTableDetail(props: any) {
             disabled={!editable}
             checked={text == '1'}
             className={
-              isPigOrder && record.orderNodeName === '洗消点' && record.orderGoodsRequired != '1'
+              orderInfo.orderType == '2' &&
+              record.orderNodeName === '洗消点' &&
+              record.orderGoodsRequired != '1'
                 ? styles.nodeRequired
                 : ''
             }
@@ -381,7 +386,9 @@ export default function DispatchTableDetail(props: any) {
             disabled={!editable}
             checked={text == '1'}
             className={
-              isPigOrder && record.orderNodeName === '洗消点' && record.attachmentRequired != '1'
+              orderInfo.orderType == '2' &&
+              record.orderNodeName === '洗消点' &&
+              record.attachmentRequired != '1'
                 ? styles.nodeRequired
                 : ''
             }
