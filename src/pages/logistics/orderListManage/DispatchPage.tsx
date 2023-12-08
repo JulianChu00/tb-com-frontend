@@ -182,7 +182,7 @@ export default function DispatchPage(props: object) {
       });
     }
     result.data.isOneToMultiUnload = result.data.orderInfo?.dispatchType == 3 ? true : false; //一车多卸 默认是不开启
-    if (result.data.orderInfo.orderType != '1') {
+    if (result.data.orderInfo.orderType == '2') {
       result.data.orderNode.forEach((val: any) => {
         if (val.orderNodeName === '洗消点') {
           val.nodeRequired = 1;
@@ -200,7 +200,7 @@ export default function DispatchPage(props: object) {
 
   const updateData = (value: any, key: any) => {
     const obj = { ...orderDetail, [key]: value };
-    if (obj.orderInfo.orderType != '1') {
+    if (obj.orderInfo.orderType == '2') {
       obj.orderNode.forEach((val: any) => {
         if (val.orderNodeName === '洗消点') {
           val.nodeRequired = 1;
@@ -661,7 +661,7 @@ export default function DispatchPage(props: object) {
         }
       });
       // 生猪类运输订单以及天邦自营车辆需要判断起点和终点的时间、地点和里程是否勾选
-      // 生猪类运输订单洗消点必选
+      // 生猪转运运输订单洗消点必选
       if (['2', '3', '5'].includes(orderInfo.orderType)) {
         const requireNode = orderNode.some((val: any) => {
           if (
@@ -672,6 +672,7 @@ export default function DispatchPage(props: object) {
             return true;
           } else if (
             val.orderNodeName == '洗消点' &&
+            orderInfo.orderType == '2' &&
             (val.timeRequired != '1' ||
               val.mileageRequired != '1' ||
               val.addressRequired != '1' ||

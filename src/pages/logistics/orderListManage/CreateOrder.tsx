@@ -65,7 +65,7 @@ export default function DispatchPage(props: any) {
     const obj = { ...orderDetail, [key]: value };
     obj.orderNode.forEach((val: any) => {
       if (val.orderNodeName === '洗消点') {
-        val.nodeRequired = obj.orderInfo.orderType != '1' ? 1 : 0;
+        val.nodeRequired = obj.orderInfo.orderType == '2' ? 1 : 0;
       }
     });
     setOrderDetail(obj);
@@ -252,7 +252,7 @@ export default function DispatchPage(props: any) {
         }
       });
       // 生猪类运输订单以及天邦自营车辆需要判断起点和终点的时间、地点和里程是否勾选
-      // 生猪类运输订单洗消点必选
+      // 生猪转运运输订单洗消点必选
       if (['2', '3', '5'].includes(orderInfo.orderType)) {
         const requireNode = orderNode.some((val: any) => {
           if (
@@ -263,6 +263,7 @@ export default function DispatchPage(props: any) {
             return true;
           } else if (
             val.orderNodeName == '洗消点' &&
+            orderInfo.orderType == '2' &&
             (val.timeRequired != '1' ||
               val.mileageRequired != '1' ||
               val.addressRequired != '1' ||
