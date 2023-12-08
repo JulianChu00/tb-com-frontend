@@ -473,23 +473,29 @@ export default function MileageCost(props: any) {
         <Col className={styles.extraLayout} xs={24} sm={24} md={24} lg={24} xl={24} xxl={12}>
           <Descriptions title="里程信息" bordered column={2}>
             <Descriptions.Item label="*全程里程" className={styles.rowStyle}>
-              <InputNumber
-                disabled={isDisabled}
-                min={0}
-                maxLength={50}
-                className={`${
-                  isDisabled ||
-                  (journeyInfo.fillInMileage !== null && journeyInfo.fillInMileage > 0)
-                    ? ''
-                    : styles.error
-                }`}
-                precision={2}
-                width="100%"
-                value={journeyInfo.fillInMileage}
-                onChange={(e) => {
-                  inputOnChange(e, journeyInfo, 'journeyInfo.fillInMileage');
-                }}
-              />
+              <Tooltip
+                title={
+                  orderType == '2' ? '全程里程=洗消点码表-终点码表' : '全程里程=起点码表-终点码表'
+                }
+              >
+                <InputNumber
+                  disabled={isDisabled}
+                  min={0}
+                  maxLength={50}
+                  className={`${
+                    isDisabled ||
+                    (journeyInfo.fillInMileage !== null && journeyInfo.fillInMileage > 0)
+                      ? ''
+                      : styles.error
+                  }`}
+                  precision={2}
+                  width="100%"
+                  value={journeyInfo.fillInMileage}
+                  onChange={(e) => {
+                    inputOnChange(e, journeyInfo, 'journeyInfo.fillInMileage');
+                  }}
+                />
+              </Tooltip>
               <div
                 style={{
                   fontSize: 10,
