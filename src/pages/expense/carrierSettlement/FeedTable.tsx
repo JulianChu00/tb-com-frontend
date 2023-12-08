@@ -1997,7 +1997,7 @@ function FeedTable(props: any, ref: any) {
                     title="是否确认删除结算单及相关联的其他结算单？"
                     okText="确认"
                     cancelText="取消"
-                    onConfirm={() => handleResetSettlement([record.transportOrderNo])}
+                    onConfirm={() => handleResetSettlement(record)}
                   >
                     重算
                   </Popconfirm>
