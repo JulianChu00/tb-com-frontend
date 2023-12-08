@@ -136,6 +136,9 @@ function PigTable(props: any, ref: any) {
   const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
   const [targetKeys, setTargetKeys] = useState([]);
   const [open, setOpen] = useState(false);
+  const [unloadingFarm, setUnloadingFarm] = useState<any>([]);
+  const [loadingFarm, setLoadingFarm] = useState<any>([]);
+
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
     pageNum: 1,
@@ -229,6 +232,8 @@ function PigTable(props: any, ref: any) {
       loadingTime,
       settleMonth,
       costCenter,
+      loadingFarm: loadingFarmValue,
+      unloadingFarm: unloadingFarmValue,
       ...restParams
     } = formParams;
     const { pageNum, pageSize } = pageParams;
@@ -256,6 +261,8 @@ function PigTable(props: any, ref: any) {
         Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
       calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
       costCenter: costCenter && costCenter.map((val: any) => val.label)?.toString(),
+      loadingFarm: loadingFarmValue ? loadingFarm?.slice(-1)?.[0]?.label : undefined,
+      unloadingFarm: unloadingFarmValue ? unloadingFarm?.slice(-1)?.[0]?.label : undefined,
     };
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
@@ -283,6 +290,8 @@ function PigTable(props: any, ref: any) {
       loadingTime,
       settleMonth,
       costCenter,
+      loadingFarm: loadingFarmValue,
+      unloadingFarm: unloadingFarmValue,
       ...restParams
     } = formParams;
     const newCalcStatus = abnormalStatus || 1;
@@ -306,6 +315,8 @@ function PigTable(props: any, ref: any) {
         Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
       calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
       costCenter: costCenter && costCenter.map((val: any) => val.label)?.toString(),
+      loadingFarm: loadingFarmValue ? loadingFarm?.slice(-1)?.[0]?.label : undefined,
+      unloadingFarm: unloadingFarmValue ? unloadingFarm?.slice(-1)?.[0]?.label : undefined,
     };
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
@@ -331,6 +342,8 @@ function PigTable(props: any, ref: any) {
 
   const handleReset = () => {
     settleQueryForm?.resetFields();
+    setLoadingFarm([]);
+    setUnloadingFarm([]);
     handlePageParams({
       pageNum: 1,
       pageSize: 20,
@@ -2034,7 +2047,7 @@ function PigTable(props: any, ref: any) {
                     title="是否确认删除结算单及相关联的其他结算单？"
                     okText="确认"
                     cancelText="取消"
-                    onConfirm={() => handleResetSettlement([record.transportOrderNo])}
+                    onConfirm={() => handleResetSettlement(record)}
                   >
                     重算
                   </Popconfirm>
@@ -2183,6 +2196,8 @@ function PigTable(props: any, ref: any) {
     orderTypeList,
     companyList,
     carAttributeList,
+    setUnloadingFarm,
+    setLoadingFarm,
   };
   return (
     <GridContent>

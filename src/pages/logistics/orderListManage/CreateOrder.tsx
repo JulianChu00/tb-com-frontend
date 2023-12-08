@@ -63,6 +63,11 @@ export default function DispatchPage(props: any) {
 
   const updateData = (value: any, key: any) => {
     const obj = { ...orderDetail, [key]: value };
+    obj.orderNode.forEach((val: any) => {
+      if (val.orderNodeName === '洗消点') {
+        val.nodeRequired = obj.orderInfo.orderType != '1' ? 1 : 0;
+      }
+    });
     setOrderDetail(obj);
   };
   // 获取所有装卸货厂
@@ -247,19 +252,30 @@ export default function DispatchPage(props: any) {
         }
       });
       // 生猪类运输订单以及天邦自营车辆需要判断起点和终点的时间、地点和里程是否勾选
-      if (
-        ['2', '3', '5'].includes(orderInfo.orderType) &&
-        orderVehicle.some((val: any) => val.carAttributeCode == '2')
-      ) {
-        const startAndEndInfo = orderNode.filter((val: any) =>
-          ['起点', '终点'].includes(val.orderNodeName),
-        );
-        const requireNode = startAndEndInfo.some(
-          (val: any) =>
-            val.timeRequired != '1' || val.mileageRequired != '1' || val.addressRequired != '1',
-        );
+      // 生猪类运输订单洗消点必选
+      if (['2', '3', '5'].includes(orderInfo.orderType)) {
+        const requireNode = orderNode.some((val: any) => {
+          if (
+            orderVehicle.some((it: any) => it.carAttributeCode == '2') &&
+            ['起点', '终点'].includes(val.orderNodeName) &&
+            (val.timeRequired != '1' || val.mileageRequired != '1' || val.addressRequired != '1')
+          ) {
+            return true;
+          } else if (
+            val.orderNodeName == '洗消点' &&
+            (val.timeRequired != '1' ||
+              val.mileageRequired != '1' ||
+              val.addressRequired != '1' ||
+              val.orderGoodsRequired != '1' ||
+              val.attachmentRequired != '1')
+          ) {
+            return true;
+          } else {
+            return false;
+          }
+        });
         if (requireNode) {
-          return reject('请勾选起点与终点中的"时间"，"地点"，"里程"选项');
+          return reject('请勾选起点，终点或洗消点中的必选项');
         }
       }
       const noNodeName = orderNode.some((val: any) => !val.orderNodeName);

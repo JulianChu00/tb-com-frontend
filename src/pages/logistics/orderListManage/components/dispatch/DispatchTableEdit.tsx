@@ -12,6 +12,7 @@ import CustomCascader from '@/components/CascaderCustom';
 import { cloneDeep } from 'lodash';
 import { MAX_NODE_LIMIT } from '@/utils/common';
 import { getNewOneToMultiUnloadObj } from '../../utils';
+import { useState, useEffect } from 'react';
 
 const displayRender = (labels: string[]) => {
   const label = labels?.[labels?.length - 1];
@@ -37,8 +38,33 @@ export default function DispatchTableDetail(props: any) {
   const isRequired =
     isPigOrder &&
     orderVehicle.some((val: { carAttributeCode: string }) => val.carAttributeCode == '2'); // 生猪类运输订单且是天邦自营车辆需做必填校验
-  if (Object.keys(orderStatusObj || {}).length > 0) {
-    orderNode.forEach((ele: any) => {
+  const [dataSource, setDataSource] = useState([]);
+  // if (Object.keys(orderStatusObj || {}).length > 0) {
+  //   orderNode.forEach((ele: any) => {
+  //     if (
+  //       ele.nodeRequired == '1' &&
+  //       (orderStatusObj.dataStatus == '2' ||
+  //         (['1', '4'].includes(orderStatusObj.orderStatus) &&
+  //           ele.addressRequired === null &&
+  //           ele.attachmentRequired === null &&
+  //           ele.mileageRequired === null &&
+  //           ele.timeRequired === null &&
+  //           ele.orderGoodsRequired === null))
+  //     ) {
+  //       ele.addressRequired = 1;
+  //       ele.attachmentRequired = 1;
+  //       ele.mileageRequired = 1;
+  //       ele.timeRequired = 1;
+  //       if (['4', '5'].includes(ele.orderNodeCode) || (isPigOrder && ele.orderNodeCode == '3')) {
+  //         ele.orderGoodsRequired = 1;
+  //       }
+  //     }
+  //   });
+  // }
+  // const dataSource = orderNode;
+  useEffect(() => {
+    if (!Object.keys(orderStatusObj || {}).length) return;
+    const data = orderNode.map((ele: any) => {
       if (
         ele.nodeRequired == '1' &&
         (orderStatusObj.dataStatus == '2' ||
@@ -53,13 +79,14 @@ export default function DispatchTableDetail(props: any) {
         ele.attachmentRequired = 1;
         ele.mileageRequired = 1;
         ele.timeRequired = 1;
-        if (['4', '5'].includes(ele.orderNodeCode)) {
+        if (['4', '5'].includes(ele.orderNodeCode) || (isPigOrder && ele.orderNodeCode == '3')) {
           ele.orderGoodsRequired = 1;
         }
       }
+      return ele;
     });
-  }
-  const dataSource = orderNode;
+    setDataSource(data);
+  }, [isPigOrder, orderNode, orderStatusObj]);
 
   const checkboxOnChange = (value: boolean, id: any, key: string) => {
     const newData = cloneDeep(dataSource);
@@ -258,10 +285,10 @@ export default function DispatchTableDetail(props: any) {
         return (
           <Checkbox
             disabled={!editable}
-            defaultChecked={text}
+            checked={text == '1'}
             className={
-              isRequired &&
-              ['起点', '终点'].includes(record.orderNodeName) &&
+              ((isRequired && ['起点', '终点'].includes(record.orderNodeName)) ||
+                (isPigOrder && record.orderNodeName === '洗消点')) &&
               record.timeRequired != '1'
                 ? styles.nodeRequired
                 : ''
@@ -282,10 +309,10 @@ export default function DispatchTableDetail(props: any) {
         return (
           <Checkbox
             disabled={!editable}
-            defaultChecked={text}
+            checked={text == '1'}
             className={
-              isRequired &&
-              ['起点', '终点'].includes(record.orderNodeName) &&
+              ((isRequired && ['起点', '终点'].includes(record.orderNodeName)) ||
+                (isPigOrder && record.orderNodeName === '洗消点')) &&
               record.addressRequired != '1'
                 ? styles.nodeRequired
                 : ''
@@ -306,10 +333,10 @@ export default function DispatchTableDetail(props: any) {
         return (
           <Checkbox
             disabled={!editable}
-            defaultChecked={text}
+            checked={text == '1'}
             className={
-              isRequired &&
-              ['起点', '终点'].includes(record.orderNodeName) &&
+              ((isRequired && ['起点', '终点'].includes(record.orderNodeName)) ||
+                (isPigOrder && record.orderNodeName === '洗消点')) &&
               record.mileageRequired != '1'
                 ? styles.nodeRequired
                 : ''
@@ -330,7 +357,12 @@ export default function DispatchTableDetail(props: any) {
         return (
           <Checkbox
             disabled={!editable}
-            defaultChecked={text}
+            checked={text == '1'}
+            className={
+              isPigOrder && record.orderNodeName === '洗消点' && record.orderGoodsRequired != '1'
+                ? styles.nodeRequired
+                : ''
+            }
             onChange={(e) => {
               checkboxOnChange(e.target.checked, record.id, 'orderGoodsRequired');
             }}
@@ -347,7 +379,12 @@ export default function DispatchTableDetail(props: any) {
         return (
           <Checkbox
             disabled={!editable}
-            defaultChecked={text}
+            checked={text == '1'}
+            className={
+              isPigOrder && record.orderNodeName === '洗消点' && record.attachmentRequired != '1'
+                ? styles.nodeRequired
+                : ''
+            }
             onChange={(e) => {
               checkboxOnChange(e.target.checked, record.id, 'attachmentRequired');
             }}
