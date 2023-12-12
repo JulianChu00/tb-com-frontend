@@ -2358,14 +2358,8 @@ function PigTable(props: any, ref: any) {
     queryCarrierPigList({ calcStatus: abnormalStatus == 1 ? 2 : 1 });
   };
   const filterRental = () => {
-    if (rentalStatus == 1) {
-      setRentalStatus(2);
-      return;
-    }
-    if (!selectedRows?.length) {
-      message.error('请至少勾选一条数据后操作');
-      return;
-    }
+    setRentalStatus(rentalStatus == 1 ? 2 : 1);
+    if (rentalStatus == 1 || !selectedRows?.length) return;
     setLoading(true);
     const params = selectedRows.map((val: any) => {
       return {
