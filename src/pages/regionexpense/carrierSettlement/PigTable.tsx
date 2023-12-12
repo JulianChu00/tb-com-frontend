@@ -2529,7 +2529,7 @@ function PigTable(props: any, ref: any) {
               abnormalStatus={abnormalStatus}
               filterRental={filterRental}
               rentalStatus={rentalStatus}
-              deptId={currentUser?.user?.userName || currentUser?.user?.dept?.deptId}
+              userInfo={currentUser?.user}
             />
           )
         }
