@@ -423,6 +423,15 @@ export default function OrderListManage(props: any) {
         // },
       },
       {
+        title: '养户',
+        width: 140,
+        ellipsis: true,
+        align: 'center',
+        search: false,
+        dataIndex: 'unloadingPointContact',
+        hideInTable: hideColumns('unloadingPointContact'),
+      },
+      {
         title: '期望卸货日期',
         width: 108,
         ellipsis: true,
@@ -535,7 +544,7 @@ export default function OrderListManage(props: any) {
         align: 'center',
         dataIndex: 'dispatcher',
         search: false,
-        hideInTable: hideColumns('dispatcher'),
+        hideInTable: true,
         renderText: (text: any, record: any) => {
           return (
             <span>
@@ -1089,6 +1098,15 @@ export default function OrderListManage(props: any) {
       },
     },
     {
+      title: '养户',
+      width: 140,
+      ellipsis: true,
+      align: 'center',
+      search: false,
+      dataIndex: 'unloadingPointContact',
+      hideInTable: hideColumns('unloadingPointContact'),
+    },
+    {
       title: '期望卸货日期',
       width: 110,
       ellipsis: true,
@@ -1203,7 +1221,7 @@ export default function OrderListManage(props: any) {
       align: 'center',
       dataIndex: 'dispatcher',
       search: false,
-      hideInTable: hideColumns('dispatcher'),
+      hideInTable: true,
       renderText: (text: any, record: any) => {
         return (
           <span>
