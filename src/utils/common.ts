@@ -544,6 +544,12 @@ export const orderDisplayColumns = [
     exportTitle: '卸货场'
   },
   {
+    key: 'unloadingPointContact',
+    title: '养户',
+    description: '',
+    exportTitle: '养户'
+  },
+  {
     key: 'unloadingTime',
     title: '期望卸货日期',
     description: '',
@@ -561,12 +567,12 @@ export const orderDisplayColumns = [
     description: '',
     exportTitle: '是否加急'
   },
-  {
-    key: 'dispatcher',
-    title: '创建人',
-    description: '',
-    exportTitle: '创建人'
-  },
+  // {
+  //   key: 'dispatcher',
+  //   title: '创建人',
+  //   description: '',
+  //   exportTitle: '创建人'
+  // },
   {
     key: 'orderDate',
     title: '单据时间',

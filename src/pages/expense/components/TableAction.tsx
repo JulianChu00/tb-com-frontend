@@ -58,6 +58,9 @@ export const LeftStatusAction = (props: any) => {
     bizType,
     abnormalStatus,
     filterAbnormal,
+    rentalStatus,
+    filterRental,
+    userInfo,
   } = props;
   // 查询是否按照节点状态显示按钮
   const isShowBtnByStatus = (rows: any, status: any) => {
@@ -311,16 +314,19 @@ export const LeftStatusAction = (props: any) => {
         ''
       )}
       {(isZHBCheck || isCWBCheck) && !isOperate ? (
-        <Button
-          className={styles.tableActionBtn}
-          key="sapSave"
-          type="primary"
-          onClick={() => {
-            onSapSave({ buttonType: 'saveData' });
-          }}
-        >
-          保存数据
-        </Button>
+        <Tooltip title={rentalStatus == 2 ? '请先保存/取消合作包月分摊' : ''}>
+          <Button
+            className={styles.tableActionBtn}
+            key="sapSave"
+            type="primary"
+            disabled={rentalStatus == 2}
+            onClick={() => {
+              onSapSave({ buttonType: 'saveData' });
+            }}
+          >
+            保存数据
+          </Button>
+        </Tooltip>
       ) : (
         ''
       )}
@@ -332,6 +338,16 @@ export const LeftStatusAction = (props: any) => {
           onClick={filterAbnormal}
         >
           {abnormalStatus == 1 ? '筛选异常数据' : '退出异常数据筛选'}
+        </Button>
+      ) : null}
+      {rentalStatus && (userInfo?.userName == 'admin' || userInfo?.dept?.deptId == 201) ? (
+        <Button
+          className={styles.tableActionBtn}
+          key="filterRental"
+          type="primary"
+          onClick={filterRental}
+        >
+          {rentalStatus == 1 ? '合作包月分摊' : '保存/取消合作包月分摊'}
         </Button>
       ) : null}
       {/* <br /> */}

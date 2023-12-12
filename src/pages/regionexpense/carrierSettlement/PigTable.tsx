@@ -43,6 +43,7 @@ import {
   carrierPigRollback,
   carrierPigManuallyModify,
   carrierPigResetSettlement,
+  carrierPigModifyMonthlyAllocation,
 } from '@/services/Expense';
 import { getDQCheck, getDQCWBCheck, DEFAULT_FORMAT, combinationParams } from '../../expense/util';
 import { getCarList, getCompanyOrigin } from '@/services/Basic';
@@ -151,6 +152,7 @@ function PigTable(props: any, ref: any) {
   const [costModalOpen, setCostModalOpen] = useState(false);
   const [curRow, setCurRow] = useState({});
   const [abnormalStatus, setAbnormalStatus] = useState(1);
+  const [rentalStatus, setRentalStatus] = useState(1);
   const [resetLoading, setResetLoading] = useState(false); //重算loading
   const [saved, setSaved] = useState(false);
   const [location, setLocation] = useState({ pathname: '', query: {} });
@@ -250,7 +252,7 @@ function PigTable(props: any, ref: any) {
 
   // 组织查询、导出参数
   const getQueryParams = (pageProps?: any) => {
-    const formParams = formRef?.current?.getFieldsValue();
+    const formParams = formRef?.current?.getFieldsValue() || {};
     // 查询条件删除前后多余空格
     for (const key in formParams) {
       formParams[key] =
@@ -307,7 +309,7 @@ function PigTable(props: any, ref: any) {
 
   // 综合部、财务部、上传sap参数组织
   const getSubmitParams = (record?: DataType) => {
-    const formParams = formRef?.current?.getFieldsValue();
+    const formParams = formRef?.current?.getFieldsValue() || {};
     // 查询条件删除前后多余空格
     for (const key in formParams) {
       formParams[key] =
@@ -788,7 +790,7 @@ function PigTable(props: any, ref: any) {
   const handleInputChange = (val: any, name: string, id: React.Key) => {
     // 找出修改的这一行数据的初始值
     const currentRowInit: DataType | undefined = initTableData.find((it) => it.id === id);
-    const nameList = ['freightAttributionId', 'settleMonth', 'manageCompanyCode'];
+    const nameList = ['freightAttributionId', 'settleMonth', 'manageCompanyCode', 'rentalFee'];
     const new_tableData = tableData.map((item: DataType) => {
       // 修改账期、运费归属，管理公司
       if (nameList.includes(name)) {
@@ -1876,22 +1878,22 @@ function PigTable(props: any, ref: any) {
           search: false,
           hideInTable: hideColumns(displayColumns, 'rentalFee'),
           sorter: (a: any, b: any) => a.rentalFee - b.rentalFee,
-          // render: (text: string, record: any) => {
-          //   if (record.id === editRowkey) {
-          //     return (
-          //       <InputNumber
-          //         style={{ width: '100%' }}
-          //         value={text}
-          //         controls={false}
-          //         precision={2}
-          //         onChange={(value) => {
-          //           handleInputChange(value, 'rentalFee', record.id);
-          //         }}
-          //       />
-          //     );
-          //   }
-          //   return <span>{text}</span>;
-          // },
+          render: (text: string, record: any) => {
+            if (rentalStatus == 2) {
+              return (
+                <InputNumber
+                  style={{ width: '100%' }}
+                  value={text}
+                  controls={false}
+                  precision={2}
+                  onChange={(value) => {
+                    handleInputChange(value, 'rentalFee', record.id);
+                  }}
+                />
+              );
+            }
+            return <span>{text}</span>;
+          },
         },
         {
           title: '公里数补贴',
@@ -2142,18 +2144,25 @@ function PigTable(props: any, ref: any) {
           <div>
             <Space>
               {editRowkey === record.id && (isZHBCheck || isCWBCheck) ? (
-                <div
-                  style={{ color: 'red', cursor: 'pointer' }}
-                  onMouseLeave={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                  }}
-                  onClick={() => {
-                    handleSaveRow(record);
-                  }}
-                >
-                  保存
-                </div>
+                <Tooltip title={rentalStatus == 2 ? '请先保存/取消合作包月分摊' : ''}>
+                  <div
+                    style={
+                      rentalStatus == 2
+                        ? { color: 'rgba(0, 0, 0, 0.25)', cursor: 'not-allowed' }
+                        : { color: 'red', cursor: 'pointer' }
+                    }
+                    onMouseLeave={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                    }}
+                    onClick={() => {
+                      if (rentalStatus == 2) return;
+                      handleSaveRow(record);
+                    }}
+                  >
+                    保存
+                  </div>
+                </Tooltip>
               ) : (
                 ''
               )}
@@ -2348,6 +2357,31 @@ function PigTable(props: any, ref: any) {
     setAbnormalStatus(abnormalStatus == 1 ? 2 : 1);
     queryCarrierPigList({ calcStatus: abnormalStatus == 1 ? 2 : 1 });
   };
+  const filterRental = () => {
+    setRentalStatus(rentalStatus == 1 ? 2 : 1);
+    if (rentalStatus == 1 || !selectedRows?.length) return;
+    setLoading(true);
+    const params = selectedRows.map((val: any) => {
+      return {
+        settleNo: val.settleNo,
+        rentalFee: val.rentalFee,
+        settleId: val.settleId,
+      };
+    });
+    carrierPigModifyMonthlyAllocation(params)
+      .then((res: any) => {
+        if (res.code == 200) {
+          message.success('合作包月分摊批量修改成功');
+          refreshData();
+          setRentalStatus(1);
+        } else {
+          message.error(res.msg || '合作包月分摊批量修改失败');
+        }
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  };
   const onTransferChange = (nextTargetKeys: string[]) => {
     setTargetKeys(nextTargetKeys);
     const new_displayColumns = regionCarrierPigDisplayColumns.filter(
@@ -2493,6 +2527,9 @@ function PigTable(props: any, ref: any) {
               bizType="生猪"
               filterAbnormal={filterAbnormal}
               abnormalStatus={abnormalStatus}
+              filterRental={filterRental}
+              rentalStatus={rentalStatus}
+              userInfo={currentUser?.user}
             />
           )
         }
