@@ -2357,30 +2357,45 @@ function PigTable(props: any, ref: any) {
     setAbnormalStatus(abnormalStatus == 1 ? 2 : 1);
     queryCarrierPigList({ calcStatus: abnormalStatus == 1 ? 2 : 1 });
   };
-  const filterRental = () => {
-    setRentalStatus(rentalStatus == 1 ? 2 : 1);
-    if (rentalStatus == 1 || !selectedRows?.length) return;
-    setLoading(true);
-    const params = selectedRows.map((val: any) => {
-      return {
-        settleNo: val.settleNo,
-        rentalFee: val.rentalFee,
-        settleId: val.settleId,
-      };
-    });
-    carrierPigModifyMonthlyAllocation(params)
-      .then((res: any) => {
-        if (res.code == 200) {
-          message.success('合作包月分摊批量修改成功');
-          refreshData();
-          setRentalStatus(1);
-        } else {
-          message.error(res.msg || '合作包月分摊批量修改失败');
-        }
-      })
-      .finally(() => {
-        setLoading(false);
+  const filterRental = (type: string) => {
+    if (type == 'start') {
+      setRentalStatus(2);
+    } else if (type == 'save') {
+      if (!selectedRows?.length) {
+        message.error('请至少勾选一条数据后操作');
+        return;
+      }
+      Modal.confirm({
+        title: '操作确认',
+        content: '确认进行合作包月分摊批量修改吗',
+        onOk() {
+          setLoading(true);
+          const params = selectedRows.map((val: any) => {
+            return {
+              settleNo: val.settleNo,
+              rentalFee: val.rentalFee,
+              settleId: val.settleId,
+            };
+          });
+          carrierPigModifyMonthlyAllocation(params)
+            .then((res: any) => {
+              if (res.code == 200) {
+                message.success('合作包月分摊批量修改成功');
+                refreshData();
+                setRentalStatus(1);
+              } else {
+                message.error(res.msg || '合作包月分摊批量修改失败');
+              }
+            })
+            .finally(() => {
+              setLoading(false);
+            });
+        },
+        onCancel() {},
       });
+    } else {
+      setRentalStatus(1);
+    }
   };
   const onTransferChange = (nextTargetKeys: string[]) => {
     setTargetKeys(nextTargetKeys);

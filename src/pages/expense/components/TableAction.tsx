@@ -341,14 +341,38 @@ export const LeftStatusAction = (props: any) => {
         </Button>
       ) : null}
       {rentalStatus && (userInfo?.userName == 'admin' || userInfo?.dept?.deptId == 201) ? (
-        <Button
-          className={styles.tableActionBtn}
-          key="filterRental"
-          type="primary"
-          onClick={filterRental}
-        >
-          {rentalStatus == 1 ? '合作包月分摊' : '保存/取消合作包月分摊'}
-        </Button>
+        rentalStatus == 1 ? (
+          <Button
+            className={styles.tableActionBtn}
+            key="startFilterRental"
+            type="primary"
+            style={{ backgroundColor: '#e6a23c', borderColor: '#e6a23c' }}
+            onClick={() => filterRental('start')}
+          >
+            合作包月分摊
+          </Button>
+        ) : (
+          <>
+            <Button
+              className={styles.tableActionBtn}
+              key="saveFilterRental"
+              type="primary"
+              style={{ backgroundColor: '#e6a23c', borderColor: '#e6a23c' }}
+              onClick={() => filterRental('save')}
+            >
+              保存
+            </Button>
+            <Button
+              className={styles.tableActionBtn}
+              key="cancelFilterRental"
+              type="primary"
+              style={{ backgroundColor: '#e6a23c', borderColor: '#e6a23c' }}
+              onClick={() => filterRental('cancel')}
+            >
+              取消
+            </Button>
+          </>
+        )
       ) : null}
       {/* <br /> */}
       {/* <span className={styles.remark}>
