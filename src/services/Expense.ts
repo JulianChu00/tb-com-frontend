@@ -55,6 +55,10 @@ export const carrierPigSapSave = async (data: any) => {
 export const carrierPigSapShare = async (data: any) => {
   return await apiPost(`/logistics/settle/carrier/pig/share`, data);
 };
+// 合作包月分摊批量修改
+export const carrierPigModifyMonthlyAllocation = async (data: any) => {
+  return await apiPost(`/logistics/settle/carrier/pig/modifyMonthlyAllocation`, data);
+};
 // 批量导入
 export const carrierBatchPigImport = async (data: any) => {
   return await apiPost(`/logistics/settle/carrier/pig/batchImport`, data);
@@ -136,6 +140,10 @@ export const carrierFeedSapSave = async (data: any) => {
 export const carrierFeedSapShare = async (data: any) => {
   return await apiPost(`/logistics/settle/carrier/feed/share`, data);
 };
+// 合作包月分摊批量修改
+export const carrierFeedModifyMonthlyAllocation = async (data: any) => {
+  return await apiPost(`/logistics/settle/carrier/feed/modifyMonthlyAllocation`, data);
+};
 // 再次修订
 export const carrierFeedRollback = async (data: any) => {
   return await apiPost(`/logistics/settle/carrier/feed/rollback`, data);
@@ -216,6 +224,10 @@ export const customerPigSapSave = async (data: any) => {
 //包月费用分摊
 export const customerPigSapShare = async (data: any) => {
   return await apiPost(`/logistics/settle/customer/pig/share`, data);
+};
+// 合作包月分摊批量修改
+export const customerPigModifyMonthlyAllocation = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/pig/modifyMonthlyAllocation`, data);
 };
 // 再次修订
 export const customerPigRollback = async (data: any) => {
@@ -309,6 +321,10 @@ export const customerFeedSapSave = async (data: any) => {
 //包月费用分摊
 export const customerFeedSapShare = async (data: any) => {
   return await apiPost(`/logistics/settle/customer/feed/share`, data);
+};
+// 合作包月分摊批量修改
+export const customerFeedModifyMonthlyAllocation = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/feed/modifyMonthlyAllocation`, data);
 };
 // 再次修订
 export const customerFeedRollback = async (data: any) => {

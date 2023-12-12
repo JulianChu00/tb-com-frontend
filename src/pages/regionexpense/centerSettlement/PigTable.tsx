@@ -229,7 +229,7 @@ function PigTable(props: any, ref: any) {
 
   // 组织查询、导出参数
   const getQueryParams = (pageProps?: any) => {
-    const formParams = formRef?.current?.getFieldsValue();
+    const formParams = formRef?.current?.getFieldsValue() || {};
     // 查询条件删除前后多余空格
     for (const key in formParams) {
       formParams[key] =
@@ -291,7 +291,7 @@ function PigTable(props: any, ref: any) {
 
   // 综合部、财务部、上传sap参数组织
   const getSubmitParams = (record?: DataType) => {
-    const formParams = formRef?.current?.getFieldsValue();
+    const formParams = formRef?.current?.getFieldsValue() || {};
     // 查询条件删除前后多余空格
     for (const key in formParams) {
       formParams[key] =
