@@ -3,11 +3,12 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-18 09:48:50
- * @LastEditTime: 2023-11-08 09:21:21
+ * @LastEditTime: 2023-11-08 10:01:14
  */
 import React, { useEffect, useState } from 'react';
-import { Button, Space, Modal, message, Tooltip } from 'antd';
+import { Button, Space, Modal, message, Tooltip, Popconfirm, Transfer, Tree } from 'antd';
 import styles from '../expenseStyle.less';
+import type { DataNode } from 'antd/es/tree';
 import {
   carrierPigSapShare,
   carrierFeedSapShare,
@@ -24,7 +25,8 @@ import { downloadUrl } from '@/utils/utils';
 import { ExportDataModal } from './SettlementExportModal';
 import TipsTable from './TipsTable';
 import CreateOA from '@/pages/regionexpense/components/CreateOA';
-import { FullscreenExitOutlined, FullscreenOutlined } from '@ant-design/icons';
+import { FullscreenExitOutlined, FullscreenOutlined, SettingOutlined } from '@ant-design/icons';
+import { orderDisplayColumns } from '@/utils/common';
 
 const { confirm } = Modal;
 const confirmText = {
@@ -56,6 +58,9 @@ export const LeftStatusAction = (props: any) => {
     bizType,
     abnormalStatus,
     filterAbnormal,
+    rentalStatus,
+    filterRental,
+    userInfo,
   } = props;
   // 查询是否按照节点状态显示按钮
   const isShowBtnByStatus = (rows: any, status: any) => {
@@ -132,10 +137,10 @@ export const LeftStatusAction = (props: any) => {
   };
   // 重新结算、再次修订弹窗
   const handleResetConfirm = (key: string) => {
-      if (key === 'resettlement' && !selectedRows?.length) {
-        message.error('请至少选择一条数据');
-        return;
-      }
+    // if (key === 'resettlement' && !selectedRows?.length) {
+    //   message.error('请至少选择一条数据');
+    //   return;
+    // }
     confirm({
       title: `批量${confirmText[key].title}`,
       content: (
@@ -191,18 +196,21 @@ export const LeftStatusAction = (props: any) => {
   return (
     <div>
       {['regionCarrier', 'regionCenter'].includes(from) ? (
-        <CreateOA
-          style={{ marginBottom: 10 }}
-          selectedRows={selectedRows}
-          defaultRadioValue={paymentFlag}
-          onRadioChange={(val) => setPaymentFlag(val)}
-          from={from}
-          confirm={refreshData}
-          bizType={bizType}
-          beforeSubmit={() => onSapSave({ buttonType: 'createOA' })}
-        />
+        <>
+          <CreateOA
+            style={{ marginBottom: 10 }}
+            selectedRows={selectedRows}
+            defaultRadioValue={paymentFlag}
+            onRadioChange={(val) => setPaymentFlag(val)}
+            from={from}
+            confirm={refreshData}
+            bizType={bizType}
+            beforeSubmit={() => onSapSave({ buttonType: 'createOA' })}
+          />
+          <br />
+        </>
       ) : null}
-      <br />
+
       {/* 综合部物流专员、管理员*/}
       {isOperate ? (
         ''
@@ -306,16 +314,19 @@ export const LeftStatusAction = (props: any) => {
         ''
       )}
       {(isZHBCheck || isCWBCheck) && !isOperate ? (
-        <Button
-          className={styles.tableActionBtn}
-          key="sapSave"
-          type="primary"
-          onClick={() => {
-            onSapSave({ buttonType: 'saveData' });
-          }}
-        >
-          保存数据
-        </Button>
+        <Tooltip title={rentalStatus == 2 ? '请先保存/取消合作包月分摊' : ''}>
+          <Button
+            className={styles.tableActionBtn}
+            key="sapSave"
+            type="primary"
+            disabled={rentalStatus == 2}
+            onClick={() => {
+              onSapSave({ buttonType: 'saveData' });
+            }}
+          >
+            保存数据
+          </Button>
+        </Tooltip>
       ) : (
         ''
       )}
@@ -328,6 +339,40 @@ export const LeftStatusAction = (props: any) => {
         >
           {abnormalStatus == 1 ? '筛选异常数据' : '退出异常数据筛选'}
         </Button>
+      ) : null}
+      {rentalStatus && (userInfo?.userName == 'admin' || userInfo?.dept?.deptId == 201) ? (
+        rentalStatus == 1 ? (
+          <Button
+            className={styles.tableActionBtn}
+            key="startFilterRental"
+            type="primary"
+            style={{ backgroundColor: '#e6a23c', borderColor: '#e6a23c' }}
+            onClick={() => filterRental('start')}
+          >
+            合作包月分摊
+          </Button>
+        ) : (
+          <>
+            <Button
+              className={styles.tableActionBtn}
+              key="saveFilterRental"
+              type="primary"
+              style={{ backgroundColor: '#e6a23c', borderColor: '#e6a23c' }}
+              onClick={() => filterRental('save')}
+            >
+              保存
+            </Button>
+            <Button
+              className={styles.tableActionBtn}
+              key="cancelFilterRental"
+              type="primary"
+              style={{ backgroundColor: '#e6a23c', borderColor: '#e6a23c' }}
+              onClick={() => filterRental('cancel')}
+            >
+              取消
+            </Button>
+          </>
+        )
       ) : null}
       {/* <br /> */}
       {/* <span className={styles.remark}>
@@ -354,37 +399,13 @@ export const RightNormalAction = (props: any) => {
     AHregion,
     deptId,
     isOperate,
-    tableRender,
+    displayCol,
+    targetKeys,
+    onTransferChange,
   } = props;
   const [loading, setLoading] = useState(false);
   const [sapShareloading, setSapShareloading] = useState(false);
   const [fullScreen, setFullScreen] = useState(false);
-  useEffect(() => {
-    document?.addEventListener('fullscreenchange', function (e) {
-      setFullScreen(!!document.fullscreenElement);
-    });
-    // 兼容谷歌
-    document?.addEventListener('webkitfullscreenchange', function (e) {
-      /*code*/
-      setFullScreen(!!document.fullscreenElement);
-    });
-    // 兼容火狐
-    document?.addEventListener('mozfullscreenchange', function (e) {
-      /*code*/
-      setFullScreen(!!document.fullscreenElement);
-    });
-    // 兼容IE
-    document?.addEventListener('MSFullscreenChange', function (e) {
-      /*code*/
-      setFullScreen(!!document.fullscreenElement);
-    });
-    return () => {
-      document?.removeEventListener('fullscreenchange', () => {});
-      document?.removeEventListener('webkitfullscreenchange', () => {});
-      document?.removeEventListener('mozfullscreenchange', () => {});
-      document?.removeEventListener('MSFullscreenChange', () => {});
-    };
-  }, []);
 
   // 包月分摊接口
   const sapShareFun = {
@@ -576,27 +597,14 @@ export const RightNormalAction = (props: any) => {
       }
     });
   };
-  const handleFullScreen = () => {
-    if (fullScreen) {
-      document?.exitFullscreen?.();
-      //兼容火狐
-      document?.mozCancelFullScreen?.();
-      //兼容谷歌等
-      document?.webkitExitFullscreen?.();
-      //兼容IE
-      document?.msExitFullscreen?.();
-    } else {
-      document?.documentElement?.RequestFullScreen?.();
-      //兼容火狐
-      document?.documentElement?.mozRequestFullScreen?.();
-      //兼容谷歌等可以webkitRequestFullScreen也可以webkitRequestFullscreen
-      document?.documentElement?.webkitRequestFullScreen?.();
-      //兼容IE,只能写msRequestFullscreen
-      document?.documentElement?.msRequestFullscreen?.();
-    }
-    // setFullScreen(!fullScreen);
-    // tableRender?.();
-  };
+  const isChecked = (selectedKeys: (string | number)[], eventKey: string | number) =>
+    selectedKeys.includes(eventKey);
+  const generateTree = (treeNodes: DataNode[] = [], checkedKeys: string[] = []): DataNode[] =>
+    treeNodes.map(({ children, ...props }) => ({
+      ...props,
+      disabled: checkedKeys.includes(props.key as string),
+      children: generateTree(children, checkedKeys),
+    }));
   return (
     <Space>
       {/* 财务数据导出 */}
@@ -672,11 +680,25 @@ export const RightNormalAction = (props: any) => {
       ) : (
         ''
       )}
-      <Tooltip title={fullScreen ? '退出全屏' : '全屏展示'}>
-        <Button
-          icon={fullScreen ? <FullscreenExitOutlined /> : <FullscreenOutlined />}
-          onClick={handleFullScreen}
-        />
+      <Tooltip title="自定义列">
+        <Popconfirm
+          key="setting"
+          icon={<></>}
+          placement="bottomRight"
+          showCancel={false}
+          title={
+            <Transfer
+              dataSource={displayCol}
+              listStyle={{ height: 470, width: 220 }}
+              titles={['显示列', '隐藏列']}
+              targetKeys={targetKeys}
+              onChange={onTransferChange}
+              render={(item) => item.title}
+            />
+          }
+        >
+          <Button type="link" size="large" icon={<SettingOutlined />} />
+        </Popconfirm>
       </Tooltip>
     </Space>
   );

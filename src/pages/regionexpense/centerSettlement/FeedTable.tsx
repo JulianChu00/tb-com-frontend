@@ -1,15 +1,22 @@
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
-import { Button, InputRef, Table } from 'antd';
+import type { InputRef } from 'antd';
+import { Button, Table } from 'antd';
 import type { BaseSelectRef } from 'rc-select';
 import { Modal, Select, Tooltip, message, InputNumber, Spin, Input } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
-import { history, useActivate } from 'umi';
+import { history, Prompt, useActivate, useModel } from 'umi';
 import ProTable from '@ant-design/pro-table';
 import styles1 from '@/pages/commonStyle.less';
 import styles from '../../expense/expenseStyle.less';
 import moment from 'moment';
-import { openNewRoute, replaceRouteUrl } from '@/utils/utils';
+import {
+  compareFunc,
+  hideColumns,
+  hideParentColumns,
+  openNewRoute,
+  replaceRouteUrl,
+} from '@/utils/utils';
 import { isAHRegion } from '../utils';
 import { DEFAULT_ROLE } from '../common';
 
@@ -41,84 +48,19 @@ import { getCarList, getCompanyOrigin } from '@/services/Basic';
 import { queryAllCompany } from '@/services/Freight';
 import { getRolesAuthority } from '@/utils/utils';
 import CreateOA from '../components/CreateOA';
-import { cloneDeep } from 'lodash';
-import { getSapCostCenterList } from '@/services/Logistics';
-import { DATE_RANGE } from '@/utils/common';
+import { cloneDeep, differenceBy, differenceWith, filter } from 'lodash';
+import { dynamicTableSave, getSapCostCenterList, listByTableName } from '@/services/Logistics';
+import {
+  DATE_RANGE,
+  regionCenterFeedDisplayColumns,
+  SETTLE_EXPORT_CARRIER_FEED,
+} from '@/utils/common';
+import type { TransferItem } from 'antd/lib/transfer';
+import type { DataType } from '@/type';
+import { getAllLevelLoadingFactory } from '@/services/Common';
 
 const align = 'center';
 
-interface DataType {
-  id: React.Key;
-  bizTypeCode: number;
-  bizTypeDesc: string;
-  carChildPropertyCode: number;
-  carChildPropertyDesc: string;
-  carParentPropertyCode: number;
-  carParentPropertyDesc: string;
-  carTypeCode: number;
-  carTypeDesc: string;
-  carWashingFee: number;
-  carrierId: number;
-  carrierName: string;
-  cateringFee: number;
-  createBy: string;
-  createTime: string;
-  debitCreditInvoiceCode: string;
-  delFlag: number;
-  deptId: number;
-  deptName: string;
-  emptyFee: number;
-  feeCalcFactorId: number;
-  feeCalcResultId: number;
-  feeCalcType: string;
-  freightAttributionId: number;
-  freightAttributionName: string;
-  freightUnitPrice: number;
-  fuelInAdvance: number;
-  goodsName: string;
-  goodsQuantity: number;
-  heavyHighToll: number;
-  heavyVehicleMileage: number;
-  heavyVehicleToll: number;
-  hotelExpense: number;
-  idleExpenses: number;
-  lossPenalty: number;
-  maintenanceCost: number;
-  mileageFee: number;
-  navigationMileage: number;
-  numberOfPigs: number;
-  orderNo: string;
-  otherExpenses: number;
-  plateNumber: string;
-  remark: string;
-  rentalFee: number;
-  settleNo: string;
-  settleTime: string;
-  settleTypeCode: number;
-  settleTypeDesc: number;
-  settlementMileage: number;
-  shuntingFee: number;
-  stateCode: number;
-  stateDesc: string;
-  stateOperateTime: string;
-  status: number;
-  subsidyFee: number;
-  tollInAdvance: number;
-  tonnageFreight: number;
-  total: number;
-  totalMileage: number;
-  transportOrderNo: string;
-  updateBy: string;
-  updateTime: string;
-  ureaFee: number;
-  ventingFee: number;
-  deathQuantity: number;
-  deathRemark: number;
-  lackQuantity: number;
-  goodsInfoJson: string | null;
-  calcProcess: string;
-  calcStatus: string;
-}
 // 格式化字典接口数据成valueEnum格式（对象格式）
 function formatDictData(data: any) {
   const obj = {};
@@ -136,6 +78,7 @@ function formatCompanyData(data: any) {
 }
 let timeout: ReturnType<typeof setTimeout> | null;
 let currentValue: string;
+
 function FeedTable(props: any, ref: any) {
   const { depId, depName, stateCodeList, from, settleNo } = history.location?.query;
 
@@ -150,7 +93,8 @@ function FeedTable(props: any, ref: any) {
   const inputRef = useRef<InputRef>(null);
   const selectRef = useRef<BaseSelectRef>(null);
 
-  const { currentUser, activeKey } = props;
+  const { initialState } = useModel('@@initialState');
+  const currentUser = initialState?.currentUser;
   const currentUserRole = currentUser.roles || [];
   const currentUserDepts = currentUser.depts || [];
 
@@ -198,7 +142,39 @@ function FeedTable(props: any, ref: any) {
   const [manualCalculationVisible, setManualCalculationVisible] = useState(false); //人工计算弹窗
   const [nodeModalVisible, setNodeModalVisible] = useState(false); //节点信息弹窗
   const [selectRowItem, setSelectRowItem] = useState({}); //当前点击数据Id
+  const [saved, setSaved] = useState(false);
+  const [location, setLocation] = useState({ pathname: '', query: {} });
+  const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
+  const [targetKeys, setTargetKeys] = useState([]);
+  const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState<any>([]);
+  const [unloadingFarm, setUnloadingFarm] = useState<any>([]);
+  const [loadingFarm, setLoadingFarm] = useState<any>([]);
 
+  const getDisplayCol = () => {
+    listByTableName({ tableName: 'settle_region_center_feed' }).then((res: any) => {
+      if (res.code != 200) {
+        message.error(res.msg);
+        setDisplayColumns(regionCenterFeedDisplayColumns);
+        return;
+      }
+      const disCol = res.rows?.length ? res.rows : regionCenterFeedDisplayColumns;
+      setDisplayColumns(disCol);
+      const hideCol: any = differenceBy(regionCenterFeedDisplayColumns, disCol, 'key')?.map(
+        (val) => val.key,
+      );
+      setTargetKeys(hideCol);
+    });
+  };
+  // 获取所有装卸货厂
+  const getAllFactory = () => {
+    getAllLevelLoadingFactory().then((res: any) => {
+      if (res.code === 200) {
+        setAllLevelLoadingFactory(res.data);
+      } else {
+        setAllLevelLoadingFactory([]);
+      }
+    });
+  };
   // 获取承运商下拉
   const queryCarrierList = () => {
     getCarrierList({ pageNum: 1, pageSize: 999999 }).then((res: any) => {
@@ -215,7 +191,7 @@ function FeedTable(props: any, ref: any) {
   };
 
   const getQueryParams = (pageProps?: any) => {
-    const formParams = formRef?.current?.getFieldsValue();
+    const formParams = formRef?.current?.getFieldsValue() || {};
     // 查询条件删除前后多余空格
     for (const key in formParams) {
       formParams[key] =
@@ -231,6 +207,9 @@ function FeedTable(props: any, ref: any) {
       transportCreateTime,
       settleMonth,
       loadingTime,
+      costCenter,
+      loadingFarm: loadingFarmValue,
+      unloadingFarm: unloadingFarmValue,
       ...restParams
     } = formParams;
     const { pageNum, pageSize } = pageParams;
@@ -261,6 +240,9 @@ function FeedTable(props: any, ref: any) {
         Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
       paymentFlag,
       calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
+      costCenter: costCenter && costCenter.map((val: any) => val.label)?.toString(),
+      loadingFarm: loadingFarmValue ? loadingFarm?.slice(-1)?.[0]?.label : undefined,
+      unloadingFarm: unloadingFarmValue ? unloadingFarm?.slice(-1)?.[0]?.label : undefined,
     };
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
@@ -302,6 +284,8 @@ function FeedTable(props: any, ref: any) {
   // 重置列表
   const handleReset = () => {
     tableRef?.current?.reset();
+    setLoadingFarm([]);
+    setUnloadingFarm([]);
     handlePageParams({
       pageNum: 1,
       pageSize: 20,
@@ -329,24 +313,41 @@ function FeedTable(props: any, ref: any) {
     });
   };
   useEffect(() => {
+    getDisplayCol();
     queryCarrierFeedList();
     queryCarrierList();
     queryCarCodeList();
+    getAllFactory();
     getListByDict();
     getAllCarrier();
     getCompanyList();
     setTimeout(() => {
-      setYData(getResidueHeightByDOMRect(activeKey));
+      setYData(getResidueHeightByDOMRect());
     }, 0);
+    const timer = setInterval(() => {
+      // 5分钟保存一次页面
+      handleSapSave({ buttonType: 'saveData' });
+    }, 1000 * 60 * 5);
+    return () => {
+      clearTimeout(timer);
+    };
   }, []);
   useEffect(() => {
     if (from) {
-      formRef.current?.setFieldsValue({ stateDesc: stateCodeList?.split(','), settleNo });
+      formRef?.current?.setFieldsValue({ stateDesc: stateCodeList?.split(','), settleNo });
       replaceRouteUrl();
     }
     refreshData();
     return () => {};
   }, [from, stateCodeList, settleNo, paymentFlag]);
+  useEffect(() => {
+    if (location.pathname) {
+      history.push({
+        pathname: location.pathname,
+        query: location.query,
+      });
+    }
+  }, [location]);
   // 获取所属公司
   const getCompanyList = async () => {
     const res: any = (await getCompanyOrigin()) || {};
@@ -384,14 +385,24 @@ function FeedTable(props: any, ref: any) {
   };
   // 导出
   const handleDownLoadData = () => {
+    const targetItem = regionCenterFeedDisplayColumns.filter((val: any) =>
+      targetKeys.includes(val.key),
+    );
+    const new_list = differenceWith(
+      SETTLE_EXPORT_CARRIER_FEED,
+      targetItem,
+      (arrVal: any, othVal: any) => othVal.exportTitle.split(',').some((it: any) => it === arrVal),
+    );
     const queryParams = getQueryParams();
     queryParams.pageSize = 99999999;
     queryParams.pageNum = 1;
+    queryParams.columnList = new_list.toString();
     setExportLoading(true);
     let params = queryParams;
     if (selectedRowKeys && selectedRowKeys.length) {
       params = {
         settleIdList: selectedRowKeys.join(','),
+        columnList: new_list.toString(),
       };
     }
     exportData(
@@ -413,7 +424,7 @@ function FeedTable(props: any, ref: any) {
   };
   // 综合部、财务部、上传sap参数组织
   const getSubmitParams = (record?: DataType) => {
-    const formParams = formRef?.current?.getFieldsValue();
+    const formParams = formRef?.current?.getFieldsValue() || {};
     // 查询条件删除前后多余空格
     for (const key in formParams) {
       formParams[key] =
@@ -428,6 +439,9 @@ function FeedTable(props: any, ref: any) {
       plateNumber,
       settleMonth,
       loadingTime,
+      costCenter,
+      loadingFarm: loadingFarmValue,
+      unloadingFarm: unloadingFarmValue,
       ...restParams
     } = formParams;
     const newCalcStatus = abnormalStatus || 1;
@@ -449,6 +463,9 @@ function FeedTable(props: any, ref: any) {
         transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
       paymentFlag,
       calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
+      costCenter: costCenter && costCenter.map((val: any) => val.label)?.toString(),
+      loadingFarm: loadingFarmValue ? loadingFarm?.slice(-1)?.[0]?.label : undefined,
+      unloadingFarm: unloadingFarmValue ? unloadingFarm?.slice(-1)?.[0]?.label : undefined,
     };
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
@@ -544,7 +561,7 @@ function FeedTable(props: any, ref: any) {
     // 保存操作当前行
     if (record && record.id) {
       // 找出当前行数据的初始数据
-      const currentRowInitData = initTableData.find((it) => it.id === record.id);
+      const currentRowInitData: any = initTableData.find((it) => it.id === record.id);
       const {
         freightAttributionName,
         totalMileage,
@@ -713,6 +730,10 @@ function FeedTable(props: any, ref: any) {
         };
       }
     });
+    if (selectedRowKeys.length) {
+      const filteredObjs = new_tableData.filter((obj) => selectedRowKeys.includes(obj.id));
+      setSelectedRows(filteredObjs);
+    }
     setTableData(new_tableData);
   };
   // 修改goodsInfoJson
@@ -824,6 +845,7 @@ function FeedTable(props: any, ref: any) {
     setSelectedRows(selectedRows);
   };
   const rowSelection = {
+    fixed: true,
     selectedRowKeys,
     onChange: onSelectChange,
   };
@@ -902,6 +924,14 @@ function FeedTable(props: any, ref: any) {
       }
     });
   };
+  // 选择装货场
+  const changeLoadingFarm = (values: any, option: any) => {
+    setLoadingFarm(option);
+  };
+  // 选择卸货场
+  const changeUnloadingFarm = (values: any, option: any) => {
+    setUnloadingFarm(option);
+  };
   const columns = [
     {
       title: '账期',
@@ -918,6 +948,9 @@ function FeedTable(props: any, ref: any) {
         ranges: { ...DATE_RANGE },
       },
       order: 16,
+      hideInTable: hideColumns(displayColumns, 'settleMonth'),
+      sorter: (a: any, b: any) =>
+        new Date(a.settleMonth || null).getTime() - new Date(b.settleMonth || null).getTime(),
       render: (text: string, record: any) => {
         return <span>{record.settleMonth ? moment(record.settleMonth).format('YY-MM') : ''}</span>;
       },
@@ -936,6 +969,31 @@ function FeedTable(props: any, ref: any) {
       align: align,
       ellipsis: true,
       // fixed: 'left',
+      hideInTable: hideColumns(displayColumns, 'costCenter'),
+      sorter: (a: any, b: any) => compareFunc(a.costCenter, b.costCenter),
+      renderFormItem: () => {
+        return (
+          <Select
+            style={{ width: '100%' }}
+            placeholder="支持模糊查询选择"
+            showSearch
+            labelInValue
+            allowClear
+            defaultActiveFirstOption={false}
+            showArrow={false}
+            mode="multiple"
+            maxTagCount={1}
+            filterOption={(input, option) =>
+              (option?.labelInValue ?? '').toLowerCase().includes(input.toLowerCase())
+            }
+            onSearch={(value) => handleSearch(value, {})}
+            notFoundContent={fetching ? <Spin size="small" /> : null}
+            fieldNames={{ label: 'costCenter', value: 'costCenterCode' }}
+            optionLabelProp="costCenter"
+            options={options}
+          />
+        );
+      },
       render: (text: string, record: any, index: number) => {
         return (
           // <Select
@@ -983,6 +1041,7 @@ function FeedTable(props: any, ref: any) {
       key: 'settleNo',
       width: 150,
       align: align,
+      hideInTable: hideColumns(displayColumns, 'settleNo'),
       render: (text: string, record: DataType) => {
         const { carChildPropertyCode, calcStatus } = record;
         if (calcStatus !== '正常') {
@@ -1012,6 +1071,8 @@ function FeedTable(props: any, ref: any) {
       align: align,
       width: 150,
       ellipsis: true,
+      search: false,
+      hideInTable: hideColumns(displayColumns, 'debitCreditInvoiceCode'),
     },
     {
       title: '运输单号',
@@ -1020,6 +1081,7 @@ function FeedTable(props: any, ref: any) {
       align: align,
       width: 150,
       search: false,
+      hideInTable: hideColumns(displayColumns, 'transportOrderNo'),
       render: (text: string, record: any) => {
         const {
           transportOrderTime,
@@ -1082,6 +1144,8 @@ function FeedTable(props: any, ref: any) {
           (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
       },
       valueEnum: carCodeList,
+      hideInTable: hideColumns(displayColumns, 'plateNumber'),
+      sorter: (a: any, b: any) => a.plateNumber - b.plateNumber,
     },
     {
       title: '运费归属',
@@ -1100,6 +1164,8 @@ function FeedTable(props: any, ref: any) {
         optionFilterProp: 'children',
         filterOption: (input: any, option: any) => (option?.label ?? '').includes(input),
       },
+      hideInTable: hideColumns(displayColumns, 'freightAttributionIdList'),
+      sorter: (a: any, b: any) => compareFunc(a.freightAttributionName, b.freightAttributionName),
       render: (text: string, record: any) => {
         // 综合部和财务部能修改
         const isZHBChange = isZHBCheck && record.id === editRowkey; //综合部
@@ -1126,6 +1192,55 @@ function FeedTable(props: any, ref: any) {
       },
     },
     {
+      title: '装货场',
+      dataIndex: 'loadingFarm',
+      key: 'loadingFarm',
+      width: 180,
+      ellipsis: true,
+      align: align,
+      search: false,
+      hideInTable: hideColumns(displayColumns, 'loadingFarm'),
+      sorter: (a: any, b: any) => compareFunc(a.loadingFarm, b.loadingFarm),
+    },
+    {
+      title: '卸货场',
+      dataIndex: 'unloadingFarm',
+      key: 'unloadingFarm',
+      width: 180,
+      ellipsis: true,
+      align: align,
+      search: false,
+      hideInTable: hideColumns(displayColumns, 'unloadingFarm'),
+      sorter: (a: any, b: any) => compareFunc(a.unloadingFarm, b.unloadingFarm),
+    },
+    {
+      title: '装货日期',
+      dataIndex: 'loadingPointTime',
+      key: 'loadingPointTime',
+      width: 110,
+      ellipsis: true,
+      align: align,
+      search: false,
+      hideInTable: hideColumns(displayColumns, 'loadingPointTime'),
+      sorter: (a: any, b: any) =>
+        new Date(a.loadingPointTime || null).getTime() -
+        new Date(b.loadingPointTime || null).getTime(),
+      render: (text: string, record: any) => {
+        const date = record.loadingPointTime
+          ? moment(record.loadingPointTime).format(DEFAULT_FORMAT)?.split(' ')
+          : '';
+        return date ? (
+          <>
+            <span>{date?.[0] || ''}</span>
+            <br />
+            <span>{date?.[1] || ''}</span>
+          </>
+        ) : (
+          <span>-</span>
+        );
+      },
+    },
+    {
       title: '装货时间',
       dataIndex: 'loadingTime',
       key: 'loadingTime',
@@ -1139,10 +1254,11 @@ function FeedTable(props: any, ref: any) {
       },
     },
     {
-      title: '货物信息',
+      title: '货物数据',
       align: align,
       search: false,
       ellipsis: true,
+      hideInTable: hideParentColumns(displayColumns, '货物数据'),
       children: [
         {
           title: '货物类型(均重KG)',
@@ -1151,6 +1267,7 @@ function FeedTable(props: any, ref: any) {
           width: 180,
           align: align,
           search: false,
+          hideInTable: hideColumns(displayColumns, 'goodsInfoJson'),
           render: (text: string, record: DataType) => {
             // 考虑多个货物情况 （换行展示）
             const { deathQuantity, deathRemark, lackQuantity, goodsInfoJson } = record;
@@ -1212,6 +1329,8 @@ function FeedTable(props: any, ref: any) {
       align: align,
       ellipsis: true,
       search: false,
+      hideInTable: hideColumns(displayColumns, 'feePrice'),
+      sorter: (a: any, b: any) => a.feePrice - b.feePrice,
       render: (text: number, record: any) => {
         if (record.id === editRowkey) {
           return (
@@ -1233,6 +1352,7 @@ function FeedTable(props: any, ref: any) {
       title: '结算数据(单位：元)',
       align: align,
       search: false,
+      hideInTable: hideParentColumns(displayColumns, '结算数据(单位：元)'),
       children: [
         {
           title: '全程里程',
@@ -1241,6 +1361,8 @@ function FeedTable(props: any, ref: any) {
           width: 100,
           align: align,
           search: false,
+          hideInTable: hideColumns(displayColumns, 'totalMileage'),
+          sorter: (a: any, b: any) => a.totalMileage - b.totalMileage,
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1265,6 +1387,8 @@ function FeedTable(props: any, ref: any) {
           width: 100,
           align: align,
           search: false,
+          hideInTable: hideColumns(displayColumns, 'navigationMileage'),
+          sorter: (a: any, b: any) => a.navigationMileage - b.navigationMileage,
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1289,6 +1413,8 @@ function FeedTable(props: any, ref: any) {
           width: 100,
           align: align,
           search: false,
+          hideInTable: hideColumns(displayColumns, 'heavyVehicleMileage'),
+          sorter: (a: any, b: any) => a.heavyVehicleMileage - b.heavyVehicleMileage,
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1313,6 +1439,9 @@ function FeedTable(props: any, ref: any) {
           width: 100,
           align: align,
           search: false,
+          hideInTable: hideColumns(displayColumns, 'loadedVehicleNavigationMileage'),
+          sorter: (a: any, b: any) =>
+            a.loadedVehicleNavigationMileage - b.loadedVehicleNavigationMileage,
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1337,6 +1466,8 @@ function FeedTable(props: any, ref: any) {
           width: 100,
           align: align,
           search: false,
+          hideInTable: hideColumns(displayColumns, 'settlementMileage'),
+          sorter: (a: any, b: any) => a.settlementMileage - b.settlementMileage,
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1358,9 +1489,11 @@ function FeedTable(props: any, ref: any) {
           title: '重车过桥过路费',
           dataIndex: 'heavyVehicleToll',
           key: 'heavyVehicleToll',
-          width: 80,
+          width: 90,
           align: align,
           search: false,
+          hideInTable: hideColumns(displayColumns, 'heavyVehicleToll'),
+          sorter: (a: any, b: any) => a.heavyVehicleToll - b.heavyVehicleToll,
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1382,9 +1515,11 @@ function FeedTable(props: any, ref: any) {
           title: '吨位运费',
           dataIndex: 'tonnageFreight',
           key: 'tonnageFreight',
-          width: 80,
+          width: 90,
           align: align,
           search: false,
+          hideInTable: hideColumns(displayColumns, 'tonnageFreight'),
+          sorter: (a: any, b: any) => a.tonnageFreight - b.tonnageFreight,
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1406,9 +1541,11 @@ function FeedTable(props: any, ref: any) {
           title: '租赁费(包月)',
           dataIndex: 'rentalFee',
           key: 'rentalFee',
-          width: 100,
+          width: 90,
           align: align,
           search: false,
+          hideInTable: hideColumns(displayColumns, 'rentalFee'),
+          sorter: (a: any, b: any) => a.rentalFee - b.rentalFee,
           // render: (text: string, record: any) => {
           //   if (record.id === editRowkey) {
           //     return (
@@ -1433,6 +1570,8 @@ function FeedTable(props: any, ref: any) {
           width: 80,
           align: align,
           search: false,
+          hideInTable: hideColumns(displayColumns, 'lossPenalty'),
+          sorter: (a: any, b: any) => a.lossPenalty - b.lossPenalty,
           render: (text: string, record: any) => {
             if (record.id === editRowkey) {
               return (
@@ -1459,6 +1598,8 @@ function FeedTable(props: any, ref: any) {
       width: 100,
       align: align,
       search: false,
+      hideInTable: hideColumns(displayColumns, 'total'),
+      sorter: (a: any, b: any) => a.total - b.total,
       render: (text: number, record: DataType) => {
         const { calcProcess } = record;
         return (
@@ -1483,12 +1624,13 @@ function FeedTable(props: any, ref: any) {
       align: align,
       search: false,
       ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'transportInfo'),
     },
     {
       title: '结算时间',
       dataIndex: 'settleTime',
       key: 'settleTime',
-      width: 100,
+      width: 110,
       ellipsis: false,
       align: align,
       valueType: 'dateRange',
@@ -1497,10 +1639,54 @@ function FeedTable(props: any, ref: any) {
       },
       // 默认当月1号到今天
       initialValue: [moment().startOf('month').format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
+      hideInTable: hideColumns(displayColumns, 'settleTime'),
+      sorter: (a: any, b: any) =>
+        new Date(a.settleTime || null).getTime() - new Date(b.settleTime || null).getTime(),
       render: (text: string, record: any) => {
+        const date = record.createTime
+          ? moment(record.createTime).format(DEFAULT_FORMAT)?.split(' ')
+          : '';
         return (
-          <span>{record.createTime ? moment(record.createTime).format(DEFAULT_FORMAT) : ''}</span>
+          <>
+            <span>{date?.[0] || ''}</span>
+            <br />
+            <span>{date?.[1] || ''}</span>
+          </>
         );
+      },
+    },
+    {
+      title: '装货场',
+      dataIndex: 'loadingFarm',
+      key: 'loadingFarm',
+      hideInTable: true, //不出现在表格列中
+      valueType: 'cascader',
+      fieldProps: {
+        options: allLevelLoadingFactory,
+        placeholder: '选择或模糊搜索',
+        showSearch: true,
+        changeOnSelect: true,
+        multiple: false,
+        maxTagCount: 1,
+        showCheckedStrategy: 'SHOW_CHILD',
+        onChange: (value: any, option: any) => changeLoadingFarm(value, option),
+      },
+    },
+    {
+      title: '卸货场',
+      dataIndex: 'unloadingFarm',
+      key: 'unloadingFarm',
+      hideInTable: true, //不出现在表格列中
+      valueType: 'cascader',
+      fieldProps: {
+        options: allLevelLoadingFactory,
+        placeholder: '选择或模糊搜索',
+        showSearch: true,
+        changeOnSelect: true,
+        multiple: false,
+        maxTagCount: 1,
+        showCheckedStrategy: 'SHOW_CHILD',
+        onChange: (value: any, option: any) => changeUnloadingFarm(value, option),
       },
     },
     {
@@ -1517,6 +1703,8 @@ function FeedTable(props: any, ref: any) {
       },
       formItemProps: { label: '选择节点' },
       valueEnum: formatDictData(stateDescList),
+      hideInTable: hideColumns(displayColumns, 'stateDesc'),
+      sorter: (a: any, b: any) => compareFunc(a.stateDesc, b.stateDesc),
       renderText: (text: string, record: DataType) => {
         return (
           <span
@@ -1546,20 +1734,20 @@ function FeedTable(props: any, ref: any) {
       },
       hideInTable: true, //不出现在表格列中
     },
-    {
-      title: '车辆类型',
-      dataIndex: 'carTypeCodeList',
-      key: 'carTypeCodeList',
-      width: 100,
-      align: align,
-      valueType: 'select',
-      fieldProps: {
-        mode: 'multiple',
-        maxTagCount: 1,
-      },
-      valueEnum: formatDictData(carTypeList),
-      hideInTable: true, //不出现在表格列中
-    },
+    // {
+    //   title: '车辆类型',
+    //   dataIndex: 'carTypeCodeList',
+    //   key: 'carTypeCodeList',
+    //   width: 100,
+    //   align: align,
+    //   valueType: 'select',
+    //   fieldProps: {
+    //     mode: 'multiple',
+    //     maxTagCount: 1,
+    //   },
+    //   valueEnum: formatDictData(carTypeList),
+    //   hideInTable: true, //不出现在表格列中
+    // },
     // {
     //   title: '车辆属性',
     //   dataIndex: 'carParentPropertyCodeList',
@@ -1811,82 +1999,74 @@ function FeedTable(props: any, ref: any) {
     rentalFee,
     lossPenalty,
     total,
-  }: any) => (
-    <Table.Summary fixed>
-      <Table.Summary.Row>
-        <Table.Summary.Cell align="center" index={0} />
-        <Table.Summary.Cell align="center" index={1}>
-          {plateNumber}
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={2}>
-          -
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={3}>
-          -
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={4}>
-          -
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={5}>
-          -
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={6}>
-          -
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={7}>
-          -
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={8}>
-          <span>{totalWeight}千克</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={9}>
-          -
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={10}>
-          <span>{totalMileage}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={11}>
-          <span>{navigationMileage}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={12}>
-          <span>{heavyVehicleMileage}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={13}>
-          <span>{loadedVehicleNavigationMileage}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={14}>
-          <span>{settlementMileage}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={15}>
-          <span>{heavyVehicleToll}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={16}>
-          <span>{tonnageFreight}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={17}>
-          <span>{rentalFee}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={18}>
-          <span>{lossPenalty}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={19}>
-          <span>{total}</span>
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={20}>
-          -
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={21}>
-          -
-        </Table.Summary.Cell>
-        <Table.Summary.Cell align="center" index={22}>
-          -
-        </Table.Summary.Cell>
-      </Table.Summary.Row>
-    </Table.Summary>
-  );
+  }: any) => {
+    const totalRenderList = [
+      { value: plateNumber },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'settleMonth') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'plateNumber') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'costCenter') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'settleNo') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'debitCreditInvoiceCode') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'transportOrderNo') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'freightAttributionIdList') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'loadingFarm') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'unloadingFarm') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'loadingPointTime') },
+      { value: `${totalWeight}千克`, hideInTable: hideColumns(displayColumns, 'goodsInfoJson') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'feePrice') },
+      { value: totalMileage, hideInTable: hideColumns(displayColumns, 'totalMileage') },
+      { value: navigationMileage, hideInTable: hideColumns(displayColumns, 'navigationMileage') },
+      {
+        value: heavyVehicleMileage,
+        hideInTable: hideColumns(displayColumns, 'heavyVehicleMileage'),
+      },
+      {
+        value: loadedVehicleNavigationMileage,
+        hideInTable: hideColumns(displayColumns, 'loadedVehicleNavigationMileage'),
+      },
+      { value: settlementMileage, hideInTable: hideColumns(displayColumns, 'settlementMileage') },
+      { value: heavyVehicleToll, hideInTable: hideColumns(displayColumns, 'heavyVehicleToll') },
+      { value: tonnageFreight, hideInTable: hideColumns(displayColumns, 'tonnageFreight') },
+      { value: rentalFee, hideInTable: hideColumns(displayColumns, 'rentalFee') },
+      { value: lossPenalty, hideInTable: hideColumns(displayColumns, 'lossPenalty') },
+      { value: total, hideInTable: hideColumns(displayColumns, 'total') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'transportInfo') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'settleTime') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'stateDesc') },
+    ];
+    return (
+      <Table.Summary fixed>
+        <Table.Summary.Row>
+          {filter(totalRenderList, (o: any) => !o.hideInTable).map(({ value }, id) => (
+            <Table.Summary.Cell align="center" key={id} index={id}>
+              {value}
+            </Table.Summary.Cell>
+          ))}
+        </Table.Summary.Row>
+      </Table.Summary>
+    );
+  };
   const filterAbnormal = () => {
     setAbnormalStatus(abnormalStatus == 1 ? 2 : 1);
     queryCarrierFeedList({ calcStatus: abnormalStatus == 1 ? 2 : 1 });
+  };
+  const onTransferChange = (nextTargetKeys: string[]) => {
+    setTargetKeys(nextTargetKeys);
+    const new_displayColumns = regionCenterFeedDisplayColumns.filter(
+      (val) => !nextTargetKeys.includes(val.key),
+    );
+    setDisplayColumns(new_displayColumns);
+    const params = {
+      tableName: 'settle_region_center_feed',
+      columnList: new_displayColumns,
+    };
+    dynamicTableSave(params).then((res: any) => {
+      if (res.code !== 200) {
+        message.error(res.msg);
+        return;
+      }
+      message.success(res.msg);
+    });
   };
   const uploadProps = {
     uploadModalVisible,
@@ -1914,6 +2094,25 @@ function FeedTable(props: any, ref: any) {
   };
   return (
     <GridContent>
+      {/* 离开承运商结算页面提示是否保存 */}
+      <Prompt
+        when={!saved}
+        message={(location: any) => {
+          Modal.confirm({
+            title: '提示',
+            content: '当前未保存草稿，是否保存后离开该页面?',
+            okText: '确认',
+            cancelText: '取消',
+            onOk: () => {
+              handleSapSave({ isRefresh: false, buttonType: 'saveData' });
+              setSaved(true);
+              setLocation(location);
+            },
+            onCancel: () => {},
+          });
+          return false;
+        }}
+      />
       {/* 导入 */}
       {uploadModalVisible ? <UploadFile {...uploadProps} /> : ''}
       {/* 节点信息 */}
@@ -1969,7 +2168,7 @@ function FeedTable(props: any, ref: any) {
         actionRef={tableRef}
         formRef={formRef}
         pagination={false}
-        options={false}
+        options={{ fullScreen: true, setting: false, density: false, search: false, reload: false }}
         bordered
         dataSource={tableData}
         tableAlertRender={false}
@@ -1997,7 +2196,7 @@ function FeedTable(props: any, ref: any) {
               onClick={filterAbnormal}
             >
               {abnormalStatus == 1 ? '筛选异常数据' : '退出异常数据筛选'}
-            </Button>{' '}
+            </Button>
           </>
         }
         toolBarRender={() => [
@@ -2014,6 +2213,9 @@ function FeedTable(props: any, ref: any) {
             settleType={4}
             isRegion={true}
             isOperate={isOperate}
+            displayCol={regionCenterFeedDisplayColumns}
+            targetKeys={targetKeys}
+            onTransferChange={onTransferChange}
           />,
         ]}
         rowKey="id"

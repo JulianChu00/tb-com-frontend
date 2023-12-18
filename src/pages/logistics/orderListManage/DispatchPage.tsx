@@ -57,7 +57,13 @@ export default function DispatchPage(props: object) {
   // 获取当前用户角色
   const userRoles = sessionStorage.getItem('userRoles');
   // 是否特殊角色-运输业务部调度专员 ysywbddzy-sz，ysywbddzy-sl
-  const specialRoles = userRoles && (userRoles.includes('ysywbddzy') || userRoles.includes('zbgl'));
+  const specialRoles =
+    userRoles &&
+    userRoles
+      ?.split(',')
+      ?.some((val) =>
+        ['ysywbddzy-sz', 'ysywbddzy-sl', 'zbgl', 'jnddqddjs', 'sddqddjs'].includes(val),
+      );
   const { orderNo, from, focus, dispatcher } = props.location.query; // url传递的参数
   const [orderDetail, setOrderDetail] = useState<any>({});
   const [loading, setLoading] = useState(false);
@@ -176,6 +182,13 @@ export default function DispatchPage(props: object) {
       });
     }
     result.data.isOneToMultiUnload = result.data.orderInfo?.dispatchType == 3 ? true : false; //一车多卸 默认是不开启
+    if (result.data.orderInfo.orderType == '2') {
+      result.data.orderNode.forEach((val: any) => {
+        if (val.orderNodeName === '洗消点') {
+          val.nodeRequired = 1;
+        }
+      });
+    }
     setOrderDetail(result.data);
     const dispatcher = result.data.orderInfo?.dispatcher;
     setDifferentUser(dispatcher !== userName);
@@ -187,6 +200,13 @@ export default function DispatchPage(props: object) {
 
   const updateData = (value: any, key: any) => {
     const obj = { ...orderDetail, [key]: value };
+    if (obj.orderInfo.orderType == '2') {
+      obj.orderNode.forEach((val: any) => {
+        if (val.orderNodeName === '洗消点') {
+          val.nodeRequired = 1;
+        }
+      });
+    }
     setOrderDetail(obj);
   };
   // 获取所有装卸货厂
@@ -641,19 +661,31 @@ export default function DispatchPage(props: object) {
         }
       });
       // 生猪类运输订单以及天邦自营车辆需要判断起点和终点的时间、地点和里程是否勾选
-      if (
-        ['2', '3', '5'].includes(orderInfo.orderType) &&
-        orderVehicle.some((val: any) => val.carAttributeCode == '2')
-      ) {
-        const startAndEndInfo = orderNode.filter((val: any) =>
-          ['起点', '终点'].includes(val.orderNodeName),
-        );
-        const requireNode = startAndEndInfo.some(
-          (val: any) =>
-            val.timeRequired != '1' || val.mileageRequired != '1' || val.addressRequired != '1',
-        );
+      // 生猪转运运输订单洗消点必选
+      if (['2', '3', '5'].includes(orderInfo.orderType)) {
+        const requireNode = orderNode.some((val: any) => {
+          if (
+            orderVehicle.some((it: any) => it.carAttributeCode == '2') &&
+            ['起点', '终点'].includes(val.orderNodeName) &&
+            (val.timeRequired != '1' || val.mileageRequired != '1' || val.addressRequired != '1')
+          ) {
+            return true;
+          } else if (
+            val.orderNodeName == '洗消点' &&
+            orderInfo.orderType == '2' &&
+            (val.timeRequired != '1' ||
+              val.mileageRequired != '1' ||
+              val.addressRequired != '1' ||
+              val.orderGoodsRequired != '1' ||
+              val.attachmentRequired != '1')
+          ) {
+            return true;
+          } else {
+            return false;
+          }
+        });
         if (requireNode) {
-          return reject('请勾选起点与终点中的"时间"，"地点"，"里程"选项');
+          return reject('请勾选起点，终点或洗消点中的必选项');
         }
       }
       const noNodeName = orderNode.some((val: any) => !val.orderNodeName);
@@ -926,7 +958,6 @@ export default function DispatchPage(props: object) {
       type !== 'cancel' && (await validateData());
       confirm(type);
     } catch (error) {
-      console.log(error);
       message.error(error);
     }
   };

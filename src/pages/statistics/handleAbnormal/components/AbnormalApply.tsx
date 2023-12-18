@@ -251,7 +251,7 @@ const AbnormalApply = ({
                         unloadingFarm: unloadingFarm?.label,
                         unloadingFarmId: unloadingFarm?.value,
                         unloadingFarmDesc: unloadingFarm?.desc,
-                        deptName: allRegions.find((val: any) => val.deptNo == base?.deptNo)
+                        deptName: allRegions.find((val: any) => val.deptId == base?.deptNo)
                           ?.deptName,
                         orderTypeDesc: orderTypeOption.find(
                           (val: any) => val.dictValue == base?.orderType,
@@ -259,7 +259,9 @@ const AbnormalApply = ({
                         freightAttribution: allCompany.find(
                           (val: any) => val.depId == base?.freightAttributionId,
                         )?.depName,
-                        loadingTime: moment(base?.loadingTime).format('YYYY-MM-DD HH:mm:ss'),
+                        loadingTime: base?.loadingTime
+                          ? moment(base?.loadingTime).format('YYYY-MM-DD HH:mm:ss')
+                          : undefined,
                       };
                       const new_goods = copyData?.orderGoods?.map((val: any) => {
                         const cur = goodsList?.find((it: any) => it.id == val.id);
@@ -280,7 +282,9 @@ const AbnormalApply = ({
                         const cur = nodeList?.find((it: any) => it.id == val.id);
                         return merge(val, {
                           ...cur,
-                          timeValue: moment(cur?.timeValue).format('YYYY-MM-DD HH:mm:ss'),
+                          timeValue: cur?.timeValue
+                            ? moment(cur?.timeValue).format('YYYY-MM-DD HH:mm:ss')
+                            : undefined,
                           attachmentValue: JSON.parse(cur?.attachmentValue || '{}')
                             ?.attachmentValue,
                           outboundAttachmentValue: JSON.parse(cur?.attachmentValue || '{}')
@@ -345,9 +349,15 @@ const AbnormalApply = ({
                       !isEmpty(updateDetail)
                         ? {
                             orderType: updateDetail?.orderInfo?.orderType,
-                            loadingFarm: updateDetail?.orderInfo?.loadingFarmDesc,
-                            unloadingFarm: updateDetail?.orderInfo?.unloadingFarmDesc,
-                            loadingTime: moment(updateDetail?.orderInfo?.loadingTime),
+                            loadingFarm:
+                              updateDetail?.orderInfo?.loadingFarmDesc ||
+                              updateDetail?.orderInfo?.loadingFarm,
+                            unloadingFarm:
+                              updateDetail?.orderInfo?.unloadingFarmDesc ||
+                              updateDetail?.orderInfo?.unloadingFarm,
+                            loadingTime: updateDetail?.orderInfo?.loadingTime
+                              ? moment(updateDetail?.orderInfo?.loadingTime)
+                              : undefined,
                             freightAttributionId: updateDetail?.orderInfo?.freightAttributionId,
                             deptNo: updateDetail?.orderInfo?.deptNo,
                             remark: updateDetail?.orderInfo?.remark,

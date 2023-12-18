@@ -52,22 +52,23 @@ function BasicMsgCollapse(props: any, ref: any) {
       return;
     }
     const currentFarm: any = option?.slice(-1)?.[0];
-    const isAdd = !!currentFarm?.value?.includes('_add');
-    if (isAdd) {
-      if (currentFarm?.label === orderInfo.unloadingFarm) {
-        message.error('装货场与卸货场不能一致');
-        return;
-      }
-    } else {
-      if (
-        currentFarm &&
-        currentFarm?.value !== '-1' &&
-        currentFarm?.value === orderInfo.unloadingFarmId
-      ) {
-        message.error('装货场与卸货场不能一致');
-        return;
-      }
-    }
+    // 2023-11-16 校验取消
+    // const isAdd = !!currentFarm?.value?.includes('_add');
+    // if (isAdd) {
+    //   if (currentFarm?.label === orderInfo.unloadingFarm) {
+    //     message.error('装货场与卸货场不能一致');
+    //     return;
+    //   }
+    // } else {
+    //   if (
+    //     currentFarm &&
+    //     currentFarm?.value !== '-1' &&
+    //     currentFarm?.value === orderInfo.unloadingFarmId
+    //   ) {
+    //     message.error('装货场与卸货场不能一致');
+    //     return;
+    //   }
+    // }
     // orderType == '3' 肥猪送宰订单根据装货场查询运费归属公司
     if (orderType == '3') {
       try {
@@ -159,22 +160,23 @@ function BasicMsgCollapse(props: any, ref: any) {
       return;
     }
     const currentFarm: any = option?.slice(-1)?.[0];
-    const isAdd = !!currentFarm?.value?.includes('_add');
-    if (isAdd) {
-      if (currentFarm?.label === orderInfo.loadingFarm) {
-        message.error('卸货场与装货场不能一致');
-        return;
-      }
-    } else {
-      if (
-        currentFarm &&
-        currentFarm?.value !== '-1' &&
-        currentFarm?.value === orderInfo.loadingFarmId
-      ) {
-        message.error('卸货场与装货场不能一致');
-        return;
-      }
-    }
+    // 2023-11-16 校验取消
+    // const isAdd = !!currentFarm?.value?.includes('_add');
+    // if (isAdd) {
+    //   if (currentFarm?.label === orderInfo.loadingFarm) {
+    //     message.error('卸货场与装货场不能一致');
+    //     return;
+    //   }
+    // } else {
+    //   if (
+    //     currentFarm &&
+    //     currentFarm?.value !== '-1' &&
+    //     currentFarm?.value === orderInfo.loadingFarmId
+    //   ) {
+    //     message.error('卸货场与装货场不能一致');
+    //     return;
+    //   }
+    // }
     // orderType == '3' 非肥猪送宰订单根据卸货场查询运费归属公司
     if (orderType !== '3') {
       try {

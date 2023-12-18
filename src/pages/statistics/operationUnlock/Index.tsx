@@ -3,7 +3,7 @@ import { Button, Tag } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
-import { PAGE_PROPS } from '@/utils/common';
+import { ALIGN, PAGE_PROPS } from '@/utils/common';
 import { getOwnRoleRegionList } from '@/services/Common';
 import { exportData, getCurrentDate } from '@/utils/utils';
 import { getOrderApplyUnlockList } from '@/services/Statistics';
@@ -63,33 +63,36 @@ export default function Index() {
       ellipsis: true,
       dataIndex: 'deptName',
       key: 'deptId',
-      width: 200,
+      width: 140,
       valueType: 'select',
       valueEnum: formatDept(deptList),
       order: 7,
+      align: ALIGN,
     },
     {
       title: '申请人员',
-      width: 100,
+      width: 140,
       ellipsis: true,
       dataIndex: 'submitNoName',
       initialValue: '0',
       search: false,
+      align: ALIGN,
     },
     {
       title: '申请日期',
-      width: 200,
+      width: 120,
       ellipsis: true,
       dataIndex: 'submitTime',
       valueType: 'dateRange',
       order: 3,
+      align: ALIGN,
       render: (text: string, record: any) => {
         return <span>{record.submitTime}</span>;
       },
     },
     {
       title: '解锁类型',
-      width: 200,
+      width: 140,
       ellipsis: true,
       dataIndex: 'applyType',
       valueType: 'select',
@@ -106,13 +109,15 @@ export default function Index() {
         ],
       },
       order: 6,
+      align: ALIGN,
     },
     {
       title: '单据号',
       ellipsis: true,
-      width: 150,
+      width: 240,
       dataIndex: 'orderNo',
       order: 5,
+      align: ALIGN,
     },
     {
       title: '用户名称',
@@ -121,21 +126,31 @@ export default function Index() {
       dataIndex: 'submitName',
       order: 4,
       hideInTable: true,
+      align: ALIGN,
     },
 
+    // {
+    //   title: '当前审批人',
+    //   ellipsis: true,
+    //   width: 100,
+    //   dataIndex: 'approverName',
+    //   order: 2,
+    // },
     {
-      title: '审批人',
+      title: '下一节点审批人',
       ellipsis: true,
-      width: 100,
+      width: 120,
       dataIndex: 'approverName',
-      order: 2,
+      search: false,
+      align: ALIGN,
     },
     {
       title: '状态',
       search: false,
       ellipsis: true,
-      width: 100,
+      width: 80,
       dataIndex: 'applyStatus',
+      align: ALIGN,
       renderText: (text: number) => {
         const statusMap = {
           0: '草稿',
@@ -157,13 +172,14 @@ export default function Index() {
     {
       title: '审批时间',
       ellipsis: true,
-      width: 100,
+      width: 160,
       dataIndex: 'approverTime',
       valueType: 'dateRange',
       order: 1,
       formItemProps: {
         label: '审批日期',
       },
+      align: ALIGN,
       render: (text: string, record: any) => {
         return <span>{record.approverTime}</span>;
       },
@@ -172,14 +188,16 @@ export default function Index() {
       title: '操作',
       search: false,
       ellipsis: true,
-      width: 100,
+      width: 80,
       dataIndex: 'approverRemark',
+      align: ALIGN,
     },
   ];
   return (
     <GridContent>
       <ProTable
         columns={columns}
+        bordered
         loading={loading}
         actionRef={ref}
         formRef={formRef}

@@ -13,6 +13,8 @@ import { getToken } from '@/utils/session';
 import { DOWNLOAD_URL } from './common';
 import moment from 'moment';
 import { isEmpty } from 'lodash';
+import CryptoJS from 'crypto-js'; //引入
+
 // 系统token名
 const SYSTEM_TOKEN = 'breedToken';
 /**
@@ -718,10 +720,10 @@ export function getRowSpanData(dataSource, field1, filed2) {
   })
   return dataList
 }
-export const getResidueHeightByDOMRect = (idx = 0) => {
+export const getResidueHeightByDOMRect = () => {
   const bodyHeight = document.body.offsetHeight; // 网页可见区域高 (包括边线的高)
   const tableBodyTop = document
-    .getElementsByClassName('ant-table-body')[idx]
+    .getElementsByClassName('ant-table-body')[0]
     .getBoundingClientRect().top; // tableBody距离顶部距离
   const paginationHeight = 44; // 分页器高度(包括间距);
   const tabContentBottomPadding = 24; // tab子元素区域下padding
@@ -952,3 +954,22 @@ export function hasRole(code) {
   const userRoles = userInfo?.roles || [];
   return userRoles?.some(val => code.includes(val.roleKey));
 }
+export const hideColumns = (displayColumns, key) => {
+  return !displayColumns.some((val) => val.key === key);
+};
+export const hideParentColumns = (displayColumns, key) => {
+  return !displayColumns.some((val) => val.description === key);
+};
+//   登录加密方法
+export function encryption(keys, params) {
+  let key = keys.secret  // 从接口获取
+  let iv = keys.iv;// 从接口获取
+  key = CryptoJS.enc.Utf8.parse(key);
+  iv = CryptoJS.enc.Utf8.parse(iv);
+  let data = CryptoJS.enc.Utf8.parse(params);
+  let result = CryptoJS.AES.encrypt(data, key, {
+    iv: iv, //偏移量
+    mode: CryptoJS.mode.CBC//加密模式
+  }).toString();
+  return result;
+};
