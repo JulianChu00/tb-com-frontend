@@ -51,6 +51,10 @@ export const carrierPigSapSubmit = async (data: any) => {
 export const carrierPigSapSave = async (data: any) => {
   return await apiPost(`/logistics/settle/carrier/pig/save`, data);
 };
+//保存数据-不重算
+export const carrierPigSapSaveNoSettle = async (data: any) => {
+  return await apiPost(`/logistics/settle/carrier/pig/saveNoSettle`, data);
+};
 //包月费用分摊
 export const carrierPigSapShare = async (data: any) => {
   return await apiPost(`/logistics/settle/carrier/pig/share`, data);
@@ -136,6 +140,10 @@ export const carrierFeedSapSubmit = async (data: any) => {
 export const carrierFeedSapSave = async (data: any) => {
   return await apiPost(`/logistics/settle/carrier/feed/save`, data);
 };
+//保存数据-不重算
+export const carrierFeedSapSaveNoSettle = async (data: any) => {
+  return await apiPost(`/logistics/settle/carrier/feed/saveNoSettle`, data);
+};
 //包月费用分摊
 export const carrierFeedSapShare = async (data: any) => {
   return await apiPost(`/logistics/settle/carrier/feed/share`, data);
@@ -220,6 +228,10 @@ export const customerPigSapSubmit = async (data: any) => {
 //临时保存
 export const customerPigSapSave = async (data: any) => {
   return await apiPost(`/logistics/settle/customer/pig/save`, data);
+};
+// 保存数据-不重算
+export const customerPigSapSaveNoSettle = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/pig/saveNoSettle`, data);
 };
 //包月费用分摊
 export const customerPigSapShare = async (data: any) => {
@@ -317,6 +329,10 @@ export const customerFeedSapSubmit = async (data: any) => {
 //临时保存
 export const customerFeedSapSave = async (data: any) => {
   return await apiPost(`/logistics/settle/customer/feed/save`, data);
+};
+//保存数据-不重算
+export const customerFeedSapSaveNoSettle = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/feed/saveNoSettle`, data);
 };
 //包月费用分摊
 export const customerFeedSapShare = async (data: any) => {
