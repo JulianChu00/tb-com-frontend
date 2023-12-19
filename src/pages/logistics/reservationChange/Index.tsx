@@ -207,7 +207,6 @@ export default function FileManage(props: any) {
       key: 'orderStatus',
       valueType: 'select',
       valueEnum: logisticsOrderStatusList,
-      initialValue: '0',
       order: 2,
       renderText: (text: string, record: any) => {
         return <span>{record.orderStatusDesc}</span>;
@@ -278,7 +277,7 @@ export default function FileManage(props: any) {
         scroll={{ x: 1200 }}
         search={{
           defaultCollapsed: false, //默认是否关闭 false:默认展开
-          labelWidth:120
+          labelWidth: 120,
         }}
         toolBarRender={() => [
           <Button
@@ -294,7 +293,6 @@ export default function FileManage(props: any) {
           </Button>,
         ]}
         pagination={{ ...PAGE_PROPS }}
-
         request={(params, sorter) => {
           setLoading(true);
           const { current, pageSize, createTime, orderStatus, ...rest } = params;
