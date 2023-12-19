@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:50:17
- * @LastEditTime: 2023-10-24 10:12:17
+ * @LastEditTime: 2023-12-19 10:52:40
  */
 /*
  * @fileTile:
@@ -334,7 +334,7 @@ export default [
         path: '/statistics/abnormal',
         name: '单据异常处理',
         component: './statistics/handleAbnormal/Index',
-      }
+      },
     ],
   },
   {
@@ -382,6 +382,27 @@ export default [
         path: '/warningCenter/warningRecord',
         name: '预警记录及处理',
         component: './warningCenter/WarningRecord',
+      },
+    ],
+  },
+  {
+    path: '/carCenter',
+    name: '车管中心',
+    icon: 'AlertOutlined',
+    routes: [
+      {
+        path: '/carCenter',
+        redirect: '/carCenter/gasFillingCard',
+      },
+      {
+        path: '/carCenter/gasFillingCard',
+        name: '加油卡管理',
+        component: './carManageCenter/gasFillingCard/Index',
+      },
+      {
+        path: '/carCenter/gasFillingRecord',
+        name: '加油记录明细',
+        component: './carManageCenter/gasFillingRecord/Index',
       },
     ],
   },
