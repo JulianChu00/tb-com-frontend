@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:50:17
- * @LastEditTime: 2023-12-19 10:52:40
+ * @LastEditTime: 2023-12-20 10:16:25
  */
 /*
  * @fileTile:
@@ -403,6 +403,11 @@ export default [
         path: '/carCenter/gasFillingRecord',
         name: '加油记录明细',
         component: './carManageCenter/gasFillingRecord/Index',
+      },
+      {
+        path: '/carCenter/gasCardMonthStatement',
+        name: '油卡月结交易明细',
+        component: './carManageCenter/gasCardMonthStatement/Index',
       },
     ],
   },
