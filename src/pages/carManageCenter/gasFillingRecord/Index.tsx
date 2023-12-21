@@ -1,9 +1,9 @@
 /*
  * @fileTile:
- * @Description:
+ * @Description:加油记录明细
  * @Autor: zsf
  * @Date: 2023-12-19 10:52:05
- * @LastEditTime: 2023-12-19 11:31:02
+ * @LastEditTime: 2023-12-21 14:13:35
  */
 import React, { useEffect, useState } from 'react';
 import ProTable from '@ant-design/pro-table';

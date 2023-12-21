@@ -103,7 +103,13 @@ const AddForm: React.FC<addFromProps> = (props) => {
         <Row>
           <Col span={24} pull={3}>
             <Form.Item label="备注" name="path">
-              <Input.TextArea style={{ width: '100%' }} maxLength={1000} />
+              <Input.TextArea
+                style={{ width: '100%' }}
+                maxLength={1000}
+                maxLength={1000}
+                showCount
+                rows={4}
+              />
             </Form.Item>
           </Col>
         </Row>

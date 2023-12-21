@@ -3,10 +3,10 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-12-19 08:53:26
- * @LastEditTime: 2023-12-19 09:17:36
+ * @LastEditTime: 2023-12-21 15:28:54
  */
 import React, { useEffect, useState } from 'react';
-import { Modal, Form, Table, Input, Select, Button, message, Upload } from 'antd';
+import { Modal, Table, Select,  } from 'antd';
 import { getCarList } from '@/services/Basic';
 interface BindCarProps {
   visible: boolean;

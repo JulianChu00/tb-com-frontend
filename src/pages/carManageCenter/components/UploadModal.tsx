@@ -5,12 +5,13 @@ import styles from '@/pages/commonStyle.less';
 import styles1 from './upload.less';
 
 interface uploadProps {
-  uploadType: string;
+  uploadType?: string;
+  hideMonth?: boolean;
   uploadVisible: boolean;
   setUploadVisible: (val: boolean) => void;
 }
 const UploadModal: React.FC<uploadProps> = (props) => {
-  const { uploadType, uploadVisible, setUploadVisible } = props;
+  const { uploadType, uploadVisible, setUploadVisible, hideMonth } = props;
   const [form] = Form.useForm();
 
   const [loading, setLoading] = useState(false);
@@ -63,9 +64,14 @@ const UploadModal: React.FC<uploadProps> = (props) => {
         form={form}
         onFinish={onFinish}
       >
-        <Form.Item label="选择月份">
-          <DatePicker />
-        </Form.Item>
+        {hideMonth ? (
+          ''
+        ) : (
+          <Form.Item label="选择月份">
+            <DatePicker />
+          </Form.Item>
+        )}
+
         <Form.Item
           getValueFromEvent={normFile}
           name="fileList"
