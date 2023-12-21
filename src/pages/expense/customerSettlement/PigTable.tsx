@@ -44,6 +44,7 @@ import {
   customerPigRollback,
   customerPigManuallyModify,
   customerPigResetSettlement,
+  customerPigSapSaveNoSettle,
 } from '@/services/Expense';
 import { getCarList, getCompanyOrigin } from '@/services/Basic';
 import { queryAllCompany } from '@/services/Freight';
@@ -553,6 +554,33 @@ function PigTable(props: any, ref: any) {
         setLoading(false);
       });
   };
+  // 保存数据接口-不重算
+  const handleSaveNoSettleData = (data: DataType[], callback?: any) => {
+    setLoading(true);
+    return customerPigSapSaveNoSettle({ settleModifyInfoList: data })
+      .then((res: any) => {
+        if (res.code === 200) {
+          message.success('保存数据成功');
+          // callback不是布尔类型 并且存在------函数
+          if (typeof callback !== 'boolean' && callback) {
+            callback();
+            refreshData();
+            // callback是布尔类型 并且为true
+          } else if (typeof callback === 'boolean' && callback) {
+            refreshData();
+          }
+        } else {
+          const data = res.data || [];
+          Modal.error({
+            title: '异常提示',
+            content: data.length ? data[0].calcStatus : '保存数据失败',
+          });
+        }
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  };
   // 保存数据完成
   const handleSapSave = (record: any) => {
     // 数据是否被修改过
@@ -593,6 +621,14 @@ function PigTable(props: any, ref: any) {
       const isRefresh = record?.isRefresh || true;
       if (dataParams.length) {
         handleSaveData(dataParams, isRefresh);
+        return;
+      }
+      return;
+    }
+    // 点击【保存数据】按钮-不重算
+    if (buttonType === 'saveNoSettle') {
+      if (dataParams.length) {
+        handleSaveNoSettleData(dataParams, true);
         return;
       }
       return;
@@ -1988,7 +2024,7 @@ function PigTable(props: any, ref: any) {
         return (
           <div>
             <Space>
-              {editRowkey === record.id && (isZHBCheck || isCWBCheck) ? (
+              {/* {editRowkey === record.id && (isZHBCheck || isCWBCheck) ? (
                 <div
                   style={{ color: 'red', cursor: 'pointer' }}
                   onMouseLeave={(e) => {
@@ -2003,7 +2039,7 @@ function PigTable(props: any, ref: any) {
                 </div>
               ) : (
                 ''
-              )}
+              )} */}
               {/* 综合部物流专员 */}
               {[1, 2].includes(stateCode) && isZHBCheck ? (
                 <Popconfirm

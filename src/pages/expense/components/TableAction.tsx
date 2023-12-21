@@ -6,7 +6,7 @@
  * @LastEditTime: 2023-11-08 10:01:14
  */
 import React, { useEffect, useState } from 'react';
-import { Button, Space, Modal, message, Tooltip, Popconfirm, Transfer, Tree } from 'antd';
+import { Button, Space, Modal, message, Tooltip, Popconfirm, Transfer, Tree, Switch } from 'antd';
 import styles from '../expenseStyle.less';
 import type { DataNode } from 'antd/es/tree';
 import {
@@ -41,7 +41,6 @@ const confirmText = {
     tips: '请您对所选数据仔细核对并确保选择的结算单数据准确，',
   },
 };
-
 // 表格左侧节点操作
 export const LeftStatusAction = (props: any) => {
   const {
@@ -101,7 +100,45 @@ export const LeftStatusAction = (props: any) => {
       onCancel() {},
     });
   };
-
+  // 保存数据二次确认框
+  const handleSaveSecondShowConfirm = () => {
+    let open = true;
+    confirm({
+      title: '确认保存修改数据',
+      content: (
+        <div>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              backgroundColor: '#eee',
+              padding: 12,
+              borderRadius: 4,
+              marginBottom: 10,
+            }}
+          >
+            <div style={{ width: 200 }}>请确认是否要使用最新的计费规则对选择单据进行重新计算</div>
+            <Switch
+              checkedChildren="开启"
+              unCheckedChildren="关闭"
+              defaultChecked
+              onChange={(checked: boolean) => (open = checked)}
+            />
+          </div>
+          <p style={{ color: 'red', marginBottom: 2 }}>
+            *当前默认为需要进行重新计算合计，并刷新数据。
+          </p>
+          <p style={{ color: 'red' }}>
+            *若仅修改【账期】，【成本中心】，【管理公司】，【运费归属】，请点击【关闭】。
+          </p>
+        </div>
+      ),
+      onOk() {
+        onSapSave({ buttonType: open ? 'saveData' : 'saveNoSettle' });
+      },
+      onCancel() {},
+    });
+  };
   // 二次确认框
   const handleSecondShowConfirm = (key: string) => {
     confirm({
@@ -320,9 +357,7 @@ export const LeftStatusAction = (props: any) => {
             key="sapSave"
             type="primary"
             disabled={rentalStatus == 2}
-            onClick={() => {
-              onSapSave({ buttonType: 'saveData' });
-            }}
+            onClick={handleSaveSecondShowConfirm}
           >
             保存数据
           </Button>
