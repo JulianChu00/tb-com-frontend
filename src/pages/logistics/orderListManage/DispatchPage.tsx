@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-10-26 09:17:44
+ * @LastEditTime: 2023-12-26 15:58:25
  */
 import { useState, useEffect, useRef } from 'react';
 import { ApartmentOutlined, LeftOutlined, WarningOutlined } from '@ant-design/icons';
@@ -662,31 +662,29 @@ export default function DispatchPage(props: object) {
       });
       // 生猪类运输订单以及天邦自营车辆需要判断起点和终点的时间、地点和里程是否勾选
       // 生猪转运运输订单洗消点必选
-      if (['2', '3', '5'].includes(orderInfo.orderType)) {
-        const requireNode = orderNode.some((val: any) => {
-          if (
-            orderVehicle.some((it: any) => it.carAttributeCode == '2') &&
-            ['起点', '终点'].includes(val.orderNodeName) &&
-            (val.timeRequired != '1' || val.mileageRequired != '1' || val.addressRequired != '1')
-          ) {
-            return true;
-          } else if (
-            val.orderNodeName == '洗消点' &&
-            orderInfo.orderType == '2' &&
-            (val.timeRequired != '1' ||
-              val.mileageRequired != '1' ||
-              val.addressRequired != '1' ||
-              val.orderGoodsRequired != '1' ||
-              val.attachmentRequired != '1')
-          ) {
-            return true;
-          } else {
-            return false;
-          }
-        });
-        if (requireNode) {
-          return reject('请勾选起点，终点或洗消点中的必选项');
+      const requireNode = orderNode.some((val: any) => {
+        if (
+          orderVehicle.some((it: any) => it.carAttributeCode == '2') &&
+          ['起点', '终点'].includes(val.orderNodeName) &&
+          (val.timeRequired != '1' || val.mileageRequired != '1' || val.addressRequired != '1')
+        ) {
+          return true;
+        } else if (
+          val.orderNodeName == '洗消点' &&
+          orderInfo.orderType == '2' &&
+          (val.timeRequired != '1' ||
+            val.mileageRequired != '1' ||
+            val.addressRequired != '1' ||
+            val.orderGoodsRequired != '1' ||
+            val.attachmentRequired != '1')
+        ) {
+          return true;
+        } else {
+          return false;
         }
+      });
+      if (requireNode) {
+        return reject('请勾选起点，终点或洗消点中的必选项');
       }
       const noNodeName = orderNode.some((val: any) => !val.orderNodeName);
       if (noNodeName) reject('请填写运输节点或删除未填写节点');

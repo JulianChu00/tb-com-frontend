@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 11:26:58
- * @LastEditTime: 2023-09-06 10:38:55
+ * @LastEditTime: 2023-12-26 16:02:39
  */
 
 import { Table, Checkbox, Button, message, Popconfirm } from 'antd';
@@ -35,9 +35,9 @@ export default function DispatchTableDetail(props: any) {
     isOneToMultiUnload,
   } = detailInfo || {};
   const isPigOrder = ['2', '3', '5'].includes(orderInfo.orderType); // 生猪类订单
-  const isRequired =
-    isPigOrder &&
-    orderVehicle.some((val: { carAttributeCode: string }) => val.carAttributeCode == '2'); // 生猪类运输订单且是天邦自营车辆需做必填校验
+  const isRequired = orderVehicle.some(
+    (val: { carAttributeCode: string }) => val.carAttributeCode == '2',
+  ); // 是天邦自营车辆需做必填校验
   const [dataSource, setDataSource] = useState([]);
   // if (Object.keys(orderStatusObj || {}).length > 0) {
   //   orderNode.forEach((ele: any) => {
