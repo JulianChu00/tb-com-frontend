@@ -371,7 +371,9 @@ const NodeInfo = ({
                 goodsList.push(`${obj.goodsType}-${obj.goodsNumber}头/袋-${obj.goodsAvgWeight}KG`);
               }
             }
-            form?.setFieldValue('orderGoodsValue', goodsList.join(','));
+            form?.setFieldsValue({
+              orderGoodsValue: goodsList.join(','),
+            });
             setGoodsModalOpen(false);
           }}
         >
@@ -475,7 +477,9 @@ const NodeInfo = ({
               attachmentValue:
                 upLoadFileInfoList.map((val: any) => val?.value || '')?.join(';') || undefined,
             };
-            form?.setFieldValue('attachmentValue', JSON.stringify(attachmentObj));
+            form?.setFieldsValue({
+              attachmentValue: JSON.stringify(attachmentObj),
+            });
             setNum(
               concat(
                 mileageUpLoadFileInfoList,
