@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2023-12-27 10:53:53
+ * @LastEditTime: 2023-12-27 15:06:36
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -619,7 +619,8 @@ export default function MileageCost(props: any) {
                 min={0}
                 maxLength={50}
                 precision={2}
-                disabled={isDisabled}
+                disabled={true}
+                // disabled={isDisabled}
                 width="100%"
                 className={`${
                   isDisabled ||
@@ -732,7 +733,8 @@ export default function MileageCost(props: any) {
               <InputNumber
                 min={0}
                 maxLength={50}
-                disabled={isDisabled}
+                // disabled={isDisabled}
+                disabled={true}
                 width="100%"
                 className={`${
                   isDisabled ||

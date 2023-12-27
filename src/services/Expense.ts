@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-16 13:13:03
- * @LastEditTime: 2023-07-13 10:19:18
+ * @LastEditTime: 2023-12-27 13:55:45
  */
 // import axios from 'axios';
 import { apiPost, apiGet } from '@/utils/axiosFn';
@@ -443,4 +443,12 @@ export const getSettleListById = async (params: any) => {
 // 创建OA申请单检查
 export const createOAApplyCheck = async (data: any) => {
   return await apiPost(`/logistics/payment/createOAApplyCheck`, data);
+};
+// OA删除申请
+export const removeOAApply = async (data: any) => {
+  return await apiPost(`/logistics/payment/removeOAApply`, data);
+};
+// OA撤回申请
+export const revokeOAApply = async (data: any) => {
+  return await apiPost(`/logistics/payment/revokeOAApply`, data);
 };
