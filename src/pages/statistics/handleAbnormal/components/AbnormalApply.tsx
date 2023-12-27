@@ -286,12 +286,13 @@ const AbnormalApply = ({
                           timeValue: cur?.timeValue
                             ? moment(cur?.timeValue).format('YYYY-MM-DD HH:mm:ss')
                             : undefined,
-                          attachmentValue: JSON.parse(cur?.attachmentValue || '{}')
-                            ?.attachmentValue,
-                          outboundAttachmentValue: JSON.parse(cur?.attachmentValue || '{}')
-                            ?.outboundAttachmentValue,
-                          transportAttachmentValue: JSON.parse(cur?.attachmentValue || '{}')
-                            ?.transportAttachmentValue,
+                          attachmentValue:
+                            JSON.parse(cur?.attachmentValue || '{}')?.attachmentValue || '',
+                          outboundAttachmentValue:
+                            JSON.parse(cur?.attachmentValue || '{}')?.outboundAttachmentValue || '',
+                          transportAttachmentValue:
+                            JSON.parse(cur?.attachmentValue || '{}')?.transportAttachmentValue ||
+                            '',
                           mileageAttachmentValue:
                             JSON.parse(cur?.attachmentValue || '{}')?.mileageAttachmentValue || '',
                         };
