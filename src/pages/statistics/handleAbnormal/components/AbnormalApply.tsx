@@ -280,7 +280,8 @@ const AbnormalApply = ({
                       });
                       const new_node = copyData?.nodeRequiredList?.map((val: any) => {
                         const cur = nodeList?.find((it: any) => it.id == val.id);
-                        return merge(val, {
+                        return {
+                          ...val,
                           ...cur,
                           timeValue: cur?.timeValue
                             ? moment(cur?.timeValue).format('YYYY-MM-DD HH:mm:ss')
@@ -291,9 +292,23 @@ const AbnormalApply = ({
                             ?.outboundAttachmentValue,
                           transportAttachmentValue: JSON.parse(cur?.attachmentValue || '{}')
                             ?.transportAttachmentValue,
-                          mileageAttachmentValue: JSON.parse(cur?.attachmentValue || '{}')
-                            ?.mileageAttachmentValue,
-                        });
+                          mileageAttachmentValue:
+                            JSON.parse(cur?.attachmentValue || '{}')?.mileageAttachmentValue || '',
+                        };
+                        // return merge(val, {
+                        //   ...cur,
+                        //   timeValue: cur?.timeValue
+                        //     ? moment(cur?.timeValue).format('YYYY-MM-DD HH:mm:ss')
+                        //     : undefined,
+                        //   attachmentValue: JSON.parse(cur?.attachmentValue || '{}')
+                        //     ?.attachmentValue,
+                        //   outboundAttachmentValue: JSON.parse(cur?.attachmentValue || '{}')
+                        //     ?.outboundAttachmentValue,
+                        //   transportAttachmentValue: JSON.parse(cur?.attachmentValue || '{}')
+                        //     ?.transportAttachmentValue,
+                        //   mileageAttachmentValue: JSON.parse(cur?.attachmentValue || '{}')
+                        //     ?.mileageAttachmentValue,
+                        // });
                       });
                       new_data = {
                         ...copyData,
