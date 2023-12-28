@@ -32,18 +32,6 @@ const NodeInfo = ({
     if (!isEmpty(updateItem)) {
       const compareObj = compare2Obj(nodeItem, updateItem);
       setDiffObj(compareObj);
-      form.setFieldsValue({
-        timeValue: updateItem?.timeValue ? moment(updateItem?.timeValue) : undefined,
-        addressValue: updateItem?.addressValue,
-        mileageValue: updateItem?.mileageValue,
-        orderGoodsValue: updateItem?.orderGoodsValue,
-        attachmentValue: JSON.stringify({
-          attachmentValue: updateItem?.attachmentValue,
-          outboundAttachmentValue: updateItem?.outboundAttachmentValue,
-          mileageAttachmentValue: updateItem?.mileageAttachmentValue,
-          transportAttachmentValue: updateItem?.transportAttachmentValue,
-        }),
-      });
     }
     const commonObj = !isEmpty(updateItem) ? updateItem : nodeItem;
     const newAttachment = concat(
@@ -343,10 +331,12 @@ const NodeInfo = ({
                     <a
                       onClick={() => {
                         const values = JSON.parse(form?.getFieldValue('attachmentValue') || '{}');
+                        // const commonObj = Object.values(values)?.filter((val) => val)?.length
+                        //   ? values
+                        //   : nodeItem;
                         const commonObj = Object.values(values)?.filter((val) => val)?.length
                           ? values
-                          : nodeItem;
-                        // const commonObj = values;
+                          : updateItem || nodeItem;
                         uploadForm?.setFieldsValue(handleInitValue(commonObj));
                         setAttachmentModalOpen(true);
                         setView(false);
