@@ -42,6 +42,7 @@ const NodeInfo = ({
     );
     setNum(filter(newAttachment, (val) => !!val)?.length || 0);
     form?.resetFields();
+
     uploadForm?.resetFields();
   }, [form, uploadForm, nodeItem, updateItem]);
   const oldAttachment = concat(
@@ -333,7 +334,9 @@ const NodeInfo = ({
                         // const commonObj = Object.values(values)?.filter((val) => val)?.length
                         //   ? values
                         //   : nodeItem;
-                        const commonObj = values;
+                        const commonObj = Object.values(values)?.filter((val) => val)?.length
+                          ? values
+                          : updateItem || nodeItem;
                         uploadForm?.setFieldsValue(handleInitValue(commonObj));
                         setAttachmentModalOpen(true);
                         setView(false);
