@@ -330,9 +330,10 @@ const NodeInfo = ({
                     <a
                       onClick={() => {
                         const values = JSON.parse(form?.getFieldValue('attachmentValue') || '{}');
-                        const commonObj = Object.values(values)?.filter((val) => val)?.length
-                          ? values
-                          : nodeItem;
+                        // const commonObj = Object.values(values)?.filter((val) => val)?.length
+                        //   ? values
+                        //   : nodeItem;
+                        const commonObj = values;
                         uploadForm?.setFieldsValue(handleInitValue(commonObj));
                         setAttachmentModalOpen(true);
                         setView(false);
