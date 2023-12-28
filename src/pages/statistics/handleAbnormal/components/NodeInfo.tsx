@@ -41,7 +41,7 @@ const NodeInfo = ({
       commonObj?.transportAttachmentValue?.split(';') || [],
     );
     setNum(filter(newAttachment, (val) => !!val)?.length || 0);
-    // form?.resetFields();
+    form?.resetFields();
 
     uploadForm?.resetFields();
   }, [form, uploadForm, nodeItem, updateItem]);
