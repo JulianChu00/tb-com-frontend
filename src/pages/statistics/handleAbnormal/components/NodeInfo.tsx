@@ -42,6 +42,7 @@ const NodeInfo = ({
     );
     setNum(filter(newAttachment, (val) => !!val)?.length || 0);
     form?.resetFields();
+
     uploadForm?.resetFields();
   }, [form, uploadForm, nodeItem, updateItem]);
   const oldAttachment = concat(
@@ -330,9 +331,12 @@ const NodeInfo = ({
                     <a
                       onClick={() => {
                         const values = JSON.parse(form?.getFieldValue('attachmentValue') || '{}');
+                        // const commonObj = Object.values(values)?.filter((val) => val)?.length
+                        //   ? values
+                        //   : nodeItem;
                         const commonObj = Object.values(values)?.filter((val) => val)?.length
                           ? values
-                          : nodeItem;
+                          : updateItem || nodeItem;
                         uploadForm?.setFieldsValue(handleInitValue(commonObj));
                         setAttachmentModalOpen(true);
                         setView(false);
@@ -371,7 +375,9 @@ const NodeInfo = ({
                 goodsList.push(`${obj.goodsType}-${obj.goodsNumber}头/袋-${obj.goodsAvgWeight}KG`);
               }
             }
-            form?.setFieldValue('orderGoodsValue', goodsList.join(','));
+            form?.setFieldsValue({
+              orderGoodsValue: goodsList.join(','),
+            });
             setGoodsModalOpen(false);
           }}
         >
@@ -475,7 +481,9 @@ const NodeInfo = ({
               attachmentValue:
                 upLoadFileInfoList.map((val: any) => val?.value || '')?.join(';') || undefined,
             };
-            form?.setFieldValue('attachmentValue', JSON.stringify(attachmentObj));
+            form?.setFieldsValue({
+              attachmentValue: JSON.stringify(attachmentObj),
+            });
             setNum(
               concat(
                 mileageUpLoadFileInfoList,
