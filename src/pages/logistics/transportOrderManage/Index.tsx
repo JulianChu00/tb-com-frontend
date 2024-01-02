@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2023-11-01 10:54:38
+ * @LastEditTime: 2024-01-02 15:12:03
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -56,6 +56,7 @@ import { history, useActivate } from 'umi';
 import { exportData, getCurrentDate, getFormatDate, hasRole, replaceRouteUrl } from '@/utils/utils';
 import moment from 'moment';
 import TransportMergeModal from '../orderListManage/components/TransportMergeModal';
+import WarnDetail from './components/WarnDetail';
 const { confirm } = Modal;
 const { Option } = Select;
 const RadioGroup = Radio.Group;
@@ -116,7 +117,8 @@ export default function Index(props: any) {
   }); //装货场查询
   const [companyList, setCompanyList] = useState([]); // 所属公司下拉
   const [isModalOpen, setIsModalOpen] = useState(false);
-
+  // 告警详情
+  const [warnDetailVisible, setWarnDetailVisible] = useState(false);
   const rowSelection = {
     onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
       setSelectRowKey(selectedRowKeys);
@@ -449,6 +451,11 @@ export default function Index(props: any) {
   };
   return (
     <GridContent>
+      {warnDetailVisible ? (
+        <WarnDetail visible={warnDetailVisible} setVisible={setWarnDetailVisible} />
+      ) : (
+        ''
+      )}
       <ProList
         actionRef={ref}
         formRef={formRef}
@@ -759,6 +766,18 @@ export default function Index(props: any) {
                       </Button>
                     </Popconfirm>
                   ) : null}
+               
+                  {/* {['1'].includes(row.warnFlag) ? (
+                    <Button
+                      key="warnDetail"
+                      type="default"
+                      onClick={() => {
+                        setWarnDetailVisible(true);
+                      }}
+                    >
+                      告警详情
+                    </Button>
+                  ) : null} */}
                   {['1', '2', '3'].includes(row.status) &&
                   row.preOrderFlag == '1' &&
                   row.mergeFlag != '1' ? (
