@@ -291,20 +291,20 @@ const AbnormalApply = ({
                             : undefined,
                           attachmentValue:
                             attachmentValue == undefined
-                              ? val.attachmentValue
-                              : attachmentValue.attachmentValue,
+                              ? val.attachmentValue || ''
+                              : attachmentValue.attachmentValue || '',
                           outboundAttachmentValue:
                             attachmentValue == undefined
-                              ? val.outboundAttachmentValue
-                              : attachmentValue.outboundAttachmentValue,
+                              ? val.outboundAttachmentValue || ''
+                              : attachmentValue.outboundAttachmentValue || '',
                           transportAttachmentValue:
                             attachmentValue == undefined
-                              ? val.transportAttachmentValue
-                              : attachmentValue.transportAttachmentValue,
+                              ? val.transportAttachmentValue || ''
+                              : attachmentValue.transportAttachmentValue || '',
                           mileageAttachmentValue:
                             attachmentValue == undefined
-                              ? val.mileageAttachmentValue
-                              : attachmentValue.mileageAttachmentValue,
+                              ? val.mileageAttachmentValue || ''
+                              : attachmentValue.mileageAttachmentValue || '',
                         };
                         return {
                           ...val,
