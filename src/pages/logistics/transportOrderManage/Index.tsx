@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2024-01-02 15:12:03
+ * @LastEditTime: 2024-01-02 15:19:16
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -767,7 +767,7 @@ export default function Index(props: any) {
                     </Popconfirm>
                   ) : null}
                
-                  {/* {['1'].includes(row.warnFlag) ? (
+                  {['1'].includes(row.warnFlag) ? (
                     <Button
                       key="warnDetail"
                       type="default"
@@ -777,7 +777,7 @@ export default function Index(props: any) {
                     >
                       告警详情
                     </Button>
-                  ) : null} */}
+                  ) : null}
                   {['1', '2', '3'].includes(row.status) &&
                   row.preOrderFlag == '1' &&
                   row.mergeFlag != '1' ? (
