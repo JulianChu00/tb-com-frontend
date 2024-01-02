@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-07-11 14:49:42
- * @LastEditTime: 2023-12-27 14:15:46
+ * @LastEditTime: 2024-01-02 16:37:39
  */
 import React, { useState, useRef, useEffect } from 'react';
 import { GridContent } from '@ant-design/pro-layout';
@@ -359,7 +359,9 @@ export default function Index() {
     setSelectedRows(newSelectedRows);
   };
   // 撤回OA申请
-  const showRevokeConfirm = (deleteIds: any) => {
+  const showRevokeConfirm = (selectedRows: any) => {
+    const deleteIds = selectedRows.map((it: any) => it.requestId);
+
     confirm({
       title: '提示',
       icon: <ExclamationCircleOutlined />,
@@ -368,7 +370,7 @@ export default function Index() {
       okType: 'danger',
       cancelText: '取消',
       onOk() {
-        revokeOAApply({ requestId: deleteIds }).then((res: any) => {
+        revokeOAApply(deleteIds.join()).then((res: any) => {
           if (res.code === 200) {
             message.success('撤回成功');
             refreshData();
@@ -382,8 +384,10 @@ export default function Index() {
       },
     });
   };
-  // 撤回OA申请
-  const showRemoveConfirm = (deleteIds: any) => {
+  // 删除OA申请
+  const showRemoveConfirm = (selectedRows: any) => {
+    const deleteIds = selectedRows.map((it: any) => it.requestId);
+
     confirm({
       title: '提示',
       icon: <ExclamationCircleOutlined />,
@@ -392,7 +396,7 @@ export default function Index() {
       okType: 'danger',
       cancelText: '取消',
       onOk() {
-        revokeOAApply({ requestId: deleteIds }).then((res: any) => {
+        removeOAApply(deleteIds.join()).then((res: any) => {
           if (res.code === 200) {
             message.success('删除成功');
             refreshData();
@@ -510,7 +514,7 @@ export default function Index() {
               danger
               disabled={isCanRemove(selectedRows)}
               onClick={() => {
-                showRemoveConfirm(selectedRowKeys);
+                showRemoveConfirm(selectedRows);
               }}
               key="delete"
             >
@@ -520,7 +524,7 @@ export default function Index() {
               danger
               disabled={isCanRevoke(selectedRows)}
               onClick={() => {
-                showRevokeConfirm(selectedRowKeys);
+                showRevokeConfirm(selectedRows);
               }}
               key="delete"
             >
