@@ -141,6 +141,7 @@ export default function DispatchPage(props: object) {
       const path = fullOption?.reduce((a, b) => {
         return a + (a ? '/' : '') + b.label;
       }, '');
+
       result.data.orderInfo.unloadingFarmDesc = path;
     }
     // 可编辑  且装货时间为空时 给默认值：当天早上6点
