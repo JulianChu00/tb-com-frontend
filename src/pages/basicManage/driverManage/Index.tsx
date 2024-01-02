@@ -33,12 +33,18 @@ import {
   getDictData,
   getDriverList,
   resetPassword,
+  cancelDriverList,
 } from '@/services/Basic';
 import { useModel } from 'umi';
 import { ExclamationCircleOutlined, PhoneFilled } from '@ant-design/icons';
 import moment from 'moment';
-import { query } from 'express';
 const { confirm } = Modal;
+const tagColor = {
+  已审核: '#87d068',
+  已驳回: 'red',
+  审核中: 'orange',
+  未合作: 'default',
+};
 export default function Index() {
   const ref = useRef<ActionType>();
 
@@ -133,6 +139,40 @@ export default function Index() {
     setSelectRowItem(e.target.checked ? driverList : []);
     setIndeterminate(false);
     setCheckAll(e.target.checked);
+  };
+
+  // 取消合作
+  const handleCancel = () => {
+    confirm({
+      title: '确认取消合作?',
+      icon: <ExclamationCircleOutlined />,
+      content: (
+        <>
+          <span>
+            是否取消合作【{selectRowItem?.map((item: any) => item.name).toString() || ''}
+            】，请确认！
+          </span>
+        </>
+      ),
+      okText: '确定',
+      okType: 'danger',
+      cancelText: '取消',
+      centered: true,
+      onOk() {
+        cancelDriverList(selectRowItem).then((res: any) => {
+          if (res.code === 200) {
+            message.success('取消成功');
+            setSelectRowItem([]);
+            setSelectRowKey([]);
+            setCheckAll(false);
+            setIndeterminate(false);
+            refreshData();
+          } else {
+            message.error(res.msg || '取消失败');
+          }
+        });
+      },
+    });
   };
   // 新增司机
   const addDriver = () => {
@@ -480,17 +520,7 @@ export default function Index() {
                     </Space>
                     <div></div>
                     <Space>
-                      <Tag
-                        color={
-                          approvalStatus == '已审核'
-                            ? '#87d068'
-                            : approvalStatus == '已驳回'
-                            ? 'red'
-                            : 'orange'
-                        }
-                      >
-                        {approvalStatus}
-                      </Tag>
+                      <Tag color={tagColor[approvalStatus]}>{approvalStatus}</Tag>
                       {['审核中', '待审核'].includes(approvalStatus) ? (
                         <span>审核人：【{operatorName || '--'}】</span>
                       ) : (
@@ -574,6 +604,7 @@ export default function Index() {
               width: 150,
               ellipsis: true,
               valueEnum: {
+                未合作: '未合作',
                 审核中: '审核中',
                 已审核: '已审核',
                 已驳回: '已驳回',
@@ -621,6 +652,9 @@ export default function Index() {
             actions: [
               <Button type="primary" key="add" onClick={addDriver}>
                 新增
+              </Button>,
+              <Button key="cancel" onClick={handleCancel}>
+                取消合作
               </Button>,
               <Button key="export" loading={exportLoading} onClick={downLoadData}>
                 导出
