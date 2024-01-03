@@ -452,7 +452,7 @@ export default function Index(props: any) {
   return (
     <GridContent>
       {warnDetailVisible ? (
-        <WarnDetail visible={warnDetailVisible} setVisible={setWarnDetailVisible} />
+        <WarnDetail visible={warnDetailVisible} setVisible={setWarnDetailVisible} curRow={curRow} />
       ) : (
         ''
       )}
@@ -766,12 +766,14 @@ export default function Index(props: any) {
                       </Button>
                     </Popconfirm>
                   ) : null}
-               
+
                   {['1'].includes(row.warnFlag) ? (
                     <Button
                       key="warnDetail"
                       type="default"
                       onClick={() => {
+                        setCurRow(row);
+
                         setWarnDetailVisible(true);
                       }}
                     >
