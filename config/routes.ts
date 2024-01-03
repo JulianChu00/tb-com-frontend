@@ -1,17 +1,3 @@
-/*
- * @fileTile:
- * @Description:
- * @Autor: zsf
- * @Date: 2022-07-12 08:50:17
- * @LastEditTime: 2023-10-24 10:12:17
- */
-/*
- * @fileTile:
- * @Description:
- * @Autor: zsf
- * @Date: 2022-07-07 10:46:52
- * @LastEditTime: 2023-07-25 16:39:58
- */
 export default [
   {
     path: '/index',
@@ -334,7 +320,7 @@ export default [
         path: '/statistics/abnormal',
         name: '单据异常处理',
         component: './statistics/handleAbnormal/Index',
-      }
+      },
     ],
   },
   {
@@ -382,6 +368,47 @@ export default [
         path: '/warningCenter/warningRecord',
         name: '预警记录及处理',
         component: './warningCenter/WarningRecord',
+      },
+    ],
+  },
+  {
+    path: '/carCenter',
+    name: '车管中心',
+    icon: 'AlertOutlined',
+    routes: [
+      {
+        path: '/carCenter',
+        redirect: '/carCenter/gasFillingCard',
+      },
+      {
+        path: '/carCenter/gasFillingCard',
+        name: '加油卡管理',
+        component: './carManageCenter/gasFillingCard/Index',
+      },
+      {
+        path: '/carCenter/gasFillingRecord',
+        name: '加油记录明细',
+        component: './carManageCenter/gasFillingRecord/Index',
+      },
+      {
+        path: '/carCenter/gasCardMonthStatement',
+        name: '油卡月结交易明细',
+        component: './carManageCenter/gasCardMonthStatement/Index',
+      },
+      {
+        path: '/carCenter/etcCard',
+        name: 'ETC卡管理',
+        component: './carManageCenter/etcCard/Index',
+      },
+      {
+        path: '/carCenter/roadTollRecord',
+        name: '过路费记录明细',
+        component: './carManageCenter/roadTollRecord/Index',
+      },
+      {
+        path: '/carCenter/roadTollMonthly',
+        name: '过路费月结交易明细',
+        component: './carManageCenter/roadTollMonthly/Index',
       },
     ],
   },
