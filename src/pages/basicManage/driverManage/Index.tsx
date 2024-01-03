@@ -45,12 +45,17 @@ const tagColor = {
   审核中: 'orange',
   未合作: 'default',
 };
+const isCancel = (rows: any) => {
+  if (!rows.length) return true;
+  const res = rows.filter((it) => it.approvalStatus !== '未合作');
+  return res && res.length > 0 ? true : false;
+};
 export default function Index() {
   const ref = useRef<ActionType>();
 
   const [driverList, setDriverList] = useState([]); //司机列表
   const [selectRowKey, setSelectRowKey] = useState([]); //选中数据
-  const [selectRowItem, setSelectRowItem] = useState(null); //选中项
+  const [selectRowItem, setSelectRowItem] = useState([]); //选中项
   const [queryParams, setQueryParams] = useState({}); //查询参数
   const [indeterminate, setIndeterminate] = useState(false);
   const [checkAll, setCheckAll] = useState(false);
@@ -653,7 +658,7 @@ export default function Index() {
               <Button type="primary" key="add" onClick={addDriver}>
                 新增
               </Button>,
-              <Button key="cancel" onClick={handleCancel}>
+              <Button key="cancel" onClick={handleCancel} disabled={isCancel(selectRowItem)}>
                 取消合作
               </Button>,
               <Button key="export" loading={exportLoading} onClick={downLoadData}>
