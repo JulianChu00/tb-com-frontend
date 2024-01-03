@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-16 13:13:03
- * @LastEditTime: 2023-07-13 10:19:18
+ * @LastEditTime: 2024-01-03 14:58:16
  */
 // import axios from 'axios';
 import { apiPost, apiGet } from '@/utils/axiosFn';
@@ -16,7 +16,7 @@ import { message } from 'antd';
  */
 // 查询列表
 export const carrierPigList = async (params: any) => {
-  const data: any = await apiGet(`/logistics/settle/carrier/pig/list`, params);
+  const data: any = await apiPost(`/logistics/settle/carrier/pig/list`, params);
   if (data.code === 200) {
     return {
       success: true,
@@ -105,7 +105,7 @@ export const getCarrierPigHistoryById = async (params: any) => {
  */
 // 查询列表
 export const carrierFeedList = async (params: any) => {
-  const data: any = await apiGet(`/logistics/settle/carrier/feed/list`, params);
+  const data: any = await apiPost(`/logistics/settle/carrier/feed/list`, params);
   if (data.code === 200) {
     return {
       success: true,
@@ -194,7 +194,7 @@ export const getCarrierFeedHistoryById = async (params: any) => {
  */
 // 查询列表
 export const customerPigList = async (params: any) => {
-  const data: any = await apiGet(`/logistics/settle/customer/pig/list`, params);
+  const data: any = await apiPost(`/logistics/settle/customer/pig/list`, params);
   if (data.code === 200) {
     return {
       success: true,
@@ -295,7 +295,7 @@ export const getCustomerPigHistoryById = async (params: any) => {
  */
 // 查询列表
 export const customerFeedList = async (params: any) => {
-  const data: any = await apiGet(`/logistics/settle/customer/feed/list`, params);
+  const data: any = await apiPost(`/logistics/settle/customer/feed/list`, params);
   if (data.code === 200) {
     return {
       success: true,
@@ -393,7 +393,7 @@ export const resetSettlement = async (data: any) => {
 };
 // 保底费用计算车辆查询
 export const calcGuaranteeList = async (data: any) => {
-  return await apiGet(`/logistics/settle/carrier/pig/calcGuaranteeList`, data);
+  return await apiPost(`/logistics/settle/carrier/pig/calcGuaranteeList`, data);
 };
 // 保底费用补贴
 export const confirmGuarantee = async (data: any) => {

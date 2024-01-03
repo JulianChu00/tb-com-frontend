@@ -375,13 +375,13 @@ function FeedTable(props: any, ref: any) {
     const queryParams = getQueryParams();
     queryParams.pageSize = 99999999;
     queryParams.pageNum = 1;
-    queryParams.columnList = new_list.toString();
+    queryParams.columnList = new_list;
     setExportLoading(true);
     let params = queryParams;
     if (selectedRowKeys && selectedRowKeys.length) {
       params = {
         settleIdList: selectedRowKeys.join(','),
-        columnList: new_list.toString(),
+        columnList: new_list,
       };
     }
     exportData(
@@ -389,6 +389,7 @@ function FeedTable(props: any, ref: any) {
       { ...params },
       setExportLoading,
       `承运商-饲料结算单-${getCurrentDate('MMDD')}.xlsx`,
+      'post',
     );
   };
 
