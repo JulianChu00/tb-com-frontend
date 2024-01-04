@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2024-01-02 15:19:16
+ * @LastEditTime: 2024-01-04 16:24:34
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -777,7 +777,7 @@ export default function Index(props: any) {
                         setWarnDetailVisible(true);
                       }}
                     >
-                      告警详情
+                      告警记录
                     </Button>
                   ) : null}
                   {['1', '2', '3'].includes(row.status) &&
