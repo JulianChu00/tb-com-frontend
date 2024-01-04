@@ -285,7 +285,7 @@ function PigTable(props: any, ref: any) {
       const paramsItem = formParams[combinationParams[key]];
       queryParams[key] = paramsItem && Array.isArray(paramsItem) ? paramsItem.toString() : [];
     }
-    queryParams.carParentPropertyCodeList = '2';
+    queryParams.carParentPropertyCodeList = ['2'];
     return queryParams;
   };
 
