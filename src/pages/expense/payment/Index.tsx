@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-07-11 14:49:42
- * @LastEditTime: 2024-01-02 16:37:39
+ * @LastEditTime: 2024-01-04 11:44:18
  */
 import React, { useState, useRef, useEffect } from 'react';
 import { GridContent } from '@ant-design/pro-layout';
@@ -28,6 +28,7 @@ import {
   revokeOAApply,
 } from '@/services/Expense';
 import { PAGE_PROPS } from '@/utils/common';
+import { LoadingG } from '@/components/Loading';
 // 数据状态
 export const dataStatusList = {
   '0': '全部',
@@ -68,6 +69,7 @@ export default function Index() {
   const [selectedRows, setSelectedRows] = useState<any[]>([]); // 已选择的rows
   const [selectedId, setSelectedId] = useState(''); //查看详情
   const [bizType, setBizType] = useState(''); // 类型
+  const [confirmLoading, setConfirmLoading] = useState(false); // 确定按钮
   const ref = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
 
@@ -370,12 +372,15 @@ export default function Index() {
       okType: 'danger',
       cancelText: '取消',
       onOk() {
+        setConfirmLoading(true);
         revokeOAApply(deleteIds.join()).then((res: any) => {
           if (res.code === 200) {
             message.success('撤回成功');
             refreshData();
+            setConfirmLoading(false);
           } else {
             message.error(res.msg || '撤回失败');
+            setConfirmLoading(false);
           }
         });
       },
@@ -396,12 +401,15 @@ export default function Index() {
       okType: 'danger',
       cancelText: '取消',
       onOk() {
+        setConfirmLoading(true);
         removeOAApply(deleteIds.join()).then((res: any) => {
           if (res.code === 200) {
             message.success('删除成功');
             refreshData();
+            setConfirmLoading(false);
           } else {
             message.error(res.msg || '删除失败');
+            setConfirmLoading(false);
           }
         });
       },
@@ -474,6 +482,7 @@ export default function Index() {
   };
   return (
     <GridContent>
+      <LoadingG show={confirmLoading} tip="OA接口请求中..." />
       {uploadModalVisible ? <UploadFileModal {...uploadProps} /> : ''}
       {payModalVisible ? <PayModal {...payModalProps} /> : ''}
       {detailModalVisible ? <DetailModal {...detailModalProps} /> : ''}
