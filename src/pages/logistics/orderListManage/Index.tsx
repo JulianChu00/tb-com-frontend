@@ -568,7 +568,11 @@ export default function OrderListManage(props: any) {
         key: 'orderDate',
         valueType: 'dateRange',
         hideInTable: hideColumns('orderDate'),
-        initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
+        initialValue: [
+          moment().startOf('month').subtract(3, 'days').format('YYYY-MM-DD'),
+          moment().format('YYYY-MM-DD'),
+        ],
+
         render: (text: any, record: any) => {
           return <span style={{ fontSize: 12 }}>{getFormatDate(record.orderDate)}</span>;
         },
@@ -878,7 +882,10 @@ export default function OrderListManage(props: any) {
       },
       key: 'orderDate',
       valueType: 'dateRange',
-      initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
+      initialValue: [
+        moment().startOf('month').subtract(3, 'days').format('YYYY-MM-DD'),
+        moment().format('YYYY-MM-DD'),
+      ],
       hideInTable: true,
     },
     {
