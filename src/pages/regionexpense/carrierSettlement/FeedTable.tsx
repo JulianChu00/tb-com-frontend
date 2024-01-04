@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2023-11-01 14:43:46
+ * @LastEditTime: 2024-01-04 09:15:29
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import type { InputRef } from 'antd';
@@ -254,7 +254,7 @@ function FeedTable(props: any, ref: any) {
       const paramsItem = formParams[combinationParams[key]];
       queryParams[key] = paramsItem && Array.isArray(paramsItem) ? paramsItem.toString() : [];
     }
-    queryParams.carParentPropertyCodeList = '1';
+    queryParams.carParentPropertyCodeList = ['1'];
     return queryParams;
   };
   // 查询列表

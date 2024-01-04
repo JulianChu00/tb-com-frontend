@@ -3,23 +3,23 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-29 15:36:07
- * @LastEditTime: 2023-05-15 14:12:58
+ * @LastEditTime: 2024-01-04 09:19:16
  */
 import moment from 'moment';
 // 日期格式
 export const DEFAULT_FORMAT = 'YYYY-MM-DD HH:mm:ss';
-// 需要重新组织的查询参数
+// 需要重新组织的查询参数(2024-1-4请求改为post后不需要转成字符串)
 export const combinationParams = {
-  carrierIdList: 'carrierName',
-  stateCodeList: 'stateDesc',
-  plateNumberList: 'plateNumber',
-  bizTypeCodeList: 'bizTypeCodeList',
-  freightAttributionId: 'freightAttributionId',
-  freightAttributionIdList: 'freightAttributionIdList',
-  carTypeCodeList: 'carTypeCodeList',
-  manageCompanyCodeList: 'manageCompanyCodeList',
-  carChildPropertyCodeList: 'carChildPropertyCodeList',
-  carParentPropertyCodeList: 'carParentPropertyCodeList',
+  // carrierIdList: 'carrierName',
+  // stateCodeList: 'stateDesc',
+  // plateNumberList: 'plateNumber',
+  // bizTypeCodeList: 'bizTypeCodeList',
+  // freightAttributionId: 'freightAttributionId',
+  // freightAttributionIdList: 'freightAttributionIdList',
+  // carTypeCodeList: 'carTypeCodeList',
+  // manageCompanyCodeList: 'manageCompanyCodeList',
+  // carChildPropertyCodeList: 'carChildPropertyCodeList',
+  // carParentPropertyCodeList: 'carParentPropertyCodeList',
 };
 
 // 结算单状态：stateCode & stateDesc
