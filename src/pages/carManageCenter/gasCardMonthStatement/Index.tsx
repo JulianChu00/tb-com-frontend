@@ -9,7 +9,7 @@
 import React, { useEffect, useState } from 'react';
 import ProTable from '@ant-design/pro-table';
 import { PAGE_PROPS } from '@/utils/common';
-import { Button, Popconfirm, Space, Tooltip, Transfer,Tag  } from 'antd';
+import { Button, Popconfirm, Space, Tooltip, Transfer, Tag } from 'antd';
 import { SettingOutlined } from '@ant-design/icons';
 import UploadModal from '../components/UploadModal';
 export default function Index() {
@@ -31,69 +31,91 @@ export default function Index() {
       dataIndex: 'orderType',
       hideInTable: true,
       valueType: 'dateRange',
+      width: 100,
+      ellipsis: true,
     },
     {
       title: '月份',
       key: 'orderType',
       dataIndex: 'orderType',
       search: false,
+      width: 100,
+      ellipsis: true,
     },
     {
       title: '交易流水',
       key: 'orderType',
       dataIndex: 'orderType',
       search: false,
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '所属车辆',
       key: 'orderType',
       dataIndex: 'orderType',
       search: false,
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '车型',
       key: 'orderType',
       search: false,
       dataIndex: 'orderType',
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '卡号',
       key: 'orderType',
       dataIndex: 'orderType',
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '交易地点',
       key: 'orderType',
       dataIndex: 'orderType',
       hideInTable: true,
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '操作人',
       key: 'orderType',
       dataIndex: 'orderType',
       hideInTable: true,
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '付款方式',
       key: 'orderType',
       dataIndex: 'orderType',
       valueType: 'select',
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '交易类型',
       key: 'orderType',
       dataIndex: 'orderType',
       valueType: 'select',
-      render:()=>{
+      width: 120,
+      ellipsis: true,
+      render: () => {
         // return <Tag  color="success">#f50</Tag>
-        return <Tag  color="processing">#f50</Tag>
-      }
+        return <Tag color="processing">#f50</Tag>;
+      },
     },
     {
       title: '品种',
       key: 'orderType',
       search: false,
       dataIndex: 'orderType',
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '交易时间',
@@ -101,56 +123,74 @@ export default function Index() {
       dataIndex: 'orderType',
       align: 'right',
       valueType: 'dateRange',
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '油价',
       key: 'orderType',
       dataIndex: 'orderType',
       search: false,
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '加油量',
       key: 'orderType',
       search: false,
       dataIndex: 'orderType',
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '金额/积分',
       key: 'orderType',
       dataIndex: 'orderType',
-      align:'right',
+      align: 'right',
       search: false,
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '卡内余额',
       key: 'orderType',
       dataIndex: 'orderType',
       search: false,
-      align:'right'
+      align: 'right',
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '奖励积分',
       key: 'orderType',
       search: false,
       dataIndex: 'orderType',
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '数据来源',
       key: 'orderType',
       dataIndex: 'orderType',
       valueType: 'select',
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '备注',
       key: 'orderType',
       search: false,
       dataIndex: 'orderType',
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '创建时间',
       key: 'orderType',
       search: false,
       dataIndex: 'orderType',
+      width: 120,
+      ellipsis: true,
     },
   ];
 

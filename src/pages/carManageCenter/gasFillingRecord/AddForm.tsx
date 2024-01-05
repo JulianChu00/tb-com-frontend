@@ -23,7 +23,9 @@ const AddForm: React.FC<addFromProps> = (props) => {
     setAddFormVisible(false);
   };
 
-  const onFinish = (values: any) => {};
+  const onFinish = (values: any) => {
+    console.log(values);
+  };
   const normFile = (e: any) => {
     if (Array.isArray(e)) {
       return e;
@@ -59,67 +61,107 @@ const AddForm: React.FC<addFromProps> = (props) => {
       visible={addFormVisible}
       onCancel={handleCancel}
     >
-      <Form
-        labelCol={{ span: 6 }}
-        wrapperCol={{ span: 18 }}
-        labelAlign="right"
-        labelWrap
-        form={form}
-        onFinish={onFinish}
-      >
+      <Form labelAlign="right" labelWrap form={form} onFinish={onFinish}>
         <Row>
           <Col span={12}>
-            <Form.Item label="加油量" name="menuType" rules={[{ required: true }]}>
-              <InputNumber addonAfter="升" maxLength={10} style={{ width: '100%' }} />
+            <Form.Item
+              label="加油量"
+              name="fuelVolume"
+              rules={[{ required: true }]}
+              labelCol={{ span: 6 }}
+              wrapperCol={{ span: 18 }}
+            >
+              <InputNumber
+                addonAfter="升"
+                maxLength={10}
+                controls={false}
+                precision={2}
+                style={{ width: '100%' }}
+                placeholder="请输入"
+              />
             </Form.Item>
           </Col>
           <Col span={12}>
             <Form.Item
               label="单价"
-              name="orderNum"
+              name="unitPrice"
               rules={[{ message: '请输入单价', required: true }]}
+              labelCol={{ span: 6 }}
+              wrapperCol={{ span: 18 }}
             >
-              <InputNumber addonAfter="元/升" maxLength={10} style={{ width: '100%' }} />
+              <InputNumber
+                addonAfter="元/升"
+                maxLength={10}
+                controls={false}
+                precision={2}
+                style={{ width: '100%' }}
+                placeholder="请输入"
+              />
             </Form.Item>
           </Col>
         </Row>
         <Row>
           <Col span={12}>
-            <Form.Item label="付款方式" name="title" rules={[{ required: true }]}>
-              <Select options={[{ value: '11', label: 'sss' }]}></Select>
+            <Form.Item
+              label="付款方式"
+              name="paymentMethod"
+              rules={[{ required: true }]}
+              labelCol={{ span: 6 }}
+              wrapperCol={{ span: 18 }}
+            >
+              <Select options={[{ value: '11', label: 'sss' }]} placeholder="请选择" allowClear />
             </Form.Item>
           </Col>
           {/* 菜单没有图标 菜单1 目录0*/}
           <Col span={12}>
             <Form.Item
               label="金额"
-              name="icon"
+              name="amount"
+              labelCol={{ span: 6 }}
+              wrapperCol={{ span: 18 }}
               rules={[{ required: true, pattern: /^\d+(\.\d{1,3})?$/ }]}
             >
-              <InputNumber addonAfter="元" maxLength={100} style={{ width: '100%' }} />
-            </Form.Item>
-          </Col>
-        </Row>
-        <Row>
-          <Col span={24} pull={3}>
-            <Form.Item label="备注" name="path">
-              <Input.TextArea
+              <InputNumber
+                addonAfter="元"
+                maxLength={100}
+                controls={false}
+                precision={2}
                 style={{ width: '100%' }}
-                maxLength={1000}
-                maxLength={1000}
-                showCount
-                rows={4}
+                placeholder="请输入"
               />
             </Form.Item>
           </Col>
         </Row>
         <Row>
-          <Col span={24} pull={3}>
+          <Col span={24} pull={0}>
+            <Form.Item label="" name="remark" labelCol={{ span: 0 }} wrapperCol={{ span: 24 }}>
+              <Input.TextArea
+                style={{ width: '100%' }}
+                maxLength={1000}
+                showCount
+                rows={4}
+                allowClear
+                placeholder="请输入备注，1000字以内"
+              />
+            </Form.Item>
+          </Col>
+        </Row>
+        <Row>
+          <Col span={24} pull={0}>
+            <div style={{ marginBottom: 14 }}>
+              上传附件（支持Excel，Word，Pdf，以及常规图片格式文件，不限个数，单个文件50M以内）
+            </div>
+          </Col>
+        </Row>
+        <Row>
+          <Col span={24} pull={0}>
             <Form.Item
               getValueFromEvent={normFile}
               name="fileList"
-              label="上传文件"
+              label=""
               valuePropName="fileList"
+              labelCol={{ span: 0 }}
+              wrapperCol={{ span: 24 }}
             >
               <Upload {...options}>
                 <Button icon={<UploadOutlined />}>上传附件</Button>
