@@ -1,0 +1,587 @@
+import React, { useEffect, useRef, useState } from 'react';
+import ProTable from '@ant-design/pro-table';
+import { DATE_RANGE, PAGE_PROPS } from '@/utils/common';
+import { Button, Popconfirm, Space, Tooltip, Transfer, Modal, Tag, message } from 'antd';
+import { ExclamationCircleOutlined, SettingOutlined } from '@ant-design/icons';
+import styles from '../carManage.less';
+import AddForm from './AddForm';
+import BindCar from '../components/BindCar';
+import UploadModal from '../components/UploadModal';
+import { getFormatDate } from '@/utils/utils';
+import type { ActionType } from '@ant-design/pro-table';
+const { confirm } = Modal;
+export default function Index() {
+  const ref = useRef<ActionType>();
+  const [loading, setLoading] = useState(false);
+  const [exportLoading, setExportLoading] = useState(false); //导出loading
+  const [targetKeys, setTargetKeys] = useState([]);
+  const [addFormVisible, setAddFormVisible] = useState(false); //新增/编辑弹窗
+  const [bindCarVisible, setBindCarVisible] = useState(false); //绑定车辆弹窗
+  const [editItem, setEditItem] = useState(false);
+  const [selectRowKey, setSelectRowKey] = useState([]); //选中数据key
+  const [selectRowItem, setSelectRowItem] = useState([]); //选中数据
+  const [uploadVisible, setUploadVisible] = useState(false); //导入
+  const [carInfo, setCarInfo] = useState([]);
+  const [fillLoading, setFillLoading] = useState<any>(false);
+  const cardStatusColor = {
+    正常: '#87d068',
+    挂失: '#f50',
+    注销: '',
+  };
+  const columns = [
+    {
+      title: '卡号',
+      key: 'cardNo',
+      dataIndex: 'cardNo',
+      width: 160,
+      ellipsis: true,
+      align: 'center',
+    },
+    {
+      title: '期初余额',
+      key: 'initBalance',
+      search: false,
+      dataIndex: 'initBalance',
+      width: 90,
+      ellipsis: true,
+      align: 'center',
+      render: (_, { initBalance }) => {
+        return <span style={{ color: '#1f87f5', fontWeight: 600 }}>{initBalance}</span>;
+      },
+    },
+    {
+      title: (
+        <>
+          <div>预估加油</div>
+          <div>累计金额</div>
+        </>
+      ),
+      key: 'costAmount',
+      search: false,
+      dataIndex: 'costAmount',
+      width: 90,
+      ellipsis: true,
+      align: 'center',
+      render: (_, { costAmount }) => {
+        return <span style={{ color: '#1f87f5', fontWeight: 600 }}>{costAmount}</span>;
+      },
+    },
+    {
+      title: '预估余额',
+      key: 'estimatedBalance',
+      search: false,
+      dataIndex: 'estimatedBalance',
+      width: 90,
+      ellipsis: true,
+      align: 'center',
+      render: (_, { estimatedBalance }) => {
+        return <span style={{ color: '#1f87f5', fontWeight: 600 }}>{estimatedBalance}</span>;
+      },
+    },
+    {
+      title: (
+        <>
+          <div>月结对账</div>
+          <div>累计金额</div>
+        </>
+      ),
+      key: 'monthlyCostAmount',
+      search: false,
+      dataIndex: 'monthlyCostAmount',
+      width: 90,
+      ellipsis: true,
+      align: 'center',
+      render: (_, { monthlyCostAmount }) => {
+        return (
+          <span
+            style={{
+              color: '#1f87f5',
+              fontWeight: 600,
+            }}
+          >
+            {monthlyCostAmount}
+          </span>
+        );
+      },
+    },
+    {
+      title: (
+        <>
+          <div>月结对账</div>
+          <div>余额</div>
+        </>
+      ),
+      key: 'monthlyReconciliationBalance',
+      search: false,
+      dataIndex: 'monthlyReconciliationBalance',
+      width: 90,
+      ellipsis: true,
+      align: 'center',
+      render: (_, { estimatedBalance, monthlyReconciliationBalance }) => {
+        // 预估的金额与月结对账金额不一致时，对账金额的数字标红
+        return (
+          <span
+            style={{
+              color: estimatedBalance == monthlyReconciliationBalance ? '#1f87f5' : '#b70041',
+              fontWeight: 600,
+            }}
+          >
+            {monthlyReconciliationBalance}
+          </span>
+        );
+      },
+    },
+    {
+      title: '卡状态',
+      key: 'cardStatus',
+      dataIndex: 'cardStatus',
+      valueType: 'select',
+      valueEnum: {
+        1: '正常',
+        2: '挂失',
+        3: '注销',
+      },
+      width: 90,
+      ellipsis: true,
+      align: 'center',
+      render: (text: number, { cardStatus }) => {
+        // 正常：#87d068、挂失:#f50、注销:default，
+        return <Tag color={cardStatusColor[cardStatus]}>{cardStatus}</Tag>;
+      },
+    },
+    {
+      title: '卡内积分',
+      key: 'cardIntegral',
+      search: false,
+      dataIndex: 'cardIntegral',
+      width: 90,
+      ellipsis: true,
+      align: 'center',
+    },
+    {
+      title: '所属车辆',
+      key: 'belongCar',
+      dataIndex: 'belongCar',
+      valueType: 'select',
+      valueEnum: {
+        1: '苏A12345',
+        2: '苏B12345',
+      },
+      width: 100,
+      ellipsis: true,
+      align: 'center',
+      render: (_, { belongCar }) => {
+        if (belongCar) {
+          return <span>{belongCar}</span>;
+        }
+        return (
+          <Button
+            type="link"
+            size="small"
+            style={{ textDecoration: 'underline' }}
+            onClick={() => setBindCarVisible(true)}
+          >
+            待绑定
+          </Button>
+        );
+      },
+    },
+    {
+      title: '车型',
+      key: 'carType',
+      search: false,
+      dataIndex: 'carType',
+      width: 100,
+      ellipsis: true,
+      align: 'center',
+    },
+    {
+      title: '发售公司',
+      key: 'saleCompany',
+      dataIndex: 'saleCompany',
+      valueType: 'select',
+      valueEnum: {
+        1: '中石油',
+        2: '中石化',
+      },
+      width: 90,
+      ellipsis: true,
+      align: 'center',
+    },
+    {
+      title: '最近一次充值',
+      key: 'lastRecharge',
+      search: false,
+      dataIndex: 'lastRecharge',
+      width: 110,
+      ellipsis: true,
+      align: 'center',
+      render: (text: any, { lastRecharge }: any) => {
+        const date = getFormatDate(lastRecharge).split(' ');
+        return (
+          <>
+            <span style={{ fontSize: 12 }}>{date[0]}</span>
+            <br />
+            <span style={{ fontSize: 12 }}>{date[1]}</span>
+          </>
+        );
+      },
+    },
+    {
+      title: (
+        <>
+          <div>最近一次充值</div>
+          <div>时间段</div>
+        </>
+      ),
+      key: 'lastRechargePeriod',
+      search: false,
+      dataIndex: 'lastRechargePeriod',
+      width: 110,
+      ellipsis: true,
+      align: 'center',
+      render: (text: any, { lastRechargePeriod }: any) => {
+        const date = lastRechargePeriod.split('～');
+        return (
+          <>
+            <div style={{ fontSize: 12 }}>{date[0]}</div>
+            <div style={{ fontSize: 12 }}>-</div>
+            <div style={{ fontSize: 12 }}>{date[1]}</div>
+          </>
+        );
+      },
+    },
+    {
+      title: '最近一次加油',
+      key: 'lastRefuel',
+      search: false,
+      dataIndex: 'lastRefuel',
+      width: 110,
+      ellipsis: true,
+      align: 'center',
+      render: (text: any, { lastRefuel }: any) => {
+        const date = getFormatDate(lastRefuel).split(' ');
+        return (
+          <>
+            <span style={{ fontSize: 12 }}>{date[0]}</span>
+            <br />
+            <span style={{ fontSize: 12 }}>{date[1]}</span>
+          </>
+        );
+      },
+    },
+    {
+      title: '备注',
+      key: 'remark',
+      dataIndex: 'remark',
+      search: false,
+      width: 120,
+      ellipsis: true,
+      align: 'center',
+    },
+    {
+      title: '创建时间',
+      key: 'creatTime',
+      dataIndex: 'creatTime',
+      valueType: 'dateRange',
+      fieldProps: {
+        ranges: { ...DATE_RANGE },
+      },
+      width: 110,
+      ellipsis: true,
+      align: 'center',
+      render: (text: any, { creatTime }: any) => {
+        const date = getFormatDate(creatTime).split(' ');
+        return (
+          <>
+            <span style={{ fontSize: 12 }}>{date[0]}</span>
+            <br />
+            <span style={{ fontSize: 12 }}>{date[1]}</span>
+          </>
+        );
+      },
+    },
+    {
+      title: '分配日期',
+      key: 'assignDate',
+      dataIndex: 'assignDate',
+      valueType: 'dateRange',
+      hideInTable: true,
+      fieldProps: {
+        ranges: { ...DATE_RANGE },
+      },
+      width: 110,
+      ellipsis: true,
+      align: 'center',
+    },
+    {
+      title: '操作',
+      key: 'action',
+      search: false,
+      dataIndex: 'action',
+      width: 180,
+      ellipsis: true,
+      align: 'center',
+      render: () => {
+        return (
+          <>
+            <Button type="link" size="small">
+              加油记录
+            </Button>
+            <Button type="link" size="small">
+              交易记录
+            </Button>
+          </>
+        );
+      },
+    },
+  ];
+  const refreshData = () => {
+    ref?.current?.reload(); // 刷新表格数据
+  };
+  const onTransferChange = (nextTargetKeys: string[]) => {
+    setTargetKeys(nextTargetKeys);
+  };
+  const downLoadData = () => {};
+  const handleUnBind = () => {
+    confirm({
+      title: '确认解除绑定',
+      icon: <ExclamationCircleOutlined />,
+      content: '确认解除则将选择的卡绑定的车辆进行清空处理，请确认！',
+      cancelText: '取消',
+      okText: '确定',
+      onOk() {
+        console.log('OK');
+      },
+      onCancel() {
+        console.log('Cancel');
+      },
+    });
+  };
+  // 选择车辆后回调
+  const onCarChange = (car: any) => {
+    setCarInfo(car);
+  };
+  // 补充信息确认
+  const onFillFinish = (values: any) => {
+    const { orderVehicle } = values;
+    if (!orderVehicle?.[0]?.carNo) {
+      message.warning('请补充信息');
+      return;
+    }
+    setFillLoading(true);
+    const params = {};
+    if (orderVehicle?.[0]?.carNo) params.orderVehicle = orderVehicle;
+    // preOrderEditInfo(params)
+    //   .then((res: any) => {
+    //     if (res.code == 200) {
+    //       message.success('补充信息成功');
+    //       setBindCarVisible(false);
+    //       refreshData();
+    //     } else {
+    //       message.error(res.msg);
+    //     }
+    //   })
+    //   .finally(() => {
+    //     setFillLoading(false);
+    //   });
+  };
+  const addFormProps = {
+    addFormVisible,
+    editItem: selectRowItem,
+    setEditItem,
+    setAddFormVisible,
+    refreshData,
+  };
+  const bindProps = {
+    visible: bindCarVisible,
+    editItem,
+    setEditItem,
+    setVisible: setBindCarVisible,
+    fillLoading,
+    setFillLoading,
+    refreshData,
+    onFillFinish,
+    onCarChange,
+  };
+  const rowSelection = {
+    fixed: true,
+    onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
+      setSelectRowKey(selectedRowKeys);
+      setSelectRowItem(selectedRows);
+    },
+    selectedRowKeys: selectRowKey,
+  };
+  const uploadProps = {
+    uploadVisible,
+    setUploadVisible,
+    hideMonth: true,
+  };
+  return (
+    <>
+      <AddForm {...addFormProps} />
+      <BindCar {...bindProps} />
+      {uploadVisible ? <UploadModal {...uploadProps} /> : ''}
+
+      <ProTable
+        bordered
+        columns={columns}
+        loading={loading}
+        scroll={{ x: 1200 }}
+        pagination={{ ...PAGE_PROPS }}
+        options={false}
+        rowSelection={rowSelection}
+        tableAlertRender={false}
+        rowKey="id"
+        actionRef={ref}
+        request={(params) => {
+          //     setLoading(true);
+          //     const {
+          //       current,
+          //       pageSize,
+          //     } = params;
+          //     const newParams = {
+          //       pageNum: current,
+          //       pageSize,
+          //     };
+          return {
+            data: [
+              {
+                id: 1,
+                initBalance: 80000,
+                costAmount: 30000,
+                estimatedBalance: 50000,
+                monthlyCostAmount: 150000,
+                monthlyReconciliationBalance: 70000,
+                cardIntegral: 2000,
+                saleCompany: '中石化',
+                lastRecharge: '2024-01-04 08:40:32',
+                lastRechargePeriod: '2024-01-04～2024-01-05',
+                lastRefuel: '2024-01-04 08:40:32',
+                assignDate: '2024-01-01 08:40:32',
+                cardType: '借记卡',
+                cardNo: '5632214254564234',
+                cardholder: '谷昌洋',
+                validityPeriod: '2055-12-31',
+                cardStatus: '正常',
+                belongCar: '苏A12345',
+                carType: '9.6米恒温车',
+                lastUse: '2024-01-04 08:40:32',
+                remark: '谷昌洋666',
+                creatTime: '2024-01-03 08:40:32',
+              },
+              {
+                id: 2,
+                initBalance: 80000,
+                costAmount: 30000,
+                estimatedBalance: 50000,
+                monthlyCostAmount: 150000,
+                monthlyReconciliationBalance: 70000,
+                cardIntegral: 2000,
+                saleCompany: '中石化',
+                lastRecharge: '2024-01-04 08:40:32',
+                lastRechargePeriod: '2024-01-04～2024-01-05',
+                lastRefuel: '2024-01-04 08:40:32',
+                assignDate: '2024-01-01 08:40:32',
+                cardType: '借记卡',
+                cardNo: '5632214254564234',
+                cardholder: '谷昌洋',
+                validityPeriod: '2055-12-31',
+                cardStatus: '挂失',
+                belongCar: '',
+                carType: '9.6米恒温车',
+                lastUse: '2024-01-04 08:40:32',
+                remark: '谷昌洋666',
+                creatTime: '2024-01-03 08:40:32',
+              },
+            ],
+            success: true,
+            total: 2,
+          };
+        }}
+        toolBarRender={() => [
+          <Button
+            key="export"
+            type="primary"
+            disabled={exportLoading}
+            loading={exportLoading}
+            onClick={() => {
+              downLoadData();
+            }}
+          >
+            导出
+          </Button>,
+          <Tooltip title="自定义列" key="setting">
+            <Popconfirm
+              key="setting"
+              icon={<></>}
+              placement="bottomRight"
+              showCancel={false}
+              title={
+                <Transfer
+                  dataSource={columns}
+                  listStyle={{ height: 470, width: 220 }}
+                  titles={['显示列', '隐藏列']}
+                  targetKeys={targetKeys}
+                  onChange={onTransferChange}
+                  render={(item) => item.title}
+                />
+              }
+            >
+              <Button type="link" size="large" icon={<SettingOutlined />} />
+            </Popconfirm>
+          </Tooltip>,
+        ]}
+        headerTitle={
+          <Space>
+            <Button
+              key="create"
+              type="primary"
+              onClick={() => {
+                setAddFormVisible(true);
+              }}
+            >
+              新增
+            </Button>
+            <Button
+              key="edit"
+              type="primary"
+              onClick={() => {
+                if (!selectRowItem?.length) {
+                  message.error('请至少勾选一条数据');
+                  return;
+                }
+                setAddFormVisible(true);
+              }}
+            >
+              修改
+            </Button>
+            <Button key="delete" type="primary">
+              删除
+            </Button>
+            <Button key="unbind" danger onClick={handleUnBind}>
+              解除绑定
+            </Button>
+            <Button key="top-up" onClick={() => setUploadVisible(true)}>
+              批量充值(分配)金额
+            </Button>
+            <Space size="large">
+              <div>
+                <span className={styles.statisticTitle}>总消费金额：</span>
+                <span className={styles.statisticValue}>232332</span>
+              </div>
+              <div>
+                <span className={styles.statisticTitle}>累计充值金额：</span>
+                <span className={styles.statisticValue}>232332</span>
+              </div>
+              <div>
+                <span className={styles.statisticTitle}>总余额：</span>
+                <span className={styles.statisticValue}>232332</span>
+              </div>
+            </Space>
+          </Space>
+        }
+      />
+    </>
+  );
+}

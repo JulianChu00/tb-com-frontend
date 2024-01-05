@@ -120,6 +120,18 @@ export default function DispatchPage(props: any) {
     if (params?.orderInfo?.unloadingFarmId?.includes('_add')) {
       params.orderInfo.unloadingFarmId = '-1';
     }
+    const unloadingFarmDescArr = params.orderInfo.unloadingFarmDesc.split('/');
+    unloadingFarmDescArr.shift();
+    const unloadingPath = unloadingFarmDescArr?.reduce((a, b) => {
+      return a + (a ? '/' : '') + b;
+    }, '');
+    params.orderInfo.unloadingFarmDesc = unloadingPath;
+    const loadingFarmDescArr = params.orderInfo.loadingFarmDesc.split('/');
+    loadingFarmDescArr.shift();
+    const loadingPath = loadingFarmDescArr?.reduce((a, b) => {
+      return a + (a ? '/' : '') + b;
+    }, '');
+    params.orderInfo.loadingFarmDesc = loadingPath;
     params.orderNode = params?.orderNode?.map((val: any) => {
       if (val.id?.toString().includes('_add_')) val.id = null;
       let nodeType;

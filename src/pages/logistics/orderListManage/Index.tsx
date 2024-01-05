@@ -572,7 +572,6 @@ export default function OrderListManage(props: any) {
           moment().startOf('month').subtract(3, 'days').format('YYYY-MM-DD'),
           moment().format('YYYY-MM-DD'),
         ],
-
         render: (text: any, record: any) => {
           return <span style={{ fontSize: 12 }}>{getFormatDate(record.orderDate)}</span>;
         },
@@ -1254,7 +1253,10 @@ export default function OrderListManage(props: any) {
       sorter: (a, b) =>
         new Date(a.orderDate || null).getTime() - new Date(b.orderDate || null).getTime(),
       hideInTable: hideColumns('orderDate'),
-      initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
+      initialValue: [
+        moment().startOf('month').subtract(3, 'days').format('YYYY-MM-DD'),
+        moment().format('YYYY-MM-DD'),
+      ],
       render: (text: any, record: any) => {
         const date = getFormatDate(record.orderDate).split(' ');
         return (
