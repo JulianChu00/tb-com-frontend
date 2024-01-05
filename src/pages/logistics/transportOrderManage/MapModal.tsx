@@ -365,9 +365,9 @@ const MapContainer = (props: any) => {
             })}
           </div>
         </div>
-        <div className={styles['map-slider']}>
+        {/* <div className={styles['map-slider']}>
           <div className={styles['slider-content']}></div>
-        </div>
+        </div> */}
         <div className={styles['map-bottom-btn']}>
           <Button
             type="primary"

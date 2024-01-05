@@ -3,7 +3,7 @@
  * @Description:客户结算单-饲料
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2023-11-01 11:05:08
+ * @LastEditTime: 2024-01-03 17:10:09
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -208,6 +208,8 @@ function FeedTable(props: any, ref: any) {
       formParams[key] =
         typeof formParams[key] === 'string' ? formParams[key].trim() : formParams[key];
     }
+    // freightAttributionIdList
+    console.log(formParams,'formParams')
     const {
       settleTime,
       stateOperateTime,
@@ -439,13 +441,13 @@ function FeedTable(props: any, ref: any) {
     const queryParams = getQueryParams();
     queryParams.pageSize = 99999999;
     queryParams.pageNum = 1;
-    queryParams.columnList = new_list.toString();
+    queryParams.columnList = new_list;
     setExportLoading(true);
     let params = queryParams;
     if (selectedRowKeys && selectedRowKeys.length) {
       params = {
         settleIdList: selectedRowKeys.join(','),
-        columnList: new_list.toString(),
+        columnList: new_list,
       };
     }
     exportData(
@@ -453,6 +455,7 @@ function FeedTable(props: any, ref: any) {
       { ...params },
       setExportLoading,
       `客户-饲料结算单-${getCurrentDate('MMDD')}.xlsx`,
+      'post',
     );
   };
   // 综合部核对完成

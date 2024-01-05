@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2023-11-01 10:54:38
+ * @LastEditTime: 2024-01-04 16:24:34
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -56,6 +56,7 @@ import { history, useActivate } from 'umi';
 import { exportData, getCurrentDate, getFormatDate, hasRole, replaceRouteUrl } from '@/utils/utils';
 import moment from 'moment';
 import TransportMergeModal from '../orderListManage/components/TransportMergeModal';
+import WarnDetail from './components/WarnDetail';
 const { confirm } = Modal;
 const { Option } = Select;
 const RadioGroup = Radio.Group;
@@ -116,7 +117,8 @@ export default function Index(props: any) {
   }); //装货场查询
   const [companyList, setCompanyList] = useState([]); // 所属公司下拉
   const [isModalOpen, setIsModalOpen] = useState(false);
-
+  // 告警详情
+  const [warnDetailVisible, setWarnDetailVisible] = useState(false);
   const rowSelection = {
     onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
       setSelectRowKey(selectedRowKeys);
@@ -449,6 +451,11 @@ export default function Index(props: any) {
   };
   return (
     <GridContent>
+      {warnDetailVisible ? (
+        <WarnDetail visible={warnDetailVisible} setVisible={setWarnDetailVisible} curRow={curRow} />
+      ) : (
+        ''
+      )}
       <ProList
         actionRef={ref}
         formRef={formRef}
@@ -758,6 +765,20 @@ export default function Index(props: any) {
                         撤销加单
                       </Button>
                     </Popconfirm>
+                  ) : null}
+
+                  {['1'].includes(row.warnFlag) ? (
+                    <Button
+                      key="warnDetail"
+                      type="default"
+                      onClick={() => {
+                        setCurRow(row);
+
+                        setWarnDetailVisible(true);
+                      }}
+                    >
+                      告警记录
+                    </Button>
                   ) : null}
                   {['1', '2', '3'].includes(row.status) &&
                   row.preOrderFlag == '1' &&

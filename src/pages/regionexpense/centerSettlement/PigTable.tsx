@@ -285,7 +285,7 @@ function PigTable(props: any, ref: any) {
       const paramsItem = formParams[combinationParams[key]];
       queryParams[key] = paramsItem && Array.isArray(paramsItem) ? paramsItem.toString() : [];
     }
-    queryParams.carParentPropertyCodeList = '2';
+    queryParams.carParentPropertyCodeList = ['2'];
     return queryParams;
   };
 
@@ -469,13 +469,13 @@ function PigTable(props: any, ref: any) {
     const queryParams = getQueryParams();
     queryParams.pageSize = 99999999;
     queryParams.pageNum = 1;
-    queryParams.columnList = new_list.toString();
+    queryParams.columnList = new_list;
     setExportLoading(true);
     let params = queryParams;
     if (selectedRowKeys && selectedRowKeys.length) {
       params = {
         settleIdList: selectedRowKeys.join(','),
-        columnList: new_list.toString(),
+        columnList: new_list,
       };
     }
     exportData(
@@ -483,6 +483,7 @@ function PigTable(props: any, ref: any) {
       { ...params },
       setExportLoading,
       `大区中心结算-生猪结算单-${getCurrentDate('MMDD')}.xlsx`,
+      'post',
     );
   };
   // 综合部核对完成

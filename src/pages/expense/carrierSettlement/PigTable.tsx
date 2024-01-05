@@ -439,20 +439,22 @@ function PigTable(props: any, ref: any) {
     const queryParams = getQueryParams();
     queryParams.pageSize = 99999999;
     queryParams.pageNum = 1;
-    queryParams.columnList = new_list.toString();
+    queryParams.columnList = new_list;
     setExportLoading(true);
     let params = queryParams;
     if (selectedRowKeys && selectedRowKeys.length) {
       params = {
         settleIdList: selectedRowKeys.join(','),
-        columnList: new_list.toString(),
+        columnList: new_list,
       };
     }
+
     exportData(
       '/logistics/settle/carrier/pig/batchExport',
       { ...params },
       setExportLoading,
       `承运商-生猪结算单-${getCurrentDate('MMDD')}.xlsx`,
+      'post',
     );
   };
   // 综合部核对完成
