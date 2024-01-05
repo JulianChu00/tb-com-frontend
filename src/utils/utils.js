@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-19 08:32:28
- * @LastEditTime: 2023-09-05 15:19:39
+ * @LastEditTime: 2024-01-03 13:59:08
  */
 
 import { useEffect, useState, useRef } from 'react';
@@ -296,13 +296,13 @@ export function downloadUrl(url, name) {
   document.body.removeChild(aLink);
 }
 // get请求导出数据
-export function exportData(url, params, callback, name) {
+export function exportData(url, params, callback, name,method) {
   axios({
-    method: 'get',
+    method:method|| 'get',
     url: url,
     responseType: 'blob',
     timeout: 600 * 1000,
-    params: {
+    [method?'data':'params']: {
       ...params,
     },
     headers: {
@@ -330,6 +330,7 @@ export function exportData(url, params, callback, name) {
       callback(false);
     });
 }
+
 // get请求导出数据
 export function exportFile(url, params, name, callback) {
   axios({

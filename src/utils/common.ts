@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2023-10-17 16:53:55
+ * @LastEditTime: 2024-01-03 09:38:42
  */
 import env from './env';
 import moment from 'moment';
@@ -2157,6 +2157,7 @@ export const SETTLE_EXPORT_PIG_COMMON = [
   "调车费",
   "放空费",
   "空车费",
+  "公里数补贴",
   "罚款",
   "租赁费（包月）",
   "其他费用",

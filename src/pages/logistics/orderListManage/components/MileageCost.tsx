@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2023-10-30 16:53:28
+ * @LastEditTime: 2024-01-02 15:12:30
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -254,13 +254,15 @@ export default function MileageCost(props: any) {
 
   // 获取重车导航里程
   const handleGetDis = (name: string) => {
-    const params = getMapParams(name);
+    const params = getMapCalParams(name);
     if (!params) return;
     setTrunkRoutePolicyVisible(true);
     setCurrentKey(name);
   };
   // 选择策略后确认
   const handleConfirmTruck = (policy: any, cal: () => void) => {
+    const params = getMapCalParams(currentKey);
+    const { pointArr = [], ...rest } = params;
     if (loading) {
       Modal.confirm({
         title: '刷新失败',
@@ -272,21 +274,41 @@ export default function MileageCost(props: any) {
       return;
     }
 
-    const params = getMapParams(currentKey);
     setLoading(true);
-    getTruckDistanceOnline({
-      ...params,
-      trunkRoutePolicy: policy,
-    }).then((res: any) => {
-      if (res.code === 200) {
-        setMillage(res.data.distance, currentKey);
+    // 多个分段查询
+    if (pointArr && pointArr.length) {
+      const promiseArr = pointArr.map((val) => {
+        return getTruckDistanceOnline({
+          ...rest,
+          ...val,
+          trunkRoutePolicy: policy,
+        });
+      });
+      Promise.all(promiseArr).then((res: any) => {
+        console.log(res, 'res');
+        const distanceArr = res.map((it: any) => {
+          return it.data ? it.data.distance : 0;
+        });
+        const distance = eval(distanceArr.join('+'));
+        setMillage(distance, currentKey);
         setLoading(false);
         cal();
-      } else {
-        message.error(res.msg);
-        setLoading(false);
-      }
-    });
+      });
+    } else {
+      getTruckDistanceOnline({
+        ...params,
+        trunkRoutePolicy: policy,
+      }).then((res: any) => {
+        if (res.code === 200) {
+          setMillage(res.data.distance, currentKey);
+          setLoading(false);
+          cal();
+        } else {
+          message.error(res.msg);
+          setLoading(false);
+        }
+      });
+    }
   };
   const getMapParams = (name: string) => {
     let params = {
@@ -321,6 +343,71 @@ export default function MileageCost(props: any) {
         message.error('调度信息中终点地址不能为空');
         return;
       }
+    }
+    return params;
+  };
+  // 刷新导航计算参数
+  const getMapCalParams = (name: string) => {
+    const cleanPoint = nodeRequiredList.find((it) => it.nodeName === '洗消点');
+    // 取出装货点1 卸货点1（与产品沟通过按照一个处理 不考虑多个）
+    const loadPoint = nodeRequiredList.find((it) => it.nodeType == 1);
+    const unLoadPoint = nodeRequiredList.find((it) => it.nodeType == 2);
+    let params = {
+      plateNumber: transportOrderVehicle[0]?.carNo,
+      transportOrderNo: transportOrderInfo.transportOrderNo,
+      startPoint: orderInfo?.loadingPlace,
+      endPoint: orderInfo?.unloadingPlace,
+      mileageType: name == 'journeyInfo.navigationMileage' ? '全程导航里程' : '重车导航里程',
+    };
+
+    if (!params.startPoint) {
+      message.error('装货地点不能为空');
+      return;
+    }
+    if (!params.endPoint) {
+      message.error('卸货地点不能为空');
+      return;
+    }
+    //只有生猪运输：全程导航里程是用司机填写的起点和终点进行导航，
+    if (name === 'journeyInfo.navigationMileage' && isPigOrder) {
+      params = {
+        ...params,
+        startPoint: startNode?.addressValue,
+        endPoint: endNode?.addressValue,
+      };
+      if (!params.startPoint) {
+        message.error('调度信息中起点地址不能为空');
+        return;
+      }
+      if (!params.endPoint) {
+        message.error('调度信息中终点地址不能为空');
+        return;
+      }
+    }
+    // 起点-终点 或者 洗消点-终点相等时
+    // 分段查询:起点（洗消点）-装货点1-卸货点1-终点
+    if (
+      (startNode.addressValue &&
+        startNode.addressValue === endNode.addressValue &&
+        endNode.addressValue) ||
+      (cleanPoint.addressValue &&
+        cleanPoint.addressValue === endNode.addressValue &&
+        endNode.addressValue)
+    ) {
+      params.pointArr = [
+        {
+          startPoint: startNode.addressValue || cleanPoint.addressValue,
+          endPoint: loadPoint.addressValue,
+        },
+        {
+          startPoint: loadPoint.addressValue,
+          endPoint: unLoadPoint.addressValue,
+        },
+        {
+          startPoint: unLoadPoint.addressValue,
+          endPoint: endNode.addressValue,
+        },
+      ];
     }
     return params;
   };
@@ -532,6 +619,7 @@ export default function MileageCost(props: any) {
                 min={0}
                 maxLength={50}
                 precision={2}
+                // disabled={true}
                 disabled={isDisabled}
                 width="100%"
                 className={`${
@@ -646,6 +734,7 @@ export default function MileageCost(props: any) {
                 min={0}
                 maxLength={50}
                 disabled={isDisabled}
+                // disabled={true}
                 width="100%"
                 className={`${
                   isDisabled ||

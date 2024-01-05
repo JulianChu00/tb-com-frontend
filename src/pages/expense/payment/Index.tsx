@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-07-11 14:49:42
- * @LastEditTime: 2023-08-11 15:28:13
+ * @LastEditTime: 2024-01-04 11:44:18
  */
 import React, { useState, useRef, useEffect } from 'react';
 import { GridContent } from '@ant-design/pro-layout';
@@ -20,8 +20,15 @@ import moment from 'moment';
 import { getFormatDate, exportData, getCurrentDate, money2Thousandth } from '@/utils/utils';
 import PayModal from './components/PayModal';
 import DetailModal from './components/DetailModal';
-import { getPaymentList, removePayment, createOAApplyCheck } from '@/services/Expense';
+import {
+  getPaymentList,
+  removePayment,
+  createOAApplyCheck,
+  removeOAApply,
+  revokeOAApply,
+} from '@/services/Expense';
 import { PAGE_PROPS } from '@/utils/common';
+import { LoadingG } from '@/components/Loading';
 // 数据状态
 export const dataStatusList = {
   '0': '全部',
@@ -37,7 +44,20 @@ const isCanSubmit = (rows: any) => {
   const data = rows.filter((it: any) => it.dataStatus == 2);
   return data && data.length ? true : false;
 };
-
+// 是否能操作OA删除申请
+const isCanRemove = (rows: any) => {
+  if (!rows.length) return true;
+  //  判断数据包含：已提交待审批之外的数据  不能操作 返回true
+  const data = rows.filter((it: any) => it.auditStatus != 0);
+  return data && data.length ? true : false;
+};
+// 是否能操作OA撤回申请
+const isCanRevoke = (rows: any) => {
+  if (!rows.length) return true;
+  //  判断数据包含：已提交待审批之外的数据  不能操作 返回true
+  const data = rows.filter((it: any) => it.auditStatus != 1);
+  return data && data.length ? true : false;
+};
 export default function Index() {
   const [loading, setLoading] = useState(false);
   const [detailModalVisible, setDetailModalVisible] = useState(false); //详情弹窗
@@ -49,6 +69,7 @@ export default function Index() {
   const [selectedRows, setSelectedRows] = useState<any[]>([]); // 已选择的rows
   const [selectedId, setSelectedId] = useState(''); //查看详情
   const [bizType, setBizType] = useState(''); // 类型
+  const [confirmLoading, setConfirmLoading] = useState(false); // 确定按钮
   const ref = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
 
@@ -206,7 +227,7 @@ export default function Index() {
       valueType: 'select',
       valueEnum: {
         '0': {
-          text: '全部',
+          text: '已提交待审批',
         },
         '1': {
           text: '审批中',
@@ -219,6 +240,7 @@ export default function Index() {
         const showText = {
           1: '审批中',
           2: '已完成',
+          0: '已提交待审批',
         };
         return (
           <Tooltip title="下一个节点信息">
@@ -230,6 +252,7 @@ export default function Index() {
         const colorMap = {
           '1': '#0aba0a',
           '2': '#1890ff',
+          '0': '#2db7f5',
         };
         return {
           colSpan: 1,
@@ -253,7 +276,7 @@ export default function Index() {
             <CloseSquareOutlined
               title="删除"
               onClick={() => {
-                if(record.dataStatus == 2 ) return 
+                if (record.dataStatus == 2) return;
                 showDeleteConfirm([record.id]);
               }}
               style={{
@@ -270,7 +293,7 @@ export default function Index() {
                 fontSize: 16,
               }}
               onClick={() => {
-                if(record.dataStatus == 2 ) return 
+                if (record.dataStatus == 2) return;
                 setSelectedId(record.id);
                 setDetailModalVisible(true);
               }}
@@ -337,6 +360,64 @@ export default function Index() {
     setSelectedRowKeys(newSelectedRowKeys);
     setSelectedRows(newSelectedRows);
   };
+  // 撤回OA申请
+  const showRevokeConfirm = (selectedRows: any) => {
+    const deleteIds = selectedRows.map((it: any) => it.requestId);
+
+    confirm({
+      title: '提示',
+      icon: <ExclamationCircleOutlined />,
+      content: '确定撤回OA申请吗？',
+      okText: '确定',
+      okType: 'danger',
+      cancelText: '取消',
+      onOk() {
+        setConfirmLoading(true);
+        revokeOAApply(deleteIds.join()).then((res: any) => {
+          if (res.code === 200) {
+            message.success('撤回成功');
+            refreshData();
+            setConfirmLoading(false);
+          } else {
+            message.error(res.msg || '撤回失败');
+            setConfirmLoading(false);
+          }
+        });
+      },
+      onCancel() {
+        console.log('Cancel');
+      },
+    });
+  };
+  // 删除OA申请
+  const showRemoveConfirm = (selectedRows: any) => {
+    const deleteIds = selectedRows.map((it: any) => it.requestId);
+
+    confirm({
+      title: '提示',
+      icon: <ExclamationCircleOutlined />,
+      content: '确定删除OA申请吗？',
+      okText: '确定',
+      okType: 'danger',
+      cancelText: '取消',
+      onOk() {
+        setConfirmLoading(true);
+        removeOAApply(deleteIds.join()).then((res: any) => {
+          if (res.code === 200) {
+            message.success('删除成功');
+            refreshData();
+            setConfirmLoading(false);
+          } else {
+            message.error(res.msg || '删除失败');
+            setConfirmLoading(false);
+          }
+        });
+      },
+      onCancel() {
+        console.log('Cancel');
+      },
+    });
+  };
   // 删除确认弹窗
   const showDeleteConfirm = (deleteIds: any) => {
     // deleteIds 被删除的数据
@@ -401,6 +482,7 @@ export default function Index() {
   };
   return (
     <GridContent>
+      <LoadingG show={confirmLoading} tip="OA接口请求中..." />
       {uploadModalVisible ? <UploadFileModal {...uploadProps} /> : ''}
       {payModalVisible ? <PayModal {...payModalProps} /> : ''}
       {detailModalVisible ? <DetailModal {...detailModalProps} /> : ''}
@@ -437,6 +519,26 @@ export default function Index() {
             >
               批量删除付款申请
             </Button>
+            <Button
+              danger
+              disabled={isCanRemove(selectedRows)}
+              onClick={() => {
+                showRemoveConfirm(selectedRows);
+              }}
+              key="delete"
+            >
+              OA删除申请
+            </Button>
+            <Button
+              danger
+              disabled={isCanRevoke(selectedRows)}
+              onClick={() => {
+                showRevokeConfirm(selectedRows);
+              }}
+              key="delete"
+            >
+              OA撤回申请
+            </Button>
             <span>筛选类型：</span>
             <Radio.Group
               onChange={(e) => {
@@ -464,7 +566,6 @@ export default function Index() {
             导出
           </Button>,
         ]}
-      
         pagination={{
           ...PAGE_PROPS,
         }}
