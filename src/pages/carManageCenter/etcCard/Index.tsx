@@ -5,9 +5,10 @@
  * @Date: 2023-12-21 11:30:48
  * @LastEditTime: 2023-12-21 15:26:49
  */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import type { ActionType } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
-import { DATE_RANGE, PAGE_PROPS } from '@/utils/common';
+import { cardStatusColor, DATE_RANGE, PAGE_PROPS } from '@/utils/common';
 import {
   Button,
   Form,
@@ -16,6 +17,7 @@ import {
   Modal,
   Popconfirm,
   Space,
+  Tag,
   Tooltip,
   Transfer,
 } from 'antd';
@@ -24,9 +26,11 @@ import styles from '../carManage.less';
 import commonStyles from '@/pages/commonStyle.less';
 import BindCar from '../components/BindCar';
 import AddForm from './AddForm';
+import { getFormatDate } from '@/utils/utils';
 const { confirm } = Modal;
 export default function Index() {
   const [form] = Form.useForm();
+  const ref = useRef<ActionType>();
   const [loading, setLoading] = useState(false);
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [targetKeys, setTargetKeys] = useState([]);
@@ -51,6 +55,10 @@ export default function Index() {
       search: false,
       width: 60,
       ellipsis: true,
+      render: (_, record, $index) => {
+        return <span>{$index + 1}</span>;
+      },
+      align: 'center',
     },
     {
       title: '卡类型',
@@ -65,13 +73,15 @@ export default function Index() {
       hideInTable: true,
       width: 120,
       ellipsis: true,
+      align: 'center',
     },
     {
       title: '卡号',
       key: 'cardNo',
       dataIndex: 'cardNo',
-      width: 120,
+      width: 160,
       ellipsis: true,
+      align: 'center',
     },
     {
       title: '持卡人',
@@ -80,6 +90,7 @@ export default function Index() {
       hideInTable: true,
       width: 120,
       ellipsis: true,
+      align: 'center',
     },
     {
       title: '有效期',
@@ -91,6 +102,15 @@ export default function Index() {
       },
       width: 120,
       ellipsis: true,
+      align: 'center',
+      render: (text: any, { validityPeriod }: any) => {
+        const date = validityPeriod.split('～');
+        return (
+          <>
+            <div style={{ fontSize: 12 }}>{validityPeriod}</div>
+          </>
+        );
+      },
     },
     {
       title: '卡状态',
@@ -102,8 +122,13 @@ export default function Index() {
         2: '挂失',
         3: '注销',
       },
-      width: 120,
+      width: 90,
       ellipsis: true,
+      align: 'center',
+      render: (text: number, { cardStatus }) => {
+        // 正常：#87d068、挂失:#f50、注销:default，
+        return <span style={{ color: cardStatusColor[cardStatus] }}>{cardStatus}</span>;
+      },
     },
     {
       title: '所属车辆',
@@ -114,24 +139,52 @@ export default function Index() {
         1: '苏A12345',
         2: '苏B12345',
       },
-      width: 120,
+      width: 100,
       ellipsis: true,
+      align: 'center',
+      render: (_, { belongCar }) => {
+        if (belongCar) {
+          return <span>{belongCar}</span>;
+        }
+        return (
+          <Button
+            type="link"
+            size="small"
+            style={{ textDecoration: 'underline' }}
+            onClick={() => setBindCarVisible(true)}
+          >
+            待绑定
+          </Button>
+        );
+      },
     },
     {
       title: '车型',
       key: 'carType',
       search: false,
       dataIndex: 'carType',
-      width: 120,
+      width: 100,
       ellipsis: true,
+      align: 'center',
     },
     {
       title: '最近一次使用',
       key: 'lastUse',
       search: false,
       dataIndex: 'lastUse',
-      width: 120,
+      width: 100,
       ellipsis: true,
+      align: 'center',
+      render: (text: any, { lastUse }: any) => {
+        const date = getFormatDate(lastUse).split(' ');
+        return (
+          <>
+            <span style={{ fontSize: 12 }}>{date[0]}</span>
+            <br />
+            <span style={{ fontSize: 12 }}>{date[1]}</span>
+          </>
+        );
+      },
     },
     {
       title: '备注',
@@ -140,6 +193,7 @@ export default function Index() {
       search: false,
       width: 120,
       ellipsis: true,
+      align: 'center',
     },
     {
       title: '创建时间',
@@ -149,21 +203,35 @@ export default function Index() {
       fieldProps: {
         ranges: { ...DATE_RANGE },
       },
-      width: 120,
+      width: 100,
       ellipsis: true,
+      align: 'center',
+      render: (text: any, { creatTime }: any) => {
+        const date = getFormatDate(creatTime).split(' ');
+        return (
+          <>
+            <span style={{ fontSize: 12 }}>{date[0]}</span>
+            <br />
+            <span style={{ fontSize: 12 }}>{date[1]}</span>
+          </>
+        );
+      },
     },
     {
       title: '操作',
       key: 'action',
       search: false,
       dataIndex: 'action',
-      width: 120,
+      width: 100,
       ellipsis: true,
+      align: 'center',
+      fixed: 'right',
       render: () => {
         return (
           <>
-            <Button type="link">加油记录</Button>
-            <Button type="link">交易记录</Button>
+            <Button type="link" size="small">
+              交易记录
+            </Button>
           </>
         );
       },
@@ -194,14 +262,15 @@ export default function Index() {
   };
   // 补充信息确认
   const onFillFinish = (values: any) => {
+    console.log(values);
     const { orderVehicle } = values;
     if (!orderVehicle?.[0]?.carNo) {
       message.warning('请补充信息');
       return;
     }
-    setFillLoading(true);
-    const params = {};
-    if (orderVehicle?.[0]?.carNo) params.orderVehicle = orderVehicle;
+    // setFillLoading(true);
+    // const params = {};
+    // if (orderVehicle?.[0]?.carNo) params.orderVehicle = orderVehicle;
     // preOrderEditInfo(params)
     //   .then((res: any) => {
     //     if (res.code == 200) {
@@ -249,7 +318,9 @@ export default function Index() {
   const handleCancel = () => {
     setIsModalOpen(false);
   };
-  const refreshData = () => {};
+  const refreshData = () => {
+    ref?.current?.reload(); // 刷新表格数据
+  };
   const onTransferChange = (nextTargetKeys: string[]) => {
     setTargetKeys(nextTargetKeys);
   };
@@ -273,7 +344,10 @@ export default function Index() {
     onCarChange,
   };
   const rowSelection = {
-    onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {},
+    onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
+      setSelectRowKey(selectedRowKeys);
+      setSelectRowItem(selectedRows);
+    },
     selectedRowKeys: selectRowKey,
   };
   return (
@@ -318,17 +392,16 @@ export default function Index() {
       </Modal>
 
       <ProTable
+        bordered
         columns={columns}
         loading={loading}
         scroll={{ x: 1200 }}
         pagination={{ ...PAGE_PROPS }}
         options={false}
-        rowSelection={{
-          ...rowSelection,
-          type: 'checkbox',
-          selectedRowKeys: selectRowKey,
-          hideSelectAll: true,
-        }}
+        tableAlertRender={false}
+        rowKey="id"
+        actionRef={ref}
+        rowSelection={rowSelection}
         toolBarRender={() => [
           <Button
             key="export"
@@ -397,6 +470,71 @@ export default function Index() {
             </Space>
           </Space>
         }
+        request={(params) => {
+          //     setLoading(true);
+          //     const {
+          //       current,
+          //       pageSize,
+          //     } = params;
+          //     const newParams = {
+          //       pageNum: current,
+          //       pageSize,
+          //     };
+          return {
+            data: [
+              {
+                id: 1,
+                initBalance: 80000,
+                costAmount: 30000,
+                estimatedBalance: 50000,
+                monthlyCostAmount: 150000,
+                monthlyReconciliationBalance: 70000,
+                cardIntegral: 2000,
+                saleCompany: '中石化',
+                lastRecharge: '2024-01-04 08:40:32',
+                lastRechargePeriod: '2024-01-04～2024-01-05',
+                lastRefuel: '2024-01-04 08:40:32',
+                assignDate: '2024-01-01 08:40:32',
+                cardType: '借记卡',
+                cardNo: '5632214254564234',
+                cardholder: '谷昌洋',
+                validityPeriod: '2023-10～2055-12',
+                cardStatus: '正常',
+                belongCar: '苏A12345',
+                carType: '9.6米恒温车',
+                lastUse: '2024-01-04 08:40:32',
+                remark: '谷昌洋666',
+                creatTime: '2024-01-03 08:40:32',
+              },
+              {
+                id: 2,
+                initBalance: 80000,
+                costAmount: 30000,
+                estimatedBalance: 50000,
+                monthlyCostAmount: 150000,
+                monthlyReconciliationBalance: 70000,
+                cardIntegral: 2000,
+                saleCompany: '中石化',
+                lastRecharge: '2024-01-04 08:40:32',
+                lastRechargePeriod: '2024-01-04～2024-01-05',
+                lastRefuel: '2024-01-04 08:40:32',
+                assignDate: '2024-01-01 08:40:32',
+                cardType: '借记卡',
+                cardNo: '5632214254564234',
+                cardholder: '谷昌洋',
+                validityPeriod: '2023-10～2055-12',
+                cardStatus: '挂失',
+                belongCar: '',
+                carType: '9.6米恒温车',
+                lastUse: '2024-01-04 08:40:32',
+                remark: '谷昌洋666',
+                creatTime: '2024-01-03 08:40:32',
+              },
+            ],
+            success: true,
+            total: 2,
+          };
+        }}
         // request={(params) => {
         //     setLoading(true);
         //     const {

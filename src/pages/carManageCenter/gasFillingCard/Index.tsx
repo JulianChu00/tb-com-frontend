@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ProTable from '@ant-design/pro-table';
-import { DATE_RANGE, PAGE_PROPS } from '@/utils/common';
+import { cardStatusColor, DATE_RANGE, PAGE_PROPS, saleCompanyColor } from '@/utils/common';
 import { Button, Popconfirm, Space, Tooltip, Transfer, Modal, Tag, message } from 'antd';
 import { ExclamationCircleOutlined, SettingOutlined } from '@ant-design/icons';
 import styles from '../carManage.less';
@@ -23,11 +23,7 @@ export default function Index() {
   const [uploadVisible, setUploadVisible] = useState(false); //导入
   const [carInfo, setCarInfo] = useState([]);
   const [fillLoading, setFillLoading] = useState<any>(false);
-  const cardStatusColor = {
-    正常: '#87d068',
-    挂失: '#f50',
-    注销: '',
-  };
+
   const columns = [
     {
       title: '卡号',
@@ -146,7 +142,7 @@ export default function Index() {
       align: 'center',
       render: (text: number, { cardStatus }) => {
         // 正常：#87d068、挂失:#f50、注销:default，
-        return <Tag color={cardStatusColor[cardStatus]}>{cardStatus}</Tag>;
+        return <span style={{ color: cardStatusColor[cardStatus] }}>{cardStatus}</span>;
       },
     },
     {
@@ -207,6 +203,10 @@ export default function Index() {
       width: 90,
       ellipsis: true,
       align: 'center',
+      render: (text: number, { saleCompany }) => {
+        // 正常：#87d068、挂失:#f50、注销:default，
+        return <Tag color={saleCompanyColor[saleCompany]}>{saleCompany}</Tag>;
+      },
     },
     {
       title: '最近一次充值',
@@ -287,7 +287,7 @@ export default function Index() {
       fieldProps: {
         ranges: { ...DATE_RANGE },
       },
-      width: 110,
+      width: 100,
       ellipsis: true,
       align: 'center',
       render: (text: any, { creatTime }: any) => {
@@ -322,6 +322,7 @@ export default function Index() {
       width: 180,
       ellipsis: true,
       align: 'center',
+      fixed: 'right',
       render: () => {
         return (
           <>
@@ -478,7 +479,7 @@ export default function Index() {
                 monthlyCostAmount: 150000,
                 monthlyReconciliationBalance: 70000,
                 cardIntegral: 2000,
-                saleCompany: '中石化',
+                saleCompany: '中石油',
                 lastRecharge: '2024-01-04 08:40:32',
                 lastRechargePeriod: '2024-01-04～2024-01-05',
                 lastRefuel: '2024-01-04 08:40:32',
