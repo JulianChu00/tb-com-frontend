@@ -410,6 +410,16 @@ export default [
         name: '过路费月结交易明细',
         component: './carManageCenter/roadTollMonthly/Index',
       },
+      {
+        path: '/carCenter/tollAnalysis',
+        name: '过路费分析',
+        component: './carManageCenter/tollAnalysis/Index',
+      },
+      {
+        path: '/carCenter/fuelAnalysis',
+        name: '油耗分析',
+        component: './carManageCenter/fuelAnalysis/Index',
+      },
     ],
   },
   {

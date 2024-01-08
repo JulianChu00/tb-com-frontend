@@ -13,7 +13,6 @@ import { SettingOutlined } from '@ant-design/icons';
 import AddForm from './AddForm';
 import ImagePreview from '@/components/ImagePreview';
 export default function Index() {
-
   const [loading, setLoading] = useState(false);
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [targetKeys, setTargetKeys] = useState([]);
@@ -31,68 +30,87 @@ export default function Index() {
       dataIndex: 'orderType',
       hideInTable: true,
       valueType: 'dateRange',
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '月份',
       key: 'orderType',
       dataIndex: 'orderType',
       search: false,
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '所属车辆',
       key: 'orderType',
       dataIndex: 'orderType',
       valueType: 'selest',
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '车型',
       key: 'orderType',
       search: false,
       dataIndex: 'orderType',
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '卡号',
       key: 'orderType',
       dataIndex: 'orderType',
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '关联运输单',
       key: 'orderType',
       search: false,
       dataIndex: 'orderType',
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '过路费起止站点',
       key: 'orderType',
       dataIndex: 'orderType',
       formItemProps: { label: '站点' },
-
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '重车过路费',
       key: 'orderType',
       dataIndex: 'orderType',
       search: false,
-
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '重车交易时间',
       key: 'orderType',
       search: false,
       dataIndex: 'orderType',
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '空车过路费',
       key: 'orderType',
       dataIndex: 'orderType',
       search: false,
-
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '空车交易时间',
       key: 'orderType',
       search: false,
       dataIndex: 'orderType',
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '总金额（元）',
@@ -100,24 +118,32 @@ export default function Index() {
       dataIndex: 'orderType',
       search: false,
       align: 'right',
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '付款方式',
       key: 'orderType',
       dataIndex: 'orderType',
       valueType: 'select',
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '备注',
       key: 'orderType',
       search: false,
       dataIndex: 'orderType',
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '创建时间',
       key: 'orderType',
       dataIndex: 'orderType',
       valueType: 'dateRange',
+      width: 120,
+      ellipsis: true,
     },
   ];
   //   预览图片
@@ -147,7 +173,7 @@ export default function Index() {
   const imgIds = [958271, 958272, 958273];
   return (
     <>
-      {addFormVisible ? <AddForm {...addFormProps} /> : ''}
+      <AddForm {...addFormProps} />
       {/* 附件左右切换预览 */}
       <ImagePreview imgIds={imgIds} imgVisible={imgVisible} setImgVisible={setImgVisible} />
       <ProTable

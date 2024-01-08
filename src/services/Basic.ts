@@ -131,6 +131,10 @@ export const getDriverList = async (params: any) => {
 export const delDriverList = async (params: any) => {
   return await apiPost(`/logistics/driver/delete`, params);
 };
+// 取消合作
+export const cancelDriverList = async (params: any) => {
+  return await apiPost(`/logistics/driver/cancel`, params);
+};
 // 查询关联司机
 export const queryDriverListByCarrierId = async (params: any) => {
   const data: any = await apiGet(`/logistics/carrier/queryDriverListByCarrierId`, params);

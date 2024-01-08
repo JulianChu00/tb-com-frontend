@@ -32,46 +32,62 @@ export default function Index() {
       dataIndex: 'orderType',
       hideInTable: true,
       valueType: 'dateRange',
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '月份',
       key: 'orderType',
       dataIndex: 'orderType',
       search: false,
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '所属车辆',
       key: 'orderType',
       dataIndex: 'orderType',
       valueType: 'selest',
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '车型',
       key: 'orderType',
       search: false,
       dataIndex: 'orderType',
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '卡号',
       key: 'orderType',
       dataIndex: 'orderType',
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '加油时间',
       key: 'orderType',
       search: false,
       dataIndex: 'orderType',
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '加油城市',
       key: 'orderType',
       search: false,
       dataIndex: 'orderType',
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '加油站名称',
       key: 'orderType',
       dataIndex: 'orderType',
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '加油量（升）',
@@ -79,6 +95,8 @@ export default function Index() {
       search: false,
       dataIndex: 'orderType',
       align: 'right',
+      width: 120,
+      ellipsis: true,
       renderText: (text: string | number, record: any) => {
         return (
           <span
@@ -96,12 +114,16 @@ export default function Index() {
       key: 'orderType',
       dataIndex: 'orderType',
       valueType: 'select',
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '单价（元/升）',
       key: 'orderType',
       search: false,
       dataIndex: 'orderType',
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '金额（元）',
@@ -109,30 +131,40 @@ export default function Index() {
       dataIndex: 'orderType',
       search: false,
       align: 'right',
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '付款方式',
       key: 'orderType',
       dataIndex: 'orderType',
       valueType: 'select',
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '系统自动读取',
       key: 'orderType',
       search: false,
       dataIndex: 'orderType',
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '备注',
       key: 'orderType',
       search: false,
       dataIndex: 'orderType',
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '创建时间',
       key: 'orderType',
       dataIndex: 'orderType',
       valueType: 'dateRange',
+      width: 120,
+      ellipsis: true,
     },
   ];
   //   预览图片
@@ -162,7 +194,7 @@ export default function Index() {
   const imgIds = [958271, 958272, 958273];
   return (
     <>
-      {addFormVisible ? <AddForm {...addFormProps} /> : ''}
+      <AddForm {...addFormProps} />
       {/* 附件左右切换预览 */}
       <ImagePreview imgIds={imgIds} imgVisible={imgVisible} setImgVisible={setImgVisible} />
       <ProTable

@@ -31,53 +31,71 @@ export default function Index() {
       dataIndex: 'orderType',
       hideInTable: true,
       valueType: 'dateRange',
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '月份',
       key: 'orderType',
       dataIndex: 'orderType',
       search: false,
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '交易流水',
       key: 'orderType',
       dataIndex: 'orderType',
       search: false,
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '所属车辆',
       key: 'orderType',
       dataIndex: 'orderType',
       search: false,
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '卡号',
       key: 'orderType',
       dataIndex: 'orderType',
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '交易地点',
       key: 'orderType',
       dataIndex: 'orderType',
       hideInTable: true,
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '操作人',
       key: 'orderType',
       dataIndex: 'orderType',
       hideInTable: true,
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '支付方式',
       key: 'orderType',
       dataIndex: 'orderType',
       valueType: 'select',
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '交易类型',
       key: 'orderType',
       dataIndex: 'orderType',
       valueType: 'select',
+      width: 120,
+      ellipsis: true,
       render: () => {
         // return <Tag  color="success">#f50</Tag>
         return <Tag color="processing">#f50</Tag>;
@@ -89,6 +107,8 @@ export default function Index() {
       key: 'orderType',
       dataIndex: 'orderType',
       valueType: 'dateRange',
+      width: 120,
+      ellipsis: true,
     },
 
     {
@@ -97,6 +117,8 @@ export default function Index() {
       dataIndex: 'orderType',
       align: 'right',
       search: false,
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '余额（元）',
@@ -104,24 +126,32 @@ export default function Index() {
       dataIndex: 'orderType',
       search: false,
       align: 'right',
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '数据来源',
       key: 'orderType',
       dataIndex: 'orderType',
       valueType: 'select',
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '备注',
       key: 'orderType',
       search: false,
       dataIndex: 'orderType',
+      width: 120,
+      ellipsis: true,
     },
     {
       title: '创建时间',
       key: 'orderType',
       search: false,
       dataIndex: 'orderType',
+      width: 120,
+      ellipsis: true,
     },
   ];
 
@@ -173,7 +203,7 @@ export default function Index() {
           >
             导出
           </Button>,
-          <Tooltip title="自定义列">
+          <Tooltip title="自定义列" key="setting">
             <Popconfirm
               key="setting"
               icon={<></>}
@@ -198,6 +228,7 @@ export default function Index() {
           <Space>
             <Button
               key="import1"
+              type="primary"
               onClick={() => {
                 handleImport('zsh');
               }}
