@@ -3,7 +3,7 @@
  * @Description:客户结算单-饲料
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2024-01-03 17:10:09
+ * @LastEditTime: 2024-01-08 13:51:52
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -235,7 +235,8 @@ function FeedTable(props: any, ref: any) {
       pageSize: newPageSize || pageSize,
       plateNumberList: plateNumber,
       stateCodeList: stateDesc,
-      costCenterList: costCenter,
+      costCenterList: costCenter && costCenter.map((val: any) => val.label),
+
       settleTimeStart: settleTime && moment(settleTime[0]).format('YYYY-MM-DD'),
       settleTimeEnd: settleTime && moment(settleTime[1]).format('YYYY-MM-DD'),
       stateOperateTimeStart: stateOperateTime && moment(stateOperateTime[0]).format('YYYY-MM-DD'),
