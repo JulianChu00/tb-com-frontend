@@ -283,7 +283,8 @@ function PigTable(props: any, ref: any) {
       ...restParams,
       plateNumberList: plateNumber,
       stateCodeList: stateDesc,
-      costCenterList: costCenter,
+      costCenterList: costCenter && costCenter.map((val: any) => val.label),
+
       pageNum: newPageNum || pageNum,
       pageSize: newPageSize || pageSize,
       settleTimeStart: settleTime && moment(settleTime[0]).format('YYYY-MM-DD'),

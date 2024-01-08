@@ -223,7 +223,8 @@ function FeedTable(props: any, ref: any) {
       deptIdsStr: currentUserDepts.map((it) => it.deptId).join(','),
       plateNumberList: plateNumber,
       stateCodeList: stateDesc,
-      costCenterList: costCenter,
+      costCenterList: costCenter && costCenter.map((val: any) => val.label),
+
       pageNum: newPageNum || pageNum,
       pageSize: newPageSize || pageSize,
       settleTimeStart: settleTime && moment(settleTime[0]).format('YYYY-MM-DD'),
