@@ -6,13 +6,16 @@
  * @LastEditTime: 2023-12-21 15:00:46
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import type { ActionType } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
-import { PAGE_PROPS } from '@/utils/common';
+import { DATE_RANGE, PAGE_PROPS, transactionTypeColor } from '@/utils/common';
 import { Button, Popconfirm, Space, Tooltip, Transfer, Tag } from 'antd';
 import { SettingOutlined } from '@ant-design/icons';
 import UploadModal from '../components/UploadModal';
+import { getFormatDate } from '@/utils/utils';
 export default function Index() {
+  const ref = useRef<ActionType>();
   const [loading, setLoading] = useState(false);
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [targetKeys, setTargetKeys] = useState([]);
@@ -27,94 +30,130 @@ export default function Index() {
   const columns = [
     {
       title: '账期区间',
-      key: 'orderType',
-      dataIndex: 'orderType',
+      key: 'accountPeriod',
+      dataIndex: 'accountPeriod',
       hideInTable: true,
       valueType: 'dateRange',
+      fieldProps: {
+        ranges: { ...DATE_RANGE },
+      },
       width: 120,
       ellipsis: true,
+      align: 'center',
     },
     {
       title: '月份',
-      key: 'orderType',
-      dataIndex: 'orderType',
+      key: 'month',
+      dataIndex: 'month',
       search: false,
-      width: 120,
+      width: 80,
       ellipsis: true,
+      align: 'center',
     },
     {
       title: '交易流水',
-      key: 'orderType',
-      dataIndex: 'orderType',
+      key: 'transactionFlow',
+      dataIndex: 'transactionFlow',
       search: false,
       width: 120,
       ellipsis: true,
+      align: 'center',
     },
     {
       title: '所属车辆',
-      key: 'orderType',
-      dataIndex: 'orderType',
+      key: 'belongCar',
+      dataIndex: 'belongCar',
       search: false,
-      width: 120,
+      width: 100,
       ellipsis: true,
+      align: 'center',
     },
     {
       title: '卡号',
-      key: 'orderType',
-      dataIndex: 'orderType',
-      width: 120,
+      key: 'cardNo',
+      dataIndex: 'cardNo',
+      width: 180,
       ellipsis: true,
+      align: 'center',
     },
     {
       title: '交易地点',
-      key: 'orderType',
-      dataIndex: 'orderType',
+      key: 'transactionPlace',
+      dataIndex: 'transactionPlace',
       hideInTable: true,
       width: 120,
       ellipsis: true,
+      align: 'center',
     },
     {
       title: '操作人',
-      key: 'orderType',
-      dataIndex: 'orderType',
+      key: 'operater',
+      dataIndex: 'operater',
       hideInTable: true,
       width: 120,
       ellipsis: true,
+      align: 'center',
     },
     {
       title: '支付方式',
-      key: 'orderType',
-      dataIndex: 'orderType',
+      key: 'paymentMethod',
+      dataIndex: 'paymentMethod',
       valueType: 'select',
-      width: 120,
+      valueEnum: {
+        1: 'ETC卡消费',
+        2: '现金消费',
+      },
+      width: 100,
       ellipsis: true,
+      align: 'center',
     },
     {
       title: '交易类型',
-      key: 'orderType',
-      dataIndex: 'orderType',
+      key: 'transactionType',
+      dataIndex: 'transactionType',
       valueType: 'select',
-      width: 120,
+      valueEnum: {
+        1: '充值',
+        2: '扣减',
+        3: '消费',
+      },
+      width: 90,
       ellipsis: true,
-      render: () => {
-        // return <Tag  color="success">#f50</Tag>
-        return <Tag color="processing">#f50</Tag>;
+      align: 'center',
+      render: (_, { transactionType }) => {
+        return (
+          <span style={{ color: transactionTypeColor[transactionType] }}>{transactionType}</span>
+        );
       },
     },
 
     {
       title: '交易时间',
-      key: 'orderType',
-      dataIndex: 'orderType',
+      key: 'transactionTime',
+      dataIndex: 'transactionTime',
       valueType: 'dateRange',
-      width: 120,
+      fieldProps: {
+        ranges: { ...DATE_RANGE },
+      },
+      width: 100,
       ellipsis: true,
+      align: 'center',
+      render: (text: any, { transactionTime }: any) => {
+        const date = getFormatDate(transactionTime).split(' ');
+        return (
+          <>
+            <span style={{ fontSize: 12 }}>{date[0]}</span>
+            <br />
+            <span style={{ fontSize: 12 }}>{date[1]}</span>
+          </>
+        );
+      },
     },
 
     {
       title: '金额',
-      key: 'orderType',
-      dataIndex: 'orderType',
+      key: 'amount',
+      dataIndex: 'amount',
       align: 'right',
       search: false,
       width: 120,
@@ -122,40 +161,72 @@ export default function Index() {
     },
     {
       title: '余额（元）',
-      key: 'orderType',
-      dataIndex: 'orderType',
+      key: 'cardIntegral',
+      dataIndex: 'cardIntegral',
       search: false,
       align: 'right',
-      width: 120,
+      width: 100,
       ellipsis: true,
+      render: (_, { cardIntegral }) => {
+        return (
+          <span
+            style={{
+              color: '#1f87f5',
+              fontWeight: 600,
+            }}
+          >
+            {cardIntegral}
+          </span>
+        );
+      },
     },
     {
       title: '数据来源',
-      key: 'orderType',
-      dataIndex: 'orderType',
+      key: 'dataSource',
+      dataIndex: 'dataSource',
       valueType: 'select',
+      valueEnum: {
+        1: '物流系统',
+        2: '邦运通',
+        3: '人工导入',
+      },
       width: 120,
       ellipsis: true,
+      align: 'center',
     },
     {
       title: '备注',
-      key: 'orderType',
+      key: 'remark',
       search: false,
-      dataIndex: 'orderType',
+      dataIndex: 'remark',
       width: 120,
       ellipsis: true,
+      align: 'center',
     },
     {
       title: '创建时间',
-      key: 'orderType',
+      key: 'creatTime',
       search: false,
-      dataIndex: 'orderType',
-      width: 120,
+      dataIndex: 'creatTime',
+      width: 100,
       ellipsis: true,
+      align: 'center',
+      render: (text: any, { creatTime }: any) => {
+        const date = getFormatDate(creatTime).split(' ');
+        return (
+          <>
+            <span style={{ fontSize: 12 }}>{date[0]}</span>
+            <br />
+            <span style={{ fontSize: 12 }}>{date[1]}</span>
+          </>
+        );
+      },
     },
   ];
 
-  const refreshData = () => {};
+  const refreshData = () => {
+    ref?.current?.reload(); // 刷新表格数据
+  };
   const onTransferChange = (nextTargetKeys: string[]) => {
     setTargetKeys(nextTargetKeys);
   };
@@ -167,7 +238,10 @@ export default function Index() {
   };
   const handleDelete = () => {};
   const rowSelection = {
-    onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {},
+    onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
+      setSelectRowKey(selectedRowKeys);
+      setSelectRowItem(selectedRows);
+    },
     selectedRowKeys: selectRowKey,
   };
   const uploadProps = {
@@ -180,16 +254,102 @@ export default function Index() {
     <>
       {uploadVisible ? <UploadModal {...uploadProps} /> : ''}
       <ProTable
+        bordered
         columns={columns}
         loading={loading}
         scroll={{ x: 1200 }}
         pagination={{ ...PAGE_PROPS }}
         options={false}
-        rowSelection={{
-          ...rowSelection,
-          type: 'checkbox',
-          selectedRowKeys: selectRowKey,
-          hideSelectAll: true,
+        rowKey="id"
+        tableAlertRender={false}
+        actionRef={ref}
+        rowSelection={rowSelection}
+        request={(params) => {
+          //     setLoading(true);
+          //     const {
+          //       current,
+          //       pageSize,
+          //     } = params;
+          //     const newParams = {
+          //       pageNum: current,
+          //       pageSize,
+          //     };
+          return {
+            data: [
+              {
+                id: 1,
+                initBalance: 80000,
+                costAmount: 30000,
+                estimatedBalance: 50000,
+                monthlyCostAmount: 150000,
+                monthlyReconciliationBalance: 70000,
+                cardIntegral: 2000,
+                saleCompany: '中石化',
+                lastRecharge: '2024-01-04 08:40:32',
+                lastRechargePeriod: '2024-01-04～2024-01-05',
+                lastRefuel: '2024-01-04 08:40:32',
+                assignDate: '2024-01-01 08:40:32',
+                cardType: '借记卡',
+                cardNo: '5632214254564234',
+                cardholder: '谷昌洋',
+                validityPeriod: '2055-12-31',
+                cardStatus: '正常',
+                belongCar: '苏A12345',
+                carType: '9.6米恒温车',
+                lastUse: '2024-01-04 08:40:32',
+                remark: '谷昌洋666',
+                creatTime: '2024-01-03 08:40:32',
+                paymentMethod: '现金支付',
+                unit: 8.15,
+                fuelType: '0号柴油',
+                fuelVolume: 300,
+                fuelStation: '铁心桥加油站',
+                fuelCity: '南京',
+                fuelTime: '2024-01-05 18:03:25',
+                amount: 2543.25,
+                month: '01',
+                transactionTime: '2024-01-05 18:03:25',
+                transactionType: '消费',
+              },
+              {
+                id: 2,
+                initBalance: 80000,
+                costAmount: 30000,
+                estimatedBalance: 50000,
+                monthlyCostAmount: 150000,
+                monthlyReconciliationBalance: 70000,
+                cardIntegral: 2000,
+                saleCompany: '中石油',
+                lastRecharge: '2024-01-04 08:40:32',
+                lastRechargePeriod: '2024-01-04～2024-01-05',
+                lastRefuel: '2024-01-04 08:40:32',
+                assignDate: '2024-01-01 08:40:32',
+                cardType: '借记卡',
+                cardNo: '5632214254564234',
+                cardholder: '谷昌洋',
+                validityPeriod: '2055-12-31',
+                cardStatus: '挂失',
+                belongCar: '苏B12345',
+                carType: '9.6米恒温车',
+                lastUse: '2024-01-04 08:40:32',
+                remark: '谷昌洋666',
+                creatTime: '2024-01-03 08:40:32',
+                paymentMethod: '中石化卡支付',
+                unit: 8.15,
+                fuelType: '0号柴油',
+                fuelVolume: 300,
+                fuelStation: '铁心桥加油站',
+                fuelCity: '南京',
+                fuelTime: '2024-01-05 18:03:25',
+                amount: 2543.25,
+                month: '01',
+                transactionTime: '2024-01-05 18:03:25',
+                transactionType: '充值',
+              },
+            ],
+            success: true,
+            total: 2,
+          };
         }}
         toolBarRender={() => [
           <Button
