@@ -209,13 +209,12 @@ function FeedTable(props: any, ref: any) {
         typeof formParams[key] === 'string' ? formParams[key].trim() : formParams[key];
     }
     // freightAttributionIdList
-    console.log(formParams,'formParams')
     const {
       settleTime,
       stateOperateTime,
       carrierName,
-      stateDesc,
-      plateNumber,
+      // stateDesc,
+      // plateNumber,
       specialSwitch,
       transportCreateTime,
       settleMonth,

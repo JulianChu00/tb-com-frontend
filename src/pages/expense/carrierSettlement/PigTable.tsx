@@ -226,8 +226,8 @@ function PigTable(props: any, ref: any) {
       settleTime,
       stateOperateTime,
       carrierName,
-      stateDesc,
-      plateNumber,
+      // stateDesc,
+      // plateNumber,
       specialSwitch,
       transportCreateTime,
       loadingTime,
@@ -953,6 +953,7 @@ function PigTable(props: any, ref: any) {
       selectRef.current?.focus();
     }, 0);
   };
+
   const handleSearch = (query: string, row: any) => {
     if (query) {
       setFetching(true);
