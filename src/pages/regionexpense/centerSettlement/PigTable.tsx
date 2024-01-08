@@ -259,7 +259,8 @@ function PigTable(props: any, ref: any) {
       ...restParams,
       plateNumberList: plateNumber,
       stateCodeList: stateDesc,
-      costCenterList: costCenter,
+      costCenterList: costCenter && costCenter.map((val: any) => val.label),
+
       // deptIdsStr: currentUserDepts?.[0]?.deptId,
       deptIdsStr: currentUserDepts.map((it) => it.deptId).join(','),
       pageNum: newPageNum || pageNum,
