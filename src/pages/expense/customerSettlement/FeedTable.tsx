@@ -3,7 +3,7 @@
  * @Description:客户结算单-饲料
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2024-01-03 17:10:09
+ * @LastEditTime: 2024-01-08 13:51:52
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -209,7 +209,6 @@ function FeedTable(props: any, ref: any) {
         typeof formParams[key] === 'string' ? formParams[key].trim() : formParams[key];
     }
     // freightAttributionIdList
-    console.log(formParams,'formParams')
     const {
       settleTime,
       stateOperateTime,
@@ -234,6 +233,10 @@ function FeedTable(props: any, ref: any) {
       ...restParams,
       pageNum: newPageNum || pageNum,
       pageSize: newPageSize || pageSize,
+      plateNumberList: plateNumber,
+      stateCodeList: stateDesc,
+      costCenterList: costCenter && costCenter.map((val: any) => val.label),
+
       settleTimeStart: settleTime && moment(settleTime[0]).format('YYYY-MM-DD'),
       settleTimeEnd: settleTime && moment(settleTime[1]).format('YYYY-MM-DD'),
       stateOperateTimeStart: stateOperateTime && moment(stateOperateTime[0]).format('YYYY-MM-DD'),
@@ -249,7 +252,7 @@ function FeedTable(props: any, ref: any) {
       specialSwitch:
         Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
       calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
-      costCenter: costCenter && costCenter.map((val: any) => val.label)?.toString(),
+      // costCenter: costCenter && costCenter.map((val: any) => val.label)?.toString(),
       loadingFarm: loadingFarmValue ? loadingFarm?.slice(-1)?.[0]?.label : undefined,
       unloadingFarm: unloadingFarmValue ? unloadingFarm?.slice(-1)?.[0]?.label : undefined,
     };
