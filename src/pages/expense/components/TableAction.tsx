@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-18 09:48:50
- * @LastEditTime: 2023-11-08 10:01:14
+ * @LastEditTime: 2024-01-08 09:15:53
  */
 import React, { useEffect, useState } from 'react';
 import { Button, Space, Modal, message, Tooltip, Popconfirm, Transfer, Tree, Switch } from 'antd';
@@ -60,6 +60,7 @@ export const LeftStatusAction = (props: any) => {
     rentalStatus,
     filterRental,
     userInfo,
+    handleAbnormalData
   } = props;
   // 查询是否按照节点状态显示按钮
   const isShowBtnByStatus = (rows: any, status: any) => {
@@ -375,6 +376,14 @@ export const LeftStatusAction = (props: any) => {
           {abnormalStatus == 1 ? '筛选异常数据' : '退出异常数据筛选'}
         </Button>
       ) : null}
+      <Button
+        className={styles.tableActionBtn}
+        key="handle"
+        type="primary"
+        onClick={handleAbnormalData}
+      >
+        处理异常单据
+      </Button>
       {rentalStatus && (userInfo?.userName == 'admin' || userInfo?.dept?.deptId == 201) ? (
         rentalStatus == 1 ? (
           <Button

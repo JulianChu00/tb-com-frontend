@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-07-11 14:49:42
- * @LastEditTime: 2024-01-04 11:44:18
+ * @LastEditTime: 2024-01-08 09:46:33
  */
 import React, { useState, useRef, useEffect } from 'react';
 import { GridContent } from '@ant-design/pro-layout';
@@ -343,6 +343,28 @@ export default function Index() {
       `付款单数据-${getCurrentDate('MMDD')}.xlsx`,
     );
   };
+  // 导出清单及明细
+  const downLoadDetail = () => {
+    const formParams = formRef?.current?.getFieldsValue();
+    const { createTime, dataStatus, ...rest } = formParams;
+    const newParams = {
+      pageNum: 1,
+      pageSize: 99999999999,
+      dataStatus: dataStatus == 0 ? '' : dataStatus,
+      startTime: createTime ? getFormatDate(createTime[0], 'YYYY-MM-DD') : '',
+      endTime: createTime ? getFormatDate(createTime[1], 'YYYY-MM-DD') : '',
+      ...rest,
+    };
+    return;
+    setExportLoading(true);
+
+    exportData(
+      '',
+      { ...newParams },
+      setExportLoading,
+      `付款清单明细-${getCurrentDate('MMDD')}.xlsx`,
+    );
+  };
   const onChange = (file: any) => {
     setUploadFile(file);
   };
@@ -554,6 +576,16 @@ export default function Index() {
           </Space>
         }
         toolBarRender={() => [
+          <Button
+            key="exportDetail"
+            disabled={exportLoading}
+            loading={exportLoading}
+            onClick={() => {
+              downLoadDetail();
+            }}
+          >
+            导出
+          </Button>,
           <Button
             key="export"
             type="primary"

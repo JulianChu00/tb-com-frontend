@@ -3,7 +3,7 @@
  * @Description:客户结算单-饲料
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2024-01-03 17:10:09
+ * @LastEditTime: 2024-01-08 09:07:12
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -728,7 +728,7 @@ function FeedTable(props: any, ref: any) {
   const handleInputChange = (val: any, name: string, id: React.Key) => {
     // 找出修改的这一行数据的初始值
     const currentRowInit: DataType | undefined = initTableData.find((it) => it.id === id);
-    const nameList = ['freightAttributionId', 'settleMonth'];
+    const nameList = ['freightAttributionId', 'settleMonth','costCenterCode'];
     const new_tableData = tableData.map((item: DataType) => {
       // 修改账期、运费归属
       if (nameList.includes(name)) {
@@ -746,6 +746,17 @@ function FeedTable(props: any, ref: any) {
               [name]: val.value,
               freightAttributionName: val.label,
               isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
+            };
+          }
+          if (name === 'costCenterCode') {
+            const { costCenter, costCenterCode, profitCenter, profitCenterCode } = val || {};
+            return {
+              ...item,
+              costCenter,
+              costCenterCode,
+              profitCenter,
+              profitCenterCode,
+              isEdit: currentRowInit && currentRowInit[name] !== val.costCenterCode,
             };
           }
           return {
