@@ -221,6 +221,9 @@ function FeedTable(props: any, ref: any) {
       ...restParams,
       // deptIdsStr: currentUserDepts?.[0]?.deptId,
       deptIdsStr: currentUserDepts.map((it) => it.deptId).join(','),
+      plateNumberList: plateNumber,
+      stateCodeList: stateDesc,
+      costCenterList: costCenter && costCenter.map((val: any) => val.label),
 
       pageNum: newPageNum || pageNum,
       pageSize: newPageSize || pageSize,
@@ -240,7 +243,7 @@ function FeedTable(props: any, ref: any) {
         Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
       paymentFlag,
       calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
-      costCenter: costCenter && costCenter.map((val: any) => val.label)?.toString(),
+      // costCenter: costCenter && costCenter.map((val: any) => val.label)?.toString(),
       loadingFarm: loadingFarmValue ? loadingFarm?.slice(-1)?.[0]?.label : undefined,
       unloadingFarm: unloadingFarmValue ? unloadingFarm?.slice(-1)?.[0]?.label : undefined,
     };

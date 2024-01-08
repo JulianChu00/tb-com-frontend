@@ -3,7 +3,7 @@
  * @Description:客户结算单-饲料
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2024-01-08 09:07:12
+ * @LastEditTime: 2024-01-08 13:51:52
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -209,7 +209,6 @@ function FeedTable(props: any, ref: any) {
         typeof formParams[key] === 'string' ? formParams[key].trim() : formParams[key];
     }
     // freightAttributionIdList
-    console.log(formParams,'formParams')
     const {
       settleTime,
       stateOperateTime,
@@ -234,6 +233,10 @@ function FeedTable(props: any, ref: any) {
       ...restParams,
       pageNum: newPageNum || pageNum,
       pageSize: newPageSize || pageSize,
+      plateNumberList: plateNumber,
+      stateCodeList: stateDesc,
+      costCenterList: costCenter && costCenter.map((val: any) => val.label),
+
       settleTimeStart: settleTime && moment(settleTime[0]).format('YYYY-MM-DD'),
       settleTimeEnd: settleTime && moment(settleTime[1]).format('YYYY-MM-DD'),
       stateOperateTimeStart: stateOperateTime && moment(stateOperateTime[0]).format('YYYY-MM-DD'),
@@ -249,7 +252,7 @@ function FeedTable(props: any, ref: any) {
       specialSwitch:
         Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
       calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
-      costCenter: costCenter && costCenter.map((val: any) => val.label)?.toString(),
+      // costCenter: costCenter && costCenter.map((val: any) => val.label)?.toString(),
       loadingFarm: loadingFarmValue ? loadingFarm?.slice(-1)?.[0]?.label : undefined,
       unloadingFarm: unloadingFarmValue ? unloadingFarm?.slice(-1)?.[0]?.label : undefined,
     };
@@ -728,7 +731,7 @@ function FeedTable(props: any, ref: any) {
   const handleInputChange = (val: any, name: string, id: React.Key) => {
     // 找出修改的这一行数据的初始值
     const currentRowInit: DataType | undefined = initTableData.find((it) => it.id === id);
-    const nameList = ['freightAttributionId', 'settleMonth','costCenterCode'];
+    const nameList = ['freightAttributionId', 'settleMonth', 'costCenterCode'];
     const new_tableData = tableData.map((item: DataType) => {
       // 修改账期、运费归属
       if (nameList.includes(name)) {

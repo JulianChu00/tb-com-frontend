@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2024-01-04 09:15:59
+ * @LastEditTime: 2024-01-08 14:28:07
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import type { InputRef } from 'antd';
@@ -260,7 +260,6 @@ function PigTable(props: any, ref: any) {
         typeof formParams[key] === 'string' ? formParams[key].trim() : formParams[key];
     }
     // freightAttributionIdList
-    console.log(formParams, 'formParams');
     const {
       settleTime,
       stateOperateTime,
@@ -282,6 +281,10 @@ function PigTable(props: any, ref: any) {
     const newCalcStatus = calcStatus || abnormalStatus || 1;
     const queryParams = {
       ...restParams,
+      plateNumberList: plateNumber,
+      stateCodeList: stateDesc,
+      costCenterList: costCenter && costCenter.map((val: any) => val.label),
+
       pageNum: newPageNum || pageNum,
       pageSize: newPageSize || pageSize,
       settleTimeStart: settleTime && moment(settleTime[0]).format('YYYY-MM-DD'),
@@ -298,7 +301,7 @@ function PigTable(props: any, ref: any) {
         transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
       paymentFlag,
       calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
-      costCenter: costCenter && costCenter.map((val: any) => val.label)?.toString(),
+      // costCenter: costCenter && costCenter.map((val: any) => val.label)?.toString(),
       loadingFarm: loadingFarmValue ? loadingFarm?.slice(-1)?.[0]?.label : undefined,
       unloadingFarm: unloadingFarmValue ? unloadingFarm?.slice(-1)?.[0]?.label : undefined,
     };

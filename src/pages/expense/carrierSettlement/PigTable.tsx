@@ -254,6 +254,9 @@ function PigTable(props: any, ref: any) {
     const newCalcStatus = calcStatus || abnormalStatus || 1;
     const queryParams = {
       ...restParams,
+      plateNumberList: plateNumber,
+      stateCodeList: stateDesc,
+      costCenterList: costCenter && costCenter.map((val: any) => val.label),
       pageNum: newPageNum || pageNum,
       pageSize: newPageSize || pageSize,
       settleTimeStart: settleTime && moment(settleTime[0]).format('YYYY-MM-DD'),
@@ -271,7 +274,7 @@ function PigTable(props: any, ref: any) {
       specialSwitch:
         Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
       calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
-      costCenter: costCenter && costCenter.map((val: any) => val.label)?.toString(),
+      // costCenter: costCenter && costCenter.map((val: any) => val.label)?.toString(),
       loadingFarm: loadingFarmValue ? loadingFarm?.slice(-1)?.[0]?.label : undefined,
       unloadingFarm: unloadingFarmValue ? unloadingFarm?.slice(-1)?.[0]?.label : undefined,
     };
@@ -974,6 +977,7 @@ function PigTable(props: any, ref: any) {
       selectRef.current?.focus();
     }, 0);
   };
+
   const handleSearch = (query: string, row: any) => {
     if (query) {
       setFetching(true);
