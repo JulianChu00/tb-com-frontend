@@ -1,3 +1,10 @@
+/*
+ * @fileTile:
+ * @Description:
+ * @Autor: zsf
+ * @Date: 2024-01-10 08:27:37
+ * @LastEditTime: 2024-01-10 15:42:17
+ */
 import React from 'react';
 import { Image } from 'antd';
 interface imageProps {
@@ -20,7 +27,7 @@ const ImagePreview: React.FC<imageProps> = (props) => {
         }}
       >
         {imgIds?.map((val, idx) => {
-          return <Image key={idx} src={`${envHost}logistics/fileUploadBase/download?id=${val}`} />;
+          return <Image key={idx} src={`${envHost}logistics/fileUploadBase/preview?id=${val}`} />;
         })}
       </Image.PreviewGroup>
     </div>
