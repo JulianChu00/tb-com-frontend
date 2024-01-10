@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-07-11 14:49:42
- * @LastEditTime: 2024-01-08 09:46:33
+ * @LastEditTime: 2024-01-10 17:45:32
  */
 import React, { useState, useRef, useEffect } from 'react';
 import { GridContent } from '@ant-design/pro-layout';
@@ -46,14 +46,14 @@ const isCanSubmit = (rows: any) => {
 };
 // 是否能操作OA删除申请
 const isCanRemove = (rows: any) => {
-  if (!rows.length) return true;
+  if (!rows.length || rows.length > 1) return true;
   //  判断数据包含：已提交待审批之外的数据  不能操作 返回true
-  const data = rows.filter((it: any) => it.auditStatus != 0);
+  const data = rows.filter((it: any) => it.auditStatus != 0 || !it.auditStatus);
   return data && data.length ? true : false;
 };
 // 是否能操作OA撤回申请
 const isCanRevoke = (rows: any) => {
-  if (!rows.length) return true;
+  if (!rows.length || rows.length > 1) return true;
   //  判断数据包含：已提交待审批之外的数据  不能操作 返回true
   const data = rows.filter((it: any) => it.auditStatus != 1);
   return data && data.length ? true : false;

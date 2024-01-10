@@ -2,21 +2,41 @@ import React, { useState, useEffect } from 'react';
 import { Modal, Form, Row, Col, Input, Select, Button, message, Upload, InputNumber } from 'antd';
 import styles from '@/pages/commonStyle.less';
 import { UploadOutlined } from '@ant-design/icons';
+import { getFuelRecordInfo, editFuelRecord } from '@/services/CarCenter';
 
 interface addFromProps {
   addFormVisible: boolean;
-  editItem: any;
-  setEditItem: (val: any) => void;
+  selectRowKey: any;
   setAddFormVisible: (val: boolean) => void;
   refreshData: () => void;
 }
 
 const AddForm: React.FC<addFromProps> = (props) => {
   const [form] = Form.useForm();
-  const { addFormVisible, setAddFormVisible, editItem } = props;
+  const { addFormVisible, setAddFormVisible, selectRowKey, refreshData } = props;
   const [loading, setLoading] = useState(false);
   const [fileList, setFileList] = useState([]);
   const [file, setFile] = useState('');
+
+  const getInfo = () => {
+    getFuelRecordInfo({
+      id: selectRowKey[0],
+    }).then((res: any) => {
+      if (res.code === 200) {
+        const { fuelVolume, unitPrice, paymentMethodCode, amount, remark } = res.data;
+        form.setFieldsValue({
+          fuelVolume,
+          unitPrice,
+          paymentMethodCode,
+          amount,
+          remark,
+        });
+      }
+    });
+  };
+  useEffect(() => {
+    getInfo();
+  }, []);
   const handleCancel = () => {
     setLoading(false);
     form.resetFields(); // 清空表单
@@ -24,7 +44,25 @@ const AddForm: React.FC<addFromProps> = (props) => {
   };
 
   const onFinish = (values: any) => {
-    console.log(values);
+    const { amount, fuelVolume, paymentMethodCode, remark, unitPrice } = values;
+
+    setLoading(true);
+    editFuelRecord({
+      amount,
+      fuelVolume,
+      paymentMethodCode,
+      remark,
+      unitPrice,
+      id: selectRowKey[0],
+    }).then((res: any) => {
+      if (res.code !== 200) {
+        message.error(res.msg || '保存失败');
+        return;
+      }
+      message.success('保存成功');
+      handleCancel();
+      refreshData();
+    });
   };
   const normFile = (e: any) => {
     if (Array.isArray(e)) {
@@ -104,15 +142,23 @@ const AddForm: React.FC<addFromProps> = (props) => {
           <Col span={12}>
             <Form.Item
               label="付款方式"
-              name="paymentMethod"
+              name="paymentMethodCode"
               rules={[{ required: true }]}
               labelCol={{ span: 6 }}
               wrapperCol={{ span: 18 }}
             >
-              <Select options={[{ value: '11', label: 'sss' }]} placeholder="请选择" allowClear />
+              <Select
+                options={[
+                  { value: 1, label: '现金支付' },
+                  { value: 2, label: '中石化卡支付' },
+                  { value: 3, label: '中石油卡支付' },
+                  { value: 4, label: '中石化积分支付' },
+                ]}
+                placeholder="请选择"
+                allowClear
+              />
             </Form.Item>
           </Col>
-          {/* 菜单没有图标 菜单1 目录0*/}
           <Col span={12}>
             <Form.Item
               label="金额"

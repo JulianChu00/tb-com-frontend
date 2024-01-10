@@ -2240,3 +2240,24 @@ export const SETTLE_EXPORT_CARRIER_FEED = [
   '卸货点（猪场名字）',
   '装货日期（司机上传的装货时间）'
 ];
+export const cardStatusColor = {
+  正常: '#87d068',
+  挂失: '#fbb581',
+  注销: '#f50',
+};
+export const saleCompanyColor = {
+  中石化: '#88cf65',
+  中石油: '#ff5c24',
+  其他: 'default',
+};
+export const paymentMethodColor = {
+  中石化卡支付: '#101010',
+  中石油卡支付: '#101010',
+  现金支付: '#b7003b',
+  积分支付: '#098209',
+};
+export const transactionTypeColor = {
+  充值: '#098209',
+  扣减: '#101010',
+  消费: '#b7003b'
+};

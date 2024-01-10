@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-18 09:48:50
- * @LastEditTime: 2024-01-08 09:15:53
+ * @LastEditTime: 2024-01-10 17:04:09
  */
 import React, { useEffect, useState } from 'react';
 import { Button, Space, Modal, message, Tooltip, Popconfirm, Transfer, Tree, Switch } from 'antd';
@@ -60,7 +60,7 @@ export const LeftStatusAction = (props: any) => {
     rentalStatus,
     filterRental,
     userInfo,
-    handleAbnormalData
+    handleAbnormalData,
   } = props;
   // 查询是否按照节点状态显示按钮
   const isShowBtnByStatus = (rows: any, status: any) => {
@@ -612,6 +612,7 @@ export const RightNormalAction = (props: any) => {
                 <ShareTableModal dataSource={data} />
               </div>
             ),
+            okText: '知道了',
             onOk() {},
             width: 700,
           });
