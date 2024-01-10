@@ -264,6 +264,15 @@ function PigTable(props: any, ref: any) {
   const getSubmitParams = (record?: DataType) => {
     const formParams = settleQueryForm?.getFieldsValue() || {};
     const {
+      bizTypeCodeList,
+      carChildPropertyCodeList,
+      carParentPropertyCodeList,
+      carTypeCodeList,
+      manageCompanyCodeList,
+      debitCreditInvoiceCode,
+      orderNo,
+      settleNo,
+
       settleTime,
       stateOperateTime,
       transportCreateTime,
@@ -281,6 +290,18 @@ function PigTable(props: any, ref: any) {
     const newCalcStatus = abnormalStatus || 1;
     const queryParams = {
       ...restParams,
+      debitCreditInvoiceCode: debitCreditInvoiceCode || '', //借贷项发票编码
+      orderNo: orderNo || '', //	订单编号
+      settleNo: settleNo || '', //	结算单号
+      bizTypeCodeList: bizTypeCodeList || [], //业务类型编码
+      plateNumberList: plateNumber || [], //当前节点
+      carChildPropertyCodeList: carChildPropertyCodeList || [], //车辆子属性编码
+      carParentPropertyCodeList: carParentPropertyCodeList || [], //车辆父属性编码
+      carTypeCodeList: carTypeCodeList || [], //	车辆类型编码
+      carrierIdList: carrierName || [], //承运商
+      stateCodeList: stateDesc || [], //当前节点
+      manageCompanyCodeList: manageCompanyCodeList || [], //管理公司Id列表
+
       settleTimeStart: settleTime ? moment(settleTime[0]).format('YYYY-MM-DD') : '',
       settleTimeEnd: settleTime ? moment(settleTime[1]).format('YYYY-MM-DD') : '',
       stateOperateTimeStart: stateOperateTime
