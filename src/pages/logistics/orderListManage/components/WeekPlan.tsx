@@ -83,10 +83,15 @@ const WeekPlan: React.FC<ModalProps> = (prop: any) => {
       });
   };
   const onFinish = (values: any) => {
-    const { week, unloadingFarm: orgCode } = values;
+    const { unloadingFarm: orgCode } = values;
+    const week = getYearWeek(values.week.format('YYYY-MM-DD'), '-');
+    const weekArr = week ? week.split('-') : [];
+    const planWeek =
+      Number(weekArr[1]) < 10 ? `${weekArr[0]}-0${weekArr[1]}` : `${weekArr[0]}-${weekArr[1]}`;
+
     const len = orgCode.length;
     const params = {
-      planWeek: getYearWeek(week.format('YYYY-MM-DD'), '-'), // '2023-34'
+      planWeek,
       orgCode: len > 1 ? orgCode[1] : orgCode[0], // '2021052702'
       farmId: unloadingFarmOption[len - 1]?.farmerId || '',
     };
