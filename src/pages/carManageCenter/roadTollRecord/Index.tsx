@@ -3,7 +3,7 @@
  * @Description: 过路费记录明细
  * @Autor: zsf
  * @Date: 2023-12-21 14:12:06
- * @LastEditTime: 2024-01-11 13:19:38
+ * @LastEditTime: 2024-01-11 14:18:25
  */
 import React, { useEffect, useState } from 'react';
 import ProTable from '@ant-design/pro-table';
@@ -15,7 +15,7 @@ import ImagePreview from '@/components/ImagePreview';
 import { getEtcTollRecordList } from '@/services/CarCenter';
 import { getFormatDate } from '@/utils/utils';
 import { getCarList } from '@/services/Basic';
-
+import { roadTollDisplayColumns } from '../common';
 export default function Index() {
   const [loading, setLoading] = useState(false);
   const [exportLoading, setExportLoading] = useState(false); //导出loading
@@ -109,7 +109,7 @@ export default function Index() {
       key: 'transportOrderNo',
       search: false,
       dataIndex: 'transportOrderNo',
-      width: 120,
+      width: 200,
       ellipsis: true,
     },
     {
@@ -117,13 +117,15 @@ export default function Index() {
       key: 'stationName',
       dataIndex: 'stationName',
       formItemProps: { label: '站点' },
-      width: 120,
+      width: 200,
       ellipsis: true,
-      render: (test: string, record: any) => {
+      render: (test: string, { tollStartPoint, tollEndPoint }: any) => {
         return (
-          <span>
-            {record.tollStartPoint}-{record.tollEndPoint}
-          </span>
+          <Tooltip title={`${tollStartPoint}-${tollEndPoint}`}>
+            <span style={{ fontSize: 12 }}>{tollStartPoint}-</span>
+            <br />
+            <span style={{ fontSize: 12 }}>{tollEndPoint}</span>
+          </Tooltip>
         );
       },
     },
@@ -246,21 +248,24 @@ export default function Index() {
     setAddFormVisible(true);
   };
   const rowSelection = {
-    onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {},
+    onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
+      setSelectRowKey(selectedRowKeys);
+      setSelectRowItem(selectedRows);
+    },
     selectedRowKeys: selectRowKey,
   };
 
   const addFormProps = {
     addFormVisible,
-    editItem,
-    setEditItem,
+    selectRowKey,
+    paymentMethodOption,
     setAddFormVisible,
     refreshData,
   };
   const imgIds = [958271, 958272, 958273];
   return (
     <>
-      <AddForm {...addFormProps} />
+      {addFormVisible ? <AddForm {...addFormProps} /> : ''}
       {/* 附件左右切换预览 */}
       <ImagePreview imgIds={imgIds} imgVisible={imgVisible} setImgVisible={setImgVisible} />
       <ProTable
@@ -269,6 +274,8 @@ export default function Index() {
         scroll={{ x: 1200 }}
         pagination={{ ...PAGE_PROPS }}
         options={false}
+        rowKey="id"
+        tableAlertRender={false}
         rowSelection={{
           ...rowSelection,
           type: 'checkbox',
@@ -292,13 +299,13 @@ export default function Index() {
           } = params;
           delete params.current;
           const new_params = {
-            // ...rest,
-            // createTimeStart: creatTime ? creatTime[0] : '',
-            // createTimeEnd: creatTime ? creatTime[1] : '',
-            // orderTimeStart: accountPeriod ? accountPeriod[0] : '',
-            // orderTimeEnd: accountPeriod ? accountPeriod[1] : '',
-            // stationName: fuelStation,
-            // paymentMethodCode: paymentMethod,
+            ...rest,
+            createTimeStart: creatTime ? creatTime[0] : '',
+            createTimeEnd: creatTime ? creatTime[1] : '',
+            orderTimeStart: accountPeriod ? accountPeriod[0] : '',
+            orderTimeEnd: accountPeriod ? accountPeriod[1] : '',
+            stationName: fuelStation,
+            paymentMethodCode: paymentMethod,
             pageNum: current,
             pageSize,
           };
@@ -349,7 +356,7 @@ export default function Index() {
               key="edit"
               type="primary"
               onClick={handleEdit}
-              //   disabled={selectRowKey && selectRowKey.length === 1}
+              disabled={selectRowKey && selectRowKey.length !== 1}
             >
               修改
             </Button>

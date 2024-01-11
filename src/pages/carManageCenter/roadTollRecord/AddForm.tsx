@@ -13,22 +13,59 @@ import {
   DatePicker,
 } from 'antd';
 import styles from '@/pages/commonStyle.less';
-import { UploadOutlined } from '@ant-design/icons';
-
+import { getMomentDate } from '@/utils/utils';
+import { getEtcTollRecordInfo } from '@/services/CarCenter';
 interface addFromProps {
   addFormVisible: boolean;
-  editItem: any;
-  setEditItem: (val: any) => void;
+  selectRowKey: any;
+  paymentMethodOption: any;
   setAddFormVisible: (val: boolean) => void;
   refreshData: () => void;
 }
 
 const AddForm: React.FC<addFromProps> = (props) => {
   const [form] = Form.useForm();
-  const { addFormVisible, setAddFormVisible, editItem } = props;
+  const { addFormVisible, setAddFormVisible, selectRowKey, paymentMethodOption } = props;
   const [loading, setLoading] = useState(false);
   const [fileList, setFileList] = useState([]);
   const [file, setFile] = useState('');
+
+  const getInfo = () => {
+    getEtcTollRecordInfo({
+      id: selectRowKey[0],
+    }).then((res: any) => {
+      if (res.code === 200) {
+        const {
+          tollStartPoint,
+          tollEndPoint,
+          cardNo,
+          paymentMethodCode,
+          heavyVehicleToll,
+          transportOrderNo,
+          heavyVehicleTransTime,
+          emptyToll,
+          emptyTransTime,
+          remark,
+        } = res.data;
+        form.setFieldsValue({
+          tollStartPoint,
+          tollEndPoint,
+          cardNo,
+          paymentMethodCode,
+          transportOrderNo,
+          heavyVehicleToll,
+          heavyVehicleTransTime: getMomentDate(heavyVehicleTransTime),
+          emptyToll,
+          emptyTransTime: getMomentDate(emptyTransTime),
+          remark,
+        });
+      }
+    });
+  };
+  useEffect(() => {
+    getInfo();
+  }, []);
+
   const handleCancel = () => {
     setLoading(false);
     form.resetFields(); // 清空表单
@@ -77,7 +114,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
         <Row>
           <Col span={12}>
             <Form.Item
-              label="过路费起止站点"
+              label="过路费起始站点"
               name="tollStartPoint"
               rules={[{ required: true }]}
               labelCol={{ span: 8 }}
@@ -86,6 +123,19 @@ const AddForm: React.FC<addFromProps> = (props) => {
               <Input style={{ width: '100%' }} placeholder="请输入" allowClear />
             </Form.Item>
           </Col>
+          <Col span={12}>
+            <Form.Item
+              label="过路费终止站点"
+              name="tollEndPoint"
+              rules={[{ required: true }]}
+              labelCol={{ span: 8 }}
+              wrapperCol={{ span: 16 }}
+            >
+              <Input style={{ width: '100%' }} placeholder="请输入" allowClear />
+            </Form.Item>
+          </Col>
+        </Row>
+        <Row>
           <Col span={12}>
             <Form.Item
               label="卡号"
@@ -102,8 +152,6 @@ const AddForm: React.FC<addFromProps> = (props) => {
               />
             </Form.Item>
           </Col>
-        </Row>
-        <Row>
           <Col span={12}>
             <Form.Item
               label="付款方式"
@@ -112,14 +160,23 @@ const AddForm: React.FC<addFromProps> = (props) => {
               labelCol={{ span: 8 }}
               wrapperCol={{ span: 16 }}
             >
-              <Select options={[{ value: '11', label: 'sss' }]} placeholder="请选择" allowClear />
+              <Select
+                options={paymentMethodOption}
+                fieldNames={{
+                  label: 'dictLabel',
+                  value: 'dictValue',
+                }}
+                placeholder="请选择"
+                allowClear
+              />
             </Form.Item>
           </Col>
-          {/* 菜单没有图标 菜单1 目录0*/}
+        </Row>
+        <Row>
           <Col span={12}>
             <Form.Item
               label="关联运输单"
-              name="transportNo"
+              name="transportOrderNo"
               labelCol={{ span: 8 }}
               wrapperCol={{ span: 16 }}
               rules={[{ required: true }]}
@@ -127,8 +184,6 @@ const AddForm: React.FC<addFromProps> = (props) => {
               <Input style={{ width: '100%' }} placeholder="请输入" allowClear />
             </Form.Item>
           </Col>
-        </Row>
-        <Row>
           <Col span={12}>
             <Form.Item
               label="重车过路费"
@@ -147,7 +202,8 @@ const AddForm: React.FC<addFromProps> = (props) => {
               />
             </Form.Item>
           </Col>
-          {/* 菜单没有图标 菜单1 目录0*/}
+        </Row>
+        <Row>
           <Col span={12}>
             <Form.Item
               label="重车交易日期"
@@ -158,8 +214,6 @@ const AddForm: React.FC<addFromProps> = (props) => {
               <DatePicker style={{ width: '100%' }} showTime placeholder="请选择" />
             </Form.Item>
           </Col>
-        </Row>
-        <Row>
           <Col span={12}>
             <Form.Item
               label="空车过路费"
@@ -178,7 +232,8 @@ const AddForm: React.FC<addFromProps> = (props) => {
               />
             </Form.Item>
           </Col>
-          {/* 菜单没有图标 菜单1 目录0*/}
+        </Row>
+        <Row>
           <Col span={12}>
             <Form.Item
               label="空车交易日期"

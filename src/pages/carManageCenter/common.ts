@@ -1,41 +1,3 @@
-// 品种
-export const fuelTypeOPtion = [
-  {
-    value: 0,
-    label: '0号柴油',
-  },
-  {
-    value: '-10',
-    label: '10号柴油',
-  },
-  {
-    value: '-20',
-    label: '20号柴油',
-  },
-  {
-    value: 99,
-    label: '尾气处理液',
-  },
-];
-// 付款方式
-export const paymentMethodOption = [
-  {
-    value: 1,
-    label: '现金支付',
-  },
-  {
-    value: 2,
-    label: '中石化卡支付',
-  },
-  {
-    value: 3,
-    label: '中石油卡支付',
-  },
-  {
-    value: 4,
-    label: '中石化积分支付',
-  },
-];
 // 加油记录明细页面显示列
 export const gasRecordDisplayColumns = [
   {
@@ -124,6 +86,94 @@ export const gasRecordDisplayColumns = [
   },
   {
     key: 'creatTime',
+    title: '创建时间',
+    description: '',
+    exportTitle: '创建时间',
+  },
+];
+// 过路费记录明细
+export const roadTollDisplayColumns = [
+  {
+    key: 'month',
+    title: '月份',
+    description: '',
+    exportTitle: '月份',
+  },
+  {
+    key: 'plateNumber',
+    title: '所属车辆',
+    description: '',
+    exportTitle: '所属车辆',
+  },
+  {
+    key: 'carType',
+    title: '车型',
+    description: '',
+    exportTitle: '车型',
+  },
+  {
+    key: 'cardNo',
+    title: '卡号',
+    description: '',
+    exportTitle: '卡号',
+  },
+  {
+    key: 'transportOrderNo',
+    title: '关联运输单',
+    description: '',
+    exportTitle: '关联运输单',
+  },
+  {
+    key: 'stationName',
+    title: '过路费起止站点',
+    description: '',
+    exportTitle: '过路费起止站点',
+  },
+  {
+    key: 'heavyVehicleToll',
+    title: '重车过路费',
+    description: '',
+    exportTitle: '重车过路费',
+  },
+  {
+    key: 'heavyVehicleTransTime',
+    title: '重车交易时间',
+    description: '',
+    exportTitle: '重车交易时间',
+  },
+  {
+    key: 'emptyToll',
+    title: '空车过路费',
+    description: '',
+    exportTitle: '空车过路费',
+  },
+  {
+    key: 'emptyTransTime',
+    title: '空车交易时间',
+    description: '',
+    exportTitle: '空车交易时间',
+  },
+  {
+    key: 'amount',
+    title: '总金额（元）',
+    description: '',
+    exportTitle: '总金额（元）',
+  },
+  {
+    key: 'paymentMethod',
+    title: '付款方式',
+    description: '',
+    exportTitle: '付款方式',
+  },
+
+  {
+    key: 'remark',
+    title: '备注',
+    description: '',
+    exportTitle: '备注',
+  },
+  {
+    key: 'createTime',
     title: '创建时间',
     description: '',
     exportTitle: '创建时间',
