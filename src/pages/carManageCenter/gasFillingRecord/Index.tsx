@@ -14,7 +14,8 @@ import { getFuelRecordAmount } from '@/services/CarCenter';
 import { dynamicTableSave, listByTableName } from '@/services/Logistics';
 
 import { ProFormInstance } from '@ant-design/pro-form';
-import { fuelTypeOPtion, paymentMethodOption, gasRecordDisplayColumns } from '../common';
+import { gasRecordDisplayColumns } from '../common';
+import { getCarList } from '@/services/Basic';
 export default function Index() {
   const ref = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
@@ -31,6 +32,9 @@ export default function Index() {
   const [totalRow, setTotalRow] = useState<any[]>([]); //合计行数据
   const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
   const [imgIds, setImgIds] = useState([]); // 展示加油量图片
+  const [fuelTypeOPtion, setFuelTypeOPtion] = useState([]); // 展示加油量图片
+  const [paymentMethodOption, setPaymentMethodOption] = useState([]); // 展示加油量图片
+  const [carCodeList, setCarCodeList] = useState([]); //车牌号下拉
 
   const getDisplayCol = () => {
     listByTableName({ tableName: 'car_gas_record' }).then((res: any) => {
@@ -47,8 +51,25 @@ export default function Index() {
       setTargetKeys(hideCol);
     });
   };
+  // 获取所需字典
+  const getListByDict = () => {
+    const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
+    const { fuel_type = [], payment_method_fuel = [] } = allDicts;
+    setPaymentMethodOption(payment_method_fuel);
+    setFuelTypeOPtion(fuel_type);
+  };
+  // 获取车牌号下拉
+  const queryCarCodeList = () => {
+    getCarList({ pageNum: 1, pageSize: 999999, carStateCode: 1 }).then((res: any) => {
+      if (res.success) {
+        setCarCodeList(res.data || []);
+      }
+    });
+  };
   useEffect(() => {
     getDisplayCol();
+    getListByDict();
+    queryCarCodeList();
   }, []);
   const totalRows = ({ fuelVolume, amount }: any) => {
     const totalRenderList = [
@@ -73,7 +94,11 @@ export default function Index() {
       <Table.Summary fixed>
         <Table.Summary.Row>
           {filter(totalRenderList, (o: any) => !o.hideInTable).map(({ value }, id) => (
-            <Table.Summary.Cell key={id} index={id} align="right">
+            <Table.Summary.Cell
+              key={id}
+              index={id}
+              align={value !== '-' && value !== '合计' ? 'right' : 'center'}
+            >
               <span
                 style={{
                   color: value !== '-' && value !== '合计' ? '#1f87f5' : '#000',
@@ -118,10 +143,21 @@ export default function Index() {
       title: '所属车辆',
       key: 'plateNumber',
       dataIndex: 'plateNumber',
-      valueType: 'selest',
+      valueType: 'select',
       width: 100,
       ellipsis: true,
       align: 'center',
+      fieldProps: {
+        showSearch: true,
+        filterOption: (input: any, option: any) => {
+          return option?.plateNumber.toLowerCase().includes(input.toLowerCase());
+        },
+        options: [...carCodeList],
+        fieldNames: {
+          label: 'plateNumber',
+          value: 'plateNumber',
+        },
+      },
       hideInTable: hideColumns(displayColumns, 'plateNumber'),
     },
     {
@@ -218,6 +254,10 @@ export default function Index() {
       valueType: 'select',
       fieldProps: {
         options: fuelTypeOPtion,
+        fieldNames: {
+          label: 'dictLabel',
+          value: 'dictValue',
+        },
       },
       width: 100,
       ellipsis: true,
@@ -264,6 +304,10 @@ export default function Index() {
       valueType: 'select',
       fieldProps: {
         options: paymentMethodOption,
+        fieldNames: {
+          label: 'dictLabel',
+          value: 'dictValue',
+        },
       },
       width: 110,
       ellipsis: true,
@@ -296,8 +340,8 @@ export default function Index() {
     },
     {
       title: '创建时间',
-      key: 'creatTime',
-      dataIndex: 'creatTime',
+      key: 'createTime',
+      dataIndex: 'createTime',
       valueType: 'dateRange',
       fieldProps: {
         ranges: { ...DATE_RANGE },

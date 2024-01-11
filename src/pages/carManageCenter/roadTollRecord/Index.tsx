@@ -3,15 +3,19 @@
  * @Description: 过路费记录明细
  * @Autor: zsf
  * @Date: 2023-12-21 14:12:06
- * @LastEditTime: 2023-12-21 14:28:11
+ * @LastEditTime: 2024-01-11 13:19:38
  */
 import React, { useEffect, useState } from 'react';
 import ProTable from '@ant-design/pro-table';
-import { PAGE_PROPS } from '@/utils/common';
+import { DATE_RANGE, PAGE_PROPS } from '@/utils/common';
 import { Button, Popconfirm, Space, Tooltip, Transfer, Image } from 'antd';
 import { SettingOutlined } from '@ant-design/icons';
 import AddForm from './AddForm';
 import ImagePreview from '@/components/ImagePreview';
+import { getEtcTollRecordList } from '@/services/CarCenter';
+import { getFormatDate } from '@/utils/utils';
+import { getCarList } from '@/services/Basic';
+
 export default function Index() {
   const [loading, setLoading] = useState(false);
   const [exportLoading, setExportLoading] = useState(false); //导出loading
@@ -22,7 +26,26 @@ export default function Index() {
   const [selectRowKey, setSelectRowKey] = useState([]); //选中数据key
   const [selectRowItem, setSelectRowItem] = useState([]); //选中数据
   const [imgVisible, setImgVisible] = useState(false); //加油图片预览
-
+  const [carCodeList, setCarCodeList] = useState([]); //车牌号下拉
+  const [paymentMethodOption, setPaymentMethodOption] = useState([]); // 展示加油量图片
+  // 获取所需字典
+  const getListByDict = () => {
+    const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
+    const { payment_method_fuel = [] } = allDicts;
+    setPaymentMethodOption(payment_method_fuel);
+  };
+  // 获取车牌号下拉
+  const queryCarCodeList = () => {
+    getCarList({ pageNum: 1, pageSize: 999999, carStateCode: 1 }).then((res: any) => {
+      if (res.success) {
+        setCarCodeList(res.data || []);
+      }
+    });
+  };
+  useEffect(() => {
+    queryCarCodeList();
+    getListByDict();
+  }, []);
   const columns = [
     {
       title: '账期区间',
@@ -32,90 +55,134 @@ export default function Index() {
       valueType: 'dateRange',
       width: 120,
       ellipsis: true,
+      fieldProps: {
+        picker: 'month',
+        format: 'YYYY-MM',
+        ranges: { ...DATE_RANGE },
+      },
     },
     {
       title: '月份',
-      key: 'orderType',
-      dataIndex: 'orderType',
+      key: 'month',
+      dataIndex: 'month',
       search: false,
       width: 120,
       ellipsis: true,
     },
+
     {
       title: '所属车辆',
-      key: 'orderType',
-      dataIndex: 'orderType',
-      valueType: 'selest',
+      key: 'plateNumber',
+      dataIndex: 'plateNumber',
       width: 120,
       ellipsis: true,
+      valueType: 'select',
+      fieldProps: {
+        showSearch: true,
+        filterOption: (input: any, option: any) => {
+          return option?.plateNumber.toLowerCase().includes(input.toLowerCase());
+        },
+        options: [...carCodeList],
+        fieldNames: {
+          label: 'plateNumber',
+          value: 'plateNumber',
+        },
+      },
     },
     {
       title: '车型',
-      key: 'orderType',
+      key: 'carType',
       search: false,
-      dataIndex: 'orderType',
+      dataIndex: 'carType',
       width: 120,
       ellipsis: true,
     },
     {
       title: '卡号',
-      key: 'orderType',
-      dataIndex: 'orderType',
+      key: 'cardNo',
+      dataIndex: 'cardNo',
       width: 120,
       ellipsis: true,
     },
     {
       title: '关联运输单',
-      key: 'orderType',
+      key: 'transportOrderNo',
       search: false,
-      dataIndex: 'orderType',
+      dataIndex: 'transportOrderNo',
       width: 120,
       ellipsis: true,
     },
     {
       title: '过路费起止站点',
-      key: 'orderType',
-      dataIndex: 'orderType',
+      key: 'stationName',
+      dataIndex: 'stationName',
       formItemProps: { label: '站点' },
       width: 120,
       ellipsis: true,
+      render: (test: string, record: any) => {
+        return (
+          <span>
+            {record.tollStartPoint}-{record.tollEndPoint}
+          </span>
+        );
+      },
     },
     {
       title: '重车过路费',
-      key: 'orderType',
-      dataIndex: 'orderType',
+      key: 'heavyVehicleToll',
+      dataIndex: 'heavyVehicleToll',
       search: false,
       width: 120,
       ellipsis: true,
     },
     {
       title: '重车交易时间',
-      key: 'orderType',
+      key: 'heavyVehicleTransTime',
       search: false,
-      dataIndex: 'orderType',
+      dataIndex: 'heavyVehicleTransTime',
       width: 120,
       ellipsis: true,
+      render: (text: any, { heavyVehicleTransTime }: any) => {
+        const date = getFormatDate(heavyVehicleTransTime).split(' ');
+        return (
+          <>
+            <span style={{ fontSize: 12 }}>{date[0]}</span>
+            <br />
+            <span style={{ fontSize: 12 }}>{date[1]}</span>
+          </>
+        );
+      },
     },
     {
       title: '空车过路费',
-      key: 'orderType',
-      dataIndex: 'orderType',
+      key: 'emptyToll',
+      dataIndex: 'emptyToll',
       search: false,
       width: 120,
       ellipsis: true,
     },
     {
       title: '空车交易时间',
-      key: 'orderType',
+      key: 'emptyTransTime',
       search: false,
-      dataIndex: 'orderType',
+      dataIndex: 'emptyTransTime',
       width: 120,
       ellipsis: true,
+      render: (text: any, { emptyTransTime }: any) => {
+        const date = getFormatDate(emptyTransTime).split(' ');
+        return (
+          <>
+            <span style={{ fontSize: 12 }}>{date[0]}</span>
+            <br />
+            <span style={{ fontSize: 12 }}>{date[1]}</span>
+          </>
+        );
+      },
     },
     {
       title: '总金额（元）',
-      key: 'orderType',
-      dataIndex: 'orderType',
+      key: 'amount',
+      dataIndex: 'amount',
       search: false,
       align: 'right',
       width: 120,
@@ -123,27 +190,47 @@ export default function Index() {
     },
     {
       title: '付款方式',
-      key: 'orderType',
-      dataIndex: 'orderType',
+      key: 'paymentMethod',
+      dataIndex: 'paymentMethod',
       valueType: 'select',
       width: 120,
       ellipsis: true,
+      fieldProps: {
+        options: paymentMethodOption,
+        fieldNames: {
+          label: 'dictLabel',
+          value: 'dictValue',
+        },
+      },
     },
     {
       title: '备注',
-      key: 'orderType',
+      key: 'remark',
       search: false,
-      dataIndex: 'orderType',
+      dataIndex: 'remark',
       width: 120,
       ellipsis: true,
     },
     {
       title: '创建时间',
-      key: 'orderType',
-      dataIndex: 'orderType',
+      key: 'createTime',
+      dataIndex: 'createTime',
       valueType: 'dateRange',
       width: 120,
       ellipsis: true,
+      fieldProps: {
+        ranges: { ...DATE_RANGE },
+      },
+      render: (text: any, { createTime }: any) => {
+        const date = getFormatDate(createTime).split(' ');
+        return (
+          <>
+            <span style={{ fontSize: 12 }}>{date[0]}</span>
+            <br />
+            <span style={{ fontSize: 12 }}>{date[1]}</span>
+          </>
+        );
+      },
     },
   ];
   //   预览图片
@@ -187,6 +274,41 @@ export default function Index() {
           type: 'checkbox',
           selectedRowKeys: selectRowKey,
           hideSelectAll: true,
+        }}
+        postData={(item) => {
+          setLoading(false);
+          return item;
+        }}
+        request={async (params) => {
+          setLoading(true);
+          const {
+            current,
+            pageSize,
+            accountPeriod,
+            creatTime,
+            fuelStation,
+            paymentMethod,
+            ...rest
+          } = params;
+          delete params.current;
+          const new_params = {
+            // ...rest,
+            // createTimeStart: creatTime ? creatTime[0] : '',
+            // createTimeEnd: creatTime ? creatTime[1] : '',
+            // orderTimeStart: accountPeriod ? accountPeriod[0] : '',
+            // orderTimeEnd: accountPeriod ? accountPeriod[1] : '',
+            // stationName: fuelStation,
+            // paymentMethodCode: paymentMethod,
+            pageNum: current,
+            pageSize,
+          };
+          const result: any = await getEtcTollRecordList(new_params);
+
+          return {
+            data: result.rows,
+            success: true,
+            total: result.total,
+          };
         }}
         toolBarRender={() => [
           <Button
