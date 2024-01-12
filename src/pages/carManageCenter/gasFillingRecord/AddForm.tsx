@@ -3,6 +3,8 @@ import { Modal, Form, Row, Col, Input, Select, Button, message, Upload, InputNum
 import styles from '@/pages/commonStyle.less';
 import { UploadOutlined } from '@ant-design/icons';
 import { getFuelRecordInfo, editFuelRecord } from '@/services/CarCenter';
+import ImagePreview from '@/components/ImagePreview';
+import { batchUploadFileId } from '@/services/Common';
 
 interface addFromProps {
   addFormVisible: boolean;
@@ -12,25 +14,86 @@ interface addFromProps {
 }
 
 const AddForm: React.FC<addFromProps> = (props) => {
+  const envHost = sessionStorage.getItem('host');
+
   const [form] = Form.useForm();
   const { addFormVisible, setAddFormVisible, selectRowKey, refreshData } = props;
   const [loading, setLoading] = useState(false);
-  const [fileList, setFileList] = useState([]);
-  const [file, setFile] = useState('');
+  const [beforeFileList, setBeforeFileList] = useState([]);
+  const [afterFileList, setAfterFileList] = useState([]);
+  const [displayFileList, setDisplayFileList] = useState([]);
+  const [attaFlieList, setAttaFlieList] = useState([]);
+  const [imgVisible, setImgVisible] = useState(false); //加油图片预览
+  const [imgIds, setImgIds] = useState([]); // 展示加油量图片
 
   const getInfo = () => {
     getFuelRecordInfo({
       id: selectRowKey[0],
     }).then((res: any) => {
       if (res.code === 200) {
-        const { fuelVolume, unitPrice, paymentMethodCode, amount, remark } = res.data;
+        const {
+          fuelVolume,
+          unitPrice,
+          paymentMethodCode,
+          amount,
+          remark,
+          beforeRefuelAttachmentIds, //加油前
+          afterRefuelAttachmentIds, //加油后
+          displayRefuelAttachmentIds, //加油机
+          attachmentIds, //其他
+        } = res.data;
+        const beforeList = beforeRefuelAttachmentIds
+          ? beforeRefuelAttachmentIds.split(',').map((it) => {
+              return {
+                url: `${envHost}logistics/fileUploadBase/preview?id=${it}`,
+                name: `${it}.png`,
+                status: 'done',
+                uid: it,
+              };
+            })
+          : [];
+        const afterList = afterRefuelAttachmentIds
+          ? afterRefuelAttachmentIds.split(',').map((it) => {
+              return {
+                url: `${envHost}logistics/fileUploadBase/preview?id=${it}`,
+                name: `${it}.png`,
+                status: 'done',
+                uid: it,
+              };
+            })
+          : [];
+        const displayList = displayRefuelAttachmentIds
+          ? displayRefuelAttachmentIds.split(',').map((it) => {
+              return {
+                url: `${envHost}logistics/fileUploadBase/preview?id=${it}`,
+                name: `${it}.png`,
+                status: 'done',
+                uid: it,
+              };
+            })
+          : [];
+        const attaList = attachmentIds
+          ? attachmentIds.split(',').map((it) => {
+              return {
+                url: `${envHost}logistics/fileUploadBase/preview?id=${it}`,
+                name: `${it}.png`,
+                status: 'done',
+                uid: it,
+              };
+            })
+          : [];
         form.setFieldsValue({
           fuelVolume,
           unitPrice,
           paymentMethodCode,
           amount,
           remark,
+          // beforeFileList:beforeList
         });
+        setBeforeFileList(beforeList);
+        setAfterFileList(afterList);
+        setDisplayFileList(displayList);
+        setAttaFlieList(attaList);
       }
     });
   };
@@ -44,17 +107,26 @@ const AddForm: React.FC<addFromProps> = (props) => {
   };
 
   const onFinish = (values: any) => {
+    const beforeRefuelAttachmentIds = beforeFileList.map((it: any) => it.uid).toString();
+    const afterRefuelAttachmentIds = afterFileList.map((it: any) => it.uid).toString();
+    const displayRefuelAttachmentIds = displayFileList.map((it: any) => it.uid).toString();
+    const attachmentIds = attaFlieList.map((it: any) => it.uid).toString();
     const { amount, fuelVolume, paymentMethodCode, remark, unitPrice } = values;
 
-    setLoading(true);
-    editFuelRecord({
+    const params = {
       amount,
       fuelVolume,
       paymentMethodCode,
       remark,
       unitPrice,
       id: selectRowKey[0],
-    }).then((res: any) => {
+      beforeRefuelAttachmentIds,
+      afterRefuelAttachmentIds,
+      displayRefuelAttachmentIds,
+      attachmentIds,
+    };
+    setLoading(true);
+    editFuelRecord(params).then((res: any) => {
       if (res.code !== 200) {
         message.error(res.msg || '保存失败');
         return;
@@ -70,162 +142,261 @@ const AddForm: React.FC<addFromProps> = (props) => {
     }
     return e?.fileList;
   };
-  const options = {
-    onRemove: (file: any) => {
-      const index = fileList.indexOf(file);
-      const newFileList = fileList.slice();
-      newFileList.splice(index, 1);
-      setFileList(newFileList);
-      setFile('');
-    },
-    beforeUpload: (file) => {
-      setFileList([file]);
-      setFile(file);
+  // 附件上传参数
+  const getOptions = (list: any, type: string) => {
+    const funMap = {
+      before: setBeforeFileList,
+      after: setAfterFileList,
+      display: setDisplayFileList,
+      atta: setAttaFlieList,
+    };
+    const fileListMap = {
+      before: beforeFileList,
+      after: afterFileList,
+      display: displayFileList,
+      atta: attaFlieList,
+    };
+    const setDataFun = funMap[type];
+    const options = {
+      fileList: list,
+      name: 'files',
+      accept: '.pdf,.jpeg,.png,.jpg,.gif,.bmp',
+      showUploadList: {
+        showDownloadIcon: true,
+        showPreviewIcon: true,
+        showRemoveIcon: true,
+      },
+      customRequest: (file: any) => {
+        const form = new FormData();
+        form.append('files', file.file);
+        batchUploadFileId(form).then((res: any) => {
+          if (res.code !== 200) {
+            message.error(res.msg || '上传失败');
+            return;
+          }
+          const newFlieList = res.data.map((it: any) => {
+            return {
+              url: `${envHost}logistics/fileUploadBase/preview?id=${it.id}`,
+              name: it.fileName,
+              status: 'done',
+              uid: it.id,
+            };
+          });
+          setDataFun([...fileListMap[type], ...newFlieList]);
+        });
+      },
 
-      return false;
-    },
-    fileList,
-    name: 'file',
-    listType: 'text',
+      onDownload: (file: any) => {
+        console.log(file, 'fled');
+      },
+      onPreview: (file: any) => {
+        const imgList = fileListMap[type].map((it: any) => it.uid);
+        setImgIds(imgList);
+        setImgVisible(true);
+      },
+      onRemove: (file: any) => {
+        const index = list.indexOf(file);
+        const newFileList = list.slice();
+        newFileList.splice(index, 1);
+        setDataFun(newFileList);
+      },
+      beforeUpload: (file: any) => {
+        const isLt2M = file.size / 1024 / 1024 < 50;
+        if (!isLt2M) {
+          message.error('图片大小不超过50MB!');
+        }
+        return isLt2M;
+        // setDataFun([file]);
+        // return false;
+      },
+    };
+    return options;
   };
 
   return (
-    <Modal
-      width={800}
-      forceRender //关联form
-      title="修改"
-      footer={null}
-      destroyOnClose={true}
-      visible={addFormVisible}
-      onCancel={handleCancel}
-    >
-      <Form labelAlign="right" labelWrap form={form} onFinish={onFinish}>
-        <Row>
-          <Col span={12}>
-            <Form.Item
-              label="加油量"
-              name="fuelVolume"
-              rules={[{ required: true }]}
-              labelCol={{ span: 6 }}
-              wrapperCol={{ span: 18 }}
-            >
-              <InputNumber
-                addonAfter="升"
-                maxLength={10}
-                controls={false}
-                precision={2}
-                style={{ width: '100%' }}
-                placeholder="请输入"
-              />
-            </Form.Item>
-          </Col>
-          <Col span={12}>
-            <Form.Item
-              label="单价"
-              name="unitPrice"
-              rules={[{ message: '请输入单价', required: true }]}
-              labelCol={{ span: 6 }}
-              wrapperCol={{ span: 18 }}
-            >
-              <InputNumber
-                addonAfter="元/升"
-                maxLength={10}
-                controls={false}
-                precision={2}
-                style={{ width: '100%' }}
-                placeholder="请输入"
-              />
-            </Form.Item>
-          </Col>
-        </Row>
-        <Row>
-          <Col span={12}>
-            <Form.Item
-              label="付款方式"
-              name="paymentMethodCode"
-              rules={[{ required: true }]}
-              labelCol={{ span: 6 }}
-              wrapperCol={{ span: 18 }}
-            >
-              <Select
-                options={[
-                  { value: 1, label: '现金支付' },
-                  { value: 2, label: '中石化卡支付' },
-                  { value: 3, label: '中石油卡支付' },
-                  { value: 4, label: '中石化积分支付' },
-                ]}
-                placeholder="请选择"
-                allowClear
-              />
-            </Form.Item>
-          </Col>
-          <Col span={12}>
-            <Form.Item
-              label="金额"
-              name="amount"
-              labelCol={{ span: 6 }}
-              wrapperCol={{ span: 18 }}
-              rules={[{ required: true, pattern: /^\d+(\.\d{1,3})?$/ }]}
-            >
-              <InputNumber
-                addonAfter="元"
-                maxLength={100}
-                controls={false}
-                precision={2}
-                style={{ width: '100%' }}
-                placeholder="请输入"
-              />
-            </Form.Item>
-          </Col>
-        </Row>
-        <Row>
-          <Col span={24} pull={0}>
-            <Form.Item label="" name="remark" labelCol={{ span: 0 }} wrapperCol={{ span: 24 }}>
-              <Input.TextArea
-                style={{ width: '100%' }}
-                maxLength={1000}
-                showCount
-                rows={4}
-                allowClear
-                placeholder="请输入备注，1000字以内"
-              />
-            </Form.Item>
-          </Col>
-        </Row>
-        <Row>
-          <Col span={24} pull={0}>
-            <div style={{ marginBottom: 14 }}>
-              上传附件（支持Excel，Word，Pdf，以及常规图片格式文件，不限个数，单个文件50M以内）
-            </div>
-          </Col>
-        </Row>
-        <Row>
-          <Col span={24} pull={0}>
-            <Form.Item
-              getValueFromEvent={normFile}
-              name="fileList"
-              label=""
-              valuePropName="fileList"
-              labelCol={{ span: 0 }}
-              wrapperCol={{ span: 24 }}
-            >
-              <Upload {...options}>
-                <Button icon={<UploadOutlined />}>上传附件</Button>
-              </Upload>
-            </Form.Item>
-          </Col>
-        </Row>
+    <>
+      <ImagePreview imgIds={imgIds} imgVisible={imgVisible} setImgVisible={setImgVisible} />
 
-        <div className={styles.flexBox}>
-          <Button onClick={handleCancel} style={{ marginRight: 5 }}>
-            取消
-          </Button>
-          <Button loading={loading} type="primary" htmlType="submit">
-            保存
-          </Button>
-        </div>
-      </Form>
-    </Modal>
+      <Modal
+        width={800}
+        forceRender //关联form
+        title="修改"
+        footer={null}
+        destroyOnClose={true}
+        visible={addFormVisible}
+        onCancel={handleCancel}
+      >
+        <Form labelAlign="right" labelWrap form={form} onFinish={onFinish}>
+          <Row>
+            <Col span={12}>
+              <Form.Item
+                label="加油量"
+                name="fuelVolume"
+                rules={[{ required: true }]}
+                labelCol={{ span: 6 }}
+                wrapperCol={{ span: 18 }}
+              >
+                <InputNumber
+                  addonAfter="升"
+                  maxLength={10}
+                  controls={false}
+                  precision={2}
+                  style={{ width: '100%' }}
+                  placeholder="请输入"
+                />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                label="单价"
+                name="unitPrice"
+                rules={[{ message: '请输入单价', required: true }]}
+                labelCol={{ span: 6 }}
+                wrapperCol={{ span: 18 }}
+              >
+                <InputNumber
+                  addonAfter="元/升"
+                  maxLength={10}
+                  controls={false}
+                  precision={2}
+                  style={{ width: '100%' }}
+                  placeholder="请输入"
+                />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row>
+            <Col span={12}>
+              <Form.Item
+                label="付款方式"
+                name="paymentMethodCode"
+                rules={[{ required: true }]}
+                labelCol={{ span: 6 }}
+                wrapperCol={{ span: 18 }}
+              >
+                <Select
+                  options={[
+                    { value: 1, label: '现金支付' },
+                    { value: 2, label: '中石化卡支付' },
+                    { value: 3, label: '中石油卡支付' },
+                    { value: 4, label: '中石化积分支付' },
+                  ]}
+                  placeholder="请选择"
+                  allowClear
+                />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                label="金额"
+                name="amount"
+                labelCol={{ span: 6 }}
+                wrapperCol={{ span: 18 }}
+                rules={[{ required: true, pattern: /^\d+(\.\d{1,3})?$/ }]}
+              >
+                <InputNumber
+                  addonAfter="元"
+                  maxLength={100}
+                  controls={false}
+                  precision={2}
+                  style={{ width: '100%' }}
+                  placeholder="请输入"
+                />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row>
+            <Col span={24} pull={0}>
+              <Form.Item label="" name="remark" labelCol={{ span: 0 }} wrapperCol={{ span: 24 }}>
+                <Input.TextArea
+                  style={{ width: '100%' }}
+                  maxLength={1000}
+                  showCount
+                  rows={4}
+                  allowClear
+                  placeholder="请输入备注，1000字以内"
+                />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row>
+            <Col span={24} pull={0}>
+              <div style={{ marginBottom: 14 }}>
+                上传附件（支持常规图片格式文件，不限个数，单个文件50M以内）
+              </div>
+            </Col>
+          </Row>
+          <Row>
+            <Col span={12} pull={0}>
+              <Form.Item
+                getValueFromEvent={normFile}
+                name="displayFileList"
+                label=""
+                valuePropName="displayFileList"
+                labelCol={{ span: 0 }}
+                wrapperCol={{ span: 24 }}
+              >
+                <Upload {...getOptions(displayFileList, 'display')}>
+                  <Button icon={<UploadOutlined />}>上传附件（加油机）</Button>
+                </Upload>
+              </Form.Item>
+            </Col>
+            <Col span={12} pull={0}>
+              <Form.Item
+                getValueFromEvent={normFile}
+                name="beforeFileList"
+                label=""
+                valuePropName="beforeFileList"
+                labelCol={{ span: 0 }}
+                wrapperCol={{ span: 24 }}
+              >
+                <Upload {...getOptions(beforeFileList, 'before')}>
+                  <Button icon={<UploadOutlined />}>上传附件（加油前）</Button>
+                </Upload>
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row>
+            <Col span={12} pull={0}>
+              <Form.Item
+                getValueFromEvent={normFile}
+                name="afterFileList"
+                label=""
+                valuePropName="afterFileList"
+                labelCol={{ span: 0 }}
+                wrapperCol={{ span: 24 }}
+              >
+                <Upload {...getOptions(afterFileList, 'after')}>
+                  <Button icon={<UploadOutlined />}>上传附件（加油后）</Button>
+                </Upload>
+              </Form.Item>
+            </Col>
+            <Col span={12} pull={0}>
+              <Form.Item
+                getValueFromEvent={normFile}
+                name="attaFlieList"
+                label=""
+                valuePropName="attaFlieList"
+                labelCol={{ span: 0 }}
+                wrapperCol={{ span: 24 }}
+              >
+                <Upload {...getOptions(attaFlieList, 'atta')}>
+                  <Button icon={<UploadOutlined />}>上传附件（其他）</Button>
+                </Upload>
+              </Form.Item>
+            </Col>
+          </Row>
+          <div className={styles.flexBox}>
+            <Button onClick={handleCancel} style={{ marginRight: 5 }}>
+              取消
+            </Button>
+            <Button loading={loading} type="primary" htmlType="submit">
+              保存
+            </Button>
+          </div>
+        </Form>
+      </Modal>
+    </>
   );
 };
 export default AddForm;

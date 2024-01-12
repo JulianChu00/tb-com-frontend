@@ -2,6 +2,9 @@
   :global(.ant-pro-list-row-title) {
     width: 100%;
   }
+  :global(.ant-list .ant-list-item) {
+    box-shadow: 0 0 6px #e2e2e2;
+  }
   .listTitleWarp {
     display: flex;
     align-items: center;
@@ -14,9 +17,30 @@
       display: flex;
       align-items: center;
     }
+    .cardItem {
+      margin-right: 10px;
+      padding: 3px 10px;
+      color: #000;
+      border: 1px solid #ccc;
+    }
+  }
+  .bindDriver {
+    display: flex;
+    justify-content: space-between;
   }
   :global(.ant-pro-table-list-toolbar-container) {
     justify-content: right;
+  }
+  .imgWarp {
+    width: 100px;
+    height: 25px;
+    font-weight: bold;
+    line-height: 25px;
+    text-align: center;
+    background-image: url(../../../assets/images/carCode.png);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 100% 100%;
   }
 }
 ._blue {

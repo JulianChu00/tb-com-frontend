@@ -60,6 +60,7 @@ export const LeftStatusAction = (props: any) => {
     rentalStatus,
     filterRental,
     userInfo,
+    handleAbnormalData,
   } = props;
   // 查询是否按照节点状态显示按钮
   const isShowBtnByStatus = (rows: any, status: any) => {
@@ -375,6 +376,14 @@ export const LeftStatusAction = (props: any) => {
           {abnormalStatus == 1 ? '筛选异常数据' : '退出异常数据筛选'}
         </Button>
       ) : null}
+      <Button
+        className={styles.tableActionBtn}
+        key="handle"
+        type="primary"
+        onClick={handleAbnormalData}
+      >
+        处理异常单据
+      </Button>
       {rentalStatus && (userInfo?.userName == 'admin' || userInfo?.dept?.deptId == 201) ? (
         rentalStatus == 1 ? (
           <Button

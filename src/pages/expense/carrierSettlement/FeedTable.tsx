@@ -736,7 +736,7 @@ function FeedTable(props: any, ref: any) {
   const handleInputChange = (val: any, name: string, id: React.Key) => {
     // 找出修改的这一行数据的初始值
     const currentRowInit: DataType | undefined = initTableData.find((it) => it.id === id);
-    const nameList = ['freightAttributionId', 'settleMonth', 'manageCompanyCode'];
+    const nameList = ['freightAttributionId', 'settleMonth', 'manageCompanyCode','costCenterCode'];
     const new_tableData = tableData.map((item: DataType) => {
       // 修改账期、运费归属，管理公司
       if (nameList.includes(name)) {
@@ -763,6 +763,17 @@ function FeedTable(props: any, ref: any) {
               [name]: val.value,
               manageCompanyDesc: val.label,
               isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
+            };
+          } 
+          if (name === 'costCenterCode') {
+            const { costCenter, costCenterCode, profitCenter, profitCenterCode } = val || {};
+            return {
+              ...item,
+              costCenter,
+              costCenterCode,
+              profitCenter,
+              profitCenterCode,
+              isEdit: currentRowInit && currentRowInit[name] !== val.costCenterCode,
             };
           }
           return {
