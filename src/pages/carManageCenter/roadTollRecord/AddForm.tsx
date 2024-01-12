@@ -14,7 +14,8 @@ import {
 } from 'antd';
 import styles from '@/pages/commonStyle.less';
 import { getMomentDate } from '@/utils/utils';
-import { getEtcTollRecordInfo } from '@/services/CarCenter';
+import { getEtcTollRecordInfo, editEtcTollRecord } from '@/services/CarCenter';
+import moment from 'moment';
 interface addFromProps {
   addFormVisible: boolean;
   selectRowKey: any;
@@ -25,10 +26,9 @@ interface addFromProps {
 
 const AddForm: React.FC<addFromProps> = (props) => {
   const [form] = Form.useForm();
-  const { addFormVisible, setAddFormVisible, selectRowKey, paymentMethodOption } = props;
+  const { addFormVisible, setAddFormVisible, selectRowKey, refreshData, paymentMethodOption } =
+    props;
   const [loading, setLoading] = useState(false);
-  const [fileList, setFileList] = useState([]);
-  const [file, setFile] = useState('');
 
   const getInfo = () => {
     getEtcTollRecordInfo({
@@ -46,18 +46,20 @@ const AddForm: React.FC<addFromProps> = (props) => {
           emptyToll,
           emptyTransTime,
           remark,
+          yearMonth,
         } = res.data;
         form.setFieldsValue({
           tollStartPoint,
           tollEndPoint,
           cardNo,
-          paymentMethodCode,
+          paymentMethodCode: paymentMethodCode.toString(),
           transportOrderNo,
           heavyVehicleToll,
           heavyVehicleTransTime: getMomentDate(heavyVehicleTransTime),
           emptyToll,
           emptyTransTime: getMomentDate(emptyTransTime),
           remark,
+          yearMonth: getMomentDate(yearMonth),
         });
       }
     });
@@ -73,31 +75,26 @@ const AddForm: React.FC<addFromProps> = (props) => {
   };
 
   const onFinish = (values: any) => {
-    console.log(values);
-  };
-  const normFile = (e: any) => {
-    if (Array.isArray(e)) {
-      return e;
-    }
-    return e?.fileList;
-  };
-  const options = {
-    onRemove: (file: any) => {
-      const index = fileList.indexOf(file);
-      const newFileList = fileList.slice();
-      newFileList.splice(index, 1);
-      setFileList(newFileList);
-      setFile('');
-    },
-    beforeUpload: (file) => {
-      setFileList([file]);
-      setFile(file);
-
-      return false;
-    },
-    fileList,
-    name: 'file',
-    listType: 'text',
+    const { heavyVehicleTransTime, emptyTransTime, yearMonth, ...rest } = values;
+    const params = {
+      ...rest,
+      id: selectRowKey[0],
+      heavyVehicleTransTime: heavyVehicleTransTime
+        ? moment(heavyVehicleTransTime).format('YYYY-MM-DD HH:mm:ss')
+        : '',
+      emptyTransTime: emptyTransTime ? moment(emptyTransTime).format('YYYY-MM-DD HH:mm:ss') : '',
+      yearMonth: yearMonth ? moment(yearMonth).format('YYYYMM') : '',
+    };
+    setLoading(true);
+    editEtcTollRecord(params).then((res: any) => {
+      if (res.code !== 200) {
+        message.error(res.msg || '保存失败');
+        return;
+      }
+      message.success('保存成功');
+      handleCancel();
+      refreshData();
+    });
   };
 
   return (
@@ -155,7 +152,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
           <Col span={12}>
             <Form.Item
               label="付款方式"
-              name="paymentMethod"
+              name="paymentMethodCode"
               rules={[{ required: true }]}
               labelCol={{ span: 8 }}
               wrapperCol={{ span: 16 }}
@@ -242,6 +239,16 @@ const AddForm: React.FC<addFromProps> = (props) => {
               wrapperCol={{ span: 16 }}
             >
               <DatePicker style={{ width: '100%' }} showTime placeholder="请选择" />
+            </Form.Item>
+          </Col>
+          <Col span={12}>
+            <Form.Item
+              label="月份"
+              name="yearMonth"
+              labelCol={{ span: 8 }}
+              wrapperCol={{ span: 16 }}
+            >
+              <DatePicker style={{ width: '100%' }} picker="month" placeholder="请选择" />
             </Form.Item>
           </Col>
         </Row>

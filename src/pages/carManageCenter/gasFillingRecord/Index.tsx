@@ -399,8 +399,7 @@ export default function Index() {
     );
 
     const formParams = formRef?.current?.getFieldsValue();
-    const { current, pageSize, accountPeriod, creatTime, fuelStation, paymentMethod, ...rest } =
-      formParams;
+    const { accountPeriod, creatTime, fuelStation, paymentMethod, ...rest } = formParams;
     const newParams = {
       pageNum: 1,
       pageSize: 99999999999,

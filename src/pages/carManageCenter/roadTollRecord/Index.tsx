@@ -3,20 +3,29 @@
  * @Description: 过路费记录明细
  * @Autor: zsf
  * @Date: 2023-12-21 14:12:06
- * @LastEditTime: 2024-01-11 14:18:25
+ * @LastEditTime: 2024-01-11 17:41:53
  */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
+import type { ActionType } from '@ant-design/pro-table';
+
 import ProTable from '@ant-design/pro-table';
 import { DATE_RANGE, PAGE_PROPS } from '@/utils/common';
-import { Button, Popconfirm, Space, Tooltip, Transfer, Image } from 'antd';
+import { Button, Popconfirm, Space, Tooltip, Transfer, Image, message, Table } from 'antd';
 import { SettingOutlined } from '@ant-design/icons';
 import AddForm from './AddForm';
-import ImagePreview from '@/components/ImagePreview';
 import { getEtcTollRecordList } from '@/services/CarCenter';
-import { getFormatDate } from '@/utils/utils';
+import { getFormatDate, exportData, getCurrentDate, hideColumns } from '@/utils/utils';
 import { getCarList } from '@/services/Basic';
 import { roadTollDisplayColumns } from '../common';
+import { dynamicTableSave, listByTableName } from '@/services/Logistics';
+import { differenceBy, differenceWith, filter } from 'lodash';
+import { ProFormInstance } from '@ant-design/pro-form';
+import type { TransferItem } from 'antd/lib/transfer';
+
 export default function Index() {
+  const ref = useRef<ActionType>();
+  const formRef = useRef<ProFormInstance>(); //表格表单
+
   const [loading, setLoading] = useState(false);
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [targetKeys, setTargetKeys] = useState([]);
@@ -28,11 +37,29 @@ export default function Index() {
   const [imgVisible, setImgVisible] = useState(false); //加油图片预览
   const [carCodeList, setCarCodeList] = useState([]); //车牌号下拉
   const [paymentMethodOption, setPaymentMethodOption] = useState([]); // 展示加油量图片
+  const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
+  const [totalRow, setTotalRow] = useState<any[]>([]); //合计行数据
+
   // 获取所需字典
   const getListByDict = () => {
     const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
     const { payment_method_fuel = [] } = allDicts;
     setPaymentMethodOption(payment_method_fuel);
+  };
+  const getDisplayCol = () => {
+    listByTableName({ tableName: 'road_toll_record' }).then((res: any) => {
+      if (res.code != 200) {
+        message.error(res.msg);
+        setDisplayColumns(roadTollDisplayColumns);
+        return;
+      }
+      const disCol = res.rows?.length ? res.rows : roadTollDisplayColumns;
+      setDisplayColumns(disCol);
+      const hideCol: any = differenceBy(roadTollDisplayColumns, disCol, 'key')?.map(
+        (val) => val.key,
+      );
+      setTargetKeys(hideCol);
+    });
   };
   // 获取车牌号下拉
   const queryCarCodeList = () => {
@@ -45,12 +72,54 @@ export default function Index() {
   useEffect(() => {
     queryCarCodeList();
     getListByDict();
+    getDisplayCol();
   }, []);
+  const totalRows = ({ heavyVehicleToll, amount, emptyToll }: any) => {
+    const totalRenderList = [
+      { value: '合计' },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'month') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'plateNumber') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'carType') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'cardNo') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'transportOrderNo') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'stationName') },
+      { value: heavyVehicleToll, hideInTable: hideColumns(displayColumns, 'heavyVehicleToll') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'heavyVehicleTransTime') },
+      { value: emptyToll, hideInTable: hideColumns(displayColumns, 'emptyToll') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'emptyTransTime') },
+      { value: amount, hideInTable: hideColumns(displayColumns, 'amount') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'paymentMethod') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'remark') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'createTime') },
+    ];
+    return (
+      <Table.Summary fixed>
+        <Table.Summary.Row>
+          {filter(totalRenderList, (o: any) => !o.hideInTable).map(({ value }, id) => (
+            <Table.Summary.Cell
+              key={id}
+              index={id}
+              align={value !== '-' && value !== '合计' ? 'right' : 'center'}
+            >
+              <span
+                style={{
+                  color: value !== '-' && value !== '合计' ? '#1f87f5' : '#000',
+                  fontWeight: value !== '-' && value !== '合计' ? 600 : 500,
+                }}
+              >
+                {value || '-'}
+              </span>
+            </Table.Summary.Cell>
+          ))}
+        </Table.Summary.Row>
+      </Table.Summary>
+    );
+  };
   const columns = [
     {
       title: '账期区间',
-      key: 'orderType',
-      dataIndex: 'orderType',
+      key: 'accountPeriod',
+      dataIndex: 'accountPeriod',
       hideInTable: true,
       valueType: 'dateRange',
       width: 120,
@@ -68,6 +137,7 @@ export default function Index() {
       search: false,
       width: 120,
       ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'month'),
     },
 
     {
@@ -77,6 +147,8 @@ export default function Index() {
       width: 120,
       ellipsis: true,
       valueType: 'select',
+      hideInTable: hideColumns(displayColumns, 'plateNumber'),
+
       fieldProps: {
         showSearch: true,
         filterOption: (input: any, option: any) => {
@@ -96,6 +168,7 @@ export default function Index() {
       dataIndex: 'carType',
       width: 120,
       ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'carType'),
     },
     {
       title: '卡号',
@@ -103,6 +176,7 @@ export default function Index() {
       dataIndex: 'cardNo',
       width: 120,
       ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'cardNo'),
     },
     {
       title: '关联运输单',
@@ -111,6 +185,7 @@ export default function Index() {
       dataIndex: 'transportOrderNo',
       width: 200,
       ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'transportOrderNo'),
     },
     {
       title: '过路费起止站点',
@@ -119,6 +194,8 @@ export default function Index() {
       formItemProps: { label: '站点' },
       width: 200,
       ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'stationName'),
+
       render: (test: string, { tollStartPoint, tollEndPoint }: any) => {
         return (
           <Tooltip title={`${tollStartPoint}-${tollEndPoint}`}>
@@ -135,7 +212,10 @@ export default function Index() {
       dataIndex: 'heavyVehicleToll',
       search: false,
       width: 120,
+      align: 'right',
+
       ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'heavyVehicleToll'),
     },
     {
       title: '重车交易时间',
@@ -144,6 +224,8 @@ export default function Index() {
       dataIndex: 'heavyVehicleTransTime',
       width: 120,
       ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'heavyVehicleTransTime'),
+
       render: (text: any, { heavyVehicleTransTime }: any) => {
         const date = getFormatDate(heavyVehicleTransTime).split(' ');
         return (
@@ -162,6 +244,9 @@ export default function Index() {
       search: false,
       width: 120,
       ellipsis: true,
+      align: 'right',
+
+      hideInTable: hideColumns(displayColumns, 'emptyToll'),
     },
     {
       title: '空车交易时间',
@@ -170,6 +255,8 @@ export default function Index() {
       dataIndex: 'emptyTransTime',
       width: 120,
       ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'emptyTransTime'),
+
       render: (text: any, { emptyTransTime }: any) => {
         const date = getFormatDate(emptyTransTime).split(' ');
         return (
@@ -189,6 +276,19 @@ export default function Index() {
       align: 'right',
       width: 120,
       ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'amount'),
+      render: (text: number, record: any) => {
+        return (
+          <span
+            style={{
+              color: '#1f87f5',
+              fontWeight: 600,
+            }}
+          >
+            {record.amount}
+          </span>
+        );
+      },
     },
     {
       title: '付款方式',
@@ -197,6 +297,8 @@ export default function Index() {
       valueType: 'select',
       width: 120,
       ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'paymentMethod'),
+
       fieldProps: {
         options: paymentMethodOption,
         fieldNames: {
@@ -212,6 +314,7 @@ export default function Index() {
       dataIndex: 'remark',
       width: 120,
       ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'remark'),
     },
     {
       title: '创建时间',
@@ -220,6 +323,8 @@ export default function Index() {
       valueType: 'dateRange',
       width: 120,
       ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'createTime'),
+
       fieldProps: {
         ranges: { ...DATE_RANGE },
       },
@@ -235,15 +340,58 @@ export default function Index() {
       },
     },
   ];
-  //   预览图片
-  const handlePreview = (record: any) => {
-    setImgVisible(true);
+
+  const refreshData = () => {
+    ref?.current?.reload(); // 刷新表格数据
   };
-  const refreshData = () => {};
   const onTransferChange = (nextTargetKeys: string[]) => {
     setTargetKeys(nextTargetKeys);
+    const new_displayColumns = roadTollDisplayColumns.filter(
+      (val) => !nextTargetKeys.includes(val.key),
+    );
+    setDisplayColumns(new_displayColumns);
+    const params = {
+      tableName: 'road_toll_record',
+      columnList: new_displayColumns,
+    };
+    dynamicTableSave(params).then((res: any) => {
+      if (res.code !== 200) {
+        message.error(res.msg);
+        return;
+      }
+      message.success(res.msg);
+    });
   };
-  const downLoadData = () => {};
+  const downLoadData = () => {
+    const targetItem = roadTollDisplayColumns.filter((val: any) => targetKeys.includes(val.key));
+    const exportColumn = displayColumns.map((it) => it.title);
+    const new_list = differenceWith(exportColumn, targetItem, (arrVal: any, othVal: any) =>
+      othVal.exportTitle.split(',').some((it: any) => it === arrVal),
+    );
+
+    const formParams = formRef?.current?.getFieldsValue();
+    const { accountPeriod, createTime, fuelStation, paymentMethod, ...rest } = formParams;
+    const newParams = {
+      ...rest,
+      pageNum: 1,
+      pageSize: 99999999999,
+      createTimeStart: createTime ? createTime[0] : '',
+      createTimeEnd: createTime ? createTime[1] : '',
+      orderTimeStart: accountPeriod ? accountPeriod[0] : '',
+      orderTimeEnd: accountPeriod ? accountPeriod[1] : '',
+      stationName: fuelStation,
+      paymentMethodCode: paymentMethod,
+      columnList: new_list,
+    };
+    setExportLoading(true);
+    exportData(
+      '/logistics/etcTollRecord/export',
+      { ...newParams },
+      setExportLoading,
+      `付款单数据-${getCurrentDate('MMDD')}.xlsx`,
+      'post',
+    );
+  };
   const handleEdit = () => {
     setAddFormVisible(true);
   };
@@ -262,19 +410,19 @@ export default function Index() {
     setAddFormVisible,
     refreshData,
   };
-  const imgIds = [958271, 958272, 958273];
   return (
     <>
       {addFormVisible ? <AddForm {...addFormProps} /> : ''}
-      {/* 附件左右切换预览 */}
-      <ImagePreview imgIds={imgIds} imgVisible={imgVisible} setImgVisible={setImgVisible} />
       <ProTable
         columns={columns}
         loading={loading}
         scroll={{ x: 1200 }}
         pagination={{ ...PAGE_PROPS }}
         options={false}
+        bordered
         rowKey="id"
+        formRef={formRef}
+        actionRef={ref}
         tableAlertRender={false}
         rowSelection={{
           ...rowSelection,
@@ -292,7 +440,7 @@ export default function Index() {
             current,
             pageSize,
             accountPeriod,
-            creatTime,
+            createTime,
             fuelStation,
             paymentMethod,
             ...rest
@@ -300,8 +448,8 @@ export default function Index() {
           delete params.current;
           const new_params = {
             ...rest,
-            createTimeStart: creatTime ? creatTime[0] : '',
-            createTimeEnd: creatTime ? creatTime[1] : '',
+            createTimeStart: createTime ? createTime[0] : '',
+            createTimeEnd: createTime ? createTime[1] : '',
             orderTimeStart: accountPeriod ? accountPeriod[0] : '',
             orderTimeEnd: accountPeriod ? accountPeriod[1] : '',
             stationName: fuelStation,
@@ -310,12 +458,23 @@ export default function Index() {
             pageSize,
           };
           const result: any = await getEtcTollRecordList(new_params);
+          let totalData = [
+            {
+              amount: result.sumEtcToll,
+              heavyVehicleToll: 0,
+              emptyToll: 0,
+            },
+          ];
+          setTotalRow(result.total ? totalData : []);
 
           return {
             data: result.rows,
             success: true,
             total: result.total,
           };
+        }}
+        summary={() => {
+          return totalRow?.length ? totalRows(totalRow[0]) : null;
         }}
         toolBarRender={() => [
           <Button
@@ -337,7 +496,7 @@ export default function Index() {
               showCancel={false}
               title={
                 <Transfer
-                  dataSource={columns}
+                  dataSource={roadTollDisplayColumns}
                   listStyle={{ height: 470, width: 220 }}
                   titles={['显示列', '隐藏列']}
                   targetKeys={targetKeys}
