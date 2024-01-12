@@ -7,14 +7,14 @@ import { SettingOutlined } from '@ant-design/icons';
 import AddForm from './AddForm';
 import { differenceBy, filter, differenceWith } from 'lodash';
 import type { TransferItem } from 'antd/lib/transfer';
+import { dynamicTableSave, listByTableName } from '@/services/Logistics';
 
 import ImagePreview from '@/components/ImagePreview';
 import { getFormatDate, hideColumns, exportData, getCurrentDate } from '@/utils/utils';
 import { getFuelRecordAmount } from '@/services/CarCenter';
-import { dynamicTableSave, listByTableName } from '@/services/Logistics';
 
 import { ProFormInstance } from '@ant-design/pro-form';
-import { gasRecordDisplayColumns } from '../common';
+import { gasRecordDisplayColumns } from '@/utils/common';
 import { getCarList } from '@/services/Basic';
 export default function Index() {
   const ref = useRef<ActionType>();
@@ -114,30 +114,38 @@ export default function Index() {
     );
   };
   const columns = [
+    // {
+    //   title: '账期区间',
+    //   key: 'accountPeriod',
+    //   dataIndex: 'accountPeriod',
+    //   hideInTable: true,
+    //   valueType: 'dateRange',
+    //   fieldProps: {
+    //     picker: 'month',
+    //     format: 'YYYY-MM',
+    //     ranges: { ...DATE_RANGE },
+    //   },
+    //   width: 120,
+    //   ellipsis: true,
+    //   align: 'center',
+    // },
     {
-      title: '账期区间',
-      key: 'accountPeriod',
-      dataIndex: 'accountPeriod',
-      hideInTable: true,
+      title: '月份',
+      key: 'month',
+      dataIndex: 'month',
       valueType: 'dateRange',
+      width: 80,
+      ellipsis: true,
+      formItemProps: { label: '账期区间' },
       fieldProps: {
         picker: 'month',
         format: 'YYYY-MM',
         ranges: { ...DATE_RANGE },
       },
-      width: 120,
-      ellipsis: true,
-      align: 'center',
-    },
-    {
-      title: '月份',
-      key: 'month',
-      dataIndex: 'month',
-      search: false,
-      width: 80,
-      ellipsis: true,
-      align: 'center',
       hideInTable: hideColumns(displayColumns, 'month'),
+      render: (text: string, { month }) => {
+        return <span>{month}</span>;
+      },
     },
     {
       title: '所属车辆',
@@ -146,7 +154,6 @@ export default function Index() {
       valueType: 'select',
       width: 100,
       ellipsis: true,
-      align: 'center',
       fieldProps: {
         showSearch: true,
         filterOption: (input: any, option: any) => {
@@ -167,7 +174,6 @@ export default function Index() {
       dataIndex: 'carType',
       width: 100,
       ellipsis: true,
-      align: 'center',
       hideInTable: hideColumns(displayColumns, 'carType'),
     },
     {
@@ -176,7 +182,6 @@ export default function Index() {
       dataIndex: 'cardNo',
       width: 180,
       ellipsis: true,
-      align: 'center',
       hideInTable: hideColumns(displayColumns, 'cardNo'),
     },
     {
@@ -186,7 +191,6 @@ export default function Index() {
       dataIndex: 'fuelTime',
       width: 100,
       ellipsis: true,
-      align: 'center',
       hideInTable: hideColumns(displayColumns, 'fuelTime'),
 
       render: (text: any, { fuelTime }: any) => {
@@ -207,7 +211,6 @@ export default function Index() {
       dataIndex: 'fuelCity',
       width: 120,
       ellipsis: true,
-      align: 'center',
       hideInTable: hideColumns(displayColumns, 'fuelCity'),
     },
     {
@@ -216,7 +219,6 @@ export default function Index() {
       dataIndex: 'fuelStation',
       width: 120,
       ellipsis: true,
-      align: 'center',
       hideInTable: hideColumns(displayColumns, 'fuelStation'),
     },
     {
@@ -261,7 +263,6 @@ export default function Index() {
       },
       width: 100,
       ellipsis: true,
-      align: 'center',
       hideInTable: hideColumns(displayColumns, 'fuelType'),
     },
     {
@@ -271,7 +272,8 @@ export default function Index() {
       dataIndex: 'unitPrice',
       width: 110,
       ellipsis: true,
-      align: 'center',
+      align: 'right',
+
       hideInTable: hideColumns(displayColumns, 'unitPrice'),
     },
     {
@@ -311,7 +313,6 @@ export default function Index() {
       },
       width: 110,
       ellipsis: true,
-      align: 'center',
       hideInTable: hideColumns(displayColumns, 'paymentMethod'),
 
       render: (_, { paymentMethod }) => {
@@ -325,7 +326,6 @@ export default function Index() {
       dataIndex: 'automaticallyRead',
       width: 120,
       ellipsis: true,
-      align: 'center',
       hideInTable: hideColumns(displayColumns, 'automaticallyRead'),
     },
     {
@@ -335,7 +335,6 @@ export default function Index() {
       dataIndex: 'remark',
       width: 120,
       ellipsis: true,
-      align: 'center',
       hideInTable: hideColumns(displayColumns, 'remark'),
     },
     {
@@ -348,7 +347,6 @@ export default function Index() {
       },
       width: 100,
       ellipsis: true,
-      align: 'center',
       hideInTable: hideColumns(displayColumns, 'creatTime'),
 
       render: (text: any, { createTime }: any) => {
@@ -399,14 +397,14 @@ export default function Index() {
     );
 
     const formParams = formRef?.current?.getFieldsValue();
-    const { accountPeriod, creatTime, fuelStation, paymentMethod, ...rest } = formParams;
+    const { month, creatTime, fuelStation, paymentMethod, ...rest } = formParams;
     const newParams = {
       pageNum: 1,
       pageSize: 99999999999,
       createTimeStart: creatTime ? creatTime[0] : '',
       createTimeEnd: creatTime ? creatTime[1] : '',
-      orderTimeStart: accountPeriod ? accountPeriod[0] : '',
-      orderTimeEnd: accountPeriod ? accountPeriod[1] : '',
+      orderTimeStart: month ? month[0] : '',
+      orderTimeEnd: month ? month[1] : '',
       stationName: fuelStation,
       paymentMethodCode: paymentMethod,
       ...rest,
@@ -462,22 +460,15 @@ export default function Index() {
         }}
         request={async (params) => {
           setLoading(true);
-          const {
-            current,
-            pageSize,
-            accountPeriod,
-            creatTime,
-            fuelStation,
-            paymentMethod,
-            ...rest
-          } = params;
+          const { current, pageSize, month, creatTime, fuelStation, paymentMethod, ...rest } =
+            params;
           delete params.current;
           const new_params = {
             ...rest,
             createTimeStart: creatTime ? creatTime[0] : '',
             createTimeEnd: creatTime ? creatTime[1] : '',
-            orderTimeStart: accountPeriod ? accountPeriod[0] : '',
-            orderTimeEnd: accountPeriod ? accountPeriod[1] : '',
+            orderTimeStart: month ? month[0] : '',
+            orderTimeEnd: month ? month[1] : '',
             stationName: fuelStation,
             paymentMethodCode: paymentMethod,
             pageNum: current,

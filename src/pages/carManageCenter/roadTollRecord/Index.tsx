@@ -3,7 +3,7 @@
  * @Description: 过路费记录明细
  * @Autor: zsf
  * @Date: 2023-12-21 14:12:06
- * @LastEditTime: 2024-01-11 17:41:53
+ * @LastEditTime: 2024-01-12 16:28:34
  */
 import React, { useEffect, useState, useRef } from 'react';
 import type { ActionType } from '@ant-design/pro-table';
@@ -16,9 +16,9 @@ import AddForm from './AddForm';
 import { getEtcTollRecordList } from '@/services/CarCenter';
 import { getFormatDate, exportData, getCurrentDate, hideColumns } from '@/utils/utils';
 import { getCarList } from '@/services/Basic';
-import { roadTollDisplayColumns } from '../common';
+import { roadTollDisplayColumns } from '@/utils/common';
 import { dynamicTableSave, listByTableName } from '@/services/Logistics';
-import { differenceBy, differenceWith, filter } from 'lodash';
+import _, { differenceBy, differenceWith, filter } from 'lodash';
 import { ProFormInstance } from '@ant-design/pro-form';
 import type { TransferItem } from 'antd/lib/transfer';
 
@@ -43,8 +43,8 @@ export default function Index() {
   // 获取所需字典
   const getListByDict = () => {
     const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
-    const { payment_method_fuel = [] } = allDicts;
-    setPaymentMethodOption(payment_method_fuel);
+    const { payment_method_toll = [] } = allDicts;
+    setPaymentMethodOption(payment_method_toll);
   };
   const getDisplayCol = () => {
     listByTableName({ tableName: 'road_toll_record' }).then((res: any) => {
@@ -99,7 +99,7 @@ export default function Index() {
             <Table.Summary.Cell
               key={id}
               index={id}
-              align={value !== '-' && value !== '合计' ? 'right' : 'center'}
+              align={value !== '-' && value !== '合计' ? 'right' : 'left'}
             >
               <span
                 style={{
@@ -118,8 +118,8 @@ export default function Index() {
   const columns = [
     {
       title: '账期区间',
-      key: 'accountPeriod',
-      dataIndex: 'accountPeriod',
+      key: 'yearMonth',
+      dataIndex: 'yearMonth',
       hideInTable: true,
       valueType: 'dateRange',
       width: 120,
@@ -370,7 +370,7 @@ export default function Index() {
     );
 
     const formParams = formRef?.current?.getFieldsValue();
-    const { accountPeriod, createTime, fuelStation, paymentMethod, ...rest } = formParams;
+    const { accountPeriod, createTime,paymentMethod, ...rest } = formParams;
     const newParams = {
       ...rest,
       pageNum: 1,
@@ -379,7 +379,6 @@ export default function Index() {
       createTimeEnd: createTime ? createTime[1] : '',
       orderTimeStart: accountPeriod ? accountPeriod[0] : '',
       orderTimeEnd: accountPeriod ? accountPeriod[1] : '',
-      stationName: fuelStation,
       paymentMethodCode: paymentMethod,
       columnList: new_list,
     };
@@ -388,7 +387,7 @@ export default function Index() {
       '/logistics/etcTollRecord/export',
       { ...newParams },
       setExportLoading,
-      `付款单数据-${getCurrentDate('MMDD')}.xlsx`,
+      `过路费记录明细-${getCurrentDate('MMDD')}.xlsx`,
       'post',
     );
   };
@@ -441,7 +440,6 @@ export default function Index() {
             pageSize,
             accountPeriod,
             createTime,
-            fuelStation,
             paymentMethod,
             ...rest
           } = params;
@@ -452,7 +450,6 @@ export default function Index() {
             createTimeEnd: createTime ? createTime[1] : '',
             orderTimeStart: accountPeriod ? accountPeriod[0] : '',
             orderTimeEnd: accountPeriod ? accountPeriod[1] : '',
-            stationName: fuelStation,
             paymentMethodCode: paymentMethod,
             pageNum: current,
             pageSize,
@@ -460,9 +457,9 @@ export default function Index() {
           const result: any = await getEtcTollRecordList(new_params);
           let totalData = [
             {
-              amount: result.sumEtcToll,
-              heavyVehicleToll: 0,
-              emptyToll: 0,
+              amount: _.get(result, 'sumEtcRecordVo.sumEtcToll', 0),
+              heavyVehicleToll: _.get(result, 'sumEtcRecordVo.sumHeavyVehicleToll', 0),
+              emptyToll: _.get(result, 'sumEtcRecordVo.sumEmptyToll', 0),
             },
           ];
           setTotalRow(result.total ? totalData : []);

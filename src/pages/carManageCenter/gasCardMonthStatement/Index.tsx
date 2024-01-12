@@ -3,7 +3,7 @@
  * @Description:油卡月结
  * @Autor: zsf
  * @Date: 2023-12-20 10:09:00
- * @LastEditTime: 2023-12-20 15:20:26
+ * @LastEditTime: 2024-01-12 11:50:20
  */
 
 import React, { useEffect, useRef, useState } from 'react';
@@ -22,13 +22,27 @@ import {
   Select,
   InputNumber,
   Modal,
+  message,
 } from 'antd';
 import { SettingOutlined } from '@ant-design/icons';
 import UploadModal from '../components/UploadModal';
-import { getFormatDate, getMomentDate, useCallbackState } from '@/utils/utils';
+import {
+  exportData,
+  getCurrentDate,
+  getFormatDate,
+  getMomentDate,
+  hideColumns,
+  useCallbackState,
+} from '@/utils/utils';
+import { gasCardMonthDisplayColumns } from '@/utils/common';
 import type { ProFormInstance } from '@ant-design/pro-form';
 import moment from 'moment';
+import { getFuelCardSettleTrans } from '@/services/CarCenter';
 import PaginationIndex from '@/pages/expense/components/PaginationIndex';
+import { differenceBy, filter, differenceWith } from 'lodash';
+import { dynamicTableSave, listByTableName } from '@/services/Logistics';
+import type { TransferItem } from 'antd/lib/transfer';
+
 const { confirm } = Modal;
 export default function Index() {
   const ref = useRef<ActionType>();
@@ -47,6 +61,61 @@ export default function Index() {
   const [initTableData, setInitTableData] = useState<any[]>([]); //初始化获取的表格数据
   const [tableData, setTableData] = useState<any[]>([]); //表格数据
   const [totalData, setTotalData] = useState(0); //表格总数
+  const [paymentMethodOption, setPaymentMethodOption] = useState([]); // 付款方式
+  const [transTypeOption, setTransTypeOption] = useState([]); // 交易类型
+  const [fuelTypeOption, setFuelTypeOPtion] = useState([]); // 品种
+  const [dataSourceOption, setDataSourceOption] = useState([]); // 数据来源
+  const [totalRow, setTotalRow] = useState<any[]>([]); //合计行数据
+  const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
+
+  const getDisplayCol = () => {
+    listByTableName({ tableName: 'gas_card_month' }).then((res: any) => {
+      if (res.code != 200) {
+        message.error(res.msg);
+        setDisplayColumns(gasCardMonthDisplayColumns);
+        return;
+      }
+      const disCol = res.rows?.length ? res.rows : gasCardMonthDisplayColumns;
+      setDisplayColumns(disCol);
+      const hideCol: any = differenceBy(gasCardMonthDisplayColumns, disCol, 'key')?.map(
+        (val) => val.key,
+      );
+      setTargetKeys(hideCol);
+    });
+  };
+  // 获取所需字典
+  const getListByDict = () => {
+    const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
+    const {
+      payment_method_fuel = [],
+      trans_type = [],
+      fuel_type = [],
+      data_source = [],
+    } = allDicts;
+    setPaymentMethodOption(payment_method_fuel);
+    setTransTypeOption(trans_type);
+    setFuelTypeOPtion(fuel_type);
+    setDataSourceOption(data_source);
+  };
+  useEffect(() => {
+    getListByDict();
+    queryDataList();
+  }, []);
+  const queryDataList = (pageProps?: any) => {
+    setLoading(true);
+    const queryParams = getQueryParams(pageProps);
+    getFuelCardSettleTrans(queryParams).then((res: any) => {
+      if (res.code !== 200) {
+        message.error(res.msg || '查询失败');
+        return;
+      }
+      setTableData(res.data);
+      setInitTableData(res.data);
+      // setTotalRow(sourceData.slice(-1));
+      setTotalData(res.total);
+      setLoading(false);
+    });
+  };
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
     pageNum: 1,
@@ -72,9 +141,11 @@ export default function Index() {
       key: 'month',
       dataIndex: 'month',
       search: false,
-      width: 100,
+      width: 150,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'month'),
+
       render: (text: string, record: any) => {
         if (record.id === editRowkey) {
           return (
@@ -100,15 +171,17 @@ export default function Index() {
       width: 120,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'transactionFlow'),
     },
     {
       title: '所属车辆',
-      key: 'belongCar',
-      dataIndex: 'belongCar',
+      key: 'plateNumber',
+      dataIndex: 'plateNumber',
       search: false,
       width: 120,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'plateNumber'),
     },
     {
       title: '车型',
@@ -118,6 +191,7 @@ export default function Index() {
       width: 120,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'carType'),
     },
     {
       title: '卡号',
@@ -126,6 +200,7 @@ export default function Index() {
       width: 180,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'cardNo'),
     },
     {
       title: '交易地点',
@@ -147,46 +222,67 @@ export default function Index() {
     },
     {
       title: '付款方式',
-      key: 'paymentMethod',
-      dataIndex: 'paymentMethod',
+      key: 'paymentMethodCode',
+      dataIndex: 'paymentMethodCode',
       valueType: 'select',
-      valueEnum: {
-        1: '中石油卡支付',
-        2: '中石化卡支付',
-        3: '中石化积分支付',
-        4: '现金支付',
+      fieldProps: {
+        options: paymentMethodOption,
+        fieldNames: {
+          label: 'dictLabel',
+          value: 'dictValue',
+        },
       },
       width: 120,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'paymentMethodCode'),
+
+      render: (text: string, { id, paymentMethodCode, paymentMethod }) => {
+        if (id === editRowkey) {
+          return (
+            <Select
+              value={paymentMethodCode}
+              options={paymentMethodOption}
+              fieldNames={{
+                label: 'dictLabel',
+                value: 'dictValue',
+              }}
+              labelInValue
+              onChange={(value) => {
+                handleInputChange(value, 'paymentMethodCode', id);
+              }}
+            />
+          );
+        }
+        return <span>{paymentMethod}</span>;
+      },
     },
     {
       title: '交易类型',
       key: 'transactionTypeCode',
       dataIndex: 'transactionTypeCode',
       valueType: 'select',
-      valueEnum: {
-        1: '充值',
-        2: '扣减',
-        3: '消费',
+      fieldProps: {
+        options: transTypeOption,
+        fieldNames: {
+          label: 'dictLabel',
+          value: 'dictValue',
+        },
       },
       width: 120,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'transactionTypeCode'),
+
       render: (text: number, { id, transactionType, transactionTypeCode }) => {
         if (id === editRowkey) {
           return (
             <Select
               placeholder="请选择"
               value={transactionTypeCode}
+              options={transTypeOption}
               labelInValue
-              options={[
-                { value: 1, label: '充值' },
-                { value: 2, label: '扣减' },
-                { value: 3, label: '消费' },
-              ]}
               onChange={(value) => {
-                console.log(value);
                 handleInputChange(value, 'transactionTypeCode', id);
               }}
             />
@@ -199,12 +295,30 @@ export default function Index() {
     },
     {
       title: '品种',
-      key: 'fuelType',
+      key: 'fuelTypeCode',
       search: false,
-      dataIndex: 'fuelType',
+      dataIndex: 'fuelTypeCode',
       width: 120,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'fuelTypeCode'),
+
+      render: (text: number, { id, fuelTypeCode, fuelType }) => {
+        if (id === editRowkey) {
+          return (
+            <Select
+              placeholder="请选择"
+              value={fuelTypeCode}
+              labelInValue
+              options={fuelTypeOption}
+              onChange={(value) => {
+                handleInputChange(value, 'fuelTypeCode', id);
+              }}
+            />
+          );
+        }
+        return <span>{fuelType}</span>;
+      },
     },
     {
       title: '交易时间',
@@ -217,7 +331,22 @@ export default function Index() {
       },
       width: 120,
       ellipsis: true,
-      render: (text: any, { transactionTime }: any) => {
+      hideInTable: hideColumns(displayColumns, 'transactionTime'),
+
+      render: (text: string, { id, transactionTime }) => {
+        if (id === editRowkey) {
+          return (
+            <DatePicker
+              showTime
+              allowClear={false}
+              value={getMomentDate(transactionTime)}
+              style={{ width: '100%' }}
+              onChange={(date: any, dateString: string) => {
+                handleInputChange(dateString, 'transactionTime', id);
+              }}
+            />
+          );
+        }
         const date = getFormatDate(transactionTime).split(' ');
         return (
           <>
@@ -236,6 +365,24 @@ export default function Index() {
       width: 120,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'unit'),
+
+      render: (text: number, { id }) => {
+        if (id === editRowkey) {
+          return (
+            <InputNumber
+              value={text}
+              controls={false}
+              precision={2}
+              style={{ width: '100%' }}
+              onChange={(value: number) => {
+                handleInputChange(value, 'unit', id);
+              }}
+            />
+          );
+        }
+        return <span>{text}</span>;
+      },
     },
     {
       title: '加油量',
@@ -245,15 +392,35 @@ export default function Index() {
       width: 120,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'fuelVolume'),
+
+      render: (text: number, { id }) => {
+        if (id === editRowkey) {
+          return (
+            <InputNumber
+              value={text}
+              controls={false}
+              precision={2}
+              style={{ width: '100%' }}
+              onChange={(value: number) => {
+                handleInputChange(value, 'fuelVolume', id);
+              }}
+            />
+          );
+        }
+        return <span>{text}</span>;
+      },
     },
     {
-      title: '金额/积分',
+      title: '金额',
       key: 'amount',
       dataIndex: 'amount',
       align: 'right',
       search: false,
       width: 120,
       ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'amount'),
+
       render: (text: number, { id, amount }) => {
         if (id === editRowkey) {
           return (
@@ -280,6 +447,8 @@ export default function Index() {
       align: 'right',
       width: 120,
       ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'cardIntegral'),
+
       render: (_, { cardIntegral }) => {
         return (
           <span
@@ -301,6 +470,8 @@ export default function Index() {
       width: 120,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'estimatedBalance'),
+
       render: (text: number, { id, estimatedBalance }) => {
         if (id === editRowkey) {
           return (
@@ -321,17 +492,41 @@ export default function Index() {
     },
     {
       title: '数据来源',
-      key: 'dataSource',
-      dataIndex: 'dataSource',
+      key: 'dataSourceCode',
+      dataIndex: 'dataSourceCode',
       valueType: 'select',
-      valueEnum: {
-        1: '物流系统',
-        2: '邦运通',
-        3: '人工导入',
+      fieldProps: {
+        options: dataSourceOption,
+        fieldNames: {
+          label: 'dictLabel',
+          value: 'dictValue',
+        },
       },
       width: 120,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'dataSourceCode'),
+
+      render: (text: number, { id, dataSource, dataSourceCode }) => {
+        if (id === editRowkey) {
+          return (
+            <Select
+              placeholder="请选择"
+              value={dataSourceCode}
+              labelInValue
+              options={dataSourceOption}
+              fieldNames={{
+                label: 'dictLabel',
+                value: 'dictValue',
+              }}
+              onChange={(value) => {
+                handleInputChange(value, 'dataSourceCode', id);
+              }}
+            />
+          );
+        }
+        return <span>{dataSource}</span>;
+      },
     },
     {
       title: '备注',
@@ -341,17 +536,20 @@ export default function Index() {
       width: 120,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'remark'),
     },
     {
       title: '创建时间',
-      key: 'creatTime',
+      key: 'createTime',
       search: false,
-      dataIndex: 'creatTime',
+      dataIndex: 'createTime',
       width: 100,
       ellipsis: true,
       align: 'center',
-      render: (text: any, { creatTime }: any) => {
-        const date = getFormatDate(creatTime).split(' ');
+      hideInTable: hideColumns(displayColumns, 'createTime'),
+
+      render: (text: any, { createTime }: any) => {
+        const date = getFormatDate(createTime).split(' ');
         return (
           <>
             <span style={{ fontSize: 12 }}>{date[0]}</span>
@@ -366,18 +564,21 @@ export default function Index() {
   const handleInputChange = (val: any, name: string, id: React.Key) => {
     // 找出修改的这一行数据的初始值
     const currentRowInit: any = initTableData.find((it) => it.id === id);
-    const nameList = ['month'];
+    const nameList = ['dataSourceCode', 'fuelTypeCode', 'transactionTypeCode', 'paymentMethodCode'];
+    const nameMap = {
+      dataSourceCode: 'dataSource',
+      fuelTypeCode: 'fuelType',
+      transactionTypeCode: 'transactionType',
+      paymentMethodCode: 'paymentMethod',
+    };
     const new_tableData = tableData.map((item: any) => {
-      // 修改账期、运费归属，管理公司
+      // 修改付款方式、交易类型、品种、数据来源
       if (nameList.includes(name)) {
-        // 多选时 全部修改
-        if (
-          (selectRowKeys.length && selectRowKeys.includes(id) && selectRowKeys.includes(item.id)) ||
-          item.id === id
-        ) {
+        if (item.id === id) {
           return {
             ...item,
-            [name]: val,
+            [name]: val.value,
+            [nameMap[name]]: val.label,
             isEdit: currentRowInit && currentRowInit[name] !== val ? true : false,
           };
         }
@@ -386,15 +587,6 @@ export default function Index() {
         };
       } else {
         if (item.id === id) {
-          if (name === 'transactionTypeCode') {
-            // 修改管理公司 需要传Id和名称
-            return {
-              ...item,
-              [name]: val.value,
-              transactionType: val.label,
-              isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
-            };
-          }
           return {
             ...item,
             [name]: val,
@@ -406,10 +598,8 @@ export default function Index() {
         };
       }
     });
-    if (selectRowKeys.length) {
-      const filteredObjs = new_tableData.filter((obj) => selectRowKeys.includes(obj.id));
-      setSelectRowItem(filteredObjs);
-    }
+    //  如果修改的是金额、奖励积分 需要计算合计
+    // 1、取出合计值  2、减去当前行的原始值  3、加上编辑的数据 4、存到合计行数据内
     setTableData(new_tableData);
   };
   // 组织查询、导出参数
@@ -446,186 +636,17 @@ export default function Index() {
     };
     return queryParams;
   };
-  // 查询列表
-  const queryCarrierPigList = (pageProps?: any) => {
-    console.log('查询');
-    // setLoading(true);
-    const queryParams = getQueryParams(pageProps);
-    setTableData([
-      {
-        id: 1,
-        initBalance: 80000,
-        costAmount: 30000,
-        estimatedBalance: 50000,
-        monthlyCostAmount: 150000,
-        monthlyReconciliationBalance: 70000,
-        cardIntegral: 2000,
-        saleCompany: '中石化',
-        lastRecharge: '2024-01-04 08:40:32',
-        lastRechargePeriod: '2024-01-04～2024-01-05',
-        lastRefuel: '2024-01-04 08:40:32',
-        assignDate: '2024-01-01 08:40:32',
-        cardType: '借记卡',
-        cardNo: '5632214254564234',
-        cardholder: '谷昌洋',
-        validityPeriod: '2055-12-31',
-        cardStatus: '正常',
-        belongCar: '苏A12345',
-        carType: '9.6米恒温车',
-        lastUse: '2024-01-04 08:40:32',
-        remark: '谷昌洋666',
-        creatTime: '2024-01-03 08:40:32',
-        paymentMethod: '现金支付',
-        unit: 8.15,
-        fuelType: '0号柴油',
-        fuelVolume: 300,
-        fuelStation: '铁心桥加油站',
-        fuelCity: '南京',
-        fuelTime: '2024-01-05 18:03:25',
-        amount: 2543.25,
-        month: '2024-01',
-        transactionTime: '2024-01-05 18:03:25',
-        transactionType: '消费',
-        transactionTypeCode: 3,
-      },
-      {
-        id: 2,
-        initBalance: 80000,
-        costAmount: 30000,
-        estimatedBalance: 50000,
-        monthlyCostAmount: 150000,
-        monthlyReconciliationBalance: 70000,
-        cardIntegral: 2000,
-        saleCompany: '中石油',
-        lastRecharge: '2024-01-04 08:40:32',
-        lastRechargePeriod: '2024-01-04～2024-01-05',
-        lastRefuel: '2024-01-04 08:40:32',
-        assignDate: '2024-01-01 08:40:32',
-        cardType: '借记卡',
-        cardNo: '5632214254564234',
-        cardholder: '谷昌洋',
-        validityPeriod: '2055-12-31',
-        cardStatus: '挂失',
-        belongCar: '苏B12345',
-        carType: '9.6米恒温车',
-        lastUse: '2024-01-04 08:40:32',
-        remark: '谷昌洋666',
-        creatTime: '2024-01-03 08:40:32',
-        paymentMethod: '中石化卡支付',
-        unit: 8.15,
-        fuelType: '0号柴油',
-        fuelVolume: 300,
-        fuelStation: '铁心桥加油站',
-        fuelCity: '南京',
-        fuelTime: '2024-01-05 18:03:25',
-        amount: 2543.25,
-        month: '2024-01',
-        transactionTime: '2024-01-05 18:03:25',
-        transactionType: '充值',
-        transactionTypeCode: 1,
-      },
-    ]);
-    setInitTableData([
-      {
-        id: 1,
-        initBalance: 80000,
-        costAmount: 30000,
-        estimatedBalance: 50000,
-        monthlyCostAmount: 150000,
-        monthlyReconciliationBalance: 70000,
-        cardIntegral: 2000,
-        saleCompany: '中石化',
-        lastRecharge: '2024-01-04 08:40:32',
-        lastRechargePeriod: '2024-01-04～2024-01-05',
-        lastRefuel: '2024-01-04 08:40:32',
-        assignDate: '2024-01-01 08:40:32',
-        cardType: '借记卡',
-        cardNo: '5632214254564234',
-        cardholder: '谷昌洋',
-        validityPeriod: '2055-12-31',
-        cardStatus: '正常',
-        belongCar: '苏A12345',
-        carType: '9.6米恒温车',
-        lastUse: '2024-01-04 08:40:32',
-        remark: '谷昌洋666',
-        creatTime: '2024-01-03 08:40:32',
-        paymentMethod: '现金支付',
-        unit: 8.15,
-        fuelType: '0号柴油',
-        fuelVolume: 300,
-        fuelStation: '铁心桥加油站',
-        fuelCity: '南京',
-        fuelTime: '2024-01-05 18:03:25',
-        amount: 2543.25,
-        month: '2024-01',
-        transactionTime: '2024-01-05 18:03:25',
-        transactionType: '消费',
-        transactionTypeCode: 3,
-      },
-      {
-        id: 2,
-        initBalance: 80000,
-        costAmount: 30000,
-        estimatedBalance: 50000,
-        monthlyCostAmount: 150000,
-        monthlyReconciliationBalance: 70000,
-        cardIntegral: 2000,
-        saleCompany: '中石油',
-        lastRecharge: '2024-01-04 08:40:32',
-        lastRechargePeriod: '2024-01-04～2024-01-05',
-        lastRefuel: '2024-01-04 08:40:32',
-        assignDate: '2024-01-01 08:40:32',
-        cardType: '借记卡',
-        cardNo: '5632214254564234',
-        cardholder: '谷昌洋',
-        validityPeriod: '2055-12-31',
-        cardStatus: '挂失',
-        belongCar: '苏B12345',
-        carType: '9.6米恒温车',
-        lastUse: '2024-01-04 08:40:32',
-        remark: '谷昌洋666',
-        creatTime: '2024-01-03 08:40:32',
-        paymentMethod: '中石化卡支付',
-        unit: 8.15,
-        fuelType: '0号柴油',
-        fuelVolume: 300,
-        fuelStation: '铁心桥加油站',
-        fuelCity: '南京',
-        fuelTime: '2024-01-05 18:03:25',
-        amount: 2543.25,
-        month: '2024-01',
-        transactionTime: '2024-01-05 18:03:25',
-        transactionType: '充值',
-        transactionTypeCode: 1,
-      },
-    ]);
-    setTotalData(2);
-    // carrierPigList({ ...queryParams })
-    //   .then((res: any) => {
-    //     if (res.success) {
-    //       const sourceData = res.data || [];
-    //       const data = sourceData.filter((val) => val.plateNumber !== '合计');
-    //       setTableData(data);
-    //       setTotalRow(sourceData.slice(-1));
-    //       setInitTableData(data);
-    //       setTotalData(res.total);
-    //       setLoading(false);
-    //     }
-    //   })
-    //   .catch(() => {
-    //     setLoading(false);
-    //   });
-  };
+
   // 分页查询
   const handlePageParams = (obj: any) => {
     setPageParams(obj, (data: any) => {
-      queryCarrierPigList(data);
+      queryDataList(data);
     });
   };
   // 刷新列表
   const refreshData = () => {
     // ref?.current?.reload(); // 刷新表格数据
-    queryCarrierPigList();
+    queryDataList();
     setSelectRowKeys([]);
     setSelectRowItem([]);
   };
@@ -644,14 +665,49 @@ export default function Index() {
       pageSize: 20,
     });
   };
-  useEffect(() => {
-    queryCarrierPigList();
-  }, []);
 
   const onTransferChange = (nextTargetKeys: string[]) => {
     setTargetKeys(nextTargetKeys);
+    const new_displayColumns = gasCardMonthDisplayColumns.filter(
+      (val) => !nextTargetKeys.includes(val.key),
+    );
+    setDisplayColumns(new_displayColumns);
+    const params = {
+      tableName: 'gas_card_month',
+      columnList: new_displayColumns,
+    };
+    dynamicTableSave(params).then((res: any) => {
+      if (res.code !== 200) {
+        message.error(res.msg);
+        return;
+      }
+      message.success(res.msg);
+    });
   };
-  const downLoadData = () => {};
+  const downLoadData = () => {
+    const targetItem = gasCardMonthDisplayColumns.filter((val: any) =>
+      targetKeys.includes(val.key),
+    );
+    const exportColumn = displayColumns.map((it) => it.title);
+    const new_list = differenceWith(exportColumn, targetItem, (arrVal: any, othVal: any) =>
+      othVal.exportTitle.split(',').some((it: any) => it === arrVal),
+    );
+
+    const formParams = formRef?.current?.getFieldsValue();
+    const { accountPeriod, createTime, paymentMethod, ...rest } = formParams;
+    const newParams = getQueryParams({
+      pageNum: 1,
+      pageSize: 9999999999,
+    });
+    setExportLoading(true);
+    exportData(
+      '',
+      { ...newParams, columnList: new_list },
+      setExportLoading,
+      `油卡月结交易明细-${getCurrentDate('MMDD')}.xlsx`,
+      'post',
+    );
+  };
   //   导入弹窗
   const handleImport = (type: string) => {
     setUploadVisible(true);
@@ -871,7 +927,7 @@ export default function Index() {
               showCancel={false}
               title={
                 <Transfer
-                  dataSource={columns}
+                  dataSource={gasCardMonthDisplayColumns}
                   listStyle={{ height: 470, width: 220 }}
                   titles={['显示列', '隐藏列']}
                   targetKeys={targetKeys}
