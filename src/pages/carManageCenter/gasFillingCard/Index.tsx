@@ -9,20 +9,37 @@ import BindCar from '../components/BindCar';
 import UploadModal from '../components/UploadModal';
 import { getFormatDate } from '@/utils/utils';
 import type { ActionType } from '@ant-design/pro-table';
+import {
+  addFuelCard,
+  delFuelCard,
+  editFuelCard,
+  getFuelCardList,
+  getMerSumBalance,
+  unbindFuelCard,
+} from '@/services/CarCenter';
+import type { ProFormInstance } from '@ant-design/pro-form';
+import { getCarList, getDriverBindInfo } from '@/services/Basic';
 const { confirm } = Modal;
 export default function Index() {
   const ref = useRef<ActionType>();
+  const formRef = useRef<ProFormInstance>(); //表格表单
   const [loading, setLoading] = useState(false);
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [targetKeys, setTargetKeys] = useState([]);
   const [addFormVisible, setAddFormVisible] = useState(false); //新增/编辑弹窗
   const [bindCarVisible, setBindCarVisible] = useState(false); //绑定车辆弹窗
-  const [editItem, setEditItem] = useState(false);
   const [selectRowKey, setSelectRowKey] = useState([]); //选中数据key
   const [selectRowItem, setSelectRowItem] = useState([]); //选中数据
   const [uploadVisible, setUploadVisible] = useState(false); //导入
   const [carInfo, setCarInfo] = useState([]);
   const [fillLoading, setFillLoading] = useState<any>(false);
+  const [allPlateNumber, setAllPlateNumber] = useState([]); // 所有车牌号
+  const [searchLoading, setSearchLoading] = useState(false); // 所有车牌号loading
+  const [fuelCardStateOptions, setFuelCardStateOptions] = useState([]);
+  const [actionType, setActionType] = useState('add');
+  const [curRowItem, setCurRowItem] = useState({}); // 需要绑定车辆的选中数据
+  const [balance, setBalance] = useState({}); // 需要绑定车辆的选中数据
+  const [saleCompanyOptions, setSaleCompanyOptions] = useState([]);
 
   const columns = [
     {
@@ -42,7 +59,7 @@ export default function Index() {
       ellipsis: true,
       align: 'center',
       render: (_, { initBalance }) => {
-        return <span style={{ color: '#1f87f5', fontWeight: 600 }}>{initBalance}</span>;
+        return <span style={{ color: '#1f87f5', fontWeight: 600 }}>{initBalance || '-'}</span>;
       },
     },
     {
@@ -59,123 +76,79 @@ export default function Index() {
       ellipsis: true,
       align: 'center',
       render: (_, { costAmount }) => {
-        return <span style={{ color: '#1f87f5', fontWeight: 600 }}>{costAmount}</span>;
+        return <span style={{ color: '#1f87f5', fontWeight: 600 }}>{costAmount || '-'}</span>;
       },
     },
     {
       title: '预估余额',
-      key: 'estimatedBalance',
+      key: 'cardBalance',
       search: false,
-      dataIndex: 'estimatedBalance',
+      dataIndex: 'cardBalance',
       width: 90,
       ellipsis: true,
       align: 'center',
-      render: (_, { estimatedBalance }) => {
-        return <span style={{ color: '#1f87f5', fontWeight: 600 }}>{estimatedBalance}</span>;
-      },
-    },
-    {
-      title: (
-        <>
-          <div>月结对账</div>
-          <div>累计金额</div>
-        </>
-      ),
-      key: 'monthlyCostAmount',
-      search: false,
-      dataIndex: 'monthlyCostAmount',
-      width: 90,
-      ellipsis: true,
-      align: 'center',
-      render: (_, { monthlyCostAmount }) => {
-        return (
-          <span
-            style={{
-              color: '#1f87f5',
-              fontWeight: 600,
-            }}
-          >
-            {monthlyCostAmount}
-          </span>
-        );
-      },
-    },
-    {
-      title: (
-        <>
-          <div>月结对账</div>
-          <div>余额</div>
-        </>
-      ),
-      key: 'monthlyReconciliationBalance',
-      search: false,
-      dataIndex: 'monthlyReconciliationBalance',
-      width: 90,
-      ellipsis: true,
-      align: 'center',
-      render: (_, { estimatedBalance, monthlyReconciliationBalance }) => {
-        // 预估的金额与月结对账金额不一致时，对账金额的数字标红
-        return (
-          <span
-            style={{
-              color: estimatedBalance == monthlyReconciliationBalance ? '#1f87f5' : '#b70041',
-              fontWeight: 600,
-            }}
-          >
-            {monthlyReconciliationBalance}
-          </span>
-        );
+      render: (_, { cardBalance }) => {
+        return <span style={{ color: '#1f87f5', fontWeight: 600 }}>{cardBalance || '-'}</span>;
       },
     },
     {
       title: '卡状态',
-      key: 'cardStatus',
-      dataIndex: 'cardStatus',
+      key: 'cardStateCode',
+      dataIndex: 'cardState',
       valueType: 'select',
-      valueEnum: {
-        1: '正常',
-        2: '挂失',
-        3: '注销',
+      fieldProps: {
+        options: fuelCardStateOptions,
+        fieldNames: { label: 'dictLabel', value: 'dictValue' },
+        showSearch: true,
+        filterOption: (input, option) =>
+          (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
       },
       width: 90,
       ellipsis: true,
       align: 'center',
-      render: (text: number, { cardStatus }) => {
+      render: (text: number, { cardState }) => {
         // 正常：#87d068、挂失:#f50、注销:default，
-        return <span style={{ color: cardStatusColor[cardStatus] }}>{cardStatus}</span>;
+        return <span style={{ color: cardStatusColor[cardState] }}>{cardState}</span>;
       },
     },
     {
       title: '卡内积分',
-      key: 'cardIntegral',
+      key: 'cardPoints',
       search: false,
-      dataIndex: 'cardIntegral',
+      dataIndex: 'cardPoints',
       width: 90,
       ellipsis: true,
       align: 'center',
     },
     {
       title: '所属车辆',
-      key: 'belongCar',
-      dataIndex: 'belongCar',
+      key: 'plateNumber',
+      dataIndex: 'plateNumber',
       valueType: 'select',
-      valueEnum: {
-        1: '苏A12345',
-        2: '苏B12345',
+      fieldProps: {
+        loading: searchLoading,
+        options: allPlateNumber,
+        fieldNames: { label: 'plateNumber', value: 'plateNumber' },
+        showSearch: true,
+        filterOption: (input, option) =>
+          (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
       },
       width: 100,
       ellipsis: true,
       align: 'center',
-      render: (_, { belongCar }) => {
-        if (belongCar) {
-          return <span>{belongCar}</span>;
+      render: (_, record) => {
+        if (record.plateNumber) {
+          return <span>{record.plateNumber}</span>;
         }
         return (
           <Button
             type="link"
             size="small"
             style={{ textDecoration: 'underline' }}
-            onClick={() => setBindCarVisible(true)}
+            onClick={() => {
+              setCurRowItem(record);
+              setBindCarVisible(true);
+            }}
           >
             待绑定
           </Button>
@@ -193,12 +166,15 @@ export default function Index() {
     },
     {
       title: '发售公司',
-      key: 'saleCompany',
+      key: 'saleCompanyCode',
       dataIndex: 'saleCompany',
       valueType: 'select',
-      valueEnum: {
-        1: '中石油',
-        2: '中石化',
+      fieldProps: {
+        options: saleCompanyOptions,
+        fieldNames: { label: 'dictLabel', value: 'dictValue' },
+        showSearch: true,
+        filterOption: (input, option) =>
+          (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
       },
       width: 90,
       ellipsis: true,
@@ -210,14 +186,17 @@ export default function Index() {
     },
     {
       title: '最近一次充值',
-      key: 'lastRecharge',
+      key: 'lastCzTransTime',
       search: false,
-      dataIndex: 'lastRecharge',
+      dataIndex: 'lastCzTransTime',
       width: 110,
       ellipsis: true,
       align: 'center',
-      render: (text: any, { lastRecharge }: any) => {
-        const date = getFormatDate(lastRecharge).split(' ');
+      render: (text: any, { lastCzTransTime }: any) => {
+        if (!lastCzTransTime) {
+          return <span>-</span>;
+        }
+        const date = getFormatDate(lastCzTransTime).split(' ');
         return (
           <>
             <span style={{ fontSize: 12 }}>{date[0]}</span>
@@ -240,27 +219,33 @@ export default function Index() {
       width: 110,
       ellipsis: true,
       align: 'center',
-      render: (text: any, { lastRechargePeriod }: any) => {
-        const date = lastRechargePeriod.split('～');
+      render: (text: any, { rechargeStartTime, rechargeEndTime }: any) => {
+        if (!rechargeStartTime && !rechargeEndTime) {
+          return <span>-</span>;
+        }
+        // const date = lastRechargePeriod?.split('～') || [];
         return (
           <>
-            <div style={{ fontSize: 12 }}>{date[0]}</div>
+            <div style={{ fontSize: 12 }}>{rechargeStartTime || '-'}</div>
             <div style={{ fontSize: 12 }}>-</div>
-            <div style={{ fontSize: 12 }}>{date[1]}</div>
+            <div style={{ fontSize: 12 }}>{rechargeEndTime || '-'}</div>
           </>
         );
       },
     },
     {
       title: '最近一次加油',
-      key: 'lastRefuel',
+      key: 'lastJyTransTime',
       search: false,
-      dataIndex: 'lastRefuel',
+      dataIndex: 'lastJyTransTime',
       width: 110,
       ellipsis: true,
       align: 'center',
-      render: (text: any, { lastRefuel }: any) => {
-        const date = getFormatDate(lastRefuel).split(' ');
+      render: (text: any, { lastJyTransTime }: any) => {
+        if (!lastJyTransTime) {
+          return <span>-</span>;
+        }
+        const date = getFormatDate(lastJyTransTime).split(' ');
         return (
           <>
             <span style={{ fontSize: 12 }}>{date[0]}</span>
@@ -281,8 +266,8 @@ export default function Index() {
     },
     {
       title: '创建时间',
-      key: 'creatTime',
-      dataIndex: 'creatTime',
+      key: 'createTime',
+      dataIndex: 'createTime',
       valueType: 'dateRange',
       fieldProps: {
         ranges: { ...DATE_RANGE },
@@ -290,8 +275,11 @@ export default function Index() {
       width: 100,
       ellipsis: true,
       align: 'center',
-      render: (text: any, { creatTime }: any) => {
-        const date = getFormatDate(creatTime).split(' ');
+      render: (text: any, { createTime }: any) => {
+        if (!createTime) {
+          return <span>-</span>;
+        }
+        const date = getFormatDate(createTime).split(' ');
         return (
           <>
             <span style={{ fontSize: 12 }}>{date[0]}</span>
@@ -343,8 +331,45 @@ export default function Index() {
   const onTransferChange = (nextTargetKeys: string[]) => {
     setTargetKeys(nextTargetKeys);
   };
+  // 获取字典
+  const getListByDict = () => {
+    const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
+    const { fuel_card_state = [], fuel_sale_company = [] } = allDicts;
+    setFuelCardStateOptions(fuel_card_state);
+    setSaleCompanyOptions(fuel_sale_company);
+  };
+  const getAllCar = () => {
+    setSearchLoading(true);
+    getCarList({ pageNum: 1, pageSize: 999999, carStateCode: 1 })
+      .then((res: any) => {
+        if (res.success) {
+          setAllPlateNumber(res.data || []);
+        }
+      })
+      .finally(() => {
+        setSearchLoading(false);
+      });
+  };
+  const queryMerSumBalance = () => {
+    getMerSumBalance({}).then((res: any) => {
+      if (res.code !== 200) {
+        message.error(res.msg);
+        return;
+      }
+      setBalance(res.data || {});
+    });
+  };
+  useEffect(() => {
+    getListByDict();
+    getAllCar();
+    queryMerSumBalance();
+  }, []);
   const downLoadData = () => {};
   const handleUnBind = () => {
+    if (!selectRowItem?.length) {
+      message.error('请至少勾选一条数据');
+      return;
+    }
     confirm({
       title: '确认解除绑定',
       icon: <ExclamationCircleOutlined />,
@@ -352,7 +377,23 @@ export default function Index() {
       cancelText: '取消',
       okText: '确定',
       onOk() {
-        console.log('OK');
+        setLoading(true);
+        const params = selectRowItem.map((val: any) => val.id);
+        unbindFuelCard(params)
+          .then((res: any) => {
+            if (res.code !== 200) {
+              message.error(res.msg);
+              return;
+            }
+            message.success('解除绑定成功');
+            refreshData();
+          })
+          .catch((err) => {
+            message.error(err);
+          })
+          .finally(() => {
+            setLoading(false);
+          });
       },
       onCancel() {
         console.log('Cancel');
@@ -363,7 +404,7 @@ export default function Index() {
   const onCarChange = (car: any) => {
     setCarInfo(car);
   };
-  // 补充信息确认
+  // 绑定车辆确认
   const onFillFinish = (values: any) => {
     const { orderVehicle } = values;
     if (!orderVehicle?.[0]?.carNo) {
@@ -371,33 +412,67 @@ export default function Index() {
       return;
     }
     setFillLoading(true);
-    const params = {};
-    if (orderVehicle?.[0]?.carNo) params.orderVehicle = orderVehicle;
-    // preOrderEditInfo(params)
-    //   .then((res: any) => {
-    //     if (res.code == 200) {
-    //       message.success('补充信息成功');
-    //       setBindCarVisible(false);
-    //       refreshData();
-    //     } else {
-    //       message.error(res.msg);
-    //     }
-    //   })
-    //   .finally(() => {
-    //     setFillLoading(false);
-    //   });
+    const { carNo: plateNumber, carTypeCode, carTypeDesc } = orderVehicle[0];
+    editFuelCard({ ...curRowItem, plateNumber, carTypeCode, carTypeDesc })
+      .then((res: any) => {
+        if (res.code == 200) {
+          message.success('绑定成功');
+          setBindCarVisible(false);
+          refreshData();
+        } else {
+          message.error(res.msg);
+        }
+      })
+      .finally(() => {
+        setFillLoading(false);
+      });
+  };
+  const handleDelFuelCard = () => {
+    if (!selectRowItem?.length) {
+      message.error('请至少勾选一条数据');
+      return;
+    }
+    confirm({
+      title: '确认删除',
+      icon: <ExclamationCircleOutlined />,
+      content: '将删除所选择的加油卡，请确认！',
+      cancelText: '取消',
+      okText: '确定',
+      onOk() {
+        setLoading(true);
+        const params = selectRowItem.map((val: any) => val.id);
+        delFuelCard(params)
+          .then((res: any) => {
+            if (res.code !== 200) {
+              message.error(res.msg);
+              return;
+            }
+            message.success('删除成功');
+            refreshData();
+          })
+          .catch((err) => {
+            message.error(err);
+          })
+          .finally(() => {
+            setLoading(false);
+          });
+      },
+      onCancel() {
+        console.log('Cancel');
+      },
+    });
   };
   const addFormProps = {
     addFormVisible,
     editItem: selectRowItem,
-    setEditItem,
     setAddFormVisible,
+    refreshData,
+    allPlateNumber,
+    actionType,
     refreshData,
   };
   const bindProps = {
     visible: bindCarVisible,
-    editItem,
-    setEditItem,
     setVisible: setBindCarVisible,
     fillLoading,
     setFillLoading,
@@ -420,7 +495,7 @@ export default function Index() {
   };
   return (
     <>
-      <AddForm {...addFormProps} />
+      {addFormVisible ? <AddForm {...addFormProps} /> : null}
       <BindCar {...bindProps} />
       {uploadVisible ? <UploadModal {...uploadProps} /> : ''}
 
@@ -435,70 +510,26 @@ export default function Index() {
         tableAlertRender={false}
         rowKey="id"
         actionRef={ref}
+        formRef={formRef}
+        postData={(data) => {
+          setLoading(false);
+          return data;
+        }}
         request={(params) => {
-          //     setLoading(true);
-          //     const {
-          //       current,
-          //       pageSize,
-          //     } = params;
-          //     const newParams = {
-          //       pageNum: current,
-          //       pageSize,
-          //     };
-          return {
-            data: [
-              {
-                id: 1,
-                initBalance: 80000,
-                costAmount: 30000,
-                estimatedBalance: 50000,
-                monthlyCostAmount: 150000,
-                monthlyReconciliationBalance: 70000,
-                cardIntegral: 2000,
-                saleCompany: '中石化',
-                lastRecharge: '2024-01-04 08:40:32',
-                lastRechargePeriod: '2024-01-04～2024-01-05',
-                lastRefuel: '2024-01-04 08:40:32',
-                assignDate: '2024-01-01 08:40:32',
-                cardType: '借记卡',
-                cardNo: '5632214254564234',
-                cardholder: '谷昌洋',
-                validityPeriod: '2055-12-31',
-                cardStatus: '正常',
-                belongCar: '苏A12345',
-                carType: '9.6米恒温车',
-                lastUse: '2024-01-04 08:40:32',
-                remark: '谷昌洋666',
-                creatTime: '2024-01-03 08:40:32',
-              },
-              {
-                id: 2,
-                initBalance: 80000,
-                costAmount: 30000,
-                estimatedBalance: 50000,
-                monthlyCostAmount: 150000,
-                monthlyReconciliationBalance: 70000,
-                cardIntegral: 2000,
-                saleCompany: '中石油',
-                lastRecharge: '2024-01-04 08:40:32',
-                lastRechargePeriod: '2024-01-04～2024-01-05',
-                lastRefuel: '2024-01-04 08:40:32',
-                assignDate: '2024-01-01 08:40:32',
-                cardType: '借记卡',
-                cardNo: '5632214254564234',
-                cardholder: '谷昌洋',
-                validityPeriod: '2055-12-31',
-                cardStatus: '挂失',
-                belongCar: '',
-                carType: '9.6米恒温车',
-                lastUse: '2024-01-04 08:40:32',
-                remark: '谷昌洋666',
-                creatTime: '2024-01-03 08:40:32',
-              },
-            ],
-            success: true,
-            total: 2,
-          };
+          setSelectRowKey([]);
+          setLoading(true);
+          const formParams = { ...formRef?.current?.getFieldsValue() };
+          if (formParams.createTime) {
+            formParams.unloadingTimeStart =
+              getFormatDate(formParams.createTime[0], 'YYYY-MM-DD') + ' 00:00:00';
+            formParams.unloadingTimeEnd =
+              getFormatDate(formParams.createTime[1], 'YYYY-MM-DD') + ' 23:59:59';
+          }
+          if (formParams.createTime) delete formParams.createTime;
+
+          formParams.pageNum = params.current ? params.current : 0;
+          formParams.pageSize = params.pageSize ? params.pageSize : 20;
+          return getFuelCardList(formParams);
         }}
         toolBarRender={() => [
           <Button
@@ -539,6 +570,7 @@ export default function Index() {
               key="create"
               type="primary"
               onClick={() => {
+                setActionType('add');
                 setAddFormVisible(true);
               }}
             >
@@ -547,17 +579,19 @@ export default function Index() {
             <Button
               key="edit"
               type="primary"
+              disabled={selectRowItem.length > 1}
               onClick={() => {
                 if (!selectRowItem?.length) {
-                  message.error('请至少勾选一条数据');
+                  message.error('请勾选一条数据');
                   return;
                 }
+                setActionType('edit');
                 setAddFormVisible(true);
               }}
             >
               修改
             </Button>
-            <Button key="delete" type="primary">
+            <Button key="delete" type="primary" onClick={handleDelFuelCard}>
               删除
             </Button>
             <Button key="unbind" danger onClick={handleUnBind}>
@@ -569,15 +603,15 @@ export default function Index() {
             <Space size="large">
               <div>
                 <span className={styles.statisticTitle}>总消费金额：</span>
-                <span className={styles.statisticValue}>232332</span>
+                <span className={styles.statisticValue}>{balance.sumCostAmount || 0}</span>
               </div>
               <div>
                 <span className={styles.statisticTitle}>累计充值金额：</span>
-                <span className={styles.statisticValue}>232332</span>
+                <span className={styles.statisticValue}>{balance.sumBalance || 0}</span>
               </div>
               <div>
                 <span className={styles.statisticTitle}>总余额：</span>
-                <span className={styles.statisticValue}>232332</span>
+                <span className={styles.statisticValue}>{balance.sumCardBalance || 0}</span>
               </div>
             </Space>
           </Space>

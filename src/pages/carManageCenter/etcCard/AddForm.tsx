@@ -16,6 +16,8 @@ import {
 import styles from '@/pages/commonStyle.less';
 import { UploadOutlined } from '@ant-design/icons';
 import { DATE_RANGE } from '@/utils/common';
+import { addEtcCard, editEtcCard } from '@/services/CarCenter';
+import moment from 'moment';
 const { RangePicker } = DatePicker;
 
 interface addFromProps {
@@ -24,22 +26,104 @@ interface addFromProps {
   setEditItem: (val: any) => void;
   setAddFormVisible: (val: boolean) => void;
   refreshData: () => void;
+  allPlateNumber: any[];
+  actionType: string;
 }
 
 const AddForm: React.FC<addFromProps> = (props) => {
   const [form] = Form.useForm();
-  const { addFormVisible, setAddFormVisible, editItem } = props;
+  const { addFormVisible, setAddFormVisible, editItem, allPlateNumber, actionType, refreshData } =
+    props;
   const [loading, setLoading] = useState(false);
   const [fileList, setFileList] = useState([]);
   const [file, setFile] = useState('');
+  const [fuelCardStateOptions, setFuelCardStateOptions] = useState([]);
+  const [cardState, setCardState] = useState({});
+  const [carType, setCarType] = useState({});
+  const [switchChange, setSwitchChange] = useState(false);
   const handleCancel = () => {
     setLoading(false);
     form.resetFields(); // 清空表单
     setAddFormVisible(false);
   };
-
+  // 获取字典
+  const getListByDict = () => {
+    const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
+    const { fuel_card_state = [] } = allDicts;
+    setFuelCardStateOptions(fuel_card_state);
+  };
+  useEffect(() => {
+    getListByDict();
+  }, []);
+  useEffect(() => {
+    const { cardStateCode, cardState, carTypeCode, carTypeDesc, longTermFlag } =
+      editItem?.[0] || {};
+    setCardState({ cardStateCode, cardState });
+    setCarType({ carTypeCode, carTypeDesc });
+    setSwitchChange(!!longTermFlag);
+  }, [editItem]);
+  useEffect(() => {
+    if (actionType == 'add') setCardState({ cardStateCode: '0', cardState: '正常' });
+  }, [actionType]);
+  const handleEditFuelCard = (formParams: any) => {
+    setLoading(true);
+    const params = {
+      ...editItem[0],
+      ...formParams,
+    };
+    editEtcCard(params)
+      .then((res: any) => {
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        message.success('修改成功');
+        setAddFormVisible(false);
+        refreshData();
+      })
+      .catch((err) => {
+        message.error(err);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  };
+  const handleAddFuelCard = (formParams: any) => {
+    setLoading(true);
+    const params = {
+      ...formParams,
+    };
+    addEtcCard(params)
+      .then((res: any) => {
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        message.success('新增成功');
+        setAddFormVisible(false);
+        refreshData();
+      })
+      .catch((err) => {
+        message.error(err);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  };
   const onFinish = (values: any) => {
-    console.log(values);
+    const { validityPeriod } = values;
+    if (validityPeriod?.length) {
+      values.validityPeriodStart = values.validityPeriod[0].format('YYYY-MM-DD');
+      values.validityPeriodEnd = values.validityPeriod[1].format('YYYY-MM-DD');
+      delete values.validityPeriod;
+    }
+    values.longTermFlag = values.longTermFlag ? 1 : 0;
+    const params = { ...values, ...cardState, ...carType };
+    if (actionType == 'edit') {
+      handleEditFuelCard(params);
+    } else {
+      handleAddFuelCard(params);
+    }
   };
   const normFile = (e: any) => {
     if (Array.isArray(e)) {
@@ -70,13 +154,31 @@ const AddForm: React.FC<addFromProps> = (props) => {
     <Modal
       width={800}
       forceRender //关联form
-      title={editItem?.id ? '编辑' : '新增'}
+      title={actionType == 'edit' ? '编辑' : '新增'}
       footer={null}
       destroyOnClose={true}
       visible={addFormVisible}
       onCancel={handleCancel}
     >
-      <Form labelAlign="right" labelWrap form={form} onFinish={onFinish}>
+      <Form
+        labelAlign="right"
+        labelWrap
+        form={form}
+        initialValues={
+          actionType == 'edit'
+            ? {
+                ...editItem?.[0],
+                cardStateCode: String(editItem?.[0].cardStateCode),
+                validityPeriod: [
+                  moment(editItem?.[0].validityPeriodStart),
+                  moment(editItem?.[0].validityPeriodEnd),
+                ],
+                longTermFlag: !!editItem?.[0].longTermFlag,
+              }
+            : { cardStateCode: '0' }
+        }
+        onFinish={onFinish}
+      >
         <Row>
           <Col span={12}>
             <Form.Item
@@ -92,7 +194,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
           <Col span={12}>
             <Form.Item
               label="卡号"
-              name="orderNum"
+              name="cardNo"
               labelCol={{ span: 6 }}
               wrapperCol={{ span: 18 }}
               rules={[{ pattern: /^[0-9]\d*$/, message: '请输入数字', required: true }]}
@@ -111,19 +213,24 @@ const AddForm: React.FC<addFromProps> = (props) => {
           <Col span={12}>
             <Form.Item
               label="卡状态"
-              name="cardStatus"
+              name="cardStateCode"
               labelCol={{ span: 6 }}
               wrapperCol={{ span: 18 }}
               rules={[{ required: true }]}
             >
               <Select
-                options={[
-                  { value: '1', label: '正常' },
-                  { value: '2', label: '挂失' },
-                  { value: '3', label: '注销' },
-                ]}
+                options={fuelCardStateOptions}
+                fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
                 placeholder="请选择"
                 allowClear
+                onChange={(val, option) => {
+                  if (!option) {
+                    setCardState({});
+                    return;
+                  }
+                  const { dictValue: cardStateCode, dictLabel: cardState } = option;
+                  setCardState({ cardStateCode, cardState });
+                }}
               />
             </Form.Item>
           </Col>
@@ -131,16 +238,25 @@ const AddForm: React.FC<addFromProps> = (props) => {
           <Col span={12}>
             <Form.Item
               label="绑定车辆"
-              name="belongCar"
+              name="plateNumber"
               labelCol={{ span: 6 }}
               wrapperCol={{ span: 18 }}
               rules={[{ required: true }]}
             >
               <Select
-                options={[{ value: '11', label: 'sss' }]}
+                options={allPlateNumber}
+                fieldNames={{ label: 'plateNumber', value: 'plateNumber' }}
                 placeholder="请选择，支持模糊查询"
                 allowClear
                 showSearch
+                onChange={(val, option) => {
+                  if (!option) {
+                    setCarType({});
+                    return;
+                  }
+                  const { carTypeCode, carTypeDesc } = option;
+                  setCarType({ carTypeCode, carTypeDesc });
+                }}
               />
             </Form.Item>
           </Col>
@@ -154,19 +270,48 @@ const AddForm: React.FC<addFromProps> = (props) => {
               wrapperCol={{ span: 18 }}
               rules={[{ required: true, message: '请选择有效期' }]}
             >
-              <RangePicker style={{ width: '100%' }} ranges={{ ...DATE_RANGE }} />
+              <RangePicker
+                style={{ width: '100%' }}
+                ranges={{ ...DATE_RANGE }}
+                disabled={[false, switchChange]}
+                onChange={(date, dataString) => {
+                  if (!dataString[0]) {
+                    form.resetFields(['validityPeriod']);
+                    return;
+                  }
+                  const longTermFlag = form.getFieldValue('longTermFlag');
+                  if (longTermFlag) {
+                    form.setFieldValue('validityPeriod', [
+                      moment(dataString[0]),
+                      moment(dataString[0]).add(99, 'y'),
+                    ]);
+                  }
+                }}
+              />
             </Form.Item>
           </Col>
           <Col span={12}>
             <Form.Item
               label="长期有效"
-              name="longTerm"
+              name="longTermFlag"
               valuePropName="checked"
               labelCol={{ span: 6 }}
               wrapperCol={{ span: 18 }}
             >
-              <Switch checkedChildren="开启" unCheckedChildren="关闭" />
+              <Switch
+                checkedChildren="开启"
+                unCheckedChildren="关闭"
+                onChange={(check) => {
+                  setSwitchChange(check);
+                  const validityPeriod = form.getFieldValue('validityPeriod');
+                  if (!check) return;
+                  const start =
+                    validityPeriod?.[0]?.format('YYYY-MM-DD') || moment().format('YYYY-MM-DD');
+                  form.setFieldValue('validityPeriod', [moment(start), moment(start).add(99, 'y')]);
+                }}
+              />
             </Form.Item>
+            <span style={{ color: 'red' }}>勾选长期有效，则有效期默认为99年</span>
           </Col>
         </Row>
         <Row>
