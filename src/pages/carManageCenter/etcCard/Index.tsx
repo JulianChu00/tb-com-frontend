@@ -28,7 +28,13 @@ import BindCar from '../components/BindCar';
 import AddForm from './AddForm';
 import { getFormatDate } from '@/utils/utils';
 import { getCarList } from '@/services/Basic';
-import { getEtcCardList } from '@/services/CarCenter';
+import {
+  bindEtcCar,
+  delEtcCard,
+  getEtcCardList,
+  rechargeEtcAmount,
+  unbindEtcCar,
+} from '@/services/CarCenter';
 import type { ProFormInstance } from '@ant-design/pro-form';
 const { confirm } = Modal;
 export default function Index() {
@@ -45,13 +51,14 @@ export default function Index() {
   const [carInfo, setCarInfo] = useState([]);
   const [fillLoading, setFillLoading] = useState<any>(false);
   const [rechargeAmount, setRechargeAmount] = useState<any>([]);
-  const [curRow, setCurRow] = useState({});
   const [farmValue, setFarmValue] = useState([]);
   const [confirmLoading, setConfirmLoading] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [allPlateNumber, setAllPlateNumber] = useState([]); // 所有车牌号
   const [searchLoading, setSearchLoading] = useState(false); // 所有车牌号loading
   const [fuelCardStateOptions, setFuelCardStateOptions] = useState([]);
+  const [actionType, setActionType] = useState('add');
+  const [curRowItem, setCurRowItem] = useState({}); // 需要绑定车辆的选中数据
 
   const columns = [
     {
@@ -158,16 +165,19 @@ export default function Index() {
       width: 100,
       ellipsis: true,
       align: 'center',
-      render: (_, { plateNumber }) => {
-        if (plateNumber) {
-          return <span>{plateNumber}</span>;
+      render: (_, record) => {
+        if (record.plateNumber) {
+          return <span>{record.plateNumber}</span>;
         }
         return (
           <Button
             type="link"
             size="small"
             style={{ textDecoration: 'underline' }}
-            onClick={() => setBindCarVisible(true)}
+            onClick={() => {
+              setCurRowItem(record);
+              setBindCarVisible(true);
+            }}
           >
             待绑定
           </Button>
@@ -281,24 +291,100 @@ export default function Index() {
     getListByDict();
     getAllCar();
   }, []);
-  const handleUnBind = () => {
+  const handleDelEtcCard = () => {
+    if (!selectRowItem?.length) {
+      message.error('请至少勾选一条数据');
+      return;
+    }
     confirm({
-      title: '确认解除绑定',
-      centered: true,
+      title: '确认删除',
       icon: <ExclamationCircleOutlined />,
-      content: '确认解除则将选择的卡绑定的车辆进行清空处理，请确认！',
+      content: '将删除所选择的ETC卡，请确认！',
       cancelText: '取消',
       okText: '确定',
       onOk() {
-        console.log('OK');
+        setLoading(true);
+        const params = selectRowItem.map((val: any) => val.id);
+        delEtcCard(params)
+          .then((res: any) => {
+            if (res.code !== 200) {
+              message.error(res.msg);
+              return;
+            }
+            message.success('删除成功');
+            refreshData();
+          })
+          .catch((err) => {
+            message.error(err);
+          })
+          .finally(() => {
+            setLoading(false);
+          });
       },
       onCancel() {
         console.log('Cancel');
       },
     });
   };
+  const handleUnBind = () => {
+    if (!selectRowItem?.length) {
+      message.error('请至少勾选一条数据');
+      return;
+    }
+    confirm({
+      title: '确认解除绑定',
+      icon: <ExclamationCircleOutlined />,
+      content: '确认解除则将选择的卡绑定的车辆进行清空处理，请确认！',
+      cancelText: '取消',
+      okText: '确定',
+      onOk() {
+        setLoading(true);
+        const params = selectRowItem.map((val: any) => val.id);
+        unbindEtcCar(params)
+          .then((res: any) => {
+            if (res.code !== 200) {
+              message.error(res.msg);
+              return;
+            }
+            message.success('解除绑定成功');
+            refreshData();
+          })
+          .catch((err) => {
+            message.error(err);
+          })
+          .finally(() => {
+            setLoading(false);
+          });
+      },
+      onCancel() {
+        console.log('Cancel');
+      },
+    });
+  };
+  const handleRecharge = () => {
+    if (!selectRowItem?.length) {
+      message.error('请至少勾选一条数据');
+      return;
+    }
+    setIsModalOpen(true);
+  };
   const onRechargeFinish = (values) => {
-    console.log(values);
+    setConfirmLoading(true);
+    const ids = selectRowItem.map((val) => val.id).toString();
+    const params = { ids, amount: values.rechargeAmount };
+    rechargeEtcAmount(params)
+      .then((res: any) => {
+        if (res.code == 200) {
+          message.success('批量充值成功');
+          setIsModalOpen(false);
+          refreshData();
+        } else {
+          message.error(res.msg);
+        }
+      })
+      .finally(() => {
+        setConfirmLoading(false);
+      });
   };
   // 选择车辆后回调
   const onCarChange = (car: any) => {
@@ -306,60 +392,31 @@ export default function Index() {
   };
   // 补充信息确认
   const onFillFinish = (values: any) => {
-    console.log(values);
     const { orderVehicle } = values;
     if (!orderVehicle?.[0]?.carNo) {
       message.warning('请补充信息');
       return;
     }
-    // setFillLoading(true);
+    setFillLoading(true);
+    const { carNo: plateNumber } = orderVehicle[0];
     // const params = {};
-    // if (orderVehicle?.[0]?.carNo) params.orderVehicle = orderVehicle;
-    // preOrderEditInfo(params)
-    //   .then((res: any) => {
-    //     if (res.code == 200) {
-    //       message.success('补充信息成功');
-    //       setBindCarVisible(false);
-    //       refreshData();
-    //     } else {
-    //       message.error(res.msg);
-    //     }
-    //   })
-    //   .finally(() => {
-    //     setFillLoading(false);
-    //   });
-  };
-  // 关联猪场确认
-  const handleOk = () => {
-    if (!farmList?.length) {
-      message.error('请选择关联猪场');
-      return;
-    }
-    setConfirmLoading(true);
-    const addFarmList = farmList?.map((val: any) => {
-      val?.shift();
-      const it = val[val.length - 1] || {};
-      return { ...it };
-    });
-    // const params = {
-    //   addFarmList,
-    //   userId: curRow?.userId,
-    //   userName: curRow?.userName,
-    // };
-    // addSysUserFarmRoleRel(params)
-    //   .then((res) => {
-    //     if (res.code !== 200) {
-    //       message.error(res.msg);
-    //       return;
-    //     }
-    //     setIsModalOpen(false);
-    //     message.success('操作成功');
-    //     refreshData();
-    //   })
-    //   .finally(() => setConfirmLoading(false));
+    bindEtcCar({ plateNumber, id: curRowItem.id })
+      .then((res: any) => {
+        if (res.code == 200) {
+          message.success('绑定成功');
+          setBindCarVisible(false);
+          refreshData();
+        } else {
+          message.error(res.msg);
+        }
+      })
+      .finally(() => {
+        setFillLoading(false);
+      });
   };
 
   const handleCancel = () => {
+    form.resetFields();
     setIsModalOpen(false);
   };
   const refreshData = () => {
@@ -375,10 +432,10 @@ export default function Index() {
     setAddFormVisible,
     refreshData,
     allPlateNumber,
+    actionType,
   };
   const bindProps = {
     visible: bindCarVisible,
-    editItem: selectRowItem,
     setVisible: setBindCarVisible,
     fillLoading,
     setFillLoading,
@@ -396,7 +453,7 @@ export default function Index() {
   return (
     <>
       {addFormVisible ? <AddForm {...addFormProps} /> : null}
-      <BindCar {...bindProps} />
+      {bindCarVisible ? <BindCar {...bindProps} /> : null}
       <Modal
         title="批量充值（分配）金额"
         destroyOnClose={true}
@@ -485,21 +542,34 @@ export default function Index() {
               key="create"
               type="primary"
               onClick={() => {
+                setActionType('add');
                 setAddFormVisible(true);
               }}
             >
               新增
             </Button>
-            <Button key="edit" type="primary">
+            <Button
+              key="edit"
+              type="primary"
+              disabled={selectRowItem.length > 1}
+              onClick={() => {
+                if (!selectRowItem?.length) {
+                  message.error('请勾选一条数据');
+                  return;
+                }
+                setActionType('edit');
+                setAddFormVisible(true);
+              }}
+            >
               修改
             </Button>
-            <Button key="delete" type="primary">
+            <Button key="delete" type="primary" onClick={handleDelEtcCard}>
               删除
             </Button>
             <Button key="unbind" danger onClick={handleUnBind}>
               解除绑定
             </Button>
-            <Button key="top-up" onClick={() => setIsModalOpen(true)}>
+            <Button key="top-up" onClick={handleRecharge}>
               充值(分配)金额
             </Button>
             <Space size="large">

@@ -7,7 +7,7 @@
  */
 import React, { useEffect, useState } from 'react';
 import { Modal, Table, Select, Form, Space, Button } from 'antd';
-import MergeCarTable from '@/pages/logistics/orderListManage/components/MergeCarTable';
+import BindCarTable from './BindCarTable';
 interface BindCarProps {
   visible: boolean;
   setVisible: (val: boolean) => void;
@@ -35,10 +35,10 @@ const BindCar: React.FC<BindCarProps> = (props) => {
       <Form name="basic" onFinish={onFillFinish} autoComplete="off">
         <Form.Item label="" name="orderVehicle">
           {/* 车辆编辑 */}
-          <MergeCarTable onChange={onCarChange} />
+          <BindCarTable onChange={onCarChange} />
         </Form.Item>
         <div style={{ color: 'rgb(226, 23, 23)', marginBottom: 24 }}>
-          *注意：此处仅支持选择自有车辆，非固定车辆点击确认会提示！
+          *注意：此处仅支持选择自有车辆，第三方公司车辆已默认不显示，若查询不到请到【车辆管理】中确认属性！
         </div>
         <Form.Item style={{ textAlign: 'center' }}>
           <Space>
