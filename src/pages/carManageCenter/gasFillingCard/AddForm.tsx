@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Modal, Form, Row, Col, Input, Select, Button, message, Upload, InputNumber } from 'antd';
 import styles from '@/pages/commonStyle.less';
 import { UploadOutlined } from '@ant-design/icons';
+import { getDriverBindInfo } from '@/services/Basic';
 
 interface addFromProps {
   addFormVisible: boolean;
@@ -9,20 +10,33 @@ interface addFromProps {
   setEditItem: (val: any) => void;
   setAddFormVisible: (val: boolean) => void;
   refreshData: () => void;
+  allPlateNumber: any[];
 }
 
 const AddForm: React.FC<addFromProps> = (props) => {
   const [form] = Form.useForm();
-  const { addFormVisible, setAddFormVisible, editItem } = props;
+  const { addFormVisible, setAddFormVisible, editItem, allPlateNumber } = props;
+  console.log(editItem);
   const [loading, setLoading] = useState(false);
   const [fileList, setFileList] = useState([]);
+  const [saleCompanyOptions, setSaleCompanyOptions] = useState([]);
+  const [fuelCardStateOptions, setFuelCardStateOptions] = useState([]);
   const [file, setFile] = useState('');
   const handleCancel = () => {
     setLoading(false);
     form.resetFields(); // 清空表单
     setAddFormVisible(false);
   };
-
+  // 获取字典
+  const getListByDict = () => {
+    const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
+    const { fuel_sale_company = [], fuel_card_state = [] } = allDicts;
+    setSaleCompanyOptions(fuel_sale_company);
+    setFuelCardStateOptions(fuel_card_state);
+  };
+  useEffect(() => {
+    getListByDict();
+  }, []);
   const onFinish = (values: any) => {
     console.log(values);
   };
@@ -55,13 +69,19 @@ const AddForm: React.FC<addFromProps> = (props) => {
     <Modal
       width={800}
       forceRender //关联form
-      title={editItem?.id ? '编辑' : '新增'}
+      title={editItem?.[0]?.id ? '编辑' : '新增'}
       footer={null}
       destroyOnClose={true}
       visible={addFormVisible}
       onCancel={handleCancel}
     >
-      <Form labelAlign="right" labelWrap form={form} onFinish={onFinish}>
+      <Form
+        labelAlign="right"
+        labelWrap
+        form={form}
+        initialValues={editItem?.[0] || undefined}
+        onFinish={onFinish}
+      >
         <Row>
           <Col span={12}>
             <Form.Item
@@ -71,13 +91,21 @@ const AddForm: React.FC<addFromProps> = (props) => {
               wrapperCol={{ span: 18 }}
               rules={[{ required: true }]}
             >
-              <Select options={[{ value: '11', label: 'sss' }]} placeholder="请选择" allowClear />
+              <Select
+                options={
+                  editItem?.[0]?.mainCardNo
+                    ? [{ value: editItem?.[0]?.mainCardNo, label: editItem?.[0]?.mainCardNo }]
+                    : []
+                }
+                placeholder="请选择"
+                allowClear
+              />
             </Form.Item>
           </Col>
           <Col span={12}>
             <Form.Item
               label="卡号"
-              name="orderNum"
+              name="cardNo"
               labelCol={{ span: 6 }}
               wrapperCol={{ span: 18 }}
               rules={[{ pattern: /^[0-9]\d*$/, message: '请输入数字', required: true }]}
@@ -96,18 +124,19 @@ const AddForm: React.FC<addFromProps> = (props) => {
           <Col span={12}>
             <Form.Item
               label="发售公司"
-              name="saleCompany"
+              name="saleCompanyCode"
               labelCol={{ span: 6 }}
               wrapperCol={{ span: 18 }}
               rules={[{ required: true }]}
             >
               <Select
                 placeholder="请选择"
-                options={[
-                  { value: 1, label: '中石油' },
-                  { value: 2, label: '中石化' },
-                ]}
+                options={saleCompanyOptions}
+                fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
                 allowClear
+                onChange={(val, option) => {
+                  console.log(val, option);
+                }}
               />
             </Form.Item>
           </Col>
@@ -115,13 +144,14 @@ const AddForm: React.FC<addFromProps> = (props) => {
           <Col span={12}>
             <Form.Item
               label="绑定车辆"
-              name="belongCar"
+              name="plateNumber"
               labelCol={{ span: 6 }}
               wrapperCol={{ span: 18 }}
               rules={[{ required: true }]}
             >
               <Select
-                options={[{ value: '11', label: 'sss' }]}
+                options={allPlateNumber}
+                fieldNames={{ label: 'plateNumber', value: 'plateNumber' }}
                 placeholder="请选择，支持模糊查询"
                 allowClear
                 showSearch
@@ -149,17 +179,14 @@ const AddForm: React.FC<addFromProps> = (props) => {
           <Col span={12}>
             <Form.Item
               label="卡状态"
-              name="cardStatus"
+              name="cardStateCode"
               labelCol={{ span: 6 }}
               wrapperCol={{ span: 18 }}
               rules={[{ required: true }]}
             >
               <Select
-                options={[
-                  { value: '1', label: '正常' },
-                  { value: '2', label: '挂失' },
-                  { value: '3', label: '注销' },
-                ]}
+                options={fuelCardStateOptions}
+                fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
                 placeholder="请选择"
                 allowClear
               />

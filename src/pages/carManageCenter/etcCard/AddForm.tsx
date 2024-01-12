@@ -24,20 +24,30 @@ interface addFromProps {
   setEditItem: (val: any) => void;
   setAddFormVisible: (val: boolean) => void;
   refreshData: () => void;
+  allPlateNumber: any[];
 }
 
 const AddForm: React.FC<addFromProps> = (props) => {
   const [form] = Form.useForm();
-  const { addFormVisible, setAddFormVisible, editItem } = props;
+  const { addFormVisible, setAddFormVisible, editItem, allPlateNumber } = props;
   const [loading, setLoading] = useState(false);
   const [fileList, setFileList] = useState([]);
   const [file, setFile] = useState('');
+  const [fuelCardStateOptions, setFuelCardStateOptions] = useState([]);
   const handleCancel = () => {
     setLoading(false);
     form.resetFields(); // 清空表单
     setAddFormVisible(false);
   };
-
+  // 获取字典
+  const getListByDict = () => {
+    const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
+    const { fuel_card_state = [] } = allDicts;
+    setFuelCardStateOptions(fuel_card_state);
+  };
+  useEffect(() => {
+    getListByDict();
+  }, []);
   const onFinish = (values: any) => {
     console.log(values);
   };
@@ -76,7 +86,13 @@ const AddForm: React.FC<addFromProps> = (props) => {
       visible={addFormVisible}
       onCancel={handleCancel}
     >
-      <Form labelAlign="right" labelWrap form={form} onFinish={onFinish}>
+      <Form
+        labelAlign="right"
+        labelWrap
+        form={form}
+        initialValues={editItem?.[0] || undefined}
+        onFinish={onFinish}
+      >
         <Row>
           <Col span={12}>
             <Form.Item
@@ -117,11 +133,8 @@ const AddForm: React.FC<addFromProps> = (props) => {
               rules={[{ required: true }]}
             >
               <Select
-                options={[
-                  { value: '1', label: '正常' },
-                  { value: '2', label: '挂失' },
-                  { value: '3', label: '注销' },
-                ]}
+                options={fuelCardStateOptions}
+                fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
                 placeholder="请选择"
                 allowClear
               />
@@ -131,13 +144,14 @@ const AddForm: React.FC<addFromProps> = (props) => {
           <Col span={12}>
             <Form.Item
               label="绑定车辆"
-              name="belongCar"
+              name="plateNumber"
               labelCol={{ span: 6 }}
               wrapperCol={{ span: 18 }}
               rules={[{ required: true }]}
             >
               <Select
-                options={[{ value: '11', label: 'sss' }]}
+                options={allPlateNumber}
+                fieldNames={{ label: 'plateNumber', value: 'plateNumber' }}
                 placeholder="请选择，支持模糊查询"
                 allowClear
                 showSearch
