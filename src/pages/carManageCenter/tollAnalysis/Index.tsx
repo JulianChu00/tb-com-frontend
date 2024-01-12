@@ -3,206 +3,562 @@
  * @Description: 过路费记录明细
  * @Autor: zsf
  * @Date: 2023-12-21 14:12:06
- * @LastEditTime: 2023-12-21 14:28:11
+ * @LastEditTime: 2024-01-12 17:19:58
  */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import ProTable from '@ant-design/pro-table';
 import { DATE_RANGE, PAGE_PROPS } from '@/utils/common';
-import { Button, Popconfirm, Space, Tooltip, Transfer, Image } from 'antd';
+import {
+  Button,
+  Popconfirm,
+  Space,
+  Tooltip,
+  Transfer,
+  Image,
+  message,
+  InputNumber,
+  DatePicker,
+} from 'antd';
 import { SettingOutlined } from '@ant-design/icons';
 import AddForm from './AddForm';
 import ImagePreview from '@/components/ImagePreview';
 import UploadModal from '../components/UploadModal';
+import { getEtcTollAnalysis, batchEditEtcTollAnalysis } from '@/services/CarCenter';
+import {
+  exportData,
+  getCurrentDate,
+  getFormatDate,
+  getMomentDate,
+  useCallbackState,
+} from '@/utils/utils';
+import { ActionType, ProFormInstance } from '@ant-design/pro-components';
+import PaginationIndex from '@/pages/expense/components/PaginationIndex';
+import moment from 'moment';
+import { getCarList } from '@/services/Basic';
+import { differenceBy, filter, differenceWith } from 'lodash';
+import type { TransferItem } from 'antd/lib/transfer';
+import { dynamicTableSave, listByTableName } from '@/services/Logistics';
+import { tollAnalysisDisplayColumns } from '@/utils/common';
 export default function Index() {
+  const formRef = useRef<ProFormInstance>(); //表格表单
+  const ref = useRef<ActionType>();
+  const [editRowkey, setEditRowkey] = useState(''); //移入行标记
+
   const [loading, setLoading] = useState(false);
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [targetKeys, setTargetKeys] = useState([]);
   const [addFormVisible, setAddFormVisible] = useState(false); //新增/编辑弹窗
   const [bindCarVisible, setBindCarVisible] = useState(false); //绑定车辆弹窗
   const [editItem, setEditItem] = useState(false);
-  const [selectRowKey, setSelectRowKey] = useState([]); //选中数据key
-  const [selectRowItem, setSelectRowItem] = useState([]); //选中数据
   const [imgVisible, setImgVisible] = useState(false); //加油图片预览
   const [uploadVisible, setUploadVisible] = useState(false); //导入
   const [uploadType, setUploadType] = useState(''); //导入类型
+  const [initTableData, setInitTableData] = useState<any[]>([]); //初始化获取的表格数据
+  const [tableData, setTableData] = useState<any[]>([]); //表格数据
+  const [totalData, setTotalData] = useState(0); //表格总数
+  const [carCodeList, setCarCodeList] = useState([]); //车牌号下拉
+  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
+  const [selectedRows, setSelectedRows] = useState([]); //选中表格数据
+  const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
+
+  // 分页 当前页
+  const [pageParams, setPageParams] = useCallbackState({
+    pageNum: 1,
+    pageSize: 20,
+  });
 
   const columns = [
     {
-      title: '账期区间',
-      key: 'orderType',
-      dataIndex: 'orderType',
-      hideInTable: true,
-      valueType: 'dateRange',
-      fieldProps: {
-        ranges: { ...DATE_RANGE },
-      },
-      width: 120,
-      ellipsis: true,
-    },
-    {
       title: '月份',
-      key: 'orderType',
-      dataIndex: 'orderType',
+      key: 'yearMonth',
+      dataIndex: 'yearMonth',
       search: false,
       width: 120,
       ellipsis: true,
+      valueType: 'dateRange',
+      formItemProps: { label: '账期区间' },
+      fieldProps: {
+        picker: 'month',
+        format: 'YYYY-MM',
+        ranges: { ...DATE_RANGE },
+      },
+      render: (text: string, { yearMonth, id }) => {
+        if (id === editRowkey) {
+          return (
+            <DatePicker
+              picker="month"
+              allowClear={false}
+              value={getMomentDate(yearMonth)}
+              style={{ width: '100%' }}
+              onChange={(date: any, dateString: string) => {
+                handleInputChange(dateString, 'yearMonth', id);
+              }}
+            />
+          );
+        }
+        return <span>{yearMonth ? moment(yearMonth).format('YYYY-MM') : ''}</span>;
+      },
     },
     {
       title: '所属车辆',
-      key: 'orderType',
-      dataIndex: 'orderType',
-      valueType: 'selest',
+      key: 'plateNumber',
+      dataIndex: 'plateNumber',
+      valueType: 'select',
       width: 120,
       ellipsis: true,
+      fieldProps: {
+        showSearch: true,
+        filterOption: (input: any, option: any) => {
+          return option?.plateNumber.toLowerCase().includes(input.toLowerCase());
+        },
+        options: [...carCodeList],
+        fieldNames: {
+          label: 'plateNumber',
+          value: 'plateNumber',
+        },
+      },
     },
     {
       title: '车型',
-      key: 'orderType',
+      key: 'carTypeDesc',
       search: false,
-      dataIndex: 'orderType',
+      dataIndex: 'carTypeDesc',
       width: 120,
       ellipsis: true,
     },
     {
-      title: '卡号',
-      key: 'orderType',
-      dataIndex: 'orderType',
+      title: '业务类型',
+      key: 'orderTypeDesc',
+      dataIndex: 'orderTypeDesc',
       width: 120,
       ellipsis: true,
-    },
-    {
-      title: '关联运输单',
-      key: 'orderType',
       search: false,
-      dataIndex: 'orderType',
-      width: 120,
-      ellipsis: true,
     },
     {
-      title: '过路费起止站点',
-      key: 'orderType',
-      dataIndex: 'orderType',
+      title: 'ETC消费金额-人工导入',
+      key: 'etcAmountImport',
+      search: false,
+      dataIndex: 'etcAmountImport',
+
+      width: 120,
+      render: (text: number, { id, etcAmountImport }) => {
+        if (id === editRowkey) {
+          return (
+            <InputNumber
+              value={etcAmountImport || 0}
+              controls={false}
+              precision={2}
+              style={{ width: '100%' }}
+              onChange={(value: number) => {
+                handleInputChange(value, 'etcAmountImport', id);
+              }}
+            />
+          );
+        }
+        return <span>{text}</span>;
+      },
+    },
+    {
+      title: 'ETC消费金额-系统计算',
+      key: 'etcAmountCalc',
+      dataIndex: 'etcAmountCalc',
       formItemProps: { label: '站点' },
+      search: false,
       width: 120,
-      ellipsis: true,
     },
     {
-      title: '重车过路费',
-      key: 'orderType',
-      dataIndex: 'orderType',
+      title: '人工修正ETC',
+      key: 'etcAmountCorrect',
+      dataIndex: 'etcAmountCorrect',
       search: false,
       width: 120,
       ellipsis: true,
+      render: (text: number, { id, etcAmountCorrect }) => {
+        if (id === editRowkey) {
+          return (
+            <InputNumber
+              value={etcAmountCorrect || 0}
+              controls={false}
+              precision={2}
+              style={{ width: '100%' }}
+              onChange={(value: number) => {
+                handleInputChange(value, 'etcAmountCorrect', id);
+              }}
+            />
+          );
+        }
+        return <span>{text}</span>;
+      },
     },
     {
-      title: '重车交易时间',
-      key: 'orderType',
+      title: '修正后ETC卡消费金额',
+      key: 'etcAmountLast',
       search: false,
-      dataIndex: 'orderType',
+      dataIndex: 'etcAmountLast',
+      width: 120,
+    },
+    {
+      title: '现金消费金额-系统计算',
+      key: 'cashAmountCalc',
+      dataIndex: 'cashAmountCalc',
+      search: false,
+      width: 120,
+    },
+    {
+      title: '人工修正现金',
+      key: 'cashAmountCorrect',
+      search: false,
+      dataIndex: 'cashAmountCorrect',
       width: 120,
       ellipsis: true,
+      render: (text: number, { id, cashAmountCorrect }) => {
+        if (id === editRowkey) {
+          return (
+            <InputNumber
+              value={cashAmountCorrect || 0}
+              controls={false}
+              precision={2}
+              style={{ width: '100%' }}
+              onChange={(value: number) => {
+                handleInputChange(value, 'cashAmountCorrect', id);
+              }}
+            />
+          );
+        }
+        return <span>{text}</span>;
+      },
     },
     {
-      title: '空车过路费',
-      key: 'orderType',
-      dataIndex: 'orderType',
-      search: false,
-      width: 120,
-      ellipsis: true,
-    },
-    {
-      title: '空车交易时间',
-      key: 'orderType',
-      search: false,
-      dataIndex: 'orderType',
-      width: 120,
-      ellipsis: true,
-    },
-    {
-      title: '总金额（元）',
-      key: 'orderType',
-      dataIndex: 'orderType',
+      title: '修正后现金消费金额',
+      key: 'cashAmountLast',
+      dataIndex: 'cashAmountLast',
       search: false,
       align: 'right',
       width: 120,
+    },
+    {
+      title: '码表公里数',
+      key: 'mileage',
+      dataIndex: 'mileage',
+      valueType: 'select',
+      width: 120,
+      search: false,
       ellipsis: true,
     },
     {
-      title: '付款方式',
-      key: 'orderType',
-      dataIndex: 'orderType',
+      title: '单位ETC成本',
+      key: 'unitCost',
+      dataIndex: 'unitCost',
       valueType: 'select',
       width: 120,
+      search: false,
       ellipsis: true,
     },
     {
       title: '备注',
-      key: 'orderType',
+      key: 'remark',
       search: false,
-      dataIndex: 'orderType',
+      dataIndex: 'remark',
       width: 120,
       ellipsis: true,
     },
     {
+      title: '操作人',
+      key: 'operatorName',
+      dataIndex: 'operatorName',
+      width: 120,
+      ellipsis: true,
+      hideInTable: true,
+    },
+    {
       title: '创建时间',
-      key: 'orderType',
-      dataIndex: 'orderType',
+      key: 'createTime',
+      dataIndex: 'createTime',
       valueType: 'dateRange',
       fieldProps: {
         ranges: { ...DATE_RANGE },
       },
       width: 120,
       ellipsis: true,
+      render: (text: any, { createTime }: any) => {
+        const date = getFormatDate(createTime).split(' ');
+        return (
+          <>
+            <span style={{ fontSize: 12 }}>{date[0]}</span>
+            <br />
+            <span style={{ fontSize: 12 }}>{date[1]}</span>
+          </>
+        );
+      },
     },
   ];
-  //   预览图片
-  const handlePreview = (record: any) => {
-    setImgVisible(true);
+  useEffect(() => {
+    queryDataList();
+    queryCarCodeList();
+    getDisplayCol();
+  }, []);
+  const getDisplayCol = () => {
+    listByTableName({ tableName: 'toll_analysis' }).then((res: any) => {
+      if (res.code != 200) {
+        message.error(res.msg);
+        setDisplayColumns(tollAnalysisDisplayColumns);
+        return;
+      }
+      const disCol = res.rows?.length ? res.rows : tollAnalysisDisplayColumns;
+      setDisplayColumns(disCol);
+      const hideCol: any = differenceBy(tollAnalysisDisplayColumns, disCol, 'key')?.map(
+        (val) => val.key,
+      );
+      setTargetKeys(hideCol);
+    });
   };
-  const refreshData = () => {};
+  // 获取车牌号下拉
+  const queryCarCodeList = () => {
+    getCarList({ pageNum: 1, pageSize: 999999, carStateCode: 1 }).then((res: any) => {
+      if (res.success) {
+        setCarCodeList(res.data || []);
+      }
+    });
+  };
+  const queryDataList = (pageProps?: any) => {
+    setLoading(true);
+    const queryParams = getQueryParams(pageProps);
+    getEtcTollAnalysis(queryParams).then((res: any) => {
+      if (res.code !== 200) {
+        message.error(res.msg || '查询失败');
+        return;
+      }
+      setTableData(res.rows);
+      setInitTableData(res.rows);
+      // setTotalRow(sourceData.slice(-1));
+      setTotalData(res.total);
+      setLoading(false);
+    });
+  };
+  // 输入表格数据
+  const handleInputChange = (val: any, name: string, id: React.Key) => {
+    // 找出修改的这一行数据的初始值
+    const currentRowInit: any = initTableData.find((it) => it.id === id);
+    const new_tableData = tableData.map((item: any) => {
+      // 修改付款方式、交易类型、品种、数据来源
+      if (item.id === id) {
+        return {
+          ...item,
+          [name]: name === 'yearMonth' ? moment(val).format('YYYYMM') : val,
+          isEdit: currentRowInit && currentRowInit[name] !== val ? true : false,
+        };
+      }
+      return {
+        ...item,
+      };
+    });
+    //  如果修改的是金额、奖励积分 需要计算合计
+    // 1、取出合计值  2、减去当前行的原始值  3、加上编辑的数据 4、存到合计行数据内
+    setTableData(new_tableData);
+  };
+  // 分页查询
+  const handlePageParams = (obj: any) => {
+    setPageParams(obj, (data: any) => {
+      queryDataList(data);
+    });
+  };
+  const handleReset = () => {
+    ref?.current?.reset();
+    handlePageParams({
+      pageNum: 1,
+      pageSize: 20,
+    });
+  };
+  // 查询
+  const handleSubmit = () => {
+    handlePageParams({
+      pageNum: 1,
+      pageSize: 20,
+    });
+  };
+  // 组织查询、导出参数
+  const getQueryParams = (pageProps?: any) => {
+    const formParams = formRef?.current?.getFieldsValue() || {};
+    // 查询条件删除前后多余空格
+    for (const key in formParams) {
+      formParams[key] =
+        typeof formParams[key] === 'string' ? formParams[key].trim() : formParams[key];
+    }
+    const { yearMonth, createTime, ...restParams } = formParams;
+    const { pageNum, pageSize } = pageParams;
+    const newPageNum = pageProps?.pageNum;
+    const newPageSize = pageProps?.pageSize;
+    const queryParams = {
+      yearMonthBegin: yearMonth ? moment(yearMonth[0]).format('YYYYMM') : '',
+      yearMonthEnd: yearMonth ? moment(yearMonth[1]).format('YYYYMM') : '',
+      createTimeBegin: createTime ? moment(createTime[0]).format('YYYY-MM-DD') : '',
+      createTimeEnd: createTime ? moment(createTime[1]).format('YYYY-MM-DD') : '',
+      ...restParams,
+      pageNum: newPageNum || pageNum,
+      pageSize: newPageSize || pageSize,
+    };
+    return queryParams;
+  };
+  // 鼠标离开事件
+  const handleMouseLeave = (record: any) => {
+    const new_currentRow = {
+      ...record,
+    };
+    const inputArr = [
+      'carWashingFee',
+      'settlementMileage',
+      'cateringFee',
+      'hotelExpense',
+      'ureaFee',
+      'otherExpenses',
+      'tollInAdvance',
+      'fuelInAdvance',
+      'lossPenalty',
+      'rentalFee',
+    ];
+    for (const key of inputArr) {
+      new_currentRow[key] = Number(record && record[key] ? Number(record[key]).toFixed(2) : 0);
+    }
+    const new_tableData = tableData.map((item: any) => {
+      if (item.id === record.id) {
+        return {
+          ...new_currentRow,
+        };
+      } else {
+        return {
+          ...item,
+        };
+      }
+    });
+    setTableData(new_tableData);
+  };
+  const refreshData = () => {
+    queryDataList();
+    setSelectedRowKeys([]);
+    setSelectedRows([]);
+  };
   const onTransferChange = (nextTargetKeys: string[]) => {
     setTargetKeys(nextTargetKeys);
+    const new_displayColumns = tollAnalysisDisplayColumns.filter(
+      (val) => !nextTargetKeys.includes(val.key),
+    );
+    setDisplayColumns(new_displayColumns);
+    const params = {
+      tableName: 'toll_analysis',
+      columnList: new_displayColumns,
+    };
+    dynamicTableSave(params).then((res: any) => {
+      if (res.code !== 200) {
+        message.error(res.msg);
+        return;
+      }
+      message.success(res.msg);
+    });
   };
-  const downLoadData = () => {};
+  const downLoadData = () => {
+    const targetItem = tollAnalysisDisplayColumns.filter((val: any) =>
+      targetKeys.includes(val.key),
+    );
+    const exportColumn = displayColumns.map((it) => it.title);
+    const new_list = differenceWith(exportColumn, targetItem, (arrVal: any, othVal: any) =>
+      othVal.exportTitle.split(',').some((it: any) => it === arrVal),
+    );
+    const newParams = getQueryParams({
+      pageNum: 0,
+      pageSize: 0,
+    });
+    setExportLoading(true);
+    exportData(
+      '/logistics/etcTollAnalysis/exportGroup',
+      { ...newParams, columnList: new_list },
+      setExportLoading,
+      `过路费分析-${getCurrentDate('MMDD')}.xlsx`,
+      'post',
+    );
+  };
   //   导入弹窗
   const handleImport = (type: string) => {
     setUploadVisible(true);
     setUploadType(type);
   };
+  // 保存数据
+  const handleSave = () => {
+    // 数据是否被修改过
+    let isEdited = false;
+    // 提交参数
+    let dataParams: any[] = [];
+    if (selectedRows && selectedRows.length) {
+      // 整体数据是否被修改过
+      isEdited = JSON.stringify(selectedRows) !== JSON.stringify(initTableData);
+      // 找出修改过的数据
+      if (isEdited) {
+        const isEditData = selectedRows.filter((it) => it.isEdit);
+        dataParams = isEditData;
+      }
+    } else {
+      // 整体数据是否被修改过
+      isEdited = JSON.stringify(tableData) !== JSON.stringify(initTableData);
+      // 找出修改过的数据
+      if (isEdited) {
+        const isEditData = tableData.filter((it) => it.isEdit);
+        dataParams = isEditData;
+      }
+    }
+    batchEditEtcTollAnalysis(dataParams).then((res: any) => {
+      if (res.code !== 200) {
+        message.error(res.msg || '保存失败');
+        return;
+      }
+      message.success('保存成功');
+      refreshData();
+    });
+  };
   const rowSelection = {
-    onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {},
-    selectedRowKeys: selectRowKey,
+    onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
+      setSelectedRowKeys(selectedRowKeys);
+      setSelectedRows(selectedRows);
+    },
+    selectedRowKeys: selectedRowKeys,
   };
 
-  const addFormProps = {
-    addFormVisible,
-    editItem,
-    setEditItem,
-    setAddFormVisible,
-    refreshData,
-  };
   const uploadProps = {
     uploadType,
     uploadVisible,
     setUploadVisible,
   };
-  const imgIds = [958271, 958272, 958273];
   return (
     <>
       {uploadVisible ? <UploadModal {...uploadProps} /> : ''}
-      {/* 附件左右切换预览 */}
-      <ImagePreview imgIds={imgIds} imgVisible={imgVisible} setImgVisible={setImgVisible} />
       <ProTable
         columns={columns}
         loading={loading}
         scroll={{ x: 1200 }}
-        pagination={{ ...PAGE_PROPS }}
+        formRef={formRef}
+        actionRef={ref}
+        dataSource={tableData}
+        onSubmit={handleSubmit}
+        onReset={handleReset}
         options={false}
+        rowKey="id"
         rowSelection={{
           ...rowSelection,
           type: 'checkbox',
-          selectedRowKeys: selectRowKey,
+          selectedRowKeys: selectedRowKeys,
           hideSelectAll: true,
+        }}
+        onRow={(record) => {
+          return {
+            // 鼠标移入行
+            onMouseEnter: () => {
+              setEditRowkey(record.id);
+            },
+            // 鼠标移出行即保存  效果不好 暂时去掉
+            onMouseLeave: () => {
+              setEditRowkey('');
+              // setCostWidth(200);
+              handleMouseLeave(record);
+            },
+          };
         }}
         toolBarRender={() => [
           <Button
@@ -224,7 +580,7 @@ export default function Index() {
               showCancel={false}
               title={
                 <Transfer
-                  dataSource={columns}
+                  dataSource={tollAnalysisDisplayColumns}
                   listStyle={{ height: 470, width: 220 }}
                   titles={['显示列', '隐藏列']}
                   targetKeys={targetKeys}
@@ -243,12 +599,32 @@ export default function Index() {
               key="edit"
               type="primary"
               onClick={handleImport}
-              //   disabled={selectRowKey && selectRowKey.length === 1}
+              //   disabled={selectedRowKeys && selectedRowKeys.length === 1}
             >
               导入月度分析基础数据
             </Button>
+            <Button
+              key="save"
+              type="primary"
+              onClick={handleSave}
+              //   disabled={selectedRowKeys && selectedRowKeys.length === 1}
+            >
+              保存数据
+            </Button>
           </Space>
         }
+      />
+      <PaginationIndex
+        total={totalData}
+        pageSize={pageParams.pageSize}
+        current={pageParams.pageNum}
+        onChangePage={(page: number, pageSize: number) => {
+          const obj = {
+            pageNum: page,
+            pageSize: pageSize,
+          };
+          handlePageParams(obj);
+        }}
       />
     </>
   );
