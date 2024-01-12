@@ -22,6 +22,8 @@ const AddForm: React.FC<addFromProps> = (props) => {
   const [saleCompanyOptions, setSaleCompanyOptions] = useState([]);
   const [fuelCardStateOptions, setFuelCardStateOptions] = useState([]);
   const [file, setFile] = useState('');
+  const [saleCompany, setSaleCompany] = useState({});
+
   const handleCancel = () => {
     setLoading(false);
     form.resetFields(); // 清空表单
@@ -136,6 +138,8 @@ const AddForm: React.FC<addFromProps> = (props) => {
                 allowClear
                 onChange={(val, option) => {
                   console.log(val, option);
+                  const { dictValue: saleCompanyCode, dictLabel: saleCompany } = option;
+                  setSaleCompany({ saleCompanyCode, saleCompany });
                 }}
               />
             </Form.Item>
