@@ -7,7 +7,7 @@ switch (location.hostname) {
     case "10.35.2.61":
         NODE_ENV = "test";
         break;
-    case "tbwlpc.tianbang.com":
+    case "tbwlmanage.tianbang.com":
         NODE_ENV = "prod";
         break;
     default:
