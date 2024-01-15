@@ -2200,22 +2200,10 @@ export const etcCardDisplayColumns = [
     exportTitle: '序号',
   },
   {
-    key: 'cardType',
-    title: '卡类型',
-    description: '',
-    exportTitle: '卡类型',
-  },
-  {
     key: 'cardNo',
     title: '卡号',
     description: '',
     exportTitle: '卡号',
-  },
-  {
-    key: 'cardholder',
-    title: '持卡人',
-    description: '',
-    exportTitle: '持卡人',
   },
   {
     key: 'validityPeriod',
@@ -2236,10 +2224,16 @@ export const etcCardDisplayColumns = [
     exportTitle: '车牌号码',
   },
   {
-    key: 'carType',
+    key: 'carTypeDesc',
     title: '车型',
     description: '',
     exportTitle: '车型',
+  },
+  {
+    key: 'lastUseTime',
+    title: '最近一次使用',
+    description: '',
+    exportTitle: '最近一次使用',
   },
   {
     key: 'remark',

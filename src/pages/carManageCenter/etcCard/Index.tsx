@@ -32,7 +32,7 @@ import styles from '../carManage.less';
 import commonStyles from '@/pages/commonStyle.less';
 import BindCar from '../components/BindCar';
 import AddForm from './AddForm';
-import { exportData, getCurrentDate, getFormatDate } from '@/utils/utils';
+import { exportData, getCurrentDate, getFormatDate, hideColumns } from '@/utils/utils';
 import { getCarList } from '@/services/Basic';
 import {
   bindEtcCar,
@@ -80,6 +80,7 @@ export default function Index() {
       search: false,
       width: 60,
       ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'index'),
       render: (_, record, $index) => {
         return <span>{$index + 1}</span>;
       },
@@ -109,6 +110,7 @@ export default function Index() {
       width: 160,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'cardNo'),
     },
     {
       title: '持卡人',
@@ -130,6 +132,7 @@ export default function Index() {
       width: 120,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'validityPeriod'),
       render: (text: any, { validityPeriodStart, validityPeriodEnd }: any) => {
         if (!validityPeriodStart && !validityPeriodEnd) {
           return <span>-</span>;
@@ -158,6 +161,7 @@ export default function Index() {
       width: 90,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'cardState'),
       render: (text: number, { cardState }) => {
         // 正常：#87d068、挂失:#f50、注销:default，
         return <span style={{ color: cardStatusColor[cardState] }}>{cardState}</span>;
@@ -179,6 +183,7 @@ export default function Index() {
       width: 100,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'plateNumber'),
       render: (_, record) => {
         if (record.plateNumber) {
           return <span>{record.plateNumber}</span>;
@@ -206,6 +211,7 @@ export default function Index() {
       width: 100,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'carTypeDesc'),
     },
     {
       title: '最近一次使用',
@@ -215,6 +221,7 @@ export default function Index() {
       width: 100,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'lastUseTime'),
       render: (text: any, { lastUseTime }: any) => {
         if (!lastUseTime) {
           return <span>-</span>;
@@ -237,6 +244,7 @@ export default function Index() {
       width: 120,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'remark'),
     },
     {
       title: '创建时间',
@@ -249,6 +257,7 @@ export default function Index() {
       width: 100,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'createTime'),
       render: (text: any, { createTime }: any) => {
         if (!createTime) {
           return <span>-</span>;
@@ -272,6 +281,7 @@ export default function Index() {
       ellipsis: true,
       align: 'center',
       fixed: 'right',
+      hideInTable: hideColumns(displayColumns, 'action'),
       render: () => {
         return (
           <>
@@ -284,7 +294,7 @@ export default function Index() {
     },
   ];
   const getDisplayCol = () => {
-    listByTableName({ tableName: 't_fuel_card' }).then((res: any) => {
+    listByTableName({ tableName: 't_etc_card' }).then((res: any) => {
       if (res.code != 200) {
         message.error(res.msg);
         setDisplayColumns(etcCardDisplayColumns);
@@ -460,7 +470,7 @@ export default function Index() {
     );
     setDisplayColumns(new_displayColumns);
     const params = {
-      tableName: 't_fuel_analysis',
+      tableName: 't_etc_card',
       columnList: new_displayColumns,
     };
     dynamicTableSave(params).then((res: any) => {
@@ -682,6 +692,7 @@ export default function Index() {
 
           formParams.pageNum = params.current ? params.current : 0;
           formParams.pageSize = params.pageSize ? params.pageSize : 20;
+          setQueryParams(formParams);
           return getEtcCardList(formParams);
         }}
         // request={(params) => {
