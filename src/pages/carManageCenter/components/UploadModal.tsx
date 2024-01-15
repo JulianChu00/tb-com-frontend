@@ -9,18 +9,21 @@ interface uploadProps {
   hideMonth?: boolean;
   uploadVisible: boolean;
   setUploadVisible: (val: boolean) => void;
+  handleImportFile: (val: any) => void;
 }
 const UploadModal: React.FC<uploadProps> = (props) => {
-  const { uploadType, uploadVisible, setUploadVisible, hideMonth } = props;
+  const { uploadType, uploadVisible, setUploadVisible, hideMonth, handleImportFile } = props;
   const [form] = Form.useForm();
 
   const [loading, setLoading] = useState(false);
   const [fileList, setFileList] = useState([]);
-  const [file, setFile] = useState('');
   const handleCancel = () => {
     setUploadVisible(false);
   };
-  const onFinish = (values: any) => {};
+  const onFinish = (values: any) => {
+    const { month, fileList: file } = values;
+    handleImportFile({ month: month.format('YYYYMM'), fileList: file[0] });
+  };
   const normFile = (e: any) => {
     if (Array.isArray(e)) {
       return e;
@@ -30,22 +33,14 @@ const UploadModal: React.FC<uploadProps> = (props) => {
   //   下载模板
   const handleDownload = () => {};
   const options = {
-    onRemove: (file: any) => {
-      const index = fileList.indexOf(file);
-      const newFileList = fileList.slice();
-      newFileList.splice(index, 1);
-      setFileList(newFileList);
-      setFile('');
-    },
     beforeUpload: (file) => {
-      setFileList([file]);
-      setFile(file);
-
       return false;
     },
-    fileList,
+    // action: '/fileStorage/uploadFileBackId',
     name: 'file',
     listType: 'text',
+    maxCount: 1,
+    accept: '.xls,.xlsx',
   };
   return (
     <Modal
@@ -67,8 +62,12 @@ const UploadModal: React.FC<uploadProps> = (props) => {
         {hideMonth ? (
           ''
         ) : (
-          <Form.Item label="选择月份">
-            <DatePicker />
+          <Form.Item
+            label="选择月份"
+            name="month"
+            rules={[{ required: true, message: '请选择月份' }]}
+          >
+            <DatePicker picker="month" />
           </Form.Item>
         )}
 
@@ -77,10 +76,11 @@ const UploadModal: React.FC<uploadProps> = (props) => {
           name="fileList"
           label="上传文件"
           valuePropName="fileList"
+          rules={[{ required: true, message: '请上传附件' }]}
         >
           <Upload {...options}>
             <Button icon={<UploadOutlined />}>上传附件</Button>
-            <span className={styles1.uploadType}>支持扩展名：xls,.xlsx表格文件</span>
+            <span className={styles1.uploadType}>支持扩展名：.xls，.xlsx表格文件</span>
           </Upload>
         </Form.Item>
         <div className={styles1.downLoad} onClick={handleDownload}>

@@ -81,9 +81,13 @@ export const bindEtcCar = async (params: any) => {
 export const unbindEtcCar = async (params: any) => {
   return await apiPost(`/logistics/etcCard/unbindCar`, params);
 };
-// 批量充值金额
+// 批量充值ETC金额
 export const rechargeEtcAmount = async (params: any) => {
   return await apiGet(`/logistics/etcCard/recharge`, params);
+};
+// 查询etc金额
+export const getEtcBalance = async (params: any) => {
+  return await apiGet(`/logistics/etcCard/balance`, params);
 };
 // 过路费记录明细查询
 export const getEtcTollRecordList = async (params: any) => {
@@ -110,4 +114,12 @@ export const getEtcTollAnalysis = async (params: any) => {
 // 过路费分析保存数据
 export const batchEditEtcTollAnalysis = async (params: any) => {
   return await apiPost(`/logistics/etcTollAnalysis/batchEdit`, params);
+};
+// 查询油耗分析列表-小计
+export const getFuelAnalysisGroup = async (params: any) => {
+  return await apiPost(`/logistics/fuelAnalysis/listGroup`, params);
+};
+// 批量修改油耗分析
+export const batchEditFuelAnalysis = async (params: any) => {
+  return await apiPost(`/logistics/fuelAnalysis/batchEdit`, params);
 };

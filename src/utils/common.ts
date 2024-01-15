@@ -2104,6 +2104,393 @@ export const regionCenterFeedDisplayColumns = [
     exportTitle: '当前节点',
   },
 ];
+/** 加油卡管理列表默认显示列 */
+export const fuelCardDisplayColumns = [
+  {
+    key: 'cardNo',
+    title: '卡号',
+    description: '',
+    exportTitle: '卡号',
+  },
+  {
+    key: 'initBalance',
+    title: '期初余额',
+    description: '',
+    exportTitle: '期初余额',
+  },
+  {
+    key: 'cardBalance',
+    title: '预估余额',
+    description: '',
+    exportTitle: '预估余额',
+  },
+  {
+    key: 'cardState',
+    title: '卡状态',
+    description: '',
+    exportTitle: '卡状态',
+  },
+  {
+    key: 'cardPoints',
+    title: '卡内积分',
+    description: '',
+    exportTitle: '卡内积分',
+  },
+  {
+    key: 'plateNumber',
+    title: '所属车辆',
+    description: '',
+    exportTitle: '车牌号码',
+  },
+  {
+    key: 'carType',
+    title: '车型',
+    description: '',
+    exportTitle: '车型',
+  },
+  {
+    key: 'saleCompany',
+    title: '发售公司',
+    description: '',
+    exportTitle: '发售公司',
+  },
+  {
+    key: 'lastCzTransTime',
+    title: '最近一次充值',
+    description: '',
+    exportTitle: '最近一次充值',
+  },
+  {
+    key: 'lastRechargePeriod',
+    title: '最近一次充值时间段',
+    description: '',
+    exportTitle: '最近一次充值时间段',
+  },
+  {
+    key: 'lastJyTransTime',
+    title: '最近一次加油',
+    description: '',
+    exportTitle: '最近一次加油',
+  },
+  {
+    key: 'remark',
+    title: '备注',
+    description: '',
+    exportTitle: '备注',
+  },
+  {
+    key: 'createTime',
+    title: '创建时间',
+    description: '',
+    exportTitle: '创建时间',
+  },
+  {
+    key: 'action',
+    title: '操作',
+    description: '',
+    exportTitle: '操作',
+  }
+];
+/** ETC卡管理列表默认显示列 */
+export const etcCardDisplayColumns = [
+  {
+    key: 'index',
+    title: '序号',
+    description: '',
+    exportTitle: '序号',
+  },
+  {
+    key: 'cardType',
+    title: '卡类型',
+    description: '',
+    exportTitle: '卡类型',
+  },
+  {
+    key: 'cardNo',
+    title: '卡号',
+    description: '',
+    exportTitle: '卡号',
+  },
+  {
+    key: 'cardholder',
+    title: '持卡人',
+    description: '',
+    exportTitle: '持卡人',
+  },
+  {
+    key: 'validityPeriod',
+    title: '有效期',
+    description: '',
+    exportTitle: '有效期',
+  },
+  {
+    key: 'cardState',
+    title: '卡状态',
+    description: '',
+    exportTitle: '卡状态',
+  },
+  {
+    key: 'plateNumber',
+    title: '所属车辆',
+    description: '',
+    exportTitle: '车牌号码',
+  },
+  {
+    key: 'carType',
+    title: '车型',
+    description: '',
+    exportTitle: '车型',
+  },
+  {
+    key: 'remark',
+    title: '备注',
+    description: '',
+    exportTitle: '备注',
+  },
+  {
+    key: 'createTime',
+    title: '创建时间',
+    description: '',
+    exportTitle: '创建时间',
+  },
+  {
+    key: 'action',
+    title: '操作',
+    description: '',
+    exportTitle: '操作',
+  }
+];
+/** 油耗分析列表默认显示列 */
+export const fuelAnalysisDisplayColumns = [
+  {
+    key: 'yearMonth',
+    title: '月份',
+    description: '',
+    exportTitle: '月份',
+  },
+  {
+    key: 'plateNumber',
+    title: '所属车辆',
+    description: '',
+    exportTitle: '车牌号码',
+  },
+  {
+    key: 'carTypeDesc',
+    title: '车型',
+    description: '',
+    exportTitle: '车型',
+  },
+  {
+    key: 'fuelVolume',
+    title: '油箱容积',
+    description: '',
+    exportTitle: '油箱容积',
+  },
+  {
+    key: 'fuelConsumption',
+    title: '标准油耗',
+    description: '',
+    exportTitle: '标准油耗',
+  },
+  {
+    key: 'monthlyTotalBalance',
+    title: '月结对账累计金额',
+    description: '',
+    exportTitle: '月结对账累计金额',
+  },
+  {
+    key: 'monthlyBalance',
+    title: '月结对账余额',
+    description: '',
+    exportTitle: '月结对账余额',
+  },
+  {
+    key: 'fuelVolumeBegin',
+    title: '月初油量',
+    description: '',
+    exportTitle: '月初油量',
+  },
+  {
+    key: 'fuelVolumeImport',
+    title: '加油油量-人工导入',
+    description: '',
+    exportTitle: '加油油量-人工导入',
+  },
+  {
+    key: 'fuelVolumeCalc',
+    title: '加油油量-系统计算',
+    description: '',
+    exportTitle: '加油油量-系统计算',
+  },
+  {
+    key: 'fuelVolumeDiff',
+    title: '加油量差值',
+    description: '',
+    exportTitle: '加油量差值',
+  },
+  {
+    key: 'fuelVolumeCorrect',
+    title: '加油油量-调整',
+    description: '',
+    exportTitle: '加油油量-调整',
+  },
+  {
+    key: 'fuelVolumeLast',
+    title: '加油油量-当月消费',
+    description: '',
+    exportTitle: '加油油量-当月消费',
+  },
+  {
+    key: 'fuelVolumeEnd',
+    title: '月末油量',
+    description: '',
+    exportTitle: '月末油量',
+  },
+  {
+    key: 'mileageBegin',
+    title: '月初公里数',
+    description: '',
+    exportTitle: '月初公里数',
+  },
+  {
+    key: 'mileageEnd',
+    title: '月末公里数',
+    description: '',
+    exportTitle: '月末公里数',
+  },
+  {
+    key: 'mileage',
+    title: '码表公里数',
+    description: '',
+    exportTitle: '码表公里数',
+  },
+  {
+    key: 'fuelConsumption100',
+    title: '百公里油耗',
+    description: '',
+    exportTitle: '百公里油耗',
+  },
+  {
+    key: 'fuelPrice',
+    title: '油价(元/升)',
+    description: '',
+    exportTitle: '油价',
+  },
+  {
+    key: 'petroChinaAmountImport',
+    title: '中石油消费金额-人工导入',
+    description: '',
+    exportTitle: '中石油消费金额-人工导入',
+  },
+  {
+    key: 'petroChinaAmountCalc',
+    title: '中石油消费金额-系统计算',
+    description: '',
+    exportTitle: '中石油消费金额-系统计算',
+  },
+  {
+    key: 'petroChinaAmountCorrect',
+    title: '中石油消费金额-调整',
+    description: '',
+    exportTitle: '中石油消费金额-调整',
+  },
+  {
+    key: 'petroChinaAmountLast',
+    title: '中石油消费金额-当月消费',
+    description: '',
+    exportTitle: '中石油消费金额-当月消费',
+  },
+  {
+    key: 'sinopecAmountImport',
+    title: '中石化消费金额-人工导入',
+    description: '',
+    exportTitle: '中石化消费金额-人工导入',
+  },
+  {
+    key: 'sinopecAmountCalc',
+    title: '中石化消费金额-系统计算',
+    description: '',
+    exportTitle: '中石化消费金额-系统计算',
+  },
+  {
+    key: 'sinopecAmountCorrect',
+    title: '中石化消费金额-调整',
+    description: '',
+    exportTitle: '中石化消费金额-调整',
+  },
+  {
+    key: 'sinopecAmountLast',
+    title: '中石化消费金额-当月消费',
+    description: '',
+    exportTitle: '中石化消费金额-当月消费',
+  },
+  {
+    key: 'cashAmountImport',
+    title: '现金消费金额-人工导入',
+    description: '',
+    exportTitle: '现金消费金额-人工导入',
+  },
+  {
+    key: 'cashAmountCalc',
+    title: '现金消费金额-系统计算',
+    description: '',
+    exportTitle: '现金消费金额-系统计算',
+  },
+  {
+    key: 'cashAmountCorrect',
+    title: '现金消费金额-调整',
+    description: '',
+    exportTitle: '现金消费金额-调整',
+  },
+  {
+    key: 'cashAmountLast',
+    title: '现金消费金额-当月消费',
+    description: '',
+    exportTitle: '现金消费金额-当月消费',
+  },
+  {
+    key: 'pointsAmountImport',
+    title: '积分消费金额-人工导入',
+    description: '',
+    exportTitle: '积分消费金额-人工导入',
+  },
+  {
+    key: 'pointsAmountCalc',
+    title: '积分消费金额-系统计算',
+    description: '',
+    exportTitle: '积分消费金额-系统计算',
+  },
+  {
+    key: 'pointsAmountCorrect',
+    title: '积分消费金额-调整',
+    description: '',
+    exportTitle: '积分消费金额-调整',
+  },
+  {
+    key: 'pointsAmountLast',
+    title: '积分消费金额-当月消费',
+    description: '',
+    exportTitle: '积分消费金额-当月消费',
+  },
+  {
+    key: 'totalAmount',
+    title: '总消费金额',
+    description: '',
+    exportTitle: '总消费金额',
+  },
+  {
+    key: 'remark',
+    title: '备注',
+    description: '',
+    exportTitle: '备注',
+  },
+  {
+    key: 'createTime',
+    title: '创建时间',
+    description: '',
+    exportTitle: '创建时间',
+  },
+]
 /**结算单导出模板字段 */
 /** 生猪 承运商和客户导出模板统一 20231103 */
 export const SETTLE_EXPORT_PIG_COMMON = [
@@ -2239,6 +2626,78 @@ export const SETTLE_EXPORT_CARRIER_FEED = [
   '装货点（猪场/饲料厂名字）',
   '卸货点（猪场名字）',
   '装货日期（司机上传的装货时间）',
+];
+/** 加油卡管理导出模板 */
+export const FUEL_CARD_EXPORT_COMMON = [
+  "卡号",
+  "期初余额",
+  "预估余额",
+  "卡状态",
+  "卡内积分",
+  "车牌号码",
+  "车型",
+  "发售公司",
+  "最近一次充值",
+  "最近一次充值时间段",
+  "最近一次加油",
+  "备注",
+  "创建时间",
+];
+/** ETC卡管理导出模板 */
+export const ETC_CARD_EXPORT_COMMON = [
+  "卡类型",
+  "卡号",
+  "持卡人",
+  "有效期",
+  "卡状态",
+  "车牌号码",
+  "车型",
+  "备注",
+  "创建时间"
+];
+/** 油耗分析导出模板 */
+export const FUELANALYSIS_EXPORT_COMMON = [
+  "月份",
+  "车牌号码",
+  "车型",
+  "运输类型",
+  "油箱容积",
+  "标准油耗",
+  "油箱容积",
+  "月结对账余额",
+  "月结对账累计金额",
+  "月初油量",
+  "加油油量-人工导入",
+  "加油油量-系统计算",
+  "加油量差值",
+  "加油油量-调整",
+  "加油油量-当月消费",
+  "月末油量",
+  "月初公里数",
+  "月末公里数",
+  "码表公里数",
+  "百公里油耗",
+  "油价",
+  "中石油消费金额-人工导入",
+  "中石油消费金额-系统计算",
+  "中石油消费金额-调整",
+  "中石油消费金额-当月消费",
+  "中石化消费金额-人工导入",
+  "中石化消费金额-系统计算",
+  "中石化消费金额-调整",
+  "中石化消费金额-当月消费",
+  "现金消费金额-人工导入",
+  "现金消费金额-系统计算",
+  "现金消费金额-调整",
+  "现金消费金额-当月消费",
+  "积分消费金额-人工导入",
+  "积分消费金额-系统计算",
+  "积分消费金额-调整",
+  "积分消费金额-当月消费",
+  "总消费金额",
+  "备注",
+  "操作人",
+  "创建时间",
 ];
 export const cardStatusColor = {
   正常: '#87d068',
@@ -2560,79 +3019,79 @@ export const gasCardMonthDisplayColumns = [
   },
 ];
 // 过路费分析显示列
-export const tollAnalysisDisplayColumns =[{
+export const tollAnalysisDisplayColumns = [{
   key: 'yearMonth',
   title: '月份',
   description: '',
   exportTitle: '月份',
-},{
+}, {
   key: 'plateNumber',
   title: '所属车辆',
   description: '',
   exportTitle: '所属车辆',
-},{
+}, {
   key: 'carTypeDesc',
   title: '车型',
   description: '',
   exportTitle: '车型',
-},{
+}, {
   key: 'orderTypeDesc',
   title: '业务类型',
   description: '',
   exportTitle: '业务类型',
-},{
+}, {
   key: 'etcAmountImport',
   title: 'ETC消费金额-人工导入',
   description: '',
   exportTitle: 'ETC消费金额-人工导入',
-},{
+}, {
   key: 'etcAmountCalc',
   title: 'ETC消费金额-系统计算',
   description: '',
   exportTitle: 'ETC消费金额-系统计算',
-},{
+}, {
   key: 'etcAmountCorrect',
   title: '人工修正ETC',
   description: '',
   exportTitle: '人工修正ETC',
-},{
+}, {
   key: 'etcAmountLast',
   title: '修正后ETC卡消费金额',
   description: '',
   exportTitle: '修正后ETC卡消费金额',
-},{
+}, {
   key: 'cashAmountCalc',
   title: '现金消费金额-系统计算',
   description: '',
   exportTitle: '现金消费金额-系统计算',
-},{
+}, {
   key: 'cashAmountCorrect',
   title: '人工修正现金',
   description: '',
   exportTitle: '人工修正现金',
-},{
+}, {
   key: 'cashAmountLast',
   title: '修正后现金消费金额',
   description: '',
   exportTitle: '修正后现金消费金额',
-},{
+}, {
   key: 'mileage',
   title: '码表公里数',
   description: '',
   exportTitle: '码表公里数',
-},{
+}, {
   key: 'unitCost',
   title: '单位ETC成本',
   description: '',
   exportTitle: '单位ETC成本',
-},{
+}, {
   key: 'remark',
   title: '备注',
   description: '',
   exportTitle: '备注',
-},{
+}, {
   key: 'createTime',
   title: '创建时间',
   description: '',
   exportTitle: '创建时间',
-}] 
+}]

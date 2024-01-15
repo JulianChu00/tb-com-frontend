@@ -186,9 +186,13 @@ const AddForm: React.FC<addFromProps> = (props) => {
               name="mainCardNo"
               labelCol={{ span: 6 }}
               wrapperCol={{ span: 18 }}
-              rules={[{ required: true }]}
             >
-              <Select options={[{ value: '11', label: 'sss' }]} placeholder="请选择" allowClear />
+              <Select
+                disabled={true}
+                options={[{ value: '11', label: 'sss' }]}
+                placeholder="请选择"
+                allowClear
+              />
             </Form.Item>
           </Col>
           <Col span={12}>
