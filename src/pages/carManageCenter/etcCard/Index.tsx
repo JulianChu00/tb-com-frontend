@@ -8,7 +8,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { ActionType } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
-import { cardStatusColor, DATE_RANGE, PAGE_PROPS } from '@/utils/common';
+import {
+  cardStatusColor,
+  DATE_RANGE,
+  etcCardDisplayColumns,
+  ETC_CARD_EXPORT_COMMON,
+  PAGE_PROPS,
+} from '@/utils/common';
 import {
   Button,
   Form,
@@ -26,16 +32,19 @@ import styles from '../carManage.less';
 import commonStyles from '@/pages/commonStyle.less';
 import BindCar from '../components/BindCar';
 import AddForm from './AddForm';
-import { getFormatDate } from '@/utils/utils';
+import { exportData, getCurrentDate, getFormatDate, hideColumns } from '@/utils/utils';
 import { getCarList } from '@/services/Basic';
 import {
   bindEtcCar,
   delEtcCard,
+  getEtcBalance,
   getEtcCardList,
   rechargeEtcAmount,
   unbindEtcCar,
 } from '@/services/CarCenter';
 import type { ProFormInstance } from '@ant-design/pro-form';
+import { dynamicTableSave, listByTableName } from '@/services/Logistics';
+import { differenceBy, differenceWith } from 'lodash';
 const { confirm } = Modal;
 export default function Index() {
   const [form] = Form.useForm();
@@ -57,8 +66,11 @@ export default function Index() {
   const [allPlateNumber, setAllPlateNumber] = useState([]); // 所有车牌号
   const [searchLoading, setSearchLoading] = useState(false); // 所有车牌号loading
   const [fuelCardStateOptions, setFuelCardStateOptions] = useState([]);
+  const [carTypeOptions, setCarTypeOptions] = useState([]);
   const [actionType, setActionType] = useState('add');
   const [curRowItem, setCurRowItem] = useState({}); // 需要绑定车辆的选中数据
+  const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
+  const [queryParams, setQueryParams] = useState<any>({}); //查询参数
 
   const columns = [
     {
@@ -68,6 +80,7 @@ export default function Index() {
       search: false,
       width: 60,
       ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'index'),
       render: (_, record, $index) => {
         return <span>{$index + 1}</span>;
       },
@@ -78,10 +91,12 @@ export default function Index() {
       key: 'cardType',
       dataIndex: 'cardType',
       valueType: 'select',
-      valueEnum: {
-        1: '记账卡',
-        2: '储值卡（借记卡）',
-        3: '信用卡联名通行卡',
+      fieldProps: {
+        options: carTypeOptions,
+        fieldNames: { label: 'dictLabel', value: 'dictValue' },
+        showSearch: true,
+        filterOption: (input, option) =>
+          (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
       },
       hideInTable: true,
       width: 120,
@@ -95,6 +110,7 @@ export default function Index() {
       width: 160,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'cardNo'),
     },
     {
       title: '持卡人',
@@ -116,6 +132,7 @@ export default function Index() {
       width: 120,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'validityPeriod'),
       render: (text: any, { validityPeriodStart, validityPeriodEnd }: any) => {
         if (!validityPeriodStart && !validityPeriodEnd) {
           return <span>-</span>;
@@ -144,6 +161,7 @@ export default function Index() {
       width: 90,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'cardState'),
       render: (text: number, { cardState }) => {
         // 正常：#87d068、挂失:#f50、注销:default，
         return <span style={{ color: cardStatusColor[cardState] }}>{cardState}</span>;
@@ -165,6 +183,7 @@ export default function Index() {
       width: 100,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'plateNumber'),
       render: (_, record) => {
         if (record.plateNumber) {
           return <span>{record.plateNumber}</span>;
@@ -192,6 +211,7 @@ export default function Index() {
       width: 100,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'carTypeDesc'),
     },
     {
       title: '最近一次使用',
@@ -201,6 +221,7 @@ export default function Index() {
       width: 100,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'lastUseTime'),
       render: (text: any, { lastUseTime }: any) => {
         if (!lastUseTime) {
           return <span>-</span>;
@@ -223,6 +244,7 @@ export default function Index() {
       width: 120,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'remark'),
     },
     {
       title: '创建时间',
@@ -235,6 +257,7 @@ export default function Index() {
       width: 100,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'createTime'),
       render: (text: any, { createTime }: any) => {
         if (!createTime) {
           return <span>-</span>;
@@ -258,6 +281,7 @@ export default function Index() {
       ellipsis: true,
       align: 'center',
       fixed: 'right',
+      hideInTable: hideColumns(displayColumns, 'action'),
       render: () => {
         return (
           <>
@@ -269,11 +293,27 @@ export default function Index() {
       },
     },
   ];
+  const getDisplayCol = () => {
+    listByTableName({ tableName: 't_etc_card' }).then((res: any) => {
+      if (res.code != 200) {
+        message.error(res.msg);
+        setDisplayColumns(etcCardDisplayColumns);
+        return;
+      }
+      const disCol = res.rows?.length ? res.rows : etcCardDisplayColumns;
+      setDisplayColumns(disCol);
+      const hideCol: any = differenceBy(etcCardDisplayColumns, disCol, 'key')?.map(
+        (val) => val.key,
+      );
+      setTargetKeys(hideCol);
+    });
+  };
   // 获取字典
   const getListByDict = () => {
     const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
-    const { fuel_card_state = [] } = allDicts;
+    const { fuel_card_state = [], card_type = [] } = allDicts;
     setFuelCardStateOptions(fuel_card_state);
+    setCarTypeOptions(card_type);
   };
   const getAllCar = () => {
     setSearchLoading(true);
@@ -288,6 +328,7 @@ export default function Index() {
       });
   };
   useEffect(() => {
+    getDisplayCol();
     getListByDict();
     getAllCar();
   }, []);
@@ -424,8 +465,50 @@ export default function Index() {
   };
   const onTransferChange = (nextTargetKeys: string[]) => {
     setTargetKeys(nextTargetKeys);
+    const new_displayColumns = etcCardDisplayColumns.filter(
+      (val) => !nextTargetKeys.includes(val.key),
+    );
+    setDisplayColumns(new_displayColumns);
+    const params = {
+      tableName: 't_etc_card',
+      columnList: new_displayColumns,
+    };
+    dynamicTableSave(params).then((res: any) => {
+      if (res.code !== 200) {
+        message.error(res.msg);
+        return;
+      }
+      message.success(res.msg);
+    });
   };
-  const downLoadData = () => {};
+  const downLoadData = () => {
+    const targetItem = etcCardDisplayColumns.filter((val: any) => targetKeys.includes(val.key));
+    const new_list = differenceWith(
+      ETC_CARD_EXPORT_COMMON,
+      targetItem,
+      (arrVal: any, othVal: any) => othVal.exportTitle.split(',').some((it: any) => it === arrVal),
+    );
+    const params = queryParams;
+    params.pageSize = 99999999;
+    params.pageNum = 1;
+    params.columnList = new_list;
+    setExportLoading(true);
+    // const params = queryParams;
+    // if (selectRowItem && selectRowItem.length) {
+    //   params = {
+    //     settleIdList: selectRowItem.join(','),
+    //     columnList: new_list,
+    //   };
+    // }
+    exportData(
+      '/logistics/fuelAnalysis/exportGroup',
+      { ...queryParams },
+      setExportLoading,
+      `加油卡管理-${getCurrentDate('MMDD')}.xlsx`,
+      'post',
+    );
+  };
+
   const addFormProps = {
     addFormVisible,
     editItem: selectRowItem,
@@ -523,7 +606,7 @@ export default function Index() {
               showCancel={false}
               title={
                 <Transfer
-                  dataSource={columns}
+                  dataSource={etcCardDisplayColumns}
                   listStyle={{ height: 470, width: 220 }}
                   titles={['显示列', '隐藏列']}
                   targetKeys={targetKeys}
@@ -609,6 +692,7 @@ export default function Index() {
 
           formParams.pageNum = params.current ? params.current : 0;
           formParams.pageSize = params.pageSize ? params.pageSize : 20;
+          setQueryParams(formParams);
           return getEtcCardList(formParams);
         }}
         // request={(params) => {

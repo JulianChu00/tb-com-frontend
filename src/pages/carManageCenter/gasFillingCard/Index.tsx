@@ -1,13 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ProTable from '@ant-design/pro-table';
-import { cardStatusColor, DATE_RANGE, PAGE_PROPS, saleCompanyColor } from '@/utils/common';
+import {
+  cardStatusColor,
+  DATE_RANGE,
+  fuelCardDisplayColumns,
+  FUEL_CARD_EXPORT_COMMON,
+  PAGE_PROPS,
+  saleCompanyColor,
+} from '@/utils/common';
 import { Button, Popconfirm, Space, Tooltip, Transfer, Modal, Tag, message } from 'antd';
 import { ExclamationCircleOutlined, SettingOutlined } from '@ant-design/icons';
 import styles from '../carManage.less';
 import AddForm from './AddForm';
 import BindCar from '../components/BindCar';
 import UploadModal from '../components/UploadModal';
-import { getFormatDate } from '@/utils/utils';
+import { exportData, getCurrentDate, getFormatDate, hideColumns } from '@/utils/utils';
 import type { ActionType } from '@ant-design/pro-table';
 import {
   addFuelCard,
@@ -19,6 +26,9 @@ import {
 } from '@/services/CarCenter';
 import type { ProFormInstance } from '@ant-design/pro-form';
 import { getCarList, getDriverBindInfo } from '@/services/Basic';
+import { dynamicTableSave, listByTableName } from '@/services/Logistics';
+import type { TransferItem } from 'antd/lib/transfer';
+import { differenceBy, differenceWith } from 'lodash';
 const { confirm } = Modal;
 export default function Index() {
   const ref = useRef<ActionType>();
@@ -40,6 +50,8 @@ export default function Index() {
   const [curRowItem, setCurRowItem] = useState({}); // 需要绑定车辆的选中数据
   const [balance, setBalance] = useState({}); // 需要绑定车辆的选中数据
   const [saleCompanyOptions, setSaleCompanyOptions] = useState([]);
+  const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
+  const [queryParams, setQueryParams] = useState<any>({}); //查询参数
 
   const columns = [
     {
@@ -49,6 +61,7 @@ export default function Index() {
       width: 160,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'cardNo'),
     },
     {
       title: '期初余额',
@@ -58,6 +71,7 @@ export default function Index() {
       width: 90,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'initBalance'),
       render: (_, { initBalance }) => {
         return <span style={{ color: '#1f87f5', fontWeight: 600 }}>{initBalance || '-'}</span>;
       },
@@ -75,6 +89,7 @@ export default function Index() {
       width: 90,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'costAmount'),
       render: (_, { costAmount }) => {
         return <span style={{ color: '#1f87f5', fontWeight: 600 }}>{costAmount || '-'}</span>;
       },
@@ -87,6 +102,7 @@ export default function Index() {
       width: 90,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'cardBalance'),
       render: (_, { cardBalance }) => {
         return <span style={{ color: '#1f87f5', fontWeight: 600 }}>{cardBalance || '-'}</span>;
       },
@@ -106,6 +122,7 @@ export default function Index() {
       width: 90,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'cardState'),
       render: (text: number, { cardState }) => {
         // 正常：#87d068、挂失:#f50、注销:default，
         return <span style={{ color: cardStatusColor[cardState] }}>{cardState}</span>;
@@ -119,6 +136,7 @@ export default function Index() {
       width: 90,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'cardPoints'),
     },
     {
       title: '所属车辆',
@@ -136,6 +154,7 @@ export default function Index() {
       width: 100,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'plateNumber'),
       render: (_, record) => {
         if (record.plateNumber) {
           return <span>{record.plateNumber}</span>;
@@ -160,9 +179,10 @@ export default function Index() {
       key: 'carType',
       search: false,
       dataIndex: 'carType',
-      width: 100,
+      width: 120,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'carType'),
     },
     {
       title: '发售公司',
@@ -179,6 +199,7 @@ export default function Index() {
       width: 90,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'saleCompany'),
       render: (text: number, { saleCompany }) => {
         // 正常：#87d068、挂失:#f50、注销:default，
         return <Tag color={saleCompanyColor[saleCompany]}>{saleCompany}</Tag>;
@@ -192,6 +213,7 @@ export default function Index() {
       width: 110,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'lastCzTransTime'),
       render: (text: any, { lastCzTransTime }: any) => {
         if (!lastCzTransTime) {
           return <span>-</span>;
@@ -219,6 +241,7 @@ export default function Index() {
       width: 110,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'lastRechargePeriod'),
       render: (text: any, { rechargeStartTime, rechargeEndTime }: any) => {
         if (!rechargeStartTime && !rechargeEndTime) {
           return <span>-</span>;
@@ -241,6 +264,7 @@ export default function Index() {
       width: 110,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'lastJyTransTime'),
       render: (text: any, { lastJyTransTime }: any) => {
         if (!lastJyTransTime) {
           return <span>-</span>;
@@ -263,6 +287,7 @@ export default function Index() {
       width: 120,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'remark'),
     },
     {
       title: '创建时间',
@@ -275,6 +300,7 @@ export default function Index() {
       width: 100,
       ellipsis: true,
       align: 'center',
+      hideInTable: hideColumns(displayColumns, 'createTime'),
       render: (text: any, { createTime }: any) => {
         if (!createTime) {
           return <span>-</span>;
@@ -311,6 +337,7 @@ export default function Index() {
       ellipsis: true,
       align: 'center',
       fixed: 'right',
+      hideInTable: hideColumns(displayColumns, 'action'),
       render: () => {
         return (
           <>
@@ -325,11 +352,41 @@ export default function Index() {
       },
     },
   ];
+  const getDisplayCol = () => {
+    listByTableName({ tableName: 't_fuel_card' }).then((res: any) => {
+      if (res.code != 200) {
+        message.error(res.msg);
+        setDisplayColumns(fuelCardDisplayColumns);
+        return;
+      }
+      const disCol = res.rows?.length ? res.rows : fuelCardDisplayColumns;
+      setDisplayColumns(disCol);
+      const hideCol: any = differenceBy(fuelCardDisplayColumns, disCol, 'key')?.map(
+        (val) => val.key,
+      );
+      setTargetKeys(hideCol);
+    });
+  };
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数据
   };
   const onTransferChange = (nextTargetKeys: string[]) => {
     setTargetKeys(nextTargetKeys);
+    const new_displayColumns = fuelCardDisplayColumns.filter(
+      (val) => !nextTargetKeys.includes(val.key),
+    );
+    setDisplayColumns(new_displayColumns);
+    const params = {
+      tableName: 't_fuel_card',
+      columnList: new_displayColumns,
+    };
+    dynamicTableSave(params).then((res: any) => {
+      if (res.code !== 200) {
+        message.error(res.msg);
+        return;
+      }
+      message.success(res.msg);
+    });
   };
   // 获取字典
   const getListByDict = () => {
@@ -360,11 +417,38 @@ export default function Index() {
     });
   };
   useEffect(() => {
+    getDisplayCol();
     getListByDict();
     getAllCar();
     queryMerSumBalance();
   }, []);
-  const downLoadData = () => {};
+  const downLoadData = () => {
+    const targetItem = fuelCardDisplayColumns.filter((val: any) => targetKeys.includes(val.key));
+    const new_list = differenceWith(
+      FUEL_CARD_EXPORT_COMMON,
+      targetItem,
+      (arrVal: any, othVal: any) => othVal.exportTitle.split(',').some((it: any) => it === arrVal),
+    );
+    const params = queryParams;
+    params.pageSize = 99999999;
+    params.pageNum = 1;
+    params.columnList = new_list;
+    setExportLoading(true);
+    // const params = queryParams;
+    // if (selectRowItem && selectRowItem.length) {
+    //   params = {
+    //     settleIdList: selectRowItem.join(','),
+    //     columnList: new_list,
+    //   };
+    // }
+    exportData(
+      '/logistics/fuelAnalysis/exportGroup',
+      { ...queryParams },
+      setExportLoading,
+      `加油卡管理-${getCurrentDate('MMDD')}.xlsx`,
+      'post',
+    );
+  };
   const handleUnBind = () => {
     if (!selectRowItem?.length) {
       message.error('请至少勾选一条数据');
@@ -529,6 +613,7 @@ export default function Index() {
 
           formParams.pageNum = params.current ? params.current : 0;
           formParams.pageSize = params.pageSize ? params.pageSize : 20;
+          setQueryParams(formParams);
           return getFuelCardList(formParams);
         }}
         toolBarRender={() => [
@@ -551,7 +636,7 @@ export default function Index() {
               showCancel={false}
               title={
                 <Transfer
-                  dataSource={columns}
+                  dataSource={fuelCardDisplayColumns}
                   listStyle={{ height: 470, width: 220 }}
                   titles={['显示列', '隐藏列']}
                   targetKeys={targetKeys}
