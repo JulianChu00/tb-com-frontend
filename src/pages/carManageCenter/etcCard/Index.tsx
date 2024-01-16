@@ -284,10 +284,15 @@ export default function Index() {
       align: 'center',
       fixed: 'right',
       hideInTable: hideColumns(displayColumns, 'action'),
-      render: () => {
+      render: (_, { cardNo }) => {
         return (
           <>
-            <Button type="link" size="small">
+            <Button
+              type="link"
+              size="small"
+              href={`${location.origin}/#/carCenter/roadTollMonthly?cardNo=${cardNo}`}
+              target="_blank"
+            >
               交易记录
             </Button>
           </>
@@ -661,11 +666,15 @@ export default function Index() {
             <Space size="large">
               <div>
                 <span className={styles.statisticTitle}>总消费金额：</span>
-                <span className={styles.statisticValue}>{balance?.sumEtcToll || 0}</span>
+                <span className={styles.statisticValue}>
+                  {balance?.cardBalanceVo?.sumEtcToll || 0}
+                </span>
               </div>
               <div>
                 <span className={styles.statisticTitle}>储值账户余额：</span>
-                <span className={styles.statisticValue}>{balance?.sumRemainBalance || 0}</span>
+                <span className={styles.statisticValue}>
+                  {balance?.cardBalanceVo?.sumRemainBalance || 0}
+                </span>
               </div>
             </Space>
           </Space>
@@ -697,21 +706,9 @@ export default function Index() {
           formParams.pageSize = params.pageSize ? params.pageSize : 20;
           setQueryParams(formParams);
           const result = await getEtcCardList(formParams);
-          setBalance(result?.extData || {});
+          setBalance(result?.exData || {});
           return result;
         }}
-        // request={(params) => {
-        //     setLoading(true);
-        //     const {
-        //       current,
-        //       pageSize,
-        //     } = params;
-        //     const newParams = {
-        //       pageNum: current,
-        //       pageSize,
-        //     };
-        //     return queryAuditList(newParams);
-        //   }}
       />
     </>
   );

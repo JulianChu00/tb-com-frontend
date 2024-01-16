@@ -8,26 +8,17 @@ import { addFuelCard, editFuelCard } from '@/services/CarCenter';
 interface addFromProps {
   addFormVisible: boolean;
   editItem: any;
-  setEditItem: (val: any) => void;
   setAddFormVisible: (val: boolean) => void;
   refreshData: () => void;
   allPlateNumber: any[];
-  handleFormSubmit: (val: any, type: any) => void;
   actionType: string;
   refreshData: () => void;
 }
 
 const AddForm: React.FC<addFromProps> = (props) => {
   const [form] = Form.useForm();
-  const {
-    addFormVisible,
-    setAddFormVisible,
-    editItem,
-    allPlateNumber,
-    handleFormSubmit,
-    actionType,
-    refreshData,
-  } = props;
+  const { addFormVisible, setAddFormVisible, editItem, allPlateNumber, actionType, refreshData } =
+    props;
   const [loading, setLoading] = useState(false);
   const [fileList, setFileList] = useState([]);
   const [saleCompanyOptions, setSaleCompanyOptions] = useState([]);

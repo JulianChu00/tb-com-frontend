@@ -39,6 +39,7 @@ import {
   getMomentDate,
   getResidueHeightByDOMRect,
   hideColumns,
+  replaceRouteUrl,
   useCallbackState,
 } from '@/utils/utils';
 import PaginationIndex from '@/pages/expense/components/PaginationIndex';
@@ -52,10 +53,12 @@ import {
 import { cloneDeep, differenceBy, differenceWith, filter } from 'lodash';
 import { dynamicTableSave, listByTableName } from '@/services/Logistics';
 import type { TransferItem } from 'antd/lib/transfer';
+import type { ProFormInstance } from '@ant-design/pro-form';
 const { confirm } = Modal;
-export default function Index() {
+export default function Index(props: any) {
   const ref = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
+  const { cardNo } = props.location.query; // url传递的参数
   const [loading, setLoading] = useState(false);
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [targetKeys, setTargetKeys] = useState([]);
@@ -139,7 +142,6 @@ export default function Index() {
               value={getMomentDate(record.yearMonth)}
               style={{ width: '100%' }}
               onChange={(date: any, dateString: string) => {
-                console.log(dateString);
                 handleInputChange(dateString, 'yearMonth', record.id);
               }}
             />
@@ -240,7 +242,6 @@ export default function Index() {
               options={transTypeOptions}
               fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
               onChange={(value) => {
-                console.log(value);
                 handleInputChange(value, 'transTypeCode', id);
               }}
             />
@@ -350,7 +351,6 @@ export default function Index() {
               options={dataSourceOptions}
               fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
               onChange={(value) => {
-                console.log(value);
                 handleInputChange(value, 'dataSourceCode', id);
               }}
             />
@@ -452,7 +452,6 @@ export default function Index() {
   // 组织查询、导出参数
   const getQueryParams = (pageProps?: any) => {
     const formParams = formRef?.current?.getFieldsValue() || {};
-    console.log(formParams);
     // 查询条件删除前后多余空格
     for (const key in formParams) {
       formParams[key] =
@@ -476,7 +475,6 @@ export default function Index() {
   };
   // 查询列表
   const queryDataList = (pageProps?: any) => {
-    console.log('查询');
     setLoading(true);
     const queryParams = getQueryParams(pageProps);
 
@@ -535,6 +533,14 @@ export default function Index() {
       setYData(getResidueHeightByDOMRect());
     }, 0);
   }, []);
+  useEffect(() => {
+    if (cardNo) {
+      formRef.current?.setFieldsValue({ cardNo });
+      formRef.current?.submit();
+      replaceRouteUrl();
+      refreshData();
+    }
+  }, [cardNo]);
   // 鼠标离开事件
   const handleMouseLeave = (record: any) => {
     const new_currentRow = {
@@ -559,7 +565,6 @@ export default function Index() {
   };
   // 保存数据接口-重算
   const handleSaveData = (data: any[], callback?: any) => {
-    console.log('保存数据');
     setLoading(true);
     return editEtcTollSettleTransList(data)
       .then((res: any) => {
@@ -660,7 +665,6 @@ export default function Index() {
     });
   };
   const handleDelete = () => {
-    console.log('删除数据');
     setLoading(true);
     const params = selectRowItem.map((val: any) => val.id);
     delEtcTollSettleTransList(params)

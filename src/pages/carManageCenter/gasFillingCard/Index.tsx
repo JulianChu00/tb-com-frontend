@@ -340,13 +340,23 @@ export default function Index() {
       align: 'center',
       fixed: 'right',
       hideInTable: hideColumns(displayColumns, 'action'),
-      render: () => {
+      render: (_, { cardNo }) => {
         return (
           <>
-            <Button type="link" size="small">
+            <Button
+              type="link"
+              size="small"
+              href={`${location.origin}/#/carCenter/gasFillingRecord?cardNo=${cardNo}`}
+              target="_blank"
+            >
               加油记录
             </Button>
-            <Button type="link" size="small">
+            <Button
+              type="link"
+              size="small"
+              href={`${location.origin}/#/carCenter/gasCardMonthStatement?cardNo=${cardNo}`}
+              target="_blank"
+            >
               交易记录
             </Button>
           </>
@@ -552,7 +562,6 @@ export default function Index() {
     setImportLoading(true);
     fuelCardImport(data.formData)
       .then((res: any) => {
-        console.log(res);
         if (res.code !== 200) {
           message.error(res.msg);
           return;
@@ -622,13 +631,20 @@ export default function Index() {
           setSelectRowKey([]);
           setLoading(true);
           const formParams = { ...formRef?.current?.getFieldsValue() };
+          if (formParams.assignDate) {
+            formParams.rechargeStartTime =
+              getFormatDate(formParams.assignDate[0], 'YYYY-MM-DD') + ' 00:00:00';
+            formParams.rechargeEndTime =
+              getFormatDate(formParams.assignDate[1], 'YYYY-MM-DD') + ' 23:59:59';
+          }
           if (formParams.createTime) {
-            formParams.unloadingTimeStart =
+            formParams.createTimeStart =
               getFormatDate(formParams.createTime[0], 'YYYY-MM-DD') + ' 00:00:00';
-            formParams.unloadingTimeEnd =
+            formParams.createTimeEnd =
               getFormatDate(formParams.createTime[1], 'YYYY-MM-DD') + ' 23:59:59';
           }
           if (formParams.createTime) delete formParams.createTime;
+          if (formParams.assignDate) delete formParams.assignDate;
 
           formParams.pageNum = params.current ? params.current : 0;
           formParams.pageSize = params.pageSize ? params.pageSize : 20;
