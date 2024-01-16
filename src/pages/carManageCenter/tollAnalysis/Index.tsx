@@ -3,7 +3,7 @@
  * @Description: 过路费记录明细
  * @Autor: zsf
  * @Date: 2023-12-21 14:12:06
- * @LastEditTime: 2024-01-12 17:19:58
+ * @LastEditTime: 2024-01-15 14:29:36
  */
 import React, { useEffect, useState, useRef } from 'react';
 import ProTable from '@ant-design/pro-table';
@@ -18,6 +18,8 @@ import {
   message,
   InputNumber,
   DatePicker,
+  Row,
+  Col,
 } from 'antd';
 import { SettingOutlined } from '@ant-design/icons';
 import AddForm from './AddForm';
@@ -29,6 +31,7 @@ import {
   getCurrentDate,
   getFormatDate,
   getMomentDate,
+  hideColumns,
   useCallbackState,
 } from '@/utils/utils';
 import { ActionType, ProFormInstance } from '@ant-design/pro-components';
@@ -38,19 +41,14 @@ import { getCarList } from '@/services/Basic';
 import { differenceBy, filter, differenceWith } from 'lodash';
 import type { TransferItem } from 'antd/lib/transfer';
 import { dynamicTableSave, listByTableName } from '@/services/Logistics';
-import { tollAnalysisDisplayColumns } from '@/utils/common';
+import { tollAnalysisDisplayColumns, CARCENTER_EXPORT_TOLL_ANALYSIS } from '@/utils/common';
 export default function Index() {
   const formRef = useRef<ProFormInstance>(); //表格表单
   const ref = useRef<ActionType>();
   const [editRowkey, setEditRowkey] = useState(''); //移入行标记
-
   const [loading, setLoading] = useState(false);
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [targetKeys, setTargetKeys] = useState([]);
-  const [addFormVisible, setAddFormVisible] = useState(false); //新增/编辑弹窗
-  const [bindCarVisible, setBindCarVisible] = useState(false); //绑定车辆弹窗
-  const [editItem, setEditItem] = useState(false);
-  const [imgVisible, setImgVisible] = useState(false); //加油图片预览
   const [uploadVisible, setUploadVisible] = useState(false); //导入
   const [uploadType, setUploadType] = useState(''); //导入类型
   const [initTableData, setInitTableData] = useState<any[]>([]); //初始化获取的表格数据
@@ -72,7 +70,6 @@ export default function Index() {
       title: '月份',
       key: 'yearMonth',
       dataIndex: 'yearMonth',
-      search: false,
       width: 120,
       ellipsis: true,
       valueType: 'dateRange',
@@ -82,6 +79,8 @@ export default function Index() {
         format: 'YYYY-MM',
         ranges: { ...DATE_RANGE },
       },
+      hideInTable: hideColumns(displayColumns, 'yearMonth'),
+
       render: (text: string, { yearMonth, id }) => {
         if (id === editRowkey) {
           return (
@@ -106,6 +105,8 @@ export default function Index() {
       valueType: 'select',
       width: 120,
       ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'plateNumber'),
+
       fieldProps: {
         showSearch: true,
         filterOption: (input: any, option: any) => {
@@ -117,6 +118,41 @@ export default function Index() {
           value: 'plateNumber',
         },
       },
+      render: (text: string, record: any) => {
+        const { cardList } = record;
+        return (
+          <Tooltip
+            overlayInnerStyle={{
+              width: 200,
+            }}
+            title={
+              Array.isArray(cardList)
+                ? cardList.map((it: any) => {
+                    return (
+                      <Row key={it.cardNo}>
+                        <Col span={20}>
+                          {it.saleCompany}:{it.cardNo}
+                        </Col>
+                        <Col
+                          style={{ cursor: 'pointer' }}
+                          span={4}
+                          onClick={() => {
+                            window.navigator.clipboard.writeText(it.cardNo);
+                            message.success('复制成功');
+                          }}
+                        >
+                          复制
+                        </Col>
+                      </Row>
+                    );
+                  })
+                : ''
+            }
+          >
+            <span>{record.plateNumber}</span>
+          </Tooltip>
+        );
+      },
     },
     {
       title: '车型',
@@ -125,6 +161,7 @@ export default function Index() {
       dataIndex: 'carTypeDesc',
       width: 120,
       ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'carTypeDesc'),
     },
     {
       title: '业务类型',
@@ -133,12 +170,14 @@ export default function Index() {
       width: 120,
       ellipsis: true,
       search: false,
+      hideInTable: hideColumns(displayColumns, 'orderTypeDesc'),
     },
     {
       title: 'ETC消费金额-人工导入',
       key: 'etcAmountImport',
       search: false,
       dataIndex: 'etcAmountImport',
+      hideInTable: hideColumns(displayColumns, 'etcAmountImport'),
 
       width: 120,
       render: (text: number, { id, etcAmountImport }) => {
@@ -165,6 +204,7 @@ export default function Index() {
       formItemProps: { label: '站点' },
       search: false,
       width: 120,
+      hideInTable: hideColumns(displayColumns, 'etcAmountCalc'),
     },
     {
       title: '人工修正ETC',
@@ -173,6 +213,8 @@ export default function Index() {
       search: false,
       width: 120,
       ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'etcAmountCorrect'),
+
       render: (text: number, { id, etcAmountCorrect }) => {
         if (id === editRowkey) {
           return (
@@ -187,7 +229,16 @@ export default function Index() {
             />
           );
         }
-        return <span>{text}</span>;
+        return (
+          <span
+            style={{
+              color: text && Number(text) > 0 ? '#098209' : '#b7003b',
+              fontWeight: 'bold',
+            }}
+          >
+            {text}
+          </span>
+        );
       },
     },
     {
@@ -196,6 +247,7 @@ export default function Index() {
       search: false,
       dataIndex: 'etcAmountLast',
       width: 120,
+      hideInTable: hideColumns(displayColumns, 'etcAmountLast'),
     },
     {
       title: '现金消费金额-系统计算',
@@ -203,6 +255,7 @@ export default function Index() {
       dataIndex: 'cashAmountCalc',
       search: false,
       width: 120,
+      hideInTable: hideColumns(displayColumns, 'cashAmountCalc'),
     },
     {
       title: '人工修正现金',
@@ -211,6 +264,8 @@ export default function Index() {
       dataIndex: 'cashAmountCorrect',
       width: 120,
       ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'cashAmountCorrect'),
+
       render: (text: number, { id, cashAmountCorrect }) => {
         if (id === editRowkey) {
           return (
@@ -235,24 +290,25 @@ export default function Index() {
       search: false,
       align: 'right',
       width: 120,
+      hideInTable: hideColumns(displayColumns, 'cashAmountLast'),
     },
     {
       title: '码表公里数',
       key: 'mileage',
       dataIndex: 'mileage',
-      valueType: 'select',
       width: 120,
       search: false,
       ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'mileage'),
     },
     {
       title: '单位ETC成本',
       key: 'unitCost',
       dataIndex: 'unitCost',
-      valueType: 'select',
       width: 120,
       search: false,
       ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'unitCost'),
     },
     {
       title: '备注',
@@ -261,20 +317,22 @@ export default function Index() {
       dataIndex: 'remark',
       width: 120,
       ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'remark'),
     },
     {
       title: '操作人',
       key: 'operatorName',
       dataIndex: 'operatorName',
-      width: 120,
+      width: 200,
       ellipsis: true,
-      hideInTable: true,
+      hideInTable: hideColumns(displayColumns, 'operatorName'),
     },
     {
       title: '创建时间',
       key: 'createTime',
       dataIndex: 'createTime',
       valueType: 'dateRange',
+      hideInTable: hideColumns(displayColumns, 'createTime'),
       fieldProps: {
         ranges: { ...DATE_RANGE },
       },
@@ -459,18 +517,17 @@ export default function Index() {
     const targetItem = tollAnalysisDisplayColumns.filter((val: any) =>
       targetKeys.includes(val.key),
     );
-    const exportColumn = displayColumns.map((it) => it.title);
-    const new_list = differenceWith(exportColumn, targetItem, (arrVal: any, othVal: any) =>
-      othVal.exportTitle.split(',').some((it: any) => it === arrVal),
+    const new_list = differenceWith(
+      CARCENTER_EXPORT_TOLL_ANALYSIS,
+      targetItem,
+      (arrVal: any, othVal: any) => othVal.exportTitle.split(',').some((it: any) => it === arrVal),
     );
-    const newParams = getQueryParams({
-      pageNum: 0,
-      pageSize: 0,
-    });
+    const newParams = getQueryParams();
+
     setExportLoading(true);
     exportData(
       '/logistics/etcTollAnalysis/exportGroup',
-      { ...newParams, columnList: new_list },
+      { ...newParams, columnList: new_list, pageNum: 0, pageSize: 0 },
       setExportLoading,
       `过路费分析-${getCurrentDate('MMDD')}.xlsx`,
       'post',
@@ -540,6 +597,11 @@ export default function Index() {
         onReset={handleReset}
         options={false}
         rowKey="id"
+        pagination={false}
+        postData={(item) => {
+          setLoading(false);
+          return item;
+        }}
         rowSelection={{
           ...rowSelection,
           type: 'checkbox',
