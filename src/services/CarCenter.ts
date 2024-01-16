@@ -147,3 +147,7 @@ export const delEtcTollSettleTransList = async (params: any) => {
 export const fuelCardImport = async (params: any) => {
   return await apiPost(`/logistics/fuelCard/import`, params);
 };
+// 油耗分析导入
+export const fuelAnalysisImport = async (params: any) => {
+  return await apiPost(`/logistics/fuelAnalysis/batchImport`, params);
+};

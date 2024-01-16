@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
-import { Modal, Form, Upload, Button, DatePicker, Divider } from 'antd';
+import { Modal, Form, Upload, Button, DatePicker, Divider, message } from 'antd';
 import { UploadOutlined } from '@ant-design/icons';
 import styles from '@/pages/commonStyle.less';
 import styles1 from './upload.less';
+import { getModelFile } from '@/services/Logistics';
+import { downloadUrl } from '@/utils/utils';
 
 interface uploadProps {
   uploadType?: string;
@@ -11,6 +13,7 @@ interface uploadProps {
   importLoading?: boolean;
   setUploadVisible: (val: boolean) => void;
   handleImportFile: (val: any) => void;
+  configKey: string;
 }
 const UploadModal: React.FC<uploadProps> = (props) => {
   const {
@@ -20,8 +23,10 @@ const UploadModal: React.FC<uploadProps> = (props) => {
     hideMonth = true,
     handleImportFile,
     importLoading,
+    configKey,
   } = props;
   const [form] = Form.useForm();
+  const [downLoading, setDownLoading] = useState(false);
 
   const handleCancel = () => {
     setUploadVisible(false);
@@ -39,7 +44,22 @@ const UploadModal: React.FC<uploadProps> = (props) => {
     return e?.fileList;
   };
   //   下载模板
-  const handleDownload = () => {};
+  const handleDownload = () => {
+    setDownLoading(true);
+    getModelFile({ configKey })
+      .then((res: any) => {
+        setDownLoading(false);
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        downloadUrl(res.msg, '');
+      })
+      .catch((err) => {
+        setDownLoading(false);
+        message.error(err);
+      });
+  };
   const options = {
     beforeUpload: (file) => {
       console.log(file);
@@ -92,9 +112,15 @@ const UploadModal: React.FC<uploadProps> = (props) => {
             <span className={styles1.uploadType}>支持扩展名：.xls，.xlsx表格文件</span>
           </Upload>
         </Form.Item>
-        <div className={styles1.downLoad} onClick={handleDownload}>
+        <Button
+          className={styles1.downLoad}
+          type="link"
+          size="small"
+          loading={downLoading}
+          onClick={handleDownload}
+        >
           点击下载模板
-        </div>
+        </Button>
         <div className={styles1.uploadText}>当前页面操作时，上传成功后，若重新上传则覆盖原文件</div>
         <div className={styles.flexBox}>
           <Button onClick={handleCancel} style={{ marginRight: 5 }}>

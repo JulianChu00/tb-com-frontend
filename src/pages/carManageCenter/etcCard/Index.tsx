@@ -255,6 +255,7 @@ export default function Index() {
       fieldProps: {
         ranges: { ...DATE_RANGE },
       },
+      search: false,
       width: 100,
       ellipsis: true,
       align: 'center',
@@ -677,12 +678,12 @@ export default function Index() {
           setSelectRowKey([]);
           setLoading(true);
           const formParams = { ...formRef?.current?.getFieldsValue() };
-          if (formParams.createTime) {
-            formParams.unloadingTimeStart =
-              getFormatDate(formParams.createTime[0], 'YYYY-MM-DD') + ' 00:00:00';
-            formParams.unloadingTimeEnd =
-              getFormatDate(formParams.createTime[1], 'YYYY-MM-DD') + ' 23:59:59';
-          }
+          // if (formParams.createTime) {
+          //   formParams.unloadingTimeStart =
+          //     getFormatDate(formParams.createTime[0], 'YYYY-MM-DD') + ' 00:00:00';
+          //   formParams.unloadingTimeEnd =
+          //     getFormatDate(formParams.createTime[1], 'YYYY-MM-DD') + ' 23:59:59';
+          // }
           if (formParams.validityPeriod) {
             formParams.validityStart =
               getFormatDate(formParams.validityPeriod[0], 'YYYY-MM-DD') + ' 00:00:00';
