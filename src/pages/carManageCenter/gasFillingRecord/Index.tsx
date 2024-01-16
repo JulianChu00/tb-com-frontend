@@ -393,10 +393,10 @@ export default function Index() {
     const new_list = differenceWith(exportColumn, targetItem, (arrVal: any, othVal: any) =>
       othVal.exportTitle.split(',').some((it: any) => it === arrVal),
     );
-
+    // idList
     const formParams = formRef?.current?.getFieldsValue();
     const { yearMonth, creatTime, fuelStation, paymentMethod, ...rest } = formParams;
-    const newParams = {
+    let newParams = {
       pageNum: 1,
       pageSize: 99999999999,
       createTimeStart: creatTime ? moment(creatTime[0]).format('YYYY-MM-DD') : '',
@@ -408,13 +408,18 @@ export default function Index() {
       ...rest,
       columnList: new_list,
     };
-
+    if (selectRowKey.length) {
+      newParams = {
+        idList: selectRowKey,
+        columnList: new_list,
+      };
+    }
     setExportLoading(true);
     exportData(
       '/logistics/fuelRecord/export',
       { ...newParams },
       setExportLoading,
-      `付款单数据-${getCurrentDate('MMDD')}.xlsx`,
+      `加油记录明细-${getCurrentDate('MMDD')}.xlsx`,
       'post',
     );
   };

@@ -3,7 +3,7 @@
  * @Description:油卡月结
  * @Autor: zsf
  * @Date: 2023-12-20 10:09:00
- * @LastEditTime: 2024-01-16 14:30:39
+ * @LastEditTime: 2024-01-16 16:32:08
  */
 
 import React, { useEffect, useRef, useState } from 'react';
@@ -24,10 +24,12 @@ import {
   Modal,
   message,
   Table,
+  notification,
 } from 'antd';
-import { SettingOutlined } from '@ant-design/icons';
+import { ExclamationCircleOutlined, SettingOutlined } from '@ant-design/icons';
 import UploadModal from '../components/UploadModal';
 import {
+  downloadUrl,
   exportData,
   getCurrentDate,
   getFormatDate,
@@ -47,7 +49,7 @@ import {
 } from '@/services/CarCenter';
 import PaginationIndex from '@/pages/expense/components/PaginationIndex';
 import { differenceBy, filter, differenceWith } from 'lodash';
-import { dynamicTableSave, listByTableName } from '@/services/Logistics';
+import { dynamicTableSave, getModelFile, listByTableName } from '@/services/Logistics';
 import type { TransferItem } from 'antd/lib/transfer';
 import _ from 'lodash';
 const { confirm } = Modal;
@@ -57,9 +59,6 @@ export default function Index() {
   const [loading, setLoading] = useState(false);
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [targetKeys, setTargetKeys] = useState([]);
-  const [addFormVisible, setAddFormVisible] = useState(false); //新增/编辑弹窗
-  const [bindCarVisible, setBindCarVisible] = useState(false); //绑定车辆弹窗
-  const [editItem, setEditItem] = useState(false);
   const [selectRowKeys, setSelectRowKeys] = useState([]); //选中数据key
   const [editRowkey, setEditRowkey] = useState(''); //移入行标记
   const [selectRowItem, setSelectRowItem] = useState<any[]>([]); //选中数据
@@ -266,7 +265,7 @@ export default function Index() {
           value: 'dictValue',
         },
       },
-      width: 120,
+      width: 200,
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'paymentMethodCode'),
 
@@ -280,6 +279,7 @@ export default function Index() {
                 label: 'dictLabel',
                 value: 'dictValue',
               }}
+              style={{ width: '100%' }}
               labelInValue
               onChange={(value) => {
                 handleInputChange(value, 'paymentMethodCode', id);
@@ -373,7 +373,7 @@ export default function Index() {
       fieldProps: {
         ranges: { ...DATE_RANGE },
       },
-      width: 120,
+      width: 200,
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'transTime'),
 
@@ -524,7 +524,6 @@ export default function Index() {
               controls={false}
               precision={2}
               onInput={(value) => {
-                console.log(value, typeof value, 'ssss');
                 handleInputChange(value, 'rewardPoints', id);
               }}
             />
@@ -601,25 +600,39 @@ export default function Index() {
     },
   ];
   // 确认导入
-  const handleImportFile = (obj: any) => {
-    let form = new FormData();
-    form.append('file', fileList);
+  const handleImportFile = (data: any) => {
     if (uploadType === 'zsy') {
-      importPetro(form).then((res: any) => {
+      importPetro(data.formData).then((res: any) => {
         if (res.code !== 200) {
-          message.error(res.msg || '导入失败');
+          notification.error({
+            message: '导入失败',
+            description: (
+              <div dangerouslySetInnerHTML={{ __html: res.msg.replace(/\n/g, '<br/>') }}></div>
+            ),
+            duration: null,
+          });
           return;
         }
-        message.success('导入成功');
+        notification.success({
+          message: '导入成功',
+        });
         refreshData();
       });
     } else {
-      importSinopec(form).then((res: any) => {
+      importSinopec(data.formData).then((res: any) => {
         if (res.code !== 200) {
-          message.error(res.msg || '导入失败');
+          notification.error({
+            message: '导入失败',
+            description: (
+              <div dangerouslySetInnerHTML={{ __html: res.msg.replace(/\n/g, '<br/>') }}></div>
+            ),
+            duration: null,
+          });
           return;
         }
-        message.success('导入成功');
+        notification.success({
+          message: '导入成功',
+        });
         refreshData();
       });
     }
@@ -629,7 +642,6 @@ export default function Index() {
     // 找出修改的这一行数据的初始值
     const currentRowInit: any = initTableData.find((it) => it.id === id);
 
-    const sumNameList = ['amount', 'rewardPoints']; //修改了需要计算合计数据的字段
     const nameList = ['dataSourceCode', 'fuelTypeCode', 'transTypeCode', 'paymentMethodCode'];
     const nameMap = {
       dataSourceCode: 'dataSource',
@@ -651,35 +663,17 @@ export default function Index() {
         return {
           ...item,
         };
-      } else if (sumNameList.includes(name)) {
-        //  如果修改的是金额、奖励积分 需要计算合计
-        // 1、取出合计值  2、减去当前行的原始值  3、加上编辑的数据 4、存到合计行数据内
-        const amount = totalRow.length ? totalRow[0].amount : 0;
-        const rewardPoints = totalRow.length ? totalRow[0].rewardPoints : 0;
-        const currentAmount = _.get(currentRowInit, 'amount', 0);
-        const currentrewardPoints = _.get(currentRowInit, 'rewardPoints', 0);
-        const newAmount = name === 'amount' ? amount - currentAmount + Number(val) : amount;
-        const newrewardPoints =
-          name === 'rewardPoints' ? rewardPoints - currentrewardPoints + Number(val) : rewardPoints;
-        console.log(rewardPoints, 'rewardPoints');
-        console.log(newrewardPoints, 'newrewardPoints');
-        console.log(Number(val), 'Number(val)');
-        let totalData = [
-          {
-            amount: newAmount,
-            rewardPoints: newrewardPoints,
-          },
-        ];
-        if (item.id === id) {
+      } else if (name === 'yearMonth') {
+        if (
+          (selectRowKeys.length && selectRowKeys.includes(id) && selectRowKeys.includes(item.id)) ||
+          item.id === id
+        ) {
           return {
             ...item,
-            [name]: val,
+            [name]: val ? moment(val).format('YYYYMM') : val,
             isEdit: currentRowInit && currentRowInit[name] !== val ? true : false,
           };
         }
-        console.log(totalData, 'totalData');
-        setTotalRow(totalData);
-
         return {
           ...item,
         };
@@ -696,7 +690,10 @@ export default function Index() {
         };
       }
     });
-
+    if (selectRowItem.length) {
+      const filteredObjs = new_tableData.filter((obj) => selectRowItem.includes(obj.id));
+      setSelectRowItem(filteredObjs);
+    }
     setTableData(new_tableData);
   };
   // 组织查询、导出参数
@@ -857,13 +854,23 @@ export default function Index() {
         dataParams = isEditData;
       }
     }
-    editFuelCardSettleTrans(dataParams).then((res: any) => {
-      if (res.code !== 200) {
-        message.error(res.msg || '保存失败');
-        return;
-      }
-      message.success('保存成功');
-      refreshData();
+    confirm({
+      title: '提示',
+      icon: <ExclamationCircleOutlined />,
+      content: '确定保存数据吗？',
+      onOk() {
+        editFuelCardSettleTrans(dataParams).then((res: any) => {
+          if (res.code !== 200) {
+            message.error(res.msg || '保存失败');
+            return;
+          }
+          message.success('保存成功');
+          refreshData();
+        });
+      },
+      onCancel() {
+        console.log('Cancel');
+      },
     });
   };
   const handleDelete = () => {
@@ -886,6 +893,21 @@ export default function Index() {
       },
       onCancel() {},
     });
+  };
+  // 下载模板
+  const downloadModelFile = () => {
+    const key = uploadType === 'zsh' ? '' : '';
+    getModelFile({ configKey: key })
+      .then((res: any) => {
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        downloadUrl(res.msg, '');
+      })
+      .catch((err) => {
+        message.error(err);
+      });
   };
   const rowSelection = {
     onChange: (selectRowKeys: React.Key[], selectRowItem: any) => {

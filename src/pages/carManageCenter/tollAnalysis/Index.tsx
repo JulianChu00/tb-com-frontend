@@ -3,30 +3,34 @@
  * @Description: 过路费记录明细
  * @Autor: zsf
  * @Date: 2023-12-21 14:12:06
- * @LastEditTime: 2024-01-16 14:45:16
+ * @LastEditTime: 2024-01-16 16:45:57
  */
 import React, { useEffect, useState, useRef } from 'react';
 import ProTable from '@ant-design/pro-table';
-import { DATE_RANGE, PAGE_PROPS } from '@/utils/common';
+import { DATE_RANGE } from '@/utils/common';
 import {
   Button,
   Popconfirm,
   Space,
   Tooltip,
   Transfer,
-  Image,
   message,
   InputNumber,
   DatePicker,
   Row,
   Col,
+  notification,
+  Modal,
 } from 'antd';
-import { SettingOutlined } from '@ant-design/icons';
-import AddForm from './AddForm';
-import ImagePreview from '@/components/ImagePreview';
+import { ExclamationCircleOutlined, SettingOutlined } from '@ant-design/icons';
 import UploadModal from '../components/UploadModal';
-import { getEtcTollAnalysis, batchEditEtcTollAnalysis } from '@/services/CarCenter';
 import {
+  getEtcTollAnalysis,
+  batchEditEtcTollAnalysis,
+  batchImportEtcToll,
+} from '@/services/CarCenter';
+import {
+  downloadUrl,
   exportData,
   getCurrentDate,
   getFormatDate,
@@ -40,8 +44,10 @@ import moment from 'moment';
 import { getCarList } from '@/services/Basic';
 import { differenceBy, filter, differenceWith } from 'lodash';
 import type { TransferItem } from 'antd/lib/transfer';
-import { dynamicTableSave, listByTableName } from '@/services/Logistics';
+import { dynamicTableSave, getModelFile, listByTableName } from '@/services/Logistics';
 import { tollAnalysisDisplayColumns, CARCENTER_EXPORT_TOLL_ANALYSIS } from '@/utils/common';
+const { confirm } = Modal;
+
 export default function Index() {
   const formRef = useRef<ProFormInstance>(); //表格表单
   const ref = useRef<ActionType>();
@@ -401,26 +407,53 @@ export default function Index() {
       setLoading(false);
     });
   };
+  // 确认导入
+  const handleImportFile = (data: any) => {
+    batchImportEtcToll(data.formData).then((res: any) => {
+      if (res.code !== 200) {
+        notification.error({
+          message: '导入失败',
+          description: (
+            <div dangerouslySetInnerHTML={{ __html: res.msg.replace(/\n/g, '<br/>') }}></div>
+          ),
+          duration: null,
+        });
+        return;
+      }
+      notification.success({
+        message: '导入成功',
+      });
+      refreshData();
+    });
+  };
   // 输入表格数据
   const handleInputChange = (val: any, name: string, id: React.Key) => {
     // 找出修改的这一行数据的初始值
     const currentRowInit: any = initTableData.find((it) => it.id === id);
     const new_tableData = tableData.map((item: any) => {
       // 修正后ETC=人工导入etc+人工修正etc
-      if(name==='etcAmountCorrect' ||name==='etcAmountImport'){
+      if (name === 'etcAmountCorrect' || name === 'etcAmountImport') {
         if (item.id === id) {
           return {
             ...item,
             [name]: val,
-            etcAmountLast:name==='etcAmountCorrect'?Number(val)+item.etcAmountImport:Number(val)+item.etcAmountCorrect,
+            etcAmountLast:
+              name === 'etcAmountCorrect'
+                ? Number(val) + item.etcAmountImport
+                : Number(val) + item.etcAmountCorrect,
             isEdit: currentRowInit && currentRowInit[name] !== val ? true : false,
           };
         }
         return {
           ...item,
         };
-      }else{
-        if (item.id === id) {
+      } else {
+        if (
+          (selectedRowKeys.length &&
+            selectedRowKeys.includes(id) &&
+            selectedRowKeys.includes(item.id)) ||
+          item.id === id
+        ) {
           return {
             ...item,
             [name]: name === 'yearMonth' ? moment(val).format('YYYYMM') : val,
@@ -431,9 +464,11 @@ export default function Index() {
           ...item,
         };
       }
-   
     });
-   
+    if (selectedRows.length) {
+      const filteredObjs = new_tableData.filter((obj) => selectedRows.includes(obj.id));
+      setSelectedRows(filteredObjs);
+    }
     setTableData(new_tableData);
   };
   // 分页查询
@@ -469,8 +504,8 @@ export default function Index() {
     const newPageNum = pageProps?.pageNum;
     const newPageSize = pageProps?.pageSize;
     const queryParams = {
-      yearMonthBegin: yearMonth ? moment(yearMonth[0]).format('YYYYMM') : '',
-      yearMonthEnd: yearMonth ? moment(yearMonth[1]).format('YYYYMM') : '',
+      yearMonthBegin: yearMonth ? moment(yearMonth[0]).format('YYYY-MM') : '',
+      yearMonthEnd: yearMonth ? moment(yearMonth[1]).format('YYYY-MM') : '',
       createTimeBegin: createTime ? moment(createTime[0]).format('YYYY-MM-DD') : '',
       createTimeEnd: createTime ? moment(createTime[1]).format('YYYY-MM-DD') : '',
       ...restParams,
@@ -535,6 +570,20 @@ export default function Index() {
       message.success(res.msg);
     });
   };
+  // 下载模板
+  const downloadModelFile = () => {
+    getModelFile({ configKey: 'toll_analysis_import.excel' })
+      .then((res: any) => {
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        downloadUrl(res.msg, '');
+      })
+      .catch((err) => {
+        message.error(err);
+      });
+  };
   const downLoadData = () => {
     const targetItem = tollAnalysisDisplayColumns.filter((val: any) =>
       targetKeys.includes(val.key),
@@ -583,13 +632,24 @@ export default function Index() {
         dataParams = isEditData;
       }
     }
-    batchEditEtcTollAnalysis(dataParams).then((res: any) => {
-      if (res.code !== 200) {
-        message.error(res.msg || '保存失败');
-        return;
-      }
-      message.success('保存成功');
-      refreshData();
+
+    confirm({
+      title: '提示',
+      icon: <ExclamationCircleOutlined />,
+      content: '确定保存数据吗？',
+      onOk() {
+        batchEditEtcTollAnalysis(dataParams).then((res: any) => {
+          if (res.code !== 200) {
+            message.error(res.msg || '保存失败');
+            return;
+          }
+          message.success('保存成功');
+          refreshData();
+        });
+      },
+      onCancel() {
+        console.log('Cancel');
+      },
     });
   };
   const rowSelection = {
@@ -604,6 +664,7 @@ export default function Index() {
     uploadType,
     uploadVisible,
     setUploadVisible,
+    handleImportFile,
   };
   return (
     <>
@@ -620,6 +681,7 @@ export default function Index() {
         options={false}
         rowKey="id"
         pagination={false}
+        tableAlertRender={false}
         postData={(item) => {
           setLoading(false);
           return item;

@@ -207,6 +207,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
               name="heavyVehicleTransTime"
               labelCol={{ span: 8 }}
               wrapperCol={{ span: 16 }}
+              rules={[{ required: true }]}
             >
               <DatePicker style={{ width: '100%' }} showTime placeholder="请选择" />
             </Form.Item>
@@ -237,6 +238,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
               name="emptyTransTime"
               labelCol={{ span: 8 }}
               wrapperCol={{ span: 16 }}
+              rules={[{ required: true }]}
             >
               <DatePicker style={{ width: '100%' }} showTime placeholder="请选择" />
             </Form.Item>
@@ -247,6 +249,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
               name="yearMonth"
               labelCol={{ span: 8 }}
               wrapperCol={{ span: 16 }}
+              rules={[{ required: true }]}
             >
               <DatePicker style={{ width: '100%' }} picker="month" placeholder="请选择" />
             </Form.Item>
