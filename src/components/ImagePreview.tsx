@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-01-10 08:27:37
- * @LastEditTime: 2024-01-10 15:42:17
+ * @LastEditTime: 2024-01-16 17:44:18
  */
 import React from 'react';
 import { Image } from 'antd';
@@ -17,7 +17,7 @@ const ImagePreview: React.FC<imageProps> = (props) => {
   const envHost = sessionStorage.getItem('host');
 
   return (
-    <div style={{ display: 'none' }}>
+    <div style={{ display: 'none',zIndex:9999999 }}>
       <Image.PreviewGroup
         preview={{
           visible: imgVisible,

@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-01-16 08:30:27
+ * @LastEditTime: 2024-01-16 17:32:52
  */
 import env from './env';
 import moment from 'moment';
@@ -2189,7 +2189,7 @@ export const fuelCardDisplayColumns = [
     title: '操作',
     description: '',
     exportTitle: '操作',
-  }
+  },
 ];
 /** ETC卡管理列表默认显示列 */
 export const etcCardDisplayColumns = [
@@ -2252,7 +2252,7 @@ export const etcCardDisplayColumns = [
     title: '操作',
     description: '',
     exportTitle: '操作',
-  }
+  },
 ];
 /** 过路费月结交易明细列表默认显示列 */
 export const etcMonthSettleDisplayColumns = [
@@ -2559,7 +2559,7 @@ export const fuelAnalysisDisplayColumns = [
     description: '',
     exportTitle: '创建时间',
   },
-]
+];
 /**结算单导出模板字段 */
 /** 生猪 承运商和客户导出模板统一 20231103 */
 export const SETTLE_EXPORT_PIG_COMMON = [
@@ -2698,19 +2698,19 @@ export const SETTLE_EXPORT_CARRIER_FEED = [
 ];
 /** 加油卡管理导出模板 */
 export const FUEL_CARD_EXPORT_COMMON = [
-  "卡号",
-  "期初余额",
-  "预估余额",
-  "卡状态",
-  "卡内积分",
-  "车牌号码",
-  "车型",
-  "发售公司",
-  "最近一次充值",
-  "最近一次充值时间段",
-  "最近一次加油",
-  "备注",
-  "创建时间",
+  '卡号',
+  '期初余额',
+  '预估余额',
+  '卡状态',
+  '卡内积分',
+  '车牌号码',
+  '车型',
+  '发售公司',
+  '最近一次充值',
+  '最近一次充值时间段',
+  '最近一次加油',
+  '备注',
+  '创建时间',
 ];
 /** ETC卡管理导出模板 */
 export const ETC_CARD_EXPORT_COMMON = [
@@ -2740,47 +2740,47 @@ export const ETC_MONTH_SETTLE_EXPORT_COMMON = [
 ];
 /** 油耗分析导出模板 */
 export const FUELANALYSIS_EXPORT_COMMON = [
-  "月份",
-  "车牌号码",
-  "车型",
-  "运输类型",
-  "油箱容积",
-  "标准油耗",
-  "油箱容积",
-  "月结对账余额",
-  "月结对账累计金额",
-  "月初油量",
-  "加油油量-人工导入",
-  "加油油量-系统计算",
-  "加油量差值",
-  "加油油量-调整",
-  "加油油量-当月消费",
-  "月末油量",
-  "月初公里数",
-  "月末公里数",
-  "码表公里数",
-  "百公里油耗",
-  "油价",
-  "中石油消费金额-人工导入",
-  "中石油消费金额-系统计算",
-  "中石油消费金额-调整",
-  "中石油消费金额-当月消费",
-  "中石化消费金额-人工导入",
-  "中石化消费金额-系统计算",
-  "中石化消费金额-调整",
-  "中石化消费金额-当月消费",
-  "现金消费金额-人工导入",
-  "现金消费金额-系统计算",
-  "现金消费金额-调整",
-  "现金消费金额-当月消费",
-  "积分消费金额-人工导入",
-  "积分消费金额-系统计算",
-  "积分消费金额-调整",
-  "积分消费金额-当月消费",
-  "总消费金额",
-  "备注",
-  "操作人",
-  "创建时间",
+  '月份',
+  '车牌号码',
+  '车型',
+  '运输类型',
+  '油箱容积',
+  '标准油耗',
+  '油箱容积',
+  '月结对账余额',
+  '月结对账累计金额',
+  '月初油量',
+  '加油油量-人工导入',
+  '加油油量-系统计算',
+  '加油量差值',
+  '加油油量-调整',
+  '加油油量-当月消费',
+  '月末油量',
+  '月初公里数',
+  '月末公里数',
+  '码表公里数',
+  '百公里油耗',
+  '油价',
+  '中石油消费金额-人工导入',
+  '中石油消费金额-系统计算',
+  '中石油消费金额-调整',
+  '中石油消费金额-当月消费',
+  '中石化消费金额-人工导入',
+  '中石化消费金额-系统计算',
+  '中石化消费金额-调整',
+  '中石化消费金额-当月消费',
+  '现金消费金额-人工导入',
+  '现金消费金额-系统计算',
+  '现金消费金额-调整',
+  '现金消费金额-当月消费',
+  '积分消费金额-人工导入',
+  '积分消费金额-系统计算',
+  '积分消费金额-调整',
+  '积分消费金额-当月消费',
+  '总消费金额',
+  '备注',
+  '操作人',
+  '创建时间',
 ];
 export const cardStatusColor = {
   正常: '#87d068',
@@ -2806,7 +2806,7 @@ export const transactionTypeColor = {
 // 加油记录明细页面显示列
 export const gasRecordDisplayColumns = [
   {
-    key: 'month',
+    key: 'yearMonth',
     title: '月份',
     description: '',
     exportTitle: '月份',
@@ -2878,7 +2878,7 @@ export const gasRecordDisplayColumns = [
     exportTitle: '付款方式',
   },
   {
-    key: 'automaticallyRead',
+    key: 'systemAutoRead',
     title: '系统自动读取',
     description: '',
     exportTitle: '系统自动读取',
@@ -2890,7 +2890,7 @@ export const gasRecordDisplayColumns = [
     exportTitle: '备注',
   },
   {
-    key: 'creatTime',
+    key: 'createTime',
     title: '创建时间',
     description: '',
     exportTitle: '创建时间',
@@ -2899,7 +2899,7 @@ export const gasRecordDisplayColumns = [
 // 过路费记录明细
 export const roadTollDisplayColumns = [
   {
-    key: 'month',
+    key: 'yearMonth',
     title: '月份',
     description: '',
     exportTitle: '月份',
@@ -2987,13 +2987,13 @@ export const roadTollDisplayColumns = [
 // 油卡交易明细显示列
 export const gasCardMonthDisplayColumns = [
   {
-    key: 'month',
+    key: 'yearMonth',
     title: '月份',
     description: '',
     exportTitle: '月份',
   },
   {
-    key: 'transactionFlow',
+    key: 'orgTransNo',
     title: '交易流水',
     description: '',
     exportTitle: '交易流水',
@@ -3016,14 +3016,9 @@ export const gasCardMonthDisplayColumns = [
     description: '',
     exportTitle: '卡号',
   },
+
   {
-    key: 'transactionPlace',
-    title: '交易地点',
-    description: '',
-    exportTitle: '交易地点',
-  },
-  {
-    key: 'operater',
+    key: 'operatorName',
     title: '操作人',
     description: '',
     exportTitle: '操作人',
@@ -3035,7 +3030,7 @@ export const gasCardMonthDisplayColumns = [
     exportTitle: '付款方式',
   },
   {
-    key: 'transactionTypeCode',
+    key: 'transTypeCode',
     title: '交易类型',
     description: '',
     exportTitle: '交易类型',
@@ -3047,13 +3042,13 @@ export const gasCardMonthDisplayColumns = [
     exportTitle: '品种',
   },
   {
-    key: 'transactionTime',
+    key: 'transTime',
     title: '交易时间',
     description: '',
     exportTitle: '交易时间',
   },
   {
-    key: 'unit',
+    key: 'unitPrice',
     title: '油价',
     description: '',
     exportTitle: '油价',
@@ -3071,13 +3066,13 @@ export const gasCardMonthDisplayColumns = [
     exportTitle: '金额',
   },
   {
-    key: 'accountBalance',
+    key: 'cardBalance',
     title: '卡内余额',
     description: '',
     exportTitle: '卡内余额',
   },
   {
-    key: 'estimatedBalance',
+    key: 'rewardPoints',
     title: '奖励积分',
     description: '',
     exportTitle: '奖励积分',
@@ -3150,6 +3145,12 @@ export const tollAnalysisDisplayColumns = [
     title: '修正后ETC卡消费金额',
     description: '',
     exportTitle: '修正后ETC卡消费金额',
+  },
+  {
+    key: 'cashAmountImport',
+    title: '现金消费金额-人工导入',
+    description: '',
+    exportTitle: '现金消费金额-人工导入',
   },
   {
     key: 'cashAmountCalc',

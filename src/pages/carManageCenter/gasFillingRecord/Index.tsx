@@ -1,8 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { ActionType } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
-import { DATE_RANGE, PAGE_PROPS, paymentMethodColor } from '@/utils/common';
-import { Button, Popconfirm, Space, Tooltip, Transfer, Image, Table, message } from 'antd';
+import {
+  DATE_RANGE,
+  PAGE_PROPS,
+  paymentMethodColor,
+  gasRecordDisplayColumns,
+} from '@/utils/common';
+import { Button, Popconfirm, Space, Tooltip, Transfer, Table, message } from 'antd';
 import { SettingOutlined } from '@ant-design/icons';
 import AddForm from './AddForm';
 import { differenceBy, filter, differenceWith } from 'lodash';
@@ -10,12 +15,18 @@ import type { TransferItem } from 'antd/lib/transfer';
 import { dynamicTableSave, listByTableName } from '@/services/Logistics';
 
 import ImagePreview from '@/components/ImagePreview';
-import { getFormatDate, hideColumns, exportData, getCurrentDate } from '@/utils/utils';
+import {
+  getFormatDate,
+  hideColumns,
+  exportData,
+  getCurrentDate,
+  getResidueHeightByDOMRect,
+} from '@/utils/utils';
 import { getFuelRecordAmount } from '@/services/CarCenter';
 
 import { ProFormInstance } from '@ant-design/pro-form';
-import { gasRecordDisplayColumns } from '@/utils/common';
 import { getCarList } from '@/services/Basic';
+import moment from 'moment';
 export default function Index() {
   const ref = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
@@ -32,6 +43,7 @@ export default function Index() {
   const [fuelTypeOPtion, setFuelTypeOPtion] = useState([]); // 展示加油量图片
   const [paymentMethodOption, setPaymentMethodOption] = useState([]); // 展示加油量图片
   const [carCodeList, setCarCodeList] = useState([]); //车牌号下拉
+  const [yData, setYData] = useState(300); //table 纵向滚动距离
 
   const getDisplayCol = () => {
     listByTableName({ tableName: 'car_gas_record' }).then((res: any) => {
@@ -67,12 +79,15 @@ export default function Index() {
     getDisplayCol();
     getListByDict();
     queryCarCodeList();
+    setTimeout(() => {
+      setYData(getResidueHeightByDOMRect());
+    }, 0);
   }, []);
   const totalRows = ({ fuelVolume, amount }: any) => {
     const totalRenderList = [
-      { value: '合计' },
-      { value: '-', hideInTable: hideColumns(displayColumns, 'month') },
-      { value: '-', hideInTable: hideColumns(displayColumns, 'plateNumber') },
+      { value: '-' },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'yearMonth') },
+      { value: '合计', hideInTable: hideColumns(displayColumns, 'plateNumber') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'carType') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'cardNo') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'fuelTime') },
@@ -83,9 +98,9 @@ export default function Index() {
       { value: '-', hideInTable: hideColumns(displayColumns, 'unitPrice') },
       { value: amount, hideInTable: hideColumns(displayColumns, 'amount') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'paymentMethod') },
-      { value: '-', hideInTable: hideColumns(displayColumns, 'automaticallyRead') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'systemAutoRead') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'remark') },
-      { value: '-', hideInTable: hideColumns(displayColumns, 'creatTime') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'createTime') },
     ];
     return (
       <Table.Summary fixed>
@@ -94,7 +109,7 @@ export default function Index() {
             <Table.Summary.Cell
               key={id}
               index={id}
-              align={value !== '-' && value !== '合计' ? 'right' : 'center'}
+              align={value !== '-' && value !== '合计' ? 'right' : 'left'}
             >
               <span
                 style={{
@@ -111,25 +126,10 @@ export default function Index() {
     );
   };
   const columns = [
-    // {
-    //   title: '账期区间',
-    //   key: 'accountPeriod',
-    //   dataIndex: 'accountPeriod',
-    //   hideInTable: true,
-    //   valueType: 'dateRange',
-    //   fieldProps: {
-    //     picker: 'month',
-    //     format: 'YYYY-MM',
-    //     ranges: { ...DATE_RANGE },
-    //   },
-    //   width: 120,
-    //   ellipsis: true,
-    //   align: 'center',
-    // },
     {
       title: '月份',
-      key: 'month',
-      dataIndex: 'month',
+      key: 'yearMonth',
+      dataIndex: 'yearMonth',
       valueType: 'dateRange',
       width: 80,
       ellipsis: true,
@@ -139,9 +139,9 @@ export default function Index() {
         format: 'YYYY-MM',
         ranges: { ...DATE_RANGE },
       },
-      hideInTable: hideColumns(displayColumns, 'month'),
-      render: (text: string, { month }) => {
-        return <span>{month}</span>;
+      hideInTable: hideColumns(displayColumns, 'yearMonth'),
+      render: (text: string, { yearMonth }) => {
+        return <span>{yearMonth ? moment(yearMonth).format('YY-MM') : ''}</span>;
       },
     },
     {
@@ -180,6 +180,17 @@ export default function Index() {
       width: 180,
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'cardNo'),
+      renderText: (text: string, { currentCardNo }) => {
+        return (
+          <span
+            style={{
+              color: currentCardNo === text ? '#000' : 'red',
+            }}
+          >
+            {text}
+          </span>
+        );
+      },
     },
     {
       title: '加油时间',
@@ -318,12 +329,12 @@ export default function Index() {
     },
     {
       title: '系统自动读取',
-      key: 'automaticallyRead',
+      key: 'systemAutoRead',
       search: false,
-      dataIndex: 'automaticallyRead',
+      dataIndex: 'systemAutoRead',
       width: 120,
       ellipsis: true,
-      hideInTable: hideColumns(displayColumns, 'automaticallyRead'),
+      hideInTable: hideColumns(displayColumns, 'systemAutoRead'),
     },
     {
       title: '备注',
@@ -367,6 +378,7 @@ export default function Index() {
   };
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数据
+    setSelectRowKey([]);
   };
   const onTransferChange = (nextTargetKeys: string[]) => {
     setTargetKeys(nextTargetKeys);
@@ -392,28 +404,33 @@ export default function Index() {
     const new_list = differenceWith(exportColumn, targetItem, (arrVal: any, othVal: any) =>
       othVal.exportTitle.split(',').some((it: any) => it === arrVal),
     );
-
+    // idList
     const formParams = formRef?.current?.getFieldsValue();
-    const { month, creatTime, fuelStation, paymentMethod, ...rest } = formParams;
-    const newParams = {
+    const { yearMonth, creatTime, fuelStation, paymentMethod, ...rest } = formParams;
+    let newParams = {
       pageNum: 1,
       pageSize: 99999999999,
-      createTimeStart: creatTime ? creatTime[0] : '',
-      createTimeEnd: creatTime ? creatTime[1] : '',
-      orderTimeStart: month ? month[0] : '',
-      orderTimeEnd: month ? month[1] : '',
+      createTimeStart: creatTime ? moment(creatTime[0]).format('YYYY-MM-DD') : '',
+      createTimeEnd: creatTime ? moment(creatTime[1]).format('YYYY-MM-DD') : '',
+      orderTimeStart: yearMonth ? moment(yearMonth[0]).format('YYYYMM') : '',
+      orderTimeEnd: yearMonth ? moment(yearMonth[1]).format('YYYYMM') : '',
       stationName: fuelStation,
       paymentMethodCode: paymentMethod,
       ...rest,
       columnList: new_list,
     };
-
+    if (selectRowKey.length) {
+      newParams = {
+        idList: selectRowKey,
+        columnList: new_list,
+      };
+    }
     setExportLoading(true);
     exportData(
       '/logistics/fuelRecord/export',
       { ...newParams },
       setExportLoading,
-      `付款单数据-${getCurrentDate('MMDD')}.xlsx`,
+      `加油记录明细-${getCurrentDate('MMDD')}.xlsx`,
       'post',
     );
   };
@@ -442,7 +459,7 @@ export default function Index() {
         bordered
         columns={columns}
         loading={loading}
-        scroll={{ x: 1200 }}
+        scroll={{ x: 1200, y: yData }}
         pagination={{ ...PAGE_PROPS }}
         options={false}
         rowKey="id"
@@ -456,15 +473,15 @@ export default function Index() {
         }}
         request={async (params) => {
           setLoading(true);
-          const { current, pageSize, month, creatTime, fuelStation, paymentMethod, ...rest } =
+          const { current, pageSize, yearMonth, creatTime, fuelStation, paymentMethod, ...rest } =
             params;
           delete params.current;
           const new_params = {
             ...rest,
-            createTimeStart: creatTime ? creatTime[0] : '',
-            createTimeEnd: creatTime ? creatTime[1] : '',
-            orderTimeStart: month ? month[0] : '',
-            orderTimeEnd: month ? month[1] : '',
+            createTimeStart: creatTime ? moment(creatTime[0]).format('YYYY-MM-DD') : '',
+            createTimeEnd: creatTime ? moment(creatTime[1]).format('YYYY-MM-DD') : '',
+            orderTimeStart: yearMonth ? moment(yearMonth[0]).format('YYYYMM') : '',
+            orderTimeEnd: yearMonth ? moment(yearMonth[1]).format('YYYYMM') : '',
             stationName: fuelStation,
             paymentMethodCode: paymentMethod,
             pageNum: current,

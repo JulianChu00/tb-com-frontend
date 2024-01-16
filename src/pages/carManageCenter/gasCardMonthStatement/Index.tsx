@@ -3,13 +3,13 @@
  * @Description:油卡月结
  * @Autor: zsf
  * @Date: 2023-12-20 10:09:00
- * @LastEditTime: 2024-01-15 10:33:04
+ * @LastEditTime: 2024-01-16 17:29:11
  */
 
 import React, { useEffect, useRef, useState } from 'react';
 import type { ActionType } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
-import { DATE_RANGE, PAGE_PROPS, transactionTypeColor } from '@/utils/common';
+import { DATE_RANGE, paymentMethodColor, transactionTypeColor } from '@/utils/common';
 import {
   Button,
   Popconfirm,
@@ -23,14 +23,18 @@ import {
   InputNumber,
   Modal,
   message,
+  Table,
+  notification,
 } from 'antd';
-import { SettingOutlined } from '@ant-design/icons';
+import { ExclamationCircleOutlined, SettingOutlined } from '@ant-design/icons';
 import UploadModal from '../components/UploadModal';
 import {
+  downloadUrl,
   exportData,
   getCurrentDate,
   getFormatDate,
   getMomentDate,
+  getResidueHeightByDOMRect,
   hideColumns,
   useCallbackState,
 } from '@/utils/utils';
@@ -41,12 +45,14 @@ import {
   getFuelCardSettleTrans,
   deleteFuelCardSettleTrans,
   editFuelCardSettleTrans,
+  importSinopec,
+  importPetro,
 } from '@/services/CarCenter';
 import PaginationIndex from '@/pages/expense/components/PaginationIndex';
 import { differenceBy, filter, differenceWith } from 'lodash';
-import { dynamicTableSave, listByTableName } from '@/services/Logistics';
+import { dynamicTableSave, getModelFile, listByTableName } from '@/services/Logistics';
 import type { TransferItem } from 'antd/lib/transfer';
-
+import _ from 'lodash';
 const { confirm } = Modal;
 export default function Index() {
   const ref = useRef<ActionType>();
@@ -54,9 +60,6 @@ export default function Index() {
   const [loading, setLoading] = useState(false);
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [targetKeys, setTargetKeys] = useState([]);
-  const [addFormVisible, setAddFormVisible] = useState(false); //新增/编辑弹窗
-  const [bindCarVisible, setBindCarVisible] = useState(false); //绑定车辆弹窗
-  const [editItem, setEditItem] = useState(false);
   const [selectRowKeys, setSelectRowKeys] = useState([]); //选中数据key
   const [editRowkey, setEditRowkey] = useState(''); //移入行标记
   const [selectRowItem, setSelectRowItem] = useState<any[]>([]); //选中数据
@@ -71,6 +74,8 @@ export default function Index() {
   const [dataSourceOption, setDataSourceOption] = useState([]); // 数据来源
   const [totalRow, setTotalRow] = useState<any[]>([]); //合计行数据
   const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
+  const [importLoading, setImportLoading] = useState(false); // 导入文件
+  const [yData, setYData] = useState(300); //table 纵向滚动距离
 
   const getDisplayCol = () => {
     listByTableName({ tableName: 'gas_card_month' }).then((res: any) => {
@@ -102,8 +107,12 @@ export default function Index() {
     setDataSourceOption(data_source);
   };
   useEffect(() => {
+    getDisplayCol();
     getListByDict();
     queryDataList();
+    setTimeout(() => {
+      setYData(getResidueHeightByDOMRect());
+    }, 0);
   }, []);
   const queryDataList = (pageProps?: any) => {
     setLoading(true);
@@ -113,9 +122,15 @@ export default function Index() {
         message.error(res.msg || '查询失败');
         return;
       }
-      setTableData(res.data);
-      setInitTableData(res.data);
-      // setTotalRow(sourceData.slice(-1));
+      let totalData = [
+        {
+          amount: _.get(res, 'extData.sumBalance', 0),
+          rewardPoints: _.get(res, 'extData.sumRewardPoints', 0),
+        },
+      ];
+      setTableData(res.rows);
+      setInitTableData(res.rows);
+      setTotalRow(res.total ? totalData : []);
       setTotalData(res.total);
       setLoading(false);
     });
@@ -125,30 +140,65 @@ export default function Index() {
     pageNum: 1,
     pageSize: 20,
   });
-
+  const totalRows = ({  amount, rewardPoints }: any) => {
+    const totalRenderList = [
+      { value: '-' },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'yearMonth') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'orgTransNo') },
+      { value: '合计', hideInTable: hideColumns(displayColumns, 'plateNumber') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'carType') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'cardNo') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'operatorName') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'paymentMethodCode') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'transTypeCode') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'fuelTypeCode') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'transTime') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'unitPrice') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'fuelVolume') },
+      { value: amount, hideInTable: hideColumns(displayColumns, 'amount') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'cardBalance') },
+      { value: rewardPoints, hideInTable: hideColumns(displayColumns, 'rewardPoints') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'dataSourceCode') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'remark') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'createTime') },
+    ];
+    return (
+      <Table.Summary fixed>
+        <Table.Summary.Row>
+          {filter(totalRenderList, (o: any) => !o.hideInTable).map(({ value }, id) => (
+            <Table.Summary.Cell
+              key={id}
+              index={id}
+              align={value !== '-' && value !== '合计' ? 'right' : 'left'}
+            >
+              <span
+                style={{
+                  color: value !== '-' && value !== '合计' ? '#1f87f5' : '#000',
+                  fontWeight: value !== '-' && value !== '合计' ? 600 : 500,
+                }}
+              >
+                {value || '-'}
+              </span>
+            </Table.Summary.Cell>
+          ))}
+        </Table.Summary.Row>
+      </Table.Summary>
+    );
+  };
   const columns = [
     {
-      title: '账期区间',
-      key: 'accountPeriod',
-      dataIndex: 'accountPeriod',
-      hideInTable: true,
-      valueType: 'dateRange',
-      fieldProps: {
-        ranges: { ...DATE_RANGE },
-      },
-      width: 100,
-      ellipsis: true,
-      align: 'center',
-    },
-    {
       title: '月份',
-      key: 'month',
-      dataIndex: 'month',
-      search: false,
+      key: 'yearMonth',
+      dataIndex: 'yearMonth',
       width: 150,
       ellipsis: true,
-      align: 'center',
-      hideInTable: hideColumns(displayColumns, 'month'),
+      valueType: 'dateRange',
+      fieldProps: {
+        picker: 'month',
+        format: 'YYYY-MM',
+        ranges: { ...DATE_RANGE },
+      },
+      hideInTable: hideColumns(displayColumns, 'yearMonth'),
 
       render: (text: string, record: any) => {
         if (record.id === editRowkey) {
@@ -156,26 +206,25 @@ export default function Index() {
             <DatePicker
               picker="month"
               allowClear={false}
-              value={getMomentDate(record.month)}
+              value={getMomentDate(record.yearMonth)}
               style={{ width: '100%' }}
               onChange={(date: any, dateString: string) => {
-                handleInputChange(dateString, 'month', record.id);
+                handleInputChange(dateString, 'yearMonth', record.id);
               }}
             />
           );
         }
-        return <span>{record.month ? moment(record.month).format('YY-MM') : ''}</span>;
+        return <span>{record.yearMonth ? moment(record.yearMonth).format('YY-MM') : ''}</span>;
       },
     },
     {
       title: '交易流水',
-      key: 'transactionFlow',
-      dataIndex: 'transactionFlow',
+      key: 'orgTransNo',
+      dataIndex: 'orgTransNo',
       search: false,
       width: 120,
       ellipsis: true,
-      align: 'center',
-      hideInTable: hideColumns(displayColumns, 'transactionFlow'),
+      hideInTable: hideColumns(displayColumns, 'orgTransNo'),
     },
     {
       title: '所属车辆',
@@ -184,7 +233,6 @@ export default function Index() {
       search: false,
       width: 120,
       ellipsis: true,
-      align: 'center',
       hideInTable: hideColumns(displayColumns, 'plateNumber'),
     },
     {
@@ -194,7 +242,6 @@ export default function Index() {
       dataIndex: 'carType',
       width: 120,
       ellipsis: true,
-      align: 'center',
       hideInTable: hideColumns(displayColumns, 'carType'),
     },
     {
@@ -203,26 +250,15 @@ export default function Index() {
       dataIndex: 'cardNo',
       width: 180,
       ellipsis: true,
-      align: 'center',
       hideInTable: hideColumns(displayColumns, 'cardNo'),
     },
-    {
-      title: '交易地点',
-      key: 'transactionPlace',
-      dataIndex: 'transactionPlace',
-      hideInTable: true,
-      width: 120,
-      ellipsis: true,
-      align: 'center',
-    },
+
     {
       title: '操作人',
-      key: 'operater',
-      dataIndex: 'operater',
-      hideInTable: true,
+      key: 'operatorName',
+      dataIndex: 'operatorName',
       width: 120,
       ellipsis: true,
-      align: 'center',
     },
     {
       title: '付款方式',
@@ -236,21 +272,21 @@ export default function Index() {
           value: 'dictValue',
         },
       },
-      width: 120,
+      width: 200,
       ellipsis: true,
-      align: 'center',
       hideInTable: hideColumns(displayColumns, 'paymentMethodCode'),
 
       render: (text: string, { id, paymentMethodCode, paymentMethod }) => {
         if (id === editRowkey) {
           return (
             <Select
-              value={paymentMethodCode}
+              value={paymentMethodCode ? paymentMethodCode.toString() : ''}
               options={paymentMethodOption}
               fieldNames={{
                 label: 'dictLabel',
                 value: 'dictValue',
               }}
+              style={{ width: '100%' }}
               labelInValue
               onChange={(value) => {
                 handleInputChange(value, 'paymentMethodCode', id);
@@ -258,13 +294,13 @@ export default function Index() {
             />
           );
         }
-        return <span>{paymentMethod}</span>;
+        return <span style={{ color: paymentMethodColor[paymentMethod] }}>{paymentMethod}</span>;
       },
     },
     {
       title: '交易类型',
-      key: 'transactionTypeCode',
-      dataIndex: 'transactionTypeCode',
+      key: 'transTypeCode',
+      dataIndex: 'transTypeCode',
       valueType: 'select',
       fieldProps: {
         options: transTypeOption,
@@ -275,46 +311,58 @@ export default function Index() {
       },
       width: 120,
       ellipsis: true,
-      align: 'center',
-      hideInTable: hideColumns(displayColumns, 'transactionTypeCode'),
+      hideInTable: hideColumns(displayColumns, 'transTypeCode'),
 
-      render: (text: number, { id, transactionType, transactionTypeCode }) => {
+      render: (text: number, { id, transType, transTypeCode }) => {
         if (id === editRowkey) {
           return (
             <Select
               placeholder="请选择"
-              value={transactionTypeCode}
+              value={transTypeCode ? transTypeCode.toString() : ''}
               options={transTypeOption}
+              fieldNames={{
+                label: 'dictLabel',
+                value: 'dictValue',
+              }}
               labelInValue
               onChange={(value) => {
-                handleInputChange(value, 'transactionTypeCode', id);
+                handleInputChange(value, 'transTypeCode', id);
               }}
             />
           );
         }
-        return (
-          <span style={{ color: transactionTypeColor[transactionType] }}>{transactionType}</span>
-        );
+        return <span style={{ color: transactionTypeColor[transType] }}>{transType}</span>;
       },
     },
     {
       title: '品种',
       key: 'fuelTypeCode',
-      search: false,
       dataIndex: 'fuelTypeCode',
-      width: 120,
+      width: 150,
       ellipsis: true,
-      align: 'center',
-      hideInTable: hideColumns(displayColumns, 'fuelTypeCode'),
+      valueType: 'select',
 
+      hideInTable: hideColumns(displayColumns, 'fuelTypeCode'),
+      fieldProps: {
+        options: [...fuelTypeOption],
+        fieldNames: {
+          label: 'dictLabel',
+          value: 'dictValue',
+        },
+      },
       render: (text: number, { id, fuelTypeCode, fuelType }) => {
         if (id === editRowkey) {
           return (
             <Select
               placeholder="请选择"
-              value={fuelTypeCode}
+              value={fuelTypeCode === null ? '' : fuelTypeCode.toString()}
               labelInValue
               options={fuelTypeOption}
+              fieldNames={{
+                label: 'dictLabel',
+                value: 'dictValue',
+              }}
+              style={{ width: '100%' }}
               onChange={(value) => {
                 handleInputChange(value, 'fuelTypeCode', id);
               }}
@@ -326,32 +374,31 @@ export default function Index() {
     },
     {
       title: '交易时间',
-      key: 'transactionTime',
-      dataIndex: 'transactionTime',
-      align: 'center',
+      key: 'transTime',
+      dataIndex: 'transTime',
       valueType: 'dateRange',
       fieldProps: {
         ranges: { ...DATE_RANGE },
       },
-      width: 120,
+      width: 200,
       ellipsis: true,
-      hideInTable: hideColumns(displayColumns, 'transactionTime'),
+      hideInTable: hideColumns(displayColumns, 'transTime'),
 
-      render: (text: string, { id, transactionTime }) => {
+      render: (text: string, { id, transTime }) => {
         if (id === editRowkey) {
           return (
             <DatePicker
               showTime
               allowClear={false}
-              value={getMomentDate(transactionTime)}
+              value={getMomentDate(transTime)}
               style={{ width: '100%' }}
               onChange={(date: any, dateString: string) => {
-                handleInputChange(dateString, 'transactionTime', id);
+                handleInputChange(dateString, 'transTime', id);
               }}
             />
           );
         }
-        const date = getFormatDate(transactionTime).split(' ');
+        const date = getFormatDate(transTime).split(' ');
         return (
           <>
             <span style={{ fontSize: 12 }}>{date[0]}</span>
@@ -363,24 +410,23 @@ export default function Index() {
     },
     {
       title: '油价',
-      key: 'unit',
-      dataIndex: 'unit',
+      key: 'unitPrice',
+      dataIndex: 'unitPrice',
       search: false,
       width: 120,
       ellipsis: true,
-      align: 'center',
-      hideInTable: hideColumns(displayColumns, 'unit'),
+      hideInTable: hideColumns(displayColumns, 'unitPrice'),
 
-      render: (text: number, { id }) => {
+      render: (text: number, { id, unitPrice }) => {
         if (id === editRowkey) {
           return (
             <InputNumber
-              value={text}
+              value={unitPrice}
               controls={false}
               precision={2}
               style={{ width: '100%' }}
               onChange={(value: number) => {
-                handleInputChange(value, 'unit', id);
+                handleInputChange(value, 'unitPrice', id);
               }}
             />
           );
@@ -395,14 +441,13 @@ export default function Index() {
       dataIndex: 'fuelVolume',
       width: 120,
       ellipsis: true,
-      align: 'center',
       hideInTable: hideColumns(displayColumns, 'fuelVolume'),
 
-      render: (text: number, { id }) => {
+      render: (text: number, { id, fuelVolume }) => {
         if (id === editRowkey) {
           return (
             <InputNumber
-              value={text}
+              value={fuelVolume}
               controls={false}
               precision={2}
               style={{ width: '100%' }}
@@ -416,7 +461,7 @@ export default function Index() {
       },
     },
     {
-      title: '金额',
+      title: '金额/积分',
       key: 'amount',
       dataIndex: 'amount',
       align: 'right',
@@ -445,15 +490,15 @@ export default function Index() {
     },
     {
       title: '卡内余额',
-      key: 'cardIntegral',
-      dataIndex: 'cardIntegral',
+      key: 'cardBalance',
+      dataIndex: 'cardBalance',
       search: false,
       align: 'right',
       width: 120,
       ellipsis: true,
-      hideInTable: hideColumns(displayColumns, 'cardIntegral'),
+      hideInTable: hideColumns(displayColumns, 'cardBalance'),
 
-      render: (_, { cardIntegral }) => {
+      render: (_, { cardBalance }) => {
         return (
           <span
             style={{
@@ -461,32 +506,32 @@ export default function Index() {
               fontWeight: 600,
             }}
           >
-            {cardIntegral}
+            {cardBalance}
           </span>
         );
       },
     },
     {
       title: '奖励积分',
-      key: 'estimatedBalance',
+      key: 'rewardPoints',
       search: false,
-      dataIndex: 'estimatedBalance',
+      dataIndex: 'rewardPoints',
       width: 120,
       ellipsis: true,
-      align: 'center',
-      hideInTable: hideColumns(displayColumns, 'estimatedBalance'),
+      align: 'right',
+      hideInTable: hideColumns(displayColumns, 'rewardPoints'),
 
-      render: (text: number, { id, estimatedBalance }) => {
+      render: (text: number, { id, rewardPoints }) => {
         if (id === editRowkey) {
           return (
             <InputNumber
               style={{ width: '100%' }}
               placeholder="请输入"
-              value={estimatedBalance}
+              value={rewardPoints}
               controls={false}
               precision={2}
               onInput={(value) => {
-                handleInputChange(value, 'estimatedBalance', id);
+                handleInputChange(value, 'rewardPoints', id);
               }}
             />
           );
@@ -508,7 +553,6 @@ export default function Index() {
       },
       width: 120,
       ellipsis: true,
-      align: 'center',
       hideInTable: hideColumns(displayColumns, 'dataSourceCode'),
 
       render: (text: number, { id, dataSource, dataSourceCode }) => {
@@ -539,7 +583,6 @@ export default function Index() {
       dataIndex: 'remark',
       width: 120,
       ellipsis: true,
-      align: 'center',
       hideInTable: hideColumns(displayColumns, 'remark'),
     },
     {
@@ -549,7 +592,6 @@ export default function Index() {
       dataIndex: 'createTime',
       width: 100,
       ellipsis: true,
-      align: 'center',
       hideInTable: hideColumns(displayColumns, 'createTime'),
 
       render: (text: any, { createTime }: any) => {
@@ -564,15 +606,67 @@ export default function Index() {
       },
     },
   ];
+  // 确认导入
+  const handleImportFile = (data: any) => {
+    if (uploadType === 'zsy') {
+      setImportLoading(true);
+      importPetro(data.formData).then((res: any) => {
+        if (res.code !== 200) {
+          notification.error({
+            message: '导入失败',
+            description: (
+              <div dangerouslySetInnerHTML={{ __html: res.msg.replace(/\n/g, '<br/>') }}></div>
+            ),
+            duration: null,
+          });
+          setImportLoading(false);
+
+          return;
+        }
+        notification.success({
+          message: '导入成功',
+        });
+        setImportLoading(false);
+
+        setUploadVisible(false);
+        refreshData();
+      });
+    } else {
+      setImportLoading(true);
+
+      importSinopec(data.formData).then((res: any) => {
+        if (res.code !== 200) {
+          notification.error({
+            message: '导入失败',
+            description: (
+              <div dangerouslySetInnerHTML={{ __html: res.msg.replace(/\n/g, '<br/>') }}></div>
+            ),
+            duration: null,
+          });
+          setImportLoading(false);
+
+          return;
+        }
+        notification.success({
+          message: '导入成功',
+        });
+        setImportLoading(false);
+
+        setUploadVisible(false);
+        refreshData();
+      });
+    }
+  };
   // 输入表格数据
   const handleInputChange = (val: any, name: string, id: React.Key) => {
     // 找出修改的这一行数据的初始值
     const currentRowInit: any = initTableData.find((it) => it.id === id);
-    const nameList = ['dataSourceCode', 'fuelTypeCode', 'transactionTypeCode', 'paymentMethodCode'];
+
+    const nameList = ['dataSourceCode', 'fuelTypeCode', 'transTypeCode', 'paymentMethodCode'];
     const nameMap = {
       dataSourceCode: 'dataSource',
       fuelTypeCode: 'fuelType',
-      transactionTypeCode: 'transactionType',
+      transTypeCode: 'transType',
       paymentMethodCode: 'paymentMethod',
     };
     const new_tableData = tableData.map((item: any) => {
@@ -583,6 +677,20 @@ export default function Index() {
             ...item,
             [name]: val.value,
             [nameMap[name]]: val.label,
+            isEdit: currentRowInit && currentRowInit[name] !== val ? true : false,
+          };
+        }
+        return {
+          ...item,
+        };
+      } else if (name === 'yearMonth') {
+        if (
+          (selectRowKeys.length && selectRowKeys.includes(id) && selectRowKeys.includes(item.id)) ||
+          item.id === id
+        ) {
+          return {
+            ...item,
+            [name]: val ? moment(val).format('YYYYMM') : val,
             isEdit: currentRowInit && currentRowInit[name] !== val ? true : false,
           };
         }
@@ -602,8 +710,10 @@ export default function Index() {
         };
       }
     });
-    //  如果修改的是金额、奖励积分 需要计算合计
-    // 1、取出合计值  2、减去当前行的原始值  3、加上编辑的数据 4、存到合计行数据内
+    if (selectRowItem.length) {
+      const filteredObjs = new_tableData.filter((obj) => selectRowItem.includes(obj.id));
+      setSelectRowItem(filteredObjs);
+    }
     setTableData(new_tableData);
   };
   // 组织查询、导出参数
@@ -614,26 +724,17 @@ export default function Index() {
       formParams[key] =
         typeof formParams[key] === 'string' ? formParams[key].trim() : formParams[key];
     }
-    // freightAttributionIdList
-    const {
-      settleTime,
-      stateOperateTime,
-      carrierName,
-      stateDesc,
-      plateNumber,
-      transportCreateTime,
-      settleMonth,
-      loadingTime,
-      costCenter,
-      loadingFarm: loadingFarmValue,
-      unloadingFarm: unloadingFarmValue,
-      ...restParams
-    } = formParams;
+    const { yearMonth, transTime, ...restParams } = formParams;
     const { pageNum, pageSize } = pageParams;
     const newPageNum = pageProps?.pageNum;
     const newPageSize = pageProps?.pageSize;
     const queryParams = {
       ...restParams,
+      startTransTime: transTime ? moment(transTime[0]).format('YYYY-MM-DD') : '',
+      endTransTime: transTime ? moment(transTime[1]).format('YYYY-MM-DD') : '',
+      yearMonthStart: yearMonth ? moment(yearMonth[0]).format('YYYYMM') : '',
+      yearMonthEnd: yearMonth ? moment(yearMonth[1]).format('YYYYMM') : '',
+
       pageNum: newPageNum || pageNum,
       pageSize: newPageSize || pageSize,
     };
@@ -697,7 +798,7 @@ export default function Index() {
     );
 
     const formParams = formRef?.current?.getFieldsValue();
-    const { accountPeriod, createTime, paymentMethod, ...rest } = formParams;
+    const { yearMonth, createTime, paymentMethod, ...rest } = formParams;
     const newParams = getQueryParams({
       pageNum: 1,
       pageSize: 9999999999,
@@ -773,13 +874,23 @@ export default function Index() {
         dataParams = isEditData;
       }
     }
-    editFuelCardSettleTrans(dataParams).then((res: any) => {
-      if (res.code !== 200) {
-        message.error(res.msg || '保存失败');
-        return;
-      }
-      message.success('保存成功');
-      refreshData();
+    confirm({
+      title: '提示',
+      icon: <ExclamationCircleOutlined />,
+      content: '确定保存数据吗？',
+      onOk() {
+        editFuelCardSettleTrans(dataParams).then((res: any) => {
+          if (res.code !== 200) {
+            message.error(res.msg || '保存失败');
+            return;
+          }
+          message.success('保存成功');
+          refreshData();
+        });
+      },
+      onCancel() {
+        console.log('Cancel');
+      },
     });
   };
   const handleDelete = () => {
@@ -803,6 +914,7 @@ export default function Index() {
       onCancel() {},
     });
   };
+ 
   const rowSelection = {
     onChange: (selectRowKeys: React.Key[], selectRowItem: any) => {
       setSelectRowKeys(selectRowKeys);
@@ -814,8 +926,10 @@ export default function Index() {
     uploadType,
     uploadVisible,
     setUploadVisible,
+    handleImportFile,
+    importLoading,
+    configKey:uploadType==='zsh'?'':''
   };
-
   return (
     <>
       {uploadVisible ? <UploadModal {...uploadProps} /> : ''}
@@ -823,7 +937,7 @@ export default function Index() {
         bordered
         columns={columns}
         loading={loading}
-        scroll={{ x: 1200 }}
+        scroll={{ x: 1200, y: yData  }}
         pagination={false}
         options={false}
         rowKey="id"
@@ -834,6 +948,9 @@ export default function Index() {
         dataSource={tableData}
         onSubmit={handleSubmit}
         onReset={handleReset}
+        summary={() => {
+          return totalRow?.length ? totalRows(totalRow[0]) : null;
+        }}
         onRow={(record) => {
           return {
             // 鼠标移入行

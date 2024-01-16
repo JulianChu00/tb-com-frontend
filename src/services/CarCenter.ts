@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-01-10 09:19:41
- * @LastEditTime: 2024-01-15 10:24:43
+ * @LastEditTime: 2024-01-16 17:04:57
  */
 import { apiPost, apiGet } from '@/utils/axiosFn';
 
@@ -115,13 +115,25 @@ export const deleteFuelCardSettleTrans = async (params: any) => {
 export const editFuelCardSettleTrans = async (params: any) => {
   return await apiPost(`/logistics/fuelCardSettleTrans/batchEdit`, params);
 };
+// 油卡月结交易-导入中石油
+export const importPetro = async (params: any) => {
+  return await apiPost(`/logistics/fuelCardSettleTrans/importPetro`, params);
+};
+// 油卡月结交易-导入中石化
+export const importSinopec = async (params: any) => {
+  return await apiPost(`/logistics/fuelCardSettleTrans/importSinopec`, params);
+};
 // 过路费分析列表
 export const getEtcTollAnalysis = async (params: any) => {
-  return await apiPost(`/logistics/etcTollAnalysis/list`, params);
+  return await apiPost(`/logistics/etcTollAnalysis/listGroup`, params);
 };
 // 过路费分析保存数据
 export const batchEditEtcTollAnalysis = async (params: any) => {
   return await apiPost(`/logistics/etcTollAnalysis/batchEdit`, params);
+};
+// 过路费分析导入
+export const batchImportEtcToll = async (params: any) => {
+  return await apiPost(`/logistics/etcTollAnalysis/batchImport`, params);
 };
 // 查询油耗分析列表-小计
 export const getFuelAnalysisGroup = async (params: any) => {
