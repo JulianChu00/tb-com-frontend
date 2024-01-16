@@ -3,7 +3,7 @@
  * @Description: 过路费记录明细
  * @Autor: zsf
  * @Date: 2023-12-21 14:12:06
- * @LastEditTime: 2024-01-15 14:29:36
+ * @LastEditTime: 2024-01-16 14:45:16
  */
 import React, { useEffect, useState, useRef } from 'react';
 import ProTable from '@ant-design/pro-table';
@@ -95,7 +95,7 @@ export default function Index() {
             />
           );
         }
-        return <span>{yearMonth ? moment(yearMonth).format('YYYY-MM') : ''}</span>;
+        return <span>{yearMonth ? moment(yearMonth).format('YY-MM') : ''}</span>;
       },
     },
     {
@@ -250,6 +250,14 @@ export default function Index() {
       hideInTable: hideColumns(displayColumns, 'etcAmountLast'),
     },
     {
+      title: '现金消费金额-人工导入',
+      key: 'cashAmountImport',
+      dataIndex: 'cashAmountImport',
+      search: false,
+      width: 120,
+      hideInTable: hideColumns(displayColumns, 'cashAmountImport'),
+    },
+    {
       title: '现金消费金额-系统计算',
       key: 'cashAmountCalc',
       dataIndex: 'cashAmountCalc',
@@ -398,20 +406,34 @@ export default function Index() {
     // 找出修改的这一行数据的初始值
     const currentRowInit: any = initTableData.find((it) => it.id === id);
     const new_tableData = tableData.map((item: any) => {
-      // 修改付款方式、交易类型、品种、数据来源
-      if (item.id === id) {
+      // 修正后ETC=人工导入etc+人工修正etc
+      if(name==='etcAmountCorrect' ||name==='etcAmountImport'){
+        if (item.id === id) {
+          return {
+            ...item,
+            [name]: val,
+            etcAmountLast:name==='etcAmountCorrect'?Number(val)+item.etcAmountImport:Number(val)+item.etcAmountCorrect,
+            isEdit: currentRowInit && currentRowInit[name] !== val ? true : false,
+          };
+        }
         return {
           ...item,
-          [name]: name === 'yearMonth' ? moment(val).format('YYYYMM') : val,
-          isEdit: currentRowInit && currentRowInit[name] !== val ? true : false,
+        };
+      }else{
+        if (item.id === id) {
+          return {
+            ...item,
+            [name]: name === 'yearMonth' ? moment(val).format('YYYYMM') : val,
+            isEdit: currentRowInit && currentRowInit[name] !== val ? true : false,
+          };
+        }
+        return {
+          ...item,
         };
       }
-      return {
-        ...item,
-      };
+   
     });
-    //  如果修改的是金额、奖励积分 需要计算合计
-    // 1、取出合计值  2、减去当前行的原始值  3、加上编辑的数据 4、存到合计行数据内
+   
     setTableData(new_tableData);
   };
   // 分页查询

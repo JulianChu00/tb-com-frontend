@@ -4,7 +4,9 @@ import styles from '@/pages/commonStyle.less';
 import { UploadOutlined } from '@ant-design/icons';
 import { getFuelRecordInfo, editFuelRecord } from '@/services/CarCenter';
 import ImagePreview from '@/components/ImagePreview';
-import { batchUploadFileId } from '@/services/Common';
+import { batchUploadFileId, getFilePath } from '@/services/Common';
+import _ from 'lodash';
+import { exportFile } from '@/utils/utils';
 
 interface addFromProps {
   addFormVisible: boolean;
@@ -43,7 +45,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
           attachmentIds, //其他
         } = res.data;
         const beforeList = beforeRefuelAttachmentIds
-          ? beforeRefuelAttachmentIds.split(',').map((it) => {
+          ? beforeRefuelAttachmentIds.split(';').map((it) => {
               return {
                 url: `${envHost}logistics/fileUploadBase/preview?id=${it}`,
                 name: `${it}.png`,
@@ -53,7 +55,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
             })
           : [];
         const afterList = afterRefuelAttachmentIds
-          ? afterRefuelAttachmentIds.split(',').map((it) => {
+          ? afterRefuelAttachmentIds.split(';').map((it) => {
               return {
                 url: `${envHost}logistics/fileUploadBase/preview?id=${it}`,
                 name: `${it}.png`,
@@ -63,7 +65,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
             })
           : [];
         const displayList = displayRefuelAttachmentIds
-          ? displayRefuelAttachmentIds.split(',').map((it) => {
+          ? displayRefuelAttachmentIds.split(';').map((it) => {
               return {
                 url: `${envHost}logistics/fileUploadBase/preview?id=${it}`,
                 name: `${it}.png`,
@@ -73,7 +75,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
             })
           : [];
         const attaList = attachmentIds
-          ? attachmentIds.split(',').map((it) => {
+          ? attachmentIds.split(';').map((it) => {
               return {
                 url: `${envHost}logistics/fileUploadBase/preview?id=${it}`,
                 name: `${it}.png`,
@@ -107,10 +109,10 @@ const AddForm: React.FC<addFromProps> = (props) => {
   };
 
   const onFinish = (values: any) => {
-    const beforeRefuelAttachmentIds = beforeFileList.map((it: any) => it.uid).toString();
-    const afterRefuelAttachmentIds = afterFileList.map((it: any) => it.uid).toString();
-    const displayRefuelAttachmentIds = displayFileList.map((it: any) => it.uid).toString();
-    const attachmentIds = attaFlieList.map((it: any) => it.uid).toString();
+    const beforeRefuelAttachmentIds = beforeFileList.map((it: any) => it.uid).join(';');
+    const afterRefuelAttachmentIds = afterFileList.map((it: any) => it.uid).join(';');
+    const displayRefuelAttachmentIds = displayFileList.map((it: any) => it.uid).join(';');
+    const attachmentIds = attaFlieList.map((it: any) => it.uid).join(';');
     const { amount, fuelVolume, paymentMethodCode, remark, unitPrice } = values;
 
     const params = {
@@ -188,6 +190,16 @@ const AddForm: React.FC<addFromProps> = (props) => {
 
       onDownload: (file: any) => {
         console.log(file, 'fled');
+        const { uid } = file;
+        // 下载文件
+        getFilePath(uid).then((res: any) => {
+          if (res.code === 200) {
+            let fileName = res.data.fileName;
+            exportFile('/logistics/fileUploadBase/download', { id: uid }, fileName);
+          } else {
+            message.error(res.msg || '获取文件信息失败');
+          }
+        });
       },
       onPreview: (file: any) => {
         const imgList = fileListMap[type].map((it: any) => it.uid);
@@ -212,6 +224,19 @@ const AddForm: React.FC<addFromProps> = (props) => {
     };
     return options;
   };
+  const onValuesChange = (changedValues: any, allValues: any) => {
+    const keyArr = ['fuelVolume', 'unitPrice'];
+    for (let key in changedValues) {
+      if (keyArr.includes(key)) {
+        const fuelVolume = _.get(allValues, 'fuelVolume', 0);
+        const unitPrice = _.get(allValues, 'unitPrice', 0);
+        const amount = Number((fuelVolume * unitPrice).toFixed(2));
+        form.setFieldsValue({
+          amount: amount,
+        });
+      }
+    }
+  };
 
   return (
     <>
@@ -226,7 +251,13 @@ const AddForm: React.FC<addFromProps> = (props) => {
         visible={addFormVisible}
         onCancel={handleCancel}
       >
-        <Form labelAlign="right" labelWrap form={form} onFinish={onFinish}>
+        <Form
+          labelAlign="right"
+          labelWrap
+          form={form}
+          onFinish={onFinish}
+          onValuesChange={onValuesChange}
+        >
           <Row>
             <Col span={12}>
               <Form.Item
@@ -292,7 +323,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                 name="amount"
                 labelCol={{ span: 6 }}
                 wrapperCol={{ span: 18 }}
-                rules={[{ required: true, pattern: /^\d+(\.\d{1,3})?$/ }]}
+                rules={[{ required: true, pattern: /^\d+(\.\d{1,2})?$/, message: '支持2位小数' }]}
               >
                 <InputNumber
                   addonAfter="元"

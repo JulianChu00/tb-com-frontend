@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-01-10 09:19:41
- * @LastEditTime: 2024-01-15 10:24:43
+ * @LastEditTime: 2024-01-16 09:58:12
  */
 import { apiPost, apiGet } from '@/utils/axiosFn';
 
@@ -113,6 +113,14 @@ export const deleteFuelCardSettleTrans = async (params: any) => {
 // 油卡月结交易批量保存数据
 export const editFuelCardSettleTrans = async (params: any) => {
   return await apiPost(`/logistics/fuelCardSettleTrans/batchEdit`, params);
+};
+// 油卡月结交易-导入中石油
+export const importPetro = async (params: any) => {
+  return await apiPost(`/logistics/fuelCardSettleTrans/importPetro`, params);
+};
+// 油卡月结交易-导入中石化
+export const importSinopec = async (params: any) => {
+  return await apiPost(`/logistics/fuelCardSettleTrans/importSinopec`, params);
 };
 // 过路费分析列表
 export const getEtcTollAnalysis = async (params: any) => {
