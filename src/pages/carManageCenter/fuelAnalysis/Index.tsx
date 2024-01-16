@@ -1074,6 +1074,7 @@ export default function Index() {
   // 组织查询、导出参数
   const getQueryParams = (pageProps?: any) => {
     const formParams = formRef?.current?.getFieldsValue() || {};
+    console.log(formParams);
     // 查询条件删除前后多余空格
     for (const key in formParams) {
       formParams[key] =
@@ -1239,7 +1240,16 @@ export default function Index() {
       // 离开页面时保存 不刷新数据
       const isRefresh = record?.isRefresh || true;
       if (dataParams.length) {
-        handleSaveData(dataParams, isRefresh);
+        const params = dataParams?.map((val) => {
+          if (val.plateNumber === '小计' || val.plateNumber === '总计') {
+            return {
+              ...val,
+              id: null,
+            };
+          }
+          return val;
+        });
+        handleSaveData(params, isRefresh);
         return;
       }
       return;
