@@ -54,6 +54,7 @@ export const getEtcCardList = async (params: any) => {
   return {
     success: true,
     data: data?.rows || [],
+    exData: data?.extData || {},
     total: data?.total || 0,
   };
 };
@@ -122,4 +123,8 @@ export const getFuelAnalysisGroup = async (params: any) => {
 // 批量修改油耗分析
 export const batchEditFuelAnalysis = async (params: any) => {
   return await apiPost(`/logistics/fuelAnalysis/batchEdit`, params);
+};
+// 批量修改油耗分析
+export const getEtcTollSettleTransList = async (params: any) => {
+  return await apiGet(`/logistics/etcTollSettleTrans/list`, params);
 };

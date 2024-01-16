@@ -1243,16 +1243,16 @@ export default function Index() {
     queryParams.pageNum = 1;
     queryParams.columnList = new_list;
     setExportLoading(true);
-    // const params = queryParams;
-    // if (selectRowItem && selectRowItem.length) {
-    //   params = {
-    //     settleIdList: selectRowItem.join(','),
-    //     columnList: new_list,
-    //   };
-    // }
+    let params = queryParams;
+    if (selectRowItem && selectRowItem.length) {
+      params = {
+        idList: selectRowItem.join(','),
+        columnList: new_list,
+      };
+    }
     exportData(
       '/logistics/fuelAnalysis/exportGroup',
-      { ...queryParams },
+      { ...params },
       setExportLoading,
       `油耗分析-${getCurrentDate('MMDD')}.xlsx`,
       'post',

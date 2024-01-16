@@ -44,7 +44,7 @@ import {
 } from '@/services/CarCenter';
 import type { ProFormInstance } from '@ant-design/pro-form';
 import { dynamicTableSave, listByTableName } from '@/services/Logistics';
-import { differenceBy, differenceWith } from 'lodash';
+import { cloneDeep, differenceBy, differenceWith } from 'lodash';
 const { confirm } = Modal;
 export default function Index() {
   const [form] = Form.useForm();
@@ -71,6 +71,7 @@ export default function Index() {
   const [curRowItem, setCurRowItem] = useState({}); // 需要绑定车辆的选中数据
   const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
   const [queryParams, setQueryParams] = useState<any>({}); //查询参数
+  const [balance, setBalance] = useState<any>({}); // 余额
 
   const columns = [
     {
@@ -488,21 +489,21 @@ export default function Index() {
       targetItem,
       (arrVal: any, othVal: any) => othVal.exportTitle.split(',').some((it: any) => it === arrVal),
     );
-    const params = queryParams;
-    params.pageSize = 99999999;
-    params.pageNum = 1;
-    params.columnList = new_list;
+    const newParams = cloneDeep(queryParams);
+    newParams.pageSize = 99999999;
+    newParams.pageNum = 1;
+    newParams.columnList = new_list;
     setExportLoading(true);
-    // const params = queryParams;
-    // if (selectRowItem && selectRowItem.length) {
-    //   params = {
-    //     settleIdList: selectRowItem.join(','),
-    //     columnList: new_list,
-    //   };
-    // }
+    let params = newParams;
+    if (selectRowItem && selectRowItem.length) {
+      params = {
+        idList: selectRowItem.join(','),
+        columnList: new_list,
+      };
+    }
     exportData(
       '/logistics/fuelAnalysis/exportGroup',
-      { ...queryParams },
+      { ...params },
       setExportLoading,
       `加油卡管理-${getCurrentDate('MMDD')}.xlsx`,
       'post',
@@ -658,11 +659,11 @@ export default function Index() {
             <Space size="large">
               <div>
                 <span className={styles.statisticTitle}>总消费金额：</span>
-                <span className={styles.statisticValue}>232332</span>
+                <span className={styles.statisticValue}>{balance?.sumEtcToll || 0}</span>
               </div>
               <div>
                 <span className={styles.statisticTitle}>储值账户余额：</span>
-                <span className={styles.statisticValue}>232332</span>
+                <span className={styles.statisticValue}>{balance?.sumRemainBalance || 0}</span>
               </div>
             </Space>
           </Space>
@@ -671,7 +672,7 @@ export default function Index() {
           setLoading(false);
           return data;
         }}
-        request={(params) => {
+        request={async (params) => {
           setSelectRowKey([]);
           setLoading(true);
           const formParams = { ...formRef?.current?.getFieldsValue() };
@@ -693,7 +694,9 @@ export default function Index() {
           formParams.pageNum = params.current ? params.current : 0;
           formParams.pageSize = params.pageSize ? params.pageSize : 20;
           setQueryParams(formParams);
-          return getEtcCardList(formParams);
+          const result = await getEtcCardList(formParams);
+          setBalance(result?.extData || {});
+          return result;
         }}
         // request={(params) => {
         //     setLoading(true);

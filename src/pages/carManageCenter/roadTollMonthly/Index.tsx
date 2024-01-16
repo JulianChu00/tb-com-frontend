@@ -27,6 +27,7 @@ import UploadModal from '../components/UploadModal';
 import { getFormatDate, getMomentDate, useCallbackState } from '@/utils/utils';
 import PaginationIndex from '@/pages/expense/components/PaginationIndex';
 import moment from 'moment';
+import { getEtcTollSettleTransList } from '@/services/CarCenter';
 const { confirm } = Modal;
 export default function Index() {
   const ref = useRef<ActionType>();
@@ -44,6 +45,7 @@ export default function Index() {
   const [initTableData, setInitTableData] = useState<any[]>([]); //初始化获取的表格数据
   const [tableData, setTableData] = useState<any[]>([]); //表格数据
   const [totalData, setTotalData] = useState(0); //表格总数
+  const [totalRow, setTotalRow] = useState(0); // 合计行
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
     pageNum: 1,
@@ -66,8 +68,8 @@ export default function Index() {
     },
     {
       title: '月份',
-      key: 'month',
-      dataIndex: 'month',
+      key: 'yearMonth',
+      dataIndex: 'yearMonth',
       search: false,
       width: 100,
       ellipsis: true,
@@ -81,7 +83,7 @@ export default function Index() {
               value={getMomentDate(record.month)}
               style={{ width: '100%' }}
               onChange={(date: any, dateString: string) => {
-                handleInputChange(dateString, 'month', record.id);
+                handleInputChange(dateString, 'yearMonth', record.id);
               }}
             />
           );
@@ -91,8 +93,8 @@ export default function Index() {
     },
     {
       title: '交易流水',
-      key: 'transactionFlow',
-      dataIndex: 'transactionFlow',
+      key: 'transNo',
+      dataIndex: 'transNo',
       search: false,
       width: 120,
       ellipsis: true,
@@ -100,8 +102,8 @@ export default function Index() {
     },
     {
       title: '所属车辆',
-      key: 'belongCar',
-      dataIndex: 'belongCar',
+      key: 'plateNumber',
+      dataIndex: 'plateNumber',
       search: false,
       width: 100,
       ellipsis: true,
@@ -382,185 +384,37 @@ export default function Index() {
     return queryParams;
   };
   // 查询列表
-  const queryCarrierPigList = (pageProps?: any) => {
+  const queryDataList = (pageProps?: any) => {
     console.log('查询');
     // setLoading(true);
     const queryParams = getQueryParams(pageProps);
-    setTableData([
-      {
-        id: 1,
-        initBalance: 80000,
-        costAmount: 30000,
-        estimatedBalance: 50000,
-        monthlyCostAmount: 150000,
-        monthlyReconciliationBalance: 70000,
-        cardIntegral: 2000,
-        saleCompany: '中石化',
-        lastRecharge: '2024-01-04 08:40:32',
-        lastRechargePeriod: '2024-01-04～2024-01-05',
-        lastRefuel: '2024-01-04 08:40:32',
-        assignDate: '2024-01-01 08:40:32',
-        cardType: '借记卡',
-        cardNo: '5632214254564234',
-        cardholder: '谷昌洋',
-        validityPeriod: '2055-12-31',
-        cardStatus: '正常',
-        belongCar: '苏A12345',
-        carType: '9.6米恒温车',
-        lastUse: '2024-01-04 08:40:32',
-        remark: '谷昌洋666',
-        creatTime: '2024-01-03 08:40:32',
-        paymentMethod: '现金支付',
-        unit: 8.15,
-        fuelType: '0号柴油',
-        fuelVolume: 300,
-        fuelStation: '铁心桥加油站',
-        fuelCity: '南京',
-        fuelTime: '2024-01-05 18:03:25',
-        amount: 2543.25,
-        month: '2024-01',
-        transactionTime: '2024-01-05 18:03:25',
-        transactionType: '消费',
-        transactionTypeCode: 3,
-      },
-      {
-        id: 2,
-        initBalance: 80000,
-        costAmount: 30000,
-        estimatedBalance: 50000,
-        monthlyCostAmount: 150000,
-        monthlyReconciliationBalance: 70000,
-        cardIntegral: 2000,
-        saleCompany: '中石油',
-        lastRecharge: '2024-01-04 08:40:32',
-        lastRechargePeriod: '2024-01-04～2024-01-05',
-        lastRefuel: '2024-01-04 08:40:32',
-        assignDate: '2024-01-01 08:40:32',
-        cardType: '借记卡',
-        cardNo: '5632214254564234',
-        cardholder: '谷昌洋',
-        validityPeriod: '2055-12-31',
-        cardStatus: '挂失',
-        belongCar: '苏B12345',
-        carType: '9.6米恒温车',
-        lastUse: '2024-01-04 08:40:32',
-        remark: '谷昌洋666',
-        creatTime: '2024-01-03 08:40:32',
-        paymentMethod: '中石化卡支付',
-        unit: 8.15,
-        fuelType: '0号柴油',
-        fuelVolume: 300,
-        fuelStation: '铁心桥加油站',
-        fuelCity: '南京',
-        fuelTime: '2024-01-05 18:03:25',
-        amount: 2543.25,
-        month: '2024-01',
-        transactionTime: '2024-01-05 18:03:25',
-        transactionType: '充值',
-        transactionTypeCode: 1,
-      },
-    ]);
-    setInitTableData([
-      {
-        id: 1,
-        initBalance: 80000,
-        costAmount: 30000,
-        estimatedBalance: 50000,
-        monthlyCostAmount: 150000,
-        monthlyReconciliationBalance: 70000,
-        cardIntegral: 2000,
-        saleCompany: '中石化',
-        lastRecharge: '2024-01-04 08:40:32',
-        lastRechargePeriod: '2024-01-04～2024-01-05',
-        lastRefuel: '2024-01-04 08:40:32',
-        assignDate: '2024-01-01 08:40:32',
-        cardType: '借记卡',
-        cardNo: '5632214254564234',
-        cardholder: '谷昌洋',
-        validityPeriod: '2055-12-31',
-        cardStatus: '正常',
-        belongCar: '苏A12345',
-        carType: '9.6米恒温车',
-        lastUse: '2024-01-04 08:40:32',
-        remark: '谷昌洋666',
-        creatTime: '2024-01-03 08:40:32',
-        paymentMethod: '现金支付',
-        unit: 8.15,
-        fuelType: '0号柴油',
-        fuelVolume: 300,
-        fuelStation: '铁心桥加油站',
-        fuelCity: '南京',
-        fuelTime: '2024-01-05 18:03:25',
-        amount: 2543.25,
-        month: '2024-01',
-        transactionTime: '2024-01-05 18:03:25',
-        transactionType: '消费',
-        transactionTypeCode: 3,
-      },
-      {
-        id: 2,
-        initBalance: 80000,
-        costAmount: 30000,
-        estimatedBalance: 50000,
-        monthlyCostAmount: 150000,
-        monthlyReconciliationBalance: 70000,
-        cardIntegral: 2000,
-        saleCompany: '中石油',
-        lastRecharge: '2024-01-04 08:40:32',
-        lastRechargePeriod: '2024-01-04～2024-01-05',
-        lastRefuel: '2024-01-04 08:40:32',
-        assignDate: '2024-01-01 08:40:32',
-        cardType: '借记卡',
-        cardNo: '5632214254564234',
-        cardholder: '谷昌洋',
-        validityPeriod: '2055-12-31',
-        cardStatus: '挂失',
-        belongCar: '苏B12345',
-        carType: '9.6米恒温车',
-        lastUse: '2024-01-04 08:40:32',
-        remark: '谷昌洋666',
-        creatTime: '2024-01-03 08:40:32',
-        paymentMethod: '中石化卡支付',
-        unit: 8.15,
-        fuelType: '0号柴油',
-        fuelVolume: 300,
-        fuelStation: '铁心桥加油站',
-        fuelCity: '南京',
-        fuelTime: '2024-01-05 18:03:25',
-        amount: 2543.25,
-        month: '2024-01',
-        transactionTime: '2024-01-05 18:03:25',
-        transactionType: '充值',
-        transactionTypeCode: 1,
-      },
-    ]);
-    setTotalData(2);
-    // carrierPigList({ ...queryParams })
-    //   .then((res: any) => {
-    //     if (res.success) {
-    //       const sourceData = res.data || [];
-    //       const data = sourceData.filter((val) => val.plateNumber !== '合计');
-    //       setTableData(data);
-    //       setTotalRow(sourceData.slice(-1));
-    //       setInitTableData(data);
-    //       setTotalData(res.total);
-    //       setLoading(false);
-    //     }
-    //   })
-    //   .catch(() => {
-    //     setLoading(false);
-    //   });
+
+    getEtcTollSettleTransList({ ...queryParams })
+      .then((res: any) => {
+        if (res.code == 200) {
+          const sourceData = res.rows || [];
+          const data = sourceData.filter((val) => val.plateNumber !== '合计');
+          setTableData(data);
+          setTotalRow(sourceData.slice(-1));
+          setInitTableData(data);
+          setTotalData(res.total);
+          setLoading(false);
+        }
+      })
+      .catch(() => {
+        setLoading(false);
+      });
   };
   // 分页查询
   const handlePageParams = (obj: any) => {
     setPageParams(obj, (data: any) => {
-      queryCarrierPigList(data);
+      queryDataList(data);
     });
   };
   // 刷新列表
   const refreshData = () => {
     // ref?.current?.reload(); // 刷新表格数据
-    queryCarrierPigList();
+    queryDataList();
     setSelectRowKeys([]);
     setSelectRowItem([]);
   };
@@ -580,7 +434,7 @@ export default function Index() {
     });
   };
   useEffect(() => {
-    queryCarrierPigList();
+    queryDataList();
   }, []);
   // 鼠标离开事件
   const handleMouseLeave = (record: any) => {
