@@ -178,7 +178,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
             >
               <Select
                 options={fuelMainAAcountOptions}
-                fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
+                fieldNames={{ label: 'dictValue', value: 'dictValue' }}
                 placeholder="请选择"
                 allowClear
               />

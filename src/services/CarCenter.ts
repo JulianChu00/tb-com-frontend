@@ -54,6 +54,7 @@ export const getEtcCardList = async (params: any) => {
   return {
     success: true,
     data: data?.rows || [],
+    exData: data?.extData || {},
     total: data?.total || 0,
   };
 };
@@ -129,4 +130,20 @@ export const getFuelAnalysisGroup = async (params: any) => {
 // 批量修改油耗分析
 export const batchEditFuelAnalysis = async (params: any) => {
   return await apiPost(`/logistics/fuelAnalysis/batchEdit`, params);
+};
+// 过路费月结交易明细列表
+export const getEtcTollSettleTransList = async (params: any) => {
+  return await apiGet(`/logistics/etcTollSettleTrans/list`, params);
+};
+// 修改etc过路费月结交易
+export const editEtcTollSettleTransList = async (params: any) => {
+  return await apiPost(`/logistics/etcTollSettleTrans/edit`, params);
+};
+// 删除etc过路费月结交易
+export const delEtcTollSettleTransList = async (params: any) => {
+  return await apiPost(`/logistics/etcTollSettleTrans/remove`, params);
+};
+// 加油卡导入
+export const fuelCardImport = async (params: any) => {
+  return await apiPost(`/logistics/fuelCard/import`, params);
 };
