@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-01-16 14:44:24
+ * @LastEditTime: 2024-01-16 14:48:12
  */
 import env from './env';
 import moment from 'moment';
@@ -2221,7 +2221,7 @@ export const etcCardDisplayColumns = [
     key: 'plateNumber',
     title: '所属车辆',
     description: '',
-    exportTitle: '车牌号码',
+    exportTitle: '所属车辆',
   },
   {
     key: 'carTypeDesc',
@@ -2252,6 +2252,81 @@ export const etcCardDisplayColumns = [
     title: '操作',
     description: '',
     exportTitle: '操作',
+  },
+];
+/** 过路费月结交易明细列表默认显示列 */
+export const etcMonthSettleDisplayColumns = [
+  {
+    key: 'yearMonth',
+    title: '月份',
+    description: '',
+    exportTitle: '月份',
+  },
+  {
+    key: 'transNo',
+    title: '交易流水',
+    description: '',
+    exportTitle: '交易流水',
+  },
+  {
+    key: 'plateNumber',
+    title: '所属车辆',
+    description: '',
+    exportTitle: '所属车辆',
+  },
+  {
+    key: 'cardNo',
+    title: '卡号',
+    description: '',
+    exportTitle: '卡号',
+  },
+  {
+    key: 'paymentMethod',
+    title: '支付方式',
+    description: '',
+    exportTitle: '支付方式',
+  },
+  {
+    key: 'transType',
+    title: '交易类型',
+    description: '',
+    exportTitle: '交易类型',
+  },
+  {
+    key: 'transTime',
+    title: '交易时间',
+    description: '',
+    exportTitle: '交易时间',
+  },
+  {
+    key: 'amount',
+    title: '金额',
+    description: '',
+    exportTitle: '金额',
+  },
+  {
+    key: 'accountBalance',
+    title: '余额（元）',
+    description: '',
+    exportTitle: '余额（元）',
+  },
+  {
+    key: 'dataSource',
+    title: '数据来源',
+    description: '',
+    exportTitle: '数据来源',
+  },
+  {
+    key: 'remark',
+    title: '备注',
+    description: '',
+    exportTitle: '备注',
+  },
+  {
+    key: 'createTime',
+    title: '创建时间',
+    description: '',
+    exportTitle: '创建时间',
   },
 ];
 /** 油耗分析列表默认显示列 */
@@ -2639,15 +2714,29 @@ export const FUEL_CARD_EXPORT_COMMON = [
 ];
 /** ETC卡管理导出模板 */
 export const ETC_CARD_EXPORT_COMMON = [
-  '卡类型',
-  '卡号',
-  '持卡人',
-  '有效期',
-  '卡状态',
-  '车牌号码',
-  '车型',
-  '备注',
-  '创建时间',
+  "卡号",
+  "有效期",
+  "卡状态",
+  "所属车辆",
+  "车型",
+  "最近一次使用",
+  "备注",
+  "创建时间"
+];
+/** ETC月结交易明细导出模板 */
+export const ETC_MONTH_SETTLE_EXPORT_COMMON = [
+  "月份",
+  "交易流水",
+  "所属车辆",
+  "卡号",
+  "支付方式",
+  "交易类型",
+  "交易时间",
+  "金额",
+  "余额（元）",
+  "数据来源",
+  "备注",
+  "创建时间"
 ];
 /** 油耗分析导出模板 */
 export const FUELANALYSIS_EXPORT_COMMON = [

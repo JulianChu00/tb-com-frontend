@@ -20,6 +20,7 @@ import {
   addFuelCard,
   delFuelCard,
   editFuelCard,
+  fuelCardImport,
   getFuelCardList,
   getMerSumBalance,
   unbindFuelCard,
@@ -28,7 +29,7 @@ import type { ProFormInstance } from '@ant-design/pro-form';
 import { getCarList, getDriverBindInfo } from '@/services/Basic';
 import { dynamicTableSave, listByTableName } from '@/services/Logistics';
 import type { TransferItem } from 'antd/lib/transfer';
-import { differenceBy, differenceWith } from 'lodash';
+import { cloneDeep, differenceBy, differenceWith } from 'lodash';
 const { confirm } = Modal;
 export default function Index() {
   const ref = useRef<ActionType>();
@@ -429,21 +430,21 @@ export default function Index() {
       targetItem,
       (arrVal: any, othVal: any) => othVal.exportTitle.split(',').some((it: any) => it === arrVal),
     );
-    const params = queryParams;
-    params.pageSize = 99999999;
-    params.pageNum = 1;
-    params.columnList = new_list;
+    const newParams = cloneDeep(queryParams);
+    newParams.pageSize = 99999999;
+    newParams.pageNum = 1;
+    newParams.columnList = new_list;
     setExportLoading(true);
-    // const params = queryParams;
-    // if (selectRowItem && selectRowItem.length) {
-    //   params = {
-    //     settleIdList: selectRowItem.join(','),
-    //     columnList: new_list,
-    //   };
-    // }
+    let params = queryParams;
+    if (selectRowItem && selectRowItem.length) {
+      params = {
+        idList: selectRowItem.join(','),
+        columnList: new_list,
+      };
+    }
     exportData(
-      '/logistics/fuelAnalysis/exportGroup',
-      { ...queryParams },
+      '/logistics/fuelCard/export',
+      { ...params },
       setExportLoading,
       `加油卡管理-${getCurrentDate('MMDD')}.xlsx`,
       'post',
@@ -546,6 +547,14 @@ export default function Index() {
       },
     });
   };
+  const handleImportFile = (data: any) => {
+    console.log(data);
+    // const formData = new FormData();
+    // formData.append('file', data.file);
+    fuelCardImport(data.formData).then((res) => {
+      console.log(res);
+    });
+  };
   const addFormProps = {
     addFormVisible,
     editItem: selectRowItem,
@@ -576,6 +585,7 @@ export default function Index() {
     uploadVisible,
     setUploadVisible,
     hideMonth: true,
+    handleImportFile,
   };
   return (
     <>

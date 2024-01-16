@@ -22,7 +22,9 @@ const UploadModal: React.FC<uploadProps> = (props) => {
   };
   const onFinish = (values: any) => {
     const { month, fileList: file } = values;
-    handleImportFile({ month: month.format('YYYYMM'), fileList: file[0] });
+    const formData = new FormData();
+    formData.append('file', file[0].originFileObj);
+    handleImportFile({ month: month ? month.format('YYYYMM') : null, formData });
   };
   const normFile = (e: any) => {
     if (Array.isArray(e)) {
@@ -34,6 +36,7 @@ const UploadModal: React.FC<uploadProps> = (props) => {
   const handleDownload = () => {};
   const options = {
     beforeUpload: (file) => {
+      console.log(file);
       return false;
     },
     // action: '/fileStorage/uploadFileBackId',
