@@ -131,7 +131,19 @@ export const getFuelAnalysisGroup = async (params: any) => {
 export const batchEditFuelAnalysis = async (params: any) => {
   return await apiPost(`/logistics/fuelAnalysis/batchEdit`, params);
 };
-// 批量修改油耗分析
+// 过路费月结交易明细列表
 export const getEtcTollSettleTransList = async (params: any) => {
   return await apiGet(`/logistics/etcTollSettleTrans/list`, params);
+};
+// 修改etc过路费月结交易
+export const editEtcTollSettleTransList = async (params: any) => {
+  return await apiPost(`/logistics/etcTollSettleTrans/edit`, params);
+};
+// 删除etc过路费月结交易
+export const delEtcTollSettleTransList = async (params: any) => {
+  return await apiPost(`/logistics/etcTollSettleTrans/remove`, params);
+};
+// 加油卡导入
+export const fuelCardImport = async (params: any) => {
+  return await apiPost(`/logistics/fuelCard/import`, params);
 };

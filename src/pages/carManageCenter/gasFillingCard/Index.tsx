@@ -20,6 +20,7 @@ import {
   addFuelCard,
   delFuelCard,
   editFuelCard,
+  fuelCardImport,
   getFuelCardList,
   getMerSumBalance,
   unbindFuelCard,
@@ -442,7 +443,7 @@ export default function Index() {
       };
     }
     exportData(
-      '/logistics/fuelAnalysis/exportGroup',
+      '/logistics/fuelCard/export',
       { ...params },
       setExportLoading,
       `加油卡管理-${getCurrentDate('MMDD')}.xlsx`,
@@ -546,6 +547,14 @@ export default function Index() {
       },
     });
   };
+  const handleImportFile = (data: any) => {
+    console.log(data);
+    // const formData = new FormData();
+    // formData.append('file', data.file);
+    fuelCardImport(data.formData).then((res) => {
+      console.log(res);
+    });
+  };
   const addFormProps = {
     addFormVisible,
     editItem: selectRowItem,
@@ -576,6 +585,7 @@ export default function Index() {
     uploadVisible,
     setUploadVisible,
     hideMonth: true,
+    handleImportFile,
   };
   return (
     <>

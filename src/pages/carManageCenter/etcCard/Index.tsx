@@ -502,7 +502,7 @@ export default function Index() {
       };
     }
     exportData(
-      '/logistics/fuelAnalysis/exportGroup',
+      '/logistics/etcCard/export',
       { ...params },
       setExportLoading,
       `加油卡管理-${getCurrentDate('MMDD')}.xlsx`,
@@ -528,6 +528,7 @@ export default function Index() {
     onCarChange,
   };
   const rowSelection = {
+    fixed: true,
     onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
       setSelectRowKey(selectedRowKeys);
       setSelectRowItem(selectedRows);

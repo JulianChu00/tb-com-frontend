@@ -20,6 +20,7 @@ import {
   Select,
   message,
   Modal,
+  Table,
 } from 'antd';
 import { SettingOutlined } from '@ant-design/icons';
 import AddForm from './AddForm';
@@ -33,13 +34,15 @@ import {
   exportData,
   getCurrentDate,
   hideColumns,
+  getResidueHeightByDOMRect,
 } from '@/utils/utils';
 import moment from 'moment';
 import { batchEditFuelAnalysis, getFuelAnalysisGroup } from '@/services/CarCenter';
-import { differenceBy, differenceWith } from 'lodash';
+import { differenceBy, differenceWith, filter } from 'lodash';
 import type { TransferItem } from 'antd/lib/transfer';
 import { dynamicTableSave, listByTableName } from '@/services/Logistics';
 import { getCarList } from '@/services/Basic';
+import PaginationIndex from '@/pages/expense/components/PaginationIndex';
 const { confirm } = Modal;
 export default function Index() {
   const ref = useRef<ActionType>();
@@ -64,6 +67,7 @@ export default function Index() {
   const [allPlateNumber, setAllPlateNumber] = useState([]); // 所有车牌号
   const [searchLoading, setSearchLoading] = useState(false); // 所有车牌号loading
   const [carTypeOptions, setCarTypeOptions] = useState(false); // 所有车牌号loading
+  const [yData, setYData] = useState(300); //table 纵向滚动距离
 
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
@@ -98,6 +102,7 @@ export default function Index() {
       valueType: 'dateRange',
       fieldProps: {
         ranges: { ...DATE_RANGE },
+        picker: 'month',
       },
       width: 120,
       ellipsis: true,
@@ -110,6 +115,7 @@ export default function Index() {
       search: false,
       width: 80,
       ellipsis: true,
+      fixed: 'left',
       align: 'center',
       hideInTable: hideColumns(displayColumns, 'yearMonth'),
       render: (text: string, record: any) => {
@@ -126,7 +132,7 @@ export default function Index() {
             />
           );
         }
-        return <span>{record.yearMonth ? moment(record.yearMonth).format('YY-MM') : ''}</span>;
+        return <span>{record.yearMonth ? moment(record.yearMonth).format('YY-MM') : '-'}</span>;
       },
     },
     {
@@ -135,6 +141,7 @@ export default function Index() {
       dataIndex: 'plateNumber',
       width: 90,
       ellipsis: true,
+      fixed: 'left',
       align: 'center',
       hideInTable: hideColumns(displayColumns, 'plateNumber'),
       valueType: 'select',
@@ -1061,7 +1068,7 @@ export default function Index() {
           return;
         }
         const sourceData = res.rows || [];
-        const data = sourceData.filter((val) => val.plateNumber !== '合计');
+        const data = sourceData.filter((val) => val.plateNumber !== '总计');
         setTableData(data);
         setTotalRow(sourceData.slice(-1));
         setInitTableData(data);
@@ -1071,6 +1078,45 @@ export default function Index() {
       .catch(() => {
         setLoading(false);
       });
+  };
+  // 鼠标离开事件
+  const handleMouseLeave = (record: any) => {
+    const new_currentRow = {
+      ...record,
+    };
+    const inputArr = [
+      'fuelVolume',
+      'fuelConsumption',
+      'fuelVolumeBegin',
+      'fuelVolumeImport',
+      'fuelVolumeCorrect',
+      'fuelVolumeEnd',
+      'mileageBegin',
+      'mileageEnd',
+      'petroChinaAmountImport',
+      'petroChinaAmountCorrect',
+      'sinopecAmountImport',
+      'sinopecAmountCorrect',
+      'cashAmountImport',
+      'cashAmountCorrect',
+      'pointsAmountImport',
+      'pointsAmountCorrect',
+    ];
+    for (const key of inputArr) {
+      new_currentRow[key] = Number(record && record[key] ? Number(record[key]).toFixed(2) : 0);
+    }
+    const new_tableData = tableData.map((item: any) => {
+      if (item.id === record.id) {
+        return {
+          ...new_currentRow,
+        };
+      } else {
+        return {
+          ...item,
+        };
+      }
+    });
+    setTableData(new_tableData);
   };
   // 保存数据接口
   const handleSaveData = (data: any[], callback?: any) => {
@@ -1228,7 +1274,179 @@ export default function Index() {
     getAllCar();
     getDisplayCol();
     getList();
+    setTimeout(() => {
+      setYData(getResidueHeightByDOMRect());
+    }, 0);
   }, []);
+  const totalRows = ({
+    yearMonth,
+    plateNumber,
+    carTypeDesc,
+    fuelVolume,
+    fuelConsumption,
+    monthlyTotalBalance,
+    monthlyBalance,
+    fuelVolumeBegin,
+    fuelVolumeImport,
+    fuelVolumeCalc,
+    fuelVolumeDiff,
+    fuelVolumeCorrect,
+    fuelVolumeLast,
+    fuelVolumeEnd,
+    mileageBegin,
+    mileageEnd,
+    mileage,
+    fuelConsumption100,
+    fuelPrice,
+    petroChinaAmountImport,
+    petroChinaAmountCalc,
+    petroChinaAmountCorrect,
+    petroChinaAmountLast,
+    sinopecAmountImport,
+    sinopecAmountCalc,
+    sinopecAmountCorrect,
+    sinopecAmountLast,
+    cashAmountImport,
+    cashAmountCalc,
+    cashAmountCorrect,
+    cashAmountLast,
+    pointsAmountImport,
+    pointsAmountCalc,
+    pointsAmountCorrect,
+    pointsAmountLast,
+    totalAmount,
+    remark,
+    createTime,
+  }: any) => {
+    const totalRenderList = [
+      { value: '-' },
+      { value: yearMonth ?? '-', hideInTable: hideColumns(displayColumns, 'yearMonth') },
+      { value: plateNumber ?? '-', hideInTable: hideColumns(displayColumns, 'plateNumber') },
+      { value: carTypeDesc ?? '-', hideInTable: hideColumns(displayColumns, 'carTypeDesc') },
+      { value: fuelVolume ?? '-', hideInTable: hideColumns(displayColumns, 'fuelVolume') },
+      {
+        value: fuelConsumption ?? '-',
+        hideInTable: hideColumns(displayColumns, 'fuelConsumption'),
+      },
+      {
+        value: monthlyTotalBalance ?? '-',
+        hideInTable: hideColumns(displayColumns, 'monthlyTotalBalance'),
+      },
+      { value: monthlyBalance ?? '-', hideInTable: hideColumns(displayColumns, 'monthlyBalance') },
+      {
+        value: fuelVolumeBegin ?? '-',
+        hideInTable: hideColumns(displayColumns, 'fuelVolumeBegin'),
+      },
+      {
+        value: fuelVolumeImport ?? '-',
+        hideInTable: hideColumns(displayColumns, 'fuelVolumeImport'),
+      },
+      { value: fuelVolumeCalc ?? '-', hideInTable: hideColumns(displayColumns, 'fuelVolumeCalc') },
+      { value: fuelVolumeDiff ?? '-', hideInTable: hideColumns(displayColumns, 'fuelVolumeDiff') },
+      {
+        value: fuelVolumeCorrect ?? '-',
+        hideInTable: hideColumns(displayColumns, 'fuelVolumeCorrect'),
+      },
+      {
+        value: fuelVolumeLast ?? '-',
+        hideInTable: hideColumns(displayColumns, 'fuelVolumeLast'),
+      },
+      {
+        value: fuelVolumeEnd ?? '-',
+        hideInTable: hideColumns(displayColumns, 'fuelVolumeEnd'),
+      },
+      {
+        value: mileageBegin ?? '-',
+        hideInTable: hideColumns(displayColumns, 'mileageBegin'),
+      },
+      {
+        value: mileageEnd ?? '-',
+        hideInTable: hideColumns(displayColumns, 'mileageEnd'),
+      },
+      {
+        value: mileage ?? '-',
+        hideInTable: hideColumns(displayColumns, 'mileage'),
+      },
+      {
+        value: fuelConsumption100 ?? '-',
+        hideInTable: hideColumns(displayColumns, 'fuelConsumption100'),
+      },
+      { value: fuelPrice ?? '-', hideInTable: hideColumns(displayColumns, 'fuelPrice') },
+      {
+        value: petroChinaAmountImport ?? '-',
+        hideInTable: hideColumns(displayColumns, 'petroChinaAmountImport'),
+      },
+      {
+        value: petroChinaAmountCalc ?? '-',
+        hideInTable: hideColumns(displayColumns, 'petroChinaAmountCalc'),
+      },
+      {
+        value: petroChinaAmountCorrect ?? '-',
+        hideInTable: hideColumns(displayColumns, 'petroChinaAmountCorrect'),
+      },
+      {
+        value: petroChinaAmountLast ?? '-',
+        hideInTable: hideColumns(displayColumns, 'petroChinaAmountLast'),
+      },
+      {
+        value: sinopecAmountImport ?? '-',
+        hideInTable: hideColumns(displayColumns, 'sinopecAmountImport'),
+      },
+      {
+        value: sinopecAmountCalc ?? '-',
+        hideInTable: hideColumns(displayColumns, 'sinopecAmountCalc'),
+      },
+      {
+        value: sinopecAmountCorrect ?? '-',
+        hideInTable: hideColumns(displayColumns, 'sinopecAmountCorrect'),
+      },
+      {
+        value: sinopecAmountLast ?? '-',
+        hideInTable: hideColumns(displayColumns, 'sinopecAmountLast'),
+      },
+      {
+        value: cashAmountImport ?? '-',
+        hideInTable: hideColumns(displayColumns, 'cashAmountImport'),
+      },
+      { value: cashAmountCalc ?? '-', hideInTable: hideColumns(displayColumns, 'cashAmountCalc') },
+      {
+        value: cashAmountCorrect ?? '-',
+        hideInTable: hideColumns(displayColumns, 'cashAmountCorrect'),
+      },
+      { value: cashAmountLast ?? '-', hideInTable: hideColumns(displayColumns, 'cashAmountLast') },
+      {
+        value: pointsAmountImport ?? '-',
+        hideInTable: hideColumns(displayColumns, 'pointsAmountImport'),
+      },
+      {
+        value: pointsAmountCalc ?? '-',
+        hideInTable: hideColumns(displayColumns, 'pointsAmountCalc'),
+      },
+      {
+        value: pointsAmountCorrect ?? '-',
+        hideInTable: hideColumns(displayColumns, 'pointsAmountCorrect'),
+      },
+      {
+        value: pointsAmountLast ?? '-',
+        hideInTable: hideColumns(displayColumns, 'pointsAmountLast'),
+      },
+      { value: totalAmount ?? '-', hideInTable: hideColumns(displayColumns, 'totalAmount') },
+      { value: remark ?? '-', hideInTable: hideColumns(displayColumns, 'remark') },
+      { value: createTime ?? '-', hideInTable: hideColumns(displayColumns, 'createTime') },
+    ];
+
+    return (
+      <Table.Summary fixed>
+        <Table.Summary.Row>
+          {filter(totalRenderList, (o: any) => !o.hideInTable).map(({ value }, id) => (
+            <Table.Summary.Cell align="center" key={id} index={id}>
+              {value}
+            </Table.Summary.Cell>
+          ))}
+        </Table.Summary.Row>
+      </Table.Summary>
+    );
+  };
   const downLoadData = () => {
     const targetItem = fuelAnalysisDisplayColumns.filter((val: any) =>
       targetKeys.includes(val.key),
@@ -1273,6 +1491,10 @@ export default function Index() {
       setSelectRowItem(selectedRows);
     },
     selectedRowKeys: selectRowKeys,
+    getCheckboxProps: (record: any) => ({
+      disabled: record.plateNumber === '小计' || record.plateNumber === '总计',
+      name: record.id,
+    }),
   };
 
   const addFormProps = {
@@ -1298,8 +1520,8 @@ export default function Index() {
         bordered
         columns={columns}
         loading={loading}
-        scroll={{ x: 1200 }}
-        pagination={{ ...PAGE_PROPS }}
+        scroll={{ x: 1200, y: yData }}
+        pagination={false}
         options={false}
         rowSelection={rowSelection}
         rowKey="id"
@@ -1309,15 +1531,20 @@ export default function Index() {
         dataSource={tableData}
         onSubmit={handleSubmit}
         onReset={handleReset}
+        summary={() => {
+          return totalRow?.length ? totalRows(totalRow[0]) : null;
+        }}
         onRow={(record) => {
           return {
             // 鼠标移入行
             onMouseEnter: () => {
-              setEditRowkey(record.id);
+              if (record.plateNumber !== '小计' && record.plateNumber !== '总计')
+                setEditRowkey(record.id);
             },
             // 鼠标移出行即保存  效果不好 暂时去掉
             onMouseLeave: () => {
               setEditRowkey('');
+              handleMouseLeave(record);
             },
           };
         }}
@@ -1372,6 +1599,18 @@ export default function Index() {
             </Button>
           </Space>
         }
+      />
+      <PaginationIndex
+        total={totalData}
+        pageSize={pageParams.pageSize}
+        current={pageParams.pageNum}
+        onChangePage={(page: number, pageSize: number) => {
+          const obj = {
+            pageNum: page,
+            pageSize: pageSize,
+          };
+          handlePageParams(obj);
+        }}
       />
     </>
   );
