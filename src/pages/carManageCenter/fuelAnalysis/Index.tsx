@@ -108,6 +108,7 @@ export default function Index() {
       fieldProps: {
         ranges: { ...DATE_RANGE },
         picker: 'month',
+        format: 'YYYY-MM',
       },
       width: 120,
       ellipsis: true,
@@ -1024,7 +1025,7 @@ export default function Index() {
   const handleInputChange = (val: any, name: string, id: React.Key) => {
     // 找出修改的这一行数据的初始值
     const currentRowInit: any = initTableData.find((it) => it.id === id);
-    const nameList = ['month'];
+    const nameList = ['yearMonth'];
     const new_tableData = tableData.map((item: any) => {
       // 修改账期、运费归属，管理公司
       if (nameList.includes(name)) {
@@ -1079,20 +1080,7 @@ export default function Index() {
         typeof formParams[key] === 'string' ? formParams[key].trim() : formParams[key];
     }
     // freightAttributionIdList
-    const {
-      settleTime,
-      stateOperateTime,
-      carrierName,
-      stateDesc,
-      plateNumber,
-      transportCreateTime,
-      settleMonth,
-      loadingTime,
-      costCenter,
-      loadingFarm: loadingFarmValue,
-      unloadingFarm: unloadingFarmValue,
-      ...restParams
-    } = formParams;
+    const { accountPeriod, createTime, ...restParams } = formParams;
     const { pageNum, pageSize } = pageParams;
     const newPageNum = pageProps?.pageNum;
     const newPageSize = pageProps?.pageSize;
@@ -1100,6 +1088,10 @@ export default function Index() {
       ...restParams,
       pageNum: newPageNum || pageNum,
       pageSize: newPageSize || pageSize,
+      yearMonthBegin: accountPeriod && moment(accountPeriod[0]).format('YYYY-MM'),
+      yearMonthEnd: accountPeriod && moment(accountPeriod[1]).format('YYYY-MM'),
+      createTimeBegin: createTime && moment(createTime[0]).format('YYYY-MM-DD'),
+      createTimeEnd: createTime && moment(createTime[1]).format('YYYY-MM-DD'),
     };
     return queryParams;
   };
@@ -1114,7 +1106,7 @@ export default function Index() {
           return;
         }
         const sourceData = res.rows || [];
-        const data = sourceData.filter((val) => val.plateNumber !== '总计');
+        const data = sourceData.filter((val: any) => val.plateNumber !== '总计');
         setTableData(data);
         setTotalRow(sourceData.slice(-1));
         setInitTableData(data);
@@ -1622,8 +1614,9 @@ export default function Index() {
           return {
             // 鼠标移入行
             onMouseEnter: () => {
-              if (record.plateNumber !== '小计' && record.plateNumber !== '总计')
+              if (record.plateNumber !== '小计' && record.plateNumber !== '总计') {
                 setEditRowkey(record.id);
+              }
             },
             // 鼠标移出行即保存  效果不好 暂时去掉
             onMouseLeave: () => {
