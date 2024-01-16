@@ -21,16 +21,17 @@ import {
   exportData,
   getCurrentDate,
   getResidueHeightByDOMRect,
+  replaceRouteUrl,
 } from '@/utils/utils';
 import { getFuelRecordAmount } from '@/services/CarCenter';
 
 import { ProFormInstance } from '@ant-design/pro-form';
 import { getCarList } from '@/services/Basic';
 import moment from 'moment';
-export default function Index() {
+export default function Index(props: any) {
   const ref = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
-
+  const { cardNo } = props.location.query; // url传递的参数
   const [loading, setLoading] = useState(false);
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [targetKeys, setTargetKeys] = useState([]);
@@ -83,6 +84,14 @@ export default function Index() {
       setYData(getResidueHeightByDOMRect());
     }, 0);
   }, []);
+  useEffect(() => {
+    if (cardNo) {
+      formRef.current?.setFieldValue('cardNo', cardNo);
+      formRef.current?.submit();
+      replaceRouteUrl();
+      refreshData();
+    }
+  }, [cardNo]);
   const totalRows = ({ fuelVolume, amount }: any) => {
     const totalRenderList = [
       { value: '-' },

@@ -36,6 +36,7 @@ import {
   getMomentDate,
   getResidueHeightByDOMRect,
   hideColumns,
+  replaceRouteUrl,
   useCallbackState,
 } from '@/utils/utils';
 import { gasCardMonthDisplayColumns } from '@/utils/common';
@@ -54,9 +55,10 @@ import { dynamicTableSave, getModelFile, listByTableName } from '@/services/Logi
 import type { TransferItem } from 'antd/lib/transfer';
 import _ from 'lodash';
 const { confirm } = Modal;
-export default function Index() {
+export default function Index(props: any) {
   const ref = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
+  const { cardNo } = props.location.query; // url传递的参数
   const [loading, setLoading] = useState(false);
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [targetKeys, setTargetKeys] = useState([]);
@@ -114,6 +116,14 @@ export default function Index() {
       setYData(getResidueHeightByDOMRect());
     }, 0);
   }, []);
+  useEffect(() => {
+    if (cardNo) {
+      formRef.current?.setFieldsValue({ cardNo });
+      formRef.current?.submit();
+      replaceRouteUrl();
+      refreshData();
+    }
+  }, [cardNo]);
   const queryDataList = (pageProps?: any) => {
     setLoading(true);
     const queryParams = getQueryParams(pageProps);
@@ -140,7 +150,7 @@ export default function Index() {
     pageNum: 1,
     pageSize: 20,
   });
-  const totalRows = ({  amount, rewardPoints }: any) => {
+  const totalRows = ({ amount, rewardPoints }: any) => {
     const totalRenderList = [
       { value: '-' },
       { value: '-', hideInTable: hideColumns(displayColumns, 'yearMonth') },
@@ -914,7 +924,7 @@ export default function Index() {
       onCancel() {},
     });
   };
- 
+
   const rowSelection = {
     onChange: (selectRowKeys: React.Key[], selectRowItem: any) => {
       setSelectRowKeys(selectRowKeys);
@@ -928,7 +938,7 @@ export default function Index() {
     setUploadVisible,
     handleImportFile,
     importLoading,
-    configKey:uploadType==='zsh'?'':''
+    configKey: uploadType === 'zsh' ? '' : '',
   };
   return (
     <>
@@ -937,7 +947,7 @@ export default function Index() {
         bordered
         columns={columns}
         loading={loading}
-        scroll={{ x: 1200, y: yData  }}
+        scroll={{ x: 1200, y: yData }}
         pagination={false}
         options={false}
         rowKey="id"

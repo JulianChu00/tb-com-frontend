@@ -995,6 +995,9 @@ export default function Index() {
       align: 'center',
       hideInTable: hideColumns(displayColumns, 'createTime'),
       render: (text: any, { createTime }: any) => {
+        if (!createTime) {
+          return <span>-</span>;
+        }
         const date = getFormatDate(createTime).split(' ');
         return (
           <>
@@ -1074,7 +1077,6 @@ export default function Index() {
   // 组织查询、导出参数
   const getQueryParams = (pageProps?: any) => {
     const formParams = formRef?.current?.getFieldsValue() || {};
-    console.log(formParams);
     // 查询条件删除前后多余空格
     for (const key in formParams) {
       formParams[key] =
@@ -1542,9 +1544,7 @@ export default function Index() {
     setUploadType(type);
   };
   const handleImportFile = (data: any) => {
-    console.log(data);
     fuelAnalysisImport(data.formData).then((res: any) => {
-      console.log(res);
       if (res.code === 500) {
         Modal.error({
           content: res.msg.split('\n').map((val: any, idx: number) => {
