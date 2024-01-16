@@ -52,7 +52,8 @@ export default function Index() {
   const [balance, setBalance] = useState({}); // 需要绑定车辆的选中数据
   const [saleCompanyOptions, setSaleCompanyOptions] = useState([]);
   const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
-  const [queryParams, setQueryParams] = useState<any>({}); //查询参数
+  const [queryParams, setQueryParams] = useState<any>({}); //查询参数 loading
+  const [importLoading, setImportLoading] = useState<any>(false); // 导入loading
 
   const columns = [
     {
@@ -548,17 +549,19 @@ export default function Index() {
     });
   };
   const handleImportFile = (data: any) => {
-    console.log(data);
-    fuelCardImport(data.formData).then((res: any) => {
-      console.log(res);
-      if (res.code !== 200) {
-        message.error(res.msg);
-        return;
-      }
-      message.success('导入成功');
-      setUploadVisible(false);
-      refreshData();
-    });
+    setImportLoading(true);
+    fuelCardImport(data.formData)
+      .then((res: any) => {
+        console.log(res);
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        message.success('导入成功');
+        setUploadVisible(false);
+        refreshData();
+      })
+      .finally(() => setImportLoading(false));
   };
   const addFormProps = {
     addFormVisible,
@@ -587,6 +590,7 @@ export default function Index() {
     selectedRowKeys: selectRowKey,
   };
   const uploadProps = {
+    importLoading,
     uploadVisible,
     setUploadVisible,
     hideMonth: true,
