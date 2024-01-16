@@ -24,10 +24,7 @@ export default function Index() {
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [targetKeys, setTargetKeys] = useState([]);
   const [addFormVisible, setAddFormVisible] = useState(false); //新增/编辑弹窗
-  const [bindCarVisible, setBindCarVisible] = useState(false); //绑定车辆弹窗
-  const [editItem, setEditItem] = useState(false);
   const [selectRowKey, setSelectRowKey] = useState([]); //选中数据key
-  const [selectRowItem, setSelectRowItem] = useState([]); //选中数据
   const [imgVisible, setImgVisible] = useState(false); //加油图片预览
   const [totalRow, setTotalRow] = useState<any[]>([]); //合计行数据
   const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
@@ -426,7 +423,6 @@ export default function Index() {
   const rowSelection = {
     onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
       setSelectRowKey(selectedRowKeys);
-      setSelectRowItem(selectedRows);
     },
     selectedRowKeys: selectRowKey,
   };

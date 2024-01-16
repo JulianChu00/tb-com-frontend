@@ -282,7 +282,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                     { value: 4, label: '中石化积分支付' },
                   ]}
                   placeholder="请选择"
-                  allowClear
+                  allowClear={false}
                 />
               </Form.Item>
             </Col>

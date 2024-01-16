@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-01-12 17:14:04
+ * @LastEditTime: 2024-01-16 08:30:27
  */
 import env from './env';
 import moment from 'moment';
@@ -3013,79 +3013,120 @@ export const gasCardMonthDisplayColumns = [
   },
 ];
 // 过路费分析显示列
-export const tollAnalysisDisplayColumns = [{
-  key: 'yearMonth',
-  title: '月份',
-  description: '',
-  exportTitle: '月份',
-}, {
-  key: 'plateNumber',
-  title: '所属车辆',
-  description: '',
-  exportTitle: '所属车辆',
-}, {
-  key: 'carTypeDesc',
-  title: '车型',
-  description: '',
-  exportTitle: '车型',
-}, {
-  key: 'orderTypeDesc',
-  title: '业务类型',
-  description: '',
-  exportTitle: '业务类型',
-}, {
-  key: 'etcAmountImport',
-  title: 'ETC消费金额-人工导入',
-  description: '',
-  exportTitle: 'ETC消费金额-人工导入',
-}, {
-  key: 'etcAmountCalc',
-  title: 'ETC消费金额-系统计算',
-  description: '',
-  exportTitle: 'ETC消费金额-系统计算',
-}, {
-  key: 'etcAmountCorrect',
-  title: '人工修正ETC',
-  description: '',
-  exportTitle: '人工修正ETC',
-}, {
-  key: 'etcAmountLast',
-  title: '修正后ETC卡消费金额',
-  description: '',
-  exportTitle: '修正后ETC卡消费金额',
-}, {
-  key: 'cashAmountCalc',
-  title: '现金消费金额-系统计算',
-  description: '',
-  exportTitle: '现金消费金额-系统计算',
-}, {
-  key: 'cashAmountCorrect',
-  title: '人工修正现金',
-  description: '',
-  exportTitle: '人工修正现金',
-}, {
-  key: 'cashAmountLast',
-  title: '修正后现金消费金额',
-  description: '',
-  exportTitle: '修正后现金消费金额',
-}, {
-  key: 'mileage',
-  title: '码表公里数',
-  description: '',
-  exportTitle: '码表公里数',
-}, {
-  key: 'unitCost',
-  title: '单位ETC成本',
-  description: '',
-  exportTitle: '单位ETC成本',
-}, {
-  key: 'remark',
-  title: '备注',
-  description: '',
-  exportTitle: '备注',
-}, {
-  key: 'createTime',
-  title: '创建时间',
-  description: '',
-  exportTitle: '创建时间',
-}]
+export const tollAnalysisDisplayColumns = [
+  {
+    key: 'yearMonth',
+    title: '月份',
+    description: '',
+    exportTitle: '月份',
+  },
+  {
+    key: 'plateNumber',
+    title: '所属车辆',
+    description: '',
+    exportTitle: '所属车辆',
+  },
+  {
+    key: 'carTypeDesc',
+    title: '车型',
+    description: '',
+    exportTitle: '车型',
+  },
+  {
+    key: 'orderTypeDesc',
+    title: '业务类型',
+    description: '',
+    exportTitle: '业务类型',
+  },
+  {
+    key: 'etcAmountImport',
+    title: 'ETC消费金额-人工导入',
+    description: '',
+    exportTitle: 'ETC消费金额-人工导入',
+  },
+  {
+    key: 'etcAmountCalc',
+    title: 'ETC消费金额-系统计算',
+    description: '',
+    exportTitle: 'ETC消费金额-系统计算',
+  },
+  {
+    key: 'etcAmountCorrect',
+    title: '人工修正ETC',
+    description: '',
+    exportTitle: '人工修正ETC',
+  },
+  {
+    key: 'etcAmountLast',
+    title: '修正后ETC卡消费金额',
+    description: '',
+    exportTitle: '修正后ETC卡消费金额',
+  },
+  {
+    key: 'cashAmountCalc',
+    title: '现金消费金额-系统计算',
+    description: '',
+    exportTitle: '现金消费金额-系统计算',
+  },
+  {
+    key: 'cashAmountCorrect',
+    title: '人工修正现金',
+    description: '',
+    exportTitle: '人工修正现金',
+  },
+  {
+    key: 'cashAmountLast',
+    title: '修正后现金消费金额',
+    description: '',
+    exportTitle: '修正后现金消费金额',
+  },
+  {
+    key: 'mileage',
+    title: '码表公里数',
+    description: '',
+    exportTitle: '码表公里数',
+  },
+  {
+    key: 'unitCost',
+    title: '单位ETC成本',
+    description: '',
+    exportTitle: '单位ETC成本',
+  },
+  {
+    key: 'operatorName',
+    title: '操作人',
+    description: '',
+    exportTitle: '操作人',
+  },
+  {
+    key: 'remark',
+    title: '备注',
+    description: '',
+    exportTitle: '备注',
+  },
+  {
+    key: 'createTime',
+    title: '创建时间',
+    description: '',
+    exportTitle: '创建时间',
+  },
+];
+export const CARCENTER_EXPORT_TOLL_ANALYSIS = [
+  '月份',
+  '车牌号码',
+  '车型',
+  '运输类型',
+  'ETC消费金额-人工导入',
+  'ETC消费金额-系统计算',
+  '人工修正ETC',
+  '修正后ETC卡消费金额',
+  '现金消费金额-人工导入',
+  '现金消费金额-系统计算',
+  '人工修正现金',
+  '修正后现金消费金额',
+  '码表公里数',
+  '单位ETC成本',
+  '备注',
+  '操作人',
+  '创建时间',
+];
