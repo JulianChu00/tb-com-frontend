@@ -8,15 +8,21 @@ interface uploadProps {
   uploadType?: string;
   hideMonth?: boolean;
   uploadVisible: boolean;
+  importLoading?: boolean;
   setUploadVisible: (val: boolean) => void;
   handleImportFile: (val: any) => void;
 }
 const UploadModal: React.FC<uploadProps> = (props) => {
-  const { uploadType, uploadVisible, setUploadVisible, hideMonth, handleImportFile } = props;
+  const {
+    uploadType,
+    uploadVisible,
+    setUploadVisible,
+    hideMonth = true,
+    handleImportFile,
+    importLoading,
+  } = props;
   const [form] = Form.useForm();
 
-  const [loading, setLoading] = useState(false);
-  const [fileList, setFileList] = useState([]);
   const handleCancel = () => {
     setUploadVisible(false);
   };
@@ -94,7 +100,7 @@ const UploadModal: React.FC<uploadProps> = (props) => {
           <Button onClick={handleCancel} style={{ marginRight: 5 }}>
             取消
           </Button>
-          <Button loading={loading} type="primary" htmlType="submit">
+          <Button loading={importLoading} type="primary" htmlType="submit">
             保存
           </Button>
         </div>
