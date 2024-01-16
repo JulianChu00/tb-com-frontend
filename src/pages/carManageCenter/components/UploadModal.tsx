@@ -12,7 +12,7 @@ interface uploadProps {
   handleImportFile: (val: any) => void;
 }
 const UploadModal: React.FC<uploadProps> = (props) => {
-  const { uploadType, uploadVisible, setUploadVisible, hideMonth, handleImportFile } = props;
+  const { uploadType, uploadVisible, setUploadVisible, hideMonth = true, handleImportFile } = props;
   const [form] = Form.useForm();
 
   const [loading, setLoading] = useState(false);

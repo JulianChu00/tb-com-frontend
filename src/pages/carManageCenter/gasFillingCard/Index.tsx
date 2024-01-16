@@ -549,10 +549,15 @@ export default function Index() {
   };
   const handleImportFile = (data: any) => {
     console.log(data);
-    // const formData = new FormData();
-    // formData.append('file', data.file);
-    fuelCardImport(data.formData).then((res) => {
+    fuelCardImport(data.formData).then((res: any) => {
       console.log(res);
+      if (res.code !== 200) {
+        message.error(res.msg);
+        return;
+      }
+      message.success('导入成功');
+      setUploadVisible(false);
+      refreshData();
     });
   };
   const addFormProps = {
