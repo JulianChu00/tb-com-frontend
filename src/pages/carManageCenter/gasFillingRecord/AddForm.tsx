@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Modal, Form, Row, Col, Input, Select, Button, message, Upload, InputNumber } from 'antd';
 import styles from '@/pages/commonStyle.less';
-import { UploadOutlined } from '@ant-design/icons';
+import { PlusOutlined, UploadOutlined } from '@ant-design/icons';
 import { getFuelRecordInfo, editFuelRecord } from '@/services/CarCenter';
 import ImagePreview from '@/components/ImagePreview';
 import { batchUploadFileId, getFilePath } from '@/services/Common';
 import _ from 'lodash';
 import { exportFile } from '@/utils/utils';
+import sryles from '@/pages/commonStyle.less';
 
 interface addFromProps {
   addFormVisible: boolean;
@@ -39,48 +40,48 @@ const AddForm: React.FC<addFromProps> = (props) => {
           paymentMethodCode,
           amount,
           remark,
-          beforeRefuelAttachmentIds, //加油前
-          afterRefuelAttachmentIds, //加油后
-          displayRefuelAttachmentIds, //加油机
-          attachmentIds, //其他
+          beforeRefuelFileList, //加油前
+          afterRefuelFileList, //加油后
+          displayRefuelFileList, //加油机
+          fileList, //其他
         } = res.data;
-        const beforeList = beforeRefuelAttachmentIds
-          ? beforeRefuelAttachmentIds.split(';').map((it) => {
+        const beforeList = beforeRefuelFileList
+          ? beforeRefuelFileList.map((it) => {
               return {
-                url: `${envHost}logistics/fileUploadBase/preview?id=${it}`,
-                name: `${it}.png`,
+                url: `${envHost}logistics/fileUploadBase/preview?id=${it.attachId}`,
+                name: `${it.fileName}`,
                 status: 'done',
-                uid: it,
+                uid: it.attachId,
               };
             })
           : [];
-        const afterList = afterRefuelAttachmentIds
-          ? afterRefuelAttachmentIds.split(';').map((it) => {
+        const afterList = afterRefuelFileList
+          ? afterRefuelFileList.map((it) => {
               return {
-                url: `${envHost}logistics/fileUploadBase/preview?id=${it}`,
-                name: `${it}.png`,
+                url: `${envHost}logistics/fileUploadBase/preview?id=${it.attachId}`,
+                name: `${it.fileName}`,
                 status: 'done',
-                uid: it,
+                uid: it.attachId,
               };
             })
           : [];
-        const displayList = displayRefuelAttachmentIds
-          ? displayRefuelAttachmentIds.split(';').map((it) => {
+        const displayList = displayRefuelFileList
+          ? displayRefuelFileList.map((it) => {
               return {
-                url: `${envHost}logistics/fileUploadBase/preview?id=${it}`,
-                name: `${it}.png`,
+                url: `${envHost}logistics/fileUploadBase/preview?id=${it.attachId}`,
+                name: `${it.fileName}`,
                 status: 'done',
-                uid: it,
+                uid: it.attachId,
               };
             })
           : [];
-        const attaList = attachmentIds
-          ? attachmentIds.split(';').map((it) => {
+        const attaList = fileList
+          ? fileList.map((it) => {
               return {
-                url: `${envHost}logistics/fileUploadBase/preview?id=${it}`,
-                name: `${it}.png`,
+                url: `${envHost}logistics/fileUploadBase/preview?id=${it.attachId}`,
+                name: `${it.fileName}`,
                 status: 'done',
-                uid: it,
+                uid: it.attachId,
               };
             })
           : [];
@@ -162,7 +163,8 @@ const AddForm: React.FC<addFromProps> = (props) => {
     const options = {
       fileList: list,
       name: 'files',
-      accept: '.pdf,.jpeg,.png,.jpg,.gif,.bmp',
+      listType: 'picture-card',
+      accept: '.jpeg,.png,.jpg,.gif,.bmp',
       showUploadList: {
         showDownloadIcon: true,
         showPreviewIcon: true,
@@ -189,7 +191,6 @@ const AddForm: React.FC<addFromProps> = (props) => {
       },
 
       onDownload: (file: any) => {
-        console.log(file, 'fled');
         const { uid } = file;
         // 下载文件
         getFilePath(uid).then((res: any) => {
@@ -237,7 +238,12 @@ const AddForm: React.FC<addFromProps> = (props) => {
       }
     }
   };
-
+  const uploadButton = (
+    <div>
+      <PlusOutlined />
+      <div style={{ marginTop: 8 }}>上传</div>
+    </div>
+  );
   return (
     <>
       <ImagePreview imgIds={imgIds} imgVisible={imgVisible} setImgVisible={setImgVisible} />
@@ -250,6 +256,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
         destroyOnClose={true}
         visible={addFormVisible}
         onCancel={handleCancel}
+        bodyStyle={{ height: 700, overflow: 'auto' }}
       >
         <Form
           labelAlign="right"
@@ -362,13 +369,14 @@ const AddForm: React.FC<addFromProps> = (props) => {
               <Form.Item
                 getValueFromEvent={normFile}
                 name="displayFileList"
-                label=""
+                label="上传附件（加油机）"
                 valuePropName="displayFileList"
-                labelCol={{ span: 0 }}
-                wrapperCol={{ span: 24 }}
+                labelCol={{ span: 6 }}
+                wrapperCol={{ span: 18 }}
               >
-                <Upload {...getOptions(displayFileList, 'display')}>
-                  <Button icon={<UploadOutlined />}>上传附件（加油机）</Button>
+                <Upload {...getOptions(displayFileList, 'display')} className={styles.uploadBtn}>
+                  {uploadButton}
+                  {/* <Button icon={<UploadOutlined />}>上传附件（加油机）</Button> */}
                 </Upload>
               </Form.Item>
             </Col>
@@ -376,13 +384,14 @@ const AddForm: React.FC<addFromProps> = (props) => {
               <Form.Item
                 getValueFromEvent={normFile}
                 name="beforeFileList"
-                label=""
+                label="上传附件（加油前）"
                 valuePropName="beforeFileList"
-                labelCol={{ span: 0 }}
-                wrapperCol={{ span: 24 }}
+                labelCol={{ span: 6 }}
+                wrapperCol={{ span: 18 }}
               >
-                <Upload {...getOptions(beforeFileList, 'before')}>
-                  <Button icon={<UploadOutlined />}>上传附件（加油前）</Button>
+                <Upload {...getOptions(beforeFileList, 'before')} className={styles.uploadBtn}>
+                  {/* <Button icon={<UploadOutlined />}>上传附件（加油前）</Button> */}
+                  {uploadButton}
                 </Upload>
               </Form.Item>
             </Col>
@@ -392,13 +401,14 @@ const AddForm: React.FC<addFromProps> = (props) => {
               <Form.Item
                 getValueFromEvent={normFile}
                 name="afterFileList"
-                label=""
+                label="上传附件（加油后）"
                 valuePropName="afterFileList"
-                labelCol={{ span: 0 }}
-                wrapperCol={{ span: 24 }}
+                labelCol={{ span: 6 }}
+                wrapperCol={{ span: 18 }}
               >
-                <Upload {...getOptions(afterFileList, 'after')}>
-                  <Button icon={<UploadOutlined />}>上传附件（加油后）</Button>
+                <Upload {...getOptions(afterFileList, 'after')} className={styles.uploadBtn}>
+                  {uploadButton}
+                  {/* <Button icon={<UploadOutlined />}>上传附件（加油后）</Button> */}
                 </Upload>
               </Form.Item>
             </Col>
@@ -406,13 +416,14 @@ const AddForm: React.FC<addFromProps> = (props) => {
               <Form.Item
                 getValueFromEvent={normFile}
                 name="attaFlieList"
-                label=""
+                label="上传附件（其他）"
                 valuePropName="attaFlieList"
-                labelCol={{ span: 0 }}
-                wrapperCol={{ span: 24 }}
+                labelCol={{ span: 6 }}
+                wrapperCol={{ span: 18 }}
               >
-                <Upload {...getOptions(attaFlieList, 'atta')}>
-                  <Button icon={<UploadOutlined />}>上传附件（其他）</Button>
+                <Upload {...getOptions(attaFlieList, 'atta')} className={styles.uploadBtn}>
+                  {uploadButton}
+                  {/* <Button icon={<UploadOutlined />}>上传附件（其他）</Button> */}
                 </Upload>
               </Form.Item>
             </Col>

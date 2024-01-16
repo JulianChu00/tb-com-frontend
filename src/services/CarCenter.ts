@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-01-10 09:19:41
- * @LastEditTime: 2024-01-16 16:02:28
+ * @LastEditTime: 2024-01-16 17:04:57
  */
 import { apiPost, apiGet } from '@/utils/axiosFn';
 
@@ -125,7 +125,7 @@ export const importSinopec = async (params: any) => {
 };
 // 过路费分析列表
 export const getEtcTollAnalysis = async (params: any) => {
-  return await apiPost(`/logistics/etcTollAnalysis/list`, params);
+  return await apiPost(`/logistics/etcTollAnalysis/listGroup`, params);
 };
 // 过路费分析保存数据
 export const batchEditEtcTollAnalysis = async (params: any) => {

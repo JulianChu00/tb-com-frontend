@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-01-16 14:48:12
+ * @LastEditTime: 2024-01-16 17:32:52
  */
 import env from './env';
 import moment from 'moment';
@@ -2890,7 +2890,7 @@ export const gasRecordDisplayColumns = [
     exportTitle: '备注',
   },
   {
-    key: 'creatTime',
+    key: 'createTime',
     title: '创建时间',
     description: '',
     exportTitle: '创建时间',

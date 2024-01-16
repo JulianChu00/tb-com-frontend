@@ -3,7 +3,7 @@
  * @Description: 过路费记录明细
  * @Autor: zsf
  * @Date: 2023-12-21 14:12:06
- * @LastEditTime: 2024-01-16 16:45:57
+ * @LastEditTime: 2024-01-16 18:05:32
  */
 import React, { useEffect, useState, useRef } from 'react';
 import ProTable from '@ant-design/pro-table';
@@ -21,6 +21,7 @@ import {
   Col,
   notification,
   Modal,
+  Table,
 } from 'antd';
 import { ExclamationCircleOutlined, SettingOutlined } from '@ant-design/icons';
 import UploadModal from '../components/UploadModal';
@@ -30,11 +31,11 @@ import {
   batchImportEtcToll,
 } from '@/services/CarCenter';
 import {
-  downloadUrl,
   exportData,
   getCurrentDate,
   getFormatDate,
   getMomentDate,
+  getResidueHeightByDOMRect,
   hideColumns,
   useCallbackState,
 } from '@/utils/utils';
@@ -64,6 +65,9 @@ export default function Index() {
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
   const [selectedRows, setSelectedRows] = useState([]); //选中表格数据
   const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
+  const [importLoading, setImportLoading] = useState(false); // 导入文件
+  const [totalRow, setTotalRow] = useState(''); // 合计行
+  const [yData, setYData] = useState(300); //table 纵向滚动距离
 
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
@@ -71,6 +75,97 @@ export default function Index() {
     pageSize: 20,
   });
 
+  const totalRows = ({
+    yearMonth,
+    plateNumber,
+    orderTypeDesc,
+    unitCost,
+    mileage,
+    etcAmountImport,
+    cashAmountImport,
+    cashAmountCalc,
+    cashAmountCorrect,
+    cashAmountLast,
+    etcAmountCalc,
+    etcAmountCorrect,
+    etcAmountLast,
+    operatorName,
+    carTypeDesc,
+    remark,
+    createTime,
+  }: any) => {
+    const totalRenderList = [
+      { value: '-' },
+      { value: yearMonth ?? '-', hideInTable: hideColumns(displayColumns, 'yearMonth') },
+      { value: plateNumber ?? '-', hideInTable: hideColumns(displayColumns, 'plateNumber') },
+      { value: carTypeDesc ?? '-', hideInTable: hideColumns(displayColumns, 'carTypeDesc') },
+      { value: orderTypeDesc ?? '-', hideInTable: hideColumns(displayColumns, 'orderTypeDesc') },
+      {
+        value: etcAmountImport ?? '-',
+        hideInTable: hideColumns(displayColumns, 'etcAmountImport'),
+      },
+      {
+        value: etcAmountCalc ?? '-',
+        hideInTable: hideColumns(displayColumns, 'etcAmountCalc'),
+      },
+      {
+        value: etcAmountCorrect ?? '-',
+        hideInTable: hideColumns(displayColumns, 'etcAmountCorrect'),
+      },
+      {
+        value: etcAmountLast ?? '-',
+        hideInTable: hideColumns(displayColumns, 'etcAmountLast'),
+      },
+      {
+        value: cashAmountImport ?? '-',
+        hideInTable: hideColumns(displayColumns, 'cashAmountImport'),
+      },
+      { value: cashAmountCalc ?? '-', hideInTable: hideColumns(displayColumns, 'cashAmountCalc') },
+      {
+        value: cashAmountCorrect ?? '-',
+        hideInTable: hideColumns(displayColumns, 'cashAmountCorrect'),
+      },
+      {
+        value: cashAmountLast ?? '-',
+        hideInTable: hideColumns(displayColumns, 'cashAmountLast'),
+      },
+      {
+        value: mileage ?? '-',
+        hideInTable: hideColumns(displayColumns, 'mileage'),
+      },
+      {
+        value: unitCost ?? '-',
+        hideInTable: hideColumns(displayColumns, 'unitCost'),
+      },
+      { value: remark ?? '-', hideInTable: hideColumns(displayColumns, 'remark') },
+      { value: operatorName ?? '-', hideInTable: hideColumns(displayColumns, 'operatorName') },
+      { value: createTime ?? '-', hideInTable: hideColumns(displayColumns, 'createTime') },
+    ];
+
+    return (
+      <Table.Summary fixed>
+        <Table.Summary.Row>
+          {filter(totalRenderList, (o: any) => !o.hideInTable).map(({ value }, id) => (
+            <Table.Summary.Cell
+              align={value !== '-' && value !== '总计' ? 'right' : 'center'}
+              key={id}
+              index={id}
+            >
+              <span
+                style={
+                  value !== '-' && value !== '总计'
+                    ? { color: '#1f87f5', fontWeight: 600 }
+                    : undefined
+                }
+              >
+                {value}
+              </span>
+            </Table.Summary.Cell>
+          ))}
+        </Table.Summary.Row>
+      </Table.Summary>
+    );
+  };
   const columns = [
     {
       title: '月份',
@@ -368,6 +463,9 @@ export default function Index() {
     queryDataList();
     queryCarCodeList();
     getDisplayCol();
+    setTimeout(() => {
+      setYData(getResidueHeightByDOMRect());
+    }, 0);
   }, []);
   const getDisplayCol = () => {
     listByTableName({ tableName: 'toll_analysis' }).then((res: any) => {
@@ -400,15 +498,18 @@ export default function Index() {
         message.error(res.msg || '查询失败');
         return;
       }
-      setTableData(res.rows);
-      setInitTableData(res.rows);
-      // setTotalRow(sourceData.slice(-1));
+      const sourceData = res.rows || [];
+      const data = sourceData.filter((val: any) => val.plateNumber !== '总计');
+      setTableData(data);
+      setTotalRow(sourceData.slice(-1));
+      setInitTableData(data);
       setTotalData(res.total);
       setLoading(false);
     });
   };
   // 确认导入
   const handleImportFile = (data: any) => {
+    setImportLoading(true);
     batchImportEtcToll(data.formData).then((res: any) => {
       if (res.code !== 200) {
         notification.error({
@@ -418,11 +519,14 @@ export default function Index() {
           ),
           duration: null,
         });
+        setImportLoading(false);
         return;
       }
       notification.success({
         message: '导入成功',
       });
+      setImportLoading(false);
+      setUploadVisible(false);
       refreshData();
     });
   };
@@ -570,20 +674,7 @@ export default function Index() {
       message.success(res.msg);
     });
   };
-  // 下载模板
-  const downloadModelFile = () => {
-    getModelFile({ configKey: 'toll_analysis_import.excel' })
-      .then((res: any) => {
-        if (res.code !== 200) {
-          message.error(res.msg);
-          return;
-        }
-        downloadUrl(res.msg, '');
-      })
-      .catch((err) => {
-        message.error(err);
-      });
-  };
+
   const downLoadData = () => {
     const targetItem = tollAnalysisDisplayColumns.filter((val: any) =>
       targetKeys.includes(val.key),
@@ -665,14 +756,17 @@ export default function Index() {
     uploadVisible,
     setUploadVisible,
     handleImportFile,
+    importLoading,
+    configKey: 'toll_analysis_import.excel',
   };
   return (
     <>
       {uploadVisible ? <UploadModal {...uploadProps} /> : ''}
       <ProTable
+        bordered
         columns={columns}
         loading={loading}
-        scroll={{ x: 1200 }}
+        scroll={{ x: 1200, y: yData }}
         formRef={formRef}
         actionRef={ref}
         dataSource={tableData}
@@ -692,11 +786,16 @@ export default function Index() {
           selectedRowKeys: selectedRowKeys,
           hideSelectAll: true,
         }}
+        summary={() => {
+          return totalRow?.length ? totalRows(totalRow[0]) : null;
+        }}
         onRow={(record) => {
           return {
             // 鼠标移入行
             onMouseEnter: () => {
-              setEditRowkey(record.id);
+              if (record.plateNumber !== '小计' && record.plateNumber !== '总计') {
+                setEditRowkey(record.id);
+              }
             },
             // 鼠标移出行即保存  效果不好 暂时去掉
             onMouseLeave: () => {

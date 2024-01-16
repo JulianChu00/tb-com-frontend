@@ -15,7 +15,13 @@ import type { TransferItem } from 'antd/lib/transfer';
 import { dynamicTableSave, listByTableName } from '@/services/Logistics';
 
 import ImagePreview from '@/components/ImagePreview';
-import { getFormatDate, hideColumns, exportData, getCurrentDate } from '@/utils/utils';
+import {
+  getFormatDate,
+  hideColumns,
+  exportData,
+  getCurrentDate,
+  getResidueHeightByDOMRect,
+} from '@/utils/utils';
 import { getFuelRecordAmount } from '@/services/CarCenter';
 
 import { ProFormInstance } from '@ant-design/pro-form';
@@ -37,6 +43,7 @@ export default function Index() {
   const [fuelTypeOPtion, setFuelTypeOPtion] = useState([]); // 展示加油量图片
   const [paymentMethodOption, setPaymentMethodOption] = useState([]); // 展示加油量图片
   const [carCodeList, setCarCodeList] = useState([]); //车牌号下拉
+  const [yData, setYData] = useState(300); //table 纵向滚动距离
 
   const getDisplayCol = () => {
     listByTableName({ tableName: 'car_gas_record' }).then((res: any) => {
@@ -72,12 +79,15 @@ export default function Index() {
     getDisplayCol();
     getListByDict();
     queryCarCodeList();
+    setTimeout(() => {
+      setYData(getResidueHeightByDOMRect());
+    }, 0);
   }, []);
   const totalRows = ({ fuelVolume, amount }: any) => {
     const totalRenderList = [
-      { value: '合计' },
+      { value: '-' },
       { value: '-', hideInTable: hideColumns(displayColumns, 'yearMonth') },
-      { value: '-', hideInTable: hideColumns(displayColumns, 'plateNumber') },
+      { value: '合计', hideInTable: hideColumns(displayColumns, 'plateNumber') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'carType') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'cardNo') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'fuelTime') },
@@ -88,9 +98,9 @@ export default function Index() {
       { value: '-', hideInTable: hideColumns(displayColumns, 'unitPrice') },
       { value: amount, hideInTable: hideColumns(displayColumns, 'amount') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'paymentMethod') },
-      { value: '-', hideInTable: hideColumns(displayColumns, 'automaticallyRead') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'systemAutoRead') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'remark') },
-      { value: '-', hideInTable: hideColumns(displayColumns, 'creatTime') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'createTime') },
     ];
     return (
       <Table.Summary fixed>
@@ -368,6 +378,7 @@ export default function Index() {
   };
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数据
+    setSelectRowKey([]);
   };
   const onTransferChange = (nextTargetKeys: string[]) => {
     setTargetKeys(nextTargetKeys);
@@ -448,7 +459,7 @@ export default function Index() {
         bordered
         columns={columns}
         loading={loading}
-        scroll={{ x: 1200 }}
+        scroll={{ x: 1200, y: yData }}
         pagination={{ ...PAGE_PROPS }}
         options={false}
         rowKey="id"

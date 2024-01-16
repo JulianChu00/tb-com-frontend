@@ -3,7 +3,7 @@
  * @Description:油卡月结
  * @Autor: zsf
  * @Date: 2023-12-20 10:09:00
- * @LastEditTime: 2024-01-16 16:32:08
+ * @LastEditTime: 2024-01-16 17:29:11
  */
 
 import React, { useEffect, useRef, useState } from 'react';
@@ -34,6 +34,7 @@ import {
   getCurrentDate,
   getFormatDate,
   getMomentDate,
+  getResidueHeightByDOMRect,
   hideColumns,
   useCallbackState,
 } from '@/utils/utils';
@@ -73,6 +74,9 @@ export default function Index() {
   const [dataSourceOption, setDataSourceOption] = useState([]); // 数据来源
   const [totalRow, setTotalRow] = useState<any[]>([]); //合计行数据
   const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
+  const [importLoading, setImportLoading] = useState(false); // 导入文件
+  const [yData, setYData] = useState(300); //table 纵向滚动距离
+
   const getDisplayCol = () => {
     listByTableName({ tableName: 'gas_card_month' }).then((res: any) => {
       if (res.code != 200) {
@@ -106,6 +110,9 @@ export default function Index() {
     getDisplayCol();
     getListByDict();
     queryDataList();
+    setTimeout(() => {
+      setYData(getResidueHeightByDOMRect());
+    }, 0);
   }, []);
   const queryDataList = (pageProps?: any) => {
     setLoading(true);
@@ -133,12 +140,12 @@ export default function Index() {
     pageNum: 1,
     pageSize: 20,
   });
-  const totalRows = ({ cardBalance, amount, rewardPoints }: any) => {
+  const totalRows = ({  amount, rewardPoints }: any) => {
     const totalRenderList = [
-      { value: '合计' },
+      { value: '-' },
       { value: '-', hideInTable: hideColumns(displayColumns, 'yearMonth') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'orgTransNo') },
-      { value: '-', hideInTable: hideColumns(displayColumns, 'plateNumber') },
+      { value: '合计', hideInTable: hideColumns(displayColumns, 'plateNumber') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'carType') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'cardNo') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'operatorName') },
@@ -454,7 +461,7 @@ export default function Index() {
       },
     },
     {
-      title: '金额',
+      title: '金额/积分',
       key: 'amount',
       dataIndex: 'amount',
       align: 'right',
@@ -602,6 +609,7 @@ export default function Index() {
   // 确认导入
   const handleImportFile = (data: any) => {
     if (uploadType === 'zsy') {
+      setImportLoading(true);
       importPetro(data.formData).then((res: any) => {
         if (res.code !== 200) {
           notification.error({
@@ -611,14 +619,21 @@ export default function Index() {
             ),
             duration: null,
           });
+          setImportLoading(false);
+
           return;
         }
         notification.success({
           message: '导入成功',
         });
+        setImportLoading(false);
+
+        setUploadVisible(false);
         refreshData();
       });
     } else {
+      setImportLoading(true);
+
       importSinopec(data.formData).then((res: any) => {
         if (res.code !== 200) {
           notification.error({
@@ -628,11 +643,16 @@ export default function Index() {
             ),
             duration: null,
           });
+          setImportLoading(false);
+
           return;
         }
         notification.success({
           message: '导入成功',
         });
+        setImportLoading(false);
+
+        setUploadVisible(false);
         refreshData();
       });
     }
@@ -894,21 +914,7 @@ export default function Index() {
       onCancel() {},
     });
   };
-  // 下载模板
-  const downloadModelFile = () => {
-    const key = uploadType === 'zsh' ? '' : '';
-    getModelFile({ configKey: key })
-      .then((res: any) => {
-        if (res.code !== 200) {
-          message.error(res.msg);
-          return;
-        }
-        downloadUrl(res.msg, '');
-      })
-      .catch((err) => {
-        message.error(err);
-      });
-  };
+ 
   const rowSelection = {
     onChange: (selectRowKeys: React.Key[], selectRowItem: any) => {
       setSelectRowKeys(selectRowKeys);
@@ -921,6 +927,8 @@ export default function Index() {
     uploadVisible,
     setUploadVisible,
     handleImportFile,
+    importLoading,
+    configKey:uploadType==='zsh'?'':''
   };
   return (
     <>
@@ -929,7 +937,7 @@ export default function Index() {
         bordered
         columns={columns}
         loading={loading}
-        scroll={{ x: 1200 }}
+        scroll={{ x: 1200, y: yData  }}
         pagination={false}
         options={false}
         rowKey="id"
