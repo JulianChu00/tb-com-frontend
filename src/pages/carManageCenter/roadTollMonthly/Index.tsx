@@ -28,6 +28,7 @@ import {
   Select,
   InputNumber,
   message,
+  Table,
 } from 'antd';
 import { SettingOutlined } from '@ant-design/icons';
 import UploadModal from '../components/UploadModal';
@@ -36,6 +37,7 @@ import {
   getCurrentDate,
   getFormatDate,
   getMomentDate,
+  getResidueHeightByDOMRect,
   hideColumns,
   useCallbackState,
 } from '@/utils/utils';
@@ -47,7 +49,7 @@ import {
   editEtcTollSettleTransList,
   getEtcTollSettleTransList,
 } from '@/services/CarCenter';
-import { cloneDeep, differenceBy, differenceWith } from 'lodash';
+import { cloneDeep, differenceBy, differenceWith, filter } from 'lodash';
 import { dynamicTableSave, listByTableName } from '@/services/Logistics';
 import type { TransferItem } from 'antd/lib/transfer';
 const { confirm } = Modal;
@@ -72,6 +74,7 @@ export default function Index() {
   const [transTypeOptions, setTransTypeOptions] = useState([]); // 合计行
   const [paymentMethodTollOptions, setPaymentMethodTollOptions] = useState([]); // 合计行
   const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
+  const [yData, setYData] = useState(300); //table 纵向滚动距离
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
     pageNum: 1,
@@ -123,6 +126,7 @@ export default function Index() {
       search: false,
       width: 100,
       ellipsis: true,
+      fixed: 'left',
       align: 'center',
       hideInTable: hideColumns(displayColumns, 'yearMonth'),
       render: (text: string, record: any) => {
@@ -144,6 +148,17 @@ export default function Index() {
       },
     },
     {
+      title: '所属车辆',
+      key: 'plateNumber',
+      dataIndex: 'plateNumber',
+      search: false,
+      width: 100,
+      ellipsis: true,
+      fixed: 'left',
+      align: 'center',
+      hideInTable: hideColumns(displayColumns, 'plateNumber'),
+    },
+    {
       title: '交易流水',
       key: 'transNo',
       dataIndex: 'transNo',
@@ -152,16 +167,6 @@ export default function Index() {
       ellipsis: true,
       align: 'center',
       hideInTable: hideColumns(displayColumns, 'transNo'),
-    },
-    {
-      title: '所属车辆',
-      key: 'plateNumber',
-      dataIndex: 'plateNumber',
-      search: false,
-      width: 100,
-      ellipsis: true,
-      align: 'center',
-      hideInTable: hideColumns(displayColumns, 'plateNumber'),
     },
     {
       title: '卡号',
@@ -534,6 +539,9 @@ export default function Index() {
     getDisplayCol();
     getListByDict();
     queryDataList();
+    setTimeout(() => {
+      setYData(getResidueHeightByDOMRect());
+    }, 0);
   }, []);
   // 鼠标离开事件
   const handleMouseLeave = (record: any) => {
@@ -741,6 +749,75 @@ export default function Index() {
       'post',
     );
   };
+  const totalRows = ({
+    yearMonth,
+    transNo,
+    plateNumber,
+    cardNo,
+    paymentMethod,
+    transType,
+    transTime,
+    amount,
+    accountBalance,
+    dataSource,
+    remark,
+    createTime,
+  }: any) => {
+    const totalRenderList = [
+      { value: '-' },
+      { value: yearMonth ?? '-', hideInTable: hideColumns(displayColumns, 'yearMonth') },
+      { value: plateNumber ?? '-', hideInTable: hideColumns(displayColumns, 'plateNumber') },
+      { value: transNo ?? '-', hideInTable: hideColumns(displayColumns, 'transNo') },
+      { value: cardNo ?? '-', hideInTable: hideColumns(displayColumns, 'cardNo') },
+      {
+        value: paymentMethod ?? '-',
+        hideInTable: hideColumns(displayColumns, 'paymentMethod'),
+      },
+      {
+        value: transType ?? '-',
+        hideInTable: hideColumns(displayColumns, 'transType'),
+      },
+      { value: transTime ?? '-', hideInTable: hideColumns(displayColumns, 'transTime') },
+      {
+        value: amount ?? '-',
+        hideInTable: hideColumns(displayColumns, 'amount'),
+      },
+      {
+        value: accountBalance ?? '-',
+        hideInTable: hideColumns(displayColumns, 'accountBalance'),
+      },
+      { value: dataSource ?? '-', hideInTable: hideColumns(displayColumns, 'dataSource') },
+      { value: remark ?? '-', hideInTable: hideColumns(displayColumns, 'remark') },
+      {
+        value: createTime ?? '-',
+        hideInTable: hideColumns(displayColumns, 'createTime'),
+      },
+    ];
+
+    return (
+      <Table.Summary fixed>
+        <Table.Summary.Row>
+          {filter(totalRenderList, (o: any) => !o.hideInTable).map(({ value }, id) => (
+            <Table.Summary.Cell
+              align={value !== '-' && value !== '合计' ? 'right' : 'center'}
+              key={id}
+              index={id}
+            >
+              <span
+                style={
+                  value !== '-' && value !== '合计'
+                    ? { color: '#1f87f5', fontWeight: 600 }
+                    : undefined
+                }
+              >
+                {value}
+              </span>
+            </Table.Summary.Cell>
+          ))}
+        </Table.Summary.Row>
+      </Table.Summary>
+    );
+  };
   //   导入弹窗
   const handleImport = (type: string) => {
     setUploadVisible(true);
@@ -767,7 +844,7 @@ export default function Index() {
         bordered
         columns={columns}
         loading={loading}
-        scroll={{ x: 1200 }}
+        scroll={{ x: 1200, y: yData }}
         pagination={false}
         options={false}
         rowKey="id"
@@ -778,6 +855,9 @@ export default function Index() {
         dataSource={tableData}
         onSubmit={handleSubmit}
         onReset={handleReset}
+        summary={() => {
+          return totalRow?.length ? totalRows(totalRow[0]) : null;
+        }}
         onRow={(record) => {
           return {
             // 鼠标移入行

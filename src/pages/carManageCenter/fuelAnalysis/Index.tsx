@@ -35,9 +35,14 @@ import {
   getCurrentDate,
   hideColumns,
   getResidueHeightByDOMRect,
+  randomString,
 } from '@/utils/utils';
 import moment from 'moment';
-import { batchEditFuelAnalysis, getFuelAnalysisGroup } from '@/services/CarCenter';
+import {
+  batchEditFuelAnalysis,
+  fuelAnalysisImport,
+  getFuelAnalysisGroup,
+} from '@/services/CarCenter';
 import { differenceBy, differenceWith, filter } from 'lodash';
 import type { TransferItem } from 'antd/lib/transfer';
 import { dynamicTableSave, listByTableName } from '@/services/Logistics';
@@ -153,6 +158,43 @@ export default function Index() {
         filterOption: (input, option) =>
           (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
       },
+      render: (_, { plateNumber, cardList }) => {
+        if (plateNumber === '小计') {
+          return <span>{plateNumber}</span>;
+        }
+        const titleRender = () => {
+          return (
+            <>
+              {cardList?.map(({ saleCompany, cardNo, id }) => {
+                return (
+                  <div key={id}>
+                    <span>
+                      {saleCompany}：{cardNo}
+                    </span>
+                    <Button
+                      type="link"
+                      size="small"
+                      onClick={() => {
+                        window.navigator.clipboard.writeText(cardNo);
+                        message.success('复制成功');
+                      }}
+                    >
+                      复制
+                    </Button>
+                  </div>
+                );
+              })}
+            </>
+          );
+        };
+        return (
+          <Tooltip overlayStyle={{ maxWidth: 300 }} title={titleRender}>
+            <Button style={{ textDecoration: 'underline' }} type="link" size="small">
+              {plateNumber}
+            </Button>
+          </Tooltip>
+        );
+      },
     },
     {
       title: '车型',
@@ -237,7 +279,7 @@ export default function Index() {
       search: false,
       width: 100,
       ellipsis: true,
-      align: 'center',
+      align: 'right',
       hideInTable: hideColumns(displayColumns, 'monthlyTotalBalance'),
       render: (_, { monthlyTotalBalance }) => {
         return (
@@ -264,7 +306,7 @@ export default function Index() {
       search: false,
       width: 100,
       ellipsis: true,
-      align: 'center',
+      align: 'right',
       hideInTable: hideColumns(displayColumns, 'monthlyBalance'),
       render: (_, { monthlyBalance }) => {
         return (
@@ -364,17 +406,21 @@ export default function Index() {
       key: 'fuelVolumeDiff',
       dataIndex: 'fuelVolumeDiff',
       search: false,
-      align: 'right',
+      align: 'center',
       width: 90,
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'fuelVolumeDiff'),
       render: (_, { fuelVolumeDiff }) => {
         return (
           <span
-            style={{
-              color: fuelVolumeDiff > 0 ? 'green' : 'red',
-              fontWeight: 600,
-            }}
+            style={
+              fuelVolumeDiff
+                ? {
+                    color: fuelVolumeDiff > 0 ? 'green' : 'red',
+                    fontWeight: 600,
+                  }
+                : undefined
+            }
           >
             {fuelVolumeDiff ?? '-'}
           </span>
@@ -551,7 +597,7 @@ export default function Index() {
       dataIndex: 'petroChinaAmountImport',
       width: 120,
       ellipsis: true,
-      align: 'center',
+      align: 'right',
       hideInTable: hideColumns(displayColumns, 'petroChinaAmountImport'),
       render: (text: string, { petroChinaAmountImport, id }: any) => {
         if (id === editRowkey) {
@@ -583,7 +629,7 @@ export default function Index() {
       dataIndex: 'petroChinaAmountCalc',
       width: 120,
       ellipsis: true,
-      align: 'center',
+      align: 'right',
       hideInTable: hideColumns(displayColumns, 'petroChinaAmountCalc'),
     },
     {
@@ -598,7 +644,7 @@ export default function Index() {
       dataIndex: 'petroChinaAmountCorrect',
       width: 120,
       ellipsis: true,
-      align: 'center',
+      align: 'right',
       hideInTable: hideColumns(displayColumns, 'petroChinaAmountCorrect'),
       render: (text: string, { petroChinaAmountCorrect, id }: any) => {
         if (id === editRowkey) {
@@ -630,7 +676,7 @@ export default function Index() {
       dataIndex: 'petroChinaAmountLast',
       width: 120,
       ellipsis: true,
-      align: 'center',
+      align: 'right',
       hideInTable: hideColumns(displayColumns, 'petroChinaAmountLast'),
     },
     {
@@ -645,7 +691,7 @@ export default function Index() {
       dataIndex: 'sinopecAmountImport',
       width: 120,
       ellipsis: true,
-      align: 'center',
+      align: 'right',
       hideInTable: hideColumns(displayColumns, 'sinopecAmountImport'),
       render: (text: string, { sinopecAmountImport, id }: any) => {
         if (id === editRowkey) {
@@ -677,7 +723,7 @@ export default function Index() {
       dataIndex: 'sinopecAmountCalc',
       width: 120,
       ellipsis: true,
-      align: 'center',
+      align: 'right',
       hideInTable: hideColumns(displayColumns, 'sinopecAmountCalc'),
     },
     {
@@ -692,7 +738,7 @@ export default function Index() {
       dataIndex: 'sinopecAmountCorrect',
       width: 120,
       ellipsis: true,
-      align: 'center',
+      align: 'right',
       hideInTable: hideColumns(displayColumns, 'sinopecAmountCorrect'),
       render: (text: string, { sinopecAmountCorrect, id }: any) => {
         if (id === editRowkey) {
@@ -724,7 +770,7 @@ export default function Index() {
       dataIndex: 'sinopecAmountLast',
       width: 120,
       ellipsis: true,
-      align: 'center',
+      align: 'right',
       hideInTable: hideColumns(displayColumns, 'sinopecAmountLast'),
     },
     {
@@ -739,7 +785,7 @@ export default function Index() {
       dataIndex: 'cashAmountImport',
       width: 120,
       ellipsis: true,
-      align: 'center',
+      align: 'right',
       hideInTable: hideColumns(displayColumns, 'cashAmountImport'),
       render: (text: string, { cashAmountImport, id }: any) => {
         if (id === editRowkey) {
@@ -771,7 +817,7 @@ export default function Index() {
       dataIndex: 'cashAmountCalc',
       width: 120,
       ellipsis: true,
-      align: 'center',
+      align: 'right',
       hideInTable: hideColumns(displayColumns, 'cashAmountCalc'),
     },
     {
@@ -786,7 +832,7 @@ export default function Index() {
       dataIndex: 'cashAmountCorrect',
       width: 120,
       ellipsis: true,
-      align: 'center',
+      align: 'right',
       hideInTable: hideColumns(displayColumns, 'cashAmountCorrect'),
       render: (text: string, { cashAmountCorrect, id }: any) => {
         if (id === editRowkey) {
@@ -818,7 +864,7 @@ export default function Index() {
       dataIndex: 'cashAmountLast',
       width: 120,
       ellipsis: true,
-      align: 'center',
+      align: 'right',
       hideInTable: hideColumns(displayColumns, 'cashAmountLast'),
     },
     {
@@ -833,7 +879,7 @@ export default function Index() {
       dataIndex: 'pointsAmountImport',
       width: 120,
       ellipsis: true,
-      align: 'center',
+      align: 'right',
       hideInTable: hideColumns(displayColumns, 'pointsAmountImport'),
       render: (text: string, { pointsAmountImport, id }: any) => {
         if (id === editRowkey) {
@@ -865,7 +911,7 @@ export default function Index() {
       dataIndex: 'pointsAmountCalc',
       width: 120,
       ellipsis: true,
-      align: 'center',
+      align: 'right',
       hideInTable: hideColumns(displayColumns, 'pointsAmountCalc'),
     },
     {
@@ -880,7 +926,7 @@ export default function Index() {
       dataIndex: 'pointsAmountCorrect',
       width: 120,
       ellipsis: true,
-      align: 'center',
+      align: 'right',
       hideInTable: hideColumns(displayColumns, 'pointsAmountCorrect'),
       render: (text: string, { pointsAmountCorrect, id }: any) => {
         if (id === editRowkey) {
@@ -912,7 +958,7 @@ export default function Index() {
       dataIndex: 'pointsAmountLast',
       width: 120,
       ellipsis: true,
-      align: 'center',
+      align: 'right',
       hideInTable: hideColumns(displayColumns, 'pointsAmountLast'),
     },
     {
@@ -922,7 +968,7 @@ export default function Index() {
       dataIndex: 'totalAmount',
       width: 90,
       ellipsis: true,
-      align: 'center',
+      align: 'right',
       hideInTable: hideColumns(displayColumns, 'totalAmount'),
     },
     {
@@ -1439,8 +1485,20 @@ export default function Index() {
       <Table.Summary fixed>
         <Table.Summary.Row>
           {filter(totalRenderList, (o: any) => !o.hideInTable).map(({ value }, id) => (
-            <Table.Summary.Cell align="center" key={id} index={id}>
-              {value}
+            <Table.Summary.Cell
+              align={value !== '-' && value !== '总计' ? 'right' : 'center'}
+              key={id}
+              index={id}
+            >
+              <span
+                style={
+                  value !== '-' && value !== '总计'
+                    ? { color: '#1f87f5', fontWeight: 600 }
+                    : undefined
+                }
+              >
+                {value}
+              </span>
             </Table.Summary.Cell>
           ))}
         </Table.Summary.Row>
@@ -1483,16 +1541,30 @@ export default function Index() {
   };
   const handleImportFile = (data: any) => {
     console.log(data);
-    // fuelCardImport(data.formData).then((res: any) => {
-    //   console.log(res);
-    //   if (res.code !== 200) {
-    //     message.error(res.msg);
-    //     return;
-    //   }
-    //   message.success('导入成功');
-    //   setUploadVisible(false);
-    //   refreshData();
-    // });
+    fuelAnalysisImport(data.formData).then((res: any) => {
+      console.log(res);
+      if (res.code === 500) {
+        Modal.error({
+          content: res.msg.split('\n').map((val: any, idx: number) => {
+            return (
+              <>
+                <p key={randomString(8)}>{val}</p>
+                <br key={randomString(8)} style={{ display: idx > 0 ? 'block' : 'none' }} />
+              </>
+            );
+          }),
+          centered: true,
+          okText: '确认',
+        });
+        return;
+      } else if (res.code !== 200) {
+        message.error(res.msg);
+        return;
+      }
+      message.success('导入成功');
+      setUploadVisible(false);
+      refreshData();
+    });
   };
   const rowSelection = {
     fixed: true,
@@ -1520,6 +1592,7 @@ export default function Index() {
     setUploadVisible,
     hideMonth: true,
     handleImportFile,
+    configKey: 'fuel_analysis_import.excel', // 导入模板的key
   };
   const imgIds = [958271, 958272, 958273];
   return (
