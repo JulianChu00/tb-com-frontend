@@ -3,7 +3,7 @@
  * @Description:油卡月结
  * @Autor: zsf
  * @Date: 2023-12-20 10:09:00
- * @LastEditTime: 2024-01-12 11:50:20
+ * @LastEditTime: 2024-01-15 10:33:04
  */
 
 import React, { useEffect, useRef, useState } from 'react';
@@ -37,7 +37,11 @@ import {
 import { gasCardMonthDisplayColumns } from '@/utils/common';
 import type { ProFormInstance } from '@ant-design/pro-form';
 import moment from 'moment';
-import { getFuelCardSettleTrans } from '@/services/CarCenter';
+import {
+  getFuelCardSettleTrans,
+  deleteFuelCardSettleTrans,
+  editFuelCardSettleTrans,
+} from '@/services/CarCenter';
 import PaginationIndex from '@/pages/expense/components/PaginationIndex';
 import { differenceBy, filter, differenceWith } from 'lodash';
 import { dynamicTableSave, listByTableName } from '@/services/Logistics';
@@ -605,7 +609,6 @@ export default function Index() {
   // 组织查询、导出参数
   const getQueryParams = (pageProps?: any) => {
     const formParams = formRef?.current?.getFieldsValue() || {};
-    console.log(formParams);
     // 查询条件删除前后多余空格
     for (const key in formParams) {
       formParams[key] =
@@ -701,7 +704,7 @@ export default function Index() {
     });
     setExportLoading(true);
     exportData(
-      '',
+      '/logistics/fuelCardSettleTrans/export',
       { ...newParams, columnList: new_list },
       setExportLoading,
       `油卡月结交易明细-${getCurrentDate('MMDD')}.xlsx`,
@@ -746,68 +749,14 @@ export default function Index() {
     });
     setTableData(new_tableData);
   };
-  // 保存数据接口-重算
-  const handleSaveData = (data: any[], callback?: any) => {
-    console.log('保存数据');
-    // setLoading(true);
-    // return carrierPigSapSave({ settleModifyInfoList: data })
-    //   .then((res: any) => {
-    //     if (res.code === 200) {
-    //       message.success('保存数据成功');
-    //       // callback不是布尔类型 并且存在------函数
-    //       if (typeof callback !== 'boolean' && callback) {
-    //         callback();
-    //         refreshData();
-    //         // callback是布尔类型 并且为true
-    //       } else if (typeof callback === 'boolean' && callback) {
-    //         refreshData();
-    //       }
-    //     } else {
-    //       const data = res.data || [];
-    //       Modal.error({
-    //         title: '异常提示',
-    //         content: data.length ? data[0].calcStatus : '保存数据失败',
-    //       });
-    //     }
-    //   })
-    //   .finally(() => {
-    //     setLoading(false);
-    //   });
-  };
+
   // 保存数据完成
-  const handleSave = (record: any) => {
+  const handleSave = () => {
     // 数据是否被修改过
     let isEdited = false;
-    const { buttonType, ...restRecord } = record;
     // 提交参数
     let dataParams: any[] = [];
-    // 保存操作当前行
-    if (record && record.id) {
-      // 找出当前行数据的初始数据
-      const currentRowInitData: any = initTableData.find((it) => it.id === record.id);
-      const { month, transactionTypeCode, transactionType, amount, estimatedBalance } =
-        currentRowInitData;
-      const initData = {
-        month,
-        transactionTypeCode,
-        transactionType,
-        amount,
-        estimatedBalance,
-      };
-
-      const currentRow = {
-        month: restRecord.month,
-        transactionTypeCode: restRecord.transactionTypeCode,
-        transactionType: restRecord.transactionType,
-        amount: restRecord.amount,
-        estimatedBalance: restRecord.estimatedBalance,
-      };
-      // 当前行 是否修改过
-      isEdited = JSON.stringify(currentRow) !== JSON.stringify(initData);
-      if (isEdited) {
-        dataParams = [restRecord];
-      }
-    } else if (selectRowItem && selectRowItem.length) {
+    if (selectRowItem && selectRowItem.length) {
       // 整体数据是否被修改过
       isEdited = JSON.stringify(selectRowItem) !== JSON.stringify(initTableData);
       // 找出修改过的数据
@@ -824,32 +773,24 @@ export default function Index() {
         dataParams = isEditData;
       }
     }
-
-    // 点击【保存数据】按钮或【自动保存】 并且有改动数据
-    if (buttonType === 'saveData') {
-      // 离开页面时保存 不刷新数据
-      const isRefresh = record?.isRefresh || true;
-      if (dataParams.length) {
-        handleSaveData(dataParams, isRefresh);
+    editFuelCardSettleTrans(dataParams).then((res: any) => {
+      if (res.code !== 200) {
+        message.error(res.msg || '保存失败');
         return;
       }
-      return;
-    }
-    return;
-  };
-  // 保存数据二次确认框
-  const handleSaveSecondShowConfirm = () => {
-    confirm({
-      title: '确认保存修改数据',
-      content: '确认保存已修改的数据吗？',
-      onOk() {
-        handleSave({ buttonType: 'saveData' });
-      },
-      onCancel() {},
+      message.success('保存成功');
+      refreshData();
     });
   };
   const handleDelete = () => {
-    console.log('删除数据');
+    deleteFuelCardSettleTrans(selectRowKeys).then((res: any) => {
+      if (res.code !== 200) {
+        message.error(res.msg || '删除失败');
+        return;
+      }
+      message.success('删除成功');
+      refreshData();
+    });
   };
   // 删除二次确认框
   const handleDeleteSecondShowConfirm = () => {
@@ -963,7 +904,7 @@ export default function Index() {
             <Button
               key="save"
               type="primary"
-              onClick={handleSaveSecondShowConfirm}
+              onClick={handleSave}
               //   disabled={selectRowKeys && selectRowKeys.length === 1}
             >
               保存数据
@@ -971,7 +912,7 @@ export default function Index() {
             <Button
               key="delete"
               onClick={handleDeleteSecondShowConfirm}
-              //   disabled={selectRowKeys && selectRowKeys.length === 1}
+              disabled={!selectRowKeys.length}
             >
               批量删除
             </Button>
