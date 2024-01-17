@@ -376,7 +376,7 @@ export default function Index(props: any) {
       },
       width: 100,
       ellipsis: true,
-      hideInTable: hideColumns(displayColumns, 'creatTime'),
+      hideInTable: hideColumns(displayColumns, 'createTime'),
 
       render: (text: any, { createTime }: any) => {
         const date = getFormatDate(createTime).split(' ');
@@ -433,8 +433,8 @@ export default function Index(props: any) {
       pageSize: 99999999999,
       createTimeStart: creatTime ? moment(creatTime[0]).format('YYYY-MM-DD') : '',
       createTimeEnd: creatTime ? moment(creatTime[1]).format('YYYY-MM-DD') : '',
-      orderTimeStart: yearMonth ? moment(yearMonth[0]).format('YYYYMM') : '',
-      orderTimeEnd: yearMonth ? moment(yearMonth[1]).format('YYYYMM') : '',
+      orderTimeStart: yearMonth ? moment(yearMonth[0]).format('YYYY-MM') : '',
+      orderTimeEnd: yearMonth ? moment(yearMonth[1]).format('YYYY-MM') : '',
       stationName: fuelStation,
       paymentMethodCode: paymentMethod,
       ...rest,
@@ -501,8 +501,8 @@ export default function Index(props: any) {
             ...rest,
             createTimeStart: creatTime ? moment(creatTime[0]).format('YYYY-MM-DD') : '',
             createTimeEnd: creatTime ? moment(creatTime[1]).format('YYYY-MM-DD') : '',
-            orderTimeStart: yearMonth ? moment(yearMonth[0]).format('YYYYMM') : '',
-            orderTimeEnd: yearMonth ? moment(yearMonth[1]).format('YYYYMM') : '',
+            orderTimeStart: yearMonth ? moment(yearMonth[0]).format('YYYY-MM') : '',
+            orderTimeEnd: yearMonth ? moment(yearMonth[1]).format('YYYY-MM') : '',
             stationName: fuelStation,
             paymentMethodCode: paymentMethod,
             pageNum: current,
