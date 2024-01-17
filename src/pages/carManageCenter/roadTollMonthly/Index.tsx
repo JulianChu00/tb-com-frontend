@@ -732,9 +732,9 @@ export default function Index(props: any) {
     newParams.columnList = new_list;
     setExportLoading(true);
     let params = newParams;
-    if (selectRowItem && selectRowItem.length) {
+    if (selectRowKeys && selectRowKeys.length) {
       params = {
-        idList: selectRowItem.join(','),
+        idList: selectRowKeys,
         columnList: new_list,
       };
     }
