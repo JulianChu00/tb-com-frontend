@@ -31,6 +31,7 @@ import { getCarList, getDriverBindInfo } from '@/services/Basic';
 import { dynamicTableSave, listByTableName } from '@/services/Logistics';
 import type { TransferItem } from 'antd/lib/transfer';
 import { cloneDeep, differenceBy, differenceWith } from 'lodash';
+import moment from 'moment';
 const { confirm } = Modal;
 export default function Index() {
   const ref = useRef<ActionType>();
@@ -250,12 +251,11 @@ export default function Index() {
         if (!rechargeStartTime && !rechargeEndTime) {
           return <span>-</span>;
         }
-        // const date = lastRechargePeriod?.split('～') || [];
         return (
           <>
-            <div style={{ fontSize: 12 }}>{rechargeStartTime || '-'}</div>
+            <div style={{ fontSize: 12 }}>{moment(rechargeStartTime).format('YYYY-MM-DD')}</div>
             <div style={{ fontSize: 12 }}>-</div>
-            <div style={{ fontSize: 12 }}>{rechargeEndTime || '-'}</div>
+            <div style={{ fontSize: 12 }}>{moment(rechargeEndTime).format('YYYY-MM-DD')}</div>
           </>
         );
       },
