@@ -211,18 +211,18 @@ export default function Index() {
     },
     {
       title: '最近一次充值',
-      key: 'lastCzTransTime',
+      key: 'lastRechargeTime',
       search: false,
-      dataIndex: 'lastCzTransTime',
+      dataIndex: 'lastRechargeTime',
       width: 110,
       ellipsis: true,
       align: 'center',
-      hideInTable: hideColumns(displayColumns, 'lastCzTransTime'),
-      render: (text: any, { lastCzTransTime }: any) => {
-        if (!lastCzTransTime) {
+      hideInTable: hideColumns(displayColumns, 'lastRechargeTime'),
+      render: (text: any, { lastRechargeTime }: any) => {
+        if (!lastRechargeTime) {
           return <span>-</span>;
         }
-        const date = getFormatDate(lastCzTransTime).split(' ');
+        const date = getFormatDate(lastRechargeTime).split(' ');
         return (
           <>
             <span style={{ fontSize: 12 }}>{date[0]}</span>
