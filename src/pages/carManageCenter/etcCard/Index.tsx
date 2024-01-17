@@ -413,16 +413,11 @@ export default function Index() {
     });
   };
   const handleRecharge = () => {
-    if (!selectRowItem?.length) {
-      message.error('请至少勾选一条数据');
-      return;
-    }
     setIsModalOpen(true);
   };
   const onRechargeFinish = (values) => {
     setConfirmLoading(true);
-    const ids = selectRowItem.map((val) => val.id).toString();
-    const params = { ids, amount: values.rechargeAmount };
+    const params = { amount: values.rechargeAmount };
     rechargeEtcAmount(params)
       .then((res: any) => {
         if (res.code == 200) {
@@ -504,9 +499,9 @@ export default function Index() {
     newParams.columnList = new_list;
     setExportLoading(true);
     let params = newParams;
-    if (selectRowItem && selectRowItem.length) {
+    if (selectRowKey && selectRowKey.length) {
       params = {
-        idList: selectRowItem.join(','),
+        idList: selectRowKey,
         columnList: new_list,
       };
     }

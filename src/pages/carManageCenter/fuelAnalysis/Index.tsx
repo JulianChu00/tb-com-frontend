@@ -1090,6 +1090,45 @@ export default function Index() {
               isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
             };
           }
+          // 所有需要再次参与计算的项，都需要实时修改 tableData 里的值
+          // 否则只需要在column里进行前端计算，不必修改tableData里的值，保存后 后端会重新计算
+          if (name === 'fuelVolumeImport') {
+            // 修改加油油量-人工导入 实时计算加油油量-当月消费
+            return {
+              ...item,
+              [name]: val,
+              fuelVolumeLast: +(Number(val) + Number(item.fuelVolumeCorrect ?? 0)).toFixed(2),
+              isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
+            };
+          }
+          if (name === 'fuelVolumeCorrect') {
+            // 修改加油油量-调整 实时计算加油油量-当月消费
+            return {
+              ...item,
+              [name]: val,
+              fuelVolumeLast: +(Number(item.fuelVolumeImport ?? 0) + Number(val)).toFixed(2),
+              isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
+            };
+          }
+          if (name === 'mileageBegin') {
+            // 修改月初公里数 实时计算码表公里数
+            return {
+              ...item,
+              [name]: val,
+              mileage: +(Number(item.mileageEnd ?? 0) - Number(val)).toFixed(2),
+              isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
+            };
+          }
+          if (name === 'mileageEnd') {
+            console.log(val, item);
+            // 修改月末公里数 实时计算码表公里数
+            return {
+              ...item,
+              [name]: val,
+              mileage: +(Number(val) - Number(item.mileageBegin ?? 0)).toFixed(2),
+              isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
+            };
+          }
           return {
             ...item,
             [name]: val,
@@ -1557,9 +1596,9 @@ export default function Index() {
     queryParams.columnList = new_list;
     setExportLoading(true);
     let params = queryParams;
-    if (selectRowItem && selectRowItem.length) {
+    if (selectRowKeys && selectRowKeys.length) {
       params = {
-        idList: selectRowItem.join(','),
+        idList: selectRowKeys,
         columnList: new_list,
       };
     }
