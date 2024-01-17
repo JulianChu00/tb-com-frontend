@@ -647,6 +647,8 @@ export default function Index() {
         }}
         request={(params) => {
           setSelectRowKey([]);
+          setSelectRowItem([]);
+          setEditRowItem({});
           setLoading(true);
           const formParams = { ...formRef?.current?.getFieldsValue() };
           if (formParams.assignDate) {

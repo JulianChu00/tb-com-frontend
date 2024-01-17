@@ -702,7 +702,9 @@ export default function Index() {
           return data;
         }}
         request={async (params) => {
+          setSelectRowItem([]);
           setSelectRowKey([]);
+          setEditRowItem({});
           setLoading(true);
           const formParams = { ...formRef?.current?.getFieldsValue() };
           // if (formParams.createTime) {
