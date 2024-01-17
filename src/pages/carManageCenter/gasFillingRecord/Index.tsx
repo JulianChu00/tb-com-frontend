@@ -249,16 +249,28 @@ export default function Index(props: any) {
       hideInTable: hideColumns(displayColumns, 'fuelVolume'),
 
       render: (text: string | number, record: any) => {
+        if (record.afterRefuelAttachmentIds) {
+          return (
+            <span
+              style={{
+                color: '#1f87f5',
+                fontWeight: 600,
+                cursor: 'pointer',
+                textDecoration: 'underline',
+              }}
+              onClick={() => {
+                handlePreview(record);
+              }}
+            >
+              {record.fuelVolume}
+            </span>
+          );
+        }
         return (
           <span
             style={{
               color: '#1f87f5',
               fontWeight: 600,
-              cursor: 'pointer',
-              textDecoration: 'underline',
-            }}
-            onClick={() => {
-              handlePreview(record);
             }}
           >
             {record.fuelVolume}
@@ -381,7 +393,7 @@ export default function Index(props: any) {
   //   预览图片
   const handlePreview = (record: any) => {
     const { afterRefuelAttachmentIds } = record;
-    const ids = afterRefuelAttachmentIds ? afterRefuelAttachmentIds.split(',') : [];
+    const ids = afterRefuelAttachmentIds ? afterRefuelAttachmentIds.split(';') : [];
     setImgIds(ids);
     setImgVisible(true);
   };
