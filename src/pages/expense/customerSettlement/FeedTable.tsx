@@ -310,7 +310,7 @@ function FeedTable(props: any, ref: any) {
       carrierIdList: carrierName || [], //承运商
       stateCodeList: stateDesc || [], //当前节点
       manageCompanyCodeList: manageCompanyCodeList || [], //管理公司Id列表
-     
+
       settleTimeStart: settleTime ? moment(settleTime[0]).format('YYYY-MM-DD') : '',
       settleTimeEnd: settleTime ? moment(settleTime[1]).format('YYYY-MM-DD') : '',
       stateOperateTimeStart: stateOperateTime
@@ -470,7 +470,7 @@ function FeedTable(props: any, ref: any) {
     let params = queryParams;
     if (selectedRowKeys && selectedRowKeys.length) {
       params = {
-        settleIdList: selectedRowKeys.join(','),
+        settleIdList: selectedRowKeys,
         columnList: new_list,
       };
     }

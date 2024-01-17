@@ -3,7 +3,7 @@
  * @Description: 过路费记录明细
  * @Autor: zsf
  * @Date: 2023-12-21 14:12:06
- * @LastEditTime: 2024-01-17 11:46:36
+ * @LastEditTime: 2024-01-17 13:57:22
  */
 import React, { useEffect, useState, useRef } from 'react';
 import type { ActionType } from '@ant-design/pro-table';
@@ -121,7 +121,6 @@ export default function Index() {
       title: '月份',
       key: 'yearMonth',
       dataIndex: 'yearMonth',
-      search: false,
       width: 120,
       ellipsis: true,
       fieldProps: {
@@ -129,6 +128,8 @@ export default function Index() {
         format: 'YYYY-MM',
         ranges: { ...DATE_RANGE },
       },
+      formItemProps: { label: '账期区间' },
+
       hideInTable: hideColumns(displayColumns, 'yearMonth'),
       render: (text: string, record: any) => {
         return <span>{record.yearMonth ? moment(record.yearMonth).format('YY-MM') : ''}</span>;

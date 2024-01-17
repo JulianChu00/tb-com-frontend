@@ -97,7 +97,7 @@ export default function Index(props: any) {
       { value: '-' },
       { value: '-', hideInTable: hideColumns(displayColumns, 'yearMonth') },
       { value: '合计', hideInTable: hideColumns(displayColumns, 'plateNumber') },
-      { value: '-', hideInTable: hideColumns(displayColumns, 'carType') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'carTypeDesc') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'cardNo') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'fuelTime') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'fuelCity') },
@@ -175,12 +175,12 @@ export default function Index(props: any) {
     },
     {
       title: '车型',
-      key: 'carType',
+      key: 'carTypeDesc',
       search: false,
-      dataIndex: 'carType',
+      dataIndex: 'carTypeDesc',
       width: 100,
       ellipsis: true,
-      hideInTable: hideColumns(displayColumns, 'carType'),
+      hideInTable: hideColumns(displayColumns, 'carTypeDesc'),
     },
     {
       title: '卡号',
@@ -189,11 +189,11 @@ export default function Index(props: any) {
       width: 180,
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'cardNo'),
-      renderText: (text: string, { currentCardNo }) => {
+      renderText: (text: string, { sameCardFlag }) => {
         return (
           <span
             style={{
-              color: currentCardNo === text ? '#000' : 'red',
+              color: sameCardFlag ? '#000' : 'red',
             }}
           >
             {text}
@@ -427,14 +427,14 @@ export default function Index(props: any) {
     );
     // idList
     const formParams = formRef?.current?.getFieldsValue();
-    const { yearMonth, creatTime, fuelStation, paymentMethod, ...rest } = formParams;
+    const { yearMonth, createTime, fuelStation, paymentMethod, ...rest } = formParams;
     let newParams = {
       pageNum: 1,
       pageSize: 99999999999,
-      createTimeStart: creatTime ? moment(creatTime[0]).format('YYYY-MM-DD') : '',
-      createTimeEnd: creatTime ? moment(creatTime[1]).format('YYYY-MM-DD') : '',
-      orderTimeStart: yearMonth ? moment(yearMonth[0]).format('YYYY-MM') : '',
-      orderTimeEnd: yearMonth ? moment(yearMonth[1]).format('YYYY-MM') : '',
+      createTimeStart: createTime ? moment(createTime[0]).format('YYYY-MM-DD') : '',
+      createTimeEnd: createTime ? moment(createTime[1]).format('YYYY-MM-DD') : '',
+      yearMonthStart: yearMonth ? moment(yearMonth[0]).format('YYYY-MM') : '',
+      yearMonthEnd: yearMonth ? moment(yearMonth[1]).format('YYYY-MM') : '',
       stationName: fuelStation,
       paymentMethodCode: paymentMethod,
       ...rest,
@@ -494,15 +494,15 @@ export default function Index(props: any) {
         }}
         request={async (params) => {
           setLoading(true);
-          const { current, pageSize, yearMonth, creatTime, fuelStation, paymentMethod, ...rest } =
+          const { current, pageSize, yearMonth, createTime, fuelStation, paymentMethod, ...rest } =
             params;
           delete params.current;
           const new_params = {
             ...rest,
-            createTimeStart: creatTime ? moment(creatTime[0]).format('YYYY-MM-DD') : '',
-            createTimeEnd: creatTime ? moment(creatTime[1]).format('YYYY-MM-DD') : '',
-            orderTimeStart: yearMonth ? moment(yearMonth[0]).format('YYYY-MM') : '',
-            orderTimeEnd: yearMonth ? moment(yearMonth[1]).format('YYYY-MM') : '',
+            createTimeStart: createTime ? moment(createTime[0]).format('YYYY-MM-DD') : '',
+            createTimeEnd: createTime ? moment(createTime[1]).format('YYYY-MM-DD') : '',
+            yearMonthStart: yearMonth ? moment(yearMonth[0]).format('YYYY-MM') : '',
+            yearMonthEnd: yearMonth ? moment(yearMonth[1]).format('YYYY-MM') : '',
             stationName: fuelStation,
             paymentMethodCode: paymentMethod,
             pageNum: current,
