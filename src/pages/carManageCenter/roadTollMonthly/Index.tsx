@@ -78,6 +78,7 @@ export default function Index(props: any) {
   const [paymentMethodTollOptions, setPaymentMethodTollOptions] = useState([]); // 合计行
   const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
   const [yData, setYData] = useState(300); //table 纵向滚动距离
+  const [importLoading, setImportLoading] = useState<any>(false); // 导入loading
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
     pageNum: 1,
@@ -827,10 +828,26 @@ export default function Index(props: any) {
     },
     selectedRowKeys: selectRowKeys,
   };
+  const handleImportFile = (data: any) => {
+    setImportLoading(true);
+    // fuelCardImport(data.formData)
+    //   .then((res: any) => {
+    //     if (res.code !== 200) {
+    //       message.error(res.msg);
+    //       return;
+    //     }
+    //     message.success('导入成功');
+    //     setUploadVisible(false);
+    //     refreshData();
+    //   })
+    //   .finally(() => setImportLoading(false));
+  };
   const uploadProps = {
     uploadType,
     uploadVisible,
     setUploadVisible,
+    handleImportFile,
+    configKey: 'etc_monthly_trans_import.excel',
   };
 
   return (

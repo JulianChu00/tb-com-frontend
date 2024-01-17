@@ -44,6 +44,10 @@ export const addFuelCard = async (params: any) => {
 export const delFuelCard = async (params: any) => {
   return await apiPost(`/logistics/fuelCard/del`, params);
 };
+// 查询加油卡明细
+export const getFuelCardDetail = async (params: any) => {
+  return await apiGet(`/logistics/fuelCard/getInfo`, params);
+};
 // 查询加油卡消费金额
 export const getMerSumBalance = async (params: any) => {
   return await apiGet(`/logistics/fuelCard/getMerSumBalance`, params);
@@ -73,6 +77,10 @@ export const addEtcCard = async (params: any) => {
 // 删除ETC卡
 export const delEtcCard = async (params: any) => {
   return await apiPost(`/logistics/etcCard/remove`, params);
+};
+// 查询ETC卡明细
+export const getEtcCardDetail = async (params: any) => {
+  return await apiGet(`/logistics/etcCard/${params.id}`, {});
 };
 // 绑定ETC卡车辆
 export const bindEtcCar = async (params: any) => {

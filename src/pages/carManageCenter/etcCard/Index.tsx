@@ -38,6 +38,7 @@ import {
   bindEtcCar,
   delEtcCard,
   getEtcBalance,
+  getEtcCardDetail,
   getEtcCardList,
   rechargeEtcAmount,
   unbindEtcCar,
@@ -57,6 +58,7 @@ export default function Index() {
   const [bindCarVisible, setBindCarVisible] = useState(false); //绑定车辆弹窗
   const [selectRowKey, setSelectRowKey] = useState([]); //选中数据key
   const [selectRowItem, setSelectRowItem] = useState([]); //选中数据
+  const [editRowItem, setEditRowItem] = useState({}); //要修改的数据
   const [carInfo, setCarInfo] = useState([]);
   const [fillLoading, setFillLoading] = useState<any>(false);
   const [rechargeAmount, setRechargeAmount] = useState<any>([]);
@@ -327,7 +329,8 @@ export default function Index() {
     getCarList({ pageNum: 1, pageSize: 999999, carStateCode: 1 })
       .then((res: any) => {
         if (res.success) {
-          setAllPlateNumber(res.data || []);
+          const data = res.data?.filter((val: any) => val.carAttributeCode == 2);
+          setAllPlateNumber(data || []);
         }
       })
       .finally(() => {
@@ -511,14 +514,29 @@ export default function Index() {
       '/logistics/etcCard/export',
       { ...params },
       setExportLoading,
-      `加油卡管理-${getCurrentDate('MMDD')}.xlsx`,
+      `ETC卡管理-${getCurrentDate('MMDD')}.xlsx`,
       'post',
     );
   };
-
+  const handleEditEtcCard = () => {
+    setLoading(true);
+    getEtcCardDetail({ id: selectRowKey[0] })
+      .then((res: any) => {
+        if (res.code != 200) {
+          message.error(res.msg);
+          return;
+        }
+        setAddFormVisible(true);
+        setEditRowItem(res.data);
+      })
+      .catch((err) => {
+        message.error(err);
+      })
+      .finally(() => setLoading(false));
+  };
   const addFormProps = {
     addFormVisible,
-    editItem: selectRowItem,
+    editItem: editRowItem,
     setAddFormVisible,
     refreshData,
     allPlateNumber,
@@ -634,6 +652,7 @@ export default function Index() {
               type="primary"
               onClick={() => {
                 setActionType('add');
+                setEditRowItem({});
                 setAddFormVisible(true);
               }}
             >
@@ -649,7 +668,7 @@ export default function Index() {
                   return;
                 }
                 setActionType('edit');
-                setAddFormVisible(true);
+                handleEditEtcCard();
               }}
             >
               修改
@@ -684,7 +703,9 @@ export default function Index() {
           return data;
         }}
         request={async (params) => {
+          setSelectRowItem([]);
           setSelectRowKey([]);
+          setEditRowItem({});
           setLoading(true);
           const formParams = { ...formRef?.current?.getFieldsValue() };
           // if (formParams.createTime) {
