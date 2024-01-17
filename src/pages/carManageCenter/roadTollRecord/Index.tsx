@@ -1,0 +1,524 @@
+/*
+ * @fileTile:
+ * @Description: 过路费记录明细
+ * @Autor: zsf
+ * @Date: 2023-12-21 14:12:06
+ * @LastEditTime: 2024-01-12 16:28:34
+ */
+import React, { useEffect, useState, useRef } from 'react';
+import type { ActionType } from '@ant-design/pro-table';
+
+import ProTable from '@ant-design/pro-table';
+import { DATE_RANGE, PAGE_PROPS } from '@/utils/common';
+import { Button, Popconfirm, Space, Tooltip, Transfer, Image, message, Table } from 'antd';
+import { SettingOutlined } from '@ant-design/icons';
+import AddForm from './AddForm';
+import { getEtcTollRecordList } from '@/services/CarCenter';
+import { getFormatDate, exportData, getCurrentDate, hideColumns } from '@/utils/utils';
+import { getCarList } from '@/services/Basic';
+import { roadTollDisplayColumns } from '@/utils/common';
+import { dynamicTableSave, listByTableName } from '@/services/Logistics';
+import _, { differenceBy, differenceWith, filter } from 'lodash';
+import { ProFormInstance } from '@ant-design/pro-form';
+import type { TransferItem } from 'antd/lib/transfer';
+
+export default function Index() {
+  const ref = useRef<ActionType>();
+  const formRef = useRef<ProFormInstance>(); //表格表单
+
+  const [loading, setLoading] = useState(false);
+  const [exportLoading, setExportLoading] = useState(false); //导出loading
+  const [targetKeys, setTargetKeys] = useState([]);
+  const [addFormVisible, setAddFormVisible] = useState(false); //新增/编辑弹窗
+  const [bindCarVisible, setBindCarVisible] = useState(false); //绑定车辆弹窗
+  const [editItem, setEditItem] = useState(false);
+  const [selectRowKey, setSelectRowKey] = useState([]); //选中数据key
+  const [selectRowItem, setSelectRowItem] = useState([]); //选中数据
+  const [imgVisible, setImgVisible] = useState(false); //加油图片预览
+  const [carCodeList, setCarCodeList] = useState([]); //车牌号下拉
+  const [paymentMethodOption, setPaymentMethodOption] = useState([]); // 展示加油量图片
+  const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
+  const [totalRow, setTotalRow] = useState<any[]>([]); //合计行数据
+
+  // 获取所需字典
+  const getListByDict = () => {
+    const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
+    const { payment_method_toll = [] } = allDicts;
+    setPaymentMethodOption(payment_method_toll);
+  };
+  const getDisplayCol = () => {
+    listByTableName({ tableName: 'road_toll_record' }).then((res: any) => {
+      if (res.code != 200) {
+        message.error(res.msg);
+        setDisplayColumns(roadTollDisplayColumns);
+        return;
+      }
+      const disCol = res.rows?.length ? res.rows : roadTollDisplayColumns;
+      setDisplayColumns(disCol);
+      const hideCol: any = differenceBy(roadTollDisplayColumns, disCol, 'key')?.map(
+        (val) => val.key,
+      );
+      setTargetKeys(hideCol);
+    });
+  };
+  // 获取车牌号下拉
+  const queryCarCodeList = () => {
+    getCarList({ pageNum: 1, pageSize: 999999, carStateCode: 1 }).then((res: any) => {
+      if (res.success) {
+        setCarCodeList(res.data || []);
+      }
+    });
+  };
+  useEffect(() => {
+    queryCarCodeList();
+    getListByDict();
+    getDisplayCol();
+  }, []);
+  const totalRows = ({ heavyVehicleToll, amount, emptyToll }: any) => {
+    const totalRenderList = [
+      { value: '合计' },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'month') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'plateNumber') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'carType') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'cardNo') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'transportOrderNo') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'stationName') },
+      { value: heavyVehicleToll, hideInTable: hideColumns(displayColumns, 'heavyVehicleToll') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'heavyVehicleTransTime') },
+      { value: emptyToll, hideInTable: hideColumns(displayColumns, 'emptyToll') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'emptyTransTime') },
+      { value: amount, hideInTable: hideColumns(displayColumns, 'amount') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'paymentMethod') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'remark') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'createTime') },
+    ];
+    return (
+      <Table.Summary fixed>
+        <Table.Summary.Row>
+          {filter(totalRenderList, (o: any) => !o.hideInTable).map(({ value }, id) => (
+            <Table.Summary.Cell
+              key={id}
+              index={id}
+              align={value !== '-' && value !== '合计' ? 'right' : 'left'}
+            >
+              <span
+                style={{
+                  color: value !== '-' && value !== '合计' ? '#1f87f5' : '#000',
+                  fontWeight: value !== '-' && value !== '合计' ? 600 : 500,
+                }}
+              >
+                {value || '-'}
+              </span>
+            </Table.Summary.Cell>
+          ))}
+        </Table.Summary.Row>
+      </Table.Summary>
+    );
+  };
+  const columns = [
+    {
+      title: '账期区间',
+      key: 'yearMonth',
+      dataIndex: 'yearMonth',
+      hideInTable: true,
+      valueType: 'dateRange',
+      width: 120,
+      ellipsis: true,
+      fieldProps: {
+        picker: 'month',
+        format: 'YYYY-MM',
+        ranges: { ...DATE_RANGE },
+      },
+    },
+    {
+      title: '月份',
+      key: 'month',
+      dataIndex: 'month',
+      search: false,
+      width: 120,
+      ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'month'),
+    },
+
+    {
+      title: '所属车辆',
+      key: 'plateNumber',
+      dataIndex: 'plateNumber',
+      width: 120,
+      ellipsis: true,
+      valueType: 'select',
+      hideInTable: hideColumns(displayColumns, 'plateNumber'),
+
+      fieldProps: {
+        showSearch: true,
+        filterOption: (input: any, option: any) => {
+          return option?.plateNumber.toLowerCase().includes(input.toLowerCase());
+        },
+        options: [...carCodeList],
+        fieldNames: {
+          label: 'plateNumber',
+          value: 'plateNumber',
+        },
+      },
+    },
+    {
+      title: '车型',
+      key: 'carType',
+      search: false,
+      dataIndex: 'carType',
+      width: 120,
+      ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'carType'),
+    },
+    {
+      title: '卡号',
+      key: 'cardNo',
+      dataIndex: 'cardNo',
+      width: 120,
+      ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'cardNo'),
+    },
+    {
+      title: '关联运输单',
+      key: 'transportOrderNo',
+      search: false,
+      dataIndex: 'transportOrderNo',
+      width: 200,
+      ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'transportOrderNo'),
+    },
+    {
+      title: '过路费起止站点',
+      key: 'stationName',
+      dataIndex: 'stationName',
+      formItemProps: { label: '站点' },
+      width: 200,
+      ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'stationName'),
+
+      render: (test: string, { tollStartPoint, tollEndPoint }: any) => {
+        return (
+          <Tooltip title={`${tollStartPoint}-${tollEndPoint}`}>
+            <span style={{ fontSize: 12 }}>{tollStartPoint}-</span>
+            <br />
+            <span style={{ fontSize: 12 }}>{tollEndPoint}</span>
+          </Tooltip>
+        );
+      },
+    },
+    {
+      title: '重车过路费',
+      key: 'heavyVehicleToll',
+      dataIndex: 'heavyVehicleToll',
+      search: false,
+      width: 120,
+      align: 'right',
+
+      ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'heavyVehicleToll'),
+    },
+    {
+      title: '重车交易时间',
+      key: 'heavyVehicleTransTime',
+      search: false,
+      dataIndex: 'heavyVehicleTransTime',
+      width: 120,
+      ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'heavyVehicleTransTime'),
+
+      render: (text: any, { heavyVehicleTransTime }: any) => {
+        const date = getFormatDate(heavyVehicleTransTime).split(' ');
+        return (
+          <>
+            <span style={{ fontSize: 12 }}>{date[0]}</span>
+            <br />
+            <span style={{ fontSize: 12 }}>{date[1]}</span>
+          </>
+        );
+      },
+    },
+    {
+      title: '空车过路费',
+      key: 'emptyToll',
+      dataIndex: 'emptyToll',
+      search: false,
+      width: 120,
+      ellipsis: true,
+      align: 'right',
+
+      hideInTable: hideColumns(displayColumns, 'emptyToll'),
+    },
+    {
+      title: '空车交易时间',
+      key: 'emptyTransTime',
+      search: false,
+      dataIndex: 'emptyTransTime',
+      width: 120,
+      ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'emptyTransTime'),
+
+      render: (text: any, { emptyTransTime }: any) => {
+        const date = getFormatDate(emptyTransTime).split(' ');
+        return (
+          <>
+            <span style={{ fontSize: 12 }}>{date[0]}</span>
+            <br />
+            <span style={{ fontSize: 12 }}>{date[1]}</span>
+          </>
+        );
+      },
+    },
+    {
+      title: '总金额（元）',
+      key: 'amount',
+      dataIndex: 'amount',
+      search: false,
+      align: 'right',
+      width: 120,
+      ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'amount'),
+      render: (text: number, record: any) => {
+        return (
+          <span
+            style={{
+              color: '#1f87f5',
+              fontWeight: 600,
+            }}
+          >
+            {record.amount}
+          </span>
+        );
+      },
+    },
+    {
+      title: '付款方式',
+      key: 'paymentMethod',
+      dataIndex: 'paymentMethod',
+      valueType: 'select',
+      width: 120,
+      ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'paymentMethod'),
+
+      fieldProps: {
+        options: paymentMethodOption,
+        fieldNames: {
+          label: 'dictLabel',
+          value: 'dictValue',
+        },
+      },
+    },
+    {
+      title: '备注',
+      key: 'remark',
+      search: false,
+      dataIndex: 'remark',
+      width: 120,
+      ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'remark'),
+    },
+    {
+      title: '创建时间',
+      key: 'createTime',
+      dataIndex: 'createTime',
+      valueType: 'dateRange',
+      width: 120,
+      ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'createTime'),
+
+      fieldProps: {
+        ranges: { ...DATE_RANGE },
+      },
+      render: (text: any, { createTime }: any) => {
+        const date = getFormatDate(createTime).split(' ');
+        return (
+          <>
+            <span style={{ fontSize: 12 }}>{date[0]}</span>
+            <br />
+            <span style={{ fontSize: 12 }}>{date[1]}</span>
+          </>
+        );
+      },
+    },
+  ];
+
+  const refreshData = () => {
+    ref?.current?.reload(); // 刷新表格数据
+  };
+  const onTransferChange = (nextTargetKeys: string[]) => {
+    setTargetKeys(nextTargetKeys);
+    const new_displayColumns = roadTollDisplayColumns.filter(
+      (val) => !nextTargetKeys.includes(val.key),
+    );
+    setDisplayColumns(new_displayColumns);
+    const params = {
+      tableName: 'road_toll_record',
+      columnList: new_displayColumns,
+    };
+    dynamicTableSave(params).then((res: any) => {
+      if (res.code !== 200) {
+        message.error(res.msg);
+        return;
+      }
+      message.success(res.msg);
+    });
+  };
+  const downLoadData = () => {
+    const targetItem = roadTollDisplayColumns.filter((val: any) => targetKeys.includes(val.key));
+    const exportColumn = displayColumns.map((it) => it.title);
+    const new_list = differenceWith(exportColumn, targetItem, (arrVal: any, othVal: any) =>
+      othVal.exportTitle.split(',').some((it: any) => it === arrVal),
+    );
+
+    const formParams = formRef?.current?.getFieldsValue();
+    const { accountPeriod, createTime,paymentMethod, ...rest } = formParams;
+    const newParams = {
+      ...rest,
+      pageNum: 1,
+      pageSize: 99999999999,
+      createTimeStart: createTime ? createTime[0] : '',
+      createTimeEnd: createTime ? createTime[1] : '',
+      orderTimeStart: accountPeriod ? accountPeriod[0] : '',
+      orderTimeEnd: accountPeriod ? accountPeriod[1] : '',
+      paymentMethodCode: paymentMethod,
+      columnList: new_list,
+    };
+    setExportLoading(true);
+    exportData(
+      '/logistics/etcTollRecord/export',
+      { ...newParams },
+      setExportLoading,
+      `过路费记录明细-${getCurrentDate('MMDD')}.xlsx`,
+      'post',
+    );
+  };
+  const handleEdit = () => {
+    setAddFormVisible(true);
+  };
+  const rowSelection = {
+    onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
+      setSelectRowKey(selectedRowKeys);
+      setSelectRowItem(selectedRows);
+    },
+    selectedRowKeys: selectRowKey,
+  };
+
+  const addFormProps = {
+    addFormVisible,
+    selectRowKey,
+    paymentMethodOption,
+    setAddFormVisible,
+    refreshData,
+  };
+  return (
+    <>
+      {addFormVisible ? <AddForm {...addFormProps} /> : ''}
+      <ProTable
+        columns={columns}
+        loading={loading}
+        scroll={{ x: 1200 }}
+        pagination={{ ...PAGE_PROPS }}
+        options={false}
+        bordered
+        rowKey="id"
+        formRef={formRef}
+        actionRef={ref}
+        tableAlertRender={false}
+        rowSelection={{
+          ...rowSelection,
+          type: 'checkbox',
+          selectedRowKeys: selectRowKey,
+          hideSelectAll: true,
+        }}
+        postData={(item) => {
+          setLoading(false);
+          return item;
+        }}
+        request={async (params) => {
+          setLoading(true);
+          const {
+            current,
+            pageSize,
+            accountPeriod,
+            createTime,
+            paymentMethod,
+            ...rest
+          } = params;
+          delete params.current;
+          const new_params = {
+            ...rest,
+            createTimeStart: createTime ? createTime[0] : '',
+            createTimeEnd: createTime ? createTime[1] : '',
+            orderTimeStart: accountPeriod ? accountPeriod[0] : '',
+            orderTimeEnd: accountPeriod ? accountPeriod[1] : '',
+            paymentMethodCode: paymentMethod,
+            pageNum: current,
+            pageSize,
+          };
+          const result: any = await getEtcTollRecordList(new_params);
+          let totalData = [
+            {
+              amount: _.get(result, 'sumEtcRecordVo.sumEtcToll', 0),
+              heavyVehicleToll: _.get(result, 'sumEtcRecordVo.sumHeavyVehicleToll', 0),
+              emptyToll: _.get(result, 'sumEtcRecordVo.sumEmptyToll', 0),
+            },
+          ];
+          setTotalRow(result.total ? totalData : []);
+
+          return {
+            data: result.rows,
+            success: true,
+            total: result.total,
+          };
+        }}
+        summary={() => {
+          return totalRow?.length ? totalRows(totalRow[0]) : null;
+        }}
+        toolBarRender={() => [
+          <Button
+            key="export"
+            type="primary"
+            disabled={exportLoading}
+            loading={exportLoading}
+            onClick={() => {
+              downLoadData();
+            }}
+          >
+            导出
+          </Button>,
+          <Tooltip title="自定义列">
+            <Popconfirm
+              key="setting"
+              icon={<></>}
+              placement="bottomRight"
+              showCancel={false}
+              title={
+                <Transfer
+                  dataSource={roadTollDisplayColumns}
+                  listStyle={{ height: 470, width: 220 }}
+                  titles={['显示列', '隐藏列']}
+                  targetKeys={targetKeys}
+                  onChange={onTransferChange}
+                  render={(item) => item.title}
+                />
+              }
+            >
+              <Button type="link" size="large" icon={<SettingOutlined />} />
+            </Popconfirm>
+          </Tooltip>,
+        ]}
+        headerTitle={
+          <Space>
+            <Button
+              key="edit"
+              type="primary"
+              onClick={handleEdit}
+              disabled={selectRowKey && selectRowKey.length !== 1}
+            >
+              修改
+            </Button>
+          </Space>
+        }
+      />
+    </>
+  );
+}

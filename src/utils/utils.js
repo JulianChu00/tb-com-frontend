@@ -296,13 +296,13 @@ export function downloadUrl(url, name) {
   document.body.removeChild(aLink);
 }
 // get请求导出数据
-export function exportData(url, params, callback, name,method) {
+export function exportData(url, params, callback, name, method) {
   axios({
-    method:method|| 'get',
+    method: method || 'get',
     url: url,
     responseType: 'blob',
     timeout: 600 * 1000,
-    [method?'data':'params']: {
+    [method ? 'data' : 'params']: {
       ...params,
     },
     headers: {
@@ -729,8 +729,9 @@ export const getResidueHeightByDOMRect = () => {
   const paginationHeight = 44; // 分页器高度(包括间距);
   const tabContentBottomPadding = 24; // tab子元素区域下padding
   const contentBottomPadding = 24; // content区域的底部padding
+  const extraHeight = 40; // 额外高度
   const residueHeight =
-    bodyHeight - tableBodyTop - paginationHeight - contentBottomPadding - tabContentBottomPadding;
+    bodyHeight - tableBodyTop - paginationHeight - contentBottomPadding - tabContentBottomPadding - extraHeight;
   // window.console.log('DOMRect-residueHeight', bodyHeight, tableBodyTop, residueHeight);
   return residueHeight;
 };
