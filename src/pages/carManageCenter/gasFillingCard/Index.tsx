@@ -414,7 +414,8 @@ export default function Index() {
     getCarList({ pageNum: 1, pageSize: 999999, carStateCode: 1 })
       .then((res: any) => {
         if (res.success) {
-          setAllPlateNumber(res.data || []);
+          const data = res.data?.filter((val: any) => val.carAttributeCode == 2);
+          setAllPlateNumber(data || []);
         }
       })
       .finally(() => {
