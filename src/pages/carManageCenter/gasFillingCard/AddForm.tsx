@@ -76,7 +76,6 @@ const AddForm: React.FC<addFromProps> = (props) => {
         fileList: file,
       });
     }
-    console.log(actionType, editItem);
     if (actionType == 'add') {
       form.setFieldsValue({ cardStateCode: '0' });
       setCardState({ cardStateCode: '0', cardState: '正常' });
@@ -129,7 +128,9 @@ const AddForm: React.FC<addFromProps> = (props) => {
   };
   const onFinish = (values: any) => {
     const { fileList } = values;
-    const attachmentIds = fileList?.map((val: any) => val.response?.data?.[0]?.id)?.join(';');
+    const attachmentIds = fileList
+      ?.map((val: any) => val.response?.data?.[0]?.id || val.uid)
+      ?.join(';');
     if (fileList?.length) delete values.fileList;
     const params = { ...values, ...saleCompany, ...cardState, ...carType, attachmentIds };
     if (actionType == 'edit') {

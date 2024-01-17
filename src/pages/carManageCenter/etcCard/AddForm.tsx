@@ -144,7 +144,9 @@ const AddForm: React.FC<addFromProps> = (props) => {
   };
   const onFinish = (values: any) => {
     const { validityPeriod, fileList } = values;
-    const attachmentIds = fileList?.map((val: any) => val.response?.data?.[0]?.id)?.join(';');
+    const attachmentIds = fileList
+      ?.map((val: any) => val.response?.data?.[0]?.id || val.uid)
+      ?.join(';');
     if (fileList?.length) delete values.fileList;
     if (validityPeriod?.length) {
       values.validityPeriodStart = values.validityPeriod[0].format('YYYY-MM-DD');
