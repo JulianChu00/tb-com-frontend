@@ -475,6 +475,9 @@ export default function Index() {
       ellipsis: true,
       align: 'center',
       hideInTable: hideColumns(displayColumns, 'fuelVolumeLast'),
+      render: (_, { fuelVolumeImport, fuelVolumeCorrect }) => {
+        return <span>{+(Number(fuelVolumeImport) + Number(fuelVolumeCorrect)).toFixed(2)}</span>;
+      },
     },
     {
       title: '月末油量',
@@ -566,6 +569,9 @@ export default function Index() {
       ellipsis: true,
       align: 'center',
       hideInTable: hideColumns(displayColumns, 'mileage'),
+      render: (_, { mileageEnd, mileageBegin }) => {
+        return <span>{+(Number(mileageEnd) - Number(mileageBegin)).toFixed(2)}</span>;
+      },
     },
     {
       title: '百公里油耗',
@@ -576,6 +582,12 @@ export default function Index() {
       ellipsis: true,
       align: 'center',
       hideInTable: hideColumns(displayColumns, 'fuelConsumption100'),
+      render: (_, { fuelVolumeLast, mileage, fuelConsumption100 }) => {
+        if (mileage > 0) {
+          return <span>{+((Number(fuelVolumeLast) / Number(mileage)) * 100).toFixed(2)}</span>;
+        }
+        return <span>{fuelConsumption100 ?? 0}</span>;
+      },
     },
     {
       title: '油价(元/升)',
@@ -680,6 +692,13 @@ export default function Index() {
       ellipsis: true,
       align: 'right',
       hideInTable: hideColumns(displayColumns, 'petroChinaAmountLast'),
+      render: (_, { petroChinaAmountImport, petroChinaAmountCorrect }) => {
+        return (
+          <span>
+            {+(Number(petroChinaAmountImport) + Number(petroChinaAmountCorrect)).toFixed(2)}
+          </span>
+        );
+      },
     },
     {
       title: (
@@ -774,6 +793,11 @@ export default function Index() {
       ellipsis: true,
       align: 'right',
       hideInTable: hideColumns(displayColumns, 'sinopecAmountLast'),
+      render: (_, { sinopecAmountImport, sinopecAmountCorrect }) => {
+        return (
+          <span>{+(Number(sinopecAmountImport) + Number(sinopecAmountCorrect)).toFixed(2)}</span>
+        );
+      },
     },
     {
       title: (
@@ -868,6 +892,9 @@ export default function Index() {
       ellipsis: true,
       align: 'right',
       hideInTable: hideColumns(displayColumns, 'cashAmountLast'),
+      render: (_, { cashAmountImport, cashAmountCorrect }) => {
+        return <span>{+(Number(cashAmountImport) + Number(cashAmountCorrect)).toFixed(2)}</span>;
+      },
     },
     {
       title: (
@@ -962,6 +989,11 @@ export default function Index() {
       ellipsis: true,
       align: 'right',
       hideInTable: hideColumns(displayColumns, 'pointsAmountLast'),
+      render: (_, { pointsAmountImport, pointsAmountCorrect }) => {
+        return (
+          <span>{+(Number(pointsAmountImport) + Number(pointsAmountCorrect)).toFixed(2)}</span>
+        );
+      },
     },
     {
       title: '总消费金额',

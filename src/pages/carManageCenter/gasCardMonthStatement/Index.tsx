@@ -938,7 +938,10 @@ export default function Index(props: any) {
     setUploadVisible,
     handleImportFile,
     importLoading,
-    configKey: uploadType === 'zsh' ? '' : '',
+    configKey:
+      uploadType === 'zsh'
+        ? 'fuel_monthly_trans_sinopec_import.excel'
+        : 'fuel_monthly_trans_petrochina_import.excel',
   };
   return (
     <>
