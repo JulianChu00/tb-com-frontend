@@ -3,7 +3,7 @@
  * @Description: 过路费记录明细
  * @Autor: zsf
  * @Date: 2023-12-21 14:12:06
- * @LastEditTime: 2024-01-17 09:19:57
+ * @LastEditTime: 2024-01-17 11:06:24
  */
 import React, { useEffect, useState, useRef } from 'react';
 import ProTable from '@ant-design/pro-table';
@@ -536,6 +536,7 @@ export default function Index() {
     const currentRowInit: any = initTableData.find((it) => it.id === id);
     const new_tableData = tableData.map((item: any) => {
       // 修正后ETC=人工导入etc+人工修正etc
+      // 修正后现金=人工导入现金+人工修正现金
       if (name === 'etcAmountCorrect' || name === 'etcAmountImport') {
         if (item.id === id) {
           return {
@@ -551,7 +552,22 @@ export default function Index() {
         return {
           ...item,
         };
-      } else {
+      }  else if (name === 'cashAmountCorrect' || name === 'cashAmountImport') {
+        if (item.id === id) {
+          return {
+            ...item,
+            [name]: val,
+            cashAmountLast:
+              name === 'cashAmountCorrect'
+                ? Number(val) + item.cashAmountImport
+                : Number(val) + item.cashAmountCorrect,
+            isEdit: currentRowInit && currentRowInit[name] !== val ? true : false,
+          };
+        }
+        return {
+          ...item,
+        };
+      }else {
         if (
           (selectedRowKeys.length &&
             selectedRowKeys.includes(id) &&
