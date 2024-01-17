@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-01-17 14:41:50
+ * @LastEditTime: 2024-01-17 16:22:49
  */
 import env from './env';
 import moment from 'moment';
@@ -2935,7 +2935,7 @@ export const roadTollDisplayColumns = [
     exportTitle: '所属车辆',
   },
   {
-    key: 'carType',
+    key: 'carTypeDesc',
     title: '车型',
     description: '',
     exportTitle: '车型',

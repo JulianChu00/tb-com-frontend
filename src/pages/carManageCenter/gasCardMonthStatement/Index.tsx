@@ -3,7 +3,7 @@
  * @Description:油卡月结
  * @Autor: zsf
  * @Date: 2023-12-20 10:09:00
- * @LastEditTime: 2024-01-17 14:10:15
+ * @LastEditTime: 2024-01-17 18:24:31
  */
 
 import React, { useEffect, useRef, useState } from 'react';
@@ -53,6 +53,7 @@ import PaginationIndex from '@/pages/expense/components/PaginationIndex';
 import { differenceBy, filter, differenceWith, some } from 'lodash';
 import { dynamicTableSave, getModelFile, listByTableName } from '@/services/Logistics';
 import type { TransferItem } from 'antd/lib/transfer';
+import AbnormaModal from './AbnormalModal';
 import _ from 'lodash';
 const { confirm } = Modal;
 export default function Index(props: any) {
@@ -78,6 +79,9 @@ export default function Index(props: any) {
   const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
   const [importLoading, setImportLoading] = useState(false); // 导入文件
   const [yData, setYData] = useState(300); //table 纵向滚动距离
+  const [abnormalVisible, setAbnormalVisible] = useState(false); //异常弹窗
+  const [abnormalData, setAbnormalData] = useState([]); //异常数据
+  const [importFile, setImportFile] = useState(null); //导入文件
 
   const getDisplayCol = () => {
     listByTableName({ tableName: 'gas_card_month' }).then((res: any) => {
@@ -619,51 +623,50 @@ export default function Index(props: any) {
   ];
   // 确认导入
   const handleImportFile = (data: any) => {
+    const newData = data.formData;
+    setImportFile(newData);
+    if (abnormalVisible) {
+      newData.append('verifyFlag', true);
+    }
     if (uploadType === 'zsy') {
       setImportLoading(true);
-      importPetro(data.formData).then((res: any) => {
+      importPetro(newData).then((res: any) => {
         if (res.code !== 200) {
-          notification.error({
-            message: '导入失败',
-            description: (
-              <div dangerouslySetInnerHTML={{ __html: res.msg.replace(/\n/g, '<br/>') }}></div>
-            ),
-            duration: null,
+          const data = res.data.map((it: any) => {
+            return {
+              remark: it,
+            };
           });
-          setImportLoading(false);
 
+          setAbnormalData(data);
+          setAbnormalVisible(() => !abnormalVisible);
+          setImportLoading(false);
           return;
         }
-        notification.success({
-          message: '导入成功',
-        });
+        message.success('导入成功');
+        setAbnormalVisible(false);
         setImportLoading(false);
-
         setUploadVisible(false);
         refreshData();
       });
     } else {
       setImportLoading(true);
-
-      importSinopec(data.formData).then((res: any) => {
+      importSinopec(newData).then((res: any) => {
         if (res.code !== 200) {
-          notification.error({
-            message: '导入失败',
-            description: (
-              <div dangerouslySetInnerHTML={{ __html: res.msg.replace(/\n/g, '<br/>') }}></div>
-            ),
-            duration: null,
+          const data = res.data.map((it: any) => {
+            return {
+              remark: it,
+            };
           });
+          setAbnormalData(data);
+          setAbnormalVisible(() => !abnormalVisible);
           setImportLoading(false);
-
           return;
         }
-        notification.success({
-          message: '导入成功',
-        });
+        message.success('导入成功');
         setImportLoading(false);
-
         setUploadVisible(false);
+        setAbnormalVisible(false);
         refreshData();
       });
     }
@@ -952,9 +955,18 @@ export default function Index(props: any) {
         ? 'fuel_monthly_trans_sinopec_import.excel'
         : 'fuel_monthly_trans_petrochina_import.excel',
   };
+  const abnormalModalProps = {
+    abnormalVisible,
+    abnormalData,
+    importFile,
+    setAbnormalVisible,
+    handleImportFile,
+    importLoading,
+  };
   return (
     <>
       {uploadVisible ? <UploadModal {...uploadProps} /> : ''}
+      {abnormalVisible ? <AbnormaModal {...abnormalModalProps} /> : ''}
       <ProTable
         bordered
         columns={columns}

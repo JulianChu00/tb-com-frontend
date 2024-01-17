@@ -249,7 +249,7 @@ export default function Index(props: any) {
       hideInTable: hideColumns(displayColumns, 'fuelVolume'),
 
       render: (text: string | number, record: any) => {
-        if (record.afterRefuelAttachmentIds) {
+        if (record.displayRefuelAttachmentIds) {
           return (
             <span
               style={{
@@ -356,6 +356,19 @@ export default function Index(props: any) {
       width: 120,
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'systemAutoRead'),
+      render: (text: string, { systemAutoRead }) => {
+        const newSystemAutoRead = systemAutoRead ? JSON.parse(systemAutoRead) : {};
+        if (JSON.stringify(newSystemAutoRead) === '{}') {
+          return <span style={{ color: 'red' }}>读取失败</span>;
+        }
+        return (
+          <>
+            <div>加油量：{newSystemAutoRead.fuelVolume}</div>
+            <div>单价：{newSystemAutoRead.unitPrice}</div>
+            <div>金额：{newSystemAutoRead.amount}</div>
+          </>
+        );
+      },
     },
     {
       title: '备注',
@@ -392,8 +405,8 @@ export default function Index(props: any) {
   ];
   //   预览图片
   const handlePreview = (record: any) => {
-    const { afterRefuelAttachmentIds } = record;
-    const ids = afterRefuelAttachmentIds ? afterRefuelAttachmentIds.split(';') : [];
+    const { displayRefuelAttachmentIds } = record;
+    const ids = displayRefuelAttachmentIds ? displayRefuelAttachmentIds.split(';') : [];
     setImgIds(ids);
     setImgVisible(true);
   };
