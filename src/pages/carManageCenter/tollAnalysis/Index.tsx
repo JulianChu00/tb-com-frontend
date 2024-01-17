@@ -3,7 +3,7 @@
  * @Description: 过路费记录明细
  * @Autor: zsf
  * @Date: 2023-12-21 14:12:06
- * @LastEditTime: 2024-01-16 18:05:32
+ * @LastEditTime: 2024-01-17 09:19:57
  */
 import React, { useEffect, useState, useRef } from 'react';
 import ProTable from '@ant-design/pro-table';
@@ -684,12 +684,22 @@ export default function Index() {
       targetItem,
       (arrVal: any, othVal: any) => othVal.exportTitle.split(',').some((it: any) => it === arrVal),
     );
-    const newParams = getQueryParams();
-
+    let newParams = {
+      ...getQueryParams(),
+      columnList: new_list,
+      pageNum: 0,
+      pageSize: 0,
+    };
+    if (selectedRowKeys.length) {
+      newParams = {
+        idList: selectedRowKeys,
+        columnList: new_list,
+      };
+    }
     setExportLoading(true);
     exportData(
       '/logistics/etcTollAnalysis/exportGroup',
-      { ...newParams, columnList: new_list, pageNum: 0, pageSize: 0 },
+      { ...newParams },
       setExportLoading,
       `过路费分析-${getCurrentDate('MMDD')}.xlsx`,
       'post',
