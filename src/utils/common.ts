@@ -2119,6 +2119,12 @@ export const fuelCardDisplayColumns = [
     exportTitle: '期初余额',
   },
   {
+    key: 'costAmount',
+    title: '预估加油累计金额',
+    description: '',
+    exportTitle: '预估加油累计金额',
+  },
+  {
     key: 'cardBalance',
     title: '预估余额',
     description: '',
@@ -2700,6 +2706,7 @@ export const SETTLE_EXPORT_CARRIER_FEED = [
 export const FUEL_CARD_EXPORT_COMMON = [
   '卡号',
   '期初余额',
+  '预估加油累计金额',
   '预估余额',
   '卡状态',
   '卡内积分',
