@@ -3,7 +3,7 @@
  * @Description:油卡月结
  * @Autor: zsf
  * @Date: 2023-12-20 10:09:00
- * @LastEditTime: 2024-01-16 17:29:11
+ * @LastEditTime: 2024-01-17 11:43:00
  */
 
 import React, { useEffect, useRef, useState } from 'react';
@@ -742,8 +742,8 @@ export default function Index(props: any) {
       ...restParams,
       startTransTime: transTime ? moment(transTime[0]).format('YYYY-MM-DD') : '',
       endTransTime: transTime ? moment(transTime[1]).format('YYYY-MM-DD') : '',
-      yearMonthStart: yearMonth ? moment(yearMonth[0]).format('YYYYMM') : '',
-      yearMonthEnd: yearMonth ? moment(yearMonth[1]).format('YYYYMM') : '',
+      yearMonthStart: yearMonth ? moment(yearMonth[0]).format('YYYY-MM') : '',
+      yearMonthEnd: yearMonth ? moment(yearMonth[1]).format('YYYY-MM') : '',
 
       pageNum: newPageNum || pageNum,
       pageSize: newPageSize || pageSize,
@@ -938,7 +938,10 @@ export default function Index(props: any) {
     setUploadVisible,
     handleImportFile,
     importLoading,
-    configKey: uploadType === 'zsh' ? '' : '',
+    configKey:
+      uploadType === 'zsh'
+        ? 'fuel_monthly_trans_sinopec_import.excel'
+        : 'fuel_monthly_trans_petrochina_import.excel',
   };
   return (
     <>

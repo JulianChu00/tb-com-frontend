@@ -623,6 +623,7 @@ export default function Index() {
     setUploadVisible,
     hideMonth: true,
     handleImportFile,
+    configKey: 'fuel_recharge_import.excel',
   };
   return (
     <>

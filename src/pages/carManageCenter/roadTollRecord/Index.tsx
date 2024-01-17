@@ -3,7 +3,7 @@
  * @Description: 过路费记录明细
  * @Autor: zsf
  * @Date: 2023-12-21 14:12:06
- * @LastEditTime: 2024-01-12 16:28:34
+ * @LastEditTime: 2024-01-17 11:46:36
  */
 import React, { useEffect, useState, useRef } from 'react';
 import type { ActionType } from '@ant-design/pro-table';
@@ -21,6 +21,7 @@ import { dynamicTableSave, listByTableName } from '@/services/Logistics';
 import _, { differenceBy, differenceWith, filter } from 'lodash';
 import { ProFormInstance } from '@ant-design/pro-form';
 import type { TransferItem } from 'antd/lib/transfer';
+import moment from 'moment';
 
 export default function Index() {
   const ref = useRef<ActionType>();
@@ -77,7 +78,7 @@ export default function Index() {
   const totalRows = ({ heavyVehicleToll, amount, emptyToll }: any) => {
     const totalRenderList = [
       { value: '合计' },
-      { value: '-', hideInTable: hideColumns(displayColumns, 'month') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'yearMonth') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'plateNumber') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'carType') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'cardNo') },
@@ -117,11 +118,10 @@ export default function Index() {
   };
   const columns = [
     {
-      title: '账期区间',
+      title: '月份',
       key: 'yearMonth',
       dataIndex: 'yearMonth',
-      hideInTable: true,
-      valueType: 'dateRange',
+      search: false,
       width: 120,
       ellipsis: true,
       fieldProps: {
@@ -129,15 +129,10 @@ export default function Index() {
         format: 'YYYY-MM',
         ranges: { ...DATE_RANGE },
       },
-    },
-    {
-      title: '月份',
-      key: 'month',
-      dataIndex: 'month',
-      search: false,
-      width: 120,
-      ellipsis: true,
-      hideInTable: hideColumns(displayColumns, 'month'),
+      hideInTable: hideColumns(displayColumns, 'yearMonth'),
+      render: (text: string, record: any) => {
+        return <span>{record.yearMonth ? moment(record.yearMonth).format('YY-MM') : ''}</span>;
+      },
     },
 
     {
@@ -370,15 +365,16 @@ export default function Index() {
     );
 
     const formParams = formRef?.current?.getFieldsValue();
-    const { accountPeriod, createTime,paymentMethod, ...rest } = formParams;
+    const { yearMonth, createTime, paymentMethod, ...rest } = formParams;
     const newParams = {
       ...rest,
       pageNum: 1,
       pageSize: 99999999999,
       createTimeStart: createTime ? createTime[0] : '',
       createTimeEnd: createTime ? createTime[1] : '',
-      orderTimeStart: accountPeriod ? accountPeriod[0] : '',
-      orderTimeEnd: accountPeriod ? accountPeriod[1] : '',
+      orderTimeStart: yearMonth ? moment(yearMonth[0]).format('YYYY-MM') : '',
+      orderTimeEnd: yearMonth ? moment(yearMonth[1]).format('YYYY-MM') : '',
+
       paymentMethodCode: paymentMethod,
       columnList: new_list,
     };
@@ -435,21 +431,15 @@ export default function Index() {
         }}
         request={async (params) => {
           setLoading(true);
-          const {
-            current,
-            pageSize,
-            accountPeriod,
-            createTime,
-            paymentMethod,
-            ...rest
-          } = params;
+          const { current, pageSize, yearMonth, createTime, paymentMethod, ...rest } = params;
           delete params.current;
           const new_params = {
             ...rest,
             createTimeStart: createTime ? createTime[0] : '',
             createTimeEnd: createTime ? createTime[1] : '',
-            orderTimeStart: accountPeriod ? accountPeriod[0] : '',
-            orderTimeEnd: accountPeriod ? accountPeriod[1] : '',
+            orderTimeStart: yearMonth ? moment(yearMonth[0]).format('YYYY-MM') : '',
+            orderTimeEnd: yearMonth ? moment(yearMonth[1]).format('YYYY-MM') : '',
+
             paymentMethodCode: paymentMethod,
             pageNum: current,
             pageSize,

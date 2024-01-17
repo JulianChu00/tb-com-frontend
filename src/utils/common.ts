@@ -2119,6 +2119,12 @@ export const fuelCardDisplayColumns = [
     exportTitle: '期初余额',
   },
   {
+    key: 'costAmount',
+    title: '预估加油累计金额',
+    description: '',
+    exportTitle: '预估加油累计金额',
+  },
+  {
     key: 'cardBalance',
     title: '预估余额',
     description: '',
@@ -2698,19 +2704,19 @@ export const SETTLE_EXPORT_CARRIER_FEED = [
 ];
 /** 加油卡管理导出模板 */
 export const FUEL_CARD_EXPORT_COMMON = [
-  '卡号',
-  '期初余额',
-  '预估余额',
-  '卡状态',
-  '卡内积分',
-  '车牌号码',
-  '车型',
-  '发售公司',
-  '最近一次充值',
-  '最近一次充值时间段',
-  '最近一次加油',
-  '备注',
-  '创建时间',
+  "卡号",
+  "期初余额",
+  "预估加油累计金额",
+  "预估余额",
+  "卡状态",
+  "卡内积分",
+  "所属车辆",
+  "车型",
+  "发售公司",
+  "最近一次充值",
+  "最近一次加油",
+  "备注",
+  "创建时间",
 ];
 /** ETC卡管理导出模板 */
 export const ETC_CARD_EXPORT_COMMON = [
