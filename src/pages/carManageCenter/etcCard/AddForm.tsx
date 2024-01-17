@@ -16,8 +16,9 @@ import {
 import styles from '@/pages/commonStyle.less';
 import { UploadOutlined } from '@ant-design/icons';
 import { DATE_RANGE } from '@/utils/common';
-import { addEtcCard, editEtcCard } from '@/services/CarCenter';
+import { addEtcCard, editEtcCard, getEtcCardDetail } from '@/services/CarCenter';
 import moment from 'moment';
+import { isEmpty } from 'lodash';
 const { RangePicker } = DatePicker;
 
 interface addFromProps {
@@ -32,15 +33,15 @@ interface addFromProps {
 
 const AddForm: React.FC<addFromProps> = (props) => {
   const [form] = Form.useForm();
+  const envHost = sessionStorage.getItem('host');
   const { addFormVisible, setAddFormVisible, editItem, allPlateNumber, actionType, refreshData } =
     props;
   const [loading, setLoading] = useState(false);
-  const [fileList, setFileList] = useState([]);
-  const [file, setFile] = useState('');
   const [fuelCardStateOptions, setFuelCardStateOptions] = useState([]);
   const [cardState, setCardState] = useState({});
   const [carType, setCarType] = useState({});
   const [switchChange, setSwitchChange] = useState(false);
+  const [uploadedFileList, setUploadedFileList] = useState([]);
   const handleCancel = () => {
     setLoading(false);
     form.resetFields(); // 清空表单
@@ -56,19 +57,51 @@ const AddForm: React.FC<addFromProps> = (props) => {
     getListByDict();
   }, []);
   useEffect(() => {
-    const { cardStateCode, cardState, carTypeCode, carTypeDesc, longTermFlag } =
-      editItem?.[0] || {};
-    setCardState({ cardStateCode, cardState });
-    setCarType({ carTypeCode, carTypeDesc });
-    setSwitchChange(!!longTermFlag);
-  }, [editItem]);
-  useEffect(() => {
-    if (actionType == 'add') setCardState({ cardStateCode: '0', cardState: '正常' });
-  }, [actionType]);
+    if (!isEmpty(editItem)) {
+      const {
+        cardStateCode,
+        cardState,
+        carTypeCode,
+        carTypeDesc,
+        longTermFlag,
+        attachmentFileList,
+      } = editItem;
+      const file =
+        attachmentFileList?.map((it) => {
+          return {
+            url: `${envHost}logistics/fileUploadBase/preview?id=${it.attachId}`,
+            name: `${it.fileName}`,
+            status: 'done',
+            uid: it.attachId,
+          };
+        }) || [];
+      setUploadedFileList(file);
+      setCardState({ cardStateCode, cardState });
+      setCarType({ carTypeCode, carTypeDesc });
+      setSwitchChange(!!longTermFlag);
+      form.setFieldsValue({
+        ...editItem,
+        cardStateCode: String(cardStateCode),
+        validityPeriod: [
+          moment(editItem?.validityPeriodStart),
+          moment(editItem?.validityPeriodEnd),
+        ],
+        longTermFlag: !!longTermFlag,
+        fileList: file,
+      });
+    }
+    if (actionType == 'add') {
+      form.setFieldsValue({ cardStateCode: '0' });
+      setCardState({ cardStateCode: '0', cardState: '正常' });
+    }
+  }, [actionType, editItem, form]);
+  // useEffect(() => {
+  //   if (actionType == 'add') setCardState({ cardStateCode: '0', cardState: '正常' });
+  // }, [actionType]);
   const handleEditFuelCard = (formParams: any) => {
     setLoading(true);
     const params = {
-      ...editItem[0],
+      ...editItem,
       ...formParams,
     };
     editEtcCard(params)
@@ -111,14 +144,16 @@ const AddForm: React.FC<addFromProps> = (props) => {
       });
   };
   const onFinish = (values: any) => {
-    const { validityPeriod } = values;
+    const { validityPeriod, fileList } = values;
+    const attachmentIds = fileList?.map((val: any) => val.response?.data?.[0]?.id)?.join(';');
+    if (fileList?.length) delete values.fileList;
     if (validityPeriod?.length) {
       values.validityPeriodStart = values.validityPeriod[0].format('YYYY-MM-DD');
       values.validityPeriodEnd = values.validityPeriod[1].format('YYYY-MM-DD');
       delete values.validityPeriod;
     }
     values.longTermFlag = values.longTermFlag ? 1 : 0;
-    const params = { ...values, ...cardState, ...carType };
+    const params = { ...values, ...cardState, ...carType, attachmentIds };
     if (actionType == 'edit') {
       handleEditFuelCard(params);
     } else {
@@ -131,23 +166,18 @@ const AddForm: React.FC<addFromProps> = (props) => {
     }
     return e?.fileList;
   };
-  const options = {
-    onRemove: (file: any) => {
-      const index = fileList.indexOf(file);
-      const newFileList = fileList.slice();
-      newFileList.splice(index, 1);
-      setFileList(newFileList);
-      setFile('');
-    },
+  const uploadOptions = {
     beforeUpload: (file) => {
-      setFileList([file]);
-      setFile(file);
-
-      return false;
+      const isLt50M = file.size / 1024 / 1024 < 50;
+      if (!isLt50M) {
+        message.error('图片大小不超过50M!');
+      }
+      return isLt50M;
     },
-    fileList,
-    name: 'file',
+    action: '/fileStorage/batchUploadFileId',
+    name: 'files',
     listType: 'text',
+    fileList: uploadedFileList,
   };
 
   return (
@@ -164,19 +194,19 @@ const AddForm: React.FC<addFromProps> = (props) => {
         labelAlign="right"
         labelWrap
         form={form}
-        initialValues={
-          actionType == 'edit'
-            ? {
-                ...editItem?.[0],
-                cardStateCode: String(editItem?.[0].cardStateCode),
-                validityPeriod: [
-                  moment(editItem?.[0].validityPeriodStart),
-                  moment(editItem?.[0].validityPeriodEnd),
-                ],
-                longTermFlag: !!editItem?.[0].longTermFlag,
-              }
-            : { cardStateCode: '0' }
-        }
+        // initialValues={
+        //   actionType == 'edit'
+        //     ? {
+        //         ...editItem,
+        //         cardStateCode: String(editItem?.cardStateCode),
+        //         validityPeriod: [
+        //           moment(editItem?.validityPeriodStart),
+        //           moment(editItem?.validityPeriodEnd),
+        //         ],
+        //         longTermFlag: !!editItem?.longTermFlag,
+        //       }
+        //     : { cardStateCode: '0' }
+        // }
         onFinish={onFinish}
       >
         <Row>
@@ -349,7 +379,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
               wrapperCol={{ span: 18 }}
               valuePropName="fileList"
             >
-              <Upload {...options}>
+              <Upload {...uploadOptions}>
                 <Button icon={<UploadOutlined />} size="small">
                   选择文件
                 </Button>
