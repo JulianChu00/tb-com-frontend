@@ -4,6 +4,7 @@ import styles from '@/pages/commonStyle.less';
 import { UploadOutlined } from '@ant-design/icons';
 import { getDriverBindInfo } from '@/services/Basic';
 import { addFuelCard, editFuelCard } from '@/services/CarCenter';
+import { isEmpty } from 'lodash';
 
 interface addFromProps {
   addFormVisible: boolean;
@@ -12,22 +13,21 @@ interface addFromProps {
   refreshData: () => void;
   allPlateNumber: any[];
   actionType: string;
-  refreshData: () => void;
 }
 
 const AddForm: React.FC<addFromProps> = (props) => {
   const [form] = Form.useForm();
+  const envHost = sessionStorage.getItem('host');
   const { addFormVisible, setAddFormVisible, editItem, allPlateNumber, actionType, refreshData } =
     props;
   const [loading, setLoading] = useState(false);
-  const [fileList, setFileList] = useState([]);
   const [saleCompanyOptions, setSaleCompanyOptions] = useState([]);
   const [fuelCardStateOptions, setFuelCardStateOptions] = useState([]);
   const [fuelMainAAcountOptions, setFuelMainAAcountOptions] = useState([]);
-  const [file, setFile] = useState('');
   const [saleCompany, setSaleCompany] = useState({});
   const [cardState, setCardState] = useState({});
   const [carType, setCarType] = useState({});
+  const [uploadedFileList, setUploadedFileList] = useState([]);
 
   const handleCancel = () => {
     setLoading(false);
@@ -46,19 +46,46 @@ const AddForm: React.FC<addFromProps> = (props) => {
     getListByDict();
   }, []);
   useEffect(() => {
-    const { saleCompanyCode, saleCompany, cardStateCode, cardState, carTypeCode, carType } =
-      editItem?.[0] || {};
-    setSaleCompany({ saleCompanyCode, saleCompany });
-    setCardState({ cardStateCode, cardState });
-    setCarType({ carTypeCode, carType });
-  }, [editItem]);
-  useEffect(() => {
-    if (actionType == 'add') setCardState({ cardStateCode: '0', cardState: '正常' });
-  }, [actionType]);
+    if (!isEmpty(editItem)) {
+      const {
+        saleCompanyCode,
+        saleCompany,
+        cardStateCode,
+        cardState,
+        carTypeCode,
+        carType,
+        attachmentFileList,
+      } = editItem;
+      const file =
+        attachmentFileList?.map((it) => {
+          return {
+            url: `${envHost}logistics/fileUploadBase/preview?id=${it.attachId}`,
+            name: `${it.fileName}`,
+            status: 'done',
+            uid: it.attachId,
+          };
+        }) || [];
+      setUploadedFileList(file);
+      setSaleCompany({ saleCompanyCode, saleCompany });
+      setCardState({ cardStateCode, cardState });
+      setCarType({ carTypeCode, carType });
+      form.setFieldsValue({
+        ...editItem,
+        saleCompanyCode: String(editItem?.saleCompanyCode),
+        cardStateCode: String(editItem?.cardStateCode),
+        fileList: file,
+      });
+    }
+    console.log(actionType, editItem);
+    if (actionType == 'add') {
+      form.setFieldsValue({ cardStateCode: '0' });
+      setCardState({ cardStateCode: '0', cardState: '正常' });
+    }
+  }, [actionType, editItem, envHost, form]);
   const handleEditFuelCard = (formParams: any) => {
     setLoading(true);
     const params = {
-      ...editItem[0],
+      ...editItem,
       ...formParams,
     };
     editFuelCard(params)
@@ -101,7 +128,10 @@ const AddForm: React.FC<addFromProps> = (props) => {
       });
   };
   const onFinish = (values: any) => {
-    const params = { ...values, ...saleCompany, ...cardState, ...carType };
+    const { fileList } = values;
+    const attachmentIds = fileList?.map((val: any) => val.response?.data?.[0]?.id)?.join(';');
+    if (fileList?.length) delete values.fileList;
+    const params = { ...values, ...saleCompany, ...cardState, ...carType, attachmentIds };
     if (actionType == 'edit') {
       handleEditFuelCard(params);
     } else {
@@ -114,23 +144,18 @@ const AddForm: React.FC<addFromProps> = (props) => {
     }
     return e?.fileList;
   };
-  const options = {
-    onRemove: (file: any) => {
-      const index = fileList.indexOf(file);
-      const newFileList = fileList.slice();
-      newFileList.splice(index, 1);
-      setFileList(newFileList);
-      setFile('');
-    },
+  const uploadOptions = {
     beforeUpload: (file) => {
-      setFileList([file]);
-      setFile(file);
-
-      return false;
+      const isLt50M = file.size / 1024 / 1024 < 50;
+      if (!isLt50M) {
+        message.error('图片大小不超过50M!');
+      }
+      return isLt50M;
     },
-    fileList,
-    name: 'file',
+    action: '/fileStorage/batchUploadFileId',
+    name: 'files',
     listType: 'text',
+    fileList: uploadedFileList,
   };
 
   return (
@@ -143,21 +168,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
       visible={addFormVisible}
       onCancel={handleCancel}
     >
-      <Form
-        labelAlign="right"
-        labelWrap
-        form={form}
-        initialValues={
-          actionType == 'edit'
-            ? {
-                ...editItem?.[0],
-                saleCompanyCode: String(editItem?.[0].saleCompanyCode),
-                cardStateCode: String(editItem?.[0].cardStateCode),
-              }
-            : { cardStateCode: '0' }
-        }
-        onFinish={onFinish}
-      >
+      <Form labelAlign="right" labelWrap form={form} onFinish={onFinish}>
         <Row>
           <Col span={12}>
             <Form.Item
@@ -318,7 +329,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
               wrapperCol={{ span: 18 }}
               valuePropName="fileList"
             >
-              <Upload {...options}>
+              <Upload {...uploadOptions}>
                 <Button icon={<UploadOutlined />} size="small">
                   选择文件
                 </Button>
