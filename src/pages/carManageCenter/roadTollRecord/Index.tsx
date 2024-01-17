@@ -3,7 +3,7 @@
  * @Description: 过路费记录明细
  * @Autor: zsf
  * @Date: 2023-12-21 14:12:06
- * @LastEditTime: 2024-01-17 13:57:22
+ * @LastEditTime: 2024-01-17 16:25:30
  */
 import React, { useEffect, useState, useRef } from 'react';
 import type { ActionType } from '@ant-design/pro-table';
@@ -80,7 +80,7 @@ export default function Index() {
       { value: '合计' },
       { value: '-', hideInTable: hideColumns(displayColumns, 'yearMonth') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'plateNumber') },
-      { value: '-', hideInTable: hideColumns(displayColumns, 'carType') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'carTypeDesc') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'cardNo') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'transportOrderNo') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'stationName') },
@@ -123,6 +123,7 @@ export default function Index() {
       dataIndex: 'yearMonth',
       width: 120,
       ellipsis: true,
+      valueType: 'dateRange',
       fieldProps: {
         picker: 'month',
         format: 'YYYY-MM',
@@ -159,12 +160,12 @@ export default function Index() {
     },
     {
       title: '车型',
-      key: 'carType',
+      key: 'carTypeDesc',
       search: false,
-      dataIndex: 'carType',
+      dataIndex: 'carTypeDesc',
       width: 120,
       ellipsis: true,
-      hideInTable: hideColumns(displayColumns, 'carType'),
+      hideInTable: hideColumns(displayColumns, 'carTypeDesc'),
     },
     {
       title: '卡号',
@@ -373,8 +374,8 @@ export default function Index() {
       pageSize: 99999999999,
       createTimeStart: createTime ? createTime[0] : '',
       createTimeEnd: createTime ? createTime[1] : '',
-      orderTimeStart: yearMonth ? moment(yearMonth[0]).format('YYYY-MM') : '',
-      orderTimeEnd: yearMonth ? moment(yearMonth[1]).format('YYYY-MM') : '',
+      yearMonthStart: yearMonth ? moment(yearMonth[0]).format('YYYY-MM') : '',
+      yearMonthEnd: yearMonth ? moment(yearMonth[1]).format('YYYY-MM') : '',
 
       paymentMethodCode: paymentMethod,
       columnList: new_list,
@@ -438,8 +439,8 @@ export default function Index() {
             ...rest,
             createTimeStart: createTime ? createTime[0] : '',
             createTimeEnd: createTime ? createTime[1] : '',
-            orderTimeStart: yearMonth ? moment(yearMonth[0]).format('YYYY-MM') : '',
-            orderTimeEnd: yearMonth ? moment(yearMonth[1]).format('YYYY-MM') : '',
+            yearMonthStart: yearMonth ? moment(yearMonth[0]).format('YYYY-MM') : '',
+            yearMonthEnd: yearMonth ? moment(yearMonth[1]).format('YYYY-MM') : '',
 
             paymentMethodCode: paymentMethod,
             pageNum: current,
