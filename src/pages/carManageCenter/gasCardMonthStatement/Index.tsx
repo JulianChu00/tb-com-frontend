@@ -3,7 +3,7 @@
  * @Description:油卡月结
  * @Autor: zsf
  * @Date: 2023-12-20 10:09:00
- * @LastEditTime: 2024-01-17 11:43:00
+ * @LastEditTime: 2024-01-17 14:10:15
  */
 
 import React, { useEffect, useRef, useState } from 'react';
@@ -39,7 +39,7 @@ import {
   replaceRouteUrl,
   useCallbackState,
 } from '@/utils/utils';
-import { gasCardMonthDisplayColumns } from '@/utils/common';
+import { gasCardMonthDisplayColumns, GASMONTH_EXPORT_COMMON } from '@/utils/common';
 import type { ProFormInstance } from '@ant-design/pro-form';
 import moment from 'moment';
 import {
@@ -50,7 +50,7 @@ import {
   importPetro,
 } from '@/services/CarCenter';
 import PaginationIndex from '@/pages/expense/components/PaginationIndex';
-import { differenceBy, filter, differenceWith } from 'lodash';
+import { differenceBy, filter, differenceWith, some } from 'lodash';
 import { dynamicTableSave, getModelFile, listByTableName } from '@/services/Logistics';
 import type { TransferItem } from 'antd/lib/transfer';
 import _ from 'lodash';
@@ -209,6 +209,7 @@ export default function Index(props: any) {
         ranges: { ...DATE_RANGE },
       },
       hideInTable: hideColumns(displayColumns, 'yearMonth'),
+      formItemProps: { label: '账期区间' },
 
       render: (text: string, record: any) => {
         if (record.id === editRowkey) {
@@ -227,15 +228,15 @@ export default function Index(props: any) {
         return <span>{record.yearMonth ? moment(record.yearMonth).format('YY-MM') : ''}</span>;
       },
     },
-    {
-      title: '交易流水',
-      key: 'orgTransNo',
-      dataIndex: 'orgTransNo',
-      search: false,
-      width: 120,
-      ellipsis: true,
-      hideInTable: hideColumns(displayColumns, 'orgTransNo'),
-    },
+    // {
+    //   title: '交易流水',
+    //   key: 'orgTransNo',
+    //   dataIndex: 'orgTransNo',
+    //   search: false,
+    //   width: 120,
+    //   ellipsis: true,
+    //   hideInTable: hideColumns(displayColumns, 'orgTransNo'),
+    // },
     {
       title: '所属车辆',
       key: 'plateNumber',
@@ -245,15 +246,15 @@ export default function Index(props: any) {
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'plateNumber'),
     },
-    {
-      title: '车型',
-      key: 'carType',
-      search: false,
-      dataIndex: 'carType',
-      width: 120,
-      ellipsis: true,
-      hideInTable: hideColumns(displayColumns, 'carType'),
-    },
+    // {
+    //   title: '车型',
+    //   key: 'carType',
+    //   search: false,
+    //   dataIndex: 'carType',
+    //   width: 120,
+    //   ellipsis: true,
+    //   hideInTable: hideColumns(displayColumns, 'carType'),
+    // },
     {
       title: '卡号',
       key: 'cardNo',
@@ -802,21 +803,29 @@ export default function Index(props: any) {
     const targetItem = gasCardMonthDisplayColumns.filter((val: any) =>
       targetKeys.includes(val.key),
     );
-    const exportColumn = displayColumns.map((it) => it.title);
-    const new_list = differenceWith(exportColumn, targetItem, (arrVal: any, othVal: any) =>
-      othVal.exportTitle.split(',').some((it: any) => it === arrVal),
+    const new_list = differenceWith(
+      GASMONTH_EXPORT_COMMON,
+      targetItem,
+      (arrVal: any, othVal: any) => othVal.exportTitle.split(',').some((it: any) => it === arrVal),
     );
 
-    const formParams = formRef?.current?.getFieldsValue();
-    const { yearMonth, createTime, paymentMethod, ...rest } = formParams;
-    const newParams = getQueryParams({
-      pageNum: 1,
-      pageSize: 9999999999,
-    });
+    let newParams = {
+      ...getQueryParams({
+        pageNum: 1,
+        pageSize: 9999999999,
+      }),
+      columnList: new_list,
+    };
+    if (selectRowKeys.length) {
+      newParams = {
+        idList: selectRowKeys,
+        columnList: new_list,
+      };
+    }
     setExportLoading(true);
     exportData(
       '/logistics/fuelCardSettleTrans/export',
-      { ...newParams, columnList: new_list },
+      { ...newParams },
       setExportLoading,
       `油卡月结交易明细-${getCurrentDate('MMDD')}.xlsx`,
       'post',

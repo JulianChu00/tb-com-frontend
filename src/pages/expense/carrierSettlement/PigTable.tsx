@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-04-21 14:39:45
- * @LastEditTime: 2024-01-08 09:26:38
+ * @LastEditTime: 2024-01-17 15:54:40
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Form, InputRef } from 'antd';
@@ -477,7 +477,7 @@ function PigTable(props: any, ref: any) {
     let params = queryParams;
     if (selectedRowKeys && selectedRowKeys.length) {
       params = {
-        settleIdList: selectedRowKeys.join(','),
+        settleIdList: selectedRowKeys,
         columnList: new_list,
       };
     }

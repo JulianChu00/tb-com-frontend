@@ -478,7 +478,7 @@ function PigTable(props: any, ref: any) {
     let params = queryParams;
     if (selectedRowKeys && selectedRowKeys.length) {
       params = {
-        settleIdList: selectedRowKeys.join(','),
+        settleIdList: selectedRowKeys,
         columnList: new_list,
       };
     }
