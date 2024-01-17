@@ -74,7 +74,7 @@ export default function Index() {
       dataIndex: 'initBalance',
       width: 90,
       ellipsis: true,
-      align: 'center',
+      align: 'right',
       hideInTable: hideColumns(displayColumns, 'initBalance'),
       render: (_, { initBalance }) => {
         return <span style={{ color: '#1f87f5', fontWeight: 600 }}>{initBalance || '-'}</span>;
@@ -92,7 +92,7 @@ export default function Index() {
       dataIndex: 'costAmount',
       width: 90,
       ellipsis: true,
-      align: 'center',
+      align: 'right',
       hideInTable: hideColumns(displayColumns, 'costAmount'),
       render: (_, { costAmount }) => {
         return <span style={{ color: '#1f87f5', fontWeight: 600 }}>{costAmount || '-'}</span>;
@@ -105,7 +105,7 @@ export default function Index() {
       dataIndex: 'cardBalance',
       width: 90,
       ellipsis: true,
-      align: 'center',
+      align: 'right',
       hideInTable: hideColumns(displayColumns, 'cardBalance'),
       render: (_, { cardBalance }) => {
         return <span style={{ color: '#1f87f5', fontWeight: 600 }}>{cardBalance || '-'}</span>;
