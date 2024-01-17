@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-01-16 17:32:52
+ * @LastEditTime: 2024-01-17 14:41:50
  */
 import env from './env';
 import moment from 'moment';
@@ -2704,45 +2704,45 @@ export const SETTLE_EXPORT_CARRIER_FEED = [
 ];
 /** 加油卡管理导出模板 */
 export const FUEL_CARD_EXPORT_COMMON = [
-  "卡号",
-  "期初余额",
-  "预估加油累计金额",
-  "预估余额",
-  "卡状态",
-  "卡内积分",
-  "所属车辆",
-  "车型",
-  "发售公司",
-  "最近一次充值",
-  "最近一次加油",
-  "备注",
-  "创建时间",
+  '卡号',
+  '期初余额',
+  '预估加油累计金额',
+  '预估余额',
+  '卡状态',
+  '卡内积分',
+  '所属车辆',
+  '车型',
+  '发售公司',
+  '最近一次充值',
+  '最近一次加油',
+  '备注',
+  '创建时间',
 ];
 /** ETC卡管理导出模板 */
 export const ETC_CARD_EXPORT_COMMON = [
-  "卡号",
-  "有效期",
-  "卡状态",
-  "所属车辆",
-  "车型",
-  "最近一次使用",
-  "备注",
-  "创建时间"
+  '卡号',
+  '有效期',
+  '卡状态',
+  '所属车辆',
+  '车型',
+  '最近一次使用',
+  '备注',
+  '创建时间',
 ];
 /** ETC月结交易明细导出模板 */
 export const ETC_MONTH_SETTLE_EXPORT_COMMON = [
-  "月份",
-  "交易流水",
-  "所属车辆",
-  "卡号",
-  "支付方式",
-  "交易类型",
-  "交易时间",
-  "金额",
-  "余额（元）",
-  "数据来源",
-  "备注",
-  "创建时间"
+  '月份',
+  '交易流水',
+  '所属车辆',
+  '卡号',
+  '支付方式',
+  '交易类型',
+  '交易时间',
+  '金额',
+  '余额（元）',
+  '数据来源',
+  '备注',
+  '创建时间',
 ];
 /** 油耗分析导出模板 */
 export const FUELANALYSIS_EXPORT_COMMON = [
@@ -2788,6 +2788,24 @@ export const FUELANALYSIS_EXPORT_COMMON = [
   '操作人',
   '创建时间',
 ];
+// 油卡月结交易明细导出字段
+export const GASMONTH_EXPORT_COMMON = [
+  '年月',
+  '所属车辆',
+  '卡号',
+  '付款方式',
+  '交易类型',
+  '品种',
+  '交易时间',
+  '油价',
+  '加油量',
+  '金额/积分',
+  '卡内余额',
+  '奖励积分',
+  '数据来源',
+  '备注',
+  '操作人',
+];
 export const cardStatusColor = {
   正常: '#87d068',
   挂失: '#fbb581',
@@ -2824,7 +2842,7 @@ export const gasRecordDisplayColumns = [
     exportTitle: '所属车辆',
   },
   {
-    key: 'carType',
+    key: 'carTypeDesc',
     title: '车型',
     description: '',
     exportTitle: '车型',
@@ -2996,26 +3014,16 @@ export const gasCardMonthDisplayColumns = [
     key: 'yearMonth',
     title: '月份',
     description: '',
-    exportTitle: '月份',
+    exportTitle: '年月',
   },
-  {
-    key: 'orgTransNo',
-    title: '交易流水',
-    description: '',
-    exportTitle: '交易流水',
-  },
+
   {
     key: 'plateNumber',
     title: '所属车辆',
     description: '',
     exportTitle: '所属车辆',
   },
-  {
-    key: 'carType',
-    title: '车型',
-    description: '',
-    exportTitle: '车型',
-  },
+
   {
     key: 'cardNo',
     title: '卡号',
