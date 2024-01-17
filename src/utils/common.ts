@@ -2161,7 +2161,7 @@ export const fuelCardDisplayColumns = [
     exportTitle: '发售公司',
   },
   {
-    key: 'lastCzTransTime',
+    key: 'lastRechargeTime',
     title: '最近一次充值',
     description: '',
     exportTitle: '最近一次充值',
