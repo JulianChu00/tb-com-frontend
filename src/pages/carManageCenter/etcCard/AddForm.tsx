@@ -82,10 +82,9 @@ const AddForm: React.FC<addFromProps> = (props) => {
       form.setFieldsValue({
         ...editItem,
         cardStateCode: String(cardStateCode),
-        validityPeriod: [
-          moment(editItem?.validityPeriodStart),
-          moment(editItem?.validityPeriodEnd),
-        ],
+        validityPeriod: editItem?.validityPeriodStart
+          ? [moment(editItem?.validityPeriodStart), moment(editItem?.validityPeriodEnd)]
+          : undefined,
         longTermFlag: !!longTermFlag,
         fileList: file,
       });
