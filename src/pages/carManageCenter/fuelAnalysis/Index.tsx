@@ -40,6 +40,7 @@ import {
 } from '@/utils/utils';
 import moment from 'moment';
 import {
+  batchAutoUpdate,
   batchEditFuelAnalysis,
   fuelAnalysisImport,
   getFuelAnalysisGroup,
@@ -74,6 +75,7 @@ export default function Index() {
   const [searchLoading, setSearchLoading] = useState(false); // 所有车牌号loading
   const [carTypeOptions, setCarTypeOptions] = useState(false); // 所有车牌号loading
   const [yData, setYData] = useState(300); //table 纵向滚动距离
+  const [updateLoading, setupdateLoading] = useState(false);
 
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
@@ -1361,7 +1363,22 @@ export default function Index() {
     return;
   };
   const handleUpdate = () => {
-    console.log('更新数据');
+    setupdateLoading(true);
+    batchAutoUpdate({})
+      .then((res: any) => {
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        message.success('更新数据成功');
+        refreshData();
+      })
+      .catch((err) => {
+        message.error(err);
+      })
+      .finally(() => {
+        setupdateLoading(false);
+      });
   };
   const updateLatestData = () => {
     confirm({
@@ -1814,6 +1831,7 @@ export default function Index() {
             <Button
               key="update"
               type="primary"
+              loading={updateLoading}
               onClick={updateLatestData}
               //   disabled={selectRowKeys && selectRowKeys.length === 1}
             >

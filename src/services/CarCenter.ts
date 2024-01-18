@@ -171,3 +171,7 @@ export const fuelCardImport = async (params: any) => {
 export const fuelAnalysisImport = async (params: any) => {
   return await apiPost(`/logistics/fuelAnalysis/batchImport`, params);
 };
+// 油耗分析手动更新数据
+export const batchAutoUpdate = async (params: any) => {
+  return await apiPost(`/logistics/fuelAnalysis/batchAutoUpdate`, params);
+};
