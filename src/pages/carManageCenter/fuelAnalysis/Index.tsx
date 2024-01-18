@@ -234,7 +234,7 @@ export default function Index() {
               value={fuelVolume}
               controls={false}
               precision={2}
-              onInput={(value) => {
+              onChange={(value) => {
                 handleInputChange(value, 'fuelVolume', id);
               }}
             />
@@ -261,7 +261,7 @@ export default function Index() {
               value={fuelConsumption}
               controls={false}
               precision={2}
-              onInput={(value) => {
+              onChange={(value) => {
                 handleInputChange(value, 'fuelConsumption', id);
               }}
             />
@@ -342,7 +342,7 @@ export default function Index() {
               value={fuelVolumeBegin}
               controls={false}
               precision={2}
-              onInput={(value) => {
+              onChange={(value) => {
                 handleInputChange(value, 'fuelVolumeBegin', id);
               }}
             />
@@ -379,7 +379,7 @@ export default function Index() {
               value={fuelVolumeImport}
               controls={false}
               precision={2}
-              onInput={(value) => {
+              onChange={(value) => {
                 handleInputChange(value, 'fuelVolumeImport', id);
               }}
             />
@@ -456,7 +456,7 @@ export default function Index() {
               value={fuelVolumeCorrect}
               controls={false}
               precision={2}
-              onInput={(value) => {
+              onChange={(value) => {
                 handleInputChange(value, 'fuelVolumeCorrect', id);
               }}
             />
@@ -503,7 +503,7 @@ export default function Index() {
               value={fuelVolumeEnd}
               controls={false}
               precision={2}
-              onInput={(value) => {
+              onChange={(value) => {
                 handleInputChange(value, 'fuelVolumeEnd', id);
               }}
             />
@@ -530,7 +530,7 @@ export default function Index() {
               value={mileageBegin}
               controls={false}
               precision={2}
-              onInput={(value) => {
+              onChange={(value) => {
                 handleInputChange(value, 'mileageBegin', id);
               }}
             />
@@ -557,7 +557,7 @@ export default function Index() {
               value={mileageEnd}
               controls={false}
               precision={2}
-              onInput={(value) => {
+              onChange={(value) => {
                 handleInputChange(value, 'mileageEnd', id);
               }}
             />
@@ -631,7 +631,7 @@ export default function Index() {
               value={petroChinaAmountImport}
               controls={false}
               precision={2}
-              onInput={(value) => {
+              onChange={(value) => {
                 handleInputChange(value, 'petroChinaAmountImport', id);
               }}
             />
@@ -681,7 +681,7 @@ export default function Index() {
               value={petroChinaAmountCorrect}
               controls={false}
               precision={2}
-              onInput={(value) => {
+              onChange={(value) => {
                 handleInputChange(value, 'petroChinaAmountCorrect', id);
               }}
             />
@@ -735,7 +735,7 @@ export default function Index() {
               value={sinopecAmountImport}
               controls={false}
               precision={2}
-              onInput={(value) => {
+              onChange={(value) => {
                 handleInputChange(value, 'sinopecAmountImport', id);
               }}
             />
@@ -785,7 +785,7 @@ export default function Index() {
               value={sinopecAmountCorrect}
               controls={false}
               precision={2}
-              onInput={(value) => {
+              onChange={(value) => {
                 handleInputChange(value, 'sinopecAmountCorrect', id);
               }}
             />
@@ -839,7 +839,7 @@ export default function Index() {
               value={cashAmountImport}
               controls={false}
               precision={2}
-              onInput={(value) => {
+              onChange={(value) => {
                 handleInputChange(value, 'cashAmountImport', id);
               }}
             />
@@ -889,7 +889,7 @@ export default function Index() {
               value={cashAmountCorrect}
               controls={false}
               precision={2}
-              onInput={(value) => {
+              onChange={(value) => {
                 handleInputChange(value, 'cashAmountCorrect', id);
               }}
             />
@@ -941,7 +941,7 @@ export default function Index() {
               value={pointsAmountImport}
               controls={false}
               precision={2}
-              onInput={(value) => {
+              onChange={(value) => {
                 handleInputChange(value, 'pointsAmountImport', id);
               }}
             />
@@ -991,7 +991,7 @@ export default function Index() {
               value={pointsAmountCorrect}
               controls={false}
               precision={2}
-              onInput={(value) => {
+              onChange={(value) => {
                 handleInputChange(value, 'pointsAmountCorrect', id);
               }}
             />
