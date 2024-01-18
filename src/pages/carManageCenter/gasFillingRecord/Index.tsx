@@ -22,6 +22,7 @@ import {
   getCurrentDate,
   getResidueHeightByDOMRect,
   replaceRouteUrl,
+  limitTwoDecimal,
 } from '@/utils/utils';
 import { getFuelRecordAmount } from '@/services/CarCenter';
 
@@ -126,7 +127,7 @@ export default function Index(props: any) {
                   fontWeight: value !== '-' && value !== '合计' ? 600 : 500,
                 }}
               >
-                {value || '-'}
+                {limitTwoDecimal(value ?? 0) || '-'}
               </span>
             </Table.Summary.Cell>
           ))}
@@ -262,7 +263,7 @@ export default function Index(props: any) {
                 handlePreview(record);
               }}
             >
-              {record.fuelVolume}
+              {limitTwoDecimal(record.fuelVolume ?? 0)}
             </span>
           );
         }
@@ -273,7 +274,7 @@ export default function Index(props: any) {
               fontWeight: 600,
             }}
           >
-            {record.fuelVolume}
+            {limitTwoDecimal(record.fuelVolume ?? 0)}
           </span>
         );
       },
@@ -304,6 +305,9 @@ export default function Index(props: any) {
       align: 'right',
 
       hideInTable: hideColumns(displayColumns, 'unitPrice'),
+      render: (_, record: any) => {
+        return <span>{limitTwoDecimal(record.unitPrice ?? 0)}</span>;
+      },
     },
     {
       title: '金额（元）',
@@ -323,7 +327,7 @@ export default function Index(props: any) {
               fontWeight: 600,
             }}
           >
-            {amount}
+            {limitTwoDecimal(amount ?? 0)}
           </span>
         );
       },
@@ -363,9 +367,9 @@ export default function Index(props: any) {
         }
         return (
           <>
-            <div>加油量：{newSystemAutoRead.fuelVolume}</div>
-            <div>单价：{newSystemAutoRead.unitPrice}</div>
-            <div>金额：{newSystemAutoRead.amount}</div>
+            <div>加油量：{limitTwoDecimal(newSystemAutoRead.fuelVolume ?? 0)}</div>
+            <div>单价：{limitTwoDecimal(newSystemAutoRead.unitPrice ?? 0)}</div>
+            <div>金额：{limitTwoDecimal(newSystemAutoRead.amount ?? 0)}</div>
           </>
         );
       },
