@@ -32,7 +32,13 @@ import styles from '../carManage.less';
 import commonStyles from '@/pages/commonStyle.less';
 import BindCar from '../components/BindCar';
 import AddForm from './AddForm';
-import { exportData, getCurrentDate, getFormatDate, hideColumns } from '@/utils/utils';
+import {
+  exportData,
+  getCurrentDate,
+  getFormatDate,
+  hideColumns,
+  limitTwoDecimal,
+} from '@/utils/utils';
 import { getCarList } from '@/services/Basic';
 import {
   bindEtcCar,
@@ -681,13 +687,13 @@ export default function Index() {
               <div>
                 <span className={styles.statisticTitle}>总消费金额：</span>
                 <span className={styles.statisticValue}>
-                  {balance?.cardBalanceVo?.sumEtcToll || 0}
+                  {limitTwoDecimal(balance?.cardBalanceVo?.sumEtcToll || 0)}
                 </span>
               </div>
               <div>
                 <span className={styles.statisticTitle}>储值账户余额：</span>
                 <span className={styles.statisticValue}>
-                  {balance?.cardBalanceVo?.sumRemainBalance || 0}
+                  {limitTwoDecimal(balance?.cardBalanceVo?.sumRemainBalance || 0)}
                 </span>
               </div>
             </Space>

@@ -2268,12 +2268,12 @@ export const etcMonthSettleDisplayColumns = [
     description: '',
     exportTitle: '月份',
   },
-  {
-    key: 'transNo',
-    title: '交易流水',
-    description: '',
-    exportTitle: '交易流水',
-  },
+  // {
+  //   key: 'transNo',
+  //   title: '交易流水',
+  //   description: '',
+  //   exportTitle: '交易流水',
+  // },
   {
     key: 'plateNumber',
     title: '所属车辆',

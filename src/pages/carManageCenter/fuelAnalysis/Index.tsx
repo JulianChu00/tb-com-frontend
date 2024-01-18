@@ -36,6 +36,7 @@ import {
   hideColumns,
   getResidueHeightByDOMRect,
   randomString,
+  limitTwoDecimal,
 } from '@/utils/utils';
 import moment from 'moment';
 import {
@@ -239,7 +240,7 @@ export default function Index() {
             />
           );
         }
-        return <span>{fuelVolume ?? 0}</span>;
+        return <span>{limitTwoDecimal(fuelVolume ?? 0)}</span>;
       },
     },
     {
@@ -266,7 +267,7 @@ export default function Index() {
             />
           );
         }
-        return <span>{fuelConsumption ?? 0}</span>;
+        return <span>{limitTwoDecimal(fuelConsumption ?? 0)}</span>;
       },
     },
     {
@@ -291,7 +292,7 @@ export default function Index() {
               fontWeight: 600,
             }}
           >
-            {monthlyTotalBalance ?? 0}
+            {limitTwoDecimal(monthlyTotalBalance ?? 0)}
           </span>
         );
       },
@@ -318,7 +319,7 @@ export default function Index() {
               fontWeight: 600,
             }}
           >
-            {monthlyBalance ?? 0}
+            {limitTwoDecimal(monthlyBalance ?? 0)}
           </span>
         );
       },
@@ -347,7 +348,7 @@ export default function Index() {
             />
           );
         }
-        return <span>{fuelVolumeBegin ?? 0}</span>;
+        return <span>{limitTwoDecimal(fuelVolumeBegin ?? 0)}</span>;
       },
     },
 
@@ -384,7 +385,7 @@ export default function Index() {
             />
           );
         }
-        return <span>{fuelVolumeImport ?? 0}</span>;
+        return <span>{limitTwoDecimal(fuelVolumeImport ?? 0)}</span>;
       },
     },
 
@@ -402,6 +403,9 @@ export default function Index() {
       width: 90,
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'fuelVolumeCalc'),
+      render: (_, { fuelVolumeCalc }) => {
+        return <span>{limitTwoDecimal(fuelVolumeCalc ?? 0)}</span>;
+      },
     },
     {
       title: '加油量差值',
@@ -424,7 +428,7 @@ export default function Index() {
                 : undefined
             }
           >
-            {fuelVolumeDiff ?? '-'}
+            {limitTwoDecimal(fuelVolumeDiff ?? 0)}
           </span>
         );
       },
@@ -458,7 +462,7 @@ export default function Index() {
             />
           );
         }
-        return <span>{fuelVolumeCorrect ?? '-'}</span>;
+        return <span>{limitTwoDecimal(fuelVolumeCorrect ?? 0)}</span>;
       },
     },
     {
@@ -473,10 +477,12 @@ export default function Index() {
       dataIndex: 'fuelVolumeLast',
       width: 90,
       ellipsis: true,
-      align: 'center',
+      align: 'right',
       hideInTable: hideColumns(displayColumns, 'fuelVolumeLast'),
       render: (_, { fuelVolumeImport, fuelVolumeCorrect }) => {
-        return <span>{+(Number(fuelVolumeImport) + Number(fuelVolumeCorrect)).toFixed(2)}</span>;
+        return (
+          <span>{limitTwoDecimal(Number(fuelVolumeImport) + Number(fuelVolumeCorrect) ?? 0)}</span>
+        );
       },
     },
     {
@@ -503,7 +509,7 @@ export default function Index() {
             />
           );
         }
-        return <span>{fuelVolumeEnd ?? '-'}</span>;
+        return <span>{limitTwoDecimal(fuelVolumeEnd ?? 0)}</span>;
       },
     },
     {
@@ -530,7 +536,7 @@ export default function Index() {
             />
           );
         }
-        return <span>{mileageBegin ?? '-'}</span>;
+        return <span>{limitTwoDecimal(mileageBegin ?? 0)}</span>;
       },
     },
     {
@@ -557,7 +563,7 @@ export default function Index() {
             />
           );
         }
-        return <span>{mileageEnd ?? '-'}</span>;
+        return <span>{limitTwoDecimal(mileageEnd ?? 0)}</span>;
       },
     },
     {
@@ -570,7 +576,7 @@ export default function Index() {
       align: 'center',
       hideInTable: hideColumns(displayColumns, 'mileage'),
       render: (_, { mileageEnd, mileageBegin }) => {
-        return <span>{+(Number(mileageEnd) - Number(mileageBegin)).toFixed(2)}</span>;
+        return <span>{limitTwoDecimal(Number(mileageEnd) - Number(mileageBegin) ?? 0)}</span>;
       },
     },
     {
@@ -586,7 +592,7 @@ export default function Index() {
         if (mileage > 0) {
           return <span>{+((Number(fuelVolumeLast) / Number(mileage)) * 100).toFixed(2)}</span>;
         }
-        return <span>{fuelConsumption100 ?? 0}</span>;
+        return <span>{limitTwoDecimal(fuelConsumption100 ?? 0)}</span>;
       },
     },
     {
@@ -596,8 +602,11 @@ export default function Index() {
       dataIndex: 'fuelPrice',
       width: 100,
       ellipsis: true,
-      align: 'center',
+      align: 'right',
       hideInTable: hideColumns(displayColumns, 'fuelPrice'),
+      render: (_, { fuelPrice }) => {
+        return <span>{limitTwoDecimal(fuelPrice ?? 0)}</span>;
+      },
     },
     {
       title: (
@@ -628,7 +637,7 @@ export default function Index() {
             />
           );
         }
-        return <span>{petroChinaAmountImport ?? '-'}</span>;
+        return <span>{limitTwoDecimal(petroChinaAmountImport ?? 0)}</span>;
       },
     },
     {
@@ -645,6 +654,9 @@ export default function Index() {
       ellipsis: true,
       align: 'right',
       hideInTable: hideColumns(displayColumns, 'petroChinaAmountCalc'),
+      render: (_, { petroChinaAmountCalc }) => {
+        return <span>{limitTwoDecimal(petroChinaAmountCalc ?? 0)}</span>;
+      },
     },
     {
       title: (
@@ -675,7 +687,7 @@ export default function Index() {
             />
           );
         }
-        return <span>{petroChinaAmountCorrect ?? '-'}</span>;
+        return <span>{limitTwoDecimal(petroChinaAmountCorrect ?? 0)}</span>;
       },
     },
     {
@@ -695,7 +707,7 @@ export default function Index() {
       render: (_, { petroChinaAmountImport, petroChinaAmountCorrect }) => {
         return (
           <span>
-            {+(Number(petroChinaAmountImport) + Number(petroChinaAmountCorrect)).toFixed(2)}
+            {limitTwoDecimal(Number(petroChinaAmountImport) + Number(petroChinaAmountCorrect) ?? 0)}
           </span>
         );
       },
@@ -729,7 +741,7 @@ export default function Index() {
             />
           );
         }
-        return <span>{sinopecAmountImport ?? '-'}</span>;
+        return <span>{limitTwoDecimal(sinopecAmountImport ?? 0)}</span>;
       },
     },
     {
@@ -746,6 +758,9 @@ export default function Index() {
       ellipsis: true,
       align: 'right',
       hideInTable: hideColumns(displayColumns, 'sinopecAmountCalc'),
+      render: (_, { sinopecAmountCalc }) => {
+        return <span>{limitTwoDecimal(sinopecAmountCalc ?? 0)}</span>;
+      },
     },
     {
       title: (
@@ -776,7 +791,7 @@ export default function Index() {
             />
           );
         }
-        return <span>{sinopecAmountCorrect ?? '-'}</span>;
+        return <span>{limitTwoDecimal(sinopecAmountCorrect ?? 0)}</span>;
       },
     },
     {
@@ -795,7 +810,9 @@ export default function Index() {
       hideInTable: hideColumns(displayColumns, 'sinopecAmountLast'),
       render: (_, { sinopecAmountImport, sinopecAmountCorrect }) => {
         return (
-          <span>{+(Number(sinopecAmountImport) + Number(sinopecAmountCorrect)).toFixed(2)}</span>
+          <span>
+            {limitTwoDecimal(Number(sinopecAmountImport) + Number(sinopecAmountCorrect) ?? 0)}
+          </span>
         );
       },
     },
@@ -828,7 +845,7 @@ export default function Index() {
             />
           );
         }
-        return <span>{cashAmountImport ?? '-'}</span>;
+        return <span>{limitTwoDecimal(cashAmountImport ?? 0)}</span>;
       },
     },
     {
@@ -845,6 +862,9 @@ export default function Index() {
       ellipsis: true,
       align: 'right',
       hideInTable: hideColumns(displayColumns, 'cashAmountCalc'),
+      render: (_, { cashAmountCalc }) => {
+        return <span>{limitTwoDecimal(cashAmountCalc ?? 0)}</span>;
+      },
     },
     {
       title: (
@@ -875,7 +895,7 @@ export default function Index() {
             />
           );
         }
-        return <span>{cashAmountCorrect ?? '-'}</span>;
+        return <span>{limitTwoDecimal(cashAmountCorrect ?? 0)}</span>;
       },
     },
     {
@@ -893,7 +913,9 @@ export default function Index() {
       align: 'right',
       hideInTable: hideColumns(displayColumns, 'cashAmountLast'),
       render: (_, { cashAmountImport, cashAmountCorrect }) => {
-        return <span>{+(Number(cashAmountImport) + Number(cashAmountCorrect)).toFixed(2)}</span>;
+        return (
+          <span>{limitTwoDecimal(Number(cashAmountImport) + Number(cashAmountCorrect) ?? 0)}</span>
+        );
       },
     },
     {
@@ -925,7 +947,7 @@ export default function Index() {
             />
           );
         }
-        return <span>{pointsAmountImport ?? '-'}</span>;
+        return <span>{limitTwoDecimal(pointsAmountImport ?? 0)}</span>;
       },
     },
     {
@@ -942,6 +964,9 @@ export default function Index() {
       ellipsis: true,
       align: 'right',
       hideInTable: hideColumns(displayColumns, 'pointsAmountCalc'),
+      render: (_, { pointsAmountCalc }) => {
+        return <span>{limitTwoDecimal(pointsAmountCalc ?? 0)}</span>;
+      },
     },
     {
       title: (
@@ -972,7 +997,7 @@ export default function Index() {
             />
           );
         }
-        return <span>{pointsAmountCorrect ?? '-'}</span>;
+        return <span>{limitTwoDecimal(pointsAmountCorrect ?? 0)}</span>;
       },
     },
     {
@@ -991,7 +1016,9 @@ export default function Index() {
       hideInTable: hideColumns(displayColumns, 'pointsAmountLast'),
       render: (_, { pointsAmountImport, pointsAmountCorrect }) => {
         return (
-          <span>{+(Number(pointsAmountImport) + Number(pointsAmountCorrect)).toFixed(2)}</span>
+          <span>
+            {limitTwoDecimal(Number(pointsAmountImport) + Number(pointsAmountCorrect) ?? 0)}
+          </span>
         );
       },
     },
@@ -1004,6 +1031,9 @@ export default function Index() {
       ellipsis: true,
       align: 'right',
       hideInTable: hideColumns(displayColumns, 'totalAmount'),
+      render: (_, { totalAmount }) => {
+        return <span>{limitTwoDecimal(totalAmount ?? 0)}</span>;
+      },
     },
     {
       title: '备注',
@@ -1467,7 +1497,10 @@ export default function Index() {
         value: monthlyTotalBalance ?? '-',
         hideInTable: hideColumns(displayColumns, 'monthlyTotalBalance'),
       },
-      { value: monthlyBalance ?? '-', hideInTable: hideColumns(displayColumns, 'monthlyBalance') },
+      {
+        value: limitTwoDecimal(monthlyBalance ?? 0),
+        hideInTable: hideColumns(displayColumns, 'monthlyBalance'),
+      },
       {
         value: fuelVolumeBegin ?? '-',
         hideInTable: hideColumns(displayColumns, 'fuelVolumeBegin'),
@@ -1483,7 +1516,7 @@ export default function Index() {
         hideInTable: hideColumns(displayColumns, 'fuelVolumeCorrect'),
       },
       {
-        value: fuelVolumeLast ?? '-',
+        value: limitTwoDecimal(fuelVolumeLast ?? 0),
         hideInTable: hideColumns(displayColumns, 'fuelVolumeLast'),
       },
       {
@@ -1499,70 +1532,79 @@ export default function Index() {
         hideInTable: hideColumns(displayColumns, 'mileageEnd'),
       },
       {
-        value: mileage ?? '-',
+        value: limitTwoDecimal(mileage ?? 0),
         hideInTable: hideColumns(displayColumns, 'mileage'),
       },
       {
-        value: fuelConsumption100 ?? '-',
+        value: limitTwoDecimal(fuelConsumption100 ?? 0),
         hideInTable: hideColumns(displayColumns, 'fuelConsumption100'),
       },
-      { value: fuelPrice ?? '-', hideInTable: hideColumns(displayColumns, 'fuelPrice') },
       {
-        value: petroChinaAmountImport ?? '-',
+        value: limitTwoDecimal(fuelPrice ?? 0),
+        hideInTable: hideColumns(displayColumns, 'fuelPrice'),
+      },
+      {
+        value: limitTwoDecimal(petroChinaAmountImport ?? 0),
         hideInTable: hideColumns(displayColumns, 'petroChinaAmountImport'),
       },
       {
-        value: petroChinaAmountCalc ?? '-',
+        value: limitTwoDecimal(petroChinaAmountCalc ?? 0),
         hideInTable: hideColumns(displayColumns, 'petroChinaAmountCalc'),
       },
       {
-        value: petroChinaAmountCorrect ?? '-',
+        value: limitTwoDecimal(petroChinaAmountCorrect ?? 0),
         hideInTable: hideColumns(displayColumns, 'petroChinaAmountCorrect'),
       },
       {
-        value: petroChinaAmountLast ?? '-',
+        value: limitTwoDecimal(petroChinaAmountLast ?? 0),
         hideInTable: hideColumns(displayColumns, 'petroChinaAmountLast'),
       },
       {
-        value: sinopecAmountImport ?? '-',
+        value: limitTwoDecimal(sinopecAmountImport ?? 0),
         hideInTable: hideColumns(displayColumns, 'sinopecAmountImport'),
       },
       {
-        value: sinopecAmountCalc ?? '-',
+        value: limitTwoDecimal(sinopecAmountCalc ?? 0),
         hideInTable: hideColumns(displayColumns, 'sinopecAmountCalc'),
       },
       {
-        value: sinopecAmountCorrect ?? '-',
+        value: limitTwoDecimal(sinopecAmountCorrect ?? 0),
         hideInTable: hideColumns(displayColumns, 'sinopecAmountCorrect'),
       },
       {
-        value: sinopecAmountLast ?? '-',
+        value: limitTwoDecimal(sinopecAmountLast ?? 0),
         hideInTable: hideColumns(displayColumns, 'sinopecAmountLast'),
       },
       {
-        value: cashAmountImport ?? '-',
+        value: limitTwoDecimal(cashAmountImport ?? 0),
         hideInTable: hideColumns(displayColumns, 'cashAmountImport'),
       },
-      { value: cashAmountCalc ?? '-', hideInTable: hideColumns(displayColumns, 'cashAmountCalc') },
       {
-        value: cashAmountCorrect ?? '-',
+        value: limitTwoDecimal(cashAmountCalc ?? 0),
+        hideInTable: hideColumns(displayColumns, 'cashAmountCalc'),
+      },
+      {
+        value: limitTwoDecimal(cashAmountCorrect ?? 0),
         hideInTable: hideColumns(displayColumns, 'cashAmountCorrect'),
       },
-      { value: cashAmountLast ?? '-', hideInTable: hideColumns(displayColumns, 'cashAmountLast') },
       {
-        value: pointsAmountImport ?? '-',
+        value: limitTwoDecimal(cashAmountLast ?? 0),
+        hideInTable: hideColumns(displayColumns, 'cashAmountLast'),
+      },
+      {
+        value: limitTwoDecimal(pointsAmountImport ?? 0),
         hideInTable: hideColumns(displayColumns, 'pointsAmountImport'),
       },
       {
-        value: pointsAmountCalc ?? '-',
+        value: limitTwoDecimal(pointsAmountCalc ?? 0),
         hideInTable: hideColumns(displayColumns, 'pointsAmountCalc'),
       },
       {
-        value: pointsAmountCorrect ?? '-',
+        value: limitTwoDecimal(pointsAmountCorrect ?? 0),
         hideInTable: hideColumns(displayColumns, 'pointsAmountCorrect'),
       },
       {
-        value: pointsAmountLast ?? '-',
+        value: limitTwoDecimal(pointsAmountLast ?? 0),
         hideInTable: hideColumns(displayColumns, 'pointsAmountLast'),
       },
       { value: totalAmount ?? '-', hideInTable: hideColumns(displayColumns, 'totalAmount') },
