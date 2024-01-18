@@ -14,7 +14,13 @@ import styles from '../carManage.less';
 import AddForm from './AddForm';
 import BindCar from '../components/BindCar';
 import UploadModal from '../components/UploadModal';
-import { exportData, getCurrentDate, getFormatDate, hideColumns } from '@/utils/utils';
+import {
+  exportData,
+  getCurrentDate,
+  getFormatDate,
+  hideColumns,
+  limitTwoDecimal,
+} from '@/utils/utils';
 import type { ActionType } from '@ant-design/pro-table';
 import {
   addFuelCard,
@@ -78,7 +84,11 @@ export default function Index() {
       align: 'right',
       hideInTable: hideColumns(displayColumns, 'initBalance'),
       render: (_, { initBalance }) => {
-        return <span style={{ color: '#1f87f5', fontWeight: 600 }}>{initBalance || '-'}</span>;
+        return (
+          <span style={{ color: '#1f87f5', fontWeight: 600 }}>
+            {limitTwoDecimal(initBalance ?? 0)}
+          </span>
+        );
       },
     },
     {
@@ -96,7 +106,11 @@ export default function Index() {
       align: 'right',
       hideInTable: hideColumns(displayColumns, 'costAmount'),
       render: (_, { costAmount }) => {
-        return <span style={{ color: '#1f87f5', fontWeight: 600 }}>{costAmount || '-'}</span>;
+        return (
+          <span style={{ color: '#1f87f5', fontWeight: 600 }}>
+            {limitTwoDecimal(costAmount ?? 0)}
+          </span>
+        );
       },
     },
     {
@@ -109,7 +123,11 @@ export default function Index() {
       align: 'right',
       hideInTable: hideColumns(displayColumns, 'cardBalance'),
       render: (_, { cardBalance }) => {
-        return <span style={{ color: '#1f87f5', fontWeight: 600 }}>{cardBalance || '-'}</span>;
+        return (
+          <span style={{ color: '#1f87f5', fontWeight: 600 }}>
+            {limitTwoDecimal(cardBalance ?? 0)}
+          </span>
+        );
       },
     },
     {
@@ -422,8 +440,8 @@ export default function Index() {
         setSearchLoading(false);
       });
   };
-  const queryMerSumBalance = () => {
-    getMerSumBalance({}).then((res: any) => {
+  const queryMerSumBalance = (formParams: any) => {
+    getMerSumBalance(formParams).then((res: any) => {
       if (res.code !== 200) {
         message.error(res.msg);
         return;
@@ -670,7 +688,7 @@ export default function Index() {
           formParams.pageNum = params.current ? params.current : 0;
           formParams.pageSize = params.pageSize ? params.pageSize : 20;
           setQueryParams(formParams);
-          queryMerSumBalance();
+          queryMerSumBalance(formParams);
           return getFuelCardList(formParams);
         }}
         toolBarRender={() => [
