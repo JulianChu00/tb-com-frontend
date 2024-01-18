@@ -447,7 +447,7 @@ export default function Index(props: any) {
             />
           );
         }
-        return <span>{limitTwoDecimal(text ?? 0)}</span>;
+        return <span>{limitTwoDecimal(unitPrice ?? 0)}</span>;
       },
     },
     {
@@ -473,7 +473,7 @@ export default function Index(props: any) {
             />
           );
         }
-        return <span>{limitTwoDecimal(text ?? 0)}</span>;
+        return <span>{limitTwoDecimal(fuelVolume ?? 0)}</span>;
       },
     },
     {
@@ -501,7 +501,7 @@ export default function Index(props: any) {
             />
           );
         }
-        return <span>{limitTwoDecimal(text ?? 0)}</span>;
+        return <span>{limitTwoDecimal(amount ?? 0)}</span>;
       },
     },
     {
