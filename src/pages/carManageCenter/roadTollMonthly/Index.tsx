@@ -39,6 +39,7 @@ import {
   getMomentDate,
   getResidueHeightByDOMRect,
   hideColumns,
+  limitTwoDecimal,
   replaceRouteUrl,
   useCallbackState,
 } from '@/utils/utils';
@@ -148,7 +149,7 @@ export default function Index(props: any) {
             />
           );
         }
-        return <span>{record.month ? moment(record.month).format('YY-MM') : ''}</span>;
+        return <span>{record.yearMonth || ''}</span>;
       },
     },
     {
@@ -162,16 +163,16 @@ export default function Index(props: any) {
       align: 'center',
       hideInTable: hideColumns(displayColumns, 'plateNumber'),
     },
-    {
-      title: '交易流水',
-      key: 'transNo',
-      dataIndex: 'transNo',
-      search: false,
-      width: 120,
-      ellipsis: true,
-      align: 'center',
-      hideInTable: hideColumns(displayColumns, 'transNo'),
-    },
+    // {
+    //   title: '交易流水',
+    //   key: 'transNo',
+    //   dataIndex: 'transNo',
+    //   search: false,
+    //   width: 120,
+    //   ellipsis: true,
+    //   align: 'center',
+    //   hideInTable: hideColumns(displayColumns, 'transNo'),
+    // },
     {
       title: '卡号',
       key: 'cardNo',
@@ -285,7 +286,7 @@ export default function Index(props: any) {
       width: 120,
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'amount'),
-      render: (text: number, { id, amount }) => {
+      render: (text: number, { id, amount, transType, transTypeCode }) => {
         if (id === editRowkey) {
           return (
             <InputNumber
@@ -300,7 +301,12 @@ export default function Index(props: any) {
             />
           );
         }
-        return <span>{amount ?? 0}</span>;
+        return (
+          <span style={{ color: transactionTypeColor[transType] }}>
+            {amount ? (transTypeCode == '1' ? '+' : '-') : ''}
+            {limitTwoDecimal(amount ?? 0)}
+          </span>
+        );
       },
     },
     {
@@ -320,7 +326,7 @@ export default function Index(props: any) {
               fontWeight: 600,
             }}
           >
-            {accountBalance ?? 0}
+            {limitTwoDecimal(accountBalance ?? 0)}
           </span>
         );
       },
@@ -764,7 +770,7 @@ export default function Index(props: any) {
       { value: '-' },
       { value: yearMonth ?? '-', hideInTable: hideColumns(displayColumns, 'yearMonth') },
       { value: plateNumber ?? '-', hideInTable: hideColumns(displayColumns, 'plateNumber') },
-      { value: transNo ?? '-', hideInTable: hideColumns(displayColumns, 'transNo') },
+      // { value: transNo ?? '-', hideInTable: hideColumns(displayColumns, 'transNo') },
       { value: cardNo ?? '-', hideInTable: hideColumns(displayColumns, 'cardNo') },
       {
         value: paymentMethod ?? '-',
@@ -776,11 +782,11 @@ export default function Index(props: any) {
       },
       { value: transTime ?? '-', hideInTable: hideColumns(displayColumns, 'transTime') },
       {
-        value: amount ?? '-',
+        value: limitTwoDecimal(amount ?? 0) ?? '-',
         hideInTable: hideColumns(displayColumns, 'amount'),
       },
       {
-        value: accountBalance ?? '-',
+        value: limitTwoDecimal(accountBalance ?? 0) ?? '-',
         hideInTable: hideColumns(displayColumns, 'accountBalance'),
       },
       { value: dataSource ?? '-', hideInTable: hideColumns(displayColumns, 'dataSource') },
