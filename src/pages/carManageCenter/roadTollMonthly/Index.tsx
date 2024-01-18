@@ -149,7 +149,7 @@ export default function Index(props: any) {
             />
           );
         }
-        return <span>{record.month ? moment(record.month).format('YY-MM') : ''}</span>;
+        return <span>{record.yearMonth || ''}</span>;
       },
     },
     {
