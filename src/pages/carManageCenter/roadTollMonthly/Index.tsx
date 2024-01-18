@@ -295,7 +295,8 @@ export default function Index(props: any) {
               value={amount}
               controls={false}
               precision={2}
-              onInput={(value) => {
+              min={0}
+              onChange={(value) => {
                 handleInputChange(value, 'amount', id);
               }}
             />
