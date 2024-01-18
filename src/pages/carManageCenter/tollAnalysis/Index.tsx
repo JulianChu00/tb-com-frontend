@@ -3,7 +3,7 @@
  * @Description: 过路费记录明细
  * @Autor: zsf
  * @Date: 2023-12-21 14:12:06
- * @LastEditTime: 2024-01-18 13:47:20
+ * @LastEditTime: 2024-01-18 16:23:15
  */
 import React, { useEffect, useState, useRef } from 'react';
 import ProTable from '@ant-design/pro-table';
@@ -29,6 +29,7 @@ import {
   getEtcTollAnalysis,
   batchEditEtcTollAnalysis,
   batchImportEtcToll,
+  batchAutoUpdateToll,
 } from '@/services/CarCenter';
 import {
   exportData,
@@ -58,7 +59,6 @@ export default function Index() {
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [targetKeys, setTargetKeys] = useState([]);
   const [uploadVisible, setUploadVisible] = useState(false); //导入
-  const [uploadType, setUploadType] = useState(''); //导入类型
   const [initTableData, setInitTableData] = useState<any[]>([]); //初始化获取的表格数据
   const [tableData, setTableData] = useState<any[]>([]); //表格数据
   const [totalData, setTotalData] = useState(0); //表格总数
@@ -69,6 +69,7 @@ export default function Index() {
   const [importLoading, setImportLoading] = useState(false); // 导入文件
   const [totalRow, setTotalRow] = useState(''); // 合计行
   const [yData, setYData] = useState(300); //table 纵向滚动距离
+  const [updateLoading, setUpdateLoading] = useState(false); //更新数据loading
 
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
@@ -175,6 +176,7 @@ export default function Index() {
       width: 120,
       ellipsis: true,
       valueType: 'dateRange',
+      align: 'center',
       formItemProps: { label: '账期区间' },
       fieldProps: {
         picker: 'month',
@@ -206,6 +208,7 @@ export default function Index() {
       dataIndex: 'plateNumber',
       valueType: 'select',
       width: 120,
+      align: 'center',
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'plateNumber'),
 
@@ -251,7 +254,9 @@ export default function Index() {
                 : ''
             }
           >
-            <span>{record.plateNumber}</span>
+            <span style={{ color: '#1890ff', textDecoration: 'underline' }}>
+              {record.plateNumber}
+            </span>
           </Tooltip>
         );
       },
@@ -262,6 +267,7 @@ export default function Index() {
       search: false,
       dataIndex: 'carTypeDesc',
       width: 120,
+      align: 'center',
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'carTypeDesc'),
     },
@@ -270,6 +276,7 @@ export default function Index() {
       key: 'orderTypeDesc',
       dataIndex: 'orderTypeDesc',
       width: 120,
+      align: 'center',
       ellipsis: true,
       search: false,
       hideInTable: hideColumns(displayColumns, 'orderTypeDesc'),
@@ -280,7 +287,7 @@ export default function Index() {
       search: false,
       dataIndex: 'etcAmountImport',
       hideInTable: hideColumns(displayColumns, 'etcAmountImport'),
-
+      align: 'right',
       width: 120,
       render: (text: number, { id, etcAmountImport }) => {
         if (id === editRowkey) {
@@ -305,6 +312,8 @@ export default function Index() {
       dataIndex: 'etcAmountCalc',
       formItemProps: { label: '站点' },
       search: false,
+      align: 'right',
+
       width: 120,
       hideInTable: hideColumns(displayColumns, 'etcAmountCalc'),
       render: (text: number, { id, etcAmountImport }) => {
@@ -318,9 +327,11 @@ export default function Index() {
       search: false,
       width: 120,
       ellipsis: true,
+      align: 'right',
+
       hideInTable: hideColumns(displayColumns, 'etcAmountCorrect'),
 
-      render: (text: number, { id, etcAmountCorrect }) => {
+      render: (text: number, { id, etcAmountCorrect, transTypeCode }) => {
         if (id === editRowkey) {
           return (
             <InputNumber
@@ -341,6 +352,7 @@ export default function Index() {
               fontWeight: 'bold',
             }}
           >
+            {etcAmountCorrect ? (transTypeCode == 3 ? '-' : '+') : ''}
             {limitTwoDecimal(etcAmountCorrect ?? 0)}
           </span>
         );
@@ -352,6 +364,8 @@ export default function Index() {
       search: false,
       dataIndex: 'etcAmountLast',
       width: 120,
+      align: 'right',
+
       hideInTable: hideColumns(displayColumns, 'etcAmountLast'),
       render: (text: number, { id, etcAmountLast }) => {
         return <span>{limitTwoDecimal(etcAmountLast ?? 0)}</span>;
@@ -363,8 +377,23 @@ export default function Index() {
       dataIndex: 'cashAmountImport',
       search: false,
       width: 120,
+      align: 'right',
+
       hideInTable: hideColumns(displayColumns, 'cashAmountImport'),
       render: (text: number, { id, cashAmountImport }) => {
+        if (id === editRowkey) {
+          return (
+            <InputNumber
+              value={cashAmountImport || 0}
+              controls={false}
+              precision={2}
+              style={{ width: '100%' }}
+              onChange={(value: number) => {
+                handleInputChange(value, 'cashAmountImport', id);
+              }}
+            />
+          );
+        }
         return <span>{limitTwoDecimal(cashAmountImport ?? 0)}</span>;
       },
     },
@@ -373,6 +402,8 @@ export default function Index() {
       key: 'cashAmountCalc',
       dataIndex: 'cashAmountCalc',
       search: false,
+      align: 'right',
+
       width: 120,
       hideInTable: hideColumns(displayColumns, 'cashAmountCalc'),
       render: (text: number, { id, cashAmountCalc }) => {
@@ -386,9 +417,11 @@ export default function Index() {
       dataIndex: 'cashAmountCorrect',
       width: 120,
       ellipsis: true,
+      align: 'right',
+
       hideInTable: hideColumns(displayColumns, 'cashAmountCorrect'),
 
-      render: (text: number, { id, cashAmountCorrect }) => {
+      render: (text: number, { id, cashAmountCorrect, transTypeCode }) => {
         if (id === editRowkey) {
           return (
             <InputNumber
@@ -402,7 +435,18 @@ export default function Index() {
             />
           );
         }
-        return <span>{limitTwoDecimal(cashAmountCorrect ?? 0)}</span>;
+        return (
+          <span
+            style={{
+              color: cashAmountCorrect && Number(cashAmountCorrect) > 0 ? '#098209' : '#b7003b',
+              fontWeight: 'bold',
+            }}
+          >
+            {cashAmountCorrect ? (transTypeCode == 3 ? '-' : '+') : ''}
+
+            {limitTwoDecimal(cashAmountCorrect ?? 0)}
+          </span>
+        );
       },
     },
     {
@@ -423,6 +467,7 @@ export default function Index() {
       dataIndex: 'mileage',
       width: 120,
       search: false,
+      align: 'center',
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'mileage'),
       render: (text: number, { id, mileage }) => {
@@ -435,6 +480,7 @@ export default function Index() {
       dataIndex: 'unitCost',
       width: 120,
       search: false,
+      align: 'right',
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'unitCost'),
       render: (text: number, { id, unitCost }) => {
@@ -447,6 +493,7 @@ export default function Index() {
       search: false,
       dataIndex: 'remark',
       width: 120,
+      align: 'center',
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'remark'),
     },
@@ -455,6 +502,7 @@ export default function Index() {
       key: 'operatorName',
       dataIndex: 'operatorName',
       width: 200,
+      align: 'center',
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'operatorName'),
     },
@@ -462,6 +510,7 @@ export default function Index() {
       title: '创建时间',
       key: 'createTime',
       dataIndex: 'createTime',
+      align: 'center',
       valueType: 'dateRange',
       hideInTable: hideColumns(displayColumns, 'createTime'),
       fieldProps: {
@@ -744,9 +793,8 @@ export default function Index() {
     );
   };
   //   导入弹窗
-  const handleImport = (type: string) => {
+  const handleImport = () => {
     setUploadVisible(true);
-    setUploadType(type);
   };
   // 保存数据
   const handleSave = () => {
@@ -791,6 +839,30 @@ export default function Index() {
       },
     });
   };
+  // 更新分析数据
+  const handleUpdate = () => {
+    confirm({
+      title: '提示',
+      icon: <ExclamationCircleOutlined />,
+      content: '确定更新最新分析数据吗？',
+      onOk() {
+        setUpdateLoading(true);
+        batchAutoUpdateToll({}).then((res: any) => {
+          if (res.code !== 200) {
+            setUpdateLoading(false);
+            message.error(res.msg || '更新失败');
+            return;
+          }
+          message.success('更新成功');
+          setUpdateLoading(false);
+          refreshData();
+        });
+      },
+      onCancel() {
+        console.log('Cancel');
+      },
+    });
+  };
   const rowSelection = {
     onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
       setSelectedRowKeys(selectedRowKeys);
@@ -800,7 +872,6 @@ export default function Index() {
   };
 
   const uploadProps = {
-    uploadType,
     uploadVisible,
     setUploadVisible,
     handleImportFile,
@@ -888,21 +959,19 @@ export default function Index() {
         ]}
         headerTitle={
           <Space>
-            <Button
-              key="edit"
-              type="primary"
-              onClick={handleImport}
-              //   disabled={selectedRowKeys && selectedRowKeys.length === 1}
-            >
+            <Button key="edit" type="primary" onClick={handleImport}>
               导入月度分析基础数据
             </Button>
-            <Button
-              key="save"
-              type="primary"
-              onClick={handleSave}
-              //   disabled={selectedRowKeys && selectedRowKeys.length === 1}
-            >
+            <Button key="save" onClick={handleSave}>
               保存数据
+            </Button>
+            <Button
+              key="update"
+              onClick={handleUpdate}
+              disabled={updateLoading}
+              loading={updateLoading}
+            >
+              更新最新分析数据
             </Button>
           </Space>
         }

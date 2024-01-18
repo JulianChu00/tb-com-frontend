@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-01-10 09:19:41
- * @LastEditTime: 2024-01-16 17:04:57
+ * @LastEditTime: 2024-01-18 16:20:55
  */
 import { apiPost, apiGet } from '@/utils/axiosFn';
 
@@ -142,6 +142,10 @@ export const batchEditEtcTollAnalysis = async (params: any) => {
 // 过路费分析导入
 export const batchImportEtcToll = async (params: any) => {
   return await apiPost(`/logistics/etcTollAnalysis/batchImport`, params);
+};
+// 过路费手动更新
+export const batchAutoUpdateToll = async (params: any) => {
+  return await apiPost(`/logistics/etcTollAnalysis/batchAutoUpdate`, params);
 };
 // 查询油耗分析列表-小计
 export const getFuelAnalysisGroup = async (params: any) => {
