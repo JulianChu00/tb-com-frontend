@@ -37,6 +37,7 @@ import {
   getMomentDate,
   getResidueHeightByDOMRect,
   hideColumns,
+  limitTwoDecimal,
   useCallbackState,
 } from '@/utils/utils';
 import { ActionType, ProFormInstance } from '@ant-design/pro-components';
@@ -158,7 +159,7 @@ export default function Index() {
                     : undefined
                 }
               >
-                {value}
+                {limitTwoDecimal(value ?? 0) || '-'}
               </span>
             </Table.Summary.Cell>
           ))}
@@ -295,7 +296,7 @@ export default function Index() {
             />
           );
         }
-        return <span>{text}</span>;
+        return <span>{limitTwoDecimal(text ?? 0)}</span>;
       },
     },
     {
@@ -306,6 +307,9 @@ export default function Index() {
       search: false,
       width: 120,
       hideInTable: hideColumns(displayColumns, 'etcAmountCalc'),
+      render: (text: number, { id, etcAmountImport }) => {
+        return <span>{limitTwoDecimal(etcAmountImport ?? 0)}</span>;
+      },
     },
     {
       title: '人工修正ETC',
@@ -337,7 +341,7 @@ export default function Index() {
               fontWeight: 'bold',
             }}
           >
-            {text}
+            {limitTwoDecimal(text ?? 0)}
           </span>
         );
       },
@@ -349,6 +353,9 @@ export default function Index() {
       dataIndex: 'etcAmountLast',
       width: 120,
       hideInTable: hideColumns(displayColumns, 'etcAmountLast'),
+      render: (text: number, { id, etcAmountLast }) => {
+        return <span>{limitTwoDecimal(etcAmountLast ?? 0)}</span>;
+      },
     },
     {
       title: '现金消费金额-人工导入',
@@ -357,6 +364,9 @@ export default function Index() {
       search: false,
       width: 120,
       hideInTable: hideColumns(displayColumns, 'cashAmountImport'),
+      render: (text: number, { id, cashAmountImport }) => {
+        return <span>{limitTwoDecimal(cashAmountImport ?? 0)}</span>;
+      },
     },
     {
       title: '现金消费金额-系统计算',
@@ -365,6 +375,9 @@ export default function Index() {
       search: false,
       width: 120,
       hideInTable: hideColumns(displayColumns, 'cashAmountCalc'),
+      render: (text: number, { id, cashAmountCalc }) => {
+        return <span>{limitTwoDecimal(cashAmountCalc ?? 0)}</span>;
+      },
     },
     {
       title: '人工修正现金',
@@ -389,7 +402,7 @@ export default function Index() {
             />
           );
         }
-        return <span>{text}</span>;
+        return <span>{limitTwoDecimal(text ?? 0)}</span>;
       },
     },
     {
@@ -400,6 +413,9 @@ export default function Index() {
       align: 'right',
       width: 120,
       hideInTable: hideColumns(displayColumns, 'cashAmountLast'),
+      render: (text: number, { id, cashAmountLast }) => {
+        return <span>{limitTwoDecimal(cashAmountLast ?? 0)}</span>;
+      },
     },
     {
       title: '码表公里数',
@@ -409,6 +425,9 @@ export default function Index() {
       search: false,
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'mileage'),
+      render: (text: number, { id, mileage }) => {
+        return <span>{limitTwoDecimal(mileage ?? 0)}</span>;
+      },
     },
     {
       title: '单位ETC成本',
@@ -418,6 +437,9 @@ export default function Index() {
       search: false,
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'unitCost'),
+      render: (text: number, { id, unitCost }) => {
+        return <span>{limitTwoDecimal(unitCost ?? 0)}</span>;
+      },
     },
     {
       title: '备注',
@@ -552,7 +574,7 @@ export default function Index() {
         return {
           ...item,
         };
-      }  else if (name === 'cashAmountCorrect' || name === 'cashAmountImport') {
+      } else if (name === 'cashAmountCorrect' || name === 'cashAmountImport') {
         if (item.id === id) {
           return {
             ...item,
@@ -567,7 +589,7 @@ export default function Index() {
         return {
           ...item,
         };
-      }else {
+      } else {
         if (
           (selectedRowKeys.length &&
             selectedRowKeys.includes(id) &&

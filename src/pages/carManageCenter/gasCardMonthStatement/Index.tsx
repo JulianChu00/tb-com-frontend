@@ -3,7 +3,7 @@
  * @Description:油卡月结
  * @Autor: zsf
  * @Date: 2023-12-20 10:09:00
- * @LastEditTime: 2024-01-17 18:24:31
+ * @LastEditTime: 2024-01-18 10:38:49
  */
 
 import React, { useEffect, useRef, useState } from 'react';
@@ -36,6 +36,7 @@ import {
   getMomentDate,
   getResidueHeightByDOMRect,
   hideColumns,
+  limitTwoDecimal,
   replaceRouteUrl,
   useCallbackState,
 } from '@/utils/utils';
@@ -191,7 +192,7 @@ export default function Index(props: any) {
                   fontWeight: value !== '-' && value !== '合计' ? 600 : 500,
                 }}
               >
-                {value || '-'}
+                {limitTwoDecimal(value ?? 0) || '-'}
               </span>
             </Table.Summary.Cell>
           ))}
@@ -446,7 +447,7 @@ export default function Index(props: any) {
             />
           );
         }
-        return <span>{text}</span>;
+        return <span>{limitTwoDecimal(text ?? 0)}</span>;
       },
     },
     {
@@ -472,7 +473,7 @@ export default function Index(props: any) {
             />
           );
         }
-        return <span>{text}</span>;
+        return <span>{limitTwoDecimal(text ?? 0)}</span>;
       },
     },
     {
@@ -500,7 +501,7 @@ export default function Index(props: any) {
             />
           );
         }
-        return <span>{text}</span>;
+        return <span>{limitTwoDecimal(text ?? 0)}</span>;
       },
     },
     {
@@ -521,7 +522,7 @@ export default function Index(props: any) {
               fontWeight: 600,
             }}
           >
-            {cardBalance}
+            {limitTwoDecimal(cardBalance ?? 0)}
           </span>
         );
       },
@@ -551,7 +552,7 @@ export default function Index(props: any) {
             />
           );
         }
-        return <span>{text}</span>;
+        return <span>{limitTwoDecimal(rewardPoints ?? 0)}</span>;
       },
     },
     {
