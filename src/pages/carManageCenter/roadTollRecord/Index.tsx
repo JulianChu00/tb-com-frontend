@@ -3,7 +3,7 @@
  * @Description: 过路费记录明细
  * @Autor: zsf
  * @Date: 2023-12-21 14:12:06
- * @LastEditTime: 2024-01-18 10:53:56
+ * @LastEditTime: 2024-01-18 14:50:11
  */
 import React, { useEffect, useState, useRef } from 'react';
 import type { ActionType } from '@ant-design/pro-table';
@@ -100,7 +100,7 @@ export default function Index() {
             <Table.Summary.Cell
               key={id}
               index={id}
-              align={value !== '-' && value !== '合计' ? 'right' : 'left'}
+              align={value !== '-' && value !== '合计' ? 'right' : 'center'}
             >
               <span
                 style={{
@@ -122,6 +122,7 @@ export default function Index() {
       key: 'yearMonth',
       dataIndex: 'yearMonth',
       width: 120,
+      align:'center',
       ellipsis: true,
       valueType: 'dateRange',
       fieldProps: {
@@ -143,6 +144,7 @@ export default function Index() {
       dataIndex: 'plateNumber',
       width: 120,
       ellipsis: true,
+      align:'center',
       valueType: 'select',
       hideInTable: hideColumns(displayColumns, 'plateNumber'),
 
@@ -164,6 +166,7 @@ export default function Index() {
       search: false,
       dataIndex: 'carTypeDesc',
       width: 120,
+      align:'center',
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'carTypeDesc'),
     },
@@ -172,6 +175,7 @@ export default function Index() {
       key: 'cardNo',
       dataIndex: 'cardNo',
       width: 120,
+      align:'center',
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'cardNo'),
     },
@@ -179,6 +183,7 @@ export default function Index() {
       title: '关联运输单',
       key: 'transportOrderNo',
       search: false,
+      align:'center',
       dataIndex: 'transportOrderNo',
       width: 200,
       ellipsis: true,
@@ -187,6 +192,7 @@ export default function Index() {
     {
       title: '过路费起止站点',
       key: 'stationName',
+      align:'center',
       dataIndex: 'stationName',
       formItemProps: { label: '站点' },
       width: 200,
@@ -223,6 +229,7 @@ export default function Index() {
       search: false,
       dataIndex: 'heavyVehicleTransTime',
       width: 120,
+      align:'center',
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'heavyVehicleTransTime'),
 
@@ -257,6 +264,7 @@ export default function Index() {
       search: false,
       dataIndex: 'emptyTransTime',
       width: 120,
+      align:'center',
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'emptyTransTime'),
 
@@ -301,6 +309,7 @@ export default function Index() {
       width: 120,
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'paymentMethod'),
+      align:'center',
 
       fieldProps: {
         options: paymentMethodOption,
@@ -315,6 +324,7 @@ export default function Index() {
       key: 'remark',
       search: false,
       dataIndex: 'remark',
+      align:'center',
       width: 120,
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'remark'),
@@ -323,6 +333,7 @@ export default function Index() {
       title: '创建时间',
       key: 'createTime',
       dataIndex: 'createTime',
+      align:'center',
       valueType: 'dateRange',
       width: 120,
       ellipsis: true,
