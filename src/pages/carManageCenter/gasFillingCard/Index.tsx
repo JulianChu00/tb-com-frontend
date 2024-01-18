@@ -435,7 +435,6 @@ export default function Index() {
     getDisplayCol();
     getListByDict();
     getAllCar();
-    queryMerSumBalance();
   }, []);
   const downLoadData = () => {
     const targetItem = fuelCardDisplayColumns.filter((val: any) => targetKeys.includes(val.key));
@@ -671,6 +670,7 @@ export default function Index() {
           formParams.pageNum = params.current ? params.current : 0;
           formParams.pageSize = params.pageSize ? params.pageSize : 20;
           setQueryParams(formParams);
+          queryMerSumBalance();
           return getFuelCardList(formParams);
         }}
         toolBarRender={() => [

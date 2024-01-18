@@ -1330,6 +1330,19 @@ export default function Index() {
     }
     return;
   };
+  const handleUpdate = () => {
+    console.log('更新数据');
+  };
+  const updateLatestData = () => {
+    confirm({
+      title: '更新最新数据',
+      content: '将从系统更新最新数据，请确认当前页面修改的数据已保存？',
+      onOk() {
+        handleUpdate();
+      },
+      onCancel() {},
+    });
+  };
   // 保存数据二次确认框
   const handleSaveSecondShowConfirm = () => {
     confirm({
@@ -1755,6 +1768,14 @@ export default function Index() {
               //   disabled={selectRowKeys && selectRowKeys.length === 1}
             >
               保存数据
+            </Button>
+            <Button
+              key="update"
+              type="primary"
+              onClick={updateLatestData}
+              //   disabled={selectRowKeys && selectRowKeys.length === 1}
+            >
+              更新最新分析数据
             </Button>
           </Space>
         }
