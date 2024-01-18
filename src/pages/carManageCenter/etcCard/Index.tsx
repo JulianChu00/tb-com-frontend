@@ -693,7 +693,7 @@ export default function Index() {
               <div>
                 <span className={styles.statisticTitle}>储值账户余额：</span>
                 <span className={styles.statisticValue}>
-                  {limitTwoDecimal(balance?.cardBalanceVo?.sumRemainBalance || 0)}
+                  {limitTwoDecimal(balance?.cardBalanceVo?.sumInitBalance || 0)}
                 </span>
               </div>
             </Space>
