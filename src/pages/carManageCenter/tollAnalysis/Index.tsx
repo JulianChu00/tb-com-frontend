@@ -3,7 +3,7 @@
  * @Description: 过路费记录明细
  * @Autor: zsf
  * @Date: 2023-12-21 14:12:06
- * @LastEditTime: 2024-01-17 11:06:24
+ * @LastEditTime: 2024-01-18 13:47:20
  */
 import React, { useEffect, useState, useRef } from 'react';
 import ProTable from '@ant-design/pro-table';
@@ -296,7 +296,7 @@ export default function Index() {
             />
           );
         }
-        return <span>{limitTwoDecimal(text ?? 0)}</span>;
+        return <span>{limitTwoDecimal(etcAmountImport ?? 0)}</span>;
       },
     },
     {
@@ -337,11 +337,11 @@ export default function Index() {
         return (
           <span
             style={{
-              color: text && Number(text) > 0 ? '#098209' : '#b7003b',
+              color: etcAmountCorrect && Number(etcAmountCorrect) > 0 ? '#098209' : '#b7003b',
               fontWeight: 'bold',
             }}
           >
-            {limitTwoDecimal(text ?? 0)}
+            {limitTwoDecimal(etcAmountCorrect ?? 0)}
           </span>
         );
       },
@@ -402,7 +402,7 @@ export default function Index() {
             />
           );
         }
-        return <span>{limitTwoDecimal(text ?? 0)}</span>;
+        return <span>{limitTwoDecimal(cashAmountCorrect ?? 0)}</span>;
       },
     },
     {
