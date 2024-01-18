@@ -3,7 +3,7 @@
  * @Description: 过路费记录明细
  * @Autor: zsf
  * @Date: 2023-12-21 14:12:06
- * @LastEditTime: 2024-01-17 16:25:30
+ * @LastEditTime: 2024-01-18 10:53:56
  */
 import React, { useEffect, useState, useRef } from 'react';
 import type { ActionType } from '@ant-design/pro-table';
@@ -14,7 +14,7 @@ import { Button, Popconfirm, Space, Tooltip, Transfer, Image, message, Table } f
 import { SettingOutlined } from '@ant-design/icons';
 import AddForm from './AddForm';
 import { getEtcTollRecordList } from '@/services/CarCenter';
-import { getFormatDate, exportData, getCurrentDate, hideColumns } from '@/utils/utils';
+import { getFormatDate, exportData, getCurrentDate, hideColumns, limitTwoDecimal } from '@/utils/utils';
 import { getCarList } from '@/services/Basic';
 import { roadTollDisplayColumns } from '@/utils/common';
 import { dynamicTableSave, listByTableName } from '@/services/Logistics';
@@ -108,7 +108,7 @@ export default function Index() {
                   fontWeight: value !== '-' && value !== '合计' ? 600 : 500,
                 }}
               >
-                {value || '-'}
+                {limitTwoDecimal(value ?? 0) || '-'}
               </span>
             </Table.Summary.Cell>
           ))}
@@ -213,6 +213,9 @@ export default function Index() {
 
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'heavyVehicleToll'),
+      render:(_,{heavyVehicleToll})=>{
+        return <span>{limitTwoDecimal(heavyVehicleToll ?? 0)}</span>
+      }
     },
     {
       title: '重车交易时间',
@@ -244,6 +247,9 @@ export default function Index() {
       align: 'right',
 
       hideInTable: hideColumns(displayColumns, 'emptyToll'),
+      render:(_,{emptyToll})=>{
+        return <span>{limitTwoDecimal(emptyToll ?? 0)}</span>
+      }
     },
     {
       title: '空车交易时间',
@@ -274,7 +280,7 @@ export default function Index() {
       width: 120,
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'amount'),
-      render: (text: number, record: any) => {
+      render: (text: number, {amount}) => {
         return (
           <span
             style={{
@@ -282,7 +288,7 @@ export default function Index() {
               fontWeight: 600,
             }}
           >
-            {record.amount}
+            {limitTwoDecimal(amount ?? 0)}
           </span>
         );
       },
