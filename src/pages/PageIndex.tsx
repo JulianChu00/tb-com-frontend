@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-26 13:24:47
- * @LastEditTime: 2024-01-08 10:53:02
+ * @LastEditTime: 2024-01-18 14:01:38
  */
 import React, { useState, useEffect } from 'react';
 import { Result, Modal, Form, Input, message } from 'antd';
@@ -155,13 +155,13 @@ export default function PageIndex() {
           subTitle={<div style={{ fontSize: 32, color: '#000' }}>欢迎进入物流系统！</div>}
         />
       </div>
-      {/* <div className={styles.footerWarp}>
+      <div className={styles.footerWarp}>
         <div className={styles.footerImg}>
           <img src={`${IMAGE_PATH}/logo.png`} alt="" />
         </div>
         <div>天邦食品股份有限公司</div>
-        <div>版本号：V1.0.0</div>
-      </div> */}
+        <div>版本号：V4.6.0</div>
+      </div>
     </div>
   );
 }

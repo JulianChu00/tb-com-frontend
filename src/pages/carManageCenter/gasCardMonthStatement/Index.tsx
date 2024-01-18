@@ -3,7 +3,7 @@
  * @Description:油卡月结
  * @Autor: zsf
  * @Date: 2023-12-20 10:09:00
- * @LastEditTime: 2024-01-18 10:38:49
+ * @LastEditTime: 2024-01-18 14:51:39
  */
 
 import React, { useEffect, useRef, useState } from 'react';
@@ -184,7 +184,7 @@ export default function Index(props: any) {
             <Table.Summary.Cell
               key={id}
               index={id}
-              align={value !== '-' && value !== '合计' ? 'right' : 'left'}
+              align={value !== '-' && value !== '合计' ? 'right' : 'center'}
             >
               <span
                 style={{
@@ -207,6 +207,7 @@ export default function Index(props: any) {
       dataIndex: 'yearMonth',
       width: 150,
       ellipsis: true,
+      align:'center',
       valueType: 'dateRange',
       fieldProps: {
         picker: 'month',
@@ -248,6 +249,7 @@ export default function Index(props: any) {
       dataIndex: 'plateNumber',
       search: false,
       width: 120,
+      align:'center',
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'plateNumber'),
     },
@@ -264,6 +266,7 @@ export default function Index(props: any) {
       title: '卡号',
       key: 'cardNo',
       dataIndex: 'cardNo',
+      align:'center',
       width: 180,
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'cardNo'),
@@ -273,6 +276,7 @@ export default function Index(props: any) {
       title: '操作人',
       key: 'operatorName',
       dataIndex: 'operatorName',
+      align:'center',
       width: 120,
       ellipsis: true,
     },
@@ -280,6 +284,7 @@ export default function Index(props: any) {
       title: '付款方式',
       key: 'paymentMethodCode',
       dataIndex: 'paymentMethodCode',
+      align:'center',
       valueType: 'select',
       fieldProps: {
         options: paymentMethodOption,
@@ -317,6 +322,7 @@ export default function Index(props: any) {
       title: '交易类型',
       key: 'transTypeCode',
       dataIndex: 'transTypeCode',
+      align:'center',
       valueType: 'select',
       fieldProps: {
         options: transTypeOption,
@@ -355,6 +361,7 @@ export default function Index(props: any) {
       key: 'fuelTypeCode',
       dataIndex: 'fuelTypeCode',
       width: 150,
+      align:'center',
       ellipsis: true,
       valueType: 'select',
 
@@ -392,6 +399,7 @@ export default function Index(props: any) {
       title: '交易时间',
       key: 'transTime',
       dataIndex: 'transTime',
+      align:'center',
       valueType: 'dateRange',
       fieldProps: {
         ranges: { ...DATE_RANGE },
@@ -430,6 +438,7 @@ export default function Index(props: any) {
       dataIndex: 'unitPrice',
       search: false,
       width: 120,
+      align:'right',
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'unitPrice'),
 
@@ -458,6 +467,7 @@ export default function Index(props: any) {
       width: 120,
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'fuelVolume'),
+      align:'center',
 
       render: (text: number, { id, fuelVolume }) => {
         if (id === editRowkey) {
@@ -486,7 +496,7 @@ export default function Index(props: any) {
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'amount'),
 
-      render: (text: number, { id, amount }) => {
+      render: (text: number, { id, amount, transTypeCode, transType }) => {
         if (id === editRowkey) {
           return (
             <InputNumber
@@ -495,13 +505,23 @@ export default function Index(props: any) {
               value={amount}
               controls={false}
               precision={2}
-              onInput={(value) => {
+              min={0}
+              onChange={(value) => {
                 handleInputChange(value, 'amount', id);
               }}
             />
           );
         }
-        return <span>{limitTwoDecimal(amount ?? 0)}</span>;
+        return (
+          <span
+            style={{
+              color: transactionTypeColor[transType],
+            }}
+          >
+            {amount ? (transTypeCode == 3 ? '-' : '+') : ''}
+            {limitTwoDecimal(amount ?? 0)}
+          </span>
+        );
       },
     },
     {
@@ -534,7 +554,7 @@ export default function Index(props: any) {
       dataIndex: 'rewardPoints',
       width: 120,
       ellipsis: true,
-      align: 'right',
+      align:'right',
       hideInTable: hideColumns(displayColumns, 'rewardPoints'),
 
       render: (text: number, { id, rewardPoints }) => {
@@ -546,7 +566,7 @@ export default function Index(props: any) {
               value={rewardPoints}
               controls={false}
               precision={2}
-              onInput={(value) => {
+              onChange={(value) => {
                 handleInputChange(value, 'rewardPoints', id);
               }}
             />
@@ -559,6 +579,7 @@ export default function Index(props: any) {
       title: '数据来源',
       key: 'dataSourceCode',
       dataIndex: 'dataSourceCode',
+      align:'center',
       valueType: 'select',
       fieldProps: {
         options: dataSourceOption,
@@ -598,6 +619,7 @@ export default function Index(props: any) {
       search: false,
       dataIndex: 'remark',
       width: 120,
+      align:'center',
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'remark'),
     },
@@ -607,6 +629,7 @@ export default function Index(props: any) {
       search: false,
       dataIndex: 'createTime',
       width: 100,
+      align:'center',
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'createTime'),
 

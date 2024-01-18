@@ -119,7 +119,7 @@ export default function Index(props: any) {
             <Table.Summary.Cell
               key={id}
               index={id}
-              align={value !== '-' && value !== '合计' ? 'right' : 'left'}
+              align={value !== '-' && value !== '合计' ? 'right' : 'center'}
             >
               <span
                 style={{
@@ -141,6 +141,7 @@ export default function Index(props: any) {
       key: 'yearMonth',
       dataIndex: 'yearMonth',
       valueType: 'dateRange',
+      align: 'center',
       width: 80,
       ellipsis: true,
       formItemProps: { label: '账期区间' },
@@ -159,6 +160,7 @@ export default function Index(props: any) {
       key: 'plateNumber',
       dataIndex: 'plateNumber',
       valueType: 'select',
+      align: 'center',
       width: 100,
       ellipsis: true,
       fieldProps: {
@@ -179,6 +181,7 @@ export default function Index(props: any) {
       key: 'carTypeDesc',
       search: false,
       dataIndex: 'carTypeDesc',
+      align: 'center',
       width: 100,
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'carTypeDesc'),
@@ -188,6 +191,7 @@ export default function Index(props: any) {
       key: 'cardNo',
       dataIndex: 'cardNo',
       width: 180,
+      align: 'center',
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'cardNo'),
       renderText: (text: string, { sameCardFlag }) => {
@@ -207,6 +211,7 @@ export default function Index(props: any) {
       key: 'fuelTime',
       search: false,
       dataIndex: 'fuelTime',
+      align: 'center',
       width: 100,
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'fuelTime'),
@@ -228,12 +233,14 @@ export default function Index(props: any) {
       search: false,
       dataIndex: 'fuelCity',
       width: 120,
+      align: 'center',
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'fuelCity'),
     },
     {
       title: '加油站名称',
       key: 'fuelStation',
+      align: 'center',
       dataIndex: 'fuelStation',
       width: 120,
       ellipsis: true,
@@ -283,6 +290,7 @@ export default function Index(props: any) {
       title: '品种',
       key: 'fuelType',
       dataIndex: 'fuelType',
+      align: 'center',
       valueType: 'select',
       fieldProps: {
         options: fuelTypeOPtion,
@@ -336,6 +344,7 @@ export default function Index(props: any) {
       title: '付款方式',
       key: 'paymentMethod',
       dataIndex: 'paymentMethod',
+      align: 'center',
       valueType: 'select',
       fieldProps: {
         options: paymentMethodOption,
@@ -356,6 +365,7 @@ export default function Index(props: any) {
       title: '系统自动读取',
       key: 'systemAutoRead',
       search: false,
+      align: 'center',
       dataIndex: 'systemAutoRead',
       width: 120,
       ellipsis: true,
@@ -380,6 +390,7 @@ export default function Index(props: any) {
       search: false,
       dataIndex: 'remark',
       width: 120,
+      align: 'center',
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'remark'),
     },
@@ -387,6 +398,7 @@ export default function Index(props: any) {
       title: '创建时间',
       key: 'createTime',
       dataIndex: 'createTime',
+      align: 'center',
       valueType: 'dateRange',
       fieldProps: {
         ranges: { ...DATE_RANGE },
