@@ -786,7 +786,7 @@ export default function Index(props: any) {
         hideInTable: hideColumns(displayColumns, 'amount'),
       },
       {
-        value: limitTwoDecimal(accountBalance ?? 0) ?? '-',
+        value: accountBalance ?? '-',
         hideInTable: hideColumns(displayColumns, 'accountBalance'),
       },
       { value: dataSource ?? '-', hideInTable: hideColumns(displayColumns, 'dataSource') },
