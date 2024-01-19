@@ -3,7 +3,7 @@
  * @Description: 过路费记录明细
  * @Autor: zsf
  * @Date: 2023-12-21 14:12:06
- * @LastEditTime: 2024-01-19 10:50:39
+ * @LastEditTime: 2024-01-19 11:59:37
  */
 import React, { useEffect, useState, useRef } from 'react';
 import ProTable from '@ant-design/pro-table';
@@ -968,11 +968,12 @@ export default function Index() {
             <Button key="edit" type="primary" onClick={handleImport}>
               导入月度分析基础数据
             </Button>
-            <Button key="save" onClick={handleSave}>
+            <Button key="save" type="primary"  onClick={handleSave}>
               保存数据
             </Button>
             <Button
               key="update"
+              type="primary" 
               onClick={handleUpdate}
               disabled={updateLoading}
               loading={updateLoading}
