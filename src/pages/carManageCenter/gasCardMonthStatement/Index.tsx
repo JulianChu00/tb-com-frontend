@@ -3,7 +3,7 @@
  * @Description:油卡月结
  * @Autor: zsf
  * @Date: 2023-12-20 10:09:00
- * @LastEditTime: 2024-01-19 14:52:30
+ * @LastEditTime: 2024-01-19 16:12:19
  */
 
 import React, { useEffect, useRef, useState } from 'react';
@@ -298,23 +298,24 @@ export default function Index(props: any) {
       hideInTable: hideColumns(displayColumns, 'paymentMethodCode'),
 
       render: (text: string, { id, paymentMethodCode, paymentMethod }) => {
-        if (id === editRowkey) {
-          return (
-            <Select
-              value={paymentMethodCode ? paymentMethodCode.toString() : ''}
-              options={paymentMethodOption}
-              fieldNames={{
-                label: 'dictLabel',
-                value: 'dictValue',
-              }}
-              style={{ width: '100%' }}
-              labelInValue
-              onChange={(value) => {
-                handleInputChange(value, 'paymentMethodCode', id);
-              }}
-            />
-          );
-        }
+        // 2024-01-19确认无需修改
+        // if (id === editRowkey) {
+        //   return (
+        //     <Select
+        //       value={paymentMethodCode ? paymentMethodCode.toString() : ''}
+        //       options={paymentMethodOption}
+        //       fieldNames={{
+        //         label: 'dictLabel',
+        //         value: 'dictValue',
+        //       }}
+        //       style={{ width: '100%' }}
+        //       labelInValue
+        //       onChange={(value) => {
+        //         handleInputChange(value, 'paymentMethodCode', id);
+        //       }}
+        //     />
+        //   );
+        // }
         return <span style={{ color: paymentMethodColor[paymentMethod] }}>{paymentMethod}</span>;
       },
     },
@@ -336,23 +337,24 @@ export default function Index(props: any) {
       hideInTable: hideColumns(displayColumns, 'transTypeCode'),
 
       render: (text: number, { id, transType, transTypeCode }) => {
-        if (id === editRowkey) {
-          return (
-            <Select
-              placeholder="请选择"
-              value={transTypeCode ? transTypeCode.toString() : ''}
-              options={transTypeOption}
-              fieldNames={{
-                label: 'dictLabel',
-                value: 'dictValue',
-              }}
-              labelInValue
-              onChange={(value) => {
-                handleInputChange(value, 'transTypeCode', id);
-              }}
-            />
-          );
-        }
+        // 2024-01-19确认无需修改
+        // if (id === editRowkey) {
+        //   return (
+        //     <Select
+        //       placeholder="请选择"
+        //       value={transTypeCode ? transTypeCode.toString() : ''}
+        //       options={transTypeOption}
+        //       fieldNames={{
+        //         label: 'dictLabel',
+        //         value: 'dictValue',
+        //       }}
+        //       labelInValue
+        //       onChange={(value) => {
+        //         handleInputChange(value, 'transTypeCode', id);
+        //       }}
+        //     />
+        //   );
+        // }
         return <span style={{ color: transactionTypeColor[transType] }}>{transType}</span>;
       },
     },
