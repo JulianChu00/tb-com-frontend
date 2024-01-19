@@ -3,7 +3,7 @@
  * @Description: 过路费记录明细
  * @Autor: zsf
  * @Date: 2023-12-21 14:12:06
- * @LastEditTime: 2024-01-18 16:23:15
+ * @LastEditTime: 2024-01-19 09:27:21
  */
 import React, { useEffect, useState, useRef } from 'react';
 import ProTable from '@ant-design/pro-table';
@@ -228,7 +228,7 @@ export default function Index() {
         return (
           <Tooltip
             overlayInnerStyle={{
-              width: 200,
+              width: 250,
             }}
             title={
               Array.isArray(cardList)
@@ -316,8 +316,8 @@ export default function Index() {
 
       width: 120,
       hideInTable: hideColumns(displayColumns, 'etcAmountCalc'),
-      render: (text: number, { id, etcAmountImport }) => {
-        return <span>{limitTwoDecimal(etcAmountImport ?? 0)}</span>;
+      render: (text: number, { id, etcAmountCalc }) => {
+        return <span>{limitTwoDecimal(etcAmountCalc ?? 0)}</span>;
       },
     },
     {
