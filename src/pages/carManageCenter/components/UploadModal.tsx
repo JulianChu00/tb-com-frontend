@@ -14,7 +14,9 @@ interface uploadProps {
   setUploadVisible: (val: boolean) => void;
   handleImportFile: (val: any) => void;
   configKey: string;
+  accept?: string;
 }
+const defaultExtention = '.xls,.xlsx';
 const UploadModal: React.FC<uploadProps> = (props) => {
   const {
     uploadType,
@@ -24,6 +26,7 @@ const UploadModal: React.FC<uploadProps> = (props) => {
     handleImportFile,
     importLoading,
     configKey,
+    accept,
   } = props;
   const [form] = Form.useForm();
   const [downLoading, setDownLoading] = useState(false);
@@ -69,7 +72,7 @@ const UploadModal: React.FC<uploadProps> = (props) => {
     name: 'file',
     listType: 'text',
     maxCount: 1,
-    accept: '.xls,.xlsx',
+    accept: accept || defaultExtention,
   };
   return (
     <Modal
@@ -109,7 +112,9 @@ const UploadModal: React.FC<uploadProps> = (props) => {
         >
           <Upload {...options}>
             <Button icon={<UploadOutlined />}>上传附件</Button>
-            <span className={styles1.uploadType}>支持扩展名：.xls，.xlsx表格文件</span>
+            <span className={styles1.uploadType}>
+              支持扩展名：{accept || defaultExtention}表格文件
+            </span>
           </Upload>
         </Form.Item>
         <Button
