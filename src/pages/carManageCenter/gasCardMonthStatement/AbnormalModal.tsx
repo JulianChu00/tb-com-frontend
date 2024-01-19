@@ -1,3 +1,10 @@
+/*
+ * @fileTile:
+ * @Description:
+ * @Autor: zsf
+ * @Date: 2024-01-17 17:44:54
+ * @LastEditTime: 2024-01-19 10:38:51
+ */
 import { Button, Modal, Table } from 'antd';
 import React from 'react';
 
@@ -59,7 +66,7 @@ export default function AbnormalModal(props: any) {
     <Modal
       width={800}
       forceRender //关联form
-      title="修改"
+      title="查看异常数据"
       destroyOnClose={true}
       visible={abnormalVisible}
       onCancel={handleCancel}
@@ -70,6 +77,9 @@ export default function AbnormalModal(props: any) {
         loading: importLoading,
       }}
     >
+      <div style={{ color: 'red' }}>
+        *说明：一下是根据导入月度消费清单文件中数据与系统中数据校验匹配后的情况，根据提示复核后确认是否继续导入！
+      </div>
       <Table dataSource={abnormalData} columns={columns} scroll={{ x: 600, y: 500 }} />
     </Modal>
   );
