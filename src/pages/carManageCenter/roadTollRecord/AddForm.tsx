@@ -155,14 +155,14 @@ const AddForm: React.FC<addFromProps> = (props) => {
             </Form.Item>
           </Col>
 
-          {showCardNo ? (
+          {
             <Col span={12}>
               <Form.Item
                 label="卡号"
                 name="cardNo"
                 labelCol={{ span: 8 }}
                 wrapperCol={{ span: 16 }}
-                rules={[{ message: '请输入卡号', required: true }]}
+                // rules={[{ message: '请输入卡号', required: true }]}
               >
                 <InputNumber
                   style={{ width: '100%' }}
@@ -172,9 +172,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                 />
               </Form.Item>
             </Col>
-          ) : (
-            ''
-          )}
+          }
           <Col span={12}>
             <Form.Item
               label="付款方式"
@@ -191,6 +189,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                 }}
                 placeholder="请选择"
                 allowClear
+                disabled={true}
               />
             </Form.Item>
           </Col>
