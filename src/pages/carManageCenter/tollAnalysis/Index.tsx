@@ -3,7 +3,7 @@
  * @Description: 过路费记录明细
  * @Autor: zsf
  * @Date: 2023-12-21 14:12:06
- * @LastEditTime: 2024-01-19 09:27:21
+ * @LastEditTime: 2024-01-19 10:25:53
  */
 import React, { useEffect, useState, useRef } from 'react';
 import ProTable from '@ant-design/pro-table';
@@ -160,7 +160,7 @@ export default function Index() {
                     : undefined
                 }
               >
-                {limitTwoDecimal(value ?? 0) || '-'}
+                {value == '总计' ? value : limitTwoDecimal(value ?? 0) || '-'}
               </span>
             </Table.Summary.Cell>
           ))}
@@ -225,6 +225,9 @@ export default function Index() {
       },
       render: (text: string, record: any) => {
         const { cardList } = record;
+        if(record.plateNumber==='小计'){
+          return <span>{record.plateNumber}</span>
+        }
         return (
           <Tooltip
             overlayInnerStyle={{
@@ -352,7 +355,7 @@ export default function Index() {
               fontWeight: 'bold',
             }}
           >
-            {etcAmountCorrect ? (transTypeCode == 3 ? '-' : '+') : ''}
+            {etcAmountCorrect > 0 ? '+' : ''}
             {limitTwoDecimal(etcAmountCorrect ?? 0)}
           </span>
         );
@@ -442,8 +445,7 @@ export default function Index() {
               fontWeight: 'bold',
             }}
           >
-            {cashAmountCorrect ? (transTypeCode == 3 ? '-' : '+') : ''}
-
+            {cashAmountCorrect > 0 ? '+' : ''}
             {limitTwoDecimal(cashAmountCorrect ?? 0)}
           </span>
         );
