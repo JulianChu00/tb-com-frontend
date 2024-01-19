@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-17 17:48:24
- * @LastEditTime: 2024-01-08 09:48:06
+ * @LastEditTime: 2024-01-19 14:03:00
  */
 import React, { useState, useEffect, useRef } from 'react';
 import { Tabs } from 'antd';
@@ -22,13 +22,13 @@ export default function Index() {
   const isRoles = getRolesAuthority(currentUserRole, roles);
   const rulesTab = [
     {
-      title: '结算规则一（中心对大区结算规则）',
+      title: '结算规则一（物流公司对大区结算规则、大区结算规则）',
       component: <CustomerTab />,
       key: '1',
       isShow: isAdmin || !isRoles,
     },
     {
-      title: '结算规则二（中心对承运商结算规则）',
+      title: '结算规则二（物流公司对承运商结算规则、承运商包月车结算规则）',
       component: <CarrierTab />,
       key: '2',
       isShow: isAdmin || !isRoles,

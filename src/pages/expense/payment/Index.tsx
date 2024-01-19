@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-07-11 14:49:42
- * @LastEditTime: 2024-01-10 17:45:32
+ * @LastEditTime: 2024-01-19 14:01:29
  */
 import React, { useState, useRef, useEffect } from 'react';
 import { GridContent } from '@ant-design/pro-layout';
@@ -576,16 +576,16 @@ export default function Index() {
           </Space>
         }
         toolBarRender={() => [
-          <Button
-            key="exportDetail"
-            disabled={exportLoading}
-            loading={exportLoading}
-            onClick={() => {
-              downLoadDetail();
-            }}
-          >
-            导出
-          </Button>,
+          // <Button
+          //   key="exportDetail"
+          //   disabled={exportLoading}
+          //   loading={exportLoading}
+          //   onClick={() => {
+          //     downLoadDetail();
+          //   }}
+          // >
+          //   导出
+          // </Button>,
           <Button
             key="export"
             type="primary"
