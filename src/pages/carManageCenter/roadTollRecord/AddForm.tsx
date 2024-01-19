@@ -29,6 +29,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
   const { addFormVisible, setAddFormVisible, selectRowKey, refreshData, paymentMethodOption } =
     props;
   const [loading, setLoading] = useState(false);
+  const [showCardNo, setShowCardNo] = useState(true);
 
   const getInfo = () => {
     getEtcTollRecordInfo({
@@ -61,6 +62,10 @@ const AddForm: React.FC<addFromProps> = (props) => {
           remark,
           yearMonth: getMomentDate(yearMonth),
         });
+        // 选择了现金
+        if (paymentMethodCode == 2) {
+          setShowCardNo(false);
+        }
       }
     });
   };
@@ -96,6 +101,18 @@ const AddForm: React.FC<addFromProps> = (props) => {
       refreshData();
     });
   };
+  const onValuesChange = (changedValues: any, allValues: any) => {
+    for (let key in changedValues) {
+      // 付款方式选现金 需要隐藏卡号输入框
+      if (key === 'paymentMethodCode') {
+        if (changedValues[key] == 2) {
+          setShowCardNo(false);
+        } else {
+          setShowCardNo(true);
+        }
+      }
+    }
+  };
 
   return (
     <Modal
@@ -107,7 +124,13 @@ const AddForm: React.FC<addFromProps> = (props) => {
       visible={addFormVisible}
       onCancel={handleCancel}
     >
-      <Form labelAlign="right" labelWrap form={form} onFinish={onFinish}>
+      <Form
+        labelAlign="right"
+        labelWrap
+        form={form}
+        onFinish={onFinish}
+        onValuesChange={onValuesChange}
+      >
         <Row>
           <Col span={12}>
             <Form.Item
@@ -131,24 +154,25 @@ const AddForm: React.FC<addFromProps> = (props) => {
               <Input style={{ width: '100%' }} placeholder="请输入" allowClear />
             </Form.Item>
           </Col>
-        </Row>
-        <Row>
-          <Col span={12}>
-            <Form.Item
-              label="卡号"
-              name="cardNo"
-              labelCol={{ span: 8 }}
-              wrapperCol={{ span: 16 }}
-              rules={[{ message: '请输入卡号', required: true }]}
-            >
-              <InputNumber
-                style={{ width: '100%' }}
-                controls={false}
-                precision={0}
-                placeholder="请输入"
-              />
-            </Form.Item>
-          </Col>
+
+          {
+            <Col span={12}>
+              <Form.Item
+                label="卡号"
+                name="cardNo"
+                labelCol={{ span: 8 }}
+                wrapperCol={{ span: 16 }}
+                // rules={[{ message: '请输入卡号', required: true }]}
+              >
+                <InputNumber
+                  style={{ width: '100%' }}
+                  controls={false}
+                  precision={0}
+                  placeholder="请输入"
+                />
+              </Form.Item>
+            </Col>
+          }
           <Col span={12}>
             <Form.Item
               label="付款方式"
@@ -165,11 +189,11 @@ const AddForm: React.FC<addFromProps> = (props) => {
                 }}
                 placeholder="请选择"
                 allowClear
+                disabled={true}
               />
             </Form.Item>
           </Col>
-        </Row>
-        <Row>
+
           <Col span={12}>
             <Form.Item
               label="关联运输单"
@@ -199,8 +223,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
               />
             </Form.Item>
           </Col>
-        </Row>
-        <Row>
+
           <Col span={12}>
             <Form.Item
               label="重车交易日期"
@@ -230,8 +253,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
               />
             </Form.Item>
           </Col>
-        </Row>
-        <Row>
+
           <Col span={12}>
             <Form.Item
               label="空车交易日期"

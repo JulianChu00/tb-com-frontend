@@ -423,35 +423,15 @@ export default function Index() {
             dataIndex: 'carPicture',
             search: false,
             render: (_, row) => {
-              const { approvalStatus, plateNumber } = row;
-              if (row.carPictureFile?.id) {
-                return (
-                  <img
-                    src={`/logistics/fileUploadBase/preview?id=${row.carPictureFile?.id}`}
-                    style={{ width: 150, height: 100 }}
-                  />
-                );
-              }
               return (
-                <div>
-                  <div className={styles.imgWarp}>{plateNumber}</div>
-                  {approvalStatus ? (
-                    <Tag
-                      color={
-                        approvalStatus == '已审核'
-                          ? '#87d068'
-                          : approvalStatus == '已驳回'
-                          ? 'red'
-                          : 'orange'
-                      }
-                      style={{ margin: '10px auto', display: 'table' }}
-                    >
-                      {approvalStatus}
-                    </Tag>
-                  ) : (
-                    ''
-                  )}
-                </div>
+                <img
+                  src={
+                    row.carPictureFile?.id
+                      ? `/logistics/fileUploadBase/preview?id=${row.carPictureFile?.id}`
+                      : `${IMAGE_PATH}/car.webp`
+                  }
+                  style={{ width: 150, height: 100 }}
+                />
               );
             },
           },
@@ -464,6 +444,7 @@ export default function Index() {
               return [{ label: '全部', value: '0' }].concat(data);
             }, */
             valueEnum: formatCompanyData(companyList),
+            initialValue: '',
             fieldProps: {
               showSearch: true,
             },
@@ -497,9 +478,6 @@ export default function Index() {
                     <span>|</span>
                     {plateNumber ? <span>车牌号码【{plateNumber}】</span> : ''}
                     {carTypeDesc ? <span>车辆类型【{carTypeDesc}】</span> : ''}
-                    <div className={styles.cardItem}>未绑定油卡</div>
-                    <div className={styles.cardItem}>未绑定油卡</div>
-                    <div className={styles.cardItem}>未绑定油卡</div>
                   </Space>
                   <div className={styles.statusBox}>
                     <Badge status={carStateMap[row.carStateCode] || 'default'} />
@@ -563,38 +541,17 @@ export default function Index() {
                       {phoneNumber ? <span>车主电话【{phoneNumber}】|</span> : ''}
                     </Space>
                   </div>
-                  <div className={styles.bindDriver}>
+                  <div>
                     <Space size="small">
                       {frameNumber ? <span>车架号【{frameNumber}】|</span> : ''}
                       {fuelTypeDesc ? <span>燃油种类【{fuelTypeDesc}】|</span> : ''}
                       {carDimensions ? <span>车辆内部长*宽*高【{carDimensions}】|</span> : ''}
                       {createTime ? <span>加入时间【{createTime}】</span> : ''}
                     </Space>
-                    <div style={{ textAlign: 'right' }}>
-                      <Button
-                        type="primary"
-                        size="small"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          showModal(row, 1, driverId, id);
-                        }}
-                      >
-                        第一司机（{driverName || '待绑定'}）
-                      </Button>
-                      <Button
-                        type="primary"
-                        size="small"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          showModal(row, 2, secondDriverId, id);
-                        }}
-                        style={{ marginLeft: '20px' }}
-                      >
-                        第二司机（{secondDriverName || '待绑定'}）
-                      </Button>
-                    </div>
                   </div>
-                  {/* {approvalStatus ? (
+                  <div>
+                    <Space size="small">
+                      {approvalStatus ? (
                         <Tag
                           color={
                             approvalStatus == '已审核'
@@ -608,14 +565,15 @@ export default function Index() {
                         </Tag>
                       ) : (
                         ''
-                      )} */}
-                  {['审核中'].includes(approvalStatus) ? (
-                    <div>审核人：【{operatorName || '--'}】</div>
-                  ) : (
-                    ''
-                  )}
-
-                  {/* <div style={{ textAlign: 'right' }}>
+                      )}
+                      {['审核中'].includes(approvalStatus) ? (
+                        <span>审核人：【{operatorName || '--'}】</span>
+                      ) : (
+                        ''
+                      )}
+                    </Space>
+                  </div>
+                  <div style={{ textAlign: 'right' }}>
                     <Button
                       type="primary"
                       size="small"
@@ -637,12 +595,11 @@ export default function Index() {
                     >
                       第二司机（{secondDriverName || '待绑定'}）
                     </Button>
-                  </div> */}
+                  </div>
                 </div>
               );
             },
           },
-
           manageCompanyCode: {
             dataIndex: 'manageCompanyCode',
             title: '管理公司',

@@ -3,7 +3,7 @@
  * @Description:油卡月结
  * @Autor: zsf
  * @Date: 2023-12-20 10:09:00
- * @LastEditTime: 2024-01-18 14:51:39
+ * @LastEditTime: 2024-01-19 16:12:19
  */
 
 import React, { useEffect, useRef, useState } from 'react';
@@ -192,7 +192,7 @@ export default function Index(props: any) {
                   fontWeight: value !== '-' && value !== '合计' ? 600 : 500,
                 }}
               >
-                {limitTwoDecimal(value ?? 0) || '-'}
+                {value == '合计' ? '合计' : limitTwoDecimal(value ?? 0) || '-'}
               </span>
             </Table.Summary.Cell>
           ))}
@@ -207,7 +207,7 @@ export default function Index(props: any) {
       dataIndex: 'yearMonth',
       width: 150,
       ellipsis: true,
-      align:'center',
+      align: 'center',
       valueType: 'dateRange',
       fieldProps: {
         picker: 'month',
@@ -249,7 +249,7 @@ export default function Index(props: any) {
       dataIndex: 'plateNumber',
       search: false,
       width: 120,
-      align:'center',
+      align: 'center',
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'plateNumber'),
     },
@@ -266,7 +266,7 @@ export default function Index(props: any) {
       title: '卡号',
       key: 'cardNo',
       dataIndex: 'cardNo',
-      align:'center',
+      align: 'center',
       width: 180,
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'cardNo'),
@@ -276,7 +276,7 @@ export default function Index(props: any) {
       title: '操作人',
       key: 'operatorName',
       dataIndex: 'operatorName',
-      align:'center',
+      align: 'center',
       width: 120,
       ellipsis: true,
     },
@@ -284,7 +284,7 @@ export default function Index(props: any) {
       title: '付款方式',
       key: 'paymentMethodCode',
       dataIndex: 'paymentMethodCode',
-      align:'center',
+      align: 'center',
       valueType: 'select',
       fieldProps: {
         options: paymentMethodOption,
@@ -298,23 +298,24 @@ export default function Index(props: any) {
       hideInTable: hideColumns(displayColumns, 'paymentMethodCode'),
 
       render: (text: string, { id, paymentMethodCode, paymentMethod }) => {
-        if (id === editRowkey) {
-          return (
-            <Select
-              value={paymentMethodCode ? paymentMethodCode.toString() : ''}
-              options={paymentMethodOption}
-              fieldNames={{
-                label: 'dictLabel',
-                value: 'dictValue',
-              }}
-              style={{ width: '100%' }}
-              labelInValue
-              onChange={(value) => {
-                handleInputChange(value, 'paymentMethodCode', id);
-              }}
-            />
-          );
-        }
+        // 2024-01-19确认无需修改
+        // if (id === editRowkey) {
+        //   return (
+        //     <Select
+        //       value={paymentMethodCode ? paymentMethodCode.toString() : ''}
+        //       options={paymentMethodOption}
+        //       fieldNames={{
+        //         label: 'dictLabel',
+        //         value: 'dictValue',
+        //       }}
+        //       style={{ width: '100%' }}
+        //       labelInValue
+        //       onChange={(value) => {
+        //         handleInputChange(value, 'paymentMethodCode', id);
+        //       }}
+        //     />
+        //   );
+        // }
         return <span style={{ color: paymentMethodColor[paymentMethod] }}>{paymentMethod}</span>;
       },
     },
@@ -322,7 +323,7 @@ export default function Index(props: any) {
       title: '交易类型',
       key: 'transTypeCode',
       dataIndex: 'transTypeCode',
-      align:'center',
+      align: 'center',
       valueType: 'select',
       fieldProps: {
         options: transTypeOption,
@@ -336,23 +337,24 @@ export default function Index(props: any) {
       hideInTable: hideColumns(displayColumns, 'transTypeCode'),
 
       render: (text: number, { id, transType, transTypeCode }) => {
-        if (id === editRowkey) {
-          return (
-            <Select
-              placeholder="请选择"
-              value={transTypeCode ? transTypeCode.toString() : ''}
-              options={transTypeOption}
-              fieldNames={{
-                label: 'dictLabel',
-                value: 'dictValue',
-              }}
-              labelInValue
-              onChange={(value) => {
-                handleInputChange(value, 'transTypeCode', id);
-              }}
-            />
-          );
-        }
+        // 2024-01-19确认无需修改
+        // if (id === editRowkey) {
+        //   return (
+        //     <Select
+        //       placeholder="请选择"
+        //       value={transTypeCode ? transTypeCode.toString() : ''}
+        //       options={transTypeOption}
+        //       fieldNames={{
+        //         label: 'dictLabel',
+        //         value: 'dictValue',
+        //       }}
+        //       labelInValue
+        //       onChange={(value) => {
+        //         handleInputChange(value, 'transTypeCode', id);
+        //       }}
+        //     />
+        //   );
+        // }
         return <span style={{ color: transactionTypeColor[transType] }}>{transType}</span>;
       },
     },
@@ -361,7 +363,7 @@ export default function Index(props: any) {
       key: 'fuelTypeCode',
       dataIndex: 'fuelTypeCode',
       width: 150,
-      align:'center',
+      align: 'center',
       ellipsis: true,
       valueType: 'select',
 
@@ -399,7 +401,7 @@ export default function Index(props: any) {
       title: '交易时间',
       key: 'transTime',
       dataIndex: 'transTime',
-      align:'center',
+      align: 'center',
       valueType: 'dateRange',
       fieldProps: {
         ranges: { ...DATE_RANGE },
@@ -438,7 +440,7 @@ export default function Index(props: any) {
       dataIndex: 'unitPrice',
       search: false,
       width: 120,
-      align:'right',
+      align: 'right',
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'unitPrice'),
 
@@ -467,7 +469,7 @@ export default function Index(props: any) {
       width: 120,
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'fuelVolume'),
-      align:'center',
+      align: 'center',
 
       render: (text: number, { id, fuelVolume }) => {
         if (id === editRowkey) {
@@ -554,7 +556,7 @@ export default function Index(props: any) {
       dataIndex: 'rewardPoints',
       width: 120,
       ellipsis: true,
-      align:'right',
+      align: 'right',
       hideInTable: hideColumns(displayColumns, 'rewardPoints'),
 
       render: (text: number, { id, rewardPoints }) => {
@@ -572,14 +574,23 @@ export default function Index(props: any) {
             />
           );
         }
-        return <span>{limitTwoDecimal(rewardPoints ?? 0)}</span>;
+        return (
+          <span
+            style={{
+              color: '#1f87f5',
+              fontWeight: 600,
+            }}
+          >
+            {limitTwoDecimal(rewardPoints ?? 0)}
+          </span>
+        );
       },
     },
     {
       title: '数据来源',
       key: 'dataSourceCode',
       dataIndex: 'dataSourceCode',
-      align:'center',
+      align: 'center',
       valueType: 'select',
       fieldProps: {
         options: dataSourceOption,
@@ -619,7 +630,7 @@ export default function Index(props: any) {
       search: false,
       dataIndex: 'remark',
       width: 120,
-      align:'center',
+      align: 'center',
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'remark'),
     },
@@ -629,7 +640,7 @@ export default function Index(props: any) {
       search: false,
       dataIndex: 'createTime',
       width: 100,
-      align:'center',
+      align: 'center',
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'createTime'),
 
@@ -656,13 +667,11 @@ export default function Index(props: any) {
       setImportLoading(true);
       importPetro(newData).then((res: any) => {
         if (res.code !== 200) {
-          const data = res.data.map((it: any) => {
-            return {
-              remark: it,
-            };
-          });
-
-          setAbnormalData(data);
+          if(!res.data || !res.data.length){
+            message.error(res.msg || '导入失败')
+            return 
+          }
+          setAbnormalData(res.data);
           setAbnormalVisible(() => !abnormalVisible);
           setImportLoading(false);
           return;
@@ -677,12 +686,11 @@ export default function Index(props: any) {
       setImportLoading(true);
       importSinopec(newData).then((res: any) => {
         if (res.code !== 200) {
-          const data = res.data.map((it: any) => {
-            return {
-              remark: it,
-            };
-          });
-          setAbnormalData(data);
+          if(!res.data || !res.data.length){
+            message.error(res.msg || '导入失败')
+            return 
+          }
+          setAbnormalData(res.data);
           setAbnormalVisible(() => !abnormalVisible);
           setImportLoading(false);
           return;
@@ -1060,34 +1068,30 @@ export default function Index(props: any) {
           <Space>
             <Button
               key="import1"
+              type="primary"
               onClick={() => {
                 handleImport('zsh');
               }}
-              //   disabled={selectRowKeys && selectRowKeys.length === 1}
             >
               导入月结消费清单-中石化
             </Button>
             <Button
+              type="primary"
               key="import2"
               onClick={() => {
                 handleImport('zsy');
               }}
-              //   disabled={selectRowKeys && selectRowKeys.length === 1}
             >
               导入月结消费清单-中石油
             </Button>
-            <Button
-              key="save"
-              type="primary"
-              onClick={handleSave}
-              //   disabled={selectRowKeys && selectRowKeys.length === 1}
-            >
+            <Button key="save" type="primary" onClick={handleSave}>
               保存数据
             </Button>
             <Button
               key="delete"
               onClick={handleDeleteSecondShowConfirm}
               disabled={!selectRowKeys.length}
+              danger
             >
               批量删除
             </Button>
