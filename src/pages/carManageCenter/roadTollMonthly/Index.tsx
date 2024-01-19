@@ -252,21 +252,18 @@ export default function Index(props: any) {
         return <span style={{ color: transactionTypeColor[transType] }}>{transType}</span>;
       },
     },
-
     {
-      title: '交易时间',
-      key: 'transTime',
-      dataIndex: 'transTime',
-      valueType: 'dateRange',
-      fieldProps: {
-        ranges: { ...DATE_RANGE },
-      },
-      width: 100,
+      title: '重车交易时间',
+      key: 'heavyVehicleTransTime',
+      dataIndex: 'heavyVehicleTransTime',
+      search: false,
+      width: 120,
       ellipsis: true,
       align: 'center',
-      hideInTable: hideColumns(displayColumns, 'transTime'),
-      render: (text: any, { transTime }: any) => {
-        const date = getFormatDate(transTime).split(' ');
+      hideInTable: hideColumns(displayColumns, 'heavyVehicleTransTime'),
+      render: (text: any, { heavyVehicleTransTime }: any) => {
+        if (!heavyVehicleTransTime) return <span>-</span>;
+        const date = getFormatDate(heavyVehicleTransTime, 'YYYY-MM-DD HH:mm').split(' ');
         return (
           <>
             <span style={{ fontSize: 12 }}>{date[0]}</span>
@@ -276,7 +273,27 @@ export default function Index(props: any) {
         );
       },
     },
-
+    {
+      title: '空车交易时间',
+      key: 'emptyTransTime',
+      dataIndex: 'emptyTransTime',
+      search: false,
+      width: 120,
+      ellipsis: true,
+      align: 'center',
+      hideInTable: hideColumns(displayColumns, 'emptyTransTime'),
+      render: (text: any, { emptyTransTime }: any) => {
+        if (!emptyTransTime) return <span>-</span>;
+        const date = getFormatDate(emptyTransTime, 'YYYY-MM-DD HH:mm').split(' ');
+        return (
+          <>
+            <span style={{ fontSize: 12 }}>{date[0]}</span>
+            <br />
+            <span style={{ fontSize: 12 }}>{date[1]}</span>
+          </>
+        );
+      },
+    },
     {
       title: '金额',
       key: 'amount',
@@ -380,8 +397,11 @@ export default function Index(props: any) {
     {
       title: '创建时间',
       key: 'createTime',
-      search: false,
       dataIndex: 'createTime',
+      valueType: 'dateRange',
+      fieldProps: {
+        ranges: { ...DATE_RANGE },
+      },
       width: 100,
       ellipsis: true,
       align: 'center',
@@ -466,7 +486,7 @@ export default function Index(props: any) {
         typeof formParams[key] === 'string' ? formParams[key].trim() : formParams[key];
     }
     // freightAttributionIdList
-    const { accountPeriod, transTime, ...restParams } = formParams;
+    const { accountPeriod, createTime, ...restParams } = formParams;
     const { pageNum, pageSize } = pageParams;
     const newPageNum = pageProps?.pageNum;
     const newPageSize = pageProps?.pageSize;
@@ -476,8 +496,8 @@ export default function Index(props: any) {
       pageSize: newPageSize || pageSize,
       yearMonthBegin: accountPeriod && moment(accountPeriod[0]).format('YYYY-MM'),
       yearMonthEnd: accountPeriod && moment(accountPeriod[1]).format('YYYY-MM'),
-      settleTimeStart: transTime && moment(transTime[0]).format('YYYY-MM-DD'),
-      settleTimeEnd: transTime && moment(transTime[1]).format('YYYY-MM-DD'),
+      createTimeStart: createTime && moment(createTime[0]).format('YYYY-MM-DD') + ' 00:00:00',
+      createTimeEnd: createTime && moment(createTime[1]).format('YYYY-MM-DD') + ' 23:59:59',
     };
     return queryParams;
   };
@@ -760,7 +780,8 @@ export default function Index(props: any) {
     cardNo,
     paymentMethod,
     transType,
-    transTime,
+    heavyVehicleTransTime,
+    emptyTransTime,
     amount,
     accountBalance,
     dataSource,
@@ -781,7 +802,11 @@ export default function Index(props: any) {
         value: transType ?? '-',
         hideInTable: hideColumns(displayColumns, 'transType'),
       },
-      { value: transTime ?? '-', hideInTable: hideColumns(displayColumns, 'transTime') },
+      {
+        value: heavyVehicleTransTime ?? '-',
+        hideInTable: hideColumns(displayColumns, 'heavyVehicleTransTime'),
+      },
+      { value: emptyTransTime ?? '-', hideInTable: hideColumns(displayColumns, 'emptyTransTime') },
       {
         value: limitTwoDecimal(amount ?? 0) ?? '-',
         hideInTable: hideColumns(displayColumns, 'amount'),
