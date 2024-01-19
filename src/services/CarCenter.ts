@@ -167,6 +167,14 @@ export const editEtcTollSettleTransList = async (params: any) => {
 export const delEtcTollSettleTransList = async (params: any) => {
   return await apiPost(`/logistics/etcTollSettleTrans/remove`, params);
 };
+// 过路费月结交易明细导入
+export const etcSettleTransUpload = async (params: any) => {
+  return await apiPost(`/logistics/etcTollSettleTrans/upload`, params);
+};
+// 过路费月结交易明细导入-继续导入
+export const etcSettleTransUploadDataSave = async (params: any) => {
+  return await apiPost(`/logistics/etcTollSettleTrans/uploadDataSave`, params);
+};
 // 加油卡导入
 export const fuelCardImport = async (params: any) => {
   return await apiPost(`/logistics/fuelCard/import`, params);

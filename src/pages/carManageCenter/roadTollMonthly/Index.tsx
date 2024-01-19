@@ -49,12 +49,15 @@ import {
   delEtcCard,
   delEtcTollSettleTransList,
   editEtcTollSettleTransList,
+  etcSettleTransUpload,
+  etcSettleTransUploadDataSave,
   getEtcTollSettleTransList,
 } from '@/services/CarCenter';
 import { cloneDeep, differenceBy, differenceWith, filter } from 'lodash';
 import { dynamicTableSave, listByTableName } from '@/services/Logistics';
 import type { TransferItem } from 'antd/lib/transfer';
 import type { ProFormInstance } from '@ant-design/pro-form';
+import EtcAbnormalModal from './AbnormalModal';
 const { confirm } = Modal;
 export default function Index(props: any) {
   const ref = useRef<ActionType>();
@@ -80,6 +83,8 @@ export default function Index(props: any) {
   const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
   const [yData, setYData] = useState(300); //table 纵向滚动距离
   const [importLoading, setImportLoading] = useState<any>(false); // 导入loading
+  const [abnormalData, setAbnormalData] = useState<any>(false); // 异常数据
+  const [abnormalVisible, setAbnormalVisible] = useState(false); //异常弹窗
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
     pageNum: 1,
@@ -234,21 +239,21 @@ export default function Index(props: any) {
       align: 'center',
       hideInTable: hideColumns(displayColumns, 'transType'),
       render: (text: number, { id, transType, transTypeCode }) => {
-        if (id === editRowkey) {
-          return (
-            <Select
-              style={{ width: '100%' }}
-              placeholder="请选择"
-              value={transTypeCode ? String(transTypeCode) : null}
-              labelInValue
-              options={transTypeOptions}
-              fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
-              onChange={(value) => {
-                handleInputChange(value, 'transTypeCode', id);
-              }}
-            />
-          );
-        }
+        // if (id === editRowkey) {
+        //   return (
+        //     <Select
+        //       style={{ width: '100%' }}
+        //       placeholder="请选择"
+        //       value={transTypeCode ? String(transTypeCode) : null}
+        //       labelInValue
+        //       options={transTypeOptions}
+        //       fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
+        //       onChange={(value) => {
+        //         handleInputChange(value, 'transTypeCode', id);
+        //       }}
+        //     />
+        //   );
+        // }
         return <span style={{ color: transactionTypeColor[transType] }}>{transType}</span>;
       },
     },
@@ -862,29 +867,63 @@ export default function Index(props: any) {
   };
   const handleImportFile = (data: any) => {
     setImportLoading(true);
-    // fuelCardImport(data.formData)
-    //   .then((res: any) => {
-    //     if (res.code !== 200) {
-    //       message.error(res.msg);
-    //       return;
-    //     }
-    //     message.success('导入成功');
-    //     setUploadVisible(false);
-    //     refreshData();
-    //   })
-    //   .finally(() => setImportLoading(false));
+    etcSettleTransUpload(data.formData)
+      .then((res: any) => {
+        if (res?.code == 200) {
+          message.success('导入成功');
+          setUploadVisible(false);
+          refreshData();
+          return;
+        }
+        if (res?.data?.errorList?.length) {
+          message.error('导入数据存在异常');
+          setAbnormalData(res?.data || {});
+          setUploadVisible(false);
+          setAbnormalVisible(true);
+          return;
+        }
+        message.error(res.msg);
+      })
+      .finally(() => setImportLoading(false));
   };
+  const handleGoonImportFile = () => {
+    setImportLoading(true);
+    etcSettleTransUploadDataSave({
+      dataKey: abnormalData?.dataKey,
+      yearMonth: abnormalData?.yearMonth,
+    })
+      .then((res: any) => {
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        message.success(res.msg || '导入成功');
+        setAbnormalVisible(false);
+        refreshData();
+      })
+      .finally(() => setImportLoading(false));
+  };
+
   const uploadProps = {
     uploadType,
     uploadVisible,
+    importLoading,
     setUploadVisible,
     handleImportFile,
     configKey: 'etc_monthly_trans_import.excel',
+    accept: '.pdf',
   };
-
+  const abnormalModalProps = {
+    abnormalVisible,
+    abnormalData,
+    setAbnormalVisible,
+    handleGoonImportFile,
+    importLoading,
+  };
   return (
     <>
       {uploadVisible ? <UploadModal {...uploadProps} /> : ''}
+      {abnormalVisible ? <EtcAbnormalModal {...abnormalModalProps} /> : ''}
       <ProTable
         bordered
         columns={columns}
