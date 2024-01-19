@@ -3,7 +3,7 @@
  * @Description:油卡月结
  * @Autor: zsf
  * @Date: 2023-12-20 10:09:00
- * @LastEditTime: 2024-01-19 12:01:36
+ * @LastEditTime: 2024-01-19 14:52:30
  */
 
 import React, { useEffect, useRef, useState } from 'react';
@@ -665,6 +665,10 @@ export default function Index(props: any) {
       setImportLoading(true);
       importPetro(newData).then((res: any) => {
         if (res.code !== 200) {
+          if(!res.data || !res.data.length){
+            message.error(res.msg || '导入失败')
+            return 
+          }
           setAbnormalData(res.data);
           setAbnormalVisible(() => !abnormalVisible);
           setImportLoading(false);
@@ -680,6 +684,10 @@ export default function Index(props: any) {
       setImportLoading(true);
       importSinopec(newData).then((res: any) => {
         if (res.code !== 200) {
+          if(!res.data || !res.data.length){
+            message.error(res.msg || '导入失败')
+            return 
+          }
           setAbnormalData(res.data);
           setAbnormalVisible(() => !abnormalVisible);
           setImportLoading(false);
