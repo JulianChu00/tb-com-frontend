@@ -3,7 +3,7 @@
  * @Description: 过路费记录明细
  * @Autor: zsf
  * @Date: 2023-12-21 14:12:06
- * @LastEditTime: 2024-01-19 10:25:53
+ * @LastEditTime: 2024-01-19 10:50:39
  */
 import React, { useEffect, useState, useRef } from 'react';
 import ProTable from '@ant-design/pro-table';
@@ -871,6 +871,10 @@ export default function Index() {
       setSelectedRows(selectedRows);
     },
     selectedRowKeys: selectedRowKeys,
+    getCheckboxProps: (record: any) => ({
+      disabled: record.plateNumber === '小计' || record.plateNumber === '总计',
+      name: record.id,
+    }),
   };
 
   const uploadProps = {
