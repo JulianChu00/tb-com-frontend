@@ -127,7 +127,7 @@ export default function Index(props: any) {
                   fontWeight: value !== '-' && value !== '合计' ? 600 : 500,
                 }}
               >
-                {limitTwoDecimal(value ?? 0) || '-'}
+                {value == '合计' ? '合计' : limitTwoDecimal(value ?? 0) || '-'}
               </span>
             </Table.Summary.Cell>
           ))}
