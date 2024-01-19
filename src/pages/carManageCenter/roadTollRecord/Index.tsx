@@ -3,7 +3,7 @@
  * @Description: 过路费记录明细
  * @Autor: zsf
  * @Date: 2023-12-21 14:12:06
- * @LastEditTime: 2024-01-18 14:50:11
+ * @LastEditTime: 2024-01-19 11:42:53
  */
 import React, { useEffect, useState, useRef } from 'react';
 import type { ActionType } from '@ant-design/pro-table';
@@ -108,7 +108,7 @@ export default function Index() {
                   fontWeight: value !== '-' && value !== '合计' ? 600 : 500,
                 }}
               >
-                {limitTwoDecimal(value ?? 0) || '-'}
+                {value == '合计'?'合计':limitTwoDecimal(value ?? 0) || '-'}
               </span>
             </Table.Summary.Cell>
           ))}
