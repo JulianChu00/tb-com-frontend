@@ -118,13 +118,7 @@ export const layout: RunTimeLayoutConfig = ({ initialState }) => {
     //   content: '系统用户',
     // },
     // pageTitleRender: false, //会根据菜单和路径来自动匹配浏览器的标题,默认为true
-    // footerRender: () =>{
-    //   const { location } = history;
-    //   if(location.pathname==='/index'){
-    //     return null
-    //   }
-    //   return  <Footer />
-    // },
+    // footerRender: () => <Footer />,
     onPageChange: () => {
       const { location } = history;
       const { pathname } = location;

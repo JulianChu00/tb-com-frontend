@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-26 13:24:47
- * @LastEditTime: 2022-09-08 13:25:36
+ * @LastEditTime: 2024-01-18 14:01:38
  */
 import React, { useState, useEffect } from 'react';
 import { Result, Modal, Form, Input, message } from 'antd';
@@ -160,7 +160,7 @@ export default function PageIndex() {
           <img src={`${IMAGE_PATH}/logo.png`} alt="" />
         </div>
         <div>天邦食品股份有限公司</div>
-        <div>版本号：V1.0.0</div>
+        <div>版本号：V4.6.0</div>
       </div>
     </div>
   );

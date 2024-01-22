@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-03-09 07:59:49
- * @LastEditTime: 2023-04-27 17:32:50
+ * @LastEditTime: 2024-01-11 13:52:09
  */
 import menu from '@/locales/bn-BD/menu';
 import { apiPost, apiGet } from '@/utils/axiosFn';
@@ -80,4 +80,8 @@ export const queryRouterPath = async (params: any) => {
 // 预警中心获取页面链接
 export const getPageUrl = async (params: any) => {
   return await apiGet(`/logistics/yiLiuGps/getPageUrl`, params);
+};
+// 上传图片（返回短id）
+export const batchUploadFileId = async (params: any) => {
+  return await apiPost(`/fileStorage/batchUploadFileId`, params);
 };

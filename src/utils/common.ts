@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-01-03 09:38:42
+ * @LastEditTime: 2024-01-17 16:22:49
  */
 import env from './env';
 import moment from 'moment';
@@ -71,7 +71,7 @@ export const logisticsOrderStatusList = {
   4: '已取消',
   5: '已失效',
   6: '已合单',
-  7: '已退回'
+  7: '已退回',
 };
 // 运输单信息导入
 export const infoType = {
@@ -491,7 +491,7 @@ export const PAGE_PROPS = {
   defaultPageSize: 20,
   size: 'small',
   showSizeChanger: true,
-  pageSizeOptions: [20, 50, 100, 500, 1000, 2000]
+  pageSizeOptions: [20, 50, 100, 500, 1000, 2000],
 };
 export const driverStatusList = [
   { label: '司机待接单', value: '1' },
@@ -500,72 +500,72 @@ export const driverStatusList = [
   { label: '运输已完成', value: '4' },
   { label: '订单已取消', value: '5' },
   { label: '订单已失效', value: '6' },
-]
+];
 export const docType = {
   '1': '订单',
-  '2': '运输单'
-}
+  '2': '运输单',
+};
 /** 订单列表默认显示列 */
 export const orderDisplayColumns = [
   {
     key: 'fileName',
     title: '文件名/编号',
     description: '',
-    exportTitle: '文件名/编号'
+    exportTitle: '文件名/编号',
   },
   {
     key: 'orderNo',
     title: '订单编号',
     description: '',
-    exportTitle: '订单编号'
+    exportTitle: '订单编号',
   },
   {
     key: 'orderType',
     title: '业务类型',
     description: '',
-    exportTitle: '业务类型'
+    exportTitle: '业务类型',
   },
   {
     key: 'goodsInfo',
     title: '货物信息',
     description: '',
-    exportTitle: '货物信息'
+    exportTitle: '货物信息',
   },
   {
     key: 'loadingFarm',
     title: '装货场',
     description: '',
-    exportTitle: '装货场'
+    exportTitle: '装货场',
   },
   {
     key: 'unloadingFarm',
     title: '卸货场',
     description: '',
-    exportTitle: '卸货场'
+    exportTitle: '卸货场',
   },
   {
     key: 'unloadingPointContact',
     title: '养户',
     description: '',
-    exportTitle: '养户'
+    exportTitle: '养户',
   },
   {
     key: 'unloadingTime',
     title: '期望卸货日期',
     description: '',
-    exportTitle: '期望卸货日期'
+    exportTitle: '期望卸货日期',
   },
   {
     key: 'driverAndCarNo',
     title: '车牌号司机姓名',
     description: '',
-    exportTitle: '车牌号司机姓名'
+    exportTitle: '车牌号司机姓名',
   },
   {
     key: 'urgentStatus',
     title: '是否加急',
     description: '',
-    exportTitle: '是否加急'
+    exportTitle: '是否加急',
   },
   // {
   //   key: 'dispatcher',
@@ -577,277 +577,277 @@ export const orderDisplayColumns = [
     key: 'orderDate',
     title: '单据时间',
     description: '',
-    exportTitle: '单据时间'
+    exportTitle: '单据时间',
   },
   {
     key: 'dataStatus',
     title: '数据状态',
     description: '',
-    exportTitle: '数据状态'
+    exportTitle: '数据状态',
   },
   {
     key: 'orderStatus',
     title: '订单状态',
     description: '',
-    exportTitle: '订单状态'
+    exportTitle: '订单状态',
   },
   {
     key: 'action',
     title: '操作',
     description: '',
-    exportTitle: '操作'
+    exportTitle: '操作',
   },
-]
+];
 /** 承运商-生猪列表默认显示列 */
 export const carrierPigDisplayColumns = [
   {
     key: 'settleMonth',
     title: '账期',
     description: '',
-    exportTitle: '账期'
+    exportTitle: '账期',
   },
   {
     key: 'plateNumber',
     title: '车牌号',
     description: '',
-    exportTitle: '车牌号'
+    exportTitle: '车牌号',
   },
   {
     key: 'costCenter',
     title: '成本中心',
     description: '',
-    exportTitle: '成本中心'
+    exportTitle: '成本中心',
   },
   {
     key: 'settleNo',
     title: '结算单号',
     description: '',
-    exportTitle: '结算单号'
+    exportTitle: '结算单号',
   },
   {
     key: 'debitCreditInvoiceCode',
     title: '借贷项发票编码',
     description: '',
-    exportTitle: '借贷项发票编码'
+    exportTitle: '借贷项发票编码',
   },
   {
     key: 'transportOrderNo',
     title: '运输单号',
     description: '',
-    exportTitle: '运输单号'
+    exportTitle: '运输单号',
   },
   {
     key: 'carrierName',
     title: '承运商-所属公司',
     description: '',
-    exportTitle: '承运商（车辆实际所属公司）'
+    exportTitle: '承运商（车辆实际所属公司）',
   },
   {
     key: 'manageCompanyDesc',
     title: '承运商-管理公司',
     description: '',
-    exportTitle: '承运商（车辆实际管理公司名称）'
+    exportTitle: '承运商（车辆实际管理公司名称）',
   },
   {
     key: 'freightAttributionId',
     title: '运费归属',
     description: '',
-    exportTitle: '运费归属'
+    exportTitle: '运费归属',
   },
   {
     key: 'feePrice',
     title: '运费单价',
     description: '',
-    exportTitle: '运费单价'
+    exportTitle: '运费单价',
   },
   {
     key: 'goodsInfoJson',
     title: '货物类型 (头数/均重KG)',
     description: '货物数据',
-    exportTitle: '货物信息-类型,货物信息-数量,货物信息-均重（KG，两位小数）'
+    exportTitle: '货物信息-类型,货物信息-数量,货物信息-均重（KG，两位小数）',
   },
   {
     key: 'totalMileage',
     title: '全程里程（KM）',
     description: '',
-    exportTitle: '全程里程'
+    exportTitle: '全程里程',
   },
   {
     key: 'navigationMileage',
     title: '全程导航里程（KM）',
     description: '',
-    exportTitle: '全程导航里程'
+    exportTitle: '全程导航里程',
   },
   {
     key: 'heavyVehicleMileage',
     title: '重车里程（KM）',
     description: '',
-    exportTitle: '重车里程'
+    exportTitle: '重车里程',
   },
   {
     key: 'loadedVehicleNavigationMileage',
     title: '重车导航里程（KM）',
     description: '',
-    exportTitle: '重车导航里程'
+    exportTitle: '重车导航里程',
   },
   {
     key: 'settlementMileage',
     title: '结算里程（KM）',
     description: '',
-    exportTitle: '结算里程'
+    exportTitle: '结算里程',
   },
   {
     key: 'carWashingFee',
     title: '洗消费',
     description: '结算数据(单位：元)',
-    exportTitle: '洗消费'
+    exportTitle: '洗消费',
   },
   {
     key: 'cateringFee',
     title: '餐补费',
     description: '结算数据(单位：元)',
-    exportTitle: '餐补费'
+    exportTitle: '餐补费',
   },
   {
     key: 'hotelExpense',
     title: '住宿费',
     description: '结算数据(单位：元)',
-    exportTitle: '住宿费'
+    exportTitle: '住宿费',
   },
   {
     key: 'ureaFee',
     title: '尿素费',
     description: '结算数据(单位：元)',
-    exportTitle: '尿素费'
+    exportTitle: '尿素费',
   },
   {
     key: 'otherExpenses',
     title: '其他费用',
     description: '结算数据(单位：元)',
-    exportTitle: '其他费用'
+    exportTitle: '其他费用',
   },
   {
     key: 'tollInAdvance',
     title: '垫付过路费',
     description: '结算数据(单位：元)',
-    exportTitle: '垫付过路费'
+    exportTitle: '垫付过路费',
   },
   {
     key: 'fuelInAdvance',
     title: '垫付油费',
     description: '结算数据(单位：元)',
-    exportTitle: '垫付油费'
+    exportTitle: '垫付油费',
   },
   {
     key: 'heavyVehicleToll',
     title: '重车过桥过路费',
     description: '结算数据(单位：元)',
-    exportTitle: '重车过桥过路费'
+    exportTitle: '重车过桥过路费',
   },
   {
     key: 'rentalFee',
     title: '租赁费(包月)',
     description: '结算数据(单位：元)',
-    exportTitle: '租赁费（包月）'
+    exportTitle: '租赁费（包月）',
   },
   {
     key: 'subsidyFee',
     title: '公里数补贴',
     description: '结算数据(单位：元)',
-    exportTitle: '公里数补贴'
+    exportTitle: '公里数补贴',
   },
   {
     key: 'lossPenalty',
     title: '罚款',
     description: '结算数据(单位：元)',
-    exportTitle: '罚款'
+    exportTitle: '罚款',
   },
   {
     key: 'total',
     title: '合计(元)',
     description: '',
-    exportTitle: '合计运费'
+    exportTitle: '合计运费',
   },
   {
     key: 'transportInfo',
     title: '备注',
     description: '',
-    exportTitle: '备注'
+    exportTitle: '备注',
   },
   {
     key: 'settleTime',
     title: '结算时间',
     description: '',
-    exportTitle: '结算时间（结算单生成时间）'
+    exportTitle: '结算时间（结算单生成时间）',
   },
   {
     key: 'stateDesc',
     title: '当前节点',
     description: '',
-    exportTitle: '当前节点'
+    exportTitle: '当前节点',
   },
   {
     key: 'action',
     title: '操作',
     description: '',
-    exportTitle: '操作'
+    exportTitle: '操作',
   },
-]
+];
 /** 承运商-饲料列表默认显示列 */
 export const carrierFeedDisplayColumns = [
   {
     key: 'settleMonth',
     title: '账期',
     description: '',
-    exportTitle: '账期'
+    exportTitle: '账期',
   },
   {
     key: 'plateNumber',
     title: '车牌号',
     description: '',
-    exportTitle: '车牌号'
+    exportTitle: '车牌号',
   },
   {
     key: 'costCenter',
     title: '成本中心',
     description: '',
-    exportTitle: '成本中心'
+    exportTitle: '成本中心',
   },
   {
     key: 'settleNo',
     title: '结算单号',
     description: '',
-    exportTitle: '结算单号'
+    exportTitle: '结算单号',
   },
   {
     key: 'debitCreditInvoiceCode',
     title: '借贷项发票编码',
     description: '',
-    exportTitle: '借贷项发票编码'
+    exportTitle: '借贷项发票编码',
   },
   {
     key: 'transportOrderNo',
     title: '运输单号',
     description: '',
-    exportTitle: '运输单号'
+    exportTitle: '运输单号',
   },
   {
     key: 'carrierName',
     title: '承运商-所属公司',
     description: '',
-    exportTitle: '承运商（车辆实际所属公司）'
+    exportTitle: '承运商（车辆实际所属公司）',
   },
   {
     key: 'manageCompanyDesc',
     title: '承运商-管理公司',
     description: '',
-    exportTitle: '承运商（车辆实际管理公司名称）'
+    exportTitle: '承运商（车辆实际管理公司名称）',
   },
   {
     key: 'freightAttributionName',
     title: '运费归属',
     description: '',
-    exportTitle: '运费归属'
+    exportTitle: '运费归属',
   },
   {
     key: 'loadingFarm',
@@ -859,379 +859,379 @@ export const carrierFeedDisplayColumns = [
     key: 'unloadingFarm',
     title: '卸货场',
     description: '',
-    exportTitle: '卸货点（猪场名字）'
+    exportTitle: '卸货点（猪场名字）',
   },
   {
     key: 'loadingPointTime',
     title: '装货日期',
     description: '',
-    exportTitle: '装货日期（司机上传的装货时间）'
+    exportTitle: '装货日期（司机上传的装货时间）',
   },
   {
     key: 'goodsInfoJson',
     title: '货物类型(均重KG)',
     description: '货物数据',
-    exportTitle: '货物名称/类型(产品代号),货物重量/数量(吨位)'
+    exportTitle: '货物名称/类型(产品代号),货物重量/数量(吨位)',
   },
   {
     key: 'feePrice',
     title: '运费单价',
     description: '',
-    exportTitle: '运费单价'
+    exportTitle: '运费单价',
   },
   {
     key: 'totalMileage',
     title: '全程里程（KM）',
     description: '里程数据',
-    exportTitle: '全程里程'
+    exportTitle: '全程里程',
   },
   {
     key: 'navigationMileage',
     title: '全程导航里程（KM）',
     description: '里程数据',
-    exportTitle: '全程导航里程'
+    exportTitle: '全程导航里程',
   },
   {
     key: 'heavyVehicleMileage',
     title: '重车里程（KM）',
     description: '里程数据',
-    exportTitle: '重车里程'
+    exportTitle: '重车里程',
   },
   {
     key: 'loadedVehicleNavigationMileage',
     title: '重车导航里程（KM）',
     description: '里程数据',
-    exportTitle: '重车导航里程'
+    exportTitle: '重车导航里程',
   },
   {
     key: 'settlementMileage',
     title: '结算里程（KM）',
     description: '里程数据',
-    exportTitle: '结算里程'
+    exportTitle: '结算里程',
   },
   {
     key: 'tollInAdvance',
     title: '垫付过路费',
     description: '里程数据',
-    exportTitle: '垫付过路费'
+    exportTitle: '垫付过路费',
   },
   {
     key: 'fuelInAdvance',
     title: '垫付油费',
     description: '里程数据',
-    exportTitle: '垫付油费'
+    exportTitle: '垫付油费',
   },
   {
     key: 'heavyVehicleToll',
     title: '重车过桥过路费',
     description: '里程数据',
-    exportTitle: '重车过桥过路费'
+    exportTitle: '重车过桥过路费',
   },
   {
     key: 'tollFee',
     title: '过路费',
     description: '里程数据',
-    exportTitle: '过路费'
+    exportTitle: '过路费',
   },
   {
     key: 'fuelFee',
     title: '油费',
     description: '里程数据',
-    exportTitle: '油费'
+    exportTitle: '油费',
   },
   {
     key: 'lossPenalty',
     title: '罚款',
     description: '里程数据',
-    exportTitle: '罚款'
+    exportTitle: '罚款',
   },
   {
     key: 'tonnageFreight',
     title: '吨位运费',
     description: '里程数据',
-    exportTitle: '吨位运费'
+    exportTitle: '吨位运费',
   },
   {
     key: 'total',
     title: '合计(元)',
     description: '',
-    exportTitle: '合计运费'
+    exportTitle: '合计运费',
   },
   {
     key: 'transportInfo',
     title: '备注',
     description: '',
-    exportTitle: '备注'
+    exportTitle: '备注',
   },
   {
     key: 'settleTime',
     title: '结算时间',
     description: '',
-    exportTitle: '结算时间（结算单生成时间）'
+    exportTitle: '结算时间（结算单生成时间）',
   },
   {
     key: 'stateDesc',
     title: '当前节点',
     description: '',
-    exportTitle: '当前节点'
+    exportTitle: '当前节点',
   },
   {
     key: 'action',
     title: '操作',
     description: '',
-    exportTitle: '操作'
+    exportTitle: '操作',
   },
-]
+];
 /** 客户-生猪列表默认显示列 */
 export const customerPigDisplayColumns = [
   {
     key: 'settleMonth',
     title: '账期',
     description: '',
-    exportTitle: '账期'
+    exportTitle: '账期',
   },
   {
     key: 'plateNumber',
     title: '车牌号',
     description: '',
-    exportTitle: '车牌号'
+    exportTitle: '车牌号',
   },
   {
     key: 'costCenter',
     title: '成本中心',
     description: '',
-    exportTitle: '成本中心'
+    exportTitle: '成本中心',
   },
   {
     key: 'settleNo',
     title: '结算单号',
     description: '',
-    exportTitle: '结算单号'
+    exportTitle: '结算单号',
   },
   {
     key: 'debitCreditInvoiceCode',
     title: '借贷项发票编码',
     description: '',
-    exportTitle: '借贷项发票编码'
+    exportTitle: '借贷项发票编码',
   },
   {
     key: 'transportOrderNo',
     title: '运输单号',
     description: '',
-    exportTitle: '运输单号'
+    exportTitle: '运输单号',
   },
   {
     key: 'freightAttributionIdList',
     title: '运费归属',
     description: '',
-    exportTitle: '运费归属'
+    exportTitle: '运费归属',
   },
   {
     key: 'goodsInfoJson',
     title: '货物类型(均重KG)',
     description: '货物数据',
-    exportTitle: '货物信息-类型,货物信息-数量,货物信息-均重（KG，两位小数）'
+    exportTitle: '货物信息-类型,货物信息-数量,货物信息-均重（KG，两位小数）',
   },
   {
     key: 'totalMileage',
     title: '全程里程（KM）',
     description: '里程数据（单位：公里-KM）',
-    exportTitle: '全程里程'
+    exportTitle: '全程里程',
   },
   {
     key: 'navigationMileage',
     title: '全程导航里程（KM）',
     description: '里程数据（单位：公里-KM）',
-    exportTitle: '全程导航里程'
+    exportTitle: '全程导航里程',
   },
   {
     key: 'heavyVehicleMileage',
     title: '重车里程（KM）',
     description: '里程数据（单位：公里-KM）',
-    exportTitle: '重车里程'
+    exportTitle: '重车里程',
   },
   {
     key: 'loadedVehicleNavigationMileage',
     title: '重车导航里程（KM）',
     description: '里程数据（单位：公里-KM）',
-    exportTitle: '重车导航里程'
+    exportTitle: '重车导航里程',
   },
   {
     key: 'settlementMileage',
     title: '结算里程（KM）',
     description: '里程数据（单位：公里-KM）',
-    exportTitle: '结算里程'
+    exportTitle: '结算里程',
   },
   {
     key: 'carWashingFee',
     title: '洗消费',
     description: '结算数据(单位：元)',
-    exportTitle: '洗消费'
+    exportTitle: '洗消费',
   },
   {
     key: 'cateringFee',
     title: '餐补费',
     description: '结算数据(单位：元)',
-    exportTitle: '餐补费'
+    exportTitle: '餐补费',
   },
   {
     key: 'hotelExpense',
     title: '住宿费',
     description: '结算数据(单位：元)',
-    exportTitle: '住宿费'
+    exportTitle: '住宿费',
   },
   {
     key: 'ureaFee',
     title: '尿素费',
     description: '结算数据(单位：元)',
-    exportTitle: '尿素费'
+    exportTitle: '尿素费',
   },
   {
     key: 'tollInAdvance',
     title: '垫付过路费',
     description: '结算数据(单位：元)',
-    exportTitle: '垫付过路费'
+    exportTitle: '垫付过路费',
   },
   {
     key: 'fuelInAdvance',
     title: '垫付油费',
     description: '结算数据(单位：元)',
-    exportTitle: '垫付油费'
+    exportTitle: '垫付油费',
   },
   {
     key: 'heavyVehicleToll',
     title: '重车过桥过路费',
     description: '结算数据(单位：元)',
-    exportTitle: '重车过桥过路费'
+    exportTitle: '重车过桥过路费',
   },
   {
     key: 'idleExpenses',
     title: '闲置(隔离)费用',
     description: '结算数据(单位：元)',
-    exportTitle: '闲置（隔离）费用'
+    exportTitle: '闲置（隔离）费用',
   },
   {
     key: 'otherExpenses',
     title: '其他费用',
     description: '结算数据(单位：元)',
-    exportTitle: '其他费用'
+    exportTitle: '其他费用',
   },
   {
     key: 'shuntingFee',
     title: '调车费',
     description: '结算数据(单位：元)',
-    exportTitle: '调车费'
+    exportTitle: '调车费',
   },
   {
     key: 'ventingFee',
     title: '放空费',
     description: '结算数据(单位：元)',
-    exportTitle: '结算里程'
+    exportTitle: '结算里程',
   },
   {
     key: 'emptyFee',
     title: '空车费',
     description: '结算数据(单位：元)',
-    exportTitle: '空车费'
+    exportTitle: '空车费',
   },
   {
     key: 'rentalFee',
     title: '租赁费(包月)',
     description: '结算数据(单位：元)',
-    exportTitle: '租赁费（包月）'
+    exportTitle: '租赁费（包月）',
   },
   {
     key: 'mileageFee',
     title: '里程运费',
     description: '结算数据(单位：元)',
-    exportTitle: '里程运费'
+    exportTitle: '里程运费',
   },
   {
     key: 'feePrice',
     title: '运费单价',
     description: '结算数据(单位：元)',
-    exportTitle: '运费单价'
+    exportTitle: '运费单价',
   },
   {
     key: 'lossPenalty',
     title: '罚款',
     description: '结算数据(单位：元)',
-    exportTitle: '罚款'
+    exportTitle: '罚款',
   },
   {
     key: 'total',
     title: '合计(元)',
     description: '',
-    exportTitle: '合计运费'
+    exportTitle: '合计运费',
   },
   {
     key: 'transportInfo',
     title: '备注',
     description: '',
-    exportTitle: '备注'
+    exportTitle: '备注',
   },
   {
     key: 'settleTime',
     title: '结算时间',
     description: '',
-    exportTitle: '结算时间（结算单生成时间）'
+    exportTitle: '结算时间（结算单生成时间）',
   },
   {
     key: 'stateDesc',
     title: '当前节点',
     description: '',
-    exportTitle: '当前节点'
+    exportTitle: '当前节点',
   },
   {
     key: 'action',
     title: '操作',
     description: '',
-    exportTitle: '操作'
+    exportTitle: '操作',
   },
-]
+];
 /** 客户-饲料列表默认显示列 */
 export const customerFeedDisplayColumns = [
   {
     key: 'settleMonth',
     title: '账期',
     description: '',
-    exportTitle: '账期'
+    exportTitle: '账期',
   },
   {
     key: 'plateNumber',
     title: '车牌号',
     description: '',
-    exportTitle: '车牌号'
+    exportTitle: '车牌号',
   },
   {
     key: 'costCenter',
     title: '成本中心',
     description: '',
-    exportTitle: '成本中心'
+    exportTitle: '成本中心',
   },
   {
     key: 'settleNo',
     title: '结算单号',
     description: '',
-    exportTitle: '结算单号'
+    exportTitle: '结算单号',
   },
   {
     key: 'debitCreditInvoiceCode',
     title: '借贷项发票编码',
     description: '',
-    exportTitle: '借贷项发票编码'
+    exportTitle: '借贷项发票编码',
   },
   {
     key: 'transportOrderNo',
     title: '运输单号',
     description: '',
-    exportTitle: '运输单号'
+    exportTitle: '运输单号',
   },
   {
     key: 'freightAttributionIdList',
     title: '运费归属',
     description: '',
-    exportTitle: '运费归属'
+    exportTitle: '运费归属',
   },
   {
     key: 'loadingFarm',
@@ -1243,379 +1243,379 @@ export const customerFeedDisplayColumns = [
     key: 'unloadingFarm',
     title: '卸货场',
     description: '',
-    exportTitle: '卸货点（猪场名字）'
+    exportTitle: '卸货点（猪场名字）',
   },
   {
     key: 'loadingPointTime',
     title: '装货日期',
     description: '',
-    exportTitle: '装货日期（司机上传的装货时间）'
+    exportTitle: '装货日期（司机上传的装货时间）',
   },
   {
     key: 'goodsInfoJson',
     title: '货物类型(均重KG)',
     description: '货物数据',
-    exportTitle: '货物名称/类型(产品代号),货物重量/数量(吨位)'
+    exportTitle: '货物名称/类型(产品代号),货物重量/数量(吨位)',
   },
   {
     key: 'feePrice',
     title: '运费单价(元)',
     description: '',
-    exportTitle: '运费单价'
+    exportTitle: '运费单价',
   },
   {
     key: 'totalMileage',
     title: '全程里程（KM）',
     description: '结算数据(单位：元)',
-    exportTitle: '全程里程'
+    exportTitle: '全程里程',
   },
   {
     key: 'navigationMileage',
     title: '全程导航里程（KM）',
     description: '结算数据(单位：元)',
-    exportTitle: '全程导航里程'
+    exportTitle: '全程导航里程',
   },
   {
     key: 'heavyVehicleMileage',
     title: '重车里程（KM）',
     description: '结算数据(单位：元)',
-    exportTitle: '重车里程'
+    exportTitle: '重车里程',
   },
   {
     key: 'loadedVehicleNavigationMileage',
     title: '重车导航里程（KM）',
     description: '结算数据(单位：元)',
-    exportTitle: '重车导航里程'
+    exportTitle: '重车导航里程',
   },
   {
     key: 'settlementMileage',
     title: '结算里程（KM）',
     description: '结算数据(单位：元)',
-    exportTitle: '结算里程'
+    exportTitle: '结算里程',
   },
   {
     key: 'heavyVehicleToll',
     title: '重车过桥过路费',
     description: '结算数据(单位：元)',
-    exportTitle: '重车过桥过路费'
+    exportTitle: '重车过桥过路费',
   },
   {
     key: 'tonnageFreight',
     title: '吨位运费',
     description: '结算数据(单位：元)',
-    exportTitle: '吨位运费'
+    exportTitle: '吨位运费',
   },
   {
     key: 'rentalFee',
     title: '租赁费(包月)',
     description: '结算数据(单位：元)',
-    exportTitle: '租赁费（包月）'
+    exportTitle: '租赁费（包月）',
   },
   {
     key: 'lossPenalty',
     title: '罚款',
     description: '结算数据(单位：元)',
-    exportTitle: '罚款'
+    exportTitle: '罚款',
   },
   {
     key: 'total',
     title: '合计(元)',
     description: '',
-    exportTitle: '合计运费'
+    exportTitle: '合计运费',
   },
   {
     key: 'transportInfo',
     title: '备注',
     description: '',
-    exportTitle: '备注'
+    exportTitle: '备注',
   },
   {
     key: 'settleTime',
     title: '结算时间',
     description: '',
-    exportTitle: '结算时间（结算单生成时间）'
+    exportTitle: '结算时间（结算单生成时间）',
   },
   {
     key: 'stateDesc',
     title: '当前节点',
     description: '',
-    exportTitle: '当前节点'
+    exportTitle: '当前节点',
   },
   {
     key: 'action',
     title: '操作',
     description: '',
-    exportTitle: '操作'
+    exportTitle: '操作',
   },
-]
+];
 /** 大区-承运商-生猪列表默认显示列 */
 export const regionCarrierPigDisplayColumns = [
   {
     key: 'settleMonth',
     title: '账期',
     description: '',
-    exportTitle: '账期'
+    exportTitle: '账期',
   },
   {
     key: 'plateNumber',
     title: '车牌号',
     description: '',
-    exportTitle: '车牌号'
+    exportTitle: '车牌号',
   },
   {
     key: 'costCenter',
     title: '成本中心',
     description: '',
-    exportTitle: '成本中心'
+    exportTitle: '成本中心',
   },
   {
     key: 'settleNo',
     title: '结算单号',
     description: '',
-    exportTitle: '结算单号'
+    exportTitle: '结算单号',
   },
   {
     key: 'transportOrderNo',
     title: '运输单号',
     description: '',
-    exportTitle: '运输单号'
+    exportTitle: '运输单号',
   },
   {
     key: 'carrierName',
     title: '承运商-所属公司',
     description: '',
-    exportTitle: '承运商（车辆实际所属公司）'
+    exportTitle: '承运商（车辆实际所属公司）',
   },
   {
     key: 'manageCompanyDesc',
     title: '承运商-管理公司',
     description: '',
-    exportTitle: '承运商（车辆实际管理公司名称）'
+    exportTitle: '承运商（车辆实际管理公司名称）',
   },
   {
     key: 'freightAttributionId',
     title: '运费归属',
     description: '',
-    exportTitle: '运费归属'
+    exportTitle: '运费归属',
   },
   {
     key: 'loadingTime',
     title: '装货时间',
     description: '',
-    exportTitle: '装货时间'
+    exportTitle: '装货时间',
   },
   {
     key: 'feePrice',
     title: '运费单价',
     description: '',
-    exportTitle: '运费单价'
+    exportTitle: '运费单价',
   },
   {
     key: 'goodsInfoJson',
     title: '货物类型 (头数/均重KG)',
     description: '货物数据',
-    exportTitle: '货物信息-类型,货物信息-数量,货物信息-均重（KG，两位小数）'
+    exportTitle: '货物信息-类型,货物信息-数量,货物信息-均重（KG，两位小数）',
   },
   {
     key: 'totalMileage',
     title: '全程里程（KM）',
     description: '',
-    exportTitle: '全程里程'
+    exportTitle: '全程里程',
   },
   {
     key: 'navigationMileage',
     title: '全程导航里程（KM）',
     description: '',
-    exportTitle: '全程导航里程'
+    exportTitle: '全程导航里程',
   },
   {
     key: 'heavyVehicleMileage',
     title: '重车里程（KM）',
     description: '',
-    exportTitle: '重车里程'
+    exportTitle: '重车里程',
   },
   {
     key: 'loadedVehicleNavigationMileage',
     title: '重车导航里程（KM）',
     description: '',
-    exportTitle: '重车导航里程'
+    exportTitle: '重车导航里程',
   },
   {
     key: 'settlementMileage',
     title: '结算里程（KM）',
     description: '',
-    exportTitle: '结算里程'
+    exportTitle: '结算里程',
   },
   {
     key: 'carWashingFee',
     title: '洗消费',
     description: '结算数据(单位：元)',
-    exportTitle: '洗消费'
+    exportTitle: '洗消费',
   },
   {
     key: 'cateringFee',
     title: '餐补费',
     description: '结算数据(单位：元)',
-    exportTitle: '餐补费'
+    exportTitle: '餐补费',
   },
   {
     key: 'hotelExpense',
     title: '住宿费',
     description: '结算数据(单位：元)',
-    exportTitle: '住宿费'
+    exportTitle: '住宿费',
   },
   {
     key: 'ureaFee',
     title: '尿素费',
     description: '结算数据(单位：元)',
-    exportTitle: '尿素费'
+    exportTitle: '尿素费',
   },
   {
     key: 'otherExpenses',
     title: '其他费用',
     description: '结算数据(单位：元)',
-    exportTitle: '其他费用'
+    exportTitle: '其他费用',
   },
   {
     key: 'tollInAdvance',
     title: '垫付过路费',
     description: '结算数据(单位：元)',
-    exportTitle: '垫付过路费'
+    exportTitle: '垫付过路费',
   },
   {
     key: 'fuelInAdvance',
     title: '垫付油费',
     description: '结算数据(单位：元)',
-    exportTitle: '垫付油费'
+    exportTitle: '垫付油费',
   },
   {
     key: 'heavyVehicleToll',
     title: '重车过桥过路费',
     description: '结算数据(单位：元)',
-    exportTitle: '重车过桥过路费'
+    exportTitle: '重车过桥过路费',
   },
   {
     key: 'shuntingFee',
     title: '调车费',
     description: '结算数据(单位：元)',
-    exportTitle: '调车费'
+    exportTitle: '调车费',
   },
   {
     key: 'ventingFee',
     title: '放空费',
     description: '结算数据(单位：元)',
-    exportTitle: '放空费'
+    exportTitle: '放空费',
   },
   {
     key: 'emptyFee',
     title: '空车费',
     description: '结算数据(单位：元)',
-    exportTitle: '空车费'
+    exportTitle: '空车费',
   },
   {
     key: 'rentalFee',
     title: '租赁费/保底费补贴(月)',
     description: '结算数据(单位：元)',
-    exportTitle: '租赁费（包月）'
+    exportTitle: '租赁费（包月）',
   },
   {
     key: 'subsidyFee',
     title: '公里数补贴',
     description: '结算数据(单位：元)',
-    exportTitle: '公里数补贴'
+    exportTitle: '公里数补贴',
   },
   {
     key: 'mileageFee',
     title: '里程运费',
     description: '结算数据(单位：元)',
-    exportTitle: '里程运费'
+    exportTitle: '里程运费',
   },
   {
     key: 'lossPenalty',
     title: '罚款',
     description: '结算数据(单位：元)',
-    exportTitle: '罚款'
+    exportTitle: '罚款',
   },
   {
     key: 'total',
     title: '合计(元)',
     description: '',
-    exportTitle: '合计运费'
+    exportTitle: '合计运费',
   },
   {
     key: 'transportInfo',
     title: '备注',
     description: '',
-    exportTitle: '备注'
+    exportTitle: '备注',
   },
   {
     key: 'settleTime',
     title: '结算时间',
     description: '',
-    exportTitle: '结算时间（结算单生成时间）'
+    exportTitle: '结算时间（结算单生成时间）',
   },
   {
     key: 'stateDesc',
     title: '当前节点',
     description: '',
-    exportTitle: '当前节点'
+    exportTitle: '当前节点',
   },
   {
     key: 'action',
     title: '操作',
     description: '',
-    exportTitle: '操作'
+    exportTitle: '操作',
   },
-]
+];
 /** 大区-承运商-饲料列表默认显示列 */
 export const regionCarrierFeedDisplayColumns = [
   {
     key: 'settleMonth',
     title: '账期',
     description: '',
-    exportTitle: '账期'
+    exportTitle: '账期',
   },
   {
     key: 'plateNumber',
     title: '车牌号',
     description: '',
-    exportTitle: '车牌号'
+    exportTitle: '车牌号',
   },
   {
     key: 'costCenter',
     title: '成本中心',
     description: '',
-    exportTitle: '成本中心'
+    exportTitle: '成本中心',
   },
   {
     key: 'settleNo',
     title: '结算单号',
     description: '',
-    exportTitle: '结算单号'
+    exportTitle: '结算单号',
   },
   {
     key: 'transportOrderNo',
     title: '运输单号',
     description: '',
-    exportTitle: '运输单号'
+    exportTitle: '运输单号',
   },
   {
     key: 'carrierName',
     title: '承运商-所属公司',
     description: '',
-    exportTitle: '承运商（车辆实际所属公司）'
+    exportTitle: '承运商（车辆实际所属公司）',
   },
   {
     key: 'manageCompanyDesc',
     title: '承运商-管理公司',
     description: '',
-    exportTitle: '承运商（车辆实际管理公司名称）'
+    exportTitle: '承运商（车辆实际管理公司名称）',
   },
   {
     key: 'freightAttributionName',
     title: '运费归属',
     description: '',
-    exportTitle: '运费归属'
+    exportTitle: '运费归属',
   },
   {
     key: 'loadingFarm',
@@ -1627,373 +1627,373 @@ export const regionCarrierFeedDisplayColumns = [
     key: 'unloadingFarm',
     title: '卸货场',
     description: '',
-    exportTitle: '卸货点（猪场名字）'
+    exportTitle: '卸货点（猪场名字）',
   },
   {
     key: 'loadingPointTime',
     title: '装货日期',
     description: '',
-    exportTitle: '装货日期（司机上传的装货时间）'
+    exportTitle: '装货日期（司机上传的装货时间）',
   },
   {
     key: 'goodsInfoJson',
     title: '货物类型(均重KG)',
     description: '货物数据',
-    exportTitle: '货物名称/类型(产品代号),货物重量/数量(吨位)'
+    exportTitle: '货物名称/类型(产品代号),货物重量/数量(吨位)',
   },
   {
     key: 'feePrice',
     title: '运费单价',
     description: '',
-    exportTitle: '运费单价'
+    exportTitle: '运费单价',
   },
   {
     key: 'totalMileage',
     title: '全程里程（KM）',
     description: '里程数据',
-    exportTitle: '全程里程'
+    exportTitle: '全程里程',
   },
   {
     key: 'navigationMileage',
     title: '全程导航里程（KM）',
     description: '里程数据',
-    exportTitle: '全程导航里程'
+    exportTitle: '全程导航里程',
   },
   {
     key: 'heavyVehicleMileage',
     title: '重车里程（KM）',
     description: '里程数据',
-    exportTitle: '重车里程'
+    exportTitle: '重车里程',
   },
   {
     key: 'loadedVehicleNavigationMileage',
     title: '重车导航里程（KM）',
     description: '里程数据',
-    exportTitle: '重车导航里程'
+    exportTitle: '重车导航里程',
   },
   {
     key: 'settlementMileage',
     title: '结算里程（KM）',
     description: '里程数据',
-    exportTitle: '结算里程'
+    exportTitle: '结算里程',
   },
   {
     key: 'tollInAdvance',
     title: '垫付过路费',
     description: '里程数据',
-    exportTitle: '垫付过路费'
+    exportTitle: '垫付过路费',
   },
   {
     key: 'fuelInAdvance',
     title: '垫付油费',
     description: '里程数据',
-    exportTitle: '垫付油费'
+    exportTitle: '垫付油费',
   },
   {
     key: 'heavyVehicleToll',
     title: '重车过桥过路费',
     description: '里程数据',
-    exportTitle: '重车过桥过路费'
+    exportTitle: '重车过桥过路费',
   },
   {
     key: 'tollFee',
     title: '过路费',
     description: '里程数据',
-    exportTitle: '过路费'
+    exportTitle: '过路费',
   },
   {
     key: 'fuelFee',
     title: '油费',
     description: '里程数据',
-    exportTitle: '油费'
+    exportTitle: '油费',
   },
   {
     key: 'lossPenalty',
     title: '罚款',
     description: '里程数据',
-    exportTitle: '罚款'
+    exportTitle: '罚款',
   },
   {
     key: 'tonnageFreight',
     title: '吨位运费',
     description: '里程数据',
-    exportTitle: '吨位运费'
+    exportTitle: '吨位运费',
   },
   {
     key: 'total',
     title: '合计(元)',
     description: '',
-    exportTitle: '合计运费'
+    exportTitle: '合计运费',
   },
   {
     key: 'transportInfo',
     title: '备注',
     description: '',
-    exportTitle: '备注'
+    exportTitle: '备注',
   },
   {
     key: 'settleTime',
     title: '结算时间',
     description: '',
-    exportTitle: '结算时间（结算单生成时间）'
+    exportTitle: '结算时间（结算单生成时间）',
   },
   {
     key: 'stateDesc',
     title: '当前节点',
     description: '',
-    exportTitle: '当前节点'
+    exportTitle: '当前节点',
   },
   {
     key: 'action',
     title: '操作',
     description: '',
-    exportTitle: '操作'
+    exportTitle: '操作',
   },
-]
+];
 /** 大区-中心-生猪列表默认显示列 */
 export const regionCenterPigDisplayColumns = [
   {
     key: 'settleMonth',
     title: '账期',
     description: '',
-    exportTitle: '账期'
+    exportTitle: '账期',
   },
   {
     key: 'plateNumber',
     title: '车牌号',
     description: '',
-    exportTitle: '车牌号'
+    exportTitle: '车牌号',
   },
   {
     key: 'costCenter',
     title: '成本中心',
     description: '',
-    exportTitle: '成本中心'
+    exportTitle: '成本中心',
   },
   {
     key: 'settleNo',
     title: '结算单号',
     description: '',
-    exportTitle: '结算单号'
+    exportTitle: '结算单号',
   },
   {
     key: 'debitCreditInvoiceCode',
     title: '借贷项发票编码',
     description: '',
-    exportTitle: '借贷项发票编码'
+    exportTitle: '借贷项发票编码',
   },
   {
     key: 'transportOrderNo',
     title: '运输单号',
     description: '',
-    exportTitle: '运输单号'
+    exportTitle: '运输单号',
   },
   {
     key: 'freightAttributionIdList',
     title: '运费归属',
     description: '',
-    exportTitle: '运费归属'
+    exportTitle: '运费归属',
   },
   {
     key: 'goodsInfoJson',
     title: '货物类型(均重KG)',
     description: '货物数据',
-    exportTitle: '货物信息-类型,货物信息-数量,货物信息-均重（KG，两位小数）'
+    exportTitle: '货物信息-类型,货物信息-数量,货物信息-均重（KG，两位小数）',
   },
   {
     key: 'totalMileage',
     title: '全程里程（KM）',
     description: '里程数据（单位：公里-KM）',
-    exportTitle: '全程里程'
+    exportTitle: '全程里程',
   },
   {
     key: 'navigationMileage',
     title: '全程导航里程（KM）',
     description: '里程数据（单位：公里-KM）',
-    exportTitle: '全程导航里程'
+    exportTitle: '全程导航里程',
   },
   {
     key: 'heavyVehicleMileage',
     title: '重车里程（KM）',
     description: '里程数据（单位：公里-KM）',
-    exportTitle: '重车里程'
+    exportTitle: '重车里程',
   },
   {
     key: 'loadedVehicleNavigationMileage',
     title: '重车导航里程（KM）',
     description: '里程数据（单位：公里-KM）',
-    exportTitle: '重车导航里程'
+    exportTitle: '重车导航里程',
   },
   {
     key: 'settlementMileage',
     title: '结算里程（KM）',
     description: '里程数据（单位：公里-KM）',
-    exportTitle: '结算里程'
+    exportTitle: '结算里程',
   },
   {
     key: 'carWashingFee',
     title: '洗消费',
     description: '结算数据(单位：元)',
-    exportTitle: '洗消费'
+    exportTitle: '洗消费',
   },
   {
     key: 'cateringFee',
     title: '餐补费',
     description: '结算数据(单位：元)',
-    exportTitle: '餐补费'
+    exportTitle: '餐补费',
   },
   {
     key: 'hotelExpense',
     title: '住宿费',
     description: '结算数据(单位：元)',
-    exportTitle: '住宿费'
+    exportTitle: '住宿费',
   },
   {
     key: 'ureaFee',
     title: '尿素费',
     description: '结算数据(单位：元)',
-    exportTitle: '尿素费'
+    exportTitle: '尿素费',
   },
   {
     key: 'tollInAdvance',
     title: '垫付过路费',
     description: '结算数据(单位：元)',
-    exportTitle: '垫付过路费'
+    exportTitle: '垫付过路费',
   },
   {
     key: 'fuelInAdvance',
     title: '垫付油费',
     description: '结算数据(单位：元)',
-    exportTitle: '垫付油费'
+    exportTitle: '垫付油费',
   },
   {
     key: 'heavyVehicleToll',
     title: '重车过桥过路费',
     description: '结算数据(单位：元)',
-    exportTitle: '重车过桥过路费'
+    exportTitle: '重车过桥过路费',
   },
   {
     key: 'idleExpenses',
     title: '闲置(隔离)费用',
     description: '结算数据(单位：元)',
-    exportTitle: '闲置（隔离）费用'
+    exportTitle: '闲置（隔离）费用',
   },
   {
     key: 'otherExpenses',
     title: '其他费用',
     description: '结算数据(单位：元)',
-    exportTitle: '其他费用'
+    exportTitle: '其他费用',
   },
   {
     key: 'shuntingFee',
     title: '调车费',
     description: '结算数据(单位：元)',
-    exportTitle: '调车费'
+    exportTitle: '调车费',
   },
   {
     key: 'ventingFee',
     title: '放空费',
     description: '结算数据(单位：元)',
-    exportTitle: '放空费'
+    exportTitle: '放空费',
   },
   {
     key: 'emptyFee',
     title: '空车费',
     description: '结算数据(单位：元)',
-    exportTitle: '空车费'
+    exportTitle: '空车费',
   },
   {
     key: 'rentalFee',
     title: '租赁费(包月)',
     description: '结算数据(单位：元)',
-    exportTitle: '租赁费（包月）'
+    exportTitle: '租赁费（包月）',
   },
   {
     key: 'mileageFee',
     title: '里程运费',
     description: '结算数据(单位：元)',
-    exportTitle: '里程运费'
+    exportTitle: '里程运费',
   },
   {
     key: 'feePrice',
     title: '运费单价',
     description: '结算数据(单位：元)',
-    exportTitle: '运费单价'
+    exportTitle: '运费单价',
   },
   {
     key: 'lossPenalty',
     title: '罚款',
     description: '结算数据(单位：元)',
-    exportTitle: '罚款'
+    exportTitle: '罚款',
   },
   {
     key: 'total',
     title: '合计(元)',
     description: '',
-    exportTitle: '合计运费'
+    exportTitle: '合计运费',
   },
   {
     key: 'transportInfo',
     title: '备注',
     description: '',
-    exportTitle: '备注'
+    exportTitle: '备注',
   },
   {
     key: 'settleTime',
     title: '结算时间',
     description: '',
-    exportTitle: '结算时间（结算单生成时间）'
+    exportTitle: '结算时间（结算单生成时间）',
   },
   {
     key: 'stateDesc',
     title: '当前节点',
     description: '',
-    exportTitle: '当前节点'
+    exportTitle: '当前节点',
   },
-]
+];
 /** 大区-中心-饲料列表默认显示列 */
 export const regionCenterFeedDisplayColumns = [
   {
     key: 'settleMonth',
     title: '账期',
     description: '',
-    exportTitle: '账期'
+    exportTitle: '账期',
   },
   {
     key: 'plateNumber',
     title: '车牌号',
     description: '',
-    exportTitle: '车牌号'
+    exportTitle: '车牌号',
   },
   {
     key: 'costCenter',
     title: '成本中心',
     description: '',
-    exportTitle: '成本中心'
+    exportTitle: '成本中心',
   },
   {
     key: 'settleNo',
     title: '结算单号',
     description: '',
-    exportTitle: '结算单号'
+    exportTitle: '结算单号',
   },
   {
     key: 'debitCreditInvoiceCode',
     title: '借贷项发票编码',
     description: '',
-    exportTitle: '借贷项发票编码'
+    exportTitle: '借贷项发票编码',
   },
   {
     key: 'transportOrderNo',
     title: '运输单号',
     description: '',
-    exportTitle: '运输单号'
+    exportTitle: '运输单号',
   },
   {
     key: 'freightAttributionIdList',
     title: '运费归属',
     description: '',
-    exportTitle: '运费归属'
+    exportTitle: '运费归属',
   },
   {
     key: 'loadingFarm',
@@ -2005,238 +2005,1246 @@ export const regionCenterFeedDisplayColumns = [
     key: 'unloadingFarm',
     title: '卸货场',
     description: '',
-    exportTitle: '卸货点（猪场名字）'
+    exportTitle: '卸货点（猪场名字）',
   },
   {
     key: 'loadingPointTime',
     title: '装货日期',
     description: '',
-    exportTitle: '装货日期（司机上传的装货时间）'
+    exportTitle: '装货日期（司机上传的装货时间）',
   },
   {
     key: 'goodsInfoJson',
     title: '货物类型(均重KG)',
     description: '货物数据',
-    exportTitle: '货物名称/类型(产品代号),货物重量/数量(吨位)'
+    exportTitle: '货物名称/类型(产品代号),货物重量/数量(吨位)',
   },
   {
     key: 'feePrice',
     title: '运费单价(元)',
     description: '',
-    exportTitle: '运费单价'
+    exportTitle: '运费单价',
   },
   {
     key: 'totalMileage',
     title: '全程里程（KM）',
     description: '结算数据(单位：元)',
-    exportTitle: '全程里程'
+    exportTitle: '全程里程',
   },
   {
     key: 'navigationMileage',
     title: '全程导航里程（KM）',
     description: '结算数据(单位：元)',
-    exportTitle: '全程导航里程'
+    exportTitle: '全程导航里程',
   },
   {
     key: 'heavyVehicleMileage',
     title: '重车里程（KM）',
     description: '结算数据(单位：元)',
-    exportTitle: '重车里程'
+    exportTitle: '重车里程',
   },
   {
     key: 'loadedVehicleNavigationMileage',
     title: '重车导航里程（KM）',
     description: '结算数据(单位：元)',
-    exportTitle: '重车导航里程'
+    exportTitle: '重车导航里程',
   },
   {
     key: 'settlementMileage',
     title: '结算里程（KM）',
     description: '结算数据(单位：元)',
-    exportTitle: '结算里程'
+    exportTitle: '结算里程',
   },
   {
     key: 'heavyVehicleToll',
     title: '重车过桥过路费',
     description: '结算数据(单位：元)',
-    exportTitle: '重车过桥过路费'
+    exportTitle: '重车过桥过路费',
   },
   {
     key: 'tonnageFreight',
     title: '吨位运费',
     description: '结算数据(单位：元)',
-    exportTitle: '吨位运费'
+    exportTitle: '吨位运费',
   },
   {
     key: 'rentalFee',
     title: '租赁费(包月)',
     description: '结算数据(单位：元)',
-    exportTitle: '租赁费（包月）'
+    exportTitle: '租赁费（包月）',
   },
   {
     key: 'lossPenalty',
     title: '罚款',
     description: '结算数据(单位：元)',
-    exportTitle: '罚款'
+    exportTitle: '罚款',
   },
   {
     key: 'total',
     title: '合计(元)',
     description: '',
-    exportTitle: '合计运费'
+    exportTitle: '合计运费',
   },
   {
     key: 'transportInfo',
     title: '备注',
     description: '',
-    exportTitle: '备注'
+    exportTitle: '备注',
   },
   {
     key: 'settleTime',
     title: '结算时间',
     description: '',
-    exportTitle: '结算时间（结算单生成时间）'
+    exportTitle: '结算时间（结算单生成时间）',
   },
   {
     key: 'stateDesc',
     title: '当前节点',
     description: '',
-    exportTitle: '当前节点'
+    exportTitle: '当前节点',
   },
-]
+];
+/** 加油卡管理列表默认显示列 */
+export const fuelCardDisplayColumns = [
+  {
+    key: 'cardNo',
+    title: '卡号',
+    description: '',
+    exportTitle: '卡号',
+  },
+  {
+    key: 'initBalance',
+    title: '期初余额',
+    description: '',
+    exportTitle: '期初余额',
+  },
+  {
+    key: 'costAmount',
+    title: '预估加油累计金额',
+    description: '',
+    exportTitle: '预估加油累计金额',
+  },
+  {
+    key: 'cardBalance',
+    title: '预估余额',
+    description: '',
+    exportTitle: '预估余额',
+  },
+  {
+    key: 'cardState',
+    title: '卡状态',
+    description: '',
+    exportTitle: '卡状态',
+  },
+  {
+    key: 'cardPoints',
+    title: '卡内积分',
+    description: '',
+    exportTitle: '卡内积分',
+  },
+  {
+    key: 'plateNumber',
+    title: '所属车辆',
+    description: '',
+    exportTitle: '车牌号码',
+  },
+  {
+    key: 'carType',
+    title: '车型',
+    description: '',
+    exportTitle: '车型',
+  },
+  {
+    key: 'saleCompany',
+    title: '发售公司',
+    description: '',
+    exportTitle: '发售公司',
+  },
+  {
+    key: 'lastRechargeTime',
+    title: '最近一次充值',
+    description: '',
+    exportTitle: '最近一次充值',
+  },
+  {
+    key: 'lastRechargePeriod',
+    title: '最近一次充值时间段',
+    description: '',
+    exportTitle: '最近一次充值时间段',
+  },
+  {
+    key: 'lastJyTransTime',
+    title: '最近一次加油',
+    description: '',
+    exportTitle: '最近一次加油',
+  },
+  {
+    key: 'remark',
+    title: '备注',
+    description: '',
+    exportTitle: '备注',
+  },
+  {
+    key: 'createTime',
+    title: '创建时间',
+    description: '',
+    exportTitle: '创建时间',
+  },
+  {
+    key: 'action',
+    title: '操作',
+    description: '',
+    exportTitle: '操作',
+  },
+];
+/** ETC卡管理列表默认显示列 */
+export const etcCardDisplayColumns = [
+  {
+    key: 'index',
+    title: '序号',
+    description: '',
+    exportTitle: '序号',
+  },
+  {
+    key: 'cardNo',
+    title: '卡号',
+    description: '',
+    exportTitle: '卡号',
+  },
+  {
+    key: 'validityPeriod',
+    title: '有效期',
+    description: '',
+    exportTitle: '有效期',
+  },
+  {
+    key: 'cardState',
+    title: '卡状态',
+    description: '',
+    exportTitle: '卡状态',
+  },
+  {
+    key: 'plateNumber',
+    title: '所属车辆',
+    description: '',
+    exportTitle: '所属车辆',
+  },
+  {
+    key: 'carTypeDesc',
+    title: '车型',
+    description: '',
+    exportTitle: '车型',
+  },
+  {
+    key: 'lastUseTime',
+    title: '最近一次使用',
+    description: '',
+    exportTitle: '最近一次使用',
+  },
+  {
+    key: 'remark',
+    title: '备注',
+    description: '',
+    exportTitle: '备注',
+  },
+  {
+    key: 'createTime',
+    title: '创建时间',
+    description: '',
+    exportTitle: '创建时间',
+  },
+  {
+    key: 'action',
+    title: '操作',
+    description: '',
+    exportTitle: '操作',
+  },
+];
+/** 过路费月结交易明细列表默认显示列 */
+export const etcMonthSettleDisplayColumns = [
+  {
+    key: 'yearMonth',
+    title: '月份',
+    description: '',
+    exportTitle: '月份',
+  },
+  // {
+  //   key: 'transNo',
+  //   title: '交易流水',
+  //   description: '',
+  //   exportTitle: '交易流水',
+  // },
+  {
+    key: 'plateNumber',
+    title: '所属车辆',
+    description: '',
+    exportTitle: '所属车辆',
+  },
+  {
+    key: 'cardNo',
+    title: '卡号',
+    description: '',
+    exportTitle: '卡号',
+  },
+  {
+    key: 'paymentMethod',
+    title: '支付方式',
+    description: '',
+    exportTitle: '支付方式',
+  },
+  {
+    key: 'transType',
+    title: '交易类型',
+    description: '',
+    exportTitle: '交易类型',
+  },
+  {
+    key: 'heavyVehicleTransTime',
+    title: '重车交易时间',
+    description: '',
+    exportTitle: '重车交易时间',
+  },
+  {
+    key: 'emptyTransTime',
+    title: '空车交易时间',
+    description: '',
+    exportTitle: '空车交易时间',
+  },
+  {
+    key: 'amount',
+    title: '金额',
+    description: '',
+    exportTitle: '金额',
+  },
+  {
+    key: 'accountBalance',
+    title: '余额（元）',
+    description: '',
+    exportTitle: '余额（元）',
+  },
+  {
+    key: 'dataSource',
+    title: '数据来源',
+    description: '',
+    exportTitle: '数据来源',
+  },
+  {
+    key: 'remark',
+    title: '备注',
+    description: '',
+    exportTitle: '备注',
+  },
+  {
+    key: 'operatorName',
+    title: '操作人',
+    description: '',
+    exportTitle: '操作人',
+  },
+  {
+    key: 'createTime',
+    title: '创建时间',
+    description: '',
+    exportTitle: '创建时间',
+  },
+];
+/** 油耗分析列表默认显示列 */
+export const fuelAnalysisDisplayColumns = [
+  {
+    key: 'yearMonth',
+    title: '月份',
+    description: '',
+    exportTitle: '月份',
+  },
+  {
+    key: 'plateNumber',
+    title: '所属车辆',
+    description: '',
+    exportTitle: '车牌号码',
+  },
+  {
+    key: 'carTypeDesc',
+    title: '车型',
+    description: '',
+    exportTitle: '车型',
+  },
+  {
+    key: 'fuelVolume',
+    title: '油箱容积',
+    description: '',
+    exportTitle: '油箱容积',
+  },
+  {
+    key: 'fuelConsumption',
+    title: '标准油耗',
+    description: '',
+    exportTitle: '标准油耗',
+  },
+  {
+    key: 'monthlyTotalBalance',
+    title: '月结对账累计金额',
+    description: '',
+    exportTitle: '月结对账累计金额',
+  },
+  {
+    key: 'monthlyBalance',
+    title: '月结对账余额',
+    description: '',
+    exportTitle: '月结对账余额',
+  },
+  {
+    key: 'fuelVolumeBegin',
+    title: '月初油量',
+    description: '',
+    exportTitle: '月初油量',
+  },
+  {
+    key: 'fuelVolumeImport',
+    title: '加油油量-人工导入',
+    description: '',
+    exportTitle: '加油油量-人工导入',
+  },
+  {
+    key: 'fuelVolumeCalc',
+    title: '加油油量-系统计算',
+    description: '',
+    exportTitle: '加油油量-系统计算',
+  },
+  {
+    key: 'fuelVolumeDiff',
+    title: '加油量差值',
+    description: '',
+    exportTitle: '加油量差值',
+  },
+  {
+    key: 'fuelVolumeCorrect',
+    title: '加油油量-调整',
+    description: '',
+    exportTitle: '加油油量-调整',
+  },
+  {
+    key: 'fuelVolumeLast',
+    title: '加油油量-当月消费',
+    description: '',
+    exportTitle: '加油油量-当月消费',
+  },
+  {
+    key: 'fuelVolumeEnd',
+    title: '月末油量',
+    description: '',
+    exportTitle: '月末油量',
+  },
+  {
+    key: 'mileageBegin',
+    title: '月初公里数',
+    description: '',
+    exportTitle: '月初公里数',
+  },
+  {
+    key: 'mileageEnd',
+    title: '月末公里数',
+    description: '',
+    exportTitle: '月末公里数',
+  },
+  {
+    key: 'mileage',
+    title: '码表公里数',
+    description: '',
+    exportTitle: '码表公里数',
+  },
+  {
+    key: 'fuelConsumption100',
+    title: '百公里油耗',
+    description: '',
+    exportTitle: '百公里油耗',
+  },
+  {
+    key: 'fuelPrice',
+    title: '油价(元/升)',
+    description: '',
+    exportTitle: '油价',
+  },
+  {
+    key: 'petroChinaAmountImport',
+    title: '中石油消费金额-人工导入',
+    description: '',
+    exportTitle: '中石油消费金额-人工导入',
+  },
+  {
+    key: 'petroChinaAmountCalc',
+    title: '中石油消费金额-系统计算',
+    description: '',
+    exportTitle: '中石油消费金额-系统计算',
+  },
+  {
+    key: 'petroChinaAmountCorrect',
+    title: '中石油消费金额-调整',
+    description: '',
+    exportTitle: '中石油消费金额-调整',
+  },
+  {
+    key: 'petroChinaAmountLast',
+    title: '中石油消费金额-当月消费',
+    description: '',
+    exportTitle: '中石油消费金额-当月消费',
+  },
+  {
+    key: 'sinopecAmountImport',
+    title: '中石化消费金额-人工导入',
+    description: '',
+    exportTitle: '中石化消费金额-人工导入',
+  },
+  {
+    key: 'sinopecAmountCalc',
+    title: '中石化消费金额-系统计算',
+    description: '',
+    exportTitle: '中石化消费金额-系统计算',
+  },
+  {
+    key: 'sinopecAmountCorrect',
+    title: '中石化消费金额-调整',
+    description: '',
+    exportTitle: '中石化消费金额-调整',
+  },
+  {
+    key: 'sinopecAmountLast',
+    title: '中石化消费金额-当月消费',
+    description: '',
+    exportTitle: '中石化消费金额-当月消费',
+  },
+  {
+    key: 'cashAmountImport',
+    title: '现金消费金额-人工导入',
+    description: '',
+    exportTitle: '现金消费金额-人工导入',
+  },
+  {
+    key: 'cashAmountCalc',
+    title: '现金消费金额-系统计算',
+    description: '',
+    exportTitle: '现金消费金额-系统计算',
+  },
+  {
+    key: 'cashAmountCorrect',
+    title: '现金消费金额-调整',
+    description: '',
+    exportTitle: '现金消费金额-调整',
+  },
+  {
+    key: 'cashAmountLast',
+    title: '现金消费金额-当月消费',
+    description: '',
+    exportTitle: '现金消费金额-当月消费',
+  },
+  {
+    key: 'pointsAmountImport',
+    title: '积分消费金额-人工导入',
+    description: '',
+    exportTitle: '积分消费金额-人工导入',
+  },
+  {
+    key: 'pointsAmountCalc',
+    title: '积分消费金额-系统计算',
+    description: '',
+    exportTitle: '积分消费金额-系统计算',
+  },
+  {
+    key: 'pointsAmountCorrect',
+    title: '积分消费金额-调整',
+    description: '',
+    exportTitle: '积分消费金额-调整',
+  },
+  {
+    key: 'pointsAmountLast',
+    title: '积分消费金额-当月消费',
+    description: '',
+    exportTitle: '积分消费金额-当月消费',
+  },
+  {
+    key: 'totalAmount',
+    title: '总消费金额',
+    description: '',
+    exportTitle: '总消费金额',
+  },
+  {
+    key: 'remark',
+    title: '备注',
+    description: '',
+    exportTitle: '备注',
+  },
+  {
+    key: 'createTime',
+    title: '创建时间',
+    description: '',
+    exportTitle: '创建时间',
+  },
+];
 /**结算单导出模板字段 */
 /** 生猪 承运商和客户导出模板统一 20231103 */
 export const SETTLE_EXPORT_PIG_COMMON = [
-  "账期",
-  "承运商（车辆实际管理公司名称）",
-  "承运商（车辆实际所属公司）",
-  "结算单号",
-  "发车日期（司机接单后的发车时间）",
-  "结算时间（结算单生成时间）",
-  "车牌号",
-  "司机姓名",
-  "起点（运输单中起点地点信息）",
-  "装货点（猪场/饲料厂名字）",
-  "卸货点（猪场名字）",
-  "装货地点（地址）",
-  "卸货地点（地址）",
-  "成本中心",
-  "终点（运输单中终点地点信息）",
-  "运费归属",
-  "初洗日期",
-  "卸货日期",
-  "货物信息-类型",
-  "货物信息-数量",
-  "货物信息-均重（KG，两位小数）",
-  "装货数",
-  "卸货数",
-  "死亡数",
-  "缺少数",
-  "起始码表",
-  "洗消站码表",
-  "装货点码表",
-  "卸货点码表",
-  "终点码表",
-  "运费单价",
-  "全程里程",
-  "全程导航里程",
-  "重车里程",
-  "重车导航里程",
-  "结算里程",
-  "洗消费",
-  "餐补费",
-  "住宿费",
-  "维修费",
-  "尿素费",
-  "垫付过路费",
-  "垫付油费",
-  "重车过桥过路费",
-  "过路费",
-  "油费",
-  "闲置（隔离）费用",
-  "调车费",
-  "放空费",
-  "空车费",
-  "公里数补贴",
-  "罚款",
-  "租赁费（包月）",
-  "其他费用",
-  "里程运费",
-  "合计运费",
-  "备注"
+  '账期',
+  '承运商（车辆实际管理公司名称）',
+  '承运商（车辆实际所属公司）',
+  '结算单号',
+  '发车日期（司机接单后的发车时间）',
+  '结算时间（结算单生成时间）',
+  '车牌号',
+  '司机姓名',
+  '起点（运输单中起点地点信息）',
+  '装货点（猪场/饲料厂名字）',
+  '卸货点（猪场名字）',
+  '装货地点（地址）',
+  '卸货地点（地址）',
+  '成本中心',
+  '终点（运输单中终点地点信息）',
+  '运费归属',
+  '初洗日期',
+  '卸货日期',
+  '货物信息-类型',
+  '货物信息-数量',
+  '货物信息-均重（KG，两位小数）',
+  '装货数',
+  '卸货数',
+  '死亡数',
+  '缺少数',
+  '起始码表',
+  '洗消站码表',
+  '装货点码表',
+  '卸货点码表',
+  '终点码表',
+  '运费单价',
+  '全程里程',
+  '全程导航里程',
+  '重车里程',
+  '重车导航里程',
+  '结算里程',
+  '洗消费',
+  '餐补费',
+  '住宿费',
+  '维修费',
+  '尿素费',
+  '垫付过路费',
+  '垫付油费',
+  '重车过桥过路费',
+  '过路费',
+  '油费',
+  '闲置（隔离）费用',
+  '调车费',
+  '放空费',
+  '空车费',
+  '公里数补贴',
+  '罚款',
+  '租赁费（包月）',
+  '其他费用',
+  '里程运费',
+  '合计运费',
+  '备注',
 ];
 /** 客户-饲料 */
 export const SETTLE_EXPORT_CUSTOMER_FEED = [
-  "承运商（车辆实际管理公司名称）",
-  "承运商（车辆实际所属公司）",
-  "结算单号",
-  "发车日期（司机接单后的发车时间）",
-  "结算时间（结算单生成时间）",
-  "车牌号",
-  "账期",
-  "司机姓名",
-  "装货点（猪场/饲料厂名字）",
-  "卸货点（猪场名字）",
-  "装货地点（地址）",
-  "卸货地点（地址）",
-  "运费归属",
-  "货物信息",
-  "货物名称/类型(产品代号)",
-  "货物重量/数量(吨位)",
-  "货物总重",
-  "运费单价",
-  "全程里程",
-  "全程导航里程",
-  "重车里程",
-  "重车导航里程",
-  "结算里程",
-  "重车过桥过路费",
-  "罚款",
-  "租赁费（包月）",
-  "吨位运费",
-  "合计运费",
+  '承运商（车辆实际管理公司名称）',
+  '承运商（车辆实际所属公司）',
+  '结算单号',
+  '发车日期（司机接单后的发车时间）',
+  '结算时间（结算单生成时间）',
+  '车牌号',
+  '账期',
+  '司机姓名',
   '装货点（猪场/饲料厂名字）',
   '卸货点（猪场名字）',
-  '装货日期（司机上传的装货时间）'
+  '装货地点（地址）',
+  '卸货地点（地址）',
+  '运费归属',
+  '货物信息',
+  '货物名称/类型(产品代号)',
+  '货物重量/数量(吨位)',
+  '货物总重',
+  '运费单价',
+  '全程里程',
+  '全程导航里程',
+  '重车里程',
+  '重车导航里程',
+  '结算里程',
+  '重车过桥过路费',
+  '罚款',
+  '租赁费（包月）',
+  '吨位运费',
+  '合计运费',
+  '装货点（猪场/饲料厂名字）',
+  '卸货点（猪场名字）',
+  '装货日期（司机上传的装货时间）',
 ];
 /** 饲料 承运商和客户导出模板统一 20231205 */
 export const SETTLE_EXPORT_CARRIER_FEED = [
-  "承运商（车辆实际管理公司名称）",
-  "承运商（车辆实际所属公司）",
-  "结算单号",
-  "发车日期（司机接单后的发车时间）",
-  "结算时间（结算单生成时间）",
-  "车牌号",
-  "账期",
-  "司机姓名",
-  "起点（运输单中起点地点信息）",
-  "装货点（猪场/饲料厂名字）",
-  "卸货点（猪场名字）",
-  "装货地点（地址）",
-  "卸货地点（地址）",
-  "成本中心",
-  "终点（运输单中终点地点信息）",
-  "运费归属",
-  "货物信息",
-  "货物名称/类型(产品代号)",
-  "货物重量/数量(吨位)",
-  "货物总重",
-  "运费单价",
-  "全程里程",
-  "全程导航里程",
-  "重车里程",
-  "重车导航里程",
-  "结算里程",
-  "垫付过路费",
-  "垫付油费",
-  "过路费",
-  "油费",
-  "罚款",
-  "租赁费（包月）",
-  "吨位运费",
-  "合计运费",
-  "备注",
+  '承运商（车辆实际管理公司名称）',
+  '承运商（车辆实际所属公司）',
+  '结算单号',
+  '发车日期（司机接单后的发车时间）',
+  '结算时间（结算单生成时间）',
+  '车牌号',
+  '账期',
+  '司机姓名',
+  '起点（运输单中起点地点信息）',
   '装货点（猪场/饲料厂名字）',
   '卸货点（猪场名字）',
-  '装货日期（司机上传的装货时间）'
+  '装货地点（地址）',
+  '卸货地点（地址）',
+  '成本中心',
+  '终点（运输单中终点地点信息）',
+  '运费归属',
+  '货物信息',
+  '货物名称/类型(产品代号)',
+  '货物重量/数量(吨位)',
+  '货物总重',
+  '运费单价',
+  '全程里程',
+  '全程导航里程',
+  '重车里程',
+  '重车导航里程',
+  '结算里程',
+  '垫付过路费',
+  '垫付油费',
+  '过路费',
+  '油费',
+  '罚款',
+  '租赁费（包月）',
+  '吨位运费',
+  '合计运费',
+  '备注',
+  '装货点（猪场/饲料厂名字）',
+  '卸货点（猪场名字）',
+  '装货日期（司机上传的装货时间）',
+];
+/** 加油卡管理导出模板 */
+export const FUEL_CARD_EXPORT_COMMON = [
+  '卡号',
+  '期初余额',
+  '预估加油累计金额',
+  '预估余额',
+  '卡状态',
+  '卡内积分',
+  '所属车辆',
+  '车型',
+  '发售公司',
+  '最近一次充值',
+  '最近一次加油',
+  '备注',
+  '创建时间',
+];
+/** ETC卡管理导出模板 */
+export const ETC_CARD_EXPORT_COMMON = [
+  '卡号',
+  '有效期',
+  '卡状态',
+  '所属车辆',
+  '车型',
+  '最近一次使用',
+  '备注',
+  '创建时间',
+];
+/** ETC月结交易明细导出模板 */
+export const ETC_MONTH_SETTLE_EXPORT_COMMON = [
+  '月份',
+  '交易流水',
+  '所属车辆',
+  '卡号',
+  '支付方式',
+  '交易类型',
+  '重车交易时间',
+  '空车交易时间',
+  '金额',
+  '余额（元）',
+  '数据来源',
+  '备注',
+  '操作人',
+  '创建时间',
+];
+/** 油耗分析导出模板 */
+export const FUELANALYSIS_EXPORT_COMMON = [
+  '月份',
+  '车牌号码',
+  '车型',
+  '运输类型',
+  '油箱容积',
+  '标准油耗',
+  '油箱容积',
+  '月结对账余额',
+  '月结对账累计金额',
+  '月初油量',
+  '加油油量-人工导入',
+  '加油油量-系统计算',
+  '加油量差值',
+  '加油油量-调整',
+  '加油油量-当月消费',
+  '月末油量',
+  '月初公里数',
+  '月末公里数',
+  '码表公里数',
+  '百公里油耗',
+  '油价',
+  '中石油消费金额-人工导入',
+  '中石油消费金额-系统计算',
+  '中石油消费金额-调整',
+  '中石油消费金额-当月消费',
+  '中石化消费金额-人工导入',
+  '中石化消费金额-系统计算',
+  '中石化消费金额-调整',
+  '中石化消费金额-当月消费',
+  '现金消费金额-人工导入',
+  '现金消费金额-系统计算',
+  '现金消费金额-调整',
+  '现金消费金额-当月消费',
+  '积分消费金额-人工导入',
+  '积分消费金额-系统计算',
+  '积分消费金额-调整',
+  '积分消费金额-当月消费',
+  '总消费金额',
+  '备注',
+  '操作人',
+  '创建时间',
+];
+// 油卡月结交易明细导出字段
+export const GASMONTH_EXPORT_COMMON = [
+  '年月',
+  '所属车辆',
+  '卡号',
+  '付款方式',
+  '交易类型',
+  '品种',
+  '交易时间',
+  '油价',
+  '加油量',
+  '金额/积分',
+  '卡内余额',
+  '奖励积分',
+  '数据来源',
+  '备注',
+  '操作人',
+];
+export const cardStatusColor = {
+  正常: '#87d068',
+  挂失: '#fbb581',
+  注销: '#f50',
+};
+export const saleCompanyColor = {
+  中石化: '#88cf65',
+  中石油: '#ff5c24',
+  其他: 'default',
+};
+export const paymentMethodColor = {
+  中石化卡支付: '#101010',
+  中石油卡支付: '#101010',
+  现金支付: '#b7003b',
+  积分支付: '#098209',
+};
+export const transactionTypeColor = {
+  充值: '#098209',
+  扣减: '#101010',
+  消费: '#b7003b',
+};
+// 加油记录明细页面显示列
+export const gasRecordDisplayColumns = [
+  {
+    key: 'yearMonth',
+    title: '月份',
+    description: '',
+    exportTitle: '月份',
+  },
+  {
+    key: 'plateNumber',
+    title: '所属车辆',
+    description: '',
+    exportTitle: '所属车辆',
+  },
+  {
+    key: 'carTypeDesc',
+    title: '车型',
+    description: '',
+    exportTitle: '车型',
+  },
+  {
+    key: 'cardNo',
+    title: '卡号',
+    description: '',
+    exportTitle: '卡号',
+  },
+  {
+    key: 'fuelTime',
+    title: '加油时间',
+    description: '',
+    exportTitle: '加油时间',
+  },
+  {
+    key: 'fuelCity',
+    title: '加油城市',
+    description: '',
+    exportTitle: '加油城市',
+  },
+  {
+    key: 'fuelStation',
+    title: '加油站名称',
+    description: '',
+    exportTitle: '加油站名称',
+  },
+  {
+    key: 'fuelVolume',
+    title: '加油量（升）',
+    description: '',
+    exportTitle: '加油量（升）',
+  },
+  {
+    key: 'fuelType',
+    title: '品种',
+    description: '',
+    exportTitle: '品种',
+  },
+  {
+    key: 'unitPrice',
+    title: '单价（元/升）',
+    description: '',
+    exportTitle: '单价（元/升）',
+  },
+  {
+    key: 'amount',
+    title: '金额（元）',
+    description: '',
+    exportTitle: '金额（元）',
+  },
+  {
+    key: 'paymentMethod',
+    title: '付款方式',
+    description: '',
+    exportTitle: '付款方式',
+  },
+  {
+    key: 'systemAutoRead',
+    title: '系统自动读取',
+    description: '',
+    exportTitle: '系统自动读取',
+  },
+  {
+    key: 'remark',
+    title: '备注',
+    description: '',
+    exportTitle: '备注',
+  },
+  {
+    key: 'createTime',
+    title: '创建时间',
+    description: '',
+    exportTitle: '创建时间',
+  },
+];
+// 过路费记录明细
+export const roadTollDisplayColumns = [
+  {
+    key: 'yearMonth',
+    title: '月份',
+    description: '',
+    exportTitle: '月份',
+  },
+  {
+    key: 'plateNumber',
+    title: '所属车辆',
+    description: '',
+    exportTitle: '所属车辆',
+  },
+  {
+    key: 'carTypeDesc',
+    title: '车型',
+    description: '',
+    exportTitle: '车型',
+  },
+  {
+    key: 'cardNo',
+    title: '卡号',
+    description: '',
+    exportTitle: '卡号',
+  },
+  {
+    key: 'transportOrderNo',
+    title: '关联运输单',
+    description: '',
+    exportTitle: '关联运输单',
+  },
+  {
+    key: 'stationName',
+    title: '过路费起止站点',
+    description: '',
+    exportTitle: '过路费起止站点',
+  },
+  {
+    key: 'heavyVehicleToll',
+    title: '重车过路费',
+    description: '',
+    exportTitle: '重车过路费',
+  },
+  {
+    key: 'heavyVehicleTransTime',
+    title: '重车交易时间',
+    description: '',
+    exportTitle: '重车交易时间',
+  },
+  {
+    key: 'emptyToll',
+    title: '空车过路费',
+    description: '',
+    exportTitle: '空车过路费',
+  },
+  {
+    key: 'emptyTransTime',
+    title: '空车交易时间',
+    description: '',
+    exportTitle: '空车交易时间',
+  },
+  {
+    key: 'amount',
+    title: '总金额（元）',
+    description: '',
+    exportTitle: '总金额（元）',
+  },
+  {
+    key: 'paymentMethod',
+    title: '付款方式',
+    description: '',
+    exportTitle: '付款方式',
+  },
+
+  {
+    key: 'remark',
+    title: '备注',
+    description: '',
+    exportTitle: '备注',
+  },
+  {
+    key: 'createTime',
+    title: '创建时间',
+    description: '',
+    exportTitle: '创建时间',
+  },
+];
+// 油卡交易明细显示列
+export const gasCardMonthDisplayColumns = [
+  {
+    key: 'yearMonth',
+    title: '月份',
+    description: '',
+    exportTitle: '年月',
+  },
+
+  {
+    key: 'plateNumber',
+    title: '所属车辆',
+    description: '',
+    exportTitle: '所属车辆',
+  },
+
+  {
+    key: 'cardNo',
+    title: '卡号',
+    description: '',
+    exportTitle: '卡号',
+  },
+
+  {
+    key: 'operatorName',
+    title: '操作人',
+    description: '',
+    exportTitle: '操作人',
+  },
+  {
+    key: 'paymentMethodCode',
+    title: '付款方式',
+    description: '',
+    exportTitle: '付款方式',
+  },
+  {
+    key: 'transTypeCode',
+    title: '交易类型',
+    description: '',
+    exportTitle: '交易类型',
+  },
+  {
+    key: 'fuelTypeCode',
+    title: '品种',
+    description: '',
+    exportTitle: '品种',
+  },
+  {
+    key: 'transTime',
+    title: '交易时间',
+    description: '',
+    exportTitle: '交易时间',
+  },
+  {
+    key: 'unitPrice',
+    title: '油价',
+    description: '',
+    exportTitle: '油价',
+  },
+  {
+    key: 'fuelVolume',
+    title: '加油量',
+    description: '',
+    exportTitle: '加油量',
+  },
+  {
+    key: 'amount',
+    title: '金额',
+    description: '',
+    exportTitle: '金额',
+  },
+  {
+    key: 'cardBalance',
+    title: '卡内余额',
+    description: '',
+    exportTitle: '卡内余额',
+  },
+  {
+    key: 'rewardPoints',
+    title: '奖励积分',
+    description: '',
+    exportTitle: '奖励积分',
+  },
+  {
+    key: 'dataSourceCode',
+    title: '数据来源',
+    description: '',
+    exportTitle: '数据来源',
+  },
+  {
+    key: 'remark',
+    title: '备注',
+    description: '',
+    exportTitle: '备注',
+  },
+  {
+    key: 'createTime',
+    title: '创建时间',
+    description: '',
+    exportTitle: '创建时间',
+  },
+];
+// 过路费分析显示列
+export const tollAnalysisDisplayColumns = [
+  {
+    key: 'yearMonth',
+    title: '月份',
+    description: '',
+    exportTitle: '月份',
+  },
+  {
+    key: 'plateNumber',
+    title: '所属车辆',
+    description: '',
+    exportTitle: '所属车辆',
+  },
+  {
+    key: 'carTypeDesc',
+    title: '车型',
+    description: '',
+    exportTitle: '车型',
+  },
+  {
+    key: 'orderTypeDesc',
+    title: '业务类型',
+    description: '',
+    exportTitle: '业务类型',
+  },
+  {
+    key: 'etcAmountImport',
+    title: 'ETC消费金额-人工导入',
+    description: '',
+    exportTitle: 'ETC消费金额-人工导入',
+  },
+  {
+    key: 'etcAmountCalc',
+    title: 'ETC消费金额-系统计算',
+    description: '',
+    exportTitle: 'ETC消费金额-系统计算',
+  },
+  {
+    key: 'etcAmountCorrect',
+    title: '人工修正ETC',
+    description: '',
+    exportTitle: '人工修正ETC',
+  },
+  {
+    key: 'etcAmountLast',
+    title: '修正后ETC卡消费金额',
+    description: '',
+    exportTitle: '修正后ETC卡消费金额',
+  },
+  {
+    key: 'cashAmountImport',
+    title: '现金消费金额-人工导入',
+    description: '',
+    exportTitle: '现金消费金额-人工导入',
+  },
+  {
+    key: 'cashAmountCalc',
+    title: '现金消费金额-系统计算',
+    description: '',
+    exportTitle: '现金消费金额-系统计算',
+  },
+  {
+    key: 'cashAmountCorrect',
+    title: '人工修正现金',
+    description: '',
+    exportTitle: '人工修正现金',
+  },
+  {
+    key: 'cashAmountLast',
+    title: '修正后现金消费金额',
+    description: '',
+    exportTitle: '修正后现金消费金额',
+  },
+  {
+    key: 'mileage',
+    title: '码表公里数',
+    description: '',
+    exportTitle: '码表公里数',
+  },
+  {
+    key: 'unitCost',
+    title: '单位ETC成本',
+    description: '',
+    exportTitle: '单位ETC成本',
+  },
+  {
+    key: 'operatorName',
+    title: '操作人',
+    description: '',
+    exportTitle: '操作人',
+  },
+  {
+    key: 'remark',
+    title: '备注',
+    description: '',
+    exportTitle: '备注',
+  },
+  {
+    key: 'createTime',
+    title: '创建时间',
+    description: '',
+    exportTitle: '创建时间',
+  },
+];
+export const CARCENTER_EXPORT_TOLL_ANALYSIS = [
+  '月份',
+  '车牌号码',
+  '车型',
+  '运输类型',
+  'ETC消费金额-人工导入',
+  'ETC消费金额-系统计算',
+  '人工修正ETC',
+  '修正后ETC卡消费金额',
+  '现金消费金额-人工导入',
+  '现金消费金额-系统计算',
+  '人工修正现金',
+  '修正后现金消费金额',
+  '码表公里数',
+  '单位ETC成本',
+  '备注',
+  '操作人',
+  '创建时间',
 ];
