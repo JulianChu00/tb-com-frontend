@@ -43,7 +43,13 @@ import {
   customerFeedManuallyModify,
   modifyCostCenter,
 } from '@/services/Expense';
-import { getDQCheck, getDQCWBCheck, DEFAULT_FORMAT, combinationParams } from '../../expense/util';
+import {
+  getDQCheck,
+  getDQCWBCheck,
+  DEFAULT_FORMAT,
+  combinationParams,
+  getDownLoadName,
+} from '../../expense/util';
 import { getCarList, getCompanyOrigin } from '@/services/Basic';
 import { queryAllCompany } from '@/services/Freight';
 import { getRolesAuthority } from '@/utils/utils';
@@ -408,11 +414,17 @@ function FeedTable(props: any, ref: any) {
         columnList: new_list,
       };
     }
+    const bizTypeCodeList = queryParams.bizTypeCodeList || [];
+    const orderTypeName = orderTypeList
+      .filter((v) => bizTypeCodeList.some((val) => val === v.dictValue))
+      .map((it) => it.dictLabel);
+    const orderType = orderTypeName.length ? orderTypeName.join('、') : '饲料';
+
     exportData(
       '/logistics/settle/customer/feed/batchExport',
       { ...params },
       setExportLoading,
-      `大区中心结算-饲料结算单-${getCurrentDate('MMDD')}.xlsx`,
+      getDownLoadName(orderType, '大区-中心'),
       'post',
     );
   };

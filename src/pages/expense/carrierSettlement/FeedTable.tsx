@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2024-01-10 17:05:38
+ * @LastEditTime: 2024-01-22 15:29:55
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Form, InputRef } from 'antd';
@@ -60,7 +60,14 @@ import {
   carrierFeedResetSettlement,
   carrierFeedSapSaveNoSettle,
 } from '@/services/Expense';
-import { getSLCheck, getCWBCheck, DEFAULT_FORMAT, getTime, combinationParams } from '../util';
+import {
+  getSLCheck,
+  getCWBCheck,
+  DEFAULT_FORMAT,
+  getTime,
+  combinationParams,
+  getDownLoadName,
+} from '../util';
 import { getCarList, getCompanyOrigin } from '@/services/Basic';
 import { queryAllCompany } from '@/services/Freight';
 import { carrierFeedDisplayColumns, DATE_RANGE, SETTLE_EXPORT_CARRIER_FEED } from '@/utils/common';
@@ -388,11 +395,17 @@ function FeedTable(props: any, ref: any) {
         columnList: new_list,
       };
     }
+    const bizTypeCodeList = queryParams.bizTypeCodeList || [];
+    const orderTypeName = orderTypeList
+      .filter((v) => bizTypeCodeList.some((val) => val === v.dictValue))
+      .map((it) => it.dictLabel);
+    const orderType = orderTypeName.length ? orderTypeName.join('、') : '饲料';
+
     exportData(
       '/logistics/settle/carrier/feed/batchExport',
       { ...params },
       setExportLoading,
-      `承运商-饲料结算单-${getCurrentDate('MMDD')}.xlsx`,
+      getDownLoadName(orderType, '承运商'),
       'post',
     );
   };

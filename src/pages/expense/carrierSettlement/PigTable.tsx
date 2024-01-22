@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-04-21 14:39:45
- * @LastEditTime: 2024-01-17 15:54:40
+ * @LastEditTime: 2024-01-22 15:28:06
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Form, InputRef } from 'antd';
@@ -57,7 +57,14 @@ import {
   carrierPigResetSettlement,
   carrierPigSapSaveNoSettle,
 } from '@/services/Expense';
-import { getSZCheck, getCWBCheck, DEFAULT_FORMAT, combinationParams, getTime } from '../util';
+import {
+  getSZCheck,
+  getCWBCheck,
+  DEFAULT_FORMAT,
+  combinationParams,
+  getTime,
+  getDownLoadName,
+} from '../util';
 import { getCarList, getCompanyOrigin } from '@/services/Basic';
 import { queryAllCompany } from '@/services/Freight';
 import UploadFile from '../../basicManage/driverManage/UploadFile';
@@ -481,15 +488,20 @@ function PigTable(props: any, ref: any) {
         columnList: new_list,
       };
     }
-
+    const bizTypeCodeList = queryParams.bizTypeCodeList || [];
+    const orderTypeName = orderTypeList
+      .filter((v) => bizTypeCodeList.some((val) => val === v.dictValue))
+      .map((it) => it.dictLabel);
+    const orderType = orderTypeName.length ? orderTypeName.join('、') : '猪只';
     exportData(
       '/logistics/settle/carrier/pig/batchExport',
       { ...params },
       setExportLoading,
-      `承运商-生猪结算单-${getCurrentDate('MMDD')}.xlsx`,
+      getDownLoadName(orderType, '承运商'),
       'post',
     );
   };
+
   // 综合部核对完成
   const handleCompositeSubmit = (record: any) => {
     setLoading(true);
@@ -2289,7 +2301,7 @@ function PigTable(props: any, ref: any) {
   const abnormaModalProps = {
     abnormalVisible,
     setAbnormalVisible,
-    orderTypeList
+    orderTypeList,
   };
   return (
     <GridContent>
