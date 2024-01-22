@@ -460,8 +460,8 @@ export default function Index(props: any) {
     let newParams = {
       pageNum: 1,
       pageSize: 99999999999,
-      createTimeStart: createTime ? moment(createTime[0]).format('YYYY-MM-DD') : '',
-      createTimeEnd: createTime ? moment(createTime[1]).format('YYYY-MM-DD') : '',
+      createTimeStart: createTime ? moment(createTime[0]).format('YYYY-MM-DD 00:00:00') : '',
+      createTimeEnd: createTime ? moment(createTime[1]).format('YYYY-MM-DD 23:59:59') : '',
       yearMonthStart: yearMonth ? moment(yearMonth[0]).format('YYYY-MM') : '',
       yearMonthEnd: yearMonth ? moment(yearMonth[1]).format('YYYY-MM') : '',
       stationName: fuelStation,
@@ -528,8 +528,8 @@ export default function Index(props: any) {
           delete params.current;
           const new_params = {
             ...rest,
-            createTimeStart: createTime ? moment(createTime[0]).format('YYYY-MM-DD') : '',
-            createTimeEnd: createTime ? moment(createTime[1]).format('YYYY-MM-DD') : '',
+            createTimeStart: createTime ? moment(createTime[0]).format('YYYY-MM-DD 00:00:00') : '',
+            createTimeEnd: createTime ? moment(createTime[1]).format('YYYY-MM-DD 23:59:59') : '',
             yearMonthStart: yearMonth ? moment(yearMonth[0]).format('YYYY-MM') : '',
             yearMonthEnd: yearMonth ? moment(yearMonth[1]).format('YYYY-MM') : '',
             stationName: fuelStation,

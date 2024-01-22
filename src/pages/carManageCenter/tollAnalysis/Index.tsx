@@ -3,7 +3,7 @@
  * @Description: 过路费记录明细
  * @Autor: zsf
  * @Date: 2023-12-21 14:12:06
- * @LastEditTime: 2024-01-19 11:59:37
+ * @LastEditTime: 2024-01-22 10:55:40
  */
 import React, { useEffect, useState, useRef } from 'react';
 import ProTable from '@ant-design/pro-table';
@@ -699,8 +699,8 @@ export default function Index() {
     const queryParams = {
       yearMonthBegin: yearMonth ? moment(yearMonth[0]).format('YYYY-MM') : '',
       yearMonthEnd: yearMonth ? moment(yearMonth[1]).format('YYYY-MM') : '',
-      createTimeBegin: createTime ? moment(createTime[0]).format('YYYY-MM-DD') : '',
-      createTimeEnd: createTime ? moment(createTime[1]).format('YYYY-MM-DD') : '',
+      createTimeBegin: createTime ? moment(createTime[0]).format('YYYY-MM-DD 00:00:00') : '',
+      createTimeEnd: createTime ? moment(createTime[1]).format('YYYY-MM-DD 23:59:59') : '',
       ...restParams,
       pageNum: newPageNum || pageNum,
       pageSize: newPageSize || pageSize,
