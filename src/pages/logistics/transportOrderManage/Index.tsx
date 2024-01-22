@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2024-01-04 16:24:34
+ * @LastEditTime: 2024-01-22 17:16:04
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -274,6 +274,12 @@ export default function Index(props: any) {
       formParams.unLoadingEndTime =
         getFormatDate(formParams.unLoadingTime[1], 'YYYY-MM-DD') + ' 23:59:59';
     }
+    if (formParams.loadingTime) {
+      formParams.loadingStartTime =
+        getFormatDate(formParams.loadingTime[0], 'YYYY-MM-DD') + ' 00:00:00';
+      formParams.loadingEndTime =
+        getFormatDate(formParams.loadingTime[1], 'YYYY-MM-DD') + ' 23:59:59';
+    }
     if (formParams.orderType == '0') delete formParams.orderType;
     // if (formParams.unLoadingPlace) {
     //   formParams.unloadingFarm = formParams.unLoadingPlace.toString();
@@ -288,6 +294,7 @@ export default function Index(props: any) {
     if (deptNo) formParams.deptNo = deptNo;
     delete formParams.createTime;
     delete formParams.unLoadingTime;
+    delete formParams.loadingTime;
     // delete formParams.unLoadingPlace;
 
     if (operationStatus !== 'all') {
@@ -491,6 +498,12 @@ export default function Index(props: any) {
               params.unLoadingEndTime =
                 getFormatDate(params.unLoadingTime[1], 'YYYY-MM-DD') + ' 23:59:59';
             }
+            if (params.loadingTime) {
+              params.loadingStartTime =
+                getFormatDate(params.loadingTime[0], 'YYYY-MM-DD') + ' 00:00:00';
+              params.loadingEndTime =
+                getFormatDate(params.loadingTime[1], 'YYYY-MM-DD') + ' 23:59:59';
+            }
             if (params.manageCompanyCodeList) {
               params.manageCompanyCodeList = params.manageCompanyCodeList.join(',');
             }
@@ -504,6 +517,7 @@ export default function Index(props: any) {
             if (deptNo) params.deptNo = deptNo;
             delete params.createTime;
             delete params.unLoadingTime;
+            delete params.loadingTime;
             const orderTypeValue = formProps.form?.getFieldValue('orderType');
             return [
               ...dom,
@@ -887,16 +901,14 @@ export default function Index(props: any) {
               disabled: hasRole('zcnq'),
             },
           },
-          createTime: {
-            title: '创建时间',
+          loadingTime: {
+            title: '装货时间',
             ellipsis: true,
             width: 150,
             valueType: 'dateRange',
-            fieldProps: {
-              ranges: { ...DATE_RANGE },
-            },
-            initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
+            ranges: { ...DATE_RANGE },
           },
+
           unLoadingTime: {
             title: '卸货时间',
             ellipsis: true,
@@ -922,11 +934,22 @@ export default function Index(props: any) {
           //   width: 150,
           //   ellipsis: true,
           // },
+          createTime: {
+            title: '创建时间',
+            ellipsis: true,
+            width: 150,
+            valueType: 'dateRange',
+            fieldProps: {
+              ranges: { ...DATE_RANGE },
+            },
+            initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
+          },
           carrierName: {
             // 自己扩展的字段，主要用于筛选，不在列表中显示
             title: '承运商',
             width: 150,
             ellipsis: true,
+            search: false,
             renderFormItem: () => {
               return (
                 <Select
