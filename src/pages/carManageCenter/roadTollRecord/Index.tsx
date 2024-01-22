@@ -3,7 +3,7 @@
  * @Description: 过路费记录明细
  * @Autor: zsf
  * @Date: 2023-12-21 14:12:06
- * @LastEditTime: 2024-01-19 11:42:53
+ * @LastEditTime: 2024-01-22 10:54:36
  */
 import React, { useEffect, useState, useRef } from 'react';
 import type { ActionType } from '@ant-design/pro-table';
@@ -14,7 +14,13 @@ import { Button, Popconfirm, Space, Tooltip, Transfer, Image, message, Table } f
 import { SettingOutlined } from '@ant-design/icons';
 import AddForm from './AddForm';
 import { getEtcTollRecordList } from '@/services/CarCenter';
-import { getFormatDate, exportData, getCurrentDate, hideColumns, limitTwoDecimal } from '@/utils/utils';
+import {
+  getFormatDate,
+  exportData,
+  getCurrentDate,
+  hideColumns,
+  limitTwoDecimal,
+} from '@/utils/utils';
 import { getCarList } from '@/services/Basic';
 import { roadTollDisplayColumns } from '@/utils/common';
 import { dynamicTableSave, listByTableName } from '@/services/Logistics';
@@ -108,7 +114,7 @@ export default function Index() {
                   fontWeight: value !== '-' && value !== '合计' ? 600 : 500,
                 }}
               >
-                {value == '合计'?'合计':limitTwoDecimal(value ?? 0) || '-'}
+                {value == '合计' ? '合计' : limitTwoDecimal(value ?? 0) || '-'}
               </span>
             </Table.Summary.Cell>
           ))}
@@ -122,7 +128,7 @@ export default function Index() {
       key: 'yearMonth',
       dataIndex: 'yearMonth',
       width: 120,
-      align:'center',
+      align: 'center',
       ellipsis: true,
       valueType: 'dateRange',
       fieldProps: {
@@ -144,7 +150,7 @@ export default function Index() {
       dataIndex: 'plateNumber',
       width: 120,
       ellipsis: true,
-      align:'center',
+      align: 'center',
       valueType: 'select',
       hideInTable: hideColumns(displayColumns, 'plateNumber'),
 
@@ -166,7 +172,7 @@ export default function Index() {
       search: false,
       dataIndex: 'carTypeDesc',
       width: 120,
-      align:'center',
+      align: 'center',
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'carTypeDesc'),
     },
@@ -175,7 +181,7 @@ export default function Index() {
       key: 'cardNo',
       dataIndex: 'cardNo',
       width: 120,
-      align:'center',
+      align: 'center',
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'cardNo'),
     },
@@ -183,7 +189,7 @@ export default function Index() {
       title: '关联运输单',
       key: 'transportOrderNo',
       search: false,
-      align:'center',
+      align: 'center',
       dataIndex: 'transportOrderNo',
       width: 200,
       ellipsis: true,
@@ -192,7 +198,7 @@ export default function Index() {
     {
       title: '过路费起止站点',
       key: 'stationName',
-      align:'center',
+      align: 'center',
       dataIndex: 'stationName',
       formItemProps: { label: '站点' },
       width: 200,
@@ -219,9 +225,9 @@ export default function Index() {
 
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'heavyVehicleToll'),
-      render:(_,{heavyVehicleToll})=>{
-        return <span>{limitTwoDecimal(heavyVehicleToll ?? 0)}</span>
-      }
+      render: (_, { heavyVehicleToll }) => {
+        return <span>{limitTwoDecimal(heavyVehicleToll ?? 0)}</span>;
+      },
     },
     {
       title: '重车交易时间',
@@ -229,7 +235,7 @@ export default function Index() {
       search: false,
       dataIndex: 'heavyVehicleTransTime',
       width: 120,
-      align:'center',
+      align: 'center',
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'heavyVehicleTransTime'),
 
@@ -254,9 +260,9 @@ export default function Index() {
       align: 'right',
 
       hideInTable: hideColumns(displayColumns, 'emptyToll'),
-      render:(_,{emptyToll})=>{
-        return <span>{limitTwoDecimal(emptyToll ?? 0)}</span>
-      }
+      render: (_, { emptyToll }) => {
+        return <span>{limitTwoDecimal(emptyToll ?? 0)}</span>;
+      },
     },
     {
       title: '空车交易时间',
@@ -264,7 +270,7 @@ export default function Index() {
       search: false,
       dataIndex: 'emptyTransTime',
       width: 120,
-      align:'center',
+      align: 'center',
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'emptyTransTime'),
 
@@ -288,7 +294,7 @@ export default function Index() {
       width: 120,
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'amount'),
-      render: (text: number, {amount}) => {
+      render: (text: number, { amount }) => {
         return (
           <span
             style={{
@@ -309,7 +315,7 @@ export default function Index() {
       width: 120,
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'paymentMethod'),
-      align:'center',
+      align: 'center',
 
       fieldProps: {
         options: paymentMethodOption,
@@ -324,7 +330,7 @@ export default function Index() {
       key: 'remark',
       search: false,
       dataIndex: 'remark',
-      align:'center',
+      align: 'center',
       width: 120,
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'remark'),
@@ -333,7 +339,7 @@ export default function Index() {
       title: '创建时间',
       key: 'createTime',
       dataIndex: 'createTime',
-      align:'center',
+      align: 'center',
       valueType: 'dateRange',
       width: 120,
       ellipsis: true,
@@ -389,8 +395,8 @@ export default function Index() {
       ...rest,
       pageNum: 1,
       pageSize: 99999999999,
-      createTimeStart: createTime ? createTime[0] : '',
-      createTimeEnd: createTime ? createTime[1] : '',
+      createTimeStart: createTime ? moment(createTime[0]).format('YYYY-MM-DD 00:00:00') : '',
+      createTimeEnd: createTime ? moment(createTime[1]).format('YYYY-MM-DD 23:59:59') : '',
       yearMonthStart: yearMonth ? moment(yearMonth[0]).format('YYYY-MM') : '',
       yearMonthEnd: yearMonth ? moment(yearMonth[1]).format('YYYY-MM') : '',
 
@@ -454,8 +460,8 @@ export default function Index() {
           delete params.current;
           const new_params = {
             ...rest,
-            createTimeStart: createTime ? createTime[0] : '',
-            createTimeEnd: createTime ? createTime[1] : '',
+            createTimeStart: createTime ? moment(createTime[0]).format('YYYY-MM-DD 00:00:00') : '',
+            createTimeEnd: createTime ? moment(createTime[1]).format('YYYY-MM-DD 23:59:59') : '',
             yearMonthStart: yearMonth ? moment(yearMonth[0]).format('YYYY-MM') : '',
             yearMonthEnd: yearMonth ? moment(yearMonth[1]).format('YYYY-MM') : '',
 
