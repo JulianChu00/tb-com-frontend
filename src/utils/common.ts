@@ -2335,6 +2335,12 @@ export const etcMonthSettleDisplayColumns = [
     exportTitle: '备注',
   },
   {
+    key: 'operatorName',
+    title: '操作人',
+    description: '',
+    exportTitle: '操作人',
+  },
+  {
     key: 'createTime',
     title: '创建时间',
     description: '',
@@ -2749,6 +2755,7 @@ export const ETC_MONTH_SETTLE_EXPORT_COMMON = [
   '余额（元）',
   '数据来源',
   '备注',
+  '操作人',
   '创建时间',
 ];
 /** 油耗分析导出模板 */

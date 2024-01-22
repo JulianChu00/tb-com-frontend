@@ -49,12 +49,15 @@ import {
   delEtcCard,
   delEtcTollSettleTransList,
   editEtcTollSettleTransList,
+  etcSettleTransUpload,
+  etcSettleTransUploadDataSave,
   getEtcTollSettleTransList,
 } from '@/services/CarCenter';
 import { cloneDeep, differenceBy, differenceWith, filter } from 'lodash';
 import { dynamicTableSave, listByTableName } from '@/services/Logistics';
 import type { TransferItem } from 'antd/lib/transfer';
 import type { ProFormInstance } from '@ant-design/pro-form';
+import EtcAbnormalModal from './AbnormalModal';
 const { confirm } = Modal;
 export default function Index(props: any) {
   const ref = useRef<ActionType>();
@@ -80,6 +83,8 @@ export default function Index(props: any) {
   const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
   const [yData, setYData] = useState(300); //table 纵向滚动距离
   const [importLoading, setImportLoading] = useState<any>(false); // 导入loading
+  const [abnormalData, setAbnormalData] = useState<any>(false); // 异常数据
+  const [abnormalVisible, setAbnormalVisible] = useState(false); //异常弹窗
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
     pageNum: 1,
@@ -190,15 +195,7 @@ export default function Index(props: any) {
       width: 120,
       ellipsis: true,
       align: 'center',
-    },
-    {
-      title: '操作人',
-      key: 'operatorName',
-      dataIndex: 'operatorName',
-      hideInTable: true,
-      width: 120,
-      ellipsis: true,
-      align: 'center',
+      search: false,
     },
     {
       title: '支付方式',
@@ -234,21 +231,21 @@ export default function Index(props: any) {
       align: 'center',
       hideInTable: hideColumns(displayColumns, 'transType'),
       render: (text: number, { id, transType, transTypeCode }) => {
-        if (id === editRowkey) {
-          return (
-            <Select
-              style={{ width: '100%' }}
-              placeholder="请选择"
-              value={transTypeCode ? String(transTypeCode) : null}
-              labelInValue
-              options={transTypeOptions}
-              fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
-              onChange={(value) => {
-                handleInputChange(value, 'transTypeCode', id);
-              }}
-            />
-          );
-        }
+        // if (id === editRowkey) {
+        //   return (
+        //     <Select
+        //       style={{ width: '100%' }}
+        //       placeholder="请选择"
+        //       value={transTypeCode ? String(transTypeCode) : null}
+        //       labelInValue
+        //       options={transTypeOptions}
+        //       fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
+        //       onChange={(value) => {
+        //         handleInputChange(value, 'transTypeCode', id);
+        //       }}
+        //     />
+        //   );
+        // }
         return <span style={{ color: transactionTypeColor[transType] }}>{transType}</span>;
       },
     },
@@ -351,13 +348,14 @@ export default function Index(props: any) {
     },
     {
       title: '数据来源',
-      key: 'dataSourceCode',
+      key: 'dataSourceCodes',
       dataIndex: 'dataSource',
       valueType: 'select',
       fieldProps: {
         options: dataSourceOptions,
         fieldNames: { label: 'dictLabel', value: 'dictValue' },
         showSearch: true,
+        mode: 'multiple',
         filterOption: (input, option) =>
           (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
       },
@@ -393,6 +391,15 @@ export default function Index(props: any) {
       ellipsis: true,
       align: 'center',
       hideInTable: hideColumns(displayColumns, 'remark'),
+    },
+    {
+      title: '操作人',
+      key: 'operatorName',
+      dataIndex: 'operatorName',
+      hideInTable: hideColumns(displayColumns, 'operatorName'),
+      width: 120,
+      ellipsis: true,
+      align: 'center',
     },
     {
       title: '创建时间',
@@ -486,7 +493,7 @@ export default function Index(props: any) {
         typeof formParams[key] === 'string' ? formParams[key].trim() : formParams[key];
     }
     // freightAttributionIdList
-    const { accountPeriod, createTime, ...restParams } = formParams;
+    const { accountPeriod, createTime, dataSourceCodes, ...restParams } = formParams;
     const { pageNum, pageSize } = pageParams;
     const newPageNum = pageProps?.pageNum;
     const newPageSize = pageProps?.pageSize;
@@ -498,6 +505,7 @@ export default function Index(props: any) {
       yearMonthEnd: accountPeriod && moment(accountPeriod[1]).format('YYYY-MM'),
       createTimeStart: createTime && moment(createTime[0]).format('YYYY-MM-DD') + ' 00:00:00',
       createTimeEnd: createTime && moment(createTime[1]).format('YYYY-MM-DD') + ' 23:59:59',
+      dataSourceCodes: dataSourceCodes?.toString(),
     };
     return queryParams;
   };
@@ -786,6 +794,7 @@ export default function Index(props: any) {
     accountBalance,
     dataSource,
     remark,
+    operatorName,
     createTime,
   }: any) => {
     const totalRenderList = [
@@ -817,6 +826,7 @@ export default function Index(props: any) {
       },
       { value: dataSource ?? '-', hideInTable: hideColumns(displayColumns, 'dataSource') },
       { value: remark ?? '-', hideInTable: hideColumns(displayColumns, 'remark') },
+      { value: operatorName ?? '-', hideInTable: hideColumns(displayColumns, 'operatorName') },
       {
         value: createTime ?? '-',
         hideInTable: hideColumns(displayColumns, 'createTime'),
@@ -862,29 +872,63 @@ export default function Index(props: any) {
   };
   const handleImportFile = (data: any) => {
     setImportLoading(true);
-    // fuelCardImport(data.formData)
-    //   .then((res: any) => {
-    //     if (res.code !== 200) {
-    //       message.error(res.msg);
-    //       return;
-    //     }
-    //     message.success('导入成功');
-    //     setUploadVisible(false);
-    //     refreshData();
-    //   })
-    //   .finally(() => setImportLoading(false));
+    etcSettleTransUpload(data.formData)
+      .then((res: any) => {
+        if (res?.code == 200) {
+          message.success('导入成功');
+          setUploadVisible(false);
+          refreshData();
+          return;
+        }
+        if (res?.data?.errorList?.length) {
+          message.error('导入数据存在异常');
+          setAbnormalData(res?.data || {});
+          setUploadVisible(false);
+          setAbnormalVisible(true);
+          return;
+        }
+        message.error(res.msg);
+      })
+      .finally(() => setImportLoading(false));
   };
+  const handleGoonImportFile = () => {
+    setImportLoading(true);
+    etcSettleTransUploadDataSave({
+      dataKey: abnormalData?.dataKey,
+      yearMonth: abnormalData?.yearMonth,
+    })
+      .then((res: any) => {
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        message.success(res.msg || '导入成功');
+        setAbnormalVisible(false);
+        refreshData();
+      })
+      .finally(() => setImportLoading(false));
+  };
+
   const uploadProps = {
     uploadType,
     uploadVisible,
+    importLoading,
     setUploadVisible,
     handleImportFile,
     configKey: 'etc_monthly_trans_import.excel',
+    accept: '.pdf',
   };
-
+  const abnormalModalProps = {
+    abnormalVisible,
+    abnormalData,
+    setAbnormalVisible,
+    handleGoonImportFile,
+    importLoading,
+  };
   return (
     <>
       {uploadVisible ? <UploadModal {...uploadProps} /> : ''}
+      {abnormalVisible ? <EtcAbnormalModal {...abnormalModalProps} /> : ''}
       <ProTable
         bordered
         columns={columns}

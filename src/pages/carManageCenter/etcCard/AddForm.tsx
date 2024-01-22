@@ -326,27 +326,33 @@ const AddForm: React.FC<addFromProps> = (props) => {
             </Form.Item>
           </Col>
           <Col span={12}>
-            <Form.Item
-              label="长期有效"
-              name="longTermFlag"
-              valuePropName="checked"
-              labelCol={{ span: 6 }}
-              wrapperCol={{ span: 18 }}
-            >
-              <Switch
-                checkedChildren="开启"
-                unCheckedChildren="关闭"
-                onChange={(check) => {
-                  setSwitchChange(check);
-                  const validityPeriod = form.getFieldValue('validityPeriod');
-                  if (!check) return;
-                  const start =
-                    validityPeriod?.[0]?.format('YYYY-MM-DD') || moment().format('YYYY-MM-DD');
-                  form.setFieldValue('validityPeriod', [moment(start), moment(start).add(99, 'y')]);
-                }}
-              />
-            </Form.Item>
-            <span style={{ color: 'red' }}>勾选长期有效，则有效期默认为99年</span>
+            <div style={{ display: 'flex', alignItems: 'center' }}>
+              <Form.Item
+                label="长期有效"
+                name="longTermFlag"
+                valuePropName="checked"
+                style={{ flex: 1, marginLeft: 26 }}
+              >
+                <Switch
+                  checkedChildren="开启"
+                  unCheckedChildren="关闭"
+                  onChange={(check) => {
+                    setSwitchChange(check);
+                    const validityPeriod = form.getFieldValue('validityPeriod');
+                    if (!check) return;
+                    const start =
+                      validityPeriod?.[0]?.format('YYYY-MM-DD') || moment().format('YYYY-MM-DD');
+                    form.setFieldValue('validityPeriod', [
+                      moment(start),
+                      moment(start).add(99, 'y'),
+                    ]);
+                  }}
+                />
+              </Form.Item>
+              <span style={{ color: 'red', margin: '0 0 24px 10px' }}>
+                勾选长期有效，则有效期默认为99年
+              </span>
+            </div>
           </Col>
         </Row>
         <Row>
