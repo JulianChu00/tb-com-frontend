@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-18 09:48:50
- * @LastEditTime: 2024-01-10 17:04:09
+ * @LastEditTime: 2024-01-22 16:19:25
  */
 import React, { useEffect, useState } from 'react';
 import { Button, Space, Modal, message, Tooltip, Popconfirm, Transfer, Tree, Switch } from 'antd';
@@ -665,6 +665,8 @@ export const RightNormalAction = (props: any) => {
       {isRegion ? (
         ''
       ) : (
+        // 大区-承运商-猪只；大区-承运商-饲料去掉规则表查看
+        fromType==='regionFeedCarrier' || fromType==='regionPigCarrier'?'':
         <span className={styles1.operateText} onClick={downloadFile}>
           结算规则表查看
         </span>
