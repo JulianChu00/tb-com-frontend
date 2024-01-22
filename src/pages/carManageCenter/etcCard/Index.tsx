@@ -123,8 +123,8 @@ export default function Index() {
     },
     {
       title: '持卡人',
-      key: 'cardholder',
-      dataIndex: 'cardholder',
+      key: 'mainDriver',
+      dataIndex: 'mainDriver',
       hideInTable: true,
       width: 120,
       ellipsis: true,

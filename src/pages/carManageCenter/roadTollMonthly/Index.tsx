@@ -195,15 +195,7 @@ export default function Index(props: any) {
       width: 120,
       ellipsis: true,
       align: 'center',
-    },
-    {
-      title: '操作人',
-      key: 'operatorName',
-      dataIndex: 'operatorName',
-      hideInTable: true,
-      width: 120,
-      ellipsis: true,
-      align: 'center',
+      search: false,
     },
     {
       title: '支付方式',
@@ -356,13 +348,14 @@ export default function Index(props: any) {
     },
     {
       title: '数据来源',
-      key: 'dataSourceCode',
+      key: 'dataSourceCodes',
       dataIndex: 'dataSource',
       valueType: 'select',
       fieldProps: {
         options: dataSourceOptions,
         fieldNames: { label: 'dictLabel', value: 'dictValue' },
         showSearch: true,
+        mode: 'multiple',
         filterOption: (input, option) =>
           (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
       },
@@ -398,6 +391,15 @@ export default function Index(props: any) {
       ellipsis: true,
       align: 'center',
       hideInTable: hideColumns(displayColumns, 'remark'),
+    },
+    {
+      title: '操作人',
+      key: 'operatorName',
+      dataIndex: 'operatorName',
+      hideInTable: hideColumns(displayColumns, 'operatorName'),
+      width: 120,
+      ellipsis: true,
+      align: 'center',
     },
     {
       title: '创建时间',
@@ -491,7 +493,7 @@ export default function Index(props: any) {
         typeof formParams[key] === 'string' ? formParams[key].trim() : formParams[key];
     }
     // freightAttributionIdList
-    const { accountPeriod, createTime, ...restParams } = formParams;
+    const { accountPeriod, createTime, dataSourceCodes, ...restParams } = formParams;
     const { pageNum, pageSize } = pageParams;
     const newPageNum = pageProps?.pageNum;
     const newPageSize = pageProps?.pageSize;
@@ -503,6 +505,7 @@ export default function Index(props: any) {
       yearMonthEnd: accountPeriod && moment(accountPeriod[1]).format('YYYY-MM'),
       createTimeStart: createTime && moment(createTime[0]).format('YYYY-MM-DD') + ' 00:00:00',
       createTimeEnd: createTime && moment(createTime[1]).format('YYYY-MM-DD') + ' 23:59:59',
+      dataSourceCodes: dataSourceCodes?.toString(),
     };
     return queryParams;
   };
@@ -791,6 +794,7 @@ export default function Index(props: any) {
     accountBalance,
     dataSource,
     remark,
+    operatorName,
     createTime,
   }: any) => {
     const totalRenderList = [
@@ -822,6 +826,7 @@ export default function Index(props: any) {
       },
       { value: dataSource ?? '-', hideInTable: hideColumns(displayColumns, 'dataSource') },
       { value: remark ?? '-', hideInTable: hideColumns(displayColumns, 'remark') },
+      { value: operatorName ?? '-', hideInTable: hideColumns(displayColumns, 'operatorName') },
       {
         value: createTime ?? '-',
         hideInTable: hideColumns(displayColumns, 'createTime'),
