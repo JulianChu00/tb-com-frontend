@@ -196,9 +196,10 @@ const AddForm: React.FC<addFromProps> = (props) => {
               rules={[{ pattern: /^[0-9]\d*$/, message: '请输入数字', required: true }]}
             >
               <InputNumber
+                stringMode
+                precision={0}
                 style={{ width: '100%' }}
                 controls={false}
-                precision={0}
                 maxLength={100}
                 placeholder="请输入"
               />
@@ -269,6 +270,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
               <InputNumber
                 style={{ width: '100%' }}
                 controls={false}
+                stringMode
                 precision={2}
                 placeholder="请输入金额，支持两位小数"
               />

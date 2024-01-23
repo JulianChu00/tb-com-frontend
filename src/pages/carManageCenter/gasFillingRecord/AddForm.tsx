@@ -333,6 +333,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                 rules={[{ required: true, pattern: /^\d+(\.\d{1,2})?$/, message: '支持2位小数' }]}
               >
                 <InputNumber
+                  stringMode
                   addonAfter="元"
                   maxLength={100}
                   controls={false}
