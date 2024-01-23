@@ -165,6 +165,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                 // rules={[{ message: '请输入卡号', required: true }]}
               >
                 <InputNumber
+                  stringMode
                   style={{ width: '100%' }}
                   controls={false}
                   precision={0}
@@ -220,6 +221,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                 placeholder="请输入"
                 controls={false}
                 precision={2}
+                stringMode
               />
             </Form.Item>
           </Col>
@@ -250,6 +252,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                 placeholder="请输入"
                 controls={false}
                 precision={2}
+                stringMode
               />
             </Form.Item>
           </Col>
