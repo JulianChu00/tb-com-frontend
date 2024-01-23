@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2024-01-22 17:16:04
+ * @LastEditTime: 2024-01-23 09:40:03
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -291,7 +291,8 @@ export default function Index(props: any) {
     formParams.pageSize = params.pageSize ? params.pageSize : 10;
     if (activeStatus != '0') formParams.status = activeStatus;
     if (carrierValue) formParams.carrierId = carrierValue;
-    if (deptNo) formParams.deptNo = deptNo;
+    if (formParams.deptNo) formParams.deptNo = formParams.deptNo.toString();
+
     delete formParams.createTime;
     delete formParams.unLoadingTime;
     delete formParams.loadingTime;
@@ -514,7 +515,8 @@ export default function Index(props: any) {
             params.unloadingFarm = unloadingFarm?.label;
             if (activeStatus != '0') params.status = activeStatus;
             if (carrierValue) params.carrierId = carrierValue;
-            if (deptNo) params.deptNo = deptNo;
+            if (params.deptNo) params.deptNo = params.deptNo.toString();
+
             delete params.createTime;
             delete params.unLoadingTime;
             delete params.loadingTime;
@@ -985,9 +987,13 @@ export default function Index(props: any) {
             align: 'center',
             hideInTable: true,
             dataIndex: 'deptNo',
-            formItemProps: { label: '组织&部门' },
+            formItemProps: { label: '大区' },
             valueType: 'select',
             valueEnum: formatDept(deptList),
+            fieldProps: {
+              mode: 'multiple',
+              maxTagCount: 2,
+            },
             /* renderFormItem: () => {
               return (
                 <div style={{ width: '100%' }}>

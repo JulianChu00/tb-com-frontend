@@ -3,15 +3,15 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2023-08-11 15:13:47
+ * @LastEditTime: 2024-01-23 10:02:24
  */
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Button, message, Tag } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
-import { fileTypeList, orderStatusList ,PAGE_PROPS} from '@/utils/common';
+import { fileTypeList, orderStatusList, PAGE_PROPS } from '@/utils/common';
 import { getFormatDate, exportData } from '@/utils/utils';
 import { getFileList } from '@/services/Logistics';
 import { useModel } from 'umi';
@@ -28,6 +28,7 @@ export default function FileManage(props: any) {
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [abnormalModalVisible, setAbnormalModalVisible] = useState(false); //异常数据弹窗
   const [selectItem, setSelectItem] = useState({}); //查看单个数据
+  const [fileUploadType, setFileUploadType] = useState([]); //文件类型
 
   const columns = [
     {
@@ -43,9 +44,18 @@ export default function FileManage(props: any) {
       ellipsis: true,
       dataIndex: 'fileType',
       valueType: 'select',
-      valueEnum: fileTypeList,
-      initialValue: '0',
       align: 'center',
+      fieldProps: {
+        showSearch: true,
+        options: fileUploadType,
+        fieldNames: {
+          allowClear: true,
+          label: 'dictLabel',
+          value: 'dictValue',
+        },
+        filterOption: (input, option) =>
+          (option?.dictLabel ?? '').toLowerCase().includes(input.toLowerCase()),
+      },
 
       renderText: (text: string, record: any) => {
         return <span>{record.fileTypeTxt}</span>;
@@ -198,6 +208,15 @@ export default function FileManage(props: any) {
     },
   ];
 
+  // 获取字典
+  const getListByDict = () => {
+    const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
+    const { file_upload_type = [] } = allDicts;
+    setFileUploadType(file_upload_type);
+  };
+  useEffect(() => {
+    getListByDict();
+  }, []);
   // 源文件/下载
   const handleExportSourceFile = (filePath: string, fileName: string) => {
     setExportLoading(true);
@@ -266,7 +285,6 @@ export default function FileManage(props: any) {
           return item;
         }}
         pagination={{ ...PAGE_PROPS }}
-
         scroll={{ x: 1200 }}
         search={{
           defaultCollapsed: false, //默认是否关闭 false:默认展开
