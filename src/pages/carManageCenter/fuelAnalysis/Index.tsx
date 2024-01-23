@@ -231,6 +231,7 @@ export default function Index() {
         if (id === editRowkey) {
           return (
             <InputNumber
+              stringMode
               style={{ width: '100%' }}
               placeholder="请输入"
               value={fuelVolume}
@@ -258,6 +259,7 @@ export default function Index() {
         if (id === editRowkey) {
           return (
             <InputNumber
+              stringMode
               style={{ width: '100%' }}
               placeholder="请输入"
               value={fuelConsumption}
@@ -339,6 +341,7 @@ export default function Index() {
         if (id === editRowkey) {
           return (
             <InputNumber
+              stringMode
               style={{ width: '100%' }}
               placeholder="请输入"
               value={fuelVolumeBegin}
@@ -376,6 +379,7 @@ export default function Index() {
         if (id === editRowkey) {
           return (
             <InputNumber
+              stringMode
               style={{ width: '100%' }}
               placeholder="请输入"
               value={fuelVolumeImport}
@@ -453,6 +457,7 @@ export default function Index() {
         if (id === editRowkey) {
           return (
             <InputNumber
+              stringMode
               style={{ width: '100%' }}
               placeholder="请输入"
               value={fuelVolumeCorrect}
@@ -500,6 +505,7 @@ export default function Index() {
         if (id === editRowkey) {
           return (
             <InputNumber
+              stringMode
               style={{ width: '100%' }}
               placeholder="请输入"
               value={fuelVolumeEnd}
@@ -527,6 +533,7 @@ export default function Index() {
         if (id === editRowkey) {
           return (
             <InputNumber
+              stringMode
               style={{ width: '100%' }}
               placeholder="请输入"
               value={mileageBegin}
@@ -554,6 +561,7 @@ export default function Index() {
         if (id === editRowkey) {
           return (
             <InputNumber
+              stringMode
               style={{ width: '100%' }}
               placeholder="请输入"
               value={mileageEnd}
@@ -628,6 +636,7 @@ export default function Index() {
         if (id === editRowkey) {
           return (
             <InputNumber
+              stringMode
               style={{ width: '100%' }}
               placeholder="请输入"
               value={petroChinaAmountImport}
@@ -678,6 +687,7 @@ export default function Index() {
         if (id === editRowkey) {
           return (
             <InputNumber
+              stringMode
               style={{ width: '100%' }}
               placeholder="请输入"
               value={petroChinaAmountCorrect}
@@ -732,6 +742,7 @@ export default function Index() {
         if (id === editRowkey) {
           return (
             <InputNumber
+              stringMode
               style={{ width: '100%' }}
               placeholder="请输入"
               value={sinopecAmountImport}
@@ -782,6 +793,7 @@ export default function Index() {
         if (id === editRowkey) {
           return (
             <InputNumber
+              stringMode
               style={{ width: '100%' }}
               placeholder="请输入"
               value={sinopecAmountCorrect}
@@ -836,6 +848,7 @@ export default function Index() {
         if (id === editRowkey) {
           return (
             <InputNumber
+              stringMode
               style={{ width: '100%' }}
               placeholder="请输入"
               value={cashAmountImport}
@@ -886,6 +899,7 @@ export default function Index() {
         if (id === editRowkey) {
           return (
             <InputNumber
+              stringMode
               style={{ width: '100%' }}
               placeholder="请输入"
               value={cashAmountCorrect}
@@ -938,6 +952,7 @@ export default function Index() {
         if (id === editRowkey) {
           return (
             <InputNumber
+              stringMode
               style={{ width: '100%' }}
               placeholder="请输入"
               value={pointsAmountImport}
@@ -988,6 +1003,7 @@ export default function Index() {
         if (id === editRowkey) {
           return (
             <InputNumber
+              stringMode
               style={{ width: '100%' }}
               placeholder="请输入"
               value={pointsAmountCorrect}
