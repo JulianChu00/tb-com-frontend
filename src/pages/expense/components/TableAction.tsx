@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-18 09:48:50
- * @LastEditTime: 2024-01-22 16:19:25
+ * @LastEditTime: 2024-01-23 10:41:16
  */
 import React, { useEffect, useState } from 'react';
 import { Button, Space, Modal, message, Tooltip, Popconfirm, Transfer, Tree, Switch } from 'antd';
@@ -376,14 +376,14 @@ export const LeftStatusAction = (props: any) => {
           {abnormalStatus == 1 ? '筛选异常数据' : '退出异常数据筛选'}
         </Button>
       ) : null}
-      <Button
+      {/* <Button
         className={styles.tableActionBtn}
         key="handle"
         type="primary"
         onClick={handleAbnormalData}
       >
         处理异常单据
-      </Button>
+      </Button> */}
       {rentalStatus && (userInfo?.userName == 'admin' || userInfo?.dept?.deptId == 201) ? (
         rentalStatus == 1 ? (
           <Button

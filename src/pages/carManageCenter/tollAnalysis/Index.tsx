@@ -225,8 +225,8 @@ export default function Index() {
       },
       render: (text: string, record: any) => {
         const { cardList } = record;
-        if(record.plateNumber==='小计'){
-          return <span>{record.plateNumber}</span>
+        if (record.plateNumber === '小计') {
+          return <span>{record.plateNumber}</span>;
         }
         return (
           <Tooltip
@@ -296,6 +296,7 @@ export default function Index() {
         if (id === editRowkey) {
           return (
             <InputNumber
+              stringMode
               value={etcAmountImport || 0}
               controls={false}
               precision={2}
@@ -338,6 +339,7 @@ export default function Index() {
         if (id === editRowkey) {
           return (
             <InputNumber
+              stringMode
               value={etcAmountCorrect || 0}
               controls={false}
               precision={2}
@@ -387,6 +389,7 @@ export default function Index() {
         if (id === editRowkey) {
           return (
             <InputNumber
+              stringMode
               value={cashAmountImport || 0}
               controls={false}
               precision={2}
@@ -428,6 +431,7 @@ export default function Index() {
         if (id === editRowkey) {
           return (
             <InputNumber
+              stringMode
               value={cashAmountCorrect || 0}
               controls={false}
               precision={2}
@@ -617,8 +621,8 @@ export default function Index() {
             [name]: val,
             etcAmountLast:
               name === 'etcAmountCorrect'
-                ? Number(val) + item.etcAmountImport
-                : Number(val) + item.etcAmountCorrect,
+                ? Number(val) + Number(item.etcAmountImport)
+                : Number(val) + Number(item.etcAmountCorrect),
             isEdit: currentRowInit && currentRowInit[name] !== val ? true : false,
           };
         }
@@ -632,8 +636,8 @@ export default function Index() {
             [name]: val,
             cashAmountLast:
               name === 'cashAmountCorrect'
-                ? Number(val) + item.cashAmountImport
-                : Number(val) + item.cashAmountCorrect,
+                ? Number(val) + Number(item.cashAmountImport)
+                : Number(val) + Number(item.cashAmountCorrect),
             isEdit: currentRowInit && currentRowInit[name] !== val ? true : false,
           };
         }
@@ -968,12 +972,12 @@ export default function Index() {
             <Button key="edit" type="primary" onClick={handleImport}>
               导入月度分析基础数据
             </Button>
-            <Button key="save" type="primary"  onClick={handleSave}>
+            <Button key="save" type="primary" onClick={handleSave}>
               保存数据
             </Button>
             <Button
               key="update"
-              type="primary" 
+              type="primary"
               onClick={handleUpdate}
               disabled={updateLoading}
               loading={updateLoading}

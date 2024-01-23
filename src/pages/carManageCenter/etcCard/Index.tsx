@@ -582,7 +582,8 @@ export default function Index() {
               style={{ width: 200 }}
               controls={false}
               precision={0}
-              maxLength={100}
+              min={0}
+              stringMode
               placeholder="请输入金额"
               addonAfter="元"
             />
