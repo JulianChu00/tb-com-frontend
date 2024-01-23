@@ -239,6 +239,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                 controls={false}
                 precision={0}
                 maxLength={100}
+                stringMode
                 placeholder="请输入卡号，长度100以内"
               />
             </Form.Item>
