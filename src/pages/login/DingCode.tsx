@@ -54,6 +54,9 @@ export default function DingCode(props: any) {
     }
   };
   const getDingCodeUrl2 = () => {
+    const URL = encodeURIComponent(`https://login.dingtalk.com/oauth2/auth?
+    redirect_uri=${REDIRECT_URI}&response_type=code&client_id=${APPID}&scope=openid&prompt=consent&state=PC `);
+
     window.DTFrameLogin(
       {
         id: 'login_container',
@@ -61,8 +64,8 @@ export default function DingCode(props: any) {
         height: '300',
       },
       {
-        redirect_uri: encodeURIComponent(REDIRECT_URI),
         client_id: APPID,
+        redirect_uri: encodeURIComponent(REDIRECT_URI),
         scope: 'openid',
         response_type: 'code',
         state: 'pc',
@@ -92,7 +95,7 @@ export default function DingCode(props: any) {
   };
 
   useEffect(() => {
-    getDingCodeUrl();
+    getDingCodeUrl2();
   }, []);
   return <div id="login_container" className={styles.dingCode}></div>;
 }
