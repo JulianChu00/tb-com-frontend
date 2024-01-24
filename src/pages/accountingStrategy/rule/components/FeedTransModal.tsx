@@ -140,6 +140,27 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       readonly: '所属大区',
     },
     {
+      title: '参考运距',
+      dataIndex: 'ckyj',
+      key: 'ckyj',
+      width: 140,
+      ellipsis: true,
+      align: 'center',
+      renderFormItem: ({ index }, { record }) => {
+        const ckyj = tableData[index]?.ckyj ?? 'readonly';
+        return ckyj !== 'readonly' || record.id.toString().indexOf('add') > -1 ? (
+          <InputNumber
+            controls={false}
+            precision={2}
+            min={0}
+            status={record.ckyj > -1 ? '' : 'error'}
+          />
+        ) : (
+          <span>{record.ckyj ?? '-'}</span>
+        );
+      },
+    },
+    {
       title: '承运商',
       dataIndex: 'carrierCode',
       key: 'carrierCode',
@@ -188,6 +209,15 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
           <span>{record.unitPrice ?? '-'}</span>
         );
       },
+    },
+    {
+      title: '标准线路',
+      dataIndex: 'bzxl',
+      key: 'bzxl',
+      width: 120,
+      ellipsis: true,
+      align: 'center',
+      readonly: '标准线路',
     },
     {
       title: '备注说明',

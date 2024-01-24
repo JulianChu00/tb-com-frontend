@@ -53,7 +53,14 @@ import NodeMsgModal from '../components/NodeMsgModal';
 import ManualCalculationModal from '../components/ManualCalculationModal';
 import { LeftStatusAction, RightNormalAction } from '../components/TableAction';
 import PaginationIndex from '../components/PaginationIndex';
-import { getSZCheck, getCWBCheck, DEFAULT_FORMAT, getTime, combinationParams } from '../util';
+import {
+  getSZCheck,
+  getCWBCheck,
+  DEFAULT_FORMAT,
+  getTime,
+  combinationParams,
+  getDownLoadName,
+} from '../util';
 import { customerPigDisplayColumns, DATE_RANGE, SETTLE_EXPORT_PIG_COMMON } from '@/utils/common';
 import { LoadingG } from '@/components/Loading';
 import { dynamicTableSave, getSapCostCenterList, listByTableName } from '@/services/Logistics';
@@ -462,11 +469,17 @@ function PigTable(props: any, ref: any) {
         columnList: new_list,
       };
     }
+    const bizTypeCodeList = queryParams.bizTypeCodeList || [];
+    const orderTypeName = orderTypeList
+      .filter((v) => bizTypeCodeList.some((val) => val === v.dictValue))
+      .map((it) => it.dictLabel);
+    const orderType = orderTypeName.length ? orderTypeName.join('、') : '猪只';
+
     exportData(
       '/logistics/settle/customer/pig/batchExport',
       { ...params },
       setExportLoading,
-      `客户-生猪结算单-${getCurrentDate('MMDD')}.xlsx`,
+      getDownLoadName(orderType, '客户'),
       'post',
     );
   };

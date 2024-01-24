@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2024-01-04 16:24:34
+ * @LastEditTime: 2024-01-23 11:01:28
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -235,10 +235,14 @@ export default function Index(props: any) {
   };
   const toTransportDetail = (transportOrderNo: any) => {
     sessionStorage.setItem('alive', '1');
-    history.push({
-      pathname: '/logistics/transportOrder/transportOrderDetail',
-      query: { transportOrderNo, from: 'transportOrder' },
-    });
+    window.open(
+      `${location.origin}/#/logistics/transportOrder/transportOrderDetail?transportOrderNo=${transportOrderNo}&from=transportOrder`,
+    );
+
+    // history.push({
+    //   pathname: '/logistics/transportOrder/transportOrderDetail',
+    //   query: { transportOrderNo, from: 'transportOrder' },
+    // });
   };
   // 更新运输单状态
   const updateStatus = async (
@@ -274,6 +278,12 @@ export default function Index(props: any) {
       formParams.unLoadingEndTime =
         getFormatDate(formParams.unLoadingTime[1], 'YYYY-MM-DD') + ' 23:59:59';
     }
+    if (formParams.loadingTime) {
+      formParams.loadingStartTime =
+        getFormatDate(formParams.loadingTime[0], 'YYYY-MM-DD') + ' 00:00:00';
+      formParams.loadingEndTime =
+        getFormatDate(formParams.loadingTime[1], 'YYYY-MM-DD') + ' 23:59:59';
+    }
     if (formParams.orderType == '0') delete formParams.orderType;
     // if (formParams.unLoadingPlace) {
     //   formParams.unloadingFarm = formParams.unLoadingPlace.toString();
@@ -285,9 +295,11 @@ export default function Index(props: any) {
     formParams.pageSize = params.pageSize ? params.pageSize : 10;
     if (activeStatus != '0') formParams.status = activeStatus;
     if (carrierValue) formParams.carrierId = carrierValue;
-    if (deptNo) formParams.deptNo = deptNo;
+    if (formParams.deptNo) formParams.deptNo = formParams.deptNo.toString();
+
     delete formParams.createTime;
     delete formParams.unLoadingTime;
+    delete formParams.loadingTime;
     // delete formParams.unLoadingPlace;
 
     if (operationStatus !== 'all') {
@@ -491,6 +503,12 @@ export default function Index(props: any) {
               params.unLoadingEndTime =
                 getFormatDate(params.unLoadingTime[1], 'YYYY-MM-DD') + ' 23:59:59';
             }
+            if (params.loadingTime) {
+              params.loadingStartTime =
+                getFormatDate(params.loadingTime[0], 'YYYY-MM-DD') + ' 00:00:00';
+              params.loadingEndTime =
+                getFormatDate(params.loadingTime[1], 'YYYY-MM-DD') + ' 23:59:59';
+            }
             if (params.manageCompanyCodeList) {
               params.manageCompanyCodeList = params.manageCompanyCodeList.join(',');
             }
@@ -501,9 +519,11 @@ export default function Index(props: any) {
             params.unloadingFarm = unloadingFarm?.label;
             if (activeStatus != '0') params.status = activeStatus;
             if (carrierValue) params.carrierId = carrierValue;
-            if (deptNo) params.deptNo = deptNo;
+            if (params.deptNo) params.deptNo = params.deptNo.toString();
+
             delete params.createTime;
             delete params.unLoadingTime;
+            delete params.loadingTime;
             const orderTypeValue = formProps.form?.getFieldValue('orderType');
             return [
               ...dom,
@@ -887,16 +907,14 @@ export default function Index(props: any) {
               disabled: hasRole('zcnq'),
             },
           },
-          createTime: {
-            title: '创建时间',
+          loadingTime: {
+            title: '装货时间',
             ellipsis: true,
             width: 150,
             valueType: 'dateRange',
-            fieldProps: {
-              ranges: { ...DATE_RANGE },
-            },
-            initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
+            ranges: { ...DATE_RANGE },
           },
+
           unLoadingTime: {
             title: '卸货时间',
             ellipsis: true,
@@ -922,11 +940,22 @@ export default function Index(props: any) {
           //   width: 150,
           //   ellipsis: true,
           // },
+          createTime: {
+            title: '创建时间',
+            ellipsis: true,
+            width: 150,
+            valueType: 'dateRange',
+            fieldProps: {
+              ranges: { ...DATE_RANGE },
+            },
+            initialValue: [moment().format('YYYY-MM') + '-01', moment().format('YYYY-MM-DD')],
+          },
           carrierName: {
             // 自己扩展的字段，主要用于筛选，不在列表中显示
             title: '承运商',
             width: 150,
             ellipsis: true,
+            search: false,
             renderFormItem: () => {
               return (
                 <Select
@@ -962,9 +991,13 @@ export default function Index(props: any) {
             align: 'center',
             hideInTable: true,
             dataIndex: 'deptNo',
-            formItemProps: { label: '组织&部门' },
+            formItemProps: { label: '大区' },
             valueType: 'select',
             valueEnum: formatDept(deptList),
+            fieldProps: {
+              mode: 'multiple',
+              maxTagCount: 2,
+            },
             /* renderFormItem: () => {
               return (
                 <div style={{ width: '100%' }}>
@@ -1033,6 +1066,7 @@ export default function Index(props: any) {
       <Modal
         title="异常情况"
         closable={true}
+        width="60%"
         // className={styles.btn}
         destroyOnClose={true}
         centered={true}
@@ -1047,8 +1081,8 @@ export default function Index(props: any) {
                 return (
                   <Image
                     key={val}
-                    width={100}
-                    height={100}
+                    width={300}
+                    height={300}
                     src={`${envHost}logistics/fileUploadBase/download?id=${val}`}
                   />
                 );
