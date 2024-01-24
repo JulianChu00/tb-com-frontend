@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2024-01-23 09:40:03
+ * @LastEditTime: 2024-01-23 11:01:28
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -235,10 +235,14 @@ export default function Index(props: any) {
   };
   const toTransportDetail = (transportOrderNo: any) => {
     sessionStorage.setItem('alive', '1');
-    history.push({
-      pathname: '/logistics/transportOrder/transportOrderDetail',
-      query: { transportOrderNo, from: 'transportOrder' },
-    });
+    window.open(
+      `${location.origin}/#/logistics/transportOrder/transportOrderDetail?transportOrderNo=${transportOrderNo}&from=transportOrder`,
+    );
+
+    // history.push({
+    //   pathname: '/logistics/transportOrder/transportOrderDetail',
+    //   query: { transportOrderNo, from: 'transportOrder' },
+    // });
   };
   // 更新运输单状态
   const updateStatus = async (
@@ -1062,6 +1066,7 @@ export default function Index(props: any) {
       <Modal
         title="异常情况"
         closable={true}
+        width="60%"
         // className={styles.btn}
         destroyOnClose={true}
         centered={true}
@@ -1076,8 +1081,8 @@ export default function Index(props: any) {
                 return (
                   <Image
                     key={val}
-                    width={100}
-                    height={100}
+                    width={300}
+                    height={300}
                     src={`${envHost}logistics/fileUploadBase/download?id=${val}`}
                   />
                 );

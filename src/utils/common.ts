@@ -3,11 +3,14 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-01-17 16:22:49
+ * @LastEditTime: 2024-01-24 09:28:14
  */
 import env from './env';
 import moment from 'moment';
 import { iframeSrcObj } from '@/utils/iframeUrl';
+// 钉钉扫码appid
+export const APPID = 'dingfhvorjzyfb2rdpna';
+export const REDIRECT_URI = 'http://test.tw.tianbang.com/#/login';
 // 表格对齐方式
 export const ALIGN = `center`;
 // 静态图片位置
@@ -133,6 +136,25 @@ export const carColorOption = [
   {
     value: 3,
     label: '绿色',
+  },
+];
+// 来源系统
+export const dataSourceOptions = [
+  {
+    value: '物流系统',
+    label: '物流系统',
+  },
+  {
+    value: '养殖系统',
+    label: '养殖系统',
+  },
+  {
+    value: '饲料系统',
+    label: '饲料系统',
+  },
+  {
+    value: '其他系统',
+    label: '其他系统',
   },
 ];
 /** 默认订单数据 */
@@ -2932,6 +2954,18 @@ export const gasRecordDisplayColumns = [
     title: '创建时间',
     description: '',
     exportTitle: '创建时间',
+  },
+  {
+    key: 'sqcl',
+    title: '申请处理',
+    description: '',
+    exportTitle: '申请处理',
+  },
+  {
+    key: 'sqly',
+    title: '申请理由',
+    description: '',
+    exportTitle: '申请理由',
   },
 ];
 // 过路费记录明细

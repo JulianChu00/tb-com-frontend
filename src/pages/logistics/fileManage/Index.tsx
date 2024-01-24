@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2024-01-23 10:02:24
+ * @LastEditTime: 2024-01-23 11:21:26
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -224,7 +224,7 @@ export default function FileManage(props: any) {
       fileName: fileName,
       url: encodeURI(filePath),
     };
-    exportData('/logistics/download/excel', params, setExportLoading, `${fileName}.xls`);
+    exportData('/logistics/download/excel', params, setExportLoading, `${fileName}`);
   };
   // 导出
   const handleExport = (record: any) => {

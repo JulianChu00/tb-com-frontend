@@ -12,6 +12,7 @@ import { history, useModel } from 'umi';
 import { queryCurrentUserMenus } from '@/services/Common';
 import { setToken } from '@/utils/session';
 import { encryption } from '@/utils/utils';
+import DingCode from './DingCode';
 
 const Login = (props: any) => {
   const { username } = history.location.query;
@@ -166,6 +167,7 @@ const Login = (props: any) => {
 
   return (
     <div className={styles.loginContent}>
+      <DingCode />
       {isNOPwd ? (
         <Spin tip="自动登录中..."></Spin>
       ) : (

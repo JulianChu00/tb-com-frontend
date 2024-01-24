@@ -1,20 +1,13 @@
-/*
- * @fileTile: 角色管理
- * @Description:
- * @Autor: zsf
- * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2023-08-11 15:26:48
- */
-
 import React, { useState, useRef, useEffect } from 'react';
-import { Button, Modal, message } from 'antd';
+import { Button, Modal, Space, message } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
-import { breedingRegionList, syncBreedingRegion } from '@/services/System';
+import { breedingRegionList, syncBreedingRegion, deleteBizParam } from '@/services/System';
 import moment from 'moment';
+import UpdateForm from './UpdateForm';
 import AddForm from './AddForm';
-import { PAGE_PROPS } from '@/utils/common';
+import { PAGE_PROPS, dataSourceOptions } from '@/utils/common';
 const { confirm } = Modal;
 
 export default function RoleManage() {
@@ -44,11 +37,8 @@ export default function RoleManage() {
       ellipsis: true,
       width: 50,
       dataIndex: 'dataSource',
-      valueEnum: {
-        all: { text: '全部' },
-        养殖系统: { text: '养殖系统' },
-        饲料系统: { text: '饲料系统' },
-        其他系统: { text: '其他系统' },
+      fieldProps: {
+        options: dataSourceOptions,
       },
     },
     {
@@ -85,14 +75,24 @@ export default function RoleManage() {
       search: false,
       render: (text: string, record: any) => {
         return (
-          <Button
-            type="link"
-            onClick={() => {
-              handleEdit(record);
-            }}
-          >
-            关联大区
-          </Button>
+          <Space>
+            <Button
+              type="link"
+              onClick={() => {
+                handleChangeRegion(record);
+              }}
+            >
+              关联大区
+            </Button>
+            <Button
+              type="link"
+              onClick={() => {
+                handleEdit(record);
+              }}
+            >
+              编辑
+            </Button>
+          </Space>
         );
       },
     },
@@ -103,15 +103,61 @@ export default function RoleManage() {
   const [loading, setLoading] = useState(false);
   const [addFormVisible, setAddFormVisible] = useState(false); //新增/编辑弹窗
   const [editItem, setEditItem] = useState({}); //编辑数据
+  const [updateFormVisible, setUpdateFormVisible] = useState(false); //批量更新弹窗
+  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]); //勾选key
+  const rowSelection = {
+    selectedRowKeys,
+    onChange: (newSelectedRowKeys: React.Key[]) => {
+      setSelectedRowKeys(newSelectedRowKeys);
+    },
+  };
   // 刷新列表
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数
   };
 
   // 编辑函数的书写,并且监听userid的改变
+  const handleChangeRegion = (record: any) => {
+    setEditItem({
+      ...record,
+    });
+    setUpdateFormVisible(true);
+  };
+  // 编辑数据
   const handleEdit = (record: any) => {
-    setEditItem(record);
+    setEditItem({
+      ...record,
+      relRegionId: record.relRegionId ? Number(record.relRegionId) : null,
+    });
     setAddFormVisible(true);
+  };
+  const handleAdd = () => {
+    setAddFormVisible(true);
+  };
+  // 删除
+  const handleDelete = () => {
+    confirm({
+      title: '提示',
+      icon: <ExclamationCircleOutlined />,
+      content: '确认删除吗？',
+      okText: '确定',
+      okType: 'danger',
+      cancelText: '取消',
+      onOk() {
+        deleteBizParam(selectedRowKeys).then((res: any) => {
+          if (res.code !== 200) {
+            message.error(res.msg || '删除失败');
+            return;
+          }
+          message.success('删除成功');
+          refreshData();
+          setSelectedRowKeys([]);
+        });
+      },
+      onCancel() {
+        console.log('Cancel');
+      },
+    });
   };
   // 批量更新确认框
   const handleShowConfirm = () => {
@@ -147,15 +193,23 @@ export default function RoleManage() {
       },
     });
   };
-  const addFormProps = {
-    addFormVisible,
-    setAddFormVisible,
+  const updateFormProps = {
+    updateFormVisible,
+    setUpdateFormVisible,
     refreshData,
     setEditItem,
     editItem,
   };
+  const addFormProps = {
+    addFormVisible,
+    setAddFormVisible,
+    refreshData,
+    editItem,
+    setEditItem,
+  };
   return (
     <GridContent>
+      {updateFormVisible ? <UpdateForm {...updateFormProps} /> : ''}
       {addFormVisible ? <AddForm {...addFormProps} /> : ''}
       <ProTable
         columns={columns}
@@ -163,24 +217,33 @@ export default function RoleManage() {
         actionRef={ref}
         options={false}
         tableAlertRender={false}
-        rowKey="roleId"
+        rowKey="id"
         search={{
           defaultCollapsed: false, //默认是否关闭 false:默认展开
         }}
+        rowSelection={rowSelection}
         postData={(item) => {
           setLoading(false);
           return item;
         }}
         scroll={{ y: document.documentElement.clientHeight - 380 }}
         headerTitle={
-          <Button key="create" onClick={handleShowConfirm}>
-            批量更新
-          </Button>
+          <Space>
+            <Button key="update" onClick={handleShowConfirm}>
+              批量更新
+            </Button>
+            <Button key="add" type="primary" onClick={handleAdd}>
+              新增
+            </Button>
+            <Button key="delete" danger onClick={handleDelete} disabled={!selectedRowKeys.length}>
+              删除
+            </Button>
+          </Space>
         }
-        pagination={{ ...PAGE_PROPS, }}
+        pagination={{ ...PAGE_PROPS }}
         request={(params) => {
           setLoading(true);
-          const { createTime, current, dataSource,pageSize, paramName } = params;
+          const { createTime, current, dataSource, pageSize, paramName } = params;
           const new_params = {
             pageNum: current,
             pageSize,
