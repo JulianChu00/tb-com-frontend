@@ -1,11 +1,13 @@
 import React, { useEffect } from 'react';
 import styles from './loginStyle.less';
-import { REDIRECT_URI, APPID } from '@/utils/common';
 import { message } from 'antd';
 import { history } from 'umi';
 import { getUserIdByCode } from '@/services/User';
+const APPID = 'dingfhvorjzyfb2rdpna';
+const REDIRECT_URI = 'http://test.tw.tianbang.com/#/login';
 
 export default function DingCode(props: any) {
+  console.log(APPID, REDIRECT_URI);
   const getDingCodeUrl = () => {
     let URL = encodeURIComponent(
       `https://oapi.dingtalk.com/connect/oauth2/sns_authorize?appid=${APPID}&response_type=code&scope=snsapi_login&state=STATE&redirect_uri=${REDIRECT_URI}`,
@@ -50,6 +52,35 @@ export default function DingCode(props: any) {
         queryUserIdByCode(code);
       }
     }
+  };
+  const getDingCodeUrl2 = () => {
+    window.DTFrameLogin(
+      {
+        id: 'login_container',
+        width: '100%',
+        height: '300',
+      },
+      {
+        redirect_uri: encodeURIComponent(REDIRECT_URI),
+        client_id: APPID,
+        scope: 'openid',
+        response_type: 'code',
+        state: 'pc',
+        prompt: 'consent',
+      },
+      (loginResult) => {
+        const { redirectUrl, authCode, state } = loginResult;
+        // 这里可以直接进行重定向
+        window.location.href = redirectUrl;
+        // 也可以在不跳转页面的情况下，使用code进行授权
+        console.log(authCode, 'authCode');
+      },
+      (errorMsg) => {
+        // 这里一般需要展示登录失败的具体原因
+        console.log(errorMsg, 'errorMsg');
+        // alert(`Login Error: ${errorMsg}`);
+      },
+    );
   };
   const queryUserIdByCode = (code: string | number) => {
     if (!code) return;
