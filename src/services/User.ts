@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:50:18
- * @LastEditTime: 2022-09-14 10:33:18
+ * @LastEditTime: 2024-01-25 15:15:25
  */
 
 import { apiPost, apiGet } from '@/utils/axiosFn';
@@ -43,5 +43,5 @@ export const getEncryptKey = async (data: any) => {
 
 // 钉钉-通过code获取用户id
 export const getUserIdByCode = async (data: any) => {
-  return await apiPost(`/logistics/dingNotice/getUserIdByCode`, data);
+  return await apiPost(`/logistics/dingNotice/autoLoginByCode`, data);
 };

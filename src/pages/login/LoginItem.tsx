@@ -2,7 +2,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-14 14:24:58
- * @LastEditTime: 2024-01-25 09:29:55
+ * @LastEditTime: 2024-01-25 15:21:02
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Form, Input, Button, message, Spin } from 'antd';
@@ -66,7 +66,19 @@ const Login = (props: any) => {
   };
   const getDingTalkUserFn = (code: string) => {
     getUserIdByCode({ code }).then((res: any) => {
-      console.log(res, '3333');
+      if (res.code !== 200) {
+        message.error(res.msg || '登录失败');
+        setLoading(false);
+        setIsNOPwd(null);
+        return;
+      }
+      setLoading(false);
+      history.push('/index');
+      setToken(res.token);
+      message.success('登录成功');
+      sessionStorage.setItem('isDefPwd', res.isDefPwd);
+      sessionStorage.setItem('isLogin', 'isLogin');
+      fetchUserInfo();
     });
   };
   const onFinish = async (values: any) => {
