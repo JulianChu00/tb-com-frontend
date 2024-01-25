@@ -2,7 +2,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-14 14:24:58
- * @LastEditTime: 2022-09-08 13:23:13
+ * @LastEditTime: 2024-01-25 09:04:51
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Form, Input, Button, message, Spin } from 'antd';
@@ -12,7 +12,9 @@ import { history, useModel } from 'umi';
 import { queryCurrentUserMenus } from '@/services/Common';
 import { setToken } from '@/utils/session';
 import { encryption } from '@/utils/utils';
-import DingCode from './DingCode';
+import { CORPID, REDIRECT_URI } from '@/utils/common';
+import * as dd from 'dingtalk-jsapi';
+import { getUserIdByCode } from '@/services/User';
 
 const Login = (props: any) => {
   const { username } = history.location.query;
@@ -28,6 +30,45 @@ const Login = (props: any) => {
   const moveRef = useRef();
   const dragTextRef = useRef();
   const dragBgRef = useRef();
+
+  // 钉钉跳转浏览器打开 免登
+  const dingLogin = () => {
+    // 非钉钉环境打开
+    if (dd.env.platform === 'notInDingTalk') {
+      const { authCode } = history.location.query;
+      console.log(history.location, 'ssss');
+      console.log(authCode,'1111')
+      if (authCode) {
+        getDingTalkUserFn(authCode);
+      }
+      return;
+    }
+    // 钉钉免密登录
+    dd.ready(() => {
+      message.info('进入加载中...');
+      // dd.ready参数为回调函数，在环境准备就绪时触发，jsapi的调用需要保证在该回调函数触发后调用，否则无效。
+      dd.runtime.permission.requestAuthCode({
+        corpId: CORPID,
+        onSuccess: function (result) {
+          dd.biz.util.openLink({
+            url: `${REDIRECT_URI}?authCode=${result.code}`, //要打开链接的地址
+            onSuccess: function (res) {
+              console.log(result.code, '打开浏览器后');
+            },
+            onFail: function (err) {},
+          });
+        },
+        onFail: function (err) {
+          message.info(err);
+        },
+      });
+    });
+  };
+  const getDingTalkUserFn = (code: string) => {
+    getUserIdByCode({ code }).then((res: any) => {
+      console.log(res, '3333');
+    });
+  };
   const onFinish = async (values: any) => {
     if (!confirmSuccess && !values.isNOPwd) return;
     setLoading(true);
@@ -153,6 +194,7 @@ const Login = (props: any) => {
   useEffect(() => {
     // 根据滑块宽度计算可拖动最大宽度
     setMaxwidth(dragRef?.current?.clientWidth - moveRef?.current?.clientWidth);
+    dingLogin();
   }, []);
   useEffect(() => {
     setIsNOPwd(username ? '1' : null);
@@ -167,7 +209,6 @@ const Login = (props: any) => {
 
   return (
     <div className={styles.loginContent}>
-      <DingCode />
       {isNOPwd ? (
         <Spin tip="自动登录中..."></Spin>
       ) : (

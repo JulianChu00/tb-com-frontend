@@ -4,7 +4,7 @@ import { message } from 'antd';
 import { history } from 'umi';
 import { getUserIdByCode } from '@/services/User';
 const APPID = 'dingfhvorjzyfb2rdpna';
-const REDIRECT_URI = 'http://test.tw.tianbang.com/#/login';
+const REDIRECT_URI = encodeURIComponent('http://test.tw.tianbang.com/#/login');
 
 export default function DingCode(props: any) {
   console.log(APPID, REDIRECT_URI);
@@ -54,18 +54,15 @@ export default function DingCode(props: any) {
     }
   };
   const getDingCodeUrl2 = () => {
-    const URL = encodeURIComponent(`https://login.dingtalk.com/oauth2/auth?
-    redirect_uri=${REDIRECT_URI}&response_type=code&client_id=${APPID}&scope=openid&prompt=consent&state=PC `);
-
     window.DTFrameLogin(
       {
         id: 'login_container',
-        width: '100%',
-        height: '300',
+        width: 300,
+        height: 300,
       },
       {
+        redirect_uri: encodeURIComponent('http://test.tw.tianbang.com/#/login'),
         client_id: APPID,
-        redirect_uri: encodeURIComponent(REDIRECT_URI),
         scope: 'openid',
         response_type: 'code',
         state: 'pc',
@@ -76,15 +73,16 @@ export default function DingCode(props: any) {
         // 这里可以直接进行重定向
         window.location.href = redirectUrl;
         // 也可以在不跳转页面的情况下，使用code进行授权
-        console.log(authCode, 'authCode');
+        console.log(authCode);
       },
       (errorMsg) => {
         // 这里一般需要展示登录失败的具体原因
+
         console.log(errorMsg, 'errorMsg');
-        // alert(`Login Error: ${errorMsg}`);
       },
     );
   };
+
   const queryUserIdByCode = (code: string | number) => {
     if (!code) return;
     getUserIdByCode({
