@@ -2,7 +2,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-14 14:24:58
- * @LastEditTime: 2024-01-25 15:21:02
+ * @LastEditTime: 2024-01-25 15:27:16
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Form, Input, Button, message, Spin } from 'antd';
@@ -45,15 +45,17 @@ const Login = (props: any) => {
     }
     // 钉钉免密登录
     dd.ready(() => {
-      message.info('进入加载中...');
       // dd.ready参数为回调函数，在环境准备就绪时触发，jsapi的调用需要保证在该回调函数触发后调用，否则无效。
       dd.runtime.permission.requestAuthCode({
         corpId: CORPID,
         onSuccess: function (result) {
+          if (dd.env.platform === 'android' || dd.env.platform === 'ios') {
+            return;
+          }
           dd.biz.util.openLink({
             url: `${REDIRECT_URI}?authCode=${result.code}`, //要打开链接的地址
             onSuccess: function (res) {
-              console.log(result.code, '打开浏览器后');
+              dd.biz.navigation.close();
             },
             onFail: function (err) {},
           });
