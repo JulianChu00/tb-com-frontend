@@ -431,13 +431,13 @@ export default function Index(props: any) {
     },
     {
       title: '申请理由',
-      key: 'sqly',
+      key: 'auditContent',
       search: false,
-      dataIndex: 'sqly',
+      dataIndex: 'auditContent',
       width: 120,
       align: 'center',
       ellipsis: true,
-      hideInTable: hideColumns(displayColumns, 'sqly'),
+      hideInTable: hideColumns(displayColumns, 'auditContent'),
     },
   ];
   //   预览图片

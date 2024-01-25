@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-19 08:32:28
- * @LastEditTime: 2024-01-03 13:59:08
+ * @LastEditTime: 2024-01-25 14:39:24
  */
 
 import { useEffect, useState, useRef } from 'react';
@@ -729,7 +729,7 @@ export const getResidueHeightByDOMRect = () => {
   const paginationHeight = 44; // 分页器高度(包括间距);
   const tabContentBottomPadding = 24; // tab子元素区域下padding
   const contentBottomPadding = 24; // content区域的底部padding
-  const extraHeight = 40; // 额外高度
+  const extraHeight = 110; // 额外高度
   const residueHeight =
     bodyHeight - tableBodyTop - paginationHeight - contentBottomPadding - tabContentBottomPadding - extraHeight;
   // window.console.log('DOMRect-residueHeight', bodyHeight, tableBodyTop, residueHeight);
