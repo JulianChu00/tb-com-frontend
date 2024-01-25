@@ -3,13 +3,14 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-01-24 09:28:14
+ * @LastEditTime: 2024-01-25 08:56:20
  */
 import env from './env';
 import moment from 'moment';
 import { iframeSrcObj } from '@/utils/iframeUrl';
 // 钉钉扫码appid
 export const APPID = 'dingfhvorjzyfb2rdpna';
+export const CORPID = 'ding30003c04a231ba73ffe93478753d9884';
 export const REDIRECT_URI = 'http://test.tw.tianbang.com/#/login';
 // 表格对齐方式
 export const ALIGN = `center`;
