@@ -2,7 +2,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-14 14:24:58
- * @LastEditTime: 2024-01-25 09:04:51
+ * @LastEditTime: 2024-01-25 09:29:55
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Form, Input, Button, message, Spin } from 'antd';
@@ -37,7 +37,7 @@ const Login = (props: any) => {
     if (dd.env.platform === 'notInDingTalk') {
       const { authCode } = history.location.query;
       console.log(history.location, 'ssss');
-      console.log(authCode,'1111')
+      console.log(authCode, '1111');
       if (authCode) {
         getDingTalkUserFn(authCode);
       }
