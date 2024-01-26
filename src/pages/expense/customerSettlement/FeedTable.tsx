@@ -222,6 +222,7 @@ function FeedTable(props: any, ref: any) {
       costCenter,
       loadingFarm: loadingFarmValue,
       unloadingFarm: unloadingFarmValue,
+      dept,
       ...restParams
     } = formParams;
     const { pageNum, pageSize } = pageParams;
@@ -236,6 +237,7 @@ function FeedTable(props: any, ref: any) {
       plateNumberList: plateNumber,
       stateCodeList: stateDesc,
       costCenterList: costCenter && costCenter.map((val: any) => val.label),
+      deptIdsStr: dept ? dept.toString() : '',
 
       settleTimeStart: settleTime && moment(settleTime[0]).format('YYYY-MM-DD'),
       settleTimeEnd: settleTime && moment(settleTime[1]).format('YYYY-MM-DD'),

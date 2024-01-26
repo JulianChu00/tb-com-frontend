@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-01-25 08:56:20
+ * @LastEditTime: 2024-01-25 15:32:35
  */
 import env from './env';
 import moment from 'moment';
@@ -2957,13 +2957,13 @@ export const gasRecordDisplayColumns = [
     exportTitle: '创建时间',
   },
   {
-    key: 'sqcl',
+    key: 'optType',
     title: '申请处理',
     description: '',
     exportTitle: '申请处理',
   },
   {
-    key: 'sqly',
+    key: 'auditContent',
     title: '申请理由',
     description: '',
     exportTitle: '申请理由',

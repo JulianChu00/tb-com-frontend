@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2024-01-22 15:29:55
+ * @LastEditTime: 2024-01-25 18:01:05
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Form, InputRef } from 'antd';
@@ -205,6 +205,7 @@ function FeedTable(props: any, ref: any) {
       costCenter,
       loadingFarm: loadingFarmValue,
       unloadingFarm: unloadingFarmValue,
+      dept,
       ...restParams
     } = formParams;
     const { pageNum, pageSize } = pageParams;
@@ -217,7 +218,7 @@ function FeedTable(props: any, ref: any) {
       plateNumberList: plateNumber,
       stateCodeList: stateDesc,
       costCenterList: costCenter && costCenter.map((val: any) => val.label),
-
+      deptIdsStr: dept ? dept.toString() : '',
       pageNum: newPageNum || pageNum,
       pageSize: newPageSize || pageSize,
       settleTimeStart: settleTime && moment(settleTime[0]).format('YYYY-MM-DD'),

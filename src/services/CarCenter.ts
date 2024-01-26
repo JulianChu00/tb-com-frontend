@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-01-10 09:19:41
- * @LastEditTime: 2024-01-18 16:20:55
+ * @LastEditTime: 2024-01-25 15:43:01
  */
 import { apiPost, apiGet } from '@/utils/axiosFn';
 
@@ -18,6 +18,10 @@ export const getFuelRecordInfo = async (params: any) => {
 // 加油记录明细-修改保存
 export const editFuelRecord = async (params: any) => {
   return await apiPost(`/logistics/fuelRecord/edit`, params);
+};
+// 加油记录明细-处理审核
+export const auditFuelRecord = async (params: any) => {
+  return await apiPost(`/logistics/fuelRecord/audit`, params);
 };
 // 查询加油卡列表
 export const getFuelCardList = async (params: any) => {

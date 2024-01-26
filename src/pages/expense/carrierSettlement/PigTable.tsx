@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-04-21 14:39:45
- * @LastEditTime: 2024-01-22 17:08:14
+ * @LastEditTime: 2024-01-25 17:59:36
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Form, InputRef } from 'antd';
@@ -260,6 +260,7 @@ function PigTable(props: any, ref: any) {
       costCenter,
       loadingFarm: loadingFarmValue,
       unloadingFarm: unloadingFarmValue,
+      dept,
       ...restParams
     } = formParams;
     const { pageNum, pageSize } = pageParams;
@@ -269,6 +270,7 @@ function PigTable(props: any, ref: any) {
     const newCalcStatus = calcStatus || abnormalStatus || 1;
     const queryParams = {
       ...restParams,
+      deptIdsStr: dept ? dept.toString() : '',
       plateNumberList: plateNumber,
       stateCodeList: stateDesc,
       costCenterList: costCenter && costCenter.map((val: any) => val.label),

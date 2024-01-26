@@ -48,6 +48,8 @@ export default function Index(props: any) {
   const [carCodeList, setCarCodeList] = useState([]); //车牌号下拉
   const [yData, setYData] = useState(300); //table 纵向滚动距离
   const [batchHandleVisible, setBatchHandleVisible] = useState(false); //批量处理弹窗
+  const [pageType, setPageType] = useState('edit'); //编辑弹窗类型
+  const [queryAllFlag, setQueryAllFlag] = useState(false); //	查询所有标识(true:查询所有 false:只查询有效)
   const getDisplayCol = () => {
     listByTableName({ tableName: 'car_gas_record' }).then((res: any) => {
       if (res.code != 200) {
@@ -112,6 +114,8 @@ export default function Index(props: any) {
       { value: '-', hideInTable: hideColumns(displayColumns, 'systemAutoRead') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'remark') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'createTime') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'optType') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'auditContent') },
     ];
     return (
       <Table.Summary fixed>
@@ -421,13 +425,21 @@ export default function Index(props: any) {
     },
     {
       title: '申请处理',
-      key: 'sqcl',
+      key: 'optType',
       search: false,
-      dataIndex: 'sqcl',
+      dataIndex: 'optType',
       width: 120,
       align: 'center',
       ellipsis: true,
-      hideInTable: hideColumns(displayColumns, 'sqcl'),
+      hideInTable: hideColumns(displayColumns, 'optType'),
+      render: (_, record: any) => {
+        const optTypeMap = {
+          1: '新增',
+          2: '修改',
+          3: '删除',
+        };
+        return <span>{optTypeMap[record.optType]}</span>;
+      },
     },
     {
       title: '申请理由',
@@ -438,6 +450,22 @@ export default function Index(props: any) {
       align: 'center',
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'auditContent'),
+      render: (_, record: any) => {
+        return (
+          <span
+            style={{
+              textDecoration: 'underline',
+              color: '#1890ff',
+              cursor: 'pointer',
+            }}
+            onClick={() => {
+              handleDetail(record.id);
+            }}
+          >
+            {record.auditContent}
+          </span>
+        );
+      },
     },
   ];
   //   预览图片
@@ -512,6 +540,16 @@ export default function Index(props: any) {
   const handleBatch = () => {
     setBatchHandleVisible(true);
   };
+  const handleShowDeleteData = () => {
+    setQueryAllFlag(true);
+    refreshData();
+  };
+  // 点击申请理由查看详情
+  const handleDetail = (id: string | number) => {
+    setSelectRowKey([id]);
+    setPageType('view');
+    handleEdit();
+  };
   const rowSelection = {
     onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
       setSelectRowKey(selectedRowKeys);
@@ -524,10 +562,13 @@ export default function Index(props: any) {
     selectRowKey,
     setAddFormVisible,
     refreshData,
+    pageType,
   };
   const batchModalProps = {
     batchHandleVisible,
+    selectRowKey,
     setBatchHandleVisible,
+    refreshData,
   };
   return (
     <>
@@ -566,6 +607,7 @@ export default function Index(props: any) {
             paymentMethodCode: paymentMethod,
             pageNum: current,
             pageSize,
+            queryAllFlag,
           };
           const result: any = await getFuelRecordAmount(new_params);
           let totalData = [
@@ -635,11 +677,8 @@ export default function Index(props: any) {
             >
               批量处理
             </Button>
-            <Button
-              key="showDelete"
-              // onClick={handleEdit}
-            >
-              批量处理
+            <Button key="showDelete" onClick={handleShowDeleteData}>
+              显示删除单据
             </Button>
           </Space>
         }
