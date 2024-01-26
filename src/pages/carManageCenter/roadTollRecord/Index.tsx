@@ -3,7 +3,7 @@
  * @Description: 过路费记录明细
  * @Autor: zsf
  * @Date: 2023-12-21 14:12:06
- * @LastEditTime: 2024-01-22 10:54:36
+ * @LastEditTime: 2024-01-26 16:01:03
  */
 import React, { useEffect, useState, useRef } from 'react';
 import type { ActionType } from '@ant-design/pro-table';
@@ -13,7 +13,7 @@ import { DATE_RANGE, PAGE_PROPS } from '@/utils/common';
 import { Button, Popconfirm, Space, Tooltip, Transfer, Image, message, Table } from 'antd';
 import { SettingOutlined } from '@ant-design/icons';
 import AddForm from './AddForm';
-import { getEtcTollRecordList } from '@/services/CarCenter';
+import { auditTollRecord, getEtcTollRecordList } from '@/services/CarCenter';
 import {
   getFormatDate,
   exportData,
@@ -28,6 +28,7 @@ import _, { differenceBy, differenceWith, filter } from 'lodash';
 import { ProFormInstance } from '@ant-design/pro-form';
 import type { TransferItem } from 'antd/lib/transfer';
 import moment from 'moment';
+import BatchModal from '../gasFillingRecord/BatchModal';
 
 export default function Index() {
   const ref = useRef<ActionType>();
@@ -46,6 +47,7 @@ export default function Index() {
   const [paymentMethodOption, setPaymentMethodOption] = useState([]); // 展示加油量图片
   const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
   const [totalRow, setTotalRow] = useState<any[]>([]); //合计行数据
+  const [batchHandleVisible, setBatchHandleVisible] = useState(false); //批量处理弹窗
 
   // 获取所需字典
   const getListByDict = () => {
@@ -75,6 +77,10 @@ export default function Index() {
         setCarCodeList(res.data || []);
       }
     });
+  };
+  // 批量处理
+  const handleBatch = () => {
+    setBatchHandleVisible(true);
   };
   useEffect(() => {
     queryCarCodeList();
@@ -422,7 +428,21 @@ export default function Index() {
     },
     selectedRowKeys: selectRowKey,
   };
-
+  // 处理审核
+  const handleAudit = (obj: any) => {
+    auditTollRecord({
+      idList: selectRowKey,
+      remark: obj.reason,
+      auditStatus: obj.type,
+    }).then((res: any) => {
+      if (res.code !== 200) {
+        message.error(res.msg || '处理失败');
+        return;
+      }
+      refreshData();
+      setBatchHandleVisible(false);
+    });
+  };
   const addFormProps = {
     addFormVisible,
     selectRowKey,
@@ -430,9 +450,18 @@ export default function Index() {
     setAddFormVisible,
     refreshData,
   };
+  const batchModalProps = {
+    batchHandleVisible,
+    selectRowKey,
+    setBatchHandleVisible,
+    refreshData,
+    handleAudit
+  };
   return (
     <>
       {addFormVisible ? <AddForm {...addFormProps} /> : ''}
+      {batchHandleVisible ? <BatchModal {...batchModalProps} /> : ''}
+
       <ProTable
         columns={columns}
         loading={loading}
@@ -530,6 +559,14 @@ export default function Index() {
               disabled={selectRowKey && selectRowKey.length !== 1}
             >
               修改
+            </Button>
+            <Button
+              key="handle"
+              type="primary"
+              onClick={handleBatch}
+              disabled={selectRowKey && selectRowKey.length !== 1}
+            >
+              批量处理
             </Button>
           </Space>
         }

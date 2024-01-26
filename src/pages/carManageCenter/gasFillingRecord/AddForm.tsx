@@ -128,6 +128,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
       afterRefuelAttachmentIds,
       displayRefuelAttachmentIds,
       attachmentIds,
+      modifySource: 2, //(1:手机端 2：pc端)"
     };
     setLoading(true);
     editFuelRecord(params).then((res: any) => {

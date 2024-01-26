@@ -3,15 +3,15 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-01-24 09:33:22
- * @LastEditTime: 2024-01-25 16:10:35
+ * @LastEditTime: 2024-01-26 16:05:13
  */
 import React, { useState } from 'react';
 import { Modal, Input, Button, message } from 'antd';
-import { auditFuelRecord } from '@/services/CarCenter';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 const { confirm } = Modal;
 export default function BatchModal(props: any) {
-  const { batchHandleVisible, setBatchHandleVisible, refreshData, selectRowKey } = props;
+  const { batchHandleVisible, setBatchHandleVisible, handleAudit } =
+    props;
   const [reason, setReason] = useState('');
   const handleCancel = () => {
     setBatchHandleVisible(false);
@@ -31,17 +31,9 @@ export default function BatchModal(props: any) {
       icon: <ExclamationCircleOutlined />,
       content: `确定${titleMap[type]}吗?`,
       onOk() {
-        auditFuelRecord({
-          idList: selectRowKey,
-          remark: reason,
-          auditStatus: type,
-        }).then((res: any) => {
-          if (res.code !== 200) {
-            message.error(res.msg || '处理失败');
-            return;
-          }
-          handleCancel();
-          refreshData();
+        handleAudit({
+          reason,
+          type
         });
       },
       onCancel() {

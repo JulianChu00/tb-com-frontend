@@ -89,6 +89,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
         : '',
       emptyTransTime: emptyTransTime ? moment(emptyTransTime).format('YYYY-MM-DD HH:mm:ss') : '',
       yearMonth: yearMonth ? moment(yearMonth).format('YYYYMM') : '',
+      modifySource: 2, //(1:手机端 2：pc端)"
     };
     setLoading(true);
     editEtcTollRecord(params).then((res: any) => {

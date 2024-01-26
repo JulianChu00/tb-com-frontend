@@ -13,7 +13,7 @@ import AddForm from './AddForm';
 import { differenceBy, filter, differenceWith } from 'lodash';
 import type { TransferItem } from 'antd/lib/transfer';
 import { dynamicTableSave, listByTableName } from '@/services/Logistics';
-
+import styles from '../carManage.less';
 import ImagePreview from '@/components/ImagePreview';
 import {
   getFormatDate,
@@ -24,7 +24,7 @@ import {
   replaceRouteUrl,
   limitTwoDecimal,
 } from '@/utils/utils';
-import { getFuelRecordAmount } from '@/services/CarCenter';
+import { auditFuelRecord, getFuelRecordAmount } from '@/services/CarCenter';
 
 import { ProFormInstance } from '@ant-design/pro-form';
 import { getCarList } from '@/services/Basic';
@@ -540,8 +540,9 @@ export default function Index(props: any) {
   const handleBatch = () => {
     setBatchHandleVisible(true);
   };
+  // 点击显示删除单据
   const handleShowDeleteData = () => {
-    setQueryAllFlag(true);
+    setQueryAllFlag(() => !queryAllFlag);
     refreshData();
   };
   // 点击申请理由查看详情
@@ -556,6 +557,21 @@ export default function Index(props: any) {
     },
     selectedRowKeys: selectRowKey,
   };
+  // 处理审核
+  const handleAudit = (obj: any) => {
+    auditFuelRecord({
+      idList: selectRowKey,
+      remark: obj.reason,
+      auditStatus: obj.type,
+    }).then((res: any) => {
+      if (res.code !== 200) {
+        message.error(res.msg || '处理失败');
+        return;
+      }
+      refreshData();
+      setBatchHandleVisible(false);
+    });
+  };
 
   const addFormProps = {
     addFormVisible,
@@ -569,6 +585,7 @@ export default function Index(props: any) {
     selectRowKey,
     setBatchHandleVisible,
     refreshData,
+    handleAudit,
   };
   return (
     <>
@@ -677,9 +694,13 @@ export default function Index(props: any) {
             >
               批量处理
             </Button>
-            <Button key="showDelete" onClick={handleShowDeleteData}>
+            <div
+              key="showDelete"
+              className={queryAllFlag ? styles.showDeleteDataChecked : styles.showDeleteData}
+              onClick={handleShowDeleteData}
+            >
               显示删除单据
-            </Button>
+            </div>
           </Space>
         }
       />

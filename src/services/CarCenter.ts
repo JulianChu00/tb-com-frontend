@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-01-10 09:19:41
- * @LastEditTime: 2024-01-25 15:43:01
+ * @LastEditTime: 2024-01-26 16:00:51
  */
 import { apiPost, apiGet } from '@/utils/axiosFn';
 
@@ -105,6 +105,10 @@ export const getEtcBalance = async (params: any) => {
 // 过路费记录明细查询
 export const getEtcTollRecordList = async (params: any) => {
   return await apiGet(`/logistics/etcTollRecord/list`, params);
+};
+// 过路费记录处理审核
+export const auditTollRecord = async (params: any) => {
+  return await apiPost(`/logistics/etcTollRecord/audit`, params);
 };
 // 过路费记录明细
 export const getEtcTollRecordInfo = async (params: any) => {
