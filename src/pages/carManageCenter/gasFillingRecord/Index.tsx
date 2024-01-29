@@ -568,6 +568,8 @@ export default function Index(props: any) {
         message.error(res.msg || '处理失败');
         return;
       }
+      message.success('处理成功');
+
       refreshData();
       setBatchHandleVisible(false);
     });

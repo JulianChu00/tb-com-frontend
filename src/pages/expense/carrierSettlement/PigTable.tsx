@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-04-21 14:39:45
- * @LastEditTime: 2024-01-25 17:59:36
+ * @LastEditTime: 2024-01-29 18:07:11
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Form, InputRef } from 'antd';
@@ -694,8 +694,7 @@ function PigTable(props: any, ref: any) {
         dataParams = isEditData;
       }
     }
-    console.log(dataParams, 'dataParams');
-    return;
+ 
     // 点击【保存数据】按钮或【自动保存】 并且有改动数据
     if (buttonType === 'saveData') {
       // 离开页面时保存 不刷新数据
@@ -1124,6 +1123,14 @@ function PigTable(props: any, ref: any) {
         }
         return <span>{record.settleMonth ? moment(record.settleMonth).format('YY-MM') : ''}</span>;
       },
+    },
+    {
+      title: '归属大区',
+      dataIndex: 'deptName',
+      key: 'deptName',
+      search: true,
+      width: 150,
+      hideInTable: hideColumns(displayColumns, 'deptName'),
     },
     {
       title: '成本中心',
@@ -2244,6 +2251,7 @@ function PigTable(props: any, ref: any) {
     const totalRenderList = [
       { value: plateNumber },
       { value: '-', hideInTable: hideColumns(displayColumns, 'settleMonth') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'deptName') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'plateNumber') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'costCenter') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'settleNo') },

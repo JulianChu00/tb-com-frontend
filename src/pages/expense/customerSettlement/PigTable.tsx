@@ -178,8 +178,14 @@ function PigTable(props: any, ref: any) {
     customerPigList({ ...queryParams }).then((res: any) => {
       if (res.success) {
         const sourceData = res.data || [];
-        const data = sourceData.filter((val) => val.plateNumber !== '合计');
-        setTableData(data);
+        const newData = data.map((it: any) => {
+          return {
+            ...it,
+            oldTransportInfo: it.transportInfo,
+            newTransportInfo: '',
+          };
+        });
+        setTableData(newData);
         setTotalRow(sourceData.slice(-1));
         setInitTableData(data);
         setTotalData(res.total);
@@ -626,7 +632,7 @@ function PigTable(props: any, ref: any) {
   const handleSapSave = (record: any) => {
     // 数据是否被修改过
     let isEdited = false;
-    const { buttonType, ...restRecord } = record;
+    const { buttonType, oldTransportInfo, transportInfo, newTransportInfo, ...restRecord } = record;
     // 提交参数
     let dataParams: DataType[] = [];
     // 保存操作当前行
@@ -636,14 +642,30 @@ function PigTable(props: any, ref: any) {
       // 当前行 是否修改过
       isEdited = JSON.stringify(restRecord) !== JSON.stringify(currentRowInitData);
       if (isEdited) {
-        dataParams = [restRecord];
+        dataParams = [
+          {
+            ...restRecord,
+            transportInfo: `${oldTransportInfo || ''}${oldTransportInfo ? '。' : ''}${
+              newTransportInfo || ''
+            }`,
+          },
+        ];
       }
     } else if (selectedRows && selectedRows.length) {
       // 整体数据是否被修改过
       isEdited = JSON.stringify(selectedRows) !== JSON.stringify(initTableData);
       // 找出修改过的数据
       if (isEdited) {
-        const isEditData = selectedRows.filter((it) => it.isEdit);
+        const isEditData = selectedRows
+          .filter((it) => it.isEdit)
+          .map((item: any) => {
+            return {
+              ...item,
+              transportInfo: `${item.oldTransportInfo || ''}${item.oldTransportInfo ? '。' : ''}${
+                item.newTransportInfo || ''
+              }`,
+            };
+          });
         dataParams = isEditData;
       }
     } else {
@@ -651,7 +673,16 @@ function PigTable(props: any, ref: any) {
       isEdited = JSON.stringify(tableData) !== JSON.stringify(initTableData);
       // 找出修改过的数据
       if (isEdited) {
-        const isEditData = tableData.filter((it) => it.isEdit);
+        const isEditData = selectedRows
+          .filter((it) => it.isEdit)
+          .map((item: any) => {
+            return {
+              ...item,
+              transportInfo: `${item.oldTransportInfo || ''}${item.oldTransportInfo ? '。' : ''}${
+                item.newTransportInfo || ''
+              }`,
+            };
+          });
         dataParams = isEditData;
       }
     }
@@ -1067,6 +1098,14 @@ function PigTable(props: any, ref: any) {
         }
         return <span>{record.settleMonth ? moment(record.settleMonth).format('YY-MM') : ''}</span>;
       },
+    },
+    {
+      title: '归属大区',
+      dataIndex: 'deptName',
+      key: 'deptName',
+      search: true,
+      width: 150,
+      hideInTable: hideColumns(displayColumns, 'deptName'),
     },
     {
       title: '订单号',
@@ -1890,6 +1929,30 @@ function PigTable(props: any, ref: any) {
       search: false,
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'transportInfo'),
+      render: (text: string, record: any) => {
+        if (record.id === editRowkey) {
+          return (
+            <Tooltip placement="top" title={record.oldTransportInfo}>
+              <Input
+                value={record.newTransportInfo}
+                style={{ width: '100%' }}
+                onChange={(e) => {
+                  handleInputChange(e.target.value, 'newTransportInfo', record.id);
+                }}
+              />
+            </Tooltip>
+          );
+        }
+        return (
+          <Tooltip placement="top" title={record.oldTransportInfo}>
+            <span>
+              {record.oldTransportInfo}
+              {record.oldTransportInfo ? '。' : ''}
+              {record.newTransportInfo}
+            </span>
+          </Tooltip>
+        );
+      },
     },
     {
       title: '结算时间',
@@ -2273,6 +2336,7 @@ function PigTable(props: any, ref: any) {
     const totalRenderList = [
       { value: plateNumber },
       { value: '-', hideInTable: hideColumns(displayColumns, 'settleMonth') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'deptName') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'plateNumber') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'costCenter') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'settleNo') },

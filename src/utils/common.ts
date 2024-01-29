@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-01-25 15:32:35
+ * @LastEditTime: 2024-01-29 18:02:27
  */
 import env from './env';
 import moment from 'moment';
@@ -630,6 +630,13 @@ export const carrierPigDisplayColumns = [
     exportTitle: '账期',
   },
   {
+    key: 'deptName',
+    title: '归属大区',
+    description: '',
+    exportTitle: '归属大区',
+  },
+
+  {
     key: 'plateNumber',
     title: '车牌号',
     description: '',
@@ -825,6 +832,13 @@ export const carrierFeedDisplayColumns = [
     exportTitle: '账期',
   },
   {
+    key: 'deptName',
+    title: '归属大区',
+    description: '',
+    exportTitle: '归属大区',
+  },
+
+  {
     key: 'plateNumber',
     title: '车牌号',
     description: '',
@@ -1013,6 +1027,13 @@ export const customerPigDisplayColumns = [
     description: '',
     exportTitle: '账期',
   },
+  {
+    key: 'deptName',
+    title: '归属大区',
+    description: '',
+    exportTitle: '归属大区',
+  },
+
   {
     key: 'plateNumber',
     title: '车牌号',
@@ -1219,6 +1240,12 @@ export const customerFeedDisplayColumns = [
     title: '账期',
     description: '',
     exportTitle: '账期',
+  },
+  {
+    key: 'deptName',
+    title: '归属大区',
+    description: '',
+    exportTitle: '归属大区',
   },
   {
     key: 'plateNumber',
@@ -3055,6 +3082,18 @@ export const roadTollDisplayColumns = [
     title: '创建时间',
     description: '',
     exportTitle: '创建时间',
+  },
+  {
+    key: 'optType',
+    title: '申请处理',
+    description: '',
+    exportTitle: '申请处理',
+  },
+  {
+    key: 'auditContent',
+    title: '申请理由',
+    description: '',
+    exportTitle: '申请理由',
   },
 ];
 // 油卡交易明细显示列

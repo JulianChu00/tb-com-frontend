@@ -3,7 +3,7 @@
  * @Description: 过路费记录明细
  * @Autor: zsf
  * @Date: 2023-12-21 14:12:06
- * @LastEditTime: 2024-01-26 16:01:03
+ * @LastEditTime: 2024-01-29 17:42:07
  */
 import React, { useEffect, useState, useRef } from 'react';
 import type { ActionType } from '@ant-design/pro-table';
@@ -48,6 +48,7 @@ export default function Index() {
   const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
   const [totalRow, setTotalRow] = useState<any[]>([]); //合计行数据
   const [batchHandleVisible, setBatchHandleVisible] = useState(false); //批量处理弹窗
+  const [pageType, setPageType] = useState('edit'); //编辑弹窗类型
 
   // 获取所需字典
   const getListByDict = () => {
@@ -104,6 +105,8 @@ export default function Index() {
       { value: '-', hideInTable: hideColumns(displayColumns, 'paymentMethod') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'remark') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'createTime') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'optType') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'auditContent') },
     ];
     return (
       <Table.Summary fixed>
@@ -127,6 +130,12 @@ export default function Index() {
         </Table.Summary.Row>
       </Table.Summary>
     );
+  };
+  // 点击申请理由查看详情
+  const handleDetail = (id: string | number) => {
+    setSelectRowKey([id]);
+    setPageType('view');
+    handleEdit();
   };
   const columns = [
     {
@@ -365,6 +374,50 @@ export default function Index() {
         );
       },
     },
+    {
+      title: '申请处理',
+      key: 'optType',
+      search: false,
+      dataIndex: 'optType',
+      width: 120,
+      align: 'center',
+      ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'optType'),
+      render: (_, record: any) => {
+        const optTypeMap = {
+          1: '新增',
+          2: '修改',
+          3: '删除',
+        };
+        return <span>{optTypeMap[record.optType]}</span>;
+      },
+    },
+    {
+      title: '申请理由',
+      key: 'auditContent',
+      search: false,
+      dataIndex: 'auditContent',
+      width: 120,
+      align: 'center',
+      ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'auditContent'),
+      render: (_, record: any) => {
+        return (
+          <span
+            style={{
+              textDecoration: 'underline',
+              color: '#1890ff',
+              cursor: 'pointer',
+            }}
+            onClick={() => {
+              handleDetail(record.id);
+            }}
+          >
+            {record.auditContent}
+          </span>
+        );
+      },
+    },
   ];
 
   const refreshData = () => {
@@ -439,6 +492,8 @@ export default function Index() {
         message.error(res.msg || '处理失败');
         return;
       }
+      message.success('处理成功');
+
       refreshData();
       setBatchHandleVisible(false);
     });
@@ -449,13 +504,14 @@ export default function Index() {
     paymentMethodOption,
     setAddFormVisible,
     refreshData,
+    pageType,
   };
   const batchModalProps = {
     batchHandleVisible,
     selectRowKey,
     setBatchHandleVisible,
     refreshData,
-    handleAudit
+    handleAudit,
   };
   return (
     <>
