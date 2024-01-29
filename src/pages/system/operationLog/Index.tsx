@@ -3,7 +3,7 @@
  * @Description: 操作日志
  * @Autor: zsf
  * @Date: 2024-01-22 15:55:24
- * @LastEditTime: 2024-01-22 16:09:52
+ * @LastEditTime: 2024-01-29 14:00:53
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -11,7 +11,7 @@ import { Button, Modal, message } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
-import { breedingRegionList, syncBreedingRegion } from '@/services/System';
+import { operlogList, roleListApi } from '@/services/System';
 import moment from 'moment';
 import { PAGE_PROPS } from '@/utils/common';
 import { ProFormInstance } from '@ant-design/pro-components';
@@ -22,64 +22,87 @@ export default function RoleManage() {
   const [selectRowKey, setSelectRowKey] = useState([]); //选中数据key
   const [selectRowItem, setSelectRowItem] = useState([]); //选中数据
   const [exportLoading, setExportLoading] = useState(false); //导出loading
+  const [sysLogModule, setSysLogModule] = useState([]); //操作类型
+  const [sysOperSource, setSysOperSource] = useState([]); //数据来源
+  const [roleList, setRoleList] = useState([]); //角色列表
   const formRef = useRef<ProFormInstance>(); //表格表单
 
+  // 获取字典
+  const getListByDict = () => {
+    const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
+    const { sys_log_module, sys_oper_source } = allDicts;
+    setSysLogModule(sys_log_module);
+    setSysOperSource(sys_oper_source);
+  };
+  const getRoleListApi = () => {
+    roleListApi({ pageNum: 1, pageSize: 99999999 }).then((res: any) => {
+      setRoleList(res.data);
+    });
+  };
+  useEffect(() => {
+    getListByDict();
+    getRoleListApi();
+  }, []);
   const columns = [
-    {
-      title: '关键词',
-      dataIndex: 'id',
-      key: 'ss',
-      hideInTable: true,
-    },
     {
       title: '序号',
       width: 50,
       ellipsis: true,
-      dataIndex: 'id',
+      dataIndex: 'operId',
       search: false,
-      render: (text: string, record: any, index: number) => {
-        return <span>{index + 1}</span>;
-      },
     },
     {
       title: '日志标题',
       width: 100,
       ellipsis: true,
       search: false,
-      dataIndex: 'paramName',
+      dataIndex: 'title',
     },
     {
       title: '日志内容',
       width: 150,
       ellipsis: true,
-      search: false,
-      dataIndex: 'paramValue',
+      dataIndex: 'operParam',
+      formItemProps: { label: '关键词' },
     },
     {
       title: '操作类型',
       ellipsis: true,
-      width: 50,
-      dataIndex: 'dataSource',
+      width: 100,
+      dataIndex: 'module',
       valueType: 'select',
-      valueEnum: {
-        all: { text: '全部' },
-        养殖系统: { text: '养殖系统' },
-        饲料系统: { text: '饲料系统' },
-        其他系统: { text: '其他系统' },
+      key: 'moduleList',
+      fieldProps: {
+        options: sysLogModule,
+        fieldNames: {
+          label: 'dictLabel',
+          value: 'dictValue',
+        },
+        mode: 'multiple',
+
+        showSearch: true,
+        filterOption: (input, option) =>
+          (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
       },
     },
     {
       title: '数据来源',
       ellipsis: true,
-      width: 50,
-      dataIndex: 'dataSource',
+      width: 100,
+      dataIndex: 'operatorType',
+      key: 'operatorTypeList',
       valueType: 'select',
-
-      valueEnum: {
-        all: { text: '全部' },
-        养殖系统: { text: '养殖系统' },
-        饲料系统: { text: '饲料系统' },
-        其他系统: { text: '其他系统' },
+      fieldProps: {
+        options: sysOperSource,
+        fieldNames: {
+          label: 'dictLabel',
+          value: 'dictValue',
+        },
+        mode: 'multiple',
+      },
+      render: (_, record: any) => {
+        const current = sysOperSource.find((it) => it.dictValue == record.operatorType);
+        return <span>{current?.dictLabel}</span>;
       },
     },
 
@@ -89,6 +112,7 @@ export default function RoleManage() {
       ellipsis: true,
       dataIndex: 'createTime',
       valueType: 'dateRange',
+      initialValue:[moment(),moment()],
       render: (text: any, record: any) => {
         return <span>{record.createTime}</span>;
       },
@@ -97,26 +121,27 @@ export default function RoleManage() {
       title: '角色',
       width: 100,
       ellipsis: true,
-      dataIndex: 'js',
+      dataIndex: 'roleName',
+      key: 'roleList',
       valueType: 'select',
-      valueEnum: {
-        all: { text: '全部' },
-        养殖系统: { text: '养殖系统' },
-        饲料系统: { text: '饲料系统' },
-        其他系统: { text: '其他系统' },
-      },
-      render: (text: any, record: any) => {
-        return <span>{record.createTime}</span>;
+      fieldProps: {
+        options: roleList,
+        fieldNames: {
+          label: 'roleName',
+          value: 'roleId',
+        },
+        mode: 'multiple',
+
+        showSearch: true,
+        filterOption: (input, option) =>
+          (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
       },
     },
     {
       title: '操作人',
       width: 100,
       ellipsis: true,
-      dataIndex: 'czr',
-      render: (text: any, record: any) => {
-        return <span>{record.createTime}</span>;
-      },
+      dataIndex: 'operName',
     },
     {
       title: '操作',
@@ -133,27 +158,9 @@ export default function RoleManage() {
   const ref = useRef<ActionType>();
   // 表格loading
   const [loading, setLoading] = useState(false);
-  // 刷新列表
-  const refreshData = () => {
-    ref?.current?.reload(); // 刷新表格数
-  };
+ 
 
-  const handleDelete = () => {
-    confirm({
-      title: '提示',
-      icon: <ExclamationCircleOutlined />,
-      content: '确定删除所选数据吗？',
-      okText: '确定',
-      okType: 'danger',
-      cancelText: '取消',
-      onOk() {
-        console.log('OK');
-      },
-      onCancel() {
-        console.log('Cancel');
-      },
-    });
-  };
+ 
 
   const rowSelection = {
     onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
@@ -164,23 +171,22 @@ export default function RoleManage() {
   };
   const downLoadData = () => {
     const formParams = formRef?.current?.getFieldsValue();
-    const { createTime, ...rest } = formParams;
-
-    // setExportLoading(true);
-    // let newParams = {
-    //   pageNum: 1,
-    //   pageSize: 99999999999,
-    //   createTimeStart: createTime ? moment(createTime[0]).format('YYYY-MM-DD 00:00:00') : '',
-    //   createTimeEnd: createTime ? moment(createTime[1]).format('YYYY-MM-DD 23:59:59') : '',
-    //   ...rest,
-    // };
-    // exportData(
-    //   '',
-    //   { ...newParams },
-    //   setExportLoading,
-    //   ``,
-    //   'post',
-    // );
+    const { current, pageSize, createTime, ...rest } = formParams;
+    const new_params = {
+      ...rest,
+      pageNum: current,
+      pageSize:99999999999,
+      beginTime: createTime ? moment(createTime[0]).format('YYYY-MM-DD 00:00:00') : '',
+      endTime: createTime ? moment(createTime[1]).format('YYYY-MM-DD 23:59:59') : '',
+    };
+    setExportLoading(true);
+    exportData(
+      '/system/operlog/export',
+      { ...new_params },
+      setExportLoading,
+      `操作日志.xlsx`,
+      'post',
+    );
   };
 
   return (
@@ -207,12 +213,7 @@ export default function RoleManage() {
           return item;
         }}
         scroll={{ y: document.documentElement.clientHeight - 380 }}
-        headerTitle={
-          <Button key="create" danger onClick={handleDelete} disabled={!selectRowKey.length}>
-            批量删除
-          </Button>
-        }
-        toolBarRender={() => {
+        toolBarRender={() => [
           <Button
             key="export"
             type="primary"
@@ -223,21 +224,20 @@ export default function RoleManage() {
             }}
           >
             导出
-          </Button>;
-        }}
+          </Button>,
+        ]}
         pagination={{ ...PAGE_PROPS }}
         request={(params) => {
           setLoading(true);
-          const { createTime, current, dataSource, pageSize, paramName } = params;
+          const { current, pageSize, createTime, ...rest } = params;
           const new_params = {
+            ...rest,
             pageNum: current,
             pageSize,
-            paramName,
-            startTime: createTime && createTime[0],
-            endTime: createTime && createTime[1],
-            dataSource: dataSource === 'all' ? '' : dataSource,
+            beginTime: createTime ? moment(createTime[0]).format('YYYY-MM-DD 00:00:00') : '',
+            endTime: createTime ? moment(createTime[1]).format('YYYY-MM-DD 23:59:59') : '',
           };
-          return breedingRegionList(new_params);
+          return operlogList(new_params);
         }}
       />
     </GridContent>

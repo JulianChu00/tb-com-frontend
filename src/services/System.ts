@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 15:46:27
- * @LastEditTime: 2024-01-23 13:30:39
+ * @LastEditTime: 2024-01-29 13:14:07
  */
 
 import { apiPost, apiGet } from '@/utils/axiosFn';
@@ -178,4 +178,13 @@ export const editBizParam = async (params:any) => {
 // 参数管理-删除
 export const deleteBizParam = async (params:any) => {
   return await apiPost(`/logistics/bizParam/delete`, params);
+};
+// 系统操作日志-查询
+export const operlogList = async (params: any) => {
+  const data: any = await apiPost(`/system/operlog/list`, params);
+  return {
+    success: true,
+    data: data.rows,
+    total: data.total,
+  };
 };
