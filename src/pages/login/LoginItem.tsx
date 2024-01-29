@@ -2,7 +2,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-14 14:24:58
- * @LastEditTime: 2022-09-08 13:23:13
+ * @LastEditTime: 2024-01-29 15:04:26
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Form, Input, Button, message, Spin } from 'antd';
@@ -12,6 +12,7 @@ import { history, useModel } from 'umi';
 import { queryCurrentUserMenus } from '@/services/Common';
 import { setToken } from '@/utils/session';
 import { encryption } from '@/utils/utils';
+import { PWD_REGEX } from '@/utils/common';
 
 const Login = (props: any) => {
   const { username } = history.location.query;
@@ -42,7 +43,8 @@ const Login = (props: any) => {
         history.push('/index');
         setToken(res.token);
         message.success('登录成功');
-        sessionStorage.setItem('isDefPwd', res.isDefPwd);
+        // 弱口令的密码就要强制修改密码去
+        sessionStorage.setItem('isDefPwd', !PWD_REGEX.test(password) ? 'true' : 'false');
         sessionStorage.setItem('isLogin', 'isLogin');
         fetchUserInfo();
       } else {
