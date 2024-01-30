@@ -112,7 +112,7 @@ export default function RoleManage() {
       ellipsis: true,
       dataIndex: 'createTime',
       valueType: 'dateRange',
-      initialValue:[moment(),moment()],
+      initialValue: [moment(), moment()],
       render: (text: any, record: any) => {
         return <span>{record.createTime}</span>;
       },
@@ -158,9 +158,6 @@ export default function RoleManage() {
   const ref = useRef<ActionType>();
   // 表格loading
   const [loading, setLoading] = useState(false);
- 
-
- 
 
   const rowSelection = {
     onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
@@ -175,7 +172,7 @@ export default function RoleManage() {
     const new_params = {
       ...rest,
       pageNum: current,
-      pageSize:99999999999,
+      pageSize: 99999999999,
       beginTime: createTime ? moment(createTime[0]).format('YYYY-MM-DD 00:00:00') : '',
       endTime: createTime ? moment(createTime[1]).format('YYYY-MM-DD 23:59:59') : '',
     };
@@ -212,7 +209,7 @@ export default function RoleManage() {
           setLoading(false);
           return item;
         }}
-        scroll={{ y: document.documentElement.clientHeight - 380 }}
+        scroll={{ y: document.documentElement.clientHeight - 400 }}
         toolBarRender={() => [
           <Button
             key="export"
