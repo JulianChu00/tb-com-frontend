@@ -3,7 +3,7 @@
  * @Description: 操作日志
  * @Autor: zsf
  * @Date: 2024-01-22 15:55:24
- * @LastEditTime: 2024-01-29 14:00:53
+ * @LastEditTime: 2024-01-30 11:25:31
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -143,17 +143,6 @@ export default function RoleManage() {
       ellipsis: true,
       dataIndex: 'operName',
     },
-    {
-      title: '操作',
-      width: 100,
-      dataIndex: 'action',
-      fixed: 'right',
-      align: 'center',
-      search: false,
-      render: (text: string, record: any) => {
-        return <Button type="link">查看</Button>;
-      },
-    },
   ];
   const ref = useRef<ActionType>();
   // 表格loading
@@ -171,8 +160,6 @@ export default function RoleManage() {
     const { current, pageSize, createTime, ...rest } = formParams;
     const new_params = {
       ...rest,
-      pageNum: current,
-      pageSize: 99999999999,
       beginTime: createTime ? moment(createTime[0]).format('YYYY-MM-DD 00:00:00') : '',
       endTime: createTime ? moment(createTime[1]).format('YYYY-MM-DD 23:59:59') : '',
     };
