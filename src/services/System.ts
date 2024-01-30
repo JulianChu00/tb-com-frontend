@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 15:46:27
- * @LastEditTime: 2023-07-26 13:56:18
+ * @LastEditTime: 2024-01-23 13:30:39
  */
 
 import { apiPost, apiGet } from '@/utils/axiosFn';
@@ -166,4 +166,16 @@ export const breedingRegionEdit = async (data: any) => {
 // 参数管理-批量更新
 export const syncBreedingRegion = async () => {
   return await apiPost(`/logistics/bizParam/syncBreedingRegion`, {});
+};
+// 参数管理-新增
+export const addBizParam = async (params:any) => {
+  return await apiPost(`/logistics/bizParam/add`, params);
+};
+// 参数管理-编辑
+export const editBizParam = async (params:any) => {
+  return await apiPost(`/logistics/bizParam/edit`, params);
+};
+// 参数管理-删除
+export const deleteBizParam = async (params:any) => {
+  return await apiPost(`/logistics/bizParam/delete`, params);
 };

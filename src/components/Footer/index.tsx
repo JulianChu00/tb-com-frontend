@@ -3,20 +3,21 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-05-09 09:16:37
- * @LastEditTime: 2024-01-08 10:52:16
+ * @LastEditTime: 2024-01-23 17:44:18
  */
 import { useIntl } from 'umi';
 import { DefaultFooter } from '@ant-design/pro-layout';
 import { Button, Modal, Timeline, Row, Col } from 'antd';
 import { useEffect, useState } from 'react';
-// import { getAllLog } from '@/services/Common';
+import { breedingRegionList } from '@/services/System';
 import { getFormatDate } from '@/utils/utils';
 import styles from './footer.less';
 interface DataType {
   id: number;
-  version: string;
-  upgradeTime: string;
-  log: string;
+  paramName: string;
+  paramValue: string;
+  remark: string;
+  createTime: string;
 }
 const Footer: React.FC = () => {
   const intl = useIntl();
@@ -34,23 +35,28 @@ const Footer: React.FC = () => {
     setShowModal(false);
   };
   const queryLog = () => {
-    // getAllLog().then((res: any) => {
-    //   if (res.code === 200) {
-    //     const data = res.data || [];
-    //     const activeKey = data && data.length ? data[0].id : 0;
-    //     const currentIndex = data.findIndex((it: DataType) => it.id === activeKey);
-    //     const newArr = data.slice(currentIndex);
-    //     setLogList(data);
-    //     setShowLogList(newArr);
-    //     setCurrentKey(activeKey);
-    //   } else {
-    //     setLogList([]);
-    //   }
-    // });
+    breedingRegionList({
+      paramName:'系统日志'
+    }).then((res: any) => {
+      const data = res.data || [];
+      console.log(data,'data')
+      if (data.length) {
+        const activeKey = data && data.length ? data[0].id : 0;
+        const currentIndex = data.findIndex((it: DataType) => it.id === activeKey);
+        const newArr = data.slice(currentIndex);
+        setLogList(data);
+        setShowLogList(newArr);
+        setCurrentKey(activeKey);
+      } else {
+        setLogList([]);
+      }
+    });
   };
   useEffect(() => {
-    queryLog();
-  }, []);
+    if(showModal){
+      queryLog();
+    }
+  }, [showModal]);
   const handleChange = (id: number) => {
     const currentIndex = logList.findIndex((it: DataType) => it.id === id);
     const newArr = logList.slice(currentIndex);
@@ -82,7 +88,7 @@ const Footer: React.FC = () => {
                     handleChange(it.id);
                   }}
                 >
-                  {it.version}
+                  {it.paramValue}
                 </div>
               );
             })}
@@ -92,10 +98,10 @@ const Footer: React.FC = () => {
               {showLogList.map((it: DataType, index) => {
                 return (
                   <Timeline.Item color={index === 0 ? 'blue' : 'gray'} key={it.id}>
-                    <div className={styles.lineTime}>{getFormatDate(it.upgradeTime)}</div>
-                    <div className={styles.lineVersion}>{it.version}</div>
+                    <div className={styles.lineTime}>{getFormatDate(it.createTime)}</div>
+                    <div className={styles.lineVersion}>{it.paramValue}</div>
                     <div
-                      dangerouslySetInnerHTML={{ __html: it.log.replace(/\n\n/g, '<br/>') }}
+                      dangerouslySetInnerHTML={{ __html: it.remark }}
                     ></div>
                   </Timeline.Item>
                 );

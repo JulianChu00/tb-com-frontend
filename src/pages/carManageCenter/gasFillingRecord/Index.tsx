@@ -29,6 +29,7 @@ import { getFuelRecordAmount } from '@/services/CarCenter';
 import { ProFormInstance } from '@ant-design/pro-form';
 import { getCarList } from '@/services/Basic';
 import moment from 'moment';
+import BatchModal from './BatchModal';
 export default function Index(props: any) {
   const ref = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
@@ -46,7 +47,7 @@ export default function Index(props: any) {
   const [paymentMethodOption, setPaymentMethodOption] = useState([]); // 展示加油量图片
   const [carCodeList, setCarCodeList] = useState([]); //车牌号下拉
   const [yData, setYData] = useState(300); //table 纵向滚动距离
-
+  const [batchHandleVisible, setBatchHandleVisible] = useState(false); //批量处理弹窗
   const getDisplayCol = () => {
     listByTableName({ tableName: 'car_gas_record' }).then((res: any) => {
       if (res.code != 200) {
@@ -418,6 +419,26 @@ export default function Index(props: any) {
         );
       },
     },
+    {
+      title: '申请处理',
+      key: 'sqcl',
+      search: false,
+      dataIndex: 'sqcl',
+      width: 120,
+      align: 'center',
+      ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'sqcl'),
+    },
+    {
+      title: '申请理由',
+      key: 'auditContent',
+      search: false,
+      dataIndex: 'auditContent',
+      width: 120,
+      align: 'center',
+      ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'auditContent'),
+    },
   ];
   //   预览图片
   const handlePreview = (record: any) => {
@@ -487,6 +508,10 @@ export default function Index(props: any) {
   const handleEdit = () => {
     setAddFormVisible(true);
   };
+  // 批量处理
+  const handleBatch = () => {
+    setBatchHandleVisible(true);
+  };
   const rowSelection = {
     onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
       setSelectRowKey(selectedRowKeys);
@@ -500,9 +525,14 @@ export default function Index(props: any) {
     setAddFormVisible,
     refreshData,
   };
+  const batchModalProps = {
+    batchHandleVisible,
+    setBatchHandleVisible,
+  };
   return (
     <>
       {addFormVisible ? <AddForm {...addFormProps} /> : ''}
+      {batchHandleVisible ? <BatchModal {...batchModalProps} /> : ''}
       {/* 附件左右切换预览 */}
       <ImagePreview imgIds={imgIds} imgVisible={imgVisible} setImgVisible={setImgVisible} />
       <ProTable
@@ -596,6 +626,20 @@ export default function Index(props: any) {
               disabled={selectRowKey && selectRowKey.length !== 1}
             >
               修改
+            </Button>
+            <Button
+              key="handle"
+              type="primary"
+              onClick={handleBatch}
+              disabled={selectRowKey && selectRowKey.length !== 1}
+            >
+              批量处理
+            </Button>
+            <Button
+              key="showDelete"
+              // onClick={handleEdit}
+            >
+              批量处理
             </Button>
           </Space>
         }
