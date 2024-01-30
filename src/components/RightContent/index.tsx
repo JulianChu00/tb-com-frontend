@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-05-09 09:16:37
- * @LastEditTime: 2023-10-30 15:51:36
+ * @LastEditTime: 2024-01-29 15:07:39
  */
 
 import { Menu, Space, Radio, Select, Button, notification, Badge } from 'antd';
@@ -73,6 +73,9 @@ const GlobalHeaderRight: React.FC = (props) => {
         if (flag == 'isLogin' && !res.total) return;
         sessionStorage.removeItem('isLogin');
         setShowOverlay(true);
+        const isDefPwd = sessionStorage.isDefPwd;
+        if (isDefPwd === 'true') return;
+
         notification.open({
           message: (
             <Space>
