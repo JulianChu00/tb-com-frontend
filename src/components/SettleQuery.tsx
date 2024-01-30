@@ -236,7 +236,7 @@ export const SettleQuery = ({
                   fieldNames={{ label: 'deptName', value: 'deptId' }}
                   mode="multiple"
                   showSearch={true}
-                  maxTagCount={1}
+                  maxTagCount={4}
                   optionFilterProp="children"
                   filterOption={(input, option) =>
                     (option?.deptName ?? '').toLowerCase().includes(input.toLowerCase())
