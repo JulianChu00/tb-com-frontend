@@ -178,6 +178,8 @@ function PigTable(props: any, ref: any) {
     customerPigList({ ...queryParams }).then((res: any) => {
       if (res.success) {
         const sourceData = res.data || [];
+        const data = sourceData.filter((val) => val.plateNumber !== '合计');
+
         const newData = data.map((it: any) => {
           return {
             ...it,

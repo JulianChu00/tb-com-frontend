@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-07-12 13:36:24
- * @LastEditTime: 2023-07-18 17:02:58
+ * @LastEditTime: 2024-01-30 13:14:57
  */
 import React, { useState } from 'react';
 import { Button, Form, Modal, message, Input, Space, InputNumber } from 'antd';
@@ -12,7 +12,7 @@ import styles from '../../expenseStyle.less';
 const { TextArea } = Input;
 export default function PayModal(props: any) {
   const { payModalVisible, setPayModalVisible, selectedRows, refreshData } = props;
-
+    const [btnLoading,setBtnLoading]=useState(false)
   const handleOk = () => {
     handleCancel();
   };
@@ -31,13 +31,16 @@ export default function PayModal(props: any) {
       applyReason: newApplyReason,
       paymentInfoList: selectedRows,
     };
+    setBtnLoading(true)
     createOAApply(params).then((res: any) => {
       if (res.code === 200) {
         message.success('提交OA申请成功');
         refreshData();
         handleCancel();
+        setBtnLoading(false)
       } else {
         message.error(res.msg || '提交失败');
+        setBtnLoading(false)
       }
     });
   };
@@ -114,7 +117,7 @@ export default function PayModal(props: any) {
         <Form.Item wrapperCol={{ offset: 8, span: 16 }}>
           <Space>
             <Button onClick={handleCancel}>取消</Button>
-            <Button type="primary" htmlType="submit">
+            <Button type="primary" htmlType="submit" loading={btnLoading}>
               确认
             </Button>
           </Space>
