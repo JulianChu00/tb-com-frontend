@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-09-19 09:26:44
- * @LastEditTime: 2024-01-23 17:51:23
+ * @LastEditTime: 2024-01-31 14:06:31
  */
 import { getAllRegionList } from '@/services/Common';
 import { dataSourceOptions } from '@/utils/common';
@@ -52,6 +52,7 @@ export default function AddForm(props: any) {
     return title;
   };
   const getNewStr = (str: string) => {
+    if(!str) return ''
     const replacements = {
       '<p>': '<div>',
       '</p>': '</div>',
