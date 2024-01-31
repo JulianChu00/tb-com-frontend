@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-26 13:24:47
- * @LastEditTime: 2024-01-30 09:54:34
+ * @LastEditTime: 2024-01-30 15:59:27
  */
 import React, { useState, useEffect } from 'react';
 import { Result, Modal, Form, Input, message } from 'antd';
@@ -104,7 +104,7 @@ export default function PageIndex() {
                   validator(_, value) {
                     if (!PWD_REGEX.test(value)) {
                       return Promise.reject(
-                        new Error('新密码长度要求8~12位且同时包含大小写字母，数字，特殊字符！'),
+                        new Error('新密码长度要求8~16位且同时包含大小写字母，数字，特殊字符！'),
                       );
                     }
                     return Promise.resolve();
@@ -113,7 +113,7 @@ export default function PageIndex() {
               ]}
               hasFeedback
             >
-              <Input.Password allowClear placeholder="请输入新密码（8~12位）" />
+              <Input.Password allowClear placeholder="请输入新密码（8~16位）" />
             </Form.Item>
 
             <Form.Item
@@ -155,13 +155,13 @@ export default function PageIndex() {
           subTitle={<div style={{ fontSize: 32, color: '#000' }}>欢迎进入物流系统！</div>}
         />
       </div>
-      <div className={styles.footerWarp}>
+      {/* <div className={styles.footerWarp}>
         <div className={styles.footerImg}>
           <img src={`${IMAGE_PATH}/logo.png`} alt="" />
         </div>
         <div>天邦食品股份有限公司</div>
         <div>版本号：V4.6.0</div>
-      </div>
+      </div> */}
     </div>
   );
 }

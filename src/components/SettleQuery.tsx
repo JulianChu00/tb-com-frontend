@@ -1,4 +1,4 @@
-import { getAllLevelLoadingFactory } from '@/services/Common';
+import { getAllLevelLoadingFactory, getOwnRoleRegionList } from '@/services/Common';
 import { getSapCostCenterList } from '@/services/Logistics';
 import { DATE_RANGE } from '@/utils/common';
 import { SearchOutlined } from '@ant-design/icons';
@@ -41,6 +41,8 @@ export const SettleQuery = ({
   setUnloadingFarm,
   setLoadingFarm,
 }: any) => {
+  const [deptList, setDeptList] = useState([]); //组织&部门列表
+
   const [options, setOptions] = useState([]);
   const [fetching, setFetching] = useState(false);
   const [oldQueryString, setOldQueryString] = useState('');
@@ -78,6 +80,14 @@ export const SettleQuery = ({
         });
     };
     queryTimeout = setTimeout(fake, 500);
+  };
+  // 获取当前登录人对应角色大区列表
+  const getUserRegionList = () => {
+    getOwnRoleRegionList().then((res: any) => {
+      if (res.code == 200) {
+        setDeptList(res.data || []);
+      }
+    });
   };
   const handleSearch = (query: string, row: any) => {
     if (query) {
@@ -127,6 +137,7 @@ export const SettleQuery = ({
   useEffect(() => {
     init();
     getAllFactory();
+    getUserRegionList();
   }, []);
   return (
     <>
@@ -214,6 +225,34 @@ export const SettleQuery = ({
             settleTime: [moment().startOf('month'), moment()],
           }}
         >
+          <Row gutter={16}>
+            <Col span={24}>
+              <Form.Item name="dept" label="大区">
+                <Select
+                  style={{ width: '100%' }}
+                  placeholder="请选择"
+                  allowClear
+                  options={deptList}
+                  fieldNames={{ label: 'deptName', value: 'deptId' }}
+                  mode="multiple"
+                  showSearch={true}
+                  maxTagCount={4}
+                  optionFilterProp="children"
+                  filterOption={(input, option) =>
+                    (option?.deptName ?? '').toLowerCase().includes(input.toLowerCase())
+                  }
+                  onChange={(value, option) =>
+                    handleQueryString({
+                      title: '大区',
+                      inputType: 'select',
+                      label: 'deptName',
+                      data: option,
+                    })
+                  }
+                />
+              </Form.Item>
+            </Col>
+          </Row>
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item name="settleMonth" label="账期">

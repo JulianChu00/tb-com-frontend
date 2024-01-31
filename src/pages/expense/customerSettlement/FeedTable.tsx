@@ -3,7 +3,7 @@
  * @Description:客户结算单-饲料
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2024-01-10 17:06:40
+ * @LastEditTime: 2024-01-29 18:08:58
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -57,7 +57,14 @@ import {
 } from '@/services/Expense';
 import { getCarList, getCompanyOrigin } from '@/services/Basic';
 import { queryAllCompany } from '@/services/Freight';
-import { getSLCheck, getCWBCheck, DEFAULT_FORMAT, getTime, combinationParams } from '../util';
+import {
+  getSLCheck,
+  getCWBCheck,
+  DEFAULT_FORMAT,
+  getTime,
+  combinationParams,
+  getDownLoadName,
+} from '../util';
 import UploadFile from '../../basicManage/driverManage/UploadFile';
 import NodeMsgModal from '../components/NodeMsgModal';
 import ManualCalculationModal from '../components/ManualCalculationModal';
@@ -174,7 +181,14 @@ function FeedTable(props: any, ref: any) {
       if (res.success) {
         const sourceData = res.data || [];
         const data = sourceData.filter((val) => val.plateNumber !== '合计');
-        setTableData(data);
+        const newData = data.map((it: any) => {
+          return {
+            ...it,
+            oldTransportInfo: it.transportInfo,
+            newTransportInfo: '',
+          };
+        });
+        setTableData(newData);
         setTotalRow(sourceData.slice(-1));
         setInitTableData(data);
         setTotalData(res.total);
@@ -222,6 +236,7 @@ function FeedTable(props: any, ref: any) {
       costCenter,
       loadingFarm: loadingFarmValue,
       unloadingFarm: unloadingFarmValue,
+      dept,
       ...restParams
     } = formParams;
     const { pageNum, pageSize } = pageParams;
@@ -236,6 +251,7 @@ function FeedTable(props: any, ref: any) {
       plateNumberList: plateNumber,
       stateCodeList: stateDesc,
       costCenterList: costCenter && costCenter.map((val: any) => val.label),
+      deptIdsStr: dept ? dept.toString() : '',
 
       settleTimeStart: settleTime && moment(settleTime[0]).format('YYYY-MM-DD'),
       settleTimeEnd: settleTime && moment(settleTime[1]).format('YYYY-MM-DD'),
@@ -474,11 +490,17 @@ function FeedTable(props: any, ref: any) {
         columnList: new_list,
       };
     }
+    const bizTypeCodeList = queryParams.bizTypeCodeList || [];
+    const orderTypeName = orderTypeList
+      .filter((v) => bizTypeCodeList.some((val) => val === v.dictValue))
+      .map((it) => it.dictLabel);
+    const orderType = orderTypeName.length ? orderTypeName.join('、') : '饲料';
+
     exportData(
       '/logistics/settle/customer/feed/batchExport',
       { ...params },
       setExportLoading,
-      `客户-饲料结算单-${getCurrentDate('MMDD')}.xlsx`,
+      getDownLoadName(orderType, '客户'),
       'post',
     );
   };
@@ -608,7 +630,7 @@ function FeedTable(props: any, ref: any) {
   const handleSapSave = (record: any) => {
     // 数据是否被修改过
     let isEdited = false;
-    const { buttonType, ...restRecord } = record;
+    const { buttonType, oldTransportInfo, transportInfo, newTransportInfo, ...restRecord } = record;
     // 提交参数
     let dataParams: DataType[] = [];
     // 保存操作当前行
@@ -618,14 +640,30 @@ function FeedTable(props: any, ref: any) {
       // 当前行 是否修改过
       isEdited = JSON.stringify(restRecord) !== JSON.stringify(currentRowInitData);
       if (isEdited) {
-        dataParams = [restRecord];
+        dataParams = [
+          {
+            ...restRecord,
+            transportInfo: `${oldTransportInfo || ''}${oldTransportInfo ? '。' : ''}${
+              newTransportInfo || ''
+            }`,
+          },
+        ];
       }
     } else if (selectedRows && selectedRows.length) {
       // 整体数据是否被修改过
       isEdited = JSON.stringify(selectedRows) !== JSON.stringify(initTableData);
       // 找出修改过的数据
       if (isEdited) {
-        const isEditData = selectedRows.filter((it) => it.isEdit);
+        const isEditData = selectedRows
+          .filter((it) => it.isEdit)
+          .map((item: any) => {
+            return {
+              ...item,
+              transportInfo: `${item.oldTransportInfo || ''}${item.oldTransportInfo ? '。' : ''}${
+                item.newTransportInfo || ''
+              }`,
+            };
+          });
         dataParams = isEditData;
       }
     } else {
@@ -633,7 +671,16 @@ function FeedTable(props: any, ref: any) {
       isEdited = JSON.stringify(tableData) !== JSON.stringify(initTableData);
       // 找出修改过的数据
       if (isEdited) {
-        const isEditData = tableData.filter((it) => it.isEdit);
+        const isEditData = selectedRows
+          .filter((it) => it.isEdit)
+          .map((item: any) => {
+            return {
+              ...item,
+              transportInfo: `${item.oldTransportInfo || ''}${item.oldTransportInfo ? '。' : ''}${
+                item.newTransportInfo || ''
+              }`,
+            };
+          });
         dataParams = isEditData;
       }
     }
@@ -1044,6 +1091,14 @@ function FeedTable(props: any, ref: any) {
         }
         return <span>{record.settleMonth ? moment(record.settleMonth).format('YY-MM') : ''}</span>;
       },
+    },
+    {
+      title: '归属大区',
+      dataIndex: 'deptName',
+      key: 'deptName',
+      search: true,
+      width: 150,
+      hideInTable: hideColumns(displayColumns, 'deptName'),
     },
     {
       title: '订单号',
@@ -1672,6 +1727,30 @@ function FeedTable(props: any, ref: any) {
       search: false,
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'transportInfo'),
+      render: (text: string, record: any) => {
+        if (record.id === editRowkey) {
+          return (
+            <Tooltip placement="top" title={record.oldTransportInfo}>
+              <Input
+                value={record.newTransportInfo}
+                style={{ width: '100%' }}
+                onChange={(e) => {
+                  handleInputChange(e.target.value, 'newTransportInfo', record.id);
+                }}
+              />
+            </Tooltip>
+          );
+        }
+        return (
+          <Tooltip placement="top" title={record.oldTransportInfo}>
+            <span>
+              {record.oldTransportInfo}
+              {record.oldTransportInfo ? '。' : ''}
+              {record.newTransportInfo}
+            </span>
+          </Tooltip>
+        );
+      },
     },
     {
       title: '结算时间',

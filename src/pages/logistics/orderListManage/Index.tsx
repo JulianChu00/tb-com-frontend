@@ -894,9 +894,13 @@ export default function OrderListManage(props: any) {
       align: 'center',
       hideInTable: true,
       key: 'deptNo',
-      formItemProps: { label: '组织&部门' },
+      formItemProps: { label: '大区' },
       valueType: 'select',
       valueEnum: formatDept(deptList),
+      fieldProps: {
+        mode: 'multiple',
+        maxTagCount: 2,
+      },
     },
     {
       title: '数据状态',
@@ -2094,7 +2098,7 @@ export default function OrderListManage(props: any) {
           formParams.loadingFarm = loadingFarm?.slice(-1)?.[0]?.label || '';
           formParams.pageNum = params.current ? params.current : 0;
           formParams.pageSize = params.pageSize ? params.pageSize : 20;
-          if (deptNo) formParams.deptNo = deptNo;
+          if (formParams.deptNo) formParams.deptNo = formParams.deptNo.toString();
           if (formParams.createBy) formParams.createBy = formParams.createBy.trim();
           if (formParams.fileName) formParams.fileName = formParams.fileName.trim();
           if (formParams.orderNo) formParams.orderNo = formParams.orderNo.trim();

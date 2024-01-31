@@ -2,18 +2,29 @@
  * @fileTile:
  * @Description:
  * @Autor: zsf
- * @Date: 2023-07-17 16:14:57
- * @LastEditTime: 2023-07-31 09:01:03
+ * @Date: 2023-09-19 09:26:44
+ * @LastEditTime: 2024-01-23 17:51:23
  */
-import React, { useEffect, useState } from 'react';
-import { Modal, message, Select } from 'antd';
 import { getAllRegionList } from '@/services/Common';
-import { breedingRegionEdit } from '@/services/System';
+import { dataSourceOptions } from '@/utils/common';
+import { Button, Col, Form, Input, Modal, Row, Select, Space, message } from 'antd';
+import React, { useEffect, useState } from 'react';
+import _ from 'lodash';
+import ReactQuill from 'react-quill';
+import 'quill/dist/quill.snow.css';
+import { addBizParam, editBizParam } from '@/services/System';
 
 export default function AddForm(props: any) {
-  const { addFormVisible, setAddFormVisible, refreshData, setEditItem, editItem } = props;
+  const [form] = Form.useForm();
   const [deptList, setDeptList] = useState([]);
-  const [selectRegion, setSelectRegion] = useState('');
+
+  const { setEditItem, addFormVisible, setAddFormVisible, refreshData, editItem } = props;
+
+  const handleCancel = () => {
+    form.resetFields();
+    setAddFormVisible(false);
+    setEditItem({});
+  };
   const getDeptList = () => {
     getAllRegionList().then((res: any) => {
       if (res.code == 200) {
@@ -21,61 +32,163 @@ export default function AddForm(props: any) {
       }
     });
   };
+  // 编辑时回显表单
+  const setFormData = () => {
+    if (editItem && editItem.id) {
+      form.setFieldsValue({
+        ...editItem,
+      });
+    }
+  };
   useEffect(() => {
     getDeptList();
+    setFormData();
   }, []);
-  const handleOk = () => {
-    if (!selectRegion) {
-      message.warning('请选择关联大区');
-      return;
+  const getTitle = () => {
+    let title = '新增';
+    if (editItem && editItem.id) {
+      title = '编辑';
     }
-    const currentRegion = deptList.find((it: any) => it.deptId == selectRegion);
-    const params = {
-      ...editItem,
-      relRegionId: selectRegion,
-      relRegionName: currentRegion.deptName,
+    return title;
+  };
+  const getNewStr = (str: string) => {
+    const replacements = {
+      '<p>': '<div>',
+      '</p>': '</div>',
     };
-    breedingRegionEdit(params).then((res: any) => {
-      if (res.code === 200) {
-        handleCancel();
-        refreshData();
+
+    const regex = new RegExp(Object.keys(replacements).join('|'), 'gi');
+    const newStr = str.replace(regex, function (matched) {
+      return replacements[matched];
+    });
+    return newStr;
+  };
+  const onFinish = (values: any) => {
+    const { relRegionId, remark, ...rest } = values;
+    const currentRegion = deptList.find((it: any) => it.deptId == relRegionId);
+    const formAction = editItem && editItem.id ? editBizParam : addBizParam;
+    const params = {
+      ...rest,
+      relRegionId,
+      relRegionName: currentRegion?.deptName || '',
+      remark: getNewStr(remark),
+    };
+    if (editItem && editItem.id) {
+      params.id = editItem.id;
+    }
+    formAction({
+      ...params,
+    }).then((res: any) => {
+      if (res.code !== 200) {
+        message.error(`${getTitle()}失败` || res.msg);
+        return;
       } else {
-        message.error(res.msg || '关联失败');
+        message.success(`${getTitle()}成功`);
+        refreshData();
+        handleCancel();
       }
     });
   };
-
-  const handleCancel = () => {
-    setAddFormVisible(false);
-  };
-  const onChange = (value: string) => {
-    setSelectRegion(value);
-  };
   return (
-    <Modal title="编辑关联信息" visible={addFormVisible} onOk={handleOk} onCancel={handleCancel}>
-      <div>
-        <span>
-          <i style={{ color: 'red' }}>*</i>关联大区：
-        </span>
-        <Select
-          style={{ width: 300 }}
-          showSearch
-          placeholder="请选择大区"
-          optionFilterProp="children"
-          onChange={onChange}
-          filterOption={(input, option) =>
-            (option?.deptName ?? '').toLowerCase().includes(input.toLowerCase())
-          }
-          options={deptList}
-          fieldNames={{
-            label: 'deptName',
-            value: 'deptId',
-          }}
-        />
-        <div style={{ color: 'red', marginLeft: 115, display: selectRegion ? 'none' : 'block' }}>
-          请选择关联大区
-        </div>
-      </div>
+    <Modal
+      title={`${getTitle()}参数`}
+      width={800}
+      visible={addFormVisible}
+      footer={null}
+      onCancel={handleCancel}
+    >
+      <Form
+        form={form}
+        labelCol={{ span: 6 }}
+        wrapperCol={{ span: 18 }}
+        onFinish={onFinish}
+        autoComplete="off"
+      >
+        <Row>
+          <Col span={12}>
+            <Form.Item
+              label="参数名称"
+              name="paramName"
+              rules={[{ required: true, message: '请输入参数名称' }]}
+            >
+              <Input maxLength={100} placeholder="请输入参数名称" />
+            </Form.Item>
+          </Col>
+          <Col span={12}>
+            <Form.Item
+              label="参数值"
+              name="paramValue"
+              rules={[
+                {
+                  required: true,
+                  message: '请输入参数值',
+                },
+              ]}
+            >
+              <Input placeholder="请输入参数值" maxLength={100} />
+            </Form.Item>
+          </Col>
+          <Col span={12}>
+            <Form.Item
+              label="来源系统"
+              name="dataSource"
+              rules={[
+                {
+                  required: true,
+                  message: '请选择来源系统',
+                },
+              ]}
+            >
+              <Select
+                style={{ width: '100%' }}
+                placeholder="请选择来源系统"
+                options={dataSourceOptions}
+              />
+            </Form.Item>
+          </Col>
+          <Col span={12}>
+            <Form.Item label="关联大区" name="relRegionId">
+              <Select
+                allowClear
+                style={{ width: '100%' }}
+                showSearch
+                placeholder="请选择大区"
+                optionFilterProp="children"
+                filterOption={(input, option) =>
+                  (option?.deptName ?? '').toLowerCase().includes(input.toLowerCase())
+                }
+                options={deptList}
+                fieldNames={{
+                  label: 'deptName',
+                  value: 'deptId',
+                }}
+              />
+            </Form.Item>
+          </Col>
+        </Row>
+        <Row>
+          <Col span={24} push={3}>
+            <Form.Item style={{ height: 200 }} label="" name="remark">
+              <ReactQuill
+                theme="snow"
+                style={{ height: 160 }}
+                key={form.getFieldValue('remark')}
+                // 解决回显不更新问题
+                value={form.getFieldValue('remark')}
+                onChange={(value) => form.setFieldsValue({ remark: value })}
+              />
+            </Form.Item>
+          </Col>
+        </Row>
+        <Form.Item wrapperCol={{ offset: 10, span: 8 }}>
+          <Space>
+            <Button onClick={handleCancel}>取消</Button>
+            <Button type="primary" htmlType="submit">
+              确定
+            </Button>
+          </Space>
+        </Form.Item>
+      </Form>
     </Modal>
   );
 }

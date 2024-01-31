@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2024-01-02 15:12:30
+ * @LastEditTime: 2024-01-26 11:39:19
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -19,6 +19,7 @@ import {
   message,
   Modal,
   Space,
+  Popover,
 } from 'antd';
 import { history } from 'umi';
 import styles from '../dispatchStyle.less';
@@ -34,6 +35,7 @@ import {
   LoadingOutlined,
   ExclamationCircleOutlined,
   InfoCircleOutlined,
+  CloseCircleOutlined,
 } from '@ant-design/icons';
 import { getTruckDistanceOnline, getDictDataList, queryRouterPath } from '@/services/Common';
 import TrunkRoutePolicyModal from './TrunkRoutePolicyModal';
@@ -89,6 +91,8 @@ export default function MileageCost(props: any) {
 
   const journeyInfo = mileageAndFeeInfo.journeyInfo || {};
   const freightInfo = mileageAndFeeInfo.freightInfo || {};
+  const [closeVisible, setCloseVisible] = useState(journeyInfo.minMileage?true:false);
+
   const { orderType } = orderInfo;
   const isPigOrder = ['2', '3', '5'].includes(orderType); // 猪订单
   const isDisabled =
@@ -422,6 +426,16 @@ export default function MileageCost(props: any) {
 
     setMapVisible(true);
     publish('initMap', { ...params, name, trunkRoutePolicy });
+  };
+  const toTransportDetail = (transportOrderNo: any) => {
+    window.open(
+      `${location.origin}/#/logistics/transportOrder/transportOrderDetail?transportOrderNo=${transportOrderNo}&from=transportOrder`,
+    );
+
+    // history.push({
+    //   pathname: '/logistics/transportOrder/transportOrderDetail',
+    //   query: { transportOrderNo, from: 'transportOrder' },
+    // });
   };
   // 自动核算
   const autoCalc = () => {
@@ -810,23 +824,48 @@ export default function MileageCost(props: any) {
                   </div>
                 }
               >
-                <InputNumber
-                  min={0}
-                  maxLength={50}
-                  precision={2}
-                  disabled={isDisabled}
-                  width="100%"
-                  className={`${
-                    isDisabled ||
-                    (journeyInfo.settlementMileage !== null && journeyInfo.settlementMileage > 0)
-                      ? ''
-                      : styles.error
-                  }`}
-                  value={journeyInfo.settlementMileage}
-                  onChange={(e) => {
-                    inputOnChange(e, journeyInfo, 'journeyInfo.settlementMileage');
-                  }}
-                />
+                <Popover
+                  content={
+                    <div className={styles.popoverWarp}>
+                      存在最小值：
+                      <span className={styles.popoverText}>{journeyInfo.minMileage}</span>
+                      ,单号：
+                      <span
+                        onClick={() => {
+                          toTransportDetail(journeyInfo.minTransportOrderNo);
+                        }}
+                        className={styles.popoverNo}
+                      >
+                        {journeyInfo.minTransportOrderNo}
+                      </span>
+                      <CloseCircleOutlined
+                        className={styles.popoverIcon}
+                        onClick={() => {
+                          setCloseVisible(false);
+                        }}
+                      />
+                    </div>
+                  }
+                  visible={closeVisible}
+                >
+                  <InputNumber
+                    min={0}
+                    maxLength={50}
+                    precision={2}
+                    disabled={isDisabled}
+                    width="100%"
+                    className={`${
+                      isDisabled ||
+                      (journeyInfo.settlementMileage !== null && journeyInfo.settlementMileage > 0)
+                        ? ''
+                        : styles.error
+                    }`}
+                    value={journeyInfo.settlementMileage}
+                    onChange={(e) => {
+                      inputOnChange(e, journeyInfo, 'journeyInfo.settlementMileage');
+                    }}
+                  />
+                </Popover>
               </Tooltip>
               {isPigOrder ? (
                 <Button
@@ -1032,7 +1071,14 @@ export default function MileageCost(props: any) {
               />
             </Descriptions.Item>
             <Descriptions.Item label="参考里程/单价">
-              {journeyInfo.mileage || 0}KM、{journeyInfo.unitPrice || 0}元/吨
+              <span style={{ color: '#1890ff', fontWeight: 'bold', fontSize: 18 }}>
+                {journeyInfo.mileage || 0}
+              </span>
+              <span>KM、</span>
+              <span style={{ color: '#1890ff', fontWeight: 'bold', fontSize: 18 }}>
+                {journeyInfo.unitPrice || 0}
+              </span>
+              <span>元/吨</span>
             </Descriptions.Item>
             <Descriptions.Item label="备注信息">
               <Input

@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-07-11 14:49:42
- * @LastEditTime: 2024-01-19 14:01:29
+ * @LastEditTime: 2024-01-31 10:26:53
  */
 import React, { useState, useRef, useEffect } from 'react';
 import { GridContent } from '@ant-design/pro-layout';
@@ -355,11 +355,9 @@ export default function Index() {
       endTime: createTime ? getFormatDate(createTime[1], 'YYYY-MM-DD') : '',
       ...rest,
     };
-    return;
     setExportLoading(true);
-
     exportData(
-      '',
+      '/logistics/payment/exportDetail',
       { ...newParams },
       setExportLoading,
       `付款清单明细-${getCurrentDate('MMDD')}.xlsx`,
@@ -576,16 +574,16 @@ export default function Index() {
           </Space>
         }
         toolBarRender={() => [
-          // <Button
-          //   key="exportDetail"
-          //   disabled={exportLoading}
-          //   loading={exportLoading}
-          //   onClick={() => {
-          //     downLoadDetail();
-          //   }}
-          // >
-          //   导出
-          // </Button>,
+          <Button
+            key="exportDetail"
+            disabled={exportLoading}
+            loading={exportLoading}
+            onClick={() => {
+              downLoadDetail();
+            }}
+          >
+            导出清单及明细
+          </Button>,
           <Button
             key="export"
             type="primary"

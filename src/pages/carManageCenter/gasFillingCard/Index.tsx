@@ -18,6 +18,7 @@ import {
   exportData,
   getCurrentDate,
   getFormatDate,
+  getResidueHeightByDOMRect,
   hideColumns,
   limitTwoDecimal,
 } from '@/utils/utils';
@@ -63,6 +64,7 @@ export default function Index() {
   const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
   const [queryParams, setQueryParams] = useState<any>({}); //查询参数 loading
   const [importLoading, setImportLoading] = useState<any>(false); // 导入loading
+  const [yData, setYData] = useState(300); //table 纵向滚动距离
 
   const columns = [
     {
@@ -453,6 +455,9 @@ export default function Index() {
     getDisplayCol();
     getListByDict();
     getAllCar();
+    setTimeout(() => {
+      setYData(getResidueHeightByDOMRect());
+    }, 0);
   }, []);
   const downLoadData = () => {
     const targetItem = fuelCardDisplayColumns.filter((val: any) => targetKeys.includes(val.key));
@@ -652,7 +657,7 @@ export default function Index() {
         bordered
         columns={columns}
         loading={loading}
-        scroll={{ x: 1200 }}
+        scroll={{ x: 1200, y: yData }}
         pagination={{ ...PAGE_PROPS }}
         options={false}
         rowSelection={rowSelection}

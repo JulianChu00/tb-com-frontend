@@ -140,34 +140,55 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       readonly: '所属大区',
     },
     {
-      title: '承运商',
-      dataIndex: 'carrierCode',
-      key: 'carrierCode',
-      width: 160,
+      title: '参考运距',
+      dataIndex: 'referMileage',
+      key: 'referMileage',
+      width: 140,
       ellipsis: true,
       align: 'center',
       renderFormItem: ({ index }, { record }) => {
-        return (
-          <Select
-            filterOption={(input, option) => {
-              return (option?.children ?? '').toLowerCase().includes(input.toLowerCase());
-            }}
-            showSearch
-          >
-            {carrierList.map((it: any) => {
-              return (
-                <Select.Option key={it.id} value={it.id.toString()}>
-                  {it.carrierName}
-                </Select.Option>
-              );
-            })}
-          </Select>
+        const referMileage = tableData[index]?.referMileage ?? 'readonly';
+        return referMileage !== 'readonly' || record.id.toString().indexOf('add') > -1 ? (
+          <InputNumber
+            controls={false}
+            precision={2}
+            min={0}
+            status={record.referMileage > -1 ? '' : 'error'}
+          />
+        ) : (
+          <span>{record.referMileage ?? '-'}</span>
         );
       },
-      render: (text: any, record: any) => {
-        return <span>{record.carrierName}</span>;
-      },
     },
+    // {
+    //   title: '承运商',
+    //   dataIndex: 'carrierCode',
+    //   key: 'carrierCode',
+    //   width: 160,
+    //   ellipsis: true,
+    //   align: 'center',
+    //   renderFormItem: ({ index }, { record }) => {
+    //     return (
+    //       <Select
+    //         filterOption={(input, option) => {
+    //           return (option?.children ?? '').toLowerCase().includes(input.toLowerCase());
+    //         }}
+    //         showSearch
+    //       >
+    //         {carrierList.map((it: any) => {
+    //           return (
+    //             <Select.Option key={it.id} value={it.id.toString()}>
+    //               {it.carrierName}
+    //             </Select.Option>
+    //           );
+    //         })}
+    //       </Select>
+    //     );
+    //   },
+    //   render: (text: any, record: any) => {
+    //     return <span>{record.carrierName}</span>;
+    //   },
+    // },
     {
       title: '结算价格（元/吨）',
       dataIndex: 'unitPrice',
@@ -188,6 +209,15 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
           <span>{record.unitPrice ?? '-'}</span>
         );
       },
+    },
+    {
+      title: '标准线路',
+      dataIndex: 'standardLine',
+      key: 'standardLine',
+      width: 120,
+      ellipsis: true,
+      align: 'center',
+      readonly: '标准线路',
     },
     {
       title: '备注说明',
@@ -317,6 +347,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       curRow.unloadingFactoryCode = '-1';
     }
     if (isAdd) curRow.id = null;
+
     setLoading(true);
     updateItemRule(curRow)
       .then((res: any) => {
@@ -448,7 +479,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
         <EditableProTable
           style={{ width: '100%', overflow: 'auto' }}
           actionRef={actionRef}
-          // 结算规则三 才有承运商字段
+          // 结算规则三 才有承运商字段(v4.6.0.1版本去掉承运商字段)
           columns={
             !isShowCarrierName
               ? columns.filter((item) => item.dataIndex !== 'carrierCode')
