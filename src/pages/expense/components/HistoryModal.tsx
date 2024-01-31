@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-17 16:49:00
- * @LastEditTime: 2023-05-16 16:58:10
+ * @LastEditTime: 2024-01-31 14:35:28
  */
 
 import React, { useState } from 'react';
@@ -409,29 +409,29 @@ const PigHistoryModal: React.FC<PigHistoryProp> = (props) => {
             // 考虑多个货物情况 （换行展示）
             const { deathQuantity, deathRemark, lackQuantity, goodsInfoJson } = record;
             const goodsList = goodsInfoJson ? JSON.parse(goodsInfoJson) : [];
-              return (
-                <>
-                  {goodsList.map((item: any, index: number) => {
-                    return (
-                      <Tooltip
-                        placement="top"
-                        key={index}
-                        title={
-                          <div>
-                            <span>死亡数：【{deathQuantity}头】</span>
-                            <span>缺少数：【{lackQuantity}头】</span>
-                            <div>备注说明:{deathRemark}</div>
-                          </div>
-                        }
-                      >
+            return (
+              <>
+                {goodsList.map((item: any, index: number) => {
+                  return (
+                    <Tooltip
+                      placement="top"
+                      key={index}
+                      title={
                         <div>
-                          {item.goodsName}({item.avgWeight ? (+item.avgWeight).toFixed(2) : ''})
+                          <span>死亡数：【{deathQuantity}头】</span>
+                          <span>缺少数：【{lackQuantity}头】</span>
+                          <div>备注说明:{deathRemark}</div>
                         </div>
-                      </Tooltip>
-                    );
-                  })}
-                </>
-              );
+                      }
+                    >
+                      <div>
+                        {item.goodsName}({item.avgWeight ? (+item.avgWeight).toFixed(2) : ''})
+                      </div>
+                    </Tooltip>
+                  );
+                })}
+              </>
+            );
           },
         },
       ],
@@ -535,8 +535,8 @@ const PigHistoryModal: React.FC<PigHistoryProp> = (props) => {
     },
     {
       title: '合计',
-      dataIndex: 'total	',
-      key: 'total	',
+      dataIndex: 'total',
+      key: 'total',
       width: 100,
       align: align,
       search: false,
@@ -1060,30 +1060,30 @@ const PigHistoryModal: React.FC<PigHistoryProp> = (props) => {
             // 考虑多个货物情况 （换行展示）
             const { deathQuantity, deathRemark, lackQuantity, goodsInfoJson } = record;
             const goodsList = goodsInfoJson ? JSON.parse(goodsInfoJson) : [];
-          
-              return (
-                <>
-                  {goodsList.map((item: any, index: number) => {
-                    return (
-                      <Tooltip
-                        placement="top"
-                        key={index}
-                        title={
-                          <div>
-                            <span>死亡数：【{deathQuantity}头】</span>
-                            <span>缺少数：【{lackQuantity}头】</span>
-                            <div>备注说明:{deathRemark}</div>
-                          </div>
-                        }
-                      >
+
+            return (
+              <>
+                {goodsList.map((item: any, index: number) => {
+                  return (
+                    <Tooltip
+                      placement="top"
+                      key={index}
+                      title={
                         <div>
-                          {item.goodsName}({item.avgWeight ? (+item.avgWeight).toFixed(2) : ''})
+                          <span>死亡数：【{deathQuantity}头】</span>
+                          <span>缺少数：【{lackQuantity}头】</span>
+                          <div>备注说明:{deathRemark}</div>
                         </div>
-                      </Tooltip>
-                    );
-                  })}
-                </>
-              );
+                      }
+                    >
+                      <div>
+                        {item.goodsName}({item.avgWeight ? (+item.avgWeight).toFixed(2) : ''})
+                      </div>
+                    </Tooltip>
+                  );
+                })}
+              </>
+            );
           },
         },
       ],
