@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-01-30 11:16:16
+ * @LastEditTime: 2024-01-31 16:38:27
  */
 import env from './env';
 import moment from 'moment';
@@ -542,6 +542,7 @@ export const orderDisplayColumns = [
     description: '',
     exportTitle: '订单编号',
   },
+
   {
     key: 'orderType',
     title: '业务类型',
@@ -578,6 +579,7 @@ export const orderDisplayColumns = [
     description: '',
     exportTitle: '期望卸货日期',
   },
+
   {
     key: 'driverAndCarNo',
     title: '车牌号司机姓名',
@@ -614,6 +616,7 @@ export const orderDisplayColumns = [
     description: '',
     exportTitle: '订单状态',
   },
+
   {
     key: 'action',
     title: '操作',
@@ -2632,6 +2635,7 @@ export const fuelAnalysisDisplayColumns = [
 /** 生猪 承运商和客户导出模板统一 20231103 */
 export const SETTLE_EXPORT_PIG_COMMON = [
   '账期',
+  '归属大区',
   '承运商（车辆实际管理公司名称）',
   '承运商（车辆实际所属公司）',
   '结算单号',
@@ -2732,6 +2736,7 @@ export const SETTLE_EXPORT_CARRIER_FEED = [
   '结算时间（结算单生成时间）',
   '车牌号',
   '账期',
+  '归属大区',
   '司机姓名',
   '起点（运输单中起点地点信息）',
   '装货点（猪场/饲料厂名字）',
