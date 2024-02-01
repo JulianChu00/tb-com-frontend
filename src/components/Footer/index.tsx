@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-05-09 09:16:37
- * @LastEditTime: 2024-01-23 17:44:18
+ * @LastEditTime: 2024-02-01 09:57:24
  */
 import { useIntl } from 'umi';
 import { DefaultFooter } from '@ant-design/pro-layout';
@@ -39,7 +39,6 @@ const Footer: React.FC = () => {
       paramName:'系统日志'
     }).then((res: any) => {
       const data = res.data || [];
-      console.log(data,'data')
       if (data.length) {
         const activeKey = data && data.length ? data[0].id : 0;
         const currentIndex = data.findIndex((it: DataType) => it.id === activeKey);
