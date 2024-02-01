@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2024-01-26 11:39:19
+ * @LastEditTime: 2024-02-01 11:21:26
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -91,8 +91,7 @@ export default function MileageCost(props: any) {
 
   const journeyInfo = mileageAndFeeInfo.journeyInfo || {};
   const freightInfo = mileageAndFeeInfo.freightInfo || {};
-  const [closeVisible, setCloseVisible] = useState(journeyInfo.minMileage?true:false);
-
+  const [closeVisible, setCloseVisible] = useState(journeyInfo.minMileage ? true : false);
   const { orderType } = orderInfo;
   const isPigOrder = ['2', '3', '5'].includes(orderType); // 猪订单
   const isDisabled =
@@ -254,7 +253,9 @@ export default function MileageCost(props: any) {
   useEffect(() => {
     getCompanyOptions();
     getTrunkRoutePolicy();
-  }, []);
+
+    setCloseVisible(journeyInfo.minMileage ? true : false);
+  }, [detailInfo]);
 
   // 获取重车导航里程
   const handleGetDis = (name: string) => {
@@ -289,7 +290,6 @@ export default function MileageCost(props: any) {
         });
       });
       Promise.all(promiseArr).then((res: any) => {
-        console.log(res, 'res');
         const distanceArr = res.map((it: any) => {
           return it.data ? it.data.distance : 0;
         });
