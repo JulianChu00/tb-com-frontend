@@ -834,7 +834,8 @@ export default function TransportOrderDetail(props: object) {
       <GoodsTable {...goodsProps} />
       <GoodsTableChecked {...goodsTableCheckedProps} />
       {/* 里程&费用信息 */}
-      <MileageCost {...orderDetailProps} />
+      {JSON.stringify(orderDetail) !== '{}' ? <MileageCost {...orderDetailProps} /> : ''}
+
       {/* 其他信息 */}
       <OtherMsg {...orderDetailProps} />
       {/* 附件上传 */}

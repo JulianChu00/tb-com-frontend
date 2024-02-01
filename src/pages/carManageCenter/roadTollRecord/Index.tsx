@@ -3,7 +3,7 @@
  * @Description: 过路费记录明细
  * @Autor: zsf
  * @Date: 2023-12-21 14:12:06
- * @LastEditTime: 2024-01-29 17:42:07
+ * @LastEditTime: 2024-02-01 17:00:12
  */
 import React, { useEffect, useState, useRef } from 'react';
 import type { ActionType } from '@ant-design/pro-table';
@@ -20,6 +20,7 @@ import {
   getCurrentDate,
   hideColumns,
   limitTwoDecimal,
+  getResidueHeightByDOMRect,
 } from '@/utils/utils';
 import { getCarList } from '@/services/Basic';
 import { roadTollDisplayColumns } from '@/utils/common';
@@ -49,6 +50,7 @@ export default function Index() {
   const [totalRow, setTotalRow] = useState<any[]>([]); //合计行数据
   const [batchHandleVisible, setBatchHandleVisible] = useState(false); //批量处理弹窗
   const [pageType, setPageType] = useState('edit'); //编辑弹窗类型
+  const [yData, setYData] = useState(300); //table 纵向滚动距离
 
   // 获取所需字典
   const getListByDict = () => {
@@ -87,6 +89,9 @@ export default function Index() {
     queryCarCodeList();
     getListByDict();
     getDisplayCol();
+    setTimeout(() => {
+      setYData(getResidueHeightByDOMRect());
+    }, 0);
   }, []);
   const totalRows = ({ heavyVehicleToll, amount, emptyToll }: any) => {
     const totalRenderList = [
@@ -521,7 +526,7 @@ export default function Index() {
       <ProTable
         columns={columns}
         loading={loading}
-        scroll={{ x: 1200 }}
+        scroll={{ x: 1200,y: yData }}
         pagination={{ ...PAGE_PROPS }}
         options={false}
         bordered
