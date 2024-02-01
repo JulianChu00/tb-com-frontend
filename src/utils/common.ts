@@ -11,15 +11,21 @@ import moment from 'moment';
 import { iframeSrcObj } from '@/utils/iframeUrl';
 // 钉钉扫码appid
 export const APPID = 'dingfhvorjzyfb2rdpna';
-export const CORPID = 'ding30003c04a231ba73ffe93478753d9884';
 
 const redirectUrlMap = {
   dev: 'http://test.tw.tianbang.com/#/login',
   test: 'http://uat.tw.tianbang.com/#/login',
   prod: 'https://tbwlmanage.tianbang.com/#/login',
 };
+const corpMap = {
+  dev: 'ding30003c04a231ba73ffe93478753d9884', //天邦Java测试公司
+  test: 'ding30003c04a231ba73ffe93478753d9884', //天邦Java测试公司
+  prod: 'ding3e586e63f936448b', //天邦股份
+};
+// 钉钉应用打开浏览器跳转地址
 export const REDIRECT_URI = redirectUrlMap[dingEnv];
-
+// 钉钉应用组织id
+export const CORPID = corpMap[dingEnv];
 // 表格对齐方式
 export const ALIGN = `center`;
 // 静态图片位置

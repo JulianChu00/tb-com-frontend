@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2024-02-01 11:21:26
+ * @LastEditTime: 2024-02-01 14:07:32
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -253,9 +253,7 @@ export default function MileageCost(props: any) {
   useEffect(() => {
     getCompanyOptions();
     getTrunkRoutePolicy();
-
-    setCloseVisible(journeyInfo.minMileage ? true : false);
-  }, [detailInfo]);
+  }, []);
 
   // 获取重车导航里程
   const handleGetDis = (name: string) => {

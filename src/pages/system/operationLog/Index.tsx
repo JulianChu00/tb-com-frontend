@@ -3,12 +3,11 @@
  * @Description: 操作日志
  * @Autor: zsf
  * @Date: 2024-01-22 15:55:24
- * @LastEditTime: 2024-02-01 11:51:43
+ * @LastEditTime: 2024-02-01 14:59:41
  */
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Button, Modal, message } from 'antd';
-import { ExclamationCircleOutlined } from '@ant-design/icons';
+import { Button,  } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
 import { operlogList, roleListApi } from '@/services/System';
@@ -16,11 +15,8 @@ import moment from 'moment';
 import { PAGE_PROPS } from '@/utils/common';
 import { ProFormInstance } from '@ant-design/pro-components';
 import { exportData } from '@/utils/utils';
-const { confirm } = Modal;
 
 export default function RoleManage() {
-  const [selectRowKey, setSelectRowKey] = useState([]); //选中数据key
-  const [selectRowItem, setSelectRowItem] = useState([]); //选中数据
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [sysLogModule, setSysLogModule] = useState([]); //操作类型
   const [sysOperSource, setSysOperSource] = useState([]); //数据来源
@@ -146,13 +142,7 @@ export default function RoleManage() {
   // 表格loading
   const [loading, setLoading] = useState(false);
 
-  const rowSelection = {
-    onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
-      setSelectRowKey(selectedRowKeys);
-      setSelectRowItem(selectedRows);
-    },
-    selectedRowKeys: selectRowKey,
-  };
+
   const downLoadData = () => {
     const formParams = formRef?.current?.getFieldsValue();
     const { current, pageSize, operTime, ...rest } = formParams;
@@ -184,12 +174,7 @@ export default function RoleManage() {
         search={{
           defaultCollapsed: false, //默认是否关闭 false:默认展开
         }}
-        rowSelection={{
-          ...rowSelection,
-          type: 'checkbox',
-          selectedRowKeys: selectRowKey,
-          hideSelectAll: true,
-        }}
+      
         postData={(item) => {
           setLoading(false);
           return item;

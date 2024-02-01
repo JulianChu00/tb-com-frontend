@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-07-11 14:49:42
- * @LastEditTime: 2024-01-31 10:26:53
+ * @LastEditTime: 2024-02-01 16:53:44
  */
 import React, { useState, useRef, useEffect } from 'react';
 import { GridContent } from '@ant-design/pro-layout';
@@ -325,7 +325,7 @@ export default function Index() {
   const downLoadData = () => {
     const formParams = formRef?.current?.getFieldsValue();
     const { createTime, dataStatus, ...rest } = formParams;
-    const newParams = {
+    let newParams = {
       pageNum: 1,
       pageSize: 99999999999,
       dataStatus: dataStatus == 0 ? '' : dataStatus,
@@ -333,21 +333,25 @@ export default function Index() {
       endTime: createTime ? getFormatDate(createTime[1], 'YYYY-MM-DD') : '',
       ...rest,
     };
-
+    if(selectedRowKeys && selectedRowKeys.length){
+      newParams={
+        idList:selectedRowKeys
+      }
+    }
     setExportLoading(true);
-
     exportData(
       '/logistics/payment/export',
       { ...newParams },
       setExportLoading,
       `付款单数据-${getCurrentDate('MMDD')}.xlsx`,
+      'post'
     );
   };
   // 导出清单及明细
   const downLoadDetail = () => {
     const formParams = formRef?.current?.getFieldsValue();
     const { createTime, dataStatus, ...rest } = formParams;
-    const newParams = {
+    let newParams = {
       pageNum: 1,
       pageSize: 99999999999,
       dataStatus: dataStatus == 0 ? '' : dataStatus,
@@ -355,12 +359,18 @@ export default function Index() {
       endTime: createTime ? getFormatDate(createTime[1], 'YYYY-MM-DD') : '',
       ...rest,
     };
+    if(selectedRowKeys && selectedRowKeys.length){
+      newParams={
+        idList:selectedRowKeys
+      }
+    }
     setExportLoading(true);
     exportData(
       '/logistics/payment/exportDetail',
       { ...newParams },
       setExportLoading,
       `付款清单明细-${getCurrentDate('MMDD')}.xlsx`,
+      'post'
     );
   };
   const onChange = (file: any) => {
