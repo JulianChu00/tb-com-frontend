@@ -3,26 +3,22 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-02-01 10:27:41
+ * @LastEditTime: 2024-02-01 10:31:58
  */
 import env from './env';
+import dingEnv from './dingEnv';
 import moment from 'moment';
 import { iframeSrcObj } from '@/utils/iframeUrl';
 // 钉钉扫码appid
 export const APPID = 'dingfhvorjzyfb2rdpna';
 export const CORPID = 'ding30003c04a231ba73ffe93478753d9884';
-// 根据ip做映射
-const envUrlMap={
-  dev:'http://test.tw.tianbang.com',
-  test:'http://uat.tw.tianbang.com',
-  prod:'https://tbwlmanage.tianbang.com'
-}
-const redirectUrlMap={
-  'http://test.tw.tianbang.com':'http://test.tw.tianbang.com/#/login',
-  'http://uat.tw.tianbang.com':'http://uat.tw.tianbang.com/#/login',
-  'https://tbwlmanage.tianbang.com':'https://tbwlmanage.tianbang.com/#/login'
-}
-export const REDIRECT_URI = redirectUrlMap[envUrlMap[env]]
+
+const redirectUrlMap = {
+  dev: 'http://test.tw.tianbang.com/#/login',
+  test: 'http://uat.tw.tianbang.com/#/login',
+  prod: 'https://tbwlmanage.tianbang.com/#/login',
+};
+export const REDIRECT_URI = redirectUrlMap[dingEnv];
 
 // 表格对齐方式
 export const ALIGN = `center`;
