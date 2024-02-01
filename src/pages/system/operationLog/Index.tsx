@@ -3,7 +3,7 @@
  * @Description: 操作日志
  * @Autor: zsf
  * @Date: 2024-01-22 15:55:24
- * @LastEditTime: 2024-01-30 11:25:31
+ * @LastEditTime: 2024-02-01 11:51:43
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -55,7 +55,6 @@ export default function RoleManage() {
       title: '日志标题',
       width: 100,
       ellipsis: true,
-      search: false,
       dataIndex: 'title',
     },
     {
@@ -63,7 +62,6 @@ export default function RoleManage() {
       width: 150,
       ellipsis: true,
       dataIndex: 'operParam',
-      formItemProps: { label: '关键词' },
     },
     {
       title: '操作类型',
@@ -110,11 +108,11 @@ export default function RoleManage() {
       title: '创建时间',
       width: 100,
       ellipsis: true,
-      dataIndex: 'createTime',
+      dataIndex: 'operTime',
       valueType: 'dateRange',
       initialValue: [moment(), moment()],
       render: (text: any, record: any) => {
-        return <span>{record.createTime}</span>;
+        return <span>{record.operTime}</span>;
       },
     },
     {
@@ -157,11 +155,11 @@ export default function RoleManage() {
   };
   const downLoadData = () => {
     const formParams = formRef?.current?.getFieldsValue();
-    const { current, pageSize, createTime, ...rest } = formParams;
+    const { current, pageSize, operTime, ...rest } = formParams;
     const new_params = {
       ...rest,
-      beginTime: createTime ? moment(createTime[0]).format('YYYY-MM-DD 00:00:00') : '',
-      endTime: createTime ? moment(createTime[1]).format('YYYY-MM-DD 23:59:59') : '',
+      beginTime: operTime ? moment(operTime[0]).format('YYYY-MM-DD 00:00:00') : '',
+      endTime: operTime ? moment(operTime[1]).format('YYYY-MM-DD 23:59:59') : '',
     };
     setExportLoading(true);
     exportData(
@@ -213,13 +211,13 @@ export default function RoleManage() {
         pagination={{ ...PAGE_PROPS }}
         request={(params) => {
           setLoading(true);
-          const { current, pageSize, createTime, ...rest } = params;
+          const { current, pageSize, operTime, ...rest } = params;
           const new_params = {
             ...rest,
             pageNum: current,
             pageSize,
-            beginTime: createTime ? moment(createTime[0]).format('YYYY-MM-DD 00:00:00') : '',
-            endTime: createTime ? moment(createTime[1]).format('YYYY-MM-DD 23:59:59') : '',
+            beginTime: operTime ? moment(operTime[0]).format('YYYY-MM-DD 00:00:00') : '',
+            endTime: operTime ? moment(operTime[1]).format('YYYY-MM-DD 23:59:59') : '',
           };
           return operlogList(new_params);
         }}

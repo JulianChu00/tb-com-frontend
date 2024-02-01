@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-05-09 09:16:37
- * @LastEditTime: 2024-02-01 09:57:24
+ * @LastEditTime: 2024-02-01 11:34:45
  */
 import { useIntl } from 'umi';
 import { DefaultFooter } from '@ant-design/pro-layout';
@@ -52,10 +52,9 @@ const Footer: React.FC = () => {
     });
   };
   useEffect(() => {
-    if(showModal){
-      queryLog();
-    }
-  }, [showModal]);
+    queryLog();
+
+  }, []);
   const handleChange = (id: number) => {
     const currentIndex = logList.findIndex((it: DataType) => it.id === id);
     const newArr = logList.slice(currentIndex);
@@ -116,6 +115,7 @@ const Footer: React.FC = () => {
       <span>
         © 1997-{currentYear} {defaultMessage}
       </span>
+      <span>版本号：{logList.length?logList[0].paramValue:''}</span>
       <Button
         type="link"
         onClick={() => {
