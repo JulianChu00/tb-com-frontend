@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-04-21 14:39:45
- * @LastEditTime: 2024-01-29 18:07:11
+ * @LastEditTime: 2024-02-01 10:02:52
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Form, InputRef } from 'antd';
@@ -653,7 +653,7 @@ function PigTable(props: any, ref: any) {
         dataParams = [
           {
             ...restRecord,
-            transportInfo: `${oldTransportInfo || ''}${oldTransportInfo ? '。' : ''}${
+            transportInfo: `${oldTransportInfo || ''}${oldTransportInfo ? '|' : ''}${
               newTransportInfo || ''
             }`,
           },
@@ -669,7 +669,7 @@ function PigTable(props: any, ref: any) {
           .map((item: any) => {
             return {
               ...item,
-              transportInfo: `${item.oldTransportInfo || ''}${item.oldTransportInfo ? '。' : ''}${
+              transportInfo: `${item.oldTransportInfo || ''}${item.oldTransportInfo ? '|' : ''}${
                 item.newTransportInfo || ''
               }`,
             };
@@ -686,7 +686,7 @@ function PigTable(props: any, ref: any) {
           .map((item: any) => {
             return {
               ...item,
-              transportInfo: `${item.oldTransportInfo || ''}${item.oldTransportInfo ? '。' : ''}${
+              transportInfo: `${item.oldTransportInfo || ''}${item.oldTransportInfo ? '|' : ''}${
                 item.newTransportInfo || ''
               }`,
             };
@@ -1872,8 +1872,8 @@ function PigTable(props: any, ref: any) {
         return (
           <Tooltip placement="top" title={record.oldTransportInfo}>
             <span>
-              {record.oldTransportInfo}
-              {record.oldTransportInfo ? '。' : ''}
+            {record.oldTransportInfo}
+              {record.newTransportInfo && record.oldTransportInfo ? '|' : ''}
               {record.newTransportInfo}
             </span>
           </Tooltip>
