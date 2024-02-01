@@ -2,7 +2,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-14 14:24:58
- * @LastEditTime: 2024-01-30 11:12:55
+ * @LastEditTime: 2024-02-01 08:22:20
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Form, Input, Button, message, Spin } from 'antd';
@@ -37,8 +37,6 @@ const Login = (props: any) => {
     // 非钉钉环境打开
     if (dd.env.platform === 'notInDingTalk') {
       const { authCode } = history.location.query;
-      console.log(history.location, 'ssss');
-      console.log(authCode, '1111');
       if (authCode) {
         getDingTalkUserFn(authCode);
       }
@@ -79,7 +77,6 @@ const Login = (props: any) => {
       history.push('/index');
       setToken(res.token);
       message.success('登录成功');
-      sessionStorage.setItem('isDefPwd', res.isDefPwd);
       sessionStorage.setItem('isLogin', 'isLogin');
       fetchUserInfo();
     });
