@@ -647,7 +647,7 @@ function PigTable(props: any, ref: any) {
         dataParams = [
           {
             ...restRecord,
-            transportInfo: `${oldTransportInfo || ''}${oldTransportInfo ? '。' : ''}${
+            transportInfo: `${oldTransportInfo || ''}${oldTransportInfo ? '|' : ''}${
               newTransportInfo || ''
             }`,
           },
@@ -663,7 +663,7 @@ function PigTable(props: any, ref: any) {
           .map((item: any) => {
             return {
               ...item,
-              transportInfo: `${item.oldTransportInfo || ''}${item.oldTransportInfo ? '。' : ''}${
+              transportInfo: `${item.oldTransportInfo || ''}${item.oldTransportInfo ? '|' : ''}${
                 item.newTransportInfo || ''
               }`,
             };
@@ -675,12 +675,12 @@ function PigTable(props: any, ref: any) {
       isEdited = JSON.stringify(tableData) !== JSON.stringify(initTableData);
       // 找出修改过的数据
       if (isEdited) {
-        const isEditData = selectedRows
+        const isEditData = tableData
           .filter((it) => it.isEdit)
           .map((item: any) => {
             return {
               ...item,
-              transportInfo: `${item.oldTransportInfo || ''}${item.oldTransportInfo ? '。' : ''}${
+              transportInfo: `${item.oldTransportInfo || ''}${item.oldTransportInfo ? '|' : ''}${
                 item.newTransportInfo || ''
               }`,
             };
@@ -1949,7 +1949,7 @@ function PigTable(props: any, ref: any) {
           <Tooltip placement="top" title={record.oldTransportInfo}>
             <span>
               {record.oldTransportInfo}
-              {record.oldTransportInfo ? '。' : ''}
+              {record.oldTransportInfo ? '|' : ''}
               {record.newTransportInfo}
             </span>
           </Tooltip>

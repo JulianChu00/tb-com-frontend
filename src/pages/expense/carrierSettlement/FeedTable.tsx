@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2024-01-29 18:07:13
+ * @LastEditTime: 2024-02-01 09:30:16
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Form, InputRef } from 'antd';
@@ -624,7 +624,7 @@ function FeedTable(props: any, ref: any) {
   const handleSapSave = (record: any) => {
     // 数据是否被修改过
     let isEdited = false;
-    const { buttonType,oldTransportInfo, transportInfo, newTransportInfo, ...restRecord } = record;
+    const { buttonType, oldTransportInfo, transportInfo, newTransportInfo, ...restRecord } = record;
     // 提交参数
     let dataParams: DataType[] = [];
     // 保存操作当前行
@@ -637,7 +637,7 @@ function FeedTable(props: any, ref: any) {
         dataParams = [
           {
             ...restRecord,
-            transportInfo: `${oldTransportInfo || ''}${oldTransportInfo ? '。' : ''}${
+            transportInfo: `${oldTransportInfo || ''}${oldTransportInfo ? '|' : ''}${
               newTransportInfo || ''
             }`,
           },
@@ -649,33 +649,33 @@ function FeedTable(props: any, ref: any) {
       // 找出修改过的数据
       if (isEdited) {
         const isEditData = selectedRows
-        .filter((it) => it.isEdit)
-        .map((item: any) => {
-          return {
-            ...item,
-            transportInfo: `${item.oldTransportInfo || ''}${item.oldTransportInfo ? '。' : ''}${
-              item.newTransportInfo || ''
-            }`,
-          };
-        });
-      dataParams = isEditData;
+          .filter((it) => it.isEdit)
+          .map((item: any) => {
+            return {
+              ...item,
+              transportInfo: `${item.oldTransportInfo || ''}${item.oldTransportInfo ? '|' : ''}${
+                item.newTransportInfo || ''
+              }`,
+            };
+          });
+        dataParams = isEditData;
       }
     } else {
       // 整体数据是否被修改过
       isEdited = JSON.stringify(tableData) !== JSON.stringify(initTableData);
       // 找出修改过的数据
       if (isEdited) {
-        const isEditData = selectedRows
-        .filter((it) => it.isEdit)
-        .map((item: any) => {
-          return {
-            ...item,
-            transportInfo: `${item.oldTransportInfo || ''}${item.oldTransportInfo ? '。' : ''}${
-              item.newTransportInfo || ''
-            }`,
-          };
-        });
-      dataParams = isEditData;
+        const isEditData = tableData
+          .filter((it) => it.isEdit)
+          .map((item: any) => {
+            return {
+              ...item,
+              transportInfo: `${item.oldTransportInfo || ''}${item.oldTransportInfo ? '|' : ''}${
+                item.newTransportInfo || ''
+              }`,
+            };
+          });
+        dataParams = isEditData;
       }
     }
     // 点击【保存数据】按钮或【自动保存】 并且有改动数据
@@ -1820,7 +1820,7 @@ function FeedTable(props: any, ref: any) {
           <Tooltip placement="top" title={record.oldTransportInfo}>
             <span>
               {record.oldTransportInfo}
-              {record.oldTransportInfo ? '。' : ''}
+              {record.oldTransportInfo ? '|' : ''}
               {record.newTransportInfo}
             </span>
           </Tooltip>
