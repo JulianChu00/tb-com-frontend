@@ -325,7 +325,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                     { value: 4, label: '中石化积分支付' },
                   ]}
                   placeholder="请选择"
-                  disabled={pageType === 'view'}
+                  disabled={true}
                   allowClear={false}
                 />
               </Form.Item>
