@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-17 17:48:24
- * @LastEditTime: 2024-01-22 15:49:35
+ * @LastEditTime: 2024-02-01 10:03:42
  */
 import React, { useState, useEffect, useRef } from 'react';
 import { Tabs } from 'antd';
@@ -28,7 +28,7 @@ export default function Index() {
       isShow: isAdmin || !isRoles,
     },
     {
-      title: '结算规则二（中心对承运商包月车结算规则）',
+      title: '结算规则二（中心对承运商结算规则）',
       component: <CarrierTab />,
       key: '2',
       isShow: isAdmin || !isRoles,

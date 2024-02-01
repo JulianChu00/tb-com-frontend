@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-04-21 14:39:45
- * @LastEditTime: 2024-02-01 09:31:58
+ * @LastEditTime: 2024-02-01 10:02:52
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Form, InputRef } from 'antd';
@@ -1872,8 +1872,8 @@ function PigTable(props: any, ref: any) {
         return (
           <Tooltip placement="top" title={record.oldTransportInfo}>
             <span>
-              {record.oldTransportInfo}
-              {record.oldTransportInfo ? '|' : ''}
+            {record.oldTransportInfo}
+              {record.newTransportInfo && record.oldTransportInfo ? '|' : ''}
               {record.newTransportInfo}
             </span>
           </Tooltip>

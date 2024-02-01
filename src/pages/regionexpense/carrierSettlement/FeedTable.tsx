@@ -2027,7 +2027,7 @@ function FeedTable(props: any, ref: any) {
           <Tooltip placement="top" title={record.oldTransportInfo}>
             <span>
               {record.oldTransportInfo}
-              {record.oldTransportInfo ? '|' : ''}
+              {record.newTransportInfo && record.oldTransportInfo ? '|' : ''}
               {record.newTransportInfo}
             </span>
           </Tooltip>

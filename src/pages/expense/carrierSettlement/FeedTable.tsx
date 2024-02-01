@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2024-02-01 09:30:16
+ * @LastEditTime: 2024-02-01 10:00:21
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Form, InputRef } from 'antd';
@@ -1820,7 +1820,7 @@ function FeedTable(props: any, ref: any) {
           <Tooltip placement="top" title={record.oldTransportInfo}>
             <span>
               {record.oldTransportInfo}
-              {record.oldTransportInfo ? '|' : ''}
+              {record.newTransportInfo && record.oldTransportInfo ? '|' : ''}
               {record.newTransportInfo}
             </span>
           </Tooltip>
