@@ -30,6 +30,16 @@ import { ProFormInstance } from '@ant-design/pro-form';
 import { getCarList } from '@/services/Basic';
 import moment from 'moment';
 import BatchModal from './BatchModal';
+const isCanBatchHandle = (selectedRows: any) => {
+  if (selectedRows && selectedRows.length !== 1) return true;
+  // 是否有处理过的数据
+  const data = selectedRows.filter((it: any) => [2, 3, 4].includes(it.auditStatus));
+
+  if (data && data.length) {
+    return true;
+  }
+  return false;
+};
 export default function Index(props: any) {
   const ref = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
@@ -39,6 +49,7 @@ export default function Index(props: any) {
   const [targetKeys, setTargetKeys] = useState([]);
   const [addFormVisible, setAddFormVisible] = useState(false); //新增/编辑弹窗
   const [selectRowKey, setSelectRowKey] = useState([]); //选中数据key
+  const [selectRows, setSelectRows] = useState([]); //选中数据
   const [imgVisible, setImgVisible] = useState(false); //加油图片预览
   const [totalRow, setTotalRow] = useState<any[]>([]); //合计行数据
   const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
@@ -478,6 +489,7 @@ export default function Index(props: any) {
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数据
     setSelectRowKey([]);
+    setSelectRows([]);
   };
   const onTransferChange = (nextTargetKeys: string[]) => {
     setTargetKeys(nextTargetKeys);
@@ -554,6 +566,7 @@ export default function Index(props: any) {
   const rowSelection = {
     onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
       setSelectRowKey(selectedRowKeys);
+      setSelectRows(selectedRows);
     },
     selectedRowKeys: selectRowKey,
   };
@@ -692,7 +705,7 @@ export default function Index(props: any) {
               key="handle"
               type="primary"
               onClick={handleBatch}
-              disabled={selectRowKey && selectRowKey.length !== 1}
+              disabled={isCanBatchHandle(selectRows)}
             >
               批量处理
             </Button>
