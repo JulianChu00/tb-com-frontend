@@ -3,7 +3,7 @@
  * @Description: 过路费记录明细
  * @Autor: zsf
  * @Date: 2023-12-21 14:12:06
- * @LastEditTime: 2024-02-01 17:00:12
+ * @LastEditTime: 2024-02-02 15:29:54
  */
 import React, { useEffect, useState, useRef } from 'react';
 import type { ActionType } from '@ant-design/pro-table';
@@ -30,7 +30,15 @@ import { ProFormInstance } from '@ant-design/pro-form';
 import type { TransferItem } from 'antd/lib/transfer';
 import moment from 'moment';
 import BatchModal from '../gasFillingRecord/BatchModal';
-
+const isCanBatchHandle = (selectedRows: any) => {
+  if (selectedRows && selectedRows.length !== 1) return true;
+  // 是否有处理过的数据
+  const data = selectedRows.filter((it: any) => [2,3,4].includes(it.auditStatus));
+  if (data && data.length) {
+    return true;
+  }
+  return false;
+};
 export default function Index() {
   const ref = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
@@ -39,11 +47,9 @@ export default function Index() {
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [targetKeys, setTargetKeys] = useState([]);
   const [addFormVisible, setAddFormVisible] = useState(false); //新增/编辑弹窗
-  const [bindCarVisible, setBindCarVisible] = useState(false); //绑定车辆弹窗
-  const [editItem, setEditItem] = useState(false);
   const [selectRowKey, setSelectRowKey] = useState([]); //选中数据key
-  const [selectRowItem, setSelectRowItem] = useState([]); //选中数据
-  const [imgVisible, setImgVisible] = useState(false); //加油图片预览
+  const [selectRows, setSelectRows] = useState([]); //选中数据
+
   const [carCodeList, setCarCodeList] = useState([]); //车牌号下拉
   const [paymentMethodOption, setPaymentMethodOption] = useState([]); // 展示加油量图片
   const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
@@ -427,6 +433,8 @@ export default function Index() {
 
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数据
+    setSelectRows([])
+    setSelectRowKey([])
   };
   const onTransferChange = (nextTargetKeys: string[]) => {
     setTargetKeys(nextTargetKeys);
@@ -482,7 +490,7 @@ export default function Index() {
   const rowSelection = {
     onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
       setSelectRowKey(selectedRowKeys);
-      setSelectRowItem(selectedRows);
+      setSelectRows(selectedRows);
     },
     selectedRowKeys: selectRowKey,
   };
@@ -625,7 +633,8 @@ export default function Index() {
               key="handle"
               type="primary"
               onClick={handleBatch}
-              disabled={selectRowKey && selectRowKey.length !== 1}
+              disabled={isCanBatchHandle(selectRows)}
+
             >
               批量处理
             </Button>
