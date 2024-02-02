@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-07-11 14:49:42
- * @LastEditTime: 2024-02-01 16:53:44
+ * @LastEditTime: 2024-02-02 13:59:53
  */
 import React, { useState, useRef, useEffect } from 'react';
 import { GridContent } from '@ant-design/pro-layout';
@@ -327,7 +327,7 @@ export default function Index() {
     const { createTime, dataStatus, ...rest } = formParams;
     let newParams = {
       pageNum: 1,
-      pageSize: 99999999999,
+      pageSize: 99999999,
       dataStatus: dataStatus == 0 ? '' : dataStatus,
       startTime: createTime ? getFormatDate(createTime[0], 'YYYY-MM-DD') : '',
       endTime: createTime ? getFormatDate(createTime[1], 'YYYY-MM-DD') : '',
@@ -353,7 +353,7 @@ export default function Index() {
     const { createTime, dataStatus, ...rest } = formParams;
     let newParams = {
       pageNum: 1,
-      pageSize: 99999999999,
+      pageSize: 99999999,
       dataStatus: dataStatus == 0 ? '' : dataStatus,
       startTime: createTime ? getFormatDate(createTime[0], 'YYYY-MM-DD') : '',
       endTime: createTime ? getFormatDate(createTime[1], 'YYYY-MM-DD') : '',
