@@ -588,7 +588,11 @@ export default function Index() {
     fuelCardImport(data.formData)
       .then((res: any) => {
         if (res.code !== 200) {
-          message.error(res.msg);
+          message.error({
+            content: res.data.map((it) => {
+              return <div>{it}</div>;
+            }),
+          });
           return;
         }
         message.success('导入成功');
