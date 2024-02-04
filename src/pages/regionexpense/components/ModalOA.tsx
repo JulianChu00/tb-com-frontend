@@ -68,6 +68,7 @@ const App: React.FC<OAProps> = (props) => {
         visible={isModalOpen}
         okButtonProps={{
           loading: loading,
+          disabled: loading,
         }}
         onOk={handleOk}
         onCancel={OACancel}

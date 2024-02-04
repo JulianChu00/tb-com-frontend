@@ -451,6 +451,11 @@ export default [
         name: '参数管理',
         component: './system/parameter/Index',
       },
+      {
+        path: '/systemManage/operationLog',
+        name: '操作日志',
+        component: './system/operationLog/Index',
+      },
     ],
   },
 

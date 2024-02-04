@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-10-20 14:33:13
+ * @LastEditTime: 2024-01-23 11:06:48
  */
 import { useState, useEffect } from 'react';
 import {
@@ -13,7 +13,7 @@ import {
   UploadOutlined,
   WarningOutlined,
 } from '@ant-design/icons';
-import { Space, Button, Modal, message, Input, Upload } from 'antd';
+import { Space, Button, Modal, message, Input, Upload, Image } from 'antd';
 import { history } from 'umi';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import BasicMag from '../orderListManage/components/BasicMag';
@@ -834,7 +834,8 @@ export default function TransportOrderDetail(props: object) {
       <GoodsTable {...goodsProps} />
       <GoodsTableChecked {...goodsTableCheckedProps} />
       {/* 里程&费用信息 */}
-      <MileageCost {...orderDetailProps} />
+      {JSON.stringify(orderDetail) !== '{}' ? <MileageCost {...orderDetailProps} /> : ''}
+
       {/* 其他信息 */}
       <OtherMsg {...orderDetailProps} />
       {/* 附件上传 */}
@@ -846,6 +847,7 @@ export default function TransportOrderDetail(props: object) {
           支持上传图片/word/pdf/ppt/excel文件，文件总大小不超过10M
         </span>
       </Upload>
+
       {/* 按钮组 */}
       {/* 放空对话框 */}
       <Modal

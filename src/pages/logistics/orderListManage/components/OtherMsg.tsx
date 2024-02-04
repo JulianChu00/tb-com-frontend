@@ -3,10 +3,10 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 15:10:49
- * @LastEditTime: 2022-07-14 15:13:47
+ * @LastEditTime: 2024-01-23 18:06:54
  */
 import { useRef, useState } from 'react';
-import { Input, Divider, Select, Spin, Modal, Image, message } from 'antd';
+import { Input, Divider, Select, Spin, Modal, Image, message, Space } from 'antd';
 import type { InputRef } from 'antd';
 import type { BaseSelectRef } from 'rc-select';
 import styles from '../dispatchStyle.less';
@@ -14,10 +14,13 @@ import { getSapCostCenterList } from '@/services/Logistics';
 import { InfoCircleOutlined } from '@ant-design/icons';
 import { IMAGE_PATH } from '@/utils/common';
 import { hasRole } from '@/utils/utils';
+import _ from 'lodash';
 
 let timeout: ReturnType<typeof setTimeout> | null;
 let currentValue: string;
 export default function OtherMsg(props: any) {
+  const envHost = sessionStorage.getItem('host');
+
   const { detailInfo, updateData, editable, specialRoles } = props;
   const transportOrderInfo = detailInfo.transportOrderInfo || {};
   const inputOnChange = (value: any, key: string) => {
@@ -87,6 +90,7 @@ export default function OtherMsg(props: any) {
     };
     updateData(obj, 'transportOrderInfo');
   };
+  const errorFiles = _.get(transportOrderInfo, 'errorFiles', '');
   return (
     <>
       {/* 选择成本中心 */}
@@ -178,6 +182,24 @@ export default function OtherMsg(props: any) {
             inputOnChange(e.target.value, 'transportInfo');
           }}
         />
+        {errorFiles ? (
+          <Image.PreviewGroup>
+            <Space wrap>
+              {errorFiles.split(';')?.map((val: any) => {
+                return (
+                  <Image
+                    key={val}
+                    width={150}
+                    height={150}
+                    src={`${envHost}logistics/fileUploadBase/download?id=${val}`}
+                  />
+                );
+              })}
+            </Space>
+          </Image.PreviewGroup>
+        ) : (
+          ''
+        )}
       </div>
       {/* 成本中心提示说明弹窗 */}
       <Modal

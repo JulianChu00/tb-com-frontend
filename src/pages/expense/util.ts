@@ -3,9 +3,10 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-29 15:36:07
- * @LastEditTime: 2024-01-04 09:19:16
+ * @LastEditTime: 2024-01-22 15:27:31
  */
 import moment from 'moment';
+import _ from 'lodash';
 // 日期格式
 export const DEFAULT_FORMAT = 'YYYY-MM-DD HH:mm:ss';
 // 需要重新组织的查询参数(2024-1-4请求改为post后不需要转成字符串)
@@ -99,4 +100,12 @@ export const getDQCWBCheck = (currentUserRole: any) => {
       return role.includes(i);
     }) || [];
   return !!result.length;
+};
+// 返回当前登录人所属大区
+export const getDownLoadName = (orderType:string,name:string) => {
+  const userInfo = JSON.parse(sessionStorage.getItem('userInfo') || '{}');
+  const dept = _.get(userInfo, 'dept.deptName', '');
+  const date = moment().format('YYYY年MM月DD日');
+  return `${date}${dept}${orderType}结算单(${name}).xlsx`
+  
 };

@@ -39,7 +39,13 @@ import {
   customerPigManuallyModify,
   modifyCostCenter,
 } from '@/services/Expense';
-import { getDQCheck, getDQCWBCheck, DEFAULT_FORMAT, combinationParams } from '../../expense/util';
+import {
+  getDQCheck,
+  getDQCWBCheck,
+  DEFAULT_FORMAT,
+  combinationParams,
+  getDownLoadName,
+} from '../../expense/util';
 import { getCarList, getCompanyOrigin } from '@/services/Basic';
 import { queryAllCompany } from '@/services/Freight';
 import UploadFile from '../../basicManage/driverManage/UploadFile';
@@ -482,11 +488,17 @@ function PigTable(props: any, ref: any) {
         columnList: new_list,
       };
     }
+    const bizTypeCodeList = queryParams.bizTypeCodeList || [];
+    const orderTypeName = orderTypeList
+      .filter((v) => bizTypeCodeList.some((val) => val === v.dictValue))
+      .map((it) => it.dictLabel);
+    const orderType = orderTypeName.length ? orderTypeName.join('、') : '猪只';
+
     exportData(
       '/logistics/settle/customer/pig/batchExport',
       { ...params },
       setExportLoading,
-      `大区中心结算-生猪结算单-${getCurrentDate('MMDD')}.xlsx`,
+      getDownLoadName(orderType, '大区-中心'),
       'post',
     );
   };

@@ -11,6 +11,7 @@ import sryles from '@/pages/commonStyle.less';
 
 interface addFromProps {
   addFormVisible: boolean;
+  pageType: string;
   selectRowKey: any;
   setAddFormVisible: (val: boolean) => void;
   refreshData: () => void;
@@ -20,7 +21,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
   const envHost = sessionStorage.getItem('host');
 
   const [form] = Form.useForm();
-  const { addFormVisible, setAddFormVisible, selectRowKey, refreshData } = props;
+  const { pageType, addFormVisible, setAddFormVisible, selectRowKey, refreshData } = props;
   const [loading, setLoading] = useState(false);
   const [beforeFileList, setBeforeFileList] = useState([]);
   const [afterFileList, setAfterFileList] = useState([]);
@@ -127,6 +128,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
       afterRefuelAttachmentIds,
       displayRefuelAttachmentIds,
       attachmentIds,
+      modifySource: 2, //(1:手机端 2：pc端)"
     };
     setLoading(true);
     editFuelRecord(params).then((res: any) => {
@@ -161,6 +163,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
     };
     const setDataFun = funMap[type];
     const options = {
+      disabled: pageType === 'view',
       fileList: list,
       name: 'files',
       listType: 'picture-card',
@@ -251,7 +254,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
       <Modal
         width={800}
         forceRender //关联form
-        title="修改"
+        title={pageType === 'view' ? '查看' : '修改'}
         footer={null}
         destroyOnClose={true}
         visible={addFormVisible}
@@ -281,6 +284,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                   precision={2}
                   style={{ width: '100%' }}
                   placeholder="请输入"
+                  disabled={pageType === 'view'}
                 />
               </Form.Item>
             </Col>
@@ -299,6 +303,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                   precision={2}
                   style={{ width: '100%' }}
                   placeholder="请输入"
+                  disabled={pageType === 'view'}
                 />
               </Form.Item>
             </Col>
@@ -320,6 +325,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                     { value: 4, label: '中石化积分支付' },
                   ]}
                   placeholder="请选择"
+                  disabled={true}
                   allowClear={false}
                 />
               </Form.Item>
@@ -339,6 +345,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                   controls={false}
                   precision={2}
                   style={{ width: '100%' }}
+                  disabled={pageType === 'view'}
                   placeholder="请输入"
                 />
               </Form.Item>
@@ -353,6 +360,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                   showCount
                   rows={4}
                   allowClear
+                  disabled={pageType === 'view'}
                   placeholder="请输入备注，1000字以内"
                 />
               </Form.Item>

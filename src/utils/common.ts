@@ -3,11 +3,29 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-01-30 09:54:43
+ * @LastEditTime: 2024-02-01 10:31:58
  */
 import env from './env';
+import dingEnv from './dingEnv';
 import moment from 'moment';
 import { iframeSrcObj } from '@/utils/iframeUrl';
+// 钉钉扫码appid
+export const APPID = 'dingfhvorjzyfb2rdpna';
+
+const redirectUrlMap = {
+  dev: 'http://test.tw.tianbang.com/#/login',
+  test: 'http://uat.tw.tianbang.com/#/login',
+  prod: 'https://tbwlmanage.tianbang.com/#/login',
+};
+const corpMap = {
+  dev: 'ding30003c04a231ba73ffe93478753d9884', //天邦Java测试公司
+  test: 'ding30003c04a231ba73ffe93478753d9884', //天邦Java测试公司
+  prod: 'ding3e586e63f936448b', //天邦股份
+};
+// 钉钉应用打开浏览器跳转地址
+export const REDIRECT_URI = redirectUrlMap[dingEnv];
+// 钉钉应用组织id
+export const CORPID = corpMap[dingEnv];
 // 表格对齐方式
 export const ALIGN = `center`;
 // 静态图片位置
@@ -133,6 +151,25 @@ export const carColorOption = [
   {
     value: 3,
     label: '绿色',
+  },
+];
+// 来源系统
+export const dataSourceOptions = [
+  {
+    value: '物流系统',
+    label: '物流系统',
+  },
+  {
+    value: '养殖系统',
+    label: '养殖系统',
+  },
+  {
+    value: '饲料系统',
+    label: '饲料系统',
+  },
+  {
+    value: '其他系统',
+    label: '其他系统',
   },
 ];
 /** 默认订单数据 */
@@ -519,6 +556,7 @@ export const orderDisplayColumns = [
     description: '',
     exportTitle: '订单编号',
   },
+
   {
     key: 'orderType',
     title: '业务类型',
@@ -555,6 +593,7 @@ export const orderDisplayColumns = [
     description: '',
     exportTitle: '期望卸货日期',
   },
+
   {
     key: 'driverAndCarNo',
     title: '车牌号司机姓名',
@@ -591,6 +630,7 @@ export const orderDisplayColumns = [
     description: '',
     exportTitle: '订单状态',
   },
+
   {
     key: 'action',
     title: '操作',
@@ -606,6 +646,13 @@ export const carrierPigDisplayColumns = [
     description: '',
     exportTitle: '账期',
   },
+  {
+    key: 'deptName',
+    title: '归属大区',
+    description: '',
+    exportTitle: '归属大区',
+  },
+
   {
     key: 'plateNumber',
     title: '车牌号',
@@ -802,6 +849,13 @@ export const carrierFeedDisplayColumns = [
     exportTitle: '账期',
   },
   {
+    key: 'deptName',
+    title: '归属大区',
+    description: '',
+    exportTitle: '归属大区',
+  },
+
+  {
     key: 'plateNumber',
     title: '车牌号',
     description: '',
@@ -990,6 +1044,13 @@ export const customerPigDisplayColumns = [
     description: '',
     exportTitle: '账期',
   },
+  {
+    key: 'deptName',
+    title: '归属大区',
+    description: '',
+    exportTitle: '归属大区',
+  },
+
   {
     key: 'plateNumber',
     title: '车牌号',
@@ -1196,6 +1257,12 @@ export const customerFeedDisplayColumns = [
     title: '账期',
     description: '',
     exportTitle: '账期',
+  },
+  {
+    key: 'deptName',
+    title: '归属大区',
+    description: '',
+    exportTitle: '归属大区',
   },
   {
     key: 'plateNumber',
@@ -2582,6 +2649,7 @@ export const fuelAnalysisDisplayColumns = [
 /** 生猪 承运商和客户导出模板统一 20231103 */
 export const SETTLE_EXPORT_PIG_COMMON = [
   '账期',
+  '归属大区',
   '承运商（车辆实际管理公司名称）',
   '承运商（车辆实际所属公司）',
   '结算单号',
@@ -2682,6 +2750,7 @@ export const SETTLE_EXPORT_CARRIER_FEED = [
   '结算时间（结算单生成时间）',
   '车牌号',
   '账期',
+  '归属大区',
   '司机姓名',
   '起点（运输单中起点地点信息）',
   '装货点（猪场/饲料厂名字）',
@@ -2933,6 +3002,18 @@ export const gasRecordDisplayColumns = [
     description: '',
     exportTitle: '创建时间',
   },
+  {
+    key: 'optType',
+    title: '申请处理',
+    description: '',
+    exportTitle: '申请处理',
+  },
+  {
+    key: 'auditContent',
+    title: '申请理由',
+    description: '',
+    exportTitle: '申请理由',
+  },
 ];
 // 过路费记录明细
 export const roadTollDisplayColumns = [
@@ -3020,6 +3101,18 @@ export const roadTollDisplayColumns = [
     title: '创建时间',
     description: '',
     exportTitle: '创建时间',
+  },
+  {
+    key: 'optType',
+    title: '申请处理',
+    description: '',
+    exportTitle: '申请处理',
+  },
+  {
+    key: 'auditContent',
+    title: '申请理由',
+    description: '',
+    exportTitle: '申请理由',
   },
 ];
 // 油卡交易明细显示列

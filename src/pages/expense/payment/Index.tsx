@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-07-11 14:49:42
- * @LastEditTime: 2024-01-19 14:01:29
+ * @LastEditTime: 2024-02-02 13:59:53
  */
 import React, { useState, useRef, useEffect } from 'react';
 import { GridContent } from '@ant-design/pro-layout';
@@ -325,44 +325,52 @@ export default function Index() {
   const downLoadData = () => {
     const formParams = formRef?.current?.getFieldsValue();
     const { createTime, dataStatus, ...rest } = formParams;
-    const newParams = {
+    let newParams = {
       pageNum: 1,
-      pageSize: 99999999999,
+      pageSize: 99999999,
       dataStatus: dataStatus == 0 ? '' : dataStatus,
       startTime: createTime ? getFormatDate(createTime[0], 'YYYY-MM-DD') : '',
       endTime: createTime ? getFormatDate(createTime[1], 'YYYY-MM-DD') : '',
       ...rest,
     };
-
+    if(selectedRowKeys && selectedRowKeys.length){
+      newParams={
+        idList:selectedRowKeys
+      }
+    }
     setExportLoading(true);
-
     exportData(
       '/logistics/payment/export',
       { ...newParams },
       setExportLoading,
       `付款单数据-${getCurrentDate('MMDD')}.xlsx`,
+      'post'
     );
   };
   // 导出清单及明细
   const downLoadDetail = () => {
     const formParams = formRef?.current?.getFieldsValue();
     const { createTime, dataStatus, ...rest } = formParams;
-    const newParams = {
+    let newParams = {
       pageNum: 1,
-      pageSize: 99999999999,
+      pageSize: 99999999,
       dataStatus: dataStatus == 0 ? '' : dataStatus,
       startTime: createTime ? getFormatDate(createTime[0], 'YYYY-MM-DD') : '',
       endTime: createTime ? getFormatDate(createTime[1], 'YYYY-MM-DD') : '',
       ...rest,
     };
-    return;
+    if(selectedRowKeys && selectedRowKeys.length){
+      newParams={
+        idList:selectedRowKeys
+      }
+    }
     setExportLoading(true);
-
     exportData(
-      '',
+      '/logistics/payment/exportDetail',
       { ...newParams },
       setExportLoading,
       `付款清单明细-${getCurrentDate('MMDD')}.xlsx`,
+      'post'
     );
   };
   const onChange = (file: any) => {
@@ -576,16 +584,16 @@ export default function Index() {
           </Space>
         }
         toolBarRender={() => [
-          // <Button
-          //   key="exportDetail"
-          //   disabled={exportLoading}
-          //   loading={exportLoading}
-          //   onClick={() => {
-          //     downLoadDetail();
-          //   }}
-          // >
-          //   导出
-          // </Button>,
+          <Button
+            key="exportDetail"
+            disabled={exportLoading}
+            loading={exportLoading}
+            onClick={() => {
+              downLoadDetail();
+            }}
+          >
+            导出清单及明细
+          </Button>,
           <Button
             key="export"
             type="primary"

@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-16 13:13:03
- * @LastEditTime: 2024-01-03 15:07:13
+ * @LastEditTime: 2024-02-01 17:01:59
  */
 // import axios from 'axios';
 import { apiPost, apiGet } from '@/utils/axiosFn';
@@ -413,7 +413,7 @@ export const modifyCostCenter = async (data: any) => {
 }
 // 查询付款费用列表
 export const getPaymentList = async (params: any) => {
-  const data: any = await apiGet(`/logistics/payment/list`, params);
+  const data: any = await apiPost(`/logistics/payment/list`, params);
   if (data.code === 200) {
     return {
       success: true,
