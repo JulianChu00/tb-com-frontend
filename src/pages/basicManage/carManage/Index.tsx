@@ -497,9 +497,9 @@ export default function Index() {
                     <span>|</span>
                     {plateNumber ? <span>车牌号码【{plateNumber}】</span> : ''}
                     {carTypeDesc ? <span>车辆类型【{carTypeDesc}】</span> : ''}
+                    {/* <div className={styles.cardItem}>未绑定油卡</div>
                     <div className={styles.cardItem}>未绑定油卡</div>
-                    <div className={styles.cardItem}>未绑定油卡</div>
-                    <div className={styles.cardItem}>未绑定油卡</div>
+                    <div className={styles.cardItem}>未绑定油卡</div> */}
                   </Space>
                   <div className={styles.statusBox}>
                     <Badge status={carStateMap[row.carStateCode] || 'default'} />

@@ -3,7 +3,7 @@
  * @Description: 过路费记录明细
  * @Autor: zsf
  * @Date: 2023-12-21 14:12:06
- * @LastEditTime: 2024-02-02 15:29:54
+ * @LastEditTime: 2024-02-20 13:40:14
  */
 import React, { useEffect, useState, useRef } from 'react';
 import type { ActionType } from '@ant-design/pro-table';
@@ -33,7 +33,7 @@ import BatchModal from '../gasFillingRecord/BatchModal';
 const isCanBatchHandle = (selectedRows: any) => {
   if (selectedRows && selectedRows.length !== 1) return true;
   // 是否有处理过的数据
-  const data = selectedRows.filter((it: any) => [2,3,4].includes(it.auditStatus));
+  const data = selectedRows.filter((it: any) => [2, 3, 4].includes(it.auditStatus));
   if (data && data.length) {
     return true;
   }
@@ -110,6 +110,7 @@ export default function Index() {
       { value: '-', hideInTable: hideColumns(displayColumns, 'stationName') },
       { value: heavyVehicleToll, hideInTable: hideColumns(displayColumns, 'heavyVehicleToll') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'heavyVehicleTransTime') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'emptyStartPoint') },
       { value: emptyToll, hideInTable: hideColumns(displayColumns, 'emptyToll') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'emptyTransTime') },
       { value: amount, hideInTable: hideColumns(displayColumns, 'amount') },
@@ -222,7 +223,7 @@ export default function Index() {
       hideInTable: hideColumns(displayColumns, 'transportOrderNo'),
     },
     {
-      title: '过路费起止站点',
+      title: '重车起止站点',
       key: 'stationName',
       align: 'center',
       dataIndex: 'stationName',
@@ -273,6 +274,26 @@ export default function Index() {
             <br />
             <span style={{ fontSize: 12 }}>{date[1]}</span>
           </>
+        );
+      },
+    },
+    {
+      title: '空车起止站点',
+      key: 'emptyStartPoint',
+      align: 'center',
+      dataIndex: 'emptyStartPoint',
+      width: 200,
+      ellipsis: true,
+      search: false,
+      hideInTable: hideColumns(displayColumns, 'emptyStartPoint'),
+
+      render: (test: string, { emptyStartPoint, emptyEndPoint }: any) => {
+        return (
+          <Tooltip title={`${emptyStartPoint}-${emptyEndPoint}`}>
+            <span style={{ fontSize: 12 }}>{emptyStartPoint}-</span>
+            <br />
+            <span style={{ fontSize: 12 }}>{emptyEndPoint}</span>
+          </Tooltip>
         );
       },
     },
@@ -433,8 +454,8 @@ export default function Index() {
 
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数据
-    setSelectRows([])
-    setSelectRowKey([])
+    setSelectRows([]);
+    setSelectRowKey([]);
   };
   const onTransferChange = (nextTargetKeys: string[]) => {
     setTargetKeys(nextTargetKeys);
@@ -457,7 +478,19 @@ export default function Index() {
   const downLoadData = () => {
     const targetItem = roadTollDisplayColumns.filter((val: any) => targetKeys.includes(val.key));
     const exportColumn = displayColumns.map((it) => it.title);
-    const new_list = differenceWith(exportColumn, targetItem, (arrVal: any, othVal: any) =>
+    let new_column = exportColumn;
+    const index1 = new_column.findIndex((it) => it === '重车起止站点');
+    const index2 = new_column.findIndex((it) => it === '空车起止站点');
+    if (index1 > 0) {
+      new_column.splice(index1, 0, ...['重车过路费起点', '重车过路费终点']);
+    }
+    if (index2 > 0) {
+      new_column.splice(index2, 0, ...['空车收费站起点', '空车收费站终点']);
+    }
+
+    new_column = new_column.filter((item) => item !== '重车起止站点' && item !== '空车起止站点');
+
+    const new_list = differenceWith(new_column, targetItem, (arrVal: any, othVal: any) =>
       othVal.exportTitle.split(',').some((it: any) => it === arrVal),
     );
 
@@ -534,7 +567,7 @@ export default function Index() {
       <ProTable
         columns={columns}
         loading={loading}
-        scroll={{ x: 1200,y: yData }}
+        scroll={{ x: 1200, y: yData }}
         pagination={{ ...PAGE_PROPS }}
         options={false}
         bordered
@@ -634,7 +667,6 @@ export default function Index() {
               type="primary"
               onClick={handleBatch}
               disabled={isCanBatchHandle(selectRows)}
-
             >
               批量处理
             </Button>
