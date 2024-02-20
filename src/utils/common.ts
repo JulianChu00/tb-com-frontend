@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-02-20 11:23:22
+ * @LastEditTime: 2024-02-20 14:45:58
  */
 import env from './env';
 import dingEnv from './dingEnv';
@@ -2973,10 +2973,22 @@ export const gasRecordDisplayColumns = [
     exportTitle: '单价（元/升）',
   },
   {
-    key: 'amount',
-    title: '金额（元）',
+    key: 'payableAmount',
+    title: '应付金额（元）/积分',
     description: '',
-    exportTitle: '金额（元）',
+    exportTitle: '应付金额（元）/积分',
+  },
+  {
+    key: 'discountAmount',
+    title: '折扣金额（元）',
+    description: '',
+    exportTitle: '折扣金额（元）',
+  },
+  {
+    key: 'amount',
+    title: '支付金额（元）',
+    description: '',
+    exportTitle: '支付金额（元）',
   },
   {
     key: 'paymentMethod',
