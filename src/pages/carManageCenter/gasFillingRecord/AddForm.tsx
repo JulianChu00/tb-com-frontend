@@ -40,6 +40,8 @@ const AddForm: React.FC<addFromProps> = (props) => {
           unitPrice,
           paymentMethodCode,
           amount,
+          zfje,
+          zkje,
           remark,
           beforeRefuelFileList, //加油前
           afterRefuelFileList, //加油后
@@ -92,6 +94,8 @@ const AddForm: React.FC<addFromProps> = (props) => {
           paymentMethodCode,
           amount,
           remark,
+          zfje,
+          zkje,
           // beforeFileList:beforeList
         });
         setBeforeFileList(beforeList);
@@ -115,9 +119,11 @@ const AddForm: React.FC<addFromProps> = (props) => {
     const afterRefuelAttachmentIds = afterFileList.map((it: any) => it.uid).join(';');
     const displayRefuelAttachmentIds = displayFileList.map((it: any) => it.uid).join(';');
     const attachmentIds = attaFlieList.map((it: any) => it.uid).join(';');
-    const { amount, fuelVolume, paymentMethodCode, remark, unitPrice } = values;
+    const { amount, fuelVolume, paymentMethodCode, remark, unitPrice, zfje, zkje } = values;
 
     const params = {
+      zfje,
+      zkje,
       amount,
       fuelVolume,
       paymentMethodCode,
@@ -229,14 +235,17 @@ const AddForm: React.FC<addFromProps> = (props) => {
     return options;
   };
   const onValuesChange = (changedValues: any, allValues: any) => {
-    const keyArr = ['fuelVolume', 'unitPrice'];
+    const keyArr = ['fuelVolume', 'unitPrice', 'zkje'];
     for (let key in changedValues) {
       if (keyArr.includes(key)) {
         const fuelVolume = _.get(allValues, 'fuelVolume', 0);
         const unitPrice = _.get(allValues, 'unitPrice', 0);
-        const amount = Number((fuelVolume * unitPrice).toFixed(2));
+        const zkje = _.get(allValues, 'zkje', 0);
+        const yfje = Number((fuelVolume * unitPrice).toFixed(2));
+        const amount = Number((yfje - zkje).toFixed(2));
         form.setFieldsValue({
           amount: amount,
+          yfje: yfje,
         });
       }
     }
@@ -311,6 +320,48 @@ const AddForm: React.FC<addFromProps> = (props) => {
           <Row>
             <Col span={12}>
               <Form.Item
+                label="应付金额"
+                name="yfje"
+                labelCol={{ span: 6 }}
+                wrapperCol={{ span: 18 }}
+                rules={[{ required: true, pattern: /^\d+(\.\d{1,2})?$/, message: '支持2位小数' }]}
+              >
+                <InputNumber
+                  stringMode
+                  addonAfter="元"
+                  maxLength={100}
+                  controls={false}
+                  precision={2}
+                  style={{ width: '100%' }}
+                  disabled
+                  placeholder="请输入"
+                />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                label="折扣金额"
+                name="zkje"
+                labelCol={{ span: 6 }}
+                wrapperCol={{ span: 18 }}
+                rules={[{ required: true, pattern: /^\d+(\.\d{1,2})?$/, message: '支持2位小数' }]}
+              >
+                <InputNumber
+                  stringMode
+                  addonAfter="元"
+                  maxLength={100}
+                  controls={false}
+                  precision={2}
+                  style={{ width: '100%' }}
+                  disabled={pageType === 'view'}
+                  placeholder="请输入"
+                />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row>
+            <Col span={12}>
+              <Form.Item
                 label="付款方式"
                 name="paymentMethodCode"
                 rules={[{ required: true }]}
@@ -332,7 +383,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
             </Col>
             <Col span={12}>
               <Form.Item
-                label="金额"
+                label="支付金额"
                 name="amount"
                 labelCol={{ span: 6 }}
                 wrapperCol={{ span: 18 }}
@@ -345,7 +396,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                   controls={false}
                   precision={2}
                   style={{ width: '100%' }}
-                  disabled={pageType === 'view'}
+                  disabled
                   placeholder="请输入"
                 />
               </Form.Item>
@@ -378,7 +429,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
               <Form.Item
                 getValueFromEvent={normFile}
                 name="displayFileList"
-                label="上传附件（加油机）"
+                label="加油机"
                 valuePropName="displayFileList"
                 labelCol={{ span: 6 }}
                 wrapperCol={{ span: 18 }}
@@ -393,7 +444,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
               <Form.Item
                 getValueFromEvent={normFile}
                 name="beforeFileList"
-                label="上传附件（加油前）"
+                label="加油前"
                 valuePropName="beforeFileList"
                 labelCol={{ span: 6 }}
                 wrapperCol={{ span: 18 }}
@@ -410,7 +461,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
               <Form.Item
                 getValueFromEvent={normFile}
                 name="afterFileList"
-                label="上传附件（加油后）"
+                label="加油后"
                 valuePropName="afterFileList"
                 labelCol={{ span: 6 }}
                 wrapperCol={{ span: 18 }}
@@ -425,7 +476,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
               <Form.Item
                 getValueFromEvent={normFile}
                 name="attaFlieList"
-                label="上传附件（其他）"
+                label="其他"
                 valuePropName="attaFlieList"
                 labelCol={{ span: 6 }}
                 wrapperCol={{ span: 18 }}

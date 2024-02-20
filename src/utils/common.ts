@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-02-01 10:31:58
+ * @LastEditTime: 2024-02-20 11:23:22
  */
 import env from './env';
 import dingEnv from './dingEnv';
@@ -3049,9 +3049,9 @@ export const roadTollDisplayColumns = [
   },
   {
     key: 'stationName',
-    title: '过路费起止站点',
+    title: '重车起止站点',
     description: '',
-    exportTitle: '过路费起止站点',
+    exportTitle: '重车起止站点',
   },
   {
     key: 'heavyVehicleToll',
@@ -3064,6 +3064,12 @@ export const roadTollDisplayColumns = [
     title: '重车交易时间',
     description: '',
     exportTitle: '重车交易时间',
+  },
+  {
+    key: 'emptyStartPoint',
+    title: '空车起止站点',
+    description: '',
+    exportTitle: '空车起止站点',
   },
   {
     key: 'emptyToll',
