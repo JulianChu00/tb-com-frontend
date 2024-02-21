@@ -91,6 +91,9 @@ export default function Index(props: any) {
       }
     });
   };
+  const encrypt = (num, key) => {
+    return num ^ key;
+  };
   useEffect(() => {
     getDisplayCol();
     getListByDict();
@@ -98,6 +101,7 @@ export default function Index(props: any) {
     setTimeout(() => {
       setYData(getResidueHeightByDOMRect());
     }, 0);
+    console.log(encrypt(Number('02020650'), 123456), 'ssss');
   }, []);
   useEffect(() => {
     if (cardNo) {
@@ -121,7 +125,7 @@ export default function Index(props: any) {
       { value: '-', hideInTable: hideColumns(displayColumns, 'fuelType') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'unitPrice') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'payableAmount') },
-      { value: '-', hideInTable: hideColumns(displayColumns, 'amountdiscountAmount') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'discountAmount') },
       { value: amount, hideInTable: hideColumns(displayColumns, 'amount') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'paymentMethod') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'systemAutoRead') },
