@@ -29,6 +29,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
   const { addFormVisible, setAddFormVisible, selectRowKey, refreshData, paymentMethodOption } =
     props;
   const [loading, setLoading] = useState(false);
+  const [returnFlag, setReturnFlag] = useState(false);
   const [showCardNo, setShowCardNo] = useState(true);
 
   const getInfo = () => {
@@ -48,6 +49,8 @@ const AddForm: React.FC<addFromProps> = (props) => {
           emptyTransTime,
           remark,
           yearMonth,
+          emptyEndPoint,
+          emptyStartPoint,
         } = res.data;
         form.setFieldsValue({
           tollStartPoint,
@@ -61,7 +64,12 @@ const AddForm: React.FC<addFromProps> = (props) => {
           emptyTransTime: getMomentDate(emptyTransTime),
           remark,
           yearMonth: getMomentDate(yearMonth),
+          emptyEndPoint,
+          emptyStartPoint,
         });
+        if (emptyEndPoint && emptyStartPoint) {
+          setReturnFlag(true);
+        }
         // 选择了现金
         if (paymentMethodCode == 2) {
           setShowCardNo(false);
@@ -135,7 +143,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
         <Row>
           <Col span={12}>
             <Form.Item
-              label="过路费起始站点"
+              label="重车起始站点"
               name="tollStartPoint"
               rules={[{ required: true }]}
               labelCol={{ span: 8 }}
@@ -146,7 +154,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
           </Col>
           <Col span={12}>
             <Form.Item
-              label="过路费终止站点"
+              label="重车终止站点"
               name="tollEndPoint"
               rules={[{ required: true }]}
               labelCol={{ span: 8 }}
@@ -155,6 +163,36 @@ const AddForm: React.FC<addFromProps> = (props) => {
               <Input style={{ width: '100%' }} placeholder="请输入" allowClear />
             </Form.Item>
           </Col>
+          {returnFlag ? (
+            <Col span={12}>
+              <Form.Item
+                label="空车起始站点"
+                name="emptyStartPoint"
+                rules={[{ required: true }]}
+                labelCol={{ span: 8 }}
+                wrapperCol={{ span: 16 }}
+              >
+                <Input style={{ width: '100%' }} placeholder="请输入" allowClear />
+              </Form.Item>
+            </Col>
+          ) : (
+            ''
+          )}
+          {returnFlag ? (
+            <Col span={12}>
+              <Form.Item
+                label="空车终止站点"
+                name="emptyEndPoint"
+                rules={[{ required: true }]}
+                labelCol={{ span: 8 }}
+                wrapperCol={{ span: 16 }}
+              >
+                <Input style={{ width: '100%' }} placeholder="请输入" allowClear />
+              </Form.Item>
+            </Col>
+          ) : (
+            ''
+          )}
 
           {
             <Col span={12}>
