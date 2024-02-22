@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-12-28 17:46:27
- * @LastEditTime: 2023-10-27 13:07:55
+ * @LastEditTime: 2024-02-22 15:24:57
  */
 /*
  * @fileTile:
@@ -13,7 +13,7 @@
  * @LastEditTime: 2023-09-06 17:07:01
  */
 import { useState, useEffect } from 'react';
-import { Button, message, Table, Select, Input, Popconfirm, Switch, Space } from 'antd';
+import { Button, message, Table, Select, Input, Popconfirm, Switch, Space, Checkbox } from 'antd';
 import { getCarList, getDriverBindInfo } from '@/services/Basic';
 import { getConfigKey } from '@/services/Common';
 import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
@@ -465,6 +465,10 @@ export default function CarTable(props: any) {
     setTableData(newTableData);
     updateData(newTableData, 'orderVehicle');
   };
+  // 指派承运商
+  const handleAssign=()=>{
+
+  }
   const dataColumns = [
     {
       title: '车牌号',
@@ -730,6 +734,7 @@ export default function CarTable(props: any) {
       {otherDriverVisible ? <OtherDriverModal {...otherDriverModalProps} /> : ''}
       {actionAble ? (
         <Space>
+           <Checkbox onChange={handleAssign}>指派承运商调度</Checkbox>
           <Button type="primary" onClick={addRow} style={{ marginBottom: '10px' }}>
             新增一行
           </Button>
