@@ -91,9 +91,7 @@ export default function Index(props: any) {
       }
     });
   };
-  const encrypt = (num, key) => {
-    return num ^ key;
-  };
+
   useEffect(() => {
     getDisplayCol();
     getListByDict();
@@ -101,7 +99,6 @@ export default function Index(props: any) {
     setTimeout(() => {
       setYData(getResidueHeightByDOMRect());
     }, 0);
-    console.log(encrypt(Number('02020650'), 123456), 'ssss');
   }, []);
   useEffect(() => {
     if (cardNo) {
