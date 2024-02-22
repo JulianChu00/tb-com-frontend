@@ -91,6 +91,7 @@ export default function Index(props: any) {
       }
     });
   };
+
   useEffect(() => {
     getDisplayCol();
     getListByDict();
@@ -120,6 +121,8 @@ export default function Index(props: any) {
       { value: fuelVolume, hideInTable: hideColumns(displayColumns, 'fuelVolume') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'fuelType') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'unitPrice') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'payableAmount') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'discountAmount') },
       { value: amount, hideInTable: hideColumns(displayColumns, 'amount') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'paymentMethod') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'systemAutoRead') },
@@ -334,12 +337,58 @@ export default function Index(props: any) {
       },
     },
     {
-      title: '金额（元）',
+      title: '应付金额（元）/积分',
+      key: 'payableAmount',
+      dataIndex: 'payableAmount',
+      search: false,
+      align: 'right',
+      width: 150,
+      ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'payableAmount'),
+
+      render: (_, { payableAmount }) => {
+        return (
+          <span
+            style={{
+              color: '#1f87f5',
+              fontWeight: 600,
+            }}
+          >
+            {limitTwoDecimal(payableAmount ?? 0)}
+          </span>
+        );
+      },
+    },
+    {
+      title: '折扣金额（元）',
+      key: 'discountAmount',
+      dataIndex: 'discountAmount',
+      search: false,
+      align: 'right',
+      width: 120,
+      ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'discountAmount'),
+
+      render: (_, { discountAmount }) => {
+        return (
+          <span
+            style={{
+              color: '#1f87f5',
+              fontWeight: 600,
+            }}
+          >
+            {limitTwoDecimal(discountAmount ?? 0)}
+          </span>
+        );
+      },
+    },
+    {
+      title: '支付金额（元）',
       key: 'amount',
       dataIndex: 'amount',
       search: false,
       align: 'right',
-      width: 100,
+      width: 120,
       ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'amount'),
 
