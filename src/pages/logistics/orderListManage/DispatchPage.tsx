@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2023-12-26 15:58:25
+ * @LastEditTime: 2024-02-23 10:57:37
  */
 import { useState, useEffect, useRef } from 'react';
 import { ApartmentOutlined, LeftOutlined, WarningOutlined } from '@ant-design/icons';
@@ -24,6 +24,7 @@ import {
   orderBack,
   queryGroupTransportGoods,
   temporaryTransfer,
+  editBaseInfo,
 } from '@/services/Logistics';
 import { Loading } from '@/components/Loading';
 import { history } from 'umi';
@@ -284,6 +285,7 @@ export default function DispatchPage(props: object) {
     getUnloadingFarmOptions,
     allPigType,
     allFeedType,
+    orderStatusObj,
   };
   const goodsProps = {
     ...orderDetailProps,
@@ -661,7 +663,8 @@ export default function DispatchPage(props: object) {
           return reject('请保存车辆信息');
         }
       });
-      // 生猪类运输订单以及天邦自营车辆需要判断起点和终点的时间、地点和里程是否勾选
+
+      // 未指派承运商且生猪类运输订单以及天邦自营车辆需要判断起点和终点的时间、地点和里程是否勾选
       // 生猪转运运输订单洗消点必选
       const requireNode = orderNode.some((val: any) => {
         if (
@@ -952,6 +955,54 @@ export default function DispatchPage(props: object) {
         isView ? setViewLoading(false) : setEditLoading(false);
       });
   };
+  // 指派承运商-确认订单
+  const handleEditBaseInfo = () => {
+    const { orderInfo } = orderDetail;
+    const { carrierFlag, carrierId } = orderInfo;
+    if (!carrierId) {
+      message.error('请选择指派的承运商');
+      return;
+    }
+    if (
+      !(
+        orderInfo.loadingFarmId &&
+        orderInfo.unloadingFarmId &&
+        orderInfo.loadingTime &&
+        orderInfo.loadingPlace &&
+        orderInfo.loadingPointContact &&
+        orderInfo.loadingPointTelephone &&
+        orderInfo.unloadingPlace &&
+        orderInfo.unloadingPointContact &&
+        orderInfo.unloadingPointTelephone &&
+        orderInfo.freightAttribution &&
+        orderInfo.urgentStatus &&
+        orderInfo.orderType
+      )
+    ) {
+      message.error('基础信息不全，请确认信息');
+      return;
+    }
+    Modal.confirm({
+      title: `确认指派该承运商吗？`,
+      content: '该操作只用于指派承运商，其他信息修改无效',
+      okText: '确认',
+      cancelText: '取消',
+      centered: true,
+      onOk: () => {
+        editBaseInfo({ ...orderInfo }).then((res: any) => {
+          if (res.code !== 200) {
+            message.error(res.msg || '确认订单失败');
+            return;
+          }
+          message.success('确认订单成功');
+          history.push({
+            pathname: '/logistics/order/list',
+            query: {},
+          });
+        });
+      },
+    });
+  };
   const preSubmit = async (type: string) => {
     try {
       type !== 'cancel' && (await validateData());
@@ -1147,7 +1198,8 @@ export default function DispatchPage(props: object) {
               撤销合单
             </Button>
           ) : null}
-          {['1', '4'].includes(orderStatusObj.orderStatus) ? (
+          {['1', '4'].includes(orderStatusObj.orderStatus) &&
+          !orderDetail?.orderInfo?.carrierFlag ? (
             <Button
               type="primary"
               onClick={() => {
@@ -1182,7 +1234,8 @@ export default function DispatchPage(props: object) {
               临时换车
             </Button>
           ) : null}
-          {['1', '4'].includes(orderStatusObj.orderStatus) ? (
+          {['1', '4'].includes(orderStatusObj.orderStatus) &&
+          !orderDetail?.orderInfo?.carrierFlag ? (
             <Button
               type="primary"
               onClick={() => {
@@ -1203,6 +1256,12 @@ export default function DispatchPage(props: object) {
               }}
             >
               修改订单
+            </Button>
+          ) : null}
+          {['1', '4'].includes(orderStatusObj.orderStatus) &&
+          orderDetail?.orderInfo?.carrierFlag ? (
+            <Button type="primary" onClick={handleEditBaseInfo}>
+              确认订单
             </Button>
           ) : null}
           {['1', '2'].includes(orderStatusObj.orderStatus) ? (

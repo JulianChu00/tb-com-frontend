@@ -29,10 +29,11 @@ export default function BasicMsgInput(props: any) {
     inputTransportOrderInfo,
     isOneToMultiUnload,
     allLevelLoadingFactory,
+    orderStatusObj,
   } = props;
   const phoneReg = /^(13[0-9]|14[01456879]|15[0-35-9]|16[2567]|17[0-8]|18[0-9]|19[0-35-9])\d{8}$/;
-  const { belongRegionId = null } = orderInfo;
-
+  const { belongRegionId = null, carrierFlag } = orderInfo;
+  const isDisabled = carrierFlag && ['1', '4'].includes(orderStatusObj.orderStatus);
   // const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场数据
   const [allCompany, setAllCompany] = useState([]);
   const [allRegions, setAllRegions] = useState([]); // 所有归属大区
@@ -81,13 +82,13 @@ export default function BasicMsgInput(props: any) {
               <CustomCascader
                 style={{ minWidth: 120 }}
                 className={styles.inputItem}
-                disabled={!editable}
+                disabled={!editable || isDisabled}
                 newValue={{ label: orderInfo.loadingFarm, value: orderInfo.loadingFarmId }}
                 options={allLevelLoadingFactory}
                 placeholder="请选择或模糊搜索"
                 addplaceholder="手动录入选项"
                 changeOnSelect
-                status={!editable || orderInfo.loadingFarmId ? '' : 'error'}
+                status={!editable || orderInfo.loadingFarmId ? '' : 'error' || isDisabled}
                 onChange={(value, option) => changeLoadingFarm(option)}
                 getOptions={getLoadingFarmOptions}
               />
@@ -97,13 +98,13 @@ export default function BasicMsgInput(props: any) {
               <CustomCascader
                 style={{ minWidth: 120 }}
                 className={styles.inputItem}
-                disabled={!editable}
+                disabled={!editable || isDisabled}
                 newValue={{ label: orderInfo.unloadingFarm, value: orderInfo.unloadingFarmId }}
                 options={allLevelLoadingFactory}
                 placeholder="请选择或模糊搜索"
                 addplaceholder="手动录入选项"
                 changeOnSelect
-                status={!editable || orderInfo.unloadingFarmId ? '' : 'error'}
+                status={!editable || orderInfo.unloadingFarmId ? '' : 'error' || isDisabled}
                 onChange={(value, option) => changeUnLoadingFarm(option)}
                 getOptions={getUnloadingFarmOptions}
               />
@@ -113,19 +114,19 @@ export default function BasicMsgInput(props: any) {
               <DatePicker
                 id="loadingTime"
                 showTime={isOneToMultiUnload ? false : true}
-                disabled={!editable}
+                disabled={!editable || isDisabled}
                 value={getMomentDate(orderInfo.loadingTime)}
                 onChange={(e) => {
                   inputOnChange(getFormatDate(e), 'loadingTime');
                 }}
                 className={styles.inputItem}
-                status={!editable || orderInfo.loadingTime ? '' : 'error'}
+                status={!editable || orderInfo.loadingTime ? '' : 'error' || isDisabled}
               />
             </td>
             <td>装货地点</td>
             <td>
               <Input
-                disabled={!editable}
+                disabled={!editable || isDisabled}
                 title={orderInfo.loadingPlace}
                 maxLength={50}
                 value={orderInfo.loadingPlace}
@@ -134,7 +135,7 @@ export default function BasicMsgInput(props: any) {
                   inputOnChange(e.target.value, 'loadingPlace');
                 }}
                 className={styles.inputItem}
-                status={!editable || orderInfo.loadingPlace ? '' : 'error'}
+                status={!editable || orderInfo.loadingPlace ? '' : 'error' || isDisabled}
               />
             </td>
           </tr>
@@ -142,7 +143,7 @@ export default function BasicMsgInput(props: any) {
             <td>装货点联系人</td>
             <td>
               <Input
-                disabled={!editable}
+                disabled={!editable || isDisabled}
                 maxLength={50}
                 title={orderInfo.loadingPointContact}
                 value={orderInfo.loadingPointContact}
@@ -151,13 +152,13 @@ export default function BasicMsgInput(props: any) {
                   inputOnChange(e.target.value, 'loadingPointContact');
                 }}
                 className={styles.inputItem}
-                status={!editable || orderInfo.loadingPointContact ? '' : 'error'}
+                status={!editable || orderInfo.loadingPointContact ? '' : 'error' || isDisabled}
               />
             </td>
             <td>装货点联系方式</td>
             <td>
               <Input
-                disabled={!editable}
+                disabled={!editable || isDisabled}
                 maxLength={50}
                 value={orderInfo.loadingPointTelephone}
                 placeholder="请输入"
@@ -175,14 +176,14 @@ export default function BasicMsgInput(props: any) {
                   (orderInfo.loadingPointTelephone &&
                     phoneReg.test(orderInfo.loadingPointTelephone))
                     ? ''
-                    : 'error'
+                    : 'error' || isDisabled
                 }
               />
             </td>
             <td>卸货地点</td>
             <td>
               <Input
-                disabled={!editable}
+                disabled={!editable || isDisabled}
                 maxLength={50}
                 title={orderInfo.unloadingPlace}
                 value={orderInfo.unloadingPlace}
@@ -191,13 +192,13 @@ export default function BasicMsgInput(props: any) {
                   inputOnChange(e.target.value, 'unloadingPlace');
                 }}
                 className={styles.inputItem}
-                status={!editable || orderInfo.unloadingPlace ? '' : 'error'}
+                status={!editable || orderInfo.unloadingPlace ? '' : 'error' || isDisabled}
               />
             </td>
             <td>卸货点联系人</td>
             <td>
               <Input
-                disabled={!editable}
+                disabled={!editable || isDisabled}
                 maxLength={50}
                 title={orderInfo.unloadingPointContact}
                 value={orderInfo.unloadingPointContact}
@@ -206,7 +207,7 @@ export default function BasicMsgInput(props: any) {
                   inputOnChange(e.target.value, 'unloadingPointContact');
                 }}
                 className={styles.inputItem}
-                status={!editable || orderInfo.unloadingPointContact ? '' : 'error'}
+                status={!editable || orderInfo.unloadingPointContact ? '' : 'error' || isDisabled}
               />
             </td>
           </tr>
@@ -214,7 +215,7 @@ export default function BasicMsgInput(props: any) {
             <td>卸货点联系方式</td>
             <td>
               <Input
-                disabled={!editable}
+                disabled={!editable || isDisabled}
                 maxLength={50}
                 value={orderInfo.unloadingPointTelephone}
                 placeholder="请输入"
@@ -232,7 +233,7 @@ export default function BasicMsgInput(props: any) {
                   (orderInfo.unloadingPointTelephone &&
                     phoneReg.test(orderInfo.unloadingPointTelephone))
                     ? ''
-                    : 'error'
+                    : 'error' || isDisabled
                 }
               />
             </td>
@@ -263,7 +264,7 @@ export default function BasicMsgInput(props: any) {
             <td>
               <Select
                 showSearch
-                disabled={!editable}
+                disabled={!editable || isDisabled}
                 placeholder=" 请选择或模糊搜索"
                 value={orderInfo.freightAttributionId}
                 options={allCompany}
@@ -277,7 +278,7 @@ export default function BasicMsgInput(props: any) {
                   changeCompany(e, allCompany);
                 }}
                 className={styles.inputItem}
-                status={!editable || orderInfo.freightAttributionId ? '' : 'error'}
+                status={!editable || orderInfo.freightAttributionId ? '' : 'error' || isDisabled}
               />
             </td>
             <td>创建人</td>
@@ -308,10 +309,10 @@ export default function BasicMsgInput(props: any) {
             <td>是否加急</td>
             <td>
               <Select
-                disabled={!editable}
+                disabled={!editable || isDisabled}
                 value={orderInfo.urgentStatus}
                 className={styles.inputItem}
-                status={!editable || orderInfo.urgentStatus ? '' : 'error'}
+                status={!editable || orderInfo.urgentStatus ? '' : 'error' || isDisabled}
                 onChange={(e) => {
                   inputOnChange(e, 'urgentStatus');
                 }}
@@ -329,6 +330,7 @@ export default function BasicMsgInput(props: any) {
             <td style={{ display: specialRoles ? 'table-cell' : 'none' }}>
               <Select
                 showSearch
+                disabled={isDisabled}
                 value={belongRegionId}
                 placeholder="请选择"
                 allowClear
@@ -340,13 +342,13 @@ export default function BasicMsgInput(props: any) {
                   (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
                 }
                 className={styles.inputItem}
-                status={!belongRegionId && specialRoles ? 'error' : ''}
+                status={!belongRegionId && specialRoles ? 'error' : '' || isDisabled}
               />
             </td>
             <td style={{ display: from == 'orderList' ? 'none' : 'table-cell' }}>外部客户运输单</td>
             <td style={{ display: from == 'orderList' ? 'none' : 'table-cell' }}>
               <Checkbox
-                disabled={!specialRoles}
+                disabled={!specialRoles || isDisabled}
                 checked={transportOrderInfo?.externalCustomerSwitch == '1' ? true : false}
                 onChange={(e) => {
                   inputTransportOrderInfo(e.target.checked ? '1' : '0', 'externalCustomerSwitch');
@@ -357,7 +359,7 @@ export default function BasicMsgInput(props: any) {
             <td>备注说明</td>
             <td>
               <Input
-                disabled={!editable}
+                disabled={!editable || isDisabled}
                 maxLength={1000}
                 title={orderInfo.remark}
                 value={orderInfo.remark}

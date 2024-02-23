@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-02-22 10:38:57
- * @LastEditTime: 2024-02-22 14:10:15
+ * @LastEditTime: 2024-02-23 13:17:26
  */
 import { Button, Input, Modal, Popconfirm, Space, message } from 'antd';
 import React, { useEffect, useRef, useState } from 'react';
@@ -245,7 +245,6 @@ export default function OperateModal(props: any) {
       message.error('手机号格式不对');
       return;
     }
-    handleChange(false, 'edit', row.id);
     setBtnLoading(true);
     let fn = carrierId ? updateUserCarrierRel : addUserCarrierRel;
     let params = {
@@ -268,6 +267,7 @@ export default function OperateModal(props: any) {
         setBtnLoading(false);
         return;
       }
+      handleChange(false, 'edit', row.id);
       message.success('保存成功');
       handleReset();
       setBtnLoading(false);
