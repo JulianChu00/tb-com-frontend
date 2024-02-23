@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-18 10:19:45
- * @LastEditTime: 2024-02-22 13:49:55
+ * @LastEditTime: 2024-02-23 10:20:53
  */
 /*
  * @fileTile: 基础信息
@@ -235,4 +235,8 @@ export const delUser = async (data: any) => {
 // 修改用户并解除关系
 export const updateUserCarrierRel = async (data: any) => {
   return await apiPost(`/system/sysUserFarmRoleRel/updateUserCarrierRel`, data);
+};
+// 根据用户获取有效承运商
+export const getListByDeptIdAndUserRel = async (data: any) => {
+  return await apiGet(`/logistics/carrier/getListByDeptIdAndUserRel`, data);
 };
