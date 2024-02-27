@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-18 08:42:03
- * @LastEditTime: 2024-02-23 10:21:14
+ * @LastEditTime: 2024-02-27 09:13:55
  */
 
 import { apiPost, apiGet } from '@/utils/axiosFn';
@@ -402,5 +402,5 @@ export const orderListChangeDetail = async (id: any) => {
 
 // 指派承运商-确认订单
 export const editBaseInfo = async (data: any) => {
-  return await apiPost(`/logistics/order/editBaseInfo`, data);
+  return await apiPost(`/logistics/order/beforeScheduleEditData`, data);
 };

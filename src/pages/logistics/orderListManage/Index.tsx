@@ -453,7 +453,7 @@ export default function OrderListManage(props: any) {
             <span>司机姓名</span>
           </>
         ),
-        width: 98,
+        width: 200,
         ellipsis: false,
         align: 'center',
         search: false,
@@ -474,6 +474,7 @@ export default function OrderListManage(props: any) {
             text
           ) : (
             <>
+              <div>{record.carrierName}</div>
               {arr?.length > 1 ? (
                 <Collapse
                   className="site-collapse-custom-collapse"
@@ -1140,7 +1141,7 @@ export default function OrderListManage(props: any) {
           <span>司机姓名</span>
         </>
       ),
-      width: 100,
+      width: 200,
       ellipsis: false,
       align: 'center',
       search: false,
@@ -1161,6 +1162,8 @@ export default function OrderListManage(props: any) {
           text
         ) : (
           <>
+            <div>{record.carrierName}</div>
+
             {arr?.length > 1 ? (
               <Collapse
                 className="site-collapse-custom-collapse"
