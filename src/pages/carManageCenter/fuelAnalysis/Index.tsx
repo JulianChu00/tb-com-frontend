@@ -73,10 +73,9 @@ export default function Index() {
   const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
   const [allPlateNumber, setAllPlateNumber] = useState([]); // 所有车牌号
   const [searchLoading, setSearchLoading] = useState(false); // 所有车牌号loading
-  const [carTypeOptions, setCarTypeOptions] = useState(false); // 所有车牌号loading
+  const [carTypeOptions, setCarTypeOptions] = useState([]); // 所有车牌号loading
   const [yData, setYData] = useState(300); //table 纵向滚动距离
   const [updateLoading, setupdateLoading] = useState(false);
-
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
     pageNum: 1,
@@ -1379,8 +1378,11 @@ export default function Index() {
     return;
   };
   const handleUpdate = () => {
+    const { yearMonthBegin } = getQueryParams();
     setupdateLoading(true);
-    batchAutoUpdate({})
+    batchAutoUpdate({
+      yearMonth: yearMonthBegin,
+    })
       .then((res: any) => {
         if (res.code !== 200) {
           message.error(res.msg);

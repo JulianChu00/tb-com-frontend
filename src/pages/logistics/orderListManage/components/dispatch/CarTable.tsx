@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-12-28 17:46:27
- * @LastEditTime: 2023-10-27 13:07:55
+ * @LastEditTime: 2024-02-23 13:31:15
  */
 /*
  * @fileTile:
@@ -13,8 +13,8 @@
  * @LastEditTime: 2023-09-06 17:07:01
  */
 import { useState, useEffect } from 'react';
-import { Button, message, Table, Select, Input, Popconfirm, Switch, Space } from 'antd';
-import { getCarList, getDriverBindInfo } from '@/services/Basic';
+import { Button, message, Table, Select, Input, Popconfirm, Switch, Space, Checkbox } from 'antd';
+import { getCarList, getDriverBindInfo, getListByDeptIdAndUserRel } from '@/services/Basic';
 import { getConfigKey } from '@/services/Common';
 import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { history } from 'umi';
@@ -22,14 +22,18 @@ import { cloneDeep, uniq } from 'lodash';
 import OtherDriverModal from './OtherDriverModal';
 import { getNewOneToMultiUnloadObj } from '../../utils';
 import { hasRole } from '@/utils/utils';
+import _ from 'lodash';
 interface FeeSwitchparams {
   id?: number;
   specialSwitch?: number | string;
 }
 export default function CarTable(props: any) {
+  const pathName = _.get(history, 'location.pathname', '');
+  const userInfo = JSON.parse(sessionStorage.getItem('userInfo') || '{}');
+  const deptId = userInfo.deptId;
   const { detailInfo, updateData, editable, orderStatusObj, focus, updateOrderDetail } = props;
   const { orderVehicle = [], orderInfo } = detailInfo || {};
-  const { orderType } = orderInfo;
+  const { orderType, carrierFlag } = orderInfo;
   const isFeedOrder = orderType == '1'; // 饲料订单
 
   const [allPlateNumber, setAllPlateNumber] = useState([]); // 所有车牌号
@@ -42,6 +46,7 @@ export default function CarTable(props: any) {
   const [currentRow, setCurrentRow] = useState({}); //选择驾驶员时当前行数据
   const [carAttributeOptions, setCarAttributeOptions] = useState([]); // 所有车辆属性，下拉
   const [carTypeOptions, setCarTypeOptions] = useState([]); // 所有车辆类型，下拉
+  const [carrierList, setCarrierList] = useState([]); //承运商列表
   // 获取所需字典
   const getListByDict = () => {
     const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
@@ -160,11 +165,22 @@ export default function CarTable(props: any) {
       }
     });
   };
+  // 查询承运商列表
+  const queryListByDeptIdAndUserRel = () => {
+    getListByDeptIdAndUserRel({ deptId }).then((res: any) => {
+      if (res.code !== 200) {
+        setCarrierList([]);
+        return;
+      }
+      setCarrierList(res.rows);
+    });
+  };
   useEffect(() => {
     getAllCar();
     getAllDriver();
     getConfigKeys();
     getListByDict();
+    queryListByDeptIdAndUserRel();
   }, []);
   useEffect(() => {
     if (allPlateNumber?.length && driverOptions?.length) {
@@ -465,6 +481,24 @@ export default function CarTable(props: any) {
     setTableData(newTableData);
     updateData(newTableData, 'orderVehicle');
   };
+  // 指派承运商
+  const handleAssign = (e: any) => {
+    updateOrderDetail({
+      orderInfo: {
+        ...orderInfo,
+        carrierFlag: e.target.checked ? 1 : 0,
+      },
+    });
+  };
+  const handleChangeCarrier = (val: any) => {
+    updateOrderDetail({
+      orderInfo: {
+        ...orderInfo,
+        carrierId: val.value,
+        carrierName: val.label,
+      },
+    });
+  };
   const dataColumns = [
     {
       title: '车牌号',
@@ -730,10 +764,44 @@ export default function CarTable(props: any) {
       {otherDriverVisible ? <OtherDriverModal {...otherDriverModalProps} /> : ''}
       {actionAble ? (
         <Space>
-          <Button type="primary" onClick={addRow} style={{ marginBottom: '10px' }}>
-            新增一行
-          </Button>
-          {isFeedOrder ? (
+          {/* 修改订单页面 待处理、已取消的 支持指派承运商 */}
+          {pathName === '/logistics/order/dispatch' &&
+          ['1', '4'].includes(orderStatusObj.orderStatus) ? (
+            <Checkbox onChange={handleAssign} checked={carrierFlag ? true : false}>
+              指派承运商调度
+            </Checkbox>
+          ) : (
+            ''
+          )}
+
+          {carrierFlag ? (
+            <Select
+              labelInValue
+              showSearch
+              style={{ width: 200 }}
+              onChange={handleChangeCarrier}
+              filterOption={(input, option) =>
+                (option?.carrierName ?? '').toLowerCase().includes(input.toLowerCase())
+              }
+              fieldNames={{
+                label: 'carrierName',
+                value: 'id',
+              }}
+              options={carrierList}
+              value={orderInfo.carrierId}
+            />
+          ) : (
+            ''
+          )}
+          {carrierFlag ? (
+            ''
+          ) : (
+            <Button type="primary" onClick={addRow}>
+              新增一行
+            </Button>
+          )}
+
+          {isFeedOrder && !carrierFlag ? (
             <>
               <Switch checked={detailInfo?.isOneToMultiUnload} onChange={handleCheck} />
               <span style={{ color: 'red' }}>
@@ -745,14 +813,19 @@ export default function CarTable(props: any) {
           )}
         </Space>
       ) : null}
-      <Table
-        columns={columns}
-        bordered
-        rowKey="id"
-        dataSource={tableData}
-        pagination={false}
-        scroll={{ x: 1200 }}
-      />
+      {/* 指派承运商时不需要填信息 */}
+      {carrierFlag ? (
+        ''
+      ) : (
+        <Table
+          columns={columns}
+          bordered
+          rowKey="id"
+          dataSource={tableData}
+          pagination={false}
+          scroll={{ x: 1200 }}
+        />
+      )}
     </div>
   );
 }

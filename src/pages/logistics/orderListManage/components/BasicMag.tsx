@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 10:41:31
- * @LastEditTime: 2023-09-06 16:43:28
+ * @LastEditTime: 2024-02-23 10:35:59
  */
 import React, { Fragment, useState } from 'react';
 import { message } from 'antd';
@@ -25,6 +25,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     getLoadingFarmOptions,
     getUnloadingFarmOptions,
     allLevelLoadingFactory,
+    orderStatusObj
   } = props;
   const { orderInfo = {}, transportOrderInfo = {} } = detailInfo;
   const { orderType = null } = orderInfo;
@@ -269,6 +270,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     from,
     inputTransportOrderInfo,
     allLevelLoadingFactory,
+    orderStatusObj
   };
   return (
     <Fragment>
