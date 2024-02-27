@@ -3,7 +3,7 @@
  * @Description: 过路费记录明细
  * @Autor: zsf
  * @Date: 2023-12-21 14:12:06
- * @LastEditTime: 2024-01-22 10:55:40
+ * @LastEditTime: 2024-02-27 16:18:15
  */
 import React, { useEffect, useState, useRef } from 'react';
 import ProTable from '@ant-design/pro-table';
@@ -847,13 +847,16 @@ export default function Index() {
   };
   // 更新分析数据
   const handleUpdate = () => {
+    const { yearMonthBegin } = getQueryParams();
     confirm({
       title: '提示',
       icon: <ExclamationCircleOutlined />,
       content: '确定更新最新分析数据吗？',
       onOk() {
         setUpdateLoading(true);
-        batchAutoUpdateToll({}).then((res: any) => {
+        batchAutoUpdateToll({
+          yearMonth: yearMonthBegin,
+        }).then((res: any) => {
           if (res.code !== 200) {
             setUpdateLoading(false);
             message.error(res.msg || '更新失败');
