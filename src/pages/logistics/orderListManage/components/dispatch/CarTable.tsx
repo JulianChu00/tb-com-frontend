@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-12-28 17:46:27
- * @LastEditTime: 2024-02-28 08:37:16
+ * @LastEditTime: 2024-02-28 11:36:05
  */
 /*
  * @fileTile:
@@ -762,37 +762,48 @@ export default function CarTable(props: any) {
   return (
     <div>
       {otherDriverVisible ? <OtherDriverModal {...otherDriverModalProps} /> : ''}
+      <Space>
+        {/* 修改订单页面 待处理、已取消的 支持指派承运商 */}
+        {pathName === '/logistics/order/dispatch' ? (
+          <Checkbox
+            onChange={handleAssign}
+            checked={carrierFlag ? true : false}
+            disabled={['1', '4'].includes(orderStatusObj.orderStatus) ? false : true}
+          >
+            指派承运商调度
+          </Checkbox>
+        ) : (
+          ''
+        )}
+
+        {carrierFlag ? (
+          <Select
+            disabled={['1', '4'].includes(orderStatusObj.orderStatus) ? false : true}
+            labelInValue
+            showSearch
+            style={{ width: 200 }}
+            onChange={handleChangeCarrier}
+            filterOption={(input, option) =>
+              (option?.carrierName ?? '').toLowerCase().includes(input.toLowerCase())
+            }
+            fieldNames={{
+              label: 'carrierName',
+              value: 'id',
+            }}
+            options={carrierList}
+            value={orderInfo.carrierId}
+          />
+        ) : (
+          ''
+        )}
+        {carrierFlag ? (
+          <span style={{ color: 'red' }}>*提示：搜索不到承运商，请确认是否配置对应人员</span>
+        ) : (
+          ''
+        )}
+      </Space>
       {actionAble ? (
         <Space>
-          {/* 修改订单页面 待处理、已取消的 支持指派承运商 */}
-          {pathName === '/logistics/order/dispatch' &&
-          ['1', '4'].includes(orderStatusObj.orderStatus) ? (
-            <Checkbox onChange={handleAssign} checked={carrierFlag ? true : false}>
-              指派承运商调度
-            </Checkbox>
-          ) : (
-            ''
-          )}
-
-          {carrierFlag ? (
-            <Select
-              labelInValue
-              showSearch
-              style={{ width: 200 }}
-              onChange={handleChangeCarrier}
-              filterOption={(input, option) =>
-                (option?.carrierName ?? '').toLowerCase().includes(input.toLowerCase())
-              }
-              fieldNames={{
-                label: 'carrierName',
-                value: 'id',
-              }}
-              options={carrierList}
-              value={orderInfo.carrierId}
-            />
-          ) : (
-            ''
-          )}
           {carrierFlag ? (
             ''
           ) : (
@@ -813,11 +824,12 @@ export default function CarTable(props: any) {
           )}
         </Space>
       ) : null}
-      {/* 指派承运商时不需要填信息 */}
-      {carrierFlag ? (
+      {/* 指派承运商并且待处理、已取消的不需要填信息 */}
+      {carrierFlag && ['1', '4'].includes(orderStatusObj.orderStatus) ? (
         ''
       ) : (
         <Table
+          style={{ marginTop: 10 }}
           columns={columns}
           bordered
           rowKey="id"
