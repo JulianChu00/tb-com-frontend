@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-12-28 17:46:27
- * @LastEditTime: 2024-02-23 13:31:15
+ * @LastEditTime: 2024-02-28 08:37:16
  */
 /*
  * @fileTile:
@@ -33,7 +33,7 @@ export default function CarTable(props: any) {
   const deptId = userInfo.deptId;
   const { detailInfo, updateData, editable, orderStatusObj, focus, updateOrderDetail } = props;
   const { orderVehicle = [], orderInfo } = detailInfo || {};
-  const { orderType, carrierFlag } = orderInfo;
+  const { orderType, carrierFlag, deptNo } = orderInfo;
   const isFeedOrder = orderType == '1'; // 饲料订单
 
   const [allPlateNumber, setAllPlateNumber] = useState([]); // 所有车牌号
@@ -167,7 +167,7 @@ export default function CarTable(props: any) {
   };
   // 查询承运商列表
   const queryListByDeptIdAndUserRel = () => {
-    getListByDeptIdAndUserRel({ deptId }).then((res: any) => {
+    getListByDeptIdAndUserRel({ deptId: deptNo }).then((res: any) => {
       if (res.code !== 200) {
         setCarrierList([]);
         return;
