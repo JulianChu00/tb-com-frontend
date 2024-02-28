@@ -462,14 +462,18 @@ export default function OrderListManage(props: any) {
         render: (text: any, record: any) => {
           const arr = uniq(record.driverAndCarNo?.split('、') || []);
           return !record.driverAndCarNo && record.orderStatus != 5 && record.preOrderFlag == 1 ? (
-            <a
-              style={{ color: '#1890ff', textDecoration: 'underline' }}
-              onClick={() => {
-                getOrderDetail(record.orderNo, 'fill');
-              }}
-            >
-              点击补充
-            </a>
+            record.carrierName ? (
+              <div>{record.carrierName}</div>
+            ) : (
+              <a
+                style={{ color: '#1890ff', textDecoration: 'underline' }}
+                onClick={() => {
+                  getOrderDetail(record.orderNo, 'fill');
+                }}
+              >
+                点击补充
+              </a>
+            )
           ) : !record.driverAndCarNo ? (
             text
           ) : (
@@ -1150,14 +1154,18 @@ export default function OrderListManage(props: any) {
       render: (text: any, record: any) => {
         const arr: any = uniq(record.driverAndCarNo?.split('、') || []);
         return !record.driverAndCarNo && record.orderStatus != 5 && record.preOrderFlag == 1 ? (
-          <a
-            style={{ color: '#1890ff', textDecoration: 'underline' }}
-            onClick={() => {
-              getOrderDetail(record.orderNo, 'fill');
-            }}
-          >
-            点击补充
-          </a>
+          record.carrierName ? (
+            <div>{record.carrierName}</div>
+          ) : (
+            <a
+              style={{ color: '#1890ff', textDecoration: 'underline' }}
+              onClick={() => {
+                getOrderDetail(record.orderNo, 'fill');
+              }}
+            >
+              点击补充
+            </a>
+          )
         ) : !record.driverAndCarNo ? (
           text
         ) : (
