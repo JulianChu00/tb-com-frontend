@@ -3,11 +3,25 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-18 09:48:50
- * @LastEditTime: 2024-01-23 10:41:16
+ * @LastEditTime: 2024-02-28 11:05:33
  */
 import React, { useEffect, useState } from 'react';
-import { Button, Space, Modal, message, Tooltip, Popconfirm, Transfer, Tree, Switch } from 'antd';
+import {
+  Button,
+  Space,
+  Modal,
+  message,
+  Tooltip,
+  Popconfirm,
+  Transfer,
+  Tree,
+  Switch,
+  Checkbox,
+  Form,
+  InputNumber,
+} from 'antd';
 import styles from '../expenseStyle.less';
+import type { CheckboxChangeEvent } from 'antd/es/checkbox';
 import type { DataNode } from 'antd/es/tree';
 import {
   carrierPigSapShare,
@@ -450,7 +464,8 @@ export const RightNormalAction = (props: any) => {
   const [loading, setLoading] = useState(false);
   const [sapShareloading, setSapShareloading] = useState(false);
   const [fullScreen, setFullScreen] = useState(false);
-
+  const [shareVisible, setShareVisible] = useState(false); //包月分摊弹窗
+  const [shareBtnLoading, setShareBtnLoading] = useState(false); //包月分摊按钮
   // 包月分摊接口
   const sapShareFun = {
     pigCarrier: carrierPigSapShare,
@@ -576,34 +591,44 @@ export const RightNormalAction = (props: any) => {
   };
   // 分摊包月费用
   const handleSapShare = () => {
-    Modal.confirm({
-      title: '包月车费用分摊处理',
-      content: (
-        <div>
-          当前将对查询出的结算单进行分摊处理，其中的包月车的租赁费和公里补贴费将按照结算规则进行处理，请确认，若误操作请取消！
-        </div>
-      ),
-      onOk() {
-        handleShowShareTable();
-      },
-      okText: '确认分摊',
-      cancelText: '取消',
-    });
+    setShareVisible(true);
+    // Modal.confirm({
+    //   title: '包月车费用分摊处理',
+    //   content: (
+    //     <div>
+    //       当前将对查询出的结算单进行分摊处理，其中的包月车的租赁费和公里补贴费将按照结算规则进行处理，请确认，若误操作请取消！
+    //     </div>
+    //   ),
+    //   onOk() {
+    //     handleShowShareTable();
+    //   },
+    //   okText: '确认分摊',
+    //   cancelText: '取消',
+    // });
   };
   // 展示包月分摊列表
-  const handleShowShareTable = () => {
+  const handleShowShareTable = (values:any) => {
+    const {isMultiRule,monthlyShareAmount,subsidyAmount}=values
     setSapShareloading(true);
-    let data = getSubmitParams();
+    let data = {
+      ...getSubmitParams(),
+      isMultiRule:isMultiRule?'1':'0',
+      monthlyShareAmount,
+      subsidyAmount
+    };
+    
     // 承运商特殊规则标记
     if (['pigCarrier', 'feedCarrier', 'regionPigCarrier', 'regionFeedCarrier'].includes(fromType)) {
       data.specialSwitch = 0;
     } else {
       delete data.specialSwitch;
     }
+    setShareBtnLoading(true)
     sapShareFun[fromType](data)
       .then((res: any) => {
         setLoading(false);
         if (res.code === 200) {
+          setShareBtnLoading(false)
           let data = res.data || [];
           Modal.info({
             title: '分摊信息提醒',
@@ -618,6 +643,8 @@ export const RightNormalAction = (props: any) => {
           });
           refreshData();
         } else {
+          setShareBtnLoading(false)
+
           message.error(res.msg || '分摊包月费用失败');
         }
       })
@@ -650,8 +677,15 @@ export const RightNormalAction = (props: any) => {
       disabled: checkedKeys.includes(props.key as string),
       children: generateTree(children, checkedKeys),
     }));
+  const shareModalProps = {
+    shareVisible,
+    shareBtnLoading,
+    setShareVisible,
+    handleShowShareTable
+  };
   return (
     <Space>
+      {shareVisible ? <ShareModal {...shareModalProps} /> : ''}
       {/* 财务数据导出 */}
       {isOperate ? (
         ''
@@ -664,9 +698,10 @@ export const RightNormalAction = (props: any) => {
       ) : null}
       {isRegion ? (
         ''
+      ) : // 大区-承运商-猪只；大区-承运商-饲料去掉规则表查看
+      fromType === 'regionFeedCarrier' || fromType === 'regionPigCarrier' ? (
+        ''
       ) : (
-        // 大区-承运商-猪只；大区-承运商-饲料去掉规则表查看
-        fromType==='regionFeedCarrier' || fromType==='regionPigCarrier'?'':
         <span className={styles1.operateText} onClick={downloadFile}>
           结算规则表查看
         </span>
@@ -750,3 +785,103 @@ export const RightNormalAction = (props: any) => {
     </Space>
   );
 };
+function ShareModal(props: any) {
+  const { shareVisible,shareBtnLoading, setShareVisible,handleShowShareTable } = props;
+  const [ruleCheck, setRuleCheck] = useState(false);
+  const [form] = Form.useForm();
+  const handleOk = (values: any) => {
+    handleShowShareTable(values)
+  };
+
+  const handleCancel = () => {
+    setShareVisible(false);
+  };
+
+  const onValuesChange = (changedValues: any, allValues: any) => {
+    const { isMultiRule } = allValues;
+    setRuleCheck(isMultiRule);
+  };
+  return (
+    <Modal
+      title="包月车费用分摊处理"
+      visible={shareVisible}
+      onCancel={handleCancel}
+      okText="确认分摊"
+      okButtonProps={{
+        htmlType: 'submit',
+        form: 'form',
+        disabled:shareBtnLoading,
+        loading:shareBtnLoading
+      }}
+      // onOk={handleConfirm}
+    >
+      <div>
+        <div>
+          当前将对查询出的结算单进行分摊处理，其中的包月车的租赁费和公里补贴费将按照结算规则进行处理，请确认，若误操作请取消！
+        </div>
+        <div>
+          <Form
+            name="form"
+            form={form}
+            labelCol={{ span: 8 }}
+            wrapperCol={{ span: 16 }}
+            onFinish={handleOk}
+            onValuesChange={onValuesChange}
+            autoComplete="off"
+          >
+            <Form.Item label="" name="isMultiRule" valuePropName="checked">
+              <Checkbox>多规则包月分摊</Checkbox>
+            </Form.Item>
+            {ruleCheck ? (
+              <>
+                <p style={{ color: 'red' }}>
+                  Tips：当前跨大区包车分摊处理，分摊费用根据单个单据的结算里程在总结算里程占比计算，若该车辆查询的结算单中存在多个大区任务，则置灰使用设置的包月费用计算！
+                </p>
+                <p style={{ color: 'red' }}>
+                  公里补贴费也是按照总金额在所有运输单总结算里程占比计算，若误操作，请取消【勾选】或点击【取消】按钮！
+                </p>
+              </>
+            ) : (
+              ''
+            )}
+            {ruleCheck ? (
+              <Form.Item
+                label="设置包月分摊总金额"
+                name="monthlyShareAmount"
+                rules={[
+                  { required: true, message: '请设置包月分摊总金额' },
+                  {
+                    pattern: /^([+-]?[1-9]\d*|[0])(\.\d{1,2})?$/,
+                    message: '保留两位小数',
+                  },
+                ]}
+              >
+                <InputNumber style={{ width: '100%' }} placeholder="输入金额，两位小数" />
+              </Form.Item>
+            ) : (
+              ''
+            )}
+
+            {ruleCheck ? (
+              <Form.Item
+                label="设置公里补贴总金额"
+                name="subsidyAmount"
+                rules={[
+                  { required: true, message: '请设置公里补贴总金额' },
+                  {
+                    pattern: /^([+-]?[1-9]\d*|[0])(\.\d{1,2})?$/,
+                    message: '保留两位小数',
+                  },
+                ]}
+              >
+                <InputNumber style={{ width: '100%' }} placeholder="两位小数，可以为0" />
+              </Form.Item>
+            ) : (
+              ''
+            )}
+          </Form>
+        </div>
+      </div>
+    </Modal>
+  );
+}
