@@ -453,7 +453,7 @@ export default function OrderListManage(props: any) {
             <span>司机姓名</span>
           </>
         ),
-        width: 98,
+        width: 200,
         ellipsis: false,
         align: 'center',
         search: false,
@@ -461,19 +461,27 @@ export default function OrderListManage(props: any) {
         hideInTable: hideColumns('driverAndCarNo'),
         render: (text: any, record: any) => {
           const arr = uniq(record.driverAndCarNo?.split('、') || []);
+          if (record.carrierName) {
+            return <span>{record.carrierName}</span>;
+          }
           return !record.driverAndCarNo && record.orderStatus != 5 && record.preOrderFlag == 1 ? (
-            <a
-              style={{ color: '#1890ff', textDecoration: 'underline' }}
-              onClick={() => {
-                getOrderDetail(record.orderNo, 'fill');
-              }}
-            >
-              点击补充
-            </a>
+            record.carrierName ? (
+              <div>{record.carrierName}</div>
+            ) : (
+              <a
+                style={{ color: '#1890ff', textDecoration: 'underline' }}
+                onClick={() => {
+                  getOrderDetail(record.orderNo, 'fill');
+                }}
+              >
+                点击补充
+              </a>
+            )
           ) : !record.driverAndCarNo ? (
-            text
+            record.carrierName || text
           ) : (
             <>
+              <div>{record.carrierName}</div>
               {arr?.length > 1 ? (
                 <Collapse
                   className="site-collapse-custom-collapse"
@@ -1140,7 +1148,7 @@ export default function OrderListManage(props: any) {
           <span>司机姓名</span>
         </>
       ),
-      width: 100,
+      width: 200,
       ellipsis: false,
       align: 'center',
       search: false,
@@ -1148,19 +1156,26 @@ export default function OrderListManage(props: any) {
       hideInTable: hideColumns('driverAndCarNo'),
       render: (text: any, record: any) => {
         const arr: any = uniq(record.driverAndCarNo?.split('、') || []);
+
         return !record.driverAndCarNo && record.orderStatus != 5 && record.preOrderFlag == 1 ? (
-          <a
-            style={{ color: '#1890ff', textDecoration: 'underline' }}
-            onClick={() => {
-              getOrderDetail(record.orderNo, 'fill');
-            }}
-          >
-            点击补充
-          </a>
+          record.carrierName ? (
+            <div>{record.carrierName}</div>
+          ) : (
+            <a
+              style={{ color: '#1890ff', textDecoration: 'underline' }}
+              onClick={() => {
+                getOrderDetail(record.orderNo, 'fill');
+              }}
+            >
+              点击补充
+            </a>
+          )
         ) : !record.driverAndCarNo ? (
-          text
+          record.carrierName || text
         ) : (
           <>
+            <div>{record.carrierName}</div>
+
             {arr?.length > 1 ? (
               <Collapse
                 className="site-collapse-custom-collapse"

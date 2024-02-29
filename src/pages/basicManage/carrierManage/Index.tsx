@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2023-08-11 15:16:24
+ * @LastEditTime: 2024-02-22 10:47:56
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -27,6 +27,7 @@ import UploadFileModal from '@/components/Upload/UploadFileModal';
 import AssociatedDriver from './AssociatedDriver';
 import RelationRegionModal from './RelationRegionModal';
 import AddCarrierModal from './add/AddCarrierModal';
+import OperateModal from './OperateModal';
 const { confirm } = Modal;
 function getDeptsList(data: string | any[]) {
   const obj = {};
@@ -56,6 +57,7 @@ export default function Index() {
   const [uploadModalVisible, setUploadModalVisible] = useState(false); //上传弹窗
   const [editItem, setEditItem] = useState<any>({}); //编辑数据
   const [uploadType, setUploadType] = useState(''); //上传文件字段  营业执照 Or 道路运输许可证
+  const [operaterVisible, setOperaterVisible] = useState(false); //配置操作员
   const rowSelection = {
     onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
       const currentKey = selectedRowKeys[selectedRowKeys.length - 1];
@@ -281,6 +283,11 @@ export default function Index() {
     setSelectRowKey([id]);
     setRelationVisible(true);
   };
+  // 配置操作员
+  const setOperater = (row: any) => {
+    setEditItem(row);
+    setOperaterVisible(true);
+  };
   const addFormProps = {
     addFormVisible,
     editItem,
@@ -324,9 +331,15 @@ export default function Index() {
     setAddCarrierVisible,
     isAdmin,
   };
+  const operateModalProps = {
+    operaterVisible,
+    setOperaterVisible,
+    editItem,
+  };
   return (
     <>
       {addCarrierVisible ? <AddCarrierModal {...addProps} /> : ''}
+      {operaterVisible ? <OperateModal {...operateModalProps} /> : ''}
       {addFormVisible ? <AddForm {...addFormProps} /> : ''}
 
       {driverVisible ? <AssociatedDriver {...associatedDriverProps} /> : ''}
@@ -622,16 +635,28 @@ export default function Index() {
                       </Space>
                     </div>
                   </div>
-                  <Button
-                    type="primary"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      isShowDriverTable(row);
-                    }}
-                  >
-                    关联司机
-                  </Button>
+                  <Space>
+                    <Button
+                      type="primary"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setOperater(row);
+                      }}
+                    >
+                      配置操作员
+                    </Button>
+                    <Button
+                      type="primary"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        isShowDriverTable(row);
+                      }}
+                    >
+                      关联司机
+                    </Button>
+                  </Space>
                 </div>
               );
             },

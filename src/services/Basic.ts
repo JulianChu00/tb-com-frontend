@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-18 10:19:45
- * @LastEditTime: 2023-02-20 13:31:47
+ * @LastEditTime: 2024-02-23 10:20:53
  */
 /*
  * @fileTile: 基础信息
@@ -219,4 +219,24 @@ export const updateCarStatus = async (data: any) => {
 // 校验车牌是否存在
 export const checkCarExists = async (data: any) => {
   return await apiGet(`/logistics/car/checkCarExists`, data);
+};
+// 查询承运商下用户列表
+export const getUserListByCarrier = async (data: any) => {
+  return await apiPost(`/system/sysUserFarmRoleRel/getUserListByCarrier`, data);
+};
+// 查询承运商下用户列表
+export const addUserCarrierRel = async (data: any) => {
+  return await apiPost(`/system/sysUserFarmRoleRel/addUserCarrierRel`, data);
+};
+// 删除用户并解除关系
+export const delUser = async (data: any) => {
+  return await apiPost(`/system/sysUserFarmRoleRel/delUser`, data);
+};
+// 修改用户并解除关系
+export const updateUserCarrierRel = async (data: any) => {
+  return await apiPost(`/system/sysUserFarmRoleRel/updateUserCarrierRel`, data);
+};
+// 根据用户获取有效承运商
+export const getListByDeptIdAndUserRel = async (data: any) => {
+  return await apiGet(`/logistics/carrier/getListByDeptIdAndUserRel`, data);
 };
