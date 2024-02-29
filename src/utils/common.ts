@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-02-20 14:45:58
+ * @LastEditTime: 2024-02-29 09:05:25
  */
 import env from './env';
 import dingEnv from './dingEnv';
@@ -2501,6 +2501,30 @@ export const fuelAnalysisDisplayColumns = [
     exportTitle: '月末油量',
   },
   {
+    key: 'mileageBeginCenter',
+    title: '车管-月初公里数',
+    description: '',
+    exportTitle: '车管-月初公里数',
+  },
+  {
+    key: 'mileageEndCenter',
+    title: '车管-月末公里数',
+    description: '',
+    exportTitle: '车管-月末公里数',
+  },
+  {
+    key: 'mileageCenter',
+    title: '车管-码表公里数',
+    description: '',
+    exportTitle: '车管-码表公里数',
+  },
+  {
+    key: 'fuelConsumption100Center',
+    title: '车管-百公里油耗',
+    description: '',
+    exportTitle: '车管-百公里油耗',
+  },
+  {
     key: 'mileageBegin',
     title: '月初公里数',
     description: '',
@@ -2845,6 +2869,10 @@ export const FUELANALYSIS_EXPORT_COMMON = [
   '加油油量-调整',
   '加油油量-当月消费',
   '月末油量',
+  '车管-月初公里数',
+  '车管-月末公里数',
+  '车管-码表公里数',
+  '车管-百公里油耗',
   '月初公里数',
   '月末公里数',
   '码表公里数',
