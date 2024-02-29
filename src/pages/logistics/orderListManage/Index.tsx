@@ -461,6 +461,9 @@ export default function OrderListManage(props: any) {
         hideInTable: hideColumns('driverAndCarNo'),
         render: (text: any, record: any) => {
           const arr = uniq(record.driverAndCarNo?.split('、') || []);
+          if (record.carrierName) {
+            return <span>{record.carrierName}</span>;
+          }
           return !record.driverAndCarNo && record.orderStatus != 5 && record.preOrderFlag == 1 ? (
             record.carrierName ? (
               <div>{record.carrierName}</div>
@@ -1153,6 +1156,9 @@ export default function OrderListManage(props: any) {
       hideInTable: hideColumns('driverAndCarNo'),
       render: (text: any, record: any) => {
         const arr: any = uniq(record.driverAndCarNo?.split('、') || []);
+        if (record.carrierName) {
+          return <span>{record.carrierName}</span>;
+        }
         return !record.driverAndCarNo && record.orderStatus != 5 && record.preOrderFlag == 1 ? (
           record.carrierName ? (
             <div>{record.carrierName}</div>
