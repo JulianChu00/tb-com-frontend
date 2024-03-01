@@ -19,6 +19,7 @@ import {
 } from '@/utils/utils';
 import { isAHRegion } from '../utils';
 import { DEFAULT_ROLE } from '../common';
+import AbnormaModal from '@/pages/expense/components/AbnormaModal';
 
 import {
   useCallbackState,
@@ -138,6 +139,7 @@ function FeedTable(props: any, ref: any) {
   const [costModalOpen, setCostModalOpen] = useState(false);
   const [curRow, setCurRow] = useState({});
   const [abnormalStatus, setAbnormalStatus] = useState(1);
+  const [abnormalVisible, setAbnormalVisible] = useState(false); //处理异常单据弹窗
 
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
@@ -2084,6 +2086,35 @@ function FeedTable(props: any, ref: any) {
       message.success(res.msg);
     });
   };
+  // 处理单据异常
+  const handleAbnormalData = () => {
+    setAbnormalVisible(true);
+  };
+  // 是否能处理异常数据
+  // 仅在自己的节点可以进行操作
+  const isCanHandleAbnormal = () => {
+    const ZHB = [1, 2]; //综合部可操作的节点
+    const CWB = [3, 4, 5, 6]; //财务部可操作的节点
+    let otherData = [];
+    if (isZHBCheck) {
+      otherData = selectedRows.filter((item: any) => {
+        return !ZHB.find((prop) => {
+          return prop == item.stateCode;
+        });
+      });
+    } else if (isCWBCheck) {
+      otherData = selectedRows.filter((item: any) => {
+        return !CWB.find((prop) => {
+          return prop == item.stateCode;
+        });
+      });
+    }
+    // 找出是否含有其他节点的数据
+    if (otherData.length) {
+      return true;
+    }
+    return false;
+  };
   const uploadProps = {
     uploadModalVisible,
     setUploadModalVisible,
@@ -2108,8 +2139,20 @@ function FeedTable(props: any, ref: any) {
     formLabel: '吨位运费',
     formName: 'tonnageFreight',
   };
+  const abnormaModalProps = {
+    abnormalVisible,
+    setAbnormalVisible,
+    orderTypeList,
+    selectedRows,
+    getSubmitParams,
+    fromType: 'regionFeedCustomer',
+    refreshData,
+  };
   return (
     <GridContent>
+      {/* 处理单据异常弹窗 */}
+      {abnormalVisible ? <AbnormaModal {...abnormaModalProps} /> : ''}
+
       {/* 离开承运商结算页面提示是否保存 */}
       <Prompt
         when={!saved}
@@ -2212,6 +2255,15 @@ function FeedTable(props: any, ref: any) {
               onClick={filterAbnormal}
             >
               {abnormalStatus == 1 ? '筛选异常数据' : '退出异常数据筛选'}
+            </Button>
+            <Button
+              className={styles.tableActionBtn}
+              key="handle"
+              type="primary"
+              onClick={handleAbnormalData}
+              disabled={isCanHandleAbnormal()}
+            >
+              处理异常单据
             </Button>
           </>
         }

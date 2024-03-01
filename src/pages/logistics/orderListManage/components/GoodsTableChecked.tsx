@@ -5,7 +5,7 @@
  * @Description: 核对后货物数据-运输单
  * @Autor: zsf
  * @Date: 2023-03-07 09:12:12
- * @LastEditTime: 2023-05-08 08:31:35
+ * @LastEditTime: 2024-03-01 15:19:47
  */
 
 import React, { useContext, useEffect, useRef, useState } from 'react';
@@ -616,7 +616,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
   });
   return (
     <>
-      <Divider>核对后货物数据</Divider>
+      <Divider>收货信息</Divider>
       <Table
         dataSource={transportGoodsList}
         rowKey="id"

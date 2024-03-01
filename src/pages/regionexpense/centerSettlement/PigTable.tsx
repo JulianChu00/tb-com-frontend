@@ -63,8 +63,7 @@ import {
   SETTLE_EXPORT_PIG_COMMON,
 } from '@/utils/common';
 import type { TransferItem } from 'antd/lib/transfer';
-import { SearchOutlined } from '@ant-design/icons';
-import { SettleQuery } from '@/components/SettleQuery';
+import AbnormaModal from '@/pages/expense/components/AbnormaModal';
 import type { DataType } from '@/type';
 import { getAllLevelLoadingFactory } from '@/services/Common';
 const align = 'center';
@@ -148,6 +147,7 @@ function PigTable(props: any, ref: any) {
   const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState<any>([]);
   const [unloadingFarm, setUnloadingFarm] = useState<any>([]);
   const [loadingFarm, setLoadingFarm] = useState<any>([]);
+  const [abnormalVisible, setAbnormalVisible] = useState(false); //处理异常单据弹窗
 
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
@@ -2257,6 +2257,35 @@ function PigTable(props: any, ref: any) {
       message.success(res.msg);
     });
   };
+  // 处理单据异常
+  const handleAbnormalData = () => {
+    setAbnormalVisible(true);
+  };
+  // 是否能处理异常数据
+  // 仅在自己的节点可以进行操作
+  const isCanHandleAbnormal = () => {
+    const ZHB = [1, 2]; //综合部可操作的节点
+    const CWB = [3, 4, 5, 6]; //财务部可操作的节点
+    let otherData = [];
+    if (isZHBCheck) {
+      otherData = selectedRows.filter((item: any) => {
+        return !ZHB.find((prop) => {
+          return prop == item.stateCode;
+        });
+      });
+    } else if (isCWBCheck) {
+      otherData = selectedRows.filter((item: any) => {
+        return !CWB.find((prop) => {
+          return prop == item.stateCode;
+        });
+      });
+    }
+    // 找出是否含有其他节点的数据
+    if (otherData.length) {
+      return true;
+    }
+    return false;
+  };
   const uploadProps = {
     uploadModalVisible,
     setUploadModalVisible,
@@ -2281,8 +2310,20 @@ function PigTable(props: any, ref: any) {
     formLabel: '公里数补贴',
     formName: 'subsidyFee',
   };
+  const abnormaModalProps = {
+    abnormalVisible,
+    setAbnormalVisible,
+    orderTypeList,
+    selectedRows,
+    getSubmitParams,
+    fromType: 'regionPigCustomer',
+    refreshData
+  };
   return (
     <GridContent>
+      {/* 处理单据异常弹窗 */}
+      {abnormalVisible ? <AbnormaModal {...abnormaModalProps} /> : ''}
+
       {/* 离开承运商结算页面提示是否保存 */}
       <Prompt
         when={!saved}
@@ -2389,6 +2430,15 @@ function PigTable(props: any, ref: any) {
               onClick={filterAbnormal}
             >
               {abnormalStatus == 1 ? '筛选异常数据' : '退出异常数据筛选'}
+            </Button>
+            <Button
+              className={styles.tableActionBtn}
+              key="handle"
+              type="primary"
+              onClick={handleAbnormalData}
+              disabled={isCanHandleAbnormal()}
+            >
+              处理异常单据
             </Button>
           </>
         }

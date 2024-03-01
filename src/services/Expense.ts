@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-16 13:13:03
- * @LastEditTime: 2024-02-01 17:01:59
+ * @LastEditTime: 2024-03-01 14:09:40
  */
 // import axios from 'axios';
 import { apiPost, apiGet } from '@/utils/axiosFn';
@@ -34,6 +34,10 @@ export const carrierPigList = async (params: any) => {
 //综合部核对完成
 export const carrierPigCompositeSubmit = async (data: any) => {
   return await apiPost(`/logistics/settle/carrier/pig/compositeSubmit`, data);
+};
+//承运商-生猪-处理异常单据
+export const carrierPigAbnormalEdit = async (data: any) => {
+  return await apiPost(`/logistics/settle/carrier/pig/abnormalEdit`, data);
 };
 //回退当前费用
 export const carrierPigFallback = async (data: any) => {
@@ -123,6 +127,10 @@ export const carrierFeedList = async (params: any) => {
 //综合部核对完成
 export const carrierFeedCompositeSubmit = async (data: any) => {
   return await apiPost(`/logistics/settle/carrier/feed/compositeSubmit`, data);
+};
+//承运商-饲料-处理异常单据
+export const carrierFeedAbnormalEdit = async (data: any) => {
+  return await apiPost(`/logistics/settle/carrier/feed/abnormalEdit`, data);
 };
 //回退当前费用
 export const carrierFeedFallback = async (data: any) => {
@@ -314,6 +322,10 @@ export const customerFeedList = async (params: any) => {
 export const customerFeedCompositeSubmit = async (data: any) => {
   return await apiPost(`/logistics/settle/customer/feed/compositeSubmit`, data);
 };
+//客户-饲料-处理异常单据
+export const customerFeedAbnormalEdit = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/feed/abnormalEdit`, data);
+};
 //回退当前费用
 export const customerFeedFallback = async (data: any) => {
   return await apiPost(`/logistics/settle/customer/feed/fallback`, data);
@@ -407,7 +419,10 @@ export const mergeSettleToPayment = async (data: any) => {
 export const modifyCostCenter = async (data: any) => {
   return await apiPost(`/logistics/settle/customer/pig/modifyCostCenter`, data);
 };
-
+//客户-生猪-处理异常单据
+export const customerPigAbnormalEdit = async (data: any) => {
+  return await apiPost(`/logistics/settle/customer/pig/abnormalEdit`, data);
+};
 {
   /***********************************付款申请管理******************************************/
 }
