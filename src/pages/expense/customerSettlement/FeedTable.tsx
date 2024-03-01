@@ -3,7 +3,7 @@
  * @Description:客户结算单-饲料
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2024-03-01 10:12:02
+ * @LastEditTime: 2024-03-01 16:54:19
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -2120,11 +2120,13 @@ function FeedTable(props: any, ref: any) {
     rentalFee,
     lossPenalty,
     total,
+    deptName
   }: any) => {
     const totalRenderList = [
       { value: plateNumber },
       { value: '-', hideInTable: hideColumns(displayColumns, 'settleMonth') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'plateNumber') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'deptName') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'costCenter') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'settleNo') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'debitCreditInvoiceCode') },
