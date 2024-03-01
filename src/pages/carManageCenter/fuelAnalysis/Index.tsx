@@ -525,7 +525,6 @@ export default function Index() {
       search: false,
       dataIndex: 'mileageBeginCenter',
       width: 90,
-      ellipsis: true,
       align: 'center',
       hideInTable: hideColumns(displayColumns, 'mileageBeginCenter'),
       render: (text: string, { mileageBeginCenter, id }: any) => {
@@ -553,7 +552,6 @@ export default function Index() {
       search: false,
       dataIndex: 'mileageEndCenter',
       width: 90,
-      ellipsis: true,
       align: 'center',
       hideInTable: hideColumns(displayColumns, 'mileageEndCenter'),
       render: (text: string, { mileageEndCenter, id }: any) => {
@@ -581,7 +579,6 @@ export default function Index() {
       search: false,
       dataIndex: 'mileageCenter',
       width: 90,
-      ellipsis: true,
       align: 'center',
       hideInTable: hideColumns(displayColumns, 'mileageCenter'),
       render: (text: string, { mileageCenter, id }: any) => {
@@ -609,7 +606,6 @@ export default function Index() {
       search: false,
       dataIndex: 'fuelConsumption100Center',
       width: 90,
-      ellipsis: true,
       align: 'center',
       hideInTable: hideColumns(displayColumns, 'fuelConsumption100Center'),
       render: (text: string, { fuelConsumption100Center, id }: any) => {
