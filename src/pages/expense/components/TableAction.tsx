@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-18 09:48:50
- * @LastEditTime: 2024-02-28 11:05:33
+ * @LastEditTime: 2024-03-01 14:36:43
  */
 import React, { useEffect, useState } from 'react';
 import {
@@ -39,8 +39,8 @@ import { downloadUrl } from '@/utils/utils';
 import { ExportDataModal } from './SettlementExportModal';
 import TipsTable from './TipsTable';
 import CreateOA from '@/pages/regionexpense/components/CreateOA';
-import { FullscreenExitOutlined, FullscreenOutlined, SettingOutlined } from '@ant-design/icons';
-import { orderDisplayColumns } from '@/utils/common';
+import { SettingOutlined } from '@ant-design/icons';
+import AbnormaModal from './AbnormaModal';
 
 const { confirm } = Modal;
 const confirmText = {
@@ -74,8 +74,12 @@ export const LeftStatusAction = (props: any) => {
     rentalStatus,
     filterRental,
     userInfo,
-    handleAbnormalData,
+    orderTypeList,
+    getSubmitParams,
+    fromType,
   } = props;
+  const [abnormalVisible, setAbnormalVisible] = useState(false); //处理异常单据弹窗
+
   // 查询是否按照节点状态显示按钮
   const isShowBtnByStatus = (rows: any, status: any) => {
     let otherData = [];
@@ -87,6 +91,31 @@ export const LeftStatusAction = (props: any) => {
       });
     } else {
       otherData = rows.filter((it: any) => it.stateCode !== status);
+    }
+    // 找出是否含有其他节点的数据
+    if (otherData.length) {
+      return true;
+    }
+    return false;
+  };
+  // 是否能处理异常数据
+  // 仅在自己的节点可以进行操作
+  const isCanHandleAbnormal = () => {
+    const ZHB = [1, 2]; //综合部可操作的节点
+    const CWB = [3, 4, 5, 6]; //财务部可操作的节点
+    let otherData = [];
+    if (isZHBCheck) {
+      otherData = selectedRows.filter((item: any) => {
+        return !ZHB.find((prop) => {
+          return prop == item.stateCode;
+        });
+      });
+    } else if (isCWBCheck) {
+      otherData = selectedRows.filter((item: any) => {
+        return !CWB.find((prop) => {
+          return prop == item.stateCode;
+        });
+      });
     }
     // 找出是否含有其他节点的数据
     if (otherData.length) {
@@ -245,8 +274,24 @@ export const LeftStatusAction = (props: any) => {
     if (zhb || cwb) return false;
     return true;
   };
+  // 处理单据异常
+  const handleAbnormalData = () => {
+    setAbnormalVisible(true);
+  };
+  const abnormaModalProps = {
+    abnormalVisible,
+    setAbnormalVisible,
+    orderTypeList,
+    selectedRows,
+    getSubmitParams,
+    fromType,
+    refreshData
+  };
   return (
     <div>
+      {/* 处理单据异常弹窗 */}
+      {abnormalVisible ? <AbnormaModal {...abnormaModalProps} /> : ''}
+
       {['regionCarrier', 'regionCenter'].includes(from) ? (
         <>
           <CreateOA
@@ -390,14 +435,15 @@ export const LeftStatusAction = (props: any) => {
           {abnormalStatus == 1 ? '筛选异常数据' : '退出异常数据筛选'}
         </Button>
       ) : null}
-      {/* <Button
+      <Button
         className={styles.tableActionBtn}
         key="handle"
         type="primary"
         onClick={handleAbnormalData}
+        disabled={isCanHandleAbnormal()}
       >
         处理异常单据
-      </Button> */}
+      </Button>
       {rentalStatus && (userInfo?.userName == 'admin' || userInfo?.dept?.deptId == 201) ? (
         rentalStatus == 1 ? (
           <Button
@@ -607,28 +653,28 @@ export const RightNormalAction = (props: any) => {
     // });
   };
   // 展示包月分摊列表
-  const handleShowShareTable = (values:any) => {
-    const {isMultiRule,monthlyShareAmount,subsidyAmount}=values
+  const handleShowShareTable = (values: any) => {
+    const { isMultiRule, monthlyShareAmount, subsidyAmount } = values;
     setSapShareloading(true);
     let data = {
       ...getSubmitParams(),
-      isMultiRule:isMultiRule?'1':'0',
+      isMultiRule: isMultiRule ? '1' : '0',
       monthlyShareAmount,
-      subsidyAmount
+      subsidyAmount,
     };
-    
+
     // 承运商特殊规则标记
     if (['pigCarrier', 'feedCarrier', 'regionPigCarrier', 'regionFeedCarrier'].includes(fromType)) {
       data.specialSwitch = 0;
     } else {
       delete data.specialSwitch;
     }
-    setShareBtnLoading(true)
+    setShareBtnLoading(true);
     sapShareFun[fromType](data)
       .then((res: any) => {
         setLoading(false);
         if (res.code === 200) {
-          setShareBtnLoading(false)
+          setShareBtnLoading(false);
           let data = res.data || [];
           Modal.info({
             title: '分摊信息提醒',
@@ -643,7 +689,7 @@ export const RightNormalAction = (props: any) => {
           });
           refreshData();
         } else {
-          setShareBtnLoading(false)
+          setShareBtnLoading(false);
 
           message.error(res.msg || '分摊包月费用失败');
         }
@@ -681,7 +727,7 @@ export const RightNormalAction = (props: any) => {
     shareVisible,
     shareBtnLoading,
     setShareVisible,
-    handleShowShareTable
+    handleShowShareTable,
   };
   return (
     <Space>
@@ -696,7 +742,7 @@ export const RightNormalAction = (props: any) => {
           getQueryParams={getQueryParams}
         />
       ) : null}
-      {isRegion ? (
+      {/* {isRegion ? (
         ''
       ) : // 大区-承运商-猪只；大区-承运商-饲料去掉规则表查看
       fromType === 'regionFeedCarrier' || fromType === 'regionPigCarrier' ? (
@@ -705,7 +751,7 @@ export const RightNormalAction = (props: any) => {
         <span className={styles1.operateText} onClick={downloadFile}>
           结算规则表查看
         </span>
-      )}
+      )} */}
       {/* 只有广西大区 大区-承运商-生猪结算页面才有保底费用计算按钮 */}
       {deptId == '201' && fromType === 'regionPigCarrier' ? (
         <Button
@@ -786,11 +832,11 @@ export const RightNormalAction = (props: any) => {
   );
 };
 function ShareModal(props: any) {
-  const { shareVisible,shareBtnLoading, setShareVisible,handleShowShareTable } = props;
+  const { shareVisible, shareBtnLoading, setShareVisible, handleShowShareTable } = props;
   const [ruleCheck, setRuleCheck] = useState(false);
   const [form] = Form.useForm();
   const handleOk = (values: any) => {
-    handleShowShareTable(values)
+    handleShowShareTable(values);
   };
 
   const handleCancel = () => {
@@ -810,8 +856,8 @@ function ShareModal(props: any) {
       okButtonProps={{
         htmlType: 'submit',
         form: 'form',
-        disabled:shareBtnLoading,
-        loading:shareBtnLoading
+        disabled: shareBtnLoading,
+        loading: shareBtnLoading,
       }}
       // onOk={handleConfirm}
     >

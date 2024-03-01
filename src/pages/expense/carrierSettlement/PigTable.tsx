@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-04-21 14:39:45
- * @LastEditTime: 2024-02-01 10:02:52
+ * @LastEditTime: 2024-03-01 14:39:10
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Form, InputRef } from 'antd';
@@ -155,7 +155,6 @@ function PigTable(props: any, ref: any) {
   const [open, setOpen] = useState(false);
   const [unloadingFarm, setUnloadingFarm] = useState<any>([]);
   const [loadingFarm, setLoadingFarm] = useState<any>([]);
-  const [abnormalVisible, setAbnormalVisible] = useState(false); //处理异常单据弹窗
 
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
@@ -694,7 +693,7 @@ function PigTable(props: any, ref: any) {
         dataParams = isEditData;
       }
     }
- 
+
     // 点击【保存数据】按钮或【自动保存】 并且有改动数据
     if (buttonType === 'saveData') {
       // 离开页面时保存 不刷新数据
@@ -1057,10 +1056,7 @@ function PigTable(props: any, ref: any) {
       setOptions([]);
     }
   };
-  // 处理异常单据
-  const handleAbnormalData = () => {
-    setAbnormalVisible(true);
-  };
+
   const columns = [
     {
       title: '承运商名称',
@@ -1872,7 +1868,7 @@ function PigTable(props: any, ref: any) {
         return (
           <Tooltip placement="top" title={record.oldTransportInfo}>
             <span>
-            {record.oldTransportInfo}
+              {record.oldTransportInfo}
               {record.newTransportInfo && record.oldTransportInfo ? '|' : ''}
               {record.newTransportInfo}
             </span>
@@ -2366,11 +2362,7 @@ function PigTable(props: any, ref: any) {
     setUnloadingFarm,
     setLoadingFarm,
   };
-  const abnormaModalProps = {
-    abnormalVisible,
-    setAbnormalVisible,
-    orderTypeList,
-  };
+
   return (
     <GridContent>
       {/* 离开承运商结算页面提示是否保存 */}
@@ -2400,7 +2392,6 @@ function PigTable(props: any, ref: any) {
       {nodeModalVisible ? <NodeMsgModal {...nodeMsgModalProps} /> : ''}
       {/* 人工计算 */}
       {manualCalculationVisible ? <ManualCalculationModal {...manualCalculationProps} /> : ''}
-      {abnormalVisible ? <AbnormaModal {...abnormaModalProps} /> : ''}
       {/* 选择成本中心 */}
       <Modal
         title="选择成本中心"
@@ -2466,7 +2457,10 @@ function PigTable(props: any, ref: any) {
             selectedRows={selectedRows}
             filterAbnormal={filterAbnormal}
             abnormalStatus={abnormalStatus}
-            handleAbnormalData={handleAbnormalData}
+            orderTypeList={orderTypeList}
+            getSubmitParams={getSubmitParams}
+            fromType="pigCarrier"
+            refreshData={refreshData}
           />
         }
         toolBarRender={() => [

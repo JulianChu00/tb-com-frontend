@@ -2599,6 +2599,10 @@ function PigTable(props: any, ref: any) {
             selectedRows={selectedRows}
             filterAbnormal={filterAbnormal}
             abnormalStatus={abnormalStatus}
+            orderTypeList={orderTypeList}
+            getSubmitParams={getSubmitParams}
+            fromType="pigCustomer"
+            refreshData={refreshData}
           />
         }
         toolBarRender={() => [

@@ -3,7 +3,7 @@
  * @Description:客户结算单-饲料
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2024-01-29 18:08:58
+ * @LastEditTime: 2024-03-01 10:12:02
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -2322,6 +2322,10 @@ function FeedTable(props: any, ref: any) {
             selectedRows={selectedRows}
             filterAbnormal={filterAbnormal}
             abnormalStatus={abnormalStatus}
+            orderTypeList={orderTypeList}
+            getSubmitParams={getSubmitParams}
+            fromType="feedCustomer"
+            refreshData={refreshData}
           />
         }
         toolBarRender={() => [
