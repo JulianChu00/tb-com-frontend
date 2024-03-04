@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-18 09:48:50
- * @LastEditTime: 2024-03-01 14:36:43
+ * @LastEditTime: 2024-03-04 14:21:03
  */
 import React, { useEffect, useState } from 'react';
 import {
@@ -684,7 +684,9 @@ export const RightNormalAction = (props: any) => {
               </div>
             ),
             okText: '知道了',
-            onOk() {},
+            onOk() {
+
+            },
             width: 700,
           });
           refreshData();
@@ -837,6 +839,7 @@ function ShareModal(props: any) {
   const [form] = Form.useForm();
   const handleOk = (values: any) => {
     handleShowShareTable(values);
+    handleCancel()
   };
 
   const handleCancel = () => {
