@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2024-02-01 09:28:16
+ * @LastEditTime: 2024-03-01 10:44:27
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import type { InputRef } from 'antd';
@@ -2686,6 +2686,7 @@ function PigTable(props: any, ref: any) {
               paymentFlag={paymentFlag}
               setPaymentFlag={setPaymentFlag}
               from="regionCarrier"
+              fromType="regionPigCarrier"
               refreshData={refreshData}
               bizType="生猪"
               filterAbnormal={filterAbnormal}
@@ -2693,6 +2694,8 @@ function PigTable(props: any, ref: any) {
               filterRental={filterRental}
               rentalStatus={rentalStatus}
               userInfo={currentUser?.user}
+              orderTypeList={orderTypeList}
+              getSubmitParams={getSubmitParams}
             />
           )
         }

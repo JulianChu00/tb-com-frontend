@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2024-02-01 09:29:36
+ * @LastEditTime: 2024-03-01 10:48:23
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import type { InputRef } from 'antd';
@@ -2506,10 +2506,13 @@ function FeedTable(props: any, ref: any) {
               paymentFlag={paymentFlag}
               setPaymentFlag={setPaymentFlag}
               from="regionCarrier"
+              fromType="regionFeedCarrier"
               refreshData={refreshData}
               bizType="饲料"
               filterAbnormal={filterAbnormal}
               abnormalStatus={abnormalStatus}
+              orderTypeList={orderTypeList}
+              getSubmitParams={getSubmitParams}
             />
           )
         }
