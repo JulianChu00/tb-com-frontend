@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2024-02-01 09:29:36
+ * @LastEditTime: 2024-03-05 09:09:16
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import type { InputRef } from 'antd';
@@ -278,7 +278,7 @@ function FeedTable(props: any, ref: any) {
         const newData = data.map((it: any) => {
           return {
             ...it,
-            oldTransportInfo: it.transportInfo,
+            oldTransportInfo: it.remark,
             newTransportInfo: '',
           };
         });
@@ -649,7 +649,7 @@ function FeedTable(props: any, ref: any) {
   const handleSapSave = (record: any) => {
     // 数据是否被修改过
     let isEdited = false;
-    const { buttonType, oldTransportInfo, transportInfo, newTransportInfo, ...restRecord } = record;
+    const { buttonType, oldTransportInfo, remark, newTransportInfo, ...restRecord } = record;
     // 提交参数
     let dataParams: DataType[] = [];
     // 保存操作当前行
@@ -716,7 +716,7 @@ function FeedTable(props: any, ref: any) {
         dataParams = [
           {
             ...restRecord,
-            transportInfo: `${oldTransportInfo || ''}${oldTransportInfo ? '|' : ''}${
+            remark: `${oldTransportInfo || ''}${oldTransportInfo ? '|' : ''}${
               newTransportInfo || ''
             }`,
           },
@@ -732,7 +732,7 @@ function FeedTable(props: any, ref: any) {
           .map((item: any) => {
             return {
               ...item,
-              transportInfo: `${item.oldTransportInfo || ''}${item.oldTransportInfo ? '|' : ''}${
+              remark: `${item.oldTransportInfo || ''}${item.oldTransportInfo ? '|' : ''}${
                 item.newTransportInfo || ''
               }`,
             };
@@ -749,7 +749,7 @@ function FeedTable(props: any, ref: any) {
           .map((item: any) => {
             return {
               ...item,
-              transportInfo: `${item.oldTransportInfo || ''}${item.oldTransportInfo ? '|' : ''}${
+              remark: `${item.oldTransportInfo || ''}${item.oldTransportInfo ? '|' : ''}${
                 item.newTransportInfo || ''
               }`,
             };
@@ -2002,13 +2002,13 @@ function FeedTable(props: any, ref: any) {
     },
     {
       title: '备注',
-      dataIndex: 'transportInfo',
-      key: 'transportInfo',
+      dataIndex: 'remark',
+      key: 'remark',
       width: 140,
       align: align,
       search: false,
       ellipsis: true,
-      hideInTable: hideColumns(displayColumns, 'transportInfo'),
+      hideInTable: hideColumns(displayColumns, 'remark'),
       render: (text: string, record: any) => {
         if (record.id === editRowkey) {
           return (
@@ -2347,7 +2347,7 @@ function FeedTable(props: any, ref: any) {
       { value: lossPenalty, hideInTable: hideColumns(displayColumns, 'lossPenalty') },
       { value: tonnageFreight, hideInTable: hideColumns(displayColumns, 'tonnageFreight') },
       { value: total, hideInTable: hideColumns(displayColumns, 'total') },
-      { value: '-', hideInTable: hideColumns(displayColumns, 'transportInfo') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'remark') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'settleTime') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'stateDesc') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'action') },

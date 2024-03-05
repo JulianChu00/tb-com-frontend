@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-02-20 14:45:58
+ * @LastEditTime: 2024-03-05 09:12:17
  */
 import env from './env';
 import dingEnv from './dingEnv';
@@ -816,7 +816,7 @@ export const carrierPigDisplayColumns = [
     exportTitle: '合计运费',
   },
   {
-    key: 'transportInfo',
+    key: 'remark',
     title: '备注',
     description: '',
     exportTitle: '备注',
@@ -1012,7 +1012,7 @@ export const carrierFeedDisplayColumns = [
     exportTitle: '合计运费',
   },
   {
-    key: 'transportInfo',
+    key: 'remark',
     title: '备注',
     description: '',
     exportTitle: '备注',
@@ -1226,7 +1226,7 @@ export const customerPigDisplayColumns = [
     exportTitle: '合计运费',
   },
   {
-    key: 'transportInfo',
+    key: 'remark',
     title: '备注',
     description: '',
     exportTitle: '备注',
@@ -1391,7 +1391,7 @@ export const customerFeedDisplayColumns = [
     exportTitle: '合计运费',
   },
   {
-    key: 'transportInfo',
+    key: 'remark',
     title: '备注',
     description: '',
     exportTitle: '备注',
@@ -1610,7 +1610,7 @@ export const regionCarrierPigDisplayColumns = [
     exportTitle: '合计运费',
   },
   {
-    key: 'transportInfo',
+    key: 'remark',
     title: '备注',
     description: '',
     exportTitle: '备注',
@@ -1793,7 +1793,7 @@ export const regionCarrierFeedDisplayColumns = [
     exportTitle: '合计运费',
   },
   {
-    key: 'transportInfo',
+    key: 'remark',
     title: '备注',
     description: '',
     exportTitle: '备注',
@@ -2000,7 +2000,7 @@ export const regionCenterPigDisplayColumns = [
     exportTitle: '合计运费',
   },
   {
-    key: 'transportInfo',
+    key: 'remark',
     title: '备注',
     description: '',
     exportTitle: '备注',
@@ -2153,7 +2153,7 @@ export const regionCenterFeedDisplayColumns = [
     exportTitle: '合计运费',
   },
   {
-    key: 'transportInfo',
+    key: 'remark',
     title: '备注',
     description: '',
     exportTitle: '备注',

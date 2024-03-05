@@ -1786,13 +1786,13 @@ function PigTable(props: any, ref: any) {
     },
     {
       title: '备注',
-      dataIndex: 'transportInfo',
-      key: 'transportInfo',
+      dataIndex: 'remark',
+      key: 'remark',
       width: 140,
       align: align,
       search: false,
       ellipsis: true,
-      hideInTable: hideColumns(displayColumns, 'transportInfo'),
+      hideInTable: hideColumns(displayColumns, 'remark'),
     },
     {
       title: '结算时间',
@@ -2219,7 +2219,7 @@ function PigTable(props: any, ref: any) {
       { value: '-', hideInTable: hideColumns(displayColumns, 'feePrice') },
       { value: lossPenalty, hideInTable: hideColumns(displayColumns, 'lossPenalty') },
       { value: total, hideInTable: hideColumns(displayColumns, 'total') },
-      { value: '-', hideInTable: hideColumns(displayColumns, 'transportInfo') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'remark') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'settleTime') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'stateDesc') },
     ];
