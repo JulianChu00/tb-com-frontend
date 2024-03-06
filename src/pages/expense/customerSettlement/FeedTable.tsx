@@ -3,7 +3,7 @@
  * @Description:客户结算单-饲料
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2024-03-01 16:54:19
+ * @LastEditTime: 2024-03-06 11:17:42
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -313,41 +313,43 @@ function FeedTable(props: any, ref: any) {
       ...restParams
     } = formParams;
     const newCalcStatus = abnormalStatus || 1;
-    const queryParams = {
-      ...restParams,
-      debitCreditInvoiceCode: debitCreditInvoiceCode || '', //借贷项发票编码
-      orderNo: orderNo || '', //	订单编号
-      settleNo: settleNo || '', //	结算单号
-      bizTypeCodeList: bizTypeCodeList || [], //业务类型编码
-      plateNumberList: plateNumber || [], //当前节点
-      carChildPropertyCodeList: carChildPropertyCodeList || [], //车辆子属性编码
-      carParentPropertyCodeList: carParentPropertyCodeList || [], //车辆父属性编码
-      carTypeCodeList: carTypeCodeList || [], //	车辆类型编码
-      carrierIdList: carrierName || [], //承运商
-      stateCodeList: stateDesc || [], //当前节点
-      manageCompanyCodeList: manageCompanyCodeList || [], //管理公司Id列表
+    // const queryParams = {
+    //   ...restParams,
+    //   debitCreditInvoiceCode: debitCreditInvoiceCode || '', //借贷项发票编码
+    //   orderNo: orderNo || '', //	订单编号
+    //   settleNo: settleNo || '', //	结算单号
+    //   bizTypeCodeList: bizTypeCodeList || [], //业务类型编码
+    //   plateNumberList: plateNumber || [], //当前节点
+    //   carChildPropertyCodeList: carChildPropertyCodeList || [], //车辆子属性编码
+    //   carParentPropertyCodeList: carParentPropertyCodeList || [], //车辆父属性编码
+    //   carTypeCodeList: carTypeCodeList || [], //	车辆类型编码
+    //   carrierIdList: carrierName || [], //承运商
+    //   stateCodeList: stateDesc || [], //当前节点
+    //   manageCompanyCodeList: manageCompanyCodeList || [], //管理公司Id列表
 
-      settleTimeStart: settleTime ? moment(settleTime[0]).format('YYYY-MM-DD') : '',
-      settleTimeEnd: settleTime ? moment(settleTime[1]).format('YYYY-MM-DD') : '',
-      stateOperateTimeStart: stateOperateTime
-        ? moment(stateOperateTime[0]).format('YYYY-MM-DD')
-        : '',
-      stateOperateTimeEnd: stateOperateTime ? moment(stateOperateTime[1]).format('YYYY-MM-DD') : '',
-      loadingTimeStart: loadingTime && moment(loadingTime[0]).format('YYYY-MM-DD'),
-      loadingTimeEnd: loadingTime && moment(loadingTime[1]).format('YYYY-MM-DD'),
-      settleMonthStart: settleMonth && moment(settleMonth[0]).format('YYYY-MM'),
-      settleMonthEnd: settleMonth && moment(settleMonth[1]).format('YYYY-MM'),
-      transportCreateTimeStart:
-        transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
-      transportCreateTimeEnd:
-        transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
-      specialSwitch:
-        Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
-      calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
-      costCenter: costCenter && costCenter.map((val: any) => val.label)?.toString(),
-      loadingFarm: loadingFarmValue ? loadingFarm?.slice(-1)?.[0]?.label : undefined,
-      unloadingFarm: unloadingFarmValue ? unloadingFarm?.slice(-1)?.[0]?.label : undefined,
-    };
+    //   settleTimeStart: settleTime ? moment(settleTime[0]).format('YYYY-MM-DD') : '',
+    //   settleTimeEnd: settleTime ? moment(settleTime[1]).format('YYYY-MM-DD') : '',
+    //   stateOperateTimeStart: stateOperateTime
+    //     ? moment(stateOperateTime[0]).format('YYYY-MM-DD')
+    //     : '',
+    //   stateOperateTimeEnd: stateOperateTime ? moment(stateOperateTime[1]).format('YYYY-MM-DD') : '',
+    //   loadingTimeStart: loadingTime && moment(loadingTime[0]).format('YYYY-MM-DD'),
+    //   loadingTimeEnd: loadingTime && moment(loadingTime[1]).format('YYYY-MM-DD'),
+    //   settleMonthStart: settleMonth && moment(settleMonth[0]).format('YYYY-MM'),
+    //   settleMonthEnd: settleMonth && moment(settleMonth[1]).format('YYYY-MM'),
+    //   transportCreateTimeStart:
+    //     transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
+    //   transportCreateTimeEnd:
+    //     transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
+    //   specialSwitch:
+    //     Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
+    //   calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
+    //   costCenter: costCenter && costCenter.map((val: any) => val.label)?.toString(),
+    //   loadingFarm: loadingFarmValue ? loadingFarm?.slice(-1)?.[0]?.label : undefined,
+    //   unloadingFarm: unloadingFarmValue ? unloadingFarm?.slice(-1)?.[0]?.label : undefined,
+    // };
+
+    const queryParams=getQueryParams()
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
       queryParams[key] = paramsItem || [];
