@@ -355,6 +355,19 @@ export default function Index() {
         return <span>{limitTwoDecimal(fuelVolumeBegin ?? 0)}</span>;
       },
     },
+    {
+      title: '尾气处理液数量',
+      key: 'tailGasTreatmentVolume',
+      dataIndex: 'tailGasTreatmentVolume',
+      search: false,
+      align: 'center',
+      width: 90,
+      ellipsis: true,
+      hideInTable: hideColumns(displayColumns, 'tailGasTreatmentVolume'),
+      render: (_, { tailGasTreatmentVolume }) => {
+        return <span>{limitTwoDecimal(tailGasTreatmentVolume ?? 0)}</span>;
+      },
+    },
 
     {
       title: (
@@ -412,19 +425,7 @@ export default function Index() {
         return <span>{limitTwoDecimal(fuelVolumeCalc ?? 0)}</span>;
       },
     },
-    {
-      title: '尾气处理液',
-      key: 'wqcly',
-      dataIndex: 'wqcly',
-      search: false,
-      align: 'center',
-      width: 90,
-      ellipsis: true,
-      hideInTable: hideColumns(displayColumns, 'wqcly'),
-      render: (_, { wqcly }) => {
-        return <span>{limitTwoDecimal(wqcly ?? 0)}</span>;
-      },
-    },
+
     {
       title: '加油量差值',
       key: 'fuelVolumeDiff',
@@ -739,21 +740,16 @@ export default function Index() {
       },
     },
     {
-      title: (
-        <>
-          <div>尾气处理液消费金额-</div>
-          <div>人工导入</div>
-        </>
-      ),
-      key: 'wqclyje',
+      title: '尾气处理液金额',
+      key: 'tailGasTreatmentAmount',
       search: false,
-      dataIndex: 'wqclyje',
+      dataIndex: 'tailGasTreatmentAmount',
       width: 120,
       ellipsis: true,
       align: 'right',
-      hideInTable: hideColumns(displayColumns, 'wqclyje'),
-      render: (text: string, { wqclyje, id }: any) => {
-        return <span>{limitTwoDecimal(wqclyje ?? 0)}</span>;
+      hideInTable: hideColumns(displayColumns, 'tailGasTreatmentAmount'),
+      render: (text: string, { tailGasTreatmentAmount, id }: any) => {
+        return <span>{limitTwoDecimal(tailGasTreatmentAmount ?? 0)}</span>;
       },
     },
     {
@@ -1286,7 +1282,7 @@ export default function Index() {
               fuelVolumeLast: +(
                 Number(val) +
                 Number(item.fuelVolumeCorrect ?? 0) -
-                Number(item.wqcly)
+                Number(item.tailGasTreatmentVolume)
               ).toFixed(2),
               isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
             };
@@ -1299,7 +1295,7 @@ export default function Index() {
               fuelVolumeLast: +(
                 Number(item.fuelVolumeImport ?? 0) +
                 Number(val) -
-                Number(item.wqcly)
+                Number(item.tailGasTreatmentVolume)
               ).toFixed(2),
               isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
             };
@@ -1636,7 +1632,7 @@ export default function Index() {
     fuelVolumeBegin,
     fuelVolumeImport,
     fuelVolumeCalc,
-    wqcly,
+    tailGasTreatmentVolume,
     fuelVolumeDiff,
     fuelVolumeCorrect,
     fuelVolumeLast,
@@ -1646,7 +1642,7 @@ export default function Index() {
     mileage,
     fuelConsumption100,
     fuelPrice,
-    wqclyje,
+    tailGasTreatmentAmount,
     petroChinaAmountImport,
     petroChinaAmountCalc,
     petroChinaAmountCorrect,
@@ -1694,11 +1690,15 @@ export default function Index() {
         hideInTable: hideColumns(displayColumns, 'fuelVolumeBegin'),
       },
       {
+        value: tailGasTreatmentVolume ?? '-',
+        hideInTable: hideColumns(displayColumns, 'tailGasTreatmentVolume'),
+      },
+      {
         value: fuelVolumeImport ?? '-',
         hideInTable: hideColumns(displayColumns, 'fuelVolumeImport'),
       },
       { value: fuelVolumeCalc ?? '-', hideInTable: hideColumns(displayColumns, 'fuelVolumeCalc') },
-      { value: wqcly ?? '-', hideInTable: hideColumns(displayColumns, 'wqcly') },
+
       { value: fuelVolumeDiff ?? '-', hideInTable: hideColumns(displayColumns, 'fuelVolumeDiff') },
       {
         value: fuelVolumeCorrect ?? '-',
@@ -1749,8 +1749,8 @@ export default function Index() {
         hideInTable: hideColumns(displayColumns, 'fuelPrice'),
       },
       {
-        value: limitTwoDecimal(wqclyje ?? 0),
-        hideInTable: hideColumns(displayColumns, 'wqclyje'),
+        value: limitTwoDecimal(tailGasTreatmentAmount ?? 0),
+        hideInTable: hideColumns(displayColumns, 'tailGasTreatmentAmount'),
       },
 
       {

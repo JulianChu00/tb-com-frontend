@@ -1,7 +1,7 @@
 import { getAllLevelLoadingFactory, getOwnRoleRegionList } from '@/services/Common';
 import { getSapCostCenterList } from '@/services/Logistics';
 import { DATE_RANGE } from '@/utils/common';
-import { SearchOutlined } from '@ant-design/icons';
+import { CloseCircleOutlined, SearchOutlined } from '@ant-design/icons';
 import {
   Drawer,
   Space,
@@ -22,14 +22,109 @@ import React, { useEffect, useState } from 'react';
 
 let queryTimeout: ReturnType<typeof setTimeout> | null;
 let currentQueryValue: string;
-const queryParamsMap = {
-  大区: 'dept',
-  账期: 'settleMonth',
-  订单号: 'orderNo',
-  成本中心: 'costCenter',
-  结算单号: 'settleNo',
-  借贷项发票编码: 'debitCreditInvoiceCode',
-};
+const queryParamsMap = [
+  {
+    label: '大区',
+    name: 'dept',
+    value: [],
+  },
+  {
+    label: '账期',
+    name: 'settleMonth',
+    value: [],
+  },
+  {
+    label: '订单号',
+    name: 'orderNo',
+    value: '',
+  },
+  {
+    label: '成本中心',
+    name: 'costCenter',
+    value: [],
+  },
+  {
+    label: '结算单号',
+    name: 'settleNo',
+    value: '',
+  },
+  {
+    label: '借贷项发票编码',
+    name: 'debitCreditInvoiceCode',
+    value: '',
+  },
+  {
+    label: '装货场',
+    name: 'loadingFarm',
+    value: '',
+  },
+  {
+    label: '卸货场',
+    name: 'unloadingFarm',
+    value: '',
+  },
+  {
+    label: '车牌号',
+    name: 'plateNumber',
+    value: [],
+  },
+  {
+    label: '运费归属',
+    name: 'freightAttributionIdList',
+    value: [],
+  },
+  {
+    label: '装货时间',
+    name: 'loadingTime',
+    value: [],
+  },
+  {
+    label: '结算时间',
+    name: 'settleTime',
+    value: [],
+  },
+  {
+    label: '选择节点',
+    name: 'stateDesc',
+    value: [],
+  },
+  {
+    label: '节点操作时间',
+    name: 'stateOperateTime',
+    value: [],
+  },
+  {
+    label: '车辆类型',
+    name: 'carTypeCodeList',
+    value: [],
+  },
+  {
+    label: '车辆属性',
+    name: 'carParentPropertyCodeList',
+    value: [],
+  },
+  {
+    label: '车辆用途',
+    name: 'carChildPropertyCodeList',
+    value: [],
+  },
+  {
+    label: '业务类型',
+    name: 'bizTypeCodeList',
+    value: [],
+  },
+  {
+    label: '管理公司',
+    name: 'manageCompanyCodeList',
+    value: [],
+  },
+  {
+    label: '运输单时间',
+    name: 'transportCreateTime',
+    value: [],
+  },
+];
+
 export const SettleQuery = ({
   type,
   open,
@@ -47,6 +142,7 @@ export const SettleQuery = ({
   carAttributeList,
   setUnloadingFarm,
   setLoadingFarm,
+  refreshData,
 }: any) => {
   const [deptList, setDeptList] = useState([]); //组织&部门列表
 
@@ -141,6 +237,25 @@ export const SettleQuery = ({
       }
     });
   };
+  // 删除单个查询参数
+  const handleDeleteParams = (it: any) => {
+    const paramsLabel = it.split('：')[0];
+    const queryStringList = queryString.split('，') || [];
+    const new_queryString = queryStringList.filter((item) => item.split('：')[0] !== paramsLabel);
+    setQueryString(new_queryString.join('，'));
+    setOldQueryString(new_queryString.join('，'));
+
+    const paramsObj = queryParamsMap.find((item) => item.label === paramsLabel);
+    let paramsValue = paramsObj?.value;
+    let paramsName = paramsObj?.name;
+    settleQueryForm?.setFieldsValue({ [paramsName]: paramsValue });
+    if (paramsLabel === '装货场') {
+      setLoadingFarm([]);
+    } else if (paramsLabel === '卸货场') {
+      setUnloadingFarm([]);
+    }
+    refreshData();
+  };
   useEffect(() => {
     init();
     getAllFactory();
@@ -172,12 +287,18 @@ export const SettleQuery = ({
           {queryString
             ? queryString.split('，').map((it, index) => {
                 return (
-                  <>
+                  <span style={{ position: 'relative' }}>
                     <span>{it.split('：')[0]}</span>【
                     <span style={{ color: '#1890ff', fontWeight: 'bold' }}>
                       {it.split('：')[1]}
                     </span>
                     】
+                    <CloseCircleOutlined
+                      onClick={() => {
+                        handleDeleteParams(it);
+                      }}
+                      style={{ position: 'absolute', top: '-5px', right: '-5px', color: 'red' }}
+                    />
                     <span
                       style={{
                         display:
@@ -186,7 +307,7 @@ export const SettleQuery = ({
                     >
                       ，
                     </span>
-                  </>
+                  </span>
                 );
               })
             : '-'}
