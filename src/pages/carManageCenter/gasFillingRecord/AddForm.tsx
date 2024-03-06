@@ -243,17 +243,14 @@ const AddForm: React.FC<addFromProps> = (props) => {
     return options;
   };
   const onValuesChange = (changedValues: any, allValues: any) => {
-    const keyArr = ['fuelVolume', 'unitPrice', 'discountAmount'];
+    const keyArr = ['discountAmount', 'payableAmount'];
     for (let key in changedValues) {
       if (keyArr.includes(key)) {
-        const fuelVolume = _.get(allValues, 'fuelVolume', 0);
-        const unitPrice = _.get(allValues, 'unitPrice', 0);
         const discountAmount = _.get(allValues, 'discountAmount', 0);
-        const payableAmount = Number((fuelVolume * unitPrice).toFixed(2));
+        const payableAmount = _.get(allValues, 'payableAmount', 0);
         const amount = Number((payableAmount - discountAmount).toFixed(2));
         form.setFieldsValue({
           amount: amount,
-          payableAmount: payableAmount,
         });
       }
     }
