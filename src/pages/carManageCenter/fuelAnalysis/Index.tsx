@@ -520,6 +520,114 @@ export default function Index() {
       },
     },
     {
+      title: '车管-月初公里数',
+      key: 'mileageBeginCenter',
+      search: false,
+      dataIndex: 'mileageBeginCenter',
+      width: 90,
+      align: 'center',
+      hideInTable: hideColumns(displayColumns, 'mileageBeginCenter'),
+      render: (text: string, { mileageBeginCenter, id }: any) => {
+        if (id === editRowkey) {
+          return (
+            <InputNumber
+              stringMode
+              style={{ width: '100%' }}
+              placeholder="请输入"
+              value={mileageBeginCenter}
+              controls={false}
+              precision={2}
+              onChange={(value) => {
+                handleInputChange(value, 'mileageBeginCenter', id);
+              }}
+            />
+          );
+        }
+        return <span>{limitTwoDecimal(mileageBeginCenter ?? 0)}</span>;
+      },
+    },
+    {
+      title: '车管-月末公里数',
+      key: 'mileageEndCenter',
+      search: false,
+      dataIndex: 'mileageEndCenter',
+      width: 90,
+      align: 'center',
+      hideInTable: hideColumns(displayColumns, 'mileageEndCenter'),
+      render: (text: string, { mileageEndCenter, id }: any) => {
+        if (id === editRowkey) {
+          return (
+            <InputNumber
+              stringMode
+              style={{ width: '100%' }}
+              placeholder="请输入"
+              value={mileageEndCenter}
+              controls={false}
+              precision={2}
+              onChange={(value) => {
+                handleInputChange(value, 'mileageEndCenter', id);
+              }}
+            />
+          );
+        }
+        return <span>{limitTwoDecimal(mileageEndCenter ?? 0)}</span>;
+      },
+    },
+    {
+      title: '车管-码表公里数',
+      key: 'mileageCenter',
+      search: false,
+      dataIndex: 'mileageCenter',
+      width: 90,
+      align: 'center',
+      hideInTable: hideColumns(displayColumns, 'mileageCenter'),
+      render: (text: string, { mileageCenter, id }: any) => {
+        if (id === editRowkey) {
+          return (
+            <InputNumber
+              stringMode
+              style={{ width: '100%' }}
+              placeholder="请输入"
+              value={mileageCenter}
+              controls={false}
+              precision={2}
+              onChange={(value) => {
+                handleInputChange(value, 'mileageCenter', id);
+              }}
+            />
+          );
+        }
+        return <span>{limitTwoDecimal(mileageCenter ?? 0)}</span>;
+      },
+    },
+    {
+      title: '车管-百公里油耗',
+      key: 'fuelConsumption100Center',
+      search: false,
+      dataIndex: 'fuelConsumption100Center',
+      width: 90,
+      align: 'center',
+      hideInTable: hideColumns(displayColumns, 'fuelConsumption100Center'),
+      render: (text: string, { fuelConsumption100Center, id }: any) => {
+        if (id === editRowkey) {
+          return (
+            <InputNumber
+              stringMode
+              style={{ width: '100%' }}
+              placeholder="请输入"
+              value={fuelConsumption100Center}
+              controls={false}
+              precision={2}
+              onChange={(value) => {
+                handleInputChange(value, 'fuelConsumption100Center', id);
+              }}
+            />
+          );
+        }
+        return <span>{limitTwoDecimal(fuelConsumption100Center ?? 0)}</span>;
+      },
+    },
+    {
       title: '月初公里数',
       key: 'mileageBegin',
       search: false,
@@ -529,21 +637,21 @@ export default function Index() {
       align: 'center',
       hideInTable: hideColumns(displayColumns, 'mileageBegin'),
       render: (text: string, { mileageBegin, id }: any) => {
-        if (id === editRowkey) {
-          return (
-            <InputNumber
-              stringMode
-              style={{ width: '100%' }}
-              placeholder="请输入"
-              value={mileageBegin}
-              controls={false}
-              precision={2}
-              onChange={(value) => {
-                handleInputChange(value, 'mileageBegin', id);
-              }}
-            />
-          );
-        }
+        // if (id === editRowkey) {
+        //   return (
+        //     <InputNumber
+        //       stringMode
+        //       style={{ width: '100%' }}
+        //       placeholder="请输入"
+        //       value={mileageBegin}
+        //       controls={false}
+        //       precision={2}
+        //       onChange={(value) => {
+        //         handleInputChange(value, 'mileageBegin', id);
+        //       }}
+        //     />
+        //   );
+        // }
         return <span>{limitTwoDecimal(mileageBegin ?? 0)}</span>;
       },
     },
@@ -557,21 +665,21 @@ export default function Index() {
       align: 'center',
       hideInTable: hideColumns(displayColumns, 'mileageEnd'),
       render: (text: string, { mileageEnd, id }: any) => {
-        if (id === editRowkey) {
-          return (
-            <InputNumber
-              stringMode
-              style={{ width: '100%' }}
-              placeholder="请输入"
-              value={mileageEnd}
-              controls={false}
-              precision={2}
-              onChange={(value) => {
-                handleInputChange(value, 'mileageEnd', id);
-              }}
-            />
-          );
-        }
+        // if (id === editRowkey) {
+        //   return (
+        //     <InputNumber
+        //       stringMode
+        //       style={{ width: '100%' }}
+        //       placeholder="请输入"
+        //       value={mileageEnd}
+        //       controls={false}
+        //       precision={2}
+        //       onChange={(value) => {
+        //         handleInputChange(value, 'mileageEnd', id);
+        //       }}
+        //     />
+        //   );
+        // }
         return <span>{limitTwoDecimal(mileageEnd ?? 0)}</span>;
       },
     },
@@ -1517,6 +1625,10 @@ export default function Index() {
     totalAmount,
     remark,
     createTime,
+    fuelConsumption100Center,
+    mileageCenter,
+    mileageEndCenter,
+    mileageBeginCenter,
   }: any) => {
     const totalRenderList = [
       { value: '-' },
@@ -1557,6 +1669,22 @@ export default function Index() {
       {
         value: fuelVolumeEnd ?? '-',
         hideInTable: hideColumns(displayColumns, 'fuelVolumeEnd'),
+      },
+      {
+        value: mileageBeginCenter ?? '-',
+        hideInTable: hideColumns(displayColumns, 'mileageBeginCenter'),
+      },
+      {
+        value: mileageEndCenter ?? '-',
+        hideInTable: hideColumns(displayColumns, 'mileageEndCenter'),
+      },
+      {
+        value: mileageCenter ?? '-',
+        hideInTable: hideColumns(displayColumns, 'mileageCenter'),
+      },
+      {
+        value: fuelConsumption100Center ?? '-',
+        hideInTable: hideColumns(displayColumns, 'fuelConsumption100Center'),
       },
       {
         value: mileageBegin ?? '-',

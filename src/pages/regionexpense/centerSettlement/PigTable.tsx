@@ -63,8 +63,7 @@ import {
   SETTLE_EXPORT_PIG_COMMON,
 } from '@/utils/common';
 import type { TransferItem } from 'antd/lib/transfer';
-import { SearchOutlined } from '@ant-design/icons';
-import { SettleQuery } from '@/components/SettleQuery';
+import AbnormaModal from '@/pages/expense/components/AbnormaModal';
 import type { DataType } from '@/type';
 import { getAllLevelLoadingFactory } from '@/services/Common';
 const align = 'center';
@@ -148,6 +147,7 @@ function PigTable(props: any, ref: any) {
   const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState<any>([]);
   const [unloadingFarm, setUnloadingFarm] = useState<any>([]);
   const [loadingFarm, setLoadingFarm] = useState<any>([]);
+  const [abnormalVisible, setAbnormalVisible] = useState(false); //处理异常单据弹窗
 
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
@@ -322,28 +322,29 @@ function PigTable(props: any, ref: any) {
       ...restParams
     } = formParams;
     const newCalcStatus = abnormalStatus || 1;
-    const queryParams = {
-      ...restParams,
-      settleTimeStart: settleTime ? moment(settleTime[0]).format('YYYY-MM-DD') : '',
-      settleTimeEnd: settleTime ? moment(settleTime[1]).format('YYYY-MM-DD') : '',
-      stateOperateTimeStart: stateOperateTime
-        ? moment(stateOperateTime[0]).format('YYYY-MM-DD')
-        : '',
-      stateOperateTimeEnd: stateOperateTime ? moment(stateOperateTime[1]).format('YYYY-MM-DD') : '',
-      loadingTimeStart: loadingTime && moment(loadingTime[0]).format('YYYY-MM-DD'),
-      loadingTimeEnd: loadingTime && moment(loadingTime[1]).format('YYYY-MM-DD'),
-      settleMonthStart: settleMonth && moment(settleMonth[0]).format('YYYY-MM'),
-      settleMonthEnd: settleMonth && moment(settleMonth[1]).format('YYYY-MM'),
-      transportCreateTimeStart:
-        transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
-      transportCreateTimeEnd:
-        transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
-      paymentFlag,
-      calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
-      costCenter: costCenter && costCenter.map((val: any) => val.label)?.toString(),
-      loadingFarm: loadingFarmValue ? loadingFarm?.slice(-1)?.[0]?.label : undefined,
-      unloadingFarm: unloadingFarmValue ? unloadingFarm?.slice(-1)?.[0]?.label : undefined,
-    };
+    // const queryParams = {
+    //   ...restParams,
+    //   settleTimeStart: settleTime ? moment(settleTime[0]).format('YYYY-MM-DD') : '',
+    //   settleTimeEnd: settleTime ? moment(settleTime[1]).format('YYYY-MM-DD') : '',
+    //   stateOperateTimeStart: stateOperateTime
+    //     ? moment(stateOperateTime[0]).format('YYYY-MM-DD')
+    //     : '',
+    //   stateOperateTimeEnd: stateOperateTime ? moment(stateOperateTime[1]).format('YYYY-MM-DD') : '',
+    //   loadingTimeStart: loadingTime && moment(loadingTime[0]).format('YYYY-MM-DD'),
+    //   loadingTimeEnd: loadingTime && moment(loadingTime[1]).format('YYYY-MM-DD'),
+    //   settleMonthStart: settleMonth && moment(settleMonth[0]).format('YYYY-MM'),
+    //   settleMonthEnd: settleMonth && moment(settleMonth[1]).format('YYYY-MM'),
+    //   transportCreateTimeStart:
+    //     transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
+    //   transportCreateTimeEnd:
+    //     transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
+    //   paymentFlag,
+    //   calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
+    //   costCenter: costCenter && costCenter.map((val: any) => val.label)?.toString(),
+    //   loadingFarm: loadingFarmValue ? loadingFarm?.slice(-1)?.[0]?.label : undefined,
+    //   unloadingFarm: unloadingFarmValue ? unloadingFarm?.slice(-1)?.[0]?.label : undefined,
+    // };
+    const queryParams = getQueryParams();
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
       queryParams[key] = paramsItem || [];
@@ -1786,13 +1787,13 @@ function PigTable(props: any, ref: any) {
     },
     {
       title: '备注',
-      dataIndex: 'transportInfo',
-      key: 'transportInfo',
+      dataIndex: 'remark',
+      key: 'remark',
       width: 140,
       align: align,
       search: false,
       ellipsis: true,
-      hideInTable: hideColumns(displayColumns, 'transportInfo'),
+      hideInTable: hideColumns(displayColumns, 'remark'),
     },
     {
       title: '结算时间',
@@ -2219,7 +2220,7 @@ function PigTable(props: any, ref: any) {
       { value: '-', hideInTable: hideColumns(displayColumns, 'feePrice') },
       { value: lossPenalty, hideInTable: hideColumns(displayColumns, 'lossPenalty') },
       { value: total, hideInTable: hideColumns(displayColumns, 'total') },
-      { value: '-', hideInTable: hideColumns(displayColumns, 'transportInfo') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'remark') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'settleTime') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'stateDesc') },
     ];
@@ -2257,6 +2258,35 @@ function PigTable(props: any, ref: any) {
       message.success(res.msg);
     });
   };
+  // 处理单据异常
+  const handleAbnormalData = () => {
+    setAbnormalVisible(true);
+  };
+  // 是否能处理异常数据
+  // 仅在自己的节点可以进行操作
+  const isCanHandleAbnormal = () => {
+    const ZHB = [1, 2]; //综合部可操作的节点
+    const CWB = [3, 4, 5, 6]; //财务部可操作的节点
+    let otherData = [];
+    if (isZHBCheck) {
+      otherData = selectedRows.filter((item: any) => {
+        return !ZHB.find((prop) => {
+          return prop == item.stateCode;
+        });
+      });
+    } else if (isCWBCheck) {
+      otherData = selectedRows.filter((item: any) => {
+        return !CWB.find((prop) => {
+          return prop == item.stateCode;
+        });
+      });
+    }
+    // 找出是否含有其他节点的数据
+    if (otherData.length) {
+      return true;
+    }
+    return false;
+  };
   const uploadProps = {
     uploadModalVisible,
     setUploadModalVisible,
@@ -2281,8 +2311,20 @@ function PigTable(props: any, ref: any) {
     formLabel: '公里数补贴',
     formName: 'subsidyFee',
   };
+  const abnormaModalProps = {
+    abnormalVisible,
+    setAbnormalVisible,
+    orderTypeList,
+    selectedRows,
+    getSubmitParams,
+    fromType: 'regionPigCustomer',
+    refreshData,
+  };
   return (
     <GridContent>
+      {/* 处理单据异常弹窗 */}
+      {abnormalVisible ? <AbnormaModal {...abnormaModalProps} /> : ''}
+
       {/* 离开承运商结算页面提示是否保存 */}
       <Prompt
         when={!saved}
@@ -2389,6 +2431,15 @@ function PigTable(props: any, ref: any) {
               onClick={filterAbnormal}
             >
               {abnormalStatus == 1 ? '筛选异常数据' : '退出异常数据筛选'}
+            </Button>
+            <Button
+              className={styles.tableActionBtn}
+              key="handle"
+              type="primary"
+              onClick={handleAbnormalData}
+              disabled={isCanHandleAbnormal()}
+            >
+              处理异常单据
             </Button>
           </>
         }

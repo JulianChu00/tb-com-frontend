@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-04-21 14:39:45
- * @LastEditTime: 2024-02-01 10:02:52
+ * @LastEditTime: 2024-03-06 11:15:37
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Form, InputRef } from 'antd';
@@ -155,7 +155,6 @@ function PigTable(props: any, ref: any) {
   const [open, setOpen] = useState(false);
   const [unloadingFarm, setUnloadingFarm] = useState<any>([]);
   const [loadingFarm, setLoadingFarm] = useState<any>([]);
-  const [abnormalVisible, setAbnormalVisible] = useState(false); //处理异常单据弹窗
 
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
@@ -190,7 +189,7 @@ function PigTable(props: any, ref: any) {
         const newData = data.map((it: any) => {
           return {
             ...it,
-            oldTransportInfo: it.transportInfo,
+            oldTransportInfo: it.remark,
             newTransportInfo: '',
           };
         });
@@ -335,40 +334,41 @@ function PigTable(props: any, ref: any) {
       ...restParams
     } = formParams;
     const newCalcStatus = abnormalStatus || 1;
-    const queryParams = {
-      ...restParams,
-      debitCreditInvoiceCode: debitCreditInvoiceCode || '', //借贷项发票编码
-      orderNo: orderNo || '', //	订单编号
-      settleNo: settleNo || '', //	结算单号
-      bizTypeCodeList: bizTypeCodeList || [], //业务类型编码
-      plateNumberList: plateNumber || [], //当前节点
-      carChildPropertyCodeList: carChildPropertyCodeList || [], //车辆子属性编码
-      carParentPropertyCodeList: carParentPropertyCodeList || [], //车辆父属性编码
-      carTypeCodeList: carTypeCodeList || [], //	车辆类型编码
-      carrierIdList: carrierName || [], //承运商
-      stateCodeList: stateDesc || [], //当前节点
-      manageCompanyCodeList: manageCompanyCodeList || [], //管理公司Id列表
-      settleTimeStart: settleTime ? moment(settleTime[0]).format('YYYY-MM-DD') : '',
-      settleTimeEnd: settleTime ? moment(settleTime[1]).format('YYYY-MM-DD') : '',
-      stateOperateTimeStart: stateOperateTime
-        ? moment(stateOperateTime[0]).format('YYYY-MM-DD')
-        : '',
-      stateOperateTimeEnd: stateOperateTime ? moment(stateOperateTime[1]).format('YYYY-MM-DD') : '',
-      loadingTimeStart: loadingTime && moment(loadingTime[0]).format('YYYY-MM-DD'),
-      loadingTimeEnd: loadingTime && moment(loadingTime[1]).format('YYYY-MM-DD'),
-      settleMonthStart: settleMonth && moment(settleMonth[0]).format('YYYY-MM'),
-      settleMonthEnd: settleMonth && moment(settleMonth[1]).format('YYYY-MM'),
-      transportCreateTimeStart:
-        transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
-      transportCreateTimeEnd:
-        transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
-      specialSwitch:
-        Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
-      calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
-      costCenter: costCenter && costCenter.map((val: any) => val.label)?.toString(),
-      loadingFarm: loadingFarmValue ? loadingFarm?.slice(-1)?.[0]?.label : undefined,
-      unloadingFarm: unloadingFarmValue ? unloadingFarm?.slice(-1)?.[0]?.label : undefined,
-    };
+    // const queryParams = {
+    //   ...restParams,
+    //   debitCreditInvoiceCode: debitCreditInvoiceCode || '', //借贷项发票编码
+    //   orderNo: orderNo || '', //	订单编号
+    //   settleNo: settleNo || '', //	结算单号
+    //   bizTypeCodeList: bizTypeCodeList || [], //业务类型编码
+    //   plateNumberList: plateNumber || [], //当前节点
+    //   carChildPropertyCodeList: carChildPropertyCodeList || [], //车辆子属性编码
+    //   carParentPropertyCodeList: carParentPropertyCodeList || [], //车辆父属性编码
+    //   carTypeCodeList: carTypeCodeList || [], //	车辆类型编码
+    //   carrierIdList: carrierName || [], //承运商
+    //   stateCodeList: stateDesc || [], //当前节点
+    //   manageCompanyCodeList: manageCompanyCodeList || [], //管理公司Id列表
+    //   settleTimeStart: settleTime ? moment(settleTime[0]).format('YYYY-MM-DD') : '',
+    //   settleTimeEnd: settleTime ? moment(settleTime[1]).format('YYYY-MM-DD') : '',
+    //   stateOperateTimeStart: stateOperateTime
+    //     ? moment(stateOperateTime[0]).format('YYYY-MM-DD')
+    //     : '',
+    //   stateOperateTimeEnd: stateOperateTime ? moment(stateOperateTime[1]).format('YYYY-MM-DD') : '',
+    //   loadingTimeStart: loadingTime && moment(loadingTime[0]).format('YYYY-MM-DD'),
+    //   loadingTimeEnd: loadingTime && moment(loadingTime[1]).format('YYYY-MM-DD'),
+    //   settleMonthStart: settleMonth && moment(settleMonth[0]).format('YYYY-MM'),
+    //   settleMonthEnd: settleMonth && moment(settleMonth[1]).format('YYYY-MM'),
+    //   transportCreateTimeStart:
+    //     transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
+    //   transportCreateTimeEnd:
+    //     transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
+    //   specialSwitch:
+    //     Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
+    //   calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
+    //   costCenter: costCenter && costCenter.map((val: any) => val.label)?.toString(),
+    //   loadingFarm: loadingFarmValue ? loadingFarm?.slice(-1)?.[0]?.label : undefined,
+    //   unloadingFarm: unloadingFarmValue ? unloadingFarm?.slice(-1)?.[0]?.label : undefined,
+    // };
+    const queryParams=getQueryParams();
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
       queryParams[key] = paramsItem || [];
@@ -640,7 +640,7 @@ function PigTable(props: any, ref: any) {
   const handleSapSave = (record: any) => {
     // 数据是否被修改过
     let isEdited = false;
-    const { buttonType, oldTransportInfo, transportInfo, newTransportInfo, ...restRecord } = record;
+    const { buttonType, oldTransportInfo, remark, newTransportInfo, ...restRecord } = record;
     // 提交参数
     let dataParams: DataType[] = [];
     // 保存操作当前行
@@ -653,7 +653,7 @@ function PigTable(props: any, ref: any) {
         dataParams = [
           {
             ...restRecord,
-            transportInfo: `${oldTransportInfo || ''}${oldTransportInfo ? '|' : ''}${
+            remark: `${oldTransportInfo || ''}${oldTransportInfo ? '|' : ''}${
               newTransportInfo || ''
             }`,
           },
@@ -669,7 +669,7 @@ function PigTable(props: any, ref: any) {
           .map((item: any) => {
             return {
               ...item,
-              transportInfo: `${item.oldTransportInfo || ''}${item.oldTransportInfo ? '|' : ''}${
+              remark: `${item.oldTransportInfo || ''}${item.oldTransportInfo ? '|' : ''}${
                 item.newTransportInfo || ''
               }`,
             };
@@ -686,7 +686,7 @@ function PigTable(props: any, ref: any) {
           .map((item: any) => {
             return {
               ...item,
-              transportInfo: `${item.oldTransportInfo || ''}${item.oldTransportInfo ? '|' : ''}${
+              remark: `${item.oldTransportInfo || ''}${item.oldTransportInfo ? '|' : ''}${
                 item.newTransportInfo || ''
               }`,
             };
@@ -694,7 +694,7 @@ function PigTable(props: any, ref: any) {
         dataParams = isEditData;
       }
     }
- 
+
     // 点击【保存数据】按钮或【自动保存】 并且有改动数据
     if (buttonType === 'saveData') {
       // 离开页面时保存 不刷新数据
@@ -1057,10 +1057,7 @@ function PigTable(props: any, ref: any) {
       setOptions([]);
     }
   };
-  // 处理异常单据
-  const handleAbnormalData = () => {
-    setAbnormalVisible(true);
-  };
+
   const columns = [
     {
       title: '承运商名称',
@@ -1848,13 +1845,13 @@ function PigTable(props: any, ref: any) {
     },
     {
       title: '备注',
-      dataIndex: 'transportInfo',
-      key: 'transportInfo',
+      dataIndex: 'remark',
+      key: 'remark',
       width: 140,
       align: align,
       search: false,
       ellipsis: true,
-      hideInTable: hideColumns(displayColumns, 'transportInfo'),
+      hideInTable: hideColumns(displayColumns, 'remark'),
       render: (text: string, record: any) => {
         if (record.id === editRowkey) {
           return (
@@ -1872,7 +1869,7 @@ function PigTable(props: any, ref: any) {
         return (
           <Tooltip placement="top" title={record.oldTransportInfo}>
             <span>
-            {record.oldTransportInfo}
+              {record.oldTransportInfo}
               {record.newTransportInfo && record.oldTransportInfo ? '|' : ''}
               {record.newTransportInfo}
             </span>
@@ -2285,7 +2282,7 @@ function PigTable(props: any, ref: any) {
       { value: subsidyFee, hideInTable: hideColumns(displayColumns, 'subsidyFee') },
       { value: lossPenalty, hideInTable: hideColumns(displayColumns, 'lossPenalty') },
       { value: total, hideInTable: hideColumns(displayColumns, 'total') },
-      { value: '-', hideInTable: hideColumns(displayColumns, 'transportInfo') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'remark') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'settleTime') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'stateDesc') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'action') },
@@ -2366,11 +2363,7 @@ function PigTable(props: any, ref: any) {
     setUnloadingFarm,
     setLoadingFarm,
   };
-  const abnormaModalProps = {
-    abnormalVisible,
-    setAbnormalVisible,
-    orderTypeList,
-  };
+
   return (
     <GridContent>
       {/* 离开承运商结算页面提示是否保存 */}
@@ -2400,7 +2393,6 @@ function PigTable(props: any, ref: any) {
       {nodeModalVisible ? <NodeMsgModal {...nodeMsgModalProps} /> : ''}
       {/* 人工计算 */}
       {manualCalculationVisible ? <ManualCalculationModal {...manualCalculationProps} /> : ''}
-      {abnormalVisible ? <AbnormaModal {...abnormaModalProps} /> : ''}
       {/* 选择成本中心 */}
       <Modal
         title="选择成本中心"
@@ -2466,7 +2458,10 @@ function PigTable(props: any, ref: any) {
             selectedRows={selectedRows}
             filterAbnormal={filterAbnormal}
             abnormalStatus={abnormalStatus}
-            handleAbnormalData={handleAbnormalData}
+            orderTypeList={orderTypeList}
+            getSubmitParams={getSubmitParams}
+            fromType="pigCarrier"
+            refreshData={refreshData}
           />
         }
         toolBarRender={() => [
