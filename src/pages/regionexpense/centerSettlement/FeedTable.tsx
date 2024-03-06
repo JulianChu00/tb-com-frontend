@@ -463,28 +463,29 @@ function FeedTable(props: any, ref: any) {
       ...restParams
     } = formParams;
     const newCalcStatus = abnormalStatus || 1;
-    const queryParams = {
-      ...restParams,
-      settleTimeStart: settleTime ? moment(settleTime[0]).format('YYYY-MM-DD') : '',
-      settleTimeEnd: settleTime ? moment(settleTime[1]).format('YYYY-MM-DD') : '',
-      stateOperateTimeStart: stateOperateTime
-        ? moment(stateOperateTime[0]).format('YYYY-MM-DD')
-        : '',
-      stateOperateTimeEnd: stateOperateTime ? moment(stateOperateTime[1]).format('YYYY-MM-DD') : '',
-      loadingTimeStart: loadingTime && moment(loadingTime[0]).format('YYYY-MM-DD'),
-      loadingTimeEnd: loadingTime && moment(loadingTime[1]).format('YYYY-MM-DD'),
-      settleMonthStart: settleMonth && moment(settleMonth[0]).format('YYYY-MM'),
-      settleMonthEnd: settleMonth && moment(settleMonth[1]).format('YYYY-MM'),
-      transportCreateTimeStart:
-        transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
-      transportCreateTimeEnd:
-        transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
-      paymentFlag,
-      calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
-      costCenter: costCenter && costCenter.map((val: any) => val.label)?.toString(),
-      loadingFarm: loadingFarmValue ? loadingFarm?.slice(-1)?.[0]?.label : undefined,
-      unloadingFarm: unloadingFarmValue ? unloadingFarm?.slice(-1)?.[0]?.label : undefined,
-    };
+    // const queryParams = {
+    //   ...restParams,
+    //   settleTimeStart: settleTime ? moment(settleTime[0]).format('YYYY-MM-DD') : '',
+    //   settleTimeEnd: settleTime ? moment(settleTime[1]).format('YYYY-MM-DD') : '',
+    //   stateOperateTimeStart: stateOperateTime
+    //     ? moment(stateOperateTime[0]).format('YYYY-MM-DD')
+    //     : '',
+    //   stateOperateTimeEnd: stateOperateTime ? moment(stateOperateTime[1]).format('YYYY-MM-DD') : '',
+    //   loadingTimeStart: loadingTime && moment(loadingTime[0]).format('YYYY-MM-DD'),
+    //   loadingTimeEnd: loadingTime && moment(loadingTime[1]).format('YYYY-MM-DD'),
+    //   settleMonthStart: settleMonth && moment(settleMonth[0]).format('YYYY-MM'),
+    //   settleMonthEnd: settleMonth && moment(settleMonth[1]).format('YYYY-MM'),
+    //   transportCreateTimeStart:
+    //     transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
+    //   transportCreateTimeEnd:
+    //     transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
+    //   paymentFlag,
+    //   calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
+    //   costCenter: costCenter && costCenter.map((val: any) => val.label)?.toString(),
+    //   loadingFarm: loadingFarmValue ? loadingFarm?.slice(-1)?.[0]?.label : undefined,
+    //   unloadingFarm: unloadingFarmValue ? unloadingFarm?.slice(-1)?.[0]?.label : undefined,
+    // };
+    const queryParams = getQueryParams();
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
       queryParams[key] = paramsItem || [];
