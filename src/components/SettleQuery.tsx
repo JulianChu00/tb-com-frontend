@@ -22,7 +22,14 @@ import React, { useEffect, useState } from 'react';
 
 let queryTimeout: ReturnType<typeof setTimeout> | null;
 let currentQueryValue: string;
-
+const queryParamsMap = {
+  大区: 'dept',
+  账期: 'settleMonth',
+  订单号: 'orderNo',
+  成本中心: 'costCenter',
+  结算单号: 'settleNo',
+  借贷项发票编码: 'debitCreditInvoiceCode',
+};
 export const SettleQuery = ({
   type,
   open,
