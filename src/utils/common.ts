@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-03-06 13:54:15
+ * @LastEditTime: 2024-03-06 16:00:33
  */
 import env from './env';
 import dingEnv from './dingEnv';
@@ -2562,7 +2562,7 @@ export const fuelAnalysisDisplayColumns = [
   },
   {
     key: 'tailGasTreatmentAmount',
-    title: '尾气处理液金额-人工导入',
+    title: '尾气处理液金额',
     description: '',
     exportTitle: '油价',
   },

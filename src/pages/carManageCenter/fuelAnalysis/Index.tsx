@@ -362,7 +362,6 @@ export default function Index() {
       search: false,
       align: 'center',
       width: 90,
-      ellipsis: true,
       hideInTable: hideColumns(displayColumns, 'tailGasTreatmentVolume'),
       render: (_, { tailGasTreatmentVolume }) => {
         return <span>{limitTwoDecimal(tailGasTreatmentVolume ?? 0)}</span>;
@@ -745,7 +744,6 @@ export default function Index() {
       search: false,
       dataIndex: 'tailGasTreatmentAmount',
       width: 120,
-      ellipsis: true,
       align: 'right',
       hideInTable: hideColumns(displayColumns, 'tailGasTreatmentAmount'),
       render: (text: string, { tailGasTreatmentAmount, id }: any) => {
