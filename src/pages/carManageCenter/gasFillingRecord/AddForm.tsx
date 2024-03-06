@@ -341,7 +341,6 @@ const AddForm: React.FC<addFromProps> = (props) => {
                   controls={false}
                   precision={2}
                   style={{ width: '100%' }}
-                  disabled
                   placeholder="请输入"
                 />
               </Form.Item>
