@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-26 13:24:47
- * @LastEditTime: 2024-01-30 15:59:27
+ * @LastEditTime: 2024-03-07 16:12:23
  */
 import React, { useState, useEffect } from 'react';
 import { Result, Modal, Form, Input, message } from 'antd';
@@ -15,6 +15,7 @@ import { modifyPwd, logout, getEncryptKey, secretModifyPwd } from '@/services/Us
 import { removeLocal } from '@/utils/session';
 import { getAllDicts } from '@/services/System';
 import { encryption } from '@/utils/utils';
+import Footer from '@/components/Footer';
 
 export default function PageIndex() {
   const [form] = Form.useForm();
@@ -155,6 +156,7 @@ export default function PageIndex() {
           subTitle={<div style={{ fontSize: 32, color: '#000' }}>欢迎进入物流系统！</div>}
         />
       </div>
+      <Footer/>
       {/* <div className={styles.footerWarp}>
         <div className={styles.footerImg}>
           <img src={`${IMAGE_PATH}/logo.png`} alt="" />

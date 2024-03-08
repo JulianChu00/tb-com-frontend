@@ -2482,7 +2482,7 @@ function PigTable(props: any, ref: any) {
     type: 'pigSettlement',
   };
   const settleQueryProps = {
-    type: 'center',
+    type: 'pigCustomer',
     open,
     setOpen,
     handleReset,

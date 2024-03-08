@@ -297,7 +297,12 @@ export const SettleQuery = ({
                       onClick={() => {
                         handleDeleteParams(it);
                       }}
-                      style={{ position: 'absolute', top: '-5px', right: '-5px', color: 'red' }}
+                      style={{
+                        position: 'absolute',
+                        top: '-5px',
+                        right: index === queryString.split('，').length - 1 ? '-5px' : '8px',
+                        color: 'red',
+                      }}
                     />
                     <span
                       style={{
@@ -353,34 +358,38 @@ export const SettleQuery = ({
             settleTime: [moment().startOf('month'), moment()],
           }}
         >
-          <Row gutter={16}>
-            <Col span={24}>
-              <Form.Item name="dept" label="大区">
-                <Select
-                  style={{ width: '100%' }}
-                  placeholder="请选择"
-                  allowClear
-                  options={deptList}
-                  fieldNames={{ label: 'deptName', value: 'deptId' }}
-                  mode="multiple"
-                  showSearch={true}
-                  maxTagCount={4}
-                  optionFilterProp="children"
-                  filterOption={(input, option) =>
-                    (option?.deptName ?? '').toLowerCase().includes(input.toLowerCase())
-                  }
-                  onChange={(value, option) =>
-                    handleQueryString({
-                      title: '大区',
-                      inputType: 'select',
-                      label: 'deptName',
-                      data: option,
-                    })
-                  }
-                />
-              </Form.Item>
-            </Col>
-          </Row>
+          {['pigCarrier', 'feedCarrier', 'feedCustomer', 'pigCustomer'].includes(type) ? (
+            <Row gutter={16}>
+              <Col span={24}>
+                <Form.Item name="dept" label="大区">
+                  <Select
+                    style={{ width: '100%' }}
+                    placeholder="请选择"
+                    allowClear
+                    options={deptList}
+                    fieldNames={{ label: 'deptName', value: 'deptId' }}
+                    mode="multiple"
+                    showSearch={true}
+                    maxTagCount={4}
+                    optionFilterProp="children"
+                    filterOption={(input, option) =>
+                      (option?.deptName ?? '').toLowerCase().includes(input.toLowerCase())
+                    }
+                    onChange={(value, option) =>
+                      handleQueryString({
+                        title: '大区',
+                        inputType: 'select',
+                        label: 'deptName',
+                        data: option,
+                      })
+                    }
+                  />
+                </Form.Item>
+              </Col>
+            </Row>
+          ) : (
+            ''
+          )}
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item name="settleMonth" label="账期">
@@ -469,25 +478,28 @@ export const SettleQuery = ({
                 />
               </Form.Item>
             </Col>
-            <Col span={12}>
-              <Form.Item name="debitCreditInvoiceCode" label="借贷项发票编码">
-                <Input
-                  style={{ width: '100%' }}
-                  placeholder="请输入"
-                  allowClear
-                  onChange={(e) =>
-                    handleQueryString({
-                      title: '借贷项发票编码',
-                      inputType: 'input',
-                      label: '',
-                      data: e?.target?.value,
-                    })
-                  }
-                />
-              </Form.Item>
-            </Col>
-          </Row>
-          <Row gutter={16}>
+            {['pigCarrier', 'feedCarrier', 'pigCustomer', 'feedCustomer'].includes(type) ? (
+              <Col span={12}>
+                <Form.Item name="debitCreditInvoiceCode" label="借贷项发票编码">
+                  <Input
+                    style={{ width: '100%' }}
+                    placeholder="请输入"
+                    allowClear
+                    onChange={(e) =>
+                      handleQueryString({
+                        title: '借贷项发票编码',
+                        inputType: 'input',
+                        label: '',
+                        data: e?.target?.value,
+                      })
+                    }
+                  />
+                </Form.Item>
+              </Col>
+            ) : (
+              ''
+            )}
+
             <Col span={12}>
               <Form.Item name="loadingFarm" label="装货场">
                 {/* <Input
@@ -560,8 +572,7 @@ export const SettleQuery = ({
                 />
               </Form.Item>
             </Col>
-          </Row>
-          <Row gutter={16}>
+
             <Col span={12}>
               <Form.Item name="plateNumber" label="车牌号">
                 <Select
@@ -614,8 +625,7 @@ export const SettleQuery = ({
                 />
               </Form.Item>
             </Col>
-          </Row>
-          <Row gutter={16}>
+
             <Col span={12}>
               <Form.Item name="loadingTime" label="装货时间">
                 <DatePicker.RangePicker
@@ -648,8 +658,7 @@ export const SettleQuery = ({
                 />
               </Form.Item>
             </Col>
-          </Row>
-          <Row gutter={16}>
+
             <Col span={12}>
               <Form.Item name="stateDesc" label="选择节点">
                 <Select
@@ -691,36 +700,8 @@ export const SettleQuery = ({
                 />
               </Form.Item>
             </Col>
-          </Row>
-          <Row gutter={16}>
-            {type == 'region' ? (
-              <Col span={12}>
-                <Form.Item name="carTypeCodeList" label="车辆类型">
-                  <Select
-                    style={{ width: '100%' }}
-                    placeholder="请选择"
-                    options={carTypeList}
-                    allowClear
-                    fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
-                    mode="multiple"
-                    showSearch={true}
-                    maxTagCount={1}
-                    optionFilterProp="children"
-                    filterOption={(input, option) =>
-                      (option?.dictLabel ?? '').toLowerCase().includes(input.toLowerCase())
-                    }
-                    onChange={(value, option) =>
-                      handleQueryString({
-                        title: '车辆类型',
-                        inputType: 'select',
-                        label: 'dictLabel',
-                        data: option,
-                      })
-                    }
-                  />
-                </Form.Item>
-              </Col>
-            ) : (
+
+            {['pigCarrier', 'feedCarrier', 'pigCustomer', 'feedCustomer'].includes(type) ? (
               <Col span={12}>
                 <Form.Item name="carParentPropertyCodeList" label="车辆属性">
                   <Select
@@ -747,6 +728,8 @@ export const SettleQuery = ({
                   />
                 </Form.Item>
               </Col>
+            ) : (
+              ''
             )}
 
             <Col span={12}>
@@ -775,8 +758,6 @@ export const SettleQuery = ({
                 />
               </Form.Item>
             </Col>
-          </Row>
-          <Row gutter={16}>
             <Col span={12}>
               <Form.Item name="bizTypeCodeList" label="业务类型">
                 <Select
@@ -829,8 +810,6 @@ export const SettleQuery = ({
                 />
               </Form.Item>
             </Col>
-          </Row>
-          <Row gutter={16}>
             <Col span={12}>
               <Form.Item name="transportCreateTime" label="运输单时间">
                 <DatePicker.RangePicker
@@ -853,3 +832,14 @@ export const SettleQuery = ({
     </>
   );
 };
+
+// type:{
+//   pigCarrier,
+//   feedCarrier
+//   pigCustomer,
+//   feedCustomer,
+//   regionPigCarrier,
+//   regionFeedCarrier,
+//   regionPigCustomer,
+//   regionfeedCustomer,
+// }
