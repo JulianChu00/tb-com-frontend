@@ -228,7 +228,6 @@ function PigTable(props: any, ref: any) {
     getCarList({ pageNum: 1, pageSize: 999999, carStateCode: 1 }).then((res: any) => {
       if (res.success) {
         setCarCodeList(res.data || []);
-
       }
     });
   };
@@ -271,18 +270,46 @@ function PigTable(props: any, ref: any) {
       deptIdsStr: currentUserDepts.map((it) => it.deptId).join(','),
       pageNum: newPageNum || pageNum,
       pageSize: newPageSize || pageSize,
-      settleTimeStart: settleTime && moment(settleTime[0]).format('YYYY-MM-DD'),
-      settleTimeEnd: settleTime && moment(settleTime[1]).format('YYYY-MM-DD'),
-      stateOperateTimeStart: stateOperateTime && moment(stateOperateTime[0]).format('YYYY-MM-DD'),
-      stateOperateTimeEnd: stateOperateTime && moment(stateOperateTime[1]).format('YYYY-MM-DD'),
-      loadingTimeStart: loadingTime && moment(loadingTime[0]).format('YYYY-MM-DD'),
-      loadingTimeEnd: loadingTime && moment(loadingTime[1]).format('YYYY-MM-DD'),
-      settleMonthStart: settleMonth && moment(settleMonth[0]).format('YYYY-MM'),
-      settleMonthEnd: settleMonth && moment(settleMonth[1]).format('YYYY-MM'),
+      settleTimeStart:
+        Array.isArray(settleTime) && settleTime.length
+          ? moment(settleTime[0]).format('YYYY-MM-DD')
+          : '',
+      settleTimeEnd:
+        Array.isArray(settleTime) && settleTime.length
+          ? moment(settleTime[1]).format('YYYY-MM-DD')
+          : '',
+      loadingTimeStart:
+        Array.isArray(loadingTime) && loadingTime.length
+          ? moment(loadingTime[0]).format('YYYY-MM-DD')
+          : '',
+      loadingTimeEnd:
+        Array.isArray(loadingTime) && loadingTime.length
+          ? moment(loadingTime[1]).format('YYYY-MM-DD')
+          : '',
+      settleMonthStart:
+        Array.isArray(settleMonth) && settleMonth.length
+          ? moment(settleMonth[0]).format('YYYY-MM')
+          : '',
+      settleMonthEnd:
+        Array.isArray(settleMonth) && settleMonth.length
+          ? moment(settleMonth[1]).format('YYYY-MM')
+          : '',
+      stateOperateTimeStart:
+        Array.isArray(stateOperateTime) && stateOperateTime.length
+          ? moment(stateOperateTime[0]).format('YYYY-MM-DD')
+          : '',
+      stateOperateTimeEnd:
+        Array.isArray(stateOperateTime) && stateOperateTime.length
+          ? moment(stateOperateTime[1]).format('YYYY-MM-DD')
+          : '',
       transportCreateTimeStart:
-        transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
+        Array.isArray(transportCreateTime) && transportCreateTime.length
+          ? moment(transportCreateTime[0]).format('YYYY-MM-DD')
+          : '',
       transportCreateTimeEnd:
-        transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
+        Array.isArray(transportCreateTime) && transportCreateTime.length
+          ? moment(transportCreateTime[1]).format('YYYY-MM-DD')
+          : '',
       specialSwitch:
         Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
       paymentFlag,

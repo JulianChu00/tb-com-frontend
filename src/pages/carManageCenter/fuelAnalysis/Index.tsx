@@ -498,9 +498,10 @@ export default function Index() {
       ellipsis: true,
       align: 'right',
       hideInTable: hideColumns(displayColumns, 'fuelVolumeLast'),
-      render: (_, { fuelVolumeImport, fuelVolumeCorrect }) => {
+      render: (_, { fuelVolumeLast }) => {
         return (
-          <span>{limitTwoDecimal(Number(fuelVolumeImport) + Number(fuelVolumeCorrect) ?? 0)}</span>
+          // <span>{limitTwoDecimal(Number(fuelVolumeImport) + Number(fuelVolumeCorrect) ?? 0)}</span>
+          <span>{limitTwoDecimal(Number(fuelVolumeLast))}</span>
         );
       },
     },
@@ -1270,34 +1271,89 @@ export default function Index() {
               isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
             };
           }
+          // 加油量当月消费=加油油量人工导入-尾气处理液+月初油量-月末油量
+          // 百公里油耗=加油量当月消费/码表公里数
+          if (name === 'fuelVolumeImport') {
+            const sumData = +(
+              Number(val) -
+              Number(item.tailGasTreatmentVolume) +
+              Number(item.fuelVolumeBegin) -
+              Number(item.fuelVolumeEnd)
+            ).toFixed(2);
+            return {
+              ...item,
+              [name]: val,
+              fuelVolumeLast: sumData,
+              fuelConsumption100: item.mileage
+                ? (Number(sumData) / Number(item.mileage)).toFixed(2)
+                : 0,
+              isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
+            };
+          }
+          if (name === 'fuelVolumeBegin') {
+            const sumData = +(
+              Number(item.fuelVolumeImport) -
+              Number(item.tailGasTreatmentVolume) +
+              Number(val) -
+              Number(item.fuelVolumeEnd)
+            ).toFixed(2);
+            return {
+              ...item,
+              [name]: val,
+              fuelVolumeLast: sumData,
+              fuelConsumption100: item.mileage
+                ? (Number(sumData) / Number(item.mileage)).toFixed(2)
+                : 0,
+
+              isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
+            };
+          }
+          if (name === 'fuelVolumeEnd') {
+            const sumData = +(
+              Number(item.fuelVolumeImport) -
+              Number(item.tailGasTreatmentVolume) +
+              Number(item.fuelVolumeBegin) -
+              Number(val)
+            ).toFixed(2);
+            return {
+              ...item,
+              [name]: val,
+              fuelVolumeLast: sumData,
+              fuelConsumption100: item.mileage
+                ? (Number(sumData) / Number(item.mileage)).toFixed(2)
+                : 0,
+
+              isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
+            };
+          }
           // 所有需要再次参与计算的项，都需要实时修改 tableData 里的值
           // 否则只需要在column里进行前端计算，不必修改tableData里的值，保存后 后端会重新计算
-          if (name === 'fuelVolumeImport') {
-            // 修改加油油量-人工导入 实时计算加油油量-当月消费
-            return {
-              ...item,
-              [name]: val,
-              fuelVolumeLast: +(
-                Number(val) +
-                Number(item.fuelVolumeCorrect ?? 0) -
-                Number(item.tailGasTreatmentVolume)
-              ).toFixed(2),
-              isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
-            };
-          }
-          if (name === 'fuelVolumeCorrect') {
-            // 修改加油油量-调整 实时计算加油油量-当月消费
-            return {
-              ...item,
-              [name]: val,
-              fuelVolumeLast: +(
-                Number(item.fuelVolumeImport ?? 0) +
-                Number(val) -
-                Number(item.tailGasTreatmentVolume)
-              ).toFixed(2),
-              isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
-            };
-          }
+          // if (name === 'fuelVolumeImport') {
+          //   // 修改加油油量-人工导入 实时计算加油油量-当月消费
+          //   return {
+          //     ...item,
+          //     [name]: val,
+          //     fuelVolumeLast: +(
+          //       Number(val) +
+          //       Number(item.fuelVolumeCorrect ?? 0) -
+          //       Number(item.tailGasTreatmentVolume)
+          //     ).toFixed(2),
+          //     isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
+          //   };
+          // }
+          // if (name === 'fuelVolumeCorrect') {
+          //   // 修改加油油量-调整 实时计算加油油量-当月消费
+          //   return {
+          //     ...item,
+          //     [name]: val,
+          //     fuelVolumeLast: +(
+          //       Number(item.fuelVolumeImport ?? 0) +
+          //       Number(val) -
+          //       Number(item.tailGasTreatmentVolume)
+          //     ).toFixed(2),
+          //     isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
+          //   };
+          // }
           if (name === 'mileageBegin') {
             // 修改月初公里数 实时计算码表公里数
             return {
@@ -1308,7 +1364,6 @@ export default function Index() {
             };
           }
           if (name === 'mileageEnd') {
-            console.log(val, item);
             // 修改月末公里数 实时计算码表公里数
             return {
               ...item,
