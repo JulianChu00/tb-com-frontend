@@ -29,6 +29,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
   const [attaFlieList, setAttaFlieList] = useState([]);
   const [imgVisible, setImgVisible] = useState(false); //加油图片预览
   const [imgIds, setImgIds] = useState([]); // 展示加油量图片
+  const [cardNo, setCardNo] = useState(''); // 卡号
 
   const getInfo = () => {
     getFuelRecordInfo({
@@ -47,7 +48,9 @@ const AddForm: React.FC<addFromProps> = (props) => {
           afterRefuelFileList, //加油后
           displayRefuelFileList, //加油机
           fileList, //其他
+          cardNo,
         } = res.data;
+        setCardNo(cardNo);
         const beforeList = beforeRefuelFileList
           ? beforeRefuelFileList.map((it) => {
               return {
@@ -143,6 +146,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
       displayRefuelAttachmentIds,
       attachmentIds,
       modifySource: 2, //(1:手机端 2：pc端)"
+      cardNo,
     };
     setLoading(true);
     editFuelRecord(params).then((res: any) => {
@@ -339,6 +343,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                   precision={2}
                   style={{ width: '100%' }}
                   placeholder="请输入"
+                  disabled={pageType === 'view'}
                 />
               </Form.Item>
             </Col>
@@ -492,14 +497,18 @@ const AddForm: React.FC<addFromProps> = (props) => {
               </Form.Item>
             </Col>
           </Row>
-          <div className={styles.flexBox}>
-            <Button onClick={handleCancel} style={{ marginRight: 5 }}>
-              取消
-            </Button>
-            <Button loading={loading} type="primary" htmlType="submit">
-              保存
-            </Button>
-          </div>
+          {pageType === 'view' ? (
+            ''
+          ) : (
+            <div className={styles.flexBox}>
+              <Button onClick={handleCancel} style={{ marginRight: 5 }}>
+                取消
+              </Button>
+              <Button loading={loading} type="primary" htmlType="submit">
+                保存
+              </Button>
+            </div>
+          )}
         </Form>
       </Modal>
     </>
