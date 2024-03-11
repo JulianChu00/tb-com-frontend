@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-03-05 09:29:22
+ * @LastEditTime: 2024-03-06 16:00:33
  */
 import env from './env';
 import dingEnv from './dingEnv';
@@ -2477,6 +2477,12 @@ export const fuelAnalysisDisplayColumns = [
     exportTitle: '加油油量-系统计算',
   },
   {
+    key: 'tailGasTreatmentVolume',
+    title: '尾气处理液数量',
+    description: '',
+    exportTitle: '尾气处理液',
+  },
+  {
     key: 'fuelVolumeDiff',
     title: '加油量差值',
     description: '',
@@ -2554,6 +2560,13 @@ export const fuelAnalysisDisplayColumns = [
     description: '',
     exportTitle: '油价',
   },
+  {
+    key: 'tailGasTreatmentAmount',
+    title: '尾气处理液金额',
+    description: '',
+    exportTitle: '油价',
+  },
+
   {
     key: 'petroChinaAmountImport',
     title: '中石油消费金额-人工导入',
@@ -2863,6 +2876,7 @@ export const FUELANALYSIS_EXPORT_COMMON = [
   '月结对账余额',
   '月结对账累计金额',
   '月初油量',
+  '尾气处理液数量',
   '加油油量-人工导入',
   '加油油量-系统计算',
   '加油量差值',
@@ -2878,6 +2892,7 @@ export const FUELANALYSIS_EXPORT_COMMON = [
   '码表公里数',
   '百公里油耗',
   '油价',
+  '尾气处理液金额',
   '中石油消费金额-人工导入',
   '中石油消费金额-系统计算',
   '中石油消费金额-调整',

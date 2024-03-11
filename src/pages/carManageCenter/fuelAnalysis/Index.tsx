@@ -355,6 +355,18 @@ export default function Index() {
         return <span>{limitTwoDecimal(fuelVolumeBegin ?? 0)}</span>;
       },
     },
+    {
+      title: '尾气处理液数量',
+      key: 'tailGasTreatmentVolume',
+      dataIndex: 'tailGasTreatmentVolume',
+      search: false,
+      align: 'center',
+      width: 90,
+      hideInTable: hideColumns(displayColumns, 'tailGasTreatmentVolume'),
+      render: (_, { tailGasTreatmentVolume }) => {
+        return <span>{limitTwoDecimal(tailGasTreatmentVolume ?? 0)}</span>;
+      },
+    },
 
     {
       title: (
@@ -412,6 +424,7 @@ export default function Index() {
         return <span>{limitTwoDecimal(fuelVolumeCalc ?? 0)}</span>;
       },
     },
+
     {
       title: '加油量差值',
       key: 'fuelVolumeDiff',
@@ -723,6 +736,18 @@ export default function Index() {
       hideInTable: hideColumns(displayColumns, 'fuelPrice'),
       render: (_, { fuelPrice }) => {
         return <span>{limitTwoDecimal(fuelPrice ?? 0)}</span>;
+      },
+    },
+    {
+      title: '尾气处理液金额',
+      key: 'tailGasTreatmentAmount',
+      search: false,
+      dataIndex: 'tailGasTreatmentAmount',
+      width: 120,
+      align: 'right',
+      hideInTable: hideColumns(displayColumns, 'tailGasTreatmentAmount'),
+      render: (text: string, { tailGasTreatmentAmount, id }: any) => {
+        return <span>{limitTwoDecimal(tailGasTreatmentAmount ?? 0)}</span>;
       },
     },
     {
@@ -1252,7 +1277,11 @@ export default function Index() {
             return {
               ...item,
               [name]: val,
-              fuelVolumeLast: +(Number(val) + Number(item.fuelVolumeCorrect ?? 0)).toFixed(2),
+              fuelVolumeLast: +(
+                Number(val) +
+                Number(item.fuelVolumeCorrect ?? 0) -
+                Number(item.tailGasTreatmentVolume)
+              ).toFixed(2),
               isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
             };
           }
@@ -1261,7 +1290,11 @@ export default function Index() {
             return {
               ...item,
               [name]: val,
-              fuelVolumeLast: +(Number(item.fuelVolumeImport ?? 0) + Number(val)).toFixed(2),
+              fuelVolumeLast: +(
+                Number(item.fuelVolumeImport ?? 0) +
+                Number(val) -
+                Number(item.tailGasTreatmentVolume)
+              ).toFixed(2),
               isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
             };
           }
@@ -1597,6 +1630,7 @@ export default function Index() {
     fuelVolumeBegin,
     fuelVolumeImport,
     fuelVolumeCalc,
+    tailGasTreatmentVolume,
     fuelVolumeDiff,
     fuelVolumeCorrect,
     fuelVolumeLast,
@@ -1606,6 +1640,7 @@ export default function Index() {
     mileage,
     fuelConsumption100,
     fuelPrice,
+    tailGasTreatmentAmount,
     petroChinaAmountImport,
     petroChinaAmountCalc,
     petroChinaAmountCorrect,
@@ -1653,10 +1688,15 @@ export default function Index() {
         hideInTable: hideColumns(displayColumns, 'fuelVolumeBegin'),
       },
       {
+        value: tailGasTreatmentVolume ?? '-',
+        hideInTable: hideColumns(displayColumns, 'tailGasTreatmentVolume'),
+      },
+      {
         value: fuelVolumeImport ?? '-',
         hideInTable: hideColumns(displayColumns, 'fuelVolumeImport'),
       },
       { value: fuelVolumeCalc ?? '-', hideInTable: hideColumns(displayColumns, 'fuelVolumeCalc') },
+
       { value: fuelVolumeDiff ?? '-', hideInTable: hideColumns(displayColumns, 'fuelVolumeDiff') },
       {
         value: fuelVolumeCorrect ?? '-',
@@ -1706,6 +1746,11 @@ export default function Index() {
         value: limitTwoDecimal(fuelPrice ?? 0),
         hideInTable: hideColumns(displayColumns, 'fuelPrice'),
       },
+      {
+        value: limitTwoDecimal(tailGasTreatmentAmount ?? 0),
+        hideInTable: hideColumns(displayColumns, 'tailGasTreatmentAmount'),
+      },
+
       {
         value: limitTwoDecimal(petroChinaAmountImport ?? 0),
         hideInTable: hideColumns(displayColumns, 'petroChinaAmountImport'),
@@ -1958,20 +2003,14 @@ export default function Index() {
         ]}
         headerTitle={
           <Space>
-            <Button
+            {/* <Button
               key="edit"
               type="primary"
               onClick={handleImport}
-              //   disabled={selectRowKeys && selectRowKeys.length === 1}
             >
               导入月度分析基础数据
-            </Button>
-            <Button
-              key="save"
-              type="primary"
-              onClick={handleSaveSecondShowConfirm}
-              //   disabled={selectRowKeys && selectRowKeys.length === 1}
-            >
+            </Button> */}
+            <Button key="save" type="primary" onClick={handleSaveSecondShowConfirm}>
               保存数据
             </Button>
             <Button

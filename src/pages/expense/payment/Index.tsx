@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-07-11 14:49:42
- * @LastEditTime: 2024-02-02 13:59:53
+ * @LastEditTime: 2024-03-08 11:04:01
  */
 import React, { useState, useRef, useEffect } from 'react';
 import { GridContent } from '@ant-design/pro-layout';
@@ -13,7 +13,7 @@ import {
   IssuesCloseOutlined,
 } from '@ant-design/icons';
 import styles from '../expenseStyle.less';
-import { Button, message, Modal, Radio, Space, Tag, Tooltip } from 'antd';
+import { Button, Form, message, Modal, Radio, Space, Tag, Tooltip } from 'antd';
 import ProTable, { ActionType, ProFormInstance } from '@ant-design/pro-table';
 import UploadFileModal from '@/components/Upload/UploadFileModal';
 import moment from 'moment';
@@ -29,6 +29,7 @@ import {
 } from '@/services/Expense';
 import { PAGE_PROPS } from '@/utils/common';
 import { LoadingG } from '@/components/Loading';
+import { QueryDrawer } from './components/QueryDrawer';
 // 数据状态
 export const dataStatusList = {
   '0': '全部',
@@ -72,6 +73,8 @@ export default function Index() {
   const [confirmLoading, setConfirmLoading] = useState(false); // 确定按钮
   const ref = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
+  const [queryDrawerForm] = Form.useForm();
+  const [open, setOpen] = useState(false);
 
   const columns = [
     {
@@ -323,7 +326,7 @@ export default function Index() {
     },
   ];
   const downLoadData = () => {
-    const formParams = formRef?.current?.getFieldsValue();
+    const formParams = queryDrawerForm?.getFieldsValue();
     const { createTime, dataStatus, ...rest } = formParams;
     let newParams = {
       pageNum: 1,
@@ -333,10 +336,10 @@ export default function Index() {
       endTime: createTime ? getFormatDate(createTime[1], 'YYYY-MM-DD') : '',
       ...rest,
     };
-    if(selectedRowKeys && selectedRowKeys.length){
-      newParams={
-        idList:selectedRowKeys
-      }
+    if (selectedRowKeys && selectedRowKeys.length) {
+      newParams = {
+        idList: selectedRowKeys,
+      };
     }
     setExportLoading(true);
     exportData(
@@ -344,12 +347,12 @@ export default function Index() {
       { ...newParams },
       setExportLoading,
       `付款单数据-${getCurrentDate('MMDD')}.xlsx`,
-      'post'
+      'post',
     );
   };
   // 导出清单及明细
   const downLoadDetail = () => {
-    const formParams = formRef?.current?.getFieldsValue();
+    const formParams = queryDrawerForm?.getFieldsValue();
     const { createTime, dataStatus, ...rest } = formParams;
     let newParams = {
       pageNum: 1,
@@ -359,10 +362,10 @@ export default function Index() {
       endTime: createTime ? getFormatDate(createTime[1], 'YYYY-MM-DD') : '',
       ...rest,
     };
-    if(selectedRowKeys && selectedRowKeys.length){
-      newParams={
-        idList:selectedRowKeys
-      }
+    if (selectedRowKeys && selectedRowKeys.length) {
+      newParams = {
+        idList: selectedRowKeys,
+      };
     }
     setExportLoading(true);
     exportData(
@@ -370,7 +373,7 @@ export default function Index() {
       { ...newParams },
       setExportLoading,
       `付款清单明细-${getCurrentDate('MMDD')}.xlsx`,
-      'post'
+      'post',
     );
   };
   const onChange = (file: any) => {
@@ -484,6 +487,11 @@ export default function Index() {
       }
     });
   };
+  // 重置列表
+  const handleReset = () => {
+    queryDrawerForm?.resetFields();
+    refreshData();
+  };
 
   const rowSelection = {
     selectedRowKeys,
@@ -510,12 +518,21 @@ export default function Index() {
     selectedId,
     setDetailModalVisible,
   };
+  const QueryDrawerProps = {
+    open,
+    setOpen,
+    handleReset,
+    queryDrawerForm,
+    refreshData,
+  };
   return (
     <GridContent>
       <LoadingG show={confirmLoading} tip="OA接口请求中..." />
       {uploadModalVisible ? <UploadFileModal {...uploadProps} /> : ''}
       {payModalVisible ? <PayModal {...payModalProps} /> : ''}
       {detailModalVisible ? <DetailModal {...detailModalProps} /> : ''}
+      {/* 查询抽屉 */}
+      <QueryDrawer {...QueryDrawerProps} />
       <ProTable
         columns={columns}
         className={styles.paymentTable}
@@ -530,9 +547,7 @@ export default function Index() {
           return item;
         }}
         scroll={{ x: 1000 }}
-        search={{
-          defaultCollapsed: false, //默认是否关闭 false:默认展开
-        }}
+        search={false}
         rowSelection={rowSelection}
         headerTitle={
           <Space>
@@ -610,7 +625,9 @@ export default function Index() {
           ...PAGE_PROPS,
         }}
         request={(params) => {
-          const { pageSize, current, createTime, dataStatus, auditStatus, ...rest } = params;
+          const { pageSize, current } = params;
+          const formParams = queryDrawerForm?.getFieldsValue();
+          const { createTime, dataStatus, auditStatus, ...rest } = formParams;
           const newParams = {
             pageNum: current,
             pageSize,

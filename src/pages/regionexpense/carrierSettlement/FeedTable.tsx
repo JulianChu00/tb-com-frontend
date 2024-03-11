@@ -3,11 +3,11 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2024-03-05 09:09:16
+ * @LastEditTime: 2024-03-07 13:38:32
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import type { InputRef } from 'antd';
-import { DatePicker, Table } from 'antd';
+import { DatePicker, Form, Table } from 'antd';
 import type { BaseSelectRef } from 'rc-select';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Spin, Input, Space } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
@@ -71,6 +71,7 @@ import {
 import type { DataType } from '@/type';
 import { getAllLevelLoadingFactory } from '@/services/Common';
 import { TransferItem } from 'antd/lib/transfer';
+import { SettleQuery } from '@/components/SettleQuery';
 
 const align = 'center';
 
@@ -118,6 +119,7 @@ function FeedTable(props: any, ref: any) {
   const { initialState } = useModel('@@initialState');
   const currentUser = initialState?.currentUser;
   const currentUserRole = currentUser.roles || [];
+  const [settleQueryForm] = Form.useForm();
 
   const isOperate = !getRolesAuthority(currentUserRole, DEFAULT_ROLE); //给大区的调度员和物流经理可以查看导出，但是不能编辑
 
@@ -132,7 +134,7 @@ function FeedTable(props: any, ref: any) {
   const [companyList, setCompanyList] = useState([]); // 所属公司下拉
   const [allCarrier, setAllCarrier] = useState([]); // 运费所属公司，下拉
   const [initTableData, setInitTableData] = useState<[]>([]); //初始化获取的表格数据
-  const [carCodeList, setCarCodeList] = useState({}); //车牌号下拉
+  const [carCodeList, setCarCodeList] = useState(); //车牌号下拉
   const [loading, setLoading] = useState(false); //表格Loading
   const [tableData, setTableData] = useState<DataType[]>([]); //表格数据
   const [totalRow, setTotalRow] = useState<DataType[]>([]); //合计行数据
@@ -156,6 +158,8 @@ function FeedTable(props: any, ref: any) {
   const [location, setLocation] = useState({ pathname: '', query: {} });
   const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
   const [targetKeys, setTargetKeys] = useState([]);
+  const [open, setOpen] = useState(false);
+
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
     pageNum: 1,
@@ -209,7 +213,8 @@ function FeedTable(props: any, ref: any) {
   };
 
   const getQueryParams = (pageProps?: any) => {
-    const formParams = formRef?.current?.getFieldsValue() || {};
+    const formParams = settleQueryForm?.getFieldsValue() || {};
+
     // 查询条件删除前后多余空格
     for (const key in formParams) {
       formParams[key] =
@@ -242,18 +247,46 @@ function FeedTable(props: any, ref: any) {
 
       pageNum: newPageNum || pageNum,
       pageSize: newPageSize || pageSize,
-      settleTimeStart: settleTime && moment(settleTime[0]).format('YYYY-MM-DD'),
-      settleTimeEnd: settleTime && moment(settleTime[1]).format('YYYY-MM-DD'),
-      loadingTimeStart: loadingTime && moment(loadingTime[0]).format('YYYY-MM-DD'),
-      loadingTimeEnd: loadingTime && moment(loadingTime[1]).format('YYYY-MM-DD'),
-      settleMonthStart: settleMonth && moment(settleMonth[0]).format('YYYY-MM'),
-      settleMonthEnd: settleMonth && moment(settleMonth[1]).format('YYYY-MM'),
-      stateOperateTimeStart: stateOperateTime && moment(stateOperateTime[0]).format('YYYY-MM-DD'),
-      stateOperateTimeEnd: stateOperateTime && moment(stateOperateTime[1]).format('YYYY-MM-DD'),
+      settleTimeStart:
+        Array.isArray(settleTime) && settleTime.length
+          ? moment(settleTime[0]).format('YYYY-MM-DD')
+          : '',
+      settleTimeEnd:
+        Array.isArray(settleTime) && settleTime.length
+          ? moment(settleTime[1]).format('YYYY-MM-DD')
+          : '',
+      loadingTimeStart:
+        Array.isArray(loadingTime) && loadingTime.length
+          ? moment(loadingTime[0]).format('YYYY-MM-DD')
+          : '',
+      loadingTimeEnd:
+        Array.isArray(loadingTime) && loadingTime.length
+          ? moment(loadingTime[1]).format('YYYY-MM-DD')
+          : '',
+      settleMonthStart:
+        Array.isArray(settleMonth) && settleMonth.length
+          ? moment(settleMonth[0]).format('YYYY-MM')
+          : '',
+      settleMonthEnd:
+        Array.isArray(settleMonth) && settleMonth.length
+          ? moment(settleMonth[1]).format('YYYY-MM')
+          : '',
+      stateOperateTimeStart:
+        Array.isArray(stateOperateTime) && stateOperateTime.length
+          ? moment(stateOperateTime[0]).format('YYYY-MM-DD')
+          : '',
+      stateOperateTimeEnd:
+        Array.isArray(stateOperateTime) && stateOperateTime.length
+          ? moment(stateOperateTime[1]).format('YYYY-MM-DD')
+          : '',
       transportCreateTimeStart:
-        transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
+        Array.isArray(transportCreateTime) && transportCreateTime.length
+          ? moment(transportCreateTime[0]).format('YYYY-MM-DD')
+          : '',
       transportCreateTimeEnd:
-        transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
+        Array.isArray(transportCreateTime) && transportCreateTime.length
+          ? moment(transportCreateTime[1]).format('YYYY-MM-DD')
+          : '',
       paymentFlag,
       calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
       // costCenter: costCenter && costCenter.map((val: any) => val.label)?.toString(),
@@ -294,19 +327,14 @@ function FeedTable(props: any, ref: any) {
   const queryCarCodeList = () => {
     getCarList({ pageNum: 1, pageSize: 999999, carStateCode: 1 }).then((res: any) => {
       if (res.success) {
-        const newObj = {};
-        res.data.map((item: any) => {
-          newObj[item.plateNumber] = {
-            text: `${item.plateNumber}`,
-          };
-        });
-        setCarCodeList(newObj);
+        setCarCodeList(res.data || []);
       }
     });
   };
   // 重置列表
   const handleReset = () => {
-    tableRef?.current?.reset();
+    settleQueryForm?.resetFields();
+
     setLoadingFarm([]);
     setUnloadingFarm([]);
     handlePageParams({
@@ -357,7 +385,8 @@ function FeedTable(props: any, ref: any) {
   }, []);
   useEffect(() => {
     if (from) {
-      formRef?.current?.setFieldsValue({ stateDesc: stateCodeList?.split(','), settleNo });
+      settleQueryForm?.setFieldsValue({ stateDesc: stateCodeList?.split(','), settleNo });
+
       replaceRouteUrl();
     }
     refreshData();
@@ -445,7 +474,7 @@ function FeedTable(props: any, ref: any) {
 
   // 综合部、财务部、上传sap参数组织
   const getSubmitParams = (record?: DataType) => {
-    const formParams = formRef?.current?.getFieldsValue() || {};
+    const formParams = settleQueryForm?.getFieldsValue() || {};
     // 查询条件删除前后多余空格
     for (const key in formParams) {
       formParams[key] =
@@ -2411,6 +2440,25 @@ function FeedTable(props: any, ref: any) {
     formLabel: '吨位运费',
     formName: 'tonnageFreight',
   };
+  const settleQueryProps = {
+    type: 'regionFeedCarrier',
+    open,
+    setOpen,
+    handleReset,
+    handleSubmit,
+    settleQueryForm,
+    carCodeList,
+    allCarrier,
+    stateDescList,
+    carTypeList,
+    carSubAttributeList,
+    orderTypeList,
+    companyList,
+    carAttributeList,
+    setUnloadingFarm,
+    setLoadingFarm,
+    refreshData,
+  };
   return (
     <GridContent>
       {/* 离开承运商结算页面提示是否保存 */}
@@ -2441,6 +2489,8 @@ function FeedTable(props: any, ref: any) {
       {/* 人工计算 */}
       {manualCalculationVisible ? <ManualCalculationModal {...manualCalculationProps} /> : ''}
       {/* 选择成本中心 */}
+      {/* 抽屉筛选 */}
+      <SettleQuery {...settleQueryProps} />
       <Modal
         title="选择成本中心"
         visible={costModalOpen}
@@ -2536,11 +2586,7 @@ function FeedTable(props: any, ref: any) {
           />,
         ]}
         rowKey="id"
-        search={{
-          defaultCollapsed: true,
-          span: 6,
-          labelWidth: 110,
-        }}
+        search={false}
         onSubmit={handleSubmit}
         onReset={handleReset}
         onRow={(record) => {

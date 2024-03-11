@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-05-09 09:16:37
- * @LastEditTime: 2024-02-01 11:34:45
+ * @LastEditTime: 2024-03-07 16:16:31
  */
 import { useIntl } from 'umi';
 import { DefaultFooter } from '@ant-design/pro-layout';
@@ -63,7 +63,7 @@ const Footer: React.FC = () => {
   };
 
   return (
-    <div style={{ textAlign: 'center', color: 'rgba(0,0,0,.45)' }}>
+    <div className={styles.footerWarp}>
       <Modal
         title="更新日志"
         visible={showModal}
