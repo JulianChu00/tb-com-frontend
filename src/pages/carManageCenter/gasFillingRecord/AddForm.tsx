@@ -343,6 +343,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                   precision={2}
                   style={{ width: '100%' }}
                   placeholder="请输入"
+                  disabled={pageType === 'view'}
                 />
               </Form.Item>
             </Col>
@@ -496,14 +497,18 @@ const AddForm: React.FC<addFromProps> = (props) => {
               </Form.Item>
             </Col>
           </Row>
-          <div className={styles.flexBox}>
-            <Button onClick={handleCancel} style={{ marginRight: 5 }}>
-              取消
-            </Button>
-            <Button loading={loading} type="primary" htmlType="submit">
-              保存
-            </Button>
-          </div>
+          {pageType === 'view' ? (
+            ''
+          ) : (
+            <div className={styles.flexBox}>
+              <Button onClick={handleCancel} style={{ marginRight: 5 }}>
+                取消
+              </Button>
+              <Button loading={loading} type="primary" htmlType="submit">
+                保存
+              </Button>
+            </div>
+          )}
         </Form>
       </Modal>
     </>
