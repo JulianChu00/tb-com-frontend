@@ -29,6 +29,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
   const [attaFlieList, setAttaFlieList] = useState([]);
   const [imgVisible, setImgVisible] = useState(false); //加油图片预览
   const [imgIds, setImgIds] = useState([]); // 展示加油量图片
+  const [cardNo, setCardNo] = useState(''); // 卡号
 
   const getInfo = () => {
     getFuelRecordInfo({
@@ -47,7 +48,9 @@ const AddForm: React.FC<addFromProps> = (props) => {
           afterRefuelFileList, //加油后
           displayRefuelFileList, //加油机
           fileList, //其他
+          cardNo,
         } = res.data;
+        setCardNo(cardNo);
         const beforeList = beforeRefuelFileList
           ? beforeRefuelFileList.map((it) => {
               return {
@@ -143,6 +146,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
       displayRefuelAttachmentIds,
       attachmentIds,
       modifySource: 2, //(1:手机端 2：pc端)"
+      cardNo,
     };
     setLoading(true);
     editFuelRecord(params).then((res: any) => {
