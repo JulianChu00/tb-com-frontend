@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2024-03-06 11:17:17
+ * @LastEditTime: 2024-03-07 10:48:15
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Form, InputRef } from 'antd';
@@ -221,18 +221,46 @@ function FeedTable(props: any, ref: any) {
       deptIdsStr: dept ? dept.toString() : '',
       pageNum: newPageNum || pageNum,
       pageSize: newPageSize || pageSize,
-      settleTimeStart: settleTime && moment(settleTime[0]).format('YYYY-MM-DD'),
-      settleTimeEnd: settleTime && moment(settleTime[1]).format('YYYY-MM-DD'),
-      stateOperateTimeStart: stateOperateTime && moment(stateOperateTime[0]).format('YYYY-MM-DD'),
-      stateOperateTimeEnd: stateOperateTime && moment(stateOperateTime[1]).format('YYYY-MM-DD'),
-      loadingTimeStart: loadingTime && moment(loadingTime[0]).format('YYYY-MM-DD'),
-      loadingTimeEnd: loadingTime && moment(loadingTime[1]).format('YYYY-MM-DD'),
-      settleMonthStart: settleMonth && moment(settleMonth[0]).format('YYYY-MM'),
-      settleMonthEnd: settleMonth && moment(settleMonth[1]).format('YYYY-MM'),
-      transportCreateTimeStart:
-        transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
-      transportCreateTimeEnd:
-        transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
+      settleTimeStart:
+      Array.isArray(settleTime) && settleTime.length
+        ? moment(settleTime[0]).format('YYYY-MM-DD')
+        : '',
+    settleTimeEnd:
+      Array.isArray(settleTime) && settleTime.length
+        ? moment(settleTime[1]).format('YYYY-MM-DD')
+        : '',
+    stateOperateTimeStart:
+      Array.isArray(stateOperateTime) && stateOperateTime.length
+        ? moment(stateOperateTime[0]).format('YYYY-MM-DD')
+        : '',
+    stateOperateTimeEnd:
+      Array.isArray(stateOperateTime) && stateOperateTime.length
+        ? moment(stateOperateTime[1]).format('YYYY-MM-DD')
+        : '',
+    loadingTimeStart:
+      Array.isArray(loadingTime) && loadingTime.length
+        ? moment(loadingTime[0]).format('YYYY-MM-DD')
+        : '',
+    loadingTimeEnd:
+      Array.isArray(loadingTime) && loadingTime.length
+        ? moment(loadingTime[1]).format('YYYY-MM-DD')
+        : '',
+    settleMonthStart:
+      Array.isArray(settleMonth) && settleMonth.length
+        ? moment(settleMonth[0]).format('YYYY-MM')
+        : '',
+    settleMonthEnd:
+      Array.isArray(settleMonth) && settleMonth.length
+        ? moment(settleMonth[1]).format('YYYY-MM')
+        : '',
+    transportCreateTimeStart:
+      Array.isArray(transportCreateTime) && transportCreateTime.length
+        ? moment(transportCreateTime[0]).format('YYYY-MM-DD')
+        : '',
+    transportCreateTimeEnd:
+      Array.isArray(transportCreateTime) && transportCreateTime.length
+        ? moment(transportCreateTime[1]).format('YYYY-MM-DD')
+        : '',
       specialSwitch:
         Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
       calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
@@ -486,7 +514,7 @@ function FeedTable(props: any, ref: any) {
     //   loadingFarm: loadingFarmValue ? loadingFarm?.slice(-1)?.[0]?.label : undefined,
     //   unloadingFarm: unloadingFarmValue ? unloadingFarm?.slice(-1)?.[0]?.label : undefined,
     // };
-    const queryParams=getQueryParams()
+    const queryParams = getQueryParams();
     for (const key in combinationParams) {
       const paramsItem = formParams[combinationParams[key]];
       queryParams[key] = paramsItem || [];
@@ -2280,7 +2308,7 @@ function FeedTable(props: any, ref: any) {
     formName: 'tonnageFreight',
   };
   const settleQueryProps = {
-    type: 'center',
+    type: 'feedCarrier',
     open,
     setOpen,
     handleReset,
@@ -2296,6 +2324,7 @@ function FeedTable(props: any, ref: any) {
     carAttributeList,
     setUnloadingFarm,
     setLoadingFarm,
+    refreshData,
   };
   return (
     <GridContent>
@@ -2390,7 +2419,6 @@ function FeedTable(props: any, ref: any) {
             getSubmitParams={getSubmitParams}
             fromType="feedCarrier"
             refreshData={refreshData}
-
           />
         }
         toolBarRender={() => [
