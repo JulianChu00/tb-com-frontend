@@ -367,21 +367,22 @@ const Index = (props) => {
         request={(params) => {
           setLoading(true);
           const formParams = { ...formRef?.current?.getFieldsValue() };
-          if (formParams.applyDate) {
-            formParams.submitTimeStart =
-              getFormatDate(formParams.applyDate[0], 'YYYY-MM-DD') + ' 00:00:00';
-            formParams.submitTimeEnd =
-              getFormatDate(formParams.applyDate[1], 'YYYY-MM-DD') + ' 23:59:59';
+          const { applyDate, reviewDate, ...rest } = formParams;
+          let queryParams = {
+            ...rest,
+            pageNum: params.current ? params.current : 0,
+            pageSize: params.pageSize ? params.pageSize : 20,
+          };
+          if (applyDate) {
+            queryParams.submitTimeStart = getFormatDate(applyDate[0], 'YYYY-MM-DD') + ' 00:00:00';
+            queryParams.submitTimeEnd = getFormatDate(applyDate[1], 'YYYY-MM-DD') + ' 23:59:59';
           }
-          if (formParams.reviewDate) {
-            formParams.approverTimeStart =
-              getFormatDate(formParams.reviewDate[0], 'YYYY-MM-DD') + ' 00:00:00';
-            formParams.approverTimeEnd =
-              getFormatDate(formParams.reviewDate[1], 'YYYY-MM-DD') + ' 23:59:59';
+          if (reviewDate) {
+            queryParams.approverTimeStart =
+              getFormatDate(reviewDate[0], 'YYYY-MM-DD') + ' 00:00:00';
+            queryParams.approverTimeEnd = getFormatDate(reviewDate[1], 'YYYY-MM-DD') + ' 23:59:59';
           }
-          formParams.pageNum = params.current ? params.current : 0;
-          formParams.pageSize = params.pageSize ? params.pageSize : 20;
-          return getAbnormalManage(formParams);
+          return getAbnormalManage(queryParams);
         }}
       />
       {/* {applyModalOpen ? <AbnormalApply {...applyProps} /> : null} */}
