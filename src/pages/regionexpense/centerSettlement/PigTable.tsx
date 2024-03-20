@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import type { InputRef } from 'antd';
-import { Button, Table } from 'antd';
+import { Button, Form, Table } from 'antd';
 import type { BaseSelectRef } from 'rc-select';
 import { Modal, Select, Tooltip, message, InputNumber, Spin, Input } from 'antd';
 import { history, Prompt, useActivate, useModel } from 'umi';
@@ -66,6 +66,8 @@ import type { TransferItem } from 'antd/lib/transfer';
 import AbnormaModal from '@/pages/expense/components/AbnormaModal';
 import type { DataType } from '@/type';
 import { getAllLevelLoadingFactory } from '@/services/Common';
+import { SettleQuery } from '@/components/SettleQuery';
+
 const align = 'center';
 
 // 格式化字典接口数据成valueEnum格式（对象格式）
@@ -98,6 +100,8 @@ function PigTable(props: any, ref: any) {
   useActivate(() => {
     if (!sessionStorage.getItem('alive')) handleReset();
   });
+  const [settleQueryForm] = Form.useForm();
+
   const inputRef = useRef<InputRef>(null);
   const selectRef = useRef<BaseSelectRef>(null);
   const { initialState } = useModel('@@initialState');
@@ -115,7 +119,7 @@ function PigTable(props: any, ref: any) {
   const [orderTypeList, setOrderTypeList] = useState([]); //业务类型下拉
   const [carAttributeList, setCarAttributeList] = useState([]); //车辆属性类型下拉
   const [carSubAttributeList, setCarSubAttributeList] = useState([]); //车辆副属性类型下拉
-  const [carCodeList, setCarCodeList] = useState({}); //车牌号下拉
+  const [carCodeList, setCarCodeList] = useState([]); //车牌号下拉
   const [loading, setLoading] = useState(false); //表格Loading
   const [tableData, setTableData] = useState<DataType[]>([]); //表格数据
   const [totalRow, setTotalRow] = useState<DataType[]>([]); //合计行数据
@@ -148,6 +152,7 @@ function PigTable(props: any, ref: any) {
   const [unloadingFarm, setUnloadingFarm] = useState<any>([]);
   const [loadingFarm, setLoadingFarm] = useState<any>([]);
   const [abnormalVisible, setAbnormalVisible] = useState(false); //处理异常单据弹窗
+  const [open, setOpen] = useState(false);
 
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
@@ -222,20 +227,14 @@ function PigTable(props: any, ref: any) {
   const queryCarCodeList = () => {
     getCarList({ pageNum: 1, pageSize: 999999, carStateCode: 1 }).then((res: any) => {
       if (res.success) {
-        const newObj = {};
-        res.data.map((item: any) => {
-          newObj[item.plateNumber] = {
-            text: `${item.plateNumber}`,
-          };
-        });
-        setCarCodeList(newObj);
+        setCarCodeList(res.data || []);
       }
     });
   };
 
   // 组织查询、导出参数
   const getQueryParams = (pageProps?: any) => {
-    const formParams = formRef?.current?.getFieldsValue() || {};
+    const formParams = settleQueryForm?.getFieldsValue() || {};
     // 查询条件删除前后多余空格
     for (const key in formParams) {
       formParams[key] =
@@ -271,18 +270,46 @@ function PigTable(props: any, ref: any) {
       deptIdsStr: currentUserDepts.map((it) => it.deptId).join(','),
       pageNum: newPageNum || pageNum,
       pageSize: newPageSize || pageSize,
-      settleTimeStart: settleTime && moment(settleTime[0]).format('YYYY-MM-DD'),
-      settleTimeEnd: settleTime && moment(settleTime[1]).format('YYYY-MM-DD'),
-      stateOperateTimeStart: stateOperateTime && moment(stateOperateTime[0]).format('YYYY-MM-DD'),
-      stateOperateTimeEnd: stateOperateTime && moment(stateOperateTime[1]).format('YYYY-MM-DD'),
-      loadingTimeStart: loadingTime && moment(loadingTime[0]).format('YYYY-MM-DD'),
-      loadingTimeEnd: loadingTime && moment(loadingTime[1]).format('YYYY-MM-DD'),
-      settleMonthStart: settleMonth && moment(settleMonth[0]).format('YYYY-MM'),
-      settleMonthEnd: settleMonth && moment(settleMonth[1]).format('YYYY-MM'),
+      settleTimeStart:
+        Array.isArray(settleTime) && settleTime.length
+          ? moment(settleTime[0]).format('YYYY-MM-DD')
+          : '',
+      settleTimeEnd:
+        Array.isArray(settleTime) && settleTime.length
+          ? moment(settleTime[1]).format('YYYY-MM-DD')
+          : '',
+      loadingTimeStart:
+        Array.isArray(loadingTime) && loadingTime.length
+          ? moment(loadingTime[0]).format('YYYY-MM-DD')
+          : '',
+      loadingTimeEnd:
+        Array.isArray(loadingTime) && loadingTime.length
+          ? moment(loadingTime[1]).format('YYYY-MM-DD')
+          : '',
+      settleMonthStart:
+        Array.isArray(settleMonth) && settleMonth.length
+          ? moment(settleMonth[0]).format('YYYY-MM')
+          : '',
+      settleMonthEnd:
+        Array.isArray(settleMonth) && settleMonth.length
+          ? moment(settleMonth[1]).format('YYYY-MM')
+          : '',
+      stateOperateTimeStart:
+        Array.isArray(stateOperateTime) && stateOperateTime.length
+          ? moment(stateOperateTime[0]).format('YYYY-MM-DD')
+          : '',
+      stateOperateTimeEnd:
+        Array.isArray(stateOperateTime) && stateOperateTime.length
+          ? moment(stateOperateTime[1]).format('YYYY-MM-DD')
+          : '',
       transportCreateTimeStart:
-        transportCreateTime && moment(transportCreateTime[0]).format('YYYY-MM-DD'),
+        Array.isArray(transportCreateTime) && transportCreateTime.length
+          ? moment(transportCreateTime[0]).format('YYYY-MM-DD')
+          : '',
       transportCreateTimeEnd:
-        transportCreateTime && moment(transportCreateTime[1]).format('YYYY-MM-DD'),
+        Array.isArray(transportCreateTime) && transportCreateTime.length
+          ? moment(transportCreateTime[1]).format('YYYY-MM-DD')
+          : '',
       specialSwitch:
         Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
       paymentFlag,
@@ -301,7 +328,8 @@ function PigTable(props: any, ref: any) {
 
   // 综合部、财务部、上传sap参数组织
   const getSubmitParams = (record?: DataType) => {
-    const formParams = formRef?.current?.getFieldsValue() || {};
+    const formParams = settleQueryForm?.getFieldsValue() || {};
+
     // 查询条件删除前后多余空格
     for (const key in formParams) {
       formParams[key] =
@@ -378,7 +406,8 @@ function PigTable(props: any, ref: any) {
   };
 
   const handleReset = () => {
-    tableRef?.current?.reset();
+    settleQueryForm?.resetFields();
+
     setLoadingFarm([]);
     setUnloadingFarm([]);
     handlePageParams({
@@ -433,7 +462,7 @@ function PigTable(props: any, ref: any) {
   }, []);
   useEffect(() => {
     if (from) {
-      formRef?.current?.setFieldsValue({ stateDesc: stateCodeList?.split(','), settleNo });
+      settleQueryForm?.setFieldsValue({ stateDesc: stateCodeList?.split(','), settleNo });
       replaceRouteUrl();
     }
     setTimeout(() => {
@@ -2320,6 +2349,25 @@ function PigTable(props: any, ref: any) {
     fromType: 'regionPigCustomer',
     refreshData,
   };
+  const settleQueryProps = {
+    type: 'regionPigCustomer',
+    open,
+    setOpen,
+    handleReset,
+    handleSubmit,
+    settleQueryForm,
+    carCodeList,
+    allCarrier,
+    stateDescList,
+    carTypeList,
+    carSubAttributeList,
+    orderTypeList,
+    companyList,
+    carAttributeList,
+    setUnloadingFarm,
+    setLoadingFarm,
+    refreshData,
+  };
   return (
     <GridContent>
       {/* 处理单据异常弹窗 */}
@@ -2350,6 +2398,8 @@ function PigTable(props: any, ref: any) {
       {nodeModalVisible ? <NodeMsgModal {...nodeMsgModalProps} /> : ''}
       {/* 人工计算 */}
       {manualCalculationVisible ? <ManualCalculationModal {...manualCalculationProps} /> : ''}
+      {/* 抽屉筛选 */}
+      <SettleQuery {...settleQueryProps} />
       {/* 选择成本中心 */}
       <Modal
         title="选择成本中心"
@@ -2463,11 +2513,7 @@ function PigTable(props: any, ref: any) {
           />,
         ]}
         rowKey="id"
-        search={{
-          defaultCollapsed: true,
-          span: 6,
-          labelWidth: 110,
-        }}
+        search={false}
         dataSource={tableData}
         onSubmit={handleSubmit}
         onReset={handleReset}
