@@ -1670,9 +1670,9 @@ export default function Index() {
     getAllCar();
     getDisplayCol();
     getList();
-    setTimeout(() => {
-      setYData(getResidueHeightByDOMRect());
-    }, 0);
+    // setTimeout(() => {
+    //   setYData(getResidueHeightByDOMRect());
+    // }, 0);
   }, []);
   const totalRows = ({
     yearMonth,
@@ -1996,7 +1996,7 @@ export default function Index() {
         bordered
         columns={columns}
         loading={loading}
-        scroll={{ x: 1200, y: yData }}
+        scroll={{ x: 1200 }}
         pagination={false}
         options={false}
         rowSelection={rowSelection}

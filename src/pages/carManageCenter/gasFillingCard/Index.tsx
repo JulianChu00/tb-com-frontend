@@ -455,9 +455,9 @@ export default function Index() {
     getDisplayCol();
     getListByDict();
     getAllCar();
-    setTimeout(() => {
-      setYData(getResidueHeightByDOMRect());
-    }, 0);
+    // setTimeout(() => {
+    //   setYData(getResidueHeightByDOMRect());
+    // }, 0);
   }, []);
   const downLoadData = () => {
     const targetItem = fuelCardDisplayColumns.filter((val: any) => targetKeys.includes(val.key));
@@ -661,7 +661,7 @@ export default function Index() {
         bordered
         columns={columns}
         loading={loading}
-        scroll={{ x: 1200, y: yData }}
+        scroll={{ x: 1200 }}
         pagination={{ ...PAGE_PROPS }}
         options={false}
         rowSelection={rowSelection}

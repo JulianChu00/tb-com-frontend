@@ -3,7 +3,7 @@
  * @Description:客户结算单-饲料
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2024-03-06 11:17:42
+ * @LastEditTime: 2024-03-21 09:50:25
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -453,9 +453,9 @@ function FeedTable(props: any, ref: any) {
     queryCarCodeList();
     getListByDict();
     getCompanyList();
-    setTimeout(() => {
-      setYData(getResidueHeightByDOMRect());
-    }, 0);
+    // setTimeout(() => {
+    //   setYData(getResidueHeightByDOMRect());
+    // }, 0);
     const timer = setInterval(() => {
       // 5分钟保存一次页面
       handleSapSave({ buttonType: 'saveData' });
@@ -2342,7 +2342,7 @@ function FeedTable(props: any, ref: any) {
         options={{ fullScreen: true, setting: false, density: false, search: false, reload: false }}
         bordered
         tableAlertRender={false}
-        scroll={{ x: 1200, y: yData }}
+        scroll={{ x: 1200}}
         postData={(item) => {
           setLoading(false);
           return item;

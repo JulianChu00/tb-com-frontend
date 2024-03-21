@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2024-02-22 10:47:56
+ * @LastEditTime: 2024-03-21 10:45:44
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -643,8 +643,9 @@ export default function Index() {
                         e.stopPropagation();
                         setOperater(row);
                       }}
+                      style={{background:row.operatorFlag?'#4CCB6A':'#2586FF',borderColor:row.operatorFlag?'#4CCB6A':'#2586FF'}}
                     >
-                      配置操作员
+                     {row.operatorFlag?'查看操作员':'配置操作员'}
                     </Button>
                     <Button
                       type="primary"

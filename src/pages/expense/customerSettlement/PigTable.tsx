@@ -444,9 +444,9 @@ function PigTable(props: any, ref: any) {
     queryCarCodeList();
     getListByDict();
     getCompanyList();
-    setTimeout(() => {
-      setYData(getResidueHeightByDOMRect());
-    }, 0);
+    // setTimeout(() => {
+    //   setYData(getResidueHeightByDOMRect());
+    // }, 0);
     const timer = setInterval(() => {
       // 5分钟保存一次页面
       handleSapSave({ buttonType: 'saveData' });
@@ -2617,7 +2617,7 @@ function PigTable(props: any, ref: any) {
         options={{ fullScreen: true, setting: false, density: false, search: false, reload: false }}
         bordered
         tableAlertRender={false}
-        scroll={{ x: 1200, y: yData }}
+        scroll={{ x: 1200 }}
         postData={(item) => {
           setLoading(false);
           return item;
