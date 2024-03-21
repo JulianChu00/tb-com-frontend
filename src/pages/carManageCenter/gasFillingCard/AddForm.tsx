@@ -272,6 +272,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                 controls={false}
                 stringMode
                 precision={2}
+                disabled={actionType === 'edit'}
                 placeholder="请输入金额，支持两位小数"
               />
             </Form.Item>
@@ -297,6 +298,24 @@ const AddForm: React.FC<addFromProps> = (props) => {
                   const { dictValue: cardStateCode, dictLabel: cardState } = option;
                   setCardState({ cardStateCode, cardState });
                 }}
+              />
+            </Form.Item>
+          </Col>
+        </Row>
+        <Row>
+          <Col span={12}>
+            <Form.Item
+              label="预估余额"
+              name="cardBalance"
+              labelCol={{ span: 6 }}
+              wrapperCol={{ span: 18 }}
+            >
+              <InputNumber
+                style={{ width: '100%' }}
+                controls={false}
+                stringMode
+                precision={2}
+                placeholder="请输入金额，支持两位小数"
               />
             </Form.Item>
           </Col>
