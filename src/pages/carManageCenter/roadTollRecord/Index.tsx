@@ -3,7 +3,7 @@
  * @Description: 过路费记录明细
  * @Autor: zsf
  * @Date: 2023-12-21 14:12:06
- * @LastEditTime: 2024-02-20 13:40:14
+ * @LastEditTime: 2024-03-21 10:01:42
  */
 import React, { useEffect, useState, useRef } from 'react';
 import type { ActionType } from '@ant-design/pro-table';
@@ -95,9 +95,9 @@ export default function Index() {
     queryCarCodeList();
     getListByDict();
     getDisplayCol();
-    setTimeout(() => {
-      setYData(getResidueHeightByDOMRect());
-    }, 0);
+    // setTimeout(() => {
+    //   setYData(getResidueHeightByDOMRect());
+    // }, 0);
   }, []);
   const totalRows = ({ heavyVehicleToll, amount, emptyToll }: any) => {
     const totalRenderList = [
@@ -567,7 +567,7 @@ export default function Index() {
       <ProTable
         columns={columns}
         loading={loading}
-        scroll={{ x: 1200, y: yData }}
+        scroll={{ x: 1200 }}
         pagination={{ ...PAGE_PROPS }}
         options={false}
         bordered

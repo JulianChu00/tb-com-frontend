@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-13 13:40:48
- * @LastEditTime: 2022-07-13 14:11:37
+ * @LastEditTime: 2024-03-21 09:54:33
  */
 
 import React, { useState, useRef } from 'react';
@@ -180,7 +180,6 @@ const SystemMenu: React.FC<SystemMenuProp> = () => {
           return dataList;
         }}
         search={false}
-        scroll={{ y: document.documentElement.clientHeight - 320 }}
         pagination={false}
         toolBarRender={() => [
           <Button

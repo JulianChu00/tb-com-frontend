@@ -3,7 +3,7 @@
  * @Description: 操作日志
  * @Autor: zsf
  * @Date: 2024-01-22 15:55:24
- * @LastEditTime: 2024-02-01 14:59:41
+ * @LastEditTime: 2024-03-21 09:55:18
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -179,7 +179,6 @@ export default function RoleManage() {
           setLoading(false);
           return item;
         }}
-        scroll={{ y: document.documentElement.clientHeight - 400 }}
         toolBarRender={() => [
           <Button
             key="export"

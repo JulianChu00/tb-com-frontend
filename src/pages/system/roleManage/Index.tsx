@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2023-08-11 15:26:01
+ * @LastEditTime: 2024-03-21 09:54:48
  */
 
 
@@ -206,7 +206,6 @@ export default function RoleManage( ) {
         setLoading(false);
         return item;
       }}
-      scroll={{ y: document.documentElement.clientHeight - 380 }}
       toolBarRender={()=>[
         <Button
         key="create"
