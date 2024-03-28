@@ -3,16 +3,16 @@
  * @Description: 操作日志
  * @Autor: zsf
  * @Date: 2024-01-22 15:55:24
- * @LastEditTime: 2024-03-21 09:55:18
+ * @LastEditTime: 2024-03-28 09:07:20
  */
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Button,  } from 'antd';
+import { Button } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
 import { operlogList, roleListApi } from '@/services/System';
 import moment from 'moment';
-import { PAGE_PROPS } from '@/utils/common';
+import { DATE_RANGE, PAGE_PROPS } from '@/utils/common';
 import { ProFormInstance } from '@ant-design/pro-components';
 import { exportData } from '@/utils/utils';
 
@@ -107,6 +107,9 @@ export default function RoleManage() {
       dataIndex: 'operTime',
       valueType: 'dateRange',
       initialValue: [moment(), moment()],
+      fieldProps: {
+        ranges: { ...DATE_RANGE },
+      },
       render: (text: any, record: any) => {
         return <span>{record.operTime}</span>;
       },
@@ -142,7 +145,6 @@ export default function RoleManage() {
   // 表格loading
   const [loading, setLoading] = useState(false);
 
-
   const downLoadData = () => {
     const formParams = formRef?.current?.getFieldsValue();
     const { current, pageSize, operTime, ...rest } = formParams;
@@ -174,7 +176,6 @@ export default function RoleManage() {
         search={{
           defaultCollapsed: false, //默认是否关闭 false:默认展开
         }}
-      
         postData={(item) => {
           setLoading(false);
           return item;
