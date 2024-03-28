@@ -34,11 +34,7 @@ const queryParamsMap = [
     name: 'paymentNo',
     value: '',
   },
-  {
-    label: '类型',
-    name: 'bizType',
-    value: '',
-  },
+ 
   {
     label: '运费归属',
     name: 'paymentUnit',
@@ -312,23 +308,6 @@ export const QueryDrawer = ({ open, setOpen, handleReset, queryDrawerForm, refre
                   onChange={(e) =>
                     handleQueryString({
                       title: '付款申请单',
-                      inputType: 'input',
-                      label: '',
-                      data: e?.target?.value,
-                    })
-                  }
-                />
-              </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item name="bizType" label="类型">
-                <Input
-                  style={{ width: '100%' }}
-                  placeholder="请输入"
-                  allowClear
-                  onChange={(e) =>
-                    handleQueryString({
-                      title: '类型',
                       inputType: 'input',
                       label: '',
                       data: e?.target?.value,

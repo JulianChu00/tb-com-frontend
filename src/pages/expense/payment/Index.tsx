@@ -386,6 +386,9 @@ export default function Index() {
   // 刷新列表
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数据
+    ref?.current?.setPageInfo({
+      current:1
+    }); // 刷新表格数据
     setSelectedRowKeys([]);
     setSelectedRows([]);
   };
@@ -638,7 +641,9 @@ export default function Index() {
             endTime: createTime ? getFormatDate(createTime[1], 'YYYY-MM-DD') : '',
             ...rest,
           };
+          console.log(rest,'rest')
           setLoading(true);
+          console.log(newParams,'newParams')
           return getPaymentList(newParams);
         }}
       ></ProTable>
