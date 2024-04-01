@@ -226,7 +226,6 @@ export default function RoleManage() {
           setLoading(false);
           return item;
         }}
-        scroll={{ y: document.documentElement.clientHeight - 380 }}
         headerTitle={
           <Space>
             <Button key="update" onClick={handleShowConfirm}>

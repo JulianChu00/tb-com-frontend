@@ -359,9 +359,9 @@ function FeedTable(props: any, ref: any) {
     getListByDict();
     getAllCarrier();
     getCompanyList();
-    setTimeout(() => {
-      setYData(getResidueHeightByDOMRect());
-    }, 0);
+    // setTimeout(() => {
+    //   setYData(getResidueHeightByDOMRect());
+    // }, 0);
     const timer = setInterval(() => {
       // 5分钟保存一次页面
       handleSapSave({ buttonType: 'saveData' });
@@ -2281,7 +2281,7 @@ function FeedTable(props: any, ref: any) {
         bordered
         dataSource={tableData}
         tableAlertRender={false}
-        scroll={{ x: 1200, y: yData }}
+        scroll={{ x: 1200 }}
         headerTitle={
           // <LeftStatusAction
           //   onSapSave={handleSapSave}

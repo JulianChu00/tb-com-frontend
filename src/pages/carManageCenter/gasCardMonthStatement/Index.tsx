@@ -117,9 +117,9 @@ export default function Index(props: any) {
     getDisplayCol();
     getListByDict();
     queryDataList();
-    setTimeout(() => {
-      setYData(getResidueHeightByDOMRect());
-    }, 0);
+    // setTimeout(() => {
+    //   setYData(getResidueHeightByDOMRect());
+    // }, 0);
   }, []);
   useEffect(() => {
     if (cardNo) {
@@ -667,9 +667,9 @@ export default function Index(props: any) {
       setImportLoading(true);
       importPetro(newData).then((res: any) => {
         if (res.code !== 200) {
-          if(!res.data || !res.data.length){
-            message.error(res.msg || '导入失败')
-            return 
+          if (!res.data || !res.data.length) {
+            message.error(res.msg || '导入失败');
+            return;
           }
           setAbnormalData(res.data);
           setAbnormalVisible(() => !abnormalVisible);
@@ -686,9 +686,9 @@ export default function Index(props: any) {
       setImportLoading(true);
       importSinopec(newData).then((res: any) => {
         if (res.code !== 200) {
-          if(!res.data || !res.data.length){
-            message.error(res.msg || '导入失败')
-            return 
+          if (!res.data || !res.data.length) {
+            message.error(res.msg || '导入失败');
+            return;
           }
           setAbnormalData(res.data);
           setAbnormalVisible(() => !abnormalVisible);
@@ -1003,7 +1003,7 @@ export default function Index(props: any) {
         bordered
         columns={columns}
         loading={loading}
-        scroll={{ x: 1200, y: yData }}
+        scroll={{ x: 1200 }}
         pagination={false}
         options={false}
         rowKey="id"

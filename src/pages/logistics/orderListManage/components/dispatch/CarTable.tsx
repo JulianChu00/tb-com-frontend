@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-12-28 17:46:27
- * @LastEditTime: 2024-02-28 11:36:05
+ * @LastEditTime: 2024-04-01 09:56:15
  */
 /*
  * @fileTile:
@@ -149,6 +149,26 @@ export default function CarTable(props: any) {
           idCard: '371424199101046349',
           'name&phone': `李慧-13625346330`,
           phone: '13625346330',
+          isOther: false,
+        });
+        item.currentCarDriverOptions = [...arr];
+        // 南京得远供应链有限公司浦口分公司
+        // 绑定   陶玉18852845592
+      } else if (item.carrierId == 384) {
+        telephone = '18852845592';
+        arr.push({
+          cars: [
+            {
+              carId: item.id,
+              orderNum: 1,
+              plateNumber: item.carNo,
+            },
+          ],
+          driverId: '2859',
+          driverName: '陶玉',
+          idCard: '321183199712255320',
+          'name&phone': `陶玉-18852845592`,
+          phone: '18852845592',
           isOther: false,
         });
         item.currentCarDriverOptions = [...arr];
@@ -336,6 +356,25 @@ export default function CarTable(props: any) {
         phone: '13625346330',
         isOther: false,
       });
+    } else if (option.carrierId == 384) {
+      // 南京得远供应链有限公司浦口分公司
+      // 绑定   陶玉18852845592
+      telephone = '18852845592';
+      arr.push({
+        cars: [
+          {
+            carId: option.id,
+            orderNum: 1,
+            plateNumber: option.carNo,
+          },
+        ],
+        driverId: 2859,
+        driverName: '陶玉',
+        idCard: '321183199712255320',
+        'name&phone': `陶玉-18852845592`,
+        phone: '18852845592',
+        isOther: false,
+      });
     } else {
       arr = [...driverInfo];
       telephone = arr.find((val: any) => val.driverId == option.driverId)?.phone;
@@ -354,11 +393,24 @@ export default function CarTable(props: any) {
       { manageCompanyCode: option.manageCompanyCode },
       { manageCompanyDesc: option.manageCompanyDesc },
       {
-        driverId: option.carrierId == 336 ? 2163 : option.carrierId == 361 ? 2504 : option.driverId,
+        driverId:
+          option.carrierId == 336
+            ? 2163
+            : option.carrierId == 361
+            ? 2504
+            : option.carrierId == 384
+            ? 2859
+            : option.driverId,
       },
       {
         driverName:
-          option.carrierId == 336 ? '郭林鑫' : option.carrierId == 361 ? '李慧' : option.driverName,
+          option.carrierId == 336
+            ? '郭林鑫'
+            : option.carrierId == 361
+            ? '李慧'
+            : option.carrierId == 384
+            ? '陶玉'
+            : option.driverName,
       },
       { telephone },
       { carAttributeCode: option.carAttributeCode },

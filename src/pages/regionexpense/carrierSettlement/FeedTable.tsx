@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2024-03-07 13:38:32
+ * @LastEditTime: 2024-03-21 09:53:32
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import type { InputRef } from 'antd';
@@ -372,9 +372,9 @@ function FeedTable(props: any, ref: any) {
     getListByDict();
     getAllCarrier();
     getCompanyList();
-    setTimeout(() => {
-      setYData(getResidueHeightByDOMRect());
-    }, 0);
+    // setTimeout(() => {
+    //   setYData(getResidueHeightByDOMRect());
+    // }, 0);
     const timer = setInterval(() => {
       // 5分钟保存一次页面
       handleSapSave({ buttonType: 'saveData' });
@@ -2542,7 +2542,7 @@ function FeedTable(props: any, ref: any) {
         bordered
         dataSource={tableData}
         tableAlertRender={false}
-        scroll={{ x: 1200, y: yData }}
+        scroll={{ x: 1200 }}
         headerTitle={
           isOperate ? (
             ''

@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-04-21 14:39:45
- * @LastEditTime: 2024-03-07 11:16:54
+ * @LastEditTime: 2024-03-21 09:51:25
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Form, InputRef } from 'antd';
@@ -461,9 +461,9 @@ function PigTable(props: any, ref: any) {
     queryCarCodeList();
     getListByDict();
     getCompanyList();
-    setTimeout(() => {
-      setYData(getResidueHeightByDOMRect());
-    }, 0);
+    // setTimeout(() => {
+    //   setYData(getResidueHeightByDOMRect());
+    // }, 0);
     const timer = setInterval(() => {
       // 5分钟保存一次页面
       handleSapSave({ buttonType: 'saveData' });
@@ -2474,7 +2474,7 @@ function PigTable(props: any, ref: any) {
         bordered
         rowSelection={rowSelection}
         tableAlertRender={false}
-        scroll={{ x: 1200, y: yData }}
+        scroll={{ x: 1200}}
         postData={(item) => {
           setLoading(false);
           return item;

@@ -3,7 +3,7 @@
  * @Description: ETC卡管理
  * @Autor: zsf
  * @Date: 2023-12-21 11:30:48
- * @LastEditTime: 2024-02-01 16:58:41
+ * @LastEditTime: 2024-03-21 09:59:41
  */
 import React, { useEffect, useRef, useState } from 'react';
 import type { ActionType } from '@ant-design/pro-table';
@@ -349,9 +349,9 @@ export default function Index() {
     getDisplayCol();
     getListByDict();
     getAllCar();
-    setTimeout(() => {
-      setYData(getResidueHeightByDOMRect());
-    }, 0);
+    // setTimeout(() => {
+    //   setYData(getResidueHeightByDOMRect());
+    // }, 0);
   }, []);
   const handleDelEtcCard = () => {
     if (!selectRowItem?.length) {
@@ -611,7 +611,7 @@ export default function Index() {
         bordered
         columns={columns}
         loading={loading}
-        scroll={{ x: 1200, y: yData }}
+        scroll={{ x: 1200 }}
         pagination={{ ...PAGE_PROPS }}
         options={false}
         tableAlertRender={false}

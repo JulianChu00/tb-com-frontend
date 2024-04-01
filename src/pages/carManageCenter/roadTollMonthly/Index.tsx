@@ -566,9 +566,9 @@ export default function Index(props: any) {
     getDisplayCol();
     getListByDict();
     queryDataList();
-    setTimeout(() => {
-      setYData(getResidueHeightByDOMRect());
-    }, 0);
+    // setTimeout(() => {
+    //   setYData(getResidueHeightByDOMRect());
+    // }, 0);
   }, []);
   useEffect(() => {
     if (cardNo) {
@@ -934,7 +934,7 @@ export default function Index(props: any) {
         bordered
         columns={columns}
         loading={loading}
-        scroll={{ x: 1200, y: yData }}
+        scroll={{ x: 1200 }}
         pagination={false}
         options={false}
         rowKey="id"
