@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-03-06 16:00:33
+ * @LastEditTime: 2024-04-01 14:07:31
  */
 import env from './env';
 import dingEnv from './dingEnv';
@@ -3401,4 +3401,190 @@ export const CARCENTER_EXPORT_TOLL_ANALYSIS = [
   '备注',
   '操作人',
   '创建时间',
+];
+// 食品运输单显示列--客户
+export const coldTransportDisplayColumnsKH = [
+  {
+    key: 'gongchang',
+    title: '工厂',
+    description: '',
+    exportTitle: '工厂',
+  },
+  {
+    key: 'quyu',
+    title: '区域',
+    description: '',
+    exportTitle: '区域',
+  },
+  {
+    key: 'xsdbdh',
+    title: '销售代表+电话',
+    description: '',
+    exportTitle: '销售代表+电话',
+  },
+  {
+    key: 'glxsdh',
+    title: '关联MES销售单号',
+    description: '',
+    exportTitle: '关联MES销售单号',
+  },
+  {
+    key: 'khxm',
+    title: '客户姓名(卸货顺序由下至上)',
+    description: '',
+    exportTitle: '客户姓名(卸货顺序由下至上)',
+  },
+  {
+    key: 'dhsj',
+    title: '到货时间',
+    description: '',
+    exportTitle: '到货时间',
+  },
+  {
+    key: 'chengshi',
+    title: '城市',
+    description: '',
+    exportTitle: '城市',
+  },
+  {
+    key: 'ddzl',
+    title: '订单重量',
+    description: '',
+    exportTitle: '订单重量',
+  },
+  {
+    key: 'aaa',
+    title: '装载重量(KG)/装载率',
+    description: '',
+    exportTitle: '装载重量(KG)/装载率',
+  },
+  {
+    key: 'cys',
+    title: '承运商',
+    description: '',
+    exportTitle: '承运商',
+  },
+  {
+    key: 'qssj',
+    title: '签收时间',
+    description: '',
+    exportTitle: '签收时间',
+  },
+  {
+    key: 'ydrq',
+    title: '运单日期',
+    description: '',
+    exportTitle: '运单日期',
+  },
+  {
+    key: 'carCode',
+    title: '车牌号',
+    description: '',
+    exportTitle: '车牌号',
+  },
+  {
+    key: 'sj',
+    title: '司机',
+    description: '',
+    exportTitle: '司机',
+  },
+  {
+    key: 'a',
+    title: '路线',
+    description: '',
+    exportTitle: '路线',
+  },
+  {
+    key: 'b',
+    title: '收货地址',
+    description: '',
+    exportTitle: '收货地址',
+  },
+  {
+    key: 'beizhu',
+    title: '备注',
+    description: '',
+    exportTitle: '备注',
+  },
+  {
+    key: 'zhuangtai',
+    title: '状态',
+    description: '',
+    exportTitle: '状态',
+  },
+  {
+    key: 'action',
+    title: '操作',
+    description: '',
+    exportTitle: '操作',
+  },
+];
+// 食品运输单显示列--装车
+export const coldTransportDisplayColumnsZC = [
+  {
+    key: 'quyu',
+    title: '区域',
+    description: '',
+    exportTitle: '区域',
+  },
+  {
+    key: 'cys',
+    title: '承运商',
+    description: '',
+    exportTitle: '承运商',
+  },
+  {
+    key: 'a',
+    title: '路线',
+    description: '',
+    exportTitle: '路线',
+  },
+  {
+    key: 'carCode',
+    title: '车牌号',
+    description: '',
+    exportTitle: '车牌号',
+  },
+  {
+    key: 'chexing',
+    title: '车型',
+    description: '',
+    exportTitle: '车型',
+  },
+  {
+    key: 'sj',
+    title: '司机+电话',
+    description: '',
+    exportTitle: '司机+电话',
+  },
+  {
+    key: 'xsdxx',
+    title: '销售单信息',
+    description: '',
+    exportTitle: '销售单信息',
+  },
+  {
+    key: 'dhsj',
+    title: '到货时间',
+    description: '',
+    exportTitle: '到货时间',
+  },
+  {
+    key: 'chengshi',
+    title: '城市',
+    description: '',
+    exportTitle: '城市',
+  },
+  {
+    key: 'aaa',
+    title: '装载重量(KG)/装载率',
+    description: '',
+    exportTitle: '装载重量(KG)/装载率',
+  },
+  {
+    key: 'action',
+    title: '操作',
+    description: '',
+    exportTitle: '操作',
+  },
 ];

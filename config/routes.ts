@@ -210,7 +210,11 @@ export default [
           },
         ],
       },
-
+      {
+        path: '/logistics/coldTransportOrder/list',
+        name: '食品运输单',
+        component: './logistics/coldTransportOrder/Index',
+      },
       {
         path: '/logistics/transportOrder',
         name: '运输单管理',

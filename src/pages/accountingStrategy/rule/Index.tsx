@@ -12,6 +12,7 @@ import { useModel } from 'umi';
 import CarrierTab from './CarrierTab';
 import CustomerTab from './CustomerTab';
 import CustomerTabToRegion from './CustomerTabToRegion';
+import ColdCarrierTab from './ColdCarrierTab';
 import { getRolesAuthority } from '@/utils/utils';
 export default function Index() {
   const { initialState } = useModel('@@initialState');
@@ -37,6 +38,12 @@ export default function Index() {
       title: '结算规则三（大区对承运商结算规则、承运商包月车结算规则）',
       component: <CustomerTabToRegion />,
       key: '3',
+      isShow: isAdmin || isRoles,
+    },
+    {
+      title: '结算规则四（食品冷链对承运商结算）',
+      component: <ColdCarrierTab />,
+      key: '4',
       isShow: isAdmin || isRoles,
     },
   ];
