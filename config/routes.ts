@@ -211,9 +211,25 @@ export default [
         ],
       },
       {
-        path: '/logistics/coldTransportOrder/list',
+        path: '/logistics/coldTransportOrder',
         name: '食品运输单',
-        component: './logistics/coldTransportOrder/Index',
+        routes: [
+          {
+            path: '/logistics/coldTransportOrder',
+            redirect: '/logistics/coldTransportOrder/list',
+          },
+          {
+            path: '/logistics/coldTransportOrder/list',
+            name: '食品运输单',
+            component: './logistics/coldTransportOrder/Index',
+          },
+          {
+            path: '/logistics/coldTransportOrder/detail',
+            hideInMenu: true,
+            name: '运输单详情',
+            component: './logistics/coldTransportOrder/Detail',
+          },
+        ],
       },
       {
         path: '/logistics/transportOrder',

@@ -1,0 +1,322 @@
+@import url(../../commonStyle.less);
+
+.listWarp {
+  :global(.ant-image-preview-switch-left) {
+    background: rgba(0, 0, 0, 0.6) !important;
+  }
+  :global(.ant-image-preview-switch-right) {
+    background: rgba(0, 0, 0, 0.6) !important;
+  }
+  :global(.ant-spin-container) {
+    // max-height: calc(100vh - 420px);
+    overflow-y: scroll;
+  }
+  :global(.ant-list .ant-list-item) {
+    margin-bottom: 8px;
+    border: 1px solid #cfcfcf;
+    border-radius: 5px;
+  }
+  :global(.ant-list .ant-list-item):hover {
+    box-shadow: 2px 2px 5px #d9d9d9;
+    transition: all 0.3s;
+  }
+  :global(.ant-pro-list-row.ant-pro-list-row-selected) {
+    border: 1px solid #89d0f1;
+  }
+  :global(.toolbar .ant-space-horizontal:first-child) {
+    flex: 1;
+    :global(.ant-space-item:last-child) {
+      width: 100%;
+    }
+  }
+  :global(.ant-pro-table-list-toolbar-right) {
+    text-align: right;
+  }
+
+  :global(.ant-list-item-meta-avatar) {
+    display: flex;
+    align-items: center;
+    height: 100%;
+  }
+  :global(.ant-pro-list-row-header-option) {
+    align-items: center;
+  }
+  .type {
+    position: absolute;
+    top: -8px;
+    left: -64px;
+    z-index: 99;
+    display: block;
+    width: 0;
+    height: 0;
+    border-right: 52px solid transparent;
+    border-left: 52px solid transparent;
+    transform: rotate(135deg);
+  }
+  .orderType {
+    position: absolute;
+    top: 4px;
+    left: 1px;
+    z-index: 99;
+    display: block;
+    color: white;
+    font-size: 12px;
+    transform: rotate(-45deg);
+  }
+  .carNo {
+    position: absolute;
+    left: 40px;
+    margin-top: 20px;
+    padding: 2px 6px;
+    color: black;
+    font-weight: bold;
+    font-size: 20px;
+    text-align: center;
+    background: #ffbe00;
+    border: black 1px solid;
+    border-radius: 3px;
+  }
+  .title {
+    margin-left: -18px;
+    // position: absolute;
+    // left: 40px;
+    // color: rgb(96, 98, 102);
+    font-weight: 400;
+    // font-size: 16px;
+    font-family: Helvetica;
+    font-style: normal;
+    line-height: 16px;
+    letter-spacing: 0px;
+    text-decoration: none;
+  }
+  .label {
+    margin-left: 104px;
+    // color: rgb(144, 147, 153);
+    color: #000;
+    font-weight: 400;
+    font-size: 13px;
+    font-family: Helvetica;
+    font-style: normal;
+    line-height: 24px;
+    letter-spacing: 0px;
+    text-decoration: none;
+  }
+  .lineInfo {
+    margin-top: 16px;
+    margin-bottom: 6px;
+  }
+  .subItemBox {
+    display: flex;
+    justify-content: space-between;
+  }
+  .keyName {
+    white-space: nowrap;
+  }
+  :global(.ant-list-item) {
+    position: relative;
+  }
+  // :global(.ant-list-item-action) {
+  //   margin-left: 106px;
+  // }
+  :global(.ant-list-item-action > li) {
+    position: unset;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .statusInfo {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: flex;
+  }
+  .select {
+    width: 120;
+    text-align: end;
+  }
+  .status {
+    margin-right: 8px;
+    padding: 12px;
+    color: rgb(90, 90, 90);
+    font-weight: 400;
+    font-size: 14px;
+    font-family: SourceHanSansSC;
+    font-style: normal;
+    line-height: 20px;
+    letter-spacing: 0px;
+    text-decoration: none;
+  }
+  .statusBox {
+    display: flex;
+    align-items: center;
+  }
+  .statusCircle {
+    width: 8px;
+    height: 8px;
+    margin-right: 6px;
+    padding: 0px;
+    font-weight: normal;
+    font-size: 14px;
+    font-style: normal;
+    line-height: 20px;
+    text-align: center;
+    border-color: unset;
+    border-style: none;
+    border-width: 0px;
+    border-radius: 100%;
+  }
+}
+:global(.ant-popover) {
+  z-index: 1000 !important;
+}
+.btn {
+  :global(.ant-modal-content) {
+    border-radius: 10px;
+  }
+  :global(.ant-modal-header) {
+    border-radius: 10px 10px 0 0;
+  }
+  :global(.ant-modal-footer) {
+    display: flex;
+    justify-content: center;
+    text-align: center;
+    .ant-btn-primary {
+      margin-left: 16px !important;
+    }
+  }
+}
+
+.map-modal-mask {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 100;
+  background-color: rgba(0, 0, 0, 0.3);
+  .map-modal-warp {
+    position: absolute;
+    top: 15%;
+    left: 50%;
+    z-index: 100;
+    width: 1100px;
+    height: 740px;
+    margin-left: -500px;
+    background-color: #fff;
+    border-radius: 5px;
+    .map-modal-icon {
+      height: 50px;
+      padding: 12px 20px;
+      text-align: right;
+      cursor: pointer;
+      .modal-title {
+        height: 100%;
+        color: #aaa;
+        font-size: 16px;
+        text-align: left;
+      }
+      .address {
+        line-height: 30px;
+        text-align: left;
+        .overFlowEllipsis();
+      }
+    }
+    .map-spin {
+      position: absolute;
+      top: 50px;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      width: 100%;
+      height: 625px;
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    .map-modal-container {
+      position: absolute;
+      top: 50px;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      display: flex;
+      justify-content: space-around;
+      width: 100%;
+      height: 625px;
+      .map-modal-content {
+        width: 700px;
+        height: 100%;
+        background-color: rgb(244, 244, 244);
+        cursor: default;
+      }
+      .map-panel {
+        width: 300px;
+        height: 100%;
+        padding: 0 8px;
+        overflow-y: auto;
+        color: #000;
+        background-color: rgb(244, 244, 244);
+        .startIcon {
+          padding: 0 8px;
+          color: #1890ff;
+          font-weight: bolder;
+          font-size: 16px;
+        }
+        .routesMsg {
+          padding: 0 8px;
+          font-weight: bold;
+        }
+        .stepItem {
+          padding: 0 8px;
+        }
+        .endIcon {
+          padding: 0 8px;
+          color: red;
+          font-weight: bolder;
+          font-size: 16px;
+        }
+      }
+    }
+    .map-bottom-btn {
+      position: absolute;
+      right: 25px;
+      bottom: 15px;
+      width: 300px;
+      text-align: center;
+    }
+    .map-slider {
+      position: absolute;
+      bottom: 30px;
+      width: 300px;
+      height: 30px;
+      margin: 50px;
+      overflow: hidden;
+      border: 1px solid red;
+      .slider-content {
+        width: 100px;
+        height: 30px;
+        background: #12c2e9;
+        border-radius: 10px;
+        transition: all 5s;
+      }
+    }
+    .map-slider:hover > .slider-content {
+      width: 301px;
+    }
+  }
+}
+.dropDownMenu {
+  position: relative;
+  margin: 0;
+  padding: 4px 0;
+  text-align: left;
+  list-style-type: none;
+  background-color: #fff;
+  background-clip: padding-box;
+  border-radius: 2px;
+  outline: none;
+  box-shadow: 0px 0px 8px 2px #1890ff;
+}
