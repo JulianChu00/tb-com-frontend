@@ -1,3 +1,10 @@
+/*
+ * @fileTile:
+ * @Description:
+ * @Autor: zsf
+ * @Date: 2024-04-08 14:50:19
+ * @LastEditTime: 2024-04-08 14:56:07
+ */
 import React from 'react';
 import { Table } from 'antd';
 export default function NodeTable() {
@@ -18,21 +25,49 @@ export default function NodeTable() {
 
   const columns = [
     {
-      title: '姓名',
+      title: '序号',
+      dataIndex: 'index',
+      key: 'index',
+      render: (text: string, record: any, index: number) => {
+        return <span>{index + 1}</span>;
+      },
+    },
+    {
+      title: '信息',
       dataIndex: 'name',
       key: 'name',
     },
     {
-      title: '年龄',
+      title: '时间',
       dataIndex: 'age',
       key: 'age',
     },
     {
-      title: '住址',
+      title: '地点',
+      dataIndex: 'address',
+      key: 'address',
+    },
+    {
+      title: '码表里程（KM）',
+      dataIndex: 'address',
+      key: 'address',
+    },
+    {
+      title: '货物信息',
+      dataIndex: 'address',
+      key: 'address',
+    },
+    {
+      title: '附件',
+      dataIndex: 'address',
+      key: 'address',
+    },
+    {
+      title: '其他',
       dataIndex: 'address',
       key: 'address',
     },
   ];
 
-  return <Table dataSource={dataSource} columns={columns} />;
+  return <Table dataSource={dataSource} columns={columns} pagination={false} />;
 }

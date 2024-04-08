@@ -50,10 +50,13 @@ export default function Detail(props: any) {
     }
     setCancelModalVisible(true);
   };
+  const cancelOrder=()=>{
+    setCancelModalVisible(false);
+  }
   const cancelModalProps = {
     cancelModalVisible,
     differentUser,
-    transportOrderNo,
+    transportOrderNo:111,
     orderDetail,
     setCancelModalVisible,
     cancelOk: cancelOrder,

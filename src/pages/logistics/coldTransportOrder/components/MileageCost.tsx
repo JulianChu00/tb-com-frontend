@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2024-04-07 10:27:55
+ * @LastEditTime: 2024-04-08 15:01:57
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -489,394 +489,370 @@ export default function MileageCost(props: any) {
   return (
     <>
       {trunkRoutePolicyVisible ? <TrunkRoutePolicyModal {...trunkRoutePolicyModalProps} /> : ''}
-      <Divider>里程&费用信息</Divider>
-      <Row className={styles.mileWarp}>
-        <Col className={styles.extraLayout} xs={24} sm={24} md={24} lg={24} xl={24} xxl={12}>
-          <Descriptions title="里程信息" bordered column={2}>
-            <Descriptions.Item label="*全程里程" className={styles.rowStyle}>
-              <Tooltip
-                title={
-                  orderType == '2' ? '全程里程=洗消点码表-终点码表' : '全程里程=起点码表-终点码表'
-                }
-              >
-                <InputNumber
-                  disabled={isDisabled}
-                  min={0}
-                  maxLength={50}
-                  className={`${
-                    isDisabled ||
-                    (journeyInfo.fillInMileage !== null && journeyInfo.fillInMileage > 0)
-                      ? ''
-                      : styles.error
-                  }`}
-                  precision={2}
-                  width="100%"
-                  value={journeyInfo.fillInMileage}
-                  onChange={(e) => {
-                    inputOnChange(e, journeyInfo, 'journeyInfo.fillInMileage');
-                  }}
-                />
-              </Tooltip>
-              <div
-                style={{
-                  fontSize: 10,
-                  color: '#ff4d4f',
-                  display:
-                    isDisabled ||
-                    (journeyInfo.fillInMileage !== null && journeyInfo.fillInMileage > 0)
-                      ? 'none'
-                      : 'block',
+      <Descriptions title="里程信息" bordered column={2}>
+        <Descriptions.Item label={<span><i style={{color:'red'}}>*</i>全程里程</span>} className={styles.rowStyle}>
+          <Tooltip
+            title={orderType == '2' ? '全程里程=洗消点码表-终点码表' : '全程里程=起点码表-终点码表'}
+          >
+            <InputNumber
+              disabled={isDisabled}
+              min={0}
+              maxLength={50}
+              className={`${
+                isDisabled || (journeyInfo.fillInMileage !== null && journeyInfo.fillInMileage > 0)
+                  ? ''
+                  : styles.error
+              }`}
+              precision={2}
+              style={{ width: '200px' }}
+              value={journeyInfo.fillInMileage}
+              onChange={(e) => {
+                inputOnChange(e, journeyInfo, 'journeyInfo.fillInMileage');
+              }}
+            />
+          </Tooltip>
+          <div
+            style={{
+              fontSize: 10,
+              color: '#ff4d4f',
+              display:
+                isDisabled || (journeyInfo.fillInMileage !== null && journeyInfo.fillInMileage > 0)
+                  ? 'none'
+                  : 'block',
+            }}
+          >
+            必填且大于零
+          </div>
+        </Descriptions.Item>
+        <Descriptions.Item
+          label={
+            <>
+              <span><i style={{color:'red'}}>*</i>全程导航里程</span>
+              <br />
+              <Button
+                type="link"
+                onClick={() => {
+                  handlePreview('journeyInfo.navigationMileage');
                 }}
+                disabled={isDisabled}
               >
-                必填且大于零
+                查看导航
+              </Button>
+            </>
+          }
+          className={styles.rowStyle}
+        >
+          <InputNumber
+            min={0}
+            maxLength={50}
+            precision={2}
+            // disabled={true}
+            disabled={isDisabled}
+            style={{ width: '200px' }}
+            className={`${
+              isDisabled ||
+              (journeyInfo.navigationMileage !== null && journeyInfo.navigationMileage > 0)
+                ? ''
+                : styles.error
+            }`}
+            value={journeyInfo.navigationMileage}
+            onChange={(e) => {
+              inputOnChange(e, journeyInfo, 'journeyInfo.navigationMileage');
+            }}
+          />
+          <Tooltip
+            title={
+              <>
+                <span>生猪类运输：全程导航里程是用司机填写的起点和终点进行导航</span>
+                <br />
+                <span>饲料运输:全程导航里程用调度员填写的装货地点和卸货地点进行导航</span>
+              </>
+            }
+          >
+            {isDisabled ? (
+              <span style={{ color: '#d9d9d9', marginLeft: 3 }}>
+                <SyncOutlined style={{ width: 'auto' }} />
+                刷新导航
+              </span>
+            ) : (
+              <span
+                onClick={() => {
+                  handleGetDis('journeyInfo.navigationMileage');
+                }}
+                style={{ color: '#1890ff', cursor: 'pointer', marginLeft: 3 }}
+              >
+                {loading && currentKey === 'journeyInfo.navigationMileage' ? (
+                  <LoadingOutlined style={{ width: 'auto', color: '#1890ff' }} />
+                ) : (
+                  <SyncOutlined style={{ width: 'auto', color: '#1890ff' }} />
+                )}
+                刷新导航
+              </span>
+            )}
+          </Tooltip>
+
+          <div
+            style={{
+              fontSize: 10,
+              color: '#ff4d4f',
+              display:
+                isDisabled ||
+                (journeyInfo.navigationMileage !== null && journeyInfo.navigationMileage > 0)
+                  ? 'none'
+                  : 'block',
+            }}
+          >
+            必填且大于零
+          </div>
+        </Descriptions.Item>
+        <Descriptions.Item label={<span><i style={{color:'red'}}>*</i>结算里程</span>} className={styles.rowStyle}>
+          <Tooltip
+            title={
+              <div>
+                <p>
+                  生猪运输-非固定车辆，此处参考填入“重车里程”（鄂湘赣片区9.6M高栏车 填“全程里程”）；
+                </p>
+                <p>生猪运输-租赁包月车辆，此处参考填入“全程里程”；</p>
+                <p>肥猪送宰：此处参考填入“重车里程”；</p>
+                <p>二次育肥：此处参考填入“重车里程”（浙江片区、鄂湘赣片区填“全程里程”）；</p>
               </div>
-            </Descriptions.Item>
-            <Descriptions.Item
-              label={
-                <>
-                  <span>*全程导航里程</span>
-                  <br />
-                  <Button
-                    type="link"
+            }
+          >
+            <Popover
+              content={
+                <div className={styles.popoverWarp}>
+                  存在最小值：
+                  <span className={styles.popoverText}>{journeyInfo.minMileage}</span>
+                  ,单号：
+                  <span
                     onClick={() => {
-                      handlePreview('journeyInfo.navigationMileage');
+                      toTransportDetail(journeyInfo.minTransportOrderNo);
                     }}
-                    disabled={isDisabled}
+                    className={styles.popoverNo}
                   >
-                    查看导航
-                  </Button>
-                </>
+                    {journeyInfo.minTransportOrderNo}
+                  </span>
+                  <CloseCircleOutlined
+                    className={styles.popoverIcon}
+                    onClick={() => {
+                      setCloseVisible(false);
+                    }}
+                  />
+                </div>
               }
-              className={styles.rowStyle}
+              visible={closeVisible}
             >
               <InputNumber
                 min={0}
                 maxLength={50}
                 precision={2}
-                // disabled={true}
                 disabled={isDisabled}
                 width="100%"
                 className={`${
                   isDisabled ||
-                  (journeyInfo.navigationMileage !== null && journeyInfo.navigationMileage > 0)
+                  (journeyInfo.settlementMileage !== null && journeyInfo.settlementMileage > 0)
                     ? ''
                     : styles.error
                 }`}
-                value={journeyInfo.navigationMileage}
+                value={journeyInfo.settlementMileage}
                 onChange={(e) => {
-                  inputOnChange(e, journeyInfo, 'journeyInfo.navigationMileage');
+                  inputOnChange(e, journeyInfo, 'journeyInfo.settlementMileage');
                 }}
               />
-              <Tooltip
-                title={
-                  <>
-                    <span>生猪类运输：全程导航里程是用司机填写的起点和终点进行导航</span>
-                    <br />
-                    <span>饲料运输:全程导航里程用调度员填写的装货地点和卸货地点进行导航</span>
-                  </>
-                }
-              >
-                {isDisabled ? (
-                  <span style={{ color: '#d9d9d9', marginLeft: 3 }}>
-                    <SyncOutlined style={{ width: 'auto' }} />
-                    刷新导航
-                  </span>
-                ) : (
-                  <span
-                    onClick={() => {
-                      handleGetDis('journeyInfo.navigationMileage');
-                    }}
-                    style={{ color: '#1890ff', cursor: 'pointer', marginLeft: 3 }}
-                  >
-                    {loading && currentKey === 'journeyInfo.navigationMileage' ? (
-                      <LoadingOutlined style={{ width: 'auto', color: '#1890ff' }} />
-                    ) : (
-                      <SyncOutlined style={{ width: 'auto', color: '#1890ff' }} />
-                    )}
-                    刷新导航
-                  </span>
-                )}
-              </Tooltip>
-
-              <div
-                style={{
-                  fontSize: 10,
-                  color: '#ff4d4f',
-                  display:
-                    isDisabled ||
-                    (journeyInfo.navigationMileage !== null && journeyInfo.navigationMileage > 0)
-                      ? 'none'
-                      : 'block',
-                }}
-              >
-                必填且大于零
-              </div>
-            </Descriptions.Item>
-            <Descriptions.Item label="*结算里程" className={styles.rowStyle}>
-              <Tooltip
-                title={
-                  <div>
-                    <p>
-                      生猪运输-非固定车辆，此处参考填入“重车里程”（鄂湘赣片区9.6M高栏车
-                      填“全程里程”）；
-                    </p>
-                    <p>生猪运输-租赁包月车辆，此处参考填入“全程里程”；</p>
-                    <p>肥猪送宰：此处参考填入“重车里程”；</p>
-                    <p>二次育肥：此处参考填入“重车里程”（浙江片区、鄂湘赣片区填“全程里程”）；</p>
-                  </div>
-                }
-              >
-                <Popover
-                  content={
-                    <div className={styles.popoverWarp}>
-                      存在最小值：
-                      <span className={styles.popoverText}>{journeyInfo.minMileage}</span>
-                      ,单号：
-                      <span
-                        onClick={() => {
-                          toTransportDetail(journeyInfo.minTransportOrderNo);
-                        }}
-                        className={styles.popoverNo}
-                      >
-                        {journeyInfo.minTransportOrderNo}
-                      </span>
-                      <CloseCircleOutlined
-                        className={styles.popoverIcon}
-                        onClick={() => {
-                          setCloseVisible(false);
-                        }}
-                      />
-                    </div>
-                  }
-                  visible={closeVisible}
-                >
-                  <InputNumber
-                    min={0}
-                    maxLength={50}
-                    precision={2}
-                    disabled={isDisabled}
-                    width="100%"
-                    className={`${
-                      isDisabled ||
-                      (journeyInfo.settlementMileage !== null && journeyInfo.settlementMileage > 0)
-                        ? ''
-                        : styles.error
-                    }`}
-                    value={journeyInfo.settlementMileage}
-                    onChange={(e) => {
-                      inputOnChange(e, journeyInfo, 'journeyInfo.settlementMileage');
-                    }}
-                  />
-                </Popover>
-              </Tooltip>
-              {isPigOrder ? (
-                <Button
-                  type="primary"
-                  size="small"
-                  loading={calcLoading}
-                  style={{ marginLeft: 14 }}
-                  onClick={autoCalc}
-                  disabled={isDisabled}
-                >
-                  自动核算
-                </Button>
-              ) : (
-                ''
-              )}
-              <div
-                style={{
-                  fontSize: 10,
-                  color: '#ff4d4f',
-                  display:
-                    isDisabled ||
-                    (journeyInfo.settlementMileage !== null && journeyInfo.settlementMileage > 0)
-                      ? 'none'
-                      : 'block',
-                }}
-              >
-                必填且大于零
-              </div>
-            </Descriptions.Item>
-            <Descriptions.Item label="起点码表" className={styles.rowStyle}>
-              <InputNumber
-                min={0}
-                maxLength={50}
-                precision={2}
-                disabled={isDisabled}
-                width="100%"
-                value={journeyInfo.starPointMileage}
-                onChange={(e) => {
-                  inputOnChange(e, journeyInfo, 'journeyInfo.starPointMileage');
-                }}
-              />
-            </Descriptions.Item>
-            {isFound(currentUser, rightRole, isPigOrder) || isAdmin ? (
-              <Descriptions.Item
-                label={
-                  <>
-                    <span>*GPS全程里程</span>
-                    <br />
-                    <Button
-                      type="link"
-                      size="small"
-                      style={{ padding: 0 }}
-                      disabled={transportOrderInfo.status == '5'}
-                      loading={fullTrajectoryLoading}
-                      onClick={() => {
-                        handleGPS('journeyInfo.gpsFullMileage', true);
-                      }}
-                    >
-                      运输轨迹回放
-                    </Button>
-                  </>
-                }
-                className={styles.rowStyle}
-              >
-                <InputNumber
-                  min={0}
-                  maxLength={50}
-                  precision={2}
-                  disabled={isDisabled}
-                  className={`${
-                    isDisabled ||
-                    (journeyInfo.gpsFullMileage !== null && journeyInfo.gpsFullMileage >= 0)
-                      ? ''
-                      : styles.error
-                  }`}
-                  width="100%"
-                  value={journeyInfo.gpsFullMileage}
-                  onChange={(e) => {
-                    inputOnChange(e, journeyInfo, 'journeyInfo.gpsFullMileage');
-                  }}
-                />
+            </Popover>
+          </Tooltip>
+          {isPigOrder ? (
+            <Button
+              type="primary"
+              size="small"
+              loading={calcLoading}
+              style={{ marginLeft: 14 }}
+              onClick={autoCalc}
+              disabled={isDisabled}
+            >
+              自动核算
+            </Button>
+          ) : (
+            ''
+          )}
+          <div
+            style={{
+              fontSize: 10,
+              color: '#ff4d4f',
+              display:
+                isDisabled ||
+                (journeyInfo.settlementMileage !== null && journeyInfo.settlementMileage > 0)
+                  ? 'none'
+                  : 'block',
+            }}
+          >
+            必填且大于零
+          </div>
+        </Descriptions.Item>
+        <Descriptions.Item label="司机提交总里程" className={styles.rowStyle}>
+          <InputNumber
+            min={0}
+            maxLength={50}
+            precision={2}
+            disabled={isDisabled}
+            width="100%"
+            value={journeyInfo.starPointMileage}
+            onChange={(e) => {
+              inputOnChange(e, journeyInfo, 'journeyInfo.starPointMileage');
+            }}
+          />
+        </Descriptions.Item>
+        {isFound(currentUser, rightRole, isPigOrder) || isAdmin ? (
+          <Descriptions.Item
+            label={
+              <>
+                <span><i style={{color:'red'}}>*</i>GPS全程里程</span>
+                <br />
                 <Button
                   type="link"
                   size="small"
-                  disabled={isDisabled}
-                  loading={gpsFullLoading}
+                  style={{ padding: 0 }}
+                  disabled={transportOrderInfo.status == '5'}
+                  loading={fullTrajectoryLoading}
                   onClick={() => {
-                    handleGPS('journeyInfo.gpsFullMileage', false);
+                    handleGPS('journeyInfo.gpsFullMileage', true);
                   }}
                 >
-                  获取里程
+                  运输轨迹回放
                 </Button>
-                <div
-                  style={{
-                    fontSize: 10,
-                    color: '#ff4d4f',
-                    display:
-                      isDisabled ||
-                      (journeyInfo.gpsFullMileage !== null && journeyInfo.gpsFullMileage >= 0)
-                        ? 'none'
-                        : 'block',
-                  }}
-                >
-                  必填且大于等于零
-                </div>
-              </Descriptions.Item>
-            ) : (
-              ''
-            )}
-            <Descriptions.Item label="终点码表" className={styles.rowStyle}>
-              <InputNumber
-                min={0}
-                maxLength={50}
-                precision={2}
-                disabled={isDisabled}
-                width="100%"
-                value={journeyInfo.loadingMileage}
-                onChange={(e) => {
-                  inputOnChange(e, journeyInfo, 'journeyInfo.loadingMileage');
-                }}
-              />
-            </Descriptions.Item>
-            <Descriptions.Item label="备注信息">
-              <Input
-                maxLength={1000}
-                value={journeyInfo.nodeRemark}
-                disabled={isDisabled}
-                onChange={(e) => {
-                  inputOnChange(e.target.value, journeyInfo, 'journeyInfo.nodeRemark');
-                }}
-              />
-            </Descriptions.Item>
-          </Descriptions>
-        </Col>
-        <Col className={styles.extraLayout} xs={24} sm={24} md={24} lg={24} xl={24} xxl={12}>
-          <Descriptions title="费用信息" bordered column={2} className={styles.rowStyle}>
-            <Descriptions.Item
-              label={
-                <Tooltip title="垫付过路费：是ETC卡有问题或者刷不了卡的时候，司机自己垫付的过路费">
-                  <Space>
-                    <span>垫付过路费</span>
-                    <InfoCircleOutlined style={{ color: '#1890ff' }} />
-                  </Space>
-                </Tooltip>
-              }
-              className={styles.rowStyle}
+              </>
+            }
+            className={styles.rowStyle}
+          >
+            <InputNumber
+              min={0}
+              maxLength={50}
+              precision={2}
+              disabled={isDisabled}
+              className={`${
+                isDisabled ||
+                (journeyInfo.gpsFullMileage !== null && journeyInfo.gpsFullMileage >= 0)
+                  ? ''
+                  : styles.error
+              }`}
+              width="100%"
+              value={journeyInfo.gpsFullMileage}
+              onChange={(e) => {
+                inputOnChange(e, journeyInfo, 'journeyInfo.gpsFullMileage');
+              }}
+            />
+            <Button
+              type="link"
+              size="small"
+              disabled={isDisabled}
+              loading={gpsFullLoading}
+              onClick={() => {
+                handleGPS('journeyInfo.gpsFullMileage', false);
+              }}
             >
-              <InputNumber
-                min={0}
-                maxLength={50}
-                precision={2}
-                disabled={isDisabled}
-                width="100%"
-                value={freightInfo.roadToll}
-                onChange={(e) => {
-                  inputOnChange(e, freightInfo, 'freightInfo.roadToll');
-                }}
-              />
-            </Descriptions.Item>
-            <Descriptions.Item
-              label={
-                <Tooltip title="重车过桥过路费：车辆载重时期发生的过路费（有的结算规则里，这部分费用是据实收取的）">
-                  <Space>
-                    <span>重车过桥过路费</span>
-                    <InfoCircleOutlined style={{ color: '#1890ff' }} />
-                  </Space>
-                </Tooltip>
-              }
-              className={styles.rowStyle}
+              获取里程
+            </Button>
+            <div
+              style={{
+                fontSize: 10,
+                color: '#ff4d4f',
+                display:
+                  isDisabled ||
+                  (journeyInfo.gpsFullMileage !== null && journeyInfo.gpsFullMileage >= 0)
+                    ? 'none'
+                    : 'block',
+              }}
             >
-              <InputNumber
-                min={0}
-                maxLength={50}
-                precision={2}
-                disabled={isDisabled}
-                width="100%"
-                value={freightInfo.heavyvehicleCrossingFee}
-                onChange={(e) => {
-                  inputOnChange(e, freightInfo, 'freightInfo.heavyvehicleCrossingFee');
-                }}
-              />
-            </Descriptions.Item>
+              必填且大于等于零
+            </div>
+          </Descriptions.Item>
+        ) : (
+          ''
+        )}
+        <Descriptions.Item label="备注信息">
+          <Input
+            maxLength={1000}
+            value={journeyInfo.nodeRemark}
+            disabled={isDisabled}
+            onChange={(e) => {
+              inputOnChange(e.target.value, journeyInfo, 'journeyInfo.nodeRemark');
+            }}
+          />
+        </Descriptions.Item>
+      </Descriptions>
 
-            <Descriptions.Item label="其他费用" className={styles.rowStyle}>
-              <InputNumber
-                min={0}
-                maxLength={50}
-                precision={2}
-                disabled={isDisabled}
-                width="100%"
-                value={freightInfo.otherFee}
-                onChange={(e) => {
-                  inputOnChange(e, freightInfo, 'freightInfo.otherFee');
-                }}
-              />
-            </Descriptions.Item>
-            <Descriptions.Item label="备注信息">
-              <Input
-                maxLength={1000}
-                disabled={isDisabled}
-                value={freightInfo.nodeRemark}
-                onChange={(e) => {
-                  inputOnChange(e.target.value, freightInfo, 'freightInfo.nodeRemark');
-                }}
-              />
-            </Descriptions.Item>
-          </Descriptions>
-        </Col>
-      </Row>
+      <Descriptions title="费用信息" bordered column={2} className={styles.rowStyle}>
+        <Descriptions.Item
+          label={
+            <Tooltip title="垫付过路费：是ETC卡有问题或者刷不了卡的时候，司机自己垫付的过路费">
+              <Space>
+                <span>垫付过路费</span>
+                <InfoCircleOutlined style={{ color: '#1890ff' }} />
+              </Space>
+            </Tooltip>
+          }
+          className={styles.rowStyle}
+        >
+          <InputNumber
+            min={0}
+            maxLength={50}
+            precision={2}
+            disabled={isDisabled}
+            width="100%"
+            value={freightInfo.roadToll}
+            onChange={(e) => {
+              inputOnChange(e, freightInfo, 'freightInfo.roadToll');
+            }}
+          />
+        </Descriptions.Item>
+        <Descriptions.Item
+          label={
+            <Tooltip title="重车过桥过路费：车辆载重时期发生的过路费（有的结算规则里，这部分费用是据实收取的）">
+              <Space>
+                <span>重车过桥过路费</span>
+                <InfoCircleOutlined style={{ color: '#1890ff' }} />
+              </Space>
+            </Tooltip>
+          }
+          className={styles.rowStyle}
+        >
+          <InputNumber
+            min={0}
+            maxLength={50}
+            precision={2}
+            disabled={isDisabled}
+            width="100%"
+            value={freightInfo.heavyvehicleCrossingFee}
+            onChange={(e) => {
+              inputOnChange(e, freightInfo, 'freightInfo.heavyvehicleCrossingFee');
+            }}
+          />
+        </Descriptions.Item>
+
+        <Descriptions.Item label="其他费用" className={styles.rowStyle}>
+          <InputNumber
+            min={0}
+            maxLength={50}
+            precision={2}
+            disabled={isDisabled}
+            width="100%"
+            value={freightInfo.otherFee}
+            onChange={(e) => {
+              inputOnChange(e, freightInfo, 'freightInfo.otherFee');
+            }}
+          />
+        </Descriptions.Item>
+        <Descriptions.Item label="备注信息">
+          <Input
+            maxLength={1000}
+            disabled={isDisabled}
+            value={freightInfo.nodeRemark}
+            onChange={(e) => {
+              inputOnChange(e.target.value, freightInfo, 'freightInfo.nodeRemark');
+            }}
+          />
+        </Descriptions.Item>
+      </Descriptions>
     </>
   );
 }
