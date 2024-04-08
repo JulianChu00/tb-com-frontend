@@ -542,21 +542,21 @@ export default function Index() {
       align: 'center',
       hideInTable: hideColumns(displayColumns, 'mileageBeginCenter'),
       render: (text: string, { mileageBeginCenter, id }: any) => {
-        if (id === editRowkey) {
-          return (
-            <InputNumber
-              stringMode
-              style={{ width: '100%' }}
-              placeholder="请输入"
-              value={mileageBeginCenter}
-              controls={false}
-              precision={2}
-              onChange={(value) => {
-                handleInputChange(value, 'mileageBeginCenter', id);
-              }}
-            />
-          );
-        }
+        // if (id === editRowkey) {
+        //   return (
+        //     <InputNumber
+        //       stringMode
+        //       style={{ width: '100%' }}
+        //       placeholder="请输入"
+        //       value={mileageBeginCenter}
+        //       controls={false}
+        //       precision={2}
+        //       onChange={(value) => {
+        //         handleInputChange(value, 'mileageBeginCenter', id);
+        //       }}
+        //     />
+        //   );
+        // }
         return <span>{limitTwoDecimal(mileageBeginCenter ?? 0)}</span>;
       },
     },
@@ -596,21 +596,21 @@ export default function Index() {
       align: 'center',
       hideInTable: hideColumns(displayColumns, 'mileageCenter'),
       render: (text: string, { mileageCenter, id }: any) => {
-        if (id === editRowkey) {
-          return (
-            <InputNumber
-              stringMode
-              style={{ width: '100%' }}
-              placeholder="请输入"
-              value={mileageCenter}
-              controls={false}
-              precision={2}
-              onChange={(value) => {
-                handleInputChange(value, 'mileageCenter', id);
-              }}
-            />
-          );
-        }
+        // if (id === editRowkey) {
+        //   return (
+        //     <InputNumber
+        //       stringMode
+        //       style={{ width: '100%' }}
+        //       placeholder="请输入"
+        //       value={mileageCenter}
+        //       controls={false}
+        //       precision={2}
+        //       onChange={(value) => {
+        //         handleInputChange(value, 'mileageCenter', id);
+        //       }}
+        //     />
+        //   );
+        // }
         return <span>{limitTwoDecimal(mileageCenter ?? 0)}</span>;
       },
     },
@@ -623,21 +623,21 @@ export default function Index() {
       align: 'center',
       hideInTable: hideColumns(displayColumns, 'fuelConsumption100Center'),
       render: (text: string, { fuelConsumption100Center, id }: any) => {
-        if (id === editRowkey) {
-          return (
-            <InputNumber
-              stringMode
-              style={{ width: '100%' }}
-              placeholder="请输入"
-              value={fuelConsumption100Center}
-              controls={false}
-              precision={2}
-              onChange={(value) => {
-                handleInputChange(value, 'fuelConsumption100Center', id);
-              }}
-            />
-          );
-        }
+        // if (id === editRowkey) {
+        //   return (
+        //     <InputNumber
+        //       stringMode
+        //       style={{ width: '100%' }}
+        //       placeholder="请输入"
+        //       value={fuelConsumption100Center}
+        //       controls={false}
+        //       precision={2}
+        //       onChange={(value) => {
+        //         handleInputChange(value, 'fuelConsumption100Center', id);
+        //       }}
+        //     />
+        //   );
+        // }
         return <span>{limitTwoDecimal(fuelConsumption100Center ?? 0)}</span>;
       },
     },
@@ -1284,6 +1284,7 @@ export default function Index() {
               ...item,
               [name]: val,
               fuelVolumeLast: sumData,
+              fuelConsumption100Center: Number((sumData / item.mileageCenter).toFixed(2)),
               fuelConsumption100: item.mileage
                 ? (Number(sumData) / Number(item.mileage)).toFixed(2)
                 : 0,
@@ -1301,6 +1302,7 @@ export default function Index() {
               ...item,
               [name]: val,
               fuelVolumeLast: sumData,
+              fuelConsumption100Center: Number((sumData / item.mileageCenter).toFixed(2)),
               fuelConsumption100: item.mileage
                 ? (Number(sumData) / Number(item.mileage)).toFixed(2)
                 : 0,
@@ -1319,6 +1321,7 @@ export default function Index() {
               ...item,
               [name]: val,
               fuelVolumeLast: sumData,
+              fuelConsumption100Center: Number((sumData / item.mileageCenter).toFixed(2)),
               fuelConsumption100: item.mileage
                 ? (Number(sumData) / Number(item.mileage)).toFixed(2)
                 : 0,
@@ -1372,6 +1375,20 @@ export default function Index() {
               isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
             };
           }
+          if (name === 'mileageEndCenter') {
+            const sumData = +(Number(val) - Number(item.mileageBeginCenter ?? 0)).toFixed(2);
+            // 修改月末公里数 实时计算码表公里数
+            return {
+              ...item,
+              [name]: val,
+              mileageCenter: sumData,
+              fuelConsumption100Center: sumData
+                ? Number((item.fuelVolumeLast / sumData).toFixed(2))
+                : 0,
+              isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
+            };
+          }
+
           return {
             ...item,
             [name]: val,
