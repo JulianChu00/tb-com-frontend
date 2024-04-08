@@ -146,6 +146,7 @@ const App: React.FC = () => {
           vehicleType,
           trunkRoutePolicy,
           trailer,
+          fuelVolume,
         } = res.data;
         carrierName && setCurrentCarrier({ company: carrierName });
         manageCompanyDesc && setCurrentManageCompany({ company: manageCompanyDesc });
@@ -194,6 +195,7 @@ const App: React.FC = () => {
           vehicleType: vehicleType && `${vehicleType}`,
           trunkRoutePolicy: trunkRoutePolicy && `${trunkRoutePolicy}`,
           trailer,
+          fuelVolume,
         });
       }
     });
@@ -847,6 +849,11 @@ const App: React.FC = () => {
                   onChange={changeTrunkRoutePolicy}
                   allowClear
                 />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item label="油箱容积" name="fuelVolume" rules={[{ required: false }]}>
+                <Input style={{ width: 280 }} maxLength={50} suffix="升" />
               </Form.Item>
             </Col>
           </Row>
