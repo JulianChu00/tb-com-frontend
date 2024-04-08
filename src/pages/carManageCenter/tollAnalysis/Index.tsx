@@ -3,7 +3,7 @@
  * @Description: 过路费记录明细
  * @Autor: zsf
  * @Date: 2023-12-21 14:12:06
- * @LastEditTime: 2024-03-21 10:01:59
+ * @LastEditTime: 2024-04-08 10:55:15
  */
 import React, { useEffect, useState, useRef } from 'react';
 import ProTable from '@ant-design/pro-table';
@@ -468,13 +468,13 @@ export default function Index() {
       },
     },
     {
-      title: '码表公里数',
+      title: '车管-码表公里数',
       key: 'mileage',
       dataIndex: 'mileage',
       width: 120,
       search: false,
-      align: 'center',
-      ellipsis: true,
+      align: 'right',
+
       hideInTable: hideColumns(displayColumns, 'mileage'),
       render: (text: number, { id, mileage }) => {
         return <span>{limitTwoDecimal(mileage ?? 0)}</span>;

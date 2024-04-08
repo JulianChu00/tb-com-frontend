@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-03-06 16:00:33
+ * @LastEditTime: 2024-04-08 10:51:12
  */
 import env from './env';
 import dingEnv from './dingEnv';
@@ -3353,7 +3353,7 @@ export const tollAnalysisDisplayColumns = [
     exportTitle: '修正后现金消费金额',
   },
   {
-    key: 'mileage',
+    key: '车管-mileage',
     title: '码表公里数',
     description: '',
     exportTitle: '码表公里数',
@@ -3396,7 +3396,7 @@ export const CARCENTER_EXPORT_TOLL_ANALYSIS = [
   '现金消费金额-系统计算',
   '人工修正现金',
   '修正后现金消费金额',
-  '码表公里数',
+  '车管-码表公里数',
   '单位ETC成本',
   '备注',
   '操作人',
