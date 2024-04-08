@@ -542,21 +542,21 @@ export default function Index() {
       align: 'center',
       hideInTable: hideColumns(displayColumns, 'mileageBeginCenter'),
       render: (text: string, { mileageBeginCenter, id }: any) => {
-        if (id === editRowkey) {
-          return (
-            <InputNumber
-              stringMode
-              style={{ width: '100%' }}
-              placeholder="请输入"
-              value={mileageBeginCenter}
-              controls={false}
-              precision={2}
-              onChange={(value) => {
-                handleInputChange(value, 'mileageBeginCenter', id);
-              }}
-            />
-          );
-        }
+        // if (id === editRowkey) {
+        //   return (
+        //     <InputNumber
+        //       stringMode
+        //       style={{ width: '100%' }}
+        //       placeholder="请输入"
+        //       value={mileageBeginCenter}
+        //       controls={false}
+        //       precision={2}
+        //       onChange={(value) => {
+        //         handleInputChange(value, 'mileageBeginCenter', id);
+        //       }}
+        //     />
+        //   );
+        // }
         return <span>{limitTwoDecimal(mileageBeginCenter ?? 0)}</span>;
       },
     },
@@ -569,21 +569,21 @@ export default function Index() {
       align: 'center',
       hideInTable: hideColumns(displayColumns, 'mileageEndCenter'),
       render: (text: string, { mileageEndCenter, id }: any) => {
-        if (id === editRowkey) {
-          return (
-            <InputNumber
-              stringMode
-              style={{ width: '100%' }}
-              placeholder="请输入"
-              value={mileageEndCenter}
-              controls={false}
-              precision={2}
-              onChange={(value) => {
-                handleInputChange(value, 'mileageEndCenter', id);
-              }}
-            />
-          );
-        }
+        // if (id === editRowkey) {
+        //   return (
+        //     <InputNumber
+        //       stringMode
+        //       style={{ width: '100%' }}
+        //       placeholder="请输入"
+        //       value={mileageEndCenter}
+        //       controls={false}
+        //       precision={2}
+        //       onChange={(value) => {
+        //         handleInputChange(value, 'mileageEndCenter', id);
+        //       }}
+        //     />
+        //   );
+        // }
         return <span>{limitTwoDecimal(mileageEndCenter ?? 0)}</span>;
       },
     },
@@ -1375,34 +1375,7 @@ export default function Index() {
               isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
             };
           }
-          // 车管-码表公里数=车管-月末-月初
-          // 车管-百公里油耗=加油量-当月消费/车管-码表
-          if (name === 'mileageBeginCenter') {
-            // 修改月初公里数 实时计算码表公里数
-            const sumData = +(Number(item.mileageEndCenter) - Number(val ?? 0)).toFixed(2);
-            return {
-              ...item,
-              [name]: val,
-              fuelConsumption100Center: sumData
-                ? Number((item.fuelVolumeLast / sumData).toFixed(2))
-                : 0,
-              mileageCenter: sumData,
-              isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
-            };
-          }
-          if (name === 'mileageEndCenter') {
-            const sumData = +(Number(val) - Number(item.mileageBeginCenter ?? 0)).toFixed(2);
-            // 修改月末公里数 实时计算码表公里数
-            return {
-              ...item,
-              [name]: val,
-              mileageCenter: sumData,
-              fuelConsumption100Center: sumData
-                ? Number((item.fuelVolumeLast / sumData).toFixed(2))
-                : 0,
-              isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
-            };
-          }
+
           return {
             ...item,
             [name]: val,
