@@ -1,0 +1,38 @@
+.abnormalModal {
+  .abnormalWarpRow {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 15px;
+    .abnormalContent {
+      width: calc((100% - 15px) / 2);
+      height: 280px;
+      background: #f7f7f7;
+      .abnormalContentTitle {
+        height: 60px;
+        color: #222222;
+        font-weight: bold;
+        font-size: 16px;
+        line-height: 60px;
+        text-align: center;
+      }
+      .abnormalContentList {
+        height: calc(100% - 60px);
+        overflow: auto;
+        .abnormalContentItem {
+          display: flex;
+          justify-content: space-between;
+          min-height: 50px;
+          line-height: 18px;
+          .abnormalContentItemLeft {
+            color: #2586ff;
+            line-height: 50px;
+            text-align: center;
+          }
+        }
+      }
+    }
+    .mg-l {
+      margin-left: 15px;
+    }
+  }
+}

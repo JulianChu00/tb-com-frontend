@@ -99,6 +99,11 @@ export default [
         component: './expense/customerSettlement/FeedTable',
       },
       {
+        path: '/expense/carrier/cold',
+        name: '承运商-冷链结算',
+        component: './expense/coldSettlement/Index',
+      },
+      {
         path: '/expense/payment',
         name: '付款申请管理',
         component: './expense/payment/Index',

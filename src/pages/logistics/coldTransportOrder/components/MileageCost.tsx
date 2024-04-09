@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2024-04-08 15:01:57
+ * @LastEditTime: 2024-04-08 16:03:36
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -489,8 +489,15 @@ export default function MileageCost(props: any) {
   return (
     <>
       {trunkRoutePolicyVisible ? <TrunkRoutePolicyModal {...trunkRoutePolicyModalProps} /> : ''}
-      <Descriptions title="里程信息" bordered column={2}>
-        <Descriptions.Item label={<span><i style={{color:'red'}}>*</i>全程里程</span>} className={styles.rowStyle}>
+      <Descriptions title="里程信息" bordered column={2} style={{marginTop:20}}>
+        <Descriptions.Item
+          label={
+            <span>
+              <i style={{ color: 'red' }}>*</i>全程里程
+            </span>
+          }
+          className={styles.rowStyle}
+        >
           <Tooltip
             title={orderType == '2' ? '全程里程=洗消点码表-终点码表' : '全程里程=起点码表-终点码表'}
           >
@@ -527,7 +534,9 @@ export default function MileageCost(props: any) {
         <Descriptions.Item
           label={
             <>
-              <span><i style={{color:'red'}}>*</i>全程导航里程</span>
+              <span>
+                <i style={{ color: 'red' }}>*</i>全程导航里程
+              </span>
               <br />
               <Button
                 type="link"
@@ -605,7 +614,14 @@ export default function MileageCost(props: any) {
             必填且大于零
           </div>
         </Descriptions.Item>
-        <Descriptions.Item label={<span><i style={{color:'red'}}>*</i>结算里程</span>} className={styles.rowStyle}>
+        <Descriptions.Item
+          label={
+            <span>
+              <i style={{ color: 'red' }}>*</i>结算里程
+            </span>
+          }
+          className={styles.rowStyle}
+        >
           <Tooltip
             title={
               <div>
@@ -647,7 +663,7 @@ export default function MileageCost(props: any) {
                 maxLength={50}
                 precision={2}
                 disabled={isDisabled}
-                width="100%"
+                style={{ width: '200px' }}
                 className={`${
                   isDisabled ||
                   (journeyInfo.settlementMileage !== null && journeyInfo.settlementMileage > 0)
@@ -695,7 +711,7 @@ export default function MileageCost(props: any) {
             maxLength={50}
             precision={2}
             disabled={isDisabled}
-            width="100%"
+            style={{ width: '200px' }}
             value={journeyInfo.starPointMileage}
             onChange={(e) => {
               inputOnChange(e, journeyInfo, 'journeyInfo.starPointMileage');
@@ -706,7 +722,9 @@ export default function MileageCost(props: any) {
           <Descriptions.Item
             label={
               <>
-                <span><i style={{color:'red'}}>*</i>GPS全程里程</span>
+                <span>
+                  <i style={{ color: 'red' }}>*</i>GPS全程里程
+                </span>
                 <br />
                 <Button
                   type="link"
@@ -735,7 +753,7 @@ export default function MileageCost(props: any) {
                   ? ''
                   : styles.error
               }`}
-              width="100%"
+              style={{ width: '200px' }}
               value={journeyInfo.gpsFullMileage}
               onChange={(e) => {
                 inputOnChange(e, journeyInfo, 'journeyInfo.gpsFullMileage');
@@ -771,6 +789,7 @@ export default function MileageCost(props: any) {
         )}
         <Descriptions.Item label="备注信息">
           <Input
+            style={{ width: '100%' }}
             maxLength={1000}
             value={journeyInfo.nodeRemark}
             disabled={isDisabled}
@@ -781,50 +800,17 @@ export default function MileageCost(props: any) {
         </Descriptions.Item>
       </Descriptions>
 
-      <Descriptions title="费用信息" bordered column={2} className={styles.rowStyle}>
-        <Descriptions.Item
-          label={
-            <Tooltip title="垫付过路费：是ETC卡有问题或者刷不了卡的时候，司机自己垫付的过路费">
-              <Space>
-                <span>垫付过路费</span>
-                <InfoCircleOutlined style={{ color: '#1890ff' }} />
-              </Space>
-            </Tooltip>
-          }
-          className={styles.rowStyle}
-        >
+      <Descriptions title="费用信息" bordered column={2} style={{marginTop:20}} className={styles.rowStyle}>
+        <Descriptions.Item label="过路费" className={styles.rowStyle}>
           <InputNumber
             min={0}
             maxLength={50}
             precision={2}
             disabled={isDisabled}
-            width="100%"
+            style={{ width: '200px' }}
             value={freightInfo.roadToll}
             onChange={(e) => {
               inputOnChange(e, freightInfo, 'freightInfo.roadToll');
-            }}
-          />
-        </Descriptions.Item>
-        <Descriptions.Item
-          label={
-            <Tooltip title="重车过桥过路费：车辆载重时期发生的过路费（有的结算规则里，这部分费用是据实收取的）">
-              <Space>
-                <span>重车过桥过路费</span>
-                <InfoCircleOutlined style={{ color: '#1890ff' }} />
-              </Space>
-            </Tooltip>
-          }
-          className={styles.rowStyle}
-        >
-          <InputNumber
-            min={0}
-            maxLength={50}
-            precision={2}
-            disabled={isDisabled}
-            width="100%"
-            value={freightInfo.heavyvehicleCrossingFee}
-            onChange={(e) => {
-              inputOnChange(e, freightInfo, 'freightInfo.heavyvehicleCrossingFee');
             }}
           />
         </Descriptions.Item>
@@ -835,7 +821,7 @@ export default function MileageCost(props: any) {
             maxLength={50}
             precision={2}
             disabled={isDisabled}
-            width="100%"
+            style={{ width: '200px' }}
             value={freightInfo.otherFee}
             onChange={(e) => {
               inputOnChange(e, freightInfo, 'freightInfo.otherFee');
@@ -844,6 +830,7 @@ export default function MileageCost(props: any) {
         </Descriptions.Item>
         <Descriptions.Item label="备注信息">
           <Input
+            style={{ width: '100%' }}
             maxLength={1000}
             disabled={isDisabled}
             value={freightInfo.nodeRemark}

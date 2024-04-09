@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-08 14:50:19
- * @LastEditTime: 2024-04-08 14:56:07
+ * @LastEditTime: 2024-04-08 15:41:15
  */
 import React from 'react';
 import { Table } from 'antd';
@@ -69,5 +69,5 @@ export default function NodeTable() {
     },
   ];
 
-  return <Table dataSource={dataSource} columns={columns} pagination={false} />;
+  return <Table dataSource={dataSource} columns={columns} pagination={false} style={{marginTop:15}}/>;
 }

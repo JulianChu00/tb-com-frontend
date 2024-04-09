@@ -38,8 +38,7 @@ import { SettingOutlined } from '@ant-design/icons';
 
 import { differenceBy, merge } from 'lodash';
 import type { TransferItem } from 'antd/lib/transfer';
-import { feedCarRuleSyncBatch } from '@/services/Rules';
-const { Panel } = Collapse;
+import AbnormalModal from './components/AbnormalModal';
 
 export default function OrderListManage(props: any) {
   const ref = useRef<ActionType>();
@@ -60,6 +59,10 @@ export default function OrderListManage(props: any) {
   const [uploadFile, setUploadFile] = useState(null);
   const [showType, setShowType] = useState('1'); //显示方式
   const [showDisplayColumns, setShowDisplayColumns] = useState(coldTransportDisplayColumnsKH);
+  const [abnormalVisible, setAbnormalVisible] = useState(false); //查看异常处理弹窗
+  // 表格loading
+  const [useLoading, setLoading] = useState(false);
+  const [uploadModalVisible, setUploadModalVisible] = useState(false); //上传文件弹窗
 
   const handleSelectRadio = (e: any) => {
     const value = e.target.value;
@@ -174,7 +177,7 @@ export default function OrderListManage(props: any) {
       dataIndex: 'gongchang',
       valueType: 'select',
       order: 12,
-      hideInTable: hideColumns('gongchang'),
+      hideInTable: true,
 
       //   valueEnum: orderTypeList,
     },
@@ -520,16 +523,22 @@ export default function OrderListManage(props: any) {
         return (
           <Space size="middle">
             <Button type="link">完成配送</Button>
-            <Button type="link">查看异常</Button>
+            <Button
+              type="link"
+              onClick={() => {
+                handlePreview(record);
+              }}
+            >
+              查看异常
+            </Button>
           </Space>
         );
       },
     },
   ];
-  // 表格loading
-  const [useLoading, setLoading] = useState(false);
-  const [uploadModalVisible, setUploadModalVisible] = useState(false); //上传文件弹窗
-
+  const handlePreview = () => {
+    setAbnormalVisible(true);
+  };
   const downLoadData = () => {
     if (errMsg) {
       message.error(errMsg);
@@ -614,10 +623,15 @@ export default function OrderListManage(props: any) {
     isOrder: true, //
     downloadModelFile,
   };
+  // 异常处理信息弹窗
+  const abnormalModalProps = {
+    abnormalVisible,
+    setAbnormalVisible,
+  };
   return (
     <GridContent>
       {uploadModalVisible ? <UploadFileModal {...uploadProps} /> : ''}
-
+      {abnormalVisible ? <AbnormalModal {...abnormalModalProps} /> : ''}
       <ProTable
         columns={showType == '1' ? columnsKH : columnsZC}
         loading={useLoading}
@@ -644,36 +658,37 @@ export default function OrderListManage(props: any) {
           },
         }}
         pagination={{ ...PAGE_PROPS }}
-        headerTitle={
-          <Radio.Group value={showType} buttonStyle="solid" onChange={handleSelectRadio}>
-            <Radio.Button value="1">按客户显示</Radio.Button>
-            <Radio.Button value="2">按装车显示</Radio.Button>
-          </Radio.Group>
-        }
+        // headerTitle={
+        //   <Radio.Group value={showType} buttonStyle="solid" onChange={handleSelectRadio}>
+        //     <Radio.Button value="1">按客户显示</Radio.Button>
+        //     <Radio.Button value="2">按装车显示</Radio.Button>
+        //   </Radio.Group>
+        // }
         toolBarRender={() => [
-          <Button
-            key="import"
-            type="primary"
-            onClick={() => {
-              setUploadModalVisible(true);
-            }}
-          >
-            导入
-          </Button>,
+          // <Button
+          //   key="import"
+          //   type="primary"
+          //   onClick={() => {
+          //     setUploadModalVisible(true);
+          //   }}
+          // >
+          //   导入
+          // </Button>,
           <Button
             key="export"
             type="primary"
             disabled={exportLoading}
             loading={exportLoading}
             onClick={() => {
-              downLoadData();
+              // downLoadData();
+              setAbnormalVisible(true);
             }}
           >
             导出
           </Button>,
-          <Button key="downLoad" loading={downLoading} onClick={downloadModelFile}>
-            下载模板文件
-          </Button>,
+          // <Button key="downLoad" loading={downLoading} onClick={downloadModelFile}>
+          //   下载模板文件
+          // </Button>,
           <Tooltip title="自定义列" key="setting">
             <Popconfirm
               icon={<></>}

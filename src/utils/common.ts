@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-04-08 13:47:56
+ * @LastEditTime: 2024-04-09 10:02:55
  */
 import env from './env';
 import dingEnv from './dingEnv';
@@ -2682,6 +2682,167 @@ export const fuelAnalysisDisplayColumns = [
     exportTitle: '创建时间',
   },
 ];
+/** 承运商-冷链列表默认显示列 */
+export const carrierColdDisplayColumns = [
+  {
+    key: 'settleMonth',
+    title: '账期',
+    description: '',
+    exportTitle: '账期',
+  },
+  {
+    key: 'chexing',
+    title: '车型',
+    description: '',
+    exportTitle: '车型',
+  },
+  {
+    key: 'plateNumber',
+    title: '车牌号',
+    description: '',
+    exportTitle: '车牌号',
+  },
+  {
+    key: 'costCenter',
+    title: '成本中心',
+    description: '',
+    exportTitle: '成本中心',
+  },
+  {
+    key: 'settleNo',
+    title: '结算单号',
+    description: '',
+    exportTitle: '结算单号',
+  },
+
+  {
+    key: 'transportOrderNo',
+    title: '运输单号',
+    description: '',
+    exportTitle: '运输单号',
+  },
+  {
+    key: 'carrierName',
+    title: '承运商-所属公司',
+    description: '',
+    exportTitle: '承运商（车辆实际所属公司）',
+  },
+  {
+    key: 'manageCompanyDesc',
+    title: '承运商-管理公司',
+    description: '',
+    exportTitle: '承运商（车辆实际管理公司名称）',
+  },
+  {
+    key: 'freightAttributionId',
+    title: '运费归属',
+    description: '',
+    exportTitle: '运费归属',
+  },
+  {
+    key: 'feePrice',
+    title: '运费单价',
+    description: '',
+    exportTitle: '运费单价',
+  },
+
+  {
+    key: 'navigationMileage',
+    title: '全程导航里程（KM）',
+    description: '',
+    exportTitle: '全程导航里程',
+  },
+
+ 
+  {
+    key: 'settlementMileage',
+    title: '结算里程（KM）',
+    description: '',
+    exportTitle: '结算里程',
+  },
+
+  {
+    key: 'tollInAdvance',
+    title: '过路费',
+    description: '',
+    exportTitle: '过路费',
+  },
+  {
+    key: 'otherExpenses',
+    title: '其他费用',
+    description: '',
+    exportTitle: '其他费用',
+  },
+  {
+    key: 'yfje',
+    title: '运费金额',
+    description: '',
+    exportTitle: '运费金额',
+  },
+  {
+    key: 'zje',
+    title: '总金额',
+    description: '',
+    exportTitle: '总金额',
+  },
+  {
+    key: 'psdw',
+    title: '配送吨位',
+    description: '',
+    exportTitle: '配送吨位',
+  },
+  {
+    key: 'psdwyf',
+    title: '配送吨位运费',
+    description: '',
+    exportTitle: '配送吨位运费',
+  },
+  {
+    key: 'zdzzl',
+    title: '最大装载量',
+    description: '',
+    exportTitle: '最大装载量',
+  },
+  {
+    key: 'zzl',
+    title: '装载率',
+    description: '',
+    exportTitle: '装载率',
+  },
+ 
+
+  {
+    key: 'total',
+    title: '合计(元)',
+    description: '',
+    exportTitle: '合计运费',
+  },
+  {
+    key: 'remark',
+    title: '备注',
+    description: '',
+    exportTitle: '备注',
+  },
+  {
+    key: 'settleTime',
+    title: '结算时间',
+    description: '',
+    exportTitle: '结算时间（结算单生成时间）',
+  },
+  {
+    key: 'stateDesc',
+    title: '当前节点',
+    description: '',
+    exportTitle: '当前节点',
+  },
+  {
+    key: 'action',
+    title: '操作',
+    description: '',
+    exportTitle: '操作',
+  },
+];
+
 /**结算单导出模板字段 */
 /** 生猪 承运商和客户导出模板统一 20231103 */
 export const SETTLE_EXPORT_PIG_COMMON = [
@@ -3353,10 +3514,10 @@ export const tollAnalysisDisplayColumns = [
     exportTitle: '修正后现金消费金额',
   },
   {
-    key: '车管-mileage',
-    title: '码表公里数',
+    key: 'mileage',
+    title: '车管-码表公里数',
     description: '',
-    exportTitle: '码表公里数',
+    exportTitle: '车管-码表公里数',
   },
   {
     key: 'unitCost',
