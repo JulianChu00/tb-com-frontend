@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-17 17:48:24
- * @LastEditTime: 2024-02-01 10:03:42
+ * @LastEditTime: 2024-04-11 14:05:59
  */
 import React, { useState, useEffect, useRef } from 'react';
 import { Tabs } from 'antd';
@@ -40,12 +40,12 @@ export default function Index() {
       key: '3',
       isShow: isAdmin || isRoles,
     },
-    {
-      title: '结算规则四（食品冷链对承运商结算）',
-      component: <ColdCarrierTab />,
-      key: '4',
-      isShow: isAdmin || isRoles,
-    },
+    // {
+    //   title: '结算规则四（食品冷链对承运商结算）',
+    //   component: <ColdCarrierTab />,
+    //   key: '4',
+    //   isShow: isAdmin || isRoles,
+    // },
   ];
   return (
     <Tabs>

@@ -1,44 +1,49 @@
+/*
+ * @fileTile:
+ * @Description:
+ * @Autor: zsf
+ * @Date: 2024-04-08 15:39:45
+ * @LastEditTime: 2024-04-11 17:05:34
+ */
 import React, { useState, useRef, useEffect } from 'react';
-import { Button, message, Space, Tooltip, Collapse, Transfer, Popconfirm, Radio } from 'antd';
+import { Button, message, Space, Tooltip, Transfer, Popconfirm, Input } from 'antd';
 import { useActivate } from 'umi';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
 import {
-  orderTypeList,
-  PAGE_PROPS,
   coldTransportDisplayColumnsKH,
   coldTransportDisplayColumnsZC,
+  COLD_ORDER_STATUS,
 } from '@/utils/common';
-import {
-  getAllLevelLoadingFactory,
-  getOwnRoleRegionList,
-  getRelFarmLevel,
-} from '@/services/Common';
-import {
-  dynamicTableSave,
-  getModelFile,
-  getOrderDetailInfo,
-  listByTableName,
-} from '@/services/Logistics';
-
+import { getOwnRoleRegionList } from '@/services/Common';
+import { dynamicTableSave, getModelFile, listByTableName } from '@/services/Logistics';
+import { mesTransportDeliveryList } from '@/services/ColdLogistics';
 import UploadFileModal from '@/components/Upload/UploadFileModal';
-import {
-  downloadUrl,
-  exportData,
-  getFormatDate,
-  getCurrentDate,
-  replaceRouteUrl,
-  hasRole,
-} from '@/utils/utils';
+import { downloadUrl, getFormatDate, replaceRouteUrl } from '@/utils/utils';
 import { DATE_RANGE } from '@/utils/common';
 import moment from 'moment';
 import type { ProFormInstance } from '@ant-design/pro-components';
-import { SettingOutlined } from '@ant-design/icons';
-
-import { differenceBy, merge } from 'lodash';
+import { DownOutlined, RightOutlined, SettingOutlined } from '@ant-design/icons';
+import SignModal from './components/SignModal';
+import { differenceBy } from 'lodash';
 import type { TransferItem } from 'antd/lib/transfer';
 import AbnormalModal from './components/AbnormalModal';
+import styles from './transportOrderStyle.less';
+import { getCarList, getCompanyOrigin } from '@/services/Basic';
+// 按状态显示颜色
+const getStatusColor = (status: string) => {
+  switch (status) {
+    case '0':
+      return '#000'; // 待接单
+    case '1':
+      return '#1EB970'; // 运输中
+    case '2':
+      return '#2586FF'; // 运输完成
+    default:
+      return '';
+  }
+};
 
 export default function OrderListManage(props: any) {
   const ref = useRef<ActionType>();
@@ -47,13 +52,6 @@ export default function OrderListManage(props: any) {
   const [deptList, setDeptList] = useState([]); //组织&部门列表
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [downLoading, setDownLoading] = useState(false); //下载模板loading
-  const [fillOpen, setFillOpen] = useState(false);
-  const [orderDetail, setOrderDetail] = useState<any>({});
-  const [changeCarOpen, setChangeCarOpen] = useState(false);
-  const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState<any>([]);
-  const [realLevelLoadingFactory, setRealLevelLoadingFactory] = useState<any>([]);
-  const [errMsg, setErrMsg] = useState(''); // 关联猪场报错信息
-  const [logisticsOrderStatusList, setLogisticsOrderStatusList] = useState([]);
   const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
   const [targetKeys, setTargetKeys] = useState([]);
   const [uploadFile, setUploadFile] = useState(null);
@@ -63,23 +61,20 @@ export default function OrderListManage(props: any) {
   // 表格loading
   const [useLoading, setLoading] = useState(false);
   const [uploadModalVisible, setUploadModalVisible] = useState(false); //上传文件弹窗
+  const [editRowkey, setEditRowkey] = useState(''); //移入行标记
+  const [tableData, setTableData] = useState([]); //表格数据
+  const [showGoodsIndex, setShowGoodsIndex] = useState(-1); //显示完整货物信息
+  const [carCodeList, setCarCodeList] = useState([]); //车牌号下拉
+  const [companyList, setCompanyList] = useState([]); // 所属公司==管理公司下拉
+  const [signVisible, setSignVisible] = useState(false); // 显示签收信息弹窗
 
-  const handleSelectRadio = (e: any) => {
-    const value = e.target.value;
-    setShowType(value);
-    setShowDisplayColumns(
-      value === '1' ? coldTransportDisplayColumnsKH : coldTransportDisplayColumnsZC,
-    );
-    getDisplayCol(value);
-  };
-  // 获取字典
-  const getListByDict = () => {
-    const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
-    const { order_status = [] } = allDicts;
-    const new_order_status = order_status?.reduce((a, b) => {
-      return merge(a, { [b.dictValue]: b.dictLabel });
-    }, {});
-    setLogisticsOrderStatusList(new_order_status);
+  // 获取车牌号下拉
+  const queryCarCodeList = () => {
+    getCarList({ pageNum: 1, pageSize: 999999, carStateCode: 1 }).then((res: any) => {
+      if (res.success) {
+        setCarCodeList(res.data || []);
+      }
+    });
   };
 
   // 获取当前登录人对应角色大区列表
@@ -113,22 +108,124 @@ export default function OrderListManage(props: any) {
       setTargetKeys(hideCol);
     });
   };
+  const handleSelectRadio = (e: any) => {
+    const value = e.target.value;
+    setShowType(value);
+    setShowDisplayColumns(
+      value === '1' ? coldTransportDisplayColumnsKH : coldTransportDisplayColumnsZC,
+    );
+    getDisplayCol(value);
+  };
+
+  const getQueryParams = () => {
+    const formParams = { ...formRef?.current?.getFieldsValue() };
+    const {
+      carrierName,
+      customerName,
+      deliveryDate,
+      plateNumber,
+      deliveryOrderTime,
+      salesman,
+      ...rest
+    } = formParams;
+    const params = {
+      carrierIdList: carrierName,
+      customerStr: customerName,
+      deliveryDateStart: deliveryDate ? deliveryDate[0] : '',
+      deliveryDateEnd: deliveryDate ? deliveryDate[1] : '',
+      plateNumberList: plateNumber,
+      orderTimeStart: deliveryOrderTime ? deliveryOrderTime[0] : '',
+      orderTimeEnd: deliveryOrderTime ? deliveryOrderTime[1] : '',
+      salesmanStr: salesman,
+      ...rest,
+    };
+
+    return params;
+  };
+  const getRowSpanData = (dataSource, field1) => {
+    // 先按照字段排序 以免合并行数据时发生错乱
+    // let data = dataSource.sort((a, b) => {
+    //   return compareFunc(a[field1], b[field1]);
+    // });
+
+    const new_list = dataSource.map((item, index) => {
+      return {
+        ...item,
+        index,
+      };
+    });
+    let zones = new_list.map((item) => item[field1]);
+    let obj = {};
+    zones.forEach((item) => {
+      obj[item] = obj[item] + 1 || 1;
+    });
+
+    // 按照字段名称合并行
+    let dataList = new_list.map((item, index) => {
+      let weizhi = zones.findIndex((cur) => {
+        return cur == item[field1];
+      });
+
+      if (weizhi == index) {
+        if (obj[item[field1]] > 1) {
+          item.rowSpan = obj[item[field1]];
+        }
+      } else {
+        item.rowSpan = 0;
+      }
+      return item;
+    });
+    return dataList;
+  };
+  const handleReset = () => {
+    formRef.current?.resetFields();
+    querDataList();
+  };
+  // 查询列表
+  const querDataList = (pageProps?: any) => {
+    setLoading(true);
+    const queryParams = getQueryParams(pageProps);
+    mesTransportDeliveryList({ ...queryParams }).then((res: any) => {
+      if (res.code === 200) {
+        const sourceData = res.rows || [];
+        const newData = sourceData.map((it: any) => {
+          return {
+            ...it,
+            oldTransportInfo: it.remark,
+            newTransportInfo: '',
+          };
+        });
+        setTableData(getRowSpanData(newData, 'deliveryNo'));
+        setLoading(false);
+      } else {
+        setTableData([]);
+        setLoading(false);
+      }
+    });
+  };
+  // 显示签收信息
+  const showSignModal = (record: any) => {
+    setSignVisible(true);
+  };
+  const getCompanyList = async () => {
+    const res: any = (await getCompanyOrigin()) || {};
+    const data = res.data;
+    setCompanyList(data);
+  };
   // 缓存组件激活时触发
   useActivate(() => {
     if (!sessionStorage.getItem('alive')) reset();
     getDisplayCol(showType);
     getUserRegionList();
-    getAllFactory();
-    getRelFarm();
-    getListByDict();
     refreshData();
+    getCompanyList();
   });
   useEffect(() => {
     getDisplayCol(showType);
-    getListByDict();
     getUserRegionList();
-    getAllFactory();
-    getRelFarm();
+    querDataList();
+    queryCarCodeList();
+    getCompanyList();
   }, []);
   useEffect(() => {
     if (from) {
@@ -138,217 +235,419 @@ export default function OrderListManage(props: any) {
     }
     return () => {};
   }, [dispatcher, from]);
-  const viewChange = (orderNo: string) => {};
-  // 获取所有装卸货厂
-  const getAllFactory = () => {
-    getAllLevelLoadingFactory().then((res: any) => {
-      if (res.code === 200) {
-        setAllLevelLoadingFactory(res.data);
-      } else {
-        setAllLevelLoadingFactory([]);
-      }
-    });
-  };
-  // 获取关联猪场的卸货场
-  const getRelFarm = () => {
-    getRelFarmLevel().then((res: any) => {
-      if (res.code === 200) {
-        setRealLevelLoadingFactory(res.data);
-        setErrMsg('');
-      } else {
-        setRealLevelLoadingFactory([]);
-        setErrMsg('');
-        if (hasRole('zcnq') && res.msg.includes('关联猪场')) {
-          setErrMsg(res.msg);
-          message.error({ content: res.msg, duration: 0, onClick: () => message.destroy() });
-        }
-      }
-    });
-  };
 
   const hideColumns = (key: any) => {
     return !displayColumns.some((val) => val.key === key);
+  };
+  const handleInputChange = (val: any, name: string, id: React.Key) => {
+    const new_tableData = tableData.map((item: any) => {
+      if (item.id === id) {
+        return {
+          ...item,
+          [name]: val,
+        };
+      }
+      return { ...item };
+    });
+    setTableData(new_tableData);
+  };
+  // 跳转车辆详情
+  const toCarDetail = (cardId: string | number) => {
+    window.open(`${location.origin}/#/basic/car/add?id=${cardId}`);
   };
   const columnsKH = [
     // 筛选
     {
       title: '工厂',
-      key: 'gongchang',
-      dataIndex: 'gongchang',
+      key: 'deptNoList',
+      dataIndex: 'deptNoList',
       valueType: 'select',
-      order: 12,
+      order: 11,
       hideInTable: true,
+      fieldProps: {
+        options: deptList,
+        fieldNames: {
+          label: 'deptName',
+          value: 'deptId',
+        },
+        mode: 'multiple',
+        showSearch: true,
+        maxTagCount: 1,
+        optionFilterProp: 'children',
+        filterOption: (input, option) =>
+          (option?.deptName ?? '').toLowerCase().includes(input.toLowerCase()),
+      },
+    },
+    {
+      title: '序号',
+      key: 'index',
+      dataIndex: 'index',
+      search: false,
+      width: 50,
+      render: (text: string, record: any, index: number) => {
+        return <span>{index + 1}</span>;
+      },
 
       //   valueEnum: orderTypeList,
     },
     {
       title: '区域',
-      key: 'quyu',
-      dataIndex: 'quyu',
-      valueType: 'select',
-      hideInTable: hideColumns('quyu'),
-      order: 11,
+      key: 'logisticsArea',
+      dataIndex: 'logisticsArea',
+      hideInTable: hideColumns('logisticsArea'),
+      order: 10,
+      width: 100,
+      ellipsis: true,
+      onCell: (record: any) => {
+        if (record.rowSpan || record.rowSpan == 0) {
+          return { rowSpan: record.rowSpan };
+        }
+        return { rowSpan: 1 };
+      },
     },
 
     {
       title: '销售代表+电话',
-      key: 'xsdbdh',
-      dataIndex: 'xsdbdh',
+      key: 'salesman',
+      dataIndex: 'salesman',
       formItemProps: { label: '销售' },
       order: 8,
+      width: 150,
+      ellipsis: true,
       fieldProps: {
         placeholder: '支持逗号拼接多个销售',
       },
-      hideInTable: hideColumns('xsdbdh'),
+      hideInTable: hideColumns('salesman'),
+      render: (text: any, record: any) => {
+        return (
+          <span>
+            {record.salesman} {record.salesmanPhone}
+          </span>
+        );
+      },
     },
     {
-      title: '关联MES销售单号',
-      key: 'glxsdh',
-      dataIndex: 'glxsdh',
+      title: 'SAP销售单号',
+      key: 'salesOrderNo',
+      dataIndex: 'salesOrderNo',
       search: false,
-      hideInTable: hideColumns('glxsdh'),
+      hideInTable: hideColumns('salesOrderNo'),
+      width: 150,
+      ellipsis: true,
     },
     {
       title: '客户姓名(卸货顺序由下至上)',
-      key: 'khxm',
-      dataIndex: 'khxm',
+      key: 'customerName',
+      dataIndex: 'customerName',
+      width: 200,
+      ellipsis: true,
       formItemProps: { label: '客户' },
-      order: 9,
       fieldProps: {
         placeholder: '支持逗号拼接多个客户',
       },
-      hideInTable: hideColumns('khxm'),
+      order: 9,
+      hideInTable: hideColumns('customerName'),
+    },
+    {
+      title: '货物信息',
+      key: 'goodsList',
+      dataIndex: 'goodsList',
+      order: 9,
+      width: 300,
+      hideInTable: hideColumns('goodsList'),
+      search: false,
+      render: (text: any, record: any, index: number) => {
+        const { goodsList } = record;
+        // 获取货物信息
+        return (
+          <div className={showGoodsIndex === index ? styles.showGoodsItem : styles.goodsItem}>
+            <div>
+              {goodsList.map((item: any) => {
+                return (
+                  <div>
+                    <div>
+                      【{item.goodsName}】{item.goodsQuantity || 0}
+                      {item.goodsName === '周转筐' ? '' : '条'}/{item.goodsWeight || 0}kg
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <div className={styles.showGoodsIcon}>
+              {showGoodsIndex === index ? (
+                <DownOutlined
+                  onClick={() => {
+                    setShowGoodsIndex(-1);
+                  }}
+                  style={{ color: '#2586FF' }}
+                />
+              ) : (
+                <RightOutlined
+                  onClick={() => {
+                    setShowGoodsIndex(index);
+                  }}
+                  style={{ color: '#2586FF' }}
+                />
+              )}
+            </div>
+          </div>
+        );
+      },
     },
     {
       title: '到货时间',
-      key: 'dhsj',
-      dataIndex: 'dhsj',
+      key: 'deliveryDate',
+      dataIndex: 'deliveryDate',
       fieldProps: {
         ranges: { ...DATE_RANGE },
+        showTime: { format: 'HH:mm:ss' },
       },
       order: 5,
-      hideInTable: hideColumns('dhsj'),
-
-      valueType: 'dateRange',
+      width: 150,
+      ellipsis: true,
+      hideInTable: hideColumns('deliveryDate'),
+      valueType: 'dateTimeRange',
       initialValue: [
-        moment().startOf('month').subtract(3, 'days').format('YYYY-MM-DD'),
-        moment().format('YYYY-MM-DD'),
+        moment().startOf('month').format('YYYY-MM-DD 00:00:00'),
+        moment().format('YYYY-MM-DD 23:59:59'),
       ],
       render: (text: any, record: any) => {
-        return <span style={{ fontSize: 12 }}>{getFormatDate(record.orderDate)}</span>;
+        return <span style={{ fontSize: 12 }}>{getFormatDate(record.deliveryDate)}</span>;
       },
     },
     {
-      title: '城市',
-      key: 'chengshi',
-      dataIndex: 'chengshi',
-      valueType: 'select',
-      order: 10,
-      hideInTable: hideColumns('chengshi'),
+      title: '物流线路',
+      key: 'logisticsRoute',
+      dataIndex: 'logisticsRoute',
+      hideInTable: hideColumns('logisticsRoute'),
+      search: false,
+      width: 100,
+      ellipsis: true,
     },
     {
       title: '订单重量',
-      key: 'ddzl',
-      dataIndex: 'ddzl',
-      hideInTable: hideColumns('ddzl'),
+      key: 'orderWeight',
+      dataIndex: 'orderWeight',
+      hideInTable: hideColumns('orderWeight'),
       search: false,
+      width: 100,
+      ellipsis: true,
     },
     {
       title: '装载重量(KG)/装载率',
-      key: 'aaa',
-      dataIndex: 'aaa',
-      hideInTable: hideColumns('aaa'),
+      key: 'loadingRate',
+      dataIndex: 'loadingRate',
+      hideInTable: hideColumns('loadingRate'),
       search: false,
+      width: 150,
+      ellipsis: true,
+      onCell: (record: any) => {
+        if (record.rowSpan || record.rowSpan == 0) {
+          return { rowSpan: record.rowSpan };
+        }
+        return { rowSpan: 1 };
+      },
+      render: (text: string, record: any) => {
+        return (
+          <>
+            <div style={{ cursor: 'pointer', color: '#2586FF' }}>
+              {record.grossWeight || 0}/{record.loadingRate ? `${record.loadingRate}%` : 0}
+            </div>
+            <div
+              style={{ cursor: 'pointer', color: '#2586FF' }}
+              onClick={() => {
+                toCarDetail(record.carId);
+              }}
+            >
+              {record.carId ? '点击维护吨位' : ''}
+            </div>
+          </>
+        );
+      },
     },
     {
       title: '承运商',
-      key: 'cys',
-      dataIndex: 'cys',
+      key: 'carrierName',
+      dataIndex: 'carrierName',
       valueType: 'select',
-      hideInTable: hideColumns('cys'),
+      hideInTable: hideColumns('carrierName'),
       order: 7,
+      width: 200,
+      ellipsis: true,
+      fieldProps: {
+        options: companyList,
+        fieldNames: {
+          label: 'company',
+          value: 'companyId',
+        },
+        mode: 'multiple',
+        showSearch: true,
+        maxTagCount: 1,
+        optionFilterProp: 'children',
+        filterOption: (input, option) =>
+          (option?.company ?? '').toLowerCase().includes(input.toLowerCase()),
+      },
+    },
+    {
+      title: '车牌号',
+      key: 'plateNumber',
+      dataIndex: 'plateNumber',
+      valueType: 'select',
+      order: 4,
+      width: 150,
+      ellipsis: true,
+      fieldProps: {
+        options: carCodeList,
+        fieldNames: {
+          label: 'plateNumber',
+          value: 'plateNumber',
+        },
+        mode: 'multiple',
+        showSearch: true,
+        maxTagCount: 1,
+        optionFilterProp: 'children',
+        filterOption: (input, option) =>
+          (option?.plateNumber ?? '').toLowerCase().includes(input.toLowerCase()),
+      },
+      hideInTable: hideColumns('plateNumber'),
     },
     {
       title: '签收时间',
-      key: 'qssj',
-      dataIndex: 'qssj',
-      hideInTable: hideColumns('qssj'),
+      key: 'signingTime',
+      dataIndex: 'signingTime',
+      hideInTable: hideColumns('signingTime'),
       search: false,
+      width: 150,
+      ellipsis: true,
+    },
+    {
+      title: '结算里程',
+      key: 'settlementMileage',
+      dataIndex: 'settlementMileage',
+      search: false,
+      width: 150,
+      ellipsis: true,
+      hideInTable: hideColumns('settlementMileage'),
+    },
+    {
+      title: '调度员',
+      key: 'dispatcher',
+      dataIndex: 'dispatcher',
+      search: false,
+      width: 150,
+      ellipsis: true,
+      hideInTable: hideColumns('dispatcher'),
     },
     {
       title: '运单日期',
-      key: 'ydrq',
-      dataIndex: 'ydrq',
+      key: 'deliveryOrderTime',
+      dataIndex: 'deliveryOrderTime',
       hideInTable: true,
       order: 6,
       fieldProps: {
         ranges: { ...DATE_RANGE },
       },
       valueType: 'dateRange',
-      initialValue: [
-        moment().startOf('month').subtract(3, 'days').format('YYYY-MM-DD'),
-        moment().format('YYYY-MM-DD'),
-      ],
+      initialValue: [moment().startOf('month').format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
       render: (text: any, record: any) => {
         return <span style={{ fontSize: 12 }}>{getFormatDate(record.orderDate)}</span>;
       },
     },
     {
-      title: '车牌号',
-      key: 'carCode',
-      dataIndex: 'carCode',
-      hideInTable: true,
-      valueType: 'select',
-      order: 4,
-    },
-    {
       title: '司机',
-      key: 'sj',
-      dataIndex: 'sj',
+      key: 'driverStr',
+      dataIndex: 'driverStr',
       hideInTable: true,
       order: 3,
       fieldProps: {
         placeholder: '司机姓名或手机号',
       },
     },
-    {
-      title: '路线',
-      key: 'a',
-      dataIndex: 'a',
-      hideInTable: true,
-      order: 2,
-    },
+
     {
       title: '收货地址',
-      key: 'b',
-      dataIndex: 'b',
+      key: 'deliveryAddress',
+      dataIndex: 'deliveryAddress',
       hideInTable: true,
       order: 1,
     },
     {
+      title: '路线',
+      key: 'logisticsRoute',
+      dataIndex: 'logisticsRoute',
+      hideInTable: true,
+      order: 2,
+    },
+    {
       title: '备注',
-      key: 'beizhu',
-      dataIndex: 'beizhu',
-      hideInTable: hideColumns('beizhu'),
+      key: 'remark',
+      dataIndex: 'remark',
+      width: 150,
+      ellipsis: true,
+      hideInTable: hideColumns('remark'),
       search: false,
+      render: (text: string, record: any) => {
+        if (record.salesOrderNo === editRowkey) {
+          return (
+            <Tooltip placement="top" title={record.oldTransportInfo}>
+              <Input
+                value={record.newTransportInfo}
+                style={{ width: '100%' }}
+                onChange={(e) => {
+                  handleInputChange(e.target.value, 'newTransportInfo', record.id);
+                }}
+              />
+            </Tooltip>
+          );
+        }
+        return (
+          <Tooltip placement="top" title={record.oldTransportInfo}>
+            <span>
+              {record.oldTransportInfo}
+              {record.newTransportInfo && record.oldTransportInfo ? '|' : ''}
+              {record.newTransportInfo}
+            </span>
+          </Tooltip>
+        );
+      },
     },
     {
       title: '状态',
-      key: 'zhuangtai',
-      dataIndex: 'zhuangtai',
-      hideInTable: hideColumns('zhuangtai'),
+      key: 'state',
+      dataIndex: 'state',
+      hideInTable: hideColumns('state'),
       search: false,
+      width: 150,
+      ellipsis: true,
+      render: (text: string, record: any) => {
+        return (
+          <span
+            onClick={() => {
+              if (record.state == 2) {
+                showSignModal(record);
+              }
+            }}
+            style={{
+              color: getStatusColor(record.state),
+              textDecoration: record.state == 2 ? 'underline' : '',
+            }}
+          >
+            {COLD_ORDER_STATUS[record.state]}
+          </span>
+        );
+      },
     },
     {
       title: '操作',
       dataIndex: 'action',
       key: 'action',
       fixed: 'right',
+      align: 'center',
       hideInTable: hideColumns('action'),
       search: false,
       render: (text: string, record: any) => {
         return (
-          <Space size="middle">
+          <Space>
             <Button type="link">完成配送</Button>
             <Button type="link">查看异常</Button>
           </Space>
@@ -431,12 +730,8 @@ export default function OrderListManage(props: any) {
       },
       order: 5,
       hideInTable: hideColumns('dhsj'),
-
       valueType: 'dateRange',
-      initialValue: [
-        moment().startOf('month').subtract(3, 'days').format('YYYY-MM-DD'),
-        moment().format('YYYY-MM-DD'),
-      ],
+      initialValue: [moment().startOf('month').format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
       render: (text: any, record: any) => {
         return <span style={{ fontSize: 12 }}>{getFormatDate(record.orderDate)}</span>;
       },
@@ -540,10 +835,6 @@ export default function OrderListManage(props: any) {
     setAbnormalVisible(true);
   };
   const downLoadData = () => {
-    if (errMsg) {
-      message.error(errMsg);
-      return;
-    }
     setExportLoading(true);
     const formParams = { ...formRef?.current?.getFieldsValue() };
 
@@ -569,22 +860,6 @@ export default function OrderListManage(props: any) {
         setDownLoading(false);
         message.error(err);
       });
-  };
-
-  const getOrderDetail = async (orderNo: any, type: any) => {
-    setLoading(true);
-    const result: any = await getOrderDetailInfo({ orderNo: orderNo });
-    setLoading(false);
-    if (result.code !== 200) {
-      message.error(result.msg);
-      return;
-    }
-    setOrderDetail(result.data);
-    const map = {
-      fill: setFillOpen,
-      changeCar: setChangeCarOpen,
-    };
-    map[type](true);
   };
 
   const onTransferChange = (nextTargetKeys: string[]) => {
@@ -628,23 +903,29 @@ export default function OrderListManage(props: any) {
     abnormalVisible,
     setAbnormalVisible,
   };
+  const signModalProps = {
+    signVisible,
+    setSignVisible,
+  };
   return (
     <GridContent>
       {uploadModalVisible ? <UploadFileModal {...uploadProps} /> : ''}
       {abnormalVisible ? <AbnormalModal {...abnormalModalProps} /> : ''}
+      {signVisible ? <SignModal {...signModalProps} /> : ''}
       <ProTable
         columns={showType == '1' ? columnsKH : columnsZC}
         loading={useLoading}
         actionRef={ref}
         formRef={formRef}
+        bordered={true}
         options={false}
         tableAlertRender={false}
-        rowKey="id"
         scroll={{ x: 1200 }}
         postData={(data) => {
           setLoading(false);
           return data;
         }}
+        dataSource={tableData}
         search={{
           defaultCollapsed: false,
           labelWidth: 100,
@@ -657,7 +938,21 @@ export default function OrderListManage(props: any) {
             xxl: 6,
           },
         }}
-        pagination={{ ...PAGE_PROPS }}
+        onSubmit={querDataList}
+        onReset={handleReset}
+        onRow={(record) => {
+          return {
+            // 鼠标移入行
+            onMouseEnter: (event) => {
+              setEditRowkey(record.salesOrderNo);
+            },
+            // 鼠标移出行
+            onMouseLeave: (event) => {
+              setEditRowkey('');
+            },
+          };
+        }}
+        pagination={false}
         // headerTitle={
         //   <Radio.Group value={showType} buttonStyle="solid" onChange={handleSelectRadio}>
         //     <Radio.Button value="1">按客户显示</Radio.Button>
@@ -709,22 +1004,6 @@ export default function OrderListManage(props: any) {
             </Popconfirm>
           </Tooltip>,
         ]}
-        /* request={async (params) => {
-          const { current } = params;
-          delete params.current;
-          const new_params = {
-            ...params,
-            depId: companyId,
-            pageNum: current,
-          };
-          const result: any = await getChildList(new_params);
-          // 按客户显示---需要按客户分组
-          return {
-            data: result.rows,
-            success: true,
-            total: result.total,
-          };
-        }} */
       />
     </GridContent>
   );

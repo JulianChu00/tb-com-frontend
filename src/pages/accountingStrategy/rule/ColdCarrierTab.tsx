@@ -3,7 +3,7 @@
  * @Description:计费规则-客户结算规则
  * @Autor: zsf
  * @Date: 2022-12-01 13:32:32
- * @LastEditTime: 2024-04-01 16:26:14
+ * @LastEditTime: 2024-04-09 17:03:55
  */
 
 import React, { useEffect, useState, useRef } from 'react';
@@ -16,7 +16,19 @@ import {
   MessageOutlined,
   InfoCircleOutlined,
 } from '@ant-design/icons';
-import { Tooltip, Space, Switch, message, InputNumber, Popconfirm } from 'antd';
+import {
+  Tooltip,
+  Space,
+  Switch,
+  message,
+  InputNumber,
+  Popconfirm,
+  Button,
+  Divider,
+  Input,
+  Cascader,
+  Select,
+} from 'antd';
 import { useCallbackState, formatDictData, getRowSpanData } from '@/utils/utils';
 import styles from './ruleStyle.less';
 import lodash, { get } from 'lodash';
@@ -34,6 +46,7 @@ import SecondPigSlaughterRulesTransModal from './components/SecondPigSlaughterTr
 import PigSlaughterTransModalRulesModal from './components/PigSlaughterTransModal';
 import FixedCarModal from './components/FixedCarModal';
 import AllRulesModalCopy from './components/AllRulesModalCopy';
+import MonthlyExecutionModal from './components/MonthlyExecutionModal';
 
 export default function CustomerTab() {
   const tableRef = useRef<ActionType>();
@@ -57,6 +70,8 @@ export default function CustomerTab() {
   const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场下拉
   const [feeSwitchparams, setFeeSwitchparams] = useState({});
   const [queryParams, setQueryParams] = useState({});
+  const [monthlyExecutioVisible, setMonthlyExecutionVisible] = useState(false); //当月运费
+  const [editRowKey, setEditRowKey] = useState(''); //修改行标记
 
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
@@ -67,7 +82,13 @@ export default function CustomerTab() {
   const getListByDict = () => {
     const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
     const { car_sub_attribute = [], car_type = [] } = allDicts;
-    setCarSubAttributeList(car_sub_attribute);
+    const new_car_sub_attribute=car_sub_attribute.map((it)=>{
+      return {
+        ...it,
+        dictValue:Number(it.dictValue)
+      }
+    })
+    setCarSubAttributeList(new_car_sub_attribute);
     setCarTypeList(car_type);
   };
   // 获取所有装卸货厂
@@ -169,19 +190,6 @@ export default function CustomerTab() {
       },
     );
   };
-  // 查看单个固定费用
-  const viewDetail = (row: any) => {
-    setCurrentRow(row);
-    setFixedFeeModalVisible(true);
-  };
-  // 查看说明
-  const explainRecord = (row: any) => {
-    setCurrentRow(row);
-    setFeeDescriptionModalVisible(true);
-  };
-  // 查看备注
-  const remarkRecord = (row: any) => {};
-
   // 查看单个规则详情
   const viewRulesDetail = (row: any) => {
     setCurrentRow(row);
@@ -245,6 +253,59 @@ export default function CustomerTab() {
         message.error(err);
       });
   };
+  // 修改行标记
+  const handleEdit = (record: any) => {
+    setEditRowKey(record.id);
+  };
+  // 输入编辑字段
+  const inputChange = (value: string | number, name: string, record: any) => {
+    const newTableData = tableData.map((it: any) => {
+      if (it.id === record.id) {
+        return {
+          ...it,
+          [name]: value,
+        };
+      } else {
+        return { ...it };
+      }
+    });
+    setTableData(newTableData);
+  };
+  const options: any[] = [
+    {
+      value: 'zhejiang',
+      label: 'Zhejiang',
+      children: [
+        {
+          value: 'hangzhou',
+          label: 'Hangzhou',
+          children: [
+            {
+              value: 'xihu',
+              label: 'West Lake',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      value: 'jiangsu',
+      label: 'Jiangsu',
+      children: [
+        {
+          value: 'nanjing',
+          label: 'Nanjing',
+          children: [
+            {
+              value: 'zhonghuamen',
+              label: 'Zhong Hua Men',
+            },
+          ],
+        },
+      ],
+    },
+  ];
+
   const columns: any = [
     {
       title: '大区',
@@ -323,30 +384,86 @@ export default function CustomerTab() {
           title: '主要城市',
           dataIndex: 'deptName',
           key: 'deptName',
-          width: 100,
+          width: 120,
           align: 'center',
           readonly: '主要城市',
           ellipsis: true,
+          formItemProps: (text, { rowIndex }) => {
+            const require = tableData[rowIndex].deptName ?? 'required';
+            return {
+              rules: [{ required: require !== 'required', message: '此项为必填项' }],
+            };
+          },
+          renderFormItem: ({ index }, { record, isEditable }) => {
+            const deptName = tableData[index]?.deptName ?? 'readonly';
+            let nodes;
+            if (deptName == 'readonly') {
+              nodes = <span>{record.deptName ?? '-'}</span>;
+            } else if (isEditable) {
+              nodes = (
+                <Cascader options={options} placeholder="Please select" style={{ width: '100%' }} />
+              );
+            }
+            return nodes;
+          },
+          render: (text, record) => {
+            return <span>{text}</span>;
+          },
         },
         {
           title: '业务类型',
           dataIndex: 'orderTypeDesc',
-          key: 'orderTypeDesc',
+          key: 'orderType',
           width: 120,
           align: 'center',
           readonly: '业务类型',
           ellipsis: true,
-          onCell: (record) => {
-            if (record.rowSpan2 || record.rowSpan2 == 0) {
-              return { rowSpan: record.rowSpan2 };
-            }
-          },
           fixed: 'left',
+          formItemProps: (text, { rowIndex }) => {
+            const require = tableData[rowIndex].orderTypeDesc ?? 'required';
+            return {
+              rules: [{ required: require !== 'required', message: '此项为必填项' }],
+            };
+          },
+          renderFormItem: ({ index }, { record, isEditable }) => {
+            const orderTypeDesc = tableData[index]?.orderTypeDesc ?? 'readonly';
+            let nodes;
+            if (orderTypeDesc == 'readonly') {
+              nodes = <span>{record.orderTypeDesc ?? '-'}</span>;
+            } else if (isEditable) {
+              nodes = (
+                <Select
+                  options={[
+                    {
+                      value: '2',
+                      label: 'Jack',
+                    },
+                    {
+                      value: 'lucy',
+                      label: 'Lucy',
+                    },
+                    {
+                      value: 'disabled',
+                      disabled: true,
+                      label: 'Disabled',
+                    },
+                    {
+                      value: 'Yiminghe',
+                      label: 'yiminghe',
+                    },
+                  ]}
+                  placeholder="Please select"
+                  style={{ width: '100%' }}
+                />
+              );
+            }
+            return nodes;
+          },
         },
         {
           title: '车辆属性',
           dataIndex: 'carSubAttributeDesc',
-          key: 'carSubAttributeDesc',
+          key: 'carSubAttributeCode',
           width: 130,
           align: 'center',
           valueType: 'select',
@@ -354,6 +471,32 @@ export default function CustomerTab() {
           readonly: '车辆属性',
           ellipsis: true,
           fixed: 'left',
+          formItemProps: (text, { rowIndex }) => {
+            const require = tableData[rowIndex].carSubAttributeDesc ?? 'required';
+            return {
+              rules: [{ required: require !== 'required', message: '此项为必填项' }],
+            };
+          },
+          renderFormItem: ({ index }, { record, isEditable }) => {
+            const carSubAttributeDesc = tableData[index]?.carSubAttributeDesc ?? 'readonly';
+            let nodes;
+            if (carSubAttributeDesc == 'readonly') {
+              nodes = <span>{record.carSubAttributeDesc ?? '-'}</span>;
+            } else if (isEditable) {
+              nodes = (
+                <Select
+                  fieldNames={{
+                    label: 'dictLabel',
+                    value: 'dictValue',
+                  }}
+                  options={carSubAttributeList}
+                  placeholder="Please select"
+                  style={{ width: '100%' }}
+                />
+              );
+            }
+            return nodes;
+          },
         },
         {
           title: '车辆类型',
@@ -366,6 +509,32 @@ export default function CustomerTab() {
           readonly: '车辆类型',
           ellipsis: true,
           fixed: 'left',
+          formItemProps: (text, { rowIndex }) => {
+            const require = tableData[rowIndex].carTypeDesc ?? 'required';
+            return {
+              rules: [{ required: require !== 'required', message: '此项为必填项' }],
+            };
+          },
+          renderFormItem: ({ index }, { record, isEditable }) => {
+            const carTypeDesc = tableData[index]?.carTypeDesc ?? 'readonly';
+            let nodes;
+            if (carTypeDesc == 'readonly') {
+              nodes = <span>{record.carTypeDesc ?? '-'}</span>;
+            } else if (isEditable) {
+              nodes = (
+                <Select
+                  fieldNames={{
+                    label: 'dictLabel',
+                    value: 'dictValue',
+                  }}
+                  options={carSubAttributeList}
+                  placeholder="Please select"
+                  style={{ width: '100%' }}
+                />
+              );
+            }
+            return nodes;
+          },
         },
       ],
     },
@@ -559,7 +728,7 @@ export default function CustomerTab() {
     },
     {
       title: '操作',
-      width: 140,
+      width: 120,
       align: 'center',
       search: false,
       fixed: 'right',
@@ -569,16 +738,18 @@ export default function CustomerTab() {
           return <span>-</span>;
         }
         return (
-          <Space size="middle" className={styles.action}>
-            {/* <SearchOutlined onClick={() => viewDetail(record)} /> */}
-            <EditOutlined
+          <div>
+            <Button type="link">查看</Button>
+            <Divider type="vertical" />
+            <Button
+              type="link"
               onClick={() => {
                 action?.startEditable?.(record.id);
               }}
-            />
-            <MessageOutlined onClick={() => explainRecord(record)} />
-            {/* <InfoCircleOutlined onClick={() => remarkRecord(record)} /> */}
-          </Space>
+            >
+              修改
+            </Button>
+          </div>
         );
       },
     },
@@ -623,9 +794,14 @@ export default function CustomerTab() {
     allRuleVisible,
     setAllRuleVisible,
   };
+  const MonthlyExecutionModalProps = {
+    monthlyExecutioVisible,
+    setMonthlyExecutionVisible,
+  };
   return (
     <GridContent>
       {allRuleVisible ? <AllRulesModalCopy {...AllRulesModalCopyProps} /> : ''}
+      {monthlyExecutioVisible ? <MonthlyExecutionModal {...MonthlyExecutionModalProps} /> : ''}
       {fixedFeeModalVisible ? <FixedFeeModal {...FixedFeeModalProps} /> : ''}
       {feeDescriptionModalVisible ? <FeeDescriptionModal {...FeeDescriptionModalProps} /> : ''}
       {pigTransferModal ? <PigTransferRulesModal {...PigTransferRulesModalProps} /> : ''}
@@ -664,23 +840,17 @@ export default function CustomerTab() {
           setQueryParams(params);
           queryDataList({ ...params, ...pageParams, pageNum: 1 });
         }}
+        headerTitle={
+          <Button
+            type="primary"
+            onClick={() => {
+              setMonthlyExecutionVisible(true);
+            }}
+          >
+            当月运费
+          </Button>
+        }
         onReset={handleReset}
-        toolBarRender={() => [
-          <Space size="large" className={styles.explain}>
-            <span>
-              <SearchOutlined /> 单个固定费用
-            </span>
-            <span>
-              <EditOutlined /> 修改
-            </span>
-            <span>
-              <MessageOutlined /> 说明
-            </span>
-            <span>
-              <InfoCircleOutlined /> 备注
-            </span>
-          </Space>,
-        ]}
         editable={{
           type: 'multiple',
           editableKeys,

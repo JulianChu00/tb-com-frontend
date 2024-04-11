@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-04-09 10:02:55
+ * @LastEditTime: 2024-04-11 15:51:08
  */
 import env from './env';
 import dingEnv from './dingEnv';
@@ -110,6 +110,12 @@ export const transportStatusColor = {
   3: 'rgb(81, 196, 27)',
   4: 'rgb(191, 191, 191)',
   5: 'rgb(191, 191, 191)',
+};
+// 冷链订单状态
+export const COLD_ORDER_STATUS = {
+  0: '待配送',
+  1: '配送中',
+  2: '已配送',
 };
 // 下载模板文件
 export const DOWNLOAD_URL =
@@ -2753,7 +2759,6 @@ export const carrierColdDisplayColumns = [
     exportTitle: '全程导航里程',
   },
 
- 
   {
     key: 'settlementMileage',
     title: '结算里程（KM）',
@@ -2809,7 +2814,6 @@ export const carrierColdDisplayColumns = [
     description: '',
     exportTitle: '装载率',
   },
- 
 
   {
     key: 'total',
@@ -3566,109 +3570,98 @@ export const CARCENTER_EXPORT_TOLL_ANALYSIS = [
 // 食品运输单显示列--客户
 export const coldTransportDisplayColumnsKH = [
   {
-    key: 'gongchang',
-    title: '工厂',
-    description: '',
-    exportTitle: '工厂',
-  },
-  {
-    key: 'quyu',
+    key: 'logisticsArea',
     title: '区域',
     description: '',
     exportTitle: '区域',
   },
   {
-    key: 'xsdbdh',
+    key: 'salesman',
     title: '销售代表+电话',
     description: '',
     exportTitle: '销售代表+电话',
   },
   {
-    key: 'glxsdh',
-    title: '关联MES销售单号',
+    key: 'salesOrderNo',
+    title: 'SAP销售单号',
     description: '',
-    exportTitle: '关联MES销售单号',
+    exportTitle: 'SAP销售单号',
   },
   {
-    key: 'khxm',
+    key: 'customerName',
     title: '客户姓名(卸货顺序由下至上)',
     description: '',
     exportTitle: '客户姓名(卸货顺序由下至上)',
   },
   {
-    key: 'dhsj',
+    key: 'goodsList',
+    title: '货物信息',
+    description: '',
+    exportTitle: '货物信息',
+  },
+  {
+    key: 'deliveryDate',
     title: '到货时间',
     description: '',
     exportTitle: '到货时间',
   },
   {
-    key: 'chengshi',
-    title: '城市',
+    key: 'logisticsRoute',
+    title: '物流线路',
     description: '',
-    exportTitle: '城市',
+    exportTitle: '到货时间',
   },
   {
-    key: 'ddzl',
+    key: 'orderWeight',
     title: '订单重量',
     description: '',
     exportTitle: '订单重量',
   },
   {
-    key: 'aaa',
+    key: 'loadingRate',
     title: '装载重量(KG)/装载率',
     description: '',
     exportTitle: '装载重量(KG)/装载率',
   },
   {
-    key: 'cys',
+    key: 'carrierName',
     title: '承运商',
     description: '',
     exportTitle: '承运商',
   },
   {
-    key: 'qssj',
-    title: '签收时间',
-    description: '',
-    exportTitle: '签收时间',
-  },
-  {
-    key: 'ydrq',
-    title: '运单日期',
-    description: '',
-    exportTitle: '运单日期',
-  },
-  {
-    key: 'carCode',
+    key: 'plateNumber',
     title: '车牌号',
     description: '',
     exportTitle: '车牌号',
   },
   {
-    key: 'sj',
-    title: '司机',
+    key: 'signingTime',
+    title: '签收时间',
     description: '',
-    exportTitle: '司机',
+    exportTitle: '签收时间',
+  },
+
+  {
+    key: 'settlementMileage',
+    title: '结算里程',
+    description: '',
+    exportTitle: '结算里程',
   },
   {
-    key: 'a',
-    title: '路线',
+    key: 'dispatcher',
+    title: '调度员',
     description: '',
-    exportTitle: '路线',
+    exportTitle: '调度员',
   },
   {
-    key: 'b',
-    title: '收货地址',
-    description: '',
-    exportTitle: '收货地址',
-  },
-  {
-    key: 'beizhu',
+    key: 'remark',
     title: '备注',
     description: '',
     exportTitle: '备注',
   },
   {
-    key: 'zhuangtai',
+    key: 'state',
     title: '状态',
     description: '',
     exportTitle: '状态',
