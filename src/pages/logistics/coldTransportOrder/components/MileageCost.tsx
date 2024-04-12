@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2024-04-08 16:03:36
+ * @LastEditTime: 2024-04-12 10:45:56
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -41,14 +41,10 @@ import { getTruckDistanceOnline, getDictDataList, queryRouterPath } from '@/serv
 import TrunkRoutePolicyModal from '@/pages/logistics/orderListManage/components/TrunkRoutePolicyModal';
 import { usePublish } from '@/utils/pubsubHook';
 import { handleAutoCalc } from '@/services/Logistics';
-function isFound(arr1: any, arr2: any, isPigOrder: boolean) {
+function isFound(arr1: any, arr2: any) {
   let found = false;
   // 如果是安徽大区 只能是生猪才能看见
   if (arr1.length === 1 && arr1[0] == 202) {
-    if (isPigOrder) {
-      found = true;
-      return found;
-    }
     return found;
   }
 
@@ -62,6 +58,8 @@ function isFound(arr1: any, arr2: any, isPigOrder: boolean) {
 }
 
 export default function MileageCost(props: any) {
+  const { detailInfo, updateData, setMapVisible } = props;
+
   const { initialState } = useModel('@@initialState');
   const currentUserDepts = initialState?.currentUser?.depts; //当前登录人角色
   const currentUser = currentUserDepts ? currentUserDepts.map((it) => it.deptId) : [];
@@ -79,7 +77,6 @@ export default function MileageCost(props: any) {
   const [gpsFullLoading, setGpsFullLoading] = useState(false); // GPS重车里程loading
   const [fullTrajectoryLoading, setfFullTrajectoryLoading] = useState(false); // GPS全程里程运输轨迹loading
   const [VehicleTrajectoryLoading, setVehicleTrajectoryLoading] = useState(false); // GPS重车里程运输轨迹loading
-  const { detailInfo, updateData, setMapVisible } = props;
   const transportOrderInfo = detailInfo.transportOrderInfo || {};
   const mileageAndFeeInfo = detailInfo.mileageAndFeeInfo || {};
   const orderInfo = detailInfo?.orderInfo || {};
@@ -438,43 +435,42 @@ export default function MileageCost(props: any) {
   };
   // 自动核算
   const autoCalc = () => {
-    const { belongRegion, deptName, transportOrderNo } = transportOrderInfo;
     const {
-      fillInMileage,
       navigationMileage,
-      loadedVehicleMileage,
-      loadedVehicleNavigationMileage,
+      submitTotalMileage,
+      gpsFullMileage,
     } = journeyInfo;
     if (
-      fillInMileage > 0 &&
       navigationMileage > 0 &&
-      loadedVehicleMileage > 0 &&
-      loadedVehicleNavigationMileage > 0
+      submitTotalMileage > 0 &&
+      gpsFullMileage > 0
     ) {
-      setCalcLoading(true);
-      const params = {
-        belongRegion: belongRegion || deptName,
-        transportOrderNo,
-        fillInMileage,
-        navigationMileage,
-        loadedVehicleMileage,
-        loadedVehicleNavigationMileage,
-      };
-      handleAutoCalc(params)
-        .then((res: any) => {
-          setCalcLoading(false);
-          if (res.code !== 200) {
-            message.error(res.msg);
-            return;
-          }
-          inputOnChange(res?.data || 0, journeyInfo, 'journeyInfo.settlementMileage');
-          message.success(res.msg);
-        })
-        .catch((err: any) => {
-          setCalcLoading(false);
-          console.log(err);
-          message.error(err);
-        });
+      const numbers=[navigationMileage||0,submitTotalMileage||0,gpsFullMileage||0]
+      let minNumber = Math.min(...numbers);
+      inputOnChange(minNumber || 0, journeyInfo, 'journeyInfo.settlementMileage');
+      // setCalcLoading(true);
+      // const params = {
+      //   belongRegion: belongRegion || deptName,
+      //   transportOrderNo,
+      //   navigationMileage,
+      //   submitTotalMileage,
+      //   gpsFullMileage,
+      // };
+      // handleAutoCalc(params)
+      //   .then((res: any) => {
+      //     setCalcLoading(false);
+      //     if (res.code !== 200) {
+      //       message.error(res.msg);
+      //       return;
+      //     }
+      //     inputOnChange(res?.data || 0, journeyInfo, 'journeyInfo.settlementMileage');
+      //     message.success(res.msg);
+      //   })
+      //   .catch((err: any) => {
+      //     setCalcLoading(false);
+      //     console.log(err);
+      //     message.error(err);
+      //   });
     } else {
       message.error('请先填写其他必填里程信息');
     }
@@ -489,7 +485,7 @@ export default function MileageCost(props: any) {
   return (
     <>
       {trunkRoutePolicyVisible ? <TrunkRoutePolicyModal {...trunkRoutePolicyModalProps} /> : ''}
-      <Descriptions title="里程信息" bordered column={2} style={{marginTop:20}}>
+      <Descriptions title="里程信息" bordered column={2} style={{ marginTop: 20 }}>
         <Descriptions.Item
           label={
             <span>
@@ -498,26 +494,22 @@ export default function MileageCost(props: any) {
           }
           className={styles.rowStyle}
         >
-          <Tooltip
-            title={orderType == '2' ? '全程里程=洗消点码表-终点码表' : '全程里程=起点码表-终点码表'}
-          >
-            <InputNumber
-              disabled={isDisabled}
-              min={0}
-              maxLength={50}
-              className={`${
-                isDisabled || (journeyInfo.fillInMileage !== null && journeyInfo.fillInMileage > 0)
-                  ? ''
-                  : styles.error
-              }`}
-              precision={2}
-              style={{ width: '200px' }}
-              value={journeyInfo.fillInMileage}
-              onChange={(e) => {
-                inputOnChange(e, journeyInfo, 'journeyInfo.fillInMileage');
-              }}
-            />
-          </Tooltip>
+          <InputNumber
+            disabled={isDisabled}
+            min={0}
+            maxLength={50}
+            className={`${
+              isDisabled || (journeyInfo.fillInMileage !== null && journeyInfo.fillInMileage > 0)
+                ? ''
+                : styles.error
+            }`}
+            precision={2}
+            style={{ width: '200px' }}
+            value={journeyInfo.fillInMileage}
+            onChange={(e) => {
+              inputOnChange(e, journeyInfo, 'journeyInfo.fillInMileage');
+            }}
+          />
           <div
             style={{
               fontSize: 10,
@@ -569,36 +561,26 @@ export default function MileageCost(props: any) {
               inputOnChange(e, journeyInfo, 'journeyInfo.navigationMileage');
             }}
           />
-          <Tooltip
-            title={
-              <>
-                <span>生猪类运输：全程导航里程是用司机填写的起点和终点进行导航</span>
-                <br />
-                <span>饲料运输:全程导航里程用调度员填写的装货地点和卸货地点进行导航</span>
-              </>
-            }
-          >
-            {isDisabled ? (
-              <span style={{ color: '#d9d9d9', marginLeft: 3 }}>
-                <SyncOutlined style={{ width: 'auto' }} />
-                刷新导航
-              </span>
-            ) : (
-              <span
-                onClick={() => {
-                  handleGetDis('journeyInfo.navigationMileage');
-                }}
-                style={{ color: '#1890ff', cursor: 'pointer', marginLeft: 3 }}
-              >
-                {loading && currentKey === 'journeyInfo.navigationMileage' ? (
-                  <LoadingOutlined style={{ width: 'auto', color: '#1890ff' }} />
-                ) : (
-                  <SyncOutlined style={{ width: 'auto', color: '#1890ff' }} />
-                )}
-                刷新导航
-              </span>
-            )}
-          </Tooltip>
+          {isDisabled ? (
+            <span style={{ color: '#d9d9d9', marginLeft: 3 }}>
+              <SyncOutlined style={{ width: 'auto' }} />
+              刷新导航
+            </span>
+          ) : (
+            <span
+              onClick={() => {
+                handleGetDis('journeyInfo.navigationMileage');
+              }}
+              style={{ color: '#1890ff', cursor: 'pointer', marginLeft: 3 }}
+            >
+              {loading && currentKey === 'journeyInfo.navigationMileage' ? (
+                <LoadingOutlined style={{ width: 'auto', color: '#1890ff' }} />
+              ) : (
+                <SyncOutlined style={{ width: 'auto', color: '#1890ff' }} />
+              )}
+              刷新导航
+            </span>
+          )}
 
           <div
             style={{
@@ -622,75 +604,60 @@ export default function MileageCost(props: any) {
           }
           className={styles.rowStyle}
         >
-          <Tooltip
-            title={
-              <div>
-                <p>
-                  生猪运输-非固定车辆，此处参考填入“重车里程”（鄂湘赣片区9.6M高栏车 填“全程里程”）；
-                </p>
-                <p>生猪运输-租赁包月车辆，此处参考填入“全程里程”；</p>
-                <p>肥猪送宰：此处参考填入“重车里程”；</p>
-                <p>二次育肥：此处参考填入“重车里程”（浙江片区、鄂湘赣片区填“全程里程”）；</p>
+          <Popover
+            content={
+              <div className={styles.popoverWarp}>
+                存在最小值：
+                <span className={styles.popoverText}>{journeyInfo.minMileage}</span>
+                ,单号：
+                <span
+                  onClick={() => {
+                    toTransportDetail(journeyInfo.minTransportOrderNo);
+                  }}
+                  className={styles.popoverNo}
+                >
+                  {journeyInfo.minTransportOrderNo}
+                </span>
+                <CloseCircleOutlined
+                  className={styles.popoverIcon}
+                  onClick={() => {
+                    setCloseVisible(false);
+                  }}
+                />
               </div>
             }
+            visible={closeVisible}
           >
-            <Popover
-              content={
-                <div className={styles.popoverWarp}>
-                  存在最小值：
-                  <span className={styles.popoverText}>{journeyInfo.minMileage}</span>
-                  ,单号：
-                  <span
-                    onClick={() => {
-                      toTransportDetail(journeyInfo.minTransportOrderNo);
-                    }}
-                    className={styles.popoverNo}
-                  >
-                    {journeyInfo.minTransportOrderNo}
-                  </span>
-                  <CloseCircleOutlined
-                    className={styles.popoverIcon}
-                    onClick={() => {
-                      setCloseVisible(false);
-                    }}
-                  />
-                </div>
-              }
-              visible={closeVisible}
-            >
-              <InputNumber
-                min={0}
-                maxLength={50}
-                precision={2}
-                disabled={isDisabled}
-                style={{ width: '200px' }}
-                className={`${
-                  isDisabled ||
-                  (journeyInfo.settlementMileage !== null && journeyInfo.settlementMileage > 0)
-                    ? ''
-                    : styles.error
-                }`}
-                value={journeyInfo.settlementMileage}
-                onChange={(e) => {
-                  inputOnChange(e, journeyInfo, 'journeyInfo.settlementMileage');
-                }}
-              />
-            </Popover>
-          </Tooltip>
-          {isPigOrder ? (
-            <Button
-              type="primary"
-              size="small"
-              loading={calcLoading}
-              style={{ marginLeft: 14 }}
-              onClick={autoCalc}
+            <InputNumber
+              min={0}
+              maxLength={50}
+              precision={2}
               disabled={isDisabled}
-            >
-              自动核算
-            </Button>
-          ) : (
-            ''
-          )}
+              style={{ width: '200px' }}
+              className={`${
+                isDisabled ||
+                (journeyInfo.settlementMileage !== null && journeyInfo.settlementMileage > 0)
+                  ? ''
+                  : styles.error
+              }`}
+              value={journeyInfo.settlementMileage}
+              onChange={(e) => {
+                inputOnChange(e, journeyInfo, 'journeyInfo.settlementMileage');
+              }}
+            />
+          </Popover>
+
+          <Button
+            type="primary"
+            size="small"
+            loading={calcLoading}
+            style={{ marginLeft: 14 }}
+            onClick={autoCalc}
+            disabled={isDisabled}
+          >
+            自动核算
+          </Button>
+
           <div
             style={{
               fontSize: 10,
@@ -712,13 +679,13 @@ export default function MileageCost(props: any) {
             precision={2}
             disabled={isDisabled}
             style={{ width: '200px' }}
-            value={journeyInfo.starPointMileage}
+            value={journeyInfo.submitTotalMileage}
             onChange={(e) => {
-              inputOnChange(e, journeyInfo, 'journeyInfo.starPointMileage');
+              inputOnChange(e, journeyInfo, 'journeyInfo.submitTotalMileage');
             }}
           />
         </Descriptions.Item>
-        {isFound(currentUser, rightRole, isPigOrder) || isAdmin ? (
+        {isFound(currentUser, rightRole) || isAdmin ? (
           <Descriptions.Item
             label={
               <>
@@ -800,7 +767,13 @@ export default function MileageCost(props: any) {
         </Descriptions.Item>
       </Descriptions>
 
-      <Descriptions title="费用信息" bordered column={2} style={{marginTop:20}} className={styles.rowStyle}>
+      <Descriptions
+        title="费用信息"
+        bordered
+        column={2}
+        style={{ marginTop: 20 }}
+        className={styles.rowStyle}
+      >
         <Descriptions.Item label="过路费" className={styles.rowStyle}>
           <InputNumber
             min={0}

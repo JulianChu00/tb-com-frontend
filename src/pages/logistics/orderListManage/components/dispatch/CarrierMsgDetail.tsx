@@ -11,7 +11,7 @@ import { Table, Button, Modal, message } from 'antd';
 import { queryCarByPlateNumber, updateCarInfoByTransportOrderNo } from '@/services/Logistics';
 import { hasRole } from '@/utils/utils';
 export default function CarrierMsg(props: any) {
-  const { detailInfo, getOrderDetail } = props;
+  const { detailInfo, getOrderDetail, from } = props;
   const dataSource = detailInfo.transportOrderVehicle;
   const [carInfoShow, setCarInfoShow] = useState(false);
   const [isUpdate, setIsUpdate] = useState(false);
@@ -38,7 +38,8 @@ export default function CarrierMsg(props: any) {
       title: (
         <div>
           <span style={{ marginRight: 10 }}>车牌号</span>
-          {isUpdate ? null : (
+          {/* 食品运输单不支持更新信息 */}
+          {isUpdate || from === 'coldDetail' ? null : (
             <Button size="small" loading={carLoading} disabled={hasRole('zcnq')} onClick={queryCar}>
               更新信息
             </Button>

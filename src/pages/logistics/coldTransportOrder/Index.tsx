@@ -3,7 +3,14 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-08 15:39:45
- * @LastEditTime: 2024-04-11 17:05:34
+ * @LastEditTime: 2024-04-12 09:29:33
+ */
+/*
+ * @fileTile:
+ * @Description:
+ * @Autor: zsf
+ * @Date: 2024-04-08 15:39:45
+ * @LastEditTime: 2024-04-12 09:29:29
  */
 import React, { useState, useRef, useEffect } from 'react';
 import { Button, message, Space, Tooltip, Transfer, Popconfirm, Input } from 'antd';
@@ -31,6 +38,7 @@ import type { TransferItem } from 'antd/lib/transfer';
 import AbnormalModal from './components/AbnormalModal';
 import styles from './transportOrderStyle.less';
 import { getCarList, getCompanyOrigin } from '@/services/Basic';
+import GoodsPanel from './components/GoodsPanel';
 // 按状态显示颜色
 const getStatusColor = (status: string) => {
   switch (status) {
@@ -182,9 +190,9 @@ export default function OrderListManage(props: any) {
     querDataList();
   };
   // 查询列表
-  const querDataList = (pageProps?: any) => {
+  const querDataList = () => {
     setLoading(true);
-    const queryParams = getQueryParams(pageProps);
+    const queryParams = getQueryParams();
     mesTransportDeliveryList({ ...queryParams }).then((res: any) => {
       if (res.code === 200) {
         const sourceData = res.rows || [];
@@ -255,6 +263,12 @@ export default function OrderListManage(props: any) {
   const toCarDetail = (cardId: string | number) => {
     window.open(`${location.origin}/#/basic/car/add?id=${cardId}`);
   };
+  // 跳转运输单详情
+  const transportOrderDetail = (record: any) => {
+    window.open(
+      `${location.origin}/#/logistics/coldTransportOrder/detail?deliveryNo=${record.deliveryNo}`,
+    );
+  };
   const columnsKH = [
     // 筛选
     {
@@ -315,7 +329,7 @@ export default function OrderListManage(props: any) {
       width: 150,
       ellipsis: true,
       fieldProps: {
-        placeholder: '支持逗号拼接多个销售',
+        placeholder: '支持英文逗号拼接多个销售',
       },
       hideInTable: hideColumns('salesman'),
       render: (text: any, record: any) => {
@@ -343,7 +357,7 @@ export default function OrderListManage(props: any) {
       ellipsis: true,
       formItemProps: { label: '客户' },
       fieldProps: {
-        placeholder: '支持逗号拼接多个客户',
+        placeholder: '支持英文逗号拼接多个客户',
       },
       order: 9,
       hideInTable: hideColumns('customerName'),
@@ -359,39 +373,7 @@ export default function OrderListManage(props: any) {
       render: (text: any, record: any, index: number) => {
         const { goodsList } = record;
         // 获取货物信息
-        return (
-          <div className={showGoodsIndex === index ? styles.showGoodsItem : styles.goodsItem}>
-            <div>
-              {goodsList.map((item: any) => {
-                return (
-                  <div>
-                    <div>
-                      【{item.goodsName}】{item.goodsQuantity || 0}
-                      {item.goodsName === '周转筐' ? '' : '条'}/{item.goodsWeight || 0}kg
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-            <div className={styles.showGoodsIcon}>
-              {showGoodsIndex === index ? (
-                <DownOutlined
-                  onClick={() => {
-                    setShowGoodsIndex(-1);
-                  }}
-                  style={{ color: '#2586FF' }}
-                />
-              ) : (
-                <RightOutlined
-                  onClick={() => {
-                    setShowGoodsIndex(index);
-                  }}
-                  style={{ color: '#2586FF' }}
-                />
-              )}
-            </div>
-          </div>
-        );
+        return <GoodsPanel goodsList={goodsList} index={index} />;
       },
     },
     {
@@ -426,9 +408,9 @@ export default function OrderListManage(props: any) {
     },
     {
       title: '订单重量',
-      key: 'orderWeight',
-      dataIndex: 'orderWeight',
-      hideInTable: hideColumns('orderWeight'),
+      key: 'deliveryWeight',
+      dataIndex: 'deliveryWeight',
+      hideInTable: hideColumns('deliveryWeight'),
       search: false,
       width: 100,
       ellipsis: true,
@@ -459,7 +441,7 @@ export default function OrderListManage(props: any) {
                 toCarDetail(record.carId);
               }}
             >
-              {record.carId ? '点击维护吨位' : ''}
+              {!record.grossWeight ? '点击维护吨位' : ''}
             </div>
           </>
         );
@@ -528,6 +510,16 @@ export default function OrderListManage(props: any) {
       width: 150,
       ellipsis: true,
       hideInTable: hideColumns('settlementMileage'),
+      render: (text: string, record: any) => {
+        const { settlementMileage, transportStatus, operationStatus } = record;
+        return (
+          <span>
+            {transportStatus == '4' && operationStatus == '2' ? '调度已确认' : ''}
+            <br />
+            {settlementMileage}
+          </span>
+        );
+      },
     },
     {
       title: '调度员',
@@ -646,10 +638,19 @@ export default function OrderListManage(props: any) {
       hideInTable: hideColumns('action'),
       search: false,
       render: (text: string, record: any) => {
+        const { abnormalReason, state } = record;
         return (
           <Space>
-            <Button type="link">完成配送</Button>
-            <Button type="link">查看异常</Button>
+            <Button
+              type="link"
+              onClick={() => {
+                transportOrderDetail(record);
+              }}
+            >
+              查看
+            </Button>
+            {abnormalReason ? <Button type="link">异常</Button> : ''}
+            {state == 1 ? <Button type="link">完成配送</Button> : ''}
           </Space>
         );
       },
@@ -836,7 +837,7 @@ export default function OrderListManage(props: any) {
   };
   const downLoadData = () => {
     setExportLoading(true);
-    const formParams = { ...formRef?.current?.getFieldsValue() };
+    const queryParams = getQueryParams(pageProps);
 
     // exportData(
     //   '/logistics/order/exportList',
@@ -953,12 +954,16 @@ export default function OrderListManage(props: any) {
           };
         }}
         pagination={false}
-        // headerTitle={
-        //   <Radio.Group value={showType} buttonStyle="solid" onChange={handleSelectRadio}>
-        //     <Radio.Button value="1">按客户显示</Radio.Button>
-        //     <Radio.Button value="2">按装车显示</Radio.Button>
-        //   </Radio.Group>
-        // }
+        headerTitle={
+          // <Radio.Group value={showType} buttonStyle="solid" onChange={handleSelectRadio}>
+          //   <Radio.Button value="1">按客户显示</Radio.Button>
+          //   <Radio.Button value="2">按装车显示</Radio.Button>
+          // </Radio.Group>
+          <Space>
+            <Button>更新数据</Button>
+            <Button type="primary">保存数据</Button>
+          </Space>
+        }
         toolBarRender={() => [
           // <Button
           //   key="import"
@@ -975,8 +980,7 @@ export default function OrderListManage(props: any) {
             disabled={exportLoading}
             loading={exportLoading}
             onClick={() => {
-              // downLoadData();
-              setAbnormalVisible(true);
+              downLoadData();
             }}
           >
             导出

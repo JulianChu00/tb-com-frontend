@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-04-11 15:51:08
+ * @LastEditTime: 2024-04-12 08:11:08
  */
 import env from './env';
 import dingEnv from './dingEnv';
@@ -3612,7 +3612,7 @@ export const coldTransportDisplayColumnsKH = [
     exportTitle: '到货时间',
   },
   {
-    key: 'orderWeight',
+    key: 'deliveryWeight',
     title: '订单重量',
     description: '',
     exportTitle: '订单重量',

@@ -3,71 +3,115 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-08 14:50:19
- * @LastEditTime: 2024-04-08 15:41:15
+ * @LastEditTime: 2024-04-12 15:40:53
  */
-import React from 'react';
-import { Table } from 'antd';
-export default function NodeTable() {
-  const dataSource = [
-    {
-      key: '1',
-      name: '胡彦斌',
-      age: 32,
-      address: '西湖区湖底公园1号',
-    },
-    {
-      key: '2',
-      name: '胡彦祖',
-      age: 42,
-      address: '西湖区湖底公园1号',
-    },
-  ];
+import React, { useState } from 'react';
+import { Badge, Table, Image } from 'antd';
+import GoodsPanel from './GoodsPanel';
+import ImagePreview from '@/components/ImagePreview';
+export default function NodeTable(props: any) {
+  const { transportOrderNode } = props;
+  const [imgIds, setImgIds] = useState([]);
+  const [visible, setVisible] = useState(false);
+  const envHost = sessionStorage.getItem('host');
 
   const columns = [
     {
       title: '序号',
       dataIndex: 'index',
       key: 'index',
+      width: 50,
+
       render: (text: string, record: any, index: number) => {
         return <span>{index + 1}</span>;
       },
     },
     {
       title: '信息',
-      dataIndex: 'name',
-      key: 'name',
+      dataIndex: 'nodeContent',
+      key: 'nodeContent',
+      width: 100,
     },
     {
       title: '时间',
-      dataIndex: 'age',
-      key: 'age',
+      dataIndex: 'nodeTime',
+      key: 'nodeTime',
+      width: 150,
     },
     {
       title: '地点',
-      dataIndex: 'address',
-      key: 'address',
+      dataIndex: 'deptName',
+      key: 'deptName',
+      width: 150,
     },
     {
       title: '码表里程（KM）',
-      dataIndex: 'address',
-      key: 'address',
+      dataIndex: 'mileage',
+      key: 'mileage',
+      width: 100,
     },
     {
       title: '货物信息',
-      dataIndex: 'address',
-      key: 'address',
+      dataIndex: 'goodsList',
+      key: 'goodsList',
+      width: 150,
+      render: (text: any, record: any, index: number) => {
+        const { goodsList } = record;
+        // 获取货物信息
+        return <GoodsPanel goodsList={goodsList || []} index={index} />;
+      },
     },
     {
       title: '附件',
-      dataIndex: 'address',
-      key: 'address',
+      dataIndex: 'fileId',
+      key: 'fileId',
+      width: 100,
+      render: (text: string, record: any) => {
+        const { fileId } = record;
+        const fileList: any = fileId ? fileId?.split(';') : [];
+        return fileList.length ? (
+          <Badge size="small" count={fileList.length > 1 ? fileList.length : 0}>
+            <Image
+              preview={{ visible: false }}
+              width={80}
+              height={50}
+              src={`${envHost}logistics/fileUploadBase/download?id=${fileList?.[0]}`}
+              onClick={() => {
+                setImgIds(fileList);
+                setTimeout(() => {
+                  setVisible(true);
+                }, 100);
+              }}
+            />
+          </Badge>
+        ) : (
+          <></>
+        );
+      },
     },
     {
       title: '其他',
       dataIndex: 'address',
       key: 'address',
+      width: 200,
     },
   ];
 
-  return <Table dataSource={dataSource} columns={columns} pagination={false} style={{marginTop:15}}/>;
+  return (
+    <>
+      {visible ? (
+        <ImagePreview imgVisible={visible} setImgVisible={setVisible} imgIds={imgIds} />
+      ) : (
+        ''
+      )}
+      <Table
+        dataSource={transportOrderNode}
+        columns={columns}
+        pagination={false}
+        style={{ marginTop: 15 }}
+        scroll={{ x: 1000 }}
+        bordered={true}
+      />
+    </>
+  );
 }
