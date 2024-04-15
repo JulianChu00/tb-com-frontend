@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2024-04-12 10:45:56
+ * @LastEditTime: 2024-04-15 16:08:20
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -93,7 +93,7 @@ export default function MileageCost(props: any) {
   const { orderType } = orderInfo;
   const isPigOrder = ['2', '3', '5'].includes(orderType); // 猪订单
   const isDisabled =
-    transportOrderInfo.status == '5' ||
+    transportOrderInfo.transportStatus == '5' ||
     transportOrderInfo.operationStatus == '2' ||
     hasRole('zcnq');
   const publish = usePublish();
@@ -255,15 +255,14 @@ export default function MileageCost(props: any) {
 
   // 获取重车导航里程
   const handleGetDis = (name: string) => {
-    const params = getMapCalParams(name);
+    const params = getMapParams();
     if (!params) return;
     setTrunkRoutePolicyVisible(true);
     setCurrentKey(name);
   };
   // 选择策略后确认
   const handleConfirmTruck = (policy: any, cal: () => void) => {
-    const params = getMapCalParams(currentKey);
-    const { pointArr = [], ...rest } = params;
+    const params = getMapParams();
     if (loading) {
       Modal.confirm({
         title: '刷新失败',
@@ -274,141 +273,35 @@ export default function MileageCost(props: any) {
       });
       return;
     }
-
     setLoading(true);
-    // 多个分段查询
-    if (pointArr && pointArr.length) {
-      const promiseArr = pointArr.map((val) => {
-        return getTruckDistanceOnline({
-          ...rest,
-          ...val,
-          trunkRoutePolicy: policy,
-        });
-      });
-      Promise.all(promiseArr).then((res: any) => {
-        const distanceArr = res.map((it: any) => {
-          return it.data ? it.data.distance : 0;
-        });
-        const distance = eval(distanceArr.join('+'));
-        setMillage(distance, currentKey);
+    getTruckDistanceOnline({
+      ...params,
+      trunkRoutePolicy: policy,
+    }).then((res: any) => {
+      if (res.code === 200) {
+        setMillage(res.data.distance, currentKey);
         setLoading(false);
         cal();
-      });
-    } else {
-      getTruckDistanceOnline({
-        ...params,
-        trunkRoutePolicy: policy,
-      }).then((res: any) => {
-        if (res.code === 200) {
-          setMillage(res.data.distance, currentKey);
-          setLoading(false);
-          cal();
-        } else {
-          message.error(res.msg);
-          setLoading(false);
-        }
-      });
-    }
+      } else {
+        message.error(res.msg);
+        setLoading(false);
+      }
+    });
   };
-  const getMapParams = (name: string) => {
+  const getMapParams = () => {
+    // 盱眙工厂：江苏省淮安市盱眙县经济开发区国槐大道5号
+    // 临泉工厂：安徽省阜阳市临泉县创业路与新安南路交叉路口往西南约70米
+    const transportOrderNode = detailInfo.transportOrderNode || [];
+    // 获取最后一个客户的地址
+    const endNode = transportOrderNode[transportOrderNode.length - 1];
+    const lastAddress = endNode.deliveryAddress;
     let params = {
       plateNumber: transportOrderVehicle[0]?.carNo,
       transportOrderNo: transportOrderInfo.transportOrderNo,
-      // startPoint: '北京市大兴区红华路',
-      // endPoint: '江苏省南京市浦口区南京国家农创园',
-      startPoint: orderInfo?.loadingPlace,
-      endPoint: orderInfo?.unloadingPlace,
-      mileageType: name == 'journeyInfo.navigationMileage' ? '全程导航里程' : '重车导航里程',
+      startPoint: '江苏省淮安市盱眙县经济开发区国槐大道5号',
+      endPoint: lastAddress,
+      mileageType: '全程导航里程',
     };
-    if (!params.startPoint) {
-      message.error('装货地点不能为空');
-      return;
-    }
-    if (!params.endPoint) {
-      message.error('卸货地点不能为空');
-      return;
-    }
-    //只有生猪运输：全程导航里程是用司机填写的起点和终点进行导航，
-    if (name === 'journeyInfo.navigationMileage' && isPigOrder) {
-      params = {
-        ...params,
-        startPoint: startNode?.addressValue,
-        endPoint: endNode?.addressValue,
-      };
-      if (!params.startPoint) {
-        message.error('调度信息中起点地址不能为空');
-        return;
-      }
-      if (!params.endPoint) {
-        message.error('调度信息中终点地址不能为空');
-        return;
-      }
-    }
-    return params;
-  };
-  // 刷新导航计算参数
-  const getMapCalParams = (name: string) => {
-    const cleanPoint = nodeRequiredList.find((it) => it.nodeName === '洗消点');
-    // 取出装货点1 卸货点1（与产品沟通过按照一个处理 不考虑多个）
-    const loadPoint = nodeRequiredList.find((it) => it.nodeType == 1);
-    const unLoadPoint = nodeRequiredList.find((it) => it.nodeType == 2);
-    let params = {
-      plateNumber: transportOrderVehicle[0]?.carNo,
-      transportOrderNo: transportOrderInfo.transportOrderNo,
-      startPoint: orderInfo?.loadingPlace,
-      endPoint: orderInfo?.unloadingPlace,
-      mileageType: name == 'journeyInfo.navigationMileage' ? '全程导航里程' : '重车导航里程',
-    };
-
-    if (!params.startPoint) {
-      message.error('装货地点不能为空');
-      return;
-    }
-    if (!params.endPoint) {
-      message.error('卸货地点不能为空');
-      return;
-    }
-    //只有生猪运输：全程导航里程是用司机填写的起点和终点进行导航，
-    if (name === 'journeyInfo.navigationMileage' && isPigOrder) {
-      params = {
-        ...params,
-        startPoint: startNode?.addressValue,
-        endPoint: endNode?.addressValue,
-      };
-      if (!params.startPoint) {
-        message.error('调度信息中起点地址不能为空');
-        return;
-      }
-      if (!params.endPoint) {
-        message.error('调度信息中终点地址不能为空');
-        return;
-      }
-    }
-    // 起点-终点 或者 洗消点-终点相等时
-    // 分段查询:起点（洗消点）-装货点1-卸货点1-终点
-    if (
-      (startNode.addressValue &&
-        startNode.addressValue === endNode.addressValue &&
-        endNode.addressValue) ||
-      (cleanPoint.addressValue &&
-        cleanPoint.addressValue === endNode.addressValue &&
-        endNode.addressValue)
-    ) {
-      params.pointArr = [
-        {
-          startPoint: startNode.addressValue || cleanPoint.addressValue,
-          endPoint: loadPoint.addressValue,
-        },
-        {
-          startPoint: loadPoint.addressValue,
-          endPoint: unLoadPoint.addressValue,
-        },
-        {
-          startPoint: unLoadPoint.addressValue,
-          endPoint: endNode.addressValue,
-        },
-      ];
-    }
     return params;
   };
   const setMillage = (distance: number, name: string) => {
@@ -417,7 +310,7 @@ export default function MileageCost(props: any) {
   };
   // 查看导航
   const handlePreview = (name: string) => {
-    const params = getMapParams(name);
+    const params = getMapParams();
     if (!params) return;
 
     setMapVisible(true);
@@ -435,17 +328,9 @@ export default function MileageCost(props: any) {
   };
   // 自动核算
   const autoCalc = () => {
-    const {
-      navigationMileage,
-      submitTotalMileage,
-      gpsFullMileage,
-    } = journeyInfo;
-    if (
-      navigationMileage > 0 &&
-      submitTotalMileage > 0 &&
-      gpsFullMileage > 0
-    ) {
-      const numbers=[navigationMileage||0,submitTotalMileage||0,gpsFullMileage||0]
+    const { navigationMileage, submitTotalMileage, gpsFullMileage } = journeyInfo;
+    if (navigationMileage > 0 && submitTotalMileage > 0 && gpsFullMileage > 0) {
+      const numbers = [navigationMileage || 0, submitTotalMileage || 0, gpsFullMileage || 0];
       let minNumber = Math.min(...numbers);
       inputOnChange(minNumber || 0, journeyInfo, 'journeyInfo.settlementMileage');
       // setCalcLoading(true);

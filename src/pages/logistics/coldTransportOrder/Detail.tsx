@@ -22,7 +22,13 @@ import CancelModel from '@/pages/logistics/transportOrderManage/CancelModel';
 import type { RcFile, UploadFile, UploadProps } from 'antd/es/upload/interface';
 import { uploadPictures } from '@/services/Basic';
 import { querySettleByTransportOrderNo } from '@/services/Logistics';
-import { getDetailInfo } from '@/services/ColdLogistics';
+import {
+  getDetailInfo,
+  mesTransportDeliveryList,
+  updateMileageAndFee,
+  confirmOrder,
+} from '@/services/ColdLogistics';
+import _ from 'lodash';
 import SettleModal from './components/SettleModal';
 import { MAX_LENGTH } from '@/utils/common';
 const { confirm } = Modal;
@@ -66,6 +72,19 @@ export default function Detail(props: any) {
           statusDesc: res.data.transportOrderInfo?.transportStatusDesc,
           operationStatus: res.data.transportOrderInfo?.operationStatus,
         });
+        const { transportOrderInfo } = res.data;
+        fileArr =
+          transportOrderInfo.upLoadFileInfoList?.map((val: any) => {
+            return {
+              res: val,
+              fileSize: val.fileSize,
+              uid: val.fileId,
+              name: val.fileName,
+              url: val.filePath,
+              status: 'done',
+            };
+          }) || [];
+        setFileList(fileArr);
       } else {
         message.error(res.msg || '获取运输单详情失败');
       }
@@ -140,49 +159,43 @@ export default function Detail(props: any) {
         }
         close();
         setLoading(true);
-        // const { mileageAndFeeInfo, transportOrderInfo, orderGoods, transportGoodsList } =
-        //   orderDetail;
-        // transportOrderInfo.emptyMileage = null;
-        // transportOrderInfo.reason = saveReason;
-        // saveTransportOrder({
-        //   orderGoods,
-        //   transportGoodsList,
-        //   mileageAndFeeInfo,
-        //   transportOrderInfo,
-        // })
-        //   .then((res: any) => {
-        //     if (res.code != 200) {
-        //       message.error(res.msg);
-        //       return;
-        //     }
-        //     setEditSuccessVisible(true);
-        //   })
-        //   .catch((err: any) => {
-        //     message.error(err);
-        //   })
-        //   .finally(() => {
-        //     setLoading(false);
-        //   });
+        const { transportOrderInfo } = orderDetail;
+        transportOrderInfo.emptyMileage = null;
+        transportOrderInfo.remark = saveReason;
+        updateMileageAndFee({
+          ...orderDetail,
+        })
+          .then((res: any) => {
+            if (res.code != 200) {
+              message.error(res.msg);
+              return;
+            }
+            setEditSuccessVisible(true);
+          })
+          .catch((err: any) => {
+            message.error(err);
+          })
+          .finally(() => {
+            setLoading(false);
+          });
       },
     });
   };
   // 确认信息
   const confirmMsg = () => {
-    const { transportOrderVehicle, transportOrderInfo } = orderDetail;
-    // 是否包含第三方车辆
-    const carAttributeCode = transportOrderVehicle
-      .map((it) => it.carAttributeCode)
-      .filter((it) => it !== 2);
-    const { orderType } = transportOrderInfo;
-    const isFeedOrder = orderType == '1'; // 饲料订单
-    const isPigOrder = ['2', '3', '5'].includes(orderType); // 猪订单
+    // const { transportOrderVehicle, transportOrderInfo } = orderDetail;
+    // // 是否包含第三方车辆
+    // const carAttributeCode = transportOrderVehicle
+    //   .map((it) => it.carAttributeCode)
+    //   .filter((it) => it !== 2);
+    // const { orderType } = transportOrderInfo;
 
-    const deptId = _.get(userInfo, 'dept.deptId', '');
-    // 如果是非物流中心且车辆为自营的  禁止操作
-    if (deptId !== 356 && !carAttributeCode.length) {
-      message.warn('您没有权限，禁止操作');
-      return;
-    }
+    // const deptId = _.get(userInfo, 'dept.deptId', '');
+    // // 如果是非物流中心且车辆为自营的  禁止操作
+    // if (deptId !== 356 && !carAttributeCode.length) {
+    //   message.warn('您没有权限，禁止操作');
+    //   return;
+    // }
     validateFn();
   };
   const validateData = () => {
@@ -251,48 +264,7 @@ export default function Detail(props: any) {
     try {
       const result = await validateData();
 
-      const params = orderDetail.transportOrderVehicle;
-      const checkResult: any = await checkCarCarrierDriverBatch(params);
-      if (checkResult.code == 500) {
-        if (checkResult.msg === '001') {
-          Modal.warning({
-            title: '操作提示',
-            content: (
-              <>
-                <span>当前运输单中车辆及其关联信息发生变更，或未通过审核，</span>
-                <span style={{ color: 'red' }}>请再次核对信息，这些会影响结算结果。</span>
-                <br />
-                <span style={{ color: 'red' }}>当前不可提交，请知悉！</span>
-              </>
-            ),
-          });
-          return;
-        }
-        if (checkResult.msg === '002') {
-          Modal.confirm({
-            title: '操作提示',
-            icon: <ExclamationCircleOutlined />,
-            content: (
-              <>
-                <span>
-                  当前调度选择<b style={{ color: 'red' }}>车辆合作有效期已过</b>
-                  ，请确认是否继续使用。如已续约，请及时更新承运商或车辆合作有效期！！！
-                </span>
-              </>
-            ),
-            okText: '知道了',
-            cancelText: '继续操作',
-            onOk: () => {
-              return;
-            },
-            onCancel: () => {
-              setConfirmVisible(true);
-            },
-          });
-        }
-      } else {
-        setConfirmVisible(true);
-      }
+      setConfirmVisible(true);
     } catch (error: any) {
       if (error && !error[0] && error[1]) message.error(error[1]);
     }
@@ -398,11 +370,11 @@ export default function Detail(props: any) {
   const confirmInfo = async () => {
     setConfirmVisible(false);
     try {
-      const { mileageAndFeeInfo, transportOrderInfo } = orderDetail;
+      const { transportOrderInfo, ...rest } = orderDetail;
       transportOrderInfo.emptyMileage = null;
       setLoading(true);
-      const result: any = await confirmTransportOrder({
-        mileageAndFeeInfo,
+      const result: any = await confirmOrder({
+        ...rest,
         transportOrderInfo,
       });
       setLoading(false);
@@ -412,42 +384,41 @@ export default function Detail(props: any) {
       }
       // 没加锁 直接进行以下操作
       setEditSuccessVisible(true);
-      const { mileageCheck, settleList: settleLists } = result?.data || {};
-      setSettleList(settleLists ?? []);
     } catch (error: any) {
       setLoading(false);
       message.error(error);
     }
   };
+  // 继续下一单
   const handleNext = async () => {
-    // setNextLoading(true);
-    // try {
-    //   const params = JSON.parse(localStorage.getItem('transportOrderQuery'));
-    //   const result = await getTransportOrderList({
-    //     ...params,
-    //     carNo: orderDetail?.transportOrderVehicle?.[0]?.carNo,
-    //   });
-    //   setNextLoading(false);
-    //   setEditSuccessVisible(false);
-    //   if (!result?.data?.length) {
-    //     message.info('当前没有可继续操作的运输单');
-    //     getOrderDetail?.();
-    //     return;
-    //   }
-    //   // history.replace 不刷新页面，需手动调用接口
-    //   history.replace({
-    //     pathname: '/logistics/transportOrder/transportOrderDetail',
-    //     query: {
-    //       transportOrderNo: result?.data?.[0]?.transportOrderNo || '',
-    //       from: 'transportOrder',
-    //     },
-    //   });
-    //   getOrderDetail?.(result?.data?.[0]?.transportOrderNo || '');
-    //   window.scrollTo({ top: 0, behavior: 'smooth' }); // 勿删
-    // } catch (error) {
-    //   setNextLoading(false);
-    //   console.log(error);
-    // }
+    setNextLoading(true);
+    try {
+      const coldOrderQuery = localStorage.getItem('coldOrderQuery') || '';
+      const params = JSON.parse(coldOrderQuery);
+      const result = await mesTransportDeliveryList({
+        ...params,
+        carNo: orderDetail?.transportOrderVehicle?.[0]?.carNo,
+      });
+      setNextLoading(false);
+      setEditSuccessVisible(false);
+      if (!result?.data?.length) {
+        message.info('当前没有可继续操作的运输单');
+        getOrderDetail?.();
+        return;
+      }
+      // history.replace 不刷新页面，需手动调用接口
+      history.replace({
+        pathname: '/logistics/coldTransportOrder/detail',
+        query: {
+          deliveryNo: result?.data?.[0]?.deliveryNo || '',
+        },
+      });
+      getOrderDetail?.(result?.data?.[0]?.deliveryNo || '');
+      window.scrollTo({ top: 0, behavior: 'smooth' }); // 勿删
+    } catch (error) {
+      setNextLoading(false);
+      console.log(error);
+    }
   };
   const uploadProps: UploadProps = {
     disabled:
@@ -499,8 +470,8 @@ export default function Detail(props: any) {
           }}
         >
           <LeftOutlined />
-          运输单详情：32323232（
-          <span style={{ color: '#1890ff' }}>运输已完成</span>）
+          装运单详情：{deliveryNo}（
+          <span style={{ color: '#1890ff' }}>{orderStatusObj.statusDesc}</span>）
         </div>
       </Space>
       <Divider>调度信息</Divider>
@@ -627,13 +598,13 @@ export default function Detail(props: any) {
         }}
       >
         <p>
-          运输单：【
+          装运单：【
           <span style={{ color: 'rgb(44, 101, 247)', textDecoration: 'underline' }}>
-            {orderDetail?.transportOrderInfo?.transportOrderNo}
+            {orderDetail?.transportOrderInfo?.deliveryNo}
           </span>
           】
         </p>
-        <p>
+        {/* <p>
           驾驶员：【
           {orderDetail?.transportOrderVehicle?.map((val: any) => val.driverName).toString()}
           】运输任务已完成，数据上报完成，详情可查看【
@@ -641,7 +612,7 @@ export default function Detail(props: any) {
             运输单详情
           </span>
           】，确认后不可修改，请知悉！！
-        </p>
+        </p> */}
         <p>
           当前将对运输单进行结算处理，
           <span style={{ color: 'red' }}>请再次核对运输单和司机上报数据，这些会影响结算，</span>
@@ -681,20 +652,20 @@ export default function Detail(props: any) {
           >
             关闭
           </Button>,
-          // orderStatusObj.orderStatus == '4' && orderStatusObj.operationStatus == '1' ? (
-          //   <Button
-          //     key="close"
-          //     size="large"
-          //     type="primary"
-          //     style={{
-          //       minWidth: 100,
-          //     }}
-          //     loading={nextLoading}
-          //     onClick={handleNext}
-          //   >
-          //     继续下一单
-          //   </Button>
-          // ) : null,
+          orderStatusObj.orderStatus == '4' && orderStatusObj.operationStatus == '1' ? (
+            <Button
+              key="close"
+              size="large"
+              type="primary"
+              style={{
+                minWidth: 100,
+              }}
+              loading={nextLoading}
+              onClick={handleNext}
+            >
+              继续下一单
+            </Button>
+          ) : null,
         ]}
       >
         <div className={styles.tipImg}>

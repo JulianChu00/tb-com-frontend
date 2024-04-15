@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-08 15:39:45
- * @LastEditTime: 2024-04-12 09:29:33
+ * @LastEditTime: 2024-04-15 14:01:32
  */
 /*
  * @fileTile:
@@ -13,7 +13,7 @@
  * @LastEditTime: 2024-04-12 09:29:29
  */
 import React, { useState, useRef, useEffect } from 'react';
-import { Button, message, Space, Tooltip, Transfer, Popconfirm, Input } from 'antd';
+import { Button, message, Space, Tooltip, Transfer, Popconfirm, Input, Modal } from 'antd';
 import { useActivate } from 'umi';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType } from '@ant-design/pro-table';
@@ -22,6 +22,8 @@ import {
   coldTransportDisplayColumnsKH,
   coldTransportDisplayColumnsZC,
   COLD_ORDER_STATUS,
+  transportStatusColor,
+  driverStatusList,
 } from '@/utils/common';
 import { getOwnRoleRegionList } from '@/services/Common';
 import { dynamicTableSave, getModelFile, listByTableName } from '@/services/Logistics';
@@ -31,7 +33,12 @@ import { downloadUrl, getFormatDate, replaceRouteUrl } from '@/utils/utils';
 import { DATE_RANGE } from '@/utils/common';
 import moment from 'moment';
 import type { ProFormInstance } from '@ant-design/pro-components';
-import { DownOutlined, RightOutlined, SettingOutlined } from '@ant-design/icons';
+import {
+  DownOutlined,
+  ExclamationCircleOutlined,
+  RightOutlined,
+  SettingOutlined,
+} from '@ant-design/icons';
 import SignModal from './components/SignModal';
 import { differenceBy } from 'lodash';
 import type { TransferItem } from 'antd/lib/transfer';
@@ -39,6 +46,7 @@ import AbnormalModal from './components/AbnormalModal';
 import styles from './transportOrderStyle.less';
 import { getCarList, getCompanyOrigin } from '@/services/Basic';
 import GoodsPanel from './components/GoodsPanel';
+const { confirm } = Modal;
 // 按状态显示颜色
 const getStatusColor = (status: string) => {
   switch (status) {
@@ -71,6 +79,8 @@ export default function OrderListManage(props: any) {
   const [uploadModalVisible, setUploadModalVisible] = useState(false); //上传文件弹窗
   const [editRowkey, setEditRowkey] = useState(''); //移入行标记
   const [tableData, setTableData] = useState([]); //表格数据
+  const [initTableData, setInitTableData] = useState([]); //初始化获取的表格数据
+
   const [showGoodsIndex, setShowGoodsIndex] = useState(-1); //显示完整货物信息
   const [carCodeList, setCarCodeList] = useState([]); //车牌号下拉
   const [companyList, setCompanyList] = useState([]); // 所属公司==管理公司下拉
@@ -127,6 +137,8 @@ export default function OrderListManage(props: any) {
 
   const getQueryParams = () => {
     const formParams = { ...formRef?.current?.getFieldsValue() };
+    localStorage.setItem('coldOrderQuery', JSON.stringify(formParams));
+
     const {
       carrierName,
       customerName,
@@ -204,6 +216,7 @@ export default function OrderListManage(props: any) {
           };
         });
         setTableData(getRowSpanData(newData, 'deliveryNo'));
+        setInitTableData(getRowSpanData(newData, 'deliveryNo'));
         setLoading(false);
       } else {
         setTableData([]);
@@ -259,6 +272,30 @@ export default function OrderListManage(props: any) {
     });
     setTableData(new_tableData);
   };
+  // 更新数据
+  const handleUpdateData = () => {
+    confirm({
+      title: '提示',
+      icon: <ExclamationCircleOutlined />,
+      content: '确定更新数据吗？',
+      onOk() {
+        console.log('OK');
+      },
+      onCancel() {
+        console.log('Cancel');
+      },
+    });
+  };
+  // 保存数据
+  const handleSave = () => {
+    // 是否编辑过数据
+    const isEdit = JSON.stringify(tableData) !== JSON.stringify(initTableData);
+    if (isEdit) {
+      // 执行保存接口
+    } else {
+      message.info('暂未有数据需要保存');
+    }
+  };
   // 跳转车辆详情
   const toCarDetail = (cardId: string | number) => {
     window.open(`${location.origin}/#/basic/car/add?id=${cardId}`);
@@ -268,6 +305,10 @@ export default function OrderListManage(props: any) {
     window.open(
       `${location.origin}/#/logistics/coldTransportOrder/detail?deliveryNo=${record.deliveryNo}`,
     );
+  };
+  const showTransportStatus = (status: string) => {
+    const current = driverStatusList.find((it: any) => it.value === status) || {};
+    return current?.label;
   };
   const columnsKH = [
     // 筛选
@@ -605,9 +646,9 @@ export default function OrderListManage(props: any) {
     },
     {
       title: '状态',
-      key: 'state',
-      dataIndex: 'state',
-      hideInTable: hideColumns('state'),
+      key: 'transportStatusDesc',
+      dataIndex: 'transportStatusDesc',
+      hideInTable: hideColumns('transportStatusDesc'),
       search: false,
       width: 150,
       ellipsis: true,
@@ -615,16 +656,16 @@ export default function OrderListManage(props: any) {
         return (
           <span
             onClick={() => {
-              if (record.state == 2) {
+              if (record.transportStatus == 4) {
                 showSignModal(record);
               }
             }}
             style={{
-              color: getStatusColor(record.state),
-              textDecoration: record.state == 2 ? 'underline' : '',
+              color: transportStatusColor[record.transportStatus],
+              textDecoration: record.transportStatus == 4 ? 'underline' : '',
             }}
           >
-            {COLD_ORDER_STATUS[record.state]}
+            {record.transportStatusDesc}
           </span>
         );
       },
@@ -660,42 +701,95 @@ export default function OrderListManage(props: any) {
     // 筛选
     {
       title: '工厂',
-      key: 'gongchang',
-      dataIndex: 'gongchang',
+      key: 'deptNoList',
+      dataIndex: 'deptNoList',
       valueType: 'select',
       order: 12,
       hideInTable: true,
+      fieldProps: {
+        options: deptList,
+        fieldNames: {
+          label: 'deptName',
+          value: 'deptId',
+        },
+        mode: 'multiple',
+        showSearch: true,
+        maxTagCount: 1,
+        optionFilterProp: 'children',
+        filterOption: (input, option) =>
+          (option?.deptName ?? '').toLowerCase().includes(input.toLowerCase()),
+      },
+    },
+    {
+      title: '序号',
+      key: 'index',
+      dataIndex: 'index',
+      search: false,
+      width: 50,
+      render: (text: string, record: any, index: number) => {
+        return <span>{index + 1}</span>;
+      },
     },
     {
       title: '区域',
-      key: 'quyu',
-      dataIndex: 'quyu',
+      key: 'logisticsArea',
+      dataIndex: 'logisticsArea',
       valueType: 'select',
-      hideInTable: hideColumns('quyu'),
+      hideInTable: hideColumns('logisticsArea'),
       order: 11,
+      width: 100,
+      ellipsis: true,
     },
     {
       title: '承运商',
-      key: 'cys',
-      dataIndex: 'cys',
+      key: 'carrierName',
+      dataIndex: 'carrierName',
       valueType: 'select',
-      hideInTable: hideColumns('cys'),
+      hideInTable: hideColumns('carrierName'),
       order: 7,
+      width: 200,
+      ellipsis: true,
+      fieldProps: {
+        options: companyList,
+        fieldNames: {
+          label: 'company',
+          value: 'companyId',
+        },
+        mode: 'multiple',
+        showSearch: true,
+        maxTagCount: 1,
+        optionFilterProp: 'children',
+        filterOption: (input, option) =>
+          (option?.company ?? '').toLowerCase().includes(input.toLowerCase()),
+      },
     },
     {
       title: '路线',
-      key: 'a',
-      dataIndex: 'a',
+      key: 'logisticsRoute',
+      dataIndex: 'logisticsRoute',
       order: 2,
-      hideInTable: hideColumns('a'),
+      hideInTable: hideColumns('logisticsRoute'),
     },
     {
       title: '车牌号',
-      key: 'carCode',
-      dataIndex: 'carCode',
+      key: 'plateNumber',
+      dataIndex: 'plateNumber',
       valueType: 'select',
       order: 4,
-      hideInTable: hideColumns('carCode'),
+      hideInTable: hideColumns('plateNumber'),
+      fieldProps: {
+        options: carCodeList,
+        fieldNames: {
+          label: 'plateNumber',
+          value: 'plateNumber',
+        },
+        mode: 'multiple',
+        showSearch: true,
+        maxTagCount: 1,
+        optionFilterProp: 'children',
+        filterOption: (input, option) =>
+          (option?.plateNumber ?? '').toLowerCase().includes(input.toLowerCase()),
+      },
     },
     {
       title: '车型',
@@ -717,96 +811,129 @@ export default function OrderListManage(props: any) {
     },
     {
       title: '销售单信息',
-      key: 'xsdxx',
-      dataIndex: 'xsdxx',
+      key: 'goodsList',
+      dataIndex: 'goodsList',
       search: false,
-      hideInTable: hideColumns('xsdxx'),
+      hideInTable: hideColumns('goodsList'),
+      render: (text: any, record: any, index: number) => {
+        const { goodsList } = record;
+        // 获取货物信息
+        return <GoodsPanel goodsList={goodsList} index={index} />;
+      },
     },
     {
-      title: '到货时间',
-      key: 'dhsj',
-      dataIndex: 'dhsj',
+      title: '到货日期',
+      key: 'deliveryDate',
+      dataIndex: 'deliveryDate',
       fieldProps: {
         ranges: { ...DATE_RANGE },
+        showTime: { format: 'HH:mm:ss' },
       },
       order: 5,
-      hideInTable: hideColumns('dhsj'),
+      hideInTable: hideColumns('deliveryDate'),
       valueType: 'dateRange',
-      initialValue: [moment().startOf('month').format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
+      initialValue: [
+        moment().startOf('month').format('YYYY-MM-DD 00:00:00'),
+        moment().format('YYYY-MM-DD 23:59:59'),
+      ],
       render: (text: any, record: any) => {
-        return <span style={{ fontSize: 12 }}>{getFormatDate(record.orderDate)}</span>;
+        return <span style={{ fontSize: 12 }}>{getFormatDate(record.deliveryDate)}</span>;
       },
-    },
-    {
-      title: '城市',
-      key: 'chengshi',
-      dataIndex: 'chengshi',
-      valueType: 'select',
-      order: 10,
-      hideInTable: hideColumns('chengshi'),
     },
 
     {
       title: '装载重量(KG)/装载率',
-      key: 'aaa',
-      dataIndex: 'aaa',
-      hideInTable: hideColumns('aaa'),
+      key: 'loadingRate',
+      dataIndex: 'loadingRate',
+      hideInTable: hideColumns('loadingRate'),
       search: false,
-    },
-    {
-      title: '销售代表+电话',
-      key: 'xsdbdh',
-      dataIndex: 'xsdbdh',
-      formItemProps: { label: '销售' },
-      order: 8,
-      fieldProps: {
-        placeholder: '支持逗号拼接多个销售',
-      },
-      hideInTable: true,
-    },
-    {
-      title: '客户姓名(卸货顺序由下至上)',
-      key: 'khxm',
-      dataIndex: 'khxm',
-      formItemProps: { label: '客户' },
-      order: 9,
-      fieldProps: {
-        placeholder: '支持逗号拼接多个客户',
-      },
-      hideInTable: true,
-    },
-    {
-      title: '签收时间',
-      key: 'qssj',
-      dataIndex: 'qssj',
-      hideInTable: true,
-      search: false,
-    },
-    {
-      title: '运单日期',
-      key: 'ydrq',
-      dataIndex: 'ydrq',
-      hideInTable: true,
-      order: 6,
-      fieldProps: {
-        ranges: { ...DATE_RANGE },
-      },
-      valueType: 'dateRange',
-      initialValue: [
-        moment().startOf('month').subtract(3, 'days').format('YYYY-MM-DD'),
-        moment().format('YYYY-MM-DD'),
-      ],
-      render: (text: any, record: any) => {
-        return <span style={{ fontSize: 12 }}>{getFormatDate(record.orderDate)}</span>;
+      width: 150,
+      ellipsis: true,
+      render: (text: string, record: any) => {
+        return (
+          <>
+            <div style={{ cursor: 'pointer', color: '#2586FF' }}>
+              {record.grossWeight || 0}/{record.loadingRate ? `${record.loadingRate}%` : 0}
+            </div>
+            <div
+              style={{ cursor: 'pointer', color: '#2586FF' }}
+              onClick={() => {
+                toCarDetail(record.carId);
+              }}
+            >
+              {!record.grossWeight ? '点击维护吨位' : ''}
+            </div>
+          </>
+        );
       },
     },
 
     {
-      title: '收货地址',
-      key: 'b',
-      dataIndex: 'b',
-      hideInTable: true,
-      order: 1,
+      title: '完成时间',
+      key: 'signingTime',
+      dataIndex: 'signingTime',
+      hideInTable: hideColumns('signingTime'),
+      search: false,
+      width: 150,
+      ellipsis: true,
+    },
+
+    {
+      title: '备注',
+      key: 'remark',
+      dataIndex: 'remark',
+      hideInTable: hideColumns('remark'),
+      search: false,
+      render: (text: string, record: any) => {
+        if (record.salesOrderNo === editRowkey) {
+          return (
+            <Tooltip placement="top" title={record.oldTransportInfo}>
+              <Input
+                value={record.newTransportInfo}
+                style={{ width: '100%' }}
+                onChange={(e) => {
+                  handleInputChange(e.target.value, 'newTransportInfo', record.id);
+                }}
+              />
+            </Tooltip>
+          );
+        }
+        return (
+          <Tooltip placement="top" title={record.oldTransportInfo}>
+            <span>
+              {record.oldTransportInfo}
+              {record.newTransportInfo && record.oldTransportInfo ? '|' : ''}
+              {record.newTransportInfo}
+            </span>
+          </Tooltip>
+        );
+      },
+    },
+    {
+      title: '状态',
+      key: 'transportStatusDesc',
+      dataIndex: 'transportStatusDesc',
+      hideInTable: hideColumns('transportStatusDesc'),
+      search: false,
+      width: 150,
+      ellipsis: true,
+      render: (text: string, record: any) => {
+        return (
+          <span
+            onClick={() => {
+              if (record.state == 2) {
+                showSignModal(record);
+              }
+            }}
+            style={{
+              color: getStatusColor(record.state),
+              textDecoration: record.state == 2 ? 'underline' : '',
+            }}
+          >
+            {COLD_ORDER_STATUS[record.state]}
+          </span>
+        );
+      },
     },
     {
       title: '操作',
@@ -816,17 +943,19 @@ export default function OrderListManage(props: any) {
       hideInTable: hideColumns('action'),
       search: false,
       render: (text: string, record: any) => {
+        const { abnormalReason, state } = record;
         return (
-          <Space size="middle">
-            <Button type="link">完成配送</Button>
+          <Space>
             <Button
               type="link"
               onClick={() => {
-                handlePreview(record);
+                transportOrderDetail(record);
               }}
             >
-              查看异常
+              查看
             </Button>
+            {abnormalReason ? <Button type="link">异常</Button> : ''}
+            {state == 1 ? <Button type="link">完成配送</Button> : ''}
           </Space>
         );
       },
@@ -960,8 +1089,10 @@ export default function OrderListManage(props: any) {
           //   <Radio.Button value="2">按装车显示</Radio.Button>
           // </Radio.Group>
           <Space>
-            <Button>更新数据</Button>
-            <Button type="primary">保存数据</Button>
+            <Button onClick={handleUpdateData}>更新数据</Button>
+            <Button type="primary" onClick={handleSave}>
+              保存数据
+            </Button>
           </Space>
         }
         toolBarRender={() => [

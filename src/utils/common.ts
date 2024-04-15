@@ -3661,7 +3661,7 @@ export const coldTransportDisplayColumnsKH = [
     exportTitle: '备注',
   },
   {
-    key: 'state',
+    key: 'transportStatusDesc',
     title: '状态',
     description: '',
     exportTitle: '状态',
