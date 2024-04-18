@@ -3,28 +3,24 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2024-04-15 16:08:20
+ * @LastEditTime: 2024-04-17 15:31:13
  */
 import React, { useState, useEffect } from 'react';
 import {
   Descriptions,
-  Divider,
-  Row,
-  Col,
+  Image,
   Input,
   InputNumber,
   Button,
-  Select,
-  Tooltip,
   message,
   Modal,
-  Space,
   Popover,
+  Space,
 } from 'antd';
 import { history } from 'umi';
 import styles from './dispatchStyle.less';
 import { setGpsParams } from '@/utils/session';
-import { getMomentDate, hasRole } from '@/utils/utils';
+import { hasRole } from '@/utils/utils';
 import { useModel } from 'umi';
 import { getRole } from '@/utils/session';
 
@@ -34,13 +30,13 @@ import {
   SyncOutlined,
   LoadingOutlined,
   ExclamationCircleOutlined,
-  InfoCircleOutlined,
   CloseCircleOutlined,
 } from '@ant-design/icons';
 import { getTruckDistanceOnline, getDictDataList, queryRouterPath } from '@/services/Common';
 import TrunkRoutePolicyModal from '@/pages/logistics/orderListManage/components/TrunkRoutePolicyModal';
 import { usePublish } from '@/utils/pubsubHook';
-import { handleAutoCalc } from '@/services/Logistics';
+import ImagePreview from '@/components/ImagePreview';
+
 function isFound(arr1: any, arr2: any) {
   let found = false;
   // 如果是安徽大区 只能是生猪才能看见
@@ -59,6 +55,7 @@ function isFound(arr1: any, arr2: any) {
 
 export default function MileageCost(props: any) {
   const { detailInfo, updateData, setMapVisible } = props;
+  const envHost = sessionStorage.getItem('host');
 
   const { initialState } = useModel('@@initialState');
   const currentUserDepts = initialState?.currentUser?.depts; //当前登录人角色
@@ -66,7 +63,8 @@ export default function MileageCost(props: any) {
 
   const rightRole = [356, 103, 203, 105, 202]; //东营、泰荷、物流中心 、江苏大区，安徽大区（只有生猪能看）能看
   const isAdmin = (getRole() && JSON.parse(getRole())) || false; //是否是管理员
-
+  const [imgIds, setImgIds] = useState([]);
+  const [visible, setVisible] = useState(false);
   const [allCompany, setAllCompany] = useState([]);
   const [loading, setLoading] = useState(false); //查询导航里程
   const [currentKey, setCurrentKey] = useState(''); //当前查询的导航里程
@@ -367,8 +365,20 @@ export default function MileageCost(props: any) {
     setTrunkRoutePolicyVisible,
     handleConfirmTruck,
   };
+  const { entryMileagePic, endMileagePic } = journeyInfo;
+  const { roadTollPic, otherFeePic } = freightInfo;
+  const entryMileagePicList: any = entryMileagePic ? entryMileagePic?.split(';') : [];
+  const endMileagePicList: any = endMileagePic ? endMileagePic?.split(';') : [];
+  const roadTollPicList: any = roadTollPic ? roadTollPic?.split(';') : [];
+  const otherFeePicList: any = otherFeePic ? otherFeePic?.split(';') : [];
+
   return (
     <>
+      {visible ? (
+        <ImagePreview imgVisible={visible} setImgVisible={setVisible} imgIds={imgIds} />
+      ) : (
+        ''
+      )}
       {trunkRoutePolicyVisible ? <TrunkRoutePolicyModal {...trunkRoutePolicyModalProps} /> : ''}
       <Descriptions title="里程信息" bordered column={2} style={{ marginTop: 20 }}>
         <Descriptions.Item
@@ -558,17 +568,52 @@ export default function MileageCost(props: any) {
           </div>
         </Descriptions.Item>
         <Descriptions.Item label="司机提交总里程" className={styles.rowStyle}>
-          <InputNumber
-            min={0}
-            maxLength={50}
-            precision={2}
-            disabled={isDisabled}
-            style={{ width: '200px' }}
-            value={journeyInfo.submitTotalMileage}
-            onChange={(e) => {
-              inputOnChange(e, journeyInfo, 'journeyInfo.submitTotalMileage');
-            }}
-          />
+          <Space>
+            <InputNumber
+              min={0}
+              maxLength={50}
+              precision={2}
+              disabled={isDisabled}
+              style={{ width: '200px' }}
+              value={journeyInfo.submitTotalMileage}
+              onChange={(e) => {
+                inputOnChange(e, journeyInfo, 'journeyInfo.submitTotalMileage');
+              }}
+            />
+
+            {entryMileagePicList.length ? (
+              <Image
+                preview={{ visible: false }}
+                width={80}
+                height={50}
+                src={`${envHost}logistics/fileUploadBase/download?id=${entryMileagePicList?.[0]}`}
+                onClick={() => {
+                  setImgIds(entryMileagePicList);
+                  setTimeout(() => {
+                    setVisible(true);
+                  }, 100);
+                }}
+              />
+            ) : (
+              ''
+            )}
+            {endMileagePicList.length ? (
+              <Image
+                preview={{ visible: false }}
+                width={80}
+                height={50}
+                src={`${envHost}logistics/fileUploadBase/download?id=${endMileagePicList?.[0]}`}
+                onClick={() => {
+                  setImgIds(endMileagePicList);
+                  setTimeout(() => {
+                    setVisible(true);
+                  }, 100);
+                }}
+              />
+            ) : (
+              ''
+            )}
+          </Space>
         </Descriptions.Item>
         {isFound(currentUser, rightRole) || isAdmin ? (
           <Descriptions.Item
@@ -578,7 +623,8 @@ export default function MileageCost(props: any) {
                   <i style={{ color: 'red' }}>*</i>GPS全程里程
                 </span>
                 <br />
-                <Button
+                {/* 找gxd对一下 嵌入对方页面 */}
+                {/* <Button
                   type="link"
                   size="small"
                   style={{ padding: 0 }}
@@ -589,7 +635,7 @@ export default function MileageCost(props: any) {
                   }}
                 >
                   运输轨迹回放
-                </Button>
+                </Button> */}
               </>
             }
             className={styles.rowStyle}
@@ -611,17 +657,6 @@ export default function MileageCost(props: any) {
                 inputOnChange(e, journeyInfo, 'journeyInfo.gpsFullMileage');
               }}
             />
-            <Button
-              type="link"
-              size="small"
-              disabled={isDisabled}
-              loading={gpsFullLoading}
-              onClick={() => {
-                handleGPS('journeyInfo.gpsFullMileage', false);
-              }}
-            >
-              获取里程
-            </Button>
             <div
               style={{
                 fontSize: 10,
@@ -660,31 +695,67 @@ export default function MileageCost(props: any) {
         className={styles.rowStyle}
       >
         <Descriptions.Item label="过路费" className={styles.rowStyle}>
-          <InputNumber
-            min={0}
-            maxLength={50}
-            precision={2}
-            disabled={isDisabled}
-            style={{ width: '200px' }}
-            value={freightInfo.roadToll}
-            onChange={(e) => {
-              inputOnChange(e, freightInfo, 'freightInfo.roadToll');
-            }}
-          />
+          <Space>
+            <InputNumber
+              min={0}
+              maxLength={50}
+              precision={2}
+              disabled={isDisabled}
+              style={{ width: '200px' }}
+              value={freightInfo.roadToll}
+              onChange={(e) => {
+                inputOnChange(e, freightInfo, 'freightInfo.roadToll');
+              }}
+            />
+            {roadTollPicList.length ? (
+              <Image
+                preview={{ visible: false }}
+                width={80}
+                height={50}
+                src={`${envHost}logistics/fileUploadBase/download?id=${roadTollPicList?.[0]}`}
+                onClick={() => {
+                  setImgIds(roadTollPicList);
+                  setTimeout(() => {
+                    setVisible(true);
+                  }, 100);
+                }}
+              />
+            ) : (
+              ''
+            )}
+          </Space>
         </Descriptions.Item>
 
         <Descriptions.Item label="其他费用" className={styles.rowStyle}>
-          <InputNumber
-            min={0}
-            maxLength={50}
-            precision={2}
-            disabled={isDisabled}
-            style={{ width: '200px' }}
-            value={freightInfo.otherFee}
-            onChange={(e) => {
-              inputOnChange(e, freightInfo, 'freightInfo.otherFee');
-            }}
-          />
+          <Space>
+            <InputNumber
+              min={0}
+              maxLength={50}
+              precision={2}
+              disabled={isDisabled}
+              style={{ width: '200px' }}
+              value={freightInfo.otherFee}
+              onChange={(e) => {
+                inputOnChange(e, freightInfo, 'freightInfo.otherFee');
+              }}
+            />
+            {otherFeePicList.length ? (
+              <Image
+                preview={{ visible: false }}
+                width={80}
+                height={50}
+                src={`${envHost}logistics/fileUploadBase/download?id=${otherFeePicList?.[0]}`}
+                onClick={() => {
+                  setImgIds(otherFeePicList);
+                  setTimeout(() => {
+                    setVisible(true);
+                  }, 100);
+                }}
+              />
+            ) : (
+              ''
+            )}
+          </Space>
         </Descriptions.Item>
         <Descriptions.Item label="备注信息">
           <Input

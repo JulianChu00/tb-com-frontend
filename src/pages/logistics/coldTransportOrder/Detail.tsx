@@ -422,7 +422,7 @@ export default function Detail(props: any) {
   };
   const uploadProps: UploadProps = {
     disabled:
-      orderDetail?.transportOrderInfo?.status == '5' ||
+      orderDetail?.transportOrderInfo?.transportStatus == '5' ||
       orderDetail?.transportOrderInfo?.operationStatus == '2' ||
       hasRole('zcnq'),
     multiple: true,
@@ -484,7 +484,16 @@ export default function Detail(props: any) {
       <MileageCost {...mapPorps} />
       <OtherMsg {...otherProps} />
       <Upload {...uploadProps}>
-        <Button icon={<UploadOutlined />} size="small" style={{ marginBottom: 10 }}>
+        <Button
+          icon={<UploadOutlined />}
+          disabled={
+            orderDetail?.transportOrderInfo?.transportStatus == '5' ||
+            orderDetail?.transportOrderInfo?.operationStatus == '2' ||
+            hasRole('zcnq')
+          }
+          size="small"
+          style={{ marginBottom: 10 }}
+        >
           点击上传
         </Button>
         <span style={{ marginLeft: 12, color: '#e21717' }}>
@@ -548,14 +557,6 @@ export default function Detail(props: any) {
         ) : (
           <></>
         )}
-        <Button
-          type="primary"
-          onClick={() => {
-            history.go(-1);
-          }}
-        >
-          返回
-        </Button>
       </Space>
       {/* 确认信息弹窗 */}
       <Modal

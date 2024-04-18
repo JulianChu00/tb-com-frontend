@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-08 15:39:45
- * @LastEditTime: 2024-04-15 14:01:32
+ * @LastEditTime: 2024-04-17 15:38:52
  */
 /*
  * @fileTile:
@@ -27,7 +27,7 @@ import {
 } from '@/utils/common';
 import { getOwnRoleRegionList } from '@/services/Common';
 import { dynamicTableSave, getModelFile, listByTableName } from '@/services/Logistics';
-import { mesTransportDeliveryList } from '@/services/ColdLogistics';
+import { batchEditRemark, mesTransportDeliveryList } from '@/services/ColdLogistics';
 import UploadFileModal from '@/components/Upload/UploadFileModal';
 import { downloadUrl, getFormatDate, replaceRouteUrl } from '@/utils/utils';
 import { DATE_RANGE } from '@/utils/common';
@@ -292,6 +292,23 @@ export default function OrderListManage(props: any) {
     const isEdit = JSON.stringify(tableData) !== JSON.stringify(initTableData);
     if (isEdit) {
       // 执行保存接口
+      const new_tableData = tableData.map((it: any) => {
+        const { oldTransportInfo, newTransportInfo } = it;
+        return {
+          salesOrderNo: it.salesOrderNo,
+          remark: `${oldTransportInfo || ''}${newTransportInfo ? '|' : ''}${
+            newTransportInfo || ''
+          }`,
+        };
+      });
+      batchEditRemark(new_tableData).then((res: any) => {
+        if (res.code === 200) {
+          message.success('保存成功');
+          querDataList()
+        } else {
+          message.error(res.msg || '保存失败');
+        }
+      });
     } else {
       message.info('暂未有数据需要保存');
     }
@@ -646,9 +663,9 @@ export default function OrderListManage(props: any) {
     },
     {
       title: '状态',
-      key: 'transportStatusDesc',
-      dataIndex: 'transportStatusDesc',
-      hideInTable: hideColumns('transportStatusDesc'),
+      key: 'state',
+      dataIndex: 'state',
+      hideInTable: hideColumns('state'),
       search: false,
       width: 150,
       ellipsis: true,
@@ -656,16 +673,16 @@ export default function OrderListManage(props: any) {
         return (
           <span
             onClick={() => {
-              if (record.transportStatus == 4) {
+              if (record.state == 2) {
                 showSignModal(record);
               }
             }}
             style={{
-              color: transportStatusColor[record.transportStatus],
-              textDecoration: record.transportStatus == 4 ? 'underline' : '',
+              color: getStatusColor(record.state),
+              textDecoration: record.state == 2 ? 'underline' : '',
             }}
           >
-            {record.transportStatusDesc}
+            {COLD_ORDER_STATUS[record.state]}
           </span>
         );
       },
@@ -678,6 +695,12 @@ export default function OrderListManage(props: any) {
       align: 'center',
       hideInTable: hideColumns('action'),
       search: false,
+      onCell: (record: any) => {
+        if (record.rowSpan || record.rowSpan == 0) {
+          return { rowSpan: record.rowSpan };
+        }
+        return { rowSpan: 1 };
+      },
       render: (text: string, record: any) => {
         const { abnormalReason, state } = record;
         return (
@@ -911,9 +934,9 @@ export default function OrderListManage(props: any) {
     },
     {
       title: '状态',
-      key: 'transportStatusDesc',
-      dataIndex: 'transportStatusDesc',
-      hideInTable: hideColumns('transportStatusDesc'),
+      key: 'state',
+      dataIndex: 'state',
+      hideInTable: hideColumns('state'),
       search: false,
       width: 150,
       ellipsis: true,

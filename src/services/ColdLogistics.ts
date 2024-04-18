@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-11 09:51:45
- * @LastEditTime: 2024-04-15 14:03:53
+ * @LastEditTime: 2024-04-17 15:36:03
  */
 import { apiPost, apiGet } from '@/utils/axiosFn';
 
@@ -27,4 +27,8 @@ export const updateMileageAndFee = async (data: any) => {
 //运输单确认信息
 export const confirmOrder = async (data: any) => {
   return await apiPost(`/logistics/mesTransportDelivery/confirmOrder`, data);
+};
+//运输单列表备注保存
+export const batchEditRemark = async (data: any) => {
+  return await apiPost(`/logistics/mesTransportDelivery/batchEditRemark`, data);
 };

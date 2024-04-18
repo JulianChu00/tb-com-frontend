@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-04-12 08:11:08
+ * @LastEditTime: 2024-04-16 09:04:43
  */
 import env from './env';
 import dingEnv from './dingEnv';
@@ -3661,7 +3661,7 @@ export const coldTransportDisplayColumnsKH = [
     exportTitle: '备注',
   },
   {
-    key: 'transportStatusDesc',
+    key: 'state',
     title: '状态',
     description: '',
     exportTitle: '状态',

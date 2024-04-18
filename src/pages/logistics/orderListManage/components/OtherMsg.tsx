@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 15:10:49
- * @LastEditTime: 2024-01-23 18:06:54
+ * @LastEditTime: 2024-04-17 15:06:34
  */
 import { useRef, useState } from 'react';
 import { Input, Divider, Select, Spin, Modal, Image, message, Space } from 'antd';
@@ -138,9 +138,14 @@ export default function OtherMsg(props: any) {
         <div className={styles.costBox}>
           <span>成本中心：</span>
           <Input
+            disabled={
+              transportOrderInfo.status == '5' ||
+              transportOrderInfo.operationStatus == '2' ||
+              hasRole('zcnq')
+            }
             placeholder="支持模糊查询选择"
             style={{ minWidth: 300, maxWidth: 650, width: '100%' }}
-            disabled={hasRole('zcnq')}
+            // disabled={hasRole('zcnq')}
             readOnly
             ref={inputRef}
             onFocus={() => {
