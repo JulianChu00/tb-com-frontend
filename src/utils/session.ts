@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-05-09 09:16:38
- * @LastEditTime: 2023-04-27 18:08:46
+ * @LastEditTime: 2024-04-17 13:46:51
  */
 
 const SYSTEM_TOKEN = 'logisticsToken';
@@ -87,5 +87,6 @@ export function getGpsParams() {
  */
 export function removeLocal() {
   localStorage.clear()
+  sessionStorage.clear()
 }
 
