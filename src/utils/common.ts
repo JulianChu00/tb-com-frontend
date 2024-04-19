@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-04-16 09:04:43
+ * @LastEditTime: 2024-04-18 16:18:45
  */
 import env from './env';
 import dingEnv from './dingEnv';
@@ -3609,7 +3609,7 @@ export const coldTransportDisplayColumnsKH = [
     key: 'logisticsRoute',
     title: '物流线路',
     description: '',
-    exportTitle: '到货时间',
+    exportTitle: '物流线路',
   },
   {
     key: 'deliveryWeight',

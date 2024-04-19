@@ -32,3 +32,8 @@ export const confirmOrder = async (data: any) => {
 export const batchEditRemark = async (data: any) => {
   return await apiPost(`/logistics/mesTransportDelivery/batchEditRemark`, data);
 };
+//运输单查看异常
+export const getAbnormalFiles = async (data: any) => {
+  return await apiGet(`/logistics/mesTransportDelivery/getAbnormalFiles`, data);
+};
+

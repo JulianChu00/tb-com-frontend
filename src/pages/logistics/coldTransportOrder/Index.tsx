@@ -1,17 +1,3 @@
-/*
- * @fileTile:
- * @Description:
- * @Autor: zsf
- * @Date: 2024-04-08 15:39:45
- * @LastEditTime: 2024-04-17 15:38:52
- */
-/*
- * @fileTile:
- * @Description:
- * @Autor: zsf
- * @Date: 2024-04-08 15:39:45
- * @LastEditTime: 2024-04-12 09:29:29
- */
 import React, { useState, useRef, useEffect } from 'react';
 import { Button, message, Space, Tooltip, Transfer, Popconfirm, Input, Modal } from 'antd';
 import { useActivate } from 'umi';
@@ -22,23 +8,21 @@ import {
   coldTransportDisplayColumnsKH,
   coldTransportDisplayColumnsZC,
   COLD_ORDER_STATUS,
-  transportStatusColor,
   driverStatusList,
 } from '@/utils/common';
 import { getOwnRoleRegionList } from '@/services/Common';
 import { dynamicTableSave, getModelFile, listByTableName } from '@/services/Logistics';
-import { batchEditRemark, mesTransportDeliveryList } from '@/services/ColdLogistics';
+import {
+  batchEditRemark,
+  mesTransportDeliveryList,
+  getAbnormalFiles,
+} from '@/services/ColdLogistics';
 import UploadFileModal from '@/components/Upload/UploadFileModal';
 import { downloadUrl, getFormatDate, replaceRouteUrl } from '@/utils/utils';
 import { DATE_RANGE } from '@/utils/common';
 import moment from 'moment';
 import type { ProFormInstance } from '@ant-design/pro-components';
-import {
-  DownOutlined,
-  ExclamationCircleOutlined,
-  RightOutlined,
-  SettingOutlined,
-} from '@ant-design/icons';
+import { SettingOutlined } from '@ant-design/icons';
 import SignModal from './components/SignModal';
 import { differenceBy } from 'lodash';
 import type { TransferItem } from 'antd/lib/transfer';
@@ -46,7 +30,7 @@ import AbnormalModal from './components/AbnormalModal';
 import styles from './transportOrderStyle.less';
 import { getCarList, getCompanyOrigin } from '@/services/Basic';
 import GoodsPanel from './components/GoodsPanel';
-const { confirm } = Modal;
+import UpdateDataModal from './components/UpdateDataModal';
 // 按状态显示颜色
 const getStatusColor = (status: string) => {
   switch (status) {
@@ -85,6 +69,8 @@ export default function OrderListManage(props: any) {
   const [carCodeList, setCarCodeList] = useState([]); //车牌号下拉
   const [companyList, setCompanyList] = useState([]); // 所属公司==管理公司下拉
   const [signVisible, setSignVisible] = useState(false); // 显示签收信息弹窗
+  const [abnormalFileList, setAbnormalFileList] = useState({}); // 异常数据
+  const [updateVisible, setUpdateVisible] = useState(false); // 更新数据弹窗
 
   // 获取车牌号下拉
   const queryCarCodeList = () => {
@@ -257,6 +243,17 @@ export default function OrderListManage(props: any) {
     return () => {};
   }, [dispatcher, from]);
 
+  // 查看异常数据
+  const abnormalPreview = (deliveryNo: string) => {
+    getAbnormalFiles({ deliveryNo }).then((res: any) => {
+      if (res.code === 200) {
+        setAbnormalFileList(res.data);
+        setAbnormalVisible(true);
+      } else {
+        message.error('获取异常数据失败');
+      }
+    });
+  };
   const hideColumns = (key: any) => {
     return !displayColumns.some((val) => val.key === key);
   };
@@ -274,17 +271,7 @@ export default function OrderListManage(props: any) {
   };
   // 更新数据
   const handleUpdateData = () => {
-    confirm({
-      title: '提示',
-      icon: <ExclamationCircleOutlined />,
-      content: '确定更新数据吗？',
-      onOk() {
-        console.log('OK');
-      },
-      onCancel() {
-        console.log('Cancel');
-      },
-    });
+    setUpdateVisible(true);
   };
   // 保存数据
   const handleSave = () => {
@@ -304,7 +291,7 @@ export default function OrderListManage(props: any) {
       batchEditRemark(new_tableData).then((res: any) => {
         if (res.code === 200) {
           message.success('保存成功');
-          querDataList()
+          querDataList();
         } else {
           message.error(res.msg || '保存失败');
         }
@@ -693,6 +680,7 @@ export default function OrderListManage(props: any) {
       key: 'action',
       fixed: 'right',
       align: 'center',
+      width: 150,
       hideInTable: hideColumns('action'),
       search: false,
       onCell: (record: any) => {
@@ -702,19 +690,32 @@ export default function OrderListManage(props: any) {
         return { rowSpan: 1 };
       },
       render: (text: string, record: any) => {
-        const { abnormalReason, state } = record;
+        const { state } = record;
+        const deliveryNoData = tableData.filter((it: any) => it.deliveryNo == record.deliveryNo);
+        const isAbnormalReason = deliveryNoData.filter((it: any) => it.abnormalReason).length > 0;
         return (
           <Space>
-            <Button
-              type="link"
+            <div
               onClick={() => {
                 transportOrderDetail(record);
               }}
+              className={styles.actionBtn}
             >
               查看
-            </Button>
-            {abnormalReason ? <Button type="link">异常</Button> : ''}
-            {state == 1 ? <Button type="link">完成配送</Button> : ''}
+            </div>
+            {isAbnormalReason ? (
+              <div
+                onClick={() => {
+                  abnormalPreview(record.deliveryNo);
+                }}
+                className={styles.actionBtn}
+              >
+                异常
+              </div>
+            ) : (
+              ''
+            )}
+            {state == 1 ? <div className={styles.actionBtn}>完成配送</div> : ''}
           </Space>
         );
       },
@@ -984,9 +985,7 @@ export default function OrderListManage(props: any) {
       },
     },
   ];
-  const handlePreview = () => {
-    setAbnormalVisible(true);
-  };
+
   const downLoadData = () => {
     setExportLoading(true);
     const queryParams = getQueryParams(pageProps);
@@ -1055,16 +1054,22 @@ export default function OrderListManage(props: any) {
   const abnormalModalProps = {
     abnormalVisible,
     setAbnormalVisible,
+    abnormalFileList,
   };
   const signModalProps = {
     signVisible,
     setSignVisible,
+  };
+  const updateDataProps = {
+    updateVisible,
+    setUpdateVisible,
   };
   return (
     <GridContent>
       {uploadModalVisible ? <UploadFileModal {...uploadProps} /> : ''}
       {abnormalVisible ? <AbnormalModal {...abnormalModalProps} /> : ''}
       {signVisible ? <SignModal {...signModalProps} /> : ''}
+      {updateVisible ? <UpdateDataModal {...updateDataProps} /> : ''}
       <ProTable
         columns={showType == '1' ? columnsKH : columnsZC}
         loading={useLoading}
