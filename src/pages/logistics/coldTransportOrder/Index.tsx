@@ -9,6 +9,7 @@ import {
   coldTransportDisplayColumnsZC,
   COLD_ORDER_STATUS,
   driverStatusList,
+  SETTLE_EXPORT_COLDKH,
 } from '@/utils/common';
 import { getOwnRoleRegionList } from '@/services/Common';
 import { dynamicTableSave, getModelFile, listByTableName } from '@/services/Logistics';
@@ -18,13 +19,19 @@ import {
   getAbnormalFiles,
 } from '@/services/ColdLogistics';
 import UploadFileModal from '@/components/Upload/UploadFileModal';
-import { downloadUrl, getFormatDate, replaceRouteUrl } from '@/utils/utils';
+import {
+  downloadUrl,
+  exportData,
+  getCurrentDate,
+  getFormatDate,
+  replaceRouteUrl,
+} from '@/utils/utils';
 import { DATE_RANGE } from '@/utils/common';
 import moment from 'moment';
 import type { ProFormInstance } from '@ant-design/pro-components';
 import { SettingOutlined } from '@ant-design/icons';
 import SignModal from './components/SignModal';
-import { differenceBy } from 'lodash';
+import { differenceBy, differenceWith } from 'lodash';
 import type { TransferItem } from 'antd/lib/transfer';
 import AbnormalModal from './components/AbnormalModal';
 import styles from './transportOrderStyle.less';
@@ -987,15 +994,24 @@ export default function OrderListManage(props: any) {
   ];
 
   const downLoadData = () => {
-    setExportLoading(true);
-    const queryParams = getQueryParams(pageProps);
+    const targetItem = coldTransportDisplayColumnsKH.filter((val: any) =>
+      targetKeys.includes(val.key),
+    );
+    const new_list = differenceWith(SETTLE_EXPORT_COLDKH, targetItem, (arrVal: any, othVal: any) =>
+      othVal.exportTitle.split(',').some((it: any) => it === arrVal),
+    );
 
-    // exportData(
-    //   '/logistics/order/exportList',
-    //   { ...params },
-    //   setExportLoading,
-    //   `订单数据-${getCurrentDate('MMDD')}-${orderTypeList[queryParams.orderType ?? '0']}.xlsx`,
-    // );
+    setExportLoading(true);
+    const queryParams = getQueryParams();
+    queryParams.columnList = new_list;
+    const userInfo = JSON.parse(sessionStorage.getItem('userInfo') || '{}');
+    exportData(
+      '/logistics/mesTransportDelivery/exportList',
+      { ...queryParams },
+      setExportLoading,
+      `冷链运输单-${moment().format('YYYYMMDDHHmm')}-${userInfo?.nickName}.xlsx`,
+      'post',
+    );
   };
   const downloadModelFile = () => {
     setDownLoading(true);
@@ -1062,6 +1078,7 @@ export default function OrderListManage(props: any) {
   };
   const updateDataProps = {
     updateVisible,
+    carCodeList,
     setUpdateVisible,
   };
   return (
