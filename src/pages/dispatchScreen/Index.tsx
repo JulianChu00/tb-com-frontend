@@ -3,43 +3,122 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-04-19 09:26:06
+ * @LastEditTime: 2024-04-19 13:54:53
  */
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
-import { DatePicker } from 'antd';
+import { DatePicker, message } from 'antd';
 import { ReloadOutlined } from '@ant-design/icons';
+import VehicleOperationBarchart from './components/VehicleOperationBarchart';
+import DeviceOnline from './components/deviceOnline/Index';
 const { RangePicker } = DatePicker;
 
 export default function Index() {
+  const [fullScreen, setFullScreen] = useState(false);
+
+  // 将id对应的元素开启全屏
+  const requestFullScreen = (id) => {
+    const element = document.getElementById(id);
+    const requestMethod = // 适应不同浏览器
+      element.requestFullscreen ||
+      element.webkitRequestFullscreen ||
+      element.msRequestFullscreen ||
+      element.mozRequestFullScreen;
+    if (requestMethod) {
+      requestMethod.call(element); // .call()使调用requestMethod方法时this指向的对象是element
+    }
+  };
+
+  // 退出全屏
+  const exitFullScreen = () => {
+    const exitMethod =
+      document.exitFullscreen ||
+      document.webkitExitFullscreen ||
+      document.msExitFullscreen ||
+      document.mozCancelFullScreen;
+    if (exitMethod) {
+      exitMethod.call(element);
+    }
+  };
+
+  // 判断id对应的元素是否全屏
+  const isFullScreenElement = (id) => {
+    const fullScreenElement =
+      document.fullscreenElement ||
+      document.webkitFullscreenElement ||
+      document.msFullscreenElement ||
+      document.mozFullScreenElement;
+
+    if (fullScreenElement) {
+      return fullScreenElement.id === id;
+    }
+    return !!fullScreenElement;
+  };
+
+  const handleChangeScreen = () => {
+    if (isFullScreenElement('element-id')) {
+      exitFullScreen();
+      setFullScreen(false);
+      message.config({
+        // message放置消息的容器
+        getContainer: () => document.body,
+      });
+    } else {
+      requestFullScreen('screenWarp');
+      setFullScreen(true);
+      message.config({
+        getContainer: () => document.getElementById('element-id'),
+      });
+    }
+  };
   return (
-    <div className={styles.screenWarp}>
+    <div className={styles.screenWarp} id="screenWarp">
       <div className={styles.screenWarpHeader}>
         <div className={styles.headerLeftWarp}>
           <div>2024年05月23日 15:34</div>
-          <div className={styles.leftWarpDate}> <RangePicker /></div>
-          <div><ReloadOutlined /></div>
+          <div className={styles.leftWarpDate}>
+            <RangePicker />
+          </div>
+          <div className={styles.leftRefreshIcon}>
+            <ReloadOutlined />
+          </div>
+        </div>
+        <div className={styles.headerRightWarp}>
+          <div className={styles.rightBoxItem}>
+            <div className={styles.rightBoxItemLabel} onClick={handleChangeScreen}>物料</div>
+          </div>
+          <div className={styles.rightBoxItem}>
+            <div className={styles.rightBoxItemLabel}>猪只</div>
+          </div>
+          <div className={styles.rightBoxItem}>
+            <div className={styles.rightBoxItemLabel}>食品</div>
+          </div>
+          <div className={styles.rightBoxItem}>
+            <div className={styles.rightBoxItemLabel}>物资</div>
+          </div>
         </div>
       </div>
       <div className={styles.screenWarpContent}>
-            <div className={styles.screenContentLeft}>
-              <div className={styles.leftBoxWarp}>left1</div>
-              <div className={styles.leftBoxWarp}>left2</div>
-              <div className={styles.leftBoxWarp}>left3</div>
-            </div>
-            <div className={styles.screenContentCenter}>
-                <div className={styles.contentTop}>
-                    <div className={styles.contentTopCard}>top1</div>
-                    <div className={styles.contentTopCard}>top2</div>
-                    <div className={styles.contentTopCard}>top3</div>
-                </div>
-                <div className={styles.contentBottom}>bottom</div>
-            </div>
-            <div className={styles.screenContentRight}>
-              <div className={styles.rightBoxWarp}>right1</div>
-              <div className={styles.rightBoxWarp}>right1</div>
-              <div className={styles.rightBoxWarp}>right1</div>
-            </div>
+        <div className={styles.screenContentLeft}>
+          {/* 左一 */}
+          <VehicleOperationBarchart />
+          {/* 左二 */}
+          <DeviceOnline />
+          <div className={styles.leftBoxWarp}>left3</div>
+        </div>
+        <div className={styles.screenContentCenter}>
+          <div className={styles.contentTop}>
+            <div className={styles.contentTopCard}>top1</div>
+            <div className={styles.contentTopCard}>top2</div>
+            <div className={styles.contentTopCard}>top3</div>
+          </div>
+          <div className={styles.contentBottom}>bottom</div>
+        </div>
+        <div className={styles.screenContentRight}>
+          <div className={styles.rightBoxWarp}>right1</div>
+          <div className={styles.rightBoxWarp}>right1</div>
+          <div className={styles.rightBoxWarp}>right1</div>
+        </div>
       </div>
     </div>
   );
