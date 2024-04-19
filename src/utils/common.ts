@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-04-18 16:18:45
+ * @LastEditTime: 2024-04-19 09:43:53
  */
 import env from './env';
 import dingEnv from './dingEnv';
@@ -3566,6 +3566,25 @@ export const CARCENTER_EXPORT_TOLL_ANALYSIS = [
   '备注',
   '操作人',
   '创建时间',
+];
+// 食品运输单导出头
+export const SETTLE_EXPORT_COLDKH = [
+  '区域',
+  '销售代表+电话',
+  'SAP销售单号',
+  '客户姓名(卸货顺序由下至上)',
+  '货物信息',
+  '到货时间',
+  '物流线路',
+  '订单重量',
+  '装载重量(KG)/装载率',
+  '承运商',
+  '车牌号',
+  '签收时间',
+  '结算里程',
+  '调度员',
+  '备注',
+  '状态',
 ];
 // 食品运输单显示列--客户
 export const coldTransportDisplayColumnsKH = [
