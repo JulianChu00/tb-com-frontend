@@ -261,6 +261,7 @@ export default function OrderListManage(props: any) {
       }
     });
   };
+
   const hideColumns = (key: any) => {
     return !displayColumns.some((val) => val.key === key);
   };
@@ -722,7 +723,7 @@ export default function OrderListManage(props: any) {
             ) : (
               ''
             )}
-            {state == 1 ? <div className={styles.actionBtn}>完成配送</div> : ''}
+            {/* {state == 1 ? <div className={styles.actionBtn}>完成配送</div> : ''} */}
           </Space>
         );
       },
