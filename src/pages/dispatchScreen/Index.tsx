@@ -3,12 +3,12 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-04-19 13:54:53
+ * @LastEditTime: 2024-04-22 09:37:15
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
 import { DatePicker, message } from 'antd';
-import { ReloadOutlined } from '@ant-design/icons';
+import { FullscreenExitOutlined, FullscreenOutlined, ReloadOutlined } from '@ant-design/icons';
 import VehicleOperationBarchart from './components/VehicleOperationBarchart';
 import DeviceOnline from './components/deviceOnline/Index';
 const { RangePicker } = DatePicker;
@@ -85,7 +85,9 @@ export default function Index() {
         </div>
         <div className={styles.headerRightWarp}>
           <div className={styles.rightBoxItem}>
-            <div className={styles.rightBoxItemLabel} onClick={handleChangeScreen}>物料</div>
+            <div className={styles.rightBoxItemLabel}>
+              物料
+            </div>
           </div>
           <div className={styles.rightBoxItem}>
             <div className={styles.rightBoxItemLabel}>猪只</div>
@@ -97,6 +99,7 @@ export default function Index() {
             <div className={styles.rightBoxItemLabel}>物资</div>
           </div>
         </div>
+        <div className={styles.fullScreenIcon}  onClick={handleChangeScreen}>{fullScreen ? <FullscreenOutlined /> : <FullscreenExitOutlined />}</div>
       </div>
       <div className={styles.screenWarpContent}>
         <div className={styles.screenContentLeft}>

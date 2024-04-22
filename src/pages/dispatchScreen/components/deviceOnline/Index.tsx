@@ -18,11 +18,11 @@ export default function DeviceOnline() {
       <div className={styles.deviceContent}>
         <div className={styles.deviceContentRow}>
           <Card icon="shebei01.png" title="GPS设备" total={100} online={20} />
-          <PieCharts />
+          <PieCharts id="GPS" />
         </div>
         <div className={`${styles.deviceContentRow} ${styles.deviceContentRowBottom}`}>
           <Card icon="shebei02.png" title="温度设备" total={100} online={20} />
-          <PieCharts />
+          <PieCharts id="temperature" />
         </div>
       </div>
     </div>
