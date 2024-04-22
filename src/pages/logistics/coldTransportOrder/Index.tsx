@@ -51,7 +51,13 @@ const getStatusColor = (status: string) => {
       return '';
   }
 };
-
+const formatData = (data: string | any[]) => {
+  const obj = {};
+  for (let i = 0; i < data.length; i++) {
+    obj[data[i].deptId] = data[i].deptName;
+  }
+  return obj;
+};
 export default function OrderListManage(props: any) {
   const ref = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
@@ -331,12 +337,8 @@ export default function OrderListManage(props: any) {
       valueType: 'select',
       order: 11,
       hideInTable: true,
+      valueEnum: formatData(deptList),
       fieldProps: {
-        options: deptList,
-        fieldNames: {
-          label: 'deptName',
-          value: 'deptId',
-        },
         mode: 'multiple',
         showSearch: true,
         maxTagCount: 1,
