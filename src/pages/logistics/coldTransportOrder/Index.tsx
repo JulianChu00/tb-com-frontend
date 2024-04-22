@@ -321,7 +321,7 @@ export default function OrderListManage(props: any) {
   // 跳转运输单详情
   const transportOrderDetail = (record: any) => {
     window.open(
-      `${location.origin}/#/logistics/coldTransportOrder/detail?deliveryNo=${record.deliveryNo}`,
+      `${location.origin}/#/logistics/coldTransportOrder/detail?deliveryNo=${record.deliveryNo}&transportOrderNo=${record.transportOrderNo}`,
     );
   };
   const showTransportStatus = (status: string) => {
