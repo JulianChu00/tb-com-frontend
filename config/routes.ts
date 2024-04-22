@@ -13,6 +13,14 @@ export default [
   },
 
   {
+    path: '/dispatchScreen',
+    name: '大屏',
+    component: './dispatchScreen/Index',
+    hideInMenu: true,
+    layout: false,
+  },
+
+  {
     path: '/login',
     layout: false,
     component: './login/Index',
