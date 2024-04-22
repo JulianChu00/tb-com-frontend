@@ -3,14 +3,25 @@
  * @Description:实时运单数据
  * @Autor: zsf
  * @Date: 2024-04-22 13:56:51
- * @LastEditTime: 2024-04-22 15:22:15
+ * @LastEditTime: 2024-04-22 16:08:02
  */
 import React, { useRef, useState, useEffect } from 'react';
 import BoxHeader from './components/BoxHeader';
 import styles from './index.less';
 import { IMAGE_PATH } from '@/utils/common';
 import { Space } from 'antd';
-
+const iconNormalMap = {
+  猪只: 'yundan01.png',
+  饲料: 'yundan02.png',
+  食品: 'yundan03.png',
+  物资: 'yundan04.png',
+};
+const iconWarnMap = {
+  猪只: 'yundan001.png',
+  饲料: 'yundan002.png',
+  食品: 'yundan003.png',
+  物资: 'yundan004.png',
+};
 const columns = [
   {
     title: '车牌',
@@ -48,7 +59,7 @@ const dataList = [
   },
   {
     cp: '苏A67HA5',
-    hw: '猪只',
+    hw: '饲料',
     kh: '张丹2',
     mdd: '安徽阜阳',
     zt: '在途',
@@ -56,15 +67,16 @@ const dataList = [
   },
   {
     cp: '苏A67HA5',
-    hw: '猪只',
+    hw: '食品',
     kh: '张丹3',
     mdd: '安徽阜阳',
     zt: '在途',
     sj: '15:23:22',
+    isOnline: true,
   },
   {
     cp: '苏A67HA5',
-    hw: '猪只',
+    hw: '物资',
     kh: '张丹4',
     mdd: '安徽阜阳',
     zt: '在途',
@@ -72,7 +84,7 @@ const dataList = [
   },
   {
     cp: '苏A67HA5',
-    hw: '猪只',
+    hw: '食品',
     kh: '张丹5',
     mdd: '安徽阜阳',
     zt: '在途',
@@ -162,7 +174,6 @@ const dataList = [
 let Timer;
 export default function RealTimeWaybill() {
   const dataContentDomRef = useRef(null);
-  const content1Dom = useRef(null);
   useEffect(() => {
     // dataContentDomRef.current.onmouseover = () => {
     //   clearInterval(Timer);
@@ -192,39 +203,43 @@ export default function RealTimeWaybill() {
           ))}
         </div>
         <div className={styles.realTimeBillTableBody} ref={dataContentDomRef}>
-          <div className={styles.realTimeBillTableCont} ref={content1Dom}>
-            {dataList.map((item) => {
-              return (
-                <div className={styles.realTimeBillTableRow}>
-                  <div style={{ width: '20%' }}>{item.cp}</div>
-                  <Space style={{ width: '15%' }} className={styles.goodItem} size="small">
-                    <img src={`${IMAGE_PATH}/screen/yundan01.png`} className={styles.goodItemImg} />
-                    <span>{item.hw}</span>
-                  </Space>
-                  <div style={{ width: '15%' }}>{item.kh}</div>
-                  <div style={{ width: '20%' }}>{item.mdd}</div>
-                  <div style={{ width: '10%' }}>{item.zt}</div>
-                  <div style={{ width: '20%' }}>{item.sj}</div>
-                </div>
-              );
-            })}
-          </div>
-          <div className={styles.realTimeBillTableCont} ref={content1Dom}>
-            {dataList.map((item) => {
-              return (
-                <div className={styles.realTimeBillTableRow}>
-                  <div style={{ width: '20%' }}>{item.cp}</div>
-                  <div style={{ width: '15%' }}>{item.hw}</div>
-                  <div style={{ width: '15%' }}>{item.kh}</div>
-                  <div style={{ width: '20%' }}>{item.mdd}</div>
-                  <div style={{ width: '10%' }}>{item.zt}</div>
-                  <div style={{ width: '20%' }}>{item.sj}</div>
-                </div>
-              );
-            })}
-          </div>
+          <DataCont dataList={dataList} />
+          <DataCont dataList={dataList} />
         </div>
       </div>
+    </div>
+  );
+}
+function DataCont(props: any) {
+  const content1Dom = useRef(null);
+  const { dataList } = props;
+  return (
+    <div className={styles.realTimeBillTableCont} ref={content1Dom}>
+      {dataList.map((item: any) => {
+        return (
+          <div
+            className={styles.realTimeBillTableRow}
+            style={{ color: item.isOnline ? '#FF2C2C' : '#fff' }}
+          >
+            <div style={{ width: '20%' }}>{item.cp}</div>
+            <Space style={{ width: '15%', gap: '4px' }} className={styles.goodItem} size="small">
+              <img
+                src={
+                  item.isOnline
+                    ? `${IMAGE_PATH}/screen/${iconWarnMap[item.hw]}`
+                    : `${IMAGE_PATH}/screen/${iconNormalMap[item.hw]}`
+                }
+                className={styles.goodItemImg}
+              />
+              <span>{item.hw}</span>
+            </Space>
+            <div style={{ width: '15%' }}>{item.kh}</div>
+            <div style={{ width: '20%' }}>{item.mdd}</div>
+            <div style={{ width: '10%' }}>{item.zt}</div>
+            <div style={{ width: '20%' }}>{item.sj}</div>
+          </div>
+        );
+      })}
     </div>
   );
 }
