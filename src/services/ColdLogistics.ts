@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-11 09:51:45
- * @LastEditTime: 2024-04-17 15:36:03
+ * @LastEditTime: 2024-04-19 16:15:13
  */
 import { apiPost, apiGet } from '@/utils/axiosFn';
 
@@ -36,4 +36,15 @@ export const batchEditRemark = async (data: any) => {
 export const getAbnormalFiles = async (data: any) => {
   return await apiGet(`/logistics/mesTransportDelivery/getAbnormalFiles`, data);
 };
-
+//运输单-同步数据
+export const syncMesDataMultiThread = async (data: any) => {
+  return await apiPost(`/logistics/mesTransportDelivery/syncMesDataMultiThread`, data);
+};
+//运输单-取消运输单
+export const mesTransportDeliveryCancel = async (data: any) => {
+  return await apiPost(`/logistics/mesTransportDelivery/cancelOrder`, data);
+};
+//运输单-退回运输单
+export const mesTransportDeliveryStateFallback = async (data: any) => {
+  return await apiPost(`/logistics/mesTransportDelivery/stateFallback`, data);
+};
