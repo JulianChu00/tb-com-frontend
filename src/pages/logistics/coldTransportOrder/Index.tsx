@@ -639,7 +639,7 @@ export default function OrderListManage(props: any) {
             <Tooltip placement="top" title={record.oldTransportInfo}>
               <Input
                 value={record.newTransportInfo}
-                style={{ width: '100%' }}
+                style={{ width: '100%', padding: 0 }}
                 onChange={(e) => {
                   handleInputChange(e.target.value, 'newTransportInfo', record.id);
                 }}

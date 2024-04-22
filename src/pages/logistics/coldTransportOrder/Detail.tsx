@@ -522,7 +522,7 @@ export default function Detail(props: any) {
           }}
         >
           <LeftOutlined />
-          装运单详情：{deliveryNo}（
+          运输单详情：{orderDetail?.transportOrderInfo.transportOrderNo}（
           <span style={{ color: '#1890ff' }}>{orderStatusObj.statusDesc}</span>）
         </div>
       </Space>
