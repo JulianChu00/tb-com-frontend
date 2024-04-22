@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import * as echarts from 'echarts';
+import styles from '../../index.less';
 
 export default function PieCharts(props: any) {
   const { id } = props;
@@ -8,7 +9,7 @@ export default function PieCharts(props: any) {
     const myChart = echarts.init(chartDom);
     const option = {
       color: [
-        '#69E3B5',
+        '#5f9883',
         {
           type: 'linear',
           x: 0,
@@ -32,14 +33,13 @@ export default function PieCharts(props: any) {
         trigger: 'item',
       },
       legend: {
-        top: '5%',
-        left: 'center',
+        show: false,
       },
       series: [
         {
           name: 'Access From',
           type: 'pie',
-          radius: ['40%', '70%'],
+          radius: ['70%', '100%'],
           avoidLabelOverlap: false,
           label: {
             show: false,
@@ -68,5 +68,9 @@ export default function PieCharts(props: any) {
   useEffect(() => {
     initCharts();
   }, []);
-  return <div id={`devicePieCharts-${id}`}>PieCharts</div>;
+  return (
+    <div id={`devicePieCharts-${id}`} className={styles.devicePieCharts}>
+      PieCharts
+    </div>
+  );
 }
