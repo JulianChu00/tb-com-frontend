@@ -1,16 +1,19 @@
 /*
  * @fileTile:
- * @Description:
+ * @Description:""
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-04-22 09:37:15
+ * @LastEditTime: 2024-04-22 14:03:51
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
 import { DatePicker, message } from 'antd';
 import { FullscreenExitOutlined, FullscreenOutlined, ReloadOutlined } from '@ant-design/icons';
-import VehicleOperationBarchart from './components/VehicleOperationBarchart';
-import DeviceOnline from './components/deviceOnline/Index';
+import VehicleOperationBarchart from './VehicleOperationBarchart';
+import DeviceOnline from './deviceOnline/Index';
+import AbnormalWarn from './abnormal/Index';
+import RealTimeWaybill from './RealTimeWaybill';
+import TopCard from './components/TopCard';
 const { RangePicker } = DatePicker;
 
 export default function Index() {
@@ -85,9 +88,7 @@ export default function Index() {
         </div>
         <div className={styles.headerRightWarp}>
           <div className={styles.rightBoxItem}>
-            <div className={styles.rightBoxItemLabel}>
-              物料
-            </div>
+            <div className={styles.rightBoxItemLabel}>物料</div>
           </div>
           <div className={styles.rightBoxItem}>
             <div className={styles.rightBoxItemLabel}>猪只</div>
@@ -99,7 +100,9 @@ export default function Index() {
             <div className={styles.rightBoxItemLabel}>物资</div>
           </div>
         </div>
-        <div className={styles.fullScreenIcon}  onClick={handleChangeScreen}>{fullScreen ? <FullscreenOutlined /> : <FullscreenExitOutlined />}</div>
+        <div className={styles.fullScreenIcon} onClick={handleChangeScreen}>
+          {fullScreen ? <FullscreenOutlined /> : <FullscreenExitOutlined />}
+        </div>
       </div>
       <div className={styles.screenWarpContent}>
         <div className={styles.screenContentLeft}>
@@ -107,18 +110,19 @@ export default function Index() {
           <VehicleOperationBarchart />
           {/* 左二 */}
           <DeviceOnline />
-          <div className={styles.leftBoxWarp}>left3</div>
+          {/* 左三 */}
+          <AbnormalWarn />
         </div>
         <div className={styles.screenContentCenter}>
           <div className={styles.contentTop}>
-            <div className={styles.contentTopCard}>top1</div>
-            <div className={styles.contentTopCard}>top2</div>
-            <div className={styles.contentTopCard}>top3</div>
+            <TopCard title="总运单" number={4532} icon="icon01_zyd.png" color="#EFB440" />
+            <TopCard title="总里程(KM)" number={4532} icon="icon02_zlc.png" color="#11E2E2" />
+            <TopCard title="总货量(吨)" number={4532} icon="icon03_zhl.png" color="#FF7647" />
           </div>
           <div className={styles.contentBottom}>bottom</div>
         </div>
         <div className={styles.screenContentRight}>
-          <div className={styles.rightBoxWarp}>right1</div>
+         <RealTimeWaybill/>
           <div className={styles.rightBoxWarp}>right1</div>
           <div className={styles.rightBoxWarp}>right1</div>
         </div>

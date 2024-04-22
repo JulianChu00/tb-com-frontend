@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-09 11:36:16
- * @LastEditTime: 2024-04-18 15:53:54
+ * @LastEditTime: 2024-04-22 15:30:31
  */
 import React, { useState } from 'react';
 import { Row, div, Modal, Image, Col } from 'antd';
@@ -45,7 +45,7 @@ export default function AbnormalModal(props: any) {
                   {deliveryOrder.abnormalMsg ? '：' : ''}
                   {deliveryOrder.abnormalMsg}
                 </Col>
-                <Col span={4} className={styles.abnormalContentItemLeft}>
+                <Col span={4} className={styles.abnormalContentItemLeft} style={{display:attachmentArr.length?'block':'none'}}>
                   <Image
                     preview={{ visible: false }}
                     width={50}
@@ -82,7 +82,7 @@ export default function AbnormalModal(props: any) {
                         {item.abnormalMsg ? '：' : ''}
                         {item.abnormalMsg}
                       </Col>
-                      <Col span={4} className={styles.abnormalContentItemLeft}>
+                      <Col span={4} className={styles.abnormalContentItemLeft}  style={{display:attachmentArr.length?'block':'none'}}>
                         <Image
                           preview={{ visible: false }}
                           width={50}
@@ -120,7 +120,7 @@ export default function AbnormalModal(props: any) {
                         {item.abnormalMsg ? '：' : ''}
                         {item.abnormalMsg}
                       </Col>
-                      <Col span={4} className={styles.abnormalContentItemLeft}>
+                      <Col span={4} className={styles.abnormalContentItemLeft}  style={{display:attachmentArr.length?'block':'none'}}>
                         <Image
                           preview={{ visible: false }}
                           width={50}
