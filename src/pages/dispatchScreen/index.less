@@ -1,3 +1,10 @@
+/*
+ * @fileTile: 
+ * @Description: 
+ * @Autor: zsf
+ * @Date: 2024-04-22 09:55:39
+ * @LastEditTime: 2024-04-22 15:14:49
+ */
 @import url(../../global.less);
 
 // .box {
@@ -107,6 +114,8 @@
         justify-content: space-between;
         .contentTopCard {
           .px2vw(width, 285);
+          display: flex;
+          justify-content: center;
           height: 100px;
           background: rgba(0, 38, 94, 0.8);
           border: 2px solid;
@@ -117,6 +126,24 @@
               rgba(0, 218, 255, 0.1) 100%
             )
             2;
+          .topCardLeft {
+            text-align: center;
+            .leftImg {
+              width: 66px;
+            }
+          }
+          .topCardRight {
+            .topCardRightLabel {
+              color: #fff;
+              font-size: 16px;
+              font-family: PingFang SC;
+            }
+            .topCardRightValue {
+              font-size: 38px;
+              font-family: Impact;
+              font-variation-settings: 'opsz' auto;
+            }
+          }
         }
       }
       .contentBottom {
@@ -159,6 +186,7 @@
     height: calc(100% - 40px);
   }
 }
+// 在线设备
 .deviceOnlineWarp {
   box-sizing: border-box;
   height: calc((100% - 40px) / 3);
@@ -267,10 +295,173 @@
       .devicePieCharts {
         width: calc(100% - 260px);
         height: 100%;
+        text-align: center;
+        :global(.ant-progress-text) {
+          color: #fff;
+        }
       }
     }
     .deviceContentRowBottom {
       .px2vh(margin-top, 20);
     }
   }
+}
+// 异常告警
+.abnormalWarn {
+  box-sizing: border-box;
+  height: calc((100% - 40px) / 3);
+  background: rgba(11, 45, 105, 1);
+  border: 1px solid #094a9f;
+  box-shadow: inset 0px 1px 0px 0px rgba(255, 255, 255, 0.5);
+  filter: blur(0px);
+  .abnormalWarnContent {
+    width: 100%;
+    height: calc(100% - 40px);
+    .px2vw(padding-left, 13);
+    .px2vw(padding-right, 13);
+    .abnormalWarnContentTitle {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      height: 40px;
+      color: #fff;
+      text-align: center;
+      .abnormalWarnContentTitleIcon {
+        display: flex;
+        align-items: center;
+        .iconLegend {
+          width: 12px;
+          height: 10px;
+          margin-right: 5px;
+        }
+      }
+    }
+    .abnormalWarp {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: calc(100% - 40px);
+      .abnormalRow {
+        display: flex;
+        justify-content: space-between;
+        .abnormalCardOne {
+          flex: 1;
+          // width: calc((100% - 12px) / 2);
+          background: rgba(0, 99, 205, 0.1);
+          border: 1px solid;
+          border-radius: 6px;
+          border-image: linear-gradient(
+              270deg,
+              rgba(0, 219, 255, 0.1) 0%,
+              #00dbff 49%,
+              rgba(0, 218, 255, 0.1) 100%
+            )
+            1;
+          .px2vh(height, 100);
+          .abnormalCardOneTop {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            height: calc(100% - 30px);
+            .cardIcon {
+              width: 40px;
+              height: 40px;
+            }
+            .cardTitle {
+              color: #ffffff;
+              line-height: 20px;
+            }
+            .cardNumber {
+              font-size: 26px;
+              line-height: 20px;
+            }
+            .eyeIcon {
+              position: absolute;
+              top: 5px;
+              right: 5px;
+              width: 16px;
+              height: 16px;
+              color: #fff;
+              line-height: 16px;
+              text-align: center;
+              background: #008cff;
+              border-radius: 50%;
+            }
+          }
+          .abnormalCardOneBottom {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+            height: 30px;
+            font-size: 12px;
+            font-family: PingFang SC;
+            background: rgba(0, 99, 205, 0.25);
+            .bottomLabel {
+              color: #fff;
+            }
+            .numberUp {
+              color: #ff2c2c;
+            }
+            .numberDown {
+              color: #00ff55;
+            }
+          }
+          .abnormalCardOneBottomFont {
+            font-size: 10px;
+          }
+        }
+      }
+    }
+  }
+}
+// 实时运单数据
+.realTimeBill {
+  box-sizing: border-box;
+  height: calc((100% - 40px) / 3);
+  background: rgba(11, 45, 105, 1);
+  border: 1px solid #094a9f;
+  box-shadow: inset 0px 1px 0px 0px rgba(255, 255, 255, 0.5);
+  filter: blur(0px);
+  .realTimeBillContent {
+    width: 100%;
+    height: calc(100% - 40px);
+    text-align: center;
+    .px2vw(padding-left, 13);
+    .px2vw(padding-right, 13);
+    .realTimeBillTableHeader {
+      display: flex;
+      justify-content: space-between;
+      height: 30px;
+      color: #ecd248;
+      line-height: 30px;
+      border-bottom: 1px dashed #4d98ed;
+    }
+    .realTimeBillTableBody {
+      height: calc(100% - 30px);
+      overflow: hidden;
+      color: #fff;
+      line-height: 28px;
+      .realTimeBillTableCont {
+        height: auto;
+        overflow: hidden;
+
+        .realTimeBillTableRow {
+          display: flex;
+          justify-content: space-between;
+          .goodItem {
+            display: flex;
+            justify-content:center;
+            align-items: center;
+            .goodItemImg {
+              width: 17px;
+              margin-top: -3px
+            }
+          }
+        }
+      }
+    }
+  }
+}
+.mgR {
+  .px2vw(margin-right, 13);
 }

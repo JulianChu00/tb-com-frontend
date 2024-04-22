@@ -3,14 +3,14 @@
  * @Description:设备在线
  * @Autor: zsf
  * @Date: 2024-04-19 11:48:14
- * @LastEditTime: 2024-04-19 14:14:32
+ * @LastEditTime: 2024-04-22 10:37:52
  */
 import React from 'react';
-import BoxHeader from '../BoxHeader';
-import styles from '../../index.less';
+import BoxHeader from '../components/BoxHeader';
+import styles from '../index.less';
 import Card from './Card';
 import PieCharts from './PieCharts';
-
+import { Progress } from 'antd';
 export default function DeviceOnline() {
   return (
     <div className={styles.deviceOnlineWarp}>
@@ -18,11 +18,13 @@ export default function DeviceOnline() {
       <div className={styles.deviceContent}>
         <div className={styles.deviceContentRow}>
           <Card icon="shebei01.png" title="GPS设备" total={100} online={20} />
-          <PieCharts id="GPS" />
+          <PieCharts percent={40}/>
+
         </div>
         <div className={`${styles.deviceContentRow} ${styles.deviceContentRowBottom}`}>
           <Card icon="shebei02.png" title="温度设备" total={100} online={20} />
-          <PieCharts id="temperature" />
+          <PieCharts percent={50}/>
+          
         </div>
       </div>
     </div>

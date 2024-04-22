@@ -6,7 +6,7 @@
  * @LastEditTime: 2024-04-19 14:44:11
  */
 import React from 'react';
-import styles from '../../index.less';
+import styles from '../index.less';
 import { IMAGE_PATH } from '@/utils/common';
 
 interface cardProps {
@@ -30,12 +30,16 @@ const Card: React.FC<cardProps> = ({ icon, title, total, online }) => {
       </div>
       <div className={styles.cardBody}>
         <div className={styles.cardBodyItem}>
-          <div className={styles.cardBodyItemIcon}><img src={`${IMAGE_PATH}/screen/shebei03.png`}/></div>
+          <div className={styles.cardBodyItemIcon}>
+            <img src={`${IMAGE_PATH}/screen/shebei03.png`} />
+          </div>
           <span className={styles.cardBodyItemLabel}>总数</span>
           <span className={styles.cardBodyItemValue1}>{total}</span>
         </div>
         <div className={styles.cardBodyItem}>
-          <div className={styles.cardBodyItemIcon}><img src={`${IMAGE_PATH}/screen/shebei04.png`}/></div>
+          <div className={styles.cardBodyItemIcon}>
+            <img src={`${IMAGE_PATH}/screen/shebei04.png`} />
+          </div>
           <span className={styles.cardBodyItemLabel}>在线数</span>
           <span className={styles.cardBodyItemValue2}>{online}</span>
         </div>

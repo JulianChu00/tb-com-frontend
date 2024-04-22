@@ -8,8 +8,8 @@
 import React, { useEffect } from 'react';
 import * as echarts from 'echarts';
 
-import BoxHeader from './BoxHeader';
-import styles from '../index.less';
+import BoxHeader from './components/BoxHeader';
+import styles from './index.less';
 
 export default function VehicleOperationBarchart() {
   const initCharts = () => {
