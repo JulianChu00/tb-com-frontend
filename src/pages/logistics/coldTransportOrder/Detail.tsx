@@ -41,7 +41,7 @@ let saveReason: string;
 export default function Detail(props: any) {
   const userRoles = sessionStorage.getItem('userRoles');
   const userInfo = JSON.parse(sessionStorage.getItem('userInfo') || '{}');
-  const { deliveryNo } = props.location.query; // url传递的参数
+  const { deliveryNo, transportOrderNo } = props.location.query; // url传递的参数
 
   const { userName } = userInfo;
   const [loading, setLoading] = useState(false);
@@ -522,7 +522,7 @@ export default function Detail(props: any) {
           }}
         >
           <LeftOutlined />
-          运输单详情：{orderDetail?.transportOrderInfo.transportOrderNo}（
+          运输单详情：{transportOrderNo}（
           <span style={{ color: '#1890ff' }}>{orderStatusObj.statusDesc}</span>）
         </div>
       </Space>
