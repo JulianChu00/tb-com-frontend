@@ -15,7 +15,7 @@ import { getModelFile } from '@/services/Logistics';
 
 import { fixMenuItemIcon, filterArrForKey } from '@/utils/fixMenuItem';
 import { getAllDicts } from './services/System';
-
+import './global.less';
 const loginPath = '/login'; // 登录页面路径
 /** 获取用户信息比较慢的时候会展示一个 loading */
 export const initialStateConfig = {

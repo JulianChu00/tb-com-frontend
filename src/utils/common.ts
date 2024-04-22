@@ -3631,7 +3631,7 @@ export const coldTransportDisplayColumnsKH = [
     exportTitle: '物流线路',
   },
   {
-    key: 'deliveryWeight',
+    key: 'salesWeight',
     title: '订单重量',
     description: '',
     exportTitle: '订单重量',

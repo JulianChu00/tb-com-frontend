@@ -463,9 +463,9 @@ export default function OrderListManage(props: any) {
     },
     {
       title: '订单重量',
-      key: 'deliveryWeight',
-      dataIndex: 'deliveryWeight',
-      hideInTable: hideColumns('deliveryWeight'),
+      key: 'salesWeight',
+      dataIndex: 'salesWeight',
+      hideInTable: hideColumns('salesWeight'),
       search: false,
       width: 100,
       ellipsis: true,
@@ -488,7 +488,7 @@ export default function OrderListManage(props: any) {
         return (
           <>
             <div style={{ cursor: 'pointer', color: '#2586FF' }}>
-              {record.grossWeight || 0}/{record.loadingRate ? `${record.loadingRate}%` : 0}
+              {record.deliveryWeight || 0}/{record.loadingRate ? `${record.loadingRate}%` : 0}
             </div>
             <div
               style={{ cursor: 'pointer', color: '#2586FF' }}
