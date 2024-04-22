@@ -1,7 +1,7 @@
 /*
  * @Author: yxr
  * @Date: 2022-03-25 17:03:14
- * @LastEditTime: 2023-04-26 13:27:50
+ * @LastEditTime: 2024-04-07 09:55:54
  * @LastEditors: Please set LastEditors
  */
 import React from 'react';
@@ -123,6 +123,12 @@ export const fixMenuItem = (data: MenuDataItem[]) => {
       hideInMenu: true,
       name: '新增订单',
       component: './logistics/orderListManage/CreateOrder',
+    },
+    {
+      path: '/logistics/coldTransportOrder/detail',
+      hideInMenu: true,
+      name: '运输单详情',
+      component: './logistics/coldTransportOrder/Detail',
     },
     // {
     //   path: '/basic/driver',

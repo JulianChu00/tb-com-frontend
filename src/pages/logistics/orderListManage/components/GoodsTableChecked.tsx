@@ -5,7 +5,7 @@
  * @Description: 核对后货物数据-运输单
  * @Autor: zsf
  * @Date: 2023-03-07 09:12:12
- * @LastEditTime: 2024-03-01 15:19:47
+ * @LastEditTime: 2024-04-11 15:16:29
  */
 
 import React, { useContext, useEffect, useRef, useState } from 'react';
@@ -491,7 +491,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       },
     },
     {
-      title: '过磅重量（KG）',
+      title: '过磅重量（吨）',
       dataIndex: 'weighWeight',
       key: 'weighWeight',
       align: 'center',

@@ -1,0 +1,66 @@
+.abnormalModal {
+  .abnormalWarpRow {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 15px;
+    .abnormalLeft {
+      width: calc((100% - 15px) / 2);
+    }
+    .abnormalRight {
+      width: calc((100% - 15px) / 2);
+      height: 560px;
+    }
+    .abnormalContent {
+      height: calc((100% - 20px) / 2);
+      background: #f7f7f7;
+      .abnormalContentTitle {
+        height: 60px;
+        color: #222222;
+        font-weight: bold;
+        font-size: 16px;
+        line-height: 60px;
+        text-align: center;
+      }
+      .abnormalContentList {
+        height: calc(100% - 60px);
+        overflow: auto;
+      }
+      .abnormalContentItem {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 50px;
+        margin-bottom: 5px;
+        .abnormalContentItemLeft {
+          color: #2586ff;
+          line-height: 50px;
+          text-align: center;
+        }
+      }
+    }
+    .transportContent {
+      height: 100%;
+    }
+  }
+}
+
+.mg-l {
+  margin-left: 15px;
+}
+.mg-b {
+  margin-bottom: 20px;
+}
+.nodataWarp {
+  width: 210px;
+  height: 170px;
+  margin: 0 auto;
+  .nodataContent {
+    width: 100%;
+    height: 100%;
+    border: 1px dashed #d8d8d8;
+
+    .img {
+      width: 100%;
+    }
+  }
+}

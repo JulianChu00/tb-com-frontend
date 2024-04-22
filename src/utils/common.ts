@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-04-08 15:07:41
+ * @LastEditTime: 2024-04-19 09:43:53
  */
 import env from './env';
 import dingEnv from './dingEnv';
@@ -110,6 +110,12 @@ export const transportStatusColor = {
   3: 'rgb(81, 196, 27)',
   4: 'rgb(191, 191, 191)',
   5: 'rgb(191, 191, 191)',
+};
+// 冷链订单状态
+export const COLD_ORDER_STATUS = {
+  0: '待配送',
+  1: '配送中',
+  2: '已配送',
 };
 // 下载模板文件
 export const DOWNLOAD_URL =
@@ -2682,6 +2688,165 @@ export const fuelAnalysisDisplayColumns = [
     exportTitle: '创建时间',
   },
 ];
+/** 承运商-冷链列表默认显示列 */
+export const carrierColdDisplayColumns = [
+  {
+    key: 'settleMonth',
+    title: '账期',
+    description: '',
+    exportTitle: '账期',
+  },
+  {
+    key: 'chexing',
+    title: '车型',
+    description: '',
+    exportTitle: '车型',
+  },
+  {
+    key: 'plateNumber',
+    title: '车牌号',
+    description: '',
+    exportTitle: '车牌号',
+  },
+  {
+    key: 'costCenter',
+    title: '成本中心',
+    description: '',
+    exportTitle: '成本中心',
+  },
+  {
+    key: 'settleNo',
+    title: '结算单号',
+    description: '',
+    exportTitle: '结算单号',
+  },
+
+  {
+    key: 'transportOrderNo',
+    title: '运输单号',
+    description: '',
+    exportTitle: '运输单号',
+  },
+  {
+    key: 'carrierName',
+    title: '承运商-所属公司',
+    description: '',
+    exportTitle: '承运商（车辆实际所属公司）',
+  },
+  {
+    key: 'manageCompanyDesc',
+    title: '承运商-管理公司',
+    description: '',
+    exportTitle: '承运商（车辆实际管理公司名称）',
+  },
+  {
+    key: 'freightAttributionId',
+    title: '运费归属',
+    description: '',
+    exportTitle: '运费归属',
+  },
+  {
+    key: 'feePrice',
+    title: '运费单价',
+    description: '',
+    exportTitle: '运费单价',
+  },
+
+  {
+    key: 'navigationMileage',
+    title: '全程导航里程（KM）',
+    description: '',
+    exportTitle: '全程导航里程',
+  },
+
+  {
+    key: 'settlementMileage',
+    title: '结算里程（KM）',
+    description: '',
+    exportTitle: '结算里程',
+  },
+
+  {
+    key: 'tollInAdvance',
+    title: '过路费',
+    description: '',
+    exportTitle: '过路费',
+  },
+  {
+    key: 'otherExpenses',
+    title: '其他费用',
+    description: '',
+    exportTitle: '其他费用',
+  },
+  {
+    key: 'yfje',
+    title: '运费金额',
+    description: '',
+    exportTitle: '运费金额',
+  },
+  {
+    key: 'zje',
+    title: '总金额',
+    description: '',
+    exportTitle: '总金额',
+  },
+  {
+    key: 'psdw',
+    title: '配送吨位',
+    description: '',
+    exportTitle: '配送吨位',
+  },
+  {
+    key: 'psdwyf',
+    title: '配送吨位运费',
+    description: '',
+    exportTitle: '配送吨位运费',
+  },
+  {
+    key: 'zdzzl',
+    title: '最大装载量',
+    description: '',
+    exportTitle: '最大装载量',
+  },
+  {
+    key: 'zzl',
+    title: '装载率',
+    description: '',
+    exportTitle: '装载率',
+  },
+
+  {
+    key: 'total',
+    title: '合计(元)',
+    description: '',
+    exportTitle: '合计运费',
+  },
+  {
+    key: 'remark',
+    title: '备注',
+    description: '',
+    exportTitle: '备注',
+  },
+  {
+    key: 'settleTime',
+    title: '结算时间',
+    description: '',
+    exportTitle: '结算时间（结算单生成时间）',
+  },
+  {
+    key: 'stateDesc',
+    title: '当前节点',
+    description: '',
+    exportTitle: '当前节点',
+  },
+  {
+    key: 'action',
+    title: '操作',
+    description: '',
+    exportTitle: '操作',
+  },
+];
+
 /**结算单导出模板字段 */
 /** 生猪 承运商和客户导出模板统一 20231103 */
 export const SETTLE_EXPORT_PIG_COMMON = [
@@ -3401,4 +3566,198 @@ export const CARCENTER_EXPORT_TOLL_ANALYSIS = [
   '备注',
   '操作人',
   '创建时间',
+];
+// 食品运输单导出头
+export const SETTLE_EXPORT_COLDKH = [
+  '区域',
+  '销售代表+电话',
+  'SAP销售单号',
+  '客户姓名(卸货顺序由下至上)',
+  '货物信息',
+  '到货时间',
+  '物流线路',
+  '订单重量',
+  '装载重量(KG)/装载率',
+  '承运商',
+  '车牌号',
+  '签收时间',
+  '结算里程',
+  '调度员',
+  '备注',
+  '状态',
+];
+// 食品运输单显示列--客户
+export const coldTransportDisplayColumnsKH = [
+  {
+    key: 'logisticsArea',
+    title: '区域',
+    description: '',
+    exportTitle: '区域',
+  },
+  {
+    key: 'salesman',
+    title: '销售代表+电话',
+    description: '',
+    exportTitle: '销售代表+电话',
+  },
+  {
+    key: 'salesOrderNo',
+    title: 'SAP销售单号',
+    description: '',
+    exportTitle: 'SAP销售单号',
+  },
+  {
+    key: 'customerName',
+    title: '客户姓名(卸货顺序由下至上)',
+    description: '',
+    exportTitle: '客户姓名(卸货顺序由下至上)',
+  },
+  {
+    key: 'goodsList',
+    title: '货物信息',
+    description: '',
+    exportTitle: '货物信息',
+  },
+  {
+    key: 'deliveryDate',
+    title: '到货时间',
+    description: '',
+    exportTitle: '到货时间',
+  },
+  {
+    key: 'logisticsRoute',
+    title: '物流线路',
+    description: '',
+    exportTitle: '物流线路',
+  },
+  {
+    key: 'deliveryWeight',
+    title: '订单重量',
+    description: '',
+    exportTitle: '订单重量',
+  },
+  {
+    key: 'loadingRate',
+    title: '装载重量(KG)/装载率',
+    description: '',
+    exportTitle: '装载重量(KG)/装载率',
+  },
+  {
+    key: 'carrierName',
+    title: '承运商',
+    description: '',
+    exportTitle: '承运商',
+  },
+  {
+    key: 'plateNumber',
+    title: '车牌号',
+    description: '',
+    exportTitle: '车牌号',
+  },
+  {
+    key: 'signingTime',
+    title: '签收时间',
+    description: '',
+    exportTitle: '签收时间',
+  },
+
+  {
+    key: 'settlementMileage',
+    title: '结算里程',
+    description: '',
+    exportTitle: '结算里程',
+  },
+  {
+    key: 'dispatcher',
+    title: '调度员',
+    description: '',
+    exportTitle: '调度员',
+  },
+  {
+    key: 'remark',
+    title: '备注',
+    description: '',
+    exportTitle: '备注',
+  },
+  {
+    key: 'state',
+    title: '状态',
+    description: '',
+    exportTitle: '状态',
+  },
+  {
+    key: 'action',
+    title: '操作',
+    description: '',
+    exportTitle: '操作',
+  },
+];
+// 食品运输单显示列--装车
+export const coldTransportDisplayColumnsZC = [
+  {
+    key: 'quyu',
+    title: '区域',
+    description: '',
+    exportTitle: '区域',
+  },
+  {
+    key: 'cys',
+    title: '承运商',
+    description: '',
+    exportTitle: '承运商',
+  },
+  {
+    key: 'a',
+    title: '路线',
+    description: '',
+    exportTitle: '路线',
+  },
+  {
+    key: 'carCode',
+    title: '车牌号',
+    description: '',
+    exportTitle: '车牌号',
+  },
+  {
+    key: 'chexing',
+    title: '车型',
+    description: '',
+    exportTitle: '车型',
+  },
+  {
+    key: 'sj',
+    title: '司机+电话',
+    description: '',
+    exportTitle: '司机+电话',
+  },
+  {
+    key: 'xsdxx',
+    title: '销售单信息',
+    description: '',
+    exportTitle: '销售单信息',
+  },
+  {
+    key: 'dhsj',
+    title: '到货时间',
+    description: '',
+    exportTitle: '到货时间',
+  },
+  {
+    key: 'chengshi',
+    title: '城市',
+    description: '',
+    exportTitle: '城市',
+  },
+  {
+    key: 'aaa',
+    title: '装载重量(KG)/装载率',
+    description: '',
+    exportTitle: '装载重量(KG)/装载率',
+  },
+  {
+    key: 'action',
+    title: '操作',
+    description: '',
+    exportTitle: '操作',
+  },
 ];

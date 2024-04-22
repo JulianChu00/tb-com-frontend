@@ -99,6 +99,11 @@ export default [
         component: './expense/customerSettlement/FeedTable',
       },
       {
+        path: '/expense/carrier/cold',
+        name: '承运商-冷链结算',
+        component: './expense/coldSettlement/Index',
+      },
+      {
         path: '/expense/payment',
         name: '付款申请管理',
         component: './expense/payment/Index',
@@ -210,7 +215,27 @@ export default [
           },
         ],
       },
-
+      {
+        path: '/logistics/coldTransportOrder',
+        name: '食品运输单',
+        routes: [
+          {
+            path: '/logistics/coldTransportOrder',
+            redirect: '/logistics/coldTransportOrder/list',
+          },
+          {
+            path: '/logistics/coldTransportOrder/list',
+            name: '食品运输单',
+            component: './logistics/coldTransportOrder/Index',
+          },
+          {
+            path: '/logistics/coldTransportOrder/detail',
+            hideInMenu: true,
+            name: '运输单详情',
+            component: './logistics/coldTransportOrder/Detail',
+          },
+        ],
+      },
       {
         path: '/logistics/transportOrder',
         name: '运输单管理',
