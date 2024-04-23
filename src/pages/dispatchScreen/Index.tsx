@@ -3,7 +3,7 @@
  * @Description:""
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-04-22 14:03:51
+ * @LastEditTime: 2024-04-23 14:53:29
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
@@ -13,7 +13,12 @@ import VehicleOperationBarchart from './VehicleOperationBarchart';
 import DeviceOnline from './deviceOnline/Index';
 import AbnormalWarn from './abnormal/Index';
 import RealTimeWaybill from './RealTimeWaybill';
+import RouteFollowing from './RouteFollowing';
+import CarrierCapacity from './CarrierCapacity';
+import CarNodeData from './CarNodeData';
 import TopCard from './components/TopCard';
+import { DATE_RANGE, IMAGE_PATH } from '@/utils/common';
+
 const { RangePicker } = DatePicker;
 
 export default function Index() {
@@ -75,12 +80,19 @@ export default function Index() {
     }
   };
   return (
-    <div className={styles.screenWarp} id="screenWarp">
-      <div className={styles.screenWarpHeader}>
+    <div
+      className={styles.screenWarp}
+      id="screenWarp"
+      style={{ backgroundImage: `url(${IMAGE_PATH}/screen/screenBg.jpg)` }}
+    >
+      <div
+        className={styles.screenWarpHeader}
+        style={{ backgroundImage: `url(${IMAGE_PATH}/screen/header.png)` }}
+      >
         <div className={styles.headerLeftWarp}>
           <div>2024年05月23日 15:34</div>
           <div className={styles.leftWarpDate}>
-            <RangePicker />
+            <RangePicker className={styles.popupDateWarp} ranges={{ ...DATE_RANGE }} />
           </div>
           <div className={styles.leftRefreshIcon}>
             <ReloadOutlined />
@@ -101,7 +113,7 @@ export default function Index() {
           </div>
         </div>
         <div className={styles.fullScreenIcon} onClick={handleChangeScreen}>
-          {fullScreen ? <FullscreenOutlined /> : <FullscreenExitOutlined />}
+          {fullScreen ? <FullscreenExitOutlined /> : <FullscreenOutlined />}
         </div>
       </div>
       <div className={styles.screenWarpContent}>
@@ -119,12 +131,12 @@ export default function Index() {
             <TopCard title="总里程(KM)" number={4532} icon="icon02_zlc.png" color="#11E2E2" />
             <TopCard title="总货量(吨)" number={4532} icon="icon03_zhl.png" color="#FF7647" />
           </div>
-          <div className={styles.contentBottom}>bottom</div>
+          <CarNodeData />
         </div>
         <div className={styles.screenContentRight}>
-         <RealTimeWaybill/>
-          <div className={styles.rightBoxWarp}>right1</div>
-          <div className={styles.rightBoxWarp}>right1</div>
+          <RealTimeWaybill />
+          <RouteFollowing />
+          <CarrierCapacity />
         </div>
       </div>
     </div>

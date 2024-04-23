@@ -174,6 +174,8 @@ const dataList = [
 let Timer;
 export default function RealTimeWaybill() {
   const dataContentDomRef = useRef(null);
+  const content1Dom = useRef(null);
+
   useEffect(() => {
     // dataContentDomRef.current.onmouseover = () => {
     //   clearInterval(Timer);
@@ -203,16 +205,15 @@ export default function RealTimeWaybill() {
           ))}
         </div>
         <div className={styles.realTimeBillTableBody} ref={dataContentDomRef}>
-          <DataCont dataList={dataList} />
-          <DataCont dataList={dataList} />
+          <DataCont dataList={dataList} content1Dom={content1Dom} />
+          <DataCont dataList={dataList} content1Dom={content1Dom} />
         </div>
       </div>
     </div>
   );
 }
 function DataCont(props: any) {
-  const content1Dom = useRef(null);
-  const { dataList } = props;
+  const { dataList, content1Dom } = props;
   return (
     <div className={styles.realTimeBillTableCont} ref={content1Dom}>
       {dataList.map((item: any) => {
