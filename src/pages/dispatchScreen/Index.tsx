@@ -17,13 +17,14 @@ import RouteFollowing from './RouteFollowing';
 import CarrierCapacity from './CarrierCapacity';
 import CarNodeData from './CarNodeData';
 import TopCard from './components/TopCard';
+import AddressModal from './components/AddressModal';
 import { DATE_RANGE, IMAGE_PATH } from '@/utils/common';
 
 const { RangePicker } = DatePicker;
 
 export default function Index() {
   const [fullScreen, setFullScreen] = useState(false);
-
+  const [addressModalVisible, setAddressModalVisible] = useState(true);
   // 将id对应的元素开启全屏
   const requestFullScreen = (id) => {
     const element = document.getElementById(id);
@@ -79,7 +80,14 @@ export default function Index() {
       });
     }
   };
+  const addressModalProps={
+    addressModalVisible, setAddressModalVisible
+  }
   return (
+   <>
+   {
+    addressModalVisible?<AddressModal {...addressModalProps}/>:''
+   }
     <div
       className={styles.screenWarp}
       id="screenWarp"
@@ -140,5 +148,6 @@ export default function Index() {
         </div>
       </div>
     </div>
+   </>
   );
 }

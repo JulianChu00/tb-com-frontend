@@ -3,7 +3,7 @@
  * @Description:客户结算单-饲料
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2024-03-21 09:50:25
+ * @LastEditTime: 2024-04-23 17:06:46
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -254,45 +254,45 @@ function FeedTable(props: any, ref: any) {
       deptIdsStr: dept ? dept.toString() : '',
 
       settleTimeStart:
-      Array.isArray(settleTime) && settleTime.length
-        ? moment(settleTime[0]).format('YYYY-MM-DD')
-        : '',
-    settleTimeEnd:
-      Array.isArray(settleTime) && settleTime.length
-        ? moment(settleTime[1]).format('YYYY-MM-DD')
-        : '',
-    stateOperateTimeStart:
-      Array.isArray(stateOperateTime) && stateOperateTime.length
-        ? moment(stateOperateTime[0]).format('YYYY-MM-DD')
-        : '',
-    stateOperateTimeEnd:
-      Array.isArray(stateOperateTime) && stateOperateTime.length
-        ? moment(stateOperateTime[1]).format('YYYY-MM-DD')
-        : '',
-    loadingTimeStart:
-      Array.isArray(loadingTime) && loadingTime.length
-        ? moment(loadingTime[0]).format('YYYY-MM-DD')
-        : '',
-    loadingTimeEnd:
-      Array.isArray(loadingTime) && loadingTime.length
-        ? moment(loadingTime[1]).format('YYYY-MM-DD')
-        : '',
-    settleMonthStart:
-      Array.isArray(settleMonth) && settleMonth.length
-        ? moment(settleMonth[0]).format('YYYY-MM')
-        : '',
-    settleMonthEnd:
-      Array.isArray(settleMonth) && settleMonth.length
-        ? moment(settleMonth[1]).format('YYYY-MM')
-        : '',
-    transportCreateTimeStart:
-      Array.isArray(transportCreateTime) && transportCreateTime.length
-        ? moment(transportCreateTime[0]).format('YYYY-MM-DD')
-        : '',
-    transportCreateTimeEnd:
-      Array.isArray(transportCreateTime) && transportCreateTime.length
-        ? moment(transportCreateTime[1]).format('YYYY-MM-DD')
-        : '',
+        Array.isArray(settleTime) && settleTime.length
+          ? moment(settleTime[0]).format('YYYY-MM-DD')
+          : '',
+      settleTimeEnd:
+        Array.isArray(settleTime) && settleTime.length
+          ? moment(settleTime[1]).format('YYYY-MM-DD')
+          : '',
+      stateOperateTimeStart:
+        Array.isArray(stateOperateTime) && stateOperateTime.length
+          ? moment(stateOperateTime[0]).format('YYYY-MM-DD')
+          : '',
+      stateOperateTimeEnd:
+        Array.isArray(stateOperateTime) && stateOperateTime.length
+          ? moment(stateOperateTime[1]).format('YYYY-MM-DD')
+          : '',
+      loadingTimeStart:
+        Array.isArray(loadingTime) && loadingTime.length
+          ? moment(loadingTime[0]).format('YYYY-MM-DD')
+          : '',
+      loadingTimeEnd:
+        Array.isArray(loadingTime) && loadingTime.length
+          ? moment(loadingTime[1]).format('YYYY-MM-DD')
+          : '',
+      settleMonthStart:
+        Array.isArray(settleMonth) && settleMonth.length
+          ? moment(settleMonth[0]).format('YYYY-MM')
+          : '',
+      settleMonthEnd:
+        Array.isArray(settleMonth) && settleMonth.length
+          ? moment(settleMonth[1]).format('YYYY-MM')
+          : '',
+      transportCreateTimeStart:
+        Array.isArray(transportCreateTime) && transportCreateTime.length
+          ? moment(transportCreateTime[0]).format('YYYY-MM-DD')
+          : '',
+      transportCreateTimeEnd:
+        Array.isArray(transportCreateTime) && transportCreateTime.length
+          ? moment(transportCreateTime[1]).format('YYYY-MM-DD')
+          : '',
       specialSwitch:
         Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
       calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
@@ -1285,8 +1285,8 @@ function FeedTable(props: any, ref: any) {
       title: '运费归属',
       dataIndex: 'freightAttributionIdList',
       key: 'freightAttributionIdList',
-      width: 150,
-      ellipsis: true,
+      width: 400,
+      // ellipsis: true,
       align: align,
       valueType: 'select',
       valueEnum: formatCarrier2ValueEnum(allCarrier),
@@ -1301,6 +1301,7 @@ function FeedTable(props: any, ref: any) {
       hideInTable: hideColumns(displayColumns, 'freightAttributionIdList'),
       sorter: (a: any, b: any) => compareFunc(a.freightAttributionName, b.freightAttributionName),
       render: (text: string, record: any) => {
+        console.log(record, 'record');
         // 综合部和财务部能修改
         const isZHBChange = isZHBCheck && record.id === editRowkey; //综合部
         const isCWBChange = isCWBCheck && record.id === editRowkey; //综合部
@@ -1308,7 +1309,7 @@ function FeedTable(props: any, ref: any) {
           return (
             <Select
               showSearch
-              style={{ width: '100%' }}
+              style={{ width: 300 }}
               options={allCarrier}
               value={record.freightAttributionId}
               labelInValue={true}
@@ -2342,7 +2343,7 @@ function FeedTable(props: any, ref: any) {
         options={{ fullScreen: true, setting: false, density: false, search: false, reload: false }}
         bordered
         tableAlertRender={false}
-        scroll={{ x: 1200}}
+        scroll={{ x: 1200 }}
         postData={(item) => {
           setLoading(false);
           return item;
