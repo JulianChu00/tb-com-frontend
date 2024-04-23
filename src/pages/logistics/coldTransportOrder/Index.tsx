@@ -1012,7 +1012,7 @@ export default function OrderListManage(props: any) {
       '/logistics/mesTransportDelivery/exportList',
       { ...queryParams },
       setExportLoading,
-      `冷链运输单-${moment().format('YYYYMMDDHHmm')}-${userInfo?.nickName}.xlsx`,
+      `冷链运输单-${moment().format('YYYYMMDDHHmm')}-${userInfo?.nickName}`,
       'post',
     );
   };

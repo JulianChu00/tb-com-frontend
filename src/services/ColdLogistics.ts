@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-11 09:51:45
- * @LastEditTime: 2024-04-19 16:15:13
+ * @LastEditTime: 2024-04-23 16:51:31
  */
 import { apiPost, apiGet } from '@/utils/axiosFn';
 
@@ -47,4 +47,8 @@ export const mesTransportDeliveryCancel = async (data: any) => {
 //运输单-退回运输单
 export const mesTransportDeliveryStateFallback = async (data: any) => {
   return await apiPost(`/logistics/mesTransportDelivery/stateFallback`, data);
+};
+//运输单-gps里程
+export const getTrackMileage = async (data: any) => {
+  return await apiGet(`/logistics/gpsHye6/getTrackMileage`, data);
 };
