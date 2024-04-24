@@ -292,7 +292,7 @@ export default function Detail(props: any) {
   const cancelModalProps = {
     cancelModalVisible,
     differentUser,
-    transportOrderNo: deliveryNo,
+    transportOrderNo: transportOrderNo,
     orderDetail,
     setCancelModalVisible,
     cancelOk: cancelOrder,
@@ -583,13 +583,13 @@ export default function Detail(props: any) {
         ) : (
           <></>
         )}
-        {['1', '2', '3'].includes(orderStatusObj.orderStatus) ? (
+        {/* {['1', '2', '3'].includes(orderStatusObj.orderStatus) ? (
           <Button type="primary" onClick={confirmCancel}>
             取消运输单
           </Button>
         ) : (
           <></>
-        )}
+        )} */}
         {orderStatusObj.orderStatus == '4' && orderStatusObj.operationStatus == '1' ? (
           <Button type="primary" disabled={hasRole('zcnq')} onClick={() => setReturnModal(true)}>
             退回运输中

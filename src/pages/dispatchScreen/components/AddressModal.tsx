@@ -3,7 +3,7 @@
  * @Description:大区-猪场选择弹窗
  * @Autor: zsf
  * @Date: 2024-04-23 14:59:26
- * @LastEditTime: 2024-04-23 16:17:01
+ * @LastEditTime: 2024-04-23 18:32:42
  */
 import React from 'react';
 import styles from './addressModal.less';
@@ -15,7 +15,7 @@ import {
   SearchOutlined,
 } from '@ant-design/icons';
 import { Input, Row, Col, Radio, Space, Button } from 'antd';
-import { divide } from 'lodash';
+import _ from 'lodash';
 const tabList = [
   {
     label: '大区',
@@ -63,6 +63,7 @@ export default function AddressModal(props: any) {
   const [activeTab, setActiveTab] = React.useState('1');
   const [selectRegion, setSelectRegion] = React.useState('安徽大区');
   const [selectZone, setSelectZone] = React.useState('淮南天邦饲料科技有限公司');
+  const zoneListArr = _.chunk(zoneList, 2);
   return (
     <div className={styles.addressModalMask}>
       <div className={styles.addressModalContent}>
@@ -124,8 +125,25 @@ export default function AddressModal(props: any) {
             </Col>
           </Row>
         ) : (
-          <div>
-            <Row></Row>
+          <div className={styles.zoneDataCont}>
+            {zoneListArr.map((item) => {
+              return (
+                <Row className={styles.rightZoneRow}>
+                  {item.map((it) => {
+                    return (
+                      <Col span={12} key={it} className={styles.zoneCol}>
+                        {selectZone === it ? (
+                          <CheckCircleFilled style={{ fontSize: 18, color: '#0fc2ff' }} />
+                        ) : (
+                          <div className={styles.circle}></div>
+                        )}
+                        <div className={styles.zoneName} title={item}>{item}</div>
+                      </Col>
+                    );
+                  })}
+                </Row>
+              );
+            })}
           </div>
         )}
 

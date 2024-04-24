@@ -84,6 +84,7 @@ export default function OrderListManage(props: any) {
   const [signVisible, setSignVisible] = useState(false); // 显示签收信息弹窗
   const [abnormalFileList, setAbnormalFileList] = useState({}); // 异常数据
   const [updateVisible, setUpdateVisible] = useState(false); // 更新数据弹窗
+  const [signData, setSignData] = useState(null); // 签收数据
 
   // 获取车牌号下拉
   const queryCarCodeList = () => {
@@ -225,6 +226,7 @@ export default function OrderListManage(props: any) {
   };
   // 显示签收信息
   const showSignModal = (record: any) => {
+    setSignData(record);
     setSignVisible(true);
   };
   const getCompanyList = async () => {
@@ -383,6 +385,7 @@ export default function OrderListManage(props: any) {
       order: 8,
       width: 150,
       ellipsis: true,
+      search: false,
       fieldProps: {
         placeholder: '支持英文逗号拼接多个销售',
       },
@@ -399,10 +402,11 @@ export default function OrderListManage(props: any) {
       title: 'SAP销售单号',
       key: 'salesOrderNo',
       dataIndex: 'salesOrderNo',
-      search: false,
+      formItemProps: { label: '销售单号' },
       hideInTable: hideColumns('salesOrderNo'),
       width: 150,
       ellipsis: true,
+      order: 8,
     },
     {
       title: '客户姓名(卸货顺序由下至上)',
@@ -677,6 +681,7 @@ export default function OrderListManage(props: any) {
             style={{
               color: getStatusColor(record.state),
               textDecoration: record.state == 2 ? 'underline' : '',
+              cursor: 'pointer',
             }}
           >
             {COLD_ORDER_STATUS[record.state]}
@@ -1077,6 +1082,7 @@ export default function OrderListManage(props: any) {
   };
   const signModalProps = {
     signVisible,
+    signData,
     setSignVisible,
   };
   const updateDataProps = {
