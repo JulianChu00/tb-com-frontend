@@ -3,10 +3,10 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-18 16:00:52
- * @LastEditTime: 2024-04-19 15:36:37
+ * @LastEditTime: 2024-04-24 08:59:40
  */
 import { syncMesDataMultiThread } from '@/services/ColdLogistics';
-import { Modal, DatePicker, message, Select } from 'antd';
+import { Modal, DatePicker, message, Select, Row, Col } from 'antd';
 import React, { useState } from 'react';
 import type { Moment } from 'moment';
 import moment from 'moment';
@@ -15,7 +15,7 @@ type RangeValue = [Moment | null, Moment | null] | null;
 export default function UpdateDataModal(props: any) {
   const { updateVisible, setUpdateVisible, carCodeList, querDataList } = props;
   const [params, setParams] = useState({
-    date: [null, null],
+    date: [moment(), moment()],
     plateNumberList: [],
   });
   const [dates, setDates] = useState<RangeValue>(null);
@@ -73,33 +73,42 @@ export default function UpdateDataModal(props: any) {
       }}
       onOk={handleOk}
     >
-      <div>
-        <span>选择时间：</span>
-        <RangePicker
-          onChange={(dates, dateString) => {
-            handleChange(dates, 'date');
-          }}
-          onCalendarChange={(val) => setDates(val)}
-          disabledDate={disabledDate}
-          onOpenChange={onOpenChange}
-          style={{ width: 300 }}
-        />
-      </div>
-      <div style={{ marginTop: 10 }}>
-        <span>选择车牌：</span>
-        <Select
-          style={{ width: 300 }}
-          onChange={(e) => {
-            handleChange(e, 'plateNumberList');
-          }}
-          options={carCodeList}
-          fieldNames={{
-            label: 'plateNumber',
-            value: 'plateNumber',
-          }}
-          mode="multiple"
-        />
-      </div>
+      <Row>
+        <Col span={4} style={{ textAlign: 'right' }}>
+          <i style={{ color: 'red' }}>*</i>选择时间：
+        </Col>
+        <Col span={20}>
+          <RangePicker
+            value={params.date}
+            onChange={(dates, dateString) => {
+              handleChange(dates, 'date');
+            }}
+            onCalendarChange={(val) => setDates(val)}
+            disabledDate={disabledDate}
+            onOpenChange={onOpenChange}
+            style={{ width: 300 }}
+          />
+        </Col>
+      </Row>
+      <Row style={{ marginTop: 10 }}>
+        <Col span={4} style={{ textAlign: 'right' }}>
+          选择车牌：
+        </Col>
+        <Col span={20}>
+          <Select
+            style={{ width: 300 }}
+            onChange={(e) => {
+              handleChange(e, 'plateNumberList');
+            }}
+            options={carCodeList}
+            fieldNames={{
+              label: 'plateNumber',
+              value: 'plateNumber',
+            }}
+            mode="multiple"
+          />
+        </Col>
+      </Row>
     </Modal>
   );
 }

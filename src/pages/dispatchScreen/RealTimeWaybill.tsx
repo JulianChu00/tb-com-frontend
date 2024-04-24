@@ -3,13 +3,14 @@
  * @Description:实时运单数据
  * @Autor: zsf
  * @Date: 2024-04-22 13:56:51
- * @LastEditTime: 2024-04-22 16:08:02
+ * @LastEditTime: 2024-04-24 13:54:17
  */
 import React, { useRef, useState, useEffect } from 'react';
 import BoxHeader from './components/BoxHeader';
 import styles from './index.less';
 import { IMAGE_PATH } from '@/utils/common';
 import { Space } from 'antd';
+import { usePublish } from '@/utils/pubsubHook';
 const iconNormalMap = {
   猪只: 'yundan01.png',
   饲料: 'yundan02.png',
@@ -197,7 +198,7 @@ export default function RealTimeWaybill() {
 
   return (
     <div className={styles.realTimeBill}>
-      <BoxHeader />
+      <BoxHeader title="实时运单数据" />
       <div className={styles.realTimeBillContent}>
         <div className={styles.realTimeBillTableHeader}>
           {columns.map((item) => (
@@ -214,11 +215,64 @@ export default function RealTimeWaybill() {
 }
 function DataCont(props: any) {
   const { dataList, content1Dom } = props;
+  const publish = usePublish();
+  // 改变地图渲染
+  const handleChangeMap = (index: any) => {
+    const data1 = {
+      type: 'line',
+      data: [
+        {
+          coords: [
+            [117.2461, 32.0361],
+            [120.498, 29.0918],
+          ],
+        },
+        {
+          coords: [
+            [117.2461, 32.0361],
+            [116.0156, 27.29],
+          ],
+        },
+      ],
+    };
+    const data2 = {
+      type: 'route',
+      data: [
+        {
+          point: ['六安', '马鞍山'],
+          coords: [
+            [116.5, 31.75],
+            [118.51, 31.68],
+          ],
+        },
+        {
+          point: ['马鞍山', '浙江'],
+          coords: [
+            [118.51, 31.68],
+            [120.498, 29.0918],
+          ],
+        },
+        {
+          point: ['浙江', '广东'],
+          coords: [
+            [120.498, 29.0918],
+            [113.4668, 22.8076],
+          ],
+        },
+      ],
+    };
+    publish('changeMapCharts', index % 2 === 0 ? data1 : data2);
+  };
+
   return (
     <div className={styles.realTimeBillTableCont} ref={content1Dom}>
-      {dataList.map((item: any) => {
+      {dataList.map((item: any, index: number) => {
         return (
           <div
+            onClick={() => {
+              handleChangeMap(index);
+            }}
+            key={index}
             className={styles.realTimeBillTableRow}
             style={{ color: item.isOnline ? '#FF2C2C' : '#fff' }}
           >

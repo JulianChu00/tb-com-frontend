@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2024-04-22 09:55:39
- * @LastEditTime: 2024-04-23 14:40:35
+ * @LastEditTime: 2024-04-24 14:50:20
  */
 @import url(../../global.less);
 @import url(../commonStyle.less);
@@ -124,8 +124,20 @@
       position: relative;
       height: 100%;
       padding: 0 20px;
+      .mapChartsContainer {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+      }
       // background: #fff;
       .contentTop {
+        position: absolute;
+        top: 0;
+        right: 20px;
+        left: 20px;
+        z-index: 20;
         display: flex;
         justify-content: space-between;
         .contentTopCard {
@@ -167,6 +179,8 @@
         right: 20px;
         bottom: 0;
         left: 20px;
+        z-index: 20;
+
         box-sizing: border-box;
         min-height: 200px;
         background: rgba(11, 45, 105, 0.8);
@@ -228,6 +242,67 @@
               }
             }
           }
+        }
+      }
+      .mapLegendWarp {
+        position: absolute;
+        bottom: 230px;
+        left: 70px;
+        color: #fff;
+        .legendRow {
+          display: flex;
+          align-items: center;
+          line-height: 45px;
+          & > img {
+            width: 28px;
+            margin-right: 5px;
+          }
+        }
+      }
+      .carLegendWarp {
+        position: absolute;
+        right: 70px;
+        bottom: 230px;
+        color: #fff;
+        .legendRow {
+          display: flex;
+          align-items: center;
+          line-height: 45px;
+          .legendItem1 {
+            width: 18px;
+            height: 14px;
+            margin-right: 8px;
+            background-color: #ff4d4f;
+          }
+          .legendItem2 {
+            width: 18px;
+            height: 14px;
+            margin-right: 8px;
+            background-color: #ff910a;
+          }
+          .legendItem3 {
+            width: 18px;
+            height: 14px;
+            margin-right: 8px;
+            background-color: #11e292;
+          }
+        }
+      }
+      .factorySelect {
+        position: absolute;
+        right: 20px;
+        height: 40px;
+        .px2vw(width, 240);
+        .px2vh(top, 125);
+
+        :global(.ant-select-single:not(.ant-select-customize-input) .ant-select-selector) {
+          .px2vh(height, 40);
+          color: #6cccff;
+          background: rgba(0, 60, 130, 0.8);
+          border: 1px solid #0052d9;
+        }
+        :global(.ant-select-arrow) {
+          color: #6cccff;
         }
       }
     }
@@ -518,6 +593,7 @@
         .realTimeBillTableRow {
           display: flex;
           justify-content: space-between;
+          cursor: pointer;
           & > div {
             .overFlowEllipsis();
           }
@@ -759,4 +835,19 @@
 }
 :global(.ant-picker-cell-in-view.ant-picker-cell-range-end::before) {
   background: #014bb2 !important;
+}
+// 改写下拉框样式
+:global(.ant-select-dropdown) {
+  background: rgba(0, 60, 130, 0.8) !important;
+}
+:global(.ant-select-item-option-active:not(.ant-select-item-option-disabled)) {
+  color: #6cccff;
+  background: rgba(0, 60, 130, 0.8) !important;
+}
+:global(.ant-select-item) {
+  color: #fff;
+}
+:global(.ant-select-item-option-selected:not(.ant-select-item-option-disabled)) {
+  color: #6cccff;
+  background: rgba(0, 60, 130, 0.8) !important;
 }
