@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-04-24 15:13:43
+ * @LastEditTime: 2024-04-24 15:38:17
  */
 import React, { useEffect, useRef, useState } from 'react';
 import china from './China.json';
@@ -15,7 +15,8 @@ import styles from './index.less';
 import TopCard from './components/TopCard';
 import CarNodeData from './CarNodeData';
 import { useSubscribe, useUnsubscribe } from '@/utils/pubsubHook';
-import { Select } from 'antd';
+import { Col, Row, Select } from 'antd';
+import { DownOutlined } from '@ant-design/icons';
 const geoCoordMap = {
   安徽: [117.2461, 32.0361],
   浙江: [120.498, 29.0918],
@@ -39,7 +40,8 @@ const topNumber = 10000;
 
 let option = {};
 
-export default function MapCharts() {
+export default function MapCharts(props:any) {
+  const {setAddressModalVisible}=props;
   const chartRef = useRef(null);
   const unsubscribe = useUnsubscribe();
   const dataList = [
@@ -354,21 +356,10 @@ export default function MapCharts() {
         <TopCard title="总货量(吨)" number={4532} icon="icon03_zhl.png" color="#FF7647" />
       </div>
       {/* 饲料厂选择 */}
-      <div className={styles.factorySelect}>
-        <Select
-          style={{ width: '100%' }}
-          options={[
-            {
-              value: 'jack',
-              label: 'Jack',
-            },
-            {
-              value: 'lucy',
-              label: 'Lucy',
-            },
-          ]}
-        />
-      </div>
+      <Row className={styles.factorySelect} onClick={()=>{setAddressModalVisible(true)}}>
+       <Col span={22}>蚌埠饲料一场</Col>
+       <Col span={2}><DownOutlined /></Col>
+      </Row>
       {/* 图例 */}
       <div className={styles.mapLegendWarp}>
         <div className={styles.legendRow}>

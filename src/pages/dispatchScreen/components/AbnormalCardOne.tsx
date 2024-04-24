@@ -14,13 +14,14 @@ import classNames from 'classnames';
 import { ArrowDownOutlined, ArrowUpOutlined, EyeOutlined } from '@ant-design/icons';
 
 export default function AbnormalCardOne(props: any) {
-  const { title, icon, number, color } = props;
+  const { title, icon, number, color,setAbnormalModalVisible } = props;
   return (
     <div
       className={classNames({
         [styles.abnormalCardOne]: true,
         [styles.mgR]: ['设备离线', '异常停车', '路线偏移'].includes(title),
       })}
+      onClick={()=>{setAbnormalModalVisible(true)}}
     >
       <Space className={styles.abnormalCardOneTop} size={ ['设备离线', '温度异常'].includes(title)?'large':"small"}>
         <div>
