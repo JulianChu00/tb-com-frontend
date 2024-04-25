@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2024-04-25 14:46:14
+ * @LastEditTime: 2024-04-25 15:26:36
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -301,7 +301,7 @@ export default function MileageCost(props: any) {
     const currentDept = mesDeptList.find((item: any) => item.remark === transportOrderInfo.deptNo);
     const lastAddress = endNode.deliveryAddress;
     if (!lastAddress) {
-      message.warn('最后一个客户签收地址不能为空');
+      message.warn('最后一个客户配送地址不能为空');
       return;
     }
     let params = {
