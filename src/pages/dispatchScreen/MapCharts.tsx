@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-04-25 17:43:48
+ * @LastEditTime: 2024-04-25 18:20:35
  */
 import React, { useEffect, useRef, useState } from 'react';
 import china from './China.json';
@@ -44,6 +44,7 @@ export default function MapCharts(props: any) {
   const { setAddressModalVisible } = props;
   const chartRef = useRef(null);
   const unsubscribe = useUnsubscribe();
+  // 车辆数据
   const dataList = [
     {
       name: '安徽', //省份名称
@@ -57,7 +58,7 @@ export default function MapCharts(props: any) {
     },
     {
       name: '浙江', //省份名称
-      value: 4000,//车辆数量
+      value: 4000, //车辆数量
       carrierNumber: 100, //承运商数量
       availableVehicle: 100, //可用车辆
       onlineVehicle: 100, //在途车辆
@@ -67,13 +68,49 @@ export default function MapCharts(props: any) {
     },
     {
       name: '江西', //省份名称
-      value: 6000,//车辆数量
+      value: 6000, //车辆数量
       carrierNumber: 100, //承运商数量
       availableVehicle: 100, //可用车辆
       onlineVehicle: 100, //在途车辆
       completedTransport: 100, //已完成运单
       totalMileage: 20, //总里程(km)
       totalWarnTimes: 304, //总报警次数
+    },
+  ];
+  // 猪场数据
+  const dataList1 = [
+    {
+      name: '猪场1',
+      value: [118.7402, 36.4307], //猪场坐标点
+      //...其他预留字段
+    },
+    {
+      name: '猪场2',
+      value: [118.7402, 36.4307], //猪场坐标点
+      //...其他预留字段
+    },
+  ];
+  // 饲料厂数据
+  const dataList2 = [
+    {
+      name: '饲料厂1',
+      value: [118.7402, 36.4307], //饲料场坐标点
+      //出发地点名称
+      // 到达饲料场列表
+      list: [
+        {
+          name: '饲料厂11111',
+        },
+        {
+          name: '饲料厂2222',
+        },
+        {
+          name: '饲料厂3333',
+        },
+      ],
+      // 前往此处车辆字段
+      // 此处出发车辆
+      // 装货总量(吨)
     },
   ];
   // 初始化地图参数
@@ -87,7 +124,12 @@ export default function MapCharts(props: any) {
         backgroundColor: 'rgba(0, 25, 52, 0.5)',
         borderColor: '#0071D1',
         formatter: function (params) {
-          var tipHtml = vehicleTooltip(params);
+          const { componentSubType } = params;
+          let tipHtml = provinceTooltip(params);
+          if (componentSubType === 'scatter') {
+            // 经过标记点
+            tipHtml = vehicleTooltip(params);
+          }
           return tipHtml;
         },
       },
@@ -293,20 +335,13 @@ export default function MapCharts(props: any) {
     echarts.registerMap('china', china);
     myChart.setOption(option); //绘图
     myChart.on('click', (params) => {
-      console.log(params,'params')
       const { name } = params;
       const { features } = china;
       const provice = features.find((item) => {
         return item.properties.name === name;
       });
-      if(provice){
+      if (provice) {
         handleChange(provice.properties.cp, myChart);
-      }else{
-        myChart.dispatchAction({
-          type: 'showTip',
-          seriesIndex: 0,
-          dataIndex: params.dataIndex
-      });
       }
     });
 
@@ -438,7 +473,7 @@ export default function MapCharts(props: any) {
         </div>
         <div className={styles.legendRow}>
           <img src={`${IMAGE_PATH}/screen/siliaochang.png`} />
-          <span>饲料场</span>
+          <span>饲料厂</span>
         </div>
         <div className={styles.legendRow}>
           <img src={`${IMAGE_PATH}/screen/cheliang.png`} />
