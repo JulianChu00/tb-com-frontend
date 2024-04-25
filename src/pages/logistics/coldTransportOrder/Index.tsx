@@ -39,17 +39,13 @@ import { getCarList, getCompanyOrigin } from '@/services/Basic';
 import GoodsPanel from './components/GoodsPanel';
 import UpdateDataModal from './components/UpdateDataModal';
 // 按状态显示颜色
-const getStatusColor = (status: string) => {
-  switch (status) {
-    case '0':
-      return '#000'; // 待接单
-    case '1':
-      return '#1EB970'; // 运输中
-    case '2':
-      return '#2586FF'; // 运输完成
-    default:
-      return '';
-  }
+const getStatusColor = (status: number) => {
+  const colorMap = {
+    0: '#000',
+    1: '#00BA46',
+    2: '#2586FF',
+  };
+  return colorMap[status];
 };
 const formatData = (data: string | any[]) => {
   const obj = {};
@@ -219,6 +215,7 @@ export default function OrderListManage(props: any) {
         setInitTableData(getRowSpanData(newData, 'deliveryNo'));
         setLoading(false);
       } else {
+        message.error(res.msg || '查询失败');
         setTableData([]);
         setLoading(false);
       }
@@ -569,6 +566,12 @@ export default function OrderListManage(props: any) {
       width: 150,
       ellipsis: true,
       hideInTable: hideColumns('settlementMileage'),
+      onCell: (record: any) => {
+        if (record.rowSpan || record.rowSpan == 0) {
+          return { rowSpan: record.rowSpan };
+        }
+        return { rowSpan: 1 };
+      },
       render: (text: string, record: any) => {
         const { settlementMileage, transportStatus, operationStatus } = record;
         return (
@@ -705,9 +708,9 @@ export default function OrderListManage(props: any) {
         return { rowSpan: 1 };
       },
       render: (text: string, record: any) => {
-        const { state } = record;
         const deliveryNoData = tableData.filter((it: any) => it.deliveryNo == record.deliveryNo);
-        const isAbnormalReason = deliveryNoData.filter((it: any) => it.abnormalReason).length > 0;
+        const isAbnormalReason =
+          deliveryNoData.filter((it: any) => it.deliveryAbnormalFlag).length > 0;
         return (
           <Space>
             <div
