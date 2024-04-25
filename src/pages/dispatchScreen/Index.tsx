@@ -3,7 +3,7 @@
  * @Description:""
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-04-25 13:26:10
+ * @LastEditTime: 2024-04-25 16:46:01
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
@@ -69,79 +69,77 @@ export default function Index() {
     setAddressModalVisible,
   };
   return (
-    <>
+    <div
+      className={styles.screenWarp}
+      id="fullScreenID"
+      style={{ backgroundImage: `url(${IMAGE_PATH}/screen/screenBg.jpg)` }}
+    >
       {addressModalVisible ? <AddressModal {...addressModalProps} /> : ''}
       <div
-        className={styles.screenWarp}
-        id="fullScreenID"
-        style={{ backgroundImage: `url(${IMAGE_PATH}/screen/screenBg.jpg)` }}
+        className={styles.screenWarpHeader}
+        style={{ backgroundImage: `url(${IMAGE_PATH}/screen/header.png)` }}
       >
-        <div
-          className={styles.screenWarpHeader}
-          style={{ backgroundImage: `url(${IMAGE_PATH}/screen/header.png)` }}
-        >
-          {/* 头部左边 日期筛选 */}
-          <div className={styles.headerLeftWarp}>
-            <div className={styles.currentDate}>{moment().format('YYYY年MM月DD日 HH:mm')}</div>
-            <div className={styles.leftWarpDate} id="rangePicker">
-              <RangePicker
-                value={[getMomentDate(dateRange[0]), getMomentDate(dateRange[1])]}
-                allowClear={false}
-                className={styles.popupDateWarp}
-                ranges={{ ...DATE_RANGE }}
-                onChange={handleChangeDate}
-                onOpenChange={handleOpenChange}
-                format={'YYYY/MM/DD'}
-                getPopupContainer={() => document.getElementById('rangePicker')}//不然全屏模式下打不开
-              />
-            </div>
-            <div className={styles.leftRefreshIcon}>
-              <ReloadOutlined />
-            </div>
+        {/* 头部左边 日期筛选 */}
+        <div className={styles.headerLeftWarp}>
+          <div className={styles.currentDate}>{moment().format('YYYY年MM月DD日 HH:mm')}</div>
+          <div className={styles.leftWarpDate} id="rangePicker">
+            <RangePicker
+              value={[getMomentDate(dateRange[0]), getMomentDate(dateRange[1])]}
+              allowClear={false}
+              className={styles.popupDateWarp}
+              ranges={{ ...DATE_RANGE }}
+              onChange={handleChangeDate}
+              onOpenChange={handleOpenChange}
+              format={'YYYY/MM/DD'}
+              getPopupContainer={() => document.getElementById('rangePicker')} //不然全屏模式下打不开
+            />
           </div>
-          {/* 头部右边 */}
-          <div className={styles.headerRightWarp}>
-            <div className={styles.rightBoxItem}>
-              <div className={styles.rightBoxItemLabel}>物料</div>
-            </div>
-            <div className={styles.rightBoxItem}>
-              <div className={styles.rightBoxItemLabel}>猪只</div>
-            </div>
-            <div className={styles.rightBoxItem}>
-              <div className={styles.rightBoxItemLabel}>食品</div>
-            </div>
-            <div className={styles.rightBoxItem}>
-              <div className={styles.rightBoxItemLabel}>物资</div>
-            </div>
-          </div>
-          <div
-            className={styles.fullScreenIcon}
-            onClick={isFullscreen ? handleExitFullscreen : handleFullscreen}
-          >
-            {isFullscreen ? <FullscreenExitOutlined /> : <FullscreenOutlined />}
+          <div className={styles.leftRefreshIcon}>
+            <ReloadOutlined />
           </div>
         </div>
-        <div className={styles.screenWarpContent}>
-          <div className={styles.screenContentLeft}>
-            {/* 左一 */}
-            <VehicleOperationBarchart dateRange={dateRange} isOpenDatePanel={isOpenDatePanel} />
-            {/* 左二 */}
-            <DeviceOnline />
-            {/* 左三 */}
-            <AbnormalWarn dateRange={dateRange} isOpenDatePanel={isOpenDatePanel} />
+        {/* 头部右边 */}
+        <div className={styles.headerRightWarp}>
+          <div className={styles.rightBoxItem}>
+            <div className={styles.rightBoxItemLabel}>物料</div>
           </div>
-          {/* 中间地图 */}
-          <MapCharts {...mapChartsProps} />
-          <div className={styles.screenContentRight}>
-            {/* 右一 */}
-            <RealTimeWaybill />
-            {/* 右二 */}
-            <RouteFollowing />
-            {/* 右三 */}
-            <CarrierCapacity />
+          <div className={styles.rightBoxItem}>
+            <div className={styles.rightBoxItemLabel}>猪只</div>
           </div>
+          <div className={styles.rightBoxItem}>
+            <div className={styles.rightBoxItemLabel}>食品</div>
+          </div>
+          <div className={styles.rightBoxItem}>
+            <div className={styles.rightBoxItemLabel}>物资</div>
+          </div>
+        </div>
+        <div
+          className={styles.fullScreenIcon}
+          onClick={isFullscreen ? handleExitFullscreen : handleFullscreen}
+        >
+          {isFullscreen ? '' : <FullscreenOutlined />}
         </div>
       </div>
-    </>
+      <div className={styles.screenWarpContent}>
+        <div className={styles.screenContentLeft}>
+          {/* 左一 */}
+          <VehicleOperationBarchart dateRange={dateRange} isOpenDatePanel={isOpenDatePanel} />
+          {/* 左二 */}
+          <DeviceOnline />
+          {/* 左三 */}
+          <AbnormalWarn dateRange={dateRange} isOpenDatePanel={isOpenDatePanel} />
+        </div>
+        {/* 中间地图 */}
+        <MapCharts {...mapChartsProps} />
+        <div className={styles.screenContentRight}>
+          {/* 右一 */}
+          <RealTimeWaybill />
+          {/* 右二 */}
+          <RouteFollowing />
+          {/* 右三 */}
+          <CarrierCapacity />
+        </div>
+      </div>
+    </div>
   );
 }

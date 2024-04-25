@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-04-25 10:58:41
+ * @LastEditTime: 2024-04-25 16:52:14
  */
 import React, { useEffect, useRef, useState } from 'react';
 import china from './China.json';
@@ -316,7 +316,7 @@ export default function MapCharts(props: any) {
         lineStyle: {
           normal: {
             color: '#F4E925',
-            width: 0.1, //尾迹线条宽度
+            width: 1, //尾迹线条宽度
             opacity: 0.5, //尾迹线条透明度
             curveness: 0.3, //尾迹线条曲直度
             type: 'dashed',

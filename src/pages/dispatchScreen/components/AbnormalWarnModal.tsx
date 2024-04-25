@@ -3,7 +3,7 @@
  * @Description:异常报警弹窗
  * @Autor: zsf
  * @Date: 2024-04-24 15:39:11
- * @LastEditTime: 2024-04-24 17:41:02
+ * @LastEditTime: 2024-04-25 16:15:41
  */
 import { CloseCircleFilled, LeftOutlined, RightOutlined, WarningFilled } from '@ant-design/icons';
 import React, { useRef, useState } from 'react';
@@ -109,6 +109,7 @@ export default function AbnormalWarnModal(props: any) {
               afterChange={(e) => {
                 nowIndex(e);
               }}
+              dots={false}
             >
               <div>
                 <AbnormalCard index={1} />
@@ -137,13 +138,13 @@ export default function AbnormalWarnModal(props: any) {
 }
 function AbnormalCard(props: any) {
   const { index } = props;
-  const data = [1, 2];
+  const data = ['蚌埠一场', '蚌埠二场'];
   return (
     <div className={styles.abnormalCard} style={{ marginRight: index % 3 === 0 ? '0' : '30px' }}>
       <div className={styles.cardTag}>设备离线告警</div>
       <div className={styles.cardHeader}>
         <img src={`${IMAGE_PATH}/screen/chel.png`} />
-        {index}苏A76NH0
+        苏A76NH0
       </div>
       <div className={styles.routeWarp}>
         <div>蚌埠</div>
@@ -200,7 +201,7 @@ function AbnormalCard(props: any) {
         <div className={styles.dataItemRow}>
           <i className={styles.rowPoint}></i>
           <span className={styles.rowLabel}>预警内容：</span>
-          <span className={styles.rowValue}>
+          <span className={styles.rowValue} style={{flex:1}}>
             张三张三张三张三张三张三张三张三张三张三张三张三张三张三张三张三张三张三
           </span>
         </div>
