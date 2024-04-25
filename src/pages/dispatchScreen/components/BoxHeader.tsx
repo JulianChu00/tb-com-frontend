@@ -10,7 +10,8 @@ import styles from './boxHeader.less';
 import { IMAGE_PATH } from '@/utils/common';
 import { Select } from 'antd';
 import classNames from 'classnames';
-
+import { getOwnRoleRegionList } from '@/services/Common';
+const {Option}=Select
 export default function BoxHeader(props: any) {
   const { queryData } = props;
   const Component = {
@@ -76,21 +77,29 @@ function RouteAction(props: any) {
 }
 // 承运商运力情况操作
 function CarrierAction(props: any) {
+  const [deptList, setDeptList] = useState([]); //组织&部门列表
+  const [currentDept,setCurrentDept]=useState('')//当前选中的大区
+   // 获取当前登录人对应角色大区列表
+   const getUserRegionList = () => {
+    getOwnRoleRegionList().then((res: any) => {
+      if (res.code == 200) {
+        setDeptList(res.data || []);
+        setCurrentDept(res.data.length?res.data[0].deptId:'')
+      }
+    });
+  };
   return (
     <div className={styles.carrierSelect}>
       <Select
         style={{ width: '100%' }}
-        options={[
-          {
-            value: 'jack',
-            label: 'Jack',
-          },
-          {
-            value: 'lucy',
-            label: 'Lucy',
-          },
-        ]}
-      />
+        value={currentDept}
+      >
+        {
+          Array.isArray(deptList)?deptList.map((item)=>{
+            return <Option key={item.deptId} value={item.deptId}>{item.deptName} </Option>
+          }):''
+        }
+      </Select>
     </div>
   );
 }
