@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-04-25 16:52:14
+ * @LastEditTime: 2024-04-25 17:43:48
  */
 import React, { useEffect, useRef, useState } from 'react';
 import china from './China.json';
@@ -45,21 +45,48 @@ export default function MapCharts(props: any) {
   const chartRef = useRef(null);
   const unsubscribe = useUnsubscribe();
   const dataList = [
-    { name: '安徽', value: 2000 },
-    { name: '浙江', value: 4000 },
-    { name: '江西', value: 6000 },
+    {
+      name: '安徽', //省份名称
+      value: 2000, //车辆数量
+      carrierNumber: 100, //承运商数量
+      availableVehicle: 100, //可用车辆
+      onlineVehicle: 100, //在途车辆
+      completedTransport: 100, //已完成运单
+      totalMileage: 20, //总里程(km)
+      totalWarnTimes: 304, //总报警次数
+    },
+    {
+      name: '浙江', //省份名称
+      value: 4000,//车辆数量
+      carrierNumber: 100, //承运商数量
+      availableVehicle: 100, //可用车辆
+      onlineVehicle: 100, //在途车辆
+      completedTransport: 100, //已完成运单
+      totalMileage: 20, //总里程(km)
+      totalWarnTimes: 304, //总报警次数
+    },
+    {
+      name: '江西', //省份名称
+      value: 6000,//车辆数量
+      carrierNumber: 100, //承运商数量
+      availableVehicle: 100, //可用车辆
+      onlineVehicle: 100, //在途车辆
+      completedTransport: 100, //已完成运单
+      totalMileage: 20, //总里程(km)
+      totalWarnTimes: 304, //总报警次数
+    },
   ];
   // 初始化地图参数
   const initOption = () => {
     option = {
       tooltip: {
+        trigger: 'item',
         padding: 0,
         enterable: true,
         transitionDuration: 1,
         backgroundColor: 'rgba(0, 25, 52, 0.5)',
         borderColor: '#0071D1',
         formatter: function (params) {
-          // console.log(params)
           var tipHtml = vehicleTooltip(params);
           return tipHtml;
         },
@@ -266,12 +293,21 @@ export default function MapCharts(props: any) {
     echarts.registerMap('china', china);
     myChart.setOption(option); //绘图
     myChart.on('click', (params) => {
+      console.log(params,'params')
       const { name } = params;
       const { features } = china;
       const provice = features.find((item) => {
         return item.properties.name === name;
       });
-      handleChange(provice.properties.cp, myChart);
+      if(provice){
+        handleChange(provice.properties.cp, myChart);
+      }else{
+        myChart.dispatchAction({
+          type: 'showTip',
+          seriesIndex: 0,
+          dataIndex: params.dataIndex
+      });
+      }
     });
 
     // 实时运单数据点击后 更新地图事件监听

@@ -147,11 +147,15 @@ export default function OrderListManage(props: any) {
     const params = {
       carrierIdList: carrierName,
       customerStr: customerName,
-      deliveryDateStart: deliveryDate ? deliveryDate[0] : '',
-      deliveryDateEnd: deliveryDate ? deliveryDate[1] : '',
+      deliveryDateStart: deliveryDate ? moment(deliveryDate[0]).format('YYYY-MM-DD') : '',
+      deliveryDateEnd: deliveryDate ? moment(deliveryDate[1]).format('YYYY-MM-DD') : '',
       plateNumberList: plateNumber,
-      orderTimeStart: deliveryOrderTime ? deliveryOrderTime[0] : '',
-      orderTimeEnd: deliveryOrderTime ? deliveryOrderTime[1] : '',
+      orderTimeStart: deliveryOrderTime
+        ? moment(deliveryOrderTime[0]).format('YYYY-MM-DD HH:mm:ss')
+        : '',
+      orderTimeEnd: deliveryOrderTime
+        ? moment(deliveryOrderTime[1]).format('YYYY-MM-DD HH:mm:ss')
+        : '',
       salesmanStr: salesman,
       ...rest,
     };
@@ -211,8 +215,9 @@ export default function OrderListManage(props: any) {
             newTransportInfo: '',
           };
         });
-        setTableData(getRowSpanData(newData, 'deliveryNo'));
-        setInitTableData(getRowSpanData(newData, 'deliveryNo'));
+        const dataArr = getRowSpanData(newData, 'deliveryNo');
+        setTableData(dataArr);
+        setInitTableData(dataArr);
         setLoading(false);
       } else {
         message.error(res.msg || '查询失败');
@@ -395,7 +400,7 @@ export default function OrderListManage(props: any) {
         return { rowSpan: 1 };
       },
     },
-  
+
     {
       title: '销售代表+电话',
       key: 'salesman',
@@ -469,7 +474,7 @@ export default function OrderListManage(props: any) {
       hideInTable: hideColumns('deliveryDate'),
       valueType: 'dateTimeRange',
       initialValue: [
-        moment().startOf('month').format('YYYY-MM-DD 00:00:00'),
+        moment().subtract(2, 'days').format('YYYY-MM-DD 00:00:00'),
         moment().format('YYYY-MM-DD 23:59:59'),
       ],
       render: (text: any, record: any) => {
@@ -625,7 +630,11 @@ export default function OrderListManage(props: any) {
         ranges: { ...DATE_RANGE },
       },
       valueType: 'dateRange',
-      initialValue: [moment().startOf('month').format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
+      // initialValue: [moment().startOf('month').format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
+      initialValue: [
+        moment().subtract(2, 'days').format('YYYY-MM-DD'),
+        moment().format('YYYY-MM-DD'),
+      ],
       render: (text: any, record: any) => {
         return <span style={{ fontSize: 12 }}>{getFormatDate(record.orderDate)}</span>;
       },
@@ -898,7 +907,7 @@ export default function OrderListManage(props: any) {
       hideInTable: hideColumns('deliveryDate'),
       valueType: 'dateRange',
       initialValue: [
-        moment().startOf('month').format('YYYY-MM-DD 00:00:00'),
+        moment().subtract(2, 'days').format('YYYY-MM-DD 00:00:00'),
         moment().format('YYYY-MM-DD 23:59:59'),
       ],
       render: (text: any, record: any) => {
