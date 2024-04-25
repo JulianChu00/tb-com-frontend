@@ -1145,6 +1145,7 @@ export default function OrderListManage(props: any) {
           setLoading(false);
           return data;
         }}
+        rowKey='salesOrderNo'
         dataSource={tableData}
         search={{
           defaultCollapsed: false,
