@@ -373,7 +373,29 @@ export default function OrderListManage(props: any) {
         return { rowSpan: 1 };
       },
     },
-
+    {
+      title: '运输单号',
+      key: 'transportOrderNo',
+      dataIndex: 'transportOrderNo',
+      hideInTable: hideColumns('transportOrderNo'),
+      width: 210,
+      search: false,
+    },
+    {
+      title: '装运单号',
+      key: 'deliveryNo',
+      dataIndex: 'deliveryNo',
+      hideInTable: hideColumns('deliveryNo'),
+      width: 160,
+      search: false,
+      onCell: (record: any) => {
+        if (record.rowSpan || record.rowSpan == 0) {
+          return { rowSpan: record.rowSpan };
+        }
+        return { rowSpan: 1 };
+      },
+    },
+  
     {
       title: '销售代表+电话',
       key: 'salesman',
@@ -386,7 +408,8 @@ export default function OrderListManage(props: any) {
       fieldProps: {
         placeholder: '支持英文逗号拼接多个销售',
       },
-      hideInTable: hideColumns('salesman'),
+      // hideInTable: hideColumns('salesman'),
+      hideInTable: true,
       render: (text: any, record: any) => {
         return (
           <span>

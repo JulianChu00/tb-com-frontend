@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2024-04-22 09:55:39
- * @LastEditTime: 2024-04-24 15:38:38
+ * @LastEditTime: 2024-04-25 13:18:56
  */
 @import url(../../global.less);
 @import url(../commonStyle.less);
@@ -43,9 +43,13 @@
       display: flex;
       align-items: center;
       color: #fff;
+      .currentDate {
+        .px2font(18);
+      }
       .leftWarpDate {
         .px2vw(margin-left, 36);
         .px2vw(margin-right, 20);
+        .px2vw(width, 240);
         :global(.ant-picker) {
           box-sizing: border-box;
           background: rgba(0, 60, 130, 0.8);
@@ -62,8 +66,8 @@
         }
       }
       .leftRefreshIcon {
-        width: 24px;
-        height: 24px;
+        .px2vw(width, 24);
+        .px2vh(height, 24);
         color: #2babf9;
         text-align: center;
         border: 1px solid #2babf9;
@@ -298,9 +302,9 @@
         background: rgba(0, 60, 130, 0.8);
         border: 1px solid #0052d9;
         border-radius: 3px;
+        cursor: pointer;
         .px2vw(width, 240);
         .px2vh(top, 125);
-        cursor: pointer;
         :global(.ant-select-single:not(.ant-select-customize-input) .ant-select-selector) {
           .px2vh(height, 40);
           color: #6cccff;
@@ -648,7 +652,7 @@
 
             .leftIndex {
               position: absolute;
-              left: 5px;
+              left: 6px;
               font-size: 12px;
             }
           }
@@ -799,7 +803,7 @@
 // 改写日期选择框
 :global(.ant-picker-panel-container) {
   box-sizing: border-box;
-  background: rgba(7, 39, 95, 0.6) !important;
+  background: rgba(7, 39, 95, 1) !important;
   border: 2px solid;
   border-image: linear-gradient(
       270deg,
@@ -841,6 +845,9 @@
 }
 :global(.ant-picker-cell-in-view.ant-picker-cell-range-end::before) {
   background: #014bb2 !important;
+}
+:global(.ant-picker-cell) {
+  color: rgba(170, 170, 170, 0.5);
 }
 // 改写下拉框样式
 :global(.ant-select-dropdown) {

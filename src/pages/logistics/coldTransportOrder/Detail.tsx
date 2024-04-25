@@ -653,7 +653,7 @@ export default function Detail(props: any) {
         <p>
           装运单：【
           <span style={{ color: 'rgb(44, 101, 247)', textDecoration: 'underline' }}>
-            {orderDetail?.transportOrderInfo?.deliveryNo}
+            {transportOrderNo}
           </span>
           】
         </p>

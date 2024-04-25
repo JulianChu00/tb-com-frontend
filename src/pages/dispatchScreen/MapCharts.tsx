@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-04-24 15:38:17
+ * @LastEditTime: 2024-04-25 10:58:41
  */
 import React, { useEffect, useRef, useState } from 'react';
 import china from './China.json';
@@ -40,8 +40,8 @@ const topNumber = 10000;
 
 let option = {};
 
-export default function MapCharts(props:any) {
-  const {setAddressModalVisible}=props;
+export default function MapCharts(props: any) {
+  const { setAddressModalVisible } = props;
   const chartRef = useRef(null);
   const unsubscribe = useUnsubscribe();
   const dataList = [
@@ -174,9 +174,9 @@ export default function MapCharts(props:any) {
           ],
         },
         {
-          type: 'scatter', //可以用来添加车辆、猪只坐标点
+          type: 'scatter', //猪场
           coordinateSystem: 'geo',
-          symbol: `image://${IMAGE_PATH}/screen/online.png`, // 自定义散点样式
+          symbol: `image://${IMAGE_PATH}/screen/zhuchang.png`, // 自定义散点样式
           symbolSize: [25, 25], // 散点大小
           hoverAnimation: true,
           zlevel: 1,
@@ -201,7 +201,34 @@ export default function MapCharts(props:any) {
             },
           ],
         },
-
+        {
+          type: 'scatter', //可以用来添加车辆、猪只坐标点
+          coordinateSystem: 'geo',
+          symbol: `image://${IMAGE_PATH}/screen/siliaochang.png`, // 自定义散点样式
+          symbolSize: [25, 25], // 散点大小
+          hoverAnimation: true,
+          zlevel: 1,
+          label: {
+            show: false,
+            // color: '#fff',
+            // formatter: '{b}',
+            // position: [13, 18],
+          },
+          data: [
+            {
+              name: '江苏1',
+              value: [121.0586, 30.915],
+            },
+            {
+              name: '江苏2',
+              value: [121.9586, 28.915],
+            },
+            {
+              name: '福建',
+              value: [117.3008, 26.9277],
+            },
+          ],
+        },
         {
           name: '散点',
           type: 'effectScatter',
@@ -356,9 +383,16 @@ export default function MapCharts(props:any) {
         <TopCard title="总货量(吨)" number={4532} icon="icon03_zhl.png" color="#FF7647" />
       </div>
       {/* 饲料厂选择 */}
-      <Row className={styles.factorySelect} onClick={()=>{setAddressModalVisible(true)}}>
-       <Col span={22}>蚌埠饲料一场</Col>
-       <Col span={2}><DownOutlined /></Col>
+      <Row
+        className={styles.factorySelect}
+        onClick={() => {
+          setAddressModalVisible(true);
+        }}
+      >
+        <Col span={22}>蚌埠饲料一场</Col>
+        <Col span={2}>
+          <DownOutlined />
+        </Col>
       </Row>
       {/* 图例 */}
       <div className={styles.mapLegendWarp}>

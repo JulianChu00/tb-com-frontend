@@ -3,7 +3,7 @@
  * @Description:车辆运行情况
  * @Autor: zsf
  * @Date: 2024-04-19 10:46:08
- * @LastEditTime: 2024-04-19 13:11:13
+ * @LastEditTime: 2024-04-25 10:42:50
  */
 import React, { useEffect } from 'react';
 import * as echarts from 'echarts';
@@ -11,7 +11,12 @@ import * as echarts from 'echarts';
 import BoxHeader from './components/BoxHeader';
 import styles from './index.less';
 
-export default function VehicleOperationBarchart() {
+export default function VehicleOperationBarchart(props: any) {
+  const { dateRange, isOpenDatePanel } = props;
+  const queryData = () => {
+    console.log('dateRange', dateRange);
+    initCharts();
+  };
   const initCharts = () => {
     const chartDom = document.getElementById('VehicleOperationBarchart');
     const myChart = echarts.init(chartDom);
@@ -143,8 +148,10 @@ export default function VehicleOperationBarchart() {
     option && myChart.setOption(option);
   };
   useEffect(() => {
-    initCharts();
-  }, []);
+    if (!isOpenDatePanel) {
+      queryData();
+    }
+  }, [dateRange, isOpenDatePanel]);
 
   return (
     <div className={styles.vehicleOperationBarchartWarp}>

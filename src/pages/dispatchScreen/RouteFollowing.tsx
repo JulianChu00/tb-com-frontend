@@ -3,7 +3,7 @@
  * @Description:路线/班次跟踪
  * @Autor: zsf
  * @Date: 2024-04-22 16:11:14
- * @LastEditTime: 2024-04-23 11:08:58
+ * @LastEditTime: 2024-04-25 11:01:29
  */
 import React, { useEffect, useRef } from 'react';
 import BoxHeader from './components/BoxHeader';
@@ -59,7 +59,7 @@ function DataCont(props: any) {
                 <img className={styles.headerIcon} src={`${IMAGE_PATH}/screen/bc01.png`} />
                 <span className={styles.leftIndex}>{index + 1}</span>
               </div>
-              <img className={styles.headerIcon} src={`${IMAGE_PATH}/screen/bc01.png`} />
+              <img className={styles.headerIcon} src={`${IMAGE_PATH}/screen/duoyun.png`} />
               <span>{item}蚌埠天邦饲料科技有限公司</span>
               <div className={styles.dividerWarp}>
                 <div className={styles.dividerItem}></div>
