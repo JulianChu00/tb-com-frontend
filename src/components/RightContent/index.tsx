@@ -73,7 +73,7 @@ const GlobalHeaderRight: React.FC = (props) => {
         if (flag == 'isLogin' && !res.total) return;
         sessionStorage.removeItem('isLogin');
         setShowOverlay(true);
-        const isDefPwd = sessionStorage.isDefPwd;
+        const isDefPwd = localStorage.isDefPwd;
         if (isDefPwd === 'true') return;
 
         notification.open({

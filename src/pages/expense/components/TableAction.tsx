@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-18 09:48:50
- * @LastEditTime: 2024-03-04 14:21:03
+ * @LastEditTime: 2024-04-09 10:05:40
  */
 import React, { useEffect, useState } from 'react';
 import {
@@ -285,7 +285,7 @@ export const LeftStatusAction = (props: any) => {
     selectedRows,
     getSubmitParams,
     fromType,
-    refreshData
+    refreshData,
   };
   return (
     <div>
@@ -684,9 +684,7 @@ export const RightNormalAction = (props: any) => {
               </div>
             ),
             okText: '知道了',
-            onOk() {
-
-            },
+            onOk() {},
             width: 700,
           });
           refreshData();
@@ -735,7 +733,7 @@ export const RightNormalAction = (props: any) => {
     <Space>
       {shareVisible ? <ShareModal {...shareModalProps} /> : ''}
       {/* 财务数据导出 */}
-      {isOperate ? (
+      {fromType==='carrierCold'?'':isOperate ? (
         ''
       ) : isCWBCheck ? (
         <ExportDataModal
@@ -839,7 +837,7 @@ function ShareModal(props: any) {
   const [form] = Form.useForm();
   const handleOk = (values: any) => {
     handleShowShareTable(values);
-    handleCancel()
+    handleCancel();
   };
 
   const handleCancel = () => {

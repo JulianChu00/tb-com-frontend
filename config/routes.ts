@@ -13,6 +13,14 @@ export default [
   },
 
   {
+    path: '/dispatchScreen',
+    name: '大屏',
+    component: './dispatchScreen/Index',
+    hideInMenu: true,
+    layout: false,
+  },
+
+  {
     path: '/login',
     layout: false,
     component: './login/Index',
@@ -97,6 +105,11 @@ export default [
         path: '/expense/customer/feed',
         name: '客户(汉世伟)结算-饲料',
         component: './expense/customerSettlement/FeedTable',
+      },
+      {
+        path: '/expense/carrier/cold',
+        name: '承运商-冷链结算',
+        component: './expense/coldSettlement/Index',
       },
       {
         path: '/expense/payment',
@@ -210,7 +223,27 @@ export default [
           },
         ],
       },
-
+      {
+        path: '/logistics/coldTransportOrder',
+        name: '食品运输单',
+        routes: [
+          {
+            path: '/logistics/coldTransportOrder',
+            redirect: '/logistics/coldTransportOrder/list',
+          },
+          {
+            path: '/logistics/coldTransportOrder/list',
+            name: '食品运输单',
+            component: './logistics/coldTransportOrder/Index',
+          },
+          {
+            path: '/logistics/coldTransportOrder/detail',
+            hideInMenu: true,
+            name: '运输单详情',
+            component: './logistics/coldTransportOrder/Detail',
+          },
+        ],
+      },
       {
         path: '/logistics/transportOrder',
         name: '运输单管理',

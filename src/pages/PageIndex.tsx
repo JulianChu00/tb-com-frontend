@@ -19,7 +19,7 @@ import Footer from '@/components/Footer';
 
 export default function PageIndex() {
   const [form] = Form.useForm();
-  const isDefPwd = sessionStorage.isDefPwd;
+  const isDefPwd = localStorage.isDefPwd;
   const { initialState } = useModel('@@initialState');
   const currentUser = initialState?.currentUser?.user;
   const [open, setOpen] = useState(isDefPwd === 'true');
@@ -156,7 +156,7 @@ export default function PageIndex() {
           subTitle={<div style={{ fontSize: 32, color: '#000' }}>欢迎进入物流系统！</div>}
         />
       </div>
-      <Footer/>
+      <Footer />
       {/* <div className={styles.footerWarp}>
         <div className={styles.footerImg}>
           <img src={`${IMAGE_PATH}/logo.png`} alt="" />

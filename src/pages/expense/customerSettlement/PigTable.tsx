@@ -2499,6 +2499,8 @@ function PigTable(props: any, ref: any) {
     setUnloadingFarm,
     setLoadingFarm,
     refreshData,
+    stateCodeList,
+    settleNo,
   };
   return (
     <GridContent>

@@ -67,6 +67,7 @@
     "classnames": "^2.3.0",
     "crypto-js": "^4.2.0",
     "dingtalk-jsapi": "^3.0.31",
+    "echarts": "^5.5.0",
     "events": "^3.3.0",
     "lodash": "^4.17.0",
     "moment": "^2.29.2",
