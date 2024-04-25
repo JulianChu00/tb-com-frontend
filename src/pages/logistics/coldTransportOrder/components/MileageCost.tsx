@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2024-04-23 17:00:29
+ * @LastEditTime: 2024-04-25 14:46:14
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -298,12 +298,16 @@ export default function MileageCost(props: any) {
     const transportOrderNode = detailInfo.transportOrderNode || [];
     // 获取最后一个客户的地址
     const endNode = transportOrderNode[transportOrderNode.length - 2];
-    const currentDept=mesDeptList.find((item:any)=>item.remark===transportOrderInfo.deptNo)
+    const currentDept = mesDeptList.find((item: any) => item.remark === transportOrderInfo.deptNo);
     const lastAddress = endNode.deliveryAddress;
+    if (!lastAddress) {
+      message.warn('最后一个客户签收地址不能为空');
+      return;
+    }
     let params = {
       plateNumber: transportOrderVehicle[0]?.carNo,
       transportOrderNo: transportOrderInfo.transportOrderNo,
-      startPoint:currentDept.dictValue,
+      startPoint: currentDept.dictValue,
       endPoint: lastAddress,
       mileageType: '全程导航里程',
     };

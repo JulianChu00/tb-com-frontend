@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-04-19 09:43:53
+ * @LastEditTime: 2024-04-25 14:47:53
  */
 import env from './env';
 import dingEnv from './dingEnv';
@@ -3570,7 +3570,9 @@ export const CARCENTER_EXPORT_TOLL_ANALYSIS = [
 // 食品运输单导出头
 export const SETTLE_EXPORT_COLDKH = [
   '区域',
-  '销售代表+电话',
+  '运输单号',
+  '装运单号',
+  // '销售代表+电话',
   'SAP销售单号',
   '客户姓名(卸货顺序由下至上)',
   '货物信息',
@@ -3595,11 +3597,24 @@ export const coldTransportDisplayColumnsKH = [
     exportTitle: '区域',
   },
   {
-    key: 'salesman',
-    title: '销售代表+电话',
+    key: 'transportOrderNo',
+    title: '运输单号',
     description: '',
-    exportTitle: '销售代表+电话',
+    exportTitle: '运输单号',
   },
+  {
+    key: 'deliveryNo',
+    title: '装运单号',
+    description: '',
+    exportTitle: '装运单号',
+  },
+
+  // {
+  //   key: 'salesman',
+  //   title: '销售代表+电话',
+  //   description: '',
+  //   exportTitle: '销售代表+电话',
+  // },
   {
     key: 'salesOrderNo',
     title: 'SAP销售单号',

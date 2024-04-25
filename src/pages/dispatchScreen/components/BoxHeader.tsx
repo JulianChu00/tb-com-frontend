@@ -3,15 +3,18 @@
  * @Description: 盒子标题
  * @Autor: zsf
  * @Date: 2024-04-19 10:47:03
- * @LastEditTime: 2024-04-23 09:27:45
+ * @LastEditTime: 2024-04-25 10:50:41
  */
-import React from 'react';
+import React, { useState } from 'react';
 import styles from './boxHeader.less';
 import { IMAGE_PATH } from '@/utils/common';
 import { Select } from 'antd';
+import classNames from 'classnames';
+
 export default function BoxHeader(props: any) {
+  const { queryData } = props;
   const Component = {
-    异常告警: <AbnormalAction />,
+    异常告警: <AbnormalAction queryData={queryData} />,
     '路线/班次跟踪': <RouteAction />,
     承运商运力情况: <CarrierAction />,
   };
@@ -28,10 +31,37 @@ export default function BoxHeader(props: any) {
 }
 // 异常告警操作
 function AbnormalAction(props: any) {
+  const { queryData } = props;
+  const [type, setType] = useState('1');
+  const handleClick = (type: string) => {
+    queryData(type);
+    setType(type);
+  };
+
   return (
     <>
-      <div className={styles.shishi}>实时</div>
-      <div className={styles.last5Days}>近5天</div>
+      <div
+        className={classNames({
+          [styles.shishi]: true,
+          [styles.selected]: type === '1',
+        })}
+        onClick={() => {
+          handleClick('1');
+        }}
+      >
+        实时
+      </div>
+      <div
+        className={classNames({
+          [styles.last5Days]: true,
+          [styles.selected]: type === '2',
+        })}
+        onClick={() => {
+          handleClick('2');
+        }}
+      >
+        近5天
+      </div>
     </>
   );
 }
