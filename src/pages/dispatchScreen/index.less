@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2024-04-22 09:55:39
- * @LastEditTime: 2024-04-24 14:50:20
+ * @LastEditTime: 2024-04-24 15:38:38
  */
 @import url(../../global.less);
 @import url(../commonStyle.less);
@@ -292,9 +292,15 @@
         position: absolute;
         right: 20px;
         height: 40px;
+        padding: 0 5px;
+        color: #6cccff;
+        line-height: 40px;
+        background: rgba(0, 60, 130, 0.8);
+        border: 1px solid #0052d9;
+        border-radius: 3px;
         .px2vw(width, 240);
         .px2vh(top, 125);
-
+        cursor: pointer;
         :global(.ant-select-single:not(.ant-select-customize-input) .ant-select-selector) {
           .px2vh(height, 40);
           color: #6cccff;

@@ -3,7 +3,7 @@
  * @Description:""
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-04-24 15:15:38
+ * @LastEditTime: 2024-04-24 15:47:19
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
@@ -24,7 +24,7 @@ const { RangePicker } = DatePicker;
 
 export default function Index() {
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
-  const [addressModalVisible, setAddressModalVisible] = useState(false);
+  const [addressModalVisible, setAddressModalVisible] = useState(false);//选择猪场
   useEffect(() => {
     //  监听页面信息
     const handleChangeIsFullscreen = () => {
@@ -47,6 +47,9 @@ export default function Index() {
 
   const addressModalProps = {
     addressModalVisible,
+    setAddressModalVisible,
+  };
+  const mapChartsProps = {
     setAddressModalVisible,
   };
   return (
@@ -105,7 +108,7 @@ export default function Index() {
             <AbnormalWarn />
           </div>
           {/* 中间地图 */}
-          <MapCharts />
+          <MapCharts {...mapChartsProps} />
           <div className={styles.screenContentRight}>
             {/* 右一 */}
             <RealTimeWaybill />
