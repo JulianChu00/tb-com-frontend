@@ -560,7 +560,7 @@ export default function OrderListManage(props: any) {
       dataIndex: 'plateNumber',
       valueType: 'select',
       order: 4,
-      width: 150,
+      width: 120,
       ellipsis: true,
       fieldProps: {
         options: carCodeList,
@@ -591,7 +591,7 @@ export default function OrderListManage(props: any) {
       key: 'settlementMileage',
       dataIndex: 'settlementMileage',
       search: false,
-      width: 150,
+      width: 100,
       ellipsis: true,
       hideInTable: hideColumns('settlementMileage'),
       onCell: (record: any) => {
@@ -730,7 +730,7 @@ export default function OrderListManage(props: any) {
       key: 'action',
       fixed: 'right',
       align: 'center',
-      width: 150,
+      width: 100,
       hideInTable: hideColumns('action'),
       search: false,
       onCell: (record: any) => {
@@ -907,7 +907,7 @@ export default function OrderListManage(props: any) {
       hideInTable: hideColumns('deliveryDate'),
       valueType: 'dateRange',
       initialValue: [
-        moment().subtract(2, 'days').format('YYYY-MM-DD 00:00:00'),
+        moment().subtract(1, 'days').format('YYYY-MM-DD 00:00:00'),
         moment().format('YYYY-MM-DD 23:59:59'),
       ],
       render: (text: any, record: any) => {
@@ -1145,6 +1145,7 @@ export default function OrderListManage(props: any) {
           setLoading(false);
           return data;
         }}
+        rowKey='salesOrderNo'
         dataSource={tableData}
         search={{
           defaultCollapsed: false,

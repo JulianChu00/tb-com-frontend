@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-08 14:50:19
- * @LastEditTime: 2024-04-12 15:40:53
+ * @LastEditTime: 2024-04-25 18:36:30
  */
 import React, { useState } from 'react';
 import { Badge, Table, Image } from 'antd';
@@ -40,8 +40,8 @@ export default function NodeTable(props: any) {
     },
     {
       title: '地点',
-      dataIndex: 'deptName',
-      key: 'deptName',
+      dataIndex: 'signingAddress',
+      key: 'signingAddress',
       width: 150,
     },
     {
