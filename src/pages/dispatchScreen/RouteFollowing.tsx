@@ -3,7 +3,7 @@
  * @Description:路线/班次跟踪
  * @Autor: zsf
  * @Date: 2024-04-22 16:11:14
- * @LastEditTime: 2024-04-25 11:01:29
+ * @LastEditTime: 2024-04-26 09:14:37
  */
 import React, { useEffect, useRef } from 'react';
 import BoxHeader from './components/BoxHeader';
@@ -19,13 +19,13 @@ export default function RouteFollowing() {
 
   const dataList = [1, 2, 3, 4];
   useEffect(() => {
-    // dataContentDomRef.current.onmouseover = () => {
-    //   clearInterval(Timer);
-    // };
-    // dataContentDomRef.current.onmouseout = () => {
-    //   Timer = setInterval(animation, 50);
-    // };
-    // Timer = setInterval(animation, 50);
+    dataContentDomRef.current.onmouseover = () => {
+      clearInterval(Timer);
+    };
+    dataContentDomRef.current.onmouseout = () => {
+      Timer = setInterval(animation, 50);
+    };
+    Timer = setInterval(animation, 50);
   }, []);
   const animation = () => {
     if (dataContentDomRef && content1Dom) {

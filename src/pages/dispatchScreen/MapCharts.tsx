@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-04-25 18:20:35
+ * @LastEditTime: 2024-04-25 19:00:38
  */
 import React, { useEffect, useRef, useState } from 'react';
 import china from './China.json';
@@ -257,15 +257,15 @@ export default function MapCharts(props: any) {
           },
           data: [
             {
-              name: '江苏1',
+              name: '蚌埠天邦饲料科技有限公司',
               value: [120.0586, 32.915],
             },
             {
-              name: '江苏2',
+              name: '蚌埠天邦饲料科技有限公司',
               value: [121.0586, 32.115],
             },
             {
-              name: '福建',
+              name: '蚌埠天邦饲料科技有限公司',
               value: [118.3008, 25.9277],
             },
           ],
@@ -285,15 +285,15 @@ export default function MapCharts(props: any) {
           },
           data: [
             {
-              name: '江苏1',
+              name: '蚌埠天邦饲料科技有限公司',
               value: [121.0586, 30.915],
             },
             {
-              name: '江苏2',
+              name: '蚌埠天邦饲料科技有限公司',
               value: [121.9586, 28.915],
             },
             {
-              name: '福建',
+              name: '蚌埠天邦饲料科技有限公司',
               value: [117.3008, 26.9277],
             },
           ],
@@ -380,14 +380,14 @@ export default function MapCharts(props: any) {
         effect: {
           show: true,
           period: 4, //箭头指向速度，值越小速度越快
-          trailLength: 0.02, //特效尾迹长度[0,1]值越大，尾迹越长重
+          trailLength: 0.2, //特效尾迹长度[0,1]值越大，尾迹越长重
           symbol: 'arrow', //箭头图标
           symbolSize: 3, //图标大小
         },
         lineStyle: {
           normal: {
             color: '#F4E925',
-            width: 1, //尾迹线条宽度
+            width: 2, //尾迹线条宽度
             opacity: 0.5, //尾迹线条透明度
             curveness: 0.3, //尾迹线条曲直度
             type: 'dashed',

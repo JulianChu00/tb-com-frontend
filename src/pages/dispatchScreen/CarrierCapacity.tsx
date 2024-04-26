@@ -3,7 +3,7 @@
  * @Description:承运商运力情况
  * @Autor: zsf
  * @Date: 2024-04-23 09:13:27
- * @LastEditTime: 2024-04-23 10:41:12
+ * @LastEditTime: 2024-04-26 09:14:46
  */
 import React, { useEffect, useRef } from 'react';
 import styles from './index.less';
@@ -15,13 +15,13 @@ export default function CarrierCapacity() {
   const dataContentDomRef = useRef(null);
   const content1Dom = useRef(null);
   useEffect(() => {
-    // dataContentDomRef.current.onmouseover = () => {
-    //   clearInterval(Timer);
-    // };
-    // dataContentDomRef.current.onmouseout = () => {
-    //   Timer = setInterval(animation, 50);
-    // };
-    // Timer = setInterval(animation, 50);
+    dataContentDomRef.current.onmouseover = () => {
+      clearInterval(Timer);
+    };
+    dataContentDomRef.current.onmouseout = () => {
+      Timer = setInterval(animation, 50);
+    };
+    Timer = setInterval(animation, 50);
   }, []);
   const animation = () => {
     if (dataContentDomRef && content1Dom) {

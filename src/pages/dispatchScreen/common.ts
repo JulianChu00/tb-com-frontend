@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-24 10:27:07
- * @LastEditTime: 2024-04-24 11:29:05
+ * @LastEditTime: 2024-04-25 18:58:21
  */
 import { IMAGE_PATH } from '@/utils/common';
 
@@ -101,12 +101,11 @@ export function vehicleTooltip(params: any) {
     imgHtmlStr +
     '<span style="margin-left:5px;color:#fff;font-size:16px;">' +
     params.name +
-    '<span>省运力情况</span>' +
     '</span>' +
     '</div>' +
     '<div style="width:100%;height:80px;color:#fff;border-radius:8px;background:rgba(255,255,255,0.3);backdrop-filter:blur(8.16px);display:flex;align-items:center;padding:0 14px">' +
     '<div>' +
-    params.name +
+    '蚌埠'+
     '</div>' +
     '<div style="position:relative;width:25px;height:2px;background:#4AB5FF;margin:0 5px">' +
     '<div style="position:absolute;top:-3px;right:0;width:6px;height:2px;background:#4AB5FF;transform:rotate(45deg)"></div>' +
