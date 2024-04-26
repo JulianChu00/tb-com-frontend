@@ -3,18 +3,20 @@
  * @Description:大区-猪场选择弹窗
  * @Autor: zsf
  * @Date: 2024-04-23 14:59:26
- * @LastEditTime: 2024-04-23 18:32:42
+ * @LastEditTime: 2024-04-26 10:28:52
  */
 import React from 'react';
 import styles from './addressModal.less';
 import classNames from 'classnames';
+import { IMAGE_PATH } from '@/utils/common';
+
 import {
   CheckCircleFilled,
   InfoCircleOutlined,
   RightOutlined,
   SearchOutlined,
 } from '@ant-design/icons';
-import { Input, Row, Col, Radio, Space, Button } from 'antd';
+import { Input, Row, Col, Button } from 'antd';
 import _ from 'lodash';
 const tabList = [
   {
@@ -87,8 +89,8 @@ export default function AddressModal(props: any) {
         <div className={styles.searchWarp}>
           <Input
             placeholder="请输入你想查询的场地名字"
-            prefix={<SearchOutlined />}
-            suffix={<InfoCircleOutlined style={{ color: '#00C8FF' }} />}
+            prefix={<SearchOutlined style={{fontSize:18}}/>}
+            suffix={<img src={`${IMAGE_PATH}/screen/yuyin.png`} style={{width:28}}/>}
           />
         </div>
         {activeTab === '1' ? (
