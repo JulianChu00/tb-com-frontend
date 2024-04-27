@@ -31,7 +31,7 @@ import moment from 'moment';
 import type { ProFormInstance } from '@ant-design/pro-components';
 import { SettingOutlined } from '@ant-design/icons';
 import SignModal from './components/SignModal';
-import { differenceBy, differenceWith } from 'lodash';
+import { differenceBy, differenceWith, throttle } from 'lodash';
 import type { TransferItem } from 'antd/lib/transfer';
 import AbnormalModal from './components/AbnormalModal';
 import styles from './transportOrderStyle.less';
@@ -55,6 +55,8 @@ const formatData = (data: string | any[]) => {
   return obj;
 };
 export default function OrderListManage(props: any) {
+  const blankRef = useRef(null);
+
   const ref = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
   const { dispatcher, from } = props.location.query; // url传递的参数
@@ -244,6 +246,31 @@ export default function OrderListManage(props: any) {
     refreshData();
     getCompanyList();
   });
+  const [page, setPage] = useState(1); // 当前页数
+  const [maxPage, setMaxPage] = useState(1); // 最大页数
+  const [showList, setShowList] = useState([]); // 真实列表
+  const limit = 20; // 一页展示
+  useEffect(() => {
+    setShowList(tableData.slice(0, page * limit));
+  }, [tableData, page]);
+  useEffect(() => {
+    setMaxPage(Math.ceil(tableData.length / limit));
+  }, [tableData]);
+  const handleScroll = throttle(() => {
+    // 当前页数与最大页数的比较
+    if (!blankRef) return;
+    if (page > maxPage) return;
+    // const clientHeight = containerRef.current?.clientHeight;
+    const clientHeight = window.innerHeight;
+    const blankTop = blankRef.current?.getBoundingClientRect().top;
+    console.log('handleScroll===========>', page, maxPage, clientHeight, blankTop);
+    if (clientHeight > blankTop) {
+      // blank出现在视图，则当前页数加1
+      setPage(page + 1);
+    }
+  }, 200);
+  window.onscroll = handleScroll;
+
   useEffect(() => {
     getDisplayCol(showType);
     getUserRegionList();
@@ -474,7 +501,8 @@ export default function OrderListManage(props: any) {
       hideInTable: hideColumns('deliveryDate'),
       valueType: 'dateTimeRange',
       initialValue: [
-        moment().subtract(2, 'days').format('YYYY-MM-DD 00:00:00'),
+        // moment().subtract(2, 'days').format('YYYY-MM-DD 00:00:00'),
+        moment().format('YYYY-MM-DD 00:00:00'),
         moment().format('YYYY-MM-DD 23:59:59'),
       ],
       render: (text: any, record: any) => {
@@ -632,7 +660,8 @@ export default function OrderListManage(props: any) {
       valueType: 'dateRange',
       // initialValue: [moment().startOf('month').format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
       initialValue: [
-        moment().subtract(2, 'days').format('YYYY-MM-DD'),
+        // moment().subtract(2, 'days').format('YYYY-MM-DD'),
+        moment().format('YYYY-MM-DD'),
         moment().format('YYYY-MM-DD'),
       ],
       render: (text: any, record: any) => {
@@ -1127,7 +1156,7 @@ export default function OrderListManage(props: any) {
     querDataList,
   };
   return (
-    <GridContent>
+    <div>
       {uploadModalVisible ? <UploadFileModal {...uploadProps} /> : ''}
       {abnormalVisible ? <AbnormalModal {...abnormalModalProps} /> : ''}
       {signVisible ? <SignModal {...signModalProps} /> : ''}
@@ -1145,8 +1174,8 @@ export default function OrderListManage(props: any) {
           setLoading(false);
           return data;
         }}
-        rowKey='salesOrderNo'
-        dataSource={tableData}
+        rowKey="salesOrderNo"
+        dataSource={showList}
         search={{
           defaultCollapsed: false,
           labelWidth: 100,
@@ -1231,6 +1260,7 @@ export default function OrderListManage(props: any) {
           </Tooltip>,
         ]}
       />
-    </GridContent>
+      <div ref={blankRef}></div>
+    </div>
   );
 }
