@@ -29,7 +29,7 @@ import {
 import { DATE_RANGE } from '@/utils/common';
 import moment from 'moment';
 import type { ProFormInstance } from '@ant-design/pro-components';
-import { SettingOutlined } from '@ant-design/icons';
+import { EditOutlined, SettingOutlined } from '@ant-design/icons';
 import SignModal from './components/SignModal';
 import { differenceBy, differenceWith, throttle } from 'lodash';
 import type { TransferItem } from 'antd/lib/transfer';
@@ -83,6 +83,7 @@ export default function OrderListManage(props: any) {
   const [abnormalFileList, setAbnormalFileList] = useState({}); // 异常数据
   const [updateVisible, setUpdateVisible] = useState(false); // 更新数据弹窗
   const [signData, setSignData] = useState(null); // 签收数据
+  const [deliveryNoLength, setDeliveryNoLength] = useState(0); // 装货单数量
 
   // 获取车牌号下拉
   const queryCarCodeList = () => {
@@ -218,6 +219,20 @@ export default function OrderListManage(props: any) {
           };
         });
         const dataArr = getRowSpanData(newData, 'deliveryNo');
+
+        // 假设数组对象是arr
+        let groupedObj = sourceData.reduce((acc, obj) => {
+          let key = obj.deliveryNo;
+          if (!acc[key]) {
+            acc[key] = [];
+          }
+          acc[key].push(obj);
+          return acc;
+        }, {});
+
+        let groupedArr = Object.values(groupedObj);
+        setDeliveryNoLength(groupedArr.length);
+
         setTableData(dataArr);
         setInitTableData(dataArr);
         setLoading(false);
@@ -251,11 +266,12 @@ export default function OrderListManage(props: any) {
   const [showList, setShowList] = useState([]); // 真实列表
   const limit = 20; // 一页展示
   useEffect(() => {
-    setShowList(tableData.slice(0, page * limit));
-  }, [tableData, page]);
+    setTableData(initTableData.slice(0, page * limit));
+  }, [initTableData, page]);
+
   useEffect(() => {
-    setMaxPage(Math.ceil(tableData.length / limit));
-  }, [tableData]);
+    setMaxPage(Math.ceil(initTableData.length / limit));
+  }, [initTableData]);
   const handleScroll = throttle(() => {
     // 当前页数与最大页数的比较
     if (!blankRef) return;
@@ -263,7 +279,6 @@ export default function OrderListManage(props: any) {
     // const clientHeight = containerRef.current?.clientHeight;
     const clientHeight = window.innerHeight;
     const blankTop = blankRef.current?.getBoundingClientRect().top;
-    console.log('handleScroll===========>', page, maxPage, clientHeight, blankTop);
     if (clientHeight > blankTop) {
       // blank出现在视图，则当前页数加1
       setPage(page + 1);
@@ -313,6 +328,7 @@ export default function OrderListManage(props: any) {
       return { ...item };
     });
     setTableData(new_tableData);
+    // setShowList(new_tableData);
   };
   // 更新数据
   const handleUpdateData = () => {
@@ -328,7 +344,7 @@ export default function OrderListManage(props: any) {
         const { oldTransportInfo, newTransportInfo } = it;
         return {
           salesOrderNo: it.salesOrderNo,
-          remark: `${oldTransportInfo || ''}${newTransportInfo ? '|' : ''}${
+          remark: `${oldTransportInfo || ''}${newTransportInfo && oldTransportInfo ? '|' : ''}${
             newTransportInfo || ''
           }`,
         };
@@ -500,11 +516,11 @@ export default function OrderListManage(props: any) {
       ellipsis: true,
       hideInTable: hideColumns('deliveryDate'),
       valueType: 'dateTimeRange',
-      initialValue: [
-        // moment().subtract(2, 'days').format('YYYY-MM-DD 00:00:00'),
-        moment().format('YYYY-MM-DD 00:00:00'),
-        moment().format('YYYY-MM-DD 23:59:59'),
-      ],
+      // initialValue: [
+      //   moment().subtract(2, 'days').format('YYYY-MM-DD 00:00:00'),
+      //   // moment().format('YYYY-MM-DD 00:00:00'),
+      //   moment().format('YYYY-MM-DD 23:59:59'),
+      // ],
       render: (text: any, record: any) => {
         return <span style={{ fontSize: 12 }}>{getFormatDate(record.deliveryDate)}</span>;
       },
@@ -659,11 +675,7 @@ export default function OrderListManage(props: any) {
       },
       valueType: 'dateRange',
       // initialValue: [moment().startOf('month').format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
-      initialValue: [
-        // moment().subtract(2, 'days').format('YYYY-MM-DD'),
-        moment().format('YYYY-MM-DD'),
-        moment().format('YYYY-MM-DD'),
-      ],
+      initialValue: [moment().format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
       render: (text: any, record: any) => {
         return <span style={{ fontSize: 12 }}>{getFormatDate(record.orderDate)}</span>;
       },
@@ -717,6 +729,12 @@ export default function OrderListManage(props: any) {
         }
         return (
           <Tooltip placement="top" title={record.oldTransportInfo}>
+            <EditOutlined
+              style={{ color: '#1890ff', marginRight: 5 }}
+              onClick={() => {
+                setEditRowkey(record.salesOrderNo);
+              }}
+            />
             <span>
               {record.oldTransportInfo}
               {record.newTransportInfo && record.oldTransportInfo ? '|' : ''}
@@ -1175,7 +1193,7 @@ export default function OrderListManage(props: any) {
           return data;
         }}
         rowKey="salesOrderNo"
-        dataSource={showList}
+        dataSource={tableData}
         search={{
           defaultCollapsed: false,
           labelWidth: 100,
@@ -1193,9 +1211,9 @@ export default function OrderListManage(props: any) {
         onRow={(record) => {
           return {
             // 鼠标移入行
-            onMouseEnter: (event) => {
-              setEditRowkey(record.salesOrderNo);
-            },
+            // onMouseEnter: (event) => {
+            //   setEditRowkey(record.salesOrderNo);
+            // },
             // 鼠标移出行
             onMouseLeave: (event) => {
               setEditRowkey('');
@@ -1225,6 +1243,9 @@ export default function OrderListManage(props: any) {
           // >
           //   导入
           // </Button>,
+          <div style={{ fontSize: 16, fontWeight: 'bolder' }}>
+            当前查询条件下，【装运单：{deliveryNoLength}，销售单：{initTableData.length}】
+          </div>,
           <Button
             key="export"
             type="primary"
