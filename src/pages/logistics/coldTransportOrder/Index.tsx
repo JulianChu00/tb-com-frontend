@@ -218,7 +218,8 @@ export default function OrderListManage(props: any) {
             newTransportInfo: '',
           };
         });
-        const dataArr = getRowSpanData(newData, 'deliveryNo');
+        // const dataArr = getRowSpanData(newData, 'deliveryNo');
+        const dataArr = newData;
 
         // 假设数组对象是arr
         let groupedObj = sourceData.reduce((acc, obj) => {
@@ -233,7 +234,7 @@ export default function OrderListManage(props: any) {
         let groupedArr = Object.values(groupedObj);
         setDeliveryNoLength(groupedArr.length);
 
-        setTableData(dataArr);
+        // setTableData(dataArr);
         setInitTableData(dataArr);
         setLoading(false);
       } else {
@@ -266,7 +267,10 @@ export default function OrderListManage(props: any) {
   const [showList, setShowList] = useState([]); // 真实列表
   const limit = 20; // 一页展示
   useEffect(() => {
-    setTableData(initTableData.slice(0, page * limit));
+    const data = initTableData.slice(0, page * limit);
+    const dataArr = getRowSpanData(data, 'deliveryNo');
+    // setTableData(initTableData.slice(0, page * limit));
+    setTableData(dataArr);
   }, [initTableData, page]);
 
   useEffect(() => {
