@@ -177,15 +177,15 @@ export default function RealTimeWaybill() {
   const dataContentDomRef = useRef(null);
   const content1Dom = useRef(null);
 
-  useEffect(() => {
-    dataContentDomRef.current.onmouseover = () => {
-      clearInterval(Timer);
-    };
-    dataContentDomRef.current.onmouseout = () => {
-      Timer = setInterval(animation, 50);
-    };
-    Timer = setInterval(animation, 50);
-  }, []);
+  // useEffect(() => {
+  //   dataContentDomRef.current.onmouseover = () => {
+  //     clearInterval(Timer);
+  //   };
+  //   dataContentDomRef.current.onmouseout = () => {
+  //     Timer = setInterval(animation, 50);
+  //   };
+  //   Timer = setInterval(animation, 50);
+  // }, []);
   const animation = () => {
     if (dataContentDomRef && content1Dom) {
       if (dataContentDomRef.current.scrollTop >= content1Dom.current.offsetHeight) {

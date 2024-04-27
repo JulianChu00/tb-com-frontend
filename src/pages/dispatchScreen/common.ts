@@ -14,72 +14,75 @@ export function provinceTooltip(params: any) {
   let tipHtml = '';
   tipHtml =
     '<div style="width:217px;height:280px;background:rgba(0, 25, 52, 0.5);border:1px solid #0071D1;border-radius:4px;padding:20px;">' +
-    '<div style="width:100%;height:30px;line-height:30px;border-radius:8px">' +
-    imgHtmlStr +
-    '<span style="margin-left:5px;color:#fff;font-size:16px;">' +
-    params.name +
-    '<span>省运力情况</span>' +
-    '</span>' +
-    '</div>' +
-    '<div style="line-height:28px;">' +
-    '<div style="color:#fff;font-size:14px;">' +
-    '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
-    '</i>' +
-    '承运商数量：' +
-    '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
-    23 +
-    '</span>' +
-    '</div>' +
-    '<div style="color:#fff;font-size:14px;">' +
-    '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
-    '</i>' +
-    '车辆数量：' +
-    '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
-    23 +
-    '</span>' +
-    '</div>' +
-    '<div style="color:#fff;font-size:14px;">' +
-    '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
-    '</i>' +
-    '可用车辆：' +
-    '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
-    23 +
-    '</span>' +
-    '</div>' +
-    '<div style="color:#fff;font-size:14px;">' +
-    '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
-    '</i>' +
-    '在途车辆：' +
-    '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
-    23 +
-    '</span>' +
-    '</div>' +
-    '<div style="color:#fff;font-size:14px;">' +
-    '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
-    '</i>' +
-    '已完成运单：' +
-    '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
-    23 +
-    '</span>' +
-    '</div>' +
-    '<div style="color:#fff;font-size:14px;">' +
-    '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
-    '</i>' +
-    '总里程(KM)' +
-    '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
-    23 +
-    '</span>' +
-    '</div>' +
-    '<div style="color:#fff;font-size:14px;">' +
-    '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
-    '</i>' +
-    '总报警次数' +
-    '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
-    23 +
-    '</span>' +
-    '</div>' +
-    '</div>' +
-    '</div>';
+      '<div style="width:100%;height:30px;line-height:30px;border-radius:8px">' +
+      imgHtmlStr +
+      '<span style="margin-left:5px;color:#fff;font-size:16px;">' +
+      params.data.area +
+      '<span>省运力情况</span>' +
+      '</span>' +
+      '</div>' +
+      '<div style="line-height:28px;">' +
+      '<div style="color:#fff;font-size:14px;">' +
+      '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
+      '</i>' +
+      '承运商数量：' +
+      '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
+      params.data.carrierNum ||
+    0 +
+      '</span>' +
+      '</div>' +
+      '<div style="color:#fff;font-size:14px;">' +
+      '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
+      '</i>' +
+      '车辆数量：' +
+      '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
+      params.data.carNum ||
+    0 +
+      '</span>' +
+      '</div>' +
+      '<div style="color:#fff;font-size:14px;">' +
+      '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
+      '</i>' +
+      '可用车辆：' +
+      '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
+      params.data.availableVehicle ||
+    0 +
+      '</span>' +
+      '</div>' +
+      '<div style="color:#fff;font-size:14px;">' +
+      '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
+      '</i>' +
+      '在途车辆：' +
+      '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
+      params.data.onlineVehicle ||
+    0 +
+      '</span>' +
+      '</div>' +
+      '<div style="color:#fff;font-size:14px;">' +
+      '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
+      '</i>' +
+      '已完成运单：' +
+      '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
+      params.data.completedTransport ||
+    0 +
+      '</span>' +
+      '</div>' +
+      '<div style="color:#fff;font-size:14px;">' +
+      '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
+      '</i>' +
+      '总里程(KM)' +
+      '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
+      params.data.totalMileage ||
+    0 +
+      '</span>' +
+      '</div>' +
+      '<div style="color:#fff;font-size:14px;">' +
+      '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
+      '</i>' +
+      '总报警次数' +
+      '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
+      params.data.totalWarnTimes ||
+    0 + '</span>' + '</div>' + '</div>' + '</div>';
   return tipHtml;
 }
 // 鼠标经过地图上的车辆tooltip
@@ -105,7 +108,7 @@ export function vehicleTooltip(params: any) {
     '</div>' +
     '<div style="width:100%;height:80px;color:#fff;border-radius:8px;background:rgba(255,255,255,0.3);backdrop-filter:blur(8.16px);display:flex;align-items:center;padding:0 14px">' +
     '<div>' +
-    '蚌埠'+
+    '蚌埠' +
     '</div>' +
     '<div style="position:relative;width:25px;height:2px;background:#4AB5FF;margin:0 5px">' +
     '<div style="position:absolute;top:-3px;right:0;width:6px;height:2px;background:#4AB5FF;transform:rotate(45deg)"></div>' +

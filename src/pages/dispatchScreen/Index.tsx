@@ -67,6 +67,8 @@ export default function Index() {
   // 地图
   const mapChartsProps = {
     setAddressModalVisible,
+    dateRange,
+    isOpenDatePanel,
   };
   return (
     <div

@@ -3,20 +3,21 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-04-25 19:00:38
+ * @LastEditTime: 2024-04-27 08:59:25
  */
 import React, { useEffect, useRef, useState } from 'react';
 import china from './China.json';
 import * as echarts from 'echarts'; //全局引入 ，可按需引入
 import { IMAGE_PATH } from '@/utils/common';
 import { provinceTooltip, vehicleTooltip } from './common';
-
+import moment from 'moment';
 import styles from './index.less';
 import TopCard from './components/TopCard';
 import CarNodeData from './CarNodeData';
 import { useSubscribe, useUnsubscribe } from '@/utils/pubsubHook';
-import { Col, Row, Select } from 'antd';
+import { Col, Row, Select, message } from 'antd';
 import { DownOutlined } from '@ant-design/icons';
+import { getRegionData, getCenterTop } from '@/services/Screen';
 const geoCoordMap = {
   安徽: [117.2461, 32.0361],
   浙江: [120.498, 29.0918],
@@ -36,47 +37,145 @@ const convertData = (data) => {
   return res;
 };
 let changeMapCharts: any = null;
-const topNumber = 10000;
+// const topNumber = 10000;
 
 let option = {};
-
+let myChart: any = null;
 export default function MapCharts(props: any) {
-  const { setAddressModalVisible } = props;
+  const { setAddressModalVisible, dateRange, isOpenDatePanel } = props;
+  const [cardData, setCardData] = useState({
+    cnt: 0, //总运单
+    weight: 0, //总货重
+    mileage: 0, //总里程
+  });
+  const queryData = () => {
+    const params = {
+      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
+      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+    };
+    getRegionData(params).then((res: any) => {
+      if (res.code === 200) {
+        const dataList = res.data.map((it: any) => {
+          return {
+            ...it,
+            name: it.area,
+            // value:it.carNum
+            value: it.onlineVehicle, //调试时车辆没数据 先用在线车辆数渲染地图
+          };
+        });
+        const topNumber = Math.max(...dataList.map((item) => item.value));
+        initOption(dataList, topNumber);
+      } else {
+        const dataList: any = [];
+        initOption(dataList, 0);
+      }
+    });
+    // queryTopCard()
+  };
+  // 查询顶部卡片总数
+  const queryTopCard = () => {
+    const params = {
+      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
+      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+    };
+    getCenterTop(params).then((res: any) => {
+      if (res.code === 200) {
+        const { cnt, weight, mileage } = res.data;
+        setCardData({
+          cnt,
+          weight,
+          mileage,
+        });
+      } else {
+        setCardData({
+          cnt: 0,
+          weight: 0,
+          mileage: 0,
+        });
+        message.error(res.msg || '获取总数失败');
+      }
+    });
+  };
+
+  useEffect(() => {
+    if (!isOpenDatePanel) {
+      myChart = echarts.init(chartRef.current);
+      echarts.registerMap('china', china);
+      queryData();
+      // myChart.setOption(option); //绘图
+      myChart.on('click', (params) => {
+        const { name } = params;
+        const { features } = china;
+        const provice = features.find((item) => {
+          return item.properties.name === name;
+        });
+        if (provice) {
+          handleChange(provice.properties.cp, myChart);
+        }
+      });
+
+      // 实时运单数据点击后 更新地图事件监听
+      unsubscribe(changeMapCharts);
+      changeMapCharts = useSubscribe('changeMapCharts', function (msg: any, result: any) {
+        let series = option.series;
+        if (result.type === 'line') {
+          series = setCityLines(result.data);
+        }
+        if (result.type === 'route') {
+          series = setCarRoute(result.data);
+        }
+        const new_option = {
+          ...option,
+          series,
+        };
+        option = new_option;
+        // setOption(new_option);
+        myChart?.setOption({
+          ...new_option,
+        }); //绘图
+      });
+    }
+  }, [dateRange, isOpenDatePanel]);
+  useEffect(() => {
+    return () => {
+      myChart.dispose(); // 清理chart实例
+    };
+  }, []);
   const chartRef = useRef(null);
   const unsubscribe = useUnsubscribe();
   // 车辆数据
-  const dataList = [
-    {
-      name: '安徽', //省份名称
-      value: 2000, //车辆数量
-      carrierNumber: 100, //承运商数量
-      availableVehicle: 100, //可用车辆
-      onlineVehicle: 100, //在途车辆
-      completedTransport: 100, //已完成运单
-      totalMileage: 20, //总里程(km)
-      totalWarnTimes: 304, //总报警次数
-    },
-    {
-      name: '浙江', //省份名称
-      value: 4000, //车辆数量
-      carrierNumber: 100, //承运商数量
-      availableVehicle: 100, //可用车辆
-      onlineVehicle: 100, //在途车辆
-      completedTransport: 100, //已完成运单
-      totalMileage: 20, //总里程(km)
-      totalWarnTimes: 304, //总报警次数
-    },
-    {
-      name: '江西', //省份名称
-      value: 6000, //车辆数量
-      carrierNumber: 100, //承运商数量
-      availableVehicle: 100, //可用车辆
-      onlineVehicle: 100, //在途车辆
-      completedTransport: 100, //已完成运单
-      totalMileage: 20, //总里程(km)
-      totalWarnTimes: 304, //总报警次数
-    },
-  ];
+  // const dataList = [
+  //   {
+  //     name: '安徽', //省份名称
+  //     value: 2000, //车辆数量
+  //     carrierNumber: 100, //承运商数量
+  //     availableVehicle: 100, //可用车辆
+  //     onlineVehicle: 100, //在途车辆
+  //     completedTransport: 100, //已完成运单
+  //     totalMileage: 20, //总里程(km)
+  //     totalWarnTimes: 304, //总报警次数
+  //   },
+  //   {
+  //     name: '浙江', //省份名称
+  //     value: 4000, //车辆数量
+  //     carrierNumber: 100, //承运商数量
+  //     availableVehicle: 100, //可用车辆
+  //     onlineVehicle: 100, //在途车辆
+  //     completedTransport: 100, //已完成运单
+  //     totalMileage: 20, //总里程(km)
+  //     totalWarnTimes: 304, //总报警次数
+  //   },
+  //   {
+  //     name: '江西', //省份名称
+  //     value: 6000, //车辆数量
+  //     carrierNumber: 100, //承运商数量
+  //     availableVehicle: 100, //可用车辆
+  //     onlineVehicle: 100, //在途车辆
+  //     completedTransport: 100, //已完成运单
+  //     totalMileage: 20, //总里程(km)
+  //     totalWarnTimes: 304, //总报警次数
+  //   },
+  // ];
   // 猪场数据
   const dataList1 = [
     {
@@ -114,7 +213,7 @@ export default function MapCharts(props: any) {
     },
   ];
   // 初始化地图参数
-  const initOption = () => {
+  const initOption = (dataList: any, topNumber: number) => {
     option = {
       tooltip: {
         trigger: 'item',
@@ -199,10 +298,10 @@ export default function MapCharts(props: any) {
 
       series: [
         {
-          name: '人口',
+          name: '车辆数据',
           type: 'map',
           geoIndex: 0,
-          data: dataList,
+          data: dataList, //车辆数据
         },
         {
           type: 'scatter', //可以用来添加车辆、猪只坐标点
@@ -327,48 +426,9 @@ export default function MapCharts(props: any) {
         },
       ],
     };
+    myChart.setOption(option);
   };
 
-  useEffect(() => {
-    initOption();
-    var myChart = echarts.init(chartRef.current);
-    echarts.registerMap('china', china);
-    myChart.setOption(option); //绘图
-    myChart.on('click', (params) => {
-      const { name } = params;
-      const { features } = china;
-      const provice = features.find((item) => {
-        return item.properties.name === name;
-      });
-      if (provice) {
-        handleChange(provice.properties.cp, myChart);
-      }
-    });
-
-    // 实时运单数据点击后 更新地图事件监听
-    unsubscribe(changeMapCharts);
-    changeMapCharts = useSubscribe('changeMapCharts', function (msg: any, result: any) {
-      let series = option.series;
-      if (result.type === 'line') {
-        series = setCityLines(result.data);
-      }
-      if (result.type === 'route') {
-        series = setCarRoute(result.data);
-      }
-      const new_option = {
-        ...option,
-        series,
-      };
-      option = new_option;
-      // setOption(new_option);
-      myChart?.setOption({
-        ...new_option,
-      }); //绘图
-    });
-    return () => {
-      myChart.dispose(); // 清理chart实例
-    };
-  }, []);
   // 绘制城市航线图
   const setCityLines = (data: any) => {
     let series = [
@@ -449,9 +509,19 @@ export default function MapCharts(props: any) {
     <div className={styles.screenContentCenter}>
       <div className={styles.mapChartsContainer} ref={chartRef}></div>
       <div className={styles.contentTop}>
-        <TopCard title="总运单" number={4532} icon="icon01_zyd.png" color="#EFB440" />
-        <TopCard title="总里程(KM)" number={4532} icon="icon02_zlc.png" color="#11E2E2" />
-        <TopCard title="总货量(吨)" number={4532} icon="icon03_zhl.png" color="#FF7647" />
+        <TopCard title="总运单" number={cardData.cnt || 0} icon="icon01_zyd.png" color="#EFB440" />
+        <TopCard
+          title="总里程(KM)"
+          number={cardData.mileage || 0}
+          icon="icon02_zlc.png"
+          color="#11E2E2"
+        />
+        <TopCard
+          title="总货量(吨)"
+          number={cardData.weight || 0}
+          icon="icon03_zhl.png"
+          color="#FF7647"
+        />
       </div>
       {/* 饲料厂选择 */}
       <Row
