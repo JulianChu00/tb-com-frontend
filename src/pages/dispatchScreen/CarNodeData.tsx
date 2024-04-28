@@ -3,7 +3,7 @@
  * @Description:各节点车辆数据
  * @Autor: zsf
  * @Date: 2024-04-23 11:11:59
- * @LastEditTime: 2024-04-23 14:03:35
+ * @LastEditTime: 2024-04-28 10:43:12
  */
 import React from 'react';
 import _ from 'lodash';
@@ -103,10 +103,11 @@ export default function CarNodeData() {
       {rowsArrList.map((item: any, index: number) => {
         const newItem = index % 2 === 0 ? item : _.reverse(item);
         return (
-          <div className={styles.bottomRowWarp}>
+          <div className={styles.bottomRowWarp} key={index}>
             {newItem.map((it: any, i: number) => {
               return (
                 <div
+                key={i}
                   className={styles.bottomColItem}
                   style={{ width: `calc(100% / ${newItem.length})` }}
                 >

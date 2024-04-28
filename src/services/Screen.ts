@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-27 08:09:29
- * @LastEditTime: 2024-04-27 08:10:20
+ * @LastEditTime: 2024-04-27 16:11:08
  */
 import { apiPost, apiGet } from '@/utils/axiosFn';
 // 数据监控平台接口-全国
@@ -13,4 +13,21 @@ export const getRegionData = async (params: any) => {
 // 数据监控平台接口-中间顶部总数
 export const getCenterTop = async (params: any) => {
   return await apiGet(`/logistics/bigPlatform/getCenterTop`, params);
+};
+// 数据监控平台接口-实时数据
+export const getRealTimeWayBill = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatform/getRealTimeWayBill`, params);
+};
+// 数据监控平台接口--车辆实时位置
+export const getVehicleLocation = async (params: any) => {
+  return await apiGet(`/logistics/gpsHye6/getVehicleLocation`, params);
+};
+// 数据监控平台接口--车辆轨迹
+export const getTruckRoutePlanning = async (params: any) => {
+  // /logistics/bigPlatform/getTencentRoutePlanning
+  return await apiGet(`/logistics/bigPlatform/getDrivingRoutePlanning`, params);
+};
+// 数据监控平台接口--班次/路线
+export const getRouteClassesStatistics = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatform/getRouteClassesStatistics`, params);
 };

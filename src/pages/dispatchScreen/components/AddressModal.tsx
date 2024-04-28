@@ -3,7 +3,7 @@
  * @Description:大区-猪场选择弹窗
  * @Autor: zsf
  * @Date: 2024-04-23 14:59:26
- * @LastEditTime: 2024-04-26 10:28:52
+ * @LastEditTime: 2024-04-28 10:25:58
  */
 import React from 'react';
 import styles from './addressModal.less';
@@ -52,13 +52,6 @@ const zoneList = [
   '安庆天邦饲料科技有限公司',
   '黄山天邦饲料科技有限公司',
   '滁州天邦饲料科技有限公司',
-  '阜阳天邦饲料科技有限公司',
-  '池州天邦饲料科技有限公司',
-  '宿州天邦饲料科技有限公司',
-  '六安天邦饲料科技有限公司',
-  '亳州天邦饲料科技有限公司',
-  '黄山天邦饲料科技有限公司',
-  '滁州天邦饲料科技有限公司',
 ];
 export default function AddressModal(props: any) {
   const { addressModalVisible, setAddressModalVisible } = props;
@@ -66,6 +59,13 @@ export default function AddressModal(props: any) {
   const [selectRegion, setSelectRegion] = React.useState('安徽大区');
   const [selectZone, setSelectZone] = React.useState('淮南天邦饲料科技有限公司');
   const zoneListArr = _.chunk(zoneList, 2);
+  // 选择大区
+  const handleSelectRegion = (item: any) => {
+    setSelectRegion(item);
+  };
+  const handleSelectZone = (item: any) => {
+    setSelectZone(item);
+  };
   return (
     <div className={styles.addressModalMask}>
       <div className={styles.addressModalContent}>
@@ -89,8 +89,8 @@ export default function AddressModal(props: any) {
         <div className={styles.searchWarp}>
           <Input
             placeholder="请输入你想查询的场地名字"
-            prefix={<SearchOutlined style={{fontSize:18}}/>}
-            suffix={<img src={`${IMAGE_PATH}/screen/yuyin.png`} style={{width:28}}/>}
+            prefix={<SearchOutlined style={{ fontSize: 18 }} />}
+            suffix={<img src={`${IMAGE_PATH}/screen/yuyin.png`} style={{ width: 28 }} />}
           />
         </div>
         {activeTab === '1' ? (
@@ -104,6 +104,9 @@ export default function AddressModal(props: any) {
                       [styles.leftRowItem]: true,
                       [styles.selectedRegion]: selectRegion === item,
                     })}
+                    onClick={() => {
+                      handleSelectRegion(item);
+                    }}
                   >
                     <div>{item}</div>
                     <RightOutlined />
@@ -114,7 +117,13 @@ export default function AddressModal(props: any) {
             <Col span={17} className={styles.dataContentRight}>
               {zoneList.map((item) => {
                 return (
-                  <div className={styles.rightZoneRow} key={item}>
+                  <div
+                    onClick={() => {
+                      handleSelectZone(item);
+                    }}
+                    className={styles.rightZoneRow}
+                    key={item}
+                  >
                     {selectZone === item ? (
                       <CheckCircleFilled style={{ fontSize: 18, color: '#0fc2ff' }} />
                     ) : (
@@ -133,13 +142,22 @@ export default function AddressModal(props: any) {
                 <Row className={styles.rightZoneRow}>
                   {item.map((it) => {
                     return (
-                      <Col span={12} key={it} className={styles.zoneCol}>
+                      <Col
+                        span={12}
+                        key={it}
+                        className={styles.zoneCol}
+                        onClick={() => {
+                          handleSelectZone(it);
+                        }}
+                      >
                         {selectZone === it ? (
                           <CheckCircleFilled style={{ fontSize: 18, color: '#0fc2ff' }} />
                         ) : (
                           <div className={styles.circle}></div>
                         )}
-                        <div className={styles.zoneName} title={item}>{item}</div>
+                        <div className={styles.zoneName} title={it}>
+                          {it}
+                        </div>
                       </Col>
                     );
                   })}

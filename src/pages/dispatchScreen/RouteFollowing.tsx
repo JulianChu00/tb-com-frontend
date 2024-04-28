@@ -3,30 +3,56 @@
  * @Description:路线/班次跟踪
  * @Autor: zsf
  * @Date: 2024-04-22 16:11:14
- * @LastEditTime: 2024-04-26 09:14:37
+ * @LastEditTime: 2024-04-28 11:38:28
  */
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import BoxHeader from './components/BoxHeader';
 import styles from './index.less';
 import { IMAGE_PATH } from '@/utils/common';
-import { Space } from 'antd';
+import { Space, message } from 'antd';
 import { money2Thousandth } from '@/utils/utils';
+import { getRouteClassesStatistics } from '@/services/Screen';
+import moment from 'moment';
 let Timer;
 
-export default function RouteFollowing() {
+export default function RouteFollowing(props: any) {
+  const { dateRange, isOpenDatePanel } = props;
+  const [dataList, setDataList] = useState([]);
+  const [sortType, setSortType] = useState('vehicleCount'); //排序类型
   const dataContentDomRef = useRef(null);
   const content1Dom = useRef(null);
 
-  const dataList = [1, 2, 3, 4];
-  // useEffect(() => {
-  //   dataContentDomRef.current.onmouseover = () => {
-  //     clearInterval(Timer);
-  //   };
-  //   dataContentDomRef.current.onmouseout = () => {
-  //     Timer = setInterval(animation, 50);
-  //   };
-  //   Timer = setInterval(animation, 50);
-  // }, []);
+  const queryData = (type: string) => {
+    const params = {
+      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
+      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      sortType: type,
+    };
+    getRouteClassesStatistics(params).then((res: any) => {
+      if (res.code === 200) {
+        setDataList(res.data);
+        // initTimer();
+      } else {
+        message.error(res.msg || '获取实时数据失败');
+        setDataList([]);
+      }
+    });
+  };
+  useEffect(() => {
+    if (!isOpenDatePanel) {
+      queryData(sortType);
+    }
+  }, [dateRange, isOpenDatePanel]);
+  const initTimer = () => {
+    dataContentDomRef.current.onmouseover = () => {
+      clearInterval(Timer);
+    };
+    dataContentDomRef.current.onmouseout = () => {
+      Timer = setInterval(animation, 50);
+    };
+    Timer = setInterval(animation, 50);
+  };
+
   const animation = () => {
     if (dataContentDomRef && content1Dom) {
       if (dataContentDomRef.current.scrollTop >= content1Dom.current.offsetHeight) {
@@ -38,7 +64,12 @@ export default function RouteFollowing() {
   };
   return (
     <div className={styles.routeFollow}>
-      <BoxHeader title="路线/班次跟踪" />
+      <BoxHeader
+        title="路线/班次跟踪"
+        setSortType={setSortType}
+        sortType={sortType}
+        queryData={queryData}
+      />
       <div className={styles.routeTableBody} ref={dataContentDomRef}>
         <DataCont dataList={dataList} content1Dom={content1Dom} />
         <DataCont dataList={dataList} content1Dom={content1Dom} />
@@ -53,43 +84,46 @@ function DataCont(props: any) {
     <div className={styles.routeTableContent} ref={content1Dom}>
       {dataList.map((item: any, index: number) => {
         return (
-          <div className={styles.routeFollowWarp}>
-            <Space className={styles.routeFollowAddressWarp}>
+          <div className={styles.routeFollowWarp} key={index}>
+            <Space className={styles.routeFollowAddressWarp} title={item.route}>
               <div className={styles.leftIconWarp}>
                 <img className={styles.headerIcon} src={`${IMAGE_PATH}/screen/bc01.png`} />
                 <span className={styles.leftIndex}>{index + 1}</span>
               </div>
               <img className={styles.headerIcon} src={`${IMAGE_PATH}/screen/duoyun.png`} />
-              <span>{item}蚌埠天邦饲料科技有限公司</span>
+              <span>{item.startPoint}</span>
               <div className={styles.dividerWarp}>
                 <div className={styles.dividerItem}></div>
               </div>
-              <span>定远降级育肥一场</span>
+              <span>{item.endPoint}</span>
             </Space>
             <div className={styles.routeBottomWarp}>
               <Space className={styles.routeNumWarp}>
                 <Space>
                   <div className={styles.numberPoint}></div>
                   <span>车次</span>
-                  <span className={styles.numberText}>{money2Thousandth(2345)}</span>
+                  <span className={styles.numberText}>
+                    {money2Thousandth(item.vehicleCount) || 0}
+                  </span>
                 </Space>
                 <Space>
                   <div className={styles.numberPoint}></div>
                   <span>货量</span>
-                  <span className={styles.numberText}>{money2Thousandth(2345)}</span>
+                  <span className={styles.numberText}>{money2Thousandth(item.weight) || 0}</span>
                 </Space>
                 <Space>
                   <div className={styles.numberPoint}></div>
                   <span>到车时效预警</span>
-                  <span className={styles.numberText}>{money2Thousandth(2345)}</span>
+                  <span className={styles.numberText}>
+                    {money2Thousandth(item.alarmCount) || 0}
+                  </span>
                 </Space>
               </Space>
               <Space className={styles.warnWarp}>
                 <div>
-                  {' '}
                   <img className={styles.warnIcon} src={`${IMAGE_PATH}/screen/tongzhi.png`} />
                 </div>
-                <div>雨天路滑，请小心驾驶</div>
+                <div>{item.alarmInfo || '暂无'}</div>
               </Space>
             </div>
           </div>

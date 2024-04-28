@@ -3,7 +3,7 @@
  * @Description:承运商运力情况
  * @Autor: zsf
  * @Date: 2024-04-23 09:13:27
- * @LastEditTime: 2024-04-26 09:14:46
+ * @LastEditTime: 2024-04-28 10:40:47
  */
 import React, { useEffect, useRef } from 'react';
 import styles from './index.less';
@@ -104,12 +104,12 @@ function DataCont(props: any) {
 
   return (
     <div className={styles.carrierCont} ref={content1Dom}>
-      {dataList.map((item: any) => {
+      {dataList.map((item: any,index:number) => {
         // 满格按照整个左边的75%处理
         const onlineWidth = (item.online / maxOnline.online) * 75;
         const freeWidth = (item.free / maxFree.free) * 75;
         return (
-          <div className={styles.carrierRow}>
+          <div className={styles.carrierRow} key={index}>
             <div className={styles.carrierRowLeft}>
               <div className={styles.carrierRowNumber} style={{ width: 100 - onlineWidth + '%' }}>
                 {item.online}

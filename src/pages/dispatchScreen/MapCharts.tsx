@@ -3,13 +3,13 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-04-27 08:59:25
+ * @LastEditTime: 2024-04-27 17:39:05
  */
 import React, { useEffect, useRef, useState } from 'react';
 import china from './China.json';
 import * as echarts from 'echarts'; //全局引入 ，可按需引入
 import { IMAGE_PATH } from '@/utils/common';
-import { provinceTooltip, vehicleTooltip } from './common';
+import { provinceTooltip, vehicleTooltip, trackTooltip } from './common';
 import moment from 'moment';
 import styles from './index.less';
 import TopCard from './components/TopCard';
@@ -59,18 +59,79 @@ export default function MapCharts(props: any) {
           return {
             ...it,
             name: it.area,
-            // value:it.carNum
-            value: it.onlineVehicle, //调试时车辆没数据 先用在线车辆数渲染地图
+            value: it.carNum,
+            // value: it.onlineVehicle, //调试时车辆没数据 先用在线车辆数渲染地图
           };
         });
         const topNumber = Math.max(...dataList.map((item) => item.value));
-        initOption(dataList, topNumber);
+        setCarNum(dataList, topNumber);
       } else {
         const dataList: any = [];
-        initOption(dataList, 0);
+        setCarNum(dataList, topNumber);
       }
     });
-    // queryTopCard()
+    queryTopCard();
+  };
+  // 车辆数据热力图
+  const setCarNum = (dataList: any, topNumber: number) => {
+    const hasCarNumData=dataList.filter((it:any)=>it.carNum>0);
+    const dataName=hasCarNumData.map((it:any)=>it.area)
+    // 从china数组对象中找到名称属于dataName里面的数据并且取出properties.cp
+    const data = china.features.filter((it: any) => {
+      return dataName.includes(it.properties.name);
+    });
+    const regionData=data.map((it)=>{
+      return {
+        name: it.properties.name,
+        value: it.properties.cp,
+      }
+    })
+    let series = [
+      {
+        name: '车辆数据',
+        type: 'map',
+        geoIndex: 0,
+        data: dataList, //车辆数据
+      },
+      {
+        type: 'scatter', //可以用来添加车辆、猪只坐标点
+        coordinateSystem: 'geo',
+        symbol: `image://${IMAGE_PATH}/screen/local.png`, // 自定义散点样式
+        symbolSize: [50, 70], // 散点大小
+        hoverAnimation: true,
+        zlevel: 1,
+        label: {
+          normal: {
+            formatter: '{b}',
+            position: 'inside',
+            show: true,
+            color: '#fff',
+          },
+          emphasis: {
+            show: true,
+          },
+        },
+        itemStyle: {
+          normal: {
+            color: '#fff',
+          },
+        },
+        data:regionData
+      },
+      ...option.series,
+    ];
+    const new_option = {
+      ...option,
+      visualMap: {
+        ...option.visualMap,
+        max: topNumber,
+      },
+      series,
+    };
+    option = new_option;
+    myChart?.setOption({
+      ...new_option,
+    }); //绘图
   };
   // 查询顶部卡片总数
   const queryTopCard = () => {
@@ -101,8 +162,9 @@ export default function MapCharts(props: any) {
     if (!isOpenDatePanel) {
       myChart = echarts.init(chartRef.current);
       echarts.registerMap('china', china);
+      initOption();
+      myChart.setOption(option); //绘图
       queryData();
-      // myChart.setOption(option); //绘图
       myChart.on('click', (params) => {
         const { name } = params;
         const { features } = china;
@@ -118,17 +180,32 @@ export default function MapCharts(props: any) {
       unsubscribe(changeMapCharts);
       changeMapCharts = useSubscribe('changeMapCharts', function (msg: any, result: any) {
         let series = option.series;
+        let zoom = option.geo[0].zoom;
+        let center = option.geo[0].center;
         if (result.type === 'line') {
           series = setCityLines(result.data);
         }
         if (result.type === 'route') {
           series = setCarRoute(result.data);
+          // 找出数组中间那个对象
+          const centerPoint = result.data[Math.floor(result.data.length / 2)];
+          zoom = 10;
+          center = centerPoint.coords[0];
+        }
+        if (result.type === 'carPoint') {
+          series = setCarPoint(result.data);
         }
         const new_option = {
           ...option,
+          geo: {
+            ...option.geo,
+            zoom,
+            center,
+          },
           series,
         };
         option = new_option;
+        console.log(new_option,'new_option')
         // setOption(new_option);
         myChart?.setOption({
           ...new_option,
@@ -144,38 +221,38 @@ export default function MapCharts(props: any) {
   const chartRef = useRef(null);
   const unsubscribe = useUnsubscribe();
   // 车辆数据
-  // const dataList = [
-  //   {
-  //     name: '安徽', //省份名称
-  //     value: 2000, //车辆数量
-  //     carrierNumber: 100, //承运商数量
-  //     availableVehicle: 100, //可用车辆
-  //     onlineVehicle: 100, //在途车辆
-  //     completedTransport: 100, //已完成运单
-  //     totalMileage: 20, //总里程(km)
-  //     totalWarnTimes: 304, //总报警次数
-  //   },
-  //   {
-  //     name: '浙江', //省份名称
-  //     value: 4000, //车辆数量
-  //     carrierNumber: 100, //承运商数量
-  //     availableVehicle: 100, //可用车辆
-  //     onlineVehicle: 100, //在途车辆
-  //     completedTransport: 100, //已完成运单
-  //     totalMileage: 20, //总里程(km)
-  //     totalWarnTimes: 304, //总报警次数
-  //   },
-  //   {
-  //     name: '江西', //省份名称
-  //     value: 6000, //车辆数量
-  //     carrierNumber: 100, //承运商数量
-  //     availableVehicle: 100, //可用车辆
-  //     onlineVehicle: 100, //在途车辆
-  //     completedTransport: 100, //已完成运单
-  //     totalMileage: 20, //总里程(km)
-  //     totalWarnTimes: 304, //总报警次数
-  //   },
-  // ];
+  const dataList = [
+    {
+      name: '安徽', //省份名称
+      value: 2000, //车辆数量
+      carrierNumber: 100, //承运商数量
+      availableVehicle: 100, //可用车辆
+      onlineVehicle: 100, //在途车辆
+      completedTransport: 100, //已完成运单
+      totalMileage: 20, //总里程(km)
+      totalWarnTimes: 304, //总报警次数
+    },
+    {
+      name: '浙江', //省份名称
+      value: 4000, //车辆数量
+      carrierNumber: 100, //承运商数量
+      availableVehicle: 100, //可用车辆
+      onlineVehicle: 100, //在途车辆
+      completedTransport: 100, //已完成运单
+      totalMileage: 20, //总里程(km)
+      totalWarnTimes: 304, //总报警次数
+    },
+    {
+      name: '江西', //省份名称
+      value: 6000, //车辆数量
+      carrierNumber: 100, //承运商数量
+      availableVehicle: 100, //可用车辆
+      onlineVehicle: 100, //在途车辆
+      completedTransport: 100, //已完成运单
+      totalMileage: 20, //总里程(km)
+      totalWarnTimes: 304, //总报警次数
+    },
+  ];
   // 猪场数据
   const dataList1 = [
     {
@@ -213,7 +290,7 @@ export default function MapCharts(props: any) {
     },
   ];
   // 初始化地图参数
-  const initOption = (dataList: any, topNumber: number) => {
+  const initOption = () => {
     option = {
       tooltip: {
         trigger: 'item',
@@ -225,9 +302,13 @@ export default function MapCharts(props: any) {
         formatter: function (params) {
           const { componentSubType } = params;
           let tipHtml = provinceTooltip(params);
+
           if (componentSubType === 'scatter') {
             // 经过标记点
             tipHtml = vehicleTooltip(params);
+          } else if (componentSubType === 'lines') {
+            // 鼠标经过标记线
+            tipHtml = trackTooltip(params);
           }
           return tipHtml;
         },
@@ -236,7 +317,7 @@ export default function MapCharts(props: any) {
       visualMap: {
         show: false,
         min: 0,
-        max: topNumber,
+        max: 10000,
         left: '3%',
         bottom: '5%',
         calculable: true,
@@ -301,46 +382,9 @@ export default function MapCharts(props: any) {
           name: '车辆数据',
           type: 'map',
           geoIndex: 0,
-          data: dataList, //车辆数据
+          data: [], //车辆数据
         },
-        {
-          type: 'scatter', //可以用来添加车辆、猪只坐标点
-          coordinateSystem: 'geo',
-          symbol: `image://${IMAGE_PATH}/screen/local.png`, // 自定义散点样式
-          symbolSize: [50, 70], // 散点大小
-          hoverAnimation: true,
-          zlevel: 1,
-          label: {
-            normal: {
-              formatter: '{b}',
-              position: 'inside',
-              show: true,
-              color: '#fff',
-            },
-            emphasis: {
-              show: true,
-            },
-          },
-          itemStyle: {
-            normal: {
-              color: '#fff',
-            },
-          },
-          data: [
-            {
-              name: '山东',
-              value: [118.7402, 36.4307],
-            },
-            {
-              name: '河北',
-              value: [115.4004, 37.9688],
-            },
-            {
-              name: '安徽',
-              value: [117.2461, 32.0361],
-            },
-          ],
-        },
+     
         {
           type: 'scatter', //猪场
           coordinateSystem: 'geo',
@@ -378,9 +422,6 @@ export default function MapCharts(props: any) {
           zlevel: 1,
           label: {
             show: false,
-            // color: '#fff',
-            // formatter: '{b}',
-            // position: [13, 18],
           },
           data: [
             {
@@ -460,33 +501,132 @@ export default function MapCharts(props: any) {
   };
   // 绘制车辆轨迹图
   const setCarRoute = (data: any) => {
-    let series = [
-      ...option.series,
-      {
-        name: '轨迹',
-        type: 'lines',
-        zlevel: 6,
-        lineStyle: {
-          type: 'solid',
-          width: 1,
-          opacity: 1,
-          curveness: 0,
-          orient: 'horizontal',
-          color: '#21FF4D',
-        },
-        show: true,
-        data: data,
-        tooltip: {
-          position: 'right',
-          color: '#000',
-          formatter(d) {
-            console.log(d);
-            return `<div style="padding: 5px 10px;"> 【${d.data.point[0]}】< ---- >【${d.data.point[1]}】</div>`;
+    // 找到data中最后一个点
+    let new_series = option.series;
+    // 判断new_series中是否有车辆轨迹
+    let hasCarRoute = new_series.filter((it) => it.name === '轨迹').length > 0;
+    if (hasCarRoute) {
+      new_series = option.series.map((it) => {
+        if (it.name === '轨迹') {
+          return {
+            ...it,
+            data: data,
+          };
+        } else if (it.name === '起点') {
+          return {
+            ...it,
+            data: [
+              {
+                name: '起点',
+                value: data[0].coords[0],
+              },
+            ],
+          };
+        } else if (it.name === '终点') {
+          return {
+            ...it,
+            data: [
+              {
+                name: '终点',
+                value: data[data.length - 1].coords[0],
+              },
+            ],
+          };
+        } else {
+          return it;
+        }
+      });
+    } else {
+      new_series.push(
+        {
+          name: '轨迹',
+          type: 'lines',
+          zlevel: 6,
+          lineStyle: {
+            type: 'solid',
+            width: 5,
+            opacity: 1,
+            curveness: 0,
+            orient: 'horizontal',
+            color: '#21FF4D',
           },
+          show: true,
+          data: data,
         },
-      },
-    ];
-    return series;
+        {
+          name: '起点',
+          type: 'scatter', //可以用来添加车辆、猪只坐标点
+          coordinateSystem: 'geo',
+          symbol: `image://${IMAGE_PATH}/screen/track_start.png`, // 自定义散点样式
+          symbolSize: [25, 35], // 散点大小
+          hoverAnimation: true,
+          zlevel: 1,
+          label: {
+            show: false,
+          },
+          data: [
+            {
+              name: '起点',
+              value: data[0].coords[0],
+            },
+          ],
+        },
+        {
+          name: '终点',
+          type: 'scatter', //可以用来添加车辆、猪只坐标点
+          coordinateSystem: 'geo',
+          symbol: `image://${IMAGE_PATH}/screen/track_end.png`, // 自定义散点样式
+          symbolSize: [25, 35], // 散点大小
+          hoverAnimation: true,
+          zlevel: 1,
+          label: {
+            show: false,
+          },
+          data: [
+            {
+              name: '起点',
+              value: data[data.length - 1].coords[0],
+            },
+          ],
+        },
+      );
+    }
+
+    return new_series;
+  };
+  // 车辆实时位置点
+  const setCarPoint = (data: any) => {
+    let new_series = option.series;
+    // 判断new_series中是否有车辆实时点对象
+    let hasCarPoint = new_series.filter((it) => it.name === '车辆实时点').length > 0;
+    // 有就替换数据 没有就Push
+    if (hasCarPoint) {
+      new_series = option.series.map((it) => {
+        if (it.name === '车辆实时点') {
+          return {
+            ...it,
+            data: data,
+          };
+        } else {
+          return it;
+        }
+      });
+    } else {
+      new_series.push({
+        name: '车辆实时点',
+        type: 'scatter', //猪场
+        coordinateSystem: 'geo',
+        symbol: `image://${IMAGE_PATH}/screen/cheliang.png`, // 自定义散点样式
+        symbolSize: [50, 50], // 散点大小
+        hoverAnimation: true,
+        zlevel: 1,
+        label: {
+          show: false,
+        },
+        data: data,
+      });
+    }
+    return new_series;
   };
   // 改变数据 改变地图
   const handleChange = (center: any, chart: any) => {

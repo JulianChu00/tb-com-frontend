@@ -3,7 +3,7 @@
  * @Description: 盒子标题
  * @Autor: zsf
  * @Date: 2024-04-19 10:47:03
- * @LastEditTime: 2024-04-25 18:59:41
+ * @LastEditTime: 2024-04-28 10:39:15
  */
 import React, { useState } from 'react';
 import styles from './boxHeader.less';
@@ -13,10 +13,10 @@ import classNames from 'classnames';
 import { getOwnRoleRegionList } from '@/services/Common';
 const { Option } = Select;
 export default function BoxHeader(props: any) {
-  const { queryData } = props;
+  const { queryData ,sortType,setSortType} = props;
   const Component = {
     异常告警: <AbnormalAction queryData={queryData} />,
-    '路线/班次跟踪': <RouteAction />,
+    '路线/班次跟踪': <RouteAction  queryData={queryData} setSortType={setSortType} sortType={sortType}/>,
     承运商运力情况: <CarrierAction />,
   };
   const { title } = props;
@@ -68,19 +68,20 @@ function AbnormalAction(props: any) {
 }
 // 路线/班次跟踪操作
 function RouteAction(props: any) {
-  const [type, setType] = useState('1');
+  const {setSortType,sortType,queryData}=props;
   const handleClick = (type: string) => {
-    setType(type);
+    setSortType(type);
+    queryData(type)
   };
   return (
     <>
       <div
         className={classNames({
           [styles.shishi]: true,
-          [styles.selected]: type === '1',
+          [styles.selected]: sortType === 'vehicleCount',
         })}
         onClick={() => {
-          handleClick('1');
+          handleClick('vehicleCount');
         }}
       >
         按车次
@@ -88,10 +89,10 @@ function RouteAction(props: any) {
       <div
         className={classNames({
           [styles.last5Days]: true,
-          [styles.selected]: type === '2',
+          [styles.selected]: sortType === 'weight',
         })}
         onClick={() => {
-          handleClick('2');
+          handleClick('weight');
         }}
       >
         按货量
