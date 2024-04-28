@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2024-04-25 15:26:36
+ * @LastEditTime: 2024-04-28 11:51:36
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -659,61 +659,58 @@ export default function MileageCost(props: any) {
             )}
           </Space>
         </Descriptions.Item>
-        {isFound(currentUser, rightRole) || isAdmin ? (
-          <Descriptions.Item
-            label={
-              <>
-                <span>
-                  <i style={{ color: 'red' }}>*</i>GPS全程里程
-                </span>
-              </>
-            }
-            className={styles.rowStyle}
+
+        <Descriptions.Item
+          label={
+            <>
+              <span>
+                <i style={{ color: 'red' }}>*</i>GPS全程里程
+              </span>
+            </>
+          }
+          className={styles.rowStyle}
+        >
+          <InputNumber
+            min={0}
+            maxLength={50}
+            precision={2}
+            disabled={isDisabled}
+            className={`${
+              isDisabled || (journeyInfo.gpsFullMileage !== null && journeyInfo.gpsFullMileage >= 0)
+                ? ''
+                : styles.error
+            }`}
+            style={{ width: '200px' }}
+            value={journeyInfo.gpsFullMileage}
+            onChange={(e) => {
+              inputOnChange(e, journeyInfo, 'journeyInfo.gpsFullMileage');
+            }}
+          />
+          <Button
+            type="primary"
+            size="small"
+            loading={loading}
+            style={{ marginLeft: 14 }}
+            onClick={handleGetGPS}
+            disabled={isDisabled || loading}
           >
-            <InputNumber
-              min={0}
-              maxLength={50}
-              precision={2}
-              disabled={isDisabled}
-              className={`${
+            轨迹计算
+          </Button>
+          <div
+            style={{
+              fontSize: 10,
+              color: '#ff4d4f',
+              display:
                 isDisabled ||
                 (journeyInfo.gpsFullMileage !== null && journeyInfo.gpsFullMileage >= 0)
-                  ? ''
-                  : styles.error
-              }`}
-              style={{ width: '200px' }}
-              value={journeyInfo.gpsFullMileage}
-              onChange={(e) => {
-                inputOnChange(e, journeyInfo, 'journeyInfo.gpsFullMileage');
-              }}
-            />
-            <Button
-              type="primary"
-              size="small"
-              loading={loading}
-              style={{ marginLeft: 14 }}
-              onClick={handleGetGPS}
-              disabled={isDisabled || loading}
-            >
-              轨迹计算
-            </Button>
-            <div
-              style={{
-                fontSize: 10,
-                color: '#ff4d4f',
-                display:
-                  isDisabled ||
-                  (journeyInfo.gpsFullMileage !== null && journeyInfo.gpsFullMileage >= 0)
-                    ? 'none'
-                    : 'block',
-              }}
-            >
-              必填且大于等于零
-            </div>
-          </Descriptions.Item>
-        ) : (
-          ''
-        )}
+                  ? 'none'
+                  : 'block',
+            }}
+          >
+            必填且大于等于零
+          </div>
+        </Descriptions.Item>
+
         <Descriptions.Item label="备注信息">
           <Input
             style={{ width: '100%' }}
