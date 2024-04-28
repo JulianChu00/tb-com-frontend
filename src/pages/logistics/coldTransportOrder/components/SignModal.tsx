@@ -1,6 +1,6 @@
 /*
- * @fileTile: 
- * @Description: 
+ * @fileTile:
+ * @Description:
  * @Autor: zsf
  * @Date: 2024-04-18 14:46:00
  * @LastEditTime: 2024-04-24 15:21:04
@@ -14,6 +14,9 @@ export default function SignModal(props: any) {
   const [imgIds, setImgIds] = useState([]);
   const [imgVisible, setImgVisible] = useState(false);
   const envHost = sessionStorage.getItem('host');
+  const submitAttachmentIds = signData.submitAttachmentIds
+    ? signData.submitAttachmentIds.split(';')
+    : [];
 
   return (
     <Modal
@@ -38,9 +41,9 @@ export default function SignModal(props: any) {
                 preview={{ visible: false }}
                 width={100}
                 height={100}
-                src={`${envHost}logistics/fileUploadBase/download?id=${signData.submitAttachmentIds}`}
+                src={`${envHost}logistics/fileUploadBase/download?id=${submitAttachmentIds[0]}`}
                 onClick={() => {
-                  setImgIds([signData.submitAttachmentIds]);
+                  setImgIds(submitAttachmentIds);
                   setTimeout(() => {
                     setImgVisible(true);
                   }, 100);
