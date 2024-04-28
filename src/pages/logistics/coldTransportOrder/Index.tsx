@@ -54,9 +54,18 @@ const formatData = (data: string | any[]) => {
   }
   return obj;
 };
+// 全屏状态下的收起状态高度
+const fullScreenCollapsed = 80 + 72 + 47 + 41;
+// 全屏状态下的展开状态高度
+const fullScreenExpanded = 192 + 72 + 47 + 41;
+// 非全屏状态下的收起高度
+const normalCollapsed = 48 + 80 + 72 + 47 + 73;
+// 非全屏状态下的展开状态高度
+const normalExpanded = 48 + 192 + 72 + 47 + 73;
+
 export default function OrderListManage(props: any) {
   const blankRef = useRef(null);
-
+  const tableRef = useRef(null);
   const ref = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
   const { dispatcher, from } = props.location.query; // url传递的参数
@@ -84,7 +93,9 @@ export default function OrderListManage(props: any) {
   const [updateVisible, setUpdateVisible] = useState(false); // 更新数据弹窗
   const [signData, setSignData] = useState(null); // 签收数据
   const [deliveryNoLength, setDeliveryNoLength] = useState(0); // 装货单数量
-
+  const [yHeight, setYheight] = useState(window.innerHeight - normalExpanded);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(false);
   // 获取车牌号下拉
   const queryCarCodeList = () => {
     getCarList({ pageNum: 1, pageSize: 999999, carStateCode: 1 }).then((res: any) => {
@@ -298,6 +309,52 @@ export default function OrderListManage(props: any) {
     getCompanyList();
   }, []);
   useEffect(() => {
+    const checkFullscreen = () => {
+      // 检查document.fullscreenElement是否为表格的容器元素
+      console.log(window.innerHeight, isCollapsed, '111');
+      if (!!document.fullscreenElement) {
+        // 全屏状态
+        // 判断是否收起搜索栏
+        if (isCollapsed) {
+          setYheight(window.innerHeight - fullScreenCollapsed);
+        } else {
+          setYheight(window.innerHeight - fullScreenExpanded);
+        }
+      } else {
+        if (isCollapsed) {
+          setYheight(window.innerHeight - normalCollapsed);
+        } else {
+          setYheight(window.innerHeight - normalExpanded);
+        }
+      }
+      setIsFullscreen(!!document.fullscreenElement);
+    };
+    // 监听全屏模式的变化
+    window.addEventListener('resize', checkFullscreen);
+    return () => {
+      // 组件卸载时移除监听
+      window.removeEventListener('resize', checkFullscreen);
+    };
+  }, [isCollapsed]);
+  // 搜索栏展开收起状态
+  const handleSearchCollapse = (collapsed: boolean) => {
+    setIsCollapsed(collapsed);
+    if (collapsed) {
+      if (isFullscreen) {
+        setYheight(window.innerHeight - fullScreenCollapsed);
+      } else {
+        setYheight(window.innerHeight - normalCollapsed);
+      }
+    } else {
+      if (isFullscreen) {
+        setYheight(window.innerHeight - fullScreenExpanded);
+      } else {
+        setYheight(window.innerHeight - normalExpanded);
+      }
+    }
+  };
+
+  useEffect(() => {
     if (from) {
       formRef.current?.setFieldsValue({ dispatcher: dispatcher });
       refreshData();
@@ -476,7 +533,7 @@ export default function OrderListManage(props: any) {
       dataIndex: 'salesOrderNo',
       formItemProps: { label: '销售单号' },
       hideInTable: hideColumns('salesOrderNo'),
-      width: 150,
+      width: 120,
       ellipsis: true,
       order: 8,
     },
@@ -608,7 +665,7 @@ export default function OrderListManage(props: any) {
       dataIndex: 'plateNumber',
       valueType: 'select',
       order: 4,
-      width: 120,
+      width: 100,
       ellipsis: true,
       fieldProps: {
         options: carCodeList,
@@ -1177,8 +1234,10 @@ export default function OrderListManage(props: any) {
     setUpdateVisible,
     querDataList,
   };
+  // 动态设置antd protable表格高度
+
   return (
-    <div>
+    <div ref={tableRef}>
       {uploadModalVisible ? <UploadFileModal {...uploadProps} /> : ''}
       {abnormalVisible ? <AbnormalModal {...abnormalModalProps} /> : ''}
       {signVisible ? <SignModal {...signModalProps} /> : ''}
@@ -1189,9 +1248,9 @@ export default function OrderListManage(props: any) {
         actionRef={ref}
         formRef={formRef}
         bordered={true}
-        options={false}
+        options={{ fullScreen: true, setting: false, density: false, search: false, reload: false }}
         tableAlertRender={false}
-        scroll={{ x: 1200 }}
+        scroll={{ x: 1200, y: yHeight }}
         postData={(data) => {
           setLoading(false);
           return data;
@@ -1199,7 +1258,8 @@ export default function OrderListManage(props: any) {
         rowKey="salesOrderNo"
         dataSource={tableData}
         search={{
-          defaultCollapsed: false,
+          onCollapse: handleSearchCollapse,
+          defaultCollapsed: isCollapsed,
           labelWidth: 100,
           span: {
             xs: 24,
