@@ -3,7 +3,7 @@
  * @Description:实时运单数据
  * @Autor: zsf
  * @Date: 2024-04-22 13:56:51
- * @LastEditTime: 2024-04-28 10:45:38
+ * @LastEditTime: 2024-04-28 16:24:32
  */
 import React, { useRef, useState, useEffect } from 'react';
 import BoxHeader from './components/BoxHeader';
@@ -144,11 +144,14 @@ function DataCont(props: any) {
       }
     });
     getTruckRoutePlanning({
-      plateNumber: item.plateNumber,
+      transportOrderNo: item.transportOrderNo,
       startPoint: item.startPoint,
       endPoint: item.endPoint,
     }).then((res: any) => {
       if (res.code === 200) {
+        console.log(res,'dsdsds')
+
+        return
         const polyline = JSON.parse(res.data.polyline);
         let pl = [];
         //坐标解压（返回的点串坐标，通过前向差分进行压缩）
