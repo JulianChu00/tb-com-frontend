@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2024-04-28 11:51:36
+ * @LastEditTime: 2024-04-29 10:29:47
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -16,6 +16,7 @@ import {
   Modal,
   Popover,
   Space,
+  Badge,
 } from 'antd';
 import { history } from 'umi';
 import styles from './dispatchStyle.less';
@@ -745,18 +746,20 @@ export default function MileageCost(props: any) {
               }}
             />
             {roadTollPicList.length ? (
-              <Image
-                preview={{ visible: false }}
-                width={80}
-                height={50}
-                src={`${envHost}logistics/fileUploadBase/download?id=${roadTollPicList?.[0]}`}
-                onClick={() => {
-                  setImgIds(roadTollPicList);
-                  setTimeout(() => {
-                    setVisible(true);
-                  }, 100);
-                }}
-              />
+              <Badge size="small" count={roadTollPicList.length > 1 ? roadTollPicList.length : 0}>
+                <Image
+                  preview={{ visible: false }}
+                  width={80}
+                  height={50}
+                  src={`${envHost}logistics/fileUploadBase/download?id=${roadTollPicList?.[0]}`}
+                  onClick={() => {
+                    setImgIds(roadTollPicList);
+                    setTimeout(() => {
+                      setVisible(true);
+                    }, 100);
+                  }}
+                />
+              </Badge>
             ) : (
               ''
             )}
@@ -777,18 +780,20 @@ export default function MileageCost(props: any) {
               }}
             />
             {otherFeePicList.length ? (
-              <Image
-                preview={{ visible: false }}
-                width={80}
-                height={50}
-                src={`${envHost}logistics/fileUploadBase/download?id=${otherFeePicList?.[0]}`}
-                onClick={() => {
-                  setImgIds(otherFeePicList);
-                  setTimeout(() => {
-                    setVisible(true);
-                  }, 100);
-                }}
-              />
+              <Badge size="small" count={otherFeePicList.length > 1 ? otherFeePicList.length : 0}>
+                <Image
+                  preview={{ visible: false }}
+                  width={80}
+                  height={50}
+                  src={`${envHost}logistics/fileUploadBase/download?id=${otherFeePicList?.[0]}`}
+                  onClick={() => {
+                    setImgIds(otherFeePicList);
+                    setTimeout(() => {
+                      setVisible(true);
+                    }, 100);
+                  }}
+                />
+              </Badge>
             ) : (
               ''
             )}

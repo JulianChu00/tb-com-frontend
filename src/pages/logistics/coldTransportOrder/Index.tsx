@@ -308,50 +308,49 @@ export default function OrderListManage(props: any) {
     queryCarCodeList();
     getCompanyList();
   }, []);
-  useEffect(() => {
-    const checkFullscreen = () => {
-      // 检查document.fullscreenElement是否为表格的容器元素
-      console.log(window.innerHeight, isCollapsed, '111');
-      if (!!document.fullscreenElement) {
-        // 全屏状态
-        // 判断是否收起搜索栏
-        if (isCollapsed) {
-          setYheight(window.innerHeight - fullScreenCollapsed);
-        } else {
-          setYheight(window.innerHeight - fullScreenExpanded);
-        }
-      } else {
-        if (isCollapsed) {
-          setYheight(window.innerHeight - normalCollapsed);
-        } else {
-          setYheight(window.innerHeight - normalExpanded);
-        }
-      }
-      setIsFullscreen(!!document.fullscreenElement);
-    };
-    // 监听全屏模式的变化
-    window.addEventListener('resize', checkFullscreen);
-    return () => {
-      // 组件卸载时移除监听
-      window.removeEventListener('resize', checkFullscreen);
-    };
-  }, [isCollapsed]);
+  // useEffect(() => {
+  //   const checkFullscreen = () => {
+  //     // 检查document.fullscreenElement是否为表格的容器元素
+  //     if (!!document.fullscreenElement) {
+  //       // 全屏状态
+  //       // 判断是否收起搜索栏
+  //       if (isCollapsed) {
+  //         setYheight(window.innerHeight - fullScreenCollapsed);
+  //       } else {
+  //         setYheight(window.innerHeight - fullScreenExpanded);
+  //       }
+  //     } else {
+  //       if (isCollapsed) {
+  //         setYheight(window.innerHeight - normalCollapsed);
+  //       } else {
+  //         setYheight(window.innerHeight - normalExpanded);
+  //       }
+  //     }
+  //     setIsFullscreen(!!document.fullscreenElement);
+  //   };
+  //   // 监听全屏模式的变化
+  //   window.addEventListener('resize', checkFullscreen);
+  //   return () => {
+  //     // 组件卸载时移除监听
+  //     window.removeEventListener('resize', checkFullscreen);
+  //   };
+  // }, [isCollapsed]);
   // 搜索栏展开收起状态
   const handleSearchCollapse = (collapsed: boolean) => {
     setIsCollapsed(collapsed);
-    if (collapsed) {
-      if (isFullscreen) {
-        setYheight(window.innerHeight - fullScreenCollapsed);
-      } else {
-        setYheight(window.innerHeight - normalCollapsed);
-      }
-    } else {
-      if (isFullscreen) {
-        setYheight(window.innerHeight - fullScreenExpanded);
-      } else {
-        setYheight(window.innerHeight - normalExpanded);
-      }
-    }
+    // if (collapsed) {
+    //   if (isFullscreen) {
+    //     setYheight(window.innerHeight - fullScreenCollapsed);
+    //   } else {
+    //     setYheight(window.innerHeight - normalCollapsed);
+    //   }
+    // } else {
+    //   if (isFullscreen) {
+    //     setYheight(window.innerHeight - fullScreenExpanded);
+    //   } else {
+    //     setYheight(window.innerHeight - normalExpanded);
+    //   }
+    // }
   };
 
   useEffect(() => {
@@ -1250,7 +1249,7 @@ export default function OrderListManage(props: any) {
         bordered={true}
         options={{ fullScreen: true, setting: false, density: false, search: false, reload: false }}
         tableAlertRender={false}
-        scroll={{ x: 1200, y: yHeight }}
+        scroll={{ x: 1200 }}
         postData={(data) => {
           setLoading(false);
           return data;
