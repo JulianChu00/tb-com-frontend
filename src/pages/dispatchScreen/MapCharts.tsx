@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-04-28 16:49:28
+ * @LastEditTime: 2024-04-29 16:43:31
  */
 import React, { useEffect, useRef, useState } from 'react';
 import china from './China.json';
@@ -144,8 +144,8 @@ export default function MapCharts(props: any) {
         const { cnt, weight, mileage } = res.data;
         setCardData({
           cnt,
-          weight,
-          mileage,
+          weight: weight ? weight.toFixed(2) : 0,
+          mileage: mileage ? mileage.toFixed(2) : 0,
         });
       } else {
         setCardData({
@@ -205,7 +205,6 @@ export default function MapCharts(props: any) {
           series,
         };
         option = new_option;
-        console.log(new_option, 'new_option');
         // setOption(new_option);
         myChart?.setOption({
           ...new_option,
@@ -253,42 +252,7 @@ export default function MapCharts(props: any) {
       totalWarnTimes: 304, //总报警次数
     },
   ];
-  // 猪场数据
-  const dataList1 = [
-    {
-      name: '猪场1',
-      value: [118.7402, 36.4307], //猪场坐标点
-      //...其他预留字段
-    },
-    {
-      name: '猪场2',
-      value: [118.7402, 36.4307], //猪场坐标点
-      //...其他预留字段
-    },
-  ];
-  // 饲料厂数据
-  const dataList2 = [
-    {
-      name: '饲料厂1',
-      value: [118.7402, 36.4307], //饲料场坐标点
-      //出发地点名称
-      // 到达饲料场列表
-      list: [
-        {
-          name: '饲料厂11111',
-        },
-        {
-          name: '饲料厂2222',
-        },
-        {
-          name: '饲料厂3333',
-        },
-      ],
-      // 前往此处车辆字段
-      // 此处出发车辆
-      // 装货总量(吨)
-    },
-  ];
+
   // 初始化地图参数
   const initOption = () => {
     option = {
@@ -301,13 +265,13 @@ export default function MapCharts(props: any) {
         borderColor: '#0071D1',
         formatter: function (params) {
           const { componentSubType } = params;
+
           let tipHtml = provinceTooltip(params);
 
           if (componentSubType === 'scatter') {
             // 经过标记点
             tipHtml = vehicleTooltip(params);
           } else if (componentSubType === 'lines') {
-            console.log(params, 'params');
             if (params.seriesName === '车辆轨迹') {
               // 鼠标经过车辆轨迹线
               tipHtml = trackTooltip(params);
@@ -352,15 +316,15 @@ export default function MapCharts(props: any) {
               areaColor: '#2D67C1',
               borderColor: '#093490',
               borderWidth: 3,
-              shadowBlur: 15,
+              shadowBlur: 5,
               shadowColor: 'rgb(58,115,192)',
-              shadowOffsetX: 7,
-              shadowOffsetY: 6,
+              shadowOffsetX: 2,
+              shadowOffsetY: 1,
             },
             emphasis: {
               areaColor: '#8dd7fc',
               borderWidth: 1.6,
-              shadowBlur: 25,
+              shadowBlur: 5,
             },
           },
           regions: [
@@ -387,7 +351,6 @@ export default function MapCharts(props: any) {
           geoIndex: 0,
           data: [], //车辆数据
         },
-
         {
           type: 'scatter', //猪场
           coordinateSystem: 'geo',
@@ -397,9 +360,6 @@ export default function MapCharts(props: any) {
           zlevel: 1,
           label: {
             show: false,
-            // color: '#fff',
-            // formatter: '{b}',
-            // position: [13, 18],
           },
           data: [
             {
@@ -417,7 +377,7 @@ export default function MapCharts(props: any) {
           ],
         },
         {
-          type: 'scatter', //可以用来添加车辆、猪只坐标点
+          type: 'scatter', //饲料厂
           coordinateSystem: 'geo',
           symbol: `image://${IMAGE_PATH}/screen/siliaochang.png`, // 自定义散点样式
           symbolSize: [25, 25], // 散点大小
@@ -561,7 +521,7 @@ export default function MapCharts(props: any) {
           type: 'scatter', //可以用来添加车辆、猪只坐标点
           coordinateSystem: 'geo',
           symbol: `image://${IMAGE_PATH}/screen/track_start.png`, // 自定义散点样式
-          symbolSize: [25, 35], // 散点大小
+          symbolSize: [30, 35], // 散点大小
           hoverAnimation: true,
           zlevel: 1,
           label: {
@@ -579,7 +539,7 @@ export default function MapCharts(props: any) {
           type: 'scatter', //可以用来添加车辆、猪只坐标点
           coordinateSystem: 'geo',
           symbol: `image://${IMAGE_PATH}/screen/track_end.png`, // 自定义散点样式
-          symbolSize: [25, 35], // 散点大小
+          symbolSize: [30, 35], // 散点大小
           hoverAnimation: true,
           zlevel: 1,
           label: {

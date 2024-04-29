@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-27 08:09:29
- * @LastEditTime: 2024-04-28 16:23:37
+ * @LastEditTime: 2024-04-29 11:36:11
  */
 import { apiPost, apiGet } from '@/utils/axiosFn';
 // 数据监控平台接口-全国
@@ -32,3 +32,12 @@ export const getTruckRoutePlanning = async (params: any) => {
 export const getRouteClassesStatistics = async (params: any) => {
   return await apiGet(`/logistics/bigPlatform/getRouteClassesStatistics`, params);
 };
+// 数据监控平台接口--承运商数量
+export const getCarrierTransportCapacity = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatform/getCarrierTransportCapacity`, params);
+};
+// 数据监控平台接口--车辆运行情况
+export const getVehicleTransportStatistics = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatform/getVehicleTransportStatistics`, params);
+};
+

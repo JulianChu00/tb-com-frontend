@@ -3,9 +3,9 @@
  * @Description: 盒子标题
  * @Autor: zsf
  * @Date: 2024-04-19 10:47:03
- * @LastEditTime: 2024-04-28 10:39:15
+ * @LastEditTime: 2024-04-29 14:31:58
  */
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import styles from './boxHeader.less';
 import { IMAGE_PATH } from '@/utils/common';
 import { Select } from 'antd';
@@ -13,11 +13,14 @@ import classNames from 'classnames';
 import { getOwnRoleRegionList } from '@/services/Common';
 const { Option } = Select;
 export default function BoxHeader(props: any) {
-  const { queryData ,sortType,setSortType} = props;
+  const { queryData ,
+    sortType,setSortType,//班次
+    currentDept, setCurrentDept,//承运商运力
+  } = props;
   const Component = {
     异常告警: <AbnormalAction queryData={queryData} />,
     '路线/班次跟踪': <RouteAction  queryData={queryData} setSortType={setSortType} sortType={sortType}/>,
-    承运商运力情况: <CarrierAction />,
+    承运商运力情况: <CarrierAction  currentDept={currentDept} setCurrentDept={setCurrentDept} queryData={queryData}/>,
   };
   const { title } = props;
   return (
@@ -102,25 +105,32 @@ function RouteAction(props: any) {
 }
 // 承运商运力情况操作
 function CarrierAction(props: any) {
+  const {currentDept, setCurrentDept,queryData}=props;
   const [deptList, setDeptList] = useState([]); //组织&部门列表
-  const [currentDept, setCurrentDept] = useState(''); //当前选中的大区
   // 获取当前登录人对应角色大区列表
   const getUserRegionList = () => {
     getOwnRoleRegionList().then((res: any) => {
       if (res.code == 200) {
         setDeptList(res.data || []);
-        setCurrentDept(res.data.length ? res.data[0].deptId : '');
       }
     });
   };
+  useEffect(() => {
+    getUserRegionList();
+  }, []);
+  // 切换部门
+  const handleChange=(value:string)=>{
+    setCurrentDept(value)
+    queryData(value)
+  }
   return (
     <div className={styles.carrierSelect}>
-      <Select style={{ width: '100%' }} value={currentDept}>
+      <Select style={{ width: '100%' }} allowClear={true} value={currentDept} onChange={handleChange}>
         {Array.isArray(deptList)
-          ? deptList.map((item) => {
+          ? deptList.map((item:any) => {
               return (
                 <Option key={item.deptId} value={item.deptId}>
-                  {item.deptName}{' '}
+                  {item.deptName}
                 </Option>
               );
             })

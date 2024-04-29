@@ -3,7 +3,7 @@
  * @Description:实时运单数据
  * @Autor: zsf
  * @Date: 2024-04-22 13:56:51
- * @LastEditTime: 2024-04-28 16:49:23
+ * @LastEditTime: 2024-04-29 17:25:32
  */
 import React, { useRef, useState, useEffect } from 'react';
 import BoxHeader from './components/BoxHeader';
@@ -15,14 +15,16 @@ import { Space, message } from 'antd';
 import { usePublish } from '@/utils/pubsubHook';
 import { getRealTimeWayBill, getVehicleLocation, getTruckRoutePlanning } from '@/services/Screen';
 import moment from 'moment';
+import { Loading } from '@/components/Loading';
+
 const iconNormalMap = {
-  猪只: 'yundan01.png',
+  生猪: 'yundan01.png',
   饲料: 'yundan02.png',
   食品: 'yundan03.png',
   物资: 'yundan04.png',
 };
 const iconWarnMap = {
-  猪只: 'yundan001.png',
+  生猪: 'yundan001.png',
   饲料: 'yundan002.png',
   食品: 'yundan003.png',
   物资: 'yundan004.png',
@@ -61,19 +63,24 @@ export default function RealTimeWaybill(props: any) {
   const dataContentDomRef = useRef(null);
   const content1Dom = useRef(null);
   const [dataList, setDataList] = useState([]);
+  const [loading, setLoading] = useState(true); //数据加载
 
   const queryData = () => {
     const params = {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      limitSize :20
     };
     getRealTimeWayBill(params).then((res: any) => {
       if (res.code === 200) {
-        setDataList(res.data);
-        // initTimer();
+        // 取前20条
+        setDataList(res.data.slice(0, 20));
+        setLoading(false);
+        initTimer();
       } else {
         message.error(res.msg || '获取实时数据失败');
         setDataList([]);
+        setLoading(false);
       }
     });
   };
@@ -92,6 +99,11 @@ export default function RealTimeWaybill(props: any) {
       queryData();
     }
   }, [dateRange, isOpenDatePanel]);
+  useEffect(() => {
+    return () => {
+      clearInterval(Timer);
+    };
+  }, []);
   const animation = () => {
     if (dataContentDomRef && content1Dom) {
       if (dataContentDomRef.current.scrollTop >= content1Dom.current.offsetHeight) {
@@ -114,15 +126,24 @@ export default function RealTimeWaybill(props: any) {
           ))}
         </div>
         <div className={styles.realTimeBillTableBody} ref={dataContentDomRef}>
-          <DataCont dataList={dataList} content1Dom={content1Dom} />
-          <DataCont dataList={dataList} content1Dom={content1Dom} />
+          <DataCont dataList={dataList} content1Dom={content1Dom} loading={loading} />
+          <DataCont dataList={dataList} content1Dom={content1Dom} loading={loading} />
         </div>
       </div>
     </div>
   );
 }
 function DataCont(props: any) {
-  const { dataList, content1Dom } = props;
+  const { dataList, content1Dom, loading } = props;
+
+  if (!dataList.length) {
+    return (
+      <div className={styles.realTimeBillTableCont} ref={content1Dom}>
+        <Loading show={loading} tip="载入中" />
+      </div>
+    );
+  }
+
   const publish = usePublish();
   // 改变地图渲染
   const handleChangeMap = (item: any) => {
@@ -149,9 +170,9 @@ function DataCont(props: any) {
       endPoint: item.endPoint,
     }).then((res: any) => {
       if (res.code === 200) {
-        const {routes,...rest}=res.data;
-        const {polyline,...rest2}=routes;
-        const new_polyline = JSON.parse(polyline);
+        const { routes, ...rest } = res.data;
+        const { polyline, ...rest2 } = routes;
+        const new_polyline = polyline ? JSON.parse(polyline) : [];
         let pl = [];
         //坐标解压（返回的点串坐标，通过前向差分进行压缩）
         var kr = 1000000;
@@ -173,14 +194,13 @@ function DataCont(props: any) {
             return {
               ...rest,
               coords: it,
-              routes:{...rest2},
-              plateNumber:item.plateNumber,
-              startPoint:item.startPoint,
-              endPoint:item.endPoint,
-              orderTypeDesc:item.orderTypeDesc,
-
+              routes: { ...rest2 },
+              plateNumber: item.plateNumber,
+              startPoint: item.startPoint,
+              endPoint: item.endPoint,
+              orderTypeDesc: item.orderTypeDesc,
             };
-          })
+          }),
         };
         publish('changeMapCharts', data);
       }
@@ -243,7 +263,7 @@ function DataCont(props: any) {
             style={{ color: item.isOnline ? '#FF2C2C' : '#fff' }}
           >
             <div style={{ width: '20%' }}>{item.plateNumber}</div>
-            <Space size='small' style={{ width: '15%' }} className={styles.goodItem} size="small">
+            <Space size="small" style={{ width: '15%' }} className={styles.goodItem} size="small">
               <img
                 src={
                   item.isOnline

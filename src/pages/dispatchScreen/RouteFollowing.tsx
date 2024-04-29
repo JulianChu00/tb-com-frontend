@@ -3,7 +3,7 @@
  * @Description:路线/班次跟踪
  * @Autor: zsf
  * @Date: 2024-04-22 16:11:14
- * @LastEditTime: 2024-04-28 11:38:28
+ * @LastEditTime: 2024-04-29 15:54:52
  */
 import React, { useEffect, useRef, useState } from 'react';
 import BoxHeader from './components/BoxHeader';
@@ -12,6 +12,7 @@ import { IMAGE_PATH } from '@/utils/common';
 import { Space, message } from 'antd';
 import { money2Thousandth } from '@/utils/utils';
 import { getRouteClassesStatistics } from '@/services/Screen';
+import { Loading } from '@/components/Loading';
 import moment from 'moment';
 let Timer;
 
@@ -19,6 +20,7 @@ export default function RouteFollowing(props: any) {
   const { dateRange, isOpenDatePanel } = props;
   const [dataList, setDataList] = useState([]);
   const [sortType, setSortType] = useState('vehicleCount'); //排序类型
+  const [loading, setLoading] = useState(true); //数据加载
   const dataContentDomRef = useRef(null);
   const content1Dom = useRef(null);
 
@@ -27,14 +29,17 @@ export default function RouteFollowing(props: any) {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
       sortType: type,
+      limitSize: 20,
     };
     getRouteClassesStatistics(params).then((res: any) => {
       if (res.code === 200) {
-        setDataList(res.data);
-        // initTimer();
+        setDataList(res.data.slice(0, 20));
+        setLoading(false);
+        initTimer();
       } else {
         message.error(res.msg || '获取实时数据失败');
         setDataList([]);
+        setLoading(false);
       }
     });
   };
@@ -43,6 +48,11 @@ export default function RouteFollowing(props: any) {
       queryData(sortType);
     }
   }, [dateRange, isOpenDatePanel]);
+  useEffect(() => {
+    return () => {
+      clearInterval(Timer);
+    };
+  }, []);
   const initTimer = () => {
     dataContentDomRef.current.onmouseover = () => {
       clearInterval(Timer);
@@ -71,14 +81,21 @@ export default function RouteFollowing(props: any) {
         queryData={queryData}
       />
       <div className={styles.routeTableBody} ref={dataContentDomRef}>
-        <DataCont dataList={dataList} content1Dom={content1Dom} />
-        <DataCont dataList={dataList} content1Dom={content1Dom} />
+        <DataCont dataList={dataList} content1Dom={content1Dom} loading={loading} />
+        <DataCont dataList={dataList} content1Dom={content1Dom} loading={loading} />
       </div>
     </div>
   );
 }
 function DataCont(props: any) {
-  const { dataList, content1Dom } = props;
+  const { dataList, content1Dom, loading } = props;
+  if (!dataList.length) {
+    return (
+      <div className={styles.routeTableContent} ref={content1Dom}>
+        <Loading show={loading} tip="载入中" />
+      </div>
+    );
+  }
 
   return (
     <div className={styles.routeTableContent} ref={content1Dom}>

@@ -3,21 +3,61 @@
  * @Description:车辆运行情况
  * @Autor: zsf
  * @Date: 2024-04-19 10:46:08
- * @LastEditTime: 2024-04-25 10:42:50
+ * @LastEditTime: 2024-04-29 15:33:23
  */
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import * as echarts from 'echarts';
 
 import BoxHeader from './components/BoxHeader';
 import styles from './index.less';
+import { getVehicleTransportStatistics } from '@/services/Screen';
+import moment from 'moment';
+import { Loading } from '@/components/Loading';
 
 export default function VehicleOperationBarchart(props: any) {
   const { dateRange, isOpenDatePanel } = props;
+  const [loading, setLoading] = useState(true); //
   const queryData = () => {
-    console.log('dateRange', dateRange);
-    initCharts();
+    const params = {
+      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
+      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+    };
+    getVehicleTransportStatistics(params).then((res: any) => {
+      if (res.code === 200) {
+        const data = res.data;
+        if (!data.length) {
+          setLoading(false);
+          return;
+        }
+        const newData = data[0].data;
+        const arr = newData.map((it: any) => it.orderTypeDesc);
+        const new_dataList = data.map((item: any) => {
+          return {
+            ...item,
+            data: item.data.map((it: any) => {
+              return {
+                ...it,
+                name: it.orderTypeDesc,
+                value: it.cnt,
+              };
+            }),
+            type: 'bar',
+            stack: 'total',
+            label: {
+              show: false,
+            },
+            barWidth: 10,
+            itemStyle: {
+              borderRadius: 50,
+            },
+          };
+        });
+        setLoading(false);
+        initCharts(arr, new_dataList);
+      }
+    });
   };
-  const initCharts = () => {
+  const initCharts = (yAxisData: any, dataList: any) => {
     const chartDom = document.getElementById('VehicleOperationBarchart');
     const myChart = echarts.init(chartDom);
     const option = {
@@ -33,7 +73,17 @@ export default function VehicleOperationBarchart(props: any) {
         },
         formatter: function (p) {
           return (
-            p.seriesName + ':' + 1234 + '<br>' + '环比：' + '+15%' + '<br>' + '同比：' + '-10' + '%'
+            p.seriesName +
+            '：' +
+            p.value +
+            '<br>' +
+            '环比：' +
+            p.data.radioM +
+            '%' +
+            '<br>' +
+            '同比：' +
+            p.data.radioY +
+            '%'
           );
         },
         extraCssText: 'box-shadow: 0 0 5px rgba(0, 0, 0, 0.1)',
@@ -60,7 +110,8 @@ export default function VehicleOperationBarchart(props: any) {
       },
       yAxis: {
         type: 'category',
-        data: ['物流货车', '冷链', '饲料', '拉猪'],
+        // data: ['物流货车', '冷链', '饲料', '拉猪'],
+        data: yAxisData,
         axisLine: {
           show: false,
         },
@@ -71,78 +122,65 @@ export default function VehicleOperationBarchart(props: any) {
           color: '#fff',
         },
       },
-      series: [
-        {
-          name: '待派车',
-          type: 'bar',
-          stack: 'total',
-          label: {
-            show: false,
-          },
-          barWidth: 8,
-          itemStyle: {
-            borderRadius: 50,
-          },
+      series: dataList,
+      // series: [
+      //   {
+      //     name: '待接单',
+      //     type: 'bar',
+      //     stack: 'total',
+      //     label: {
+      //       show: false,
+      //     },
+      //     barWidth: 8,
+      //     itemStyle: {
+      //       borderRadius: 50,
+      //     },
 
-          data: [320, 302, 301, 334, 390, 330, 320],
-        },
-        {
-          name: '已派未到',
-          type: 'bar',
-          stack: 'total',
+      //     data: [320, 302, 301, 334],
+      //   },
+      //   {
+      //     name: '待发车',
+      //     type: 'bar',
+      //     stack: 'total',
 
-          label: {
-            show: false,
-          },
-          barWidth: 8,
-          itemStyle: {
-            borderRadius: 50,
-          },
+      //     label: {
+      //       show: false,
+      //     },
+      //     barWidth: 8,
+      //     itemStyle: {
+      //       borderRadius: 50,
+      //     },
 
-          data: [120, 132, 101, 134, 90, 230, 210],
-        },
-        {
-          name: '装货中',
-          type: 'bar',
-          stack: 'total',
-          label: {
-            show: false,
-          },
-          barWidth: 10,
-          itemStyle: {
-            borderRadius: 50,
-          },
+      //     data: [120, 132, 101, 134],
+      //   },
+      //   {
+      //     name: '进行中',
+      //     type: 'bar',
+      //     stack: 'total',
+      //     label: {
+      //       show: false,
+      //     },
+      //     barWidth: 10,
+      //     itemStyle: {
+      //       borderRadius: 50,
+      //     },
 
-          data: [220, 182, 191, 234, 290, 330, 310],
-        },
-        {
-          name: '运输中',
-          type: 'bar',
-          stack: 'total',
-          label: {
-            show: false,
-          },
-          barWidth: 8,
-          itemStyle: {
-            borderRadius: 50,
-          },
-
-          data: [150, 212, 201, 154, 190, 330, 410],
-        },
-        {
-          name: '已完成',
-          type: 'bar',
-          stack: 'total',
-          label: {
-            show: false,
-          },
-          barWidth: 8,
-          itemStyle: {
-            borderRadius: 50,
-          },
-          data: [820, 832, 901, 934, 1290, 1330, 1320],
-        },
-      ],
+      //     data: [220, 182, 191, 234],
+      //   },
+      //   {
+      //     name: '已完成',
+      //     type: 'bar',
+      //     stack: 'total',
+      //     label: {
+      //       show: false,
+      //     },
+      //     barWidth: 8,
+      //     itemStyle: {
+      //       borderRadius: 50,
+      //     },
+      //     data: [150, 212, 201, 154],
+      //   },
+      // ],
     };
 
     option && myChart.setOption(option);
@@ -156,7 +194,13 @@ export default function VehicleOperationBarchart(props: any) {
   return (
     <div className={styles.vehicleOperationBarchartWarp}>
       <BoxHeader title="车辆运行情况" />
-      <div className={styles.barChartContent} id="VehicleOperationBarchart"></div>
+      {loading ? (
+        <div className={styles.barChartContent}>
+          <Loading tip="加载中" show={loading} />
+        </div>
+      ) : (
+        <div className={styles.barChartContent} id="VehicleOperationBarchart"></div>
+      )}
     </div>
   );
 }

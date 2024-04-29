@@ -1,9 +1,9 @@
 /*
  * @fileTile:
- * @Description:
+ * @Description::
  * @Autor: zsf
  * @Date: 2024-04-24 10:27:07
- * @LastEditTime: 2024-04-28 16:53:20
+ * @LastEditTime: 2024-04-29 17:02:34
  */
 import _ from 'lodash';
 import { IMAGE_PATH } from '@/utils/common';
@@ -18,15 +18,25 @@ export const showCarCode = (carCode: string) => {
 
 // 地图鼠标经过省份tooltip
 export function provinceTooltip(params: any) {
+  const { data } = params;
+  const {
+    carrierNum,
+    carNum,
+    onlineVehicle,
+    availableVehicle,
+    completedTransport,
+    totalMileage,
+    totalWarnTimes,
+  } = data;
   let imgHtmlStr = `<img src="${IMAGE_PATH}/screen/dingwei.png" style="width:20px;height:20px;margin-top:-3px" />`;
   const provinceName = _.get(params, 'data.area', '');
-  const carrierNum = _.get(params, 'data.carrierNum', 0);
-  const carNum = _.get(params, 'data.carNum', 0);
-  const availableVehicle = _.get(params, 'data.availableVehicle', 0);
-  const onlineVehicle = _.get(params, 'data.onlineVehicle', 0);
-  const completedTransport = _.get(params, 'data.completedTransport', 0);
-  const totalMileage = _.get(params, 'data.totalMileage', 0);
-  const totalWarnTimes = _.get(params, 'data.totalWarnTimes', 0);
+  const new_carrierNum = carrierNum || '暂无';
+  const new_carNum = carNum || '暂无';
+  const new_onlineVehicle = onlineVehicle || '暂无';
+  const new_availableVehicle = availableVehicle || '暂无';
+  const new_completedTransport = completedTransport || '暂无';
+  const new_totalMileage = totalMileage ? totalMileage.toFixed(2) : '暂无';
+  const new_totalWarnTimes = totalWarnTimes || '暂无';
 
   let tipHtml = '';
   tipHtml =
@@ -42,57 +52,57 @@ export function provinceTooltip(params: any) {
     '<div style="color:#fff;font-size:14px;">' +
     '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
     '</i>' +
-    '承运商数量：' +
+    '承运商数量:' +
     '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
-    carrierNum +
+    new_carrierNum +
     '</span>' +
     '</div>' +
     '<div style="color:#fff;font-size:14px;">' +
     '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
     '</i>' +
-    '车辆数量：' +
+    '车辆数量:' +
     '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
-    carNum +
+    new_carNum +
     '</span>' +
     '</div>' +
     '<div style="color:#fff;font-size:14px;">' +
     '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
     '</i>' +
-    '可用车辆：' +
+    '可用车辆:' +
     '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
-    availableVehicle +
+    new_availableVehicle +
     '</span>' +
     '</div>' +
     '<div style="color:#fff;font-size:14px;">' +
     '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
     '</i>' +
-    '在途车辆：' +
+    '在途车辆:' +
     '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
-    onlineVehicle +
+    new_onlineVehicle +
     '</span>' +
     '</div>' +
     '<div style="color:#fff;font-size:14px;">' +
     '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
     '</i>' +
-    '已完成运单：' +
+    '已完成运单:' +
     '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
-    completedTransport +
+    new_completedTransport +
     '</span>' +
     '</div>' +
     '<div style="color:#fff;font-size:14px;">' +
     '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
     '</i>' +
-    '总里程(KM)' +
+    '总里程(KM):' +
     '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
-    totalMileage +
+    new_totalMileage +
     '</span>' +
     '</div>' +
     '<div style="color:#fff;font-size:14px;">' +
     '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
     '</i>' +
-    '总报警次数' +
+    '总报警次数:' +
     '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
-    totalWarnTimes +
+    new_totalWarnTimes +
     '</span>' +
     '</div>' +
     '</div>' +
@@ -162,20 +172,21 @@ export function vehicleTooltip(params: any) {
 }
 // 鼠标经过地图上的轨迹tooltip
 export function trackTooltip(params: any) {
-  const plateNumber=_.get(params,'data.plateNumber','暂无车牌号');
-  const startPoint=_.get(params,'data.startPoint','暂无');
-  const endPoint=_.get(params,'data.endPoint','暂无');
-  const naviagtionMileage=_.get(params,'data.naviagtionMileage',0);
-  const orderTypeDesc=_.get(params,'data.orderTypeDesc','');
-  const settleMileage=_.get(params,'data.settleMileage',0);
-  const weight=_.get(params,'data.weight',0);
-  const deliveryDate=_.get(params,'data.deliveryDate','-');
-  const new_deliveryDate=deliveryDate?moment(deliveryDate).format('YYYY/MM/DD HH:mm'):''
+  const {data}=params;
+  const {naviagtionMileage,settleMileage,weight,deliveryDate}=data
+  const plateNumber = _.get(params, 'data.plateNumber', '暂无车牌号');
+  const startPoint = _.get(params, 'data.startPoint', '黄冈市黄梅县发展一路与振兴大道交叉路口往西南约210米');
+  const endPoint = _.get(params, 'data.endPoint', ' 湖北省黄冈市蕲春县湖北省黄冈市蕲春县青石镇文楼村');
+  const new_naviagtionMileage =naviagtionMileage?naviagtionMileage.toFixed(2):'暂无';
+  const orderTypeDesc = _.get(params, 'data.orderTypeDesc', '');
+  const new_settleMileage =settleMileage?settleMileage.toFixed(2):'暂无';
+  const new_weight =weight?weight.toFixed(2):'暂无';
+  const new_deliveryDate = deliveryDate ? moment(deliveryDate).format('YYYY/MM/DD HH:mm') : '';
 
   const pointData = [endPoint];
   let pointHtmlString = pointData
     .map((it) => {
-      return `<div>
+      return `<div style="white-space: break-spaces;display:flex;align-items:center;">
   <img src="${IMAGE_PATH}/screen/point.png" style="width: 8px;margin-top:-3px "/>
   <span>${it}</span>
   </div>`;
@@ -184,15 +195,15 @@ export function trackTooltip(params: any) {
   let imgHtmlStr = `<img src="${IMAGE_PATH}/screen/dingwei.png" style="width:20px;height:20px;margin-top:-3px" />`;
   let tipHtml = '';
   tipHtml =
-    '<div style="height:auto;background:rgba(0, 25, 52, 0.5);border:1px solid #0071D1;border-radius:4px;padding:20px 15px;">' +
+    '<div style="width:400px;height:auto;background:rgba(0, 25, 52, 0.5);border:1px solid #0071D1;border-radius:4px;padding:20px 15px;">' +
     '<div style="width:100%;height:40px;border-radius:8px">' +
     imgHtmlStr +
     '<span style="margin-left:5px;color:#fff;font-size:16px;">' +
     plateNumber +
     '</span>' +
     '</div>' +
-    '<div style="width:100%;height:80px;color:#fff;border-radius:8px;background:rgba(255,255,255,0.3);backdrop-filter:blur(8.16px);display:flex;align-items:center;padding:0 14px">' +
-    '<div>' +
+    '<div style="width:100%;padding:5px;color:#fff;border-radius:8px;background:rgba(255,255,255,0.3);backdrop-filter:blur(8.16px);display:flex;align-items:center;padding:0 14px">' +
+    '<div style="width: calc((100% - 25px) / 2);white-space: break-spaces;">' +
     startPoint +
     '</div>' +
     '<div style="position:relative;width:25px;height:2px;background:#4AB5FF;margin:0 5px">' +
@@ -208,7 +219,7 @@ export function trackTooltip(params: any) {
     '</i>' +
     '导航里程(km)：' +
     '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
-    naviagtionMileage +
+    new_naviagtionMileage +
     '</span>' +
     '</div>' +
     '<div style="color:#fff;font-size:14px;">' +
@@ -216,7 +227,7 @@ export function trackTooltip(params: any) {
     '</i>' +
     '行驶里程(km)：' +
     '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
-    settleMileage +
+    new_settleMileage +
     '</span>' +
     '</div>' +
     '<div style="color:#fff;font-size:14px;">' +
@@ -224,8 +235,10 @@ export function trackTooltip(params: any) {
     '</i>' +
     '货物/重量：' +
     '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
-    orderTypeDesc+'/'+
-    weight+'吨' +
+    orderTypeDesc +
+    '/' +
+    new_weight +
+    '吨' +
     '</span>' +
     '</div>' +
     '<div style="color:#fff;font-size:14px;">' +
@@ -233,7 +246,7 @@ export function trackTooltip(params: any) {
     '</i>' +
     '预计到达时间：' +
     '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
-    new_deliveryDate+
+    new_deliveryDate +
     '</span>' +
     '</div>' +
     '</div>' +
