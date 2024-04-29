@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-04-27 17:39:05
+ * @LastEditTime: 2024-04-28 16:49:28
  */
 import React, { useEffect, useRef, useState } from 'react';
 import china from './China.json';
@@ -74,18 +74,18 @@ export default function MapCharts(props: any) {
   };
   // 车辆数据热力图
   const setCarNum = (dataList: any, topNumber: number) => {
-    const hasCarNumData=dataList.filter((it:any)=>it.carNum>0);
-    const dataName=hasCarNumData.map((it:any)=>it.area)
+    const hasCarNumData = dataList.filter((it: any) => it.carNum > 0);
+    const dataName = hasCarNumData.map((it: any) => it.area);
     // 从china数组对象中找到名称属于dataName里面的数据并且取出properties.cp
     const data = china.features.filter((it: any) => {
       return dataName.includes(it.properties.name);
     });
-    const regionData=data.map((it)=>{
+    const regionData = data.map((it) => {
       return {
         name: it.properties.name,
         value: it.properties.cp,
-      }
-    })
+      };
+    });
     let series = [
       {
         name: '车辆数据',
@@ -116,7 +116,7 @@ export default function MapCharts(props: any) {
             color: '#fff',
           },
         },
-        data:regionData
+        data: regionData,
       },
       ...option.series,
     ];
@@ -205,7 +205,7 @@ export default function MapCharts(props: any) {
           series,
         };
         option = new_option;
-        console.log(new_option,'new_option')
+        console.log(new_option, 'new_option');
         // setOption(new_option);
         myChart?.setOption({
           ...new_option,
@@ -307,8 +307,11 @@ export default function MapCharts(props: any) {
             // 经过标记点
             tipHtml = vehicleTooltip(params);
           } else if (componentSubType === 'lines') {
-            // 鼠标经过标记线
-            tipHtml = trackTooltip(params);
+            console.log(params, 'params');
+            if (params.seriesName === '车辆轨迹') {
+              // 鼠标经过车辆轨迹线
+              tipHtml = trackTooltip(params);
+            }
           }
           return tipHtml;
         },
@@ -384,7 +387,7 @@ export default function MapCharts(props: any) {
           geoIndex: 0,
           data: [], //车辆数据
         },
-     
+
         {
           type: 'scatter', //猪场
           coordinateSystem: 'geo',
@@ -504,10 +507,10 @@ export default function MapCharts(props: any) {
     // 找到data中最后一个点
     let new_series = option.series;
     // 判断new_series中是否有车辆轨迹
-    let hasCarRoute = new_series.filter((it) => it.name === '轨迹').length > 0;
+    let hasCarRoute = new_series.filter((it) => it.name === '车辆轨迹').length > 0;
     if (hasCarRoute) {
       new_series = option.series.map((it) => {
-        if (it.name === '轨迹') {
+        if (it.name === '车辆轨迹') {
           return {
             ...it,
             data: data,
@@ -539,7 +542,7 @@ export default function MapCharts(props: any) {
     } else {
       new_series.push(
         {
-          name: '轨迹',
+          name: '车辆轨迹',
           type: 'lines',
           zlevel: 6,
           lineStyle: {

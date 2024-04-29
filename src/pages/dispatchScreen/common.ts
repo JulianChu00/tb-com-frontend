@@ -3,10 +3,11 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-24 10:27:07
- * @LastEditTime: 2024-04-27 11:16:14
+ * @LastEditTime: 2024-04-28 16:53:20
  */
 import _ from 'lodash';
 import { IMAGE_PATH } from '@/utils/common';
+import moment from 'moment';
 // 车牌号显示 苏A•12345
 export const showCarCode = (carCode: string) => {
   if (!carCode) return;
@@ -161,7 +162,17 @@ export function vehicleTooltip(params: any) {
 }
 // 鼠标经过地图上的轨迹tooltip
 export function trackTooltip(params: any) {
-  const pointData = ['蚌埠一场', '蚌埠二场', '蚌埠三场'];
+  const plateNumber=_.get(params,'data.plateNumber','暂无车牌号');
+  const startPoint=_.get(params,'data.startPoint','暂无');
+  const endPoint=_.get(params,'data.endPoint','暂无');
+  const naviagtionMileage=_.get(params,'data.naviagtionMileage',0);
+  const orderTypeDesc=_.get(params,'data.orderTypeDesc','');
+  const settleMileage=_.get(params,'data.settleMileage',0);
+  const weight=_.get(params,'data.weight',0);
+  const deliveryDate=_.get(params,'data.deliveryDate','-');
+  const new_deliveryDate=deliveryDate?moment(deliveryDate).format('YYYY/MM/DD HH:mm'):''
+
+  const pointData = [endPoint];
   let pointHtmlString = pointData
     .map((it) => {
       return `<div>
@@ -173,16 +184,16 @@ export function trackTooltip(params: any) {
   let imgHtmlStr = `<img src="${IMAGE_PATH}/screen/dingwei.png" style="width:20px;height:20px;margin-top:-3px" />`;
   let tipHtml = '';
   tipHtml =
-    '<div style="width:284px;height:auto;background:rgba(0, 25, 52, 0.5);border:1px solid #0071D1;border-radius:4px;padding:20px 15px;">' +
+    '<div style="height:auto;background:rgba(0, 25, 52, 0.5);border:1px solid #0071D1;border-radius:4px;padding:20px 15px;">' +
     '<div style="width:100%;height:40px;border-radius:8px">' +
     imgHtmlStr +
     '<span style="margin-left:5px;color:#fff;font-size:16px;">' +
-    params.name +
+    plateNumber +
     '</span>' +
     '</div>' +
     '<div style="width:100%;height:80px;color:#fff;border-radius:8px;background:rgba(255,255,255,0.3);backdrop-filter:blur(8.16px);display:flex;align-items:center;padding:0 14px">' +
     '<div>' +
-    '蚌埠' +
+    startPoint +
     '</div>' +
     '<div style="position:relative;width:25px;height:2px;background:#4AB5FF;margin:0 5px">' +
     '<div style="position:absolute;top:-3px;right:0;width:6px;height:2px;background:#4AB5FF;transform:rotate(45deg)"></div>' +
@@ -197,7 +208,7 @@ export function trackTooltip(params: any) {
     '</i>' +
     '导航里程(km)：' +
     '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
-    23 +
+    naviagtionMileage +
     '</span>' +
     '</div>' +
     '<div style="color:#fff;font-size:14px;">' +
@@ -205,7 +216,7 @@ export function trackTooltip(params: any) {
     '</i>' +
     '行驶里程(km)：' +
     '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
-    23 +
+    settleMileage +
     '</span>' +
     '</div>' +
     '<div style="color:#fff;font-size:14px;">' +
@@ -213,7 +224,8 @@ export function trackTooltip(params: any) {
     '</i>' +
     '货物/重量：' +
     '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
-    '饲料/32吨' +
+    orderTypeDesc+'/'+
+    weight+'吨' +
     '</span>' +
     '</div>' +
     '<div style="color:#fff;font-size:14px;">' +
@@ -221,7 +233,7 @@ export function trackTooltip(params: any) {
     '</i>' +
     '预计到达时间：' +
     '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
-    '2023/2/13 12:23' +
+    new_deliveryDate+
     '</span>' +
     '</div>' +
     '</div>' +

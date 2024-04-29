@@ -3,7 +3,7 @@
  * @Description:实时运单数据
  * @Autor: zsf
  * @Date: 2024-04-22 13:56:51
- * @LastEditTime: 2024-04-28 16:24:32
+ * @LastEditTime: 2024-04-28 16:49:23
  */
 import React, { useRef, useState, useEffect } from 'react';
 import BoxHeader from './components/BoxHeader';
@@ -149,19 +149,18 @@ function DataCont(props: any) {
       endPoint: item.endPoint,
     }).then((res: any) => {
       if (res.code === 200) {
-        console.log(res,'dsdsds')
-
-        return
-        const polyline = JSON.parse(res.data.polyline);
+        const {routes,...rest}=res.data;
+        const {polyline,...rest2}=routes;
+        const new_polyline = JSON.parse(polyline);
         let pl = [];
         //坐标解压（返回的点串坐标，通过前向差分进行压缩）
         var kr = 1000000;
-        for (var i = 2; i < polyline.length; i++) {
-          polyline[i] = Number(polyline[i - 2]) + Number(polyline[i]) / kr;
+        for (var i = 2; i < new_polyline.length; i++) {
+          new_polyline[i] = Number(new_polyline[i - 2]) + Number(new_polyline[i]) / kr;
         }
         //将解压后的坐标放入点串数组pl中
-        for (var i = 0; i < polyline.length; i += 2) {
-          pl.push([polyline[i + 1], polyline[i]]);
+        for (var i = 0; i < new_polyline.length; i += 2) {
+          pl.push([new_polyline[i + 1], new_polyline[i]]);
         }
         // 把一维数组分割成二维数组，并且二维数组中第一个元素等于
         var new_pl = [];
@@ -172,9 +171,16 @@ function DataCont(props: any) {
           type: 'route',
           data: new_pl.map((it) => {
             return {
+              ...rest,
               coords: it,
+              routes:{...rest2},
+              plateNumber:item.plateNumber,
+              startPoint:item.startPoint,
+              endPoint:item.endPoint,
+              orderTypeDesc:item.orderTypeDesc,
+
             };
-          }),
+          })
         };
         publish('changeMapCharts', data);
       }
