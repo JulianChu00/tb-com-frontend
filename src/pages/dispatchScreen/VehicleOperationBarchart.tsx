@@ -3,7 +3,7 @@
  * @Description:车辆运行情况
  * @Autor: zsf
  * @Date: 2024-04-19 10:46:08
- * @LastEditTime: 2024-04-29 18:50:09
+ * @LastEditTime: 2024-04-29 19:08:47
  */
 import React, { useEffect, useState } from 'react';
 import * as echarts from 'echarts';
@@ -18,7 +18,7 @@ export default function VehicleOperationBarchart(props: any) {
   const { dateRange, isOpenDatePanel } = props;
   const [loading, setLoading] = useState(true); //
   const queryData = () => {
-    setLoading(true)
+    setLoading(true);
     const params = {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
@@ -33,9 +33,10 @@ export default function VehicleOperationBarchart(props: any) {
         const newData = data[0].data;
         const arr = newData.map((it: any) => it.orderTypeDesc);
         const new_dataList = data.map((item: any) => {
+          const new_data = item.data.reverse();
           return {
             ...item,
-            data: item.data.map((it: any) => {
+            data: new_data.map((it: any) => {
               return {
                 ...it,
                 name: it.orderTypeDesc,
@@ -53,8 +54,9 @@ export default function VehicleOperationBarchart(props: any) {
             },
           };
         });
+        // 将arr和new_dataList颠倒
         setLoading(false);
-        initCharts(arr, new_dataList);
+        initCharts(arr.reverse(), new_dataList);
       }
     });
   };

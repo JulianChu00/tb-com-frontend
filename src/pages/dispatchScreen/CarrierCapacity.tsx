@@ -25,6 +25,7 @@ export default function CarrierCapacity(props: any) {
     clearInterval(Timer);
 
     setLoading(true);
+    setDataList([])
     const params = {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),

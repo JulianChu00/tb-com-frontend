@@ -3,7 +3,7 @@
  * @Description:各节点车辆数据
  * @Autor: zsf
  * @Date: 2024-04-23 11:11:59
- * @LastEditTime: 2024-04-29 18:51:57
+ * @LastEditTime: 2024-04-29 19:08:28
  */
 import React, { useEffect, useState } from 'react';
 import _ from 'lodash';
@@ -61,6 +61,7 @@ export default function CarNodeData(props: any) {
 
   const queryData = () => {
     setLoading(true);
+    setCarNodeData([]);
     const params = {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),

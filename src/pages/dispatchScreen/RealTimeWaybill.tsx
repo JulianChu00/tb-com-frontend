@@ -67,6 +67,9 @@ export default function RealTimeWaybill(props: any) {
 
   const queryData = () => {
     setLoading(true);
+    setDataList([])
+    clearInterval(Timer);
+
     const params = {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
