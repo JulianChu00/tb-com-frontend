@@ -669,7 +669,7 @@ export default function MapCharts(props: any) {
         </div>
       </div>
       {/* 底部节点车辆数据 */}
-      <CarNodeData />
+      <CarNodeData  dateRange={dateRange} isOpenDatePanel={isOpenDatePanel}/>
     </div>
   );
 }

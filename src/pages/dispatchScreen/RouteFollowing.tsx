@@ -3,7 +3,7 @@
  * @Description:路线/班次跟踪
  * @Autor: zsf
  * @Date: 2024-04-22 16:11:14
- * @LastEditTime: 2024-04-29 15:54:52
+ * @LastEditTime: 2024-04-29 18:38:38
  */
 import React, { useEffect, useRef, useState } from 'react';
 import BoxHeader from './components/BoxHeader';
@@ -25,6 +25,9 @@ export default function RouteFollowing(props: any) {
   const content1Dom = useRef(null);
 
   const queryData = (type: string) => {
+    clearInterval(Timer);
+    setLoading(true);
+
     const params = {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
@@ -105,7 +108,9 @@ function DataCont(props: any) {
             <Space className={styles.routeFollowAddressWarp} title={item.route}>
               <div className={styles.leftIconWarp}>
                 <img className={styles.headerIcon} src={`${IMAGE_PATH}/screen/bc01.png`} />
-                <span className={styles.leftIndex}>{index + 1}</span>
+                <span className={styles.leftIndex} style={{ left: index < 9 ? '6px' : '3px' }}>
+                  {index + 1}
+                </span>
               </div>
               <img className={styles.headerIcon} src={`${IMAGE_PATH}/screen/duoyun.png`} />
               <span>{item.startPoint}</span>

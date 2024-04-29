@@ -40,4 +40,7 @@ export const getCarrierTransportCapacity = async (params: any) => {
 export const getVehicleTransportStatistics = async (params: any) => {
   return await apiGet(`/logistics/bigPlatform/getVehicleTransportStatistics`, params);
 };
-
+// 数据监控平台接口--车辆节点数据
+export const getTransportNodeStatistics = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatform/getTransportNodeStatistics`, params);
+};

@@ -66,10 +66,11 @@ export default function RealTimeWaybill(props: any) {
   const [loading, setLoading] = useState(true); //数据加载
 
   const queryData = () => {
+    setLoading(true);
     const params = {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
-      limitSize :20
+      limitSize: 20,
     };
     getRealTimeWayBill(params).then((res: any) => {
       if (res.code === 200) {

@@ -3,7 +3,7 @@
  * @Description:车辆运行情况
  * @Autor: zsf
  * @Date: 2024-04-19 10:46:08
- * @LastEditTime: 2024-04-29 15:33:23
+ * @LastEditTime: 2024-04-29 18:50:09
  */
 import React, { useEffect, useState } from 'react';
 import * as echarts from 'echarts';
@@ -18,6 +18,7 @@ export default function VehicleOperationBarchart(props: any) {
   const { dateRange, isOpenDatePanel } = props;
   const [loading, setLoading] = useState(true); //
   const queryData = () => {
+    setLoading(true)
     const params = {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),

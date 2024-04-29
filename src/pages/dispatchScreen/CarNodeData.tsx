@@ -3,15 +3,18 @@
  * @Description:各节点车辆数据
  * @Autor: zsf
  * @Date: 2024-04-23 11:11:59
- * @LastEditTime: 2024-04-28 10:43:12
+ * @LastEditTime: 2024-04-29 18:51:57
  */
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import _ from 'lodash';
 import BoxHeader from './components/BoxHeader';
 import styles from './index.less';
 import { IMAGE_PATH } from '@/utils/common';
 import { Space } from 'antd';
+import { getTransportNodeStatistics } from '@/services/Screen';
 import classNames from 'classnames';
+import moment from 'moment';
+import { Loading } from '@/components/Loading';
 
 const colProps = {
   xs: 1,
@@ -37,69 +40,61 @@ if (WindowInnerWidth < 576) {
 } else {
   columnsNum = colProps.xxl;
 }
-// 车辆节点数据
-const carNodeData = [
-  {
-    node: '订单',
-    number: 1234,
-    icon: 'icon01.png',
-  },
-  {
-    node: '运单',
-    number: 234,
-    icon: 'icon02.png',
-  },
-  {
-    node: '接单',
-    number: 400,
-    icon: 'icon03.png',
-  },
-  {
-    node: '发车',
-    number: 343,
-    icon: 'icon04.png',
-  },
-  {
-    node: '到场',
-    number: 1234,
-    icon: 'icon05.png',
-  },
-  {
-    node: '开始装货',
-    number: 1234,
-    icon: 'icon06.png',
-  },
-  {
-    node: '完成装货',
-    number: 1234,
-    icon: 'icon07.png',
-  },
-  {
-    node: '离场',
-    number: 1234,
-    icon: 'icon08.png',
-  },
-  {
-    node: '运输途中',
-    number: 1234,
-    icon: 'icon09.png',
-  },
-  {
-    node: '客户签收',
-    number: 1234,
-    icon: 'icon10.png',
-  },
-  {
-    node: '运费结算',
-    number: 1234,
-    icon: 'icon11.png',
-  },
+const nodeList = [
+  '订单',
+  '运单',
+  '接单',
+  '发车',
+  '到场',
+  '开始装货',
+  '完成装货',
+  '离场',
+  '运输途中',
+  '客户签收',
+  '运费结算',
 ];
-export default function CarNodeData() {
+
+export default function CarNodeData(props: any) {
+  const { dateRange, isOpenDatePanel } = props;
+  const [carNodeData, setCarNodeData] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const queryData = () => {
+    setLoading(true);
+    const params = {
+      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
+      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+    };
+    getTransportNodeStatistics(params).then((res: any) => {
+      if (res.code === 200) {
+        const new_data = res.data.map((item: any) => {
+          return {
+            ...item,
+            name: nodeList[item.sort],
+            icon: `icon${item.sort}.png`,
+          };
+        });
+        setCarNodeData(new_data);
+        setLoading(false);
+      } else {
+        setCarNodeData([]);
+        setLoading(false);
+      }
+    });
+  };
+  useEffect(() => {
+    if (!isOpenDatePanel) {
+      queryData();
+    }
+  }, [dateRange, isOpenDatePanel]);
+
   const rowsArrList = _.chunk(carNodeData, columnsNum);
   return (
     <div className={styles.contentBottom}>
       <BoxHeader title="物流可视化（各节点车辆数据）" />
+      <div className={styles.bottomRowWarp}>
+        <Loading tip="加载中" show={loading} />
+      </div>
       {rowsArrList.map((item: any, index: number) => {
         const newItem = index % 2 === 0 ? item : _.reverse(item);
         return (
@@ -107,7 +102,7 @@ export default function CarNodeData() {
             {newItem.map((it: any, i: number) => {
               return (
                 <div
-                key={i}
+                  key={i}
                   className={styles.bottomColItem}
                   style={{ width: `calc(100% / ${newItem.length})` }}
                 >
@@ -115,8 +110,8 @@ export default function CarNodeData() {
                     <img src={`${IMAGE_PATH}/screen/${it.icon}`} />
                   </div>
                   <div>
-                    <div className={styles.nodeName}>{it.node}</div>
-                    <div className={styles.nodeNumber}>{it.number}</div>
+                    <div className={styles.nodeName}>{it.name}</div>
+                    <div className={styles.nodeNumber}>{it.total}</div>
                   </div>
                   <div
                     style={{

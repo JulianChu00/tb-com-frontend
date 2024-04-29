@@ -3,7 +3,7 @@
  * @Description:承运商运力情况
  * @Autor: zsf
  * @Date: 2024-04-23 09:13:27
- * @LastEditTime: 2024-04-29 17:25:54
+ * @LastEditTime: 2024-04-29 18:31:08
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
@@ -22,17 +22,20 @@ export default function CarrierCapacity(props: any) {
   const [loading, setLoading] = useState(true); //数据加载
 
   const queryData = (deptNo: string) => {
+    clearInterval(Timer);
+
+    setLoading(true);
     const params = {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
       deptNo,
-      limitSize :20
+      limitSize: 20,
     };
     getCarrierTransportCapacity(params).then((res: any) => {
       if (res.code === 200) {
         setDataList(res.data);
         setLoading(false);
-        initTimer()
+        initTimer();
       } else {
         setDataList([]);
         setLoading(false);

@@ -3,7 +3,7 @@
  * @Description::
  * @Autor: zsf
  * @Date: 2024-04-24 10:27:07
- * @LastEditTime: 2024-04-29 17:02:34
+ * @LastEditTime: 2024-04-29 18:22:31
  */
 import _ from 'lodash';
 import { IMAGE_PATH } from '@/utils/common';
@@ -19,6 +19,8 @@ export const showCarCode = (carCode: string) => {
 // 地图鼠标经过省份tooltip
 export function provinceTooltip(params: any) {
   const { data } = params;
+  if (!data) return '';
+
   const {
     carrierNum,
     carNum,
@@ -33,7 +35,7 @@ export function provinceTooltip(params: any) {
   const new_carrierNum = carrierNum || '暂无';
   const new_carNum = carNum || '暂无';
   const new_onlineVehicle = onlineVehicle || '暂无';
-  const new_availableVehicle = availableVehicle || '暂无';
+  const new_availableVehicle = availableVehicle>0?availableVehicle :'暂无';
   const new_completedTransport = completedTransport || '暂无';
   const new_totalMileage = totalMileage ? totalMileage.toFixed(2) : '暂无';
   const new_totalWarnTimes = totalWarnTimes || '暂无';
@@ -172,15 +174,23 @@ export function vehicleTooltip(params: any) {
 }
 // 鼠标经过地图上的轨迹tooltip
 export function trackTooltip(params: any) {
-  const {data}=params;
-  const {naviagtionMileage,settleMileage,weight,deliveryDate}=data
+  const { data } = params;
+  const { naviagtionMileage, settleMileage, weight, deliveryDate } = data;
   const plateNumber = _.get(params, 'data.plateNumber', '暂无车牌号');
-  const startPoint = _.get(params, 'data.startPoint', '黄冈市黄梅县发展一路与振兴大道交叉路口往西南约210米');
-  const endPoint = _.get(params, 'data.endPoint', ' 湖北省黄冈市蕲春县湖北省黄冈市蕲春县青石镇文楼村');
-  const new_naviagtionMileage =naviagtionMileage?naviagtionMileage.toFixed(2):'暂无';
+  const startPoint = _.get(
+    params,
+    'data.startPoint',
+    '黄冈市黄梅县发展一路与振兴大道交叉路口往西南约210米',
+  );
+  const endPoint = _.get(
+    params,
+    'data.endPoint',
+    ' 湖北省黄冈市蕲春县湖北省黄冈市蕲春县青石镇文楼村',
+  );
+  const new_naviagtionMileage = naviagtionMileage ? naviagtionMileage.toFixed(2) : '暂无';
   const orderTypeDesc = _.get(params, 'data.orderTypeDesc', '');
-  const new_settleMileage =settleMileage?settleMileage.toFixed(2):'暂无';
-  const new_weight =weight?weight.toFixed(2):'暂无';
+  const new_settleMileage = settleMileage ? settleMileage.toFixed(2) : '暂无';
+  const new_weight = weight ? weight.toFixed(2) : '暂无';
   const new_deliveryDate = deliveryDate ? moment(deliveryDate).format('YYYY/MM/DD HH:mm') : '';
 
   const pointData = [endPoint];
