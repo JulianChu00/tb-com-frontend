@@ -4,7 +4,7 @@ import styles from '../index.less';
 import { Progress } from 'antd';
 
 export default function PieCharts(props: any) {
-  const {percent}=props;
+  const { percent } = props;
   return (
     <Progress
       className={styles.devicePieCharts}
@@ -17,7 +17,7 @@ export default function PieCharts(props: any) {
       width={80}
       strokeWidth={15}
       percent={percent}
-      trailColor="#5f9883"
+      trailColor="#276078"
     />
   );
 }

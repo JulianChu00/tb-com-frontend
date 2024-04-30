@@ -32,14 +32,14 @@ export const fixMenuItem = (data: MenuDataItem[]) => {
       component: './PageIndex',
       hideInMenu: true,
     },
-    {
-      path: '/dispatchScreen',
-      hideInMenu: true,
-      name: '大屏',
-      component: './dispatchScreen/Index',
-    layout: false,
+    // {
+    //   path: '/dispatchScreen',
+    //   hideInMenu: true,
+    //   name: '大屏',
+    //   component: './dispatchScreen/Index',
+    // layout: false,
 
-    },
+    // },
     {
       path: '/logistics/order',
       redirect: '/logistics/order/list',
