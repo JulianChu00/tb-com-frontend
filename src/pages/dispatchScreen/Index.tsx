@@ -3,7 +3,7 @@
  * @Description:""
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-04-25 16:46:01
+ * @LastEditTime: 2024-04-29 15:52:36
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
@@ -67,6 +67,8 @@ export default function Index() {
   // 地图
   const mapChartsProps = {
     setAddressModalVisible,
+    dateRange,
+    isOpenDatePanel,
   };
   return (
     <div
@@ -125,7 +127,7 @@ export default function Index() {
           {/* 左一 */}
           <VehicleOperationBarchart dateRange={dateRange} isOpenDatePanel={isOpenDatePanel} />
           {/* 左二 */}
-          <DeviceOnline />
+          <DeviceOnline dateRange={dateRange} isOpenDatePanel={isOpenDatePanel} />
           {/* 左三 */}
           <AbnormalWarn dateRange={dateRange} isOpenDatePanel={isOpenDatePanel} />
         </div>
@@ -133,11 +135,11 @@ export default function Index() {
         <MapCharts {...mapChartsProps} />
         <div className={styles.screenContentRight}>
           {/* 右一 */}
-          <RealTimeWaybill />
+          <RealTimeWaybill dateRange={dateRange} isOpenDatePanel={isOpenDatePanel} />
           {/* 右二 */}
-          <RouteFollowing />
+          <RouteFollowing dateRange={dateRange} isOpenDatePanel={isOpenDatePanel} />
           {/* 右三 */}
-          <CarrierCapacity />
+          <CarrierCapacity dateRange={dateRange} isOpenDatePanel={isOpenDatePanel} />
         </div>
       </div>
     </div>

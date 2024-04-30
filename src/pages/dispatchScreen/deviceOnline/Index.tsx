@@ -3,7 +3,7 @@
  * @Description:设备在线
  * @Autor: zsf
  * @Date: 2024-04-19 11:48:14
- * @LastEditTime: 2024-04-22 10:37:52
+ * @LastEditTime: 2024-04-29 17:03:51
  */
 import React from 'react';
 import BoxHeader from '../components/BoxHeader';
@@ -17,13 +17,13 @@ export default function DeviceOnline() {
       <BoxHeader title="设备在线情况" />
       <div className={styles.deviceContent}>
         <div className={styles.deviceContentRow}>
-          <Card icon="shebei01.png" title="GPS设备" total={100} online={20} />
-          <PieCharts percent={40}/>
+          <Card icon="shebei01.png" title="GPS设备" total={457} online={157} />
+          <PieCharts percent={44}/>
 
         </div>
         <div className={`${styles.deviceContentRow} ${styles.deviceContentRowBottom}`}>
-          <Card icon="shebei02.png" title="温度设备" total={100} online={20} />
-          <PieCharts percent={50}/>
+          <Card icon="shebei02.png" title="温度设备" total={347} online={238} />
+          <PieCharts percent={67}/>
           
         </div>
       </div>

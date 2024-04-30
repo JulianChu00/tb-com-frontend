@@ -3,22 +3,28 @@
  * @Description:实时运单数据
  * @Autor: zsf
  * @Date: 2024-04-22 13:56:51
- * @LastEditTime: 2024-04-24 13:54:17
+ * @LastEditTime: 2024-04-29 17:25:32
  */
 import React, { useRef, useState, useEffect } from 'react';
 import BoxHeader from './components/BoxHeader';
 import styles from './index.less';
+import _ from 'lodash';
+import styles1 from '@/pages/commonStyle.less';
 import { IMAGE_PATH } from '@/utils/common';
-import { Space } from 'antd';
+import { Space, message } from 'antd';
 import { usePublish } from '@/utils/pubsubHook';
+import { getRealTimeWayBill, getVehicleLocation, getTruckRoutePlanning } from '@/services/Screen';
+import moment from 'moment';
+import { Loading } from '@/components/Loading';
+
 const iconNormalMap = {
-  猪只: 'yundan01.png',
+  生猪: 'yundan01.png',
   饲料: 'yundan02.png',
   食品: 'yundan03.png',
   物资: 'yundan04.png',
 };
 const iconWarnMap = {
-  猪只: 'yundan001.png',
+  生猪: 'yundan001.png',
   饲料: 'yundan002.png',
   食品: 'yundan003.png',
   物资: 'yundan004.png',
@@ -49,142 +55,58 @@ const columns = [
     width: '20%',
   },
 ];
-const dataList = [
-  {
-    cp: '苏A67HA4',
-    hw: '猪只',
-    kh: '王丹1',
-    mdd: '安徽阜阳',
-    zt: '在途',
-    sj: '15:23:22',
-  },
-  {
-    cp: '苏A67HA5',
-    hw: '饲料',
-    kh: '张丹2',
-    mdd: '安徽阜阳',
-    zt: '在途',
-    sj: '15:23:22',
-  },
-  {
-    cp: '苏A67HA5',
-    hw: '食品',
-    kh: '张丹3',
-    mdd: '安徽阜阳',
-    zt: '在途',
-    sj: '15:23:22',
-    isOnline: true,
-  },
-  {
-    cp: '苏A67HA5',
-    hw: '物资',
-    kh: '张丹4',
-    mdd: '安徽阜阳',
-    zt: '在途',
-    sj: '15:23:22',
-  },
-  {
-    cp: '苏A67HA5',
-    hw: '食品',
-    kh: '张丹5',
-    mdd: '安徽阜阳',
-    zt: '在途',
-    sj: '15:23:22',
-  },
-  {
-    cp: '苏A67HA5',
-    hw: '猪只',
-    kh: '张丹6',
-    mdd: '安徽阜阳',
-    zt: '在途',
-    sj: '15:23:22',
-  },
-  {
-    cp: '苏A67HA5',
-    hw: '猪只',
-    kh: '张丹7',
-    mdd: '安徽阜阳',
-    zt: '在途',
-    sj: '15:23:22',
-  },
-  {
-    cp: '苏A67HA5',
-    hw: '猪只',
-    kh: '张丹8',
-    mdd: '安徽阜阳',
-    zt: '在途',
-    sj: '15:23:22',
-  },
-  {
-    cp: '苏A67HA5',
-    hw: '猪只',
-    kh: '张丹9',
-    mdd: '安徽阜阳',
-    zt: '在途',
-    sj: '15:23:22',
-  },
-  {
-    cp: '苏A67HA5',
-    hw: '猪只',
-    kh: '张丹10',
-    mdd: '安徽阜阳',
-    zt: '在途',
-    sj: '15:23:22',
-  },
-  {
-    cp: '苏A67HA5',
-    hw: '猪只',
-    kh: '张丹11',
-    mdd: '安徽阜阳',
-    zt: '在途',
-    sj: '15:23:22',
-  },
-  {
-    cp: '苏A67HA5',
-    hw: '猪只',
-    kh: '张丹12',
-    mdd: '安徽阜阳',
-    zt: '在途',
-    sj: '15:23:22',
-  },
-  {
-    cp: '苏A67HA5',
-    hw: '猪只',
-    kh: '张丹13',
-    mdd: '安徽阜阳',
-    zt: '在途',
-    sj: '15:23:22',
-  },
-  {
-    cp: '苏A67HA5',
-    hw: '猪只',
-    kh: '张丹14',
-    mdd: '安徽阜阳',
-    zt: '在途',
-    sj: '15:23:22',
-  },
-  {
-    cp: '苏A67HA5',
-    hw: '猪只',
-    kh: '张丹15',
-    mdd: '安徽阜阳',
-    zt: '在途',
-    sj: '15:23:22',
-  },
-];
+
 let Timer;
-export default function RealTimeWaybill() {
+export default function RealTimeWaybill(props: any) {
+  const { dateRange, isOpenDatePanel } = props;
+
   const dataContentDomRef = useRef(null);
   const content1Dom = useRef(null);
+  const [dataList, setDataList] = useState([]);
+  const [loading, setLoading] = useState(true); //数据加载
 
+  const queryData = () => {
+    setLoading(true);
+    setDataList([])
+    clearInterval(Timer);
+
+    const params = {
+      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
+      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      limitSize: 20,
+    };
+    getRealTimeWayBill(params).then((res: any) => {
+      if (res.code === 200) {
+        // 取前20条
+        setDataList(res.data.slice(0, 20));
+        setLoading(false);
+        initTimer();
+      } else {
+        message.error(res.msg || '获取实时数据失败');
+        setDataList([]);
+        setLoading(false);
+      }
+    });
+  };
+
+  const initTimer = () => {
+    dataContentDomRef.current.onmouseover = () => {
+      clearInterval(Timer);
+    };
+    dataContentDomRef.current.onmouseout = () => {
+      Timer = setInterval(animation, 50);
+    };
+    Timer = setInterval(animation, 50);
+  };
   useEffect(() => {
-    // dataContentDomRef.current.onmouseover = () => {
-    //   clearInterval(Timer);
-    // };
-    // dataContentDomRef.current.onmouseout = () => {
-    //   Timer = setInterval(animation, 50);
-    // };
-    // Timer = setInterval(animation, 50);
+    if (!isOpenDatePanel) {
+      queryData();
+    }
+  }, [dateRange, isOpenDatePanel]);
+  useEffect(() => {
+    return () => {
+      clearInterval(Timer);
+    };
   }, []);
   const animation = () => {
     if (dataContentDomRef && content1Dom) {
@@ -201,23 +123,92 @@ export default function RealTimeWaybill() {
       <BoxHeader title="实时运单数据" />
       <div className={styles.realTimeBillContent}>
         <div className={styles.realTimeBillTableHeader}>
-          {columns.map((item) => (
-            <div style={{ width: item.width }}>{item.title}</div>
+          {columns.map((item, index) => (
+            <div key={index} style={{ width: item.width }}>
+              {item.title}
+            </div>
           ))}
         </div>
         <div className={styles.realTimeBillTableBody} ref={dataContentDomRef}>
-          <DataCont dataList={dataList} content1Dom={content1Dom} />
-          <DataCont dataList={dataList} content1Dom={content1Dom} />
+          <DataCont dataList={dataList} content1Dom={content1Dom} loading={loading} />
+          <DataCont dataList={dataList} content1Dom={content1Dom} loading={loading} />
         </div>
       </div>
     </div>
   );
 }
 function DataCont(props: any) {
-  const { dataList, content1Dom } = props;
+  const { dataList, content1Dom, loading } = props;
+
+  if (!dataList.length) {
+    return (
+      <div className={styles.realTimeBillTableCont} ref={content1Dom}>
+        <Loading show={loading} tip="载入中" />
+      </div>
+    );
+  }
+
   const publish = usePublish();
   // 改变地图渲染
-  const handleChangeMap = (index: any) => {
+  const handleChangeMap = (item: any) => {
+    // 查询车辆实时位置
+    getVehicleLocation({ plateNumber: item.plateNumber }).then((res: any) => {
+      if (res.code === 200) {
+        let data = {
+          type: 'carPoint',
+          data: [
+            {
+              name: '车辆',
+              value: [res.data.lng, res.data.lat],
+            },
+          ],
+        };
+        publish('changeMapCharts', data);
+      } else {
+        message.error(res.msg);
+      }
+    });
+    getTruckRoutePlanning({
+      transportOrderNo: item.transportOrderNo,
+      startPoint: item.startPoint,
+      endPoint: item.endPoint,
+    }).then((res: any) => {
+      if (res.code === 200) {
+        const { routes, ...rest } = res.data;
+        const { polyline, ...rest2 } = routes;
+        const new_polyline = polyline ? JSON.parse(polyline) : [];
+        let pl = [];
+        //坐标解压（返回的点串坐标，通过前向差分进行压缩）
+        var kr = 1000000;
+        for (var i = 2; i < new_polyline.length; i++) {
+          new_polyline[i] = Number(new_polyline[i - 2]) + Number(new_polyline[i]) / kr;
+        }
+        //将解压后的坐标放入点串数组pl中
+        for (var i = 0; i < new_polyline.length; i += 2) {
+          pl.push([new_polyline[i + 1], new_polyline[i]]);
+        }
+        // 把一维数组分割成二维数组，并且二维数组中第一个元素等于
+        var new_pl = [];
+        for (var i = 0; i < pl.length - 1; i++) {
+          new_pl.push([pl[i], pl[i + 1]]);
+        }
+        const data = {
+          type: 'route',
+          data: new_pl.map((it) => {
+            return {
+              ...rest,
+              coords: it,
+              routes: { ...rest2 },
+              plateNumber: item.plateNumber,
+              startPoint: item.startPoint,
+              endPoint: item.endPoint,
+              orderTypeDesc: item.orderTypeDesc,
+            };
+          }),
+        };
+        publish('changeMapCharts', data);
+      }
+    });
     const data1 = {
       type: 'line',
       data: [
@@ -261,7 +252,6 @@ function DataCont(props: any) {
         },
       ],
     };
-    publish('changeMapCharts', index % 2 === 0 ? data1 : data2);
   };
 
   return (
@@ -270,28 +260,52 @@ function DataCont(props: any) {
         return (
           <div
             onClick={() => {
-              handleChangeMap(index);
+              handleChangeMap(item);
             }}
             key={index}
             className={styles.realTimeBillTableRow}
             style={{ color: item.isOnline ? '#FF2C2C' : '#fff' }}
           >
-            <div style={{ width: '20%' }}>{item.cp}</div>
-            <Space style={{ width: '15%', gap: '4px' }} className={styles.goodItem} size="small">
+            <div style={{ width: '20%' }}>{item.plateNumber}</div>
+            <Space size="small" style={{ width: '15%' }} className={styles.goodItem} size="small">
               <img
                 src={
                   item.isOnline
-                    ? `${IMAGE_PATH}/screen/${iconWarnMap[item.hw]}`
-                    : `${IMAGE_PATH}/screen/${iconNormalMap[item.hw]}`
+                    ? `${IMAGE_PATH}/screen/${iconWarnMap[item.orderTypeDesc]}`
+                    : `${IMAGE_PATH}/screen/${iconNormalMap[item.orderTypeDesc]}`
                 }
                 className={styles.goodItemImg}
               />
-              <span>{item.hw}</span>
+              <span>{item.orderTypeDesc}</span>
             </Space>
-            <div style={{ width: '15%' }}>{item.kh}</div>
-            <div style={{ width: '20%' }}>{item.mdd}</div>
-            <div style={{ width: '10%' }}>{item.zt}</div>
-            <div style={{ width: '20%' }}>{item.sj}</div>
+            <div
+              style={{ width: '15%' }}
+              className={styles1.overFlowEllipsis}
+              title={item.customerName}
+            >
+              {item.customerName || '-'}
+            </div>
+            <div
+              style={{ width: '20%' }}
+              className={styles1.overFlowEllipsis}
+              title={item.deliveryAddress}
+            >
+              {item.deliveryAddress || '-'}
+            </div>
+            <div
+              style={{ width: '10%' }}
+              className={styles1.overFlowEllipsis}
+              title={item.transportStatusDesc}
+            >
+              {item.transportStatusDesc || '-'}
+            </div>
+            <div
+              style={{ width: '20%' }}
+              className={styles1.overFlowEllipsis}
+              title={item.createTime}
+            >
+              {item.createTime ? moment(item.createTime).format('HH:mm:ss') : '-'}
+            </div>
           </div>
         );
       })}
