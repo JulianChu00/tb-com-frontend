@@ -3,7 +3,7 @@
  * @Description: 盒子标题
  * @Autor: zsf
  * @Date: 2024-04-19 10:47:03
- * @LastEditTime: 2024-04-29 14:31:58
+ * @LastEditTime: 2024-04-30 15:51:12
  */
 import React, { useEffect, useState } from 'react';
 import styles from './boxHeader.less';
@@ -124,8 +124,11 @@ function CarrierAction(props: any) {
     queryData(value)
   }
   return (
-    <div className={styles.carrierSelect}>
-      <Select style={{ width: '100%' }} allowClear={true} value={currentDept} onChange={handleChange}>
+    <div className={styles.carrierSelect} id='carrierSelect'>
+      <Select style={{ width: '100%' }} allowClear={true} value={currentDept} onChange={handleChange}
+              getPopupContainer={() => document.getElementById('carrierSelect')} //不然全屏模式下打不开
+      
+      >
         {Array.isArray(deptList)
           ? deptList.map((item:any) => {
               return (

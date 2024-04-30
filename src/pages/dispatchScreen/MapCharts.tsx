@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-04-29 16:43:31
+ * @LastEditTime: 2024-04-30 15:49:08
  */
 import React, { useEffect, useRef, useState } from 'react';
 import china from './China.json';
@@ -500,6 +500,7 @@ export default function MapCharts(props: any) {
         }
       });
     } else {
+      // console.log(data, 'data');
       new_series.push(
         {
           name: '车辆轨迹',
@@ -525,7 +526,14 @@ export default function MapCharts(props: any) {
           hoverAnimation: true,
           zlevel: 1,
           label: {
-            show: false,
+            show: true,
+            formatter: (p) => {
+              return `${data[0].startPoint}`;
+            },
+            position: 'right',
+            color: '#b3e2f2',
+            fontWeight: "bold",
+            fontSize: 18
           },
           data: [
             {
@@ -543,11 +551,18 @@ export default function MapCharts(props: any) {
           hoverAnimation: true,
           zlevel: 1,
           label: {
-            show: false,
+            show: true,
+            formatter: () => {
+              return `${data[0].endPoint}`;
+            },
+            position: 'right',
+            color: '#b3e2f2',
+            fontWeight: "bold",
+            fontSize: 18
           },
           data: [
             {
-              name: '起点',
+              name: '终点',
               value: data[data.length - 1].coords[0],
             },
           ],
@@ -654,7 +669,7 @@ export default function MapCharts(props: any) {
         </div>
       </div>
       {/* 车辆数量图例 */}
-      <div className={styles.carLegendWarp}>
+      {/* <div className={styles.carLegendWarp}>
         <div className={styles.legendRow}>
           <div className={styles.legendItem1}></div>
           <span>车辆分布多</span>
@@ -667,9 +682,9 @@ export default function MapCharts(props: any) {
           <div className={styles.legendItem3}></div>
           <span>车辆分布少</span>
         </div>
-      </div>
+      </div> */}
       {/* 底部节点车辆数据 */}
-      <CarNodeData  dateRange={dateRange} isOpenDatePanel={isOpenDatePanel}/>
+      <CarNodeData dateRange={dateRange} isOpenDatePanel={isOpenDatePanel} />
     </div>
   );
 }

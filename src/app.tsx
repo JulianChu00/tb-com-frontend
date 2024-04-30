@@ -12,6 +12,7 @@ import { queryCurrentUserMenus } from '@/services/Common';
 import { setRole } from '@/utils/session';
 import { getUserInfo } from '@/services/User';
 import { getModelFile } from '@/services/Logistics';
+import { openNewRoute } from '@/utils/utils';
 
 import { fixMenuItemIcon, filterArrForKey } from '@/utils/fixMenuItem';
 import { getAllDicts } from './services/System';

@@ -3,7 +3,7 @@
  * @Description:车辆运行情况
  * @Autor: zsf
  * @Date: 2024-04-19 10:46:08
- * @LastEditTime: 2024-04-29 19:08:47
+ * @LastEditTime: 2024-04-30 15:58:13
  */
 import React, { useEffect, useState } from 'react';
 import * as echarts from 'echarts';
@@ -31,9 +31,11 @@ export default function VehicleOperationBarchart(props: any) {
           return;
         }
         const newData = data[0].data;
-        const arr = newData.map((it: any) => it.orderTypeDesc);
+        const arr = newData
+          .filter((it) => it.orderTypeDesc !== '物流货车')
+          .map((it: any) => it.orderTypeDesc);
         const new_dataList = data.map((item: any) => {
-          const new_data = item.data.reverse();
+          const new_data = item.data.filter((it) => it.orderTypeDesc !== '物流货车').reverse();
           return {
             ...item,
             data: new_data.map((it: any) => {
@@ -47,6 +49,14 @@ export default function VehicleOperationBarchart(props: any) {
             stack: 'total',
             label: {
               show: false,
+              // normal: {
+              //   distance: 10,
+              //   align: 'center',
+              //   verticalAlign: 'middle',
+              //   show: true,
+              //   position: 'top',
+              //   color: '#fff',
+              // },
             },
             barWidth: 10,
             itemStyle: {

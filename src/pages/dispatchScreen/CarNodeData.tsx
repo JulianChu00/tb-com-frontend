@@ -3,7 +3,7 @@
  * @Description:各节点车辆数据
  * @Autor: zsf
  * @Date: 2024-04-23 11:11:59
- * @LastEditTime: 2024-04-29 19:08:28
+ * @LastEditTime: 2024-04-30 16:18:34
  */
 import React, { useEffect, useState } from 'react';
 import _ from 'lodash';
@@ -68,10 +68,10 @@ export default function CarNodeData(props: any) {
     };
     getTransportNodeStatistics(params).then((res: any) => {
       if (res.code === 200) {
-        const new_data = res.data.map((item: any) => {
+        const new_data = res.data.map((item: any, index: number) => {
           return {
             ...item,
-            name: nodeList[item.sort],
+            name: nodeList[index],
             icon: `icon${item.sort}.png`,
           };
         });
