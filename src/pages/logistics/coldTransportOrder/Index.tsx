@@ -279,6 +279,7 @@ export default function OrderListManage(props: any) {
   const limit = 20; // 一页展示
   useEffect(() => {
     const data = initTableData.slice(0, page * limit);
+    console.log(page, 'page');
     const dataArr = getRowSpanData(data, 'deliveryNo');
     // setTableData(initTableData.slice(0, page * limit));
     setTableData(dataArr);
@@ -294,7 +295,7 @@ export default function OrderListManage(props: any) {
     // const clientHeight = containerRef.current?.clientHeight;
     const clientHeight = window.innerHeight;
     const blankTop = blankRef.current?.getBoundingClientRect().top;
-    if (clientHeight > blankTop) {
+    if (clientHeight > blankTop || clientHeight === blankTop) {
       // blank出现在视图，则当前页数加1
       setPage(page + 1);
     }
