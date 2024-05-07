@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2024-04-22 09:55:39
- * @LastEditTime: 2024-04-30 16:14:36
+ * @LastEditTime: 2024-05-06 10:57:09
  */
 @import url(../../global.less);
 @import url(../commonStyle.less);
@@ -88,12 +88,22 @@
         background: linear-gradient(180deg, #0095ff 0%, #00215d 100%);
         border: 1px solid #08b1ff;
         transform: skew(-45deg);
+        cursor: pointer;
         .px2vw(width, 100);
         .px2vh(height, 42);
         .px2vh(line-height, 42);
         .rightBoxItemLabel {
           transform: skew(45deg);
         }
+      }
+      .rightBoxItemSelect {
+        background: linear-gradient(
+          180deg,
+          #00d4ff 0%,
+          #00b7ff 30%,
+          rgba(0, 174, 255, 0.91) 56%,
+          rgba(0, 123, 255, 0.72) 100%
+        );
       }
     }
     .fullScreenIcon {
@@ -317,11 +327,10 @@
         }
         :global(.ant-select-clear) {
           color: #6cccff;
-          background: rgba(0, 60, 130, 0.8)
+          background: rgba(0, 60, 130, 0.8);
         }
-        :global(.ant-select-clear:hover){
+        :global(.ant-select-clear:hover) {
           color: #6cccff;
-
         }
       }
     }

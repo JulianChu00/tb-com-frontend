@@ -1,0 +1,242 @@
+@import url(../../../global.less);
+
+.feedIndex {
+  width: 100%;
+  height: calc(100% - 80px);
+  .cardContainer {
+    display: flex;
+    justify-content: space-between;
+    height: 184px;
+    .px2vh(padding-top, 16);
+    .px2vh(padding-left, 20);
+    .px2vh(padding-right, 20);
+    .cardBody {
+      width: calc((100% - 60px) / 4);
+      height: 100%;
+      background: rgba(0, 38, 94, 0.8);
+      border: 1px solid;
+      border-image: linear-gradient(
+          270deg,
+          rgba(0, 219, 255, 0.1) 0%,
+          #00dbff 49%,
+          rgba(0, 218, 255, 0.1) 100%
+        )
+        1;
+
+      .cardContent {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 134px;
+        .cardIcon {
+          position: absolute;
+          top: 5px;
+          right: 15px;
+          color: #2babf9;
+          .px2font(22);
+        }
+        .topCardLeft {
+          text-align: center;
+          .leftImg {
+            .px2vw(width, 66);
+          }
+        }
+        .topCardRight {
+          .topCardRightLabel {
+            margin-top: 10px;
+            color: #fff;
+            font-family: PingFang SC;
+            .px2font(16);
+          }
+          .topCardRightValue {
+            .px2font(38);
+            color: #efb440;
+            font-family: Impact;
+            font-variation-settings: 'opsz' auto;
+          }
+        }
+      }
+      .cardBottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-evenly;
+        width: 100%;
+        height: calc(100% - 134px);
+        font-family: PingFang SC;
+        background: rgba(0, 38, 94, 0.8);
+        border-top: 1px solid;
+        border-image: linear-gradient(
+            270deg,
+            rgba(0, 219, 255, 0.1) 0%,
+            #00dbff 49%,
+            rgba(0, 218, 255, 0.1) 100%
+          )
+          1;
+        .px2font(16);
+        .bottomLabel {
+          color: #fff;
+        }
+        .numberUp {
+          padding-left: 5px;
+          color: #ff2c2c;
+        }
+        .numberDown {
+          padding-left: 5px;
+          color: #00ff55;
+        }
+        .numberNormal {
+          color: #58b4ff;
+        }
+      }
+    }
+  }
+  .feedContent {
+    display: flex;
+    justify-content: space-between;
+    height: calc(100% - 184px);
+    .px2vh(padding-left, 20);
+    .px2vh(padding-right, 20);
+    .feedLeft {
+      width: calc((((100% - 60px) / 4) * 3) + 40px);
+      height: 100%;
+      .feedLeftTop {
+        display: flex;
+        justify-content: space-between;
+        height: calc((100% - 60px) / 2);
+        margin-top: 20px;
+        .feedLeftTopContent {
+          width: calc((100% - 40px) / 3);
+          height: 100%;
+          background: rgba(11, 45, 105, 0.6);
+          border: 1px solid #094a9f;
+          box-shadow: inset 0px 1px 0px 0px rgba(255, 255, 255, 0.5);
+          filter: blur(0px);
+          .heavyVehiclesTitle {
+            height: 40px;
+            color: #07eeff;
+            line-height: 40px;
+            text-align: center;
+            .heavyVehiclesValue {
+              .px2font(24);
+            }
+          }
+          .heavyVehiclesContent {
+            height: calc(100% - 80px);
+          }
+          .feedLeftTopWarp {
+            height: calc(100% - 40px);
+          }
+          .transportationCostTitle {
+            .px2vh(height, 80);
+            color: #07eeff;
+            text-align: center;
+            .cardBottom {
+              display: flex;
+              align-items: center;
+              justify-content: space-evenly;
+              width: 100%;
+              height: 40px;
+              font-family: PingFang SC;
+              .px2font(16);
+              .bottomLabel {
+                color: #fff;
+              }
+              .numberUp {
+                padding-left: 5px;
+                color: #ff2c2c;
+              }
+              .numberDown {
+                padding-left: 5px;
+                color: #00ff55;
+              }
+              .numberNormal {
+                color: #58b4ff;
+              }
+            }
+            .rateLostHaulageProgress {
+              align-items: center;
+              .rateLostHaulageLabel {
+                color: #fff;
+              }
+            }
+          }
+          .transportationCostValue {
+            .px2font(24);
+          }
+          .rateLostHaulageValue {
+            .px2font(24);
+            color: #07eeff;
+            font-family: Impact;
+          }
+          .transportationCostContent {
+            height: calc(100% - 120px);
+            .gaugeChart {
+              float: left;
+              width: calc(100% / 5);
+              .px2vh(height, 80);
+              .px2vh(margin-top, 10);
+            }
+          }
+        }
+      }
+      .pd_t {
+        .px2vh(margin-top, 20);
+      }
+    }
+    .feedRight {
+      width: calc((100% - 60px) / 4);
+      height: calc(100% - 40px);
+      margin-top: 20px;
+      background: rgba(11, 45, 105, 0.6);
+      border: 1px solid #094a9f;
+      box-shadow: inset 0px 1px 0px 0px rgba(255, 255, 255, 0.5);
+      filter: blur(0px);
+      .rightWarp {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        height: calc(100% - 40px);
+        .px2vh(padding-top, 20);
+        .px2vw(padding-left, 15);
+        .px2vw(padding-right, 15);
+        .cardItem {
+          display: flex;
+          align-items: center;
+          justify-content: space-evenly;
+          width: 100%;
+          border: 1px solid;
+          border-radius: 4px;
+          border-image: linear-gradient(
+              270deg,
+              rgba(0, 219, 255, 0.1) 0%,
+              #00dbff 49%,
+              rgba(0, 218, 255, 0.1) 100%
+            )
+            1;
+        .px2vh(margin-bottom, 20);
+        flex: 1;
+
+          .cardItemIcon {
+            text-align: right;
+          }
+          .cardItemLabel {
+            color: #ffffff;
+            font-family: PingFang SC;
+            .px2font(16);
+            .px2vh( padding-left, 10);
+          }
+          .cardItemValue {
+            color: #07eeff;
+            font-weight: normal;
+            font-family: Impact;
+            line-height: normal;
+            letter-spacing: 0px;
+            .px2font(28);
+          }
+        }
+      }
+    }
+  }
+}

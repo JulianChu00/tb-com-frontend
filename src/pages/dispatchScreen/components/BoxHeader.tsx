@@ -3,13 +3,15 @@
  * @Description: 盒子标题
  * @Autor: zsf
  * @Date: 2024-04-19 10:47:03
- * @LastEditTime: 2024-04-30 15:51:12
+ * @LastEditTime: 2024-05-07 09:03:01
  */
 import React, { useEffect, useState } from 'react';
 import styles from './boxHeader.less';
 import { IMAGE_PATH } from '@/utils/common';
 import { Select } from 'antd';
 import classNames from 'classnames';
+import {currentDate} from '../common'
+
 import { getOwnRoleRegionList } from '@/services/Common';
 const { Option } = Select;
 export default function BoxHeader(props: any) {
@@ -17,10 +19,12 @@ export default function BoxHeader(props: any) {
     sortType,setSortType,//班次
     currentDept, setCurrentDept,//承运商运力
   } = props;
+  const regionTitle=`大区汇总(${currentDate}更新)`
   const Component = {
     异常告警: <AbnormalAction queryData={queryData} />,
     '路线/班次跟踪': <RouteAction  queryData={queryData} setSortType={setSortType} sortType={sortType}/>,
     承运商运力情况: <CarrierAction  currentDept={currentDept} setCurrentDept={setCurrentDept} queryData={queryData}/>,
+    [regionTitle]: <CarrierAction  currentDept={currentDept} setCurrentDept={setCurrentDept} queryData={queryData}/>,
   };
   const { title } = props;
   return (

@@ -35,7 +35,7 @@ export function provinceTooltip(params: any) {
   const new_carrierNum = carrierNum || '暂无';
   const new_carNum = carNum || '暂无';
   const new_onlineVehicle = onlineVehicle || '暂无';
-  const new_availableVehicle = availableVehicle>0?availableVehicle :'暂无';
+  const new_availableVehicle = availableVehicle > 0 ? availableVehicle : '暂无';
   const new_completedTransport = completedTransport || '暂无';
   const new_totalMileage = totalMileage ? totalMileage.toFixed(2) : '暂无';
   const new_totalWarnTimes = totalWarnTimes || '暂无';
@@ -263,3 +263,5 @@ export function trackTooltip(params: any) {
     '</div>';
   return tipHtml;
 }
+// 当前日期
+export const currentDate = moment().format('M月D日');
