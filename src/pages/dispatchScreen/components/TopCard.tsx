@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-25 18:21:53
- * @LastEditTime: 2024-04-27 08:42:49
+ * @LastEditTime: 2024-05-07 15:38:23
  */
 import React from 'react';
 import styles from '../index.less';
@@ -14,7 +14,7 @@ import { money2Thousandth } from '@/utils/utils';
 export default function TopCard(props: any) {
   const { title, number, icon, color } = props;
   return (
-    <Space className={styles.contentTopCard} size="large">
+    <Space className={styles.contentTopCard}>
       <div className={styles.topCardLeft}>
         <img className={styles.leftImg} src={`${IMAGE_PATH}/screen/${icon}`} />
       </div>

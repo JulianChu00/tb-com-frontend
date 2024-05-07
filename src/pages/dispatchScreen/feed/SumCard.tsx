@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-05-06 11:51:29
- * @LastEditTime: 2024-05-06 13:38:29
+ * @LastEditTime: 2024-05-07 14:52:41
  */
 import React from 'react';
 import styles from './index.less';
@@ -11,14 +11,11 @@ import { ArrowDownOutlined, ArrowUpOutlined, QuestionCircleOutlined } from '@ant
 import { Space } from 'antd';
 import { IMAGE_PATH } from '@/utils/common';
 import { money2Thousandth } from '@/utils/utils';
-export default function SumCard(props:any) {
-    const {title,number,icon}=props;
+export default function SumCard(props: any) {
+  const { title, number, icon ,value} = props;
   return (
     <div className={styles.cardBody}>
       <Space className={styles.cardContent} size="large">
-        <div className={styles.cardIcon}>
-          <QuestionCircleOutlined />
-        </div>
         <div className={styles.topCardLeft}>
           <img src={`${IMAGE_PATH}/screen/${icon}.png`} />
         </div>

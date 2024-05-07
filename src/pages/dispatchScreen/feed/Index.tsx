@@ -22,7 +22,7 @@ import TemperatureAbnormal from '../food/TemperatureAbnormal';
 import HaulDistanceSum from '../food/HaulDistanceSum';
 
 export default function Index(props: any) {
-  const { activeTab } = props;
+  const { activeTab, setSubActiveTab } = props;
   // 最后一个组件
   const lastComponent = {
     feed: <TimeConsuming />,
@@ -32,10 +32,34 @@ export default function Index(props: any) {
   return (
     <div className={styles.feedIndex}>
       <div className={styles.cardContainer}>
-        <SumCard title="总车次(按车去重)" icon="zcc" number={2457} />
-        <SumCard title="总运单" icon="zyd" number={3654} />
-        <SumCard title="总货量(吨)" icon="zhl" number={23545} />
-        <SumCard title="及时率" icon="jsl" number={7675} />
+        <SumCard
+          title="总车次(按车去重)"
+          icon="zcc"
+          number={2457}
+          value="ZCC"
+          setSubActiveTab={setSubActiveTab}
+        />
+        <SumCard
+          title="总运单"
+          icon="zyd"
+          number={3654}
+          value="ZYD"
+          setSubActiveTab={setSubActiveTab}
+        />
+        <SumCard
+          title="总货量(吨)"
+          icon="zhl"
+          number={23545}
+          value="ZHL"
+          setSubActiveTab={setSubActiveTab}
+        />
+        <SumCard
+          title="及时率"
+          icon="jsl"
+          number={7675}
+          value="JSL"
+          setSubActiveTab={setSubActiveTab}
+        />
       </div>
       <div className={styles.feedContent}>
         <div className={styles.feedLeft}>

@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2024-04-22 09:55:39
- * @LastEditTime: 2024-05-06 10:57:09
+ * @LastEditTime: 2024-05-07 17:00:15
  */
 @import url(../../global.less);
 @import url(../commonStyle.less);
@@ -31,7 +31,7 @@
   .screenWarpHeader {
     position: relative;
     width: 100%;
-    height: 80px;
+    .px2vh(height, 80);
     background-image: url(../../assets/images/header.png);
     background-repeat: no-repeat;
     background-position: center;
@@ -39,17 +39,17 @@
     .headerLeftWarp {
       position: absolute;
       top: 35px;
-      left: 36px;
+      left: 20px;
       display: flex;
       align-items: center;
       color: #fff;
       .currentDate {
-        .px2font(18);
+        .px2font(16);
       }
       .leftWarpDate {
-        .px2vw(margin-left, 36);
+        .px2vw(margin-left, 20);
         .px2vw(margin-right, 20);
-        .px2vw(width, 240);
+        .px2vw(width, 265);
         :global(.ant-picker) {
           box-sizing: border-box;
           background: rgba(0, 60, 130, 0.8);
@@ -84,6 +84,7 @@
       color: #fff;
       .px2vw(width, 540);
       .rightBoxItem {
+        .px2font(24);
         text-align: center;
         background: linear-gradient(180deg, #0095ff 0%, #00215d 100%);
         border: 1px solid #08b1ff;
@@ -91,7 +92,6 @@
         cursor: pointer;
         .px2vw(width, 100);
         .px2vh(height, 42);
-        .px2vh(line-height, 42);
         .rightBoxItemLabel {
           transform: skew(45deg);
         }
@@ -182,7 +182,7 @@
               .px2font(16);
             }
             .topCardRightValue {
-              .px2font(38);
+              .px2font(32);
               font-family: Impact;
               font-variation-settings: 'opsz' auto;
             }
@@ -356,7 +356,6 @@
   height: calc((100% - 40px) / 3);
   background: rgba(11, 45, 105, 1);
   border: 1px solid #094a9f;
-  box-shadow: inset 0px 1px 0px 0px rgba(255, 255, 255, 0.5);
   filter: blur(0px);
   .barChartContent {
     width: 100%;
@@ -369,7 +368,6 @@
   height: calc((100% - 40px) / 3);
   background: rgba(11, 45, 105, 1);
   border: 1px solid #094a9f;
-  box-shadow: inset 0px 1px 0px 0px rgba(255, 255, 255, 0.5);
   filter: blur(0px);
   .deviceContent {
     width: 100%;
@@ -489,7 +487,6 @@
   height: calc((100% - 40px) / 3);
   background: rgba(11, 45, 105, 1);
   border: 1px solid #094a9f;
-  box-shadow: inset 0px 1px 0px 0px rgba(255, 255, 255, 0.5);
   filter: blur(0px);
   .abnormalWarnContent {
     width: 100%;
@@ -507,6 +504,11 @@
       .abnormalWarnContentTitleIcon {
         display: flex;
         align-items: center;
+        .iconLegend {
+          width: 12px;
+          height: 10px;
+          margin-right: 5px;
+        }
       }
     }
     .abnormalWarp {
@@ -593,7 +595,6 @@
   height: calc((100% - 40px) / 3);
   background: rgba(11, 45, 105, 1);
   border: 1px solid #094a9f;
-  box-shadow: inset 0px 1px 0px 0px rgba(255, 255, 255, 0.5);
   filter: blur(0px);
   .realTimeBillContent {
     width: 100%;
@@ -645,7 +646,6 @@
   height: calc((100% - 40px) / 3);
   background: rgba(11, 45, 105, 1);
   border: 1px solid #094a9f;
-  box-shadow: inset 0px 1px 0px 0px rgba(255, 255, 255, 0.5);
   filter: blur(0px);
   .routeTableBody {
     height: calc(100% - 40px);
@@ -738,7 +738,6 @@
   height: calc((100% - 40px) / 3);
   background: rgba(11, 45, 105, 1);
   border: 1px solid #094a9f;
-  box-shadow: inset 0px 1px 0px 0px rgba(255, 255, 255, 0.5);
   filter: blur(0px);
   .carrierCapacityLegend {
     display: flex;

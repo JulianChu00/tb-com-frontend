@@ -3,7 +3,7 @@
  * @Description: 食品-总运距
  * @Autor: zsf
  * @Date: 2024-05-07 14:13:53
- * @LastEditTime: 2024-05-07 14:30:51
+ * @LastEditTime: 2024-05-07 14:41:23
  */
 import React, { useEffect, useRef } from 'react';
 import styles from '../feed/index.less';
@@ -28,7 +28,7 @@ export default function HaulDistanceSum() {
         top: '8%',
         right: '3%',
         left: '20%',
-        bottom: 10,
+        bottom: 0,
       },
       xAxis: [
         {

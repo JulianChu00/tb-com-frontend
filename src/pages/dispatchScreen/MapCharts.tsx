@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-04-30 15:49:08
+ * @LastEditTime: 2024-05-07 16:58:31
  */
 import React, { useEffect, useRef, useState } from 'react';
 import china from './China.json';
@@ -174,6 +174,28 @@ export default function MapCharts(props: any) {
         if (provice) {
           handleChange(provice.properties.cp, myChart);
         }
+      });
+
+      myChart.on('geoRoam', function (params) {
+        var zoomLevel = myChart.getOption().geo[0].zoom;
+        var center = myChart.getOption().geo[0].center;
+        let new_option = {
+          ...option,
+          geo: {
+            ...option.geo,
+            zoom: zoomLevel,
+            center,
+          },
+        };
+        // 层级小于4时清除地图车辆轨迹线、起点、终点
+        if (zoomLevel < 4) {
+          let series = setCarRoute([]);
+          new_option.series = series;
+          option = new_option;
+        }
+        myChart?.setOption({
+          ...new_option,
+        }); //绘图
       });
 
       // 实时运单数据点击后 更新地图事件监听
@@ -481,7 +503,7 @@ export default function MapCharts(props: any) {
             data: [
               {
                 name: '起点',
-                value: data[0].coords[0],
+                value: data.length ? data[0].coords[0] : [],
               },
             ],
           };
@@ -491,7 +513,7 @@ export default function MapCharts(props: any) {
             data: [
               {
                 name: '终点',
-                value: data[data.length - 1].coords[0],
+                value: data.length ? data[data.length - 1].coords[0] : [],
               },
             ],
           };
@@ -523,17 +545,18 @@ export default function MapCharts(props: any) {
           coordinateSystem: 'geo',
           symbol: `image://${IMAGE_PATH}/screen/track_start.png`, // 自定义散点样式
           symbolSize: [30, 35], // 散点大小
+          symbolOffset: [0, '-50%'],
           hoverAnimation: true,
           zlevel: 1,
           label: {
             show: true,
             formatter: (p) => {
-              return `${data[0].startPoint}`;
+              return data.length ? `${data[0].startPoint}` : '';
             },
-            position: 'right',
+            position: 'top',
             color: '#b3e2f2',
-            fontWeight: "bold",
-            fontSize: 18
+            fontWeight: 'bold',
+            fontSize: 18,
           },
           data: [
             {
@@ -548,6 +571,7 @@ export default function MapCharts(props: any) {
           coordinateSystem: 'geo',
           symbol: `image://${IMAGE_PATH}/screen/track_end.png`, // 自定义散点样式
           symbolSize: [30, 35], // 散点大小
+          symbolOffset: [0, '-50%'],
           hoverAnimation: true,
           zlevel: 1,
           label: {
@@ -555,10 +579,10 @@ export default function MapCharts(props: any) {
             formatter: () => {
               return `${data[0].endPoint}`;
             },
-            position: 'right',
+            position: 'top',
             color: '#b3e2f2',
-            fontWeight: "bold",
-            fontSize: 18
+            fontWeight: 'bold',
+            fontSize: 18,
           },
           data: [
             {

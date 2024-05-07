@@ -3,7 +3,7 @@
  * @Description:实时运单数据
  * @Autor: zsf
  * @Date: 2024-04-22 13:56:51
- * @LastEditTime: 2024-04-29 17:25:32
+ * @LastEditTime: 2024-05-07 15:37:17
  */
 import React, { useRef, useState, useEffect } from 'react';
 import BoxHeader from './components/BoxHeader';
@@ -80,7 +80,7 @@ export default function RealTimeWaybill(props: any) {
         // 取前20条
         setDataList(res.data.slice(0, 20));
         setLoading(false);
-        initTimer();
+        // initTimer();
       } else {
         message.error(res.msg || '获取实时数据失败');
         setDataList([]);
@@ -267,7 +267,7 @@ function DataCont(props: any) {
             style={{ color: item.isOnline ? '#FF2C2C' : '#fff' }}
           >
             <div style={{ width: '20%' }}>{item.plateNumber}</div>
-            <Space size="small" style={{ width: '15%' }} className={styles.goodItem} size="small">
+            <Space size="small" style={{ width: '15%' }} className={styles.goodItem}>
               <img
                 src={
                   item.isOnline

@@ -3,28 +3,45 @@
  * @Description: 盒子标题
  * @Autor: zsf
  * @Date: 2024-04-19 10:47:03
- * @LastEditTime: 2024-05-07 09:03:01
+ * @LastEditTime: 2024-05-07 16:03:47
  */
 import React, { useEffect, useState } from 'react';
 import styles from './boxHeader.less';
 import { IMAGE_PATH } from '@/utils/common';
 import { Select } from 'antd';
 import classNames from 'classnames';
-import {currentDate} from '../common'
+import { currentDate } from '../common';
 
 import { getOwnRoleRegionList } from '@/services/Common';
 const { Option } = Select;
 export default function BoxHeader(props: any) {
-  const { queryData ,
-    sortType,setSortType,//班次
-    currentDept, setCurrentDept,//承运商运力
+  const {
+    queryData,
+    sortType,
+    setSortType, //班次
+    currentDept,
+    setCurrentDept, //承运商运力
   } = props;
-  const regionTitle=`大区汇总(${currentDate}更新)`
+  const regionTitle = `大区汇总(${currentDate}更新)`;
   const Component = {
     异常告警: <AbnormalAction queryData={queryData} />,
-    '路线/班次跟踪': <RouteAction  queryData={queryData} setSortType={setSortType} sortType={sortType}/>,
-    承运商运力情况: <CarrierAction  currentDept={currentDept} setCurrentDept={setCurrentDept} queryData={queryData}/>,
-    [regionTitle]: <CarrierAction  currentDept={currentDept} setCurrentDept={setCurrentDept} queryData={queryData}/>,
+    '路线/班次跟踪': (
+      <RouteAction queryData={queryData} setSortType={setSortType} sortType={sortType} />
+    ),
+    承运商运力情况: (
+      <CarrierAction
+        currentDept={currentDept}
+        setCurrentDept={setCurrentDept}
+        queryData={queryData}
+      />
+    ),
+    [regionTitle]: (
+      <CarrierAction
+        currentDept={currentDept}
+        setCurrentDept={setCurrentDept}
+        queryData={queryData}
+      />
+    ),
   };
   const { title } = props;
   return (
@@ -75,16 +92,16 @@ function AbnormalAction(props: any) {
 }
 // 路线/班次跟踪操作
 function RouteAction(props: any) {
-  const {setSortType,sortType,queryData}=props;
+  const { setSortType, sortType, queryData } = props;
   const handleClick = (type: string) => {
     setSortType(type);
-    queryData(type)
+    queryData(type);
   };
   return (
     <>
       <div
         className={classNames({
-          [styles.shishi]: true,
+          [styles.last5Days]: true,
           [styles.selected]: sortType === 'vehicleCount',
         })}
         onClick={() => {
@@ -93,7 +110,7 @@ function RouteAction(props: any) {
       >
         按车次
       </div>
-      <div
+      {/* <div
         className={classNames({
           [styles.last5Days]: true,
           [styles.selected]: sortType === 'weight',
@@ -103,13 +120,13 @@ function RouteAction(props: any) {
         }}
       >
         按货量
-      </div>
+      </div> */}
     </>
   );
 }
 // 承运商运力情况操作
 function CarrierAction(props: any) {
-  const {currentDept, setCurrentDept,queryData}=props;
+  const { currentDept, setCurrentDept, queryData } = props;
   const [deptList, setDeptList] = useState([]); //组织&部门列表
   // 获取当前登录人对应角色大区列表
   const getUserRegionList = () => {
@@ -123,18 +140,21 @@ function CarrierAction(props: any) {
     getUserRegionList();
   }, []);
   // 切换部门
-  const handleChange=(value:string)=>{
-    setCurrentDept(value)
-    queryData(value)
-  }
+  const handleChange = (value: string) => {
+    setCurrentDept(value);
+    queryData(value);
+  };
   return (
-    <div className={styles.carrierSelect} id='carrierSelect'>
-      <Select style={{ width: '100%' }} allowClear={true} value={currentDept} onChange={handleChange}
-              getPopupContainer={() => document.getElementById('carrierSelect')} //不然全屏模式下打不开
-      
+    <div className={styles.carrierSelect} id="carrierSelect">
+      <Select
+        style={{ width: '100%' }}
+        allowClear={true}
+        value={currentDept}
+        onChange={handleChange}
+        getPopupContainer={() => document.getElementById('carrierSelect')} //不然全屏模式下打不开
       >
         {Array.isArray(deptList)
-          ? deptList.map((item:any) => {
+          ? deptList.map((item: any) => {
               return (
                 <Option key={item.deptId} value={item.deptId}>
                   {item.deptName}

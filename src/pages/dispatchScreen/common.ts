@@ -3,7 +3,7 @@
  * @Description::
  * @Autor: zsf
  * @Date: 2024-04-24 10:27:07
- * @LastEditTime: 2024-04-29 18:22:31
+ * @LastEditTime: 2024-05-07 16:53:13
  */
 import _ from 'lodash';
 import { IMAGE_PATH } from '@/utils/common';
@@ -42,7 +42,7 @@ export function provinceTooltip(params: any) {
 
   let tipHtml = '';
   tipHtml =
-    '<div style="width:217px;height:280px;background:rgba(0, 25, 52, 0.5);border:1px solid #0071D1;border-radius:4px;padding:20px;">' +
+    '<div style="backdrop-filter: blur(2.16px);width:217px;height:280px;background:rgba(0, 25, 52, 0.5);border:1px solid #0071D1;border-radius:4px;padding:20px;">' +
     '<div style="width:100%;height:30px;line-height:30px;border-radius:8px">' +
     imgHtmlStr +
     '<span style="margin-left:5px;color:#fff;font-size:16px;">' +
@@ -125,7 +125,7 @@ export function vehicleTooltip(params: any) {
   let imgHtmlStr = `<img src="${IMAGE_PATH}/screen/dingwei.png" style="width:20px;height:20px;margin-top:-3px" />`;
   let tipHtml = '';
   tipHtml =
-    '<div style="width:284px;height:auto;background:rgba(0, 25, 52, 0.5);border:1px solid #0071D1;border-radius:4px;padding:20px 15px;">' +
+    '<div style="backdrop-filter: blur(2.16px);width:284px;height:auto;background:rgba(0, 25, 52, 0.5);border:1px solid #0071D1;border-radius:4px;padding:20px 15px;">' +
     '<div style="width:100%;height:40px;border-radius:8px">' +
     imgHtmlStr +
     '<span style="margin-left:5px;color:#fff;font-size:16px;">' +
@@ -205,7 +205,7 @@ export function trackTooltip(params: any) {
   let imgHtmlStr = `<img src="${IMAGE_PATH}/screen/dingwei.png" style="width:20px;height:20px;margin-top:-3px" />`;
   let tipHtml = '';
   tipHtml =
-    '<div style="width:400px;height:auto;background:rgba(0, 25, 52, 0.5);border:1px solid #0071D1;border-radius:4px;padding:20px 15px;">' +
+    '<div style="backdrop-filter: blur(2.16px);width:400px;height:auto;background:rgba(0, 25, 52, 0.5);border:1px solid #0071D1;border-radius:4px;padding:20px 15px;">' +
     '<div style="width:100%;height:40px;border-radius:8px">' +
     imgHtmlStr +
     '<span style="margin-left:5px;color:#fff;font-size:16px;">' +
