@@ -3,7 +3,7 @@
  * @Description:""
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-05-08 10:18:14
+ * @LastEditTime: 2024-05-09 17:32:38
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
@@ -11,7 +11,13 @@ import { DatePicker, message } from 'antd';
 import moment from 'moment';
 import classNames from 'classnames';
 
-import { FullscreenExitOutlined, FullscreenOutlined, ReloadOutlined } from '@ant-design/icons';
+import {
+  FullscreenExitOutlined,
+  FullscreenOutlined,
+  LeftOutlined,
+  ReloadOutlined,
+  RightOutlined,
+} from '@ant-design/icons';
 import VehicleOperationBarchart from './VehicleOperationBarchart';
 import DeviceOnline from './deviceOnline/Index';
 import AbnormalWarn from './AbnormalWarn';
@@ -51,6 +57,9 @@ export default function Index() {
   const [activeTab, setActiveTab] = useState(''); //默认选中面板
   const [subActiveTab, setSubActiveTab] = useState('ZCC'); //二级下钻页面、、默认总车次
   const [isShowMask, setIsShowMask] = useState(true); //是否展示遮罩层
+  const [isShowLeft, setIsShowLeft] = useState(true); //是否显示左边
+  const [isShowRight, setIsShowRight] = useState(true); //是否显示右边
+  const [isShowBottom, setIsShowBottom] = useState(true); //是否显示下边
   //  总日期筛选
   const [dateRange, setDateRange] = useState([
     moment().startOf('month').format('YYYY/MM/DD'),
@@ -79,6 +88,18 @@ export default function Index() {
     document.getElementById('fullScreenID')?.requestFullscreen();
   };
 
+  // 收起左边方法
+  const onCloseLeft = () => {
+    setIsShowLeft((isShowLeft) => !isShowLeft);
+  };
+  // 收起右边方法
+  const onCloseRight = () => {
+    setIsShowRight((isShowRight) => !isShowRight);
+  };
+  // 收起下边方法
+  const onCloseBottom = () => {
+    setIsShowBottom((isShowBottom) => !isShowBottom);
+  };
   // 退出全屏事件
   const handleExitFullscreen = () => {
     document.exitFullscreen();
@@ -94,6 +115,8 @@ export default function Index() {
     dateRange,
     isOpenDatePanel,
     setIsShowMask,
+    onCloseBottom,
+    isShowBottom,
   };
   return (
     <div
@@ -158,26 +181,46 @@ export default function Index() {
       )}
       {activeTab === '' ? (
         <div className={styles.screenWarpContent}>
-          {isShowMask ? <div className={styles.contentMask}></div> : ''}
-
-          <div className={styles.screenContentLeft}>
-            {/* 左一 */}
-            <VehicleOperationBarchart dateRange={dateRange} isOpenDatePanel={isOpenDatePanel} />
-            {/* 左二 */}
-            <DeviceOnline dateRange={dateRange} isOpenDatePanel={isOpenDatePanel} />
-            {/* 左三 */}
-            <AbnormalWarn dateRange={dateRange} isOpenDatePanel={isOpenDatePanel} />
-          </div>
           {/* 中间地图 */}
           <MapCharts {...mapChartsProps} />
-          <div className={styles.screenContentRight}>
-            {/* 右一 */}
-            <RealTimeWaybill dateRange={dateRange} isOpenDatePanel={isOpenDatePanel} />
-            {/* 右二 */}
-            <RouteFollowing dateRange={dateRange} isOpenDatePanel={isOpenDatePanel} />
-            {/* 右三 */}
-            <CarrierCapacity dateRange={dateRange} isOpenDatePanel={isOpenDatePanel} />
-          </div>
+
+          {isShowMask ? <div className={styles.contentMask}></div> : ''}
+          {isShowLeft ? (
+            <div className={styles.screenContentLeft}>
+              {/* 左一 */}
+              <VehicleOperationBarchart
+                dateRange={dateRange}
+                isOpenDatePanel={isOpenDatePanel}
+                onCloseLeft={onCloseLeft}
+              />
+              {/* 左二 */}
+              <DeviceOnline dateRange={dateRange} isOpenDatePanel={isOpenDatePanel} />
+              {/* 左三 */}
+              <AbnormalWarn dateRange={dateRange} isOpenDatePanel={isOpenDatePanel} />
+            </div>
+          ) : (
+            <div className={styles.screenContentLeftIcon} onClick={onCloseLeft}>
+             <img src={`${IMAGE_PATH}/screen/fanye02.png`}/>
+            </div>
+          )}
+          {isShowRight ? (
+            <div className={styles.screenContentRight}>
+              {/* 右一 */}
+              <RealTimeWaybill
+                dateRange={dateRange}
+                isOpenDatePanel={isOpenDatePanel}
+                onCloseRight={onCloseRight}
+              />
+              {/* 右二 */}
+              <RouteFollowing dateRange={dateRange} isOpenDatePanel={isOpenDatePanel} />
+              {/* 右三 */}
+              <CarrierCapacity dateRange={dateRange} isOpenDatePanel={isOpenDatePanel} />
+            </div>
+          ) : (
+            <div className={styles.screenContentRightIcon} onClick={onCloseRight}>
+              <img src={`${IMAGE_PATH}/screen/fanye01.png`}/>
+            </div>
+          )}
         </div>
       ) : (
         ''

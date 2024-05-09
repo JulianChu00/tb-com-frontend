@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-05-09 11:24:43
+ * @LastEditTime: 2024-05-09 17:29:56
  */
 import React, { useEffect, useRef, useState } from 'react';
 import china from './China.json';
@@ -12,15 +12,15 @@ import fodderFactory from './fodderFactory.json';
 import * as echarts from 'echarts'; //全局引入 ，可按需引入
 import 'echarts/extension/bmap/bmap';
 import { IMAGE_PATH } from '@/utils/common';
-import { provinceTooltip, vehicleTooltip, trackTooltip, BampOption } from './common';
+import { provinceTooltip, vehicleTooltip, trackTooltip } from './common';
 import moment from 'moment';
 import styles from './index.less';
 import TopCard from './components/TopCard';
 import CarNodeData from './CarNodeData';
 import { useSubscribe, useUnsubscribe } from '@/utils/pubsubHook';
-import { Col, Row, Select, message } from 'antd';
-import { DownOutlined } from '@ant-design/icons';
+import { message } from 'antd';
 import { getRegionData, getCenterTop } from '@/services/Screen';
+import AmapCharts from './AmapCharts';
 const geoCoordMap = {
   安徽: [117.2461, 32.0361],
   浙江: [120.498, 29.0918],
@@ -45,12 +45,15 @@ let changeMapCharts: any = null;
 let option = {};
 let myChart: any = null;
 export default function MapCharts(props: any) {
-  const { setAddressModalVisible, dateRange, isOpenDatePanel, setIsShowMask } = props;
+  const { onCloseBottom, dateRange, isOpenDatePanel, setIsShowMask, isShowBottom } = props;
   const [cardData, setCardData] = useState({
     cnt: 0, //总运单
     weight: 0, //总货重
     mileage: 0, //总里程
   });
+  const [isAmapVisible, setIsAmapVisible] = useState(false); //是否展示amap
+  const [amapRouteSeries, setAmapRouteSeries] = useState([]); //amap图车辆轨迹数据
+  const [amapCarSeries, setAmapCarSeries] = useState([]); //amap图车辆实时点数据
   const queryData = () => {
     const params = {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
@@ -66,10 +69,10 @@ export default function MapCharts(props: any) {
           };
         });
         const topNumber = Math.max(...dataList.map((item) => item.value));
-        // setCarNum(dataList, topNumber);
+        setCarNum(dataList, topNumber);
       } else {
         const dataList: any = [];
-        // setCarNum(dataList, 0);
+        setCarNum(dataList, 0);
       }
     });
     queryTopCard();
@@ -166,7 +169,7 @@ export default function MapCharts(props: any) {
   useEffect(() => {
     if (!isOpenDatePanel) {
       myChart = echarts.init(chartRef.current);
-      // echarts.registerMap('china', china);
+      echarts.registerMap('china', china);
       initOption();
       myChart.setOption(option); //绘图
       queryData();
@@ -196,9 +199,9 @@ export default function MapCharts(props: any) {
         };
         // 层级小于4时清除地图车辆轨迹线、起点、终点
         if (zoomLevel < 4) {
-          let series = setCarRoute([]);
-          new_option.series = series;
-          option = new_option;
+          // let series = setCarRoute([]);
+          // new_option.series = series;
+          // option = new_option;
           setIsShowMask(true); //层级缩小 显示遮罩层
         } else {
           setIsShowMask(false); //层级放大 去掉遮罩层
@@ -216,31 +219,36 @@ export default function MapCharts(props: any) {
         let center = option.geo[0].center;
         if (result.type === 'line') {
           series = setCityLines(result.data);
+          const new_option = {
+            ...option,
+            geo: {
+              ...option.geo,
+              zoom,
+              center,
+            },
+            series,
+          };
+          option = new_option;
+          myChart?.setOption({
+            ...new_option,
+          }); //绘图
         }
         if (result.type === 'route') {
-          series = setCarRoute(result.data);
+          // series = setCarRoute(result.data);
           // 找出数组中间那个对象
           const centerPoint = result.data[Math.floor(result.data.length / 2)];
           zoom = 10;
           center = centerPoint.coords[0];
+          const new_series = series.filter((it) => ['车辆轨迹', '起点', '终点'].includes(it.name));
+          setAmapRouteSeries(result.data);
+          setIsAmapVisible(true);
+          setIsShowMask(false);
         }
         if (result.type === 'carPoint') {
-          series = setCarPoint(result.data);
+          setIsShowMask(false);
+          setAmapCarSeries(result.data);
+          setIsAmapVisible(true);
         }
-        const new_option = {
-          ...option,
-          geo: {
-            ...option.geo,
-            zoom,
-            center,
-          },
-          series,
-        };
-        option = new_option;
-        // setOption(new_option);
-        myChart?.setOption({
-          ...new_option,
-        }); //绘图
       });
     }
   }, [dateRange, isOpenDatePanel]);
@@ -301,179 +309,180 @@ export default function MapCharts(props: any) {
         value: item.value,
       };
     });
-    option={...BampOption}
-    // option = {
-    //   tooltip: {
-    //     trigger: 'item',
-    //     padding: 5,
-    //     enterable: true,
-    //     transitionDuration: 1,
-    //     backgroundColor: 'rgba(0, 25, 52, 0.5)',
-    //     borderColor: '#0071D1',
-    //     textStyle: {
-    //       color: '#fff',
-    //     },
-    //     formatter: function (params) {
-    //       const { componentSubType, seriesName } = params;
-    //       if (seriesName === 'zhuchang') {
-    //         return params.name;
-    //       }
+    option = {
+      tooltip: {
+        trigger: 'item',
+        padding: 0,
+        enterable: true,
+        transitionDuration: 1,
+        backgroundColor: 'rgba(0, 25, 52, 0.5)',
+        borderColor: '#0071D1',
+        borderWidth: 0,
+        textStyle: {
+          color: '#fff',
+        },
+        formatter: function (params) {
+          const { componentSubType, seriesName } = params;
+          if (seriesName === 'zhuchang') {
+            return `<div style="padding:5px">${params.name}</div>`;
+          }
 
-    //       let tipHtml = provinceTooltip(params);
+          let tipHtml = provinceTooltip(params);
 
-    //       if (componentSubType === 'scatter') {
-    //         // 经过标记点
-    //         tipHtml = vehicleTooltip(params);
-    //       } else if (componentSubType === 'lines') {
-    //         if (params.seriesName === '车辆轨迹') {
-    //           // 鼠标经过车辆轨迹线
-    //           tipHtml = trackTooltip(params);
-    //         }
-    //       }
-    //       return tipHtml;
-    //     },
-    //   },
-    //   // 左下角热力图例
-    //   visualMap: {
-    //     show: false,
-    //     min: 0,
-    //     max: 1370,
-    //     left: '3%',
-    //     bottom: '5%',
-    //     calculable: true,
-    //     seriesIndex: [0],
-    //     inRange: {
-    //       // color: ['#11E292', '#FF910A', '#FF4D4F'],
-    //       color: ['#4C8DFF', '#004DFF', '#0041A5'],
-    //     },
-    //     textStyle: {
-    //       color: '#24CFF4',
-    //     },
-    //   },
-    //   geo: [
-    //     {
-    //       map: 'china',
-    //       roam: true, //开启缩放和平移
-    //       zoom: 2, //视角缩放比例
-    //       center: [117.2461, 32.0361],
-    //       label: {
-    //         normal: {
-    //           show: false,
-    //         },
-    //         emphasis: {
-    //           show: false,
-    //         },
-    //       },
-    //       itemStyle: {
-    //         normal: {
-    //           // areaColor: '#2D67C1',
-    //           areaColor: '#2367D0',
-    //           borderColor: '#093490',
-    //           borderWidth: 3,
-    //           shadowBlur: 5,
-    //           shadowColor: 'rgb(58,115,192)',
-    //           shadowOffsetX: 2,
-    //           shadowOffsetY: 1,
-    //         },
-    //         emphasis: {
-    //           areaColor: '#8dd7fc',
-    //           borderWidth: 1.6,
-    //           shadowBlur: 5,
-    //         },
-    //       },
-    //       regions: [
-    //         {
-    //           // 隐藏南海诸岛
-    //           name: '南海诸岛',
-    //           itemStyle: {
-    //             normal: {
-    //               opacity: 0, // 为 0 时不绘制该图形
-    //             },
-    //           },
-    //           label: {
-    //             show: false,
-    //           },
-    //         },
-    //       ],
-    //     },
-    //   ],
+          if (componentSubType === 'scatter') {
+            // 经过标记点
+            tipHtml = vehicleTooltip(params);
+          } else if (componentSubType === 'lines') {
+            if (params.seriesName === '车辆轨迹') {
+              // 鼠标经过车辆轨迹线
+              tipHtml = trackTooltip(params);
+            }
+          }
+          return tipHtml;
+        },
+      },
+      // 左下角热力图例
+      visualMap: {
+        show: false,
+        min: 0,
+        max: 1370,
+        left: '3%',
+        bottom: '5%',
+        calculable: true,
+        seriesIndex: [0],
+        inRange: {
+          // color: ['#11E292', '#FF910A', '#FF4D4F'],
+          color: ['#4C8DFF', '#004DFF', '#0041A5'],
+        },
+        textStyle: {
+          color: '#24CFF4',
+        },
+      },
+      geo: [
+        {
+          map: 'china',
+          roam: true, //开启缩放和平移
+          zoom: 2, //视角缩放比例
+          center: [117.2461, 32.0361],
+          label: {
+            normal: {
+              show: false,
+            },
+            emphasis: {
+              show: false,
+            },
+          },
+          itemStyle: {
+            normal: {
+              // areaColor: '#2D67C1',
+              areaColor: '#2367D0',
+              borderColor: '#093490',
+              borderWidth: 3,
+              shadowBlur: 5,
+              shadowColor: 'rgb(58,115,192)',
+              shadowOffsetX: 2,
+              shadowOffsetY: 1,
+            },
+            emphasis: {
+              areaColor: '#8dd7fc',
+              borderWidth: 1.6,
+              shadowBlur: 5,
+            },
+          },
+          regions: [
+            {
+              // 隐藏南海诸岛
+              name: '南海诸岛',
+              itemStyle: {
+                normal: {
+                  opacity: 0, // 为 0 时不绘制该图形
+                },
+              },
+              label: {
+                show: false,
+              },
+            },
+          ],
+        },
+      ],
 
-    //   series: [
-    //     {
-    //       name: '车辆数据',
-    //       type: 'map',
-    //       geoIndex: 0,
-    //       data: [], //车辆数据
-    //     },
-    //     {
-    //       name: 'zhuchang',
-    //       type: 'scatter', //猪场
-    //       coordinateSystem: 'geo',
-    //       // symbol: `image://${IMAGE_PATH}/screen/zhuchang.png`, // 自定义散点样式
-    //       // symbolSize: [25, 25], // 散点大小
-    //       symbolSize: 10,
-    //       hoverAnimation: true,
-    //       zlevel: 1,
-    //       itemStyle: {
-    //         color: '#FF6B6B',
-    //         opacity: 1, // 设置透明度为1（不透明）
-    //         borderColor: 'rgba(255,107, 107,0.3)',
-    //         borderWidth: 8,
-    //       },
-    //       label: {
-    //         show: false,
-    //       },
-    //       data: pigFactory,
-    //     },
-    //     {
-    //       name: 'siliaochang',
-    //       type: 'scatter', //饲料厂
-    //       coordinateSystem: 'geo',
-    //       // symbol: `image://${IMAGE_PATH}/screen/siliaochang.png`, // 自定义散点样式
-    //       // symbolSize: [25, 25], // 散点大小
-    //       symbolSize: 10,
-    //       hoverAnimation: true,
-    //       zlevel: 1,
-    //       itemStyle: {
-    //         color: '#FFCD00',
-    //         opacity: 1, // 设置透明度为1（不透明）
-    //         borderColor: 'rgba(255,205, 0,0.3)',
-    //         borderWidth: 8,
-    //       },
-    //       label: {
-    //         show: false,
-    //       },
-    //       data: fooderFactory,
-    //     },
-    //     {
-    //       name: '散点',
-    //       type: 'effectScatter',
-    //       coordinateSystem: 'geo',
-    //       data: convertData(
-    //         dataList
-    //           .sort(function (a, b) {
-    //             return b.value - a.value;
-    //           })
-    //           .slice(0, 6),
-    //       ),
-    //       rippleEffect: {
-    //         brushType: 'fill',
-    //       },
-    //       itemStyle: {
-    //         normal: {
-    //           color: '#F4E925',
-    //           shadowBlur: 10,
-    //           shadowColor: '#333',
-    //         },
-    //       },
+      series: [
+        {
+          name: '车辆数据',
+          type: 'map',
+          geoIndex: 0,
+          data: [], //车辆数据
+        },
+        {
+          name: 'zhuchang',
+          type: 'scatter', //猪场
+          coordinateSystem: 'geo',
+          // symbol: `image://${IMAGE_PATH}/screen/zhuchang.png`, // 自定义散点样式
+          // symbolSize: [25, 25], // 散点大小
+          symbolSize: 10,
+          hoverAnimation: true,
+          zlevel: 1,
+          itemStyle: {
+            color: '#FF6B6B',
+            opacity: 1, // 设置透明度为1（不透明）
+            borderColor: 'rgba(255,107, 107,0.3)',
+            borderWidth: 8,
+          },
+          label: {
+            show: false,
+          },
+          data: pigFactory,
+        },
+        {
+          name: 'siliaochang',
+          type: 'scatter', //饲料厂
+          coordinateSystem: 'geo',
+          // symbol: `image://${IMAGE_PATH}/screen/siliaochang.png`, // 自定义散点样式
+          // symbolSize: [25, 25], // 散点大小
+          symbolSize: 10,
+          hoverAnimation: true,
+          zlevel: 1,
+          itemStyle: {
+            color: '#FFCD00',
+            opacity: 1, // 设置透明度为1（不透明）
+            borderColor: 'rgba(255,205, 0,0.3)',
+            borderWidth: 8,
+          },
+          label: {
+            show: false,
+          },
+          data: fooderFactory,
+        },
+        {
+          name: '散点',
+          type: 'effectScatter',
+          coordinateSystem: 'geo',
+          data: convertData(
+            dataList
+              .sort(function (a, b) {
+                return b.value - a.value;
+              })
+              .slice(0, 6),
+          ),
+          rippleEffect: {
+            brushType: 'fill',
+          },
+          itemStyle: {
+            normal: {
+              color: '#F4E925',
+              shadowBlur: 10,
+              shadowColor: '#333',
+            },
+          },
 
-    //       symbolSize: function (val) {
-    //         return 10;
-    //       },
-    //       showEffectOn: 'render', //加载完毕显示特效
-    //     },
-    //   ],
-    // };
+          symbolSize: function (val) {
+            return 10;
+          },
+          showEffectOn: 'render', //加载完毕显示特效
+        },
+      ],
+    };
+
     myChart.setOption(option);
   };
 
@@ -680,6 +689,27 @@ export default function MapCharts(props: any) {
   };
   return (
     <div className={styles.screenContentCenter}>
+      {isAmapVisible ? (
+        <div
+          className={styles.mapBackBtn}
+          onClick={() => {
+            setIsAmapVisible(false);
+            setAmapRouteSeries([]);
+            setAmapCarSeries([]);
+          }}
+        >
+          返回
+        </div>
+      ) : (
+        ''
+      )}
+
+      {isAmapVisible ? (
+        <AmapCharts amapRouteSeries={amapRouteSeries} amapCarSeries={amapCarSeries} />
+      ) : (
+        ''
+      )}
+
       <div className={styles.mapChartsContainer} ref={chartRef}></div>
       <div className={styles.contentTop}>
         <TopCard title="总运单" number={cardData.cnt || 0} icon="icon01_zyd.png" color="#EFB440" />
@@ -741,8 +771,19 @@ export default function MapCharts(props: any) {
           <span>车辆分布少</span>
         </div>
       </div>
+
       {/* 底部节点车辆数据 */}
-      <CarNodeData dateRange={dateRange} isOpenDatePanel={isOpenDatePanel} />
+      {isShowBottom ? (
+        <CarNodeData
+          dateRange={dateRange}
+          onCloseBottom={onCloseBottom}
+          isOpenDatePanel={isOpenDatePanel}
+        />
+      ) : (
+        <div className={styles.contentBottomIcon} onClick={onCloseBottom}>
+          <img src={`${IMAGE_PATH}/screen/fanye02.png`} />
+        </div>
+      )}
     </div>
   );
 }

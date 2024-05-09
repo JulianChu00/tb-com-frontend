@@ -3,7 +3,7 @@
  * @Description: 盒子标题
  * @Autor: zsf
  * @Date: 2024-04-19 10:47:03
- * @LastEditTime: 2024-05-09 09:41:27
+ * @LastEditTime: 2024-05-09 17:34:07
  */
 import React, { useEffect, useState } from 'react';
 import styles from './boxHeader.less';
@@ -13,6 +13,7 @@ import classNames from 'classnames';
 import { currentDate } from '../common';
 
 import { getOwnRoleRegionList } from '@/services/Common';
+import { MenuFoldOutlined, MenuUnfoldOutlined, RightCircleFilled } from '@ant-design/icons';
 const { Option } = Select;
 export default function BoxHeader(props: any) {
   const {
@@ -21,6 +22,8 @@ export default function BoxHeader(props: any) {
     setSortType, //班次
     currentDept,
     setCurrentDept, //承运商运力
+    title,
+    onClose,
   } = props;
   const regionTitle = `大区汇总(${currentDate}更新)`;
   const Component = {
@@ -42,13 +45,13 @@ export default function BoxHeader(props: any) {
         queryData={queryData}
       />
     ),
+    车辆运行情况: <BoxCollapse title={title} onClose={onClose} />,
+    实时运单数据: <BoxCollapse title={title} onClose={onClose} />,
+    '物流可视化（各节点车辆数据）': <BoxCollapse title={title} onClose={onClose} />,
   };
-  const { title } = props;
   return (
     <div className={styles.headerBoxWarp}>
-      <div className={styles.boxIconWarp}>
-        <img src={`${IMAGE_PATH}/screen/headerIcon.png`} />
-      </div>
+      <div className={styles.boxIconWarp}></div>
       <div>{title}</div>
       {Component[title]}
     </div>
@@ -59,35 +62,18 @@ function AbnormalAction(props: any) {
   const { queryData } = props;
   const [type, setType] = useState('1');
   const handleClick = (type: string) => {
-    queryData(type);
-    setType(type);
+    queryData(true);
+    // setType(type);
   };
 
   return (
-    <>
-      <div
-        className={classNames({
-          [styles.last5Days]: true,
-          [styles.selected]: type === '1',
-        })}
-        onClick={() => {
-          handleClick('1');
-        }}
-      >
-        实时
+    <div className={styles.abnormalText}>
+      <div className={styles.abnormalImg}>
+        <img src={`${IMAGE_PATH}/screen/warn.png`} />
       </div>
-      {/* <div
-        className={classNames({
-          [styles.last5Days]: true,
-          [styles.selected]: type === '2',
-        })}
-        onClick={() => {
-          handleClick('2');
-        }}
-      >
-        近5天
-      </div> */}
-    </>
+      <span className={styles.abnormalAddText}>新增3条异常告警</span>
+      <RightCircleFilled className={styles.abnormalAddIcon} onClick={handleClick} />
+    </div>
   );
 }
 // 路线/班次跟踪操作
@@ -163,6 +149,23 @@ function CarrierAction(props: any) {
             })
           : ''}
       </Select>
+    </div>
+  );
+}
+// 定义一个收起组件
+function BoxCollapse(props: any) {
+  const { title, onClose } = props;
+
+  return (
+    <div
+      className={classNames({
+        [styles.collaspeIcon1]: title === '车辆运行情况',
+        [styles.collaspeIcon2]: title === '实时运单数据',
+        [styles.collaspeIcon3]: title === '物流可视化（各节点车辆数据）',
+      })}
+      onClick={onClose}
+    >
+      <MenuFoldOutlined />
     </div>
   );
 }

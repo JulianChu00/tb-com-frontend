@@ -59,7 +59,7 @@ const columns = [
 
 let Timer;
 export default function RealTimeWaybill(props: any) {
-  const { dateRange, isOpenDatePanel } = props;
+  const { dateRange, isOpenDatePanel ,onCloseRight} = props;
 
   const dataContentDomRef = useRef(null);
   const content1Dom = useRef(null);
@@ -121,7 +121,7 @@ export default function RealTimeWaybill(props: any) {
 
   return (
     <div className={styles.realTimeBill}>
-      <BoxHeader title="实时运单数据" />
+      <BoxHeader title="实时运单数据" onClose={onCloseRight}/>
       <div className={styles.realTimeBillContent}>
         <div className={styles.realTimeBillTableHeader}>
           {columns.map((item, index) => (

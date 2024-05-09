@@ -3,8 +3,10 @@
  * @Description::
  * @Autor: zsf
  * @Date: 2024-04-24 10:27:07
- * @LastEditTime: 2024-05-09 11:30:44
+ * @LastEditTime: 2024-05-09 14:42:36
  */
+import 'echarts-extension-amap';
+
 import _ from 'lodash';
 import { IMAGE_PATH } from '@/utils/common';
 import moment from 'moment';
@@ -42,7 +44,7 @@ export function provinceTooltip(params: any) {
 
   let tipHtml = '';
   tipHtml =
-    '<div style="backdrop-filter: blur(2.16px);width:217px;height:280px;background:rgba(0, 25, 52, 0.5);border:1px solid #0071D1;border-radius:4px;padding:20px;">' +
+    '<div style="backdrop-filter: blur(2.16px);width:217px;height:280px;background:rgba(0, 25, 52, 0.5);border:1px solid #0071D1;border-radius:8px;padding:20px;">' +
     '<div style="width:100%;height:30px;line-height:30px;border-radius:8px">' +
     imgHtmlStr +
     '<span style="margin-left:5px;color:#fff;font-size:16px;">' +
@@ -125,7 +127,7 @@ export function vehicleTooltip(params: any) {
   let imgHtmlStr = `<img src="${IMAGE_PATH}/screen/dingwei.png" style="width:20px;height:20px;margin-top:-3px" />`;
   let tipHtml = '';
   tipHtml =
-    '<div style="backdrop-filter: blur(2.16px);width:284px;height:auto;background:rgba(0, 25, 52, 0.5);border:1px solid #0071D1;border-radius:4px;padding:20px 15px;">' +
+    '<div style="backdrop-filter: blur(2.16px);width:284px;height:auto;background:rgba(0, 25, 52, 0.5);border:1px solid #0071D1;border-radius:8px;padding:20px 15px;">' +
     '<div style="width:100%;height:40px;border-radius:8px">' +
     imgHtmlStr +
     '<span style="margin-left:5px;color:#fff;font-size:16px;">' +
@@ -205,7 +207,7 @@ export function trackTooltip(params: any) {
   let imgHtmlStr = `<img src="${IMAGE_PATH}/screen/dingwei.png" style="width:20px;height:20px;margin-top:-3px" />`;
   let tipHtml = '';
   tipHtml =
-    '<div style="backdrop-filter: blur(2.16px);width:400px;height:auto;background:rgba(0, 25, 52, 0.5);border:1px solid #0071D1;border-radius:4px;padding:20px 15px;">' +
+    '<div style="backdrop-filter: blur(2.16px);width:400px;height:auto;background:rgba(0, 25, 52, 0.5);border:1px solid #0071D1;border-radius:8px;padding:20px 15px;">' +
     '<div style="width:100%;height:40px;border-radius:8px">' +
     imgHtmlStr +
     '<span style="margin-left:5px;color:#fff;font-size:16px;">' +
@@ -266,247 +268,4 @@ export function trackTooltip(params: any) {
 // 当前日期
 export const currentDate = moment().format('M月D日');
 
-// bmap
-const data = [
-  { name: '海门', value: 50 },
-  { name: '鄂尔多斯', value: 89 },
-  { name: '招远', value: 67 },
-  { name: '舟山', value: 58 },
-  { name: '齐齐哈尔', value: 90 },
-  { name: '盐城', value: 67 },
-  { name: '赤峰', value: 45 },
-  { name: '青岛', value: 130 },
-  { name: '乳山', value: 80 },
-  { name: '金昌', value: 67 },
-  { name: '泉州', value: 69 },
-];
-const geoCoordMap = {
-  海门: [121.15, 31.89],
-  鄂尔多斯: [109.781327, 39.608266],
-  招远: [120.38, 37.35],
-  舟山: [122.207216, 29.985295],
-  齐齐哈尔: [123.97, 47.33],
-  盐城: [120.13, 33.38],
-  赤峰: [118.87, 42.28],
-  青岛: [120.33, 36.07],
-  乳山: [121.52, 36.89],
-  金昌: [102.188043, 38.520089],
-  泉州: [118.58, 24.93],
-};
-const convertData = function (data) {
-  var res = [];
-  for (var i = 0; i < data.length; i++) {
-    var geoCoord = geoCoordMap[data[i].name];
-    if (geoCoord) {
-      res.push({
-        name: data[i].name,
-        value: geoCoord.concat(data[i].value),
-      });
-    }
-  }
-  return res;
-};
-export const BampOption = {
-  title: {
-    text: '全国主要城市空气质量 - 百度地图',
-    subtext: 'data from PM25.in',
-    sublink: 'http://www.pm25.in',
-    left: 'center',
-  },
-  tooltip: {
-    trigger: 'item',
-  },
-  amap: {
-    center: [104.114129, 37.550339],
-    zoom: 5,
-    roam: true,
-    // mapStyle: {
-    //   styleJson: [
-    //     {
-    //       featureType: 'water',
-    //       elementType: 'all',
-    //       stylers: {
-    //         color: '#d1d1d1',
-    //       },
-    //     },
-    //     {
-    //       featureType: 'land',
-    //       elementType: 'all',
-    //       stylers: {
-    //         color: '#f3f3f3',
-    //       },
-    //     },
-    //     {
-    //       featureType: 'railway',
-    //       elementType: 'all',
-    //       stylers: {
-    //         visibility: 'off',
-    //       },
-    //     },
-    //     {
-    //       featureType: 'highway',
-    //       elementType: 'all',
-    //       stylers: {
-    //         color: '#fdfdfd',
-    //       },
-    //     },
-    //     {
-    //       featureType: 'highway',
-    //       elementType: 'labels',
-    //       stylers: {
-    //         visibility: 'off',
-    //       },
-    //     },
-    //     {
-    //       featureType: 'arterial',
-    //       elementType: 'geometry',
-    //       stylers: {
-    //         color: '#fefefe',
-    //       },
-    //     },
-    //     {
-    //       featureType: 'arterial',
-    //       elementType: 'geometry.fill',
-    //       stylers: {
-    //         color: '#fefefe',
-    //       },
-    //     },
-    //     {
-    //       featureType: 'poi',
-    //       elementType: 'all',
-    //       stylers: {
-    //         visibility: 'off',
-    //       },
-    //     },
-    //     {
-    //       featureType: 'green',
-    //       elementType: 'all',
-    //       stylers: {
-    //         visibility: 'off',
-    //       },
-    //     },
-    //     {
-    //       featureType: 'subway',
-    //       elementType: 'all',
-    //       stylers: {
-    //         visibility: 'off',
-    //       },
-    //     },
-    //     {
-    //       featureType: 'manmade',
-    //       elementType: 'all',
-    //       stylers: {
-    //         color: '#d1d1d1',
-    //       },
-    //     },
-    //     {
-    //       featureType: 'local',
-    //       elementType: 'all',
-    //       stylers: {
-    //         color: '#d1d1d1',
-    //       },
-    //     },
-    //     {
-    //       featureType: 'arterial',
-    //       elementType: 'labels',
-    //       stylers: {
-    //         visibility: 'off',
-    //       },
-    //     },
-    //     {
-    //       featureType: 'boundary',
-    //       elementType: 'all',
-    //       stylers: {
-    //         color: '#fefefe',
-    //       },
-    //     },
-    //     {
-    //       featureType: 'building',
-    //       elementType: 'all',
-    //       stylers: {
-    //         color: '#d1d1d1',
-    //       },
-    //     },
-    //     {
-    //       featureType: 'label',
-    //       elementType: 'labels.text.fill',
-    //       stylers: {
-    //         color: '#999999',
-    //       },
-    //     },
-    //   ],
-    // },
-  },
-  series: [
-    {
-      type: 'map',
-      map: 'china',
-      label: {
-          show: true, // 显示标签
-          color: 'red' // 文字颜色
-      },
-      data: [
-          {name: '北京', value: 100},
-          {name: '上海', value: 200}
-          // 更多数据...
-      ]
-  },
-    {
-      name: 'pm2.5',
-      type: 'scatter',
-      coordinateSystem: 'bmap',
-      data: convertData(data),
-      symbolSize: function (val) {
-        return val[2] / 10;
-      },
-      encode: {
-        value: 2,
-      },
-      label: {
-        formatter: '{b}',
-        position: 'right',
-        show: false,
-      },
-      emphasis: {
-        label: {
-          show: true,
-        },
-      },
-    },
-    {
-      name: 'Top 5',
-      type: 'effectScatter',
-      coordinateSystem: 'bmap',
-      data: convertData(
-        data
-          .sort(function (a, b) {
-            return b.value - a.value;
-          })
-          .slice(0, 6),
-      ),
-      symbolSize: function (val) {
-        return val[2] / 10;
-      },
-      encode: {
-        value: 2,
-      },
-      showEffectOn: 'render',
-      rippleEffect: {
-        brushType: 'stroke',
-      },
-      label: {
-        formatter: '{b}',
-        position: 'right',
-        show: true,
-      },
-      itemStyle: {
-        shadowBlur: 10,
-        shadowColor: '#333',
-      },
-      emphasis: {
-        scale: true,
-      },
-      zlevel: 1,
-    },
-  ],
-};
+

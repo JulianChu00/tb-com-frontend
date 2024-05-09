@@ -15,7 +15,7 @@ import moment from 'moment';
 import { Loading } from '@/components/Loading';
 
 export default function VehicleOperationBarchart(props: any) {
-  const { dateRange, isOpenDatePanel } = props;
+  const { dateRange, isOpenDatePanel,onCloseLeft } = props;
   const [loading, setLoading] = useState(true); //
   const VehicleOperationBarchartRef = useRef(null);
   const chartInstance = useRef(null);
@@ -70,7 +70,7 @@ export default function VehicleOperationBarchart(props: any) {
                 name: it.orderTypeDesc,
                 value: it.cnt,
                 label: {
-                  show: it.cnt?true:false,
+                  show: it.cnt ? true : false,
                   position: 'top',
                   color: '#fff',
                 },
@@ -157,7 +157,7 @@ export default function VehicleOperationBarchart(props: any) {
       yAxis: [
         {
           type: 'value',
-          min:1,
+          min: 1,
           axisLine: {
             show: false,
           },
@@ -227,9 +227,10 @@ export default function VehicleOperationBarchart(props: any) {
       chartInstance.current.resize();
     }
   };
+
   return (
     <div className={styles.vehicleOperationBarchartWarp}>
-      <BoxHeader title="车辆运行情况" />
+      <BoxHeader title="车辆运行情况" onClose={onCloseLeft}/>
       {loading ? (
         <div className={styles.barChartContent}>
           <Loading tip="加载中" show={loading} />

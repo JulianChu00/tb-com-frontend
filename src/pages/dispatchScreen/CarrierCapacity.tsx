@@ -137,7 +137,7 @@ export default function CarrierCapacity(props: any) {
                 >
                 
                   {newDataList.map((item, index) => {
-                    return <DataCont dataList={item} content1Dom={content1Dom} loading={loading} />;
+                    return <DataCont dataList={item} key={index} content1Dom={content1Dom} loading={loading} />;
                   })}
                 </Carousel>
               </div>

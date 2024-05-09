@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2024-04-22 09:55:39
- * @LastEditTime: 2024-05-09 10:28:53
+ * @LastEditTime: 2024-05-09 17:29:22
  */
 @import url(../../global.less);
 @import url(../commonStyle.less);
@@ -40,11 +40,11 @@
     background-size: 100% 100%;
     .headerLeftWarp {
       position: absolute;
-      top: 35px;
-      left: 20px;
       display: flex;
       align-items: center;
       color: #fff;
+      .px2vh(top, 35);
+      .px2vw(left, 20);
       .currentDate {
         .px2font(16);
       }
@@ -78,12 +78,12 @@
     }
     .headerRightWarp {
       position: absolute;
-      top: 35px;
-      right: 36px;
       display: flex;
       align-items: center;
       justify-content: space-around;
       color: #fff;
+      .px2vh(top, 35);
+      .px2vw(right, 36);
       .px2vw(width, 540);
       .rightBoxItem {
         .px2font(24);
@@ -121,26 +121,27 @@
   }
   .screenWarpContent {
     position: relative;
-    display: flex;
     width: 100%;
     height: calc(100% - @headerHeight);
-    padding: 16px 20px 20px 20px;
     .contentMask {
       position: absolute;
       top: 0;
       z-index: 9;
       height: 100%;
       background: linear-gradient(90deg, #071943 1%, rgba(2, 17, 53, 0) 100%);
-      .px2vw(width, 300);
-      .px2vw(left, 490);
+      .px2vw(width, 1000);
+      .px2vw(left, 0);
     }
     .screenContentLeft {
       .px2vw(width, 470);
+      position: absolute;
+      z-index: 20;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      height: 100%;
-      // background: #cfcfcf;
+      .px2vw(left, 20);
+      .px2vh(top, 16);
+      .px2vh(bottom, 20);
       .leftBoxWarp {
         box-sizing: border-box;
         width: 100%;
@@ -148,27 +149,63 @@
         border: 1px solid;
       }
     }
+    .screenContentLeftIcon {
+      position: absolute;
+      left: 0;
+      z-index: 20;
+      width: 32px;
+      height: 116px;
+      cursor: pointer;
+      .px2vh(top, 16);
+      & > img {
+        width: 100%;
+      }
+    }
     .screenContentCenter {
-      .px2vw(width, 940);
-      position: relative;
-      height: 100%;
-      padding: 0 20px;
+      .px2vw(left, 20);
+      .px2vw(right, 20);
+      .px2vh(top, 16);
+      .px2vh(bottom, 20);
+      position: absolute;
+      .mapBackBtn {
+        .px2vw(left, 490);
+        position: absolute;
+        z-index: 12;
+        width: 80px;
+        height: 30px;
+        color: #fff;
+        line-height: 30px;
+        text-align: center;
+        background: #0084ff;
+        border-radius: 3px;
+        cursor: pointer;
+        .px2vh(top, 120);
+      }
       .mapChartsContainer {
         position: absolute;
         top: 0;
         right: 0;
         bottom: 0;
         left: 0;
+        z-index: 2;
+      }
+      .AmapChartsContainer {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 11;
       }
       // background: #fff;
       .contentTop {
         position: absolute;
         top: 0;
-        right: 20px;
-        left: 20px;
         z-index: 20;
         display: flex;
         justify-content: space-between;
+        .px2vw(left, 490);
+        .px2vw(right, 490);
         .contentTopCard {
           .px2vw(width, 285);
           display: flex;
@@ -204,17 +241,28 @@
           }
         }
       }
+      .contentBottomIcon {
+        position: absolute;
+        bottom: 0;
+        .px2vw(right, 528);
+        .px2vw(bottom, -60);
+        & > img {
+          transform: rotate(-90deg);
+          .px2vw(height, 116);
+          .px2vh(width, 32);
+        }
+      }
       .contentBottom {
         position: absolute;
-        right: 20px;
         bottom: 0;
-        left: 20px;
         z-index: 20;
         box-sizing: border-box;
         min-height: 200px;
         background: rgba(11, 45, 105, 0.8);
         border: 1px solid #094a9f;
         filter: blur(0px);
+        .px2vw(right, 490);
+        .px2vw(left, 490);
         .bottomRowWarp {
           display: flex;
           align-items: center;
@@ -275,9 +323,9 @@
       .mapLegendWarp {
         position: absolute;
         bottom: 230px;
-        left: 70px;
         z-index: 10;
         color: #fff;
+        .px2vw(left, 490);
         .legendRow {
           display: flex;
           align-items: center;
@@ -308,9 +356,10 @@
       }
       .carLegendWarp {
         position: absolute;
-        right: 70px;
         bottom: 230px;
+        z-index: 10;
         color: #fff;
+        .px2vw(right, 490);
         .legendRow {
           display: flex;
           align-items: center;
@@ -369,13 +418,29 @@
         }
       }
     }
+    .screenContentRightIcon {
+      position: absolute;
+      right: 0;
+      z-index: 20;
+      width: 32px;
+      height: 116px;
+      cursor: pointer;
+      .px2vh(top, 16);
+      & > img {
+        width: 100%;
+      }
+    }
     .screenContentRight {
       .px2vw(width, 470);
+      .px2vw(right, 20);
+      .px2vh(top, 16);
+      .px2vh(bottom, 20);
+      position: absolute;
+      z-index: 18;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      height: 100%;
-      height: 100%;
+
       .rightBoxWarp {
         box-sizing: border-box;
         width: 100%;
@@ -392,6 +457,13 @@
   height: calc((100% - @boxHeaderHeight) / 3);
   background: rgba(11, 45, 105, 0.6);
   border: 1px solid #094a9f;
+  border-image: linear-gradient(
+      270deg,
+      rgba(0, 219, 255, 0.3) 0%,
+      #00dbff 49%,
+      rgba(0, 218, 255, 0.3) 100%
+    )
+    1;
   filter: blur(0px);
   .barChartContent {
     width: 100%;
@@ -407,6 +479,13 @@
   height: calc((100% - @boxHeaderHeight) / 3);
   background: rgba(11, 45, 105, 0.6);
   border: 1px solid #094a9f;
+  border-image: linear-gradient(
+      270deg,
+      rgba(0, 219, 255, 0.3) 0%,
+      #00dbff 49%,
+      rgba(0, 218, 255, 0.3) 100%
+    )
+    1;
   filter: blur(0px);
   .deviceContent {
     width: 100%;
@@ -529,6 +608,13 @@
   height: calc((100% - @boxHeaderHeight) / 3);
   background: rgba(11, 45, 105, 0.6);
   border: 1px solid #094a9f;
+  border-image: linear-gradient(
+      270deg,
+      rgba(0, 219, 255, 0.3) 0%,
+      #00dbff 49%,
+      rgba(0, 218, 255, 0.3) 100%
+    )
+    1;
   filter: blur(0px);
   .abnormalWarnContent {
     width: 100%;
@@ -612,6 +698,7 @@
             .px2font(12);
             .px2vh(height, 30);
             .bottomLabel {
+              padding-right: 3px;
               color: #fff;
             }
             .numberUp {
@@ -635,6 +722,13 @@
   height: calc((100% - @boxHeaderHeight) / 3);
   background: rgba(11, 45, 105, 0.6);
   border: 1px solid #094a9f;
+  border-image: linear-gradient(
+      270deg,
+      rgba(0, 219, 255, 0.3) 0%,
+      #00dbff 49%,
+      rgba(0, 218, 255, 0.3) 100%
+    )
+    1;
   filter: blur(0px);
   .realTimeBillContent {
     width: 100%;
@@ -703,6 +797,13 @@
   height: calc((100% - @boxHeaderHeight) / 3);
   background: rgba(11, 45, 105, 0.6);
   border: 1px solid #094a9f;
+  border-image: linear-gradient(
+      270deg,
+      rgba(0, 219, 255, 0.3) 0%,
+      #00dbff 49%,
+      rgba(0, 218, 255, 0.3) 100%
+    )
+    1;
   filter: blur(0px);
   .routeTableBody {
     height: calc(100% - @boxHeaderHeight);
@@ -795,6 +896,13 @@
   height: calc((100% - @boxHeaderHeight) / 3);
   background: rgba(11, 45, 105, 0.6);
   border: 1px solid #094a9f;
+  border-image: linear-gradient(
+      270deg,
+      rgba(0, 219, 255, 0.3) 0%,
+      #00dbff 49%,
+      rgba(0, 218, 255, 0.3) 100%
+    )
+    1;
   filter: blur(0px);
   .carrierCapacityLegend {
     display: flex;

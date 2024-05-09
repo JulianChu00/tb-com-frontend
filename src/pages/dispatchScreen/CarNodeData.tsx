@@ -55,7 +55,7 @@ const nodeList = [
 ];
 
 export default function CarNodeData(props: any) {
-  const { dateRange, isOpenDatePanel } = props;
+  const { dateRange, isOpenDatePanel,onCloseBottom } = props;
   const [carNodeData, setCarNodeData] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -92,7 +92,7 @@ export default function CarNodeData(props: any) {
   const rowsArrList = _.chunk(carNodeData, columnsNum);
   return (
     <div className={styles.contentBottom}>
-      <BoxHeader title="物流可视化（各节点车辆数据）" />
+      <BoxHeader title="物流可视化（各节点车辆数据）" onClose={onCloseBottom} />
       {
         loading?  <div className={styles.bottomRowWarp}>
         <Loading tip="加载中" show={loading} />
