@@ -3,7 +3,7 @@
  * @Description: 盒子标题
  * @Autor: zsf
  * @Date: 2024-04-19 10:47:03
- * @LastEditTime: 2024-05-07 16:03:47
+ * @LastEditTime: 2024-05-09 09:41:27
  */
 import React, { useEffect, useState } from 'react';
 import styles from './boxHeader.less';
@@ -67,7 +67,7 @@ function AbnormalAction(props: any) {
     <>
       <div
         className={classNames({
-          [styles.shishi]: true,
+          [styles.last5Days]: true,
           [styles.selected]: type === '1',
         })}
         onClick={() => {
@@ -76,7 +76,7 @@ function AbnormalAction(props: any) {
       >
         实时
       </div>
-      <div
+      {/* <div
         className={classNames({
           [styles.last5Days]: true,
           [styles.selected]: type === '2',
@@ -86,7 +86,7 @@ function AbnormalAction(props: any) {
         }}
       >
         近5天
-      </div>
+      </div> */}
     </>
   );
 }

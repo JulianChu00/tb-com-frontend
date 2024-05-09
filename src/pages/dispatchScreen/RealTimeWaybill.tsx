@@ -3,7 +3,7 @@
  * @Description:实时运单数据
  * @Autor: zsf
  * @Date: 2024-04-22 13:56:51
- * @LastEditTime: 2024-05-07 15:37:17
+ * @LastEditTime: 2024-05-09 09:42:26
  */
 import React, { useRef, useState, useEffect } from 'react';
 import BoxHeader from './components/BoxHeader';
@@ -16,6 +16,7 @@ import { usePublish } from '@/utils/pubsubHook';
 import { getRealTimeWayBill, getVehicleLocation, getTruckRoutePlanning } from '@/services/Screen';
 import moment from 'moment';
 import { Loading } from '@/components/Loading';
+import classNames from 'classnames';
 
 const iconNormalMap = {
   生猪: 'yundan01.png',
@@ -32,7 +33,7 @@ const iconWarnMap = {
 const columns = [
   {
     title: '车牌',
-    width: '20%',
+    width: '15%',
   },
   {
     title: '货物',
@@ -40,19 +41,19 @@ const columns = [
   },
   {
     title: '客户',
-    width: '15%',
+    width: '20%',
   },
   {
     title: '目的地',
-    width: '20%',
+    width: '28%',
   },
   {
     title: '状态',
-    width: '10%',
+    width: '12%',
   },
   {
     title: '时间',
-    width: '20%',
+    width: '10%',
   },
 ];
 
@@ -67,7 +68,7 @@ export default function RealTimeWaybill(props: any) {
 
   const queryData = () => {
     setLoading(true);
-    setDataList([])
+    setDataList([]);
     clearInterval(Timer);
 
     const params = {
@@ -139,6 +140,7 @@ export default function RealTimeWaybill(props: any) {
 }
 function DataCont(props: any) {
   const { dataList, content1Dom, loading } = props;
+  const [currentData, setCurrentData] = useState(''); //当前选中
 
   if (!dataList.length) {
     return (
@@ -151,6 +153,7 @@ function DataCont(props: any) {
   const publish = usePublish();
   // 改变地图渲染
   const handleChangeMap = (item: any) => {
+    setCurrentData(item.transportOrderNo);
     // 查询车辆实时位置
     getVehicleLocation({ plateNumber: item.plateNumber }).then((res: any) => {
       if (res.code === 200) {
@@ -263,11 +266,14 @@ function DataCont(props: any) {
               handleChangeMap(item);
             }}
             key={index}
-            className={styles.realTimeBillTableRow}
+            className={classNames({
+              [styles.realTimeBillTableRow]: true,
+              [styles.realTimeBillTableRowSelect]: currentData === item.transportOrderNo,
+            })}
             style={{ color: item.isOnline ? '#FF2C2C' : '#fff' }}
           >
-            <div style={{ width: '20%' }}>{item.plateNumber}</div>
-            <Space size="small" style={{ width: '15%' }} className={styles.goodItem}>
+            <div style={{ width: '15%' }}>{item.plateNumber}</div>
+            <div style={{ width: '15%' }} className={styles.goodItem}>
               <img
                 src={
                   item.isOnline
@@ -276,35 +282,35 @@ function DataCont(props: any) {
                 }
                 className={styles.goodItemImg}
               />
-              <span>{item.orderTypeDesc}</span>
-            </Space>
+              <span className={styles.goodItemLabel}>{item.orderTypeDesc}</span>
+            </div>
             <div
-              style={{ width: '15%' }}
+              style={{ width: '20%' }}
               className={styles1.overFlowEllipsis}
               title={item.customerName}
             >
               {item.customerName || '-'}
             </div>
             <div
-              style={{ width: '20%' }}
+              style={{ width: '28%' }}
               className={styles1.overFlowEllipsis}
               title={item.deliveryAddress}
             >
               {item.deliveryAddress || '-'}
             </div>
             <div
-              style={{ width: '10%' }}
+              style={{ width: '12%' }}
               className={styles1.overFlowEllipsis}
               title={item.transportStatusDesc}
             >
               {item.transportStatusDesc || '-'}
             </div>
             <div
-              style={{ width: '20%' }}
+              style={{ width: '10%' }}
               className={styles1.overFlowEllipsis}
               title={item.createTime}
             >
-              {item.createTime ? moment(item.createTime).format('HH:mm:ss') : '-'}
+              {item.createTime ? moment(item.createTime).format('HH:mm') : '-'}
             </div>
           </div>
         );

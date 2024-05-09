@@ -3,7 +3,7 @@
  * @Description:各节点车辆数据
  * @Autor: zsf
  * @Date: 2024-04-23 11:11:59
- * @LastEditTime: 2024-04-30 16:18:34
+ * @LastEditTime: 2024-05-08 14:28:13
  */
 import React, { useEffect, useState } from 'react';
 import _ from 'lodash';
@@ -93,9 +93,12 @@ export default function CarNodeData(props: any) {
   return (
     <div className={styles.contentBottom}>
       <BoxHeader title="物流可视化（各节点车辆数据）" />
-      <div className={styles.bottomRowWarp}>
+      {
+        loading?  <div className={styles.bottomRowWarp}>
         <Loading tip="加载中" show={loading} />
-      </div>
+      </div>:''
+      }
+    
       {rowsArrList.map((item: any, index: number) => {
         const newItem = index % 2 === 0 ? item : _.reverse(item);
         return (

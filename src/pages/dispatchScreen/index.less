@@ -3,11 +3,12 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2024-04-22 09:55:39
- * @LastEditTime: 2024-05-07 17:00:15
+ * @LastEditTime: 2024-05-09 10:28:53
  */
 @import url(../../global.less);
 @import url(../commonStyle.less);
-
+@headerHeight: (80/1080) * 100vh;
+@boxHeaderHeight: (40/1080) * 100vh;
 // .box {
 //   .px2vw(width, 300);
 //   .px2vh(height, 100);
@@ -31,7 +32,8 @@
   .screenWarpHeader {
     position: relative;
     width: 100%;
-    .px2vh(height, 80);
+    // .px2vh(height, 80);
+    height: @headerHeight;
     background-image: url(../../assets/images/header.png);
     background-repeat: no-repeat;
     background-position: center;
@@ -85,6 +87,9 @@
       .px2vw(width, 540);
       .rightBoxItem {
         .px2font(24);
+        display: flex;
+        align-items: center;
+        justify-content: center;
         text-align: center;
         background: linear-gradient(180deg, #0095ff 0%, #00215d 100%);
         border: 1px solid #08b1ff;
@@ -108,17 +113,27 @@
     }
     .fullScreenIcon {
       position: absolute;
-      top: 40px;
+      top: @boxHeaderHeight;
       right: 10px;
       color: #08b1ff;
       font-size: 18px;
     }
   }
   .screenWarpContent {
+    position: relative;
     display: flex;
     width: 100%;
-    height: calc(100% - 80px);
+    height: calc(100% - @headerHeight);
     padding: 16px 20px 20px 20px;
+    .contentMask {
+      position: absolute;
+      top: 0;
+      z-index: 9;
+      height: 100%;
+      background: linear-gradient(90deg, #071943 1%, rgba(2, 17, 53, 0) 100%);
+      .px2vw(width, 300);
+      .px2vw(left, 490);
+    }
     .screenContentLeft {
       .px2vw(width, 470);
       display: flex;
@@ -129,7 +144,7 @@
       .leftBoxWarp {
         box-sizing: border-box;
         width: 100%;
-        height: calc((100% - 40px) / 3);
+        height: calc((100% - @boxHeaderHeight) / 3);
         border: 1px solid;
       }
     }
@@ -195,12 +210,10 @@
         bottom: 0;
         left: 20px;
         z-index: 20;
-
         box-sizing: border-box;
         min-height: 200px;
         background: rgba(11, 45, 105, 0.8);
         border: 1px solid #094a9f;
-        box-shadow: inset 0px 1px 0px 0px rgba(255, 255, 255, 0.5);
         filter: blur(0px);
         .bottomRowWarp {
           display: flex;
@@ -263,6 +276,7 @@
         position: absolute;
         bottom: 230px;
         left: 70px;
+        z-index: 10;
         color: #fff;
         .legendRow {
           display: flex;
@@ -271,6 +285,24 @@
           & > img {
             width: 28px;
             margin-right: 5px;
+          }
+          .legendIcon1 {
+            margin-right: 5px;
+            padding: 5px;
+            background: #ff6b6b;
+            border-radius: 50%;
+          }
+          .legendIcon2 {
+            margin-right: 5px;
+            padding: 5px;
+            background: #ffcd00;
+            border-radius: 50%;
+          }
+          .legendIcon3 {
+            margin-right: 5px;
+            padding: 5px;
+            background: #00ffbf;
+            border-radius: 50%;
           }
         }
       }
@@ -287,29 +319,32 @@
             width: 18px;
             height: 14px;
             margin-right: 8px;
-            background-color: #ff4d4f;
+            // background-color: #ff4d4f;
+            background-color: #0041a5;
           }
           .legendItem2 {
             width: 18px;
             height: 14px;
             margin-right: 8px;
-            background-color: #ff910a;
+            // background-color: #ff910a;
+            background-color: #004dff;
           }
           .legendItem3 {
             width: 18px;
             height: 14px;
             margin-right: 8px;
-            background-color: #11e292;
+            // background-color: #11e292;
+            background-color: #4c8dff;
           }
         }
       }
       .factorySelect {
         position: absolute;
         right: 20px;
-        height: 40px;
+        height: @boxHeaderHeight;
         padding: 0 5px;
         color: #6cccff;
-        line-height: 40px;
+        line-height: @boxHeaderHeight;
         background: rgba(0, 60, 130, 0.8);
         border: 1px solid #0052d9;
         border-radius: 3px;
@@ -344,34 +379,38 @@
       .rightBoxWarp {
         box-sizing: border-box;
         width: 100%;
-        height: calc((100% - 40px) / 3);
+        height: calc((100% - @boxHeaderHeight) / 3);
         border: 1px solid;
       }
     }
   }
 }
+// 车辆运行情况
 .vehicleOperationBarchartWarp {
   box-sizing: border-box;
   height: 100%;
-  height: calc((100% - 40px) / 3);
-  background: rgba(11, 45, 105, 1);
+  height: calc((100% - @boxHeaderHeight) / 3);
+  background: rgba(11, 45, 105, 0.6);
   border: 1px solid #094a9f;
   filter: blur(0px);
   .barChartContent {
     width: 100%;
-    height: calc(100% - 40px);
+    height: calc(100% - @boxHeaderHeight);
   }
 }
+
 // 在线设备
+@leftCardWidth: (260/1920) * 100vw;
+@leftCardHeader: (44/1080) * 100vh;
 .deviceOnlineWarp {
   box-sizing: border-box;
-  height: calc((100% - 40px) / 3);
-  background: rgba(11, 45, 105, 1);
+  height: calc((100% - @boxHeaderHeight) / 3);
+  background: rgba(11, 45, 105, 0.6);
   border: 1px solid #094a9f;
   filter: blur(0px);
   .deviceContent {
     width: 100%;
-    height: calc(100% - 40px);
+    height: calc(100% - @boxHeaderHeight);
     // padding: 24px 27px;
     .px2vw(padding-left, 27);
     .px2vw(padding-right, 27);
@@ -384,7 +423,7 @@
       // .px2vh(padding-top, 18);
       // .px2vh(padding-bottom, 18);
       .cardWarp {
-        .px2vw(width, 260);
+        width: @leftCardWidth;
         height: 100%;
         background: rgba(0, 99, 205, 0.2);
         border: 1px solid;
@@ -400,7 +439,7 @@
           display: flex;
           align-items: center;
           justify-content: space-around;
-          height: 44px;
+          height: @leftCardHeader;
           background: rgba(0, 99, 205, 0.2);
           border: 1px solid;
           border-radius: 6px;
@@ -416,7 +455,7 @@
             flex: 0.4;
             text-align: right;
             & > img {
-              width: 24px;
+              .px2vw(width, 24);
             }
           }
           .cardHeaderRight {
@@ -433,7 +472,7 @@
           display: flex;
           align-items: center;
           justify-content: space-around;
-          height: calc(100% - 44px);
+          height: calc(100% - @leftCardHeader);
           .cardBodyItem {
             display: flex;
             flex: 1;
@@ -468,7 +507,10 @@
         }
       }
       .devicePieCharts {
-        width: calc(100% - 260px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: calc(100% - @leftCardWidth);
         height: 100%;
         text-align: center;
         :global(.ant-progress-text) {
@@ -484,13 +526,13 @@
 // 异常告警
 .abnormalWarn {
   box-sizing: border-box;
-  height: calc((100% - 40px) / 3);
-  background: rgba(11, 45, 105, 1);
+  height: calc((100% - @boxHeaderHeight) / 3);
+  background: rgba(11, 45, 105, 0.6);
   border: 1px solid #094a9f;
   filter: blur(0px);
   .abnormalWarnContent {
     width: 100%;
-    height: calc(100% - 40px);
+    height: calc(100% - @boxHeaderHeight);
     .px2vw(padding-left, 13);
     .px2vw(padding-right, 13);
     .abnormalWarnContentTitle {
@@ -499,7 +541,6 @@
       width: 100%;
       color: #fff;
       text-align: center;
-      background: rgba(0, 99, 205, 0.1);
       .px2vh(height, 40);
       .abnormalWarnContentTitleIcon {
         display: flex;
@@ -514,15 +555,13 @@
     .abnormalWarp {
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      height: calc(100% - 40px);
+      justify-content: space-evenly;
+      height: 100%;
       .abnormalRow {
         display: flex;
         justify-content: space-between;
         .abnormalCardOne {
           flex: 1;
-          // width: calc((100% - 12px) / 2);
-          background: rgba(0, 99, 205, 0.1);
           border: 1px solid;
           border-radius: 6px;
           border-image: linear-gradient(
@@ -544,23 +583,24 @@
             }
             .cardTitle {
               color: #ffffff;
-              line-height: 20px;
+              .px2vh(line-height, 20);
             }
             .cardNumber {
               .px2font(26);
-              line-height: 20px;
+              .px2vh(line-height, 20);
             }
             .eyeIcon {
               position: absolute;
-              top: 5px;
-              right: 5px;
-              width: 16px;
-              height: 16px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
               color: #fff;
-              line-height: 16px;
-              text-align: center;
               background: #008cff;
               border-radius: 50%;
+              .px2vh(top, 3);
+              .px2vw(right, 3);
+              .px2vw(width, 16);
+              .px2vw(height, 16);
             }
           }
           .abnormalCardOneBottom {
@@ -592,23 +632,25 @@
 // 实时运单数据
 .realTimeBill {
   box-sizing: border-box;
-  height: calc((100% - 40px) / 3);
-  background: rgba(11, 45, 105, 1);
+  height: calc((100% - @boxHeaderHeight) / 3);
+  background: rgba(11, 45, 105, 0.6);
   border: 1px solid #094a9f;
   filter: blur(0px);
   .realTimeBillContent {
     width: 100%;
-    height: calc(100% - 40px);
+    height: calc(100% - @boxHeaderHeight);
     text-align: center;
-    .px2vw(padding-left, 13);
-    .px2vw(padding-right, 13);
+
     .realTimeBillTableHeader {
       display: flex;
       justify-content: space-between;
       height: 30px;
       color: #ecd248;
       line-height: 30px;
+      text-align: left;
       border-bottom: 1px dashed #4d98ed;
+      .px2vw(margin-left, 13);
+      .px2vw(margin-right, 13);
     }
     .realTimeBillTableBody {
       height: calc(100% - 30px);
@@ -621,20 +663,35 @@
 
         .realTimeBillTableRow {
           display: flex;
-          justify-content: space-between;
+          height: 20px;
+          margin-top: 8px;
+          line-height: 20px;
+          text-align: left;
           cursor: pointer;
+          transition: all 0.3s;
+          .px2vw(padding-left, 13);
+          .px2vw(padding-right, 13);
           & > div {
             .overFlowEllipsis();
           }
           .goodItem {
             display: flex;
             align-items: center;
-            justify-content: center;
+            justify-content: left;
             .goodItemImg {
               width: 17px;
               margin-top: -3px;
             }
+            .goodItemLabel {
+              padding-left: 2px;
+            }
           }
+        }
+        .realTimeBillTableRow:hover {
+          background: rgba(0, 131, 255, 0.23);
+        }
+        .realTimeBillTableRowSelect {
+          background: rgba(0, 131, 255, 0.23);
         }
       }
     }
@@ -643,12 +700,12 @@
 // 路线/班次跟踪
 .routeFollow {
   box-sizing: border-box;
-  height: calc((100% - 40px) / 3);
-  background: rgba(11, 45, 105, 1);
+  height: calc((100% - @boxHeaderHeight) / 3);
+  background: rgba(11, 45, 105, 0.6);
   border: 1px solid #094a9f;
   filter: blur(0px);
   .routeTableBody {
-    height: calc(100% - 40px);
+    height: calc(100% - @boxHeaderHeight);
     padding: 10px 0;
     overflow: hidden;
     .routeTableContent {
@@ -735,8 +792,8 @@
 // 承运商运力情况
 .carrierCapacity {
   box-sizing: border-box;
-  height: calc((100% - 40px) / 3);
-  background: rgba(11, 45, 105, 1);
+  height: calc((100% - @boxHeaderHeight) / 3);
+  background: rgba(11, 45, 105, 0.6);
   border: 1px solid #094a9f;
   filter: blur(0px);
   .carrierCapacityLegend {
@@ -756,58 +813,95 @@
     }
   }
   .carrierBoay {
+    position: relative;
     height: calc(100% - 75px);
     overflow: hidden;
-    .carrierCont {
-      height: auto;
-      .carrierRow {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        height: 25px;
-        .carrierRowLeft {
-          display: flex;
-          align-items: center;
-          width: 35%;
-          color: #01bbfb;
-          .carrierRowNumber {
-            width: 20%;
-            padding-right: 5px;
-            text-align: right;
-          }
-          .onlineBar {
-            width: 80%;
-            min-width: 1%;
-            height: 9px;
+    .leftIconWarp {
+      position: absolute;
+      top: 50%;
+      left: 8px;
+      width: 18px;
+      height: 50px;
+      margin-top: -25px;
+      cursor: pointer;
+      & > img {
+        width: 100%;
+      }
+    }
+    .rightIconWarp {
+      position: absolute;
+      top: 50%;
+      right: 8px;
+      width: 18px;
+      height: 50px;
+      margin-top: -25px;
+      cursor: pointer;
 
-            background: linear-gradient(267deg, #0054d1 -1%, #00ddff 100%),
-              linear-gradient(267deg, #1a3d83 -1%, #00bfff 100%);
-          }
-        }
-        .carrierRowMiddle {
-          width: 30%;
-          padding: 0 5px;
-          color: #fff;
-          text-align: center;
-          .overFlowEllipsis();
-        }
-        .carrierRowRight {
+      & > img {
+        width: 100%;
+      }
+    }
+    .carrierCont {
+      position: absolute;
+      top: 0;
+      right: 30px;
+      bottom: 0;
+      left: 30px;
+      height: auto;
+      overflow: hidden;
+      .carrierWarp {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        .carrierRow {
           display: flex;
+          flex: 1;
           align-items: center;
-          width: 35%;
-          color: #37f8c0;
-          .carrierRowNumber {
-            width: 20%;
-            min-width: 1%;
-            padding-left: 5px;
-            text-align: left;
+          justify-content: space-between;
+          .carrierRowLeft {
+            display: flex;
+            align-items: center;
+            width: 35%;
+            color: #01bbfb;
+            .carrierRowNumber {
+              width: 20%;
+              padding-right: 5px;
+              text-align: right;
+            }
+            .onlineBar {
+              width: 80%;
+              min-width: 1%;
+              height: 9px;
+
+              background: linear-gradient(267deg, #0054d1 -1%, #00ddff 100%),
+                linear-gradient(267deg, #1a3d83 -1%, #00bfff 100%);
+            }
           }
-          .onlineBar {
-            width: 80%;
-            min-width: 1%;
-            height: 9px;
-            background: linear-gradient(90deg, #11e292 0%, #45ffd0 100%),
-              linear-gradient(90deg, rgba(122, 115, 255, 0.65) 0%, rgba(255, 81, 191, 0.65) 100%);
+          .carrierRowMiddle {
+            width: 30%;
+            padding: 0 5px;
+            color: #fff;
+            text-align: center;
+            .overFlowEllipsis();
+          }
+          .carrierRowRight {
+            display: flex;
+            align-items: center;
+            width: 35%;
+            color: #37f8c0;
+            .carrierRowNumber {
+              width: 20%;
+              min-width: 1%;
+              padding-left: 5px;
+              text-align: left;
+            }
+            .onlineBar {
+              width: 80%;
+              min-width: 1%;
+              height: 9px;
+              background: linear-gradient(90deg, #11e292 0%, #45ffd0 100%),
+                linear-gradient(90deg, rgba(122, 115, 255, 0.65) 0%, rgba(255, 81, 191, 0.65) 100%);
+            }
           }
         }
       }
@@ -868,7 +962,10 @@
 }
 // 改写下拉框样式
 :global(.ant-select-dropdown) {
-  background: rgba(0, 60, 130, 0.8) !important;
+  background: rgba(0, 60, 130, 0.9) !important;
+}
+:global(.rc-virtual-list-scrollbar-thumb) {
+  background: #062561 !important;
 }
 :global(.ant-select-item-option-active:not(.ant-select-item-option-disabled)) {
   color: #6cccff;

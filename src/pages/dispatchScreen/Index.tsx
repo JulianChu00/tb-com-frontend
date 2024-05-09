@@ -3,7 +3,7 @@
  * @Description:""
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-05-07 15:05:19
+ * @LastEditTime: 2024-05-08 10:18:14
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
@@ -50,6 +50,7 @@ export default function Index() {
   const [isOpenDatePanel, setIsOpenDatePanel] = useState(false); //日期面板是否开启
   const [activeTab, setActiveTab] = useState(''); //默认选中面板
   const [subActiveTab, setSubActiveTab] = useState('ZCC'); //二级下钻页面、、默认总车次
+  const [isShowMask, setIsShowMask] = useState(true); //是否展示遮罩层
   //  总日期筛选
   const [dateRange, setDateRange] = useState([
     moment().startOf('month').format('YYYY/MM/DD'),
@@ -92,6 +93,7 @@ export default function Index() {
     setAddressModalVisible,
     dateRange,
     isOpenDatePanel,
+    setIsShowMask,
   };
   return (
     <div
@@ -149,9 +151,15 @@ export default function Index() {
           {isFullscreen ? '' : <FullscreenOutlined />}
         </div>
       </div>
-      {['feed','pig','food'].includes(activeTab) ? <FeedIndex activeTab={activeTab} setSubActiveTab={setSubActiveTab}/> : ''}
+      {['feed', 'pig', 'food'].includes(activeTab) ? (
+        <FeedIndex activeTab={activeTab} setSubActiveTab={setSubActiveTab} />
+      ) : (
+        ''
+      )}
       {activeTab === '' ? (
         <div className={styles.screenWarpContent}>
+          {isShowMask ? <div className={styles.contentMask}></div> : ''}
+
           <div className={styles.screenContentLeft}>
             {/* 左一 */}
             <VehicleOperationBarchart dateRange={dateRange} isOpenDatePanel={isOpenDatePanel} />

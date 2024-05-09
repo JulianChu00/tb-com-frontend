@@ -3,7 +3,7 @@
  * @Description: 异常告警
  * @Autor: zsf
  * @Date: 2024-04-22 10:39:23
- * @LastEditTime: 2024-04-25 10:55:06
+ * @LastEditTime: 2024-05-09 10:23:32
  */
 import React, { useEffect, useState } from 'react';
 import { Space } from 'antd';
@@ -47,7 +47,7 @@ export default function AbnormalWarn(props: any) {
       <div className={styles.abnormalWarn}>
         <BoxHeader title="异常告警" queryData={queryData} />
         <div className={styles.abnormalWarnContent}>
-          <Space className={styles.abnormalWarnContentTitle} size="large">
+          {/* <Space className={styles.abnormalWarnContentTitle} size="large">
             {warnLegendData.map(({ label, color }) => {
               return (
                 <div key={label} className={styles.abnormalWarnContentTitleIcon}>
@@ -56,7 +56,7 @@ export default function AbnormalWarn(props: any) {
                 </div>
               );
             })}
-          </Space>
+          </Space> */}
           <div className={styles.abnormalWarp}>
             <div className={styles.abnormalRow}>
               <AbnormalCard

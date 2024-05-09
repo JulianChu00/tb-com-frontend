@@ -3,7 +3,7 @@
  * @Description:异常告警卡片
  * @Autor: zsf
  * @Date: 2024-04-22 11:10:39
- * @LastEditTime: 2024-04-22 13:25:35
+ * @LastEditTime: 2024-05-09 09:41:38
  */
 import React from 'react';
 import { IMAGE_PATH } from '@/utils/common';
@@ -33,9 +33,9 @@ export default function AbnormalCardOne(props: any) {
             {number}
           </div>
         </div>
-        <div className={styles.eyeIcon}>
+        {/* <div className={styles.eyeIcon}>
           <EyeOutlined />
-        </div>
+        </div> */}
       </Space>
       <Space
          className={classNames({
