@@ -3,15 +3,16 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-05-09 09:42:15
+ * @LastEditTime: 2024-05-09 11:24:43
  */
 import React, { useEffect, useRef, useState } from 'react';
 import china from './China.json';
 import factory from './factory.json';
 import fodderFactory from './fodderFactory.json';
 import * as echarts from 'echarts'; //全局引入 ，可按需引入
+import 'echarts/extension/bmap/bmap';
 import { IMAGE_PATH } from '@/utils/common';
-import { provinceTooltip, vehicleTooltip, trackTooltip,BampOption } from './common';
+import { provinceTooltip, vehicleTooltip, trackTooltip, BampOption } from './common';
 import moment from 'moment';
 import styles from './index.less';
 import TopCard from './components/TopCard';
@@ -65,10 +66,10 @@ export default function MapCharts(props: any) {
           };
         });
         const topNumber = Math.max(...dataList.map((item) => item.value));
-        setCarNum(dataList, topNumber);
+        // setCarNum(dataList, topNumber);
       } else {
         const dataList: any = [];
-        setCarNum(dataList, 0);
+        // setCarNum(dataList, 0);
       }
     });
     queryTopCard();
@@ -165,7 +166,7 @@ export default function MapCharts(props: any) {
   useEffect(() => {
     if (!isOpenDatePanel) {
       myChart = echarts.init(chartRef.current);
-      echarts.registerMap('china', china);
+      // echarts.registerMap('china', china);
       initOption();
       myChart.setOption(option); //绘图
       queryData();
@@ -300,178 +301,179 @@ export default function MapCharts(props: any) {
         value: item.value,
       };
     });
-    option = {
-      tooltip: {
-        trigger: 'item',
-        padding: 5,
-        enterable: true,
-        transitionDuration: 1,
-        backgroundColor: 'rgba(0, 25, 52, 0.5)',
-        borderColor: '#0071D1',
-        textStyle: {
-          color: '#fff',
-        },
-        formatter: function (params) {
-          const { componentSubType, seriesName } = params;
-          if (seriesName === 'zhuchang') {
-            return params.name;
-          }
+    option={...BampOption}
+    // option = {
+    //   tooltip: {
+    //     trigger: 'item',
+    //     padding: 5,
+    //     enterable: true,
+    //     transitionDuration: 1,
+    //     backgroundColor: 'rgba(0, 25, 52, 0.5)',
+    //     borderColor: '#0071D1',
+    //     textStyle: {
+    //       color: '#fff',
+    //     },
+    //     formatter: function (params) {
+    //       const { componentSubType, seriesName } = params;
+    //       if (seriesName === 'zhuchang') {
+    //         return params.name;
+    //       }
 
-          let tipHtml = provinceTooltip(params);
+    //       let tipHtml = provinceTooltip(params);
 
-          if (componentSubType === 'scatter') {
-            // 经过标记点
-            tipHtml = vehicleTooltip(params);
-          } else if (componentSubType === 'lines') {
-            if (params.seriesName === '车辆轨迹') {
-              // 鼠标经过车辆轨迹线
-              tipHtml = trackTooltip(params);
-            }
-          }
-          return tipHtml;
-        },
-      },
-      // 左下角热力图例
-      visualMap: {
-        show: false,
-        min: 0,
-        max: 1370,
-        left: '3%',
-        bottom: '5%',
-        calculable: true,
-        seriesIndex: [0],
-        inRange: {
-          // color: ['#11E292', '#FF910A', '#FF4D4F'],
-          color: ['#4C8DFF', '#004DFF', '#0041A5'],
-        },
-        textStyle: {
-          color: '#24CFF4',
-        },
-      },
-      geo: [
-        {
-          map: 'china',
-          roam: true, //开启缩放和平移
-          zoom: 2, //视角缩放比例
-          center: [117.2461, 32.0361],
-          label: {
-            normal: {
-              show: false,
-            },
-            emphasis: {
-              show: false,
-            },
-          },
-          itemStyle: {
-            normal: {
-              // areaColor: '#2D67C1',
-              areaColor: '#2367D0',
-              borderColor: '#093490',
-              borderWidth: 3,
-              shadowBlur: 5,
-              shadowColor: 'rgb(58,115,192)',
-              shadowOffsetX: 2,
-              shadowOffsetY: 1,
-            },
-            emphasis: {
-              areaColor: '#8dd7fc',
-              borderWidth: 1.6,
-              shadowBlur: 5,
-            },
-          },
-          regions: [
-            {
-              // 隐藏南海诸岛
-              name: '南海诸岛',
-              itemStyle: {
-                normal: {
-                  opacity: 0, // 为 0 时不绘制该图形
-                },
-              },
-              label: {
-                show: false,
-              },
-            },
-          ],
-        },
-      ],
+    //       if (componentSubType === 'scatter') {
+    //         // 经过标记点
+    //         tipHtml = vehicleTooltip(params);
+    //       } else if (componentSubType === 'lines') {
+    //         if (params.seriesName === '车辆轨迹') {
+    //           // 鼠标经过车辆轨迹线
+    //           tipHtml = trackTooltip(params);
+    //         }
+    //       }
+    //       return tipHtml;
+    //     },
+    //   },
+    //   // 左下角热力图例
+    //   visualMap: {
+    //     show: false,
+    //     min: 0,
+    //     max: 1370,
+    //     left: '3%',
+    //     bottom: '5%',
+    //     calculable: true,
+    //     seriesIndex: [0],
+    //     inRange: {
+    //       // color: ['#11E292', '#FF910A', '#FF4D4F'],
+    //       color: ['#4C8DFF', '#004DFF', '#0041A5'],
+    //     },
+    //     textStyle: {
+    //       color: '#24CFF4',
+    //     },
+    //   },
+    //   geo: [
+    //     {
+    //       map: 'china',
+    //       roam: true, //开启缩放和平移
+    //       zoom: 2, //视角缩放比例
+    //       center: [117.2461, 32.0361],
+    //       label: {
+    //         normal: {
+    //           show: false,
+    //         },
+    //         emphasis: {
+    //           show: false,
+    //         },
+    //       },
+    //       itemStyle: {
+    //         normal: {
+    //           // areaColor: '#2D67C1',
+    //           areaColor: '#2367D0',
+    //           borderColor: '#093490',
+    //           borderWidth: 3,
+    //           shadowBlur: 5,
+    //           shadowColor: 'rgb(58,115,192)',
+    //           shadowOffsetX: 2,
+    //           shadowOffsetY: 1,
+    //         },
+    //         emphasis: {
+    //           areaColor: '#8dd7fc',
+    //           borderWidth: 1.6,
+    //           shadowBlur: 5,
+    //         },
+    //       },
+    //       regions: [
+    //         {
+    //           // 隐藏南海诸岛
+    //           name: '南海诸岛',
+    //           itemStyle: {
+    //             normal: {
+    //               opacity: 0, // 为 0 时不绘制该图形
+    //             },
+    //           },
+    //           label: {
+    //             show: false,
+    //           },
+    //         },
+    //       ],
+    //     },
+    //   ],
 
-      series: [
-        {
-          name: '车辆数据',
-          type: 'map',
-          geoIndex: 0,
-          data: [], //车辆数据
-        },
-        {
-          name: 'zhuchang',
-          type: 'scatter', //猪场
-          coordinateSystem: 'geo',
-          // symbol: `image://${IMAGE_PATH}/screen/zhuchang.png`, // 自定义散点样式
-          // symbolSize: [25, 25], // 散点大小
-          symbolSize: 10,
-          hoverAnimation: true,
-          zlevel: 1,
-          itemStyle: {
-            color: '#FF6B6B',
-            opacity: 1, // 设置透明度为1（不透明）
-            borderColor: 'rgba(255,107, 107,0.3)',
-            borderWidth: 8,
-          },
-          label: {
-            show: false,
-          },
-          data: pigFactory,
-        },
-        {
-          name: 'siliaochang',
-          type: 'scatter', //饲料厂
-          coordinateSystem: 'geo',
-          // symbol: `image://${IMAGE_PATH}/screen/siliaochang.png`, // 自定义散点样式
-          // symbolSize: [25, 25], // 散点大小
-          symbolSize: 10,
-          hoverAnimation: true,
-          zlevel: 1,
-          itemStyle: {
-            color: '#FFCD00',
-            opacity: 1, // 设置透明度为1（不透明）
-            borderColor: 'rgba(255,205, 0,0.3)',
-            borderWidth: 8,
-          },
-          label: {
-            show: false,
-          },
-          data: fooderFactory,
-        },
-        {
-          name: '散点',
-          type: 'effectScatter',
-          coordinateSystem: 'geo',
-          data: convertData(
-            dataList
-              .sort(function (a, b) {
-                return b.value - a.value;
-              })
-              .slice(0, 6),
-          ),
-          rippleEffect: {
-            brushType: 'fill',
-          },
-          itemStyle: {
-            normal: {
-              color: '#F4E925',
-              shadowBlur: 10,
-              shadowColor: '#333',
-            },
-          },
+    //   series: [
+    //     {
+    //       name: '车辆数据',
+    //       type: 'map',
+    //       geoIndex: 0,
+    //       data: [], //车辆数据
+    //     },
+    //     {
+    //       name: 'zhuchang',
+    //       type: 'scatter', //猪场
+    //       coordinateSystem: 'geo',
+    //       // symbol: `image://${IMAGE_PATH}/screen/zhuchang.png`, // 自定义散点样式
+    //       // symbolSize: [25, 25], // 散点大小
+    //       symbolSize: 10,
+    //       hoverAnimation: true,
+    //       zlevel: 1,
+    //       itemStyle: {
+    //         color: '#FF6B6B',
+    //         opacity: 1, // 设置透明度为1（不透明）
+    //         borderColor: 'rgba(255,107, 107,0.3)',
+    //         borderWidth: 8,
+    //       },
+    //       label: {
+    //         show: false,
+    //       },
+    //       data: pigFactory,
+    //     },
+    //     {
+    //       name: 'siliaochang',
+    //       type: 'scatter', //饲料厂
+    //       coordinateSystem: 'geo',
+    //       // symbol: `image://${IMAGE_PATH}/screen/siliaochang.png`, // 自定义散点样式
+    //       // symbolSize: [25, 25], // 散点大小
+    //       symbolSize: 10,
+    //       hoverAnimation: true,
+    //       zlevel: 1,
+    //       itemStyle: {
+    //         color: '#FFCD00',
+    //         opacity: 1, // 设置透明度为1（不透明）
+    //         borderColor: 'rgba(255,205, 0,0.3)',
+    //         borderWidth: 8,
+    //       },
+    //       label: {
+    //         show: false,
+    //       },
+    //       data: fooderFactory,
+    //     },
+    //     {
+    //       name: '散点',
+    //       type: 'effectScatter',
+    //       coordinateSystem: 'geo',
+    //       data: convertData(
+    //         dataList
+    //           .sort(function (a, b) {
+    //             return b.value - a.value;
+    //           })
+    //           .slice(0, 6),
+    //       ),
+    //       rippleEffect: {
+    //         brushType: 'fill',
+    //       },
+    //       itemStyle: {
+    //         normal: {
+    //           color: '#F4E925',
+    //           shadowBlur: 10,
+    //           shadowColor: '#333',
+    //         },
+    //       },
 
-          symbolSize: function (val) {
-            return 10;
-          },
-          showEffectOn: 'render', //加载完毕显示特效
-        },
-      ],
-    };
+    //       symbolSize: function (val) {
+    //         return 10;
+    //       },
+    //       showEffectOn: 'render', //加载完毕显示特效
+    //     },
+    //   ],
+    // };
     myChart.setOption(option);
   };
 
