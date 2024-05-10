@@ -71,7 +71,8 @@ export default function AmapCharts(props: any) {
                 : '';
             },
             position: 'top',
-            color: 'rgb(17, 226, 226)',
+            color: 'rgb(17 ,165,226)',
+            // color: 'rgb(17, 226, 226)',
             fontSize: 18,
           },
           data: [
@@ -102,7 +103,8 @@ export default function AmapCharts(props: any) {
               return amapRouteSeries.length ? `${amapRouteSeries[0].endPoint}` : '';
             },
             position: 'top',
-            color: 'rgb(17, 226, 226)',
+            // color: 'rgb(17, 226, 226)',
+            color: 'rgb(17 ,165,226)',
             fontSize: 18,
           },
           data: [
