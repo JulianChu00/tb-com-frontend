@@ -7,9 +7,12 @@ import { IMAGE_PATH } from '@/utils/common';
 
 export default function AmapCharts(props: any) {
   const { amapRouteSeries, amapCarSeries } = props;
-  const centerPoint = Array.isArray(amapRouteSeries)&&amapRouteSeries.length?amapRouteSeries[Math.floor(amapRouteSeries.length / 2)]:'';
+  const centerPoint =
+    Array.isArray(amapRouteSeries) && amapRouteSeries.length
+      ? amapRouteSeries[Math.floor(amapRouteSeries.length / 2)]
+      : '';
 
-  const center = centerPoint?centerPoint.coords[0]:'';
+  const center = centerPoint ? centerPoint.coords[0] : '';
   const amapChartRef = useRef(null);
   const chartInstance = useRef(null);
   useEffect(() => {
@@ -26,7 +29,7 @@ export default function AmapCharts(props: any) {
       //amap地图配置
       amap: {
         center: amapRouteSeries.length ? center : [117.2461, 32.0361],
-        mapStyle: 'amap://styles/darkblue', //地图样式白色
+        mapStyle: 'amap://styles/macaron', //地图样式白色
         roam: true,
         zoom: 6, //缩放
       },
@@ -63,16 +66,22 @@ export default function AmapCharts(props: any) {
           label: {
             show: true,
             formatter: (p) => {
-              return Array.isArray(amapRouteSeries)&&amapRouteSeries.length ? `${amapRouteSeries[0].startPoint}` : '';
+              return Array.isArray(amapRouteSeries) && amapRouteSeries.length
+                ? `${amapRouteSeries[0].startPoint}`
+                : '';
             },
             position: 'top',
-            color: 'rgb(17, 226, 226)',
+            color: 'rgb(17 ,165,226)',
+            // color: 'rgb(17, 226, 226)',
             fontSize: 18,
           },
           data: [
             {
               name: '起点',
-              value: Array.isArray(amapRouteSeries)&&amapRouteSeries.length ? amapRouteSeries[0].coords[0] : [],
+              value:
+                Array.isArray(amapRouteSeries) && amapRouteSeries.length
+                  ? amapRouteSeries[0].coords[0]
+                  : [],
             },
           ],
         },
@@ -94,7 +103,8 @@ export default function AmapCharts(props: any) {
               return amapRouteSeries.length ? `${amapRouteSeries[0].endPoint}` : '';
             },
             position: 'top',
-            color: 'rgb(17, 226, 226)',
+            // color: 'rgb(17, 226, 226)',
+            color: 'rgb(17 ,165,226)',
             fontSize: 18,
           },
           data: [

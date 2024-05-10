@@ -64,7 +64,7 @@ export default function AbnormalWarn(props: any) {
   return (
     <>
       {abnormalModalVisible ? (
-        <AbnormalWarnModal setAbnormalModalVisible={setAbnormalModalVisible} limitTime={abnormalData.limitTime}/>
+        <AbnormalWarnModal setAbnormalModalVisible={setAbnormalModalVisible} realTimeStart={abnormalData.realTimeStart} realTimeEnd={abnormalData.realTimeEnd}/>
       ) : (
         ''
       )}

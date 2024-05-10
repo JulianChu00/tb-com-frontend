@@ -3,7 +3,7 @@
  * @Description:异常报警弹窗
  * @Autor: zsf
  * @Date: 2024-04-24 15:39:11
- * @LastEditTime: 2024-05-10 16:04:10
+ * @LastEditTime: 2024-05-10 17:35:30
  */
 import { CloseCircleFilled, LeftOutlined, RightOutlined, WarningFilled } from '@ant-design/icons';
 import React, { useEffect, useRef, useState } from 'react';
@@ -17,9 +17,10 @@ import classNames from 'classnames';
 import moment from 'moment';
 import { Loading } from '@/components/Loading';
 import CustomIcon from '@/utils/CustomIcon';
+import Iframe from '@/components/Iframe';
 
 export default function AbnormalWarnModal(props: any) {
-  const { setAbnormalModalVisible, limitTime } = props;
+  const { setAbnormalModalVisible, realTimeStart, realTimeEnd } = props;
   const carouselRef = useRef(null);
   const [loading, setLoading] = useState(true);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -35,7 +36,8 @@ export default function AbnormalWarnModal(props: any) {
   });
   const queryData = () => {
     getGpsAbnormalAlarmDetail({
-      limitTime: '2024-05-08 12:38:37',
+      realTimeStart,
+      realTimeEnd,
     }).then((res: any) => {
       if (res.code === 200) {
         const {
@@ -57,10 +59,10 @@ export default function AbnormalWarnModal(props: any) {
         const new_abnormalTemp = abnormalTemp.map((item: any) => {
           return {
             ...item,
-            driver: driverMap[item.vehicleNo],
+            driver: driverMap[item.vehicleName],
             type: '温度异常',
-            vehicleNo: item.vehicle_name,
-            alarmStartTime: item.gpstime,
+            vehicleNo: item.vehicleName,
+            alarmStartTime: item.gpsTime,
             alarmContent: `温度1【${item.temp1}】,温度2【${item.temp2}】,系统规定温度相差5°C及以上为异常`,
           };
         });
@@ -282,9 +284,9 @@ function AbnormalCard(props: any) {
     温度异常: '#FF8C00',
     异常停车: '#008CFF',
   };
-  const handleOpenPage=()=>{
-    window.open(data.webShareUrl)
-  }
+  const handleOpenPage = () => {
+    window.open(data.webShareUrl);
+  };
   return (
     <div className={styles.abnormalCard} style={{ marginRight: index === 2 ? '0' : '30px' }}>
       <div className={styles.cardTag} style={{ background: colorMap[data.type] }}>
@@ -358,10 +360,15 @@ function AbnormalCard(props: any) {
         <div className={styles.dataItemRow}>
           <i className={styles.rowPoint}></i>
           <span className={styles.rowLabel}>查看详情：</span>
-          {
-            data.webShareUrl?<CustomIcon type="icon-ditu" onClick={handleOpenPage} style={{ color: '#00DDFF', fontSize: 16,cursor:'pointer' }} />:'-'
-          }
-          
+          {data.webShareUrl ? (
+            <CustomIcon
+              type="icon-ditu"
+              onClick={handleOpenPage}
+              style={{ color: '#00DDFF', fontSize: 16, cursor: 'pointer' }}
+            />
+          ) : (
+            <span style={{ color: '#00DDFF' }}>-</span>
+          )}
         </div>
         {/* <div className={styles.dataItemRow}>
           <i className={styles.rowPoint}></i>
