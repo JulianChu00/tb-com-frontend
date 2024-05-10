@@ -12,9 +12,12 @@ import { Space } from 'antd';
 import { IMAGE_PATH } from '@/utils/common';
 import { money2Thousandth } from '@/utils/utils';
 export default function SumCard(props: any) {
-  const { title, number, icon ,value} = props;
+  const { title, number, icon ,value,setSubActiveTab} = props;
+  const handleClick=()=>{
+    setSubActiveTab(value)
+  }
   return (
-    <div className={styles.cardBody}>
+    <div className={styles.cardBody} onClick={handleClick}>
       <Space className={styles.cardContent} size="large">
         <div className={styles.topCardLeft}>
           <img src={`${IMAGE_PATH}/screen/${icon}.png`} />

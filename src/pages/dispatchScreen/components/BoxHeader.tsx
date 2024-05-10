@@ -3,7 +3,7 @@
  * @Description: 盒子标题
  * @Autor: zsf
  * @Date: 2024-04-19 10:47:03
- * @LastEditTime: 2024-05-09 17:34:07
+ * @LastEditTime: 2024-05-10 15:20:58
  */
 import React, { useEffect, useState } from 'react';
 import styles from './boxHeader.less';
@@ -24,10 +24,11 @@ export default function BoxHeader(props: any) {
     setCurrentDept, //承运商运力
     title,
     onClose,
+    totalAlarmCount
   } = props;
   const regionTitle = `大区汇总(${currentDate}更新)`;
   const Component = {
-    异常告警: <AbnormalAction queryData={queryData} />,
+    异常告警: <AbnormalAction queryData={queryData} totalAlarmCount={totalAlarmCount}/>,
     '路线/班次跟踪': (
       <RouteAction queryData={queryData} setSortType={setSortType} sortType={sortType} />
     ),
@@ -59,11 +60,9 @@ export default function BoxHeader(props: any) {
 }
 // 异常告警操作
 function AbnormalAction(props: any) {
-  const { queryData } = props;
-  const [type, setType] = useState('1');
-  const handleClick = (type: string) => {
-    queryData(true);
-    // setType(type);
+  const { queryData ,totalAlarmCount} = props;
+  const handleClick = () => {
+    queryData();
   };
 
   return (
@@ -71,8 +70,10 @@ function AbnormalAction(props: any) {
       <div className={styles.abnormalImg}>
         <img src={`${IMAGE_PATH}/screen/warn.png`} />
       </div>
-      <span className={styles.abnormalAddText}>新增3条异常告警</span>
+      <span className={styles.abnormalAddText}>新增<span className={styles.abnormalNum}>{totalAlarmCount||0}</span>条异常告警</span>
+      <div>
       <RightCircleFilled className={styles.abnormalAddIcon} onClick={handleClick} />
+      </div>
     </div>
   );
 }

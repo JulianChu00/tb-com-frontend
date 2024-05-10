@@ -3,7 +3,7 @@
  * @Description::
  * @Autor: zsf
  * @Date: 2024-04-24 10:27:07
- * @LastEditTime: 2024-05-09 14:42:36
+ * @LastEditTime: 2024-05-10 14:42:59
  */
 import 'echarts-extension-amap';
 
@@ -33,7 +33,7 @@ export function provinceTooltip(params: any) {
     totalWarnTimes,
   } = data;
   let imgHtmlStr = `<img src="${IMAGE_PATH}/screen/dingwei.png" style="width:20px;height:20px;margin-top:-3px" />`;
-  const provinceName = _.get(params, 'data.area', '');
+  const provinceName = _.get(params, 'name', '');
   const new_carrierNum = carrierNum || '暂无';
   const new_carNum = carNum || '暂无';
   const new_onlineVehicle = onlineVehicle || '暂无';

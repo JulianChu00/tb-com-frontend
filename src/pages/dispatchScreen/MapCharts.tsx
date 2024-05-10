@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-05-10 09:58:51
+ * @LastEditTime: 2024-05-10 15:24:06
  */
 import React, { useEffect, useRef, useState } from 'react';
 import china from './China.json';
@@ -17,7 +17,7 @@ import moment from 'moment';
 import styles from './index.less';
 import TopCard from './components/TopCard';
 import CarNodeData from './CarNodeData';
-import { useSubscribe, useUnsubscribe } from '@/utils/pubsubHook';
+import { useSubscribe, useUnsubscribe, usePublish } from '@/utils/pubsubHook';
 import { message } from 'antd';
 import { getRegionData, getCenterTop } from '@/services/Screen';
 import AmapCharts from './AmapCharts';
@@ -45,13 +45,22 @@ let changeMapCharts: any = null;
 let option = {};
 let myChart: any = null;
 export default function MapCharts(props: any) {
-  const { onCloseBottom, dateRange, isOpenDatePanel, setIsShowMask, isShowBottom } = props;
+  const publish = usePublish();
+
+  const {
+    onCloseBottom,
+    dateRange,
+    isOpenDatePanel,
+    setIsShowMask,
+    isShowBottom,
+    isAmapVisible,
+    setIsAmapVisible,
+  } = props;
   const [cardData, setCardData] = useState({
     cnt: 0, //总运单
     weight: 0, //总货重
     mileage: 0, //总里程
   });
-  const [isAmapVisible, setIsAmapVisible] = useState(false); //是否展示amap
   const [amapRouteSeries, setAmapRouteSeries] = useState([]); //amap图车辆轨迹数据
   const [amapCarSeries, setAmapCarSeries] = useState([]); //amap图车辆实时点数据
   const queryData = () => {
@@ -99,6 +108,7 @@ export default function MapCharts(props: any) {
         data: dataList, //车辆数据
       },
       {
+        name: '省份标记',
         type: 'scatter', //可以用来添加车辆、猪只坐标点
         coordinateSystem: 'geo',
         symbol: `image://${IMAGE_PATH}/screen/local.png`, // 自定义散点样式
@@ -234,12 +244,6 @@ export default function MapCharts(props: any) {
           }); //绘图
         }
         if (result.type === 'route') {
-          // series = setCarRoute(result.data);
-          // 找出数组中间那个对象
-          const centerPoint = result.data[Math.floor(result.data.length / 2)];
-          zoom = 10;
-          center = centerPoint.coords[0];
-          const new_series = series.filter((it) => ['车辆轨迹', '起点', '终点'].includes(it.name));
           setAmapRouteSeries(result.data);
           setIsAmapVisible(true);
           setIsShowMask(false);
@@ -323,17 +327,15 @@ export default function MapCharts(props: any) {
         },
         formatter: function (params) {
           const { componentSubType, seriesName } = params;
-          if (seriesName === 'zhuchang') {
-            return `<div style="padding:5px">${params.name}</div>`;
-          }
-
           let tipHtml = provinceTooltip(params);
-
-          if (componentSubType === 'scatter') {
+          if (seriesName === 'zhuchang' || seriesName === 'siliaochang') {
+            tipHtml = `<div style="padding:5px">${params.name}</div>`;
+          }
+          if (componentSubType === 'scatter' && seriesName === '车辆') {
             // 经过标记点
             tipHtml = vehicleTooltip(params);
           } else if (componentSubType === 'lines') {
-            if (params.seriesName === '车辆轨迹') {
+            if (seriesName === '车辆轨迹') {
               // 鼠标经过车辆轨迹线
               tipHtml = trackTooltip(params);
             }
@@ -687,17 +689,18 @@ export default function MapCharts(props: any) {
       ...new_option,
     }); //绘图
   };
+  const handleBack = () => {
+    setIsAmapVisible(false);
+    setAmapRouteSeries([]);
+    setAmapCarSeries([]);
+    setIsShowMask(true);
+    publish('backMap', true);
+  };
+
   return (
     <div className={styles.screenContentCenter}>
       {isAmapVisible ? (
-        <div
-          className={styles.mapBackBtn}
-          onClick={() => {
-            setIsAmapVisible(false);
-            setAmapRouteSeries([]);
-            setAmapCarSeries([]);
-          }}
-        >
+        <div className={styles.mapBackBtn} onClick={handleBack}>
           返回
         </div>
       ) : (
@@ -782,7 +785,7 @@ export default function MapCharts(props: any) {
         ''
       ) : (
         <div className={styles.contentBottomIcon}>
-          <img src={`${IMAGE_PATH}/screen/fanye02.png`}  onClick={onCloseBottom}/>
+          <img src={`${IMAGE_PATH}/screen/fanye02.png`} onClick={onCloseBottom} />
         </div>
       )}
     </div>

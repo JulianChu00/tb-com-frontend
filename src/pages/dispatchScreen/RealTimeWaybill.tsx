@@ -3,7 +3,7 @@
  * @Description:实时运单数据
  * @Autor: zsf
  * @Date: 2024-04-22 13:56:51
- * @LastEditTime: 2024-05-10 09:53:18
+ * @LastEditTime: 2024-05-10 16:29:21
  */
 import React, { useRef, useState, useEffect } from 'react';
 import BoxHeader from './components/BoxHeader';
@@ -12,7 +12,7 @@ import _ from 'lodash';
 import styles1 from '@/pages/commonStyle.less';
 import { IMAGE_PATH } from '@/utils/common';
 import { Space, message } from 'antd';
-import { usePublish } from '@/utils/pubsubHook';
+import { usePublish, useSubscribe, useUnsubscribe } from '@/utils/pubsubHook';
 import { getRealTimeWayBill, getVehicleLocation, getTruckRoutePlanning } from '@/services/Screen';
 import moment from 'moment';
 import { Loading } from '@/components/Loading';
@@ -58,8 +58,11 @@ const columns = [
 ];
 
 let Timer;
+let isClearTimer = false;
+let backMap: any = null;
 export default function RealTimeWaybill(props: any) {
-  const { dateRange, isOpenDatePanel ,onCloseRight} = props;
+  const { dateRange, isOpenDatePanel, onCloseRight, isAmapVisible } = props;
+  const unsubscribe = useUnsubscribe();
 
   const dataContentDomRef = useRef(null);
   const content1Dom = useRef(null);
@@ -89,12 +92,23 @@ export default function RealTimeWaybill(props: any) {
       }
     });
   };
+  // useEffect(() => {
+  //   if (dataList.length && !isAmapVisible) {
+  //     initTimer();
+  //   } else if (isAmapVisible) {
+  //     clearInterval(Timer);
+  //     Timer = null;
+  //   }
+  // }, [dataList, isAmapVisible]);
 
   const initTimer = () => {
     dataContentDomRef.current.onmouseover = () => {
       clearInterval(Timer);
     };
     dataContentDomRef.current.onmouseout = () => {
+      if (isClearTimer) {
+        return;
+      }
       Timer = setInterval(animation, 50);
     };
     Timer = setInterval(animation, 50);
@@ -105,6 +119,13 @@ export default function RealTimeWaybill(props: any) {
     }
   }, [dateRange, isOpenDatePanel]);
   useEffect(() => {
+    // unsubscribe(backMap);
+    // backMap = useSubscribe('backMap', function (msg: any, result: any) {
+    //   if (result) {
+    //     isClearTimer = false;
+    //     Timer = setInterval(animation, 50);
+    //   }
+    // });
     return () => {
       clearInterval(Timer);
     };
@@ -118,10 +139,15 @@ export default function RealTimeWaybill(props: any) {
       }
     }
   };
-
+  // 点击行 清除定时器
+  const onClickRow = () => {
+    clearInterval(Timer);
+    Timer = null;
+    isClearTimer = true;
+  };
   return (
     <div className={styles.realTimeBill}>
-      <BoxHeader title="实时运单数据" onClose={onCloseRight}/>
+      <BoxHeader title="实时运单数据" onClose={onCloseRight} />
       <div className={styles.realTimeBillContent}>
         <div className={styles.realTimeBillTableHeader}>
           {columns.map((item, index) => (
@@ -131,15 +157,25 @@ export default function RealTimeWaybill(props: any) {
           ))}
         </div>
         <div className={styles.realTimeBillTableBody} ref={dataContentDomRef}>
-          <DataCont dataList={dataList} content1Dom={content1Dom} loading={loading} />
-          <DataCont dataList={dataList} content1Dom={content1Dom} loading={loading} />
+          <DataCont
+            onClickRow={onClickRow}
+            dataList={dataList}
+            content1Dom={content1Dom}
+            loading={loading}
+          />
+          <DataCont
+            onClickRow={onClickRow}
+            dataList={dataList}
+            content1Dom={content1Dom}
+            loading={loading}
+          />
         </div>
       </div>
     </div>
   );
 }
 function DataCont(props: any) {
-  const { dataList, content1Dom, loading } = props;
+  const { dataList, content1Dom, loading, onClickRow } = props;
   const [currentData, setCurrentData] = useState(''); //当前选中
 
   if (!dataList.length) {
@@ -167,6 +203,7 @@ function DataCont(props: any) {
           ],
         };
         publish('changeMapCharts', data);
+        // onClickRow();
       } else {
         message.error(res.msg);
       }
@@ -210,6 +247,7 @@ function DataCont(props: any) {
           }),
         };
         publish('changeMapCharts', data);
+        // onClickRow();
       }
     });
     const data1 = {

@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2024-04-22 09:55:39
- * @LastEditTime: 2024-05-10 10:00:06
+ * @LastEditTime: 2024-05-10 15:04:06
  */
 @import url(../../global.less);
 @import url(../commonStyle.less);
@@ -129,7 +129,7 @@
       z-index: 9;
       height: 100%;
       background: linear-gradient(90deg, #071943 1%, rgba(2, 17, 53, 0) 100%);
-      .px2vw(width, 1000);
+      .px2vw(width, 800);
       .px2vw(left, 0);
     }
     .screenContentLeft {
@@ -243,6 +243,10 @@
               .px2font(32);
               font-family: Impact;
               font-variation-settings: 'opsz' auto;
+              .numberUnit {
+                .px2font(16);
+                padding-left: 5px;
+              }
             }
           }
         }
@@ -258,17 +262,16 @@
           .px2vh(width, 32);
         }
       }
-      .contentBottomHidden{
+      .contentBottomHidden {
         position: absolute;
         bottom: 0;
-        .px2vw(right, 490);
-        .px2vw(left, 490);
         height: 0;
         opacity: 0;
         transition: all 0.3s;
+        .px2vw(right, 490);
+        .px2vw(left, 490);
       }
       .contentBottom {
-        transition: all 0.3s;
         position: absolute;
         bottom: 0;
         z-index: 20;
@@ -277,6 +280,7 @@
         background: rgba(11, 45, 105, 0.8);
         border: 1px solid #094a9f;
         filter: blur(0px);
+        transition: all 0.3s;
         .px2vw(right, 490);
         .px2vw(left, 490);
         .bottomRowWarp {
@@ -703,13 +707,15 @@
               .px2vw(width, 40);
               .px2vw(height, 40);
             }
+            .cardRight {
+              .px2vh(line-height, 28);
+            }
             .cardTitle {
               color: #ffffff;
-              .px2vh(line-height, 20);
             }
             .cardNumber {
               .px2font(26);
-              .px2vh(line-height, 20);
+              font-family: Impact;
             }
             .eyeIcon {
               position: absolute;

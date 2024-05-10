@@ -3,7 +3,7 @@
  * @Description:车辆运行情况
  * @Autor: zsf
  * @Date: 2024-04-19 10:46:08
- * @LastEditTime: 2024-05-09 10:30:32
+ * @LastEditTime: 2024-05-10 14:57:32
  */
 import React, { useEffect, useRef, useState } from 'react';
 import * as echarts from 'echarts';
@@ -91,7 +91,7 @@ export default function VehicleOperationBarchart(props: any) {
       color: ['#CA6DFF', '#FFA514', '#0095FF', '#00FFBF'],
       tooltip: {
         show: true,
-        backgroundColor: '#0A3278',
+        backgroundColor: 'rgba(10, 50 ,120,0.9)',
         borderColor: '#0062BF',
         borderWidth: 1,
         textStyle: {

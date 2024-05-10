@@ -7,9 +7,9 @@ import { IMAGE_PATH } from '@/utils/common';
 
 export default function AmapCharts(props: any) {
   const { amapRouteSeries, amapCarSeries } = props;
-  const centerPoint = amapRouteSeries[Math.floor(amapRouteSeries.length / 2)];
+  const centerPoint = Array.isArray(amapRouteSeries)&&amapRouteSeries.length?amapRouteSeries[Math.floor(amapRouteSeries.length / 2)]:'';
 
-  const center = centerPoint.coords[0];
+  const center = centerPoint?centerPoint.coords[0]:'';
   const amapChartRef = useRef(null);
   const chartInstance = useRef(null);
   useEffect(() => {
@@ -63,7 +63,7 @@ export default function AmapCharts(props: any) {
           label: {
             show: true,
             formatter: (p) => {
-              return amapRouteSeries.length ? `${amapRouteSeries[0].startPoint}` : '';
+              return Array.isArray(amapRouteSeries)&&amapRouteSeries.length ? `${amapRouteSeries[0].startPoint}` : '';
             },
             position: 'top',
             color: 'rgb(17, 226, 226)',
@@ -72,7 +72,7 @@ export default function AmapCharts(props: any) {
           data: [
             {
               name: '起点',
-              value: amapRouteSeries.length ? amapRouteSeries[0].coords[0] : [],
+              value: Array.isArray(amapRouteSeries)&&amapRouteSeries.length ? amapRouteSeries[0].coords[0] : [],
             },
           ],
         },

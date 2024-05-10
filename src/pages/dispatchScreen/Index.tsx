@@ -60,6 +60,8 @@ export default function Index() {
   const [isShowLeft, setIsShowLeft] = useState(true); //是否显示左边
   const [isShowRight, setIsShowRight] = useState(true); //是否显示右边
   const [isShowBottom, setIsShowBottom] = useState(true); //是否显示下边
+  const [isAmapVisible, setIsAmapVisible] = useState(false); //是否展示amap
+
   //  总日期筛选
   const [dateRange, setDateRange] = useState([
     moment().startOf('month').format('YYYY/MM/DD'),
@@ -117,6 +119,8 @@ export default function Index() {
     setIsShowMask,
     onCloseBottom,
     isShowBottom,
+    isAmapVisible,
+    setIsAmapVisible,
   };
   return (
     <div
@@ -207,12 +211,15 @@ export default function Index() {
             </div>
           )}
 
-          <div className={isShowRight?styles.screenContentRight:styles.screenContentRightHidden}>
+          <div
+            className={isShowRight ? styles.screenContentRight : styles.screenContentRightHidden}
+          >
             {/* 右一 */}
             <RealTimeWaybill
               dateRange={dateRange}
               isOpenDatePanel={isOpenDatePanel}
               onCloseRight={onCloseRight}
+              isAmapVisible={isAmapVisible}
             />
             {/* 右二 */}
             <RouteFollowing dateRange={dateRange} isOpenDatePanel={isOpenDatePanel} />

@@ -3,7 +3,7 @@
  * @Description: 异常告警
  * @Autor: zsf
  * @Date: 2024-04-22 10:39:23
- * @LastEditTime: 2024-05-09 16:14:39
+ * @LastEditTime: 2024-05-10 13:24:44
  */
 import React, { useEffect, useState } from 'react';
 import { Space } from 'antd';
@@ -57,15 +57,19 @@ export default function AbnormalWarn(props: any) {
       queryData();
     }
   }, [dateRange, isOpenDatePanel]);
+  // 展示告警弹窗
+  const handleShowDetail=()=>{
+    setAbnormalModalVisible(true)
+  }
   return (
     <>
       {abnormalModalVisible ? (
-        <AbnormalWarnModal setAbnormalModalVisible={setAbnormalModalVisible} />
+        <AbnormalWarnModal setAbnormalModalVisible={setAbnormalModalVisible} limitTime={abnormalData.limitTime}/>
       ) : (
         ''
       )}
       <div className={styles.abnormalWarn}>
-        <BoxHeader title="异常告警" queryData={setAbnormalModalVisible} />
+        <BoxHeader title="异常告警" queryData={handleShowDetail} totalAlarmCount={abnormalData.totalAlarmCount}/>
         {loading ? (
           <div className={styles.abnormalWarnContent}>
             <Loading tip="加载中" show={loading} />
