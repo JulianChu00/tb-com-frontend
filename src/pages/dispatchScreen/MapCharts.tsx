@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-05-09 17:29:56
+ * @LastEditTime: 2024-05-10 09:58:51
  */
 import React, { useEffect, useRef, useState } from 'react';
 import china from './China.json';
@@ -741,17 +741,17 @@ export default function MapCharts(props: any) {
       {/* 图例 */}
       <div className={styles.mapLegendWarp}>
         <div className={styles.legendRow}>
-          <span className={styles.legendIcon1}></span>
+          <div className={styles.legendIcon1}></div>
           {/* <img src={`${IMAGE_PATH}/screen/zhuchang.png`} /> */}
           <span>猪场</span>
         </div>
         <div className={styles.legendRow}>
-          <span className={styles.legendIcon2}></span>
+          <div className={styles.legendIcon2}></div>
           {/* <img src={`${IMAGE_PATH}/screen/siliaochang.png`} /> */}
           <span>饲料厂</span>
         </div>
         <div className={styles.legendRow}>
-          <span className={styles.legendIcon3}></span>
+          <div className={styles.legendIcon3}></div>
           {/* <img src={`${IMAGE_PATH}/screen/cheliang.png`} /> */}
           <span>车辆</span>
         </div>
@@ -771,17 +771,18 @@ export default function MapCharts(props: any) {
           <span>车辆分布少</span>
         </div>
       </div>
-
+      <CarNodeData
+        isShowBottom={isShowBottom}
+        dateRange={dateRange}
+        onCloseBottom={onCloseBottom}
+        isOpenDatePanel={isOpenDatePanel}
+      />
       {/* 底部节点车辆数据 */}
       {isShowBottom ? (
-        <CarNodeData
-          dateRange={dateRange}
-          onCloseBottom={onCloseBottom}
-          isOpenDatePanel={isOpenDatePanel}
-        />
+        ''
       ) : (
-        <div className={styles.contentBottomIcon} onClick={onCloseBottom}>
-          <img src={`${IMAGE_PATH}/screen/fanye02.png`} />
+        <div className={styles.contentBottomIcon}>
+          <img src={`${IMAGE_PATH}/screen/fanye02.png`}  onClick={onCloseBottom}/>
         </div>
       )}
     </div>

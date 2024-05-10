@@ -3,7 +3,7 @@
  * @Description:实时运单数据
  * @Autor: zsf
  * @Date: 2024-04-22 13:56:51
- * @LastEditTime: 2024-05-09 09:42:26
+ * @LastEditTime: 2024-05-10 09:53:18
  */
 import React, { useRef, useState, useEffect } from 'react';
 import BoxHeader from './components/BoxHeader';
@@ -81,7 +81,7 @@ export default function RealTimeWaybill(props: any) {
         // 取前20条
         setDataList(res.data.slice(0, 20));
         setLoading(false);
-        // initTimer();
+        initTimer();
       } else {
         message.error(res.msg || '获取实时数据失败');
         setDataList([]);

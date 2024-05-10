@@ -3,7 +3,7 @@
  * @Description:""
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-05-09 17:32:38
+ * @LastEditTime: 2024-05-10 09:23:53
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
@@ -185,40 +185,45 @@ export default function Index() {
           <MapCharts {...mapChartsProps} />
 
           {isShowMask ? <div className={styles.contentMask}></div> : ''}
+
+          <div className={isShowLeft ? styles.screenContentLeft : styles.screenContentLeftHidden}>
+            {/* 左一 */}
+            <VehicleOperationBarchart
+              dateRange={dateRange}
+              isOpenDatePanel={isOpenDatePanel}
+              onCloseLeft={onCloseLeft}
+            />
+            {/* 左二 */}
+            <DeviceOnline dateRange={dateRange} isOpenDatePanel={isOpenDatePanel} />
+            {/* 左三 */}
+            <AbnormalWarn dateRange={dateRange} isOpenDatePanel={isOpenDatePanel} />
+          </div>
+
           {isShowLeft ? (
-            <div className={styles.screenContentLeft}>
-              {/* 左一 */}
-              <VehicleOperationBarchart
-                dateRange={dateRange}
-                isOpenDatePanel={isOpenDatePanel}
-                onCloseLeft={onCloseLeft}
-              />
-              {/* 左二 */}
-              <DeviceOnline dateRange={dateRange} isOpenDatePanel={isOpenDatePanel} />
-              {/* 左三 */}
-              <AbnormalWarn dateRange={dateRange} isOpenDatePanel={isOpenDatePanel} />
-            </div>
+            ''
           ) : (
             <div className={styles.screenContentLeftIcon} onClick={onCloseLeft}>
-             <img src={`${IMAGE_PATH}/screen/fanye02.png`}/>
+              <img src={`${IMAGE_PATH}/screen/fanye02.png`} />
             </div>
           )}
+
+          <div className={isShowRight?styles.screenContentRight:styles.screenContentRightHidden}>
+            {/* 右一 */}
+            <RealTimeWaybill
+              dateRange={dateRange}
+              isOpenDatePanel={isOpenDatePanel}
+              onCloseRight={onCloseRight}
+            />
+            {/* 右二 */}
+            <RouteFollowing dateRange={dateRange} isOpenDatePanel={isOpenDatePanel} />
+            {/* 右三 */}
+            <CarrierCapacity dateRange={dateRange} isOpenDatePanel={isOpenDatePanel} />
+          </div>
           {isShowRight ? (
-            <div className={styles.screenContentRight}>
-              {/* 右一 */}
-              <RealTimeWaybill
-                dateRange={dateRange}
-                isOpenDatePanel={isOpenDatePanel}
-                onCloseRight={onCloseRight}
-              />
-              {/* 右二 */}
-              <RouteFollowing dateRange={dateRange} isOpenDatePanel={isOpenDatePanel} />
-              {/* 右三 */}
-              <CarrierCapacity dateRange={dateRange} isOpenDatePanel={isOpenDatePanel} />
-            </div>
+            ''
           ) : (
             <div className={styles.screenContentRightIcon} onClick={onCloseRight}>
-              <img src={`${IMAGE_PATH}/screen/fanye01.png`}/>
+              <img src={`${IMAGE_PATH}/screen/fanye01.png`} />
             </div>
           )}
         </div>
