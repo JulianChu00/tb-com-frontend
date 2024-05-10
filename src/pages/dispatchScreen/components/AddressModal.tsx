@@ -3,7 +3,7 @@
  * @Description:大区-猪场选择弹窗
  * @Autor: zsf
  * @Date: 2024-04-23 14:59:26
- * @LastEditTime: 2024-04-28 10:25:58
+ * @LastEditTime: 2024-05-08 14:39:44
  */
 import React from 'react';
 import styles from './addressModal.less';
@@ -89,8 +89,8 @@ export default function AddressModal(props: any) {
         <div className={styles.searchWarp}>
           <Input
             placeholder="请输入你想查询的场地名字"
-            prefix={<SearchOutlined style={{ fontSize: 18 }} />}
-            suffix={<img src={`${IMAGE_PATH}/screen/yuyin.png`} style={{ width: 28 }} />}
+            prefix={<SearchOutlined style={{ fontSize: 20 }} />}
+            suffix={<img src={`${IMAGE_PATH}/screen/yuyin.png`} style={{ width: 30 }} />}
           />
         </div>
         {activeTab === '1' ? (
@@ -129,7 +129,7 @@ export default function AddressModal(props: any) {
                     ) : (
                       <div className={styles.circle}></div>
                     )}
-                    <div className={styles.zoneName}>{item}</div>
+                    <div className={styles.zoneName} style={{color:selectZone===item?'#0FC2FF':'#fff'}}>{item}</div>
                   </div>
                 );
               })}
