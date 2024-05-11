@@ -3,7 +3,7 @@
  * @Description::
  * @Autor: zsf
  * @Date: 2024-04-24 10:27:07
- * @LastEditTime: 2024-05-10 14:42:59
+ * @LastEditTime: 2024-05-11 10:55:50
  */
 import 'echarts-extension-amap';
 
@@ -11,6 +11,12 @@ import _ from 'lodash';
 import { IMAGE_PATH } from '@/utils/common';
 import moment from 'moment';
 // 车牌号显示 苏A•12345
+// amap地图参数
+export const mapParams = {
+  zoom: 8,
+  center: [117.2461, 32.0361],
+  coordinates: [],
+};
 export const showCarCode = (carCode: string) => {
   if (!carCode) return;
   const first = carCode.substring(0, 2);
@@ -44,7 +50,7 @@ export function provinceTooltip(params: any) {
 
   let tipHtml = '';
   tipHtml =
-    '<div style="backdrop-filter: blur(2.16px);width:217px;height:280px;background:rgba(0, 25, 52, 0.5);border:1px solid #0071D1;border-radius:8px;padding:20px;">' +
+    '<div style="backdrop-filter: blur(2.16px);height:280px;background:rgba(0, 25, 52, 0.5);border:1px solid #0071D1;border-radius:8px;padding:20px;">' +
     '<div style="width:100%;height:30px;line-height:30px;border-radius:8px">' +
     imgHtmlStr +
     '<span style="margin-left:5px;color:#fff;font-size:16px;">' +
@@ -267,5 +273,3 @@ export function trackTooltip(params: any) {
 }
 // 当前日期
 export const currentDate = moment().format('M月D日');
-
-

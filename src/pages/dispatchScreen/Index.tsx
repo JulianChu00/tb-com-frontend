@@ -3,7 +3,7 @@
  * @Description:""
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-05-10 09:23:53
+ * @LastEditTime: 2024-05-11 13:37:48
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
@@ -29,6 +29,7 @@ import { DATE_RANGE, IMAGE_PATH } from '@/utils/common';
 import { getMomentDate } from '@/utils/utils';
 import MapCharts from './MapCharts';
 import FeedIndex from './feed/Index';
+import { mapParams } from './common';
 
 const { RangePicker } = DatePicker;
 const typeList = [
@@ -61,6 +62,9 @@ export default function Index() {
   const [isShowRight, setIsShowRight] = useState(true); //是否显示右边
   const [isShowBottom, setIsShowBottom] = useState(true); //是否显示下边
   const [isAmapVisible, setIsAmapVisible] = useState(false); //是否展示amap
+  const [AMapParams, setAMapParams] = useState({
+    ...mapParams,
+  }); //amap所需参数 zoom   center
 
   //  总日期筛选
   const [dateRange, setDateRange] = useState([
@@ -119,8 +123,12 @@ export default function Index() {
     setIsShowMask,
     onCloseBottom,
     isShowBottom,
+    isShowLeft,
+    isShowRight,
     isAmapVisible,
     setIsAmapVisible,
+    setAMapParams,
+    AMapParams,
   };
   return (
     <div

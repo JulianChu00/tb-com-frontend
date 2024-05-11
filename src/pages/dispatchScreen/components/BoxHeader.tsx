@@ -3,7 +3,7 @@
  * @Description: 盒子标题
  * @Autor: zsf
  * @Date: 2024-04-19 10:47:03
- * @LastEditTime: 2024-05-10 15:20:58
+ * @LastEditTime: 2024-05-11 15:20:33
  */
 import React, { useEffect, useState } from 'react';
 import styles from './boxHeader.less';
@@ -24,14 +24,14 @@ export default function BoxHeader(props: any) {
     setCurrentDept, //承运商运力
     title,
     onClose,
-    totalAlarmCount
+    totalAlarmCount,
   } = props;
   const regionTitle = `大区汇总(${currentDate}更新)`;
   const Component = {
-    异常告警: <AbnormalAction queryData={queryData} totalAlarmCount={totalAlarmCount}/>,
-    '路线/班次跟踪': (
-      <RouteAction queryData={queryData} setSortType={setSortType} sortType={sortType} />
-    ),
+    异常告警: <AbnormalAction queryData={queryData} totalAlarmCount={totalAlarmCount} />,
+    // '路线/班次跟踪': (
+    //   <RouteAction queryData={queryData} setSortType={setSortType} sortType={sortType} />
+    // ),
     承运商运力情况: (
       <CarrierAction
         currentDept={currentDept}
@@ -47,7 +47,8 @@ export default function BoxHeader(props: any) {
       />
     ),
     车辆运行情况: <BoxCollapse title={title} onClose={onClose} />,
-    实时运单数据: <BoxCollapse title={title} onClose={onClose} />,
+    // 实时运单数据: <BoxCollapse title={title} onClose={onClose} />,
+    实时运单数据: <RealTime onClose={onClose} queryData={queryData} />,
     '物流可视化（各节点车辆数据）': <BoxCollapse title={title} onClose={onClose} />,
   };
   return (
@@ -60,7 +61,7 @@ export default function BoxHeader(props: any) {
 }
 // 异常告警操作
 function AbnormalAction(props: any) {
-  const { queryData ,totalAlarmCount} = props;
+  const { queryData, totalAlarmCount } = props;
   const handleClick = () => {
     queryData();
   };
@@ -70,9 +71,11 @@ function AbnormalAction(props: any) {
       <div className={styles.abnormalImg}>
         <img src={`${IMAGE_PATH}/screen/warn.png`} />
       </div>
-      <span className={styles.abnormalAddText}>新增<span className={styles.abnormalNum}>{totalAlarmCount||0}</span>条异常告警</span>
+      <span className={styles.abnormalAddText}>
+        新增<span className={styles.abnormalNum}>{totalAlarmCount || 0}</span>条异常告警
+      </span>
       <div>
-      <RightCircleFilled className={styles.abnormalAddIcon} onClick={handleClick} />
+        <RightCircleFilled className={styles.abnormalAddIcon} onClick={handleClick} />
       </div>
     </div>
   );
@@ -167,6 +170,62 @@ function BoxCollapse(props: any) {
       onClick={onClose}
     >
       <MenuFoldOutlined />
+    </div>
+  );
+}
+
+// 实时数据
+function RealTime(props: any) {
+  const { queryData, onClose } = props;
+  const [realTimeType, setRealTimeType] = useState('');
+  const handleClick = (type: string) => {
+    if (type === realTimeType) {
+      setRealTimeType('');
+      queryData('');
+      return;
+    }
+    setRealTimeType(type);
+    queryData(type);
+  };
+
+  return (
+    <div>
+      <div
+        className={classNames({
+          [styles.realTimeTag1]: true,
+          [styles.realTimeSelect]: realTimeType === '饲料',
+        })}
+        onClick={() => {
+          handleClick('饲料');
+        }}
+      >
+        饲料
+      </div>
+      <div
+        className={classNames({
+          [styles.realTimeTag2]: true,
+          [styles.realTimeSelect]: realTimeType === '猪只',
+        })}
+        onClick={() => {
+          handleClick('猪只');
+        }}
+      >
+        猪只
+      </div>
+      <div
+        className={classNames({
+          [styles.realTimeTag3]: true,
+          [styles.realTimeSelect]: realTimeType === '食品',
+        })}
+        onClick={() => {
+          handleClick('食品');
+        }}
+      >
+        食品
+      </div>
+      <div className={styles.collaspeIcon2} onClick={onClose}>
+        <MenuFoldOutlined />
+      </div>
     </div>
   );
 }

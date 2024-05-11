@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2024-04-22 09:55:39
- * @LastEditTime: 2024-05-10 15:04:06
+ * @LastEditTime: 2024-05-11 13:51:05
  */
 @import url(../../global.less);
 @import url(../commonStyle.less);
@@ -340,12 +340,23 @@
           }
         }
       }
-      .mapLegendWarp {
+      .mapLegendWarp1 {
         position: absolute;
         bottom: 230px;
-        z-index: 10;
-        color: #fff;
         .px2vw(left, 490);
+      }
+      .mapLegendWarp2 {
+        position: absolute;
+        bottom: 30px;
+        .px2vw(left, 30);
+      }
+      .mapLegendWarp3 {
+        position: absolute;
+        bottom: 30px;
+        .px2vw(left, 490);
+      }
+      .mapLegendWarp {
+        z-index: 12;
         .legendRow {
           display: flex;
           align-items: center;
@@ -355,37 +366,73 @@
             margin-right: 5px;
           }
           .legendIcon1 {
+            display: flex;
+            align-items: center;
+            justify-content: center;
             width: 20px;
             height: 20px;
             margin-right: 5px;
-            background-color: rgba(255, 107, 107, 1);
-            border: 4px solid rgba(0, 0, 0, 0.35);
+            background-color: rgba(0, 255, 191, 0.3);
             border-radius: 50%;
+            & > div {
+              width: 12px;
+              height: 12px;
+              background-color: rgba(0, 255, 191, 1);
+              border-radius: 50%;
+            }
           }
           .legendIcon2 {
+            display: flex;
+            align-items: center;
+            justify-content: center;
             width: 20px;
             height: 20px;
             margin-right: 5px;
-            background: #ffcd00;
-            border: 4px solid rgba(0, 0, 0, 0.35);
+            background: rgba(255, 205, 0, 0.3);
             border-radius: 50%;
+            & > div {
+              width: 12px;
+              height: 12px;
+              background: rgba(255, 205, 0, 1);
+              border-radius: 50%;
+            }
           }
           .legendIcon3 {
+            display: flex;
+            align-items: center;
+            justify-content: center;
             width: 20px;
             height: 20px;
             margin-right: 5px;
-            background: #00ffbf;
-            border: 4px solid rgba(0, 0, 0, 0.35);
+            background: rgba(255, 107, 107, 0.3);
             border-radius: 50%;
+            & > div {
+              width: 12px;
+              height: 12px;
+              background: rgba(255, 107, 107, 1);
+              border-radius: 50%;
+            }
           }
         }
       }
-      .carLegendWarp {
+      .carLegendWarp1 {
         position: absolute;
         bottom: 230px;
+        .px2vw(right, 490);
+      }
+      .carLegendWarp2 {
+        position: absolute;
+        bottom: 30px;
+        .px2vw(right, 30);
+      }
+      .carLegendWarp3 {
+        position: absolute;
+        bottom: 30px;
+        .px2vw(right, 490);
+      }
+      .carLegendWarp {
         z-index: 10;
         color: #fff;
-        .px2vw(right, 490);
         .legendRow {
           display: flex;
           align-items: center;
@@ -444,6 +491,7 @@
         }
       }
     }
+    
 
     .screenContentRightIcon {
       position: absolute;
@@ -607,19 +655,19 @@
             .cardBodyItemLabel {
               margin-left: 5px;
               color: #ffffff;
-              font-size: 14px;
+              .px2font(14);
               font-family: PingFang SC;
             }
             .cardBodyItemValue1 {
               margin-left: 8px;
               color: #00ddff;
-              font-size: 16px;
+              .px2font(16);
               font-family: DIN Alternate;
             }
             .cardBodyItemValue2 {
               margin-left: 8px;
               color: #37f8c0;
-              font-size: 16px;
+              .px2font(16);
               font-family: DIN Alternate;
             }
           }

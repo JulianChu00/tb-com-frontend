@@ -3,24 +3,25 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-05-10 15:24:06
+ * @LastEditTime: 2024-05-11 14:54:03
  */
 import React, { useEffect, useRef, useState } from 'react';
 import china from './China.json';
 import factory from './factory.json';
-import fodderFactory from './fodderFactory.json';
 import * as echarts from 'echarts'; //全局引入 ，可按需引入
 import 'echarts/extension/bmap/bmap';
 import { IMAGE_PATH } from '@/utils/common';
-import { provinceTooltip, vehicleTooltip, trackTooltip } from './common';
+import { provinceTooltip, vehicleTooltip, trackTooltip, mapParams } from './common';
 import moment from 'moment';
 import styles from './index.less';
 import TopCard from './components/TopCard';
 import CarNodeData from './CarNodeData';
 import { useSubscribe, useUnsubscribe, usePublish } from '@/utils/pubsubHook';
 import { message } from 'antd';
-import { getRegionData, getCenterTop } from '@/services/Screen';
+import { getRegionData, getCenterTop, getFeedFactoryList } from '@/services/Screen';
 import AmapCharts from './AmapCharts';
+import classNames from 'classnames';
+
 const geoCoordMap = {
   安徽: [117.2461, 32.0361],
   浙江: [120.498, 29.0918],
@@ -47,14 +48,28 @@ let myChart: any = null;
 export default function MapCharts(props: any) {
   const publish = usePublish();
 
+  // 本地猪场、饲料厂数据
+  const newFactory = factory.filter((it) => it['精度'] && it['纬度']);
+  const pigFactory = newFactory.map((item) => {
+    return {
+      name: item['场名'],
+      value: [item['精度'], item['纬度']],
+    };
+  });
+ 
+
   const {
-    onCloseBottom,
-    dateRange,
-    isOpenDatePanel,
-    setIsShowMask,
-    isShowBottom,
+    onCloseBottom, //收起底部节点数据模块
+    dateRange, //全局日期查询参数
+    isOpenDatePanel, //是否关闭日期选择面板
+    setIsShowMask, //设置地图遮罩方法
+    isShowBottom, //
     isAmapVisible,
     setIsAmapVisible,
+    isShowLeft,
+    isShowRight,
+    setAMapParams,
+    AMapParams,
   } = props;
   const [cardData, setCardData] = useState({
     cnt: 0, //总运单
@@ -63,6 +78,7 @@ export default function MapCharts(props: any) {
   });
   const [amapRouteSeries, setAmapRouteSeries] = useState([]); //amap图车辆轨迹数据
   const [amapCarSeries, setAmapCarSeries] = useState([]); //amap图车辆实时点数据
+  const [feedFactory, setFeedFactory] = useState([]); //饲料厂数据
   const queryData = () => {
     const params = {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
@@ -85,6 +101,56 @@ export default function MapCharts(props: any) {
       }
     });
     queryTopCard();
+    queryFeedFactory();
+  };
+  // 查询饲料厂地址
+  const queryFeedFactory = () => {
+    getFeedFactoryList({}).then((res: any) => {
+      if (res.code === 200) {
+        const new_feedFactory = res.data.filter((it) => it.location);
+        const feedFactory = new_feedFactory.map((item) => {
+          const location = JSON.parse(item.location);
+          return {
+            ...item,
+            name: item.factoryName,
+            value: [location.lng, location.lat],
+          };
+        });
+        setFeedFactory(feedFactory);
+        setFeedFactoryPoint(feedFactory)
+      }
+    });
+  };
+  const setFeedFactoryPoint = (dataList: any) => {
+    const new_option = {
+      ...option,
+      series: [
+        ...option.series,
+        {
+          name: 'siliaochang',
+          type: 'scatter', //饲料厂
+          coordinateSystem: 'geo',
+          symbolSize: 10,
+          hoverAnimation: true,
+          zlevel: 1,
+          itemStyle: {
+            color: '#FFCD00',
+            opacity: 1, // 设置透明度为1（不透明）
+            borderColor: 'rgba(255,205, 0,0.3)',
+            borderWidth: 8,
+          },
+          label: {
+            show: false,
+          },
+          data: dataList,
+        },
+      ],
+    };
+    option = new_option;
+    console.log(new_option, 'new_option');
+    // myChart?.setOption({
+    //   ...new_option,
+    // }); //绘图
   };
   // 车辆数据热力图
   const setCarNum = (dataList: any, topNumber: number) => {
@@ -192,7 +258,14 @@ export default function MapCharts(props: any) {
         });
         if (provice) {
           setIsShowMask(false); //层级放大 去掉遮罩层
-          handleChange(provice.properties.cp, myChart);
+          setAMapParams({
+            zoom: 9,
+            center: provice.properties.cp,
+            coordinates: provice.geometry.coordinates,
+          });
+          setIsAmapVisible(true);
+          // 此地图不要下钻
+          // handleChange(provice.properties.cp, myChart);
         }
       });
 
@@ -299,20 +372,6 @@ export default function MapCharts(props: any) {
 
   // 初始化地图参数
   const initOption = () => {
-    const newFactory = factory.filter((it) => it['精度'] && it['纬度']);
-    const pigFactory = newFactory.map((item) => {
-      return {
-        name: item['场名'],
-        value: [item['精度'], item['纬度']],
-      };
-    });
-    const new_fodderFactory = fodderFactory.filter((it) => it.value);
-    const fooderFactory = new_fodderFactory.map((item) => {
-      return {
-        name: item.fodder_factory_name,
-        value: item.value,
-      };
-    });
     option = {
       tooltip: {
         trigger: 'item',
@@ -425,9 +484,9 @@ export default function MapCharts(props: any) {
           hoverAnimation: true,
           zlevel: 1,
           itemStyle: {
-            color: '#FF6B6B',
+            color: '#00ffbf',
             opacity: 1, // 设置透明度为1（不透明）
-            borderColor: 'rgba(255,107, 107,0.3)',
+            borderColor: 'rgba(0 ,255 ,191,0.3)',
             borderWidth: 8,
           },
           label: {
@@ -435,26 +494,7 @@ export default function MapCharts(props: any) {
           },
           data: pigFactory,
         },
-        {
-          name: 'siliaochang',
-          type: 'scatter', //饲料厂
-          coordinateSystem: 'geo',
-          // symbol: `image://${IMAGE_PATH}/screen/siliaochang.png`, // 自定义散点样式
-          // symbolSize: [25, 25], // 散点大小
-          symbolSize: 10,
-          hoverAnimation: true,
-          zlevel: 1,
-          itemStyle: {
-            color: '#FFCD00',
-            opacity: 1, // 设置透明度为1（不透明）
-            borderColor: 'rgba(255,205, 0,0.3)',
-            borderWidth: 8,
-          },
-          label: {
-            show: false,
-          },
-          data: fooderFactory,
-        },
+
         {
           name: '散点',
           type: 'effectScatter',
@@ -689,11 +729,15 @@ export default function MapCharts(props: any) {
       ...new_option,
     }); //绘图
   };
+
   const handleBack = () => {
     setIsAmapVisible(false);
     setAmapRouteSeries([]);
     setAmapCarSeries([]);
     setIsShowMask(true);
+    setAMapParams({
+      ...mapParams,
+    });
     publish('backMap', true);
   };
 
@@ -708,7 +752,12 @@ export default function MapCharts(props: any) {
       )}
 
       {isAmapVisible ? (
-        <AmapCharts amapRouteSeries={amapRouteSeries} amapCarSeries={amapCarSeries} />
+        <AmapCharts
+          amapRouteSeries={amapRouteSeries}
+          amapCarSeries={amapCarSeries}
+          AMapParams={AMapParams}
+          feedFactory={feedFactory}
+        />
       ) : (
         ''
       )}
@@ -742,25 +791,46 @@ export default function MapCharts(props: any) {
         </Col>
       </Row> */}
       {/* 图例 */}
-      <div className={styles.mapLegendWarp}>
+      <div
+        className={classNames({
+          [styles.mapLegendWarp]: true,
+          [styles.mapLegendWarp1]: isShowLeft,
+          [styles.mapLegendWarp2]: !isShowLeft,
+          [styles.mapLegendWarp3]: !isShowBottom,
+        })}
+        style={{ color: isAmapVisible ? '#000' : '#fff' }}
+      >
         <div className={styles.legendRow}>
-          <div className={styles.legendIcon1}></div>
+          <div className={styles.legendIcon1}>
+            <div></div>
+          </div>
           {/* <img src={`${IMAGE_PATH}/screen/zhuchang.png`} /> */}
-          <span>猪场</span>
+          <span>猪场({pigFactory.length})</span>
         </div>
         <div className={styles.legendRow}>
-          <div className={styles.legendIcon2}></div>
+          <div className={styles.legendIcon2}>
+            <div></div>
+          </div>
           {/* <img src={`${IMAGE_PATH}/screen/siliaochang.png`} /> */}
-          <span>饲料厂</span>
+          <span>饲料厂({feedFactory.length})</span>
         </div>
         <div className={styles.legendRow}>
-          <div className={styles.legendIcon3}></div>
+          <div className={styles.legendIcon3}>
+            <div></div>
+          </div>
           {/* <img src={`${IMAGE_PATH}/screen/cheliang.png`} /> */}
-          <span>车辆</span>
+          <span>异常车辆</span>
         </div>
       </div>
       {/* 车辆数量图例 */}
-      <div className={styles.carLegendWarp}>
+      <div
+        className={classNames({
+          [styles.carLegendWarp]: true,
+          [styles.carLegendWarp1]: isShowRight,
+          [styles.carLegendWarp2]: !isShowRight,
+          [styles.carLegendWarp3]: !isShowBottom,
+        })}
+      >
         <div className={styles.legendRow}>
           <div className={styles.legendItem1}></div>
           <span>车辆分布多</span>

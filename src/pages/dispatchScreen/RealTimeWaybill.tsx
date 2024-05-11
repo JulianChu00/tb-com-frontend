@@ -3,7 +3,7 @@
  * @Description:实时运单数据
  * @Autor: zsf
  * @Date: 2024-04-22 13:56:51
- * @LastEditTime: 2024-05-10 16:29:21
+ * @LastEditTime: 2024-05-11 15:23:19
  */
 import React, { useRef, useState, useEffect } from 'react';
 import BoxHeader from './components/BoxHeader';
@@ -13,10 +13,11 @@ import styles1 from '@/pages/commonStyle.less';
 import { IMAGE_PATH } from '@/utils/common';
 import { Space, message } from 'antd';
 import { usePublish, useSubscribe, useUnsubscribe } from '@/utils/pubsubHook';
-import { getRealTimeWayBill, getVehicleLocation, getTruckRoutePlanning } from '@/services/Screen';
+import { getRealTimeWayBill, getTruckRoutePlanning } from '@/services/Screen';
 import moment from 'moment';
 import { Loading } from '@/components/Loading';
 import classNames from 'classnames';
+import { queryRouterPath } from '@/services/Common';
 
 const iconNormalMap = {
   生猪: 'yundan01.png',
@@ -69,22 +70,25 @@ export default function RealTimeWaybill(props: any) {
   const [dataList, setDataList] = useState([]);
   const [loading, setLoading] = useState(true); //数据加载
 
-  const queryData = () => {
+  const queryData = (type?: string) => {
     setLoading(true);
     setDataList([]);
     clearInterval(Timer);
-
+    Timer = null;
     const params = {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
       limitSize: 20,
+      bizType: type,
     };
     getRealTimeWayBill(params).then((res: any) => {
       if (res.code === 200) {
         // 取前20条
         setDataList(res.data.slice(0, 20));
         setLoading(false);
-        initTimer();
+        if (res.data.length) {
+          initTimer();
+        }
       } else {
         message.error(res.msg || '获取实时数据失败');
         setDataList([]);
@@ -104,6 +108,7 @@ export default function RealTimeWaybill(props: any) {
   const initTimer = () => {
     dataContentDomRef.current.onmouseover = () => {
       clearInterval(Timer);
+      Timer = null;
     };
     dataContentDomRef.current.onmouseout = () => {
       if (isClearTimer) {
@@ -128,6 +133,7 @@ export default function RealTimeWaybill(props: any) {
     // });
     return () => {
       clearInterval(Timer);
+      Timer = null;
     };
   }, []);
   const animation = () => {
@@ -147,7 +153,7 @@ export default function RealTimeWaybill(props: any) {
   };
   return (
     <div className={styles.realTimeBill}>
-      <BoxHeader title="实时运单数据" onClose={onCloseRight} />
+      <BoxHeader title="实时运单数据" onClose={onCloseRight} queryData={queryData} />
       <div className={styles.realTimeBillContent}>
         <div className={styles.realTimeBillTableHeader}>
           {columns.map((item, index) => (
@@ -191,14 +197,30 @@ function DataCont(props: any) {
   const handleChangeMap = (item: any) => {
     setCurrentData(item.transportOrderNo);
     // 查询车辆实时位置
-    getVehicleLocation({ plateNumber: item.plateNumber }).then((res: any) => {
+    queryRouterPath({
+      carNo: item.plateNumber,
+      carColor: 2,
+      parkMins: 10,
+      startPoint: item.startPoint,
+      endPoint: item.endPoint,
+      // 当前时间往前十分钟
+      startTime: moment().subtract(10, 'minutes').format('YYYY-MM-DD HH:mm:ss'),
+      endTime: moment().format('YYYY-MM-DD HH:mm:ss'),
+    }).then((res: any) => {
       if (res.code === 200) {
+        const trackList = res.rows.length ? res.rows[0].trackList : [];
+
         let data = {
           type: 'carPoint',
           data: [
             {
               name: '车辆',
-              value: [res.data.lng, res.data.lat],
+              value: trackList.length
+                ? [
+                    Number(trackList[trackList.length - 1].lon),
+                    Number(trackList[trackList.length - 1].lat),
+                  ]
+                : [],
             },
           ],
         };
