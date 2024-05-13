@@ -3,7 +3,7 @@
  * @Description: 异常告警
  * @Autor: zsf
  * @Date: 2024-04-22 10:39:23
- * @LastEditTime: 2024-05-13 11:30:03
+ * @LastEditTime: 2024-05-13 11:37:02
  */
 import React, { useEffect, useState } from 'react';
 import { Space } from 'antd';
@@ -64,8 +64,10 @@ function AbnormalWarn(props: any) {
   // 查询报警弹窗详情（也是地图异常车辆数据）
   const queryDataDetail = (data: any) => {
     getGpsAbnormalAlarmDetail({
-      realTimeStart: data.realTimeStart,
-      realTimeEnd: data.realTimeEnd,
+      // realTimeStart: data.realTimeStart,
+      // realTimeEnd: data.realTimeEnd,
+      realTimeStart: '2024-05-13 11:00:00',
+      realTimeEnd: '2024-05-13 11:30:00',
     }).then((res: any) => {
       if (res.code === 200) {
         const {

@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-05-13 11:34:01
+ * @LastEditTime: 2024-05-13 14:00:04
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -55,6 +55,8 @@ let myChart: any = null;
 function MapCharts(props: any) {
   const { globalDva } = props;
   const { anbormalCarList } = globalDva;
+  console.log(anbormalCarList, 'anbormalCarList');
+
   const publish = usePublish();
 
   // 本地猪场、饲料厂数据
@@ -269,8 +271,6 @@ function MapCharts(props: any) {
             name: provice.properties.name,
           });
           setIsAmapVisible(true);
-          // 此地图不要下钻
-          // handleChange(provice.properties.cp, myChart);
         }
         if (params.seriesName === 'siliaochang') {
           getWayBillByFeedFactory({
@@ -333,25 +333,6 @@ function MapCharts(props: any) {
       // 实时运单数据点击后 更新地图事件监听
       unsubscribe(changeMapCharts);
       changeMapCharts = useSubscribe('changeMapCharts', function (msg: any, result: any) {
-        let series = option.series;
-        let zoom = option.geo[0].zoom;
-        let center = option.geo[0].center;
-        if (result.type === 'line') {
-          series = setCityLines(result.data);
-          const new_option = {
-            ...option,
-            geo: {
-              ...option.geo,
-              zoom,
-              center,
-            },
-            series,
-          };
-          option = new_option;
-          myChart?.setOption({
-            ...new_option,
-          }); //绘图
-        }
         if (result.type === 'route') {
           setAMapParams({
             ...AMapParams,
@@ -506,213 +487,13 @@ function MapCharts(props: any) {
           },
           data: pigFactory,
         },
+     
       ],
     };
 
     myChart.setOption(option);
   };
 
-  // 绘制城市航线图
-  const setCityLines = (data: any) => {
-    let series = [
-      ...option.series,
-      {
-        name: '航线',
-        type: 'lines',
-        zlevel: 2,
-        effect: {
-          show: true,
-          period: 4, //箭头指向速度，值越小速度越快
-          trailLength: 0.2, //特效尾迹长度[0,1]值越大，尾迹越长重
-          symbol: 'arrow', //箭头图标
-          symbolSize: 3, //图标大小
-        },
-        lineStyle: {
-          normal: {
-            color: '#F4E925',
-            width: 2, //尾迹线条宽度
-            opacity: 0.5, //尾迹线条透明度
-            curveness: 0.3, //尾迹线条曲直度
-            type: 'dashed',
-          },
-        },
-        data: data,
-      },
-    ];
-    return series;
-  };
-  // 绘制车辆轨迹图
-  const setCarRoute = (data: any) => {
-    // 找到data中最后一个点
-    let new_series = option.series;
-    // 判断new_series中是否有车辆轨迹
-    let hasCarRoute = new_series.filter((it) => it.name === '车辆轨迹').length > 0;
-    if (hasCarRoute) {
-      new_series = option.series.map((it) => {
-        if (it.name === '车辆轨迹') {
-          return {
-            ...it,
-            data: data,
-          };
-        } else if (it.name === '起点') {
-          return {
-            ...it,
-            data: [
-              {
-                name: '起点',
-                value: data.length ? data[0].coords[0] : [],
-              },
-            ],
-          };
-        } else if (it.name === '终点') {
-          return {
-            ...it,
-            data: [
-              {
-                name: '终点',
-                value: data.length ? data[data.length - 1].coords[0] : [],
-              },
-            ],
-          };
-        } else {
-          return it;
-        }
-      });
-    } else {
-      // console.log(data, 'data');
-      new_series.push(
-        {
-          name: '车辆轨迹',
-          type: 'lines',
-          zlevel: 6,
-          lineStyle: {
-            type: 'solid',
-            width: 5,
-            opacity: 1,
-            curveness: 0,
-            orient: 'horizontal',
-            color: '#21FF4D',
-          },
-          show: true,
-          data: data,
-        },
-        {
-          name: '起点',
-          type: 'scatter', //可以用来添加车辆、猪只坐标点
-          coordinateSystem: 'geo',
-          symbol: `image://${IMAGE_PATH}/screen/track_start.png`, // 自定义散点样式
-          symbolSize: [30, 35], // 散点大小
-          symbolOffset: [0, '-50%'],
-          hoverAnimation: true,
-          zlevel: 1,
-          itemStyle: {
-            opacity: 1, // 设置透明度为1（不透明）
-          },
-          label: {
-            show: true,
-            formatter: (p) => {
-              return data.length ? `${data[0].startPoint}` : '';
-            },
-            position: 'top',
-            color: '#b3e2f2',
-            fontWeight: 'bold',
-            fontSize: 18,
-          },
-          data: [
-            {
-              name: '起点',
-              value: data.length ? data[0].coords[0] : [],
-            },
-          ],
-        },
-        {
-          name: '终点',
-          type: 'scatter', //可以用来添加车辆、猪只坐标点
-          coordinateSystem: 'geo',
-          symbol: `image://${IMAGE_PATH}/screen/track_end.png`, // 自定义散点样式
-          symbolSize: [30, 35], // 散点大小
-          symbolOffset: [0, '-50%'],
-          hoverAnimation: true,
-          zlevel: 1,
-          itemStyle: {
-            opacity: 1, // 设置透明度为1（不透明）
-          },
-          label: {
-            show: true,
-            formatter: () => {
-              return `${data[0].endPoint}`;
-            },
-            position: 'top',
-            color: '#b3e2f2',
-            fontWeight: 'bold',
-            fontSize: 18,
-          },
-          data: [
-            {
-              name: '终点',
-              value: data.length ? data[data.length - 1].coords[0] : [],
-            },
-          ],
-        },
-      );
-    }
-
-    return new_series;
-  };
-  // 车辆实时位置点
-  const setCarPoint = (data: any) => {
-    let new_series = option.series;
-    // 判断new_series中是否有车辆实时点对象
-    let hasCarPoint = new_series.filter((it) => it.name === '车辆实时点').length > 0;
-    // 有就替换数据 没有就Push
-    if (hasCarPoint) {
-      new_series = option.series.map((it) => {
-        if (it.name === '车辆实时点') {
-          return {
-            ...it,
-            data: data,
-          };
-        } else {
-          return it;
-        }
-      });
-    } else {
-      new_series.push({
-        name: '车辆实时点',
-        type: 'scatter', //猪场
-        coordinateSystem: 'geo',
-        symbol: `image://${IMAGE_PATH}/screen/cheliang.png`, // 自定义散点样式
-        symbolSize: [50, 50], // 散点大小
-        hoverAnimation: true,
-        zlevel: 1,
-        itemStyle: {
-          opacity: 1, // 设置透明度为1（不透明）
-        },
-        label: {
-          show: false,
-        },
-        data: data,
-      });
-    }
-    return new_series;
-  };
-  // 改变数据 改变地图
-  const handleChange = (center: any, chart: any) => {
-    const zoom = 9;
-    const new_option = {
-      ...option,
-      geo: {
-        ...option.geo,
-        zoom: zoom, //视角缩放比例
-        center: center,
-      },
-    };
-    // setOption(new_option);
-    option = new_option;
-    chart.setOption({
-      ...new_option,
-    }); //绘图
-  };
 
   const handleBack = () => {
     setIsAmapVisible(false);

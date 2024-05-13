@@ -161,6 +161,7 @@ export default function AmapCharts(props: any) {
           type: 'lines',
           coordinateSystem: 'amap',
           zlevel: 6,
+          polyline: true,
           lineStyle: {
             type: 'solid',
             width: 5,
@@ -289,6 +290,48 @@ export default function AmapCharts(props: any) {
                 return tipHtml;
               },
             },
+            // series: [
+            //   ...option.series,
+            //   {
+            //     name: '航线',
+            //     type: 'lines',
+            //     zlevel: 2,
+            //     effect: {
+            //       show: true,
+            //       period: 6, //箭头指向速度，值越小速度越快
+            //       trailLength: 0, //特效尾迹长度[0,1]值越大，尾迹越长重
+            //       symbol: 'arrow', //箭头图标
+            //       symbolSize: 8, //图标大小
+            //       color: '#ffa022',
+            //     },
+            //     lineStyle: {
+            //       normal: {
+            //         color: '#ffa022',
+            //         width: 2, //尾迹线条宽度
+            //         opacity: 1, //尾迹线条透明度
+            //         curveness: 0.2, //尾迹线条曲直度
+            //       },
+            //     },
+            //     data: [
+            //       {
+            //         fromName: '黑龙江',
+            //         toName: '珠海',
+            //         coords: [
+            //           [120.0586, 32.915],
+            //           [120.498, 29.0918],
+            //         ],
+            //       },
+            //       {
+            //         fromName: '黑龙江',
+            //         toName: '舒兰',
+            //         coords: [
+            //           [120.0586, 32.915],
+            //           [118.7402, 36.4307],
+            //         ],
+            //       },
+            //     ],
+            //   },
+            // ],
           };
           option = new_option;
           chartInstance.current?.setOption({
@@ -300,8 +343,15 @@ export default function AmapCharts(props: any) {
 
     // 离开地图 清除tooltip
     chartInstance.current.on('mouseout', () => {
+      var zoomLevel = chartInstance.current.getOption().amap[0].zoom;
+      var center = chartInstance.current.getOption().amap[0].center;
       const new_option = {
         ...option,
+        amap: {
+          ...option.amap,
+          zoom: zoomLevel,
+          center: center,
+        },
         tooltip: {
           ...option.tooltip,
           formatter: function (params) {
