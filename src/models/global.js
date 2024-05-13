@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:54
- * @LastEditTime: 2022-07-07 13:20:39
+ * @LastEditTime: 2024-05-13 11:28:07
  */
 
 /**
@@ -23,10 +23,11 @@ export default {
   namespace: 'globalDva',
   state: {
     currentUser: {},//当前用户信息
+    anbormalCarList: [],//大屏地图-异常车辆数据
   },
   subscriptions: {
     setup({ dispatch, history }) {
-     
+
     },
 
   },

@@ -3,7 +3,7 @@
  * @Description:实时运单数据
  * @Autor: zsf
  * @Date: 2024-04-22 13:56:51
- * @LastEditTime: 2024-05-11 15:23:19
+ * @LastEditTime: 2024-05-13 09:27:13
  */
 import React, { useRef, useState, useEffect } from 'react';
 import BoxHeader from './components/BoxHeader';
@@ -69,6 +69,7 @@ export default function RealTimeWaybill(props: any) {
   const content1Dom = useRef(null);
   const [dataList, setDataList] = useState([]);
   const [loading, setLoading] = useState(true); //数据加载
+  const [currentData, setCurrentData] = useState(''); //当前选中
 
   const queryData = (type?: string) => {
     setLoading(true);
@@ -96,14 +97,6 @@ export default function RealTimeWaybill(props: any) {
       }
     });
   };
-  // useEffect(() => {
-  //   if (dataList.length && !isAmapVisible) {
-  //     initTimer();
-  //   } else if (isAmapVisible) {
-  //     clearInterval(Timer);
-  //     Timer = null;
-  //   }
-  // }, [dataList, isAmapVisible]);
 
   const initTimer = () => {
     dataContentDomRef.current.onmouseover = () => {
@@ -124,13 +117,16 @@ export default function RealTimeWaybill(props: any) {
     }
   }, [dateRange, isOpenDatePanel]);
   useEffect(() => {
-    // unsubscribe(backMap);
-    // backMap = useSubscribe('backMap', function (msg: any, result: any) {
-    //   if (result) {
-    //     isClearTimer = false;
-    //     Timer = setInterval(animation, 50);
-    //   }
-    // });
+    unsubscribe(backMap);
+    backMap = useSubscribe('backMap', function (msg: any, result: any) {
+      const { isBack, fromType } = result;
+      // 返回地图并且是点过实时运单数据后返回的 才重新开启定时器（直接从地图进去amap的返回 不需要开启）
+      if (isBack && fromType === 'realtime') {
+        isClearTimer = false;
+        Timer = setInterval(animation, 50);
+        setCurrentData('')
+      }
+    });
     return () => {
       clearInterval(Timer);
       Timer = null;
@@ -168,12 +164,18 @@ export default function RealTimeWaybill(props: any) {
             dataList={dataList}
             content1Dom={content1Dom}
             loading={loading}
+            isAmapVisible={isAmapVisible}
+            setCurrentData={setCurrentData}
+            currentData={currentData}
           />
           <DataCont
             onClickRow={onClickRow}
             dataList={dataList}
             content1Dom={content1Dom}
             loading={loading}
+            isAmapVisible={isAmapVisible}
+            setCurrentData={setCurrentData}
+            currentData={currentData}
           />
         </div>
       </div>
@@ -181,8 +183,7 @@ export default function RealTimeWaybill(props: any) {
   );
 }
 function DataCont(props: any) {
-  const { dataList, content1Dom, loading, onClickRow } = props;
-  const [currentData, setCurrentData] = useState(''); //当前选中
+  const { dataList, content1Dom, loading, onClickRow, currentData, setCurrentData } = props;
 
   if (!dataList.length) {
     return (
@@ -225,7 +226,7 @@ function DataCont(props: any) {
           ],
         };
         publish('changeMapCharts', data);
-        // onClickRow();
+        onClickRow();
       } else {
         message.error(res.msg);
       }
@@ -269,7 +270,7 @@ function DataCont(props: any) {
           }),
         };
         publish('changeMapCharts', data);
-        // onClickRow();
+        onClickRow();
       }
     });
     const data1 = {

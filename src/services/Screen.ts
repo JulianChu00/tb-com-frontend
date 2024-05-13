@@ -60,3 +60,7 @@ export const getGpsAbnormalAlarmDetail = async (params: any) => {
 export const getFeedFactoryList = async (params: any) => {
   return await apiGet(`/logistics/feedFactory/allList`, params);
 };
+// 数据监控平台接口--饲料厂经过时车辆信息
+export const getWayBillByFeedFactory = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatform/getWayBillByFeedFactory`, params);
+};

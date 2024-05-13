@@ -3,7 +3,7 @@
  * @Description::
  * @Autor: zsf
  * @Date: 2024-04-24 10:27:07
- * @LastEditTime: 2024-05-11 10:55:50
+ * @LastEditTime: 2024-05-11 16:43:51
  */
 import 'echarts-extension-amap';
 
@@ -16,6 +16,7 @@ export const mapParams = {
   zoom: 8,
   center: [117.2461, 32.0361],
   coordinates: [],
+  name:''
 };
 export const showCarCode = (carCode: string) => {
   if (!carCode) return;
@@ -121,12 +122,14 @@ export function provinceTooltip(params: any) {
 }
 // 鼠标经过地图上的车辆tooltip
 export function vehicleTooltip(params: any) {
-  const pointData = ['蚌埠一场', '蚌埠二场', '蚌埠三场'];
-  let pointHtmlString = pointData
+  const toCnt=params.data.toCnt||0;
+  const fromCnt=params.data.fromCnt||0;
+  const weigh=params.data.weigh||0;
+  let pointHtmlString = params.fromList
     .map((it) => {
       return `<div>
   <img src="${IMAGE_PATH}/screen/point.png" style="width: 8px;margin-top:-3px "/>
-  <span>${it}</span>
+  <span>${it.unloading_farm_desc}</span>
   </div>`;
     })
     .join('');
@@ -137,12 +140,12 @@ export function vehicleTooltip(params: any) {
     '<div style="width:100%;height:40px;border-radius:8px">' +
     imgHtmlStr +
     '<span style="margin-left:5px;color:#fff;font-size:16px;">' +
-    params.name +
+    params.factoryName +
     '</span>' +
     '</div>' +
     '<div style="width:100%;height:80px;color:#fff;border-radius:8px;background:rgba(255,255,255,0.2);display:flex;align-items:center;padding:0 14px">' +
     '<div>' +
-    '蚌埠' +
+    params.factoryName +
     '</div>' +
     '<div style="position:relative;width:25px;height:2px;background:#4AB5FF;margin:0 5px">' +
     '<div style="position:absolute;top:-3px;right:0;width:6px;height:2px;background:#4AB5FF;transform:rotate(45deg)"></div>' +
@@ -157,7 +160,7 @@ export function vehicleTooltip(params: any) {
     '</i>' +
     '前往此处车辆：' +
     '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
-    23 +
+    toCnt +
     '</span>' +
     '</div>' +
     '<div style="color:#fff;font-size:14px;">' +
@@ -165,7 +168,7 @@ export function vehicleTooltip(params: any) {
     '</i>' +
     '此处出发车辆：' +
     '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
-    23 +
+    fromCnt +
     '</span>' +
     '</div>' +
     '<div style="color:#fff;font-size:14px;">' +
@@ -173,7 +176,7 @@ export function vehicleTooltip(params: any) {
     '</i>' +
     '装货总量(吨)：' +
     '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
-    23 +
+    weigh +
     '</span>' +
     '</div>' +
     '</div>' +
@@ -188,12 +191,12 @@ export function trackTooltip(params: any) {
   const startPoint = _.get(
     params,
     'data.startPoint',
-    '黄冈市黄梅县发展一路与振兴大道交叉路口往西南约210米',
+    '',
   );
   const endPoint = _.get(
     params,
     'data.endPoint',
-    ' 湖北省黄冈市蕲春县湖北省黄冈市蕲春县青石镇文楼村',
+    ' ',
   );
   const new_naviagtionMileage = naviagtionMileage ? naviagtionMileage.toFixed(2) : '暂无';
   const orderTypeDesc = _.get(params, 'data.orderTypeDesc', '');

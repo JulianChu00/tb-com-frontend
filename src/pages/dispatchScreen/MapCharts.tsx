@@ -3,9 +3,10 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-05-11 14:54:03
+ * @LastEditTime: 2024-05-13 11:34:01
  */
 import React, { useEffect, useRef, useState } from 'react';
+import { connect } from 'dva';
 import china from './China.json';
 import factory from './factory.json';
 import * as echarts from 'echarts'; //全局引入 ，可按需引入
@@ -18,9 +19,15 @@ import TopCard from './components/TopCard';
 import CarNodeData from './CarNodeData';
 import { useSubscribe, useUnsubscribe, usePublish } from '@/utils/pubsubHook';
 import { message } from 'antd';
-import { getRegionData, getCenterTop, getFeedFactoryList } from '@/services/Screen';
+import {
+  getRegionData,
+  getCenterTop,
+  getFeedFactoryList,
+  getWayBillByFeedFactory,
+} from '@/services/Screen';
 import AmapCharts from './AmapCharts';
 import classNames from 'classnames';
+const Name_Space = 'globalDva';
 
 const geoCoordMap = {
   安徽: [117.2461, 32.0361],
@@ -45,7 +52,9 @@ let changeMapCharts: any = null;
 
 let option = {};
 let myChart: any = null;
-export default function MapCharts(props: any) {
+function MapCharts(props: any) {
+  const { globalDva } = props;
+  const { anbormalCarList } = globalDva;
   const publish = usePublish();
 
   // 本地猪场、饲料厂数据
@@ -56,7 +65,6 @@ export default function MapCharts(props: any) {
       value: [item['精度'], item['纬度']],
     };
   });
- 
 
   const {
     onCloseBottom, //收起底部节点数据模块
@@ -117,7 +125,7 @@ export default function MapCharts(props: any) {
           };
         });
         setFeedFactory(feedFactory);
-        setFeedFactoryPoint(feedFactory)
+        setFeedFactoryPoint(feedFactory);
       }
     });
   };
@@ -147,10 +155,6 @@ export default function MapCharts(props: any) {
       ],
     };
     option = new_option;
-    console.log(new_option, 'new_option');
-    // myChart?.setOption({
-    //   ...new_option,
-    // }); //绘图
   };
   // 车辆数据热力图
   const setCarNum = (dataList: any, topNumber: number) => {
@@ -180,7 +184,7 @@ export default function MapCharts(props: any) {
         symbol: `image://${IMAGE_PATH}/screen/local.png`, // 自定义散点样式
         symbolSize: [42, 60], // 散点大小
         hoverAnimation: true,
-        zlevel: 1,
+        zlevel: 5,
         label: {
           normal: {
             formatter: '{b}',
@@ -259,39 +263,71 @@ export default function MapCharts(props: any) {
         if (provice) {
           setIsShowMask(false); //层级放大 去掉遮罩层
           setAMapParams({
-            zoom: 9,
+            zoom: 7,
             center: provice.properties.cp,
             coordinates: provice.geometry.coordinates,
+            name: provice.properties.name,
           });
           setIsAmapVisible(true);
           // 此地图不要下钻
           // handleChange(provice.properties.cp, myChart);
         }
+        if (params.seriesName === 'siliaochang') {
+          getWayBillByFeedFactory({
+            startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
+            endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+            limitSize: 3,
+            factoryName: params.name,
+          }).then((res: any) => {
+            const new_option = {
+              ...option,
+              tooltip: {
+                ...option.tooltip,
+                formatter: function () {
+                  let tipHtml = vehicleTooltip(res.data);
+                  return tipHtml;
+                },
+              },
+            };
+            option = new_option;
+            myChart?.setOption({
+              ...new_option,
+            });
+          });
+        }
       });
-
-      myChart.on('geoRoam', function (params) {
-        var zoomLevel = myChart.getOption().geo[0].zoom;
-        var center = myChart.getOption().geo[0].center;
-        let new_option = {
+      // 离开地图 清除tooltip
+      myChart.on('mouseout', () => {
+        const new_option = {
           ...option,
-          geo: {
-            ...option.geo,
-            zoom: zoomLevel,
-            center,
+          tooltip: {
+            ...option.tooltip,
+            formatter: function (params) {
+              const { componentSubType, seriesName } = params;
+              let tipHtml = provinceTooltip(params);
+              if (seriesName === 'siliaochang') {
+                tipHtml = '';
+              }
+              if (seriesName === 'zhuchang') {
+                tipHtml = `<div style="padding:5px">${params.name}</div>`;
+              }
+
+              return tipHtml;
+            },
           },
         };
-        // 层级小于4时清除地图车辆轨迹线、起点、终点
+        option = new_option;
+        myChart?.setOption({
+          ...new_option,
+        });
+      });
+      myChart.on('geoRoam', function (params) {
+        var zoomLevel = myChart.getOption().geo[0].zoom;
         if (zoomLevel < 4) {
-          // let series = setCarRoute([]);
-          // new_option.series = series;
-          // option = new_option;
           setIsShowMask(true); //层级缩小 显示遮罩层
         } else {
           setIsShowMask(false); //层级放大 去掉遮罩层
         }
-        myChart?.setOption({
-          ...new_option,
-        }); //绘图
       });
 
       // 实时运单数据点击后 更新地图事件监听
@@ -317,11 +353,26 @@ export default function MapCharts(props: any) {
           }); //绘图
         }
         if (result.type === 'route') {
+          setAMapParams({
+            ...AMapParams,
+            name: '',
+            coordinates: [],
+          });
           setAmapRouteSeries(result.data);
           setIsAmapVisible(true);
           setIsShowMask(false);
+          setAMapParams({
+            ...AMapParams,
+            name: '',
+            coordinates: [],
+          });
         }
         if (result.type === 'carPoint') {
+          setAMapParams({
+            ...AMapParams,
+            name: '',
+            coordinates: [],
+          });
           setIsShowMask(false);
           setAmapCarSeries(result.data);
           setIsAmapVisible(true);
@@ -336,39 +387,6 @@ export default function MapCharts(props: any) {
   }, []);
   const chartRef = useRef(null);
   const unsubscribe = useUnsubscribe();
-  // 车辆数据
-  const dataList = [
-    {
-      name: '安徽', //省份名称
-      value: 2000, //车辆数量
-      carrierNumber: 100, //承运商数量
-      availableVehicle: 100, //可用车辆
-      onlineVehicle: 100, //在途车辆
-      completedTransport: 100, //已完成运单
-      totalMileage: 20, //总里程(km)
-      totalWarnTimes: 304, //总报警次数
-    },
-    {
-      name: '浙江', //省份名称
-      value: 4000, //车辆数量
-      carrierNumber: 100, //承运商数量
-      availableVehicle: 100, //可用车辆
-      onlineVehicle: 100, //在途车辆
-      completedTransport: 100, //已完成运单
-      totalMileage: 20, //总里程(km)
-      totalWarnTimes: 304, //总报警次数
-    },
-    {
-      name: '江西', //省份名称
-      value: 6000, //车辆数量
-      carrierNumber: 100, //承运商数量
-      availableVehicle: 100, //可用车辆
-      onlineVehicle: 100, //在途车辆
-      completedTransport: 100, //已完成运单
-      totalMileage: 20, //总里程(km)
-      totalWarnTimes: 304, //总报警次数
-    },
-  ];
 
   // 初始化地图参数
   const initOption = () => {
@@ -387,17 +405,11 @@ export default function MapCharts(props: any) {
         formatter: function (params) {
           const { componentSubType, seriesName } = params;
           let tipHtml = provinceTooltip(params);
-          if (seriesName === 'zhuchang' || seriesName === 'siliaochang') {
-            tipHtml = `<div style="padding:5px">${params.name}</div>`;
+          if (seriesName === 'siliaochang') {
+            tipHtml = '';
           }
-          if (componentSubType === 'scatter' && seriesName === '车辆') {
-            // 经过标记点
-            tipHtml = vehicleTooltip(params);
-          } else if (componentSubType === 'lines') {
-            if (seriesName === '车辆轨迹') {
-              // 鼠标经过车辆轨迹线
-              tipHtml = trackTooltip(params);
-            }
+          if (seriesName === 'zhuchang') {
+            tipHtml = `<div style="padding:5px">${params.name}</div>`;
           }
           return tipHtml;
         },
@@ -493,34 +505,6 @@ export default function MapCharts(props: any) {
             show: false,
           },
           data: pigFactory,
-        },
-
-        {
-          name: '散点',
-          type: 'effectScatter',
-          coordinateSystem: 'geo',
-          data: convertData(
-            dataList
-              .sort(function (a, b) {
-                return b.value - a.value;
-              })
-              .slice(0, 6),
-          ),
-          rippleEffect: {
-            brushType: 'fill',
-          },
-          itemStyle: {
-            normal: {
-              color: '#F4E925',
-              shadowBlur: 10,
-              shadowColor: '#333',
-            },
-          },
-
-          symbolSize: function (val) {
-            return 10;
-          },
-          showEffectOn: 'render', //加载完毕显示特效
         },
       ],
     };
@@ -738,7 +722,11 @@ export default function MapCharts(props: any) {
     setAMapParams({
       ...mapParams,
     });
-    publish('backMap', true);
+
+    publish('backMap', {
+      isBack: true,
+      fromType: AMapParams.name ? 'provice' : 'realtime', //有名称就说明是从省份列表进入的，否则就是实时地图
+    });
   };
 
   return (
@@ -757,6 +745,7 @@ export default function MapCharts(props: any) {
           amapCarSeries={amapCarSeries}
           AMapParams={AMapParams}
           feedFactory={feedFactory}
+          dateRange={dateRange}
         />
       ) : (
         ''
@@ -861,3 +850,4 @@ export default function MapCharts(props: any) {
     </div>
   );
 }
+export default connect((state) => state)(MapCharts);

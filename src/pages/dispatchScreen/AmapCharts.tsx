@@ -5,9 +5,13 @@ import 'echarts-extension-amap';
 import styles from './index.less';
 import { IMAGE_PATH } from '@/utils/common';
 import factory from './factory.json';
+import { trackTooltip, vehicleTooltip } from './common';
+import { getWayBillByFeedFactory } from '@/services/Screen';
+import moment from 'moment';
 
+let option = {};
 export default function AmapCharts(props: any) {
-  const { amapRouteSeries, amapCarSeries, AMapParams, feedFactory } = props;
+  const { amapRouteSeries, amapCarSeries, AMapParams, feedFactory, dateRange } = props;
 
   const orderTypeDesc =
     Array.isArray(amapRouteSeries) && amapRouteSeries.length
@@ -22,7 +26,7 @@ export default function AmapCharts(props: any) {
     // 清理函数，移除事件监听
     return () => window.removeEventListener('resize', resizeChart);
   }, [amapRouteSeries]);
-  //
+  //地图中心点
   const showCenter = () => {
     let defaultCenter = [117.2461, 32.0361];
     if (Array.isArray(amapRouteSeries) && amapRouteSeries.length) {
@@ -32,13 +36,37 @@ export default function AmapCharts(props: any) {
           : '';
       // 路线中心点
       defaultCenter = centerPoint ? centerPoint.coords[0] : [117.2461, 32.0361];
-    } else {
-      if (Array.isArray(amapCarSeries) && amapCarSeries.length) {
-        // 车辆位置
-        defaultCenter = amapCarSeries[0].value;
-      }
+    } else if (Array.isArray(amapCarSeries) && amapCarSeries.length) {
+      // 车辆位置
+      defaultCenter = amapCarSeries[0].value;
+    } else if (AMapParams.name) {
+      defaultCenter = AMapParams.center;
     }
     return defaultCenter;
+  };
+  // 饲料厂点渲染
+  const showFeedFactroy = () => {
+    let defaultData = feedFactory;
+    if (AMapParams.name) {
+      defaultData = feedFactory.filter((it: any) => it.province.indexOf(AMapParams.name) > -1);
+    }
+    return defaultData;
+  };
+  const showProviceData = () => {
+    let proviceData = [];
+    if (Array.isArray(AMapParams.coordinates) && AMapParams.coordinates.length) {
+      // 把一维数组分割成二维数组，并且二维数组中第一个元素等于
+      var new_pl = [];
+      for (var i = 0; i < AMapParams.coordinates[0].length - 1; i++) {
+        new_pl.push([AMapParams.coordinates[0][i], AMapParams.coordinates[0][i + 1]]);
+      }
+      proviceData = new_pl.map((it) => {
+        return {
+          coords: it,
+        };
+      });
+    }
+    return proviceData;
   };
 
   const initMap = () => {
@@ -51,19 +79,38 @@ export default function AmapCharts(props: any) {
       };
     });
 
-    // 把一维数组分割成二维数组，并且二维数组中第一个元素等于
-    // var new_pl = [];
-    // for (var i = 0; i < AMapParams.coordinates[0].length - 1; i++) {
-    //   new_pl.push([AMapParams.coordinates[0][i], AMapParams.coordinates[0][i + 1]]);
-    // }
-    // const proviceData = new_pl.map((it) => {
-    //   return {
-    //     coords: it,
-    //   };
-    // });
-
-    const option = {
+    option = {
       backgroundColor: 'transparent',
+      tooltip: {
+        trigger: 'item',
+        padding: 0,
+        enterable: true,
+        transitionDuration: 1,
+        backgroundColor: 'rgba(0, 25, 52, 0.5)',
+        borderColor: '#0071D1',
+        borderWidth: 0,
+        textStyle: {
+          color: '#fff',
+        },
+        formatter: function (params) {
+          const { componentSubType, seriesName } = params;
+          let tipHtml = '';
+          if (seriesName === 'zhuchang') {
+            tipHtml = `<div style="padding:5px">${params.name}</div>`;
+          }
+          if (componentSubType === 'scatter' && seriesName === '车辆实时点') {
+            // 经过标记点
+            // tipHtml = vehicleTooltip(params);
+            tipHtml = '';
+          } else if (componentSubType === 'lines') {
+            if (seriesName === '车辆轨迹') {
+              // 鼠标经过车辆轨迹线
+              tipHtml = trackTooltip(params);
+            }
+          }
+          return tipHtml;
+        },
+      },
       //amap地图配置
       amap: {
         center: showCenter(),
@@ -107,7 +154,7 @@ export default function AmapCharts(props: any) {
           label: {
             show: false,
           },
-          data: feedFactory,
+          data: showFeedFactroy(),
         },
         {
           name: '车辆轨迹',
@@ -125,22 +172,22 @@ export default function AmapCharts(props: any) {
           show: true,
           data: amapRouteSeries,
         },
-        // {
-        //   name: '省份',
-        //   type: 'lines',
-        //   coordinateSystem: 'amap',
-        //   zlevel: 6,
-        //   lineStyle: {
-        //     type: 'dashed',
-        //     width: 3,
-        //     opacity: 1,
-        //     curveness: 0,
-        //     orient: 'horizontal',
-        //     color: '#0071D1',
-        //   },
-        //   show: true,
-        //   data: proviceData,
-        // },
+        {
+          name: '省份',
+          type: 'lines',
+          coordinateSystem: 'amap',
+          zlevel: 6,
+          lineStyle: {
+            type: 'dashed',
+            width: 3,
+            opacity: 1,
+            curveness: 0,
+            orient: 'horizontal',
+            color: '#0071D1',
+          },
+          show: true,
+          data: showProviceData(),
+        },
         {
           name: '起点',
           type: 'scatter', //可以用来添加车辆、猪只坐标点
@@ -224,6 +271,64 @@ export default function AmapCharts(props: any) {
       ],
     };
     chartInstance.current.setOption(option);
+
+    chartInstance.current.on('click', (params) => {
+      if (params.seriesName === 'siliaochang') {
+        getWayBillByFeedFactory({
+          startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
+          endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+          limitSize: 3,
+          factoryName: params.name,
+        }).then((res: any) => {
+          const new_option = {
+            ...option,
+            tooltip: {
+              ...option.tooltip,
+              formatter: function () {
+                let tipHtml = vehicleTooltip(res.data);
+                return tipHtml;
+              },
+            },
+          };
+          option = new_option;
+          chartInstance.current?.setOption({
+            ...new_option,
+          });
+        });
+      }
+    });
+
+    // 离开地图 清除tooltip
+    chartInstance.current.on('mouseout', () => {
+      const new_option = {
+        ...option,
+        tooltip: {
+          ...option.tooltip,
+          formatter: function (params) {
+            const { componentSubType, seriesName } = params;
+            let tipHtml = '';
+            if (seriesName === 'zhuchang') {
+              tipHtml = `<div style="padding:5px">${params.name}</div>`;
+            }
+            if (componentSubType === 'scatter' && seriesName === '车辆') {
+              // 经过标记点
+              // tipHtml = vehicleTooltip(params);
+              tipHtml = '';
+            } else if (componentSubType === 'lines') {
+              if (seriesName === '车辆轨迹') {
+                // 鼠标经过车辆轨迹线
+                tipHtml = trackTooltip(params);
+              }
+            }
+            return tipHtml;
+          },
+        },
+      };
+      option = new_option;
+      chartInstance.current?.setOption({
+        ...new_option,
+      });
+    });
   };
 
   const resizeChart = () => {
