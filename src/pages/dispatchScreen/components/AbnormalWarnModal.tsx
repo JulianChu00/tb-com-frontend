@@ -3,7 +3,7 @@
  * @Description:异常报警弹窗
  * @Autor: zsf
  * @Date: 2024-04-24 15:39:11
- * @LastEditTime: 2024-05-13 11:23:16
+ * @LastEditTime: 2024-05-14 16:38:47
  */
 import { CloseCircleFilled } from '@ant-design/icons';
 import React, { useRef, useState } from 'react';
@@ -255,19 +255,24 @@ function AbnormalCard(props: any) {
             {data.alarmContent}
           </span>
         </div>
-        <div className={styles.dataItemRow}>
-          <i className={styles.rowPoint}></i>
-          <span className={styles.rowLabel}>查看详情：</span>
-          {data.webShareUrl ? (
-            <CustomIcon
-              type="icon-ditu"
-              onClick={handleOpenPage}
-              style={{ color: '#00DDFF', fontSize: 16, cursor: 'pointer' }}
-            />
-          ) : (
-            <span style={{ color: '#00DDFF' }}>-</span>
-          )}
-        </div>
+        {data.type === '时效异常' ? (
+          ''
+        ) : (
+          <div className={styles.dataItemRow}>
+            <i className={styles.rowPoint}></i>
+            <span className={styles.rowLabel}>查看详情：</span>
+            {data.webShareUrl ? (
+              <CustomIcon
+                type="icon-ditu"
+                onClick={handleOpenPage}
+                style={{ color: '#00DDFF', fontSize: 16, cursor: 'pointer' }}
+              />
+            ) : (
+              <span style={{ color: '#00DDFF' }}>-</span>
+            )}
+          </div>
+        )}
+
         {/* <div className={styles.dataItemRow}>
           <i className={styles.rowPoint}></i>
           <span className={styles.rowLabel}>导航里程(km)：</span>
