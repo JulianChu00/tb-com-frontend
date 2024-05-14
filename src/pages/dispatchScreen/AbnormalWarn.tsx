@@ -3,7 +3,7 @@
  * @Description: 异常告警
  * @Autor: zsf
  * @Date: 2024-04-22 10:39:23
- * @LastEditTime: 2024-05-13 16:07:41
+ * @LastEditTime: 2024-05-14 16:37:57
  */
 import React, { useEffect, useState } from 'react';
 import { Space } from 'antd';
@@ -109,7 +109,10 @@ function AbnormalWarn(props: any) {
         const new_abnormalTimeliness = abnormalTimeliness.map((item: any) => {
           return {
             ...item,
-            driver: driverMap[item.vehicleNo],
+            driver: driverMap[item.plateNumber],
+            vehicleNo:item.plateNumber,
+            alarmContent:item.state,
+            alarmStartTime:item.updateTime,
             type: '时效异常',
           };
         });
