@@ -3,31 +3,57 @@
  * @Description: 盒子标题
  * @Autor: zsf
  * @Date: 2024-04-19 10:47:03
- * @LastEditTime: 2024-04-30 15:51:12
+ * @LastEditTime: 2024-05-11 15:20:33
  */
 import React, { useEffect, useState } from 'react';
 import styles from './boxHeader.less';
 import { IMAGE_PATH } from '@/utils/common';
 import { Select } from 'antd';
 import classNames from 'classnames';
+import { currentDate } from '../common';
+
 import { getOwnRoleRegionList } from '@/services/Common';
+import { MenuFoldOutlined, MenuUnfoldOutlined, RightCircleFilled } from '@ant-design/icons';
 const { Option } = Select;
 export default function BoxHeader(props: any) {
-  const { queryData ,
-    sortType,setSortType,//班次
-    currentDept, setCurrentDept,//承运商运力
+  const {
+    queryData,
+    sortType,
+    setSortType, //班次
+    currentDept,
+    setCurrentDept, //承运商运力
+    title,
+    onClose,
+    totalAlarmCount,
   } = props;
+  const regionTitle = `大区汇总(${currentDate}更新)`;
   const Component = {
-    异常告警: <AbnormalAction queryData={queryData} />,
-    '路线/班次跟踪': <RouteAction  queryData={queryData} setSortType={setSortType} sortType={sortType}/>,
-    承运商运力情况: <CarrierAction  currentDept={currentDept} setCurrentDept={setCurrentDept} queryData={queryData}/>,
+    异常告警: <AbnormalAction queryData={queryData} totalAlarmCount={totalAlarmCount} />,
+    // '路线/班次跟踪': (
+    //   <RouteAction queryData={queryData} setSortType={setSortType} sortType={sortType} />
+    // ),
+    承运商运力情况: (
+      <CarrierAction
+        currentDept={currentDept}
+        setCurrentDept={setCurrentDept}
+        queryData={queryData}
+      />
+    ),
+    [regionTitle]: (
+      <CarrierAction
+        currentDept={currentDept}
+        setCurrentDept={setCurrentDept}
+        queryData={queryData}
+      />
+    ),
+    车辆运行情况: <BoxCollapse title={title} onClose={onClose} />,
+    // 实时运单数据: <BoxCollapse title={title} onClose={onClose} />,
+    实时运单数据: <RealTime onClose={onClose} queryData={queryData} />,
+    '物流可视化（各节点车辆数据）': <BoxCollapse title={title} onClose={onClose} />,
   };
-  const { title } = props;
   return (
     <div className={styles.headerBoxWarp}>
-      <div className={styles.boxIconWarp}>
-        <img src={`${IMAGE_PATH}/screen/headerIcon.png`} />
-      </div>
+      <div className={styles.boxIconWarp}></div>
       <div>{title}</div>
       {Component[title]}
     </div>
@@ -35,52 +61,37 @@ export default function BoxHeader(props: any) {
 }
 // 异常告警操作
 function AbnormalAction(props: any) {
-  const { queryData } = props;
-  const [type, setType] = useState('1');
-  const handleClick = (type: string) => {
-    queryData(type);
-    setType(type);
+  const { queryData, totalAlarmCount } = props;
+  const handleClick = () => {
+    queryData();
   };
 
   return (
-    <>
-      <div
-        className={classNames({
-          [styles.shishi]: true,
-          [styles.selected]: type === '1',
-        })}
-        onClick={() => {
-          handleClick('1');
-        }}
-      >
-        实时
+    <div className={styles.abnormalText}>
+      <div className={styles.abnormalImg}>
+        <img src={`${IMAGE_PATH}/screen/warn.png`} />
       </div>
-      <div
-        className={classNames({
-          [styles.last5Days]: true,
-          [styles.selected]: type === '2',
-        })}
-        onClick={() => {
-          handleClick('2');
-        }}
-      >
-        近5天
+      <span className={styles.abnormalAddText}>
+        新增<span className={styles.abnormalNum}>{totalAlarmCount || 0}</span>条异常告警
+      </span>
+      <div>
+        <RightCircleFilled className={styles.abnormalAddIcon} onClick={handleClick} />
       </div>
-    </>
+    </div>
   );
 }
 // 路线/班次跟踪操作
 function RouteAction(props: any) {
-  const {setSortType,sortType,queryData}=props;
+  const { setSortType, sortType, queryData } = props;
   const handleClick = (type: string) => {
     setSortType(type);
-    queryData(type)
+    queryData(type);
   };
   return (
     <>
       <div
         className={classNames({
-          [styles.shishi]: true,
+          [styles.last5Days]: true,
           [styles.selected]: sortType === 'vehicleCount',
         })}
         onClick={() => {
@@ -89,7 +100,7 @@ function RouteAction(props: any) {
       >
         按车次
       </div>
-      <div
+      {/* <div
         className={classNames({
           [styles.last5Days]: true,
           [styles.selected]: sortType === 'weight',
@@ -99,13 +110,13 @@ function RouteAction(props: any) {
         }}
       >
         按货量
-      </div>
+      </div> */}
     </>
   );
 }
 // 承运商运力情况操作
 function CarrierAction(props: any) {
-  const {currentDept, setCurrentDept,queryData}=props;
+  const { currentDept, setCurrentDept, queryData } = props;
   const [deptList, setDeptList] = useState([]); //组织&部门列表
   // 获取当前登录人对应角色大区列表
   const getUserRegionList = () => {
@@ -119,18 +130,21 @@ function CarrierAction(props: any) {
     getUserRegionList();
   }, []);
   // 切换部门
-  const handleChange=(value:string)=>{
-    setCurrentDept(value)
-    queryData(value)
-  }
+  const handleChange = (value: string) => {
+    setCurrentDept(value);
+    queryData(value);
+  };
   return (
-    <div className={styles.carrierSelect} id='carrierSelect'>
-      <Select style={{ width: '100%' }} allowClear={true} value={currentDept} onChange={handleChange}
-              getPopupContainer={() => document.getElementById('carrierSelect')} //不然全屏模式下打不开
-      
+    <div className={styles.carrierSelect} id="carrierSelect">
+      <Select
+        style={{ width: '100%' }}
+        allowClear={true}
+        value={currentDept}
+        onChange={handleChange}
+        getPopupContainer={() => document.getElementById('carrierSelect')} //不然全屏模式下打不开
       >
         {Array.isArray(deptList)
-          ? deptList.map((item:any) => {
+          ? deptList.map((item: any) => {
               return (
                 <Option key={item.deptId} value={item.deptId}>
                   {item.deptName}
@@ -139,6 +153,79 @@ function CarrierAction(props: any) {
             })
           : ''}
       </Select>
+    </div>
+  );
+}
+// 定义一个收起组件
+function BoxCollapse(props: any) {
+  const { title, onClose } = props;
+
+  return (
+    <div
+      className={classNames({
+        [styles.collaspeIcon1]: title === '车辆运行情况',
+        [styles.collaspeIcon2]: title === '实时运单数据',
+        [styles.collaspeIcon3]: title === '物流可视化（各节点车辆数据）',
+      })}
+      onClick={onClose}
+    >
+      <MenuFoldOutlined />
+    </div>
+  );
+}
+
+// 实时数据
+function RealTime(props: any) {
+  const { queryData, onClose } = props;
+  const [realTimeType, setRealTimeType] = useState('');
+  const handleClick = (type: string) => {
+    if (type === realTimeType) {
+      setRealTimeType('');
+      queryData('');
+      return;
+    }
+    setRealTimeType(type);
+    queryData(type);
+  };
+
+  return (
+    <div>
+      <div
+        className={classNames({
+          [styles.realTimeTag1]: true,
+          [styles.realTimeSelect]: realTimeType === '饲料',
+        })}
+        onClick={() => {
+          handleClick('饲料');
+        }}
+      >
+        饲料
+      </div>
+      <div
+        className={classNames({
+          [styles.realTimeTag2]: true,
+          [styles.realTimeSelect]: realTimeType === '猪只',
+        })}
+        onClick={() => {
+          handleClick('猪只');
+        }}
+      >
+        猪只
+      </div>
+      <div
+        className={classNames({
+          [styles.realTimeTag3]: true,
+          [styles.realTimeSelect]: realTimeType === '食品',
+        })}
+        onClick={() => {
+          handleClick('食品');
+        }}
+      >
+        食品
+      </div>
+      <div className={styles.collaspeIcon2} onClick={onClose}>
+        <MenuFoldOutlined />
+      </div>
     </div>
   );
 }

@@ -3,7 +3,7 @@
  * @Description:各节点车辆数据
  * @Autor: zsf
  * @Date: 2024-04-23 11:11:59
- * @LastEditTime: 2024-04-30 16:18:34
+ * @LastEditTime: 2024-05-10 09:56:49
  */
 import React, { useEffect, useState } from 'react';
 import _ from 'lodash';
@@ -55,7 +55,7 @@ const nodeList = [
 ];
 
 export default function CarNodeData(props: any) {
-  const { dateRange, isOpenDatePanel } = props;
+  const { dateRange, isOpenDatePanel,onCloseBottom,isShowBottom } = props;
   const [carNodeData, setCarNodeData] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -91,11 +91,14 @@ export default function CarNodeData(props: any) {
 
   const rowsArrList = _.chunk(carNodeData, columnsNum);
   return (
-    <div className={styles.contentBottom}>
-      <BoxHeader title="物流可视化（各节点车辆数据）" />
-      <div className={styles.bottomRowWarp}>
+    <div className={isShowBottom?styles.contentBottom:styles.contentBottomHidden}>
+      <BoxHeader title="物流可视化（各节点车辆数据）" onClose={onCloseBottom} />
+      {
+        loading?  <div className={styles.bottomRowWarp}>
         <Loading tip="加载中" show={loading} />
-      </div>
+      </div>:''
+      }
+    
       {rowsArrList.map((item: any, index: number) => {
         const newItem = index % 2 === 0 ? item : _.reverse(item);
         return (

@@ -3,19 +3,26 @@
  * @Description:异常报警弹窗
  * @Autor: zsf
  * @Date: 2024-04-24 15:39:11
- * @LastEditTime: 2024-04-28 10:17:45
+ * @LastEditTime: 2024-05-13 11:23:16
  */
-import { CloseCircleFilled, LeftOutlined, RightOutlined, WarningFilled } from '@ant-design/icons';
+import { CloseCircleFilled } from '@ant-design/icons';
 import React, { useRef, useState } from 'react';
 import styles from './abnormalWarnModal.less';
 import { Row, Col, Space, Carousel } from 'antd';
 import { IMAGE_PATH } from '@/utils/common';
 import { showCarCode } from '../common';
 import _ from 'lodash';
+import classNames from 'classnames';
+import moment from 'moment';
+import CustomIcon from '@/utils/CustomIcon';
+
 export default function AbnormalWarnModal(props: any) {
-  const { setAbnormalModalVisible } = props;
+  const { setAbnormalModalVisible, dataNumber, initDataList } = props;
   const carouselRef = useRef(null);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [currentTab, setCurrentTab] = useState('');
+  const [dataList, setDataList] = useState([...initDataList]); //数据列表
+
   const warnList = [
     {
       label: '严重告警',
@@ -36,63 +43,55 @@ export default function AbnormalWarnModal(props: any) {
   const typeList = [
     {
       label: '设备离线',
-      value: '1',
+      value: dataNumber.deviceOffline || 0,
     },
     {
       label: '温度异常',
-      value: '1',
+      value: dataNumber.abnormalTemp || 0,
     },
     {
       label: '异常停车',
-      value: '10',
+      value: dataNumber.abnormalParking || 0,
     },
     {
       label: '路线偏移',
-      value: '10',
+      value: dataNumber.routeOffset || 0,
     },
     {
       label: '时效异常',
-      value: '10',
+      value: dataNumber.abnormalTimeliness || 0,
     },
   ];
-  // 造9条数组数据
-  const data = [];
-  for (let i = 0; i < 9; i++) {
-    data.push({
-      title: i % 3 === 0 ? '设备离线' : i % 3 === 1 ? '温度异常' : '异常停车',
-      carNumber: `苏A${i}7ND0`,
-      startPoint: '蚌埠',
-      endList: ['凤阳服务部/耿绍永一场', '蚌埠/耿绍永二场'],
-      sj: '王晓明',
-      yjzt: '已结束',
-      yjkssj: '2023/03/12 12:34:23',
-      yjjssj: '2023/03/22 12:34:23',
-      yjkswz: '安徽省蚌埠市怀远县G329',
-      yjjswz: '安徽省蚌埠市怀远县G329',
-      cxsc: '1小时3分钟3秒',
-      dhlc: 234,
-      xslc: 123,
-      hw: '饲料',
-      zl: '23',
-      yjddsj: '2023/03/14 12:34:23',
-    });
-  }
-  const dataList = _.chunk(data, 3);
 
   const nowIndex = (e) => {
     setCurrentIndex(e);
   };
   const nextCard = () => {
+    if (!dataList.length) return;
     carouselRef.current.next();
   };
   const prevCard = () => {
+    if (!dataList.length) return;
     carouselRef.current.prev();
   };
+  const handleSearch = (label: string) => {
+    if (label === currentTab) {
+      setCurrentTab('');
+      setDataList(initDataList);
+    } else {
+      const new_data = initDataList.filter((it) => it.type === label);
+      setDataList(new_data);
+      setCurrentTab(label);
+    }
+  };
+  const newDataList = _.chunk(dataList, 3);
+  // 求dataNumber各项之和
+  const dataNumberSum = Object.values(dataNumber).reduce((a, b) => a + b);
   return (
     <div className={styles.abnormalWarnModalMask}>
       <div className={styles.abnormalModalContent}>
         <div className={styles.abnormalModalHeader}>
-          <span className={styles.abnormalTitle}>异常报警（12）</span>
+          <span className={styles.abnormalTitle}>异常报警（{dataNumberSum}）</span>
           <CloseCircleFilled
             className={styles.abnormalClose}
             onClick={() => {
@@ -101,7 +100,7 @@ export default function AbnormalWarnModal(props: any) {
           />
         </div>
         <Row className={styles.searchWarp}>
-          <Col span={10}>
+          {/* <Col span={10}>
             <Space>
               {warnList.map((item) => {
                 return (
@@ -112,12 +111,20 @@ export default function AbnormalWarnModal(props: any) {
                 );
               })}
             </Space>
-          </Col>
+          </Col> */}
           <Col span={14} className={styles.rightWarp}>
             <Space>
               {typeList.map((item) => {
                 return (
-                  <div className={styles.typeSearchTag}>
+                  <div
+                    className={classNames({
+                      [styles.typeSearchTag]: true,
+                      [styles.typeSearchTagSelect]: item.label === currentTab,
+                    })}
+                    onClick={() => {
+                      handleSearch(item.label);
+                    }}
+                  >
                     {item.label}({item.value})
                   </div>
                 );
@@ -125,33 +132,45 @@ export default function AbnormalWarnModal(props: any) {
             </Space>
           </Col>
         </Row>
-        <div className={styles.abnormalContainer}>
-          <div className={styles.leftIconWarp} onClick={prevCard}>
-            <img src={`${IMAGE_PATH}/screen/fanye01.png`} />
-          </div>
-          <div className={styles.abnormalContent}>
-            <Carousel
-              ref={carouselRef}
-              afterChange={(e) => {
-                nowIndex(e);
-              }}
-              dots={false}
+        {newDataList.length ? (
+          <div className={styles.abnormalContainer}>
+            <div
+              className={styles.leftIconWarp}
+              onClick={prevCard}
+              style={{ cursor: dataList.length ? 'pointer' : 'no-drop' }}
             >
-              {dataList.map((item, index) => {
-                return (
-                  <div key={index}>
-                    {item.map((it, i) => {
-                      return <AbnormalCard data={it} key={i} index={i} />;
-                    })}
-                  </div>
-                );
-              })}
-            </Carousel>
+              <img src={`${IMAGE_PATH}/screen/fanye01.png`} />
+            </div>
+            <div className={styles.abnormalContent}>
+              <Carousel
+                ref={carouselRef}
+                afterChange={(e) => {
+                  nowIndex(e);
+                }}
+                dots={false}
+              >
+                {newDataList.map((item, index) => {
+                  return (
+                    <div key={index}>
+                      {item.map((it, i) => {
+                        return <AbnormalCard data={it} key={i} index={i} />;
+                      })}
+                    </div>
+                  );
+                })}
+              </Carousel>
+            </div>
+            <div
+              className={styles.rightIconWarp}
+              onClick={nextCard}
+              style={{ cursor: dataList.length ? 'pointer' : 'no-drop' }}
+            >
+              <img src={`${IMAGE_PATH}/screen/fanye02.png`} />
+            </div>
           </div>
-          <div className={styles.rightIconWarp} onClick={nextCard}>
-            <img src={`${IMAGE_PATH}/screen/fanye02.png`} />
-          </div>
-        </div>
+        ) : (
+          <NoData />
+        )}
       </div>
     </div>
   );
@@ -163,16 +182,19 @@ function AbnormalCard(props: any) {
     温度异常: '#FF8C00',
     异常停车: '#008CFF',
   };
+  const handleOpenPage = () => {
+    window.open(data.webShareUrl);
+  };
   return (
     <div className={styles.abnormalCard} style={{ marginRight: index === 2 ? '0' : '30px' }}>
-      <div className={styles.cardTag} style={{ background: colorMap[data.title] }}>
-        {data.title}告警
+      <div className={styles.cardTag} style={{ background: colorMap[data.type] }}>
+        {data.type}告警
       </div>
       <div className={styles.cardHeader}>
         <img src={`${IMAGE_PATH}/screen/chel.png`} />
-        {showCarCode(data.carNumber)}
+        {showCarCode(data.vehicleNo)}
       </div>
-      <div className={styles.routeWarp}>
+      {/* <div className={styles.routeWarp}>
         <div>{data.startPoint}</div>
         <div className={styles.driverWarp}>
           <div className={styles.driverItem}></div>
@@ -187,74 +209,94 @@ function AbnormalCard(props: any) {
             );
           })}
         </div>
-      </div>
+      </div> */}
       <div className={styles.listWarp}>
         <div className={styles.dataItemRow}>
           <i className={styles.rowPoint}></i>
           <span className={styles.rowLabel}>司机：</span>
-          <span className={styles.rowValue}>{data.sj}</span>
+          <span className={styles.rowValue}>{data.driver}</span>
         </div>
-        <div className={styles.dataItemRow}>
+        {/* <div className={styles.dataItemRow}>
           <i className={styles.rowPoint}></i>
           <span className={styles.rowLabel}>预警状态：</span>
-          <span className={styles.rowValue}>{data.yjzt}</span>
-        </div>
+          <span className={styles.rowValue}>-</span>
+        </div> */}
         <div className={styles.dataItemRow}>
           <i className={styles.rowPoint}></i>
           <span className={styles.rowLabel}>预警开始时间：</span>
-          <span className={styles.rowValue}>{data.yjkssj}</span>
+          <span className={styles.rowValue}>
+            {data.alarmStartTime ? moment(data.alarmStartTime).format('YYYY-MM-DD HH:mm:ss') : ''}
+          </span>
         </div>
-        <div className={styles.dataItemRow}>
+        {/* <div className={styles.dataItemRow}>
           <i className={styles.rowPoint}></i>
           <span className={styles.rowLabel}>预警结束时间：</span>
-          <span className={styles.rowValue}>{data.yjjssj}</span>
+          <span className={styles.rowValue}>-</span>
         </div>
         <div className={styles.dataItemRow}>
           <i className={styles.rowPoint}></i>
           <span className={styles.rowLabel}>预警开始位置：</span>
-          <span className={styles.rowValue}>{data.yjkswz}</span>
+          <span className={styles.rowValue}>-</span>
         </div>
         <div className={styles.dataItemRow}>
           <i className={styles.rowPoint}></i>
           <span className={styles.rowLabel}>预警结束位置：</span>
-          <span className={styles.rowValue}>{data.yjjswz}</span>
+          <span className={styles.rowValue}>-</span>
         </div>
         <div className={styles.dataItemRow}>
           <i className={styles.rowPoint}></i>
           <span className={styles.rowLabel}>持续时长：</span>
-          <span className={styles.rowValue}>{data.cxsc}</span>
-        </div>
+          <span className={styles.rowValue}>-</span>
+        </div> */}
         <div className={styles.dataItemRow}>
           <i className={styles.rowPoint}></i>
           <span className={styles.rowLabel}>预警内容：</span>
           <span className={styles.rowValue} style={{ flex: 1 }}>
-            设备【{showCarCode(data.carNumber)}】{data.title}报警；开始{data.yjkssj},已掉线
-            {data.cxsc}
+            {data.alarmContent}
           </span>
         </div>
         <div className={styles.dataItemRow}>
           <i className={styles.rowPoint}></i>
+          <span className={styles.rowLabel}>查看详情：</span>
+          {data.webShareUrl ? (
+            <CustomIcon
+              type="icon-ditu"
+              onClick={handleOpenPage}
+              style={{ color: '#00DDFF', fontSize: 16, cursor: 'pointer' }}
+            />
+          ) : (
+            <span style={{ color: '#00DDFF' }}>-</span>
+          )}
+        </div>
+        {/* <div className={styles.dataItemRow}>
+          <i className={styles.rowPoint}></i>
           <span className={styles.rowLabel}>导航里程(km)：</span>
-          <span className={styles.rowValue}>{data.dhlc}</span>
+          <span className={styles.rowValue}>-</span>
         </div>
         <div className={styles.dataItemRow}>
           <i className={styles.rowPoint}></i>
           <span className={styles.rowLabel}>行驶里程(km)：</span>
-          <span className={styles.rowValue}>{data.xslc}</span>
+          <span className={styles.rowValue}>-</span>
         </div>
         <div className={styles.dataItemRow}>
           <i className={styles.rowPoint}></i>
           <span className={styles.rowLabel}>货物/重量：</span>
-          <span className={styles.rowValue}>
-            {data.hw}/{data.zl}吨
-          </span>
+          <span className={styles.rowValue}>-</span>
         </div>
         <div className={styles.dataItemRow}>
           <i className={styles.rowPoint}></i>
           <span className={styles.rowLabel}>预计到达时间：</span>
-          <span className={styles.rowValue}>{data.yjddsj}</span>
-        </div>
+          <span className={styles.rowValue}>-</span>
+        </div> */}
       </div>
+    </div>
+  );
+}
+function NoData() {
+  return (
+    <div className={styles.abnormalContainerNoData}>
+      <img src={`${IMAGE_PATH}/screen/nodata.png`} />
+      <span>暂无数据</span>
     </div>
   );
 }

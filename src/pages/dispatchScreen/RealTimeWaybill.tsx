@@ -3,7 +3,7 @@
  * @Description:实时运单数据
  * @Autor: zsf
  * @Date: 2024-04-22 13:56:51
- * @LastEditTime: 2024-04-29 17:25:32
+ * @LastEditTime: 2024-05-13 09:27:13
  */
 import React, { useRef, useState, useEffect } from 'react';
 import BoxHeader from './components/BoxHeader';
@@ -12,10 +12,12 @@ import _ from 'lodash';
 import styles1 from '@/pages/commonStyle.less';
 import { IMAGE_PATH } from '@/utils/common';
 import { Space, message } from 'antd';
-import { usePublish } from '@/utils/pubsubHook';
-import { getRealTimeWayBill, getVehicleLocation, getTruckRoutePlanning } from '@/services/Screen';
+import { usePublish, useSubscribe, useUnsubscribe } from '@/utils/pubsubHook';
+import { getRealTimeWayBill, getTruckRoutePlanning } from '@/services/Screen';
 import moment from 'moment';
 import { Loading } from '@/components/Loading';
+import classNames from 'classnames';
+import { queryRouterPath } from '@/services/Common';
 
 const iconNormalMap = {
   生猪: 'yundan01.png',
@@ -32,7 +34,7 @@ const iconWarnMap = {
 const columns = [
   {
     title: '车牌',
-    width: '20%',
+    width: '15%',
   },
   {
     title: '货物',
@@ -40,47 +42,54 @@ const columns = [
   },
   {
     title: '客户',
-    width: '15%',
+    width: '20%',
   },
   {
     title: '目的地',
-    width: '20%',
+    width: '28%',
   },
   {
     title: '状态',
-    width: '10%',
+    width: '12%',
   },
   {
     title: '时间',
-    width: '20%',
+    width: '10%',
   },
 ];
 
 let Timer;
+let isClearTimer = false;
+let backMap: any = null;
 export default function RealTimeWaybill(props: any) {
-  const { dateRange, isOpenDatePanel } = props;
+  const { dateRange, isOpenDatePanel, onCloseRight, isAmapVisible } = props;
+  const unsubscribe = useUnsubscribe();
 
   const dataContentDomRef = useRef(null);
   const content1Dom = useRef(null);
   const [dataList, setDataList] = useState([]);
   const [loading, setLoading] = useState(true); //数据加载
+  const [currentData, setCurrentData] = useState(''); //当前选中
 
-  const queryData = () => {
+  const queryData = (type?: string) => {
     setLoading(true);
-    setDataList([])
+    setDataList([]);
     clearInterval(Timer);
-
+    Timer = null;
     const params = {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
       limitSize: 20,
+      bizType: type,
     };
     getRealTimeWayBill(params).then((res: any) => {
       if (res.code === 200) {
         // 取前20条
         setDataList(res.data.slice(0, 20));
         setLoading(false);
-        initTimer();
+        if (res.data.length) {
+          initTimer();
+        }
       } else {
         message.error(res.msg || '获取实时数据失败');
         setDataList([]);
@@ -92,8 +101,12 @@ export default function RealTimeWaybill(props: any) {
   const initTimer = () => {
     dataContentDomRef.current.onmouseover = () => {
       clearInterval(Timer);
+      Timer = null;
     };
     dataContentDomRef.current.onmouseout = () => {
+      if (isClearTimer) {
+        return;
+      }
       Timer = setInterval(animation, 50);
     };
     Timer = setInterval(animation, 50);
@@ -104,8 +117,19 @@ export default function RealTimeWaybill(props: any) {
     }
   }, [dateRange, isOpenDatePanel]);
   useEffect(() => {
+    unsubscribe(backMap);
+    backMap = useSubscribe('backMap', function (msg: any, result: any) {
+      const { isBack, fromType } = result;
+      // 返回地图并且是点过实时运单数据后返回的 才重新开启定时器（直接从地图进去amap的返回 不需要开启）
+      if (isBack && fromType === 'realtime') {
+        isClearTimer = false;
+        Timer = setInterval(animation, 50);
+        setCurrentData('')
+      }
+    });
     return () => {
       clearInterval(Timer);
+      Timer = null;
     };
   }, []);
   const animation = () => {
@@ -117,10 +141,15 @@ export default function RealTimeWaybill(props: any) {
       }
     }
   };
-
+  // 点击行 清除定时器
+  const onClickRow = () => {
+    clearInterval(Timer);
+    Timer = null;
+    isClearTimer = true;
+  };
   return (
     <div className={styles.realTimeBill}>
-      <BoxHeader title="实时运单数据" />
+      <BoxHeader title="实时运单数据" onClose={onCloseRight} queryData={queryData} />
       <div className={styles.realTimeBillContent}>
         <div className={styles.realTimeBillTableHeader}>
           {columns.map((item, index) => (
@@ -130,15 +159,31 @@ export default function RealTimeWaybill(props: any) {
           ))}
         </div>
         <div className={styles.realTimeBillTableBody} ref={dataContentDomRef}>
-          <DataCont dataList={dataList} content1Dom={content1Dom} loading={loading} />
-          <DataCont dataList={dataList} content1Dom={content1Dom} loading={loading} />
+          <DataCont
+            onClickRow={onClickRow}
+            dataList={dataList}
+            content1Dom={content1Dom}
+            loading={loading}
+            isAmapVisible={isAmapVisible}
+            setCurrentData={setCurrentData}
+            currentData={currentData}
+          />
+          <DataCont
+            onClickRow={onClickRow}
+            dataList={dataList}
+            content1Dom={content1Dom}
+            loading={loading}
+            isAmapVisible={isAmapVisible}
+            setCurrentData={setCurrentData}
+            currentData={currentData}
+          />
         </div>
       </div>
     </div>
   );
 }
 function DataCont(props: any) {
-  const { dataList, content1Dom, loading } = props;
+  const { dataList, content1Dom, loading, onClickRow, currentData, setCurrentData } = props;
 
   if (!dataList.length) {
     return (
@@ -151,19 +196,37 @@ function DataCont(props: any) {
   const publish = usePublish();
   // 改变地图渲染
   const handleChangeMap = (item: any) => {
+    setCurrentData(item.transportOrderNo);
     // 查询车辆实时位置
-    getVehicleLocation({ plateNumber: item.plateNumber }).then((res: any) => {
+    queryRouterPath({
+      carNo: item.plateNumber,
+      carColor: 2,
+      parkMins: 10,
+      startPoint: item.startPoint,
+      endPoint: item.endPoint,
+      // 当前时间往前十分钟
+      startTime: moment().subtract(10, 'minutes').format('YYYY-MM-DD HH:mm:ss'),
+      endTime: moment().format('YYYY-MM-DD HH:mm:ss'),
+    }).then((res: any) => {
       if (res.code === 200) {
+        const trackList = res.rows.length ? res.rows[0].trackList : [];
+
         let data = {
           type: 'carPoint',
           data: [
             {
               name: '车辆',
-              value: [res.data.lng, res.data.lat],
+              value: trackList.length
+                ? [
+                    Number(trackList[trackList.length - 1].lon),
+                    Number(trackList[trackList.length - 1].lat),
+                  ]
+                : [],
             },
           ],
         };
         publish('changeMapCharts', data);
+        onClickRow();
       } else {
         message.error(res.msg);
       }
@@ -207,6 +270,7 @@ function DataCont(props: any) {
           }),
         };
         publish('changeMapCharts', data);
+        onClickRow();
       }
     });
     const data1 = {
@@ -263,11 +327,14 @@ function DataCont(props: any) {
               handleChangeMap(item);
             }}
             key={index}
-            className={styles.realTimeBillTableRow}
+            className={classNames({
+              [styles.realTimeBillTableRow]: true,
+              [styles.realTimeBillTableRowSelect]: currentData === item.transportOrderNo,
+            })}
             style={{ color: item.isOnline ? '#FF2C2C' : '#fff' }}
           >
-            <div style={{ width: '20%' }}>{item.plateNumber}</div>
-            <Space size="small" style={{ width: '15%' }} className={styles.goodItem} size="small">
+            <div style={{ width: '15%' }}>{item.plateNumber}</div>
+            <div style={{ width: '15%' }} className={styles.goodItem}>
               <img
                 src={
                   item.isOnline
@@ -276,35 +343,35 @@ function DataCont(props: any) {
                 }
                 className={styles.goodItemImg}
               />
-              <span>{item.orderTypeDesc}</span>
-            </Space>
+              <span className={styles.goodItemLabel}>{item.orderTypeDesc}</span>
+            </div>
             <div
-              style={{ width: '15%' }}
+              style={{ width: '20%' }}
               className={styles1.overFlowEllipsis}
               title={item.customerName}
             >
               {item.customerName || '-'}
             </div>
             <div
-              style={{ width: '20%' }}
+              style={{ width: '28%' }}
               className={styles1.overFlowEllipsis}
               title={item.deliveryAddress}
             >
               {item.deliveryAddress || '-'}
             </div>
             <div
-              style={{ width: '10%' }}
+              style={{ width: '12%' }}
               className={styles1.overFlowEllipsis}
               title={item.transportStatusDesc}
             >
               {item.transportStatusDesc || '-'}
             </div>
             <div
-              style={{ width: '20%' }}
+              style={{ width: '10%' }}
               className={styles1.overFlowEllipsis}
               title={item.createTime}
             >
-              {item.createTime ? moment(item.createTime).format('HH:mm:ss') : '-'}
+              {item.createTime ? moment(item.createTime).format('HH:mm') : '-'}
             </div>
           </div>
         );

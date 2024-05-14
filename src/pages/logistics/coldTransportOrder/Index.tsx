@@ -275,11 +275,9 @@ export default function OrderListManage(props: any) {
   });
   const [page, setPage] = useState(1); // 当前页数
   const [maxPage, setMaxPage] = useState(1); // 最大页数
-  const [showList, setShowList] = useState([]); // 真实列表
   const limit = 20; // 一页展示
   useEffect(() => {
     const data = initTableData.slice(0, page * limit);
-    console.log(page, 'page');
     const dataArr = getRowSpanData(data, 'deliveryNo');
     // setTableData(initTableData.slice(0, page * limit));
     setTableData(dataArr);

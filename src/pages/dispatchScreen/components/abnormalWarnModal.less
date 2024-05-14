@@ -13,8 +13,8 @@
     left: 50%;
     box-sizing: border-box;
     width: 1435px;
-    height: 780px;
-    margin-top: -390px;
+    height: 600px;
+    margin-top: -300px;
     margin-left: -718px;
     background: rgba(7, 39, 95, 0.8);
     border: 1px solid;
@@ -58,7 +58,7 @@
         border-radius: 3px;
       }
       .rightWarp {
-        text-align: right;
+        text-align: left;
         .typeSearchTag {
           box-sizing: border-box;
           padding: 3px 8px;
@@ -66,13 +66,31 @@
           background: rgba(0, 96, 255, 0.2);
           border: 1px solid #0060ff;
           border-radius: 3px;
+          cursor: pointer;
           font-variation-settings: 'opsz' auto;
         }
+        .typeSearchTagSelect {
+          color: #fff;
+          background: #008cff;
+        }
+      }
+    }
+    .abnormalContainerNoData {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 360px;
+      color: #4ab5ff;
+      font-size: 20px;
+      font-family: PingFang SC;
+      & > img {
+        width: 300px;
       }
     }
     .abnormalContainer {
       position: relative;
-      height: 540px;
+      height: 360px;
       .leftIconWarp {
         position: absolute;
         top: 50%;
@@ -97,6 +115,8 @@
           float: left;
           box-sizing: border-box;
           width: calc((100% - 60px) / 3);
+          height: 290px;
+          margin-top: 35px;
           padding: 0 0 10px 0;
           background: rgba(0, 60, 124, 0.5);
           border: 1px solid #008aff;
@@ -166,7 +186,7 @@
             }
           }
           .listWarp {
-            margin: 0 15px;
+            margin: 10px 15px;
 
             .dataItemRow {
               display: flex;
@@ -186,6 +206,10 @@
               .rowValue {
                 color: #11e2e2;
                 font-size: 16px;
+              }
+              .iframeWarp {
+                width: 200px;
+                height: 100px;
               }
             }
           }
