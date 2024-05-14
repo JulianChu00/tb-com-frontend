@@ -3,14 +3,14 @@
  * @Description:异常告警卡片
  * @Autor: zsf
  * @Date: 2024-04-22 11:10:39
- * @LastEditTime: 2024-05-10 11:47:37
+ * @LastEditTime: 2024-05-11 10:36:28
  */
 import React from 'react';
 import { IMAGE_PATH } from '@/utils/common';
 import styles from '../index.less';
 import { Space } from 'antd';
 import classNames from 'classnames';
-import CustomIcon from '@/utils/CustomIcon'
+import CustomIcon from '@/utils/CustomIcon';
 
 export default function AbnormalCardOne(props: any) {
   const { title, icon, color, setAbnormalModalVisible, data } = props;
@@ -47,7 +47,7 @@ export default function AbnormalCardOne(props: any) {
         <div>
           <span className={styles.bottomLabel}>环比</span>
           <span className={data.radioM > 0 ? styles.numberUp : styles.numberDown}>
-            {data.radioM > 0 ? '✚' : ''} {data.radioM}
+            {data.radioM > 0 ? '+' : ''} {data.radioM}
             <CustomIcon
               type={data.radioM == 0 ? '' : data.radioM > 0 ? 'icon-up' : 'icon-Down'}
               style={{ transform: data.radioM > 0 ? 'rotate(180deg)' : 'rotate(0deg)' }}
@@ -57,7 +57,7 @@ export default function AbnormalCardOne(props: any) {
         <div>
           <span className={styles.bottomLabel}>同比</span>
           <span className={data.radioY > 0 ? styles.numberUp : styles.numberDown}>
-            {data.radioY > 0 ? '✚' : ''}
+            {data.radioY > 0 ? '+' : ''}
             {data.radioY}
             <CustomIcon
               type={data.radioY == 0 ? '' : data.radioY > 0 ? 'icon-up' : 'icon-Down'}

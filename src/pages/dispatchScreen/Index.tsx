@@ -3,21 +3,15 @@
  * @Description:""
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-05-10 09:23:53
+ * @LastEditTime: 2024-05-14 13:45:31
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
 import { DatePicker, message } from 'antd';
 import moment from 'moment';
 import classNames from 'classnames';
-
-import {
-  FullscreenExitOutlined,
-  FullscreenOutlined,
-  LeftOutlined,
-  ReloadOutlined,
-  RightOutlined,
-} from '@ant-design/icons';
+import '@/global.less';
+import { FullscreenOutlined, ReloadOutlined } from '@ant-design/icons';
 import VehicleOperationBarchart from './VehicleOperationBarchart';
 import DeviceOnline from './deviceOnline/Index';
 import AbnormalWarn from './AbnormalWarn';
@@ -29,6 +23,7 @@ import { DATE_RANGE, IMAGE_PATH } from '@/utils/common';
 import { getMomentDate } from '@/utils/utils';
 import MapCharts from './MapCharts';
 import FeedIndex from './feed/Index';
+import { mapParams } from './common';
 
 const { RangePicker } = DatePicker;
 const typeList = [
@@ -61,6 +56,9 @@ export default function Index() {
   const [isShowRight, setIsShowRight] = useState(true); //是否显示右边
   const [isShowBottom, setIsShowBottom] = useState(true); //是否显示下边
   const [isAmapVisible, setIsAmapVisible] = useState(false); //是否展示amap
+  const [AMapParams, setAMapParams] = useState({
+    ...mapParams,
+  }); //amap所需参数 zoom   center
 
   //  总日期筛选
   const [dateRange, setDateRange] = useState([
@@ -119,8 +117,12 @@ export default function Index() {
     setIsShowMask,
     onCloseBottom,
     isShowBottom,
+    isShowLeft,
+    isShowRight,
     isAmapVisible,
     setIsAmapVisible,
+    setAMapParams,
+    AMapParams,
   };
   return (
     <div
@@ -162,9 +164,9 @@ export default function Index() {
                   [styles.rightBoxItemSelect]: activeTab === item.value,
                 })}
                 key={item.value}
-                onClick={() => {
-                  setActiveTab(item.value);
-                }}
+                // onClick={() => {
+                //   setActiveTab(item.value);
+                // }}
               >
                 <div className={styles.rightBoxItemLabel}>{item.label}</div>
               </div>

@@ -3,7 +3,7 @@
  * @Description:实时运单数据
  * @Autor: zsf
  * @Date: 2024-04-22 13:56:51
- * @LastEditTime: 2024-05-10 16:29:21
+ * @LastEditTime: 2024-05-13 09:27:13
  */
 import React, { useRef, useState, useEffect } from 'react';
 import BoxHeader from './components/BoxHeader';
@@ -13,10 +13,11 @@ import styles1 from '@/pages/commonStyle.less';
 import { IMAGE_PATH } from '@/utils/common';
 import { Space, message } from 'antd';
 import { usePublish, useSubscribe, useUnsubscribe } from '@/utils/pubsubHook';
-import { getRealTimeWayBill, getVehicleLocation, getTruckRoutePlanning } from '@/services/Screen';
+import { getRealTimeWayBill, getTruckRoutePlanning } from '@/services/Screen';
 import moment from 'moment';
 import { Loading } from '@/components/Loading';
 import classNames from 'classnames';
+import { queryRouterPath } from '@/services/Common';
 
 const iconNormalMap = {
   生猪: 'yundan01.png',
@@ -68,23 +69,27 @@ export default function RealTimeWaybill(props: any) {
   const content1Dom = useRef(null);
   const [dataList, setDataList] = useState([]);
   const [loading, setLoading] = useState(true); //数据加载
+  const [currentData, setCurrentData] = useState(''); //当前选中
 
-  const queryData = () => {
+  const queryData = (type?: string) => {
     setLoading(true);
     setDataList([]);
     clearInterval(Timer);
-
+    Timer = null;
     const params = {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
       limitSize: 20,
+      bizType: type,
     };
     getRealTimeWayBill(params).then((res: any) => {
       if (res.code === 200) {
         // 取前20条
         setDataList(res.data.slice(0, 20));
         setLoading(false);
-        initTimer();
+        if (res.data.length) {
+          initTimer();
+        }
       } else {
         message.error(res.msg || '获取实时数据失败');
         setDataList([]);
@@ -92,18 +97,11 @@ export default function RealTimeWaybill(props: any) {
       }
     });
   };
-  // useEffect(() => {
-  //   if (dataList.length && !isAmapVisible) {
-  //     initTimer();
-  //   } else if (isAmapVisible) {
-  //     clearInterval(Timer);
-  //     Timer = null;
-  //   }
-  // }, [dataList, isAmapVisible]);
 
   const initTimer = () => {
     dataContentDomRef.current.onmouseover = () => {
       clearInterval(Timer);
+      Timer = null;
     };
     dataContentDomRef.current.onmouseout = () => {
       if (isClearTimer) {
@@ -119,15 +117,19 @@ export default function RealTimeWaybill(props: any) {
     }
   }, [dateRange, isOpenDatePanel]);
   useEffect(() => {
-    // unsubscribe(backMap);
-    // backMap = useSubscribe('backMap', function (msg: any, result: any) {
-    //   if (result) {
-    //     isClearTimer = false;
-    //     Timer = setInterval(animation, 50);
-    //   }
-    // });
+    unsubscribe(backMap);
+    backMap = useSubscribe('backMap', function (msg: any, result: any) {
+      const { isBack, fromType } = result;
+      // 返回地图并且是点过实时运单数据后返回的 才重新开启定时器（直接从地图进去amap的返回 不需要开启）
+      if (isBack && fromType === 'realtime') {
+        isClearTimer = false;
+        Timer = setInterval(animation, 50);
+        setCurrentData('')
+      }
+    });
     return () => {
       clearInterval(Timer);
+      Timer = null;
     };
   }, []);
   const animation = () => {
@@ -147,7 +149,7 @@ export default function RealTimeWaybill(props: any) {
   };
   return (
     <div className={styles.realTimeBill}>
-      <BoxHeader title="实时运单数据" onClose={onCloseRight} />
+      <BoxHeader title="实时运单数据" onClose={onCloseRight} queryData={queryData} />
       <div className={styles.realTimeBillContent}>
         <div className={styles.realTimeBillTableHeader}>
           {columns.map((item, index) => (
@@ -162,12 +164,18 @@ export default function RealTimeWaybill(props: any) {
             dataList={dataList}
             content1Dom={content1Dom}
             loading={loading}
+            isAmapVisible={isAmapVisible}
+            setCurrentData={setCurrentData}
+            currentData={currentData}
           />
           <DataCont
             onClickRow={onClickRow}
             dataList={dataList}
             content1Dom={content1Dom}
             loading={loading}
+            isAmapVisible={isAmapVisible}
+            setCurrentData={setCurrentData}
+            currentData={currentData}
           />
         </div>
       </div>
@@ -175,8 +183,7 @@ export default function RealTimeWaybill(props: any) {
   );
 }
 function DataCont(props: any) {
-  const { dataList, content1Dom, loading, onClickRow } = props;
-  const [currentData, setCurrentData] = useState(''); //当前选中
+  const { dataList, content1Dom, loading, onClickRow, currentData, setCurrentData } = props;
 
   if (!dataList.length) {
     return (
@@ -191,19 +198,35 @@ function DataCont(props: any) {
   const handleChangeMap = (item: any) => {
     setCurrentData(item.transportOrderNo);
     // 查询车辆实时位置
-    getVehicleLocation({ plateNumber: item.plateNumber }).then((res: any) => {
+    queryRouterPath({
+      carNo: item.plateNumber,
+      carColor: 2,
+      parkMins: 10,
+      startPoint: item.startPoint,
+      endPoint: item.endPoint,
+      // 当前时间往前十分钟
+      startTime: moment().subtract(10, 'minutes').format('YYYY-MM-DD HH:mm:ss'),
+      endTime: moment().format('YYYY-MM-DD HH:mm:ss'),
+    }).then((res: any) => {
       if (res.code === 200) {
+        const trackList = res.rows.length ? res.rows[0].trackList : [];
+
         let data = {
           type: 'carPoint',
           data: [
             {
               name: '车辆',
-              value: [res.data.lng, res.data.lat],
+              value: trackList.length
+                ? [
+                    Number(trackList[trackList.length - 1].lon),
+                    Number(trackList[trackList.length - 1].lat),
+                  ]
+                : [],
             },
           ],
         };
         publish('changeMapCharts', data);
-        // onClickRow();
+        onClickRow();
       } else {
         message.error(res.msg);
       }
@@ -247,7 +270,7 @@ function DataCont(props: any) {
           }),
         };
         publish('changeMapCharts', data);
-        // onClickRow();
+        onClickRow();
       }
     });
     const data1 = {

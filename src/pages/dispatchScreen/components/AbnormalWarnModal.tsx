@@ -3,124 +3,26 @@
  * @Description:异常报警弹窗
  * @Autor: zsf
  * @Date: 2024-04-24 15:39:11
- * @LastEditTime: 2024-05-10 17:35:30
+ * @LastEditTime: 2024-05-13 11:23:16
  */
-import { CloseCircleFilled, LeftOutlined, RightOutlined, WarningFilled } from '@ant-design/icons';
-import React, { useEffect, useRef, useState } from 'react';
+import { CloseCircleFilled } from '@ant-design/icons';
+import React, { useRef, useState } from 'react';
 import styles from './abnormalWarnModal.less';
 import { Row, Col, Space, Carousel } from 'antd';
 import { IMAGE_PATH } from '@/utils/common';
 import { showCarCode } from '../common';
-import { getGpsAbnormalAlarmDetail } from '@/services/Screen';
 import _ from 'lodash';
 import classNames from 'classnames';
 import moment from 'moment';
-import { Loading } from '@/components/Loading';
 import CustomIcon from '@/utils/CustomIcon';
-import Iframe from '@/components/Iframe';
 
 export default function AbnormalWarnModal(props: any) {
-  const { setAbnormalModalVisible, realTimeStart, realTimeEnd } = props;
+  const { setAbnormalModalVisible, dataNumber, initDataList } = props;
   const carouselRef = useRef(null);
-  const [loading, setLoading] = useState(true);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [currentTab, setCurrentTab] = useState('');
-  const [dataList, setDataList] = useState([]); //数据列表
-  const [initDataList, setInitDataList] = useState([]); //数据原始列表
-  const [dataNumber, setDataNumber] = useState({
-    abnormalParking: 0,
-    abnormalTemp: 0,
-    abnormalTimeliness: 0,
-    deviceOffline: 0,
-    routeOffset: 0,
-  });
-  const queryData = () => {
-    getGpsAbnormalAlarmDetail({
-      realTimeStart,
-      realTimeEnd,
-    }).then((res: any) => {
-      if (res.code === 200) {
-        const {
-          abnormalParking,
-          abnormalTemp,
-          abnormalTimeliness,
-          deviceOffline,
-          routeOffset,
-          driverMap,
-        } = res.data;
+  const [dataList, setDataList] = useState([...initDataList]); //数据列表
 
-        const new_abnormalParking = abnormalParking.map((item: any) => {
-          return {
-            ...item,
-            driver: driverMap[item.vehicleNo],
-            type: '异常停车',
-          };
-        });
-        const new_abnormalTemp = abnormalTemp.map((item: any) => {
-          return {
-            ...item,
-            driver: driverMap[item.vehicleName],
-            type: '温度异常',
-            vehicleNo: item.vehicleName,
-            alarmStartTime: item.gpsTime,
-            alarmContent: `温度1【${item.temp1}】,温度2【${item.temp2}】,系统规定温度相差5°C及以上为异常`,
-          };
-        });
-        const new_abnormalTimeliness = abnormalTimeliness.map((item: any) => {
-          return {
-            ...item,
-            driver: driverMap[item.vehicleNo],
-            type: '时效异常',
-          };
-        });
-        const new_deviceOffline = deviceOffline.map((item: any) => {
-          return {
-            ...item,
-            driver: driverMap[item.vehicleNo],
-            type: '设备离线',
-          };
-        });
-        const new_routeOffset = routeOffset.map((item: any) => {
-          return {
-            ...item,
-            driver: driverMap[item.vehicleNo],
-            type: '路线偏移',
-          };
-        });
-        const new_dataList = [
-          ...new_abnormalParking,
-          ...new_abnormalTemp,
-          ...new_abnormalTimeliness,
-          ...new_deviceOffline,
-          ...new_routeOffset,
-        ];
-        setDataList(new_dataList);
-        setInitDataList(new_dataList);
-        setDataNumber({
-          abnormalParking: abnormalParking.length,
-          abnormalTemp: abnormalTemp.length,
-          abnormalTimeliness: abnormalTimeliness.length,
-          deviceOffline: deviceOffline.length,
-          routeOffset: routeOffset.length,
-        });
-        setLoading(false);
-      } else {
-        setLoading(false);
-        setDataList([]);
-        setInitDataList([]);
-        setDataNumber({
-          abnormalParking: 0,
-          abnormalTemp: 0,
-          abnormalTimeliness: 0,
-          deviceOffline: 0,
-          routeOffset: 0,
-        });
-      }
-    });
-  };
-  useEffect(() => {
-    queryData();
-  }, []);
   const warnList = [
     {
       label: '严重告警',
@@ -230,11 +132,7 @@ export default function AbnormalWarnModal(props: any) {
             </Space>
           </Col>
         </Row>
-        {loading ? (
-          <div className={styles.abnormalContainer}>
-            <Loading tip="加载中" show={loading} />
-          </div>
-        ) : newDataList.length ? (
+        {newDataList.length ? (
           <div className={styles.abnormalContainer}>
             <div
               className={styles.leftIconWarp}

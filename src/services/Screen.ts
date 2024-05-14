@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-27 08:09:29
- * @LastEditTime: 2024-05-10 13:20:11
+ * @LastEditTime: 2024-05-14 09:46:29
  */
 import { apiPost, apiGet } from '@/utils/axiosFn';
 // 数据监控平台接口-全国
@@ -55,4 +55,20 @@ export const getGpsAbnormalAlarm = async (params: any) => {
 // 数据监控平台接口--异常告警-详情
 export const getGpsAbnormalAlarmDetail = async (params: any) => {
   return await apiGet(`/logistics/bigPlatform/getGpsAbnormalAlarmDetail`, params);
+};
+// 数据监控平台接口--饲料厂点位
+export const getFeedFactoryList = async (params: any) => {
+  return await apiGet(`/logistics/feedFactory/allList`, params);
+};
+// 数据监控平台接口--饲料厂经过时车辆信息
+export const getWayBillByFeedFactory = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatform/getWayBillByFeedFactory`, params);
+};
+// 数据监控平台接口--养殖场点位数据
+export const getBreedingUnitLocation = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatform/getBreedingUnitLocation`, params);
+};
+// 数据监控平台接口--养殖场详情数据
+export const getWayBillByBreedingUnit = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatform/getWayBillByBreedingUnit`, params);
 };

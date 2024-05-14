@@ -3,7 +3,7 @@
  * @Description:路线/班次跟踪
  * @Autor: zsf
  * @Date: 2024-04-22 16:11:14
- * @LastEditTime: 2024-05-07 16:05:15
+ * @LastEditTime: 2024-05-11 08:19:27
  */
 import React, { useEffect, useRef, useState } from 'react';
 import BoxHeader from './components/BoxHeader';
@@ -38,7 +38,9 @@ export default function RouteFollowing(props: any) {
       if (res.code === 200) {
         setDataList(res.data.slice(0, 20));
         setLoading(false);
-        initTimer();
+        if (res.data.length) {
+          initTimer();
+        }
       } else {
         message.error(res.msg || '获取实时数据失败');
         setDataList([]);
