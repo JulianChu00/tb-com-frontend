@@ -3,21 +3,15 @@
  * @Description:""
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-05-11 13:37:48
+ * @LastEditTime: 2024-05-14 13:45:31
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
 import { DatePicker, message } from 'antd';
 import moment from 'moment';
 import classNames from 'classnames';
-
-import {
-  FullscreenExitOutlined,
-  FullscreenOutlined,
-  LeftOutlined,
-  ReloadOutlined,
-  RightOutlined,
-} from '@ant-design/icons';
+import '@/global.less';
+import { FullscreenOutlined, ReloadOutlined } from '@ant-design/icons';
 import VehicleOperationBarchart from './VehicleOperationBarchart';
 import DeviceOnline from './deviceOnline/Index';
 import AbnormalWarn from './AbnormalWarn';
@@ -170,9 +164,9 @@ export default function Index() {
                   [styles.rightBoxItemSelect]: activeTab === item.value,
                 })}
                 key={item.value}
-                onClick={() => {
-                  setActiveTab(item.value);
-                }}
+                // onClick={() => {
+                //   setActiveTab(item.value);
+                // }}
               >
                 <div className={styles.rightBoxItemLabel}>{item.label}</div>
               </div>

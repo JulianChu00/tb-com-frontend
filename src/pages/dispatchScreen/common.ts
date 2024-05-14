@@ -3,9 +3,10 @@
  * @Description::
  * @Autor: zsf
  * @Date: 2024-04-24 10:27:07
- * @LastEditTime: 2024-05-11 16:43:51
+ * @LastEditTime: 2024-05-14 14:14:12
  */
 import 'echarts-extension-amap';
+import '@/global.less';
 
 import _ from 'lodash';
 import { IMAGE_PATH } from '@/utils/common';
@@ -16,7 +17,7 @@ export const mapParams = {
   zoom: 8,
   center: [117.2461, 32.0361],
   coordinates: [],
-  name:''
+  name: '',
 };
 export const showCarCode = (carCode: string) => {
   if (!carCode) return;
@@ -51,20 +52,23 @@ export function provinceTooltip(params: any) {
 
   let tipHtml = '';
   tipHtml =
-    '<div style="backdrop-filter: blur(2.16px);height:280px;background:rgba(0, 25, 52, 0.5);border:1px solid #0071D1;border-radius:8px;padding:20px;">' +
-    '<div style="width:100%;height:30px;line-height:30px;border-radius:8px">' +
+    '<div style="backdrop-filter: blur(2.16px);background:rgba(0, 25, 52, 0.5);border:1px solid #0071D1;border-radius:8px;">' +
+    '<div style="display:flex;align-items:center;height:40px">' +
+    '<div style="width:4px;height:18px;background:#008AFF"></div>' +
+    '<div style="width:100%;margin-left:20px">' +
     imgHtmlStr +
     '<span style="margin-left:5px;color:#fff;font-size:16px;">' +
     provinceName +
     '<span>省运力情况</span>' +
     '</span>' +
     '</div>' +
-    '<div style="line-height:28px;">' +
+    '</div>' +
+    '<div style="line-height:28px;padding:0 20px 20px 20px;">' +
     '<div style="color:#fff;font-size:14px;">' +
     '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
     '</i>' +
     '承运商数量:' +
-    '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
+    '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
     new_carrierNum +
     '</span>' +
     '</div>' +
@@ -72,7 +76,7 @@ export function provinceTooltip(params: any) {
     '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
     '</i>' +
     '车辆数量:' +
-    '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
+    '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
     new_carNum +
     '</span>' +
     '</div>' +
@@ -80,7 +84,7 @@ export function provinceTooltip(params: any) {
     '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
     '</i>' +
     '可用车辆:' +
-    '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
+    '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
     new_availableVehicle +
     '</span>' +
     '</div>' +
@@ -88,7 +92,7 @@ export function provinceTooltip(params: any) {
     '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
     '</i>' +
     '在途车辆:' +
-    '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
+    '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
     new_onlineVehicle +
     '</span>' +
     '</div>' +
@@ -96,7 +100,7 @@ export function provinceTooltip(params: any) {
     '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
     '</i>' +
     '已完成运单:' +
-    '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
+    '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
     new_completedTransport +
     '</span>' +
     '</div>' +
@@ -104,7 +108,7 @@ export function provinceTooltip(params: any) {
     '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
     '</i>' +
     '总里程(KM):' +
-    '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
+    '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
     new_totalMileage +
     '</span>' +
     '</div>' +
@@ -112,7 +116,7 @@ export function provinceTooltip(params: any) {
     '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
     '</i>' +
     '总报警次数:' +
-    '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
+    '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
     new_totalWarnTimes +
     '</span>' +
     '</div>' +
@@ -122,13 +126,13 @@ export function provinceTooltip(params: any) {
 }
 // 鼠标经过地图上的车辆tooltip
 export function vehicleTooltip(params: any) {
-  const toCnt=params.data.toCnt||0;
-  const fromCnt=params.data.fromCnt||0;
-  const weigh=params.data.weigh||0;
+  const toCnt = params.data.toCnt || 0;
+  const fromCnt = params.data.fromCnt || 0;
+  const weigh = params.data.weigh || 0;
   let pointHtmlString = params.fromList
     .map((it) => {
       return `<div>
-  <img src="${IMAGE_PATH}/screen/point.png" style="width: 8px;margin-top:-3px "/>
+  <img src="${IMAGE_PATH}/screen/point.png" style="width: 8px;margin-top:-3px ;margin-right:3px"/>
   <span>${it.unloading_farm_desc}</span>
   </div>`;
     })
@@ -136,14 +140,18 @@ export function vehicleTooltip(params: any) {
   let imgHtmlStr = `<img src="${IMAGE_PATH}/screen/dingwei.png" style="width:20px;height:20px;margin-top:-3px" />`;
   let tipHtml = '';
   tipHtml =
-    '<div style="backdrop-filter: blur(2.16px);width:284px;height:auto;background:rgba(0, 25, 52, 0.5);border:1px solid #0071D1;border-radius:8px;padding:20px 15px;">' +
-    '<div style="width:100%;height:40px;border-radius:8px">' +
+    '<div style="backdrop-filter: blur(2.16px);height:auto;background:rgba(0, 25, 52, 0.5);border:1px solid #0071D1;border-radius:8px;">' +
+    '<div  style="display:flex;align-items:center;height:40px">' +
+    '<div  style="width:4px;height:18px;background:#008AFF"></div>' +
+    '<div style="width:100%; margin-left:20px">' +
     imgHtmlStr +
     '<span style="margin-left:5px;color:#fff;font-size:16px;">' +
     params.factoryName +
     '</span>' +
     '</div>' +
-    '<div style="width:100%;height:80px;color:#fff;border-radius:8px;background:rgba(255,255,255,0.2);display:flex;align-items:center;padding:0 14px">' +
+    '</div>' +
+    '<div style="padding:0 20px 20px 20px;">' +
+    '<div class="fromListWarp">' +
     '<div>' +
     params.factoryName +
     '</div>' +
@@ -159,7 +167,7 @@ export function vehicleTooltip(params: any) {
     '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
     '</i>' +
     '前往此处车辆：' +
-    '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
+    '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
     toCnt +
     '</span>' +
     '</div>' +
@@ -167,7 +175,7 @@ export function vehicleTooltip(params: any) {
     '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
     '</i>' +
     '此处出发车辆：' +
-    '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
+    '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
     fromCnt +
     '</span>' +
     '</div>' +
@@ -175,9 +183,10 @@ export function vehicleTooltip(params: any) {
     '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
     '</i>' +
     '装货总量(吨)：' +
-    '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
+    '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
     weigh +
     '</span>' +
+    '</div>' +
     '</div>' +
     '</div>' +
     '</div>';
@@ -188,16 +197,8 @@ export function trackTooltip(params: any) {
   const { data } = params;
   const { naviagtionMileage, settleMileage, weight, deliveryDate } = data;
   const plateNumber = _.get(params, 'data.plateNumber', '暂无车牌号');
-  const startPoint = _.get(
-    params,
-    'data.startPoint',
-    '',
-  );
-  const endPoint = _.get(
-    params,
-    'data.endPoint',
-    ' ',
-  );
+  const startPoint = _.get(params, 'data.startPoint', '');
+  const endPoint = _.get(params, 'data.endPoint', ' ');
   const new_naviagtionMileage = naviagtionMileage ? naviagtionMileage.toFixed(2) : '暂无';
   const orderTypeDesc = _.get(params, 'data.orderTypeDesc', '');
   const new_settleMileage = settleMileage ? settleMileage.toFixed(2) : '暂无';
@@ -208,23 +209,27 @@ export function trackTooltip(params: any) {
   let pointHtmlString = pointData
     .map((it) => {
       return `<div style="white-space: break-spaces;display:flex;align-items:center;">
-  <img src="${IMAGE_PATH}/screen/point.png" style="width: 8px;margin-top:-3px "/>
+  <img src="${IMAGE_PATH}/screen/point.png" style="width: 8px;margin-top:-3px;margin-right:3px "/>
   <span>${it}</span>
   </div>`;
     })
     .join('');
-  let imgHtmlStr = `<img src="${IMAGE_PATH}/screen/dingwei.png" style="width:20px;height:20px;margin-top:-3px" />`;
+  let imgHtmlStr = `<img src="${IMAGE_PATH}/screen/chel.png" style="width:20px;height:20px;margin-top:-3px" />`;
   let tipHtml = '';
   tipHtml =
-    '<div style="backdrop-filter: blur(2.16px);width:400px;height:auto;background:rgba(0, 25, 52, 0.5);border:1px solid #0071D1;border-radius:8px;padding:20px 15px;">' +
-    '<div style="width:100%;height:40px;border-radius:8px">' +
+    '<div style="backdrop-filter: blur(2.16px);width:400px;height:auto;background:rgba(0, 25, 52, 0.5);border:1px solid #0071D1;border-radius:8px;">' +
+    '<div style="display:flex;align-items:center;height:40px">' +
+    '<div  style="width:4px;height:18px;background:#008AFF"></div>' +
+    '<div style="width:100%;margin-left:20px">' +
     imgHtmlStr +
     '<span style="margin-left:5px;color:#fff;font-size:16px;">' +
     plateNumber +
     '</span>' +
     '</div>' +
-    '<div style="width:100%;padding:5px;color:#fff;border-radius:8px;background:rgba(255,255,255,0.3);backdrop-filter:blur(8.16px);display:flex;align-items:center;padding:0 14px">' +
-    '<div style="width: calc((100% - 25px) / 2);white-space: break-spaces;">' +
+    '</div>' +
+    '<div style="padding:0 20px 10px 20px;">' +
+    '<div class="fromListWarp">' +
+    '<div style="width: calc((100% - 25px) / 2);height:100%;white-space: break-spaces;">' +
     startPoint +
     '</div>' +
     '<div style="position:relative;width:25px;height:2px;background:#4AB5FF;margin:0 5px">' +
@@ -239,7 +244,7 @@ export function trackTooltip(params: any) {
     '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
     '</i>' +
     '导航里程(km)：' +
-    '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
+    '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
     new_naviagtionMileage +
     '</span>' +
     '</div>' +
@@ -247,7 +252,7 @@ export function trackTooltip(params: any) {
     '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
     '</i>' +
     '行驶里程(km)：' +
-    '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
+    '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
     new_settleMileage +
     '</span>' +
     '</div>' +
@@ -255,7 +260,7 @@ export function trackTooltip(params: any) {
     '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
     '</i>' +
     '货物/重量：' +
-    '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
+    '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
     orderTypeDesc +
     '/' +
     new_weight +
@@ -266,9 +271,10 @@ export function trackTooltip(params: any) {
     '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
     '</i>' +
     '预计到达时间：' +
-    '<span style="color:#11E2E2;margin:0 6px;font-size:18px;">' +
+    '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
     new_deliveryDate +
     '</span>' +
+    '</div>' +
     '</div>' +
     '</div>' +
     '</div>';
@@ -276,3 +282,108 @@ export function trackTooltip(params: any) {
 }
 // 当前日期
 export const currentDate = moment().format('M月D日');
+// 组织航线图数据
+export const getLineData = (list: any) => {
+  const new_list = list.filter((item: any) => {
+    const loading_location = item.loading_location ? JSON.parse(item.loading_location) : null;
+    const unloading_location = item.unloading_location ? JSON.parse(item.unloading_location) : null;
+    return (
+      loading_location &&
+      unloading_location &&
+      Number(loading_location.lng) &&
+      Number(loading_location.lat) &&
+      Number(unloading_location.lng) &&
+      Number(unloading_location.lat)
+    );
+  });
+  // 过滤掉经纬度为Null或者0的数据
+
+  const linesData = new_list.map((item: any) => {
+    const loading_location = item.loading_location ? JSON.parse(item.loading_location) : null;
+    const unloading_location = item.unloading_location ? JSON.parse(item.unloading_location) : null;
+    return {
+      ...item,
+      value: item.loading_farm_desc,
+      fromName: item.loading_farm_desc,
+      toName: item.unloading_farm_desc,
+      coords: [
+        [Number(loading_location.lng), Number(loading_location.lat)],
+        [Number(unloading_location.lng), Number(unloading_location.lat)],
+      ],
+    };
+  });
+  return linesData;
+};
+// 设置地图数据
+export const setLinesData = (option: any, fromLineData: any, toLineData: any) => {
+  let series = option.series;
+  // 判断series中是否含有出发航线
+  const isHasFromLine = series.find((item: any) => item.name === '出发线路');
+  // 如果series中没有出发航线，则添加
+  if (!isHasFromLine) {
+    series = [
+      ...option.series,
+      {
+        name: '出发线路',
+        type: 'lines',
+        zlevel: 2,
+        effect: {
+          show: true,
+          period: 6, //箭头指向速度，值越小速度越快
+          trailLength: 0, //特效尾迹长度[0,1]值越大，尾迹越长重
+          symbol: 'arrow', //箭头图标
+          symbolSize: 8, //图标大小
+          color: '#ffa022',
+        },
+        lineStyle: {
+          normal: {
+            color: '#ffa022',
+            width: 2, //尾迹线条宽度
+            opacity: 1, //尾迹线条透明度
+            curveness: 0.2, //尾迹线条曲直度
+          },
+        },
+        data: fromLineData,
+      },
+      {
+        name: '到达线路',
+        type: 'lines',
+        zlevel: 2,
+        effect: {
+          show: true,
+          period: 6, //箭头指向速度，值越小速度越快
+          trailLength: 0, //特效尾迹长度[0,1]值越大，尾迹越长重
+          symbol: 'arrow', //箭头图标
+          symbolSize: 8, //图标大小
+          color: '#a36dcf',
+        },
+        lineStyle: {
+          normal: {
+            color: '#a36dcf',
+            width: 2, //尾迹线条宽度
+            opacity: 1, //尾迹线条透明度
+            curveness: 0.2, //尾迹线条曲直度
+          },
+        },
+        data: toLineData,
+      },
+    ];
+  } else {
+    series = option.series.map((item) => {
+      if (item.name === '出发线路') {
+        return {
+          ...item,
+          data: fromLineData,
+        };
+      } else if (item.name === '到达线路') {
+        return {
+          ...item,
+          data: toLineData,
+        };
+      } else {
+        return { ...item };
+      }
+    });
+  }
+  return series;
+};

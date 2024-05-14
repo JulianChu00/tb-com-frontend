@@ -3,11 +3,11 @@
  * @Description: 异常告警
  * @Autor: zsf
  * @Date: 2024-04-22 10:39:23
- * @LastEditTime: 2024-05-13 11:37:02
+ * @LastEditTime: 2024-05-13 16:07:41
  */
 import React, { useEffect, useState } from 'react';
 import { Space } from 'antd';
-import {connect} from 'dva';
+import { connect } from 'dva';
 
 import BoxHeader from './components/BoxHeader';
 import AbnormalCard from './components/AbnormalCard';
@@ -16,7 +16,7 @@ import styles from './index.less';
 import { getGpsAbnormalAlarm, getGpsAbnormalAlarmDetail } from '@/services/Screen';
 import moment from 'moment';
 import { Loading } from '@/components/Loading';
-const Name_Space='globalDva'
+const Name_Space = 'globalDva';
 const warnLegendData = [
   {
     label: '严重告警',
@@ -33,7 +33,7 @@ const warnLegendData = [
 ];
 function AbnormalWarn(props: any) {
   const [abnormalModalVisible, setAbnormalModalVisible] = useState(false); //异常告警弹窗
-  const { dateRange, isOpenDatePanel ,dispatch} = props;
+  const { dateRange, isOpenDatePanel, dispatch } = props;
   const [loading, setLoading] = useState(true); //
   const [abnormalData, setAbnormalData] = useState({}); //
   const [initDataList, setInitDataList] = useState([]); //数据原始列表
@@ -52,7 +52,17 @@ function AbnormalWarn(props: any) {
     };
     getGpsAbnormalAlarm(params).then((res: any) => {
       if (res.code === 200) {
+        const { gpsAlarmsList } = res.data;
+        const new_gpsAlarmsList = gpsAlarmsList.map((item: any) => {
+          return {
+            ...item,
+            name: item.plateNumber,
+            value: [Number(item.location.lng), Number(item.location.lat)],
+          };
+        });
         setAbnormalData(res.data);
+        upDateCarList(new_gpsAlarmsList);
+
         setLoading(false);
         queryDataDetail(res.data);
       } else {
@@ -66,7 +76,7 @@ function AbnormalWarn(props: any) {
     getGpsAbnormalAlarmDetail({
       // realTimeStart: data.realTimeStart,
       // realTimeEnd: data.realTimeEnd,
-      realTimeStart: '2024-05-13 11:00:00',
+      realTimeStart: '2024-05-10 11:00:00',
       realTimeEnd: '2024-05-13 11:30:00',
     }).then((res: any) => {
       if (res.code === 200) {
@@ -125,6 +135,7 @@ function AbnormalWarn(props: any) {
           ...new_routeOffset,
         ];
         setInitDataList(new_dataList);
+
         setDataNumber({
           abnormalParking: abnormalParking.length,
           abnormalTemp: abnormalTemp.length,
@@ -133,7 +144,6 @@ function AbnormalWarn(props: any) {
           routeOffset: routeOffset.length,
         });
         setLoading(false);
-        upDateCarList(new_dataList)
       } else {
         setLoading(false);
         setInitDataList([]);
@@ -147,14 +157,14 @@ function AbnormalWarn(props: any) {
       }
     });
   };
-  const upDateCarList=(dataList:any)=>{
+  const upDateCarList = (dataList: any) => {
     dispatch({
       type: `${Name_Space}/updateState`,
-      payload:{
-        anbormalCarList:dataList
-      }
-  });
-  }
+      payload: {
+        anbormalCarList: dataList,
+      },
+    });
+  };
   useEffect(() => {
     if (!isOpenDatePanel) {
       queryData();
@@ -244,4 +254,4 @@ function AbnormalWarn(props: any) {
     </>
   );
 }
-export default connect(state=>state)(AbnormalWarn);
+export default connect((state) => state)(AbnormalWarn);

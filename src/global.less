@@ -61,7 +61,33 @@ ol {
     }
   }
 }
-
+.tooltipWarp {
+  .fromListWarp {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 80px;
+    padding: 0 14px;
+    overflow: auto;
+    color: #fff;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+  }
+  .fromListWarp::-webkit-scrollbar {
+    width: 6px;
+    /*height: 6px;*/
+  }
+  .fromListWarp::-webkit-scrollbar-thumb {
+    background: #0052d9;
+    border-radius: 3px;
+    -webkit-box-shadow: inset 0 0 5px #0052d9;
+  }
+  .fromListWarp::-webkit-scrollbar-track {
+    background: #003c82;
+    border-radius: 3px;
+    -webkit-box-shadow: inset 0 0 5px #003c82;
+  }
+}
 // Compatible with IE11
 @media screen and(-ms-high-contrast: active), (-ms-high-contrast: none) {
   body .ant-design-pro > .ant-layout {

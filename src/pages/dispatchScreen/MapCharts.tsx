@@ -3,16 +3,15 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-05-13 14:00:04
+ * @LastEditTime: 2024-05-14 13:48:01
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
 import china from './China.json';
-import factory from './factory.json';
 import * as echarts from 'echarts'; //全局引入 ，可按需引入
 import 'echarts/extension/bmap/bmap';
 import { IMAGE_PATH } from '@/utils/common';
-import { provinceTooltip, vehicleTooltip, trackTooltip, mapParams } from './common';
+import { provinceTooltip, vehicleTooltip, mapParams, getLineData, setLinesData } from './common';
 import moment from 'moment';
 import styles from './index.less';
 import TopCard from './components/TopCard';
@@ -24,10 +23,11 @@ import {
   getCenterTop,
   getFeedFactoryList,
   getWayBillByFeedFactory,
+  getBreedingUnitLocation,
+  getWayBillByBreedingUnit,
 } from '@/services/Screen';
 import AmapCharts from './AmapCharts';
 import classNames from 'classnames';
-const Name_Space = 'globalDva';
 
 const geoCoordMap = {
   安徽: [117.2461, 32.0361],
@@ -55,18 +55,8 @@ let myChart: any = null;
 function MapCharts(props: any) {
   const { globalDva } = props;
   const { anbormalCarList } = globalDva;
-  console.log(anbormalCarList, 'anbormalCarList');
 
   const publish = usePublish();
-
-  // 本地猪场、饲料厂数据
-  const newFactory = factory.filter((it) => it['精度'] && it['纬度']);
-  const pigFactory = newFactory.map((item) => {
-    return {
-      name: item['场名'],
-      value: [item['精度'], item['纬度']],
-    };
-  });
 
   const {
     onCloseBottom, //收起底部节点数据模块
@@ -89,6 +79,7 @@ function MapCharts(props: any) {
   const [amapRouteSeries, setAmapRouteSeries] = useState([]); //amap图车辆轨迹数据
   const [amapCarSeries, setAmapCarSeries] = useState([]); //amap图车辆实时点数据
   const [feedFactory, setFeedFactory] = useState([]); //饲料厂数据
+  const [pigFactory, setPigFactory] = useState([]); //养殖场数据
   const queryData = () => {
     const params = {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
@@ -112,6 +103,7 @@ function MapCharts(props: any) {
     });
     queryTopCard();
     queryFeedFactory();
+    queryBreedingUnitLocation();
   };
   // 查询饲料厂地址
   const queryFeedFactory = () => {
@@ -131,6 +123,22 @@ function MapCharts(props: any) {
       }
     });
   };
+  // 猪场点位渲染
+  const queryBreedingUnitLocation = () => {
+    getBreedingUnitLocation({}).then((res: any) => {
+      if (res.code === 200) {
+        const pigFactory = res.data.map((item: any) => {
+          return {
+            ...item,
+            name: item.name,
+            value: [item.lng, item.lat],
+          };
+        });
+        setPigFactory(pigFactory);
+        setPigFactoryPoint(pigFactory);
+      }
+    });
+  };
   const setFeedFactoryPoint = (dataList: any) => {
     const new_option = {
       ...option,
@@ -140,14 +148,70 @@ function MapCharts(props: any) {
           name: 'siliaochang',
           type: 'scatter', //饲料厂
           coordinateSystem: 'geo',
-          symbolSize: 10,
+          symbolSize: 6,
           hoverAnimation: true,
           zlevel: 1,
           itemStyle: {
             color: '#FFCD00',
             opacity: 1, // 设置透明度为1（不透明）
             borderColor: 'rgba(255,205, 0,0.3)',
-            borderWidth: 8,
+            borderWidth: 4,
+          },
+          label: {
+            show: false,
+          },
+          data: dataList,
+        },
+      ],
+    };
+    option = new_option;
+  };
+  // 设置航线图
+
+  const setPigFactoryPoint = (dataList: any) => {
+    const new_option = {
+      ...option,
+      series: [
+        ...option.series,
+        {
+          name: 'zhuchang',
+          type: 'scatter', //猪场
+          coordinateSystem: 'geo',
+          symbolSize: 6,
+          hoverAnimation: true,
+          zlevel: 1,
+          itemStyle: {
+            color: '#00ffbf',
+            opacity: 1, // 设置透明度为1（不透明）
+            borderColor: 'rgba(0 ,255 ,191,0.3)',
+            borderWidth: 4,
+          },
+          label: {
+            show: false,
+          },
+          data: dataList,
+        },
+      ],
+    };
+    option = new_option;
+  };
+  const setAbnormalCarPoint = (dataList: any) => {
+    const new_option = {
+      ...option,
+      series: [
+        ...option.series,
+        {
+          name: 'cheliang',
+          type: 'scatter', //异常车辆
+          coordinateSystem: 'geo',
+          symbolSize: 6,
+          hoverAnimation: true,
+          zlevel: 1,
+          itemStyle: {
+            color: '#FF6B6B',
+            opacity: 1, // 设置透明度为1（不透明）
+            borderColor: 'rgba(255, 107, 107, 0.3)',
+            borderWidth: 4,
           },
           label: {
             show: false,
@@ -272,13 +336,24 @@ function MapCharts(props: any) {
           });
           setIsAmapVisible(true);
         }
+        // 点击饲料厂
         if (params.seriesName === 'siliaochang') {
           getWayBillByFeedFactory({
             startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
             endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
-            limitSize: 3,
+            limitSize: 100,
             factoryName: params.name,
+            // startDate: '2024-04-01',
+            // endDate: '2024-04-30',
+            // limitSize: 100,
+            // factoryName: '蚌埠天邦饲料科技有限公司',
           }).then((res: any) => {
+            if (res.code !== 200) return;
+            const { fromList, toList } = res.data;
+            // 过滤掉经纬度为Null或者0的数据
+            const fromLineData = getLineData(fromList);
+            const toLineData = getLineData(toList);
+            const seriesData = setLinesData(option, fromLineData, toLineData);
             const new_option = {
               ...option,
               tooltip: {
@@ -288,6 +363,57 @@ function MapCharts(props: any) {
                   return tipHtml;
                 },
               },
+              geo: [
+                {
+                  ...option.geo,
+                  zoom: 9,
+                  center: params.data.value,
+                },
+              ],
+              series: seriesData,
+            };
+            option = new_option;
+
+            myChart?.setOption({
+              ...new_option,
+            });
+          });
+        }
+        if (params.seriesName === 'zhuchang') {
+          getWayBillByBreedingUnit({
+            startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
+            endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+            limitSize: 100,
+            breedingUnit: params.name,
+            breedingUnitCode: params.data.code,
+            // startDate: '2024-04-01',
+            // endDate: '2024-05-30',
+            // limitSize: 100,
+            // breedingUnit: '公桥育肥场',
+            // breedingUnitCode: '2021122304',
+          }).then((res: any) => {
+            if (res.code !== 200) return;
+            const { fromList, toList } = res.data;
+            const fromLineData = getLineData(fromList);
+            const toLineData = getLineData(toList);
+            const seriesData = setLinesData(option, fromLineData, toLineData);
+            const new_option = {
+              ...option,
+              tooltip: {
+                ...option.tooltip,
+                formatter: function () {
+                  let tipHtml = vehicleTooltip(res.data);
+                  return tipHtml;
+                },
+              },
+              geo: [
+                {
+                  ...option.geo,
+                  zoom: 9,
+                  center: params.data.value,
+                },
+              ],
+              series: seriesData,
             };
             option = new_option;
             myChart?.setOption({
@@ -296,24 +422,12 @@ function MapCharts(props: any) {
           });
         }
       });
-      // 离开地图 清除tooltip
-      myChart.on('mouseout', () => {
+      myChart.on('mouseover', (params) => {
         const new_option = {
           ...option,
           tooltip: {
             ...option.tooltip,
-            formatter: function (params) {
-              const { componentSubType, seriesName } = params;
-              let tipHtml = provinceTooltip(params);
-              if (seriesName === 'siliaochang') {
-                tipHtml = '';
-              }
-              if (seriesName === 'zhuchang') {
-                tipHtml = `<div style="padding:5px">${params.name}</div>`;
-              }
-
-              return tipHtml;
-            },
+            formatter: setFormatterToolTip(params),
           },
         };
         option = new_option;
@@ -321,13 +435,29 @@ function MapCharts(props: any) {
           ...new_option,
         });
       });
+
       myChart.on('geoRoam', function (params) {
         var zoomLevel = myChart.getOption().geo[0].zoom;
+        var center = myChart.getOption().geo[0].center;
         if (zoomLevel < 4) {
           setIsShowMask(true); //层级缩小 显示遮罩层
         } else {
           setIsShowMask(false); //层级放大 去掉遮罩层
         }
+        const new_option = {
+          ...option,
+          geo: [
+            {
+              ...option.geo,
+              zoom: zoomLevel,
+              center: center,
+            },
+          ],
+        };
+        option = new_option;
+        myChart?.setOption({
+          ...new_option,
+        });
       });
 
       // 实时运单数据点击后 更新地图事件监听
@@ -366,8 +496,26 @@ function MapCharts(props: any) {
       myChart.dispose(); // 清理chart实例
     };
   }, []);
+  useEffect(() => {
+    if (anbormalCarList.length) {
+      setAbnormalCarPoint(anbormalCarList);
+    }
+  }, [anbormalCarList]);
   const chartRef = useRef(null);
   const unsubscribe = useUnsubscribe();
+
+  // 设置统一tooltip
+  const setFormatterToolTip = (params: any) => {
+    const { componentSubType, seriesName } = params;
+    let tipHtml = provinceTooltip(params);
+    if (['出发线路', '到达线路', ''].includes(seriesName)) {
+      tipHtml = '';
+    }
+    if (['zhuchang', 'siliaochang', 'cheliang'].includes(seriesName)) {
+      tipHtml = `<div style="padding:5px">${params.name}</div>`;
+    }
+    return tipHtml;
+  };
 
   // 初始化地图参数
   const initOption = () => {
@@ -383,16 +531,9 @@ function MapCharts(props: any) {
         textStyle: {
           color: '#fff',
         },
-        formatter: function (params) {
-          const { componentSubType, seriesName } = params;
-          let tipHtml = provinceTooltip(params);
-          if (seriesName === 'siliaochang') {
-            tipHtml = '';
-          }
-          if (seriesName === 'zhuchang') {
-            tipHtml = `<div style="padding:5px">${params.name}</div>`;
-          }
-          return tipHtml;
+        className: 'tooltipWarp',
+        formatter: (params: any) => {
+          setFormatterToolTip(params);
         },
       },
       // 左下角热力图例
@@ -467,34 +608,11 @@ function MapCharts(props: any) {
           geoIndex: 0,
           data: [], //车辆数据
         },
-        {
-          name: 'zhuchang',
-          type: 'scatter', //猪场
-          coordinateSystem: 'geo',
-          // symbol: `image://${IMAGE_PATH}/screen/zhuchang.png`, // 自定义散点样式
-          // symbolSize: [25, 25], // 散点大小
-          symbolSize: 10,
-          hoverAnimation: true,
-          zlevel: 1,
-          itemStyle: {
-            color: '#00ffbf',
-            opacity: 1, // 设置透明度为1（不透明）
-            borderColor: 'rgba(0 ,255 ,191,0.3)',
-            borderWidth: 8,
-          },
-          label: {
-            show: false,
-          },
-          data: pigFactory,
-        },
-     
       ],
     };
 
     myChart.setOption(option);
   };
-
-
   const handleBack = () => {
     setIsAmapVisible(false);
     setAmapRouteSeries([]);
@@ -526,6 +644,7 @@ function MapCharts(props: any) {
           amapCarSeries={amapCarSeries}
           AMapParams={AMapParams}
           feedFactory={feedFactory}
+          pigFactory={pigFactory}
           dateRange={dateRange}
         />
       ) : (
@@ -589,7 +708,7 @@ function MapCharts(props: any) {
             <div></div>
           </div>
           {/* <img src={`${IMAGE_PATH}/screen/cheliang.png`} /> */}
-          <span>异常车辆</span>
+          <span>异常车辆({anbormalCarList.length})</span>
         </div>
       </div>
       {/* 车辆数量图例 */}

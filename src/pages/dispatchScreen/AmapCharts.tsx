@@ -4,14 +4,17 @@ import * as echarts from 'echarts'; //全局引入 ，可按需引入
 import 'echarts-extension-amap';
 import styles from './index.less';
 import { IMAGE_PATH } from '@/utils/common';
-import factory from './factory.json';
-import { trackTooltip, vehicleTooltip } from './common';
-import { getWayBillByFeedFactory } from '@/services/Screen';
+import { getLineData, setLinesData, trackTooltip, vehicleTooltip } from './common';
+import { getWayBillByBreedingUnit, getWayBillByFeedFactory } from '@/services/Screen';
 import moment from 'moment';
+import { connect } from 'dva';
 
 let option = {};
-export default function AmapCharts(props: any) {
-  const { amapRouteSeries, amapCarSeries, AMapParams, feedFactory, dateRange } = props;
+function AmapCharts(props: any) {
+  const { globalDva } = props;
+  const { anbormalCarList } = globalDva;
+
+  const { amapRouteSeries, amapCarSeries, AMapParams, feedFactory, pigFactory, dateRange } = props;
 
   const orderTypeDesc =
     Array.isArray(amapRouteSeries) && amapRouteSeries.length
@@ -20,6 +23,7 @@ export default function AmapCharts(props: any) {
 
   const amapChartRef = useRef(null);
   const chartInstance = useRef(null);
+
   useEffect(() => {
     initMap();
     window.addEventListener('resize', resizeChart);
@@ -52,6 +56,15 @@ export default function AmapCharts(props: any) {
     }
     return defaultData;
   };
+  // 猪场渲染
+  const showPigFactroy = () => {
+    let defaultData = pigFactory;
+    if (AMapParams.name) {
+      defaultData = pigFactory.filter((it: any) => it.province.indexOf(AMapParams.name) > -1);
+    }
+    return defaultData;
+  };
+  // 标记省份区域
   const showProviceData = () => {
     let proviceData = [];
     if (Array.isArray(AMapParams.coordinates) && AMapParams.coordinates.length) {
@@ -68,17 +81,26 @@ export default function AmapCharts(props: any) {
     }
     return proviceData;
   };
-
+  // 设置统一tooltip
+  const setFormatterToolTip = (params) => {
+    const { componentSubType, seriesName } = params;
+    let tipHtml = '';
+    if (seriesName === 'zhuchang' || seriesName === 'siliaochang') {
+      tipHtml = `<div style="padding:5px">${params.name}</div>`;
+    }
+    if (componentSubType === 'scatter' && seriesName === '车辆实时点') {
+      // 经过标记点
+      tipHtml = vehicleTooltip(params);
+    } else if (componentSubType === 'lines') {
+      if (seriesName === '车辆轨迹') {
+        // 鼠标经过车辆轨迹线
+        tipHtml = trackTooltip(params);
+      }
+    }
+    return tipHtml;
+  };
   const initMap = () => {
     chartInstance.current = echarts.init(amapChartRef.current);
-    const newFactory = factory.filter((it) => it['精度'] && it['纬度']);
-    const pigFactory = newFactory.map((item) => {
-      return {
-        name: item['场名'],
-        value: [item['精度'], item['纬度']],
-      };
-    });
-
     option = {
       backgroundColor: 'transparent',
       tooltip: {
@@ -92,23 +114,10 @@ export default function AmapCharts(props: any) {
         textStyle: {
           color: '#fff',
         },
+        className: 'tooltipWarp',
+
         formatter: function (params) {
-          const { componentSubType, seriesName } = params;
-          let tipHtml = '';
-          if (seriesName === 'zhuchang') {
-            tipHtml = `<div style="padding:5px">${params.name}</div>`;
-          }
-          if (componentSubType === 'scatter' && seriesName === '车辆实时点') {
-            // 经过标记点
-            // tipHtml = vehicleTooltip(params);
-            tipHtml = '';
-          } else if (componentSubType === 'lines') {
-            if (seriesName === '车辆轨迹') {
-              // 鼠标经过车辆轨迹线
-              tipHtml = trackTooltip(params);
-            }
-          }
-          return tipHtml;
+          setFormatterToolTip(params);
         },
       },
       //amap地图配置
@@ -124,37 +133,55 @@ export default function AmapCharts(props: any) {
           name: 'zhuchang',
           type: 'scatter', //猪场
           coordinateSystem: 'amap',
-          symbolSize: 10,
+          symbolSize: 6,
           hoverAnimation: true,
           zlevel: 1,
           itemStyle: {
             color: '#00ffbf',
             opacity: 1, // 设置透明度为1（不透明）
             borderColor: 'rgba(0 ,255 ,191,0.3)',
-            borderWidth: 8,
+            borderWidth: 4,
           },
           label: {
             show: false,
           },
-          data: pigFactory,
+          data: showPigFactroy(),
         },
         {
           name: 'siliaochang',
           type: 'scatter', //饲料厂
           coordinateSystem: 'amap',
-          symbolSize: 10,
+          symbolSize: 6,
           hoverAnimation: true,
           zlevel: 1,
           itemStyle: {
             color: '#FFCD00',
             opacity: 1, // 设置透明度为1（不透明）
             borderColor: 'rgba(255,205, 0,0.3)',
-            borderWidth: 8,
+            borderWidth: 4,
           },
           label: {
             show: false,
           },
           data: showFeedFactroy(),
+        },
+        {
+          name: 'cheliang',
+          type: 'scatter', //异常车辆
+          coordinateSystem: 'amap',
+          symbolSize: 6,
+          hoverAnimation: true,
+          zlevel: 1,
+          itemStyle: {
+            color: '#FF6B6B',
+            opacity: 1, // 设置透明度为1（不透明）
+            borderColor: 'rgba(255, 107, 107, 0.3)',
+            borderWidth: 4,
+          },
+          label: {
+            show: false,
+          },
+          data: anbormalCarList,
         },
         {
           name: '车辆轨迹',
@@ -274,13 +301,40 @@ export default function AmapCharts(props: any) {
     chartInstance.current.setOption(option);
 
     chartInstance.current.on('click', (params) => {
-      if (params.seriesName === 'siliaochang') {
-        getWayBillByFeedFactory({
-          startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
-          endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
-          limitSize: 3,
-          factoryName: params.name,
-        }).then((res: any) => {
+      console.log(params, 'params');
+
+      if (['siliaochang', 'zhuchang'].includes(params.seriesName)) {
+        const formUrl =
+          params.seriesName === 'siliaochang' ? getWayBillByFeedFactory : getWayBillByBreedingUnit;
+        let queryParams =
+          params.seriesName === 'siliaochang'
+            ? {
+                startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
+                endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+                limitSize: 100,
+                factoryName: params.name,
+                // startDate: '2024-04-01',
+                // endDate: '2024-04-30',
+                // limitSize: 100,
+                // factoryName: '蚌埠天邦饲料科技有限公司',
+              }
+            : {
+                startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
+                endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+                limitSize: 100,
+                breedingUnit: params.name,
+                breedingUnitCode: params.data.code,
+                // startDate: '2024-04-01',
+                // endDate: '2024-05-30',
+                // limitSize: 100,
+                // breedingUnit: '公桥育肥场',
+                // breedingUnitCode: '2021122304',
+              };
+        formUrl({ ...queryParams }).then((res: any) => {
+          const { fromList, toList } = res.data;
+          const fromLineData = getLineData(fromList);
+          const toLineData = getLineData(toList);
+          const seriesData = setLinesData(option, fromLineData, toLineData);
           const new_option = {
             ...option,
             tooltip: {
@@ -290,48 +344,12 @@ export default function AmapCharts(props: any) {
                 return tipHtml;
               },
             },
-            // series: [
-            //   ...option.series,
-            //   {
-            //     name: '航线',
-            //     type: 'lines',
-            //     zlevel: 2,
-            //     effect: {
-            //       show: true,
-            //       period: 6, //箭头指向速度，值越小速度越快
-            //       trailLength: 0, //特效尾迹长度[0,1]值越大，尾迹越长重
-            //       symbol: 'arrow', //箭头图标
-            //       symbolSize: 8, //图标大小
-            //       color: '#ffa022',
-            //     },
-            //     lineStyle: {
-            //       normal: {
-            //         color: '#ffa022',
-            //         width: 2, //尾迹线条宽度
-            //         opacity: 1, //尾迹线条透明度
-            //         curveness: 0.2, //尾迹线条曲直度
-            //       },
-            //     },
-            //     data: [
-            //       {
-            //         fromName: '黑龙江',
-            //         toName: '珠海',
-            //         coords: [
-            //           [120.0586, 32.915],
-            //           [120.498, 29.0918],
-            //         ],
-            //       },
-            //       {
-            //         fromName: '黑龙江',
-            //         toName: '舒兰',
-            //         coords: [
-            //           [120.0586, 32.915],
-            //           [118.7402, 36.4307],
-            //         ],
-            //       },
-            //     ],
-            //   },
-            // ],
+            series: seriesData.map((item: any) => {
+              return {
+                ...item,
+                coordinateSystem: 'amap',
+              };
+            }),
           };
           option = new_option;
           chartInstance.current?.setOption({
@@ -341,8 +359,7 @@ export default function AmapCharts(props: any) {
       }
     });
 
-    // 离开地图 清除tooltip
-    chartInstance.current.on('mouseout', () => {
+    chartInstance.current.on('mouseover', () => {
       var zoomLevel = chartInstance.current.getOption().amap[0].zoom;
       var center = chartInstance.current.getOption().amap[0].center;
       const new_option = {
@@ -354,16 +371,16 @@ export default function AmapCharts(props: any) {
         },
         tooltip: {
           ...option.tooltip,
+
           formatter: function (params) {
             const { componentSubType, seriesName } = params;
             let tipHtml = '';
-            if (seriesName === 'zhuchang') {
+            if (seriesName === 'zhuchang' || seriesName === 'siliaochang') {
               tipHtml = `<div style="padding:5px">${params.name}</div>`;
             }
-            if (componentSubType === 'scatter' && seriesName === '车辆') {
+            if (componentSubType === 'scatter' && seriesName === '车辆实时点') {
               // 经过标记点
-              // tipHtml = vehicleTooltip(params);
-              tipHtml = '';
+              tipHtml = vehicleTooltip(params);
             } else if (componentSubType === 'lines') {
               if (seriesName === '车辆轨迹') {
                 // 鼠标经过车辆轨迹线
@@ -389,3 +406,4 @@ export default function AmapCharts(props: any) {
 
   return <div ref={amapChartRef} className={styles.AmapChartsContainer} id="amapCharts"></div>;
 }
+export default connect((state) => state)(AmapCharts);
