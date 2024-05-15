@@ -3,7 +3,7 @@
  * @Description: 异常告警
  * @Autor: zsf
  * @Date: 2024-04-22 10:39:23
- * @LastEditTime: 2024-05-15 11:09:38
+ * @LastEditTime: 2024-05-15 11:36:04
  */
 import React, { useEffect, useState } from 'react';
 import { Space } from 'antd';
@@ -105,7 +105,7 @@ function AbnormalWarn(props: any) {
             alarmStartTime: item.gpsTime,
             alarmContent: `温度1【${item.temp1 || '-'}】,温度2【${
               item.temp2 || '-'
-            }】,系统规定温度相差5°C及以上为异常`,
+            }】,温度超出预设的温湿度上下限值或温度异常`,
           };
         });
         const new_abnormalTimeliness = abnormalTimeliness.map((item: any) => {
