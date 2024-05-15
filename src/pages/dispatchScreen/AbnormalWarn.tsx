@@ -3,7 +3,7 @@
  * @Description: 异常告警
  * @Autor: zsf
  * @Date: 2024-04-22 10:39:23
- * @LastEditTime: 2024-05-14 16:37:57
+ * @LastEditTime: 2024-05-15 11:09:38
  */
 import React, { useEffect, useState } from 'react';
 import { Space } from 'antd';
@@ -103,16 +103,18 @@ function AbnormalWarn(props: any) {
             type: '温度异常',
             vehicleNo: item.vehicleName,
             alarmStartTime: item.gpsTime,
-            alarmContent: `温度1【${item.temp1}】,温度2【${item.temp2}】,系统规定温度相差5°C及以上为异常`,
+            alarmContent: `温度1【${item.temp1 || '-'}】,温度2【${
+              item.temp2 || '-'
+            }】,系统规定温度相差5°C及以上为异常`,
           };
         });
         const new_abnormalTimeliness = abnormalTimeliness.map((item: any) => {
           return {
             ...item,
             driver: driverMap[item.plateNumber],
-            vehicleNo:item.plateNumber,
-            alarmContent:item.state,
-            alarmStartTime:item.updateTime,
+            vehicleNo: item.plateNumber,
+            alarmContent: item.state,
+            alarmStartTime: item.updateTime,
             type: '时效异常',
           };
         });
