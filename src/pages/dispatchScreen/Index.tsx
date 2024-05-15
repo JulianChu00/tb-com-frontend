@@ -133,7 +133,7 @@ export default function Index() {
       style={{ backgroundImage: `url(${IMAGE_PATH}/screen/screenBg.jpg)` }}
     >
       {
-        isNotificationVisible?<Notification setActiveTab={setActiveTab} setIsNotificationVisible={setIsNotificationVisible}/>:''
+        isNotificationVisible?<Notification setActiveTab={setActiveTab} activeTab={activeTab} setIsNotificationVisible={setIsNotificationVisible}/>:''
       }
       {addressModalVisible ? <AddressModal {...addressModalProps} /> : ''}
       <div
