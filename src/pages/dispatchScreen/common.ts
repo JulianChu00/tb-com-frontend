@@ -3,7 +3,7 @@
  * @Description::
  * @Autor: zsf
  * @Date: 2024-04-24 10:27:07
- * @LastEditTime: 2024-05-14 14:14:12
+ * @LastEditTime: 2024-05-15 09:40:36
  */
 import 'echarts-extension-amap';
 import '@/global.less';
@@ -129,14 +129,18 @@ export function vehicleTooltip(params: any) {
   const toCnt = params.data.toCnt || 0;
   const fromCnt = params.data.fromCnt || 0;
   const weigh = params.data.weigh || 0;
-  let pointHtmlString = params.fromList
-    .map((it) => {
-      return `<div>
+  console.log(params, 'params');
+  let pointHtmlString =
+    Array.isArray(params.fromList) && params.fromList.length
+      ? params.fromList
+          .map((it) => {
+            return `<div>
   <img src="${IMAGE_PATH}/screen/point.png" style="width: 8px;margin-top:-3px ;margin-right:3px"/>
   <span>${it.unloading_farm_desc}</span>
   </div>`;
-    })
-    .join('');
+          })
+          .join('')
+      : '';
   let imgHtmlStr = `<img src="${IMAGE_PATH}/screen/dingwei.png" style="width:20px;height:20px;margin-top:-3px" />`;
   let tipHtml = '';
   tipHtml =
@@ -229,13 +233,13 @@ export function trackTooltip(params: any) {
     '</div>' +
     '<div style="padding:0 20px 10px 20px;">' +
     '<div class="fromListWarp">' +
-    '<div style="width: calc((100% - 25px) / 2);height:100%;white-space: break-spaces;">' +
+    '<div style="height:100%;display:flex;align-items:center;white-space: break-spaces;flex:1">' +
     startPoint +
     '</div>' +
-    '<div style="position:relative;width:25px;height:2px;background:#4AB5FF;margin:0 5px">' +
+    '<div style="position:relative;width:25px;height:2px;background:#4AB5FF;margin:0 5px;flex:0.1">' +
     '<div style="position:absolute;top:-3px;right:0;width:6px;height:2px;background:#4AB5FF;transform:rotate(45deg)"></div>' +
     '</div>' +
-    '<div>' +
+    '<div style="flex:1;">' +
     pointHtmlString +
     '</div>' +
     '</div>' +
