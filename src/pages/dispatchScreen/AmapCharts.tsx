@@ -90,7 +90,8 @@ function AmapCharts(props: any) {
     }
     if (componentSubType === 'scatter' && seriesName === '车辆实时点') {
       // 经过标记点
-      tipHtml = vehicleTooltip(params);
+      // tipHtml = vehicleTooltip(params);
+      tipHtml = '';
     } else if (componentSubType === 'lines') {
       if (seriesName === '车辆轨迹') {
         // 鼠标经过车辆轨迹线
@@ -380,7 +381,8 @@ function AmapCharts(props: any) {
             }
             if (componentSubType === 'scatter' && seriesName === '车辆实时点') {
               // 经过标记点
-              tipHtml = vehicleTooltip(params);
+              // tipHtml = vehicleTooltip(params);
+              tipHtml = '';
             } else if (componentSubType === 'lines') {
               if (seriesName === '车辆轨迹') {
                 // 鼠标经过车辆轨迹线
