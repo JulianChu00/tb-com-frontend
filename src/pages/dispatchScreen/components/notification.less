@@ -1,0 +1,60 @@
+.NotificationWarp {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 30;
+  background: rgba(0, 0, 0, 0.7);
+  .NotificationContent {
+    position: absolute;
+    position: absolute;
+    top: 50%;
+    top: 50%;
+    left: 50%;
+    left: 50%;
+    width: 400px;
+    height: 170px;
+    margin-top: -85px;
+    margin-left: -200px;
+
+    background: rgba(7, 39, 95, 0.8);
+    border: 1px solid;
+    border-image: linear-gradient(
+        270deg,
+        rgba(0, 219, 255, 0.1) 0%,
+        #00dbff 49%,
+        rgba(0, 218, 255, 0.1) 100%
+      )
+      2;
+    box-shadow: inset 0px 4px 10px 0px rgba(15, 194, 255, 0.43);
+    .closeIconWarp {
+      display: flex;
+      align-items: center;
+      justify-content: end;
+      width: 100%;
+      height: 30px;
+      padding: 0 10px;
+      color: #2b9eff;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .NotificationText {
+      height: 90px;
+      color: #2b9eff;
+      line-height: 80px;
+      text-align: center;
+    }
+    .backBtn {
+      width: 80px;
+      height: 30px;
+      margin: 0 auto;
+      color: #fff;
+      line-height: 30px;
+      text-align: center;
+      background: #0044ff;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+  }
+}

@@ -3,7 +3,7 @@
  * @Description:""
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-05-14 13:45:31
+ * @LastEditTime: 2024-05-15 09:21:59
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
@@ -24,6 +24,7 @@ import { getMomentDate } from '@/utils/utils';
 import MapCharts from './MapCharts';
 import FeedIndex from './feed/Index';
 import { mapParams } from './common';
+import Notification from './components/Notification'
 
 const { RangePicker } = DatePicker;
 const typeList = [
@@ -56,6 +57,7 @@ export default function Index() {
   const [isShowRight, setIsShowRight] = useState(true); //是否显示右边
   const [isShowBottom, setIsShowBottom] = useState(true); //是否显示下边
   const [isAmapVisible, setIsAmapVisible] = useState(false); //是否展示amap
+  const [isNotificationVisible, setIsNotificationVisible] = useState(false); //是否展示提示
   const [AMapParams, setAMapParams] = useState({
     ...mapParams,
   }); //amap所需参数 zoom   center
@@ -130,6 +132,9 @@ export default function Index() {
       id="fullScreenID"
       style={{ backgroundImage: `url(${IMAGE_PATH}/screen/screenBg.jpg)` }}
     >
+      {
+        isNotificationVisible?<Notification setActiveTab={setActiveTab} activeTab={activeTab} setIsNotificationVisible={setIsNotificationVisible}/>:''
+      }
       {addressModalVisible ? <AddressModal {...addressModalProps} /> : ''}
       <div
         className={styles.screenWarpHeader}
@@ -164,9 +169,10 @@ export default function Index() {
                   [styles.rightBoxItemSelect]: activeTab === item.value,
                 })}
                 key={item.value}
-                // onClick={() => {
-                //   setActiveTab(item.value);
-                // }}
+                onClick={() => {
+                  setActiveTab(item.value);
+                  setIsNotificationVisible(true)
+                }}
               >
                 <div className={styles.rightBoxItemLabel}>{item.label}</div>
               </div>
