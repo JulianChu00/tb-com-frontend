@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-04-25 14:47:53
+ * @LastEditTime: 2024-05-15 15:33:07
  */
 import env from './env';
 import dingEnv from './dingEnv';
@@ -3710,64 +3710,76 @@ export const coldTransportDisplayColumnsKH = [
 // 食品运输单显示列--装车
 export const coldTransportDisplayColumnsZC = [
   {
-    key: 'quyu',
+    key: 'logisticsArea',
     title: '区域',
     description: '',
     exportTitle: '区域',
   },
   {
-    key: 'cys',
+    key: 'carrierName',
     title: '承运商',
     description: '',
     exportTitle: '承运商',
   },
   {
-    key: 'a',
+    key: 'logisticsRoute',
     title: '路线',
     description: '',
     exportTitle: '路线',
   },
   {
-    key: 'carCode',
+    key: 'plateNumber',
     title: '车牌号',
     description: '',
     exportTitle: '车牌号',
   },
   {
-    key: 'chexing',
+    key: 'carTypeDesc',
     title: '车型',
     description: '',
     exportTitle: '车型',
   },
   {
-    key: 'sj',
+    key: 'driverStr',
     title: '司机+电话',
     description: '',
     exportTitle: '司机+电话',
   },
   {
-    key: 'xsdxx',
+    key: 'goodsList',
     title: '销售单信息',
     description: '',
     exportTitle: '销售单信息',
   },
   {
-    key: 'dhsj',
+    key: 'deliveryDate',
     title: '到货时间',
     description: '',
     exportTitle: '到货时间',
   },
   {
-    key: 'chengshi',
-    title: '城市',
-    description: '',
-    exportTitle: '城市',
-  },
-  {
-    key: 'aaa',
+    key: 'loadingRate',
     title: '装载重量(KG)/装载率',
     description: '',
     exportTitle: '装载重量(KG)/装载率',
+  },
+  {
+    key: 'signingTime',
+    title: '完成时间',
+    description: '',
+    exportTitle: '完成时间',
+  },
+  {
+    key: 'remark',
+    title: '备注',
+    description: '',
+    exportTitle: '备注',
+  },
+  {
+    key: 'state',
+    title: '状态',
+    description: '',
+    exportTitle: '状态',
   },
   {
     key: 'action',
