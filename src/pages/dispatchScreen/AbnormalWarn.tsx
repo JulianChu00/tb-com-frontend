@@ -74,10 +74,10 @@ function AbnormalWarn(props: any) {
   // 查询报警弹窗详情（也是地图异常车辆数据）
   const queryDataDetail = (data: any) => {
     getGpsAbnormalAlarmDetail({
-      // realTimeStart: data.realTimeStart,
-      // realTimeEnd: data.realTimeEnd,
-      realTimeStart: '2024-05-10 11:00:00',
-      realTimeEnd: '2024-05-13 11:30:00',
+      realTimeStart: data.realTimeStart,
+      realTimeEnd: data.realTimeEnd,
+      // realTimeStart: '2024-05-10 11:00:00',
+      // realTimeEnd: '2024-05-13 11:30:00',
     }).then((res: any) => {
       if (res.code === 200) {
         const {
