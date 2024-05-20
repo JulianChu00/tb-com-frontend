@@ -230,6 +230,10 @@ export default function OrderListManage(props: any) {
   // 查询列表
   const querDataList = () => {
     setLoading(true);
+    setInitTableData([]);
+    setTableData([]);
+    setPage(1);
+    setMaxPage(1);
     const queryParams = getQueryParams();
     mesTransportDeliveryList({ ...queryParams }).then((res: any) => {
       if (res.code === 200) {
