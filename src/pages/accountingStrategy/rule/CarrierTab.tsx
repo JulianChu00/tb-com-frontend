@@ -23,12 +23,34 @@ import AllRulesModal from './components/AllRulesModal';
 import lodash from 'lodash';
 import { getAllLevelLoadingFactory } from '@/services/Common';
 const { cloneDeep } = lodash;
-
+const editColumnsData = [
+  {
+    title: '尿素费',
+    value: 'ureaFeeValue',
+  },
+  {
+    title: '租赁费',
+    value: 'rentalFeeValue',
+  },
+  {
+    title: '里程单价',
+    value: 'mileageFeeValue',
+  },
+  {
+    title: '吨位单价',
+    value: 'tonnageFeeValue',
+  },
+  {
+    title: '计费开关',
+    value: 'billingSwitch',
+  },
+];
 export default function CarrierTab() {
   const tableRef = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
   const [loading, setLoading] = useState(false); //表格Loading
   const [tableData, setTableData] = useState<[]>([]); //表格数据
+  const [initTableData, setInitTableData] = useState<[]>([]); //原始表格数据
   // const [yData, setYData] = useState(300); //table 纵向滚动距离
   const [totalData, setTotalData] = useState(0); //表格总数
   const [orderTypeList, setOrderTypeList] = useState([]); // 业务类型下拉
@@ -106,6 +128,23 @@ export default function CarrierTab() {
 
   // 保存行
   const saveRecord = (row: any) => {
+    // 修改行的原始数据
+    const initRow = initTableData.find((it) => it.id === row.id);
+    const switchMap = {
+      1: '开启',
+      0: '关闭',
+    };
+    const auditContent = Object.keys(row).reduce((pre: any, cur: any) => {
+      if (row[cur] !== initRow[cur]) {
+        pre.push({
+          before: cur === 'billingSwitch' ? switchMap[initRow[cur]] : initRow[cur],
+          after: cur === 'billingSwitch' ? switchMap[row[cur]] : row[cur],
+          name: editColumnsData.find((it) => it.value === cur)?.title,
+        });
+      }
+      return pre;
+    }, []);
+    return;
     updateMainRules(row)
       .then((res: any) => {
         if (res.code !== 200) {
@@ -541,6 +580,7 @@ export default function CarrierTab() {
       .then((res: any) => {
         if (res.code == 200) {
           setTableData(res.rows);
+          setInitTableData(res.rows);
           setSourceTableData(res.rows);
           setTotalData(res.total);
         }

@@ -15,6 +15,9 @@ interface modalProps {
   KMSubsidyRulesModalVisible: boolean;
   setKMSubsidyRulesModalVisible: (val: boolean) => void;
 }
+
+               
+
 const KMSubsidyRulesModal: React.FC<modalProps> = (props) => {
   const columns = [
     {

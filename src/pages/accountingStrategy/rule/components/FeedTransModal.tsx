@@ -32,7 +32,28 @@ const QUERY_PARAMS = {
   loadingFarm: '',
   unloadingFarm: '',
 };
-
+const editColumnsData = [
+  {
+    title: '装货场名称',
+    value: 'loadingFactoryCode',
+  },
+  {
+    title: '卸货场名称',
+    value: 'unloadingFactoryCode',
+  },
+  {
+    title: '参考运距',
+    value: 'referMileage',
+  },
+  {
+    title: '结算价格',
+    value: 'unitPrice',
+  },
+  {
+    title: '备注说明',
+    value: 'calcDesc',
+  },
+];
 const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
   const { initialState } = useModel('@@initialState');
   const currentUser = initialState?.currentUser?.user;
@@ -320,7 +341,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
   };
 
   // 修改每行规则明细
-  const UpdateItemRule = (rowData: any) => {
+  const UpdateItemRule = (rowData: any, beforeData: any) => {
     const { carrierCode } = rowData;
     const carrier = carrierList.find((it) => it.id == carrierCode);
     const curRow = { ...rowData, carrierName: carrier?.carrierName || '' };
@@ -347,7 +368,39 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       curRow.unloadingFactoryCode = '-1';
     }
     if (isAdd) curRow.id = null;
+    // 对比data和row中不同的字段
+    const factoryCode = {
+      loadingFactoryCode: 'loadingFactoryName',
+      unloadingFactoryCode: 'unloadingFactoryName',
+    };
 
+    const auditContent = Object.keys(curRow).reduce((pre: any, cur: any) => {
+      if (curRow[cur] !== beforeData[cur]) {
+        pre.push({
+          before: ['loadingFactoryCode', 'unloadingFactoryCode'].includes(cur)
+            ? beforeData[factoryCode[cur]]
+            : beforeData[cur],
+          after: ['loadingFactoryCode', 'unloadingFactoryCode'].includes(cur)
+            ? extraParams[factoryCode[cur]]
+            : curRow[cur],
+          name: editColumnsData.find((it) => it.value === cur)?.title,
+        });
+      }
+      return pre;
+    }, []);
+    const new_tableData = tableData.map((item: any) => {
+      if (item.id === rowData.id) {
+        return {
+          ...rowData,
+          ...extraParams,
+          auditContent: JSON.stringify(auditContent),
+        };
+      } else {
+        return { ...item };
+      }
+    });
+    setTableData(new_tableData);
+    return;
     setLoading(true);
     updateItemRule(curRow)
       .then((res: any) => {
@@ -362,6 +415,14 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
         setLoading(false);
         message.error(err);
       });
+  };
+  const handleAudit = () => {
+    const new_tableData = tableData.filter((it) => it.auditContent);
+    const params = {
+      ...currentRow,
+      list: new_tableData,
+    };
+    console.log(params, 'params');
   };
   const delRow = (rowId: any) => {
     setLoading(true);
@@ -474,6 +535,9 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
               查询
             </Button>
           </Form.Item>
+          <Button type="primary" onClick={handleAudit}>
+            提交审核
+          </Button>
         </Form>
 
         <EditableProTable
@@ -500,7 +564,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
             editableKeys,
             actionRender: (row, config, defaultDom) => [defaultDom.save, defaultDom.cancel],
             onSave: async (rowKey, data, row) => {
-              UpdateItemRule(data);
+              UpdateItemRule(data, row);
             },
             onChange: setEditableRowKeys,
           }}

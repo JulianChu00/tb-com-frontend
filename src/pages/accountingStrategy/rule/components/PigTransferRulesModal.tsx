@@ -12,6 +12,48 @@ interface modalProps {
   pigTransferModal: boolean;
   setPigTransferTransModal: (val: boolean) => void;
 }
+const editColumnsData = [
+  {
+    title: '重车运输区间',
+    value: 'minValue',
+  },
+  {
+    title: '结算价格',
+    value: 'unitPrice',
+  },
+  {
+    title: '结算价格',
+    value: 'unitPrice',
+  },
+  {
+    title: '固定费',
+    value: 'fixedFee',
+  },
+  {
+    title: '扣减里程',
+    value: 'deductMileage',
+  },
+  {
+    title: '固定里程',
+    value: 'fixedMileage',
+  },
+  {
+    title: '24小时1次',
+    value: 'price24h1',
+  },
+  {
+    title: '24小时2次',
+    value: 'price24h2',
+  },
+  {
+    title: '24小时>=3次',
+    value: 'price24h3',
+  },
+  {
+    title: '备注说明',
+    value: 'calcDesc',
+  },
+];
 const PigTransferRulesModal: React.FC<modalProps> = (props) => {
   const [loading, setLoading] = useState(false);
   const [showFixMilleage, setShowFixMilleage] = useState(false);
@@ -325,7 +367,37 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
       });
   };
   // 修改每行规则明细
-  const UpdateItemRule = (rowData: any) => {
+  const UpdateItemRule = (rowData: any, beforeData: any) => {
+    // 对比data和row中不同的字段
+    const auditContent = Object.keys(rowData).reduce((pre: any, cur: any) => {
+      if (rowData[cur] !== beforeData[cur]) {
+        pre.push({
+          before: ['minValue', 'maxValue'].includes(cur)
+            ? `(${beforeData.minValue},${beforeData.maxValue}]`
+            : beforeData[cur],
+          after: ['minValue', 'maxValue'].includes(cur)
+            ? `(${rowData.minValue},${rowData.maxValue}]`
+            : rowData[cur],
+          name: editColumnsData.find((it) => it.value === cur)?.title,
+        });
+      }
+      return pre;
+    }, []);
+    // 过滤无效数据
+    const new_auditContent = auditContent.filter((it) => it.name);
+    console.log(new_auditContent, 'new_auditContent');
+    const new_tableData = tableData.map((item: any) => {
+      if (item.id === rowData.id) {
+        return {
+          ...rowData,
+          auditContent: JSON.stringify(auditContent),
+        };
+      } else {
+        return { ...item };
+      }
+    });
+    setTableData(new_tableData);
+    return;
     updateItemRule(rowData)
       .then((res: any) => {
         if (res.code !== 200) {
@@ -372,7 +444,8 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
             actionRender: (row, config, defaultDom) => [defaultDom.save, defaultDom.cancel],
             onSave: async (rowKey, data, row) => {
               merge(data, range);
-              UpdateItemRule(data);
+
+              UpdateItemRule(data, row);
             },
             onChange: setEditableRowKeys,
           }}

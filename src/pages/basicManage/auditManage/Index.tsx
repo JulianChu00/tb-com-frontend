@@ -13,9 +13,17 @@ import styles from './styles.less';
 import CarrierModal from './CarrierModal';
 import DriverModal from './DriverModal';
 import CarModal from './CarModal';
+import { getOwnRoleRegionList } from '@/services/Common';
+import RuleModal from './RuleModal';
 // import lodash from 'lodash';
 // const { cloneDeep } = lodash;
-
+const formatData = (data: string | any[]) => {
+  const obj = {};
+  for (let i = 0; i < data.length; i++) {
+    obj[data[i].deptId] = data[i].deptName;
+  }
+  return obj;
+};
 // 获取按钮权限
 const getBtnAuthority = (currentUserRole: any) => {
   const role = ['dqwljl', 'zbgl'];
@@ -30,6 +38,7 @@ export default function Index() {
   const { initialState } = useModel('@@initialState');
   const currentUser = initialState?.currentUser;
   const currentUserRole = currentUser.roles || [];
+  const [ruleModalVisible, setRuleModalVisible] = useState(false);
 
   const ref = useRef<ActionType>();
   const [form] = Form.useForm();
@@ -45,12 +54,22 @@ export default function Index() {
   const [driverModalVisible, setDriverModalVisible] = useState(false);
   const [editItem, setEditItem] = useState({}); // 当前详情项
   const [diffObj, setDiffObj] = useState({}); // 区别字段
+  const [deptList, setDeptList] = useState([]); //大区列表
 
   useEffect(() => {
     getAuditTypeOptions();
     getOptTypeOptions();
     getAuditStatusOptions();
+    getUserRegionList();
   }, []);
+  // 获取当前登录人对应角色大区列表
+  const getUserRegionList = () => {
+    getOwnRoleRegionList().then((res: any) => {
+      if (res.code == 200) {
+        setDeptList(res.data || []);
+      }
+    });
+  };
   const getAuditTypeOptions = () => {
     API.getAuditTargetTypeList('').then((res: any) => {
       if (res.code == 200) {
@@ -130,6 +149,8 @@ export default function Index() {
           contractEndTime ? getMomentDate(moment(contractEndTime).format('YYYY-MM-DD')) : '',
         ],
       });
+    } else if (auditTargetType === 7) {
+      setRuleModalVisible(true);
     }
   };
   const columns: ProColumns[] = [
@@ -140,6 +161,24 @@ export default function Index() {
       dataIndex: 'auditNo',
       key: 'auditNo',
       search: false,
+    },
+    {
+      title: '大区',
+      dataIndex: 'deptName',
+      key: 'deptIdListStr',
+      width: 100,
+      align: 'center',
+      hideInTable: true,
+      valueType: 'select',
+      valueEnum: formatData(deptList),
+      fieldProps: {
+        showSearch: true,
+        dropdownMatchSelectWidth: false,
+        autoClearSearchValue: true,
+        allowClear: false,
+        mode: 'multiple',
+        maxTagCount: 1,
+      },
     },
     {
       title: 'OA流水号',
@@ -155,7 +194,6 @@ export default function Index() {
       ellipsis: true,
       dataIndex: 'auditContent',
       key: 'auditContent',
-      search: false,
       renderText: (text: string, record: any) => {
         return (
           <span className={styles.viewDetail} onClick={() => viewDetail(record, '')}>
@@ -188,6 +226,13 @@ export default function Index() {
       valueType: 'select',
       valueEnum: formatOptios(auditTypeOptions),
       align: 'center',
+      fieldProps: {
+        dropdownMatchSelectWidth: false,
+        autoClearSearchValue: true,
+        allowClear: false,
+        mode: 'multiple',
+        maxTagCount: 2,
+      },
       renderText: (text: string, record: any) => {
         return <span>{formatOptios(auditTypeOptions)[record.auditTargetType]}</span>;
       },
@@ -352,11 +397,16 @@ export default function Index() {
     ...commonProps,
     carModalVisible,
   };
+  const ruleModalProps = {
+    ruleModalVisible,
+    setRuleModalVisible,
+  };
   return (
     <GridContent>
       {carrierModalVisible ? <CarrierModal {...carrierModalProps} /> : ''}
       {driverModalVisible ? <DriverModal {...driverModalProps} /> : ''}
       {carModalVisible ? <CarModal {...carModalProps} /> : ''}
+      {ruleModalVisible ? <RuleModal {...ruleModalProps} /> : ''}
       <ProTable
         columns={columns}
         loading={loading}
@@ -423,11 +473,11 @@ export default function Index() {
             submitNoName,
             auditStatus,
             approverTime,
+            deptIdListStr,
           } = params;
           const newParams = {
             pageNum: current,
             pageSize,
-            auditTargetType,
             optType,
             submitTimeStart: submitTime && submitTime.length ? submitTime[0] : '',
             submitTimeEnd: submitTime && submitTime.length ? submitTime[1] : '',
@@ -435,6 +485,8 @@ export default function Index() {
             auditStatus,
             approverTimeStart: approverTime && approverTime.length ? approverTime[0] : '',
             approverTimeEnd: approverTime && approverTime.length ? approverTime[1] : '',
+            deptIdListStr: deptIdListStr?.toString(),
+            auditTargetTypeS: auditTargetType?.toString(),
           };
           delete params.current;
           return API.queryAuditList(newParams);

@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-05-15 15:33:07
+ * @LastEditTime: 2024-05-16 08:31:57
  */
 import env from './env';
 import dingEnv from './dingEnv';
@@ -3572,7 +3572,6 @@ export const SETTLE_EXPORT_COLDKH = [
   '区域',
   '运输单号',
   '装运单号',
-  // '销售代表+电话',
   'SAP销售单号',
   '客户姓名(卸货顺序由下至上)',
   '货物信息',
@@ -3587,6 +3586,17 @@ export const SETTLE_EXPORT_COLDKH = [
   '调度员',
   '备注',
   '状态',
+  '异常上报附件',
+  '提交附件',
+  '装运单-异常上报附件',
+  '装运单-提交附件',
+  '装运单-附件',
+  '客户-异常上报附件',
+  '进场码表图',
+  '结束码表图',
+  '轨迹图',
+  '垫付过路费图',
+  '其他费用图',
 ];
 // 食品运输单显示列--客户
 export const coldTransportDisplayColumnsKH = [
@@ -3720,6 +3730,12 @@ export const coldTransportDisplayColumnsZC = [
     title: '承运商',
     description: '',
     exportTitle: '承运商',
+  },
+  {
+    key: 'salesOrderNo',
+    title: 'SAP销售单号',
+    description: '',
+    exportTitle: 'SAP销售单号',
   },
   {
     key: 'logisticsRoute',

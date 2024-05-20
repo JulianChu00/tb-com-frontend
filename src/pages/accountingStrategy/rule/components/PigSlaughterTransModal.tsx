@@ -11,6 +11,28 @@ interface modalProps {
   pigSlaughterTransModal: boolean;
   setPigSlaughterTransModal: (val: boolean) => void;
 }
+const editColumnsData = [
+  {
+    title: '运输区间',
+    value: 'minValue',
+  },
+  {
+    title: '运费单价',
+    value: 'unitPrice',
+  },
+  {
+    title: '重车运费单价',
+    value: 'heavyFreightUnitPrice',
+  },
+  {
+    title: '固定费',
+    value: 'fixedFee',
+  },
+  {
+    title: '备注说明',
+    value: 'calcDesc',
+  },
+];
 const PigSlaughterTransModalRulesModal: React.FC<modalProps> = (props) => {
   const [loading, setLoading] = useState(false);
   const [tableData, setTableData] = useState([]);
@@ -233,7 +255,38 @@ const PigSlaughterTransModalRulesModal: React.FC<modalProps> = (props) => {
       });
   };
   // 修改每行规则明细
-  const UpdateItemRule = (rowData: any) => {
+  const UpdateItemRule = (rowData: any, beforeData: any) => {
+    // 对比data和row中不同的字段
+    const auditContent = Object.keys(rowData).reduce((pre: any, cur: any) => {
+      if (rowData[cur] !== beforeData[cur]) {
+        pre.push({
+          before: ['minValue', 'maxValue'].includes(cur)
+            ? `(${beforeData.minValue},${beforeData.maxValue}]`
+            : beforeData[cur],
+          after: ['minValue', 'maxValue'].includes(cur)
+            ? `(${rowData.minValue},${rowData.maxValue}]`
+            : rowData[cur],
+          name: editColumnsData.find((it) => it.value === cur)?.title,
+        });
+      }
+      return pre;
+    }, []);
+    // 过滤无效数据
+    const new_auditContent = auditContent.filter((it) => it.name);
+    console.log(new_auditContent, 'new_auditContent');
+    const new_tableData = tableData.map((item: any) => {
+      if (item.id === rowData.id) {
+        return {
+          ...rowData,
+          auditContent: JSON.stringify(auditContent),
+        };
+      } else {
+        return { ...item };
+      }
+    });
+    setTableData(new_tableData);
+    return;
+
     setLoading(true);
     updateItemRule(rowData)
       .then((res: any) => {
@@ -249,6 +302,14 @@ const PigSlaughterTransModalRulesModal: React.FC<modalProps> = (props) => {
         message.error(err);
       });
   };
+  const handleAudit = () => {
+    const new_tableData = tableData.filter((it) => it.auditContent);
+    const params = {
+      ...currentRow,
+      list: new_tableData,
+    };
+    console.log(params, 'params');
+  };
   useEffect(() => {
     queryDetail();
   }, []);
@@ -261,11 +322,16 @@ const PigSlaughterTransModalRulesModal: React.FC<modalProps> = (props) => {
         onCancel={handleCancel}
         footer={null}
       >
-        <div style={{ marginBottom: '10px' }}>
-          <Button disabled>新增一行</Button>
-          <span style={{ color: 'red', fontSize: '12px', marginLeft: '20px' }}>
-            *注意：此处新增或删除后，会对里程运费结算有影响，请注意！！！
-          </span>
+        <div style={{ marginBottom: '10px', display: 'flex', justifyContent: 'space-between' }}>
+          <div>
+            <Button disabled>新增一行</Button>
+            <span style={{ color: 'red', fontSize: '12px', marginLeft: '20px' }}>
+              *注意：此处新增或删除后，会对里程运费结算有影响，请注意！！！
+            </span>
+          </div>
+          <Button type="primary" onClick={handleAudit}>
+            提交审核
+          </Button>
         </div>
         <EditableProTable
           style={{ width: '100%', overflow: 'auto' }}
@@ -283,7 +349,7 @@ const PigSlaughterTransModalRulesModal: React.FC<modalProps> = (props) => {
             actionRender: (row, config, defaultDom) => [defaultDom.save, defaultDom.cancel],
             onSave: async (rowKey, data, row) => {
               merge(data, range);
-              UpdateItemRule(data);
+              UpdateItemRule(data, row);
             },
             onChange: setEditableRowKeys,
           }}

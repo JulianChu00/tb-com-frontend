@@ -951,7 +951,7 @@ export default function OrderListManage(props: any) {
       key: 'salesOrderNo',
       dataIndex: 'salesOrderNo',
       formItemProps: { label: '销售单号' },
-      hideInTable: true,
+      hideInTable: hideColumns('salesOrderNo'),
       width: 120,
       ellipsis: true,
       order: 8,
@@ -971,23 +971,7 @@ export default function OrderListManage(props: any) {
         return <span style={{ fontSize: 12 }}>{getFormatDate(record.orderDate)}</span>;
       },
     },
-    {
-      title: '到货时间',
-      key: 'deliveryDate',
-      dataIndex: 'deliveryDate',
-      fieldProps: {
-        ranges: { ...DATE_RANGE },
-        showTime: { format: 'HH:mm:ss' },
-      },
-      order: 5,
-      width: 150,
-      ellipsis: true,
-      hideInTable: hideColumns('deliveryDate'),
-      valueType: 'dateTimeRange',
-      render: (text: any, record: any) => {
-        return <span style={{ fontSize: 12 }}>{getFormatDate(record.deliveryDate)}</span>;
-      },
-    },
+
     {
       title: '承运商',
       key: 'carrierName',
@@ -1088,7 +1072,29 @@ export default function OrderListManage(props: any) {
         return <GoodsPanel goodsList={goodsList} index={index} />;
       },
     },
+    {
+      title: '到货日期',
+      key: 'deliveryDate',
+      dataIndex: 'deliveryDate',
+      fieldProps: {
+        ranges: { ...DATE_RANGE },
+        showTime: { format: 'HH:mm:ss' },
+      },
+      formItemProps: { label: '到货时间' },
 
+      order: 5,
+      width: 150,
+      ellipsis: true,
+      hideInTable: hideColumns('deliveryDate'),
+      valueType: 'dateTimeRange',
+      render: (text: any, record: any) => {
+        return (
+          <span style={{ fontSize: 12 }}>
+            {record.deliveryDate ? moment(record.deliveryDate).format('YYYY-MM-DD') : ''}
+          </span>
+        );
+      },
+    },
     {
       title: '装载重量(KG)/装载率',
       key: 'loadingRate',
@@ -1101,7 +1107,8 @@ export default function OrderListManage(props: any) {
         return (
           <>
             <div style={{ cursor: 'pointer', color: '#2586FF' }}>
-              {record.grossWeight || 0}/{record.loadingRate ? `${record.loadingRate}%` : 0}
+              {record.salesWeight || 0}/
+              {record.salesLoadingRate ? `${record.salesLoadingRate}%` : 0}
             </div>
             <div
               style={{ cursor: 'pointer', color: '#2586FF' }}
@@ -1109,7 +1116,7 @@ export default function OrderListManage(props: any) {
                 toCarDetail(record.carId);
               }}
             >
-              {!record.grossWeight ? '点击维护吨位' : ''}
+              {!record.salesWeight ? '点击维护吨位' : ''}
             </div>
           </>
         );
@@ -1229,16 +1236,17 @@ export default function OrderListManage(props: any) {
   ];
 
   const downLoadData = () => {
-    const targetItem = coldTransportDisplayColumnsKH.filter((val: any) =>
-      targetKeys.includes(val.key),
-    );
-    const new_list = differenceWith(SETTLE_EXPORT_COLDKH, targetItem, (arrVal: any, othVal: any) =>
-      othVal.exportTitle.split(',').some((it: any) => it === arrVal),
-    );
+    // 5.2版本 导出用一个模板 不自定义列
+    // const targetItem = coldTransportDisplayColumnsKH.filter((val: any) =>
+    //   targetKeys.includes(val.key),
+    // );
+    // const new_list = differenceWith(SETTLE_EXPORT_COLDKH, targetItem, (arrVal: any, othVal: any) =>
+    //   othVal.exportTitle.split(',').some((it: any) => it === arrVal),
+    // );
 
     setExportLoading(true);
     const queryParams = getQueryParams();
-    queryParams.columnList = new_list;
+    queryParams.columnList = SETTLE_EXPORT_COLDKH;
     const userInfo = JSON.parse(sessionStorage.getItem('userInfo') || '{}');
     exportData(
       '/logistics/mesTransportDelivery/exportList',

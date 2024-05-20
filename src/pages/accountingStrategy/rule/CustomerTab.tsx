@@ -3,7 +3,7 @@
  * @Description:计费规则-客户结算规则
  * @Autor: zsf
  * @Date: 2022-12-01 13:32:32
- * @LastEditTime: 2023-05-11 15:26:32
+ * @LastEditTime: 2024-05-17 15:07:17
  */
 
 import React, { useEffect, useState, useRef } from 'react';
@@ -34,11 +34,47 @@ import SecondPigSlaughterRulesTransModal from './components/SecondPigSlaughterTr
 import PigSlaughterTransModalRulesModal from './components/PigSlaughterTransModal';
 import FixedCarModal from './components/FixedCarModal';
 import AllRulesModalCopy from './components/AllRulesModalCopy';
-
+import UploadModal from './components/UploadModal';
+// 编辑数据
+const editColumnsData = [
+  {
+    title: '调车费',
+    value: 'shuntingFeeValue',
+  },
+  {
+    title: '放空费',
+    value: 'ventingFeeValue',
+  },
+  {
+    title: '空车费',
+    value: 'emptyFeeValue',
+  },
+  {
+    title: '尿素费',
+    value: 'ureaFeeValue',
+  },
+  {
+    title: '里程/吨位运费',
+    value: 'mileageFeeDesc',
+  },
+  {
+    title: '租赁费',
+    value: 'rentalFeeValue',
+  },
+  {
+    title: '里程单价',
+    value: 'mileageFeeValue',
+  },
+  {
+    title: '计费开关',
+    value: 'billingSwitch',
+  },
+];
 export default function CustomerTab() {
   const tableRef = useRef<ActionType>();
   const [allRuleVisible, setAllRuleVisible] = useState(false);
   const [tableData, setTableData] = useState([]); //表格数据
+  const [initTableData, setInitTableData] = useState([]); //表格数据
   const [totalData, setTotalData] = useState(0); //表格总数
   const [yData, setYData] = useState(300); //table 纵向滚动距离
   const [loading, setLoading] = useState(false);
@@ -57,12 +93,13 @@ export default function CustomerTab() {
   const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场下拉
   const [feeSwitchparams, setFeeSwitchparams] = useState({});
   const [queryParams, setQueryParams] = useState({});
-
+  const [uploadVisible, setUpdateVisible] = useState(false);
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
     pageNum: 1,
     pageSize: 20,
   });
+  const [submitData, setSubmitData] = useState(null); //提交审核的数据
   // 获取字典
   const getListByDict = () => {
     const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
@@ -132,6 +169,7 @@ export default function CustomerTab() {
         const list = get(res, 'rows', []);
         const data = getRowSpanData(list, 'deptName', 'orderTypeDesc');
         setTableData(data);
+        setInitTableData(data);
         setTotalData(res.total);
         editableKeys.forEach((val) => tableRef?.current?.cancelEditable(val));
       })
@@ -208,7 +246,7 @@ export default function CustomerTab() {
     }
   };
   // 计费开关操作
-  const switchChange = () => {
+  const switchChange = (record: any) => {
     setLoading(true);
     updateFeeSwitch(feeSwitchparams)
       .then((res: any) => {
@@ -227,7 +265,31 @@ export default function CustomerTab() {
         message.error(err);
       });
   };
+  // 保存后提交审核
+  const handleSave = (otherParams: any) => {
+    console.log(submitData, otherParams, 212121);
+  };
   const UpdateMainRules = (rowData: any) => {
+    const { auditContent } = rowData;
+    const params = {
+      ...rowData,
+      auditContent: JSON.stringify(auditContent),
+    };
+    setUpdateVisible(true);
+    setSubmitData(params);
+    console.log(params, 'params');
+    const newTableData = tableData.map((item) => {
+      if (item.id === rowData.id) {
+        return {
+          ...rowData,
+        };
+      } else {
+        return {
+          ...item,
+        };
+      }
+    });
+    return;
     setLoading(true);
     updateMainRules(rowData)
       .then((res: any) => {
@@ -687,26 +749,37 @@ export default function CustomerTab() {
           return <span>-</span>;
         }
         return (
-          <Popconfirm
-            title={`确定${tableData[index].billingSwitch == 1 ? '关闭' : '开启'}计费开关吗?`}
-            onConfirm={() => {
-              switchChange(record);
+          <Switch
+            checkedChildren="开启"
+            unCheckedChildren="关闭"
+            checked={record.billingSwitch == 1}
+            onClick={(checked) => {
+              setFeeSwitchparams({
+                billingSwitch: checked ? 1 : 0,
+                ruleCode: record.ruleCode,
+              });
             }}
-            okText="确定"
-            cancelText="取消"
-          >
-            <Switch
-              checkedChildren="开启"
-              unCheckedChildren="关闭"
-              checked={tableData[index].billingSwitch == 1}
-              onClick={(checked) => {
-                setFeeSwitchparams({
-                  billingSwitch: checked ? 1 : 0,
-                  ruleCode: record.ruleCode,
-                });
-              }}
-            />
-          </Popconfirm>
+          />
+          // <Popconfirm
+          //   title={`确定${tableData[index].billingSwitch == 1 ? '关闭' : '开启'}计费开关吗?`}
+          //   onConfirm={() => {
+          //     switchChange(record);
+          //   }}
+          //   okText="确定"
+          //   cancelText="取消"
+          // >
+          //   <Switch
+          //     checkedChildren="开启"
+          //     unCheckedChildren="关闭"
+          //     checked={tableData[index].billingSwitch == 1}
+          //     onClick={(checked) => {
+          //       setFeeSwitchparams({
+          //         billingSwitch: checked ? 1 : 0,
+          //         ruleCode: record.ruleCode,
+          //       });
+          //     }}
+          //   />
+          // </Popconfirm>
         );
       },
       render: (text, record) => {
@@ -714,26 +787,39 @@ export default function CustomerTab() {
           return <span>-</span>;
         }
         return (
-          <Popconfirm
-            title={`确定${record.billingSwitch == 1 ? '关闭' : '开启'}计费开关吗?`}
-            onConfirm={() => {
-              switchChange(record);
+          <Switch
+            disabled={true}
+            checkedChildren="开启"
+            unCheckedChildren="关闭"
+            checked={record.billingSwitch == 1}
+            onClick={(checked) => {
+              setFeeSwitchparams({
+                billingSwitch: checked ? 1 : 0,
+                ruleCode: record.ruleCode,
+              });
             }}
-            okText="确定"
-            cancelText="取消"
-          >
-            <Switch
-              checkedChildren="开启"
-              unCheckedChildren="关闭"
-              checked={record.billingSwitch == 1}
-              onClick={(checked) => {
-                setFeeSwitchparams({
-                  billingSwitch: checked ? 1 : 0,
-                  ruleCode: record.ruleCode,
-                });
-              }}
-            />
-          </Popconfirm>
+          />
+          // <Popconfirm
+          //   title={`确定${record.billingSwitch == 1 ? '关闭' : '开启'}计费开关吗?`}
+          //   onConfirm={() => {
+          //     switchChange(record);
+
+          //   }}
+          //   okText="确定"
+          //   cancelText="取消"
+          // >
+          //   <Switch
+          //     checkedChildren="开启"
+          //     unCheckedChildren="关闭"
+          //     checked={record.billingSwitch == 1}
+          //     onClick={(checked) => {
+          //       setFeeSwitchparams({
+          //         billingSwitch: checked ? 1 : 0,
+          //         ruleCode: record.ruleCode,
+          //       });
+          //     }}
+          //   />
+          // </Popconfirm>
         );
       },
     },
@@ -803,8 +889,14 @@ export default function CustomerTab() {
     allRuleVisible,
     setAllRuleVisible,
   };
+  const uploadModalProps = {
+    uploadVisible,
+    setUpdateVisible,
+    handleSave,
+  };
   return (
     <GridContent>
+      {uploadVisible ? <UploadModal {...uploadModalProps} /> : ''}
       {allRuleVisible ? <AllRulesModalCopy {...AllRulesModalCopyProps} /> : ''}
       {fixedFeeModalVisible ? <FixedFeeModal {...FixedFeeModalProps} /> : ''}
       {feeDescriptionModalVisible ? <FeeDescriptionModal {...FeeDescriptionModalProps} /> : ''}
@@ -866,7 +958,24 @@ export default function CustomerTab() {
           editableKeys,
           actionRender: (row, config, defaultDom) => [defaultDom.save, defaultDom.cancel],
           onSave: async (rowKey, data, row) => {
-            UpdateMainRules({ ...data, billingSwitch: row.billingSwitch });
+            const switchMap = {
+              1: '开启',
+              0: '关闭',
+            };
+            // 对比data和row中不同的字段
+            const auditContent = Object.keys(data).reduce((pre: any, cur: any) => {
+              if (data[cur] !== row[cur]) {
+                // pre.push(cur);
+                pre.push({
+                  before: cur === 'billingSwitch' ? switchMap[row[cur]] : row[cur],
+                  after: cur === 'billingSwitch' ? switchMap[feeSwitchparams[cur]] : data[cur],
+                  name: editColumnsData.find((it) => it.value === cur)?.title,
+                });
+              }
+              return pre;
+            }, []);
+            // 更新数据
+            UpdateMainRules({ ...data, billingSwitch: row.billingSwitch, auditContent });
           },
           onChange: setEditableRowKeys,
         }}
