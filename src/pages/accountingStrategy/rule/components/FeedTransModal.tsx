@@ -12,7 +12,11 @@ import {
   Input,
 } from 'antd';
 import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
-import { deleteRowById, queryItemListForFarmByFeeCode, updateItemRule } from '@/services/Rules';
+import {
+  deleteRowById,
+  queryItemListForFarmByFeeCode,
+  updateRuleItemApply,
+} from '@/services/Rules';
 import type { ActionType } from '@ant-design/pro-components';
 import { EditableProTable } from '@ant-design/pro-components';
 import { cloneDeep, merge } from 'lodash';
@@ -20,6 +24,7 @@ import { useModel } from 'umi';
 import CustomCascader from '@/components/CascaderCustom';
 import { getCarrierList } from '@/services/Basic';
 import { getFullPath } from '@/utils/utils';
+import UploadModal from './UploadModal';
 
 interface modalProps {
   currentRow: object;
@@ -61,9 +66,13 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
   const actionRef = useRef<ActionType>();
   const [loading, setLoading] = useState(false);
   const [tableData, setTableData] = useState([]);
+  const [initTableData, setInitTableData] = useState([]);
   const [totalData, setTotalData] = useState(0); //表格总数
   const [extraParams, setExtraParams] = useState({});
   const [editableKeys, setEditableRowKeys] = useState<React.Key[]>(() => []);
+  const [uploadVisible, setUpdateVisible] = useState(false);
+  const [submitData, setSubmitData] = useState({}); //提交审核的数据
+
   const {
     feedTransModal,
     setFeedTransModal,
@@ -332,6 +341,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
           };
         });
         setTableData(newData);
+        setInitTableData(newData);
         setTotalData(res.data.length);
       })
       .catch((err) => {
@@ -340,8 +350,47 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       });
   };
 
+  const handleSave = (otherParams: any) => {
+    const { param } = submitData;
+    const newParam = param.map((item:any) => {
+      const { id, ...rest } = item;
+      if (typeof id === 'string' && id.includes('add')) {
+        return {
+          ...rest,
+        };
+      }else{
+        return {
+          ...item
+        }
+      }
+    });
+    const newParams = {
+      ...submitData,
+      ...otherParams,
+      param:newParam
+
+    };
+    setLoading(true);
+    updateRuleItemApply(newParams)
+      .then((res: any) => {
+        setLoading(false);
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        message.success('提交审核成功');
+
+        queryDetail(queryParams);
+        handleCancel();
+      })
+      .catch((err: any) => {
+        setLoading(false);
+        message.error(err);
+      });
+  };
   // 修改每行规则明细
-  const UpdateItemRule = (rowData: any, beforeData: any) => {
+  const UpdateItemRule = (rowData: any) => {
+    const beforeData = initTableData.find((it) => it.id === rowData.id);
     const { carrierCode } = rowData;
     const carrier = carrierList.find((it) => it.id == carrierCode);
     const curRow = { ...rowData, carrierName: carrier?.carrierName || '' };
@@ -367,14 +416,13 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
     if (curRow.unloadingFactoryCode.includes('_add')) {
       curRow.unloadingFactoryCode = '-1';
     }
-    if (isAdd) curRow.id = null;
     // 对比data和row中不同的字段
     const factoryCode = {
       loadingFactoryCode: 'loadingFactoryName',
       unloadingFactoryCode: 'unloadingFactoryName',
     };
 
-    const auditContent = Object.keys(curRow).reduce((pre: any, cur: any) => {
+    const contents = Object.keys(curRow).reduce((pre: any, cur: any) => {
       if (curRow[cur] !== beforeData[cur]) {
         pre.push({
           before: ['loadingFactoryCode', 'unloadingFactoryCode'].includes(cur)
@@ -389,40 +437,48 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       return pre;
     }, []);
     const new_tableData = tableData.map((item: any) => {
-      if (item.id === rowData.id) {
+      if (item.id === curRow.id) {
+        const new_content = contents.filter((it) => it.name);
         return {
-          ...rowData,
+          ...curRow,
           ...extraParams,
-          auditContent: JSON.stringify(auditContent),
+          contents: new_content && new_content.length ? new_content : null,
         };
       } else {
         return { ...item };
       }
     });
+
     setTableData(new_tableData);
-    return;
-    setLoading(true);
-    updateItemRule(curRow)
-      .then((res: any) => {
-        setLoading(false);
-        if (res.code !== 200) {
-          message.error(res.msg);
-          return;
-        }
-        queryDetail(queryParams);
-      })
-      .catch((err: any) => {
-        setLoading(false);
-        message.error(err);
-      });
   };
+
   const handleAudit = () => {
-    const new_tableData = tableData.filter((it) => it.auditContent);
+    if (actionRef?.current?.editableKeys.length) {
+      message.error('请先保存修改');
+      return;
+    }
+    // 比较tableData和initTableData是否值一样
+    if (JSON.stringify(tableData) === JSON.stringify(initTableData)) {
+      message.info('无需提交审核');
+      return;
+    }
+    const new_tableData = tableData.filter((it) => it.contents);
+    // 用new_tableData过滤initTableData
+    const old_tableData = initTableData.filter((item: any) => {
+      const item2 = new_tableData.find((it) => it.id === item.id);
+      if (item2 && item2.contents) {
+        return true;
+      } else {
+        return false;
+      }
+    });
     const params = {
-      ...currentRow,
-      list: new_tableData,
+      title: `${currentRow.deptName}-${currentRow.orderTypeDesc}(里程运费结算规则详情（饲料运输）)`,
+      oldParam: old_tableData,
+      param: new_tableData,
     };
-    console.log(params, 'params');
+    setUpdateVisible(true);
+    setSubmitData(params);
   };
   const delRow = (rowId: any) => {
     setLoading(true);
@@ -471,8 +527,15 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
     });
     queryDetail(QUERY_PARAMS);
   };
+  const uploadModalProps = {
+    uploadVisible,
+    setUpdateVisible,
+    handleSave,
+  };
   return (
     <>
+      {uploadVisible ? <UploadModal {...uploadModalProps} /> : ''}
+
       <Modal
         width={'80%'}
         title="里程运费结算规则详情（饲料运输）"
@@ -535,7 +598,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
               查询
             </Button>
           </Form.Item>
-          <Button type="primary" onClick={handleAudit}>
+          <Button type="primary" onClick={handleAudit} disabled={loading} loading={loading}>
             提交审核
           </Button>
         </Form>
@@ -564,7 +627,8 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
             editableKeys,
             actionRender: (row, config, defaultDom) => [defaultDom.save, defaultDom.cancel],
             onSave: async (rowKey, data, row) => {
-              UpdateItemRule(data, row);
+              const { index, ...rest } = data;
+              UpdateItemRule(rest);
             },
             onChange: setEditableRowKeys,
           }}

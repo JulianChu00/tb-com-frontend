@@ -3,7 +3,7 @@
  * @Description: 所有业务类型规则
  * @Autor: zsf
  * @Date: 2023-02-27 11:03:19
- * @LastEditTime: 2023-03-13 08:28:21
+ * @LastEditTime: 2024-05-21 17:10:51
  */
 
 import React, { useState, useEffect } from 'react';
@@ -15,12 +15,44 @@ import {
   deleteSettleRuleByRuleCode,
   add4CarrierPlateNumber,
   update4CarrierPlateNumber,
+  update4CarrierPlateNumberApply,
+  add4CarrierPlateNumberApply,
 } from '@/services/Rules';
 import { getCarList } from '@/services/Basic';
 import KMSubsidyRulesModal from './KMSubsidyRulesModal';
+import UploadModal from './UploadModal';
 
 const { Search } = Input;
-
+const editColumnsData = [
+  {
+    title: '车牌号',
+    value: 'plateNumber',
+  },
+  {
+    title: '尿素费',
+    value: 'ureaFeeValue',
+  },
+  {
+    title: '公里补贴费(元/KM)',
+    value: 'subsidyFeeValue',
+  },
+  {
+    title: '租赁费(包月)',
+    value: 'rentalFeeValue',
+  },
+  {
+    title: '里程单价(元/KM)',
+    value: 'mileageFeeValue',
+  },
+  {
+    title: '吨位单价(元/吨)',
+    value: 'tonnageFeeValue',
+  },
+  {
+    title: '备注说明',
+    value: 'calcRuleDesc',
+  },
+];
 export default function AllRulesModal(props: any) {
   const { allRuleVisible, currentRow, setAllRuleVisible } = props;
   const [tableData, setTableData] = useState([]);
@@ -31,6 +63,9 @@ export default function AllRulesModal(props: any) {
   const [allPlateNumber, setAllPlateNumber] = useState([]); // 所有车牌号
   const [selectRow, setSelectRow] = useState({});
   const [KMSubsidyRulesModalVisible, setKMSubsidyRulesModalVisible] = useState(false); // 公里补贴结算规则详情弹窗
+  const [sourceTableData, setSourceTableData] = useState([]);
+  const [uploadVisible, setUpdateVisible] = useState(false);
+  const [submitData, setSubmitData] = useState({}); //提交审核的数据
 
   // 查询参数
   const [queryParams, setQueryParams] = useState({
@@ -63,6 +98,7 @@ export default function AllRulesModal(props: any) {
       .then((res: any) => {
         if (res.code == 200) {
           setTableData(res.rows);
+          setSourceTableData(res.rows);
           setTotal(res.total || 0);
         }
       })
@@ -179,17 +215,41 @@ export default function AllRulesModal(props: any) {
       message.warning('车牌号、尿素费、租赁费、里程单价、吨位单价不能为空！');
       return;
     }
-
-    if (typeof row.id === 'string' && row.id.includes('add')) {
-      delete row.id;
-      handleCreate(row);
-      return;
-    }
-    update4CarrierPlateNumber(row)
+    const beforeData = sourceTableData.find((it) => it.id === row.id) || {};
+    const contents = Object.keys(row).reduce((pre: any, cur: any) => {
+      if (row[cur] !== beforeData[cur]) {
+        pre.push({
+          before:beforeData[cur],
+          after:row[cur],
+          name: editColumnsData.find((it) => it.value === cur)?.title,
+        });
+      }
+      return pre;
+    }, []);
+    const new_tableData = tableData.map((item: any) => {
+      if (item.id === row.id) {
+        const new_content = contents.filter((it) => it.name);
+        return {
+          ...row,
+          isEditing: false,
+          contents: new_content && new_content.length ? new_content : null,
+        };
+      } else {
+        return { ...item };
+      }
+    });
+    setTableData(new_tableData);
+  
+  };
+  const handleCreate = (params: any) => {
+    if (!params.param.length) return;
+    setLoading(true);
+    add4CarrierPlateNumberApply(params)
       .then((res: any) => {
+        setLoading(false);
         if (res.code == 200) {
-          handleUpdateRow(row, 'isEditing', false);
-          queryData(queryParams);
+          handleCancel();
+          message.success('新增数据提交审核成功');
         } else {
           message.error(res.msg || '系统错误，请稍后重试');
         }
@@ -198,14 +258,16 @@ export default function AllRulesModal(props: any) {
         message.error('系统错误，请稍后重试');
       });
   };
-  const handleCreate = (row: any) => {
-    add4CarrierPlateNumber(row)
+  const handleEdit = (params: any) => {
+    if (!params.param.length) return;
+    setLoading(true);
+    update4CarrierPlateNumberApply(params)
       .then((res: any) => {
+        setLoading(false);
         if (res.code == 200) {
-          handleUpdateRow(row, 'isEditing', false);
-          queryData(queryParams);
+          handleCancel();
+          message.success('修改数据提交审核成功');
         } else {
-          handleUpdateRow(row, 'id', 'add' + Date.now());
           message.error(res.msg || '系统错误，请稍后重试');
         }
       })
@@ -449,6 +511,60 @@ export default function AllRulesModal(props: any) {
       },
     },
   ];
+  const handleAudit = () => {
+    // tableData中是否有数据正在编辑中
+    const isEditingData = tableData.filter((item) => item.isEditing);
+    if (isEditingData.length) {
+      message.error('请先保存修改');
+      return;
+    }
+    // 比较tableData和initTableData是否值一样
+    if (JSON.stringify(tableData) === JSON.stringify(sourceTableData)) {
+      message.info('无需提交审核');
+      return;
+    }
+    const new_tableData = tableData.filter((it) => it.contents);
+    // 用new_tableData过滤initTableData
+    const old_tableData = sourceTableData.filter((item: any) => {
+      const item2 = new_tableData.find((it) => it.id === item.id);
+      if (item2 && item2.contents) {
+        return true;
+      } else {
+        return false;
+      }
+    });
+    const params = {
+      title: `${currentRow.deptName}-指定车辆结算规则详情(物流公司对承运商结算车辆)`,
+      oldParam: old_tableData,
+      param: new_tableData,
+    };
+    setUpdateVisible(true);
+    setSubmitData(params);
+  };
+  const handleSave = (otherParams: any) => {
+    const { param } = submitData;
+    const addParam =
+      param.filter((it) => typeof it.id === 'string' && it.id.includes('add') > -1) || [];
+    const editParam = param.filter((it) => typeof it.id === 'number') || [];
+    const addParams = {
+      ...submitData,
+      ...otherParams,
+      oldParam:[],
+      param: addParam.map((item) => {
+        const { id, ...rest } = item;
+        return {
+          ...rest,
+        };
+      }),
+    };
+    const editParams = {
+      ...submitData,
+      ...otherParams,
+      param: editParam,
+    };
+    handleCreate(addParams);
+    handleEdit(editParams);
+  };
   // 固定费用计费项
   const FixedFeeModalProps = {
     currentRow: selectItem,
@@ -462,10 +578,16 @@ export default function AllRulesModal(props: any) {
     setKMSubsidyRulesModalVisible,
     formType: 'allRules',
   };
+  const uploadModalProps = {
+    uploadVisible,
+    setUpdateVisible,
+    handleSave,
+  };
   return (
     <>
       {fixedFeeModalVisible ? <FixedFeeModal {...FixedFeeModalProps} /> : ''}
       {KMSubsidyRulesModalVisible ? <KMSubsidyRulesModal {...KMSubsidyRulesModalProps} /> : ''}
+      {uploadVisible ? <UploadModal {...uploadModalProps} /> : ''}
 
       <Modal
         width={'80%'}
@@ -475,14 +597,17 @@ export default function AllRulesModal(props: any) {
         footer={null}
       >
         <div style={{ marginBottom: '10px', display: 'flex', justifyContent: 'space-between' }}>
-          <div>
+          <Space>
             <Button type="primary" onClick={addRow}>
               新增一行
             </Button>
             <span style={{ color: 'red', fontSize: '12px', marginLeft: '20px' }}>
               *注意：此处新增或删除后，会对结算有影响，请注意！！！
             </span>
-          </div>
+            <Button type="primary" onClick={handleAudit}>
+              提交审核
+            </Button>
+          </Space>
           <div>
             <Search placeholder="输入车牌号查询" onSearch={handleSearch} enterButton="查询" />
           </div>

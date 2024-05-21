@@ -149,8 +149,11 @@ export default function Index() {
           contractEndTime ? getMomentDate(moment(contractEndTime).format('YYYY-MM-DD')) : '',
         ],
       });
-    } else if (auditTargetType === 7) {
+    } else if (auditTargetType === 7 || auditTargetType === 9) {
       setRuleModalVisible(true);
+      setEditItem({
+        ...jsonObject,
+      });
     }
   };
   const columns: ProColumns[] = [
@@ -211,6 +214,9 @@ export default function Index() {
       search: false,
       align: 'center',
       renderText: (text: string, record: any) => {
+        if ([7, 8, 9].includes(record.auditTargetType)) {
+          return '-';
+        }
         return (
           <span className={styles.viewDetail} onClick={() => viewDetail(record, 'old')}>
             查看
@@ -398,6 +404,7 @@ export default function Index() {
     carModalVisible,
   };
   const ruleModalProps = {
+    ...commonProps,
     ruleModalVisible,
     setRuleModalVisible,
   };

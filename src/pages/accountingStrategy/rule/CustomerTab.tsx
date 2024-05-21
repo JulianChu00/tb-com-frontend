@@ -3,7 +3,7 @@
  * @Description:计费规则-客户结算规则
  * @Autor: zsf
  * @Date: 2022-12-01 13:32:32
- * @LastEditTime: 2024-05-17 15:07:17
+ * @LastEditTime: 2024-05-21 11:28:14
  */
 
 import React, { useEffect, useState, useRef } from 'react';
@@ -23,7 +23,12 @@ import lodash, { get } from 'lodash';
 const { cloneDeep } = lodash;
 
 import PaginationIndex from '@/pages/expense/components/PaginationIndex';
-import { getAllSettleRule, updateFeeSwitch, updateMainRules } from '@/services/Rules';
+import {
+  getAllSettleRule,
+  updateFeeSwitch,
+  updateMainRules,
+  updateSettleRuleApply,
+} from '@/services/Rules';
 import { getAllL3DeptList } from '@/services/System';
 import { getAllLevelLoadingFactory, getOwnRoleRegionList } from '@/services/Common';
 import FixedFeeModal from './components/FixedFeeModal';
@@ -267,17 +272,48 @@ export default function CustomerTab() {
   };
   // 保存后提交审核
   const handleSave = (otherParams: any) => {
-    console.log(submitData, otherParams, 212121);
+    const newParams = {
+      ...submitData,
+      ...otherParams,
+    };
+    setLoading(true);
+    updateSettleRuleApply(newParams)
+      .then((res: any) => {
+        setLoading(false);
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        message.success('提交审核成功');
+
+        queryDataList();
+        setUpdateVisible(false);
+      })
+      .catch((err: any) => {
+        setLoading(false);
+        message.error(err);
+      });
   };
   const UpdateMainRules = (rowData: any) => {
-    const { auditContent } = rowData;
+    const initRow = initTableData.find((it) => it.id === rowData.id);
+
+    if (JSON.stringify(initRow) === JSON.stringify(rowData)) {
+      message.info('无需提交审核');
+      return;
+    }
+    const { contents } = rowData;
     const params = {
-      ...rowData,
-      auditContent: JSON.stringify(auditContent),
+      title: `${rowData.deptName}-${rowData.orderTypeDesc}-中心对大区结算规则`,
+      oldParam: [{ ...initRow }],
+      param: [
+        {
+          ...rowData,
+          contents: contents,
+        },
+      ],
     };
     setUpdateVisible(true);
     setSubmitData(params);
-    console.log(params, 'params');
     const newTableData = tableData.map((item) => {
       if (item.id === rowData.id) {
         return {
@@ -289,23 +325,7 @@ export default function CustomerTab() {
         };
       }
     });
-    return;
-    setLoading(true);
-    updateMainRules(rowData)
-      .then((res: any) => {
-        setLoading(false);
-        if (res.code !== 200) {
-          message.error(res.msg);
-          return;
-        }
-        const newTableData = cloneDeep(tableData);
-        newTableData.splice(rowData.index, 1, rowData);
-        setTableData(newTableData);
-      })
-      .catch((err: any) => {
-        setLoading(false);
-        message.error(err);
-      });
+    setTableData(newTableData);
   };
   const columns: any = [
     {
@@ -963,7 +983,7 @@ export default function CustomerTab() {
               0: '关闭',
             };
             // 对比data和row中不同的字段
-            const auditContent = Object.keys(data).reduce((pre: any, cur: any) => {
+            const contents = Object.keys(data).reduce((pre: any, cur: any) => {
               if (data[cur] !== row[cur]) {
                 // pre.push(cur);
                 pre.push({
@@ -974,8 +994,14 @@ export default function CustomerTab() {
               }
               return pre;
             }, []);
+            const new_auditContent = contents.filter((it) => it.name);
+            const { index, ...rest } = data;
             // 更新数据
-            UpdateMainRules({ ...data, billingSwitch: row.billingSwitch, auditContent });
+            UpdateMainRules({
+              ...rest,
+              contents: new_auditContent,
+              billingSwitch: row.billingSwitch,
+            });
           },
           onChange: setEditableRowKeys,
         }}

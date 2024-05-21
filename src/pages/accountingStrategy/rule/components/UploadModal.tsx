@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-05-17 10:02:02
- * @LastEditTime: 2024-05-17 10:45:43
+ * @LastEditTime: 2024-05-21 16:12:44
  */
 import { UploadOutlined } from '@ant-design/icons';
 import { Modal, Form, Upload, Button, message, Input } from 'antd';
@@ -14,17 +14,27 @@ import styles from '@/pages/commonStyle.less';
 const { TextArea } = Input;
 const accept = '.jpg,.png,.docx,.ppt,.xls,.xlsx';
 export default function UploadModal(props: any) {
-  const { uploadVisible, setUpdateVisible,handleSave } = props;
+  const { uploadVisible, setUpdateVisible, handleSave } = props;
   const [form] = Form.useForm();
   const [importLoading, setImportLoading] = useState(false);
+  const [uploadedFileList, setUploadedFileList] = useState([]);
 
   const handleCancel = () => {
     setUpdateVisible(false);
   };
   const onFinish = (values: any) => {
-    handleSave(values)
+    const { fileList, remark } = values;
+    handleSave({
+      files: fileList.map((item) => {
+        return {
+          fileName: item.name,
+          fileId: item.response?.data?.[0]?.id || item.uid,
+        };
+      }),
+      remark,
+    });
+    setUpdateVisible(false);
   };
-
 
   const normFile = (e: any) => {
     if (Array.isArray(e)) {
@@ -34,13 +44,18 @@ export default function UploadModal(props: any) {
   };
   const options = {
     beforeUpload: (file) => {
-      console.log(file);
-      return false;
+      const isLt50M = file.size / 1024 / 1024 < 50;
+      if (!isLt50M) {
+        message.error('图片大小不超过50M!');
+      }
+      return isLt50M;
     },
-    name: 'file',
+    name: 'files',
     listType: 'text',
-    maxCount: 1,
+    maxCount: 10,
     accept,
+    fileList: uploadedFileList,
+    action: '/fileStorage/batchUploadFileId',
   };
   return (
     <Modal

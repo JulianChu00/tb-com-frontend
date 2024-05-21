@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import lodash from 'lodash';
 const { cloneDeep } = lodash;
-import { Modal, Button, message, Table, Input } from 'antd';
+import { Modal, Button, message, Table, Input, Space } from 'antd';
 import { EditableProTable } from '@ant-design/pro-components';
 import styles from '@/pages/commonStyle.less';
 import { queryCalcListByRuleCode, updateMainRowDescRules } from '@/services/Rules';
@@ -148,9 +148,14 @@ const FeeDescriptionModal: React.FC<modalProps> = (props) => {
         onCancel={handleCancel}
         footer={null}
       >
-        <Button disabled style={{ marginBottom: '10px' }}>
-          新增一行
-        </Button>
+        <Space>
+          <Button disabled style={{ marginBottom: '10px' }}>
+            新增一行
+          </Button>
+          {/* <Button type="primary" onClick={handleAudit}  style={{ marginBottom: '10px' }}>
+            提交审核
+          </Button> */}
+        </Space>
         <EditableProTable
           className={styles.proTable}
           columns={columns}

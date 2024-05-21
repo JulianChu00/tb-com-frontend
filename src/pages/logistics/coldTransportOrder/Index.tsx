@@ -734,11 +734,11 @@ export default function OrderListManage(props: any) {
       },
     },
     {
-      title: '调度员',
+      title: '操作员',
       key: 'dispatcher',
       dataIndex: 'dispatcher',
       search: false,
-      width: 150,
+      width: 90,
       ellipsis: true,
       hideInTable: hideColumns('dispatcher'),
     },
@@ -828,7 +828,7 @@ export default function OrderListManage(props: any) {
       dataIndex: 'state',
       hideInTable: hideColumns('state'),
       search: false,
-      width: 100,
+      width: 80,
       ellipsis: true,
       render: (text: string, record: any) => {
         return (
@@ -1241,16 +1241,16 @@ export default function OrderListManage(props: any) {
 
   const downLoadData = () => {
     // 5.2版本 导出用一个模板 不自定义列
-    // const targetItem = coldTransportDisplayColumnsKH.filter((val: any) =>
-    //   targetKeys.includes(val.key),
-    // );
-    // const new_list = differenceWith(SETTLE_EXPORT_COLDKH, targetItem, (arrVal: any, othVal: any) =>
-    //   othVal.exportTitle.split(',').some((it: any) => it === arrVal),
-    // );
+    const targetItem = coldTransportDisplayColumnsKH.filter((val: any) =>
+      targetKeys.includes(val.key),
+    );
+    const new_list = differenceWith(SETTLE_EXPORT_COLDKH, targetItem, (arrVal: any, othVal: any) =>
+      othVal.exportTitle.split(',').some((it: any) => it === arrVal),
+    );
 
     setExportLoading(true);
     const queryParams = getQueryParams();
-    queryParams.columnList = SETTLE_EXPORT_COLDKH;
+    queryParams.columnList = new_list;
     const userInfo = JSON.parse(sessionStorage.getItem('userInfo') || '{}');
     exportData(
       '/logistics/mesTransportDelivery/exportList',
@@ -1330,8 +1330,6 @@ export default function OrderListManage(props: any) {
     setUpdateVisible,
     querDataList,
   };
-  console.log(tableData, 'tableData');
-  console.log(displayColumns, 'displayColumns');
 
   // 动态设置antd protable表格高度
   return (
@@ -1396,10 +1394,10 @@ export default function OrderListManage(props: any) {
         pagination={false}
         headerTitle={
           <Space>
-            <Radio.Group value={showType} buttonStyle="solid" onChange={handleSelectRadio}>
+            {/* <Radio.Group value={showType} buttonStyle="solid" onChange={handleSelectRadio}>
               <Radio.Button value="1">按客户显示</Radio.Button>
               <Radio.Button value="2">按装车显示</Radio.Button>
-            </Radio.Group>
+            </Radio.Group> */}
             <Button onClick={handleUpdateData}>更新数据</Button>
             <Button type="primary" onClick={handleSave}>
               保存数据

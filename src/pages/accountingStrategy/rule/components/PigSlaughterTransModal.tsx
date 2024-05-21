@@ -3,9 +3,11 @@ import { Modal, Button, message, Table, InputNumber } from 'antd';
 // import ProTable from '@ant-design/pro-table';
 import styles from '@/pages/commonStyle.less';
 import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
-import { queryItemListByFeeCode, updateItemRule } from '@/services/Rules';
+import { queryItemListByFeeCode, updateItemRule, updateRuleItemApply } from '@/services/Rules';
 import { EditableProTable } from '@ant-design/pro-components';
 import { cloneDeep, merge } from 'lodash';
+import UploadModal from './UploadModal';
+
 interface modalProps {
   currentRow: object;
   pigSlaughterTransModal: boolean;
@@ -40,6 +42,9 @@ const PigSlaughterTransModalRulesModal: React.FC<modalProps> = (props) => {
   const [range, setRange] = useState({ minValue: undefined, maxValue: undefined });
   const [hideInTable, setHideInTable] = useState(false);
   const { pigSlaughterTransModal, setPigSlaughterTransModal, currentRow } = props;
+  const [uploadVisible, setUpdateVisible] = useState(false);
+  const [submitData, setSubmitData] = useState(null); //提交审核的数据
+  const [initTableData, setInitTableData] = useState([]);
 
   const columns = [
     {
@@ -70,7 +75,7 @@ const PigSlaughterTransModalRulesModal: React.FC<modalProps> = (props) => {
               min={0}
               defaultValue={record.minValue}
               onChange={(value: any) => {
-                setRange({ ...range, minValue: value });
+                handleSetRange(record.id, value, 'minValue');
               }}
             />
             <span>-</span>
@@ -80,7 +85,7 @@ const PigSlaughterTransModalRulesModal: React.FC<modalProps> = (props) => {
               min={0}
               defaultValue={record.maxValue}
               onChange={(value: any) => {
-                setRange({ ...range, maxValue: value });
+                handleSetRange(record.id, value, 'maxValue');
               }}
             />
           </div>
@@ -220,6 +225,19 @@ const PigSlaughterTransModalRulesModal: React.FC<modalProps> = (props) => {
     },
   ];
 
+  const handleSetRange = (id: any, value: any, name: string) => {
+    const new_tableData = tableData.map((item: any) => {
+      if (item.id === id) {
+        return {
+          ...item,
+          [name]: value,
+        };
+      } else {
+        return { ...item };
+      }
+    });
+    setTableData(new_tableData);
+  };
   const handleCancel = () => {
     setPigSlaughterTransModal(false);
   };
@@ -243,6 +261,7 @@ const PigSlaughterTransModalRulesModal: React.FC<modalProps> = (props) => {
           return;
         }
         setTableData(res.data);
+        setInitTableData(res.data);
         // 如果列表数据中重车单价全部无值(null或undefined)，则不展示重车单价列，以全程单价为准
         const isHideHeavy = res.data.some(
           (val: any) => (val.heavyFreightUnitPrice ?? 'none') != 'none',
@@ -255,9 +274,11 @@ const PigSlaughterTransModalRulesModal: React.FC<modalProps> = (props) => {
       });
   };
   // 修改每行规则明细
-  const UpdateItemRule = (rowData: any, beforeData: any) => {
+  const UpdateItemRule = (rowData: any) => {
+    const beforeData = initTableData.find((it) => it.id === rowData.id);
+
     // 对比data和row中不同的字段
-    const auditContent = Object.keys(rowData).reduce((pre: any, cur: any) => {
+    const contents = Object.keys(rowData).reduce((pre: any, cur: any) => {
       if (rowData[cur] !== beforeData[cur]) {
         pre.push({
           before: ['minValue', 'maxValue'].includes(cur)
@@ -272,49 +293,83 @@ const PigSlaughterTransModalRulesModal: React.FC<modalProps> = (props) => {
       return pre;
     }, []);
     // 过滤无效数据
-    const new_auditContent = auditContent.filter((it) => it.name);
-    console.log(new_auditContent, 'new_auditContent');
+    const new_auditContent = contents.filter((it) => it.name);
     const new_tableData = tableData.map((item: any) => {
       if (item.id === rowData.id) {
         return {
           ...rowData,
-          auditContent: JSON.stringify(auditContent),
+          contents: new_auditContent,
         };
       } else {
         return { ...item };
       }
     });
     setTableData(new_tableData);
-    return;
+  };
+  const handleAudit = () => {
+    if (editableKeys.length) {
+      message.error('请先保存修改');
+      return;
+    }
+    // 比较tableData和initTableData是否值一样
+    if (JSON.stringify(tableData) === JSON.stringify(initTableData)) {
+      message.info('无需提交审核');
+      return;
+    }
+    const new_tableData = tableData.filter((it) => it.contents);
+    // 用new_tableData过滤initTableData
+    const old_tableData = initTableData.filter((item: any) => {
+      const item2 = new_tableData.find((it) => it.id === item.id);
+      if (item2 && item2.contents) {
+        return true;
+      } else {
+        return false;
+      }
+    });
+    const params = {
+      title: `${currentRow.deptName}-${currentRow.orderTypeDesc}(里程运费结算规则详情（送宰）)`,
+      oldParam: old_tableData,
+      param: new_tableData,
+    };
+    setUpdateVisible(true);
+    setSubmitData(params);
+  };
+  useEffect(() => {
+    queryDetail();
+  }, []);
+  const handleSave = (otherParams: any) => {
+    const newParams = {
+      ...submitData,
+      ...otherParams,
+    };
 
     setLoading(true);
-    updateItemRule(rowData)
+    updateRuleItemApply(newParams)
       .then((res: any) => {
         setLoading(false);
         if (res.code !== 200) {
           message.error(res.msg);
           return;
         }
+        message.success('提交审核成功');
+
         queryDetail();
+        handleCancel();
       })
       .catch((err: any) => {
         setLoading(false);
         message.error(err);
       });
   };
-  const handleAudit = () => {
-    const new_tableData = tableData.filter((it) => it.auditContent);
-    const params = {
-      ...currentRow,
-      list: new_tableData,
-    };
-    console.log(params, 'params');
+  const uploadModalProps = {
+    uploadVisible,
+    setUpdateVisible,
+    handleSave,
   };
-  useEffect(() => {
-    queryDetail();
-  }, []);
   return (
     <>
+      {uploadVisible ? <UploadModal {...uploadModalProps} /> : ''}
+
       <Modal
         width={'80%'}
         title="里程运费结算规则详情（送宰）"
@@ -322,7 +377,7 @@ const PigSlaughterTransModalRulesModal: React.FC<modalProps> = (props) => {
         onCancel={handleCancel}
         footer={null}
       >
-        <div style={{ marginBottom: '10px', display: 'flex', justifyContent: 'space-between' }}>
+        <div style={{ marginBottom: '10px', display: 'flex' }}>
           <div>
             <Button disabled>新增一行</Button>
             <span style={{ color: 'red', fontSize: '12px', marginLeft: '20px' }}>
@@ -348,8 +403,8 @@ const PigSlaughterTransModalRulesModal: React.FC<modalProps> = (props) => {
             editableKeys,
             actionRender: (row, config, defaultDom) => [defaultDom.save, defaultDom.cancel],
             onSave: async (rowKey, data, row) => {
-              merge(data, range);
-              UpdateItemRule(data, row);
+              const { index, ...rest } = data;
+              UpdateItemRule(rest);
             },
             onChange: setEditableRowKeys,
           }}

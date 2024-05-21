@@ -222,7 +222,7 @@ export default function AllRulesModalCopy(props: any) {
   return (
     <Modal
       width={'80%'}
-      title="指定车辆结算规则详情(物流公司对承运商结算车辆)"
+      title="指定车辆结算规则详情(物流公司对承运商结算车辆)22"
       visible={allRuleVisible}
       onCancel={handleCancel}
       footer={null}

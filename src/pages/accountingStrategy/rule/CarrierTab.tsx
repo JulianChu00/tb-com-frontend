@@ -13,7 +13,12 @@ import {
   MessageOutlined,
 } from '@ant-design/icons';
 import styles from './ruleStyle.less';
-import { getAllSettleRule, updateFeeSwitch, updateMainRules } from '@/services/Rules';
+import {
+  getAllSettleRule,
+  updateFeeSwitch,
+  updateMainRules,
+  updateSettleRuleApply,
+} from '@/services/Rules';
 import KMSubsidyRulesModal from './components/KMSubsidyRulesModal';
 import FixedFeeModal from './components/FixedFeeModal';
 import FeeDescriptionModal from './components/FeeDescriptionModal';
@@ -22,6 +27,8 @@ import CarModal from './components/CarModal';
 import AllRulesModal from './components/AllRulesModal';
 import lodash from 'lodash';
 import { getAllLevelLoadingFactory } from '@/services/Common';
+import UploadModal from './components/UploadModal';
+
 const { cloneDeep } = lodash;
 const editColumnsData = [
   {
@@ -73,6 +80,9 @@ export default function CarrierTab() {
     pageNum: 1,
     pageSize: 20,
   });
+  const [uploadVisible, setUpdateVisible] = useState(false);
+  const [submitData, setSubmitData] = useState(null); //提交审核的数据
+
   // 获取所有装卸货厂
   const getAllFactory = () => {
     getAllLevelLoadingFactory().then((res: any) => {
@@ -90,17 +100,16 @@ export default function CarrierTab() {
 
   // 更新行-通用方法
   const handleUpdateRow = (row: any, key: any, value: any) => {
-    const newData = { ...row };
-    const copyTable = [...tableData];
-    newData[key] = value;
-    let index: number = 0;
-    for (let i = 0; i < tableData.length; i++) {
-      if (row.id === tableData[i].id) {
-        index = i;
-        break;
+    const copyTable = tableData.map((item: any) => {
+      if (item.id === row.id) {
+        return {
+          ...item,
+          [key]: value,
+        };
+      } else {
+        return { ...item };
       }
-    }
-    copyTable.splice(index, 1, newData);
+    });
     setTableData(copyTable);
   };
   // 修改价格
@@ -134,7 +143,7 @@ export default function CarrierTab() {
       1: '开启',
       0: '关闭',
     };
-    const auditContent = Object.keys(row).reduce((pre: any, cur: any) => {
+    const contents = Object.keys(row).reduce((pre: any, cur: any) => {
       if (row[cur] !== initRow[cur]) {
         pre.push({
           before: cur === 'billingSwitch' ? switchMap[initRow[cur]] : initRow[cur],
@@ -144,19 +153,21 @@ export default function CarrierTab() {
       }
       return pre;
     }, []);
-    return;
-    updateMainRules(row)
-      .then((res: any) => {
-        if (res.code !== 200) {
-          message.error(res.msg);
-          return;
-        }
-        queryCarrierRuleList(pageParams);
-      })
-      .catch((err: any) => {
-        message.error(err);
-      });
-    // handleUpdateRow(row, 'isEditing', false);
+    const new_auditContent = contents.filter((it) => it.name);
+
+    const params = {
+      title: `${row.deptName}-${row.orderTypeDesc}-中心对承运商结算规则`,
+      oldParam: [{ ...initRow }],
+      param: [
+        {
+          ...row,
+          contents: new_auditContent,
+        },
+      ],
+    };
+    setSubmitData(params);
+    setUpdateVisible(true);
+    editRecord(row, false);
   };
   // 计费开关操作
   const switchChange = (row: any) => {
@@ -482,28 +493,39 @@ export default function CarrierTab() {
       align: 'center',
       search: false,
       readonly: '计费开关',
-      renderFormItem: (text, record) => {
-        if (record.carTypeDesc === '车牌号规则') return '-';
-        return (
-          <Switch
-            checkedChildren="开启"
-            unCheckedChildren="关闭"
-            defaultChecked={record.billingSwitch == 1}
-          />
-        );
-      },
+      // renderFormItem: (text, record) => {
+      //   if (record.carTypeDesc === '车牌号规则') return '-';
+      //   return (
+      //     <Switch
+      //       checkedChildren="开启"
+      //       unCheckedChildren="关闭"
+      //       defaultChecked={record.billingSwitch == 1}
+      //     />
+      //   );
+      // },
       render: (text: string, record: any) => {
         if (record.carTypeDesc === '车牌号规则') return '-';
-        return (
-          <Popconfirm
-            title={`确定${record.billingSwitch == 1 ? '关闭' : '开启'}计费开关吗?`}
-            onConfirm={() => {
-              switchChange(record);
-            }}
-            okText="确定"
-            cancelText="取消"
-          >
+        const { isEditing } = record;
+
+        if (isEditing) {
+          return (
             <Switch
+              checkedChildren="开启"
+              unCheckedChildren="关闭"
+              checked={record.billingSwitch == 1}
+              onClick={(checked) => {
+                handleUpdateRow(record, 'billingSwitch', checked ? 1 : 0);
+                // setFeeSwitchparams({
+                //   billingSwitch: checked ? 1 : 0,
+                //   ruleCode: record.ruleCode,
+                // });
+              }}
+            />
+          );
+        } else {
+          return (
+            <Switch
+              disabled
               checkedChildren="开启"
               unCheckedChildren="关闭"
               checked={record.billingSwitch == 1}
@@ -514,8 +536,30 @@ export default function CarrierTab() {
                 });
               }}
             />
-          </Popconfirm>
-        );
+          );
+        }
+        // return (
+        //   <Popconfirm
+        //     title={`确定${record.billingSwitch == 1 ? '关闭' : '开启'}计费开关吗?`}
+        //     onConfirm={() => {
+        //       switchChange(record);
+        //     }}
+        //     okText="确定"
+        //     cancelText="取消"
+        //   >
+        //     <Switch
+        //       checkedChildren="开启"
+        //       unCheckedChildren="关闭"
+        //       checked={record.billingSwitch == 1}
+        //       onClick={(checked) => {
+        //         setFeeSwitchparams({
+        //           billingSwitch: checked ? 1 : 0,
+        //           ruleCode: record.ruleCode,
+        //         });
+        //       }}
+        //     />
+        //   </Popconfirm>
+        // );
       },
     },
     {
@@ -617,6 +661,29 @@ export default function CarrierTab() {
     };
     return queryParams;
   };
+  // 保存后提交审核
+  const handleSave = (otherParams: any) => {
+    const newParams = {
+      ...submitData,
+      ...otherParams,
+    };
+    setLoading(true);
+    updateSettleRuleApply(newParams)
+      .then((res: any) => {
+        setLoading(false);
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        message.success('提交审核成功');
+        queryCarrierRuleList(pageParams);
+        setUpdateVisible(false);
+      })
+      .catch((err: any) => {
+        setLoading(false);
+        message.error(err);
+      });
+  };
   const KMSubsidyRulesModalProps = {
     currentRow,
     KMSubsidyRulesModalVisible,
@@ -648,9 +715,16 @@ export default function CarrierTab() {
     allRuleVisible,
     setAllRuleVisible,
   };
+  const uploadModalProps = {
+    uploadVisible,
+    setUpdateVisible,
+    handleSave,
+  };
 
   return (
     <GridContent>
+      {uploadVisible ? <UploadModal {...uploadModalProps} /> : ''}
+
       {KMSubsidyRulesModalVisible ? <KMSubsidyRulesModal {...KMSubsidyRulesModalProps} /> : ''}
       {fixedFeeModalVisible ? <FixedFeeModal {...FixedFeeModalProps} /> : ''}
       {feeDescriptionModalVisible ? <FeeDescriptionModal {...FeeDescriptionModalProps} /> : ''}
