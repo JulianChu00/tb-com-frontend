@@ -36,7 +36,7 @@ const getBtnAuthority = (currentUserRole: any) => {
 };
 
 export default function Index(props: any) {
-  const aduitOrder = _.get(props, 'location.query.aduitOrder', ''); //从通知里带过来的审批编号
+  const auditNo = _.get(props, 'location.query.auditNo', ''); //从通知里带过来的审批编号
   const { initialState } = useModel('@@initialState');
   const currentUser = initialState?.currentUser;
   const currentUserRole = currentUser.roles || [];
@@ -151,7 +151,7 @@ export default function Index(props: any) {
           contractEndTime ? getMomentDate(moment(contractEndTime).format('YYYY-MM-DD')) : '',
         ],
       });
-    } else if (auditTargetType === 7 || auditTargetType === 9) {
+    } else if ([7, 8, 9].includes(auditTargetType)) {
       setRuleModalVisible(true);
       setEditItem({
         ...jsonObject,
@@ -172,7 +172,6 @@ export default function Index(props: any) {
       dataIndex: 'deptName',
       key: 'deptIdListStr',
       width: 100,
-      align: 'center',
       hideInTable: true,
       valueType: 'select',
       valueEnum: formatData(deptList),
@@ -195,7 +194,7 @@ export default function Index(props: any) {
     },
     {
       title: '审核内容',
-      width: 160,
+      width: 170,
       ellipsis: true,
       dataIndex: 'auditContent',
       key: 'auditContent',
@@ -214,7 +213,6 @@ export default function Index(props: any) {
       dataIndex: 'auditContentDescOld',
       key: 'auditContentDescOld',
       search: false,
-      align: 'center',
       renderText: (text: string, record: any) => {
         if ([7, 8, 9].includes(record.auditTargetType)) {
           return '-';
@@ -228,12 +226,11 @@ export default function Index(props: any) {
     },
     {
       title: '审核类型',
-      width: 100,
+      width: 120,
       ellipsis: true,
       dataIndex: 'auditTargetType',
       valueType: 'select',
       valueEnum: formatOptios(auditTypeOptions),
-      align: 'center',
       fieldProps: {
         dropdownMatchSelectWidth: false,
         autoClearSearchValue: true,
@@ -252,14 +249,13 @@ export default function Index(props: any) {
       dataIndex: 'optType',
       valueType: 'select',
       valueEnum: formatOptios(optTypeOptions),
-      align: 'center',
       renderText: (text: string, record: any) => {
         return <span>{formatOptios(optTypeOptions)[record.optType]}</span>;
       },
     },
     {
       title: '所属大区',
-      width: 160,
+      width: 120,
       ellipsis: true,
       dataIndex: 'deptNames',
       key: 'deptNames',
@@ -267,20 +263,18 @@ export default function Index(props: any) {
     },
     {
       title: '提交人',
-      width: 160,
+      width: 140,
       ellipsis: true,
       dataIndex: 'submitNoName',
-      align: 'center',
       renderText: (text: string, record: any) => {
         return <span>{record.submitNoName}</span>;
       },
     },
     {
       title: '提交时间',
-      width: 170,
+      width: 160,
       ellipsis: true,
       dataIndex: 'submitTime',
-      align: 'center',
       valueType: 'dateRange',
       initialValue: [moment().startOf('month'), moment().endOf('month')],
       render: (text: any, record: any) => {
@@ -294,7 +288,6 @@ export default function Index(props: any) {
       dataIndex: 'auditStatus',
       valueType: 'select',
       valueEnum: formatOptios(auditStatusOptions),
-      align: 'center',
       renderText: (text: string, record: any) => {
         return (
           <span
@@ -312,6 +305,14 @@ export default function Index(props: any) {
       },
     },
     {
+      title: '异常原因',
+      width: 100,
+      ellipsis: true,
+      dataIndex: 'remark',
+      key: 'remark',
+      search: false,
+    },
+    {
       title: '审批人',
       width: 100,
       ellipsis: true,
@@ -321,10 +322,9 @@ export default function Index(props: any) {
     },
     {
       title: '审批时间',
-      width: 170,
+      width: 160,
       ellipsis: true,
       dataIndex: 'approverTime',
-      align: 'center',
       valueType: 'dateRange',
       render: (text: any, record: any) => {
         return <span>{getFormatDate(record.approverTime)}</span>;
@@ -488,6 +488,7 @@ export default function Index(props: any) {
             pageNum: current,
             pageSize,
             optType,
+            auditNo,
             submitTimeStart: submitTime && submitTime.length ? submitTime[0] : '',
             submitTimeEnd: submitTime && submitTime.length ? submitTime[1] : '',
             submitNoName,

@@ -49,7 +49,7 @@ const App: React.FC = (props: any) => {
       history.push({
         pathname: item.pathname,
         query: {
-          aduitOrder: item.bizId,
+          auditNo: item.bizId,
         },
       });
       return;

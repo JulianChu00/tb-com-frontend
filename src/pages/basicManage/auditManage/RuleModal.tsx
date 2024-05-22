@@ -3,14 +3,13 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-05-20 09:30:54
- * @LastEditTime: 2024-05-21 14:54:57
+ * @LastEditTime: 2024-05-22 16:18:14
  */
 import React from 'react';
 import { Row, Col, Modal } from 'antd';
 import { exportData, exportFile } from '@/utils/utils';
 export default function RuleModal(props: any) {
   const { ruleModalVisible, setRuleModalVisible, editItem } = props;
-  console.log(editItem, 'editItem');
   const handleCancel = () => {
     setRuleModalVisible(false);
   };
@@ -40,8 +39,8 @@ export default function RuleModal(props: any) {
           {editItem.param.map((detail: any, index: number) => {
             return (
               <Row>
-                <Col span={3}>第{index + 1}项：</Col>
-                <Col span={21}>
+                <Col span={4}>{detail.feeName ? detail.feeName : `第${index + 1}项`}：</Col>
+                <Col span={20}>
                   {detail.contents.map((it: any) => {
                     return (
                       <div>
