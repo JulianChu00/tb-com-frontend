@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Modal, Button, message, Table, Input, InputNumber } from 'antd';
+import { Modal, Button, message, Table, Input, InputNumber, Space } from 'antd';
 // import ProTable from '@ant-design/pro-table';
 import styles from '@/pages/commonStyle.less';
 import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
@@ -491,15 +491,15 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
       >
         {uploadVisible ? <UploadModal {...uploadModalProps} /> : ''}
 
-        <div style={{ marginBottom: '10px' }}>
+        <Space style={{ marginBottom: '10px' }}>
           <Button disabled>新增一行</Button>
-          <span style={{ color: 'red', fontSize: '12px', marginLeft: '20px' }}>
+          <span style={{ color: 'red', fontSize: '12px' }}>
             *注意：此处新增或删除后，会对里程运费结算有影响，请注意！！！按趟结算每次累加，例如：第一次2600，第二次400，第三次400
           </span>
           <Button type="primary" onClick={handleAudit} disabled={loading} loading={loading}>
             提交审核
           </Button>
-        </div>
+        </Space>
         <EditableProTable
           style={{ width: '100%', overflow: 'auto' }}
           columns={columns}

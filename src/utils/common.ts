@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-05-16 08:31:57
+ * @LastEditTime: 2024-05-22 10:35:30
  */
 import env from './env';
 import dingEnv from './dingEnv';
@@ -502,6 +502,21 @@ export const mapList = {
     handleText: '去处理',
     pathname: '/logistics/order/dispatch',
     query: { from: 'orderList' },
+  },
+  sys_settle_rule: {
+    message: '您所属大区有新的计费规则的修改申请，请点击查看详情！',
+    handleText: '去查看',
+    pathname: '/basic/audit',
+  },
+  sys_settle_item: {
+    message: '您所属大区有新的计费规则的修改申请，请点击查看详情！',
+    handleText: '去查看',
+    pathname: '/basic/audit',
+  },
+  sys_settle_fee: {
+    message: '您所属大区有新的计费规则的修改申请，请点击查看详情！',
+    handleText: '去查看',
+    pathname: '/basic/audit',
   },
 };
 /**关联菜单 */

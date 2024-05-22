@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-30 13:43:07
- * @LastEditTime: 2024-05-21 17:31:48
+ * @LastEditTime: 2024-05-22 09:18:01
  */
 /**
  * 计费规则
@@ -46,6 +46,10 @@ export const updateMainRowSwitchRulesApply = async (data: any) => {
 // 修改主规则每行费用说明
 export const updateMainRowDescRules = async (data: any) => {
   return await apiPost(`/logistics/settleRuleFixedFee/updateFixedFee`, data);
+};
+// 修改主规则每行费用说明
+export const updateMainRowDescRulesApply = async (data: any) => {
+  return await apiPost(`/logistics/settleRuleFixedFee/updateFixedFeeApply`, data);
 };
 // 明细项修改
 export const updateItemRule = async (data: any) => {

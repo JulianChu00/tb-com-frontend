@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Button, message, Space, Form, Popconfirm, Modal } from 'antd';
 import moment from 'moment';
 import { useModel } from 'umi';
+import _ from 'lodash';
 
 import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
@@ -34,7 +35,8 @@ const getBtnAuthority = (currentUserRole: any) => {
   return result.length;
 };
 
-export default function Index() {
+export default function Index(props: any) {
+  const aduitOrder = _.get(props, 'location.query.aduitOrder', ''); //从通知里带过来的审批编号
   const { initialState } = useModel('@@initialState');
   const currentUser = initialState?.currentUser;
   const currentUserRole = currentUser.roles || [];
