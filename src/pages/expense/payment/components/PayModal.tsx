@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-07-12 13:36:24
- * @LastEditTime: 2024-01-30 13:14:57
+ * @LastEditTime: 2024-05-23 13:44:55
  */
 import React, { useState } from 'react';
 import { Button, Form, Modal, message, Input, Space, InputNumber } from 'antd';
@@ -12,7 +12,7 @@ import styles from '../../expenseStyle.less';
 const { TextArea } = Input;
 export default function PayModal(props: any) {
   const { payModalVisible, setPayModalVisible, selectedRows, refreshData } = props;
-    const [btnLoading,setBtnLoading]=useState(false)
+  const [btnLoading, setBtnLoading] = useState(false);
   const handleOk = () => {
     handleCancel();
   };
@@ -31,16 +31,16 @@ export default function PayModal(props: any) {
       applyReason: newApplyReason,
       paymentInfoList: selectedRows,
     };
-    setBtnLoading(true)
+    setBtnLoading(true);
     createOAApply(params).then((res: any) => {
       if (res.code === 200) {
         message.success('提交OA申请成功');
         refreshData();
         handleCancel();
-        setBtnLoading(false)
+        setBtnLoading(false);
       } else {
         message.error(res.msg || '提交失败');
-        setBtnLoading(false)
+        setBtnLoading(false);
       }
     });
   };
@@ -94,9 +94,13 @@ export default function PayModal(props: any) {
         <Form.Item
           label="备注"
           name="sapVoucher"
-          rules={[{ required: true, message: '请输入附言' }]}
+          rules={[{ required: true, message: '请输入备注' }]}
         >
-          <TextArea placeholder="请输入备注，SAP凭证抬头" autoSize={{ minRows: 2, maxRows: 6 }} />
+          <TextArea
+            placeholder="请输入备注，SAP凭证抬头"
+            autoSize={{ minRows: 2, maxRows: 6 }}
+            maxLength={200}
+          />
         </Form.Item>
         <Form.Item
           label="申请事由"
@@ -106,7 +110,7 @@ export default function PayModal(props: any) {
           <TextArea
             placeholder="请输入申请事由"
             autoSize={{ minRows: 4, maxRows: 6 }}
-            maxLength={5000}
+            maxLength={1000}
             showCount
           />
         </Form.Item>

@@ -168,6 +168,7 @@ export default function OrderListManage(props: any) {
       plateNumber,
       deliveryOrderTime,
       salesman,
+      deliveryStatus,
       ...rest
     } = formParams;
     const params = {
@@ -183,6 +184,7 @@ export default function OrderListManage(props: any) {
         ? moment(deliveryOrderTime[1]).format('YYYY-MM-DD HH:mm:ss')
         : '',
       salesmanStr: salesman,
+      deliveryStatus,
       ...rest,
     };
 
@@ -782,6 +784,20 @@ export default function OrderListManage(props: any) {
       dataIndex: 'logisticsRoute',
       hideInTable: true,
       order: 2,
+      search: false,
+    },
+    {
+      title: '状态',
+      key: 'deliveryStatus',
+      dataIndex: 'deliveryStatus',
+      hideInTable: true,
+      order: 2,
+      valueType: 'select',
+      valueEnum: {
+        全部: { text: '全部' },
+        调度待确认: { text: '调度待确认' },
+        调度已确认: { text: '调度已确认' },
+      },
     },
     {
       title: '备注',

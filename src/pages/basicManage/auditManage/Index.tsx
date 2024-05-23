@@ -471,7 +471,7 @@ export default function Index(props: any) {
         search={{
           defaultCollapsed: false, //默认是否关闭 false:默认展开
         }}
-        request={(params) => {
+        request={async (params) => {
           setLoading(true);
           const {
             current,
@@ -499,7 +499,11 @@ export default function Index(props: any) {
             auditTargetTypeS: auditTargetType?.toString(),
           };
           delete params.current;
-          return API.queryAuditList(newParams);
+          let res = await API.queryAuditList(newParams);
+          if (auditNo && res.data && res.data.length) {
+            viewDetail(res.data[0], '');
+          }
+          return res;
         }}
         pagination={{ ...PAGE_PROPS }}
         /* pagination={{

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Modal, Button, message, Table, Input, InputNumber, Space } from 'antd';
+import { Modal, Button, message, Table, Input, InputNumber, Space, Tag } from 'antd';
 // import ProTable from '@ant-design/pro-table';
 import styles from '@/pages/commonStyle.less';
 import { EditOutlined, DeleteOutlined, ExclamationCircleOutlined } from '@ant-design/icons';
@@ -156,6 +156,14 @@ const KMSubsidyRulesModal: React.FC<modalProps> = (props) => {
       search: false,
       ellipsis: true,
       readonly: '审核状态',
+      render: (text: string, record: any) => {
+        const colorMap = {
+          审核中: 'orange',
+          已审核: '#87d068',
+          已驳回: 'red',
+        };
+        return <Tag color={colorMap[record.approvalStatus]}>{record.approvalStatus}</Tag>;
+      },
     },
     {
       title: '操作',

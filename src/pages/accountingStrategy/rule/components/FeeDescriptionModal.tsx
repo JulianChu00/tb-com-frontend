@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import lodash from 'lodash';
 const { cloneDeep } = lodash;
-import { Modal, Button, message, Table, Input, Space } from 'antd';
+import { Modal, Button, message, Table, Input, Space, Tag } from 'antd';
 import { EditableProTable } from '@ant-design/pro-components';
 import styles from '@/pages/commonStyle.less';
 import {
@@ -93,6 +93,14 @@ const FeeDescriptionModal: React.FC<modalProps> = (props) => {
       search: false,
       ellipsis: true,
       readonly: '审核状态',
+      render: (text: string, record: any) => {
+        const colorMap = {
+          审核中: 'orange',
+          已审核: '#87d068',
+          已驳回: 'red',
+        };
+        return <Tag color={colorMap[record.approvalStatus]}>{record.approvalStatus}</Tag>;
+      },
     },
     {
       title: '操作',

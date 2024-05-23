@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-05-09 09:16:37
- * @LastEditTime: 2024-05-23 08:37:15
+ * @LastEditTime: 2024-05-23 09:30:01
  */
 
 import { Menu, Space, Radio, Select, Button, notification, Badge } from 'antd';
@@ -50,6 +50,7 @@ const GlobalHeaderRight: React.FC = (props) => {
   const currentRoles = currentUser?.roles || [];
   // currentRoles中是否包含大区财务或者中心财务
   const isCW = currentRoles.filter((it: any) => it.roleKey.includes('cw')).length;
+
   // 通知类型
   const noticeType = [
     {

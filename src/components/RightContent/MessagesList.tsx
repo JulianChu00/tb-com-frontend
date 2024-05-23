@@ -1,5 +1,6 @@
 import { updateMsgStatus } from '@/services/System';
 import { mapList } from '@/utils/common';
+import { openNewRoute } from '@/utils/utils';
 import { RightOutlined } from '@ant-design/icons';
 import { Avatar, Button, Divider, Empty, List, notification, Skeleton, Space } from 'antd';
 import { merge } from 'lodash';
@@ -46,12 +47,13 @@ const App: React.FC = (props: any) => {
     notification.close('message');
     setShowOverlay(false);
     if (['sys_settle_fee', 'sys_settle_rule', 'sys_settle_item'].includes(noticeCode)) {
-      history.push({
-        pathname: item.pathname,
-        query: {
-          auditNo: item.bizId,
-        },
-      });
+      openNewRoute(`/#${item.pathname}?auditNo=${item.bizId}`);
+      // history.push({
+      //   pathname: item.pathname,
+      //   query: {
+      //     auditNo: item.bizId,
+      //   },
+      // });
       return;
     }
 
@@ -79,7 +81,6 @@ const App: React.FC = (props: any) => {
     }
   }, [data]);
 
-  console.log(list, 'list');
   return (
     <>
       {list?.length ? (
