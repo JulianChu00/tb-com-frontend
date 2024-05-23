@@ -1,25 +1,73 @@
-import React, { useState, useEffect } from 'react';
-import { Modal, Button, message, Table, Input, InputNumber } from 'antd';
+import React, { useState, useEffect, useRef } from 'react';
+import { Modal, Button, message, Table, Input, InputNumber, Space } from 'antd';
 // import ProTable from '@ant-design/pro-table';
 import styles from '@/pages/commonStyle.less';
 import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
-import { queryItemListByFeeCode, updateItemRule } from '@/services/Rules';
-import { EditableProTable } from '@ant-design/pro-components';
+import { queryItemListByFeeCode, updateItemRule, updateRuleItemApply } from '@/services/Rules';
+import { ActionType, EditableProTable } from '@ant-design/pro-components';
 import lodash, { cloneDeep } from 'lodash';
+import UploadModal from './UploadModal';
+
 const { merge } = lodash;
 interface modalProps {
   currentRow: object;
   pigTransferModal: boolean;
   setPigTransferTransModal: (val: boolean) => void;
 }
+const editColumnsData = [
+  {
+    title: '重车运输区间',
+    value: 'minValue',
+  },
+  {
+    title: '结算价格',
+    value: 'unitPrice',
+  },
+  {
+    title: '结算价格',
+    value: 'unitPrice',
+  },
+  {
+    title: '固定费',
+    value: 'fixedFee',
+  },
+  {
+    title: '扣减里程',
+    value: 'deductMileage',
+  },
+  {
+    title: '固定里程',
+    value: 'fixedMileage',
+  },
+  {
+    title: '24小时1次',
+    value: 'price24h1',
+  },
+  {
+    title: '24小时2次',
+    value: 'price24h2',
+  },
+  {
+    title: '24小时>=3次',
+    value: 'price24h3',
+  },
+  {
+    title: '备注说明',
+    value: 'calcDesc',
+  },
+];
 const PigTransferRulesModal: React.FC<modalProps> = (props) => {
   const [loading, setLoading] = useState(false);
   const [showFixMilleage, setShowFixMilleage] = useState(false);
   const [showFixFee, setShowFixFee] = useState(false);
   const [tableData, setTableData] = useState([]);
+  const [initTableData, setInitTableData] = useState([]);
   const [editableKeys, setEditableRowKeys] = useState<React.Key[]>(() => []);
   const [range, setRange] = useState({ minValue: undefined, maxValue: undefined });
   const { pigTransferModal, setPigTransferTransModal, currentRow } = props;
+  const [uploadVisible, setUpdateVisible] = useState(false);
+  const actionRef = useRef<ActionType>();
+  const [submitData, setSubmitData] = useState(null); //提交审核的数据
 
   const columns = [
     {
@@ -50,7 +98,7 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
               min={0}
               defaultValue={record.minValue}
               onChange={(value: any) => {
-                setRange({ ...range, minValue: value });
+                handleSetRange(record.id, value, 'minValue');
               }}
             />
             <span>-</span>
@@ -60,7 +108,7 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
               min={0}
               defaultValue={record.maxValue}
               onChange={(value: any) => {
-                setRange({ ...range, maxValue: value });
+                handleSetRange(record.id, value, 'maxValue');
               }}
             />
           </div>
@@ -270,6 +318,16 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
       },
     },
     {
+      title: '审核状态',
+      dataIndex: 'approvalStatus',
+      key: 'approvalStatus',
+      width: 100,
+      align: 'center',
+      search: false,
+      ellipsis: true,
+      readonly: '审核状态',
+    },
+    {
       title: '操作',
       dataIndex: 'action',
       key: 'action',
@@ -280,18 +338,36 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
       render: (text, record, _, action) => {
         return (
           <div style={{ color: '#1890ff', fontSize: '16px' }}>
-            <EditOutlined
-              style={{ cursor: 'pointer' }}
-              onClick={() => {
-                action?.startEditable?.(record.id);
-              }}
-            />
+            {record.approvalStatus === '审核中' ? (
+              ''
+            ) : (
+              <EditOutlined
+                style={{ cursor: 'pointer' }}
+                onClick={() => {
+                  action?.startEditable?.(record.id);
+                }}
+              />
+            )}
+
             <DeleteOutlined disabled style={{ marginLeft: '20px', cursor: 'no-drop' }} />
           </div>
         );
       },
     },
   ];
+  const handleSetRange = (id: any, value: any, name: string) => {
+    const new_tableData = tableData.map((item: any) => {
+      if (item.id === id) {
+        return {
+          ...item,
+          [name]: value,
+        };
+      } else {
+        return { ...item };
+      }
+    });
+    setTableData(new_tableData);
+  };
   const handleCancel = () => {
     setPigTransferTransModal(false);
   };
@@ -315,6 +391,7 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
           return;
         }
         setTableData(res.data);
+        setInitTableData(res.data);
         const calcImpl = res.data?.[0]?.calcImpl;
         setShowFixMilleage(calcImpl === 'ItemCalc3005LCYF6ServiceImpl');
         setShowFixFee(calcImpl === 'ItemCalc3005LCYF1ServiceImpl');
@@ -326,21 +403,98 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
   };
   // 修改每行规则明细
   const UpdateItemRule = (rowData: any) => {
-    updateItemRule(rowData)
+    const beforeData = initTableData.find((it) => it.id === rowData.id);
+
+    // 对比data和row中不同的字段
+    const contents = Object.keys(rowData).reduce((pre: any, cur: any) => {
+      if (rowData[cur] !== beforeData[cur]) {
+        pre.push({
+          before: ['minValue', 'maxValue'].includes(cur)
+            ? `(${beforeData.minValue},${beforeData.maxValue}]`
+            : beforeData[cur],
+          after: ['minValue', 'maxValue'].includes(cur)
+            ? `(${rowData.minValue},${rowData.maxValue}]`
+            : rowData[cur],
+          name: editColumnsData.find((it) => it.value === cur)?.title,
+        });
+      }
+      return pre;
+    }, []);
+
+    // 过滤无效数据
+    const new_auditContent = contents.filter((it) => it.name);
+    const new_tableData = tableData.map((item: any) => {
+      if (item.id === rowData.id) {
+        return {
+          ...rowData,
+          contents: new_auditContent,
+        };
+      } else {
+        return { ...item };
+      }
+    });
+    setTableData(new_tableData);
+  };
+  const handleAudit = () => {
+    if (actionRef?.current?.editableKeys.length) {
+      message.error('请先保存修改');
+      return;
+    }
+    // 比较tableData和initTableData是否值一样
+    if (JSON.stringify(tableData) === JSON.stringify(initTableData)) {
+      message.info('无需提交审核');
+      return;
+    }
+    const new_tableData = tableData.filter((it) => it.contents);
+    // 用new_tableData过滤initTableData
+    const old_tableData = initTableData.filter((item: any) => {
+      const item2 = new_tableData.find((it) => it.id === item.id);
+      if (item2 && item2.contents) {
+        return true;
+      } else {
+        return false;
+      }
+    });
+    const params = {
+      title: `${currentRow.deptName}-${currentRow.orderTypeDesc}(里程运费结算规则详情（生猪转运）)`,
+      oldParam: old_tableData,
+      param: new_tableData,
+    };
+    setUpdateVisible(true);
+    setSubmitData(params);
+  };
+  const handleSave = (otherParams: any) => {
+    const newParams = {
+      ...submitData,
+      ...otherParams,
+    };
+
+    setLoading(true);
+    updateRuleItemApply(newParams)
       .then((res: any) => {
+        setLoading(false);
         if (res.code !== 200) {
           message.error(res.msg);
           return;
         }
+        message.success('提交审核成功');
+
         queryDetail();
+        handleCancel();
       })
       .catch((err: any) => {
+        setLoading(false);
         message.error(err);
       });
   };
   useEffect(() => {
     queryDetail();
   }, []);
+  const uploadModalProps = {
+    uploadVisible,
+    setUpdateVisible,
+    handleSave,
+  };
   return (
     <>
       <Modal
@@ -350,15 +504,21 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
         onCancel={handleCancel}
         footer={null}
       >
-        <div style={{ marginBottom: '10px' }}>
+        {uploadVisible ? <UploadModal {...uploadModalProps} /> : ''}
+
+        <Space style={{ marginBottom: '10px' }}>
           <Button disabled>新增一行</Button>
-          <span style={{ color: 'red', fontSize: '12px', marginLeft: '20px' }}>
+          <span style={{ color: 'red', fontSize: '12px' }}>
             *注意：此处新增或删除后，会对里程运费结算有影响，请注意！！！按趟结算每次累加，例如：第一次2600，第二次400，第三次400
           </span>
-        </div>
+          <Button type="primary" onClick={handleAudit} disabled={loading} loading={loading}>
+            提交审核
+          </Button>
+        </Space>
         <EditableProTable
           style={{ width: '100%', overflow: 'auto' }}
           columns={columns}
+          actionRef={actionRef}
           loading={loading}
           bordered
           rowKey="id"
@@ -371,8 +531,9 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
             editableKeys,
             actionRender: (row, config, defaultDom) => [defaultDom.save, defaultDom.cancel],
             onSave: async (rowKey, data, row) => {
-              merge(data, range);
-              UpdateItemRule(data);
+              const { index, ...rest } = data;
+
+              UpdateItemRule(rest);
             },
             onChange: setEditableRowKeys,
           }}

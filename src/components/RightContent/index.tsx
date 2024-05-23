@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-05-09 09:16:37
- * @LastEditTime: 2024-01-29 15:07:39
+ * @LastEditTime: 2024-05-23 08:37:15
  */
 
 import { Menu, Space, Radio, Select, Button, notification, Badge } from 'antd';
@@ -43,12 +43,37 @@ const msgOptions = [
     label: '已阅读',
   },
 ];
+
 const GlobalHeaderRight: React.FC = (props) => {
   const { initialState } = useModel('@@initialState');
+  const currentUser = initialState?.currentUser?.user;
+  const currentRoles = currentUser?.roles || [];
+  // currentRoles中是否包含大区财务或者中心财务
+  const isCW = currentRoles.filter((it: any) => it.roleKey.includes('cw')).length;
+  // 通知类型
+  const noticeType = [
+    {
+      value: 'sys_t_task',
+      label: '业务通知',
+      isShow: true,
+    },
+    {
+      value: 'sys_audit_task',
+      label: '审核通知',
+      isShow: isCW,
+    },
+  ];
   const [data, setData] = useState([]);
   const [total, setTotal] = useState(0);
   const [showOverlay, setShowOverlay] = useState(false);
   const [user, setUser] = useState({});
+  const [queryParams, setQueryParams] = useState({
+    pageSize: 999,
+    pageNum: 1,
+    userId: isCW ? currentUser?.deptId : currentUser?.userName,
+    status: '0',
+    bizType: isCW ? 'sys_audit_task' : 'sys_t_task',
+  });
 
   const getMsgTotal = () => {
     qryNoticeUnreadCount().then((res: any) => {
@@ -57,16 +82,32 @@ const GlobalHeaderRight: React.FC = (props) => {
       }
     });
   };
-
-  const openNotification = (flag: any, status: string) => {
-    const params = {
-      bizType: 'sys_t_task',
-      userId: currentUser?.userName,
-      readi: status === 'all' ? '' : status,
-      pageSize: 999,
-      pageNum: 1,
+  const handleChange = (flag: any, type: string, param: any) => {
+    const new_params = {
+      ...param,
+      bizType: type,
+      userId: type === 'sys_audit_task' ? currentUser?.deptId : currentUser?.userName,
     };
-    getMsgList(params).then((res: any) => {
+    queryList(flag, new_params);
+  };
+  const openNotification = (flag: any, status: string, params: any) => {
+    const new_params = {
+      ...params,
+      status,
+      userId: params.bizType === 'sys_audit_task' ? currentUser?.deptId : currentUser?.userName,
+    };
+
+    queryList(flag, new_params);
+  };
+  const queryList = (flag: any, params: any) => {
+    setQueryParams({
+      ...params,
+    });
+    const { status, ...rest } = params;
+    getMsgList({
+      ...rest,
+      readi: params.status === 'all' ? '' : params.status,
+    }).then((res: any) => {
       if (res.code == 200) {
         setData(res.rows);
         setTotal(res.total);
@@ -78,18 +119,48 @@ const GlobalHeaderRight: React.FC = (props) => {
 
         notification.open({
           message: (
-            <Space>
-              <span> 通知</span>
-              <Radio.Group
-                options={msgOptions}
-                onChange={(e) => {
-                  openNotification(null, e.target.value);
-                }}
-                value={status}
-                optionType="button"
-                buttonStyle="solid"
-              />
-            </Space>
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <Space>
+                <span> 通知</span>
+                <Radio.Group
+                  options={msgOptions}
+                  onChange={(e) => {
+                    openNotification(null, e.target.value, params);
+                  }}
+                  value={params.status}
+                  optionType="button"
+                  buttonStyle="solid"
+                />
+              </Space>
+              <Space>
+                {noticeType.map((item) => {
+                  return (
+                    <span
+                      key={item.value}
+                      style={
+                        item.value === params.bizType
+                          ? {
+                              fontSize: 16,
+                              cursor: 'pointer',
+                              color: '#1890ff',
+                              textDecoration: 'underline',
+                            }
+                          : {
+                              fontSize: 16,
+                              cursor: 'pointer',
+                              display: item.isShow ? 'block' : 'none',
+                            }
+                      }
+                      onClick={() => {
+                        handleChange(null, item.value, params);
+                      }}
+                    >
+                      {item.label}
+                    </span>
+                  );
+                })}
+              </Space>
+            </div>
           ),
           key: 'message',
           description: (
@@ -116,7 +187,6 @@ const GlobalHeaderRight: React.FC = (props) => {
       }
     });
   };
-  const currentUser = initialState?.currentUser?.user;
   useEffect(() => {
     setUser(currentUser);
     if (currentUser?.roles?.some((val) => val.roleKey == 'zcnq')) return;
@@ -126,7 +196,7 @@ const GlobalHeaderRight: React.FC = (props) => {
     }, 1000 * 60 * 10);
     getMsgTotal();
     const hasLogin = sessionStorage.getItem('isLogin');
-    if (hasLogin) openNotification(hasLogin, '0');
+    if (hasLogin) openNotification(hasLogin, '0', queryParams);
   }, [currentUser]);
   if (!initialState || !initialState.settings) {
     return null;
@@ -173,7 +243,7 @@ const GlobalHeaderRight: React.FC = (props) => {
             <MessageOutlined style={{ fontSize: 16, color: '#1890ff' }} />
           </Badge>
         }
-        onClick={() => openNotification(null, '0')}
+        onClick={() => openNotification(null, '0', queryParams)}
       />
       {/* 通知遮罩 */}
       {showOverlay ? <div className={styles.overlay} /> : null}

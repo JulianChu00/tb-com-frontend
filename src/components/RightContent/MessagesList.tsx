@@ -37,12 +37,24 @@ const App: React.FC = (props: any) => {
   const [loading, setLoading] = useState(false);
   const [list, setList] = useState([]);
 
-  const toOrderDetail = ({ noticeCode, noticeInfoId, noticeData }: any) => {
+  const toOrderDetail = (item: any) => {
+    const { noticeCode, noticeInfoId, noticeData } = item;
+
     updateMsgStatus(noticeInfoId).then((res: any) => {
       if (res.code == 200) getMsgTotal();
     });
     notification.close('message');
     setShowOverlay(false);
+    if (['sys_settle_fee', 'sys_settle_rule', 'sys_settle_item'].includes(noticeCode)) {
+      history.push({
+        pathname: item.pathname,
+        query: {
+          auditNo: item.bizId,
+        },
+      });
+      return;
+    }
+
     history.push(
       merge(mapList[noticeCode], {
         pathname: mapList[noticeCode].path?.[role] || mapList[noticeCode].pathname,
@@ -67,6 +79,7 @@ const App: React.FC = (props: any) => {
     }
   }, [data]);
 
+  console.log(list, 'list');
   return (
     <>
       {list?.length ? (
