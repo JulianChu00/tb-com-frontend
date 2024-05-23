@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-30 13:43:07
- * @LastEditTime: 2024-05-22 09:18:01
+ * @LastEditTime: 2024-05-23 14:40:28
  */
 /**
  * 计费规则
@@ -65,19 +65,28 @@ export const updateRuleItemAndSms = async (data: any) => {
 };
 // 通过主规则和费用code查询计费规则明细--饲料运输规则明细
 export const queryItemListForFarmByFeeCode = async (data: any) => {
-  return await apiGet(` /logistics/settleRuleItem/queryItemListForFarmByFeeCode`, data);
+  return await apiGet(`/logistics/settleRuleItem/queryItemListForFarmByFeeCode`, data);
 };
 // 删除单行规则明细--饲料运输规则明细
 export const deleteRowById = async (data: any) => {
-  return await apiPost(` /logistics/settleRuleItem/deleteById?id=${data.id}`, {});
+  return await apiPost(`/logistics/settleRuleItem/deleteById?id=${data.id}`, {});
+};
+
+// 删除单行规则明细--饲料运输规则明细
+export const deleteRowByIdApply = async (data: any) => {
+  return await apiPost(`/logistics/settleRuleItem/batchDeleteApply`, data);
 };
 // 结算规则明细项删除，发送短信（最后一条，需要重置主规则值为空）
 export const deleteAndSmsById = async (data: any) => {
-  return await apiPost(` /logistics/settleRuleItem/deleteAndSmsById?id=${data.id}`, {});
+  return await apiPost(`/logistics/settleRuleItem/deleteAndSmsById?id=${data.id}`, {});
+};
+// 结算规则明细项删除，发送短信（最后一条，需要重置主规则值为空）
+export const deleteAndSmsByIdApply = async (data: any) => {
+  return await apiPost(`/logistics/settleRuleItem/batchDeleteApply`, data);
 };
 // 固定场车牌、车牌号规则-查询结算主规则列表
 export const queryFixedFactoryPlateList = async (data: any) => {
-  return await apiGet(` /logistics/settleRule/queryFixedFactoryPlateList`, data);
+  return await apiGet(`/logistics/settleRule/queryFixedFactoryPlateList`, data);
 };
 // 固定场车牌规则----新增保存
 export const addFixedFactoryPlate = async (data: any) => {
@@ -93,6 +102,11 @@ export const deleteSettleRuleByRuleCode = async (data: any) => {
     `/logistics/settleRule/deleteSettleRuleByRuleCode?ruleCode=${data.ruleCode}`,
     {},
   );
+};
+
+// 固定场车牌规则、车牌号规则-----删除
+export const deleteSettleRuleByRuleCodeApply = async (data: any) => {
+  return await apiPost(`/logistics/settleRule/deleteSettleRuleByRuleCodeApply`, data);
 };
 // 固定场车牌规则----修改
 export const updateFixedFactoryPlate = async (data: any) => {

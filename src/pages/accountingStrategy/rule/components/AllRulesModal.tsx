@@ -3,16 +3,28 @@
  * @Description: 所有业务类型规则
  * @Autor: zsf
  * @Date: 2023-02-27 11:03:19
- * @LastEditTime: 2024-05-23 08:22:47
+ * @LastEditTime: 2024-05-23 13:49:24
  */
 
 import React, { useState, useEffect } from 'react';
-import { Modal, Table, Button, InputNumber, Input, Select, Space, message, Popconfirm } from 'antd';
+import {
+  Modal,
+  Table,
+  Button,
+  InputNumber,
+  Input,
+  Select,
+  Space,
+  message,
+  Popconfirm,
+  Tag,
+} from 'antd';
 import { EditOutlined, DeleteOutlined, SearchOutlined } from '@ant-design/icons';
 import FixedFeeModal from './FixedFeeModal';
 import {
   queryFixedFactoryPlateList,
   deleteSettleRuleByRuleCode,
+  deleteSettleRuleByRuleCodeApply,
   add4CarrierPlateNumber,
   update4CarrierPlateNumber,
   update4CarrierPlateNumberApply,
@@ -66,6 +78,8 @@ export default function AllRulesModal(props: any) {
   const [sourceTableData, setSourceTableData] = useState([]);
   const [uploadVisible, setUpdateVisible] = useState(false);
   const [submitData, setSubmitData] = useState({}); //提交审核的数据
+  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
+  const [submitType, setSubmitType] = useState('edit'); //提交审核类型  delete 删除
 
   // 查询参数
   const [queryParams, setQueryParams] = useState({
@@ -219,8 +233,8 @@ export default function AllRulesModal(props: any) {
     const contents = Object.keys(row).reduce((pre: any, cur: any) => {
       if (row[cur] !== beforeData[cur]) {
         pre.push({
-          before:beforeData[cur],
-          after:row[cur],
+          before: beforeData[cur],
+          after: row[cur],
           name: editColumnsData.find((it) => it.value === cur)?.title,
         });
       }
@@ -239,7 +253,6 @@ export default function AllRulesModal(props: any) {
       }
     });
     setTableData(new_tableData);
-  
   };
   const handleCreate = (params: any) => {
     if (!params.param.length) return;
@@ -483,6 +496,14 @@ export default function AllRulesModal(props: any) {
       search: false,
       ellipsis: true,
       readonly: '审核状态',
+      render: (text: string, record: any) => {
+        const colorMap = {
+          审核中: 'orange',
+          已审核: '#87d068',
+          已驳回: 'red',
+        };
+        return <Tag color={colorMap[record.approvalStatus]}>{record.approvalStatus}</Tag>;
+      },
     },
     {
       title: '操作',
@@ -501,10 +522,12 @@ export default function AllRulesModal(props: any) {
           </Space>
         ) : (
           <div style={{ color: '#1890ff', fontSize: '16px' }}>
-            {
-              record.approvalStatus==='审核中'?'': <EditOutlined onClick={() => editRow(record)} style={{ cursor: 'pointer' }} />
-            }
-           
+            {record.approvalStatus === '审核中' ? (
+              ''
+            ) : (
+              <EditOutlined onClick={() => editRow(record)} style={{ cursor: 'pointer' }} />
+            )}
+
             <SearchOutlined
               onClick={() => {
                 handleSelect(record);
@@ -525,6 +548,8 @@ export default function AllRulesModal(props: any) {
     },
   ];
   const handleAudit = () => {
+    setSubmitType('edit');
+
     // tableData中是否有数据正在编辑中
     const isEditingData = tableData.filter((item) => item.isEditing);
     if (isEditingData.length) {
@@ -555,6 +580,10 @@ export default function AllRulesModal(props: any) {
     setSubmitData(params);
   };
   const handleSave = (otherParams: any) => {
+    if (submitType === 'delete') {
+      handleDelete(otherParams);
+      return;
+    }
     const { param } = submitData;
     const addParam =
       param.filter((it) => typeof it.id === 'string' && it.id.includes('add') > -1) || [];
@@ -562,7 +591,7 @@ export default function AllRulesModal(props: any) {
     const addParams = {
       ...submitData,
       ...otherParams,
-      oldParam:[],
+      oldParam: [],
       param: addParam.map((item) => {
         const { id, ...rest } = item;
         return {
@@ -577,6 +606,57 @@ export default function AllRulesModal(props: any) {
     };
     handleCreate(addParams);
     handleEdit(editParams);
+  };
+  const handleDelete = (otherParams: any) => {
+    deleteSettleRuleByRuleCodeApply({
+      ...submitData,
+      ...otherParams,
+    })
+      .then((res: any) => {
+        setLoading(false);
+        if (res.code == 200) {
+          handleCancel();
+          message.success('提交审核成功');
+          setSelectedRowKeys([]);
+        } else {
+          message.error(res.msg || '系统错误，请稍后重试');
+        }
+      })
+      .catch((err: any) => {
+        setLoading(false);
+        message.error(err);
+      });
+  };
+  // 批量删除
+  const handleBatchDelete = () => {
+    setSubmitType('delete');
+    // 用selectedRowKeys过滤sourceTableData
+    const initArr = sourceTableData.filter((obj) => selectedRowKeys.includes(obj.id));
+    const new_tableData = tableData.filter((obj) => selectedRowKeys.includes(obj.id));
+    const params = {
+      title: `${currentRow.deptName}-指定车辆结算规则详情(物流公司对承运商结算车辆)`,
+      oldParam: initArr,
+      param: new_tableData.map((item: any) => {
+        return {
+          ...item,
+          contents: [
+            {
+              name: `${item.plateNumber}`,
+              before: '正常',
+              after: '删除',
+            },
+          ],
+        };
+      }),
+    };
+    setUpdateVisible(true);
+    setSubmitData(params);
+  };
+  const rowSelection = {
+    selectedRowKeys,
+    onChange: (newSelectedRowKeys: React.Key[]) => {
+      setSelectedRowKeys(newSelectedRowKeys);
+    },
   };
   // 固定费用计费项
   const FixedFeeModalProps = {
@@ -620,6 +700,9 @@ export default function AllRulesModal(props: any) {
             <Button type="primary" onClick={handleAudit}>
               提交审核
             </Button>
+            <Button onClick={handleBatchDelete} type="primary" disabled={!selectedRowKeys.length}>
+              批量删除
+            </Button>
           </Space>
           <div>
             <Search placeholder="输入车牌号查询" onSearch={handleSearch} enterButton="查询" />
@@ -633,6 +716,7 @@ export default function AllRulesModal(props: any) {
           size="small"
           scroll={{ y: 500 }}
           dataSource={tableData}
+          rowSelection={rowSelection}
           pagination={{
             total: total,
             showSizeChanger: true,

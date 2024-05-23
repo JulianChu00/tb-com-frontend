@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-05-17 10:02:02
- * @LastEditTime: 2024-05-21 16:12:44
+ * @LastEditTime: 2024-05-23 15:48:52
  */
 import { UploadOutlined } from '@ant-design/icons';
 import { Modal, Form, Upload, Button, message, Input } from 'antd';
@@ -17,7 +17,6 @@ export default function UploadModal(props: any) {
   const { uploadVisible, setUpdateVisible, handleSave } = props;
   const [form] = Form.useForm();
   const [importLoading, setImportLoading] = useState(false);
-  const [uploadedFileList, setUploadedFileList] = useState([]);
 
   const handleCancel = () => {
     setUpdateVisible(false);
@@ -54,8 +53,16 @@ export default function UploadModal(props: any) {
     listType: 'text',
     maxCount: 10,
     accept,
-    fileList: uploadedFileList,
     action: '/fileStorage/batchUploadFileId',
+  };
+  const onValuesChange = (changedValues: any, allValues: any) => {
+    setImportLoading(true);
+    const { fileList } = allValues;
+    // 是否有正在上传的数据
+    const isUploadData = Array.isArray(fileList)?fileList.filter((it) => it.status === 'uploading').length > 0:0;
+    if (!isUploadData) {
+      setImportLoading(false);
+    }
   };
   return (
     <Modal
@@ -72,6 +79,7 @@ export default function UploadModal(props: any) {
         labelWrap
         form={form}
         onFinish={onFinish}
+        onValuesChange={onValuesChange}
       >
         <Form.Item
           getValueFromEvent={normFile}
@@ -86,13 +94,13 @@ export default function UploadModal(props: any) {
           </Upload>
         </Form.Item>
         <Form.Item label="备注" name="remark">
-          <TextArea />
+          <TextArea maxLength={1000} />
         </Form.Item>
         <div className={styles.flexBox}>
           <Button onClick={handleCancel} style={{ marginRight: 5 }}>
             取消
           </Button>
-          <Button loading={importLoading} type="primary" htmlType="submit">
+          <Button disabled={importLoading} type="primary" htmlType="submit">
             保存
           </Button>
         </div>

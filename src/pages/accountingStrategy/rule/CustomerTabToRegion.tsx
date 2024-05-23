@@ -16,7 +16,7 @@ import {
   MessageOutlined,
   InfoCircleOutlined,
 } from '@ant-design/icons';
-import { Tooltip, Space, Switch, message, InputNumber, Popconfirm } from 'antd';
+import { Tooltip, Space, Switch, message, InputNumber, Popconfirm, Tag } from 'antd';
 import { useCallbackState, formatDictData, getRowSpanData } from '@/utils/utils';
 import styles from './ruleStyle.less';
 import lodash, { get } from 'lodash';
@@ -798,6 +798,14 @@ export default function CustomerTab() {
       search: false,
       ellipsis: true,
       readonly: '审核状态',
+      render: (text: string, record: any) => {
+        const colorMap = {
+          审核中: 'orange',
+          已审核: '#87d068',
+          已驳回: 'red',
+        };
+        return <Tag color={colorMap[record.approvalStatus]}>{record.approvalStatus}</Tag>;
+      },
     },
     {
       title: '操作',

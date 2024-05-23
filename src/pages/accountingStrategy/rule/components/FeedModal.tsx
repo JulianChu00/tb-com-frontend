@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Modal, Button, message, Table, Input, Popconfirm, Space, Select, Form } from 'antd';
+import { Modal, Button, message, Table, Input, Popconfirm, Space, Select, Form, Tag } from 'antd';
 import {
   queryItemListForFarmByFeeCode,
   updateItemRule,
   deleteRowById,
+  deleteRowByIdApply,
   feedCarRuleSyncBatch,
   updateRuleItemApply,
 } from '@/services/Rules';
@@ -66,7 +67,8 @@ const FeedModal: React.FC<modalProps> = (props) => {
   });
   const [uploadVisible, setUpdateVisible] = useState(false);
   const [submitData, setSubmitData] = useState({}); //提交审核的数据
-
+  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
+  const [submitType, setSubmitType] = useState('edit'); //提交审核类型  delete 删除
   // 查询输入框
   const inputChange = (val: string, name: string) => {
     setQueryParams({
@@ -253,6 +255,14 @@ const FeedModal: React.FC<modalProps> = (props) => {
       search: false,
       ellipsis: true,
       readonly: '审核状态',
+      render: (text: string, record: any) => {
+        const colorMap = {
+          审核中: 'orange',
+          已审核: '#87d068',
+          已驳回: 'red',
+        };
+        return <Tag color={colorMap[record.approvalStatus]}>{record.approvalStatus}</Tag>;
+      },
     },
     {
       title: '操作',
@@ -279,14 +289,14 @@ const FeedModal: React.FC<modalProps> = (props) => {
               <EditOutlined onClick={() => editRow(record)} style={{ cursor: 'pointer' }} />
             )}
 
-            <Popconfirm
+            {/* <Popconfirm
               title="删除此行?"
               onConfirm={() => deleteRow(record.id)}
               okText="确定"
               cancelText="取消"
             >
               <DeleteOutlined style={{ marginLeft: '20px', cursor: 'pointer' }} />
-            </Popconfirm>
+            </Popconfirm> */}
           </div>
         );
       },
@@ -533,6 +543,8 @@ const FeedModal: React.FC<modalProps> = (props) => {
   }, []);
   // 提交审核
   const handleAudit = () => {
+    setSubmitType('edit');
+
     // tableData中是否有数据正在编辑中
     const isEditingData = tableData.filter((item) => item.isEditing);
     if (isEditingData.length) {
@@ -563,6 +575,10 @@ const FeedModal: React.FC<modalProps> = (props) => {
     setSubmitData(params);
   };
   const handleSave = (otherParams: any) => {
+    if (submitType === 'delete') {
+      handleDelete(otherParams);
+      return;
+    }
     const { param } = submitData;
     const newParam = param.map((item: any) => {
       const { id, ...rest } = item;
@@ -599,6 +615,60 @@ const FeedModal: React.FC<modalProps> = (props) => {
         setLoading(false);
         message.error(err);
       });
+  };
+  const handleDelete = (otherParams: any) => {
+    deleteRowByIdApply({
+      ...submitData,
+      ...otherParams,
+    })
+      .then((res: any) => {
+        setLoading(false);
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        message.success('提交审核成功');
+        setSelectedRowKeys([]);
+
+        queryDetail(queryParams);
+        handleCancel();
+      })
+      .catch((err: any) => {
+        setLoading(false);
+        message.error(err);
+      });
+  };
+  // 批量删除
+  const handleBatchDelete = () => {
+    setSubmitType('delete');
+    // 用selectedRowKeys过滤sourceTableData
+    const initArr = sourceTableData.filter((obj) => selectedRowKeys.includes(obj.id));
+    const new_tableData = tableData.filter((obj) => selectedRowKeys.includes(obj.id));
+
+    const params = {
+      title: `${currentRow.deptName}-${currentRow.orderTypeDesc}(运费结算规则详情（饲料）)`,
+      oldParam: initArr,
+      param: new_tableData.map((item: any) => {
+        return {
+          ...item,
+          contents: [
+            {
+              name: item.deptName,
+              before: '正常',
+              after: '删除',
+            },
+          ],
+        };
+      }),
+    };
+    setUpdateVisible(true);
+    setSubmitData(params);
+  };
+  const rowSelection = {
+    selectedRowKeys,
+    onChange: (newSelectedRowKeys: React.Key[]) => {
+      setSelectedRowKeys(newSelectedRowKeys);
+    },
   };
   const uploadModalProps = {
     uploadVisible,
@@ -658,6 +728,9 @@ const FeedModal: React.FC<modalProps> = (props) => {
             新增一行
           </Button>
           <Space>
+            <Button onClick={handleBatchDelete} type="primary" disabled={!selectedRowKeys.length}>
+              批量删除
+            </Button>
             <Button onClick={handleAudit} type="primary">
               提交审核
             </Button>
@@ -676,6 +749,7 @@ const FeedModal: React.FC<modalProps> = (props) => {
           loading={loading}
           bordered
           rowKey="id"
+          rowSelection={rowSelection}
           dataSource={tableData}
           pagination={{
             total: total,

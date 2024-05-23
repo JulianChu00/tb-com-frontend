@@ -5,7 +5,7 @@ import PaginationIndex from '@/pages/expense/components/PaginationIndex';
 import type { ActionType, ProFormInstance } from '@ant-design/pro-table';
 // import { EditableProTable } from '@ant-design/pro-components';
 import { useCallbackState, formatDictData } from '@/utils/utils';
-import { message, Space, Switch, Tooltip, Popconfirm, InputNumber, Button } from 'antd';
+import { message, Space, Switch, Tooltip, Popconfirm, InputNumber, Button, Tag } from 'antd';
 import {
   SearchOutlined,
   EditOutlined,
@@ -571,6 +571,14 @@ export default function CarrierTab() {
       search: false,
       ellipsis: true,
       readonly: '审核状态',
+      render: (text: string, record: any) => {
+        const colorMap = {
+          审核中: 'orange',
+          已审核: '#87d068',
+          已驳回: 'red',
+        };
+        return <Tag color={colorMap[record.approvalStatus]}>{record.approvalStatus}</Tag>;
+      },
     },
     {
       title: '操作',
