@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-05-20 09:30:54
- * @LastEditTime: 2024-05-22 16:18:14
+ * @LastEditTime: 2024-05-23 16:42:27
  */
 import React from 'react';
 import { Row, Col, Modal } from 'antd';
@@ -31,6 +31,7 @@ export default function RuleModal(props: any) {
       visible={ruleModalVisible}
       footer={null}
       onCancel={handleCancel}
+      width={700}
       bodyStyle={{ maxHeight: 600, overflowY: 'auto' }}
     >
       {Array.isArray(editItem.param) && editItem.param.length ? (
@@ -38,9 +39,10 @@ export default function RuleModal(props: any) {
           <div style={{ fontWeight: 'bold' }}>{editItem.title}</div>
           {editItem.param.map((detail: any, index: number) => {
             return (
-              <Row>
-                <Col span={4}>{detail.feeName ? detail.feeName : `第${index + 1}项`}：</Col>
-                <Col span={20}>
+              
+              <div>
+                {detail.feeName ? detail.feeName : `第${index + 1}项`}：
+              
                   {detail.contents.map((it: any) => {
                     return (
                       <div>
@@ -49,8 +51,8 @@ export default function RuleModal(props: any) {
                       </div>
                     );
                   })}
-                </Col>
-              </Row>
+            
+              </div>
             );
           })}
 

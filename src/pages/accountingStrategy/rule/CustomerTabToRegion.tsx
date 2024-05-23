@@ -3,7 +3,7 @@
  * @Description: 大区对承运商
  * @Autor: zsf
  * @Date: 2023-05-08 09:37:30
- * @LastEditTime: 2024-05-23 08:18:20
+ * @LastEditTime: 2024-05-23 16:25:00
  */
 
 import React, { useEffect, useState, useRef } from 'react';
@@ -269,7 +269,7 @@ export default function CustomerTab() {
     }
     const { contents } = rowData;
     const params = {
-      title: `${rowData.deptName}-${rowData.orderTypeDesc}-大区对承运商结算规则、承运商包月车结算规则`,
+      title: `${rowData.deptName}-${rowData.orderTypeDesc}-${rowData.carSubAttributeDesc}-${rowData.carTypeDesc}-大区对承运商结算规则、承运商包月车结算规则`,
       oldParam: [{ ...initRow }],
       param: [
         {

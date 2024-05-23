@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-02-15 09:02:37
- * @LastEditTime: 2024-05-23 14:54:46
+ * @LastEditTime: 2024-05-23 16:26:18
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -163,7 +163,7 @@ const CarModal: React.FC<modalProps> = (props) => {
       title: '审核状态',
       dataIndex: 'approvalStatus',
       key: 'approvalStatus',
-      width: 100,
+      width: 90,
       align: 'center',
       search: false,
       ellipsis: true,
@@ -477,7 +477,7 @@ const CarModal: React.FC<modalProps> = (props) => {
       }
     });
     const params = {
-      title: `${currentRow.deptName}-指定车辆结算规则详情（固定场车辆）`,
+      title: `${currentRow.plateNumber}-指定车辆结算规则详情（固定场车辆）`,
       oldParam: old_tableData,
       param: new_tableData,
     };
@@ -548,7 +548,7 @@ const CarModal: React.FC<modalProps> = (props) => {
     const new_tableData = tableData.filter((obj) => selectedRowKeys.includes(obj.id));
 
     const params = {
-      title: `${currentRow.deptName}-指定车辆结算规则详情（固定场车辆）`,
+      title: `${currentRow.plateNumber}-指定车辆结算规则详情（固定场车辆）`,
 
       oldParam: initArr,
       param: new_tableData.map((item: any) => {
@@ -614,6 +614,7 @@ const CarModal: React.FC<modalProps> = (props) => {
           loading={loading}
           bordered
           rowKey="id"
+          scroll={{ x: 1000 }}
           dataSource={tableData}
           rowSelection={rowSelection}
           pagination={{

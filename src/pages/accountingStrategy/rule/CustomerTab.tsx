@@ -3,7 +3,7 @@
  * @Description:计费规则-客户结算规则
  * @Autor: zsf
  * @Date: 2022-12-01 13:32:32
- * @LastEditTime: 2024-05-23 08:16:29
+ * @LastEditTime: 2024-05-23 16:23:45
  */
 
 import React, { useEffect, useState, useRef } from 'react';
@@ -303,7 +303,7 @@ export default function CustomerTab() {
     }
     const { contents } = rowData;
     const params = {
-      title: `${rowData.deptName}-${rowData.orderTypeDesc}-中心对大区结算规则`,
+      title: `${rowData.deptName}-${rowData.orderTypeDesc}-${rowData.carSubAttributeDesc}-${rowData.carTypeDesc}-中心对大区结算规则`,
       oldParam: [{ ...initRow }],
       param: [
         {
