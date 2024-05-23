@@ -245,6 +245,16 @@ const FeedModal: React.FC<modalProps> = (props) => {
       },
     },
     {
+      title: '审核状态',
+      dataIndex: 'approvalStatus',
+      key: 'approvalStatus',
+      width: 100,
+      align: 'center',
+      search: false,
+      ellipsis: true,
+      readonly: '审核状态',
+    },
+    {
       title: '操作',
       dataIndex: 'action',
       key: 'action',
@@ -263,7 +273,11 @@ const FeedModal: React.FC<modalProps> = (props) => {
           </Space>
         ) : (
           <div style={{ color: '#1890ff', fontSize: '16px' }}>
-            <EditOutlined onClick={() => editRow(record)} style={{ cursor: 'pointer' }} />
+            {record.approvalStatus === '审核中' ? (
+              ''
+            ) : (
+              <EditOutlined onClick={() => editRow(record)} style={{ cursor: 'pointer' }} />
+            )}
 
             <Popconfirm
               title="删除此行?"

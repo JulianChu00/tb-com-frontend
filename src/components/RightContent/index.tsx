@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-05-09 09:16:37
- * @LastEditTime: 2024-05-22 10:26:25
+ * @LastEditTime: 2024-05-23 08:37:15
  */
 
 import { Menu, Space, Radio, Select, Button, notification, Badge } from 'antd';
@@ -43,23 +43,26 @@ const msgOptions = [
     label: '已阅读',
   },
 ];
-// 通知类型
-const noticeType = [
-  {
-    value: 'sys_t_task',
-    label: '业务通知',
-  },
-  {
-    value: 'sys_audit_task',
-    label: '审核通知',
-  },
-];
+
 const GlobalHeaderRight: React.FC = (props) => {
   const { initialState } = useModel('@@initialState');
   const currentUser = initialState?.currentUser?.user;
-  const currentRoles = currentUser.roles;
+  const currentRoles = currentUser?.roles || [];
   // currentRoles中是否包含大区财务或者中心财务
   const isCW = currentRoles.filter((it: any) => it.roleKey.includes('cw')).length;
+  // 通知类型
+  const noticeType = [
+    {
+      value: 'sys_t_task',
+      label: '业务通知',
+      isShow: true,
+    },
+    {
+      value: 'sys_audit_task',
+      label: '审核通知',
+      isShow: isCW,
+    },
+  ];
   const [data, setData] = useState([]);
   const [total, setTotal] = useState(0);
   const [showOverlay, setShowOverlay] = useState(false);
@@ -145,6 +148,7 @@ const GlobalHeaderRight: React.FC = (props) => {
                           : {
                               fontSize: 16,
                               cursor: 'pointer',
+                              display: item.isShow ? 'block' : 'none',
                             }
                       }
                       onClick={() => {

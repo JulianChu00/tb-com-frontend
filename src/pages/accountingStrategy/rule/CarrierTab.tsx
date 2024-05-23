@@ -563,6 +563,16 @@ export default function CarrierTab() {
       },
     },
     {
+      title: '审核状态',
+      dataIndex: 'approvalStatus',
+      key: 'approvalStatus',
+      width: 100,
+      align: 'center',
+      search: false,
+      ellipsis: true,
+      readonly: '审核状态',
+    },
+    {
       title: '操作',
       width: 100,
       align: 'center',
@@ -583,7 +593,12 @@ export default function CarrierTab() {
         ) : (
           <Space size="middle" className={styles.action}>
             <SearchOutlined onClick={() => viewDetail(record)} />
-            <EditOutlined onClick={() => editRecord(record)} />
+            {record.approvalStatus === '审核中' ? (
+              ''
+            ) : (
+              <EditOutlined onClick={() => editRecord(record)} />
+            )}
+
             <MessageOutlined onClick={() => explainRecord(record)} />
             <InfoCircleOutlined onClick={() => remarkRecord(record)} />
           </Space>

@@ -3,7 +3,7 @@
  * @Description: 所有业务类型规则
  * @Autor: zsf
  * @Date: 2023-02-27 11:03:19
- * @LastEditTime: 2024-05-21 17:10:51
+ * @LastEditTime: 2024-05-23 08:22:47
  */
 
 import React, { useState, useEffect } from 'react';
@@ -475,6 +475,16 @@ export default function AllRulesModal(props: any) {
       },
     },
     {
+      title: '审核状态',
+      dataIndex: 'approvalStatus',
+      key: 'approvalStatus',
+      width: 100,
+      align: 'center',
+      search: false,
+      ellipsis: true,
+      readonly: '审核状态',
+    },
+    {
       title: '操作',
       dataIndex: 'action',
       key: 'action',
@@ -491,7 +501,10 @@ export default function AllRulesModal(props: any) {
           </Space>
         ) : (
           <div style={{ color: '#1890ff', fontSize: '16px' }}>
-            <EditOutlined onClick={() => editRow(record)} style={{ cursor: 'pointer' }} />
+            {
+              record.approvalStatus==='审核中'?'': <EditOutlined onClick={() => editRow(record)} style={{ cursor: 'pointer' }} />
+            }
+           
             <SearchOutlined
               onClick={() => {
                 handleSelect(record);

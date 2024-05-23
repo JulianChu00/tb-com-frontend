@@ -3,7 +3,7 @@
  * @Description: 大区对承运商
  * @Autor: zsf
  * @Date: 2023-05-08 09:37:30
- * @LastEditTime: 2024-05-21 11:30:43
+ * @LastEditTime: 2024-05-23 08:18:20
  */
 
 import React, { useEffect, useState, useRef } from 'react';
@@ -790,6 +790,16 @@ export default function CustomerTab() {
       },
     },
     {
+      title: '审核状态',
+      dataIndex: 'approvalStatus',
+      key: 'approvalStatus',
+      width: 100,
+      align: 'center',
+      search: false,
+      ellipsis: true,
+      readonly: '审核状态',
+    },
+    {
       title: '操作',
       width: 140,
       align: 'center',
@@ -803,11 +813,17 @@ export default function CustomerTab() {
         return (
           <Space size="middle" className={styles.action}>
             <SearchOutlined onClick={() => viewDetail(record)} />
-            <EditOutlined
-              onClick={() => {
-                action?.startEditable?.(record.id);
-              }}
-            />
+
+            {record.approvalStatus === '审核中' ? (
+              ''
+            ) : (
+              <EditOutlined
+                onClick={() => {
+                  action?.startEditable?.(record.id);
+                }}
+              />
+            )}
+
             <MessageOutlined onClick={() => explainRecord(record)} />
             <InfoCircleOutlined onClick={() => remarkRecord(record)} />
           </Space>

@@ -451,7 +451,7 @@ const FeedCarRule = () => {
     getUserRegionList();
   }, []);
   return (
-    <>
+    <div style={{ padding: 10 }}>
       <Form layout={'inline'} style={{ marginBottom: 10 }}>
         <Form.Item label="所属大区">
           <Input
@@ -517,7 +517,7 @@ const FeedCarRule = () => {
           },
         }}
       />
-    </>
+    </div>
   );
 };
 export default FeedCarRule;

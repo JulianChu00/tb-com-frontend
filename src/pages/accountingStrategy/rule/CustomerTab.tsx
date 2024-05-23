@@ -3,7 +3,7 @@
  * @Description:计费规则-客户结算规则
  * @Autor: zsf
  * @Date: 2022-12-01 13:32:32
- * @LastEditTime: 2024-05-21 11:28:14
+ * @LastEditTime: 2024-05-23 08:16:29
  */
 
 import React, { useEffect, useState, useRef } from 'react';
@@ -844,6 +844,16 @@ export default function CustomerTab() {
       },
     },
     {
+      title: '审核状态',
+      dataIndex: 'approvalStatus',
+      key: 'approvalStatus',
+      width: 100,
+      align: 'center',
+      search: false,
+      ellipsis: true,
+      readonly: '审核状态',
+    },
+    {
       title: '操作',
       width: 140,
       align: 'center',
@@ -857,11 +867,14 @@ export default function CustomerTab() {
         return (
           <Space size="middle" className={styles.action}>
             <SearchOutlined onClick={() => viewDetail(record)} />
-            <EditOutlined
+            {
+              record.approvalStatus==='审核中'?'':  <EditOutlined
               onClick={() => {
                 action?.startEditable?.(record.id);
               }}
             />
+            }
+          
             <MessageOutlined onClick={() => explainRecord(record)} />
             <InfoCircleOutlined onClick={() => remarkRecord(record)} />
           </Space>

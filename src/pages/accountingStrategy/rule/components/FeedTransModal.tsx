@@ -285,6 +285,16 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       },
     },
     {
+      title: '审核状态',
+      dataIndex: 'approvalStatus',
+      key: 'approvalStatus',
+      width: 100,
+      align: 'center',
+      search: false,
+      ellipsis: true,
+      readonly: '审核状态',
+    },
+    {
       title: '操作',
       dataIndex: 'action',
       key: 'action',
@@ -295,12 +305,16 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       render: (text, record, _, action) => {
         return (
           <div style={{ color: '#1890ff', fontSize: '16px' }}>
-            <EditOutlined
-              style={{ cursor: 'pointer' }}
-              onClick={() => {
-                action?.startEditable?.(record.id);
-              }}
-            />
+            {record.approvalStatus === '审核中' ? (
+              ''
+            ) : (
+              <EditOutlined
+                style={{ cursor: 'pointer' }}
+                onClick={() => {
+                  action?.startEditable?.(record.id);
+                }}
+              />
+            )}
             <Popconfirm
               title="删除此行?"
               onConfirm={() => delRow(record.id)}
@@ -352,23 +366,22 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
 
   const handleSave = (otherParams: any) => {
     const { param } = submitData;
-    const newParam = param.map((item:any) => {
+    const newParam = param.map((item: any) => {
       const { id, ...rest } = item;
       if (typeof id === 'string' && id.includes('add')) {
         return {
           ...rest,
         };
-      }else{
+      } else {
         return {
-          ...item
-        }
+          ...item,
+        };
       }
     });
     const newParams = {
       ...submitData,
       ...otherParams,
-      param:newParam
-
+      param: newParam,
     };
     setLoading(true);
     updateRuleItemApply(newParams)
