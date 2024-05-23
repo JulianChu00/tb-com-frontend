@@ -156,7 +156,7 @@ export default function CarrierTab() {
     const new_auditContent = contents.filter((it) => it.name);
 
     const params = {
-      title: `${row.deptName}-${row.orderTypeDesc}-中心对承运商结算规则`,
+      title: `${row.deptName}-${row.orderTypeDesc}-${row.carTypeDesc}-中心对承运商结算规则`,
       oldParam: [{ ...initRow }],
       param: [
         {
