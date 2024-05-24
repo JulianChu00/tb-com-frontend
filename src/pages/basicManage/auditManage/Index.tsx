@@ -483,6 +483,7 @@ export default function Index(props: any) {
             auditStatus,
             approverTime,
             deptIdListStr,
+            auditContent,
           } = params;
           const newParams = {
             pageNum: current,
@@ -497,6 +498,7 @@ export default function Index(props: any) {
             approverTimeEnd: approverTime && approverTime.length ? approverTime[1] : '',
             deptIdListStr: deptIdListStr?.toString(),
             auditTargetTypeS: auditTargetType?.toString(),
+            auditContent,
           };
           delete params.current;
           let res = await API.queryAuditList(newParams);
