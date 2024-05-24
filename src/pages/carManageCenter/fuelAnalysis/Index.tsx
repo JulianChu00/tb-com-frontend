@@ -596,21 +596,21 @@ export default function Index() {
       align: 'center',
       hideInTable: hideColumns(displayColumns, 'mileageCenter'),
       render: (text: string, { mileageCenter, id }: any) => {
-        // if (id === editRowkey) {
-        //   return (
-        //     <InputNumber
-        //       stringMode
-        //       style={{ width: '100%' }}
-        //       placeholder="请输入"
-        //       value={mileageCenter}
-        //       controls={false}
-        //       precision={2}
-        //       onChange={(value) => {
-        //         handleInputChange(value, 'mileageCenter', id);
-        //       }}
-        //     />
-        //   );
-        // }
+        if (id === editRowkey) {
+          return (
+            <InputNumber
+              stringMode
+              style={{ width: '100%' }}
+              placeholder="请输入"
+              value={mileageCenter}
+              controls={false}
+              precision={2}
+              onChange={(value) => {
+                handleInputChange(value, 'mileageCenter', id);
+              }}
+            />
+          );
+        }
         return <span>{limitTwoDecimal(mileageCenter ?? 0)}</span>;
       },
     },

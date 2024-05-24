@@ -783,7 +783,6 @@ export default function OrderListManage(props: any) {
       key: 'logisticsRoute',
       dataIndex: 'logisticsRoute',
       hideInTable: true,
-      order: 2,
       search: false,
     },
     {
@@ -793,6 +792,7 @@ export default function OrderListManage(props: any) {
       hideInTable: true,
       order: 2,
       valueType: 'select',
+      initialValue: '全部',
       valueEnum: {
         全部: { text: '全部' },
         调度待确认: { text: '调度待确认' },
@@ -846,6 +846,7 @@ export default function OrderListManage(props: any) {
       search: false,
       width: 80,
       ellipsis: true,
+
       render: (text: string, record: any) => {
         return (
           <span
@@ -1019,9 +1020,23 @@ export default function OrderListManage(props: any) {
       title: '路线',
       key: 'logisticsRoute',
       dataIndex: 'logisticsRoute',
-      order: 2,
       width: 100,
+      search: false,
       hideInTable: hideColumns('logisticsRoute'),
+    },
+    {
+      title: '状态',
+      key: 'deliveryStatus',
+      dataIndex: 'deliveryStatus',
+      hideInTable: true,
+      order: 2,
+      valueType: 'select',
+      initialValue: '全部',
+      valueEnum: {
+        全部: { text: '全部' },
+        调度待确认: { text: '调度待确认' },
+        调度已确认: { text: '调度已确认' },
+      },
     },
     {
       title: '收货地址',
@@ -1103,7 +1118,7 @@ export default function OrderListManage(props: any) {
       formItemProps: { label: '到货时间' },
 
       order: 5,
-      width: 150,
+      width: 100,
       ellipsis: true,
       hideInTable: hideColumns('deliveryDate'),
       valueType: 'dateTimeRange',
@@ -1196,7 +1211,7 @@ export default function OrderListManage(props: any) {
       dataIndex: 'state',
       hideInTable: hideColumns('state'),
       search: false,
-      width: 100,
+      width: 80,
       ellipsis: true,
       render: (text: string, record: any) => {
         return (
@@ -1410,10 +1425,10 @@ export default function OrderListManage(props: any) {
         pagination={false}
         headerTitle={
           <Space>
-            {/* <Radio.Group value={showType} buttonStyle="solid" onChange={handleSelectRadio}>
+            <Radio.Group value={showType} buttonStyle="solid" onChange={handleSelectRadio}>
               <Radio.Button value="1">按客户显示</Radio.Button>
               <Radio.Button value="2">按装车显示</Radio.Button>
-            </Radio.Group> */}
+            </Radio.Group>
             <Button onClick={handleUpdateData}>更新数据</Button>
             <Button type="primary" onClick={handleSave}>
               保存数据
