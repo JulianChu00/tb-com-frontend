@@ -3,7 +3,7 @@
  * @Description: 所有业务类型规则
  * @Autor: zsf
  * @Date: 2023-02-27 11:03:19
- * @LastEditTime: 2024-05-25 09:54:14
+ * @LastEditTime: 2024-05-25 16:21:46
  */
 
 import React, { useState, useEffect } from 'react';
@@ -534,14 +534,14 @@ export default function AllRulesModal(props: any) {
               }}
               style={{ cursor: 'pointer', marginLeft: '10px' }}
             />
-            <Popconfirm
+            {/* <Popconfirm
               title="删除此行?"
               onConfirm={() => deleteRow(record)}
               okText="确定"
               cancelText="取消"
             >
               <DeleteOutlined style={{ cursor: 'pointer', marginLeft: '10px', color: 'red' }} />
-            </Popconfirm>
+            </Popconfirm> */}
           </div>
         );
       },
