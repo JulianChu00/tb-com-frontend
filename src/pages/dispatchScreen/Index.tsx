@@ -3,7 +3,7 @@
  * @Description:""
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-05-15 09:21:59
+ * @LastEditTime: 2024-05-25 08:59:34
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
@@ -24,7 +24,7 @@ import { getMomentDate } from '@/utils/utils';
 import MapCharts from './MapCharts';
 import FeedIndex from './feed/Index';
 import { mapParams } from './common';
-import Notification from './components/Notification'
+import Notification from './components/Notification';
 
 const { RangePicker } = DatePicker;
 const typeList = [
@@ -132,13 +132,22 @@ export default function Index() {
       id="fullScreenID"
       style={{ backgroundImage: `url(${IMAGE_PATH}/screen/screenBg.jpg)` }}
     >
-      {
-        isNotificationVisible?<Notification setActiveTab={setActiveTab} activeTab={activeTab} setIsNotificationVisible={setIsNotificationVisible}/>:''
-      }
+      {isNotificationVisible ? (
+        <Notification
+          setActiveTab={setActiveTab}
+          activeTab={activeTab}
+          setIsNotificationVisible={setIsNotificationVisible}
+        />
+      ) : (
+        ''
+      )}
       {addressModalVisible ? <AddressModal {...addressModalProps} /> : ''}
       <div
         className={styles.screenWarpHeader}
         style={{ backgroundImage: `url(${IMAGE_PATH}/screen/header.png)` }}
+        onClick={() => {
+          setActiveTab('');
+        }}
       >
         {/* 头部左边 日期筛选 */}
         <div className={styles.headerLeftWarp}>
@@ -169,9 +178,11 @@ export default function Index() {
                   [styles.rightBoxItemSelect]: activeTab === item.value,
                 })}
                 key={item.value}
-                onClick={() => {
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
                   setActiveTab(item.value);
-                  setIsNotificationVisible(true)
+                  setIsNotificationVisible(true);
                 }}
               >
                 <div className={styles.rightBoxItemLabel}>{item.label}</div>

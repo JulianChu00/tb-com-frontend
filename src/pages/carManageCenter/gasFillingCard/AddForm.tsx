@@ -3,7 +3,7 @@ import { Modal, Form, Row, Col, Input, Select, Button, message, Upload, InputNum
 import styles from '@/pages/commonStyle.less';
 import { UploadOutlined } from '@ant-design/icons';
 import { getDriverBindInfo } from '@/services/Basic';
-import { addFuelCard, editFuelCard } from '@/services/CarCenter';
+import { addFuelCard, editFuelCard, getFuelCardList } from '@/services/CarCenter';
 import { isEmpty } from 'lodash';
 
 interface addFromProps {
@@ -28,6 +28,8 @@ const AddForm: React.FC<addFromProps> = (props) => {
   const [cardState, setCardState] = useState({});
   const [carType, setCarType] = useState({});
   const [uploadedFileList, setUploadedFileList] = useState([]);
+  const [cardList, setCardList] = useState([]);
+  const [isShowCard, setIsShowCard] = useState(false);
 
   const handleCancel = () => {
     setLoading(false);
@@ -69,12 +71,18 @@ const AddForm: React.FC<addFromProps> = (props) => {
       setSaleCompany({ saleCompanyCode, saleCompany });
       setCardState({ cardStateCode, cardState });
       setCarType({ carTypeCode, carType });
-      form.setFieldsValue({
+      const new_editItem = {
         ...editItem,
         saleCompanyCode: String(editItem?.saleCompanyCode),
         cardStateCode: String(editItem?.cardStateCode),
         fileList: file,
+      };
+      form.setFieldsValue({
+        ...new_editItem,
       });
+      const changeValues = { cardStateCode: new_editItem.cardStateCode };
+      const allValues = { ...new_editItem };
+      onValuesChange(changeValues, allValues, 'edit');
     }
     if (actionType == 'add') {
       form.setFieldsValue({ cardStateCode: '0' });
@@ -158,7 +166,36 @@ const AddForm: React.FC<addFromProps> = (props) => {
     listType: 'text',
     fileList: uploadedFileList,
   };
-
+  const onValuesChange = (changeValues: any, allValues: any, type?: string) => {
+    const { saleCompanyCode, plateNumber, cardStateCode } = allValues;
+    for (let key in changeValues) {
+      if (['saleCompanyCode', 'plateNumber', 'cardStateCode'].includes(key)) {
+        // 选了卡继承  需要查询关联卡号
+        if (cardStateCode && cardStateCode == 9) {
+          setIsShowCard(true);
+          queryCardList(plateNumber, saleCompanyCode, type);
+        } else {
+          setIsShowCard(false);
+          setCardList([]);
+        }
+      }
+    }
+  };
+  // 查询关联卡号
+  const queryCardList = (plateNumber: string, saleCompanyCode: string, type?: string) => {
+    if (!plateNumber || !saleCompanyCode) return;
+    getFuelCardList({
+      plateNumber,
+      pageNum: 1,
+      pageSize: 20,
+      saleCompanyCode,
+    }).then((res: any) => {
+      setCardList(res.data);
+      form.setFieldsValue({
+        extCardNo: type === 'edit' ? editItem.extCardNo : '',
+      });
+    });
+  };
   return (
     <Modal
       width={800}
@@ -169,7 +206,13 @@ const AddForm: React.FC<addFromProps> = (props) => {
       visible={addFormVisible}
       onCancel={handleCancel}
     >
-      <Form labelAlign="right" labelWrap form={form} onFinish={onFinish}>
+      <Form
+        labelAlign="right"
+        labelWrap
+        form={form}
+        onFinish={onFinish}
+        onValuesChange={onValuesChange}
+      >
         <Row>
           <Col span={12}>
             <Form.Item
@@ -289,7 +332,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                 options={fuelCardStateOptions}
                 fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
                 placeholder="请选择"
-                allowClear
+                allowClear={false}
                 onChange={(val, option) => {
                   if (!option) {
                     setCardState({});
@@ -319,6 +362,26 @@ const AddForm: React.FC<addFromProps> = (props) => {
               />
             </Form.Item>
           </Col>
+          {isShowCard ? (
+            <Col span={12}>
+              <Form.Item
+                label="关联卡号"
+                name="extCardNo"
+                labelCol={{ span: 6 }}
+                wrapperCol={{ span: 18 }}
+                rules={[{ required: true }]}
+              >
+                <Select
+                  placeholder="请选择"
+                  options={cardList}
+                  fieldNames={{ label: 'cardNo', value: 'cardNo' }}
+                  allowClear={false}
+                />
+              </Form.Item>
+            </Col>
+          ) : (
+            ''
+          )}
         </Row>
         <Row>
           <Col span={24} pull={0}>

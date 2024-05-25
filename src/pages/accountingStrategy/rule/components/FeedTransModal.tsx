@@ -28,6 +28,8 @@ import CustomCascader from '@/components/CascaderCustom';
 import { getCarrierList } from '@/services/Basic';
 import { getFullPath } from '@/utils/utils';
 import UploadModal from './UploadModal';
+import API from '@/services/Audit';
+const { Option } = Select;
 
 interface modalProps {
   currentRow: object;
@@ -39,6 +41,7 @@ interface modalProps {
 const QUERY_PARAMS = {
   loadingFarm: '',
   unloadingFarm: '',
+  auditStatus: '',
 };
 const editColumnsData = [
   {
@@ -77,6 +80,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
   const [submitData, setSubmitData] = useState({}); //提交审核的数据
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
   const [submitType, setSubmitType] = useState('edit'); //提交审核类型  delete 删除
+  const [auditStatusOptions, setAuditStatusOptions] = useState([]); // 审核状态 1待审批 2通过 3驳回 4删除
 
   const {
     feedTransModal,
@@ -341,6 +345,16 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       },
     },
   ];
+
+  const getAuditStatusOptions = () => {
+    API.getAuditStatusList('').then((res: any) => {
+      if (res.code == 200) {
+        const data = res.data;
+        // if(data.length===4) data.pop()
+        setAuditStatusOptions(data);
+      }
+    });
+  };
   const handleCancel = () => {
     setFeedTransModal(false);
   };
@@ -442,18 +456,18 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
   };
   // 修改每行规则明细
   const UpdateItemRule = (rowData: any) => {
-    const beforeData = initTableData.find((it) => it.id === rowData.id);
+    const beforeData = initTableData.find((it) => it.id === rowData.id) || {};
     const { carrierCode } = rowData;
     const carrier = carrierList.find((it) => it.id == carrierCode);
     const curRow = { ...rowData, carrierName: carrier?.carrierName || '' };
 
-    const isAdd = curRow.id.toString().indexOf('add') > -1;
     if (curRow.id === extraParams.id) merge(curRow, extraParams);
     if (!curRow.loadingFactoryCode || !curRow.unloadingFactoryCode || curRow.unitPrice < 0) {
       message.error('装货场、卸货场、结算价格不能为空！');
       actionRef?.current?.startEditable?.(curRow.id);
       throw new Error('装货场、卸货场、结算价格不能为空！');
     }
+    console.log(curRow, 'curRow');
     // 2023-11-16 校验取消
     // if (
     //   curRow.loadingFactoryCode === curRow.unloadingFactoryCode &&
@@ -488,7 +502,12 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       }
       return pre;
     }, []);
-    const new_tableData = tableData.map((item: any) => {
+    let new_tableData = tableData;
+    if (typeof curRow.id === 'string' && curRow.id.includes('add') > -1) {
+      new_tableData = [curRow, ...new_tableData];
+    }
+
+    let tableArr = new_tableData.map((item: any) => {
       if (item.id === curRow.id) {
         const new_content = contents.filter((it) => it.name);
         return {
@@ -500,8 +519,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
         return { ...item };
       }
     });
-
-    setTableData(new_tableData);
+    setTableData(tableArr);
   };
 
   const handleAudit = () => {
@@ -559,6 +577,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
   };
   useEffect(() => {
     queryCarrierList();
+    getAuditStatusOptions();
     queryDetail(queryParams);
   }, []);
 
@@ -613,6 +632,25 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
     setUpdateVisible(true);
     setSubmitData(params);
   };
+  const addRow = () => {
+    const newLine = {
+      id: Date.now() + 'add',
+      ruleCode: currentRow.ruleCode,
+      feeCode: currentRow.tonnageFeeCode,
+      // feeCode: currentRow.mileageFeeCode,
+      itemCategory: 4,
+      category: 1,
+      calcDesc: deptName,
+      deptName: currentRow.deptName,
+      deptId: currentRow.deptId,
+    };
+    actionRef.current?.addEditRecord?.(
+      {
+        ...newLine,
+      },
+      { position: 'top' },
+    );
+  };
   const uploadModalProps = {
     uploadVisible,
     setUpdateVisible,
@@ -630,34 +668,6 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
         footer={null}
       >
         <Form layout={'inline'} style={{ marginBottom: 10 }}>
-          <Form.Item>
-            <Button
-              type="primary"
-              onClick={() => {
-                actionRef.current?.addEditRecord?.(
-                  {
-                    id: Date.now() + 'add',
-                    ruleCode: currentRow.ruleCode,
-                    feeCode: currentRow.tonnageFeeCode,
-                    // feeCode: currentRow.mileageFeeCode,
-                    itemCategory: 4,
-                    category: 1,
-                    calcDesc: deptName,
-                    deptName: currentRow.deptName,
-                    deptId: currentRow.deptId,
-                  },
-                  { position: 'top' },
-                );
-              }}
-            >
-              新增一行
-            </Button>
-          </Form.Item>
-          <Form.Item>
-            <span style={{ color: 'red', fontSize: '12px', marginLeft: '20px' }}>
-              *注意：此处新增或删除后，会对里程运费结算有影响，请注意！！！
-            </span>
-          </Form.Item>
           <Form.Item label="装货场">
             <Input
               placeholder="请输入装货场"
@@ -676,6 +686,23 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
               value={queryParams.unloadingFarm}
             />
           </Form.Item>
+          <Form.Item label="审核状态">
+            <Select
+              style={{ width: 180 }}
+              onChange={(e) => {
+                inputChange(e, 'auditStatus');
+              }}
+              value={queryParams.auditStatus}
+            >
+              {auditStatusOptions.map((item: any) => {
+                return (
+                  <Option value={item.code} key={item.code}>
+                    {item.desc}
+                  </Option>
+                );
+              })}
+            </Select>
+          </Form.Item>
           <Form.Item>
             <Button onClick={handleReset} style={{ marginRight: 5 }}>
               重置
@@ -684,15 +711,21 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
               查询
             </Button>
           </Form.Item>
-          <Space>
-            <Button type="primary" onClick={handleAudit} disabled={loading} loading={loading}>
-              提交审核
-            </Button>
-            <Button onClick={handleBatchDelete} type="primary" disabled={!selectedRowKeys.length}>
-              批量删除
-            </Button>
-          </Space>
         </Form>
+        <Space style={{ marginBottom: 10 }}>
+          <Button type="primary" onClick={addRow}>
+            新增一行
+          </Button>
+          <span style={{ color: 'red', fontSize: '12px', marginLeft: '20px' }}>
+            *注意：此处新增或删除后，会对里程运费结算有影响，请注意！！！
+          </span>
+          <Button type="primary" onClick={handleAudit} disabled={loading} loading={loading}>
+            提交审核
+          </Button>
+          <Button onClick={handleBatchDelete} type="primary" disabled={!selectedRowKeys.length}>
+            批量删除
+          </Button>
+        </Space>
 
         <EditableProTable
           style={{ width: '100%', overflow: 'auto' }}
@@ -708,6 +741,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
           rowKey="id"
           value={tableData}
           pagination={{
+            total: totalData,
             pageSize: 10,
             showSizeChanger: true,
             showQuickJumper: true,
