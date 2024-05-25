@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-05-20 09:30:54
- * @LastEditTime: 2024-05-25 14:08:45
+ * @LastEditTime: 2024-05-25 15:02:43
  */
 import React from 'react';
 import { Row, Col, Modal } from 'antd';
@@ -41,11 +41,12 @@ export default function RuleModal(props: any) {
           <div style={{ fontWeight: 'bold' }}>{editItem.title}</div>
           {editItem.param.map((detail: any, index: number) => {
             const oldItem = oldParamArr.find((old) => old.id === detail.id) || {};
+            const {loadingFactoryName,unloadingFactoryName}=oldItem;
             return (
               <div>
                 {detail.feeName === '吨位运费' ? detail.feeName : `第${index + 1}项`}：
-                {detail.feeName === '吨位运费'
-                  ? `${oldItem.loadingFactoryName}——${oldItem.unloadingFactoryName}`
+                {detail.feeName === '吨位运费'&&loadingFactoryName&&unloadingFactoryName
+                  ? `${loadingFactoryName}——${unloadingFactoryName}`
                   : ''}
                 {detail.contents.map((it: any) => {
                   return (
