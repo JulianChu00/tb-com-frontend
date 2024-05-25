@@ -386,7 +386,8 @@ const SecondPigSlaughterRulesTransModal: React.FC<modalProps> = (props) => {
           name:
             cur === 'unitPrice' && hideInTable
               ? '运费单价'
-              : editColumnsData.find((it) => it.value === cur)?.title,
+              : ['minValue', 'maxValue'].includes(cur)
+              ? '运输区间': editColumnsData.find((it) => it.value === cur)?.title,
         });
       }
       return pre;

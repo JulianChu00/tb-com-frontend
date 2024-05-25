@@ -248,7 +248,8 @@ const KMSubsidyRulesModal: React.FC<modalProps> = (props) => {
           after: ['minValue', 'maxValue'].includes(cur)
             ? `(${row.minValue || 0},${row.maxValue || 0}]`
             : row[cur],
-          name: editColumnsData.find((it) => it.value === cur)?.title,
+          name: ['minValue', 'maxValue'].includes(cur)
+          ? '运输区间': editColumnsData.find((it) => it.value === cur)?.title,
         });
       }
       return pre;

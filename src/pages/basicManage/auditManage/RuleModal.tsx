@@ -3,14 +3,15 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-05-20 09:30:54
- * @LastEditTime: 2024-05-25 09:20:13
+ * @LastEditTime: 2024-05-25 14:08:45
  */
 import React from 'react';
 import { Row, Col, Modal } from 'antd';
 import { exportData, exportFile } from '@/utils/utils';
 export default function RuleModal(props: any) {
-  const { ruleModalVisible, setRuleModalVisible, editItem } = props;
-  console.log(editItem, 'editItem');
+  const { ruleModalVisible, setRuleModalVisible, editItem, oldRuleItem } = props;
+  const oldParamArr = oldRuleItem.param || [];
+  // console.log(oldRuleItem, editItem);
   const handleCancel = () => {
     setRuleModalVisible(false);
   };
@@ -39,11 +40,12 @@ export default function RuleModal(props: any) {
         <div style={{ marginBottom: 12 }}>
           <div style={{ fontWeight: 'bold' }}>{editItem.title}</div>
           {editItem.param.map((detail: any, index: number) => {
+            const oldItem = oldParamArr.find((old) => old.id === detail.id) || {};
             return (
               <div>
-                {detail.feeName ? detail.feeName : `第${index + 1}项`}：
-                {detail.feeName
-                  ? `${detail.loadingFactoryName}——${detail.unloadingFactoryName}`
+                {detail.feeName === '吨位运费' ? detail.feeName : `第${index + 1}项`}：
+                {detail.feeName === '吨位运费'
+                  ? `${oldItem.loadingFactoryName}——${oldItem.unloadingFactoryName}`
                   : ''}
                 {detail.contents.map((it: any) => {
                   return (

@@ -57,6 +57,7 @@ export default function Index(props: any) {
   const [editItem, setEditItem] = useState({}); // 当前详情项
   const [diffObj, setDiffObj] = useState({}); // 区别字段
   const [deptList, setDeptList] = useState([]); //大区列表
+  const [oldRuleItem, setOldRuleItem] = useState([]); //大区列表
 
   useEffect(() => {
     getAuditTypeOptions();
@@ -156,6 +157,7 @@ export default function Index(props: any) {
       setEditItem({
         ...jsonObject,
       });
+      setOldRuleItem({ ...oldJsonObject });
     }
   };
   const columns: ProColumns[] = [
@@ -407,6 +409,7 @@ export default function Index(props: any) {
   };
   const ruleModalProps = {
     ...commonProps,
+    oldRuleItem,
     ruleModalVisible,
     setRuleModalVisible,
   };
