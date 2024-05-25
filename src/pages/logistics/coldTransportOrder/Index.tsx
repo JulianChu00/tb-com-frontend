@@ -1425,11 +1425,18 @@ export default function OrderListManage(props: any) {
         pagination={false}
         headerTitle={
           <Space>
-            <Radio.Group value={showType} buttonStyle="solid" onChange={handleSelectRadio}>
+            <Radio.Group
+              value={showType}
+              buttonStyle="solid"
+              onChange={handleSelectRadio}
+              className={styles.radioWarp}
+            >
               <Radio.Button value="1">按客户显示</Radio.Button>
               <Radio.Button value="2">按装车显示</Radio.Button>
             </Radio.Group>
-            <Button onClick={handleUpdateData}>更新数据</Button>
+            <Button onClick={handleUpdateData} style={{ marginLeft: 20 }}>
+              更新数据
+            </Button>
             <Button type="primary" onClick={handleSave}>
               保存数据
             </Button>

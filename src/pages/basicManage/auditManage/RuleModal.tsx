@@ -3,13 +3,14 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-05-20 09:30:54
- * @LastEditTime: 2024-05-23 16:42:27
+ * @LastEditTime: 2024-05-25 09:20:13
  */
 import React from 'react';
 import { Row, Col, Modal } from 'antd';
 import { exportData, exportFile } from '@/utils/utils';
 export default function RuleModal(props: any) {
   const { ruleModalVisible, setRuleModalVisible, editItem } = props;
+  console.log(editItem, 'editItem');
   const handleCancel = () => {
     setRuleModalVisible(false);
   };
@@ -39,19 +40,19 @@ export default function RuleModal(props: any) {
           <div style={{ fontWeight: 'bold' }}>{editItem.title}</div>
           {editItem.param.map((detail: any, index: number) => {
             return (
-              
               <div>
                 {detail.feeName ? detail.feeName : `第${index + 1}项`}：
-              
-                  {detail.contents.map((it: any) => {
-                    return (
-                      <div>
-                        {it.name}:【<span style={{ color: '#108ee9' }}>{showData(it.before)}</span>
-                        】改为 【<span style={{ color: '#108ee9' }}>{showData(it.after)}</span>】
-                      </div>
-                    );
-                  })}
-            
+                {detail.feeName
+                  ? `${detail.loadingFactoryName}——${detail.unloadingFactoryName}`
+                  : ''}
+                {detail.contents.map((it: any) => {
+                  return (
+                    <div>
+                      {it.name}:【<span style={{ color: '#108ee9' }}>{showData(it.before)}</span>
+                      】改为 【<span style={{ color: '#108ee9' }}>{showData(it.after)}</span>】
+                    </div>
+                  );
+                })}
               </div>
             );
           })}

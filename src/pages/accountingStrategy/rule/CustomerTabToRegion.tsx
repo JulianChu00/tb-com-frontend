@@ -3,7 +3,7 @@
  * @Description: 大区对承运商
  * @Autor: zsf
  * @Date: 2023-05-08 09:37:30
- * @LastEditTime: 2024-05-23 16:25:00
+ * @LastEditTime: 2024-05-25 08:25:09
  */
 
 import React, { useEffect, useState, useRef } from 'react';
@@ -136,6 +136,7 @@ export default function CustomerTab() {
   };
   // 处理查询参数
   const handleParams = (params: any, pages: any) => {
+    setPageParams({ ...pages });
     // 查询条件删除前后多余空格
     for (let key in params) {
       params[key] = typeof params[key] === 'string' ? params[key].trim() : params[key];
@@ -149,6 +150,7 @@ export default function CustomerTab() {
       carTypeCodeListStr: carTypeCodeListStr?.toString(),
       category: 3,
     };
+
     return newParams;
   };
   //   初始化列表

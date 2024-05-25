@@ -145,6 +145,8 @@ export default function CustomerTab() {
   }; */
   // 处理查询参数
   const handleParams = (params: any, pages: any) => {
+    setPageParams({ ...pages });
+
     // 查询条件删除前后多余空格
     for (let key in params) {
       params[key] = typeof params[key] === 'string' ? params[key].trim() : params[key];

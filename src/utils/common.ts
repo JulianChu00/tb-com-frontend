@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-05-22 10:35:30
+ * @LastEditTime: 2024-05-25 13:39:09
  */
 import env from './env';
 import dingEnv from './dingEnv';
@@ -3116,6 +3116,7 @@ export const cardStatusColor = {
   正常: '#87d068',
   挂失: '#fbb581',
   注销: '#f50',
+  卡继承:'#2db7f5'
 };
 export const saleCompanyColor = {
   中石化: '#88cf65',

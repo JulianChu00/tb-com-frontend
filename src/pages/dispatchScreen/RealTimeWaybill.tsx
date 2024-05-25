@@ -3,7 +3,7 @@
  * @Description:实时运单数据
  * @Autor: zsf
  * @Date: 2024-04-22 13:56:51
- * @LastEditTime: 2024-05-13 09:27:13
+ * @LastEditTime: 2024-05-25 09:00:55
  */
 import React, { useRef, useState, useEffect } from 'react';
 import BoxHeader from './components/BoxHeader';
@@ -124,7 +124,7 @@ export default function RealTimeWaybill(props: any) {
       if (isBack && fromType === 'realtime') {
         isClearTimer = false;
         Timer = setInterval(animation, 50);
-        setCurrentData('')
+        setCurrentData('');
       }
     });
     return () => {
