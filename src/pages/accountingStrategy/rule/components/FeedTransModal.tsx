@@ -41,7 +41,7 @@ interface modalProps {
 const QUERY_PARAMS = {
   loadingFarm: '',
   unloadingFarm: '',
-  auditStatus: '',
+  approvalStatus: '',
 };
 const editColumnsData = [
   {
@@ -690,13 +690,13 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
             <Select
               style={{ width: 180 }}
               onChange={(e) => {
-                inputChange(e, 'auditStatus');
+                inputChange(e, 'approvalStatus');
               }}
-              value={queryParams.auditStatus}
+              value={queryParams.approvalStatus}
             >
               {auditStatusOptions.map((item: any) => {
                 return (
-                  <Option value={item.code} key={item.code}>
+                  <Option value={item.desc} key={item.desc}>
                     {item.desc}
                   </Option>
                 );
