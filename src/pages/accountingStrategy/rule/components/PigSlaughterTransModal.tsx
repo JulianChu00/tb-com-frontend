@@ -310,7 +310,9 @@ const PigSlaughterTransModalRulesModal: React.FC<modalProps> = (props) => {
           after: ['minValue', 'maxValue'].includes(cur)
             ? `(${rowData.minValue},${rowData.maxValue}]`
             : rowData[cur],
-          name: editColumnsData.find((it) => it.value === cur)?.title,
+          name: ['minValue', 'maxValue'].includes(cur)
+            ? '运输区间'
+            : editColumnsData.find((it) => it.value === cur)?.title,
         });
       }
       return pre;
@@ -354,6 +356,7 @@ const PigSlaughterTransModalRulesModal: React.FC<modalProps> = (props) => {
       oldParam: old_tableData,
       param: new_tableData,
     };
+
     setUpdateVisible(true);
     setSubmitData(params);
   };
