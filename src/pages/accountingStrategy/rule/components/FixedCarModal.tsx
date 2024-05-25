@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-02-15 09:02:37
- * @LastEditTime: 2024-05-23 16:26:18
+ * @LastEditTime: 2024-05-25 15:07:41
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -163,7 +163,7 @@ const CarModal: React.FC<modalProps> = (props) => {
       title: '审核状态',
       dataIndex: 'approvalStatus',
       key: 'approvalStatus',
-      width: 90,
+      width: 100,
       align: 'center',
       search: false,
       ellipsis: true,
@@ -194,7 +194,11 @@ const CarModal: React.FC<modalProps> = (props) => {
           </Space>
         ) : (
           <Space style={{ color: '#1890ff', fontSize: '16px' }}>
-            <EditOutlined onClick={() => editRow(record)} style={{ cursor: 'pointer' }} />
+            {record.approvalStatus === '审核中' ? (
+              ''
+            ) : (
+              <EditOutlined onClick={() => editRow(record)} style={{ cursor: 'pointer' }} />
+            )}
             <SearchOutlined
               onClick={() => {
                 handleSelect(record);
