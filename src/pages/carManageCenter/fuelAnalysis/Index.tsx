@@ -542,21 +542,21 @@ export default function Index() {
       align: 'center',
       hideInTable: hideColumns(displayColumns, 'mileageBeginCenter'),
       render: (text: string, { mileageBeginCenter, id }: any) => {
-        // if (id === editRowkey) {
-        //   return (
-        //     <InputNumber
-        //       stringMode
-        //       style={{ width: '100%' }}
-        //       placeholder="请输入"
-        //       value={mileageBeginCenter}
-        //       controls={false}
-        //       precision={2}
-        //       onChange={(value) => {
-        //         handleInputChange(value, 'mileageBeginCenter', id);
-        //       }}
-        //     />
-        //   );
-        // }
+        if (id === editRowkey) {
+          return (
+            <InputNumber
+              stringMode
+              style={{ width: '100%' }}
+              placeholder="请输入"
+              value={mileageBeginCenter}
+              controls={false}
+              precision={2}
+              onChange={(value) => {
+                handleInputChange(value, 'mileageBeginCenter', id);
+              }}
+            />
+          );
+        }
         return <span>{limitTwoDecimal(mileageBeginCenter ?? 0)}</span>;
       },
     },
