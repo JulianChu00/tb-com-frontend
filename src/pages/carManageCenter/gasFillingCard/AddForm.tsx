@@ -3,7 +3,7 @@ import { Modal, Form, Row, Col, Input, Select, Button, message, Upload, InputNum
 import styles from '@/pages/commonStyle.less';
 import { UploadOutlined } from '@ant-design/icons';
 import { getDriverBindInfo } from '@/services/Basic';
-import { addFuelCard, editFuelCard, getFuelCardList } from '@/services/CarCenter';
+import { addFuelCard, editFuelCard, queryOtherCard } from '@/services/CarCenter';
 import { isEmpty } from 'lodash';
 
 interface addFromProps {
@@ -80,9 +80,8 @@ const AddForm: React.FC<addFromProps> = (props) => {
       form.setFieldsValue({
         ...new_editItem,
       });
-      const changeValues = { cardStateCode: new_editItem.cardStateCode };
-      const allValues = { ...new_editItem };
-      onValuesChange(changeValues, allValues, 'edit');
+      const { plateNumber, cardNo } = new_editItem;
+      queryCardList(plateNumber, new_editItem.saleCompanyCode, cardNo);
     }
     if (actionType == 'add') {
       form.setFieldsValue({ cardStateCode: '0' });
@@ -166,33 +165,31 @@ const AddForm: React.FC<addFromProps> = (props) => {
     listType: 'text',
     fileList: uploadedFileList,
   };
-  const onValuesChange = (changeValues: any, allValues: any, type?: string) => {
-    const { saleCompanyCode, plateNumber, cardStateCode } = allValues;
+  const onValuesChange = (changeValues: any, allValues: any) => {
+    const { saleCompanyCode, plateNumber, cardNo } = allValues;
     for (let key in changeValues) {
-      if (['saleCompanyCode', 'plateNumber', 'cardStateCode'].includes(key)) {
-        // 选了卡继承  需要查询关联卡号
-        if (cardStateCode && cardStateCode == 9) {
-          setIsShowCard(true);
-          queryCardList(plateNumber, saleCompanyCode, type);
-        } else {
-          setIsShowCard(false);
-          setCardList([]);
-        }
+      if (['saleCompanyCode', 'plateNumber', 'cardNo'].includes(key)) {
+        // 选了发售公司、绑定车辆 才查询关联卡号
+        queryCardList(plateNumber, saleCompanyCode, cardNo, 'edit');
       }
     }
   };
   // 查询关联卡号
-  const queryCardList = (plateNumber: string, saleCompanyCode: string, type?: string) => {
+  const queryCardList = (
+    plateNumber: string,
+    saleCompanyCode: string,
+    cardNo: string,
+    type?: string,
+  ) => {
     if (!plateNumber || !saleCompanyCode) return;
-    getFuelCardList({
+    queryOtherCard({
       plateNumber,
-      pageNum: 1,
-      pageSize: 20,
       saleCompanyCode,
+      cardNo: isEmpty(editItem) ? '' : cardNo,
     }).then((res: any) => {
       setCardList(res.data);
       form.setFieldsValue({
-        extCardNo: type === 'edit' ? editItem.extCardNo : '',
+        extCardNo: type === 'edit' ? '' : editItem.extCardNo,
       });
     });
   };
@@ -362,26 +359,21 @@ const AddForm: React.FC<addFromProps> = (props) => {
               />
             </Form.Item>
           </Col>
-          {isShowCard ? (
-            <Col span={12}>
-              <Form.Item
-                label="关联卡号"
-                name="extCardNo"
-                labelCol={{ span: 6 }}
-                wrapperCol={{ span: 18 }}
-                rules={[{ required: true }]}
-              >
-                <Select
-                  placeholder="请选择"
-                  options={cardList}
-                  fieldNames={{ label: 'cardNo', value: 'cardNo' }}
-                  allowClear={false}
-                />
-              </Form.Item>
-            </Col>
-          ) : (
-            ''
-          )}
+          <Col span={12}>
+            <Form.Item
+              label="关联卡号"
+              name="extCardNo"
+              labelCol={{ span: 6 }}
+              wrapperCol={{ span: 18 }}
+            >
+              <Select
+                placeholder="请选择"
+                options={cardList}
+                fieldNames={{ label: 'cardNo', value: 'cardNo' }}
+                allowClear={false}
+              />
+            </Form.Item>
+          </Col>
         </Row>
         <Row>
           <Col span={24} pull={0}>
