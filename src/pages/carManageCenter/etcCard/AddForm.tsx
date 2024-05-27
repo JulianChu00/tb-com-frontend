@@ -95,8 +95,8 @@ const AddForm: React.FC<addFromProps> = (props) => {
       form.setFieldsValue({
         ...new_editItem,
       });
-      const { plateNumber, cardNo } = new_editItem;
-      queryCardList(plateNumber, cardNo);
+      const { plateNumber } = new_editItem;
+      queryCardList(plateNumber);
     }
     if (actionType == 'add') {
       form.setFieldsValue({ cardStateCode: '0' });
@@ -177,19 +177,19 @@ const AddForm: React.FC<addFromProps> = (props) => {
     return e?.fileList;
   };
   const onValuesChange = (changedValues: any, allValues: any, type?: string) => {
-    const { plateNumber, cardNo } = allValues;
+    const { plateNumber} = allValues;
     for (let key in changedValues) {
-      if (['plateNumber', 'cardNo'].includes(key)) {
-        queryCardList(plateNumber, cardNo, 'edit');
+      if (['plateNumber'].includes(key)) {
+        queryCardList(plateNumber,'edit');
       }
     }
   };
   // 查询关联卡号
-  const queryCardList = (plateNumber: string, cardNo: string, type?: string) => {
+  const queryCardList = (plateNumber: string, type?: string) => {
     if (!plateNumber) return;
     queryEtcOtherCard({
       plateNumber,
-      cardNo: isEmpty(editItem) ? '' : cardNo,
+      cardNo: isEmpty(editItem) ? '' : editItem.cardNo,
     }).then((res: any) => {
       setCardList(res.data);
       form.setFieldsValue({
