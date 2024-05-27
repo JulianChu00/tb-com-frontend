@@ -80,8 +80,8 @@ const AddForm: React.FC<addFromProps> = (props) => {
       form.setFieldsValue({
         ...new_editItem,
       });
-      const { plateNumber, cardNo } = new_editItem;
-      queryCardList(plateNumber, new_editItem.saleCompanyCode, cardNo);
+      const { plateNumber } = new_editItem;
+      queryCardList(plateNumber, new_editItem.saleCompanyCode);
     }
     if (actionType == 'add') {
       form.setFieldsValue({ cardStateCode: '0' });
@@ -166,26 +166,21 @@ const AddForm: React.FC<addFromProps> = (props) => {
     fileList: uploadedFileList,
   };
   const onValuesChange = (changeValues: any, allValues: any) => {
-    const { saleCompanyCode, plateNumber, cardNo } = allValues;
+    const { saleCompanyCode, plateNumber } = allValues;
     for (let key in changeValues) {
-      if (['saleCompanyCode', 'plateNumber', 'cardNo'].includes(key)) {
+      if (['saleCompanyCode', 'plateNumber'].includes(key)) {
         // 选了发售公司、绑定车辆 才查询关联卡号
-        queryCardList(plateNumber, saleCompanyCode, cardNo, 'edit');
+        queryCardList(plateNumber, saleCompanyCode, 'edit');
       }
     }
   };
   // 查询关联卡号
-  const queryCardList = (
-    plateNumber: string,
-    saleCompanyCode: string,
-    cardNo: string,
-    type?: string,
-  ) => {
+  const queryCardList = (plateNumber: string, saleCompanyCode: string, type?: string) => {
     if (!plateNumber || !saleCompanyCode) return;
     queryOtherCard({
       plateNumber,
       saleCompanyCode,
-      cardNo: isEmpty(editItem) ? '' : cardNo,
+      cardNo: isEmpty(editItem) ? '' : editItem.cardNo,
     }).then((res: any) => {
       setCardList(res.data);
       form.setFieldsValue({
