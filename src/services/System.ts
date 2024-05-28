@@ -150,6 +150,11 @@ export const updateMsgStatus = async (noticeInfoId: any) => {
 export const qryNoticeUnreadCount = async () => {
   return await apiGet(`/logistics/notice/qryNoticeUnreadCount`, {});
 };
+// 查询未读消息数量-审核消息
+export const qryAuditNoticeUnreadCount = async (data: any) => {
+  return await apiGet(`/logistics/notice/qryAuditNoticeUnreadCount`, data);
+};
+
 // 参数管理-查询
 export const breedingRegionList = async (params: any) => {
   const data: any = await apiGet(`/logistics/bizParam/list`, params);
@@ -168,15 +173,15 @@ export const syncBreedingRegion = async () => {
   return await apiPost(`/logistics/bizParam/syncBreedingRegion`, {});
 };
 // 参数管理-新增
-export const addBizParam = async (params:any) => {
+export const addBizParam = async (params: any) => {
   return await apiPost(`/logistics/bizParam/add`, params);
 };
 // 参数管理-编辑
-export const editBizParam = async (params:any) => {
+export const editBizParam = async (params: any) => {
   return await apiPost(`/logistics/bizParam/edit`, params);
 };
 // 参数管理-删除
-export const deleteBizParam = async (params:any) => {
+export const deleteBizParam = async (params: any) => {
   return await apiPost(`/logistics/bizParam/delete`, params);
 };
 // 系统操作日志-查询

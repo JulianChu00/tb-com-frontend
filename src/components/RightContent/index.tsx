@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-05-09 09:16:37
- * @LastEditTime: 2024-05-23 09:30:01
+ * @LastEditTime: 2024-05-28 09:17:01
  */
 
 import { Menu, Space, Radio, Select, Button, notification, Badge } from 'antd';
@@ -21,7 +21,7 @@ import HeaderDropdown from '@/components/HeaderDropdown';
 import styles from './index.less';
 import { history } from 'umi';
 import MessagesList from './MessagesList';
-import { getMsgList, qryNoticeUnreadCount } from '@/services/System';
+import { getMsgList, qryNoticeUnreadCount,qryAuditNoticeUnreadCount } from '@/services/System';
 const { Option } = Select;
 notification.config({
   maxCount: 1,
@@ -48,6 +48,8 @@ const GlobalHeaderRight: React.FC = (props) => {
   const { initialState } = useModel('@@initialState');
   const currentUser = initialState?.currentUser?.user;
   const currentRoles = currentUser?.roles || [];
+  const currentDepts = currentUser?.depts|| [];
+  const deptIds=currentDepts.map((it)=>it.deptId).join(',')
   // currentRoles中是否包含大区财务或者中心财务
   const isCW = currentRoles.filter((it: any) => it.roleKey.includes('cw')).length;
 
@@ -66,14 +68,16 @@ const GlobalHeaderRight: React.FC = (props) => {
   ];
   const [data, setData] = useState([]);
   const [total, setTotal] = useState(0);
+  const [auditTotal, setAuditTotal] = useState(0);
   const [showOverlay, setShowOverlay] = useState(false);
   const [user, setUser] = useState({});
   const [queryParams, setQueryParams] = useState({
     pageSize: 999,
     pageNum: 1,
-    userId: isCW ? currentUser?.deptId : currentUser?.userName,
+    userId: isCW ? '' : currentUser?.userName,
     status: '0',
     bizType: isCW ? 'sys_audit_task' : 'sys_t_task',
+    deptIds:isCW?deptIds:''
   });
 
   const getMsgTotal = () => {
@@ -82,12 +86,20 @@ const GlobalHeaderRight: React.FC = (props) => {
         setTotal(res?.data || 0);
       }
     });
+    qryAuditNoticeUnreadCount({
+      deptIds
+    }).then((res:any)=>{
+      if (res.code == 200) {
+        setAuditTotal(res?.data || 0);
+      }
+    })
   };
+  
   const handleChange = (flag: any, type: string, param: any) => {
     const new_params = {
       ...param,
       bizType: type,
-      userId: type === 'sys_audit_task' ? currentUser?.deptId : currentUser?.userName,
+      userId: type === 'sys_audit_task' ? '' : currentUser?.userName,
     };
     queryList(flag, new_params);
   };
@@ -95,7 +107,7 @@ const GlobalHeaderRight: React.FC = (props) => {
     const new_params = {
       ...params,
       status,
-      userId: params.bizType === 'sys_audit_task' ? currentUser?.deptId : currentUser?.userName,
+      userId: params.bizType === 'sys_audit_task' ? '' : currentUser?.userName,
     };
 
     queryList(flag, new_params);
@@ -240,7 +252,7 @@ const GlobalHeaderRight: React.FC = (props) => {
         type="text"
         disabled={user?.roles?.some((val) => val.roleKey == 'zcnq')}
         icon={
-          <Badge dot={total > 0}>
+          <Badge dot={(total+auditTotal) > 0}>
             <MessageOutlined style={{ fontSize: 16, color: '#1890ff' }} />
           </Badge>
         }
