@@ -3,7 +3,7 @@
  * @Description:""
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-05-25 08:59:34
+ * @LastEditTime: 2024-05-27 17:17:52
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
@@ -58,13 +58,15 @@ export default function Index() {
   const [isShowBottom, setIsShowBottom] = useState(true); //是否显示下边
   const [isAmapVisible, setIsAmapVisible] = useState(false); //是否展示amap
   const [isNotificationVisible, setIsNotificationVisible] = useState(false); //是否展示提示
+  const [refreshFlag, setRefreshFlag] = useState(0); //刷新时间戳标记
   const [AMapParams, setAMapParams] = useState({
     ...mapParams,
   }); //amap所需参数 zoom   center
 
   //  总日期筛选
   const [dateRange, setDateRange] = useState([
-    moment().startOf('month').format('YYYY/MM/DD'),
+    // momentjs获取昨天
+    moment().subtract(1, 'days').format('YYYY/MM/DD'),
     moment().format('YYYY/MM/DD'),
   ]); //选择猪场
   useEffect(() => {
@@ -106,6 +108,10 @@ export default function Index() {
   const handleExitFullscreen = () => {
     document.exitFullscreen();
   };
+  const handleRefresh = () => {
+    const time = moment().valueOf();
+    setRefreshFlag(time);
+  };
   // 选择猪场
   const addressModalProps = {
     addressModalVisible,
@@ -125,6 +131,7 @@ export default function Index() {
     setIsAmapVisible,
     setAMapParams,
     AMapParams,
+    refreshFlag
   };
   return (
     <div
@@ -164,7 +171,7 @@ export default function Index() {
               getPopupContainer={() => document.getElementById('rangePicker')} //不然全屏模式下打不开
             />
           </div>
-          <div className={styles.leftRefreshIcon}>
+          <div className={styles.leftRefreshIcon} onClick={handleRefresh}>
             <ReloadOutlined />
           </div>
         </div>
@@ -215,11 +222,16 @@ export default function Index() {
               dateRange={dateRange}
               isOpenDatePanel={isOpenDatePanel}
               onCloseLeft={onCloseLeft}
+              refreshFlag={refreshFlag}
             />
             {/* 左二 */}
             <DeviceOnline dateRange={dateRange} isOpenDatePanel={isOpenDatePanel} />
             {/* 左三 */}
-            <AbnormalWarn dateRange={dateRange} isOpenDatePanel={isOpenDatePanel} />
+            <AbnormalWarn
+              refreshFlag={refreshFlag}
+              dateRange={dateRange}
+              isOpenDatePanel={isOpenDatePanel}
+            />
           </div>
 
           {isShowLeft ? (
@@ -239,11 +251,20 @@ export default function Index() {
               isOpenDatePanel={isOpenDatePanel}
               onCloseRight={onCloseRight}
               isAmapVisible={isAmapVisible}
+              refreshFlag={refreshFlag}
             />
             {/* 右二 */}
-            <RouteFollowing dateRange={dateRange} isOpenDatePanel={isOpenDatePanel} />
+            <RouteFollowing
+              refreshFlag={refreshFlag}
+              dateRange={dateRange}
+              isOpenDatePanel={isOpenDatePanel}
+            />
             {/* 右三 */}
-            <CarrierCapacity dateRange={dateRange} isOpenDatePanel={isOpenDatePanel} />
+            <CarrierCapacity
+              refreshFlag={refreshFlag}
+              dateRange={dateRange}
+              isOpenDatePanel={isOpenDatePanel}
+            />
           </div>
           {isShowRight ? (
             ''

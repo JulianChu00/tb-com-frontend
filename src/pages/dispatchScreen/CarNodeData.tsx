@@ -3,7 +3,7 @@
  * @Description:各节点车辆数据
  * @Autor: zsf
  * @Date: 2024-04-23 11:11:59
- * @LastEditTime: 2024-05-10 09:56:49
+ * @LastEditTime: 2024-05-27 17:28:50
  */
 import React, { useEffect, useState } from 'react';
 import _ from 'lodash';
@@ -55,7 +55,7 @@ const nodeList = [
 ];
 
 export default function CarNodeData(props: any) {
-  const { dateRange, isOpenDatePanel,onCloseBottom,isShowBottom } = props;
+  const { refreshFlag,dateRange, isOpenDatePanel,onCloseBottom,isShowBottom } = props;
   const [carNodeData, setCarNodeData] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -84,10 +84,10 @@ export default function CarNodeData(props: any) {
     });
   };
   useEffect(() => {
-    if (!isOpenDatePanel) {
+    if (!isOpenDatePanel||refreshFlag) {
       queryData();
     }
-  }, [dateRange, isOpenDatePanel]);
+  }, [dateRange, isOpenDatePanel,refreshFlag]);
 
   const rowsArrList = _.chunk(carNodeData, columnsNum);
   return (

@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-05-14 13:48:01
+ * @LastEditTime: 2024-05-27 18:04:10
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -70,6 +70,7 @@ function MapCharts(props: any) {
     isShowRight,
     setAMapParams,
     AMapParams,
+    refreshFlag,
   } = props;
   const [cardData, setCardData] = useState({
     cnt: 0, //总运单
@@ -247,8 +248,9 @@ function MapCharts(props: any) {
         name: '省份标记',
         type: 'scatter', //可以用来添加车辆、猪只坐标点
         coordinateSystem: 'geo',
-        symbol: `image://${IMAGE_PATH}/screen/local.png`, // 自定义散点样式
-        symbolSize: [42, 60], // 散点大小
+        // symbol:'none',
+        // symbol: `image://${IMAGE_PATH}/screen/local.png`, // 自定义散点样式
+        // symbolSize: [42, 60], // 散点大小
         hoverAnimation: true,
         zlevel: 5,
         label: {
@@ -258,6 +260,10 @@ function MapCharts(props: any) {
             show: true,
             offset: [0, -8],
             color: '#fff',
+            textShadowBlur: 5,
+            textShadowColor: 'rgb(58,115,192)',
+            textShadowOffsetX: 2,
+            textShadowOffsetY: 1,
           },
           emphasis: {
             show: true,
@@ -266,7 +272,7 @@ function MapCharts(props: any) {
         itemStyle: {
           opacity: 1,
           normal: {
-            color: '#fff',
+            color: 'transparent',
             opacity: 1,
           },
         },
@@ -327,14 +333,14 @@ function MapCharts(props: any) {
           return item.properties.name === name;
         });
         if (provice) {
-          setIsShowMask(false); //层级放大 去掉遮罩层
-          setAMapParams({
-            zoom: 7,
-            center: provice.properties.cp,
-            coordinates: provice.geometry.coordinates,
-            name: provice.properties.name,
-          });
-          setIsAmapVisible(true);
+          // setIsShowMask(false); //层级放大 去掉遮罩层
+          // setAMapParams({
+          //   zoom: 7,
+          //   center: provice.properties.cp,
+          //   coordinates: provice.geometry.coordinates,
+          //   name: provice.properties.name,
+          // });
+          // setIsAmapVisible(true);
         }
         // 点击饲料厂
         if (params.seriesName === 'siliaochang') {
@@ -538,11 +544,11 @@ function MapCharts(props: any) {
       },
       // 左下角热力图例
       visualMap: {
-        show: false,
+        show: true,
         min: 0,
         max: 1370,
-        left: '3%',
-        bottom: '5%',
+        right: '28%',
+        bottom: '25%',
         calculable: true,
         seriesIndex: [0],
         inRange: {
@@ -558,7 +564,7 @@ function MapCharts(props: any) {
           map: 'china',
           roam: true, //开启缩放和平移
           zoom: 2, //视角缩放比例
-          center: [117.2461, 32.0361],
+          center: [111.2461, 32.0361],
           label: {
             normal: {
               show: false,
@@ -567,9 +573,24 @@ function MapCharts(props: any) {
               show: false,
             },
           },
+          select: {
+            label: {
+              show: false,
+            },
+            itemStyle: {
+              areaColor: '', //设置为空字符串可使颜色不变
+            },
+          },
+          emphasis: {
+            label: {
+              show: false,
+            },
+            itemStyle: {
+              areaColor: '', //设置为空字符串可使颜色不变
+            },
+          },
           itemStyle: {
             normal: {
-              // areaColor: '#2D67C1',
               areaColor: '#2367D0',
               borderColor: '#093490',
               borderWidth: 3,
@@ -579,9 +600,10 @@ function MapCharts(props: any) {
               shadowOffsetY: 1,
             },
             emphasis: {
-              areaColor: '#8dd7fc',
-              borderWidth: 1.6,
-              shadowBlur: 5,
+              show: false,
+              // areaColor: '#8dd7fc',
+              // borderWidth: 1.6,
+              // shadowBlur: 5,
             },
           },
           regions: [
@@ -712,7 +734,7 @@ function MapCharts(props: any) {
         </div>
       </div>
       {/* 车辆数量图例 */}
-      <div
+      {/* <div
         className={classNames({
           [styles.carLegendWarp]: true,
           [styles.carLegendWarp1]: isShowRight,
@@ -732,12 +754,13 @@ function MapCharts(props: any) {
           <div className={styles.legendItem3}></div>
           <span>车辆分布少</span>
         </div>
-      </div>
+      </div> */}
       <CarNodeData
         isShowBottom={isShowBottom}
         dateRange={dateRange}
         onCloseBottom={onCloseBottom}
         isOpenDatePanel={isOpenDatePanel}
+        refreshFlag={refreshFlag}
       />
       {/* 底部节点车辆数据 */}
       {isShowBottom ? (

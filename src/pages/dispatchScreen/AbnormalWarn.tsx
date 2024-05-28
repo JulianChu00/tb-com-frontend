@@ -33,7 +33,7 @@ const warnLegendData = [
 ];
 function AbnormalWarn(props: any) {
   const [abnormalModalVisible, setAbnormalModalVisible] = useState(false); //异常告警弹窗
-  const { dateRange, isOpenDatePanel, dispatch } = props;
+  const { dateRange, isOpenDatePanel, dispatch, refreshFlag } = props;
   const [loading, setLoading] = useState(true); //
   const [abnormalData, setAbnormalData] = useState({}); //
   const [initDataList, setInitDataList] = useState([]); //数据原始列表
@@ -171,10 +171,10 @@ function AbnormalWarn(props: any) {
     });
   };
   useEffect(() => {
-    if (!isOpenDatePanel) {
+    if (!isOpenDatePanel || refreshFlag) {
       queryData();
     }
-  }, [dateRange, isOpenDatePanel]);
+  }, [dateRange, isOpenDatePanel, refreshFlag]);
   // 展示告警弹窗
   const handleShowDetail = () => {
     setAbnormalModalVisible(true);

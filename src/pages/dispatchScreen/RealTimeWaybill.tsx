@@ -62,7 +62,7 @@ let Timer;
 let isClearTimer = false;
 let backMap: any = null;
 export default function RealTimeWaybill(props: any) {
-  const { dateRange, isOpenDatePanel, onCloseRight, isAmapVisible } = props;
+  const { dateRange, isOpenDatePanel, onCloseRight, isAmapVisible, refreshFlag } = props;
   const unsubscribe = useUnsubscribe();
 
   const dataContentDomRef = useRef(null);
@@ -112,10 +112,10 @@ export default function RealTimeWaybill(props: any) {
     Timer = setInterval(animation, 50);
   };
   useEffect(() => {
-    if (!isOpenDatePanel) {
+    if (!isOpenDatePanel || refreshFlag) {
       queryData();
     }
-  }, [dateRange, isOpenDatePanel]);
+  }, [dateRange, isOpenDatePanel, refreshFlag]);
   useEffect(() => {
     unsubscribe(backMap);
     backMap = useSubscribe('backMap', function (msg: any, result: any) {
