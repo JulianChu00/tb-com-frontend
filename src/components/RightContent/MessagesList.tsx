@@ -1,5 +1,6 @@
 import { updateMsgStatus } from '@/services/System';
 import { mapList } from '@/utils/common';
+import { openNewRoute } from '@/utils/utils';
 import { RightOutlined } from '@ant-design/icons';
 import { Avatar, Button, Divider, Empty, List, notification, Skeleton, Space } from 'antd';
 import { merge } from 'lodash';
@@ -37,12 +38,25 @@ const App: React.FC = (props: any) => {
   const [loading, setLoading] = useState(false);
   const [list, setList] = useState([]);
 
-  const toOrderDetail = ({ noticeCode, noticeInfoId, noticeData }: any) => {
+  const toOrderDetail = (item: any) => {
+    const { noticeCode, noticeInfoId, noticeData } = item;
+
     updateMsgStatus(noticeInfoId).then((res: any) => {
       if (res.code == 200) getMsgTotal();
     });
     notification.close('message');
     setShowOverlay(false);
+    if (['sys_settle_fee', 'sys_settle_rule', 'sys_settle_item'].includes(noticeCode)) {
+      openNewRoute(`/#${item.pathname}?auditNo=${item.bizId}`);
+      // history.push({
+      //   pathname: item.pathname,
+      //   query: {
+      //     auditNo: item.bizId,
+      //   },
+      // });
+      return;
+    }
+
     history.push(
       merge(mapList[noticeCode], {
         pathname: mapList[noticeCode].path?.[role] || mapList[noticeCode].pathname,

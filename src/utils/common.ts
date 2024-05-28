@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-04-25 14:47:53
+ * @LastEditTime: 2024-05-28 15:20:08
  */
 import env from './env';
 import dingEnv from './dingEnv';
@@ -502,6 +502,21 @@ export const mapList = {
     handleText: '去处理',
     pathname: '/logistics/order/dispatch',
     query: { from: 'orderList' },
+  },
+  sys_settle_rule: {
+    message: '您所属大区有新的计费规则的修改申请，请点击查看详情！',
+    handleText: '去查看',
+    pathname: '/basic/audit',
+  },
+  sys_settle_item: {
+    message: '您所属大区有新的计费规则的修改申请，请点击查看详情！',
+    handleText: '去查看',
+    pathname: '/basic/audit',
+  },
+  sys_settle_fee: {
+    message: '您所属大区有新的计费规则的修改申请，请点击查看详情！',
+    handleText: '去查看',
+    pathname: '/basic/audit',
   },
 };
 /**关联菜单 */
@@ -3101,6 +3116,7 @@ export const cardStatusColor = {
   正常: '#87d068',
   挂失: '#fbb581',
   注销: '#f50',
+  卡继承:'#2db7f5'
 };
 export const saleCompanyColor = {
   中石化: '#88cf65',
@@ -3572,7 +3588,6 @@ export const SETTLE_EXPORT_COLDKH = [
   '区域',
   '运输单号',
   '装运单号',
-  // '销售代表+电话',
   'SAP销售单号',
   '客户姓名(卸货顺序由下至上)',
   '货物信息',
@@ -3587,6 +3602,17 @@ export const SETTLE_EXPORT_COLDKH = [
   '调度员',
   '备注',
   '状态',
+  '异常上报附件',
+  '提交附件',
+  '装运单-异常上报附件',
+  '装运单-提交附件',
+  '装运单-附件',
+  '客户-异常上报附件',
+  '进场码表图',
+  '结束码表图',
+  '轨迹图',
+  '垫付过路费图',
+  '其他费用图',
 ];
 // 食品运输单显示列--客户
 export const coldTransportDisplayColumnsKH = [
@@ -3710,65 +3736,90 @@ export const coldTransportDisplayColumnsKH = [
 // 食品运输单显示列--装车
 export const coldTransportDisplayColumnsZC = [
   {
-    key: 'quyu',
+    key: 'logisticsArea',
     title: '区域',
     description: '',
     exportTitle: '区域',
   },
   {
-    key: 'cys',
+    key: 'carrierName',
     title: '承运商',
     description: '',
     exportTitle: '承运商',
   },
   {
-    key: 'a',
+    key: 'salesOrderNo',
+    title: 'SAP销售单号',
+    description: '',
+    exportTitle: 'SAP销售单号',
+  },
+  {
+    key: 'logisticsRoute',
     title: '路线',
     description: '',
     exportTitle: '路线',
   },
   {
-    key: 'carCode',
+    key: 'plateNumber',
     title: '车牌号',
     description: '',
     exportTitle: '车牌号',
   },
   {
-    key: 'chexing',
+    key: 'carTypeDesc',
     title: '车型',
     description: '',
     exportTitle: '车型',
   },
   {
-    key: 'sj',
+    key: 'driverStr',
     title: '司机+电话',
     description: '',
     exportTitle: '司机+电话',
   },
   {
-    key: 'xsdxx',
+    key: 'goodsList',
     title: '销售单信息',
     description: '',
     exportTitle: '销售单信息',
   },
   {
-    key: 'dhsj',
+    key: 'deliveryDate',
     title: '到货时间',
     description: '',
     exportTitle: '到货时间',
   },
   {
-    key: 'chengshi',
-    title: '城市',
-    description: '',
-    exportTitle: '城市',
-  },
-  {
-    key: 'aaa',
+    key: 'loadingRate',
     title: '装载重量(KG)/装载率',
     description: '',
     exportTitle: '装载重量(KG)/装载率',
   },
+  {
+    key: 'signingTime',
+    title: '完成时间',
+    description: '',
+    exportTitle: '完成时间',
+  },
+  {
+    key: 'remark',
+    title: '备注',
+    description: '',
+    exportTitle: '备注',
+  },
+  {
+    key: 'state',
+    title: '状态',
+    description: '',
+    exportTitle: '状态',
+  },
+  {
+    key: 'settlementMileage',
+    title: '结算里程',
+    description: '',
+    exportTitle: '结算里程',
+  },
+  
   {
     key: 'action',
     title: '操作',

@@ -16,7 +16,7 @@ import {
 import styles from '@/pages/commonStyle.less';
 import { UploadOutlined } from '@ant-design/icons';
 import { DATE_RANGE } from '@/utils/common';
-import { addEtcCard, editEtcCard, getEtcCardDetail } from '@/services/CarCenter';
+import { addEtcCard, editEtcCard, getEtcCardDetail, queryEtcOtherCard } from '@/services/CarCenter';
 import moment from 'moment';
 import { isEmpty } from 'lodash';
 const { RangePicker } = DatePicker;
@@ -42,6 +42,10 @@ const AddForm: React.FC<addFromProps> = (props) => {
   const [carType, setCarType] = useState({});
   const [switchChange, setSwitchChange] = useState(false);
   const [uploadedFileList, setUploadedFileList] = useState([]);
+  // 关联卡号是否显示
+  const [isShowCard, setIsShowCard] = useState(false);
+  const [cardList, setCardList] = useState([]);
+
   const handleCancel = () => {
     setLoading(false);
     form.resetFields(); // 清空表单
@@ -79,7 +83,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
       setCardState({ cardStateCode, cardState });
       setCarType({ carTypeCode, carTypeDesc });
       setSwitchChange(!!longTermFlag);
-      form.setFieldsValue({
+      const new_editItem = {
         ...editItem,
         cardStateCode: String(cardStateCode),
         validityPeriod: editItem?.validityPeriodStart
@@ -87,7 +91,12 @@ const AddForm: React.FC<addFromProps> = (props) => {
           : undefined,
         longTermFlag: !!longTermFlag,
         fileList: file,
+      };
+      form.setFieldsValue({
+        ...new_editItem,
       });
+      const { plateNumber } = new_editItem;
+      queryCardList(plateNumber);
     }
     if (actionType == 'add') {
       form.setFieldsValue({ cardStateCode: '0' });
@@ -167,6 +176,27 @@ const AddForm: React.FC<addFromProps> = (props) => {
     }
     return e?.fileList;
   };
+  const onValuesChange = (changedValues: any, allValues: any, type?: string) => {
+    const { plateNumber} = allValues;
+    for (let key in changedValues) {
+      if (['plateNumber'].includes(key)) {
+        queryCardList(plateNumber,'edit');
+      }
+    }
+  };
+  // 查询关联卡号
+  const queryCardList = (plateNumber: string, type?: string) => {
+    if (!plateNumber) return;
+    queryEtcOtherCard({
+      plateNumber,
+      cardNo: isEmpty(editItem) ? '' : editItem.cardNo,
+    }).then((res: any) => {
+      setCardList(res.data);
+      form.setFieldsValue({
+        extCardNo: type === 'edit' ? '' : editItem.extCardNo,
+      });
+    });
+  };
   const uploadOptions = {
     beforeUpload: (file) => {
       const isLt50M = file.size / 1024 / 1024 < 50;
@@ -209,6 +239,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
         //     : { cardStateCode: '0' }
         // }
         onFinish={onFinish}
+        onValuesChange={onValuesChange}
       >
         <Row>
           <Col span={12}>
@@ -297,6 +328,24 @@ const AddForm: React.FC<addFromProps> = (props) => {
             </Form.Item>
           </Col>
         </Row>
+        <Row>
+          <Col span={12}>
+            <Form.Item
+              label="关联卡号"
+              name="extCardNo"
+              labelCol={{ span: 6 }}
+              wrapperCol={{ span: 18 }}
+            >
+              <Select
+                placeholder="请选择"
+                options={cardList}
+                fieldNames={{ label: 'cardNo', value: 'cardNo' }}
+                allowClear={false}
+              />
+            </Form.Item>
+          </Col>
+        </Row>
+
         <Row>
           <Col span={12}>
             <Form.Item

@@ -542,21 +542,21 @@ export default function Index() {
       align: 'center',
       hideInTable: hideColumns(displayColumns, 'mileageBeginCenter'),
       render: (text: string, { mileageBeginCenter, id }: any) => {
-        // if (id === editRowkey) {
-        //   return (
-        //     <InputNumber
-        //       stringMode
-        //       style={{ width: '100%' }}
-        //       placeholder="请输入"
-        //       value={mileageBeginCenter}
-        //       controls={false}
-        //       precision={2}
-        //       onChange={(value) => {
-        //         handleInputChange(value, 'mileageBeginCenter', id);
-        //       }}
-        //     />
-        //   );
-        // }
+        if (id === editRowkey) {
+          return (
+            <InputNumber
+              stringMode
+              style={{ width: '100%' }}
+              placeholder="请输入"
+              value={mileageBeginCenter}
+              controls={false}
+              precision={2}
+              onChange={(value) => {
+                handleInputChange(value, 'mileageBeginCenter', id);
+              }}
+            />
+          );
+        }
         return <span>{limitTwoDecimal(mileageBeginCenter ?? 0)}</span>;
       },
     },
@@ -1377,6 +1377,20 @@ export default function Index() {
           }
           if (name === 'mileageEndCenter') {
             const sumData = +(Number(val) - Number(item.mileageBeginCenter ?? 0)).toFixed(2);
+            // 修改月末公里数 实时计算码表公里数
+            return {
+              ...item,
+              [name]: val,
+              mileageCenter: sumData,
+              fuelConsumption100Center: sumData
+                ? Number((item.fuelVolumeLast / sumData).toFixed(2))
+                : 0,
+              isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
+            };
+          }
+          // 月末-月初公里数 实时计算码表公里数
+          if (name === 'mileageBeginCenter') {
+            const sumData = +(Number(item.mileageEndCenter ?? 0) - Number(val)).toFixed(2);
             // 修改月末公里数 实时计算码表公里数
             return {
               ...item,

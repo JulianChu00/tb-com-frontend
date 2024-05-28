@@ -1,14 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { Modal, Button, message, Table, Input, Popconfirm, Space, Select, Form } from 'antd';
+import { Modal, Button, message, Table, Input, Popconfirm, Space, Select, Form, Tag } from 'antd';
 import {
   queryItemListForFarmByFeeCode,
   updateItemRule,
   deleteRowById,
+  deleteRowByIdApply,
   feedCarRuleSyncBatch,
+  updateRuleItemApply,
 } from '@/services/Rules';
 import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { useModel } from 'umi';
 import { getOwnRoleRegionList } from '@/services/Common';
+import UploadModal from './UploadModal';
 
 import CustomCascader from '@/components/CascaderCustom';
 import { getFullPath } from '@/utils/utils';
@@ -25,6 +28,28 @@ const QUERY_PARAMS = {
   unloadingFarm: '',
   deptName: '',
 };
+const editColumnsData = [
+  {
+    title: '装货场名称',
+    value: 'loadingFactoryName',
+  },
+  {
+    title: '卸货场名称',
+    value: 'unloadingFactoryName',
+  },
+  {
+    title: '所属大区',
+    value: 'deptName',
+  },
+  {
+    title: '结算价格',
+    value: 'unitPrice',
+  },
+  {
+    title: '备注说明',
+    value: 'calcDesc',
+  },
+];
 const FeedModal: React.FC<modalProps> = (props) => {
   const { initialState } = useModel('@@initialState');
   const currentUser = initialState?.currentUser?.user;
@@ -40,6 +65,10 @@ const FeedModal: React.FC<modalProps> = (props) => {
   const [queryParams, setQueryParams] = useState({
     ...QUERY_PARAMS,
   });
+  const [uploadVisible, setUpdateVisible] = useState(false);
+  const [submitData, setSubmitData] = useState({}); //提交审核的数据
+  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
+  const [submitType, setSubmitType] = useState('edit'); //提交审核类型  delete 删除
   // 查询输入框
   const inputChange = (val: string, name: string) => {
     setQueryParams({
@@ -218,6 +247,24 @@ const FeedModal: React.FC<modalProps> = (props) => {
       },
     },
     {
+      title: '审核状态',
+      dataIndex: 'approvalStatus',
+      key: 'approvalStatus',
+      width: 100,
+      align: 'center',
+      search: false,
+      ellipsis: true,
+      readonly: '审核状态',
+      render: (text: string, record: any) => {
+        const colorMap = {
+          审核中: 'orange',
+          已审核: '#87d068',
+          已驳回: 'red',
+        };
+        return <Tag color={colorMap[record.approvalStatus]}>{record.approvalStatus}</Tag>;
+      },
+    },
+    {
       title: '操作',
       dataIndex: 'action',
       key: 'action',
@@ -236,16 +283,20 @@ const FeedModal: React.FC<modalProps> = (props) => {
           </Space>
         ) : (
           <div style={{ color: '#1890ff', fontSize: '16px' }}>
-            <EditOutlined onClick={() => editRow(record)} style={{ cursor: 'pointer' }} />
+            {record.approvalStatus === '审核中' ? (
+              ''
+            ) : (
+              <EditOutlined onClick={() => editRow(record)} style={{ cursor: 'pointer' }} />
+            )}
 
-            <Popconfirm
+            {/* <Popconfirm
               title="删除此行?"
               onConfirm={() => deleteRow(record.id)}
               okText="确定"
               cancelText="取消"
             >
               <DeleteOutlined style={{ marginLeft: '20px', cursor: 'pointer' }} />
-            </Popconfirm>
+            </Popconfirm> */}
           </div>
         );
       },
@@ -411,27 +462,52 @@ const FeedModal: React.FC<modalProps> = (props) => {
       message.warning('装货场、卸货场、所属大区、结算价格不能为空！');
       return;
     }
-    if (typeof curRow.id === 'string' && curRow.id.includes('add')) {
-      curRow.id = null;
-    }
+    // if (typeof curRow.id === 'string' && curRow.id.includes('add')) {
+    //   curRow.id = null;
+    // }
     if (curRow.loadingFactoryCode.includes('_add')) {
       curRow.loadingFactoryCode = '-1';
     }
     if (curRow.unloadingFactoryCode.includes('_add')) {
       curRow.unloadingFactoryCode = '-1';
     }
-    updateItemRule(curRow)
-      .then((res: any) => {
-        if (res.code == 200) {
-          handleUpdateRow(row, 'isEditing', false);
-          queryDetail(queryParams);
-        } else {
-          message.error(res.msg || '系统错误，请稍后重试');
-        }
-      })
-      .catch(() => {
-        message.error('系统错误，请稍后重试');
-      });
+    const beforeData = sourceTableData.find((it) => it.id === row.id) || {};
+    const contents = Object.keys(curRow).reduce((pre: any, cur: any) => {
+      if (curRow[cur] !== beforeData[cur]) {
+        pre.push({
+          before: beforeData[cur],
+          after: curRow[cur],
+          name: editColumnsData.find((it) => it.value === cur)?.title,
+        });
+      }
+      return pre;
+    }, []);
+    const new_tableData = tableData.map((item: any) => {
+      if (item.id === curRow.id) {
+        const new_content = contents.filter((it) => it.name);
+        return {
+          ...curRow,
+          isEditing: false,
+          contents: new_content && new_content.length ? new_content : null,
+        };
+      } else {
+        return { ...item };
+      }
+    });
+
+    setTableData(new_tableData);
+    // updateItemRule(curRow)
+    //   .then((res: any) => {
+    //     if (res.code == 200) {
+    //       handleUpdateRow(row, 'isEditing', false);
+    //       queryDetail(queryParams);
+    //     } else {
+    //       message.error(res.msg || '系统错误，请稍后重试');
+    //     }
+    //   })
+    //   .catch(() => {
+    //     message.error('系统错误，请稍后重试');
+    //   });
   };
   // 删除行
   const deleteRow = (id: any) => {
@@ -465,8 +541,144 @@ const FeedModal: React.FC<modalProps> = (props) => {
     queryDetail(queryParams);
     getUserRegionList();
   }, []);
+  // 提交审核
+  const handleAudit = () => {
+    setSubmitType('edit');
+
+    // tableData中是否有数据正在编辑中
+    const isEditingData = tableData.filter((item) => item.isEditing);
+    if (isEditingData.length) {
+      message.error('请先保存修改');
+      return;
+    }
+    // 比较tableData和initTableData是否值一样
+    if (JSON.stringify(tableData) === JSON.stringify(sourceTableData)) {
+      message.info('无需提交审核');
+      return;
+    }
+    const new_tableData = tableData.filter((it) => it.contents);
+    // 用new_tableData过滤initTableData
+    const old_tableData = sourceTableData.filter((item: any) => {
+      const item2 = new_tableData.find((it) => it.id === item.id);
+      if (item2 && item2.contents) {
+        return true;
+      } else {
+        return false;
+      }
+    });
+    const params = {
+      title: `${currentRow.deptName}-${currentRow.orderTypeDesc}(运费结算规则详情（饲料）)`,
+      oldParam: old_tableData,
+      param: new_tableData,
+    };
+    setUpdateVisible(true);
+    setSubmitData(params);
+  };
+  const handleSave = (otherParams: any) => {
+    if (submitType === 'delete') {
+      handleDelete(otherParams);
+      return;
+    }
+    const { param } = submitData;
+    const newParam = param.map((item: any) => {
+      const { id, ...rest } = item;
+      if (typeof id === 'string' && id.includes('add')) {
+        return {
+          ...rest,
+        };
+      } else {
+        return {
+          ...item,
+        };
+      }
+    });
+    const newParams = {
+      ...submitData,
+      ...otherParams,
+      param: newParam,
+    };
+
+    setLoading(true);
+    updateRuleItemApply(newParams)
+      .then((res: any) => {
+        setLoading(false);
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        message.success('提交审核成功');
+
+        queryDetail(queryParams);
+        handleCancel();
+      })
+      .catch((err: any) => {
+        setLoading(false);
+        message.error(err);
+      });
+  };
+  const handleDelete = (otherParams: any) => {
+    deleteRowByIdApply({
+      ...submitData,
+      ...otherParams,
+    })
+      .then((res: any) => {
+        setLoading(false);
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        message.success('提交审核成功');
+        setSelectedRowKeys([]);
+
+        queryDetail(queryParams);
+        handleCancel();
+      })
+      .catch((err: any) => {
+        setLoading(false);
+        message.error(err);
+      });
+  };
+  // 批量删除
+  const handleBatchDelete = () => {
+    setSubmitType('delete');
+    // 用selectedRowKeys过滤sourceTableData
+    const initArr = sourceTableData.filter((obj) => selectedRowKeys.includes(obj.id));
+    const new_tableData = tableData.filter((obj) => selectedRowKeys.includes(obj.id));
+
+    const params = {
+      title: `${currentRow.deptName}-${currentRow.orderTypeDesc}(运费结算规则详情（饲料）)`,
+      oldParam: initArr,
+      param: new_tableData.map((item: any) => {
+        return {
+          ...item,
+          contents: [
+            {
+              name: item.deptName,
+              before: '正常',
+              after: '删除',
+            },
+          ],
+        };
+      }),
+    };
+    setUpdateVisible(true);
+    setSubmitData(params);
+  };
+  const rowSelection = {
+    selectedRowKeys,
+    onChange: (newSelectedRowKeys: React.Key[]) => {
+      setSelectedRowKeys(newSelectedRowKeys);
+    },
+  };
+  const uploadModalProps = {
+    uploadVisible,
+    setUpdateVisible,
+    handleSave,
+  };
   return (
     <>
+      {uploadVisible ? <UploadModal {...uploadModalProps} /> : ''}
+
       <Modal
         width={'80%'}
         title="运费结算规则详情（饲料）"
@@ -515,7 +727,15 @@ const FeedModal: React.FC<modalProps> = (props) => {
           <Button type="primary" onClick={addRow} disabled={currentRow.carTypeDesc === '所有车型'}>
             新增一行
           </Button>
-          <Button onClick={handleSynchronous}>手动同步</Button>
+          <Space>
+            <Button onClick={handleBatchDelete} type="primary" disabled={!selectedRowKeys.length}>
+              批量删除
+            </Button>
+            <Button onClick={handleAudit} type="primary">
+              提交审核
+            </Button>
+            <Button onClick={handleSynchronous}>手动同步</Button>
+          </Space>
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
           <span style={{ color: 'red', fontSize: '12px' }}>
@@ -529,6 +749,7 @@ const FeedModal: React.FC<modalProps> = (props) => {
           loading={loading}
           bordered
           rowKey="id"
+          rowSelection={rowSelection}
           dataSource={tableData}
           pagination={{
             total: total,

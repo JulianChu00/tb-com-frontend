@@ -1,5 +1,16 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Button, message, Space, Tooltip, Transfer, Popconfirm, Input, Modal } from 'antd';
+import {
+  Button,
+  message,
+  Space,
+  Tooltip,
+  Transfer,
+  Popconfirm,
+  Input,
+  Modal,
+  Affix,
+  Radio,
+} from 'antd';
 import { useActivate } from 'umi';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType } from '@ant-design/pro-table';
@@ -38,6 +49,12 @@ import styles from './transportOrderStyle.less';
 import { getCarList, getCompanyOrigin } from '@/services/Basic';
 import GoodsPanel from './components/GoodsPanel';
 import UpdateDataModal from './components/UpdateDataModal';
+const statusObj = {
+  全部: { text: '全部' },
+  司机未提交: { text: '司机未提交' },
+  司机已提交: { text: '司机已提交' },
+  调度已确认: { text: '调度已确认' },
+};
 // 按状态显示颜色
 const getStatusColor = (status: number) => {
   const colorMap = {
@@ -75,7 +92,7 @@ export default function OrderListManage(props: any) {
   const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
   const [targetKeys, setTargetKeys] = useState([]);
   const [uploadFile, setUploadFile] = useState(null);
-  const [showType, setShowType] = useState('1'); //显示方式
+  const [showType, setShowType] = useState('2'); //显示方式
   const [showDisplayColumns, setShowDisplayColumns] = useState(coldTransportDisplayColumnsKH);
   const [abnormalVisible, setAbnormalVisible] = useState(false); //查看异常处理弹窗
   // 表格loading
@@ -96,6 +113,7 @@ export default function OrderListManage(props: any) {
   const [yHeight, setYheight] = useState(window.innerHeight - normalExpanded);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [scrollTopHeight, setScrollTopHeight] = useState(0);
   // 获取车牌号下拉
   const queryCarCodeList = () => {
     getCarList({ pageNum: 1, pageSize: 999999, carStateCode: 1 }).then((res: any) => {
@@ -156,13 +174,14 @@ export default function OrderListManage(props: any) {
       plateNumber,
       deliveryOrderTime,
       salesman,
+      deliveryStatus,
       ...rest
     } = formParams;
     const params = {
       carrierIdList: carrierName,
       customerStr: customerName,
-      deliveryDateStart: deliveryDate ? moment(deliveryDate[0]).format('YYYY-MM-DD') : '',
-      deliveryDateEnd: deliveryDate ? moment(deliveryDate[1]).format('YYYY-MM-DD') : '',
+      deliveryDateStart: deliveryDate ? moment(deliveryDate[0]).format('YYYY-MM-DD HH:mm:ss') : '',
+      deliveryDateEnd: deliveryDate ? moment(deliveryDate[1]).format('YYYY-MM-DD HH:mm:ss') : '',
       plateNumberList: plateNumber,
       orderTimeStart: deliveryOrderTime
         ? moment(deliveryOrderTime[0]).format('YYYY-MM-DD HH:mm:ss')
@@ -171,6 +190,7 @@ export default function OrderListManage(props: any) {
         ? moment(deliveryOrderTime[1]).format('YYYY-MM-DD HH:mm:ss')
         : '',
       salesmanStr: salesman,
+      deliveryStatus,
       ...rest,
     };
 
@@ -297,6 +317,9 @@ export default function OrderListManage(props: any) {
     // const clientHeight = containerRef.current?.clientHeight;
     const clientHeight = window.innerHeight;
     const blankTop = blankRef.current?.getBoundingClientRect().top;
+    // 获取滚动距离
+    const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+    setScrollTopHeight(scrollTop);
     if (clientHeight > blankTop || clientHeight === blankTop) {
       // blank出现在视图，则当前页数加1
       setPage(page + 1);
@@ -719,11 +742,11 @@ export default function OrderListManage(props: any) {
       },
     },
     {
-      title: '调度员',
+      title: '操作员',
       key: 'dispatcher',
       dataIndex: 'dispatcher',
       search: false,
-      width: 150,
+      width: 90,
       ellipsis: true,
       hideInTable: hideColumns('dispatcher'),
     },
@@ -766,7 +789,17 @@ export default function OrderListManage(props: any) {
       key: 'logisticsRoute',
       dataIndex: 'logisticsRoute',
       hideInTable: true,
+      search: false,
+    },
+    {
+      title: '状态',
+      key: 'deliveryStatus',
+      dataIndex: 'deliveryStatus',
+      hideInTable: true,
       order: 2,
+      valueType: 'select',
+      initialValue: '全部',
+      valueEnum: statusObj,
     },
     {
       title: '备注',
@@ -813,8 +846,9 @@ export default function OrderListManage(props: any) {
       dataIndex: 'state',
       hideInTable: hideColumns('state'),
       search: false,
-      width: 150,
+      width: 80,
       ellipsis: true,
+
       render: (text: string, record: any) => {
         return (
           <span
@@ -918,12 +952,49 @@ export default function OrderListManage(props: any) {
       title: '区域',
       key: 'logisticsArea',
       dataIndex: 'logisticsArea',
-      valueType: 'select',
       hideInTable: hideColumns('logisticsArea'),
       order: 11,
       width: 100,
       ellipsis: true,
     },
+    {
+      title: '客户姓名(卸货顺序由下至上)',
+      key: 'customerName',
+      dataIndex: 'customerName',
+      ellipsis: true,
+      formItemProps: { label: '客户' },
+      fieldProps: {
+        placeholder: '支持英文逗号拼接多个客户',
+      },
+      order: 9,
+      hideInTable: true,
+    },
+    {
+      title: 'SAP销售单号',
+      key: 'salesOrderNo',
+      dataIndex: 'salesOrderNo',
+      formItemProps: { label: '销售单号' },
+      hideInTable: hideColumns('salesOrderNo'),
+      width: 120,
+      ellipsis: true,
+      order: 8,
+    },
+    {
+      title: '运单日期',
+      key: 'deliveryOrderTime',
+      dataIndex: 'deliveryOrderTime',
+      hideInTable: true,
+      order: 6,
+      fieldProps: {
+        ranges: { ...DATE_RANGE },
+      },
+      valueType: 'dateRange',
+      initialValue: [moment().format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
+      render: (text: any, record: any) => {
+        return <span style={{ fontSize: 12 }}>{getFormatDate(record.orderDate)}</span>;
+      },
+    },
+
     {
       title: '承运商',
       key: 'carrierName',
@@ -951,8 +1022,27 @@ export default function OrderListManage(props: any) {
       title: '路线',
       key: 'logisticsRoute',
       dataIndex: 'logisticsRoute',
-      order: 2,
+      width: 100,
+      search: false,
       hideInTable: hideColumns('logisticsRoute'),
+    },
+    {
+      title: '状态',
+      key: 'deliveryStatus',
+      dataIndex: 'deliveryStatus',
+      hideInTable: true,
+      order: 2,
+      valueType: 'select',
+      initialValue: '全部',
+      valueEnum: statusObj,
+    },
+
+    {
+      title: '收货地址',
+      key: 'deliveryAddress',
+      dataIndex: 'deliveryAddress',
+      hideInTable: true,
+      order: 1,
     },
     {
       title: '车牌号',
@@ -960,6 +1050,7 @@ export default function OrderListManage(props: any) {
       dataIndex: 'plateNumber',
       valueType: 'select',
       order: 4,
+      width: 100,
       hideInTable: hideColumns('plateNumber'),
       fieldProps: {
         options: carCodeList,
@@ -977,27 +1068,37 @@ export default function OrderListManage(props: any) {
     },
     {
       title: '车型',
-      key: 'chexing',
-      dataIndex: 'chexing',
+      key: 'carTypeDesc',
+      dataIndex: 'carTypeDesc',
       search: false,
-      hideInTable: hideColumns('chexing'),
+      width: 120,
+      hideInTable: hideColumns('carTypeDesc'),
     },
     {
       title: '司机+电话',
-      key: 'sj',
-      dataIndex: 'sj',
-      hideInTable: hideColumns('sj'),
+      key: 'driverStr',
+      dataIndex: 'driverStr',
+      hideInTable: hideColumns('driverStr'),
       order: 3,
+      width: 150,
       fieldProps: {
         placeholder: '司机姓名或手机号',
       },
       formItemProps: { label: '司机' },
+      render: (text: any, record: any) => {
+        return (
+          <span>
+            {record.driverName}/{record.driverTelephone}
+          </span>
+        );
+      },
     },
     {
       title: '销售单信息',
       key: 'goodsList',
       dataIndex: 'goodsList',
       search: false,
+      width: 300,
       hideInTable: hideColumns('goodsList'),
       render: (text: any, record: any, index: number) => {
         const { goodsList } = record;
@@ -1013,18 +1114,21 @@ export default function OrderListManage(props: any) {
         ranges: { ...DATE_RANGE },
         showTime: { format: 'HH:mm:ss' },
       },
+      formItemProps: { label: '到货时间' },
+
       order: 5,
+      width: 100,
+      ellipsis: true,
       hideInTable: hideColumns('deliveryDate'),
-      valueType: 'dateRange',
-      initialValue: [
-        moment().subtract(1, 'days').format('YYYY-MM-DD 00:00:00'),
-        moment().format('YYYY-MM-DD 23:59:59'),
-      ],
+      valueType: 'dateTimeRange',
       render: (text: any, record: any) => {
-        return <span style={{ fontSize: 12 }}>{getFormatDate(record.deliveryDate)}</span>;
+        return (
+          <span style={{ fontSize: 12 }}>
+            {record.deliveryDate ? moment(record.deliveryDate).format('YYYY-MM-DD') : ''}
+          </span>
+        );
       },
     },
-
     {
       title: '装载重量(KG)/装载率',
       key: 'loadingRate',
@@ -1037,7 +1141,8 @@ export default function OrderListManage(props: any) {
         return (
           <>
             <div style={{ cursor: 'pointer', color: '#2586FF' }}>
-              {record.grossWeight || 0}/{record.loadingRate ? `${record.loadingRate}%` : 0}
+              {record.salesWeight || 0}/
+              {record.salesLoadingRate ? `${record.salesLoadingRate}%` : 0}
             </div>
             <div
               style={{ cursor: 'pointer', color: '#2586FF' }}
@@ -1045,13 +1150,31 @@ export default function OrderListManage(props: any) {
                 toCarDetail(record.carId);
               }}
             >
-              {!record.grossWeight ? '点击维护吨位' : ''}
+              {!record.salesWeight ? '点击维护吨位' : ''}
             </div>
           </>
         );
       },
     },
-
+    {
+      title: '结算里程',
+      key: 'settlementMileage',
+      dataIndex: 'settlementMileage',
+      search: false,
+      width: 100,
+      ellipsis: true,
+      hideInTable: hideColumns('settlementMileage'),
+      render: (text: string, record: any) => {
+        const { settlementMileage, transportStatus, operationStatus } = record;
+        return (
+          <span>
+            {transportStatus == '4' && operationStatus == '2' ? '调度已确认' : ''}
+            <br />
+            {settlementMileage}
+          </span>
+        );
+      },
+    },
     {
       title: '完成时间',
       key: 'signingTime',
@@ -1061,11 +1184,11 @@ export default function OrderListManage(props: any) {
       width: 150,
       ellipsis: true,
     },
-
     {
       title: '备注',
       key: 'remark',
       dataIndex: 'remark',
+      width: 150,
       hideInTable: hideColumns('remark'),
       search: false,
       render: (text: string, record: any) => {
@@ -1074,7 +1197,7 @@ export default function OrderListManage(props: any) {
             <Tooltip placement="top" title={record.oldTransportInfo}>
               <Input
                 value={record.newTransportInfo}
-                style={{ width: '100%' }}
+                style={{ width: '100%', padding: 0 }}
                 onChange={(e) => {
                   handleInputChange(e.target.value, 'newTransportInfo', record.id);
                 }}
@@ -1084,6 +1207,12 @@ export default function OrderListManage(props: any) {
         }
         return (
           <Tooltip placement="top" title={record.oldTransportInfo}>
+            <EditOutlined
+              style={{ color: '#1890ff', marginRight: 5 }}
+              onClick={() => {
+                setEditRowkey(record.salesOrderNo);
+              }}
+            />
             <span>
               {record.oldTransportInfo}
               {record.newTransportInfo && record.oldTransportInfo ? '|' : ''}
@@ -1099,7 +1228,7 @@ export default function OrderListManage(props: any) {
       dataIndex: 'state',
       hideInTable: hideColumns('state'),
       search: false,
-      width: 150,
+      width: 80,
       ellipsis: true,
       render: (text: string, record: any) => {
         return (
@@ -1112,6 +1241,7 @@ export default function OrderListManage(props: any) {
             style={{
               color: getStatusColor(record.state),
               textDecoration: record.state == 2 ? 'underline' : '',
+              cursor: 'pointer',
             }}
           >
             {COLD_ORDER_STATUS[record.state]}
@@ -1124,22 +1254,33 @@ export default function OrderListManage(props: any) {
       dataIndex: 'action',
       key: 'action',
       fixed: 'right',
+      width: 100,
       hideInTable: hideColumns('action'),
       search: false,
       render: (text: string, record: any) => {
-        const { abnormalReason, state } = record;
+        const { deliveryAbnormalFlag } = record;
         return (
           <Space>
-            <Button
-              type="link"
+            <div
               onClick={() => {
                 transportOrderDetail(record);
               }}
+              className={styles.actionBtn}
             >
               查看
-            </Button>
-            {abnormalReason ? <Button type="link">异常</Button> : ''}
-            {state == 1 ? <Button type="link">完成配送</Button> : ''}
+            </div>
+            {deliveryAbnormalFlag ? (
+              <div
+                onClick={() => {
+                  abnormalPreview(record.deliveryNo);
+                }}
+                className={styles.actionBtn}
+              >
+                异常
+              </div>
+            ) : (
+              ''
+            )}
           </Space>
         );
       },
@@ -1147,6 +1288,7 @@ export default function OrderListManage(props: any) {
   ];
 
   const downLoadData = () => {
+    // 5.2版本 导出用一个模板 不自定义列
     const targetItem = coldTransportDisplayColumnsKH.filter((val: any) =>
       targetKeys.includes(val.key),
     );
@@ -1182,7 +1324,6 @@ export default function OrderListManage(props: any) {
         message.error(err);
       });
   };
-
   const onTransferChange = (nextTargetKeys: string[]) => {
     setTargetKeys(nextTargetKeys);
     const new_displayColumns = showDisplayColumns.filter(
@@ -1236,8 +1377,8 @@ export default function OrderListManage(props: any) {
     setUpdateVisible,
     querDataList,
   };
-  // 动态设置antd protable表格高度
 
+  // 动态设置antd protable表格高度
   return (
     <div ref={tableRef}>
       {uploadModalVisible ? <UploadFileModal {...uploadProps} /> : ''}
@@ -1250,7 +1391,13 @@ export default function OrderListManage(props: any) {
         actionRef={ref}
         formRef={formRef}
         bordered={true}
-        options={{ fullScreen: true, setting: false, density: false, search: false, reload: false }}
+        options={{
+          fullScreen: true,
+          setting: false,
+          density: false,
+          search: false,
+          reload: false,
+        }}
         tableAlertRender={false}
         scroll={{ x: 1200 }}
         postData={(data) => {
@@ -1259,19 +1406,24 @@ export default function OrderListManage(props: any) {
         }}
         rowKey="salesOrderNo"
         dataSource={tableData}
-        search={{
-          onCollapse: handleSearchCollapse,
-          defaultCollapsed: isCollapsed,
-          labelWidth: 100,
-          span: {
-            xs: 24,
-            sm: 24,
-            md: 12,
-            lg: 8,
-            xl: 6,
-            xxl: 6,
-          },
-        }}
+        search={
+          // scrollTopHeight > 200
+          //   ? false
+          //   :
+          {
+            onCollapse: handleSearchCollapse,
+            defaultCollapsed: isCollapsed,
+            labelWidth: 100,
+            span: {
+              xs: 24,
+              sm: 24,
+              md: 12,
+              lg: 8,
+              xl: 6,
+              xxl: 6,
+            },
+          }
+        }
         onSubmit={querDataList}
         onReset={handleReset}
         onRow={(record) => {
@@ -1288,12 +1440,19 @@ export default function OrderListManage(props: any) {
         }}
         pagination={false}
         headerTitle={
-          // <Radio.Group value={showType} buttonStyle="solid" onChange={handleSelectRadio}>
-          //   <Radio.Button value="1">按客户显示</Radio.Button>
-          //   <Radio.Button value="2">按装车显示</Radio.Button>
-          // </Radio.Group>
           <Space>
-            <Button onClick={handleUpdateData}>更新数据</Button>
+            {/* <Radio.Group
+              value={showType}
+              buttonStyle="solid"
+              onChange={handleSelectRadio}
+              className={styles.radioWarp}
+            >
+              <Radio.Button value="1">按客户显示</Radio.Button>
+              <Radio.Button value="2">按装车显示</Radio.Button>
+            </Radio.Group> */}
+            <Button onClick={handleUpdateData} style={{ marginLeft: 20 }}>
+              更新数据
+            </Button>
             <Button type="primary" onClick={handleSave}>
               保存数据
             </Button>

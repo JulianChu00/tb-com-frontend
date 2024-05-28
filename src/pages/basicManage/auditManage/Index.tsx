@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Button, message, Space, Form, Popconfirm, Modal } from 'antd';
 import moment from 'moment';
 import { useModel } from 'umi';
+import _ from 'lodash';
 
 import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
@@ -13,9 +14,17 @@ import styles from './styles.less';
 import CarrierModal from './CarrierModal';
 import DriverModal from './DriverModal';
 import CarModal from './CarModal';
+import { getOwnRoleRegionList } from '@/services/Common';
+import RuleModal from './RuleModal';
 // import lodash from 'lodash';
 // const { cloneDeep } = lodash;
-
+const formatData = (data: string | any[]) => {
+  const obj = {};
+  for (let i = 0; i < data.length; i++) {
+    obj[data[i].deptId] = data[i].deptName;
+  }
+  return obj;
+};
 // 获取按钮权限
 const getBtnAuthority = (currentUserRole: any) => {
   const role = ['dqwljl', 'zbgl'];
@@ -26,10 +35,12 @@ const getBtnAuthority = (currentUserRole: any) => {
   return result.length;
 };
 
-export default function Index() {
+export default function Index(props: any) {
+  const auditNo = _.get(props, 'location.query.auditNo', ''); //从通知里带过来的审批编号
   const { initialState } = useModel('@@initialState');
   const currentUser = initialState?.currentUser;
   const currentUserRole = currentUser.roles || [];
+  const [ruleModalVisible, setRuleModalVisible] = useState(false);
 
   const ref = useRef<ActionType>();
   const [form] = Form.useForm();
@@ -45,12 +56,23 @@ export default function Index() {
   const [driverModalVisible, setDriverModalVisible] = useState(false);
   const [editItem, setEditItem] = useState({}); // 当前详情项
   const [diffObj, setDiffObj] = useState({}); // 区别字段
+  const [deptList, setDeptList] = useState([]); //大区列表
+  const [oldRuleItem, setOldRuleItem] = useState([]); //大区列表
 
   useEffect(() => {
     getAuditTypeOptions();
     getOptTypeOptions();
     getAuditStatusOptions();
+    getUserRegionList();
   }, []);
+  // 获取当前登录人对应角色大区列表
+  const getUserRegionList = () => {
+    getOwnRoleRegionList().then((res: any) => {
+      if (res.code == 200) {
+        setDeptList(res.data || []);
+      }
+    });
+  };
   const getAuditTypeOptions = () => {
     API.getAuditTargetTypeList('').then((res: any) => {
       if (res.code == 200) {
@@ -130,6 +152,12 @@ export default function Index() {
           contractEndTime ? getMomentDate(moment(contractEndTime).format('YYYY-MM-DD')) : '',
         ],
       });
+    } else if ([7, 8, 9].includes(auditTargetType)) {
+      setRuleModalVisible(true);
+      setEditItem({
+        ...jsonObject,
+      });
+      setOldRuleItem({ ...oldJsonObject });
     }
   };
   const columns: ProColumns[] = [
@@ -142,6 +170,23 @@ export default function Index() {
       search: false,
     },
     {
+      title: '大区',
+      dataIndex: 'deptName',
+      key: 'deptIdListStr',
+      width: 100,
+      hideInTable: true,
+      valueType: 'select',
+      valueEnum: formatData(deptList),
+      fieldProps: {
+        showSearch: true,
+        dropdownMatchSelectWidth: false,
+        autoClearSearchValue: true,
+        allowClear: false,
+        mode: 'multiple',
+        maxTagCount: 1,
+      },
+    },
+    {
       title: 'OA流水号',
       width: 160,
       ellipsis: true,
@@ -151,11 +196,10 @@ export default function Index() {
     },
     {
       title: '审核内容',
-      width: 160,
+      width: 170,
       ellipsis: true,
       dataIndex: 'auditContent',
       key: 'auditContent',
-      search: false,
       renderText: (text: string, record: any) => {
         return (
           <span className={styles.viewDetail} onClick={() => viewDetail(record, '')}>
@@ -171,8 +215,10 @@ export default function Index() {
       dataIndex: 'auditContentDescOld',
       key: 'auditContentDescOld',
       search: false,
-      align: 'center',
       renderText: (text: string, record: any) => {
+        if ([7, 8, 9].includes(record.auditTargetType)) {
+          return '-';
+        }
         return (
           <span className={styles.viewDetail} onClick={() => viewDetail(record, 'old')}>
             查看
@@ -182,12 +228,18 @@ export default function Index() {
     },
     {
       title: '审核类型',
-      width: 100,
+      width: 120,
       ellipsis: true,
       dataIndex: 'auditTargetType',
       valueType: 'select',
       valueEnum: formatOptios(auditTypeOptions),
-      align: 'center',
+      fieldProps: {
+        dropdownMatchSelectWidth: false,
+        autoClearSearchValue: true,
+        allowClear: false,
+        mode: 'multiple',
+        maxTagCount: 2,
+      },
       renderText: (text: string, record: any) => {
         return <span>{formatOptios(auditTypeOptions)[record.auditTargetType]}</span>;
       },
@@ -199,14 +251,13 @@ export default function Index() {
       dataIndex: 'optType',
       valueType: 'select',
       valueEnum: formatOptios(optTypeOptions),
-      align: 'center',
       renderText: (text: string, record: any) => {
         return <span>{formatOptios(optTypeOptions)[record.optType]}</span>;
       },
     },
     {
       title: '所属大区',
-      width: 160,
+      width: 120,
       ellipsis: true,
       dataIndex: 'deptNames',
       key: 'deptNames',
@@ -214,20 +265,18 @@ export default function Index() {
     },
     {
       title: '提交人',
-      width: 160,
+      width: 140,
       ellipsis: true,
       dataIndex: 'submitNoName',
-      align: 'center',
       renderText: (text: string, record: any) => {
         return <span>{record.submitNoName}</span>;
       },
     },
     {
       title: '提交时间',
-      width: 170,
+      width: 160,
       ellipsis: true,
       dataIndex: 'submitTime',
-      align: 'center',
       valueType: 'dateRange',
       initialValue: [moment().startOf('month'), moment().endOf('month')],
       render: (text: any, record: any) => {
@@ -241,7 +290,6 @@ export default function Index() {
       dataIndex: 'auditStatus',
       valueType: 'select',
       valueEnum: formatOptios(auditStatusOptions),
-      align: 'center',
       renderText: (text: string, record: any) => {
         return (
           <span
@@ -259,6 +307,14 @@ export default function Index() {
       },
     },
     {
+      title: '异常原因',
+      width: 100,
+      ellipsis: true,
+      dataIndex: 'remark',
+      key: 'remark',
+      search: false,
+    },
+    {
       title: '审批人',
       width: 100,
       ellipsis: true,
@@ -268,10 +324,9 @@ export default function Index() {
     },
     {
       title: '审批时间',
-      width: 170,
+      width: 160,
       ellipsis: true,
       dataIndex: 'approverTime',
-      align: 'center',
       valueType: 'dateRange',
       render: (text: any, record: any) => {
         return <span>{getFormatDate(record.approverTime)}</span>;
@@ -352,11 +407,18 @@ export default function Index() {
     ...commonProps,
     carModalVisible,
   };
+  const ruleModalProps = {
+    ...commonProps,
+    oldRuleItem,
+    ruleModalVisible,
+    setRuleModalVisible,
+  };
   return (
     <GridContent>
       {carrierModalVisible ? <CarrierModal {...carrierModalProps} /> : ''}
       {driverModalVisible ? <DriverModal {...driverModalProps} /> : ''}
       {carModalVisible ? <CarModal {...carModalProps} /> : ''}
+      {ruleModalVisible ? <RuleModal {...ruleModalProps} /> : ''}
       <ProTable
         columns={columns}
         loading={loading}
@@ -412,7 +474,7 @@ export default function Index() {
         search={{
           defaultCollapsed: false, //默认是否关闭 false:默认展开
         }}
-        request={(params) => {
+        request={async (params) => {
           setLoading(true);
           const {
             current,
@@ -423,21 +485,30 @@ export default function Index() {
             submitNoName,
             auditStatus,
             approverTime,
+            deptIdListStr,
+            auditContent,
           } = params;
           const newParams = {
             pageNum: current,
             pageSize,
-            auditTargetType,
             optType,
+            auditNo,
             submitTimeStart: submitTime && submitTime.length ? submitTime[0] : '',
             submitTimeEnd: submitTime && submitTime.length ? submitTime[1] : '',
             submitNoName,
             auditStatus,
             approverTimeStart: approverTime && approverTime.length ? approverTime[0] : '',
             approverTimeEnd: approverTime && approverTime.length ? approverTime[1] : '',
+            deptIdListStr: deptIdListStr?.toString(),
+            auditTargetTypeS: auditTargetType?.toString(),
+            auditContent,
           };
           delete params.current;
-          return API.queryAuditList(newParams);
+          let res = await API.queryAuditList(newParams);
+          if (auditNo && res.data && res.data.length) {
+            viewDetail(res.data[0], '');
+          }
+          return res;
         }}
         pagination={{ ...PAGE_PROPS }}
         /* pagination={{
