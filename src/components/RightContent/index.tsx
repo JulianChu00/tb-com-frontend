@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-05-09 09:16:37
- * @LastEditTime: 2024-05-28 09:17:01
+ * @LastEditTime: 2024-05-28 14:57:46
  */
 
 import { Menu, Space, Radio, Select, Button, notification, Badge } from 'antd';
@@ -21,7 +21,7 @@ import HeaderDropdown from '@/components/HeaderDropdown';
 import styles from './index.less';
 import { history } from 'umi';
 import MessagesList from './MessagesList';
-import { getMsgList, qryNoticeUnreadCount,qryAuditNoticeUnreadCount } from '@/services/System';
+import { getMsgList, qryNoticeUnreadCount, qryAuditNoticeUnreadCount } from '@/services/System';
 const { Option } = Select;
 notification.config({
   maxCount: 1,
@@ -45,14 +45,16 @@ const msgOptions = [
 ];
 
 const GlobalHeaderRight: React.FC = (props) => {
+  const { currentUser } = props;
+  console.log(currentUser, 'currentUser');
   const { initialState } = useModel('@@initialState');
-  const currentUser = initialState?.currentUser?.user;
+  // const currentUser = initialState?.currentUser?.user;
   const currentRoles = currentUser?.roles || [];
-  const currentDepts = currentUser?.depts|| [];
-  const deptIds=currentDepts.map((it)=>it.deptId).join(',')
+  const currentDepts = currentUser?.depts || [];
+  const deptIds = currentDepts.map((it) => it.deptId).join(',');
   // currentRoles中是否包含大区财务或者中心财务
   const isCW = currentRoles.filter((it: any) => it.roleKey.includes('cw')).length;
-
+  console.log(isCW, 'isCW');
   // 通知类型
   const noticeType = [
     {
@@ -75,9 +77,9 @@ const GlobalHeaderRight: React.FC = (props) => {
     pageSize: 999,
     pageNum: 1,
     userId: isCW ? '' : currentUser?.userName,
+    deptIds: isCW ? deptIds : '',
     status: '0',
     bizType: isCW ? 'sys_audit_task' : 'sys_t_task',
-    deptIds:isCW?deptIds:''
   });
 
   const getMsgTotal = () => {
@@ -87,19 +89,20 @@ const GlobalHeaderRight: React.FC = (props) => {
       }
     });
     qryAuditNoticeUnreadCount({
-      deptIds
-    }).then((res:any)=>{
+      deptIds,
+    }).then((res: any) => {
       if (res.code == 200) {
         setAuditTotal(res?.data || 0);
       }
-    })
+    });
   };
-  
+
   const handleChange = (flag: any, type: string, param: any) => {
     const new_params = {
       ...param,
       bizType: type,
       userId: type === 'sys_audit_task' ? '' : currentUser?.userName,
+      deptIds: type === 'sys_audit_task' ? deptIds : '',
     };
     queryList(flag, new_params);
   };
@@ -108,6 +111,7 @@ const GlobalHeaderRight: React.FC = (props) => {
       ...params,
       status,
       userId: params.bizType === 'sys_audit_task' ? '' : currentUser?.userName,
+      deptIds: params.bizType === 'sys_audit_task' ? deptIds : '',
     };
 
     queryList(flag, new_params);
@@ -123,7 +127,7 @@ const GlobalHeaderRight: React.FC = (props) => {
     }).then((res: any) => {
       if (res.code == 200) {
         setData(res.rows);
-        setTotal(res.total);
+        // setTotal(res.total);
         if (flag == 'isLogin' && !res.total) return;
         sessionStorage.removeItem('isLogin');
         setShowOverlay(true);
@@ -237,7 +241,6 @@ const GlobalHeaderRight: React.FC = (props) => {
       }
     });
   };
-
   const loginOutDropdown = (
     <Menu className={styles.menu} selectedKeys={[]} onClick={onMenuClick}>
       <Menu.Item key="logout" className={styles.logout}>
@@ -252,7 +255,7 @@ const GlobalHeaderRight: React.FC = (props) => {
         type="text"
         disabled={user?.roles?.some((val) => val.roleKey == 'zcnq')}
         icon={
-          <Badge dot={(total+auditTotal) > 0}>
+          <Badge dot={total + auditTotal > 0}>
             <MessageOutlined style={{ fontSize: 16, color: '#1890ff' }} />
           </Badge>
         }
