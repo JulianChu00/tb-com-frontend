@@ -92,7 +92,7 @@ export default function OrderListManage(props: any) {
   const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
   const [targetKeys, setTargetKeys] = useState([]);
   const [uploadFile, setUploadFile] = useState(null);
-  const [showType, setShowType] = useState('2'); //显示方式
+  const [showType, setShowType] = useState('1'); //显示方式
   const [showDisplayColumns, setShowDisplayColumns] = useState(coldTransportDisplayColumnsKH);
   const [abnormalVisible, setAbnormalVisible] = useState(false); //查看异常处理弹窗
   // 表格loading
