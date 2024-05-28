@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-05-25 13:39:09
+ * @LastEditTime: 2024-05-28 15:20:08
  */
 import env from './env';
 import dingEnv from './dingEnv';
@@ -3813,6 +3813,13 @@ export const coldTransportDisplayColumnsZC = [
     description: '',
     exportTitle: '状态',
   },
+  {
+    key: 'settlementMileage',
+    title: '结算里程',
+    description: '',
+    exportTitle: '结算里程',
+  },
+  
   {
     key: 'action',
     title: '操作',

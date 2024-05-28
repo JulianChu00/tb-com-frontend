@@ -49,6 +49,12 @@ import styles from './transportOrderStyle.less';
 import { getCarList, getCompanyOrigin } from '@/services/Basic';
 import GoodsPanel from './components/GoodsPanel';
 import UpdateDataModal from './components/UpdateDataModal';
+const statusObj = {
+  全部: { text: '全部' },
+  司机未提交: { text: '司机未提交' },
+  司机已提交: { text: '司机已提交' },
+  调度已确认: { text: '调度已确认' },
+};
 // 按状态显示颜色
 const getStatusColor = (status: number) => {
   const colorMap = {
@@ -86,7 +92,7 @@ export default function OrderListManage(props: any) {
   const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
   const [targetKeys, setTargetKeys] = useState([]);
   const [uploadFile, setUploadFile] = useState(null);
-  const [showType, setShowType] = useState('1'); //显示方式
+  const [showType, setShowType] = useState('2'); //显示方式
   const [showDisplayColumns, setShowDisplayColumns] = useState(coldTransportDisplayColumnsKH);
   const [abnormalVisible, setAbnormalVisible] = useState(false); //查看异常处理弹窗
   // 表格loading
@@ -793,11 +799,7 @@ export default function OrderListManage(props: any) {
       order: 2,
       valueType: 'select',
       initialValue: '全部',
-      valueEnum: {
-        全部: { text: '全部' },
-        调度待确认: { text: '调度待确认' },
-        调度已确认: { text: '调度已确认' },
-      },
+      valueEnum: statusObj,
     },
     {
       title: '备注',
@@ -1032,12 +1034,9 @@ export default function OrderListManage(props: any) {
       order: 2,
       valueType: 'select',
       initialValue: '全部',
-      valueEnum: {
-        全部: { text: '全部' },
-        调度待确认: { text: '调度待确认' },
-        调度已确认: { text: '调度已确认' },
-      },
+      valueEnum: statusObj,
     },
+
     {
       title: '收货地址',
       key: 'deliveryAddress',
@@ -1157,7 +1156,25 @@ export default function OrderListManage(props: any) {
         );
       },
     },
-
+    {
+      title: '结算里程',
+      key: 'settlementMileage',
+      dataIndex: 'settlementMileage',
+      search: false,
+      width: 100,
+      ellipsis: true,
+      hideInTable: hideColumns('settlementMileage'),
+      render: (text: string, record: any) => {
+        const { settlementMileage, transportStatus, operationStatus } = record;
+        return (
+          <span>
+            {transportStatus == '4' && operationStatus == '2' ? '调度已确认' : ''}
+            <br />
+            {settlementMileage}
+          </span>
+        );
+      },
+    },
     {
       title: '完成时间',
       key: 'signingTime',
@@ -1307,7 +1324,6 @@ export default function OrderListManage(props: any) {
         message.error(err);
       });
   };
-
   const onTransferChange = (nextTargetKeys: string[]) => {
     setTargetKeys(nextTargetKeys);
     const new_displayColumns = showDisplayColumns.filter(
@@ -1425,7 +1441,7 @@ export default function OrderListManage(props: any) {
         pagination={false}
         headerTitle={
           <Space>
-            <Radio.Group
+            {/* <Radio.Group
               value={showType}
               buttonStyle="solid"
               onChange={handleSelectRadio}
@@ -1433,7 +1449,7 @@ export default function OrderListManage(props: any) {
             >
               <Radio.Button value="1">按客户显示</Radio.Button>
               <Radio.Button value="2">按装车显示</Radio.Button>
-            </Radio.Group>
+            </Radio.Group> */}
             <Button onClick={handleUpdateData} style={{ marginLeft: 20 }}>
               更新数据
             </Button>
