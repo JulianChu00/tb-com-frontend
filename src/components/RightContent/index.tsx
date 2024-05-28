@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-05-09 09:16:37
- * @LastEditTime: 2024-05-28 14:57:46
+ * @LastEditTime: 2024-05-28 15:04:56
  */
 
 import { Menu, Space, Radio, Select, Button, notification, Badge } from 'antd';
@@ -46,7 +46,6 @@ const msgOptions = [
 
 const GlobalHeaderRight: React.FC = (props) => {
   const { currentUser } = props;
-  console.log(currentUser, 'currentUser');
   const { initialState } = useModel('@@initialState');
   // const currentUser = initialState?.currentUser?.user;
   const currentRoles = currentUser?.roles || [];
@@ -54,7 +53,6 @@ const GlobalHeaderRight: React.FC = (props) => {
   const deptIds = currentDepts.map((it) => it.deptId).join(',');
   // currentRoles中是否包含大区财务或者中心财务
   const isCW = currentRoles.filter((it: any) => it.roleKey.includes('cw')).length;
-  console.log(isCW, 'isCW');
   // 通知类型
   const noticeType = [
     {
