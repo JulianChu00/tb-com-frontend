@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2024-04-22 09:55:39
- * @LastEditTime: 2024-05-14 09:23:33
+ * @LastEditTime: 2024-05-28 16:32:41
  */
 @import url(../../global.less);
 @import url(../commonStyle.less);
@@ -417,7 +417,7 @@
       }
       .carLegendWarp1 {
         position: absolute;
-        bottom: 230px;
+        bottom: 400px;
         .px2vw(right, 490);
       }
       .carLegendWarp2 {
@@ -436,7 +436,11 @@
         .legendRow {
           display: flex;
           align-items: center;
-          line-height: 45px;
+          width: 32px;
+          margin-bottom: 10px;
+          & > img {
+            width: 100%;
+          }
           .legendItem1 {
             width: 18px;
             height: 14px;

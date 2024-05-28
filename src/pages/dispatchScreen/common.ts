@@ -3,7 +3,7 @@
  * @Description::
  * @Autor: zsf
  * @Date: 2024-04-24 10:27:07
- * @LastEditTime: 2024-05-28 13:44:56
+ * @LastEditTime: 2024-05-28 16:08:53
  */
 import 'echarts-extension-amap';
 import '@/global.less';
@@ -119,6 +119,32 @@ export function provinceTooltip(params: any) {
     '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
     new_totalWarnTimes +
     '</span>' +
+    '</div>' +
+    '</div>' +
+    '</div>';
+  return tipHtml;
+}
+// 地图鼠标经过猪场tooltip
+export function feedTooltip(params: any) {
+  const { data } = params;
+  if (!data) return '';
+  const depName = data.depName || '-';
+  const name = data.name || '-';
+
+  let tipHtml = '';
+  tipHtml =
+    '<div style="backdrop-filter: blur(2.16px);background:rgba(0, 25, 52, 0.5);border:1px solid #0071D1;border-radius:8px;">' +
+    '<div style="display:flex;align-items:center;height:40px;padding-right: 5px;">' +
+    '<div style="width:4px;height:18px;background:#008AFF"></div>' +
+    '<div style="width:100%">' +
+    '<span style="margin-left:5px;color:#fff;font-size:16px;">' +
+    depName +
+    '</span>' +
+    '</div>' +
+    '</div>' +
+    '<div style="padding:0 10px 10px 10px;">' +
+    '<div style="color:#fff;font-size:14px;">' +
+    name +
     '</div>' +
     '</div>' +
     '</div>';
