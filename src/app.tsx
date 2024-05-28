@@ -110,7 +110,7 @@ export const layout: RunTimeLayoutConfig = ({ initialState }) => {
   ];
   return {
     rightContentRender: (props) => {
-      return <RightContent />;
+      return initialState?.currentUser?.user?.userName ? <RightContent /> : '';
     },
     disableContentMargin: false,
     menu: { defaultOpenAll: true },
