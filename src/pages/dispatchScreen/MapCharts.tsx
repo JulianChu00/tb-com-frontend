@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-05-27 18:04:10
+ * @LastEditTime: 2024-05-28 13:18:05
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -433,7 +433,7 @@ function MapCharts(props: any) {
           ...option,
           tooltip: {
             ...option.tooltip,
-            formatter: setFormatterToolTip(params),
+            // formatter: setFormatterToolTip(params),
           },
         };
         option = new_option;

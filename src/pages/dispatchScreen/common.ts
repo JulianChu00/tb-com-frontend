@@ -3,7 +3,7 @@
  * @Description::
  * @Autor: zsf
  * @Date: 2024-04-24 10:27:07
- * @LastEditTime: 2024-05-15 09:40:36
+ * @LastEditTime: 2024-05-28 13:44:56
  */
 import 'echarts-extension-amap';
 import '@/global.less';
@@ -129,7 +129,7 @@ export function vehicleTooltip(params: any) {
   const toCnt = params.data.toCnt || 0;
   const fromCnt = params.data.fromCnt || 0;
   const weigh = params.data.weigh || 0;
-  console.log(params, 'params');
+
   let pointHtmlString =
     Array.isArray(params.fromList) && params.fromList.length
       ? params.fromList
@@ -156,13 +156,13 @@ export function vehicleTooltip(params: any) {
     '</div>' +
     '<div style="padding:0 20px 20px 20px;">' +
     '<div class="fromListWarp">' +
-    '<div>' +
+    '<div class="leftFactory">' +
     params.factoryName +
     '</div>' +
-    '<div style="position:relative;width:25px;height:2px;background:#4AB5FF;margin:0 5px">' +
+    '<div style="position:relative;width:25px;height:2px;background:#4AB5FF;margin:40px 5px">' +
     '<div style="position:absolute;top:-3px;right:0;width:6px;height:2px;background:#4AB5FF;transform:rotate(45deg)"></div>' +
     '</div>' +
-    '<div>' +
+    '<div style="display: flex;flex-direction: column;justify-content:space-evenly;">' +
     pointHtmlString +
     '</div>' +
     '</div>' +
@@ -236,7 +236,7 @@ export function trackTooltip(params: any) {
     '<div style="height:100%;display:flex;align-items:center;white-space: break-spaces;flex:1">' +
     startPoint +
     '</div>' +
-    '<div style="position:relative;width:25px;height:2px;background:#4AB5FF;margin:0 5px;flex:0.1">' +
+    '<div style="position:relative;width:25px;height:2px;background:#4AB5FF;margin:40px 5px;flex:0.1">' +
     '<div style="position:absolute;top:-3px;right:0;width:6px;height:2px;background:#4AB5FF;transform:rotate(45deg)"></div>' +
     '</div>' +
     '<div style="flex:1;">' +

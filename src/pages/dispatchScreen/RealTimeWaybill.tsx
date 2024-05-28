@@ -3,7 +3,7 @@
  * @Description:实时运单数据
  * @Autor: zsf
  * @Date: 2024-04-22 13:56:51
- * @LastEditTime: 2024-05-25 09:00:55
+ * @LastEditTime: 2024-05-28 14:03:12
  */
 import React, { useRef, useState, useEffect } from 'react';
 import BoxHeader from './components/BoxHeader';
@@ -198,6 +198,11 @@ function DataCont(props: any) {
   const handleChangeMap = (item: any) => {
     setCurrentData(item.transportOrderNo);
     // 查询车辆实时位置
+    if (!item.startPoint || !item.endPoint) {
+      message.error('起止地点不能为空');
+      return;
+    }
+
     queryRouterPath({
       carNo: item.plateNumber,
       carColor: 2,
