@@ -3,11 +3,11 @@
  * @Description:""
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-05-27 17:17:52
+ * @LastEditTime: 2024-05-29 13:35:10
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
-import { DatePicker, message } from 'antd';
+import { DatePicker, Space, message } from 'antd';
 import moment from 'moment';
 import classNames from 'classnames';
 import '@/global.less';
@@ -40,17 +40,19 @@ const typeList = [
     label: '食品',
     value: 'food',
   },
-  {
-    label: '物资',
-    value: 'good',
-  },
+  // {
+  //   label: '物资',
+  //   value: 'good',
+  // },
 ];
 
 export default function Index() {
+  const userInfo = sessionStorage.getItem('userInfo');
+  const currentUser = JSON.parse(userInfo as any);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [addressModalVisible, setAddressModalVisible] = useState(false); //选择猪场
   const [isOpenDatePanel, setIsOpenDatePanel] = useState(false); //日期面板是否开启
-  const [activeTab, setActiveTab] = useState(''); //默认选中面板
+  const [activeTab, setActiveTab] = useState('food'); //默认选中面板
   const [subActiveTab, setSubActiveTab] = useState('ZCC'); //二级下钻页面、、默认总车次
   const [isShowMask, setIsShowMask] = useState(true); //是否展示遮罩层
   const [isShowLeft, setIsShowLeft] = useState(true); //是否显示左边
@@ -88,7 +90,9 @@ export default function Index() {
     setIsOpenDatePanel(open);
   };
   // 全屏事件
-  const handleFullscreen = () => {
+  const handleFullscreen = (e: any) => {
+    e.preventDefault();
+    e.stopPropagation();
     document.getElementById('fullScreenID')?.requestFullscreen();
   };
 
@@ -117,6 +121,7 @@ export default function Index() {
     addressModalVisible,
     setAddressModalVisible,
   };
+
   // 地图
   const mapChartsProps = {
     setAddressModalVisible,
@@ -131,7 +136,7 @@ export default function Index() {
     setIsAmapVisible,
     setAMapParams,
     AMapParams,
-    refreshFlag
+    refreshFlag,
   };
   return (
     <div
@@ -139,7 +144,7 @@ export default function Index() {
       id="fullScreenID"
       style={{ backgroundImage: `url(${IMAGE_PATH}/screen/screenBg.jpg)` }}
     >
-      {isNotificationVisible ? (
+      {/* {isNotificationVisible ? (
         <Notification
           setActiveTab={setActiveTab}
           activeTab={activeTab}
@@ -147,7 +152,7 @@ export default function Index() {
         />
       ) : (
         ''
-      )}
+      )} */}
       {addressModalVisible ? <AddressModal {...addressModalProps} /> : ''}
       <div
         className={styles.screenWarpHeader}
@@ -158,7 +163,11 @@ export default function Index() {
       >
         {/* 头部左边 日期筛选 */}
         <div className={styles.headerLeftWarp}>
-          <div className={styles.currentDate}>{moment().format('YYYY年MM月DD日 HH:mm')}</div>
+          <Space className={styles.currentDate}>
+            <img width={34} height={34} src={`${IMAGE_PATH}/header.png`}></img>
+            <span>{currentUser.nickName}</span>
+            <span>{currentUser.roles[0].roleName}</span>
+          </Space>
           <div className={styles.leftWarpDate} id="rangePicker">
             <RangePicker
               value={[getMomentDate(dateRange[0]), getMomentDate(dateRange[1])]}
@@ -205,7 +214,12 @@ export default function Index() {
         </div>
       </div>
       {['feed', 'pig', 'food'].includes(activeTab) ? (
-        <FeedIndex activeTab={activeTab} setSubActiveTab={setSubActiveTab} />
+        <FeedIndex
+          activeTab={activeTab}
+          setSubActiveTab={setSubActiveTab}
+          dateRange={dateRange}
+          isOpenDatePanel={isOpenDatePanel}
+        />
       ) : (
         ''
       )}

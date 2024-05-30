@@ -1,4 +1,6 @@
 @import url(../../../global.less);
+@import url(../../commonStyle.less);
+@boxHeaderHeight: (40/1080) * 100vh;
 
 .feedIndex {
   width: 100%;
@@ -10,8 +12,14 @@
     .px2vh(padding-top, 16);
     .px2vh(padding-left, 20);
     .px2vh(padding-right, 20);
-    .cardBody {
+    .cardBody1 {
+      width: calc((100% - 80px) / 5);
+    }
+    .cardBody2 {
       width: calc((100% - 60px) / 4);
+    }
+
+    .cardBody {
       height: 100%;
       background: rgba(0, 38, 94, 0.8);
       border: 1px solid;
@@ -110,8 +118,220 @@
           height: 100%;
           background: rgba(11, 45, 105, 0.6);
           border: 1px solid #094a9f;
-          box-shadow: inset 0px 1px 0px 0px rgba(255, 255, 255, 0.5);
           filter: blur(0px);
+          .carrierCapacityLegend {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 0 30px;
+            color: #fff;
+            .px2vh(height, 35);
+
+            .legendItem1 {
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              width: 60%;
+              .iconLegend {
+                width: 12px;
+                height: 10px;
+                margin-right: 5px;
+              }
+            }
+            .legendItem2 {
+              display: flex;
+              align-items: center;
+              justify-content: end;
+              width: 20%;
+              .iconLegend {
+                width: 12px;
+                height: 10px;
+                margin-right: 5px;
+              }
+            }
+          }
+          .carrierBoay {
+            position: relative;
+            height: calc(100% - 75px);
+            overflow: hidden;
+            .leftIconWarp {
+              position: absolute;
+              top: 50%;
+              left: 8px;
+              width: 18px;
+              height: 50px;
+              margin-top: -25px;
+              cursor: pointer;
+              & > img {
+                width: 100%;
+              }
+            }
+            .rightIconWarp {
+              position: absolute;
+              top: 50%;
+              right: 8px;
+              width: 18px;
+              height: 50px;
+              margin-top: -25px;
+              cursor: pointer;
+
+              & > img {
+                width: 100%;
+              }
+            }
+            .customerCont {
+              position: absolute;
+              top: 0;
+              right: 30px;
+              bottom: 0;
+              left: 30px;
+              height: auto;
+              overflow: hidden;
+              .customerWarp {
+                display: flex;
+                flex-direction: column;
+                height: 100%;
+                .carrierRow {
+                  display: flex;
+                  flex: 1;
+                  align-items: center;
+                  justify-content: space-between;
+                  .carrierRowLeft {
+                    display: flex;
+                    align-items: center;
+                    width: 60%;
+                    color: #37f8c0;
+                    .carrierRowNumber {
+                      width: 20%;
+                      padding-right: 5px;
+                      text-align: right;
+                    }
+                    .onlineBar {
+                      width: 80%;
+                      min-width: 1%;
+                      height: 9px;
+                      background: linear-gradient(90deg, #11e292 0%, #45ffd0 100%);
+                    }
+                  }
+                  .carrierRowMiddle {
+                    width: 20%;
+                    padding: 0 5px;
+                    color: #fff;
+                    text-align: center;
+                    .overFlowEllipsis();
+                  }
+                  .carrierRowRight {
+                    display: flex;
+                    align-items: center;
+                    width: 20%;
+                    color: #ffa724;
+                    .carrierRowNumber {
+                      width: 20%;
+                      min-width: 1%;
+                      padding-left: 5px;
+                      text-align: left;
+                    }
+                    .onlineBar {
+                      width: 80%;
+                      min-width: 1%;
+                      height: 9px;
+                      background: linear-gradient(90deg, #ffa724 2%, #ffd085 100%);
+                    }
+                  }
+                }
+              }
+            }
+          }
+          .routeTableBody {
+            height: calc(100% - @boxHeaderHeight);
+            padding: 10px 0;
+            overflow: hidden;
+            .routeTableContent {
+              width: 100%;
+              height: auto;
+              .px2vw(padding-left, 13);
+              .px2vw(padding-right, 13);
+              .routeFollowAddressWarp {
+                display: flex;
+                align-items: center;
+                height: 35px;
+                margin-bottom: 5px;
+                color: #fff;
+                .overFlowEllipsis();
+                .leftIconWarp {
+                  position: relative;
+                  width: 20px;
+                  height: 20px;
+                  & > img {
+                    width: 100%;
+                  }
+
+                  .leftIndex {
+                    position: absolute;
+                    left: 6px;
+                    font-size: 11px;
+                  }
+                }
+                .middleWarp {
+                  flex: 1;
+                  padding: 0 10px;
+                  .middleTopWarp {
+                    display: flex;
+                    align-items: center;
+                    padding-bottom: 3px;
+                    color: rgba(255, 255, 255, 0.8);
+                    font-size: 12px;
+                    .dividerWarp {
+                      position: relative;
+                      width: 30px;
+                      height: 2px;
+                      margin: 0 8px;
+                      background: #4ab5ff;
+                      .dividerItem {
+                        position: absolute;
+                        top: -2px;
+                        right: 0;
+                        width: 6px;
+                        height: 2px;
+                        background: #4ab5ff;
+                        transform: rotate(45deg);
+                      }
+                    }
+                  }
+                  .middleBottom {
+                    display: flex;
+                    align-items: center;
+                    height: 8px;
+                    .progressWarp {
+                      position: relative;
+                      width: 100%;
+                      width: calc(100% - 60px);
+                      height: 8px;
+                      background-color: rgba(255, 255, 255, 0.1);
+                      border-radius: 6px;
+                      .progressContent {
+                        position: absolute;
+                        left: 0;
+                        width: 80%;
+                        height: 100%;
+
+                        background: linear-gradient(90deg, #0054d1 0%, #00ddff 100%);
+                        border-radius: 6px;
+                      }
+                    }
+                    .rightNumber {
+                      width: 60px;
+                      color: #00b7ff;
+                      font-weight: 500;
+                      font-size: 14px;
+                      font-family: PingFang SC;
+                      text-align: right;
+                    }
+                  }
+                }
+              }
+            }
+          }
           .heavyVehiclesTitle {
             height: 40px;
             color: #07eeff;
@@ -125,7 +345,50 @@
             height: calc(100% - 80px);
           }
           .feedLeftTopWarp {
+            display: flex;
             height: calc(100% - 40px);
+            .pieChartLeft {
+              width: 50%;
+              height: 100%;
+              .pieChartWarp {
+                height: 70%;
+              }
+            }
+            .pieTitle {
+              color: #07eeff;
+              font-weight: normal;
+              font-size: 16px;
+              font-family: PingFang SC;
+              text-align: center;
+              .pieTitleNum {
+                font-size: 24px;
+                font-family: Impact;
+              }
+            }
+            .pieChartLegend {
+              display: flex;
+              flex-direction: column;
+              justify-content: center;
+              width: 50%;
+              .px2vw(padding-left, 45);
+
+              .legendItem {
+                height: 30px;
+                color: #fff;
+                line-height: 30px;
+                .statusPot {
+                  display: inline-block;
+                  width: 7px;
+                  height: 7px;
+                  margin-right: 6px;
+                  vertical-align: middle;
+                  border-radius: 50%;
+                }
+                .regionName {
+                  .px2vw(margin-right, 30);
+                }
+              }
+            }
           }
           .transportationCostTitle {
             .px2vh(height, 80);
@@ -163,6 +426,7 @@
           }
           .transportationCostValue {
             .px2font(24);
+            font-family: Impact;
           }
           .rateLostHaulageValue {
             .px2font(24);
@@ -190,7 +454,6 @@
       margin-top: 20px;
       background: rgba(11, 45, 105, 0.6);
       border: 1px solid #094a9f;
-      box-shadow: inset 0px 1px 0px 0px rgba(255, 255, 255, 0.5);
       filter: blur(0px);
       .rightWarp {
         display: flex;
@@ -203,6 +466,7 @@
         .px2vw(padding-right, 15);
         .cardItem {
           display: flex;
+          flex: 1;
           align-items: center;
           justify-content: space-evenly;
           width: 100%;
@@ -215,8 +479,7 @@
               rgba(0, 218, 255, 0.1) 100%
             )
             1;
-        .px2vh(margin-bottom, 20);
-        flex: 1;
+          .px2vh(margin-bottom, 20);
 
           .cardItemIcon {
             text-align: right;

@@ -3,7 +3,7 @@
  * @Description: 饲料大屏首页
  * @Autor: zsf
  * @Date: 2024-05-06 10:15:50
- * @LastEditTime: 2024-05-07 14:04:43
+ * @LastEditTime: 2024-05-29 13:35:30
  */
 import React from 'react';
 import styles from './index.less';
@@ -22,8 +22,9 @@ import TemperatureAbnormal from '../food/TemperatureAbnormal';
 import HaulDistanceSum from '../food/HaulDistanceSum';
 
 export default function Index(props: any) {
-  const { activeTab, setSubActiveTab } = props;
+  const { activeTab, setSubActiveTab,dateRange,isOpenDatePanel } = props;
   // 最后一个组件
+
   const lastComponent = {
     feed: <TimeConsuming />,
     pig: <RoadFatalityRate />,
@@ -38,6 +39,7 @@ export default function Index(props: any) {
           number={2457}
           value="ZCC"
           setSubActiveTab={setSubActiveTab}
+          activeTab={activeTab}
         />
         <SumCard
           title="总运单"
@@ -45,6 +47,7 @@ export default function Index(props: any) {
           number={3654}
           value="ZYD"
           setSubActiveTab={setSubActiveTab}
+          activeTab={activeTab}
         />
         <SumCard
           title="总货量(吨)"
@@ -52,13 +55,28 @@ export default function Index(props: any) {
           number={23545}
           value="ZHL"
           setSubActiveTab={setSubActiveTab}
+          activeTab={activeTab}
         />
+        {activeTab === 'pig' ? (
+          <SumCard
+            title="总头数"
+            icon="zts"
+            number={23545}
+            value="ZHL"
+            setSubActiveTab={setSubActiveTab}
+            activeTab={activeTab}
+          />
+        ) : (
+          ''
+        )}
+
         <SumCard
           title="及时率"
           icon="jsl"
           number={7675}
           value="JSL"
           setSubActiveTab={setSubActiveTab}
+          activeTab={activeTab}
         />
       </div>
       <div className={styles.feedContent}>
@@ -74,8 +92,8 @@ export default function Index(props: any) {
           <div className={`${styles.feedLeftTop}`}>
             {/* 吨均运输 */}
             <TransportationCost activeTab={activeTab} />
-            {/* 饲料-途损情况   猪只-总途损率*/}
-            {activeTab === 'feed' ? <RoadDamage /> : <RateLostHaulage />}
+            {/* 途损率*/}
+            <RateLostHaulage />
             {/* 饲料-每单平均耗时   猪只-总途亡率  食品-总运距*/}
             {lastComponent[activeTab]}
           </div>

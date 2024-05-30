@@ -3,7 +3,7 @@
  * @Description: 分类柱状图
  * @Autor: zsf
  * @Date: 2024-05-07 09:48:45
- * @LastEditTime: 2024-05-07 14:42:48
+ * @LastEditTime: 2024-05-29 14:56:41
  */
 import React, { useEffect, useRef } from 'react';
 import * as echarts from 'echarts';
@@ -154,7 +154,7 @@ export default function ClassificationBarChart() {
   };
   return (
     <div ref={classificationBarChartRef} style={{ width: '100%', height: '100%' }}>
-      ClassificationBarChart
+      
     </div>
   );
 }

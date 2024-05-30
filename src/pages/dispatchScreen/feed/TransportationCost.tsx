@@ -3,7 +3,7 @@
  * @Description: 吨均运输成本
  * @Autor: zsf
  * @Date: 2024-05-06 15:25:28
- * @LastEditTime: 2024-05-07 14:13:14
+ * @LastEditTime: 2024-05-29 14:53:30
  */
 import React, { useEffect, useRef } from 'react';
 import styles from './index.less';
@@ -133,14 +133,17 @@ export default function TransportationCost(props:any) {
       chartInstance.current.resize();
     }
   };
+  const queryData=()=>{
+    
+  }
   const titleMap={
-    feed:'吨均运输成本',
-    pig:'总头均运输成本',
-    food:'车次运输成本'
+    feed:'吨均运输成本(元)',
+    pig:'头均运输成本(元)',
+    food:'运输成本'
   }
   return (
     <div className={styles.feedLeftTopContent}>
-      <BoxHeader title={`${titleMap[activeTab]}(元)`}/>
+      <BoxHeader title={`${titleMap[activeTab]}`} queryData={queryData}/>
       <div className={styles.transportationCostTitle}>
         <div>
           <span>{titleMap[activeTab]}：</span>

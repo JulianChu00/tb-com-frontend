@@ -3,7 +3,7 @@
  * @Description: 盒子标题
  * @Autor: zsf
  * @Date: 2024-04-19 10:47:03
- * @LastEditTime: 2024-05-11 15:20:33
+ * @LastEditTime: 2024-05-29 14:55:53
  */
 import React, { useEffect, useState } from 'react';
 import styles from './boxHeader.less';
@@ -50,6 +50,7 @@ export default function BoxHeader(props: any) {
     // 实时运单数据: <BoxCollapse title={title} onClose={onClose} />,
     实时运单数据: <RealTime onClose={onClose} queryData={queryData} />,
     '物流可视化（各节点车辆数据）': <BoxCollapse title={title} onClose={onClose} />,
+    '运输成本': <TransportationCost onClose={onClose} queryData={queryData} />,
   };
   return (
     <div className={styles.headerBoxWarp}>
@@ -225,6 +226,48 @@ function RealTime(props: any) {
       </div>
       <div className={styles.collaspeIcon2} onClick={onClose}>
         <MenuFoldOutlined />
+      </div>
+    </div>
+  );
+}
+
+// 运输成本
+function TransportationCost(props: any) {
+  const { queryData, onClose } = props;
+  const [realTimeType, setRealTimeType] = useState('');
+  const handleClick = (type: string) => {
+    if (type === realTimeType) {
+      setRealTimeType('');
+      queryData('');
+      return;
+    }
+    setRealTimeType(type);
+    queryData(type);
+  };
+
+  return (
+    <div>
+      <div
+        className={classNames({
+          [styles.realTimeTag4]: true,
+          [styles.realTimeSelect]: realTimeType === '吨均',
+        })}
+        onClick={() => {
+          handleClick('吨均');
+        }}
+      >
+        吨均
+      </div>
+      <div
+        className={classNames({
+          [styles.realTimeTag5]: true,
+          [styles.realTimeSelect]: realTimeType === '头均',
+        })}
+        onClick={() => {
+          handleClick('头均');
+        }}
+      >
+        头均
       </div>
     </div>
   );

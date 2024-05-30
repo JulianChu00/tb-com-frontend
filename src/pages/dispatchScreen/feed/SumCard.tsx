@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-05-06 11:51:29
- * @LastEditTime: 2024-05-07 14:52:41
+ * @LastEditTime: 2024-05-29 09:52:01
  */
 import React from 'react';
 import styles from './index.less';
@@ -11,13 +11,21 @@ import { ArrowDownOutlined, ArrowUpOutlined, QuestionCircleOutlined } from '@ant
 import { Space } from 'antd';
 import { IMAGE_PATH } from '@/utils/common';
 import { money2Thousandth } from '@/utils/utils';
+import classNames from 'classnames';
 export default function SumCard(props: any) {
-  const { title, number, icon ,value,setSubActiveTab} = props;
+
+  const { title, number, icon ,value,setSubActiveTab,activeTab} = props;
   const handleClick=()=>{
     setSubActiveTab(value)
   }
   return (
-    <div className={styles.cardBody} onClick={handleClick}>
+    <div className={
+      classNames({
+        [styles.cardBody]: true,
+        [styles.cardBody1]: activeTab === 'pig'?true:false,
+        [styles.cardBody2]: activeTab === 'pig'?false:true,
+      })
+    } onClick={handleClick}>
       <Space className={styles.cardContent} size="large">
         <div className={styles.topCardLeft}>
           <img src={`${IMAGE_PATH}/screen/${icon}.png`} />

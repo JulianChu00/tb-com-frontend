@@ -3,7 +3,7 @@
  * @Description: 温度异常
  * @Autor: zsf
  * @Date: 2024-05-07 14:01:47
- * @LastEditTime: 2024-05-07 14:03:27
+ * @LastEditTime: 2024-05-29 14:44:17
  */
 import React from 'react';
 import styles from '../feed/index.less';
@@ -15,7 +15,7 @@ import ClassificationBarChart from '../components/ClassificationBarChart';
 export default function TemperatureAbnormal() {
   return (
     <div className={styles.feedLeftTopContent}>
-      <BoxHeader title="温度异常" />
+      <BoxHeader title="设备&温度异常" />
       <div className={styles.transportationCostTitle}>
         <Row className={styles.rateLostHaulageProgress}>
           <Col span={4} className={styles.rateLostHaulageLabel}>
