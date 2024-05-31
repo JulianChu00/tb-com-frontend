@@ -3,7 +3,7 @@
  * @Description: 吨均运输成本
  * @Autor: zsf
  * @Date: 2024-05-06 15:25:28
- * @LastEditTime: 2024-05-30 17:31:29
+ * @LastEditTime: 2024-05-31 10:37:14
  */
 import React, { useEffect, useRef } from 'react';
 import styles from './index.less';
@@ -60,8 +60,7 @@ export default function TransportationCost(props: any) {
       ],
       yAxis: [
         {
-          min: 0,
-          max: 100,
+          
           axisLabel: {
             color: '#fff',
           },

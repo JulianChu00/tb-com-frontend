@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-27 08:09:29
- * @LastEditTime: 2024-05-30 14:27:27
+ * @LastEditTime: 2024-05-31 10:44:40
  */
 import { apiPost, apiGet } from '@/utils/axiosFn';
 // 数据监控平台接口-全国
@@ -89,6 +89,14 @@ export const getTotalWeight = async (params: any) => {
 export const getTimeLinesRate = async (params: any) => {
   return await apiGet(`/logistics/bigPlatformDetail/getTimeLinesRate`, params);
 };
+// 装载率
+export const getLoadingRate = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getLoadingRate`, params);
+};
+// 总头数
+export const getTotalNum = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getTotalNum`, params);
+};
 // 运费总金额
 export const getTotalFreightAmount = async (params: any) => {
   return await apiGet(`/logistics/bigPlatformDetail/getTotalFreightAmount`, params);
@@ -105,9 +113,17 @@ export const getAvgMileage = async (params: any) => {
 export const getAvgCostPerTon = async (params: any) => {
   return await apiGet(`/logistics/bigPlatformDetail/getAvgCostPerTon`, params);
 };
-// 途损率
+// 头均运输成本
+export const getAvgCostPerNum = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getAvgCostPerNum`, params);
+};
+// 饲料、猪只-途损率
 export const getTransLossRate = async (params: any) => {
   return await apiGet(`/logistics/bigPlatformDetail/getTransLossRate`, params);
+};
+// 猪只-途亡率
+export const getTransDeathRate = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getTransDeathRate`, params);
 };
 // 每单平均耗时（分钟）
 export const getAvgTimePerOrder = async (params: any) => {

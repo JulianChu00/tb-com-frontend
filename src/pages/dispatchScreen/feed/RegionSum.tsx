@@ -3,7 +3,7 @@
  * @Description: 大区汇总
  * @Autor: zsf
  * @Date: 2024-05-07 08:56:04
- * @LastEditTime: 2024-05-31 10:11:24
+ * @LastEditTime: 2024-05-31 11:32:06
  */
 import React, { useState, useEffect } from 'react';
 import BoxHeader from '../components/BoxHeader';
@@ -11,7 +11,7 @@ import styles from './index.less';
 import { currentDate } from '../common';
 import { IMAGE_PATH } from '@/utils/common';
 import { Row, Col } from 'antd';
-import { money2Thousandth } from '@/utils/utils';
+import { money2Thousandth, formatNumber } from '@/utils/utils';
 
 const defaultListFeed = [
   {
@@ -43,75 +43,75 @@ const defaultListFeed = [
     value: 0,
   },
 ];
- const defaultListPig = [
-    {
-      label: '运费总金额(元)',
-      value: 0,
-    },
-    {
-      label: '车次统计',
-      value: 0,
-    },
-    {
-      label: '重车率',
-      value: 0,
-    },
-    {
-      label: '头均运输成本(元)',
-      value: 0,
-    },
-    {
-      label: '途损率',
-      value: 0,
-    },
-    {
-      label: '途亡率',
-      value: 0,
-    },
-    {
-      label: '及时率',
-      value: 0,
-    },
-  ];
-  const defaultListFood = [
-    {
-      label: '运费总金额(元)',
-      value: 0,
-    },
-    {
-      label: '车次统计',
-      value: 0,
-    },
-    {
-      label: '运输成本(元)',
-      value: 0,
-    },
-    {
-      label: '运距(KM)',
-      value: 0,
-    },
-    {
-      label: '装载率',
-      value: 0,
-    },
-    {
-      label: '准点率',
-      value: 0,
-    },
-    {
-      label: '途损率',
-      value: 0,
-    },
-    {
-      label: '异常次数',
-      value: 0,
-    },
-  ];
-  const defaultMap={
-    feed: defaultListFeed,
-    pig: defaultListPig,
-    food: defaultListFood,
-  }
+const defaultListPig = [
+  {
+    label: '运费总金额(元)',
+    value: 0,
+  },
+  {
+    label: '车次统计',
+    value: 0,
+  },
+  {
+    label: '重车平均运距(KM)',
+    value: 0,
+  },
+  {
+    label: '装载率',
+    value: 0,
+  },
+  {
+    label: '头均运输成本(元)',
+    value: 0,
+  },
+  {
+    label: '途损率',
+    value: 0,
+  },
+  {
+    label: '途亡率',
+    value: 0,
+  },
+];
+const defaultListFood = [
+  {
+    label: '运费总金额(元)',
+    value: 0,
+  },
+  {
+    label: '车次统计',
+    value: 0,
+  },
+  {
+    label: '运输成本(元)',
+    value: 0,
+  },
+  {
+    label: '运距(KM)',
+    value: 0,
+  },
+  {
+    label: '装载率',
+    value: 0,
+  },
+  {
+    label: '准点率',
+    value: 0,
+  },
+  {
+    label: '途损率',
+    value: 0,
+  },
+  {
+    label: '异常次数',
+    value: 0,
+  },
+];
+const defaultMap = {
+  feed: defaultListFeed,
+  pig: defaultListPig,
+  food: defaultListFood,
+};
 export default function RegionSum(props: any) {
   const { activeTab, dataList } = props;
   const [currentDept, setCurrentDept] = useState(''); //当前选中的大区
@@ -138,7 +138,6 @@ export default function RegionSum(props: any) {
     }
   }, [dataList]);
 
- 
   const dataListMap = {
     feed: dataListFeed,
     pig: dataListPig,
@@ -151,7 +150,6 @@ export default function RegionSum(props: any) {
       food: setDataListFood,
     };
     if (dataList && dataList.length) {
-    
       const data = dataList.filter((item) => item.name === deptName);
       const newData = defaultMap[activeTab].map((item) => {
         const current = data.find((it) => it.cardName === item.label);
@@ -163,7 +161,6 @@ export default function RegionSum(props: any) {
       dataListMap[activeTab](newData);
     }
   };
-  console.log(dataListFeed, 'dataListFeed');
   return (
     <div className={styles.feedRight}>
       <BoxHeader
@@ -174,6 +171,8 @@ export default function RegionSum(props: any) {
       />
       <div className={styles.rightWarp}>
         {dataListMap[activeTab].map((item: any) => {
+          const number = item.value ? formatNumber(Number(item.value.toFixed(2))) : 0;
+
           return (
             <Row className={styles.cardItem} key={item.label}>
               <Col span={4} className={styles.cardItemIcon}>
@@ -183,7 +182,8 @@ export default function RegionSum(props: any) {
                 {item.label}
               </Col>
               <Col span={10} className={styles.cardItemValue}>
-                {item.value ? money2Thousandth(item.value.toFixed(2) || 0) : 0}
+                {money2Thousandth(number) || number}
+                {item.value > 10000 ? <span className={styles.numberUnit}>万</span> : ''}
               </Col>
             </Row>
           );

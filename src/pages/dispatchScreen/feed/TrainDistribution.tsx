@@ -81,8 +81,8 @@ export default function TrainDistribution(props: any) {
           labelLine: {
             normal: {
               show: true,
-              length: 15,
-              length2: 30,
+              length: 5,
+              length2: 15,
             },
             emphasis: {
               show: true,

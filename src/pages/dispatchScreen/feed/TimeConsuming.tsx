@@ -72,7 +72,7 @@ export default function TimeConsuming(props: any) {
           symbolMargin: 2,
           symbol: 'rect',
           symbolClip: true,
-          symbolSize: [8, 12],
+          symbolSize: [6, 12],
           symbolPosition: 'start',
           symbolOffset: [0, 0],
           z: 0,

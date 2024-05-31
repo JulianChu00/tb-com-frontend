@@ -3,14 +3,14 @@
  * @Description: 运费总金额
  * @Autor: zsf
  * @Date: 2024-05-06 13:43:24
- * @LastEditTime: 2024-05-31 09:36:59
+ * @LastEditTime: 2024-05-31 13:47:23
  */
 import React, { useEffect, useRef } from 'react';
 import styles from './index.less';
 import BoxHeader from '../components/BoxHeader';
 import * as echarts from 'echarts';
 import { Col, Row } from 'antd';
-import { money2Thousandth } from '@/utils/utils';
+import { formatNumber, money2Thousandth } from '@/utils/utils';
 
 // const dataList = [
 //   { value:  28580.72, name: 'rose 1' },
@@ -25,6 +25,7 @@ import { money2Thousandth } from '@/utils/utils';
 export default function GrossFreight(props: any) {
   const { freightAmountList } = props;
   const dataList = freightAmountList?.list || [];
+  const new_number = formatNumber(freightAmountList?.total || 0);
 
   const grossFreightRef = useRef(null);
   const chartInstance = useRef(null);
@@ -47,14 +48,13 @@ export default function GrossFreight(props: any) {
       color: colorList,
       title: {
         show: false,
-        // text: `总金额：${134523}`,
-        // textStyle: {
-        //   color: '#07EEFF',
-        //   fontSize: 20,
-        //   align: 'center',
-        // },
-        // bottom: '10',
-        // left: '10%',
+        textStyle: {
+          color: '#07EEFF',
+          fontSize: 20,
+          align: 'center',
+        },
+        bottom: '10',
+        left: '10%',
       },
       tooltip: {
         show: true,
@@ -62,10 +62,10 @@ export default function GrossFreight(props: any) {
         // formatter: '{a} <br/>{b} : {c} ({d}%)',
       },
       legend: {
-        show: false,
+        // show: false,
         orient: 'vertical',
-        right: 50,
-        top: 30,
+        right: 10,
+        top: 'middle',
         itemWidth: 6,
         itemHeight: 6,
         itemStyle: {
@@ -79,7 +79,10 @@ export default function GrossFreight(props: any) {
         formatter: (name) => {
           if (dataList.length) {
             const item = dataList.filter((item) => item.name === name)[0];
-            return `${name}：${item.value}`;
+            const number = item.value ? formatNumber(Number(item.value.toFixed(2))) : 0;
+            return `${name}：${money2Thousandth(number) || number}${
+              item.value > 10000 ? '万' : ''
+            }`;
           }
         },
       },
@@ -91,7 +94,7 @@ export default function GrossFreight(props: any) {
           name: '运费总金额',
           type: 'pie',
           radius: [20, 75],
-          center: ['50%', '55%'],
+          center: ['20%', '50%'],
           roseType: 'radius',
           label: {
             show: false,
@@ -131,32 +134,34 @@ export default function GrossFreight(props: any) {
   return (
     <div className={styles.feedLeftTopContent}>
       <BoxHeader title="运费总金额(元)" />
-      <div className={styles.feedLeftTopWarp}>
-        <div className={styles.pieChartLeft}>
-          <div className={styles.pieChartWarp} ref={grossFreightRef}></div>
-          <div className={styles.pieTitle}>
-            总金额：
-            <span className={styles.pieTitleNum}>
-              {money2Thousandth(freightAmountList?.total.toFixed(2) || 0)}
-            </span>
-          </div>
-        </div>
-        <div className={styles.pieChartLegend}>
+      <div className={styles.feedLeftTopWarp} ref={grossFreightRef}>
+        {/* <div className={styles.pieChartLegend}>
           {dataList.map((item: any, index: number) => {
+            const number = item.value ? formatNumber(Number(item.value.toFixed(2))) : 0;
             return (
-              <Row className={styles.legendItem}>
+              <Row className={styles.legendItem} key={index}>
                 <Col span={2}>
                   <span
                     className={styles.statusPot}
                     style={{ background: colorList[index] }}
                   ></span>
                 </Col>
-                <Col span={13}>{item.name}</Col>
-                <Col span={9}>{money2Thousandth(item.value.toFixed(2))}</Col>
+                <Col span={14}>{item.name}</Col>
+                <Col span={8}>
+                  {money2Thousandth(number) || number}
+                  {item.value > 10000 ? <span className={styles.pieTitleUnit}>万</span> : ''}
+                </Col>
               </Row>
             );
           })}
-        </div>
+        </div> */}
+      </div>
+      <div className={styles.pieTitle}>
+        总金额：
+        <span className={styles.pieTitleNum}>
+          {money2Thousandth(new_number) || new_number}
+          {freightAmountList?.total > 10000 ? <span className={styles.pieTitleUnit}>万</span> : ''}
+        </span>
       </div>
     </div>
   );
