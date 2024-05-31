@@ -3,7 +3,7 @@
  * @Description: 饲料大屏首页
  * @Autor: zsf
  * @Date: 2024-05-06 10:15:50
- * @LastEditTime: 2024-05-31 13:20:38
+ * @LastEditTime: 2024-05-31 16:29:23
  */
 import React, { useEffect, useState } from 'react';
 import _ from 'lodash';
@@ -87,18 +87,25 @@ export default function Index(props: any) {
   const [timeLinesRateData, setTimeLinesRateData] = useState<DataType>({ ...DATA_TYPE });
   // 运费总金额
   const [freightAmountList, setFreightAmountList] = useState<ListType>({ ...LIST_TYPE });
+  const [freightLoading, setFreightLoading] = useState(true);
   // 车次分布
   const [trainNumList, setTrainNumList] = useState<ListType>({ ...LIST_TYPE });
+  const [trainLoading, setTrainLoading] = useState(true);
   // 重车平均运距
   const [avgMileageList, setAvgMileageList] = useState<ListType>({ ...LIST_TYPE });
+  const [avgMileageLoading, setAvgMileageLoading] = useState(true);
   // 吨均运输成本
   const [avgCostPerTonList, setAvgCostPerTonList] = useState<ListObjType>({ ...LIST_ObjTYPE });
+  const [avgCostPerTonLoading, setAvgCostPerTonLoading] = useState(true);
   // 总途损率
   const [transLossRateList, setTransLossRateList] = useState<ListObjType>({ ...LIST_ObjTYPE });
+  const [transLossRateLoading, setTransLossRateLoading] = useState(true);
   // 每单平均耗时
   const [avgTimePerOrderList, setAvgTimePerOrderList] = useState<ListType>({ ...LIST_TYPE });
+  const [avgTimePerOrderLoading, setAvgTimePerOrderLoading] = useState(true);
   // 总途亡率
   const [transDeathRateList, setTransDeathRateList] = useState<ListType>({ ...LIST_TYPE });
+  const [transDeathRateLoading, setTransDeathRateLoading] = useState(true);
   // 装载率-按大区
   const [loadingRateList, setLoadingRateList] = useState<ListType>({ ...LIST_TYPE });
 
@@ -181,8 +188,8 @@ export default function Index(props: any) {
             };
           });
           setLoadingRateList({
-            list:new_data,
-            total:res.data.total
+            list: new_data,
+            total: res.data.total,
           });
         } else {
           setLoadingRateList({ ...LIST_TYPE });
@@ -202,6 +209,8 @@ export default function Index(props: any) {
   // 运费总金额
   const queryTotalFreightAmount = () => {
     const params = getParams();
+    setFreightLoading(true);
+
     getTotalFreightAmount(params).then((res: any) => {
       if (res.code === 200) {
         const list = _.get(res, 'data.list', []);
@@ -216,14 +225,17 @@ export default function Index(props: any) {
           total: res.data.total,
           list: new_data,
         });
+        setFreightLoading(false);
       } else {
         setFreightAmountList({ ...LIST_TYPE });
+        setFreightLoading(false);
       }
     });
   };
   // 车次分布
   const queryRegionTrainNum = () => {
     const params = getParams();
+    setTrainLoading(true);
     getRegionTrainNum(params).then((res: any) => {
       if (res.code === 200) {
         const list = _.get(res, 'data.list', []);
@@ -237,14 +249,17 @@ export default function Index(props: any) {
           total: res.data.total,
           list: new_data,
         });
+        setTrainLoading(false);
       } else {
         setTrainNumList({ ...LIST_TYPE });
+        setTrainLoading(false);
       }
     });
   };
   // 车次分布
   const queryAvgMileage = () => {
     const params = getParams();
+    setAvgMileageLoading(true);
     getAvgMileage(params).then((res: any) => {
       if (res.code === 200) {
         const list = _.get(res, 'data.list', []);
@@ -258,8 +273,10 @@ export default function Index(props: any) {
           total: res.data.total,
           list: new_data,
         });
+        setAvgMileageLoading(false);
       } else {
         setAvgMileageList({ ...LIST_TYPE });
+        setAvgMileageLoading(false);
       }
     });
   };
@@ -270,7 +287,9 @@ export default function Index(props: any) {
     const formUrlMap = {
       feed: getAvgCostPerTon,
       pig: getAvgCostPerNum,
+      food: getAvgCostPerNum,
     };
+    setAvgCostPerTonLoading(true);
     formUrlMap[activeTab](rest).then((res: any) => {
       if (res.code === 200) {
         const list = _.get(res, 'data.list', []);
@@ -285,14 +304,17 @@ export default function Index(props: any) {
           total: res.data.total,
           list: new_data,
         });
+        setAvgCostPerTonLoading(false);
       } else {
         setAvgCostPerTonList({});
+        setAvgCostPerTonLoading(false);
       }
     });
   };
   // 总途损率
   const queryTransLossRate = () => {
     const params = getParams();
+    setTransLossRateLoading(true);
     getTransLossRate(params).then((res: any) => {
       if (res.code === 200) {
         const list = _.get(res, 'data.list', []);
@@ -307,14 +329,17 @@ export default function Index(props: any) {
           total: res.data.total,
           list: new_data,
         });
+        setTransLossRateLoading(false);
       } else {
         setTransLossRateList({ ...LIST_TYPE });
+        setTransLossRateLoading(false);
       }
     });
   };
   // 每单平均耗时
   const queryAvgTimePerOrder = () => {
     const params = getParams();
+    setAvgTimePerOrderLoading(true);
     getAvgTimePerOrder(params).then((res: any) => {
       if (res.code === 200) {
         const list = _.get(res, 'data.list', []);
@@ -329,14 +354,17 @@ export default function Index(props: any) {
           total: res.data.total,
           list: new_data,
         });
+        setAvgTimePerOrderLoading(false);
       } else {
         setAvgTimePerOrderList({ ...LIST_TYPE });
+        setAvgTimePerOrderLoading(false);
       }
     });
   };
   // 途亡率
   const queryTransDeathRate = () => {
     const params = getParams();
+    setTransDeathRateLoading(true);
     getTransDeathRate(params).then((res: any) => {
       if (res.code === 200) {
         const list = _.get(res, 'data.list', []);
@@ -352,13 +380,15 @@ export default function Index(props: any) {
           total: res.data.total,
           list: new_data,
         });
+        setTransDeathRateLoading(false);
       } else {
         setTransDeathRateList({ ...LIST_TYPE });
+        setTransDeathRateLoading(false);
       }
     });
   };
   useEffect(() => {
-    if (!isOpenDatePanel || refreshFlag || activeTab) {
+    if (!isOpenDatePanel || refreshFlag) {
       queryCardData();
       queryTotalFreightAmount();
       queryRegionTrainNum();
@@ -373,11 +403,16 @@ export default function Index(props: any) {
         queryTransDeathRate();
       }
     }
-  }, [dateRange, isOpenDatePanel, activeTab, refreshFlag]);
+  }, [dateRange, isOpenDatePanel, refreshFlag, activeTab]);
+
   // 最后一个组件
   const lastComponent = {
-    feed: <TimeConsuming avgTimePerOrderList={avgTimePerOrderList} />,
-    pig: <RoadFatalityRate transDeathRateList={transDeathRateList} />,
+    feed: (
+      <TimeConsuming avgTimePerOrderList={avgTimePerOrderList} loading={avgTimePerOrderLoading} />
+    ),
+    pig: (
+      <RoadFatalityRate transDeathRateList={transDeathRateList} loading={transDeathRateLoading} />
+    ),
     food: <HaulDistanceSum />,
   };
   const getListByName = (objData: any, name: string, label?: string) => {
@@ -387,7 +422,9 @@ export default function Index(props: any) {
             return {
               ...item,
               cardName: name,
-              value: ['途损重量(吨)', '途损率', '途亡率'].includes(name) ? item[label] : item.value,
+              value: ['途损重量(吨)', '途损率', '途亡率', '运输成本'].includes(name)
+                ? item[label]
+                : item.value,
             };
           })
         : [];
@@ -396,6 +433,7 @@ export default function Index(props: any) {
       name: '全部',
       value: [
         '吨均运输成本(元)',
+        '运输成本',
         '途损重量(吨)',
         '途损率',
         '途亡率',
@@ -495,19 +533,19 @@ export default function Index(props: any) {
         <div className={styles.feedLeft}>
           <div className={styles.feedLeftTop}>
             {/* 运费总金额 */}
-            <GrossFreight freightAmountList={freightAmountList} />
+            <GrossFreight freightAmountList={freightAmountList} loading={freightLoading} />
 
             {/* 饲料/猪只车次分布    食品-线路&班次准点率*/}
             {activeTab === 'food' ? (
               <RouteRightRate />
             ) : (
-              <TrainDistribution trainNumList={trainNumList} />
+              <TrainDistribution trainNumList={trainNumList} loading={trainLoading} />
             )}
             {/* 饲料、猪只--重车平均运距  食品-温度异常*/}
             {activeTab === 'food' ? (
-              <TemperatureAbnormal />
+              <TemperatureAbnormal transDeathRateList={{ list: [], total: {} }} />
             ) : (
-              <HeavyVehicles avgMileageList={avgMileageList} />
+              <HeavyVehicles avgMileageList={avgMileageList} loading={avgMileageLoading} />
             )}
           </div>
           <div className={`${styles.feedLeftTop}`}>
@@ -516,15 +554,19 @@ export default function Index(props: any) {
               activeTab={activeTab}
               avgCostPerTonList={avgCostPerTonList}
               queryAvgCostPerTon={queryAvgCostPerTon}
+              loading={avgCostPerTonLoading}
             />
             {/* 途损率*/}
-            <RateLostHaulage transLossRateList={transLossRateList} />
+            <RateLostHaulage transLossRateList={transLossRateList} loading={transLossRateLoading} />
             {/* 饲料-每单平均耗时   猪只-总途亡率  食品-总运距*/}
             {lastComponent[activeTab]}
           </div>
         </div>
         {/* 大区汇总 */}
-        <RegionSum activeTab={activeTab} dataList={getRegionSumData()} />
+        <RegionSum
+          activeTab={activeTab}
+          dataList={activeTab === 'food' ? [] : getRegionSumData()}
+        />
       </div>
     </div>
   );

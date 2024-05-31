@@ -12,9 +12,9 @@ import * as echarts from 'echarts';
 import { money2Thousandth } from '@/utils/utils';
 import _ from 'lodash';
 import { ArrowDownOutlined, ArrowUpOutlined } from '@ant-design/icons';
-
+import { Loading } from '@/components/Loading';
 export default function TransportationCost(props: any) {
-  const { activeTab, avgCostPerTonList, queryAvgCostPerTon } = props;
+  const { activeTab, avgCostPerTonList, queryAvgCostPerTon, loading } = props;
   const dataList = avgCostPerTonList?.list || [];
 
   const xAxisData = dataList.map((item: any) => item.name);
@@ -34,7 +34,6 @@ export default function TransportationCost(props: any) {
       },
       tooltip: {
         trigger: 'item',
-       
       },
       xAxis: [
         {
@@ -60,7 +59,6 @@ export default function TransportationCost(props: any) {
       ],
       yAxis: [
         {
-          
           axisLabel: {
             color: '#fff',
           },
@@ -113,11 +111,12 @@ export default function TransportationCost(props: any) {
     option && chartInstance.current.setOption(option);
   };
   useEffect(() => {
+    if (loading) return;
     initCharts();
     window.addEventListener('resize', resizeChart);
     // 清理函数，移除事件监听
     return () => window.removeEventListener('resize', resizeChart);
-  }, [dataList]);
+  }, [dataList, loading]);
   const resizeChart = () => {
     if (chartInstance.current) {
       chartInstance.current.resize();
@@ -136,6 +135,7 @@ export default function TransportationCost(props: any) {
   return (
     <div className={styles.feedLeftTopContent}>
       <BoxHeader title={`${titleMap[activeTab]}`} queryData={queryData} />
+
       <div className={styles.transportationCostTitle}>
         <div>
           <span>{titleMap[activeTab]}：</span>
@@ -168,7 +168,13 @@ export default function TransportationCost(props: any) {
           </div>
         </div>
       </div>
-      <div className={styles.transportationCostContent} ref={transportationCostRef}></div>
+      {loading ? (
+        <div className={styles.transportationCostContent}>
+          <Loading show={loading} tip="加载中" />
+        </div>
+      ) : (
+        <div className={styles.transportationCostContent} ref={transportationCostRef}></div>
+      )}
     </div>
   );
 }

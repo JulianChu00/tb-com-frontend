@@ -3,7 +3,7 @@
  * @Description: 总途亡率
  * @Autor: zsf
  * @Date: 2024-05-07 10:12:23
- * @LastEditTime: 2024-05-31 13:10:51
+ * @LastEditTime: 2024-05-31 15:18:04
  */
 import React from 'react';
 import BoxHeader from '../components/BoxHeader';
@@ -12,12 +12,11 @@ import { ArrowDownOutlined, ArrowUpOutlined } from '@ant-design/icons';
 import ClassificationBarChart from '../components/ClassificationBarChart';
 import styles from '../feed/index.less';
 import _ from 'lodash';
-
+import { Loading } from '@/components/Loading';
 export default function RoadFatalityRate(props: any) {
-  const { transDeathRateList } = props;
+  const { transDeathRateList, loading } = props;
   const radioM = _.get(transDeathRateList, 'total.radioM', 0);
   const radioY = _.get(transDeathRateList, 'total.radioY', 0);
-
   return (
     <div className={styles.feedLeftTopContent}>
       <BoxHeader title="总途亡率" />
@@ -61,6 +60,7 @@ export default function RoadFatalityRate(props: any) {
         </div>
       </div>
       <div className={styles.transportationCostContent}>
+        <Loading show={loading} tip="加载中" />
         <ClassificationBarChart dataList={transDeathRateList?.list || []} />
       </div>
     </div>

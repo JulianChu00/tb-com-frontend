@@ -3,7 +3,7 @@
  * @Description: 温度异常
  * @Autor: zsf
  * @Date: 2024-05-07 14:01:47
- * @LastEditTime: 2024-05-29 14:44:17
+ * @LastEditTime: 2024-05-31 16:23:37
  */
 import React from 'react';
 import styles from '../feed/index.less';
@@ -12,7 +12,8 @@ import { Col, Progress, Row,  } from 'antd';
 import { ArrowDownOutlined, ArrowUpOutlined } from '@ant-design/icons';
 import ClassificationBarChart from '../components/ClassificationBarChart';
 
-export default function TemperatureAbnormal() {
+export default function TemperatureAbnormal(props:any) {
+  const {transDeathRateList}=props;
   return (
     <div className={styles.feedLeftTopContent}>
       <BoxHeader title="设备&温度异常" />
@@ -54,7 +55,7 @@ export default function TemperatureAbnormal() {
         </div>
       </div>
       <div className={styles.transportationCostContent}>
-        <ClassificationBarChart />
+        <ClassificationBarChart  dataList={transDeathRateList?.list || []}/>
       </div>
     </div>
   );

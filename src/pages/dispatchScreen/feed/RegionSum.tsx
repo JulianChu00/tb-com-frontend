@@ -3,7 +3,7 @@
  * @Description: 大区汇总
  * @Autor: zsf
  * @Date: 2024-05-07 08:56:04
- * @LastEditTime: 2024-05-31 11:32:06
+ * @LastEditTime: 2024-05-31 16:31:27
  */
 import React, { useState, useEffect } from 'react';
 import BoxHeader from '../components/BoxHeader';
@@ -83,19 +83,15 @@ const defaultListFood = [
     value: 0,
   },
   {
-    label: '运输成本(元)',
+    label: '吨均运输成本(元)',
     value: 0,
   },
   {
-    label: '运距(KM)',
+    label: '头均运输成本(KM)',
     value: 0,
   },
   {
-    label: '装载率',
-    value: 0,
-  },
-  {
-    label: '准点率',
+    label: '及时率',
     value: 0,
   },
   {
@@ -117,7 +113,7 @@ export default function RegionSum(props: any) {
   const [currentDept, setCurrentDept] = useState(''); //当前选中的大区
   const [dataListFeed, setDataListFeed] = useState([]); //显示列表-饲料
   const [dataListPig, setDataListPig] = useState([]); //显示列表-生猪
-  const [dataListFood, setDataListFood] = useState([]); //显示列表-食品
+  const [dataListFood, setDataListFood] = useState(defaultListFood); //显示列表-食品
 
   useEffect(() => {
     const dataListMap = {
@@ -134,7 +130,12 @@ export default function RegionSum(props: any) {
           value: current?.value || 0,
         };
       });
-      dataListMap[activeTab](newData);
+      if(activeTab==='food'){
+        dataListMap[activeTab](defaultListFood);
+
+      }else{
+        dataListMap[activeTab](newData);
+      }
     }
   }, [dataList]);
 

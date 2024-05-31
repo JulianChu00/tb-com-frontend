@@ -3,34 +3,10 @@ import styles from './index.less';
 import BoxHeader from '../components/BoxHeader';
 import * as echarts from 'echarts';
 import { money2Thousandth } from '@/utils/utils';
-var data = [
-  {
-    name: '中央',
-    value: 456,
-  },
-  {
-    name: '自治区',
-    value: 231,
-  },
-  {
-    name: '盟市',
-    value: 121,
-  },
-  {
-    name: '旗县区',
-    value: 45,
-  },
-  {
-    name: '整合资金',
-    value: 154,
-  },
-  {
-    name: '其他',
-    value: 67,
-  },
-];
+import { Loading } from '@/components/Loading';
+
 export default function TrainDistribution(props: any) {
-  const { trainNumList } = props;
+  const { trainNumList, loading } = props;
   const dataList = trainNumList?.list || [];
   const trainDistributionRef = useRef(null);
   const chartInstance = useRef(null);
@@ -130,11 +106,13 @@ export default function TrainDistribution(props: any) {
     option && chartInstance.current.setOption(option);
   };
   useEffect(() => {
-    initCharts();
+    if (!loading) {
+      initCharts();
+    }
     window.addEventListener('resize', resizeChart);
     // 清理函数，移除事件监听
     return () => window.removeEventListener('resize', resizeChart);
-  }, [dataList]);
+  }, [dataList, loading]);
   const resizeChart = () => {
     if (chartInstance.current) {
       chartInstance.current.resize();
@@ -143,7 +121,13 @@ export default function TrainDistribution(props: any) {
   return (
     <div className={styles.feedLeftTopContent}>
       <BoxHeader title="车次分布" />
-      <div className={styles.feedLeftTopWarp} ref={trainDistributionRef}></div>
+      {loading ? (
+        <div className={styles.feedLeftTopWarp}>
+          <Loading show={loading} tip="加载中" />
+        </div>
+      ) : (
+        <div className={styles.feedLeftTopWarp} ref={trainDistributionRef}></div>
+      )}
     </div>
   );
 }

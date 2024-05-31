@@ -3,7 +3,7 @@
  * @Description: 总途损率
  * @Autor: zsf
  * @Date: 2024-05-07 10:18:19
- * @LastEditTime: 2024-05-07 13:59:23
+ * @LastEditTime: 2024-05-31 14:37:46
  */
 import React from 'react';
 import _ from 'lodash';
@@ -12,52 +12,11 @@ import { Space, Progress, Row, Col } from 'antd';
 import { ArrowDownOutlined, ArrowUpOutlined } from '@ant-design/icons';
 import GaugeChart from '../components/GaugeChart';
 import styles from '../feed/index.less';
+import { Loading } from '@/components/Loading';
 export default function RateLostHaulage(props: any) {
-  const { transLossRateList } = props;
+  const { transLossRateList, loading } = props;
   const dataList = transLossRateList?.list || [];
 
-  // const dataList = [
-  //   {
-  //     name: '安徽大区',
-  //     value: 9.34,
-  //   },
-  //   {
-  //     name: '江苏大区',
-  //     value: 9.34,
-  //   },
-  //   {
-  //     name: '浙江大区',
-  //     value: 9.34,
-  //   },
-  //   {
-  //     name: '山东大区',
-  //     value: 9.34,
-  //   },
-  //   {
-  //     name: '河北大区',
-  //     value: 9.34,
-  //   },
-  //   {
-  //     name: '江西大区',
-  //     value: 9.34,
-  //   },
-  //   {
-  //     name: '湖北大区',
-  //     value: 9.34,
-  //   },
-  //   {
-  //     name: '湖南大区',
-  //     value: 9.34,
-  //   },
-  //   {
-  //     name: '广西大区',
-  //     value: 9.34,
-  //   },
-  //   {
-  //     name: '广东大区',
-  //     value: 9.34,
-  //   },
-  // ];
   const totalRadio = _.get(transLossRateList, 'total.radio', 0);
   const radioM = _.get(transLossRateList, 'total.radioM', 0);
   const radioY = _.get(transLossRateList, 'total.radioY', 0);
@@ -108,19 +67,22 @@ export default function RateLostHaulage(props: any) {
           </div>
         </div>
       </div>
-      <div className={styles.transportationCostContent}>
-        {dataList.map((item) => {
-          return (
-            <GaugeChart
-              key={item}
-              data={item}
-              fromColor="rgba(255, 163, 50, 0.2)"
-              toColor="rgba(255, 163, 50, 1)"
-              color="#FFA332"
-            />
-          );
-        })}
-      </div>
+     
+        <div className={styles.transportationCostContent}>
+           <Loading show={loading} tip="加载中" />
+          {dataList.map((item) => {
+            return (
+              <GaugeChart
+                key={item}
+                data={item}
+                fromColor="rgba(255, 163, 50, 0.2)"
+                toColor="rgba(255, 163, 50, 1)"
+                color="#FFA332"
+              />
+            );
+          })}
+        </div>
+   
     </div>
   );
 }

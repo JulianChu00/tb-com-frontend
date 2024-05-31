@@ -3,9 +3,10 @@ import styles from './index.less';
 import BoxHeader from '../components/BoxHeader';
 import * as echarts from 'echarts';
 import { money2Thousandth } from '@/utils/utils';
+import { Loading } from '@/components/Loading';
 
 export default function HeavyVehicles(props: any) {
-  const { avgMileageList } = props;
+  const { avgMileageList, loading } = props;
   const dataList = avgMileageList?.list || [];
   const yData = dataList.map((item) => item.name);
   let salvProValue = dataList.map((item) => item.value);
@@ -124,20 +125,29 @@ export default function HeavyVehicles(props: any) {
     }
   };
   useEffect(() => {
+    if (loading) return;
     initCharts();
     window.addEventListener('resize', resizeChart);
     // 清理函数，移除事件监听
     return () => window.removeEventListener('resize', resizeChart);
-  }, [dataList]);
+  }, [dataList, loading]);
 
   return (
     <div className={styles.feedLeftTopContent}>
       <BoxHeader title="重车平均运距(KM)" />
       <div className={styles.heavyVehiclesTitle}>
         <span>重车平均运距：</span>
-        <span className={styles.heavyVehiclesValue}>{money2Thousandth(avgMileageList?.total.toFixed(2)||0)}</span>
+        <span className={styles.heavyVehiclesValue}>
+          {money2Thousandth(avgMileageList?.total.toFixed(2) || 0)}
+        </span>
       </div>
-      <div className={styles.heavyVehiclesContent} ref={heavyVehiclesRef}></div>
+      {loading ? (
+        <div className={styles.heavyVehiclesContent}>
+          <Loading show={loading} tip="加载中" />
+        </div>
+      ) : (
+        <div className={styles.heavyVehiclesContent} ref={heavyVehiclesRef}></div>
+      )}
     </div>
   );
 }

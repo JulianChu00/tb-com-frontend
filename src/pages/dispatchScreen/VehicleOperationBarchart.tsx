@@ -15,7 +15,7 @@ import moment from 'moment';
 import { Loading } from '@/components/Loading';
 
 export default function VehicleOperationBarchart(props: any) {
-  const { dateRange, isOpenDatePanel,onCloseLeft,refreshFlag } = props;
+  const { dateRange, isOpenDatePanel, onCloseLeft, refreshFlag } = props;
   const [loading, setLoading] = useState(true); //
   const VehicleOperationBarchartRef = useRef(null);
   const chartInstance = useRef(null);
@@ -215,13 +215,13 @@ export default function VehicleOperationBarchart(props: any) {
     option && chartInstance.current.setOption(option);
   };
   useEffect(() => {
-    if (!isOpenDatePanel ||refreshFlag) {
+    if (!isOpenDatePanel || refreshFlag) {
       queryData();
     }
     window.addEventListener('resize', resizeChart);
     // 清理函数，移除事件监听
     return () => window.removeEventListener('resize', resizeChart);
-  }, [dateRange, isOpenDatePanel,refreshFlag]);
+  }, [dateRange, isOpenDatePanel, refreshFlag]);
   const resizeChart = () => {
     if (chartInstance.current) {
       chartInstance.current.resize();
@@ -230,7 +230,7 @@ export default function VehicleOperationBarchart(props: any) {
 
   return (
     <div className={styles.vehicleOperationBarchartWarp}>
-      <BoxHeader title="车辆运行情况" onClose={onCloseLeft}/>
+      <BoxHeader title="车辆运行情况" onClose={onCloseLeft} />
       {loading ? (
         <div className={styles.barChartContent}>
           <Loading tip="加载中" show={loading} />

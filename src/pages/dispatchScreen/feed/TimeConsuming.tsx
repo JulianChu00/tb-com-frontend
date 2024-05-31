@@ -3,9 +3,9 @@ import styles from './index.less';
 import BoxHeader from '../components/BoxHeader';
 import * as echarts from 'echarts';
 import { money2Thousandth } from '@/utils/utils';
-
+import { Loading } from '@/components/Loading';
 export default function TimeConsuming(props: any) {
-  const { avgTimePerOrderList } = props;
+  const { avgTimePerOrderList, loading } = props;
   const dataList = avgTimePerOrderList?.list || [];
   const yAxisData = dataList.map((item: any) => item.name);
   let data1 = dataList.map((item: any) => item.value);
@@ -110,11 +110,12 @@ export default function TimeConsuming(props: any) {
     option && chartInstance.current.setOption(option);
   };
   useEffect(() => {
+    if (loading) return;
     initCharts();
     window.addEventListener('resize', resizeChart);
     // 清理函数，移除事件监听
     return () => window.removeEventListener('resize', resizeChart);
-  }, [dataList]);
+  }, [dataList, loading]);
   const resizeChart = () => {
     if (chartInstance.current) {
       chartInstance.current.resize();
@@ -129,7 +130,10 @@ export default function TimeConsuming(props: any) {
           {money2Thousandth(avgTimePerOrderList?.total?.toFixed(2) || 0)}
         </span>
       </div>
-      <div className={styles.heavyVehiclesContent} ref={timeConsumingRef}></div>
+
+      <div className={styles.heavyVehiclesContent} ref={timeConsumingRef}>
+        <Loading show={loading} tip="加载中" />
+      </div>
     </div>
   );
 }
