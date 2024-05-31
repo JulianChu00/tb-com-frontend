@@ -29,12 +29,13 @@ var data = [
     value: 67,
   },
 ];
-export default function TrainDistribution() {
+export default function TrainDistribution(props: any) {
+  const { trainNumList } = props;
+  const dataList = trainNumList?.list || [];
   const trainDistributionRef = useRef(null);
   const chartInstance = useRef(null);
   const initCharts = () => {
     chartInstance.current = echarts.init(trainDistributionRef.current);
-
     const option = {
       color: [
         '#FF6B6B',
@@ -48,7 +49,7 @@ export default function TrainDistribution() {
         '#FFDF38',
       ],
       title: {
-        text: money2Thousandth(7789),
+        text: money2Thousandth(trainNumList?.total || 0),
         textStyle: {
           color: '#f2f2f2',
           fontSize: 24,
@@ -87,7 +88,7 @@ export default function TrainDistribution() {
               show: true,
             },
           },
-          data: data,
+          data: dataList,
         },
         // 边框的设置
         {
@@ -133,7 +134,7 @@ export default function TrainDistribution() {
     window.addEventListener('resize', resizeChart);
     // 清理函数，移除事件监听
     return () => window.removeEventListener('resize', resizeChart);
-  }, []);
+  }, [dataList]);
   const resizeChart = () => {
     if (chartInstance.current) {
       chartInstance.current.resize();

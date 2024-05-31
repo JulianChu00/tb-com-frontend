@@ -3,7 +3,7 @@
  * @Description: 仪表盘
  * @Autor: zsf
  * @Date: 2024-05-07 10:48:46
- * @LastEditTime: 2024-05-07 14:05:47
+ * @LastEditTime: 2024-05-30 17:26:05
  */
 import React, { useEffect, useRef } from 'react';
 import * as echarts from 'echarts';
@@ -109,7 +109,7 @@ export default function GaugeChart(props: any) {
     window.addEventListener('resize', resizeChart);
     // 清理函数，移除事件监听
     return () => window.removeEventListener('resize', resizeChart);
-  }, []);
+  }, [data]);
   const resizeChart = () => {
     if (chartInstance.current) {
       chartInstance.current.resize();

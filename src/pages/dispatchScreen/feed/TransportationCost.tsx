@@ -3,20 +3,25 @@
  * @Description: 吨均运输成本
  * @Autor: zsf
  * @Date: 2024-05-06 15:25:28
- * @LastEditTime: 2024-05-29 14:53:30
+ * @LastEditTime: 2024-05-30 17:31:29
  */
 import React, { useEffect, useRef } from 'react';
 import styles from './index.less';
 import BoxHeader from '../components/BoxHeader';
 import * as echarts from 'echarts';
 import { money2Thousandth } from '@/utils/utils';
-import { Space } from 'antd';
+import _ from 'lodash';
 import { ArrowDownOutlined, ArrowUpOutlined } from '@ant-design/icons';
 
-export default function TransportationCost(props:any) {
-  const {activeTab}=props;
+export default function TransportationCost(props: any) {
+  const { activeTab, avgCostPerTonList, queryAvgCostPerTon } = props;
+  const dataList = avgCostPerTonList?.list || [];
+
+  const xAxisData = dataList.map((item: any) => item.name);
+
   const transportationCostRef = useRef(null);
   const chartInstance = useRef(null);
+
   const initCharts = () => {
     chartInstance.current = echarts.init(transportationCostRef.current);
 
@@ -28,28 +33,14 @@ export default function TransportationCost(props:any) {
         bottom: '20%',
       },
       tooltip: {
-        trigger: 'axis',
-        axisPointer: {
-          type: 'cross',
-          crossStyle: {
-            color: '#999',
-          },
-        },
+        trigger: 'item',
+       
       },
       xAxis: [
         {
           type: 'category',
           color: '#59588D',
-          data: [
-            '学员续费率',
-            '试听课转换率',
-            '课程消费率',
-            '课后评分率',
-            '作业完成率',
-            '班级满班率',
-            '排课上课率',
-            '体验课转化率',
-          ],
+          data: xAxisData,
           axisPointer: {
             type: 'line',
           },
@@ -60,7 +51,7 @@ export default function TransportationCost(props:any) {
           },
           axisLabel: {
             color: '#fff',
-            rotate: 30,
+            rotate: 10,
             textStyle: {
               fontSize: 10,
             },
@@ -88,7 +79,7 @@ export default function TransportationCost(props:any) {
       series: [
         {
           type: 'bar',
-          data: [100, 90, 10, 90, 90, 20, 56, 89],
+          data: dataList,
           barWidth: '20px',
           itemStyle: {
             normal: {
@@ -127,43 +118,53 @@ export default function TransportationCost(props:any) {
     window.addEventListener('resize', resizeChart);
     // 清理函数，移除事件监听
     return () => window.removeEventListener('resize', resizeChart);
-  }, []);
+  }, [dataList]);
   const resizeChart = () => {
     if (chartInstance.current) {
       chartInstance.current.resize();
     }
   };
-  const queryData=()=>{
-    
-  }
-  const titleMap={
-    feed:'吨均运输成本(元)',
-    pig:'头均运输成本(元)',
-    food:'运输成本'
-  }
+  const queryData = () => {
+    queryAvgCostPerTon();
+  };
+  const titleMap = {
+    feed: '吨均运输成本(元)',
+    pig: '头均运输成本(元)',
+    food: '运输成本',
+  };
+  const radioM = _.get(avgCostPerTonList, 'total.radioM', 0);
+  const radioY = _.get(avgCostPerTonList, 'total.radioY', 0);
   return (
     <div className={styles.feedLeftTopContent}>
-      <BoxHeader title={`${titleMap[activeTab]}`} queryData={queryData}/>
+      <BoxHeader title={`${titleMap[activeTab]}`} queryData={queryData} />
       <div className={styles.transportationCostTitle}>
         <div>
           <span>{titleMap[activeTab]}：</span>
-          <span className={styles.transportationCostValue}>3434</span>
+          <span className={styles.transportationCostValue}>
+            {_.get(avgCostPerTonList, 'total.unitprice', 0)}
+          </span>
         </div>
         <div className={styles.cardBottom}>
           <div>
             <span className={styles.bottomLabel}>环比 </span>
-            <span className={styles.numberNormal}>1234.34</span>
-            <span className={styles.numberUp}>
-              +12%
-              <ArrowUpOutlined />
+            <span className={styles.numberNormal}>
+              {_.get(avgCostPerTonList, 'total.unitpriceM', 0)}
+            </span>
+            <span className={radioM > 0 ? styles.numberUp : styles.numberDown}>
+              {radioM > 0 ? '+' : ''}
+              {radioM}
+              {radioM > 0 ? <ArrowUpOutlined /> : radioM < 0 ? <ArrowDownOutlined /> : ''}
             </span>
           </div>
           <div>
             <span className={styles.bottomLabel}>同比 </span>
-            <span className={styles.numberNormal}>3456.23</span>
-            <span className={styles.numberDown}>
-              -12%
-              <ArrowDownOutlined />
+            <span className={styles.numberNormal}>
+              {_.get(avgCostPerTonList, 'total.unitpriceY', 0)}
+            </span>
+            <span className={radioY ? styles.numberUp : styles.numberDown}>
+              {radioY > 0 ? '+' : ''}
+              {radioY}
+              {radioY > 0 ? <ArrowUpOutlined /> : radioY < 0 ? <ArrowDownOutlined /> : ''}
             </span>
           </div>
         </div>

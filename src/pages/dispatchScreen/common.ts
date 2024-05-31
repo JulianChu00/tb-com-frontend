@@ -3,7 +3,7 @@
  * @Description::
  * @Autor: zsf
  * @Date: 2024-04-24 10:27:07
- * @LastEditTime: 2024-05-28 16:08:53
+ * @LastEditTime: 2024-05-30 14:30:15
  */
 import 'echarts-extension-amap';
 import '@/global.less';
@@ -19,6 +19,25 @@ export const mapParams = {
   coordinates: [],
   name: '',
 };
+// 首页顶部tab
+export const typeList = [
+  {
+    label: '饲料',
+    value: 'feed',
+  },
+  {
+    label: '猪只',
+    value: 'pig',
+  },
+  {
+    label: '食品',
+    value: 'food',
+  },
+  // {
+  //   label: '物资',
+  //   value: 'good',
+  // },
+];
 export const showCarCode = (carCode: string) => {
   if (!carCode) return;
   const first = carCode.substring(0, 2);
@@ -160,9 +179,10 @@ export function vehicleTooltip(params: any) {
     Array.isArray(params.fromList) && params.fromList.length
       ? params.fromList
           .map((it) => {
+            const unloading_location=it.unloading_location?JSON.parse(it.unloading_location):''
             return `<div>
   <img src="${IMAGE_PATH}/screen/point.png" style="width: 8px;margin-top:-3px ;margin-right:3px"/>
-  <span>${it.unloading_farm_desc}</span>
+  <span style="color:${unloading_location}?#fff:red">${it.unloading_farm_desc}</span>
   </div>`;
           })
           .join('')

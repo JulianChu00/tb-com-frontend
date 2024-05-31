@@ -3,9 +3,10 @@
  * @Description: 饲料大屏首页
  * @Autor: zsf
  * @Date: 2024-05-06 10:15:50
- * @LastEditTime: 2024-05-29 13:35:30
+ * @LastEditTime: 2024-05-31 09:57:14
  */
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import _ from 'lodash';
 import styles from './index.less';
 import SumCard from './SumCard';
 import GrossFreight from './GrossFreight';
@@ -20,15 +21,310 @@ import RateLostHaulage from '../pig/RateLostHaulage';
 import RouteRightRate from '../food/RouteRightRate';
 import TemperatureAbnormal from '../food/TemperatureAbnormal';
 import HaulDistanceSum from '../food/HaulDistanceSum';
+import {
+  getTotalTrainNum,
+  getWayBill,
+  getTotalWeight,
+  getTimeLinesRate,
+  getTotalFreightAmount,
+  getRegionTrainNum,
+  getAvgMileage,
+  getAvgCostPerTon,
+  getTransLossRate,
+  getAvgTimePerOrder,
+} from '@/services/Screen';
+import { typeList } from '../common';
+import moment from 'moment';
+interface DataType {
+  cnt: number;
+  cntM: number;
+  cntY: number;
+  id: number;
+  radioM: number;
+  radioY: number;
+}
+const DATA_TYPE = {
+  cnt: 0,
+  cntM: 0,
+  cntY: 0,
+  id: 0,
+  radioM: 0,
+  radioY: 0,
+};
+interface ListType {
+  total: number;
+  list: Array<any>;
+}
+const LIST_TYPE = {
+  total: 0,
+  list: [],
+};
+interface ListObjType {
+  total: Object;
+  list: Array<any>;
+}
+const LIST_ObjTYPE = {
+  total: {},
+  list: [],
+};
 
 export default function Index(props: any) {
-  const { activeTab, setSubActiveTab,dateRange,isOpenDatePanel } = props;
-  // 最后一个组件
+  const { activeTab, setSubActiveTab, dateRange, isOpenDatePanel, refreshFlag } = props;
+  // 总车次数据
+  const [totalTrainData, setTotalTrainData] = useState<DataType>({ ...DATA_TYPE });
+  // 总运单
+  const [wayBillData, setWayBillData] = useState<DataType>({ ...DATA_TYPE });
+  // 总重量
+  const [totalWeightData, setTotalWeightData] = useState<DataType>({ ...DATA_TYPE });
+  // 及时率getTimeLinesRate
+  const [timeLinesRateData, setTimeLinesRateData] = useState<DataType>({ ...DATA_TYPE });
+  // 运费总金额
+  const [freightAmountList, setFreightAmountList] = useState<ListType>({ ...LIST_TYPE });
+  // 车次分布
+  const [trainNumList, setTrainNumList] = useState<ListType>({ ...LIST_TYPE });
+  // 重车平均运距
+  const [avgMileageList, setAvgMileageList] = useState<ListType>({ ...LIST_TYPE });
+  // 吨均运输成本
+  const [avgCostPerTonList, setAvgCostPerTonList] = useState<ListObjType>({ ...LIST_ObjTYPE });
+  // 总途损率
+  const [transLossRateList, setTransLossRateList] = useState<ListObjType>({ ...LIST_ObjTYPE });
+  // 每单平均耗时
+  const [avgTimePerOrderList, setAvgTimePerOrderList] = useState<ListType>({ ...LIST_TYPE });
 
+  const getParams = () => {
+    const params = {
+      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
+      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      bizType: typeList.find((item) => item.value === activeTab)?.label,
+    };
+    return params;
+  };
+  // 查询头部卡片数据
+  const queryCardData = () => {
+    const params = getParams();
+    getTotalTrainNum(params).then((res: any) => {
+      if (res.code === 200) {
+        setTotalTrainData(res.data);
+      } else {
+        setTotalTrainData({ ...DATA_TYPE });
+      }
+    });
+    getWayBill(params).then((res: any) => {
+      if (res.code === 200) {
+        setWayBillData(res.data);
+      } else {
+        setWayBillData({ ...DATA_TYPE });
+      }
+    });
+    getTotalWeight(params).then((res: any) => {
+      if (res.code === 200) {
+        const { weight, weightM, weightY, radioM, radioY, id } = res.data;
+        setTotalWeightData({
+          cnt: weight,
+          cntM: weightM,
+          cntY: weightY,
+          radioM,
+          radioY,
+          id,
+        });
+      } else {
+        setTotalWeightData({ ...DATA_TYPE });
+      }
+    });
+    getTimeLinesRate(params).then((res: any) => {
+      if (res.code === 200) {
+        setTimeLinesRateData(res.data);
+      } else {
+        setTimeLinesRateData({ ...DATA_TYPE });
+      }
+    });
+  };
+  // 运费总金额
+  const queryTotalFreightAmount = () => {
+    const params = getParams();
+    getTotalFreightAmount(params).then((res: any) => {
+      if (res.code === 200) {
+        const list = _.get(res, 'data.list', []);
+        const new_data = list.map((item) => {
+          return {
+            value: Number(item.amount.toFixed(2)),
+
+            name: item.dept_name,
+          };
+        });
+        setFreightAmountList({
+          total: res.data.total,
+          list: new_data,
+        });
+      } else {
+        setFreightAmountList({ ...LIST_TYPE });
+      }
+    });
+  };
+  // 车次分布
+  const queryRegionTrainNum = () => {
+    const params = getParams();
+    getRegionTrainNum(params).then((res: any) => {
+      if (res.code === 200) {
+        const list = _.get(res, 'data.list', []);
+        const new_data = list.map((item) => {
+          return {
+            value: Number(item.cnt.toFixed(2)),
+            name: item.dept_name,
+          };
+        });
+        setTrainNumList({
+          total: res.data.total,
+          list: new_data,
+        });
+      } else {
+        setTrainNumList({ ...LIST_TYPE });
+      }
+    });
+  };
+  // 车次分布
+  const queryAvgMileage = () => {
+    const params = getParams();
+    getAvgMileage(params).then((res: any) => {
+      if (res.code === 200) {
+        const list = _.get(res, 'data.list', []);
+        const new_data = list.map((item) => {
+          return {
+            value: Number(item.mileage.toFixed(2)),
+            name: item.dept_name,
+          };
+        });
+        setAvgMileageList({
+          total: res.data.total,
+          list: new_data,
+        });
+      } else {
+        setAvgMileageList({ ...LIST_TYPE });
+      }
+    });
+  };
+  // 吨均运输成本
+  const queryAvgCostPerTon = () => {
+    const params = getParams();
+    getAvgCostPerTon(params).then((res: any) => {
+      if (res.code === 200) {
+        const list = _.get(res, 'data.list', []);
+        const new_data = list.map((item) => {
+          return {
+            ...item,
+            value: Number(item.amount.toFixed(2)),
+            name: item.dept_name,
+          };
+        });
+        setAvgCostPerTonList({
+          total: res.data.total,
+          list: new_data,
+        });
+      } else {
+        setAvgCostPerTonList({});
+      }
+    });
+  };
+  // 总途损率
+  const queryTransLossRate = () => {
+    const params = getParams();
+    getTransLossRate(params).then((res: any) => {
+      if (res.code === 200) {
+        const list = _.get(res, 'data.list', []);
+        const new_data = list.map((item) => {
+          return {
+            ...item,
+            value: item.radio,
+            name: item.dept_name,
+          };
+        });
+        setTransLossRateList({
+          total: res.data.total,
+          list: new_data,
+        });
+      } else {
+        setTransLossRateList({ ...LIST_TYPE });
+      }
+    });
+  };
+  // 每单平均耗时
+  const queryAvgTimePerOrder = () => {
+    const params = getParams();
+    getAvgTimePerOrder(params).then((res: any) => {
+      if (res.code === 200) {
+        const list = _.get(res, 'data.list', []);
+        const new_data = list.map((item) => {
+          return {
+            ...item,
+            value: Number(item.avg.toFixed(2)),
+            name: item.dept_name,
+          };
+        });
+        setAvgTimePerOrderList({
+          total: res.data.total,
+          list: new_data,
+        });
+      } else {
+        setAvgTimePerOrderList({ ...LIST_TYPE });
+      }
+    });
+  };
+  useEffect(() => {
+    if (!isOpenDatePanel||refreshFlag || activeTab) {
+        console.log(!isOpenDatePanel, refreshFlag, activeTab);
+        queryCardData();
+        queryTotalFreightAmount();
+        queryRegionTrainNum();
+        queryAvgMileage();
+        queryAvgCostPerTon();
+        queryTransLossRate();
+        queryAvgTimePerOrder();
+    }
+  }, [dateRange, isOpenDatePanel, activeTab, refreshFlag]);
+  // 最后一个组件
   const lastComponent = {
-    feed: <TimeConsuming />,
+    feed: <TimeConsuming avgTimePerOrderList={avgTimePerOrderList} />,
     pig: <RoadFatalityRate />,
     food: <HaulDistanceSum />,
+  };
+  const getListByName = (objData: any, name: string, label?: string) => {
+    const new_list =
+      Array.isArray(objData.list) && objData.list.length
+        ? objData.list.map((item) => {
+            return {
+              ...item,
+              cardName: name,
+              value: ['途损重量(吨)', '途损率'].includes(name) ? item[label] : item.value,
+            };
+          })
+        : [];
+    const totalObj = {
+      cardName: name,
+      name: '全部',
+      value: ['吨均运输成本(元)', '途损重量(吨)', '途损率'].includes(name)
+        ? objData.total[label]
+        : objData.total,
+    };
+    return [...new_list, totalObj];
+  };
+  const getRegionSumData = () => {
+    const new_freightAmountList = getListByName(freightAmountList, '运费总金额(元)');
+    const new_trainNumList = getListByName(trainNumList, '车次统计');
+    const new_avgMileageList = getListByName(avgMileageList, '重车平均运距(KM)');
+    const new_avgCostPerTonList = getListByName(avgCostPerTonList, '吨均运输成本(元)', 'unitprice');
+    const new_transLossDataList = getListByName(transLossRateList, '途损重量(吨)', 'diffvalue');
+    const new_transLossRateList = getListByName(transLossRateList, '途损率', 'radio');
+    const new_avgTimePerOrderList = getListByName(avgTimePerOrderList, '每单平均耗时(分钟)');
+
+    return [
+      ...new_freightAmountList,
+      ...new_trainNumList,
+      ...new_avgMileageList,
+      ...new_avgCostPerTonList,
+      ...new_transLossDataList,
+      ...new_transLossRateList,
+      ...new_avgTimePerOrderList,
+    ];
   };
   return (
     <div className={styles.feedIndex}>
@@ -36,26 +332,26 @@ export default function Index(props: any) {
         <SumCard
           title="总车次(按车去重)"
           icon="zcc"
-          number={2457}
           value="ZCC"
           setSubActiveTab={setSubActiveTab}
           activeTab={activeTab}
+          cardData={totalTrainData}
         />
         <SumCard
           title="总运单"
           icon="zyd"
-          number={3654}
           value="ZYD"
           setSubActiveTab={setSubActiveTab}
           activeTab={activeTab}
+          cardData={wayBillData}
         />
         <SumCard
           title="总货量(吨)"
           icon="zhl"
-          number={23545}
           value="ZHL"
           setSubActiveTab={setSubActiveTab}
           activeTab={activeTab}
+          cardData={totalWeightData}
         />
         {activeTab === 'pig' ? (
           <SumCard
@@ -73,33 +369,46 @@ export default function Index(props: any) {
         <SumCard
           title="及时率"
           icon="jsl"
-          number={7675}
           value="JSL"
           setSubActiveTab={setSubActiveTab}
           activeTab={activeTab}
+          cardData={timeLinesRateData}
         />
       </div>
       <div className={styles.feedContent}>
         <div className={styles.feedLeft}>
           <div className={styles.feedLeftTop}>
             {/* 运费总金额 */}
-            <GrossFreight />
+            <GrossFreight freightAmountList={freightAmountList} />
+
             {/* 饲料/猪只车次分布    食品-线路&班次准点率*/}
-            {activeTab === 'food' ? <RouteRightRate /> : <TrainDistribution />}
+            {activeTab === 'food' ? (
+              <RouteRightRate />
+            ) : (
+              <TrainDistribution trainNumList={trainNumList} />
+            )}
             {/* 饲料、猪只--重车平均运距  食品-温度异常*/}
-            {activeTab === 'food' ? <TemperatureAbnormal /> : <HeavyVehicles />}
+            {activeTab === 'food' ? (
+              <TemperatureAbnormal />
+            ) : (
+              <HeavyVehicles avgMileageList={avgMileageList} />
+            )}
           </div>
           <div className={`${styles.feedLeftTop}`}>
             {/* 吨均运输 */}
-            <TransportationCost activeTab={activeTab} />
+            <TransportationCost
+              activeTab={activeTab}
+              avgCostPerTonList={avgCostPerTonList}
+              queryAvgCostPerTon={queryAvgCostPerTon}
+            />
             {/* 途损率*/}
-            <RateLostHaulage />
+            <RateLostHaulage transLossRateList={transLossRateList} />
             {/* 饲料-每单平均耗时   猪只-总途亡率  食品-总运距*/}
             {lastComponent[activeTab]}
           </div>
         </div>
         {/* 大区汇总 */}
-        <RegionSum activeTab={activeTab} />
+        <RegionSum activeTab={activeTab} dataList={getRegionSumData()} />
       </div>
     </div>
   );

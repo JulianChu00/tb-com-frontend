@@ -881,7 +881,7 @@ export function handleFormat(value, format) {
 }
 // 数字金额千分位加逗号
 export function money2Thousandth(val) {
-  if (!val || isNaN(Number(val))) return ''
+  if (!val || isNaN(Number(val))) return 0
   const int = parseInt(val) // 整数部分
   const intS = int + ''
   const decimal = `${val}`.split('.')[1] || '' // 小数部分

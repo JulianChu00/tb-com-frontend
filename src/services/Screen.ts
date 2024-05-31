@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-27 08:09:29
- * @LastEditTime: 2024-05-14 09:46:29
+ * @LastEditTime: 2024-05-30 14:27:27
  */
 import { apiPost, apiGet } from '@/utils/axiosFn';
 // 数据监控平台接口-全国
@@ -71,4 +71,45 @@ export const getBreedingUnitLocation = async (params: any) => {
 // 数据监控平台接口--养殖场详情数据
 export const getWayBillByBreedingUnit = async (params: any) => {
   return await apiGet(`/logistics/bigPlatform/getWayBillByBreedingUnit`, params);
+};
+//***********************************饲料模块******************************//
+// 总车次
+export const getTotalTrainNum = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getTotalTrainNum`, params);
+};
+// 总运单
+export const getWayBill = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getWayBill`, params);
+};
+// 总货量
+export const getTotalWeight = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getTotalWeight`, params);
+};
+// 及时率
+export const getTimeLinesRate = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getTimeLinesRate`, params);
+};
+// 运费总金额
+export const getTotalFreightAmount = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getTotalFreightAmount`, params);
+};
+// 车次分布
+export const getRegionTrainNum = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getRegionTrainNum`, params);
+};
+// 重车平均运距
+export const getAvgMileage = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getAvgMileage`, params);
+};
+// 吨均运输成本
+export const getAvgCostPerTon = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getAvgCostPerTon`, params);
+};
+// 途损率
+export const getTransLossRate = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getTransLossRate`, params);
+};
+// 每单平均耗时（分钟）
+export const getAvgTimePerOrder = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getAvgTimePerOrder`, params);
 };

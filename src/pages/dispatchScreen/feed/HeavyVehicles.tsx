@@ -2,24 +2,18 @@ import React, { useEffect, useRef } from 'react';
 import styles from './index.less';
 import BoxHeader from '../components/BoxHeader';
 import * as echarts from 'echarts';
-var salvProName = [
-  '安徽省',
-  '河南省',
-  '浙江省',
-  '湖北省',
-  '贵州省',
-  '江西省',
-  '江苏省',
-  '四川省',
-  '云南省',
-  '湖南省',
-];
-var salvProValue = [239, 181, 154, 144, 135, 117, 74, 72, 67, 55];
-var salvProMax = []; //背景按最大值
-for (let i = 0; i < salvProValue.length; i++) {
-  salvProMax.push(salvProValue[0]);
-}
-export default function HeavyVehicles() {
+import { money2Thousandth } from '@/utils/utils';
+
+export default function HeavyVehicles(props: any) {
+  const { avgMileageList } = props;
+  const dataList = avgMileageList?.list || [];
+  const yData = dataList.map((item) => item.name);
+  let salvProValue = dataList.map((item) => item.value);
+  let salvProMax = []; //背景按最大值
+  for (let i = 0; i < salvProValue.length; i++) {
+    salvProMax.push(salvProValue[0]);
+  }
+
   const heavyVehiclesRef = useRef(null);
   const chartInstance = useRef(null);
   const initCharts = () => {
@@ -66,7 +60,7 @@ export default function HeavyVehicles() {
           axisLine: {
             show: false,
           },
-          data: salvProName,
+          data: yData,
         },
         {
           type: 'category',
@@ -88,6 +82,8 @@ export default function HeavyVehicles() {
           name: '值',
           type: 'bar',
           zlevel: 1,
+          barMaxWidth: 10,
+
           itemStyle: {
             normal: {
               color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
@@ -108,6 +104,7 @@ export default function HeavyVehicles() {
           name: '背景',
           type: 'bar',
 
+          barMaxWidth: 10,
           barGap: '-100%',
           data: salvProMax,
           itemStyle: {
@@ -131,16 +128,16 @@ export default function HeavyVehicles() {
     window.addEventListener('resize', resizeChart);
     // 清理函数，移除事件监听
     return () => window.removeEventListener('resize', resizeChart);
-  }, []);
+  }, [dataList]);
 
   return (
     <div className={styles.feedLeftTopContent}>
       <BoxHeader title="重车平均运距(KM)" />
       <div className={styles.heavyVehiclesTitle}>
         <span>重车平均运距：</span>
-        <span className={styles.heavyVehiclesValue}>3434</span>
+        <span className={styles.heavyVehiclesValue}>{money2Thousandth(avgMileageList?.total.toFixed(2)||0)}</span>
       </div>
-      <div className={styles.heavyVehiclesContent}  ref={heavyVehiclesRef}></div>
+      <div className={styles.heavyVehiclesContent} ref={heavyVehiclesRef}></div>
     </div>
   );
 }

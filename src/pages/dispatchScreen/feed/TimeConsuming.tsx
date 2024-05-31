@@ -2,13 +2,19 @@ import React, { useEffect, useRef } from 'react';
 import styles from './index.less';
 import BoxHeader from '../components/BoxHeader';
 import * as echarts from 'echarts';
-var data1 = [266, 126, 523, 385, 211, 168, 190];
-var data1Max = Math.max.apply(Math, data1);
-var data2 = [];
-for (var i = 0; i < data1.length; i++) {
-  data2.push(data1Max * 1.2);
-}
-export default function TimeConsuming() {
+import { money2Thousandth } from '@/utils/utils';
+
+export default function TimeConsuming(props: any) {
+  const { avgTimePerOrderList } = props;
+  const dataList = avgTimePerOrderList?.list || [];
+  const yAxisData = dataList.map((item: any) => item.name);
+  let data1 = dataList.map((item: any) => item.value);
+  let data1Max = Math.max.apply(Math, data1);
+  let data2 = [];
+  for (let i = 0; i < data1.length; i++) {
+    data2.push(data1Max * 1.2);
+  }
+
   const timeConsumingRef = useRef(null);
   const chartInstance = useRef(null);
   const initCharts = () => {
@@ -16,10 +22,10 @@ export default function TimeConsuming() {
 
     const option = {
       grid: {
-        left: '2%',
-        right: '2%',
+        left: '5%',
         bottom: 0,
         top: '2%',
+        right: 65,
         containLabel: true,
       },
       xAxis: {
@@ -48,9 +54,9 @@ export default function TimeConsuming() {
         },
         axisLabel: {
           color: '#fff',
-          fontSize: 14,
+          fontSize: 12,
         },
-        data: ['公盈投资', '中力经营', '粮食集团', '建投集团', '铁投集团', '路桥建设', '公用事业'],
+        data: yAxisData,
       },
       series: [
         {
@@ -61,13 +67,14 @@ export default function TimeConsuming() {
               color: '#00C8FF',
             },
           },
+          barMaxWidth: 12,
           symbolRepeat: 'fixed',
           symbolMargin: 2,
           symbol: 'rect',
           symbolClip: true,
-          symbolSize: [8, 20],
+          symbolSize: [8, 12],
           symbolPosition: 'start',
-          symbolOffset: [5, 0.2],
+          symbolOffset: [0, 0],
           z: 0,
           zlevel: 1,
           data: data1,
@@ -76,6 +83,7 @@ export default function TimeConsuming() {
           type: 'bar',
           barGap: '-100%',
           silent: true,
+          barMaxWidth: 12,
           itemStyle: {
             normal: {
               color: 'rgba(255, 255, 255, 0.1)',
@@ -106,7 +114,7 @@ export default function TimeConsuming() {
     window.addEventListener('resize', resizeChart);
     // 清理函数，移除事件监听
     return () => window.removeEventListener('resize', resizeChart);
-  }, []);
+  }, [dataList]);
   const resizeChart = () => {
     if (chartInstance.current) {
       chartInstance.current.resize();
@@ -117,7 +125,9 @@ export default function TimeConsuming() {
       <BoxHeader title="每单平均耗时(分钟)" />
       <div className={styles.heavyVehiclesTitle}>
         <span>每单平均耗时：</span>
-        <span className={styles.heavyVehiclesValue}>123.23</span>
+        <span className={styles.heavyVehiclesValue}>
+          {money2Thousandth(avgTimePerOrderList?.total?.toFixed(2) || 0)}
+        </span>
       </div>
       <div className={styles.heavyVehiclesContent} ref={timeConsumingRef}></div>
     </div>

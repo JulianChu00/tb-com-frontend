@@ -3,7 +3,7 @@
  * @Description:""
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-05-29 13:35:10
+ * @LastEditTime: 2024-05-31 09:59:42
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
@@ -23,28 +23,11 @@ import { DATE_RANGE, IMAGE_PATH } from '@/utils/common';
 import { getMomentDate } from '@/utils/utils';
 import MapCharts from './MapCharts';
 import FeedIndex from './feed/Index';
-import { mapParams } from './common';
+import { mapParams,typeList } from './common';
 import Notification from './components/Notification';
 
 const { RangePicker } = DatePicker;
-const typeList = [
-  {
-    label: '饲料',
-    value: 'feed',
-  },
-  {
-    label: '猪只',
-    value: 'pig',
-  },
-  {
-    label: '食品',
-    value: 'food',
-  },
-  // {
-  //   label: '物资',
-  //   value: 'good',
-  // },
-];
+
 
 export default function Index() {
   const userInfo = sessionStorage.getItem('userInfo');
@@ -52,7 +35,7 @@ export default function Index() {
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [addressModalVisible, setAddressModalVisible] = useState(false); //选择猪场
   const [isOpenDatePanel, setIsOpenDatePanel] = useState(false); //日期面板是否开启
-  const [activeTab, setActiveTab] = useState('food'); //默认选中面板
+  const [activeTab, setActiveTab] = useState('feed'); //默认选中面板
   const [subActiveTab, setSubActiveTab] = useState('ZCC'); //二级下钻页面、、默认总车次
   const [isShowMask, setIsShowMask] = useState(true); //是否展示遮罩层
   const [isShowLeft, setIsShowLeft] = useState(true); //是否显示左边
@@ -68,7 +51,7 @@ export default function Index() {
   //  总日期筛选
   const [dateRange, setDateRange] = useState([
     // momentjs获取昨天
-    moment().subtract(1, 'days').format('YYYY/MM/DD'),
+    moment().subtract(30, 'days').format('YYYY/MM/DD'),
     moment().format('YYYY/MM/DD'),
   ]); //选择猪场
   useEffect(() => {
@@ -157,10 +140,12 @@ export default function Index() {
       <div
         className={styles.screenWarpHeader}
         style={{ backgroundImage: `url(${IMAGE_PATH}/screen/header.png)` }}
-        onClick={() => {
-          setActiveTab('');
-        }}
+        
       >
+        {/* 头部标题中间部分 点击回到首页 */}
+        <div onClick={() => {
+          setActiveTab('');
+        }}></div>
         {/* 头部左边 日期筛选 */}
         <div className={styles.headerLeftWarp}>
           <Space className={styles.currentDate}>
@@ -219,6 +204,7 @@ export default function Index() {
           setSubActiveTab={setSubActiveTab}
           dateRange={dateRange}
           isOpenDatePanel={isOpenDatePanel}
+          refreshFlag={refreshFlag}
         />
       ) : (
         ''

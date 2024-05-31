@@ -3,7 +3,7 @@
  * @Description: 盒子标题
  * @Autor: zsf
  * @Date: 2024-04-19 10:47:03
- * @LastEditTime: 2024-05-29 14:55:53
+ * @LastEditTime: 2024-05-31 10:06:15
  */
 import React, { useEffect, useState } from 'react';
 import styles from './boxHeader.less';
@@ -50,7 +50,7 @@ export default function BoxHeader(props: any) {
     // 实时运单数据: <BoxCollapse title={title} onClose={onClose} />,
     实时运单数据: <RealTime onClose={onClose} queryData={queryData} />,
     '物流可视化（各节点车辆数据）': <BoxCollapse title={title} onClose={onClose} />,
-    '运输成本': <TransportationCost onClose={onClose} queryData={queryData} />,
+    运输成本: <TransportationCost onClose={onClose} queryData={queryData} />,
   };
   return (
     <div className={styles.headerBoxWarp}>
@@ -133,7 +133,8 @@ function CarrierAction(props: any) {
   // 切换部门
   const handleChange = (value: string) => {
     setCurrentDept(value);
-    queryData(value);
+    const currentDept = deptList.find((it) => it.deptId === value);
+    queryData(currentDept?.deptName || '全部');
   };
   return (
     <div className={styles.carrierSelect} id="carrierSelect">

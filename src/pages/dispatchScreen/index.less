@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2024-04-22 09:55:39
- * @LastEditTime: 2024-05-29 09:37:06
+ * @LastEditTime: 2024-05-31 08:39:56
  */
 @import url(../../global.less);
 @import url(../commonStyle.less);
@@ -38,6 +38,14 @@
     background-repeat: no-repeat;
     background-position: center;
     background-size: 100% 100%;
+    .headerCenter{
+      height: 100%;
+      position: absolute;
+      left: 50%;
+      .px2vw(width, 600);
+      .px2vw(margin-left, -300);
+
+    }
     .headerLeftWarp {
       position: absolute;
       display: flex;
