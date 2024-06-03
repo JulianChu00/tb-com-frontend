@@ -3,7 +3,7 @@
  * @Description::
  * @Autor: zsf
  * @Date: 2024-04-24 10:27:07
- * @LastEditTime: 2024-05-15 09:40:36
+ * @LastEditTime: 2024-06-03 16:20:32
  */
 import 'echarts-extension-amap';
 import '@/global.less';
@@ -11,6 +11,7 @@ import '@/global.less';
 import _ from 'lodash';
 import { IMAGE_PATH } from '@/utils/common';
 import moment from 'moment';
+import { formatNumber, money2Thousandth } from '@/utils/utils';
 // 车牌号显示 苏A•12345
 // amap地图参数
 export const mapParams = {
@@ -19,6 +20,25 @@ export const mapParams = {
   coordinates: [],
   name: '',
 };
+// 首页顶部tab
+export const typeList = [
+  {
+    label: '饲料',
+    value: 'feed',
+  },
+  {
+    label: '猪只',
+    value: 'pig',
+  },
+  {
+    label: '食品',
+    value: 'food',
+  },
+  // {
+  //   label: '物资',
+  //   value: 'good',
+  // },
+];
 export const showCarCode = (carCode: string) => {
   if (!carCode) return;
   const first = carCode.substring(0, 2);
@@ -124,19 +144,46 @@ export function provinceTooltip(params: any) {
     '</div>';
   return tipHtml;
 }
+// 地图鼠标经过猪场tooltip
+export function feedTooltip(params: any) {
+  const { data } = params;
+  if (!data) return '';
+  const depName = data.depName || '-';
+  const name = data.name || '-';
+
+  let tipHtml = '';
+  tipHtml =
+    '<div style="backdrop-filter: blur(2.16px);background:rgba(0, 25, 52, 0.5);border:1px solid #0071D1;border-radius:8px;">' +
+    '<div style="display:flex;align-items:center;height:40px;padding-right: 5px;">' +
+    '<div style="width:4px;height:18px;background:#008AFF"></div>' +
+    '<div style="width:100%">' +
+    '<span style="margin-left:5px;color:#fff;font-size:16px;">' +
+    depName +
+    '</span>' +
+    '</div>' +
+    '</div>' +
+    '<div style="padding:0 10px 10px 10px;">' +
+    '<div style="color:#fff;font-size:14px;">' +
+    name +
+    '</div>' +
+    '</div>' +
+    '</div>';
+  return tipHtml;
+}
 // 鼠标经过地图上的车辆tooltip
 export function vehicleTooltip(params: any) {
   const toCnt = params.data.toCnt || 0;
   const fromCnt = params.data.fromCnt || 0;
   const weigh = params.data.weigh || 0;
-  console.log(params, 'params');
+
   let pointHtmlString =
     Array.isArray(params.fromList) && params.fromList.length
       ? params.fromList
           .map((it) => {
+            const location_flag = it.location_flag; //0是有定位的 1无定位
             return `<div>
   <img src="${IMAGE_PATH}/screen/point.png" style="width: 8px;margin-top:-3px ;margin-right:3px"/>
-  <span>${it.unloading_farm_desc}</span>
+  <span style="color:${location_flag == 1 ? 'red' : '#fff'}">${it.unloading_farm_desc}</span>
   </div>`;
           })
           .join('')
@@ -156,13 +203,13 @@ export function vehicleTooltip(params: any) {
     '</div>' +
     '<div style="padding:0 20px 20px 20px;">' +
     '<div class="fromListWarp">' +
-    '<div>' +
+    '<div class="leftFactory">' +
     params.factoryName +
     '</div>' +
-    '<div style="position:relative;width:25px;height:2px;background:#4AB5FF;margin:0 5px">' +
+    '<div style="position:relative;width:25px;height:2px;background:#4AB5FF;margin:40px 5px">' +
     '<div style="position:absolute;top:-3px;right:0;width:6px;height:2px;background:#4AB5FF;transform:rotate(45deg)"></div>' +
     '</div>' +
-    '<div>' +
+    '<div style="display: flex;flex-direction: column;justify-content:space-evenly;">' +
     pointHtmlString +
     '</div>' +
     '</div>' +
@@ -236,7 +283,7 @@ export function trackTooltip(params: any) {
     '<div style="height:100%;display:flex;align-items:center;white-space: break-spaces;flex:1">' +
     startPoint +
     '</div>' +
-    '<div style="position:relative;width:25px;height:2px;background:#4AB5FF;margin:0 5px;flex:0.1">' +
+    '<div style="position:relative;width:25px;height:2px;background:#4AB5FF;margin:40px 5px;flex:0.1">' +
     '<div style="position:absolute;top:-3px;right:0;width:6px;height:2px;background:#4AB5FF;transform:rotate(45deg)"></div>' +
     '</div>' +
     '<div style="flex:1;">' +
@@ -391,3 +438,48 @@ export const setLinesData = (option: any, fromLineData: any, toLineData: any) =>
   }
   return series;
 };
+// 鼠标经过图表
+export function commonTooltip(params: any) {
+  const { data, seriesName } = params;
+  if (!data) return '';
+  let pointHtmlString = '';
+  if (Array.isArray(data)) {
+    pointHtmlString = data
+      .map((it) => {
+        const new_number = formatNumber(it.value);
+        const new_value = money2Thousandth(new_number) || new_number;
+        return `<div style="color:#fff;font-size:14px;">
+        <span>${it.name}：${new_value}</span>
+        <span>${it.value > 10000 ? '万' : ''}</span>
+      </div>`;
+      })
+      .join('');
+  } else {
+    const name = data.name || '-';
+    const value = data.value || '0';
+    const new_number = formatNumber(value);
+    const new_value = money2Thousandth(new_number) || new_number;
+    pointHtmlString = `<div style="color:#fff;font-size:14px;">
+    <span>${name}：${new_value}</span>
+    <span>${value > 10000 ? '万' : ''}</span>
+
+    </div>`;
+  }
+
+  let tipHtml = '';
+  tipHtml =
+    '<div style="backdrop-filter: blur(2.16px);background:rgba(0, 25, 52, 0.5);border:1px solid #0071D1;border-radius:8px;">' +
+    '<div style="display:flex;align-items:center;height:40px;padding-right: 5px;">' +
+    '<div style="width:4px;height:18px;background:#008AFF"></div>' +
+    '<div style="width:100%">' +
+    '<span style="margin-left:5px;color:#fff;font-size:16px;">' +
+    seriesName +
+    '</span>' +
+    '</div>' +
+    '</div>' +
+    '<div style="padding:0 10px 10px 10px;">' +
+    pointHtmlString +
+    '</div>' +
+    '</div>';
+  return tipHtml;
+}

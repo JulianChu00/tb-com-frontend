@@ -3,10 +3,10 @@
  * @Description:异常报警弹窗
  * @Autor: zsf
  * @Date: 2024-04-24 15:39:11
- * @LastEditTime: 2024-05-14 16:38:47
+ * @LastEditTime: 2024-05-30 10:14:32
  */
 import { CloseCircleFilled } from '@ant-design/icons';
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import styles from './abnormalWarnModal.less';
 import { Row, Col, Space, Carousel } from 'antd';
 import { IMAGE_PATH } from '@/utils/common';
@@ -15,14 +15,118 @@ import _ from 'lodash';
 import classNames from 'classnames';
 import moment from 'moment';
 import CustomIcon from '@/utils/CustomIcon';
+import { getGpsAbnormalAlarmDetail } from '@/services/Screen';
+import { Loading } from '@/components/Loading';
 
 export default function AbnormalWarnModal(props: any) {
-  const { setAbnormalModalVisible, dataNumber, initDataList } = props;
+  const { setAbnormalModalVisible, abnormalData } = props;
   const carouselRef = useRef(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [currentTab, setCurrentTab] = useState('');
-  const [dataList, setDataList] = useState([...initDataList]); //数据列表
+  const [dataList, setDataList] = useState([]); //数据列表
+  const [initDataList, setInitDataList] = useState([]); //数据原始列表
+  const [loading, setLoading] = useState(true); //
 
+  const [dataNumber, setDataNumber] = useState({
+    abnormalParking: 0,
+    abnormalTemp: 0,
+    abnormalTimeliness: 0,
+    deviceOffline: 0,
+    routeOffset: 0,
+  });
+  const queryDataDetail = () => {
+    getGpsAbnormalAlarmDetail({
+      realTimeStart: abnormalData.realTimeStart,
+      realTimeEnd: abnormalData.realTimeEnd,
+      // realTimeStart: '2024-05-10 11:00:00',
+      // realTimeEnd: '2024-05-13 11:30:00',
+    }).then((res: any) => {
+      if (res.code === 200) {
+        const {
+          abnormalParking,
+          abnormalTemp,
+          abnormalTimeliness,
+          deviceOffline,
+          routeOffset,
+          driverMap,
+        } = res.data;
+
+        const new_abnormalParking = abnormalParking.map((item: any) => {
+          return {
+            ...item,
+            driver: driverMap[item.vehicleNo],
+            type: '异常停车',
+          };
+        });
+        const new_abnormalTemp = abnormalTemp.map((item: any) => {
+          return {
+            ...item,
+            driver: driverMap[item.vehicleName],
+            type: '温度异常',
+            vehicleNo: item.vehicleName,
+            alarmStartTime: item.gpsTime,
+            alarmContent: `温度1【${item.temp1 || '-'}】,温度2【${
+              item.temp2 || '-'
+            }】,温度超出预设的温湿度上下限值或温度异常`,
+          };
+        });
+        const new_abnormalTimeliness = abnormalTimeliness.map((item: any) => {
+          return {
+            ...item,
+            driver: driverMap[item.plateNumber],
+            vehicleNo: item.plateNumber,
+            alarmContent: item.state,
+            alarmStartTime: item.updateTime,
+            type: '时效异常',
+          };
+        });
+        const new_deviceOffline = deviceOffline.map((item: any) => {
+          return {
+            ...item,
+            driver: driverMap[item.vehicleNo],
+            type: '设备离线',
+          };
+        });
+        const new_routeOffset = routeOffset.map((item: any) => {
+          return {
+            ...item,
+            driver: driverMap[item.vehicleNo],
+            type: '路线偏移',
+          };
+        });
+        const new_dataList = [
+          ...new_abnormalParking,
+          ...new_abnormalTemp,
+          ...new_abnormalTimeliness,
+          ...new_deviceOffline,
+          ...new_routeOffset,
+        ];
+        setInitDataList(new_dataList);
+        setDataList(new_dataList);
+        setDataNumber({
+          abnormalParking: abnormalParking.length,
+          abnormalTemp: abnormalTemp.length,
+          abnormalTimeliness: abnormalTimeliness.length,
+          deviceOffline: deviceOffline.length,
+          routeOffset: routeOffset.length,
+        });
+        setLoading(false);
+      } else {
+        setLoading(false);
+        setInitDataList([]);
+        setDataNumber({
+          abnormalParking: 0,
+          abnormalTemp: 0,
+          abnormalTimeliness: 0,
+          deviceOffline: 0,
+          routeOffset: 0,
+        });
+      }
+    });
+  };
+  useEffect(() => {
+    queryDataDetail();
+  }, []);
   const warnList = [
     {
       label: '严重告警',
@@ -89,89 +193,95 @@ export default function AbnormalWarnModal(props: any) {
   const dataNumberSum = Object.values(dataNumber).reduce((a, b) => a + b);
   return (
     <div className={styles.abnormalWarnModalMask}>
-      <div className={styles.abnormalModalContent}>
-        <div className={styles.abnormalModalHeader}>
-          <span className={styles.abnormalTitle}>异常报警（{dataNumberSum}）</span>
-          <CloseCircleFilled
-            className={styles.abnormalClose}
-            onClick={() => {
-              setAbnormalModalVisible(false);
-            }}
-          />
+      {loading ? (
+        <div className={styles.abnormalModalContent}>
+          <Loading tip="加载中" show={loading} />
         </div>
-        <Row className={styles.searchWarp}>
-          {/* <Col span={10}>
-            <Space>
-              {warnList.map((item) => {
-                return (
-                  <div className={styles.abnormalSearchTag} style={{ color: item.color }}>
-                    <WarningFilled />
-                    {item.label}({item.value})
-                  </div>
-                );
-              })}
-            </Space>
-          </Col> */}
-          <Col span={14} className={styles.rightWarp}>
-            <Space>
-              {typeList.map((item) => {
-                return (
-                  <div
-                    className={classNames({
-                      [styles.typeSearchTag]: true,
-                      [styles.typeSearchTagSelect]: item.label === currentTab,
-                    })}
-                    onClick={() => {
-                      handleSearch(item.label);
-                    }}
-                  >
-                    {item.label}({item.value})
-                  </div>
-                );
-              })}
-            </Space>
-          </Col>
-        </Row>
-        {newDataList.length ? (
-          <div className={styles.abnormalContainer}>
-            <div
-              className={styles.leftIconWarp}
-              onClick={prevCard}
-              style={{ cursor: dataList.length ? 'pointer' : 'no-drop' }}
-            >
-              <img src={`${IMAGE_PATH}/screen/fanye01.png`} />
-            </div>
-            <div className={styles.abnormalContent}>
-              <Carousel
-                ref={carouselRef}
-                afterChange={(e) => {
-                  nowIndex(e);
-                }}
-                dots={false}
-              >
-                {newDataList.map((item, index) => {
+      ) : (
+        <div className={styles.abnormalModalContent}>
+          <div className={styles.abnormalModalHeader}>
+            <span className={styles.abnormalTitle}>异常报警（{dataNumberSum}）</span>
+            <CloseCircleFilled
+              className={styles.abnormalClose}
+              onClick={() => {
+                setAbnormalModalVisible(false);
+              }}
+            />
+          </div>
+          <Row className={styles.searchWarp}>
+            {/* <Col span={10}>
+              <Space>
+                {warnList.map((item) => {
                   return (
-                    <div key={index}>
-                      {item.map((it, i) => {
-                        return <AbnormalCard data={it} key={i} index={i} />;
-                      })}
+                    <div className={styles.abnormalSearchTag} style={{ color: item.color }}>
+                      <WarningFilled />
+                      {item.label}({item.value})
                     </div>
                   );
                 })}
-              </Carousel>
+              </Space>
+            </Col> */}
+            <Col span={14} className={styles.rightWarp}>
+              <Space>
+                {typeList.map((item) => {
+                  return (
+                    <div
+                      className={classNames({
+                        [styles.typeSearchTag]: true,
+                        [styles.typeSearchTagSelect]: item.label === currentTab,
+                      })}
+                      onClick={() => {
+                        handleSearch(item.label);
+                      }}
+                    >
+                      {item.label}({item.value})
+                    </div>
+                  );
+                })}
+              </Space>
+            </Col>
+          </Row>
+          {newDataList.length ? (
+            <div className={styles.abnormalContainer}>
+              <div
+                className={styles.leftIconWarp}
+                onClick={prevCard}
+                style={{ cursor: dataList.length ? 'pointer' : 'no-drop' }}
+              >
+                <img src={`${IMAGE_PATH}/screen/fanye01.png`} />
+              </div>
+              <div className={styles.abnormalContent}>
+                <Carousel
+                  ref={carouselRef}
+                  afterChange={(e) => {
+                    nowIndex(e);
+                  }}
+                  dots={false}
+                >
+                  {newDataList.map((item, index) => {
+                    return (
+                      <div key={index}>
+                        {item.map((it, i) => {
+                          return <AbnormalCard data={it} key={i} index={i} />;
+                        })}
+                      </div>
+                    );
+                  })}
+                </Carousel>
+              </div>
+              <div
+                className={styles.rightIconWarp}
+                onClick={nextCard}
+                style={{ cursor: dataList.length ? 'pointer' : 'no-drop' }}
+              >
+                <img src={`${IMAGE_PATH}/screen/fanye02.png`} />
+              </div>
             </div>
-            <div
-              className={styles.rightIconWarp}
-              onClick={nextCard}
-              style={{ cursor: dataList.length ? 'pointer' : 'no-drop' }}
-            >
-              <img src={`${IMAGE_PATH}/screen/fanye02.png`} />
-            </div>
-          </div>
-        ) : (
-          <NoData />
-        )}
-      </div>
+          ) : (
+            <NoData />
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -253,6 +363,41 @@ function AbnormalCard(props: any) {
           <span className={styles.rowLabel}>预警内容：</span>
           <span className={styles.rowValue} style={{ flex: 1 }}>
             {data.alarmContent}
+          </span>
+        </div>
+        <div className={styles.dataItemRow}>
+          <i className={styles.rowPoint}></i>
+          <span className={styles.rowLabel}>内容详情：</span>
+          <span className={styles.rowValue} style={{ flex: 1 }}>
+            -
+          </span>
+        </div>
+        <div className={styles.dataItemRow}>
+          <i className={styles.rowPoint}></i>
+          <span className={styles.rowLabel}>期望时间：</span>
+          <span className={styles.rowValue} style={{ flex: 1 }}>
+            -
+          </span>
+        </div>
+        <div className={styles.dataItemRow}>
+          <i className={styles.rowPoint}></i>
+          <span className={styles.rowLabel}>装运单号：</span>
+          <span className={styles.rowValue} style={{ flex: 1 }}>
+            -
+          </span>
+        </div>
+        <div className={styles.dataItemRow}>
+          <i className={styles.rowPoint}></i>
+          <span className={styles.rowLabel}>销售单号：</span>
+          <span className={styles.rowValue} style={{ flex: 1 }}>
+            -
+          </span>
+        </div>
+        <div className={styles.dataItemRow}>
+          <i className={styles.rowPoint}></i>
+          <span className={styles.rowLabel}>当前位置：</span>
+          <span className={styles.rowValue} style={{ flex: 1 }}>
+            -
           </span>
         </div>
         {data.type === '时效异常' ? (

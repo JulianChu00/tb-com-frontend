@@ -3,7 +3,7 @@
  * @Description:车辆运行情况
  * @Autor: zsf
  * @Date: 2024-04-19 10:46:08
- * @LastEditTime: 2024-05-10 14:57:32
+ * @LastEditTime: 2024-05-27 17:13:35
  */
 import React, { useEffect, useRef, useState } from 'react';
 import * as echarts from 'echarts';
@@ -15,7 +15,7 @@ import moment from 'moment';
 import { Loading } from '@/components/Loading';
 
 export default function VehicleOperationBarchart(props: any) {
-  const { dateRange, isOpenDatePanel,onCloseLeft } = props;
+  const { dateRange, isOpenDatePanel, onCloseLeft, refreshFlag } = props;
   const [loading, setLoading] = useState(true); //
   const VehicleOperationBarchartRef = useRef(null);
   const chartInstance = useRef(null);
@@ -215,13 +215,13 @@ export default function VehicleOperationBarchart(props: any) {
     option && chartInstance.current.setOption(option);
   };
   useEffect(() => {
-    if (!isOpenDatePanel) {
+    if (!isOpenDatePanel || refreshFlag) {
       queryData();
     }
     window.addEventListener('resize', resizeChart);
     // 清理函数，移除事件监听
     return () => window.removeEventListener('resize', resizeChart);
-  }, [dateRange, isOpenDatePanel]);
+  }, [dateRange, isOpenDatePanel, refreshFlag]);
   const resizeChart = () => {
     if (chartInstance.current) {
       chartInstance.current.resize();
@@ -230,7 +230,7 @@ export default function VehicleOperationBarchart(props: any) {
 
   return (
     <div className={styles.vehicleOperationBarchartWarp}>
-      <BoxHeader title="车辆运行情况" onClose={onCloseLeft}/>
+      <BoxHeader title="车辆运行情况" onClose={onCloseLeft} />
       {loading ? (
         <div className={styles.barChartContent}>
           <Loading tip="加载中" show={loading} />

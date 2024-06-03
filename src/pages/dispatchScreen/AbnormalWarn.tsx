@@ -3,7 +3,7 @@
  * @Description: 异常告警
  * @Autor: zsf
  * @Date: 2024-04-22 10:39:23
- * @LastEditTime: 2024-05-15 11:36:04
+ * @LastEditTime: 2024-05-30 10:07:53
  */
 import React, { useEffect, useState } from 'react';
 import { Space } from 'antd';
@@ -33,7 +33,7 @@ const warnLegendData = [
 ];
 function AbnormalWarn(props: any) {
   const [abnormalModalVisible, setAbnormalModalVisible] = useState(false); //异常告警弹窗
-  const { dateRange, isOpenDatePanel, dispatch } = props;
+  const { dateRange, isOpenDatePanel, dispatch, refreshFlag } = props;
   const [loading, setLoading] = useState(true); //
   const [abnormalData, setAbnormalData] = useState({}); //
   const [initDataList, setInitDataList] = useState([]); //数据原始列表
@@ -64,7 +64,7 @@ function AbnormalWarn(props: any) {
         upDateCarList(new_gpsAlarmsList);
 
         setLoading(false);
-        queryDataDetail(res.data);
+        // queryDataDetail(res.data);
       } else {
         setLoading(false);
         setAbnormalData({});
@@ -171,10 +171,10 @@ function AbnormalWarn(props: any) {
     });
   };
   useEffect(() => {
-    if (!isOpenDatePanel) {
+    if (!isOpenDatePanel || refreshFlag) {
       queryData();
     }
-  }, [dateRange, isOpenDatePanel]);
+  }, [dateRange, isOpenDatePanel, refreshFlag]);
   // 展示告警弹窗
   const handleShowDetail = () => {
     setAbnormalModalVisible(true);
@@ -184,8 +184,7 @@ function AbnormalWarn(props: any) {
       {abnormalModalVisible ? (
         <AbnormalWarnModal
           setAbnormalModalVisible={setAbnormalModalVisible}
-          initDataList={initDataList}
-          dataNumber={dataNumber}
+          abnormalData={abnormalData}
         />
       ) : (
         ''

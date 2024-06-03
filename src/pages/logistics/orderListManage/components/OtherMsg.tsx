@@ -3,10 +3,10 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 15:10:49
- * @LastEditTime: 2024-04-17 15:06:34
+ * @LastEditTime: 2024-06-03 14:00:06
  */
 import { useRef, useState } from 'react';
-import { Input, Divider, Select, Spin, Modal, Image, message, Space } from 'antd';
+import { Input, Divider, Select, Spin, Modal, Image, message, Space, Tag } from 'antd';
 import type { InputRef } from 'antd';
 import type { BaseSelectRef } from 'rc-select';
 import styles from '../dispatchStyle.less';
@@ -20,6 +20,8 @@ let timeout: ReturnType<typeof setTimeout> | null;
 let currentValue: string;
 export default function OtherMsg(props: any) {
   const envHost = sessionStorage.getItem('host');
+  const localCenterList = localStorage.getItem('localCenterList');
+  let localCenterData = localCenterList ? JSON.parse(localCenterList) : [];
 
   const { detailInfo, updateData, editable, specialRoles } = props;
   const transportOrderInfo = detailInfo.transportOrderInfo || {};
@@ -29,7 +31,7 @@ export default function OtherMsg(props: any) {
   };
   const inputRef = useRef<InputRef>(null);
   const selectRef = useRef<BaseSelectRef>(null);
-  const [options, setOptions] = useState([]);
+  const [options, setOptions] = useState(localCenterData);//默认上次选择的
   const [fetching, setFetching] = useState(false);
   const [descOpen, setDescOpen] = useState(false);
   const [costModalOpen, setCostModalOpen] = useState(false);
@@ -89,6 +91,24 @@ export default function OtherMsg(props: any) {
       profitCenterCode,
     };
     updateData(obj, 'transportOrderInfo');
+    if (newValue === 'click') return;
+    setLocalCenter(option);
+  };
+  const setLocalCenter = (option: any) => {
+    const { costCenterCode } = option;
+    const localCenterList = localStorage.getItem('localCenterList');
+    let localCenterData = localCenterList ? JSON.parse(localCenterList) : [];
+    // 判断costCenterCode是否在localCenterData中
+    const index = localCenterData.findIndex((item: any) => {
+      return item.costCenterCode === costCenterCode;
+    });
+    // 向数组localCenterData头部插入option
+    if (index < 0) {
+      localCenterData.unshift(option);
+    }
+    // 如果localCenterData长度超过三  只截取前三个
+    localCenterData = localCenterData.slice(0, 3);
+    localStorage.setItem('localCenterList', JSON.stringify(localCenterData));
   };
   const errorFiles = _.get(transportOrderInfo, 'errorFiles', '');
   return (
@@ -111,13 +131,13 @@ export default function OtherMsg(props: any) {
           autoFocus
           ref={selectRef}
           allowClear={false}
-          defaultValue={
+          value={
             transportOrderInfo.costCenterCode
               ? {
                   value: transportOrderInfo.costCenterCode,
                   label: transportOrderInfo.costCenter + ' ' + transportOrderInfo.costCenterCode,
                 }
-              : null
+              : { value: '', label: '' }
           }
           defaultActiveFirstOption={false}
           showArrow={false}
@@ -131,6 +151,25 @@ export default function OtherMsg(props: any) {
           fieldNames={{ label: 'labelInValue', value: 'costCenterCode' }}
           options={options}
         />
+        {
+          localCenterData.length>0?
+          <div>
+          <span>上次选择：</span>
+          {localCenterData.map((item: any) => {
+            return (
+              <Tag
+                style={{ marginRight: 5, marginTop: 3, cursor: 'pointer' }}
+                onClick={() => {
+                  handleChange('click', item);
+                }}
+              >
+                {item.labelInValue}
+              </Tag>
+            );
+          })}
+        </div>:''
+        }
+       
       </Modal>
 
       <Divider>其他记录</Divider>

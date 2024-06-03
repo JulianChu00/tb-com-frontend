@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-05-14 13:48:01
+ * @LastEditTime: 2024-06-03 17:08:10
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -11,7 +11,14 @@ import china from './China.json';
 import * as echarts from 'echarts'; //全局引入 ，可按需引入
 import 'echarts/extension/bmap/bmap';
 import { IMAGE_PATH } from '@/utils/common';
-import { provinceTooltip, vehicleTooltip, mapParams, getLineData, setLinesData } from './common';
+import {
+  provinceTooltip,
+  vehicleTooltip,
+  mapParams,
+  getLineData,
+  setLinesData,
+  feedTooltip,
+} from './common';
 import moment from 'moment';
 import styles from './index.less';
 import TopCard from './components/TopCard';
@@ -25,6 +32,7 @@ import {
   getWayBillByFeedFactory,
   getBreedingUnitLocation,
   getWayBillByBreedingUnit,
+  getCarLocationList
 } from '@/services/Screen';
 import AmapCharts from './AmapCharts';
 import classNames from 'classnames';
@@ -34,6 +42,23 @@ const geoCoordMap = {
   浙江: [120.498, 29.0918],
   江西: [116.0156, 27.29],
 };
+const mapLegendMap = [
+  {
+    key: 'zc',
+    icon: `${IMAGE_PATH}/screen/zhuzhi02.png`,
+    iconSelect: `${IMAGE_PATH}/screen/zhuzhi01.png`,
+  },
+  {
+    key: 'sl',
+    icon: `${IMAGE_PATH}/screen/siliao02.png`,
+    iconSelect: `${IMAGE_PATH}/screen/siliao01.png`,
+  },
+  {
+    key: 'sp',
+    icon: `${IMAGE_PATH}/screen/shipin02.png`,
+    iconSelect: `${IMAGE_PATH}/screen/shipin01.png`,
+  },
+];
 const convertData = (data) => {
   var res = [];
   for (var i = 0; i < data.length; i++) {
@@ -70,6 +95,7 @@ function MapCharts(props: any) {
     isShowRight,
     setAMapParams,
     AMapParams,
+    refreshFlag,
   } = props;
   const [cardData, setCardData] = useState({
     cnt: 0, //总运单
@@ -80,6 +106,7 @@ function MapCharts(props: any) {
   const [amapCarSeries, setAmapCarSeries] = useState([]); //amap图车辆实时点数据
   const [feedFactory, setFeedFactory] = useState([]); //饲料厂数据
   const [pigFactory, setPigFactory] = useState([]); //养殖场数据
+  const [activeLegend, setActiveLegend] = useState(''); //地图图例点击
   const queryData = () => {
     const params = {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
@@ -104,6 +131,7 @@ function MapCharts(props: any) {
     queryTopCard();
     queryFeedFactory();
     queryBreedingUnitLocation();
+    // queryCarLocationList()
   };
   // 查询饲料厂地址
   const queryFeedFactory = () => {
@@ -136,6 +164,15 @@ function MapCharts(props: any) {
         });
         setPigFactory(pigFactory);
         setPigFactoryPoint(pigFactory);
+      }
+    });
+  };
+
+  // 车辆数据
+  const queryCarLocationList = () => {
+    getCarLocationList({}).then((res: any) => {
+      if (res.code === 200) {
+      console.log(res.data,'sdsds')
       }
     });
   };
@@ -247,8 +284,9 @@ function MapCharts(props: any) {
         name: '省份标记',
         type: 'scatter', //可以用来添加车辆、猪只坐标点
         coordinateSystem: 'geo',
-        symbol: `image://${IMAGE_PATH}/screen/local.png`, // 自定义散点样式
-        symbolSize: [42, 60], // 散点大小
+        // symbol:'none',
+        // symbol: `image://${IMAGE_PATH}/screen/local.png`, // 自定义散点样式
+        // symbolSize: [42, 60], // 散点大小
         hoverAnimation: true,
         zlevel: 5,
         label: {
@@ -258,6 +296,10 @@ function MapCharts(props: any) {
             show: true,
             offset: [0, -8],
             color: '#fff',
+            textShadowBlur: 5,
+            textShadowColor: 'rgb(58,115,192)',
+            textShadowOffsetX: 2,
+            textShadowOffsetY: 1,
           },
           emphasis: {
             show: true,
@@ -266,7 +308,7 @@ function MapCharts(props: any) {
         itemStyle: {
           opacity: 1,
           normal: {
-            color: '#fff',
+            color: 'transparent',
             opacity: 1,
           },
         },
@@ -327,14 +369,14 @@ function MapCharts(props: any) {
           return item.properties.name === name;
         });
         if (provice) {
-          setIsShowMask(false); //层级放大 去掉遮罩层
-          setAMapParams({
-            zoom: 7,
-            center: provice.properties.cp,
-            coordinates: provice.geometry.coordinates,
-            name: provice.properties.name,
-          });
-          setIsAmapVisible(true);
+          // setIsShowMask(false); //层级放大 去掉遮罩层
+          // setAMapParams({
+          //   zoom: 7,
+          //   center: provice.properties.cp,
+          //   coordinates: provice.geometry.coordinates,
+          //   name: provice.properties.name,
+          // });
+          // setIsAmapVisible(true);
         }
         // 点击饲料厂
         if (params.seriesName === 'siliaochang') {
@@ -511,8 +553,11 @@ function MapCharts(props: any) {
     if (['出发线路', '到达线路', ''].includes(seriesName)) {
       tipHtml = '';
     }
-    if (['zhuchang', 'siliaochang', 'cheliang'].includes(seriesName)) {
+    if (['siliaochang', 'cheliang'].includes(seriesName)) {
       tipHtml = `<div style="padding:5px">${params.name}</div>`;
+    }
+    if (['zhuchang'].includes(seriesName)) {
+      tipHtml = feedTooltip(params);
     }
     return tipHtml;
   };
@@ -538,11 +583,11 @@ function MapCharts(props: any) {
       },
       // 左下角热力图例
       visualMap: {
-        show: false,
+        show: true,
         min: 0,
         max: 1370,
-        left: '3%',
-        bottom: '5%',
+        right: '26%',
+        bottom: '25%',
         calculable: true,
         seriesIndex: [0],
         inRange: {
@@ -558,7 +603,7 @@ function MapCharts(props: any) {
           map: 'china',
           roam: true, //开启缩放和平移
           zoom: 2, //视角缩放比例
-          center: [117.2461, 32.0361],
+          center: [111.2461, 32.0361],
           label: {
             normal: {
               show: false,
@@ -567,9 +612,24 @@ function MapCharts(props: any) {
               show: false,
             },
           },
+          select: {
+            label: {
+              show: false,
+            },
+            itemStyle: {
+              areaColor: '', //设置为空字符串可使颜色不变
+            },
+          },
+          emphasis: {
+            label: {
+              show: false,
+            },
+            itemStyle: {
+              areaColor: '', //设置为空字符串可使颜色不变
+            },
+          },
           itemStyle: {
             normal: {
-              // areaColor: '#2D67C1',
               areaColor: '#2367D0',
               borderColor: '#093490',
               borderWidth: 3,
@@ -579,9 +639,10 @@ function MapCharts(props: any) {
               shadowOffsetY: 1,
             },
             emphasis: {
-              areaColor: '#8dd7fc',
-              borderWidth: 1.6,
-              shadowBlur: 5,
+              show: false,
+              // areaColor: '#8dd7fc',
+              // borderWidth: 1.6,
+              // shadowBlur: 5,
             },
           },
           regions: [
@@ -626,6 +687,48 @@ function MapCharts(props: any) {
       isBack: true,
       fromType: AMapParams.name ? 'provice' : 'realtime', //有名称就说明是从省份列表进入的，否则就是实时地图
     });
+  };
+  const handleClickLegend = (key: string) => {
+    let seriesData = [];
+    // 点击已经选中的图标
+    if (activeLegend === key) {
+      seriesData = option?.series.map((item) => {
+        return {
+          ...item,
+          zlevel: 1,
+          itemStyle: {
+            ...item.itemStyle,
+            opacity: 1,
+          },
+        };
+      });
+      setActiveLegend('');
+    } else {
+      setActiveLegend(key);
+      const keyMap = {
+        zc: ['siliaochang', 'cheliang'],
+        sl: ['zhuchang', 'cheliang'],
+        sp: ['siliaochang', 'zhuchang'],
+      };
+      seriesData = option?.series.map((item) => {
+        return {
+          ...item,
+          zlevel: keyMap[key].includes(item.name) ? -1 : 1,
+          itemStyle: {
+            ...item.itemStyle,
+            opacity: keyMap[key].includes(item.name) ? 0 : 1,
+          },
+        };
+      });
+    }
+    const new_option = {
+      ...option,
+      series: seriesData,
+    };
+    option = new_option;
+    myChart?.setOption({
+      ...new_option,
+    }); //绘图
   };
 
   return (
@@ -711,8 +814,8 @@ function MapCharts(props: any) {
           <span>异常车辆({anbormalCarList.length})</span>
         </div>
       </div>
-      {/* 车辆数量图例 */}
-      <div
+      {/* 地图猪场 饲料厂 车辆图例 -p2级别 暂时不做 */}
+      {/* <div
         className={classNames({
           [styles.carLegendWarp]: true,
           [styles.carLegendWarp1]: isShowRight,
@@ -720,24 +823,25 @@ function MapCharts(props: any) {
           [styles.carLegendWarp3]: !isShowBottom,
         })}
       >
-        <div className={styles.legendRow}>
-          <div className={styles.legendItem1}></div>
-          <span>车辆分布多</span>
-        </div>
-        <div className={styles.legendRow}>
-          <div className={styles.legendItem2}></div>
-          <span>车辆分布中等</span>
-        </div>
-        <div className={styles.legendRow}>
-          <div className={styles.legendItem3}></div>
-          <span>车辆分布少</span>
-        </div>
-      </div>
+        {mapLegendMap.map((item) => {
+          return (
+            <div
+              className={styles.legendRow}
+              onClick={() => {
+                handleClickLegend(item.key);
+              }}
+            >
+              <img src={item.key === activeLegend ? item.iconSelect : item.icon} />
+            </div>
+          );
+        })}
+      </div> */}
       <CarNodeData
         isShowBottom={isShowBottom}
         dateRange={dateRange}
         onCloseBottom={onCloseBottom}
         isOpenDatePanel={isOpenDatePanel}
+        refreshFlag={refreshFlag}
       />
       {/* 底部节点车辆数据 */}
       {isShowBottom ? (

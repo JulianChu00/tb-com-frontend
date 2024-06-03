@@ -3,7 +3,7 @@
  * @Description:实时运单数据
  * @Autor: zsf
  * @Date: 2024-04-22 13:56:51
- * @LastEditTime: 2024-05-25 09:00:55
+ * @LastEditTime: 2024-05-28 14:03:12
  */
 import React, { useRef, useState, useEffect } from 'react';
 import BoxHeader from './components/BoxHeader';
@@ -62,7 +62,7 @@ let Timer;
 let isClearTimer = false;
 let backMap: any = null;
 export default function RealTimeWaybill(props: any) {
-  const { dateRange, isOpenDatePanel, onCloseRight, isAmapVisible } = props;
+  const { dateRange, isOpenDatePanel, onCloseRight, isAmapVisible, refreshFlag } = props;
   const unsubscribe = useUnsubscribe();
 
   const dataContentDomRef = useRef(null);
@@ -112,10 +112,10 @@ export default function RealTimeWaybill(props: any) {
     Timer = setInterval(animation, 50);
   };
   useEffect(() => {
-    if (!isOpenDatePanel) {
+    if (!isOpenDatePanel || refreshFlag) {
       queryData();
     }
-  }, [dateRange, isOpenDatePanel]);
+  }, [dateRange, isOpenDatePanel, refreshFlag]);
   useEffect(() => {
     unsubscribe(backMap);
     backMap = useSubscribe('backMap', function (msg: any, result: any) {
@@ -198,6 +198,11 @@ function DataCont(props: any) {
   const handleChangeMap = (item: any) => {
     setCurrentData(item.transportOrderNo);
     // 查询车辆实时位置
+    if (!item.startPoint || !item.endPoint) {
+      message.error('起止地点不能为空');
+      return;
+    }
+
     queryRouterPath({
       carNo: item.plateNumber,
       carColor: 2,

@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2024-04-22 09:55:39
- * @LastEditTime: 2024-05-14 09:23:33
+ * @LastEditTime: 2024-05-31 08:39:56
  */
 @import url(../../global.less);
 @import url(../commonStyle.less);
@@ -38,6 +38,14 @@
     background-repeat: no-repeat;
     background-position: center;
     background-size: 100% 100%;
+    .headerCenter{
+      height: 100%;
+      position: absolute;
+      left: 50%;
+      .px2vw(width, 600);
+      .px2vw(margin-left, -300);
+
+    }
     .headerLeftWarp {
       position: absolute;
       display: flex;
@@ -194,7 +202,6 @@
         bottom: 0;
         left: 0;
         z-index: 2;
-       
       }
       .AmapChartsContainer {
         position: absolute;
@@ -313,7 +320,7 @@
               font-variation-settings: 'opsz' auto;
             }
             .arrowImg {
-              .px2vw(width,24);
+              .px2vw(width,38);
               & > img {
                 .px2vw(width,38);
               }
@@ -322,7 +329,7 @@
               position: absolute;
               top: 70%;
               right: 0;
-              .px2vw(width,32);
+              .px2vw(width,38);
               & > img {
                 width: 100%;
                 transform: scale(1.5);
@@ -418,7 +425,7 @@
       }
       .carLegendWarp1 {
         position: absolute;
-        bottom: 230px;
+        bottom: 400px;
         .px2vw(right, 490);
       }
       .carLegendWarp2 {
@@ -437,7 +444,11 @@
         .legendRow {
           display: flex;
           align-items: center;
-          line-height: 45px;
+          width: 32px;
+          margin-bottom: 10px;
+          & > img {
+            width: 100%;
+          }
           .legendItem1 {
             width: 18px;
             height: 14px;
@@ -492,7 +503,6 @@
         }
       }
     }
-    
 
     .screenContentRightIcon {
       position: absolute;
@@ -656,20 +666,20 @@
             .cardBodyItemLabel {
               margin-left: 5px;
               color: #ffffff;
-              .px2font(14);
               font-family: PingFang SC;
+              .px2font(14);
             }
             .cardBodyItemValue1 {
               margin-left: 8px;
               color: #00ddff;
-              .px2font(16);
               font-family: DIN Alternate;
+              .px2font(16);
             }
             .cardBodyItemValue2 {
               margin-left: 8px;
               color: #37f8c0;
-              .px2font(16);
               font-family: DIN Alternate;
+              .px2font(16);
             }
           }
         }
@@ -920,7 +930,7 @@
             .leftIndex {
               position: absolute;
               left: 6px;
-              font-size: 12px;
+              font-size: 11px;
             }
           }
           .headerIcon {

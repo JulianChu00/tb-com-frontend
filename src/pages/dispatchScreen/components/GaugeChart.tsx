@@ -3,7 +3,7 @@
  * @Description: 仪表盘
  * @Autor: zsf
  * @Date: 2024-05-07 10:48:46
- * @LastEditTime: 2024-05-07 14:05:47
+ * @LastEditTime: 2024-06-03 09:43:02
  */
 import React, { useEffect, useRef } from 'react';
 import * as echarts from 'echarts';
@@ -19,11 +19,10 @@ export default function GaugeChart(props: any) {
       series: [
         {
           type: 'gauge',
-          center: ['50%', '50%'],
+          center: ['55%', '50%'],
           startAngle: 200,
           endAngle: -20,
           min: 0,
-          max: 60,
           radius: '100%',
           splitNumber: 12,
           itemStyle: {
@@ -95,7 +94,7 @@ export default function GaugeChart(props: any) {
             show: true,
             color: '#fff',
             offsetCenter: ['0', '70%'],
-            fontSize: 12,
+            fontSize: 11,
           },
           data: [data],
         },
@@ -109,7 +108,7 @@ export default function GaugeChart(props: any) {
     window.addEventListener('resize', resizeChart);
     // 清理函数，移除事件监听
     return () => window.removeEventListener('resize', resizeChart);
-  }, []);
+  }, [data]);
   const resizeChart = () => {
     if (chartInstance.current) {
       chartInstance.current.resize();

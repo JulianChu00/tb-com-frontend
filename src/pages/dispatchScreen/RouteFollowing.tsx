@@ -3,7 +3,7 @@
  * @Description:路线/班次跟踪
  * @Autor: zsf
  * @Date: 2024-04-22 16:11:14
- * @LastEditTime: 2024-05-11 08:19:27
+ * @LastEditTime: 2024-05-27 17:18:34
  */
 import React, { useEffect, useRef, useState } from 'react';
 import BoxHeader from './components/BoxHeader';
@@ -17,7 +17,7 @@ import moment from 'moment';
 let Timer;
 
 export default function RouteFollowing(props: any) {
-  const { dateRange, isOpenDatePanel } = props;
+  const { dateRange, isOpenDatePanel,refreshFlag } = props;
   const [dataList, setDataList] = useState([]);
   const [sortType, setSortType] = useState('vehicleCount'); //排序类型
   const [loading, setLoading] = useState(true); //数据加载
@@ -49,10 +49,10 @@ export default function RouteFollowing(props: any) {
     });
   };
   useEffect(() => {
-    if (!isOpenDatePanel) {
+    if (!isOpenDatePanel||refreshFlag) {
       queryData(sortType);
     }
-  }, [dateRange, isOpenDatePanel]);
+  }, [dateRange, isOpenDatePanel,refreshFlag]);
   useEffect(() => {
     return () => {
       clearInterval(Timer);

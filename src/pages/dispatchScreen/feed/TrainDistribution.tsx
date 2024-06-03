@@ -3,38 +3,16 @@ import styles from './index.less';
 import BoxHeader from '../components/BoxHeader';
 import * as echarts from 'echarts';
 import { money2Thousandth } from '@/utils/utils';
-var data = [
-  {
-    name: '中央',
-    value: 456,
-  },
-  {
-    name: '自治区',
-    value: 231,
-  },
-  {
-    name: '盟市',
-    value: 121,
-  },
-  {
-    name: '旗县区',
-    value: 45,
-  },
-  {
-    name: '整合资金',
-    value: 154,
-  },
-  {
-    name: '其他',
-    value: 67,
-  },
-];
-export default function TrainDistribution() {
+import { Loading } from '@/components/Loading';
+import { commonTooltip } from '../common';
+
+export default function TrainDistribution(props: any) {
+  const { trainNumList, loading } = props;
+  const dataList = trainNumList?.list || [];
   const trainDistributionRef = useRef(null);
   const chartInstance = useRef(null);
   const initCharts = () => {
     chartInstance.current = echarts.init(trainDistributionRef.current);
-
     const option = {
       color: [
         '#FF6B6B',
@@ -48,7 +26,7 @@ export default function TrainDistribution() {
         '#FFDF38',
       ],
       title: {
-        text: money2Thousandth(7789),
+        text: money2Thousandth(trainNumList?.total || 0),
         textStyle: {
           color: '#f2f2f2',
           fontSize: 24,
@@ -63,13 +41,23 @@ export default function TrainDistribution() {
         right: '10%',
       },
       tooltip: {
-        trigger: 'item',
-        formatter: '{b}<br/> {c}亿元  ({d}%)',
+        show: true,
+        padding: 0,
+        backgroundColor: 'rgba(0, 25, 52, 0.5)',
+        borderColor: '#0071D1',
+        borderWidth: 0,
+        textStyle: {
+          color: '#fff',
+        },
+        formatter: (params: any) => {
+          return commonTooltip(params);
+        },
       },
 
       series: [
         // 主要展示层的
         {
+          name: '车次分布',
           radius: ['37%', '60%'],
           center: ['50%', '50%'],
           type: 'pie',
@@ -80,17 +68,18 @@ export default function TrainDistribution() {
           labelLine: {
             normal: {
               show: true,
-              length: 15,
-              length2: 30,
+              length: 5,
+              length2: 15,
             },
             emphasis: {
               show: true,
             },
           },
-          data: data,
+          data: dataList,
         },
         // 边框的设置
         {
+          name: '车次分布',
           radius: ['30%', '32%'],
           center: ['50%', '50%'],
           type: 'pie',
@@ -129,11 +118,13 @@ export default function TrainDistribution() {
     option && chartInstance.current.setOption(option);
   };
   useEffect(() => {
-    initCharts();
+    if (!loading) {
+      initCharts();
+    }
     window.addEventListener('resize', resizeChart);
     // 清理函数，移除事件监听
     return () => window.removeEventListener('resize', resizeChart);
-  }, []);
+  }, [dataList, loading]);
   const resizeChart = () => {
     if (chartInstance.current) {
       chartInstance.current.resize();
@@ -142,7 +133,13 @@ export default function TrainDistribution() {
   return (
     <div className={styles.feedLeftTopContent}>
       <BoxHeader title="车次分布" />
-      <div className={styles.feedLeftTopWarp} ref={trainDistributionRef}></div>
+      {loading ? (
+        <div className={styles.feedLeftTopWarp}>
+          <Loading show={loading} tip="加载中" />
+        </div>
+      ) : (
+        <div className={styles.feedLeftTopWarp} ref={trainDistributionRef}></div>
+      )}
     </div>
   );
 }
