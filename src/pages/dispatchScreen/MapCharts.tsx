@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-05-28 17:11:25
+ * @LastEditTime: 2024-06-03 17:08:10
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -32,6 +32,7 @@ import {
   getWayBillByFeedFactory,
   getBreedingUnitLocation,
   getWayBillByBreedingUnit,
+  getCarLocationList
 } from '@/services/Screen';
 import AmapCharts from './AmapCharts';
 import classNames from 'classnames';
@@ -130,6 +131,7 @@ function MapCharts(props: any) {
     queryTopCard();
     queryFeedFactory();
     queryBreedingUnitLocation();
+    // queryCarLocationList()
   };
   // 查询饲料厂地址
   const queryFeedFactory = () => {
@@ -162,6 +164,15 @@ function MapCharts(props: any) {
         });
         setPigFactory(pigFactory);
         setPigFactoryPoint(pigFactory);
+      }
+    });
+  };
+
+  // 车辆数据
+  const queryCarLocationList = () => {
+    getCarLocationList({}).then((res: any) => {
+      if (res.code === 200) {
+      console.log(res.data,'sdsds')
       }
     });
   };
@@ -803,8 +814,8 @@ function MapCharts(props: any) {
           <span>异常车辆({anbormalCarList.length})</span>
         </div>
       </div>
-      {/* 地图猪场 饲料厂 车辆图例 */}
-      <div
+      {/* 地图猪场 饲料厂 车辆图例 -p2级别 暂时不做 */}
+      {/* <div
         className={classNames({
           [styles.carLegendWarp]: true,
           [styles.carLegendWarp1]: isShowRight,
@@ -824,7 +835,7 @@ function MapCharts(props: any) {
             </div>
           );
         })}
-      </div>
+      </div> */}
       <CarNodeData
         isShowBottom={isShowBottom}
         dateRange={dateRange}

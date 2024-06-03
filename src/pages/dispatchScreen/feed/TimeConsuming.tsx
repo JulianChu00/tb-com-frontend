@@ -4,6 +4,7 @@ import BoxHeader from '../components/BoxHeader';
 import * as echarts from 'echarts';
 import { money2Thousandth } from '@/utils/utils';
 import { Loading } from '@/components/Loading';
+import { commonTooltip } from '../common';
 export default function TimeConsuming(props: any) {
   const { avgTimePerOrderList, loading } = props;
   const dataList = avgTimePerOrderList?.list || [];
@@ -27,6 +28,26 @@ export default function TimeConsuming(props: any) {
         top: '2%',
         right: 65,
         containLabel: true,
+      },
+      tooltip: {
+        show: true,
+        padding: 0,
+        backgroundColor: 'rgba(0, 25, 52, 0.5)',
+        borderColor: '#0071D1',
+        borderWidth: 0,
+        textStyle: {
+          color: '#fff',
+        },
+        formatter: (params: any) => {
+          const newParams = {
+            data: {
+              name: params.name,
+              value: params.value,
+            },
+            seriesName: params.seriesName,
+          };
+          return commonTooltip(newParams);
+        },
       },
       xAxis: {
         splitLine: {
@@ -60,6 +81,7 @@ export default function TimeConsuming(props: any) {
       },
       series: [
         {
+          name: '每单平均耗时(分钟)',
           // 分隔
           type: 'pictorialBar',
           itemStyle: {
@@ -75,14 +97,15 @@ export default function TimeConsuming(props: any) {
           symbolSize: [6, 12],
           symbolPosition: 'start',
           symbolOffset: [0, 0],
-          z: 0,
           zlevel: 1,
           data: data1,
+          z: 2,
         },
         {
+          name: '每单平均耗时(分钟)',
           type: 'bar',
           barGap: '-100%',
-          silent: true,
+
           barMaxWidth: 12,
           itemStyle: {
             normal: {
@@ -101,8 +124,8 @@ export default function TimeConsuming(props: any) {
               },
             },
           },
-          z: -12,
           data: data2,
+          z: 0,
         },
       ],
     };

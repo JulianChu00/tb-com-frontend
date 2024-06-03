@@ -4,6 +4,7 @@ import BoxHeader from '../components/BoxHeader';
 import * as echarts from 'echarts';
 import { money2Thousandth } from '@/utils/utils';
 import { Loading } from '@/components/Loading';
+import { commonTooltip } from '../common';
 
 export default function TrainDistribution(props: any) {
   const { trainNumList, loading } = props;
@@ -40,13 +41,23 @@ export default function TrainDistribution(props: any) {
         right: '10%',
       },
       tooltip: {
-        trigger: 'item',
-        formatter: '{b}<br/> {c}亿元  ({d}%)',
+        show: true,
+        padding: 0,
+        backgroundColor: 'rgba(0, 25, 52, 0.5)',
+        borderColor: '#0071D1',
+        borderWidth: 0,
+        textStyle: {
+          color: '#fff',
+        },
+        formatter: (params: any) => {
+          return commonTooltip(params);
+        },
       },
 
       series: [
         // 主要展示层的
         {
+          name: '车次分布',
           radius: ['37%', '60%'],
           center: ['50%', '50%'],
           type: 'pie',
@@ -68,6 +79,7 @@ export default function TrainDistribution(props: any) {
         },
         // 边框的设置
         {
+          name: '车次分布',
           radius: ['30%', '32%'],
           center: ['50%', '50%'],
           type: 'pie',

@@ -3,7 +3,7 @@
  * @Description: 饲料大屏首页
  * @Autor: zsf
  * @Date: 2024-05-06 10:15:50
- * @LastEditTime: 2024-05-31 16:29:23
+ * @LastEditTime: 2024-06-03 17:04:17
  */
 import React, { useEffect, useState } from 'react';
 import _ from 'lodash';
@@ -36,6 +36,8 @@ import {
   getLoadingRate,
   getAvgCostPerNum,
   getTransDeathRate,
+  getFoodRouteRanking,
+  getFoodCustomerReceiptRanking,
 } from '@/services/Screen';
 import { typeList } from '../common';
 import moment from 'moment';
@@ -108,7 +110,12 @@ export default function Index(props: any) {
   const [transDeathRateLoading, setTransDeathRateLoading] = useState(true);
   // 装载率-按大区
   const [loadingRateList, setLoadingRateList] = useState<ListType>({ ...LIST_TYPE });
-
+  // 常跑路线
+  const [foodRouteList, setFoodRouteList] = useState([]);
+  const [foodRouteLoading, setFoodRouteLoading] = useState(true);
+  // 客户签收排名
+  const [customerRankingList, setCustomerRankingList] = useState([]);
+  const [customerRankingLoading, setCustomerRankingLoading] = useState(true);
   const getParams = () => {
     const params = {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
@@ -195,7 +202,7 @@ export default function Index(props: any) {
           setLoadingRateList({ ...LIST_TYPE });
         }
       });
-    } else {
+    } else if (activeTab === 'feed') {
       // 及时率
       getTimeLinesRate(params).then((res: any) => {
         if (res.code === 200) {
@@ -204,10 +211,51 @@ export default function Index(props: any) {
           setTimeLinesRateData({ ...DATA_TYPE });
         }
       });
+    } else {
+      // 食品暂无及时率
+      setTimeLinesRateData({ ...DATA_TYPE });
     }
   };
+
+  // 常跑路线
+  const queryFoodRouteRanking = () => {
+    const params = getParams();
+    setFoodRouteLoading(true);
+    getFoodRouteRanking(params).then((res: any) => {
+      if (res.code === 200) {
+        setFoodRouteList(res.data);
+        setFoodRouteLoading(false);
+      } else {
+        setFoodRouteList([]);
+        setFoodRouteLoading(false);
+      }
+    });
+  };
+  // 客户签收排名
+  const queryFoodCustomerReceiptRanking = () => {
+    const params = getParams();
+    setCustomerRankingLoading(true);
+    getFoodCustomerReceiptRanking(params).then((res: any) => {
+      if (res.code === 200) {
+        setCustomerRankingList(res.data);
+        setCustomerRankingLoading(false);
+      } else {
+        setCustomerRankingList([]);
+        setCustomerRankingLoading(false);
+      }
+    });
+  };
+
   // 运费总金额
   const queryTotalFreightAmount = () => {
+    // 食品
+    if (activeTab === 'food') {
+      setFreightAmountList({
+        total: 0,
+        list: [],
+      });
+      return;
+    }
     const params = getParams();
     setFreightLoading(true);
 
@@ -256,7 +304,7 @@ export default function Index(props: any) {
       }
     });
   };
-  // 车次分布
+  // 重车平均运距
   const queryAvgMileage = () => {
     const params = getParams();
     setAvgMileageLoading(true);
@@ -282,12 +330,19 @@ export default function Index(props: any) {
   };
   // 吨均运输成本（头均运输成本）
   const queryAvgCostPerTon = () => {
+    // 食品
+    if (activeTab === 'food') {
+      setAvgCostPerTonList({
+        total: {},
+        list: [],
+      });
+      return;
+    }
     const params = getParams();
     const { bizType, ...rest } = params;
     const formUrlMap = {
       feed: getAvgCostPerTon,
       pig: getAvgCostPerNum,
-      food: getAvgCostPerNum,
     };
     setAvgCostPerTonLoading(true);
     formUrlMap[activeTab](rest).then((res: any) => {
@@ -306,7 +361,7 @@ export default function Index(props: any) {
         });
         setAvgCostPerTonLoading(false);
       } else {
-        setAvgCostPerTonList({});
+        setAvgCostPerTonList({ ...LIST_ObjTYPE });
         setAvgCostPerTonLoading(false);
       }
     });
@@ -363,6 +418,14 @@ export default function Index(props: any) {
   };
   // 途亡率
   const queryTransDeathRate = () => {
+    // 食品
+    if (activeTab === 'food') {
+      setTransDeathRateList({
+        total: 0,
+        list: [],
+      });
+      return;
+    }
     const params = getParams();
     setTransDeathRateLoading(true);
     getTransDeathRate(params).then((res: any) => {
@@ -391,16 +454,23 @@ export default function Index(props: any) {
     if (!isOpenDatePanel || refreshFlag) {
       queryCardData();
       queryTotalFreightAmount();
-      queryRegionTrainNum();
-      queryAvgMileage();
       queryAvgCostPerTon();
-      queryTransLossRate();
       // 饲料-每单平均用时
       if (activeTab === 'feed') {
         queryAvgTimePerOrder();
+        queryTransLossRate();
+        queryRegionTrainNum();
+        queryAvgMileage();
       } else if (activeTab === 'pig') {
         // 猪只-途亡率
         queryTransDeathRate();
+        queryTransLossRate();
+        queryRegionTrainNum();
+        queryAvgMileage();
+      } else if (activeTab === 'food') {
+        // 食品-常跑路线
+        queryFoodRouteRanking();
+        queryFoodCustomerReceiptRanking();
       }
     }
   }, [dateRange, isOpenDatePanel, refreshFlag, activeTab]);
@@ -413,7 +483,9 @@ export default function Index(props: any) {
     pig: (
       <RoadFatalityRate transDeathRateList={transDeathRateList} loading={transDeathRateLoading} />
     ),
-    food: <HaulDistanceSum />,
+    food: (
+      <HaulDistanceSum customerRankingList={customerRankingList} loading={customerRankingLoading} />
+    ),
   };
   const getListByName = (objData: any, name: string, label?: string) => {
     const new_list =
@@ -533,17 +605,24 @@ export default function Index(props: any) {
         <div className={styles.feedLeft}>
           <div className={styles.feedLeftTop}>
             {/* 运费总金额 */}
-            <GrossFreight freightAmountList={freightAmountList} loading={freightLoading} />
+            <GrossFreight
+              activeTab={activeTab}
+              freightAmountList={freightAmountList}
+              loading={freightLoading}
+            />
 
             {/* 饲料/猪只车次分布    食品-线路&班次准点率*/}
             {activeTab === 'food' ? (
-              <RouteRightRate />
+              <RouteRightRate foodRouteList={foodRouteList} loading={foodRouteLoading} />
             ) : (
               <TrainDistribution trainNumList={trainNumList} loading={trainLoading} />
             )}
             {/* 饲料、猪只--重车平均运距  食品-温度异常*/}
             {activeTab === 'food' ? (
-              <TemperatureAbnormal transDeathRateList={{ list: [], total: {} }} />
+              <TemperatureAbnormal
+                transDeathRateList={{ list: [], total: {} }}
+                activeTab={activeTab}
+              />
             ) : (
               <HeavyVehicles avgMileageList={avgMileageList} loading={avgMileageLoading} />
             )}
@@ -557,7 +636,11 @@ export default function Index(props: any) {
               loading={avgCostPerTonLoading}
             />
             {/* 途损率*/}
-            <RateLostHaulage transLossRateList={transLossRateList} loading={transLossRateLoading} />
+            <RateLostHaulage
+              activeTab={activeTab}
+              transLossRateList={transLossRateList}
+              loading={transLossRateLoading}
+            />
             {/* 饲料-每单平均耗时   猪只-总途亡率  食品-总运距*/}
             {lastComponent[activeTab]}
           </div>
@@ -565,7 +648,17 @@ export default function Index(props: any) {
         {/* 大区汇总 */}
         <RegionSum
           activeTab={activeTab}
-          dataList={activeTab === 'food' ? [] : getRegionSumData()}
+          dataList={
+            activeTab === 'food'
+              ? [
+                  {
+                    cardName: '车次统计',
+                    name: '全部',
+                    value: totalTrainData.cnt,
+                  },
+                ]
+              : getRegionSumData()
+          }
         />
       </div>
     </div>

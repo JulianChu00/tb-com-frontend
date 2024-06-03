@@ -3,7 +3,7 @@
  * @Description::
  * @Autor: zsf
  * @Date: 2024-04-24 10:27:07
- * @LastEditTime: 2024-05-30 14:30:15
+ * @LastEditTime: 2024-06-03 16:20:32
  */
 import 'echarts-extension-amap';
 import '@/global.less';
@@ -11,6 +11,7 @@ import '@/global.less';
 import _ from 'lodash';
 import { IMAGE_PATH } from '@/utils/common';
 import moment from 'moment';
+import { formatNumber, money2Thousandth } from '@/utils/utils';
 // 车牌号显示 苏A•12345
 // amap地图参数
 export const mapParams = {
@@ -179,10 +180,10 @@ export function vehicleTooltip(params: any) {
     Array.isArray(params.fromList) && params.fromList.length
       ? params.fromList
           .map((it) => {
-            const unloading_location=it.unloading_location?JSON.parse(it.unloading_location):''
+            const location_flag = it.location_flag; //0是有定位的 1无定位
             return `<div>
   <img src="${IMAGE_PATH}/screen/point.png" style="width: 8px;margin-top:-3px ;margin-right:3px"/>
-  <span style="color:${unloading_location}?#fff:red">${it.unloading_farm_desc}</span>
+  <span style="color:${location_flag == 1 ? 'red' : '#fff'}">${it.unloading_farm_desc}</span>
   </div>`;
           })
           .join('')
@@ -437,3 +438,48 @@ export const setLinesData = (option: any, fromLineData: any, toLineData: any) =>
   }
   return series;
 };
+// 鼠标经过图表
+export function commonTooltip(params: any) {
+  const { data, seriesName } = params;
+  if (!data) return '';
+  let pointHtmlString = '';
+  if (Array.isArray(data)) {
+    pointHtmlString = data
+      .map((it) => {
+        const new_number = formatNumber(it.value);
+        const new_value = money2Thousandth(new_number) || new_number;
+        return `<div style="color:#fff;font-size:14px;">
+        <span>${it.name}：${new_value}</span>
+        <span>${it.value > 10000 ? '万' : ''}</span>
+      </div>`;
+      })
+      .join('');
+  } else {
+    const name = data.name || '-';
+    const value = data.value || '0';
+    const new_number = formatNumber(value);
+    const new_value = money2Thousandth(new_number) || new_number;
+    pointHtmlString = `<div style="color:#fff;font-size:14px;">
+    <span>${name}：${new_value}</span>
+    <span>${value > 10000 ? '万' : ''}</span>
+
+    </div>`;
+  }
+
+  let tipHtml = '';
+  tipHtml =
+    '<div style="backdrop-filter: blur(2.16px);background:rgba(0, 25, 52, 0.5);border:1px solid #0071D1;border-radius:8px;">' +
+    '<div style="display:flex;align-items:center;height:40px;padding-right: 5px;">' +
+    '<div style="width:4px;height:18px;background:#008AFF"></div>' +
+    '<div style="width:100%">' +
+    '<span style="margin-left:5px;color:#fff;font-size:16px;">' +
+    seriesName +
+    '</span>' +
+    '</div>' +
+    '</div>' +
+    '<div style="padding:0 10px 10px 10px;">' +
+    pointHtmlString +
+    '</div>' +
+    '</div>';
+  return tipHtml;
+}

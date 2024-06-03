@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-27 08:09:29
- * @LastEditTime: 2024-05-31 10:44:40
+ * @LastEditTime: 2024-06-03 10:50:39
  */
 import { apiPost, apiGet } from '@/utils/axiosFn';
 // 数据监控平台接口-全国
@@ -72,6 +72,10 @@ export const getBreedingUnitLocation = async (params: any) => {
 export const getWayBillByBreedingUnit = async (params: any) => {
   return await apiGet(`/logistics/bigPlatform/getWayBillByBreedingUnit`, params);
 };
+// 数据监控平台接口--车辆数据
+export const getCarLocationList = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatform/getCarLocationList`, params);
+};
 //***********************************饲料模块******************************//
 // 总车次
 export const getTotalTrainNum = async (params: any) => {
@@ -128,4 +132,12 @@ export const getTransDeathRate = async (params: any) => {
 // 每单平均耗时（分钟）
 export const getAvgTimePerOrder = async (params: any) => {
   return await apiGet(`/logistics/bigPlatformDetail/getAvgTimePerOrder`, params);
+};
+// 食品-常跑路线
+export const getFoodRouteRanking = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getFoodRouteRanking`, params);
+};
+// 食品-客户签收排名
+export const getFoodCustomerReceiptRanking = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getFoodCustomerReceiptRanking`, params);
 };

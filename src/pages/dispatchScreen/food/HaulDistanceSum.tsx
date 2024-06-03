@@ -1,9 +1,9 @@
 /*
  * @fileTile:
- * @Description: 食品-总运距
+ * @Description: 食品-客户签收排名
  * @Autor: zsf
  * @Date: 2024-05-07 14:13:53
- * @LastEditTime: 2024-05-29 14:41:56
+ * @LastEditTime: 2024-06-03 11:25:44
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from '../feed/index.less';
@@ -16,82 +16,11 @@ import _ from 'lodash';
 import { Loading } from '@/components/Loading';
 import { IMAGE_PATH } from '@/utils/common';
 
-export default function HaulDistanceSum() {
+export default function HaulDistanceSum(props:any) {
+  const {customerRankingList,loading}=props;
   const carouselRef = useRef(null);
-  const [loading, setLoading] = useState(false);
 
-  // 生成一个长度为15的数组
-  const dataList = [
-    {
-      id: 1,
-      carrierName: '客户1',
-      useTotal: 20000,
-      emptyTotal: 234,
-    },
-    {
-      id: 2,
-      carrierName: '客户2',
-      useTotal: 40000,
-      emptyTotal: 123,
-    },
-    {
-      id: 3,
-      carrierName: '客户3',
-      useTotal: 60000,
-      emptyTotal: 700,
-    },
-    {
-      id: 4,
-      carrierName: '客户四',
-      useTotal: 80000,
-      emptyTotal: 123,
-    },
-    {
-      id: 5,
-      carrierName: '客户5',
-      useTotal: 100000,
-      emptyTotal: 234,
-    },
-   
-    {
-      id: 6,
-      carrierName: '客户6',
-      useTotal: 20000,
-      emptyTotal: 123,
-    },
-    {
-      id: 7,
-      carrierName: '客户7',
-      useTotal: 40000,
-      emptyTotal: 234,
-    },
-   
-    {
-      id: 8,
-      carrierName: '客户8',
-      useTotal: 60000,
-      emptyTotal: 123,
-    },
-   
-    {
-      id: 9,
-      carrierName: '客户9',
-      useTotal: 80000,
-      emptyTotal: 234,
-    },
-   
-    {
-      id: 10,
-      carrierName: '客户10',
-      useTotal: 100000,
-      emptyTotal: 234,
-    },
-   
-   
-   
-   
-  ];
-  const newDataList = _.chunk(dataList, 10);
+  const newDataList = _.chunk(customerRankingList, 10);
   const nextCard = () => {
     carouselRef.current.next();
   };
@@ -113,7 +42,7 @@ export default function HaulDistanceSum() {
       </div>
       {loading ? (
         <div className={styles.carrierBoay}>
-          <Loading show={loading} tip="载入中" />
+          <Loading show={loading} tip="加载中" />
         </div>
       ) : (
         <div className={styles.carrierBoay}>
@@ -154,38 +83,38 @@ function DataCont(props: any) {
   }
   //   找出dataList对象中最大值
   let maxOnline = dataList.reduce((prev, current) =>
-    prev.useTotal > current.useTotal ? prev : current,
+    prev.recCnt > current.recCnt ? prev : current,
   );
   let maxFree = dataList.reduce((prev, current) =>
-    prev.emptyTotal > current.emptyTotal ? prev : current,
+    prev.undoCnt > current.undoCnt ? prev : current,
   );
 
   return (
     <div className={styles.customerWarp}>
       {dataList.map((item: any, index: number) => {
         // 满格按照整个左边的75%处理
-        const onlineWidth = (item.useTotal / maxOnline.useTotal) * 75;
-        const freeWidth = (item.emptyTotal / maxFree.emptyTotal) * 75;
+        const onlineWidth = (item.recCnt / maxOnline.recCnt) * 75;
+        const freeWidth = (item.undoCnt / maxFree.undoCnt) * 75;
         return (
           <div className={styles.carrierRow} key={index}>
             <div
               className={styles.carrierRowLeft}
-              style={{ justifyContent: item.useTotal ? 'end' : 'right' }}
+              style={{ justifyContent: item.recCnt ? 'end' : 'right' }}
             >
               <div className={styles.carrierRowNumber} style={{ width: 100 - onlineWidth + '%' }}>
-                {item.useTotal}
+                {item.recCnt}
               </div>
               <div
                 className={styles.onlineBar}
                 style={{
                   width: onlineWidth + '%',
-                  minWidth: item.useTotal ? '1%' : '0',
-                  display: item.useTotal ? 'block' : 'none',
+                  minWidth: item.recCnt ? '1%' : '0',
+                  display: item.recCnt ? 'block' : 'none',
                 }}
               ></div>
             </div>
-            <div className={styles.carrierRowMiddle} title={item.carrierName}>
-              {item.carrierName}
+            <div className={styles.carrierRowMiddle} title={item.customer_name}>
+              {item.customer_name}
             </div>
 
             <div className={styles.carrierRowRight}>
@@ -193,12 +122,12 @@ function DataCont(props: any) {
                 className={styles.onlineBar}
                 style={{
                   width: freeWidth + '%',
-                  minWidth: item.emptyTotal ? '1%' : '0',
-                  display: item.emptyTotal ? 'block' : 'none',
+                  minWidth: item.undoCnt ? '1%' : '0',
+                  display: item.undoCnt ? 'block' : 'none',
                 }}
               ></div>
               <div className={styles.carrierRowNumber} style={{ width: 100 - freeWidth + '%' }}>
-                {item.emptyTotal}
+                {item.undoCnt}
               </div>
             </div>
           </div>

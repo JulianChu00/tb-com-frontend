@@ -4,6 +4,7 @@ import BoxHeader from '../components/BoxHeader';
 import * as echarts from 'echarts';
 import { money2Thousandth } from '@/utils/utils';
 import { Loading } from '@/components/Loading';
+import { commonTooltip } from '../common';
 
 export default function HeavyVehicles(props: any) {
   const { avgMileageList, loading } = props;
@@ -30,12 +31,23 @@ export default function HeavyVehicles(props: any) {
         containLabel: true,
       },
       tooltip: {
-        trigger: 'axis',
-        axisPointer: {
-          type: 'none',
+        show: true,
+        padding: 0,
+        backgroundColor: 'rgba(0, 25, 52, 0.5)',
+        borderColor: '#0071D1',
+        borderWidth: 0,
+        textStyle: {
+          color: '#fff',
         },
-        formatter: function (params) {
-          return params[0].name + ' : ' + params[0].value;
+        formatter: (params: any) => {
+          const newParams = {
+            data: {
+              name: params.name,
+              value: params.value,
+            },
+            seriesName: params.seriesName,
+          };
+          return commonTooltip(newParams);
         },
       },
       xAxis: {
@@ -80,7 +92,7 @@ export default function HeavyVehicles(props: any) {
       ],
       series: [
         {
-          name: '值',
+          name: '重车平均运距(KM)',
           type: 'bar',
           zlevel: 1,
           barMaxWidth: 10,
@@ -102,9 +114,8 @@ export default function HeavyVehicles(props: any) {
           data: salvProValue,
         },
         {
-          name: '背景',
+          name: '重车平均运距(KM)',
           type: 'bar',
-
           barMaxWidth: 10,
           barGap: '-100%',
           data: salvProMax,

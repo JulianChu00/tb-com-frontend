@@ -3,13 +3,14 @@
  * @Description: 分类柱状图
  * @Autor: zsf
  * @Date: 2024-05-07 09:48:45
- * @LastEditTime: 2024-05-31 11:11:39
+ * @LastEditTime: 2024-06-03 16:21:09
  */
 import React, { useEffect, useRef } from 'react';
 import * as echarts from 'echarts';
+import { commonTooltip } from '../common';
 
 export default function ClassificationBarChart(props: any) {
-  const { dataList } = props;
+  const { dataList ,type} = props;
 
   const classificationBarChartRef = useRef(null);
   const chartInstance = useRef(null);
@@ -28,12 +29,25 @@ export default function ClassificationBarChart(props: any) {
         bottom: '30%',
       },
       tooltip: {
-        trigger: 'axis',
-        axisPointer: {
-          type: 'shadow',
-          textStyle: {
-            color: '#fff',
-          },
+        show: true,
+        padding: 0,
+        backgroundColor: 'rgba(0, 25, 52, 0.5)',
+        borderColor: '#0071D1',
+        borderWidth: 0,
+        textStyle: {
+          color: '#fff',
+        },
+        formatter: (params: any) => {
+          const newParams={
+            seriesName:params[0].name,
+            data:params.map((item)=>{
+              return {
+                name:item.seriesName,
+                value:item.value
+              }
+            })
+          }
+          return commonTooltip(newParams);
         },
       },
       legend: {
@@ -97,7 +111,7 @@ export default function ClassificationBarChart(props: any) {
 
       series: [
         {
-          name: '正常猪只',
+          name: type==='temp'?'正常':'正常猪只',
           type: 'bar',
           stack: '总量',
           barMaxWidth: 14,
@@ -114,7 +128,7 @@ export default function ClassificationBarChart(props: any) {
         },
 
         {
-          name: '途亡猪只',
+          name:  type==='temp'?'异常':'途亡猪只',
           type: 'bar',
           stack: '总量',
           barMaxWidth: 14,

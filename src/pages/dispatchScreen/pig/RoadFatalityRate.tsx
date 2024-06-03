@@ -3,7 +3,7 @@
  * @Description: 总途亡率
  * @Autor: zsf
  * @Date: 2024-05-07 10:12:23
- * @LastEditTime: 2024-05-31 15:18:04
+ * @LastEditTime: 2024-06-03 09:50:01
  */
 import React from 'react';
 import BoxHeader from '../components/BoxHeader';
@@ -61,7 +61,7 @@ export default function RoadFatalityRate(props: any) {
       </div>
       <div className={styles.transportationCostContent}>
         <Loading show={loading} tip="加载中" />
-        <ClassificationBarChart dataList={transDeathRateList?.list || []} />
+        <ClassificationBarChart dataList={transDeathRateList?.list || []} type='death'/>
       </div>
     </div>
   );

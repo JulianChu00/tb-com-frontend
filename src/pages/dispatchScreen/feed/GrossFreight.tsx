@@ -3,7 +3,7 @@
  * @Description: 运费总金额
  * @Autor: zsf
  * @Date: 2024-05-06 13:43:24
- * @LastEditTime: 2024-05-31 15:27:33
+ * @LastEditTime: 2024-06-03 15:30:36
  */
 import React, { useEffect, useRef } from 'react';
 import styles from './index.less';
@@ -11,9 +11,10 @@ import BoxHeader from '../components/BoxHeader';
 import * as echarts from 'echarts';
 import { formatNumber, money2Thousandth } from '@/utils/utils';
 import { Loading } from '@/components/Loading';
+import { commonTooltip } from '../common';
 
 export default function GrossFreight(props: any) {
-  const { freightAmountList, loading } = props;
+  const { freightAmountList, loading, activeTab } = props;
   const new_number = formatNumber(freightAmountList?.total || 0);
   const dataList = freightAmountList?.list || [];
 
@@ -32,6 +33,7 @@ export default function GrossFreight(props: any) {
     '#00FFBF',
   ];
   const initCharts = () => {
+    if (!dataList.length) return;
     chartInstance.current = echarts.init(grossFreightRef.current);
 
     const option = {
@@ -48,11 +50,17 @@ export default function GrossFreight(props: any) {
       },
       tooltip: {
         show: true,
-        // backgroundColor: '#0071D1',
-        // borderColor: '#0071D1',
-        // textStyle: {
-        //   color: '#fff',
-        // },
+        padding: 0,
+        backgroundColor: 'rgba(0, 25, 52, 0.5)',
+        borderColor: '#0071D1',
+        borderWidth: 0,
+        textStyle: {
+          color: '#fff',
+        },
+        formatter: (params: any) => {
+          return commonTooltip(params);
+        },
+    
       },
       legend: {
         // show: false,
@@ -129,20 +137,34 @@ export default function GrossFreight(props: any) {
   return (
     <div className={styles.feedLeftTopContent}>
       <BoxHeader title="运费总金额(元)" />
-      {loading ? (
-        <div className={styles.feedLeftTopWarp}>
-          <Loading show={loading} tip="加载中" />
-        </div>
+      {activeTab === 'food' ? (
+        <div className={styles.feedLeftTopWarpNodata}>敬请期待</div>
       ) : (
-        <div className={styles.feedLeftTopWarp} ref={grossFreightRef}></div>
+        <>
+          {loading ? (
+            <div className={styles.feedLeftTopWarp}>
+              <Loading show={loading} tip="加载中" />
+            </div>
+          ) : (
+            <div className={styles.feedLeftTopWarp} ref={grossFreightRef}></div>
+          )}
+          {new_number ? (
+            <div className={styles.pieTitle}>
+              总金额：
+              <span className={styles.pieTitleNum}>
+                {money2Thousandth(new_number) || new_number}
+                {freightAmountList?.total > 10000 ? (
+                  <span className={styles.pieTitleUnit}>万</span>
+                ) : (
+                  ''
+                )}
+              </span>
+            </div>
+          ) : (
+            ''
+          )}
+        </>
       )}
-      <div className={styles.pieTitle}>
-        总金额：
-        <span className={styles.pieTitleNum}>
-          {money2Thousandth(new_number) || new_number}
-          {freightAmountList?.total > 10000 ? <span className={styles.pieTitleUnit}>万</span> : ''}
-        </span>
-      </div>
     </div>
   );
 }

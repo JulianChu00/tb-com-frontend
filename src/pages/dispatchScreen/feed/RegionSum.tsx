@@ -3,7 +3,7 @@
  * @Description: 大区汇总
  * @Autor: zsf
  * @Date: 2024-05-07 08:56:04
- * @LastEditTime: 2024-05-31 16:31:27
+ * @LastEditTime: 2024-06-03 15:03:36
  */
 import React, { useState, useEffect } from 'react';
 import BoxHeader from '../components/BoxHeader';
@@ -113,7 +113,7 @@ export default function RegionSum(props: any) {
   const [currentDept, setCurrentDept] = useState(''); //当前选中的大区
   const [dataListFeed, setDataListFeed] = useState([]); //显示列表-饲料
   const [dataListPig, setDataListPig] = useState([]); //显示列表-生猪
-  const [dataListFood, setDataListFood] = useState(defaultListFood); //显示列表-食品
+  const [dataListFood, setDataListFood] = useState([]); //显示列表-食品
 
   useEffect(() => {
     const dataListMap = {
@@ -130,12 +130,8 @@ export default function RegionSum(props: any) {
           value: current?.value || 0,
         };
       });
-      if(activeTab==='food'){
-        dataListMap[activeTab](defaultListFood);
+      dataListMap[activeTab](newData);
 
-      }else{
-        dataListMap[activeTab](newData);
-      }
     }
   }, [dataList]);
 
@@ -165,7 +161,8 @@ export default function RegionSum(props: any) {
   return (
     <div className={styles.feedRight}>
       <BoxHeader
-        title={`大区汇总(${currentDate}更新)`}
+        // title={`大区汇总(${currentDate}更新)`}
+        title={`大区汇总`}
         currentDept={currentDept}
         setCurrentDept={setCurrentDept}
         queryData={queryData}

@@ -3,7 +3,7 @@
  * @Description: 吨均运输成本
  * @Autor: zsf
  * @Date: 2024-05-06 15:25:28
- * @LastEditTime: 2024-05-31 10:37:14
+ * @LastEditTime: 2024-06-03 15:47:47
  */
 import React, { useEffect, useRef } from 'react';
 import styles from './index.less';
@@ -13,6 +13,12 @@ import { money2Thousandth } from '@/utils/utils';
 import _ from 'lodash';
 import { ArrowDownOutlined, ArrowUpOutlined } from '@ant-design/icons';
 import { Loading } from '@/components/Loading';
+import { commonTooltip } from '../common';
+const titleMap = {
+  feed: '吨均运输成本(元)',
+  pig: '头均运输成本(元)',
+  food: '运输成本',
+};
 export default function TransportationCost(props: any) {
   const { activeTab, avgCostPerTonList, queryAvgCostPerTon, loading } = props;
   const dataList = avgCostPerTonList?.list || [];
@@ -23,6 +29,7 @@ export default function TransportationCost(props: any) {
   const chartInstance = useRef(null);
 
   const initCharts = () => {
+    if (!dataList.length) return;
     chartInstance.current = echarts.init(transportationCostRef.current);
 
     const option = {
@@ -33,7 +40,24 @@ export default function TransportationCost(props: any) {
         bottom: '20%',
       },
       tooltip: {
-        trigger: 'item',
+        show: true,
+        padding: 0,
+        backgroundColor: 'rgba(0, 25, 52, 0.5)',
+        borderColor: '#0071D1',
+        borderWidth: 0,
+        textStyle: {
+          color: '#fff',
+        },
+        formatter: (params: any) => {
+          const newParams = {
+            data: {
+              name: params.name,
+              value: params.value,
+            },
+            seriesName: params.seriesName,
+          };
+          return commonTooltip(newParams);
+        },
       },
       xAxis: [
         {
@@ -75,6 +99,7 @@ export default function TransportationCost(props: any) {
       ],
       series: [
         {
+          name: titleMap[activeTab],
           type: 'bar',
           data: dataList,
           barWidth: '20px',
@@ -125,55 +150,56 @@ export default function TransportationCost(props: any) {
   const queryData = () => {
     queryAvgCostPerTon();
   };
-  const titleMap = {
-    feed: '吨均运输成本(元)',
-    pig: '头均运输成本(元)',
-    food: '运输成本',
-  };
+
   const radioM = _.get(avgCostPerTonList, 'total.radioM', 0);
   const radioY = _.get(avgCostPerTonList, 'total.radioY', 0);
   return (
     <div className={styles.feedLeftTopContent}>
       <BoxHeader title={`${titleMap[activeTab]}`} queryData={queryData} />
-
-      <div className={styles.transportationCostTitle}>
-        <div>
-          <span>{titleMap[activeTab]}：</span>
-          <span className={styles.transportationCostValue}>
-            {_.get(avgCostPerTonList, 'total.unitprice', 0)}
-          </span>
-        </div>
-        <div className={styles.cardBottom}>
-          <div>
-            <span className={styles.bottomLabel}>环比 </span>
-            <span className={styles.numberNormal}>
-              {_.get(avgCostPerTonList, 'total.unitpriceM', 0)}
-            </span>
-            <span className={radioM > 0 ? styles.numberUp : styles.numberDown}>
-              {radioM > 0 ? '+' : ''}
-              {radioM}
-              {radioM > 0 ? <ArrowUpOutlined /> : radioM < 0 ? <ArrowDownOutlined /> : ''}
-            </span>
-          </div>
-          <div>
-            <span className={styles.bottomLabel}>同比 </span>
-            <span className={styles.numberNormal}>
-              {_.get(avgCostPerTonList, 'total.unitpriceY', 0)}
-            </span>
-            <span className={radioY ? styles.numberUp : styles.numberDown}>
-              {radioY > 0 ? '+' : ''}
-              {radioY}
-              {radioY > 0 ? <ArrowUpOutlined /> : radioY < 0 ? <ArrowDownOutlined /> : ''}
-            </span>
-          </div>
-        </div>
-      </div>
-      {loading ? (
-        <div className={styles.transportationCostContent}>
-          <Loading show={loading} tip="加载中" />
-        </div>
+      {activeTab === 'food' ? (
+        <div className={styles.feedLeftTopWarpNodata}>敬请期待</div>
       ) : (
-        <div className={styles.transportationCostContent} ref={transportationCostRef}></div>
+        <>
+          <div className={styles.transportationCostTitle}>
+            <div>
+              <span>{titleMap[activeTab]}：</span>
+              <span className={styles.transportationCostValue}>
+                {_.get(avgCostPerTonList, 'total.unitprice', 0)}
+              </span>
+            </div>
+            <div className={styles.cardBottom}>
+              <div>
+                <span className={styles.bottomLabel}>环比 </span>
+                <span className={styles.numberNormal}>
+                  {_.get(avgCostPerTonList, 'total.unitpriceM', 0)}
+                </span>
+                <span className={radioM > 0 ? styles.numberUp : styles.numberDown}>
+                  {radioM > 0 ? '+' : ''}
+                  {radioM}
+                  {radioM > 0 ? <ArrowUpOutlined /> : radioM < 0 ? <ArrowDownOutlined /> : ''}
+                </span>
+              </div>
+              <div>
+                <span className={styles.bottomLabel}>同比 </span>
+                <span className={styles.numberNormal}>
+                  {_.get(avgCostPerTonList, 'total.unitpriceY', 0)}
+                </span>
+                <span className={radioY ? styles.numberUp : styles.numberDown}>
+                  {radioY > 0 ? '+' : ''}
+                  {radioY}
+                  {radioY > 0 ? <ArrowUpOutlined /> : radioY < 0 ? <ArrowDownOutlined /> : ''}
+                </span>
+              </div>
+            </div>
+          </div>
+          {loading ? (
+            <div className={styles.transportationCostContent}>
+              <Loading show={loading} tip="加载中" />
+            </div>
+          ) : (
+            <div className={styles.transportationCostContent} ref={transportationCostRef}></div>
+          )}
+        </>
       )}
     </div>
   );

@@ -1,13 +1,15 @@
 @import url(../../../global.less);
 @import url(../../commonStyle.less);
 @boxHeaderHeight: (40/1080) * 100vh;
+@headerHeight: (80/1080) * 100vh;
+
 .numberUnit {
   .px2font(16);
   padding-left: 5px;
 }
 .feedIndex {
   width: 100%;
-  height: calc(100% - 80px);
+  height: calc(100% - @headerHeight);
   .cardContainer {
     display: flex;
     justify-content: space-between;
@@ -49,8 +51,9 @@
         }
         .topCardLeft {
           text-align: center;
-          .leftImg {
-            .px2vw(width, 66);
+          .px2vw(width, 82);
+          & > img {
+            width: 100%;
           }
         }
         .topCardRight {
@@ -288,6 +291,10 @@
                     padding-bottom: 3px;
                     color: rgba(255, 255, 255, 0.8);
                     font-size: 12px;
+                    .startName {
+                      .px2vw(max-width, 170);
+                      .overFlowEllipsis();
+                    }
                     .dividerWarp {
                       position: relative;
                       width: 30px;
@@ -351,6 +358,14 @@
           }
           .heavyVehiclesContent {
             height: calc(100% - 80px);
+          }
+          .feedLeftTopWarpNodata {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: calc(100% - 40px);
+            color: #07eeff;
+            font-size: 16px;
           }
           .feedLeftTopWarp {
             display: flex;
