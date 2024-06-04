@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2024-04-22 09:55:39
- * @LastEditTime: 2024-05-31 08:39:56
+ * @LastEditTime: 2024-06-04 11:02:48
  */
 @import url(../../global.less);
 @import url(../commonStyle.less);
@@ -291,16 +291,23 @@
         transition: all 0.3s;
         .px2vw(right, 490);
         .px2vw(left, 490);
+        .bottomRowWarpPd1{
+          padding: 20px 24px 0 24px;
+
+        }
+        .bottomRowWarpPd2{
+          padding: 20px 50px 0 50px;
+
+        }
         .bottomRowWarp {
           display: flex;
           align-items: center;
           justify-content: space-around;
-          padding: 20px 24px 0 24px;
           .bottomColItem {
             position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: space-evenly;
+            // display: flex;
+            // align-items: center;
+            // justify-content: space-evenly;
             color: #e8e8e8;
             .bottomColItemImg {
               .px2vw(width,40);
@@ -439,7 +446,7 @@
         .px2vw(right, 490);
       }
       .carLegendWarp {
-        z-index: 10;
+        z-index: 11;
         color: #fff;
         .legendRow {
           display: flex;

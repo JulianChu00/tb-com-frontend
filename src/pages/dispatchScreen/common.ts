@@ -12,6 +12,24 @@ import _ from 'lodash';
 import { IMAGE_PATH } from '@/utils/common';
 import moment from 'moment';
 import { formatNumber, money2Thousandth } from '@/utils/utils';
+// 车辆过滤类型
+export const mapLegendMap = [
+  {
+    key: '猪只',
+    icon: `${IMAGE_PATH}/screen/zhuzhi02.png`,
+    iconSelect: `${IMAGE_PATH}/screen/zhuzhi01.png`,
+  },
+  {
+    key: '饲料',
+    icon: `${IMAGE_PATH}/screen/siliao02.png`,
+    iconSelect: `${IMAGE_PATH}/screen/siliao01.png`,
+  },
+  {
+    key: '食品',
+    icon: `${IMAGE_PATH}/screen/shipin02.png`,
+    iconSelect: `${IMAGE_PATH}/screen/shipin01.png`,
+  },
+];
 // 车牌号显示 苏A•12345
 // amap地图参数
 export const mapParams = {

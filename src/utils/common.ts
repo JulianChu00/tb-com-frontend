@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-05-28 15:20:08
+ * @LastEditTime: 2024-06-04 14:24:55
  */
 import env from './env';
 import dingEnv from './dingEnv';
@@ -3116,7 +3116,7 @@ export const cardStatusColor = {
   正常: '#87d068',
   挂失: '#fbb581',
   注销: '#f50',
-  卡继承:'#2db7f5'
+  卡继承: '#2db7f5',
 };
 export const saleCompanyColor = {
   中石化: '#88cf65',
@@ -3819,7 +3819,7 @@ export const coldTransportDisplayColumnsZC = [
     description: '',
     exportTitle: '结算里程',
   },
-  
+
   {
     key: 'action',
     title: '操作',
@@ -3827,3 +3827,158 @@ export const coldTransportDisplayColumnsZC = [
     exportTitle: '操作',
   },
 ];
+// 食品结算单表头
+export const foodSettleDisplayColumns = [
+  {
+    key: 'rq',
+    title: '日期',
+    description: '',
+    exportTitle: '日期',
+  },
+  {
+    key: 'rq',
+    title: '工厂',
+    description: '',
+    exportTitle: '工厂',
+  },
+  {
+    key: 'rq',
+    title: '运单总数',
+    description: '',
+    exportTitle: '运单总数',
+  },
+  {
+    key: 'rq',
+    title: '司机运输已完成',
+    description: '',
+    exportTitle: '司机运输已完成',
+  },
+  {
+    key: 'rq',
+    title: '司机提交里程数',
+    description: '',
+    exportTitle: '司机提交里程数',
+  },
+  {
+    key: 'rq',
+    title: '调度已确认结算里程',
+    description: '',
+    exportTitle: '调度已确认结算里程',
+  },
+  {
+    key: 'rq',
+    title: '结算完成率',
+    description: '',
+    exportTitle: '结算完成率',
+  },
+  {
+    key: 'rq',
+    title: '承运商已确认',
+    description: '',
+    exportTitle: '承运商已确认',
+  },
+  {
+    key: 'rq',
+    title: '物流内勤已确认',
+    description: '',
+    exportTitle: '物流内勤已确认',
+  },
+  {
+    key: 'action',
+    title: '操作',
+    description: '',
+    exportTitle: '操作',
+  },
+];
+// 食品结算单详情
+export const foodSettleDetailDisplayColumns=[{
+  key: 'action',
+  title: '日期',
+  description: '',
+  exportTitle: '日期',
+},{
+  key: 'action',
+  title: '工厂',
+  description: '',
+  exportTitle: '工厂',
+},{
+  key: 'action',
+  title: '供应商',
+  description: '',
+  exportTitle: '供应商',
+},{
+  key: 'action',
+  title: '车牌号',
+  description: '',
+  exportTitle: '车牌号',
+},{
+  key: 'action',
+  title: '司机',
+  description: '',
+  exportTitle: '司机',
+},{
+  key: 'action',
+  title: '联系方式',
+  description: '',
+  exportTitle: '联系方式',
+},{
+  key: 'action',
+  title: '状态',
+  description: '',
+  exportTitle: '状态',
+},{
+  key: 'action',
+  title: '配送线路',
+  description: '',
+  exportTitle: '配送线路',
+},{
+  key: 'action',
+  title: '配送家数',
+  description: '',
+  exportTitle: '配送家数',
+},{
+  key: 'action',
+  title: '调度员',
+  description: '',
+  exportTitle: '调度员',
+},{
+  key: 'action',
+  title: '车型',
+  description: '',
+  exportTitle: '车型',
+},{
+  key: 'action',
+  title: '司机提交里程',
+  description: '',
+  exportTitle: '司机提交里程',
+},{
+  key: 'action',
+  title: '起始码表',
+  description: '',
+  exportTitle: '起始码表',
+},{
+  key: 'action',
+  title: '结束码表',
+  description: '',
+  exportTitle: '结束码表',
+},{
+  key: 'action',
+  title: '调度确认里程',
+  description: '',
+  exportTitle: '调度确认里程',
+},{
+  key: 'action',
+  title: '货物吨重',
+  description: '',
+  exportTitle: '货物吨重',
+},{
+  key: 'action',
+  title: '装载率',
+  description: '',
+  exportTitle: '装载率',
+},{
+  key: 'action',
+  title: '操作',
+  description: '',
+  exportTitle: '操作',
+},]

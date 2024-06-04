@@ -3,7 +3,7 @@
  * @Description: 常跑路线排名
  * @Autor: zsf
  * @Date: 2024-05-07 13:54:26
- * @LastEditTime: 2024-06-03 11:07:43
+ * @LastEditTime: 2024-06-04 14:47:04
  */
 import React, { useEffect, useRef } from 'react';
 import BoxHeader from '../components/BoxHeader';
@@ -21,7 +21,7 @@ export default function RouteRightRate(props: any) {
   const content1Dom = useRef(null);
   useEffect(() => {
     if (!foodRouteList.length) return;
-    // initTimer();
+    initTimer();
     return () => {
       clearInterval(Timer);
     };

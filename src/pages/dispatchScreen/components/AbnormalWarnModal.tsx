@@ -3,7 +3,7 @@
  * @Description:异常报警弹窗
  * @Autor: zsf
  * @Date: 2024-04-24 15:39:11
- * @LastEditTime: 2024-05-30 10:14:32
+ * @LastEditTime: 2024-06-04 15:46:18
  */
 import { CloseCircleFilled } from '@ant-design/icons';
 import React, { useRef, useState, useEffect } from 'react';
@@ -335,7 +335,9 @@ function AbnormalCard(props: any) {
           <i className={styles.rowPoint}></i>
           <span className={styles.rowLabel}>预警开始时间：</span>
           <span className={styles.rowValue}>
-            {data.alarmStartTime ? moment(data.alarmStartTime).format('YYYY-MM-DD HH:mm:ss') : ''}
+            {data.alarmStartTime
+              ? moment(data.alarmStartTime).format('YYYY-MM-DD HH:mm:ss')
+              : moment().format('YYYY-MM-DD HH:mm:ss')}
           </span>
         </div>
         {/* <div className={styles.dataItemRow}>
@@ -362,44 +364,65 @@ function AbnormalCard(props: any) {
           <i className={styles.rowPoint}></i>
           <span className={styles.rowLabel}>预警内容：</span>
           <span className={styles.rowValue} style={{ flex: 1 }}>
-            {data.alarmContent}
+            {data.type === '时效异常' ? '当前运输存在延迟送货风险，请注意' : data.alarmContent}
           </span>
         </div>
-        <div className={styles.dataItemRow}>
-          <i className={styles.rowPoint}></i>
-          <span className={styles.rowLabel}>内容详情：</span>
-          <span className={styles.rowValue} style={{ flex: 1 }}>
-            -
-          </span>
-        </div>
-        <div className={styles.dataItemRow}>
-          <i className={styles.rowPoint}></i>
-          <span className={styles.rowLabel}>期望时间：</span>
-          <span className={styles.rowValue} style={{ flex: 1 }}>
-            -
-          </span>
-        </div>
-        <div className={styles.dataItemRow}>
-          <i className={styles.rowPoint}></i>
-          <span className={styles.rowLabel}>装运单号：</span>
-          <span className={styles.rowValue} style={{ flex: 1 }}>
-            -
-          </span>
-        </div>
-        <div className={styles.dataItemRow}>
-          <i className={styles.rowPoint}></i>
-          <span className={styles.rowLabel}>销售单号：</span>
-          <span className={styles.rowValue} style={{ flex: 1 }}>
-            -
-          </span>
-        </div>
-        <div className={styles.dataItemRow}>
-          <i className={styles.rowPoint}></i>
-          <span className={styles.rowLabel}>当前位置：</span>
-          <span className={styles.rowValue} style={{ flex: 1 }}>
-            -
-          </span>
-        </div>
+        {data.type === '时效异常' ? (
+          <div className={styles.dataItemRow}>
+            <i className={styles.rowPoint}></i>
+            <span className={styles.rowLabel}>内容详情：</span>
+            <span className={styles.rowValue} style={{ flex: 1 }}>
+              {data.customerName}
+            </span>
+          </div>
+        ) : (
+          ''
+        )}
+        {data.type === '时效异常' ? (
+          <div className={styles.dataItemRow}>
+            <i className={styles.rowPoint}></i>
+            <span className={styles.rowLabel}>期望时间：</span>
+            <span className={styles.rowValue} style={{ flex: 1 }}>
+              {data.orderTime}
+            </span>
+          </div>
+        ) : (
+          ''
+        )}
+        {data.type === '时效异常' ? (
+          <div className={styles.dataItemRow}>
+            <i className={styles.rowPoint}></i>
+            <span className={styles.rowLabel}>装运单号：</span>
+            <span className={styles.rowValue} style={{ flex: 1 }}>
+              {data.deliveryNo}
+            </span>
+          </div>
+        ) : (
+          ''
+        )}
+        {data.type === '时效异常' ? (
+          <div className={styles.dataItemRow}>
+            <i className={styles.rowPoint}></i>
+            <span className={styles.rowLabel}>销售单号：</span>
+            <span className={styles.rowValue} style={{ flex: 1 }}>
+              {data.salesNo}
+            </span>
+          </div>
+        ) : (
+          ''
+        )}
+        {data.type === '时效异常' ? (
+          <div className={styles.dataItemRow}>
+            <i className={styles.rowPoint}></i>
+            <span className={styles.rowLabel}>当前位置：</span>
+            <span className={styles.rowValue} style={{ flex: 1 }}>
+             {data.address}
+            </span>
+          </div>
+        ) : (
+          ''
+        )}
+
         {data.type === '时效异常' ? (
           ''
         ) : (

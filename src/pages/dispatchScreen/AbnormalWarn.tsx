@@ -3,7 +3,7 @@
  * @Description: 异常告警
  * @Autor: zsf
  * @Date: 2024-04-22 10:39:23
- * @LastEditTime: 2024-05-30 10:07:53
+ * @LastEditTime: 2024-06-04 16:26:42
  */
 import React, { useEffect, useState } from 'react';
 import { Space } from 'antd';
@@ -64,109 +64,19 @@ function AbnormalWarn(props: any) {
         upDateCarList(new_gpsAlarmsList);
 
         setLoading(false);
-        // queryDataDetail(res.data);
       } else {
         setLoading(false);
         setAbnormalData({});
       }
     });
   };
-  // 查询报警弹窗详情（也是地图异常车辆数据）
-  const queryDataDetail = (data: any) => {
-    getGpsAbnormalAlarmDetail({
-      realTimeStart: data.realTimeStart,
-      realTimeEnd: data.realTimeEnd,
-      // realTimeStart: '2024-05-10 11:00:00',
-      // realTimeEnd: '2024-05-13 11:30:00',
-    }).then((res: any) => {
-      if (res.code === 200) {
-        const {
-          abnormalParking,
-          abnormalTemp,
-          abnormalTimeliness,
-          deviceOffline,
-          routeOffset,
-          driverMap,
-        } = res.data;
 
-        const new_abnormalParking = abnormalParking.map((item: any) => {
-          return {
-            ...item,
-            driver: driverMap[item.vehicleNo],
-            type: '异常停车',
-          };
-        });
-        const new_abnormalTemp = abnormalTemp.map((item: any) => {
-          return {
-            ...item,
-            driver: driverMap[item.vehicleName],
-            type: '温度异常',
-            vehicleNo: item.vehicleName,
-            alarmStartTime: item.gpsTime,
-            alarmContent: `温度1【${item.temp1 || '-'}】,温度2【${
-              item.temp2 || '-'
-            }】,温度超出预设的温湿度上下限值或温度异常`,
-          };
-        });
-        const new_abnormalTimeliness = abnormalTimeliness.map((item: any) => {
-          return {
-            ...item,
-            driver: driverMap[item.plateNumber],
-            vehicleNo: item.plateNumber,
-            alarmContent: item.state,
-            alarmStartTime: item.updateTime,
-            type: '时效异常',
-          };
-        });
-        const new_deviceOffline = deviceOffline.map((item: any) => {
-          return {
-            ...item,
-            driver: driverMap[item.vehicleNo],
-            type: '设备离线',
-          };
-        });
-        const new_routeOffset = routeOffset.map((item: any) => {
-          return {
-            ...item,
-            driver: driverMap[item.vehicleNo],
-            type: '路线偏移',
-          };
-        });
-        const new_dataList = [
-          ...new_abnormalParking,
-          ...new_abnormalTemp,
-          ...new_abnormalTimeliness,
-          ...new_deviceOffline,
-          ...new_routeOffset,
-        ];
-        setInitDataList(new_dataList);
-
-        setDataNumber({
-          abnormalParking: abnormalParking.length,
-          abnormalTemp: abnormalTemp.length,
-          abnormalTimeliness: abnormalTimeliness.length,
-          deviceOffline: deviceOffline.length,
-          routeOffset: routeOffset.length,
-        });
-        setLoading(false);
-      } else {
-        setLoading(false);
-        setInitDataList([]);
-        setDataNumber({
-          abnormalParking: 0,
-          abnormalTemp: 0,
-          abnormalTimeliness: 0,
-          deviceOffline: 0,
-          routeOffset: 0,
-        });
-      }
-    });
-  };
   const upDateCarList = (dataList: any) => {
     dispatch({
       type: `${Name_Space}/updateState`,
       payload: {
         anbormalCarList: dataList,
+        initAnbormalCarList:dataList
       },
     });
   };

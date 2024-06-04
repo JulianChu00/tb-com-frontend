@@ -3,7 +3,7 @@
  * @Description:路线/班次跟踪
  * @Autor: zsf
  * @Date: 2024-04-22 16:11:14
- * @LastEditTime: 2024-05-27 17:18:34
+ * @LastEditTime: 2024-06-04 11:11:59
  */
 import React, { useEffect, useRef, useState } from 'react';
 import BoxHeader from './components/BoxHeader';
@@ -17,21 +17,23 @@ import moment from 'moment';
 let Timer;
 
 export default function RouteFollowing(props: any) {
-  const { dateRange, isOpenDatePanel,refreshFlag } = props;
+  const { dateRange, isOpenDatePanel, refreshFlag } = props;
   const [dataList, setDataList] = useState([]);
   const [sortType, setSortType] = useState('vehicleCount'); //排序类型
   const [loading, setLoading] = useState(true); //数据加载
   const dataContentDomRef = useRef(null);
   const content1Dom = useRef(null);
 
-  const queryData = (type: string) => {
-    clearInterval(Timer);
+  const queryData = (type?: string) => {
     setLoading(true);
     setDataList([]);
+    clearInterval(Timer);
+    Timer = null;
     const params = {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
-      sortType: type,
+      sortType,
+      bizType: type || '',
       limitSize: 20,
     };
     getRouteClassesStatistics(params).then((res: any) => {
@@ -49,18 +51,20 @@ export default function RouteFollowing(props: any) {
     });
   };
   useEffect(() => {
-    if (!isOpenDatePanel||refreshFlag) {
-      queryData(sortType);
+    if (!isOpenDatePanel || refreshFlag) {
+      queryData();
     }
-  }, [dateRange, isOpenDatePanel,refreshFlag]);
+  }, [dateRange, isOpenDatePanel, refreshFlag]);
   useEffect(() => {
     return () => {
       clearInterval(Timer);
+      Timer = null;
     };
   }, []);
   const initTimer = () => {
     dataContentDomRef.current.onmouseover = () => {
       clearInterval(Timer);
+      Timer = null;
     };
     dataContentDomRef.current.onmouseout = () => {
       Timer = setInterval(animation, 50);
@@ -69,7 +73,7 @@ export default function RouteFollowing(props: any) {
   };
 
   const animation = () => {
-    if (dataContentDomRef && content1Dom) {
+    if (dataContentDomRef && dataContentDomRef.current && content1Dom && content1Dom.current) {
       if (dataContentDomRef.current.scrollTop >= content1Dom.current.offsetHeight) {
         dataContentDomRef.current.scrollTop = 0;
       } else {

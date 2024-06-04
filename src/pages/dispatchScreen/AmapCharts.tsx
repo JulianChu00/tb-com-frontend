@@ -4,17 +4,25 @@ import * as echarts from 'echarts'; //全局引入 ，可按需引入
 import 'echarts-extension-amap';
 import styles from './index.less';
 import { IMAGE_PATH } from '@/utils/common';
-import { getLineData, setLinesData, trackTooltip, vehicleTooltip } from './common';
+import { getLineData, setLinesData, trackTooltip, vehicleTooltip, mapLegendMap } from './common';
 import { getWayBillByBreedingUnit, getWayBillByFeedFactory } from '@/services/Screen';
 import moment from 'moment';
 import { connect } from 'dva';
+const Name_Space = 'globalDva';
 
 let option = {};
 function AmapCharts(props: any) {
-  const { globalDva } = props;
-  const { anbormalCarList } = globalDva;
-
-  const { amapRouteSeries, amapCarSeries, AMapParams, feedFactory, pigFactory, dateRange } = props;
+  const { globalDva, dispatch } = props;
+  const { anbormalCarList, filterBiztype, initAnbormalCarList } = globalDva;
+  const {
+    amapRouteSeries,
+    amapCarSeries,
+    AMapParams,
+    feedFactory,
+    pigFactory,
+    carList,
+    dateRange,
+  } = props;
 
   const orderTypeDesc =
     Array.isArray(amapRouteSeries) && amapRouteSeries.length
@@ -29,7 +37,7 @@ function AmapCharts(props: any) {
     window.addEventListener('resize', resizeChart);
     // 清理函数，移除事件监听
     return () => window.removeEventListener('resize', resizeChart);
-  }, [amapRouteSeries]);
+  }, [amapRouteSeries, anbormalCarList]);
   //地图中心点
   const showCenter = () => {
     let defaultCenter = [117.2461, 32.0361];
@@ -297,6 +305,28 @@ function AmapCharts(props: any) {
           },
           data: amapCarSeries,
         },
+        {
+          name: '车牌号',
+          type: 'scatter', //猪场
+          coordinateSystem: 'amap',
+          hoverAnimation: true,
+          zlevel: 1,
+          itemStyle: {
+            opacity: 1, // 设置透明度为1（不透明）
+          },
+          label: {
+            show: true,
+            color: '#fff',
+            fontSize: 14,
+            backgroundColor: 'rgba(0, 25, 52, 0.7)',
+            borderRadius: 2,
+            padding: [3, 5],
+            formatter: (params: any) => {
+              return params.name;
+            },
+          },
+          data: carList,
+        },
       ],
     };
     chartInstance.current.setOption(option);
@@ -405,7 +435,53 @@ function AmapCharts(props: any) {
       chartInstance.current.resize();
     }
   };
+  const upDateFilterBiztype = (type: any) => {
+    dispatch({
+      type: `${Name_Space}/updateState`,
+      payload: {
+        filterBiztype: type,
+      },
+    });
+  };
 
-  return <div ref={amapChartRef} className={styles.AmapChartsContainer} id="amapCharts"></div>;
+  const upDateCarList = (dataList: any) => {
+    dispatch({
+      type: `${Name_Space}/updateState`,
+      payload: {
+        anbormalCarList: dataList,
+      },
+    });
+  };
+  // 点击类型过滤异常车辆
+  const handleClickLegend = (key: string) => {
+    // 点击已经选中的图标
+    if (filterBiztype === key) {
+      upDateCarList(initAnbormalCarList);
+      upDateFilterBiztype('');
+    } else {
+      upDateFilterBiztype(key);
+      const new_anbormalCarList = initAnbormalCarList.filter((it) => it.bizType === key);
+      upDateCarList(new_anbormalCarList);
+    }
+  };
+  return (
+    <div ref={amapChartRef} className={styles.AmapChartsContainer} id="amapCharts">
+      {/* 地图猪场 饲料厂 车辆图例  */}
+      <div className={styles.carLegendWarp}>
+        {mapLegendMap.map((item) => {
+          return (
+            <div
+              className={styles.legendRow}
+              onClick={() => {
+                handleClickLegend(item.key);
+              }}
+            >
+              <img src={item.key === filterBiztype ? item.iconSelect : item.icon} />
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
 }
 export default connect((state) => state)(AmapCharts);

@@ -3,7 +3,7 @@
  * @Description: 盒子标题
  * @Autor: zsf
  * @Date: 2024-04-19 10:47:03
- * @LastEditTime: 2024-05-31 10:06:15
+ * @LastEditTime: 2024-06-04 14:46:47
  */
 import React, { useEffect, useState } from 'react';
 import styles from './boxHeader.less';
@@ -26,7 +26,7 @@ export default function BoxHeader(props: any) {
     onClose,
     totalAlarmCount,
   } = props;
-  const regionTitle = `大区汇总(${currentDate}更新)`;
+  const regionTitle = `大区汇总`;
   const Component = {
     异常告警: <AbnormalAction queryData={queryData} totalAlarmCount={totalAlarmCount} />,
     // '路线/班次跟踪': (
@@ -48,7 +48,8 @@ export default function BoxHeader(props: any) {
     ),
     车辆运行情况: <BoxCollapse title={title} onClose={onClose} />,
     // 实时运单数据: <BoxCollapse title={title} onClose={onClose} />,
-    实时运单数据: <RealTime onClose={onClose} queryData={queryData} />,
+    实时运单数据: <RealTime onClose={onClose} queryData={queryData} type="realtime" />,
+    '路线/班次跟踪': <RealTime onClose={onClose} queryData={queryData} type="route" />,
     '物流可视化（各节点车辆数据）': <BoxCollapse title={title} onClose={onClose} />,
     运输成本: <TransportationCost onClose={onClose} queryData={queryData} />,
   };
@@ -178,7 +179,7 @@ function BoxCollapse(props: any) {
 
 // 实时数据
 function RealTime(props: any) {
-  const { queryData, onClose } = props;
+  const { queryData, onClose, type } = props;
   const [realTimeType, setRealTimeType] = useState('');
   const handleClick = (type: string) => {
     if (type === realTimeType) {
@@ -194,7 +195,8 @@ function RealTime(props: any) {
     <div>
       <div
         className={classNames({
-          [styles.realTimeTag1]: true,
+          [styles.realTimeTag1]: type === 'realtime',
+          [styles.routeTag1]: type === 'route',
           [styles.realTimeSelect]: realTimeType === '饲料',
         })}
         onClick={() => {
@@ -205,7 +207,8 @@ function RealTime(props: any) {
       </div>
       <div
         className={classNames({
-          [styles.realTimeTag2]: true,
+          [styles.realTimeTag2]: type === 'realtime',
+          [styles.routeTag2]: type === 'route',
           [styles.realTimeSelect]: realTimeType === '猪只',
         })}
         onClick={() => {
@@ -216,7 +219,8 @@ function RealTime(props: any) {
       </div>
       <div
         className={classNames({
-          [styles.realTimeTag3]: true,
+          [styles.realTimeTag3]: type === 'realtime',
+          [styles.routeTag3]: type === 'route',
           [styles.realTimeSelect]: realTimeType === '食品',
         })}
         onClick={() => {
@@ -225,9 +229,13 @@ function RealTime(props: any) {
       >
         食品
       </div>
-      <div className={styles.collaspeIcon2} onClick={onClose}>
-        <MenuFoldOutlined />
-      </div>
+      {type === 'route' ? (
+        ''
+      ) : (
+        <div className={styles.collaspeIcon2} onClick={onClose}>
+          <MenuFoldOutlined />
+        </div>
+      )}
     </div>
   );
 }
