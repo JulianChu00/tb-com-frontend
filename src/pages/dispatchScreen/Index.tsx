@@ -3,7 +3,7 @@
  * @Description:""
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-06-03 16:19:57
+ * @LastEditTime: 2024-06-04 08:19:29
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
@@ -35,7 +35,7 @@ export default function Index() {
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [addressModalVisible, setAddressModalVisible] = useState(false); //选择猪场
   const [isOpenDatePanel, setIsOpenDatePanel] = useState(false); //日期面板是否开启
-  const [activeTab, setActiveTab] = useState('pig'); //默认选中面板
+  const [activeTab, setActiveTab] = useState(''); //默认选中面板
   const [subActiveTab, setSubActiveTab] = useState('ZCC'); //二级下钻页面、、默认总车次
   const [isShowMask, setIsShowMask] = useState(true); //是否展示遮罩层
   const [isShowLeft, setIsShowLeft] = useState(true); //是否显示左边
