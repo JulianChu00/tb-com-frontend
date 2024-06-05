@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-06-04 16:53:24
+ * @LastEditTime: 2024-06-05 09:13:58
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -640,7 +640,7 @@ function MapCharts(props: any) {
           map: 'china',
           roam: true, //开启缩放和平移
           zoom: 2, //视角缩放比例
-          center: [111.2461, 32.0361],
+          center: [110.2461, 32.0361],
           label: {
             normal: {
               show: false,
