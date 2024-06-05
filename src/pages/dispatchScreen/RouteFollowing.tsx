@@ -3,7 +3,7 @@
  * @Description:路线/班次跟踪
  * @Autor: zsf
  * @Date: 2024-04-22 16:11:14
- * @LastEditTime: 2024-06-04 11:11:59
+ * @LastEditTime: 2024-06-05 16:21:11
  */
 import React, { useEffect, useRef, useState } from 'react';
 import BoxHeader from './components/BoxHeader';
@@ -23,8 +23,10 @@ export default function RouteFollowing(props: any) {
   const [loading, setLoading] = useState(true); //数据加载
   const dataContentDomRef = useRef(null);
   const content1Dom = useRef(null);
+  const [bizType, setBizType] = useState('');
 
   const queryData = (type?: string) => {
+    setBizType(type)
     setLoading(true);
     setDataList([]);
     clearInterval(Timer);
@@ -33,7 +35,7 @@ export default function RouteFollowing(props: any) {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
       sortType,
-      bizType: type || '',
+      bizType: type || bizType,
       limitSize: 20,
     };
     getRouteClassesStatistics(params).then((res: any) => {
@@ -52,7 +54,7 @@ export default function RouteFollowing(props: any) {
   };
   useEffect(() => {
     if (!isOpenDatePanel || refreshFlag) {
-      queryData();
+      queryData('');
     }
   }, [dateRange, isOpenDatePanel, refreshFlag]);
   useEffect(() => {

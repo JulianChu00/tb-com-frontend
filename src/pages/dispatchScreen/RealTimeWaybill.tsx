@@ -3,7 +3,7 @@
  * @Description:实时运单数据
  * @Autor: zsf
  * @Date: 2024-04-22 13:56:51
- * @LastEditTime: 2024-06-04 13:31:27
+ * @LastEditTime: 2024-06-05 16:20:25
  */
 import React, { useRef, useState, useEffect } from 'react';
 import BoxHeader from './components/BoxHeader';
@@ -70,8 +70,9 @@ export default function RealTimeWaybill(props: any) {
   const [dataList, setDataList] = useState([]);
   const [loading, setLoading] = useState(true); //数据加载
   const [currentData, setCurrentData] = useState(''); //当前选中
-
+  const [bizType, setBizType] = useState('');
   const queryData = (type?: string) => {
+    setBizType(type);
     setLoading(true);
     setDataList([]);
     clearInterval(Timer);
@@ -80,7 +81,7 @@ export default function RealTimeWaybill(props: any) {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
       limitSize: 20,
-      bizType: type || '',
+      bizType: type || bizType || '',
     };
     getRealTimeWayBill(params).then((res: any) => {
       if (res.code === 200) {
@@ -113,7 +114,7 @@ export default function RealTimeWaybill(props: any) {
   };
   useEffect(() => {
     if (!isOpenDatePanel || refreshFlag) {
-      queryData();
+      queryData('');
     }
   }, [dateRange, isOpenDatePanel, refreshFlag]);
   useEffect(() => {

@@ -3,7 +3,7 @@
  * @Description: 运费总金额
  * @Autor: zsf
  * @Date: 2024-05-06 13:43:24
- * @LastEditTime: 2024-06-03 15:30:36
+ * @LastEditTime: 2024-06-05 16:01:15
  */
 import React, { useEffect, useRef } from 'react';
 import styles from './index.less';
@@ -60,7 +60,6 @@ export default function GrossFreight(props: any) {
         formatter: (params: any) => {
           return commonTooltip(params);
         },
-    
       },
       legend: {
         // show: false,
@@ -145,8 +144,10 @@ export default function GrossFreight(props: any) {
             <div className={styles.feedLeftTopWarp}>
               <Loading show={loading} tip="加载中" />
             </div>
-          ) : (
+          ) : new_number ? (
             <div className={styles.feedLeftTopWarp} ref={grossFreightRef}></div>
+          ) : (
+            <div className={styles.feedLeftTopWarp}></div>
           )}
           {new_number ? (
             <div className={styles.pieTitle}>

@@ -3,7 +3,7 @@
  * @Description:""
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-06-04 08:19:29
+ * @LastEditTime: 2024-06-05 16:08:53
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
@@ -51,7 +51,7 @@ export default function Index() {
   //  总日期筛选
   const [dateRange, setDateRange] = useState([
     // momentjs获取昨天
-    moment().subtract(30, 'days').format('YYYY/MM/DD'),
+    moment().subtract(1, 'days').format('YYYY/MM/DD'),
     moment().format('YYYY/MM/DD'),
   ]); //选择猪场
   useEffect(() => {
@@ -151,8 +151,8 @@ export default function Index() {
         {/* 头部左边 日期筛选 */}
         <div className={styles.headerLeftWarp}>
           <Space className={styles.currentDate}>
-            <img width={34} height={34} src={`${IMAGE_PATH}/header.png`}></img>
-            <span>{currentUser.nickName}</span>
+            {/* <img width={34} height={34} src={`${IMAGE_PATH}/header.png`}></img>
+            <span>{currentUser.nickName}</span> */}
             <span>{currentUser.roles[0].roleName}</span>
           </Space>
           <div className={styles.leftWarpDate} id="rangePicker">

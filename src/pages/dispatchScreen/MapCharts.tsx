@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-06-05 09:13:58
+ * @LastEditTime: 2024-06-05 16:16:12
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -585,17 +585,20 @@ function MapCharts(props: any) {
 
   // 设置统一tooltip
   const setFormatterToolTip = (params: any) => {
-    const { componentSubType, seriesName } = params;
+    const { seriesName } = params;
     let tipHtml = provinceTooltip(params);
-    if (['出发线路', '到达线路', ''].includes(seriesName)) {
+
+    if (['出发线路', '到达线路'].includes(seriesName)) {
       tipHtml = '';
     }
-    if (['siliaochang', 'cheliang'].includes(seriesName)) {
+    if (['siliaochang', 'cheliang', 'plateNumber'].includes(seriesName)) {
       tipHtml = `<div style="padding:5px">${params.name}</div>`;
     }
+
     if (['zhuchang'].includes(seriesName)) {
       tipHtml = feedTooltip(params);
     }
+
     return tipHtml;
   };
 
