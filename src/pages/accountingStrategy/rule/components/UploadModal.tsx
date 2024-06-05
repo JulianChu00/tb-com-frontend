@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-05-17 10:02:02
- * @LastEditTime: 2024-06-05 09:33:15
+ * @LastEditTime: 2024-06-05 14:33:36
  */
 import { UploadOutlined } from '@ant-design/icons';
 import { Modal, Form, Upload, Button, message, Input } from 'antd';
@@ -14,7 +14,7 @@ import styles from '@/pages/commonStyle.less';
 const { TextArea } = Input;
 const accept = '.jpg,.png,.docx,.ppt,.xls,.xlsx';
 export default function UploadModal(props: any) {
-  const { uploadVisible, setUpdateVisible, handleSave, uploadType } = props;
+  const { uploadVisible, setUpdateVisible, handleSave, submitType } = props;
   const [form] = Form.useForm();
   const [importLoading, setImportLoading] = useState(false);
 
@@ -53,6 +53,7 @@ export default function UploadModal(props: any) {
     listType: 'text',
     maxCount: 10,
     accept,
+    multiple: true,
     action: '/fileStorage/batchUploadFileId',
   };
   const onValuesChange = (changedValues: any, allValues: any) => {
@@ -95,12 +96,12 @@ export default function UploadModal(props: any) {
             <span className={styles1.uploadType}>支持扩展名：{accept}</span>
           </Upload>
         </Form.Item>
-        {!uploadType ? (
+        {submitType === 'route' ? (
+          ''
+        ) : (
           <Form.Item label="备注" name="remark">
             <TextArea maxLength={1000} />
           </Form.Item>
-        ) : (
-          ''
         )}
 
         <div className={styles.flexBox}>
