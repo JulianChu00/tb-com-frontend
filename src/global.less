@@ -12,15 +12,18 @@ body,
 
 .ant-layout {
   min-height: 100vh;
-  .ant-pro-global-header{
+  .ant-pro-global-header {
     background: #1890ff;
     box-shadow: 2px 2px 5px #d9d9d9;
-    .ant-pro-global-header-logo a h1{
+    .ant-pro-global-header-logo a h1 {
       color: #fff;
     }
   }
-  .ant-pro-menu-item-title{
+  .ant-pro-menu-item-title {
     font-size: 16px;
+  }
+  .ant-pro-basicLayout-content {
+    margin: 0 !important;
   }
 }
 .ant-pro-sider.ant-layout-sider.ant-pro-sider-fixed {
@@ -58,10 +61,56 @@ ol {
     }
   }
 }
-
+.tooltipWarp {
+  .fromListWarp {
+    display: flex;
+    width: 100%;
+    height: 80px;
+    padding: 0 14px;
+    overflow: auto;
+    color: #fff;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    .leftFactory {
+      line-height: 80px;
+    }
+  }
+  .fromListWarp::-webkit-scrollbar {
+    width: 6px;
+    /*height: 6px;*/
+  }
+  .fromListWarp::-webkit-scrollbar-thumb {
+    background: #0052d9;
+    border-radius: 3px;
+    -webkit-box-shadow: inset 0 0 5px #0052d9;
+  }
+  .fromListWarp::-webkit-scrollbar-track {
+    background: #003c82;
+    border-radius: 3px;
+    -webkit-box-shadow: inset 0 0 5px #003c82;
+  }
+}
 // Compatible with IE11
 @media screen and(-ms-high-contrast: active), (-ms-high-contrast: none) {
   body .ant-design-pro > .ant-layout {
     min-height: 100vh;
   }
+}
+/************配置大屏适配***************/
+// 默认设计稿的宽度
+@designWidth: 1920;
+
+// 默认设计稿的高度
+@designHeight: 1080;
+
+.px2vw(@name, @px) {
+  @{name}: (@px / @designWidth) * 100vw;
+}
+
+.px2vh(@name, @px) {
+  @{name}: (@px / @designHeight) * 100vh;
+}
+
+.px2font(@px) {
+  font-size: (@px / @designWidth) * 100vw;
 }

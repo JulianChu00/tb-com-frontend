@@ -3,7 +3,7 @@
  * @Description: 过路费月结明细
  * @Autor: zsf
  * @Date: 2023-12-21 14:54:01
- * @LastEditTime: 2023-12-21 15:00:46
+ * @LastEditTime: 2024-05-09 11:36:29
  */
 
 import React, { useEffect, useRef, useState } from 'react';
@@ -502,7 +502,7 @@ export default function Index(props: any) {
       ...restParams,
       pageNum: newPageNum || pageNum,
       pageSize: newPageSize || pageSize,
-      yearMonthBegin: accountPeriod && moment(accountPeriod[0]).format('YYYY-MM'),
+      yearMonthStart: accountPeriod && moment(accountPeriod[0]).format('YYYY-MM'),
       yearMonthEnd: accountPeriod && moment(accountPeriod[1]).format('YYYY-MM'),
       createTimeStart: createTime && moment(createTime[0]).format('YYYY-MM-DD') + ' 00:00:00',
       createTimeEnd: createTime && moment(createTime[1]).format('YYYY-MM-DD') + ' 23:59:59',

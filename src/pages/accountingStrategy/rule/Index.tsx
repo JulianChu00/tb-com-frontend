@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-17 17:48:24
- * @LastEditTime: 2024-04-11 14:05:59
+ * @LastEditTime: 2024-05-22 11:39:38
  */
 import React, { useState, useEffect, useRef } from 'react';
 import { Tabs } from 'antd';
@@ -48,7 +48,7 @@ export default function Index() {
     // },
   ];
   return (
-    <Tabs>
+    <Tabs style={{padding:10}}>
       {rulesTab.map((it) => {
         return it.isShow ? (
           <Tabs.TabPane tab={<span>{it.title}</span>} key={it.key}>

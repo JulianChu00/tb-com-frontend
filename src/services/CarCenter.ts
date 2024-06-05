@@ -66,6 +66,10 @@ export const getEtcCardList = async (params: any) => {
     total: data?.total || 0,
   };
 };
+// 查询ETC卡列表
+export const queryEtcOtherCard = async (params: any) => {
+  return await apiGet(`/logistics/etcCard/queryOtherCard`, params);
+};
 // ETC卡解除绑定
 export const unbindEtcCard = async (params: any) => {
   return await apiPost(`/logistics/etcCard/unbind`, params);
@@ -194,4 +198,8 @@ export const fuelAnalysisImport = async (params: any) => {
 // 油耗分析手动更新数据
 export const batchAutoUpdate = async (params: any) => {
   return await apiPost(`/logistics/fuelAnalysis/batchAutoUpdate`, params);
+};
+//加油卡其他卡查询
+export const queryOtherCard = async (params: any) => {
+  return await apiGet(`/logistics/fuelCard/queryOtherCard`, params);
 };

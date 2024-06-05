@@ -1,0 +1,199 @@
+@import url(../../commonStyle.less);
+
+.addressModalMask {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 30;
+  background: rgba(0, 0, 0, 0.7);
+  .addressModalContent {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    box-sizing: border-box;
+    width: 615px;
+    height: 560px;
+    margin-top: -280px;
+    margin-left: -307px;
+    padding: 0 20px;
+    background: rgba(7, 39, 95, 0.8);
+    border: 1px solid;
+    border-radius: 8px;
+    border-image: linear-gradient(
+        270deg,
+        rgba(0, 219, 255, 0.1) 0%,
+        #00dbff 49%,
+        rgba(0, 218, 255, 0.1) 100%
+      )
+      2;
+    box-shadow: inset 0px 4px 10px 0px rgba(15, 194, 255, 0.43);
+    .tabHeader {
+      display: flex;
+      justify-content: space-around;
+      height: 70px;
+      color: #ced3dc;
+      font-size: 20px;
+      line-height: 70px;
+      text-align: center;
+      border-bottom: 2px solid rgba(15, 194, 255, 0.3);
+      .tabItem {
+        width: 30%;
+        height: 100%;
+      }
+      .activeTab {
+        background: linear-gradient(180deg, #ffffff 9%, #8be5ff 72%), #ffffff;
+        -webkit-background-clip: text;
+        background-clip: text;
+        border-bottom: 4px solid #0fc2ff;
+        font-variation-settings: 'opsz' auto;
+        -webkit-text-fill-color: transparent;
+        text-fill-color: transparent;
+      }
+    }
+    .searchWarp {
+      height: 80px;
+      padding: 20px;
+      :global(.ant-input-prefix) {
+        color: #00c8ff;
+      }
+      :global(.ant-input-affix-wrapper) {
+        box-sizing: border-box;
+        height: 40px;
+        background: rgba(0, 60, 130, 0.5);
+        border: 1px solid #0052d9;
+        border-radius: 3px;
+      }
+      :global(.ant-input-affix-wrapper > input.ant-input) {
+        color: #00c8ff;
+        background: rgba(0, 60, 130, 0.1);
+      }
+    }
+    .dataContent {
+      height: 300px;
+      padding: 0 20px;
+      color: #e8e8e8;
+      font-size: 16px;
+      .dataContentLeft {
+        height: 100%;
+        padding-right: 30px;
+        overflow-y: auto;
+        .leftRowItem {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          height: 30px;
+          cursor: pointer;
+        }
+        .selectedRegion {
+          color: #0fc2ff;
+        }
+      }
+      .dataContentRight {
+        box-sizing: border-box;
+        height: 100%;
+        padding: 17px 30px;
+        overflow-y: auto;
+        background: rgba(7, 39, 95, 0.62);
+        border: 1px solid rgba(0, 123, 255, 0.7216);
+        border-radius: 8px;
+
+        .rightZoneRow {
+          display: flex;
+          align-items: center;
+          height: 30px;
+        }
+        .circle {
+          width: 18px;
+          height: 18px;
+          border: 1px solid #0fc2ff;
+          border-radius: 50%;
+        }
+        .zoneName {
+          padding-left: 5px;
+        }
+      }
+      .dataContentRight::-webkit-scrollbar {
+        width: 6px;
+        /*height: 6px;*/
+      }
+      .dataContentRight::-webkit-scrollbar-thumb {
+        background: #0052d9;
+        border-radius: 3px;
+        -webkit-box-shadow: inset 0 0 5px #0052d9;
+      }
+      .dataContentRight::-webkit-scrollbar-track {
+        background: #003c82;
+        border-radius: 3px;
+        -webkit-box-shadow: inset 0 0 5px #003c82;
+      }
+    }
+    .zoneDataCont {
+      box-sizing: border-box;
+      height: 300px;
+      padding: 17px 30px;
+      overflow-y: auto;
+      color: #0fc2ff;
+
+      .rightZoneRow {
+        display: flex;
+        align-items: center;
+        height: 30px;
+        .zoneCol {
+          display: flex;
+        }
+      }
+      .circle {
+        width: 18px;
+        height: 18px;
+        border: 1px solid #0fc2ff;
+        border-radius: 50%;
+      }
+      .zoneName {
+        width: calc(100% - 20px);
+        padding-left: 5px;
+        cursor: pointer;
+        .overFlowEllipsis();
+      }
+    }
+    .zoneDataCont::-webkit-scrollbar {
+      width: 6px;
+      /*height: 6px;*/
+    }
+    .zoneDataCont::-webkit-scrollbar-thumb {
+      background: #0052d9;
+      border-radius: 3px;
+      -webkit-box-shadow: inset 0 0 5px #0052d9;
+    }
+    .zoneDataCont::-webkit-scrollbar-track {
+      background: #003c82;
+      border-radius: 3px;
+      -webkit-box-shadow: inset 0 0 5px #003c82;
+    }
+    .footerWarp {
+      display: flex;
+      align-items: center;
+      justify-content: space-evenly;
+      height: calc(100% - 450px);
+      font-size: 18px;
+      .cancleBtn {
+        box-sizing: border-box;
+        width: 156px;
+        height: 42px;
+        color: #ffffff;
+        background: rgba(45, 103, 193, 0.4);
+        border: 1px solid rgba(15, 194, 255, 0.4314);
+        border-radius: 4px;
+      }
+      .confirmBtn {
+        width: 156px;
+        height: 42px;
+        color: #ffffff;
+        background: #008cff;
+        border-color: #008cff;
+        border-radius: 4px;
+      }
+    }
+  }
+}

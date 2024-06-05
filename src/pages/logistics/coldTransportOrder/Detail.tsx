@@ -21,12 +21,14 @@ import EmptyModal from './components/EmptyModal';
 import CancelModel from '@/pages/logistics/transportOrderManage/CancelModel';
 import type { RcFile, UploadFile, UploadProps } from 'antd/es/upload/interface';
 import { uploadPictures } from '@/services/Basic';
-import { querySettleByTransportOrderNo } from '@/services/Logistics';
+import { querySettleByTransportOrderNo, stateFallback } from '@/services/Logistics';
 import {
   getDetailInfo,
   mesTransportDeliveryList,
   updateMileageAndFee,
   confirmOrder,
+  mesTransportDeliveryStateFallback,
+  mesTransportDeliveryCancel,
 } from '@/services/ColdLogistics';
 import _ from 'lodash';
 import SettleModal from './components/SettleModal';
@@ -39,7 +41,7 @@ let saveReason: string;
 export default function Detail(props: any) {
   const userRoles = sessionStorage.getItem('userRoles');
   const userInfo = JSON.parse(sessionStorage.getItem('userInfo') || '{}');
-  const { deliveryNo } = props.location.query; // url传递的参数
+  const { deliveryNo, transportOrderNo } = props.location.query; // url传递的参数
 
   const { userName } = userInfo;
   const [loading, setLoading] = useState(false);
@@ -56,6 +58,8 @@ export default function Detail(props: any) {
   const [confirmVisible, setConfirmVisible] = useState(false);
   const [editSuccessVisible, setEditSuccessVisible] = useState(false); // 订单修改/取消订单弹窗
   const [nextLoading, setNextLoading] = useState(false);
+  const [returnModal, setReturnModal] = useState(false);
+  const [cancelReason, setCancelReason] = useState('');
 
   // 查询运输单详情
   const getOrderDetail = () => {
@@ -119,8 +123,24 @@ export default function Detail(props: any) {
     }
     setCancelModalVisible(true);
   };
-  const cancelOrder = () => {
-    setCancelModalVisible(false);
+  // 取消运输单
+  const cancelOrder = async (reason: string) => {
+    try {
+      setLoading(true);
+      const result: any = await mesTransportDeliveryCancel({ orderNo: deliveryNo, reason });
+      setLoading(false);
+      if (result.code !== 200) {
+        const idx = result.msg.indexOf('<br>');
+        message.error(idx > -1 ? result.msg.substr(0, idx) : result.msg);
+        return;
+      }
+      setEditSuccessVisible(true);
+      setCancelModalVisible(false);
+      setDifferentUser(false);
+    } catch (err: any) {
+      setLoading(false);
+      message.error(err.msg);
+    }
   };
   const viewSettle = () => {
     setSettleLoading(true);
@@ -272,10 +292,11 @@ export default function Detail(props: any) {
   const cancelModalProps = {
     cancelModalVisible,
     differentUser,
-    transportOrderNo: 111,
+    transportOrderNo: transportOrderNo,
     orderDetail,
     setCancelModalVisible,
     cancelOk: cancelOrder,
+    formPage: 'cold',
   };
   // 地图参数
   const mapPorps = {
@@ -420,6 +441,21 @@ export default function Detail(props: any) {
       console.log(error);
     }
   };
+  // 退回
+  const returnStatus = (reason: string) => {
+    setReturnModal(false);
+    setLoading(true);
+    mesTransportDeliveryStateFallback({ orderNo: deliveryNo, reason })
+      .then((res: any) => {
+        if (res.code == 200) {
+          message.success('退回成功');
+          getOrderDetail();
+        } else {
+          message.error(res.msg);
+        }
+      })
+      .finally(() => setLoading(false));
+  };
   const uploadProps: UploadProps = {
     disabled:
       orderDetail?.transportOrderInfo?.transportStatus == '5' ||
@@ -453,6 +489,22 @@ export default function Detail(props: any) {
     settleModal,
     setSettleModal,
   };
+  const cancelProps = {
+    title: (
+      <>
+        <ExclamationCircleOutlined style={{ color: 'red', marginRight: 10 }} />
+        回退运输状态提醒
+      </>
+    ),
+    centered: true,
+    width: 500,
+    closable: false,
+    wrapClassName: styles.wrapBox,
+    visible: returnModal,
+    okText: '确认',
+    onOk: () => returnStatus(cancelReason),
+    onCancel: () => setReturnModal(false),
+  };
   return (
     <div className={styles.dispatchWarp}>
       <MapModal {...mapPorps} />
@@ -470,7 +522,7 @@ export default function Detail(props: any) {
           }}
         >
           <LeftOutlined />
-          装运单详情：{deliveryNo}（
+          运输单详情：{transportOrderNo}（
           <span style={{ color: '#1890ff' }}>{orderStatusObj.statusDesc}</span>）
         </div>
       </Space>
@@ -502,7 +554,7 @@ export default function Detail(props: any) {
       </Upload>
       <Space size={20} align="center" className={styles.btnGroup}>
         {/* 只有司机已接单并点发车的才可已进行放空处理 */}
-        {['3'].includes(orderStatusObj.orderStatus) && orderStatusObj.operationStatus != '2' ? (
+        {/* {['3'].includes(orderStatusObj.orderStatus) && orderStatusObj.operationStatus != '2' ? (
           <Button
             type="primary"
             disabled={hasRole('zcnq')}
@@ -514,7 +566,7 @@ export default function Detail(props: any) {
           </Button>
         ) : (
           <></>
-        )}
+        )} */}
         {['3', '4'].includes(orderStatusObj.orderStatus) &&
         orderStatusObj.operationStatus != '2' ? (
           <Button type="primary" disabled={hasRole('zcnq')} onClick={confirmMsg}>
@@ -531,13 +583,13 @@ export default function Detail(props: any) {
         ) : (
           <></>
         )}
-        {['1', '2', '3'].includes(orderStatusObj.orderStatus) ? (
+        {/* {['1', '2', '3'].includes(orderStatusObj.orderStatus) ? (
           <Button type="primary" onClick={confirmCancel}>
             取消运输单
           </Button>
         ) : (
           <></>
-        )}
+        )} */}
         {orderStatusObj.orderStatus == '4' && orderStatusObj.operationStatus == '1' ? (
           <Button type="primary" disabled={hasRole('zcnq')} onClick={() => setReturnModal(true)}>
             退回运输中
@@ -545,7 +597,7 @@ export default function Detail(props: any) {
         ) : (
           <></>
         )}
-        {orderStatusObj.orderStatus == '4' && orderStatusObj.operationStatus == '2' ? (
+        {/* {orderStatusObj.orderStatus == '4' && orderStatusObj.operationStatus == '2' ? (
           <Button
             type="primary"
             disabled={hasRole('zcnq')}
@@ -556,7 +608,7 @@ export default function Detail(props: any) {
           </Button>
         ) : (
           <></>
-        )}
+        )} */}
       </Space>
       {/* 确认信息弹窗 */}
       <Modal
@@ -601,7 +653,7 @@ export default function Detail(props: any) {
         <p>
           装运单：【
           <span style={{ color: 'rgb(44, 101, 247)', textDecoration: 'underline' }}>
-            {orderDetail?.transportOrderInfo?.deliveryNo}
+            {transportOrderNo}
           </span>
           】
         </p>
@@ -625,6 +677,21 @@ export default function Detail(props: any) {
             &nbsp;系统未查询到符合条件的计费规则，请检查和补充！！
           </p>
         ) : null} */}
+      </Modal>
+      {/* 回退确认弹窗 */}
+      <Modal {...cancelProps} style={{ textAlign: 'center' }}>
+        <p>退回后，运输单的运输状态会变成运输进行中！</p>
+        <p>需司机通过手机端再次操作才可完成运输。</p>
+        <p style={{ color: 'red' }}>请仔细核对谨慎操作，一旦确认不可取消！</p>
+        <p>确认回退请点击【确认】，若误操作请【取消】！</p>
+        <TextArea
+          placeholder="输入退回原因"
+          value={cancelReason}
+          autoSize
+          maxLength={MAX_LENGTH}
+          showCount
+          onChange={(e) => setCancelReason(e.target.value)}
+        />
       </Modal>
       {/* 确认信息/取消订单后弹窗 */}
       <Modal

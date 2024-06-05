@@ -1,0 +1,487 @@
+import React, { useRef, useEffect } from 'react';
+import * as echarts from 'echarts'; //全局引入 ，可按需引入
+
+import 'echarts-extension-amap';
+import styles from './index.less';
+import { IMAGE_PATH } from '@/utils/common';
+import { getLineData, setLinesData, trackTooltip, vehicleTooltip, mapLegendMap } from './common';
+import { getWayBillByBreedingUnit, getWayBillByFeedFactory } from '@/services/Screen';
+import moment from 'moment';
+import { connect } from 'dva';
+const Name_Space = 'globalDva';
+
+let option = {};
+function AmapCharts(props: any) {
+  const { globalDva, dispatch } = props;
+  const { anbormalCarList, filterBiztype, initAnbormalCarList } = globalDva;
+  const {
+    amapRouteSeries,
+    amapCarSeries,
+    AMapParams,
+    feedFactory,
+    pigFactory,
+    carList,
+    dateRange,
+  } = props;
+
+  const orderTypeDesc =
+    Array.isArray(amapRouteSeries) && amapRouteSeries.length
+      ? amapRouteSeries[0].orderTypeDesc
+      : '饲料';
+
+  const amapChartRef = useRef(null);
+  const chartInstance = useRef(null);
+
+  useEffect(() => {
+    initMap();
+    window.addEventListener('resize', resizeChart);
+    // 清理函数，移除事件监听
+    return () => window.removeEventListener('resize', resizeChart);
+  }, [amapRouteSeries, anbormalCarList]);
+  //地图中心点
+  const showCenter = () => {
+    let defaultCenter = [117.2461, 32.0361];
+    if (Array.isArray(amapRouteSeries) && amapRouteSeries.length) {
+      const centerPoint =
+        Array.isArray(amapRouteSeries) && amapRouteSeries.length
+          ? amapRouteSeries[Math.floor(amapRouteSeries.length / 2)]
+          : '';
+      // 路线中心点
+      defaultCenter = centerPoint ? centerPoint.coords[0] : [117.2461, 32.0361];
+    } else if (Array.isArray(amapCarSeries) && amapCarSeries.length) {
+      // 车辆位置
+      defaultCenter = amapCarSeries[0].value;
+    } else if (AMapParams.name) {
+      defaultCenter = AMapParams.center;
+    }
+    return defaultCenter;
+  };
+  // 饲料厂点渲染
+  const showFeedFactroy = () => {
+    let defaultData = feedFactory;
+    if (AMapParams.name) {
+      defaultData = feedFactory.filter((it: any) => it.province.indexOf(AMapParams.name) > -1);
+    }
+    return defaultData;
+  };
+  // 猪场渲染
+  const showPigFactroy = () => {
+    let defaultData = pigFactory;
+    if (AMapParams.name) {
+      defaultData = pigFactory.filter((it: any) => it.province.indexOf(AMapParams.name) > -1);
+    }
+    return defaultData;
+  };
+  // 标记省份区域
+  const showProviceData = () => {
+    let proviceData = [];
+    if (Array.isArray(AMapParams.coordinates) && AMapParams.coordinates.length) {
+      // 把一维数组分割成二维数组，并且二维数组中第一个元素等于
+      var new_pl = [];
+      for (var i = 0; i < AMapParams.coordinates[0].length - 1; i++) {
+        new_pl.push([AMapParams.coordinates[0][i], AMapParams.coordinates[0][i + 1]]);
+      }
+      proviceData = new_pl.map((it) => {
+        return {
+          coords: it,
+        };
+      });
+    }
+    return proviceData;
+  };
+  // 设置统一tooltip
+  const setFormatterToolTip = (params) => {
+    const { componentSubType, seriesName } = params;
+    let tipHtml = '';
+    if (seriesName === 'zhuchang' || seriesName === 'siliaochang') {
+      tipHtml = `<div style="padding:5px">${params.name}</div>`;
+    }
+    if (componentSubType === 'scatter' && seriesName === '车辆实时点') {
+      // 经过标记点
+      // tipHtml = vehicleTooltip(params);
+      tipHtml = '';
+    } else if (componentSubType === 'lines') {
+      if (seriesName === '车辆轨迹') {
+        // 鼠标经过车辆轨迹线
+        tipHtml = trackTooltip(params);
+      }
+    }
+    return tipHtml;
+  };
+  const initMap = () => {
+    chartInstance.current = echarts.init(amapChartRef.current);
+    option = {
+      backgroundColor: 'transparent',
+      tooltip: {
+        trigger: 'item',
+        padding: 0,
+        enterable: true,
+        transitionDuration: 1,
+        backgroundColor: 'rgba(0, 25, 52, 0.5)',
+        borderColor: '#0071D1',
+        borderWidth: 0,
+        textStyle: {
+          color: '#fff',
+        },
+        className: 'tooltipWarp',
+
+        formatter: function (params) {
+          setFormatterToolTip(params);
+        },
+      },
+      //amap地图配置
+      amap: {
+        center: showCenter(),
+        mapStyle: 'amap://styles/macaron', //地图样式白色
+        roam: true,
+        zoom: orderTypeDesc === '食品' ? 7 : AMapParams.zoom ? AMapParams.zoom : 9, //缩放
+      },
+      animation: true,
+      series: [
+        {
+          name: 'zhuchang',
+          type: 'scatter', //猪场
+          coordinateSystem: 'amap',
+          symbolSize: 6,
+          hoverAnimation: true,
+          zlevel: 1,
+          itemStyle: {
+            color: '#00ffbf',
+            opacity: 1, // 设置透明度为1（不透明）
+            borderColor: 'rgba(0 ,255 ,191,0.3)',
+            borderWidth: 4,
+          },
+          label: {
+            show: false,
+          },
+          data: showPigFactroy(),
+        },
+        {
+          name: 'siliaochang',
+          type: 'scatter', //饲料厂
+          coordinateSystem: 'amap',
+          symbolSize: 6,
+          hoverAnimation: true,
+          zlevel: 1,
+          itemStyle: {
+            color: '#FFCD00',
+            opacity: 1, // 设置透明度为1（不透明）
+            borderColor: 'rgba(255,205, 0,0.3)',
+            borderWidth: 4,
+          },
+          label: {
+            show: false,
+          },
+          data: showFeedFactroy(),
+        },
+        {
+          name: 'cheliang',
+          type: 'scatter', //异常车辆
+          coordinateSystem: 'amap',
+          symbolSize: 6,
+          hoverAnimation: true,
+          zlevel: 1,
+          itemStyle: {
+            color: '#FF6B6B',
+            opacity: 1, // 设置透明度为1（不透明）
+            borderColor: 'rgba(255, 107, 107, 0.3)',
+            borderWidth: 4,
+          },
+          label: {
+            show: false,
+          },
+          data: anbormalCarList,
+        },
+        {
+          name: '车辆轨迹',
+          type: 'lines',
+          coordinateSystem: 'amap',
+          zlevel: 6,
+          polyline: true,
+          lineStyle: {
+            type: 'solid',
+            width: 5,
+            opacity: 1,
+            curveness: 0,
+            orient: 'horizontal',
+            color: '#3777FF',
+          },
+          show: true,
+          data: amapRouteSeries,
+        },
+        {
+          name: '省份',
+          type: 'lines',
+          coordinateSystem: 'amap',
+          zlevel: 6,
+          lineStyle: {
+            type: 'dashed',
+            width: 3,
+            opacity: 1,
+            curveness: 0,
+            orient: 'horizontal',
+            color: '#0071D1',
+          },
+          show: true,
+          data: showProviceData(),
+        },
+        {
+          name: '起点',
+          type: 'scatter', //可以用来添加车辆、猪只坐标点
+          coordinateSystem: 'amap',
+          symbol: `image://${IMAGE_PATH}/screen/track_start.png`, // 自定义散点样式
+          symbolSize: [30, 35], // 散点大小
+          symbolOffset: [0, '-50%'],
+          hoverAnimation: true,
+          zlevel: 1,
+          itemStyle: {
+            opacity: 1, // 设置透明度为1（不透明）
+          },
+          label: {
+            show: true,
+            formatter: (p) => {
+              return Array.isArray(amapRouteSeries) && amapRouteSeries.length
+                ? `${amapRouteSeries[0].startPoint}`
+                : '';
+            },
+            position: 'top',
+            color: '#1E66FF',
+            fontSize: 18,
+          },
+          data:
+            Array.isArray(amapRouteSeries) && amapRouteSeries.length
+              ? [
+                  {
+                    name: '起点',
+                    value: amapRouteSeries[0].coords[0],
+                  },
+                ]
+              : [],
+        },
+        {
+          name: '终点',
+          type: 'scatter', //可以用来添加车辆、猪只坐标点
+          coordinateSystem: 'amap',
+          symbol: `image://${IMAGE_PATH}/screen/track_end.png`, // 自定义散点样式
+          symbolSize: [30, 35], // 散点大小
+          symbolOffset: [0, '-50%'],
+          hoverAnimation: true,
+          zlevel: 1,
+          itemStyle: {
+            opacity: 1, // 设置透明度为1（不透明）
+          },
+          label: {
+            show: true,
+            formatter: () => {
+              return amapRouteSeries.length ? `${amapRouteSeries[0].endPoint}` : '';
+            },
+            position: 'top',
+            color: '#1E66FF',
+            fontSize: 18,
+          },
+          data:
+            Array.isArray(amapRouteSeries) && amapRouteSeries.length
+              ? [
+                  {
+                    name: '终点',
+                    value: amapRouteSeries[amapRouteSeries.length - 1].coords[0],
+                  },
+                ]
+              : [],
+        },
+        {
+          name: '车辆实时点',
+          type: 'scatter', //猪场
+          coordinateSystem: 'amap',
+          symbol: `image://${IMAGE_PATH}/screen/cheliang.png`, // 自定义散点样式
+          symbolSize: [30, 30], // 散点大小
+          hoverAnimation: true,
+          zlevel: 1,
+          itemStyle: {
+            opacity: 1, // 设置透明度为1（不透明）
+          },
+          label: {
+            show: false,
+          },
+          data: amapCarSeries,
+        },
+        {
+          name: '车牌号',
+          type: 'scatter', //猪场
+          coordinateSystem: 'amap',
+          hoverAnimation: true,
+          zlevel: 1,
+          itemStyle: {
+            opacity: 1, // 设置透明度为1（不透明）
+          },
+          label: {
+            show: true,
+            color: '#fff',
+            fontSize: 14,
+            backgroundColor: 'rgba(0, 25, 52, 0.7)',
+            borderRadius: 2,
+            padding: [3, 5],
+            formatter: (params: any) => {
+              return params.name;
+            },
+          },
+          data: carList,
+        },
+      ],
+    };
+    chartInstance.current.setOption(option);
+
+    chartInstance.current.on('click', (params) => {
+      console.log(params, 'params');
+
+      if (['siliaochang', 'zhuchang'].includes(params.seriesName)) {
+        const formUrl =
+          params.seriesName === 'siliaochang' ? getWayBillByFeedFactory : getWayBillByBreedingUnit;
+        let queryParams =
+          params.seriesName === 'siliaochang'
+            ? {
+                startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
+                endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+                limitSize: 100,
+                factoryName: params.name,
+                // startDate: '2024-04-01',
+                // endDate: '2024-04-30',
+                // limitSize: 100,
+                // factoryName: '蚌埠天邦饲料科技有限公司',
+              }
+            : {
+                startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
+                endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+                limitSize: 100,
+                breedingUnit: params.name,
+                breedingUnitCode: params.data.code,
+                // startDate: '2024-04-01',
+                // endDate: '2024-05-30',
+                // limitSize: 100,
+                // breedingUnit: '公桥育肥场',
+                // breedingUnitCode: '2021122304',
+              };
+        formUrl({ ...queryParams }).then((res: any) => {
+          const { fromList, toList } = res.data;
+          const fromLineData = getLineData(fromList);
+          const toLineData = getLineData(toList);
+          const seriesData = setLinesData(option, fromLineData, toLineData);
+          const new_option = {
+            ...option,
+            tooltip: {
+              ...option.tooltip,
+              formatter: function () {
+                let tipHtml = vehicleTooltip(res.data);
+                return tipHtml;
+              },
+            },
+            series: seriesData.map((item: any) => {
+              return {
+                ...item,
+                coordinateSystem: 'amap',
+              };
+            }),
+          };
+          option = new_option;
+          chartInstance.current?.setOption({
+            ...new_option,
+          });
+        });
+      }
+    });
+
+    chartInstance.current.on('mouseover', () => {
+      var zoomLevel = chartInstance.current.getOption().amap[0].zoom;
+      var center = chartInstance.current.getOption().amap[0].center;
+      const new_option = {
+        ...option,
+        amap: {
+          ...option.amap,
+          zoom: zoomLevel,
+          center: center,
+        },
+        tooltip: {
+          ...option.tooltip,
+
+          formatter: function (params) {
+            const { componentSubType, seriesName } = params;
+            let tipHtml = '';
+            if (seriesName === 'zhuchang' || seriesName === 'siliaochang') {
+              tipHtml = `<div style="padding:5px">${params.name}</div>`;
+            }
+            if (componentSubType === 'scatter' && seriesName === '车辆实时点') {
+              // 经过标记点
+              // tipHtml = vehicleTooltip(params);
+              tipHtml = '';
+            } else if (componentSubType === 'lines') {
+              if (seriesName === '车辆轨迹') {
+                // 鼠标经过车辆轨迹线
+                tipHtml = trackTooltip(params);
+              }
+            }
+            return tipHtml;
+          },
+        },
+      };
+      option = new_option;
+      chartInstance.current?.setOption({
+        ...new_option,
+      });
+    });
+  };
+
+  const resizeChart = () => {
+    if (chartInstance.current) {
+      chartInstance.current.resize();
+    }
+  };
+  const upDateFilterBiztype = (type: any) => {
+    dispatch({
+      type: `${Name_Space}/updateState`,
+      payload: {
+        filterBiztype: type,
+      },
+    });
+  };
+
+  const upDateCarList = (dataList: any) => {
+    dispatch({
+      type: `${Name_Space}/updateState`,
+      payload: {
+        anbormalCarList: dataList,
+      },
+    });
+  };
+  // 点击类型过滤异常车辆
+  const handleClickLegend = (key: string) => {
+    // 点击已经选中的图标
+    if (filterBiztype === key) {
+      upDateCarList(initAnbormalCarList);
+      upDateFilterBiztype('');
+    } else {
+      upDateFilterBiztype(key);
+      const new_anbormalCarList = initAnbormalCarList.filter((it) => it.bizType === key);
+      upDateCarList(new_anbormalCarList);
+    }
+  };
+  return (
+    <div ref={amapChartRef} className={styles.AmapChartsContainer} id="amapCharts">
+      {/* 地图猪场 饲料厂 车辆图例  */}
+      <div className={styles.carLegendWarp}>
+        {mapLegendMap.map((item) => {
+          return (
+            <div
+              className={styles.legendRow}
+              onClick={() => {
+                handleClickLegend(item.key);
+              }}
+            >
+              <img src={item.key === filterBiztype ? item.iconSelect : item.icon} />
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+export default connect((state) => state)(AmapCharts);

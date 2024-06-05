@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2024-04-17 15:31:13
+ * @LastEditTime: 2024-04-29 10:29:47
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -16,6 +16,7 @@ import {
   Modal,
   Popover,
   Space,
+  Badge,
 } from 'antd';
 import { history } from 'umi';
 import styles from './dispatchStyle.less';
@@ -33,6 +34,7 @@ import {
   CloseCircleOutlined,
 } from '@ant-design/icons';
 import { getTruckDistanceOnline, getDictDataList, queryRouterPath } from '@/services/Common';
+import { getTrackMileage } from '@/services/ColdLogistics';
 import TrunkRoutePolicyModal from '@/pages/logistics/orderListManage/components/TrunkRoutePolicyModal';
 import { usePublish } from '@/utils/pubsubHook';
 import ImagePreview from '@/components/ImagePreview';
@@ -75,6 +77,7 @@ export default function MileageCost(props: any) {
   const [gpsFullLoading, setGpsFullLoading] = useState(false); // GPS重车里程loading
   const [fullTrajectoryLoading, setfFullTrajectoryLoading] = useState(false); // GPS全程里程运输轨迹loading
   const [VehicleTrajectoryLoading, setVehicleTrajectoryLoading] = useState(false); // GPS重车里程运输轨迹loading
+  const [mesDeptList, setMesDeptList] = useState([]); // mes部门
   const transportOrderInfo = detailInfo.transportOrderInfo || {};
   const mileageAndFeeInfo = detailInfo.mileageAndFeeInfo || {};
   const orderInfo = detailInfo?.orderInfo || {};
@@ -94,6 +97,7 @@ export default function MileageCost(props: any) {
     transportOrderInfo.transportStatus == '5' ||
     transportOrderInfo.operationStatus == '2' ||
     hasRole('zcnq');
+
   const publish = usePublish();
   // 根据车牌获取颜色
   const handleGPS = (type: string, isGo: boolean) => {
@@ -249,6 +253,9 @@ export default function MileageCost(props: any) {
   useEffect(() => {
     getCompanyOptions();
     getTrunkRoutePolicy();
+    const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
+    const { mes_dept_address } = allDicts;
+    setMesDeptList(mes_dept_address);
   }, []);
 
   // 获取重车导航里程
@@ -291,12 +298,17 @@ export default function MileageCost(props: any) {
     // 临泉工厂：安徽省阜阳市临泉县创业路与新安南路交叉路口往西南约70米
     const transportOrderNode = detailInfo.transportOrderNode || [];
     // 获取最后一个客户的地址
-    const endNode = transportOrderNode[transportOrderNode.length - 1];
+    const endNode = transportOrderNode[transportOrderNode.length - 2];
+    const currentDept = mesDeptList.find((item: any) => item.remark === transportOrderInfo.deptNo);
     const lastAddress = endNode.deliveryAddress;
+    if (!lastAddress) {
+      message.warn('最后一个客户配送地址不能为空');
+      return;
+    }
     let params = {
       plateNumber: transportOrderVehicle[0]?.carNo,
       transportOrderNo: transportOrderInfo.transportOrderNo,
-      startPoint: '江苏省淮安市盱眙县经济开发区国槐大道5号',
+      startPoint: currentDept.dictValue,
       endPoint: lastAddress,
       mileageType: '全程导航里程',
     };
@@ -357,6 +369,39 @@ export default function MileageCost(props: any) {
     } else {
       message.error('请先填写其他必填里程信息');
     }
+  };
+  // 计算gps里程
+  const handleGetGPS = () => {
+    const transportOrderNode = detailInfo.transportOrderNode || [];
+
+    const startNode = transportOrderNode.find((it: any) => it.nodeContent === '车辆离场');
+    const endNode = transportOrderNode[transportOrderNode.length - 2];
+    const startTime = startNode.nodeTime;
+    const endTime = endNode.nodeTime;
+    if (!startTime) {
+      message.error('请先填写车辆离场时间');
+      return;
+    }
+    if (!endTime) {
+      message.error('请先填写最后一个客户签收时间');
+      return;
+    }
+    setLoading(true);
+    const params = {
+      startTime,
+      endTime,
+      plateNumber: transportOrderVehicle[0]?.carNo,
+    };
+    getTrackMileage(params).then((res: any) => {
+      if (res.code === 200) {
+        const { data } = res;
+        inputOnChange(data, journeyInfo, 'journeyInfo.gpsFullMileage');
+        setLoading(false);
+      } else {
+        message.error('获取里程失败');
+        setLoading(false);
+      }
+    });
   };
   const trunkRoutePolicyModalProps = {
     trunkRoutePolicyVisible,
@@ -615,65 +660,58 @@ export default function MileageCost(props: any) {
             )}
           </Space>
         </Descriptions.Item>
-        {isFound(currentUser, rightRole) || isAdmin ? (
-          <Descriptions.Item
-            label={
-              <>
-                <span>
-                  <i style={{ color: 'red' }}>*</i>GPS全程里程
-                </span>
-                <br />
-                {/* 找gxd对一下 嵌入对方页面 */}
-                {/* <Button
-                  type="link"
-                  size="small"
-                  style={{ padding: 0 }}
-                  disabled={transportOrderInfo.status == '5'}
-                  loading={fullTrajectoryLoading}
-                  onClick={() => {
-                    handleGPS('journeyInfo.gpsFullMileage', true);
-                  }}
-                >
-                  运输轨迹回放
-                </Button> */}
-              </>
-            }
-            className={styles.rowStyle}
+
+        <Descriptions.Item
+          label={
+            <>
+              <span>
+                <i style={{ color: 'red' }}>*</i>GPS全程里程
+              </span>
+            </>
+          }
+          className={styles.rowStyle}
+        >
+          <InputNumber
+            min={0}
+            maxLength={50}
+            precision={2}
+            disabled={isDisabled}
+            className={`${
+              isDisabled || (journeyInfo.gpsFullMileage !== null && journeyInfo.gpsFullMileage >= 0)
+                ? ''
+                : styles.error
+            }`}
+            style={{ width: '200px' }}
+            value={journeyInfo.gpsFullMileage}
+            onChange={(e) => {
+              inputOnChange(e, journeyInfo, 'journeyInfo.gpsFullMileage');
+            }}
+          />
+          <Button
+            type="primary"
+            size="small"
+            loading={loading}
+            style={{ marginLeft: 14 }}
+            onClick={handleGetGPS}
+            disabled={isDisabled || loading}
           >
-            <InputNumber
-              min={0}
-              maxLength={50}
-              precision={2}
-              disabled={isDisabled}
-              className={`${
+            轨迹计算
+          </Button>
+          <div
+            style={{
+              fontSize: 10,
+              color: '#ff4d4f',
+              display:
                 isDisabled ||
                 (journeyInfo.gpsFullMileage !== null && journeyInfo.gpsFullMileage >= 0)
-                  ? ''
-                  : styles.error
-              }`}
-              style={{ width: '200px' }}
-              value={journeyInfo.gpsFullMileage}
-              onChange={(e) => {
-                inputOnChange(e, journeyInfo, 'journeyInfo.gpsFullMileage');
-              }}
-            />
-            <div
-              style={{
-                fontSize: 10,
-                color: '#ff4d4f',
-                display:
-                  isDisabled ||
-                  (journeyInfo.gpsFullMileage !== null && journeyInfo.gpsFullMileage >= 0)
-                    ? 'none'
-                    : 'block',
-              }}
-            >
-              必填且大于等于零
-            </div>
-          </Descriptions.Item>
-        ) : (
-          ''
-        )}
+                  ? 'none'
+                  : 'block',
+            }}
+          >
+            必填且大于等于零
+          </div>
+        </Descriptions.Item>
+
         <Descriptions.Item label="备注信息">
           <Input
             style={{ width: '100%' }}
@@ -708,18 +746,20 @@ export default function MileageCost(props: any) {
               }}
             />
             {roadTollPicList.length ? (
-              <Image
-                preview={{ visible: false }}
-                width={80}
-                height={50}
-                src={`${envHost}logistics/fileUploadBase/download?id=${roadTollPicList?.[0]}`}
-                onClick={() => {
-                  setImgIds(roadTollPicList);
-                  setTimeout(() => {
-                    setVisible(true);
-                  }, 100);
-                }}
-              />
+              <Badge size="small" count={roadTollPicList.length > 1 ? roadTollPicList.length : 0}>
+                <Image
+                  preview={{ visible: false }}
+                  width={80}
+                  height={50}
+                  src={`${envHost}logistics/fileUploadBase/download?id=${roadTollPicList?.[0]}`}
+                  onClick={() => {
+                    setImgIds(roadTollPicList);
+                    setTimeout(() => {
+                      setVisible(true);
+                    }, 100);
+                  }}
+                />
+              </Badge>
             ) : (
               ''
             )}
@@ -740,18 +780,20 @@ export default function MileageCost(props: any) {
               }}
             />
             {otherFeePicList.length ? (
-              <Image
-                preview={{ visible: false }}
-                width={80}
-                height={50}
-                src={`${envHost}logistics/fileUploadBase/download?id=${otherFeePicList?.[0]}`}
-                onClick={() => {
-                  setImgIds(otherFeePicList);
-                  setTimeout(() => {
-                    setVisible(true);
-                  }, 100);
-                }}
-              />
+              <Badge size="small" count={otherFeePicList.length > 1 ? otherFeePicList.length : 0}>
+                <Image
+                  preview={{ visible: false }}
+                  width={80}
+                  height={50}
+                  src={`${envHost}logistics/fileUploadBase/download?id=${otherFeePicList?.[0]}`}
+                  onClick={() => {
+                    setImgIds(otherFeePicList);
+                    setTimeout(() => {
+                      setVisible(true);
+                    }, 100);
+                  }}
+                />
+              </Badge>
             ) : (
               ''
             )}

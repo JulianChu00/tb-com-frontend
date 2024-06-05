@@ -2,7 +2,13 @@ export default [
   {
     path: '/index',
     name: '首页',
-    component: './PageIndex',
+    component: './pageIndex/PageIndex',
+    hideInMenu: true,
+  },
+  {
+    path: '/settleDetail',
+    name: '结算单详情',
+    component: './pageIndex/SettleDetail',
     hideInMenu: true,
   },
   {
@@ -345,6 +351,11 @@ export default [
         path: '/statistics/abnormal',
         name: '单据异常处理',
         component: './statistics/handleAbnormal/Index',
+      },
+      {
+        path: '/statistics/dispatchScreen',
+        name: '数据大屏',
+        component: './dispatchScreen/Index',
       },
     ],
   },

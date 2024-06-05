@@ -1,0 +1,166 @@
+/*
+ * @fileTile:
+ * @Description:路线/班次跟踪
+ * @Autor: zsf
+ * @Date: 2024-04-22 16:11:14
+ * @LastEditTime: 2024-06-04 11:11:59
+ */
+import React, { useEffect, useRef, useState } from 'react';
+import BoxHeader from './components/BoxHeader';
+import styles from './index.less';
+import { IMAGE_PATH } from '@/utils/common';
+import { Space, message } from 'antd';
+import { money2Thousandth } from '@/utils/utils';
+import { getRouteClassesStatistics } from '@/services/Screen';
+import { Loading } from '@/components/Loading';
+import moment from 'moment';
+let Timer;
+
+export default function RouteFollowing(props: any) {
+  const { dateRange, isOpenDatePanel, refreshFlag } = props;
+  const [dataList, setDataList] = useState([]);
+  const [sortType, setSortType] = useState('vehicleCount'); //排序类型
+  const [loading, setLoading] = useState(true); //数据加载
+  const dataContentDomRef = useRef(null);
+  const content1Dom = useRef(null);
+
+  const queryData = (type?: string) => {
+    setLoading(true);
+    setDataList([]);
+    clearInterval(Timer);
+    Timer = null;
+    const params = {
+      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
+      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      sortType,
+      bizType: type || '',
+      limitSize: 20,
+    };
+    getRouteClassesStatistics(params).then((res: any) => {
+      if (res.code === 200) {
+        setDataList(res.data.slice(0, 20));
+        setLoading(false);
+        if (res.data.length) {
+          initTimer();
+        }
+      } else {
+        message.error(res.msg || '获取实时数据失败');
+        setDataList([]);
+        setLoading(false);
+      }
+    });
+  };
+  useEffect(() => {
+    if (!isOpenDatePanel || refreshFlag) {
+      queryData();
+    }
+  }, [dateRange, isOpenDatePanel, refreshFlag]);
+  useEffect(() => {
+    return () => {
+      clearInterval(Timer);
+      Timer = null;
+    };
+  }, []);
+  const initTimer = () => {
+    dataContentDomRef.current.onmouseover = () => {
+      clearInterval(Timer);
+      Timer = null;
+    };
+    dataContentDomRef.current.onmouseout = () => {
+      Timer = setInterval(animation, 50);
+    };
+    Timer = setInterval(animation, 50);
+  };
+
+  const animation = () => {
+    if (dataContentDomRef && dataContentDomRef.current && content1Dom && content1Dom.current) {
+      if (dataContentDomRef.current.scrollTop >= content1Dom.current.offsetHeight) {
+        dataContentDomRef.current.scrollTop = 0;
+      } else {
+        dataContentDomRef.current.scrollTop++;
+      }
+    }
+  };
+  return (
+    <div className={styles.routeFollow}>
+      <BoxHeader
+        title="路线/班次跟踪"
+        setSortType={setSortType}
+        sortType={sortType}
+        queryData={queryData}
+      />
+      <div className={styles.routeTableBody} ref={dataContentDomRef}>
+        <DataCont dataList={dataList} content1Dom={content1Dom} loading={loading} />
+        <DataCont dataList={dataList} content1Dom={content1Dom} loading={loading} />
+      </div>
+    </div>
+  );
+}
+function DataCont(props: any) {
+  const { dataList, content1Dom, loading } = props;
+  if (!dataList.length) {
+    return (
+      <div className={styles.routeTableContent} ref={content1Dom}>
+        <Loading show={loading} tip="载入中" />
+      </div>
+    );
+  }
+
+  return (
+    <div className={styles.routeTableContent} ref={content1Dom}>
+      {dataList.map((item: any, index: number) => {
+        return (
+          <div className={styles.routeFollowWarp} key={index}>
+            <Space className={styles.routeFollowAddressWarp} title={item.route}>
+              <div className={styles.leftIconWarp}>
+                <img className={styles.headerIcon} src={`${IMAGE_PATH}/screen/bc01.png`} />
+                <span className={styles.leftIndex} style={{ left: index < 9 ? '6px' : '3px' }}>
+                  {index + 1}
+                </span>
+              </div>
+              <img className={styles.headerIcon} src={`${IMAGE_PATH}/screen/duoyun.png`} />
+              <span>{item.startPoint}</span>
+              <div className={styles.dividerWarp}>
+                <div className={styles.dividerItem}></div>
+              </div>
+              <span>{item.endPoint}</span>
+            </Space>
+            <div className={styles.routeBottomWarp}>
+              <Space className={styles.routeNumWarp}>
+                <Space>
+                  <div className={styles.numberPoint}></div>
+                  <span>车次</span>
+                  <span className={styles.numberText}>
+                    {money2Thousandth(item.vehicleCount) || 0}
+                  </span>
+                </Space>
+                <Space>
+                  <div className={styles.numberPoint}></div>
+                  <span>货量</span>
+                  <span className={styles.numberText}>{money2Thousandth(item.weight) || 0}</span>
+                </Space>
+                <Space>
+                  <div className={styles.numberPoint}></div>
+                  <span>到车时效预警</span>
+                  <span className={styles.numberText}>
+                    {money2Thousandth(item.alarmCount) || 0}
+                  </span>
+                </Space>
+              </Space>
+              {item.alarmInfo ? (
+                <Space className={styles.warnWarp}>
+                  <div>
+                    <img className={styles.warnIcon} src={`${IMAGE_PATH}/screen/tongzhi.png`} />
+                  </div>
+                  <div>{item.alarmInfo || '暂无'}</div>
+                </Space>
+              ) : (
+                ''
+              )}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}

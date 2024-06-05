@@ -3,19 +3,35 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-02-15 09:02:37
- * @LastEditTime: 2023-05-19 08:17:09
+ * @LastEditTime: 2024-05-25 15:07:41
  */
 import React, { useState, useEffect } from 'react';
-import { Modal, Button, message, Table, Select, Input, InputNumber, Popconfirm, Space } from 'antd';
+import {
+  Modal,
+  Button,
+  message,
+  Table,
+  Select,
+  Input,
+  InputNumber,
+  Popconfirm,
+  Space,
+  Tag,
+} from 'antd';
 import styles from '@/pages/commonStyle.less';
 import {
   queryFixedFactoryPlateList,
   addFixedFactoryPlate,
   deleteSettleRuleByRuleCode,
+  deleteSettleRuleByRuleCodeApply,
   updateFixedFactoryPlate,
+  update4FixedFactoryPlateApply,
+  add4FixedFactoryPlateApply,
 } from '@/services/Rules';
 import { getCarList } from '@/services/Basic';
 import FixedFeeModal from './FixedFeeModal';
+import UploadModal from './UploadModal';
+
 import { EditOutlined, DeleteOutlined, SearchOutlined } from '@ant-design/icons';
 const { Search } = Input;
 interface modalProps {
@@ -23,6 +39,24 @@ interface modalProps {
   fixedCarModal: boolean;
   setFixedCarModal: (val: boolean) => void;
 }
+const editColumnsData = [
+  {
+    title: '车牌号',
+    value: 'plateNumber',
+  },
+  {
+    title: '运费单价',
+    value: 'mileageFeeValue',
+  },
+  {
+    title: '价格（包车费）',
+    value: 'rentalFeeValue',
+  },
+  {
+    title: '备注说明',
+    value: 'calcRuleDesc',
+  },
+];
 const CarModal: React.FC<modalProps> = (props) => {
   const columns = [
     {
@@ -126,6 +160,24 @@ const CarModal: React.FC<modalProps> = (props) => {
       },
     },
     {
+      title: '审核状态',
+      dataIndex: 'approvalStatus',
+      key: 'approvalStatus',
+      width: 100,
+      align: 'center',
+      search: false,
+      ellipsis: true,
+      readonly: '审核状态',
+      render: (text: string, record: any) => {
+        const colorMap = {
+          审核中: 'orange',
+          已审核: '#87d068',
+          已驳回: 'red',
+        };
+        return <Tag color={colorMap[record.approvalStatus]}>{record.approvalStatus}</Tag>;
+      },
+    },
+    {
       title: '操作',
       dataIndex: 'action',
       key: 'action',
@@ -142,21 +194,25 @@ const CarModal: React.FC<modalProps> = (props) => {
           </Space>
         ) : (
           <Space style={{ color: '#1890ff', fontSize: '16px' }}>
-            <EditOutlined onClick={() => editRow(record)} style={{ cursor: 'pointer' }} />
+            {record.approvalStatus === '审核中' ? (
+              ''
+            ) : (
+              <EditOutlined onClick={() => editRow(record)} style={{ cursor: 'pointer' }} />
+            )}
             <SearchOutlined
               onClick={() => {
                 handleSelect(record);
               }}
               style={{ cursor: 'pointer' }}
             />
-            <Popconfirm
+            {/* <Popconfirm
               title="删除此行?"
               onConfirm={() => deleteRow(record)}
               okText="确定"
               cancelText="取消"
             >
               <DeleteOutlined style={{ cursor: 'pointer' }} />
-            </Popconfirm>
+            </Popconfirm> */}
           </Space>
         );
       },
@@ -164,6 +220,10 @@ const CarModal: React.FC<modalProps> = (props) => {
   ];
   const [loading, setLoading] = useState(false);
   const [tableData, setTableData] = useState([]);
+  const [sourceTableData, setSourceTableData] = useState([]);
+  const [uploadVisible, setUpdateVisible] = useState(false);
+  const [submitData, setSubmitData] = useState({}); //提交审核的数据
+
   const [total, setTotal] = useState(0);
   const [fixedFeeModalVisible, setFixedFeeModalVisible] = useState(false); // 固定费用计费项弹窗
   const [selectItem, setSelectItem] = useState({});
@@ -175,6 +235,8 @@ const CarModal: React.FC<modalProps> = (props) => {
   });
   const [allPlateNumber, setAllPlateNumber] = useState([]); // 所有车牌号
   const { fixedCarModal, setFixedCarModal, currentRow } = props;
+  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
+  const [submitType, setSubmitType] = useState('edit'); //提交审核类型  delete 删除
 
   // 查询详情
   const queryDetail = (filterParams: any) => {
@@ -190,6 +252,7 @@ const CarModal: React.FC<modalProps> = (props) => {
       .then((res: any) => {
         if (res.code == 200) {
           setTableData(res.rows);
+          setSourceTableData(res.rows);
           setTotal(res.total || 0);
         }
       })
@@ -260,15 +323,16 @@ const CarModal: React.FC<modalProps> = (props) => {
   };
   // 编辑行
   const editRow = (row: any, status: boolean = true) => {
-    handleUpdateRow(row, 'isEditing', status);
-
     // 取消
     if (!status) {
       if (typeof row.id === 'string' && row.id.includes('add')) {
         deleteRow(row);
         return;
       }
-      queryDetail(queryParams);
+      const initRow = sourceTableData.find((it) => it.id == row.id);
+      handleUpdateRow(initRow, 'isEditing', status);
+    } else {
+      handleUpdateRow(row, 'isEditing', status);
     }
   };
   // 保存行
@@ -277,17 +341,60 @@ const CarModal: React.FC<modalProps> = (props) => {
       message.warning('车牌号与价格不能为空！');
       return;
     }
+    const beforeData = sourceTableData.find((it) => it.id === row.id) || {};
+    const contents = Object.keys(row).reduce((pre: any, cur: any) => {
+      if (row[cur] !== beforeData[cur]) {
+        pre.push({
+          before: beforeData[cur],
+          after: row[cur],
+          name: editColumnsData.find((it) => it.value === cur)?.title,
+        });
+      }
+      return pre;
+    }, []);
+    const new_tableData = tableData.map((item: any) => {
+      if (item.id === row.id) {
+        const new_content = contents.filter((it) => it.name);
+        return {
+          ...row,
+          isEditing: false,
+          contents: new_content && new_content.length ? new_content : null,
+        };
+      } else {
+        return { ...item };
+      }
+    });
 
-    if (typeof row.id === 'string' && row.id.includes('add')) {
-      delete row.id;
-      handleCreate(row);
-      return;
-    }
-    updateFixedFactoryPlate(row)
+    setTableData(new_tableData);
+    // if (typeof row.id === 'string' && row.id.includes('add')) {
+    //   delete row.id;
+    //   handleCreate(row);
+    //   return;
+    // }
+    // updateFixedFactoryPlate(row)
+    //   .then((res: any) => {
+    //     if (res.code == 200) {
+    //       handleUpdateRow(row, 'isEditing', false);
+    //       queryDetail(queryParams);
+    //     } else {
+    //       message.error(res.msg || '系统错误，请稍后重试');
+    //     }
+    //   })
+    //   .catch(() => {
+    //     message.error('系统错误，请稍后重试');
+    //   });
+  };
+  const handleCreate = (params: any) => {
+    if (!params.param.length) return;
+    setLoading(true);
+
+    add4FixedFactoryPlateApply(params)
       .then((res: any) => {
+        setLoading(false);
+
         if (res.code == 200) {
-          handleUpdateRow(row, 'isEditing', false);
-          queryDetail(queryParams);
+          handleCancel();
+          message.success('新增数据提交审核成功');
         } else {
           message.error(res.msg || '系统错误，请稍后重试');
         }
@@ -296,14 +403,19 @@ const CarModal: React.FC<modalProps> = (props) => {
         message.error('系统错误，请稍后重试');
       });
   };
-  const handleCreate = (row: any) => {
-    addFixedFactoryPlate(row)
+  const handleEdit = (params: any) => {
+    if (!params.param.length) return;
+
+    setLoading(true);
+
+    update4FixedFactoryPlateApply(params)
       .then((res: any) => {
+        setLoading(false);
+
         if (res.code == 200) {
-          handleUpdateRow(row, 'isEditing', false);
-          queryDetail(queryParams);
+          handleCancel();
+          message.success('修改数据提交审核成功');
         } else {
-          handleUpdateRow(row, 'id', 'add' + Date.now());
           message.error(res.msg || '系统错误，请稍后重试');
         }
       })
@@ -344,32 +456,158 @@ const CarModal: React.FC<modalProps> = (props) => {
     queryDetail(queryParams);
     getAllPlateNumber();
   }, []);
+  const handleAudit = () => {
+    setSubmitType('edit');
 
+    // tableData中是否有数据正在编辑中
+    const isEditingData = tableData.filter((item) => item.isEditing);
+    if (isEditingData.length) {
+      message.error('请先保存修改');
+      return;
+    }
+    // 比较tableData和initTableData是否值一样
+    if (JSON.stringify(tableData) === JSON.stringify(sourceTableData)) {
+      message.info('无需提交审核');
+      return;
+    }
+    const new_tableData = tableData.filter((it) => it.contents);
+    // 用new_tableData过滤initTableData
+    const old_tableData = sourceTableData.filter((item: any) => {
+      const item2 = new_tableData.find((it) => it.id === item.id);
+      if (item2 && item2.contents) {
+        return true;
+      } else {
+        return false;
+      }
+    });
+    const params = {
+      title: `${currentRow.plateNumber}-指定车辆结算规则详情（固定场车辆）`,
+      oldParam: old_tableData,
+      param: new_tableData,
+    };
+    setUpdateVisible(true);
+    setSubmitData(params);
+  };
+  const handleSave = (otherParams: any) => {
+    if (submitType === 'delete') {
+      handleDelete(otherParams);
+      return;
+    }
+    const { param } = submitData;
+    const addParam =
+      param.filter((it) => typeof it.id === 'string' && it.id.includes('add') > -1) || [];
+    const editParam = param.filter((it) => typeof it.id === 'number') || [];
+    const addParams = {
+      ...submitData,
+      ...otherParams,
+      oldParam: [],
+      param: addParam.map((item) => {
+        const { id, ...rest } = item;
+        return {
+          ...rest,
+        };
+      }),
+    };
+    const editParams = {
+      ...submitData,
+      ...otherParams,
+      param: editParam,
+    };
+    handleCreate(addParams);
+    handleEdit(editParams);
+  };
+  const handleDelete = (otherParams: any) => {
+    deleteSettleRuleByRuleCodeApply({
+      ...submitData,
+      ...otherParams,
+    })
+      .then((res: any) => {
+        setLoading(false);
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        setSelectedRowKeys([]);
+
+        message.success('提交审核成功');
+        queryDetail(queryParams);
+        handleCancel();
+      })
+      .catch((err: any) => {
+        setLoading(false);
+        message.error(err);
+      });
+  };
+  const rowSelection = {
+    selectedRowKeys,
+    onChange: (newSelectedRowKeys: React.Key[]) => {
+      setSelectedRowKeys(newSelectedRowKeys);
+    },
+  };
+  // 批量删除
+  const handleBatchDelete = () => {
+    setSubmitType('delete');
+    // 用selectedRowKeys过滤sourceTableData
+    const initArr = sourceTableData.filter((obj) => selectedRowKeys.includes(obj.id));
+    const new_tableData = tableData.filter((obj) => selectedRowKeys.includes(obj.id));
+
+    const params = {
+      title: `${currentRow.plateNumber}-指定车辆结算规则详情（固定场车辆）`,
+
+      oldParam: initArr,
+      param: new_tableData.map((item: any) => {
+        return {
+          ...item,
+          contents: [
+            {
+              name: `${item.plateNumber}`,
+              before: '正常',
+              after: '删除',
+            },
+          ],
+        };
+      }),
+    };
+    setUpdateVisible(true);
+    setSubmitData(params);
+  };
   const FixedFeeModalProps = {
     currentRow: selectItem,
     fixedFeeModalVisible,
     setFixedFeeModalVisible,
   };
+  const uploadModalProps = {
+    uploadVisible,
+    setUpdateVisible,
+    handleSave,
+  };
   return (
     <>
       {fixedFeeModalVisible ? <FixedFeeModal {...FixedFeeModalProps} /> : ''}
+      {uploadVisible ? <UploadModal {...uploadModalProps} /> : ''}
 
       <Modal
-        width={950}
+        width={1000}
         title="指定车辆结算规则详情（固定场车辆）"
         visible={fixedCarModal}
         onCancel={handleCancel}
         footer={null}
       >
         <div style={{ marginBottom: '10px', display: 'flex', justifyContent: 'space-between' }}>
-          <div>
+          <Space>
             <Button type="primary" onClick={addRow}>
               新增一行
             </Button>
             <span style={{ color: 'red', fontSize: '12px', marginLeft: '20px' }}>
               *注意：此处新增或删除后，会对结算有影响，请注意！！！
             </span>
-          </div>
+            <Button type="primary" onClick={handleAudit}>
+              提交审核
+            </Button>
+            <Button onClick={handleBatchDelete} type="primary" disabled={!selectedRowKeys.length}>
+              批量删除
+            </Button>
+          </Space>
           <div>
             <Search placeholder="输入车牌号查询" onSearch={handleSearch} enterButton="查询" />
           </div>
@@ -380,7 +618,9 @@ const CarModal: React.FC<modalProps> = (props) => {
           loading={loading}
           bordered
           rowKey="id"
+          scroll={{ x: 1000 }}
           dataSource={tableData}
+          rowSelection={rowSelection}
           pagination={{
             total: total,
             showSizeChanger: true,

@@ -1,10 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { Button, message, Table, Input, Popconfirm, Space, Form, Select, Modal } from 'antd';
+import { Button, message, Table, Input, Popconfirm, Space, Form, Select, Modal, Tag } from 'antd';
 import styles from './styles.less';
 import {
   queryItemListForFarmByFeeCode,
   updateRuleItemAndSms,
   deleteAndSmsById,
+  updateRuleItemApply,
+  deleteAndSmsByIdApply,
+  deleteRowByIdApply,
   feedCarRuleSyncBatch,
 } from '@/services/Rules';
 
@@ -14,12 +17,36 @@ import CustomCascader from '@/components/CascaderCustom';
 import { getAllLevelLoadingFactory, getAllRegionList } from '@/services/Common';
 import { cloneDeep } from 'lodash';
 import { getFullPath } from '@/utils/utils';
+import UploadModal from '../rule/components/UploadModal';
+
 const QUERY_PARAMS = {
   loadingFarm: '',
   unloadingFarm: '',
   deptName: '',
 };
 const { confirm } = Modal;
+const editColumnsData = [
+  {
+    title: '装货场名称',
+    value: 'loadingFactoryName',
+  },
+  {
+    title: '卸货场名称',
+    value: 'unloadingFactoryName',
+  },
+  {
+    title: '结算价格（元/吨）',
+    value: 'unitPrice',
+  },
+  {
+    title: '所属大区',
+    value: 'deptName',
+  },
+  {
+    title: '备注说明',
+    value: 'calcDesc',
+  },
+];
 const FeedCarRule = () => {
   const { initialState } = useModel('@@initialState');
   const currentUser = initialState?.currentUser?.user;
@@ -30,6 +57,10 @@ const FeedCarRule = () => {
   const [total, setTotal] = useState(0);
   const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场数据
   const [deptList, setDeptList] = useState([]); //大区列表
+  const [uploadVisible, setUpdateVisible] = useState(false);
+  const [submitData, setSubmitData] = useState(null); //提交审核的数据
+  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
+  const [submitType, setSubmitType] = useState('edit'); //提交审核类型  delete 删除
 
   const ruleCode = 'sr_w_012';
   const feeCode = '3008';
@@ -127,8 +158,14 @@ const FeedCarRule = () => {
     queryItemListForFarmByFeeCode(params)
       .then((res: any) => {
         if (res.code == 200) {
-          setTableData(res.data);
-          setSourceTableData(res.data);
+          const data = res.data.map((item) => {
+            return {
+              ...item,
+              isEditing: false,
+            };
+          });
+          setTableData(data);
+          setSourceTableData(data);
           setTotal(res.data?.length || 0);
         }
       })
@@ -173,6 +210,8 @@ const FeedCarRule = () => {
   // 保存行
   const saveRow = (row: any) => {
     const curRow = { ...row };
+    const initRow = sourceTableData.find((it) => it.id === row.id);
+
     if (
       !curRow.loadingFactoryName ||
       !curRow.unloadingFactoryName ||
@@ -182,26 +221,137 @@ const FeedCarRule = () => {
       message.warning('装货场、卸货场、所属大区、结算价格不能为空！');
       return;
     }
-    if (typeof curRow.id === 'string' && curRow.id.includes('add')) {
-      curRow.id = null;
-    }
+    // if (typeof curRow.id === 'string' && curRow.id.includes('add')) {
+    //   curRow.id = null;
+    // }
     if (curRow.loadingFactoryCode.includes('_add')) {
       curRow.loadingFactoryCode = '-1';
     }
     if (curRow.unloadingFactoryCode.includes('_add')) {
       curRow.unloadingFactoryCode = '-1';
     }
-    updateRuleItemAndSms(curRow)
-      .then((res: any) => {
-        if (res.code == 200) {
-          handleUpdateRow(row, 'isEditing', false);
-          queryDetail(queryParams);
+    const contents = Object.keys(row).reduce((pre: any, cur: any) => {
+      if (row[cur] !== initRow[cur]) {
+        pre.push({
+          before: initRow[cur],
+          after: row[cur],
+          name: editColumnsData.find((it) => it.value === cur)?.title,
+        });
+      }
+      return pre;
+    }, []);
+    const new_tableData = tableData.map((item: any) => {
+      if (item.id === row.id) {
+        const new_content = contents.filter((it) => it.name);
+        return {
+          ...row,
+          isEditing: false,
+          contents: new_content && new_content.length ? new_content : null,
+        };
+      } else {
+        return { ...item };
+      }
+    });
+    setTableData(new_tableData);
+
+    // updateRuleItemAndSms(curRow)
+    //   .then((res: any) => {
+    //     if (res.code == 200) {
+    //       handleUpdateRow(row, 'isEditing', false);
+    //       queryDetail(queryParams);
+    //     } else {
+    //       message.error(res.msg || '系统错误，请稍后重试');
+    //     }
+    //   })
+    //   .catch(() => {
+    //     message.error('系统错误，请稍后重试');
+    //   });
+  };
+  const handleAudit = () => {
+    setSubmitType('edit');
+
+    // tableData中是否有数据正在编辑中
+    const isEditingData = tableData.filter((item) => item.isEditing);
+    if (isEditingData.length) {
+      message.error('请先保存修改');
+      return;
+    }
+    // 比较tableData和initTableData是否值一样
+    if (JSON.stringify(tableData) === JSON.stringify(sourceTableData)) {
+      message.info('无需提交审核');
+      return;
+    }
+    const new_tableData = tableData.filter((it) => it.contents);
+    // 用new_tableData过滤initTableData
+    const old_tableData = sourceTableData.filter((item: any) => {
+      const item2 = new_tableData.find((it) => it.id === item.id);
+      if (item2 && item2.contents) {
+        return true;
+      } else {
+        return false;
+      }
+    });
+    const params = {
+      title: `大区维护饲料车计费规则`,
+      oldParam: old_tableData,
+      param: new_tableData,
+    };
+    setUpdateVisible(true);
+    setSubmitData(params);
+  };
+  const handleSave = (otherParams: any) => {
+    if (submitType === 'delete') {
+      handleDelete(otherParams);
+      return;
+    }
+    const { param } = submitData;
+
+    const params = {
+      noticeFlag: 'Y',
+      ...submitData,
+      ...otherParams,
+      param: param.map((item) => {
+        const { id, ...rest } = item;
+        if (typeof item.id === 'string' && item.id.includes('add') > -1) {
+          return {
+            ...rest,
+          };
         } else {
-          message.error(res.msg || '系统错误，请稍后重试');
+          return {
+            ...item,
+          };
         }
+      }),
+    };
+
+    updateRuleItemApply({ ...params }).then((res: any) => {
+      if (res.code === 200) {
+        message.success('提交成功');
+        queryDetail(queryParams);
+      } else {
+        message.error(res.msg || '提交失败');
+      }
+    });
+  };
+  const handleDelete = (otherParams: any) => {
+    deleteRowByIdApply({
+      noticeFlag: 'Y',
+      ...submitData,
+      ...otherParams,
+    })
+      .then((res: any) => {
+        setLoading(false);
+        if (res.code !== 200) {
+          message.error(res.msg);
+          return;
+        }
+        message.success('提交审核成功');
+        setSelectedRowKeys([]);
+        queryDetail(queryParams);
       })
-      .catch(() => {
-        message.error('系统错误，请稍后重试');
+      .catch((err: any) => {
+        setLoading(false);
+        message.error(err);
       });
   };
   // 删除行
@@ -390,10 +540,24 @@ const FeedCarRule = () => {
       },
     },
     {
+      title: '审核状态',
+      dataIndex: 'approvalStatus',
+      key: 'approvalStatus',
+      width: 100,
+      render: (text: string, record: any) => {
+        const colorMap = {
+          审核中: 'orange',
+          已审核: '#87d068',
+          已驳回: 'red',
+        };
+        return <Tag color={colorMap[record.approvalStatus]}>{record.approvalStatus}</Tag>;
+      },
+    },
+    {
       title: '操作',
       dataIndex: 'action',
       key: 'action',
-      width: 120,
+      width: 80,
       align: 'center',
       fixed: 'right',
       render: (text: string, record: any) => {
@@ -410,8 +574,12 @@ const FeedCarRule = () => {
               </Space>
             ) : (
               <>
-                <EditOutlined onClick={() => editRow(record)} style={{ cursor: 'pointer' }} />
-                <Popconfirm
+                {record.approvalStatus === '审核中' ? (
+                  ''
+                ) : (
+                  <EditOutlined onClick={() => editRow(record)} style={{ cursor: 'pointer' }} />
+                )}
+                {/* <Popconfirm
                   title="删除此行?"
                   onConfirm={() => deleteRow(record.id)}
                   okText="确定"
@@ -419,7 +587,7 @@ const FeedCarRule = () => {
                   className={styles.__popconfirm}
                 >
                   <DeleteOutlined style={{ marginLeft: '20px', cursor: 'pointer' }} />
-                </Popconfirm>
+                </Popconfirm> */}
               </>
             )}
           </div>
@@ -445,13 +613,52 @@ const FeedCarRule = () => {
     });
     queryDetail(QUERY_PARAMS);
   };
+  const rowSelection = {
+    selectedRowKeys,
+    onChange: (newSelectedRowKeys: React.Key[]) => {
+      setSelectedRowKeys(newSelectedRowKeys);
+    },
+  };
+  // 批量删除
+  const handleBatchDelete = () => {
+    setSubmitType('delete');
+    // 用selectedRowKeys过滤sourceTableData
+    const initArr = sourceTableData.filter((obj) => selectedRowKeys.includes(obj.id));
+    const new_tableData = tableData.filter((obj) => selectedRowKeys.includes(obj.id));
+
+    const params = {
+      title: '大区维护饲料车计费规则',
+      oldParam: initArr,
+      param: new_tableData.map((item: any) => {
+        return {
+          ...item,
+          contents: [
+            {
+              name: `${item.loadingFactoryName}-${item.unloadingFactoryName}`,
+              before: '正常',
+              after: '删除',
+            },
+          ],
+        };
+      }),
+    };
+    setUpdateVisible(true);
+    setSubmitData(params);
+  };
   useEffect(() => {
     queryDetail(queryParams);
     getAllFactory();
     getUserRegionList();
   }, []);
+  const uploadModalProps = {
+    uploadVisible,
+    setUpdateVisible,
+    handleSave,
+  };
   return (
-    <>
+    <div style={{ padding: 10 }}>
+      {uploadVisible ? <UploadModal {...uploadModalProps} /> : ''}
+
       <Form layout={'inline'} style={{ marginBottom: 10 }}>
         <Form.Item label="所属大区">
           <Input
@@ -493,7 +700,15 @@ const FeedCarRule = () => {
         <Button type="primary" onClick={addRow}>
           新增一行
         </Button>
-        <Button onClick={handleSynchronous}>手动同步</Button>
+        <Space>
+          <Button type="primary" onClick={handleAudit}>
+            提交审核
+          </Button>
+          <Button type="primary" onClick={handleBatchDelete} disabled={!selectedRowKeys.length}>
+            批量删除
+          </Button>
+          <Button onClick={handleSynchronous}>手动同步</Button>
+        </Space>
       </div>
       <div className={styles.btnWarp}>
         <span style={{ color: 'red', fontSize: '12px' }}>
@@ -508,6 +723,7 @@ const FeedCarRule = () => {
         rowKey="id"
         scroll={{ x: 1200 }}
         dataSource={tableData}
+        rowSelection={rowSelection}
         pagination={{
           total: total,
           showSizeChanger: true,
@@ -517,7 +733,7 @@ const FeedCarRule = () => {
           },
         }}
       />
-    </>
+    </div>
   );
 };
 export default FeedCarRule;

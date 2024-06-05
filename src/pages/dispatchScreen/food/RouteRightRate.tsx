@@ -1,0 +1,97 @@
+/*
+ * @fileTile:
+ * @Description: 常跑路线排名
+ * @Autor: zsf
+ * @Date: 2024-05-07 13:54:26
+ * @LastEditTime: 2024-06-04 14:47:04
+ */
+import React, { useEffect, useRef } from 'react';
+import BoxHeader from '../components/BoxHeader';
+import { Space, Progress, Row, Col } from 'antd';
+import { ArrowDownOutlined, ArrowUpOutlined } from '@ant-design/icons';
+import GaugeChart from '../components/GaugeChart';
+import styles from '../feed/index.less';
+import { IMAGE_PATH } from '@/utils/common';
+import { Loading } from '@/components/Loading';
+let Timer;
+
+export default function RouteRightRate(props: any) {
+  const { foodRouteList, loading } = props;
+  const dataContentDomRef = useRef(null);
+  const content1Dom = useRef(null);
+  useEffect(() => {
+    if (!foodRouteList.length) return;
+    initTimer();
+    return () => {
+      clearInterval(Timer);
+    };
+  }, [foodRouteList]);
+  const initTimer = () => {
+    dataContentDomRef.current.onmouseover = () => {
+      clearInterval(Timer);
+    };
+    dataContentDomRef.current.onmouseout = () => {
+      Timer = setInterval(animation, 50);
+    };
+    Timer = setInterval(animation, 50);
+  };
+  const animation = () => {
+    if (dataContentDomRef && content1Dom) {
+      if (dataContentDomRef.current.scrollTop >= content1Dom.current.offsetHeight) {
+        dataContentDomRef.current.scrollTop = 0;
+      } else {
+        dataContentDomRef.current.scrollTop++;
+      }
+    }
+  };
+  return (
+    <div className={styles.feedLeftTopContent}>
+      <BoxHeader title="常跑路线排名" />
+      {loading ? (
+        <div className={styles.routeTableBody} ref={dataContentDomRef}>
+          <Loading show={loading} tip="加载中" />
+        </div>
+      ) : (
+        <div className={styles.routeTableBody} ref={dataContentDomRef}>
+          <DataCont content1Dom={content1Dom} dataList={foodRouteList} uuid="1" />
+          <DataCont content1Dom={content1Dom} dataList={foodRouteList} uuid="2" />
+        </div>
+      )}
+    </div>
+  );
+}
+function DataCont(props: any) {
+  const { content1Dom, dataList, uuid } = props;
+
+  return (
+    <div className={styles.routeTableContent} ref={content1Dom}>
+      {dataList.map((item: any, index: number) => {
+        return (
+          <div className={styles.routeFollowAddressWarp} key={`${uuid}-${index}`}>
+            <div className={styles.leftIconWarp}>
+              <img className={styles.headerIcon} src={`${IMAGE_PATH}/screen/bc01.png`} />
+              <span className={styles.leftIndex} style={{ left: index < 9 ? '6px' : '3px' }}>
+                {index + 1}
+              </span>
+            </div>
+            <div className={styles.middleWarp}>
+              <div className={styles.middleTopWarp}>
+                <div className={styles.startName}>{item.dept_name}</div>
+                <div className={styles.dividerWarp}>
+                  <div className={styles.dividerItem}></div>
+                </div>
+                <div className={styles.startName}>{item.customer_name}</div>
+              </div>
+              <div className={styles.middleBottom}>
+                <div className={styles.progressWarp}>
+                  <div className={styles.progressContent}></div>
+                </div>
+                <span className={styles.rightNumber}>{item.cnt}</span>
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}

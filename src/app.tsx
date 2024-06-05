@@ -12,11 +12,13 @@ import { queryCurrentUserMenus } from '@/services/Common';
 import { setRole } from '@/utils/session';
 import { getUserInfo } from '@/services/User';
 import { getModelFile } from '@/services/Logistics';
+import { openNewRoute } from '@/utils/utils';
 
 import { fixMenuItemIcon, filterArrForKey } from '@/utils/fixMenuItem';
 import { getAllDicts } from './services/System';
-
+import './global.less';
 const loginPath = '/login'; // 登录页面路径
+const screenPath = '/dispatchScreen'; // 大屏页面路径
 /** 获取用户信息比较慢的时候会展示一个 loading */
 export const initialStateConfig = {
   loading: <PageLoading />,
@@ -63,8 +65,8 @@ export async function getInitialState(): Promise<{
     });
   };
 
-  // 如果是登录页面，不执行
-  if (history.location.pathname !== loginPath) {
+  // 如果是登录页面，不执行（大屏页面 不执行）
+  if (history.location.pathname !== loginPath && history.location.pathname !== screenPath) {
     getAllDicts().then((res: any) => {
       if (res.code == 200) {
         const { data = {} } = res;
@@ -108,7 +110,7 @@ export const layout: RunTimeLayoutConfig = ({ initialState }) => {
   ];
   return {
     rightContentRender: (props) => {
-      return <RightContent />;
+      return initialState?.currentUser?.user?.userName ? <RightContent currentUser={initialState?.currentUser?.user}/> : '';
     },
     disableContentMargin: false,
     menu: { defaultOpenAll: true },

@@ -143,6 +143,8 @@ export const SettleQuery = ({
   setUnloadingFarm,
   setLoadingFarm,
   refreshData,
+  stateCodeList,
+  settleNo,
 }: any) => {
   const [deptList, setDeptList] = useState([]); //组织&部门列表
 
@@ -220,9 +222,15 @@ export const SettleQuery = ({
     setOldQueryString(str?.slice(0, str.length - 1));
   };
   const init = () => {
-    const str = `结算时间：${moment().startOf('month').format('YYYY-MM-DD')}～${moment().format(
+    let str = `结算时间：${moment().startOf('month').format('YYYY-MM-DD')}～${moment().format(
       'YYYY-MM-DD',
     )}`;
+    if (settleNo) {
+      str += `，结算单号：${settleNo}`;
+    }
+    if (stateCodeList) {
+      str += `选择节点：${stateCodeList.map((val: any) => val[1]).toString()}`;
+    }
 
     setOldQueryString(str);
     setQueryString(str);

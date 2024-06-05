@@ -3,7 +3,7 @@ import { Modal, Form, Row, Col, Input, Select, Button, message, Upload, InputNum
 import styles from '@/pages/commonStyle.less';
 import { UploadOutlined } from '@ant-design/icons';
 import { getDriverBindInfo } from '@/services/Basic';
-import { addFuelCard, editFuelCard } from '@/services/CarCenter';
+import { addFuelCard, editFuelCard, queryOtherCard } from '@/services/CarCenter';
 import { isEmpty } from 'lodash';
 
 interface addFromProps {
@@ -28,6 +28,8 @@ const AddForm: React.FC<addFromProps> = (props) => {
   const [cardState, setCardState] = useState({});
   const [carType, setCarType] = useState({});
   const [uploadedFileList, setUploadedFileList] = useState([]);
+  const [cardList, setCardList] = useState([]);
+  const [isShowCard, setIsShowCard] = useState(false);
 
   const handleCancel = () => {
     setLoading(false);
@@ -69,12 +71,17 @@ const AddForm: React.FC<addFromProps> = (props) => {
       setSaleCompany({ saleCompanyCode, saleCompany });
       setCardState({ cardStateCode, cardState });
       setCarType({ carTypeCode, carType });
-      form.setFieldsValue({
+      const new_editItem = {
         ...editItem,
         saleCompanyCode: String(editItem?.saleCompanyCode),
         cardStateCode: String(editItem?.cardStateCode),
         fileList: file,
+      };
+      form.setFieldsValue({
+        ...new_editItem,
       });
+      const { plateNumber } = new_editItem;
+      queryCardList(plateNumber, new_editItem.saleCompanyCode);
     }
     if (actionType == 'add') {
       form.setFieldsValue({ cardStateCode: '0' });
@@ -158,7 +165,29 @@ const AddForm: React.FC<addFromProps> = (props) => {
     listType: 'text',
     fileList: uploadedFileList,
   };
-
+  const onValuesChange = (changeValues: any, allValues: any) => {
+    const { saleCompanyCode, plateNumber } = allValues;
+    for (let key in changeValues) {
+      if (['saleCompanyCode', 'plateNumber'].includes(key)) {
+        // 选了发售公司、绑定车辆 才查询关联卡号
+        queryCardList(plateNumber, saleCompanyCode, 'edit');
+      }
+    }
+  };
+  // 查询关联卡号
+  const queryCardList = (plateNumber: string, saleCompanyCode: string, type?: string) => {
+    if (!plateNumber || !saleCompanyCode) return;
+    queryOtherCard({
+      plateNumber,
+      saleCompanyCode,
+      cardNo: isEmpty(editItem) ? '' : editItem.cardNo,
+    }).then((res: any) => {
+      setCardList(res.data);
+      form.setFieldsValue({
+        extCardNo: type === 'edit' ? '' : editItem.extCardNo,
+      });
+    });
+  };
   return (
     <Modal
       width={800}
@@ -169,7 +198,13 @@ const AddForm: React.FC<addFromProps> = (props) => {
       visible={addFormVisible}
       onCancel={handleCancel}
     >
-      <Form labelAlign="right" labelWrap form={form} onFinish={onFinish}>
+      <Form
+        labelAlign="right"
+        labelWrap
+        form={form}
+        onFinish={onFinish}
+        onValuesChange={onValuesChange}
+      >
         <Row>
           <Col span={12}>
             <Form.Item
@@ -289,7 +324,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                 options={fuelCardStateOptions}
                 fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
                 placeholder="请选择"
-                allowClear
+                allowClear={false}
                 onChange={(val, option) => {
                   if (!option) {
                     setCardState({});
@@ -316,6 +351,21 @@ const AddForm: React.FC<addFromProps> = (props) => {
                 stringMode
                 precision={2}
                 placeholder="请输入金额，支持两位小数"
+              />
+            </Form.Item>
+          </Col>
+          <Col span={12}>
+            <Form.Item
+              label="关联卡号"
+              name="extCardNo"
+              labelCol={{ span: 6 }}
+              wrapperCol={{ span: 18 }}
+            >
+              <Select
+                placeholder="请选择"
+                options={cardList}
+                fieldNames={{ label: 'cardNo', value: 'cardNo' }}
+                allowClear={false}
               />
             </Form.Item>
           </Col>

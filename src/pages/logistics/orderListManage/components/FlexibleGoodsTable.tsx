@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 08:16:09
- * @LastEditTime: 2023-04-13 09:42:46
+ * @LastEditTime: 2024-05-30 10:34:54
  */
 import React, { useEffect, useState } from 'react';
 import { Table, Select, Popconfirm, Input, Space, InputNumber } from 'antd';
@@ -76,6 +76,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     status,
   } = props;
   const orderGoods = detailInfo.orderGoods || [];
+  console.log(detailInfo,'detailInfo')
   const { orderInfo: { orderType, orderNo } = {}, orderVehicle } = detailInfo;
   orderGoods?.forEach((val) => {
     val.goodsNumber && (val.goodsNumber = parseInt(val.goodsNumber));

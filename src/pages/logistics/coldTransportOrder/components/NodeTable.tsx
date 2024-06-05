@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-08 14:50:19
- * @LastEditTime: 2024-04-12 15:40:53
+ * @LastEditTime: 2024-04-26 12:02:51
  */
 import React, { useState } from 'react';
 import { Badge, Table, Image } from 'antd';
@@ -40,8 +40,8 @@ export default function NodeTable(props: any) {
     },
     {
       title: '地点',
-      dataIndex: 'deptName',
-      key: 'deptName',
+      dataIndex: 'signingAddress',
+      key: 'signingAddress',
       width: 150,
     },
     {
@@ -91,9 +91,38 @@ export default function NodeTable(props: any) {
     },
     {
       title: '其他',
-      dataIndex: 'address',
-      key: 'address',
+      dataIndex: 'abnormalReason',
+      key: 'abnormalReason',
       width: 200,
+      render: (text: any, record: any) => {
+        const { abnormalMsg, abnormalReason, attachmentIds } = record;
+        const fileList: any = attachmentIds ? attachmentIds?.split(';') : [];
+        return (
+          <div>
+            <span>{abnormalReason}</span>
+            <span>{abnormalMsg ? ':' : ''}</span>
+            <span>{abnormalMsg}</span>
+            {fileList.length ? (
+              <Badge size="small" count={fileList.length > 1 ? fileList.length : 0}>
+                <Image
+                  preview={{ visible: false }}
+                  width={80}
+                  height={50}
+                  src={`${envHost}logistics/fileUploadBase/download?id=${fileList?.[0]}`}
+                  onClick={() => {
+                    setImgIds(fileList);
+                    setTimeout(() => {
+                      setVisible(true);
+                    }, 100);
+                  }}
+                />
+              </Badge>
+            ) : (
+              <></>
+            )}
+          </div>
+        );
+      },
     },
   ];
 

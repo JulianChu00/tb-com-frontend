@@ -1,7 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { Modal, Button, message, Table, Select, Input, InputNumber, Popconfirm, Space } from 'antd';
 import styles from '@/pages/commonStyle.less';
-import { queryItemListForFarmByFeeCode, updateItemRule, deleteRowById } from '@/services/Rules';
+import {
+  queryItemListForFarmByFeeCode,
+  updateItemRule,
+  updateRuleItemApply,
+  deleteRowById,
+} from '@/services/Rules';
 import { getCarList } from '@/services/Basic';
 import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
 interface modalProps {

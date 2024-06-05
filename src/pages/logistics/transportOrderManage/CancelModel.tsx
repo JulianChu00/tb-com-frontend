@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-01-12 09:13:22
- * @LastEditTime: 2023-01-12 11:33:48
+ * @LastEditTime: 2024-04-19 16:15:41
  */
 import React, { useEffect, useState } from 'react';
 import { Input, message, Modal } from 'antd';
@@ -21,6 +21,7 @@ export default function CancelModel(props: any) {
     differentUser,
     setCancelModalVisible,
     cancelOk,
+    formPage
   } = props;
   const cancelCancel = () => {
     setCancelModalVisible(false);
@@ -36,7 +37,10 @@ export default function CancelModel(props: any) {
     });
   };
   useEffect(() => {
-    getTransStatus();
+    if(!formPage){
+      getTransStatus();
+
+    }
   }, []);
 
   return (

@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-30 13:43:07
- * @LastEditTime: 2023-05-24 08:50:11
+ * @LastEditTime: 2024-05-23 14:40:28
  */
 /**
  * 计费规则
@@ -39,13 +39,25 @@ export const updateMainRules = async (data: any) => {
 export const updateMainRowSwitchRules = async (data: any) => {
   return await apiPost(`/logistics/settleRuleFixedFee/enableOperate`, data);
 };
+// 修改主规则每行固定规则计费项开关-OA审核
+export const updateMainRowSwitchRulesApply = async (data: any) => {
+  return await apiPost(`/logistics/settleRuleFixedFee/enableOperateApply`, data);
+};
 // 修改主规则每行费用说明
 export const updateMainRowDescRules = async (data: any) => {
   return await apiPost(`/logistics/settleRuleFixedFee/updateFixedFee`, data);
 };
+// 修改主规则每行费用说明
+export const updateMainRowDescRulesApply = async (data: any) => {
+  return await apiPost(`/logistics/settleRuleFixedFee/updateFixedFeeApply`, data);
+};
 // 明细项修改
 export const updateItemRule = async (data: any) => {
   return await apiPost(`/logistics/settleRuleItem/updateRuleItem`, data);
+};
+// 明细项修改(OA审核)
+export const updateRuleItemApply = async (data: any) => {
+  return await apiPost(`/logistics/settleRuleItem/updateRuleItemApply`, data);
 };
 // 明细项修改-触发短信
 export const updateRuleItemAndSms = async (data: any) => {
@@ -53,23 +65,36 @@ export const updateRuleItemAndSms = async (data: any) => {
 };
 // 通过主规则和费用code查询计费规则明细--饲料运输规则明细
 export const queryItemListForFarmByFeeCode = async (data: any) => {
-  return await apiGet(` /logistics/settleRuleItem/queryItemListForFarmByFeeCode`, data);
+  return await apiGet(`/logistics/settleRuleItem/queryItemListForFarmByFeeCode`, data);
 };
 // 删除单行规则明细--饲料运输规则明细
 export const deleteRowById = async (data: any) => {
-  return await apiPost(` /logistics/settleRuleItem/deleteById?id=${data.id}`, {});
+  return await apiPost(`/logistics/settleRuleItem/deleteById?id=${data.id}`, {});
+};
+
+// 删除单行规则明细--饲料运输规则明细
+export const deleteRowByIdApply = async (data: any) => {
+  return await apiPost(`/logistics/settleRuleItem/batchDeleteApply`, data);
 };
 // 结算规则明细项删除，发送短信（最后一条，需要重置主规则值为空）
 export const deleteAndSmsById = async (data: any) => {
-  return await apiPost(` /logistics/settleRuleItem/deleteAndSmsById?id=${data.id}`, {});
+  return await apiPost(`/logistics/settleRuleItem/deleteAndSmsById?id=${data.id}`, {});
+};
+// 结算规则明细项删除，发送短信（最后一条，需要重置主规则值为空）
+export const deleteAndSmsByIdApply = async (data: any) => {
+  return await apiPost(`/logistics/settleRuleItem/batchDeleteApply`, data);
 };
 // 固定场车牌、车牌号规则-查询结算主规则列表
 export const queryFixedFactoryPlateList = async (data: any) => {
-  return await apiGet(` /logistics/settleRule/queryFixedFactoryPlateList`, data);
+  return await apiGet(`/logistics/settleRule/queryFixedFactoryPlateList`, data);
 };
 // 固定场车牌规则----新增保存
 export const addFixedFactoryPlate = async (data: any) => {
   return await apiPost(`/logistics/settleRule/add4FixedFactoryPlate`, data);
+};
+// 固定场车牌规则----新增保存-OA审核
+export const add4FixedFactoryPlateApply = async (data: any) => {
+  return await apiPost(`/logistics/settleRule/add4FixedFactoryPlateApply`, data);
 };
 // 固定场车牌规则、车牌号规则-----删除
 export const deleteSettleRuleByRuleCode = async (data: any) => {
@@ -78,26 +103,51 @@ export const deleteSettleRuleByRuleCode = async (data: any) => {
     {},
   );
 };
+
+// 固定场车牌规则、车牌号规则-----删除
+export const deleteSettleRuleByRuleCodeApply = async (data: any) => {
+  return await apiPost(`/logistics/settleRule/deleteSettleRuleByRuleCodeApply`, data);
+};
 // 固定场车牌规则----修改
 export const updateFixedFactoryPlate = async (data: any) => {
   return await apiPost(`/logistics/settleRule/update4FixedFactoryPlate`, data);
 };
-
+// 固定场车牌规则----修改-OA审核
+export const update4FixedFactoryPlateApply = async (data: any) => {
+  return await apiPost(`/logistics/settleRule/update4FixedFactoryPlateApply`, data);
+};
 // 车牌号规则----新增
 export const add4CarrierPlateNumber = async (data: any) => {
   return await apiPost(`/logistics/settleRule/add4CarrierPlateNumber`, data);
 };
+// 车牌号规则----新增OA审核
+export const add4CarrierPlateNumberApply = async (data: any) => {
+  return await apiPost(`/logistics/settleRule/add4CarrierPlateNumberApply`, data);
+};
+
 // 车牌号规则----新增
 export const update4CarrierPlateNumber = async (data: any) => {
   return await apiPost(`/logistics/settleRule/update4CarrierPlateNumber`, data);
+};
+// 车牌号规则----新增
+export const update4CarrierPlateNumberApply = async (data: any) => {
+  return await apiPost(`/logistics/settleRule/update4CarrierPlateNumberApply`, data);
 };
 // 车牌号规则----新增、编辑
 export const update3007GLBTF = async (data: any) => {
   return await apiPost(`/logistics/settleRuleItem/update3007GLBTF`, data);
 };
+// 公里费补贴结算-OA审核
+export const update3007GLBTFApply = async (data: any) => {
+  return await apiPost(`/logistics/settleRuleItem/update3007GLBTFApply`, data);
+};
 // 公里补贴结算规则----价格改为0
 export const updateFeeValueZeroByIds = async (data: any) => {
   return await apiPost(`/logistics/settleRuleItem/updateFeeValueZeroByIds`, data);
+};
+// 公里补贴结算规则----价格改为0-OA审核
+export const updateFeeValueZeroByIdsApply = async (data: any) => {
+  return await apiPost(`/logistics/settleRuleItem/updateFeeValueZeroByIdsApply`, data);
 };
 // 手动同步大区饲料车规则
 export const feedCarRuleSyncBatch = async (data: any) => {
@@ -119,4 +169,8 @@ export const saveSettleRuleFile = async (data: any) => {
 // 更新规则模板
 export const updateSettleRuleFile = async (data: any) => {
   return await apiPost(`/logistics/settleRuleFile/updateSettleRuleFile`, data);
+};
+// 更新注规则（走OA申请）
+export const updateSettleRuleApply = async (data: any) => {
+  return await apiPost(`/logistics/settleRule/updateSettleRuleApply`, data);
 };
