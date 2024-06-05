@@ -8,7 +8,7 @@ export default [
   {
     path: '/settleDetail',
     name: '结算单详情',
-    component: './pageIndex/settleDetail',
+    component: './pageIndex/SettleDetail',
     hideInMenu: true,
   },
   {
