@@ -3,26 +3,44 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-05-17 10:02:02
- * @LastEditTime: 2024-06-05 14:33:36
+ * @LastEditTime: 2024-06-06 15:19:42
  */
 import { UploadOutlined } from '@ant-design/icons';
 import { Modal, Form, Upload, Button, message, Input } from 'antd';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import styles1 from './upload.less';
 import styles from '@/pages/commonStyle.less';
 
 const { TextArea } = Input;
-const accept = '.jpg,.png,.docx,.ppt,.xls,.xlsx';
+const accept = '.jpg,.png,.docx,.ppt,.xls,.xlsx,.jpeg';
 export default function UploadModal(props: any) {
-  const { uploadVisible, setUpdateVisible, handleSave, submitType } = props;
+  const { uploadVisible, setUpdateVisible, handleSave, submitType, submitData } = props;
   const [form] = Form.useForm();
   const [importLoading, setImportLoading] = useState(false);
+  useEffect(() => {
+    if (submitData) {
+      const { standardLine, standardLineFileName } = submitData;
+      const fileIdList: any = standardLine ? standardLine?.split(';') : [];
+      const fileNameList: any = standardLineFileName ? standardLineFileName?.split(';') : [];
+      const fileList = fileIdList.map((item, index) => {
+        return {
+          id: item,
+          name: fileNameList[index],
+        };
+      });
+      form.setFieldsValue({
+        fileList
+      })
+    }
+  }, []);
 
   const handleCancel = () => {
     setUpdateVisible(false);
   };
   const onFinish = (values: any) => {
     const { fileList, remark } = values;
+    console.log(fileList,'fileList')
+    return 
     handleSave({
       files: fileList.map((item) => {
         return {

@@ -6,7 +6,7 @@ import {
   Button,
   message,
   InputNumber,
-  Popconfirm,
+  Image,
   Form,
   Select,
   Input,
@@ -30,6 +30,7 @@ import { getCarrierList } from '@/services/Basic';
 import { getFullPath } from '@/utils/utils';
 import UploadModal from './UploadModal';
 import API from '@/services/Audit';
+import ImagePreview from '@/components/ImagePreview';
 const { Option } = Select;
 
 interface modalProps {
@@ -83,7 +84,9 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
   const [submitType, setSubmitType] = useState('edit'); //提交审核类型  delete 删除
   const [auditStatusOptions, setAuditStatusOptions] = useState([]); // 审核状态 1待审批 2通过 3驳回 4删除
   const [uploadType, setUploadType] = useState(''); //上传附件类型
-
+  const envHost = sessionStorage.getItem('host');
+  const [imgIds, setImgIds] = useState([]);
+  const [imgVisible, setVisible] = useState(false);
   const {
     feedTransModal,
     setFeedTransModal,
@@ -260,6 +263,54 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       align: 'center',
       readonly: '标准线路',
       render: (text: any, record: any) => {
+        const { standardLine, standardLineFileName } = record;
+        const fileIdList: any = standardLine ? standardLine?.split(';') : [];
+        const fileNameList: any = standardLineFileName ? standardLineFileName?.split(';') : [];
+        const fileList = fileIdList.map((item, index) => {
+          return {
+            id: item,
+            name: fileNameList[index],
+          };
+        });
+        const fileName = ['jpg', 'png', '.jpeg'];
+        if (standardLine) {
+          return (
+            <>
+              {fileList.map((item) => {
+                //  item.name是否包含fileName中的后缀
+                if (fileName.includes(item.name.split('.')[1])) {
+                  return (
+                    <div>
+                      <Image
+                        preview={{ visible: false }}
+                        width={80}
+                        height={50}
+                        src={`${envHost}logistics/fileUploadBase/download?id=${item.id}`}
+                        onClick={() => {
+                          setImgIds([item.id]);
+                          setTimeout(() => {
+                            setVisible(true);
+                          }, 100);
+                        }}
+                      />
+                      <div style={{ fontSize: 12 }}>{item.name}</div>
+                    </div>
+                  );
+                } else {
+                  return <span>{item.name}</span>;
+                }
+              })}
+              <Button
+                type="link"
+                onClick={() => {
+                  handleUpdateRoute(record);
+                }}
+              >
+                上传附件
+              </Button>
+            </>
+          );
+        }
         return (
           <Button
             type="link"
@@ -410,7 +461,22 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       });
   };
   // 标准线路上传附件
-  const handleUpdateItemRule = (otherParams: any) => {};
+  const handleUpdateItemRule = (otherParams: any) => {
+    const { files } = otherParams;
+    const standardLine = files.map((it) => it.fileId).join(';');
+    const params = {
+      ...submitData,
+      standardLine,
+    };
+    updateItemRule({ ...params }).then((res: any) => {
+      if (res.code === 200) {
+        message.success('保存成功');
+        queryDetail(queryParams);
+      } else {
+        message.error(res.msg || '保存成功');
+      }
+    });
+  };
 
   const handleSave = (otherParams: any) => {
     if (submitType === 'route') {
@@ -492,7 +558,6 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       actionRef?.current?.startEditable?.(curRow.id);
       throw new Error('装货场、卸货场、结算价格不能为空！');
     }
-    console.log(curRow, 'curRow');
     // 2023-11-16 校验取消
     // if (
     //   curRow.loadingFactoryCode === curRow.unloadingFactoryCode &&
@@ -681,11 +746,16 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
     setUpdateVisible,
     handleSave,
     submitType,
+    submitData
   };
   return (
     <>
       {uploadVisible ? <UploadModal {...uploadModalProps} /> : ''}
-
+      {imgVisible ? (
+        <ImagePreview imgVisible={imgVisible} setImgVisible={setVisible} imgIds={imgIds} />
+      ) : (
+        ''
+      )}
       <Modal
         width={'80%'}
         title="里程运费结算规则详情（饲料运输）"
