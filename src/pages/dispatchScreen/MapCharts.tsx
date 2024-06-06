@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-06-06 09:30:38
+ * @LastEditTime: 2024-06-06 09:41:23
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -82,6 +82,7 @@ function MapCharts(props: any) {
     setAMapParams,
     AMapParams,
     refreshFlag,
+    isFullscreen,
   } = props;
   const [cardData, setCardData] = useState({
     cnt: 0, //总运单
@@ -566,6 +567,23 @@ function MapCharts(props: any) {
       });
     }
   }, [dateRange, isOpenDatePanel]);
+
+  useEffect(() => {
+    if (isFullscreen) {
+      const new_option = {
+        ...option,
+        visualMap: {
+          ...option.visualMap,
+          right: '26%',
+          bottom: '8%',
+        },
+      };
+      option = new_option;
+      myChart?.setOption({
+        ...new_option,
+      }); //绘图
+    }
+  }, [isFullscreen]);
   useEffect(() => {
     return () => {
       myChart.dispose(); // 清理chart实例
@@ -620,11 +638,8 @@ function MapCharts(props: any) {
         show: true,
         min: 0,
         max: 1370,
-        // right: 25.5/100*1920,
-        // bottom: 220,
         right: '26%',
         bottom: '25%',
-
         calculable: true,
         seriesIndex: [0],
         inRange: {

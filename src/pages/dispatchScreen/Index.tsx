@@ -3,7 +3,7 @@
  * @Description:""
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-06-05 16:08:53
+ * @LastEditTime: 2024-06-06 09:37:19
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
@@ -120,6 +120,7 @@ export default function Index() {
     setAMapParams,
     AMapParams,
     refreshFlag,
+    isFullscreen
   };
   return (
     <div
