@@ -3,7 +3,7 @@
  * @Description: 食品-客户签收排名
  * @Autor: zsf
  * @Date: 2024-05-07 14:13:53
- * @LastEditTime: 2024-06-05 16:05:31
+ * @LastEditTime: 2024-06-06 10:54:31
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from '../feed/index.less';
@@ -17,7 +17,7 @@ export default function HaulDistanceSum(props: any) {
   const { customerRankingList, loading } = props;
   const carouselRef = useRef(null);
 
-  const newDataList = _.chunk(customerRankingList, 10);
+  const newDataList = _.chunk(customerRankingList, 13);
   const nextCard = () => {
     carouselRef.current.next();
   };
