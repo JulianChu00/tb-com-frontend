@@ -3,14 +3,14 @@
  * @Description: 分类柱状图
  * @Autor: zsf
  * @Date: 2024-05-07 09:48:45
- * @LastEditTime: 2024-06-03 16:21:09
+ * @LastEditTime: 2024-06-06 10:41:29
  */
 import React, { useEffect, useRef } from 'react';
 import * as echarts from 'echarts';
 import { commonTooltip } from '../common';
 
 export default function ClassificationBarChart(props: any) {
-  const { dataList ,type} = props;
+  const { dataList, type } = props;
 
   const classificationBarChartRef = useRef(null);
   const chartInstance = useRef(null);
@@ -38,15 +38,15 @@ export default function ClassificationBarChart(props: any) {
           color: '#fff',
         },
         formatter: (params: any) => {
-          const newParams={
-            seriesName:params[0].name,
-            data:params.map((item)=>{
+          const newParams = {
+            seriesName:Array.isArray(params)?params[0].name: params.name,
+            data:Array.isArray(params)? params.map((item) => {
               return {
-                name:item.seriesName,
-                value:item.value
-              }
-            })
-          }
+                name: item.seriesName,
+                value: item.value,
+              };
+            }):[{name:params.seriesName,value: params.data}],
+          };
           return commonTooltip(newParams);
         },
       },
@@ -75,9 +75,15 @@ export default function ClassificationBarChart(props: any) {
           },
           axisLabel: {
             color: '#fff',
-            rotate: 10,
+            interval: 0,
             textStyle: {
-              fontSize: 10,
+              fontSize: 9,
+            },
+            lineHeight: 10,
+            formatter: function (value: string) {
+              // 用\n替换-
+              const new_value = value.replace('-', '\n');
+              return new_value.split(' ').join('\n');
             },
           },
           data: xAxisData,
@@ -111,7 +117,7 @@ export default function ClassificationBarChart(props: any) {
 
       series: [
         {
-          name: type==='temp'?'正常':'正常猪只',
+          name: type === 'temp' ? '正常' : '正常猪只',
           type: 'bar',
           stack: '总量',
           barMaxWidth: 14,
@@ -128,7 +134,7 @@ export default function ClassificationBarChart(props: any) {
         },
 
         {
-          name:  type==='temp'?'异常':'途亡猪只',
+          name: type === 'temp' ? '异常' : '途亡猪只',
           type: 'bar',
           stack: '总量',
           barMaxWidth: 14,

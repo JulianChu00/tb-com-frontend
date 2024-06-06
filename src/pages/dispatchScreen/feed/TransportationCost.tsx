@@ -3,7 +3,7 @@
  * @Description: 吨均运输成本
  * @Autor: zsf
  * @Date: 2024-05-06 15:25:28
- * @LastEditTime: 2024-06-03 15:47:47
+ * @LastEditTime: 2024-06-06 10:38:00
  */
 import React, { useEffect, useRef } from 'react';
 import styles from './index.less';
@@ -34,10 +34,10 @@ export default function TransportationCost(props: any) {
 
     const option = {
       grid: {
-        top: '8%',
+        top: '5%',
         right: '3%',
         left: '8%',
-        bottom: '20%',
+        bottom: '16%',
       },
       tooltip: {
         show: true,
@@ -74,9 +74,15 @@ export default function TransportationCost(props: any) {
           },
           axisLabel: {
             color: '#fff',
-            rotate: 10,
+            interval: 0,
             textStyle: {
-              fontSize: 10,
+              fontSize: 9,
+            },
+            lineHeight: 10,
+            formatter: function (value: string) {
+              // 用\n替换-
+              const new_value = value.replace('-', '\n');
+              return new_value.split(' ').join('\n');
             },
           },
         },
