@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-06-06 10:02:59
+ * @LastEditTime: 2024-06-06 13:16:00
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -267,6 +267,16 @@ function MapCharts(props: any) {
             },
             label: {
               show: false,
+              // color: '#fff',
+              // fontSize: 14,
+              // borderWidth: 0,
+              // backgroundColor: 'rgba(255, 107, 107, 0.8)',
+              // borderRadius: 2,
+              // padding: [4, 5],
+              // offset: [45, 0],
+              // formatter: (params: any) => {
+              //   return params.name;
+              // },
             },
             data: dataList,
           },
@@ -288,6 +298,8 @@ function MapCharts(props: any) {
           type: 'scatter', //猪场
           coordinateSystem: 'geo',
           // symbolSize: 6,
+          // symbol: `image://${IMAGE_PATH}/screen/cheliang.png`, // 自定义散点样式
+          // symbolSize: [30, 30], // 散点大小
           hoverAnimation: true,
           zlevel: 6,
           label: {
@@ -295,9 +307,10 @@ function MapCharts(props: any) {
             color: '#fff',
             fontSize: 14,
             borderWidth: 0,
-            backgroundColor: 'rgba(0, 25, 52, 0.5)',
+            backgroundColor: 'rgba(0, 25, 52, 0.8)',
             borderRadius: 2,
             padding: [4, 5],
+            // offset: [53, 0],
             formatter: (params: any) => {
               return params.name;
             },
@@ -569,18 +582,18 @@ function MapCharts(props: any) {
   }, [dateRange, isOpenDatePanel]);
 
   useEffect(() => {
-      const new_option = {
-        ...option,
-        visualMap: {
-          ...option.visualMap,
-          right: '26%',
-          bottom: isFullscreen?'8%':'25%',
-        },
-      };
-      option = new_option;
-      myChart?.setOption({
-        ...new_option,
-      }); //绘图
+    const new_option = {
+      ...option,
+      visualMap: {
+        ...option.visualMap,
+        right: '26%',
+        bottom: isFullscreen ? '8%' : '25%',
+      },
+    };
+    option = new_option;
+    myChart?.setOption({
+      ...new_option,
+    }); //绘图
   }, [isFullscreen]);
   useEffect(() => {
     return () => {

@@ -3,14 +3,14 @@
  * @Description: 仪表盘
  * @Autor: zsf
  * @Date: 2024-05-07 10:48:46
- * @LastEditTime: 2024-06-03 09:43:02
+ * @LastEditTime: 2024-06-06 13:14:07
  */
 import React, { useEffect, useRef } from 'react';
 import * as echarts from 'echarts';
 import styles from '../feed/index.less';
 import { Progress } from 'antd';
 export default function GaugeChart(props: any) {
-  const { data,fromColor,toColor,color } = props;
+  const { data, fromColor, toColor, color } = props;
   const gaugeChartRef = useRef(null);
   const chartInstance = useRef(null);
   const initCharts = () => {
@@ -19,7 +19,7 @@ export default function GaugeChart(props: any) {
       series: [
         {
           type: 'gauge',
-          center: ['55%', '50%'],
+          center: ['50%', '50%'],
           startAngle: 200,
           endAngle: -20,
           min: 0,
@@ -42,7 +42,7 @@ export default function GaugeChart(props: any) {
                 colorStops: [
                   {
                     offset: 0,
-                    color:toColor, // 0% 处的颜色
+                    color: toColor, // 0% 处的颜色
                   },
                   {
                     offset: 0.8,
@@ -88,7 +88,7 @@ export default function GaugeChart(props: any) {
             fontSize: 14,
             fontFamily: 'Impact',
             formatter: '{value} %',
-            color:color,
+            color: color,
           },
           title: {
             show: true,

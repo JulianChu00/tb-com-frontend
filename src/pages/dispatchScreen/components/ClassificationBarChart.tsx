@@ -3,7 +3,7 @@
  * @Description: 分类柱状图
  * @Autor: zsf
  * @Date: 2024-05-07 09:48:45
- * @LastEditTime: 2024-06-06 10:41:29
+ * @LastEditTime: 2024-06-06 11:34:29
  */
 import React, { useEffect, useRef } from 'react';
 import * as echarts from 'echarts';
@@ -23,10 +23,10 @@ export default function ClassificationBarChart(props: any) {
 
     const option = {
       grid: {
-        top: '7%',
+        top: '5%',
         right: '3%',
         left: '15%',
-        bottom: '30%',
+        bottom: '16%',
       },
       tooltip: {
         show: true,
