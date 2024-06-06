@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-06-06 09:41:23
+ * @LastEditTime: 2024-06-06 10:02:59
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -569,20 +569,18 @@ function MapCharts(props: any) {
   }, [dateRange, isOpenDatePanel]);
 
   useEffect(() => {
-    if (isFullscreen) {
       const new_option = {
         ...option,
         visualMap: {
           ...option.visualMap,
           right: '26%',
-          bottom: '8%',
+          bottom: isFullscreen?'8%':'25%',
         },
       };
       option = new_option;
       myChart?.setOption({
         ...new_option,
       }); //绘图
-    }
   }, [isFullscreen]);
   useEffect(() => {
     return () => {
