@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-05-17 10:02:02
- * @LastEditTime: 2024-05-23 15:48:52
+ * @LastEditTime: 2024-06-05 09:33:15
  */
 import { UploadOutlined } from '@ant-design/icons';
 import { Modal, Form, Upload, Button, message, Input } from 'antd';
@@ -14,7 +14,7 @@ import styles from '@/pages/commonStyle.less';
 const { TextArea } = Input;
 const accept = '.jpg,.png,.docx,.ppt,.xls,.xlsx';
 export default function UploadModal(props: any) {
-  const { uploadVisible, setUpdateVisible, handleSave } = props;
+  const { uploadVisible, setUpdateVisible, handleSave, uploadType } = props;
   const [form] = Form.useForm();
   const [importLoading, setImportLoading] = useState(false);
 
@@ -59,7 +59,9 @@ export default function UploadModal(props: any) {
     setImportLoading(true);
     const { fileList } = allValues;
     // 是否有正在上传的数据
-    const isUploadData = Array.isArray(fileList)?fileList.filter((it) => it.status === 'uploading').length > 0:0;
+    const isUploadData = Array.isArray(fileList)
+      ? fileList.filter((it) => it.status === 'uploading').length > 0
+      : 0;
     if (!isUploadData) {
       setImportLoading(false);
     }
@@ -93,9 +95,14 @@ export default function UploadModal(props: any) {
             <span className={styles1.uploadType}>支持扩展名：{accept}</span>
           </Upload>
         </Form.Item>
-        <Form.Item label="备注" name="remark">
-          <TextArea maxLength={1000} />
-        </Form.Item>
+        {!uploadType ? (
+          <Form.Item label="备注" name="remark">
+            <TextArea maxLength={1000} />
+          </Form.Item>
+        ) : (
+          ''
+        )}
+
         <div className={styles.flexBox}>
           <Button onClick={handleCancel} style={{ marginRight: 5 }}>
             取消

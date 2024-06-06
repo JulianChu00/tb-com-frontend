@@ -3,7 +3,7 @@
  * @Description: 异常告警
  * @Autor: zsf
  * @Date: 2024-04-22 10:39:23
- * @LastEditTime: 2024-05-15 11:36:04
+ * @LastEditTime: 2024-06-06 08:56:07
  */
 import React, { useEffect, useState } from 'react';
 import { Space } from 'antd';
@@ -33,7 +33,7 @@ const warnLegendData = [
 ];
 function AbnormalWarn(props: any) {
   const [abnormalModalVisible, setAbnormalModalVisible] = useState(false); //异常告警弹窗
-  const { dateRange, isOpenDatePanel, dispatch } = props;
+  const { dateRange, isOpenDatePanel, dispatch, refreshFlag } = props;
   const [loading, setLoading] = useState(true); //
   const [abnormalData, setAbnormalData] = useState({}); //
   const [initDataList, setInitDataList] = useState([]); //数据原始列表
@@ -64,117 +64,27 @@ function AbnormalWarn(props: any) {
         upDateCarList(new_gpsAlarmsList);
 
         setLoading(false);
-        queryDataDetail(res.data);
       } else {
         setLoading(false);
         setAbnormalData({});
       }
     });
   };
-  // 查询报警弹窗详情（也是地图异常车辆数据）
-  const queryDataDetail = (data: any) => {
-    getGpsAbnormalAlarmDetail({
-      realTimeStart: data.realTimeStart,
-      realTimeEnd: data.realTimeEnd,
-      // realTimeStart: '2024-05-10 11:00:00',
-      // realTimeEnd: '2024-05-13 11:30:00',
-    }).then((res: any) => {
-      if (res.code === 200) {
-        const {
-          abnormalParking,
-          abnormalTemp,
-          abnormalTimeliness,
-          deviceOffline,
-          routeOffset,
-          driverMap,
-        } = res.data;
 
-        const new_abnormalParking = abnormalParking.map((item: any) => {
-          return {
-            ...item,
-            driver: driverMap[item.vehicleNo],
-            type: '异常停车',
-          };
-        });
-        const new_abnormalTemp = abnormalTemp.map((item: any) => {
-          return {
-            ...item,
-            driver: driverMap[item.vehicleName],
-            type: '温度异常',
-            vehicleNo: item.vehicleName,
-            alarmStartTime: item.gpsTime,
-            alarmContent: `温度1【${item.temp1 || '-'}】,温度2【${
-              item.temp2 || '-'
-            }】,温度超出预设的温湿度上下限值或温度异常`,
-          };
-        });
-        const new_abnormalTimeliness = abnormalTimeliness.map((item: any) => {
-          return {
-            ...item,
-            driver: driverMap[item.plateNumber],
-            vehicleNo: item.plateNumber,
-            alarmContent: item.state,
-            alarmStartTime: item.updateTime,
-            type: '时效异常',
-          };
-        });
-        const new_deviceOffline = deviceOffline.map((item: any) => {
-          return {
-            ...item,
-            driver: driverMap[item.vehicleNo],
-            type: '设备离线',
-          };
-        });
-        const new_routeOffset = routeOffset.map((item: any) => {
-          return {
-            ...item,
-            driver: driverMap[item.vehicleNo],
-            type: '路线偏移',
-          };
-        });
-        const new_dataList = [
-          ...new_abnormalParking,
-          ...new_abnormalTemp,
-          ...new_abnormalTimeliness,
-          ...new_deviceOffline,
-          ...new_routeOffset,
-        ];
-        setInitDataList(new_dataList);
-
-        setDataNumber({
-          abnormalParking: abnormalParking.length,
-          abnormalTemp: abnormalTemp.length,
-          abnormalTimeliness: abnormalTimeliness.length,
-          deviceOffline: deviceOffline.length,
-          routeOffset: routeOffset.length,
-        });
-        setLoading(false);
-      } else {
-        setLoading(false);
-        setInitDataList([]);
-        setDataNumber({
-          abnormalParking: 0,
-          abnormalTemp: 0,
-          abnormalTimeliness: 0,
-          deviceOffline: 0,
-          routeOffset: 0,
-        });
-      }
-    });
-  };
   const upDateCarList = (dataList: any) => {
     dispatch({
       type: `${Name_Space}/updateState`,
       payload: {
         anbormalCarList: dataList,
+        initAnbormalCarList:dataList
       },
     });
   };
   useEffect(() => {
-    if (!isOpenDatePanel) {
+    if (!isOpenDatePanel || refreshFlag) {
       queryData();
     }
-  }, [dateRange, isOpenDatePanel]);
+  }, [dateRange, isOpenDatePanel, refreshFlag]);
   // 展示告警弹窗
   const handleShowDetail = () => {
     setAbnormalModalVisible(true);
@@ -184,8 +94,7 @@ function AbnormalWarn(props: any) {
       {abnormalModalVisible ? (
         <AbnormalWarnModal
           setAbnormalModalVisible={setAbnormalModalVisible}
-          initDataList={initDataList}
-          dataNumber={dataNumber}
+          abnormalData={abnormalData}
         />
       ) : (
         ''
@@ -232,21 +141,21 @@ function AbnormalWarn(props: any) {
               <div className={styles.abnormalRow}>
                 <AbnormalCard
                   title="异常停车"
-                  icon="gaojing_02.png"
+                  icon="gaojing_03.png"
                   color="#6FDCFF"
                   data={abnormalData.abnormalParking}
                   setAbnormalModalVisible={setAbnormalModalVisible}
                 />
                 <AbnormalCard
                   title="路线偏移"
-                  icon="gaojing_03.png"
+                  icon="gaojing_04.png"
                   data={abnormalData.routeOffset}
                   color="#6FDCFF"
                   setAbnormalModalVisible={setAbnormalModalVisible}
                 />
                 <AbnormalCard
                   title="时效异常"
-                  icon="gaojing_04.png"
+                  icon="gaojing_05.png"
                   color="#6FDCFF"
                   data={abnormalData.abnormalTimeliness}
                   setAbnormalModalVisible={setAbnormalModalVisible}

@@ -3,23 +3,17 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-25 18:21:53
- * @LastEditTime: 2024-05-10 14:55:45
+ * @LastEditTime: 2024-05-31 11:18:38
  */
 import React from 'react';
 import styles from '../index.less';
 import { Space } from 'antd';
 import { IMAGE_PATH } from '@/utils/common';
-import { money2Thousandth } from '@/utils/utils';
+import { money2Thousandth,formatNumber } from '@/utils/utils';
 
 export default function TopCard(props: any) {
   const { title, number, icon, color } = props;
-  const formatNumber = (num: number) => {
-    if (num > 10000) {
-      return `${(num / 10000).toFixed(2)}`;
-    } else {
-      return num;
-    }
-  };
+
   const new_number = formatNumber(number);
   return (
     <Space className={styles.contentTopCard}>
