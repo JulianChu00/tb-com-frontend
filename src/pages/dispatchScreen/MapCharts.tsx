@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-06-05 16:16:12
+ * @LastEditTime: 2024-06-06 09:30:38
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -289,20 +289,14 @@ function MapCharts(props: any) {
           // symbolSize: 6,
           hoverAnimation: true,
           zlevel: 6,
-          // itemStyle: {
-          //   color: '#00ffbf',
-          //   opacity: 1, // 设置透明度为1（不透明）
-          //   borderColor: 'rgba(0 ,255 ,191,0.3)',
-          //   borderWidth: 4,
-          // },
           label: {
             show: true,
             color: '#fff',
             fontSize: 14,
-            borderColor: '#fff',
-            borderWidth: 1,
+            borderWidth: 0,
+            backgroundColor: 'rgba(0, 25, 52, 0.5)',
             borderRadius: 2,
-            padding: [3, 5],
+            padding: [4, 5],
             formatter: (params: any) => {
               return params.name;
             },
@@ -626,12 +620,14 @@ function MapCharts(props: any) {
         show: true,
         min: 0,
         max: 1370,
+        // right: 25.5/100*1920,
+        // bottom: 220,
         right: '26%',
         bottom: '25%',
+
         calculable: true,
         seriesIndex: [0],
         inRange: {
-          // color: ['#11E292', '#FF910A', '#FF4D4F'],
           color: ['#4C8DFF', '#004DFF', '#0041A5'],
         },
         textStyle: {

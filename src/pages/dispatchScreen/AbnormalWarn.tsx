@@ -3,7 +3,7 @@
  * @Description: 异常告警
  * @Autor: zsf
  * @Date: 2024-04-22 10:39:23
- * @LastEditTime: 2024-06-04 16:26:42
+ * @LastEditTime: 2024-06-06 08:56:07
  */
 import React, { useEffect, useState } from 'react';
 import { Space } from 'antd';
@@ -141,21 +141,21 @@ function AbnormalWarn(props: any) {
               <div className={styles.abnormalRow}>
                 <AbnormalCard
                   title="异常停车"
-                  icon="gaojing_02.png"
+                  icon="gaojing_03.png"
                   color="#6FDCFF"
                   data={abnormalData.abnormalParking}
                   setAbnormalModalVisible={setAbnormalModalVisible}
                 />
                 <AbnormalCard
                   title="路线偏移"
-                  icon="gaojing_03.png"
+                  icon="gaojing_04.png"
                   data={abnormalData.routeOffset}
                   color="#6FDCFF"
                   setAbnormalModalVisible={setAbnormalModalVisible}
                 />
                 <AbnormalCard
                   title="时效异常"
-                  icon="gaojing_04.png"
+                  icon="gaojing_05.png"
                   color="#6FDCFF"
                   data={abnormalData.abnormalTimeliness}
                   setAbnormalModalVisible={setAbnormalModalVisible}
