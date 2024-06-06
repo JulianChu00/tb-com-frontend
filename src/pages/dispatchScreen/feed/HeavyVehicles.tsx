@@ -2,24 +2,20 @@ import React, { useEffect, useRef } from 'react';
 import styles from './index.less';
 import BoxHeader from '../components/BoxHeader';
 import * as echarts from 'echarts';
-var salvProName = [
-  '安徽省',
-  '河南省',
-  '浙江省',
-  '湖北省',
-  '贵州省',
-  '江西省',
-  '江苏省',
-  '四川省',
-  '云南省',
-  '湖南省',
-];
-var salvProValue = [239, 181, 154, 144, 135, 117, 74, 72, 67, 55];
-var salvProMax = []; //背景按最大值
-for (let i = 0; i < salvProValue.length; i++) {
-  salvProMax.push(salvProValue[0]);
-}
-export default function HeavyVehicles() {
+import { money2Thousandth } from '@/utils/utils';
+import { Loading } from '@/components/Loading';
+import { commonTooltip } from '../common';
+
+export default function HeavyVehicles(props: any) {
+  const { avgMileageList, loading } = props;
+  const dataList = avgMileageList?.list || [];
+  const yData = dataList.map((item) => item.name);
+  let salvProValue = dataList.map((item) => item.value);
+  let salvProMax = []; //背景按最大值
+  for (let i = 0; i < salvProValue.length; i++) {
+    salvProMax.push(salvProValue[0]);
+  }
+
   const heavyVehiclesRef = useRef(null);
   const chartInstance = useRef(null);
   const initCharts = () => {
@@ -35,12 +31,23 @@ export default function HeavyVehicles() {
         containLabel: true,
       },
       tooltip: {
-        trigger: 'axis',
-        axisPointer: {
-          type: 'none',
+        show: true,
+        padding: 0,
+        backgroundColor: 'rgba(0, 25, 52, 0.5)',
+        borderColor: '#0071D1',
+        borderWidth: 0,
+        textStyle: {
+          color: '#fff',
         },
-        formatter: function (params) {
-          return params[0].name + ' : ' + params[0].value;
+        formatter: (params: any) => {
+          const newParams = {
+            data: {
+              name: params.name,
+              value: params.value,
+            },
+            seriesName: params.seriesName,
+          };
+          return commonTooltip(newParams);
         },
       },
       xAxis: {
@@ -66,7 +73,7 @@ export default function HeavyVehicles() {
           axisLine: {
             show: false,
           },
-          data: salvProName,
+          data: yData,
         },
         {
           type: 'category',
@@ -85,9 +92,11 @@ export default function HeavyVehicles() {
       ],
       series: [
         {
-          name: '值',
+          name: '重车平均运距(KM)',
           type: 'bar',
           zlevel: 1,
+          barMaxWidth: 10,
+
           itemStyle: {
             normal: {
               color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
@@ -105,9 +114,9 @@ export default function HeavyVehicles() {
           data: salvProValue,
         },
         {
-          name: '背景',
+          name: '重车平均运距(KM)',
           type: 'bar',
-
+          barMaxWidth: 10,
           barGap: '-100%',
           data: salvProMax,
           itemStyle: {
@@ -127,20 +136,29 @@ export default function HeavyVehicles() {
     }
   };
   useEffect(() => {
+    if (loading) return;
     initCharts();
     window.addEventListener('resize', resizeChart);
     // 清理函数，移除事件监听
     return () => window.removeEventListener('resize', resizeChart);
-  }, []);
+  }, [dataList, loading]);
 
   return (
     <div className={styles.feedLeftTopContent}>
       <BoxHeader title="重车平均运距(KM)" />
       <div className={styles.heavyVehiclesTitle}>
         <span>重车平均运距：</span>
-        <span className={styles.heavyVehiclesValue}>3434</span>
+        <span className={styles.heavyVehiclesValue}>
+          {money2Thousandth(avgMileageList?.total.toFixed(2) || 0)}
+        </span>
       </div>
-      <div className={styles.heavyVehiclesContent}  ref={heavyVehiclesRef}></div>
+      {loading ? (
+        <div className={styles.heavyVehiclesContent}>
+          <Loading show={loading} tip="加载中" />
+        </div>
+      ) : (
+        <div className={styles.heavyVehiclesContent} ref={heavyVehiclesRef}></div>
+      )}
     </div>
   );
 }

@@ -3,7 +3,7 @@
  * @Description:实时运单数据
  * @Autor: zsf
  * @Date: 2024-04-22 13:56:51
- * @LastEditTime: 2024-05-25 09:00:55
+ * @LastEditTime: 2024-06-05 16:20:25
  */
 import React, { useRef, useState, useEffect } from 'react';
 import BoxHeader from './components/BoxHeader';
@@ -13,7 +13,7 @@ import styles1 from '@/pages/commonStyle.less';
 import { IMAGE_PATH } from '@/utils/common';
 import { Space, message } from 'antd';
 import { usePublish, useSubscribe, useUnsubscribe } from '@/utils/pubsubHook';
-import { getRealTimeWayBill, getTruckRoutePlanning } from '@/services/Screen';
+import { getRealTimeWayBill, getTruckRoutePlanning, getCarLocationList } from '@/services/Screen';
 import moment from 'moment';
 import { Loading } from '@/components/Loading';
 import classNames from 'classnames';
@@ -62,7 +62,7 @@ let Timer;
 let isClearTimer = false;
 let backMap: any = null;
 export default function RealTimeWaybill(props: any) {
-  const { dateRange, isOpenDatePanel, onCloseRight, isAmapVisible } = props;
+  const { dateRange, isOpenDatePanel, onCloseRight, isAmapVisible, refreshFlag } = props;
   const unsubscribe = useUnsubscribe();
 
   const dataContentDomRef = useRef(null);
@@ -70,8 +70,9 @@ export default function RealTimeWaybill(props: any) {
   const [dataList, setDataList] = useState([]);
   const [loading, setLoading] = useState(true); //数据加载
   const [currentData, setCurrentData] = useState(''); //当前选中
-
+  const [bizType, setBizType] = useState('');
   const queryData = (type?: string) => {
+    setBizType(type);
     setLoading(true);
     setDataList([]);
     clearInterval(Timer);
@@ -80,7 +81,7 @@ export default function RealTimeWaybill(props: any) {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
       limitSize: 20,
-      bizType: type,
+      bizType: type || bizType || '',
     };
     getRealTimeWayBill(params).then((res: any) => {
       if (res.code === 200) {
@@ -112,10 +113,10 @@ export default function RealTimeWaybill(props: any) {
     Timer = setInterval(animation, 50);
   };
   useEffect(() => {
-    if (!isOpenDatePanel) {
-      queryData();
+    if (!isOpenDatePanel || refreshFlag) {
+      queryData('');
     }
-  }, [dateRange, isOpenDatePanel]);
+  }, [dateRange, isOpenDatePanel, refreshFlag]);
   useEffect(() => {
     unsubscribe(backMap);
     backMap = useSubscribe('backMap', function (msg: any, result: any) {
@@ -133,7 +134,7 @@ export default function RealTimeWaybill(props: any) {
     };
   }, []);
   const animation = () => {
-    if (dataContentDomRef && content1Dom) {
+    if (dataContentDomRef && dataContentDomRef.current && content1Dom && content1Dom.current) {
       if (dataContentDomRef.current.scrollTop >= content1Dom.current.offsetHeight) {
         dataContentDomRef.current.scrollTop = 0;
       } else {
@@ -195,9 +196,7 @@ function DataCont(props: any) {
 
   const publish = usePublish();
   // 改变地图渲染
-  const handleChangeMap = (item: any) => {
-    setCurrentData(item.transportOrderNo);
-    // 查询车辆实时位置
+  const queryCarPoint = () => {
     queryRouterPath({
       carNo: item.plateNumber,
       carColor: 2,
@@ -211,7 +210,7 @@ function DataCont(props: any) {
       if (res.code === 200) {
         const trackList = res.rows.length ? res.rows[0].trackList : [];
 
-        let data = {
+        carData = {
           type: 'carPoint',
           data: [
             {
@@ -225,97 +224,105 @@ function DataCont(props: any) {
             },
           ],
         };
-        publish('changeMapCharts', data);
-        onClickRow();
       } else {
         message.error(res.msg);
       }
     });
-    getTruckRoutePlanning({
+  };
+  const handleChangeMap = async (item: any) => {
+    setCurrentData(item.transportOrderNo);
+    // 查询车辆实时位置
+    if (!item.startPoint || !item.endPoint) {
+      message.error('起止地点不能为空');
+      return;
+    }
+    let resData = await getTruckRoutePlanning({
       transportOrderNo: item.transportOrderNo,
       startPoint: item.startPoint,
       endPoint: item.endPoint,
-    }).then((res: any) => {
-      if (res.code === 200) {
-        const { routes, ...rest } = res.data;
-        const { polyline, ...rest2 } = routes;
-        const new_polyline = polyline ? JSON.parse(polyline) : [];
-        let pl = [];
-        //坐标解压（返回的点串坐标，通过前向差分进行压缩）
-        var kr = 1000000;
-        for (var i = 2; i < new_polyline.length; i++) {
-          new_polyline[i] = Number(new_polyline[i - 2]) + Number(new_polyline[i]) / kr;
-        }
-        //将解压后的坐标放入点串数组pl中
-        for (var i = 0; i < new_polyline.length; i += 2) {
-          pl.push([new_polyline[i + 1], new_polyline[i]]);
-        }
-        // 把一维数组分割成二维数组，并且二维数组中第一个元素等于
-        var new_pl = [];
-        for (var i = 0; i < pl.length - 1; i++) {
-          new_pl.push([pl[i], pl[i + 1]]);
-        }
-        const data = {
-          type: 'route',
-          data: new_pl.map((it) => {
-            return {
-              ...rest,
-              coords: it,
-              routes: { ...rest2 },
-              plateNumber: item.plateNumber,
-              startPoint: item.startPoint,
-              endPoint: item.endPoint,
-              orderTypeDesc: item.orderTypeDesc,
-            };
-          }),
-        };
-        publish('changeMapCharts', data);
-        onClickRow();
-      }
+      plateNumber: item.plateNumber,
     });
-    const data1 = {
-      type: 'line',
-      data: [
-        {
-          coords: [
-            [117.2461, 32.0361],
-            [120.498, 29.0918],
-          ],
-        },
-        {
-          coords: [
-            [117.2461, 32.0361],
-            [116.0156, 27.29],
-          ],
-        },
-      ],
-    };
-    const data2 = {
-      type: 'route',
-      data: [
-        {
-          point: ['六安', '马鞍山'],
-          coords: [
-            [116.5, 31.75],
-            [118.51, 31.68],
-          ],
-        },
-        {
-          point: ['马鞍山', '浙江'],
-          coords: [
-            [118.51, 31.68],
-            [120.498, 29.0918],
-          ],
-        },
-        {
-          point: ['浙江', '广东'],
-          coords: [
-            [120.498, 29.0918],
-            [113.4668, 22.8076],
-          ],
-        },
-      ],
-    };
+    if (resData?.code === 200) {
+      const { routes, ...rest } = resData.data;
+      // 车辆实时位置（来自邦运通上报）
+      const location = rest.location ? JSON.parse(rest.location) : null;
+      let carData = {
+        type: 'carPoint',
+        data: [
+          {
+            name: '车辆',
+            value: location ? [Number(location.lng), Number(location.lat)] : [],
+          },
+        ],
+      };
+      // 没有实时上报的 再查询车辆实时位置
+      if (!location) {
+        // 查询车辆实时位置
+        let res = await queryRouterPath({
+          carNo: item.plateNumber,
+          carColor: 2,
+          parkMins: 10,
+          startPoint: item.startPoint,
+          endPoint: item.endPoint,
+          // 当前时间往前十分钟
+          startTime: moment().subtract(10, 'minutes').format('YYYY-MM-DD HH:mm:ss'),
+          endTime: moment().format('YYYY-MM-DD HH:mm:ss'),
+        });
+        if (res.code === 200) {
+          const trackList = res.rows.length ? res.rows[0].trackList : [];
+          carData = {
+            type: 'carPoint',
+            data: [
+              {
+                name: '车辆',
+                value: trackList.length
+                  ? [
+                      Number(trackList[trackList.length - 1].lon),
+                      Number(trackList[trackList.length - 1].lat),
+                    ]
+                  : [],
+              },
+            ],
+          };
+        }
+      }
+      const { polyline, ...rest2 } = routes;
+      const new_polyline = polyline ? JSON.parse(polyline) : [];
+      let pl = [];
+      //坐标解压（返回的点串坐标，通过前向差分进行压缩）
+      var kr = 1000000;
+      for (var i = 2; i < new_polyline.length; i++) {
+        new_polyline[i] = Number(new_polyline[i - 2]) + Number(new_polyline[i]) / kr;
+      }
+      //将解压后的坐标放入点串数组pl中
+      for (var i = 0; i < new_polyline.length; i += 2) {
+        pl.push([new_polyline[i + 1], new_polyline[i]]);
+      }
+      // 把一维数组分割成二维数组，并且二维数组中第一个元素等于
+      var new_pl = [];
+      for (var i = 0; i < pl.length - 1; i++) {
+        new_pl.push([pl[i], pl[i + 1]]);
+      }
+      const routeData = {
+        type: 'route',
+        data: new_pl.map((it) => {
+          return {
+            ...rest,
+            coords: it,
+            routes: { ...rest2 },
+            plateNumber: item.plateNumber,
+            startPoint: item.startPoint,
+            endPoint: item.endPoint,
+            orderTypeDesc: item.orderTypeDesc,
+          };
+        }),
+      };
+      publish('changeMapCharts', {
+        routeData,
+        carData,
+      });
+      onClickRow();
+    }
   };
 
   return (

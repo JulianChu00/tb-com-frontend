@@ -3,14 +3,14 @@
  * @Description: 仪表盘
  * @Autor: zsf
  * @Date: 2024-05-07 10:48:46
- * @LastEditTime: 2024-05-07 14:05:47
+ * @LastEditTime: 2024-06-06 13:14:07
  */
 import React, { useEffect, useRef } from 'react';
 import * as echarts from 'echarts';
 import styles from '../feed/index.less';
 import { Progress } from 'antd';
 export default function GaugeChart(props: any) {
-  const { data,fromColor,toColor,color } = props;
+  const { data, fromColor, toColor, color } = props;
   const gaugeChartRef = useRef(null);
   const chartInstance = useRef(null);
   const initCharts = () => {
@@ -23,7 +23,6 @@ export default function GaugeChart(props: any) {
           startAngle: 200,
           endAngle: -20,
           min: 0,
-          max: 60,
           radius: '100%',
           splitNumber: 12,
           itemStyle: {
@@ -43,7 +42,7 @@ export default function GaugeChart(props: any) {
                 colorStops: [
                   {
                     offset: 0,
-                    color:toColor, // 0% 处的颜色
+                    color: toColor, // 0% 处的颜色
                   },
                   {
                     offset: 0.8,
@@ -89,13 +88,13 @@ export default function GaugeChart(props: any) {
             fontSize: 14,
             fontFamily: 'Impact',
             formatter: '{value} %',
-            color:color,
+            color: color,
           },
           title: {
             show: true,
             color: '#fff',
             offsetCenter: ['0', '70%'],
-            fontSize: 12,
+            fontSize: 11,
           },
           data: [data],
         },
@@ -109,7 +108,7 @@ export default function GaugeChart(props: any) {
     window.addEventListener('resize', resizeChart);
     // 清理函数，移除事件监听
     return () => window.removeEventListener('resize', resizeChart);
-  }, []);
+  }, [data]);
   const resizeChart = () => {
     if (chartInstance.current) {
       chartInstance.current.resize();

@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-27 08:09:29
- * @LastEditTime: 2024-05-14 09:46:29
+ * @LastEditTime: 2024-06-03 10:50:39
  */
 import { apiPost, apiGet } from '@/utils/axiosFn';
 // 数据监控平台接口-全国
@@ -71,4 +71,73 @@ export const getBreedingUnitLocation = async (params: any) => {
 // 数据监控平台接口--养殖场详情数据
 export const getWayBillByBreedingUnit = async (params: any) => {
   return await apiGet(`/logistics/bigPlatform/getWayBillByBreedingUnit`, params);
+};
+// 数据监控平台接口--车辆数据
+export const getCarLocationList = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatform/getCarLocationList`, params);
+};
+//***********************************饲料模块******************************//
+// 总车次
+export const getTotalTrainNum = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getTotalTrainNum`, params);
+};
+// 总运单
+export const getWayBill = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getWayBill`, params);
+};
+// 总货量
+export const getTotalWeight = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getTotalWeight`, params);
+};
+// 及时率
+export const getTimeLinesRate = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getTimeLinesRate`, params);
+};
+// 装载率
+export const getLoadingRate = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getLoadingRate`, params);
+};
+// 总头数
+export const getTotalNum = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getTotalNum`, params);
+};
+// 运费总金额
+export const getTotalFreightAmount = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getTotalFreightAmount`, params);
+};
+// 车次分布
+export const getRegionTrainNum = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getRegionTrainNum`, params);
+};
+// 重车平均运距
+export const getAvgMileage = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getAvgMileage`, params);
+};
+// 吨均运输成本
+export const getAvgCostPerTon = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getAvgCostPerTon`, params);
+};
+// 头均运输成本
+export const getAvgCostPerNum = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getAvgCostPerNum`, params);
+};
+// 饲料、猪只-途损率
+export const getTransLossRate = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getTransLossRate`, params);
+};
+// 猪只-途亡率
+export const getTransDeathRate = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getTransDeathRate`, params);
+};
+// 每单平均耗时（分钟）
+export const getAvgTimePerOrder = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getAvgTimePerOrder`, params);
+};
+// 食品-常跑路线
+export const getFoodRouteRanking = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getFoodRouteRanking`, params);
+};
+// 食品-客户签收排名
+export const getFoodCustomerReceiptRanking = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getFoodCustomerReceiptRanking`, params);
 };

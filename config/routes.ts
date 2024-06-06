@@ -2,7 +2,13 @@ export default [
   {
     path: '/index',
     name: '首页',
-    component: './PageIndex',
+    component: './pageIndex/PageIndex',
+    hideInMenu: true,
+  },
+  {
+    path: '/settleDetail',
+    name: '结算单详情',
+    component: './pageIndex/SettleDetail',
     hideInMenu: true,
   },
   {

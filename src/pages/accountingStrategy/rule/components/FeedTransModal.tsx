@@ -81,7 +81,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
   const [submitType, setSubmitType] = useState('edit'); //提交审核类型  delete 删除
   const [auditStatusOptions, setAuditStatusOptions] = useState([]); // 审核状态 1待审批 2通过 3驳回 4删除
-
+  const [uploadType, setUploadType] = useState(''); //上传附件类型
   const {
     feedTransModal,
     setFeedTransModal,
@@ -257,6 +257,18 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       ellipsis: true,
       align: 'center',
       readonly: '标准线路',
+      // render: (text: any, record: any) => {
+      //   return (
+      //     <Button
+      //       type="link"
+      //       onClick={() => {
+      //         handleUpdateRoute(record);
+      //       }}
+      //     >
+      //       上传附件
+      //     </Button>
+      //   );
+      // },
     },
     {
       title: '备注说明',
@@ -345,7 +357,11 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       },
     },
   ];
-
+  // 标准线路上传附件
+  const handleUpdateRoute = (record: any) => {
+    setUpdateVisible(true);
+    setUploadType('route');
+  };
   const getAuditStatusOptions = () => {
     API.getAuditStatusList('').then((res: any) => {
       if (res.code == 200) {
@@ -655,6 +671,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
     uploadVisible,
     setUpdateVisible,
     handleSave,
+    uploadType,
   };
   return (
     <>

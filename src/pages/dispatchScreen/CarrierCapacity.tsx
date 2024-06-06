@@ -3,7 +3,7 @@
  * @Description:承运商运力情况
  * @Autor: zsf
  * @Date: 2024-04-23 09:13:27
- * @LastEditTime: 2024-05-09 09:40:58
+ * @LastEditTime: 2024-05-27 17:17:45
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
@@ -18,7 +18,7 @@ import { getOwnRoleRegionList } from '@/services/Common';
 let Timer;
 
 export default function CarrierCapacity(props: any) {
-  const { dateRange, isOpenDatePanel } = props;
+  const { dateRange, isOpenDatePanel,refreshFlag } = props;
   const [dataList, setDataList] = React.useState([]);
   const [currentDept, setCurrentDept] = useState(''); //当前选中的大区
   const [loading, setLoading] = useState(true); //数据加载
@@ -66,10 +66,10 @@ export default function CarrierCapacity(props: any) {
     Timer = setInterval(animation, 50);
   };
   useEffect(() => {
-    if (!isOpenDatePanel) {
+    if (!isOpenDatePanel ||refreshFlag) {
       queryData(currentDept);
     }
-  }, [dateRange, isOpenDatePanel]);
+  }, [dateRange, isOpenDatePanel,refreshFlag]);
   useEffect(() => {
     return () => {
       clearInterval(Timer);
