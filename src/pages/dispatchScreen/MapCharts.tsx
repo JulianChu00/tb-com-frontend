@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-06-05 09:13:58
+ * @LastEditTime: 2024-06-06 13:16:00
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -82,6 +82,7 @@ function MapCharts(props: any) {
     setAMapParams,
     AMapParams,
     refreshFlag,
+    isFullscreen,
   } = props;
   const [cardData, setCardData] = useState({
     cnt: 0, //总运单
@@ -266,6 +267,16 @@ function MapCharts(props: any) {
             },
             label: {
               show: false,
+              // color: '#fff',
+              // fontSize: 14,
+              // borderWidth: 0,
+              // backgroundColor: 'rgba(255, 107, 107, 0.8)',
+              // borderRadius: 2,
+              // padding: [4, 5],
+              // offset: [45, 0],
+              // formatter: (params: any) => {
+              //   return params.name;
+              // },
             },
             data: dataList,
           },
@@ -287,22 +298,19 @@ function MapCharts(props: any) {
           type: 'scatter', //猪场
           coordinateSystem: 'geo',
           // symbolSize: 6,
+          // symbol: `image://${IMAGE_PATH}/screen/cheliang.png`, // 自定义散点样式
+          // symbolSize: [30, 30], // 散点大小
           hoverAnimation: true,
           zlevel: 6,
-          // itemStyle: {
-          //   color: '#00ffbf',
-          //   opacity: 1, // 设置透明度为1（不透明）
-          //   borderColor: 'rgba(0 ,255 ,191,0.3)',
-          //   borderWidth: 4,
-          // },
           label: {
             show: true,
             color: '#fff',
             fontSize: 14,
-            borderColor: '#fff',
-            borderWidth: 1,
+            borderWidth: 0,
+            backgroundColor: 'rgba(0, 25, 52, 0.8)',
             borderRadius: 2,
-            padding: [3, 5],
+            padding: [4, 5],
+            // offset: [53, 0],
             formatter: (params: any) => {
               return params.name;
             },
@@ -572,6 +580,21 @@ function MapCharts(props: any) {
       });
     }
   }, [dateRange, isOpenDatePanel]);
+
+  useEffect(() => {
+    const new_option = {
+      ...option,
+      visualMap: {
+        ...option.visualMap,
+        right: '26%',
+        bottom: isFullscreen ? '8%' : '25%',
+      },
+    };
+    option = new_option;
+    myChart?.setOption({
+      ...new_option,
+    }); //绘图
+  }, [isFullscreen]);
   useEffect(() => {
     return () => {
       myChart.dispose(); // 清理chart实例
@@ -585,17 +608,20 @@ function MapCharts(props: any) {
 
   // 设置统一tooltip
   const setFormatterToolTip = (params: any) => {
-    const { componentSubType, seriesName } = params;
+    const { seriesName } = params;
     let tipHtml = provinceTooltip(params);
-    if (['出发线路', '到达线路', ''].includes(seriesName)) {
+
+    if (['出发线路', '到达线路'].includes(seriesName)) {
       tipHtml = '';
     }
-    if (['siliaochang', 'cheliang'].includes(seriesName)) {
+    if (['siliaochang', 'cheliang', 'plateNumber'].includes(seriesName)) {
       tipHtml = `<div style="padding:5px">${params.name}</div>`;
     }
+
     if (['zhuchang'].includes(seriesName)) {
       tipHtml = feedTooltip(params);
     }
+
     return tipHtml;
   };
 
@@ -628,7 +654,6 @@ function MapCharts(props: any) {
         calculable: true,
         seriesIndex: [0],
         inRange: {
-          // color: ['#11E292', '#FF910A', '#FF4D4F'],
           color: ['#4C8DFF', '#004DFF', '#0041A5'],
         },
         textStyle: {

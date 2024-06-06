@@ -3,24 +3,21 @@
  * @Description: 食品-客户签收排名
  * @Autor: zsf
  * @Date: 2024-05-07 14:13:53
- * @LastEditTime: 2024-06-03 11:25:44
+ * @LastEditTime: 2024-06-06 10:54:31
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from '../feed/index.less';
 import BoxHeader from '../components/BoxHeader';
-import * as echarts from 'echarts';
-import { money2Thousandth } from '@/utils/utils';
 import { Carousel } from 'antd';
-import { ArrowDownOutlined, ArrowUpOutlined } from '@ant-design/icons';
 import _ from 'lodash';
 import { Loading } from '@/components/Loading';
 import { IMAGE_PATH } from '@/utils/common';
 
-export default function HaulDistanceSum(props:any) {
-  const {customerRankingList,loading}=props;
+export default function HaulDistanceSum(props: any) {
+  const { customerRankingList, loading } = props;
   const carouselRef = useRef(null);
 
-  const newDataList = _.chunk(customerRankingList, 10);
+  const newDataList = _.chunk(customerRankingList, 13);
   const nextCard = () => {
     carouselRef.current.next();
   };
@@ -102,7 +99,7 @@ function DataCont(props: any) {
               style={{ justifyContent: item.recCnt ? 'end' : 'right' }}
             >
               <div className={styles.carrierRowNumber} style={{ width: 100 - onlineWidth + '%' }}>
-                {item.recCnt}
+                {item.recCnt || 0}
               </div>
               <div
                 className={styles.onlineBar}
@@ -127,7 +124,7 @@ function DataCont(props: any) {
                 }}
               ></div>
               <div className={styles.carrierRowNumber} style={{ width: 100 - freeWidth + '%' }}>
-                {item.undoCnt}
+                {item.undoCnt || 0}
               </div>
             </div>
           </div>

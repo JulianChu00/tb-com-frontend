@@ -12,6 +12,8 @@ export default function TrainDistribution(props: any) {
   const trainDistributionRef = useRef(null);
   const chartInstance = useRef(null);
   const initCharts = () => {
+    if (!dataList.length) return;
+
     chartInstance.current = echarts.init(trainDistributionRef.current);
     const option = {
       color: [
@@ -137,8 +139,10 @@ export default function TrainDistribution(props: any) {
         <div className={styles.feedLeftTopWarp}>
           <Loading show={loading} tip="加载中" />
         </div>
-      ) : (
+      ) : dataList.length ? (
         <div className={styles.feedLeftTopWarp} ref={trainDistributionRef}></div>
+      ) : (
+        <div className={styles.feedLeftTopWarp}></div>
       )}
     </div>
   );

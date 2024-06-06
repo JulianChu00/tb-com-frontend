@@ -3,7 +3,7 @@
  * @Description: 常跑路线排名
  * @Autor: zsf
  * @Date: 2024-05-07 13:54:26
- * @LastEditTime: 2024-06-04 14:47:04
+ * @LastEditTime: 2024-06-06 10:30:02
  */
 import React, { useEffect, useRef } from 'react';
 import BoxHeader from '../components/BoxHeader';
@@ -36,7 +36,7 @@ export default function RouteRightRate(props: any) {
     Timer = setInterval(animation, 50);
   };
   const animation = () => {
-    if (dataContentDomRef && content1Dom) {
+    if (dataContentDomRef && dataContentDomRef.current&&content1Dom&& content1Dom.current) {
       if (dataContentDomRef.current.scrollTop >= content1Dom.current.offsetHeight) {
         dataContentDomRef.current.scrollTop = 0;
       } else {

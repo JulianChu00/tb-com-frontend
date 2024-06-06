@@ -93,7 +93,7 @@ function AmapCharts(props: any) {
   const setFormatterToolTip = (params) => {
     const { componentSubType, seriesName } = params;
     let tipHtml = '';
-    if (seriesName === 'zhuchang' || seriesName === 'siliaochang') {
+    if (['siliaochang', 'zhuchang', 'plateNumber'].includes(seriesName)) {
       tipHtml = `<div style="padding:5px">${params.name}</div>`;
     }
     if (componentSubType === 'scatter' && seriesName === '车辆实时点') {

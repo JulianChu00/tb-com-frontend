@@ -3,7 +3,7 @@
  * @Description:异常报警弹窗
  * @Autor: zsf
  * @Date: 2024-04-24 15:39:11
- * @LastEditTime: 2024-06-04 15:46:18
+ * @LastEditTime: 2024-06-06 08:52:42
  */
 import { CloseCircleFilled } from '@ant-design/icons';
 import React, { useRef, useState, useEffect } from 'react';
@@ -262,6 +262,9 @@ export default function AbnormalWarnModal(props: any) {
                     return (
                       <div key={index}>
                         {item.map((it, i) => {
+                          if (it.type === '温度异常') {
+                            return <TempCard data={it} key={i} index={i} />;
+                          }
                           return <AbnormalCard data={it} key={i} index={i} />;
                         })}
                       </div>
@@ -416,7 +419,7 @@ function AbnormalCard(props: any) {
             <i className={styles.rowPoint}></i>
             <span className={styles.rowLabel}>当前位置：</span>
             <span className={styles.rowValue} style={{ flex: 1 }}>
-             {data.address}
+              {data.address}
             </span>
           </div>
         ) : (
@@ -461,6 +464,102 @@ function AbnormalCard(props: any) {
           <span className={styles.rowLabel}>预计到达时间：</span>
           <span className={styles.rowValue}>-</span>
         </div> */}
+      </div>
+    </div>
+  );
+}
+function TempCard(props: any) {
+  const { data, index } = props;
+  const colorMap = {
+    设备离线: '#FF1818',
+    温度异常: '#FF8C00',
+    异常停车: '#008CFF',
+  };
+  const handleOpenPage = () => {
+    window.open(data.webShareUrl);
+  };
+  return (
+    <div className={styles.abnormalCard} style={{ marginRight: index === 2 ? '0' : '30px' }}>
+      <div className={styles.cardTag} style={{ background: colorMap[data.type] }}>
+        {data.type}告警
+      </div>
+      <div className={styles.cardHeader}>
+        <img src={`${IMAGE_PATH}/screen/chel.png`} />
+        {showCarCode(data.vehicleNo)}
+      </div>
+
+      <div className={styles.listWarp}>
+        <div className={styles.dataItemRow}>
+          <i className={styles.rowPoint}></i>
+          <span className={styles.rowLabel}>司机：</span>
+          <span className={styles.rowValue}>{data.driver}</span>
+        </div>
+
+        <div className={styles.dataItemRow}>
+          <i className={styles.rowPoint}></i>
+          <span className={styles.rowLabel}>温度1：</span>
+          <span className={styles.rowValue} style={{ flex: 1 }}>
+            {data.temp1}
+          </span>
+        </div>
+        <div className={styles.dataItemRow}>
+          <i className={styles.rowPoint}></i>
+          <span className={styles.rowLabel}>温度2：</span>
+          <span className={styles.rowValue} style={{ flex: 1 }}>
+            {data.temp2}
+          </span>
+        </div>
+        <div className={styles.dataItemRow}>
+          <i className={styles.rowPoint}></i>
+          <span className={styles.rowLabel}>温度3：</span>
+          <span className={styles.rowValue} style={{ flex: 1 }}>
+            {data.temp3}
+          </span>
+        </div>
+        <div className={styles.dataItemRow}>
+          <i className={styles.rowPoint}></i>
+          <span className={styles.rowLabel}>温度4：</span>
+          <span className={styles.rowValue} style={{ flex: 1 }}>
+            {data.temp4}
+          </span>
+        </div>
+        <div className={styles.dataItemRow}>
+          <i className={styles.rowPoint}></i>
+          <span className={styles.rowLabel}>位置：</span>
+          <span className={styles.rowValue} style={{ flex: 1 }}>
+            {data.adree}
+          </span>
+        </div>
+        <div className={styles.dataItemRow}>
+          <i className={styles.rowPoint}></i>
+          <span className={styles.rowLabel}>车辆状态：</span>
+          <span className={styles.rowValue} style={{ flex: 1 }}>
+            {data.stateStr}
+          </span>
+        </div>
+        <div className={styles.dataItemRow}>
+          <i className={styles.rowPoint}></i>
+          <span className={styles.rowLabel}>告警状态：</span>
+          <span className={styles.rowValue} style={{ flex: 1 }}>
+            {data.alarmStr}
+          </span>
+        </div>
+        <div className={styles.dataItemRow}>
+          <i className={styles.rowPoint}></i>
+          <span className={styles.rowLabel}>预警内容：</span>
+          <span className={styles.rowValue} style={{ flex: 1 }}>
+            {data.alarmContent}
+          </span>
+        </div>
+        <div className={styles.dataItemRow}>
+          <i className={styles.rowPoint}></i>
+          <span className={styles.rowLabel}>预警开始时间：</span>
+          <span className={styles.rowValue}>
+            {data.alarmStartTime
+              ? moment(data.alarmStartTime).format('YYYY-MM-DD HH:mm:ss')
+              : moment().format('YYYY-MM-DD HH:mm:ss')}
+          </span>
+        </div>
       </div>
     </div>
   );
