@@ -7,7 +7,7 @@ import type { TransferItem } from 'antd/lib/transfer';
 import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
 import type { ProColumns, ProFormInstance } from '@ant-design/pro-components';
-import { exportData, getFormatDate } from '@/utils/utils';
+import { exportData, getFormatDate, openNewRoute } from '@/utils/utils';
 import {
   PAGE_PROPS,
   foodSettleDetailDisplayColumns,
@@ -129,6 +129,12 @@ export default function SettleDetail(props: any) {
       message.success(res.msg);
     });
   };
+  // 确认里程
+  const handleConfirm=(record:any)=>{
+    openNewRoute(
+      `/#/logistics/coldTransportOrder/detail?deliveryNo=${record.deliveryNo}&transportOrderNo=${record.transportOrderNo}`,
+    );
+  }
   const hideColumns = (key: any) => {
     return !displayColumns.some((val) => val.key === key);
   };
@@ -348,8 +354,8 @@ export default function SettleDetail(props: any) {
       key: 'action',
       search: false,
       align: 'center',
-      render: () => {
-        return <Button type="link">确认里程</Button>;
+      render: (text:any,record:any) => {
+        return <Button type="link" onClick={()=>{handleConfirm(record)}}>确认里程</Button>;
       },
     },
   ];
