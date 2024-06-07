@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-06-06 13:16:00
+ * @LastEditTime: 2024-06-07 09:26:15
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -351,6 +351,11 @@ function MapCharts(props: any) {
         // symbolSize: [42, 60], // 散点大小
         hoverAnimation: true,
         zlevel: 5,
+        tooltip: {
+          show: false,
+          trigger: 'none',
+        },
+
         label: {
           normal: {
             formatter: '{b}',
