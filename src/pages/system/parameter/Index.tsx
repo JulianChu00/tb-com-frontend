@@ -7,10 +7,18 @@ import { breedingRegionList, syncBreedingRegion, deleteBizParam } from '@/servic
 import moment from 'moment';
 import UpdateForm from './UpdateForm';
 import AddForm from './AddForm';
-import { PAGE_PROPS, dataSourceOptions } from '@/utils/common';
+import { PAGE_PROPS } from '@/utils/common';
 const { confirm } = Modal;
 
 export default function RoleManage() {
+  const ref = useRef<ActionType>();
+  // 表格loading
+  const [loading, setLoading] = useState(false);
+  const [addFormVisible, setAddFormVisible] = useState(false); //新增/编辑弹窗
+  const [editItem, setEditItem] = useState({}); //编辑数据
+  const [updateFormVisible, setUpdateFormVisible] = useState(false); //批量更新弹窗
+  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]); //勾选key
+  const [dataSourceOptions, setDataSourceOptions] = useState([]); //来源系统
   const columns = [
     {
       title: '参数ID',
@@ -39,6 +47,10 @@ export default function RoleManage() {
       dataIndex: 'dataSource',
       fieldProps: {
         options: dataSourceOptions,
+        fieldNames: {
+          label: 'dictLabel',
+          value: 'dictValue',
+        },
       },
     },
     {
@@ -98,24 +110,25 @@ export default function RoleManage() {
     },
   ];
 
-  const ref = useRef<ActionType>();
-  // 表格loading
-  const [loading, setLoading] = useState(false);
-  const [addFormVisible, setAddFormVisible] = useState(false); //新增/编辑弹窗
-  const [editItem, setEditItem] = useState({}); //编辑数据
-  const [updateFormVisible, setUpdateFormVisible] = useState(false); //批量更新弹窗
-  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]); //勾选key
   const rowSelection = {
     selectedRowKeys,
     onChange: (newSelectedRowKeys: React.Key[]) => {
       setSelectedRowKeys(newSelectedRowKeys);
     },
   };
+  useEffect(() => {
+    getListByDict();
+  }, []);
   // 刷新列表
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数
   };
-
+  // 获取字典
+  const getListByDict = () => {
+    const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
+    const options = allDicts['sys.param.source'];
+    setDataSourceOptions(options);
+  };
   // 编辑函数的书写,并且监听userid的改变
   const handleChangeRegion = (record: any) => {
     setEditItem({
@@ -206,6 +219,7 @@ export default function RoleManage() {
     refreshData,
     editItem,
     setEditItem,
+    dataSourceOptions,
   };
   return (
     <GridContent>

@@ -6,7 +6,7 @@ import {
   Button,
   message,
   InputNumber,
-  Popconfirm,
+  Image,
   Form,
   Select,
   Input,
@@ -19,6 +19,7 @@ import {
   deleteRowByIdApply,
   queryItemListForFarmByFeeCode,
   updateRuleItemApply,
+  updateItemRule,
 } from '@/services/Rules';
 import type { ActionType } from '@ant-design/pro-components';
 import { EditableProTable } from '@ant-design/pro-components';
@@ -26,9 +27,10 @@ import { cloneDeep, merge } from 'lodash';
 import { useModel } from 'umi';
 import CustomCascader from '@/components/CascaderCustom';
 import { getCarrierList } from '@/services/Basic';
-import { getFullPath } from '@/utils/utils';
+import { exportFile, getFullPath } from '@/utils/utils';
 import UploadModal from './UploadModal';
 import API from '@/services/Audit';
+import ImagePreview from '@/components/ImagePreview';
 const { Option } = Select;
 
 interface modalProps {
@@ -82,6 +84,9 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
   const [submitType, setSubmitType] = useState('edit'); //提交审核类型  delete 删除
   const [auditStatusOptions, setAuditStatusOptions] = useState([]); // 审核状态 1待审批 2通过 3驳回 4删除
   const [uploadType, setUploadType] = useState(''); //上传附件类型
+  const envHost = sessionStorage.getItem('host');
+  const [imgIds, setImgIds] = useState([]);
+  const [imgVisible, setVisible] = useState(false);
   const {
     feedTransModal,
     setFeedTransModal,
@@ -253,22 +258,86 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       title: '标准线路',
       dataIndex: 'standardLine',
       key: 'standardLine',
-      width: 120,
+      width: 150,
       ellipsis: true,
       align: 'center',
       readonly: '标准线路',
-      // render: (text: any, record: any) => {
-      //   return (
-      //     <Button
-      //       type="link"
-      //       onClick={() => {
-      //         handleUpdateRoute(record);
-      //       }}
-      //     >
-      //       上传附件
-      //     </Button>
-      //   );
-      // },
+      render: (text: any, record: any) => {
+        const { standardLine, standardLineFileName } = record;
+        const fileIdList: any = standardLine ? standardLine?.split(';') : [];
+        const fileNameList: any = standardLineFileName ? standardLineFileName?.split(';') : [];
+        const fileList = fileIdList.map((item, index) => {
+          return {
+            id: item,
+            name: fileNameList[index],
+          };
+        });
+        const fileName = ['jpg', 'png', '.jpeg'];
+        if (standardLine) {
+          return (
+            <>
+              {fileList.map((item) => {
+                //  item.name是否包含fileName中的后缀
+                if (fileName.includes(item.name.split('.')[1])) {
+                  return (
+                    <div>
+                      <Image
+                        preview={{ visible: false }}
+                        width={80}
+                        height={50}
+                        src={`${envHost}logistics/fileUploadBase/download?id=${item.id}`}
+                        onClick={() => {
+                          setImgIds([item.id]);
+                          setTimeout(() => {
+                            setVisible(true);
+                          }, 100);
+                        }}
+                      />
+                      <div
+                        onClick={() => {
+                          handleDownload(item);
+                        }}
+                        style={{ fontSize: 12, cursor: 'pointer', color: '#2db7f5' }}
+                      >
+                        {item.name}
+                      </div>
+                    </div>
+                  );
+                } else {
+                  return (
+                    <div
+                      onClick={() => {
+                        handleDownload(item);
+                      }}
+                      style={{ fontSize: 12, cursor: 'pointer', color: '#2db7f5' }}
+                    >
+                      {item.name}
+                    </div>
+                  );
+                }
+              })}
+              <Button
+                type="link"
+                onClick={() => {
+                  handleUpdateRoute(record);
+                }}
+              >
+                上传附件
+              </Button>
+            </>
+          );
+        }
+        return (
+          <Button
+            type="link"
+            onClick={() => {
+              handleUpdateRoute(record);
+            }}
+          >
+            上传附件
+          </Button>
+        );
+      },
     },
     {
       title: '备注说明',
@@ -357,10 +426,14 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       },
     },
   ];
+  const handleDownload = (it: any) => {
+    exportFile('/logistics/fileUploadBase/download', { id: it.id }, it.name);
+  };
   // 标准线路上传附件
   const handleUpdateRoute = (record: any) => {
     setUpdateVisible(true);
-    setUploadType('route');
+    setSubmitType('route');
+    setSubmitData(record);
   };
   const getAuditStatusOptions = () => {
     API.getAuditStatusList('').then((res: any) => {
@@ -406,8 +479,30 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
         message.error(err);
       });
   };
+  // 标准线路上传附件
+  const handleUpdateItemRule = (otherParams: any) => {
+    const { files } = otherParams;
+    const standardLine = files.map((it) => it.fileId).join(';');
+    const params = {
+      ...submitData,
+      standardLine,
+    };
+
+    updateItemRule({ ...params }).then((res: any) => {
+      if (res.code === 200) {
+        message.success('保存成功');
+        queryDetail(queryParams);
+      } else {
+        message.error(res.msg || '保存成功');
+      }
+    });
+  };
 
   const handleSave = (otherParams: any) => {
+    if (submitType === 'route') {
+      handleUpdateItemRule(otherParams);
+      return;
+    }
     if (submitType === 'delete') {
       handleDelete(otherParams);
       return;
@@ -483,7 +578,6 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       actionRef?.current?.startEditable?.(curRow.id);
       throw new Error('装货场、卸货场、结算价格不能为空！');
     }
-    console.log(curRow, 'curRow');
     // 2023-11-16 校验取消
     // if (
     //   curRow.loadingFactoryCode === curRow.unloadingFactoryCode &&
@@ -671,12 +765,17 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
     uploadVisible,
     setUpdateVisible,
     handleSave,
-    uploadType,
+    submitType,
+    submitData,
   };
   return (
     <>
       {uploadVisible ? <UploadModal {...uploadModalProps} /> : ''}
-
+      {imgVisible ? (
+        <ImagePreview imgVisible={imgVisible} setImgVisible={setVisible} imgIds={imgIds} />
+      ) : (
+        ''
+      )}
       <Modal
         width={'80%'}
         title="里程运费结算规则详情（饲料运输）"

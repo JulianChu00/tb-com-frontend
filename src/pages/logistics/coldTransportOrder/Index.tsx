@@ -1441,7 +1441,7 @@ export default function OrderListManage(props: any) {
         pagination={false}
         headerTitle={
           <Space>
-            {/* <Radio.Group
+            <Radio.Group
               value={showType}
               buttonStyle="solid"
               onChange={handleSelectRadio}
@@ -1449,7 +1449,7 @@ export default function OrderListManage(props: any) {
             >
               <Radio.Button value="1">按客户显示</Radio.Button>
               <Radio.Button value="2">按装车显示</Radio.Button>
-            </Radio.Group> */}
+            </Radio.Group>
             <Button onClick={handleUpdateData} style={{ marginLeft: 20 }}>
               更新数据
             </Button>
