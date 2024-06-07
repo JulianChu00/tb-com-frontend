@@ -6,15 +6,15 @@ import type { TransferItem } from 'antd/lib/transfer';
 
 import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
-import type { ProColumns } from '@ant-design/pro-components';
-import { getFormatDate } from '@/utils/utils';
-import { PAGE_PROPS, foodSettleDisplayColumns } from '@/utils/common';
+import type { ProColumns, ProFormInstance } from '@ant-design/pro-components';
+import { exportData, getFormatDate, openNewRoute } from '@/utils/utils';
+import { SETTLE_EXPORT_FOOD_INDEX, foodSettleDisplayColumns } from '@/utils/common';
 import { getOwnRoleRegionList } from '@/services/Common';
 import { dynamicTableSave, listByTableName } from '@/services/Logistics';
 import { differenceBy, differenceWith, filter } from 'lodash';
-import { SettingOutlined } from '@ant-design/icons';
-import { queryMesDeliveryOrder } from '@/services/ColdLogistics';
-
+import { ExclamationCircleOutlined, SettingOutlined } from '@ant-design/icons';
+import { queryMesDeliveryOrder, syncMesDataMultiThread } from '@/services/ColdLogistics';
+const { confirm } = Modal;
 const formatData = (data: string | any[]) => {
   const obj = {};
   for (let i = 0; i < data.length; i++) {
@@ -25,11 +25,13 @@ const formatData = (data: string | any[]) => {
 
 export default function SettleIndex(props: any) {
   const ref = useRef<ActionType>();
+  const formRef = useRef<ProFormInstance>(); //表格表单
   // 表格loading
   const [loading, setLoading] = useState(false);
   const [deptList, setDeptList] = useState([]); //大区列表
   const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
   const [targetKeys, setTargetKeys] = useState([]);
+  const [exportLoading, setExportLoading] = useState(false); //导出loading
 
   useEffect(() => {
     getDisplayCol();
@@ -83,7 +85,7 @@ export default function SettleIndex(props: any) {
   const columns: ProColumns[] = [
     {
       title: '序号',
-      width: 50,
+      width: 25,
       ellipsis: true,
       dataIndex: 'index',
       key: 'index',
@@ -100,15 +102,17 @@ export default function SettleIndex(props: any) {
       valueType: 'dateRange',
       hideInTable: hideColumns('orderTime'),
 
-      initialValue: [moment().subtract(7, 'days'), , moment().endOf('month')],
+      initialValue: [moment().subtract(6, 'days'), moment()],
       render: (text: any, record: any) => {
         const { orderTime } = record;
+        // moment获取近七天
+
         return <span>{orderTime ? moment(orderTime).format('YYYY-MM-DD') : '-'}</span>;
       },
     },
     {
       title: '工厂',
-      width: 100,
+      width: 120,
       ellipsis: true,
       dataIndex: 'deptNoList',
       key: 'deptNoList',
@@ -156,8 +160,8 @@ export default function SettleIndex(props: any) {
       search: false,
     },
     {
-      title: '调度已确认结算里程',
-      width: 100,
+      title: '调度已确认数',
+      width: 80,
       ellipsis: true,
       dataIndex: 'confirmedNum',
       key: 'confirmedNum',
@@ -166,7 +170,7 @@ export default function SettleIndex(props: any) {
     },
     {
       title: '结算完成率',
-      width: 60,
+      width: 50,
       ellipsis: true,
       dataIndex: 'settleRate',
       key: 'settleRate',
@@ -177,12 +181,12 @@ export default function SettleIndex(props: any) {
         // settleRate用%分割
         const [num, unit] = settleRate.split('%');
 
-        return <span style={{ color: num < 0 ? 'red' : '#000' }}>{settleRate}</span>;
+        return <span style={{ color: num < 100 ? 'red' : '#000' }}>{settleRate}</span>;
       },
     },
     {
       title: '承运商已确认',
-      width: 80,
+      width: 60,
       ellipsis: true,
       dataIndex: 'cysyqr',
       key: 'cysyqr',
@@ -191,7 +195,7 @@ export default function SettleIndex(props: any) {
     },
     {
       title: '物流内勤已确认',
-      width: 80,
+      width: 60,
       ellipsis: true,
       dataIndex: 'wlnqyqr',
       hideInTable: hideColumns('wlnqyqr'),
@@ -206,14 +210,104 @@ export default function SettleIndex(props: any) {
       hideInTable: hideColumns('action'),
       key: 'action',
       search: false,
-      render: () => {
-        return <Button type="link">详情</Button>;
+      align: 'center',
+      render: (text: any, record: any) => {
+        return (
+          <Button
+            type="link"
+            onClick={() => {
+              handleGoToDetail(record.deptNo);
+            }}
+          >
+            详情
+          </Button>
+        );
       },
     },
   ];
+  const handleGoToDetail = (deptNo: string) => {
+    openNewRoute(`/#/settleDetail?deptNo=${deptNo}`);
+  };
   // 刷新列表
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数据
+  };
+  const getQueryParams = () => {
+    const formParams = formRef?.current?.getFieldsValue() || {};
+
+    // 查询条件删除前后多余空格
+    for (const key in formParams) {
+      formParams[key] =
+        typeof formParams[key] === 'string' ? formParams[key].trim() : formParams[key];
+    }
+    const { orderTime, deptNoList } = formParams;
+    const newParams = {
+      pageNum: 1,
+      pageSize: 99999999,
+      deptNoList,
+      orderTimeStart: Array.isArray(orderTime) ? moment(orderTime[0]).format('YYYY-MM-DD') : '',
+      orderTimeEnd: Array.isArray(orderTime) ? moment(orderTime[1]).format('YYYY-MM-DD') : '',
+    };
+    return newParams;
+  };
+  // 导出
+  const downLoadData = () => {
+    const targetItem = foodSettleDisplayColumns.filter((val: any) => targetKeys.includes(val.key));
+    const new_list = differenceWith(
+      SETTLE_EXPORT_FOOD_INDEX,
+      targetItem,
+      (arrVal: any, othVal: any) => othVal.exportTitle.split(',').some((it: any) => it === arrVal),
+    );
+    const queryParams = getQueryParams();
+
+    queryParams.columnList = new_list;
+    setExportLoading(true);
+    let params = queryParams;
+
+    exportData(
+      '/logistics/mesDeliveryOrder/export',
+      { ...params },
+      setExportLoading,
+      '食品结算单导出',
+      'post',
+    );
+  };
+  const handleUpdate = () => {
+    const queryParams = getQueryParams();
+    const { orderTimeStart, orderTimeEnd } = queryParams;
+    if (!orderTimeStart) {
+      message.warn('请选择日期时间段');
+      return;
+    }
+    // orderTimeStart, orderTimeEnd不能超过一个月
+    if (moment(orderTimeEnd).diff(moment(orderTimeStart), 'days') > 30) {
+      message.warn('日期选择不能超过一个月');
+      return;
+    }
+    confirm({
+      title: '提示',
+      icon: <ExclamationCircleOutlined />,
+      content: '确定更新数据吗？',
+      onOk() {
+        setExportLoading(true);
+        syncMesDataMultiThread({
+          startTime: orderTimeStart,
+          endTime: orderTimeEnd,
+        }).then((res: any) => {
+          if (res.code === 200) {
+            message.success(res.msg);
+            refreshData();
+            setExportLoading(false);
+          } else {
+            message.error(res.msg || '同步数据失败');
+            setExportLoading(false);
+          }
+        });
+      },
+      onCancel() {
+        console.log('Cancel');
+      },
+    });
   };
   return (
     <GridContent>
@@ -221,15 +315,22 @@ export default function SettleIndex(props: any) {
         columns={columns}
         loading={loading}
         actionRef={ref}
+        formRef={formRef}
         options={{ fullScreen: true, setting: false, density: false, search: false, reload: false }}
         tableAlertRender={false}
         toolBarRender={() => [
           <Space>
-            <Button key="refresh" type="primary" onClick={refreshData}>
-              刷新
+            <Button key="update" onClick={handleUpdate}>
+              更新运单
             </Button>
-            <Button key="update">更新运单</Button>
-            <Button key="export">导出</Button>
+            <Button
+              key="export"
+              onClick={downLoadData}
+              loading={exportLoading}
+              disabled={exportLoading}
+            >
+              导出
+            </Button>
             <Tooltip title="自定义列" key="setting">
               <Popconfirm
                 icon={<></>}
@@ -273,6 +374,7 @@ export default function SettleIndex(props: any) {
           let res = await queryMesDeliveryOrder(newParams);
           return res;
         }}
+        bordered
         pagination={false}
       ></ProTable>
     </GridContent>
