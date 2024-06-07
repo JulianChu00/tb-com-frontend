@@ -428,7 +428,7 @@ export default function Index() {
                 return (
                   <img
                     src={`/logistics/fileUploadBase/preview?id=${row.carPictureFile?.id}`}
-                    style={{ width: 150, height: 100 }}
+                    style={{ width: 100, height: 80 }}
                   />
                 );
               }
