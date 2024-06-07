@@ -4,7 +4,14 @@ import * as echarts from 'echarts'; //全局引入 ，可按需引入
 import 'echarts-extension-amap';
 import styles from './index.less';
 import { IMAGE_PATH } from '@/utils/common';
-import { getLineData, setLinesData, trackTooltip, vehicleTooltip, mapLegendMap } from './common';
+import {
+  getLineData,
+  setLinesData,
+  trackTooltip,
+  vehicleTooltip,
+  mapLegendMap,
+  feedTooltip,
+} from './common';
 import { getWayBillByBreedingUnit, getWayBillByFeedFactory } from '@/services/Screen';
 import moment from 'moment';
 import { connect } from 'dva';
@@ -93,9 +100,13 @@ function AmapCharts(props: any) {
   const setFormatterToolTip = (params) => {
     const { componentSubType, seriesName } = params;
     let tipHtml = '';
-    if (['siliaochang', 'zhuchang', 'plateNumber'].includes(seriesName)) {
+    if (['siliaochang', 'plateNumber'].includes(seriesName)) {
       tipHtml = `<div style="padding:5px">${params.name}</div>`;
     }
+    if (['zhuchang'].includes(seriesName)) {
+      tipHtml = feedTooltip(params);
+    }
+
     if (componentSubType === 'scatter' && seriesName === '车辆实时点') {
       // 经过标记点
       // tipHtml = vehicleTooltip(params);
@@ -188,7 +199,17 @@ function AmapCharts(props: any) {
             borderWidth: 4,
           },
           label: {
-            show: false,
+            show: true,
+            color: '#fff',
+            fontSize: 14,
+            borderWidth: 0,
+            backgroundColor: 'rgba(0, 25, 52, 0.8)',
+            borderRadius: 2,
+            padding: [4, 5],
+            offset: [45, 0],
+            formatter: (params: any) => {
+              return params.name;
+            },
           },
           data: anbormalCarList,
         },
@@ -406,9 +427,13 @@ function AmapCharts(props: any) {
           formatter: function (params) {
             const { componentSubType, seriesName } = params;
             let tipHtml = '';
-            if (seriesName === 'zhuchang' || seriesName === 'siliaochang') {
+            if (seriesName === 'siliaochang') {
               tipHtml = `<div style="padding:5px">${params.name}</div>`;
             }
+            if (['zhuchang'].includes(seriesName)) {
+              tipHtml = feedTooltip(params);
+            }
+
             if (componentSubType === 'scatter' && seriesName === '车辆实时点') {
               // 经过标记点
               // tipHtml = vehicleTooltip(params);
