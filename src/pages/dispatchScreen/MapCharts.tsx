@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-06-07 09:26:15
+ * @LastEditTime: 2024-06-07 09:33:40
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -266,17 +266,17 @@ function MapCharts(props: any) {
               borderWidth: 4,
             },
             label: {
-              show: false,
-              // color: '#fff',
-              // fontSize: 14,
-              // borderWidth: 0,
-              // backgroundColor: 'rgba(255, 107, 107, 0.8)',
-              // borderRadius: 2,
-              // padding: [4, 5],
-              // offset: [45, 0],
-              // formatter: (params: any) => {
-              //   return params.name;
-              // },
+              show: true,
+              color: '#fff',
+              fontSize: 14,
+              borderWidth: 0,
+              backgroundColor: 'rgba(0, 25, 52, 0.8)',
+              borderRadius: 2,
+              padding: [4, 5],
+              offset: [45, 0],
+              formatter: (params: any) => {
+                return params.name;
+              },
             },
             data: dataList,
           },
