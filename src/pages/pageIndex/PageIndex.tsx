@@ -25,7 +25,8 @@ export default function PageIndex() {
   const currentUser = initialState?.currentUser?.user;
   const currentRoles = currentUser?.roles || [];
 
-  const isSP = currentRoles.filter((it: any) => it.roleKey.includes('SP')).length;
+  // const isSP = currentRoles.filter((it: any) => it.roleKey.includes('SP')).length;
+  const isSP = true;
   const [open, setOpen] = useState(isDefPwd === 'true');
   const submitModal = async () => {
     try {
@@ -165,7 +166,7 @@ export default function PageIndex() {
         </div>
       )}
 
-      <Footer />
+      {isSP ? '' : <Footer />}
     </div>
   );
 }

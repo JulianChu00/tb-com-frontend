@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-06-04 14:24:55
+ * @LastEditTime: 2024-06-07 09:12:21
  */
 import env from './env';
 import dingEnv from './dingEnv';
@@ -3830,55 +3830,55 @@ export const coldTransportDisplayColumnsZC = [
 // 食品结算单表头
 export const foodSettleDisplayColumns = [
   {
-    key: 'rq',
+    key: 'orderTime',
     title: '日期',
     description: '',
     exportTitle: '日期',
   },
   {
-    key: 'rq',
+    key: 'deptNoList',
     title: '工厂',
     description: '',
     exportTitle: '工厂',
   },
   {
-    key: 'rq',
+    key: 'transportNum',
     title: '运单总数',
     description: '',
     exportTitle: '运单总数',
   },
   {
-    key: 'rq',
+    key: 'transportFinishNum',
     title: '司机运输已完成',
     description: '',
     exportTitle: '司机运输已完成',
   },
   {
-    key: 'rq',
+    key: 'submitNum',
     title: '司机提交里程数',
     description: '',
     exportTitle: '司机提交里程数',
   },
   {
-    key: 'rq',
+    key: 'confirmedNum',
     title: '调度已确认结算里程',
     description: '',
     exportTitle: '调度已确认结算里程',
   },
   {
-    key: 'rq',
+    key: 'settleRate',
     title: '结算完成率',
     description: '',
     exportTitle: '结算完成率',
   },
   {
-    key: 'rq',
+    key: 'cysyqr',
     title: '承运商已确认',
     description: '',
     exportTitle: '承运商已确认',
   },
   {
-    key: 'rq',
+    key: 'wlnqyqr',
     title: '物流内勤已确认',
     description: '',
     exportTitle: '物流内勤已确认',

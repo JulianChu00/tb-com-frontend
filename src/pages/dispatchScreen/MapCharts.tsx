@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-06-06 13:16:00
+ * @LastEditTime: 2024-06-06 16:42:36
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -266,17 +266,17 @@ function MapCharts(props: any) {
               borderWidth: 4,
             },
             label: {
-              show: false,
-              // color: '#fff',
-              // fontSize: 14,
-              // borderWidth: 0,
-              // backgroundColor: 'rgba(255, 107, 107, 0.8)',
-              // borderRadius: 2,
-              // padding: [4, 5],
-              // offset: [45, 0],
-              // formatter: (params: any) => {
-              //   return params.name;
-              // },
+              show: true,
+              color: '#fff',
+              fontSize: 14,
+              borderWidth: 0,
+              backgroundColor: 'rgba(0, 25, 52, 0.8)',
+              borderRadius: 2,
+              padding: [4, 5],
+              offset: [45, 0],
+              formatter: (params: any) => {
+                return params.name;
+              },
             },
             data: dataList,
           },
@@ -351,6 +351,10 @@ function MapCharts(props: any) {
         // symbolSize: [42, 60], // 散点大小
         hoverAnimation: true,
         zlevel: 5,
+        tooltip: {
+          show: false,
+          trigger: 'none',
+        },
         label: {
           normal: {
             formatter: '{b}',
@@ -609,10 +613,11 @@ function MapCharts(props: any) {
   // 设置统一tooltip
   const setFormatterToolTip = (params: any) => {
     const { seriesName } = params;
-    let tipHtml = provinceTooltip(params);
+    if (seriesName === '省份标记') return;
+    let tipHtml = '';
 
-    if (['出发线路', '到达线路'].includes(seriesName)) {
-      tipHtml = '';
+    if (['车辆数据'].includes(seriesName)) {
+      tipHtml = provinceTooltip(params);
     }
     if (['siliaochang', 'cheliang', 'plateNumber'].includes(seriesName)) {
       tipHtml = `<div style="padding:5px">${params.name}</div>`;

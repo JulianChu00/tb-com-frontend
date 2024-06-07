@@ -39,13 +39,12 @@ export default function UploadModal(props: any) {
   };
   const onFinish = (values: any) => {
     const { fileList, remark } = values;
-    console.log(fileList,'fileList')
-    return 
+
     handleSave({
       files: fileList.map((item) => {
         return {
           fileName: item.name,
-          fileId: item.response?.data?.[0]?.id || item.uid,
+          fileId: item.response?.data?.[0]?.id || item.id,
         };
       }),
       remark,

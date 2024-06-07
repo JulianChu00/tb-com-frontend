@@ -27,7 +27,7 @@ import { cloneDeep, merge } from 'lodash';
 import { useModel } from 'umi';
 import CustomCascader from '@/components/CascaderCustom';
 import { getCarrierList } from '@/services/Basic';
-import { getFullPath } from '@/utils/utils';
+import { exportFile, getFullPath } from '@/utils/utils';
 import UploadModal from './UploadModal';
 import API from '@/services/Audit';
 import ImagePreview from '@/components/ImagePreview';
@@ -258,7 +258,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       title: '标准线路',
       dataIndex: 'standardLine',
       key: 'standardLine',
-      width: 120,
+      width: 150,
       ellipsis: true,
       align: 'center',
       readonly: '标准线路',
@@ -293,11 +293,27 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
                           }, 100);
                         }}
                       />
-                      <div style={{ fontSize: 12 }}>{item.name}</div>
+                      <div
+                        onClick={() => {
+                          handleDownload(item);
+                        }}
+                        style={{ fontSize: 12, cursor: 'pointer', color: '#2db7f5' }}
+                      >
+                        {item.name}
+                      </div>
                     </div>
                   );
                 } else {
-                  return <span>{item.name}</span>;
+                  return (
+                    <div
+                      onClick={() => {
+                        handleDownload(item);
+                      }}
+                      style={{ fontSize: 12, cursor: 'pointer', color: '#2db7f5' }}
+                    >
+                      {item.name}
+                    </div>
+                  );
                 }
               })}
               <Button
@@ -410,6 +426,9 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       },
     },
   ];
+  const handleDownload = (it: any) => {
+    exportFile('/logistics/fileUploadBase/download', { id: it.id }, it.name);
+  };
   // 标准线路上传附件
   const handleUpdateRoute = (record: any) => {
     setUpdateVisible(true);
@@ -468,6 +487,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       ...submitData,
       standardLine,
     };
+
     updateItemRule({ ...params }).then((res: any) => {
       if (res.code === 200) {
         message.success('保存成功');
@@ -746,7 +766,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
     setUpdateVisible,
     handleSave,
     submitType,
-    submitData
+    submitData,
   };
   return (
     <>

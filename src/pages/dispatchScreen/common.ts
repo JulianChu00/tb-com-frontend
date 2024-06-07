@@ -3,7 +3,7 @@
  * @Description::
  * @Autor: zsf
  * @Date: 2024-04-24 10:27:07
- * @LastEditTime: 2024-06-03 16:20:32
+ * @LastEditTime: 2024-06-06 16:35:07
  */
 import 'echarts-extension-amap';
 import '@/global.less';
@@ -208,6 +208,18 @@ export function vehicleTooltip(params: any) {
       : '';
   let imgHtmlStr = `<img src="${IMAGE_PATH}/screen/dingwei.png" style="width:20px;height:20px;margin-top:-3px" />`;
   let tipHtml = '';
+  let fromListHtml=Array.isArray(params.fromList)&&params.fromList.length?'<div class="fromListWarp">' +
+    '<div class="leftFactory">' +
+    params.factoryName +
+    '</div>' +
+    '<div style="position:relative;width:25px;height:2px;background:#4AB5FF;margin:40px 5px">' +
+    '<div style="position:absolute;top:-3px;right:0;width:6px;height:2px;background:#4AB5FF;transform:rotate(45deg)"></div>' +
+    '</div>' +
+    '<div style="display: flex;flex-direction: column;justify-content:space-evenly;">' +
+    pointHtmlString +
+    '</div>' +
+    '</div>':'' ;
+    
   tipHtml =
     '<div style="backdrop-filter: blur(2.16px);height:auto;background:rgba(0, 25, 52, 0.5);border:1px solid #0071D1;border-radius:8px;">' +
     '<div  style="display:flex;align-items:center;height:40px">' +
@@ -220,17 +232,7 @@ export function vehicleTooltip(params: any) {
     '</div>' +
     '</div>' +
     '<div style="padding:0 20px 20px 20px;">' +
-    '<div class="fromListWarp">' +
-    '<div class="leftFactory">' +
-    params.factoryName +
-    '</div>' +
-    '<div style="position:relative;width:25px;height:2px;background:#4AB5FF;margin:40px 5px">' +
-    '<div style="position:absolute;top:-3px;right:0;width:6px;height:2px;background:#4AB5FF;transform:rotate(45deg)"></div>' +
-    '</div>' +
-    '<div style="display: flex;flex-direction: column;justify-content:space-evenly;">' +
-    pointHtmlString +
-    '</div>' +
-    '</div>' +
+    fromListHtml+
     '<div style="line-height:28px;">' +
     '<div style="color:#fff;font-size:14px;">' +
     '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +

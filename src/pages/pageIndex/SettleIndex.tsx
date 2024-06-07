@@ -13,6 +13,7 @@ import { getOwnRoleRegionList } from '@/services/Common';
 import { dynamicTableSave, listByTableName } from '@/services/Logistics';
 import { differenceBy, differenceWith, filter } from 'lodash';
 import { SettingOutlined } from '@ant-design/icons';
+import { queryMesDeliveryOrder } from '@/services/ColdLogistics';
 
 const formatData = (data: string | any[]) => {
   const obj = {};
@@ -31,10 +32,12 @@ export default function SettleIndex(props: any) {
   const [targetKeys, setTargetKeys] = useState([]);
 
   useEffect(() => {
-    // getDisplayCol();
-
+    getDisplayCol();
     getUserRegionList();
   }, []);
+  const hideColumns = (key: any) => {
+    return !displayColumns.some((val) => val.key === key);
+  };
   const getDisplayCol = () => {
     listByTableName({ tableName: 'settle_food' }).then((res: any) => {
       if (res.code != 200) {
@@ -91,13 +94,16 @@ export default function SettleIndex(props: any) {
     },
     {
       title: '日期',
-      dataIndex: 'rq',
-      key: 'rq',
+      dataIndex: 'orderTime',
+      key: 'orderTime',
       width: 80,
       valueType: 'dateRange',
-      initialValue: [moment().startOf('month'), moment().endOf('month')],
+      hideInTable: hideColumns('orderTime'),
+
+      initialValue: [moment().subtract(7, 'days'), , moment().endOf('month')],
       render: (text: any, record: any) => {
-        return <span>{getFormatDate(record.submitTime)}</span>;
+        const { orderTime } = record;
+        return <span>{orderTime ? moment(orderTime).format('YYYY-MM-DD') : '-'}</span>;
       },
     },
     {
@@ -106,6 +112,7 @@ export default function SettleIndex(props: any) {
       ellipsis: true,
       dataIndex: 'deptNoList',
       key: 'deptNoList',
+      hideInTable: hideColumns('deptNoList'),
       valueType: 'select',
       valueEnum: formatData(deptList),
       fieldProps: {
@@ -116,61 +123,79 @@ export default function SettleIndex(props: any) {
         filterOption: (input, option) =>
           (option?.deptName ?? '').toLowerCase().includes(input.toLowerCase()),
       },
+      render: (text: any, record: any) => {
+        const { deptName } = record;
+        return <span>{deptName}</span>;
+      },
     },
     {
       title: '运单总数',
       width: 80,
       ellipsis: true,
-      dataIndex: 'auditContent',
-      key: 'auditContent',
+      dataIndex: 'transportNum',
+      key: 'transportNum',
+      hideInTable: hideColumns('transportNum'),
       search: false,
     },
     {
       title: '司机运输已完成',
       width: 80,
       ellipsis: true,
-      dataIndex: 'auditContent',
-      key: 'auditContent',
+      dataIndex: 'transportFinishNum',
+      key: 'transportFinishNum',
+      hideInTable: hideColumns('transportFinishNum'),
       search: false,
     },
     {
       title: '司机提交里程数',
       width: 80,
       ellipsis: true,
-      dataIndex: 'auditContent',
-      key: 'auditContent',
+      dataIndex: 'submitNum',
+      key: 'submitNum',
+      hideInTable: hideColumns('submitNum'),
       search: false,
     },
     {
       title: '调度已确认结算里程',
       width: 100,
       ellipsis: true,
-      dataIndex: 'auditContent',
-      key: 'auditContent',
+      dataIndex: 'confirmedNum',
+      key: 'confirmedNum',
+      hideInTable: hideColumns('confirmedNum'),
       search: false,
     },
     {
       title: '结算完成率',
       width: 60,
       ellipsis: true,
-      dataIndex: 'auditContent',
-      key: 'auditContent',
+      dataIndex: 'settleRate',
+      key: 'settleRate',
+      hideInTable: hideColumns('settleRate'),
       search: false,
+      render: (text: any, record: any) => {
+        const { settleRate } = record;
+        // settleRate用%分割
+        const [num, unit] = settleRate.split('%');
+
+        return <span style={{ color: num < 0 ? 'red' : '#000' }}>{settleRate}</span>;
+      },
     },
     {
       title: '承运商已确认',
       width: 80,
       ellipsis: true,
-      dataIndex: 'auditContent',
-      key: 'auditContent',
+      dataIndex: 'cysyqr',
+      key: 'cysyqr',
+      hideInTable: hideColumns('cysyqr'),
       search: false,
     },
     {
       title: '物流内勤已确认',
       width: 80,
       ellipsis: true,
-      dataIndex: 'auditContent',
-      key: 'auditContent',
+      dataIndex: 'wlnqyqr',
+      hideInTable: hideColumns('wlnqyqr'),
+      key: 'wlnqyqr',
       search: false,
     },
     {
@@ -178,6 +203,7 @@ export default function SettleIndex(props: any) {
       width: 50,
       ellipsis: true,
       dataIndex: 'action',
+      hideInTable: hideColumns('action'),
       key: 'action',
       search: false,
       render: () => {
@@ -185,7 +211,10 @@ export default function SettleIndex(props: any) {
       },
     },
   ];
-
+  // 刷新列表
+  const refreshData = () => {
+    ref?.current?.reload(); // 刷新表格数据
+  };
   return (
     <GridContent>
       <ProTable
@@ -196,7 +225,7 @@ export default function SettleIndex(props: any) {
         tableAlertRender={false}
         toolBarRender={() => [
           <Space>
-            <Button key="refresh" type="primary">
+            <Button key="refresh" type="primary" onClick={refreshData}>
               刷新
             </Button>
             <Button key="update">更新运单</Button>
@@ -220,7 +249,6 @@ export default function SettleIndex(props: any) {
                 <Button type="link" size="large" icon={<SettingOutlined />} />
               </Popconfirm>
             </Tooltip>
-            ,
           </Space>,
         ]}
         rowKey="id"
@@ -231,43 +259,21 @@ export default function SettleIndex(props: any) {
         search={{
           defaultCollapsed: false, //默认是否关闭 false:默认展开
         }}
-        // request={async (params) => {
-        //   setLoading(true);
-        //   const {
-        //     current,
-        //     pageSize,
-        //     auditTargetType,
-        //     optType,
-        //     submitTime,
-        //     submitNoName,
-        //     auditStatus,
-        //     approverTime,
-        //     deptIdListStr,
-        //     auditContent,
-        //   } = params;
-        //   const newParams = {
-        //     pageNum: current,
-        //     pageSize,
-        //     optType,
-        //     auditNo,
-        //     submitTimeStart: submitTime && submitTime.length ? submitTime[0] : '',
-        //     submitTimeEnd: submitTime && submitTime.length ? submitTime[1] : '',
-        //     submitNoName,
-        //     auditStatus,
-        //     approverTimeStart: approverTime && approverTime.length ? approverTime[0] : '',
-        //     approverTimeEnd: approverTime && approverTime.length ? approverTime[1] : '',
-        //     deptIdListStr: deptIdListStr?.toString(),
-        //     auditTargetTypeS: auditTargetType?.toString(),
-        //     auditContent,
-        //   };
-        //   delete params.current;
-        //   let res = await API.queryAuditList(newParams);
-        //   if (auditNo && res.data && res.data.length) {
-        //     viewDetail(res.data[0], '');
-        //   }
-        //   return res;
-        // }}
-        pagination={{ ...PAGE_PROPS }}
+        request={async (params) => {
+          setLoading(true);
+          const { current, pageSize, orderTime, deptNoList } = params;
+          const newParams = {
+            pageNum: current,
+            pageSize,
+            deptNoList,
+            orderTimeStart: Array.isArray(orderTime) ? orderTime[0] : '',
+            orderTimeEnd: Array.isArray(orderTime) ? orderTime[1] : '',
+          };
+          delete params.current;
+          let res = await queryMesDeliveryOrder(newParams);
+          return res;
+        }}
+        pagination={false}
       ></ProTable>
     </GridContent>
   );
