@@ -27,6 +27,7 @@ import { dynamicTableSave, getModelFile, listByTableName } from '@/services/Logi
 import {
   batchEditRemark,
   mesTransportDeliveryList,
+  mesTransportDeliveryCustomerList,
   getAbnormalFiles,
 } from '@/services/ColdLogistics';
 import UploadFileModal from '@/components/Upload/UploadFileModal';
@@ -110,6 +111,7 @@ export default function OrderListManage(props: any) {
   const [updateVisible, setUpdateVisible] = useState(false); // 更新数据弹窗
   const [signData, setSignData] = useState(null); // 签收数据
   const [deliveryNoLength, setDeliveryNoLength] = useState(0); // 装货单数量
+  const [saleNoLength, setSaleNoLength] = useState(0); // 销售单单数量
   const [yHeight, setYheight] = useState(window.innerHeight - normalExpanded);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -161,6 +163,11 @@ export default function OrderListManage(props: any) {
       value === '1' ? coldTransportDisplayColumnsKH : coldTransportDisplayColumnsZC,
     );
     getDisplayCol(value);
+    if (value == '1') {
+      querDataList();
+    } else {
+      queryDataCustomerList();
+    }
   };
 
   const getQueryParams = () => {
@@ -233,7 +240,14 @@ export default function OrderListManage(props: any) {
   };
   const handleReset = () => {
     formRef.current?.resetFields();
-    querDataList();
+    onSubmit();
+  };
+  const onSubmit = () => {
+    if (showType == '1') {
+      querDataList();
+    } else {
+      queryDataCustomerList();
+    }
   };
   // 查询列表
   const querDataList = () => {
@@ -271,11 +285,48 @@ export default function OrderListManage(props: any) {
 
         // setTableData(dataArr);
         setInitTableData(dataArr);
+        setSaleNoLength(sourceData.length);
         setLoading(false);
       } else {
         message.error(res.msg || '查询失败');
         setTableData([]);
         setLoading(false);
+      }
+    });
+  };
+  // mesTransportDeliveryCustomerList
+  const queryDataCustomerList = () => {
+    setLoading(true);
+    setInitTableData([]);
+    setTableData([]);
+    setPage(1);
+    setMaxPage(1);
+    const queryParams = getQueryParams();
+    mesTransportDeliveryCustomerList({ ...queryParams }).then((res: any) => {
+      if (res.code === 200) {
+        const sourceData = res.rows || [];
+        const newData = sourceData.map((it: any) => {
+          return {
+            ...it,
+            oldTransportInfo: it.remark,
+            newTransportInfo: '',
+          };
+        });
+        setInitTableData(newData);
+        setDeliveryNoLength(newData.length);
+
+        setLoading(false);
+      } else {
+        message.error(res.msg || '查询失败');
+        setTableData([]);
+        setLoading(false);
+      }
+    });
+    mesTransportDeliveryList({ ...queryParams }).then((res: any) => {
+      if (res.code === 200) {
+        setSaleNoLength(res.rows.length);
+      } else {
+        setSaleNoLength(0);
       }
     });
   };
@@ -438,7 +489,7 @@ export default function OrderListManage(props: any) {
       batchEditRemark(new_tableData).then((res: any) => {
         if (res.code === 200) {
           message.success('保存成功');
-          querDataList();
+          onSubmit();
         } else {
           message.error(res.msg || '保存失败');
         }
@@ -974,10 +1025,19 @@ export default function OrderListManage(props: any) {
       key: 'salesOrderNo',
       dataIndex: 'salesOrderNo',
       formItemProps: { label: '销售单号' },
-      hideInTable: hideColumns('salesOrderNo'),
+      hideInTable: true,
       width: 120,
       ellipsis: true,
       order: 8,
+    },
+    {
+      title: '装运单号',
+      key: 'deliveryNo',
+      dataIndex: 'deliveryNo',
+      hideInTable: hideColumns('deliveryNo'),
+      width: 120,
+      ellipsis: true,
+      search: false,
     },
     {
       title: '运单日期',
@@ -1088,7 +1148,7 @@ export default function OrderListManage(props: any) {
       render: (text: any, record: any) => {
         return (
           <span>
-            {record.driverName}/{record.driverTelephone}
+            {record.driverName}/{record.telephone}
           </span>
         );
       },
@@ -1101,9 +1161,9 @@ export default function OrderListManage(props: any) {
       width: 300,
       hideInTable: hideColumns('goodsList'),
       render: (text: any, record: any, index: number) => {
-        const { goodsList } = record;
+        const { mesReceiptVOList } = record;
         // 获取货物信息
-        return <GoodsPanel goodsList={goodsList} index={index} />;
+        return <GoodsPanel goodsList={mesReceiptVOList} index={index} />;
       },
     },
     {
@@ -1349,6 +1409,7 @@ export default function OrderListManage(props: any) {
     setUploadModalVisible(false);
     refreshData();
   };
+  console.log(tableData, 'tabledata');
   const uploadProps = {
     uploadModalVisible,
     setUploadModalVisible,
@@ -1375,7 +1436,7 @@ export default function OrderListManage(props: any) {
     updateVisible,
     carCodeList,
     setUpdateVisible,
-    querDataList,
+    querDataList: onSubmit,
   };
 
   // 动态设置antd protable表格高度
@@ -1424,7 +1485,7 @@ export default function OrderListManage(props: any) {
             },
           }
         }
-        onSubmit={querDataList}
+        onSubmit={onSubmit}
         onReset={handleReset}
         onRow={(record) => {
           return {
@@ -1469,7 +1530,7 @@ export default function OrderListManage(props: any) {
           //   导入
           // </Button>,
           <div style={{ fontSize: 16, fontWeight: 'bolder' }}>
-            当前查询条件下，【装运单：{deliveryNoLength}，销售单：{initTableData.length}】
+            当前查询条件下，【装运单：{deliveryNoLength}，销售单：{saleNoLength}】
           </div>,
           <Button
             key="export"

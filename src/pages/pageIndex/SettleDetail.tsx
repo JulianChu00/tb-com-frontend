@@ -359,7 +359,10 @@ export default function SettleDetail(props: any) {
       },
     },
   ];
-
+  // 刷新列表
+  const refreshData = () => {
+    ref?.current?.reload(); // 刷新表格数据
+  };
   return (
     <GridContent>
       {visible ? (
@@ -376,7 +379,7 @@ export default function SettleDetail(props: any) {
         tableAlertRender={false}
         toolBarRender={() => [
           <Space>
-            <Button key="refresh" type="primary">
+            <Button key="refresh" type="primary" onClick={refreshData}>
               刷新
             </Button>
             <Button key="export" onClick={downLoadData}>

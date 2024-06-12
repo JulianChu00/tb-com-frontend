@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-11 09:51:45
- * @LastEditTime: 2024-06-07 08:54:38
+ * @LastEditTime: 2024-06-12 09:04:57
  */
 import { apiPost, apiGet } from '@/utils/axiosFn';
 
@@ -15,6 +15,10 @@ import { apiPost, apiGet } from '@/utils/axiosFn';
 //列表
 export const mesTransportDeliveryList = async (data: any) => {
   return await apiPost(`/logistics/mesTransportDelivery/list`, data);
+};
+//列表--客户维度
+export const mesTransportDeliveryCustomerList = async (data: any) => {
+  return await apiPost(`/logistics/mesTransportDelivery/customer/list`, data);
 };
 //运输单详情
 export const getDetailInfo = async (data: any) => {
