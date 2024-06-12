@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-26 13:24:47
- * @LastEditTime: 2024-06-05 15:54:33
+ * @LastEditTime: 2024-06-12 10:01:38
  */
 import React, { useState, useEffect } from 'react';
 import { Result, Modal, Form, Input, message } from 'antd';
@@ -24,9 +24,7 @@ export default function PageIndex() {
   const { initialState } = useModel('@@initialState');
   const currentUser = initialState?.currentUser?.user;
   const currentRoles = currentUser?.roles || [];
-
-  // const isSP = currentRoles.filter((it: any) => it.roleKey.includes('SP')).length;
-  const isSP = true;
+  const isSP = currentRoles.filter((it: any) => it.roleKey.includes('SP')).length;
   const [open, setOpen] = useState(isDefPwd === 'true');
   const submitModal = async () => {
     try {
