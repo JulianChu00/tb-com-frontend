@@ -21,6 +21,7 @@ import {
   COLD_ORDER_STATUS,
   driverStatusList,
   SETTLE_EXPORT_COLDKH,
+  SETTLE_EXPORT_COLDZC,
 } from '@/utils/common';
 import { getOwnRoleRegionList } from '@/services/Common';
 import { dynamicTableSave, getModelFile, listByTableName } from '@/services/Logistics';
@@ -29,6 +30,7 @@ import {
   mesTransportDeliveryList,
   mesTransportDeliveryCustomerList,
   getAbnormalFiles,
+  batchDeliverRemark,
 } from '@/services/ColdLogistics';
 import UploadFileModal from '@/components/Upload/UploadFileModal';
 import {
@@ -249,13 +251,18 @@ export default function OrderListManage(props: any) {
       queryDataCustomerList();
     }
   };
-  // 查询列表
-  const querDataList = () => {
-    setLoading(true);
+  const resetData = () => {
     setInitTableData([]);
     setTableData([]);
     setPage(1);
     setMaxPage(1);
+    setDeliveryNoLength(0);
+    setSaleNoLength(0);
+  };
+  // 查询列表
+  const querDataList = () => {
+    setLoading(true);
+    resetData();
     const queryParams = getQueryParams();
     mesTransportDeliveryList({ ...queryParams }).then((res: any) => {
       if (res.code === 200) {
@@ -297,10 +304,7 @@ export default function OrderListManage(props: any) {
   // mesTransportDeliveryCustomerList
   const queryDataCustomerList = () => {
     setLoading(true);
-    setInitTableData([]);
-    setTableData([]);
-    setPage(1);
-    setMaxPage(1);
+    resetData();
     const queryParams = getQueryParams();
     mesTransportDeliveryCustomerList({ ...queryParams }).then((res: any) => {
       if (res.code === 200) {
@@ -486,14 +490,34 @@ export default function OrderListManage(props: any) {
           }`,
         };
       });
-      batchEditRemark(new_tableData).then((res: any) => {
-        if (res.code === 200) {
-          message.success('保存成功');
-          onSubmit();
-        } else {
-          message.error(res.msg || '保存失败');
-        }
+      const new_tableDataZC = tableData.map((it: any) => {
+        const { oldTransportInfo, newTransportInfo } = it;
+        return {
+          id: it.id,
+          remark: `${oldTransportInfo || ''}${newTransportInfo && oldTransportInfo ? '|' : ''}${
+            newTransportInfo || ''
+          }`,
+        };
       });
+      if (showType === '1') {
+        batchEditRemark(new_tableData).then((res: any) => {
+          if (res.code === 200) {
+            message.success('保存成功');
+            onSubmit();
+          } else {
+            message.error(res.msg || '保存失败');
+          }
+        });
+      } else {
+        batchDeliverRemark(new_tableDataZC).then((res: any) => {
+          if (res.code === 200) {
+            message.success('保存成功');
+            onSubmit();
+          } else {
+            message.error(res.msg || '保存失败');
+          }
+        });
+      }
     } else {
       message.info('暂未有数据需要保存');
     }
@@ -1035,7 +1059,7 @@ export default function OrderListManage(props: any) {
       key: 'deliveryNo',
       dataIndex: 'deliveryNo',
       hideInTable: hideColumns('deliveryNo'),
-      width: 120,
+      width: 150,
       ellipsis: true,
       search: false,
     },
@@ -1184,7 +1208,7 @@ export default function OrderListManage(props: any) {
       render: (text: any, record: any) => {
         return (
           <span style={{ fontSize: 12 }}>
-            {record.deliveryDate ? moment(record.deliveryDate).format('YYYY-MM-DD') : ''}
+            {record.loadingDate ? moment(record.loadingDate).format('YYYY-MM-DD') : ''}
           </span>
         );
       },
@@ -1201,8 +1225,7 @@ export default function OrderListManage(props: any) {
         return (
           <>
             <div style={{ cursor: 'pointer', color: '#2586FF' }}>
-              {record.salesWeight || 0}/
-              {record.salesLoadingRate ? `${record.salesLoadingRate}%` : 0}
+              {record.grossWeight || 0}/{record.grossRate ? `${record.grossRate}` : 0}
             </div>
             <div
               style={{ cursor: 'pointer', color: '#2586FF' }}
@@ -1210,7 +1233,7 @@ export default function OrderListManage(props: any) {
                 toCarDetail(record.carId);
               }}
             >
-              {!record.salesWeight ? '点击维护吨位' : ''}
+              {!record.grossWeight ? '点击维护吨位' : ''}
             </div>
           </>
         );
@@ -1237,9 +1260,9 @@ export default function OrderListManage(props: any) {
     },
     {
       title: '完成时间',
-      key: 'signingTime',
-      dataIndex: 'signingTime',
-      hideInTable: hideColumns('signingTime'),
+      key: 'finishDate',
+      dataIndex: 'finishDate',
+      hideInTable: hideColumns('finishDate'),
       search: false,
       width: 150,
       ellipsis: true,
@@ -1252,7 +1275,7 @@ export default function OrderListManage(props: any) {
       hideInTable: hideColumns('remark'),
       search: false,
       render: (text: string, record: any) => {
-        if (record.salesOrderNo === editRowkey) {
+        if (record.id === editRowkey) {
           return (
             <Tooltip placement="top" title={record.oldTransportInfo}>
               <Input
@@ -1270,7 +1293,7 @@ export default function OrderListManage(props: any) {
             <EditOutlined
               style={{ color: '#1890ff', marginRight: 5 }}
               onClick={() => {
-                setEditRowkey(record.salesOrderNo);
+                setEditRowkey(showType === '1' ? record.salesOrderNo : record.id);
               }}
             />
             <span>
@@ -1349,10 +1372,11 @@ export default function OrderListManage(props: any) {
 
   const downLoadData = () => {
     // 5.2版本 导出用一个模板 不自定义列
-    const targetItem = coldTransportDisplayColumnsKH.filter((val: any) =>
-      targetKeys.includes(val.key),
-    );
-    const new_list = differenceWith(SETTLE_EXPORT_COLDKH, targetItem, (arrVal: any, othVal: any) =>
+    const columns =
+      showType === '1' ? coldTransportDisplayColumnsKH : coldTransportDisplayColumnsZC;
+    const targetItem = columns.filter((val: any) => targetKeys.includes(val.key));
+    const dara = showType === '1' ? SETTLE_EXPORT_COLDKH : SETTLE_EXPORT_COLDZC;
+    const new_list = differenceWith(dara, targetItem, (arrVal: any, othVal: any) =>
       othVal.exportTitle.split(',').some((it: any) => it === arrVal),
     );
 
@@ -1360,8 +1384,12 @@ export default function OrderListManage(props: any) {
     const queryParams = getQueryParams();
     queryParams.columnList = new_list;
     const userInfo = JSON.parse(sessionStorage.getItem('userInfo') || '{}');
+    const exportUrl =
+      showType === '1'
+        ? '/logistics/mesTransportDelivery/exportList'
+        : '/logistics/mesTransportDelivery/customer/export';
     exportData(
-      '/logistics/mesTransportDelivery/exportList',
+      exportUrl,
       { ...queryParams },
       setExportLoading,
       `冷链运输单-${moment().format('YYYYMMDDHHmm')}-${userInfo?.nickName}`,
@@ -1409,7 +1437,6 @@ export default function OrderListManage(props: any) {
     setUploadModalVisible(false);
     refreshData();
   };
-  console.log(tableData, 'tabledata');
   const uploadProps = {
     uploadModalVisible,
     setUploadModalVisible,

@@ -69,7 +69,7 @@ export default function Detail(props: any) {
       if (res.code === 200) {
         setOrderDetail({
           ...res.data,
-          transportOrderVehicle: [res.data.transportOrderVehicle],
+          transportOrderVehicle: res.data.transportOrderVehicle?[res.data.transportOrderVehicle]:[],
         });
         setOrderStatusObj({
           orderStatus: res.data.transportOrderInfo?.transportStatus,
