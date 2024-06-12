@@ -74,7 +74,7 @@ export default function PageIndex() {
     });
   }, []);
   return (
-    <div className={styles.indexNormal}>
+    <div>
       {isDefPwd === 'true' ? (
         <Modal
           title="当前账号使用默认密码，请修改！"
