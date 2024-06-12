@@ -29,6 +29,7 @@ const formatData = (data: string | any[]) => {
 
 export default function SettleDetail(props: any) {
   const deptNo = _.get(props, 'location.query.deptNo', '');
+  const orderTime = _.get(props, 'location.query.orderTime', '');
   const ref = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
 
@@ -41,7 +42,7 @@ export default function SettleDetail(props: any) {
   const [imgIds, setImgIds] = useState([]);
   const [visible, setVisible] = useState(false);
   const [exportLoading, setExportLoading] = useState(false); //导出loading
-
+  const [deptName, setDeptName] = useState(''); //当前工厂名称
   useEffect(() => {
     getDisplayCol();
     getUserRegionList();
@@ -73,6 +74,7 @@ export default function SettleDetail(props: any) {
     const { current, pageSize, ...rest } = formParams;
     const newParams = {
       deptNo,
+      orderTime,
       pageNum: 1,
       pageSize: 99999999,
       ...rest,
@@ -98,7 +100,7 @@ export default function SettleDetail(props: any) {
       '/logistics/mesDeliveryOrder/detail/export',
       { ...params },
       setExportLoading,
-      '食品结算单详情页导出',
+      `${deptName}-${orderTime}运输单`,
       'post',
     );
   };
@@ -130,11 +132,11 @@ export default function SettleDetail(props: any) {
     });
   };
   // 确认里程
-  const handleConfirm=(record:any)=>{
+  const handleConfirm = (record: any) => {
     openNewRoute(
       `/#/logistics/coldTransportOrder/detail?deliveryNo=${record.deliveryNo}&transportOrderNo=${record.transportOrderNo}`,
     );
-  }
+  };
   const hideColumns = (key: any) => {
     return !displayColumns.some((val) => val.key === key);
   };
@@ -213,7 +215,7 @@ export default function SettleDetail(props: any) {
     },
     {
       title: '配送线路',
-      width: 100,
+      width: 150,
       ellipsis: true,
       dataIndex: 'concatCustomerName',
       key: 'concatCustomerName',
@@ -354,8 +356,17 @@ export default function SettleDetail(props: any) {
       key: 'action',
       search: false,
       align: 'center',
-      render: (text:any,record:any) => {
-        return <Button type="link" onClick={()=>{handleConfirm(record)}}>确认里程</Button>;
+      render: (text: any, record: any) => {
+        return (
+          <Button
+            type="link"
+            onClick={() => {
+              handleConfirm(record);
+            }}
+          >
+            确认里程
+          </Button>
+        );
       },
     },
   ];
@@ -382,7 +393,12 @@ export default function SettleDetail(props: any) {
             <Button key="refresh" type="primary" onClick={refreshData}>
               刷新
             </Button>
-            <Button key="export" onClick={downLoadData}>
+            <Button
+              key="export"
+              onClick={downLoadData}
+              loading={exportLoading}
+              disabled={exportLoading}
+            >
               导出
             </Button>
             <Tooltip title="自定义列" key="setting">
@@ -421,12 +437,16 @@ export default function SettleDetail(props: any) {
           const { current, pageSize, ...rest } = params;
           const newParams = {
             deptNo,
+            orderTime,
             pageNum: current,
             pageSize,
             ...rest,
           };
           delete params.current;
           let res = await queryMesDeliveryOrderDetail(newParams);
+          if (res.data.length) {
+            setDeptName(res.data[0].deptName);
+          }
 
           return res;
         }}

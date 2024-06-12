@@ -32,6 +32,7 @@ export default function SettleIndex(props: any) {
   const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
   const [targetKeys, setTargetKeys] = useState([]);
   const [exportLoading, setExportLoading] = useState(false); //导出loading
+  const [updateLoading, setUpdateLoading] = useState(false); //更新运单loading
 
   useEffect(() => {
     getDisplayCol();
@@ -98,7 +99,7 @@ export default function SettleIndex(props: any) {
       title: '日期',
       dataIndex: 'orderTime',
       key: 'orderTime',
-      width: 80,
+      width: 60,
       valueType: 'dateRange',
       hideInTable: hideColumns('orderTime'),
 
@@ -161,7 +162,7 @@ export default function SettleIndex(props: any) {
     },
     {
       title: '调度已确认数',
-      width: 80,
+      width: 70,
       ellipsis: true,
       dataIndex: 'confirmedNum',
       key: 'confirmedNum',
@@ -195,7 +196,7 @@ export default function SettleIndex(props: any) {
     },
     {
       title: '物流内勤已确认',
-      width: 60,
+      width: 70,
       ellipsis: true,
       dataIndex: 'wlnqyqr',
       hideInTable: hideColumns('wlnqyqr'),
@@ -216,7 +217,7 @@ export default function SettleIndex(props: any) {
           <Button
             type="link"
             onClick={() => {
-              handleGoToDetail(record.deptNo);
+              handleGoToDetail(record);
             }}
           >
             详情
@@ -225,8 +226,10 @@ export default function SettleIndex(props: any) {
       },
     },
   ];
-  const handleGoToDetail = (deptNo: string) => {
-    openNewRoute(`/#/settleDetail?deptNo=${deptNo}`);
+  const handleGoToDetail = ({ deptNo, orderTime }) => {
+    openNewRoute(
+      `/#/settleDetail?deptNo=${deptNo}&orderTime=${moment(orderTime).format('YYYY-MM-DD')}`,
+    );
   };
   // 刷新列表
   const refreshData = () => {
@@ -289,7 +292,7 @@ export default function SettleIndex(props: any) {
       icon: <ExclamationCircleOutlined />,
       content: '确定更新数据吗？',
       onOk() {
-        setExportLoading(true);
+        setUpdateLoading(true);
         syncMesDataMultiThread({
           startTime: orderTimeStart,
           endTime: orderTimeEnd,
@@ -297,10 +300,10 @@ export default function SettleIndex(props: any) {
           if (res.code === 200) {
             message.success(res.msg);
             refreshData();
-            setExportLoading(false);
+            setUpdateLoading(false);
           } else {
             message.error(res.msg || '同步数据失败');
-            setExportLoading(false);
+            setUpdateLoading(false);
           }
         });
       },
@@ -310,7 +313,7 @@ export default function SettleIndex(props: any) {
     });
   };
   return (
-    <GridContent>
+    <GridContent style={{ width: '80%', margin: '0 auto', padding: 20 }}>
       <ProTable
         columns={columns}
         loading={loading}
@@ -320,7 +323,12 @@ export default function SettleIndex(props: any) {
         tableAlertRender={false}
         toolBarRender={() => [
           <Space>
-            <Button key="update" onClick={handleUpdate}>
+            <Button
+              key="update"
+              onClick={handleUpdate}
+              loading={updateLoading}
+              disabled={updateLoading}
+            >
               更新运单
             </Button>
             <Button
@@ -328,6 +336,7 @@ export default function SettleIndex(props: any) {
               onClick={downLoadData}
               loading={exportLoading}
               disabled={exportLoading}
+              type="primary"
             >
               导出
             </Button>
