@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-06-04 14:24:55
+ * @LastEditTime: 2024-06-12 09:12:33
  */
 import env from './env';
 import dingEnv from './dingEnv';
@@ -3748,10 +3748,10 @@ export const coldTransportDisplayColumnsZC = [
     exportTitle: '承运商',
   },
   {
-    key: 'salesOrderNo',
-    title: 'SAP销售单号',
+    key: 'deliveryNo',
+    title: '装运单号',
     description: '',
-    exportTitle: 'SAP销售单号',
+    exportTitle: '装运单号',
   },
   {
     key: 'logisticsRoute',
@@ -3830,55 +3830,55 @@ export const coldTransportDisplayColumnsZC = [
 // 食品结算单表头
 export const foodSettleDisplayColumns = [
   {
-    key: 'rq',
+    key: 'orderTime',
     title: '日期',
     description: '',
     exportTitle: '日期',
   },
   {
-    key: 'rq',
+    key: 'deptNoList',
     title: '工厂',
     description: '',
     exportTitle: '工厂',
   },
   {
-    key: 'rq',
+    key: 'transportNum',
     title: '运单总数',
     description: '',
     exportTitle: '运单总数',
   },
   {
-    key: 'rq',
+    key: 'transportFinishNum',
     title: '司机运输已完成',
     description: '',
     exportTitle: '司机运输已完成',
   },
   {
-    key: 'rq',
+    key: 'submitNum',
     title: '司机提交里程数',
     description: '',
     exportTitle: '司机提交里程数',
   },
   {
-    key: 'rq',
+    key: 'confirmedNum',
     title: '调度已确认结算里程',
     description: '',
     exportTitle: '调度已确认结算里程',
   },
   {
-    key: 'rq',
+    key: 'settleRate',
     title: '结算完成率',
     description: '',
     exportTitle: '结算完成率',
   },
   {
-    key: 'rq',
+    key: 'cysyqr',
     title: '承运商已确认',
     description: '',
     exportTitle: '承运商已确认',
   },
   {
-    key: 'rq',
+    key: 'wlnqyqr',
     title: '物流内勤已确认',
     description: '',
     exportTitle: '物流内勤已确认',
@@ -3890,95 +3890,144 @@ export const foodSettleDisplayColumns = [
     exportTitle: '操作',
   },
 ];
+export const SETTLE_EXPORT_FOOD_INDEX = [
+  '日期',
+  '工厂',
+  '运单总数',
+  '司机运输已完成',
+  '司机提交里程数',
+  '调度已确认数',
+  '结算完成率',
+  '承运商已确认',
+  '物流内勤已确认',
+];
 // 食品结算单详情
-export const foodSettleDetailDisplayColumns=[{
-  key: 'action',
-  title: '日期',
-  description: '',
-  exportTitle: '日期',
-},{
-  key: 'action',
-  title: '工厂',
-  description: '',
-  exportTitle: '工厂',
-},{
-  key: 'action',
-  title: '供应商',
-  description: '',
-  exportTitle: '供应商',
-},{
-  key: 'action',
-  title: '车牌号',
-  description: '',
-  exportTitle: '车牌号',
-},{
-  key: 'action',
-  title: '司机',
-  description: '',
-  exportTitle: '司机',
-},{
-  key: 'action',
-  title: '联系方式',
-  description: '',
-  exportTitle: '联系方式',
-},{
-  key: 'action',
-  title: '状态',
-  description: '',
-  exportTitle: '状态',
-},{
-  key: 'action',
-  title: '配送线路',
-  description: '',
-  exportTitle: '配送线路',
-},{
-  key: 'action',
-  title: '配送家数',
-  description: '',
-  exportTitle: '配送家数',
-},{
-  key: 'action',
-  title: '调度员',
-  description: '',
-  exportTitle: '调度员',
-},{
-  key: 'action',
-  title: '车型',
-  description: '',
-  exportTitle: '车型',
-},{
-  key: 'action',
-  title: '司机提交里程',
-  description: '',
-  exportTitle: '司机提交里程',
-},{
-  key: 'action',
-  title: '起始码表',
-  description: '',
-  exportTitle: '起始码表',
-},{
-  key: 'action',
-  title: '结束码表',
-  description: '',
-  exportTitle: '结束码表',
-},{
-  key: 'action',
-  title: '调度确认里程',
-  description: '',
-  exportTitle: '调度确认里程',
-},{
-  key: 'action',
-  title: '货物吨重',
-  description: '',
-  exportTitle: '货物吨重',
-},{
-  key: 'action',
-  title: '装载率',
-  description: '',
-  exportTitle: '装载率',
-},{
-  key: 'action',
-  title: '操作',
-  description: '',
-  exportTitle: '操作',
-},]
+export const foodSettleDetailDisplayColumns = [
+  {
+    key: 'orderTime',
+    title: '日期',
+    description: '',
+    exportTitle: '日期',
+  },
+  {
+    key: 'deptName',
+    title: '工厂',
+    description: '',
+    exportTitle: '工厂',
+  },
+  {
+    key: 'carrierName',
+    title: '供应商',
+    description: '',
+    exportTitle: '供应商',
+  },
+  {
+    key: 'plateNumber',
+    title: '车牌号',
+    description: '',
+    exportTitle: '车牌号',
+  },
+  {
+    key: 'driverName',
+    title: '司机',
+    description: '',
+    exportTitle: '司机',
+  },
+  {
+    key: 'telephone',
+    title: '联系方式',
+    description: '',
+    exportTitle: '联系方式',
+  },
+  {
+    key: 'concatStateDesc',
+    title: '状态',
+    description: '',
+    exportTitle: '状态',
+  },
+  {
+    key: 'concatCustomerName',
+    title: '配送线路',
+    description: '',
+    exportTitle: '配送线路',
+  },
+  {
+    key: 'receiptNum',
+    title: '配送家数',
+    description: '',
+    exportTitle: '配送家数',
+  },
+  {
+    key: 'dispatcher',
+    title: '调度员',
+    description: '',
+    exportTitle: '调度员',
+  },
+  {
+    key: 'carTypeDesc',
+    title: '车型',
+    description: '',
+    exportTitle: '车型',
+  },
+  {
+    key: 'submitValue',
+    title: '司机提交里程',
+    description: '',
+    exportTitle: '司机提交里程',
+  },
+  {
+    key: 'startFileIds',
+    title: '起始码表',
+    description: '',
+    exportTitle: '起始码表',
+  },
+  {
+    key: 'endFileIds',
+    title: '结束码表',
+    description: '',
+    exportTitle: '结束码表',
+  },
+  {
+    key: 'confirmMileage',
+    title: '调度确认里程',
+    description: '',
+    exportTitle: '调度确认里程',
+  },
+  {
+    key: 'goodsWeight',
+    title: '货物吨重',
+    description: '',
+    exportTitle: '货物吨重',
+  },
+  {
+    key: 'grossRate',
+    title: '装载率',
+    description: '',
+    exportTitle: '装载率',
+  },
+  {
+    key: 'action',
+    title: '操作',
+    description: '',
+    exportTitle: '操作',
+  },
+];
+export const SETTLE_EXPORT_FOOD_DETAIL = [
+  '日期',
+  '工厂',
+  '供应商',
+  '车牌号',
+  '司机',
+  '联系方式',
+  '状态',
+  '配送线路',
+  '配送家数',
+  '调度员',
+  '车型',
+  '司机提交里程',
+  '起始码表',
+  '结束码表',
+  '调度确认里程',
+  '货物吨重',
+  '装载率',
+];

@@ -3,10 +3,9 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-09-19 09:26:44
- * @LastEditTime: 2024-01-31 14:06:31
+ * @LastEditTime: 2024-06-06 15:59:51
  */
 import { getAllRegionList } from '@/services/Common';
-import { dataSourceOptions } from '@/utils/common';
 import { Button, Col, Form, Input, Modal, Row, Select, Space, message } from 'antd';
 import React, { useEffect, useState } from 'react';
 import _ from 'lodash';
@@ -18,7 +17,7 @@ export default function AddForm(props: any) {
   const [form] = Form.useForm();
   const [deptList, setDeptList] = useState([]);
 
-  const { setEditItem, addFormVisible, setAddFormVisible, refreshData, editItem } = props;
+  const { setEditItem, addFormVisible, setAddFormVisible, refreshData, editItem,dataSourceOptions } = props;
 
   const handleCancel = () => {
     form.resetFields();
@@ -144,6 +143,10 @@ export default function AddForm(props: any) {
                 style={{ width: '100%' }}
                 placeholder="请选择来源系统"
                 options={dataSourceOptions}
+                fieldNames={{
+                  label:'dictLabel',
+                  value:'dictValue'
+                }}
               />
             </Form.Item>
           </Col>

@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-05-09 09:16:37
- * @LastEditTime: 2024-05-28 15:04:56
+ * @LastEditTime: 2024-06-05 14:44:23
  */
 
 import { Menu, Space, Radio, Select, Button, notification, Badge } from 'antd';
@@ -53,6 +53,8 @@ const GlobalHeaderRight: React.FC = (props) => {
   const deptIds = currentDepts.map((it) => it.deptId).join(',');
   // currentRoles中是否包含大区财务或者中心财务
   const isCW = currentRoles.filter((it: any) => it.roleKey.includes('cw')).length;
+  // 是否食品
+  const isSP = currentRoles.filter((it: any) => it.roleKey.includes('SP')).length;
   // 通知类型
   const noticeType = [
     {
@@ -205,6 +207,7 @@ const GlobalHeaderRight: React.FC = (props) => {
   useEffect(() => {
     setUser(currentUser);
     if (currentUser?.roles?.some((val) => val.roleKey == 'zcnq')) return;
+    if (isSP) return;
     // 每10分钟查一次未读消息
     window.timer = setInterval(() => {
       getMsgTotal();
@@ -249,7 +252,9 @@ const GlobalHeaderRight: React.FC = (props) => {
   );
   return (
     <Space>
-      <Button
+      {
+        isSP?'':
+<Button
         type="text"
         disabled={user?.roles?.some((val) => val.roleKey == 'zcnq')}
         icon={
@@ -259,6 +264,8 @@ const GlobalHeaderRight: React.FC = (props) => {
         }
         onClick={() => openNotification(null, '0', queryParams)}
       />
+      }
+      
       {/* 通知遮罩 */}
       {showOverlay ? <div className={styles.overlay} /> : null}
       <HeaderDropdown overlay={loginOutDropdown}>
