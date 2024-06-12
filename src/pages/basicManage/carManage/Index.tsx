@@ -4,7 +4,7 @@ import moment from 'moment';
 import { useModel, history } from 'umi';
 import lodash from 'lodash';
 import { ProList } from '@ant-design/pro-components';
-import { Button, Space, Modal, message, Select, Badge, Tag } from 'antd';
+import { Button, Space, Modal, message, Select, Badge, Tag, notification } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import { getCompanyOrigin } from '@/services/Basic';
 import {
@@ -155,7 +155,17 @@ export default function Index() {
             message.success('同步成功');
             ref?.current?.reload(); // 刷新表格数据
           } else {
-            message.error(res.msg || '同步失败');
+            const data = res.data || [];
+            notification.error({
+              message: res.msg,
+              description: (
+                <>
+                  {data.map((item: string) => {
+                    return <div>{item}</div>;
+                  })}
+                </>
+              ),
+            });
           }
         });
       },

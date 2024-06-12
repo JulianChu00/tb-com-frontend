@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 13:39:46
- * @LastEditTime: 2023-05-12 09:36:21
+ * @LastEditTime: 2024-06-12 15:04:32
  */
 
 import React, { useState } from 'react';
@@ -12,7 +12,7 @@ import { queryCarByPlateNumber, updateCarInfoByTransportOrderNo } from '@/servic
 import { hasRole } from '@/utils/utils';
 export default function CarrierMsg(props: any) {
   const { detailInfo, getOrderDetail, from } = props;
-  const dataSource = detailInfo.transportOrderVehicle;
+  const dataSource = detailInfo.transportOrderVehicle||[];
   const [carInfoShow, setCarInfoShow] = useState(false);
   const [isUpdate, setIsUpdate] = useState(false);
   const [carInfo, setCarInfo] = useState({});

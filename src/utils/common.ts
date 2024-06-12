@@ -3796,7 +3796,7 @@ export const coldTransportDisplayColumnsZC = [
     exportTitle: '装载重量(KG)/装载率',
   },
   {
-    key: 'signingTime',
+    key: 'finishDate',
     title: '完成时间',
     description: '',
     exportTitle: '完成时间',
@@ -3827,6 +3827,22 @@ export const coldTransportDisplayColumnsZC = [
     exportTitle: '操作',
   },
 ];
+export const SETTLE_EXPORT_COLDZC=[
+  '区域',
+  '承运商',
+  '装运单号',
+  '路线',
+  '车牌号',
+  '车型',
+  '司机+电话',
+  '销售单信息',
+  '到货时间',
+  '装载重量(KG)/装载率',
+  '完成时间',
+  '备注',
+  '状态',
+  '结算里程',
+]
 // 食品结算单表头
 export const foodSettleDisplayColumns = [
   {
