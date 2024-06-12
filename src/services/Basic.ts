@@ -184,6 +184,10 @@ export const getCarList = async (params: any) => {
     total: data.total,
   };
 };
+// /logistics/mesCar/sync/car 更新车辆
+export const updateMesCar = async () => {
+  return await apiPost(`/logistics/mesCar/sync/car`, {});
+};
 // 新增车辆
 export const addCar = async (params: any) => {
   return await apiPost(`/logistics/car/add`, params);

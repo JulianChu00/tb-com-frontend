@@ -14,6 +14,7 @@ import {
   carUnbindDriver,
   getDriverBindInfo,
   updateCarStatus,
+  updateMesCar,
 } from '@/services/Basic';
 import { isWeakRole } from '@/utils/utils';
 import { IMAGE_PATH, PAGE_PROPS } from '@/utils/common';
@@ -142,6 +143,26 @@ export default function Index() {
   // 新增车辆
   const addCar = () => {
     history.push('/basic/car/add');
+  };
+  const updateCar = () => {
+    confirm({
+      title: '提示',
+      icon: <ExclamationCircleOutlined />,
+      content: '确定同步食品车辆数据吗？',
+      onOk() {
+        updateMesCar().then((res: any) => {
+          if (res.code === 200) {
+            message.success('同步成功');
+            ref?.current?.reload(); // 刷新表格数据
+          } else {
+            message.error(res.msg || '同步失败');
+          }
+        });
+      },
+      onCancel() {
+        console.log('Cancel');
+      },
+    });
   };
   // 编辑
   const handleEdit = () => {
@@ -324,6 +345,15 @@ export default function Index() {
         tableAlertRender={false}
         toolBarRender={() => {
           return [
+            <Button
+              key="0"
+              type="primary"
+              onClick={() => {
+                updateCar();
+              }}
+            >
+              同步获取食品车辆
+            </Button>,
             <Button
               key="1"
               type="primary"
