@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-06-12 09:12:33
+ * @LastEditTime: 2024-06-13 10:44:13
  */
 import env from './env';
 import dingEnv from './dingEnv';
@@ -3790,7 +3790,7 @@ export const coldTransportDisplayColumnsZC = [
     exportTitle: '到货时间',
   },
   {
-    key: 'loadingRate',
+    key: 'grossRateAndWeight',
     title: '装载重量(KG)/装载率',
     description: '',
     exportTitle: '装载重量(KG)/装载率',

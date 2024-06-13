@@ -1215,9 +1215,9 @@ export default function OrderListManage(props: any) {
     },
     {
       title: '装载重量(KG)/装载率',
-      key: 'loadingRate',
-      dataIndex: 'loadingRate',
-      hideInTable: hideColumns('loadingRate'),
+      key: 'grossRateAndWeight',
+      dataIndex: 'grossRateAndWeight',
+      hideInTable: hideColumns('grossRateAndWeight'),
       search: false,
       width: 150,
       ellipsis: true,
@@ -1225,7 +1225,7 @@ export default function OrderListManage(props: any) {
         return (
           <>
             <div style={{ cursor: 'pointer', color: '#2586FF' }}>
-              {record.grossWeight || 0}/{record.grossRate ? `${record.grossRate}` : 0}
+              {record.grossRateAndWeight}
             </div>
             <div
               style={{ cursor: 'pointer', color: '#2586FF' }}
@@ -1369,7 +1369,6 @@ export default function OrderListManage(props: any) {
       },
     },
   ];
-
   const downLoadData = () => {
     // 5.2版本 导出用一个模板 不自定义列
     const columns =
