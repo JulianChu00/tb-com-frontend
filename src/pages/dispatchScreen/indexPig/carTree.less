@@ -1,0 +1,137 @@
+@import url(../../../global.less);
+@import url(../../commonStyle.less);
+@headerHeight: (80/1080) * 100vh;
+@boxHeaderHeight: (40/1080) * 100vh;
+
+.carTreeWarp {
+  position: absolute;
+  z-index: 12;
+  box-sizing: border-box;
+  background: rgba(7, 39, 95, 0.8);
+  border: 1px solid;
+  border-image: linear-gradient(
+      270deg,
+      rgba(0, 219, 255, 0.3) 0%,
+      #00dbff 49%,
+      rgba(0, 218, 255, 0.3) 100%
+    )
+    1;
+  .px2vw(left, 20);
+  .px2vw(width, 340);
+  .px2vh(top, 16);
+  .px2vh(bottom, 20);
+  .headerBoxWarp {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    color: #fff;
+    background: linear-gradient(
+      90deg,
+      rgba(30, 191, 255, 0.3) 0%,
+      rgba(51, 111, 192, 0.2617) 49%,
+      rgba(4, 24, 61, 0.06) 99%
+    );
+    .px2vh(height, 40);
+    .px2font(18);
+    .boxIconWarp {
+      .px2vw(width, 4);
+      .px2vh(height, 20);
+      margin-right: 8px;
+      background: #00aeff;
+    }
+    .headerTabItem {
+      width: 50px;
+      height: 100%;
+      color: #51c2ff;
+      font-weight: 500;
+      font-size: 14px;
+      font-family: PingFang SC;
+      text-align: center;
+      text-align: center;
+      cursor: pointer;
+      font-variation-settings: 'opsz' auto;
+      .px2vh(line-height, 40);
+    }
+    .carrierTab {
+      position: absolute;
+      .px2vw(right, 80);
+    }
+    .headerTabItemSelect {
+      font-weight: 600;
+      font-size: 14px;
+      font-family: PingFang SC;
+      background: linear-gradient(180deg, #ffffff 9%, #8be5ff 72%), #ffffff;
+      -webkit-background-clip: text;
+      background-clip: text;
+      border-bottom: 2px solid;
+      font-variation-settings: 'opsz' auto;
+      -webkit-text-fill-color: transparent;
+      text-fill-color: transparent;
+    }
+    .pigTab {
+      position: absolute;
+      .px2vw(right, 30);
+    }
+    .collaspeIcon {
+      position: absolute;
+      right: 10px;
+      color: #0fc2ff;
+      cursor: pointer;
+    }
+  }
+  .searchWarp {
+    .px2vh(height, 40);
+    display: flex;
+    justify-content: space-between;
+    box-sizing: border-box;
+    width: calc(100% - 40px);
+    margin: 14px auto;
+    color: #428dc3;
+    background: rgba(0, 60, 130, 0.6);
+    border: 1px solid #0052d9;
+    border-radius: 3px;
+    :global(.ant-input:focus, .ant-input-focused) {
+      box-shadow: none;
+    }
+    .searchInput {
+      box-sizing: border-box;
+      width: 90%;
+      color: #428dc3;
+      font-size: 16px;
+      background: transparent;
+      border: none;
+      border-right: none;
+    }
+    .searchInput:focus,
+    .ant-input-focused {
+      box-shadow: none;
+    }
+    .searchInput::input-placeholder {
+      color: #428dc3;
+    }
+    /* 修改placeholder颜色 */
+    .searchInput::-webkit-input-placeholder {
+      color: #428dc3; /* 将颜色改为红色 */
+    }
+
+    .searchInput:-moz-placeholder {
+      color: #428dc3; /* 将颜色改为红色 */
+      opacity: 1; /* Mozilla Firefox < 19 */
+    }
+
+    .searchInput::-moz-placeholder {
+      color: #428dc3; /* 将颜色改为红色 */
+      opacity: 1; /* Mozilla Firefox >= 19 */
+    }
+
+    .searchInput:-ms-input-placeholder {
+      color: #428dc3; /* 将颜色改为红色 */
+    }
+    .searchBtn {
+      width: 10%;
+      font-size: 16px;
+      .px2vh(line-height, 40);
+    }
+  }
+}
