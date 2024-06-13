@@ -27,6 +27,14 @@ const formatData = (data: string | any[]) => {
   return obj;
 };
 
+const getStatusColor = (status: number) => {
+  const colorMap = {
+    '待配送': '#000',
+    '配送中': '#00BA46',
+    '已配送': '#2586FF',
+  };
+  return colorMap[status];
+};
 export default function SettleDetail(props: any) {
   const deptNo = _.get(props, 'location.query.deptNo', '');
   const orderTime = _.get(props, 'location.query.orderTime', '');
@@ -212,6 +220,10 @@ export default function SettleDetail(props: any) {
       key: 'concatStateDesc',
       hideInTable: hideColumns('concatStateDesc'),
       search: false,
+      render:(text:any,record:any)=>{
+        const {concatStateDesc}=record
+        return <span style={{color:getStatusColor(concatStateDesc)}}>{concatStateDesc}</span>
+      }
     },
     {
       title: '配送线路',

@@ -1224,9 +1224,7 @@ export default function OrderListManage(props: any) {
       render: (text: string, record: any) => {
         return (
           <>
-            <div style={{ cursor: 'pointer', color: '#2586FF' }}>
-              {record.grossRateAndWeight}
-            </div>
+            <div style={{ cursor: 'pointer', color: '#2586FF' }}>{record.grossRateAndWeight}</div>
             <div
               style={{ cursor: 'pointer', color: '#2586FF' }}
               onClick={() => {
@@ -1318,7 +1316,11 @@ export default function OrderListManage(props: any) {
           <span
             onClick={() => {
               if (record.state == 2) {
-                showSignModal(record);
+                showSignModal({
+                  signingTime: record.finishDate,
+                  signingAddress: record.signingAddress,
+                  submitAttachmentIds: record.lastSubmitAttachmentIds,
+                });
               }
             }}
             style={{
