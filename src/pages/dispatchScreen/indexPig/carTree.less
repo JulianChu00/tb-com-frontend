@@ -2,11 +2,13 @@
 @import url(../../commonStyle.less);
 @headerHeight: (80/1080) * 100vh;
 @boxHeaderHeight: (40/1080) * 100vh;
+@topHeight: (200/1080) * 100vh;
 
 .carTreeWarp {
   position: absolute;
   z-index: 12;
   box-sizing: border-box;
+  overflow: hidden;
   background: rgba(7, 39, 95, 0.8);
   border: 1px solid;
   border-image: linear-gradient(
@@ -20,73 +22,13 @@
   .px2vw(width, 340);
   .px2vh(top, 16);
   .px2vh(bottom, 20);
-  .headerBoxWarp {
-    position: relative;
-    display: flex;
-    align-items: center;
-    width: 100%;
-    color: #fff;
-    background: linear-gradient(
-      90deg,
-      rgba(30, 191, 255, 0.3) 0%,
-      rgba(51, 111, 192, 0.2617) 49%,
-      rgba(4, 24, 61, 0.06) 99%
-    );
-    .px2vh(height, 40);
-    .px2font(18);
-    .boxIconWarp {
-      .px2vw(width, 4);
-      .px2vh(height, 20);
-      margin-right: 8px;
-      background: #00aeff;
-    }
-    .headerTabItem {
-      width: 50px;
-      height: 100%;
-      color: #51c2ff;
-      font-weight: 500;
-      font-size: 14px;
-      font-family: PingFang SC;
-      text-align: center;
-      text-align: center;
-      cursor: pointer;
-      font-variation-settings: 'opsz' auto;
-      .px2vh(line-height, 40);
-    }
-    .carrierTab {
-      position: absolute;
-      .px2vw(right, 80);
-    }
-    .headerTabItemSelect {
-      font-weight: 600;
-      font-size: 14px;
-      font-family: PingFang SC;
-      background: linear-gradient(180deg, #ffffff 9%, #8be5ff 72%), #ffffff;
-      -webkit-background-clip: text;
-      background-clip: text;
-      border-bottom: 2px solid;
-      font-variation-settings: 'opsz' auto;
-      -webkit-text-fill-color: transparent;
-      text-fill-color: transparent;
-    }
-    .pigTab {
-      position: absolute;
-      .px2vw(right, 30);
-    }
-    .collaspeIcon {
-      position: absolute;
-      right: 10px;
-      color: #0fc2ff;
-      cursor: pointer;
-    }
-  }
   .searchWarp {
     .px2vh(height, 40);
     display: flex;
     justify-content: space-between;
     box-sizing: border-box;
     width: calc(100% - 40px);
-    margin: 14px auto;
+    margin: 14px auto 5px auto;
     color: #428dc3;
     background: rgba(0, 60, 130, 0.6);
     border: 1px solid #0052d9;
@@ -133,5 +75,83 @@
       font-size: 16px;
       .px2vh(line-height, 40);
     }
+  }
+  .tabHeader {
+    display: flex;
+    justify-content: space-between;
+    width: calc(100% - 40px);
+    margin: 0 auto;
+    border-bottom: 1px solid rgba(15, 194, 255, 0.5);
+    .tabItem {
+      width: 50px;
+      height: 100%;
+      color: #ced3dc;
+      font-weight: 500;
+      font-size: 14px;
+      font-family: PingFang SC;
+      text-align: center;
+      text-align: center;
+      cursor: pointer;
+      font-variation-settings: 'opsz' auto;
+      .px2vh(line-height, 40);
+    }
+    .tabItemSelect {
+      font-weight: 600;
+      font-size: 14px;
+      font-family: PingFang SC;
+      background: linear-gradient(180deg, #ffffff 9%, #8be5ff 72%), #ffffff;
+      -webkit-background-clip: text;
+      background-clip: text;
+      border-bottom: 2px solid;
+      font-variation-settings: 'opsz' auto;
+      -webkit-text-fill-color: transparent;
+      text-fill-color: transparent;
+    }
+  }
+  .carTagWarp {
+    display: flex;
+    justify-content: space-between;
+    width: calc(100% - 40px);
+    height: 26px;
+    margin: 15px auto;
+    font-size: 12px;
+    .carTag1 {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: calc((100% - 36px) / 3);
+      height: 26px;
+      color: #0fc2ff;
+      text-align: center;
+      border: 1px solid #0fc2ff;
+      border-radius: 3px;
+    }
+    .carTag2 {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: calc((100% - 36px) / 3);
+      height: 26px;
+      color: #ffa514;
+      text-align: center;
+      border: 1px solid #ffa514;
+      border-radius: 3px;
+    }
+    .carTag3 {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: calc((100% - 36px) / 3);
+      height: 26px;
+      color: #ff2c2c;
+      text-align: center;
+      border: 1px solid #ff2c2c;
+      border-radius: 3px;
+    }
+  }
+  .treeContent {
+    height: calc(100% - @topHeight);
+    overflow-y: auto;
+    background: #ced3dc;
   }
 }
