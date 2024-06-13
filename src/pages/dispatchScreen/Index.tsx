@@ -120,6 +120,7 @@ export default function Index() {
     AMapParams,
     refreshFlag,
     isFullscreen,
+    isManager,
   };
   return (
     <div
@@ -218,7 +219,7 @@ export default function Index() {
 
           {isShowMask ? <div className={styles.contentMask}></div> : ''}
           {isManager ? (
-            <CarTree  onCloseLeft={onCloseLeft}/>
+            <CarTree onCloseLeft={onCloseLeft} />
           ) : (
             <div className={isShowLeft ? styles.screenContentLeft : styles.screenContentLeftHidden}>
               {/* 左一 */}
@@ -247,30 +248,35 @@ export default function Index() {
             </div>
           )}
 
-          <div
-            className={isShowRight ? styles.screenContentRight : styles.screenContentRightHidden}
-          >
-            {/* 右一 */}
-            <RealTimeWaybill
-              dateRange={dateRange}
-              isOpenDatePanel={isOpenDatePanel}
-              onCloseRight={onCloseRight}
-              isAmapVisible={isAmapVisible}
-              refreshFlag={refreshFlag}
-            />
-            {/* 右二 */}
-            <RouteFollowing
-              refreshFlag={refreshFlag}
-              dateRange={dateRange}
-              isOpenDatePanel={isOpenDatePanel}
-            />
-            {/* 右三 */}
-            <CarrierCapacity
-              refreshFlag={refreshFlag}
-              dateRange={dateRange}
-              isOpenDatePanel={isOpenDatePanel}
-            />
-          </div>
+          {isManager ? (
+            ''
+          ) : (
+            <div
+              className={isShowRight ? styles.screenContentRight : styles.screenContentRightHidden}
+            >
+              {/* 右一 */}
+              <RealTimeWaybill
+                dateRange={dateRange}
+                isOpenDatePanel={isOpenDatePanel}
+                onCloseRight={onCloseRight}
+                isAmapVisible={isAmapVisible}
+                refreshFlag={refreshFlag}
+              />
+              {/* 右二 */}
+              <RouteFollowing
+                refreshFlag={refreshFlag}
+                dateRange={dateRange}
+                isOpenDatePanel={isOpenDatePanel}
+              />
+              {/* 右三 */}
+              <CarrierCapacity
+                refreshFlag={refreshFlag}
+                dateRange={dateRange}
+                isOpenDatePanel={isOpenDatePanel}
+              />
+            </div>
+          )}
+
           {isShowRight ? (
             ''
           ) : (

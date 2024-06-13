@@ -2,7 +2,7 @@
 @import url(../../commonStyle.less);
 @headerHeight: (80/1080) * 100vh;
 @boxHeaderHeight: (40/1080) * 100vh;
-@topHeight: (200/1080) * 100vh;
+@topHeight: (220/1080) * 100vh;
 
 .carTreeWarp {
   position: absolute;
@@ -152,6 +152,41 @@
   .treeContent {
     height: calc(100% - @topHeight);
     overflow-y: auto;
-    background: #ced3dc;
+    :global(.ant-tree) {
+      background: transparent;
+    }
+    :global(.ant-tree-switcher) {
+      color: #00aeff;
+    }
+    :global(.ant-tree-checkbox-inner) {
+      background: transparent;
+      border: 1px solid #1890ff;
+    }
+    :global(.ant-tree-checkbox-checked .ant-tree-checkbox-inner::after) {
+      border: 2px solid #00aeff;
+      border-top: 0;
+      border-left: 0;
+    }
+    .treeNodeText {
+      color: #fff;
+      font-family: 思源黑体;
+    }
+    :global(.ant-tree .ant-tree-node-content-wrapper:hover) {
+      background: transparent;
+    }
+  }
+  .treeContent::-webkit-scrollbar {
+    width: 6px;
+    /*height: 6px;*/
+  }
+  .treeContent::-webkit-scrollbar-thumb {
+    background: #0052d9;
+    border-radius: 3px;
+    -webkit-box-shadow: inset 0 0 5px #0052d9;
+  }
+  .treeContent::-webkit-scrollbar-track {
+    background: #003c82;
+    border-radius: 3px;
+    -webkit-box-shadow: inset 0 0 5px #003c82;
   }
 }

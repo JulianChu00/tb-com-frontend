@@ -2,8 +2,15 @@
  * @fileTile: 
  * @Description: 
  * @Autor: zsf
+ * @Date: 2024-06-07 15:51:50
+ * @LastEditTime: 2024-06-13 18:32:03
+ */
+/*
+ * @fileTile: 
+ * @Description: 
+ * @Autor: zsf
  * @Date: 2024-04-22 09:55:39
- * @LastEditTime: 2024-06-06 10:18:12
+ * @LastEditTime: 2024-06-13 16:47:49
  */
 @import url(../../global.less);
 @import url(../commonStyle.less);
@@ -17,6 +24,19 @@
 //   .px2vh(margin-top, 100);
 //   background-color: black;
 // }
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: #0052d9;
+  border-radius: 3px;
+  -webkit-box-shadow: inset 0 0 5px #0052d9;
+}
+::-webkit-scrollbar-track {
+  background: #003c82;
+  border-radius: 3px;
+  -webkit-box-shadow: inset 0 0 5px #003c82;
+}
 .screenWarp {
   position: absolute;
   top: 0;
@@ -221,45 +241,102 @@
         justify-content: space-between;
         .px2vw(left, 490);
         .px2vw(right, 490);
-        .contentTopCard {
-          .px2vw(width, 285);
-          display: flex;
-          justify-content: center;
-          background: rgba(0, 38, 94, 0.8);
-          border: 2px solid;
-          border-image: linear-gradient(
-              270deg,
-              rgba(0, 219, 255, 0.1) 0%,
-              #00dbff 49%,
-              rgba(0, 218, 255, 0.1) 100%
-            )
-            2;
-          .px2vh(height,100);
-          .topCardLeft {
-            text-align: center;
-            .leftImg {
-              .px2vw(width, 66);
-            }
+      }
+      .contentTop2 {
+        position: absolute;
+        top: 0;
+        z-index: 20;
+        display: flex;
+        justify-content: space-between;
+        .px2vw(left, 350);
+        .px2vw(right, 0);
+      }
+      .contentTopCardPig {
+        .px2vw(width, 460);
+        display: flex;
+        align-items: center;
+        background: rgba(0, 38, 94, 0.8);
+        border: 2px solid;
+        justify-content: center;
+        border-image: linear-gradient(
+            270deg,
+            rgba(0, 219, 255, 0.1) 0%,
+            #00dbff 49%,
+            rgba(0, 218, 255, 0.1) 100%
+          )
+          2;
+        .px2vh(height,100);
+        .topCardLeft {
+          text-align: center;
+          .leftImg {
+            .px2vw(width, 66);
           }
-          .topCardRight {
-            .topCardRightLabel {
-              margin-top: 10px;
-              color: #fff;
-              font-family: PingFang SC;
+        }
+        .topCardRightLabel {
+          margin-top: 10px;
+          color: #fff;
+          font-family: PingFang SC;
+          .px2font(16);
+        }
+        .topCardRightValue {
+          .px2font(32);
+          font-family: Impact;
+          font-variation-settings: 'opsz' auto;
+          .numberUnit {
+            .px2font(16);
+            padding-left: 5px;
+          }
+        }
+        .topCardLine {
+          width: 2px;
+          height: 56px;
+          background: #2b6b93;
+        }
+      }
+      .contentTopCardLarge {
+        .px2vw(width, 334);
+      }
+      .contentTopCardSmall {
+        .px2vw(width, 285);
+      }
+      .contentTopCard {
+        display: flex;
+        justify-content: center;
+        background: rgba(0, 38, 94, 0.8);
+        border: 2px solid;
+        border-image: linear-gradient(
+            270deg,
+            rgba(0, 219, 255, 0.1) 0%,
+            #00dbff 49%,
+            rgba(0, 218, 255, 0.1) 100%
+          )
+          2;
+        .px2vh(height,100);
+        .topCardLeft {
+          text-align: center;
+          .leftImg {
+            .px2vw(width, 66);
+          }
+        }
+        .topCardRight {
+          .topCardRightLabel {
+            margin-top: 10px;
+            color: #fff;
+            font-family: PingFang SC;
+            .px2font(16);
+          }
+          .topCardRightValue {
+            .px2font(32);
+            font-family: Impact;
+            font-variation-settings: 'opsz' auto;
+            .numberUnit {
               .px2font(16);
-            }
-            .topCardRightValue {
-              .px2font(32);
-              font-family: Impact;
-              font-variation-settings: 'opsz' auto;
-              .numberUnit {
-                .px2font(16);
-                padding-left: 5px;
-              }
+              padding-left: 5px;
             }
           }
         }
       }
+
       .contentBottomIcon {
         position: absolute;
         bottom: 0;
@@ -354,6 +431,63 @@
           }
         }
       }
+      .warnTableWarp {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        z-index: 20;
+        border: 1px solid #007bff;
+        .px2vw(left, 350);
+        :global(.ant-table-cell-scrollbar) {
+          box-shadow: none;
+        }
+        :global(.ant-table-thead > tr > th) {
+          color: #fff;
+          background: rgba(7, 39, 95, 0.9);
+          border-bottom: 1px solid #007bff;
+        }
+        :global(.ant-table-tbody > tr > td) {
+          background: transparent;
+          border-bottom: 1px solid #007bff;
+        }
+        :global(.ant-table-tbody) {
+          color: #fff;
+          background: rgba(7, 39, 95, 0.9);
+        }
+        :global(.ant-table-thead
+            > tr
+            > th:not(:last-child):not(.ant-table-selection-column):not(.ant-table-row-expand-icon-cell):not([colspan])::before) {
+          width: 0;
+        }
+        :global(.ant-table) {
+          background: transparent;
+        }
+        :global(.ant-table-tbody > tr.ant-table-row:hover > td, .ant-table-tbody
+            > tr
+            > td.ant-table-cell-row-hover) {
+          background: transparent;
+        }
+        .menuFoldOutlined {
+          color: #0fc2ff;
+          transform: rotate(-90deg);
+          cursor: pointer;
+        }
+        .actionWarp {
+          display: flex;
+          align-items: center;
+          color: #0fc2ff;
+          cursor: pointer;
+
+          :global(.ant-divider-vertical) {
+            border-left: 1px solid #0fc2ff;
+          }
+        }
+        .tagItem {
+          padding: 2px 4px;
+          font-size: 12px;
+          border-radius: 4px;
+        }
+      }
       .mapLegendWarp1 {
         position: absolute;
         bottom: 230px;
@@ -368,6 +502,11 @@
         position: absolute;
         bottom: 30px;
         .px2vw(left, 490);
+      }
+      .mapLegendWarp4 {
+        position: absolute;
+        .px2vh(bottom, 275px);
+        .px2vw(left, 350);
       }
       .mapLegendWarp {
         z-index: 12;
