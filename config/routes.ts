@@ -1,3 +1,10 @@
+/*
+ * @fileTile:
+ * @Description:
+ * @Autor: zsf
+ * @Date: 2022-07-12 08:50:17
+ * @LastEditTime: 2024-06-14 09:25:52
+ */
 export default [
   {
     path: '/index',
@@ -356,6 +363,12 @@ export default [
         path: '/statistics/dispatchScreen',
         name: '数据大屏',
         component: './dispatchScreen/Index',
+      },
+      {
+        path: '/statistics/dataSummary',
+        name: '业务数据汇总',
+        hideInMenu: true,
+        component: './dispatchScreen/dataSummary/DataSummaryIndex',
       },
     ],
   },
