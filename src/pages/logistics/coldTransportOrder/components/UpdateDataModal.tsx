@@ -3,13 +3,14 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-18 16:00:52
- * @LastEditTime: 2024-04-24 08:59:40
+ * @LastEditTime: 2024-06-14 09:12:41
  */
-import { syncMesDataMultiThread } from '@/services/ColdLogistics';
-import { Modal, DatePicker, message, Select, Row, Col } from 'antd';
+import { queryMesCarDiff, syncMesDataMultiThread } from '@/services/ColdLogistics';
+import { Modal, DatePicker, message, Select, Row, Col, notification } from 'antd';
 import React, { useState } from 'react';
 import type { Moment } from 'moment';
 import moment from 'moment';
+import { updateMesCar } from '@/services/Basic';
 const { RangePicker } = DatePicker;
 type RangeValue = [Moment | null, Moment | null] | null;
 export default function UpdateDataModal(props: any) {
@@ -30,7 +31,11 @@ export default function UpdateDataModal(props: any) {
       }).then((res: any) => {
         if (res.code === 200) {
           message.success(res.msg);
-          querDataList();
+          if (!plateNumberList || !plateNumberList.length) {
+            queryMesCarDiffList();
+          } else {
+            querDataList();
+          }
         } else {
           message.error(res.msg || '同步数据失败');
         }
@@ -40,6 +45,32 @@ export default function UpdateDataModal(props: any) {
     } else {
       message.warn('请选择时间');
     }
+  };
+  const queryMesCarDiffList = () => {
+    queryMesCarDiff().then((res: any) => {
+      if (res.code === 200 && res.data.length) {
+        updateMesCar().then((res: any) => {
+          if (res.code === 200) {
+            message.success('同步成功');
+          } else {
+            const data = res.data || [];
+            notification.error({
+              message: res.msg,
+              description: (
+                <>
+                  {data.map((item: string) => {
+                    return <div>{item}</div>;
+                  })}
+                </>
+              ),
+            });
+            querDataList();
+          }
+        });
+      } else {
+        querDataList();
+      }
+    });
   };
   const handleChange = (value: any, name: string) => {
     setParams({
