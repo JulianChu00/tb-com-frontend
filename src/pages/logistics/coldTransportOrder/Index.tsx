@@ -337,6 +337,7 @@ export default function OrderListManage(props: any) {
   // 显示签收信息
   const showSignModal = (record: any) => {
     setSignData(record);
+    console.log(record, 'record');
     setSignVisible(true);
   };
   const getCompanyList = async () => {

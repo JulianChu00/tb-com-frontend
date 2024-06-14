@@ -1,31 +1,42 @@
-.indexNormal{
-    position:absolute;
+.indexNormal {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  .resultWarp {
+    position: absolute;
     top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    .resultWarp{
-        position: absolute;
+    bottom: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+  }
+  .footerWarp {
+    position: absolute;
+    bottom: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    .footerImg {
+      width: 100px;
+      & > img {
         width: 100%;
-        bottom: 76px;
-        top: 0;
-        display: flex;
-        justify-content: center;
-        align-items: center;
+        height: 100%;
+      }
     }
-    .footerWarp{
-        position: absolute;
-        bottom: 28px;
-        width: 100%;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        .footerImg{
-            width: 100px;
-            &>img{
-                width: 100%;
-                height: 100%;
-            }
-        }
-    }
+  }
+}
+.pagemenu {
+  display: flex;
+  align-items: center;
+  width: 300px;
+  height: 40px;
+  margin-bottom: 20px;
+  font-size: 18px;
+  text-indent: 12px;
+  background: #fff;
+  border: 1px solid #ccc;
 }
