@@ -3,7 +3,7 @@ import { Button, message, Space, Form, Popconfirm, Modal, Tooltip, Transfer } fr
 import moment from 'moment';
 import _ from 'lodash';
 import type { TransferItem } from 'antd/lib/transfer';
-
+import styles from './index.less';
 import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
 import type { ProColumns, ProFormInstance } from '@ant-design/pro-components';
@@ -314,6 +314,7 @@ export default function SettleIndex(props: any) {
   };
   return (
     <GridContent style={{ width: '80%', margin: '0 auto', padding: 20 }}>
+      <div className={styles.pagemenu}>业务单据情况</div>
       <ProTable
         columns={columns}
         loading={loading}
