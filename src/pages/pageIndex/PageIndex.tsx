@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-26 13:24:47
- * @LastEditTime: 2024-06-12 10:01:38
+ * @LastEditTime: 2024-06-14 08:47:56
  */
 import React, { useState, useEffect } from 'react';
 import { Result, Modal, Form, Input, message } from 'antd';
@@ -70,8 +70,12 @@ export default function PageIndex() {
       if (res.code == 200) {
         const { data = {} } = res;
         localStorage.setItem('allDicts', JSON.stringify(data));
+        if (isSP) {
+          message.success(`${currentUser?.userName} ${currentUser?.nickName} 欢迎使用物流系统`);
+        }
       }
     });
+  
   }, []);
   return (
     <div>
@@ -164,7 +168,7 @@ export default function PageIndex() {
         </div>
       )}
 
-      {isSP ? '' : <Footer />}
+      <Footer />
     </div>
   );
 }
