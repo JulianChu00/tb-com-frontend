@@ -3,7 +3,7 @@
  * @Description: 车辆运行情况
  * @Autor: zsf
  * @Date: 2024-06-13 08:56:50
- * @LastEditTime: 2024-06-13 14:07:19
+ * @LastEditTime: 2024-06-14 15:00:54
  */
 import React, { useState } from 'react';
 import styles from './carTree.less';
@@ -11,6 +11,7 @@ import { MenuFoldOutlined, SearchOutlined } from '@ant-design/icons';
 import classNames from 'classnames';
 import { Input, Tabs, Tree } from 'antd';
 import BoxHeader from '../components/BoxHeader';
+import CustomIcon from '@/utils/CustomIcon';
 const { TreeNode } = Tree;
 
 const tabList = [
@@ -65,7 +66,6 @@ const treeData: any[] = [
         number: 12,
         key: '0-0-2',
       },
-  
     ],
   },
 ];
@@ -159,9 +159,24 @@ export default function CarTree(props: any) {
         })}
       </div>
       <div className={styles.carTagWarp}>
-        <div className={styles.carTag1}>车辆行驶中</div>
-        <div className={styles.carTag2}>车辆暂停中</div>
-        <div className={styles.carTag3}>车辆异常</div>
+        <div className={styles.carTag1}>
+          <div className={styles.tagIcon}>
+            <CustomIcon type="icon-icon01_xingshi" />
+          </div>
+          <span>行驶中</span>
+        </div>
+        <div className={styles.carTag2}>
+          <div  className={styles.tagIcon}>
+            <CustomIcon type="icon-icon02_zanting" />
+          </div>
+          <span>已停车</span>
+        </div>
+        <div className={styles.carTag3}>
+          <div  className={styles.tagIcon}>
+            <CustomIcon type="icon-icon03_yujing" />
+          </div>
+          <span>车辆异常</span>
+        </div>
       </div>
       <div className={styles.treeContent}>
         <Tree

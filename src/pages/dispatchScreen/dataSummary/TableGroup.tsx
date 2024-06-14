@@ -1,0 +1,247 @@
+import React from 'react';
+import styles from './dataSummary.less';
+import { Input, Table } from 'antd';
+import { SearchOutlined } from '@ant-design/icons';
+import { Pagination } from 'antd';
+const dataSource = [
+  {
+    key: '1',
+    name: '胡彦斌',
+    age: 32,
+    address: '西湖区湖底公园1号',
+    time: '2024-02-03 12:00:00',
+  },
+  {
+    key: '2',
+    name: '胡彦祖',
+    age: 42,
+    address: '西湖区湖底公园1号',
+    time: '2024-02-03 12:00:00',
+  },
+  {
+    key: '3',
+    name: '胡彦祖',
+    age: 42,
+    address: '西湖区湖底公园1号',
+    time: '2024-02-03 12:00:00',
+  },
+  {
+    key: '4',
+    name: '胡彦祖',
+    age: 42,
+    address: '西湖区湖底公园1号',
+    time: '2024-02-03 12:00:00',
+  },
+  {
+    key: '5',
+    name: '胡彦祖',
+    age: 42,
+    address: '西湖区湖底公园1号',
+    time: '2024-02-03 12:00:00',
+  },
+  {
+    key: '6',
+    name: '胡彦祖',
+    age: 42,
+    address: '西湖区湖底公园1号',
+    time: '2024-02-03 12:00:00',
+  },
+];
+export default function TableGroup() {
+  const columnsTransport = [
+    {
+      title: '序号',
+      dataIndex: 'name',
+      key: 'name',
+      width: 50,
+      render: (text: string, record: any, index: number) => {
+        return <span>{index + 1}</span>;
+      },
+    },
+    {
+      title: '时间',
+      dataIndex: 'name',
+      key: 'name',
+    },
+    {
+      title: '猪只类型',
+      dataIndex: 'name',
+      key: 'name',
+    },
+    {
+      title: '货量(吨)',
+      dataIndex: 'name',
+      key: 'name',
+    },
+    {
+      title: '头数',
+      dataIndex: 'name',
+      key: 'name',
+    },
+    {
+      title: '客户姓名',
+      dataIndex: 'name',
+      key: 'name',
+    },
+    {
+      title: '配送地址',
+      dataIndex: 'name',
+      key: 'name',
+    },
+    {
+      title: '当前状态',
+      dataIndex: 'name',
+      key: 'name',
+    },
+    {
+      title: '操作',
+      dataIndex: 'name',
+      key: 'name',
+      render: (record: any, index: number) => {
+        return (
+          <div className={styles.actionWarp}>
+            <span>详情</span>
+          </div>
+        );
+      },
+    },
+  ];
+  const columnsWarn = [
+    {
+      title: '序号',
+      dataIndex: 'name',
+      key: 'name',
+      width: 50,
+      render: (text: string, record: any, index: number) => {
+        return <span>{index + 1}</span>;
+      },
+    },
+    {
+      title: '预警开始时间',
+      dataIndex: 'name',
+      key: 'name',
+    },
+    {
+      title: '预警结束时间',
+      dataIndex: 'name',
+      key: 'name',
+    },
+    {
+      title: '预警类型',
+      dataIndex: 'name',
+      key: 'name',
+    },
+    {
+      title: '异常开始地点',
+      dataIndex: 'name',
+      key: 'name',
+    },
+    {
+      title: '异常结束地点',
+      dataIndex: 'name',
+      key: 'name',
+    },
+    {
+      title: '处理状态',
+      dataIndex: 'name',
+      key: 'name',
+    },
+    {
+      title: '操作',
+      dataIndex: 'name',
+      key: 'name',
+      render: (record: any, index: number) => {
+        return (
+          <div className={styles.actionWarp}>
+            <span>详情</span>
+          </div>
+        );
+      },
+    },
+  ];
+  const columnsGPS = [
+    {
+      title: '序号',
+      dataIndex: 'name',
+      key: 'name',
+      width: 50,
+      render: (text: string, record: any, index: number) => {
+        return <span>{index + 1}</span>;
+      },
+    },
+    {
+      title: '车牌号',
+      dataIndex: 'name',
+      key: 'name',
+    },
+    {
+      title: '地点',
+      dataIndex: 'name',
+      key: 'name',
+    },
+    {
+      title: '上报时间',
+      dataIndex: 'name',
+      key: 'name',
+    },
+    {
+      title: '上报人',
+      dataIndex: 'name',
+      key: 'name',
+    },
+    {
+      title: '操作',
+      dataIndex: 'name',
+      key: 'name',
+      render: (record: any, index: number) => {
+        return (
+          <div className={styles.actionWarp}>
+            <span>详情</span>
+          </div>
+        );
+      },
+    },
+  ];
+  const handleSearchCar = (e: any) => console.log(e);
+  return (
+    <div className={styles.dataSummaryBottomWarp}>
+      <div className={styles.searchWarp}>
+        <Input
+          placeholder="请输入你想查询的车牌号"
+          className={styles.searchInput}
+          onChange={handleSearchCar}
+        />
+        <SearchOutlined className={styles.searchBtn} />
+      </div>
+      <div className={styles.tableHeader}>
+        <div>运输单</div>
+        {/* <div className={styles.paginationWarp}>
+          <Pagination size="small" showQuickJumper defaultCurrent={3} total={500} />
+        </div> */}
+      </div>
+      <Table
+        dataSource={dataSource}
+        columns={columnsTransport}
+        className={styles.warnTableWarp}
+        size="small"
+        bordered
+      />
+      <div className={styles.tableHeader}>预警</div>
+      <Table
+        dataSource={dataSource}
+        columns={columnsWarn}
+        className={styles.warnTableWarp}
+        size="small"
+        bordered
+      />
+      <div className={styles.tableHeader}>GPS上报</div>
+      <Table
+        dataSource={dataSource}
+        columns={columnsGPS}
+        className={styles.warnTableWarp}
+        size="small"
+        bordered
+      />
+    </div>
+  );
+}

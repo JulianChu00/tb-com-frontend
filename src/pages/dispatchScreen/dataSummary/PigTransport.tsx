@@ -3,28 +3,34 @@
  * @Description: 猪只运输情况
  * @Autor: zsf
  * @Date: 2024-06-14 09:48:31
- * @LastEditTime: 2024-06-14 11:04:16
+ * @LastEditTime: 2024-06-14 14:27:03
  */
-import React from 'react';
+import React, { useState } from 'react';
 import styles from './dataSummary.less';
 import { Space, DatePicker, Table } from 'antd';
 import { IMAGE_PATH } from '@/utils/common';
+import classNames from 'classnames';
 const { RangePicker } = DatePicker;
 const dataList = [
   {
     name: '仔猪',
+    key: '仔猪',
   },
   {
     name: '种猪',
+    key: '种猪',
   },
   {
     name: '肥猪',
+    key: '肥猪',
   },
   {
     name: '风味猪',
+    key: '风味猪',
   },
   {
     name: '合计',
+    key: '合计',
   },
 ];
 const dataSource = [
@@ -163,6 +169,10 @@ export default function PigTransport() {
       ellipsis: true,
     },
   ];
+  const [currentKey, setCurrentKey] = useState('');
+  const handleSelect = (item: any) => {
+    setCurrentKey(item.key);
+  };
   return (
     <div className={styles.pigTransportWarp}>
       <div className={styles.headerBoxWarp}>
@@ -180,18 +190,43 @@ export default function PigTransport() {
           </div>
           {dataList.map((item) => {
             return (
-              <div className={styles.tableTr}>
-                <div className={styles.tableTd}>{item.name}</div>
+              <div
+                className={classNames({
+                  [styles.tableTr]: true,
+                  [styles.tableTrActive]: currentKey === item.key,
+                })}
+                onClick={() => {
+                  handleSelect(item);
+                }}
+              >
+                <div
+                  className={classNames({
+                    [styles.tableTd]: true,
+                    [styles.tableTdActive]: currentKey === item.key,
+                  })}
+                >
+                  {item.name}
+                </div>
                 <div className={styles.tableTd}>22</div>
                 <div className={styles.tableTd}>33</div>
                 <div className={styles.tableTd}>44</div>
-                <div className={`${styles.tableTd} ${styles.tableAction}`}>详情</div>
+                <div
+                  className={classNames({
+                    [styles.tableTd]: true,
+                    [styles.tableAction]: currentKey !== item.key,
+                    [styles.tableActionActive]: currentKey === item.key,
+                  })}
+                >
+                  详情
+                </div>
               </div>
             );
           })}
         </div>
         <div className={styles.middleBox}>
-          <div className={styles.middleImg}><img src={`${IMAGE_PATH}/screen/icon14_qw.png`}/></div>
+          <div className={styles.middleImg}>
+            <img src={`${IMAGE_PATH}/screen/icon14_qw.png`} />
+          </div>
           <div className={styles.middleText}>仔猪运输情况</div>
         </div>
         <div className={styles.rightTableBox}>

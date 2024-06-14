@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-06-13 16:58:16
+ * @LastEditTime: 2024-06-14 15:03:58
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -26,7 +26,7 @@ import TopCard from './components/TopCard';
 import TopCardPig from './components/TopCardPig';
 import CarNodeData from './CarNodeData';
 import { useSubscribe, useUnsubscribe, usePublish } from '@/utils/pubsubHook';
-import { message } from 'antd';
+import { Col, Row, message } from 'antd';
 import {
   getRegionData,
   getCenterTop,
@@ -39,6 +39,8 @@ import {
 import AmapCharts from './AmapCharts';
 import classNames from 'classnames';
 import WarnTable from './components/WarnTable';
+import { DownOutlined } from '@ant-design/icons';
+import AddressModal from './components/AddressModal'
 const Name_Space = 'globalDva';
 
 const geoCoordMap = {
@@ -95,6 +97,7 @@ function MapCharts(props: any) {
     mileage: 0, //总里程
   });
   const [amapRouteSeries, setAmapRouteSeries] = useState([]); //amap图车辆轨迹数据
+  const [addressModalVisible, setAddressModalVisible] = useState(false); //选择大区
   const [amapCarSeries, setAmapCarSeries] = useState([]); //amap图车辆实时点数据
   const [feedFactory, setFeedFactory] = useState([]); //饲料厂数据
   const [pigFactory, setPigFactory] = useState([]); //养殖场数据
@@ -789,8 +792,15 @@ function MapCharts(props: any) {
       upDateCarList(new_anbormalCarList);
     }
   };
+  const addressModalProps={
+    addressModalVisible, setAddressModalVisible
+  }
   return (
     <div className={styles.screenContentCenter}>
+
+      {
+        addressModalVisible?<AddressModal {...addressModalProps}/>:''
+      }
       {isAmapVisible ? (
         <div className={styles.mapBackBtn} onClick={handleBack}>
           返回
@@ -845,7 +855,7 @@ function MapCharts(props: any) {
         )}
       </div>
       {/* 饲料厂选择 -5月9日暂时去掉*/}
-      {/* <Row
+      <Row
         className={styles.factorySelect}
         onClick={() => {
           setAddressModalVisible(true);
@@ -855,7 +865,7 @@ function MapCharts(props: any) {
         <Col span={2}>
           <DownOutlined />
         </Col>
-      </Row> */}
+      </Row>
       {/* 图例 */}
       <div
         className={classNames({
