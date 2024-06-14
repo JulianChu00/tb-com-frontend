@@ -163,6 +163,25 @@
         font-size: 16px;
         font-family: PingFang SC;
       }
+      .leftWarpDate {
+        position: absolute;
+        right: 5px;
+        .px2vw(width, 240);
+        :global(.ant-picker) {
+          box-sizing: border-box;
+          background: rgba(0, 60, 130, 0.8);
+          border: 1px solid #0052d9;
+        }
+        :global(.ant-picker-suffix) {
+          color: #0fc2ff;
+        }
+        :global(.ant-picker-separator) {
+          color: #0fc2ff;
+        }
+        :global(.ant-picker-input > input) {
+          color: #0fc2ff;
+        }
+      }
     }
     .dataSummaryTopWarp {
       .px2vh(height, 640);
