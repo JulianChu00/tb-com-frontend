@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-11 09:51:45
- * @LastEditTime: 2024-06-12 16:33:31
+ * @LastEditTime: 2024-06-14 09:10:23
  */
 import { apiPost, apiGet } from '@/utils/axiosFn';
 
@@ -36,7 +36,7 @@ export const confirmOrder = async (data: any) => {
 export const batchEditRemark = async (data: any) => {
   return await apiPost(`/logistics/mesTransportDelivery/batchEditRemark`, data);
 };
-// 
+//
 //运输单列表备注保存-装车维度
 export const batchDeliverRemark = async (data: any) => {
   return await apiPost(`/logistics/mesTransportDelivery/batchDeliverRemark`, data);
@@ -49,6 +49,11 @@ export const getAbnormalFiles = async (data: any) => {
 export const syncMesDataMultiThread = async (data: any) => {
   return await apiPost(`/logistics/mesTransportDelivery/syncMesDataMultiThread`, data);
 };
+// 判断是否查询车辆差异化
+export const queryMesCarDiff = async () => {
+  return await apiGet(` /logistics/mesTransportDelivery/queryMesCarDiff`, {});
+};
+
 //运输单-取消运输单
 export const mesTransportDeliveryCancel = async (data: any) => {
   return await apiPost(`/logistics/mesTransportDelivery/cancelOrder`, data);
