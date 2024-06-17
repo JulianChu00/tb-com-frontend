@@ -3,7 +3,7 @@
  * @Description: 猪只运输情况
  * @Autor: zsf
  * @Date: 2024-06-14 09:48:31
- * @LastEditTime: 2024-06-14 16:33:57
+ * @LastEditTime: 2024-06-17 15:55:04
  */
 import React, { useState } from 'react';
 import styles from './dataSummary.less';
@@ -174,11 +174,7 @@ export default function PigTransport() {
   const [isOpenDatePanel, setIsOpenDatePanel] = useState(false); //日期面板是否开启
 
   //  总日期筛选
-  const [dateRange, setDateRange] = useState([
-    // momentjs获取昨天
-    moment().subtract(1, 'days').format('YYYY/MM/DD'),
-    moment().format('YYYY/MM/DD'),
-  ]); //选择猪场
+  const [dateRange, setDateRange] = useState(moment().format('YYYY/MM')); //选择猪场
   const [currentKey, setCurrentKey] = useState('');
   const handleSelect = (item: any) => {
     setCurrentKey(item.key);
@@ -197,16 +193,17 @@ export default function PigTransport() {
         <div className={styles.boxIconWarp}></div>
         <div>猪只运输情况汇总(默认展示当月)</div>
         <div className={styles.leftWarpDate} id="rangePicker">
-          <RangePicker
-            value={[getMomentDate(dateRange[0]), getMomentDate(dateRange[1])]}
+          <DatePicker
+            value={getMomentDate(dateRange)}
             allowClear={false}
             className={styles.popupDateWarp}
-            ranges={{ ...DATE_RANGE }}
             onChange={handleChangeDate}
             onOpenChange={handleOpenChange}
-            format={'YYYY/MM/DD'}
+            format={'YYYY/MM'}
+            picker="month"
             getPopupContainer={() => document.getElementById('rangePicker')} //不然全屏模式下打不开
           />
+          <div className={styles.exportBtn}>导出</div>
         </div>
       </div>
       <div className={styles.tableWarp}>
@@ -215,8 +212,14 @@ export default function PigTransport() {
             <div>猪只类型</div>
             <div>车次</div>
             <div>总头数</div>
-            <div>平均头数</div>
-            <div>操作</div>
+            <div className={styles.lastTd}>
+              <div className={styles.lastTop}>平均头数</div>
+              <div className={styles.lastBottom}>
+                <div>4月</div>
+                <div>3月</div>
+                <div>同比</div>
+              </div>
+            </div>
           </div>
           {dataList.map((item) => {
             return (
@@ -240,15 +243,9 @@ export default function PigTransport() {
                 <div className={styles.tableTd}>22</div>
                 <div className={styles.tableTd}>33</div>
                 <div className={styles.tableTd}>44</div>
-                <div
-                  className={classNames({
-                    [styles.tableTd]: true,
-                    [styles.tableAction]: currentKey !== item.key,
-                    [styles.tableActionActive]: currentKey === item.key,
-                  })}
-                >
-                  详情
-                </div>
+                <div className={styles.tableTd}>55</div>
+                <div className={styles.tableTd}>66</div>
+               
               </div>
             );
           })}
@@ -261,10 +258,10 @@ export default function PigTransport() {
         </div>
         <div className={styles.rightTableBox}>
           <div className={styles.tableHeader}>
-            <div className={`${styles.theadTd} ${styles.firstTd}`} style={{ width: '10%' }}>
+            <div className={`${styles.theadTd} ${styles.firstTd}`} style={{ width: '8%' }}>
               序号
             </div>
-            <div className={styles.theadTd} style={{ width: '30%' }}>
+            <div className={styles.theadTd} style={{ width: '22%' }}>
               装车地点
             </div>
             <div className={styles.theadTd} style={{ width: '20%' }}>
@@ -273,18 +270,23 @@ export default function PigTransport() {
             <div className={styles.theadTd} style={{ width: '20%' }}>
               装车头数
             </div>
-            <div className={styles.theadTd} style={{ width: '20%' }}>
-              车均头数
+            <div className={styles.lastTd}>
+              <div className={styles.lastTop}>车均头数</div>
+              <div className={styles.lastBottom}>
+                <div>4月</div>
+                <div>3月</div>
+                <div>同比</div>
+              </div>
             </div>
           </div>
           <div className={styles.tableBody}>
             {dataSource.map((item, index) => {
               return (
                 <div className={styles.tableTr}>
-                  <div className={`${styles.tableTd} ${styles.firstTd}`} style={{ width: '10%' }}>
+                  <div className={`${styles.tableTd} ${styles.firstTd}`} style={{ width: '8%' }}>
                     {index + 1}
                   </div>
-                  <div className={styles.tableTd} style={{ width: '30%' }}>
+                  <div className={styles.tableTd} style={{ width: '22%' }}>
                     22
                   </div>
                   <div className={styles.tableTd} style={{ width: '20%' }}>
@@ -293,8 +295,14 @@ export default function PigTransport() {
                   <div className={styles.tableTd} style={{ width: '20%' }}>
                     44
                   </div>
-                  <div className={`${styles.tableTd}`} style={{ width: '20%' }}>
+                  <div className={`${styles.tableTd}`} style={{ width: '10%' }}>
                     55
+                  </div>
+                  <div className={`${styles.tableTd}`} style={{ width: '10%' }}>
+                    66
+                  </div>
+                  <div className={`${styles.tableTd}`} style={{ width: '10%' }}>
+                    77
                   </div>
                 </div>
               );

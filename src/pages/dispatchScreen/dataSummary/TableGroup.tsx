@@ -53,7 +53,7 @@ export default function TableGroup() {
       title: '序号',
       dataIndex: 'name',
       key: 'name',
-      width: 50,
+      width: '5%',
       render: (text: string, record: any, index: number) => {
         return <span>{index + 1}</span>;
       },
@@ -62,41 +62,50 @@ export default function TableGroup() {
       title: '时间',
       dataIndex: 'name',
       key: 'name',
+      width: '10%',
     },
     {
       title: '猪只类型',
       dataIndex: 'name',
       key: 'name',
+      width: '10%',
     },
     {
       title: '货量(吨)',
       dataIndex: 'name',
       key: 'name',
+      width: '10%',
     },
     {
       title: '头数',
       dataIndex: 'name',
       key: 'name',
+      width: '10%',
     },
     {
       title: '客户姓名',
       dataIndex: 'name',
       key: 'name',
+      width: '10%',
     },
     {
       title: '配送地址',
       dataIndex: 'name',
       key: 'name',
+      width: '35%',
     },
     {
       title: '当前状态',
       dataIndex: 'name',
       key: 'name',
+      width: '5%',
     },
     {
       title: '操作',
       dataIndex: 'name',
       key: 'name',
+      width: '5%',
+
       render: (record: any, index: number) => {
         return (
           <div className={styles.actionWarp}>

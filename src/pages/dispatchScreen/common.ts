@@ -3,7 +3,7 @@
  * @Description::
  * @Autor: zsf
  * @Date: 2024-04-24 10:27:07
- * @LastEditTime: 2024-06-06 16:35:07
+ * @LastEditTime: 2024-06-17 16:38:18
  */
 import 'echarts-extension-amap';
 import '@/global.less';
@@ -208,18 +208,21 @@ export function vehicleTooltip(params: any) {
       : '';
   let imgHtmlStr = `<img src="${IMAGE_PATH}/screen/dingwei.png" style="width:20px;height:20px;margin-top:-3px" />`;
   let tipHtml = '';
-  let fromListHtml=Array.isArray(params.fromList)&&params.fromList.length?'<div class="fromListWarp">' +
-    '<div class="leftFactory">' +
-    params.factoryName +
-    '</div>' +
-    '<div style="position:relative;width:25px;height:2px;background:#4AB5FF;margin:40px 5px">' +
-    '<div style="position:absolute;top:-3px;right:0;width:6px;height:2px;background:#4AB5FF;transform:rotate(45deg)"></div>' +
-    '</div>' +
-    '<div style="display: flex;flex-direction: column;justify-content:space-evenly;">' +
-    pointHtmlString +
-    '</div>' +
-    '</div>':'' ;
-    
+  let fromListHtml =
+    Array.isArray(params.fromList) && params.fromList.length
+      ? '<div class="fromListWarp">' +
+        '<div class="leftFactory">' +
+        params.factoryName +
+        '</div>' +
+        '<div style="position:relative;width:25px;height:2px;background:#4AB5FF;margin:40px 5px">' +
+        '<div style="position:absolute;top:-3px;right:0;width:6px;height:2px;background:#4AB5FF;transform:rotate(45deg)"></div>' +
+        '</div>' +
+        '<div style="display: flex;flex-direction: column;justify-content:space-evenly;">' +
+        pointHtmlString +
+        '</div>' +
+        '</div>'
+      : '';
+
   tipHtml =
     '<div style="backdrop-filter: blur(2.16px);height:auto;background:rgba(0, 25, 52, 0.5);border:1px solid #0071D1;border-radius:8px;">' +
     '<div  style="display:flex;align-items:center;height:40px">' +
@@ -232,7 +235,7 @@ export function vehicleTooltip(params: any) {
     '</div>' +
     '</div>' +
     '<div style="padding:0 20px 20px 20px;">' +
-    fromListHtml+
+    fromListHtml +
     '<div style="line-height:28px;">' +
     '<div style="color:#fff;font-size:14px;">' +
     '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
@@ -345,6 +348,110 @@ export function trackTooltip(params: any) {
     '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
     new_deliveryDate +
     '</span>' +
+    '</div>' +
+    '</div>' +
+    '</div>' +
+    '</div>';
+  return tipHtml;
+}
+// 鼠标经过地图上的车辆
+export function carTooltip(params: any) {
+  const pointData = ['111', '222'];
+  let pointHtmlString = pointData
+    .map((it) => {
+      return `<div style="white-space: break-spaces;display:flex;align-items:center;">
+  <img src="${IMAGE_PATH}/screen/point.png" style="width: 8px;margin-top:-3px;margin-right:3px "/>
+  <span>${it}</span>
+  </div>`;
+    })
+    .join('');
+  let imgHtmlStr = `<img src="${IMAGE_PATH}/screen/chel.png" style="width:20px;height:20px;margin-top:-3px" />`;
+  let tipHtml = '';
+  tipHtml =
+    '<div style="backdrop-filter: blur(2.16px);height:auto;background:rgba(0, 25, 52, 0.5);border:1px solid #0071D1;border-radius:8px;">' +
+    '<div style="background: #008CFF;width: 100px;height:28px;line-height:28px;text-align:center;color:#fff;border-radius:0 8px 0 8px;float:right">路线偏移预警</div>'+
+    '<div style="display:flex;align-items:center;height:40px">' +
+    '<div  style="width:4px;height:18px;background:#008AFF"></div>' +
+    '<div style="width:100%;margin-left:20px">' +
+    imgHtmlStr +
+    '<span style="margin-left:5px;color:#fff;font-size:16px;">' +
+    '苏A363723' +
+    '</span>' +
+    '</div>' +
+    '</div>' +
+    '<div style="padding:0 20px 10px 20px;">' +
+    '<div class="fromListWarp">' +
+    '<div style="height:100%;display:flex;align-items:center;white-space: break-spaces;flex:1">' +
+    '蚌埠' +
+    '</div>' +
+    '<div style="position:relative;width:25px;height:2px;background:#4AB5FF;margin:40px 5px;flex:0.1">' +
+    '<div style="position:absolute;top:-3px;right:0;width:6px;height:2px;background:#4AB5FF;transform:rotate(45deg)"></div>' +
+    '</div>' +
+    '<div style="flex:1;">' +
+    pointHtmlString +
+    '</div>' +
+    '</div>' +
+    '<div style="line-height:28px;">' +
+    '<div style="color:#fff;font-size:14px;">' +
+    '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
+    '</i>' +
+    '承运商：' +
+    '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
+    '湖北誓师大会是的是的好的' +
+    '</span>' +
+    '</div>' +
+    '<div style="color:#fff;font-size:14px;">' +
+    '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
+    '</i>' +
+    '类型' +
+    '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
+    '种猪' +
+    '</span>' +
+    '</div>' +
+    '<div style="color:#fff;font-size:14px;">' +
+    '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
+    '</i>' +
+    '司机姓名/联系方式：' +
+    '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
+    '张三' +
+    '/' +
+    '13198647382' +
+    '</span>' +
+    '</div>' +
+    '<div style="color:#fff;font-size:14px;">' +
+    '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
+    '</i>' +
+    '导航里程：' +
+    '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
+    111 +
+    '</span>' +
+    '</div>' +
+    '<div style="color:#fff;font-size:14px;">' +
+    '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
+    '</i>' +
+    '行驶里程：' +
+    '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
+    '222' +
+    '</span>' +
+    '</div>' +
+    '<div style="color:#fff;font-size:14px;">' +
+    '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
+    '</i>' +
+    '猪只重量(吨)：' +
+    '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
+    '222' +
+    '</span>' +
+    '</div>' +
+    '<div style="color:#fff;font-size:14px;">' +
+    '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
+    '</i>' +
+    '预计到达时间：' +
+    '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
+    '2024-02-21 19:00:00' +
+    '</span>' +
+    '</div>' +
+    '<div style="color:#00C8FF;font-size:14px;margin-left:10px">' +
+    '查看详情 >' +
     '</div>' +
     '</div>' +
     '</div>' +

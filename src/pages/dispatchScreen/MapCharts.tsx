@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-06-14 15:03:58
+ * @LastEditTime: 2024-06-17 14:38:58
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -305,9 +305,9 @@ function MapCharts(props: any) {
           name: 'plateNumber',
           type: 'scatter', //猪场
           coordinateSystem: 'geo',
-          // symbolSize: 6,
-          // symbol: `image://${IMAGE_PATH}/screen/cheliang.png`, // 自定义散点样式
-          // symbolSize: [30, 30], // 散点大小
+          symbolSize: [25, 15], // 散点大小
+          symbolOffset: [0, '-50%'],
+          symbol: `image://${IMAGE_PATH}/screen/icon04_zzc.png`, // 自定义散点样式
           hoverAnimation: true,
           zlevel: 6,
           label: {
@@ -318,7 +318,7 @@ function MapCharts(props: any) {
             backgroundColor: 'rgba(0, 25, 52, 0.8)',
             borderRadius: 2,
             padding: [4, 5],
-            // offset: [53, 0],
+            offset: [54, 0],
             formatter: (params: any) => {
               return params.name;
             },

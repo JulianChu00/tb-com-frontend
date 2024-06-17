@@ -1,11 +1,20 @@
+/*
+ * @fileTile:
+ * @Description:
+ * @Autor: zsf
+ * @Date: 2024-06-14 16:38:55
+ * @LastEditTime: 2024-06-17 17:03:40
+ */
 import React from 'react';
-import styles from '../index.less';
+import styles from './topCard.less';
+
 import { Space } from 'antd';
 import { IMAGE_PATH } from '@/utils/common';
 import { money2Thousandth, formatNumber } from '@/utils/utils';
 export default function TopCardPig(props) {
-  const { number, icon, color } = props;
-  const new_number = formatNumber(number);
+  const { weightPig, icon, color,numPig } = props;
+  const new_number = formatNumber(weightPig);
+  const new_number2 = formatNumber(numPig);
 
   return (
     <Space className={styles.contentTopCardPig} size="large">
@@ -16,15 +25,15 @@ export default function TopCardPig(props) {
         <div className={styles.topCardRightLabel}>总货量(吨)</div>
         <div className={styles.topCardRightValue} style={{ color: color }}>
           {money2Thousandth(new_number) || new_number}
-          {number > 10000 ? <span className={styles.numberUnit}>万</span> : ''}
+          {weightPig > 10000 ? <span className={styles.numberUnit}>万</span> : ''}
         </div>
       </div>
       <div className={styles.topCardLine}></div>
       <div>
         <div className={styles.topCardRightLabel}>总头数</div>
         <div className={styles.topCardRightValue} style={{ color: color }}>
-          {money2Thousandth(new_number) || new_number}
-          {number > 10000 ? <span className={styles.numberUnit}>万</span> : ''}
+          {money2Thousandth(new_number2) || new_number2}
+          {numPig > 10000 ? <span className={styles.numberUnit}>万</span> : ''}
         </div>
       </div>
     </Space>

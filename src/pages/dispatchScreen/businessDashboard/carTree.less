@@ -4,6 +4,17 @@
 @boxHeaderHeight: (40/1080) * 100vh;
 @topHeight: (220/1080) * 100vh;
 
+.carTreeWarpHidden {
+  position: absolute;
+  z-index: 12;
+  box-sizing: border-box;
+  overflow: hidden;
+  transition: all 0.3s;
+  .px2vw(left, 0);
+  .px2vw(width, 0);
+  .px2vh(top, 16);
+  .px2vh(bottom, 20);
+}
 .carTreeWarp {
   position: absolute;
   z-index: 12;

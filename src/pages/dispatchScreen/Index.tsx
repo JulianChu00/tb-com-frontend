@@ -46,7 +46,6 @@ export default function Index() {
   const [AMapParams, setAMapParams] = useState({
     ...mapParams,
   }); //amap所需参数 zoom   center
-  const isManager = true; //是否大区经理  角色判断首页展示
   //  总日期筛选
   const [dateRange, setDateRange] = useState([
     // momentjs获取昨天
@@ -120,7 +119,6 @@ export default function Index() {
     AMapParams,
     refreshFlag,
     isFullscreen,
-    isManager,
   };
   return (
     <div
@@ -216,27 +214,23 @@ export default function Index() {
           <MapCharts {...mapChartsProps} />
 
           {isShowMask ? <div className={styles.contentMask}></div> : ''}
-          {isManager ? (
-            <CarTree onCloseLeft={onCloseLeft} />
-          ) : (
-            <div className={isShowLeft ? styles.screenContentLeft : styles.screenContentLeftHidden}>
-              {/* 左一 */}
-              <VehicleOperationBarchart
-                dateRange={dateRange}
-                isOpenDatePanel={isOpenDatePanel}
-                onCloseLeft={onCloseLeft}
-                refreshFlag={refreshFlag}
-              />
-              {/* 左二 */}
-              <DeviceOnline dateRange={dateRange} isOpenDatePanel={isOpenDatePanel} />
-              {/* 左三 */}
-              <AbnormalWarn
-                refreshFlag={refreshFlag}
-                dateRange={dateRange}
-                isOpenDatePanel={isOpenDatePanel}
-              />
-            </div>
-          )}
+          <div className={isShowLeft ? styles.screenContentLeft : styles.screenContentLeftHidden}>
+            {/* 左一 */}
+            <VehicleOperationBarchart
+              dateRange={dateRange}
+              isOpenDatePanel={isOpenDatePanel}
+              onCloseLeft={onCloseLeft}
+              refreshFlag={refreshFlag}
+            />
+            {/* 左二 */}
+            <DeviceOnline dateRange={dateRange} isOpenDatePanel={isOpenDatePanel} />
+            {/* 左三 */}
+            <AbnormalWarn
+              refreshFlag={refreshFlag}
+              dateRange={dateRange}
+              isOpenDatePanel={isOpenDatePanel}
+            />
+          </div>
 
           {isShowLeft ? (
             ''
@@ -245,35 +239,30 @@ export default function Index() {
               <img src={`${IMAGE_PATH}/screen/fanye02.png`} />
             </div>
           )}
-
-          {isManager ? (
-            ''
-          ) : (
-            <div
-              className={isShowRight ? styles.screenContentRight : styles.screenContentRightHidden}
-            >
-              {/* 右一 */}
-              <RealTimeWaybill
-                dateRange={dateRange}
-                isOpenDatePanel={isOpenDatePanel}
-                onCloseRight={onCloseRight}
-                isAmapVisible={isAmapVisible}
-                refreshFlag={refreshFlag}
-              />
-              {/* 右二 */}
-              <RouteFollowing
-                refreshFlag={refreshFlag}
-                dateRange={dateRange}
-                isOpenDatePanel={isOpenDatePanel}
-              />
-              {/* 右三 */}
-              <CarrierCapacity
-                refreshFlag={refreshFlag}
-                dateRange={dateRange}
-                isOpenDatePanel={isOpenDatePanel}
-              />
-            </div>
-          )}
+          <div
+            className={isShowRight ? styles.screenContentRight : styles.screenContentRightHidden}
+          >
+            {/* 右一 */}
+            <RealTimeWaybill
+              dateRange={dateRange}
+              isOpenDatePanel={isOpenDatePanel}
+              onCloseRight={onCloseRight}
+              isAmapVisible={isAmapVisible}
+              refreshFlag={refreshFlag}
+            />
+            {/* 右二 */}
+            <RouteFollowing
+              refreshFlag={refreshFlag}
+              dateRange={dateRange}
+              isOpenDatePanel={isOpenDatePanel}
+            />
+            {/* 右三 */}
+            <CarrierCapacity
+              refreshFlag={refreshFlag}
+              dateRange={dateRange}
+              isOpenDatePanel={isOpenDatePanel}
+            />
+          </div>
 
           {isShowRight ? (
             ''

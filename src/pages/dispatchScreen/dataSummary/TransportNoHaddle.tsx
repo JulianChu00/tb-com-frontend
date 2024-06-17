@@ -3,7 +3,7 @@
  * @Description: 运单处理
  * @Autor: zsf
  * @Date: 2024-06-14 11:23:32
- * @LastEditTime: 2024-06-14 14:52:20
+ * @LastEditTime: 2024-06-17 14:51:50
  */
 import React from 'react';
 import styles from './dataSummary.less';
@@ -16,7 +16,9 @@ export default function TransportNoHaddle() {
       <div className={styles.headerBoxWarp}>
         <div className={styles.boxIconWarp}></div>
         <div>运单处理</div>
-        <div className={styles.rightAction}>展开</div>
+        <div className={styles.rightAction}>展开
+        <CustomIcon type="icon-zhankai" />
+        </div>
       </div>
       <div className={styles.contentBox}>
         <div className={styles.driverBillBox}>

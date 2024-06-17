@@ -2,7 +2,7 @@ import React, { useRef, useEffect } from 'react';
 import * as echarts from 'echarts'; //全局引入 ，可按需引入
 
 import 'echarts-extension-amap';
-import styles from './index.less';
+import styles from './amapChart.less';
 import { IMAGE_PATH } from '@/utils/common';
 import {
   getLineData,

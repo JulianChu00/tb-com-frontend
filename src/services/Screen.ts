@@ -141,3 +141,16 @@ export const getFoodRouteRanking = async (params: any) => {
 export const getFoodCustomerReceiptRanking = async (params: any) => {
   return await apiGet(`/logistics/bigPlatformDetail/getFoodCustomerReceiptRanking`, params);
 };
+/**************猪只业务*****************/
+export const getGpsAlarm = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformPig/getGpsAlarm`, params);
+};
+// 承运商-车辆树
+export const getCarrierCarStatistics = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformPig/getCarrierCarStatistics`, params);
+};
+// 猪只卡片
+export const getTopStatistics = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformPig/getTopStatistics`, params);
+};
+

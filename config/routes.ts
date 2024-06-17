@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:50:17
- * @LastEditTime: 2024-06-14 09:25:52
+ * @LastEditTime: 2024-06-17 09:14:50
  */
 export default [
   {
@@ -363,6 +363,12 @@ export default [
         path: '/statistics/dispatchScreen',
         name: '数据大屏',
         component: './dispatchScreen/Index',
+      },
+      {
+        path: '/statistics/businessDashboard',
+        name: '业务看板',
+        hideInMenu: true,
+        component: './dispatchScreen/businessDashboard/Index',
       },
       {
         path: '/statistics/dataSummary',

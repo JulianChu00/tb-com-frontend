@@ -3,7 +3,7 @@
  * @Description:业务数据汇总
  * @Autor: zsf
  * @Date: 2024-06-14 09:30:46
- * @LastEditTime: 2024-06-14 11:30:38
+ * @LastEditTime: 2024-06-17 10:11:44
  */
 import React, { useState } from 'react';
 import styles from './dataSummary.less';
@@ -81,8 +81,13 @@ export default function DataSummaryIndex(props: any) {
               <div
                 className={classNames({
                   [styles.rightBoxItem]: true,
-                  [styles.rightBoxItemSelect]: activeTab === item.value,
                 })}
+                style={{
+                  backgroundImage:
+                    activeTab === item.value
+                      ? `url(${IMAGE_PATH}/screen/icon12_up.png)`
+                      : `url(${IMAGE_PATH}/screen/icon13_down.png)`,
+                }}
                 key={item.value}
                 onClick={(e) => {
                   e.preventDefault();
@@ -90,7 +95,7 @@ export default function DataSummaryIndex(props: any) {
                   setActiveTab(item.value);
                 }}
               >
-                <div className={styles.rightBoxItemLabel}>{item.label}</div>
+                {item.label}
               </div>
             );
           })}
@@ -108,7 +113,7 @@ export default function DataSummaryIndex(props: any) {
             <TransportNoHaddle />
           </div>
         </div>
-        <TableGroup/>
+        <TableGroup />
       </div>
     </div>
   );

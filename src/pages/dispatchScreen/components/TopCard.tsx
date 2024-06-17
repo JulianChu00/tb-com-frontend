@@ -6,7 +6,7 @@
  * @LastEditTime: 2024-06-13 17:02:20
  */
 import React from 'react';
-import styles from '../index.less';
+import styles from './topCard.less';
 import { Space } from 'antd';
 import { IMAGE_PATH } from '@/utils/common';
 import { money2Thousandth, formatNumber } from '@/utils/utils';
@@ -18,10 +18,13 @@ export default function TopCard(props: any) {
   const new_number = formatNumber(number);
   return (
     <Space
-      className={classNames({
-        [styles.contentTopCardLarge]: isManager,
-        [styles.contentTopCardSmall]: !isManager,
-      },styles.contentTopCard)}
+      className={classNames(
+        {
+          [styles.contentTopCardLarge]: isManager,
+          [styles.contentTopCardSmall]: !isManager,
+        },
+        styles.contentTopCard,
+      )}
     >
       <div className={styles.topCardLeft}>
         <img className={styles.leftImg} src={`${IMAGE_PATH}/screen/${icon}`} />
