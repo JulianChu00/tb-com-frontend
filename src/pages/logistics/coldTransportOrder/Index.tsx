@@ -21,13 +21,16 @@ import {
   COLD_ORDER_STATUS,
   driverStatusList,
   SETTLE_EXPORT_COLDKH,
+  SETTLE_EXPORT_COLDZC,
 } from '@/utils/common';
 import { getOwnRoleRegionList } from '@/services/Common';
 import { dynamicTableSave, getModelFile, listByTableName } from '@/services/Logistics';
 import {
   batchEditRemark,
   mesTransportDeliveryList,
+  mesTransportDeliveryCustomerList,
   getAbnormalFiles,
+  batchDeliverRemark,
 } from '@/services/ColdLogistics';
 import UploadFileModal from '@/components/Upload/UploadFileModal';
 import {
@@ -110,6 +113,7 @@ export default function OrderListManage(props: any) {
   const [updateVisible, setUpdateVisible] = useState(false); // 更新数据弹窗
   const [signData, setSignData] = useState(null); // 签收数据
   const [deliveryNoLength, setDeliveryNoLength] = useState(0); // 装货单数量
+  const [saleNoLength, setSaleNoLength] = useState(0); // 销售单单数量
   const [yHeight, setYheight] = useState(window.innerHeight - normalExpanded);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -161,6 +165,11 @@ export default function OrderListManage(props: any) {
       value === '1' ? coldTransportDisplayColumnsKH : coldTransportDisplayColumnsZC,
     );
     getDisplayCol(value);
+    if (value == '1') {
+      querDataList();
+    } else {
+      queryDataCustomerList();
+    }
   };
 
   const getQueryParams = () => {
@@ -233,15 +242,27 @@ export default function OrderListManage(props: any) {
   };
   const handleReset = () => {
     formRef.current?.resetFields();
-    querDataList();
+    onSubmit();
   };
-  // 查询列表
-  const querDataList = () => {
-    setLoading(true);
+  const onSubmit = () => {
+    if (showType == '1') {
+      querDataList();
+    } else {
+      queryDataCustomerList();
+    }
+  };
+  const resetData = () => {
     setInitTableData([]);
     setTableData([]);
     setPage(1);
     setMaxPage(1);
+    setDeliveryNoLength(0);
+    setSaleNoLength(0);
+  };
+  // 查询列表
+  const querDataList = () => {
+    setLoading(true);
+    resetData();
     const queryParams = getQueryParams();
     mesTransportDeliveryList({ ...queryParams }).then((res: any) => {
       if (res.code === 200) {
@@ -271,6 +292,7 @@ export default function OrderListManage(props: any) {
 
         // setTableData(dataArr);
         setInitTableData(dataArr);
+        setSaleNoLength(sourceData.length);
         setLoading(false);
       } else {
         message.error(res.msg || '查询失败');
@@ -279,9 +301,43 @@ export default function OrderListManage(props: any) {
       }
     });
   };
+  // mesTransportDeliveryCustomerList
+  const queryDataCustomerList = () => {
+    setLoading(true);
+    resetData();
+    const queryParams = getQueryParams();
+    mesTransportDeliveryCustomerList({ ...queryParams }).then((res: any) => {
+      if (res.code === 200) {
+        const sourceData = res.rows || [];
+        const newData = sourceData.map((it: any) => {
+          return {
+            ...it,
+            oldTransportInfo: it.remark,
+            newTransportInfo: '',
+          };
+        });
+        setInitTableData(newData);
+        setDeliveryNoLength(newData.length);
+
+        setLoading(false);
+      } else {
+        message.error(res.msg || '查询失败');
+        setTableData([]);
+        setLoading(false);
+      }
+    });
+    mesTransportDeliveryList({ ...queryParams }).then((res: any) => {
+      if (res.code === 200) {
+        setSaleNoLength(res.rows.length);
+      } else {
+        setSaleNoLength(0);
+      }
+    });
+  };
   // 显示签收信息
   const showSignModal = (record: any) => {
     setSignData(record);
+    console.log(record, 'record');
     setSignVisible(true);
   };
   const getCompanyList = async () => {
@@ -435,14 +491,34 @@ export default function OrderListManage(props: any) {
           }`,
         };
       });
-      batchEditRemark(new_tableData).then((res: any) => {
-        if (res.code === 200) {
-          message.success('保存成功');
-          querDataList();
-        } else {
-          message.error(res.msg || '保存失败');
-        }
+      const new_tableDataZC = tableData.map((it: any) => {
+        const { oldTransportInfo, newTransportInfo } = it;
+        return {
+          id: it.id,
+          remark: `${oldTransportInfo || ''}${newTransportInfo && oldTransportInfo ? '|' : ''}${
+            newTransportInfo || ''
+          }`,
+        };
       });
+      if (showType === '1') {
+        batchEditRemark(new_tableData).then((res: any) => {
+          if (res.code === 200) {
+            message.success('保存成功');
+            onSubmit();
+          } else {
+            message.error(res.msg || '保存失败');
+          }
+        });
+      } else {
+        batchDeliverRemark(new_tableDataZC).then((res: any) => {
+          if (res.code === 200) {
+            message.success('保存成功');
+            onSubmit();
+          } else {
+            message.error(res.msg || '保存失败');
+          }
+        });
+      }
     } else {
       message.info('暂未有数据需要保存');
     }
@@ -974,10 +1050,19 @@ export default function OrderListManage(props: any) {
       key: 'salesOrderNo',
       dataIndex: 'salesOrderNo',
       formItemProps: { label: '销售单号' },
-      hideInTable: hideColumns('salesOrderNo'),
+      hideInTable: true,
       width: 120,
       ellipsis: true,
       order: 8,
+    },
+    {
+      title: '装运单号',
+      key: 'deliveryNo',
+      dataIndex: 'deliveryNo',
+      hideInTable: hideColumns('deliveryNo'),
+      width: 150,
+      ellipsis: true,
+      search: false,
     },
     {
       title: '运单日期',
@@ -1088,7 +1173,7 @@ export default function OrderListManage(props: any) {
       render: (text: any, record: any) => {
         return (
           <span>
-            {record.driverName}/{record.driverTelephone}
+            {record.driverName}/{record.telephone}
           </span>
         );
       },
@@ -1101,9 +1186,9 @@ export default function OrderListManage(props: any) {
       width: 300,
       hideInTable: hideColumns('goodsList'),
       render: (text: any, record: any, index: number) => {
-        const { goodsList } = record;
+        const { mesReceiptVOList } = record;
         // 获取货物信息
-        return <GoodsPanel goodsList={goodsList} index={index} />;
+        return <GoodsPanel goodsList={mesReceiptVOList} index={index} />;
       },
     },
     {
@@ -1124,33 +1209,30 @@ export default function OrderListManage(props: any) {
       render: (text: any, record: any) => {
         return (
           <span style={{ fontSize: 12 }}>
-            {record.deliveryDate ? moment(record.deliveryDate).format('YYYY-MM-DD') : ''}
+            {record.loadingDate ? moment(record.loadingDate).format('YYYY-MM-DD') : ''}
           </span>
         );
       },
     },
     {
       title: '装载重量(KG)/装载率',
-      key: 'loadingRate',
-      dataIndex: 'loadingRate',
-      hideInTable: hideColumns('loadingRate'),
+      key: 'grossRateAndWeight',
+      dataIndex: 'grossRateAndWeight',
+      hideInTable: hideColumns('grossRateAndWeight'),
       search: false,
       width: 150,
       ellipsis: true,
       render: (text: string, record: any) => {
         return (
           <>
-            <div style={{ cursor: 'pointer', color: '#2586FF' }}>
-              {record.salesWeight || 0}/
-              {record.salesLoadingRate ? `${record.salesLoadingRate}%` : 0}
-            </div>
+            <div style={{ cursor: 'pointer', color: '#2586FF' }}>{record.grossRateAndWeight}</div>
             <div
               style={{ cursor: 'pointer', color: '#2586FF' }}
               onClick={() => {
                 toCarDetail(record.carId);
               }}
             >
-              {!record.salesWeight ? '点击维护吨位' : ''}
+              {!record.grossWeight ? '点击维护吨位' : ''}
             </div>
           </>
         );
@@ -1177,9 +1259,9 @@ export default function OrderListManage(props: any) {
     },
     {
       title: '完成时间',
-      key: 'signingTime',
-      dataIndex: 'signingTime',
-      hideInTable: hideColumns('signingTime'),
+      key: 'finishDate',
+      dataIndex: 'finishDate',
+      hideInTable: hideColumns('finishDate'),
       search: false,
       width: 150,
       ellipsis: true,
@@ -1192,7 +1274,7 @@ export default function OrderListManage(props: any) {
       hideInTable: hideColumns('remark'),
       search: false,
       render: (text: string, record: any) => {
-        if (record.salesOrderNo === editRowkey) {
+        if (record.id === editRowkey) {
           return (
             <Tooltip placement="top" title={record.oldTransportInfo}>
               <Input
@@ -1210,7 +1292,7 @@ export default function OrderListManage(props: any) {
             <EditOutlined
               style={{ color: '#1890ff', marginRight: 5 }}
               onClick={() => {
-                setEditRowkey(record.salesOrderNo);
+                setEditRowkey(showType === '1' ? record.salesOrderNo : record.id);
               }}
             />
             <span>
@@ -1235,7 +1317,11 @@ export default function OrderListManage(props: any) {
           <span
             onClick={() => {
               if (record.state == 2) {
-                showSignModal(record);
+                showSignModal({
+                  signingTime: record.finishDate,
+                  signingAddress: record.signingAddress,
+                  submitAttachmentIds: record.lastSubmitAttachmentIds,
+                });
               }
             }}
             style={{
@@ -1286,13 +1372,13 @@ export default function OrderListManage(props: any) {
       },
     },
   ];
-
   const downLoadData = () => {
     // 5.2版本 导出用一个模板 不自定义列
-    const targetItem = coldTransportDisplayColumnsKH.filter((val: any) =>
-      targetKeys.includes(val.key),
-    );
-    const new_list = differenceWith(SETTLE_EXPORT_COLDKH, targetItem, (arrVal: any, othVal: any) =>
+    const columns =
+      showType === '1' ? coldTransportDisplayColumnsKH : coldTransportDisplayColumnsZC;
+    const targetItem = columns.filter((val: any) => targetKeys.includes(val.key));
+    const dara = showType === '1' ? SETTLE_EXPORT_COLDKH : SETTLE_EXPORT_COLDZC;
+    const new_list = differenceWith(dara, targetItem, (arrVal: any, othVal: any) =>
       othVal.exportTitle.split(',').some((it: any) => it === arrVal),
     );
 
@@ -1300,8 +1386,12 @@ export default function OrderListManage(props: any) {
     const queryParams = getQueryParams();
     queryParams.columnList = new_list;
     const userInfo = JSON.parse(sessionStorage.getItem('userInfo') || '{}');
+    const exportUrl =
+      showType === '1'
+        ? '/logistics/mesTransportDelivery/exportList'
+        : '/logistics/mesTransportDelivery/customer/export';
     exportData(
-      '/logistics/mesTransportDelivery/exportList',
+      exportUrl,
       { ...queryParams },
       setExportLoading,
       `冷链运输单-${moment().format('YYYYMMDDHHmm')}-${userInfo?.nickName}`,
@@ -1375,7 +1465,7 @@ export default function OrderListManage(props: any) {
     updateVisible,
     carCodeList,
     setUpdateVisible,
-    querDataList,
+    querDataList: onSubmit,
   };
 
   // 动态设置antd protable表格高度
@@ -1424,7 +1514,7 @@ export default function OrderListManage(props: any) {
             },
           }
         }
-        onSubmit={querDataList}
+        onSubmit={onSubmit}
         onReset={handleReset}
         onRow={(record) => {
           return {
@@ -1441,7 +1531,7 @@ export default function OrderListManage(props: any) {
         pagination={false}
         headerTitle={
           <Space>
-            {/* <Radio.Group
+            <Radio.Group
               value={showType}
               buttonStyle="solid"
               onChange={handleSelectRadio}
@@ -1449,7 +1539,7 @@ export default function OrderListManage(props: any) {
             >
               <Radio.Button value="1">按客户显示</Radio.Button>
               <Radio.Button value="2">按装车显示</Radio.Button>
-            </Radio.Group> */}
+            </Radio.Group>
             <Button onClick={handleUpdateData} style={{ marginLeft: 20 }}>
               更新数据
             </Button>
@@ -1469,7 +1559,7 @@ export default function OrderListManage(props: any) {
           //   导入
           // </Button>,
           <div style={{ fontSize: 16, fontWeight: 'bolder' }}>
-            当前查询条件下，【装运单：{deliveryNoLength}，销售单：{initTableData.length}】
+            当前查询条件下，【装运单：{deliveryNoLength}，销售单：{saleNoLength}】
           </div>,
           <Button
             key="export"

@@ -4,7 +4,7 @@ import moment from 'moment';
 import { useModel, history } from 'umi';
 import lodash from 'lodash';
 import { ProList } from '@ant-design/pro-components';
-import { Button, Space, Modal, message, Select, Badge, Tag } from 'antd';
+import { Button, Space, Modal, message, Select, Badge, Tag, notification } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import { getCompanyOrigin } from '@/services/Basic';
 import {
@@ -14,6 +14,7 @@ import {
   carUnbindDriver,
   getDriverBindInfo,
   updateCarStatus,
+  updateMesCar,
 } from '@/services/Basic';
 import { isWeakRole } from '@/utils/utils';
 import { IMAGE_PATH, PAGE_PROPS } from '@/utils/common';
@@ -142,6 +143,36 @@ export default function Index() {
   // 新增车辆
   const addCar = () => {
     history.push('/basic/car/add');
+  };
+  const updateCar = () => {
+    confirm({
+      title: '提示',
+      icon: <ExclamationCircleOutlined />,
+      content: '确定同步食品车辆数据吗？',
+      onOk() {
+        updateMesCar().then((res: any) => {
+          if (res.code === 200) {
+            message.success('同步成功');
+            ref?.current?.reload(); // 刷新表格数据
+          } else {
+            const data = res.data || [];
+            notification.error({
+              message: res.msg,
+              description: (
+                <>
+                  {data.map((item: string) => {
+                    return <div>{item}</div>;
+                  })}
+                </>
+              ),
+            });
+          }
+        });
+      },
+      onCancel() {
+        console.log('Cancel');
+      },
+    });
   };
   // 编辑
   const handleEdit = () => {
@@ -324,6 +355,15 @@ export default function Index() {
         tableAlertRender={false}
         toolBarRender={() => {
           return [
+            <Button
+              key="0"
+              type="primary"
+              onClick={() => {
+                updateCar();
+              }}
+            >
+              同步获取食品车辆
+            </Button>,
             <Button
               key="1"
               type="primary"

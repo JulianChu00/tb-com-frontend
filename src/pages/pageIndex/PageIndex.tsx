@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-26 13:24:47
- * @LastEditTime: 2024-06-04 14:35:31
+ * @LastEditTime: 2024-06-14 11:08:26
  */
 import React, { useState, useEffect } from 'react';
 import { Result, Modal, Form, Input, message } from 'antd';
@@ -23,6 +23,8 @@ export default function PageIndex() {
   const isDefPwd = localStorage.isDefPwd;
   const { initialState } = useModel('@@initialState');
   const currentUser = initialState?.currentUser?.user;
+  const currentRoles = currentUser?.roles || [];
+  const isSP = currentRoles.filter((it: any) => it.roleKey.includes('SP')||it.roleKey.includes("SFWDGLY")).length;
   const [open, setOpen] = useState(isDefPwd === 'true');
   const submitModal = async () => {
     try {
@@ -68,11 +70,15 @@ export default function PageIndex() {
       if (res.code == 200) {
         const { data = {} } = res;
         localStorage.setItem('allDicts', JSON.stringify(data));
+        if (isSP) {
+          message.success(`${currentUser?.userName} ${currentUser?.nickName} 欢迎使用物流系统`);
+        }
       }
     });
+  
   }, []);
   return (
-    <div className={styles.indexNormal}>
+    <div>
       {isDefPwd === 'true' ? (
         <Modal
           title="当前账号使用默认密码，请修改！"
@@ -145,19 +151,23 @@ export default function PageIndex() {
       ) : (
         ''
       )}
-      {/* <SettleIndex /> */}
-      <div className={styles.resultWarp}>
-        <Result
-          icon={<UserOutlined style={{ fontSize: 80 }} />}
-          title={
-            <div style={{ fontSize: 20 }}>
-              <div>{currentUser?.userName}</div>
-              <div>{currentUser?.nickName}</div>
-            </div>
-          }
-          subTitle={<div style={{ fontSize: 32, color: '#000' }}>欢迎进入物流系统！</div>}
-        />
-      </div>
+      {isSP ? (
+        <SettleIndex />
+      ) : (
+        <div className={styles.resultWarp}>
+          <Result
+            icon={<UserOutlined style={{ fontSize: 80 }} />}
+            title={
+              <div style={{ fontSize: 20 }}>
+                <div>{currentUser?.userName}</div>
+                <div>{currentUser?.nickName}</div>
+              </div>
+            }
+            subTitle={<div style={{ fontSize: 32, color: '#000' }}>欢迎进入物流系统！</div>}
+          />
+        </div>
+      )}
+
       <Footer />
     </div>
   );

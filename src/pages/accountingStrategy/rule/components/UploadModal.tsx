@@ -3,31 +3,48 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-05-17 10:02:02
- * @LastEditTime: 2024-06-05 09:33:15
+ * @LastEditTime: 2024-06-06 15:19:42
  */
 import { UploadOutlined } from '@ant-design/icons';
 import { Modal, Form, Upload, Button, message, Input } from 'antd';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import styles1 from './upload.less';
 import styles from '@/pages/commonStyle.less';
 
 const { TextArea } = Input;
-const accept = '.jpg,.png,.docx,.ppt,.xls,.xlsx';
+const accept = '.jpg,.png,.docx,.ppt,.xls,.xlsx,.jpeg';
 export default function UploadModal(props: any) {
-  const { uploadVisible, setUpdateVisible, handleSave, uploadType } = props;
+  const { uploadVisible, setUpdateVisible, handleSave, submitType, submitData } = props;
   const [form] = Form.useForm();
   const [importLoading, setImportLoading] = useState(false);
+  useEffect(() => {
+    if (submitData) {
+      const { standardLine, standardLineFileName } = submitData;
+      const fileIdList: any = standardLine ? standardLine?.split(';') : [];
+      const fileNameList: any = standardLineFileName ? standardLineFileName?.split(';') : [];
+      const fileList = fileIdList.map((item, index) => {
+        return {
+          id: item,
+          name: fileNameList[index],
+        };
+      });
+      form.setFieldsValue({
+        fileList
+      })
+    }
+  }, []);
 
   const handleCancel = () => {
     setUpdateVisible(false);
   };
   const onFinish = (values: any) => {
     const { fileList, remark } = values;
+
     handleSave({
       files: fileList.map((item) => {
         return {
           fileName: item.name,
-          fileId: item.response?.data?.[0]?.id || item.uid,
+          fileId: item.response?.data?.[0]?.id || item.id,
         };
       }),
       remark,
@@ -53,6 +70,7 @@ export default function UploadModal(props: any) {
     listType: 'text',
     maxCount: 10,
     accept,
+    multiple: true,
     action: '/fileStorage/batchUploadFileId',
   };
   const onValuesChange = (changedValues: any, allValues: any) => {
@@ -95,12 +113,12 @@ export default function UploadModal(props: any) {
             <span className={styles1.uploadType}>支持扩展名：{accept}</span>
           </Upload>
         </Form.Item>
-        {!uploadType ? (
+        {submitType === 'route' ? (
+          ''
+        ) : (
           <Form.Item label="备注" name="remark">
             <TextArea maxLength={1000} />
           </Form.Item>
-        ) : (
-          ''
         )}
 
         <div className={styles.flexBox}>

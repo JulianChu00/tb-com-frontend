@@ -106,7 +106,6 @@ function AmapCharts(props: any) {
     if (['zhuchang'].includes(seriesName)) {
       tipHtml = feedTooltip(params);
     }
-
     if (componentSubType === 'scatter' && seriesName === '车辆实时点') {
       // 经过标记点
       // tipHtml = vehicleTooltip(params);
@@ -433,7 +432,6 @@ function AmapCharts(props: any) {
             if (['zhuchang'].includes(seriesName)) {
               tipHtml = feedTooltip(params);
             }
-
             if (componentSubType === 'scatter' && seriesName === '车辆实时点') {
               // 经过标记点
               // tipHtml = vehicleTooltip(params);

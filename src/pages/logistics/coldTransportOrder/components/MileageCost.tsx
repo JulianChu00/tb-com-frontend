@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2024-04-29 10:29:47
+ * @LastEditTime: 2024-06-05 14:12:08
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -300,9 +300,9 @@ export default function MileageCost(props: any) {
     // 获取最后一个客户的地址
     const endNode = transportOrderNode[transportOrderNode.length - 2];
     const currentDept = mesDeptList.find((item: any) => item.remark === transportOrderInfo.deptNo);
-    const lastAddress = endNode.deliveryAddress;
+    const lastAddress = endNode?.signingAddress;
     if (!lastAddress) {
-      message.warn('最后一个客户配送地址不能为空');
+      message.warn('最后一个客户签收地址不能为空');
       return;
     }
     let params = {
@@ -417,6 +417,26 @@ export default function MileageCost(props: any) {
   const roadTollPicList: any = roadTollPic ? roadTollPic?.split(';') : [];
   const otherFeePicList: any = otherFeePic ? otherFeePic?.split(';') : [];
 
+  const showTitle = () => {
+    const transportOrderNode = detailInfo.transportOrderNode || [];
+    const currentDept = mesDeptList.length
+      ? mesDeptList.find((item: any) => item.remark === transportOrderInfo.deptNo)
+      : {};
+    const lastNode = transportOrderNode[transportOrderNode.length - 2];
+    const lastAddress = lastNode?.signingAddress;
+
+    const startPoint = currentDept?.dictValue || '-';
+    const endPoint = lastAddress || '-';
+    return (
+      <Space>
+        <span style={{ fontSize: 16 }}>里程信息</span>
+        <span style={{ color: '#1890ff', fontSize: 14 }}>
+          起点【{startPoint}】——终点【{endPoint}】
+        </span>
+      </Space>
+    );
+  };
+
   return (
     <>
       {visible ? (
@@ -425,7 +445,7 @@ export default function MileageCost(props: any) {
         ''
       )}
       {trunkRoutePolicyVisible ? <TrunkRoutePolicyModal {...trunkRoutePolicyModalProps} /> : ''}
-      <Descriptions title="里程信息" bordered column={2} style={{ marginTop: 20 }}>
+      <Descriptions title={showTitle()} bordered column={2} style={{ marginTop: 20 }}>
         <Descriptions.Item
           label={
             <span>

@@ -355,7 +355,6 @@ function MapCharts(props: any) {
           show: false,
           trigger: 'none',
         },
-
         label: {
           normal: {
             formatter: '{b}',
@@ -614,10 +613,11 @@ function MapCharts(props: any) {
   // 设置统一tooltip
   const setFormatterToolTip = (params: any) => {
     const { seriesName } = params;
-    let tipHtml = provinceTooltip(params);
+    if (seriesName === '省份标记') return;
+    let tipHtml = '';
 
-    if (['出发线路', '到达线路'].includes(seriesName)) {
-      tipHtml = '';
+    if (['车辆数据'].includes(seriesName)) {
+      tipHtml = provinceTooltip(params);
     }
     if (['siliaochang', 'cheliang', 'plateNumber'].includes(seriesName)) {
       tipHtml = `<div style="padding:5px">${params.name}</div>`;
