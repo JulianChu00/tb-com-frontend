@@ -187,6 +187,9 @@
   .treeContent {
     height: calc(100% - @topHeight);
     overflow-y: auto;
+    :global(.ant-tree .ant-tree-node-content-wrapper.ant-tree-node-selected) {
+      background: transparent;
+    }
     :global(.ant-tree) {
       background: transparent;
     }
@@ -205,6 +208,16 @@
     .treeNodeText {
       color: #fff;
       font-family: 思源黑体;
+      .checkBox {
+        margin-right: 5px;
+      }
+      :global(.ant-checkbox-inner) {
+        background-color: transparent;
+        border: 1px solid #1890ff;
+      }
+      :global(.ant-checkbox-checked) {
+        background-color: #1890ff;
+      }
     }
     :global(.ant-tree .ant-tree-node-content-wrapper:hover) {
       background: transparent;

@@ -3,89 +3,205 @@
  * @Description: 车辆运行情况
  * @Autor: zsf
  * @Date: 2024-06-13 08:56:50
- * @LastEditTime: 2024-06-17 16:52:47
+ * @LastEditTime: 2024-06-18 18:02:32
  */
 import React, { useState, useEffect } from 'react';
 import styles from './carTree.less';
 import { MenuFoldOutlined, SearchOutlined } from '@ant-design/icons';
 import classNames from 'classnames';
-import { Input, Tabs, Tree } from 'antd';
+import { Checkbox, Input, Tabs, Tree, message } from 'antd';
 import BoxHeader from '../components/BoxHeader';
 import CustomIcon from '@/utils/CustomIcon';
 import { getCarrierCarStatistics } from '@/services/Screen';
 import moment from 'moment';
+import { Loading } from '@/components/Loading';
+import { usePublish, useSubscribe, useUnsubscribe } from '@/utils/pubsubHook';
+
+import { queryRouterPath } from '@/services/Common';
+import { getTruckRoutePlanning } from '@/services/Screen';
+
 const { TreeNode } = Tree;
 
 const tabList = [
   {
     label: '全部',
-    value: '1',
+    value: 'all',
   },
   {
     label: '待接单',
-    value: '2',
+    value: '1',
   },
   {
     label: '待发车',
-    value: '3',
+    value: '2',
   },
   {
     label: '运输中',
-    value: '4',
+    value: '3',
   },
   {
     label: '已完成',
-    value: '5',
+    value: '4',
   },
 ];
 
 export default function CarTree(props: any) {
-  const { onCloseLeft, isShowLeft, treeData, queryCarrierCarStatistics } = props;
-  const [typeActive, setTypeActive] = useState('1');
-  const [expandedKeys, setExpandedKeys] = useState<React.Key[]>([]);
+  const publish = usePublish();
+
+  const { onCloseLeft, isShowLeft, setShowTop, treeData, queryCarrierCarStatistics, treeLoading } =
+    props;
+  const [typeActive, setTypeActive] = useState('all');
+  const [expandedKeys, setExpandedKeys] = useState<React.Key[]>(['all']);
   const [checkedKeys, setCheckedKeys] = useState<React.Key[]>([]);
+  const [checked, setChecked] = useState(false);
   const [selectedKeys, setSelectedKeys] = useState<React.Key[]>([]);
   const [autoExpandParent, setAutoExpandParent] = useState<boolean>(true);
-
-  const updateTreeData = (list: any, key: React.Key, children: any): any =>
-    list.map((node) => {
-      if (node.key === key) {
-        return {
-          ...node,
-          children,
-        };
-      }
-      if (node.children) {
-        return {
-          ...node,
-          children: updateTreeData(node.children, key, children),
-        };
-      }
-      return node;
-    });
+  const [searchValue, setSearchValue] = useState('');
   const onExpand = (expandedKeysValue: React.Key[], { expanded, node }) => {
-    console.log('onExpand', expandedKeysValue, expanded, node);
     // if not set autoExpandParent to false, if children expanded, parent can not collapse.
     // or, you can remove all expanded children keys.
     setExpandedKeys(expandedKeysValue);
     setAutoExpandParent(false);
   };
+  const onCheck = (checkedKeysValue: React.Key[], { node }) => {
+    console.log(node, 'node');
 
-  const onCheck = (checkedKeysValue: React.Key[]) => {
-    console.log('onCheck', checkedKeysValue);
-    setCheckedKeys(checkedKeysValue);
+    // 获取checkedKeysValue中最后一个
+    const lastKey = checkedKeysValue[checkedKeysValue.length - 1];
+    setCheckedKeys([lastKey]);
+    // if (!node.obj.transport_order_no) {
+    //   message.error('起止地点不能为空');
+    //   return;
+    // }
+    handleChangeMap(node.obj);
   };
-
-  const onSelect = (selectedKeysValue: React.Key[], info: any) => {
-    console.log('onSelect', info);
-    setSelectedKeys(selectedKeysValue);
+  const handleChangeMap = async (item: any) => {
+    // 查询车辆实时位置
+    // if (!item.startPoint || !item.endPoint) {
+    //   message.error('起止地点不能为空');
+    //   return;
+    // }
+    let resData = await getTruckRoutePlanning({
+      // transportOrderNo: item.transport_order_no,
+      // startPoint: item.startPoint,
+      // endPoint: item.endPoint,
+      // plateNumber: item.plate_number,
+      transportOrderNo: 'TBSLS2024053100000260YSD0198',
+      startPoint: '蚌埠天邦饲料科技有限公司',
+      endPoint: '河南省周口市沈丘县河南省沈丘县李老庄梁庄行政村孝陈庄068号',
+      plateNumber: '冀T78777',
+    });
+    if (resData?.code === 200) {
+      const { routes, ...rest } = resData.data;
+      // 车辆实时位置（来自邦运通上报）
+      const location = rest.location ? JSON.parse(rest.location) : null;
+      let carData = {
+        type: 'carPoint',
+        data: [
+          {
+            name: '车辆',
+            value: location ? [Number(location.lng), Number(location.lat)] : [],
+          },
+        ],
+      };
+      // 没有实时上报的 再查询车辆实时位置
+      if (!location) {
+        // 查询车辆实时位置
+        let res = await queryRouterPath({
+          carNo: item.plate_number,
+          carColor: 2,
+          parkMins: 10,
+          startPoint: item.startPoint,
+          endPoint: item.endPoint,
+          // 当前时间往前十分钟
+          startTime: moment().subtract(10, 'minutes').format('YYYY-MM-DD HH:mm:ss'),
+          endTime: moment().format('YYYY-MM-DD HH:mm:ss'),
+        });
+        if (res.code === 200) {
+          const trackList = res.rows.length ? res.rows[0].trackList : [];
+          carData = {
+            type: 'carPoint',
+            data: [
+              {
+                name: '车辆',
+                value: trackList.length
+                  ? [
+                      Number(trackList[trackList.length - 1].lon),
+                      Number(trackList[trackList.length - 1].lat),
+                    ]
+                  : [],
+              },
+            ],
+          };
+        }
+      }
+      const { polyline, ...rest2 } = routes;
+      const new_polyline = polyline ? JSON.parse(polyline) : [];
+      let pl = [];
+      //坐标解压（返回的点串坐标，通过前向差分进行压缩）
+      var kr = 1000000;
+      for (var i = 2; i < new_polyline.length; i++) {
+        new_polyline[i] = Number(new_polyline[i - 2]) + Number(new_polyline[i]) / kr;
+      }
+      //将解压后的坐标放入点串数组pl中
+      for (var i = 0; i < new_polyline.length; i += 2) {
+        pl.push([new_polyline[i + 1], new_polyline[i]]);
+      }
+      // 把一维数组分割成二维数组，并且二维数组中第一个元素等于
+      var new_pl = [];
+      for (var i = 0; i < pl.length - 1; i++) {
+        new_pl.push([pl[i], pl[i + 1]]);
+      }
+      const routeData = {
+        type: 'route',
+        data: new_pl.map((it) => {
+          return {
+            ...rest,
+            coords: it,
+            routes: { ...rest2 },
+            plateNumber: item.plateNumber,
+            startPoint: item.startPoint,
+            endPoint: item.endPoint,
+            orderTypeDesc: item.orderTypeDesc,
+          };
+        }),
+      };
+      publish('searchCarRoute', {
+        routeData,
+        carData,
+      });
+      setShowTop(false);
+    }
   };
   //   切换数据类型
   const handleSelectType = (value: string) => {
     setTypeActive(value);
+    queryCarrierCarStatistics({
+      status: value === 'all' ? '' : value,
+      plateNumber: searchValue,
+    });
   };
   //   输入车牌号查询
-  const handleSearchCar = (e: any) => console.log(e);
+  const handleInput = (e: any) => {
+    // 查找树节点
+    const searchKey = e.target.value;
+    setSearchValue(searchKey);
+    if (!searchKey) {
+      setExpandedKeys(['all']);
+      queryCarrierCarStatistics({
+        status: typeActive === 'all' ? '' : typeActive,
+        plateNumber: '',
+      });
+    }
+  };
+  const handleSearch = () => {
+    queryCarrierCarStatistics({
+      status: typeActive === 'all' ? '' : typeActive,
+      plateNumber: searchValue,
+    });
+    // const expandedKeysList = searchmapcompanyTree(searchValue, treeData, 'plate_number');
+    // setExpandedKeys([...expandedKeys, ...expandedKeysList]);
+  };
   const renderTreeNodes = (data: any) =>
     data.map((item: any) => {
       const isLeaf = !item.children || !item.children.length; //是否叶子节点
@@ -94,6 +210,7 @@ export default function CarTree(props: any) {
           <TreeNode
             checkable={true}
             isLeaf={isLeaf}
+            key={item.id}
             title={<div className={styles.treeNodeText}>{item.plate_number}</div>}
             obj={item}
           ></TreeNode>
@@ -101,8 +218,9 @@ export default function CarTree(props: any) {
       } else {
         return (
           <TreeNode
-            checkable={true}
+            checkable={false}
             isLeaf={isLeaf}
+            key={item.id}
             title={
               <div className={styles.treeNodeText}>
                 {item.carrier_name}
@@ -116,6 +234,7 @@ export default function CarTree(props: any) {
         );
       }
     });
+
   return (
     <div className={isShowLeft ? styles.carTreeWarp : styles.carTreeWarpHidden}>
       <BoxHeader title="车辆运行情况" onClose={onCloseLeft} />
@@ -123,9 +242,9 @@ export default function CarTree(props: any) {
         <Input
           placeholder="请输入车牌号查询"
           className={styles.searchInput}
-          onChange={handleSearchCar}
+          onChange={handleInput}
         />
-        <SearchOutlined className={styles.searchBtn} />
+        <SearchOutlined className={styles.searchBtn} onClick={handleSearch} />
       </div>
       <div className={styles.tabHeader}>
         {tabList.map((item: any) => {
@@ -166,18 +285,20 @@ export default function CarTree(props: any) {
         </div>
       </div>
       <div className={styles.treeContent}>
-        <Tree
-          checkable
-          onExpand={onExpand}
-          expandedKeys={expandedKeys}
-          autoExpandParent={autoExpandParent}
-          onCheck={onCheck}
-          checkedKeys={checkedKeys}
-          onSelect={onSelect}
-          selectedKeys={selectedKeys}
-        >
-          {renderTreeNodes(treeData)}
-        </Tree>
+        {treeLoading ? (
+          <Loading show={treeLoading} tip="加载中" />
+        ) : (
+          <Tree
+            checkable
+            checkedKeys={checkedKeys}
+            onExpand={onExpand}
+            expandedKeys={expandedKeys}
+            autoExpandParent={autoExpandParent}
+            onCheck={onCheck}
+          >
+            {renderTreeNodes(treeData)}
+          </Tree>
+        )}
       </div>
     </div>
   );

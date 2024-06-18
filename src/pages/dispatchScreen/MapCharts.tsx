@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-06-17 14:38:58
+ * @LastEditTime: 2024-06-18 17:40:07
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -19,6 +19,7 @@ import {
   setLinesData,
   feedTooltip,
   mapLegendMap,
+  plateNumberObj,
 } from './common';
 import moment from 'moment';
 import styles from './index.less';
@@ -40,7 +41,7 @@ import AmapCharts from './AmapCharts';
 import classNames from 'classnames';
 import WarnTable from './components/WarnTable';
 import { DownOutlined } from '@ant-design/icons';
-import AddressModal from './components/AddressModal'
+import AddressModal from './components/AddressModal';
 const Name_Space = 'globalDva';
 
 const geoCoordMap = {
@@ -305,25 +306,10 @@ function MapCharts(props: any) {
           name: 'plateNumber',
           type: 'scatter', //猪场
           coordinateSystem: 'geo',
-          symbolSize: [25, 15], // 散点大小
-          symbolOffset: [0, '-50%'],
-          symbol: `image://${IMAGE_PATH}/screen/icon04_zzc.png`, // 自定义散点样式
           hoverAnimation: true,
           zlevel: 6,
-          label: {
-            show: true,
-            color: '#fff',
-            fontSize: 14,
-            borderWidth: 0,
-            backgroundColor: 'rgba(0, 25, 52, 0.8)',
-            borderRadius: 2,
-            padding: [4, 5],
-            offset: [54, 0],
-            formatter: (params: any) => {
-              return params.name;
-            },
-          },
           data: dataList,
+          ...plateNumberObj,
         },
       ],
     };
@@ -792,15 +778,13 @@ function MapCharts(props: any) {
       upDateCarList(new_anbormalCarList);
     }
   };
-  const addressModalProps={
-    addressModalVisible, setAddressModalVisible
-  }
+  const addressModalProps = {
+    addressModalVisible,
+    setAddressModalVisible,
+  };
   return (
     <div className={styles.screenContentCenter}>
-
-      {
-        addressModalVisible?<AddressModal {...addressModalProps}/>:''
-      }
+      {addressModalVisible ? <AddressModal {...addressModalProps} /> : ''}
       {isAmapVisible ? (
         <div className={styles.mapBackBtn} onClick={handleBack}>
           返回
@@ -825,19 +809,25 @@ function MapCharts(props: any) {
 
       <div className={styles.mapChartsContainer} ref={chartRef}></div>
       <div className={isManager ? styles.contentTop2 : styles.contentTop}>
-        <TopCard isManager={isManager} title="总运单" number={cardData.cnt || 0} icon="icon01_zyd.png" color='#EFB440' />
         <TopCard
-        isManager={isManager}
+          isManager={isManager}
+          title="总运单"
+          number={cardData.cnt || 0}
+          icon="icon01_zyd.png"
+          color="#EFB440"
+        />
+        <TopCard
+          isManager={isManager}
           title="总里程(KM)"
           number={cardData.mileage || 0}
           icon="icon02_zlc.png"
-          color='#11E2E2'
+          color="#11E2E2"
         />
         {isManager ? (
           <>
             <TopCardPig icon="zts.png" color="#EFB440" number={1234} />
             <TopCard
-            isManager={isManager}
+              isManager={isManager}
               title="总货量_饲料(吨)"
               number={cardData.weight || 0}
               icon="icon03_zhl.png"
@@ -846,26 +836,15 @@ function MapCharts(props: any) {
           </>
         ) : (
           <TopCard
-          isManager={isManager}
+            isManager={isManager}
             title="总货量(吨)"
             number={cardData.weight || 0}
             icon="icon03_zhl.png"
-            color='#FF7647'
+            color="#FF7647"
           />
         )}
       </div>
-      {/* 饲料厂选择 -5月9日暂时去掉*/}
-      <Row
-        className={styles.factorySelect}
-        onClick={() => {
-          setAddressModalVisible(true);
-        }}
-      >
-        <Col span={22}>蚌埠饲料一场</Col>
-        <Col span={2}>
-          <DownOutlined />
-        </Col>
-      </Row>
+     
       {/* 图例 */}
       <div
         className={classNames({

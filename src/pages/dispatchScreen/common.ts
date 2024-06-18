@@ -3,7 +3,7 @@
  * @Description::
  * @Autor: zsf
  * @Date: 2024-04-24 10:27:07
- * @LastEditTime: 2024-06-17 16:38:18
+ * @LastEditTime: 2024-06-18 10:26:37
  */
 import 'echarts-extension-amap';
 import '@/global.less';
@@ -369,7 +369,7 @@ export function carTooltip(params: any) {
   let tipHtml = '';
   tipHtml =
     '<div style="backdrop-filter: blur(2.16px);height:auto;background:rgba(0, 25, 52, 0.5);border:1px solid #0071D1;border-radius:8px;">' +
-    '<div style="background: #008CFF;width: 100px;height:28px;line-height:28px;text-align:center;color:#fff;border-radius:0 8px 0 8px;float:right">路线偏移预警</div>'+
+    '<div style="background: #008CFF;width: 100px;height:28px;line-height:28px;text-align:center;color:#fff;border-radius:0 8px 0 8px;float:right">路线偏移预警</div>' +
     '<div style="display:flex;align-items:center;height:40px">' +
     '<div  style="width:4px;height:18px;background:#008AFF"></div>' +
     '<div style="width:100%;margin-left:20px">' +
@@ -610,3 +610,24 @@ export function commonTooltip(params: any) {
     '</div>';
   return tipHtml;
 }
+// 地图车牌号展示
+export const plateNumberObj = {
+  symbolSize: [25, 15], // 散点大小
+  symbolOffset: [0, '-50%'],
+  symbol: `image://${IMAGE_PATH}/screen/icon04_zzc.png`, // 自定义散点样式
+  itemStyle: {
+    opacity: 1, // 设置透明度为1（不透明）
+  },
+  label: {
+    show: true,
+    color: '#fff',
+    fontSize: 14,
+    backgroundColor: 'rgba(0, 25, 52, 0.7)',
+    borderRadius: 2,
+    padding: [3, 5],
+    offset: [54, 0],
+    formatter: (params: any) => {
+      return params.name;
+    },
+  },
+};

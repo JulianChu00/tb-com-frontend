@@ -522,7 +522,7 @@
       .mapLegendWarp1 {
         position: absolute;
         bottom: 230px;
-        .px2vw(left, 490);
+        .px2vw(left, 350);
       }
       .mapLegendWarp2 {
         position: absolute;
@@ -541,10 +541,28 @@
       }
       .mapLegendWarp {
         z-index: 12;
+        .routeRow {
+          display: flex;
+          align-items: center;
+          line-height: 45px;
+          .routeRowIcon1 {
+            width: 16px;
+            height: 14px;
+            margin-right: 5px;
+            background-color: #52ff86;
+          }
+          .routeRowIcon2 {
+            width: 16px;
+            height: 14px;
+            margin-right: 5px;
+            background-color: #00aeff;
+          }
+        }
         .legendRow {
           display: flex;
           align-items: center;
           line-height: 45px;
+
           & > img {
             width: 28px;
             margin-right: 5px;

@@ -18,6 +18,11 @@ const carTagList = [
     value: '3',
     icon: 'icon-icon05_slc',
   },
+  {
+    label: '冷链车',
+    value: '4',
+    icon: 'icon-icon_ll',
+  },
 ];
 const pigTypeList = [
   {
@@ -38,14 +43,17 @@ const pigTypeList = [
   },
 ];
 export default function CarFilterTag(props: any) {
+  const { handleFilterCarList } = props;
   const [activeKey, setActiveKey] = useState('1');
   const [activePig, setActivePig] = useState('');
   const [showPigList, setShowPigList] = useState(false);
-  const handleClick = (value: string) => {
-    setActivePig(value);
+  const handleClick = (item: any) => {
+    setActivePig(item.value);
+    handleFilterCarList(item.label);
   };
-  const handleSelect = (value: string) => {
-    setActiveKey(value);
+  const handleSelect = (item: any) => {
+    setActiveKey(item.value);
+    handleFilterCarList(item.label);
   };
   return (
     <div className={styles.carFilterTagWarp}>
@@ -60,7 +68,7 @@ export default function CarFilterTag(props: any) {
                 [styles.carTagActive]: activeKey === item.value,
               })}
               onClick={() => {
-                handleSelect(item.value);
+                handleSelect(item);
               }}
             >
               {item.value === '1' ? '' : <CustomIcon className={styles.carIcon} type={item.icon} />}
@@ -85,7 +93,7 @@ export default function CarFilterTag(props: any) {
                 <div
                   className={styles.rightWarp}
                   onClick={() => {
-                    handleClick(item.value);
+                    handleClick(item);
                   }}
                   style={{
                     backgroundImage:
