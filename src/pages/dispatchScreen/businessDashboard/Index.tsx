@@ -3,7 +3,7 @@
  * @Description:""
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-06-18 17:32:29
+ * @LastEditTime: 2024-06-19 13:49:56
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
@@ -11,7 +11,12 @@ import { Col, DatePicker, Row, Space, message } from 'antd';
 import moment from 'moment';
 import classNames from 'classnames';
 import '@/global.less';
-import { DownOutlined, FullscreenOutlined, ReloadOutlined } from '@ant-design/icons';
+import {
+  CloseCircleOutlined,
+  DownOutlined,
+  FullscreenOutlined,
+  ReloadOutlined,
+} from '@ant-design/icons';
 import { DATE_RANGE, IMAGE_PATH } from '@/utils/common';
 import { getMomentDate, openNewRoute } from '@/utils/utils';
 import MapCharts from './MapCharts';
@@ -23,6 +28,7 @@ import { getCarrierCarStatistics } from '@/services/Screen';
 
 const { RangePicker } = DatePicker;
 export default function Index() {
+  const mapChartRef = useRef(null);
   const userInfo = sessionStorage.getItem('userInfo');
   const currentUser = JSON.parse(userInfo as any);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
@@ -234,20 +240,8 @@ export default function Index() {
       </div>
       <div className={styles.screenWarpContent}>
         {/* 中间地图 */}
-        <MapCharts {...mapChartsProps} />
-        <Row
-          className={styles.factorySelect}
-          onClick={() => {
-            setAddressModalVisible(true);
-          }}
-        >
-          <Col span={22}>蚌埠饲料一场</Col>
-          <Col span={2}>
-            <DownOutlined />
-          </Col>
-        </Row>
+        <MapCharts {...mapChartsProps} ref={mapChartRef} />
         <CarFilterTag handleFilterCarList={handleFilterCarList} />
-        {isShowMask ? <div className={styles.contentMask}></div> : ''}
         <CarTree
           onCloseLeft={onCloseLeft}
           isShowLeft={isShowLeft}

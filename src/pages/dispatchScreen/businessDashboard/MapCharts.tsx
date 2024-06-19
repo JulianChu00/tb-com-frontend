@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-06-18 18:10:07
+ * @LastEditTime: 2024-06-19 14:08:51
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -41,9 +41,10 @@ import {
 import AmapCharts from '../AmapCharts';
 import classNames from 'classnames';
 import WarnTable from './WarnTable';
-import { DownOutlined } from '@ant-design/icons';
+import { CloseCircleOutlined, DownOutlined } from '@ant-design/icons';
 import AddressModal from '../components/AddressModal';
-import e from 'express';
+import CarFilterTag from './CarFilterTag';
+import CarTree from './CarTree';
 const Name_Space = 'globalDva';
 
 const geoCoordMap = {
@@ -66,7 +67,6 @@ function MapCharts(props: any) {
     onCloseBottom, //收起底部节点数据模块
     dateRange, //全局日期查询参数
     isOpenDatePanel, //是否关闭日期选择面板
-    setIsShowMask, //设置地图遮罩方法
     isShowBottom, //
     isAmapVisible,
     setIsAmapVisible,
@@ -82,6 +82,8 @@ function MapCharts(props: any) {
     showTop,
     carListLoading,
   } = props;
+  const [currentAddress, setCurrentAddress] = useState('');
+
   const [cardData, setCardData] = useState({
     cnt: 0, //总运单
     weightFeed: 0, //总货重-饲料
@@ -89,6 +91,8 @@ function MapCharts(props: any) {
     mileage: 0, //总里程
     numPig: 0, //总头数
   });
+  const [isShowMask, setIsShowMask] = useState(true); //是否展示遮罩层
+
   const [amapRouteSeries, setAmapRouteSeries] = useState([]); //amap图车辆轨迹数据
   const [amapCarSeries, setAmapCarSeries] = useState([]); //amap图车辆实时点数据
   const [feedFactory, setFeedFactory] = useState([]); //饲料厂数据
@@ -155,6 +159,15 @@ function MapCharts(props: any) {
   };
 
   const setFeedFactoryPoint = (dataList: any) => {
+    const series = option.series;
+    // 是否存在siliaochang
+    const siliaochangIndex = series.findIndex((item: any) => item.name === 'siliaochang');
+    if (siliaochangIndex > -1) {
+      option.series[siliaochangIndex].data = dataList;
+      console.log(option, 'feed');
+
+      return;
+    }
     const new_option = {
       ...option,
       series: [
@@ -184,6 +197,14 @@ function MapCharts(props: any) {
   // 设置航线图
 
   const setPigFactoryPoint = (dataList: any) => {
+    const series = option.series;
+    // 是否存在siliaochang
+    const zhuchangIndex = series.findIndex((item: any) => item.name === 'zhuchang');
+    if (zhuchangIndex > -1) {
+      option.series[zhuchangIndex].data = dataList;
+
+      return;
+    }
     const new_option = {
       ...option,
       series: [
@@ -569,7 +590,9 @@ function MapCharts(props: any) {
       searchCarRoute = useSubscribe('searchCarRoute', function (msg: any, result: any) {
         const routeData = result.routeData.data;
         const carData = result.carData.data;
-        let defaultCenter = [];
+        const truckPlanData = result.truckPlanData.data;
+        const speedRouteList = result.speedRouteList;
+        let defaultCenter = [116.363199, 39.780457];
         if (Array.isArray(routeData) && routeData.length) {
           const centerPoint =
             Array.isArray(routeData) && routeData.length
@@ -581,178 +604,384 @@ function MapCharts(props: any) {
           // 车辆位置
           defaultCenter = carData[0].value;
         }
+        const series = option.series;
+        const carLineIndex = series.findIndex((item: any) => item.name === '车辆轨迹');
+        const startPointIndex = series.findIndex((item: any) => item.name === '起点');
+        const endIndex = series.findIndex((item: any) => item.name === '终点');
+        const carPointIndex = series.findIndex((item: any) => item.name === '车辆实时点');
         const linesSeries = option.series.filter((item) => item.name === '车辆轨迹');
         let new_option = {};
-        if (linesSeries.length) {
-          new_option = {
-            ...option,
-            geo: [
-              {
-                ...option.geo,
-                zoom: 9,
-                center: defaultCenter,
-              },
-            ],
-            series: option.series.map((item) => {
-              if (item.name === '车辆轨迹') {
-                return {
-                  ...item,
-                  data: routeData,
-                };
-              } else if (item.name === '起点') {
-                return {
-                  ...item,
-                  data:
-                    Array.isArray(routeData) && routeData.length
-                      ? [
-                          {
-                            name: '起点',
-                            value: routeData[0].coords[0],
-                          },
-                        ]
-                      : [],
-                };
-              } else if (item.name === '终点') {
-                return {
-                  ...item,
-                  data:
-                    Array.isArray(routeData) && routeData.length
-                      ? [
-                          {
-                            name: '终点',
-                            value: routeData[routeData.length - 1].coords[0],
-                          },
-                        ]
-                      : [],
-                };
-              } else if (item.name === '车辆实时点') {
-                return {
-                  ...item,
-                  data: carData,
-                };
-              } else {
-                return {
-                  ...item,
-                };
-              }
-            }),
-          };
-        } else {
-          new_option = {
-            ...option,
-            geo: [
-              {
-                ...option.geo,
-                zoom: 9,
-                center: defaultCenter,
-              },
-            ],
-            series: [
-              ...option.series,
-              {
-                name: '车辆轨迹',
-                type: 'lines',
-                coordinateSystem: 'geo',
-                zlevel: 6,
-                polyline: true,
-                lineStyle: {
-                  type: 'solid',
-                  width: 5,
-                  opacity: 1,
-                  curveness: 0,
-                  orient: 'horizontal',
-                  color: '#3777FF',
-                },
-                show: true,
-                data: routeData,
-              },
-              {
-                name: '起点',
-                type: 'scatter', //可以用来添加车辆、猪只坐标点
-                coordinateSystem: 'geo',
-                symbol: `image://${IMAGE_PATH}/screen/track_start.png`, // 自定义散点样式
-                symbolSize: [30, 35], // 散点大小
-                symbolOffset: [0, '-50%'],
-                hoverAnimation: true,
-                zlevel: 1,
-                itemStyle: {
-                  opacity: 1, // 设置透明度为1（不透明）
-                },
-                label: {
-                  show: true,
-                  formatter: (p) => {
-                    return Array.isArray(routeData) && routeData.length
-                      ? `${routeData[0].startPoint}`
-                      : '';
+        console.log(carLineIndex, 'carLineIndex');
+        if (carLineIndex > -1) {
+          option.geo[0].center = defaultCenter;
+          option.series[carLineIndex].data = routeData;
+          option.series[startPointIndex].data =
+            Array.isArray(routeData) && routeData.length
+              ? [
+                  {
+                    name: '起点',
+                    value: routeData[0].coords[0],
                   },
-                  position: 'top',
-                  color: '#1E66FF',
-                  fontSize: 18,
-                },
-                data:
-                  Array.isArray(routeData) && routeData.length
-                    ? [
-                        {
-                          name: '起点',
-                          value: routeData[0].coords[0],
-                        },
-                      ]
-                    : [],
-              },
-              {
-                name: '终点',
-                type: 'scatter', //可以用来添加车辆、猪只坐标点
-                coordinateSystem: 'geo',
-                symbol: `image://${IMAGE_PATH}/screen/track_end.png`, // 自定义散点样式
-                symbolSize: [30, 35], // 散点大小
-                symbolOffset: [0, '-50%'],
-                hoverAnimation: true,
-                zlevel: 1,
-                itemStyle: {
-                  opacity: 1, // 设置透明度为1（不透明）
-                },
-                label: {
-                  show: true,
-                  formatter: () => {
-                    return routeData.length ? `${routeData[0].endPoint}` : '';
+                ]
+              : [];
+          option.series[endIndex].data =
+            Array.isArray(routeData) && routeData.length
+              ? [
+                  {
+                    name: '终点',
+                    value: routeData[routeData.length - 1].coords[0],
                   },
-                  position: 'top',
-                  color: '#1E66FF',
-                  fontSize: 18,
-                },
-                data:
-                  Array.isArray(routeData) && routeData.length
-                    ? [
-                        {
-                          name: '终点',
-                          value: routeData[routeData.length - 1].coords[0],
-                        },
-                      ]
-                    : [],
-              },
-              {
-                name: '车辆实时点',
-                type: 'scatter', //猪场
-                coordinateSystem: 'geo',
-                symbol: `image://${IMAGE_PATH}/screen/cheliang.png`, // 自定义散点样式
-                symbolSize: [30, 30], // 散点大小
-                hoverAnimation: true,
-                zlevel: 1,
-                itemStyle: {
-                  opacity: 1, // 设置透明度为1（不透明）
-                },
-                label: {
-                  show: false,
-                },
-                data: carData,
-              },
-            ],
-          };
+                ]
+              : [];
+          option.series[carPointIndex].data = carData;
+          return;
         }
-        option = new_option;
-        console.log(new_option, 'new_option');
+        // 拥堵路段线段
+        const congestionLineData = speedRouteList.map((item) => {
+          return {
+            name: '拥堵路段',
+            type: 'lines',
+            coordinateSystem: 'geo',
+            zlevel: 8,
+            polyline: true,
+            lineStyle: {
+              type: 'solid',
+              width: 5,
+              opacity: 1,
+              curveness: 0,
+              orient: 'horizontal',
+              color: '#FF0021',
+            },
+            show: true,
+            data: item.data,
+          };
+        });
+        option.geo[0].center = defaultCenter;
+        option.series.push(
+          ...congestionLineData,
+          {
+            name: '车辆轨迹',
+            type: 'lines',
+            coordinateSystem: 'geo',
+            zlevel: 6,
+            polyline: true,
+            lineStyle: {
+              type: 'solid',
+              width: 5,
+              opacity: 1,
+              curveness: 0,
+              orient: 'horizontal',
+              color: '#3777FF',
+            },
+            show: true,
+            data: routeData,
+          },
+          {
+            name: '导航路线',
+            type: 'lines',
+            coordinateSystem: 'geo',
+            zlevel: 6,
+            polyline: true,
+            lineStyle: {
+              type: 'solid',
+              width: 5,
+              opacity: 1,
+              curveness: 0,
+              orient: 'horizontal',
+              color: '#00AEFF',
+            },
+            show: true,
+            data: truckPlanData,
+          },
+          {
+            name: '起点',
+            type: 'scatter', //可以用来添加车辆、猪只坐标点
+            coordinateSystem: 'geo',
+            symbol: `image://${IMAGE_PATH}/screen/track_start.png`, // 自定义散点样式
+            symbolSize: [30, 35], // 散点大小
+            symbolOffset: [0, '-50%'],
+            hoverAnimation: true,
+            zlevel: 1,
+            itemStyle: {
+              opacity: 1, // 设置透明度为1（不透明）
+            },
+            label: {
+              show: true,
+              formatter: (p) => {
+                return Array.isArray(routeData) && routeData.length
+                  ? `${routeData[0].startPoint}`
+                  : '';
+              },
+              position: 'top',
+              color: '#1E66FF',
+              fontSize: 18,
+            },
+            data:
+              Array.isArray(routeData) && routeData.length
+                ? [
+                    {
+                      name: '起点',
+                      value: routeData[0].coords[0],
+                    },
+                  ]
+                : [],
+          },
+          {
+            name: '终点',
+            type: 'scatter', //可以用来添加车辆、猪只坐标点
+            coordinateSystem: 'geo',
+            symbol: `image://${IMAGE_PATH}/screen/track_end.png`, // 自定义散点样式
+            symbolSize: [30, 35], // 散点大小
+            symbolOffset: [0, '-50%'],
+            hoverAnimation: true,
+            zlevel: 1,
+            itemStyle: {
+              opacity: 1, // 设置透明度为1（不透明）
+            },
+            label: {
+              show: true,
+              formatter: () => {
+                return routeData.length ? `${routeData[0].endPoint}` : '';
+              },
+              position: 'top',
+              color: '#1E66FF',
+              fontSize: 18,
+            },
+            data:
+              Array.isArray(routeData) && routeData.length
+                ? [
+                    {
+                      name: '终点',
+                      value: routeData[routeData.length - 1].coords[0],
+                    },
+                  ]
+                : [],
+          },
+          {
+            name: '车辆实时点',
+            type: 'scatter', //猪场
+            coordinateSystem: 'geo',
+            symbol: `image://${IMAGE_PATH}/screen/cheliang.png`, // 自定义散点样式
+            symbolSize: [30, 30], // 散点大小
+            hoverAnimation: true,
+            zlevel: 1,
+            itemStyle: {
+              opacity: 1, // 设置透明度为1（不透明）
+            },
+            label: {
+              show: false,
+            },
+            data: carData,
+          },
+        );
+        // if (linesSeries.length) {
+        //   new_option = {
+        //     ...option,
+        //     geo: [
+        //       {
+        //         ...option.geo,
+        //         zoom: 9,
+        //         center: defaultCenter,
+        //       },
+        //     ],
+        //     series: option.series.map((item) => {
+        //       if (item.name === '车辆轨迹') {
+        //         return {
+        //           ...item,
+        //           data: routeData,
+        //         };
+        //       } else if (item.name === '起点') {
+        //         return {
+        //           ...item,
+        //           data:
+        //             Array.isArray(routeData) && routeData.length
+        //               ? [
+        //                   {
+        //                     name: '起点',
+        //                     value: routeData[0].coords[0],
+        //                   },
+        //                 ]
+        //               : [],
+        //         };
+        //       } else if (item.name === '终点') {
+        //         return {
+        //           ...item,
+        //           data:
+        //             Array.isArray(routeData) && routeData.length
+        //               ? [
+        //                   {
+        //                     name: '终点',
+        //                     value: routeData[routeData.length - 1].coords[0],
+        //                   },
+        //                 ]
+        //               : [],
+        //         };
+        //       } else if (item.name === '车辆实时点') {
+        //         return {
+        //           ...item,
+        //           data: carData,
+        //         };
+        //       } else {
+        //         return {
+        //           ...item,
+        //         };
+        //       }
+        //     }),
+        //   };
+        // } else {
+        //   // 拥堵路段线段
+        //   const congestionLineData = speedRouteList.map((item) => {
+        //     return {
+        //       name: '拥堵路段',
+        //       type: 'lines',
+        //       coordinateSystem: 'geo',
+        //       zlevel: 8,
+        //       polyline: true,
+        //       lineStyle: {
+        //         type: 'solid',
+        //         width: 5,
+        //         opacity: 1,
+        //         curveness: 0,
+        //         orient: 'horizontal',
+        //         color: '#FF0021',
+        //       },
+        //       show: true,
+        //       data: item.data,
+        //     };
+        //   });
+        //   new_option = {
+        //     ...option,
+        //     geo: [
+        //       {
+        //         ...option.geo,
+        //         zoom: 9,
+        //         center: defaultCenter,
+        //       },
+        //     ],
+        //     series: [
+        //       ...option.series,
+        //       ...congestionLineData,
+        //       {
+        //         name: '车辆轨迹',
+        //         type: 'lines',
+        //         coordinateSystem: 'geo',
+        //         zlevel: 6,
+        //         polyline: true,
+        //         lineStyle: {
+        //           type: 'solid',
+        //           width: 5,
+        //           opacity: 1,
+        //           curveness: 0,
+        //           orient: 'horizontal',
+        //           color: '#3777FF',
+        //         },
+        //         show: true,
+        //         data: routeData,
+        //       },
+        //       {
+        //         name: '导航路线',
+        //         type: 'lines',
+        //         coordinateSystem: 'geo',
+        //         zlevel: 6,
+        //         polyline: true,
+        //         lineStyle: {
+        //           type: 'solid',
+        //           width: 5,
+        //           opacity: 1,
+        //           curveness: 0,
+        //           orient: 'horizontal',
+        //           color: '#00AEFF',
+        //         },
+        //         show: true,
+        //         data: truckPlanData,
+        //       },
+        //       {
+        //         name: '起点',
+        //         type: 'scatter', //可以用来添加车辆、猪只坐标点
+        //         coordinateSystem: 'geo',
+        //         symbol: `image://${IMAGE_PATH}/screen/track_start.png`, // 自定义散点样式
+        //         symbolSize: [30, 35], // 散点大小
+        //         symbolOffset: [0, '-50%'],
+        //         hoverAnimation: true,
+        //         zlevel: 1,
+        //         itemStyle: {
+        //           opacity: 1, // 设置透明度为1（不透明）
+        //         },
+        //         label: {
+        //           show: true,
+        //           formatter: (p) => {
+        //             return Array.isArray(routeData) && routeData.length
+        //               ? `${routeData[0].startPoint}`
+        //               : '';
+        //           },
+        //           position: 'top',
+        //           color: '#1E66FF',
+        //           fontSize: 18,
+        //         },
+        //         data:
+        //           Array.isArray(routeData) && routeData.length
+        //             ? [
+        //                 {
+        //                   name: '起点',
+        //                   value: routeData[0].coords[0],
+        //                 },
+        //               ]
+        //             : [],
+        //       },
+        //       {
+        //         name: '终点',
+        //         type: 'scatter', //可以用来添加车辆、猪只坐标点
+        //         coordinateSystem: 'geo',
+        //         symbol: `image://${IMAGE_PATH}/screen/track_end.png`, // 自定义散点样式
+        //         symbolSize: [30, 35], // 散点大小
+        //         symbolOffset: [0, '-50%'],
+        //         hoverAnimation: true,
+        //         zlevel: 1,
+        //         itemStyle: {
+        //           opacity: 1, // 设置透明度为1（不透明）
+        //         },
+        //         label: {
+        //           show: true,
+        //           formatter: () => {
+        //             return routeData.length ? `${routeData[0].endPoint}` : '';
+        //           },
+        //           position: 'top',
+        //           color: '#1E66FF',
+        //           fontSize: 18,
+        //         },
+        //         data:
+        //           Array.isArray(routeData) && routeData.length
+        //             ? [
+        //                 {
+        //                   name: '终点',
+        //                   value: routeData[routeData.length - 1].coords[0],
+        //                 },
+        //               ]
+        //             : [],
+        //       },
+        //       {
+        //         name: '车辆实时点',
+        //         type: 'scatter', //猪场
+        //         coordinateSystem: 'geo',
+        //         symbol: `image://${IMAGE_PATH}/screen/cheliang.png`, // 自定义散点样式
+        //         symbolSize: [30, 30], // 散点大小
+        //         hoverAnimation: true,
+        //         zlevel: 1,
+        //         itemStyle: {
+        //           opacity: 1, // 设置透明度为1（不透明）
+        //         },
+        //         label: {
+        //           show: false,
+        //         },
+        //         data: carData,
+        //       },
+        //     ],
+        //   };
+        // }
+        // option = new_option;
+        console.log(option, 'option');
         myChart?.setOption({
-          ...new_option,
+          ...option,
         }); //绘图
       });
     }
@@ -950,9 +1179,23 @@ function MapCharts(props: any) {
     });
   };
 
+  const handleClear = (e: any) => {
+    // 阻止冒泡
+    e.stopPropagation();
+    e.preventDefault();
+    setFeedFactoryPoint(feedFactory);
+    setPigFactoryPoint(pigFactory);
+    setCurrentAddress('');
+  };
+
   const addressModalProps = {
     addressModalVisible,
     setAddressModalVisible,
+    feedFactory,
+    pigFactory,
+    setFeedFactoryPoint,
+    setPigFactoryPoint,
+    setCurrentAddress,
   };
   return (
     <div className={styles.screenContentCenter}>
@@ -979,6 +1222,18 @@ function MapCharts(props: any) {
         ''
       )}
 
+      {isShowMask ? <div className={styles.contentMask}></div> : ''}
+      <Row
+        className={styles.factorySelect}
+        onClick={() => {
+          setAddressModalVisible(true);
+        }}
+      >
+        <Col span={22}>{currentAddress}</Col>
+        <Col span={2}>
+          {currentAddress ? <CloseCircleOutlined onClick={handleClear} /> : <DownOutlined />}
+        </Col>
+      </Row>
       <div className={styles.mapChartsContainer} ref={chartRef}></div>
       <div className={styles.contentTop2} style={{ display: showTop ? 'flex' : 'none' }}>
         <TopCard

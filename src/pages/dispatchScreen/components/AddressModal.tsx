@@ -3,9 +3,9 @@
  * @Description:大区-猪场选择弹窗
  * @Autor: zsf
  * @Date: 2024-04-23 14:59:26
- * @LastEditTime: 2024-05-08 14:39:44
+ * @LastEditTime: 2024-06-19 13:15:13
  */
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import styles from './addressModal.less';
 import classNames from 'classnames';
 import { IMAGE_PATH } from '@/utils/common';
@@ -21,15 +21,15 @@ import _ from 'lodash';
 const tabList = [
   {
     label: '大区',
-    value: '1',
+    value: 1,
   },
   {
     label: '猪场',
-    value: '2',
+    value: 2,
   },
   {
     label: '饲料场',
-    value: '3',
+    value: 3,
   },
 ];
 const regionList = [
@@ -43,28 +43,95 @@ const regionList = [
   '吉林大区',
   '黑龙江大区',
 ];
-const zoneList = [
-  '蚌埠天邦饲料科技有限公司',
-  '淮南天邦饲料科技有限公司',
-  '马鞍山天邦饲料科技有限公司',
-  '淮北天邦饲料科技有限公司',
-  '铜陵天邦饲料科技有限公司',
-  '安庆天邦饲料科技有限公司',
-  '黄山天邦饲料科技有限公司',
-  '滁州天邦饲料科技有限公司',
-];
+// 选择数据字段
+const valueMap = {
+  1: 'code',
+  2: 'code',
+  3: 'factoryCode',
+};
+// 展示文字字段
+const titleMap = {
+  1: 'depName',
+  2: 'depName',
+  3: 'factoryName',
+};
 export default function AddressModal(props: any) {
-  const { addressModalVisible, setAddressModalVisible } = props;
-  const [activeTab, setActiveTab] = React.useState('1');
+  const {
+    setFeedFactoryPoint,
+    setPigFactoryPoint,
+    setAddressModalVisible,
+    feedFactory,
+    pigFactory,
+    setCurrentAddress,
+  } = props;
+
+  const [activeTab, setActiveTab] = React.useState(1);
   const [selectRegion, setSelectRegion] = React.useState('安徽大区');
-  const [selectZone, setSelectZone] = React.useState('淮南天邦饲料科技有限公司');
-  const zoneListArr = _.chunk(zoneList, 2);
+  const [selectData, setSelectData] = React.useState(''); //选中猪场、饲料厂
+  const [showDataList, setShowDataList] = useState<any>([]);
+
+  useEffect(() => {
+    setShowDataList(pigFactory);
+  }, [pigFactory]);
   // 选择大区
   const handleSelectRegion = (item: any) => {
     setSelectRegion(item);
   };
   const handleSelectZone = (item: any) => {
-    setSelectZone(item);
+    setSelectData(item[valueMap[activeTab]]);
+    const name = item.name ? `(${item.name})` : '';
+    setCurrentAddress(activeTab === 3 ? item.factoryName : `${item.depName}${name}`);
+  };
+  // 切换Tab
+  const handleSelectTab = (value: number) => {
+    setActiveTab(value);
+    const showListMap = {
+      2: pigFactory,
+      3: feedFactory,
+    };
+    const dataList = _.chunk(showListMap[value], 2);
+    setShowDataList(dataList);
+  };
+  // 搜索
+  const handleSearch = (e: any) => {
+    const value = e.target.value;
+    const listData = {
+      1: pigFactory,
+      2: pigFactory,
+      3: feedFactory,
+    };
+    const dataList = listData[activeTab];
+    const filterData = dataList.filter((it) => it[titleMap[activeTab]].indexOf(value) > -1);
+    if (activeTab == 1) {
+      setShowDataList(filterData);
+    } else {
+      setShowDataList(_.chunk(filterData, 2));
+    }
+  };
+  // 选中后确定
+  const handleConfirm = () => {
+    if (activeTab === 3) {
+      // showDataList二维数组平铺
+      const dataList = showDataList.reduce((prev, next) => {
+        return prev.concat(next);
+      }, []);
+      const result = dataList.filter((it) => it.factoryCode === selectData);
+      setFeedFactoryPoint(result);
+    } else {
+      if (activeTab === 1) {
+        const result = showDataList.filter((it) => it.code === selectData);
+
+        setPigFactoryPoint(result);
+      } else {
+        const dataList = showDataList.reduce((prev, next) => {
+          return prev.concat(next);
+        }, []);
+        const result = dataList.filter((it) => it.code === selectData);
+
+        setPigFactoryPoint(result);
+      }
+    }
+    setAddressModalVisible(false);
   };
   return (
     <div className={styles.addressModalMask}>
@@ -74,7 +141,7 @@ export default function AddressModal(props: any) {
             return (
               <div
                 onClick={() => {
-                  setActiveTab(item.value);
+                  handleSelectTab(item.value);
                 }}
                 className={classNames({
                   [styles.tabItem]: true,
@@ -91,9 +158,10 @@ export default function AddressModal(props: any) {
             placeholder="请输入你想查询的场地名字"
             prefix={<SearchOutlined style={{ fontSize: 20 }} />}
             suffix={<img src={`${IMAGE_PATH}/screen/yuyin.png`} style={{ width: 30 }} />}
+            onChange={handleSearch}
           />
         </div>
-        {activeTab === '1' ? (
+        {activeTab === 1 ? (
           <Row className={styles.dataContent}>
             <Col span={7} className={styles.dataContentLeft}>
               {regionList.map((item) => {
@@ -115,21 +183,27 @@ export default function AddressModal(props: any) {
               })}
             </Col>
             <Col span={17} className={styles.dataContentRight}>
-              {zoneList.map((item) => {
+              {showDataList.map((item: any) => {
                 return (
                   <div
                     onClick={() => {
                       handleSelectZone(item);
                     }}
                     className={styles.rightZoneRow}
-                    key={item}
+                    key={item.code}
                   >
-                    {selectZone === item ? (
+                    {selectData === item.code ? (
                       <CheckCircleFilled style={{ fontSize: 18, color: '#0fc2ff' }} />
                     ) : (
                       <div className={styles.circle}></div>
                     )}
-                    <div className={styles.zoneName} style={{color:selectZone===item?'#0FC2FF':'#fff'}}>{item}</div>
+                    <div
+                      className={styles.zoneName}
+                      style={{ color: selectData === item.code ? '#0FC2FF' : '#fff' }}
+                    >
+                      {item.depName}
+                      {item.name ? `(${item.name})` : ''}
+                    </div>
                   </div>
                 );
               })}
@@ -137,7 +211,7 @@ export default function AddressModal(props: any) {
           </Row>
         ) : (
           <div className={styles.zoneDataCont}>
-            {zoneListArr.map((item) => {
+            {showDataList.map((item) => {
               return (
                 <Row className={styles.rightZoneRow}>
                   {item.map((it) => {
@@ -150,13 +224,14 @@ export default function AddressModal(props: any) {
                           handleSelectZone(it);
                         }}
                       >
-                        {selectZone === it ? (
+                        {selectData === it[valueMap[activeTab]] ? (
                           <CheckCircleFilled style={{ fontSize: 18, color: '#0fc2ff' }} />
                         ) : (
                           <div className={styles.circle}></div>
                         )}
-                        <div className={styles.zoneName} title={it}>
-                          {it}
+                        <div className={styles.zoneName} title={it[titleMap[activeTab]]}>
+                          {it[titleMap[activeTab]]}
+                          {activeTab === 2 && item.name ? `(${item.name})` : ''}
                         </div>
                       </Col>
                     );
@@ -176,7 +251,9 @@ export default function AddressModal(props: any) {
           >
             取消
           </Button>
-          <Button className={styles.confirmBtn}>确定</Button>
+          <Button className={styles.confirmBtn} onClick={handleConfirm}>
+            确定
+          </Button>
         </div>
       </div>
     </div>

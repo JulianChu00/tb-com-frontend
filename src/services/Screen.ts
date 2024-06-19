@@ -23,7 +23,7 @@ export const getVehicleLocation = async (params: any) => {
   return await apiGet(`/logistics/gpsHye6/getVehicleLocation`, params);
 };
 // 数据监控平台接口--车辆轨迹
-export const getTruckRoutePlanning = async (params: any) => {
+export const getWayBillMileageWeigh = async (params: any) => {
   // /logistics/bigPlatform/getTencentRoutePlanning
   // return await apiGet(`/logistics/bigPlatform/getDrivingRoutePlanning`, params);
   return await apiGet(`/logistics/bigPlatform/getWayBillMileageWeigh`, params);
@@ -153,4 +153,3 @@ export const getCarrierCarStatistics = async (params: any) => {
 export const getTopStatistics = async (params: any) => {
   return await apiGet(`/logistics/bigPlatformPig/getTopStatistics`, params);
 };
-
