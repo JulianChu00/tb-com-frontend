@@ -3,138 +3,26 @@
  * @Description: 猪只运输情况
  * @Autor: zsf
  * @Date: 2024-06-14 09:48:31
- * @LastEditTime: 2024-06-17 15:55:04
+ * @LastEditTime: 2024-06-19 16:28:29
  */
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import styles from './dataSummary.less';
 import { Space, DatePicker, Table } from 'antd';
 import { IMAGE_PATH, DATE_RANGE } from '@/utils/common';
 import classNames from 'classnames';
 import { getMomentDate } from '@/utils/utils';
 import moment from 'moment';
-const { RangePicker } = DatePicker;
-const dataList = [
-  {
-    name: '仔猪',
-    key: '仔猪',
-  },
-  {
-    name: '种猪',
-    key: '种猪',
-  },
-  {
-    name: '肥猪',
-    key: '肥猪',
-  },
-  {
-    name: '风味猪',
-    key: '风味猪',
-  },
-  {
-    name: '合计',
-    key: '合计',
-  },
-];
-const dataSource = [
-  {
-    key: '1',
-    name: '胡彦斌',
-    age: 32,
-    address: '西湖区湖底公园1号',
-    time: '2024-02-03 12:00:00',
-  },
-  {
-    key: '2',
-    name: '胡彦祖',
-    age: 42,
-    address: '西湖区湖底公园1号',
-    time: '2024-02-03 12:00:00',
-  },
-  {
-    key: '3',
-    name: '胡彦祖',
-    age: 42,
-    address: '西湖区湖底公园1号',
-    time: '2024-02-03 12:00:00',
-  },
-  {
-    key: '4',
-    name: '胡彦祖',
-    age: 42,
-    address: '西湖区湖底公园1号',
-    time: '2024-02-03 12:00:00',
-  },
-  {
-    key: '5',
-    name: '胡彦祖',
-    age: 42,
-    address: '西湖区湖底公园1号',
-    time: '2024-02-03 12:00:00',
-  },
-  {
-    key: '6',
-    name: '胡彦祖',
-    age: 42,
-    address: '西湖区湖底公园1号',
-    time: '2024-02-03 12:00:00',
-  },
-  {
-    key: '7',
-    name: '胡彦祖',
-    age: 42,
-    address: '西湖区湖底公园1号',
-    time: '2024-02-03 12:00:00',
-  },
-  {
-    key: '8',
-    name: '胡彦祖',
-    age: 42,
-    address: '西湖区湖底公园1号',
-    time: '2024-02-03 12:00:00',
-  },
-  {
-    key: '9',
-    name: '胡彦祖',
-    age: 42,
-    address: '西湖区湖底公园1号',
-    time: '2024-02-03 12:00:00',
-  },
-  {
-    key: '10',
-    name: '胡彦祖',
-    age: 42,
-    address: '西湖区湖底公园1号',
-    time: '2024-02-03 12:00:00',
-  },
-  {
-    key: '11',
-    name: '胡彦祖',
-    age: 42,
-    address: '西湖区湖底公园1号',
-    time: '2024-02-03 12:00:00',
-  },
-  {
-    key: '12',
-    name: '胡彦祖',
-    age: 42,
-    address: '西湖区湖底公园1号',
-    time: '2024-02-03 12:00:00',
-  },
-  {
-    key: '13',
-    name: '胡彦祖',
-    age: 42,
-    address: '西湖区湖底公园1号',
-    time: '2024-02-03 12:00:00',
-  },
-  {
-    key: '14',
-    name: '胡彦祖',
-    age: 42,
-    address: '西湖区湖底公园1号',
-    time: '2024-02-03 12:00:00',
-  },
-];
+import { getPigTransportMonthStatistics, getPigTransportMonthByGoodsType } from '@/services/Screen';
+import { Loading } from '@/components/Loading';
+interface DataType {
+  avg_num: number;
+  avg_num_m: number;
+  car_num: number;
+  goods_num: number;
+  goods_type: string;
+  load_radio: number;
+  radio_m: number;
+}
 export default function PigTransport() {
   const columns = [
     {
@@ -171,21 +59,114 @@ export default function PigTransport() {
       ellipsis: true,
     },
   ];
-  const [isOpenDatePanel, setIsOpenDatePanel] = useState(false); //日期面板是否开启
-
   //  总日期筛选
   const [dateRange, setDateRange] = useState(moment().format('YYYY/MM')); //选择猪场
   const [currentKey, setCurrentKey] = useState('');
-  const handleSelect = (item: any) => {
-    setCurrentKey(item.key);
+  const [loading, setLoading] = useState(true);
+  const [dataList, setDataList] = useState<DataType[]>([]); //主表格数据
+  const [dataSource, setDataSource] = useState<any[]>([]); //子表格数据
+  const queryPigTransportMonthStatistics = (month: any) => {
+    setLoading(true);
+    getPigTransportMonthStatistics({
+      startMonth: moment(month).format('YYYY-MM'),
+    }).then((res: any) => {
+      // moment获取上个月
+      if (res.code === 200) {
+        const data = res.data;
+        //总车次
+        const car_num = data.reduce((prev: any, next: any) => {
+          return prev + next.car_num || 0;
+        }, 0);
+        // 总头数
+        const goods_num = data.reduce((prev: any, next: any) => {
+          return prev + next.goods_num || 0;
+        }, 0);
+        // 满载率
+        const load_radio = data.reduce((prev: any, next: any) => {
+          return prev + next.load_radio || 0;
+        }, 0);
+        // 平均头数
+        const avg_num =
+          data.reduce((prev: any, next: any) => {
+            return prev + next.avg_num || 0;
+          }, 0) / data.length;
+        // 平均头数-上月
+        const avg_num_m =
+          data.reduce((prev: any, next: any) => {
+            return prev + next.avg_num_m || 0;
+          }, 0) / data.length;
+        // 环比
+        const radio_m = ((avg_num - avg_num_m) / avg_num_m).toFixed(2);
+        const totalData = {
+          goods_type: '合计',
+          car_num, //车次
+          goods_num, //总头数
+          load_radio: (load_radio / data.length).toFixed(2),
+          avg_num: (avg_num / data.length).toFixed(2),
+          avg_num_m: (avg_num_m / data.length).toFixed(2),
+          radio_m,
+        };
+        const dataList = [...data, totalData];
+        setDataList(dataList);
+        handleSelect(dataList[0], month);
+      } else {
+        setLoading(false);
+      }
+    });
+  };
+  useEffect(() => {
+    queryPigTransportMonthStatistics(dateRange);
+  }, []);
+
+  const handleSelect = (item: any, month: any) => {
+    setCurrentKey(item.goods_type);
+    getPigTransportMonthByGoodsType({
+      startMonth: moment(month).format('YYYY-MM'),
+      goodsType: item.goods_type,
+    }).then((res) => {
+      if (res.code === 200) {
+        const data = res.data;
+        //总车次
+        const car_num = data.reduce((prev: any, next: any) => {
+          return prev + next.car_num || 0;
+        }, 0);
+        //总车次
+        const goods_num = data.reduce((prev: any, next: any) => {
+          return prev + next.goods_num || 0;
+        }, 0);
+
+        const avg_num = data.reduce((prev: any, next: any) => {
+          return prev + next.avg_num || 0;
+        }, 0);
+        const avg_num_m = data.reduce((prev: any, next: any) => {
+          return prev + next.avg_num_m || 0;
+        }, 0);
+        // 满载率
+        const load_radio = data.reduce((prev: any, next: any) => {
+          return prev + next.load_radio || 0;
+        }, 0);
+        const radio_m = ((avg_num - avg_num_m) / avg_num_m).toFixed(2);
+        const totalData = {
+          loading_farm: '合计',
+          car_num,
+          load_radio: (load_radio / data.length).toFixed(2),
+          goods_num,
+          avg_num: (avg_num / data.length).toFixed(2),
+          avg_num_m: (avg_num_m / data.length).toFixed(2),
+          radio_m,
+        };
+        const dataList = [...data, totalData];
+        setDataSource(dataList);
+        setLoading(false);
+      } else {
+        setLoading(false);
+      }
+    });
   };
   // 切换日期
   const handleChangeDate = (date: any, dateString: any) => {
     setDateRange(dateString);
-  };
-  // 日期面板关闭后(希望关闭后才触发接口查询)
-  const handleOpenChange = (open: boolean) => {
-    setIsOpenDatePanel(open);
+    queryPigTransportMonthStatistics(dateString);
   };
   return (
     <div className={styles.pigTransportWarp}>
@@ -198,7 +179,6 @@ export default function PigTransport() {
             allowClear={false}
             className={styles.popupDateWarp}
             onChange={handleChangeDate}
-            onOpenChange={handleOpenChange}
             format={'YYYY/MM'}
             picker="month"
             getPopupContainer={() => document.getElementById('rangePicker')} //不然全屏模式下打不开
@@ -206,110 +186,156 @@ export default function PigTransport() {
           <div className={styles.exportBtn}>导出</div>
         </div>
       </div>
-      <div className={styles.tableWarp}>
-        <div className={styles.leftTableBox}>
-          <div className={styles.tableHeader}>
-            <div>猪只类型</div>
-            <div>车次</div>
-            <div>总头数</div>
-            <div className={styles.lastTd}>
-              <div className={styles.lastTop}>平均头数</div>
-              <div className={styles.lastBottom}>
-                <div>4月</div>
-                <div>3月</div>
-                <div>同比</div>
+      {loading ? (
+        <div className={styles.tableWarp}>
+          <Loading show={loading} tip="加载中..." />
+        </div>
+      ) : (
+        <div className={styles.tableWarp}>
+          <div className={styles.leftTableBox}>
+            <div className={styles.tableHeader}>
+              <div style={{ width: '15%' }}>猪只类型</div>
+              <div style={{ width: '10%' }}>车次</div>
+              <div style={{ width: '15%' }}>满载率</div>
+              <div style={{ width: '15%' }}>总头数</div>
+              <div className={styles.lastTd} style={{ width: '45%' }}>
+                <div className={styles.lastTop}>平均头数</div>
+                <div className={styles.lastBottom}>
+                  <div style={{ width: '33.3%' }}>{moment(dateRange).format('MM')}月</div>
+                  <div style={{ width: '33.3%' }}>
+                    {moment(dateRange).subtract(1, 'M').format('MM')}月
+                  </div>
+                  <div style={{ width: '33.3%' }}>环比</div>
+                </div>
               </div>
             </div>
-          </div>
-          {dataList.map((item) => {
-            return (
-              <div
-                className={classNames({
-                  [styles.tableTr]: true,
-                  [styles.tableTrActive]: currentKey === item.key,
-                })}
-                onClick={() => {
-                  handleSelect(item);
-                }}
-              >
+            {dataList.map((item) => {
+              return (
                 <div
                   className={classNames({
-                    [styles.tableTd]: true,
-                    [styles.tableTdActive]: currentKey === item.key,
+                    [styles.tableTr]: true,
+                    [styles.tableTrActive]: currentKey === item.goods_type,
                   })}
+                  onClick={() => {
+                    handleSelect(item, dateRange);
+                  }}
+                  style={{ color: item.goods_type === '合计' ? '#00F6FF' : '#fff' }}
                 >
-                  {item.name}
-                </div>
-                <div className={styles.tableTd}>22</div>
-                <div className={styles.tableTd}>33</div>
-                <div className={styles.tableTd}>44</div>
-                <div className={styles.tableTd}>55</div>
-                <div className={styles.tableTd}>66</div>
-               
-              </div>
-            );
-          })}
-        </div>
-        <div className={styles.middleBox}>
-          <div className={styles.middleImg}>
-            <img src={`${IMAGE_PATH}/screen/icon14_qw.png`} />
-          </div>
-          <div className={styles.middleText}>仔猪运输情况</div>
-        </div>
-        <div className={styles.rightTableBox}>
-          <div className={styles.tableHeader}>
-            <div className={`${styles.theadTd} ${styles.firstTd}`} style={{ width: '8%' }}>
-              序号
-            </div>
-            <div className={styles.theadTd} style={{ width: '22%' }}>
-              装车地点
-            </div>
-            <div className={styles.theadTd} style={{ width: '20%' }}>
-              车次
-            </div>
-            <div className={styles.theadTd} style={{ width: '20%' }}>
-              装车头数
-            </div>
-            <div className={styles.lastTd}>
-              <div className={styles.lastTop}>车均头数</div>
-              <div className={styles.lastBottom}>
-                <div>4月</div>
-                <div>3月</div>
-                <div>同比</div>
-              </div>
-            </div>
-          </div>
-          <div className={styles.tableBody}>
-            {dataSource.map((item, index) => {
-              return (
-                <div className={styles.tableTr}>
-                  <div className={`${styles.tableTd} ${styles.firstTd}`} style={{ width: '8%' }}>
-                    {index + 1}
+                  <div
+                    className={classNames({
+                      [styles.tableTd]: true,
+                      [styles.tableTdActive]: currentKey === item.goods_type,
+                    })}
+                    style={{ width: '15%' }}
+                  >
+                    {item.goods_type}
                   </div>
-                  <div className={styles.tableTd} style={{ width: '22%' }}>
-                    22
+                  <div className={styles.tableTd} style={{ width: '10%' }}>
+                    {item.car_num}
                   </div>
-                  <div className={styles.tableTd} style={{ width: '20%' }}>
-                    33
+                  <div className={styles.tableTd} style={{ width: '15%' }}>
+                    {item.load_radio}
+                    {item.load_radio ? '%' : ''}
                   </div>
-                  <div className={styles.tableTd} style={{ width: '20%' }}>
-                    44
+                  <div className={styles.tableTd} style={{ width: '15%' }}>
+                    {item.goods_num}
                   </div>
-                  <div className={`${styles.tableTd}`} style={{ width: '10%' }}>
-                    55
+                  <div className={styles.tableTd} style={{ width: '15%' }}>
+                    {item.avg_num_m}
                   </div>
-                  <div className={`${styles.tableTd}`} style={{ width: '10%' }}>
-                    66
+                  <div className={styles.tableTd} style={{ width: '15%' }}>
+                    {item.avg_num}
                   </div>
-                  <div className={`${styles.tableTd}`} style={{ width: '10%' }}>
-                    77
+                  <div
+                    className={styles.tableTd}
+                    style={{ width: '15%', color: item.radio_m > 0 ? '#00FF55' : '#FF3434' }}
+                  >
+                    {item.radio_m > 0 ? '+' : ''}
+                    {item.radio_m}
+                    {item.radio_m ? '%' : ''}
                   </div>
                 </div>
               );
             })}
           </div>
+          <div className={styles.middleBox}>
+            <div className={styles.middleImg}>
+              <img src={`${IMAGE_PATH}/screen/icon14_qw.png`} />
+            </div>
+            <div className={styles.middleText}>仔猪运输情况</div>
+          </div>
+          <div className={styles.rightTableBox}>
+            <div className={styles.tableHeader}>
+              <div className={`${styles.theadTd} ${styles.firstTd}`} style={{ width: '8%' }}>
+                序号
+              </div>
+              <div className={styles.theadTd} style={{ width: '22%' }}>
+                装车地点
+              </div>
+              <div className={styles.theadTd} style={{ width: '10%' }}>
+                车次
+              </div>
+              <div className={styles.theadTd} style={{ width: '10%' }}>
+                满载率
+              </div>
+              <div className={styles.theadTd} style={{ width: '14%' }}>
+                装车头数
+              </div>
+              <div className={styles.lastTd} style={{ width: '36%' }}>
+                <div className={styles.lastTop}>车均头数</div>
+                <div className={styles.lastBottom}>
+                  <div style={{ width: '30%' }}>{moment(dateRange).format('MM')}月</div>
+                  <div style={{ width: '30%' }}>
+                    {moment(dateRange).subtract(1, 'M').format('MM')}月
+                  </div>
+                  <div style={{ width: '40%' }}>同比</div>
+                </div>
+              </div>
+            </div>
+            <div className={styles.tableBody}>
+              {dataSource.map((item, index) => {
+                return (
+                  <div
+                    className={styles.tableTr}
+                    style={{ color: item.loading_farm === '合计' ? '#00F6FF' : '#fff' }}
+                  >
+                    <div className={`${styles.tableTd} ${styles.firstTd}`} style={{ width: '8%' }}>
+                      {index + 1}
+                    </div>
+                    <div className={styles.tableTd} style={{ width: '22%' }}>
+                      {item.loading_farm}
+                    </div>
+                    <div className={styles.tableTd} style={{ width: '10%' }}>
+                      {item.car_num}
+                    </div>
+                    <div className={styles.tableTd} style={{ width: '10%' }}>
+                      {item.load_radio}
+                      {item.load_radio ? '%' : ''}
+                    </div>
+                    <div className={`${styles.tableTd}`} style={{ width: '14%' }}>
+                      {item.goods_num}
+                    </div>
+                    <div className={`${styles.tableTd}`} style={{ width: '10.8%' }}>
+                      {item.avg_num_m}
+                    </div>
+                    <div className={`${styles.tableTd}`} style={{ width: '10.8%' }}>
+                      {item.avg_num}
+                    </div>
+                    <div
+                      className={`${styles.tableTd}`}
+                      style={{ width: '14.4%', color: item.radio_m > 0 ? '#00FF55' : '#FF3434' }}
+                    >
+                      {item.radio_m > 0 ? '+' : ''}
+                      {item.radio_m}
+                      {item.radio_m ? '%' : ''}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

@@ -113,7 +113,11 @@ export default function DataSummaryIndex(props: any) {
             <TransportNoHaddle />
           </div>
         </div>
-        <TableGroup />
+        <TableGroup
+          dateRange={dateRange}
+          isOpenDatePanel={isOpenDatePanel}
+          refreshFlag={refreshFlag}
+        />
       </div>
     </div>
   );

@@ -3,7 +3,7 @@
  * @Description:""
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-06-19 13:49:56
+ * @LastEditTime: 2024-06-19 14:52:36
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
@@ -41,10 +41,8 @@ export default function Index() {
   const [isAmapVisible, setIsAmapVisible] = useState(false); //是否展示amap
   const [refreshFlag, setRefreshFlag] = useState(0); //刷新时间戳标记
   const [addressModalVisible, setAddressModalVisible] = useState(false); //选择大区
-  const [treeData, setTreeData] = useState<any[]>([]); //左侧目录树
   const [carListData, setCarListData] = useState([]); //地图车辆
   const [carListLoading, setCarListLoading] = useState(true); //地图车辆
-  const [treeLoading, setTreeLoading] = useState(true);
   const [showTop, setShowTop] = useState(true);
 
   const [AMapParams, setAMapParams] = useState({
@@ -67,67 +65,8 @@ export default function Index() {
       document.removeEventListener('fullscreenchange', handleChangeIsFullscreen);
     };
   }, []);
-  useEffect(() => {
-    if (!isOpenDatePanel || refreshFlag) {
-      queryCarrierCarStatistics();
-    }
-    // 清理函数，移除事件监听
-  }, [dateRange, isOpenDatePanel, refreshFlag]);
 
-  // 查询左侧承运商-车辆树
-  const queryCarrierCarStatistics = (obj?: any) => {
-    setTreeLoading(true);
-    setCarListLoading(true);
-    const params = {
-      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
-      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
-      ...obj,
-    };
-    getCarrierCarStatistics({
-      ...params,
-    }).then((res: any) => {
-      if (res.code === 200) {
-        const { carList, carrierList } = res.data;
-        setTreeData([
-          {
-            carrier_name: '全部车辆',
-            carrier_id: 'all',
-            id: 'all',
-            children: carrierList.map((item) => {
-              return {
-                ...item,
-                id: item.carrier_id,
-                children: item.children.map((it) => {
-                  return {
-                    ...it,
-                    id: `${item.carrier_id}_${it.plate_number}`,
-                  };
-                }),
-              };
-            }),
-          },
-        ]);
-        const new_carList = carList
-          .filter((item: any) => item.location)
-          .map((it) => {
-            const location = JSON.parse(it.location);
-            return {
-              ...it,
-              name: it.plate_number,
-              value: [location.lng, location.lat],
-            };
-          });
-        setCarListData(new_carList);
-        setTreeLoading(false);
-        setCarListLoading(false);
-      } else {
-        setTreeData([]);
-        setCarListData([]);
-        setTreeLoading(false);
-        setCarListLoading(false);
-      }
-    });
-  };
+
   // 切换日期
   const handleChangeDate = (date: any, dateString: any) => {
     setDateRange(dateString);
@@ -196,6 +135,8 @@ export default function Index() {
     carListData,
     showTop,
     carListLoading,
+    onCloseLeft,
+    setShowTop,
   };
   return (
     <div className={styles.screenWarp} id="fullScreenID">
@@ -241,15 +182,6 @@ export default function Index() {
       <div className={styles.screenWarpContent}>
         {/* 中间地图 */}
         <MapCharts {...mapChartsProps} ref={mapChartRef} />
-        <CarFilterTag handleFilterCarList={handleFilterCarList} />
-        <CarTree
-          onCloseLeft={onCloseLeft}
-          isShowLeft={isShowLeft}
-          treeData={treeData}
-          queryCarrierCarStatistics={queryCarrierCarStatistics}
-          treeLoading={treeLoading}
-          setShowTop={setShowTop}
-        />
 
         {isShowLeft ? (
           ''

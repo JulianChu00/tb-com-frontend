@@ -186,6 +186,7 @@
     .dataSummaryTopWarp {
       display: flex;
       justify-content: space-between;
+      height: 600px;
       .pigTransportWarp {
         .px2vw(width, 1340);
 
@@ -202,6 +203,7 @@
           1;
 
         .tableWarp {
+          position: relative;
           display: flex;
           align-items: center;
           height: calc(100% - @boxHeaderHeight);
@@ -211,7 +213,7 @@
           .px2vh(padding-bottom, 23);
 
           .leftTableBox {
-            .px2vw(width, 470);
+            .px2vw(width, 500);
             .tableHeader {
               height: 70px;
               background: #0062b5;
@@ -219,7 +221,6 @@
               border-right: none;
               & > div {
                 float: left;
-                width: calc(100% / 6);
                 height: 100%;
                 color: #fff;
                 line-height: 70px;
@@ -227,7 +228,7 @@
                 border-right: 1px solid #007bff;
               }
               .lastTd {
-                width: calc((100% / 6) * 3);
+                width: calc((100% / 7) * 3);
                 line-height: 35px;
                 .lastTop {
                   height: 35px;
@@ -237,9 +238,6 @@
                 .lastBottom {
                   display: flex;
                   height: 35px;
-                  & > div {
-                    flex: 1;
-                  }
                 }
                 .lastBottom :not(:last-child) {
                   border-right: 1px solid #007bff;
@@ -255,7 +253,6 @@
                 float: left;
                 width: calc(100% / 6);
                 height: 100%;
-                color: #fff;
                 line-height: 70px;
                 text-indent: 12px;
                 border-right: 1px solid #007bff;
@@ -277,7 +274,7 @@
             }
           }
           .middleBox {
-            .px2vw(width, 130);
+            .px2vw(width, 100);
 
             position: relative;
             display: flex;
@@ -347,9 +344,6 @@
                 .lastBottom {
                   display: flex;
                   height: 30px;
-                  & > div {
-                    flex: 1;
-                  }
                 }
                 .lastBottom :not(:last-child) {
                   border-right: 1px solid #007bff;
@@ -357,7 +351,7 @@
               }
             }
             .tableBody {
-              height: calc(100% - 40px);
+              .px2vh(height, 500);
               overflow-y: auto;
               .tableTr {
                 height: 40px;
@@ -368,7 +362,6 @@
                   float: left;
                   width: 20%;
                   height: 100%;
-                  color: #fff;
                   line-height: 40px;
                   text-indent: 12px;
                   border-right: 1px solid #007bff;

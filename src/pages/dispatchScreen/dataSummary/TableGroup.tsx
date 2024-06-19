@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import styles from './dataSummary.less';
 import { Input, Table } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
-import { Pagination } from 'antd';
+import moment from 'moment';
+import { getGpsAlarm } from '@/services/Screen';
 const dataSource = [
   {
     key: '1',
@@ -47,7 +48,10 @@ const dataSource = [
     time: '2024-02-03 12:00:00',
   },
 ];
-export default function TableGroup() {
+export default function TableGroup(props: any) {
+  const { refreshFlag, dateRange, isOpenDatePanel } = props;
+  const [warnDataSource, setWarnDataSource] = useState([]);
+  const [loading, setLoading] = useState(false);
   const columnsTransport = [
     {
       title: '序号',
@@ -127,42 +131,54 @@ export default function TableGroup() {
     },
     {
       title: '预警开始时间',
-      dataIndex: 'name',
-      key: 'name',
+      dataIndex: 'alarmStartTime',
+      key: 'alarmStartTime',
     },
     {
       title: '预警结束时间',
-      dataIndex: 'name',
-      key: 'name',
+      dataIndex: 'createTime',
+      key: 'createTime',
     },
     {
       title: '预警类型',
-      dataIndex: 'name',
-      key: 'name',
+      dataIndex: 'alarmType',
+      key: 'alarmType',
     },
     {
-      title: '异常开始地点',
-      dataIndex: 'name',
-      key: 'name',
+      title: '异常地点',
+      dataIndex: 'address',
+      key: 'address',
     },
     {
-      title: '异常结束地点',
-      dataIndex: 'name',
-      key: 'name',
+      title: '预警内容',
+      dataIndex: 'alarmContent',
+      key: 'alarmContent',
     },
-    {
-      title: '处理状态',
-      dataIndex: 'name',
-      key: 'name',
-    },
+    // {
+    //   title: '处理状态',
+    //   dataIndex: 'name',
+    //   key: 'name',
+    // },
     {
       title: '操作',
       dataIndex: 'name',
       key: 'name',
       render: (record: any, index: number) => {
+        const { webShareUrl } = record;
+
         return (
           <div className={styles.actionWarp}>
-            <span>详情</span>
+            {webShareUrl ? (
+              <span
+                onClick={() => {
+                  handleGoDetail(webShareUrl);
+                }}
+              >
+                详情
+              </span>
+            ) : (
+              '-'
+            )}
           </div>
         );
       },
@@ -211,6 +227,31 @@ export default function TableGroup() {
       },
     },
   ];
+  const handleGoDetail = (url: string) => {
+    window.open(url);
+  };
+  const queryData = () => {
+    setLoading(true);
+    const params = {
+      limitSize: 20,
+      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
+      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+    };
+    getGpsAlarm({ ...params }).then((res: any) => {
+      if (res.code === 200) {
+        setWarnDataSource(res.data);
+        setLoading(false);
+      } else {
+        setWarnDataSource([]);
+        setLoading(false);
+      }
+    });
+  };
+  useEffect(() => {
+    if (!isOpenDatePanel || refreshFlag) {
+      queryData();
+    }
+  }, [refreshFlag, dateRange, isOpenDatePanel]);
   const handleSearchCar = (e: any) => console.log(e);
   return (
     <div className={styles.dataSummaryBottomWarp}>
@@ -237,7 +278,7 @@ export default function TableGroup() {
       />
       <div className={styles.tableHeader}>预警</div>
       <Table
-        dataSource={dataSource}
+        dataSource={warnDataSource}
         columns={columnsWarn}
         className={styles.warnTableWarp}
         size="small"

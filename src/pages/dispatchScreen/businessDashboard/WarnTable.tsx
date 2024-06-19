@@ -6,8 +6,12 @@ import styles from './index.less';
 import moment from 'moment';
 import { getGpsAlarm } from '@/services/Screen';
 import { openNewRoute } from '@/utils/utils';
+import { useSubscribe, useUnsubscribe } from '@/utils/pubsubHook';
+let searchWarnData: any = null;
+const unsubscribe = useUnsubscribe();
+
 export default function WarnTable(props: any) {
-  const { dateRange, refreshFlag, isOpenDatePanel, onCloseBottom,isShowBottom } = props;
+  const { dateRange, refreshFlag, isOpenDatePanel, onCloseBottom, isShowBottom } = props;
   const [dataSource, setDataSource] = useState([]);
   const [loading, setLoading] = useState(false);
   useEffect(() => {
@@ -17,15 +21,26 @@ export default function WarnTable(props: any) {
     // 清理函数，移除事件监听
   }, [dateRange, isOpenDatePanel, refreshFlag]);
 
-  const queryData = () => {
+  useEffect(() => {
+    unsubscribe(searchWarnData);
+    searchWarnData = useSubscribe('searchWarnData', function (msg: any, result: any) {
+      const { data } = result;
+      queryData(data.plate_number);
+    });
+    // 清理函数，移除事件监听
+  }, []);
+
+  const queryData = (plateNumber?: string) => {
     setLoading(true);
     const params = {
       limitSize: 20,
+      plateNumber,
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
     };
     getGpsAlarm({ ...params }).then((res: any) => {
       if (res.code === 200) {
+        console.log(res, 'dsats');
         setDataSource(res.data);
         setLoading(false);
       } else {
@@ -153,7 +168,7 @@ export default function WarnTable(props: any) {
     <Table
       dataSource={dataSource}
       columns={columns}
-      className={isShowBottom?styles.warnTableWarp:styles.warnTableWarpHidden}
+      className={isShowBottom ? styles.warnTableWarp : styles.warnTableWarpHidden}
       pagination={false}
       size="small"
       loading={loading}

@@ -3,7 +3,7 @@
  * @Description: 车辆运行情况
  * @Autor: zsf
  * @Date: 2024-06-13 08:56:50
- * @LastEditTime: 2024-06-19 14:18:58
+ * @LastEditTime: 2024-06-19 16:59:16
  */
 import React, { useState, useEffect } from 'react';
 import styles from './carTree.less';
@@ -77,7 +77,22 @@ export default function CarTree(props: any) {
     //   message.error('起止地点不能为空');
     //   return;
     // }
-    handleChangeMap(node.obj);
+    if (lastKey) {
+      handleChangeMap(node.obj);
+      publish('searchWarnData', {
+        data: node.obj,
+      });
+    } else {
+      publish('searchWarnData', {
+        data: {},
+      });
+      publish('searchCarRoute', {
+        routeData: { data: [] },
+        carData: { data: [] },
+        truckPlanData: [],
+        speedRouteList: [],
+      });
+    }
   };
   const handleChangeMap = async (item: any) => {
     // 查询车辆实时位置
@@ -180,7 +195,9 @@ export default function CarTree(props: any) {
     }).then((res) => {
       const polyline = truckData.result.routes[0].polyline;
       const speed = truckData.result.routes[0].speed;
-      const speedData = speed.filter((it)=>[2,4].includes(it.level)).map((it) => it.polyline_idx)//[[0,3],[6,11]] 二维数组，数字表示polyline的索引
+      const speedData = speed
+        .filter((it) => [2, 4].includes(it.level))
+        .map((it) => it.polyline_idx); //[[0,3],[6,11]] 二维数组，数字表示polyline的索引
       //坐标解压（返回的点串坐标，通过前向差分进行压缩）
       var kr = 1000000;
       let pl = [];
@@ -197,8 +214,8 @@ export default function CarTree(props: any) {
           return polyline.splice(item[0], item[1] + 1);
         })
         .filter((it) => it.length);
-        // speedRoute返回二维数组  每个数组中表示一条路线的坐标点
-        // 再分割成长度为2的数组 表示起点、终点
+      // speedRoute返回二维数组  每个数组中表示一条路线的坐标点
+      // 再分割成长度为2的数组 表示起点、终点
       let speedRoute = newSpeedData.map((item) => {
         let new_route = [];
         for (var i = 0; i < item.length; i += 2) {
@@ -215,7 +232,7 @@ export default function CarTree(props: any) {
           name: `拥堵路段${index + 1}`,
           data: item.map((it) => {
             return {
-              coords: it,//[[经度，纬度],[经度，纬度]]
+              coords: it, //[[经度，纬度],[经度，纬度]]
               plateNumber: '冀T78777',
               startPoint: '蚌埠天邦饲料科技有限公司',
               endPoint: '河南省周口市沈丘县河南省沈丘县李老庄梁庄行政村孝陈庄068号',
@@ -247,6 +264,7 @@ export default function CarTree(props: any) {
         truckPlanData,
         speedRouteList,
       });
+
       setShowTop(false);
     });
   };
