@@ -812,7 +812,7 @@ export default function OrderListManage(props: any) {
           <span>
             {transportStatus == '4' && operationStatus == '2' ? '调度已确认' : ''}
             <br />
-            {settlementMileage}
+            {transportStatus == '4' && operationStatus == '2' ? settlementMileage : ''}
           </span>
         );
       },
@@ -1252,7 +1252,7 @@ export default function OrderListManage(props: any) {
           <span>
             {transportStatus == '4' && operationStatus == '2' ? '调度已确认' : ''}
             <br />
-            {settlementMileage}
+            {transportStatus == '4' && operationStatus == '2' ? settlementMileage : ''}
           </span>
         );
       },
