@@ -3,7 +3,7 @@
  * @Description: 猪只运输情况
  * @Autor: zsf
  * @Date: 2024-06-14 09:48:31
- * @LastEditTime: 2024-06-19 16:28:29
+ * @LastEditTime: 2024-06-20 13:16:01
  */
 import React, { useState, useEffect } from 'react';
 import styles from './dataSummary.less';
@@ -60,7 +60,7 @@ export default function PigTransport() {
     },
   ];
   //  总日期筛选
-  const [dateRange, setDateRange] = useState(moment().format('YYYY/MM')); //选择猪场
+  const [dateRange, setDateRange] = useState(moment().format('YYYY-MM')); //选择猪场
   const [currentKey, setCurrentKey] = useState('');
   const [loading, setLoading] = useState(true);
   const [dataList, setDataList] = useState<DataType[]>([]); //主表格数据
@@ -179,7 +179,7 @@ export default function PigTransport() {
             allowClear={false}
             className={styles.popupDateWarp}
             onChange={handleChangeDate}
-            format={'YYYY/MM'}
+            format={'YYYY-MM'}
             picker="month"
             getPopupContainer={() => document.getElementById('rangePicker')} //不然全屏模式下打不开
           />

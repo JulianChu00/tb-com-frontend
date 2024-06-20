@@ -135,6 +135,16 @@
       .px2vw(width, 800);
       .px2vw(left, 0);
     }
+    .mapActionWarp {
+      position: absolute;
+      .px2vw(left, 0);
+      .px2vh(top, 0);
+    }
+    .mapActionWarpTop {
+      position: absolute;
+      .px2vw(left, 0);
+      .px2vh(top, -100);
+    }
     .factorySelect {
       position: absolute;
       z-index: 20;
@@ -521,7 +531,7 @@
       }
       .mapLegendWarp1 {
         position: absolute;
-        bottom: 230px;
+        bottom: 280px;
         .px2vw(left, 350);
       }
       .mapLegendWarp2 {
@@ -544,7 +554,7 @@
         .routeRow {
           display: flex;
           align-items: center;
-          line-height: 45px;
+          line-height: 35px;
           .routeRowIcon1 {
             width: 16px;
             height: 14px;
@@ -561,7 +571,7 @@
         .legendRow {
           display: flex;
           align-items: center;
-          line-height: 45px;
+          line-height: 35px;
 
           & > img {
             width: 28px;

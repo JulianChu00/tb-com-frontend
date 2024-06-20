@@ -33,14 +33,14 @@ export default function WarnTable(props: any) {
   const queryData = (plateNumber?: string) => {
     setLoading(true);
     const params = {
-      limitSize: 20,
+      pageNum: 1,
+      pageSize:20,
       plateNumber,
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
     };
     getGpsAlarm({ ...params }).then((res: any) => {
       if (res.code === 200) {
-        console.log(res, 'dsats');
         setDataSource(res.data);
         setLoading(false);
       } else {

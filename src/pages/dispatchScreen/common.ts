@@ -3,7 +3,7 @@
  * @Description::
  * @Autor: zsf
  * @Date: 2024-04-24 10:27:07
- * @LastEditTime: 2024-06-18 10:26:37
+ * @LastEditTime: 2024-06-20 13:14:13
  */
 import 'echarts-extension-amap';
 import '@/global.less';
@@ -12,6 +12,7 @@ import _ from 'lodash';
 import { IMAGE_PATH } from '@/utils/common';
 import moment from 'moment';
 import { formatNumber, money2Thousandth } from '@/utils/utils';
+import { check } from 'prettier';
 // 车辆过滤类型
 export const mapLegendMap = [
   {
@@ -357,19 +358,34 @@ export function trackTooltip(params: any) {
 // 鼠标经过地图上的车辆
 export function carTooltip(params: any) {
   const pointData = ['111', '222'];
+
+  // 生成一个长度为5的数组
+
   let pointHtmlString = pointData
     .map((it) => {
-      return `<div style="white-space: break-spaces;display:flex;align-items:center;">
+      return `<div   style="white-space: break-spaces;display:flex;align-items:center;">
   <img src="${IMAGE_PATH}/screen/point.png" style="width: 8px;margin-top:-3px;margin-right:3px "/>
   <span>${it}</span>
   </div>`;
     })
     .join('');
   let imgHtmlStr = `<img src="${IMAGE_PATH}/screen/chel.png" style="width:20px;height:20px;margin-top:-3px" />`;
+
+  let driverBox = `<div class="driverBox">
+  <div class="driverLeftWarp">
+    <div>
+      <img src="${IMAGE_PATH}/screen/headerImg.png" style="width:40px;height:40px" />
+    </div>
+    <div class="driverNameBox">
+      <div class="driverName">张三</div>
+      <div>15656230973</div>
+    </div>
+  </div>
+  </div>`;
   let tipHtml = '';
   tipHtml =
     '<div style="backdrop-filter: blur(2.16px);height:auto;background:rgba(0, 25, 52, 0.5);border:1px solid #0071D1;border-radius:8px;">' +
-    '<div style="background: #008CFF;width: 100px;height:28px;line-height:28px;text-align:center;color:#fff;border-radius:0 8px 0 8px;float:right">路线偏移预警</div>' +
+    '<div id="myElement" style="background: #008CFF;width: 100px;height:28px;line-height:28px;text-align:center;color:#fff;border-radius:0 8px 0 8px;float:right">路线偏移预警</div>' +
     '<div style="display:flex;align-items:center;height:40px">' +
     '<div  style="width:4px;height:18px;background:#008AFF"></div>' +
     '<div style="width:100%;margin-left:20px">' +
@@ -391,6 +407,7 @@ export function carTooltip(params: any) {
     pointHtmlString +
     '</div>' +
     '</div>' +
+    driverBox +
     '<div style="line-height:28px;">' +
     '<div style="color:#fff;font-size:14px;">' +
     '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +

@@ -3,21 +3,28 @@
  * @Description: 运单处理
  * @Autor: zsf
  * @Date: 2024-06-14 11:23:32
- * @LastEditTime: 2024-06-17 14:51:50
+ * @LastEditTime: 2024-06-20 15:58:44
  */
 import React from 'react';
 import styles from './dataSummary.less';
 import CustomIcon from '@/utils/CustomIcon';
 import { Avatar, Space } from 'antd';
 
-export default function TransportNoHaddle() {
+export default function TransportNoHaddle(props: any) {
+  const { setShowPigTransport, showPigTransport } = props;
   return (
-    <div className={styles.transportNoHaddle}>
+    <div className={styles.transportNoHaddle} style={{ height: showPigTransport ? '100%' : 270 }}>
       <div className={styles.headerBoxWarp}>
         <div className={styles.boxIconWarp}></div>
         <div>运单处理</div>
-        <div className={styles.rightAction}>展开
-        <CustomIcon type="icon-zhankai" />
+        <div
+          className={styles.rightAction}
+          onClick={() => {
+            setShowPigTransport(() => !showPigTransport);
+          }}
+        >
+          {showPigTransport ? '收起' : '展开'}
+          <CustomIcon type="icon-zhankai" />
         </div>
       </div>
       <div className={styles.contentBox}>
@@ -56,7 +63,6 @@ export default function TransportNoHaddle() {
           </div>
         </div>
         <div className={styles.contentBoxBody}>
-          <BoxCard />
           <BoxCard />
           <BoxCard />
         </div>

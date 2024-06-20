@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-06-19 17:01:37
+ * @LastEditTime: 2024-06-20 16:59:01
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -28,6 +28,7 @@ import TopCard from '../components/TopCard';
 import TopCardPig from '../components/TopCardPig';
 import { useSubscribe, useUnsubscribe, usePublish } from '@/utils/pubsubHook';
 import { Col, Row, message } from 'antd';
+import CarToolTipBox from './CarToolTipBox';
 import {
   getRegionData,
   getCenterTop,
@@ -48,11 +49,9 @@ import CarFilterTag from './CarFilterTag';
 import CarTree from './CarTree';
 const Name_Space = 'globalDva';
 
-const geoCoordMap = {
-  安徽: [117.2461, 32.0361],
-  浙江: [120.498, 29.0918],
-  江西: [116.0156, 27.29],
-};
+const DEFAULT_CENTER = [98.2461, 33.0361];
+const ZOOM = 2;
+const zoomLZOOM_LEVEL = 6;
 const visiualRight = '4%';
 const visiualBottom = '35%';
 
@@ -85,6 +84,12 @@ function MapCharts(props: any) {
   } = props;
   const [currentAddress, setCurrentAddress] = useState('');
 
+  const [rateList, setRateList] = useState(0);
+  const [carToolXY, setCarToolXY] = useState({
+    left: 0,
+    top: 0,
+  });
+
   const [cardData, setCardData] = useState({
     cnt: 0, //总运单
     weightFeed: 0, //总货重-饲料
@@ -96,7 +101,6 @@ function MapCharts(props: any) {
   const [carListData, setCarListData] = useState([]); //地图车辆
   const [carListLoading, setCarListLoading] = useState(true); //地图车辆
   const [treeLoading, setTreeLoading] = useState(true);
-
   const [isShowMask, setIsShowMask] = useState(true); //是否展示遮罩层
 
   const [amapRouteSeries, setAmapRouteSeries] = useState([]); //amap图车辆轨迹数据
@@ -308,10 +312,9 @@ function MapCharts(props: any) {
     const plateCircleIndex = option.series.findIndex(
       (item: any) => item.name === 'plateNumberCircle',
     );
-    console.log(plateNumberIndex, '索引', plateCircleIndex);
 
-    // zoomLevel小于4  展示数字
-    if (zoomLevel < 4) {
+    // zoomLevel小于zoomLZOOM_LEVEL  展示数字
+    if (zoomLevel < zoomLZOOM_LEVEL) {
       if (plateCircleIndex > -1) {
         // 删除索引为plateNumberIndex的数据
         option.series[plateCircleIndex].data = new_carListData;
@@ -631,17 +634,20 @@ function MapCharts(props: any) {
         const carData = result.carData.data;
         const truckPlanData = result.truckPlanData.data;
         const speedRouteList = result.speedRouteList;
-        let defaultCenter = [116.363199, 39.780457];
+        let defaultCenter = DEFAULT_CENTER;
+        let zoom = ZOOM;
         if (Array.isArray(routeData) && routeData.length) {
           const centerPoint =
             Array.isArray(routeData) && routeData.length
               ? routeData[Math.floor(routeData.length / 2)]
               : '';
           // 路线中心点
-          defaultCenter = centerPoint ? centerPoint.coords[0] : [117.2461, 32.0361];
+          defaultCenter = centerPoint ? centerPoint.coords[0] : DEFAULT_CENTER;
+          zoom = 9;
         } else if (Array.isArray(carData) && carData.length) {
           // 车辆位置
           defaultCenter = carData[0].value;
+          zoom = 9;
         }
         const series = option.series;
         const carLineIndex = series.findIndex((item: any) => item.name === '车辆轨迹');
@@ -668,8 +674,10 @@ function MapCharts(props: any) {
             data: item.data,
           };
         });
+
         if (carLineIndex > -1) {
           option.geo[0].center = defaultCenter;
+          option.geo[0].zoom = zoom;
           option.series[carLineIndex].data = routeData;
           option.series[startPointIndex].data =
             Array.isArray(routeData) && routeData.length
@@ -694,6 +702,7 @@ function MapCharts(props: any) {
         }
 
         option.geo[0].center = defaultCenter;
+        option.geo[0].zoom = zoom;
         option.series.push(
           ...congestionLineData,
           {
@@ -712,6 +721,47 @@ function MapCharts(props: any) {
             },
             show: true,
             data: routeData,
+          },
+          {
+            name: '拥堵标记',
+            type: 'scatter', //饲料厂
+            coordinateSystem: 'geo',
+            symbolSize: 6,
+            hoverAnimation: true,
+            zlevel: 9,
+            itemStyle: {
+              color: '#FF0021',
+              opacity: 1, // 设置透明度为1（不透明）
+              borderColor: 'rgba(255,205, 0,0.3)',
+              borderWidth: 4,
+            },
+            label: {
+              show: true,
+              color: '#fff',
+              fontSize: 14,
+              backgroundColor: 'rgba(0, 25, 52, 0.7)',
+              borderRadius: 2,
+              padding: [3, 5],
+              offset: [0, -10],
+              formatter: (params: any) => {
+                let distance = params.data.distance || 0;
+                // 换算成公里并且保留整数
+                distance = Math.round(distance / 1000);
+                const speed = params.data.speed || 0;
+                let time = distance / speed; //h
+                // time换算成分钟
+                time = Math.round(time * 60);
+                if(!distance) return ''
+                return `${distance}公里 ${time}分钟`;
+              },
+            },
+            data: speedRouteList.map((item) => {
+              const coords = item.data[0].coords;
+              return {
+                ...item,
+                value: coords[0],
+              };
+            }),
           },
           {
             name: '导航路线',
@@ -811,7 +861,7 @@ function MapCharts(props: any) {
             data: carData,
           },
         );
-        console.log(option.series,'option')
+        console.log(option.series, 'option');
         myChart?.setOption({
           ...option,
         }); //绘图
@@ -840,7 +890,7 @@ function MapCharts(props: any) {
     myChart.on('geoRoam', function (params) {
       var zoomLevel = myChart.getOption().geo[0].zoom;
       var center = myChart.getOption().geo[0].center;
-      if (zoomLevel < 4) {
+      if (zoomLevel < zoomLZOOM_LEVEL) {
         setCarListPoint(carListData);
         setIsShowMask(true); //层级缩小 显示遮罩层
       } else {
@@ -865,7 +915,6 @@ function MapCharts(props: any) {
   }, [carListLoading]);
   const chartRef = useRef(null);
   const unsubscribe = useUnsubscribe();
-
   // 设置统一tooltip
   const setFormatterToolTip = (params: any) => {
     const { seriesName } = params;
@@ -923,8 +972,8 @@ function MapCharts(props: any) {
         {
           map: 'china',
           roam: true, //开启缩放和平移
-          zoom: 2, //视角缩放比例
-          center: [98.2461, 33.0361],
+          zoom: ZOOM, //视角缩放比例
+          center: DEFAULT_CENTER,
           label: {
             normal: {
               show: false,
@@ -1029,6 +1078,8 @@ function MapCharts(props: any) {
   };
   return (
     <div className={styles.screenContentCenter}>
+      {/* 暂时不做 */}
+      {/* {carToolXY.left ? <CarToolTipBox carToolXY={carToolXY} setCarToolXY={setCarToolXY} /> : ''} */}
       <CarTree
         onCloseLeft={onCloseLeft}
         isShowLeft={isShowLeft}
@@ -1062,18 +1113,20 @@ function MapCharts(props: any) {
       )}
 
       {isShowMask ? <div className={styles.contentMask}></div> : ''}
-      <Row
-        className={styles.factorySelect}
-        onClick={() => {
-          setAddressModalVisible(true);
-        }}
-      >
-        <Col span={22}>{currentAddress}</Col>
-        <Col span={2}>
-          {currentAddress ? <CloseCircleOutlined onClick={handleClear} /> : <DownOutlined />}
-        </Col>
-      </Row>
-      <CarFilterTag handleFilterCarList={handleFilterCarList} />
+      <div className={showTop ? styles.mapActionWarp : styles.mapActionWarpTop}>
+        <Row
+          className={styles.factorySelect}
+          onClick={() => {
+            setAddressModalVisible(true);
+          }}
+        >
+          <Col span={22}>{currentAddress}</Col>
+          <Col span={2}>
+            {currentAddress ? <CloseCircleOutlined onClick={handleClear} /> : <DownOutlined />}
+          </Col>
+        </Row>
+        <CarFilterTag handleFilterCarList={handleFilterCarList} />
+      </div>
 
       <div className={styles.mapChartsContainer} ref={chartRef}></div>
       <div className={styles.contentTop2} style={{ display: showTop ? 'flex' : 'none' }}>

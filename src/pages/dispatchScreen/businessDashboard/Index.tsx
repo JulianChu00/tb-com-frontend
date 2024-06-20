@@ -105,15 +105,7 @@ export default function Index() {
   const handleGoBusiness = () => {
     openNewRoute('/#/statistics/dataSummary');
   };
-  // 过滤车辆类型
-  const handleFilterCarList = (type: string) => {
-    setCarListLoading(true);
-    const data = carListData.filter((item: any) => type.indexOf(item.order_type) > -1);
-    setCarListData(data);
-    setTimeout(() => {
-      setCarListLoading(false);
-    }, 1000);
-  };
+
 
   // 地图
   const mapChartsProps = {
@@ -139,7 +131,7 @@ export default function Index() {
     setShowTop,
   };
   return (
-    <div className={styles.screenWarp} id="fullScreenID">
+    <div className={styles.screenWarp} id="fullScreenID"  style={{ backgroundImage: `url(${IMAGE_PATH}/screen/screenBg.jpg)` }}>
       <div
         className={styles.screenWarpHeader}
         style={{ backgroundImage: `url(${IMAGE_PATH}/screen/header.png)` }}

@@ -3,7 +3,7 @@
  * @Description:业务数据汇总
  * @Autor: zsf
  * @Date: 2024-06-14 09:30:46
- * @LastEditTime: 2024-06-17 10:11:44
+ * @LastEditTime: 2024-06-20 13:22:20
  */
 import React, { useState } from 'react';
 import styles from './dataSummary.less';
@@ -33,6 +33,7 @@ export default function DataSummaryIndex(props: any) {
   const [isOpenDatePanel, setIsOpenDatePanel] = useState(false); //日期面板是否开启
   const [refreshFlag, setRefreshFlag] = useState(0); //刷新时间戳标记
   const [activeTab, setActiveTab] = useState(''); //默认选中面板
+  const [showPigTransport, setShowPigTransport] = useState(false); //默认展示猪场运输
 
   // 切换日期
   const handleChangeDate = (date: any, dateString: any) => {
@@ -48,7 +49,7 @@ export default function DataSummaryIndex(props: any) {
     setRefreshFlag(time);
   };
   return (
-    <div className={styles.dataSummaryIndex}>
+    <div className={styles.dataSummaryIndex}  style={{ backgroundImage: `url(${IMAGE_PATH}/screen/screenBg.jpg)` }}>
       <div
         className={styles.screenWarpHeader}
         style={{ backgroundImage: `url(${IMAGE_PATH}/screen/header.png)` }}
@@ -105,12 +106,20 @@ export default function DataSummaryIndex(props: any) {
         <div className={styles.dataSummaryTopWarp}>
           <PigTransport />
           <div className={styles.rightWarp}>
-            <Operation
-              refreshFlag={refreshFlag}
-              dateRange={dateRange}
-              isOpenDatePanel={isOpenDatePanel}
+            {showPigTransport ? (
+              ''
+            ) : (
+              <Operation
+                refreshFlag={refreshFlag}
+                dateRange={dateRange}
+                isOpenDatePanel={isOpenDatePanel}
+              />
+            )}
+
+            <TransportNoHaddle
+              setShowPigTransport={setShowPigTransport}
+              showPigTransport={showPigTransport}
             />
-            <TransportNoHaddle />
           </div>
         </div>
         <TableGroup

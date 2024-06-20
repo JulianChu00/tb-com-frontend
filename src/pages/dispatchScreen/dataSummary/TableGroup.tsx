@@ -3,7 +3,8 @@ import styles from './dataSummary.less';
 import { Input, Table } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
 import moment from 'moment';
-import { getGpsAlarm } from '@/services/Screen';
+import { getGpsAlarm, getPigTransportList } from '@/services/Screen';
+import { openNewRoute } from '@/utils/utils';
 const dataSource = [
   {
     key: '1',
@@ -52,56 +53,86 @@ export default function TableGroup(props: any) {
   const { refreshFlag, dateRange, isOpenDatePanel } = props;
   const [warnDataSource, setWarnDataSource] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [plateNumber, setPlateNumber] = useState('');
+  const [transportPage, setTransportPage] = useState({
+    pageNum: 1,
+    pageSize: 6,
+  });
+  const [warnPage, setWarnPage] = useState({
+    pageNum: 1,
+    pageSize: 6,
+  });
+  const [transportDataSource, setTransportDataSource] = useState([]);
+  const [transportTotal, setTransportTotal] = useState(0);
+  const [warnTotal, setWarnTotal] = useState(0);
+  const [transportLoading, setTransportLoading] = useState(true);
+
   const columnsTransport = [
     {
       title: '序号',
       dataIndex: 'name',
       key: 'name',
-      width: '5%',
+      width: 50,
       render: (text: string, record: any, index: number) => {
         return <span>{index + 1}</span>;
       },
     },
+
+    {
+      title: '车牌号',
+      dataIndex: 'car_no',
+      key: 'car_no',
+      width: '10%',
+    },
     {
       title: '时间',
-      dataIndex: 'name',
-      key: 'name',
+      dataIndex: 'create_time',
+      key: 'create_time',
       width: '10%',
     },
     {
       title: '猪只类型',
-      dataIndex: 'name',
-      key: 'name',
+      dataIndex: 'goods_type',
+      key: 'goods_type',
       width: '10%',
     },
     {
       title: '货量(吨)',
-      dataIndex: 'name',
-      key: 'name',
+      dataIndex: 'goods_avg_weight',
+      key: 'goods_avg_weight',
       width: '10%',
     },
     {
       title: '头数',
-      dataIndex: 'name',
-      key: 'name',
+      dataIndex: 'goods_number',
+      key: 'goods_number',
       width: '10%',
     },
     {
+      title: '满载率',
+      dataIndex: 'load_radio',
+      key: 'load_radio',
+      width: '10%',
+      render: (text: number) => {
+        return <span>{text ? `${text.toFixed(2)}%` : ''}</span>;
+      },
+    },
+    {
       title: '客户姓名',
-      dataIndex: 'name',
-      key: 'name',
+      dataIndex: 'unloading_point_contact',
+      key: 'unloading_point_contact',
       width: '10%',
     },
     {
       title: '配送地址',
-      dataIndex: 'name',
-      key: 'name',
-      width: '35%',
+      dataIndex: 'unloading_place',
+      key: 'unloading_place',
+      width: '15%',
     },
     {
       title: '当前状态',
-      dataIndex: 'name',
-      key: 'name',
+      dataIndex: 'status_desc',
+      key: 'status_desc',
       width: '5%',
     },
     {
@@ -110,10 +141,21 @@ export default function TableGroup(props: any) {
       key: 'name',
       width: '5%',
 
-      render: (record: any, index: number) => {
+      render: (text: string, record: any, index: number) => {
+        const { transport_order_no } = record;
         return (
           <div className={styles.actionWarp}>
-            <span>详情</span>
+            {transport_order_no ? (
+              <span
+                onClick={() => {
+                  handleGoTransDetail(transport_order_no);
+                }}
+              >
+                详情
+              </span>
+            ) : (
+              ''
+            )}
           </div>
         );
       },
@@ -128,6 +170,11 @@ export default function TableGroup(props: any) {
       render: (text: string, record: any, index: number) => {
         return <span>{index + 1}</span>;
       },
+    },
+    {
+      title: '车牌号',
+      dataIndex: 'vehicleNo',
+      key: 'vehicleNo',
     },
     {
       title: '预警开始时间',
@@ -163,8 +210,8 @@ export default function TableGroup(props: any) {
       title: '操作',
       dataIndex: 'name',
       key: 'name',
-      render: (record: any, index: number) => {
-        const { webShareUrl } = record;
+      render: (text: string, record: any) => {
+        const webShareUrl = record.webShareUrl || '';
 
         return (
           <div className={styles.actionWarp}>
@@ -230,38 +277,71 @@ export default function TableGroup(props: any) {
   const handleGoDetail = (url: string) => {
     window.open(url);
   };
-  const queryData = () => {
+  const handleGoTransDetail = (transportNo: string) => {
+    openNewRoute(
+      `/#/logistics/transportOrder/transportOrderDetail?transportOrderNo=${transportNo}&from=transportOrder`,
+    );
+  };
+  const queryData = (pageObj: any) => {
     setLoading(true);
     const params = {
-      limitSize: 20,
+      ...pageObj,
+      plateNumber,
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
     };
     getGpsAlarm({ ...params }).then((res: any) => {
       if (res.code === 200) {
-        setWarnDataSource(res.data);
+        setWarnTotal(res.total);
+        setWarnDataSource(res.rows);
         setLoading(false);
       } else {
         setWarnDataSource([]);
+        setWarnTotal(0);
         setLoading(false);
+      }
+    });
+  };
+  const queryPigTransportList = (pageObj: any) => {
+    setTransportLoading(true);
+    getPigTransportList({
+      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
+      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      plateNumber,
+      ...pageObj,
+    }).then((res: any) => {
+      if (res.code === 200) {
+        setTransportDataSource(res.rows);
+        setTransportTotal(res.total);
+        setTransportLoading(false);
+      } else {
+        setTransportDataSource([]);
+        setTransportLoading(false);
+        setTransportTotal(0);
       }
     });
   };
   useEffect(() => {
     if (!isOpenDatePanel || refreshFlag) {
-      queryData();
+      handleSearchCar();
     }
   }, [refreshFlag, dateRange, isOpenDatePanel]);
-  const handleSearchCar = (e: any) => console.log(e);
+  const handleSearchCar = () => {
+    queryData(warnPage);
+    queryPigTransportList(transportPage);
+  };
+  const handleOnchange = (e: any) => {
+    setPlateNumber(e.target.value);
+  };
   return (
     <div className={styles.dataSummaryBottomWarp}>
       <div className={styles.searchWarp}>
         <Input
           placeholder="请输入你想查询的车牌号"
           className={styles.searchInput}
-          onChange={handleSearchCar}
+          onChange={handleOnchange}
         />
-        <SearchOutlined className={styles.searchBtn} />
+        <SearchOutlined className={styles.searchBtn} onClick={handleSearchCar} />
       </div>
       <div className={styles.tableHeader}>
         <div>运输单</div>
@@ -270,11 +350,30 @@ export default function TableGroup(props: any) {
         </div> */}
       </div>
       <Table
-        dataSource={dataSource}
+        dataSource={transportDataSource}
         columns={columnsTransport}
         className={styles.warnTableWarp}
         size="small"
         bordered
+        loading={transportLoading}
+        pagination={{
+          total: transportTotal,
+          current: transportPage.pageNum,
+          pageSize: transportPage.pageSize,
+
+          showSizeChanger: false,
+          showTotal: () => `共${transportTotal}条`,
+          onChange: (page, pageSize) => {
+            setTransportPage({
+              pageNum: page,
+              pageSize: pageSize,
+            });
+            queryPigTransportList({
+              pageNum: page,
+              pageSize: pageSize,
+            });
+          },
+        }}
       />
       <div className={styles.tableHeader}>预警</div>
       <Table
@@ -283,6 +382,24 @@ export default function TableGroup(props: any) {
         className={styles.warnTableWarp}
         size="small"
         bordered
+        loading={loading}
+        pagination={{
+          total: warnTotal,
+          current: warnPage.pageNum,
+          showSizeChanger: false,
+          pageSize: warnPage.pageSize,
+          showTotal: () => `共${warnTotal}条`,
+          onChange: (page, pageSize) => {
+            setWarnPage({
+              pageNum: page,
+              pageSize: pageSize,
+            });
+            queryData({
+              pageNum: page,
+              pageSize: pageSize,
+            });
+          },
+        }}
       />
       <div className={styles.tableHeader}>GPS上报</div>
       <Table

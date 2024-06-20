@@ -151,6 +151,7 @@
         color: #93d3ff;
         font-size: 16px;
         font-family: PingFang SC;
+        cursor: pointer;
       }
       .leftWarpDate {
         position: absolute;
@@ -473,6 +474,7 @@
             )
             1;
           filter: blur(0px);
+          transition: all 0.3s;
           .px2vw(width, 520);
           .contentBox {
             display: flex;
@@ -534,12 +536,11 @@
               display: flex;
               flex-wrap: wrap;
               justify-content: space-between;
-              height: calc(100% - @billHeaderHeight);
               overflow: hidden;
               .boxBodyCard {
                 position: relative;
                 width: calc((100% - 5px) / 2);
-                height: 100%;
+                height: 100px;
                 margin-bottom: 10px;
                 background: rgba(0, 99, 205, 0.1);
                 border: 1px solid #006eb2;
@@ -698,7 +699,9 @@
       }
       .warnTableWarp {
         .px2vw(left, 350);
-
+        :global(.ant-empty-description) {
+          color: #fff;
+        }
         :global(.ant-pagination) {
           margin: 5px 0 0 0;
           color: #fff;
@@ -718,6 +721,9 @@
             .ant-pagination-item-link) {
           color: #00c8ff;
           border-color: #00c8ff !important;
+        }
+        :global(.ant-pagination-item-ellipsis) {
+          color: #00c8ff;
         }
         :global(.ant-pagination-item a) {
           color: #00c8ff;

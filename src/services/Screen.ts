@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-27 08:09:29
- * @LastEditTime: 2024-06-19 15:10:12
+ * @LastEditTime: 2024-06-20 13:45:08
  */
 import { apiPost, apiGet } from '@/utils/axiosFn';
 // 数据监控平台接口-全国
@@ -27,6 +27,11 @@ export const getWayBillMileageWeigh = async (params: any) => {
   // /logistics/bigPlatform/getTencentRoutePlanning
   // return await apiGet(`/logistics/bigPlatform/getDrivingRoutePlanning`, params);
   return await apiGet(`/logistics/bigPlatform/getWayBillMileageWeigh`, params);
+};
+// 数据监控平台接口--车辆导航轨迹
+export const getTencentRoutePlanning = async (params: any) => {
+  // /logistics/bigPlatform/getTencentRoutePlanning
+  return await apiGet(`/logistics/bigPlatform/getTencentRoutePlanning`, params);
 };
 // 数据监控平台接口--班次/路线
 export const getRouteClassesStatistics = async (params: any) => {
@@ -161,4 +166,9 @@ export const getPigTransportMonthStatistics = async (params: any) => {
 export const getPigTransportMonthByGoodsType = async (params: any) => {
   return await apiGet(`/logistics/bigPlatformPig/getPigTransportMonthByGoodsType`, params);
 };
+// 猪只运输汇总-运输单
+export const getPigTransportList = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformPig/getPigTransportList`, params);
+};
+
 
