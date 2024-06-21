@@ -2,7 +2,7 @@ import React, { useRef, useEffect } from 'react';
 import * as echarts from 'echarts'; //全局引入 ，可按需引入
 
 import 'echarts-extension-amap';
-import styles from './index.less';
+import styles from './amapChart.less';
 import { IMAGE_PATH } from '@/utils/common';
 import {
   getLineData,
@@ -11,6 +11,7 @@ import {
   vehicleTooltip,
   mapLegendMap,
   feedTooltip,
+  plateNumberObj,
 } from './common';
 import { getWayBillByBreedingUnit, getWayBillByFeedFactory } from '@/services/Screen';
 import moment from 'moment';
@@ -331,21 +332,8 @@ function AmapCharts(props: any) {
           coordinateSystem: 'amap',
           hoverAnimation: true,
           zlevel: 1,
-          itemStyle: {
-            opacity: 1, // 设置透明度为1（不透明）
-          },
-          label: {
-            show: true,
-            color: '#fff',
-            fontSize: 14,
-            backgroundColor: 'rgba(0, 25, 52, 0.7)',
-            borderRadius: 2,
-            padding: [3, 5],
-            formatter: (params: any) => {
-              return params.name;
-            },
-          },
           data: carList,
+          ...plateNumberObj,
         },
       ],
     };

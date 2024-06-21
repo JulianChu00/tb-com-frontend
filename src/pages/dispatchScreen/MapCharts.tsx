@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-06-07 09:33:40
+ * @LastEditTime: 2024-06-18 17:40:07
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -19,13 +19,15 @@ import {
   setLinesData,
   feedTooltip,
   mapLegendMap,
+  plateNumberObj,
 } from './common';
 import moment from 'moment';
 import styles from './index.less';
 import TopCard from './components/TopCard';
+import TopCardPig from './components/TopCardPig';
 import CarNodeData from './CarNodeData';
 import { useSubscribe, useUnsubscribe, usePublish } from '@/utils/pubsubHook';
-import { message } from 'antd';
+import { Col, Row, message } from 'antd';
 import {
   getRegionData,
   getCenterTop,
@@ -37,6 +39,9 @@ import {
 } from '@/services/Screen';
 import AmapCharts from './AmapCharts';
 import classNames from 'classnames';
+import WarnTable from './components/WarnTable';
+import { DownOutlined } from '@ant-design/icons';
+import AddressModal from './components/AddressModal';
 const Name_Space = 'globalDva';
 
 const geoCoordMap = {
@@ -44,6 +49,8 @@ const geoCoordMap = {
   浙江: [120.498, 29.0918],
   江西: [116.0156, 27.29],
 };
+const visiualRight = '4%';
+const visiualBottom = '35%';
 
 const convertData = (data) => {
   var res = [];
@@ -83,6 +90,7 @@ function MapCharts(props: any) {
     AMapParams,
     refreshFlag,
     isFullscreen,
+    isManager,
   } = props;
   const [cardData, setCardData] = useState({
     cnt: 0, //总运单
@@ -90,6 +98,7 @@ function MapCharts(props: any) {
     mileage: 0, //总里程
   });
   const [amapRouteSeries, setAmapRouteSeries] = useState([]); //amap图车辆轨迹数据
+  const [addressModalVisible, setAddressModalVisible] = useState(false); //选择大区
   const [amapCarSeries, setAmapCarSeries] = useState([]); //amap图车辆实时点数据
   const [feedFactory, setFeedFactory] = useState([]); //饲料厂数据
   const [pigFactory, setPigFactory] = useState([]); //养殖场数据
@@ -297,25 +306,10 @@ function MapCharts(props: any) {
           name: 'plateNumber',
           type: 'scatter', //猪场
           coordinateSystem: 'geo',
-          // symbolSize: 6,
-          // symbol: `image://${IMAGE_PATH}/screen/cheliang.png`, // 自定义散点样式
-          // symbolSize: [30, 30], // 散点大小
           hoverAnimation: true,
           zlevel: 6,
-          label: {
-            show: true,
-            color: '#fff',
-            fontSize: 14,
-            borderWidth: 0,
-            backgroundColor: 'rgba(0, 25, 52, 0.8)',
-            borderRadius: 2,
-            padding: [4, 5],
-            // offset: [53, 0],
-            formatter: (params: any) => {
-              return params.name;
-            },
-          },
           data: dataList,
+          ...plateNumberObj,
         },
       ],
     };
@@ -590,8 +584,8 @@ function MapCharts(props: any) {
       ...option,
       visualMap: {
         ...option.visualMap,
-        right: '26%',
-        bottom: isFullscreen ? '8%' : '25%',
+        right: isManager ? visiualRight : '26%',
+        bottom: isFullscreen ? '8%' : isManager ? visiualBottom : '25%',
       },
     };
     option = new_option;
@@ -654,8 +648,8 @@ function MapCharts(props: any) {
         show: true,
         min: 0,
         max: 1370,
-        right: '26%',
-        bottom: '25%',
+        right: isManager ? visiualRight : '26%',
+        bottom: isManager ? visiualBottom : '25%',
         calculable: true,
         seriesIndex: [0],
         inRange: {
@@ -670,7 +664,7 @@ function MapCharts(props: any) {
           map: 'china',
           roam: true, //开启缩放和平移
           zoom: 2, //视角缩放比例
-          center: [110.2461, 32.0361],
+          center: isManager ? [98.2461, 33.0361] : [110.2461, 32.0361],
           label: {
             normal: {
               show: false,
@@ -784,8 +778,13 @@ function MapCharts(props: any) {
       upDateCarList(new_anbormalCarList);
     }
   };
+  const addressModalProps = {
+    addressModalVisible,
+    setAddressModalVisible,
+  };
   return (
     <div className={styles.screenContentCenter}>
+      {addressModalVisible ? <AddressModal {...addressModalProps} /> : ''}
       {isAmapVisible ? (
         <div className={styles.mapBackBtn} onClick={handleBack}>
           返回
@@ -809,33 +808,43 @@ function MapCharts(props: any) {
       )}
 
       <div className={styles.mapChartsContainer} ref={chartRef}></div>
-      <div className={styles.contentTop}>
-        <TopCard title="总运单" number={cardData.cnt || 0} icon="icon01_zyd.png" color="#EFB440" />
+      <div className={isManager ? styles.contentTop2 : styles.contentTop}>
         <TopCard
+          isManager={isManager}
+          title="总运单"
+          number={cardData.cnt || 0}
+          icon="icon01_zyd.png"
+          color="#EFB440"
+        />
+        <TopCard
+          isManager={isManager}
           title="总里程(KM)"
           number={cardData.mileage || 0}
           icon="icon02_zlc.png"
           color="#11E2E2"
         />
-        <TopCard
-          title="总货量(吨)"
-          number={cardData.weight || 0}
-          icon="icon03_zhl.png"
-          color="#FF7647"
-        />
+        {isManager ? (
+          <>
+            <TopCardPig icon="zts.png" color="#EFB440" number={1234} />
+            <TopCard
+              isManager={isManager}
+              title="总货量_饲料(吨)"
+              number={cardData.weight || 0}
+              icon="icon03_zhl.png"
+              color="#EFB440"
+            />
+          </>
+        ) : (
+          <TopCard
+            isManager={isManager}
+            title="总货量(吨)"
+            number={cardData.weight || 0}
+            icon="icon03_zhl.png"
+            color="#FF7647"
+          />
+        )}
       </div>
-      {/* 饲料厂选择 -5月9日暂时去掉*/}
-      {/* <Row
-        className={styles.factorySelect}
-        onClick={() => {
-          setAddressModalVisible(true);
-        }}
-      >
-        <Col span={22}>蚌埠饲料一场</Col>
-        <Col span={2}>
-          <DownOutlined />
-        </Col>
-      </Row> */}
+     
       {/* 图例 */}
       <div
         className={classNames({
@@ -843,6 +852,7 @@ function MapCharts(props: any) {
           [styles.mapLegendWarp1]: isShowLeft,
           [styles.mapLegendWarp2]: !isShowLeft,
           [styles.mapLegendWarp3]: !isShowBottom,
+          [styles.mapLegendWarp4]: isManager,
         })}
         style={{ color: isAmapVisible ? '#000' : '#fff' }}
       >
@@ -869,34 +879,43 @@ function MapCharts(props: any) {
         </div>
       </div>
       {/* 地图猪场 饲料厂 车辆图例  */}
-      <div
-        className={classNames({
-          [styles.carLegendWarp]: true,
-          [styles.carLegendWarp1]: isShowRight,
-          [styles.carLegendWarp2]: !isShowRight,
-          [styles.carLegendWarp3]: !isShowBottom,
-        })}
-      >
-        {mapLegendMap.map((item) => {
-          return (
-            <div
-              className={styles.legendRow}
-              onClick={() => {
-                handleClickLegend(item.key);
-              }}
-            >
-              <img src={item.key === filterBiztype ? item.iconSelect : item.icon} />
-            </div>
-          );
-        })}
-      </div>
-      <CarNodeData
-        isShowBottom={isShowBottom}
-        dateRange={dateRange}
-        onCloseBottom={onCloseBottom}
-        isOpenDatePanel={isOpenDatePanel}
-        refreshFlag={refreshFlag}
-      />
+      {isManager ? (
+        ''
+      ) : (
+        <div
+          className={classNames({
+            [styles.carLegendWarp]: true,
+            [styles.carLegendWarp1]: isShowRight,
+            [styles.carLegendWarp2]: !isShowRight,
+            [styles.carLegendWarp3]: !isShowBottom,
+          })}
+        >
+          {mapLegendMap.map((item) => {
+            return (
+              <div
+                className={styles.legendRow}
+                onClick={() => {
+                  handleClickLegend(item.key);
+                }}
+              >
+                <img src={item.key === filterBiztype ? item.iconSelect : item.icon} />
+              </div>
+            );
+          })}
+        </div>
+      )}
+      {isManager ? (
+        <WarnTable />
+      ) : (
+        <CarNodeData
+          isShowBottom={isShowBottom}
+          dateRange={dateRange}
+          onCloseBottom={onCloseBottom}
+          isOpenDatePanel={isOpenDatePanel}
+          refreshFlag={refreshFlag}
+        />
+      )}
+
       {/* 底部节点车辆数据 */}
       {isShowBottom ? (
         ''

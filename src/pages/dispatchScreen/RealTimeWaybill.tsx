@@ -3,7 +3,7 @@
  * @Description:实时运单数据
  * @Autor: zsf
  * @Date: 2024-04-22 13:56:51
- * @LastEditTime: 2024-06-05 16:20:25
+ * @LastEditTime: 2024-06-21 14:55:31
  */
 import React, { useRef, useState, useEffect } from 'react';
 import BoxHeader from './components/BoxHeader';
@@ -13,7 +13,7 @@ import styles1 from '@/pages/commonStyle.less';
 import { IMAGE_PATH } from '@/utils/common';
 import { Space, message } from 'antd';
 import { usePublish, useSubscribe, useUnsubscribe } from '@/utils/pubsubHook';
-import { getRealTimeWayBill, getTruckRoutePlanning, getCarLocationList } from '@/services/Screen';
+import { getRealTimeWayBill, getWayBillMileageWeigh, getCarLocationList } from '@/services/Screen';
 import moment from 'moment';
 import { Loading } from '@/components/Loading';
 import classNames from 'classnames';
@@ -236,7 +236,7 @@ function DataCont(props: any) {
       message.error('起止地点不能为空');
       return;
     }
-    let resData = await getTruckRoutePlanning({
+    let resData = await getWayBillMileageWeigh({
       transportOrderNo: item.transportOrderNo,
       startPoint: item.startPoint,
       endPoint: item.endPoint,

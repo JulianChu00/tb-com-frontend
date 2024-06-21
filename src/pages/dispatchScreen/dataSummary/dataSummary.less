@@ -1,0 +1,882 @@
+@import url(../../../global.less);
+@import url(../../commonStyle.less);
+@headerHeight: (80/1080) * 100vh;
+@boxHeaderHeight: (40/1080) * 100vh;
+@billHeaderHeight: (110/1080) * 100vh;
+
+::-webkit-scrollbar {
+  display: none;
+}
+::-webkit-scrollbar-thumb {
+  background: #0052d9;
+  border-radius: 3px;
+  -webkit-box-shadow: inset 0 0 5px #0052d9;
+}
+::-webkit-scrollbar-track {
+  background: #003c82;
+  border-radius: 3px;
+  -webkit-box-shadow: inset 0 0 5px #003c82;
+}
+.dataSummaryIndex {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  background-color: #001b4c;
+  background-image: url(../../../assets/images/screenBg.jpg);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
+  .screenWarpHeader {
+    position: relative;
+    width: 100%;
+    // .px2vh(height, 80);
+    height: @headerHeight;
+    background-image: url(../../../assets/images/header.png);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 100% 100%;
+    .headerCenter {
+      position: absolute;
+      left: 50%;
+      height: 100%;
+      cursor: pointer;
+      .px2vw(width, 600);
+      .px2vw(margin-left, -300);
+    }
+    .headerLeftWarp {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      color: #fff;
+      .px2vh(top, 35);
+      .px2vw(left, 20);
+      .currentDate {
+        .px2font(16);
+      }
+      .leftWarpDate {
+        .px2vw(margin-left, 20);
+        .px2vw(margin-right, 20);
+
+        :global(.ant-picker) {
+          box-sizing: border-box;
+          background: rgba(0, 60, 130, 0.8);
+          border: 1px solid #0052d9;
+        }
+        :global(.ant-picker-suffix) {
+          color: #0fc2ff;
+        }
+        :global(.ant-picker-separator) {
+          color: #0fc2ff;
+        }
+        :global(.ant-picker-input > input) {
+          color: #0fc2ff;
+        }
+      }
+      .leftRefreshIcon {
+        .px2vw(width, 24);
+        .px2vw(height, 24);
+        color: #2babf9;
+        text-align: center;
+        border: 1px solid #2babf9;
+        border-radius: 50%;
+        cursor: pointer;
+      }
+    }
+    .headerRightWarp {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      color: #fff;
+      .px2vh(top, 35);
+      .px2vw(right, 36);
+      .px2vw(width, 540);
+      .rightBoxItem {
+        .px2font(22);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        background-repeat: no-repeat;
+        background-position: center;
+        background-size: 100% 100%;
+        border: 1px solid #08b1ff;
+        cursor: pointer;
+        .px2vw(width, 140);
+        .px2vh(height, 42);
+      }
+    }
+    .fullScreenIcon {
+      position: absolute;
+      top: @boxHeaderHeight;
+      right: 10px;
+      color: #08b1ff;
+      font-size: 18px;
+    }
+  }
+  .dataSummaryContent {
+    position: absolute;
+    top: @headerHeight;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    overflow-y: auto;
+    .px2vw(padding, 20);
+    .headerBoxWarp {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      color: #fff;
+      background: linear-gradient(
+        90deg,
+        rgba(30, 191, 255, 0.3) 0%,
+        rgba(51, 111, 192, 0.2617) 49%,
+        rgba(4, 24, 61, 0.06) 99%
+      );
+      .px2vh(height, 40);
+      .px2font(18);
+      .boxIconWarp {
+        .px2vw(width, 4);
+        .px2vh(height, 20);
+        margin-right: 8px;
+        background: #00aeff;
+      }
+      .rightAction {
+        position: absolute;
+        right: 5px;
+        color: #93d3ff;
+        font-size: 16px;
+        font-family: PingFang SC;
+        cursor: pointer;
+      }
+      .leftWarpDate {
+        position: absolute;
+        right: 5px;
+        display: flex;
+        justify-content: space-around;
+        .px2vw(width, 240);
+        .exportBtn {
+          width: 64px;
+          height: 32px;
+          color: #fff;
+          line-height: 32px;
+          text-align: center;
+          background: #005eff;
+          border-radius: 4px;
+        }
+        :global(.ant-picker) {
+          box-sizing: border-box;
+          background: rgba(0, 60, 130, 0.8);
+          border: 1px solid #0052d9;
+        }
+        :global(.ant-picker-suffix) {
+          color: #0fc2ff;
+        }
+        :global(.ant-picker-separator) {
+          color: #0fc2ff;
+        }
+        :global(.ant-picker-input > input) {
+          color: #0fc2ff;
+        }
+      }
+    }
+    .dataSummaryTopWarp {
+      display: flex;
+      justify-content: space-between;
+      height: 600px;
+      .pigTransportWarp {
+        .px2vw(width, 1340);
+
+        box-sizing: border-box;
+        height: 100%;
+        background: rgba(7, 39, 95, 0.8);
+        border: 1px solid;
+        border-image: linear-gradient(
+            270deg,
+            rgba(0, 219, 255, 0.3) 0%,
+            #00dbff 49%,
+            rgba(0, 218, 255, 0.3) 100%
+          )
+          1;
+
+        .tableWarp {
+          position: relative;
+          display: flex;
+          align-items: center;
+          height: calc(100% - @boxHeaderHeight);
+          .px2vw(padding-left, 20);
+          .px2vw(padding-right, 20);
+          .px2vh(padding-top, 23);
+          .px2vh(padding-bottom, 23);
+
+          .leftTableBox {
+            .px2vw(width, 500);
+            .tableHeader {
+              height: 70px;
+              background: #0062b5;
+              border: 1px solid #007bff;
+              border-right: none;
+              & > div {
+                float: left;
+                height: 100%;
+                color: #fff;
+                line-height: 70px;
+                text-indent: 12px;
+                border-right: 1px solid #007bff;
+              }
+              .lastTd {
+                width: calc((100% / 7) * 3);
+                line-height: 35px;
+                .lastTop {
+                  height: 35px;
+                  text-align: center;
+                  border-bottom: 1px solid #007bff;
+                }
+                .lastBottom {
+                  display: flex;
+                  height: 35px;
+                }
+                .lastBottom :not(:last-child) {
+                  border-right: 1px solid #007bff;
+                }
+              }
+            }
+            .tableTr {
+              height: 80px;
+              border: 1px solid #007bff;
+              border-right: none;
+              cursor: pointer;
+              .tableTd {
+                float: left;
+                width: calc(100% / 6);
+                height: 100%;
+                line-height: 70px;
+                text-indent: 12px;
+                border-right: 1px solid #007bff;
+              }
+              .tableTdActive {
+                border-left: 3px solid #00d4ff;
+              }
+              .tableAction {
+                color: #00c1ff;
+                cursor: pointer;
+              }
+              .tableActionActive {
+                color: #fff;
+                cursor: pointer;
+              }
+            }
+            .tableTrActive {
+              background: #0044ff;
+            }
+          }
+          .middleBox {
+            .px2vw(width, 100);
+
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 50%;
+            text-align: center;
+            .middleImg {
+              .px2vw(width, 45);
+              .px2vh(height, 186);
+              .px2vw(margin-left, -22);
+              .px2vh( margin-top, -93);
+              position: absolute;
+              top: 50%;
+              left: 50%;
+              & > img {
+                width: 100%;
+                height: 100%;
+              }
+            }
+            .middleText {
+              z-index: 1;
+              height: 100px;
+              padding-right: 7px;
+              color: #fff;
+              text-align-last: justify;
+              -webkit-writing-mode: vertical-rl;
+              -ms-writing-mode: tb-rl;
+              writing-mode: vertical-rl;
+            }
+          }
+          .rightTableBox {
+            .px2vw(width, 680);
+            height: 100%;
+            .tableHeader {
+              height: 60px;
+              background: linear-gradient(180deg, rgba(0, 98, 181, 0) -24%, #0062b5 98%);
+              border: 1.77px solid #007bff;
+              border-right: none;
+              .theadTd {
+                float: left;
+                width: 20%;
+                height: 100%;
+                color: #fff;
+                line-height: 60px;
+                text-indent: 12px;
+                border-right: 1px solid #007bff;
+              }
+              .firstTd {
+                text-align: center;
+                text-indent: 0;
+              }
+              .lastTd {
+                float: left;
+                width: 30%;
+                height: 100%;
+                color: #fff;
+                line-height: 30px;
+                text-indent: 12px;
+                border-right: 1px solid #007bff;
+
+                .lastTop {
+                  height: 30px;
+                  text-align: center;
+                  border-bottom: 1px solid #007bff;
+                }
+                .lastBottom {
+                  display: flex;
+                  height: 30px;
+                }
+                .lastBottom :not(:last-child) {
+                  border-right: 1px solid #007bff;
+                }
+              }
+            }
+            .tableBody {
+              .px2vh(height, 500);
+              overflow-y: auto;
+              .tableTr {
+                height: 40px;
+                border: 1px solid #007bff;
+                border-right: none;
+                cursor: pointer;
+                .tableTd {
+                  float: left;
+                  width: 20%;
+                  height: 100%;
+                  line-height: 40px;
+                  text-indent: 12px;
+                  border-right: 1px solid #007bff;
+                }
+                .firstTd {
+                  text-align: center;
+                  text-indent: 0;
+                }
+                .tableAction {
+                  color: #00c1ff;
+                  cursor: pointer;
+                }
+              }
+            }
+          }
+        }
+      }
+      .rightWarp {
+        .px2vw(width, 520);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        // 实时运单数据
+        .realTimeBill {
+          box-sizing: border-box;
+          height: calc(100% - 290px);
+          background: rgba(11, 45, 105, 0.6);
+          border: 1px solid #094a9f;
+          border-image: linear-gradient(
+              270deg,
+              rgba(0, 219, 255, 0.3) 0%,
+              #00dbff 49%,
+              rgba(0, 218, 255, 0.3) 100%
+            )
+            1;
+          filter: blur(0px);
+          .px2vw(width, 520);
+          .realTimeBillContent {
+            width: 100%;
+            height: calc(100% - @boxHeaderHeight);
+            text-align: center;
+
+            .realTimeBillTableHeader {
+              display: flex;
+              justify-content: space-between;
+              height: 30px;
+              color: #ecd248;
+              line-height: 30px;
+              text-align: left;
+              border-bottom: 1px dashed #4d98ed;
+              .px2vw(margin-left, 13);
+              .px2vw(margin-right, 13);
+            }
+            .realTimeBillTableBody {
+              height: calc(100% - 30px);
+              overflow: hidden;
+              color: #fff;
+              line-height: 28px;
+              .realTimeBillTableCont {
+                height: auto;
+                overflow: hidden;
+
+                .realTimeBillTableRow {
+                  display: flex;
+                  height: 20px;
+                  margin-top: 8px;
+                  line-height: 20px;
+                  text-align: left;
+                  cursor: pointer;
+                  transition: all 0.3s;
+                  .px2vw(padding-left, 13);
+                  .px2vw(padding-right, 13);
+                  & > div {
+                    .overFlowEllipsis();
+                  }
+                  .goodItem {
+                    display: flex;
+                    align-items: center;
+                    justify-content: left;
+                    .goodItemImg {
+                      width: 17px;
+                      margin-top: -3px;
+                    }
+                    .goodItemLabel {
+                      padding-left: 2px;
+                    }
+                  }
+                }
+                // .realTimeBillTableRow:hover {
+                //   background: rgba(0, 131, 255, 1);
+                // }
+                // .realTimeBillTableRowSelect {
+                //   background: rgba(0, 131, 255, 1);
+                // }
+              }
+            }
+          }
+        }
+        .transportNoHaddle {
+          box-sizing: border-box;
+          height: 270px;
+          background: rgba(11, 45, 105, 0.6);
+          border: 1px solid #094a9f;
+          border-image: linear-gradient(
+              270deg,
+              rgba(0, 219, 255, 0.3) 0%,
+              #00dbff 49%,
+              rgba(0, 218, 255, 0.3) 100%
+            )
+            1;
+          filter: blur(0px);
+          transition: all 0.3s;
+          .px2vw(width, 520);
+          .contentBox {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: calc(100% - @boxHeaderHeight);
+            padding: 10px;
+            .driverBillBox {
+              position: relative;
+              width: 100%;
+              height: 100px;
+              background: rgba(0, 99, 205, 0.2);
+
+              border: 1px solid;
+              border-image: linear-gradient(
+                  270deg,
+                  rgba(0, 219, 255, 0.1) 0%,
+                  #00dbff 49%,
+                  rgba(0, 218, 255, 0.1) 100%
+                )
+                1;
+
+              box-shadow: inset 0px 8px 30px 0px rgba(12, 56, 186, 0.8);
+              /*四个角框*/
+              .border_corner {
+                position: absolute;
+                z-index: 2500;
+                width: 8px;
+                height: 8px;
+                background: rgba(0, 0, 0, 0);
+                border: 2px solid #00f6ff;
+              }
+              .border_corner_left_top {
+                top: -2px;
+                left: -2px;
+                border-right: none;
+                border-bottom: none;
+              }
+              .border_corner_right_top {
+                top: -2px;
+                right: -2px;
+                border-bottom: none;
+                border-left: none;
+              }
+              .border_corner_left_bottom {
+                bottom: -2px;
+                left: -2px;
+                border-top: none;
+                border-right: none;
+              }
+              .border_corner_right_bottom {
+                right: -2px;
+                bottom: -2px;
+                border-top: none;
+                border-left: none;
+              }
+            }
+            .contentBoxBody {
+              display: flex;
+              flex-wrap: wrap;
+              justify-content: space-between;
+              max-height: calc(100% - 100px);
+              overflow: auto;
+              .boxBodyCard {
+                position: relative;
+                width: calc((100% - 5px) / 2);
+                height: 100px;
+                margin-top: 10px;
+                background: rgba(0, 99, 205, 0.1);
+                border: 1px solid #006eb2;
+              }
+            }
+            .contentBoxHeader {
+              position: absolute;
+              right: 0;
+              left: 0;
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              height: 40px;
+              padding: 0 10px;
+              color: #00f6ff;
+              font-size: 14px;
+              box-shadow: 0px 1px 0px 0px rgba(2, 112, 164, 0.6);
+              .leftText {
+                font-size: 16px;
+              }
+              .rightNum {
+                font-size: 18px;
+                font-family: Impact;
+              }
+            }
+            .contentBoxFooter {
+              position: absolute;
+              bottom: 0;
+              display: flex;
+              align-items: center;
+              justify-content: space-evenly;
+              width: 100%;
+              height: calc(100% - 40px);
+              color: #fff;
+              text-align: center;
+              .contentBoxFooterNum {
+                color: #00f6ff;
+                font-size: 15px;
+                font-family: Impact;
+              }
+              .cardMiniText {
+                font-size: 12px;
+              }
+            }
+          }
+        }
+      }
+    }
+    .dataSummaryBottomWarp {
+      margin-top: 20px;
+      .searchWarp {
+        display: flex;
+        justify-content: space-between;
+        box-sizing: border-box;
+        width: 500px;
+        height: 45px;
+        color: #428dc3;
+        background: rgba(0, 60, 130, 0.6);
+        border: 1px solid #0052d9;
+        border-radius: 3px;
+        :global(.ant-input:focus, .ant-input-focused) {
+          box-shadow: none;
+        }
+        .searchInput {
+          box-sizing: border-box;
+          width: 90%;
+          color: #428dc3;
+          font-size: 16px;
+          background: transparent;
+          border: none;
+          border-right: none;
+        }
+        .searchInput:focus,
+        .ant-input-focused {
+          box-shadow: none;
+        }
+        .searchInput::input-placeholder {
+          color: #428dc3;
+        }
+        /* 修改placeholder颜色 */
+        .searchInput::-webkit-input-placeholder {
+          color: #428dc3; /* 将颜色改为红色 */
+        }
+
+        .searchInput:-moz-placeholder {
+          color: #428dc3; /* 将颜色改为红色 */
+          opacity: 1; /* Mozilla Firefox < 19 */
+        }
+
+        .searchInput::-moz-placeholder {
+          color: #428dc3; /* 将颜色改为红色 */
+          opacity: 1; /* Mozilla Firefox >= 19 */
+        }
+
+        .searchInput:-ms-input-placeholder {
+          color: #428dc3; /* 将颜色改为红色 */
+        }
+        .searchBtn {
+          width: 10%;
+          font-size: 20px;
+          line-height: 45px;
+        }
+      }
+      .tableHeader {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 20px;
+        margin: 5px 0;
+        color: #0fc2ff;
+        font-size: 14px;
+        font-family: PingFang SC;
+        .paginationWarp {
+          :global(.ant-pagination) {
+            color: #fff;
+          }
+          :global(.anticon) {
+            color: #00c8ff;
+          }
+          :global(.ant-pagination.mini
+              .ant-pagination-prev
+              .ant-pagination-item-link, .ant-pagination.mini
+              .ant-pagination-next
+              .ant-pagination-item-link) {
+            color: #00c8ff;
+            border-color: #00c8ff !important;
+          }
+          :global(.ant-pagination-prev .ant-pagination-item-link, .ant-pagination-next
+              .ant-pagination-item-link) {
+            color: #00c8ff;
+            border-color: #00c8ff !important;
+          }
+          :global(.ant-pagination-item a) {
+            color: #00c8ff;
+            border-color: #00c8ff;
+          }
+          :global(.ant-pagination.mini .ant-pagination-item) {
+            margin-left: 5px;
+            color: #00c8ff;
+            border-color: #00c8ff;
+          }
+          :global(.ant-pagination-item-active) {
+            color: #fff !important;
+            background: #00a6ff;
+          }
+          :global(.ant-pagination-item-active a) {
+            color: #fff !important;
+            background: #00a6ff;
+            border-color: #00a6ff;
+          }
+          :global(.ant-pagination.mini .ant-pagination-prev, .ant-pagination.mini
+              .ant-pagination-next) {
+            margin: 0 5px;
+          }
+        }
+      }
+      .warnTableWarp {
+        .px2vw(left, 350);
+        :global(.ant-empty-description) {
+          color: #fff;
+        }
+        :global(.ant-pagination) {
+          margin: 5px 0 0 0;
+          color: #fff;
+        }
+        :global(.anticon) {
+          color: #00c8ff;
+        }
+        :global(.ant-pagination.mini
+            .ant-pagination-prev
+            .ant-pagination-item-link, .ant-pagination.mini
+            .ant-pagination-next
+            .ant-pagination-item-link) {
+          color: #00c8ff;
+          border-color: #00c8ff !important;
+        }
+        :global(.ant-pagination-prev .ant-pagination-item-link, .ant-pagination-next
+            .ant-pagination-item-link) {
+          color: #00c8ff;
+          border-color: #00c8ff !important;
+        }
+        :global(.ant-pagination-item-ellipsis) {
+          color: #00c8ff;
+        }
+        :global(.ant-pagination-item a) {
+          color: #00c8ff;
+          border-color: #00c8ff;
+        }
+        :global(.ant-pagination.mini .ant-pagination-item) {
+          margin-left: 5px;
+          color: #00c8ff;
+          border-color: #00c8ff;
+        }
+        :global(.ant-pagination-item-active) {
+          color: #fff !important;
+          background: #00a6ff;
+        }
+        :global(.ant-pagination-item-active a) {
+          color: #fff !important;
+          background: #00a6ff;
+          border-color: #00a6ff;
+        }
+        :global(.ant-pagination.mini .ant-pagination-prev, .ant-pagination.mini
+            .ant-pagination-next) {
+          margin: 0 5px;
+        }
+        :global(.ant-table-cell-scrollbar) {
+          box-shadow: none;
+        }
+        :global(.ant-table-thead > tr > th) {
+          color: #fff;
+          background: linear-gradient(
+            180deg,
+            rgba(0, 98, 181, 0.3) 0%,
+            rgba(0, 98, 181, 0.76) 100%
+          );
+          border-top: 1px solid #007bff;
+          border-right: 1px solid #007bff;
+          border-bottom: 1px solid #007bff;
+        }
+        :global(.ant-table-tbody > tr > td) {
+          background: transparent;
+          border-right: 1px solid #007bff;
+          border-bottom: 1px solid #007bff;
+        }
+        :global(.ant-table.ant-table-bordered > .ant-table-container) {
+          border-left: 1px solid #007bff;
+        }
+        :global(.ant-table-tbody) {
+          color: #fff;
+          background: rgba(7, 39, 95, 0.9);
+          border-left: 1px solid #007bff;
+        }
+        :global(.ant-table-thead
+            > tr
+            > th:not(:last-child):not(.ant-table-selection-column):not(.ant-table-row-expand-icon-cell):not([colspan])::before) {
+          width: 0;
+        }
+        :global(.ant-table) {
+          background: transparent;
+        }
+        :global(.ant-table-tbody > tr.ant-table-row:hover > td, .ant-table-tbody
+            > tr
+            > td.ant-table-cell-row-hover) {
+          background: transparent;
+        }
+        .menuFoldOutlined {
+          color: #0fc2ff;
+          transform: rotate(-90deg);
+          cursor: pointer;
+        }
+        .actionWarp {
+          display: flex;
+          align-items: center;
+          color: #0fc2ff;
+          cursor: pointer;
+
+          :global(.ant-divider-vertical) {
+            border-left: 1px solid #0fc2ff;
+          }
+        }
+        .tagItem {
+          padding: 2px 4px;
+          font-size: 12px;
+          border-radius: 4px;
+        }
+      }
+    }
+  }
+}
+// 改写日期选择框
+:global(.ant-picker-panel-container) {
+  box-sizing: border-box;
+  background: rgba(7, 39, 95, 1) !important;
+  border: 2px solid;
+  border-image: linear-gradient(
+      270deg,
+      rgba(0, 219, 255, 0.1) 0%,
+      #00dbff 49%,
+      rgba(0, 218, 255, 0.1) 100%
+    )
+    2 !important;
+  box-shadow: inset 0px 4px 10px 0px rgba(15, 194, 255, 0.43) !important;
+}
+:global(.ant-picker-header) {
+  color: #e8e8e8 !important;
+}
+:global(.ant-picker-header button) {
+  color: #e8e8e8 !important;
+}
+:global(.ant-picker-content th) {
+  color: #e8e8e8 !important;
+}
+:global(.ant-picker-cell-in-view) {
+  color: #e8e8e8 !important;
+}
+:global(.ant-picker-range-arrow) {
+  background: linear-gradient(135deg, transparent 40%, #07275f99 40%) !important;
+}
+:global(.ant-picker-range-arrow::before) {
+  background: #07275f99 !important;
+}
+:global(.ant-tag-blue) {
+  box-sizing: border-box;
+  background: rgba(0, 96, 255, 0.2) !important;
+  border: 1px solid #0060ff !important;
+}
+:global(.ant-picker-cell-in-view.ant-picker-cell-in-range::before) {
+  background: #014bb2 !important;
+}
+:global(.ant-picker-cell-in-view.ant-picker-cell-range-start::before) {
+  background: #014bb2 !important;
+}
+:global(.ant-picker-cell-in-view.ant-picker-cell-range-end::before) {
+  background: #014bb2 !important;
+}
+:global(.ant-picker-cell) {
+  color: rgba(170, 170, 170, 0.5);
+}
+// 改写下拉框样式
+:global(.ant-select-dropdown) {
+  background: rgba(0, 60, 130, 0.9) !important;
+}
+:global(.rc-virtual-list-scrollbar-thumb) {
+  background: #062561 !important;
+}
+:global(.ant-select-item-option-active:not(.ant-select-item-option-disabled)) {
+  color: #6cccff;
+  background: rgba(0, 60, 130, 0.8) !important;
+}
+:global(.ant-select-item) {
+  color: #fff;
+}
+:global(.ant-select-item-option-selected:not(.ant-select-item-option-disabled)) {
+  color: #6cccff;
+  background: rgba(0, 60, 130, 0.8) !important;
+}

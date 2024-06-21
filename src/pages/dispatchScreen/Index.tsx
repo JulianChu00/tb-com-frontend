@@ -3,7 +3,7 @@
  * @Description:""
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-06-06 09:37:19
+ * @LastEditTime: 2024-06-14 09:18:18
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
@@ -23,11 +23,10 @@ import { DATE_RANGE, IMAGE_PATH } from '@/utils/common';
 import { getMomentDate } from '@/utils/utils';
 import MapCharts from './MapCharts';
 import FeedIndex from './feed/Index';
-import { mapParams,typeList } from './common';
-import Notification from './components/Notification';
+import { mapParams, typeList } from './common';
+import CarTree from './indexPig/CarTree';
 
 const { RangePicker } = DatePicker;
-
 
 export default function Index() {
   const userInfo = sessionStorage.getItem('userInfo');
@@ -47,7 +46,6 @@ export default function Index() {
   const [AMapParams, setAMapParams] = useState({
     ...mapParams,
   }); //amap所需参数 zoom   center
-
   //  总日期筛选
   const [dateRange, setDateRange] = useState([
     // momentjs获取昨天
@@ -120,7 +118,7 @@ export default function Index() {
     setAMapParams,
     AMapParams,
     refreshFlag,
-    isFullscreen
+    isFullscreen,
   };
   return (
     <div
@@ -141,19 +139,17 @@ export default function Index() {
       <div
         className={styles.screenWarpHeader}
         style={{ backgroundImage: `url(${IMAGE_PATH}/screen/header.png)` }}
-        
       >
         {/* 头部标题中间部分 点击回到首页 */}
-        <div 
-        className={styles.headerCenter}
-        onClick={() => {
-          setActiveTab('');
-        }}></div>
+        <div
+          className={styles.headerCenter}
+          onClick={() => {
+            setActiveTab('');
+          }}
+        ></div>
         {/* 头部左边 日期筛选 */}
         <div className={styles.headerLeftWarp}>
           <Space className={styles.currentDate}>
-            {/* <img width={34} height={34} src={`${IMAGE_PATH}/header.png`}></img>
-            <span>{currentUser.nickName}</span> */}
             <span>{currentUser.roles[0].roleName}</span>
           </Space>
           <div className={styles.leftWarpDate} id="rangePicker">
@@ -218,7 +214,6 @@ export default function Index() {
           <MapCharts {...mapChartsProps} />
 
           {isShowMask ? <div className={styles.contentMask}></div> : ''}
-
           <div className={isShowLeft ? styles.screenContentLeft : styles.screenContentLeftHidden}>
             {/* 左一 */}
             <VehicleOperationBarchart
@@ -244,7 +239,6 @@ export default function Index() {
               <img src={`${IMAGE_PATH}/screen/fanye02.png`} />
             </div>
           )}
-
           <div
             className={isShowRight ? styles.screenContentRight : styles.screenContentRightHidden}
           >
@@ -269,6 +263,7 @@ export default function Index() {
               isOpenDatePanel={isOpenDatePanel}
             />
           </div>
+
           {isShowRight ? (
             ''
           ) : (
