@@ -424,6 +424,11 @@ export default [
         name: '预警记录及处理',
         component: './warningCenter/WarningRecord',
       },
+      {
+        path: '/warningCenter/DeviceSum',
+        name: '食品设备统计',
+        component: './warningCenter/DeviceSum',
+      },
     ],
   },
   {
