@@ -17,11 +17,14 @@ const redirectUrlMap = {
   test: 'http://uat.tw.tianbang.com/#/login',
   prod: 'https://tbwlmanage.tianbang.com/#/login',
 };
+
 const corpMap = {
   dev: 'ding30003c04a231ba73ffe93478753d9884', //天邦Java测试公司
   test: 'ding30003c04a231ba73ffe93478753d9884', //天邦Java测试公司
   prod: 'ding3e586e63f936448b', //天邦股份
 };
+// 预警中心-食品设备统计-环宇易流页面
+export const deviceSumUrl='http://www.hye6.com?name=tbgf&pass=tbgf168'
 // 钉钉应用打开浏览器跳转地址
 export const REDIRECT_URI = redirectUrlMap[dingEnv];
 // 钉钉应用组织id

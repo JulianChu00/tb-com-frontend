@@ -7,7 +7,7 @@ import Footer from '@/components/Footer';
 import RightContent from '@/components/RightContent/index';
 // import { currentUser as queryCurrentUser } from './services/ant-design-pro/api';
 import defaultSettings from '../config/defaultSettings';
-import { IMAGE_PATH } from '@/utils/common';
+import { IMAGE_PATH, deviceSumUrl } from '@/utils/common';
 import { queryCurrentUserMenus } from '@/services/Common';
 import { setRole } from '@/utils/session';
 import { getUserInfo } from '@/services/User';
@@ -110,7 +110,11 @@ export const layout: RunTimeLayoutConfig = ({ initialState }) => {
   ];
   return {
     rightContentRender: (props) => {
-      return initialState?.currentUser?.user?.userName ? <RightContent currentUser={initialState?.currentUser?.user}/> : '';
+      return initialState?.currentUser?.user?.userName ? (
+        <RightContent currentUser={initialState?.currentUser?.user} />
+      ) : (
+        ''
+      );
     },
     disableContentMargin: false,
     menu: { defaultOpenAll: true },
@@ -157,6 +161,14 @@ export const layout: RunTimeLayoutConfig = ({ initialState }) => {
     menuDataRender: () => {
       return fixMenuItemIcon(initialState?.menuData);
     },
+    menuProps: {
+      onClick: (e) => {
+        if (e.key === '/warningCenter/DeviceSum') {
+          window.open(deviceSumUrl);
+        }
+      },
+    },
+
     childrenRender: (children, props) => {
       return (
         <>
