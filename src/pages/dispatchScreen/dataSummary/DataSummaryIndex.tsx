@@ -3,7 +3,7 @@
  * @Description:业务数据汇总
  * @Autor: zsf
  * @Date: 2024-06-14 09:30:46
- * @LastEditTime: 2024-06-20 13:22:20
+ * @LastEditTime: 2024-06-21 15:56:28
  */
 import React, { useState } from 'react';
 import styles from './dataSummary.less';
@@ -12,7 +12,6 @@ import { Space, DatePicker } from 'antd';
 import { DATE_RANGE, IMAGE_PATH } from '@/utils/common';
 import { getMomentDate } from '@/utils/utils';
 import moment from 'moment';
-import { typeList } from '../common';
 import classNames from 'classnames';
 import PigTransport from './PigTransport';
 import Operation from './Operation';
@@ -21,6 +20,21 @@ import TableGroup from './TableGroup';
 
 const { RangePicker } = DatePicker;
 
+export const typeList = [
+  {
+    label: '猪只',
+    value: 'pig',
+  },
+  {
+    label: '饲料',
+    value: 'feed',
+  },
+  {
+    label: '食品',
+    value: 'food',
+  },
+
+];
 export default function DataSummaryIndex(props: any) {
   const userInfo = sessionStorage.getItem('userInfo');
   const currentUser = JSON.parse(userInfo as any);
@@ -32,7 +46,7 @@ export default function DataSummaryIndex(props: any) {
   ]); //选择猪场
   const [isOpenDatePanel, setIsOpenDatePanel] = useState(false); //日期面板是否开启
   const [refreshFlag, setRefreshFlag] = useState(0); //刷新时间戳标记
-  const [activeTab, setActiveTab] = useState(''); //默认选中面板
+  const [activeTab, setActiveTab] = useState('pig'); //默认选中面板
   const [showPigTransport, setShowPigTransport] = useState(false); //默认展示猪场运输
 
   // 切换日期
@@ -119,6 +133,9 @@ export default function DataSummaryIndex(props: any) {
             <TransportNoHaddle
               setShowPigTransport={setShowPigTransport}
               showPigTransport={showPigTransport}
+              refreshFlag={refreshFlag}
+              dateRange={dateRange}
+              isOpenDatePanel={isOpenDatePanel}
             />
           </div>
         </div>

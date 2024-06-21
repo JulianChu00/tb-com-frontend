@@ -1,16 +1,42 @@
 import React, { useState } from 'react';
 import styles from './carToolBox.less';
 import { IMAGE_PATH } from '@/utils/common';
+import _ from 'lodash';
+import moment from 'moment';
+import { openNewRoute } from '@/utils/utils';
 export default function CarToolTipBox(props: any) {
-  const { carToolXY, setCarToolXY } = props;
-  const [rateLevel, setRateLevel] = useState(0);
+  const { carToolXY, setCarToolXY, carTooltipData } = props;
+  const {
+    naviagtionMileage,
+    settleMileage,
+    weight,
+    deliveryDate,
+    plateNumber,
+    startPoint,
+    endPoint,
+    orderTypeDesc,
+    transportOrderNo,
+    carrierName,
+    driverName,
+    telephone,
+  } = carTooltipData;
+  const new_naviagtionMileage = naviagtionMileage ? naviagtionMileage.toFixed(2) : '暂无';
+  const new_settleMileage = settleMileage ? Number(settleMileage).toFixed(2) : '暂无';
+  const new_weight = weight ? weight.toFixed(2) : '暂无';
+  const new_deliveryDate = deliveryDate ? moment(deliveryDate).format('YYYY/MM/DD HH:mm') : '';
+
+  const endPointList = [endPoint];
   //   生成一个长度为5的数组
-  const arr = Array.from(Array(5));
   const onMouseLeave = () => {
     setCarToolXY({
       left: 0,
       top: 0,
     });
+  };
+  const handleGoDetail = () => {
+    openNewRoute(
+      `/#/logistics/transportOrder/transportOrderDetail?transportOrderNo=${transportOrderNo}&from=transportOrder`,
+    );
   };
 
   return (
@@ -19,25 +45,29 @@ export default function CarToolTipBox(props: any) {
       style={{ left: carToolXY.left, top: carToolXY.top }}
       onMouseLeave={onMouseLeave}
     >
-      <div className={styles.carToolBoxTag}>路线偏移报警</div>
+      {/* <div className={styles.carToolBoxTag}>路线偏移报警</div> */}
       <div className={styles.carToolBoxHeader}>
         <div className={styles.carToolBoxHeaderLine}></div>
         <div className={styles.carToolBoxHeaderText}>
           <img src={`${IMAGE_PATH}/screen/chel.png`} />
-          <span>车牌号事实上</span>
+          <span>{plateNumber}</span>
         </div>
       </div>
       <div className={styles.carToolBoxContent}>
         <div className={styles.fromListWarp}>
-          <div className={styles.fromListWarpLeft}>蚌埠天邦饲料科技有限公司</div>
+          <div className={styles.fromListWarpLeft}>{startPoint}</div>
           <div className={styles.fromListWarpMiddle}>
             <div></div>
           </div>
           <div className={styles.formListWarpRight}>
-            <div>
-              <img src={`${IMAGE_PATH}/screen/point.png`} />
-              <span>111</span>
-            </div>
+            {endPointList.map((item) => {
+              return (
+                <div>
+                  <img src={`${IMAGE_PATH}/screen/point.png`} />
+                  <span>{item}</span>
+                </div>
+              );
+            })}
           </div>
         </div>
         <div className={styles.driverBox}>
@@ -46,11 +76,11 @@ export default function CarToolTipBox(props: any) {
               <img src={`${IMAGE_PATH}/screen/headerImg.png`} style={{ width: 40, height: 40 }} />
             </div>
             <div className={styles.driverNameBox}>
-              <div className={styles.driverName}>张三</div>
-              <div>16562783232</div>
+              <div className={styles.driverName}>{driverName}</div>
+              <div>{telephone}</div>
             </div>
           </div>
-          <div className={styles.driverRightWarp}>
+          {/* <div className={styles.driverRightWarp}>
             <div>
               {arr.map((item, index) => {
                 return (
@@ -69,45 +99,44 @@ export default function CarToolTipBox(props: any) {
               })}
             </div>
             <div className={styles.rateText}>很满意</div>
-          </div>
+          </div> */}
         </div>
         <div className={styles.listWarp}>
           <div>
             <i></i>
-            <span>承运商</span>
-            <span className={styles.listValue}>hshshdhjsdhjahda</span>
+            <span>承运商：</span>
+            <span className={styles.listValue}>{carrierName}</span>
           </div>
           <div>
             <i></i>
-            <span>类型</span>
-            <span className={styles.listValue}>hshshdhjsdhjahda</span>
+            <span>类型：</span>
+            <span className={styles.listValue}>{orderTypeDesc}</span>
           </div>
           <div>
             <i></i>
-            <span>司机姓名/联系方式</span>
-            <span className={styles.listValue}>hshshdhjsdhjahda</span>
+            <span>导航里程(km)：</span>
+            <span className={styles.listValue}>{new_naviagtionMileage}</span>
           </div>
           <div>
             <i></i>
-            <span>导航里程</span>
-            <span className={styles.listValue}>hshshdhjsdhjahda</span>
+            <span>行驶里程(km)：</span>
+            <span className={styles.listValue}>{new_settleMileage}</span>
           </div>
           <div>
             <i></i>
-            <span>行驶里程</span>
-            <span className={styles.listValue}>hshshdhjsdhjahda</span>
+            <span>货物/重量：</span>
+            <span className={styles.listValue}>
+              {orderTypeDesc}/{new_weight}
+            </span>
           </div>
           <div>
             <i></i>
-            <span>猪只重量（吨）</span>
-            <span className={styles.listValue}>hshshdhjsdhjahda</span>
+            <span>预计到达时间：</span>
+            <span className={styles.listValue}>{new_deliveryDate}</span>
           </div>
-          <div>
-            <i></i>
-            <span>预计到达时间</span>
-            <span className={styles.listValue}>hshshdhjsdhjahda</span>
+          <div className={styles.previewDetail} onClick={handleGoDetail}>
+            查看详情{'>'}
           </div>
-          <div className={styles.previewDetail}>查看详情{'>'}</div>
         </div>
       </div>
     </div>

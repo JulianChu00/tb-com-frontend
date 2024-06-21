@@ -3,7 +3,7 @@
  * @Description:大区-猪场选择弹窗
  * @Autor: zsf
  * @Date: 2024-04-23 14:59:26
- * @LastEditTime: 2024-06-19 13:15:13
+ * @LastEditTime: 2024-06-21 16:46:35
  */
 import React, { useEffect, useState } from 'react';
 import styles from './addressModal.less';
@@ -19,10 +19,10 @@ import {
 import { Input, Row, Col, Button } from 'antd';
 import _ from 'lodash';
 const tabList = [
-  {
-    label: '大区',
-    value: 1,
-  },
+  // {
+  //   label: '大区',
+  //   value: 1,
+  // },
   {
     label: '猪场',
     value: 2,
@@ -65,13 +65,15 @@ export default function AddressModal(props: any) {
     setCurrentAddress,
   } = props;
 
-  const [activeTab, setActiveTab] = React.useState(1);
+  const [activeTab, setActiveTab] = React.useState(2);
   const [selectRegion, setSelectRegion] = React.useState('安徽大区');
   const [selectData, setSelectData] = React.useState(''); //选中猪场、饲料厂
   const [showDataList, setShowDataList] = useState<any>([]);
 
   useEffect(() => {
-    setShowDataList(pigFactory);
+    // setShowDataList(pigFactory);
+    // 暂时隐藏大区tab
+    setShowDataList(_.chunk(pigFactory, 2));
   }, [pigFactory]);
   // 选择大区
   const handleSelectRegion = (item: any) => {

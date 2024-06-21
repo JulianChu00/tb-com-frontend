@@ -5,50 +5,7 @@ import { SearchOutlined } from '@ant-design/icons';
 import moment from 'moment';
 import { getGpsAlarm, getPigTransportList, getPigCarUploadList } from '@/services/Screen';
 import { openNewRoute } from '@/utils/utils';
-const dataSource = [
-  {
-    key: '1',
-    name: '胡彦斌',
-    age: 32,
-    address: '西湖区湖底公园1号',
-    time: '2024-02-03 12:00:00',
-  },
-  {
-    key: '2',
-    name: '胡彦祖',
-    age: 42,
-    address: '西湖区湖底公园1号',
-    time: '2024-02-03 12:00:00',
-  },
-  {
-    key: '3',
-    name: '胡彦祖',
-    age: 42,
-    address: '西湖区湖底公园1号',
-    time: '2024-02-03 12:00:00',
-  },
-  {
-    key: '4',
-    name: '胡彦祖',
-    age: 42,
-    address: '西湖区湖底公园1号',
-    time: '2024-02-03 12:00:00',
-  },
-  {
-    key: '5',
-    name: '胡彦祖',
-    age: 42,
-    address: '西湖区湖底公园1号',
-    time: '2024-02-03 12:00:00',
-  },
-  {
-    key: '6',
-    name: '胡彦祖',
-    age: 42,
-    address: '西湖区湖底公园1号',
-    time: '2024-02-03 12:00:00',
-  },
-];
+
 export default function TableGroup(props: any) {
   const { refreshFlag, dateRange, isOpenDatePanel } = props;
   // 预警

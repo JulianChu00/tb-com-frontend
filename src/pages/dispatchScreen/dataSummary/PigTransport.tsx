@@ -3,7 +3,7 @@
  * @Description: 猪只运输情况
  * @Autor: zsf
  * @Date: 2024-06-14 09:48:31
- * @LastEditTime: 2024-06-20 13:16:01
+ * @LastEditTime: 2024-06-21 14:41:01
  */
 import React, { useState, useEffect } from 'react';
 import styles from './dataSummary.less';
@@ -217,6 +217,7 @@ export default function PigTransport() {
                     [styles.tableTrActive]: currentKey === item.goods_type,
                   })}
                   onClick={() => {
+                    if(item.goods_type==='合计') return 
                     handleSelect(item, dateRange);
                   }}
                   style={{ color: item.goods_type === '合计' ? '#00F6FF' : '#fff' }}

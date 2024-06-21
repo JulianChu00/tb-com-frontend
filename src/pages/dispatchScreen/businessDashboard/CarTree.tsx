@@ -3,13 +3,13 @@
  * @Description: 车辆运行情况
  * @Autor: zsf
  * @Date: 2024-06-13 08:56:50
- * @LastEditTime: 2024-06-20 16:55:25
+ * @LastEditTime: 2024-06-21 16:43:55
  */
 import React, { useState, useEffect } from 'react';
 import styles from './carTree.less';
 import { SearchOutlined } from '@ant-design/icons';
 import classNames from 'classnames';
-import { Input, Space, Tabs, Tree } from 'antd';
+import { Input, Space, Tabs, Tree, message } from 'antd';
 import BoxHeader from '../components/BoxHeader';
 import CustomIcon from '@/utils/CustomIcon';
 import moment from 'moment';
@@ -59,8 +59,6 @@ export default function CarTree(props: any) {
   const [typeActive, setTypeActive] = useState('all');
   const [expandedKeys, setExpandedKeys] = useState<React.Key[]>(['all']);
   const [checkedKeys, setCheckedKeys] = useState<React.Key[]>([]);
-  const [checked, setChecked] = useState(false);
-  const [selectedKeys, setSelectedKeys] = useState<React.Key[]>([]);
   const [autoExpandParent, setAutoExpandParent] = useState<boolean>(true);
   const [searchValue, setSearchValue] = useState('');
   const onExpand = (expandedKeysValue: React.Key[], { expanded, node }) => {
@@ -73,11 +71,12 @@ export default function CarTree(props: any) {
     // 获取checkedKeysValue中最后一个
     const lastKey = checkedKeysValue[checkedKeysValue.length - 1];
     setCheckedKeys([lastKey]);
-    // if (!node.obj.transport_order_no) {
-    //   message.error('起止地点不能为空');
-    //   return;
-    // }
+
     if (lastKey) {
+      if (!node.obj.transport_order_no) {
+        message.error('起止地点不能为空');
+        return;
+      }
       handleChangeMap(node.obj);
       publish('searchWarnData', {
         data: node.obj,
@@ -97,164 +96,176 @@ export default function CarTree(props: any) {
   };
   const handleChangeMap = async (item: any) => {
     // 查询车辆实时位置
-    // if (!item.startPoint || !item.endPoint) {
-    //   message.error('起止地点不能为空');
-    //   return;
-    // }
-    // let resData = await getWayBillMileageWeigh({
-    //   // transportOrderNo: item.transport_order_no,
-    //   // startPoint: item.startPoint,
-    //   // endPoint: item.endPoint,
-    //   // plateNumber: item.plate_number,
-    //   transportOrderNo: 'TBSLS2024053100000260YSD0198',
-    //   startPoint: '蚌埠天邦饲料科技有限公司',
-    //   endPoint: '河南省周口市沈丘县河南省沈丘县李老庄梁庄行政村孝陈庄068号',
-    //   plateNumber: '冀T78777',
-    // });
-    // if (resData?.code === 200) {
-    //   const { routes, ...rest } = resData.data;
-    //   // 车辆实时位置（来自邦运通上报）
-    //   const location = rest.location ? JSON.parse(rest.location) : null;
-    //   let carData = {
-    //     type: 'carPoint',
-    //     data: [
-    //       {
-    //         name: '车辆',
-    //         value: location ? [Number(location.lng), Number(location.lat)] : [],
-    //       },
-    //     ],
-    //   };
-    //   // 没有实时上报的 再查询车辆实时位置
-    //   if (!location) {
-    //     // 查询车辆实时位置
-    //     let res = await queryRouterPath({
-    //       carNo: item.plate_number,
-    //       carColor: 2,
-    //       parkMins: 10,
-    //       startPoint: item.startPoint,
-    //       endPoint: item.endPoint,
-    //       // 当前时间往前十分钟
-    //       startTime: moment().subtract(10, 'minutes').format('YYYY-MM-DD HH:mm:ss'),
-    //       endTime: moment().format('YYYY-MM-DD HH:mm:ss'),
-    //     });
-    //     if (res.code === 200) {
-    //       const trackList = res.rows.length ? res.rows[0].trackList : [];
-    //       carData = {
-    //         type: 'carPoint',
-    //         data: [
-    //           {
-    //             name: '车辆',
-    //             value: trackList.length
-    //               ? [
-    //                   Number(trackList[trackList.length - 1].lon),
-    //                   Number(trackList[trackList.length - 1].lat),
-    //                 ]
-    //               : [],
-    //           },
-    //         ],
-    //       };
-    //     }
-    //   }
-    //   const { polyline, ...rest2 } = routes;
-    //   const new_polyline = polyline ? JSON.parse(polyline) : [];
-    //   let pl = [];
-    //   //坐标解压（返回的点串坐标，通过前向差分进行压缩）
-    //   var kr = 1000000;
-    //   for (var i = 2; i < new_polyline.length; i++) {
-    //     new_polyline[i] = Number(new_polyline[i - 2]) + Number(new_polyline[i]) / kr;
-    //   }
-    //   //将解压后的坐标放入点串数组pl中
-    //   for (var i = 0; i < new_polyline.length; i += 2) {
-    //     pl.push([new_polyline[i + 1], new_polyline[i]]);
-    //   }
-    //   // 把一维数组分割成二维数组，并且二维数组中第一个元素等于
-    //   var new_pl = [];
-    //   for (var i = 0; i < pl.length - 1; i++) {
-    //     new_pl.push([pl[i], pl[i + 1]]);
-    //   }
-    //   const routeData = {
-    //     type: 'route',
-    //     data: new_pl.map((it) => {
-    //       return {
-    //         ...rest,
-    //         coords: it,
-    //         routes: { ...rest2 },
-    //         plateNumber: item.plateNumber,
-    //         startPoint: item.startPoint,
-    //         endPoint: item.endPoint,
-    //         orderTypeDesc: item.orderTypeDesc,
-    //       };
-    //     }),
-    //   };
-    // }
-    getTencentRoutePlanning({
-      startPoint: '南京市浦口区清华力合',
-      endPoint: '南京市南京南站',
-      plateNumber: '冀J5J881',
-      getSpeed: '1',
-    }).then((res) => {
-      const truckData = res.data;
-      const polyline = truckData.polyline ? JSON.parse(truckData.polyline) : [];
-      const speed = truckData.speed ? JSON.parse(truckData.speed) : [];
-      const speedData = speed
-        .filter((it) => [4].includes(it.level)) //拥堵
-        .map((it) => it.polyline_idx); //[[0,3],[6,11]] 二维数组，数字表示polyline的索引
+    if (!item.loading_place || !item.unloading_place) {
+      message.error('起止地点不能为空');
+      return;
+    }
+    let resData = await getWayBillMileageWeigh({
+      transportOrderNo: item.transport_order_no,
+      startPoint: item.loading_place,
+      endPoint: item.unloading_place,
+      plateNumber: item.plate_number,
+      // transportOrderNo: 'TBSLS2024053100000260YSD0198',
+      // startPoint: '蚌埠天邦饲料科技有限公司',
+      // endPoint: '河南省周口市沈丘县河南省沈丘县李老庄梁庄行政村孝陈庄068号',
+      // plateNumber: '冀T78777',
+    });
+    if (resData?.code === 200) {
+      const { routes, ...rest } = resData.data;
+      // 车辆实时位置（来自邦运通上报）
+      const location = rest.location ? JSON.parse(rest.location) : null;
+      let carData = {
+        type: 'carPoint',
+        data: [
+          {
+            name: '车辆',
+            value: location ? [Number(location.lng), Number(location.lat)] : [],
+            ...rest,
+            plateNumber: item.plate_number,
+            startPoint: item.loading_place || '',
+            endPoint: item.unloading_place || '',
+          },
+        ],
+      };
+      // 没有实时上报的 再查询车辆实时位置
+      if (!location) {
+        // 查询车辆实时位置
+        let res = await queryRouterPath({
+          carNo: item.plate_number,
+          carColor: 2,
+          parkMins: 10,
+          startPoint: item.loading_place,
+          endPoint: item.unloading_place,
+          // 当前时间往前十分钟
+          startTime: moment().subtract(10, 'minutes').format('YYYY-MM-DD HH:mm:ss'),
+          endTime: moment().format('YYYY-MM-DD HH:mm:ss'),
+        });
+        if (res.code === 200) {
+          const trackList = res.rows.length ? res.rows[0].trackList : [];
+          carData = {
+            type: 'carPoint',
+            data: [
+              {
+                name: '车辆',
+                value: trackList.length
+                  ? [
+                      Number(trackList[trackList.length - 1].lon),
+                      Number(trackList[trackList.length - 1].lat),
+                    ]
+                  : [],
+                ...rest,
+                plateNumber: item.plate_number,
+                startPoint: item.loading_place,
+                endPoint: item.unloading_place,
+              },
+            ],
+          };
+        }
+      }
+      const { polyline, ...rest2 } = routes;
+      const new_polyline = polyline ? JSON.parse(polyline) : [];
+      let pl = [];
       //坐标解压（返回的点串坐标，通过前向差分进行压缩）
       var kr = 1000000;
-      let pl = [];
-      for (var i = 2; i < polyline.length; i++) {
-        polyline[i] = Number(polyline[i - 2]) + Number(polyline[i]) / kr;
+      for (var i = 2; i < new_polyline.length; i++) {
+        new_polyline[i] = Number(new_polyline[i - 2]) + Number(new_polyline[i]) / kr;
       }
       //将解压后的坐标放入点串数组pl中
-      for (var i = 0; i < polyline.length; i += 2) {
-        pl.push([polyline[i + 1], polyline[i]]);
+      for (var i = 0; i < new_polyline.length; i += 2) {
+        pl.push([new_polyline[i + 1], new_polyline[i]]);
       }
-      let newSpeedData = [];
-      for (let i = 0; i < speedData.length; i++) {
-        const item = speedData[i];
-        const newArray = polyline.slice(item[0], item[1] + 1);
-        if (newArray.length) {
-          newSpeedData.push(newArray);
-        }
-      }
-      // speedRoute返回二维数组  每个数组中表示一条路线的坐标点
-      // 再分割成长度为2的数组 表示起点、终点
-      let speedRoute = newSpeedData.map((item) => {
-        let new_route = [];
-        for (var i = 0; i < item.length; i += 2) {
-          new_route.push([item[i + 1], item[i]]);
-        }
-        var new_pl = [];
-        for (var i = 0; i < new_route.length - 1; i++) {
-          new_pl.push([new_route[i], new_route[i + 1]]);
-        }
-        return new_pl;
-      });
-      // console.log(newSpeedData, speedRoute, 'speedRoute');
-      const speedRouteList = speedRoute.map((item, index) => {
-        return {
-          name: `拥堵路段${index + 1}`,
-          speed: speed[index].speed,
-          distance: speed[index].distance,
-          data: item.map((it) => {
-            return {
-              coords: it, //[[经度，纬度],[经度，纬度]]
-              plateNumber: '冀T78777',
-              startPoint: '蚌埠天邦饲料科技有限公司',
-              endPoint: '河南省周口市沈丘县河南省沈丘县李老庄梁庄行政村孝陈庄068号',
-              orderTypeDesc: '运输订单',
-            };
-          }),
-        };
-      });
       // 把一维数组分割成二维数组，并且二维数组中第一个元素等于
       var new_pl = [];
       for (var i = 0; i < pl.length - 1; i++) {
         new_pl.push([pl[i], pl[i + 1]]);
       }
-      const truckPlanData = {
-        type: 'truckPlan',
+      const routeData = {
+        type: 'route',
         data: new_pl.map((it) => {
+          return {
+            ...rest,
+            coords: it,
+            routes: { ...rest2 },
+            plateNumber: item.plate_number,
+            startPoint: item.loading_place,
+            endPoint: item.unloading_place,
+          };
+        }),
+      };
+      getTencentRoutePlanning({
+        startPoint: item.startPoint,
+        endPoint: item.endPoint,
+        plateNumber: item.plateNumber,
+        getSpeed: '1',
+      }).then((res) => {
+        if (res.code !== 200) {
+          publish('searchCarRoute', {
+            routeData,
+            carData,
+          });
+          return;
+        }
+        const truckData = res.data;
+        const polyline = truckData.polyline ? JSON.parse(truckData.polyline) : [];
+        const speed = truckData.speed ? JSON.parse(truckData.speed) : [];
+        const speedData = speed
+          .filter((it) => [4].includes(it.level)) //拥堵
+          .map((it) => it.polyline_idx); //[[0,3],[6,11]] 二维数组，数字表示polyline的索引
+        //坐标解压（返回的点串坐标，通过前向差分进行压缩）
+        var kr = 1000000;
+        let pl = [];
+        for (var i = 2; i < polyline.length; i++) {
+          polyline[i] = Number(polyline[i - 2]) + Number(polyline[i]) / kr;
+        }
+        //将解压后的坐标放入点串数组pl中
+        for (var i = 0; i < polyline.length; i += 2) {
+          pl.push([polyline[i + 1], polyline[i]]);
+        }
+        let newSpeedData = [];
+        for (let i = 0; i < speedData.length; i++) {
+          const item = speedData[i];
+          const newArray = polyline.slice(item[0], item[1] + 1);
+          if (newArray.length) {
+            newSpeedData.push(newArray);
+          }
+        }
+        // speedRoute返回二维数组  每个数组中表示一条路线的坐标点
+        // 再分割成长度为2的数组 表示起点、终点
+        let speedRoute = newSpeedData.map((item) => {
+          let new_route = [];
+          for (var i = 0; i < item.length; i += 2) {
+            new_route.push([item[i + 1], item[i]]);
+          }
+          var new_pl = [];
+          for (var i = 0; i < new_route.length - 1; i++) {
+            new_pl.push([new_route[i], new_route[i + 1]]);
+          }
+          return new_pl;
+        });
+        // 拥堵路段
+        const speedRouteList = speedRoute.map((item, index) => {
+          return {
+            name: `拥堵路段${index + 1}`,
+            speed: speed[index].speed,
+            distance: speed[index].distance,
+            data: item.map((it) => {
+              return {
+                coords: it, //[[经度，纬度],[经度，纬度]]
+                plateNumber: '冀T78777',
+                startPoint: '蚌埠天邦饲料科技有限公司',
+                endPoint: '河南省周口市沈丘县河南省沈丘县李老庄梁庄行政村孝陈庄068号',
+                orderTypeDesc: '运输订单',
+              };
+            }),
+          };
+        });
+        // 把一维数组分割成二维数组，并且二维数组中第一个元素等于
+        var new_pl = [];
+        for (var i = 0; i < pl.length - 1; i++) {
+          new_pl.push([pl[i], pl[i + 1]]);
+        }
+        // 导航路线
+        const truckPlanData = new_pl.map((it) => {
           return {
             coords: it,
             plateNumber: item.plateNumber,
@@ -262,17 +273,16 @@ export default function CarTree(props: any) {
             endPoint: item.endPoint,
             orderTypeDesc: item.orderTypeDesc,
           };
-        }),
-      };
-      publish('searchCarRoute', {
-        routeData: { data: [] },
-        carData: { data: [] },
-        truckPlanData,
-        speedRouteList,
+        });
+        publish('searchCarRoute', {
+          routeData,
+          carData,
+          truckPlanData,
+          speedRouteList,
+        });
+        setShowTop(false);
       });
-
-      setShowTop(false);
-    });
+    }
   };
   //   切换数据类型
   const handleSelectType = (value: string) => {
@@ -344,7 +354,7 @@ export default function CarTree(props: any) {
             isLeaf={isLeaf}
             key={item.id}
             title={
-              <div className={styles.treeNodeText}>
+              <div className={styles.treeNodeText} title={item.carrier_name}>
                 {item.carrier_name}
                 {item.children.length ? <span>({item.children.length})</span> : ''}
               </div>

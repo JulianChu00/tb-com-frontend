@@ -451,12 +451,12 @@
                     }
                   }
                 }
-                .realTimeBillTableRow:hover {
-                  background: rgba(0, 131, 255, 1);
-                }
-                .realTimeBillTableRowSelect {
-                  background: rgba(0, 131, 255, 1);
-                }
+                // .realTimeBillTableRow:hover {
+                //   background: rgba(0, 131, 255, 1);
+                // }
+                // .realTimeBillTableRowSelect {
+                //   background: rgba(0, 131, 255, 1);
+                // }
               }
             }
           }
@@ -477,6 +477,7 @@
           transition: all 0.3s;
           .px2vw(width, 520);
           .contentBox {
+            position: relative;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
@@ -485,6 +486,7 @@
             .driverBillBox {
               position: relative;
               width: 100%;
+              height: 100px;
               background: rgba(0, 99, 205, 0.2);
 
               border: 1px solid;
@@ -497,7 +499,6 @@
                 1;
 
               box-shadow: inset 0px 8px 30px 0px rgba(12, 56, 186, 0.8);
-              .px2vh(height, 100);
               /*四个角框*/
               .border_corner {
                 position: absolute;
@@ -536,12 +537,13 @@
               display: flex;
               flex-wrap: wrap;
               justify-content: space-between;
-              overflow: hidden;
+              max-height: calc(100% - 100px);
+              overflow: auto;
               .boxBodyCard {
                 position: relative;
                 width: calc((100% - 5px) / 2);
                 height: 100px;
-                margin-bottom: 10px;
+                margin-top: 10px;
                 background: rgba(0, 99, 205, 0.1);
                 border: 1px solid #006eb2;
               }

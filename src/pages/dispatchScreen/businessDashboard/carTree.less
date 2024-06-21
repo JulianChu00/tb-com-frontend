@@ -186,6 +186,7 @@
   }
   .treeContent {
     height: calc(100% - @topHeight);
+    overflow-x: hidden;
     overflow-y: auto;
     :global(.ant-tree .ant-tree-node-content-wrapper.ant-tree-node-selected) {
       background: transparent;
@@ -208,6 +209,8 @@
     .treeNodeText {
       color: #fff;
       font-family: 思源黑体;
+      .px2vw(width, 250);
+      .overFlowEllipsis();
       .statusTag {
         display: flex;
         align-items: center;

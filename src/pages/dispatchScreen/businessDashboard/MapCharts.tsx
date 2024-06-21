@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-06-20 16:59:01
+ * @LastEditTime: 2024-06-21 16:48:13
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -21,6 +21,7 @@ import {
   mapLegendMap,
   carTooltip,
   plateNumberObj,
+  trackTooltip,
 } from '../common';
 import moment from 'moment';
 import styles from './index.less';
@@ -84,11 +85,11 @@ function MapCharts(props: any) {
   } = props;
   const [currentAddress, setCurrentAddress] = useState('');
 
-  const [rateList, setRateList] = useState(0);
   const [carToolXY, setCarToolXY] = useState({
     left: 0,
     top: 0,
   });
+  const [carTooltipData, setCarTooltipData] = useState({});
 
   const [cardData, setCardData] = useState({
     cnt: 0, //总运单
@@ -305,19 +306,42 @@ function MapCharts(props: any) {
   };
   //地图车辆-车牌号显示
   const setCarListPoint = (dataList: any) => {
-    const new_carListData = dataList.slice(0, 5);
+    // 将dataList按照region_province分组生成新的数组
+    const groupedData = dataList.reduce((acc: any, curr: any) => {
+      const region = curr.region_province;
+      if (!acc[region]) {
+        acc[region] = [];
+      }
+      acc[region].push(curr);
+      return acc;
+    }, {});
+    let new_carListData = [];
+    for (let key in groupedData) {
+      if (key) {
+        // 找出China.json中properties.name跟key相同的省份cp
+        const features = china.features;
+        const proviceLocation = features.find((it) => it.properties.name === key)?.properties.cp;
+        new_carListData.push({
+          name: key,
+          number: groupedData[key].length,
+          value: proviceLocation,
+        });
+      }
+    }
     var zoomLevel = myChart.getOption().geo[0].zoom;
 
     const plateNumberIndex = option.series.findIndex((item: any) => item.name === 'plateNumber');
     const plateCircleIndex = option.series.findIndex(
       (item: any) => item.name === 'plateNumberCircle',
     );
+    const proviceIndex = option.series.findIndex((item: any) => item.name === '省份标记');
 
     // zoomLevel小于zoomLZOOM_LEVEL  展示数字
     if (zoomLevel < zoomLZOOM_LEVEL) {
       if (plateCircleIndex > -1) {
         // 删除索引为plateNumberIndex的数据
         option.series[plateCircleIndex].data = new_carListData;
+        option.series[proviceIndex].label.normal.show = false;
         if (plateNumberIndex > -1) {
           option.series[plateNumberIndex].data = [];
         }
@@ -325,7 +349,7 @@ function MapCharts(props: any) {
         if (plateNumberIndex > -1) {
           option.series[plateNumberIndex].data = [];
         }
-
+        option.series[proviceIndex].label.normal.show = false;
         option.series.push({
           name: 'plateNumberCircle',
           type: 'scatter', //猪场
@@ -333,7 +357,8 @@ function MapCharts(props: any) {
           hoverAnimation: true,
           data: new_carListData,
           symbolSize: [100, 100], // 散点大小
-          symbolOffset: [0, '-50%'],
+          zlevel: 5,
+          // symbolOffset: [0, '-50%'],
           symbol: `image://${IMAGE_PATH}/screen/carNumber.png`, // 自定义散点样式
           label: {
             show: true,
@@ -342,9 +367,9 @@ function MapCharts(props: any) {
             position: 'inside',
             fontFamily: 'Impact',
             padding: [3, 5],
-            offset: [5, -2],
+            offset: [5, 0],
             formatter: (params: any) => {
-              return 20;
+              return params.data.number;
             },
           },
         });
@@ -355,10 +380,12 @@ function MapCharts(props: any) {
         if (plateCircleIndex > -1) {
           option.series[plateCircleIndex].data = [];
         }
+        option.series[proviceIndex].label.normal.show = true;
       } else {
         if (plateCircleIndex > -1) {
           option.series[plateCircleIndex].data = [];
         }
+        option.series[proviceIndex].label.normal.show = true;
 
         option.series.push({
           name: 'plateNumber',
@@ -491,6 +518,15 @@ function MapCharts(props: any) {
         const provice = features.find((item) => {
           return item.properties.name === name;
         });
+        if (params.seriesName === '车辆实时点') {
+          const offsetX = params.event.offsetX + 20;
+          const offsetY = params.event.offsetY - 200;
+          setCarToolXY({
+            left: offsetX,
+            top: offsetY,
+          });
+          setCarTooltipData(params.data);
+        }
         if (provice) {
           // setIsShowMask(false); //层级放大 去掉遮罩层
           // setAMapParams({
@@ -630,10 +666,10 @@ function MapCharts(props: any) {
       // 实时运单数据点击后 更新地图事件监听
       unsubscribe(searchCarRoute);
       searchCarRoute = useSubscribe('searchCarRoute', function (msg: any, result: any) {
-        const routeData = result.routeData.data;
-        const carData = result.carData.data;
-        const truckPlanData = result.truckPlanData.data;
-        const speedRouteList = result.speedRouteList;
+        const routeData = result.routeData.data || [];
+        const carData = result.carData.data || [];
+        const truckPlanData = result.truckPlanData || [];
+        const speedRouteList = result.speedRouteList || [];
         let defaultCenter = DEFAULT_CENTER;
         let zoom = ZOOM;
         if (Array.isArray(routeData) && routeData.length) {
@@ -698,6 +734,10 @@ function MapCharts(props: any) {
                 ]
               : [];
           option.series[carPointIndex].data = carData;
+          // option.series删除name为拥堵路段的数据
+          option.series = option.series.filter((item: any) => item.name !== '拥堵路段');
+          // 重新塞入congestionLineData数据
+          option.series = [...option.series, ...congestionLineData];
           return;
         }
 
@@ -717,7 +757,7 @@ function MapCharts(props: any) {
               opacity: 1,
               curveness: 0,
               orient: 'horizontal',
-              color: '#3777FF',
+              color: '#52FF86',
             },
             show: true,
             data: routeData,
@@ -751,7 +791,7 @@ function MapCharts(props: any) {
                 let time = distance / speed; //h
                 // time换算成分钟
                 time = Math.round(time * 60);
-                if(!distance) return ''
+                if (!distance) return '';
                 return `${distance}公里 ${time}分钟`;
               },
             },
@@ -851,7 +891,7 @@ function MapCharts(props: any) {
             symbol: `image://${IMAGE_PATH}/screen/cheliang.png`, // 自定义散点样式
             symbolSize: [30, 30], // 散点大小
             hoverAnimation: true,
-            zlevel: 1,
+            zlevel: 100,
             itemStyle: {
               opacity: 1, // 设置透明度为1（不透明）
             },
@@ -861,7 +901,6 @@ function MapCharts(props: any) {
             data: carData,
           },
         );
-        console.log(option.series, 'option');
         myChart?.setOption({
           ...option,
         }); //绘图
@@ -924,14 +963,24 @@ function MapCharts(props: any) {
     if (['车辆数据'].includes(seriesName)) {
       tipHtml = provinceTooltip(params);
     }
-    if (['siliaochang', 'cheliang', 'plateNumber', 'plateNumberSeries'].includes(seriesName)) {
+    if (['plateNumberCircle'].includes(seriesName)) {
+      tipHtml = `<div style="padding:5px">${params.data.name}车辆：${params.data.number}</div>`;
+    }
+    if (['siliaochang', 'cheliang', 'plateNumber'].includes(seriesName)) {
       tipHtml = `<div style="padding:5px">${params.name}</div>`;
     }
 
     if (['zhuchang'].includes(seriesName)) {
       tipHtml = feedTooltip(params);
     }
-
+    if (seriesName === '车辆轨迹') {
+      // 鼠标经过车辆轨迹线
+      tipHtml = trackTooltip(params);
+    }
+    if (seriesName === '车辆实时点') {
+      // 鼠标经过车辆轨迹线
+      tipHtml = '点击查看详情';
+    }
     return tipHtml;
   };
 
@@ -1079,7 +1128,15 @@ function MapCharts(props: any) {
   return (
     <div className={styles.screenContentCenter}>
       {/* 暂时不做 */}
-      {/* {carToolXY.left ? <CarToolTipBox carToolXY={carToolXY} setCarToolXY={setCarToolXY} /> : ''} */}
+      {carToolXY.left ? (
+        <CarToolTipBox
+          carTooltipData={carTooltipData}
+          carToolXY={carToolXY}
+          setCarToolXY={setCarToolXY}
+        />
+      ) : (
+        ''
+      )}
       <CarTree
         onCloseLeft={onCloseLeft}
         isShowLeft={isShowLeft}

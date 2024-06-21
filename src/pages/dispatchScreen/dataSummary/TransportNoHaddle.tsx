@@ -3,15 +3,60 @@
  * @Description: 运单处理
  * @Autor: zsf
  * @Date: 2024-06-14 11:23:32
- * @LastEditTime: 2024-06-20 15:58:44
+ * @LastEditTime: 2024-06-21 16:13:24
  */
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import styles from './dataSummary.less';
 import CustomIcon from '@/utils/CustomIcon';
 import { Avatar, Space } from 'antd';
+import { getBigPlatformPigWayBill } from '@/services/Screen';
+import moment from 'moment';
+import { Loading } from '@/components/Loading';
 
 export default function TransportNoHaddle(props: any) {
-  const { setShowPigTransport, showPigTransport } = props;
+  const { setShowPigTransport, showPigTransport, refreshFlag, dateRange, isOpenDatePanel } = props;
+
+  const [initDataList, setInitDataList] = useState([]);
+  const [dataList, setDataList] = useState([]);
+  const [loading,setLoading]=useState(true)
+  const [transportOrder, setTransportOrder] = useState({});
+  const queryBigPlatformPigWayBill = () => {
+    setLoading(true)
+    getBigPlatformPigWayBill({
+      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
+      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+    }).then((res: any) => {
+      if (res.code === 200) {
+        const list = res.data?.list || [];
+        // 取list前两个
+        const showList = list.splice(0, 2);
+        setTransportOrder(res.data?.transportOrder);
+        setDataList(showList);
+        setInitDataList(res.data?.list);
+    setLoading(false)
+
+      } else {
+        setTransportOrder({});
+        setDataList([]);
+        setInitDataList([]);
+    setLoading(false)
+
+      }
+    });
+  };
+  useEffect(() => {
+    if (showPigTransport) {
+      setDataList(initDataList);
+    } else {
+      setDataList(initDataList.splice(0, 2));
+    }
+  }, [showPigTransport]);
+  useEffect(() => {
+    if (!isOpenDatePanel || refreshFlag) {
+      queryBigPlatformPigWayBill();
+    }
+  }, [refreshFlag, dateRange, isOpenDatePanel]);
+
   return (
     <div className={styles.transportNoHaddle} style={{ height: showPigTransport ? '100%' : 270 }}>
       <div className={styles.headerBoxWarp}>
@@ -24,10 +69,15 @@ export default function TransportNoHaddle(props: any) {
           }}
         >
           {showPigTransport ? '收起' : '展开'}
-          <CustomIcon type="icon-zhankai" />
+          <CustomIcon
+            type="icon-zhankai"
+            style={{ transform: showPigTransport ? 'rotate(180deg)' : '' }}
+          />
         </div>
       </div>
-      <div className={styles.contentBox}>
+      {
+        loading?<div className={styles.contentBox}><Loading show={loading} tip="加载中"/></div>:
+        <div className={styles.contentBox}>
         <div className={styles.driverBillBox}>
           <div className={`${styles.border_corner} ${styles.border_corner_left_top}`}></div>
           <div className={`${styles.border_corner} ${styles.border_corner_right_top}`}></div>
@@ -40,37 +90,43 @@ export default function TransportNoHaddle(props: any) {
             </Space>
             <div>
               <span>运单总数：</span>
-              <span className={styles.rightNum}>290</span>
+              <span className={styles.rightNum}>{transportOrder?.totalCnt || 0}</span>
             </div>
           </div>
           <div className={styles.contentBoxFooter}>
             <div>
               <div>待接单/发车</div>
-              <div className={styles.contentBoxFooterNum}>23</div>
+              <div className={styles.contentBoxFooterNum}>{transportOrder?.unProcessCnt || 0}</div>
             </div>
             <div>
               <div>运输中</div>
-              <div className={styles.contentBoxFooterNum}>23</div>
+              <div className={styles.contentBoxFooterNum}>
+                {transportOrder?.transportingCnt || 0}
+              </div>
             </div>
             <div>
               <div>运输完成</div>
-              <div className={styles.contentBoxFooterNum}>23</div>
+              <div className={styles.contentBoxFooterNum}>{transportOrder?.completedCnt || 0}</div>
             </div>
             <div>
               <div>数据上传</div>
-              <div className={styles.contentBoxFooterNum}>23</div>
+              <div className={styles.contentBoxFooterNum}>{transportOrder?.loadedCnt || 0}</div>
             </div>
           </div>
         </div>
         <div className={styles.contentBoxBody}>
-          <BoxCard />
-          <BoxCard />
+          {dataList.map((item) => {
+            return <BoxCard data={item} key={item.dispatcher} />;
+          })}
         </div>
       </div>
+      }
+   
     </div>
   );
 }
-function BoxCard() {
+function BoxCard(props: any) {
+  const { data } = props;
   return (
     <div className={styles.boxBodyCard}>
       <div className={styles.contentBoxHeader}>
@@ -79,25 +135,25 @@ function BoxCard() {
             size="small"
             src="https://zos.alipayobjects.com/rmsportal/ODTLcjxAfvqbxHnVXCYX.png"
           />
-          张三
+          {data.dispatcher_name}
         </Space>
         <div style={{ color: '#00C8FF' }}>
           <span>订单总数：</span>
-          <span className={styles.rightNum}>290</span>
+          <span className={styles.rightNum}>{data.totalCnt || 0}</span>
         </div>
       </div>
       <div className={styles.contentBoxFooter}>
         <div>
           <div className={styles.cardMiniText}>新增订单</div>
-          <div>23</div>
+          <div>{data.orderCnt || 0}</div>
         </div>
         <div>
           <div className={styles.cardMiniText}>调度派车</div>
-          <div>23</div>
+          <div>{data.dispatcherCnt || 0}</div>
         </div>
         <div>
           <div className={styles.cardMiniText}>结算确认</div>
-          <div>23</div>
+          <div>{data.settleCnt || 0}</div>
         </div>
       </div>
     </div>

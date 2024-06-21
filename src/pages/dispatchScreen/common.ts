@@ -3,7 +3,7 @@
  * @Description::
  * @Autor: zsf
  * @Date: 2024-04-24 10:27:07
- * @LastEditTime: 2024-06-20 13:14:13
+ * @LastEditTime: 2024-06-21 15:35:12
  */
 import 'echarts-extension-amap';
 import '@/global.less';
@@ -276,7 +276,7 @@ export function trackTooltip(params: any) {
   const endPoint = _.get(params, 'data.endPoint', ' ');
   const new_naviagtionMileage = naviagtionMileage ? naviagtionMileage.toFixed(2) : '暂无';
   const orderTypeDesc = _.get(params, 'data.orderTypeDesc', '');
-  const new_settleMileage = settleMileage ? settleMileage.toFixed(2) : '暂无';
+  const new_settleMileage = settleMileage ? Number(settleMileage).toFixed(2) : '暂无';
   const new_weight = weight ? weight.toFixed(2) : '暂无';
   const new_deliveryDate = deliveryDate ? moment(deliveryDate).format('YYYY/MM/DD HH:mm') : '';
 
@@ -357,10 +357,19 @@ export function trackTooltip(params: any) {
 }
 // 鼠标经过地图上的车辆
 export function carTooltip(params: any) {
-  const pointData = ['111', '222'];
+  const { data } = params;
+  const { naviagtionMileage, settleMileage, weight, deliveryDate } = data;
+  const plateNumber = _.get(params, 'data.plateNumber', '暂无车牌号');
+  const startPoint = _.get(params, 'data.startPoint', '');
+  const endPoint = _.get(params, 'data.endPoint', ' ');
+  const new_naviagtionMileage = naviagtionMileage ? naviagtionMileage.toFixed(2) : '暂无';
+  const orderTypeDesc = _.get(params, 'data.orderTypeDesc', '');
+  const new_settleMileage = settleMileage ? Number(settleMileage).toFixed(2) : '暂无';
+  const new_weight = weight ? weight.toFixed(2) : '暂无';
+  const new_deliveryDate = deliveryDate ? moment(deliveryDate).format('YYYY/MM/DD HH:mm') : '';
 
   // 生成一个长度为5的数组
-
+  const pointData = [endPoint];
   let pointHtmlString = pointData
     .map((it) => {
       return `<div   style="white-space: break-spaces;display:flex;align-items:center;">
@@ -391,14 +400,14 @@ export function carTooltip(params: any) {
     '<div style="width:100%;margin-left:20px">' +
     imgHtmlStr +
     '<span style="margin-left:5px;color:#fff;font-size:16px;">' +
-    '苏A363723' +
+    plateNumber +
     '</span>' +
     '</div>' +
     '</div>' +
     '<div style="padding:0 20px 10px 20px;">' +
     '<div class="fromListWarp">' +
     '<div style="height:100%;display:flex;align-items:center;white-space: break-spaces;flex:1">' +
-    '蚌埠' +
+    startPoint +
     '</div>' +
     '<div style="position:relative;width:25px;height:2px;background:#4AB5FF;margin:40px 5px;flex:0.1">' +
     '<div style="position:absolute;top:-3px;right:0;width:6px;height:2px;background:#4AB5FF;transform:rotate(45deg)"></div>' +
@@ -422,41 +431,33 @@ export function carTooltip(params: any) {
     '</i>' +
     '类型' +
     '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
-    '种猪' +
+    orderTypeDesc +
     '</span>' +
     '</div>' +
     '<div style="color:#fff;font-size:14px;">' +
     '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
     '</i>' +
-    '司机姓名/联系方式：' +
+    '导航里程(km)：' +
     '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
-    '张三' +
+    new_naviagtionMileage +
+    '</span>' +
+    '</div>' +
+    '<div style="color:#fff;font-size:14px;">' +
+    '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
+    '</i>' +
+    '行驶里程(km)：' +
+    '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
+    new_settleMileage +
+    '</span>' +
+    '</div>' +
+    '<div style="color:#fff;font-size:14px;">' +
+    '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
+    '</i>' +
+    '货物/重量：' +
+    '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
+    orderTypeDesc +
     '/' +
-    '13198647382' +
-    '</span>' +
-    '</div>' +
-    '<div style="color:#fff;font-size:14px;">' +
-    '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
-    '</i>' +
-    '导航里程：' +
-    '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
-    111 +
-    '</span>' +
-    '</div>' +
-    '<div style="color:#fff;font-size:14px;">' +
-    '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
-    '</i>' +
-    '行驶里程：' +
-    '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
-    '222' +
-    '</span>' +
-    '</div>' +
-    '<div style="color:#fff;font-size:14px;">' +
-    '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
-    '</i>' +
-    '猪只重量(吨)：' +
-    '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
-    '222' +
+    new_weight +
     '</span>' +
     '</div>' +
     '<div style="color:#fff;font-size:14px;">' +
@@ -464,7 +465,7 @@ export function carTooltip(params: any) {
     '</i>' +
     '预计到达时间：' +
     '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
-    '2024-02-21 19:00:00' +
+    new_deliveryDate +
     '</span>' +
     '</div>' +
     '<div style="color:#00C8FF;font-size:14px;margin-left:10px">' +

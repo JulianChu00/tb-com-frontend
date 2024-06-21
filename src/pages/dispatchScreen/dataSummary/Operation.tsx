@@ -3,7 +3,7 @@
  * @Description:实时运单数据
  * @Autor: zsf
  * @Date: 2024-04-22 13:56:51
- * @LastEditTime: 2024-06-14 11:20:40
+ * @LastEditTime: 2024-06-21 11:09:13
  */
 import React, { useRef, useState, useEffect } from 'react';
 import BoxHeader from '../components/BoxHeader';
@@ -12,7 +12,7 @@ import styles1 from '@/pages/commonStyle.less';
 import { Space, message } from 'antd';
 import styles from './dataSummary.less';
 
-import { getRealTimeWayBill} from '@/services/Screen';
+import { getDeptOperLog} from '@/services/Screen';
 import moment from 'moment';
 import { Loading } from '@/components/Loading';
 import classNames from 'classnames';
@@ -44,11 +44,11 @@ const columns = [
   },
   {
     title: '角色',
-    width: '28%',
+    width: '12%',
   },
   {
     title: '时间',
-    width: '12%',
+    width: '28%',
   },
   {
     title: '操作人',
@@ -61,11 +61,18 @@ let isClearTimer = false;
 let backMap: any = null;
 export default function RealTimeWaybill(props: any) {
   const { dateRange, isOpenDatePanel,  refreshFlag } = props;
+  const [sysOperSource, setSysOperSource] = useState([]); //数据来源
 
   const dataContentDomRef = useRef(null);
   const content1Dom = useRef(null);
   const [dataList, setDataList] = useState([]);
   const [loading, setLoading] = useState(true); //数据加载
+    // 获取字典
+    const getListByDict = () => {
+      const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
+      const {sys_oper_source } = allDicts;
+      setSysOperSource(sys_oper_source);
+    };
   const queryData = (type?: string) => {
     setLoading(true);
     setDataList([]);
@@ -75,18 +82,19 @@ export default function RealTimeWaybill(props: any) {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
       limitSize: 20,
-      bizType:'',
     };
-    getRealTimeWayBill(params).then((res: any) => {
+    getDeptOperLog(params).then((res: any) => {
       if (res.code === 200) {
         // 取前20条
         setDataList(res.data.slice(0, 20));
+        console.log(res,'dsdsds')
+
         setLoading(false);
         if (res.data.length) {
           initTimer();
         }
       } else {
-        message.error(res.msg || '获取实时数据失败');
+        message.error(res.msg || '获取数据失败');
         setDataList([]);
         setLoading(false);
       }
@@ -111,6 +119,9 @@ export default function RealTimeWaybill(props: any) {
       queryData('');
     }
   }, [dateRange, isOpenDatePanel, refreshFlag]);
+  useEffect(()=>{
+    getListByDict()
+  },[])
 
   const animation = () => {
     if (dataContentDomRef && dataContentDomRef.current && content1Dom && content1Dom.current) {
@@ -128,7 +139,7 @@ export default function RealTimeWaybill(props: any) {
       <div className={styles.realTimeBillContent}>
         <div className={styles.realTimeBillTableHeader}>
           {columns.map((item, index) => (
-            <div key={index} style={{ width: item.width }}>
+            <div key={index} style={{ width: item.width,textAlign:item.title==='时间'?'center':'left' }}>
               {item.title}
             </div>
           ))}
@@ -138,11 +149,14 @@ export default function RealTimeWaybill(props: any) {
             dataList={dataList}
             content1Dom={content1Dom}
             loading={loading}
+            sysOperSource={sysOperSource}
           />
           <DataCont
             dataList={dataList}
             content1Dom={content1Dom}
             loading={loading}
+            sysOperSource={sysOperSource}
+
           />
         </div>
       </div>
@@ -150,7 +164,7 @@ export default function RealTimeWaybill(props: any) {
   );
 }
 function DataCont(props: any) {
-  const { dataList, content1Dom, loading, } = props;
+  const { dataList, content1Dom, loading,sysOperSource } = props;
 
   if (!dataList.length) {
     return (
@@ -160,11 +174,11 @@ function DataCont(props: any) {
     );
   }
 
-
-
   return (
     <div className={styles.realTimeBillTableCont} ref={content1Dom}>
       {dataList.map((item: any, index: number) => {
+        const current = sysOperSource.find((it) => it.dictValue == item.operatorType);
+
         return (
           <div
             key={index}
@@ -172,37 +186,37 @@ function DataCont(props: any) {
               [styles.realTimeBillTableRow]: true,
             })}
           >
-            <div style={{ width: '15%' }}>{item.plateNumber}</div>
-            <div style={{ width: '15%' }} className={styles.goodItem}>
-              {item.orderTypeDesc}
+            <div style={{ width: '15%' }}>{item.title}</div>
+            <div style={{ width: '15%' }} className={`${styles.goodItem} ${styles1.overFlowEllipsis}`}>
+              {item.module}
             </div>
             <div
               style={{ width: '20%' }}
               className={styles1.overFlowEllipsis}
-              title={item.customerName}
+              title={current?.dictLabel}
             >
-              {item.customerName || '-'}
-            </div>
-            <div
-              style={{ width: '28%' }}
-              className={styles1.overFlowEllipsis}
-              title={item.deliveryAddress}
-            >
-              {item.deliveryAddress || '-'}
+              {current?.dictLabel}
             </div>
             <div
               style={{ width: '12%' }}
               className={styles1.overFlowEllipsis}
-              title={item.transportStatusDesc}
+              title={item.roleName}
             >
-              {item.transportStatusDesc || '-'}
+              {item.roleName || '-'}
+            </div>
+            <div
+              style={{ width: '28%',textAlign:'center' }}
+              className={styles1.overFlowEllipsis}
+              title={item.operTime?moment(item.operTime).format('YYYY/MM/DD HH:MM'):''}
+            >
+              {item.operTime?moment(item.operTime).format('YYYY/MM/DD HH:MM'):''}
             </div>
             <div
               style={{ width: '10%' }}
               className={styles1.overFlowEllipsis}
-              title={item.createTime}
+              title={item.operName}
             >
-              {item.createTime ? moment(item.createTime).format('HH:mm') : '-'}
+              {item.operName}
             </div>
           </div>
         );
