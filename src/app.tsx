@@ -163,7 +163,6 @@ export const layout: RunTimeLayoutConfig = ({ initialState }) => {
     },
     menuProps: {
       onClick: (e) => {
-        console.log(e, 'eeee');
         if (e.key === '/warningCenter/DeviceSum') {
           window.open(deviceSumUrl);
         }
