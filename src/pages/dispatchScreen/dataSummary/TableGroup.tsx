@@ -3,7 +3,7 @@ import styles from './dataSummary.less';
 import { Input, Table } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
 import moment from 'moment';
-import { getGpsAlarm, getPigTransportList } from '@/services/Screen';
+import { getGpsAlarm, getPigTransportList, getPigCarUploadList } from '@/services/Screen';
 import { openNewRoute } from '@/utils/utils';
 const dataSource = [
   {
@@ -51,21 +51,32 @@ const dataSource = [
 ];
 export default function TableGroup(props: any) {
   const { refreshFlag, dateRange, isOpenDatePanel } = props;
+  // 预警
   const [warnDataSource, setWarnDataSource] = useState([]);
+  const [warnTotal, setWarnTotal] = useState(0);
   const [loading, setLoading] = useState(false);
-  const [plateNumber, setPlateNumber] = useState('');
-  const [transportPage, setTransportPage] = useState({
-    pageNum: 1,
-    pageSize: 6,
-  });
   const [warnPage, setWarnPage] = useState({
     pageNum: 1,
     pageSize: 6,
   });
+
+  const [plateNumber, setPlateNumber] = useState('');
+  // 运输单
+  const [transportPage, setTransportPage] = useState({
+    pageNum: 1,
+    pageSize: 6,
+  });
+  const [transportLoading, setTransportLoading] = useState(true);
   const [transportDataSource, setTransportDataSource] = useState([]);
   const [transportTotal, setTransportTotal] = useState(0);
-  const [warnTotal, setWarnTotal] = useState(0);
-  const [transportLoading, setTransportLoading] = useState(true);
+  // gps上报
+  const [gpsPage, setGpsPage] = useState({
+    pageNum: 1,
+    pageSize: 6,
+  });
+  const [gpsLoading, setGpsLoading] = useState(true);
+  const [gpsDataSource, setGpsDataSource] = useState([]);
+  const [gpsTotal, setGpsTotal] = useState(0);
 
   const columnsTransport = [
     {
@@ -243,36 +254,36 @@ export default function TableGroup(props: any) {
     },
     {
       title: '车牌号',
-      dataIndex: 'name',
-      key: 'name',
+      dataIndex: 'plate_number',
+      key: 'plate_number',
     },
     {
       title: '地点',
-      dataIndex: 'name',
-      key: 'name',
+      dataIndex: 'address',
+      key: 'address',
     },
     {
       title: '上报时间',
-      dataIndex: 'name',
-      key: 'name',
+      dataIndex: 'upload_time',
+      key: 'upload_time',
     },
     {
       title: '上报人',
-      dataIndex: 'name',
-      key: 'name',
+      dataIndex: 'create_by',
+      key: 'create_by',
     },
-    {
-      title: '操作',
-      dataIndex: 'name',
-      key: 'name',
-      render: (record: any, index: number) => {
-        return (
-          <div className={styles.actionWarp}>
-            <span>详情</span>
-          </div>
-        );
-      },
-    },
+    // {
+    //   title: '操作',
+    //   dataIndex: 'name',
+    //   key: 'name',
+    //   render: (record: any, index: number) => {
+    //     return (
+    //       <div className={styles.actionWarp}>
+    //         <span>详情</span>
+    //       </div>
+    //     );
+    //   },
+    // },
   ];
   const handleGoDetail = (url: string) => {
     window.open(url);
@@ -282,6 +293,7 @@ export default function TableGroup(props: any) {
       `/#/logistics/transportOrder/transportOrderDetail?transportOrderNo=${transportNo}&from=transportOrder`,
     );
   };
+  // 预警
   const queryData = (pageObj: any) => {
     setLoading(true);
     const params = {
@@ -302,6 +314,7 @@ export default function TableGroup(props: any) {
       }
     });
   };
+  // 运输单
   const queryPigTransportList = (pageObj: any) => {
     setTransportLoading(true);
     getPigTransportList({
@@ -321,6 +334,27 @@ export default function TableGroup(props: any) {
       }
     });
   };
+  // gps上报
+  const queryPigCarUploadList = (pageObj: any) => {
+    setGpsLoading(true);
+    const params = {
+      ...pageObj,
+      plateNumber,
+      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
+      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+    };
+    getPigCarUploadList({ ...params }).then((res: any) => {
+      if (res.code === 200) {
+        setGpsTotal(res.total);
+        setGpsDataSource(res.rows);
+        setGpsLoading(false);
+      } else {
+        setGpsDataSource([]);
+        setGpsTotal(0);
+        setGpsLoading(false);
+      }
+    });
+  };
   useEffect(() => {
     if (!isOpenDatePanel || refreshFlag) {
       handleSearchCar();
@@ -329,6 +363,7 @@ export default function TableGroup(props: any) {
   const handleSearchCar = () => {
     queryData(warnPage);
     queryPigTransportList(transportPage);
+    queryPigCarUploadList(gpsPage);
   };
   const handleOnchange = (e: any) => {
     setPlateNumber(e.target.value);
@@ -403,11 +438,29 @@ export default function TableGroup(props: any) {
       />
       <div className={styles.tableHeader}>GPS上报</div>
       <Table
-        dataSource={dataSource}
+        dataSource={gpsDataSource}
         columns={columnsGPS}
         className={styles.warnTableWarp}
         size="small"
         bordered
+        loading={gpsLoading}
+        pagination={{
+          total: gpsTotal,
+          current: gpsPage.pageNum,
+          showSizeChanger: false,
+          pageSize: gpsPage.pageSize,
+          showTotal: () => `共${gpsTotal}条`,
+          onChange: (page, pageSize) => {
+            setGpsPage({
+              pageNum: page,
+              pageSize: pageSize,
+            });
+            queryPigCarUploadList({
+              pageNum: page,
+              pageSize: pageSize,
+            });
+          },
+        }}
       />
     </div>
   );

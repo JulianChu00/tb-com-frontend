@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-27 08:09:29
- * @LastEditTime: 2024-06-20 13:45:08
+ * @LastEditTime: 2024-06-21 08:38:14
  */
 import { apiPost, apiGet } from '@/utils/axiosFn';
 // 数据监控平台接口-全国
@@ -169,6 +169,10 @@ export const getPigTransportMonthByGoodsType = async (params: any) => {
 // 猪只运输汇总-运输单
 export const getPigTransportList = async (params: any) => {
   return await apiGet(`/logistics/bigPlatformPig/getPigTransportList`, params);
+};
+// 猪只运输汇总-gps上报
+export const getPigCarUploadList = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformPig/getPigCarUploadList`, params);
 };
 
 
