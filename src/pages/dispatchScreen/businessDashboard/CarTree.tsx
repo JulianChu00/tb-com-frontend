@@ -3,7 +3,7 @@
  * @Description: 车辆运行情况
  * @Autor: zsf
  * @Date: 2024-06-13 08:56:50
- * @LastEditTime: 2024-06-21 16:43:55
+ * @LastEditTime: 2024-06-21 17:11:11
  */
 import React, { useState, useEffect } from 'react';
 import styles from './carTree.less';
@@ -73,10 +73,6 @@ export default function CarTree(props: any) {
     setCheckedKeys([lastKey]);
 
     if (lastKey) {
-      if (!node.obj.transport_order_no) {
-        message.error('起止地点不能为空');
-        return;
-      }
       handleChangeMap(node.obj);
       publish('searchWarnData', {
         data: node.obj,
@@ -193,9 +189,9 @@ export default function CarTree(props: any) {
         }),
       };
       getTencentRoutePlanning({
-        startPoint: item.startPoint,
-        endPoint: item.endPoint,
-        plateNumber: item.plateNumber,
+        startPoint: item.loading_place,
+        endPoint: item.unloading_place,
+        plateNumber: item.plate_number,
         getSpeed: '1',
       }).then((res) => {
         if (res.code !== 200) {
@@ -243,18 +239,17 @@ export default function CarTree(props: any) {
           return new_pl;
         });
         // 拥堵路段
-        const speedRouteList = speedRoute.map((item, index) => {
+        const speedRouteList = speedRoute.map((route, index) => {
           return {
             name: `拥堵路段${index + 1}`,
             speed: speed[index].speed,
             distance: speed[index].distance,
-            data: item.map((it) => {
+            data: route.map((it) => {
               return {
                 coords: it, //[[经度，纬度],[经度，纬度]]
-                plateNumber: '冀T78777',
-                startPoint: '蚌埠天邦饲料科技有限公司',
-                endPoint: '河南省周口市沈丘县河南省沈丘县李老庄梁庄行政村孝陈庄068号',
-                orderTypeDesc: '运输订单',
+                plateNumber:item.plate_number,
+                startPoint: item.loading_place,
+                endPoint: item.unloading_place,
               };
             }),
           };
@@ -348,15 +343,23 @@ export default function CarTree(props: any) {
           ></TreeNode>
         );
       } else {
+        const number =
+          item.children.length && item.carrier_name !== '全部车辆'
+            ? `(${item.children.length})`
+            : '';
         return (
           <TreeNode
             checkable={false}
             isLeaf={isLeaf}
             key={item.id}
             title={
-              <div className={styles.treeNodeText} title={item.carrier_name}>
+              <div className={styles.treeNodeText} title={`${item.carrier_name}${number}`}>
                 {item.carrier_name}
-                {item.children.length ? <span>({item.children.length})</span> : ''}
+                {item.children.length && item.carrier_name !== '全部车辆' ? (
+                  <span>({item.children.length})</span>
+                ) : (
+                  ''
+                )}
               </div>
             }
             obj={item}
@@ -366,7 +369,6 @@ export default function CarTree(props: any) {
         );
       }
     });
-
   return (
     <div className={isShowLeft ? styles.carTreeWarp : styles.carTreeWarpHidden}>
       <BoxHeader title="车辆运行情况" onClose={onCloseLeft} />
@@ -419,7 +421,7 @@ export default function CarTree(props: any) {
       <div className={styles.treeContent}>
         {treeLoading ? (
           <Loading show={treeLoading} tip="加载中" />
-        ) : (
+        ) : treeData.length ? (
           <Tree
             checkable
             checkedKeys={checkedKeys}
@@ -430,6 +432,8 @@ export default function CarTree(props: any) {
           >
             {renderTreeNodes(treeData)}
           </Tree>
+        ) : (
+          <div className={styles.nodata}>暂无数据</div>
         )}
       </div>
     </div>
