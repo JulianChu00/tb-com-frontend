@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-19 08:32:28
- * @LastEditTime: 2024-01-25 14:39:24
+ * @LastEditTime: 2024-06-18 10:10:52
  */
 
 import { useEffect, useState, useRef } from 'react';
@@ -88,19 +88,19 @@ export function sortItemFunction(sort, defalutItem) {
 export function searchmapTree(value, arr, searchName) {
   let newarr = [];
   arr.forEach((element) => {
-    if (element[searchName].indexOf(value) > -1) {
+    if (element[searchName]&&element[searchName].indexOf(value) > -1) {
       // 判断条件
       newarr.push({
         ...element,
         isSelected: true,
       });
-    } else if (element.Children && element.Children.length > 0) {
-      let redata = searchmapTree(value, element.Children, searchName);
+    } else if (element.children && element.children.length > 0) {
+      let redata = searchmapTree(value, element.children, searchName);
       if (redata && redata.length > 0) {
         let obj = {
           ...element,
           isSelected: false,
-          Children: redata,
+          children: redata,
         };
         newarr.push(obj);
       }
@@ -222,8 +222,8 @@ export function searchmapcompanyTree(value, gData, searchName) {
     for (let i = 0; i < data.length; i++) {
       const node = data[i];
       dataList.push(node);
-      if (node.Children) {
-        generateList(node.Children);
+      if (node.children) {
+        generateList(node.children);
       }
     }
   };
@@ -235,36 +235,26 @@ export function searchmapcompanyTree(value, gData, searchName) {
     if (tree) {
       for (let i = 0; i < tree.length; i++) {
         const node = tree[i];
-        if (node.Children) {
-          if (node.Children.some((item) => item.Key === key)) {
-            // parentKey = node.Key;
-            if (node.Parent == 0) {
-              searchArr.push(node.Key);
-            } else {
-              searchArr.push(node.Key, node.Parent);
-              dataList.map((item) => {
-                if (item.Key == node.Parent) {
-                  searchArr.push(item.Parent);
-                }
-              });
-            }
-          } else if (getsearchParentKey(key, node.Children)) {
-            searchArr = getsearchParentKey(key, node.Children);
+        if (node.children) {
+          if (node.children.some((item) => item.id === key)) {
+            parentKey = node.id.toString();
+          } else if (getsearchParentKey(key, node.children)) {
+            parentKey = getsearchParentKey(key, node.children);
           }
         }
       }
     }
-    return searchArr;
+    return parentKey;
   };
   const expandedKeysList = dataList
     .map((item) => {
-      if (item[searchName].indexOf(value) > -1) {
-        return getsearchParentKey(item.Key, gData);
+      if (item[searchName]&&item[searchName].indexOf(value) > -1) {
+        return getsearchParentKey(item.id, gData);
       }
       return null;
     })
     .filter((item, index, self) => item && self.indexOf(item) === index);
-  return [...new Set(expandedKeysList[0])];
+  return expandedKeysList;
 }
 
 /**

@@ -1,0 +1,424 @@
+import React, { useEffect, useState } from 'react';
+import styles from './dataSummary.less';
+import { Input, Table } from 'antd';
+import { SearchOutlined } from '@ant-design/icons';
+import moment from 'moment';
+import { getGpsAlarm, getPigTransportList, getPigCarUploadList } from '@/services/Screen';
+import { openNewRoute } from '@/utils/utils';
+
+export default function TableGroup(props: any) {
+  const { refreshFlag, dateRange, isOpenDatePanel } = props;
+  // 预警
+  const [warnDataSource, setWarnDataSource] = useState([]);
+  const [warnTotal, setWarnTotal] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [warnPage, setWarnPage] = useState({
+    pageNum: 1,
+    pageSize: 6,
+  });
+
+  const [plateNumber, setPlateNumber] = useState('');
+  // 运输单
+  const [transportPage, setTransportPage] = useState({
+    pageNum: 1,
+    pageSize: 6,
+  });
+  const [transportLoading, setTransportLoading] = useState(true);
+  const [transportDataSource, setTransportDataSource] = useState([]);
+  const [transportTotal, setTransportTotal] = useState(0);
+  // gps上报
+  const [gpsPage, setGpsPage] = useState({
+    pageNum: 1,
+    pageSize: 6,
+  });
+  const [gpsLoading, setGpsLoading] = useState(true);
+  const [gpsDataSource, setGpsDataSource] = useState([]);
+  const [gpsTotal, setGpsTotal] = useState(0);
+
+  const columnsTransport = [
+    {
+      title: '序号',
+      dataIndex: 'name',
+      key: 'name',
+      width: 50,
+      render: (text: string, record: any, index: number) => {
+        return <span>{index + 1}</span>;
+      },
+    },
+
+    {
+      title: '车牌号',
+      dataIndex: 'car_no',
+      key: 'car_no',
+      width: '10%',
+    },
+    {
+      title: '时间',
+      dataIndex: 'create_time',
+      key: 'create_time',
+      width: '10%',
+    },
+    {
+      title: '猪只类型',
+      dataIndex: 'goods_type',
+      key: 'goods_type',
+      width: '10%',
+    },
+    {
+      title: '货量(吨)',
+      dataIndex: 'goods_avg_weight',
+      key: 'goods_avg_weight',
+      width: '10%',
+    },
+    {
+      title: '头数',
+      dataIndex: 'goods_number',
+      key: 'goods_number',
+      width: '10%',
+    },
+    {
+      title: '满载率',
+      dataIndex: 'load_radio',
+      key: 'load_radio',
+      width: '10%',
+      render: (text: number) => {
+        return <span>{text ? `${text.toFixed(2)}%` : ''}</span>;
+      },
+    },
+    {
+      title: '客户姓名',
+      dataIndex: 'unloading_point_contact',
+      key: 'unloading_point_contact',
+      width: '10%',
+    },
+    {
+      title: '配送地址',
+      dataIndex: 'unloading_place',
+      key: 'unloading_place',
+      width: '15%',
+    },
+    {
+      title: '当前状态',
+      dataIndex: 'status_desc',
+      key: 'status_desc',
+      width: '5%',
+    },
+    {
+      title: '操作',
+      dataIndex: 'name',
+      key: 'name',
+      width: '5%',
+
+      render: (text: string, record: any, index: number) => {
+        const { transport_order_no } = record;
+        return (
+          <div className={styles.actionWarp}>
+            {transport_order_no ? (
+              <span
+                onClick={() => {
+                  handleGoTransDetail(transport_order_no);
+                }}
+              >
+                详情
+              </span>
+            ) : (
+              ''
+            )}
+          </div>
+        );
+      },
+    },
+  ];
+  const columnsWarn = [
+    {
+      title: '序号',
+      dataIndex: 'name',
+      key: 'name',
+      width: 50,
+      render: (text: string, record: any, index: number) => {
+        return <span>{index + 1}</span>;
+      },
+    },
+    {
+      title: '车牌号',
+      dataIndex: 'vehicleNo',
+      key: 'vehicleNo',
+    },
+    {
+      title: '预警开始时间',
+      dataIndex: 'alarmStartTime',
+      key: 'alarmStartTime',
+    },
+    {
+      title: '预警结束时间',
+      dataIndex: 'createTime',
+      key: 'createTime',
+    },
+    {
+      title: '预警类型',
+      dataIndex: 'alarmType',
+      key: 'alarmType',
+    },
+    {
+      title: '异常地点',
+      dataIndex: 'address',
+      key: 'address',
+    },
+    {
+      title: '预警内容',
+      dataIndex: 'alarmContent',
+      key: 'alarmContent',
+    },
+    // {
+    //   title: '处理状态',
+    //   dataIndex: 'name',
+    //   key: 'name',
+    // },
+    {
+      title: '操作',
+      dataIndex: 'name',
+      key: 'name',
+      render: (text: string, record: any) => {
+        const webShareUrl = record.webShareUrl || '';
+
+        return (
+          <div className={styles.actionWarp}>
+            {webShareUrl ? (
+              <span
+                onClick={() => {
+                  handleGoDetail(webShareUrl);
+                }}
+              >
+                详情
+              </span>
+            ) : (
+              '-'
+            )}
+          </div>
+        );
+      },
+    },
+  ];
+  const columnsGPS = [
+    {
+      title: '序号',
+      dataIndex: 'name',
+      key: 'name',
+      width: 50,
+      render: (text: string, record: any, index: number) => {
+        return <span>{index + 1}</span>;
+      },
+    },
+    {
+      title: '车牌号',
+      dataIndex: 'plate_number',
+      key: 'plate_number',
+    },
+    {
+      title: '地点',
+      dataIndex: 'address',
+      key: 'address',
+    },
+    {
+      title: '上报时间',
+      dataIndex: 'upload_time',
+      key: 'upload_time',
+    },
+    {
+      title: '上报人',
+      dataIndex: 'create_by',
+      key: 'create_by',
+    },
+    // {
+    //   title: '操作',
+    //   dataIndex: 'name',
+    //   key: 'name',
+    //   render: (record: any, index: number) => {
+    //     return (
+    //       <div className={styles.actionWarp}>
+    //         <span>详情</span>
+    //       </div>
+    //     );
+    //   },
+    // },
+  ];
+  const handleGoDetail = (url: string) => {
+    window.open(url);
+  };
+  const handleGoTransDetail = (transportNo: string) => {
+    openNewRoute(
+      `/#/logistics/transportOrder/transportOrderDetail?transportOrderNo=${transportNo}&from=transportOrder`,
+    );
+  };
+  // 预警
+  const queryData = (pageObj: any) => {
+    setLoading(true);
+    const params = {
+      ...pageObj,
+      plateNumber,
+      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
+      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+    };
+    getGpsAlarm({ ...params }).then((res: any) => {
+      if (res.code === 200) {
+        setWarnTotal(res.total);
+        setWarnDataSource(res.rows);
+        setLoading(false);
+      } else {
+        setWarnDataSource([]);
+        setWarnTotal(0);
+        setLoading(false);
+      }
+    });
+  };
+  // 运输单
+  const queryPigTransportList = (pageObj: any) => {
+    setTransportLoading(true);
+    getPigTransportList({
+      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
+      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      plateNumber,
+      ...pageObj,
+    }).then((res: any) => {
+      if (res.code === 200) {
+        setTransportDataSource(res.rows);
+        setTransportTotal(res.total);
+        setTransportLoading(false);
+      } else {
+        setTransportDataSource([]);
+        setTransportLoading(false);
+        setTransportTotal(0);
+      }
+    });
+  };
+  // gps上报
+  const queryPigCarUploadList = (pageObj: any) => {
+    setGpsLoading(true);
+    const params = {
+      ...pageObj,
+      plateNumber,
+      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
+      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+    };
+    getPigCarUploadList({ ...params }).then((res: any) => {
+      if (res.code === 200) {
+        setGpsTotal(res.total);
+        setGpsDataSource(res.rows);
+        setGpsLoading(false);
+      } else {
+        setGpsDataSource([]);
+        setGpsTotal(0);
+        setGpsLoading(false);
+      }
+    });
+  };
+  useEffect(() => {
+    if (!isOpenDatePanel || refreshFlag) {
+      handleSearchCar();
+    }
+  }, [refreshFlag, dateRange, isOpenDatePanel]);
+  const handleSearchCar = () => {
+    queryData(warnPage);
+    queryPigTransportList(transportPage);
+    queryPigCarUploadList(gpsPage);
+  };
+  const handleOnchange = (e: any) => {
+    setPlateNumber(e.target.value);
+  };
+  return (
+    <div className={styles.dataSummaryBottomWarp}>
+      <div className={styles.searchWarp}>
+        <Input
+          placeholder="请输入你想查询的车牌号"
+          className={styles.searchInput}
+          onChange={handleOnchange}
+        />
+        <SearchOutlined className={styles.searchBtn} onClick={handleSearchCar} />
+      </div>
+      <div className={styles.tableHeader}>
+        <div>运输单</div>
+        {/* <div className={styles.paginationWarp}>
+          <Pagination size="small" showQuickJumper defaultCurrent={3} total={500} />
+        </div> */}
+      </div>
+      <Table
+        dataSource={transportDataSource}
+        columns={columnsTransport}
+        className={styles.warnTableWarp}
+        size="small"
+        bordered
+        loading={transportLoading}
+        pagination={{
+          total: transportTotal,
+          current: transportPage.pageNum,
+          pageSize: transportPage.pageSize,
+
+          showSizeChanger: false,
+          showTotal: () => `共${transportTotal}条`,
+          onChange: (page, pageSize) => {
+            setTransportPage({
+              pageNum: page,
+              pageSize: pageSize,
+            });
+            queryPigTransportList({
+              pageNum: page,
+              pageSize: pageSize,
+            });
+          },
+        }}
+      />
+      <div className={styles.tableHeader}>预警</div>
+      <Table
+        dataSource={warnDataSource}
+        columns={columnsWarn}
+        className={styles.warnTableWarp}
+        size="small"
+        bordered
+        loading={loading}
+        pagination={{
+          total: warnTotal,
+          current: warnPage.pageNum,
+          showSizeChanger: false,
+          pageSize: warnPage.pageSize,
+          showTotal: () => `共${warnTotal}条`,
+          onChange: (page, pageSize) => {
+            setWarnPage({
+              pageNum: page,
+              pageSize: pageSize,
+            });
+            queryData({
+              pageNum: page,
+              pageSize: pageSize,
+            });
+          },
+        }}
+      />
+      <div className={styles.tableHeader}>GPS上报</div>
+      <Table
+        dataSource={gpsDataSource}
+        columns={columnsGPS}
+        className={styles.warnTableWarp}
+        size="small"
+        bordered
+        loading={gpsLoading}
+        pagination={{
+          total: gpsTotal,
+          current: gpsPage.pageNum,
+          showSizeChanger: false,
+          pageSize: gpsPage.pageSize,
+          showTotal: () => `共${gpsTotal}条`,
+          onChange: (page, pageSize) => {
+            setGpsPage({
+              pageNum: page,
+              pageSize: pageSize,
+            });
+            queryPigCarUploadList({
+              pageNum: page,
+              pageSize: pageSize,
+            });
+          },
+        }}
+      />
+    </div>
+  );
+}

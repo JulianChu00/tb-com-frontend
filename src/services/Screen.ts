@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-27 08:09:29
- * @LastEditTime: 2024-06-03 10:50:39
+ * @LastEditTime: 2024-06-21 15:51:33
  */
 import { apiPost, apiGet } from '@/utils/axiosFn';
 // 数据监控平台接口-全国
@@ -23,10 +23,15 @@ export const getVehicleLocation = async (params: any) => {
   return await apiGet(`/logistics/gpsHye6/getVehicleLocation`, params);
 };
 // 数据监控平台接口--车辆轨迹
-export const getTruckRoutePlanning = async (params: any) => {
+export const getWayBillMileageWeigh = async (params: any) => {
   // /logistics/bigPlatform/getTencentRoutePlanning
   // return await apiGet(`/logistics/bigPlatform/getDrivingRoutePlanning`, params);
   return await apiGet(`/logistics/bigPlatform/getWayBillMileageWeigh`, params);
+};
+// 数据监控平台接口--车辆导航轨迹
+export const getTencentRoutePlanning = async (params: any) => {
+  // /logistics/bigPlatform/getTencentRoutePlanning
+  return await apiGet(`/logistics/bigPlatform/getTencentRoutePlanning`, params);
 };
 // 数据监控平台接口--班次/路线
 export const getRouteClassesStatistics = async (params: any) => {
@@ -140,4 +145,40 @@ export const getFoodRouteRanking = async (params: any) => {
 // 食品-客户签收排名
 export const getFoodCustomerReceiptRanking = async (params: any) => {
   return await apiGet(`/logistics/bigPlatformDetail/getFoodCustomerReceiptRanking`, params);
+};
+/**************猪只业务*****************/
+export const getGpsAlarm = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformPig/getGpsAlarm`, params);
+};
+// 承运商-车辆树
+export const getCarrierCarStatistics = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformPig/getCarrierCarStatistics`, params);
+};
+// 猪只卡片
+export const getTopStatistics = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformPig/getTopStatistics`, params);
+};
+// 猪只运输汇总
+export const getPigTransportMonthStatistics = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformPig/getPigTransportMonthStatistics`, params);
+};
+// 猪只运输汇总-分类
+export const getPigTransportMonthByGoodsType = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformPig/getPigTransportMonthByGoodsType`, params);
+};
+// 猪只运输汇总-运输单
+export const getPigTransportList = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformPig/getPigTransportList`, params);
+};
+// 猪只运输汇总-gps上报
+export const getPigCarUploadList = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformPig/getPigCarUploadList`, params);
+};
+// 猪只运输汇总-指定部门操作日志
+export const getDeptOperLog = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformPig/getDeptOperLog`, params);
+};
+// 猪只运输汇总-运单列表
+export const getBigPlatformPigWayBill = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformPig/getWayBill`, params);
 };
