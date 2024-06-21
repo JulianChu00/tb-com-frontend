@@ -1,0 +1,257 @@
+@import url(../../../global.less);
+@import url(../../commonStyle.less);
+@headerHeight: (80/1080) * 100vh;
+@boxHeaderHeight: (40/1080) * 100vh;
+@topHeight: (220/1080) * 100vh;
+
+.carTreeWarpHidden {
+  position: absolute;
+  z-index: 12;
+  box-sizing: border-box;
+  overflow: hidden;
+  transition: all 0.3s;
+  .px2vw(left, 0);
+  .px2vw(width, 0);
+  .px2vh(top, 16);
+  .px2vh(bottom, 20);
+}
+.carTreeWarp {
+  position: absolute;
+  z-index: 12;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: rgba(7, 39, 95, 0.8);
+  border: 1px solid;
+  border-image: linear-gradient(
+      270deg,
+      rgba(0, 219, 255, 0.3) 0%,
+      #00dbff 49%,
+      rgba(0, 218, 255, 0.3) 100%
+    )
+    1;
+  .px2vw(left, 0);
+  .px2vw(width, 340);
+  .px2vh(top, 0);
+  .px2vh(bottom, 0);
+  .searchWarp {
+    .px2vh(height, 40);
+    display: flex;
+    justify-content: space-between;
+    box-sizing: border-box;
+    width: calc(100% - 40px);
+    margin: 14px auto 5px auto;
+    color: #428dc3;
+    background: rgba(0, 60, 130, 0.6);
+    border: 1px solid #0052d9;
+    border-radius: 3px;
+    :global(.ant-input:focus, .ant-input-focused) {
+      box-shadow: none;
+    }
+    .searchInput {
+      box-sizing: border-box;
+      width: 90%;
+      color: #428dc3;
+      font-size: 16px;
+      background: transparent;
+      border: none;
+      border-right: none;
+    }
+    .searchInput:focus,
+    .ant-input-focused {
+      box-shadow: none;
+    }
+    .searchInput::input-placeholder {
+      color: #428dc3;
+    }
+    /* 修改placeholder颜色 */
+    .searchInput::-webkit-input-placeholder {
+      color: #428dc3; /* 将颜色改为红色 */
+    }
+
+    .searchInput:-moz-placeholder {
+      color: #428dc3; /* 将颜色改为红色 */
+      opacity: 1; /* Mozilla Firefox < 19 */
+    }
+
+    .searchInput::-moz-placeholder {
+      color: #428dc3; /* 将颜色改为红色 */
+      opacity: 1; /* Mozilla Firefox >= 19 */
+    }
+
+    .searchInput:-ms-input-placeholder {
+      color: #428dc3; /* 将颜色改为红色 */
+    }
+    .searchBtn {
+      width: 10%;
+      font-size: 16px;
+      .px2vh(line-height, 40);
+    }
+  }
+  .tabHeader {
+    display: flex;
+    justify-content: space-between;
+    width: calc(100% - 40px);
+    margin: 0 auto;
+    border-bottom: 1px solid rgba(15, 194, 255, 0.5);
+    .tabItem {
+      width: 50px;
+      height: 100%;
+      color: #ced3dc;
+      font-weight: 500;
+      font-size: 14px;
+      font-family: PingFang SC;
+      text-align: center;
+      text-align: center;
+      cursor: pointer;
+      font-variation-settings: 'opsz' auto;
+      .px2vh(line-height, 40);
+    }
+    .tabItemSelect {
+      font-weight: 600;
+      font-size: 14px;
+      font-family: PingFang SC;
+      background: linear-gradient(180deg, #ffffff 9%, #8be5ff 72%), #ffffff;
+      -webkit-background-clip: text;
+      background-clip: text;
+      border-bottom: 2px solid;
+      font-variation-settings: 'opsz' auto;
+      -webkit-text-fill-color: transparent;
+      text-fill-color: transparent;
+    }
+  }
+  .carTagWarp {
+    display: flex;
+    width: calc(100% - 40px);
+    height: 26px;
+    margin: 15px auto;
+    font-size: 12px;
+    .carTag1 {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 64px;
+      height: 26px;
+      margin-right: 18px;
+      color: #0fc2ff;
+      text-align: center;
+      border: 1px solid #0fc2ff;
+      border-radius: 3px;
+      .tagIcon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 12px;
+        height: 12px;
+        margin-right: 3px;
+        border: 1px solid #0fc2ff;
+        border-radius: 2px;
+      }
+    }
+    .carTag2 {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 64px;
+      height: 26px;
+      margin-right: 18px;
+      color: #ffa514;
+      text-align: center;
+      border: 1px solid #ffa514;
+      border-radius: 3px;
+      .tagIcon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 12px;
+        height: 12px;
+        margin-right: 3px;
+        border: 1px solid #ffa514;
+        border-radius: 2px;
+      }
+    }
+    .carTag3 {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 76px;
+      height: 26px;
+      color: #ff2c2c;
+      text-align: center;
+      border: 1px solid #ff2c2c;
+      border-radius: 3px;
+      .tagIcon {
+        margin-right: 3px;
+      }
+    }
+  }
+  .treeContent {
+    height: calc(100% - @topHeight);
+    overflow-x: hidden;
+    overflow-y: auto;
+    :global(.ant-tree .ant-tree-node-content-wrapper.ant-tree-node-selected) {
+      background: transparent;
+    }
+    :global(.ant-tree) {
+      background: transparent;
+    }
+    :global(.ant-tree-switcher) {
+      color: #00aeff;
+    }
+    :global(.ant-tree-checkbox-inner) {
+      background: transparent;
+      border: 1px solid #1890ff;
+    }
+    :global(.ant-tree-checkbox-checked .ant-tree-checkbox-inner::after) {
+      border: 2px solid #00aeff;
+      border-top: 0;
+      border-left: 0;
+    }
+    .treeNodeText {
+      color: #fff;
+      font-family: 思源黑体;
+      .px2vw(width, 250);
+      .overFlowEllipsis();
+      .statusTag {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 20px;
+        font-size: 12px;
+        border-radius: 4px;
+      }
+      .checkBox {
+        margin-right: 5px;
+      }
+      :global(.ant-checkbox-inner) {
+        background-color: transparent;
+        border: 1px solid #1890ff;
+      }
+      :global(.ant-checkbox-checked) {
+        background-color: #1890ff;
+      }
+    }
+    :global(.ant-tree .ant-tree-node-content-wrapper:hover) {
+      background: transparent;
+    }
+    .nodata {
+      color: #00aeff;
+      line-height: 100px;
+      text-align: center;
+    }
+  }
+  .treeContent::-webkit-scrollbar {
+    width: 6px;
+    /*height: 6px;*/
+  }
+  .treeContent::-webkit-scrollbar-thumb {
+    background: #0052d9;
+    border-radius: 3px;
+    -webkit-box-shadow: inset 0 0 5px #0052d9;
+  }
+  .treeContent::-webkit-scrollbar-track {
+    background: #003c82;
+    border-radius: 3px;
+    -webkit-box-shadow: inset 0 0 5px #003c82;
+  }
+}

@@ -3,7 +3,7 @@
  * @Description::
  * @Autor: zsf
  * @Date: 2024-04-24 10:27:07
- * @LastEditTime: 2024-06-06 16:35:07
+ * @LastEditTime: 2024-06-21 15:35:12
  */
 import 'echarts-extension-amap';
 import '@/global.less';
@@ -12,6 +12,7 @@ import _ from 'lodash';
 import { IMAGE_PATH } from '@/utils/common';
 import moment from 'moment';
 import { formatNumber, money2Thousandth } from '@/utils/utils';
+import { check } from 'prettier';
 // 车辆过滤类型
 export const mapLegendMap = [
   {
@@ -208,18 +209,21 @@ export function vehicleTooltip(params: any) {
       : '';
   let imgHtmlStr = `<img src="${IMAGE_PATH}/screen/dingwei.png" style="width:20px;height:20px;margin-top:-3px" />`;
   let tipHtml = '';
-  let fromListHtml=Array.isArray(params.fromList)&&params.fromList.length?'<div class="fromListWarp">' +
-    '<div class="leftFactory">' +
-    params.factoryName +
-    '</div>' +
-    '<div style="position:relative;width:25px;height:2px;background:#4AB5FF;margin:40px 5px">' +
-    '<div style="position:absolute;top:-3px;right:0;width:6px;height:2px;background:#4AB5FF;transform:rotate(45deg)"></div>' +
-    '</div>' +
-    '<div style="display: flex;flex-direction: column;justify-content:space-evenly;">' +
-    pointHtmlString +
-    '</div>' +
-    '</div>':'' ;
-    
+  let fromListHtml =
+    Array.isArray(params.fromList) && params.fromList.length
+      ? '<div class="fromListWarp">' +
+        '<div class="leftFactory">' +
+        params.factoryName +
+        '</div>' +
+        '<div style="position:relative;width:25px;height:2px;background:#4AB5FF;margin:40px 5px">' +
+        '<div style="position:absolute;top:-3px;right:0;width:6px;height:2px;background:#4AB5FF;transform:rotate(45deg)"></div>' +
+        '</div>' +
+        '<div style="display: flex;flex-direction: column;justify-content:space-evenly;">' +
+        pointHtmlString +
+        '</div>' +
+        '</div>'
+      : '';
+
   tipHtml =
     '<div style="backdrop-filter: blur(2.16px);height:auto;background:rgba(0, 25, 52, 0.5);border:1px solid #0071D1;border-radius:8px;">' +
     '<div  style="display:flex;align-items:center;height:40px">' +
@@ -232,7 +236,7 @@ export function vehicleTooltip(params: any) {
     '</div>' +
     '</div>' +
     '<div style="padding:0 20px 20px 20px;">' +
-    fromListHtml+
+    fromListHtml +
     '<div style="line-height:28px;">' +
     '<div style="color:#fff;font-size:14px;">' +
     '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
@@ -272,7 +276,7 @@ export function trackTooltip(params: any) {
   const endPoint = _.get(params, 'data.endPoint', ' ');
   const new_naviagtionMileage = naviagtionMileage ? naviagtionMileage.toFixed(2) : '暂无';
   const orderTypeDesc = _.get(params, 'data.orderTypeDesc', '');
-  const new_settleMileage = settleMileage ? settleMileage.toFixed(2) : '暂无';
+  const new_settleMileage = settleMileage ? Number(settleMileage).toFixed(2) : '暂无';
   const new_weight = weight ? weight.toFixed(2) : '暂无';
   const new_deliveryDate = deliveryDate ? moment(deliveryDate).format('YYYY/MM/DD HH:mm') : '';
 
@@ -345,6 +349,127 @@ export function trackTooltip(params: any) {
     '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
     new_deliveryDate +
     '</span>' +
+    '</div>' +
+    '</div>' +
+    '</div>' +
+    '</div>';
+  return tipHtml;
+}
+// 鼠标经过地图上的车辆
+export function carTooltip(params: any) {
+  const { data } = params;
+  const { naviagtionMileage, settleMileage, weight, deliveryDate } = data;
+  const plateNumber = _.get(params, 'data.plateNumber', '暂无车牌号');
+  const startPoint = _.get(params, 'data.startPoint', '');
+  const endPoint = _.get(params, 'data.endPoint', ' ');
+  const new_naviagtionMileage = naviagtionMileage ? naviagtionMileage.toFixed(2) : '暂无';
+  const orderTypeDesc = _.get(params, 'data.orderTypeDesc', '');
+  const new_settleMileage = settleMileage ? Number(settleMileage).toFixed(2) : '暂无';
+  const new_weight = weight ? weight.toFixed(2) : '暂无';
+  const new_deliveryDate = deliveryDate ? moment(deliveryDate).format('YYYY/MM/DD HH:mm') : '';
+
+  // 生成一个长度为5的数组
+  const pointData = [endPoint];
+  let pointHtmlString = pointData
+    .map((it) => {
+      return `<div   style="white-space: break-spaces;display:flex;align-items:center;">
+  <img src="${IMAGE_PATH}/screen/point.png" style="width: 8px;margin-top:-3px;margin-right:3px "/>
+  <span>${it}</span>
+  </div>`;
+    })
+    .join('');
+  let imgHtmlStr = `<img src="${IMAGE_PATH}/screen/chel.png" style="width:20px;height:20px;margin-top:-3px" />`;
+
+  let driverBox = `<div class="driverBox">
+  <div class="driverLeftWarp">
+    <div>
+      <img src="${IMAGE_PATH}/screen/headerImg.png" style="width:40px;height:40px" />
+    </div>
+    <div class="driverNameBox">
+      <div class="driverName">张三</div>
+      <div>15656230973</div>
+    </div>
+  </div>
+  </div>`;
+  let tipHtml = '';
+  tipHtml =
+    '<div style="backdrop-filter: blur(2.16px);height:auto;background:rgba(0, 25, 52, 0.5);border:1px solid #0071D1;border-radius:8px;">' +
+    '<div id="myElement" style="background: #008CFF;width: 100px;height:28px;line-height:28px;text-align:center;color:#fff;border-radius:0 8px 0 8px;float:right">路线偏移预警</div>' +
+    '<div style="display:flex;align-items:center;height:40px">' +
+    '<div  style="width:4px;height:18px;background:#008AFF"></div>' +
+    '<div style="width:100%;margin-left:20px">' +
+    imgHtmlStr +
+    '<span style="margin-left:5px;color:#fff;font-size:16px;">' +
+    plateNumber +
+    '</span>' +
+    '</div>' +
+    '</div>' +
+    '<div style="padding:0 20px 10px 20px;">' +
+    '<div class="fromListWarp">' +
+    '<div style="height:100%;display:flex;align-items:center;white-space: break-spaces;flex:1">' +
+    startPoint +
+    '</div>' +
+    '<div style="position:relative;width:25px;height:2px;background:#4AB5FF;margin:40px 5px;flex:0.1">' +
+    '<div style="position:absolute;top:-3px;right:0;width:6px;height:2px;background:#4AB5FF;transform:rotate(45deg)"></div>' +
+    '</div>' +
+    '<div style="flex:1;">' +
+    pointHtmlString +
+    '</div>' +
+    '</div>' +
+    driverBox +
+    '<div style="line-height:28px;">' +
+    '<div style="color:#fff;font-size:14px;">' +
+    '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
+    '</i>' +
+    '承运商：' +
+    '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
+    '湖北誓师大会是的是的好的' +
+    '</span>' +
+    '</div>' +
+    '<div style="color:#fff;font-size:14px;">' +
+    '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
+    '</i>' +
+    '类型' +
+    '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
+    orderTypeDesc +
+    '</span>' +
+    '</div>' +
+    '<div style="color:#fff;font-size:14px;">' +
+    '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
+    '</i>' +
+    '导航里程(km)：' +
+    '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
+    new_naviagtionMileage +
+    '</span>' +
+    '</div>' +
+    '<div style="color:#fff;font-size:14px;">' +
+    '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
+    '</i>' +
+    '行驶里程(km)：' +
+    '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
+    new_settleMileage +
+    '</span>' +
+    '</div>' +
+    '<div style="color:#fff;font-size:14px;">' +
+    '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
+    '</i>' +
+    '货物/重量：' +
+    '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
+    orderTypeDesc +
+    '/' +
+    new_weight +
+    '</span>' +
+    '</div>' +
+    '<div style="color:#fff;font-size:14px;">' +
+    '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
+    '</i>' +
+    '预计到达时间：' +
+    '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
+    new_deliveryDate +
+    '</span>' +
+    '</div>' +
+    '<div style="color:#00C8FF;font-size:14px;margin-left:10px">' +
+    '查看详情 >' +
     '</div>' +
     '</div>' +
     '</div>' +
@@ -503,3 +628,24 @@ export function commonTooltip(params: any) {
     '</div>';
   return tipHtml;
 }
+// 地图车牌号展示
+export const plateNumberObj = {
+  symbolSize: [25, 15], // 散点大小
+  symbolOffset: [0, '-50%'],
+  symbol: `image://${IMAGE_PATH}/screen/icon04_zzc.png`, // 自定义散点样式
+  itemStyle: {
+    opacity: 1, // 设置透明度为1（不透明）
+  },
+  label: {
+    show: true,
+    color: '#fff',
+    fontSize: 14,
+    backgroundColor: 'rgba(0, 25, 52, 0.7)',
+    borderRadius: 2,
+    padding: [3, 5],
+    offset: [54, 0],
+    formatter: (params: any) => {
+      return params.name;
+    },
+  },
+};

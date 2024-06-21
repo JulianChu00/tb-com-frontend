@@ -1,7 +1,7 @@
 /*
  * @Author: yxr
  * @Date: 2022-03-25 17:03:14
- * @LastEditTime: 2024-06-04 14:32:11
+ * @LastEditTime: 2024-06-14 09:31:12
  * @LastEditors: Please set LastEditors
  */
 import React from 'react';
@@ -144,6 +144,12 @@ export const fixMenuItem = (data: MenuDataItem[]) => {
       hideInMenu: true,
       name: '运输单详情',
       component: './logistics/coldTransportOrder/Detail',
+    },
+    {
+      path: '/statistics/dataSummary',
+      name: '业务数据汇总',
+      hideInMenu: true,
+      component: './dispatchScreen/dataSummary/DataSummaryIndex',
     },
     // {
     //   path: '/basic/driver',

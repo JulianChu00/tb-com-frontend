@@ -1,0 +1,125 @@
+import React, { useState } from 'react';
+import styles from './index.less';
+import CustomIcon from '@/utils/CustomIcon';
+import classNames from 'classnames';
+import { IMAGE_PATH } from '@/utils/common';
+const carTagList = [
+  {
+    label: '全部',
+    value: '1',
+  },
+  {
+    label: '猪只车',
+    value: '2',
+    icon: 'icon-icon04_zzc',
+  },
+  {
+    label: '饲料车',
+    value: '3',
+    icon: 'icon-icon05_slc',
+  },
+  {
+    label: '冷链车',
+    value: '4',
+    icon: 'icon-icon_ll',
+  },
+];
+const pigTypeList = [
+  {
+    label: '仔猪',
+    value: '1',
+  },
+  {
+    label: '种猪',
+    value: '2',
+  },
+  {
+    label: '肥猪',
+    value: '3',
+  },
+  {
+    label: '风味猪',
+    value: '4',
+  },
+];
+export default function CarFilterTag(props: any) {
+  const { handleFilterCarList } = props;
+  const [activeKey, setActiveKey] = useState('1');
+  const [activePig, setActivePig] = useState('');
+  const [showPigList, setShowPigList] = useState(false);
+  const handleClick = (item: any) => {
+    setActivePig(item.value);
+    handleFilterCarList(item.label);
+  };
+  const handleSelect = (item: any) => {
+    setActiveKey(item.value);
+    handleFilterCarList(item.label);
+  };
+  return (
+    <div className={styles.carFilterTagWarp}>
+      <div>
+        {carTagList.map((item) => {
+          return (
+            <div
+              key={item.value}
+              className={classNames({
+                [styles.carTag]: true,
+                [styles.carTagPig]: item.value === '2',
+                [styles.carTagActive]: activeKey === item.value,
+              })}
+              onClick={() => {
+                handleSelect(item);
+              }}
+            >
+              {item.value === '1' ? '' : <CustomIcon className={styles.carIcon} type={item.icon} />}
+              {item.label}
+            </div>
+          );
+        })}
+      </div>
+      <div className={styles.rightBox} style={{ display: activeKey === '2' ? 'block' : 'none' }}>
+        {pigTypeList.map((item, index) => {
+          return (
+            <div className={styles.shipCardItem} key={item.value}>
+              <div className={styles.shipCardItem}>
+                <div className={styles.cardItemPointWarp}>
+                  <div
+                    className={classNames({
+                      [styles.cardItemPoint]: true,
+                      [styles.cardItemPointActived]: activePig === item.value,
+                    })}
+                  ></div>
+                </div>
+                <div
+                  className={styles.rightWarp}
+                  onClick={() => {
+                    handleClick(item);
+                  }}
+                  style={{
+                    backgroundImage:
+                      activePig === item.value
+                        ? `url(${IMAGE_PATH}/screen/icon_up.png)`
+                        : `url(${IMAGE_PATH}/screen/icon_down.png)`,
+                    color: activePig === item.value ? '#fff' : '#0FF7FF',
+                  }}
+                >
+                  {item.label}
+                </div>
+              </div>
+              {pigTypeList.length > 1 && index !== pigTypeList.length - 1 ? (
+                <div
+                  className={classNames({
+                    [styles.divider]: true,
+                    [styles.dividerEnd]: activePig === item.value,
+                  })}
+                ></div>
+              ) : (
+                ''
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
