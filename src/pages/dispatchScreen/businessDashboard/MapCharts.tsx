@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-06-24 09:54:26
+ * @LastEditTime: 2024-06-25 10:50:22
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -52,7 +52,7 @@ const Name_Space = 'globalDva';
 
 const DEFAULT_CENTER = [98.2461, 33.0361];
 const ZOOM = 2;
-const zoomLZOOM_LEVEL = 6;
+const ZOOM_LEVEL = 6;
 const visiualRight = '4%';
 const visiualBottom = '35%';
 
@@ -345,8 +345,8 @@ function MapCharts(props: any) {
       (item: any) => item.name === 'plateNumberCircle',
     );
     const proviceIndex = option.series.findIndex((item: any) => item.name === '省份标记');
-    // zoomLevel小于zoomLZOOM_LEVEL  展示数字
-    if (zoomLevel < zoomLZOOM_LEVEL) {
+    // zoomLevel小于ZOOM_LEVEL  展示数字
+    if (zoomLevel < ZOOM_LEVEL) {
       if (plateCircleIndex > -1) {
         // 删除索引为plateNumberIndex的数据
         option.series[plateCircleIndex].data = new_carListData;
@@ -946,7 +946,7 @@ function MapCharts(props: any) {
     myChart.on('geoRoam', function (params) {
       var zoomLevel = myChart.getOption().geo[0].zoom;
       var center = myChart.getOption().geo[0].center;
-      if (zoomLevel < zoomLZOOM_LEVEL) {
+      if (zoomLevel < ZOOM_LEVEL) {
         setCarListPoint(carListData);
         setIsShowMask(true); //层级缩小 显示遮罩层
       } else {

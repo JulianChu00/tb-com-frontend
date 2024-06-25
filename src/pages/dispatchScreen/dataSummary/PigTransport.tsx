@@ -3,7 +3,7 @@
  * @Description: 猪只运输情况
  * @Autor: zsf
  * @Date: 2024-06-14 09:48:31
- * @LastEditTime: 2024-06-21 14:41:01
+ * @LastEditTime: 2024-06-25 13:07:58
  */
 import React, { useState, useEffect } from 'react';
 import styles from './dataSummary.less';
@@ -183,21 +183,29 @@ export default function PigTransport() {
             picker="month"
             getPopupContainer={() => document.getElementById('rangePicker')} //不然全屏模式下打不开
           />
-          <div className={styles.exportBtn}>导出</div>
+          {/* <div className={styles.exportBtn}>导出</div> */}
         </div>
       </div>
       {loading ? (
-        <div className={styles.tableWarp}>
+        <div className={`${styles.tableWarp} ${styles.pigTableWarp}`}>
           <Loading show={loading} tip="加载中..." />
         </div>
       ) : (
-        <div className={styles.tableWarp}>
+        <div className={`${styles.tableWarp} ${styles.pigTableWarp}`}>
           <div className={styles.leftTableBox}>
-            <div className={styles.tableHeader}>
-              <div style={{ width: '15%' }}>猪只类型</div>
-              <div style={{ width: '10%' }}>车次</div>
-              <div style={{ width: '15%' }}>满载率</div>
-              <div style={{ width: '15%' }}>总头数</div>
+            <div className={styles.leftTableHeader}>
+              <div style={{ width: '15%' }} className={styles.normalTd}>
+                猪只类型
+              </div>
+              <div style={{ width: '10%' }} className={styles.normalTd}>
+                车次
+              </div>
+              <div style={{ width: '15%' }} className={styles.normalTd}>
+                满载率
+              </div>
+              <div style={{ width: '15%' }} className={styles.normalTd}>
+                总头数
+              </div>
               <div className={styles.lastTd} style={{ width: '45%' }}>
                 <div className={styles.lastTop}>平均头数</div>
                 <div className={styles.lastBottom}>
@@ -217,7 +225,7 @@ export default function PigTransport() {
                     [styles.tableTrActive]: currentKey === item.goods_type,
                   })}
                   onClick={() => {
-                    if(item.goods_type==='合计') return 
+                    if (item.goods_type === '合计') return;
                     handleSelect(item, dateRange);
                   }}
                   style={{ color: item.goods_type === '合计' ? '#00F6FF' : '#fff' }}
@@ -263,10 +271,10 @@ export default function PigTransport() {
             <div className={styles.middleImg}>
               <img src={`${IMAGE_PATH}/screen/icon14_qw.png`} />
             </div>
-            <div className={styles.middleText}>仔猪运输情况</div>
+            <div className={styles.middleText}>{currentKey}运输情况</div>
           </div>
           <div className={styles.rightTableBox}>
-            <div className={styles.tableHeader}>
+            <div className={styles.rightTableHeader}>
               <div className={`${styles.theadTd} ${styles.firstTd}`} style={{ width: '8%' }}>
                 序号
               </div>

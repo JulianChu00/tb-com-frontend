@@ -3,7 +3,7 @@
  * @Description:业务数据汇总
  * @Autor: zsf
  * @Date: 2024-06-14 09:30:46
- * @LastEditTime: 2024-06-21 15:56:28
+ * @LastEditTime: 2024-06-25 13:07:34
  */
 import React, { useState } from 'react';
 import styles from './dataSummary.less';
@@ -17,6 +17,7 @@ import PigTransport from './PigTransport';
 import Operation from './Operation';
 import TransportNoHaddle from './TransportNoHaddle';
 import TableGroup from './TableGroup';
+import FeedTransport from './FeedTransport';
 
 const { RangePicker } = DatePicker;
 
@@ -118,6 +119,7 @@ export default function DataSummaryIndex(props: any) {
       </div>
       <div className={styles.dataSummaryContent}>
         <div className={styles.dataSummaryTopWarp}>
+        
           <PigTransport />
           <div className={styles.rightWarp}>
             {showPigTransport ? (

@@ -3,10 +3,11 @@
  * @Description::
  * @Autor: zsf
  * @Date: 2024-04-24 10:27:07
- * @LastEditTime: 2024-06-21 15:35:12
+ * @LastEditTime: 2024-06-25 10:50:16
  */
 import 'echarts-extension-amap';
 import '@/global.less';
+import china from './China.json';
 
 import _ from 'lodash';
 import { IMAGE_PATH } from '@/utils/common';
@@ -649,3 +650,4 @@ export const plateNumberObj = {
     },
   },
 };
+
