@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-06-25 10:50:22
+ * @LastEditTime: 2024-06-25 15:32:17
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -234,13 +234,13 @@ function MapCharts(props: any) {
       }
     });
   };
-  const handleFilterCarList = (type: string) => {
+  const handleFilterCarList = (type: string, name: string) => {
     if (type === '全部') {
       setCarListPoint(carListData);
       return;
     }
     const data = carListData.filter((item: any) => type.indexOf(item.order_type) > -1);
-    setCarListPoint(data);
+    setCarListPoint(data, { type, name });
   };
   // 饲料厂标记点
   const setFeedFactoryPoint = (dataList: any) => {
@@ -315,7 +315,13 @@ function MapCharts(props: any) {
     option = new_option;
   };
   //地图车辆-车牌号显示
-  const setCarListPoint = (dataList: any) => {
+  const setCarListPoint = (dataArr: any, obj?: any) => {
+    let dataList = dataArr;
+    if (obj && obj.name && obj.name === 'goods_type') {
+      const data = carListData.filter((item: any) => obj.type.indexOf(item.goods_type) > -1);
+      dataList = data;
+    }
+
     // 将dataList按照region_province分组生成新的数组
     const groupedData = dataList.reduce((acc: any, curr: any) => {
       const region = curr.region_province;
@@ -522,7 +528,7 @@ function MapCharts(props: any) {
   };
 
   useEffect(() => {
-    if (!isOpenDatePanel ||refreshFlag) {
+    if (!isOpenDatePanel || refreshFlag) {
       myChart = echarts.init(chartRef.current);
       echarts.registerMap('china', china);
       initOption();
@@ -687,6 +693,7 @@ function MapCharts(props: any) {
         const carData = result.carData.data || [];
         const truckPlanData = result.truckPlanData || [];
         const speedRouteList = result.speedRouteList || [];
+        const stopPointData = result.stopPointData || []; //停车点
         let defaultCenter = DEFAULT_CENTER;
         let zoom = ZOOM;
         if (Array.isArray(routeData) && routeData.length) {
@@ -707,6 +714,7 @@ function MapCharts(props: any) {
         const startPointIndex = series.findIndex((item: any) => item.name === '起点');
         const endIndex = series.findIndex((item: any) => item.name === '终点');
         const carPointIndex = series.findIndex((item: any) => item.name === '车辆实时点');
+        const stopPointIndex = series.findIndex((item: any) => item.name === '车辆停车点');
         // 拥堵路段线段
         const congestionLineData = speedRouteList.map((item: any) => {
           return {
@@ -732,6 +740,7 @@ function MapCharts(props: any) {
           option.geo[0].center = defaultCenter;
           option.geo[0].zoom = zoom;
           option.series[carLineIndex].data = routeData;
+          option.series[stopPointIndex].data = stopPointData;
           option.series[startPointIndex].data =
             Array.isArray(routeData) && routeData.length
               ? [
@@ -796,7 +805,7 @@ function MapCharts(props: any) {
               show: true,
               color: '#fff',
               fontSize: 14,
-              backgroundColor: 'rgba(0, 25, 52, 0.7)',
+              backgroundColor: '#FF0000',
               borderRadius: 2,
               padding: [3, 5],
               offset: [0, -10],
@@ -809,7 +818,7 @@ function MapCharts(props: any) {
                 // time换算成分钟
                 time = Math.round(time * 60);
                 if (!distance) return '';
-                return `${distance}公里 ${time}分钟`;
+                return `堵 ${distance}公里 ${time}分钟`;
               },
             },
             data: speedRouteList.map((item) => {
@@ -917,13 +926,41 @@ function MapCharts(props: any) {
             },
             data: carData,
           },
+          {
+            name: '车辆停车点',
+            type: 'scatter', //猪场
+            coordinateSystem: 'geo',
+            symbol: `image://${IMAGE_PATH}/screen/marker.png`, // 自定义散点样式
+            symbolSize: [30, 30], // 散点大小
+            hoverAnimation: true,
+            zlevel: 100,
+            itemStyle: {
+              opacity: 1, // 设置透明度为1（不透明）
+            },
+            label: {
+              show: true,
+              color: '#fff',
+              fontSize: 14,
+              backgroundColor: '#001AFF',
+              borderRadius: 2,
+              padding: [3, 5],
+              offset: [0, -23],
+              formatter: (params: any) => {
+                let cost_time = params.data.cost_time || 0;
+
+                if (!cost_time) return '';
+                return `停 ${cost_time}分钟`;
+              },
+            },
+            data: stopPointData,
+          },
         );
         myChart?.setOption({
           ...option,
         }); //绘图
       });
     }
-  }, [dateRange, isOpenDatePanel,refreshFlag]);
+  }, [dateRange, isOpenDatePanel, refreshFlag]);
 
   useEffect(() => {
     const new_option = {
@@ -997,6 +1034,10 @@ function MapCharts(props: any) {
     if (seriesName === '车辆实时点') {
       // 鼠标经过车辆轨迹线
       tipHtml = '点击查看详情';
+    }
+    if (seriesName === '车辆停车点') {
+      // 鼠标经过车辆轨迹线
+      tipHtml = `停车${params.data.cost_time}分钟`;
     }
     if (seriesName === '起点' || seriesName === '终点') {
       // 鼠标经过车辆轨迹线
