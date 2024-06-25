@@ -642,6 +642,21 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       message.info('无需提交审核');
       return;
     }
+    // 判断tableData中是否有loadingFactoryCode和unloadingFactoryCode都相同的数据
+    const hasDuplicateSampleData = tableData.some((item, index, array) => {
+      return (
+        array.filter(
+          (innerItem) =>
+            innerItem.loadingFactoryCode === item.loadingFactoryCode &&
+            innerItem.unloadingFactoryCode === item.unloadingFactoryCode,
+        ).length > 1
+      );
+    });
+    if (hasDuplicateSampleData) {
+      message.warn('不能存在两条数据的装卸货场都一致');
+      return;
+    }
+
     setSubmitType('edit');
     const new_tableData = tableData.filter((it) => it.contents);
     // 用new_tableData过滤initTableData

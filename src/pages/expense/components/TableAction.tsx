@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-18 09:48:50
- * @LastEditTime: 2024-04-09 10:05:40
+ * @LastEditTime: 2024-06-25 08:30:53
  */
 import React, { useEffect, useState } from 'react';
 import {
@@ -668,6 +668,9 @@ export const RightNormalAction = (props: any) => {
       data.specialSwitch = 0;
     } else {
       delete data.specialSwitch;
+    }
+    if(['regionFeedCarrier','regionPigCarrier'].includes(fromType)){
+      data.carParentPropertyCodeList=['1']
     }
     setShareBtnLoading(true);
     sapShareFun[fromType](data)
