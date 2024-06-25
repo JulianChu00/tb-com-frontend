@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-06-21 17:22:52
+ * @LastEditTime: 2024-06-24 09:54:26
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -522,7 +522,7 @@ function MapCharts(props: any) {
   };
 
   useEffect(() => {
-    if (!isOpenDatePanel) {
+    if (!isOpenDatePanel ||refreshFlag) {
       myChart = echarts.init(chartRef.current);
       echarts.registerMap('china', china);
       initOption();
@@ -923,7 +923,7 @@ function MapCharts(props: any) {
         }); //绘图
       });
     }
-  }, [dateRange, isOpenDatePanel]);
+  }, [dateRange, isOpenDatePanel,refreshFlag]);
 
   useEffect(() => {
     const new_option = {
