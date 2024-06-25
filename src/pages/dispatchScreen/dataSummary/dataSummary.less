@@ -202,12 +202,16 @@
             rgba(0, 218, 255, 0.3) 100%
           )
           1;
-
+        .feedTableWarp {
+          height: calc(100% - @boxHeaderHeight - 30px);
+        }
+        .pigTableWarp {
+          height: calc(100% - @boxHeaderHeight);
+        }
         .tableWarp {
           position: relative;
           display: flex;
           align-items: center;
-          height: calc(100% - @boxHeaderHeight);
           .px2vw(padding-left, 20);
           .px2vw(padding-right, 20);
           .px2vh(padding-top, 23);
@@ -215,64 +219,104 @@
 
           .leftTableBox {
             .px2vw(width, 500);
-            .tableHeader {
-              height: 70px;
-              background: #0062b5;
-              border: 1px solid #007bff;
-              border-right: none;
-              & > div {
+          }
+          .leftFeedTableBox {
+            .px2vw(width, 580);
+            .tabWarp {
+              height: 30px;
+              margin-bottom: 10px;
+              border-bottom: 1px solid #0fc2ff;
+              .tabItem {
                 float: left;
-                height: 100%;
+                width: 50px;
                 color: #fff;
-                line-height: 70px;
-                text-indent: 12px;
-                border-right: 1px solid #007bff;
+                text-align: center;
+                cursor: pointer;
               }
-              .lastTd {
-                width: calc((100% / 7) * 3);
-                line-height: 35px;
-                .lastTop {
-                  height: 35px;
-                  text-align: center;
-                  border-bottom: 1px solid #007bff;
-                }
-                .lastBottom {
-                  display: flex;
-                  height: 35px;
-                }
-                .lastBottom :not(:last-child) {
-                  border-right: 1px solid #007bff;
-                }
+              .tabItemActive {
+                background: linear-gradient(180deg, #ffffff 9%, #8be5ff 72%), #ffffff;
+                -webkit-background-clip: text;
+                background-clip: text;
+                border-bottom: 5px solid #0fc2ff;
+                -webkit-text-fill-color: transparent;
+                text-fill-color: transparent;
               }
             }
-            .tableTr {
-              height: 80px;
-              border: 1px solid #007bff;
-              border-right: none;
+          }
+          .leftTableHeader {
+            height: 70px;
+            background: #0062b5;
+            border: 1px solid #007bff;
+            border-right: none;
+            .specialTd {
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              justify-content: center;
+              float: left;
+              height: 100%;
+              color: #fff;
+              text-align: center;
+              border-right: 1px solid #007bff;
+            }
+            .normalTd {
+              float: left;
+              height: 100%;
+              color: #fff;
+              line-height: 70px;
+              text-indent: 12px;
+              border-right: 1px solid #007bff;
+            }
+
+            .lastTd {
+              float: left;
+              width: calc((100% / 7) * 3);
+              height: 100%;
+              color: #fff;
+              line-height: 35px;
+              text-indent: 12px;
+              border-right: 1px solid #007bff;
+              .lastTop {
+                height: 35px;
+                text-align: center;
+                border-bottom: 1px solid #007bff;
+              }
+              .lastBottom {
+                display: flex;
+                height: 35px;
+              }
+              .lastBottom :not(:last-child) {
+                border-right: 1px solid #007bff;
+              }
+            }
+          }
+          .tableTr {
+            height: 80px;
+            border: 1px solid #007bff;
+            border-right: none;
+            cursor: pointer;
+            .tableTd {
+              float: left;
+              width: calc(100% / 6);
+              height: 100%;
+              line-height: 70px;
+              text-indent: 8px;
+              border-right: 1px solid #007bff;
+            }
+            .tableTdActive {
+              border-left: 3px solid #00d4ff;
+            }
+            .tableAction {
+              color: #00c1ff;
               cursor: pointer;
-              .tableTd {
-                float: left;
-                width: calc(100% / 6);
-                height: 100%;
-                line-height: 70px;
-                text-indent: 12px;
-                border-right: 1px solid #007bff;
-              }
-              .tableTdActive {
-                border-left: 3px solid #00d4ff;
-              }
-              .tableAction {
-                color: #00c1ff;
-                cursor: pointer;
-              }
-              .tableActionActive {
-                color: #fff;
-                cursor: pointer;
-              }
             }
-            .tableTrActive {
-              background: #0044ff;
+            .tableActionActive {
+              color: #fff;
+              cursor: pointer;
             }
+          }
+          .tableTrActive {
+            background: #0044ff;
           }
           .middleBox {
             .px2vw(width, 100);
@@ -310,17 +354,75 @@
           .rightTableBox {
             .px2vw(width, 680);
             height: 100%;
-            .tableHeader {
-              height: 60px;
-              background: linear-gradient(180deg, rgba(0, 98, 181, 0) -24%, #0062b5 98%);
-              border: 1.77px solid #007bff;
+          }
+          .rightFeedTableBox {
+            .px2vw(width, 610);
+          }
+          .rightTableHeader {
+            height: 60px;
+            background: linear-gradient(180deg, rgba(0, 98, 181, 0) -24%, #0062b5 98%);
+            border: 1.77px solid #007bff;
+            border-right: none;
+            .theadTd {
+              float: left;
+              width: 20%;
+              height: 100%;
+              color: #fff;
+              line-height: 60px;
+              text-indent: 12px;
+              border-right: 1px solid #007bff;
+            }
+            .firstTd {
+              text-align: center;
+              text-indent: 0;
+            }
+            .specialTd {
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              justify-content: center;
+              float: left;
+              height: 100%;
+              color: #fff;
+              text-align: center;
+              border-right: 1px solid #007bff;
+            }
+            .lastTd {
+              float: left;
+              width: 30%;
+              height: 100%;
+              color: #fff;
+              line-height: 30px;
+              text-indent: 12px;
+              border-right: 1px solid #007bff;
+
+              .lastTop {
+                height: 30px;
+                text-align: center;
+                border-bottom: 1px solid #007bff;
+              }
+              .lastBottom {
+                display: flex;
+                height: 30px;
+              }
+              .lastBottom :not(:last-child) {
+                border-right: 1px solid #007bff;
+              }
+            }
+          }
+          .tableBody {
+            .px2vh(height, 500);
+            overflow-y: auto;
+            .tableTr {
+              height: 40px;
+              border: 1px solid #007bff;
               border-right: none;
-              .theadTd {
+              cursor: pointer;
+              .tableTd {
                 float: left;
                 width: 20%;
                 height: 100%;
-                color: #fff;
-                line-height: 60px;
+                line-height: 40px;
                 text-indent: 12px;
                 border-right: 1px solid #007bff;
               }
@@ -328,53 +430,9 @@
                 text-align: center;
                 text-indent: 0;
               }
-              .lastTd {
-                float: left;
-                width: 30%;
-                height: 100%;
-                color: #fff;
-                line-height: 30px;
-                text-indent: 12px;
-                border-right: 1px solid #007bff;
-
-                .lastTop {
-                  height: 30px;
-                  text-align: center;
-                  border-bottom: 1px solid #007bff;
-                }
-                .lastBottom {
-                  display: flex;
-                  height: 30px;
-                }
-                .lastBottom :not(:last-child) {
-                  border-right: 1px solid #007bff;
-                }
-              }
-            }
-            .tableBody {
-              .px2vh(height, 500);
-              overflow-y: auto;
-              .tableTr {
-                height: 40px;
-                border: 1px solid #007bff;
-                border-right: none;
+              .tableAction {
+                color: #00c1ff;
                 cursor: pointer;
-                .tableTd {
-                  float: left;
-                  width: 20%;
-                  height: 100%;
-                  line-height: 40px;
-                  text-indent: 12px;
-                  border-right: 1px solid #007bff;
-                }
-                .firstTd {
-                  text-align: center;
-                  text-indent: 0;
-                }
-                .tableAction {
-                  color: #00c1ff;
-                  cursor: pointer;
-                }
               }
             }
           }
