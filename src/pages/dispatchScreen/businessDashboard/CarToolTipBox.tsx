@@ -108,7 +108,7 @@ export default function CarToolTipBox(props: any) {
           <div>
             <i></i>
             <span>承运商：</span>
-            <span className={styles.listValue}>{carrierName}</span>
+            <span className={styles.listValue} title={carrierName}>{carrierName}</span>
           </div>
           <div>
             <i></i>
