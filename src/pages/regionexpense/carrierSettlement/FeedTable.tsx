@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2024-03-21 09:53:32
+ * @LastEditTime: 2024-06-25 13:41:10
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import type { InputRef } from 'antd';
@@ -2583,6 +2583,8 @@ function FeedTable(props: any, ref: any) {
             displayCol={regionCarrierFeedDisplayColumns}
             targetKeys={targetKeys}
             onTransferChange={onTransferChange}
+            selectedRowKeys={selectedRowKeys}
+
           />,
         ]}
         rowKey="id"

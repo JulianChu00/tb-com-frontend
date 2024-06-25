@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-18 09:48:50
- * @LastEditTime: 2024-06-25 13:05:56
+ * @LastEditTime: 2024-06-25 13:33:43
  */
 import React, { useEffect, useState } from 'react';
 import {
@@ -506,6 +506,7 @@ export const RightNormalAction = (props: any) => {
     displayCol,
     targetKeys,
     onTransferChange,
+    selectedRowKeys
   } = props;
   const [loading, setLoading] = useState(false);
   const [sapShareloading, setSapShareloading] = useState(false);
@@ -668,7 +669,6 @@ export const RightNormalAction = (props: any) => {
     } else {
       delete data.specialSwitch;
     }
-
     if (!data.plateNumberList || !data.plateNumberList.length) {
       message.warn('请选择车牌号查询后再分摊');
       return;
@@ -779,6 +779,7 @@ export const RightNormalAction = (props: any) => {
           loading={sapShareloading}
           key="pigSapShare"
           onClick={handleSapShare}
+          disabled={selectedRowKeys &&selectedRowKeys.length}
         >
           包月车费用分摊
         </Button>

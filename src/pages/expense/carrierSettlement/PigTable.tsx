@@ -2508,6 +2508,8 @@ function PigTable(props: any, ref: any) {
             displayCol={carrierPigDisplayColumns}
             targetKeys={targetKeys}
             onTransferChange={onTransferChange}
+            selectedRowKeys={selectedRowKeys}
+
           />,
         ]}
         rowKey="id"
