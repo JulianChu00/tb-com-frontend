@@ -49,11 +49,11 @@ export default function CarFilterTag(props: any) {
   const [showPigList, setShowPigList] = useState(false);
   const handleClick = (item: any) => {
     setActivePig(item.value);
-    handleFilterCarList(item.label);
+    handleFilterCarList(item.label,'goods_type');
   };
   const handleSelect = (item: any) => {
     setActiveKey(item.value);
-    handleFilterCarList(item.label);
+    handleFilterCarList(item.label,'order_type');
   };
   return (
     <div className={styles.carFilterTagWarp}>

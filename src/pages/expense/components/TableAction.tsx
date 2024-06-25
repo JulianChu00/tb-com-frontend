@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-18 09:48:50
- * @LastEditTime: 2024-04-09 10:05:40
+ * @LastEditTime: 2024-06-25 13:33:43
  */
 import React, { useEffect, useState } from 'react';
 import {
@@ -506,6 +506,7 @@ export const RightNormalAction = (props: any) => {
     displayCol,
     targetKeys,
     onTransferChange,
+    selectedRowKeys
   } = props;
   const [loading, setLoading] = useState(false);
   const [sapShareloading, setSapShareloading] = useState(false);
@@ -655,7 +656,6 @@ export const RightNormalAction = (props: any) => {
   // 展示包月分摊列表
   const handleShowShareTable = (values: any) => {
     const { isMultiRule, monthlyShareAmount, subsidyAmount } = values;
-    setSapShareloading(true);
     let data = {
       ...getSubmitParams(),
       isMultiRule: isMultiRule ? '1' : '0',
@@ -669,6 +669,11 @@ export const RightNormalAction = (props: any) => {
     } else {
       delete data.specialSwitch;
     }
+    if (!data.plateNumberList || !data.plateNumberList.length) {
+      message.warn('请选择车牌号查询后再分摊');
+      return;
+    }
+    setSapShareloading(true);
     setShareBtnLoading(true);
     sapShareFun[fromType](data)
       .then((res: any) => {
@@ -676,6 +681,7 @@ export const RightNormalAction = (props: any) => {
         if (res.code === 200) {
           setShareBtnLoading(false);
           let data = res.data || [];
+          setShareVisible(false);
           Modal.info({
             title: '分摊信息提醒',
             content: (
@@ -733,7 +739,9 @@ export const RightNormalAction = (props: any) => {
     <Space>
       {shareVisible ? <ShareModal {...shareModalProps} /> : ''}
       {/* 财务数据导出 */}
-      {fromType==='carrierCold'?'':isOperate ? (
+      {fromType === 'carrierCold' ? (
+        ''
+      ) : isOperate ? (
         ''
       ) : isCWBCheck ? (
         <ExportDataModal
@@ -771,6 +779,7 @@ export const RightNormalAction = (props: any) => {
           loading={sapShareloading}
           key="pigSapShare"
           onClick={handleSapShare}
+          disabled={selectedRowKeys &&selectedRowKeys.length}
         >
           包月车费用分摊
         </Button>
@@ -837,7 +846,6 @@ function ShareModal(props: any) {
   const [form] = Form.useForm();
   const handleOk = (values: any) => {
     handleShowShareTable(values);
-    handleCancel();
   };
 
   const handleCancel = () => {

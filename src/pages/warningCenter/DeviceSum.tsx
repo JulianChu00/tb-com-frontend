@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-06-21 09:10:04
- * @LastEditTime: 2024-06-21 09:38:11
+ * @LastEditTime: 2024-06-25 10:11:17
  */
 import { deviceSumUrl } from '@/utils/common';
 import React from 'react';
@@ -25,7 +25,7 @@ export default function DeviceSum() {
         cursor: 'pointer',
       }}
     >
-      <span onClick={onClick}>点击打开页面</span>
+      <span onClick={onClick}>已在浏览器新页面打开，请切换查看</span>
     </div>
   );
 }

@@ -3,7 +3,7 @@
  * @Description: 车辆运行情况
  * @Autor: zsf
  * @Date: 2024-06-13 08:56:50
- * @LastEditTime: 2024-06-21 17:11:11
+ * @LastEditTime: 2024-06-25 17:01:06
  */
 import React, { useState, useEffect } from 'react';
 import styles from './carTree.less';
@@ -86,6 +86,7 @@ export default function CarTree(props: any) {
         carData: { data: [] },
         truckPlanData: [],
         speedRouteList: [],
+        stopPointData: [],
       });
       setShowTop(true);
     }
@@ -123,6 +124,20 @@ export default function CarTree(props: any) {
           },
         ],
       };
+      // 停车点数据
+      const uploadRecordList = resData?.data?.uploadRecordList || [];
+      let stopPointData =
+        Array.isArray(uploadRecordList) && uploadRecordList.length
+          ? uploadRecordList.map((item) => {
+              const delivery_location = item.delivery_location
+                ? JSON.parse(item.delivery_location)
+                : {};
+              return {
+                ...item,
+                value: [Number(delivery_location.lng), Number(delivery_location.lat)],
+              };
+            })
+          : [];
       // 没有实时上报的 再查询车辆实时位置
       if (!location) {
         // 查询车辆实时位置
@@ -198,6 +213,7 @@ export default function CarTree(props: any) {
           publish('searchCarRoute', {
             routeData,
             carData,
+            stopPointData,
           });
           return;
         }
@@ -247,7 +263,7 @@ export default function CarTree(props: any) {
             data: route.map((it) => {
               return {
                 coords: it, //[[经度，纬度],[经度，纬度]]
-                plateNumber:item.plate_number,
+                plateNumber: item.plate_number,
                 startPoint: item.loading_place,
                 endPoint: item.unloading_place,
               };
@@ -274,6 +290,7 @@ export default function CarTree(props: any) {
           carData,
           truckPlanData,
           speedRouteList,
+          stopPointData,
         });
         setShowTop(false);
       });
@@ -311,7 +328,7 @@ export default function CarTree(props: any) {
   const renderTreeNodes = (data: any) =>
     data.map((item: any) => {
       const isLeaf = !item.children || !item.children.length; //是否叶子节点
-      const { status, alarmFlag } = item;
+      const { status, alarmFlag, stopFlag } = item;
       const statusDesc = tabList.find((item) => item.value === status)?.label;
       if (isLeaf) {
         return (
@@ -320,7 +337,7 @@ export default function CarTree(props: any) {
             isLeaf={isLeaf}
             key={item.id}
             title={
-              <Space className={styles.treeNodeText}>
+              <Space className={styles.treeNodeText} size='small'>
                 <span>{item.plate_number}</span>
                 {status ? (
                   <div
@@ -336,6 +353,15 @@ export default function CarTree(props: any) {
                   ''
                 )}
 
+                {stopFlag === '1' ? (
+                  <div className={styles.tagIcon2}>
+                    <CustomIcon type="icon-icon02_zanting" />
+                  </div>
+                ) : (
+                  <div className={styles.tagIcon1}>
+                    <CustomIcon type="icon-icon01_xingshi" />
+                  </div>
+                )}
                 {alarmFlag === '1' ? <CustomIcon type="icon-icon03_yujing" /> : ''}
               </Space>
             }

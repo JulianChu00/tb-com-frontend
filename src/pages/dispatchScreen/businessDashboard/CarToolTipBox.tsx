@@ -19,6 +19,8 @@ export default function CarToolTipBox(props: any) {
     carrierName,
     driverName,
     telephone,
+    gpsAlarm,
+    stopTime
   } = carTooltipData;
   const new_naviagtionMileage = naviagtionMileage ? naviagtionMileage.toFixed(2) : '暂无';
   const new_settleMileage = settleMileage ? Number(settleMileage).toFixed(2) : '暂无';
@@ -43,14 +45,15 @@ export default function CarToolTipBox(props: any) {
     <div
       className={styles.carToolBox}
       style={{ left: carToolXY.left, top: carToolXY.top }}
-      onMouseLeave={onMouseLeave}
+      // onMouseLeave={onMouseLeave}
     >
-      {/* <div className={styles.carToolBoxTag}>路线偏移报警</div> */}
+      <div className={styles.carToolBoxTag}>{gpsAlarm}</div>
       <div className={styles.carToolBoxHeader}>
         <div className={styles.carToolBoxHeaderLine}></div>
         <div className={styles.carToolBoxHeaderText}>
           <img src={`${IMAGE_PATH}/screen/chel.png`} />
-          <span>{plateNumber}</span>
+          <span className={styles.plateNumber}>{plateNumber}</span>
+          <span className={styles.stopTime}>已停车{stopTime}min</span>
         </div>
       </div>
       <div className={styles.carToolBoxContent}>
