@@ -1,5 +1,6 @@
 import React, { useRef, useEffect } from 'react';
 import * as echarts from 'echarts'; //全局引入 ，可按需引入
+import china from './China.json';
 
 import 'echarts-extension-amap';
 import styles from './amapChart.less';
@@ -16,7 +17,9 @@ import {
 import { getWayBillByBreedingUnit, getWayBillByFeedFactory } from '@/services/Screen';
 import moment from 'moment';
 import { connect } from 'dva';
+import _ from 'lodash';
 const Name_Space = 'globalDva';
+const ZOOM_LEVEL = 7;
 
 let option = {};
 function AmapCharts(props: any) {
@@ -42,6 +45,7 @@ function AmapCharts(props: any) {
 
   useEffect(() => {
     initMap();
+
     window.addEventListener('resize', resizeChart);
     // 清理函数，移除事件监听
     return () => window.removeEventListener('resize', resizeChart);
@@ -118,6 +122,113 @@ function AmapCharts(props: any) {
       }
     }
     return tipHtml;
+  };
+  //地图车辆-车牌号显示
+  const setCarListPoint = (dataList: any) => {
+    // 将dataList按照region_province分组生成新的数组
+    const groupedData = dataList.reduce((acc: any, curr: any) => {
+      const region = curr.region_province;
+      if (!acc[region]) {
+        acc[region] = [];
+      }
+      acc[region].push(curr);
+      return acc;
+    }, {});
+    let new_carListData = [];
+    for (let key in groupedData) {
+      if (key) {
+        // 找出China.json中properties.name跟key相同的省份cp
+        const features = china.features;
+        const proviceLocation = features.find((it) => it.properties.name === key)?.properties.cp;
+        new_carListData.push({
+          name: key,
+          number: groupedData[key].length,
+          value: proviceLocation,
+        });
+      }
+    }
+    var zoomLevel = chartInstance.current.getOption().amap[0].zoom;
+    var center = chartInstance.current.getOption().amap[0].center;
+
+    const plateNumberIndex = option.series.findIndex((item: any) => item.name === 'plateNumber');
+    const plateCircleIndex = option.series.findIndex(
+      (item: any) => item.name === 'plateNumberCircle',
+    );
+    const proviceIndex = option.series.findIndex((item: any) => item.name === '省份标记');
+    // zoomLevel小于ZOOM_LEVEL  展示数字
+    if (zoomLevel < ZOOM_LEVEL) {
+      if (plateCircleIndex > -1) {
+        // 删除索引为plateNumberIndex的数据
+        option.series[plateCircleIndex].data = new_carListData;
+        if (proviceIndex > -1) {
+          option.series[proviceIndex].label.normal.show = false;
+        }
+        if (plateNumberIndex > -1) {
+          option.series[plateNumberIndex].data = [];
+        }
+      } else {
+        if (plateNumberIndex > -1) {
+          option.series[plateNumberIndex].data = [];
+        }
+        if (proviceIndex > -1) {
+          option.series[proviceIndex].label.normal.show = false;
+        }
+        option.series.push({
+          name: 'plateNumberCircle',
+          type: 'scatter', //猪场
+          coordinateSystem: 'amap',
+          hoverAnimation: true,
+          data: new_carListData,
+          symbolSize: [100, 100], // 散点大小
+          zlevel: 50,
+          // symbolOffset: [0, '-50%'],
+          symbol: `image://${IMAGE_PATH}/screen/carNumber.png`, // 自定义散点样式
+          label: {
+            show: true,
+            color: '#0FC2FF',
+            fontSize: 28,
+            position: 'inside',
+            fontFamily: 'Impact',
+            padding: [3, 5],
+            offset: [5, 0],
+            formatter: (params: any) => {
+              return params.data.number;
+            },
+          },
+        });
+      }
+    } else {
+      if (plateNumberIndex > -1) {
+        option.series[plateNumberIndex].data = dataList;
+        if (plateCircleIndex > -1) {
+          option.series[plateCircleIndex].data = [];
+        }
+        if (proviceIndex > -1) {
+          option.series[proviceIndex].label.normal.show = true;
+        }
+      } else {
+        if (plateCircleIndex > -1) {
+          option.series[plateCircleIndex].data = [];
+        }
+        if (proviceIndex > -1) {
+          option.series[proviceIndex].label.normal.show = true;
+        }
+
+        option.series.push({
+          name: 'plateNumber',
+          type: 'scatter', //猪场
+          coordinateSystem: 'amap',
+          hoverAnimation: true,
+          data: dataList,
+          ...plateNumberObj,
+        });
+      }
+    }
+    option.amap.zoom = zoomLevel;
+    option.amap.center = center;
+    chartInstance.current?.setOption({
+      ...option,
+    }); //绘图
   };
   const initMap = () => {
     chartInstance.current = echarts.init(amapChartRef.current);
@@ -327,7 +438,7 @@ function AmapCharts(props: any) {
           data: amapCarSeries,
         },
         {
-          name: '车牌号',
+          name: 'plateNumber',
           type: 'scatter', //猪场
           coordinateSystem: 'amap',
           hoverAnimation: true,
@@ -340,8 +451,6 @@ function AmapCharts(props: any) {
     chartInstance.current.setOption(option);
 
     chartInstance.current.on('click', (params) => {
-      console.log(params, 'params');
-
       if (['siliaochang', 'zhuchang'].includes(params.seriesName)) {
         const formUrl =
           params.seriesName === 'siliaochang' ? getWayBillByFeedFactory : getWayBillByBreedingUnit;
@@ -439,8 +548,20 @@ function AmapCharts(props: any) {
         ...new_option,
       });
     });
+    // 监听echarts中amap层级缩放事件
+    chartInstance.current?.on('amaproam', function (params) {
+      var zoomLevel = chartInstance.current.getOption().amap[0].zoom;
+      if (zoomLevel < ZOOM_LEVEL) {
+        debouncedFunction();
+      } else {
+        debouncedFunction();
+      }
+    });
   };
 
+  const debouncedFunction = _.debounce(() => {
+    setCarListPoint(carList);
+  }, 500);
   const resizeChart = () => {
     if (chartInstance.current) {
       chartInstance.current.resize();

@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-06-18 17:40:07
+ * @LastEditTime: 2024-06-25 14:59:08
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -43,6 +43,7 @@ import WarnTable from './components/WarnTable';
 import { DownOutlined } from '@ant-design/icons';
 import AddressModal from './components/AddressModal';
 const Name_Space = 'globalDva';
+const ZOOM_LEVEL = 6;
 
 const geoCoordMap = {
   安徽: [117.2461, 32.0361],
@@ -298,22 +299,107 @@ function MapCharts(props: any) {
   };
   //地图车辆-车牌号显示
   const setCarListPoint = (dataList: any) => {
-    const new_option = {
-      ...option,
-      series: [
-        ...option.series,
-        {
+    // 将dataList按照region_province分组生成新的数组
+    const groupedData = dataList.reduce((acc: any, curr: any) => {
+      const region = curr.region_province;
+      if (!acc[region]) {
+        acc[region] = [];
+      }
+      acc[region].push(curr);
+      return acc;
+    }, {});
+    let new_carListData = [];
+    for (let key in groupedData) {
+      if (key) {
+        // 找出China.json中properties.name跟key相同的省份cp
+        const features = china.features;
+        const proviceLocation = features.find((it) => it.properties.name === key)?.properties.cp;
+        new_carListData.push({
+          name: key,
+          number: groupedData[key].length,
+          value: proviceLocation,
+        });
+      }
+    }
+    var zoomLevel = myChart.getOption().geo[0].zoom;
+
+    const plateNumberIndex = option.series.findIndex((item: any) => item.name === 'plateNumber');
+    const plateCircleIndex = option.series.findIndex(
+      (item: any) => item.name === 'plateNumberCircle',
+    );
+    const proviceIndex = option.series.findIndex((item: any) => item.name === '省份标记');
+    // zoomLevel小于ZOOM_LEVEL  展示数字
+    if (zoomLevel < ZOOM_LEVEL) {
+      if (plateCircleIndex > -1) {
+        // 删除索引为plateNumberIndex的数据
+        option.series[plateCircleIndex].data = new_carListData;
+        if (proviceIndex > -1) {
+          option.series[proviceIndex].label.normal.show = false;
+        }
+        if (plateNumberIndex > -1) {
+          option.series[plateNumberIndex].data = [];
+        }
+      } else {
+        if (plateNumberIndex > -1) {
+          option.series[plateNumberIndex].data = [];
+        }
+        if (proviceIndex > -1) {
+          option.series[proviceIndex].label.normal.show = false;
+        }
+        option.series.push({
+          name: 'plateNumberCircle',
+          type: 'scatter', //猪场
+          coordinateSystem: 'geo',
+          hoverAnimation: true,
+          data: new_carListData,
+          symbolSize: [100, 100], // 散点大小
+          zlevel: 50,
+          // symbolOffset: [0, '-50%'],
+          symbol: `image://${IMAGE_PATH}/screen/carNumber.png`, // 自定义散点样式
+          label: {
+            show: true,
+            color: '#fff',
+            fontSize: 28,
+            position: 'inside',
+            fontFamily: 'Impact',
+            padding: [3, 5],
+            offset: [5, 0],
+            formatter: (params: any) => {
+              return params.data.number;
+            },
+          },
+        });
+      }
+    } else {
+      if (plateNumberIndex > -1) {
+        option.series[plateNumberIndex].data = dataList;
+        if (plateCircleIndex > -1) {
+          option.series[plateCircleIndex].data = [];
+        }
+        if (proviceIndex > -1) {
+          option.series[proviceIndex].label.normal.show = true;
+        }
+      } else {
+        if (plateCircleIndex > -1) {
+          option.series[plateCircleIndex].data = [];
+        }
+        if (proviceIndex > -1) {
+          option.series[proviceIndex].label.normal.show = true;
+        }
+
+        option.series.push({
           name: 'plateNumber',
           type: 'scatter', //猪场
           coordinateSystem: 'geo',
           hoverAnimation: true,
-          zlevel: 6,
           data: dataList,
           ...plateNumberObj,
-        },
-      ],
-    };
-    option = new_option;
+        });
+      }
+    }
+    myChart?.setOption({
+      ...option,
+    }); //绘图
   };
   // 车辆数据热力图
   const setCarNum = (dataList: any, topNumber: number) => {
@@ -538,30 +624,6 @@ function MapCharts(props: any) {
         });
       });
 
-      myChart.on('geoRoam', function (params) {
-        var zoomLevel = myChart.getOption().geo[0].zoom;
-        var center = myChart.getOption().geo[0].center;
-        if (zoomLevel < 4) {
-          setIsShowMask(true); //层级缩小 显示遮罩层
-        } else {
-          setIsShowMask(false); //层级放大 去掉遮罩层
-        }
-        const new_option = {
-          ...option,
-          geo: [
-            {
-              ...option.geo,
-              zoom: zoomLevel,
-              center: center,
-            },
-          ],
-        };
-        option = new_option;
-        myChart?.setOption({
-          ...new_option,
-        });
-      });
-
       // 实时运单数据点击后 更新地图事件监听
       unsubscribe(changeMapCharts);
       changeMapCharts = useSubscribe('changeMapCharts', function (msg: any, result: any) {
@@ -601,6 +663,35 @@ function MapCharts(props: any) {
   useEffect(() => {
     setAbnormalCarPoint(anbormalCarList);
   }, [anbormalCarList]);
+  useEffect(() => {
+    myChart.on('geoRoam', function (params) {
+      var zoomLevel = myChart.getOption().geo[0].zoom;
+      var center = myChart.getOption().geo[0].center;
+      if (zoomLevel < ZOOM_LEVEL) {
+        setCarListPoint(carList);
+
+        setIsShowMask(true); //层级缩小 显示遮罩层
+      } else {
+        setCarListPoint(carList);
+
+        setIsShowMask(false); //层级放大 去掉遮罩层
+      }
+      const new_option = {
+        ...option,
+        geo: [
+          {
+            ...option.geo,
+            zoom: zoomLevel,
+            center: center,
+          },
+        ],
+      };
+      option = new_option;
+      myChart?.setOption({
+        ...new_option,
+      });
+    });
+  }, [carList]);
   const chartRef = useRef(null);
   const unsubscribe = useUnsubscribe();
 
@@ -616,7 +707,9 @@ function MapCharts(props: any) {
     if (['siliaochang', 'cheliang', 'plateNumber'].includes(seriesName)) {
       tipHtml = `<div style="padding:5px">${params.name}</div>`;
     }
-
+    if (['plateNumberCircle'].includes(seriesName)) {
+      tipHtml = `<div style="padding:5px">${params.data.name}车辆：${params.data.number}</div>`;
+    }
     if (['zhuchang'].includes(seriesName)) {
       tipHtml = feedTooltip(params);
     }
@@ -844,7 +937,7 @@ function MapCharts(props: any) {
           />
         )}
       </div>
-     
+
       {/* 图例 */}
       <div
         className={classNames({
