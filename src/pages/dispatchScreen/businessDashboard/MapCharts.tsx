@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-06-25 19:42:09
+ * @LastEditTime: 2024-06-25 19:50:12
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -344,7 +344,6 @@ function MapCharts(props: any) {
         });
       }
     }
-    console.log(groupedData, 'groupedData');
     var zoomLevel = myChart.getOption().geo[0].zoom;
 
     const plateNumberIndex = option.series.findIndex((item: any) => item.name === 'plateNumber');
