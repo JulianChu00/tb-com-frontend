@@ -3,7 +3,7 @@
  * @Description: 车辆运行情况
  * @Autor: zsf
  * @Date: 2024-06-13 08:56:50
- * @LastEditTime: 2024-06-25 16:37:27
+ * @LastEditTime: 2024-06-25 17:01:06
  */
 import React, { useState, useEffect } from 'react';
 import styles from './carTree.less';
@@ -328,7 +328,7 @@ export default function CarTree(props: any) {
   const renderTreeNodes = (data: any) =>
     data.map((item: any) => {
       const isLeaf = !item.children || !item.children.length; //是否叶子节点
-      const { status, alarmFlag } = item;
+      const { status, alarmFlag, stopFlag } = item;
       const statusDesc = tabList.find((item) => item.value === status)?.label;
       if (isLeaf) {
         return (
@@ -337,7 +337,7 @@ export default function CarTree(props: any) {
             isLeaf={isLeaf}
             key={item.id}
             title={
-              <Space className={styles.treeNodeText}>
+              <Space className={styles.treeNodeText} size='small'>
                 <span>{item.plate_number}</span>
                 {status ? (
                   <div
@@ -353,6 +353,15 @@ export default function CarTree(props: any) {
                   ''
                 )}
 
+                {stopFlag === '1' ? (
+                  <div className={styles.tagIcon2}>
+                    <CustomIcon type="icon-icon02_zanting" />
+                  </div>
+                ) : (
+                  <div className={styles.tagIcon1}>
+                    <CustomIcon type="icon-icon01_xingshi" />
+                  </div>
+                )}
                 {alarmFlag === '1' ? <CustomIcon type="icon-icon03_yujing" /> : ''}
               </Space>
             }
