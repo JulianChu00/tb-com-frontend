@@ -20,7 +20,7 @@ export default function CarToolTipBox(props: any) {
     driverName,
     telephone,
     gpsAlarm,
-    stopTime
+    stopTime,
   } = carTooltipData;
   const new_naviagtionMileage = naviagtionMileage ? naviagtionMileage.toFixed(2) : '暂无';
   const new_settleMileage = settleMileage ? Number(settleMileage).toFixed(2) : '暂无';
@@ -45,7 +45,7 @@ export default function CarToolTipBox(props: any) {
     <div
       className={styles.carToolBox}
       style={{ left: carToolXY.left, top: carToolXY.top }}
-      // onMouseLeave={onMouseLeave}
+      onMouseLeave={onMouseLeave}
     >
       <div className={styles.carToolBoxTag}>{gpsAlarm}</div>
       <div className={styles.carToolBoxHeader}>
