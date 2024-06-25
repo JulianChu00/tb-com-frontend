@@ -2377,6 +2377,8 @@ function FeedTable(props: any, ref: any) {
             displayCol={customerFeedDisplayColumns}
             targetKeys={targetKeys}
             onTransferChange={onTransferChange}
+            selectedRowKeys={selectedRowKeys}
+
           />,
         ]}
         rowKey="id"

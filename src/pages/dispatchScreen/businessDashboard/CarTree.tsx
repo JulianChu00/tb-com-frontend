@@ -3,7 +3,7 @@
  * @Description: 车辆运行情况
  * @Autor: zsf
  * @Date: 2024-06-13 08:56:50
- * @LastEditTime: 2024-06-21 17:11:11
+ * @LastEditTime: 2024-06-25 13:10:15
  */
 import React, { useState, useEffect } from 'react';
 import styles from './carTree.less';
@@ -97,17 +97,18 @@ export default function CarTree(props: any) {
       return;
     }
     let resData = await getWayBillMileageWeigh({
-      transportOrderNo: item.transport_order_no,
-      startPoint: item.loading_place,
-      endPoint: item.unloading_place,
-      plateNumber: item.plate_number,
-      // transportOrderNo: 'TBSLS2024053100000260YSD0198',
-      // startPoint: '蚌埠天邦饲料科技有限公司',
-      // endPoint: '河南省周口市沈丘县河南省沈丘县李老庄梁庄行政村孝陈庄068号',
-      // plateNumber: '冀T78777',
+      // transportOrderNo: item.transport_order_no,
+      // startPoint: item.loading_place,
+      // endPoint: item.unloading_place,
+      // plateNumber: item.plate_number,
+      transportOrderNo: 'TBSLS2024053100000260YSD0198',
+      startPoint: '蚌埠天邦饲料科技有限公司',
+      endPoint: '河南省周口市沈丘县河南省沈丘县李老庄梁庄行政村孝陈庄068号',
+      plateNumber: '冀T78777',
     });
     if (resData?.code === 200) {
       const { routes, ...rest } = resData.data;
+      console.log(resData, 'resData');
       // 车辆实时位置（来自邦运通上报）
       const location = rest.location ? JSON.parse(rest.location) : null;
       let carData = {
@@ -247,7 +248,7 @@ export default function CarTree(props: any) {
             data: route.map((it) => {
               return {
                 coords: it, //[[经度，纬度],[经度，纬度]]
-                plateNumber:item.plate_number,
+                plateNumber: item.plate_number,
                 startPoint: item.loading_place,
                 endPoint: item.unloading_place,
               };

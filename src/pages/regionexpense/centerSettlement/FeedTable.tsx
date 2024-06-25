@@ -2334,6 +2334,7 @@ function FeedTable(props: any, ref: any) {
             displayCol={regionCenterFeedDisplayColumns}
             targetKeys={targetKeys}
             onTransferChange={onTransferChange}
+            selectedRowKeys={selectedRowKeys}
           />,
         ]}
         rowKey="id"
