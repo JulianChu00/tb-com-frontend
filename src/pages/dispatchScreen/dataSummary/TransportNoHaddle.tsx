@@ -3,7 +3,7 @@
  * @Description: 运单处理
  * @Autor: zsf
  * @Date: 2024-06-14 11:23:32
- * @LastEditTime: 2024-06-21 16:13:24
+ * @LastEditTime: 2024-06-25 19:33:05
  */
 import React, { useEffect, useState } from 'react';
 import styles from './dataSummary.less';
@@ -12,16 +12,17 @@ import { Avatar, Space } from 'antd';
 import { getBigPlatformPigWayBill } from '@/services/Screen';
 import moment from 'moment';
 import { Loading } from '@/components/Loading';
+import { IMAGE_PATH } from '@/utils/common';
 
 export default function TransportNoHaddle(props: any) {
   const { setShowPigTransport, showPigTransport, refreshFlag, dateRange, isOpenDatePanel } = props;
 
   const [initDataList, setInitDataList] = useState([]);
   const [dataList, setDataList] = useState([]);
-  const [loading,setLoading]=useState(true)
+  const [loading, setLoading] = useState(true);
   const [transportOrder, setTransportOrder] = useState({});
   const queryBigPlatformPigWayBill = () => {
-    setLoading(true)
+    setLoading(true);
     getBigPlatformPigWayBill({
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
@@ -29,18 +30,16 @@ export default function TransportNoHaddle(props: any) {
       if (res.code === 200) {
         const list = res.data?.list || [];
         // 取list前两个
-        const showList = list.splice(0, 2);
+        const showList = list.slice(0, 2);
         setTransportOrder(res.data?.transportOrder);
         setDataList(showList);
         setInitDataList(res.data?.list);
-    setLoading(false)
-
+        setLoading(false);
       } else {
         setTransportOrder({});
         setDataList([]);
         setInitDataList([]);
-    setLoading(false)
-
+        setLoading(false);
       }
     });
   };
@@ -48,7 +47,10 @@ export default function TransportNoHaddle(props: any) {
     if (showPigTransport) {
       setDataList(initDataList);
     } else {
-      setDataList(initDataList.splice(0, 2));
+      // 截取数组前两个 不改变原数组
+      // const initDataList = [1, 2, 3, 4, 5];
+      const showDataList = initDataList.slice(0, 2);
+      setDataList(showDataList);
     }
   }, [showPigTransport]);
   useEffect(() => {
@@ -75,53 +77,59 @@ export default function TransportNoHaddle(props: any) {
           />
         </div>
       </div>
-      {
-        loading?<div className={styles.contentBox}><Loading show={loading} tip="加载中"/></div>:
+      {loading ? (
         <div className={styles.contentBox}>
-        <div className={styles.driverBillBox}>
-          <div className={`${styles.border_corner} ${styles.border_corner_left_top}`}></div>
-          <div className={`${styles.border_corner} ${styles.border_corner_right_top}`}></div>
-          <div className={`${styles.border_corner} ${styles.border_corner_left_bottom}`}></div>
-          <div className={`${styles.border_corner} ${styles.border_corner_right_bottom}`}></div>
-          <div className={styles.contentBoxHeader}>
-            <Space className={styles.leftText}>
-              <CustomIcon type="icon-lujing" />
-              司机运单处理
-            </Space>
-            <div>
-              <span>运单总数：</span>
-              <span className={styles.rightNum}>{transportOrder?.totalCnt || 0}</span>
-            </div>
-          </div>
-          <div className={styles.contentBoxFooter}>
-            <div>
-              <div>待接单/发车</div>
-              <div className={styles.contentBoxFooterNum}>{transportOrder?.unProcessCnt || 0}</div>
-            </div>
-            <div>
-              <div>运输中</div>
-              <div className={styles.contentBoxFooterNum}>
-                {transportOrder?.transportingCnt || 0}
+          <Loading show={loading} tip="加载中" />
+        </div>
+      ) : (
+        <div className={styles.contentBox}>
+          <div className={styles.driverBillBox}>
+            <div className={`${styles.border_corner} ${styles.border_corner_left_top}`}></div>
+            <div className={`${styles.border_corner} ${styles.border_corner_right_top}`}></div>
+            <div className={`${styles.border_corner} ${styles.border_corner_left_bottom}`}></div>
+            <div className={`${styles.border_corner} ${styles.border_corner_right_bottom}`}></div>
+            <div className={styles.contentBoxHeader}>
+              <Space className={styles.leftText}>
+                <CustomIcon type="icon-lujing" />
+                司机运单处理
+              </Space>
+              <div>
+                <span>运单总数：</span>
+                <span className={styles.rightNum}>{transportOrder?.totalCnt || 0}</span>
               </div>
             </div>
-            <div>
-              <div>运输完成</div>
-              <div className={styles.contentBoxFooterNum}>{transportOrder?.completedCnt || 0}</div>
-            </div>
-            <div>
-              <div>数据上传</div>
-              <div className={styles.contentBoxFooterNum}>{transportOrder?.loadedCnt || 0}</div>
+            <div className={styles.contentBoxFooter}>
+              <div>
+                <div>待接单/发车</div>
+                <div className={styles.contentBoxFooterNum}>
+                  {transportOrder?.unProcessCnt || 0}
+                </div>
+              </div>
+              <div>
+                <div>运输中</div>
+                <div className={styles.contentBoxFooterNum}>
+                  {transportOrder?.transportingCnt || 0}
+                </div>
+              </div>
+              <div>
+                <div>运输完成</div>
+                <div className={styles.contentBoxFooterNum}>
+                  {transportOrder?.completedCnt || 0}
+                </div>
+              </div>
+              <div>
+                <div>数据上传</div>
+                <div className={styles.contentBoxFooterNum}>{transportOrder?.loadedCnt || 0}</div>
+              </div>
             </div>
           </div>
+          <div className={styles.contentBoxBody}>
+            {dataList.map((item) => {
+              return <BoxCard data={item} key={item.dispatcher} />;
+            })}
+          </div>
         </div>
-        <div className={styles.contentBoxBody}>
-          {dataList.map((item) => {
-            return <BoxCard data={item} key={item.dispatcher} />;
-          })}
-        </div>
-      </div>
-      }
-   
+      )}
     </div>
   );
 }
@@ -131,10 +139,7 @@ function BoxCard(props: any) {
     <div className={styles.boxBodyCard}>
       <div className={styles.contentBoxHeader}>
         <Space className={styles.leftText}>
-          <Avatar
-            size="small"
-            src="https://zos.alipayobjects.com/rmsportal/ODTLcjxAfvqbxHnVXCYX.png"
-          />
+          <Avatar size="small" src={`${IMAGE_PATH}/screen/touxiang.png`} />
           {data.dispatcher_name}
         </Space>
         <div style={{ color: '#00C8FF' }}>
