@@ -3,29 +3,19 @@
  * @Description:""
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-06-21 16:36:55
+ * @LastEditTime: 2024-06-26 09:20:18
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
-import { Col, DatePicker, Row, Space, message } from 'antd';
+import { DatePicker, Space } from 'antd';
 import moment from 'moment';
-import classNames from 'classnames';
 import '@/global.less';
-import {
-  CloseCircleOutlined,
-  DownOutlined,
-  FullscreenOutlined,
-  ReloadOutlined,
-} from '@ant-design/icons';
+import { FullscreenOutlined, ReloadOutlined } from '@ant-design/icons';
 import { DATE_RANGE, IMAGE_PATH } from '@/utils/common';
 import { getMomentDate, openNewRoute } from '@/utils/utils';
 import MapCharts from './MapCharts';
 import { mapParams, typeList } from '../common';
-import CarTree from './CarTree';
-import CarFilterTag from './CarFilterTag';
 import CustomIcon from '@/utils/CustomIcon';
-import { getCarrierCarStatistics } from '@/services/Screen';
-
 const { RangePicker } = DatePicker;
 export default function Index() {
   const mapChartRef = useRef(null);
@@ -66,7 +56,6 @@ export default function Index() {
     };
   }, []);
 
-
   // 切换日期
   const handleChangeDate = (date: any, dateString: any) => {
     setDateRange(dateString);
@@ -106,7 +95,6 @@ export default function Index() {
     openNewRoute('/#/statistics/dataSummary');
   };
 
-
   // 地图
   const mapChartsProps = {
     dateRange,
@@ -131,7 +119,11 @@ export default function Index() {
     setShowTop,
   };
   return (
-    <div className={styles.screenWarp} id="fullScreenID"  style={{ backgroundImage: `url(${IMAGE_PATH}/screen/screenBg.jpg)` }}>
+    <div
+      className={styles.screenWarp}
+      id="fullScreenID"
+      style={{ backgroundImage: `url(${IMAGE_PATH}/screen/screenBg.jpg)` }}
+    >
       <div
         className={styles.screenWarpHeader}
         style={{ backgroundImage: `url(${IMAGE_PATH}/screen/header.png)` }}

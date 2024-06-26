@@ -3,7 +3,7 @@
  * @Description:业务数据汇总
  * @Autor: zsf
  * @Date: 2024-06-14 09:30:46
- * @LastEditTime: 2024-06-25 13:07:34
+ * @LastEditTime: 2024-06-26 09:23:51
  */
 import React, { useState } from 'react';
 import styles from './dataSummary.less';
@@ -18,6 +18,7 @@ import Operation from './Operation';
 import TransportNoHaddle from './TransportNoHaddle';
 import TableGroup from './TableGroup';
 import FeedTransport from './FeedTransport';
+import { history } from 'umi';
 
 const { RangePicker } = DatePicker;
 
@@ -34,7 +35,6 @@ export const typeList = [
     label: '食品',
     value: 'food',
   },
-
 ];
 export default function DataSummaryIndex(props: any) {
   const userInfo = sessionStorage.getItem('userInfo');
@@ -64,11 +64,21 @@ export default function DataSummaryIndex(props: any) {
     setRefreshFlag(time);
   };
   return (
-    <div className={styles.dataSummaryIndex}  style={{ backgroundImage: `url(${IMAGE_PATH}/screen/screenBg.jpg)` }}>
+    <div
+      className={styles.dataSummaryIndex}
+      style={{ backgroundImage: `url(${IMAGE_PATH}/screen/screenBg.jpg)` }}
+    >
       <div
         className={styles.screenWarpHeader}
-        style={{ backgroundImage: `url(${IMAGE_PATH}/screen/header.png)` }}
+        style={{ backgroundImage: `url(${IMAGE_PATH}/screen/title.png)` }}
       >
+        {/* 头部标题中间部分 点击回到首页 */}
+        <div
+          className={styles.headerCenter}
+          onClick={() => {
+            history.push('/statistics/businessDashboard');
+          }}
+        ></div>
         {/* 头部左边 日期筛选 */}
         <div className={styles.headerLeftWarp}>
           <Space className={styles.currentDate}>
@@ -119,7 +129,6 @@ export default function DataSummaryIndex(props: any) {
       </div>
       <div className={styles.dataSummaryContent}>
         <div className={styles.dataSummaryTopWarp}>
-        
           <PigTransport />
           <div className={styles.rightWarp}>
             {showPigTransport ? (
