@@ -34,7 +34,7 @@ export default function WarnTable(props: any) {
     setLoading(true);
     const params = {
       pageNum: 1,
-      pageSize:20,
+      pageSize: 20,
       plateNumber,
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),

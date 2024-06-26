@@ -126,7 +126,7 @@ export default function Index() {
     >
       <div
         className={styles.screenWarpHeader}
-        style={{ backgroundImage: `url(${IMAGE_PATH}/screen/header.png)` }}
+        style={{ backgroundImage: `url(${IMAGE_PATH}/screen/title.png)` }}
       >
         {/* 头部左边 日期筛选 */}
         <div className={styles.headerLeftWarp}>
