@@ -1,20 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
-import {
-  Button,
-  message,
-  Space,
-  Tooltip,
-  Transfer,
-  Popconfirm,
-  Input,
-  Modal,
-  Affix,
-  Radio,
-} from 'antd';
+import { Button, message, Space, Tooltip, Transfer, Popconfirm, Input, Radio } from 'antd';
 import { useActivate } from 'umi';
-import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
+import _ from 'lodash';
 import {
   coldTransportDisplayColumnsKH,
   coldTransportDisplayColumnsZC,
@@ -88,7 +77,7 @@ export default function OrderListManage(props: any) {
   const tableRef = useRef(null);
   const ref = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
-  const { dispatcher, from } = props.location.query; // url传递的参数
+  const { dispatcher, from, salesOrderNo } = props.location.query; // url传递的参数
   const [deptList, setDeptList] = useState([]); //组织&部门列表
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [downLoading, setDownLoading] = useState(false); //下载模板loading
@@ -176,6 +165,12 @@ export default function OrderListManage(props: any) {
     const formParams = { ...formRef?.current?.getFieldsValue() };
     localStorage.setItem('coldOrderQuery', JSON.stringify(formParams));
 
+    if (salesOrderNo) {
+      formRef?.current?.setFieldsValue({
+        salesOrderNo: salesOrderNo,
+        deliveryOrderTime: [],
+      });
+    }
     const {
       carrierName,
       customerName,
@@ -187,20 +182,25 @@ export default function OrderListManage(props: any) {
       ...rest
     } = formParams;
     const params = {
+      ...rest,
       carrierIdList: carrierName,
       customerStr: customerName,
       deliveryDateStart: deliveryDate ? moment(deliveryDate[0]).format('YYYY-MM-DD HH:mm:ss') : '',
       deliveryDateEnd: deliveryDate ? moment(deliveryDate[1]).format('YYYY-MM-DD HH:mm:ss') : '',
       plateNumberList: plateNumber,
-      orderTimeStart: deliveryOrderTime
+      orderTimeStart: salesOrderNo
+        ? ''
+        : deliveryOrderTime
         ? moment(deliveryOrderTime[0]).format('YYYY-MM-DD HH:mm:ss')
         : '',
-      orderTimeEnd: deliveryOrderTime
+      orderTimeEnd: salesOrderNo
+        ? ''
+        : deliveryOrderTime
         ? moment(deliveryOrderTime[1]).format('YYYY-MM-DD HH:mm:ss')
         : '',
       salesmanStr: salesman,
       deliveryStatus,
-      ...rest,
+      salesOrderNo,
     };
 
     return params;
@@ -837,7 +837,9 @@ export default function OrderListManage(props: any) {
       },
       valueType: 'dateRange',
       // initialValue: [moment().startOf('month').format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
-      initialValue: [moment().format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
+      initialValue: salesOrderNo
+        ? []
+        : [moment().format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
       render: (text: any, record: any) => {
         return <span style={{ fontSize: 12 }}>{getFormatDate(record.orderDate)}</span>;
       },
@@ -1074,7 +1076,9 @@ export default function OrderListManage(props: any) {
         ranges: { ...DATE_RANGE },
       },
       valueType: 'dateRange',
-      initialValue: [moment().format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
+      initialValue: salesOrderNo
+        ? []
+        : [moment().format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
       render: (text: any, record: any) => {
         return <span style={{ fontSize: 12 }}>{getFormatDate(record.orderDate)}</span>;
       },
