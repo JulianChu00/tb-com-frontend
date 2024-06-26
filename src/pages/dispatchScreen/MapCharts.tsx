@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-06-25 14:59:08
+ * @LastEditTime: 2024-06-26 10:00:04
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -514,6 +514,20 @@ function MapCharts(props: any) {
         const provice = features.find((item) => {
           return item.properties.name === name;
         });
+        if (params.seriesName === 'plateNumberCircle') {
+          const name = params.data.name;
+          const proviceData = features.find((item) => {
+            return item.properties.name === name;
+          });
+          setIsShowMask(false); //层级放大 去掉遮罩层
+          setAMapParams({
+            zoom: 7,
+            center: proviceData.properties.cp,
+            coordinates: proviceData.geometry.coordinates,
+            name: proviceData.properties.name,
+          });
+          setIsAmapVisible(true);
+        }
         if (provice) {
           setIsShowMask(false); //层级放大 去掉遮罩层
           setAMapParams({

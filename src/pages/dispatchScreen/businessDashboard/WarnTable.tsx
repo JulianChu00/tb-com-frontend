@@ -41,7 +41,7 @@ export default function WarnTable(props: any) {
     };
     getGpsAlarm({ ...params }).then((res: any) => {
       if (res.code === 200) {
-        setDataSource(res.data);
+        setDataSource(res.rows);
         setLoading(false);
       } else {
         setDataSource([]);

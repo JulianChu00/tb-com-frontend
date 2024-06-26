@@ -3,11 +3,12 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-06-25 19:50:12
+ * @LastEditTime: 2024-06-26 11:23:44
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
 import china from '../China.json';
+import province from '../Province.json';
 import * as echarts from 'echarts'; //全局引入 ，可按需引入
 import 'echarts/extension/bmap/bmap';
 import { IMAGE_PATH } from '@/utils/common';
@@ -50,7 +51,7 @@ import CarFilterTag from './CarFilterTag';
 import CarTree from './CarTree';
 const Name_Space = 'globalDva';
 
-const DEFAULT_CENTER = [98.2461, 33.0361];
+const DEFAULT_CENTER = [101.2461, 33.0361];
 const ZOOM = 2;
 const ZOOM_LEVEL = 6;
 const visiualRight = '4%';
@@ -61,6 +62,7 @@ let searchCarRoute: any = null;
 
 let option = {};
 let myChart: any = null;
+let carListData = [];
 function MapCharts(props: any) {
   const publish = usePublish();
 
@@ -84,6 +86,7 @@ function MapCharts(props: any) {
     setShowTop,
   } = props;
   const [currentAddress, setCurrentAddress] = useState('');
+  const [isChinaMap, setIsChinaMap] = useState(false);
 
   const [carToolXY, setCarToolXY] = useState({
     left: 0,
@@ -99,7 +102,8 @@ function MapCharts(props: any) {
     numPig: 0, //总头数
   });
   const [treeData, setTreeData] = useState<any[]>([]); //左侧目录树
-  const [carListData, setCarListData] = useState([]); //地图车辆
+  // const [carListData, setCarListData] = useState([]); //地图车辆-展示数据
+  const [initCarListData, setInitCarListData] = useState([]); //地图车辆原始数据
   const [carListLoading, setCarListLoading] = useState(true); //地图车辆
   const [treeLoading, setTreeLoading] = useState(true);
   const [isShowMask, setIsShowMask] = useState(true); //是否展示遮罩层
@@ -187,13 +191,17 @@ function MapCharts(props: any) {
               value: [location.lng, location.lat],
             };
           });
-        setCarListData(new_carList);
+        // setCarListData(new_carList);
+        carListData = new_carList;
+        setInitCarListData(new_carList);
         setTreeLoading(false);
         setCarListLoading(false);
         setCarListPoint(new_carList);
       } else {
         setTreeData([]);
-        setCarListData([]);
+        // setCarListData([]);
+        carListData = [];
+        setInitCarListData([]);
         setTreeLoading(false);
         setCarListLoading(false);
         setCarListPoint([]);
@@ -235,12 +243,18 @@ function MapCharts(props: any) {
     });
   };
   const handleFilterCarList = (type: string, name: string) => {
+    console.log(myChart);
     if (type === '全部') {
-      setCarListPoint(carListData);
+      setCarListPoint(initCarListData);
+      // setCarListData(initCarListData);
+      carListData = initCarListData;
+
       return;
     }
-    const data = carListData.filter((item: any) => type.indexOf(item.order_type) > -1);
+    const data = initCarListData.filter((item: any) => type.indexOf(item.order_type) > -1);
     setCarListPoint(data, { type, name });
+    // setCarListData(data);
+    carListData = data;
   };
   // 饲料厂标记点
   const setFeedFactoryPoint = (dataList: any) => {
@@ -321,7 +335,6 @@ function MapCharts(props: any) {
       const data = carListData.filter((item: any) => obj.type.indexOf(item.goods_type) > -1);
       dataList = data;
     }
-
     // 将dataList按照region_province分组生成新的数组
     const groupedData = dataList.reduce((acc: any, curr: any) => {
       const region = curr.region_province;
@@ -423,6 +436,7 @@ function MapCharts(props: any) {
     myChart?.setOption({
       ...option,
     }); //绘图
+    myChart.resize();
   };
   // 车辆数据热力图
   const setCarNum = (dataList: any, topNumber: number) => {
@@ -526,11 +540,22 @@ function MapCharts(props: any) {
       }
     });
   };
+  // 切换地图
+  const switchMap = (data: boolean) => {
+    if (data) {
+      echarts.registerMap('china', china);
+      myChart.resize();
+    } else {
+      echarts.registerMap('china', province);
+      myChart.resize();
+    }
+    setIsChinaMap(data);
+  };
 
   useEffect(() => {
     if (!isOpenDatePanel || refreshFlag) {
       myChart = echarts.init(chartRef.current);
-      echarts.registerMap('china', china);
+      echarts.registerMap('china', province);
       initOption();
       myChart.setOption(option); //绘图
       queryData();
@@ -660,33 +685,6 @@ function MapCharts(props: any) {
         });
       });
 
-      // myChart.on('geoRoam', function (params) {
-      //   var zoomLevel = myChart.getOption().geo[0].zoom;
-      //   var center = myChart.getOption().geo[0].center;
-      //   if (zoomLevel < 4) {
-      //     setCarListPoint();
-
-      //     setIsShowMask(true); //层级缩小 显示遮罩层
-      //   } else {
-      //     setIsShowMask(false); //层级放大 去掉遮罩层
-      //   }
-      //   const new_option = {
-      //     ...option,
-      //     geo: [
-      //       {
-      //         ...option.geo,
-      //         zoom: zoomLevel,
-      //         center: center,
-      //       },
-      //     ],
-      //   };
-      //   option = new_option;
-      //   myChart?.setOption({
-      //     ...new_option,
-      //   });
-      // });
-
-      // 实时运单数据点击后 更新地图事件监听
       unsubscribe(searchCarRoute);
       searchCarRoute = useSubscribe('searchCarRoute', function (msg: any, result: any) {
         const routeData = result.routeData.data || [];
@@ -1308,7 +1306,16 @@ function MapCharts(props: any) {
           <span>饲料厂({feedFactory.length})</span>
         </div>
       </div>
-
+      <div
+        className={classNames({
+          [styles.switchMapWarp]: true,
+        })}
+        onClick={() => {
+          switchMap(!isChinaMap);
+        }}
+      >
+        {isChinaMap ? '切换省份' : '切换全国'}
+      </div>
       <WarnTable
         dateRange={dateRange}
         refreshFlag={refreshFlag}
