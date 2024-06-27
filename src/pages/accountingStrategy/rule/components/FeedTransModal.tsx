@@ -874,7 +874,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
           pagination={{
             total: totalData,
             pageSize: 10,
-            showSizeChanger: true,
+            // showSizeChanger: true,
             showQuickJumper: true,
           }}
           rowSelection={rowSelection}
