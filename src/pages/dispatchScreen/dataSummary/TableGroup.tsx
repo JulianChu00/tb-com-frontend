@@ -134,7 +134,7 @@ export default function TableGroup(props: any) {
       title: '序号',
       dataIndex: 'name',
       key: 'name',
-      width: 50,
+      width: '5%',
       render: (text: string, record: any, index: number) => {
         return <span>{index + 1}</span>;
       },
@@ -143,31 +143,37 @@ export default function TableGroup(props: any) {
       title: '车牌号',
       dataIndex: 'vehicleNo',
       key: 'vehicleNo',
+      width: '10%',
     },
     {
       title: '预警开始时间',
       dataIndex: 'alarmStartTime',
       key: 'alarmStartTime',
+      width: '20%',
     },
     {
       title: '预警结束时间',
       dataIndex: 'createTime',
       key: 'createTime',
+      width: '20%',
     },
     {
       title: '预警类型',
       dataIndex: 'alarmType',
       key: 'alarmType',
+      width: '10%',
     },
     {
       title: '异常地点',
       dataIndex: 'address',
       key: 'address',
+      width: '20%',
     },
     {
       title: '预警内容',
       dataIndex: 'alarmContent',
       key: 'alarmContent',
+      width: '10%',
     },
     // {
     //   title: '处理状态',
@@ -178,6 +184,7 @@ export default function TableGroup(props: any) {
       title: '操作',
       dataIndex: 'name',
       key: 'name',
+      width: '5%',
       render: (text: string, record: any) => {
         const webShareUrl = record.webShareUrl || '';
 
@@ -204,7 +211,7 @@ export default function TableGroup(props: any) {
       title: '序号',
       dataIndex: 'name',
       key: 'name',
-      width: 50,
+      width: '5%',
       render: (text: string, record: any, index: number) => {
         return <span>{index + 1}</span>;
       },
@@ -213,21 +220,25 @@ export default function TableGroup(props: any) {
       title: '车牌号',
       dataIndex: 'plate_number',
       key: 'plate_number',
+      width: '20%',
     },
     {
       title: '地点',
       dataIndex: 'address',
       key: 'address',
+      width: '30%',
     },
     {
       title: '上报时间',
       dataIndex: 'upload_time',
       key: 'upload_time',
+      width: '25%',
     },
     {
       title: '上报人',
       dataIndex: 'create_by',
       key: 'create_by',
+      width: '20%',
     },
     // {
     //   title: '操作',

@@ -3,7 +3,7 @@
  * @Description: 车辆运行情况
  * @Autor: zsf
  * @Date: 2024-06-13 08:56:50
- * @LastEditTime: 2024-06-25 19:48:43
+ * @LastEditTime: 2024-06-27 09:22:19
  */
 import React, { useState, useEffect } from 'react';
 import styles from './carTree.less';
@@ -18,7 +18,6 @@ import { usePublish } from '@/utils/pubsubHook';
 
 import { queryRouterPath } from '@/services/Common';
 import { getWayBillMileageWeigh, getTencentRoutePlanning } from '@/services/Screen';
-import { truckData } from './truckData';
 
 const { TreeNode } = Tree;
 
@@ -113,7 +112,7 @@ export default function CarTree(props: any) {
       const location = rest.location ? JSON.parse(rest.location) : null;
       let carData = {
         type: 'carPoint',
-        data: [
+        data: location?[
           {
             name: '车辆',
             value: location ? [Number(location.lng), Number(location.lat)] : [],
@@ -122,7 +121,7 @@ export default function CarTree(props: any) {
             startPoint: item.loading_place || '',
             endPoint: item.unloading_place || '',
           },
-        ],
+        ]:[],
       };
       // 停车点数据
       const uploadRecordList = resData?.data?.uploadRecordList || [];
@@ -155,7 +154,7 @@ export default function CarTree(props: any) {
           const trackList = res.rows.length ? res.rows[0].trackList : [];
           carData = {
             type: 'carPoint',
-            data: [
+            data:trackList.length? [
               {
                 name: '车辆',
                 value: trackList.length
@@ -169,8 +168,10 @@ export default function CarTree(props: any) {
                 startPoint: item.loading_place,
                 endPoint: item.unloading_place,
               },
-            ],
+            ]:[],
           };
+        }else{
+          message.error('查询车辆实时位置失败')
         }
       }
       const { polyline, ...rest2 } = routes;
@@ -215,6 +216,7 @@ export default function CarTree(props: any) {
             carData,
             stopPointData,
           });
+          message.error(res.msg||'查询车辆导航路线失败');
           return;
         }
         const truckData = res.data;
@@ -383,6 +385,11 @@ export default function CarTree(props: any) {
                 {item.carrier_name}
                 {item.children.length && item.carrier_name !== '全部车辆' ? (
                   <span>({item.children.length})</span>
+                ) : (
+                  ''
+                )}
+                 {item.number && item.carrier_name === '全部车辆' ? (
+                  <span>({item.number})</span>
                 ) : (
                   ''
                 )}

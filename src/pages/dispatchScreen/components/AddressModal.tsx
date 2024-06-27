@@ -3,7 +3,7 @@
  * @Description:大区-猪场选择弹窗
  * @Autor: zsf
  * @Date: 2024-04-23 14:59:26
- * @LastEditTime: 2024-06-21 16:46:35
+ * @LastEditTime: 2024-06-27 09:24:42
  */
 import React, { useEffect, useState } from 'react';
 import styles from './addressModal.less';
@@ -103,7 +103,13 @@ export default function AddressModal(props: any) {
       3: feedFactory,
     };
     const dataList = listData[activeTab];
-    const filterData = dataList.filter((it) => it[titleMap[activeTab]].indexOf(value) > -1);
+    let filterData = dataList.filter((it) => it[titleMap[activeTab]].indexOf(value) > -1);
+    // 猪场按服务部没搜到、搜养户名称
+    if (activeTab == 1 || activeTab == 2) {
+      filterData = dataList.filter(
+        (it) => it[titleMap[activeTab]].indexOf(value) > -1 || it.name.indexOf(value) > -1,
+      );
+    }
     if (activeTab == 1) {
       setShowDataList(filterData);
     } else {
@@ -161,6 +167,7 @@ export default function AddressModal(props: any) {
             prefix={<SearchOutlined style={{ fontSize: 20 }} />}
             suffix={<img src={`${IMAGE_PATH}/screen/yuyin.png`} style={{ width: 30 }} />}
             onChange={handleSearch}
+            className={styles.searchInput}
           />
         </div>
         {activeTab === 1 ? (
@@ -233,7 +240,7 @@ export default function AddressModal(props: any) {
                         )}
                         <div className={styles.zoneName} title={it[titleMap[activeTab]]}>
                           {it[titleMap[activeTab]]}
-                          {activeTab === 2 && item.name ? `(${item.name})` : ''}
+                          {activeTab === 2 && it.name ? `(${it.name})` : ''}
                         </div>
                       </Col>
                     );
@@ -248,6 +255,7 @@ export default function AddressModal(props: any) {
           <Button
             className={styles.cancleBtn}
             onClick={() => {
+              setFeedFactoryPoint('')
               setAddressModalVisible(false);
             }}
           >

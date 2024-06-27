@@ -70,6 +70,27 @@
         color: #00c8ff;
         background: rgba(0, 60, 130, 0.1);
       }
+      .searchInput::input-placeholder {
+        color: #428dc3;
+      }
+      /* 修改placeholder颜色 */
+      .searchInput::-webkit-input-placeholder {
+        color: #428dc3;
+      }
+
+      .searchInput:-moz-placeholder {
+        color: #428dc3;
+        opacity: 1; /* Mozilla Firefox < 19 */
+      }
+
+      .searchInput::-moz-placeholder {
+        color: #428dc3;
+        opacity: 1; /* Mozilla Firefox >= 19 */
+      }
+
+      .searchInput:-ms-input-placeholder {
+        color: #428dc3;
+      }
     }
     .dataContent {
       height: 300px;

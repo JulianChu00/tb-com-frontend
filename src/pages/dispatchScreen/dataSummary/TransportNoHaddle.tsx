@@ -3,7 +3,7 @@
  * @Description: 运单处理
  * @Autor: zsf
  * @Date: 2024-06-14 11:23:32
- * @LastEditTime: 2024-06-25 19:33:05
+ * @LastEditTime: 2024-06-27 10:47:00
  */
 import React, { useEffect, useState } from 'react';
 import styles from './dataSummary.less';
@@ -71,10 +71,14 @@ export default function TransportNoHaddle(props: any) {
           }}
         >
           {showPigTransport ? '收起' : '展开'}
-          <CustomIcon
+          <img
+            src={`${IMAGE_PATH}/screen/arrowDown.png`}
+            style={{ transform: showPigTransport ? 'rotate(180deg)' : '', marginLeft: 6 }}
+          />
+          {/* <CustomIcon
             type="icon-zhankai"
             style={{ transform: showPigTransport ? 'rotate(180deg)' : '' }}
-          />
+          /> */}
         </div>
       </div>
       {loading ? (

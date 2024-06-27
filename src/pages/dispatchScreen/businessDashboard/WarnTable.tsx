@@ -7,6 +7,7 @@ import moment from 'moment';
 import { getGpsAlarm } from '@/services/Screen';
 import { openNewRoute } from '@/utils/utils';
 import { useSubscribe, useUnsubscribe } from '@/utils/pubsubHook';
+import { IMAGE_PATH } from '@/utils/common';
 let searchWarnData: any = null;
 const unsubscribe = useUnsubscribe();
 
@@ -164,6 +165,14 @@ export default function WarnTable(props: any) {
       `/#/logistics/transportOrder/transportOrderDetail?transportOrderNo=${transportNo}&from=transportOrder`,
     );
   };
+  const locale = {
+    emptyText: (
+      <div className={styles.emptyWarp}>
+        <img src={`${IMAGE_PATH}/screen/nodata.png`} />
+        <div>暂无记录</div>
+      </div>
+    ),
+  };
   return (
     <Table
       dataSource={dataSource}
@@ -173,15 +182,7 @@ export default function WarnTable(props: any) {
       size="small"
       loading={loading}
       scroll={{ y: 233 }}
+      locale={locale}
     />
-  );
-}
-
-function TagItem(props) {
-  const { title, color } = props;
-  return (
-    <span style={{ color: color, border: `1px solid ${color}` }} className={styles.tagItem}>
-      {title}
-    </span>
   );
 }

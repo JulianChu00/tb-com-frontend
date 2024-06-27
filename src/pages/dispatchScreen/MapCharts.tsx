@@ -3,11 +3,13 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-06-26 10:00:04
+ * @LastEditTime: 2024-06-27 10:08:42
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
 import china from './China.json';
+import province from './Province.json';
+
 import * as echarts from 'echarts'; //全局引入 ，可按需引入
 import 'echarts/extension/bmap/bmap';
 import { IMAGE_PATH } from '@/utils/common';
@@ -53,19 +55,6 @@ const geoCoordMap = {
 const visiualRight = '4%';
 const visiualBottom = '35%';
 
-const convertData = (data) => {
-  var res = [];
-  for (var i = 0; i < data.length; i++) {
-    var geoCoord = geoCoordMap[data[i].name];
-    if (geoCoord) {
-      res.push({
-        name: data[i].name,
-        value: geoCoord.concat(data[i].value),
-      });
-    }
-  }
-  return res;
-};
 let changeMapCharts: any = null;
 // const topNumber = 10000;
 
@@ -104,6 +93,8 @@ function MapCharts(props: any) {
   const [feedFactory, setFeedFactory] = useState([]); //饲料厂数据
   const [pigFactory, setPigFactory] = useState([]); //养殖场数据
   const [carList, setCarList] = useState([]); //地图车辆
+  const [isChinaMap, setIsChinaMap] = useState(true);
+
   const queryData = () => {
     const params = {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
@@ -212,7 +203,17 @@ function MapCharts(props: any) {
     option = new_option;
   };
   // 设置航线图
-
+  // 切换地图
+  const switchMap = (data: boolean) => {
+    if (data) {
+      echarts.registerMap('china', china);
+      myChart.resize();
+    } else {
+      echarts.registerMap('china', province);
+      myChart.resize();
+    }
+    setIsChinaMap(data);
+  };
   const setPigFactoryPoint = (dataList: any) => {
     const new_option = {
       ...option,
@@ -1022,7 +1023,22 @@ function MapCharts(props: any) {
           refreshFlag={refreshFlag}
         />
       )}
+      {isAmapVisible ? (
+        ''
+      ) : (
+        <div
+          className={classNames({
+            [styles.switchMapWarp]: isShowRight,
+            [styles.switchMapWarpR]: !isShowRight,
 
+          })}
+          onClick={() => {
+            switchMap(!isChinaMap);
+          }}
+        >
+          {isChinaMap ? '切换省份' : '切换全国'}
+        </div>
+      )}
       {/* 底部节点车辆数据 */}
       {isShowBottom ? (
         ''
