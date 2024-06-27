@@ -3,33 +3,38 @@ import styles from './dataSummary.less';
 import { Input, Table } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
 import moment from 'moment';
-import { getGpsAlarm, getPigTransportList, getPigCarUploadList } from '@/services/Screen';
+import {
+  getGpsAlarm,
+  getPigTransportList,
+  getPigCarUploadList,
+  getFeedTransportList,
+} from '@/services/Screen';
 import { openNewRoute } from '@/utils/utils';
-
+const DEFAULT_PAGE = {
+  pageNum: 1,
+  pageSize: 6,
+};
 export default function TableGroup(props: any) {
-  const { refreshFlag, dateRange, isOpenDatePanel } = props;
+  const { refreshFlag, dateRange, isOpenDatePanel, activeTab } = props;
   // 预警
   const [warnDataSource, setWarnDataSource] = useState([]);
   const [warnTotal, setWarnTotal] = useState(0);
   const [loading, setLoading] = useState(false);
   const [warnPage, setWarnPage] = useState({
-    pageNum: 1,
-    pageSize: 6,
+    ...DEFAULT_PAGE,
   });
 
   const [plateNumber, setPlateNumber] = useState('');
   // 运输单
   const [transportPage, setTransportPage] = useState({
-    pageNum: 1,
-    pageSize: 6,
+    ...DEFAULT_PAGE,
   });
   const [transportLoading, setTransportLoading] = useState(true);
   const [transportDataSource, setTransportDataSource] = useState([]);
   const [transportTotal, setTransportTotal] = useState(0);
   // gps上报
   const [gpsPage, setGpsPage] = useState({
-    pageNum: 1,
-    pageSize: 6,
+    ...DEFAULT_PAGE,
   });
   const [gpsLoading, setGpsLoading] = useState(true);
   const [gpsDataSource, setGpsDataSource] = useState([]);
@@ -267,6 +272,7 @@ export default function TableGroup(props: any) {
     const params = {
       ...pageObj,
       plateNumber,
+      bizType: activeTab,
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
     };
@@ -282,6 +288,27 @@ export default function TableGroup(props: any) {
       }
     });
   };
+  // 饲料运输单
+  const queryFeedTransportList = (pageObj: any) => {
+    setTransportLoading(true);
+    getFeedTransportList({
+      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
+      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      plateNumber,
+      bizType: activeTab,
+      ...pageObj,
+    }).then((res: any) => {
+      if (res.code === 200) {
+        setTransportDataSource(res.rows);
+        setTransportTotal(res.total);
+        setTransportLoading(false);
+      } else {
+        setTransportDataSource([]);
+        setTransportLoading(false);
+        setTransportTotal(0);
+      }
+    });
+  };
   // 运输单
   const queryPigTransportList = (pageObj: any) => {
     setTransportLoading(true);
@@ -289,6 +316,8 @@ export default function TableGroup(props: any) {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
       plateNumber,
+      bizType: activeTab,
+
       ...pageObj,
     }).then((res: any) => {
       if (res.code === 200) {
@@ -308,6 +337,8 @@ export default function TableGroup(props: any) {
     const params = {
       ...pageObj,
       plateNumber,
+      bizType: activeTab,
+
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
     };
@@ -328,10 +359,22 @@ export default function TableGroup(props: any) {
       handleSearchCar();
     }
   }, [refreshFlag, dateRange, isOpenDatePanel]);
-  const handleSearchCar = () => {
-    queryData(warnPage);
-    queryPigTransportList(transportPage);
-    queryPigCarUploadList(gpsPage);
+  useEffect(() => {
+    if (activeTab) {
+      setWarnPage({ ...DEFAULT_PAGE });
+      setTransportPage({ ...DEFAULT_PAGE });
+      setGpsPage({ ...DEFAULT_PAGE });
+      handleSearchCar(DEFAULT_PAGE);
+    }
+  }, [activeTab]);
+  const handleSearchCar = (page?: any) => {
+    queryData(page || warnPage);
+    if (activeTab === '猪只') {
+      queryPigTransportList(page || transportPage);
+    } else if (activeTab === '饲料') {
+      queryFeedTransportList(page || transportPage);
+    }
+    queryPigCarUploadList(page || gpsPage);
   };
   const handleOnchange = (e: any) => {
     setPlateNumber(e.target.value);
@@ -371,10 +414,17 @@ export default function TableGroup(props: any) {
               pageNum: page,
               pageSize: pageSize,
             });
-            queryPigTransportList({
-              pageNum: page,
-              pageSize: pageSize,
-            });
+            if (activeTab === '猪只') {
+              queryPigTransportList({
+                pageNum: page,
+                pageSize: pageSize,
+              });
+            } else if (activeTab === '饲料') {
+              queryFeedTransportList({
+                pageNum: page,
+                pageSize: pageSize,
+              });
+            }
           },
         }}
       />

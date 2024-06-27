@@ -613,10 +613,11 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       return pre;
     }, []);
     let new_tableData = tableData;
-    if (typeof curRow.id === 'string' && curRow.id.includes('add') > -1) {
-      new_tableData = [curRow, ...new_tableData];
+    // new_tableData中是否存在curRow
+    const curRowIndex = new_tableData.findIndex((it) => it.id === curRow.id);
+    if (typeof curRow.id === 'string' && curRow.id.includes('add') > -1 && curRowIndex === -1) {
+      new_tableData = [curRow, ...tableData];
     }
-
     let tableArr = new_tableData.map((item: any) => {
       if (item.id === curRow.id) {
         const new_content = contents.filter((it) => it.name);
@@ -629,6 +630,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
         return { ...item };
       }
     });
+    setExtraParams({});
     setTableData(tableArr);
   };
 
@@ -642,8 +644,10 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       message.info('无需提交审核');
       return;
     }
+    // 校验选中的数据
+    const selectTableData = tableData.filter((obj) => selectedRowKeys.includes(obj.id));
     // 判断tableData中是否有loadingFactoryCode和unloadingFactoryCode都相同的数据
-    const hasDuplicateSampleData = tableData.some((item, index, array) => {
+    const hasDuplicateSampleData = selectTableData.some((item, index, array) => {
       return (
         array.filter(
           (innerItem) =>
@@ -673,6 +677,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       oldParam: old_tableData,
       param: new_tableData,
     };
+
     setUpdateVisible(true);
     setSubmitData(params);
   };
@@ -732,10 +737,33 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
   };
   // 批量删除
   const handleBatchDelete = () => {
+    // 用selectedRowKeys过滤initTableData
+    const filterArr = tableData.filter((obj) => selectedRowKeys.includes(obj.id));
+    // 找出filterArr中id包含add的数据
+    const addArr = filterArr
+      .filter((item) => item.id.toString().includes('add'))
+      .map((it) => {
+        return it.id;
+      });
+    // 如果勾选的数据全都是本次新增的  直接删除
+    if (addArr.length === selectedRowKeys.length) {
+      const new_tableData = tableData.filter((obj) => !selectedRowKeys.includes(obj.id));
+      setTableData(new_tableData);
+      return;
+    }
     setSubmitType('delete');
+    // 从tableData中删除addArr数据
+    const delete_tableData = tableData.filter((obj) => !addArr.includes(obj.id));
+    setTableData(delete_tableData);
+    // 编辑的老数据
+    const editArr = filterArr
+      .filter((item) => !item.id.toString().includes('add'))
+      .map((it) => {
+        return it.id;
+      });
     // 用selectedRowKeys过滤sourceTableData
-    const initArr = initTableData.filter((obj) => selectedRowKeys.includes(obj.id));
-    const new_tableData = tableData.filter((obj) => selectedRowKeys.includes(obj.id));
+    const initArr = initTableData.filter((obj) => editArr.includes(obj.id));
+    const new_tableData = tableData.filter((obj) => editArr.includes(obj.id));
 
     const params = {
       title: `${currentRow.deptName}-${currentRow.orderTypeDesc}(里程运费结算规则详情（饲料运输）)`,
@@ -754,6 +782,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
         };
       }),
     };
+
     setUpdateVisible(true);
     setSubmitData(params);
   };
@@ -850,7 +879,12 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
           <span style={{ color: 'red', fontSize: '12px', marginLeft: '20px' }}>
             *注意：此处新增或删除后，会对里程运费结算有影响，请注意！！！
           </span>
-          <Button type="primary" onClick={handleAudit} disabled={loading} loading={loading}>
+          <Button
+            type="primary"
+            onClick={handleAudit}
+            disabled={loading || !selectedRowKeys.length}
+            loading={loading}
+          >
             提交审核
           </Button>
           <Button onClick={handleBatchDelete} type="primary" disabled={!selectedRowKeys.length}>

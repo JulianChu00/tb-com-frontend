@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-06-27 09:45:26
+ * @LastEditTime: 2024-06-27 16:24:10
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -270,12 +270,17 @@ function MapCharts(props: any) {
     }
   };
   // 饲料厂标记点
-  const setFeedFactoryPoint = (dataList: any) => {
+  const setFeedFactoryPoint = (dataList: any, type?: string) => {
     const series = option.series;
     // 是否存在siliaochang
     const siliaochangIndex = series.findIndex((item: any) => item.name === 'siliaochang');
     if (siliaochangIndex > -1) {
       option.series[siliaochangIndex].data = dataList;
+      if (type && type === 'search' && Array.isArray(dataList) && dataList.length) {
+        const factoryName = dataList[0].factoryName;
+        const factoryValue = dataList[0].value;
+        handleFeedData(factoryName,factoryValue);
+      }
     } else {
       option.series.push({
         name: 'siliaochang',
@@ -283,7 +288,7 @@ function MapCharts(props: any) {
         coordinateSystem: 'geo',
         symbolSize: 6,
         hoverAnimation: true,
-        zlevel: 1,
+        zlevel: 3,
         itemStyle: {
           color: '#FFCD00',
           opacity: 1, // 设置透明度为1（不透明）
@@ -299,13 +304,97 @@ function MapCharts(props: any) {
     myChart.setOption(option);
     myChart.resize();
   };
+  // 点击饲料厂 查询进出场数据
+  const handleFeedData = (name: string,value:any) => {
+    getWayBillByFeedFactory({
+      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
+      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      limitSize: 100,
+      factoryName: name,
+      // startDate: '2024-04-01',
+      // endDate: '2024-04-30',
+      // limitSize: 100,
+      // factoryName: '蚌埠天邦饲料科技有限公司',
+    }).then((res: any) => {
+      if (res.code !== 200) return;
+      const { fromList, toList } = res.data;
+      // 过滤掉经纬度为Null或者0的数据
+      const fromLineData = getLineData(fromList);
+      const toLineData = getLineData(toList);
+      const seriesData = setLinesData(option, fromLineData, toLineData);
+      const new_option = {
+        ...option,
+        tooltip: {
+          ...option.tooltip,
+          formatter: function () {
+            let tipHtml = vehicleTooltip(res.data);
+            return tipHtml;
+          },
+        },
+        geo: [
+          {
+            ...option.geo,
+            zoom: 9,
+            center:value,
+          },
+        ],
+
+        series: seriesData,
+      };
+      option = new_option;
+
+      myChart?.setOption({
+        ...new_option,
+      });
+      myChart?.resize();
+    });
+  };
+  // 点击猪场 查询数据
+  const handleBreedData = (name: string, code: string | number, value: any) => {
+    getWayBillByBreedingUnit({
+      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
+      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      limitSize: 100,
+      breedingUnit: name,
+      breedingUnitCode: code,
+    }).then((res: any) => {
+      if (res.code !== 200) return;
+      const { fromList, toList } = res.data;
+      const fromLineData = getLineData(fromList);
+      const toLineData = getLineData(toList);
+      const seriesData = setLinesData(option, fromLineData, toLineData);
+      const new_option = {
+        ...option,
+        tooltip: {
+          ...option.tooltip,
+          formatter: function () {
+            let tipHtml = vehicleTooltip(res.data);
+            return tipHtml;
+          },
+        },
+        series: seriesData,
+      };
+      option = new_option;
+      myChart?.setOption({
+        ...new_option,
+      });
+
+      myChart?.resize();
+    });
+  };
   // 猪场标记点
-  const setPigFactoryPoint = (dataList: any) => {
+  const setPigFactoryPoint = (dataList: any, type?: string) => {
     const series = option.series;
     // 是否存在siliaochang
     const zhuchangIndex = series.findIndex((item: any) => item.name === 'zhuchang');
     if (zhuchangIndex > -1) {
       option.series[zhuchangIndex].data = dataList;
+      if (type && type === 'search' && Array.isArray(dataList) && dataList.length) {
+        const name = dataList[0].name;
+        const code = dataList[0].code;
+        const value = dataList[0].value;
+        handleBreedData(name, code, value);
+      }
     } else {
       option.series.push({
         name: 'zhuchang',
@@ -606,88 +695,10 @@ function MapCharts(props: any) {
         }
         // 点击饲料厂
         if (params.seriesName === 'siliaochang') {
-          getWayBillByFeedFactory({
-            startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
-            endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
-            limitSize: 100,
-            factoryName: params.name,
-            // startDate: '2024-04-01',
-            // endDate: '2024-04-30',
-            // limitSize: 100,
-            // factoryName: '蚌埠天邦饲料科技有限公司',
-          }).then((res: any) => {
-            if (res.code !== 200) return;
-            const { fromList, toList } = res.data;
-            // 过滤掉经纬度为Null或者0的数据
-            const fromLineData = getLineData(fromList);
-            const toLineData = getLineData(toList);
-            const seriesData = setLinesData(option, fromLineData, toLineData);
-            const new_option = {
-              ...option,
-              tooltip: {
-                ...option.tooltip,
-                formatter: function () {
-                  let tipHtml = vehicleTooltip(res.data);
-                  return tipHtml;
-                },
-              },
-              geo: [
-                {
-                  ...option.geo,
-                  zoom: 9,
-                  center: params.data.value,
-                },
-              ],
-              series: seriesData,
-            };
-            option = new_option;
-
-            myChart?.setOption({
-              ...new_option,
-            });
-          });
+          handleFeedData(params.name, params.data.value);
         }
         if (params.seriesName === 'zhuchang') {
-          getWayBillByBreedingUnit({
-            startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
-            endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
-            limitSize: 100,
-            breedingUnit: params.name,
-            breedingUnitCode: params.data.code,
-            // startDate: '2024-04-01',
-            // endDate: '2024-05-30',
-            // limitSize: 100,
-            // breedingUnit: '公桥育肥场',
-            // breedingUnitCode: '2021122304',
-          }).then((res: any) => {
-            if (res.code !== 200) return;
-            const { fromList, toList } = res.data;
-            const fromLineData = getLineData(fromList);
-            const toLineData = getLineData(toList);
-            const seriesData = setLinesData(option, fromLineData, toLineData);
-            const new_option = {
-              ...option,
-              tooltip: {
-                ...option.tooltip,
-                formatter: function () {
-                  let tipHtml = vehicleTooltip(res.data);
-                  return tipHtml;
-                },
-              },
-              geo: [
-                {
-                  ...option.geo,
-                  zoom: 9,
-                  center: params.data.value,
-                },
-              ],
-              series: seriesData,
-            };
-            option = new_option;
-            myChart?.setOption({
-              ...new_option,
-            });
-          });
+          handleBreedData(params.name, params.data.code, params.data.value);
         }
       });
       myChart.on('mouseover', (params) => {
@@ -1210,6 +1221,12 @@ function MapCharts(props: any) {
     setFeedFactoryPoint(feedFactory);
     setPigFactoryPoint(pigFactory);
     setCurrentAddress('');
+    const seriesData = setLinesData(option, [], []);
+    option.series = seriesData;
+    myChart?.setOption({
+      ...option,
+    });
+    myChart?.resize();
   };
 
   const addressModalProps = {

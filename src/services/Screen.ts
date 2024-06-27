@@ -182,3 +182,8 @@ export const getDeptOperLog = async (params: any) => {
 export const getBigPlatformPigWayBill = async (params: any) => {
   return await apiGet(`/logistics/bigPlatformPig/getWayBill`, params);
 };
+/*****************************饲料**********************************/
+// 饲料运输汇总-运输单
+export const getFeedTransportList = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformPig/getFeedTransportList`, params);
+};

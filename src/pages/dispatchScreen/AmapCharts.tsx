@@ -417,7 +417,7 @@ function AmapCharts(props: any) {
           symbolSize: [30, 35], // 散点大小
           symbolOffset: [0, '-50%'],
           hoverAnimation: true,
-          zlevel: 1,
+          zlevel: 7,
           itemStyle: {
             opacity: 1, // 设置透明度为1（不透明）
           },
@@ -450,7 +450,7 @@ function AmapCharts(props: any) {
           symbolSize: [30, 35], // 散点大小
           symbolOffset: [0, '-50%'],
           hoverAnimation: true,
-          zlevel: 1,
+          zlevel: 7,
           itemStyle: {
             opacity: 1, // 设置透明度为1（不透明）
           },
@@ -548,6 +548,7 @@ function AmapCharts(props: any) {
         ...congestionLineData,
       ],
     };
+    console.log(option, 'option');
     chartInstance?.current?.setOption(option);
     chartInstance.current.resize();
     chartInstance.current.on('click', (params) => {

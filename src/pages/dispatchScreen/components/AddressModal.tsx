@@ -124,19 +124,19 @@ export default function AddressModal(props: any) {
         return prev.concat(next);
       }, []);
       const result = dataList.filter((it) => it.factoryCode === selectData);
-      setFeedFactoryPoint(result);
+      setFeedFactoryPoint(result,'search');
     } else {
       if (activeTab === 1) {
         const result = showDataList.filter((it) => it.code === selectData);
 
-        setPigFactoryPoint(result);
+        setPigFactoryPoint(result,'search');
       } else {
         const dataList = showDataList.reduce((prev, next) => {
           return prev.concat(next);
         }, []);
         const result = dataList.filter((it) => it.code === selectData);
 
-        setPigFactoryPoint(result);
+        setPigFactoryPoint(result,'search');
       }
     }
     setAddressModalVisible(false);
@@ -256,6 +256,7 @@ export default function AddressModal(props: any) {
             className={styles.cancleBtn}
             onClick={() => {
               setFeedFactoryPoint('')
+              setPigFactoryPoint('')
               setAddressModalVisible(false);
             }}
           >
