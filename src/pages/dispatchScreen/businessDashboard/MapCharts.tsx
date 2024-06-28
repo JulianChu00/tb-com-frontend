@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-06-27 16:24:10
+ * @LastEditTime: 2024-06-28 15:48:58
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -51,7 +51,7 @@ import CarFilterTag from './CarFilterTag';
 import CarTree from './CarTree';
 const Name_Space = 'globalDva';
 
-const DEFAULT_CENTER = [101.2461, 33.0361];
+const DEFAULT_CENTER = [107.2461, 33.0361];
 const ZOOM = 2;
 const ZOOM_LEVEL = 6;
 const visiualRight = '4%';
@@ -86,7 +86,7 @@ function MapCharts(props: any) {
     setShowTop,
   } = props;
   const [currentAddress, setCurrentAddress] = useState('');
-  const [isChinaMap, setIsChinaMap] = useState(true);
+  const [isChinaMap, setIsChinaMap] = useState(false);
 
   const [carToolXY, setCarToolXY] = useState({
     left: 0,
@@ -279,7 +279,7 @@ function MapCharts(props: any) {
       if (type && type === 'search' && Array.isArray(dataList) && dataList.length) {
         const factoryName = dataList[0].factoryName;
         const factoryValue = dataList[0].value;
-        handleFeedData(factoryName,factoryValue);
+        handleFeedData(factoryName, factoryValue);
       }
     } else {
       option.series.push({
@@ -305,7 +305,7 @@ function MapCharts(props: any) {
     myChart.resize();
   };
   // 点击饲料厂 查询进出场数据
-  const handleFeedData = (name: string,value:any) => {
+  const handleFeedData = (name: string, value: any) => {
     getWayBillByFeedFactory({
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
@@ -335,7 +335,7 @@ function MapCharts(props: any) {
           {
             ...option.geo,
             zoom: 9,
-            center:value,
+            center: value,
           },
         ],
 
@@ -460,9 +460,9 @@ function MapCharts(props: any) {
       if (plateCircleIndex > -1) {
         // 删除索引为plateNumberIndex的数据
         option.series[plateCircleIndex].data = new_carListData;
-        if (proviceIndex > -1) {
-          option.series[proviceIndex].label.normal.show = false;
-        }
+        // if (proviceIndex > -1) {
+        //   option.series[proviceIndex].label.normal.show = false;
+        // }
         if (plateNumberIndex > -1) {
           option.series[plateNumberIndex].data = [];
         }
@@ -470,9 +470,9 @@ function MapCharts(props: any) {
         if (plateNumberIndex > -1) {
           option.series[plateNumberIndex].data = [];
         }
-        if (proviceIndex > -1) {
-          option.series[proviceIndex].label.normal.show = false;
-        }
+        // if (proviceIndex > -1) {
+        //   option.series[proviceIndex].label.normal.show = false;
+        // }
         option.series.push({
           name: 'plateNumberCircle',
           type: 'scatter', //猪场
@@ -537,7 +537,13 @@ function MapCharts(props: any) {
     const data = china.features.filter((it: any) => {
       return dataName.includes(it.properties.name);
     });
-    const regionData = data.map((it) => {
+    // const regionData = data.map((it) => {
+    //   return {
+    //     name: it.properties.name,
+    //     value: it.properties.cp,
+    //   };
+    // });
+    const regionData = province.features.map((it) => {
       return {
         name: it.properties.name,
         value: it.properties.cp,
@@ -717,16 +723,13 @@ function MapCharts(props: any) {
 
       unsubscribe(searchCarRoute);
       searchCarRoute = useSubscribe('searchCarRoute', function (msg: any, result: any) {
+        console.log(result, 'result');
         const routeData = result.routeData.data || [];
         const carData = result.carData.data || [];
         const truckPlanData = result.truckPlanData || [];
         const speedRouteList = result.speedRouteList || [];
         const stopPointData = result.stopPointData || []; //停车点
-        setAMapParams({
-          ...AMapParams,
-          name: '',
-          coordinates: [],
-        });
+
         setAmapRouteSeries(routeData); //行驶路线
         setAmapCarSeries(carData); //车辆实时点
         setAmapTruckPlanSeries(truckPlanData); //导航路线
@@ -734,7 +737,11 @@ function MapCharts(props: any) {
         setAmapStopPointSeries(stopPointData); //停车点
         setIsAmapVisible(true);
         setIsShowMask(false);
-
+        setAMapParams({
+          ...AMapParams,
+          name: '',
+          coordinates: [],
+        });
         return;
         let defaultCenter = DEFAULT_CENTER;
         let zoom = ZOOM;
@@ -1287,7 +1294,7 @@ function MapCharts(props: any) {
       {isShowMask ? <div className={styles.contentMask}></div> : ''}
       <div className={showTop ? styles.mapActionWarp : styles.mapActionWarpTop}>
         <Row
-          className={styles.factorySelect}
+          className={isAmapVisible ? styles.factorySelectAmap : styles.factorySelect}
           onClick={() => {
             setAddressModalVisible(true);
           }}
@@ -1297,7 +1304,7 @@ function MapCharts(props: any) {
             {currentAddress ? <CloseCircleOutlined onClick={handleClear} /> : <DownOutlined />}
           </Col>
         </Row>
-        <CarFilterTag handleFilterCarList={handleFilterCarList} />
+        <CarFilterTag handleFilterCarList={handleFilterCarList} isAmapVisible={isAmapVisible} />
       </div>
 
       <div className={styles.mapChartsContainer} ref={chartRef}></div>
@@ -1340,7 +1347,9 @@ function MapCharts(props: any) {
       <div
         className={classNames({
           [styles.mapLegendWarp]: true,
-          [styles.mapLegendWarp1]: true,
+          [styles.mapLegendWarp1]: isShowBottom && !isAmapVisible,
+          [styles.mapLegendWarpB]: !isShowBottom && !isAmapVisible,
+          [styles.mapLegendWarpA]: isAmapVisible,
         })}
         style={{ color: isAmapVisible ? '#000' : '#fff' }}
       >

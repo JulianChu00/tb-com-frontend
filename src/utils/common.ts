@@ -24,7 +24,7 @@ const corpMap = {
   prod: 'ding3e586e63f936448b', //天邦股份
 };
 // 预警中心-食品设备统计-环宇易流页面
-export const deviceSumUrl='http://www.hye6.com?name=tbgf&pass=tbgf168'
+export const deviceSumUrl = 'http://www.hye6.com?name=tbgf&pass=tbgf168';
 // 钉钉应用打开浏览器跳转地址
 export const REDIRECT_URI = redirectUrlMap[dingEnv];
 // 钉钉应用组织id
@@ -858,6 +858,13 @@ export const carrierPigDisplayColumns = [
     exportTitle: '当前节点',
   },
   {
+    key: 'sapPerson',
+    title: '责任人',
+    description: '',
+    exportTitle: '责任人',
+  },
+
+  {
     key: 'action',
     title: '操作',
     description: '',
@@ -1052,6 +1059,12 @@ export const carrierFeedDisplayColumns = [
     title: '当前节点',
     description: '',
     exportTitle: '当前节点',
+  },
+  {
+    key: 'sapPerson',
+    title: '责任人',
+    description: '',
+    exportTitle: '责任人',
   },
   {
     key: 'action',
@@ -1268,6 +1281,12 @@ export const customerPigDisplayColumns = [
     exportTitle: '当前节点',
   },
   {
+    key: 'sapPerson',
+    title: '责任人',
+    description: '',
+    exportTitle: '责任人',
+  },
+  {
     key: 'action',
     title: '操作',
     description: '',
@@ -1431,6 +1450,12 @@ export const customerFeedDisplayColumns = [
     title: '当前节点',
     description: '',
     exportTitle: '当前节点',
+  },
+  {
+    key: 'sapPerson',
+    title: '责任人',
+    description: '',
+    exportTitle: '责任人',
   },
   {
     key: 'action',
@@ -1652,6 +1677,12 @@ export const regionCarrierPigDisplayColumns = [
     exportTitle: '当前节点',
   },
   {
+    key: 'sapPerson',
+    title: '责任人',
+    description: '',
+    exportTitle: '责任人',
+  },
+  {
     key: 'action',
     title: '操作',
     description: '',
@@ -1833,6 +1864,12 @@ export const regionCarrierFeedDisplayColumns = [
     title: '当前节点',
     description: '',
     exportTitle: '当前节点',
+  },
+  {
+    key: 'sapPerson',
+    title: '责任人',
+    description: '',
+    exportTitle: '责任人',
   },
   {
     key: 'action',
@@ -2040,6 +2077,12 @@ export const regionCenterPigDisplayColumns = [
     title: '当前节点',
     description: '',
     exportTitle: '当前节点',
+  },
+  {
+    key: 'sapPerson',
+    title: '责任人',
+    description: '',
+    exportTitle: '责任人',
   },
 ];
 /** 大区-中心-饲料列表默认显示列 */
@@ -3830,7 +3873,7 @@ export const coldTransportDisplayColumnsZC = [
     exportTitle: '操作',
   },
 ];
-export const SETTLE_EXPORT_COLDZC=[
+export const SETTLE_EXPORT_COLDZC = [
   '区域',
   '承运商',
   '装运单号',
@@ -3845,7 +3888,7 @@ export const SETTLE_EXPORT_COLDZC=[
   '备注',
   '状态',
   '结算里程',
-]
+];
 // 食品结算单表头
 export const foodSettleDisplayColumns = [
   {

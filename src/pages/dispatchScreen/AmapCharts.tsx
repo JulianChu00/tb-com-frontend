@@ -22,7 +22,7 @@ import moment from 'moment';
 import { connect } from 'dva';
 import _ from 'lodash';
 const Name_Space = 'globalDva';
-const ZOOM_LEVEL = 7;
+const ZOOM_LEVEL = 9;
 
 let option = {};
 function AmapCharts(props: any) {
@@ -179,15 +179,12 @@ function AmapCharts(props: any) {
     const plateCircleIndex = option.series.findIndex(
       (item: any) => item.name === 'plateNumberCircle',
     );
-    const proviceIndex = option.series.findIndex((item: any) => item.name === '省份标记');
     // zoomLevel小于ZOOM_LEVEL  展示数字
     if (zoomLevel < ZOOM_LEVEL) {
       if (plateCircleIndex > -1) {
         // 删除索引为plateNumberIndex的数据
         option.series[plateCircleIndex].data = new_carListData;
-        if (proviceIndex > -1) {
-          option.series[proviceIndex].label.normal.show = false;
-        }
+
         if (plateNumberIndex > -1) {
           option.series[plateNumberIndex].data = [];
         }
@@ -195,9 +192,7 @@ function AmapCharts(props: any) {
         if (plateNumberIndex > -1) {
           option.series[plateNumberIndex].data = [];
         }
-        if (proviceIndex > -1) {
-          option.series[proviceIndex].label.normal.show = false;
-        }
+
         option.series.push({
           name: 'plateNumberCircle',
           type: 'scatter', //猪场
@@ -228,15 +223,9 @@ function AmapCharts(props: any) {
         if (plateCircleIndex > -1) {
           option.series[plateCircleIndex].data = [];
         }
-        if (proviceIndex > -1) {
-          option.series[proviceIndex].label.normal.show = true;
-        }
       } else {
         if (plateCircleIndex > -1) {
           option.series[plateCircleIndex].data = [];
-        }
-        if (proviceIndex > -1) {
-          option.series[proviceIndex].label.normal.show = true;
         }
 
         option.series.push({
@@ -260,6 +249,7 @@ function AmapCharts(props: any) {
     }); //绘图
   };
   const initMap = () => {
+    console.log(truckPlanData, 'truckPlanData');
     // 拥堵路段线段
     const congestionLineData =
       Array.isArray(speedRouteList) && speedRouteList.length
@@ -308,7 +298,7 @@ function AmapCharts(props: any) {
         center: showCenter(),
         mapStyle: 'amap://styles/macaron', //地图样式白色
         roam: true,
-        zoom: orderTypeDesc === '食品' ? 7 : AMapParams.zoom ? AMapParams.zoom : 9, //缩放
+        zoom: orderTypeDesc === '食品' ? 8 : 10, //缩放
       },
       animation: true,
       series: [

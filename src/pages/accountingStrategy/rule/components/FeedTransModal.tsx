@@ -75,6 +75,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
   const [loading, setLoading] = useState(false);
   const [tableData, setTableData] = useState([]);
   const [initTableData, setInitTableData] = useState([]);
+  const [pageSize, setPgeSize] = useState(10);
   const [totalData, setTotalData] = useState(0); //表格总数
   const [extraParams, setExtraParams] = useState({});
   const [editableKeys, setEditableRowKeys] = useState<React.Key[]>(() => []);
@@ -907,9 +908,12 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
           value={tableData}
           pagination={{
             total: totalData,
-            pageSize: 10,
-            // showSizeChanger: true,
+            pageSize: pageSize,
+            showSizeChanger: true,
             showQuickJumper: true,
+            onShowSizeChange: (current, size) => {
+              setPgeSize(size);
+            },
           }}
           rowSelection={rowSelection}
           tableAlertRender={false}

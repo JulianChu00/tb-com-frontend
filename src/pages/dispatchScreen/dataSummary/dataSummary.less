@@ -228,6 +228,7 @@
               .tabItem {
                 float: left;
                 width: 50px;
+                height: 100%;
                 color: #fff;
                 text-align: center;
                 cursor: pointer;
@@ -293,7 +294,7 @@
               }
             }
           }
-          .tableBody {
+          .leftPigTableBody {
             .px2vh(height, 500);
             overflow-y: auto;
             .tableTr {
@@ -309,17 +310,58 @@
                 line-height: 70px;
                 text-indent: 8px;
                 border-right: 1px solid #007bff;
+                .overFlowEllipsis();
               }
               .tableTdActive {
                 border-left: 3px solid #00d4ff;
+                .overFlowEllipsis();
               }
               .tableAction {
                 color: #00c1ff;
                 cursor: pointer;
+                .overFlowEllipsis();
               }
               .tableActionActive {
                 color: #fff;
                 cursor: pointer;
+                .overFlowEllipsis();
+              }
+            }
+            .tableTrActive {
+              background: #0044ff;
+            }
+          }
+          .leftFeedTableBody {
+            .px2vh(height, 400);
+            overflow-y: auto;
+            .tableTr {
+              height: 40px;
+              border-right: none;
+              border-bottom: 1px solid #007bff;
+              border-left: 1px solid #007bff;
+              cursor: pointer;
+              .tableTd {
+                float: left;
+                width: calc(100% / 6);
+                height: 100%;
+                line-height: 40px;
+                text-indent: 8px;
+                border-right: 1px solid #007bff;
+                .overFlowEllipsis();
+              }
+              .tableTdActive {
+                border-left: 3px solid #00d4ff;
+                .overFlowEllipsis();
+              }
+              .tableAction {
+                color: #00c1ff;
+                cursor: pointer;
+                .overFlowEllipsis();
+              }
+              .tableActionActive {
+                color: #fff;
+                cursor: pointer;
+                .overFlowEllipsis();
               }
             }
             .tableTrActive {
@@ -423,12 +465,14 @@
               }
             }
           }
-          .tableBody {
+          .rightTableBody {
             .px2vh(height, 500);
             overflow-y: auto;
             .tableTr {
               height: 40px;
               border-right: none;
+              border-bottom: 1px solid #007bff;
+              border-left: 1px solid #007bff;
               cursor: pointer;
               .tableTd {
                 float: left;

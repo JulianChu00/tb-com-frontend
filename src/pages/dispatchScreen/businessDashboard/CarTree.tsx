@@ -3,7 +3,7 @@
  * @Description: 车辆运行情况
  * @Autor: zsf
  * @Date: 2024-06-13 08:56:50
- * @LastEditTime: 2024-06-27 16:24:01
+ * @LastEditTime: 2024-06-28 15:32:48
  */
 import React, { useState, useEffect } from 'react';
 import styles from './carTree.less';
@@ -112,16 +112,18 @@ export default function CarTree(props: any) {
       const location = rest.location ? JSON.parse(rest.location) : null;
       let carData = {
         type: 'carPoint',
-        data: location?[
-          {
-            name: '车辆',
-            value: location ? [Number(location.lng), Number(location.lat)] : [],
-            ...rest,
-            plateNumber: item.plate_number,
-            startPoint: item.loading_place || '',
-            endPoint: item.unloading_place || '',
-          },
-        ]:[],
+        data: location
+          ? [
+              {
+                name: '车辆',
+                value: location ? [Number(location.lng), Number(location.lat)] : [],
+                ...rest,
+                plateNumber: item.plate_number,
+                startPoint: item.loading_place || '',
+                endPoint: item.unloading_place || '',
+              },
+            ]
+          : [],
       };
       // 停车点数据
       const uploadRecordList = resData?.data?.uploadRecordList || [];
@@ -154,24 +156,26 @@ export default function CarTree(props: any) {
           const trackList = res.rows.length ? res.rows[0].trackList : [];
           carData = {
             type: 'carPoint',
-            data:trackList.length? [
-              {
-                name: '车辆',
-                value: trackList.length
-                  ? [
-                      Number(trackList[trackList.length - 1].lon),
-                      Number(trackList[trackList.length - 1].lat),
-                    ]
-                  : [],
-                ...rest,
-                plateNumber: item.plate_number,
-                startPoint: item.loading_place,
-                endPoint: item.unloading_place,
-              },
-            ]:[],
+            data: trackList.length
+              ? [
+                  {
+                    name: '车辆',
+                    value: trackList.length
+                      ? [
+                          Number(trackList[trackList.length - 1].lon),
+                          Number(trackList[trackList.length - 1].lat),
+                        ]
+                      : [],
+                    ...rest,
+                    plateNumber: item.plate_number,
+                    startPoint: item.loading_place,
+                    endPoint: item.unloading_place,
+                  },
+                ]
+              : [],
           };
-        }else{
-          message.error('查询车辆实时位置失败')
+        } else {
+          message.error('查询车辆实时位置失败');
         }
       }
       const { polyline, ...rest2 } = routes;
@@ -218,7 +222,7 @@ export default function CarTree(props: any) {
             truckPlanData: [],
             speedRouteList: [],
           });
-          message.error(res.msg||'查询车辆导航路线失败');
+          message.error(res.msg || '查询车辆导航路线失败');
           return;
         }
         const truckData = res.data;
@@ -341,7 +345,7 @@ export default function CarTree(props: any) {
             isLeaf={isLeaf}
             key={item.id}
             title={
-              <Space className={styles.treeNodeText} size='small'>
+              <Space className={styles.treeNodeText} size="small">
                 <span>{item.plate_number}</span>
                 {status ? (
                   <div
@@ -390,7 +394,7 @@ export default function CarTree(props: any) {
                 ) : (
                   ''
                 )}
-                 {item.number && item.carrier_name === '全部车辆' ? (
+                {item.number && item.carrier_name === '全部车辆' ? (
                   <span>({item.number})</span>
                 ) : (
                   ''

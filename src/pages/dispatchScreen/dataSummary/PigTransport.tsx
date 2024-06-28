@@ -3,7 +3,7 @@
  * @Description: 猪只运输情况
  * @Autor: zsf
  * @Date: 2024-06-14 09:48:31
- * @LastEditTime: 2024-06-27 17:54:33
+ * @LastEditTime: 2024-06-28 08:39:46
  */
 import React, { useState, useEffect } from 'react';
 import styles from './dataSummary.less';
@@ -217,7 +217,7 @@ export default function PigTransport() {
                 </div>
               </div>
             </div>
-            <div className={styles.tableBody}>
+            <div className={styles.leftPigTableBody}>
             {dataList.map((item) => {
               return (
                 <div
@@ -306,7 +306,7 @@ export default function PigTransport() {
                 </div>
               </div>
             </div>
-            <div className={styles.tableBody}>
+            <div className={styles.rightTableBody}>
               {dataSource.map((item, index) => {
                 return (
                   <div
