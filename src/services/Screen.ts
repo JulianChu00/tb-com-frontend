@@ -187,3 +187,11 @@ export const getBigPlatformPigWayBill = async (params: any) => {
 export const getFeedTransportList = async (params: any) => {
   return await apiGet(`/logistics/bigPlatformPig/getFeedTransportList`, params);
 };
+// 饲料运输汇总-运输情况汇总
+export const getFeedTransportMonthStatistics = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformPig/getFeedTransportMonthStatistics`, params);
+};
+// 饲料运输汇总-运输情况汇总-详细
+export const getFeedTransportMonthList = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformPig/getFeedTransportMonthList`, params);
+};

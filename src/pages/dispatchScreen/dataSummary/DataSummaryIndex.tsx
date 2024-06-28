@@ -129,7 +129,8 @@ export default function DataSummaryIndex(props: any) {
       </div>
       <div className={styles.dataSummaryContent}>
         <div className={styles.dataSummaryTopWarp}>
-          <PigTransport />
+          {activeTab === '猪只' ? <PigTransport /> : <FeedTransport />}
+
           <div className={styles.rightWarp}>
             {showPigTransport ? (
               ''

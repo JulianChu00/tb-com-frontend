@@ -293,35 +293,40 @@
               }
             }
           }
-          .tableTr {
-            height: 80px;
-            border-right: none;
-            border-bottom: 1px solid #007bff;
-            border-left: 1px solid #007bff;
-            cursor: pointer;
-            .tableTd {
-              float: left;
-              width: calc(100% / 6);
-              height: 100%;
-              line-height: 70px;
-              text-indent: 8px;
-              border-right: 1px solid #007bff;
-            }
-            .tableTdActive {
-              border-left: 3px solid #00d4ff;
-            }
-            .tableAction {
-              color: #00c1ff;
+          .tableBody {
+            .px2vh(height, 500);
+            overflow-y: auto;
+            .tableTr {
+              height: 80px;
+              border-right: none;
+              border-bottom: 1px solid #007bff;
+              border-left: 1px solid #007bff;
               cursor: pointer;
+              .tableTd {
+                float: left;
+                width: calc(100% / 6);
+                height: 100%;
+                line-height: 70px;
+                text-indent: 8px;
+                border-right: 1px solid #007bff;
+              }
+              .tableTdActive {
+                border-left: 3px solid #00d4ff;
+              }
+              .tableAction {
+                color: #00c1ff;
+                cursor: pointer;
+              }
+              .tableActionActive {
+                color: #fff;
+                cursor: pointer;
+              }
             }
-            .tableActionActive {
-              color: #fff;
-              cursor: pointer;
+            .tableTrActive {
+              background: #0044ff;
             }
           }
-          .tableTrActive {
-            background: #0044ff;
-          }
+
           .middleBox {
             .px2vw(width, 60);
 
