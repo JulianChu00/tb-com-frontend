@@ -652,10 +652,10 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
         ).length > 1
       );
     });
-    if (hasDuplicateSampleData) {
-      message.warn('不能存在两条数据的装卸货场都一致');
-      return;
-    }
+    // if (hasDuplicateSampleData) {
+    //   message.warn('不能存在两条数据的装卸货场都一致');
+    //   return;
+    // }
 
     setSubmitType('edit');
     const new_tableData = tableData.filter((it) => it.contents);
