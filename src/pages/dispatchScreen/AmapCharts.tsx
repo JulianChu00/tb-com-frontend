@@ -61,7 +61,15 @@ function AmapCharts(props: any) {
     window.addEventListener('resize', resizeChart);
     // 清理函数，移除事件监听
     return () => window.removeEventListener('resize', resizeChart);
-  }, [amapRouteSeries, anbormalCarList]);
+  }, [
+    amapRouteSeries,
+    anbormalCarList,
+    amapCarSeries,
+    carList,
+    truckPlanData,
+    speedRouteList,
+    stopPointData,
+  ]);
   useEffect(() => {
     // 监听echarts中amap层级缩放事件
     chartInstance.current?.on('amaproam', function (params) {
@@ -249,7 +257,6 @@ function AmapCharts(props: any) {
     }); //绘图
   };
   const initMap = () => {
-    console.log(truckPlanData, 'truckPlanData');
     // 拥堵路段线段
     const congestionLineData =
       Array.isArray(speedRouteList) && speedRouteList.length
@@ -538,7 +545,6 @@ function AmapCharts(props: any) {
         ...congestionLineData,
       ],
     };
-    console.log(option, 'option');
     chartInstance?.current?.setOption(option);
     chartInstance.current.resize();
     chartInstance.current.on('click', (params) => {

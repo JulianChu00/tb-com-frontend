@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import styles from './dataSummary.less';
-import { Input, Table } from 'antd';
+import { Input, Table, message } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
 import moment from 'moment';
 import {
@@ -15,6 +15,15 @@ const DEFAULT_PAGE = {
   pageSize: 6,
 };
 export default function TableGroup(props: any) {
+  function usePrevious(value) {
+    const ref = useRef();
+
+    useEffect(() => {
+      ref.current = value;
+    });
+
+    return ref.current;
+  }
   const { refreshFlag, dateRange, isOpenDatePanel, activeTab } = props;
   // 预警
   const [warnDataSource, setWarnDataSource] = useState([]);
@@ -39,6 +48,7 @@ export default function TableGroup(props: any) {
   const [gpsLoading, setGpsLoading] = useState(true);
   const [gpsDataSource, setGpsDataSource] = useState([]);
   const [gpsTotal, setGpsTotal] = useState(0);
+  const previousActiveTab = usePrevious(activeTab);
 
   const columnsTransport = [
     {
@@ -258,6 +268,7 @@ export default function TableGroup(props: any) {
     //   },
     // },
   ];
+
   const handleGoDetail = (url: string) => {
     window.open(url);
   };
@@ -285,6 +296,7 @@ export default function TableGroup(props: any) {
         setWarnDataSource([]);
         setWarnTotal(0);
         setLoading(false);
+        message.error(res.msg || '查询预警列表失败');
       }
     });
   };
@@ -306,6 +318,7 @@ export default function TableGroup(props: any) {
         setTransportDataSource([]);
         setTransportLoading(false);
         setTransportTotal(0);
+        message.error(res.msg || '查询运输单列表失败');
       }
     });
   };
@@ -328,6 +341,7 @@ export default function TableGroup(props: any) {
         setTransportDataSource([]);
         setTransportLoading(false);
         setTransportTotal(0);
+        message.error(res.msg || '查询运输单列表失败');
       }
     });
   };
@@ -351,22 +365,26 @@ export default function TableGroup(props: any) {
         setGpsDataSource([]);
         setGpsTotal(0);
         setGpsLoading(false);
+        message.error(res.msg || '查询GPS列表失败');
       }
     });
   };
   useEffect(() => {
-    if (!isOpenDatePanel || refreshFlag) {
-      handleSearchCar();
-    }
-  }, [refreshFlag, dateRange, isOpenDatePanel]);
-  useEffect(() => {
     if (activeTab) {
-      setWarnPage({ ...DEFAULT_PAGE });
-      setTransportPage({ ...DEFAULT_PAGE });
-      setGpsPage({ ...DEFAULT_PAGE });
-      handleSearchCar(DEFAULT_PAGE);
+      if (!isOpenDatePanel || refreshFlag) {
+        // 切换了类型 需要初始化数据
+        if (previousActiveTab !== activeTab) {
+          setWarnPage({ ...DEFAULT_PAGE });
+          setTransportPage({ ...DEFAULT_PAGE });
+          setGpsPage({ ...DEFAULT_PAGE });
+          handleSearchCar(DEFAULT_PAGE);
+        } else {
+          // 只切换了日期、刷新
+          handleSearchCar();
+        }
+      }
     }
-  }, [activeTab]);
+  }, [refreshFlag, dateRange, isOpenDatePanel, activeTab]);
   const handleSearchCar = (page?: any) => {
     queryData(page || warnPage);
     if (activeTab === '猪只') {

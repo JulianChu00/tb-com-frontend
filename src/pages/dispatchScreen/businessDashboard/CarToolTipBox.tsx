@@ -70,7 +70,7 @@ export default function CarToolTipBox(props: any) {
             {endPointList.map((item) => {
               return (
                 <div>
-                  <img src={`${IMAGE_PATH}/screen/point.png`} />
+                  <img src={`${IMAGE_PATH}/screen/point.png`} className={styles.localImg} />
                   <span>{item}</span>
                 </div>
               );

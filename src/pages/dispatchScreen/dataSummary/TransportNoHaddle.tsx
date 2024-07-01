@@ -8,7 +8,7 @@
 import React, { useEffect, useState } from 'react';
 import styles from './dataSummary.less';
 import CustomIcon from '@/utils/CustomIcon';
-import { Avatar, Space } from 'antd';
+import { Avatar, Space, message } from 'antd';
 import { getBigPlatformPigWayBill } from '@/services/Screen';
 import moment from 'moment';
 import { Loading } from '@/components/Loading';
@@ -40,6 +40,7 @@ export default function TransportNoHaddle(props: any) {
         setDataList([]);
         setInitDataList([]);
         setLoading(false);
+        message.error(res.msg||'查询运单处理失败')
       }
     });
   };

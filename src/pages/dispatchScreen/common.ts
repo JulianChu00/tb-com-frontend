@@ -3,7 +3,7 @@
  * @Description::
  * @Autor: zsf
  * @Date: 2024-04-24 10:27:07
- * @LastEditTime: 2024-06-28 15:21:20
+ * @LastEditTime: 2024-07-01 15:11:25
  */
 import 'echarts-extension-amap';
 import '@/global.less';
@@ -284,7 +284,7 @@ export function trackTooltip(params: any) {
   const pointData = [endPoint];
   let pointHtmlString = pointData
     .map((it) => {
-      return `<div >
+      return `<div  style="display:flex;align-items:center">
   <img src="${IMAGE_PATH}/screen/point.png" style="width: 8px;margin-top:-3px;margin-right:3px "/>
   <span>${it}</span>
   </div>`;

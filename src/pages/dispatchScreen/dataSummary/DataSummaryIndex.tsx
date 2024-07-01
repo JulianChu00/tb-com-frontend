@@ -82,6 +82,7 @@ export default function DataSummaryIndex(props: any) {
         {/* 头部左边 日期筛选 */}
         <div className={styles.headerLeftWarp}>
           <Space className={styles.currentDate}>
+            <span className={styles.nickName}>{currentUser.nickName}</span>
             <span>{currentUser.roles[0].roleName}</span>
           </Space>
           <div className={styles.leftWarpDate} id="rangePicker">
