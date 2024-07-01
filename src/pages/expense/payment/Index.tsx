@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-07-11 14:49:42
- * @LastEditTime: 2024-06-28 15:00:37
+ * @LastEditTime: 2024-07-01 13:50:11
  */
 import React, { useState, useRef, useEffect } from 'react';
 import { GridContent } from '@ant-design/pro-layout';
@@ -500,11 +500,11 @@ export default function Index() {
   };
   const handleSubmit = () => {
     // 找出selectedRows中没有sapPersonCode的数据
-    const isSapUser = selectedRows.filter((it) => !it.sapPersonCode).length > 0;
-    if (isSapUser) {
-      message.warning('请联系管理员给数据添加责任人');
-      return;
-    }
+    // const isSapUser = selectedRows.filter((it) => !it.sapPersonCode).length > 0;
+    // if (isSapUser) {
+    //   message.warning('请联系管理员给数据添加责任人');
+    //   return;
+    // }
 
     //如果有用户勾选了部分付款申请单，但是相同单号的有存在未勾选的，则提示用户【当前还有相同单号的未选择，请确认】，，仅提示，不限制，
     createOAApplyCheck({ paymentInfoList: selectedRows }).then((res: any) => {
