@@ -476,6 +476,9 @@ const App: React.FC = () => {
   };
   const changeCarType = (value, option) => {
     setCurrentCarType(option);
+    form.setFieldsValue({
+      grossWeight: option.remark,
+    });
   };
   const changePlateColor = (value, option) => {
     setCurrentPlateColor(option);
@@ -711,7 +714,7 @@ const App: React.FC = () => {
                 label="车辆皮重"
                 name="tareWeight"
                 rules={[
-                  { required: true },
+                  // { required: true },
                   () => ({
                     validator(_, value) {
                       if (value) {

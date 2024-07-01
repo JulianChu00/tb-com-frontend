@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2024-07-01 13:20:28
+ * @LastEditTime: 2024-07-01 13:54:07
  */
 import { useState, useEffect } from 'react';
 import {
@@ -161,8 +161,10 @@ export default function TransportOrderDetail(props: object) {
           lossQuantity: lossQuantitySum,
           lackQuantity: lackQuantitySum,
           deathQuantity: deathQuantitySum,
-          sapPerson: nickName, //默认责任人是当前登录人
-          sapPersonCode: userName,
+          sapPerson:   transportOrderInfo.status == '5' ||
+          transportOrderInfo.operationStatus == '2'?(transportOrderInfo.sapPerson?transportOrderInfo.sapPerson:''): nickName, //默认责任人是当前登录人
+          sapPersonCode: transportOrderInfo.status == '5' ||
+          transportOrderInfo.operationStatus == '2'?(transportOrderInfo.sapPersonCode?transportOrderInfo.sapPersonCode:''): userName,
         },
         mileageAndFeeInfo: {
           ...mileageAndFeeInfo,
