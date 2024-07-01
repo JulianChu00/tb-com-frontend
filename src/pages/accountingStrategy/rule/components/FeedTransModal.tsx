@@ -653,7 +653,8 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
         array.filter(
           (innerItem) =>
             innerItem.loadingFactoryCode === item.loadingFactoryCode &&
-            innerItem.unloadingFactoryCode === item.unloadingFactoryCode,
+            innerItem.unloadingFactoryCode === item.unloadingFactoryCode &&
+            innerItem.unloadingFactoryName === item.unloadingFactoryName,
         ).length > 1
       );
     });
