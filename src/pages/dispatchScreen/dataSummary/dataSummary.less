@@ -54,7 +54,9 @@
       .px2vh(top, 35);
       .px2vw(left, 20);
       .currentDate {
-        .px2font(16);
+        .nickName {
+          .px2font(16);
+        }
       }
       .leftWarpDate {
         .px2vw(margin-left, 20);
@@ -292,6 +294,19 @@
               .lastBottom :not(:last-child) {
                 border-right: 1px solid #007bff;
               }
+            }
+          }
+          .leftPigTableBodyNo {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #55d4ff;
+            font-size: 16px;
+            border: 1px solid #007bff;
+            .px2vh(height, 500);
+            & > img {
+              width: 120px;
             }
           }
           .leftPigTableBody {

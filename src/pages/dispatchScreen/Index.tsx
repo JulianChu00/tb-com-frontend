@@ -3,7 +3,7 @@
  * @Description:""
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-06-14 09:18:18
+ * @LastEditTime: 2024-07-01 16:00:43
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
@@ -150,6 +150,7 @@ export default function Index() {
         {/* 头部左边 日期筛选 */}
         <div className={styles.headerLeftWarp}>
           <Space className={styles.currentDate}>
+            <span className={styles.nickName}>{currentUser.nickName}</span>
             <span>{currentUser.roles[0].roleName}</span>
           </Space>
           <div className={styles.leftWarpDate} id="rangePicker">
