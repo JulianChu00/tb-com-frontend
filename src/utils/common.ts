@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-06-13 10:44:13
+ * @LastEditTime: 2024-07-01 13:22:37
  */
 import env from './env';
 import dingEnv from './dingEnv';
@@ -2236,6 +2236,12 @@ export const regionCenterFeedDisplayColumns = [
     title: '当前节点',
     description: '',
     exportTitle: '当前节点',
+  },
+  {
+    key: 'sapPerson',
+    title: '责任人',
+    description: '',
+    exportTitle: '责任人',
   },
 ];
 /** 加油卡管理列表默认显示列 */

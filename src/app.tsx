@@ -18,7 +18,6 @@ import { fixMenuItemIcon, filterArrForKey } from '@/utils/fixMenuItem';
 import { getAllDicts } from './services/System';
 import './global.less';
 const loginPath = '/login'; // 登录页面路径
-const screenPath = '/dispatchScreen'; // 大屏页面路径
 /** 获取用户信息比较慢的时候会展示一个 loading */
 export const initialStateConfig = {
   loading: <PageLoading />,
@@ -66,7 +65,7 @@ export async function getInitialState(): Promise<{
   };
 
   // 如果是登录页面，不执行（大屏页面 不执行）
-  if (history.location.pathname !== loginPath && history.location.pathname !== screenPath) {
+  if (history.location.pathname !== loginPath) {
     getAllDicts().then((res: any) => {
       if (res.code == 200) {
         const { data = {} } = res;

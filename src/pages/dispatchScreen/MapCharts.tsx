@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-06-27 10:08:42
+ * @LastEditTime: 2024-07-01 10:04:10
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -46,12 +46,7 @@ import { DownOutlined } from '@ant-design/icons';
 import AddressModal from './components/AddressModal';
 const Name_Space = 'globalDva';
 const ZOOM_LEVEL = 6;
-
-const geoCoordMap = {
-  安徽: [117.2461, 32.0361],
-  浙江: [120.498, 29.0918],
-  江西: [116.0156, 27.29],
-};
+const DEFAULT_CENTER = [112.2461, 32.0361];
 const visiualRight = '4%';
 const visiualBottom = '35%';
 
@@ -93,7 +88,7 @@ function MapCharts(props: any) {
   const [feedFactory, setFeedFactory] = useState([]); //饲料厂数据
   const [pigFactory, setPigFactory] = useState([]); //养殖场数据
   const [carList, setCarList] = useState([]); //地图车辆
-  const [isChinaMap, setIsChinaMap] = useState(true);
+  const [isChinaMap, setIsChinaMap] = useState(false);
 
   const queryData = () => {
     const params = {
@@ -504,7 +499,8 @@ function MapCharts(props: any) {
   useEffect(() => {
     if (!isOpenDatePanel) {
       myChart = echarts.init(chartRef.current);
-      echarts.registerMap('china', china);
+      const mapData = isChinaMap ? china : province;
+      echarts.registerMap('china', mapData);
       initOption();
       myChart.setOption(option); //绘图
       queryData();
@@ -772,7 +768,7 @@ function MapCharts(props: any) {
           map: 'china',
           roam: true, //开启缩放和平移
           zoom: 2, //视角缩放比例
-          center: isManager ? [98.2461, 33.0361] : [110.2461, 32.0361],
+          center: DEFAULT_CENTER,
           label: {
             normal: {
               show: false,
@@ -1030,7 +1026,6 @@ function MapCharts(props: any) {
           className={classNames({
             [styles.switchMapWarp]: isShowRight,
             [styles.switchMapWarpR]: !isShowRight,
-
           })}
           onClick={() => {
             switchMap(!isChinaMap);

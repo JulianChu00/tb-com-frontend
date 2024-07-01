@@ -3,7 +3,7 @@
  * @Description:大区-猪场选择弹窗
  * @Autor: zsf
  * @Date: 2024-04-23 14:59:26
- * @LastEditTime: 2024-06-27 09:24:42
+ * @LastEditTime: 2024-07-01 10:00:43
  */
 import React, { useEffect, useState } from 'react';
 import styles from './addressModal.less';
@@ -124,19 +124,19 @@ export default function AddressModal(props: any) {
         return prev.concat(next);
       }, []);
       const result = dataList.filter((it) => it.factoryCode === selectData);
-      setFeedFactoryPoint(result,'search');
+      setFeedFactoryPoint(result, 'search');
     } else {
       if (activeTab === 1) {
         const result = showDataList.filter((it) => it.code === selectData);
 
-        setPigFactoryPoint(result,'search');
+        setPigFactoryPoint(result, 'search');
       } else {
         const dataList = showDataList.reduce((prev, next) => {
           return prev.concat(next);
         }, []);
         const result = dataList.filter((it) => it.code === selectData);
 
-        setPigFactoryPoint(result,'search');
+        setPigFactoryPoint(result, 'search');
       }
     }
     setAddressModalVisible(false);
@@ -162,13 +162,15 @@ export default function AddressModal(props: any) {
           })}
         </div>
         <div className={styles.searchWarp}>
+          <SearchOutlined  className={styles.searchOutLined}/>
           <Input
             placeholder="请输入你想查询的场地名字"
-            prefix={<SearchOutlined style={{ fontSize: 20 }} />}
-            suffix={<img src={`${IMAGE_PATH}/screen/yuyin.png`} style={{ width: 30 }} />}
+            // prefix={<SearchOutlined style={{ fontSize: 20 }} />}
+            // suffix={<img src={`${IMAGE_PATH}/screen/yuyin.png`} style={{ width: 30 }} />}
             onChange={handleSearch}
             className={styles.searchInput}
           />
+          <img src={`${IMAGE_PATH}/screen/yuyin.png`} />
         </div>
         {activeTab === 1 ? (
           <Row className={styles.dataContent}>
@@ -255,8 +257,8 @@ export default function AddressModal(props: any) {
           <Button
             className={styles.cancleBtn}
             onClick={() => {
-              setFeedFactoryPoint('')
-              setPigFactoryPoint('')
+              setFeedFactoryPoint('');
+              setPigFactoryPoint('');
               setAddressModalVisible(false);
             }}
           >

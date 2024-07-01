@@ -84,8 +84,8 @@ export default function OrderListManage(props: any) {
   const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
   const [targetKeys, setTargetKeys] = useState([]);
   const [uploadFile, setUploadFile] = useState(null);
-  const [showType, setShowType] = useState('1'); //显示方式
-  const [showDisplayColumns, setShowDisplayColumns] = useState(coldTransportDisplayColumnsKH);
+  const [showType, setShowType] = useState('2'); //显示方式
+  const [showDisplayColumns, setShowDisplayColumns] = useState(coldTransportDisplayColumnsZC);
   const [abnormalVisible, setAbnormalVisible] = useState(false); //查看异常处理弹窗
   // 表格loading
   const [useLoading, setLoading] = useState(false);
@@ -1378,10 +1378,12 @@ export default function OrderListManage(props: any) {
   ];
   const downLoadData = () => {
     // 5.2版本 导出用一个模板 不自定义列
-    const columns =
-      showType === '1' ? coldTransportDisplayColumnsKH : coldTransportDisplayColumnsZC;
+    // const columns =
+    //   showType === '1' ? coldTransportDisplayColumnsKH : coldTransportDisplayColumnsZC;
+    const columns = coldTransportDisplayColumnsKH;
     const targetItem = columns.filter((val: any) => targetKeys.includes(val.key));
-    const dara = showType === '1' ? SETTLE_EXPORT_COLDKH : SETTLE_EXPORT_COLDZC;
+    // const dara = showType === '1' ? SETTLE_EXPORT_COLDKH : SETTLE_EXPORT_COLDZC;
+    const dara = SETTLE_EXPORT_COLDKH;
     const new_list = differenceWith(dara, targetItem, (arrVal: any, othVal: any) =>
       othVal.exportTitle.split(',').some((it: any) => it === arrVal),
     );
