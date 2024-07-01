@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-06-14 16:38:55
- * @LastEditTime: 2024-06-17 17:03:40
+ * @LastEditTime: 2024-06-28 13:36:33
  */
 import React from 'react';
 import styles from './topCard.less';
@@ -12,7 +12,7 @@ import { Space } from 'antd';
 import { IMAGE_PATH } from '@/utils/common';
 import { money2Thousandth, formatNumber } from '@/utils/utils';
 export default function TopCardPig(props) {
-  const { weightPig, icon, color,numPig } = props;
+  const { weightPig, icon, color, numPig } = props;
   const new_number = formatNumber(weightPig);
   const new_number2 = formatNumber(numPig);
 

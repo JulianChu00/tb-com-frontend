@@ -25,15 +25,15 @@ const { RangePicker } = DatePicker;
 export const typeList = [
   {
     label: '猪只',
-    value: 'pig',
+    value: '猪只',
   },
   {
     label: '饲料',
-    value: 'feed',
+    value: '饲料',
   },
   {
     label: '食品',
-    value: 'food',
+    value: '食品',
   },
 ];
 export default function DataSummaryIndex(props: any) {
@@ -47,7 +47,7 @@ export default function DataSummaryIndex(props: any) {
   ]); //选择猪场
   const [isOpenDatePanel, setIsOpenDatePanel] = useState(false); //日期面板是否开启
   const [refreshFlag, setRefreshFlag] = useState(0); //刷新时间戳标记
-  const [activeTab, setActiveTab] = useState('pig'); //默认选中面板
+  const [activeTab, setActiveTab] = useState('猪只'); //默认选中面板
   const [showPigTransport, setShowPigTransport] = useState(false); //默认展示猪场运输
 
   // 切换日期
@@ -129,7 +129,8 @@ export default function DataSummaryIndex(props: any) {
       </div>
       <div className={styles.dataSummaryContent}>
         <div className={styles.dataSummaryTopWarp}>
-          <PigTransport />
+          {activeTab === '猪只' ? <PigTransport /> : <FeedTransport />}
+
           <div className={styles.rightWarp}>
             {showPigTransport ? (
               ''
@@ -154,6 +155,7 @@ export default function DataSummaryIndex(props: any) {
           dateRange={dateRange}
           isOpenDatePanel={isOpenDatePanel}
           refreshFlag={refreshFlag}
+          activeTab={activeTab}
         />
       </div>
     </div>

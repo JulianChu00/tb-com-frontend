@@ -3,7 +3,7 @@
  * @Description: 猪只运输情况
  * @Autor: zsf
  * @Date: 2024-06-14 09:48:31
- * @LastEditTime: 2024-06-25 13:07:58
+ * @LastEditTime: 2024-06-28 08:39:46
  */
 import React, { useState, useEffect } from 'react';
 import styles from './dataSummary.less';
@@ -217,6 +217,7 @@ export default function PigTransport() {
                 </div>
               </div>
             </div>
+            <div className={styles.leftPigTableBody}>
             {dataList.map((item) => {
               return (
                 <div
@@ -236,28 +237,30 @@ export default function PigTransport() {
                       [styles.tableTdActive]: currentKey === item.goods_type,
                     })}
                     style={{ width: '15%' }}
+                    title={item.goods_type}
                   >
                     {item.goods_type}
                   </div>
-                  <div className={styles.tableTd} style={{ width: '10%' }}>
+                  <div className={styles.tableTd} style={{ width: '10%' }}  title={item.car_num?item.car_num.toString():''}>
                     {item.car_num}
                   </div>
-                  <div className={styles.tableTd} style={{ width: '15%' }}>
+                  <div className={styles.tableTd} style={{ width: '15%' }} title={`${item.load_radio} ${item.load_radio ? '%' : ''}`}>
                     {item.load_radio}
                     {item.load_radio ? '%' : ''}
                   </div>
-                  <div className={styles.tableTd} style={{ width: '15%' }}>
+                  <div className={styles.tableTd} style={{ width: '15%' }}  title={item.goods_num?item.goods_num.toString():''}>
                     {item.goods_num}
                   </div>
-                  <div className={styles.tableTd} style={{ width: '15%' }}>
+                  <div className={styles.tableTd} style={{ width: '15%' }} title={item.avg_num_m?item.avg_num_m.toString():''}>
                     {item.avg_num_m}
                   </div>
-                  <div className={styles.tableTd} style={{ width: '15%' }}>
+                  <div className={styles.tableTd} style={{ width: '15%' }} title={item.avg_num?item.avg_num.toString():''}>
                     {item.avg_num}
                   </div>
                   <div
                     className={styles.tableTd}
                     style={{ width: '15%', color: item.radio_m > 0 ? '#00FF55' : '#FF3434' }}
+                    title={`${item.radio_m > 0 ? '+' : ''}${item.radio_m}${item.radio_m ? '%' : ''}`}
                   >
                     {item.radio_m > 0 ? '+' : ''}
                     {item.radio_m}
@@ -266,6 +269,8 @@ export default function PigTransport() {
                 </div>
               );
             })}
+            </div>
+          
           </div>
           <div className={styles.middleBox}>
             <div className={styles.middleImg}>
@@ -301,7 +306,7 @@ export default function PigTransport() {
                 </div>
               </div>
             </div>
-            <div className={styles.tableBody}>
+            <div className={styles.rightTableBody}>
               {dataSource.map((item, index) => {
                 return (
                   <div
@@ -311,28 +316,29 @@ export default function PigTransport() {
                     <div className={`${styles.tableTd} ${styles.firstTd}`} style={{ width: '8%' }}>
                       {index + 1}
                     </div>
-                    <div className={styles.tableTd} style={{ width: '22%' }}>
+                    <div className={styles.tableTd} style={{ width: '22%' }} title={item.loading_farm}>
                       {item.loading_farm}
                     </div>
-                    <div className={styles.tableTd} style={{ width: '10%' }}>
+                    <div className={styles.tableTd} style={{ width: '10%' }} title={item.car_num}>
                       {item.car_num}
                     </div>
-                    <div className={styles.tableTd} style={{ width: '10%' }}>
+                    <div className={styles.tableTd} style={{ width: '10%' }} title={`${item.load_radio}${item.load_radio ? '%' : ''}`}>
                       {item.load_radio}
                       {item.load_radio ? '%' : ''}
                     </div>
-                    <div className={`${styles.tableTd}`} style={{ width: '14%' }}>
+                    <div className={`${styles.tableTd}`} style={{ width: '14%' }} title= {item.goods_num}>
                       {item.goods_num}
                     </div>
-                    <div className={`${styles.tableTd}`} style={{ width: '10.8%' }}>
+                    <div className={`${styles.tableTd}`} style={{ width: '10.8%' }} title={item.avg_num_m}>
                       {item.avg_num_m}
                     </div>
-                    <div className={`${styles.tableTd}`} style={{ width: '10.8%' }}>
+                    <div className={`${styles.tableTd}`} style={{ width: '10.8%' }} title={item.avg_num}>
                       {item.avg_num}
                     </div>
                     <div
                       className={`${styles.tableTd}`}
                       style={{ width: '14.4%', color: item.radio_m > 0 ? '#00FF55' : '#FF3434' }}
+                      title={`${item.radio_m > 0 ? '+' : ''}${item.radio_m}${item.radio_m ? '%' : ''}`}
                     >
                       {item.radio_m > 0 ? '+' : ''}
                       {item.radio_m}

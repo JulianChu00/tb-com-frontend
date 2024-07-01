@@ -555,6 +555,13 @@ function FeedTable(props: any, ref: any) {
   };
   // 上传sap核对完成
   const handleSapSubmit = (record: any) => {
+    if (selectedRows.length) {
+      const isSapUser = selectedRows.filter((it) => !it.sapPersonCode).length > 0;
+      if (isSapUser) {
+        message.warning('请联系管理员给数据添加责任人');
+        return;
+      }
+    }
     const params = getSubmitParams(record);
     customerFeedSapSubmit({ ...params }).then((res: any) => {
       if (res.code === 200) {
@@ -1862,6 +1869,26 @@ function FeedTable(props: any, ref: any) {
         ranges: { ...DATE_RANGE },
       },
       hideInTable: true, //不出现在表格列中
+    },
+    {
+      title: '责任人',
+      dataIndex: 'sapPerson',
+      key: 'sapPerson',
+      width: 100,
+      align: align,
+      search: false,
+      hideInTable: hideColumns(displayColumns, 'sapPerson'),
+      render: (text: any, record: any) => {
+        const { sapPerson, sapPersonCode } = record;
+        if (sapPerson) {
+          return (
+            <>
+              {sapPerson}({sapPersonCode})
+            </>
+          );
+        }
+        return '';
+      },
     },
 
     // {

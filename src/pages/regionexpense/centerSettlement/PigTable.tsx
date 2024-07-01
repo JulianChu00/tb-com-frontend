@@ -558,6 +558,13 @@ function PigTable(props: any, ref: any) {
   };
   // 上传sap核对完成
   const handleSapSubmit = (record: any) => {
+    if (selectedRows.length) {
+      const isSapUser = selectedRows.filter((it) => !it.sapPersonCode).length > 0;
+      if (isSapUser) {
+        message.warning('请联系管理员给数据添加责任人');
+        return;
+      }
+    }
     const params = getSubmitParams(record);
     customerPigSapSubmit({ ...params }).then((res: any) => {
       if (res.code === 200) {
@@ -2014,7 +2021,26 @@ function PigTable(props: any, ref: any) {
       },
       hideInTable: true, //不出现在表格列中
     },
-
+    {
+      title: '责任人',
+      dataIndex: 'sapPerson',
+      key: 'sapPerson',
+      width: 100,
+      align: align,
+      search: false,
+      hideInTable: hideColumns(displayColumns, 'sapPerson'),
+      render: (text: any, record: any) => {
+        const { sapPerson, sapPersonCode } = record;
+        if (sapPerson) {
+          return (
+            <>
+              {sapPerson}({sapPersonCode})
+            </>
+          );
+        }
+        return '';
+      },
+    },
     // {
     //   title: '操作',
     //   dataIndex: 'action',
@@ -2511,7 +2537,6 @@ function PigTable(props: any, ref: any) {
             targetKeys={targetKeys}
             onTransferChange={onTransferChange}
             selectedRowKeys={selectedRowKeys}
-
           />,
         ]}
         rowKey="id"

@@ -499,7 +499,7 @@ export default function Index(props: any) {
             auditStatus,
             approverTimeStart: approverTime && approverTime.length ? approverTime[0] : '',
             approverTimeEnd: approverTime && approverTime.length ? approverTime[1] : '',
-            deptIdListStr: deptIdListStr?.toString(),
+            deptIds: deptIdListStr?.toString(),
             auditTargetTypeS: auditTargetType?.toString(),
             auditContent,
           };

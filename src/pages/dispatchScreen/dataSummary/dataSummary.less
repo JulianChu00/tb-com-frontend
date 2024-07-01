@@ -103,7 +103,6 @@
         background-repeat: no-repeat;
         background-position: center;
         background-size: 100% 100%;
-        border: 1px solid #08b1ff;
         cursor: pointer;
         .px2vw(width, 140);
         .px2vh(height, 42);
@@ -149,16 +148,15 @@
         position: absolute;
         right: 5px;
         color: #93d3ff;
-        font-size: 16px;
         font-family: PingFang SC;
         cursor: pointer;
+        .px2font(16);
       }
       .leftWarpDate {
         position: absolute;
-        right: 5px;
+        right: 20px;
         display: flex;
-        justify-content: space-around;
-        .px2vw(width, 240);
+        height: 28px;
         .exportBtn {
           width: 64px;
           height: 32px;
@@ -212,13 +210,14 @@
           position: relative;
           display: flex;
           align-items: center;
+          justify-content: space-between;
           .px2vw(padding-left, 20);
           .px2vw(padding-right, 20);
           .px2vh(padding-top, 23);
           .px2vh(padding-bottom, 23);
 
           .leftTableBox {
-            .px2vw(width, 500);
+            .px2vw(width, 540);
           }
           .leftFeedTableBox {
             .px2vw(width, 580);
@@ -229,6 +228,7 @@
               .tabItem {
                 float: left;
                 width: 50px;
+                height: 100%;
                 color: #fff;
                 text-align: center;
                 cursor: pointer;
@@ -266,6 +266,7 @@
               line-height: 70px;
               text-indent: 12px;
               border-right: 1px solid #007bff;
+              .overFlowEllipsis();
             }
 
             .lastTd {
@@ -276,50 +277,100 @@
               line-height: 35px;
               text-indent: 12px;
               border-right: 1px solid #007bff;
+              .overFlowEllipsis();
               .lastTop {
                 height: 35px;
                 text-align: center;
                 border-bottom: 1px solid #007bff;
+                .overFlowEllipsis();
               }
               .lastBottom {
                 display: flex;
                 height: 35px;
+                .overFlowEllipsis();
               }
               .lastBottom :not(:last-child) {
                 border-right: 1px solid #007bff;
               }
             }
           }
-          .tableTr {
-            height: 80px;
-            border: 1px solid #007bff;
-            border-right: none;
-            cursor: pointer;
-            .tableTd {
-              float: left;
-              width: calc(100% / 6);
-              height: 100%;
-              line-height: 70px;
-              text-indent: 8px;
-              border-right: 1px solid #007bff;
-            }
-            .tableTdActive {
-              border-left: 3px solid #00d4ff;
-            }
-            .tableAction {
-              color: #00c1ff;
+          .leftPigTableBody {
+            .px2vh(height, 500);
+            overflow-y: auto;
+            .tableTr {
+              height: 80px;
+              border-right: none;
+              border-bottom: 1px solid #007bff;
+              border-left: 1px solid #007bff;
               cursor: pointer;
+              .tableTd {
+                float: left;
+                width: calc(100% / 6);
+                height: 100%;
+                line-height: 70px;
+                text-indent: 8px;
+                border-right: 1px solid #007bff;
+                .overFlowEllipsis();
+              }
+              .tableTdActive {
+                border-left: 3px solid #00d4ff;
+                .overFlowEllipsis();
+              }
+              .tableAction {
+                color: #00c1ff;
+                cursor: pointer;
+                .overFlowEllipsis();
+              }
+              .tableActionActive {
+                color: #fff;
+                cursor: pointer;
+                .overFlowEllipsis();
+              }
             }
-            .tableActionActive {
-              color: #fff;
-              cursor: pointer;
+            .tableTrActive {
+              background: #0044ff;
             }
           }
-          .tableTrActive {
-            background: #0044ff;
+          .leftFeedTableBody {
+            .px2vh(height, 400);
+            overflow-y: auto;
+            .tableTr {
+              height: 40px;
+              border-right: none;
+              border-bottom: 1px solid #007bff;
+              border-left: 1px solid #007bff;
+              cursor: pointer;
+              .tableTd {
+                float: left;
+                width: calc(100% / 6);
+                height: 100%;
+                line-height: 40px;
+                text-indent: 8px;
+                border-right: 1px solid #007bff;
+                .overFlowEllipsis();
+              }
+              .tableTdActive {
+                border-left: 3px solid #00d4ff;
+                .overFlowEllipsis();
+              }
+              .tableAction {
+                color: #00c1ff;
+                cursor: pointer;
+                .overFlowEllipsis();
+              }
+              .tableActionActive {
+                color: #fff;
+                cursor: pointer;
+                .overFlowEllipsis();
+              }
+            }
+            .tableTrActive {
+              background: #0044ff;
+            }
           }
+
           .middleBox {
-            .px2vw(width, 100);
+            .px2vw(width, 60);
 
             position: relative;
             display: flex;
@@ -371,6 +422,7 @@
               line-height: 60px;
               text-indent: 12px;
               border-right: 1px solid #007bff;
+              .overFlowEllipsis();
             }
             .firstTd {
               text-align: center;
@@ -395,28 +447,32 @@
               line-height: 30px;
               text-indent: 12px;
               border-right: 1px solid #007bff;
+              .overFlowEllipsis();
 
               .lastTop {
                 height: 30px;
                 text-align: center;
                 border-bottom: 1px solid #007bff;
+                .overFlowEllipsis();
               }
               .lastBottom {
                 display: flex;
                 height: 30px;
+                .overFlowEllipsis();
               }
               .lastBottom :not(:last-child) {
                 border-right: 1px solid #007bff;
               }
             }
           }
-          .tableBody {
+          .rightTableBody {
             .px2vh(height, 500);
             overflow-y: auto;
             .tableTr {
               height: 40px;
-              border: 1px solid #007bff;
               border-right: none;
+              border-bottom: 1px solid #007bff;
+              border-left: 1px solid #007bff;
               cursor: pointer;
               .tableTd {
                 float: left;
@@ -425,10 +481,12 @@
                 line-height: 40px;
                 text-indent: 12px;
                 border-right: 1px solid #007bff;
+                .overFlowEllipsis();
               }
               .firstTd {
                 text-align: center;
                 text-indent: 0;
+                .overFlowEllipsis();
               }
               .tableAction {
                 color: #00c1ff;
@@ -666,7 +724,7 @@
         .searchInput {
           box-sizing: border-box;
           width: 90%;
-          color: #428dc3;
+          color: #0fc2ff;
           font-size: 16px;
           background: transparent;
           border: none;
