@@ -10,6 +10,7 @@ import {
   getFeedTransportList,
 } from '@/services/Screen';
 import { openNewRoute } from '@/utils/utils';
+import { IMAGE_PATH } from '@/utils/common';
 const DEFAULT_PAGE = {
   pageNum: 1,
   pageSize: 6,
@@ -395,6 +396,14 @@ export default function TableGroup(props: any) {
   const handleOnchange = (e: any) => {
     setPlateNumber(e.target.value);
   };
+  const locale = {
+    emptyText: (
+      <div className={styles.emptyWarp}>
+        <img src={`${IMAGE_PATH}/screen/nodata.png`} />
+        <div>暂无记录</div>
+      </div>
+    ),
+  };
   return (
     <div className={styles.dataSummaryBottomWarp}>
       <div className={styles.searchWarp}>
@@ -423,6 +432,7 @@ export default function TableGroup(props: any) {
         size="small"
         bordered
         loading={transportLoading}
+        locale={locale}
         pagination={{
           total: transportTotal,
           current: transportPage.pageNum,
@@ -457,6 +467,7 @@ export default function TableGroup(props: any) {
         size="small"
         bordered
         loading={loading}
+        locale={locale}
         pagination={{
           total: warnTotal,
           current: warnPage.pageNum,
@@ -483,6 +494,7 @@ export default function TableGroup(props: any) {
         size="small"
         bordered
         loading={gpsLoading}
+        locale={locale}
         pagination={{
           total: gpsTotal,
           current: gpsPage.pageNum,

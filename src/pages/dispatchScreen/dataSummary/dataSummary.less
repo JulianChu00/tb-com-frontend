@@ -488,7 +488,6 @@
               border-right: none;
               border-bottom: 1px solid #007bff;
               border-left: 1px solid #007bff;
-              cursor: pointer;
               .tableTd {
                 float: left;
                 width: 20%;
@@ -831,6 +830,19 @@
       }
       .warnTableWarp {
         .px2vw(left, 350);
+        .emptyWarp {
+          .px2vw(width, 120);
+          .px2vh(height, 200);
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          margin: 0 auto;
+          color: #55d4ff;
+          & > img {
+            width: 100%;
+          }
+        }
         :global(.ant-empty-description) {
           color: #fff;
         }
