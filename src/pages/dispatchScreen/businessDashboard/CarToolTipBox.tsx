@@ -22,7 +22,7 @@ export default function CarToolTipBox(props: any) {
     gpsAlarm,
     stopTime,
   } = carTooltipData;
-  const new_naviagtionMileage = naviagtionMileage ? naviagtionMileage.toFixed(2) : '暂无';
+  const new_naviagtionMileage = naviagtionMileage ? Number(naviagtionMileage).toFixed(2) : '暂无';
   const new_settleMileage = settleMileage ? Number(settleMileage).toFixed(2) : '暂无';
   const new_weight = weight ? weight.toFixed(2) : '暂无';
   const new_deliveryDate = deliveryDate ? moment(deliveryDate).format('YYYY-MM-DD HH:mm') : '';
