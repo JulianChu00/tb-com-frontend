@@ -3,12 +3,12 @@
  * @Description:业务数据汇总
  * @Autor: zsf
  * @Date: 2024-06-14 09:30:46
- * @LastEditTime: 2024-06-26 09:23:51
+ * @LastEditTime: 2024-07-02 10:17:59
  */
 import React, { useState } from 'react';
 import styles from './dataSummary.less';
 import { ReloadOutlined } from '@ant-design/icons';
-import { Space, DatePicker } from 'antd';
+import { Space, DatePicker, message } from 'antd';
 import { DATE_RANGE, IMAGE_PATH } from '@/utils/common';
 import { getMomentDate } from '@/utils/utils';
 import moment from 'moment';
@@ -119,6 +119,10 @@ export default function DataSummaryIndex(props: any) {
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
+                  if (item.value !== '猪只') {
+                    message.warn('暂未开放，敬请期待');
+                    return;
+                  }
                   setActiveTab(item.value);
                 }}
               >
