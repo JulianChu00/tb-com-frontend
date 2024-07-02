@@ -652,6 +652,14 @@ export default function OrderListManage(props: any) {
       hideInTable: hideColumns('customerName'),
     },
     {
+      title: '送货地址',
+      key: 'sapAddress',
+      dataIndex: 'sapAddress',
+      width: 200,
+      ellipsis: true,
+      hideInTable: hideColumns('sapAddress'),
+    },
+    {
       title: '货物信息',
       key: 'goodsList',
       dataIndex: 'goodsList',
@@ -1195,6 +1203,7 @@ export default function OrderListManage(props: any) {
         return <GoodsPanel goodsList={mesReceiptVOList} index={index} />;
       },
     },
+
     {
       title: '到货日期',
       key: 'deliveryDate',
@@ -1473,7 +1482,6 @@ export default function OrderListManage(props: any) {
     setUpdateVisible,
     querDataList: onSubmit,
   };
-
   // 动态设置antd protable表格高度
   return (
     <div ref={tableRef}>
