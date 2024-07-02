@@ -386,7 +386,11 @@ export default function OrderListManage(props: any) {
   useEffect(() => {
     getDisplayCol(showType);
     getUserRegionList();
-    querDataList();
+    if (showType === '1') {
+      querDataList();
+    } else {
+      queryDataCustomerList();
+    }
     queryCarCodeList();
     getCompanyList();
   }, []);

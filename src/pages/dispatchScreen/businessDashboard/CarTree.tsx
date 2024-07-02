@@ -3,7 +3,7 @@
  * @Description: 车辆运行情况
  * @Autor: zsf
  * @Date: 2024-06-13 08:56:50
- * @LastEditTime: 2024-07-02 11:46:27
+ * @LastEditTime: 2024-07-02 19:24:04
  */
 import React, { useState, useEffect } from 'react';
 import styles from './carTree.less';
@@ -101,6 +101,7 @@ export default function CarTree(props: any) {
       startPoint: item.loading_place,
       endPoint: item.unloading_place,
       plateNumber: item.plate_number,
+      getSpeed: 1,
       // transportOrderNo: 'TBSLS2024053100000260YSD0198',
       // startPoint: '蚌埠天邦饲料科技有限公司',
       // endPoint: '河南省周口市沈丘县河南省沈丘县李老庄梁庄行政村孝陈庄068号',
@@ -179,6 +180,50 @@ export default function CarTree(props: any) {
         }
       }
       const { polyline, ...rest2 } = routes;
+      const speed = routes.speed ? JSON.parse(routes.speed) : [];
+      // 堵车点
+      const speedData = speed
+        .filter((it) => [4].includes(it.level)) //拥堵
+        .map((it) => it.polyline_idx); //[[0,3],[6,11]] 二维数组，数字表示polyline的索引
+      //坐标解压（返回的点串坐标，通过前向差分进行压缩）
+      let newSpeedData = [];
+      for (let i = 0; i < speedData.length; i++) {
+        const item = speedData[i];
+        const newArray = polyline.slice(item[0], item[1] + 1);
+        if (newArray.length) {
+          newSpeedData.push(newArray);
+        }
+      }
+      // speedRoute返回二维数组  每个数组中表示一条路线的坐标点
+      // 再分割成长度为2的数组 表示起点、终点
+      let speedRoute = newSpeedData.map((item) => {
+        let new_route = [];
+        for (var i = 0; i < item.length; i += 2) {
+          new_route.push([item[i + 1], item[i]]);
+        }
+        var new_pl = [];
+        for (var i = 0; i < new_route.length - 1; i++) {
+          new_pl.push([new_route[i], new_route[i + 1]]);
+        }
+        return new_pl;
+      });
+      // 拥堵路段
+      const speedRouteList = speedRoute.map((route, index) => {
+        return {
+          name: `拥堵路段${index + 1}`,
+          speed: speed[index].speed,
+          distance: speed[index].distance,
+          data: route.map((it) => {
+            return {
+              coords: it, //[[经度，纬度],[经度，纬度]]
+              plateNumber: item.plate_number,
+              startPoint: item.loading_place,
+              endPoint: item.unloading_place,
+            };
+          }),
+        };
+      });
+
       const new_polyline = polyline ? JSON.parse(polyline) : [];
       let pl = [];
       //坐标解压（返回的点串坐标，通过前向差分进行压缩）
@@ -195,19 +240,39 @@ export default function CarTree(props: any) {
       for (var i = 0; i < pl.length - 1; i++) {
         new_pl.push([pl[i], pl[i + 1]]);
       }
-      const routeData = {
-        type: 'route',
-        data: new_pl.map((it) => {
-          return {
-            ...rest,
-            coords: it,
-            routes: { ...rest2 },
-            plateNumber: item.plate_number,
-            startPoint: item.loading_place,
-            endPoint: item.unloading_place,
-          };
-        }),
-      };
+      const truckPlanData = new_pl.map((it) => {
+        return {
+          ...rest,
+          coords: it,
+          routes: { ...rest2 },
+          plateNumber: item.plate_number,
+          startPoint: item.loading_place,
+          endPoint: item.unloading_place,
+        };
+      });
+      let routeDataArr = [];
+      for (let i = 0; i < stopPointData.length-1; i++) {
+        routeDataArr.push([stopPointData[i].value, stopPointData[i + 1].value]);
+      }
+      const routeData= routeDataArr.map((it) => {
+        return {
+          ...rest,
+          coords: it,
+          routes: { ...rest2 },
+          plateNumber: item.plate_number,
+          startPoint: item.loading_place,
+          endPoint: item.unloading_place,
+        };
+      });
+      publish('searchCarRoute', {
+        routeData, //行驶路线
+        carData,
+        stopPointData,
+        truckPlanData,//导航路线
+        speedRouteList,
+      });
+      return;
+      //废弃导航路线
       getTencentRoutePlanning({
         startPoint: item.loading_place,
         endPoint: item.unloading_place,
