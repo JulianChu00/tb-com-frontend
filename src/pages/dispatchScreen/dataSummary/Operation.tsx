@@ -3,7 +3,7 @@
  * @Description:实时运单数据
  * @Autor: zsf
  * @Date: 2024-04-22 13:56:51
- * @LastEditTime: 2024-06-21 11:09:13
+ * @LastEditTime: 2024-07-02 15:42:57
  */
 import React, { useRef, useState, useEffect } from 'react';
 import BoxHeader from '../components/BoxHeader';
@@ -12,7 +12,7 @@ import styles1 from '@/pages/commonStyle.less';
 import { Space, message } from 'antd';
 import styles from './dataSummary.less';
 
-import { getDeptOperLog} from '@/services/Screen';
+import { getDeptOperLog } from '@/services/Screen';
 import moment from 'moment';
 import { Loading } from '@/components/Loading';
 import classNames from 'classnames';
@@ -60,19 +60,19 @@ let Timer;
 let isClearTimer = false;
 let backMap: any = null;
 export default function RealTimeWaybill(props: any) {
-  const { dateRange, isOpenDatePanel,  refreshFlag } = props;
+  const { dateRange, isOpenDatePanel, refreshFlag } = props;
   const [sysOperSource, setSysOperSource] = useState([]); //数据来源
 
   const dataContentDomRef = useRef(null);
   const content1Dom = useRef(null);
   const [dataList, setDataList] = useState([]);
   const [loading, setLoading] = useState(true); //数据加载
-    // 获取字典
-    const getListByDict = () => {
-      const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
-      const {sys_oper_source } = allDicts;
-      setSysOperSource(sys_oper_source);
-    };
+  // 获取字典
+  const getListByDict = () => {
+    const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
+    const { sys_oper_source } = allDicts;
+    setSysOperSource(sys_oper_source);
+  };
   const queryData = (type?: string) => {
     setLoading(true);
     setDataList([]);
@@ -87,7 +87,6 @@ export default function RealTimeWaybill(props: any) {
       if (res.code === 200) {
         // 取前20条
         setDataList(res.data.slice(0, 20));
-        console.log(res,'dsdsds')
 
         setLoading(false);
         if (res.data.length) {
@@ -119,9 +118,9 @@ export default function RealTimeWaybill(props: any) {
       queryData('');
     }
   }, [dateRange, isOpenDatePanel, refreshFlag]);
-  useEffect(()=>{
-    getListByDict()
-  },[])
+  useEffect(() => {
+    getListByDict();
+  }, []);
 
   const animation = () => {
     if (dataContentDomRef && dataContentDomRef.current && content1Dom && content1Dom.current) {
@@ -139,7 +138,10 @@ export default function RealTimeWaybill(props: any) {
       <div className={styles.realTimeBillContent}>
         <div className={styles.realTimeBillTableHeader}>
           {columns.map((item, index) => (
-            <div key={index} style={{ width: item.width,textAlign:item.title==='时间'?'center':'left' }}>
+            <div
+              key={index}
+              style={{ width: item.width, textAlign: item.title === '时间' ? 'center' : 'left' }}
+            >
               {item.title}
             </div>
           ))}
@@ -151,20 +153,23 @@ export default function RealTimeWaybill(props: any) {
             loading={loading}
             sysOperSource={sysOperSource}
           />
-          <DataCont
-            dataList={dataList}
-            content1Dom={content1Dom}
-            loading={loading}
-            sysOperSource={sysOperSource}
-
-          />
+          {Array.isArray(dataList) && dataList.length > 8 ? (
+            <DataCont
+              dataList={dataList}
+              content1Dom={content1Dom}
+              loading={loading}
+              sysOperSource={sysOperSource}
+            />
+          ) : (
+            ''
+          )}
         </div>
       </div>
     </div>
   );
 }
 function DataCont(props: any) {
-  const { dataList, content1Dom, loading,sysOperSource } = props;
+  const { dataList, content1Dom, loading, sysOperSource } = props;
 
   if (!dataList.length) {
     return (
@@ -187,7 +192,10 @@ function DataCont(props: any) {
             })}
           >
             <div style={{ width: '15%' }}>{item.title}</div>
-            <div style={{ width: '15%' }} className={`${styles.goodItem} ${styles1.overFlowEllipsis}`}>
+            <div
+              style={{ width: '15%' }}
+              className={`${styles.goodItem} ${styles1.overFlowEllipsis}`}
+            >
               {item.module}
             </div>
             <div
@@ -205,11 +213,11 @@ function DataCont(props: any) {
               {item.roleName || '-'}
             </div>
             <div
-              style={{ width: '28%',textAlign:'center' }}
+              style={{ width: '28%', textAlign: 'center' }}
               className={styles1.overFlowEllipsis}
-              title={item.operTime?moment(item.operTime).format('YYYY/MM/DD HH:MM'):''}
+              title={item.operTime ? moment(item.operTime).format('YYYY/MM/DD HH:MM') : ''}
             >
-              {item.operTime?moment(item.operTime).format('YYYY/MM/DD HH:MM'):''}
+              {item.operTime ? moment(item.operTime).format('YYYY/MM/DD HH:MM') : ''}
             </div>
             <div
               style={{ width: '10%' }}

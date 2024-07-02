@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:50:17
- * @LastEditTime: 2024-06-17 09:14:50
+ * @LastEditTime: 2024-07-01 09:23:40
  */
 export default [
   {
@@ -14,7 +14,7 @@ export default [
   },
   {
     path: '/settleDetail',
-    name: '结算单详情',
+    name: '单据汇总详情',
     component: './pageIndex/SettleDetail',
     hideInMenu: true,
   },

@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-04-21 14:39:45
- * @LastEditTime: 2024-03-21 09:51:25
+ * @LastEditTime: 2024-06-28 15:59:34
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Form, InputRef } from 'antd';
@@ -276,45 +276,45 @@ function PigTable(props: any, ref: any) {
       pageNum: newPageNum || pageNum,
       pageSize: newPageSize || pageSize,
       settleTimeStart:
-      Array.isArray(settleTime) && settleTime.length
-        ? moment(settleTime[0]).format('YYYY-MM-DD')
-        : '',
-    settleTimeEnd:
-      Array.isArray(settleTime) && settleTime.length
-        ? moment(settleTime[1]).format('YYYY-MM-DD')
-        : '',
-    stateOperateTimeStart:
-      Array.isArray(stateOperateTime) && stateOperateTime.length
-        ? moment(stateOperateTime[0]).format('YYYY-MM-DD')
-        : '',
-    stateOperateTimeEnd:
-      Array.isArray(stateOperateTime) && stateOperateTime.length
-        ? moment(stateOperateTime[1]).format('YYYY-MM-DD')
-        : '',
-    loadingTimeStart:
-      Array.isArray(loadingTime) && loadingTime.length
-        ? moment(loadingTime[0]).format('YYYY-MM-DD')
-        : '',
-    loadingTimeEnd:
-      Array.isArray(loadingTime) && loadingTime.length
-        ? moment(loadingTime[1]).format('YYYY-MM-DD')
-        : '',
-    settleMonthStart:
-      Array.isArray(settleMonth) && settleMonth.length
-        ? moment(settleMonth[0]).format('YYYY-MM')
-        : '',
-    settleMonthEnd:
-      Array.isArray(settleMonth) && settleMonth.length
-        ? moment(settleMonth[1]).format('YYYY-MM')
-        : '',
-    transportCreateTimeStart:
-      Array.isArray(transportCreateTime) && transportCreateTime.length
-        ? moment(transportCreateTime[0]).format('YYYY-MM-DD')
-        : '',
-    transportCreateTimeEnd:
-      Array.isArray(transportCreateTime) && transportCreateTime.length
-        ? moment(transportCreateTime[1]).format('YYYY-MM-DD')
-        : '',
+        Array.isArray(settleTime) && settleTime.length
+          ? moment(settleTime[0]).format('YYYY-MM-DD')
+          : '',
+      settleTimeEnd:
+        Array.isArray(settleTime) && settleTime.length
+          ? moment(settleTime[1]).format('YYYY-MM-DD')
+          : '',
+      stateOperateTimeStart:
+        Array.isArray(stateOperateTime) && stateOperateTime.length
+          ? moment(stateOperateTime[0]).format('YYYY-MM-DD')
+          : '',
+      stateOperateTimeEnd:
+        Array.isArray(stateOperateTime) && stateOperateTime.length
+          ? moment(stateOperateTime[1]).format('YYYY-MM-DD')
+          : '',
+      loadingTimeStart:
+        Array.isArray(loadingTime) && loadingTime.length
+          ? moment(loadingTime[0]).format('YYYY-MM-DD')
+          : '',
+      loadingTimeEnd:
+        Array.isArray(loadingTime) && loadingTime.length
+          ? moment(loadingTime[1]).format('YYYY-MM-DD')
+          : '',
+      settleMonthStart:
+        Array.isArray(settleMonth) && settleMonth.length
+          ? moment(settleMonth[0]).format('YYYY-MM')
+          : '',
+      settleMonthEnd:
+        Array.isArray(settleMonth) && settleMonth.length
+          ? moment(settleMonth[1]).format('YYYY-MM')
+          : '',
+      transportCreateTimeStart:
+        Array.isArray(transportCreateTime) && transportCreateTime.length
+          ? moment(transportCreateTime[0]).format('YYYY-MM-DD')
+          : '',
+      transportCreateTimeEnd:
+        Array.isArray(transportCreateTime) && transportCreateTime.length
+          ? moment(transportCreateTime[1]).format('YYYY-MM-DD')
+          : '',
       specialSwitch:
         Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
       calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
@@ -576,6 +576,13 @@ function PigTable(props: any, ref: any) {
   };
   // 上传sap核对完成
   const handleSapSubmit = (record: any) => {
+    // if (selectedRows.length) {
+    //   const isSapUser = selectedRows.filter((it) => !it.sapPersonCode).length > 0;
+    //   if (isSapUser) {
+    //     message.warning('请联系管理员给数据添加责任人');
+    //     return;
+    //   }
+    // }
     setLoading(true);
     const params = getSubmitParams(record);
     carrierPigSapSubmit({ ...params })
@@ -2077,6 +2084,26 @@ function PigTable(props: any, ref: any) {
       hideInTable: true, //不出现在表格列中
     },
     {
+      title: '责任人',
+      dataIndex: 'sapPerson',
+      key: 'sapPerson',
+      width: 100,
+      align: align,
+      search: false,
+      hideInTable: hideColumns(displayColumns, 'sapPerson'),
+      render: (text: any, record: any) => {
+        const { sapPerson, sapPersonCode } = record;
+        if (sapPerson) {
+          return (
+            <>
+              {sapPerson}({sapPersonCode})
+            </>
+          );
+        }
+        return '';
+      },
+    },
+    {
       title: '操作',
       dataIndex: 'action',
       key: 'action',
@@ -2474,7 +2501,7 @@ function PigTable(props: any, ref: any) {
         bordered
         rowSelection={rowSelection}
         tableAlertRender={false}
-        scroll={{ x: 1200}}
+        scroll={{ x: 1200 }}
         postData={(item) => {
           setLoading(false);
           return item;
@@ -2509,7 +2536,6 @@ function PigTable(props: any, ref: any) {
             targetKeys={targetKeys}
             onTransferChange={onTransferChange}
             selectedRowKeys={selectedRowKeys}
-
           />,
         ]}
         rowKey="id"

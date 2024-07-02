@@ -3,14 +3,14 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 15:10:49
- * @LastEditTime: 2024-06-03 14:00:06
+ * @LastEditTime: 2024-06-28 11:14:08
  */
 import { useRef, useState } from 'react';
 import { Input, Divider, Select, Spin, Modal, Image, message, Space, Tag } from 'antd';
 import type { InputRef } from 'antd';
 import type { BaseSelectRef } from 'rc-select';
 import styles from '../dispatchStyle.less';
-import { getSapCostCenterList } from '@/services/Logistics';
+import { getSapCostCenterList, getSapResponsiblePerson } from '@/services/Logistics';
 import { InfoCircleOutlined } from '@ant-design/icons';
 import { IMAGE_PATH } from '@/utils/common';
 import { hasRole } from '@/utils/utils';
@@ -18,6 +18,11 @@ import _ from 'lodash';
 
 let timeout: ReturnType<typeof setTimeout> | null;
 let currentValue: string;
+interface OptionType {
+  label: string;
+  value: string;
+  labelInValue: string;
+}
 export default function OtherMsg(props: any) {
   const envHost = sessionStorage.getItem('host');
   const localCenterList = localStorage.getItem('localCenterList');
@@ -29,13 +34,23 @@ export default function OtherMsg(props: any) {
     const obj = { ...transportOrderInfo, [key]: value };
     updateData(obj, 'transportOrderInfo');
   };
+  const selectUser = (newValue: string, option: any) => {
+    const { label, value } = option || {};
+    const obj = {
+      ...transportOrderInfo,
+      sapPerson: label,
+      sapPersonCode: value,
+      isSapPerson: true,
+    };
+    updateData(obj, 'transportOrderInfo');
+  };
   const inputRef = useRef<InputRef>(null);
   const selectRef = useRef<BaseSelectRef>(null);
-  const [options, setOptions] = useState(localCenterData);//默认上次选择的
+  const [options, setOptions] = useState(localCenterData); //默认上次选择的
   const [fetching, setFetching] = useState(false);
   const [descOpen, setDescOpen] = useState(false);
   const [costModalOpen, setCostModalOpen] = useState(false);
-
+  const [userOptions, setUserOptions] = useState<OptionType[]>([]);
   const fetch = (keyword: string, callback: any) => {
     if (timeout) {
       clearTimeout(timeout);
@@ -111,6 +126,51 @@ export default function OtherMsg(props: any) {
     localStorage.setItem('localCenterList', JSON.stringify(localCenterData));
   };
   const errorFiles = _.get(transportOrderInfo, 'errorFiles', '');
+
+  const fetchUser = (keyword: string, callback: any) => {
+    if (timeout) {
+      clearTimeout(timeout);
+      timeout = null;
+    }
+    currentValue = keyword;
+    const fake = () => {
+      setFetching(true);
+
+      getSapResponsiblePerson({
+        keywords: keyword,
+      })
+        .then((res: any) => {
+          if (res.code == 200) {
+            if (currentValue === keyword) {
+              const newData = res.data?.map((val: any) => {
+                return {
+                  label: val.name,
+                  value: val.code,
+                  labelInValue: `${val.name}(${val.code})`,
+                };
+              });
+              callback(newData || []);
+            }
+          } else {
+            message.error(res.msg);
+            callback([]);
+          }
+        })
+        .finally(() => {
+          setFetching(false);
+        });
+    };
+    timeout = setTimeout(fake, 500);
+  };
+  const handleSearchName = (query: string) => {
+    if (query) {
+      fetchUser(query, (dataList: any) => {
+        setUserOptions(dataList);
+      });
+    } else {
+      setUserOptions([]);
+    }
+  };
   return (
     <>
       {/* 选择成本中心 */}
@@ -151,67 +211,105 @@ export default function OtherMsg(props: any) {
           fieldNames={{ label: 'labelInValue', value: 'costCenterCode' }}
           options={options}
         />
-        {
-          localCenterData.length>0?
+        {localCenterData.length > 0 ? (
           <div>
-          <span>上次选择：</span>
-          {localCenterData.map((item: any) => {
-            return (
-              <Tag
-                style={{ marginRight: 5, marginTop: 3, cursor: 'pointer' }}
-                onClick={() => {
-                  handleChange('click', item);
-                }}
-              >
-                {item.labelInValue}
-              </Tag>
-            );
-          })}
-        </div>:''
-        }
-       
+            <span>上次选择：</span>
+            {localCenterData.map((item: any) => {
+              return (
+                <Tag
+                  style={{ marginRight: 5, marginTop: 3, cursor: 'pointer' }}
+                  onClick={() => {
+                    handleChange('click', item);
+                  }}
+                >
+                  {item.labelInValue}
+                </Tag>
+              );
+            })}
+          </div>
+        ) : (
+          ''
+        )}
       </Modal>
 
       <Divider>其他记录</Divider>
       <div className={styles.otherMsgWarp}>
-        <div className={styles.costBox}>
-          <span>成本中心：</span>
-          <Input
-            disabled={
-              transportOrderInfo.status == '5' ||
-              transportOrderInfo.operationStatus == '2' ||
-              hasRole('zcnq')
-            }
-            placeholder="支持模糊查询选择"
-            style={{ minWidth: 300, maxWidth: 650, width: '100%' }}
-            // disabled={hasRole('zcnq')}
-            readOnly
-            ref={inputRef}
-            onFocus={() => {
-              setCostModalOpen(true);
-              inputRef.current?.blur();
-              setTimeout(() => {
-                selectRef.current?.focus();
-              }, 0);
-            }}
-            value={
-              transportOrderInfo.costCenterCode
-                ? transportOrderInfo.costCenter + ' ' + transportOrderInfo.costCenterCode
-                : undefined
-            }
-          />
-          <div className={styles.tips}>
-            <InfoCircleOutlined />
-            <span style={{ marginLeft: 4 }}>请注意此处选择的信息是付款OA流程中的成本中心，</span>
-            <a
-              style={{ textDecoration: 'underline' }}
-              onClick={(e) => {
-                e?.preventDefault();
-                setDescOpen(true);
-              }}
-            >
-              点击查看说明
-            </a>
+        <div className={styles.inputMsgBox}>
+          <div className={styles.leftInputBox}>
+            <div className={styles.costBox}>
+              <span>成本中心：</span>
+              <Input
+                disabled={
+                  transportOrderInfo.status == '5' ||
+                  transportOrderInfo.operationStatus == '2' ||
+                  hasRole('zcnq')
+                }
+                placeholder="支持模糊查询选择"
+                style={{ minWidth: 300, maxWidth: 650, width: '100%' }}
+                // disabled={hasRole('zcnq')}
+                readOnly
+                ref={inputRef}
+                onFocus={() => {
+                  setCostModalOpen(true);
+                  inputRef.current?.blur();
+                  setTimeout(() => {
+                    selectRef.current?.focus();
+                  }, 0);
+                }}
+                value={
+                  transportOrderInfo.costCenterCode
+                    ? transportOrderInfo.costCenter + ' ' + transportOrderInfo.costCenterCode
+                    : undefined
+                }
+              />
+            </div>
+            <div className={styles.tips}>
+              <InfoCircleOutlined />
+              <span style={{ marginLeft: 4 }}>请注意此处选择的信息是付款OA流程中的成本中心，</span>
+              <a
+                style={{ textDecoration: 'underline' }}
+                onClick={(e) => {
+                  e?.preventDefault();
+                  setDescOpen(true);
+                }}
+              >
+                点击查看说明
+              </a>
+            </div>
+          </div>
+          <div className={styles.leftInputBox}>
+            <div className={styles.costBox}>
+              <span>责任人：</span>
+              <Select
+                style={{ minWidth: 300, maxWidth: 650, width: '100%' }}
+                placeholder="支持模糊查询选择"
+                showSearch
+                labelInValue
+                autoFocus
+                allowClear={false}
+                defaultActiveFirstOption={false}
+                showArrow={false}
+                filterOption={(input, option) =>
+                  (option?.labelInValue ?? '').toLowerCase().includes(input.toLowerCase())
+                }
+                status={!transportOrderInfo.sapPersonCode && !specialRoles ? 'error' : ''}
+                onSearch={(value) => handleSearchName(value)}
+                onChange={selectUser}
+                notFoundContent={fetching ? <Spin size="small" /> : null}
+                fieldNames={{ label: 'labelInValue', value: 'value' }}
+                options={userOptions}
+                value={
+                  transportOrderInfo.sapPersonCode
+                    ? transportOrderInfo.sapPerson + '(' + transportOrderInfo.sapPersonCode + ')'
+                    : undefined
+                }
+                disabled={
+                  transportOrderInfo.status == '5' ||
+                  transportOrderInfo.operationStatus == '2' ||
+                  hasRole('zcnq')
+                }
+              />
+            </div>
           </div>
         </div>
         <Input

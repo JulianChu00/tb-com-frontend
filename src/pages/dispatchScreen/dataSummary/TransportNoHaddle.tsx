@@ -3,12 +3,12 @@
  * @Description: 运单处理
  * @Autor: zsf
  * @Date: 2024-06-14 11:23:32
- * @LastEditTime: 2024-06-25 19:33:05
+ * @LastEditTime: 2024-07-02 11:28:07
  */
 import React, { useEffect, useState } from 'react';
 import styles from './dataSummary.less';
 import CustomIcon from '@/utils/CustomIcon';
-import { Avatar, Space } from 'antd';
+import { Avatar, Space, message } from 'antd';
 import { getBigPlatformPigWayBill } from '@/services/Screen';
 import moment from 'moment';
 import { Loading } from '@/components/Loading';
@@ -23,6 +23,8 @@ export default function TransportNoHaddle(props: any) {
   const [transportOrder, setTransportOrder] = useState({});
   const queryBigPlatformPigWayBill = () => {
     setLoading(true);
+    // moment获取当天
+    const currentDate = moment().format('YYYY-MM-DD');
     getBigPlatformPigWayBill({
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
@@ -40,6 +42,7 @@ export default function TransportNoHaddle(props: any) {
         setDataList([]);
         setInitDataList([]);
         setLoading(false);
+        message.error(res.msg || '查询运单处理失败');
       }
     });
   };
@@ -63,7 +66,7 @@ export default function TransportNoHaddle(props: any) {
     <div className={styles.transportNoHaddle} style={{ height: showPigTransport ? '100%' : 270 }}>
       <div className={styles.headerBoxWarp}>
         <div className={styles.boxIconWarp}></div>
-        <div>运单处理</div>
+        <div>当天实时运单处理</div>
         <div
           className={styles.rightAction}
           onClick={() => {
@@ -71,10 +74,14 @@ export default function TransportNoHaddle(props: any) {
           }}
         >
           {showPigTransport ? '收起' : '展开'}
-          <CustomIcon
+          <img
+            src={`${IMAGE_PATH}/screen/arrowDown.png`}
+            style={{ transform: showPigTransport ? 'rotate(180deg)' : '', marginLeft: 6 }}
+          />
+          {/* <CustomIcon
             type="icon-zhankai"
             style={{ transform: showPigTransport ? 'rotate(180deg)' : '' }}
-          />
+          /> */}
         </div>
       </div>
       {loading ? (

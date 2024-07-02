@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-07-11 14:49:42
- * @LastEditTime: 2024-03-08 11:04:01
+ * @LastEditTime: 2024-07-01 13:50:11
  */
 import React, { useState, useRef, useEffect } from 'react';
 import { GridContent } from '@ant-design/pro-layout';
@@ -266,6 +266,25 @@ export default function Index() {
       },
     },
     {
+      title: '责任人',
+      dataIndex: 'sapPerson',
+      key: 'sapPerson',
+      width: 100,
+      align: 'center',
+      search: false,
+      render: (text: any, record: any) => {
+        const { sapPerson, sapPersonCode } = record;
+        if (sapPerson) {
+          return (
+            <>
+              {sapPerson}({sapPersonCode})
+            </>
+          );
+        }
+        return '';
+      },
+    },
+    {
       title: '操作',
       ellipsis: true,
       dataIndex: 'action',
@@ -387,7 +406,7 @@ export default function Index() {
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数据
     ref?.current?.setPageInfo({
-      current:1
+      current: 1,
     }); // 刷新表格数据
     setSelectedRowKeys([]);
     setSelectedRows([]);
@@ -480,6 +499,13 @@ export default function Index() {
     });
   };
   const handleSubmit = () => {
+    // 找出selectedRows中没有sapPersonCode的数据
+    // const isSapUser = selectedRows.filter((it) => !it.sapPersonCode).length > 0;
+    // if (isSapUser) {
+    //   message.warning('请联系管理员给数据添加责任人');
+    //   return;
+    // }
+
     //如果有用户勾选了部分付款申请单，但是相同单号的有存在未勾选的，则提示用户【当前还有相同单号的未选择，请确认】，，仅提示，不限制，
     createOAApplyCheck({ paymentInfoList: selectedRows }).then((res: any) => {
       if (res.code === 200) {
@@ -641,9 +667,9 @@ export default function Index() {
             endTime: createTime ? getFormatDate(createTime[1], 'YYYY-MM-DD') : '',
             ...rest,
           };
-          console.log(rest,'rest')
+          console.log(rest, 'rest');
           setLoading(true);
-          console.log(newParams,'newParams')
+          console.log(newParams, 'newParams');
           return getPaymentList(newParams);
         }}
       ></ProTable>

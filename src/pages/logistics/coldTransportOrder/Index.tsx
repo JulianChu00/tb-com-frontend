@@ -1,20 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
-import {
-  Button,
-  message,
-  Space,
-  Tooltip,
-  Transfer,
-  Popconfirm,
-  Input,
-  Modal,
-  Affix,
-  Radio,
-} from 'antd';
+import { Button, message, Space, Tooltip, Transfer, Popconfirm, Input, Radio } from 'antd';
 import { useActivate } from 'umi';
-import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
+import _ from 'lodash';
 import {
   coldTransportDisplayColumnsKH,
   coldTransportDisplayColumnsZC,
@@ -88,15 +77,15 @@ export default function OrderListManage(props: any) {
   const tableRef = useRef(null);
   const ref = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>(); //表格表单
-  const { dispatcher, from } = props.location.query; // url传递的参数
+  const { dispatcher, from, salesOrderNo } = props.location.query; // url传递的参数
   const [deptList, setDeptList] = useState([]); //组织&部门列表
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [downLoading, setDownLoading] = useState(false); //下载模板loading
   const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
   const [targetKeys, setTargetKeys] = useState([]);
   const [uploadFile, setUploadFile] = useState(null);
-  const [showType, setShowType] = useState('1'); //显示方式
-  const [showDisplayColumns, setShowDisplayColumns] = useState(coldTransportDisplayColumnsKH);
+  const [showType, setShowType] = useState('2'); //显示方式
+  const [showDisplayColumns, setShowDisplayColumns] = useState(coldTransportDisplayColumnsZC);
   const [abnormalVisible, setAbnormalVisible] = useState(false); //查看异常处理弹窗
   // 表格loading
   const [useLoading, setLoading] = useState(false);
@@ -176,6 +165,12 @@ export default function OrderListManage(props: any) {
     const formParams = { ...formRef?.current?.getFieldsValue() };
     localStorage.setItem('coldOrderQuery', JSON.stringify(formParams));
 
+    if (salesOrderNo) {
+      formRef?.current?.setFieldsValue({
+        salesOrderNo: salesOrderNo,
+        deliveryOrderTime: [],
+      });
+    }
     const {
       carrierName,
       customerName,
@@ -187,20 +182,25 @@ export default function OrderListManage(props: any) {
       ...rest
     } = formParams;
     const params = {
+      ...rest,
       carrierIdList: carrierName,
       customerStr: customerName,
       deliveryDateStart: deliveryDate ? moment(deliveryDate[0]).format('YYYY-MM-DD HH:mm:ss') : '',
       deliveryDateEnd: deliveryDate ? moment(deliveryDate[1]).format('YYYY-MM-DD HH:mm:ss') : '',
       plateNumberList: plateNumber,
-      orderTimeStart: deliveryOrderTime
+      orderTimeStart: salesOrderNo
+        ? ''
+        : deliveryOrderTime
         ? moment(deliveryOrderTime[0]).format('YYYY-MM-DD HH:mm:ss')
         : '',
-      orderTimeEnd: deliveryOrderTime
+      orderTimeEnd: salesOrderNo
+        ? ''
+        : deliveryOrderTime
         ? moment(deliveryOrderTime[1]).format('YYYY-MM-DD HH:mm:ss')
         : '',
       salesmanStr: salesman,
       deliveryStatus,
-      ...rest,
+      salesOrderNo,
     };
 
     return params;
@@ -652,6 +652,14 @@ export default function OrderListManage(props: any) {
       hideInTable: hideColumns('customerName'),
     },
     {
+      title: '送货地址',
+      key: 'sapAddress',
+      dataIndex: 'sapAddress',
+      width: 200,
+      ellipsis: true,
+      hideInTable: hideColumns('sapAddress'),
+    },
+    {
       title: '货物信息',
       key: 'goodsList',
       dataIndex: 'goodsList',
@@ -837,7 +845,9 @@ export default function OrderListManage(props: any) {
       },
       valueType: 'dateRange',
       // initialValue: [moment().startOf('month').format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
-      initialValue: [moment().format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
+      initialValue: salesOrderNo
+        ? []
+        : [moment().format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
       render: (text: any, record: any) => {
         return <span style={{ fontSize: 12 }}>{getFormatDate(record.orderDate)}</span>;
       },
@@ -1074,7 +1084,9 @@ export default function OrderListManage(props: any) {
         ranges: { ...DATE_RANGE },
       },
       valueType: 'dateRange',
-      initialValue: [moment().format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
+      initialValue: salesOrderNo
+        ? []
+        : [moment().format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
       render: (text: any, record: any) => {
         return <span style={{ fontSize: 12 }}>{getFormatDate(record.orderDate)}</span>;
       },
@@ -1191,6 +1203,7 @@ export default function OrderListManage(props: any) {
         return <GoodsPanel goodsList={mesReceiptVOList} index={index} />;
       },
     },
+
     {
       title: '到货日期',
       key: 'deliveryDate',
@@ -1374,10 +1387,12 @@ export default function OrderListManage(props: any) {
   ];
   const downLoadData = () => {
     // 5.2版本 导出用一个模板 不自定义列
-    const columns =
-      showType === '1' ? coldTransportDisplayColumnsKH : coldTransportDisplayColumnsZC;
+    // const columns =
+    //   showType === '1' ? coldTransportDisplayColumnsKH : coldTransportDisplayColumnsZC;
+    const columns = coldTransportDisplayColumnsKH;
     const targetItem = columns.filter((val: any) => targetKeys.includes(val.key));
-    const dara = showType === '1' ? SETTLE_EXPORT_COLDKH : SETTLE_EXPORT_COLDZC;
+    // const dara = showType === '1' ? SETTLE_EXPORT_COLDKH : SETTLE_EXPORT_COLDZC;
+    const dara = SETTLE_EXPORT_COLDKH;
     const new_list = differenceWith(dara, targetItem, (arrVal: any, othVal: any) =>
       othVal.exportTitle.split(',').some((it: any) => it === arrVal),
     );
@@ -1467,7 +1482,6 @@ export default function OrderListManage(props: any) {
     setUpdateVisible,
     querDataList: onSubmit,
   };
-
   // 动态设置antd protable表格高度
   return (
     <div ref={tableRef}>

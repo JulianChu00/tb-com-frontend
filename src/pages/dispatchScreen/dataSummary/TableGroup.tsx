@@ -1,39 +1,55 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import styles from './dataSummary.less';
-import { Input, Table } from 'antd';
+import { Input, Table, message } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
 import moment from 'moment';
-import { getGpsAlarm, getPigTransportList, getPigCarUploadList } from '@/services/Screen';
+import {
+  getGpsAlarm,
+  getPigTransportList,
+  getPigCarUploadList,
+  getFeedTransportList,
+} from '@/services/Screen';
 import { openNewRoute } from '@/utils/utils';
-
+import { IMAGE_PATH } from '@/utils/common';
+const DEFAULT_PAGE = {
+  pageNum: 1,
+  pageSize: 6,
+};
 export default function TableGroup(props: any) {
-  const { refreshFlag, dateRange, isOpenDatePanel } = props;
+  function usePrevious(value) {
+    const ref = useRef();
+
+    useEffect(() => {
+      ref.current = value;
+    });
+
+    return ref.current;
+  }
+  const { refreshFlag, dateRange, isOpenDatePanel, activeTab } = props;
   // 预警
   const [warnDataSource, setWarnDataSource] = useState([]);
   const [warnTotal, setWarnTotal] = useState(0);
   const [loading, setLoading] = useState(false);
   const [warnPage, setWarnPage] = useState({
-    pageNum: 1,
-    pageSize: 6,
+    ...DEFAULT_PAGE,
   });
 
   const [plateNumber, setPlateNumber] = useState('');
   // 运输单
   const [transportPage, setTransportPage] = useState({
-    pageNum: 1,
-    pageSize: 6,
+    ...DEFAULT_PAGE,
   });
   const [transportLoading, setTransportLoading] = useState(true);
   const [transportDataSource, setTransportDataSource] = useState([]);
   const [transportTotal, setTransportTotal] = useState(0);
   // gps上报
   const [gpsPage, setGpsPage] = useState({
-    pageNum: 1,
-    pageSize: 6,
+    ...DEFAULT_PAGE,
   });
   const [gpsLoading, setGpsLoading] = useState(true);
   const [gpsDataSource, setGpsDataSource] = useState([]);
   const [gpsTotal, setGpsTotal] = useState(0);
+  const previousActiveTab = usePrevious(activeTab);
 
   const columnsTransport = [
     {
@@ -134,7 +150,7 @@ export default function TableGroup(props: any) {
       title: '序号',
       dataIndex: 'name',
       key: 'name',
-      width: 50,
+      width: '5%',
       render: (text: string, record: any, index: number) => {
         return <span>{index + 1}</span>;
       },
@@ -143,31 +159,37 @@ export default function TableGroup(props: any) {
       title: '车牌号',
       dataIndex: 'vehicleNo',
       key: 'vehicleNo',
+      width: '10%',
     },
     {
       title: '预警开始时间',
       dataIndex: 'alarmStartTime',
       key: 'alarmStartTime',
+      width: '20%',
     },
     {
       title: '预警结束时间',
       dataIndex: 'createTime',
       key: 'createTime',
+      width: '20%',
     },
     {
       title: '预警类型',
       dataIndex: 'alarmType',
       key: 'alarmType',
+      width: '10%',
     },
     {
       title: '异常地点',
       dataIndex: 'address',
       key: 'address',
+      width: '20%',
     },
     {
       title: '预警内容',
       dataIndex: 'alarmContent',
       key: 'alarmContent',
+      width: '10%',
     },
     // {
     //   title: '处理状态',
@@ -178,6 +200,7 @@ export default function TableGroup(props: any) {
       title: '操作',
       dataIndex: 'name',
       key: 'name',
+      width: '5%',
       render: (text: string, record: any) => {
         const webShareUrl = record.webShareUrl || '';
 
@@ -204,7 +227,7 @@ export default function TableGroup(props: any) {
       title: '序号',
       dataIndex: 'name',
       key: 'name',
-      width: 50,
+      width: '5%',
       render: (text: string, record: any, index: number) => {
         return <span>{index + 1}</span>;
       },
@@ -213,21 +236,25 @@ export default function TableGroup(props: any) {
       title: '车牌号',
       dataIndex: 'plate_number',
       key: 'plate_number',
+      width: '20%',
     },
     {
       title: '地点',
       dataIndex: 'address',
       key: 'address',
+      width: '30%',
     },
     {
       title: '上报时间',
       dataIndex: 'upload_time',
       key: 'upload_time',
+      width: '25%',
     },
     {
       title: '上报人',
       dataIndex: 'create_by',
       key: 'create_by',
+      width: '20%',
     },
     // {
     //   title: '操作',
@@ -242,6 +269,7 @@ export default function TableGroup(props: any) {
     //   },
     // },
   ];
+
   const handleGoDetail = (url: string) => {
     window.open(url);
   };
@@ -256,6 +284,7 @@ export default function TableGroup(props: any) {
     const params = {
       ...pageObj,
       plateNumber,
+      bizType: activeTab,
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
     };
@@ -268,6 +297,29 @@ export default function TableGroup(props: any) {
         setWarnDataSource([]);
         setWarnTotal(0);
         setLoading(false);
+        message.error(res.msg || '查询预警列表失败');
+      }
+    });
+  };
+  // 饲料运输单
+  const queryFeedTransportList = (pageObj: any) => {
+    setTransportLoading(true);
+    getFeedTransportList({
+      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
+      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      plateNumber,
+      bizType: activeTab,
+      ...pageObj,
+    }).then((res: any) => {
+      if (res.code === 200) {
+        setTransportDataSource(res.rows);
+        setTransportTotal(res.total);
+        setTransportLoading(false);
+      } else {
+        setTransportDataSource([]);
+        setTransportLoading(false);
+        setTransportTotal(0);
+        message.error(res.msg || '查询运输单列表失败');
       }
     });
   };
@@ -288,6 +340,7 @@ export default function TableGroup(props: any) {
         setTransportDataSource([]);
         setTransportLoading(false);
         setTransportTotal(0);
+        message.error(res.msg || '查询运输单列表失败');
       }
     });
   };
@@ -297,6 +350,8 @@ export default function TableGroup(props: any) {
     const params = {
       ...pageObj,
       plateNumber,
+      bizType: activeTab,
+
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
     };
@@ -309,21 +364,45 @@ export default function TableGroup(props: any) {
         setGpsDataSource([]);
         setGpsTotal(0);
         setGpsLoading(false);
+        message.error(res.msg || '查询GPS列表失败');
       }
     });
   };
   useEffect(() => {
-    if (!isOpenDatePanel || refreshFlag) {
-      handleSearchCar();
+    if (activeTab) {
+      if (!isOpenDatePanel || refreshFlag) {
+        // 切换了类型 需要初始化数据
+        if (previousActiveTab !== activeTab) {
+          setWarnPage({ ...DEFAULT_PAGE });
+          setTransportPage({ ...DEFAULT_PAGE });
+          setGpsPage({ ...DEFAULT_PAGE });
+          handleSearchCar(DEFAULT_PAGE);
+        } else {
+          // 只切换了日期、刷新
+          handleSearchCar();
+        }
+      }
     }
-  }, [refreshFlag, dateRange, isOpenDatePanel]);
-  const handleSearchCar = () => {
-    queryData(warnPage);
-    queryPigTransportList(transportPage);
-    queryPigCarUploadList(gpsPage);
+  }, [refreshFlag, dateRange, isOpenDatePanel, activeTab]);
+  const handleSearchCar = (page?: any) => {
+    queryData(page || warnPage);
+    if (activeTab === '猪只') {
+      queryPigTransportList(page || transportPage);
+    } else if (activeTab === '饲料') {
+      queryFeedTransportList(page || transportPage);
+    }
+    queryPigCarUploadList(page || gpsPage);
   };
   const handleOnchange = (e: any) => {
     setPlateNumber(e.target.value);
+  };
+  const locale = {
+    emptyText: (
+      <div className={styles.emptyWarp}>
+        <img src={`${IMAGE_PATH}/screen/nodata.png`} />
+        <div>暂无记录</div>
+      </div>
+    ),
   };
   return (
     <div className={styles.dataSummaryBottomWarp}>
@@ -333,7 +412,12 @@ export default function TableGroup(props: any) {
           className={styles.searchInput}
           onChange={handleOnchange}
         />
-        <SearchOutlined className={styles.searchBtn} onClick={handleSearchCar} />
+        <SearchOutlined
+          className={styles.searchBtn}
+          onClick={() => {
+            handleSearchCar(DEFAULT_PAGE);
+          }}
+        />
       </div>
       <div className={styles.tableHeader}>
         <div>运输单</div>
@@ -348,6 +432,7 @@ export default function TableGroup(props: any) {
         size="small"
         bordered
         loading={transportLoading}
+        locale={locale}
         pagination={{
           total: transportTotal,
           current: transportPage.pageNum,
@@ -360,10 +445,17 @@ export default function TableGroup(props: any) {
               pageNum: page,
               pageSize: pageSize,
             });
-            queryPigTransportList({
-              pageNum: page,
-              pageSize: pageSize,
-            });
+            if (activeTab === '猪只') {
+              queryPigTransportList({
+                pageNum: page,
+                pageSize: pageSize,
+              });
+            } else if (activeTab === '饲料') {
+              queryFeedTransportList({
+                pageNum: page,
+                pageSize: pageSize,
+              });
+            }
           },
         }}
       />
@@ -375,6 +467,7 @@ export default function TableGroup(props: any) {
         size="small"
         bordered
         loading={loading}
+        locale={locale}
         pagination={{
           total: warnTotal,
           current: warnPage.pageNum,
@@ -401,6 +494,7 @@ export default function TableGroup(props: any) {
         size="small"
         bordered
         loading={gpsLoading}
+        locale={locale}
         pagination={{
           total: gpsTotal,
           current: gpsPage.pageNum,

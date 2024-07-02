@@ -25,7 +25,7 @@ export default function CarToolTipBox(props: any) {
   const new_naviagtionMileage = naviagtionMileage ? naviagtionMileage.toFixed(2) : '暂无';
   const new_settleMileage = settleMileage ? Number(settleMileage).toFixed(2) : '暂无';
   const new_weight = weight ? weight.toFixed(2) : '暂无';
-  const new_deliveryDate = deliveryDate ? moment(deliveryDate).format('YYYY/MM/DD HH:mm') : '';
+  const new_deliveryDate = deliveryDate ? moment(deliveryDate).format('YYYY-MM-DD HH:mm') : '';
 
   const endPointList = [endPoint];
   //   生成一个长度为5的数组
@@ -36,9 +36,13 @@ export default function CarToolTipBox(props: any) {
     });
   };
   const handleGoDetail = () => {
-    openNewRoute(
-      `/#/logistics/transportOrder/transportOrderDetail?transportOrderNo=${transportOrderNo}&from=transportOrder`,
-    );
+    if (orderTypeDesc === '食品') {
+      openNewRoute(`/#/logistics/coldTransportOrder/list?salesOrderNo=${transportOrderNo}`);
+    } else {
+      openNewRoute(
+        `/#/logistics/transportOrder/transportOrderDetail?transportOrderNo=${transportOrderNo}&from=transportOrder`,
+      );
+    }
   };
 
   return (
@@ -47,7 +51,7 @@ export default function CarToolTipBox(props: any) {
       style={{ left: carToolXY.left, top: carToolXY.top }}
       onMouseLeave={onMouseLeave}
     >
-      <div className={styles.carToolBoxTag}>{gpsAlarm}</div>
+      {gpsAlarm ? <div className={styles.carToolBoxTag}>{gpsAlarm}</div> : ''}
       <div className={styles.carToolBoxHeader}>
         <div className={styles.carToolBoxHeaderLine}></div>
         <div className={styles.carToolBoxHeaderText}>
@@ -66,7 +70,7 @@ export default function CarToolTipBox(props: any) {
             {endPointList.map((item) => {
               return (
                 <div>
-                  <img src={`${IMAGE_PATH}/screen/point.png`} />
+                  <img src={`${IMAGE_PATH}/screen/point.png`} className={styles.localImg} />
                   <span>{item}</span>
                 </div>
               );
@@ -108,7 +112,9 @@ export default function CarToolTipBox(props: any) {
           <div>
             <i></i>
             <span>承运商：</span>
-            <span className={styles.listValue} title={carrierName}>{carrierName}</span>
+            <span className={styles.listValue} title={carrierName}>
+              {carrierName}
+            </span>
           </div>
           <div>
             <i></i>
@@ -127,10 +133,8 @@ export default function CarToolTipBox(props: any) {
           </div>
           <div>
             <i></i>
-            <span>货物/重量：</span>
-            <span className={styles.listValue}>
-              {orderTypeDesc}/{new_weight}
-            </span>
+            <span>货物总重(吨)：</span>
+            <span className={styles.listValue}>{new_weight}</span>
           </div>
           <div>
             <i></i>

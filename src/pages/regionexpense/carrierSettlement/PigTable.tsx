@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2024-03-07 13:26:04
+ * @LastEditTime: 2024-06-28 15:59:52
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import type { InputRef } from 'antd';
@@ -606,6 +606,13 @@ function PigTable(props: any, ref: any) {
   };
   // 上传sap核对完成
   const handleSapSubmit = (record: any) => {
+    // if (selectedRows.length) {
+    //   const isSapUser = selectedRows.filter((it) => !it.sapPersonCode).length > 0;
+    //   if (isSapUser) {
+    //     message.warning('请联系管理员给数据添加责任人');
+    //     return;
+    //   }
+    // }
     setLoading(true);
     const params = getSubmitParams(record);
     carrierPigSapSubmit({ ...params })
@@ -2304,6 +2311,26 @@ function PigTable(props: any, ref: any) {
     //   hideInTable: true, //不出现在表格列中
     // },
     {
+      title: '责任人',
+      dataIndex: 'sapPerson',
+      key: 'sapPerson',
+      width: 100,
+      align: align,
+      search: false,
+      hideInTable: hideColumns(displayColumns, 'sapPerson'),
+      render: (text: any, record: any) => {
+        const { sapPerson, sapPersonCode } = record;
+        if (sapPerson) {
+          return (
+            <>
+              {sapPerson}({sapPersonCode})
+            </>
+          );
+        }
+        return '';
+      },
+    },
+    {
       title: '操作',
       dataIndex: 'action',
       key: 'action',
@@ -2768,7 +2795,6 @@ function PigTable(props: any, ref: any) {
             targetKeys={targetKeys}
             onTransferChange={onTransferChange}
             selectedRowKeys={selectedRowKeys}
-
           />,
         ]}
         rowKey="id"

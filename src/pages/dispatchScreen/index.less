@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2024-06-07 15:51:50
- * @LastEditTime: 2024-06-18 17:33:48
+ * @LastEditTime: 2024-07-01 15:58:06
  */
 /*
  * @fileTile: 
@@ -74,7 +74,11 @@
       .px2vh(top, 35);
       .px2vw(left, 20);
       .currentDate {
-        .px2font(16);
+        .nickName{
+          .px2font(16);
+
+        }
+      
       }
       .leftWarpDate {
         .px2vw(margin-left, 20);
@@ -224,7 +228,7 @@
         left: 0;
         z-index: 2;
       }
-    
+
       // background: #fff;
       .contentTop {
         position: absolute;
@@ -244,7 +248,34 @@
         .px2vw(left, 350);
         .px2vw(right, 0);
       }
-    
+      .switchMapWarp {
+        position: absolute;
+        z-index: 20;
+        width: 80px;
+        height: 33px;
+        color: #0fc2ff;
+        line-height: 33px;
+        text-align: center;
+        border: 1px solid #0fc2ff;
+        border-radius: 4px;
+        cursor: pointer;
+        .px2vw(right, 490);
+        .px2vh(top, 110);
+      }
+      .switchMapWarpR {
+        position: absolute;
+        z-index: 20;
+        width: 80px;
+        height: 33px;
+        color: #0fc2ff;
+        line-height: 33px;
+        text-align: center;
+        border: 1px solid #0fc2ff;
+        border-radius: 4px;
+        cursor: pointer;
+        .px2vw(right, 20);
+        .px2vh(top, 110);
+      }
 
       .contentBottomIcon {
         position: absolute;

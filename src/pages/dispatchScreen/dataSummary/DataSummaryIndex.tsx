@@ -3,12 +3,12 @@
  * @Description:业务数据汇总
  * @Autor: zsf
  * @Date: 2024-06-14 09:30:46
- * @LastEditTime: 2024-06-26 09:23:51
+ * @LastEditTime: 2024-07-02 11:29:39
  */
 import React, { useState } from 'react';
 import styles from './dataSummary.less';
 import { ReloadOutlined } from '@ant-design/icons';
-import { Space, DatePicker } from 'antd';
+import { Space, DatePicker, message } from 'antd';
 import { DATE_RANGE, IMAGE_PATH } from '@/utils/common';
 import { getMomentDate } from '@/utils/utils';
 import moment from 'moment';
@@ -25,15 +25,15 @@ const { RangePicker } = DatePicker;
 export const typeList = [
   {
     label: '猪只',
-    value: 'pig',
+    value: '猪只',
   },
   {
     label: '饲料',
-    value: 'feed',
+    value: '饲料',
   },
   {
     label: '食品',
-    value: 'food',
+    value: '食品',
   },
 ];
 export default function DataSummaryIndex(props: any) {
@@ -47,7 +47,7 @@ export default function DataSummaryIndex(props: any) {
   ]); //选择猪场
   const [isOpenDatePanel, setIsOpenDatePanel] = useState(false); //日期面板是否开启
   const [refreshFlag, setRefreshFlag] = useState(0); //刷新时间戳标记
-  const [activeTab, setActiveTab] = useState('pig'); //默认选中面板
+  const [activeTab, setActiveTab] = useState('猪只'); //默认选中面板
   const [showPigTransport, setShowPigTransport] = useState(false); //默认展示猪场运输
 
   // 切换日期
@@ -118,6 +118,10 @@ export default function DataSummaryIndex(props: any) {
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
+                  if (item.value !== '猪只') {
+                    message.warn('暂未开放，敬请期待');
+                    return;
+                  }
                   setActiveTab(item.value);
                 }}
               >
@@ -129,7 +133,8 @@ export default function DataSummaryIndex(props: any) {
       </div>
       <div className={styles.dataSummaryContent}>
         <div className={styles.dataSummaryTopWarp}>
-          <PigTransport />
+          {activeTab === '猪只' ? <PigTransport /> : <FeedTransport />}
+
           <div className={styles.rightWarp}>
             {showPigTransport ? (
               ''
@@ -151,9 +156,10 @@ export default function DataSummaryIndex(props: any) {
           </div>
         </div>
         <TableGroup
+          refreshFlag={refreshFlag}
           dateRange={dateRange}
           isOpenDatePanel={isOpenDatePanel}
-          refreshFlag={refreshFlag}
+          activeTab={activeTab}
         />
       </div>
     </div>

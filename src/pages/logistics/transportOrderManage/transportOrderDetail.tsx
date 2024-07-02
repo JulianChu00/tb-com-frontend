@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2024-01-23 11:06:48
+ * @LastEditTime: 2024-07-01 13:54:07
  */
 import { useState, useEffect } from 'react';
 import {
@@ -36,6 +36,7 @@ import {
   confirmOrderQueryRule,
   querySettleByTransportOrderNo,
   updateUnlockStatusToDo,
+  getSapResponsiblePerson,
 } from '@/services/Logistics';
 import { Loading } from '@/components/Loading';
 import AbnormalModal from '@/components/OrderDialog/AbnormalModal';
@@ -77,7 +78,7 @@ let fileArr = [];
 let saveReason: string;
 export default function TransportOrderDetail(props: object) {
   const userInfo = JSON.parse(sessionStorage.getItem('userInfo') || '{}');
-  const { userName } = userInfo;
+  const { userName, nickName } = userInfo;
   // 获取当前用户角色
   const userRoles = sessionStorage.getItem('userRoles');
   // 是否特殊角色-运输业务部调度专员 ysywbddzy-sz，ysywbddzy-sl
@@ -160,6 +161,10 @@ export default function TransportOrderDetail(props: object) {
           lossQuantity: lossQuantitySum,
           lackQuantity: lackQuantitySum,
           deathQuantity: deathQuantitySum,
+          sapPerson:   transportOrderInfo.status == '5' ||
+          transportOrderInfo.operationStatus == '2'?(transportOrderInfo.sapPerson?transportOrderInfo.sapPerson:''): nickName, //默认责任人是当前登录人
+          sapPersonCode: transportOrderInfo.status == '5' ||
+          transportOrderInfo.operationStatus == '2'?(transportOrderInfo.sapPersonCode?transportOrderInfo.sapPersonCode:''): userName,
         },
         mileageAndFeeInfo: {
           ...mileageAndFeeInfo,
@@ -363,6 +368,9 @@ export default function TransportOrderDetail(props: object) {
       if (!transportOrderInfo.costCenterCode) {
         return reject([false, '请选择成本中心']);
       }
+      // if (!transportOrderInfo.sapPersonCode) {
+      //   return reject([false, '请选择责任人']);
+      // }
       resolve(true);
     });
   };
@@ -550,7 +558,25 @@ export default function TransportOrderDetail(props: object) {
   const validateFn = async () => {
     try {
       const result = await validateData();
+      // 校验责任人是不是存在sap
+      const transportOrderInfo = orderDetail.transportOrderInfo;
+      const sapPerson = transportOrderInfo.sapPerson;
+      const isSapPerson = transportOrderInfo.isSapPerson; //是否选择过责任人
 
+      // 未手动选择责任人 需要校验（校验暂时去掉）
+      // if (!isSapPerson) {
+      //   let sapUserRes: any = await getSapResponsiblePerson({ keywords: sapPerson });
+      //   if (sapUserRes.code === 200) {
+      //     const sapUserData = sapUserRes.data;
+      //     if (sapUserData.length > 1) {
+      //       message.warn(`存在多个姓名为${sapPerson}的用户，请手动查询选择`);
+      //       return;
+      //     }
+      //   } else {
+      //     message.error('查询sap责任人失败，请手动查找');
+      //     return;
+      //   }
+      // }
       const params = orderDetail.transportOrderVehicle;
       const checkResult: any = await checkCarCarrierDriverBatch(params);
       if (checkResult.code == 500) {

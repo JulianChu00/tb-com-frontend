@@ -43,20 +43,37 @@ const pigTypeList = [
   },
 ];
 export default function CarFilterTag(props: any) {
-  const { handleFilterCarList } = props;
+  const { handleFilterCarList, isAmapVisible } = props;
   const [activeKey, setActiveKey] = useState('1');
   const [activePig, setActivePig] = useState('');
   const [showPigList, setShowPigList] = useState(false);
   const handleClick = (item: any) => {
     setActivePig(item.value);
-    handleFilterCarList(item.label,'goods_type');
+    handleFilterCarList(item.label, 'goods_type');
   };
   const handleSelect = (item: any) => {
     setActiveKey(item.value);
-    handleFilterCarList(item.label,'order_type');
+    handleFilterCarList(item.label, 'order_type');
+  };
+  const showBackground = (value: string) => {
+    let url = '';
+    if (isAmapVisible) {
+      if (activePig === value) {
+        url = `url(${IMAGE_PATH}/screen/icon_upAmap.png)`;
+      } else {
+        url = `url(${IMAGE_PATH}/screen/icon_downAmap.png)`;
+      }
+    } else {
+      if (activePig === value) {
+        url = `url(${IMAGE_PATH}/screen/icon_up.png)`;
+      } else {
+        url = `url(${IMAGE_PATH}/screen/icon_down.png)`;
+      }
+    }
+    return url;
   };
   return (
-    <div className={styles.carFilterTagWarp}>
+    <div className={isAmapVisible ? styles.carFilterTagWarpAmap : styles.carFilterTagWarp}>
       <div>
         {carTagList.map((item) => {
           return (
@@ -96,11 +113,7 @@ export default function CarFilterTag(props: any) {
                     handleClick(item);
                   }}
                   style={{
-                    backgroundImage:
-                      activePig === item.value
-                        ? `url(${IMAGE_PATH}/screen/icon_up.png)`
-                        : `url(${IMAGE_PATH}/screen/icon_down.png)`,
-                    color: activePig === item.value ? '#fff' : '#0FF7FF',
+                    backgroundImage: showBackground(item.value),
                   }}
                 >
                   {item.label}

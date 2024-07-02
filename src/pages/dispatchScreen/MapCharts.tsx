@@ -3,11 +3,13 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-06-25 14:59:08
+ * @LastEditTime: 2024-07-02 15:05:07
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
 import china from './China.json';
+import province from './Province.json';
+
 import * as echarts from 'echarts'; //全局引入 ，可按需引入
 import 'echarts/extension/bmap/bmap';
 import { IMAGE_PATH } from '@/utils/common';
@@ -42,30 +44,13 @@ import classNames from 'classnames';
 import WarnTable from './components/WarnTable';
 import { DownOutlined } from '@ant-design/icons';
 import AddressModal from './components/AddressModal';
+import AbnormalWarnModal from './components/AbnormalWarnModal';
 const Name_Space = 'globalDva';
 const ZOOM_LEVEL = 6;
-
-const geoCoordMap = {
-  安徽: [117.2461, 32.0361],
-  浙江: [120.498, 29.0918],
-  江西: [116.0156, 27.29],
-};
+const DEFAULT_CENTER = [112.2461, 32.0361];
 const visiualRight = '4%';
 const visiualBottom = '35%';
 
-const convertData = (data) => {
-  var res = [];
-  for (var i = 0; i < data.length; i++) {
-    var geoCoord = geoCoordMap[data[i].name];
-    if (geoCoord) {
-      res.push({
-        name: data[i].name,
-        value: geoCoord.concat(data[i].value),
-      });
-    }
-  }
-  return res;
-};
 let changeMapCharts: any = null;
 // const topNumber = 10000;
 
@@ -104,6 +89,10 @@ function MapCharts(props: any) {
   const [feedFactory, setFeedFactory] = useState([]); //饲料厂数据
   const [pigFactory, setPigFactory] = useState([]); //养殖场数据
   const [carList, setCarList] = useState([]); //地图车辆
+  const [isChinaMap, setIsChinaMap] = useState(false);
+  const [abnormalModalVisible, setAbnormalModalVisible] = useState(false); //异常告警弹窗
+  const [alarmList, setAlarmList] = useState([]); //异常告警数据
+
   const queryData = () => {
     const params = {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
@@ -212,7 +201,17 @@ function MapCharts(props: any) {
     option = new_option;
   };
   // 设置航线图
-
+  // 切换地图
+  const switchMap = (data: boolean) => {
+    if (data) {
+      echarts.registerMap('china', china);
+      myChart.resize();
+    } else {
+      echarts.registerMap('china', province);
+      myChart.resize();
+    }
+    setIsChinaMap(data);
+  };
   const setPigFactoryPoint = (dataList: any) => {
     const new_option = {
       ...option,
@@ -268,7 +267,7 @@ function MapCharts(props: any) {
             coordinateSystem: 'geo',
             symbolSize: 6,
             hoverAnimation: true,
-            zlevel: 1,
+            zlevel: 51,//高于plateNumberCircle
             itemStyle: {
               color: '#FF6B6B',
               opacity: 1, // 设置透明度为1（不透明）
@@ -503,7 +502,8 @@ function MapCharts(props: any) {
   useEffect(() => {
     if (!isOpenDatePanel) {
       myChart = echarts.init(chartRef.current);
-      echarts.registerMap('china', china);
+      const mapData = isChinaMap ? china : province;
+      echarts.registerMap('china', mapData);
       initOption();
       myChart.setOption(option); //绘图
       queryData();
@@ -514,6 +514,34 @@ function MapCharts(props: any) {
         const provice = features.find((item) => {
           return item.properties.name === name;
         });
+        if (params.seriesName === 'cheliang') {
+          const alarmList = params?.data?.alarmList || [];
+          const driver_name = params?.data?.driver_name || [];
+          const plate_number = params?.data?.plate_number || [];
+          const new_alarmList = alarmList.map((item) => {
+            return {
+              ...item,
+              driver_name,
+              plate_number,
+            };
+          });
+          setAlarmList(new_alarmList);
+          setAbnormalModalVisible(true);
+        }
+        if (params.seriesName === 'plateNumberCircle') {
+          const name = params.data.name;
+          const proviceData = features.find((item) => {
+            return item.properties.name === name;
+          });
+          setIsShowMask(false); //层级放大 去掉遮罩层
+          setAMapParams({
+            zoom: 7,
+            center: proviceData.properties.cp,
+            coordinates: proviceData.geometry.coordinates,
+            name: proviceData.properties.name,
+          });
+          setIsAmapVisible(true);
+        }
         if (provice) {
           setIsShowMask(false); //层级放大 去掉遮罩层
           setAMapParams({
@@ -757,7 +785,7 @@ function MapCharts(props: any) {
           map: 'china',
           roam: true, //开启缩放和平移
           zoom: 2, //视角缩放比例
-          center: isManager ? [98.2461, 33.0361] : [110.2461, 32.0361],
+          center: DEFAULT_CENTER,
           label: {
             normal: {
               show: false,
@@ -871,12 +899,25 @@ function MapCharts(props: any) {
       upDateCarList(new_anbormalCarList);
     }
   };
+  const handleClickAbnormalCar=(data:any)=>{
+    setAlarmList(data);
+    setAbnormalModalVisible(true);
+  }
   const addressModalProps = {
     addressModalVisible,
     setAddressModalVisible,
   };
   return (
     <div className={styles.screenContentCenter}>
+      {abnormalModalVisible ? (
+        <AbnormalWarnModal
+          setAbnormalModalVisible={setAbnormalModalVisible}
+          alarmList={alarmList}
+          from="map"
+        />
+      ) : (
+        ''
+      )}
       {addressModalVisible ? <AddressModal {...addressModalProps} /> : ''}
       {isAmapVisible ? (
         <div className={styles.mapBackBtn} onClick={handleBack}>
@@ -895,6 +936,7 @@ function MapCharts(props: any) {
           pigFactory={pigFactory}
           dateRange={dateRange}
           carList={carList}
+          handleClickAbnormalCar={handleClickAbnormalCar}
         />
       ) : (
         ''
@@ -1008,7 +1050,21 @@ function MapCharts(props: any) {
           refreshFlag={refreshFlag}
         />
       )}
-
+      {isAmapVisible ? (
+        ''
+      ) : (
+        <div
+          className={classNames({
+            [styles.switchMapWarp]: isShowRight,
+            [styles.switchMapWarpR]: !isShowRight,
+          })}
+          onClick={() => {
+            switchMap(!isChinaMap);
+          }}
+        >
+          {isChinaMap ? '切换省份' : '切换全国'}
+        </div>
+      )}
       {/* 底部节点车辆数据 */}
       {isShowBottom ? (
         ''
