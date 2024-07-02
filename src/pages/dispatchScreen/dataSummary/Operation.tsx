@@ -3,7 +3,7 @@
  * @Description:实时运单数据
  * @Autor: zsf
  * @Date: 2024-04-22 13:56:51
- * @LastEditTime: 2024-06-21 11:09:13
+ * @LastEditTime: 2024-07-02 15:42:57
  */
 import React, { useRef, useState, useEffect } from 'react';
 import BoxHeader from '../components/BoxHeader';
@@ -153,12 +153,16 @@ export default function RealTimeWaybill(props: any) {
             loading={loading}
             sysOperSource={sysOperSource}
           />
-          <DataCont
-            dataList={dataList}
-            content1Dom={content1Dom}
-            loading={loading}
-            sysOperSource={sysOperSource}
-          />
+          {Array.isArray(dataList) && dataList.length > 8 ? (
+            <DataCont
+              dataList={dataList}
+              content1Dom={content1Dom}
+              loading={loading}
+              sysOperSource={sysOperSource}
+            />
+          ) : (
+            ''
+          )}
         </div>
       </div>
     </div>
