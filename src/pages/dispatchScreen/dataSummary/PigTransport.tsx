@@ -3,7 +3,7 @@
  * @Description: 猪只运输情况
  * @Autor: zsf
  * @Date: 2024-06-14 09:48:31
- * @LastEditTime: 2024-07-02 13:42:40
+ * @LastEditTime: 2024-07-02 15:18:55
  */
 import React, { useState, useEffect } from 'react';
 import styles from './dataSummary.less';
@@ -79,35 +79,38 @@ export default function PigTransport() {
         const data = res.data;
         //总车次
         const car_num = data.reduce((prev: any, next: any) => {
-          return prev + next.car_num || 0;
+          return prev + (next.car_num || 0);
+        }, 0);
+        //上月总车次
+        const car_num_m = data.reduce((prev: any, next: any) => {
+          return prev + (next.car_num_m || 0);
         }, 0);
         // 总头数
         const goods_num = data.reduce((prev: any, next: any) => {
-          return prev + next.goods_num || 0;
+          return prev + (next.goods_num || 0);
+        }, 0);
+        // 总头数-上月
+        const goods_num_m = data.reduce((prev: any, next: any) => {
+          return prev + (next.goods_num_m || 0);
         }, 0);
         // 满载率
         const load_radio = data.reduce((prev: any, next: any) => {
           return prev + next.load_radio || 0;
         }, 0);
-        // 平均头数
-        const avg_num =
-          data.reduce((prev: any, next: any) => {
-            return prev + next.avg_num || 0;
-          }, 0) / data.length;
-        // 平均头数-上月
-        const avg_num_m =
-          data.reduce((prev: any, next: any) => {
-            return prev + next.avg_num_m || 0;
-          }, 0) / data.length;
+        // 平均头数=总头数/车次
+        // 本月平均头数
+        const avg_num = car_num ? (goods_num / car_num).toFixed(2) : 0;
+        // 平均头数_上月=总头数/车次()上月
+        const avg_num_m = car_num_m ? (goods_num_m / car_num_m).toFixed(2) : 0;
         // 环比
-        const radio_m = avg_num_m ? (((avg_num - avg_num_m) / avg_num_m) * 100).toFixed(2) : 0;
+        const radio_m = avg_num_m ? (((Number(avg_num) - Number(avg_num_m)) / Number(avg_num_m)) * 100).toFixed(2) : 0;
         const totalData = {
           goods_type: '合计',
           car_num, //车次
           goods_num, //总头数
           load_radio: '-',
-          avg_num: avg_num.toFixed(2),
-          avg_num_m: avg_num_m.toFixed(2), //上期
+          avg_num,
+          avg_num_m, //上期
           radio_m,
         };
         const dataList = [...data, totalData];
@@ -117,6 +120,7 @@ export default function PigTransport() {
           handleSelect(dataList[0], month);
         } else {
           setDataList([]);
+          setDataSource([]);
         }
         setLoading(false);
       } else {
@@ -146,25 +150,28 @@ export default function PigTransport() {
         const goods_num = data.reduce((prev: any, next: any) => {
           return prev + (next.goods_num || 0);
         }, 0);
-
-        const avg_num = data.reduce((prev: any, next: any) => {
-          return prev + (next.avg_num || 0);
+        //总车次
+        const car_num_m = data.reduce((prev: any, next: any) => {
+          return prev + (next.car_num_m || 0);
         }, 0);
-        const avg_num_m = data.reduce((prev: any, next: any) => {
-          return prev + (next.avg_num_m || 0);
+        //总车次
+        const goods_num_m = data.reduce((prev: any, next: any) => {
+          return prev + (next.goods_num_m || 0);
         }, 0);
+        const avg_num = car_num ? (goods_num / car_num).toFixed(2) : 0;
+        const avg_num_m = car_num_m ? (goods_num_m / car_num_m).toFixed(2) : 0;
         // 满载率
         const load_radio = data.reduce((prev: any, next: any) => {
           return prev + (next.load_radio || 0);
         }, 0);
-        const radio_m = avg_num_m ? ((avg_num - avg_num_m) / avg_num_m).toFixed(2) : 0;
+        const radio_m = avg_num_m ? (((Number(avg_num) - Number(avg_num_m)) / Number(avg_num_m)) * 100).toFixed(2) : 0;
         const totalData = {
           loading_farm: '合计',
           car_num,
           load_radio: '-',
           goods_num,
-          avg_num: avg_num.toFixed(2),
-          avg_num_m: avg_num_m.toFixed(2),
+          avg_num,
+          avg_num_m,
           radio_m,
         };
         // data按照car_num升序排列
@@ -175,7 +182,9 @@ export default function PigTransport() {
         setDataSource(dataList);
         setLoading(false);
       } else {
+        setDataSource([]);
         setLoading(false);
+        
       }
     });
   };
