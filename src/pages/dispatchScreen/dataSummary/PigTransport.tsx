@@ -3,7 +3,7 @@
  * @Description: 猪只运输情况
  * @Autor: zsf
  * @Date: 2024-06-14 09:48:31
- * @LastEditTime: 2024-07-02 14:27:37
+ * @LastEditTime: 2024-07-02 15:18:55
  */
 import React, { useState, useEffect } from 'react';
 import styles from './dataSummary.less';
@@ -182,7 +182,9 @@ export default function PigTransport() {
         setDataSource(dataList);
         setLoading(false);
       } else {
+        setDataSource([]);
         setLoading(false);
+        
       }
     });
   };
