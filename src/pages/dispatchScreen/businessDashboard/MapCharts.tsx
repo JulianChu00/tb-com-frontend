@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-07-01 15:16:55
+ * @LastEditTime: 2024-07-02 08:53:30
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -264,8 +264,8 @@ function MapCharts(props: any) {
         carListData = initCarListData;
         return;
       }
-      const data = initCarListData.filter((item: any) => type.indexOf(item.order_type) > -1);
-      setCarListPoint(data, { type, name });
+      const data = initCarListData.filter((item: any) => type.indexOf(item[name]) > -1);
+      setCarListPoint(data);
       carListData = data;
     }
   };
@@ -420,12 +420,8 @@ function MapCharts(props: any) {
     myChart.resize();
   };
   //地图车辆-车牌号显示
-  const setCarListPoint = (dataArr: any, obj?: any) => {
+  const setCarListPoint = (dataArr: any) => {
     let dataList = dataArr;
-    if (obj && obj.name && obj.name === 'goods_type') {
-      const data = carListData.filter((item: any) => obj.type.indexOf(item.goods_type) > -1);
-      dataList = data;
-    }
     // 将dataList按照region_province分组生成新的数组
     const groupedData = dataList.reduce((acc: any, curr: any) => {
       const region = curr.region_province;

@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-07-01 13:22:37
+ * @LastEditTime: 2024-07-02 08:39:49
  */
 import env from './env';
 import dingEnv from './dingEnv';
@@ -3706,6 +3706,12 @@ export const coldTransportDisplayColumnsKH = [
     exportTitle: '客户姓名(卸货顺序由下至上)',
   },
   {
+    key: 'sapAddress',
+    title: '送货地址',
+    description: '',
+    exportTitle: '送货地址',
+  },
+  {
     key: 'goodsList',
     title: '货物信息',
     description: '',
@@ -3835,6 +3841,8 @@ export const coldTransportDisplayColumnsZC = [
     description: '',
     exportTitle: '销售单信息',
   },
+ 
+  
   {
     key: 'deliveryDate',
     title: '到货时间',
