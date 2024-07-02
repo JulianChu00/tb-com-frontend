@@ -3,7 +3,7 @@
  * @Description: 猪只运输情况
  * @Autor: zsf
  * @Date: 2024-06-14 09:48:31
- * @LastEditTime: 2024-07-02 09:34:13
+ * @LastEditTime: 2024-07-02 13:42:40
  */
 import React, { useState, useEffect } from 'react';
 import styles from './dataSummary.less';
@@ -14,6 +14,9 @@ import { getMomentDate } from '@/utils/utils';
 import moment from 'moment';
 import { getPigTransportMonthStatistics, getPigTransportMonthByGoodsType } from '@/services/Screen';
 import { Loading } from '@/components/Loading';
+import CustomIcon from '@/utils/CustomIcon';
+import e from 'express';
+
 interface DataType {
   avg_num: number;
   avg_num_m: number;
@@ -65,6 +68,7 @@ export default function PigTransport() {
   const [loading, setLoading] = useState(true);
   const [dataList, setDataList] = useState<DataType[]>([]); //主表格数据
   const [dataSource, setDataSource] = useState<any[]>([]); //子表格数据
+  const [sortBy, setSortBy] = useState('ASC'); //子表格数据排序
   const queryPigTransportMonthStatistics = (month: any) => {
     setLoading(true);
     getPigTransportMonthStatistics({
@@ -96,14 +100,14 @@ export default function PigTransport() {
             return prev + next.avg_num_m || 0;
           }, 0) / data.length;
         // 环比
-        const radio_m = ((avg_num - avg_num_m) / avg_num_m).toFixed(2);
+        const radio_m = avg_num_m ? (((avg_num - avg_num_m) / avg_num_m) * 100).toFixed(2) : 0;
         const totalData = {
           goods_type: '合计',
           car_num, //车次
           goods_num, //总头数
-          load_radio: (load_radio / data.length).toFixed(2),
-          avg_num: (avg_num / data.length).toFixed(2),
-          avg_num_m: (avg_num_m / data.length).toFixed(2),
+          load_radio: '-',
+          avg_num: avg_num.toFixed(2),
+          avg_num_m: avg_num_m.toFixed(2), //上期
           radio_m,
         };
         const dataList = [...data, totalData];
@@ -136,34 +140,38 @@ export default function PigTransport() {
         const data = res.data;
         //总车次
         const car_num = data.reduce((prev: any, next: any) => {
-          return prev + next.car_num || 0;
+          return prev + (next.car_num || 0);
         }, 0);
         //总车次
         const goods_num = data.reduce((prev: any, next: any) => {
-          return prev + next.goods_num || 0;
+          return prev + (next.goods_num || 0);
         }, 0);
 
         const avg_num = data.reduce((prev: any, next: any) => {
-          return prev + next.avg_num || 0;
+          return prev + (next.avg_num || 0);
         }, 0);
         const avg_num_m = data.reduce((prev: any, next: any) => {
-          return prev + next.avg_num_m || 0;
+          return prev + (next.avg_num_m || 0);
         }, 0);
         // 满载率
         const load_radio = data.reduce((prev: any, next: any) => {
-          return prev + next.load_radio || 0;
+          return prev + (next.load_radio || 0);
         }, 0);
-        const radio_m = avg_num_m?((avg_num - avg_num_m) / avg_num_m).toFixed(2):0;
+        const radio_m = avg_num_m ? ((avg_num - avg_num_m) / avg_num_m).toFixed(2) : 0;
         const totalData = {
           loading_farm: '合计',
           car_num,
-          load_radio: (load_radio / data.length).toFixed(2),
+          load_radio: '-',
           goods_num,
-          avg_num: (avg_num / data.length).toFixed(2),
-          avg_num_m: (avg_num_m / data.length).toFixed(2),
+          avg_num: avg_num.toFixed(2),
+          avg_num_m: avg_num_m.toFixed(2),
           radio_m,
         };
-        const dataList = [...data, totalData];
+        // data按照car_num升序排列
+        const new_data = data.sort((a: any, b: any) => {
+          return a.car_num - b.car_num;
+        });
+        const dataList = [...new_data, totalData];
         setDataSource(dataList);
         setLoading(false);
       } else {
@@ -175,6 +183,26 @@ export default function PigTransport() {
   const handleChangeDate = (date: any, dateString: any) => {
     setDateRange(dateString);
     queryPigTransportMonthStatistics(dateString);
+  };
+  const handleSort = () => {
+    const value = sortBy === 'ASC' ? 'DESC' : 'ASC';
+    setSortBy(value);
+    let new_dataSource = dataSource.filter((item) => item.loading_farm !== '合计');
+    const total_data = dataSource.find((item) => item.loading_farm === '合计');
+    let new_data = new_dataSource;
+    if (value === 'ASC') {
+      // data按照car_num升序排列
+      new_data = new_dataSource.sort((a: any, b: any) => {
+        return a.car_num - b.car_num;
+      });
+    } else {
+      // data按照car_num降序排列
+      new_data = new_dataSource.sort((a: any, b: any) => {
+        return b.car_num - a.car_num;
+      });
+    }
+    const dataList = [...new_data, total_data];
+    setDataSource(dataList);
   };
   return (
     <div className={styles.pigTransportWarp}>
@@ -230,7 +258,7 @@ export default function PigTransport() {
                 {dataList.map((item) => {
                   return (
                     <div
-                    key={item.goods_type}
+                      key={item.goods_type}
                       className={classNames({
                         [styles.tableTr]: true,
                         [styles.tableTrActive]: currentKey === item.goods_type,
@@ -258,14 +286,25 @@ export default function PigTransport() {
                       >
                         {item.car_num}
                       </div>
-                      <div
-                        className={styles.tableTd}
-                        style={{ width: '15%' }}
-                        title={`${item.load_radio} ${item.load_radio ? '%' : ''}`}
-                      >
-                        {item.load_radio}
-                        {item.load_radio ? '%' : ''}
-                      </div>
+                      {item.goods_type === '合计' ? (
+                        <div
+                          className={styles.tableTd}
+                          style={{ width: '15%' }}
+                          title={`${item.load_radio} ${item.load_radio ? '%' : ''}`}
+                        >
+                          -
+                        </div>
+                      ) : (
+                        <div
+                          className={styles.tableTd}
+                          style={{ width: '15%' }}
+                          title={`${item.load_radio} ${item.load_radio ? '%' : ''}`}
+                        >
+                          {item.load_radio}
+                          {item.load_radio ? '%' : ''}
+                        </div>
+                      )}
+
                       <div
                         className={styles.tableTd}
                         style={{ width: '15%' }}
@@ -276,16 +315,16 @@ export default function PigTransport() {
                       <div
                         className={styles.tableTd}
                         style={{ width: '15%' }}
-                        title={item.avg_num_m ? item.avg_num_m.toString() : ''}
+                        title={item.avg_num ? item.avg_num.toString() : ''}
                       >
-                        {item.avg_num_m}
+                        {item.avg_num}
                       </div>
                       <div
                         className={styles.tableTd}
                         style={{ width: '15%' }}
-                        title={item.avg_num ? item.avg_num.toString() : ''}
+                        title={item.avg_num_m ? item.avg_num_m.toString() : ''}
                       >
-                        {item.avg_num}
+                        {item.avg_num_m}
                       </div>
                       <div
                         className={styles.tableTd}
@@ -323,8 +362,16 @@ export default function PigTransport() {
               <div className={styles.theadTd} style={{ width: '22%' }}>
                 装车地点
               </div>
-              <div className={styles.theadTd} style={{ width: '10%' }}>
+              <div
+                className={styles.theadTd}
+                style={{ width: '10%', cursor: 'pointer' }}
+                onClick={handleSort}
+              >
                 车次
+                <CustomIcon
+                  type="icon-a-lujing1"
+                  style={{ transform: sortBy === 'DESC' ? 'scaleY(-1)' : '' }}
+                />
               </div>
               <div className={styles.theadTd} style={{ width: '10%' }}>
                 满载率
@@ -339,7 +386,7 @@ export default function PigTransport() {
                   <div style={{ width: '30%' }}>
                     {moment(dateRange).subtract(1, 'M').format('MM')}月
                   </div>
-                  <div style={{ width: '40%' }}>同比</div>
+                  <div style={{ width: '40%' }}>环比</div>
                 </div>
               </div>
             </div>
@@ -348,7 +395,7 @@ export default function PigTransport() {
                 {dataSource.map((item, index) => {
                   return (
                     <div
-                    key={item.loading_farm}
+                      key={item.loading_farm}
                       className={styles.tableTr}
                       style={{ color: item.loading_farm === '合计' ? '#00F6FF' : '#fff' }}
                     >
@@ -368,14 +415,25 @@ export default function PigTransport() {
                       <div className={styles.tableTd} style={{ width: '10%' }} title={item.car_num}>
                         {item.car_num}
                       </div>
-                      <div
-                        className={styles.tableTd}
-                        style={{ width: '10%' }}
-                        title={`${item.load_radio}${item.load_radio ? '%' : ''}`}
-                      >
-                        {item.load_radio}
-                        {item.load_radio ? '%' : ''}
-                      </div>
+                      {item.loading_farm === '合计' ? (
+                        <div
+                          className={styles.tableTd}
+                          style={{ width: '10%' }}
+                          title={`${item.load_radio}${item.load_radio ? '%' : ''}`}
+                        >
+                          -
+                        </div>
+                      ) : (
+                        <div
+                          className={styles.tableTd}
+                          style={{ width: '10%' }}
+                          title={`${item.load_radio}${item.load_radio ? '%' : ''}`}
+                        >
+                          {item.load_radio}
+                          {item.load_radio ? '%' : ''}
+                        </div>
+                      )}
+
                       <div
                         className={`${styles.tableTd}`}
                         style={{ width: '14%' }}
@@ -386,16 +444,16 @@ export default function PigTransport() {
                       <div
                         className={`${styles.tableTd}`}
                         style={{ width: '10.8%' }}
-                        title={item.avg_num_m}
+                        title={item.avg_num}
                       >
-                        {item.avg_num_m}
+                        {item.avg_num}
                       </div>
                       <div
                         className={`${styles.tableTd}`}
                         style={{ width: '10.8%' }}
-                        title={item.avg_num}
+                        title={item.avg_num_m}
                       >
-                        {item.avg_num}
+                        {item.avg_num_m}
                       </div>
                       <div
                         className={`${styles.tableTd}`}

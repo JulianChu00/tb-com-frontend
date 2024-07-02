@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-07-01 10:04:10
+ * @LastEditTime: 2024-07-02 11:52:42
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -237,6 +237,7 @@ function MapCharts(props: any) {
     option = new_option;
   };
   const setAbnormalCarPoint = (dataList: any) => {
+    console.log(dataList,'dataList')
     const carSeries = option.series.filter((it) => it.name === 'cheliang');
     let new_option = [];
     if (carSeries.length) {

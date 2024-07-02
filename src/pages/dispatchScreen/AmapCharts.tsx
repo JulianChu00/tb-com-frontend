@@ -374,23 +374,6 @@ function AmapCharts(props: any) {
           data: anbormalCarList,
         },
         {
-          name: '车辆轨迹',
-          type: 'lines',
-          coordinateSystem: 'amap',
-          zlevel: 6,
-          polyline: true,
-          lineStyle: {
-            type: 'solid',
-            width: 5,
-            opacity: 1,
-            curveness: 0,
-            orient: 'horizontal',
-            color: '#52FF86',
-          },
-          show: true,
-          data: amapRouteSeries,
-        },
-        {
           name: '省份',
           type: 'lines',
           coordinateSystem: 'amap',
@@ -407,6 +390,23 @@ function AmapCharts(props: any) {
           data: showProviceData(),
         },
         {
+          name: '车辆轨迹',
+          type: 'lines',
+          coordinateSystem: 'amap',
+          zlevel: 8,
+          polyline: true,
+          lineStyle: {
+            type: 'solid',
+            width: 5,
+            opacity: 1,
+            curveness: 0,
+            orient: 'horizontal',
+            color: '#52FF86',
+          },
+          show: true,
+          data: amapRouteSeries,
+        },
+        {
           name: '起点',
           type: 'scatter', //可以用来添加车辆、猪只坐标点
           coordinateSystem: 'amap',
@@ -414,7 +414,7 @@ function AmapCharts(props: any) {
           symbolSize: [30, 35], // 散点大小
           symbolOffset: [0, '-50%'],
           hoverAnimation: true,
-          zlevel: 7,
+          zlevel: 9,
           itemStyle: {
             opacity: 1, // 设置透明度为1（不透明）
           },
@@ -447,7 +447,7 @@ function AmapCharts(props: any) {
           symbolSize: [30, 35], // 散点大小
           symbolOffset: [0, '-50%'],
           hoverAnimation: true,
-          zlevel: 7,
+          zlevel: 9,
           itemStyle: {
             opacity: 1, // 设置透明度为1（不透明）
           },
@@ -498,7 +498,7 @@ function AmapCharts(props: any) {
             opacity: 1,
             curveness: 0,
             orient: 'horizontal',
-            color: '#00AEFF',
+            color: '#0084ff',
           },
           show: true,
           data: Array.isArray(truckPlanData) ? truckPlanData : [],
@@ -510,7 +510,7 @@ function AmapCharts(props: any) {
           symbol: `image://${IMAGE_PATH}/screen/marker.png`, // 自定义散点样式
           symbolSize: [30, 30], // 散点大小
           hoverAnimation: true,
-          zlevel: 1,
+          zlevel: 9,
           itemStyle: {
             opacity: 1, // 设置透明度为1（不透明）
           },

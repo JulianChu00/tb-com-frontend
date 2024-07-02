@@ -3,7 +3,7 @@
  * @Description:业务数据汇总
  * @Autor: zsf
  * @Date: 2024-06-14 09:30:46
- * @LastEditTime: 2024-07-02 10:17:59
+ * @LastEditTime: 2024-07-02 11:29:39
  */
 import React, { useState } from 'react';
 import styles from './dataSummary.less';
@@ -82,7 +82,6 @@ export default function DataSummaryIndex(props: any) {
         {/* 头部左边 日期筛选 */}
         <div className={styles.headerLeftWarp}>
           <Space className={styles.currentDate}>
-            <span className={styles.nickName}>{currentUser.nickName}</span>
             <span>{currentUser.roles[0].roleName}</span>
           </Space>
           <div className={styles.leftWarpDate} id="rangePicker">
@@ -157,9 +156,9 @@ export default function DataSummaryIndex(props: any) {
           </div>
         </div>
         <TableGroup
+          refreshFlag={refreshFlag}
           dateRange={dateRange}
           isOpenDatePanel={isOpenDatePanel}
-          refreshFlag={refreshFlag}
           activeTab={activeTab}
         />
       </div>
