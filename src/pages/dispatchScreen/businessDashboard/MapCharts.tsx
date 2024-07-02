@@ -719,7 +719,7 @@ function MapCharts(props: any) {
 
       unsubscribe(searchCarRoute);
       searchCarRoute = useSubscribe('searchCarRoute', function (msg: any, result: any) {
-        const routeData = result.routeData.data || [];
+        const routeData = result.routeData || [];
         const carData = result.carData.data || [];
         const truckPlanData = result.truckPlanData || [];
         const speedRouteList = result.speedRouteList || [];

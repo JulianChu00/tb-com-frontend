@@ -41,7 +41,7 @@ function AmapCharts(props: any) {
     truckPlanData,
     speedRouteList,
     stopPointData,
-    handleClickAbnormalCar
+    handleClickAbnormalCar,
   } = props;
   const [carToolXY, setCarToolXY] = useState({
     left: 0,
@@ -153,7 +153,7 @@ function AmapCharts(props: any) {
       // tipHtml = vehicleTooltip(params);
       tipHtml = '';
     } else if (componentSubType === 'lines') {
-      if (seriesName === '车辆轨迹') {
+      if (seriesName === '车辆轨迹' || seriesName === '导航路线') {
         // 鼠标经过车辆轨迹线
         tipHtml = trackTooltip(params);
       }
@@ -259,6 +259,58 @@ function AmapCharts(props: any) {
     chartInstance.current?.setOption({
       ...option,
     }); //绘图
+  };
+  // 获取起点
+  const getStartPoint = () => {
+    let startPoint = '';
+    let startPointCoords = [];
+    if (Array.isArray(truckPlanData) && truckPlanData.length) {
+      startPoint = truckPlanData[0].startPoint;
+      startPointCoords = [
+        {
+          name: '起点',
+          value: truckPlanData[0].coords[0],
+        },
+      ];
+    } else if (Array.isArray(amapRouteSeries) && amapRouteSeries.length) {
+      startPoint = amapRouteSeries[0].startPoint;
+      startPointCoords = [
+        {
+          name: '起点',
+          value: amapRouteSeries[0].coords[0],
+        },
+      ];
+    }
+    return {
+      startPoint,
+      startPointCoords,
+    };
+  };
+  // 获取终点
+  const getEndPoint = () => {
+    let endPoint = '';
+    let endPointCoords = [];
+    if (Array.isArray(truckPlanData) && truckPlanData.length) {
+      endPoint = truckPlanData[0].endPoint;
+      endPointCoords = [
+        {
+          name: '起点',
+          value: truckPlanData[truckPlanData.length - 1].coords[0],
+        },
+      ];
+    } else if (Array.isArray(amapRouteSeries) && amapRouteSeries.length) {
+      endPoint = amapRouteSeries[0].endPoint;
+      endPointCoords = [
+        {
+          name: '起点',
+          value: amapRouteSeries[amapRouteSeries.length - 1].coords[0],
+        },
+      ];
+    }
+    return {
+      endPoint,
+      endPointCoords,
+    };
   };
   const initMap = () => {
     // 拥堵路段线段
@@ -425,23 +477,13 @@ function AmapCharts(props: any) {
           label: {
             show: true,
             formatter: (p) => {
-              return Array.isArray(amapRouteSeries) && amapRouteSeries.length
-                ? `${amapRouteSeries[0].startPoint}`
-                : '';
+              return getStartPoint().startPoint;
             },
             position: 'top',
             color: '#1E66FF',
             fontSize: 18,
           },
-          data:
-            Array.isArray(amapRouteSeries) && amapRouteSeries.length
-              ? [
-                  {
-                    name: '起点',
-                    value: amapRouteSeries[0].coords[0],
-                  },
-                ]
-              : [],
+          data: getStartPoint().startPointCoords,
         },
         {
           name: '终点',
@@ -458,21 +500,13 @@ function AmapCharts(props: any) {
           label: {
             show: true,
             formatter: () => {
-              return amapRouteSeries.length ? `${amapRouteSeries[0].endPoint}` : '';
+              return getEndPoint().endPoint;
             },
             position: 'top',
             color: '#1E66FF',
             fontSize: 18,
           },
-          data:
-            Array.isArray(amapRouteSeries) && amapRouteSeries.length
-              ? [
-                  {
-                    name: '终点',
-                    value: amapRouteSeries[amapRouteSeries.length - 1].coords[0],
-                  },
-                ]
-              : [],
+          data: getEndPoint().endPointCoords,
         },
         {
           name: '车辆实时点',
@@ -563,8 +597,7 @@ function AmapCharts(props: any) {
             plate_number,
           };
         });
-        handleClickAbnormalCar(new_alarmList)
-   
+        handleClickAbnormalCar(new_alarmList);
       }
       if (params.seriesName === '车辆实时点') {
         const offsetX = params.event.offsetX + 20;
@@ -658,7 +691,7 @@ function AmapCharts(props: any) {
               // tipHtml = vehicleTooltip(params);
               tipHtml = '';
             } else if (componentSubType === 'lines') {
-              if (seriesName === '车辆轨迹') {
+              if (seriesName === '车辆轨迹' || seriesName === '导航路线') {
                 // 鼠标经过车辆轨迹线
                 tipHtml = trackTooltip(params);
               }
@@ -725,7 +758,6 @@ function AmapCharts(props: any) {
   };
   return (
     <div className={styles.AmapChartsWarp}>
-   
       {carToolXY.left ? (
         <CarToolTipBox
           carTooltipData={carTooltipData}

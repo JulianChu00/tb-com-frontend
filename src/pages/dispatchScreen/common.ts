@@ -3,7 +3,7 @@
  * @Description::
  * @Autor: zsf
  * @Date: 2024-04-24 10:27:07
- * @LastEditTime: 2024-07-02 11:35:44
+ * @LastEditTime: 2024-07-02 19:37:17
  */
 import 'echarts-extension-amap';
 import '@/global.less';
@@ -311,7 +311,7 @@ export function trackTooltip(params: any) {
     '<div style="position:relative;width:25px;height:2px;background:#4AB5FF;margin:40px 5px;flex:0.1">' +
     '<div style="position:absolute;top:-3px;right:0;width:6px;height:2px;background:#4AB5FF;transform:rotate(45deg)"></div>' +
     '</div>' +
-    '<div style="white-space: break-spaces;display:flex;align-items:center;">' +
+    '<div style="white-space: break-spaces;display:flex;align-items:center;flex:1">' +
     pointHtmlString +
     '</div>' +
     '</div>' +
@@ -373,7 +373,7 @@ export function carTooltip(params: any) {
   const pointData = [endPoint];
   let pointHtmlString = pointData
     .map((it) => {
-      return `<div   style="white-space: break-spaces;display:flex;align-items:center;">
+      return `<div   style="white-space: break-spaces;display:flex;align-items:center;flex:1">
   <img src="${IMAGE_PATH}/screen/point.png" style="width: 8px;margin-top:-3px;margin-right:3px "/>
   <span>${it}</span>
   </div>`;
